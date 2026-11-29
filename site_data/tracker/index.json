@@ -1,10 +1,12 @@
 {
-"last_update":"2026-11-28T06:04:17Z",
-"bills":12171,
+"last_update":"2026-11-29T06:04:31Z",
+"bills":12173,
 "with_cbo_estimate":140,
 "with_auto_score":793,
 "sign_convention":"Billions over ten years; positive increases the deficit.",
 "rows":[
+{"id":"hr-11165-119","congress":119,"chamber":"house","type":"hr","number":"11165","title":"To amend the Egg Products Inspection Act to protect the sale by small farms and use of ungraded shell eggs that are clean, sound, and clearly labeled, and for other purposes.","sponsor":"Unknown","introduced":"2026-11-27T00:00:00Z","latest_action":"Referred to the House Committee on Agriculture.","latest_action_date":"2026-11-27T00:00:00Z","status":"committee","url":"https://www.congress.gov/bill/119th-congress/house-bill/11165","cbo_ten_year_billions":null,"auto_ten_year_billions":null,"auto_confidence":null},
+{"id":"hres-1675-119","congress":119,"chamber":"house","type":"hres","number":"1675","title":"Commending and congratulating the Kansas City Current on winning the 2026 National Women's Soccer League Championship.","sponsor":"Unknown","introduced":"2026-11-27T00:00:00Z","latest_action":"Referred to the House Committee on Oversight and Government Reform.","latest_action_date":"2026-11-27T00:00:00Z","status":"committee","url":"https://www.congress.gov/bill/119th-congress/house-resolution/1675","cbo_ten_year_billions":null,"auto_ten_year_billions":null,"auto_confidence":null},
 {"id":"hr-11142-119","congress":119,"chamber":"house","type":"hr","number":"11142","title":"Stop Insider Trading Act","sponsor":"Unknown","introduced":"2026-11-24T00:00:00Z","latest_action":"Referred to the House Committee on House Administration.","latest_action_date":"2026-11-24T00:00:00Z","status":"committee","url":"https://www.congress.gov/bill/119th-congress/house-bill/11142","cbo_ten_year_billions":null,"auto_ten_year_billions":null,"auto_confidence":null},
 {"id":"hr-11143-119","congress":119,"chamber":"house","type":"hr","number":"11143","title":"Voter ID Act","sponsor":"Unknown","introduced":"2026-11-24T00:00:00Z","latest_action":"Referred to the House Committee on House Administration.","latest_action_date":"2026-11-24T00:00:00Z","status":"committee","url":"https://www.congress.gov/bill/119th-congress/house-bill/11143","cbo_ten_year_billions":null,"auto_ten_year_billions":null,"auto_confidence":null},
 {"id":"hr-11144-119","congress":119,"chamber":"house","type":"hr","number":"11144","title":"Research Security Act of 2026","sponsor":"Unknown","introduced":"2026-11-24T00:00:00Z","latest_action":"Referred to the House Committee on Science, Space, and Technology.","latest_action_date":"2026-11-24T00:00:00Z","status":"committee","url":"https://www.congress.gov/bill/119th-congress/house-bill/11144","cbo_ten_year_billions":null,"auto_ten_year_billions":null,"auto_confidence":null},
