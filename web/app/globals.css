@@ -862,6 +862,10 @@ section.estproposal[hidden] { display: none; }
 .sankey-mobile-bar { width: 100%; height: auto; display: block; }
 .sankey-mobile-gloss { margin: 0; font-size: 13px; color: var(--muted); }
 .budget-ledger { margin: 0 0 8px; }
+.budget-picker { display: grid; gap: 6px; margin: 12px 0; min-width: 0; }
+.budget-picker label { font-family: var(--label); font-size: 13px; color: var(--muted); }
+.budget-picker select { min-height: 44px; width: 100%; max-width: 640px; font: inherit; }
+.budget-picker-note { margin: 0; }
 .sankey-mobile-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .sankey-mobile-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14px; border-bottom: 1px solid var(--grid); padding-bottom: 5px; min-width: 0; }
 .sankey-mobile-name { display: inline-flex; align-items: baseline; gap: 8px; min-width: 0; overflow-wrap: anywhere; }

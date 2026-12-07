@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   closedYearProjectionNote,
+  presetPickerGroups,
   buildActualComparison,
   buildActualSankey,
   buildYearSankey,
@@ -146,6 +147,10 @@ export function BudgetPageClient({
   );
   const activeFund: BudgetFundView =
     trustFundsCoverage.available && urlState.fund === "split" ? "split" : "unified";
+  const pickerGroups = useMemo(
+    () => presetPickerGroups(Object.values(presetOverlays).map((item) => ({ id: item.id, name: item.name }))),
+    [presetOverlays],
+  );
   const projectionLabel = useMemo(
     () => projectionBasisLabel(data.source.vintage_label),
     [data.source.vintage_label],
@@ -419,6 +424,38 @@ export function BudgetPageClient({
               ) : null}
             </div>
           ) : null}
+        </div>
+
+        <div className="budget-picker">
+          <label htmlFor="budget-preset-picker">Draw a proposal on this budget</label>
+          <select
+            id="budget-preset-picker"
+            value={urlState.presets.length === 1 ? urlState.presets[0] : urlState.presets.length > 1 ? "__several" : ""}
+            onChange={(event) => {
+              const value = event.target.value;
+              if (value === "__several") return;
+              commitUrlState({ ...urlState, presets: value ? [value] : [] });
+            }}
+          >
+            <option value="">None</option>
+            {urlState.presets.length > 1 ? (
+              <option value="__several">{`${urlState.presets.length} proposals (from the link)`}</option>
+            ) : null}
+            {pickerGroups.map((group) => (
+              <optgroup key={group.label} label={group.label}>
+                {group.options.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.name}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+          <p className="note budget-picker-note">
+            Or open <Link href="/build">Build</Link> and use &ldquo;See it in the budget&rdquo; to draw a whole package. Related
+            tools: <Link href="/social-security">Social Security options</Link>, <Link href="/tailor">your own income tax
+            change</Link>, <Link href="/explore">every proposal</Link>.
+          </p>
         </div>
 
         {activeBasis === "baseline" && activeActual ? (

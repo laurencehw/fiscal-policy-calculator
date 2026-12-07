@@ -677,6 +677,38 @@ export function closedYearProjectionNote(
   );
 }
 
+export type PresetPickerGroup = { label: string; options: { id: string; name: string }[] };
+
+/**
+ * Group the scored presets by the part of the budget they change, for the
+ * "draw a proposal on this budget" picker. Single-node presets are grouped
+ * under that node's label in Sankey order; the rest go last.
+ */
+export function presetPickerGroups(presets: { id: string; name: string }[]): PresetPickerGroup[] {
+  const order = Object.keys(NODE_LABELS) as BudgetNodeId[];
+  const buckets = new Map<string, { id: string; name: string }[]>();
+  for (const item of presets) {
+    const target = PRESET_NODE_MAP[item.id] ?? "several";
+    const key = target === "several" ? "several" : target;
+    const list = buckets.get(key) ?? [];
+    list.push({ id: item.id, name: item.name });
+    buckets.set(key, list);
+  }
+  const groups: PresetPickerGroup[] = [];
+  for (const nodeId of order) {
+    const list = buckets.get(nodeId);
+    if (list) groups.push({ label: NODE_LABELS[nodeId], options: [...list].sort((a, b) => a.name.localeCompare(b.name)) });
+  }
+  const several = buckets.get("several");
+  if (several) {
+    groups.push({
+      label: "Several parts of the budget",
+      options: [...several].sort((a, b) => a.name.localeCompare(b.name)),
+    });
+  }
+  return groups;
+}
+
 const ZERO_EPSILON = 1e-6;
 
 /**
