@@ -34,11 +34,11 @@ export function scoringWindow(file: Pick<BudgetAnatomyFile, "first_projected_yea
 }
 
 export const PROPOSAL_STEP_LABEL =
-  "This proposal (conventional score, excludes the interest on the added debt)";
+  "This proposal (conventional score, excludes the resulting change in interest costs)";
 
 /** Step label for a multi-preset conventional sum on the debt waterfall (PR 6). */
 export function packageProposalStepLabel(count: number): string {
-  return `Sum of ${count} standalone conventional scores (excludes interactions and the interest on the added debt)`;
+  return `Sum of ${count} standalone conventional scores (excludes interactions and the resulting change in interest costs)`;
 }
 
 export type WaterfallStepId =
@@ -451,7 +451,7 @@ export function buildDebtWaterfall(
         endWithProposalDollars,
         endWithProposalPctGdp,
         outsideWindowPresets: [],
-        message: `${preset.name} ${actionText} (conventional score, excludes the interest on the added debt), bringing ${endLabel.replace(/^End/, "end")} debt to ${endText}.`,
+        message: `${preset.name} ${actionText} (conventional score, excludes the resulting change in interest costs), bringing ${endLabel.replace(/^End/, "end")} debt to ${endText}.`,
       };
     }
   } else if (presetList.length > 1) {
@@ -537,8 +537,8 @@ export function buildDebtWaterfall(
 
       const message =
         includedCount === 1
-          ? `${includedPresets[0].name} ${actionText} (conventional score, excludes the interest on the added debt), bringing ${endLabel.replace(/^End/, "end")} debt to ${endText}.`
-          : `Together, these ${includedCount} proposals ${actionText} (a sum of standalone conventional scores, which excludes interactions and the interest on the added debt), bringing ${endLabel.replace(/^End/, "end")} debt to ${endText}.`;
+          ? `${includedPresets[0].name} ${actionText} (conventional score, excludes the resulting change in interest costs), bringing ${endLabel.replace(/^End/, "end")} debt to ${endText}.`
+          : `Together, these ${includedCount} proposals ${actionText} (a sum of standalone conventional scores, which excludes interactions and the resulting change in interest costs), bringing ${endLabel.replace(/^End/, "end")} debt to ${endText}.`;
 
       overlay = {
         status: "active",
@@ -672,23 +672,23 @@ export function buildDebtWaterfall(
             `Sum of ${overlay.includedCount} standalone`,
             "conventional scores",
             "(excludes interactions",
-            "and added interest)",
+            "and interest effects)",
           ]
         : [
             "This proposal",
             "(conventional score,",
-            "excludes the interest",
-            "on the added debt)",
+            "excludes the change",
+            "in interest costs)",
           ],
       mobileLabelLines: isMulti
         ? [
             `Sum of ${overlay.includedCount} standalone conventional scores`,
-            "(excludes interactions and interest on the added debt)",
+            "(excludes interactions and the change in interest costs)",
           ]
         : [
             "This proposal",
-            "(conventional score, excludes the interest",
-            "on the added debt)",
+            "(conventional score, excludes the",
+            "change in interest costs)",
           ],
       periodLabel: coveredRange,
       start: endVal,
