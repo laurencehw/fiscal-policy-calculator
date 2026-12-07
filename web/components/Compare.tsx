@@ -65,7 +65,7 @@ export function Compare({ cards }: { cards: CompareCard[] }) {
                     {published.date ? <span className="tag"> {published.date}</span> : null}
                   </>
                 ) : (
-                  "No published score is carried for this proposal."
+                  "I have no published score for this proposal."
                 )}
               </dd>
               <dt>Checked as</dt>

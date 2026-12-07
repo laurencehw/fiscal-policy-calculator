@@ -131,7 +131,7 @@ export const PackageSummary = forwardRef<HTMLParagraphElement, Props>(function P
 
       {target && progress ? (
         <p className="note summarytarget">
-          {target.name} target, a deficit of {target.pctGdp.toFixed(1)}% of GDP: needs{" "}
+          {target.name} target (a deficit of {target.pctGdp.toFixed(1)}% of GDP) needs{" "}
           {money(target.gapBillions).replace("+", "")}
           {leads ? ", measured on the published list prices" : ""}.{" "}
           {progress.remaining > 0

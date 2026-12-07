@@ -92,7 +92,7 @@ export function Generations() {
         </div>
       </form>
       <div aria-live="polite">
-        {state.status === "running" ? <p className="note">Running on the engine. A cold start takes up to ten seconds.</p> : null}
+        {state.status === "running" ? <p className="note">Running on the engine. The first run after a quiet spell takes up to ten seconds.</p> : null}
         {state.status === "error" ? <p className="note warn">{state.message}</p> : null}
         {state.status === "done" ? <Result r={state.result} /> : null}
       </div>
@@ -107,8 +107,8 @@ function Result({ r }: { r: OlgResult }) {
     // An unsolved steady state is not an answer (it can read as GDP falling 99%), so nothing is shown.
     return (
       <p className="note warn">
-        The model could not find a long-run equilibrium for these settings ({r.solver_status?.replace("_", " ")}), so no results are
-        shown. Combinations that leave the government needing a negative tax on wages are the usual cause; try a smaller change.
+        The model could not find a long-run equilibrium for these settings ({r.solver_status?.replace("_", " ")}), so I show no results.
+        This usually happens when the settings leave the government needing a negative tax on wages. Try a smaller change.
       </p>
     );
   }
@@ -193,10 +193,9 @@ function Result({ r }: { r: OlgResult }) {
             <span className="tag">not shown</span>
           </div>
           <p className="note warn">
-            The model&rsquo;s year-by-year path from today to the long run does not settle where the long-run result says it should
-            (GDP ends {signed(r.path_end_gdp_pct ?? 0, 1)}% from baseline against {signed(lr.gdp_pct, 1)}% in the long run), so the path
-            is not shown until that is fixed. The long-run figures above and the burden by age below compare the two steady states and do
-            not depend on it.
+            The model&rsquo;s year-by-year path does not settle at the long-run result (GDP ends {signed(r.path_end_gdp_pct ?? 0, 1)}% from
+            baseline against {signed(lr.gdp_pct, 1)}% in the long run). I do not show the transition path until I fix this. The long-run
+            figures above and the burden by age below compare the two steady states and do not depend on the path.
           </p>
         </section>
       )}
@@ -268,7 +267,7 @@ function Welfare({ rows, start }: { rows: { born: number; pct: number }[]; start
       <p className="note">
         Each bar is the percentage change in consumption, every year for the rest of that generation&rsquo;s life, that would leave it as
         well off as the reform does. Positive means the generation gains. Bars left of the dashed line ({living.length} generations) were
-        already adults at the start; the {future.length} to the right are born later. Wages and taxes adjust to keep the budget in balance,
+        already adults at the start. The {future.length} to the right are born later. Wages and taxes adjust to keep the budget in balance,
         so a gain for one generation is often paid for by another.
       </p>
     </section>
@@ -382,8 +381,8 @@ function Accounts({ a }: { a: NonNullable<OlgResult["accounts"]> }) {
       </details>
       <p className="note">
         {usePct
-          ? "Present value of each cohort's remaining lifetime net taxes, expressed as a percentage of a new worker's baseline full-career lifetime earnings. Positive bars (rust) mean that cohort pays more net tax over the rest of its life; negative bars (teal) mean it pays less — matching the gain/loss polarity of the welfare chart above."
-          : "The present value of each cohort's remaining lifetime net taxes, in the model's own units, for each age alive at the start. Positive bars (rust) mean that cohort pays more over the rest of its life; negative bars (teal) mean it pays less."}
+          ? "Present value of each cohort's remaining lifetime net taxes, as a percentage of a new worker's baseline full-career lifetime earnings. Positive bars (rust) mean that cohort pays more net tax over the rest of its life. Negative bars (teal) mean it pays less. Rust marks a loss and teal marks a gain, as in the welfare chart above."
+          : "The present value of each cohort's remaining lifetime net taxes, in the model's own units, for each age alive at the start. Positive bars (rust) mean that cohort pays more over the rest of its life. Negative bars (teal) mean it pays less."}
       </p>
     </section>
   );

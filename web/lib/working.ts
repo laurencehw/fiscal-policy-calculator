@@ -27,7 +27,7 @@ export type WorkingStep = {
 };
 
 export const WORKING_INTRO =
-  "Here is the arithmetic behind this score, from the static revenue change to the ten-year figure.";
+  "These steps trace the arithmetic from the static revenue change to the ten-year score.";
 
 const STATIC_NOTE =
   "The direct change in revenue with behavior held fixed. The inputs behind this step are not broken out here yet; Methods describes them.";

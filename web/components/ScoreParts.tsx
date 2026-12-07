@@ -100,8 +100,8 @@ export function YearRowsTable({ rows }: { rows: YearRow[] }) {
         </tbody>
       </table>
       <p className="note">
-        The conventional deficit is minus the two revenue columns{other ? ", plus outlays and other" : ""}, and the
-        dynamic deficit adds macro feedback and debt service to it.
+        The conventional deficit equals minus the two revenue columns{other ? ", plus outlays and other" : ""}. The
+        dynamic deficit adds macro feedback and debt service.
       </p>
     </div>
   );

@@ -171,9 +171,9 @@ export function PackageBuilder({
         <h2>Start from your values</h2>
         <p className="note">
           Pick a starting philosophy and the calculator chooses a package to match. The choice is mechanical. Each
-          policy carries tags for who pays, the size of government, the growth cost and the generations it falls on,
-          and the same values always give the same package. Treat the result as a place to start; everything stays
-          editable in the list below.
+          policy carries tags for who pays, the size of government, the growth cost and the generations it falls on.
+          The same values always give the same package. Treat the result as a place to start. You can edit any policy
+          in the list below.
         </p>
         <div className="cards">
           {archetypes.map((a) => (

@@ -7,7 +7,7 @@ import type { BuildRow } from "./types";
 
 /** The sentence every Build export opens with. */
 export const PACKAGE_EXCLUSION =
-  "Sum of standalone published scores, each on its source's own window; the sum does not adjust for interactions between the policies.";
+  "Sum of standalone published scores, each on its source's own window. The sum does not adjust for interactions between the policies.";
 
 function cell(value: string | number | null | undefined): string {
   if (value === null || value === undefined) return "";

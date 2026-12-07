@@ -7,7 +7,7 @@ export const ARCHIVED_AREA = "Archived: scored against pre-2025 law";
 
 /** One line under that group's heading. */
 export const ARCHIVED_NOTE =
-  "These were 2024-25 proposals to extend or repeal parts of the 2017 and 2022 laws. The July 2025 law (P.L. 119-21) has since enacted or ended them, so their scores measure them against the law before it. Each page also shows what the policy scores on current law.";
+  "These were 2024-25 proposals to extend or repeal parts of the 2017 and 2022 laws. The July 2025 law (P.L. 119-21) has since enacted or ended them, so these scores measure them against pre-2025 law. Each page also shows what the policy scores on current law.";
 
 /** True for a preset scored against pre-2025 law, which Explore and Build archive. */
 export function isArchived(status: LawStatus | null | undefined): boolean {

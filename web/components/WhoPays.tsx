@@ -147,18 +147,18 @@ export function WhoPays({ dist, firstYear }: { dist: Distribution; firstYear?: Y
       </div>
       <p className="note">
         {g.engine === "microsim"
-          ? "Return-level microsimulation on CPS ASEC tax units calibrated to IRS data: the validated distributional tier."
-          : "Approximate bracket method: this policy cannot run through the return-level microsimulation, so read the shape as directional rather than as a validated table."}{" "}
+          ? "This table uses return-level microsimulation on CPS ASEC tax units calibrated to IRS data, the validated distributional tier."
+          : "This table uses an approximate bracket method because this policy cannot run through the return-level microsimulation. Read the pattern as directional. It is not a validated table."}{" "}
         Groups are ranked by adjusted gross income per return.{" "}
         {key === "jct_dollar"
           ? "Income brackets are fixed dollar ranges, so they hold different numbers of returns."
           : g.equal_count
             ? `Each group holds ${shares} of returns, cut at the AGI where that share is reached (${cutoffs(g)}).`
             : "These groups are fixed dollar ranges, not equal fifths or tenths."}{" "}
-        Average change is in dollars per return; positive means the group pays more tax.
+        Average change is in dollars per return. Positive means the group pays more tax.
         {counted
           ? ""
-          : " This method spreads the dollars across income groups by where the income it taxes is concentrated; it does not count how many returns pay more, so no such column is shown."}
+          : " This method spreads the dollars across income groups by where the taxed income sits. It does not count how many returns pay more, so I do not show that column."}
       </p>
       {firstYear ? <p className="note">{whoPaysReconciliation(firstYear, g.year, g.total_tax_change_billions)}</p> : null}
     </>
