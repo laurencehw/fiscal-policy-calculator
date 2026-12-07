@@ -7,7 +7,13 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from classroom.engine import AssignmentLoader, RelativeValidator, ValidationMethod, format_answer
+from classroom.engine import (
+    BASELINE_MODES,
+    AssignmentLoader,
+    RelativeValidator,
+    ValidationMethod,
+    format_answer,
+)
 from classroom.web import UnknownExercise, assignment_payload, check_exercise, index_payload
 
 LOADER = AssignmentLoader()
@@ -38,6 +44,24 @@ def test_the_index_lists_every_assignment_with_counts_by_level():
     assert [r["id"] for r in rows] == LOADER.list_assignments()
     for row in rows:
         assert sum(row["exercises"].values()) == len(LOADER.load(row["id"]).exercises)
+
+
+def test_payloads_carry_baseline_mode_and_note():
+    rows = index_payload(LOADER)
+    by_id = {row["id"]: row for row in rows}
+    for assignment_id in LOADER.list_assignments():
+        assignment = LOADER.load(assignment_id)
+        payload = assignment_payload(assignment)
+        row = by_id[assignment_id]
+        for container in (payload, row):
+            assert container["baseline_mode"] == assignment.baseline_mode
+            assert container["baseline_mode"] in BASELINE_MODES
+            assert container["baseline_note"] == assignment.baseline_note.strip()
+    assert by_id["tcja_analysis"]["baseline_mode"] == "pre_2025_archived"
+    assert "P.L. 119-21" in by_id["tcja_analysis"]["baseline_note"]
+    tcja_payload = assignment_payload(LOADER.load("tcja_analysis"))
+    assert tcja_payload["baseline_mode"] == "pre_2025_archived"
+    assert "P.L. 119-21" in tcja_payload["baseline_note"]
 
 
 def test_a_model_answer_is_checked_at_the_students_own_settings():

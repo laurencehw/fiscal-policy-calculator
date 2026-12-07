@@ -42,6 +42,8 @@ export type ClassroomAssignment = {
   objectives: string[];
   minutes: number;
   tags: string[];
+  baseline_mode?: string;
+  baseline_note?: string;
   exercises: ClassroomExercise[];
 };
 
@@ -51,8 +53,18 @@ export type ClassroomIndexRow = {
   description: string;
   levels: Level[];
   minutes: number;
+  baseline_mode?: string;
+  baseline_note?: string;
   exercises: Partial<Record<Level, number>>;
 };
+
+/** Whether a problem set asks its question against current law or pre-2025 law. */
+export function baselineTag(mode: string | undefined): { label: string; archived: boolean } {
+  if (mode === "pre_2025_archived") {
+    return { label: "Archived pre-2025 law", archived: true };
+  }
+  return { label: "Current law", archived: false };
+}
 
 export type CheckResult = {
   correct: boolean;

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LEVEL_LABELS } from "@/lib/classroom";
+import { LEVEL_LABELS, baselineTag } from "@/lib/classroom";
 import { classroomIndex } from "@/lib/data";
 import { pageMeta } from "@/lib/meta";
 
@@ -33,17 +33,24 @@ export default function ClassroomPage() {
         </details>
       </header>
       <ul className="presetlist">
-        {rows.map((row) => (
-          <li key={row.id}>
-            <span>
-              <Link href={`/classroom/${row.id}`}>{row.title}</Link>
-              <small className="classmeta">
-                {row.levels.map((l) => `${LEVEL_LABELS[l]} (${row.exercises[l] ?? 0})`).join(" · ")}
-              </small>
-            </span>
-            <span className="fig">{row.minutes} min</span>
-          </li>
-        ))}
+        {rows.map((row) => {
+          const tag = baselineTag(row.baseline_mode);
+          return (
+            <li key={row.id}>
+              <span>
+                <Link href={`/classroom/${row.id}`}>{row.title}</Link>
+                <small className="classmeta">
+                  {row.levels.map((l) => `${LEVEL_LABELS[l]} (${row.exercises[l] ?? 0})`).join(" · ")}
+                </small>
+                <small className="classmeta">
+                  Asked against:{" "}
+                  {tag.archived ? <span className="tierbadge">{tag.label}</span> : tag.label.toLowerCase()}
+                </small>
+              </span>
+              <span className="fig">{row.minutes} min</span>
+            </li>
+          );
+        })}
       </ul>
     </>
   );

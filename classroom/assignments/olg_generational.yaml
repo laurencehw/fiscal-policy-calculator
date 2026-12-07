@@ -16,6 +16,7 @@ tags:
   - deficit
   - social_security
   - crowding_out
+baseline_mode: current_law
 learning_objectives:
   - "Interpret generational accounts (lifetime tax rates by birth cohort)"
   - "Explain the capital crowding-out mechanism in an OLG framework"

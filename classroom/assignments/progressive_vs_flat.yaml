@@ -15,6 +15,7 @@ tags:
   - progressivity
   - flat_tax
   - efficiency
+baseline_mode: current_law
 learning_objectives:
   - "Define progressivity using effective vs. marginal tax rates"
   - "Calculate revenue-neutral flat tax rate"

@@ -15,6 +15,7 @@ tags:
   - consumer_prices
   - retaliation
   - distributional
+baseline_mode: current_law
 learning_objectives:
   - "Estimate tariff revenue using import base and pass-through rate"
   - "Calculate consumer price impact by income quintile"

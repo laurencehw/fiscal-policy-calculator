@@ -16,6 +16,7 @@ tags:
   - quintiles
   - corporate_tax
   - regressivity
+baseline_mode: current_law
 learning_objectives:
   - "Read and interpret distributional tables (TPC/JCT-style)"
   - "Distinguish statutory from economic incidence"

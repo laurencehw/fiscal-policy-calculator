@@ -16,6 +16,8 @@ tags:
   - corporate_tax
   - distribution
   - tax_reform
+baseline_mode: pre_2025_archived
+baseline_note: "Individual TCJA provisions were extended by the July 2025 reconciliation law (H.R. 1, P.L. 119-21). This problem set asks the question as it stood before that law: what extension was then estimated to cost. The official figures it quotes are the ones published before enactment. The checker scores the rate change you enter with the live model."
 learning_objectives:
   - "Estimate the 10-year revenue cost of full TCJA extension"
   - "Decompose the cost across major provisions (rates, SALT, corporate)"
@@ -31,11 +33,14 @@ exercises:
       The Tax Cuts and Jobs Act of 2017 temporarily reduced individual income tax
       rates, nearly doubled the standard deduction, capped SALT deductions at
       $10,000, and cut the corporate rate from 35% to 21%. Most individual
-      provisions expire after 2025.
+      provisions were scheduled to expire after 2025, and the July 2025
+      reconciliation law (P.L. 119-21) extended them. This exercise asks the
+      question as it stood before that law.
 
-      CBO estimates that a full TCJA extension costs approximately $4.6 trillion
-      over 10 years (2026-2035). Your task is to verify this by scoring the TCJA
-      extension in the model and entering the 10-year deficit increase.
+      Before that law passed, CBO estimated that a full TCJA extension would
+      cost approximately $4.6 trillion over 10 years (2026-2035). Your task is
+      to verify this by scoring the TCJA extension in the model and entering
+      the 10-year deficit increase.
 
       Use the slider to set the rate_change parameter that approximates the full
       individual rate cut (approximately −3.7pp average effective rate cut).
@@ -91,7 +96,7 @@ exercises:
     complexity: undergraduate
     prompt: >
       TCJA capped state and local tax (SALT) deductions at $10,000, affecting
-      high-tax-state residents (CA, NY, NJ) most heavily. CBO estimates
+      high-tax-state residents (CA, NY, NJ) most heavily. CBO estimated
       removing the SALT cap would cost an additional $1.9 trillion over 10 years.
 
       Compare two scenarios:

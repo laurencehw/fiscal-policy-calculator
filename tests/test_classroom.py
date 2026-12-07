@@ -22,6 +22,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from classroom.engine import (
+    BASELINE_MODES,
     AssignmentLoader,
     ComplexityLevel,
     Exercise,
@@ -280,6 +281,39 @@ class TestAssignmentLoader:
         for aid in loader.list_assignments():
             a = loader.load(aid)
             assert len(a.complexity_levels) > 0
+
+    def test_baseline_modes_across_all_assignments(self, loader):
+        ids = loader.list_assignments()
+        assert len(ids) == 8
+        others = []
+        for aid in ids:
+            a = loader.load(aid)
+            assert a.baseline_mode in BASELINE_MODES, (aid, a.baseline_mode)
+            if aid == "tcja_analysis":
+                assert a.baseline_mode == "pre_2025_archived"
+                assert a.baseline_note.strip()
+                assert "P.L. 119-21" in a.baseline_note
+            else:
+                others.append(aid)
+                assert a.baseline_mode == "current_law", (aid, a.baseline_mode)
+        assert len(others) == 7
+
+    def test_unknown_baseline_mode_raises_value_error(self, loader):
+        data = {
+            "id": "bad_baseline",
+            "title": "Bad Baseline",
+            "baseline_mode": "future_law",
+        }
+        with pytest.raises(ValueError, match="bad_baseline") as exc_info:
+            loader._parse(data)
+        message = str(exc_info.value)
+        for allowed in BASELINE_MODES:
+            assert allowed in message
+
+    def test_missing_baseline_fields_default_to_current_law(self, loader):
+        assignment = loader._parse({"id": "plain", "title": "Plain Assignment"})
+        assert assignment.baseline_mode == "current_law"
+        assert assignment.baseline_note == ""
 
 
 # =============================================================================

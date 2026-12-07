@@ -18,6 +18,7 @@ tags:
   - deficit
   - distributional_analysis
   - values
+baseline_mode: current_law
 learning_objectives:
   - "Translate a normative commitment into an explicit values vector"
   - "Trace how tags plus a values vector determine a package, with no discretion in between"

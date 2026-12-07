@@ -16,6 +16,7 @@ import {
   LEVEL_LABELS,
   TYPE_LABELS,
   answerLabel,
+  baselineTag,
   completed,
   defaultParams,
   formatAnswer,
@@ -378,6 +379,9 @@ function Submission({
         );
       })}
       {figuresLine ? <p className="note">{figuresLine}</p> : null}
+      {baselineTag(assignment.baseline_mode).archived ? (
+        <p className="note">Question asked against archived pre-2025 law.</p>
+      ) : null}
       <p className="note">Answers are checked against the Fiscal Policy Calculator at the settings shown.</p>
     </section>
   );
