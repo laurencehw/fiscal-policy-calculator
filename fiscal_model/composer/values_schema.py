@@ -139,8 +139,8 @@ PROTECTED_RULES: tuple[ProtectedRule, ...] = (
         key="ss_benefits",
         label="Social Security benefits",
         clause="you protected Social Security benefits",
-        # A benefit cut on the payroll-financed side. Vacuous in today's
-        # catalog — no scored option cuts SS benefits — and said so in the UI.
+        # A benefit cut on the payroll-financed side: the CBO options that raise
+        # the full retirement age or index benefits to chained CPI.
         tag_any=(("base", ("payroll",)), ("direction", ("cut_spending",))),
     ),
     ProtectedRule(
@@ -167,7 +167,7 @@ PROTECTED_RULES: tuple[ProtectedRule, ...] = (
         key="defense",
         label="Defense spending",
         clause="you protected defense",
-        # No scored defense-spending cut in today's catalog; see the note above.
+        # CBO's option to reduce the Defense Department's budget.
         tag_any=(("base", ("defense",)), ("direction", ("cut_spending",))),
     ),
     ProtectedRule(

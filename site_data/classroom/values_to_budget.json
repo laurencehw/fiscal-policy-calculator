@@ -43,7 +43,7 @@
       "hints": [
         {
           "level": 1,
-          "text": "The panel's coverage line reads \"N policies, X% of target\". The selector is capped at 12 policies (MAX_VALUES_POLICIES) and floored at 4 (MIN_VALUES_POLICIES). A starting package only uses published figures for proposals that are not already law, so against a 3%-of-GDP target the deficit hawk runs out of eligible policies before it reaches the cap."
+          "text": "The panel's coverage line reads \"N policies, X% of target\". The selector is capped at 12 policies (MAX_VALUES_POLICIES) and floored at 4 (MIN_VALUES_POLICIES). A starting package only uses published figures for proposals that are not already law. Since CBO's spending options joined the list, the deficit hawk fills all 12 places before it reaches its 3%-of-GDP target."
         },
         {
           "level": 2,
@@ -53,7 +53,7 @@
       "checked": true,
       "check": "range_check",
       "answer_unit": "policies",
-      "insight": "The same catalog of ~47 scored policies produces five visibly different packages, and none of them is a strawman. The differences come entirely from the values vector and the policy tags — there is no step in between where a model, or an author, picks a favourite."
+      "insight": "The same catalog of ~58 scored policies produces five visibly different packages, and none of them is a strawman. The differences come entirely from the values vector and the policy tags — there is no step in between where a model, or an author, picks a favourite."
     },
     {
       "id": "values_ug_ex2",

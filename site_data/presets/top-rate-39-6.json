@@ -135,7 +135,7 @@
       "limitations": [
         "The published score is Treasury's, on FY2025-2034. This page's figure is on FY2026-2035 against CBO's February 2026 baseline, so the two differ by more than the model's own gap; the box above gives both.",
         "The model applies the four filing-status thresholds Treasury prints ($450,000 joint, $425,000 head of household, $400,000 single, $225,000 married filing separately) but holds them fixed in dollars, where the proposal indexes them to inflation after 2024.",
-        "People's response to the rate change is a single elasticity of taxable income (0.25), weighted by how far up the income distribution the change reaches. Shifting income between the individual and corporate taxes, and responses that take several years to appear, are not modelled."
+        "People's response to the rate change is a single elasticity of taxable income (0.25), weighted by how far up the income distribution the change reaches. Shifting income between the individual and corporate taxes, and responses that take several years to appear, are not modeled."
       ],
       "caption": "Out-of-sample accuracy, ordinary rate change: 11 pre-registered rows miss their published scores by 9.0% on average (median 7.3%), worst 22.1% — 7 of the 11 fall inside the average. On this figure that is -$252.3B to -$210.6B typical, -$282.6B to -$180.3B at the worst row. Read off the out-of-sample tier only — not the calibrated tiers, whose agreement is by construction. It is the observed spread of this model against published scores for this class of policy, not a confidence interval."
     },
@@ -276,7 +276,7 @@
       "limitations": [
         "The published score is Treasury's, on FY2025-2034. This page's figure is on FY2026-2035 against CBO's February 2026 baseline, so the two differ by more than the model's own gap; the box above gives both.",
         "The model applies the four filing-status thresholds Treasury prints ($450,000 joint, $425,000 head of household, $400,000 single, $225,000 married filing separately) but holds them fixed in dollars, where the proposal indexes them to inflation after 2024.",
-        "People's response to the rate change is a single elasticity of taxable income (0.25), weighted by how far up the income distribution the change reaches. Shifting income between the individual and corporate taxes, and responses that take several years to appear, are not modelled."
+        "People's response to the rate change is a single elasticity of taxable income (0.25), weighted by how far up the income distribution the change reaches. Shifting income between the individual and corporate taxes, and responses that take several years to appear, are not modeled."
       ],
       "caption": "Out-of-sample accuracy, ordinary rate change: 11 pre-registered rows miss their published scores by 9.0% on average (median 7.3%), worst 22.1% — 7 of the 11 fall inside the average. On this figure that is -$252.3B to -$210.6B typical, -$282.6B to -$180.3B at the worst row. Read off the out-of-sample tier only — not the calibrated tiers, whose agreement is by construction. It is the observed spread of this model against published scores for this class of policy, not a confidence interval."
     },

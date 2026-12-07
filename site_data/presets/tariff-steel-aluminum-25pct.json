@@ -134,7 +134,7 @@
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The figure is a conventional score: it nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes, but not the effect on GDP or any foreign retaliation. Those are shown separately.",
-        "The reference figure could not be traced to a publication, so the gap measures nothing about accuracy. The import base is CBO's own list of the steel and aluminium articles the proclamations cover.",
+        "The reference figure could not be traced to a publication, so the gap measures nothing about accuracy. The import base is CBO's own list of the steel and aluminum articles the proclamations cover.",
         "Imports of these goods already paid about 4.6% in duty in 2024 because of country exemptions and quotas; the 25% is scored on top of that."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores a tariff. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
@@ -275,7 +275,7 @@
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The figure is a conventional score: it nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes, but not the effect on GDP or any foreign retaliation. Those are shown separately.",
-        "The reference figure could not be traced to a publication, so the gap measures nothing about accuracy. The import base is CBO's own list of the steel and aluminium articles the proclamations cover.",
+        "The reference figure could not be traced to a publication, so the gap measures nothing about accuracy. The import base is CBO's own list of the steel and aluminum articles the proclamations cover.",
         "Imports of these goods already paid about 4.6% in duty in 2024 because of country exemptions and quotas; the 25% is scored on top of that."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores a tariff. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."

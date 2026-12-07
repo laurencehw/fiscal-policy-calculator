@@ -122,6 +122,8 @@ PRESET_ID_BY_LABEL: dict[str, str] = {
 #: nowhere else. Minted in ``ui/tabs/deficit_target._SCORE_ONLY_ENTRIES``;
 #: promoted here in Phase 5 so they resolve in share links and can join an
 #: exclusive group. Same rule as the catalog ids: **frozen once shipped**.
+from fiscal_model.spending_options import SPENDING_OPTIONS as _SPENDING_OPTIONS  # noqa: E402
+
 SCORE_ONLY_ID_BY_LABEL: dict[str, str] = {
     "📋 Eliminate Mortgage Deduction (-$368B)": "mortgage-deduction-eliminate",
     "📋 Eliminate SALT Deduction (-$1.62T)": "salt-deduction-eliminate",
@@ -132,6 +134,8 @@ SCORE_ONLY_ID_BY_LABEL: dict[str, str] = {
     "📋 Keep the Car-Loan Interest Deduction After 2028 ($66B)": (
         "car-loan-interest-deduction-permanent"
     ),
+    # Ten CBO spending options (pub. 60557), score-only list prices on Build.
+    **{option.label: option.build_id for option in _SPENDING_OPTIONS},
 }
 
 #: Score-map labels that are an *alternative spelling* of an instrument that
@@ -376,6 +380,9 @@ ALLOWED_TAG_VALUES: dict[str, tuple[str, ...]] = {
         "estate",
         "enforcement",
         "transfer",
+        # Outlay-side bases for the CBO spending options (fiscal_model/spending_options.py).
+        "defense",
+        "discretionary",
     ),
     "generational": ("current", "future", "mixed"),
 }

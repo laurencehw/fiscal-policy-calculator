@@ -134,7 +134,7 @@
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "There is no published score of this exact tax. The reference figure restates the calculator's own calibration, so agreement is by construction.",
-        "The fall in income and payroll taxes as a carbon tax raises prices, and any rebate or use of the revenue, are not modelled."
+        "The fall in income and payroll taxes as a carbon tax raises prices, and any rebate or use of the revenue, are not modeled."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores a carbon price or an energy credit. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },
@@ -274,7 +274,7 @@
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "There is no published score of this exact tax. The reference figure restates the calculator's own calibration, so agreement is by construction.",
-        "The fall in income and payroll taxes as a carbon tax raises prices, and any rebate or use of the revenue, are not modelled."
+        "The fall in income and payroll taxes as a carbon tax raises prices, and any rebate or use of the revenue, are not modeled."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores a carbon price or an energy credit. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },

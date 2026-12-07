@@ -1271,5 +1271,205 @@
         "url": "https://www.jct.gov/publications/2025/jcx-35-25/"
       }
     }
+  },
+  {
+    "build_id": "medicare-part-b-premiums",
+    "label": "✂️ Raise Medicare Part B Premiums (-$510B)",
+    "score": -510.0,
+    "area": "Spending (CBO options)",
+    "source": "CBO (pub. 60557), Option 7",
+    "source_date": "2024-12",
+    "exclusive_groups": [],
+    "subsumes": [],
+    "tags": {
+      "direction": "cut_spending",
+      "progressivity": "regressive",
+      "govt_size": "shrink",
+      "base": "transfer",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "status": null
+  },
+  {
+    "build_id": "medicare-advantage-benchmarks",
+    "label": "✂️ Reduce Medicare Advantage Benchmarks (-$489B)",
+    "score": -489.0,
+    "area": "Spending (CBO options)",
+    "source": "CBO (pub. 60557), Option 8",
+    "source_date": "2024-12",
+    "exclusive_groups": [],
+    "subsumes": [],
+    "tags": {
+      "direction": "cut_spending",
+      "progressivity": "neutral",
+      "govt_size": "shrink",
+      "base": "transfer",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "status": null
+  },
+  {
+    "build_id": "social-security-retirement-age",
+    "label": "✂️ Raise the Full Retirement Age for Social Security (-$95B)",
+    "score": -94.7,
+    "area": "Spending (CBO options)",
+    "source": "CBO (pub. 60557), Option 21",
+    "source_date": "2024-12",
+    "exclusive_groups": [],
+    "subsumes": [],
+    "tags": {
+      "direction": "cut_spending",
+      "progressivity": "regressive",
+      "govt_size": "shrink",
+      "base": "payroll",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "status": null
+  },
+  {
+    "build_id": "chained-cpi-mandatory",
+    "label": "✂️ Index Social Security and Other Benefits to Chained CPI (-$278B)",
+    "score": -278.0,
+    "area": "Spending (CBO options)",
+    "source": "CBO (pub. 60557), Option 27",
+    "source_date": "2024-12",
+    "exclusive_groups": [],
+    "subsumes": [],
+    "tags": {
+      "direction": "cut_spending",
+      "progressivity": "regressive",
+      "govt_size": "shrink",
+      "base": "payroll",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "status": null
+  },
+  {
+    "build_id": "va-disability-means-test",
+    "label": "✂️ Means-Test VA Disability Compensation (-$384B)",
+    "score": -384.0,
+    "area": "Spending (CBO options)",
+    "source": "CBO (pub. 60557), Option 23",
+    "source_date": "2024-12",
+    "exclusive_groups": [],
+    "subsumes": [],
+    "tags": {
+      "direction": "cut_spending",
+      "progressivity": "progressive",
+      "govt_size": "shrink",
+      "base": "transfer",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "status": null
+  },
+  {
+    "build_id": "defense-budget-cut",
+    "label": "✂️ Reduce the Defense Department's Annual Budget (-$959B)",
+    "score": -959.0,
+    "area": "Spending (CBO options)",
+    "source": "CBO (pub. 60557), Option 28",
+    "source_date": "2024-12",
+    "exclusive_groups": [],
+    "subsumes": [],
+    "tags": {
+      "direction": "cut_spending",
+      "progressivity": "neutral",
+      "govt_size": "shrink",
+      "base": "defense",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "status": null
+  },
+  {
+    "build_id": "international-affairs-funding",
+    "label": "✂️ Reduce International Affairs Funding (-$187B)",
+    "score": -187.0,
+    "area": "Spending (CBO options)",
+    "source": "CBO (pub. 60557), Option 37",
+    "source_date": "2024-12",
+    "exclusive_groups": [],
+    "subsumes": [],
+    "tags": {
+      "direction": "cut_spending",
+      "progressivity": "neutral",
+      "govt_size": "shrink",
+      "base": "discretionary",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "status": null
+  },
+  {
+    "build_id": "national-service-funding",
+    "label": "✂️ End Funding for National Community Service (-$10B)",
+    "score": -10.3,
+    "area": "Spending (CBO options)",
+    "source": "CBO (pub. 60557), Option 38",
+    "source_date": "2024-12",
+    "exclusive_groups": [],
+    "subsumes": [],
+    "tags": {
+      "direction": "cut_spending",
+      "progressivity": "neutral",
+      "govt_size": "shrink",
+      "base": "discretionary",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "status": null
+  },
+  {
+    "build_id": "nondefense-discretionary-cut",
+    "label": "✂️ Reduce Selected Nondefense Discretionary Spending (-$339B)",
+    "score": -339.0,
+    "area": "Spending (CBO options)",
+    "source": "CBO (pub. 60557), Option 42",
+    "source_date": "2024-12",
+    "exclusive_groups": [],
+    "subsumes": [],
+    "tags": {
+      "direction": "cut_spending",
+      "progressivity": "neutral",
+      "govt_size": "shrink",
+      "base": "discretionary",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "status": null
+  },
+  {
+    "build_id": "state-local-grants",
+    "label": "✂️ Reduce Certain Grants to State and Local Governments (-$67B)",
+    "score": -66.7,
+    "area": "Spending (CBO options)",
+    "source": "CBO (pub. 60557), Option 43",
+    "source_date": "2024-12",
+    "exclusive_groups": [],
+    "subsumes": [],
+    "tags": {
+      "direction": "cut_spending",
+      "progressivity": "neutral",
+      "govt_size": "shrink",
+      "base": "discretionary",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "status": null
   }
 ]

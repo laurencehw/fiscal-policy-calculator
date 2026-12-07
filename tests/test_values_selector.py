@@ -312,17 +312,21 @@ def test_a_protection_never_vetoes_a_policy_that_helps_the_group(policy_id, cata
     assert vetoing_rules(policy_id, tags, tuple(PROTECTED_KEYS)) == ()
 
 
-def test_vacuous_protections_are_recorded_honestly(catalog):
-    """Nothing in today's catalog cuts SS benefits or defense spending, so both
-    commitments currently veto nothing. That is documented in the schema, and
-    asserted here so it cannot change silently."""
-    for key in ("ss_benefits", "defense"):
-        vetoed = [
+def test_the_ss_and_defense_protections_veto_exactly_the_cbo_spending_options(catalog):
+    """Until the CBO spending options joined Build, nothing cut SS benefits or
+    defense and both commitments vetoed nothing. Now each vetoes exactly the
+    options it names, asserted so the set cannot change silently."""
+    expected = {
+        "ss_benefits": ["chained-cpi-mandatory", "social-security-retirement-age"],
+        "defense": ["defense-budget-cut"],
+    }
+    for key, ids in expected.items():
+        vetoed = sorted(
             policy_id
             for policy_id, policy in catalog.items()
             if vetoing_rules(policy_id, policy.tags, (key,))
-        ]
-        assert vetoed == [], f"{key} now bites: {vetoed} — update the schema note"
+        )
+        assert vetoed == ids, f"{key} vetoes {vetoed} — update the schema note"
 
 
 def test_protections_report_what_they_removed(catalog):
