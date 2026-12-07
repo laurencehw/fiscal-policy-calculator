@@ -130,20 +130,22 @@ export function sealedBattery(): SealedBattery | null {
   return fs.existsSync(file) ? read<SealedBattery>("validation", "sealed.json") : null;
 }
 
+/** The full published-estimates ledger (site_data/estimates.json), or null when absent. */
+export function estimatesFile(): EstimatesFile | null {
+  const file = path.join(DATA_DIR, "estimates.json");
+  if (!fs.existsSync(file)) return null;
+  return read<EstimatesFile>("estimates.json");
+}
+
 /** Published estimates from other organizations for one preset, or null when none are on file. */
 export function publishedEstimates(id: string): PresetEstimates | null {
   if (!/^[a-z0-9-]+$/.test(id)) return null;
-  const file = path.join(DATA_DIR, "estimates.json");
-  if (!fs.existsSync(file)) return null;
-  const data = read<EstimatesFile>("estimates.json");
-  return data.presets[id] ?? null;
+  return estimatesFile()?.presets[id] ?? null;
 }
 
 /** Closed list of divergence reason codes exported in site_data/estimates.json, or empty when absent. */
 export function estimateReasonCodes(): { code: string; label: string }[] {
-  const file = path.join(DATA_DIR, "estimates.json");
-  if (!fs.existsSync(file)) return [];
-  return read<EstimatesFile>("estimates.json").reason_codes;
+  return estimatesFile()?.reason_codes ?? [];
 }
 
 export function baseline(): BaselineFile {

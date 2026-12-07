@@ -52,7 +52,8 @@ export default function AuditPage() {
         <p className="sentence">
           I check the calculator against published scores{sources.length ? ` from ${joinList(sources)}` : ""}. I keep
           the checks in separate tiers because they answer different questions, and I never pool them into one accuracy
-          figure.
+          figure. What other organizations published for the same proposals is on the{" "}
+          <Link href="/estimates">published estimates page</Link>.
         </p>
         <p className="note">
           {m.scores_date ? `Figures dated ${longDate(m.scores_date)}, ` : ""}

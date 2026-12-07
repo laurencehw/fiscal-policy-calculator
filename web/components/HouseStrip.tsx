@@ -1,8 +1,7 @@
+import Link from "next/link";
+import { EstimatesTable, ReasonKey, SuggestEstimateNote } from "@/components/EstimatesTable";
 import { money } from "@/lib/format";
 import {
-  LAW_LABELS,
-  REASONS,
-  basisText,
   estimatesSummary,
   figureText,
   plottedRecords,
@@ -11,14 +10,10 @@ import {
   recordTag,
   statusNote,
   stripLayout,
-  tableRows,
   type CalculatorLawVintage,
 } from "@/lib/houses";
-import { REPO_URL } from "@/lib/site";
 import { FIGURE_TIERS, type FigureTierKey } from "@/lib/tiers";
 import type { DivergenceReasonCode, PresetEstimates } from "@/lib/types";
-
-const REASON_ORDER = Object.keys(REASONS) as DivergenceReasonCode[];
 
 /** Where this calculator's score sits among published estimates from outside organizations. */
 export function HouseStrip({
@@ -43,18 +38,13 @@ export function HouseStrip({
   const layout = stripLayout(plotted, modelBillions);
   const calibratedIds = estimates.calibration?.estimate_ids ?? [];
   const calc = { window: budgetWindow, lawVintage };
-  const rows = tableRows(records).map((entry) => ({
-    ...entry,
-    reasons: reasonsFor(entry.record, calc),
-  }));
 
   const presentReasons = new Set<DivergenceReasonCode>();
-  for (const row of rows) {
-    for (const reason of row.reasons) presentReasons.add(reason.code);
+  for (const record of records) {
+    for (const reason of reasonsFor(record, calc)) presentReasons.add(reason.code);
   }
-  const usedReasons = REASON_ORDER.filter((code) => presentReasons.has(code));
+  const usedReasons = [...presentReasons];
   const note = statusNote(records);
-  const suggestHref = `${REPO_URL}/issues/new?template=published-estimate.yml`;
 
   return (
     <section className="chart" id={id}>
@@ -123,91 +113,19 @@ export function HouseStrip({
       </p>
       {estimates.calibration ? <p className="note">{estimates.calibration.note}</p> : null}
       <div className="tablewrap">
-        <table className="sheet words esttable">
-          <caption className="units">Every published figure on file for this proposal</caption>
-          <thead>
-            <tr>
-              <th scope="col">Organization</th>
-              <th scope="col" className="num">
-                Published score
-              </th>
-              <th scope="col">Window and law</th>
-              <th scope="col">Basis</th>
-              <th scope="col">Why it differs from this calculator&apos;s figure</th>
-              <th scope="col">Source</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(({ record, plotted: isPlotted, reasons }) => {
-              const tag = recordTag(record, { tierKey, calibratedIds });
-              return (
-              <tr key={record.estimate_id}>
-                <td>
-                  <span>{recordLabel(record)}</span>
-                  {tag ? <span className="estsub">{tag}</span> : null}
-                  {record.publisher_label ? (
-                    <span className="estsub">as tabulated by {record.publisher_label}</span>
-                  ) : null}
-                  {!isPlotted ? <span className="estsub">earlier edition</span> : null}
-                </td>
-                <td className="num">{figureText(record)}</td>
-                <td>
-                  <span>{record.window.label}</span>
-                  <span className="estsub">{LAW_LABELS[record.law_vintage]}</span>
-                </td>
-                <td>{basisText(record)}</td>
-                <td>
-                  {reasons.length > 0 ? (
-                    <ul className="reasons">
-                      {reasons.map((reason, index) => (
-                        <li key={`${reason.code}-${index}`} data-reason={reason.code}>
-                          <strong>{reason.label}.</strong> {reason.summary}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    "No difference on file."
-                  )}
-                </td>
-                <td className="estsource">
-                  {record.provenance.url ? (
-                    <a href={record.provenance.url} rel="noopener">
-                      {record.document_title}
-                    </a>
-                  ) : (
-                    <span>{record.document_title}</span>
-                  )}
-                  {record.provenance.page_or_table ? (
-                    <span className="estsub">{record.provenance.page_or_table}</span>
-                  ) : null}
-                </td>
-              </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <EstimatesTable
+          estimates={estimates}
+          budgetWindow={budgetWindow}
+          tierKey={tierKey}
+          lawVintage={lawVintage}
+        />
       </div>
-      {usedReasons.length > 0 ? (
-        <details className="reasonkey">
-          <summary>What the reasons mean</summary>
-          <dl>
-            {usedReasons.map((code) => (
-              <div key={code}>
-                <dt>{REASONS[code].label}</dt>
-                <dd>{REASONS[code].definition}</dd>
-              </div>
-            ))}
-          </dl>
-        </details>
-      ) : null}
+      <ReasonKey codes={usedReasons} />
       {note ? <p className="note">{note}</p> : null}
-      <p className="note estsuggest">
-        Know of a newer or missing published score?{" "}
-        <a href={suggestHref} rel="noopener">
-          Tell me
-        </a>
-        .
+      <p className="note estall">
+        <Link href="/estimates">All published estimates</Link>
       </p>
+      <SuggestEstimateNote />
     </section>
   );
 }

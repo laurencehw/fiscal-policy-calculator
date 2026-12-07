@@ -702,6 +702,21 @@ table.esttable .estsource { min-width: 24ch; }
 .reasonkey dl { margin: 8px 0 0; display: grid; gap: 8px; font-size: 14px; }
 .reasonkey dt { font-family: var(--label); font-weight: 600; color: var(--ink); }
 .reasonkey dd { margin: 2px 0 0; color: var(--muted); line-height: 1.45; }
+.estfilter { display: grid; gap: 14px; min-width: 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 14px 0; }
+.estfiltergroup { display: grid; gap: 6px; min-width: 0; }
+.estfilterlabel { font-family: var(--label); font-size: 13px; letter-spacing: 0.05em; font-variant-caps: all-small-caps; color: var(--muted); font-weight: 600; }
+.estchips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.estchips a { display: inline-flex; align-items: center; font-family: var(--label); font-size: 14px; line-height: 1.3; padding: 5px 11px; border: 1px solid var(--rule); color: var(--muted); text-decoration: none; max-width: 100%; box-sizing: border-box; }
+.estchips a:hover { color: var(--ink); border-color: var(--ink); }
+.estchips a[aria-current="true"] { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+.estlist { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; min-width: 0; }
+.estlist > section + section { margin-top: 0; }
+section.estproposal[hidden] { display: none; }
+.estcalcline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0; font-family: var(--label); font-size: 14px; color: var(--ink); }
+.estcalclabel { font-weight: 600; }
+.estcalcval { font-family: var(--data); font-variant-numeric: tabular-nums; font-weight: 600; }
+.estcalcwin { color: var(--muted); font-size: 13px; }
+.estfoot { display: grid; gap: 12px; min-width: 0; }
 @media (max-width: 720px) {
   .estrow { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; }
   .estname { grid-column: 1; grid-row: 1; }
@@ -709,5 +724,6 @@ table.esttable .estsource { min-width: 24ch; }
   .esttrack { grid-column: 1 / -1; grid-row: 2; }
   .reasonkey > summary { display: flex; align-items: center; min-height: 44px; }
   table.esttable .estsource a { display: inline-flex; align-items: center; min-height: 44px; }
-  .estsuggest a { display: inline-flex; align-items: center; min-height: 44px; }
+  .estsuggest a, .estall a, .estsee a { display: inline-flex; align-items: center; min-height: 44px; }
+  .estchips a { min-height: 44px; padding: 6px 12px; }
 }
