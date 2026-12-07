@@ -13,6 +13,26 @@ import { money, pct } from "./format";
 /** The site's ten-year budget scoring window. */
 export const WINDOW_YEARS = 10;
 
+export type ScoringWindow = {
+  startStockYear: number;
+  windowStartYear: number;
+  windowEndYear: number;
+  windowLabel: string;
+};
+
+/** Compute the ten-year scoring window anchored at file.first_projected_year. */
+export function scoringWindow(file: Pick<BudgetAnatomyFile, "first_projected_year">): ScoringWindow {
+  const windowStartYear = file.first_projected_year;
+  const windowEndYear = windowStartYear + WINDOW_YEARS - 1;
+  const startStockYear = windowStartYear - 1;
+  return {
+    startStockYear,
+    windowStartYear,
+    windowEndYear,
+    windowLabel: `FY${windowStartYear}-FY${windowEndYear}`,
+  };
+}
+
 export const PROPOSAL_STEP_LABEL =
   "This proposal (conventional score, excludes the interest on the added debt)";
 
@@ -246,10 +266,7 @@ export function buildDebtWaterfall(
   unit: BudgetUnit,
   preset: PresetOverlayInput | null = null,
 ): DebtWaterfallModel {
-  const windowStartYear = file.first_projected_year;
-  const windowEndYear = windowStartYear + WINDOW_YEARS - 1;
-  const startStockYear = windowStartYear - 1;
-  const windowLabel = `FY${windowStartYear}-FY${windowEndYear}`;
+  const { startStockYear, windowStartYear, windowEndYear, windowLabel } = scoringWindow(file);
   const startLabel = `End of FY${startStockYear}`;
   const endLabel = `End of FY${windowEndYear}`;
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -10,8 +10,16 @@ import {
   type BudgetUnit,
   type PresetOverlayInput,
 } from "@/lib/anatomy";
+import {
+  buildBudgetQuery,
+  parseBudgetParams,
+  type BudgetUrlState,
+  type BudgetView,
+} from "@/lib/budgetUrl";
+import { buildCompositionRibbons } from "@/lib/ribbons";
 import { buildDebtWaterfall } from "@/lib/waterfall";
 import { BudgetSankey } from "./BudgetSankey";
+import { CompositionRibbons } from "./CompositionRibbons";
 import { DebtWaterfall } from "./DebtWaterfall";
 
 export function BudgetPageClient({
@@ -22,26 +30,81 @@ export function BudgetPageClient({
   presetOverlays: Record<string, PresetOverlayInput>;
 }) {
   const searchParams = useSearchParams();
-  const queryPresetId = searchParams.get("preset") ?? "";
-  const [dismissedPresetId, setDismissedPresetId] = useState<string | null>(null);
-  const [year, setYear] = useState<number>(data.first_projected_year);
-  const [unit, setUnit] = useState<BudgetUnit>("dollars");
-  const [waterfallUnit, setWaterfallUnit] = useState<BudgetUnit>("pct_gdp");
+  const searchString = searchParams.toString();
+
+  const [urlState, setUrlState] = useState<BudgetUrlState>(() =>
+    parseBudgetParams(searchParams, data),
+  );
+
+  const initialViewRef = useRef<BudgetView | null>(urlState.view);
+  const prevSearchRef = useRef<string>(searchString);
+  const lastWrittenQueryRef = useRef<string | null>(null);
+
+  // On initial load, scroll the requested section anchor into view if present.
+  useEffect(() => {
+    const target = initialViewRef.current;
+    if (!target) return;
+    const el = document.getElementById(target);
+    if (el) {
+      el.scrollIntoView({ behavior: "auto", block: "start" });
+    }
+  }, []);
+
+  // Keep local state in sync when external navigation changes the query string.
+  useEffect(() => {
+    if (searchString === prevSearchRef.current) return;
+    prevSearchRef.current = searchString;
+    const currentQuery = searchString ? `?${searchString}` : "";
+    // Ignore stale intermediate snapshots while rapid slider updates are flushing.
+    if (typeof window !== "undefined" && currentQuery !== window.location.search) {
+      return;
+    }
+    if (lastWrittenQueryRef.current !== null && currentQuery === lastWrittenQueryRef.current) {
+      return;
+    }
+    lastWrittenQueryRef.current = null;
+    const next = parseBudgetParams(searchString, data);
+    setUrlState(next);
+    if (next.view) {
+      const el = document.getElementById(next.view);
+      if (el) {
+        el.scrollIntoView({ behavior: "auto", block: "start" });
+      }
+    }
+  }, [searchString, data]);
+
+  function commitUrlState(next: BudgetUrlState) {
+    setUrlState(next);
+    if (typeof window !== "undefined") {
+      const query = buildBudgetQuery(next);
+      lastWrittenQueryRef.current = query;
+      const nextUrl = `${window.location.pathname}${query}`;
+      if (nextUrl !== `${window.location.pathname}${window.location.search}`) {
+        window.history.replaceState(null, "", nextUrl);
+      }
+    }
+  }
+
+  const activeYear = urlState.fy ?? data.first_projected_year;
+  // When unit= is absent from the URL, each chart keeps its own default.
+  const sankeyUnit: BudgetUnit = urlState.unit ?? "dollars";
+  const waterfallUnit: BudgetUnit = urlState.unit ?? "pct_gdp";
+  const ribbonsUnit: BudgetUnit = urlState.unit ?? "pct_gdp";
 
   const yearMap = useMemo(
     () => new Map(data.years.map((row) => [row.year, row])),
     [data.years],
   );
 
-  const activeRow = yearMap.get(year) ?? yearMap.get(data.first_projected_year) ?? data.years[0];
+  const activeRow =
+    yearMap.get(activeYear) ?? yearMap.get(data.first_projected_year) ?? data.years[0];
   const model = useMemo(() => buildYearSankey(activeRow), [activeRow]);
 
-  const activePreset =
-    queryPresetId && queryPresetId !== dismissedPresetId ? (presetOverlays[queryPresetId] ?? null) : null;
+  const activePreset = urlState.preset ? (presetOverlays[urlState.preset] ?? null) : null;
 
   const overlay = useMemo(
-    () => computeOverlay(model, activePreset, unit),
-    [model, activePreset, unit],
+    () => computeOverlay(model, activePreset, sankeyUnit),
+    [model, activePreset, sankeyUnit],
   );
 
   const waterfallModel = useMemo(
@@ -49,183 +112,250 @@ export function BudgetPageClient({
     [data, waterfallUnit, activePreset],
   );
 
+  const ribbonsModel = useMemo(
+    () => buildCompositionRibbons(data, ribbonsUnit),
+    [data, ribbonsUnit],
+  );
+
+  function selectYear(rawYear: number) {
+    const clamped = Math.min(data.last_year, Math.max(data.first_year, Math.round(rawYear)));
+    commitUrlState({
+      ...urlState,
+      fy: clamped,
+      view: "sankey",
+    });
+  }
+
   function stepYear(delta: number) {
-    setYear((current) => {
-      const next = current + delta;
-      if (next < data.first_year) return data.first_year;
-      if (next > data.last_year) return data.last_year;
-      return next;
+    selectYear(activeYear + delta);
+  }
+
+  function selectUnit(nextUnit: BudgetUnit, section: BudgetView, currentSectionUnit: BudgetUnit) {
+    if (currentSectionUnit === nextUnit && urlState.unit === nextUnit) {
+      return;
+    }
+    if (currentSectionUnit === nextUnit && urlState.unit === null) {
+      return;
+    }
+    commitUrlState({
+      ...urlState,
+      unit: nextUnit,
+      view: section,
     });
   }
 
   function clearPreset() {
-    setDismissedPresetId(queryPresetId);
-    if (typeof window !== "undefined") {
-      window.history.replaceState(null, "", window.location.pathname);
-    }
+    commitUrlState({
+      ...urlState,
+      preset: null,
+    });
   }
 
   const headingSuffix = model.projected ? "CBO projection" : "Actual";
 
   return (
     <>
-      <section className="chart budget-section" aria-labelledby="budget-sankey-heading">
-      <div className="head">
-        <div className="budget-title">
-          <h2 id="budget-sankey-heading">Federal budget, FY{model.year}</h2>
-          <span className={model.projected ? "budget-status projected" : "budget-status"}>
-            {headingSuffix}
-          </span>
+      <section id="sankey" className="chart budget-section" aria-labelledby="budget-sankey-heading">
+        <div className="head">
+          <div className="budget-title">
+            <h2 id="budget-sankey-heading">Federal budget, FY{model.year}</h2>
+            <span className={model.projected ? "budget-status projected" : "budget-status"}>
+              {headingSuffix}
+            </span>
+          </div>
+          <div className="seg" role="group" aria-label="Units">
+            <button
+              type="button"
+              aria-pressed={sankeyUnit === "dollars"}
+              onClick={() => selectUnit("dollars", "sankey", sankeyUnit)}
+            >
+              Dollars
+            </button>
+            <button
+              type="button"
+              aria-pressed={sankeyUnit === "pct_gdp"}
+              onClick={() => selectUnit("pct_gdp", "sankey", sankeyUnit)}
+            >
+              Percent of GDP
+            </button>
+          </div>
         </div>
-        <div className="seg" role="group" aria-label="Units">
-          <button
-            type="button"
-            aria-pressed={unit === "dollars"}
-            onClick={() => setUnit("dollars")}
-          >
-            Dollars
-          </button>
-          <button
-            type="button"
-            aria-pressed={unit === "pct_gdp"}
-            onClick={() => setUnit("pct_gdp")}
-          >
-            Percent of GDP
-          </button>
-        </div>
-      </div>
 
-      <div className="budget-controls">
-        <div className="budget-yearnav">
-          <button
-            type="button"
-            className="budget-step"
-            onClick={() => stepYear(-1)}
-            disabled={year <= data.first_year}
-            aria-label="Previous fiscal year"
-          >
-            Previous
-          </button>
-          <div className="budget-sliderwrap">
-            <label htmlFor="budget-year-slider" className="sr-only">
-              Select fiscal year
-            </label>
-            <input
-              id="budget-year-slider"
-              type="range"
-              min={data.first_year}
-              max={data.last_year}
-              step={1}
-              value={year}
-              onChange={(event) => setYear(Number(event.target.value))}
-            />
-            <div className="budget-ticks" aria-hidden="true">
-              <span>FY{data.first_year}</span>
-              <span>FY{data.first_projected_year} projection starts</span>
-              <span>FY{data.last_year}</span>
+        <div className="budget-controls">
+          <div className="budget-yearnav">
+            <button
+              type="button"
+              className="budget-step"
+              onClick={() => stepYear(-1)}
+              disabled={activeYear <= data.first_year}
+              aria-label="Previous fiscal year"
+            >
+              Previous
+            </button>
+            <div className="budget-sliderwrap">
+              <label htmlFor="budget-year-slider" className="sr-only">
+                Select fiscal year
+              </label>
+              <input
+                id="budget-year-slider"
+                type="range"
+                min={data.first_year}
+                max={data.last_year}
+                step={1}
+                value={activeYear}
+                onChange={(event) => selectYear(Number(event.target.value))}
+              />
+              <div className="budget-ticks" aria-hidden="true">
+                <span>FY{data.first_year}</span>
+                <span>FY{data.first_projected_year} projection starts</span>
+                <span>FY{data.last_year}</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="budget-step"
+              onClick={() => stepYear(1)}
+              disabled={activeYear >= data.last_year}
+              aria-label="Next fiscal year"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+
+        {overlay.status !== "none" ? (
+          <div className="budget-overlay" role="status" aria-live="polite">
+            <p className="sentence budget-overlay-text">{overlay.message}</p>
+            <div className="budget-overlay-actions">
+              <Link href={`/explore/${overlay.presetId}`}>Open proposal page</Link>
+              <button type="button" className="linkish" onClick={clearPreset}>
+                Clear overlay
+              </button>
             </div>
           </div>
-          <button
-            type="button"
-            className="budget-step"
-            onClick={() => stepYear(1)}
-            disabled={year >= data.last_year}
-            aria-label="Next fiscal year"
-          >
-            Next
-          </button>
-        </div>
-      </div>
+        ) : null}
 
-      {overlay.status !== "none" ? (
-        <div className="budget-overlay" role="status" aria-live="polite">
-          <p className="sentence budget-overlay-text">{overlay.message}</p>
-          <div className="budget-overlay-actions">
-            <Link href={`/explore/${overlay.presetId}`}>Open proposal page</Link>
-            <button type="button" className="linkish" onClick={clearPreset}>
-              Clear overlay
+        <BudgetSankey model={model} unit={sankeyUnit} overlay={overlay} />
+
+        <div className="budget-notes">
+          <p className="note">
+            {model.isSurplus
+              ? "Shares are percentages of the right-hand total (gross outlays plus the surplus, before subtracting offsetting receipts on the left)."
+              : "Shares are percentages of the right-hand total (gross outlays before subtracting offsetting receipts, which appear on the left)."}
+          </p>
+          <p className="note">
+            Offsetting receipts are mostly Medicare premiums; CBO nets them against mandatory spending. Other mandatory
+            includes health programs other than Medicare and Medicaid.
+            {model.hasRepaymentInflow
+              ? ` In FY${model.year}, net repayments exceeded other mandatory outlays, so that line appears on the left as an inflow.`
+              : ""}
+          </p>
+          <p className="note">
+            Source: {data.source.publisher} ({data.source.vintage_label}). {data.source.gdp_note}
+          </p>
+        </div>
+      </section>
+
+      <section id="debt" className="chart budget-section" aria-labelledby="budget-waterfall-heading">
+        <div className="head">
+          <div className="budget-title">
+            <h2 id="budget-waterfall-heading">Ten years of debt</h2>
+            <span className="budget-status projected">CBO projection</span>
+          </div>
+          <div className="seg" role="group" aria-label="Debt waterfall units">
+            <button
+              type="button"
+              aria-pressed={waterfallUnit === "pct_gdp"}
+              onClick={() => selectUnit("pct_gdp", "debt", waterfallUnit)}
+            >
+              Percent of GDP
+            </button>
+            <button
+              type="button"
+              aria-pressed={waterfallUnit === "dollars"}
+              onClick={() => selectUnit("dollars", "debt", waterfallUnit)}
+            >
+              Dollars
             </button>
           </div>
         </div>
-      ) : null}
 
-      <BudgetSankey model={model} unit={unit} overlay={overlay} />
+        <p className="sentence">
+          This chart bridges federal debt held by the public from the end of FY{waterfallModel.startStockYear} to the end
+          of FY{waterfallModel.windowEndYear} across the ten-year scoring window ({waterfallModel.windowLabel}). The
+          solid columns at each end are stocks of debt on a single date, and the floating steps between them are ten years
+          of cumulative flows.
+        </p>
 
-      <div className="budget-notes">
-        <p className="note">
-          {model.isSurplus
-            ? "Shares are percentages of the right-hand total (gross outlays plus the surplus, before subtracting offsetting receipts on the left)."
-            : "Shares are percentages of the right-hand total (gross outlays before subtracting offsetting receipts, which appear on the left)."}
-        </p>
-        <p className="note">
-          Offsetting receipts are mostly Medicare premiums; CBO nets them against mandatory spending. Other mandatory
-          includes health programs other than Medicare and Medicaid.
-          {model.hasRepaymentInflow
-            ? ` In FY${model.year}, net repayments exceeded other mandatory outlays, so that line appears on the left as an inflow.`
-            : ""}
-        </p>
-        <p className="note">
-          Source: {data.source.publisher} ({data.source.vintage_label}). {data.source.gdp_note}
-        </p>
-      </div>
-    </section>
+        {waterfallModel.overlay.status !== "none" ? (
+          <div className="budget-overlay" role="status" aria-live="polite">
+            <p className="sentence budget-overlay-text">{waterfallModel.overlay.message}</p>
+            <div className="budget-overlay-actions">
+              <Link href={`/explore/${waterfallModel.overlay.presetId}`}>Open proposal page</Link>
+              <button type="button" className="linkish" onClick={clearPreset}>
+                Clear overlay
+              </button>
+            </div>
+          </div>
+        ) : null}
 
-    <section className="chart budget-section" aria-labelledby="budget-waterfall-heading">
-      <div className="head">
-        <div className="budget-title">
-          <h2 id="budget-waterfall-heading">Ten years of debt</h2>
-          <span className="budget-status projected">CBO projection</span>
+        <DebtWaterfall model={waterfallModel} />
+
+        <div className="budget-notes">
+          <p className="note">
+            {waterfallUnit === "pct_gdp"
+              ? `Start and end columns are debt held by the public at fiscal year end (stocks). Each step sums ten annual ratios to that year's GDP across ${waterfallModel.windowLabel}, and growth in GDP is the annual dilution term from rising nominal GDP.`
+              : `Start and end columns are debt held by the public at fiscal year end (stocks). Each step sums ten annual flows across ${waterfallModel.windowLabel}: primary deficits (deficits minus net interest), net interest, and other means of financing.`}
+          </p>
+          <p className="note">
+            Source: {data.source.publisher} ({data.source.vintage_label}). {data.source.gdp_note}
+          </p>
         </div>
-        <div className="seg" role="group" aria-label="Debt waterfall units">
-          <button
-            type="button"
-            aria-pressed={waterfallUnit === "pct_gdp"}
-            onClick={() => setWaterfallUnit("pct_gdp")}
-          >
-            Percent of GDP
-          </button>
-          <button
-            type="button"
-            aria-pressed={waterfallUnit === "dollars"}
-            onClick={() => setWaterfallUnit("dollars")}
-          >
-            Dollars
-          </button>
-        </div>
-      </div>
+      </section>
 
-      <p className="sentence">
-        This chart bridges federal debt held by the public from the end of FY{waterfallModel.startStockYear} to the end
-        of FY{waterfallModel.windowEndYear} across the ten-year scoring window ({waterfallModel.windowLabel}). The
-        solid columns at each end are stocks of debt on a single date, and the floating steps between them are ten years
-        of cumulative flows.
-      </p>
-
-      {waterfallModel.overlay.status !== "none" ? (
-        <div className="budget-overlay" role="status" aria-live="polite">
-          <p className="sentence budget-overlay-text">{waterfallModel.overlay.message}</p>
-          <div className="budget-overlay-actions">
-            <Link href={`/explore/${waterfallModel.overlay.presetId}`}>Open proposal page</Link>
-            <button type="button" className="linkish" onClick={clearPreset}>
-              Clear overlay
+      <section id="over-time" className="chart budget-section" aria-labelledby="budget-ribbons-heading">
+        <div className="head">
+          <div className="budget-title">
+            <h2 id="budget-ribbons-heading">The budget over time</h2>
+            <span className="budget-status">Per year</span>
+          </div>
+          <div className="seg" role="group" aria-label="Budget over time units">
+            <button
+              type="button"
+              aria-pressed={ribbonsUnit === "pct_gdp"}
+              onClick={() => selectUnit("pct_gdp", "over-time", ribbonsUnit)}
+            >
+              Percent of GDP
+            </button>
+            <button
+              type="button"
+              aria-pressed={ribbonsUnit === "dollars"}
+              onClick={() => selectUnit("dollars", "over-time", ribbonsUnit)}
+            >
+              Dollars
             </button>
           </div>
         </div>
-      ) : null}
 
-      <DebtWaterfall model={waterfallModel} />
+        <p className="sentence">
+          Federal revenue and spending have moved differently from FY{data.first_year} through FY{data.last_year}. Each
+          panel stacks annual flows from the bottom up, with a dashed vertical line where the {data.source.vintage_label}{" "}
+          projection begins in FY{data.first_projected_year}.
+        </p>
 
-      <div className="budget-notes">
-        <p className="note">
-          {waterfallUnit === "pct_gdp"
-            ? `Start and end columns are debt held by the public at fiscal year end (stocks). Each step sums ten annual ratios to that year's GDP across ${waterfallModel.windowLabel}, and growth in GDP is the annual dilution term from rising nominal GDP.`
-            : `Start and end columns are debt held by the public at fiscal year end (stocks). Each step sums ten annual flows across ${waterfallModel.windowLabel}: primary deficits (deficits minus net interest), net interest, and other means of financing.`}
-        </p>
-        <p className="note">
-          Source: {data.source.publisher} ({data.source.vintage_label}). {data.source.gdp_note}
-        </p>
-      </div>
-    </section>
+        <CompositionRibbons model={ribbonsModel} />
+
+        <div className="budget-notes">
+          <p className="note">
+            {ribbonsUnit === "pct_gdp"
+              ? "Both panels share one percent-of-GDP scale so total revenue and total outlays can be compared by eye."
+              : "In nominal dollars, each panel uses its own vertical scale so the revenue bands remain readable alongside larger outlays."}
+          </p>
+          <p className="note">
+            Source: {data.source.publisher} ({data.source.vintage_label}). {data.source.gdp_note}
+          </p>
+        </div>
+      </section>
     </>
   );
 }
