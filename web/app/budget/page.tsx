@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BudgetPageClient } from "@/components/budget/BudgetPageClient";
 import { BudgetSankey } from "@/components/budget/BudgetSankey";
+import { DebtWaterfall } from "@/components/budget/DebtWaterfall";
 import { buildYearSankey, type PresetOverlayInput } from "@/lib/anatomy";
+import { buildDebtWaterfall } from "@/lib/waterfall";
 import { budgetAnatomy, preset, presets } from "@/lib/data";
 import { presetDisplayName } from "@/lib/format";
 import { pageMeta } from "@/lib/meta";
@@ -45,6 +47,7 @@ export default function BudgetPage() {
   const defaultRow =
     data.years.find((row) => row.year === data.first_projected_year) ?? data.years[data.years.length - 1];
   const defaultModel = buildYearSankey(defaultRow);
+  const defaultWaterfall = buildDebtWaterfall(data, "pct_gdp");
 
   return (
     <div className="work">
@@ -64,17 +67,28 @@ export default function BudgetPage() {
 
       <Suspense
         fallback={
-          <section className="chart budget-section" aria-labelledby="budget-sankey-heading">
-            <div className="head">
-              <div className="budget-title">
-                <h2 id="budget-sankey-heading">Federal budget, FY{defaultModel.year}</h2>
-                <span className={defaultModel.projected ? "budget-status projected" : "budget-status"}>
-                  {defaultModel.projected ? "CBO projection" : "Actual"}
-                </span>
+          <>
+            <section className="chart budget-section" aria-labelledby="budget-sankey-heading">
+              <div className="head">
+                <div className="budget-title">
+                  <h2 id="budget-sankey-heading">Federal budget, FY{defaultModel.year}</h2>
+                  <span className={defaultModel.projected ? "budget-status projected" : "budget-status"}>
+                    {defaultModel.projected ? "CBO projection" : "Actual"}
+                  </span>
+                </div>
               </div>
-            </div>
-            <BudgetSankey model={defaultModel} unit="dollars" overlay={{ status: "none" }} />
-          </section>
+              <BudgetSankey model={defaultModel} unit="dollars" overlay={{ status: "none" }} />
+            </section>
+            <section className="chart budget-section" aria-labelledby="budget-waterfall-heading">
+              <div className="head">
+                <div className="budget-title">
+                  <h2 id="budget-waterfall-heading">Ten years of debt</h2>
+                  <span className="budget-status projected">CBO projection</span>
+                </div>
+              </div>
+              <DebtWaterfall model={defaultWaterfall} />
+            </section>
+          </>
         }
       >
         <BudgetPageClient data={data} presetOverlays={presetOverlays} />

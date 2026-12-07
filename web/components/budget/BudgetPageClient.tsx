@@ -10,7 +10,9 @@ import {
   type BudgetUnit,
   type PresetOverlayInput,
 } from "@/lib/anatomy";
+import { buildDebtWaterfall } from "@/lib/waterfall";
 import { BudgetSankey } from "./BudgetSankey";
+import { DebtWaterfall } from "./DebtWaterfall";
 
 export function BudgetPageClient({
   data,
@@ -24,6 +26,7 @@ export function BudgetPageClient({
   const [dismissedPresetId, setDismissedPresetId] = useState<string | null>(null);
   const [year, setYear] = useState<number>(data.first_projected_year);
   const [unit, setUnit] = useState<BudgetUnit>("dollars");
+  const [waterfallUnit, setWaterfallUnit] = useState<BudgetUnit>("pct_gdp");
 
   const yearMap = useMemo(
     () => new Map(data.years.map((row) => [row.year, row])),
@@ -39,6 +42,11 @@ export function BudgetPageClient({
   const overlay = useMemo(
     () => computeOverlay(model, activePreset, unit),
     [model, activePreset, unit],
+  );
+
+  const waterfallModel = useMemo(
+    () => buildDebtWaterfall(data, waterfallUnit, activePreset),
+    [data, waterfallUnit, activePreset],
   );
 
   function stepYear(delta: number) {
@@ -60,7 +68,8 @@ export function BudgetPageClient({
   const headingSuffix = model.projected ? "CBO projection" : "Actual";
 
   return (
-    <section className="chart budget-section" aria-labelledby="budget-sankey-heading">
+    <>
+      <section className="chart budget-section" aria-labelledby="budget-sankey-heading">
       <div className="head">
         <div className="budget-title">
           <h2 id="budget-sankey-heading">Federal budget, FY{model.year}</h2>
@@ -160,5 +169,63 @@ export function BudgetPageClient({
         </p>
       </div>
     </section>
+
+    <section className="chart budget-section" aria-labelledby="budget-waterfall-heading">
+      <div className="head">
+        <div className="budget-title">
+          <h2 id="budget-waterfall-heading">Ten years of debt</h2>
+          <span className="budget-status projected">CBO projection</span>
+        </div>
+        <div className="seg" role="group" aria-label="Debt waterfall units">
+          <button
+            type="button"
+            aria-pressed={waterfallUnit === "pct_gdp"}
+            onClick={() => setWaterfallUnit("pct_gdp")}
+          >
+            Percent of GDP
+          </button>
+          <button
+            type="button"
+            aria-pressed={waterfallUnit === "dollars"}
+            onClick={() => setWaterfallUnit("dollars")}
+          >
+            Dollars
+          </button>
+        </div>
+      </div>
+
+      <p className="sentence">
+        This chart bridges federal debt held by the public from the end of FY{waterfallModel.startStockYear} to the end
+        of FY{waterfallModel.windowEndYear} across the ten-year scoring window ({waterfallModel.windowLabel}). The
+        solid columns at each end are stocks of debt on a single date, and the floating steps between them are ten years
+        of cumulative flows.
+      </p>
+
+      {waterfallModel.overlay.status !== "none" ? (
+        <div className="budget-overlay" role="status" aria-live="polite">
+          <p className="sentence budget-overlay-text">{waterfallModel.overlay.message}</p>
+          <div className="budget-overlay-actions">
+            <Link href={`/explore/${waterfallModel.overlay.presetId}`}>Open proposal page</Link>
+            <button type="button" className="linkish" onClick={clearPreset}>
+              Clear overlay
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      <DebtWaterfall model={waterfallModel} />
+
+      <div className="budget-notes">
+        <p className="note">
+          {waterfallUnit === "pct_gdp"
+            ? `Start and end columns are debt held by the public at fiscal year end (stocks). Each step sums ten annual ratios to that year's GDP across ${waterfallModel.windowLabel}, and growth in GDP is the annual dilution term from rising nominal GDP.`
+            : `Start and end columns are debt held by the public at fiscal year end (stocks). Each step sums ten annual flows across ${waterfallModel.windowLabel}: primary deficits (deficits minus net interest), net interest, and other means of financing.`}
+        </p>
+        <p className="note">
+          Source: {data.source.publisher} ({data.source.vintage_label}). {data.source.gdp_note}
+        </p>
+      </div>
+    </section>
+    </>
   );
 }

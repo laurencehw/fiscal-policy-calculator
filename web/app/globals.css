@@ -861,9 +861,34 @@ table.sheet tr.sankey-table-total th, table.sheet tr.sankey-table-total td { fon
 @media (max-width: 720px) {
   .budget-overlay-actions a { display: inline-flex; align-items: center; min-height: 44px; }
 }
+/* Budget anatomy PR 2: ten-year debt waterfall (desktop horizontal, phone vertical). */
+.waterfall-wrap { display: grid; gap: 14px; min-width: 0; }
+.waterfall-desktop { width: 100%; min-width: 0; }
+.waterfall-mobile { display: none; width: 100%; min-width: 0; }
+.waterfall-svg { width: 100%; height: auto; display: block; }
+.waterfall-unithead { font-family: var(--label); font-size: 13px; fill: var(--muted); }
+.waterfall-axis { font-family: var(--data); font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.waterfall-val { font-family: var(--data); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.waterfall-val.stock { fill: var(--ink); }
+.waterfall-val.adds { fill: var(--adds); }
+.waterfall-val.reduces { fill: var(--reduces); }
+.waterfall-steplabel { font-family: var(--label); font-size: 13px; font-weight: 500; fill: var(--ink); }
+.waterfall-steplabel-sub { font-family: var(--label); font-size: 11px; fill: var(--muted); }
+.waterfall-period { font-family: var(--label); font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.waterfall-mobile-label { font-family: var(--label); font-size: 12px; font-weight: 500; fill: var(--ink); }
+.waterfall-mobile-sublabel { font-family: var(--label); font-size: 11px; fill: var(--muted); }
+.waterfall-mobile-period { font-family: var(--label); font-size: 10.5px; font-weight: 400; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.waterfall-takeaway { margin: 0; }
+.waterfall-tables { display: grid; gap: 14px; min-width: 0; margin-top: 8px; }
+.waterfall-table-caption { caption-side: top; text-align: left; font-family: var(--label); font-size: 13px; font-weight: 600; color: var(--ink); margin: 0 0 6px; }
+table.sheet.waterfall-summary-table td:first-child,
+table.sheet.waterfall-summary-table th:first-child { white-space: normal; }
+table.sheet th.waterfall-rowhead { font-variant-caps: normal; letter-spacing: normal; font-size: 14px; }
 @media (max-width: 639px) {
   .sankey-desktop { display: none; }
   .sankey-mobile { display: grid; }
+  .waterfall-desktop { display: none; }
+  .waterfall-mobile { display: block; }
   .budget-yearnav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .budget-sliderwrap { grid-column: 1 / -1; order: -1; }
   .budget-step { justify-content: center; width: 100%; }
