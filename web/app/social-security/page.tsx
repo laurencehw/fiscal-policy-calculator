@@ -25,10 +25,10 @@ export default function SocialSecurity() {
           Pick reform options and see how far they go toward keeping Social Security solvent for the next 75 years.
         </p>
         <p className="note">
-          Each option&apos;s effect is the estimate published by SSA&apos;s Office of the Chief Actuary on the 2026
-          Trustees Report baseline, which I transcribe rather than model. The calculator only runs the trust fund
-          ledger. As in CRFB&apos;s Reformer, options are added without interactions, so a plan&apos;s total is a
-          rough guide rather than a formal score.
+          Each option&apos;s effect is the published estimate from SSA&apos;s Office of the Chief Actuary on the 2026
+          Trustees Report baseline. I transcribe those estimates and use the calculator only to run the trust fund
+          ledger. As in CRFB&apos;s Reformer, I add options without interactions. A plan&apos;s total is a rough guide,
+          not a formal score.
         </p>
       </header>
 
@@ -38,9 +38,8 @@ export default function SocialSecurity() {
       <p className="note">
         This page models the combined OASDI funds (retirement plus disability), which the Trustees project to run out
         in {t.oasdi_depletion_year} with {t.oasdi_payable_pct}% of scheduled benefits payable. The retirement fund alone
-        (OASI) runs out sooner, in {t.oasi_depletion}, with {t.oasi_payable_pct}% payable: a {100 - t.oasi_payable_pct}% cut.
-        CRFB uses the OASI date as its headline, so the two tools&apos; current-law dates differ by definition rather
-        than because of any disagreement.
+        (OASI) runs out sooner, in {t.oasi_depletion}, with {t.oasi_payable_pct}% payable (a {100 - t.oasi_payable_pct}% cut).
+        CRFB uses the OASI date as its headline, so the two tools&apos; current-law dates differ by definition.
       </p>
 
       <section>

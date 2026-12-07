@@ -34,8 +34,8 @@ export default function ChangesPage() {
         <h1>Scores and data that moved</h1>
         <p className="sentence">
           Each night I re-run every preset and pull new bills. This page lists what moved in the last {CHANGES_DAYS}{" "}
-          days, newest first: a preset whose score, conventional or with macroeconomic feedback, moved by more than {threshold}, a new CBO estimate in the tracker, or
-          a new baseline.
+          days, newest first. It includes any preset whose score (conventional or with macroeconomic feedback) moved by
+          more than {threshold}, any new CBO estimate in the tracker, and any new baseline.
         </p>
         <p className="note">
           A score change means the calculator&apos;s own figure moved. A data refresh means something it reads moved,
@@ -48,9 +48,9 @@ export default function ChangesPage() {
         <h2 id="corrections-head">Corrections and errata</h2>
         <p className="note">
           I do not rewrite a frozen snapshot. When I find a bug in the model, a transcription error in a published
-          score, or a wrong caveat on a page, I fix it in a new commit, a new snapshot is cut, and the error is logged
-          here, with the snapshot before and after where one was recorded. Routine baseline and parameter updates are in the 30-day list below;
-          mistakes stay on this record.
+          score, or a wrong caveat on a page, I fix it in a new commit. The export writes a new snapshot, and I log the
+          error here with the snapshots before and after where recorded. Routine baseline and parameter updates appear
+          in the 30-day list below. Mistakes stay on this record.
         </p>
         {corrections.length ? (
           <ul className="marked changelist">

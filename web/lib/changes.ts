@@ -156,7 +156,7 @@ for (const id of [
 }
 for (const id of ["corporate-28pct", "corporate-15pct"]) {
   CHANGE_REASONS[`2026-11-25:${id}`] = {
-    text: "The dynamic view gained a corporate capital-stock channel: a rate change now moves investment and output, not only demand",
+    text: "The dynamic view gained a corporate capital-stock channel, so a rate change now moves investment and output as well as demand",
     href: `${REPO}/284`,
   };
 }

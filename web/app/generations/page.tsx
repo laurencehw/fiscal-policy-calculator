@@ -16,14 +16,13 @@ export default function GenerationsPage() {
         <span className="eyebrow">Overlapping-generations model · long run</span>
         <h1>Who carries a reform across generations</h1>
         <p className="sentence">
-          Change the tax on capital or the size of Social Security, and a model of households who work, save and retire over a lifetime
-          finds the new long-run economy and how the burden falls on people of each age.
+          Change the tax on capital or the size of Social Security. A model of households who work, save and retire
+          over a lifetime finds the new long-run economy and the burden on people of each age.
         </p>
         <p className="note warn">
-          These are model estimates with a wide uncertainty band. The results rest on long-run parameters (patience, how much
-          people work, population growth) that we know only roughly, so I would read them for direction and rough size rather
-          than as point estimates. This model is
-          separate from the ten-year scores on Explore and Tailor.
+          These are model estimates with a wide uncertainty band. The results rest on long-run parameters (patience,
+          how much people work, population growth) that we know only roughly. Read them for direction and approximate
+          size, not as point estimates. This model is separate from the ten-year scores on Explore and Tailor.
         </p>
       </header>
       <Suspense>

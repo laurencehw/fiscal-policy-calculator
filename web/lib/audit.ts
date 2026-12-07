@@ -74,7 +74,7 @@ export const TIER_NAME: Record<Tier, string> = LEDGER_TIER_NAMES;
 
 export const TIER_NOTE: Record<Tier, string> = {
   out_of_sample:
-    "These are built bottom-up from IRS filer counts, the CBO baseline and each module's revenue arithmetic. No constant is fitted to these targets, and I registered each one before it was first scored. One exception to read with them: the four corporate rows use a credit factor calibrated to Tax Foundation and Penn Wharton estimates of other corporate rate changes (see above).",
+    "These are built bottom-up from IRS filer counts, the CBO baseline and each module's revenue arithmetic. No constant is fitted to these targets, and I registered each one before it was first scored. The four corporate rows are an exception. Their credit factor is calibrated to Tax Foundation and Penn Wharton estimates of other corporate rate changes (see above).",
   fitted:
     "I chose a constant in the module so that the model reproduces this score. Small errors here follow by construction and say little about accuracy. Two of these targets are not published scores at all (marked below), so they test only that the module reproduces its own calibration.",
   reconstruction:
@@ -136,7 +136,7 @@ export function tierCards(ev: Evidence, sealed: SealedBattery | null): TierCard[
       within_15pct: null,
       within_25pct: null,
       reading:
-        `Published scores locked on ${longDate(s.lock_date)} before the model was run against them, never debugged against, and never pooled with the other tiers. ` +
+        `Published scores locked on ${longDate(s.lock_date)} before the model was run against them, never used to fix the model, and never pooled with the other tiers. ` +
         `They are few (${s.scored} scored of ${s.entered} entered, including ${s.tax_cuts_entered} ${cutWord}), and any row read for a fix leaves the set.`,
       notes: [],
       lock_date: s.lock_date,
@@ -179,7 +179,7 @@ export function tierCards(ev: Evidence, sealed: SealedBattery | null): TierCard[
     within_15pct: oos.within_15pct,
     within_25pct: oos.within_25pct ?? null,
     reading:
-      "Each row is built bottom-up, with no constant fitted to its target, and I registered it before it was first scored. But several later fixes to the model were found by studying where these rows missed, so this tier is closer to a development set than to a sealed test.",
+      "Each row is built bottom-up, with no constant fitted to its target, and I registered it before it was first scored. Later, I studied where these rows missed to fix the model. That makes this tier closer to a development set than to a sealed test.",
     notes: oosNotes,
     ...(oos.distinct_designs !== undefined ? { distinct_designs: oos.distinct_designs } : {}),
     ...(oos.by_design !== undefined ? { by_design_mean_abs_error: oos.by_design.mean_abs_error } : {}),

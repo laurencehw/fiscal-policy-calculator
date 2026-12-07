@@ -53,18 +53,18 @@ export default function DataPage() {
       <section className="reading" aria-labelledby="snapshots-head">
         <h2 id="snapshots-head">Frozen snapshots</h2>
         <p>
-          I re-run every preset each night. When anything a snapshot holds changes (a scored figure, a year-by-year path,
-          the published score a preset is checked against, an error band, Build&apos;s list prices or a validation
-          tier), the export writes a new snapshot. A snapshot is never rewritten, each one records the sha256 of the one
-          before it, and each new one names the commit of the code that produced it, so a number you quote from one can
-          be checked by anyone later.
+          I re-run every preset each night. The export writes a new snapshot whenever anything it tracks changes. That
+          includes a scored figure, a year-by-year path, the published score a preset is checked against, an error
+          band, Build&apos;s list prices or a validation tier. I never rewrite a snapshot. Each one records the sha256
+          of the one before it, and each new one names the code commit that produced it. Anyone can later check a
+          number you quote from it.
         </p>
         <p>
           A snapshot is named by its scores date and a fingerprint of its content, for example <code>{example}</code>.
-          The scores date is the <code>v=</code> date that every share link and citation on the site carries, so a link
-          someone sent you can be matched to its snapshot. When the snapshot content changed more than once in a day,
-          the date alone gives the last snapshot of that day. The snapshots before 19 November 2026 were rebuilt from
-          the exports in the repository&apos;s history, and each names the commit it came from.
+          Every share link and citation on the site carries that scores date in its <code>v=</code> value, so you can
+          match any link to its snapshot. When the snapshot content changed more than once in a day, the date alone
+          gives the last snapshot of that day. The snapshots before 19 November 2026 were rebuilt from the exports in
+          the repository&apos;s history, and each names the commit it came from.
         </p>
         {rows.length ? (
           <div className="tablewrap">
@@ -112,8 +112,8 @@ export default function DataPage() {
       <section className="reading" aria-labelledby="api-head">
         <h2 id="api-head">The JSON API</h2>
         <p>
-          The API is read-only and needs no key. It serves the snapshots and nothing else, so the current figures are
-          simply the newest snapshot. Every response opens with the snapshot id, the scores date, the sign convention and
+          The API is read-only and needs no key. It serves only the snapshots, so the current figures are the newest
+          snapshot. Every response opens with the snapshot id, the scores date, the sign convention and
           a link back to this page. Figures are billions of nominal dollars over the budget window, and a positive figure
           adds to the deficit. <code>display_name</code> is the clean label, and <code>name</code> is kept for
           compatibility and will be removed in a later API version.
@@ -174,21 +174,21 @@ years <- one$conventional$year_by_year`}</code>
       <section className="reading" aria-labelledby="read-head">
         <h2 id="read-head">Reading the figures</h2>
         <p>
-          A snapshot carries the same caveats as the pages. I would report the validation tiers separately: the
-          pre-registered rows were registered before they were first scored, though I later studied their misses to
-          fix the model, the sealed checks were never used to fix it, and calibrated presets agree with their targets
-          because I tuned them to.{" "}
-          <Link href="/methods">Methods</Link> explains each tier. Snapshots written from December 2026 also carry the sealed checks and
-          every benchmark row with its tier. Presets scored against law from before July 2025 say so
-          in their <code>law_status</code> field, and Build&apos;s list prices are standalone scores that the site adds up.
-          Build&apos;s calculator total, shown beside that sum, is built from the presets&apos; own figures.
+          A snapshot carries the same caveats as the pages. Report the validation tiers separately. I registered the
+          pre-registered rows before scoring them, though I later studied their misses to fix the model. I never used
+          the sealed checks to fix the model. Calibrated presets agree with their targets because I tuned them to
+          match. <Link href="/methods">Methods</Link> explains each tier. Snapshots written from December 2026 also
+          carry the sealed checks and every benchmark row with its tier. Presets scored against law from before July
+          2025 say so in their <code>law_status</code> field. Build&apos;s list prices are standalone scores that the
+          site adds up. Build&apos;s calculator total, shown beside that sum, is built from the presets&apos; own
+          figures.
         </p>
         <p>
           The fingerprint covers everything in the snapshot apart from its id, dates, notes, commit and chain fields.
           Numbers are compared at six significant figures, so floating-point noise does not write a new file, but a
-          $0.1 billion move in any figure does. Snapshots written before 7 December 2026 used a narrower fingerprint (the
-          ten-year figures, Build&apos;s list prices and the baseline vintage), so their other fields were recorded as
-          they stood when that fingerprint was first exported.
+          $0.1 billion move in any figure does. Snapshots written before 7 December 2026 used a narrower fingerprint
+          covering only the ten-year figures, Build&apos;s list prices and the baseline vintage. Their other fields
+          were recorded as they stood when that fingerprint was first exported.
         </p>
       </section>
 
