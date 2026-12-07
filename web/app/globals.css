@@ -979,3 +979,10 @@ table.sheet td.budget-comp-na { color: var(--muted); font-style: italic; }
 @media (max-width: 720px) {
   .scale-check-link { display: inline-flex; align-items: center; min-height: 44px; }
 }
+
+/* /audit first layer: the three kinds of gap */
+.gapkinds { display: grid; gap: 8px; margin: 12px 0; }
+.gapkinds div { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: 4px 16px; }
+.gapkinds dt { font-weight: 600; }
+.gapkinds dd { margin: 0; }
+@media (max-width: 640px) { .gapkinds div { grid-template-columns: minmax(0, 1fr); } }
