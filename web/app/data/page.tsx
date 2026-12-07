@@ -26,6 +26,7 @@ const ENDPOINTS: { path: string; returns: string }[] = [
   },
   { path: "/build", returns: "Build's list prices." },
   { path: "/validation", returns: "The validation tiers Methods quotes, by policy class." },
+  { path: "/validation/rows", returns: "Every benchmark row with its tier, plus the sealed check rows when present." },
   { path: "/snapshots", returns: "Every frozen snapshot, oldest first, with its sha256." },
   { path: "/snapshots/{ref}", returns: "One snapshot in full. ref is a snapshot id, a scores date, or latest." },
 ];
@@ -172,7 +173,8 @@ years <- one$conventional$year_by_year`}</code>
         <p>
           A snapshot carries the same caveats as the pages. I would report the validation tiers separately: the
           out-of-sample tier is the test, while calibrated presets agree with their targets because I tuned them to.{" "}
-          <Link href="/methods">Methods</Link> explains each tier. Presets scored against law from before July 2025 say so
+          <Link href="/methods">Methods</Link> explains each tier. Snapshots written from December 2026 also carry the sealed checks and
+          every benchmark row with its tier. Presets scored against law from before July 2025 say so
           in their <code>law_status</code> field, and Build&apos;s list prices are standalone scores that the site adds up.
           Build&apos;s calculator total, shown beside that sum, is built from the presets&apos; own figures.
         </p>

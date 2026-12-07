@@ -15,7 +15,8 @@ function can rebuild a snapshot from an old export in git history):
   components and year-by-year paths, the published score it is checked
   against, its law status, and the error band the page draws;
 - Build's list prices;
-- the validation tiers the Methods page quotes.
+- the validation tiers, the sealed checks and every benchmark row with its
+  tier.
 
 From schema v2, the scores fingerprint covers everything in the file except its
 id, dates, notes, the commit and the chain fields, with floats rounded to six
@@ -189,6 +190,63 @@ def _build_row(row: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+SEALED_ROW_KEYS = (
+    "case_id",
+    "name",
+    "source",
+    "source_url",
+    "window",
+    "direction",
+    "entered_date",
+    "published_10yr_billions",
+    "model_10yr_billions",
+    "abs_percent_error",
+    "direction_match",
+)
+SEALED_RETIRED_KEYS = (*SEALED_ROW_KEYS, "reason")
+
+
+def row_tier(entry: dict[str, Any]) -> str:
+    """The validation tier a scorecard entry reports in, never pooled.
+
+    Twin of ``tierOf`` in ``web/lib/data.ts``; tests hold the two together.
+    """
+    if entry.get("holdout_status") == "generic_reference":
+        return "out_of_sample"
+    if entry.get("target_retired"):
+        return "retired"
+    return "fitted" if entry.get("calibrated_to_target") else "reconstruction"
+
+
+def _sealed(data: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "summary": data.get("summary"),
+        "rows": [_pick(row, SEALED_ROW_KEYS) for row in data.get("rows") or []],
+        "retired": [_pick(row, SEALED_RETIRED_KEYS) for row in data.get("retired") or []],
+    }
+
+
+def _scorecard_row(entry: dict[str, Any]) -> dict[str, Any]:
+    provenance = entry.get("provenance")
+    return {
+        "policy_id": entry.get("policy_id"),
+        "policy_name": entry.get("policy_name"),
+        "tier": row_tier(entry),
+        "category": entry.get("category"),
+        "budget_window": entry.get("budget_window"),
+        "published_billions": _num(entry.get("official_10yr_billions")),
+        "published_range_low_billions": _num(entry.get("published_range_low_billions")),
+        "published_range_high_billions": _num(entry.get("published_range_high_billions")),
+        "calculator_billions": _num(entry.get("model_10yr_billions")),
+        "abs_percent_difference": _num(entry.get("abs_percent_difference")),
+        "source": entry.get("official_source"),
+        "source_date": entry.get("benchmark_date"),
+        "source_url": entry.get("benchmark_url"),
+        "provenance": provenance,
+        "is_published_score": provenance != "model_estimate",
+    }
+
+
 def _validation(site_data: Path) -> dict[str, Any] | None:
     path = site_data / "validation" / "evidence.json"
     if not path.exists():
@@ -201,7 +259,15 @@ def _validation(site_data: Path) -> dict[str, Any] | None:
         "leave_one_out",
         "data_vintages",
     )
-    return {key: evidence[key] for key in keep if key in evidence}
+    block: dict[str, Any] = {key: evidence[key] for key in keep if key in evidence}
+    sealed_path = site_data / "validation" / "sealed.json"
+    if sealed_path.exists():
+        block["sealed"] = _sealed(_read(sealed_path))
+    scorecard_path = site_data / "validation" / "scorecard.json"
+    if scorecard_path.exists():
+        scorecard = _read(scorecard_path)
+        block["rows"] = [_scorecard_row(entry) for entry in scorecard.get("entries") or []]
+    return block
 
 
 def snapshot_content(site_data: Path) -> dict[str, Any]:
