@@ -2,6 +2,7 @@
 // of the component so the sign conventions and the gap sentence can be tested.
 import { money, pct } from "./format";
 import { publishedWindow } from "./identity";
+import { pluralClass } from "./takeaway";
 import { CLASS_BAND_HREF, FIGURE_TIERS, benchHref, isFigureTierKey, tierSingular, type FigureTierKey } from "./tiers";
 import type { Credibility, PresetInfo, ScoreResult } from "./types";
 
@@ -145,7 +146,7 @@ export type BandLine =
  */
 export function bandLine(cred: Credibility): BandLine {
   if (cred.uncertainty_low !== null && cred.uncertainty_high !== null) {
-    const source = cred.class_label ? `, from ${cred.n_tier1_rows} pre-registered ${cred.class_label} cases` : "";
+    const source = cred.class_label ? `, from ${cred.n_tier1_rows} option checks on ${pluralClass(cred.class_label)}` : "";
     return {
       kind: "range",
       text: `Typical error for this kind of policy: ${money(cred.uncertainty_low)} to ${money(cred.uncertainty_high)}${source}. This is how far the calculator has missed on similar policies, not a statistical interval.`,
@@ -276,7 +277,7 @@ export function ownRowEvidenceSentence(
   const tierKey = resolveOwnRowTier(cred);
   if (tierKey === "none") {
     if (cred?.evidence_type?.trim() === "out_of_sample_class_distribution") {
-      return "No published benchmark for this exact policy; its policy class has pre-registered rows.";
+      return "No published benchmark for this exact policy; its kind of policy has option checks.";
     }
     return "No published benchmark for this exact policy.";
   }

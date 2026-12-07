@@ -9,9 +9,7 @@ import {
   ABOUT_WHAT_IT_IS,
   ABOUT_WHAT_IT_IS_NOT,
   TEXTBOOK_URL,
-  aboutTierRows,
 } from "@/lib/about";
-import { evidence, sealedBattery } from "@/lib/data";
 import { pageMeta } from "@/lib/meta";
 import { PEER_SCORERS, SCORERS_INTRO, scorersVerifiedOn } from "@/lib/scorers";
 import { longDate } from "@/lib/share";
@@ -24,7 +22,6 @@ export const metadata: Metadata = pageMeta({
 });
 
 export default function About() {
-  const rows = aboutTierRows(evidence(), sealedBattery());
   return (
     <>
       <header>
@@ -63,31 +60,9 @@ export default function About() {
       <section className="reading" aria-labelledby="weight">
         <h2 id="weight">How much weight a number can carry</h2>
         <p>{ABOUT_WEIGHT_INTRO}</p>
-        <div className="tablescroll">
-          <table className="sheet">
-            <thead>
-              <tr>
-                <th scope="col">Tier</th>
-                <th scope="col">Cases</th>
-                <th scope="col">Average gap</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.id}>
-                  <td>
-                    <Link href={row.href}>{row.label}</Link>
-                  </td>
-                  <td>{row.count}</td>
-                  <td>{row.averageGap}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
         <p>
           <Link href="/methods">Methods</Link> explains how scoring works. The{" "}
-          <Link href="/audit">benchmark audit</Link> gives the figures by kind of policy, the caveats on each tier, and
+          <Link href="/audit">benchmark audit</Link> gives the figures for each group and kind of policy, the caveats on each, and
           every benchmark.
         </p>
       </section>

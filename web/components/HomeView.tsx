@@ -63,7 +63,7 @@ export function HomeView({ pair }: { pair: [string, string] }) {
         </div>
         <Compare cards={compareCards(pair)} buildHref={buildPackageHref(pair)} />
         <p className="trust">
-          {trust.text} <Link href="/audit">How the scores are checked</Link> ·{" "}
+          {trust.text} <Link href="/audit">See every check</Link> ·{" "}
           <Link href="/data">Frozen data and API</Link>
         </p>
         <nav className="actions homeactions" aria-label="Compare">

@@ -32,7 +32,7 @@ export const PEER_SCORERS: readonly PeerScorer[] = [
     name: "Joint Committee on Taxation",
     url: "https://www.jct.gov/",
     role: "A nonpartisan committee of Congress, established under the Revenue Act of 1926. Its staff prepare the official revenue estimates of all tax legislation that Congress considers.",
-    relation: "JCT estimates are among the benchmark rows, including many of the pre-registered ones.",
+    relation: "JCT estimates are among the benchmark rows, including many of the option checks.",
     goThere: "For the official revenue estimate of a tax bill.",
     source_urls: ["https://www.jct.gov/about-us/overview/"],
     verified_date: "2026-12-07",

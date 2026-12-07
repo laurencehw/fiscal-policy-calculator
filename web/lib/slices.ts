@@ -170,8 +170,8 @@ export function directionNote(ev: Evidence): string {
   if (ev.out_of_sample.tax_cuts !== 0) return base;
   const adds = ev.slices?.tiers.out_of_sample.by_direction.find((cell) => cell.key === "adds_to_deficit")?.n ?? 0;
   return adds > 0
-    ? `${base} None of the pre-registered rows is a tax cut: the ones that add to the deficit are spending increases.`
-    : `${base} None of the pre-registered rows is a tax cut.`;
+    ? `${base} None of the option checks is a tax cut: the ones that add to the deficit are spending increases.`
+    : `${base} None of the option checks is a tax cut.`;
 }
 
 /** Format one pre-registered or unfitted slice cell from the Python report's own figures. */

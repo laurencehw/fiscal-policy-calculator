@@ -81,13 +81,13 @@ test("nothing to show under two policies or when none is scored", () => {
 });
 
 test("the tier sentence names every tier it mixes", () => {
-  assert.equal(tierSentence({ fitted: 2 }), "Both are calibrated to their published figures.");
+  assert.equal(tierSentence({ fitted: 2 }), "Both are tuned to their published figures.");
   assert.equal(
     tierSentence({ reconstruction: 3, out_of_sample: 1 }),
-    "Mixes tiers: 1 pre-registered prediction, 3 unfitted reconstructions.",
+    "Mixes tiers: 1 option check, 3 real-policy checks.",
   );
-  assert.equal(tierSentence({ out_of_sample: 1 }), "The one I score is a pre-registered prediction.");
-  assert.equal(tierSentence({ reconstruction: 1 }), "The one I score is an unfitted reconstruction.");
+  assert.equal(tierSentence({ out_of_sample: 1 }), "The one I score is an option check.");
+  assert.equal(tierSentence({ reconstruction: 1 }), "The one I score is a real-policy check.");
 });
 
 test("every catalog row has an interaction channel entry", () => {
