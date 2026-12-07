@@ -31,7 +31,11 @@ function checkedAs(identity: EstimateIdentity): string {
   return `${tier}. ${limit}`;
 }
 
-export function Compare({ cards }: { cards: CompareCard[] }) {
+/**
+ * Cards side by side. `buildHref`, when given, opens the same proposals as one
+ * package in Build, so the standalone-figures caveat under the cards has a next step.
+ */
+export function Compare({ cards, buildHref = null }: { cards: CompareCard[]; buildHref?: string | null }) {
   const items = cards.map((card) => card.item);
   const ids = items.map((item) => item.id);
   const axis = sharedAxis(items);
@@ -82,6 +86,8 @@ export function Compare({ cards }: { cards: CompareCard[] }) {
               </dd>
             </dl>
             <p className="foot">
+              <Link href={`/explore/${item.id}#who-pays`}>Who pays</Link> ·{" "}
+              <Link href={`/explore/${item.id}#economy`}>Dynamic estimate</Link> ·{" "}
               <a href={compareHref(toggleId(ids, item.id))}>Remove from comparison</a>
             </p>
           </section>
@@ -89,6 +95,12 @@ export function Compare({ cards }: { cards: CompareCard[] }) {
       </div>
       <p className={diff.drawn ? "difference sentence" : "difference note"} id="difference">
         {diff.drawn ? diff.sentence : diff.reason}
+        {buildHref ? (
+          <>
+            {" "}
+            <Link href={buildHref}>Put {cards.length === 2 ? "both" : "them"} in one package in Build</Link>.
+          </>
+        ) : null}
       </p>
     </>
   );
