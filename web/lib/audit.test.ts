@@ -3,7 +3,16 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { MIN_DISTINCT_DESIGNS, auditHashTarget, benchSources, byClassTable, rangeShownLabel, tierCards } from "./audit";
+import {
+  MIN_DISTINCT_DESIGNS,
+  auditHashTarget,
+  benchSources,
+  byClassTable,
+  dollarGap,
+  dollarGapText,
+  rangeShownLabel,
+  tierCards,
+} from "./audit";
 import { evidence, scorecardEntries, sealedBattery } from "./data";
 import type { ClassEvidenceSummary } from "./types";
 
@@ -200,6 +209,28 @@ test("copy guard: audit sources hardcode no data percentages and no site page us
           assert.match(sentence, /\bnot (?:a )?(?:[a-z-]+\s+)?confidence interval/i, `${rel}: "${sentence.trim()}"`);
         }
       }
+    }
+  }
+});
+
+test("dollarGap is the unsigned distance between the calculator's figure and the published one", () => {
+  assert.equal(dollarGap(-333.7, -650), 316.3);
+  assert.equal(dollarGap(7, 11.4), 4.4);
+  assert.equal(dollarGap(-61.2, 56.5), 117.7);
+  assert.equal(dollarGap(undefined, -650), null);
+  assert.equal(dollarGap(-650, null), null);
+  assert.equal(dollarGapText(-333.7, -650), "$316.3B");
+  assert.equal(dollarGapText(-1500, 1500.04), "$3,000.0B");
+  assert.equal(dollarGapText(undefined, -650), "");
+});
+
+test("every scored row in the committed export has a dollar gap consistent with its percentage gap", () => {
+  for (const entry of scorecardEntries()) {
+    const gap = dollarGap(entry.model_10yr_billions, entry.official_10yr_billions);
+    assert.ok(gap !== null, entry.policy_id);
+    if (entry.official_10yr_billions !== 0) {
+      const pct = (gap / Math.abs(entry.official_10yr_billions)) * 100;
+      assert.ok(Math.abs(pct - entry.abs_percent_difference) < 0.05, `${entry.policy_id}: ${pct} vs ${entry.abs_percent_difference}`);
     }
   }
 });

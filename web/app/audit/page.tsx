@@ -205,6 +205,10 @@ export default function AuditPage() {
 
       <section id="ledger">
         <h2>Every benchmark</h2>
+        <p className="note">
+          Each row shows its gap as a percentage of the published figure and in dollars. A percentage runs large where
+          the published figure is small, so read the two together.
+        </p>
         {tiers.map((tier) => (
           <Benchmarks key={tier} tier={tier} rows={entries.filter((e) => tierOf(e) === tier)} />
         ))}
