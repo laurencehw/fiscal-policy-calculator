@@ -1,10 +1,10 @@
 id: laffer_curve
 title: "The Laffer Curve: Revenue and Incentives"
 description: >
-  Explore how income tax rate changes affect both government revenue and taxpayer
-  behavior. You will map out the relationship between rates and revenue for high
-  earners, estimate behavioral responses using the Elasticity of Taxable Income
-  (ETI), and identify when higher rates actually collect less revenue.
+  Explore how income tax rate changes affect government revenue and taxpayer
+  behavior. Map the relationship between rates and revenue for high earners,
+  estimate behavioral responses with the Elasticity of Taxable Income (ETI),
+  and find when higher rates collect less revenue.
 complexity_levels:
   - undergraduate
   - graduate
@@ -107,12 +107,13 @@ exercises:
         |Offset| = ETI × weight × |Static|
 
       Here τ is the marginal tax rate that income above the threshold already
-      faces, so τ / (1 − τ) reflects how strongly a rate hike cuts what taxpayers
-      keep per extra dollar (1 − τ) and how much tax revenue is already lost on
-      each dollar of income that disappears. The Pareto ratio a is the average
-      income of filers above the threshold divided by how far that average sits
-      above the threshold (a = mean / (mean − threshold)). It scales the response
-      of their whole income to the narrower slice the new rate applies to.
+      faces. The ratio τ / (1 − τ) reflects how strongly a rate hike cuts what
+      taxpayers keep per extra dollar (1 − τ). It also reflects how much tax
+      revenue is already lost on each dollar of income that disappears. The
+      Pareto ratio a is the average income of filers above the threshold divided
+      by how far that average sits above the threshold (a = mean / (mean −
+      threshold)). It scales the response of their whole income to the narrower
+      slice the new rate applies to.
 
       Sign convention: on this page a negative number means the deficit falls
       (revenue rises). The static effect of a rate increase is negative, and the
@@ -203,9 +204,9 @@ exercises:
       threshold.
 
       In this calculator, however, the behavioral offset is a first-order linear
-      approximation evaluated once at the baseline marginal rate τ: the offset
-      share stays constant at every rate change, so the model cannot trace a
-      revenue peak by raising the rate slider alone. Use ETI = 0.25 and the
+      approximation evaluated once at the baseline marginal rate τ. Because the
+      offset share stays constant at every rate change, the model cannot trace a
+      revenue peak from the rate slider alone. Use ETI = 0.25 and the
       $400,000 threshold (baseline τ = 0.367) to work through four steps:
 
       1. Score two or three rate changes (for example +1pp, +5pp, and +10pp)
@@ -286,15 +287,15 @@ exercises:
       The engine evaluates weight = [τ / (1 − τ)] × a once at the baseline
       marginal rate (τ = 0.367 above $400,000), so the offset share stays fixed at
       34.6% for any rate change at ETI = 0.25. As long as e × weight < 1, net
-      revenue grows in a straight line and never peaks. To trace an actual Laffer
-      peak, the model would need to update τ / (1 − τ) and shrink the taxable
-      income base as the rate rises (rather than linearizing around the baseline).
-      Analytically, applying τ* = 1 / (1 + a × e) to the model's measured a = 2.386
-      at $400,000 gives τ* ≈ 62.6% at e = 0.25, lower than the 73% Diamond and
-      Saez (2011) get with a = 1.5, which is closer to the $1,000,000 threshold
-      where this model measures a = 1.539. Real-world margins such as
-      international mobility, income shifting to corporations, and political
-      economy can push the practical peak lower still.
+      revenue grows in a straight line and never peaks. To trace a Laffer peak,
+      the model cannot linearize around the baseline. It would need to update
+      τ / (1 − τ) and shrink the taxable income base as the rate rises.
+      Analytically, plugging the model's measured a = 2.386 at $400,000 into
+      τ* = 1 / (1 + a × e) gives τ* ≈ 62.6% at e = 0.25. That is below the 73%
+      Diamond and Saez (2011) get with a = 1.5, which is closer to the
+      $1,000,000 threshold where this model measures a = 1.539. Real-world
+      margins such as international mobility, income shifting to corporations,
+      and political economy can push the practical peak lower still.
 
   - id: laffer_adv_ex1
     title: "ETI Sensitivity and Model Comparison"
@@ -340,8 +341,8 @@ exercises:
       method: none
     expected_insight: >
       In this model's first-order linear offset, a higher ETI flattens the
-      revenue-versus-rate line and reverses its slope once ETI × weight exceeds 1;
-      analytically, a higher ETI lowers the Diamond-Saez revenue-maximizing rate
+      revenue-versus-rate line and reverses its slope once ETI × weight exceeds 1.
+      Analytically, a higher ETI lowers the Diamond-Saez revenue-maximizing rate
       τ* = 1 / (1 + a × e). Real-world ETI estimates range from 0.1 (Chetty 2012
       for non-top earners) to 0.5+ (Feldstein 1999 for top earners). The choice of
       ETI is the single largest driver of divergence across institutional models.

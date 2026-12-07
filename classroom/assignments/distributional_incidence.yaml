@@ -1,10 +1,9 @@
 id: distributional_incidence
 title: "Tax Incidence: Who Bears the Burden?"
 description: >
-  Analyze the distributional effects of different fiscal policies.
-  Examine how tax burdens and spending benefits are distributed across
-  the income spectrum — from quintile analysis to understanding who
-  really bears the economic burden of corporate taxes.
+  Analyze how tax burdens and spending benefits fall across the income
+  distribution. Work through quintile tables and examine who bears the
+  economic burden of corporate taxes.
 complexity_levels:
   - undergraduate
   - graduate
@@ -71,10 +70,9 @@ exercises:
       min_acceptable: 95.0
       max_acceptable: 100.0
     expected_insight: >
-      Income taxes with high thresholds are highly concentrated at the top.
-      This is why distributional analysis is essential: headline rate changes
-      need to be paired with base and threshold information to understand
-      who is actually affected.
+      Income taxes with high thresholds concentrate their burden at the top.
+      A headline rate change by itself does not tell you who pays; you also
+      need the tax base and the income threshold.
 
   - id: dist_ug_ex2
     title: "Corporate Tax Incidence: Workers vs. Capital Owners"
@@ -127,7 +125,8 @@ exercises:
           The empirical literature is unsettled on the capital/labor split.
           Suárez Serrato & Zidar (2016) find workers bear ~30-40% via wage
           reductions. The open-economy view (Gravelle 2010) suggests workers
-          bear even more. This matters enormously for distributional analysis.
+          bear even more. The assumed split has a large effect on the
+          distributional results.
     validation:
       answer_unit: "$B"
       method: range_check
@@ -135,9 +134,9 @@ exercises:
       max_acceptable: 106.0
     expected_insight: >
       Corporate tax incidence is contested because it depends on capital mobility
-      and wage determination in general equilibrium. The distributional profile of
-      corporate taxes shifts from regressive to more progressive as you increase
-      the capital-income share — which is why the debate matters for tax reform.
+      and wage determination in general equilibrium. Corporate taxes shift from
+      regressive to more progressive as you raise the capital-income share, which
+      is why the debate matters for tax reform.
 
   - id: dist_grad_ex1
     title: "Regressive vs. Progressive: Comparing Policies"
@@ -222,16 +221,16 @@ exercises:
     hints:
       - level: 1
         text: >
-          Lifetime incidence uses permanent income (smoothed over a lifetime)
-          rather than annual income to rank households. The key insight is that
-          many "low-income" filers in a given year are temporarily low-income
-          (students, retirees, small business losses) — not permanently poor.
+          Lifetime incidence ranks households by permanent income (smoothed
+          over a lifetime), not annual income. Many "low-income" filers in a
+          given year are temporarily low-income (students, retirees, small
+          business losses), not permanently poor.
     validation:
       method: none
     expected_insight: >
-      Lifetime incidence studies (e.g., Fullerton & Rogers 1993) typically show
-      that consumption taxes are less regressive on a lifetime basis than on an
-      annual basis, because lifetime income is more equally distributed than
-      annual income. For Social Security, the lifetime perspective reveals
-      redistribution from high earners to low earners via progressive benefit
-      formulas — something annual incidence misses entirely.
+      Lifetime incidence studies (e.g., Fullerton & Rogers 1993) typically find
+      that consumption taxes are less regressive over a lifetime than in a single
+      year. Lifetime income is more equally distributed than annual income. For
+      Social Security, a lifetime view shows redistribution from high earners to
+      low earners through progressive benefit formulas, which annual incidence
+      misses entirely.

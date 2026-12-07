@@ -18,7 +18,7 @@ tags:
 baseline_mode: current_law
 learning_objectives:
   - "Define progressivity using effective vs. marginal tax rates"
-  - "Calculate revenue-neutral flat tax rate"
+  - "Calculate a revenue-neutral flat tax rate"
   - "Quantify the distributional trade-offs of moving to a flat tax"
   - "Evaluate efficiency arguments (deadweight loss, compliance costs)"
 
@@ -75,9 +75,9 @@ exercises:
       tolerance: 0.05
     expected_insight: >
       Revenue is concentrated in higher brackets because taxable income is heavily
-      skewed. This is why official estimates of top-bracket changes (like the Biden
-      $400K+ proposal at $246B/10yr) are large despite affecting few filers —
-      average income in the affected group is ~$1.2M.
+      skewed. Official estimates of top-bracket changes (like the Biden $400K+
+      proposal at $246B/10yr) are large even though few filers are affected.
+      Average income in that group is ~$1.2M.
 
   - id: flat_ug_ex2
     title: "Designing a Revenue-Neutral Flat Tax"
@@ -88,13 +88,13 @@ exercises:
       exemption. To be revenue-neutral, it must raise the same amount as the
       current system (~$2.2 trillion/year in individual income taxes).
 
-      Given a $15,000 personal exemption, there are roughly 130 million
-      taxable filers with average taxable income of ~$55,000.
+      IRS data for tax year 2023 show roughly 112 million taxable returns with
+      average taxable income of ~$104,000. Give each a $15,000 personal exemption.
 
-      Total taxable base (above exemption) ≈ 130M × ($55,000 − $15,000) = $5.2T
+      Total taxable base (above exemption) ≈ 112M × ($104,000 − $15,000) ≈ $10.0T
 
       At what flat rate does revenue = $2.2T?
-      Answer: $2.2T / $5.2T = ____%
+      Answer: $2.2T / $10.0T = ____%
 
       Enter the required flat rate as a percentage (e.g., enter 22.5 for 22.5%).
     parameters:
@@ -175,7 +175,7 @@ exercises:
         text: >
           Bottom quintile average income ~$15K. Effective rate 2% → $300/year taxes.
           At 22% flat rate with $15K exemption: (15K-15K) × 22% = $0 (exempted).
-          So the flat tax with exemption actually helps the bottom quintile if the
+          So the flat tax with an exemption helps the bottom quintile if the
           exemption covers their full income.
           Top 1% average income ~$1.5M. Current: ~28% × $1.4M = $392K.
           Flat 22%: 22% × ($1.5M-$15K) = $327K. Savings: ~$65K/year.
@@ -229,7 +229,7 @@ exercises:
           DWL = 0.5 × ETI × (t/(1-t))² × Revenue. At t=37%, ETI=0.25:
           DWL ≈ 0.5 × 0.25 × (0.37/0.63)² × $1,000B ≈ $43B/year.
           At t=22%: DWL ≈ 0.5 × 0.25 × (0.22/0.78)² × $1,000B ≈ $11B/year.
-          Savings: ~$32B/year — meaningful but small relative to total revenue.
+          Savings: ~$32B/year, which is meaningful but small relative to total revenue.
     validation:
       method: none
     expected_insight: >
