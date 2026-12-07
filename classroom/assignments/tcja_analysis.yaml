@@ -42,8 +42,8 @@ exercises:
       to verify this by scoring the TCJA extension in the model and entering
       the 10-year deficit increase.
 
-      Use the slider to set the rate_change parameter that approximates the full
-      individual rate cut (approximately −3.7pp average effective rate cut).
+      Set the average rate cut slider to approximate the full individual rate cut
+      (an average effective rate cut of about −3.7pp).
 
       Enter the 10-year cost at your setting, in billions of dollars (a
       positive number, since the deficit rises).
@@ -89,7 +89,7 @@ exercises:
       TCJA's individual rate cuts cost roughly $3-3.5T over 10 years, with the
       corporate rate cut adding ~$700B. The total ~$4.6T cost is the largest
       revenue-reducing legislation in US history. Whether this "pays for itself"
-      through growth depends critically on dynamic scoring assumptions.
+      through growth depends on dynamic scoring assumptions.
 
   - id: tcja_ug_ex2
     title: "The SALT Cap: Who Pays More?"
@@ -142,10 +142,10 @@ exercises:
       min_acceptable: 1000.0
       max_acceptable: 2500.0
     expected_insight: >
-      The SALT cap is highly regressive in reverse: removing it primarily benefits
+      Removing the SALT cap is regressive because it primarily benefits
       upper-middle-class homeowners in high-tax states. Politically, the tension
-      between deficit reduction and the interests of blue-state Republicans explains
-      why the SALT cap became one of TCJA's most contested provisions.
+      between deficit reduction and the interests of blue-state Republicans
+      explains why the cap became one of TCJA's most contested provisions.
 
   - id: tcja_ug_ex3
     title: "Same Policy, Two Baselines"
@@ -238,18 +238,18 @@ exercises:
     hints:
       - level: 1
         text: >
-          The FRB/US-calibrated model (FRBUSAdapterLite) uses a tax multiplier of −0.7.
+          The FRB/US-calibrated model uses a tax multiplier of −0.7.
           On $460B/year average revenue loss: GDP boost ≈ $322B/year, revenue feedback
           ≈ $322B × 0.25 marginal rate ≈ $80B/year = $800B over 10 years.
-          That's an ~17% offset — far from self-financing.
+          That is an ~17% offset, far from self-financing.
     validation:
       method: none
     expected_insight: >
       Dynamic scoring recovers ~15-20% of TCJA's cost at standard macro parameters.
-      Self-financing would require GDP growth of ~0.8-1.0pp above baseline each year
-      for a decade — historically unprecedented from a tax cut alone. Post-TCJA growth
-      was broadly in line with pre-existing trends, providing no empirical support
-      for the self-financing claim.
+      Self-financing would require GDP growth of ~0.8-1.0pp above baseline each
+      year for a decade, which has no historical precedent from a tax cut alone.
+      Post-TCJA growth stayed broadly in line with prior trends, giving no
+      empirical support for the self-financing claim.
 
   - id: tcja_adv_ex1
     title: "Multi-Model Comparison: CBO, JCT, PWBM"
@@ -292,9 +292,10 @@ exercises:
     validation:
       method: none
     expected_insight: >
-      Model divergence on TCJA stems primarily from: (1) pass-through treatment —
-      owners of S-corps and partnerships received a 20% deduction (Section 199A)
-      that some models count as revenue loss and others as economic stimulus;
-      (2) international provisions — GILTI and FDII involve complex netting that
-      affects the score significantly; (3) dynamic assumptions — how much business
-      investment responds to the rate cut drives the feedback loop.
+      Models diverge on TCJA for three main reasons. First, pass-through
+      treatment differs: owners of S-corps and partnerships received a 20%
+      deduction (Section 199A) that some models treat as a revenue loss and
+      others as economic stimulus. Second, international provisions such as
+      GILTI and FDII involve complex netting that shifts the score. Third,
+      dynamic assumptions differ on how strongly business investment responds
+      to the rate cut, which drives the feedback loop.

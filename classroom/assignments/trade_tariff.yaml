@@ -86,11 +86,11 @@ exercises:
       target_field: total_10_year_cost
       tolerance: 0.05
     expected_insight: >
-      Tariff revenue is significant but offset by import volume reductions and
-      higher consumer prices. A universal 10% tariff raises ~$200B/year initially,
-      but this erodes as trade patterns shift. The distributional story is
-      important: lower-income households spend more of their income on tradeable
-      goods (food, clothing, electronics), making tariffs regressive.
+      Tariff revenue is significant, though import volume reductions and higher
+      consumer prices offset part of it. A universal 10% tariff raises ~$200B/year
+      initially, then erodes as trade patterns shift. Tariffs are also regressive
+      because lower-income households spend a larger share of their income on
+      tradeable goods (food, clothing, electronics).
 
   - id: tariff_ug_ex2
     title: "Who Pays? Consumer Price Impact by Quintile"
@@ -141,10 +141,10 @@ exercises:
       min_acceptable: 150.0
       max_acceptable: 300.0
     expected_insight: >
-      The consumer burden often exceeds tariff revenue — the difference is
-      deadweight loss (trades that no longer occur due to the price wedge).
-      This is why trade economists generally oppose tariffs as an inefficient
-      revenue instrument compared to income or consumption taxes.
+      The consumer burden often exceeds tariff revenue. The difference is
+      deadweight loss from trades that no longer occur because of the price
+      wedge. That is why trade economists generally oppose tariffs as an
+      inefficient revenue instrument compared with income or consumption taxes.
 
   - id: tariff_grad_ex1
     title: "China Tariffs: Revenue vs. Retaliation"
@@ -162,9 +162,9 @@ exercises:
         (c) Consumer price increases for China-specific goods (electronics, etc.)
         (d) Net 10-year fiscal position
 
-      Key: at very high tariff rates (>30%), substitution accelerates —
-      businesses rapidly find non-China suppliers. Use the high_tariff_elasticity_multiplier
-      of 2.0 from the model.
+      At high tariff rates (>30%), substitution accelerates as businesses switch
+      to non-China suppliers. Use the model's high-tariff elasticity multiplier
+      of 2.0.
 
       Estimate the net 10-year revenue effect of the China-specific tariff package.
 
@@ -206,12 +206,12 @@ exercises:
       min_acceptable: 200.0
       max_acceptable: 700.0
     expected_insight: >
-      At very high tariff rates (100%+), the revenue effect is self-defeating:
-      substitution occurs so rapidly that the import base collapses and revenue
-      falls. This mirrors the 1930 Smoot-Hawley experience. The China tariffs
-      at 145% are closer to an import prohibition than a revenue-raising tariff,
-      with the primary effect being supply chain disruption and consumer price
-      increases, not fiscal savings.
+      At tariff rates of 100%+, the revenue effect is self-defeating.
+      Substitution occurs so rapidly that the import base collapses and revenue
+      falls, much like the 1930 Smoot-Hawley experience. The 145% China tariffs
+      act closer to an import prohibition than a revenue-raising tariff. Their
+      main effects are supply chain disruption and higher consumer prices, not
+      fiscal savings.
 
   - id: tariff_adv_ex1
     title: "General Equilibrium and Trade Policy Modeling"

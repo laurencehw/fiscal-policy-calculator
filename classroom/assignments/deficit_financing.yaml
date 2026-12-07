@@ -86,11 +86,11 @@ exercises:
       target_field: dynamic_10_year_cost_ex_interest
       tolerance: 0.05
     expected_insight: >
-      Spending multipliers above 1.0 mean that each dollar of government spending
-      generates more than a dollar of GDP — initially. But this is temporary:
-      crowding out of private investment and monetary policy normalization erode
-      the multiplier over time. CBO uses a range of 0.5-2.5 depending on the
-      state of the economy and type of spending.
+      A spending multiplier above 1.0 means each dollar of government spending
+      initially generates more than a dollar of GDP. That boost fades over time
+      as borrowing crowds out private investment and monetary policy normalizes.
+      CBO uses a range of 0.5-2.5 depending on the state of the economy and the
+      type of spending.
 
   - id: deficit_ug_ex2
     title: "Crowding Out: Does Government Borrowing Displace Investment?"
@@ -109,8 +109,8 @@ exercises:
         - Current deficit is ~$1.8T/year (6% of $30T GDP)
         - Proposed policy adds $200B/year in new borrowing
 
-      Estimate: how much private investment is displaced by the new $200B/year
-      borrowing (using the $0.33 coefficient)?
+      Using the $0.33 coefficient, estimate how much private investment the
+      new $200B/year in borrowing displaces.
 
       Enter the displaced private investment, in billions of dollars a year
       (a positive number).
@@ -141,11 +141,11 @@ exercises:
       min_acceptable: 40.0
       max_acceptable: 100.0
     expected_insight: >
-      At CBO's standard 33% crowding-out coefficient, the $200B annual deficit adds
-      $66B of capital displacement per year — meaningful but not catastrophic in
-      the short run. Over decades, the cumulative capital reduction becomes large
-      enough to visibly affect wages and productivity, which is the central argument
-      for long-run fiscal sustainability.
+      At CBO's standard 33% crowding-out coefficient, the $200B annual deficit
+      displaces $66B of private capital per year. That reduction is meaningful
+      in the short run, though not catastrophic. Over decades, the cumulative
+      loss of capital becomes large enough to affect wages and productivity,
+      which is the main argument for long-run fiscal sustainability.
 
   - id: deficit_grad_ex1
     title: "Debt Dynamics: Is Current Debt Sustainable?"
@@ -207,11 +207,12 @@ exercises:
       min_acceptable: 2.5
       max_acceptable: 5.0
     expected_insight: >
-      The debt sustainability gap is roughly 3-4pp of GDP annually.
-      This is a large fiscal adjustment by historical standards — comparable
-      to the 1990s Clinton-era consolidation (~2.5pp) or the 2010 UK austerity
-      (~5pp over 5 years). The r vs. g relationship is crucial: if growth exceeds
-      interest rates (as post-WWII), debt can decline without primary surpluses.
+      The debt sustainability gap is roughly 3-4pp of GDP per year.
+      That is a large adjustment by historical standards, comparable to the
+      1990s Clinton-era consolidation (~2.5pp) or the 2010 UK austerity
+      (~5pp over 5 years). The difference between r and g matters because when
+      growth exceeds interest rates (as after WWII), debt can fall without
+      primary surpluses.
 
   - id: deficit_adv_ex1
     title: "Fiscal Space and Debt Limits: A Research Exercise"
@@ -228,8 +229,9 @@ exercises:
       3. Quantify the fiscal cost of the "doom loop": if markets demand a
          +100bp risk premium on US debt due to fiscal concerns, what is the
          additional annual interest cost (current debt ~$36T)?
-      4. Compare the US fiscal position to: Japan (D/Y=250%), Germany (D/Y=65%),
-         UK (D/Y=100%). What explains the difference in market reaction?
+      4. Compare the US fiscal position with Japan (D/Y=250%), Germany
+         (D/Y=65%), and the UK (D/Y=100%). What explains the difference in
+         market reaction?
       5. Write a 500-word analysis of US fiscal sustainability using both
          the model results and external sources.
     parameters:
@@ -250,9 +252,9 @@ exercises:
     validation:
       method: none
     expected_insight: >
-      The Blanchard framework is theoretically valid but requires r<g to be a
-      persistent equilibrium, not just a temporary favorable condition. US fiscal
-      space is large by conventional metrics but not unlimited. The comparison
-      to Japan suggests markets may tolerate higher debt-to-GDP in reserve-currency
-      countries — but Japan's experience also shows that high debt constrains
-      policy flexibility when shocks arrive.
+      The Blanchard framework is theoretically valid, but it requires r<g to
+      persist in equilibrium; a temporary spell of low rates is not enough. US
+      fiscal space is large by conventional metrics, though not unlimited.
+      Japan's experience suggests markets may tolerate higher debt-to-GDP in
+      reserve-currency countries, but high debt still constrains policy
+      flexibility when shocks arrive.
