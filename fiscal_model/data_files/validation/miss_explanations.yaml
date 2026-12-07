@@ -1,14 +1,17 @@
-# Draft benchmark miss explanations for owner review and approval.
+# Benchmark miss explanations.
 # Every entry starts as status: draft with approved_at: null.
 # Only the site owner sets status: approved. Drafts are never exported.
+# The owner approved 36 entries as drafted on 2026-12-07. Six stay drafts:
+# three have no cause on file, and three carry a note that questions the cause itself.
 
 schema_version: 1
 entries:
   auto_tariff_25:
     tier: reconstruction
-    status: draft
-    approved_at: null
-    needs: "Confirm whether trade-deal carve-outs and bundled heavy trucks and buses are the sole cause to show, or whether to note the 2026-2035 window separately."
+    status: approved
+    approved_at: "2026-12-07"
+    # Open note when the owner approved this as drafted: Confirm whether trade-deal carve-outs and bundled heavy trucks and buses are the sole cause to show, or whether to note the 2026-2035 window separately.
+    needs: null
     causes:
       - code: scope_mismatch
         summary: "Tax Foundation's published row reflects trade-deal carve-outs and bundles heavy trucks and buses at 10 percent with passenger vehicles and parts, while I score a flat 25 percent rate on CBO's Section 232 vehicle and parts lists net of the US content of USMCA-qualifying vehicles."
@@ -20,9 +23,10 @@ entries:
 
   biden_capital_gains_39:
     tier: out_of_sample
-    status: draft
-    approved_at: null
-    needs: "The row's text also notes that the $1,000,000 threshold is not indexed, which works against the direction of this gap, so it is not listed as a cause."
+    status: approved
+    approved_at: "2026-12-07"
+    # Open note when the owner approved this as drafted: The row's text also notes that the $1,000,000 threshold is not indexed, which works against the direction of this gap, so it is not listed as a cause.
+    needs: null
     causes:
       - code: behavioral_response
         summary: "Treasury's combined score for taxing capital gains at ordinary rates and ending step-up implies a stronger realization response at a 43.4 percent rate than the literature value I hold fixed produces."
@@ -32,8 +36,8 @@ entries:
 
   biden_corporate_28:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-07"
     needs: null
     causes:
       - code: scope_mismatch
@@ -47,9 +51,10 @@ entries:
 
   biden_full_international:
     tier: reconstruction
-    status: draft
-    approved_at: null
-    needs: "Confirm ordering between the undertaxed profits rule base gap and the package scope mismatch."
+    status: approved
+    approved_at: "2026-12-07"
+    # Open note when the owner approved this as drafted: Confirm ordering between the undertaxed profits rule base gap and the package scope mismatch.
+    needs: null
     causes:
       - code: base_definition_gap
         summary: "For the undertaxed profits rule, this calculator measures profits booked in the United States rather than allocating global low-taxed profits by employees and tangible assets as JCT does."
@@ -66,9 +71,10 @@ entries:
 
   biden_gilti_reform:
     tier: reconstruction
-    status: draft
-    approved_at: null
-    needs: "The row's notes name both the single-pool GILTI approximation and bundled inversion rules without saying which accounts for more of the gap."
+    status: approved
+    approved_at: "2026-12-07"
+    # Open note when the owner approved this as drafted: The row's notes name both the single-pool GILTI approximation and bundled inversion rules without saying which accounts for more of the gap.
+    needs: null
     causes:
       - code: base_definition_gap
         summary: "This calculator scores GILTI as an aggregate rate change on a single controlled foreign corporation income pool and leaves out per-jurisdiction blending, loss ring-fencing, and the foreign tax credit haircut."
@@ -85,9 +91,10 @@ entries:
 
   cbo2019_opt18_hi_payroll_1pp:
     tier: out_of_sample
-    status: draft
-    approved_at: null
-    needs: "The row's notes list both the 2024-vintage wage path projected back to FY2019-2028 and the employee-only incidence assumption without sizing either; confirm their order and cause labels."
+    status: approved
+    approved_at: "2026-12-07"
+    # Open note when the owner approved this as drafted: The row's notes list both the 2024-vintage wage path projected back to FY2019-2028 and the employee-only incidence assumption without sizing either; confirm their order and cause labels.
+    needs: null
     causes:
       - code: window_or_baseline_shift
         summary: "CBO's 2018 option covers FY2019-2028, while this calculator prices that decade on CBO's February 2024 covered-earnings path projected backward."
@@ -103,9 +110,10 @@ entries:
 
   cbo2019_opt18_hi_payroll_2pp:
     tier: out_of_sample
-    status: draft
-    approved_at: null
-    needs: "Confirm ordering and cause labels for the backward-projected 2024 wage path and the employee-only incidence assumption."
+    status: approved
+    approved_at: "2026-12-07"
+    # Open note when the owner approved this as drafted: Confirm ordering and cause labels for the backward-projected 2024 wage path and the employee-only incidence assumption.
+    needs: null
     causes:
       - code: window_or_baseline_shift
         summary: "CBO scores this option over FY2019-2028, while this calculator projects its covered-earnings base backward from a February 2024 vintage to cover that earlier window."
@@ -121,9 +129,10 @@ entries:
 
   cbo2019_opt1_top2_brackets_1pp:
     tier: out_of_sample
-    status: draft
-    approved_at: null
-    needs: "The row's notes mention only the CY2019 and CY2020 bracket-floor clamp to CY2021 and do not say how much of the gap it explains."
+    status: approved
+    approved_at: "2026-12-07"
+    # Open note when the owner approved this as drafted: The row's notes mention only the CY2019 and CY2020 bracket-floor clamp to CY2021 and do not say how much of the gap it explains.
+    needs: null
     causes:
       - code: window_or_baseline_shift
         summary: "CBO scores this option over FY2019-2028, while the bracket schedule I transcribed from CBO starts in CY2021, so I hold the CY2019 and CY2020 bracket floors at their CY2021 amounts."
@@ -134,8 +143,8 @@ entries:
 
   cbo2021_opt15_hi_payroll_1pp:
     tier: out_of_sample
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-07"
     needs: null
     causes:
       - code: window_or_baseline_shift
@@ -147,8 +156,8 @@ entries:
 
   cbo2021_opt15_hi_payroll_2pp:
     tier: out_of_sample
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-07"
     needs: null
     causes:
       - code: window_or_baseline_shift
@@ -174,9 +183,10 @@ entries:
 
   cbo_opt51_gains_at_death:
     tier: out_of_sample
-    status: draft
-    approved_at: null
-    needs: "Confirm whether both the gains-at-death base level and the omitted lock-in unwind belong here."
+    status: approved
+    approved_at: "2026-12-07"
+    # Open note when the owner approved this as drafted: Confirm whether both the gains-at-death base level and the omitted lock-in unwind belong here.
+    needs: null
     causes:
       - code: base_definition_gap
         summary: "This calculator estimates gains transferred at death from a Poterba and Weisbenner flow of $196.2 billion in 2025 spread across 3.38 million annual decedents, so each decedent's gain is small relative to the carve-outs and statutory rate brackets."
@@ -191,9 +201,10 @@ entries:
 
   double_enforcement:
     tier: reconstruction
-    status: draft
-    approved_at: null
-    needs: "Confirm whether the ROI and diminishing-returns gap belongs under Timing or phase-in or Different behavioral response, and whether to split the $80 billion versus $160 billion funding dose into Different policy scope."
+    status: approved
+    approved_at: "2026-12-07"
+    # Open note when the owner approved this as drafted: Confirm whether the ROI and diminishing-returns gap belongs under Timing or phase-in or Different behavioral response, and whether to split the $80 billion versus $160 billion funding dose into Different policy scope.
+    needs: null
     causes:
       - code: window_or_baseline_shift
         summary: "The nearest published figure, Treasury's $320 billion, is the yield on an $80 billion increase in IRS funding on a pre-IRA baseline, while I score about $160 billion of additional enforcement on top of the IRA's $80 billion."
@@ -209,9 +220,10 @@ entries:
 
   eliminate_mortgage:
     tier: reconstruction
-    status: draft
-    approved_at: null
-    needs: "Confirm whether the budget window difference (CY2027-2036 and FY2026-2035 versus my FY2025-2034 window) should also be stated explicitly."
+    status: approved
+    approved_at: "2026-12-07"
+    # Open note when the owner approved this as drafted: Confirm whether the budget window difference (CY2027-2036 and FY2026-2035 versus my FY2025-2034 window) should also be stated explicitly.
+    needs: null
     causes:
       - code: window_or_baseline_shift
         summary: "Tax Foundation and CRS both score repealing the mortgage interest deduction on a post-P.L. 119-21 baseline, while this calculator starts from a pre-P.L. 119-21 annual cost of $25.0 billion."
@@ -223,9 +235,10 @@ entries:
 
   eliminate_salt:
     tier: reconstruction
-    status: draft
-    approved_at: null
-    needs: "The row's notes document the lapsed-cap versus P.L. 119-21 baseline gap and note that the no-cap base comes from IRS SOI Table 2.1 ($89.55 billion), but do not state why the SOI-derived figure sits below CBO's $1,621.0 billion on the same lapsed-cap baseline."
+    status: approved
+    approved_at: "2026-12-07"
+    # Open note when the owner approved this as drafted: The row's notes document the lapsed-cap versus P.L. 119-21 baseline gap and note that the no-cap base comes from IRS SOI Table 2.1 ($89.55 billion), but do not state why the SOI-derived figure sits below CBO's $1,621.0 billion on the same lapsed-cap baseline.
+    needs: null
     causes:
       - code: window_or_baseline_shift
         summary: "CBO scores eliminating the SALT deduction on a baseline where the $10,000 cap lapses after 2025, before P.L. 119-21 set a $40,000 cap through 2029 reverting to $10,000 in 2030, and this calculator has no baseline-vintage setting for tax expenditures."
@@ -237,8 +250,8 @@ entries:
 
   expand_drug_negotiation:
     tier: retired
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-07"
     needs: null
     causes:
       - code: target_withdrawn
@@ -251,9 +264,10 @@ entries:
 
   extend_tcja_amt:
     tier: reconstruction
-    status: draft
-    approved_at: null
-    needs: "Confirm whether the unretuned $450 billion annual constant belongs under Different window or baseline or Tax base measured differently."
+    status: approved
+    approved_at: "2026-12-07"
+    # Open note when the owner approved this as drafted: Confirm whether the unretuned $450 billion annual constant belongs under Different window or baseline or Tax base measured differently.
+    needs: null
     causes:
       - code: window_or_baseline_shift
         summary: "My figure for this provision is still tied to an earlier $450 billion target, which was a five-year cost in a ten-year column. The published costs are $466.2 billion over FY2025-2029 and $1,357.1 billion over FY2025-2034."
@@ -270,9 +284,10 @@ entries:
 
   fdii_repeal:
     tier: reconstruction
-    status: draft
-    approved_at: null
-    needs: "Confirm whether to keep Different behavioral response as a second cause or keep only the 28 percent baseline shift."
+    status: approved
+    approved_at: "2026-12-07"
+    # Open note when the owner approved this as drafted: Confirm whether to keep Different behavioral response as a second cause or keep only the 28 percent baseline shift.
+    needs: null
     causes:
       - code: window_or_baseline_shift
         summary: "Treasury scores repealing the FDII deduction on a Green Book baseline that already includes a 28 percent corporate rate, while I infer the FDII income base from Treasury's tax expenditure for the deduction."
@@ -288,8 +303,8 @@ entries:
 
   illustrative_1pp_all:
     tier: out_of_sample
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-07"
     needs: null
     causes:
       - code: window_or_baseline_shift
@@ -302,8 +317,8 @@ entries:
 
   international_reference_pricing:
     tier: retired
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-07"
     needs: null
     causes:
       - code: target_withdrawn
@@ -316,9 +331,10 @@ entries:
 
   pillar_two_adoption:
     tier: reconstruction
-    status: draft
-    approved_at: null
-    needs: "Confirm whether to split foreign adoption timing and transitional safe harbors into Timing or phase-in alongside Interaction left out."
+    status: approved
+    approved_at: "2026-12-07"
+    # Open note when the owner approved this as drafted: Confirm whether to split foreign adoption timing and transitional safe harbors into Timing or phase-in alongside Interaction left out.
+    needs: null
     causes:
       - code: interaction_omitted
         summary: "This calculator tops up a $120 billion undertaxed-profit pool with a 60 percent substance carve-out and leaves out foreign adoption timing, transitional safe harbors, and US GILTI receipts reassigned abroad under foreign undertaxed profits rules."
@@ -330,9 +346,10 @@ entries:
 
   pl119_21_amt_exemption:
     tier: reconstruction
-    status: draft
-    approved_at: null
-    needs: "The row's text also notes that the law lowers the phaseout thresholds and raises the phaseout rate, which works against the direction of this gap, so it is not listed as a cause. Nothing on file sizes the gap."
+    status: approved
+    approved_at: "2026-12-07"
+    # Open note when the owner approved this as drafted: The row's text also notes that the law lowers the phaseout thresholds and raises the phaseout rate, which works against the direction of this gap, so it is not listed as a cause. Nothing on file sizes the gap.
+    needs: null
     causes:
       - code: base_definition_gap
         summary: "This calculator scores the AMT exemption extension with a single aggregate cost rather than modeling the AMT exemption and phaseout structure."
@@ -350,8 +367,8 @@ entries:
 
   pl119_21_qbi_199a:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-07"
     needs: null
     causes:
       - code: base_definition_gap
@@ -364,8 +381,8 @@ entries:
 
   pl119_21_rate_extension:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-07"
     needs: null
     causes:
       - code: base_definition_gap
@@ -377,8 +394,8 @@ entries:
 
   pl119_21_salt_cap_40k:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-07"
     needs: null
     causes:
       - code: scope_mismatch
@@ -391,8 +408,8 @@ entries:
 
   pl119_21_standard_deduction:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-07"
     needs: null
     causes:
       - code: scope_mismatch
@@ -404,8 +421,8 @@ entries:
 
   pwbm_39_no_stepup:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-07"
     needs: null
     causes:
       - code: behavioral_response
@@ -417,9 +434,10 @@ entries:
 
   pwbm_39_with_stepup:
     tier: reconstruction
-    status: draft
-    approved_at: null
-    needs: "Confirm whether to keep both Different behavioral response and Tax base measured differently, or keep behavioral response alone."
+    status: approved
+    approved_at: "2026-12-07"
+    # Open note when the owner approved this as drafted: Confirm whether to keep both Different behavioral response and Tax base measured differently, or keep behavioral response alone.
+    needs: null
     causes:
       - code: behavioral_response
         summary: "This calculator uses a single frozen literature elasticity set from Dowd, McClelland, and Muthitacharoen (2015), which yields a smaller revenue loss at a 43.4 percent rate with step-up than PWBM estimates."
@@ -435,9 +453,10 @@ entries:
 
   repeal_ev_credits:
     tier: reconstruction
-    status: draft
-    approved_at: null
-    needs: "The row's note lists both the flat vehicle-base approximation and the omitted demand response without saying which accounts for more of the gap."
+    status: approved
+    approved_at: "2026-12-07"
+    # Open note when the owner approved this as drafted: The row's note lists both the flat vehicle-base approximation and the omitted demand response without saying which accounts for more of the gap.
+    needs: null
     causes:
       - code: base_definition_gap
         summary: "JCT scores repealing the clean vehicle credit (section 30D) and commercial clean vehicle credit (section 45W) separately, while I apply a flat $7,500 credit to a 1.5 million vehicle base growing 15 percent per year without income caps, vehicle-price caps, or a separate commercial credit base."
@@ -453,8 +472,8 @@ entries:
 
   repeal_ptc:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-07"
     needs: null
     causes:
       - code: window_or_baseline_shift
@@ -472,9 +491,10 @@ entries:
 
   ss_donut_250k:
     tier: reconstruction
-    status: draft
-    approved_at: null
-    needs: "The row's notes list base growth, the income-and-payroll offset rate, and FY2025 timing without saying which explains most of the gap; confirm ordering."
+    status: approved
+    approved_at: "2026-12-07"
+    # Open note when the owner approved this as drafted: The row's notes list base growth, the income-and-payroll offset rate, and FY2025 timing without saying which explains most of the gap; confirm ordering.
+    needs: null
     causes:
       - code: base_definition_gap
         summary: "I price the base from aggregate 2025 SSA net compensation scaled forward at about 7 percent a year and omitting self-employment earnings, whereas CBO's published revenue path grows at about 5.8 percent a year."
@@ -513,9 +533,10 @@ entries:
 
   tcja_rates_only:
     tier: reconstruction
-    status: draft
-    approved_at: null
-    needs: "Confirm whether both the aggregate calibration factor and the CRS interaction note should be listed."
+    status: approved
+    approved_at: "2026-12-07"
+    # Open note when the owner approved this as drafted: Confirm whether both the aggregate calibration factor and the CRS interaction note should be listed.
+    needs: null
     causes:
       - code: base_definition_gap
         summary: "The published row, in CRS's table, covers the individual rate brackets alone at $2,158.7 billion over FY2025-2034, while this calculator uses a single factor fitted to CBO's $4.6 trillion aggregate rather than to this row."
@@ -544,9 +565,10 @@ entries:
 
   tf3_opt4_top_rate_50:
     tier: sealed
-    status: draft
-    approved_at: null
-    needs: "Sealed row with a small gap; confirm whether to keep the calendar versus fiscal 2027-2036 window offset."
+    status: approved
+    approved_at: "2026-12-07"
+    # Open note when the owner approved this as drafted: Sealed row with a small gap; confirm whether to keep the calendar versus fiscal 2027-2036 window offset.
+    needs: null
     causes:
       - code: window_or_baseline_shift
         summary: "Tax Foundation scores this option over calendar years 2027-2036, while this calculator scores fiscal years 2027-2036."
@@ -556,9 +578,10 @@ entries:
 
   tf3_opt8_cg_top_rate_30:
     tier: sealed
-    status: draft
-    approved_at: null
-    needs: "The sealed record notes only the SOI-grid threshold approximation and the calendar versus fiscal window offset and does not explain how much of the gap they account for."
+    status: approved
+    approved_at: "2026-12-07"
+    # Open note when the owner approved this as drafted: The sealed record notes only the SOI-grid threshold approximation and the calendar versus fiscal window offset and does not explain how much of the gap they account for.
+    needs: null
     causes:
       - code: base_definition_gap
         summary: "This calculator reads its capital gains threshold on an SOI income grid rather than on taxable income, so the 20 percent bracket's $613,700 joint threshold for 2026 only approximates where the top rate starts."
@@ -593,9 +616,10 @@ entries:
 
   trump_corporate_15:
     tier: reconstruction
-    status: draft
-    approved_at: null
-    needs: "Confirm whether to place the rate-cut versus rate-increase asymmetry under Tax base measured differently or Different behavioral response."
+    status: approved
+    approved_at: "2026-12-07"
+    # Open note when the owner approved this as drafted: Confirm whether to place the rate-cut versus rate-increase asymmetry under Tax base measured differently or Different behavioral response.
+    needs: null
     causes:
       - code: scope_mismatch
         summary: "Neither Tax Foundation's +$673.1 billion nor PWBM's +$595 billion score includes bonus depreciation, while this calculator extends bonus depreciation alongside cutting the corporate rate to 15 percent."
@@ -614,9 +638,10 @@ entries:
 
   trump_universal_10:
     tier: reconstruction
-    status: draft
-    approved_at: null
-    needs: "The row's notes say the USMCA carve-out is roughly two-fifths of the gap and also note a slightly lower conventional net-to-gross ratio (0.7125 versus 0.738); confirm what else to list."
+    status: approved
+    approved_at: "2026-12-07"
+    # Open note when the owner approved this as drafted: The row's notes say the USMCA carve-out is roughly two-fifths of the gap and also note a slightly lower conventional net-to-gross ratio (0.7125 versus 0.738); confirm what else to list.
+    needs: null
     causes:
       - code: scope_mismatch
         summary: "Tax Foundation applies the 10 percent tariff to the entire $3,353.7 billion goods import base with no carve-out, while this calculator exempts USMCA-qualifying Canadian and Mexican goods (28.03 percent of 2024 goods imports)."
@@ -627,9 +652,10 @@ entries:
 
   universal_insulin_cap:
     tier: reconstruction
-    status: draft
-    approved_at: null
-    needs: "The row's note says induced utilization and flat insulin cost and enrollment together explain most of the gap, without saying which is larger."
+    status: approved
+    approved_at: "2026-12-07"
+    # Open note when the owner approved this as drafted: The row's note says induced utilization and flat insulin cost and enrollment together explain most of the gap, without saying which is larger.
+    needs: null
     causes:
       - code: behavioral_response
         summary: "This calculator leaves out induced utilization when insulin cost sharing is capped at $35 per month."
