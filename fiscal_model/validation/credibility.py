@@ -8,7 +8,7 @@ information about accuracy:
   ``0.8 × 0.125 × static``, so the band is **0.1 / 0.875 = 11.43% of the
   headline for every policy, every rate, every threshold** — the across-the-board 5pp cut at
   +$6,239.4B and the Medicare surcharge at −$426.6B were handed the identical
-  ribbon. Where a module zeroes the behavioural offset it fell through to the
+  ribbon. Where a module zeroes the behavioral offset it fell through to the
   engine's own uncertainty path, which is a second fixed fraction (38.0% for
   climate and pharma, 45.6% for estate, credits and payroll, 46.8–47.1% for
   TCJA, AMT and PTC). Both are restatements of a parameter, printed as if they
@@ -460,7 +460,7 @@ def format_band_caption(
 
 _POLICY_CLASS_LIMITATIONS: dict[str, list[str]] = {
     "ordinary_rate_change": [
-        "Thresholds are statutory taxable-income boundaries applied to IRS SOI AGI size classes; real bracket creep is not modelled.",
+        "Thresholds are statutory taxable-income boundaries applied to IRS SOI AGI size classes; real bracket creep is not modeled.",
         "Behavioral response uses a static Elasticity of Taxable Income (ETI) formula without income-shifting or multi-year timing lags.",
     ],
     "agi_inclusive_surtax": [
@@ -472,7 +472,7 @@ _POLICY_CLASS_LIMITATIONS: dict[str, list[str]] = {
     ],
     "corporate": [
         "Corporate rate changes are priced on CBO's corporate receipts path converted to a statutory base with a calibrated marginal credit-absorption factor.",
-        "Corporate Alternative Minimum Tax (CAMT) interactions and firm-level carryforward constraints are not modelled separately.",
+        "Corporate Alternative Minimum Tax (CAMT) interactions and firm-level carryforward constraints are not modeled separately.",
     ],
     "payroll": [
         "Payroll estimates grow covered earnings with CBO's wage path and model compensation shifting with a single ETI parameter.",

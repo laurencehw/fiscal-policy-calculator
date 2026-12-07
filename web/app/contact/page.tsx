@@ -15,7 +15,7 @@ export default function Contact() {
     <>
       <header>
         <span className="eyebrow">Contact</span>
-        <h1>Contact</h1>
+        <h1>Get in touch</h1>
         <p className="lede">
           <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
         </p>

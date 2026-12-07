@@ -4,7 +4,7 @@ import type { ModelsView } from "@/lib/types";
 
 /**
  * Display names for the pilot backends. The engine calls the second one "TPC-Microsim Pilot", but it is a
- * single-year static microsimulation multiplied across the window, with no behavioural response; borrowing the
+ * single-year static microsimulation multiplied across the window, with no behavioral response; borrowing the
  * Tax Policy Center's name overstated it (6 Dec 2026 review, finding 2.2).
  */
 const DISPLAY: Record<string, string> = {
@@ -56,7 +56,7 @@ export function ScoringModels({ view }: { view: ModelsView }) {
       ))}
       <p className="note">
         The CBO-style model is the one behind the headline above. The static microsimulation is a pilot: it scores one
-        year on household survey data with no behavioural response and multiplies it across the window, so it is not
+        year on household survey data with no behavioral response and multiplies it across the window, so it is not
         the Tax Policy Center&apos;s model and it runs larger than the headline on tax rises. Where the two disagree, the
         gap gives a sense of how much the answer depends on method, although it is not an official range.
       </p>

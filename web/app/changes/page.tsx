@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CATEGORY_LABEL, CHANGES_DAYS, byDate, changeReason, changeSentence, isNegligibleEstimate, recentChanges } from "@/lib/changes";
-import { changes, manifest } from "@/lib/data";
+import { CATEGORY_LABEL, CHANGES_DAYS, byDate, changeReason, collapseSameDay, changeSentence, isNegligibleEstimate, recentChanges } from "@/lib/changes";
+import { changes, manifest, presets } from "@/lib/data";
 import { shortLabel } from "@/lib/format";
 import { longDate } from "@/lib/share";
 import { pageMeta } from "@/lib/meta";
@@ -20,17 +20,19 @@ export default function ChangesPage() {
   const today = new Date().toISOString().slice(0, 10);
   const recent = recentChanges(file.items, today);
   const negligible = recent.filter(isNegligibleEstimate).length;
-  const groups = byDate(recent.filter((item) => !isNegligibleEstimate(item)));
+  const groups = byDate(collapseSameDay(recent.filter((item) => !isNegligibleEstimate(item))));
+  // A preset renamed since the change is listed under its current name, with the old one beside it.
+  const currentName = new Map(presets().map((info) => [info.id, shortLabel(info.name)]));
   const scoresDate = manifest().scores_date;
   const threshold = `${(file.threshold * 100).toFixed(1)}%`;
   return (
     <div className="work">
       <header>
         <span className="eyebrow">What changed</span>
-        <h1>What changed</h1>
+        <h1>Scores and data that moved</h1>
         <p className="sentence">
           Each night I re-run every preset and pull new bills. This page lists what moved in the last {CHANGES_DAYS}{" "}
-          days, newest first: a preset whose score moved by more than {threshold}, a new CBO estimate in the tracker, or
+          days, newest first: a preset whose score, conventional or with macroeconomic feedback, moved by more than {threshold}, a new CBO estimate in the tracker, or
           a new baseline.
         </p>
         <p className="note">
@@ -55,10 +57,17 @@ export default function ChangesPage() {
                 <li key={`${item.kind}-${item.id}`} className={`change ${item.category}`}>
                   <span className="tag">{CATEGORY_LABEL[item.category]}</span>{" "}
                   {item.href.startsWith("/") ? (
-                    <Link href={item.href}>{item.kind === "preset" ? shortLabel(item.title) : item.title}</Link>
+                    <Link href={item.href}>
+                      {item.kind === "preset" ? (currentName.get(item.id) ?? shortLabel(item.title)) : item.title}
+                    </Link>
                   ) : (
                     <a href={item.href}>{item.title}</a>
                   )}
+                  {item.kind === "preset" &&
+                  currentName.has(item.id) &&
+                  currentName.get(item.id) !== shortLabel(item.title)
+                    ? ` (then called ${shortLabel(item.title)})`
+                    : ""}
                   . {changeSentence(item)}
                   {changeReason(item) ? (
                     <>

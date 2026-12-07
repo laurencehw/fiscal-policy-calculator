@@ -34,7 +34,7 @@ test("supported set: the measured overlap is applied and nothing is left out", (
   const notes = interactionNotes(rows, s, joint);
   assert.equal(notes.length, 1);
   assert.match(notes[0], /about 16% of what .* raises alone/);
-  assert.doesNotMatch(notes.join(" "), /not modelled/);
+  assert.doesNotMatch(notes.join(" "), /not modeled/);
 });
 
 test("all three microsim rows: the triple adds the childless EITC with no further overlap", () => {
@@ -71,7 +71,7 @@ test("mixed set: a score-only row is named as left out with its list price", () 
   assert.equal(t.excluded.length, 1);
   assert.equal(t.excluded[0].id, "tips-deduction-permanent");
   assert.equal(t.value, calculator["top-rate-39-6"]);
-  assert.match(interactionNotes(rows, s, joint).join(" "), /not modelled/);
+  assert.match(interactionNotes(rows, s, joint).join(" "), /not modeled/);
 });
 
 test("nothing to show under two policies or when none is scored", () => {

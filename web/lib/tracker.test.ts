@@ -34,3 +34,13 @@ test("an automated figure shows only when confident, unwithheld and non-zero", (
   assert.equal(showsAutoFigure(row({ ...base, auto_ten_year_billions: null })), false);
   assert.equal(showsAutoFigure(row({ ...base, auto_withheld: ["a reason"] })), false);
 });
+
+test("resolutions get no experimental reading, and no low-confidence figure is ever listed", async () => {
+  const { listsReading } = await import("./tracker");
+  const { trackerGroups } = await import("./data");
+  assert.equal(listsReading(row({ type: "hres" })), false);
+  assert.equal(listsReading(row({ type: "hr" })), true);
+  const { auto, autoLow } = trackerGroups();
+  assert.ok([...auto, ...autoLow].every((r) => !["hres", "sres", "hconres", "sconres"].includes(r.type)));
+  assert.ok(auto.every(showsAutoFigure));
+});
