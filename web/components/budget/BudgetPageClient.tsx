@@ -453,7 +453,7 @@ export function BudgetPageClient({
           </select>
           <p className="note budget-picker-note">
             Or open <Link href="/build">Build</Link> and use &ldquo;See it in the budget&rdquo; to draw a whole package. Related
-            tools: <Link href="/social-security">Social Security options</Link>, <Link href="/tailor">your own income tax
+            tools: <Link href="/social-security">Social Security options</Link>, <Link href="/tailor">your own tax rate
             change</Link>, <Link href="/explore">every proposal</Link>.
           </p>
         </div>
