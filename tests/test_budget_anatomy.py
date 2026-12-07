@@ -93,6 +93,27 @@ EXPECTED_DIGESTS: dict[str, str] = {
     "sources/tax_expenditures/Tax-Expenditures-FY2027.xlsx": (
         "3633f6d3f4c7345248ff8c9784140ba648d2c25b060b8452d119eca8d25faf7f"
     ),
+    "sources/debt/fred_GFDEBTN.csv": (
+        "8f5f0b4259d5208e51ec47eb50e66b528cf9ee48c558875030d2044449d9281c"
+    ),
+    "sources/debt/fred_FYGFDPUN.csv": (
+        "829270267f4e348319fded79083c78543b4607fcd6863a52e651edd15c044f3d"
+    ),
+    "sources/debt/fred_FDHBFRBN.csv": (
+        "c7d8bdef4cb345aa15242bd16763afcd3fd5475363d1ed04342e6a1633dde896"
+    ),
+    "sources/debt/fred_FDHBFIN.csv": (
+        "f111c60a4857b6e56f4c49e18b44603a7db893d1b3a534c58f4ef9ab0f4a117f"
+    ),
+    "sources/debt/fred_FDHBPIN.csv": (
+        "ab68c8ef06cb3cd955074d0f8cfb9db0c97cbfc3f55a7413eccfe43f9611cd3a"
+    ),
+    "sources/debt/mspd_table_1_2026-09-30.json": (
+        "d325655cd2828bfd8d0e07a27981fd7ccee2a29426feeef370097aee2c6c28c6"
+    ),
+    "sources/debt/avg_interest_rates_2026-09-30.json": (
+        "68a3b39a3cd006324e59c37ae5bc5763a996cd7c7ca28cee2e4e1bccf718429e"
+    ),
 }
 
 
@@ -594,3 +615,98 @@ def test_tax_expenditures_payload_sums_provisions_and_mts_outlays(
     )
     assert by_name["General purpose fiscal assistance"]["outlays"] is None
     assert by_name["General purpose fiscal assistance"]["outlays_note"] is not None
+
+
+def _read_fred_dates(rel_path: str, series_id: str) -> set[str]:
+    text = (DATA_DIR / rel_path).read_bytes().decode("utf-8-sig")
+    dates: set[str] = set()
+    for row in csv.DictReader(io.StringIO(text)):
+        obs_date = (row.get("observation_date") or "").strip()
+        val = (row.get(series_id) or "").strip()
+        if obs_date and val and val != ".":
+            dates.add(obs_date)
+    return dates
+
+
+def test_debt_holders_latest_quarter_identities_and_history(payload: dict[str, Any]) -> None:
+    debt = payload["debt"]
+    holders = debt["holders"]
+
+    common_dates = sorted(
+        set.intersection(
+            _read_fred_dates("sources/debt/fred_GFDEBTN.csv", "GFDEBTN"),
+            _read_fred_dates("sources/debt/fred_FYGFDPUN.csv", "FYGFDPUN"),
+            _read_fred_dates("sources/debt/fred_FDHBFRBN.csv", "FDHBFRBN"),
+            _read_fred_dates("sources/debt/fred_FDHBFIN.csv", "FDHBFIN"),
+        )
+    )
+    assert holders["observation_date"] == common_dates[-1] == "2026-01-01"
+    assert holders["quarter"] == "2026 Q1"
+
+    assert holders["gross"] == pytest.approx(39065.421, abs=1e-3)
+    assert holders["held_by_public"] == pytest.approx(31454.811, abs=1e-3)
+    assert holders["intragovernmental"] == pytest.approx(7610.610, abs=1e-3)
+    assert holders["federal_reserve"] == pytest.approx(4693.551, abs=1e-3)
+    assert holders["foreign"] == pytest.approx(9355.0, abs=1e-3)
+    assert holders["other_domestic_residual"] == pytest.approx(17406.260, abs=1e-3)
+
+    history = holders["history"]
+    assert isinstance(history, list)
+    assert [row["quarter"] for row in history] == ["2025 Q2", "2025 Q3", "2025 Q4", "2026 Q1"]
+    assert [row["observation_date"] for row in history] == common_dates[-4:]
+
+    top_without_history = {k: v for k, v in holders.items() if k != "history"}
+    assert history[-1] == top_without_history
+
+    for row in history:
+        assert row["intragovernmental"] > 0.0
+        assert row["other_domestic_residual"] > 0.0
+        assert abs((row["held_by_public"] + row["intragovernmental"]) - row["gross"]) <= 0.01
+        public_sum = row["federal_reserve"] + row["foreign"] + row["other_domestic_residual"]
+        assert abs(public_sum - row["held_by_public"]) <= 0.01
+
+
+def test_debt_maturity_mspd_rates_and_sources(payload: dict[str, Any]) -> None:
+    debt = payload["debt"]
+    maturity = debt["maturity"]
+    assert maturity["record_date"] == "2026-09-30"
+
+    mkt = maturity["marketable_held_by_public"]
+    assert mkt["bills"] == pytest.approx(7117.937, abs=1e-3)
+    assert mkt["notes"] == pytest.approx(16277.939, abs=1e-3)
+    assert mkt["bonds"] == pytest.approx(5538.540, abs=1e-3)
+    assert mkt["tips"] == pytest.approx(2172.034, abs=1e-3)
+    assert mkt["frns"] == pytest.approx(707.947, abs=1e-3)
+    assert mkt["total"] == pytest.approx(31814.397, abs=1e-3)
+
+    mkt_sum = mkt["bills"] + mkt["notes"] + mkt["bonds"] + mkt["tips"] + mkt["frns"]
+    assert abs(mkt_sum - mkt["total"]) <= 0.01
+
+    tot = maturity["total_public_debt"]
+    assert tot["total"] == pytest.approx(40171.825, abs=1e-3)
+    assert tot["held_by_public"] == pytest.approx(32425.013, abs=1e-3)
+    assert tot["intragovernmental"] == pytest.approx(7746.813, abs=1e-3)
+    assert abs((tot["held_by_public"] + tot["intragovernmental"]) - tot["total"]) <= 0.01
+
+    rates = debt["rates"]
+    assert rates["record_date"] == "2026-09-30"
+    assert rates["bills"] == pytest.approx(3.870, abs=1e-3)
+    assert rates["notes"] == pytest.approx(3.383, abs=1e-3)
+    assert rates["bonds"] == pytest.approx(3.466, abs=1e-3)
+    assert rates["tips"] == pytest.approx(1.149, abs=1e-3)
+    assert rates["frns"] == pytest.approx(4.141, abs=1e-3)
+    assert rates["total_marketable"] == pytest.approx(3.518, abs=1e-3)
+    assert rates["total_interest_bearing"] == pytest.approx(3.531, abs=1e-3)
+
+    sources = debt["sources"]
+    source_files = [row["file"] for row in sources]
+    assert source_files == [
+        "sources/debt/fred_GFDEBTN.csv",
+        "sources/debt/fred_FYGFDPUN.csv",
+        "sources/debt/fred_FDHBFRBN.csv",
+        "sources/debt/fred_FDHBFIN.csv",
+        "sources/debt/mspd_table_1_2026-09-30.json",
+        "sources/debt/avg_interest_rates_2026-09-30.json",
+    ]
+    for row in sources:
+        assert row["sha256"] == bba.PINS[row["file"]]

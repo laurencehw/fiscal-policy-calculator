@@ -4180,5 +4180,141 @@
         ]
       }
     ]
+  },
+  "debt": {
+    "holders": {
+      "quarter": "2026 Q1",
+      "observation_date": "2026-01-01",
+      "gross": 39065.421,
+      "held_by_public": 31454.811,
+      "intragovernmental": 7610.61,
+      "federal_reserve": 4693.551,
+      "foreign": 9355.0,
+      "other_domestic_residual": 17406.26,
+      "history": [
+        {
+          "quarter": "2025 Q2",
+          "observation_date": "2025-04-01",
+          "gross": 36211.469,
+          "held_by_public": 28976.177,
+          "intragovernmental": 7235.292,
+          "federal_reserve": 4532.664,
+          "foreign": 9093.6,
+          "other_domestic_residual": 15349.913
+        },
+        {
+          "quarter": "2025 Q3",
+          "observation_date": "2025-07-01",
+          "gross": 37637.553,
+          "held_by_public": 30298.281,
+          "intragovernmental": 7339.272,
+          "federal_reserve": 4509.521,
+          "foreign": 9237.5,
+          "other_domestic_residual": 16551.26
+        },
+        {
+          "quarter": "2025 Q4",
+          "observation_date": "2025-10-01",
+          "gross": 38514.009,
+          "held_by_public": 30870.713,
+          "intragovernmental": 7643.296,
+          "federal_reserve": 4528.348,
+          "foreign": 9269.5,
+          "other_domestic_residual": 17072.865
+        },
+        {
+          "quarter": "2026 Q1",
+          "observation_date": "2026-01-01",
+          "gross": 39065.421,
+          "held_by_public": 31454.811,
+          "intragovernmental": 7610.61,
+          "federal_reserve": 4693.551,
+          "foreign": 9355.0,
+          "other_domestic_residual": 17406.26
+        }
+      ]
+    },
+    "maturity": {
+      "record_date": "2026-09-30",
+      "marketable_held_by_public": {
+        "bills": 7117.937,
+        "notes": 16277.939,
+        "bonds": 5538.54,
+        "tips": 2172.034,
+        "frns": 707.947,
+        "total": 31814.397
+      },
+      "total_public_debt": {
+        "held_by_public": 32425.013,
+        "intragovernmental": 7746.813,
+        "total": 40171.825
+      }
+    },
+    "rates": {
+      "record_date": "2026-09-30",
+      "bills": 3.87,
+      "notes": 3.383,
+      "bonds": 3.466,
+      "tips": 1.149,
+      "frns": 4.141,
+      "total_marketable": 3.518,
+      "total_interest_bearing": 3.531
+    },
+    "sources": [
+      {
+        "file": "sources/debt/fred_GFDEBTN.csv",
+        "repository": "Federal Reserve Bank of St. Louis, FRED",
+        "commit": "",
+        "source_path": "graph/fredgraph.csv?id=GFDEBTN",
+        "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=GFDEBTN",
+        "sha256": "8f5f0b4259d5208e51ec47eb50e66b528cf9ee48c558875030d2044449d9281c",
+        "fetched": "2026-12-07"
+      },
+      {
+        "file": "sources/debt/fred_FYGFDPUN.csv",
+        "repository": "Federal Reserve Bank of St. Louis, FRED",
+        "commit": "",
+        "source_path": "graph/fredgraph.csv?id=FYGFDPUN",
+        "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=FYGFDPUN",
+        "sha256": "829270267f4e348319fded79083c78543b4607fcd6863a52e651edd15c044f3d",
+        "fetched": "2026-12-07"
+      },
+      {
+        "file": "sources/debt/fred_FDHBFRBN.csv",
+        "repository": "Federal Reserve Bank of St. Louis, FRED",
+        "commit": "",
+        "source_path": "graph/fredgraph.csv?id=FDHBFRBN",
+        "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=FDHBFRBN",
+        "sha256": "c7d8bdef4cb345aa15242bd16763afcd3fd5475363d1ed04342e6a1633dde896",
+        "fetched": "2026-12-07"
+      },
+      {
+        "file": "sources/debt/fred_FDHBFIN.csv",
+        "repository": "Federal Reserve Bank of St. Louis, FRED",
+        "commit": "",
+        "source_path": "graph/fredgraph.csv?id=FDHBFIN",
+        "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=FDHBFIN",
+        "sha256": "f111c60a4857b6e56f4c49e18b44603a7db893d1b3a534c58f4ef9ab0f4a117f",
+        "fetched": "2026-12-07"
+      },
+      {
+        "file": "sources/debt/mspd_table_1_2026-09-30.json",
+        "repository": "U.S. Treasury, Fiscal Data API",
+        "commit": "",
+        "source_path": "v1/debt/mspd/mspd_table_1?filter=record_date:eq:2026-09-30&page[size]=100",
+        "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/debt/mspd/mspd_table_1?filter=record_date:eq:2026-09-30&page[size]=100",
+        "sha256": "d325655cd2828bfd8d0e07a27981fd7ccee2a29426feeef370097aee2c6c28c6",
+        "fetched": "2026-12-07"
+      },
+      {
+        "file": "sources/debt/avg_interest_rates_2026-09-30.json",
+        "repository": "U.S. Treasury, Fiscal Data API",
+        "commit": "",
+        "source_path": "v2/accounting/od/avg_interest_rates?filter=record_date:eq:2026-09-30&page[size]=100",
+        "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/avg_interest_rates?filter=record_date:eq:2026-09-30&page[size]=100",
+        "sha256": "68a3b39a3cd006324e59c37ae5bc5763a996cd7c7ca28cee2e4e1bccf718429e",
+        "fetched": "2026-12-07"
+      }
+    ]
   }
 }

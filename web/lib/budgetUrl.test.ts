@@ -100,6 +100,8 @@ test("invalid unit, view, basis, and fund values are ignored while valid ones pa
   }
   assert.equal(parseBudgetParams("?view=sankey", RANGE).view, "sankey");
   assert.equal(parseBudgetParams("?view=debt", RANGE).view, "debt");
+  assert.equal(parseBudgetParams("?view=holders", RANGE).view, "holders");
+  assert.equal(buildBudgetQuery({ view: "holders" }), "?view=holders");
   assert.equal(parseBudgetParams("?view=over-time", RANGE).view, "over-time");
   assert.equal(parseBudgetParams("?view=tax-expenditures", RANGE).view, "tax-expenditures");
   assert.equal(buildBudgetQuery({ view: "tax-expenditures" }), "?view=tax-expenditures");
