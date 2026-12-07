@@ -208,7 +208,7 @@ function Exercise({
       });
       const data = await response.json().catch(() => null);
       if (!response.ok) {
-        setCheck({ status: "error", message: data?.error ?? "The answer could not be checked. Try again in a moment." });
+        setCheck({ status: "error", message: data?.error ?? "Could not check the answer. Try again in a moment." });
         return;
       }
       const r = data as CheckResult;
@@ -415,8 +415,8 @@ function AssignLink({
       <div className="frozen">
         <p>
           This link opens the problem set at one level with the level switch hidden, and records the figures it was made
-          on{figureDetails ? ` (${figureDetails})` : ""}. If I recompute the numbers later, a student who opens the link
-          is told so. Answers are always checked against the calculator as it stands that day.
+          on{figureDetails ? ` (${figureDetails})` : ""}. If I recompute the numbers later, the page tells the student.
+          Answers are always checked against the calculator as it stands that day.
         </p>
         <div className="tailorform assignfields">
           <label className="field">

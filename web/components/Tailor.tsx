@@ -332,9 +332,9 @@ export function Tailor({
                   })}
                 </div>
                 <p className="note">
-                  How strongly people time their sales of assets to the tax rate. At the base 0.72, revenue peaks near
-                  a 31% rate, so a large increase at the top raises little; most published scores of such increases
-                  imply a weaker response. The one-year timing response is scaled with it.
+                  This measures how strongly people time asset sales in response to the tax rate. At the base 0.72,
+                  revenue peaks near a 31% rate, so a large increase at the top raises little. Most published scores of
+                  such increases imply a weaker response. The one-year timing response scales with it.
                 </p>
               </div>
             ) : null}
@@ -508,7 +508,7 @@ function AssignmentLink({ query, vintage }: { query: string; vintage: string }) 
     <div className="frozen">
       <p>
         <b>For instructors.</b> A frozen link opens this policy with every input locked, scored on the {vintage} baseline. If the site
-        later moves to a new baseline, the link refuses to score rather than show different numbers.
+        later moves to a new baseline, the link refuses to score so it does not show different numbers.
       </p>
       <div className="tailorform buttons">
         <button

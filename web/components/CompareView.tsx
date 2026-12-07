@@ -43,7 +43,7 @@ export function CompareView({ ids: raw }: { ids: string | string[] | undefined }
         <h1>Compare proposals</h1>
         <p className="sentence">
           Up to {MAX_COMPARE} proposals side by side. Every year-by-year chart uses the same axis, so bars of equal
-          height are equal dollars. I never add the figures up: each is scored on its own.
+          height are equal dollars. I never add the figures up. Each is scored on its own.
         </p>
         <StaleLink scoresDate={scoresDate} />
       </header>
@@ -65,11 +65,11 @@ export function CompareView({ ids: raw }: { ids: string | string[] | undefined }
         </>
       ) : (
         <p className="note">
-          Pick a proposal above, or start from{" "}
+          Pick a proposal above, or start with{" "}
           <Link href={compareHref([...DEFAULT_PAIR])}>
             {nameOf(DEFAULT_PAIR[0])} beside {nameOf(DEFAULT_PAIR[1])}
           </Link>
-          , each with a published score of its own and no constant fitted to it.
+          . Each has its own published score, with no constant fitted to it.
         </p>
       )}
     </div>

@@ -126,14 +126,14 @@ export function FrozenPreset({
 
       <p className="note">
         A snapshot keeps the ten-year figures, the year-by-year paths, the published score and the benchmark record.
-        Who pays, the economic effects, the working and other organizations&apos; estimates are not frozen; the current
+        Who pays, the economic effects, the working and other organizations&apos; estimates are not frozen. The current
         page has them.
       </p>
 
       <section className="chart reading" id="cite">
         <h2>Cite these figures</h2>
         <p>
-          The frozen record is permanent and will not change:{" "}
+          The frozen record will not change:{" "}
           <a href={snapshotUrl}>{snapshotUrl}</a>
         </p>
         <p>

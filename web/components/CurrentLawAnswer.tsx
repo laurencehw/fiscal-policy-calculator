@@ -44,7 +44,7 @@ export function CurrentLawAnswer({
           </>
         )}
       </p>
-      <p className="note">The figures below are the pre-2025-law score this proposal was built to answer.</p>
+      <p className="note">The figures below score this proposal against pre-2025 law, the question it was built to answer.</p>
     </section>
   );
 }

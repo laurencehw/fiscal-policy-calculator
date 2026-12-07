@@ -29,7 +29,7 @@ export type SnapshotIndexEntry = {
 export type SnapshotIndex = { note: string; snapshots: SnapshotIndexEntry[] };
 
 export const INDEX_NOTE =
-  "One frozen snapshot whenever anything a snapshot holds changes, oldest first. A snapshot is never rewritten, each records the sha256 of the one before it, and each new one names the commit that produced it. Where one scores date has several snapshots, the last is what the site showed at the end of that day.";
+  "One frozen snapshot whenever anything a snapshot holds changes, oldest first. A snapshot is never rewritten. Each records the sha256 of the one before it, and each new one names the commit that produced it. Where one scores date has several snapshots, the last is what the site showed at the end of that day.";
 
 /**
  * Oldest first: by scores date, then by each snapshot's previous_snapshot_id
@@ -240,7 +240,7 @@ export function validationRows(snapshot: Snapshot): ValidationRowsPayload {
     tiers[row.tier] = (tiers[row.tier] ?? 0) + 1;
   }
   return {
-    note: "Report the tiers separately; fitted rows agree with their targets by construction, and sealed_rows, when present, are a separate tier that is never pooled with the others. This endpoint is static, so filter on each row's tier field locally.",
+    note: "Report the tiers separately. Fitted rows agree with their targets by construction, and sealed_rows, when present, are a separate tier that is never pooled with the others. This endpoint is static, so filter on each row's tier field locally.",
     tiers,
     rows: rawRows,
     ...(sealedRows ? { sealed_rows: sealedRows } : {}),

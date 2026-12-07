@@ -33,7 +33,7 @@ export function CompareSearch({ options, ids }: { options: CompareOption[]; ids:
         {full
           ? `Comparing ${MAX_COMPARE}, the most this page shows.`
           : words.length && matches.length === 0
-            ? "Nothing matches; try a shorter word."
+            ? "Nothing matches. Try a shorter word."
             : `${ids.length} of ${MAX_COMPARE} chosen.`}
       </p>
       {matches.length ? (

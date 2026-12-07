@@ -140,7 +140,7 @@ export function classBandSentence(n: number, classLabel: string | null | undefin
   const cls = classLabel?.trim();
   const cases = n === 1 ? "proposal" : "proposals";
   const similar = cls ? `${n} ${cls} ${cases}` : `${n} similar ${cases}`;
-  return `No published score for this exact proposal. Its range comes from how far off the calculator was on ${similar} it scored bottom-up, each registered before the calculator was first run against its published score.`;
+  return `No published score for this exact proposal. Its range comes from how far off the calculator was on ${similar} scored bottom-up. I registered each one before running the calculator against its published score.`;
 }
 
 function limitationForTier(tier: string, cred: Credibility): string {
@@ -173,7 +173,7 @@ export function estimateIdentity(result: IdentityResult, kind: IdentityKind): Es
       baseline: baselinePhrase(result.baseline_vintage),
       tier: "none",
       tierLabel: "tiers kept separate",
-      limitation: "Benchmark checks reported in separate tiers; tiers are never pooled into one accuracy figure.",
+      limitation: "Benchmark checks are reported in separate tiers. Tiers are never pooled into one accuracy figure.",
     };
   }
   const { tier, tierLabel, limitation, benchId, classBand, withheldClass } = resolveTier(result.credibility);
@@ -217,7 +217,7 @@ export function estimateIdentity(result: IdentityResult, kind: IdentityKind): Es
       tier: "none",
       tierLabel: "not benchmarked",
       limitation:
-        "Demand-side feedback and interest on the debt, plus a capital-stock supply channel for a corporate statutory rate change only. Other taxes have no supply-side channel, so for capital and individual taxes this can move in the opposite direction from CBO and JCT dynamic estimates. Not scored against a published dynamic estimate.",
+        "Includes demand-side feedback and interest on the debt, plus a capital-stock supply channel for corporate statutory rate changes only. Other taxes have no supply-side channel, so for capital and individual taxes this figure can move in the opposite direction from CBO and JCT dynamic estimates. This figure is not checked against a published dynamic estimate.",
     };
   }
   return {

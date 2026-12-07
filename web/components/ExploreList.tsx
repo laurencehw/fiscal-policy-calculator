@@ -24,7 +24,7 @@ import { FIGURE_TIERS } from "@/lib/tiers";
 import { LawChip } from "@/components/LawStatus";
 
 const GAP_NOTE =
-  "The gap is the audited one from the benchmark record, where the calculator is run on the published score's own terms. It can differ from the distance between the two figures on a row; each proposal's page gives the details. A calibrated row shows no gap, because it agrees with its target by construction.";
+  "This is the audited gap from the benchmark record, where the calculator is run on the published score's own terms. It can differ from the distance between the two figures on a row. Each proposal's page gives the details. A calibrated row shows no gap, because it agrees with its target by construction.";
 
 const BENCH_CLAUSE: Record<Exclude<ExploreBench, "all">, string> = {
   published: "Only those with a published score.",
@@ -133,7 +133,7 @@ export function ExploreList({
               </button>
             </>
           ) : null}
-          {shown.length === 0 ? " Nothing matches; try a shorter word." : null}
+          {shown.length === 0 ? " Nothing matches. Try a shorter word." : null}
         </p>
         {picked.length ? (
           <p className="comparepick" aria-live="polite">

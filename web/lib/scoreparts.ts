@@ -71,12 +71,12 @@ export function whoPaysReconciliation(row: YearRow | undefined, tableYear: numbe
   if (!row) return "";
   const after = row.revenue + row.behavioral;
   return (
-    `The headline score comes from the revenue engine: for FY${row.year} its revenue effect is ${money(row.revenue)} before ` +
-    `the behavioral response and ${money(after)} after it (revenue terms; positive is more revenue). This table ` +
+    `The headline score comes from the revenue engine. For FY${row.year}, its revenue effect is ${money(row.revenue)} before ` +
+    `the behavioral response and ${money(after)} after it (in revenue terms, positive means more revenue). This table ` +
     `comes from a separate household-level calculation for ${tableYear}, with no behavioral response, and totals ` +
     `${money(tableTotal)}. Read it for who pays, not for how much.` +
     (Math.abs(after) > 0 && Math.abs(tableTotal) > 1.25 * Math.abs(after)
-      ? " The table prices a full year of liability on its own base, while the fiscal year's revenue counts only the payments that arrive in it, which is most of why the two differ."
+      ? " The table prices a full year of liability on its own base, while fiscal-year revenue counts only the payments that arrive during the year. That accounts for most of the gap."
       : "")
   );
 }
