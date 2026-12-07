@@ -11,17 +11,19 @@ export function Checked({
   point,
   window,
   published,
+  id,
 }: {
   cred: Credibility | null;
   point: number;
   window: string;
   published?: EstimateIdentity | null;
+  id?: string;
 }) {
   if (!cred) return null;
   const extra = checkedExtraNote(cred);
   const band = bandLine(cred);
   return (
-    <section className="checked" aria-label="Checked against">
+    <section className="checked" id={id} aria-label="Checked against">
       <span className="tag">Checked against</span>
       {published ? <EstimateTag identity={published} /> : null}
       <p>

@@ -16,8 +16,15 @@ export function modelName(name: string): string {
   return DISPLAY[name] ?? name;
 }
 
-export function ScoringModels({ view }: { view: ModelsView }) {
-  return (
+export function ScoringModels({
+  view,
+  collapseWhenUncovered = false,
+}: {
+  view: ModelsView;
+  collapseWhenUncovered?: boolean;
+}) {
+  const uncovered = !view.results.some((r) => r.model !== "CBO-Style");
+  const body = (
     <>
       <div className="tablewrap">
         <table className="sheet words">
@@ -62,4 +69,13 @@ export function ScoringModels({ view }: { view: ModelsView }) {
       </p>
     </>
   );
+  if (collapseWhenUncovered && uncovered) {
+    return (
+      <details className="modelsdetail">
+        <summary>The static microsimulation pilot does not cover this policy</summary>
+        {body}
+      </details>
+    );
+  }
+  return body;
 }

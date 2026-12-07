@@ -2,8 +2,8 @@
 // of the component so the sign conventions and the gap sentence can be tested.
 import { money, pct } from "./format";
 import { publishedWindow } from "./identity";
-import { CLASS_BAND_HREF, tierSingular } from "./tiers";
-import type { Credibility, ScoreResult } from "./types";
+import { CLASS_BAND_HREF, FIGURE_TIERS, benchHref, isFigureTierKey, tierSingular, type FigureTierKey } from "./tiers";
+import type { Credibility, PresetInfo, ScoreResult } from "./types";
 
 /**
  * One row of the year table, every column in the deficit convention
@@ -164,5 +164,113 @@ export function bandLine(cred: Credibility): BandLine {
     };
   }
   return null;
+}
+
+export type PublishedStage =
+  | { kind: "published"; figure: string; date: string | null; windowLine: string | null }
+  | { kind: "unpublished"; line: string }
+  | { kind: "none"; line: string };
+
+function normalizeWindow(window: string): string {
+  return window.trim().replace(/\s+/g, "").replace(/[\u2013\u2014]/g, "-").toUpperCase();
+}
+
+/** Content for the "Published score" stage on a preset page. */
+export function publishedStage(
+  info: Pick<PresetInfo, "cbo_published" | "cbo_score" | "cbo_source" | "cbo_date"> | null | undefined,
+  cred: Credibility | null | undefined,
+  budgetWindow: string,
+): PublishedStage {
+  if (info && info.cbo_published && typeof info.cbo_score === "number" && info.cbo_source?.trim()) {
+    const pubWin = publishedWindow(cred);
+    const windowLine =
+      pubWin && normalizeWindow(pubWin) !== normalizeWindow(budgetWindow)
+        ? `Published for ${pubWin}. The calculator's figure is for ${budgetWindow}.`
+        : null;
+    return {
+      kind: "published",
+      figure: money(info.cbo_score),
+      date: info.cbo_date?.trim() || null,
+      windowLine,
+    };
+  }
+  if (info && typeof info.cbo_score === "number" && !info.cbo_published) {
+    return {
+      kind: "unpublished",
+      line: "None. The comparison figure on file is not a published estimate.",
+    };
+  }
+  return {
+    kind: "none",
+    line: "None for this exact policy.",
+  };
+}
+
+export type CheckStage = {
+  tierKey: FigureTierKey;
+  badge: string | null;
+  singular: string | null;
+  line: string | null;
+  benchHref: string | null;
+};
+
+/** Content for the "How it was checked" stage on a preset page. */
+export function checkStage(cred: Credibility | null | undefined): CheckStage {
+  if (!cred) {
+    return {
+      tierKey: "none",
+      badge: null,
+      singular: null,
+      line: "No benchmark record.",
+      benchHref: null,
+    };
+  }
+  const own = cred.own_row_tier?.trim();
+  const tierKey: FigureTierKey = own && isFigureTierKey(own) ? own : "none";
+  const info = FIGURE_TIERS[tierKey];
+  let line: string | null = null;
+  if ((tierKey === "out_of_sample" || tierKey === "reconstruction") && typeof cred.own_row_abs_pct_error === "number") {
+    line = `${pct(cred.own_row_abs_pct_error)} from the published score, on that score's own terms.`;
+  } else if (tierKey === "fitted") {
+    line = "Agrees with its target by construction.";
+  }
+  const policyId = cred.own_row_policy_id?.trim() || "";
+  return {
+    tierKey,
+    badge: info.badge,
+    singular: info.singular,
+    line,
+    benchHref: policyId ? benchHref(policyId) : null,
+  };
+}
+
+export type JumpLink = { label: string; href: string };
+
+/** In-page links for a preset page, omitting sections not rendered on that preset. */
+export function jumpLinks({
+  working,
+  otherEstimates,
+  views,
+  limitations,
+}: {
+  working: boolean;
+  otherEstimates: boolean;
+  views: boolean;
+  limitations: boolean;
+}): JumpLink[] {
+  const links: JumpLink[] = [{ label: "Year by year", href: "#year-by-year" }];
+  if (working) links.push({ label: "Working", href: "#working" });
+  if (otherEstimates) links.push({ label: "Other estimates", href: "#other-estimates" });
+  links.push({ label: "Baseline", href: "#baseline" });
+  if (views) {
+    links.push(
+      { label: "Who pays", href: "#who-pays" },
+      { label: "Economy", href: "#economy" },
+      { label: "Other models", href: "#models" },
+    );
+  }
+  if (limitations) links.push({ label: "Limitations", href: "#limitations" });
+  links.push({ label: "Cite", href: "#cite" });
+  return links;
 }
 

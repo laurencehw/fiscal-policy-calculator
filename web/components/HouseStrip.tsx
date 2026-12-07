@@ -11,13 +11,13 @@ function lead(subject: string, basis: string): string {
 }
 
 /** Where this score sits among the houses that published one. */
-export function HouseStrip({ strip }: { strip: HouseStripData }) {
+export function HouseStrip({ strip, id }: { strip: HouseStripData; id?: string }) {
   const { marks, range } = stripMarks(strip);
   const houses = marks.filter((mark) => mark.kind === "house");
   const model = marks.find((mark) => mark.kind === "model");
   const sentence = lead(strip.subject, strip.basis);
   return (
-    <section className="chart">
+    <section className="chart" id={id}>
       <div className="head">
         <h2>Among other estimates</h2>
         {strip.window ? <span className="tag">{strip.window}</span> : null}

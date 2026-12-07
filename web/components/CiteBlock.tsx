@@ -5,13 +5,13 @@ import { useFlash } from "@/components/ChartActions";
 import { copyText, saveBlob } from "@/lib/pngdraw";
 import type { Citation } from "@/lib/share";
 
-export function CiteBlock({ cite, label = "Cite as" }: { cite: Citation; label?: string }) {
+export function CiteBlock({ cite, label = "Cite as", id }: { cite: Citation; label?: string; id?: string }) {
   const [note, flash] = useFlash();
   function download(body: string, extension: "bib" | "ris", type: string) {
     saveBlob(new Blob([body], { type: `${type};charset=utf-8` }), `${cite.fileStem}.${extension}`);
   }
   return (
-    <div className="cite">
+    <div className="cite" id={id}>
       <span className="tag">{label}</span>
       <p className="citetext">{cite.text}</p>
       <p className="citeactions">

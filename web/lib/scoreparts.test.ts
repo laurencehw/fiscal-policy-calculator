@@ -1,8 +1,22 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { bandLine, checkedExtraNote, checkedSentence, displayedGapPct, hasOther, whoPaysReconciliation, yearRows } from "./scoreparts";
-import type { Credibility, PresetFile } from "./types";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { preset, presets } from "./data";
+import {
+  bandLine,
+  checkStage,
+  checkedExtraNote,
+  checkedSentence,
+  displayedGapPct,
+  hasOther,
+  jumpLinks,
+  publishedStage,
+  whoPaysReconciliation,
+  yearRows,
+} from "./scoreparts";
+import type { Credibility, PresetFile, PresetInfo } from "./types";
 
 const corp = JSON.parse(readFileSync(new URL("../../site_data/presets/corporate-28pct.json", import.meta.url), "utf8")) as PresetFile;
 
@@ -134,4 +148,212 @@ test("bandLine renders the range qualifier, withheld reason with link, or null",
     no_band_reason: "no pre-registered row scores an estate-tax reform",
   } as Credibility);
   assert.equal(legacyNoBand, null);
+});
+
+test("checkStage formats each benchmark tier and never exposes raw internal tier words", () => {
+  const preReg = checkStage({
+    own_row_tier: "out_of_sample",
+    own_row_abs_pct_error: 1.3024,
+    own_row_policy_id: "biden_high_income_tax",
+  } as Credibility);
+  assert.deepEqual(preReg, {
+    tierKey: "out_of_sample",
+    badge: "Pre-registered",
+    singular: "Pre-registered prediction",
+    line: "1.3% from the published score, on that score's own terms.",
+    benchHref: "/audit#bench-biden_high_income_tax",
+  });
+
+  const recon = checkStage({
+    own_row_tier: "reconstruction",
+    own_row_abs_pct_error: 29.08,
+    own_row_policy_id: "biden_corporate_28",
+  } as Credibility);
+  assert.deepEqual(recon, {
+    tierKey: "reconstruction",
+    badge: "Unfitted",
+    singular: "Unfitted reconstruction",
+    line: "29.1% from the published score, on that score's own terms.",
+    benchHref: "/audit#bench-biden_corporate_28",
+  });
+
+  const calibrated = checkStage({
+    own_row_tier: "fitted",
+    own_row_abs_pct_error: 0.4,
+    own_row_policy_id: "ss_cap_90_pct",
+  } as Credibility);
+  assert.deepEqual(calibrated, {
+    tierKey: "fitted",
+    badge: "Calibrated",
+    singular: "Calibrated reference",
+    line: "Agrees with its target by construction.",
+    benchHref: "/audit#bench-ss_cap_90_pct",
+  });
+  assert.ok(calibrated.line);
+  assert.match(calibrated.line, /by construction/);
+  assert.doesNotMatch(calibrated.line, /%/);
+
+  const noRow = checkStage({
+    own_row_tier: null,
+    own_row_abs_pct_error: null,
+    own_row_policy_id: null,
+  } as Credibility);
+  assert.deepEqual(noRow, {
+    tierKey: "none",
+    badge: "No benchmark",
+    singular: "no published benchmark",
+    line: null,
+    benchHref: null,
+  });
+
+  const none = checkStage(null);
+  assert.deepEqual(none, {
+    tierKey: "none",
+    badge: null,
+    singular: null,
+    line: "No benchmark record.",
+    benchHref: null,
+  });
+
+  for (const stage of [preReg, recon, calibrated, noRow, none]) {
+    const shown = [stage.badge, stage.singular, stage.line].filter(Boolean).join(" ");
+    assert.doesNotMatch(shown, /\bout[- ]of[- ]sample\b/i, shown);
+    assert.doesNotMatch(shown, /\bfitted\b/i, shown);
+  }
+});
+
+test("publishedStage distinguishes published windows, unpublished references and missing scores", () => {
+  const pubInfo: Pick<PresetInfo, "cbo_published" | "cbo_score" | "cbo_source" | "cbo_date"> = {
+    cbo_published: true,
+    cbo_score: -1347,
+    cbo_source: "Treasury",
+    cbo_date: "March 2024",
+  };
+  assert.deepEqual(
+    publishedStage(pubInfo, { own_row_window: "FY2025-2034" } as Credibility, "FY2026-2035"),
+    {
+      kind: "published",
+      figure: "-$1,347.0B",
+      date: "March 2024",
+      windowLine: "Published for FY2025-2034. The calculator's figure is for FY2026-2035.",
+    },
+  );
+  assert.deepEqual(
+    publishedStage(pubInfo, { own_row_window: "FY2026-2035" } as Credibility, "FY2026-2035"),
+    {
+      kind: "published",
+      figure: "-$1,347.0B",
+      date: "March 2024",
+      windowLine: null,
+    },
+  );
+  assert.deepEqual(
+    publishedStage(pubInfo, { own_row_window: "unstated" } as Credibility, "FY2026-2035"),
+    {
+      kind: "published",
+      figure: "-$1,347.0B",
+      date: "March 2024",
+      windowLine: null,
+    },
+  );
+  assert.deepEqual(
+    publishedStage(
+      { cbo_published: false, cbo_score: -500, cbo_source: "CBO/Estimate", cbo_date: "2023" },
+      null,
+      "FY2026-2035",
+    ),
+    {
+      kind: "unpublished",
+      line: "None. The comparison figure on file is not a published estimate.",
+    },
+  );
+  assert.deepEqual(
+    publishedStage(
+      { cbo_published: false, cbo_score: null, cbo_source: null, cbo_date: null },
+      null,
+      "FY2026-2035",
+    ),
+    {
+      kind: "none",
+      line: "None for this exact policy.",
+    },
+  );
+  assert.deepEqual(publishedStage(null, null, "FY2026-2035"), {
+    kind: "none",
+    line: "None for this exact policy.",
+  });
+});
+
+test("jumpLinks lists rendered sections in reading order and omits absent ones", () => {
+  assert.deepEqual(
+    jumpLinks({ working: true, otherEstimates: true, views: true, limitations: true }),
+    [
+      { label: "Year by year", href: "#year-by-year" },
+      { label: "Working", href: "#working" },
+      { label: "Other estimates", href: "#other-estimates" },
+      { label: "Baseline", href: "#baseline" },
+      { label: "Who pays", href: "#who-pays" },
+      { label: "Economy", href: "#economy" },
+      { label: "Other models", href: "#models" },
+      { label: "Limitations", href: "#limitations" },
+      { label: "Cite", href: "#cite" },
+    ],
+  );
+  assert.deepEqual(
+    jumpLinks({ working: false, otherEstimates: false, views: false, limitations: false }),
+    [
+      { label: "Year by year", href: "#year-by-year" },
+      { label: "Baseline", href: "#baseline" },
+      { label: "Cite", href: "#cite" },
+    ],
+  );
+});
+
+test("preset page renders sections in reading order", () => {
+  const pagePath = path.join(fileURLToPath(new URL("..", import.meta.url)), "app", "explore", "[id]", "page.tsx");
+  const source = readFileSync(pagePath, "utf8");
+  const markers = [
+    "<Checked",
+    'className="jumpnav"',
+    "Year by year",
+    "<Working",
+    "<HouseStrip",
+    "<BaselineChart",
+    "<ResultSections",
+    'id="limitations"',
+    "<CiteBlock",
+  ];
+  let prev = -1;
+  for (const marker of markers) {
+    const pos = source.indexOf(marker);
+    assert.ok(pos > -1, `missing ${marker} in explore/[id]/page.tsx`);
+    assert.ok(pos > prev, `${marker} appeared before the preceding section`);
+    prev = pos;
+  }
+});
+
+test("real exported presets produce the expected check and published stages", () => {
+  const index = presets();
+
+  const top = preset("top-rate-39-6");
+  assert.ok(top);
+  const topCheck = checkStage(top.conventional.credibility);
+  assert.equal(topCheck.badge, "Pre-registered");
+  assert.match(topCheck.line ?? "", /\d+\.\d% from the published score, on that score's own terms\./);
+
+  const corpFile = preset("corporate-28pct");
+  const corpInfo = index.find((row) => row.id === "corporate-28pct");
+  assert.ok(corpFile && corpInfo);
+  const corpCheck = checkStage(corpFile.conventional.credibility);
+  assert.equal(corpCheck.badge, "Unfitted");
+  const corpPub = publishedStage(corpInfo, corpFile.conventional.credibility, corpFile.conventional.budget_window);
+  assert.ok(corpPub.kind === "published");
+  assert.match(corpPub.windowLine ?? "", /FY2025-2034/);
+
+  const ssFile = preset("ss-cap-90pct");
+  assert.ok(ssFile);
+  const ssCheck = checkStage(ssFile.conventional.credibility);
+  assert.equal(ssCheck.badge, "Calibrated");
+  assert.match(ssCheck.line ?? "", /by construction/);
+  assert.doesNotMatch(ssCheck.line ?? "", /%/);
 });

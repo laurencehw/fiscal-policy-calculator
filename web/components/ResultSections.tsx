@@ -13,12 +13,15 @@ export function ResultSections({
   conventional,
   dynamic,
   firstYear,
+  collapseWhenUncovered = false,
 }: {
   views: Views;
   conventional?: EstimateIdentity;
   dynamic?: EstimateIdentity;
   /** The headline's first year, so Who pays can say why its total differs. */
   firstYear?: YearRow;
+  /** Collapse Other scoring models when the static microsimulation pilot did not cover the policy. */
+  collapseWhenUncovered?: boolean;
 }) {
   return (
     <>
@@ -43,7 +46,7 @@ export function ResultSections({
           <h2>Other scoring models</h2>
           <span className="tag">exploratory</span>
         </div>
-        <ScoringModels view={views.models} />
+        <ScoringModels view={views.models} collapseWhenUncovered={collapseWhenUncovered} />
       </section>
     </>
   );
