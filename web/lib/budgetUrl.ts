@@ -8,11 +8,12 @@ import {
   type BudgetUnit,
 } from "./anatomy";
 
-export type BudgetView = "sankey" | "debt" | "over-time" | "tax-expenditures";
+export type BudgetView = "sankey" | "debt" | "holders" | "over-time" | "tax-expenditures";
 
 export const BUDGET_VIEWS: readonly BudgetView[] = [
   "sankey",
   "debt",
+  "holders",
   "over-time",
   "tax-expenditures",
 ] as const;
@@ -64,6 +65,7 @@ function isBudgetView(value: string): value is BudgetView {
   return (
     value === "sankey" ||
     value === "debt" ||
+    value === "holders" ||
     value === "over-time" ||
     value === "tax-expenditures"
   );

@@ -3,9 +3,11 @@ import { Suspense } from "react";
 import { BudgetPageClient } from "@/components/budget/BudgetPageClient";
 import { BudgetSankey } from "@/components/budget/BudgetSankey";
 import { CompositionRibbons } from "@/components/budget/CompositionRibbons";
+import { DebtHolders } from "@/components/budget/DebtHolders";
 import { DebtWaterfall } from "@/components/budget/DebtWaterfall";
 import { TaxExpendituresChart } from "@/components/budget/TaxExpendituresChart";
 import { buildYearSankey, type PresetOverlayInput } from "@/lib/anatomy";
+import { buildDebtHoldersModel } from "@/lib/debtHolders";
 import { buildCompositionRibbons } from "@/lib/ribbons";
 import { buildTaxExpendituresModel } from "@/lib/taxExpenditures";
 import { buildDebtWaterfall } from "@/lib/waterfall";
@@ -61,6 +63,7 @@ export default function BudgetPage() {
     data.years.find((row) => row.year === data.first_projected_year) ?? data.years[data.years.length - 1];
   const defaultModel = buildYearSankey(defaultRow);
   const defaultWaterfall = buildDebtWaterfall(data, "pct_gdp");
+  const defaultDebtHolders = data.debt ? buildDebtHoldersModel(data.debt) : null;
   const defaultRibbons = buildCompositionRibbons(data, "pct_gdp");
   const presetNames = Object.fromEntries(
     Object.values(presetOverlays).map((item) => [item.id, item.name]),
@@ -108,6 +111,21 @@ export default function BudgetPage() {
               </div>
               <DebtWaterfall model={defaultWaterfall} />
             </section>
+            {defaultDebtHolders ? (
+              <section
+                id="holders"
+                className="chart budget-section"
+                aria-labelledby="budget-holders-heading"
+              >
+                <div className="head">
+                  <div className="budget-title">
+                    <h2 id="budget-holders-heading">Who holds the debt</h2>
+                    <span className="budget-status">Dated stocks</span>
+                  </div>
+                </div>
+                <DebtHolders model={defaultDebtHolders} />
+              </section>
+            ) : null}
             <section id="over-time" className="chart budget-section" aria-labelledby="budget-ribbons-heading">
               <div className="head">
                 <div className="budget-title">

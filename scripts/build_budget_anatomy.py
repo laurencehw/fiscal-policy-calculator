@@ -24,6 +24,13 @@ summary text under ``sources/actuals/``, all pinned by SHA-256 digest in
   responses for September MTS Table 8 (trust funds vs federal funds, FY2015-FY2026).
 * ``sources/tax_expenditures/Tax-Expenditures-FY2027.xlsx``: U.S. Treasury Office
   of Tax Analysis, Tax Expenditures FY2027 (Table 1 - Totals, by budget function).
+* ``sources/debt/fred_{GFDEBTN,FYGFDPUN,FDHBFRBN,FDHBFIN,FDHBPIN}.csv``:
+  Federal Reserve Bank of St. Louis (FRED) quarterly federal debt and holder
+  series (``FDHBPIN`` is verified in :data:`PINS` but not used in the split).
+* ``sources/debt/mspd_table_1_2026-09-30.json`` and
+  ``sources/debt/avg_interest_rates_2026-09-30.json``: U.S. Treasury Fiscal Data
+  API responses for MSPD Table 1 and Average Interest Rates on U.S. Treasury
+  Securities.
 
 WHAT A PIN IS A PIN OF
 ----------------------
@@ -138,6 +145,27 @@ PINS: dict[str, str] = {
     "sources/tax_expenditures/Tax-Expenditures-FY2027.xlsx": (
         "3633f6d3f4c7345248ff8c9784140ba648d2c25b060b8452d119eca8d25faf7f"
     ),
+    "sources/debt/fred_GFDEBTN.csv": (
+        "8f5f0b4259d5208e51ec47eb50e66b528cf9ee48c558875030d2044449d9281c"
+    ),
+    "sources/debt/fred_FYGFDPUN.csv": (
+        "829270267f4e348319fded79083c78543b4607fcd6863a52e651edd15c044f3d"
+    ),
+    "sources/debt/fred_FDHBFRBN.csv": (
+        "c7d8bdef4cb345aa15242bd16763afcd3fd5475363d1ed04342e6a1633dde896"
+    ),
+    "sources/debt/fred_FDHBFIN.csv": (
+        "f111c60a4857b6e56f4c49e18b44603a7db893d1b3a534c58f4ef9ab0f4a117f"
+    ),
+    "sources/debt/fred_FDHBPIN.csv": (
+        "ab68c8ef06cb3cd955074d0f8cfb9db0c97cbfc3f55a7413eccfe43f9611cd3a"
+    ),
+    "sources/debt/mspd_table_1_2026-09-30.json": (
+        "d325655cd2828bfd8d0e07a27981fd7ccee2a29426feeef370097aee2c6c28c6"
+    ),
+    "sources/debt/avg_interest_rates_2026-09-30.json": (
+        "68a3b39a3cd006324e59c37ae5bc5763a996cd7c7ca28cee2e4e1bccf718429e"
+    ),
 }
 
 HISTORICAL_BUDGET_REL = "sources/historical_budget_annual_fy_2026-02.csv"
@@ -156,6 +184,36 @@ TAX_EXPENDITURES_PUBLISHER = "U.S. Treasury, Office of Tax Analysis"
 TAX_EXPENDITURES_TITLE = "Tax Expenditures FY2027"
 TAX_EXPENDITURES_TABLE = "Table 1"
 TAX_EXPENDITURES_YEAR = 2026
+DEBT_FRED_SERIES: dict[str, str] = {
+    "GFDEBTN": "sources/debt/fred_GFDEBTN.csv",
+    "FYGFDPUN": "sources/debt/fred_FYGFDPUN.csv",
+    "FDHBFRBN": "sources/debt/fred_FDHBFRBN.csv",
+    "FDHBFIN": "sources/debt/fred_FDHBFIN.csv",
+}
+DEBT_MSPD_REL = "sources/debt/mspd_table_1_2026-09-30.json"
+DEBT_RATES_REL = "sources/debt/avg_interest_rates_2026-09-30.json"
+DEBT_USED_SOURCE_FILES: tuple[str, ...] = (
+    *DEBT_FRED_SERIES.values(),
+    DEBT_MSPD_REL,
+    DEBT_RATES_REL,
+)
+DEBT_HOLDER_HISTORY_QUARTERS = 4
+MSPD_MARKETABLE_CLASSES: tuple[tuple[str, str], ...] = (
+    ("bills", "Bills"),
+    ("notes", "Notes"),
+    ("bonds", "Bonds"),
+    ("tips", "Treasury Inflation-Protected Securities"),
+    ("frns", "Floating Rate Notes"),
+)
+AVG_RATE_CLASSES: tuple[tuple[str, str, str], ...] = (
+    ("bills", "Marketable", "Treasury Bills"),
+    ("notes", "Marketable", "Treasury Notes"),
+    ("bonds", "Marketable", "Treasury Bonds"),
+    ("tips", "Marketable", "Treasury Inflation-Protected Securities (TIPS)"),
+    ("frns", "Marketable", "Treasury Floating Rate Notes (FRN)"),
+    ("total_marketable", "Marketable", "Total Marketable"),
+    ("total_interest_bearing", "Interest-bearing Debt", "Total Interest-bearing Debt"),
+)
 _FOOTNOTE_TAIL_RE = re.compile(r"(?:\s+\d+/)+$")
 _FOOTNOTE_TOKEN_RE = re.compile(r"\d+/")
 _YEAR_CELL_RE = re.compile(r"^\d{4}$")
@@ -1045,6 +1103,230 @@ def _build_tax_expenditures(
     }
 
 
+def _load_fred_csv(path: Path, series_id: str) -> dict[str, float]:
+    """Parse a two-column FRED CSV (``observation_date,<SERIES>``) into ``{date: value}``."""
+    raw = path.read_bytes().decode("utf-8-sig")
+    reader = csv.DictReader(io.StringIO(raw))
+    expected_fields = ["observation_date", series_id]
+    if reader.fieldnames != expected_fields:
+        raise ValueError(
+            f"FRED CSV {path} has columns {reader.fieldnames!r}, expected {expected_fields!r}"
+        )
+    out: dict[str, float] = {}
+    for row in reader:
+        obs_date = (row.get("observation_date") or "").strip()
+        val_str = (row.get(series_id) or "").strip()
+        if not obs_date or not val_str or val_str == ".":
+            continue
+        date.fromisoformat(obs_date)
+        out[obs_date] = float(val_str)
+    if not out:
+        raise ValueError(f"FRED CSV {path} has no valid observations")
+    return out
+
+
+def _quarter_label(observation_date: str) -> str:
+    """Convert a FRED quarter-start observation date (``YYYY-01/04/07/10-01``) to ``YYYY Qn``."""
+    parsed = date.fromisoformat(observation_date)
+    if parsed.day != 1 or parsed.month not in (1, 4, 7, 10):
+        raise ValueError(f"Expected quarterly FRED observation_date, got {observation_date!r}")
+    quarter = (parsed.month - 1) // 3 + 1
+    return f"{parsed.year} Q{quarter}"
+
+
+def parse_debt_holders(
+    data_dir: Path = DATA_DIR,
+    *,
+    history_quarters: int = DEBT_HOLDER_HISTORY_QUARTERS,
+) -> dict[str, Any]:
+    """Parse vendored FRED debt-holder series at the latest common quarter and recent history."""
+    series = {
+        series_id: _load_fred_csv(data_dir / rel, series_id)
+        for series_id, rel in DEBT_FRED_SERIES.items()
+    }
+    common_dates = sorted(set.intersection(*(set(obs) for obs in series.values())))
+    if not common_dates:
+        raise ValueError("No common observation_date across FRED debt holder series")
+
+    selected_dates = common_dates[-history_quarters:] if history_quarters > 0 else common_dates[-1:]
+    history: list[dict[str, Any]] = []
+    for obs_date in selected_dates:
+        gross = _round3(series["GFDEBTN"][obs_date] / 1000.0)
+        held_by_public = _round3(series["FYGFDPUN"][obs_date] / 1000.0)
+        intragovernmental = _round3(gross - held_by_public)
+        federal_reserve = _round3(series["FDHBFRBN"][obs_date])
+        foreign = _round3(series["FDHBFIN"][obs_date])
+        other_domestic_residual = _round3(held_by_public - federal_reserve - foreign)
+
+        if intragovernmental <= 0.0:
+            raise ValueError(
+                f"Expected positive intragovernmental debt for {obs_date}, got {intragovernmental}"
+            )
+        if other_domestic_residual <= 0.0:
+            raise ValueError(
+                f"Expected positive other domestic residual for {obs_date}, "
+                f"got {other_domestic_residual}"
+            )
+        history.append(
+            {
+                "quarter": _quarter_label(obs_date),
+                "observation_date": obs_date,
+                "gross": gross,
+                "held_by_public": held_by_public,
+                "intragovernmental": intragovernmental,
+                "federal_reserve": federal_reserve,
+                "foreign": foreign,
+                "other_domestic_residual": other_domestic_residual,
+            }
+        )
+
+    latest = dict(history[-1])
+    latest["history"] = history
+    return latest
+
+
+def _single_fiscaldata_record_date(rows: list[dict[str, Any]], path: Path) -> str:
+    """Validate that a Treasury Fiscal Data API response has one ISO ``record_date``."""
+    dates = {str(row.get("record_date") or "").strip() for row in rows}
+    if len(dates) != 1:
+        raise ValueError(f"Expected one record_date in {path}, got {sorted(dates)!r}")
+    record_date = next(iter(dates))
+    date.fromisoformat(record_date)
+    return record_date
+
+
+def _parse_fiscaldata_float(row: dict[str, Any], field: str, path: Path) -> float:
+    raw = row.get(field)
+    if raw is None or (isinstance(raw, str) and raw.strip().lower() in ("", "null")):
+        raise ValueError(f"Missing numeric field {field!r} in {path}: {row!r}")
+    return float(raw)
+
+
+def parse_mspd_table_1(path: Path) -> dict[str, Any]:
+    """Parse Treasury Fiscal Data MSPD Table 1 into marketable classes and total public debt ($B)."""
+    payload = json.loads(path.read_bytes().decode("utf-8"))
+    rows = payload.get("data")
+    if not isinstance(rows, list) or not rows:
+        raise ValueError(f"MSPD file {path} has no data rows")
+
+    record_date = _single_fiscaldata_record_date(rows, path)
+    by_type_class: dict[tuple[str, str], dict[str, Any]] = {}
+    by_type: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError(f"MSPD file {path} contains non-object row: {row!r}")
+        sec_type = str(row.get("security_type_desc") or "").strip()
+        sec_class = str(row.get("security_class_desc") or "").strip()
+        by_type_class[(sec_type, sec_class)] = row
+        if sec_class in ("", "_"):
+            by_type[sec_type] = row
+
+    marketable: dict[str, float] = {}
+    for key, class_desc in MSPD_MARKETABLE_CLASSES:
+        row = by_type_class.get(("Marketable", class_desc))
+        if row is None:
+            raise KeyError(f"Missing Marketable class {class_desc!r} in {path}")
+        marketable[key] = _round3(_parse_fiscaldata_float(row, "debt_held_public_mil_amt", path) / 1000.0)
+
+    ffb_row = by_type_class.get(("Marketable", "Federal Financing Bank"))
+    if ffb_row is not None:
+        ffb_public = _parse_fiscaldata_float(ffb_row, "debt_held_public_mil_amt", path)
+        if abs(ffb_public) > 1e-6:
+            raise ValueError(
+                f"Expected zero Federal Financing Bank debt held by the public in {path}, "
+                f"got {ffb_public}"
+            )
+
+    total_mkt_row = by_type.get("Total Marketable")
+    if total_mkt_row is None:
+        raise KeyError(f"Missing 'Total Marketable' row in {path}")
+    total_marketable = _round3(
+        _parse_fiscaldata_float(total_mkt_row, "debt_held_public_mil_amt", path) / 1000.0
+    )
+    class_sum = sum(marketable.values())
+    if abs(class_sum - total_marketable) > 0.01:
+        raise ValueError(
+            f"MSPD marketable classes sum to {class_sum:.3f}, expected Total Marketable "
+            f"{total_marketable:.3f} in {path}"
+        )
+    marketable["total"] = total_marketable
+
+    total_debt_row = by_type.get("Total Public Debt Outstanding")
+    if total_debt_row is None:
+        raise KeyError(f"Missing 'Total Public Debt Outstanding' row in {path}")
+    held_by_public = _round3(
+        _parse_fiscaldata_float(total_debt_row, "debt_held_public_mil_amt", path) / 1000.0
+    )
+    intragovernmental = _round3(
+        _parse_fiscaldata_float(total_debt_row, "intragov_hold_mil_amt", path) / 1000.0
+    )
+    total_debt = _round3(_parse_fiscaldata_float(total_debt_row, "total_mil_amt", path) / 1000.0)
+    if abs((held_by_public + intragovernmental) - total_debt) > 0.01:
+        raise ValueError(
+            f"MSPD Total Public Debt Outstanding components ({held_by_public:.3f} + "
+            f"{intragovernmental:.3f}) do not match total ({total_debt:.3f}) in {path}"
+        )
+
+    return {
+        "record_date": record_date,
+        "marketable_held_by_public": marketable,
+        "total_public_debt": {
+            "held_by_public": held_by_public,
+            "intragovernmental": intragovernmental,
+            "total": total_debt,
+        },
+    }
+
+
+def parse_avg_interest_rates(path: Path) -> dict[str, Any]:
+    """Parse Treasury Fiscal Data Average Interest Rates into marketable class and total rates."""
+    payload = json.loads(path.read_bytes().decode("utf-8"))
+    rows = payload.get("data")
+    if not isinstance(rows, list) or not rows:
+        raise ValueError(f"Average interest rates file {path} has no data rows")
+
+    record_date = _single_fiscaldata_record_date(rows, path)
+    by_key: dict[tuple[str, str], dict[str, Any]] = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError(f"Average interest rates file {path} contains non-object row: {row!r}")
+        sec_type = str(row.get("security_type_desc") or "").strip()
+        sec_desc = str(row.get("security_desc") or "").strip()
+        by_key[(sec_type, sec_desc)] = row
+
+    out: dict[str, Any] = {"record_date": record_date}
+    for key, sec_type, sec_desc in AVG_RATE_CLASSES:
+        row = by_key.get((sec_type, sec_desc))
+        if row is None:
+            raise KeyError(f"Missing ({sec_type!r}, {sec_desc!r}) in {path}")
+        out[key] = _round3(_parse_fiscaldata_float(row, "avg_interest_rate_amt", path))
+    return out
+
+
+def _build_debt(
+    data_dir: Path,
+    provenance_rows: list[dict[str, str]],
+) -> dict[str, Any]:
+    """Build the top-level ``debt`` section (holders, maturity, average rates, and sources)."""
+    holders = parse_debt_holders(data_dir)
+    maturity = parse_mspd_table_1(data_dir / DEBT_MSPD_REL)
+    rates = parse_avg_interest_rates(data_dir / DEBT_RATES_REL)
+
+    prov_by_file = {row["file"]: row for row in provenance_rows}
+    sources: list[dict[str, str]] = []
+    for rel in DEBT_USED_SOURCE_FILES:
+        if rel not in prov_by_file:
+            raise KeyError(f"Missing provenance row for debt source {rel!r}")
+        sources.append(prov_by_file[rel])
+
+    return {
+        "holders": holders,
+        "maturity": maturity,
+        "rates": rates,
+        "sources": sources,
+    }
+
+
 def build_payload(data_dir: Path = DATA_DIR) -> dict[str, Any]:
     """Verify vendored sources and build the complete budget-anatomy JSON payload."""
     verify_sources(data_dir)
@@ -1079,6 +1361,7 @@ def build_payload(data_dir: Path = DATA_DIR) -> dict[str, Any]:
     actuals = _build_actuals(proj_years[0], data_dir)
     trust_funds = _build_trust_funds(data_dir)
     tax_expenditures = _build_tax_expenditures(data_dir)
+    debt = _build_debt(data_dir, provenance_rows)
 
     return {
         "schema_version": SCHEMA_VERSION,
@@ -1097,6 +1380,7 @@ def build_payload(data_dir: Path = DATA_DIR) -> dict[str, Any]:
         "actuals": actuals,
         "trust_funds": trust_funds,
         "tax_expenditures": tax_expenditures,
+        "debt": debt,
     }
 
 

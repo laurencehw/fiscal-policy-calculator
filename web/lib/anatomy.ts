@@ -168,6 +168,56 @@ export type BudgetAnatomyTaxExpenditures = {
   functions: BudgetAnatomyTaxExpenditureFunction[];
 };
 
+export type BudgetAnatomyDebtHolderQuarter = {
+  quarter: string;
+  observation_date: string;
+  gross: number;
+  held_by_public: number;
+  intragovernmental: number;
+  federal_reserve: number;
+  foreign: number;
+  other_domestic_residual: number;
+};
+
+export type BudgetAnatomyDebtHolders = BudgetAnatomyDebtHolderQuarter & {
+  history?: BudgetAnatomyDebtHolderQuarter[];
+};
+
+export type BudgetAnatomyDebtMaturity = {
+  record_date: string;
+  marketable_held_by_public: {
+    bills: number;
+    notes: number;
+    bonds: number;
+    tips: number;
+    frns: number;
+    total: number;
+  };
+  total_public_debt: {
+    held_by_public: number;
+    intragovernmental: number;
+    total: number;
+  };
+};
+
+export type BudgetAnatomyDebtRates = {
+  record_date: string;
+  bills: number;
+  notes: number;
+  bonds: number;
+  tips: number;
+  frns: number;
+  total_marketable: number;
+  total_interest_bearing: number;
+};
+
+export type BudgetAnatomyDebt = {
+  holders: BudgetAnatomyDebtHolders;
+  maturity: BudgetAnatomyDebtMaturity;
+  rates: BudgetAnatomyDebtRates;
+  sources: BudgetAnatomySourceFile[];
+};
+
 export type BudgetAnatomyFile = {
   schema_version: number;
   source: {
@@ -185,6 +235,7 @@ export type BudgetAnatomyFile = {
   actuals?: BudgetAnatomyActual[];
   trust_funds?: BudgetAnatomyTrustFunds;
   tax_expenditures?: BudgetAnatomyTaxExpenditures;
+  debt?: BudgetAnatomyDebt;
 };
 
 export type BudgetUnit = "dollars" | "pct_gdp";

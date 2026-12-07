@@ -23,11 +23,13 @@ import {
   type BudgetView,
 } from "@/lib/budgetUrl";
 import { buildCompositionRibbons } from "@/lib/ribbons";
+import { buildDebtHoldersModel } from "@/lib/debtHolders";
 import { buildTaxExpendituresModel } from "@/lib/taxExpenditures";
 import { buildTrustFundsSplitModel, resolveTrustFundsCoverage } from "@/lib/trustFunds";
 import { buildDebtWaterfall } from "@/lib/waterfall";
 import { BudgetSankey } from "./BudgetSankey";
 import { CompositionRibbons } from "./CompositionRibbons";
+import { DebtHolders } from "./DebtHolders";
 import { DebtWaterfall } from "./DebtWaterfall";
 import { TaxExpendituresChart } from "./TaxExpendituresChart";
 import { TrustFundsSplit } from "./TrustFundsSplit";
@@ -211,6 +213,11 @@ export function BudgetPageClient({
   const ribbonsModel = useMemo(
     () => buildCompositionRibbons(data, ribbonsUnit),
     [data, ribbonsUnit],
+  );
+
+  const debtHoldersModel = useMemo(
+    () => (data.debt ? buildDebtHoldersModel(data.debt) : null),
+    [data.debt],
   );
 
   const presetNames = useMemo(
@@ -612,6 +619,23 @@ export function BudgetPageClient({
           </p>
         </div>
       </section>
+
+      {debtHoldersModel ? (
+        <section
+          id="holders"
+          className="chart budget-section"
+          aria-labelledby="budget-holders-heading"
+        >
+          <div className="head">
+            <div className="budget-title">
+              <h2 id="budget-holders-heading">Who holds the debt</h2>
+              <span className="budget-status">Dated stocks</span>
+            </div>
+          </div>
+
+          <DebtHolders model={debtHoldersModel} />
+        </section>
+      ) : null}
 
       <section id="over-time" className="chart budget-section" aria-labelledby="budget-ribbons-heading">
         <div className="head">
