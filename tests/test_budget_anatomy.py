@@ -11,6 +11,7 @@ import hashlib
 import io
 import json
 import shutil
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -113,6 +114,12 @@ EXPECTED_DIGESTS: dict[str, str] = {
     ),
     "sources/debt/avg_interest_rates_2026-09-30.json": (
         "68a3b39a3cd006324e59c37ae5bc5763a996cd7c7ca28cee2e4e1bccf718429e"
+    ),
+    "sources/debt/fred_TREAST.csv": (
+        "c220ec6d5432049e77d9f292cd4902e334fb4187cc32701644460612be30f7a1"
+    ),
+    "sources/debt/tic_slt_table5.txt": (
+        "18d2dece0370bf48929341ca3805a5482533520ae42485942a73081fd6cf8392"
     ),
 }
 
@@ -682,7 +689,10 @@ def test_debt_maturity_mspd_rates_and_sources(payload: dict[str, Any]) -> None:
     mkt_sum = mkt["bills"] + mkt["notes"] + mkt["bonds"] + mkt["tips"] + mkt["frns"]
     assert abs(mkt_sum - mkt["total"]) <= 0.01
 
+    assert maturity["nonmarketable_held_by_public"] == pytest.approx(610.616, abs=1e-3)
+
     tot = maturity["total_public_debt"]
+    assert abs(mkt["total"] + maturity["nonmarketable_held_by_public"] - tot["held_by_public"]) <= 0.01
     assert tot["total"] == pytest.approx(40171.825, abs=1e-3)
     assert tot["held_by_public"] == pytest.approx(32425.013, abs=1e-3)
     assert tot["intragovernmental"] == pytest.approx(7746.813, abs=1e-3)
@@ -707,6 +717,57 @@ def test_debt_maturity_mspd_rates_and_sources(payload: dict[str, Any]) -> None:
         "sources/debt/fred_FDHBFIN.csv",
         "sources/debt/mspd_table_1_2026-09-30.json",
         "sources/debt/avg_interest_rates_2026-09-30.json",
+        "sources/debt/fred_TREAST.csv",
+        "sources/debt/tic_slt_table5.txt",
     ]
     for row in sources:
         assert row["sha256"] == bba.PINS[row["file"]]
+
+
+def test_debt_holders_on_mspd_date_use_one_date_for_both_columns(payload: dict[str, Any]) -> None:
+    debt = payload["debt"]
+    on_date = debt["holders_on_date"]
+    maturity = debt["maturity"]
+    tot = maturity["total_public_debt"]
+
+    # Column 1 and column 2 share the MSPD record date and MSPD totals.
+    assert on_date["record_date"] == maturity["record_date"] == "2026-09-30"
+    assert on_date["federal_reserve_date"] == "2026-09-30"
+    assert on_date["foreign_month"] == "2026-09"
+    assert on_date["gross"] == pytest.approx(tot["total"], abs=1e-3)
+    assert on_date["held_by_public"] == pytest.approx(tot["held_by_public"], abs=1e-3)
+    assert on_date["intragovernmental"] == pytest.approx(tot["intragovernmental"], abs=1e-3)
+
+    # H.4.1 Wednesday level ($M -> $B) and the TIC September 2026 grand total.
+    assert on_date["federal_reserve"] == pytest.approx(4564.161, abs=1e-3)
+    assert on_date["foreign"] == pytest.approx(9241.2, abs=1e-3)
+    assert on_date["other_domestic_residual"] == pytest.approx(18619.652, abs=1e-3)
+    public_sum = (
+        on_date["federal_reserve"] + on_date["foreign"] + on_date["other_domestic_residual"]
+    )
+    assert abs(public_sum - on_date["held_by_public"]) <= 0.01
+
+    # Marketable debt (a subset) is not larger than debt held by the public on the same date.
+    assert maturity["marketable_held_by_public"]["total"] < on_date["held_by_public"]
+
+    # The caption says TIC agrees with FRED's quarterly foreign series to within a few billion.
+    checks = on_date["foreign_cross_check"]
+    assert [c["quarter"] for c in checks] == ["2025 Q3", "2025 Q4", "2026 Q1"]
+    assert max(abs(c["tic"] - c["fred_fdhbfin"]) for c in checks) < 3.0
+
+
+def test_quarterly_fed_series_runs_above_h41_face_value() -> None:
+    """Guard the caption's claim that FDHBFRBN runs above the H.4.1 face value (TREAST)."""
+    fdhbfrbn = bba._load_fred_csv(bba.DATA_DIR / "sources/debt/fred_FDHBFRBN.csv", "FDHBFRBN")
+    treast = bba._load_fred_csv(bba.DATA_DIR / "sources/debt/fred_TREAST.csv", "TREAST")
+    checked = 0
+    for obs_date in sorted(fdhbfrbn)[-4:]:
+        start = date.fromisoformat(obs_date)
+        quarter_end = date(start.year + (start.month == 10), (start.month + 2) % 12 + 1, 1)
+        quarter_end = date.fromordinal(quarter_end.toordinal() - 1)
+        wednesdays = [d for d in treast if date.fromisoformat(d) <= quarter_end]
+        last_wed = max(wednesdays)
+        assert (quarter_end - date.fromisoformat(last_wed)).days < 7
+        assert fdhbfrbn[obs_date] > treast[last_wed] / 1000.0
+        checked += 1
+    assert checked == 4

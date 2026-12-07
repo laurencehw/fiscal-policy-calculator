@@ -31,6 +31,10 @@ summary text under ``sources/actuals/``, all pinned by SHA-256 digest in
   ``sources/debt/avg_interest_rates_2026-09-30.json``: U.S. Treasury Fiscal Data
   API responses for MSPD Table 1 and Average Interest Rates on U.S. Treasury
   Securities.
+* ``sources/debt/fred_TREAST.csv``: FRED weekly (Wednesday) Federal Reserve
+  holdings of U.S. Treasury securities held outright (H.4.1, face value, $M).
+* ``sources/debt/tic_slt_table5.txt``: Treasury International Capital Table 5,
+  Major Foreign Holders of Treasury Securities (end of month, $B).
 
 WHAT A PIN IS A PIN OF
 ----------------------
@@ -166,6 +170,12 @@ PINS: dict[str, str] = {
     "sources/debt/avg_interest_rates_2026-09-30.json": (
         "68a3b39a3cd006324e59c37ae5bc5763a996cd7c7ca28cee2e4e1bccf718429e"
     ),
+    "sources/debt/fred_TREAST.csv": (
+        "c220ec6d5432049e77d9f292cd4902e334fb4187cc32701644460612be30f7a1"
+    ),
+    "sources/debt/tic_slt_table5.txt": (
+        "18d2dece0370bf48929341ca3805a5482533520ae42485942a73081fd6cf8392"
+    ),
 }
 
 HISTORICAL_BUDGET_REL = "sources/historical_budget_annual_fy_2026-02.csv"
@@ -192,10 +202,14 @@ DEBT_FRED_SERIES: dict[str, str] = {
 }
 DEBT_MSPD_REL = "sources/debt/mspd_table_1_2026-09-30.json"
 DEBT_RATES_REL = "sources/debt/avg_interest_rates_2026-09-30.json"
+DEBT_FED_WEEKLY_REL = "sources/debt/fred_TREAST.csv"
+DEBT_TIC_REL = "sources/debt/tic_slt_table5.txt"
 DEBT_USED_SOURCE_FILES: tuple[str, ...] = (
     *DEBT_FRED_SERIES.values(),
     DEBT_MSPD_REL,
     DEBT_RATES_REL,
+    DEBT_FED_WEEKLY_REL,
+    DEBT_TIC_REL,
 )
 DEBT_HOLDER_HISTORY_QUARTERS = 4
 MSPD_MARKETABLE_CLASSES: tuple[tuple[str, str], ...] = (
@@ -1267,15 +1281,122 @@ def parse_mspd_table_1(path: Path) -> dict[str, Any]:
             f"{intragovernmental:.3f}) do not match total ({total_debt:.3f}) in {path}"
         )
 
+    nonmarketable_row = by_type.get("Total Nonmarketable")
+    if nonmarketable_row is None:
+        raise KeyError(f"Missing 'Total Nonmarketable' row in {path}")
+    nonmarketable_public = _round3(
+        _parse_fiscaldata_float(nonmarketable_row, "debt_held_public_mil_amt", path) / 1000.0
+    )
+    if abs((total_marketable + nonmarketable_public) - held_by_public) > 0.01:
+        raise ValueError(
+            f"MSPD marketable ({total_marketable:.3f}) plus nonmarketable "
+            f"({nonmarketable_public:.3f}) held by the public do not match total held by "
+            f"the public ({held_by_public:.3f}) in {path}"
+        )
+
     return {
         "record_date": record_date,
         "marketable_held_by_public": marketable,
+        "nonmarketable_held_by_public": nonmarketable_public,
         "total_public_debt": {
             "held_by_public": held_by_public,
             "intragovernmental": intragovernmental,
             "total": total_debt,
         },
     }
+
+
+def parse_tic_major_foreign_holders(path: Path) -> dict[str, float]:
+    """Parse TIC Table 5 into ``{YYYY-MM: grand total foreign holdings ($B)}``."""
+    lines = path.read_bytes().decode("utf-8-sig").splitlines()
+    header: list[str] | None = None
+    for line in lines:
+        cells = [cell.strip() for cell in line.split("\t")]
+        if cells and cells[0] == "Country":
+            header = cells
+        elif cells and cells[0] == "Grand Total":
+            if header is None:
+                raise ValueError(f"TIC file {path} has a Grand Total row before its header")
+            out: dict[str, float] = {}
+            for month, value in zip(header[1:], cells[1:]):
+                if not month:
+                    continue
+                if not re.fullmatch(r"\d{4}-\d{2}", month):
+                    raise ValueError(f"Unexpected TIC month header {month!r} in {path}")
+                out[month] = float(value)
+            if not out:
+                raise ValueError(f"TIC file {path} has an empty Grand Total row")
+            return out
+    raise ValueError(f"TIC file {path} has no Grand Total row")
+
+
+def parse_debt_holders_on_date(
+    data_dir: Path,
+    maturity: dict[str, Any],
+) -> dict[str, Any]:
+    """Split MSPD debt held by the public by holder on the MSPD record date.
+
+    The Federal Reserve figure is the H.4.1 Wednesday level of Treasury securities
+    held outright (face value) on the record date itself; foreign holdings are the
+    TIC end-of-month grand total for the record date's month. Other holders are the
+    residual, the same definition the quarterly column uses.
+    """
+    record_date = str(maturity["record_date"])
+    fed_series = _load_fred_csv(data_dir / DEBT_FED_WEEKLY_REL, "TREAST")
+    if record_date not in fed_series:
+        raise KeyError(
+            f"No TREAST Wednesday observation on the MSPD record date {record_date}"
+        )
+    month = record_date[:7]
+    tic = parse_tic_major_foreign_holders(data_dir / DEBT_TIC_REL)
+    if month not in tic:
+        raise KeyError(f"No TIC foreign holdings for {month}")
+    if date.fromisoformat(record_date) != _month_end(record_date):
+        raise ValueError(f"MSPD record date {record_date} is not a month end")
+
+    totals = maturity["total_public_debt"]
+    held_by_public = float(totals["held_by_public"])
+    federal_reserve = _round3(fed_series[record_date] / 1000.0)
+    foreign = _round3(tic[month])
+    other = _round3(held_by_public - federal_reserve - foreign)
+    if other <= 0.0:
+        raise ValueError(f"Expected positive other-holder residual on {record_date}, got {other}")
+    # TIC month ends against FRED's quarterly foreign series (FDHBFIN, dated at the
+    # quarter start) for every quarter both cover, so the caption can state how
+    # closely the two compilations agree.
+    fdhbfin = _load_fred_csv(data_dir / DEBT_FRED_SERIES["FDHBFIN"], "FDHBFIN")
+    foreign_cross_check: list[dict[str, Any]] = []
+    for obs_date in sorted(fdhbfin):
+        quarter_end_month = obs_date[:5] + f"{int(obs_date[5:7]) + 2:02d}"
+        if quarter_end_month in tic:
+            foreign_cross_check.append(
+                {
+                    "quarter": _quarter_label(obs_date),
+                    "tic_month": quarter_end_month,
+                    "tic": _round3(tic[quarter_end_month]),
+                    "fred_fdhbfin": _round3(fdhbfin[obs_date]),
+                }
+            )
+    if not foreign_cross_check:
+        raise ValueError("No quarter overlaps TIC Table 5 and FRED FDHBFIN")
+    return {
+        "record_date": record_date,
+        "foreign_cross_check": foreign_cross_check,
+        "gross": _round3(float(totals["total"])),
+        "held_by_public": _round3(held_by_public),
+        "intragovernmental": _round3(float(totals["intragovernmental"])),
+        "federal_reserve": federal_reserve,
+        "federal_reserve_date": record_date,
+        "foreign": foreign,
+        "foreign_month": month,
+        "other_domestic_residual": other,
+    }
+
+
+def _month_end(iso_date: str) -> date:
+    parsed = date.fromisoformat(iso_date)
+    next_month = date(parsed.year + (parsed.month == 12), parsed.month % 12 + 1, 1)
+    return date.fromordinal(next_month.toordinal() - 1)
 
 
 def parse_avg_interest_rates(path: Path) -> dict[str, Any]:
@@ -1319,8 +1440,10 @@ def _build_debt(
             raise KeyError(f"Missing provenance row for debt source {rel!r}")
         sources.append(prov_by_file[rel])
 
+    holders_on_date = parse_debt_holders_on_date(data_dir, maturity)
     return {
         "holders": holders,
+        "holders_on_date": holders_on_date,
         "maturity": maturity,
         "rates": rates,
         "sources": sources,

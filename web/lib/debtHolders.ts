@@ -9,6 +9,25 @@ import {
 } from "./anatomy";
 import { pct } from "./format";
 
+/** Column 1 split on the MSPD record date (PR 9 follow-up); absent in older payloads. */
+export type BudgetAnatomyDebtHoldersOnDate = {
+  record_date: string;
+  gross: number;
+  held_by_public: number;
+  intragovernmental: number;
+  federal_reserve: number;
+  federal_reserve_date: string;
+  foreign: number;
+  foreign_month: string;
+  other_domestic_residual: number;
+  foreign_cross_check: { quarter: string; tic_month: string; tic: number; fred_fdhbfin: number }[];
+};
+
+type DebtWithHolderDate = BudgetAnatomyDebt & {
+  holders_on_date?: BudgetAnatomyDebtHoldersOnDate;
+  maturity: BudgetAnatomyDebt["maturity"] & { nonmarketable_held_by_public?: number };
+};
+
 export const OTHER_HOLDERS_RESIDUAL_LABEL =
   "Other holders (public debt less the Federal Reserve and foreign holdings)";
 
@@ -72,7 +91,20 @@ export type DebtMaturitySegment = {
   color: string;
 };
 
+export type DebtNonmarketableSegment = {
+  label: string;
+  value: number;
+  formatted: string;
+  /** Share of debt held by the public (0 to 100). */
+  shareOfPublic: number;
+  start: number;
+  end: number;
+  color: string;
+};
+
 export type DebtHoldersModel = {
+  /** True when both columns describe the same date. */
+  sameDate: boolean;
   holdersQuarter: string;
   holdersDateLabel: string;
   holdersObservationDate: string;
@@ -117,11 +149,18 @@ export type DebtHoldersModel = {
     /** Stacked from bottom ($0) to top (total marketable): bills, notes, bonds, TIPS, FRNs. */
     segments: DebtMaturitySegment[];
     segmentsSum: number;
+    /** Nonmarketable debt held by the public, stacked on top of the marketable types. */
+    nonmarketable: DebtNonmarketableSegment | null;
+    /** Column 2 total: marketable plus nonmarketable when available, otherwise marketable. */
+    columnTotal: number;
+    columnTotalFormatted: string;
   };
   history: BudgetAnatomyDebtHolderQuarter[];
   introSentences: [string, string];
   summarySentences: [string, string];
   residualMethodNote: string;
+  /** How column 1's Federal Reserve and foreign figures are defined (null without a dated split). */
+  holderDefinitionNote: string | null;
   mspdContextNote: string;
   sourceNote: string;
   ariaLabel: string;
@@ -192,17 +231,24 @@ export function computeDebtStockScale(maxValue: number): { max: number; ticks: n
 /** Build the complete view model for the Who holds the debt section. */
 export function buildDebtHoldersModel(debt: BudgetAnatomyDebt): DebtHoldersModel {
   const { holders, maturity, rates } = debt;
+  const ext = debt as DebtWithHolderDate;
+  const onDate = ext.holders_on_date ?? null;
   const mkt = maturity.marketable_held_by_public;
   const tot = maturity.total_public_debt;
+  const nonmarketableValue = ext.maturity.nonmarketable_held_by_public ?? null;
 
-  const holdersDateLabel = `End of ${holders.quarter}`;
+  // Column 1 reads the dated split when the payload has one, else the latest FRED quarter.
+  const col1 = onDate ?? holders;
+  const holdersDateLabel = onDate ? formatIsoDate(onDate.record_date) : `End of ${holders.quarter}`;
   const maturityDateLabel = formatIsoDate(maturity.record_date);
   const ratesDateLabel = formatIsoDate(rates.record_date);
+  const sameDate = onDate !== null && onDate.record_date === maturity.record_date;
 
-  const scale = computeDebtStockScale(Math.max(holders.gross, mkt.total));
+  const col2Total = nonmarketableValue !== null ? mkt.total + nonmarketableValue : mkt.total;
+  const scale = computeDebtStockScale(Math.max(col1.gross, col2Total));
 
-  const publicDenom = holders.held_by_public > 0 ? holders.held_by_public : 1;
-  const grossDenom = holders.gross > 0 ? holders.gross : 1;
+  const publicDenom = col1.held_by_public > 0 ? col1.held_by_public : 1;
+  const grossDenom = col1.gross > 0 ? col1.gross : 1;
 
   // Column 1 stacked bottom ($0) to top (gross): public parts first, then intragovernmental.
   const rawHolderDefs: {
@@ -222,7 +268,7 @@ export function buildDebtHoldersModel(debt: BudgetAnatomyDebt): DebtHoldersModel
         "(public debt less the Federal Reserve",
         "and foreign holdings)",
       ],
-      value: holders.other_domestic_residual,
+      value: col1.other_domestic_residual,
       color: "var(--s1)",
     },
     {
@@ -230,7 +276,7 @@ export function buildDebtHoldersModel(debt: BudgetAnatomyDebt): DebtHoldersModel
       group: "public",
       label: "Foreign and international",
       desktopLabelLines: ["Foreign and international"],
-      value: holders.foreign,
+      value: col1.foreign,
       color: "var(--s4)",
     },
     {
@@ -238,7 +284,7 @@ export function buildDebtHoldersModel(debt: BudgetAnatomyDebt): DebtHoldersModel
       group: "public",
       label: "Federal Reserve",
       desktopLabelLines: ["Federal Reserve"],
-      value: holders.federal_reserve,
+      value: col1.federal_reserve,
       color: "var(--s3)",
     },
     {
@@ -246,7 +292,7 @@ export function buildDebtHoldersModel(debt: BudgetAnatomyDebt): DebtHoldersModel
       group: "intragovernmental",
       label: "Intragovernmental",
       desktopLabelLines: ["Intragovernmental"],
-      value: holders.intragovernmental,
+      value: col1.intragovernmental,
       color: "var(--s6)",
     },
   ];
@@ -351,28 +397,59 @@ export function buildDebtHoldersModel(debt: BudgetAnatomyDebt): DebtHoldersModel
 
   const maturitySegmentsSum = maturitySegments.reduce((sum, seg) => sum + seg.value, 0);
 
-  const fedShareOfPublic = (holders.federal_reserve / publicDenom) * 100;
-  const foreignShareOfPublic = (holders.foreign / publicDenom) * 100;
+  const nonmarketable: DebtNonmarketableSegment | null =
+    nonmarketableValue !== null
+      ? {
+          label: "Nonmarketable",
+          value: nonmarketableValue,
+          formatted: formatDebtStockDollars(nonmarketableValue),
+          shareOfPublic: (nonmarketableValue / (tot.held_by_public > 0 ? tot.held_by_public : 1)) * 100,
+          start: maturitySegmentsSum,
+          end: maturitySegmentsSum + nonmarketableValue,
+          color: "var(--s6)",
+        }
+      : null;
+
+  const fedShareOfPublic = (col1.federal_reserve / publicDenom) * 100;
+  const foreignShareOfPublic = (col1.foreign / publicDenom) * 100;
   const billsShareOfMarketable = (mkt.bills / mktDenom) * 100;
 
   const introSentences: [string, string] = [
     "Federal debt is a stock measured on a single date, split first between intragovernmental holdings (mostly trust fund balances) and debt held by the public.",
-    `These two columns use one dollar scale so their heights compare directly, though they come from different sources and dates: quarterly holder series at the end of ${holders.quarter} on the left, and Treasury's monthly marketable debt report on ${maturityDateLabel} on the right.`,
+    sameDate && nonmarketable
+      ? `Both columns show ${maturityDateLabel} on one dollar scale. The left column splits gross debt by who holds it; the right column splits the same ${formatDebtStockDollars(tot.held_by_public)} of debt held by the public by type of security, marketable plus nonmarketable.`
+      : `These two columns use one dollar scale so their heights compare directly, though they come from different sources and dates: quarterly holder series at the end of ${holders.quarter} on the left, and Treasury's monthly marketable debt report on ${maturityDateLabel} on the right.`,
   ];
 
+  const holderDatePhrase = onDate ? `On ${holdersDateLabel}` : `At the end of ${holders.quarter}`;
   const summarySentences: [string, string] = [
-    `At the end of ${holders.quarter}, the Federal Reserve held ${pct(fedShareOfPublic, 1)} of debt held by the public and foreign investors held ${pct(foreignShareOfPublic, 1)}.`,
+    `${holderDatePhrase}, the Federal Reserve held ${pct(fedShareOfPublic, 1)} of debt held by the public and foreign investors held ${pct(foreignShareOfPublic, 1)}.`,
     `On ${maturityDateLabel}, bills were ${pct(billsShareOfMarketable, 1)} of marketable debt held by the public. The average interest rate on marketable debt was ${formatDebtRate(rates.total_marketable, 2)}.`,
   ];
 
-  const mspdContextNote = `Column 2 covers marketable Treasury securities held by the public; on ${maturityDateLabel}, total public debt outstanding in Treasury's Monthly Statement of the Public Debt was ${formatDebtStockDollars(tot.total)} (${formatDebtStockDollars(tot.held_by_public)} held by the public, including nonmarketable securities, and ${formatDebtStockDollars(tot.intragovernmental)} intragovernmental).`;
+  const mspdContextNote = nonmarketable
+    ? `Column 2 splits debt held by the public on ${maturityDateLabel} into marketable securities (${formatDebtStockDollars(mkt.total)}, by type) and nonmarketable securities such as savings bonds (${formatDebtStockDollars(nonmarketable.value)}); together they are the ${formatDebtStockDollars(tot.held_by_public)} held by the public in Treasury's Monthly Statement of the Public Debt, which put total public debt outstanding at ${formatDebtStockDollars(tot.total)} (${formatDebtStockDollars(tot.intragovernmental)} intragovernmental).`
+    : `Column 2 covers marketable Treasury securities held by the public; on ${maturityDateLabel}, total public debt outstanding in Treasury's Monthly Statement of the Public Debt was ${formatDebtStockDollars(tot.total)} (${formatDebtStockDollars(tot.held_by_public)} held by the public, including nonmarketable securities, and ${formatDebtStockDollars(tot.intragovernmental)} intragovernmental).`;
+
+  let holderDefinitionNote: string | null = null;
+  if (onDate) {
+    const checks = onDate.foreign_cross_check;
+    const maxGap = checks.reduce((m, c) => Math.max(m, Math.abs(c.tic - c.fred_fdhbfin)), 0);
+    const quarterList =
+      checks.length > 1
+        ? `${checks.slice(0, -1).map((c) => c.quarter).join(", ")} and ${checks[checks.length - 1].quarter}`
+        : checks[0]?.quarter ?? "";
+    holderDefinitionNote = `Column 1 is dated ${holdersDateLabel}. Gross, public and intragovernmental debt come from Treasury's Monthly Statement of the Public Debt. The Federal Reserve figure is the face value of Treasury securities it held outright that Wednesday (weekly H.4.1 release, FRED series TREAST). Foreign holdings are Treasury International Capital (TIC) estimates for the end of ${formatIsoDate(onDate.record_date).replace(/ \d+,/, "")}, covering marketable and nonmarketable securities and compiled mainly from U.S. custodians, so they may not attribute holdings to their actual owners. For ${quarterList}, TIC's quarter-end totals are within ${formatDebtStockDollars(Math.round(maxGap * 10) / 10, { trillions: false })} of FRED's quarterly foreign series (FDHBFIN). The quarterly table under Show the numbers uses FRED's quarterly series, whose Federal Reserve figure is compiled differently and runs higher than the H.4.1 face value, so its rows are not directly comparable with column 1.`;
+  }
 
   const treasuryDateClause =
     maturityDateLabel === ratesDateLabel
       ? `Monthly Statement of the Public Debt Table 1 and Average Interest Rates on U.S. Treasury Securities, ${maturityDateLabel}`
       : `Monthly Statement of the Public Debt Table 1, ${maturityDateLabel}, and Average Interest Rates on U.S. Treasury Securities, ${ratesDateLabel}`;
 
-  const sourceNote = `Sources: Federal Reserve Bank of St. Louis (FRED series GFDEBTN, FYGFDPUN, FDHBFRBN, and FDHBFIN; end of ${holders.quarter}); U.S. Treasury Fiscal Data API (${treasuryDateClause}).`;
+  const sourceNote = onDate
+    ? `Sources: U.S. Treasury Fiscal Data API (${treasuryDateClause}); Federal Reserve Bank of St. Louis (FRED series TREAST, ${formatIsoDate(onDate.federal_reserve_date)}; quarterly series GFDEBTN, FYGFDPUN, FDHBFRBN, and FDHBFIN through the end of ${holders.quarter}); U.S. Treasury, Treasury International Capital, Table 5: Major Foreign Holders of Treasury Securities (${formatIsoDate(onDate.record_date).replace(/ \d+,/, "")}).`
+    : `Sources: Federal Reserve Bank of St. Louis (FRED series GFDEBTN, FYGFDPUN, FDHBFRBN, and FDHBFIN; end of ${holders.quarter}); U.S. Treasury Fiscal Data API (${treasuryDateClause}).`;
 
   const mktDetails = maturitySegments
     .map(
@@ -381,9 +458,14 @@ export function buildDebtHoldersModel(debt: BudgetAnatomyDebt): DebtHoldersModel
     )
     .join(", ");
 
-  const ariaLabel = `Two grounded stock columns on one dollar scale. Left column, gross federal debt by holder at the end of ${holders.quarter}: ${formatDebtStockDollars(holders.gross)} total, consisting of ${formatDebtStockDollars(holders.intragovernmental)} intragovernmental and ${formatDebtStockDollars(holders.held_by_public)} held by the public (Federal Reserve ${formatDebtStockDollars(holders.federal_reserve)}, foreign and international ${formatDebtStockDollars(holders.foreign)}, and ${OTHER_HOLDERS_RESIDUAL_LABEL.toLowerCase()} ${formatDebtStockDollars(holders.other_domestic_residual)}). Right column, marketable debt held by the public by security type on ${maturityDateLabel}: ${formatDebtStockDollars(mkt.total)} total at an average interest rate of ${formatDebtRate(rates.total_marketable, 2)}, consisting of ${mktDetails}.`;
+  const col1DateText = onDate ? `on ${holdersDateLabel}` : `at the end of ${holders.quarter}`;
+  const col2Text = nonmarketable
+    ? `Right column, debt held by the public by type of security on ${maturityDateLabel}: ${formatDebtStockDollars(col2Total)} total, of which marketable securities ${formatDebtStockDollars(mkt.total)} at an average interest rate of ${formatDebtRate(rates.total_marketable, 2)} (${mktDetails}) and nonmarketable securities ${nonmarketable.formatted}.`
+    : `Right column, marketable debt held by the public by security type on ${maturityDateLabel}: ${formatDebtStockDollars(mkt.total)} total at an average interest rate of ${formatDebtRate(rates.total_marketable, 2)}, consisting of ${mktDetails}.`;
+  const ariaLabel = `Two grounded stock columns on one dollar scale. Left column, gross federal debt by holder ${col1DateText}: ${formatDebtStockDollars(col1.gross)} total, consisting of ${formatDebtStockDollars(col1.intragovernmental)} intragovernmental and ${formatDebtStockDollars(col1.held_by_public)} held by the public (Federal Reserve ${formatDebtStockDollars(col1.federal_reserve)}, foreign and international ${formatDebtStockDollars(col1.foreign)}, and ${OTHER_HOLDERS_RESIDUAL_LABEL.toLowerCase()} ${formatDebtStockDollars(col1.other_domestic_residual)}). ${col2Text}`;
 
   return {
+    sameDate,
     holdersQuarter: holders.quarter,
     holdersDateLabel,
     holdersObservationDate: holders.observation_date,
@@ -396,20 +478,20 @@ export function buildDebtHoldersModel(debt: BudgetAnatomyDebt): DebtHoldersModel
     holdersColumn: {
       heading: "Gross debt by holder",
       dateLabel: holdersDateLabel,
-      gross: holders.gross,
-      grossFormatted: formatDebtStockDollars(holders.gross),
-      heldByPublic: holders.held_by_public,
-      heldByPublicFormatted: formatDebtStockDollars(holders.held_by_public),
-      heldByPublicShareOfGross: (holders.held_by_public / grossDenom) * 100,
-      intragovernmental: holders.intragovernmental,
-      intragovernmentalFormatted: formatDebtStockDollars(holders.intragovernmental),
-      intragovernmentalShareOfGross: (holders.intragovernmental / grossDenom) * 100,
+      gross: col1.gross,
+      grossFormatted: formatDebtStockDollars(col1.gross),
+      heldByPublic: col1.held_by_public,
+      heldByPublicFormatted: formatDebtStockDollars(col1.held_by_public),
+      heldByPublicShareOfGross: (col1.held_by_public / grossDenom) * 100,
+      intragovernmental: col1.intragovernmental,
+      intragovernmentalFormatted: formatDebtStockDollars(col1.intragovernmental),
+      intragovernmentalShareOfGross: (col1.intragovernmental / grossDenom) * 100,
       segments: holderSegments,
       publicSegmentsSum,
       totalSegmentsSum,
     },
     maturityColumn: {
-      heading: "Marketable debt by type",
+      heading: nonmarketable ? "Debt held by the public by type" : "Marketable debt by type",
       dateLabel: maturityDateLabel,
       totalMarketable: mkt.total,
       totalMarketableFormatted: formatDebtStockDollars(mkt.total),
@@ -426,11 +508,15 @@ export function buildDebtHoldersModel(debt: BudgetAnatomyDebt): DebtHoldersModel
       },
       segments: maturitySegments,
       segmentsSum: maturitySegmentsSum,
+      nonmarketable,
+      columnTotal: col2Total,
+      columnTotalFormatted: formatDebtStockDollars(col2Total),
     },
     history: holders.history ? [...holders.history] : [],
     introSentences,
     summarySentences,
     residualMethodNote: RESIDUAL_METHOD_NOTE,
+    holderDefinitionNote,
     mspdContextNote,
     sourceNote,
     ariaLabel,
