@@ -349,6 +349,7 @@ section.values { display: grid; gap: 10px; }
 .seg { display: flex; flex-wrap: wrap; gap: 0; }
 .seg button { font: inherit; font-family: var(--label); font-size: 14px; background: none; border: 1px solid var(--rule); padding: 4px 12px; cursor: pointer; color: var(--muted); margin-right: -1px; }
 .seg button[aria-pressed="true"] { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+.seg button:disabled { opacity: 0.45; cursor: default; }
 table.sheet.words td.num { text-align: right; white-space: nowrap; }
 table.sheet.words td .cite { display: block; margin-top: 4px; font-size: 13px; }
 
@@ -939,9 +940,60 @@ table.sheet.budget-comparison-table th:first-child { white-space: normal; }
 table.sheet th.budget-comp-rowhead { font-variant-caps: normal; letter-spacing: normal; font-size: 14px; }
 table.sheet td.budget-comp-na { color: var(--muted); font-style: italic; }
 .sankey-numbers-tables { display: grid; gap: 16px; min-width: 0; margin-top: 8px; }
+/* Budget anatomy PR 7: trust funds vs federal funds toggle and split panel. */
+.budget-toggles { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 24px; min-width: 0; }
+.budget-fund-group { display: grid; gap: 4px; min-width: 0; }
+.budget-fund-note { font-size: 13px; }
+.trust-split { border-top: 1px solid var(--rule); padding-top: 16px; display: grid; gap: 14px; min-width: 0; }
+.trust-split-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+.trust-split-head h3 { font-family: var(--display); font-weight: 500; font-size: 22px; margin: 0; line-height: 1.2; color: var(--ink); }
+.trust-split-sentences { display: grid; gap: 6px; min-width: 0; }
+.trust-split-sentences .sentence { margin: 0; }
+.trust-split-desktop { width: 100%; min-width: 0; }
+.trust-split-svg { width: 100%; height: auto; display: block; }
+.trust-svg-colhead { font-family: var(--display); font-size: 17px; font-weight: 600; fill: var(--ink); }
+.trust-svg-subhead { font-family: var(--label); font-size: 12px; fill: var(--muted); }
+.trust-svg-axis { font-family: var(--data); font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.trust-svg-val { font-family: var(--data); font-size: 13px; font-weight: 600; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.trust-svg-barlabel { font-family: var(--label); font-size: 12px; fill: var(--muted); }
+.trust-svg-balance { font-family: var(--data); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.trust-svg-balance.adds { fill: var(--adds); }
+.trust-svg-balance.reduces { fill: var(--reduces); }
+.trust-svg-arrowlabel { font-family: var(--label); font-size: 12px; font-weight: 500; fill: var(--muted); }
+.trust-svg-arrowval { font-family: var(--data); font-size: 13px; font-weight: 600; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.trust-split-mobile { display: none; gap: 14px; min-width: 0; }
+.trust-mobile-panel { display: grid; gap: 8px; min-width: 0; }
+.trust-mobile-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 10px; border-bottom: 1px solid var(--ink); padding-bottom: 4px; }
+.trust-mobile-head h4 { font-family: var(--display); font-size: 18px; font-weight: 500; margin: 0; color: var(--ink); }
+.trust-mobile-head .fig { font-family: var(--data); font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.trust-mobile-head .fig.adds { color: var(--adds); }
+.trust-mobile-head .fig.reduces { color: var(--reduces); }
+.trust-mobile-row { display: grid; gap: 4px; min-width: 0; }
+.trust-mobile-rowhead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-family: var(--label); font-size: 13.5px; color: var(--ink); }
+.trust-mobile-rowhead .fig { font-family: var(--data); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.trust-mobile-track { height: 10px; background: var(--grid); width: 100%; overflow: hidden; }
+.trust-mobile-fill { display: block; height: 100%; }
+.trust-mobile-interfund { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 8px 10px; border-left: 3px solid var(--ink); background: var(--surface); font-family: var(--label); font-size: 13.5px; color: var(--muted); }
+.trust-mobile-interfund-label { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.trust-mobile-arrow { flex: none; color: var(--ink); }
+.trust-mobile-interfund .fig { font-family: var(--data); font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.trust-unified { display: grid; gap: 8px; border-top: 1px solid var(--rule); padding-top: 10px; min-width: 0; }
+.trust-unified-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 20px; min-width: 0; }
+.trust-unified-item { display: grid; gap: 2px; min-width: 0; }
+.trust-unified-label { font-family: var(--label); font-size: 12.5px; letter-spacing: 0.04em; font-variant-caps: all-small-caps; color: var(--muted); font-weight: 600; }
+.trust-unified-val { font-family: var(--data); font-size: 20px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.trust-unified-sub { font-family: var(--data); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.trust-funds-tableblock { display: grid; gap: 6px; min-width: 0; }
+.trust-table-caption { caption-side: top; text-align: left; font-family: var(--label); font-size: 13px; font-weight: 600; color: var(--ink); margin: 0 0 6px; }
+table.sheet.trust-funds-table td:first-child,
+table.sheet.trust-funds-table th:first-child { white-space: normal; }
 @media (max-width: 639px) {
   .sankey-desktop { display: none; }
   .sankey-mobile { display: grid; }
+  .trust-split-desktop { display: none; }
+  .trust-split-mobile { display: grid; }
+  .trust-unified-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .budget-toggles { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .waterfall-desktop { display: none; }
   .waterfall-mobile { display: block; }
   .ribbons-desktop { display: none; }
