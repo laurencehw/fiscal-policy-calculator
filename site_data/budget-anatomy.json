@@ -2553,5 +2553,784 @@
         "revenue_reason": "smaller-than-expected customs duties, which were partially offset by larger receipts from individual income taxes"
       }
     }
-  ]
+  ],
+  "trust_funds": {
+    "source": {
+      "publisher": "U.S. Treasury, Monthly Treasury Statement, Table 8",
+      "files": [
+        "sources/trust_funds/mts_table_8_2015-09-30.json",
+        "sources/trust_funds/mts_table_8_2016-09-30.json",
+        "sources/trust_funds/mts_table_8_2017-09-30.json",
+        "sources/trust_funds/mts_table_8_2018-09-30.json",
+        "sources/trust_funds/mts_table_8_2019-09-30.json",
+        "sources/trust_funds/mts_table_8_2020-09-30.json",
+        "sources/trust_funds/mts_table_8_2021-09-30.json",
+        "sources/trust_funds/mts_table_8_2022-09-30.json",
+        "sources/trust_funds/mts_table_8_2023-09-30.json",
+        "sources/trust_funds/mts_table_8_2024-09-30.json",
+        "sources/trust_funds/mts_table_8_2025-09-30.json",
+        "sources/trust_funds/mts_table_8_2026-09-30.json"
+      ]
+    },
+    "first_year": 2015,
+    "last_year": 2026,
+    "years": [
+      {
+        "year": 2015,
+        "funds": [
+          {
+            "name": "Federal Old-Age and Survivors Insurance",
+            "receipts": 795.334,
+            "outlays": 741.479,
+            "surplus": 53.856,
+            "end_balance": 2766.649
+          },
+          {
+            "name": "Federal Disability Insurance",
+            "receipts": 118.039,
+            "outlays": 146.308,
+            "surplus": -28.269,
+            "end_balance": 41.638
+          },
+          {
+            "name": "Federal Hospital Insurance",
+            "receipts": 277.212,
+            "outlays": 283.51,
+            "surplus": -6.298,
+            "end_balance": 195.458
+          },
+          {
+            "name": "Federal Supplementary Medical Insurance",
+            "receipts": 354.731,
+            "outlays": 356.938,
+            "surplus": -2.206,
+            "end_balance": 66.128
+          },
+          {
+            "name": "Highways",
+            "receipts": 46.202,
+            "outlays": 51.82,
+            "surplus": -5.618,
+            "end_balance": 7.667
+          }
+        ],
+        "all_trust": {
+          "receipts": 1934.607,
+          "outlays": 1826.82,
+          "surplus": 107.788,
+          "end_balance": 4523.288
+        },
+        "interfund": 809.541,
+        "trust_net": {
+          "receipts": 1125.066,
+          "outlays": 1017.278,
+          "surplus": 107.788
+        },
+        "federal_net": {
+          "receipts": 2123.657,
+          "outlays": 2670.344,
+          "surplus": -546.687
+        },
+        "federal_interfund": 0.921,
+        "unified": {
+          "receipts": 3248.723,
+          "outlays": 3687.622,
+          "surplus": -438.899
+        }
+      },
+      {
+        "year": 2016,
+        "funds": [
+          {
+            "name": "Federal Old-Age and Survivors Insurance",
+            "receipts": 799.867,
+            "outlays": 769.806,
+            "surplus": 30.061,
+            "end_balance": 2796.712
+          },
+          {
+            "name": "Federal Disability Insurance",
+            "receipts": 150.356,
+            "outlays": 146.272,
+            "surplus": 4.084,
+            "end_balance": 45.88
+          },
+          {
+            "name": "Federal Hospital Insurance",
+            "receipts": 295.38,
+            "outlays": 298.926,
+            "surplus": -3.546,
+            "end_balance": 192.209
+          },
+          {
+            "name": "Federal Supplementary Medical Insurance",
+            "receipts": 396.623,
+            "outlays": 399.683,
+            "surplus": -3.06,
+            "end_balance": 63.336
+          },
+          {
+            "name": "Highways",
+            "receipts": 111.595,
+            "outlays": 54.26,
+            "surplus": 57.335,
+            "end_balance": 64.629
+          }
+        ],
+        "all_trust": {
+          "receipts": 2101.514,
+          "outlays": 1914.177,
+          "surplus": 187.338,
+          "end_balance": 4837.039
+        },
+        "interfund": 922.317,
+        "trust_net": {
+          "receipts": 1179.198,
+          "outlays": 991.86,
+          "surplus": 187.338
+        },
+        "federal_net": {
+          "receipts": 2087.491,
+          "outlays": 2862.24,
+          "surplus": -774.749
+        },
+        "federal_interfund": 0.799,
+        "unified": {
+          "receipts": 3266.688,
+          "outlays": 3854.1,
+          "surplus": -587.412
+        }
+      },
+      {
+        "year": 2017,
+        "funds": [
+          {
+            "name": "Federal Old-Age and Survivors Insurance",
+            "receipts": 822.531,
+            "outlays": 799.092,
+            "surplus": 23.439,
+            "end_balance": 2820.2
+          },
+          {
+            "name": "Federal Disability Insurance",
+            "receipts": 169.559,
+            "outlays": 145.855,
+            "surplus": 23.704,
+            "end_balance": 69.669
+          },
+          {
+            "name": "Federal Hospital Insurance",
+            "receipts": 304.365,
+            "outlays": 299.363,
+            "surplus": 5.002,
+            "end_balance": 197.835
+          },
+          {
+            "name": "Federal Supplementary Medical Insurance",
+            "receipts": 414.17,
+            "outlays": 408.936,
+            "surplus": 5.234,
+            "end_balance": 70.589
+          },
+          {
+            "name": "Highways",
+            "receipts": 41.605,
+            "outlays": 54.422,
+            "surplus": -12.817,
+            "end_balance": 52.332
+          }
+        ],
+        "all_trust": {
+          "receipts": 2102.496,
+          "outlays": 1949.106,
+          "surplus": 153.39,
+          "end_balance": 4983.362
+        },
+        "interfund": 874.983,
+        "trust_net": {
+          "receipts": 1227.513,
+          "outlays": 1074.123,
+          "surplus": 153.39
+        },
+        "federal_net": {
+          "receipts": 2087.381,
+          "outlays": 2906.482,
+          "surplus": -819.102
+        },
+        "federal_interfund": 0.948,
+        "unified": {
+          "receipts": 3314.894,
+          "outlays": 3980.605,
+          "surplus": -665.712
+        }
+      },
+      {
+        "year": 2018,
+        "funds": [
+          {
+            "name": "Federal Old-Age and Survivors Insurance",
+            "receipts": 822.256,
+            "outlays": 841.244,
+            "surplus": -18.988,
+            "end_balance": 2801.254
+          },
+          {
+            "name": "Federal Disability Insurance",
+            "receipts": 170.312,
+            "outlays": 146.614,
+            "surplus": 23.698,
+            "end_balance": 93.401
+          },
+          {
+            "name": "Federal Hospital Insurance",
+            "receipts": 308.89,
+            "outlays": 303.182,
+            "surplus": 5.708,
+            "end_balance": 202.805
+          },
+          {
+            "name": "Federal Supplementary Medical Insurance",
+            "receipts": 435.29,
+            "outlays": 408.317,
+            "surplus": 26.973,
+            "end_balance": 98.197
+          },
+          {
+            "name": "Highways",
+            "receipts": 43.382,
+            "outlays": 55.243,
+            "surplus": -11.861,
+            "end_balance": 41.212
+          }
+        ],
+        "all_trust": {
+          "receipts": 2148.666,
+          "outlays": 1996.661,
+          "surplus": 152.006,
+          "end_balance": 5132.462
+        },
+        "interfund": 911.98,
+        "trust_net": {
+          "receipts": 1236.686,
+          "outlays": 1084.68,
+          "surplus": 152.006
+        },
+        "federal_net": {
+          "receipts": 2092.059,
+          "outlays": 3023.061,
+          "surplus": -931.002
+        },
+        "federal_interfund": 1.015,
+        "unified": {
+          "receipts": 3328.745,
+          "outlays": 4107.741,
+          "surplus": -778.996
+        }
+      },
+      {
+        "year": 2019,
+        "funds": [
+          {
+            "name": "Federal Old-Age and Survivors Insurance",
+            "receipts": 900.037,
+            "outlays": 896.723,
+            "surplus": 3.314,
+            "end_balance": 2804.396
+          },
+          {
+            "name": "Federal Disability Insurance",
+            "receipts": 151.083,
+            "outlays": 147.815,
+            "surplus": 3.267,
+            "end_balance": 96.52
+          },
+          {
+            "name": "Federal Hospital Insurance",
+            "receipts": 325.487,
+            "outlays": 329.821,
+            "surplus": -4.334,
+            "end_balance": 198.625
+          },
+          {
+            "name": "Federal Supplementary Medical Insurance",
+            "receipts": 459.834,
+            "outlays": 452.727,
+            "surplus": 7.107,
+            "end_balance": 104.716
+          },
+          {
+            "name": "Highways",
+            "receipts": 44.596,
+            "outlays": 56.121,
+            "surplus": -11.525,
+            "end_balance": 28.192
+          }
+        ],
+        "all_trust": {
+          "receipts": 2249.259,
+          "outlays": 2137.696,
+          "surplus": 111.562,
+          "end_balance": 5245.914
+        },
+        "interfund": 938.893,
+        "trust_net": {
+          "receipts": 1310.365,
+          "outlays": 1198.803,
+          "surplus": 111.562
+        },
+        "federal_net": {
+          "receipts": 2151.83,
+          "outlays": 3247.781,
+          "surplus": -1095.95
+        },
+        "federal_interfund": 1.005,
+        "unified": {
+          "receipts": 3462.196,
+          "outlays": 4446.584,
+          "surplus": -984.388
+        }
+      },
+      {
+        "year": 2020,
+        "funds": [
+          {
+            "name": "Federal Old-Age and Survivors Insurance",
+            "receipts": 955.597,
+            "outlays": 948.809,
+            "surplus": 6.788,
+            "end_balance": 2811.213
+          },
+          {
+            "name": "Federal Disability Insurance",
+            "receipts": 147.489,
+            "outlays": 146.834,
+            "surplus": 0.655,
+            "end_balance": 97.209
+          },
+          {
+            "name": "Federal Hospital Insurance",
+            "receipts": 347.874,
+            "outlays": 412.407,
+            "surplus": -64.533,
+            "end_balance": null
+          },
+          {
+            "name": "Federal Supplementary Medical Insurance",
+            "receipts": 496.734,
+            "outlays": 511.878,
+            "surplus": -15.144,
+            "end_balance": 87.477
+          },
+          {
+            "name": "Highways",
+            "receipts": 42.961,
+            "outlays": 58.047,
+            "surplus": -15.086,
+            "end_balance": 12.081
+          }
+        ],
+        "all_trust": {
+          "receipts": 2462.071,
+          "outlays": 2514.095,
+          "surplus": -52.024,
+          "end_balance": 5226.239
+        },
+        "interfund": 1091.657,
+        "trust_net": {
+          "receipts": 1370.414,
+          "outlays": 1422.438,
+          "surplus": -52.024
+        },
+        "federal_net": {
+          "receipts": 2049.541,
+          "outlays": 5129.434,
+          "surplus": -3079.893
+        },
+        "federal_interfund": 0.964,
+        "unified": {
+          "receipts": 3419.955,
+          "outlays": 6551.872,
+          "surplus": -3131.917
+        }
+      },
+      {
+        "year": 2021,
+        "funds": [
+          {
+            "name": "Federal Old-Age and Survivors Insurance",
+            "receipts": 935.909,
+            "outlays": 991.167,
+            "surplus": -55.258,
+            "end_balance": 2755.785
+          },
+          {
+            "name": "Federal Disability Insurance",
+            "receipts": 144.395,
+            "outlays": 143.396,
+            "surplus": 0.999,
+            "end_balance": 98.032
+          },
+          {
+            "name": "Federal Hospital Insurance",
+            "receipts": 361.71,
+            "outlays": 359.804,
+            "surplus": 1.906,
+            "end_balance": null
+          },
+          {
+            "name": "Federal Supplementary Medical Insurance",
+            "receipts": 564.295,
+            "outlays": 515.557,
+            "surplus": 48.738,
+            "end_balance": 170.677
+          },
+          {
+            "name": "Highways",
+            "receipts": 54.097,
+            "outlays": 52.996,
+            "surplus": 1.101,
+            "end_balance": 12.043
+          }
+        ],
+        "all_trust": {
+          "receipts": 2694.872,
+          "outlays": 2534.269,
+          "surplus": 160.603,
+          "end_balance": 5355.448
+        },
+        "interfund": 1321.15,
+        "trust_net": {
+          "receipts": 1373.722,
+          "outlays": 1213.118,
+          "surplus": 160.603
+        },
+        "federal_net": {
+          "receipts": 2672.257,
+          "outlays": 5605.039,
+          "surplus": -2932.782
+        },
+        "federal_interfund": 0.965,
+        "unified": {
+          "receipts": 4045.979,
+          "outlays": 6818.158,
+          "surplus": -2772.179
+        }
+      },
+      {
+        "year": 2022,
+        "funds": [
+          {
+            "name": "Federal Old-Age and Survivors Insurance",
+            "receipts": 1041.054,
+            "outlays": 1073.28,
+            "surplus": -32.226,
+            "end_balance": 2723.601
+          },
+          {
+            "name": "Federal Disability Insurance",
+            "receipts": 162.02,
+            "outlays": 145.392,
+            "surplus": 16.628,
+            "end_balance": 114.679
+          },
+          {
+            "name": "Federal Hospital Insurance",
+            "receipts": 436.278,
+            "outlays": 394.447,
+            "surplus": 41.831,
+            "end_balance": null
+          },
+          {
+            "name": "Federal Supplementary Medical Insurance",
+            "receipts": 614.005,
+            "outlays": 588.181,
+            "surplus": 25.824,
+            "end_balance": 167.964
+          },
+          {
+            "name": "Highways",
+            "receipts": 165.609,
+            "outlays": 52.913,
+            "surplus": 112.697,
+            "end_balance": 127.547
+          }
+        ],
+        "all_trust": {
+          "receipts": 2926.342,
+          "outlays": 2550.395,
+          "surplus": 375.947,
+          "end_balance": 5752.476
+        },
+        "interfund": 1375.636,
+        "trust_net": {
+          "receipts": 1550.706,
+          "outlays": 1174.759,
+          "surplus": 375.947
+        },
+        "federal_net": {
+          "receipts": 3345.413,
+          "outlays": 5096.749,
+          "surplus": -1751.336
+        },
+        "federal_interfund": 1.099,
+        "unified": {
+          "receipts": 4896.119,
+          "outlays": 6271.508,
+          "surplus": -1375.389
+        }
+      },
+      {
+        "year": 2023,
+        "funds": [
+          {
+            "name": "Federal Old-Age and Survivors Insurance",
+            "receipts": 1152.202,
+            "outlays": 1202.005,
+            "surplus": -49.802,
+            "end_balance": 2673.749
+          },
+          {
+            "name": "Federal Disability Insurance",
+            "receipts": 180.745,
+            "outlays": 152.519,
+            "surplus": 28.226,
+            "end_balance": 142.906
+          },
+          {
+            "name": "Federal Hospital Insurance",
+            "receipts": 423.309,
+            "outlays": 409.524,
+            "surplus": 13.786,
+            "end_balance": 194.362
+          },
+          {
+            "name": "Federal Supplementary Medical Insurance",
+            "receipts": 608.109,
+            "outlays": 614.765,
+            "surplus": -6.655,
+            "end_balance": 159.537
+          },
+          {
+            "name": "Highways",
+            "receipts": 47.856,
+            "outlays": 59.835,
+            "surplus": -11.979,
+            "end_balance": 115.673
+          }
+        ],
+        "all_trust": {
+          "receipts": 2920.22,
+          "outlays": 2739.284,
+          "surplus": 180.936,
+          "end_balance": 5942.581
+        },
+        "interfund": 1232.87,
+        "trust_net": {
+          "receipts": 1687.35,
+          "outlays": 1506.414,
+          "surplus": 180.936
+        },
+        "federal_net": {
+          "receipts": 2751.934,
+          "outlays": 4628.018,
+          "surplus": -1876.084
+        },
+        "federal_interfund": 1.272,
+        "unified": {
+          "receipts": 4439.284,
+          "outlays": 6134.432,
+          "surplus": -1695.148
+        }
+      },
+      {
+        "year": 2024,
+        "funds": [
+          {
+            "name": "Federal Old-Age and Survivors Insurance",
+            "receipts": 1212.91,
+            "outlays": 1304.397,
+            "surplus": -91.486,
+            "end_balance": 2582.205
+          },
+          {
+            "name": "Federal Disability Insurance",
+            "receipts": 191.453,
+            "outlays": 156.511,
+            "surplus": 34.942,
+            "end_balance": 177.775
+          },
+          {
+            "name": "Federal Hospital Insurance",
+            "receipts": 453.039,
+            "outlays": 410.025,
+            "surplus": 43.013,
+            "end_balance": 234.96
+          },
+          {
+            "name": "Federal Supplementary Medical Insurance",
+            "receipts": 648.028,
+            "outlays": 642.65,
+            "surplus": 5.378,
+            "end_balance": 164.412
+          },
+          {
+            "name": "Highways",
+            "receipts": 48.154,
+            "outlays": 69.21,
+            "surplus": -21.056,
+            "end_balance": 96.549
+          }
+        ],
+        "all_trust": {
+          "receipts": 3115.667,
+          "outlays": 2905.632,
+          "surplus": 210.035,
+          "end_balance": 6189.788
+        },
+        "interfund": 1339.586,
+        "trust_net": {
+          "receipts": 1776.081,
+          "outlays": 1566.046,
+          "surplus": 210.035
+        },
+        "federal_net": {
+          "receipts": 3142.654,
+          "outlays": 5185.506,
+          "surplus": -2042.851
+        },
+        "federal_interfund": 1.381,
+        "unified": {
+          "receipts": 4918.736,
+          "outlays": 6751.552,
+          "surplus": -1832.816
+        }
+      },
+      {
+        "year": 2025,
+        "funds": [
+          {
+            "name": "Federal Old-Age and Survivors Insurance",
+            "receipts": 1240.425,
+            "outlays": 1420.792,
+            "surplus": -180.367,
+            "end_balance": 2400.808
+          },
+          {
+            "name": "Federal Disability Insurance",
+            "receipts": 197.778,
+            "outlays": 160.199,
+            "surplus": 37.579,
+            "end_balance": 215.352
+          },
+          {
+            "name": "Federal Hospital Insurance",
+            "receipts": 467.336,
+            "outlays": 447.463,
+            "surplus": 19.873,
+            "end_balance": 252.906
+          },
+          {
+            "name": "Federal Supplementary Medical Insurance",
+            "receipts": 733.586,
+            "outlays": 741.578,
+            "surplus": -7.992,
+            "end_balance": 153.844
+          },
+          {
+            "name": "Highways",
+            "receipts": 48.227,
+            "outlays": 74.3,
+            "surplus": -26.073,
+            "end_balance": 68.941
+          }
+        ],
+        "all_trust": {
+          "receipts": 3276.921,
+          "outlays": 3180.936,
+          "surplus": 95.985,
+          "end_balance": 6274.791
+        },
+        "interfund": 1452.224,
+        "trust_net": {
+          "receipts": 1824.697,
+          "outlays": 1728.712,
+          "surplus": 95.985
+        },
+        "federal_net": {
+          "receipts": 3409.919,
+          "outlays": 5281.262,
+          "surplus": -1871.342
+        },
+        "federal_interfund": 1.473,
+        "unified": {
+          "receipts": 5234.616,
+          "outlays": 7009.974,
+          "surplus": -1775.357
+        }
+      },
+      {
+        "year": 2026,
+        "funds": [
+          {
+            "name": "Federal Old-Age and Survivors Insurance",
+            "receipts": 1284.047,
+            "outlays": 1504.618,
+            "surplus": -220.571,
+            "end_balance": 2180.424
+          },
+          {
+            "name": "Federal Disability Insurance",
+            "receipts": 208.156,
+            "outlays": 162.85,
+            "surplus": 45.306,
+            "end_balance": 260.637
+          },
+          {
+            "name": "Federal Hospital Insurance",
+            "receipts": 488.096,
+            "outlays": 470.774,
+            "surplus": 17.322,
+            "end_balance": 267.475
+          },
+          {
+            "name": "Federal Supplementary Medical Insurance",
+            "receipts": 842.738,
+            "outlays": 816.646,
+            "surplus": 26.092,
+            "end_balance": 176.529
+          },
+          {
+            "name": "Highways",
+            "receipts": 50.925,
+            "outlays": 74.323,
+            "surplus": -23.398,
+            "end_balance": 43.997
+          }
+        ],
+        "all_trust": {
+          "receipts": 3491.964,
+          "outlays": 3378.894,
+          "surplus": 113.07,
+          "end_balance": 6521.221
+        },
+        "interfund": 1597.735,
+        "trust_net": {
+          "receipts": 1894.229,
+          "outlays": 1781.159,
+          "surplus": 113.07
+        },
+        "federal_net": {
+          "receipts": 3509.097,
+          "outlays": 5614.641,
+          "surplus": -2105.543
+        },
+        "federal_interfund": 1.481,
+        "unified": {
+          "receipts": 5403.327,
+          "outlays": 7395.8,
+          "surplus": -1992.473
+        }
+      }
+    ]
+  }
 }
