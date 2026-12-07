@@ -28,11 +28,12 @@ exercises:
     type: parameter_exploration
     complexity: undergraduate
     prompt: >
-      The distribution tab shows the average tax change per household by
-      income quintile and the share of total tax change going to each group.
+      The "Who pays" section shows the "Average change" by "Income group"
+      under the "Quintiles" switch and the "Share of total" going to each
+      group.
 
       Run a 2pp income tax increase on income above $400,000 and look at
-      the "Share of Total" column. Compare the top quintile with the bottom
+      the "Share of total" column. Compare the top quintile with the bottom
       three quintiles combined.
 
       Enter the top quintile's (top 20%) share of the total tax change, in percent.
@@ -55,8 +56,8 @@ exercises:
       - level: 1
         text: >
           A tax increase on income above $400K affects almost exclusively
-          the top 1-2% of filers. Look at the "Share of Total Change" column
-          in the distribution table. The top quintile (80th-100th percentile)
+          the top 1-2% of filers. Look at the "Share of total" column in
+          the "Who pays" table. The top quintile (80th-100th percentile)
           will bear close to 100% of this tax change.
       - level: 2
         text: >
@@ -152,7 +153,8 @@ exercises:
       progressive. Define your criterion: a policy is progressive if the
       average tax change / pre-tax income is higher for upper quintiles.
 
-      Run each in the model and compare the quintile average tax changes.
+      Run each in the model and compare the "Average change" column under
+      "Quintiles" in the "Who pays" section.
       Rank the three policies from most regressive to most progressive.
     parameters:
       - name: rate_change

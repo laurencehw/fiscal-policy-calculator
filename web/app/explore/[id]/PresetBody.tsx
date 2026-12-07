@@ -9,6 +9,7 @@ import { PRESET_NODE_MAP } from "@/lib/anatomy";
 import { extractScaleCheckReference } from "@/lib/scaleCheck";
 import { ScaleCheck } from "@/components/budget/ScaleCheck";
 import { calculatorLawVintage } from "@/lib/houses";
+import { gdpShareLine, shareOfGdp } from "@/lib/baseline";
 import { buildPriceNote } from "@/lib/explore";
 import { ResultSections } from "@/components/ResultSections";
 import { EstimateTag } from "@/components/EstimateTag";
@@ -39,6 +40,10 @@ export async function PresetBody({ id }: { id: string }) {
   const info = index.find((row) => row.id === id);
   const name = info ? presetDisplayName(info) : shortLabel(c.policy_name);
   const headline = c.ten_year_deficit_impact;
+  const gdpShare = shareOfGdp(
+    baseline().years,
+    c.year_by_year.map((row) => ({ year: row.year, value: row.final_effect })),
+  );
   const dyn = d.dynamic_adjusted_impact;
   const v = views(id);
   const estimates = publishedEstimates(id);
@@ -109,7 +114,10 @@ export async function PresetBody({ id }: { id: string }) {
           <span className="q">{status?.pre_2025_law ? "Against pre-2025 law: ten-year deficit effect, conventional" : "Ten-year deficit effect, conventional"}</span>
           <span className={`v ${headline > 0 ? "adds" : "reduces"}`}>{money(headline)}</span>
           <EstimateTag identity={modelIdentity} />
-          <span className="q">{direction(headline)}</span>
+          <span className="q">
+            {direction(headline)}
+            {gdpShare === null ? "" : `, ${gdpShareLine(gdpShare, c.budget_window)}`}
+          </span>
           <div className="stagedyn">
             <span className="q">
               With demand feedback and debt service (supply side for corporate rates only):{" "}

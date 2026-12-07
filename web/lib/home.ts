@@ -69,7 +69,7 @@ export function homeSectionParagraphs(): string[] {
   return [
     m.sign_convention,
     `The baseline is CBO's ${m.baseline_vintages.join(" and ")} vintage, and the window is ${m.budget_windows.join(", ")}.`,
-    "On each line below, the first figure is this calculator's conventional ten-year estimate and the second is the published score I check the same policy against. These are different quantities. Explore leads with the calculator's score. Build lists each policy's published list price, and beside the sum of list prices it shows the calculator's own total for the package. I do not retune the calculator to make the two match, so where they differ the gap tells us something about the model. The three lines are pre-registered predictions. I did not fit the model to them. A calibrated row, when I show one, says so.",
+    "On each line below, the first figure is this calculator's conventional ten-year estimate and the second is the published score I check the same policy against. I do not retune the calculator to make the two match, so where they differ the gap tells us something about the model. The three lines are pre-registered predictions. I did not fit the model to them. A calibrated row, when I show one, says so.",
   ];
 }
 
@@ -195,17 +195,19 @@ export function homeTierNote(pair: readonly [string, string]): string {
     grouped.set(own, [...(grouped.get(own) ?? []), name]);
   }
   const parts: string[] = [
-    "Every proposal you can pick here has a published score of its own, and no constant in the model is fitted to that score. So the gap between the two figures on a card is a test of the model.",
+    "Each proposal you can pick here has a published score of its own, and no constant in the model is fitted to it, so the gap on each card tests the model.",
   ];
+  const named: string[] = [];
   for (const [tier, names] of grouped) {
     const info = FIGURE_TIERS[tier];
-    const lead =
+    named.push(
       names.length === 1
-        ? `${names[0]} is ${TIER_ARTICLE[tier]} ${info.singular.toLowerCase()}.`
-        : `${names.join(" and ")} are ${info.name.toLowerCase()}.`;
-    parts.push(lead, info.description);
+        ? `${names[0]} is ${TIER_ARTICLE[tier]} ${info.singular.toLowerCase()}`
+        : `${names.join(" and ")} are ${info.name.toLowerCase()}`,
+    );
   }
-  parts.push("Calibrated references, which agree with their targets by construction, are never offered here.");
+  if (named.length) parts.push(`${named.join(", and ")}; each card says what that means.`);
+  parts.push("Calibrated references match their targets by construction, so they are left out.");
   return parts.join(" ");
 }
 
