@@ -55,6 +55,9 @@ from functools import cache, lru_cache
 from itertools import combinations
 from typing import Any
 
+from fiscal_model.spending_options import CHANNEL_LABELS as _SPENDING_CHANNEL_LABELS
+from fiscal_model.spending_options import SPENDING_OPTIONS as _SPENDING_OPTIONS
+
 # ── Statuses ─────────────────────────────────────────────────────────────
 STATUS_SINGLE = "single"
 STATUS_NO_OVERLAP = "no_overlap"
@@ -179,6 +182,9 @@ INTERACTION_CHANNELS: dict[str, frozenset[str]] = {
     "ira-clean-energy-repeal": frozenset({"climate_credits"}),
     "carbon-tax-50": frozenset({"carbon_tax"}),
     "ev-credit-repeal": frozenset({"climate_credits"}),
+    # CBO spending options (pub. 60557). Two options on the same program are
+    # interacting and unmeasured: CBO prices each alone. No microsim path.
+    **{option.build_id: option.channels for option in _SPENDING_OPTIONS},
 }
 
 #: Build ids whose reform ``policy_to_microsim_reforms`` can express today.
@@ -602,6 +608,7 @@ _CHANNEL_LABELS: dict[str, str] = {
     "drug_pricing": "drug pricing",
     "climate_credits": "clean-energy credits",
     "carbon_tax": "the carbon tax",
+    **_SPENDING_CHANNEL_LABELS,
 }
 
 

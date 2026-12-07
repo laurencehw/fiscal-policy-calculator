@@ -14,9 +14,9 @@
         "Middle-class rates",
         "Safety-net transfers"
       ],
-      "summary": "9 policies, 59% of target",
+      "summary": "12 policies, 75% of target",
       "gap_billions": 11666.692000000001,
-      "total_billions": -6905.099999999999,
+      "total_billions": -8737.099999999999,
       "picks": [
         {
           "policy_id": "ss-cap-eliminate",
@@ -110,6 +110,19 @@
           }
         },
         {
+          "policy_id": "va-disability-means-test",
+          "label": "Means-Test VA Disability Compensation",
+          "score": -384.0,
+          "why": "Means-Test VA Disability Compensation closes 3% of the gap on its own — its burden lands where you weighted it.",
+          "tags": {
+            "direction": "cut_spending",
+            "progressivity": "progressive",
+            "govt_size": "shrink",
+            "base": "transfer",
+            "generational": "current"
+          }
+        },
+        {
           "policy_id": "international-package",
           "label": "Biden International Package",
           "score": -632.2,
@@ -120,6 +133,32 @@
             "govt_size": "grow",
             "base": "corporate",
             "generational": "mixed"
+          }
+        },
+        {
+          "policy_id": "defense-budget-cut",
+          "label": "Reduce the Defense Department's Annual Budget",
+          "score": -959.0,
+          "why": "Reduce the Defense Department's Annual Budget closes 8% of the gap on its own — it moves the number more than most of what is available.",
+          "tags": {
+            "direction": "cut_spending",
+            "progressivity": "neutral",
+            "govt_size": "shrink",
+            "base": "defense",
+            "generational": "current"
+          }
+        },
+        {
+          "policy_id": "medicare-advantage-benchmarks",
+          "label": "Reduce Medicare Advantage Benchmarks",
+          "score": -489.0,
+          "why": "Reduce Medicare Advantage Benchmarks closes 4% of the gap on its own — it moves the number more than most of what is available.",
+          "tags": {
+            "direction": "cut_spending",
+            "progressivity": "neutral",
+            "govt_size": "shrink",
+            "base": "transfer",
+            "generational": "current"
           }
         },
         {
@@ -150,20 +189,137 @@
       "protected": [
         "Defense spending"
       ],
-      "summary": "12 policies, 96% of target",
+      "summary": "12 policies, 76% of target",
       "gap_billions": 11666.692000000001,
-      "total_billions": -11196.500000000002,
+      "total_billions": -8829.8,
       "picks": [
         {
           "policy_id": "aca-ptc-repeal",
           "label": "Repeal ACA Premium Credits",
           "score": -1100.0,
-          "why": "Repeal ACA Premium Credits takes 9% of the gap out of the size of the state — it moves the size of the state in the direction you asked for.",
+          "why": "Repeal ACA Premium Credits takes 9% of the gap out of the size of the state, rather than Reduce the Defense Department's Annual Budget, which is off the table because you protected defense — it moves the size of the state in the direction you asked for.",
           "tags": {
             "direction": "cut_spending",
             "progressivity": "regressive",
             "govt_size": "shrink",
             "base": "transfer",
+            "generational": "current"
+          }
+        },
+        {
+          "policy_id": "medicare-part-b-premiums",
+          "label": "Raise Medicare Part B Premiums",
+          "score": -510.0,
+          "why": "Raise Medicare Part B Premiums takes 4% of the gap out of the size of the state — it moves the size of the state in the direction you asked for.",
+          "tags": {
+            "direction": "cut_spending",
+            "progressivity": "regressive",
+            "govt_size": "shrink",
+            "base": "transfer",
+            "generational": "current"
+          }
+        },
+        {
+          "policy_id": "chained-cpi-mandatory",
+          "label": "Index Social Security and Other Benefits to Chained CPI",
+          "score": -278.0,
+          "why": "Index Social Security and Other Benefits to Chained CPI takes 2% of the gap out of the size of the state — it moves the size of the state in the direction you asked for.",
+          "tags": {
+            "direction": "cut_spending",
+            "progressivity": "regressive",
+            "govt_size": "shrink",
+            "base": "payroll",
+            "generational": "current"
+          }
+        },
+        {
+          "policy_id": "medicare-advantage-benchmarks",
+          "label": "Reduce Medicare Advantage Benchmarks",
+          "score": -489.0,
+          "why": "Reduce Medicare Advantage Benchmarks takes 4% of the gap out of the size of the state — it moves the size of the state in the direction you asked for.",
+          "tags": {
+            "direction": "cut_spending",
+            "progressivity": "neutral",
+            "govt_size": "shrink",
+            "base": "transfer",
+            "generational": "current"
+          }
+        },
+        {
+          "policy_id": "social-security-retirement-age",
+          "label": "Raise the Full Retirement Age for Social Security",
+          "score": -94.7,
+          "why": "Raise the Full Retirement Age for Social Security takes <1% of the gap out of the size of the state — it moves the size of the state in the direction you asked for.",
+          "tags": {
+            "direction": "cut_spending",
+            "progressivity": "regressive",
+            "govt_size": "shrink",
+            "base": "payroll",
+            "generational": "current"
+          }
+        },
+        {
+          "policy_id": "nondefense-discretionary-cut",
+          "label": "Reduce Selected Nondefense Discretionary Spending",
+          "score": -339.0,
+          "why": "Reduce Selected Nondefense Discretionary Spending takes 3% of the gap out of the size of the state — it moves the size of the state in the direction you asked for.",
+          "tags": {
+            "direction": "cut_spending",
+            "progressivity": "neutral",
+            "govt_size": "shrink",
+            "base": "discretionary",
+            "generational": "current"
+          }
+        },
+        {
+          "policy_id": "international-affairs-funding",
+          "label": "Reduce International Affairs Funding",
+          "score": -187.0,
+          "why": "Reduce International Affairs Funding takes 2% of the gap out of the size of the state — it moves the size of the state in the direction you asked for.",
+          "tags": {
+            "direction": "cut_spending",
+            "progressivity": "neutral",
+            "govt_size": "shrink",
+            "base": "discretionary",
+            "generational": "current"
+          }
+        },
+        {
+          "policy_id": "va-disability-means-test",
+          "label": "Means-Test VA Disability Compensation",
+          "score": -384.0,
+          "why": "Means-Test VA Disability Compensation takes 3% of the gap out of the size of the state — it moves the size of the state in the direction you asked for.",
+          "tags": {
+            "direction": "cut_spending",
+            "progressivity": "progressive",
+            "govt_size": "shrink",
+            "base": "transfer",
+            "generational": "current"
+          }
+        },
+        {
+          "policy_id": "state-local-grants",
+          "label": "Reduce Certain Grants to State and Local Governments",
+          "score": -66.7,
+          "why": "Reduce Certain Grants to State and Local Governments takes <1% of the gap out of the size of the state — it moves the size of the state in the direction you asked for.",
+          "tags": {
+            "direction": "cut_spending",
+            "progressivity": "neutral",
+            "govt_size": "shrink",
+            "base": "discretionary",
+            "generational": "current"
+          }
+        },
+        {
+          "policy_id": "national-service-funding",
+          "label": "End Funding for National Community Service",
+          "score": -10.3,
+          "why": "End Funding for National Community Service takes <1% of the gap out of the size of the state — it moves the size of the state in the direction you asked for.",
+          "tags": {
+            "direction": "cut_spending",
+            "progressivity": "neutral",
+            "govt_size": "shrink",
+            "base": "discretionary",
             "generational": "current"
           }
         },
@@ -192,123 +348,6 @@
             "base": "payroll",
             "generational": "future"
           }
-        },
-        {
-          "policy_id": "corporate-28pct",
-          "label": "Biden Corporate 28%",
-          "score": -1347.0,
-          "why": "Biden Corporate 28% (-$1,347B) is here for the arithmetic, not for your values: nothing in your dials argues for it, and 12% of the gap had to come from somewhere.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "progressive",
-            "govt_size": "grow",
-            "base": "corporate",
-            "generational": "mixed"
-          }
-        },
-        {
-          "policy_id": "cap-employer-health-exclusion",
-          "label": "Cap Employer Health Exclusion",
-          "score": -450.0,
-          "why": "Cap Employer Health Exclusion (-$450B) is here for the arithmetic, not for your values: nothing in your dials argues for it, and 4% of the gap had to come from somewhere.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "neutral",
-            "govt_size": "grow",
-            "base": "individual",
-            "generational": "current"
-          }
-        },
-        {
-          "policy_id": "tariff-china-60pct",
-          "label": "Trump 60% China Tariff",
-          "score": -650.0,
-          "why": "Trump 60% China Tariff (-$650B) is here for the arithmetic, not for your values: nothing in your dials argues for it, and 6% of the gap had to come from somewhere.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "regressive",
-            "govt_size": "grow",
-            "base": "consumption",
-            "generational": "current"
-          }
-        },
-        {
-          "policy_id": "tariff-auto-25pct",
-          "label": "25% Auto Tariff",
-          "score": -386.2,
-          "why": "25% Auto Tariff (-$386B) is here for the arithmetic, not for your values: nothing in your dials argues for it, and 3% of the gap had to come from somewhere.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "regressive",
-            "govt_size": "grow",
-            "base": "consumption",
-            "generational": "current"
-          }
-        },
-        {
-          "policy_id": "step-up-basis-eliminate",
-          "label": "Eliminate Step-Up Basis",
-          "score": -500.0,
-          "why": "Eliminate Step-Up Basis (-$500B) is here for the arithmetic, not for your values: nothing in your dials argues for it, and 4% of the gap had to come from somewhere.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "strong_progressive",
-            "govt_size": "grow",
-            "base": "individual",
-            "generational": "current"
-          }
-        },
-        {
-          "policy_id": "estate-exemption-3-5m",
-          "label": "Biden Estate Reform",
-          "score": -450.0,
-          "why": "Biden Estate Reform (-$450B) is here for the arithmetic, not for your values: nothing in your dials argues for it, and 4% of the gap had to come from somewhere.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "strong_progressive",
-            "govt_size": "grow",
-            "base": "estate",
-            "generational": "mixed"
-          }
-        },
-        {
-          "policy_id": "niit-expand",
-          "label": "Expand NIIT",
-          "score": -250.0,
-          "why": "Expand NIIT (-$250B) is here for the arithmetic, not for your values: nothing in your dials argues for it, and 2% of the gap had to come from somewhere.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "strong_progressive",
-            "govt_size": "grow",
-            "base": "payroll",
-            "generational": "future"
-          }
-        },
-        {
-          "policy_id": "international-package",
-          "label": "Biden International Package",
-          "score": -632.2,
-          "why": "Biden International Package (-$632B) is here for the arithmetic, not for your values: nothing in your dials argues for it, and 5% of the gap had to come from somewhere.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "progressive",
-            "govt_size": "grow",
-            "base": "corporate",
-            "generational": "mixed"
-          }
-        },
-        {
-          "policy_id": "tariff-steel-aluminum-25pct",
-          "label": "25% Steel/Aluminum Tariff",
-          "score": -60.0,
-          "why": "25% Steel/Aluminum Tariff (-$60B) is here for the arithmetic, not for your values: nothing in your dials argues for it, and <1% of the gap had to come from somewhere.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "regressive",
-            "govt_size": "grow",
-            "base": "consumption",
-            "generational": "current"
-          }
         }
       ]
     },
@@ -325,9 +364,9 @@
       "protected": [
         "Investment incentives"
       ],
-      "summary": "10 policies, 106% of target",
+      "summary": "12 policies, 48% of target",
       "gap_billions": 7841.154999999999,
-      "total_billions": -8298.1,
+      "total_billions": -3744.7,
       "picks": [
         {
           "policy_id": "corporate-15pct",
@@ -356,106 +395,132 @@
           }
         },
         {
-          "policy_id": "ss-cap-eliminate",
-          "label": "Eliminate SS Cap",
-          "score": -3200.0,
-          "why": "Eliminate SS Cap (-$3,200B) is here for the arithmetic, not for your values: nothing in your dials argues for it, and 41% of the gap had to come from somewhere.",
+          "policy_id": "defense-budget-cut",
+          "label": "Reduce the Defense Department's Annual Budget",
+          "score": -959.0,
+          "why": "Reduce the Defense Department's Annual Budget raises 12% of the gap at a low growth cost — it moves the size of the state in the direction you asked for.",
           "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "strong_progressive",
-            "govt_size": "grow",
-            "base": "payroll",
-            "generational": "future"
-          }
-        },
-        {
-          "policy_id": "cap-employer-health-exclusion",
-          "label": "Cap Employer Health Exclusion",
-          "score": -450.0,
-          "why": "Cap Employer Health Exclusion (-$450B) is here for the arithmetic, not for your values: nothing in your dials argues for it, and 6% of the gap had to come from somewhere.",
-          "tags": {
-            "direction": "raise_revenue",
+            "direction": "cut_spending",
             "progressivity": "neutral",
-            "govt_size": "grow",
-            "base": "individual",
+            "govt_size": "shrink",
+            "base": "defense",
             "generational": "current"
           }
         },
         {
-          "policy_id": "tariff-universal-10pct",
-          "label": "Trump Universal 10% Tariff",
-          "score": -2171.1,
-          "why": "Trump Universal 10% Tariff (-$2,171B) is here for the arithmetic, not for your values: nothing in your dials argues for it, and 28% of the gap had to come from somewhere.",
+          "policy_id": "medicare-part-b-premiums",
+          "label": "Raise Medicare Part B Premiums",
+          "score": -510.0,
+          "why": "Raise Medicare Part B Premiums raises 7% of the gap at a low growth cost — it moves the size of the state in the direction you asked for.",
           "tags": {
-            "direction": "raise_revenue",
+            "direction": "cut_spending",
             "progressivity": "regressive",
-            "govt_size": "grow",
-            "base": "consumption",
+            "govt_size": "shrink",
+            "base": "transfer",
             "generational": "current"
           }
         },
         {
-          "policy_id": "step-up-basis-eliminate",
-          "label": "Eliminate Step-Up Basis",
-          "score": -500.0,
-          "why": "Eliminate Step-Up Basis (-$500B) is here for the arithmetic, not for your values: nothing in your dials argues for it, and 6% of the gap had to come from somewhere.",
+          "policy_id": "chained-cpi-mandatory",
+          "label": "Index Social Security and Other Benefits to Chained CPI",
+          "score": -278.0,
+          "why": "Index Social Security and Other Benefits to Chained CPI raises 4% of the gap at a low growth cost — it moves the size of the state in the direction you asked for.",
           "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "strong_progressive",
-            "govt_size": "grow",
-            "base": "individual",
-            "generational": "current"
-          }
-        },
-        {
-          "policy_id": "estate-exemption-3-5m",
-          "label": "Biden Estate Reform",
-          "score": -450.0,
-          "why": "Biden Estate Reform (-$450B) is here for the arithmetic, not for your values: nothing in your dials argues for it, and 6% of the gap had to come from somewhere.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "strong_progressive",
-            "govt_size": "grow",
-            "base": "estate",
-            "generational": "mixed"
-          }
-        },
-        {
-          "policy_id": "charitable-deduction-cap",
-          "label": "Cap Charitable Deduction",
-          "score": -200.0,
-          "why": "Cap Charitable Deduction (-$200B) is here for the arithmetic, not for your values: nothing in your dials argues for it, and 3% of the gap had to come from somewhere.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "strong_progressive",
-            "govt_size": "grow",
-            "base": "individual",
-            "generational": "current"
-          }
-        },
-        {
-          "policy_id": "niit-expand",
-          "label": "Expand NIIT",
-          "score": -250.0,
-          "why": "Expand NIIT (-$250B) is here for the arithmetic, not for your values: nothing in your dials argues for it, and 3% of the gap had to come from somewhere.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "strong_progressive",
-            "govt_size": "grow",
+            "direction": "cut_spending",
+            "progressivity": "regressive",
+            "govt_size": "shrink",
             "base": "payroll",
-            "generational": "future"
+            "generational": "current"
           }
         },
         {
-          "policy_id": "tariff-china-60pct",
-          "label": "Trump 60% China Tariff",
-          "score": -650.0,
-          "why": "Trump 60% China Tariff (-$650B) is here for the arithmetic, not for your values: nothing in your dials argues for it, and 8% of the gap had to come from somewhere.",
+          "policy_id": "medicare-advantage-benchmarks",
+          "label": "Reduce Medicare Advantage Benchmarks",
+          "score": -489.0,
+          "why": "Reduce Medicare Advantage Benchmarks raises 6% of the gap at a low growth cost — it moves the size of the state in the direction you asked for.",
           "tags": {
-            "direction": "raise_revenue",
+            "direction": "cut_spending",
+            "progressivity": "neutral",
+            "govt_size": "shrink",
+            "base": "transfer",
+            "generational": "current"
+          }
+        },
+        {
+          "policy_id": "social-security-retirement-age",
+          "label": "Raise the Full Retirement Age for Social Security",
+          "score": -94.7,
+          "why": "Raise the Full Retirement Age for Social Security raises 1% of the gap at a low growth cost — it moves the size of the state in the direction you asked for.",
+          "tags": {
+            "direction": "cut_spending",
             "progressivity": "regressive",
-            "govt_size": "grow",
-            "base": "consumption",
+            "govt_size": "shrink",
+            "base": "payroll",
+            "generational": "current"
+          }
+        },
+        {
+          "policy_id": "nondefense-discretionary-cut",
+          "label": "Reduce Selected Nondefense Discretionary Spending",
+          "score": -339.0,
+          "why": "Reduce Selected Nondefense Discretionary Spending raises 4% of the gap at a low growth cost — it moves the size of the state in the direction you asked for.",
+          "tags": {
+            "direction": "cut_spending",
+            "progressivity": "neutral",
+            "govt_size": "shrink",
+            "base": "discretionary",
+            "generational": "current"
+          }
+        },
+        {
+          "policy_id": "international-affairs-funding",
+          "label": "Reduce International Affairs Funding",
+          "score": -187.0,
+          "why": "Reduce International Affairs Funding raises 2% of the gap at a low growth cost — it moves the size of the state in the direction you asked for.",
+          "tags": {
+            "direction": "cut_spending",
+            "progressivity": "neutral",
+            "govt_size": "shrink",
+            "base": "discretionary",
+            "generational": "current"
+          }
+        },
+        {
+          "policy_id": "va-disability-means-test",
+          "label": "Means-Test VA Disability Compensation",
+          "score": -384.0,
+          "why": "Means-Test VA Disability Compensation raises 5% of the gap at a low growth cost — it moves the size of the state in the direction you asked for.",
+          "tags": {
+            "direction": "cut_spending",
+            "progressivity": "progressive",
+            "govt_size": "shrink",
+            "base": "transfer",
+            "generational": "current"
+          }
+        },
+        {
+          "policy_id": "state-local-grants",
+          "label": "Reduce Certain Grants to State and Local Governments",
+          "score": -66.7,
+          "why": "Reduce Certain Grants to State and Local Governments raises <1% of the gap at a low growth cost — it moves the size of the state in the direction you asked for.",
+          "tags": {
+            "direction": "cut_spending",
+            "progressivity": "neutral",
+            "govt_size": "shrink",
+            "base": "discretionary",
+            "generational": "current"
+          }
+        },
+        {
+          "policy_id": "national-service-funding",
+          "label": "End Funding for National Community Service",
+          "score": -10.3,
+          "why": "End Funding for National Community Service raises <1% of the gap at a low growth cost — it moves the size of the state in the direction you asked for.",
+          "tags": {
+            "direction": "cut_spending",
+            "progressivity": "neutral",
+            "govt_size": "shrink",
+            "base": "discretionary",
             "generational": "current"
           }
         }
@@ -476,9 +541,9 @@
         "Medicare and health coverage",
         "Safety-net transfers"
       ],
-      "summary": "10 policies, 89% of target",
+      "summary": "11 policies, 106% of target",
       "gap_billions": 5928.386499999999,
-      "total_billions": -5305.099999999999,
+      "total_billions": -6264.099999999999,
       "picks": [
         {
           "policy_id": "ctc-expansion-2021",
@@ -609,6 +674,19 @@
             "base": "corporate",
             "generational": "mixed"
           }
+        },
+        {
+          "policy_id": "defense-budget-cut",
+          "label": "Reduce the Defense Department's Annual Budget",
+          "score": -959.0,
+          "why": "Reduce the Defense Department's Annual Budget (-$959B) is here for the arithmetic, not for your values: nothing in your dials argues for it, and 16% of the gap had to come from somewhere.",
+          "tags": {
+            "direction": "cut_spending",
+            "progressivity": "neutral",
+            "govt_size": "shrink",
+            "base": "defense",
+            "generational": "current"
+          }
         }
       ]
     },
@@ -625,9 +703,9 @@
       "protected": [
         "Clean-energy incentives"
       ],
-      "summary": "12 policies, 91% of target",
+      "summary": "12 policies, 92% of target",
       "gap_billions": 11666.692000000001,
-      "total_billions": -10626.2,
+      "total_billions": -10789.2,
       "picks": [
         {
           "policy_id": "ss-cap-eliminate",
@@ -734,6 +812,32 @@
           }
         },
         {
+          "policy_id": "defense-budget-cut",
+          "label": "Reduce the Defense Department's Annual Budget",
+          "score": -959.0,
+          "why": "Reduce the Defense Department's Annual Budget carries 8% of the gap over the window — it moves the number more than most of what is available.",
+          "tags": {
+            "direction": "cut_spending",
+            "progressivity": "neutral",
+            "govt_size": "shrink",
+            "base": "defense",
+            "generational": "current"
+          }
+        },
+        {
+          "policy_id": "va-disability-means-test",
+          "label": "Means-Test VA Disability Compensation",
+          "score": -384.0,
+          "why": "Means-Test VA Disability Compensation carries 3% of the gap over the window — it moves the number more than most of what is available.",
+          "tags": {
+            "direction": "cut_spending",
+            "progressivity": "progressive",
+            "govt_size": "shrink",
+            "base": "transfer",
+            "generational": "current"
+          }
+        },
+        {
           "policy_id": "top-rate-39-6",
           "label": "Top Rate to 39.6%",
           "score": -245.9,
@@ -757,32 +861,6 @@
             "govt_size": "grow",
             "base": "individual",
             "generational": "current"
-          }
-        },
-        {
-          "policy_id": "aca-ptc-repeal",
-          "label": "Repeal ACA Premium Credits",
-          "score": -1100.0,
-          "why": "Repeal ACA Premium Credits carries 9% of the gap over the window — it moves the number more than most of what is available.",
-          "tags": {
-            "direction": "cut_spending",
-            "progressivity": "regressive",
-            "govt_size": "shrink",
-            "base": "transfer",
-            "generational": "current"
-          }
-        },
-        {
-          "policy_id": "pillar-two-adoption",
-          "label": "Pillar Two Adoption",
-          "score": -80.0,
-          "why": "Pillar Two Adoption (-$80B) is here for the arithmetic, not for your values: nothing in your dials argues for it, and <1% of the gap had to come from somewhere.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "progressive",
-            "govt_size": "grow",
-            "base": "corporate",
-            "generational": "mixed"
           }
         }
       ]

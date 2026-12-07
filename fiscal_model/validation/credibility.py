@@ -8,7 +8,7 @@ information about accuracy:
   ``0.8 × 0.125 × static``, so the band is **0.1 / 0.875 = 11.43% of the
   headline for every policy, every rate, every threshold** — the across-the-board 5pp cut at
   +$6,239.4B and the Medicare surcharge at −$426.6B were handed the identical
-  ribbon. Where a module zeroes the behavioural offset it fell through to the
+  ribbon. Where a module zeroes the behavioral offset it fell through to the
   engine's own uncertainty path, which is a second fixed fraction (38.0% for
   climate and pharma, 45.6% for estate, credits and payroll, 46.8–47.1% for
   TCJA, AMT and PTC). Both are restatements of a parameter, printed as if they
@@ -51,6 +51,7 @@ materialisation this module also uses. Nothing here recomputes the scorecard.
 
 from __future__ import annotations
 
+import re
 from dataclasses import asdict, dataclass
 from functools import lru_cache
 from typing import Any
@@ -135,9 +136,22 @@ POLICY_TYPE_TO_TIER1_CLASS: dict[str, str] = {
 }
 
 
-_ALL_RESULTS_LIMITATIONS = [
-    "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-]
+#: Caveats every result carries. Empty since the 6 Dec 2026 review: the one
+#: sentence that sat here ("holdout labels follow the locked post-2026-05-02
+#: regression protocol...") was an audit note, meaningless to a reader, and it
+#: opened the Limitations block of every preset page. The protocol is stated in
+#: ``holdout.py`` and on the Methods page.
+_ALL_RESULTS_LIMITATIONS: list[str] = []
+
+#: What a preset with no published row of its own says about its module, in
+#: place of every other row's ledger notes. Before the 6 Dec 2026 review a preset
+#: with no row inherited the ``known_limitations`` of *every* row in its category,
+#: so "Comprehensive Drug Reform" printed caveats about the -$500B, -$15B and
+#: -$100B targets of three other presets.
+_NO_OWN_ROW_LIMITATION = (
+    "No published score is on file for this exact policy. The benchmark rows for "
+    "the module that scores it, with their own caveats, are on the Methods page."
+)
 
 
 # ---------------------------------------------------------------------------
@@ -446,7 +460,7 @@ def format_band_caption(
 
 _POLICY_CLASS_LIMITATIONS: dict[str, list[str]] = {
     "ordinary_rate_change": [
-        "Thresholds are statutory taxable-income boundaries applied to IRS SOI AGI size classes; real bracket creep is not modelled.",
+        "Thresholds are statutory taxable-income boundaries applied to IRS SOI AGI size classes; real bracket creep is not modeled.",
         "Behavioral response uses a static Elasticity of Taxable Income (ETI) formula without income-shifting or multi-year timing lags.",
     ],
     "agi_inclusive_surtax": [
@@ -458,7 +472,7 @@ _POLICY_CLASS_LIMITATIONS: dict[str, list[str]] = {
     ],
     "corporate": [
         "Corporate rate changes are priced on CBO's corporate receipts path converted to a statutory base with a calibrated marginal credit-absorption factor.",
-        "Corporate Alternative Minimum Tax (CAMT) interactions and firm-level carryforward constraints are not modelled separately.",
+        "Corporate Alternative Minimum Tax (CAMT) interactions and firm-level carryforward constraints are not modeled separately.",
     ],
     "payroll": [
         "Payroll estimates grow covered earnings with CBO's wage path and model compensation shifting with a single ETI parameter.",
@@ -514,6 +528,12 @@ def _sanitize_limitation(text: str) -> str | None:
         r"loo\.py|owner Decision \d+|registered regression|Phase [A-Z])\b",
         re.IGNORECASE,
     )
+    code_sentence_re = re.compile(
+        r"`|\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b|\b[a-z][a-z0-9]*(?:_[a-z0-9]+){1,}\b|"
+        r"\bmoved\s+-?\$?[0-9.]+[%B]?\s+(?:to|->|\u2192)|\u2192|->|"
+        r"\bprovenance pass\b|\bscorecard\b|\bthe row\b|\bthis row\b|\bthe module's\b|\bthe ledger\b",
+        re.IGNORECASE,
+    )
     # Split on sentence boundaries (keeping decimal numbers intact).
     sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z(])", cleaned)
     kept: list[str] = []
@@ -522,8 +542,15 @@ def _sanitize_limitation(text: str) -> str | None:
             continue
         # Remove inline revision-ID parentheticals like `(foo.v1 -> .v2)`.
         s = re.sub(r"\s*\([^()]*\.v\d+[^()]*\)", "", sentence)
+        # Code identifiers (backticked names, CONSTANT_NAMES, snake_case ids) and
+        # the row's own movement history ("moved 12.0% to 9.2%", "a -> b")
+        # are ledger notes, not reader-facing caveats (6 Dec 2026 review 1.2).
+        if code_sentence_re.search(sentence):
+            continue
         # Remove leading rating labels like "Poor: " that only make sense in a scorecard table.
-        s = re.sub(r"^(?:Poor|Fair|Acceptable|Good|Excellent):\s*", "", s)
+        s = re.sub(r"^(?:Poor|Fair|Acceptable|Good|Excellent)\b[,:]?\s*(?:and\s+[a-z ]+?:\s*)?", "", s)
+        # Markdown emphasis does not render in a list item.
+        s = re.sub(r"\*{1,2}([^*]+)\*{1,2}", r"\1", s)
         s = re.sub(r"\s{2,}", " ", s).strip()
         if s:
             kept.append(s)
@@ -614,11 +641,20 @@ def _category_entry_limitations(
 
     limitations: list[str] = []
 
+    seen: set[str] = set()
+
     def _add(raw_items: list[str]) -> None:
         for raw in raw_items:
             cleaned = _sanitize_limitation(raw)
-            if cleaned and cleaned not in limitations:
-                limitations.append(cleaned)
+            if not cleaned:
+                continue
+            # Two ledger notes that say the same thing in nearly the same words
+            # (the corporate page printed the Green Book GILTI note twice).
+            key = re.sub(r"[^a-z0-9]+", " ", cleaned.lower())[:90]
+            if key in seen:
+                continue
+            seen.add(key)
+            limitations.append(cleaned)
 
     if summary is not None and own_policy_id:
         for entry in summary.entries:
@@ -633,12 +669,8 @@ def _category_entry_limitations(
             return list(_POLICY_CLASS_LIMITATIONS[policy_class])
         return list(_POLICY_CLASS_LIMITATIONS["ordinary_rate_change"])
 
-    if summary is not None:
-        for entry in summary.entries:
-            if entry.category != category:
-                continue
-            _add(list(entry.known_limitations))
-    return limitations
+    # A preset with no row of its own does not inherit its neighbours' notes.
+    return [_NO_OWN_ROW_LIMITATION]
 
 
 def _category_holdout_status(category: str) -> str:
@@ -761,6 +793,19 @@ class ResultCredibility:
     caption: str
 
 
+def _curated_limitations(policy_name: str | None) -> list[str] | None:
+    """The preset's reader-facing limitations (``public_limitations``), if it is a preset."""
+    if not policy_name:
+        return None
+    try:
+        from fiscal_model.preset_ids import preset_id_for_token
+        from fiscal_model.validation.public_limitations import public_limitations_for
+
+        return public_limitations_for(preset_id_for_token(policy_name))
+    except Exception:  # pragma: no cover — defensive
+        return None
+
+
 def get_credibility_for_result(
     *,
     point_estimate: float,
@@ -784,8 +829,12 @@ def get_credibility_for_result(
     category = category_for_result(policy_name=policy_name, policy=policy)
     own = own_row_for(policy_name)
 
+    curated = _curated_limitations(policy_name)
     limitations = list(_ALL_RESULTS_LIMITATIONS)
-    if outside_range:
+    if curated is not None:
+        # A preset page prints its own reader-facing notes, not the ledger.
+        limitations.extend(curated)
+    elif outside_range:
         limitations.append(
             "The pre-registered out-of-sample rows of this class test smaller "
             "changes or changes of the other sign, so this model's accuracy on "
@@ -796,13 +845,14 @@ def get_credibility_for_result(
             "No pre-registered out-of-sample row scores a policy of this class, "
             "so this model's accuracy on one has not been measured."
         )
-    for limitation in _category_entry_limitations(
-        category,
-        own_policy_id=None if own is None else own.policy_id,
-        policy_class=None if band is None else band.policy_class,
-    ):
-        if limitation not in limitations:
-            limitations.append(limitation)
+    if curated is None:
+        for limitation in _category_entry_limitations(
+            category,
+            own_policy_id=None if own is None else own.policy_id,
+            policy_class=None if band is None else band.policy_class,
+        ):
+            if limitation not in limitations:
+                limitations.append(limitation)
 
     if band is None:
         inner = outer = (None, None)

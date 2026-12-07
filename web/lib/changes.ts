@@ -48,9 +48,55 @@ function figure(value: number | string | null | undefined): string {
   return typeof value === "number" ? money(value) : value;
 }
 
+/**
+ * One line per preset per day. When a preset moved twice on one day (two merges, two
+ * exports), the steps are chained into one item from the first figure to the last, so the
+ * page never lists the same preset twice under one date.
+ */
+export function collapseSameDay(items: readonly ChangeItem[]): ChangeItem[] {
+  const out: ChangeItem[] = [];
+  const seen = new Map<string, ChangeItem[]>();
+  for (const item of items) {
+    if (item.kind !== "preset") {
+      out.push(item);
+      continue;
+    }
+    const key = `${item.date}:${item.id}`;
+    const steps = seen.get(key);
+    if (steps) steps.push(item);
+    else {
+      const fresh = [item];
+      seen.set(key, fresh);
+      out.push(item); // placeholder, replaced below
+    }
+  }
+  return out.map((item) => {
+    if (item.kind !== "preset") return item;
+    const steps = seen.get(`${item.date}:${item.id}`)!;
+    if (steps.length === 1) return item;
+    // The first step is the one whose starting figure no other step ends on.
+    const ends = new Set(steps.map((s) => String(s.new)));
+    const first = steps.find((s) => !ends.has(String(s.old))) ?? steps[steps.length - 1];
+    const starts = new Set(steps.map((s) => String(s.old)));
+    const last = steps.find((s) => !starts.has(String(s.new))) ?? steps[0];
+    return { ...last, old: first.old, old_dynamic: first.old_dynamic };
+  });
+}
+
+/** A conventional figure that did not move by more than rounding. */
+function same(a: number | string | null | undefined, b: number | string | null | undefined): boolean {
+  if (typeof a === "number" && typeof b === "number") return Math.abs(a - b) < 0.05;
+  return a === b;
+}
+
 /** One sentence per item, in the page's own words. */
 export function changeSentence(item: ChangeItem): string {
   if (item.kind === "preset") {
+    const dynamicMoved =
+      item.old_dynamic !== undefined && item.new_dynamic !== undefined && !same(item.old_dynamic, item.new_dynamic);
+    if (same(item.old, item.new) && dynamicMoved) {
+      return `The conventional ten-year score did not move (${figure(item.new)}); with macroeconomic feedback, it moved from ${figure(item.old_dynamic)} to ${figure(item.new_dynamic)}.`;
+    }
     const conv = `The conventional ten-year score moved from ${figure(item.old)} to ${figure(item.new)}`;
     const dyn =
       item.old_dynamic !== undefined && item.new_dynamic !== undefined && item.old_dynamic !== item.new_dynamic
@@ -86,14 +132,34 @@ export const CHANGE_REASONS: Record<string, { text: string; href: string }> = {
     href: `${REPO}/262`,
   },
   "2026-11-17:corporate-28pct": {
-    text: "Two changes the same day: the preset is now scored against current law, and the corporate module's credit factor was recalibrated",
+    text: "Two changes the same day, shown here as one: the preset is now scored against current law, and the corporate module's credit factor was recalibrated",
     href: `${REPO}/260`,
   },
   "2026-11-17:corporate-15pct": {
-    text: "Two changes the same day: the preset is now scored against current law, and the corporate module's credit factor was recalibrated",
+    text: "Two changes the same day, shown here as one: the preset is now scored against current law, and the corporate module's credit factor was recalibrated",
     href: `${REPO}/260`,
   },
 };
+for (const id of [
+  "across-the-board-rate-cut-5pp",
+  "medicare-surcharge-2pp",
+  "middle-class-rate-cut-2pp",
+  "millionaire-surtax-5pp",
+  "top-rate-39-6",
+  "top-rate-45",
+  "ultra-millionaire-surtax-3pp",
+]) {
+  CHANGE_REASONS[`2026-11-25:${id}`] = {
+    text: "The behavioral response to an income-tax rate change is now weighted by the bracket it reaches (Saez, Slemrod and Giertz), instead of one flat share for every bracket",
+    href: `${REPO}/283`,
+  };
+}
+for (const id of ["corporate-28pct", "corporate-15pct"]) {
+  CHANGE_REASONS[`2026-11-25:${id}`] = {
+    text: "The dynamic view gained a corporate capital-stock channel: a rate change now moves investment and output, not only demand",
+    href: `${REPO}/284`,
+  };
+}
 for (const id of [
   "across-the-board-rate-cut-5pp",
   "medicare-surcharge-2pp",

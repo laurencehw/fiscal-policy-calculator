@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildCatalog, evidence, scorecardEntries, tierOf, manifest, preset, presets, presetsByArea, scoreSchema, trackerGroups, trackerIndex, statesData, views, yearCsv } from "./data";
+import { listsReading } from "./tracker";
+import { AREA_WITHOUT_BUILD_ROW, buildCatalog, evidence, scorecardEntries, tierOf, manifest, preset, presets, presetsByArea, scoreSchema, trackerGroups, trackerIndex, statesData, views, yearCsv } from "./data";
 
 test("every listed preset has its file, in both modes", () => {
   const list = presets();
@@ -41,6 +42,10 @@ test("grouping keeps every preset once", () => {
   // group comes last of all.
   assert.match(areas[areas.length - 2], /^Illustrative/);
   assert.match(areas[areas.length - 1], /^Archived/);
+  // Every preset has a topic: nothing lands under "Other", and every mapped area is a real one.
+  assert.ok(!areas.includes("Other"), "a preset has no topic; add it to AREA_WITHOUT_BUILD_ROW");
+  const catalogAreas = new Set(buildCatalog().map((row) => row.area));
+  for (const area of Object.values(AREA_WITHOUT_BUILD_ROW)) assert.ok(catalogAreas.has(area), area);
 });
 
 test("the CSV has a row per year and sums to the headline", () => {
@@ -61,7 +66,10 @@ test("the tracker groups hold every bill with an estimate, once", () => {
   assert.equal(cbo.length, index.with_cbo_estimate);
   const ids = [...cbo, ...auto, ...autoLow].map((r) => r.id);
   assert.equal(new Set(ids).size, ids.length);
-  const expected = index.rows.filter((r) => r.cbo_ten_year_billions !== null || r.auto_ten_year_billions !== null);
+  // Every bill with a CBO estimate, and every bill (not resolution) with an automated reading.
+  const expected = index.rows.filter(
+    (r) => r.cbo_ten_year_billions !== null || (r.auto_ten_year_billions !== null && listsReading(r)),
+  );
   assert.equal(ids.length, expected.length);
   assert.ok(auto.every((r) => r.auto_confidence === "high" || r.auto_confidence === "medium"));
   // No withheld, zero or implausibly large automated reading reaches the visible list.

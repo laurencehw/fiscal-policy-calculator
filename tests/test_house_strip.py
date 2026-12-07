@@ -120,3 +120,42 @@ def test_a_non_corporate_strip_marks_nothing_calibrated():
     assert strip is not None
     assert not any(row.get("calibrated") for row in strip["estimates"])
     assert "calibrated to Tax Foundation" not in strip["caveat"]
+
+
+def test_a_reform_two_houses_scored_draws_both_with_their_windows():
+    from fiscal_model.ui.estimator_ranges import house_estimates_for
+
+    rows = house_estimates_for("trump_universal_10")
+    assert {row.estimator for row in rows} == {
+        "Tax Foundation",
+        "Committee for a Responsible Federal Budget",
+    }
+    strip = house_strip(policy_id="trump_universal_10", policy=object(), model_billions=-1381.0)
+    assert strip is not None
+    assert strip["subject"] == "Published scores of this reform"
+    assert [row["value_billions"] for row in strip["estimates"]] == [-2171.1, -1800.0]
+    # Different windows are named, never silently merged into one tag.
+    assert strip["window"] == ""
+    assert "FY2025-2034" in strip["caveat"] and "FY2026-2035" in strip["caveat"]
+
+
+def test_the_fitted_house_is_marked_and_one_house_draws_nothing():
+    from fiscal_model.ui.estimator_ranges import house_estimates_for
+
+    strip = house_strip(
+        policy_id="tcja_full_extension",
+        policy=object(),
+        model_billions=4581.9,
+        fitted_target_billions=4600.0,
+    )
+    assert strip is not None and strip["window"] == "FY2025-2034"
+    fitted = {row["estimator"]: row["fitted"] for row in strip["estimates"]}
+    assert fitted == {"CBO": True, "Penn Wharton Budget Model": False}
+    assert house_estimates_for("no_such_policy") == ()
+
+
+def test_every_house_estimate_row_names_a_document_and_a_url():
+    from fiscal_model.ui.estimator_ranges import _house_estimates
+
+    for row in _house_estimates():
+        assert row.document and row.url.startswith("https://") and row.window

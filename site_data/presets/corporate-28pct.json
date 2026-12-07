@@ -133,13 +133,8 @@
       "own_row_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "The pre-registered out-of-sample rows of this class test smaller changes or changes of the other sign, so this model's accuracy on a reform of this size has not been measured.",
-        "Corporate base-shifting, pass-through spillovers, and international interactions are simplified relative to Treasury and JCT models.",
-        "The target prices a broader reform than the model builds. Treasury's FY2025 Green Book chapter (report p. 2) states 'The effective global intangible low-taxed income (GILTI) rate would increase to 14 percent under the proposal', and every edition since FY2023 carries that step inside the corporate-rate row, while the factory scored against it sets gilti_rate_change=0.0. The GILTI leg is never printed separately and cannot be differenced across editions, so the reported error measures a scope mismatch as well as a fit.",
-        "Poor, and reclassified rather than retuned: `BASELINE_TAXABLE_PROFITS_BILLIONS` is fitted so the `reported` path lands on this target, and the scorecard / app score `derived`.",
-        "The target is a rate-PLUS-GILTI row scored against a rate-only shape. Treasury's FY2025 Green Book chapter (report p. 2) says 'The effective global intangible low-taxed income (GILTI) rate would increase to 14 percent under the proposal', and every edition from FY2023 carries that step, while `create_biden_corporate_rate_only` sets `gilti_rate_change=0.0`. The GILTI leg's size is never printed and cannot be recovered by differencing editions, so the error measures a scope mismatch as well as a reconstruction. Recorded as `line_item_differs` by the 2026-09-05 provenance pass; no constant was retuned, and the target did not move because there is nothing to move it to.",
-        "The only rate-only Green Book row is FY2022's, and it is now carried beside this one as `biden_corporate_28_fy2022` — same reform, same factory, a per-point yield 36% lower."
+        "Treasury's published score bundles a rise in the GILTI rate on foreign profits with the rate increase, and never prints the GILTI part separately. The calculator scores the rate change alone, so part of the gap is a difference in scope rather than an error.",
+        "Corporate rate changes are priced on CBO's corporate receipts path, converted to a taxable-profit base, with a credit factor calibrated to Tax Foundation and Penn Wharton estimates of other rate changes. Profit shifting abroad, pass-through spillovers and the corporate minimum tax are simplified or left out."
       ],
       "caption": "No out-of-sample band: the 4 pre-registered corporate rows test changes of up to 1 points; this one is 7 points, outside the range their error describes. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction."
     },
@@ -278,13 +273,8 @@
       "own_row_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "The pre-registered out-of-sample rows of this class test smaller changes or changes of the other sign, so this model's accuracy on a reform of this size has not been measured.",
-        "Corporate base-shifting, pass-through spillovers, and international interactions are simplified relative to Treasury and JCT models.",
-        "The target prices a broader reform than the model builds. Treasury's FY2025 Green Book chapter (report p. 2) states 'The effective global intangible low-taxed income (GILTI) rate would increase to 14 percent under the proposal', and every edition since FY2023 carries that step inside the corporate-rate row, while the factory scored against it sets gilti_rate_change=0.0. The GILTI leg is never printed separately and cannot be differenced across editions, so the reported error measures a scope mismatch as well as a fit.",
-        "Poor, and reclassified rather than retuned: `BASELINE_TAXABLE_PROFITS_BILLIONS` is fitted so the `reported` path lands on this target, and the scorecard / app score `derived`.",
-        "The target is a rate-PLUS-GILTI row scored against a rate-only shape. Treasury's FY2025 Green Book chapter (report p. 2) says 'The effective global intangible low-taxed income (GILTI) rate would increase to 14 percent under the proposal', and every edition from FY2023 carries that step, while `create_biden_corporate_rate_only` sets `gilti_rate_change=0.0`. The GILTI leg's size is never printed and cannot be recovered by differencing editions, so the error measures a scope mismatch as well as a reconstruction. Recorded as `line_item_differs` by the 2026-09-05 provenance pass; no constant was retuned, and the target did not move because there is nothing to move it to.",
-        "The only rate-only Green Book row is FY2022's, and it is now carried beside this one as `biden_corporate_28_fy2022` — same reform, same factory, a per-point yield 36% lower."
+        "Treasury's published score bundles a rise in the GILTI rate on foreign profits with the rate increase, and never prints the GILTI part separately. The calculator scores the rate change alone, so part of the gap is a difference in scope rather than an error.",
+        "Corporate rate changes are priced on CBO's corporate receipts path, converted to a taxable-profit base, with a credit factor calibrated to Tax Foundation and Penn Wharton estimates of other rate changes. Profit shifting abroad, pass-through spillovers and the corporate minimum tax are simplified or left out."
       ],
       "caption": "No out-of-sample band: the 4 pre-registered corporate rows test changes of up to 1 points; this one is 7 points, outside the range their error describes. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction."
     },

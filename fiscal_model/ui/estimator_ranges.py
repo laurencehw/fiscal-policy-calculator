@@ -588,6 +588,56 @@ def _uses_corporate_credit_factor(policy: Any) -> bool:
     return bool(callable(uses) and uses())
 
 
+#: Published scores of one reform by two or more houses, read off each
+#: document's own table. ``house_estimates_for`` is the only reader.
+HOUSE_ESTIMATES_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "data_files"
+    / "validation"
+    / "published_house_estimates.csv"
+)
+
+
+@dataclass(frozen=True)
+class HouseEstimate:
+    """One house's published ten-year score of a reform, as the CSV states it."""
+
+    policy_id: str
+    estimator: str
+    document: str
+    url: str
+    window: str
+    value_billions: float
+    note: str
+
+
+@lru_cache(maxsize=1)
+def _house_estimates() -> tuple[HouseEstimate, ...]:
+    with HOUSE_ESTIMATES_PATH.open(encoding="utf-8") as handle:
+        body = (line for line in handle if not line.startswith("#"))
+        return tuple(
+            HouseEstimate(
+                policy_id=row["policy_id"].strip(),
+                estimator=row["estimator"].strip(),
+                document=row["document"].strip(),
+                url=row["url"].strip(),
+                window=row["window"].strip(),
+                value_billions=float(row["value_billions"]),
+                note=row["note"].strip(),
+            )
+            for row in csv.DictReader(body)
+        )
+
+
+def house_estimates_for(policy_id: str) -> tuple[HouseEstimate, ...]:
+    """The published scores of ``policy_id``, or ``()`` when fewer than two.
+
+    One house is a target, not a spread, so a single row draws nothing.
+    """
+    rows = tuple(row for row in _house_estimates() if row.policy_id == policy_id)
+    return rows if len(rows) >= 2 else ()
+
+
 def house_strip(
     *,
     policy_id: str,
@@ -624,6 +674,39 @@ def house_strip(
             "source_document": published.source_document,
             "label": label,
         }
+    elif houses_published := house_estimates_for(policy_id):
+        subject = "Published scores of this reform"
+        windows = sorted({row.window.removeprefix("FY") for row in houses_published})
+        basis = "conventional ten-year scores, as each house printed them"
+        caveat = " ".join(
+            f"{row.estimator}: {row.note}" for row in houses_published if row.note
+        )
+        if len(windows) == 1:
+            window = f"FY{windows[0]}"
+        else:
+            priced = "; ".join(
+                f"{row.estimator} FY{row.window.removeprefix('FY')}"
+                for row in houses_published
+            )
+            caveat = (
+                f"The houses price different ten-year windows ({priced}), and "
+                f"the figures are not adjusted to one. {caveat}"
+            ).strip()
+        for row in houses_published:
+            estimates.append(
+                {
+                    "estimator": row.estimator,
+                    "document": row.document,
+                    "url": row.url,
+                    "window": row.window,
+                    "value_billions": row.value_billions,
+                    "fitted": (
+                        fitted_target_billions is not None
+                        and abs(row.value_billions - fitted_target_billions) < 5.0
+                    ),
+                    "calibrated": False,
+                }
+            )
     else:
         rate = _rate_change_pp(policy)
         if rate:

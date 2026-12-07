@@ -237,7 +237,10 @@ def test_serialized_result_includes_credibility_metadata():
     assert credibility["uncertainty_high"] >= payload["ten_year_deficit_impact"]
     assert credibility["outer_low"] <= credibility["uncertainty_low"]
     assert credibility["outer_high"] >= credibility["uncertainty_high"]
-    assert any("holdout" in item for item in credibility["limitations"])
+    # The audit sentence about the holdout protocol no longer reaches readers
+    # (6 Dec 2026 review); a generic run still carries its class caveats.
+    assert credibility["limitations"]
+    assert not any("regression protocol" in item for item in credibility["limitations"])
 
 
 def test_a_rate_change_larger_than_any_tested_row_carries_no_band():

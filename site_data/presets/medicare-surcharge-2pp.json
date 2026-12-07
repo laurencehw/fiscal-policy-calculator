@@ -133,9 +133,9 @@
       "own_row_window": null,
       "holdout_status": "not_applicable_generic",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "Applies to IRS SOI AGI above the stated threshold; unindexed nominal thresholds grow implicitly with the projected base.",
-        "Behavioral response uses a static Elasticity of Taxable Income (ETI) formula without multi-year timing lags."
+        "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
+        "Treasury's FY2025 Green Book scores a related proposal at 1.2 points, not 2, so its figure is not a score of this policy.",
+        "The surtax is applied to adjusted gross income above the threshold, read from IRS Statistics of Income classes; the dollar threshold is not indexed."
       ],
       "caption": "Out-of-sample accuracy, AGI-inclusive surtax: 4 pre-registered rows miss their published scores by 5.5% on average (median 5.4%), worst 8.5% — 2 of the 4 fall inside the average. On this figure that is -$354.9B to -$317.9B typical, -$365.0B to -$307.8B at the worst row. Read off the out-of-sample tier only — not the calibrated tiers, whose agreement is by construction. It is the observed spread of this model against published scores for this class of policy, not a confidence interval."
     },
@@ -274,9 +274,9 @@
       "own_row_window": null,
       "holdout_status": "not_applicable_generic",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "Applies to IRS SOI AGI above the stated threshold; unindexed nominal thresholds grow implicitly with the projected base.",
-        "Behavioral response uses a static Elasticity of Taxable Income (ETI) formula without multi-year timing lags."
+        "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
+        "Treasury's FY2025 Green Book scores a related proposal at 1.2 points, not 2, so its figure is not a score of this policy.",
+        "The surtax is applied to adjusted gross income above the threshold, read from IRS Statistics of Income classes; the dollar threshold is not indexed."
       ],
       "caption": "Out-of-sample accuracy, AGI-inclusive surtax: 4 pre-registered rows miss their published scores by 5.5% on average (median 5.4%), worst 8.5% — 2 of the 4 fall inside the average. On this figure that is -$354.9B to -$317.9B typical, -$365.0B to -$307.8B at the worst row. Read off the out-of-sample tier only — not the calibrated tiers, whose agreement is by construction. It is the observed spread of this model against published scores for this class of policy, not a confidence interval."
     },

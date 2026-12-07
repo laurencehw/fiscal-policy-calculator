@@ -133,11 +133,8 @@
       "own_row_window": "FY2022-2031",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "No pre-registered out-of-sample row scores a policy of this class, so this model's accuracy on one has not been measured.",
-        "Read the sign before the percentage. The stored -$15B target points the wrong way: CBO scores a $35 cap extended to private plans at +$6.566B of outlays and -$4.793B of revenues over FY2022-2031, about +$11.4B ADDED to the deficit (publication 57957). The module now also scores it as a deficit increase, so the percent difference against this target is large *because* model and benchmark disagree about direction — it is not an accuracy statement in either direction.",
-        "Against CBO's own +$11.4B the module's +$7.0B is the right sign and the right order of magnitude, about 39% below it. Two omitted channels explain most of that gap: induced utilisation, and growth in insulin cost and enrolment across the window, since ASPE's $734M of Part D out-of-pocket relief is a single 2020 figure held flat.",
-        "A cost-sharing cap reduces no drug cost: it converts beneficiary liability into plan liability, which is subsidised at the statutory 74.5%. Routing it through the drug-cost channels would double-count the low-income subsidy, which is already inside ASPE's $734M, and credit a reinsurance channel that has carried no beneficiary cost sharing since 2024."
+        "The drug-pricing module is an unfitted reconstruction. It misses the published scores it can be checked against by wide margins, so read its figures as illustrative.",
+        "A cap on what patients pay moves cost to insurers and, through subsidies, to the government; CBO scores it as adding about $11B to the deficit. Extra insulin use and growth in insulin spending over the decade are not modeled."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores a drug-pricing reform. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },
@@ -276,11 +273,8 @@
       "own_row_window": "FY2022-2031",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "No pre-registered out-of-sample row scores a policy of this class, so this model's accuracy on one has not been measured.",
-        "Read the sign before the percentage. The stored -$15B target points the wrong way: CBO scores a $35 cap extended to private plans at +$6.566B of outlays and -$4.793B of revenues over FY2022-2031, about +$11.4B ADDED to the deficit (publication 57957). The module now also scores it as a deficit increase, so the percent difference against this target is large *because* model and benchmark disagree about direction — it is not an accuracy statement in either direction.",
-        "Against CBO's own +$11.4B the module's +$7.0B is the right sign and the right order of magnitude, about 39% below it. Two omitted channels explain most of that gap: induced utilisation, and growth in insulin cost and enrolment across the window, since ASPE's $734M of Part D out-of-pocket relief is a single 2020 figure held flat.",
-        "A cost-sharing cap reduces no drug cost: it converts beneficiary liability into plan liability, which is subsidised at the statutory 74.5%. Routing it through the drug-cost channels would double-count the low-income subsidy, which is already inside ASPE's $734M, and credit a reinsurance channel that has carried no beneficiary cost sharing since 2024."
+        "The drug-pricing module is an unfitted reconstruction. It misses the published scores it can be checked against by wide margins, so read its figures as illustrative.",
+        "A cap on what patients pay moves cost to insurers and, through subsidies, to the government; CBO scores it as adding about $11B to the deficit. Extra insulin use and growth in insulin spending over the decade are not modeled."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores a drug-pricing reform. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },

@@ -10,6 +10,27 @@ const PERMISSIONS_POLICY = [
   "usb=()",
 ].join(", ");
 
+// The site's content security policy. Everything is same-origin: the engine and Ask are
+// reached through this site's own /api routes, and Vercel Analytics serves its script and
+// beacon from /_vercel/insights. 'unsafe-inline' stays on script-src because Next's bootstrap
+// and the theme script are inline and a static header cannot carry per-request nonces; the
+// policy still blocks scripts, frames, plugins and form posts from any other origin, and
+// pins <base>. vercel.live is Vercel's preview-deployment toolbar. Next's dev server needs eval.
+const DEV = process.env.NODE_ENV === "development";
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${DEV ? " 'unsafe-eval'" : ""} https://vercel.live`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  "connect-src 'self' https://vercel.live wss://ws-us3.pusher.com",
+  "frame-src https://vercel.live",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+].join("; ");
+
 // Pages read ../site_data (written nightly by scripts/export_static.py) at build
 // time, so the repository root must be in the tracing root.
 const config: NextConfig = {
@@ -57,11 +78,9 @@ const config: NextConfig = {
         ],
       },
       {
-        // No script-src policy yet: Next's inline bootstrap scripts and Vercel
-        // Analytics would need nonces or hashes, which this config cannot verify.
         source: "/:path*",
         headers: [
-          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          { key: "Content-Security-Policy", value: CONTENT_SECURITY_POLICY },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

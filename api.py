@@ -354,6 +354,19 @@ class ScorePolicyRequest(BaseModel):
     elasticity: float = Field(
         0.25, ge=0, le=2.0, allow_inf_nan=False, description="Taxable income elasticity"
     )
+    realization_elasticity: float | None = Field(
+        None,
+        ge=0,
+        le=2.0,
+        allow_inf_nan=False,
+        description=(
+            "capital_gains_tax only: the persistent elasticity of realizations "
+            "to the tax rate (semi-log, at the module's 22% reference rate). "
+            "Omit it for the module's frozen Dowd-McClelland-Muthitacharoen "
+            "0.72. The one-year timing response is scaled in the same "
+            "proportion (1.20 x value / 0.72). Rejected for other policy types."
+        ),
+    )
     ordinary_income_base: bool = Field(
         DEFAULT_ORDINARY_INCOME_BASE,
         description=(
@@ -795,6 +808,8 @@ class ScorecardEntryModel(BaseModel):
     official_10yr_billions_line_item: float | None = None
     # One line on what the transcription established, or what was searched.
     sourcing_note: str = ""
+    # The budget window the published figure covers, where a record states one.
+    budget_window: str | None = None
     # True when somebody opened the primary document and read the row, as
     # opposed to the entry merely being *labelled* line_item from a deep link.
     # Deliberately stricter than `provenance`, and the summary's
@@ -946,6 +961,12 @@ def _resolve_custom_policy_type(raw_policy_type: str) -> PolicyType:
 _SCORING_WINDOW_YEARS = 10
 
 
+#: The capital-gains module's frozen realization response (CapitalGainsPolicy's
+#: own defaults), read rather than retyped so the two cannot drift.
+DEFAULT_PERSISTENT_ELASTICITY = CapitalGainsPolicy.__dataclass_fields__["persistent_elasticity"].default
+DEFAULT_TRANSITORY_ELASTICITY = CapitalGainsPolicy.__dataclass_fields__["transitory_elasticity"].default
+
+
 def _build_custom_policy(request: ScorePolicyRequest, policy_type: PolicyType) -> Any:
     """Build the policy ``/score`` scores, on the base its type names.
 
@@ -954,6 +975,10 @@ def _build_custom_policy(request: ScorePolicyRequest, policy_type: PolicyType) -
     off, every duration scored identically.
     """
     sunset = request.duration_years < _SCORING_WINDOW_YEARS
+    if request.realization_elasticity is not None and policy_type != PolicyType.CAPITAL_GAINS_TAX:
+        raise PolicyValidationError(
+            "realization_elasticity applies only to policy_type 'capital_gains_tax'."
+        )
     if policy_type == PolicyType.CORPORATE_TAX:
         if request.income_threshold:
             raise PolicyValidationError(
@@ -980,8 +1005,17 @@ def _build_custom_policy(request: ScorePolicyRequest, policy_type: PolicyType) -
         # the baseline rate and the realizations base to the SOI
         # auto-population at the threshold, and the realization response is
         # the module's frozen Dowd-McClelland-Muthitacharoen pair. The
-        # ``elasticity`` field is the ETI and does not apply.
+        # ``elasticity`` field is the ETI and does not apply; a caller who wants a
+        # different realization response sends ``realization_elasticity``.
+        elasticity_overrides: dict[str, float] = {}
+        if request.realization_elasticity is not None:
+            persistent = float(request.realization_elasticity)
+            elasticity_overrides = {
+                "persistent_elasticity": persistent,
+                "transitory_elasticity": DEFAULT_TRANSITORY_ELASTICITY * persistent / DEFAULT_PERSISTENT_ELASTICITY,
+            }
         return CapitalGainsPolicy(
+            **elasticity_overrides,
             name=request.name,
             description=request.description,
             policy_type=policy_type,
@@ -1354,6 +1388,19 @@ def list_benchmarks():
     )
 
 
+def _benchmark_window(policy_id: str) -> str | None:
+    """The budget window the published figure covers, where a record states one."""
+    from fiscal_model.validation.benchmark_sources import source_for
+    from fiscal_model.validation.cbo_scores import KNOWN_SCORES
+
+    score = KNOWN_SCORES.get(policy_id)
+    window = getattr(score, "budget_window", None) if score is not None else None
+    if not window:
+        source = source_for(policy_id)
+        window = source.window if source is not None else None
+    return (window or "").strip() or None
+
+
 @app.get("/validation/scorecard", response_model=ScorecardResponse)
 def validation_scorecard():
     """
@@ -1391,6 +1438,7 @@ def validation_scorecard():
                 **entry.__dict__,
                 "evidence_type": evidence_type_for_entry(entry),
                 "holdout_status": holdout_status_for_entry(entry),
+                "budget_window": _benchmark_window(entry.policy_id),
             }
         )
         for entry in summary.entries

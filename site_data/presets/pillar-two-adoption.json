@@ -133,11 +133,8 @@
       "own_row_window": "FY2023-2033",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "No pre-registered out-of-sample row scores a policy of this class, so this model's accuracy on one has not been measured.",
-        "The module tops up a $120B undertaxed-profit pool with a 60% substance carve-out. JCT's estimate additionally embeds foreign adoption timing, transitional safe harbours, and the US GILTI receipts that get reassigned abroad once other jurisdictions apply the UTPR.",
-        "The -$80B target is the midpoint of a range the module's own source note gives as $50-120B, so the model's -$61B sits inside the published range even though it rates Poor against the midpoint. JCT publishes no -$80B; the scenario this factory models — a US QDMTT and a Pillar-Two-compliant IIR with no US UTPR — is JCX-22-23 Table 2 Scenario 4 at +$102.6B over FY2023-2033, against which the model is 40% low.",
-        "Every JCT scenario that raises revenue assumes the rest of the world does not enact. Under Scenario 2, where it does and the US follows, JCT scores US adoption at -$56.5B of receipts — a revenue loss, the opposite sign to this benchmark. Re-benchmarking against the range or a named scenario is provenance work, not a modelling change."
+        "The published estimates depend on what other countries enact. JCT's scenarios range from a revenue gain to a revenue loss, and the calculator models one of them.",
+        "The pool of undertaxed profit and the substance carve-out are single aggregate figures."
       ],
       "caption": "No out-of-sample band: the one pre-registered corporate row is a statutory rate change, not a GILTI, FDII or Pillar Two reform. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },
@@ -276,11 +273,8 @@
       "own_row_window": "FY2023-2033",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "No pre-registered out-of-sample row scores a policy of this class, so this model's accuracy on one has not been measured.",
-        "The module tops up a $120B undertaxed-profit pool with a 60% substance carve-out. JCT's estimate additionally embeds foreign adoption timing, transitional safe harbours, and the US GILTI receipts that get reassigned abroad once other jurisdictions apply the UTPR.",
-        "The -$80B target is the midpoint of a range the module's own source note gives as $50-120B, so the model's -$61B sits inside the published range even though it rates Poor against the midpoint. JCT publishes no -$80B; the scenario this factory models — a US QDMTT and a Pillar-Two-compliant IIR with no US UTPR — is JCX-22-23 Table 2 Scenario 4 at +$102.6B over FY2023-2033, against which the model is 40% low.",
-        "Every JCT scenario that raises revenue assumes the rest of the world does not enact. Under Scenario 2, where it does and the US follows, JCT scores US adoption at -$56.5B of receipts — a revenue loss, the opposite sign to this benchmark. Re-benchmarking against the range or a named scenario is provenance work, not a modelling change."
+        "The published estimates depend on what other countries enact. JCT's scenarios range from a revenue gain to a revenue loss, and the calculator models one of them.",
+        "The pool of undertaxed profit and the substance carve-out are single aggregate figures."
       ],
       "caption": "No out-of-sample band: the one pre-registered corporate row is a statutory rate change, not a GILTI, FDII or Pillar Two reform. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },

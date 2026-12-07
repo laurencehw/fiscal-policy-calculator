@@ -1,0 +1,421 @@
+"""Reader-facing limitations for each Explore preset page.
+
+The scorecard's ``known_limitations`` are a validation ledger: they name code,
+record how a row moved between waves and argue with superseded targets. Until
+the 6 Dec 2026 outside review (finding 1.2) the preset pages printed them, so a
+reader met Python identifiers, a "locked post-2026-05-02 regression protocol"
+and, on a preset with no benchmark of its own, the caveats of three other
+presets. This table is what a preset page shows instead: a few plain sentences
+scoped to the policy on the page. The ledger is unchanged and stays the audit
+trail; the Methods page and the repository link to it.
+
+Rules for an entry, checked by ``tests/test_public_limitations.py``:
+
+* every preset the site exports has one;
+* no code identifiers, backticks, Markdown emphasis or file paths;
+* no sentence about another preset's target;
+* no movement history ("moved 12.0% to 9.2%"): a page states the model as it
+  is, and ``/changes`` records how it moved.
+"""
+
+from __future__ import annotations
+
+_ETI = (
+    "People's response to the rate change is a single elasticity of taxable "
+    "income (0.25), weighted by how far up the income distribution the change "
+    "reaches. Shifting income between the individual and corporate taxes, and "
+    "responses that take several years to appear, are not modeled."
+)
+_THRESHOLD = (
+    "Thresholds are set on taxable income and applied to IRS income classes, "
+    "which are on adjusted gross income, and the dollar thresholds are held "
+    "fixed while incomes grow over the decade."
+)
+_NO_ROW = (
+    "No published score is on file for this exact policy, so the gap to a "
+    "published figure cannot be measured. How this kind of policy fares against "
+    "published scores is on the Methods page."
+)
+_SURTAX = (
+    "The surtax is applied to adjusted gross income above the threshold, read "
+    "from IRS Statistics of Income classes; the dollar threshold is not indexed."
+)
+_TARIFF_CONVENTIONAL = (
+    "The figure is a conventional score: it nets out tariff avoidance and the "
+    "fall in income and payroll taxes that a tariff causes, but not the effect on "
+    "GDP or any foreign retaliation. Those are shown separately."
+)
+_TARIFF_VOLUME = (
+    "How far imports fall as the tariff rises rests on one set of elasticities, "
+    "and goods rerouted through third countries pay no US duty in the model. "
+    "That volume response is the least certain link in the chain."
+)
+_PAYROLL_BASE = (
+    "Covered earnings come from Social Security Administration wage tables by "
+    "earnings band, not from worker-level earnings records."
+)
+_CREDITS = (
+    "Eligibility is computed on tax units built from the Census CPS survey, which "
+    "carries no self-employment earnings and groups some young adults with their "
+    "parents, so the eligible population is approximate."
+)
+_ESTATE = (
+    "The estate base is a size distribution fitted to IRS estate-tax returns. "
+    "Changes in giving, lifetime gifts and estate planning in response to the "
+    "policy are not modeled beyond a single response."
+)
+_CORPORATE = (
+    "Corporate rate changes are priced on CBO's corporate receipts path, "
+    "converted to a taxable-profit base, with a credit factor calibrated to Tax "
+    "Foundation and Penn Wharton estimates of other rate changes. Profit "
+    "shifting abroad, pass-through spillovers and the corporate minimum tax are "
+    "simplified or left out."
+)
+_PHARMA = (
+    "The drug-pricing module is an unfitted reconstruction. It misses the "
+    "published scores it can be checked against by wide margins, so read its "
+    "figures as illustrative."
+)
+
+PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
+    # --- Individual income tax -------------------------------------------
+    "top-rate-39-6": (
+        "The published score is Treasury's, on FY2025-2034. This page's figure "
+        "is on FY2026-2035 against CBO's February 2026 baseline, so the two "
+        "differ by more than the model's own gap; the box above gives both.",
+        "The model applies the four filing-status thresholds Treasury prints "
+        "($450,000 joint, $425,000 head of household, $400,000 single, $225,000 "
+        "married filing separately) but holds them fixed in dollars, where the "
+        "proposal indexes them to inflation after 2024.",
+        _ETI,
+    ),
+    "top-rate-45": (_NO_ROW, _THRESHOLD, _ETI),
+    "across-the-board-rate-cut-5pp": (
+        _NO_ROW,
+        "A rate cut tests the model in the direction CBO's Options volumes never "
+        "do. The sealed tax-cut checks on the Methods page show the model "
+        "understating Tax Foundation's estimate of a top-rate cut by about 63%, "
+        "so read cuts with more caution than rises.",
+        _ETI,
+    ),
+    "middle-class-rate-cut-2pp": (_NO_ROW, _THRESHOLD, _ETI),
+    "millionaire-surtax-5pp": (_NO_ROW, _SURTAX, _ETI),
+    "ultra-millionaire-surtax-3pp": (
+        _NO_ROW,
+        "This is an income surtax. Senator Warren's Ultra-Millionaire Tax Act is "
+        "a tax on net worth, which this calculator does not model.",
+        _SURTAX,
+    ),
+    "medicare-surcharge-2pp": (
+        _NO_ROW,
+        "Treasury's FY2025 Green Book scores a related proposal at 1.2 points, "
+        "not 2, so its figure is not a score of this policy.",
+        _SURTAX,
+    ),
+    "niit-expand": (
+        "Pass-through business income exposed to the tax is modeled with "
+        "aggregate distributions rather than return-level business-owner data.",
+    ),
+    # --- TCJA / pre-2025 law ---------------------------------------------
+    "tcja-full-extension": (
+        "This preset answers a question about pre-2025 law. Against current law "
+        "(CBO's February 2026 baseline, which includes P.L. 119-21) its effect "
+        "is zero.",
+        "The total is calibrated to CBO's $4.6 trillion. The split across "
+        "provisions is the calculator's own and is not checked against a "
+        "published breakdown.",
+    ),
+    "tcja-extension-no-salt-cap": (
+        "No agency has scored a TCJA extension with the SALT cap removed as one "
+        "package. The reference figure is the calculator's own decomposition "
+        "of the full-extension score, not a published estimate.",
+    ),
+    "tcja-rates-only": (
+        "The calculator sits well above the published figure, CRS's "
+        "transcription of CBO's estimate for the rate provisions; JCT's figure "
+        "for P.L. 119-21's version prices a slightly different rate structure.",
+        _ETI,
+    ),
+    # --- Corporate / international ---------------------------------------
+    "corporate-28pct": (
+        "Treasury's published score bundles a rise in the GILTI rate on foreign "
+        "profits with the rate increase, and never prints the GILTI part "
+        "separately. The calculator scores the rate change alone, so part of the "
+        "gap is a difference in scope rather than an error.",
+        _CORPORATE,
+    ),
+    "corporate-15pct": (
+        "The published target is a range: Penn Wharton's +$595B and Tax "
+        "Foundation's +$673.1B for a cut from 21% to 15%. This preset also "
+        "extends bonus depreciation, which neither published figure includes.",
+        _CORPORATE,
+    ),
+    "gilti-reform": (
+        "GILTI is modeled as a rate change on one pool of foreign profits. The "
+        "country-by-country rules, loss limits and foreign-tax-credit changes "
+        "in Treasury's proposal are not represented, and Treasury's figure also "
+        "covers anti-inversion provisions the calculator does not score.",
+    ),
+    "fdii-repeal": (
+        "Repeal is scored as the FDII income implied by Treasury's own tax "
+        "expenditure times the deduction and the corporate rate. Treasury pairs "
+        "repeal with an equal-sized research incentive and prints a net of zero; "
+        "this preset scores repeal alone.",
+        "Firms moving intangible property abroad in response is not modeled.",
+    ),
+    "international-package": (
+        "The calculator scores three of the package's provisions (GILTI, FDII "
+        "and the undertaxed-profits rule) and none of its anti-inversion and "
+        "base-protection rules.",
+        "Its undertaxed-profits rule raises far less than Treasury's and JCT's "
+        "estimates, while its FDII repeal raises more than Treasury's net row, "
+        "so the two errors partly offset.",
+    ),
+    "pillar-two-adoption": (
+        "The published estimates depend on what other countries enact. JCT's "
+        "scenarios range from a revenue gain to a revenue loss, and the "
+        "calculator models one of them.",
+        "The pool of undertaxed profit and the substance carve-out are single "
+        "aggregate figures.",
+    ),
+    # --- AMT ---------------------------------------------------------------
+    "amt-extend-tcja-relief": (
+        "The calculator misses the published score by about two thirds. CBO "
+        "scored the AMT inside a full TCJA extension, where lower regular rates "
+        "push more filers into the AMT than a standalone extension would.",
+    ),
+    "amt-repeal-individual": (
+        "The reference figure is calibrated to a CBO baseline projection of AMT "
+        "receipts, not to a published score of repeal, so agreement here is by "
+        "construction.",
+    ),
+    "amt-repeal-corporate": (
+        "The calculator is calibrated to CBO's figure for the corporate minimum "
+        "tax, so agreement here is by construction. Book income is an aggregate "
+        "projection, not firm-level data.",
+    ),
+    # --- Payroll / Social Security ----------------------------------------
+    "ss-cap-90pct": (_PAYROLL_BASE,),
+    "ss-cap-eliminate": (
+        _PAYROLL_BASE,
+        "Higher benefits for workers who pay the extra tax, and the income tax on "
+        "those benefits, are simplified relative to the Social Security "
+        "actuaries' method.",
+    ),
+    "ss-donut-250k": (
+        _PAYROLL_BASE,
+        "Self-employment earnings above $250,000 are missing from the wage "
+        "base, and the base grows about 7% a year where CBO's path grows about "
+        "6%.",
+        "CBO applies an income-and-payroll offset whose size it does not print; "
+        "the calculator's offset uses the economy-wide marginal rate, which is "
+        "below top earners' own.",
+    ),
+    # --- Credits -----------------------------------------------------------
+    "ctc-expansion-2021": (
+        _CREDITS,
+        "The published figure is a rounded $1.6 trillion attributed to CBO and "
+        "JCT in 2021, without a table behind it.",
+    ),
+    "ctc-extension": (
+        _CREDITS,
+        "CBO's closest published figure also covers the credit for other "
+        "dependents, which this preset does not score.",
+    ),
+    "eitc-childless-expansion": (
+        _CREDITS,
+        "Both gaps push the calculator's estimate below Treasury's.",
+    ),
+    "aca-ptc-extend-enhanced": (
+        "The calculator's annual credit cost was set near the published figure "
+        "before the target was revised, so a close fit here says less than it "
+        "seems.",
+    ),
+    "aca-ptc-repeal": (
+        "The published target is a secondhand figure without a publication "
+        "behind it, and most of the gap reflects the baseline year and window "
+        "rather than the model.",
+        "Coverage effects (people moving to employer coverage, Medicaid or no "
+        "coverage) are priced per person from CBO and JCT's own estimates of "
+        "the enhanced credits, which may not carry over to a full repeal.",
+    ),
+    # --- Estate / capital gains -------------------------------------------
+    "estate-repeal": (
+        _ESTATE,
+        "The published figure is Tax Foundation's. CBO and JCT's repeal scores "
+        "bundle other changes or price repeal at an older, lower exemption.",
+    ),
+    "estate-extend-tcja": (
+        _ESTATE,
+        "This preset answers a question about pre-2025 law. The calculator is "
+        "calibrated to CBO's figure, so agreement is by construction.",
+    ),
+    "estate-exemption-3-5m": (
+        _ESTATE,
+        "The calculator is calibrated to JCT's figure for the For the 99.5 "
+        "Percent Act, so agreement is by construction.",
+    ),
+    "step-up-basis-eliminate": (
+        "Gains at death are estimated from the wealth of people who die and the "
+        "share of that wealth that is unrealised gains; the exclusions for "
+        "spouses, charities, homes and family businesses are applied to that "
+        "estimate.",
+        "The reference figure is a round number attributed to the Biden "
+        "proposal, above the largest published score of a repeal like this one, "
+        "and the calculator is calibrated to it, so the agreement says little.",
+    ),
+    # --- Tax expenditures ---------------------------------------------------
+    "salt-cap-repeal": (
+        "Penn Wharton's published figure repeals a permanent $10,000 cap. Under "
+        "current law the cap is $40,000 until 2029, so this page's figure, "
+        "which repeals current law's cap, is smaller.",
+        "New itemisers who return once the cap is lifted are not observed in "
+        "the IRS data from the $10,000-cap years, so the response is "
+        "understated.",
+    ),
+    "salt-cap-40k-permanent": (
+        _NO_ROW,
+        "Households that start itemising under a $40,000 cap are not observed in "
+        "IRS data from the $10,000-cap years, so the cost is likely understated.",
+    ),
+    "cap-employer-health-exclusion": (
+        "The reference figure is the nearest CBO option found, from 2008, and it "
+        "caps the exclusion at a much lower dollar level, so it is not a score of "
+        "this policy. The calculator is calibrated to it, so the agreement is by "
+        "construction.",
+        "Only the income-tax exclusion is capped; payroll taxes and FSA, HRA and "
+        "HSA contributions are left out.",
+    ),
+    "charitable-deduction-cap": (
+        "The reference figure is a secondhand number. Treasury's published "
+        "28% limit applies to all itemised deductions, not charitable gifts "
+        "alone, so it is not a score of this policy.",
+        "Giving responds to the cap through one price elasticity (0.5, from "
+        "CRS).",
+    ),
+    # --- Enforcement --------------------------------------------------------
+    "irs-enforcement-ira": (
+        "Revenue is one return-per-dollar figure with a ramp. CBO's estimate "
+        "separates enforcement from taxpayer services and systems, only part of "
+        "which raises revenue, and the calculator assumes more enforcement "
+        "funding than CBO scored.",
+    ),
+    "irs-enforcement-double": (
+        "The calculator's returns to extra enforcement spending fall faster than "
+        "those behind the reference figure, and that figure was scored before "
+        "the Inflation Reduction Act's funding. The two are not estimates of "
+        "the same reform.",
+    ),
+    "irs-enforcement-high-income": (
+        _NO_ROW,
+        "Revenue is a return-per-dollar figure with diminishing returns, not a "
+        "model of audits.",
+    ),
+    # --- Drug pricing -------------------------------------------------------
+    "drug-negotiation-expand": (
+        _PHARMA,
+        "The -$500B figure once shown as this policy's benchmark was withdrawn: "
+        "no publication scores it. The calculator measures an expansion against "
+        "current law's own negotiation schedule, which already reaches about 160 "
+        "drugs by 2034.",
+    ),
+    "drug-reference-pricing": (
+        _PHARMA,
+        "The -$100B figure once shown as this policy's benchmark was withdrawn: it "
+        "came from a RAND price index, not a budget score. Higher use of drugs "
+        "whose prices fall is not modeled.",
+    ),
+    "insulin-cap-universal": (
+        _PHARMA,
+        "A cap on what patients pay moves cost to insurers and, through "
+        "subsidies, to the government; CBO scores it as adding about $11B to the "
+        "deficit. Extra insulin use and growth in insulin spending over the "
+        "decade are not modeled.",
+    ),
+    "drug-reform-comprehensive": (
+        _NO_ROW,
+        _PHARMA,
+    ),
+    # --- Climate / energy ---------------------------------------------------
+    "carbon-tax-50": (
+        "There is no published score of this exact tax. The reference figure "
+        "restates the calculator's own calibration, so agreement is by "
+        "construction.",
+        "The fall in income and payroll taxes as a carbon tax raises prices, and "
+        "any rebate or use of the revenue, are not modeled.",
+    ),
+    "carbon-tax-25": (
+        _NO_ROW,
+        "The fall in income and payroll taxes as a carbon tax raises prices, and "
+        "any rebate or use of the revenue, are not modeled.",
+    ),
+    "ira-clean-energy-repeal": (
+        "CBO's figure is a projection of how many firms and households will "
+        "claim uncapped credits, and such projections have roughly doubled since "
+        "2022, so the target itself is uncertain.",
+    ),
+    "ira-clean-energy-extend": (
+        _NO_ROW,
+        "Claims of the uncapped credits are projected from CBO's own uptake "
+        "path, which has moved a great deal since 2022.",
+    ),
+    "ev-credit-repeal": (
+        "Scored as a $7,500 credit on a vehicle count growing 15% a year. The "
+        "income and price caps, the used and commercial vehicle credits, and "
+        "the fall in EV purchases once the credit goes are not modeled.",
+    ),
+    # --- Trade ----------------------------------------------------------------
+    "tariff-universal-10pct": (
+        _TARIFF_CONVENTIONAL,
+        "The calculator exempts goods from Canada and Mexico that qualify under "
+        "USMCA, as every universal tariff proposed or imposed has; Tax "
+        "Foundation's figure does not, which explains about two fifths of the "
+        "gap.",
+        _TARIFF_VOLUME,
+    ),
+    "tariff-china-60pct": (
+        _TARIFF_CONVENTIONAL,
+        "A 60% tariff is far outside the tariff changes the elasticities were "
+        "estimated on; the model has imports from China falling to about a "
+        "third of today's level.",
+        _TARIFF_VOLUME,
+    ),
+    "tariff-reciprocal": (
+        _TARIFF_CONVENTIONAL,
+        "Partner rates follow Executive Order 14257's own formula on 2024 Census "
+        "trade data, and reproduce the sixteen published rates to within 0.8 "
+        "points.",
+        "Published estimates of the same schedule run from $1.4 trillion to "
+        "$1.8 trillion; the figure carried as the benchmark is Tax Foundation's, "
+        "inside that range.",
+    ),
+    "tariff-auto-25pct": (
+        _TARIFF_CONVENTIONAL,
+        "The two published scores differ by 1.7 times: Tax Foundation's reflects "
+        "later trade deals and includes heavy trucks and parts, while Yale "
+        "Budget Lab's scores the tariff as announced. Read the gap against that "
+        "spread.",
+    ),
+    "tariff-steel-aluminum-25pct": (
+        _TARIFF_CONVENTIONAL,
+        "The reference figure could not be traced to a publication, so the gap "
+        "measures nothing about accuracy. The import base is CBO's own list of "
+        "the steel and aluminum articles the proclamations cover.",
+        "Imports of these goods already paid about 4.6% in duty in 2024 because "
+        "of country exemptions and quotas; the 25% is scored on top of that.",
+    ),
+}
+
+#: For a scored run that is not a preset (Tailor, the API): nothing here, and
+#: the class-level notes in ``credibility`` apply.
+
+
+def public_limitations_for(preset_id: str | None) -> list[str] | None:
+    """The reader-facing limitations for ``preset_id``, or ``None`` if it has none."""
+    if not preset_id:
+        return None
+    entry = PUBLIC_LIMITATIONS.get(preset_id)
+    return None if entry is None else list(entry)
+
+
+__all__ = ["PUBLIC_LIMITATIONS", "public_limitations_for"]

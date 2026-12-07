@@ -133,12 +133,9 @@
       "own_row_window": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "No pre-registered out-of-sample row scores a policy of this class, so this model's accuracy on one has not been measured.",
-        "Poor, and against a target that is itself untraceable: -$500B exceeds CRFB's upper bound by two-thirds and is only obtainable as a residual from a Tax Foundation bundle (see benchmark_sources.py). The model now returns -$278B, inside CRFB's stated range rather than above it.",
-        "A 49pp rate change sits well past the 30pp threshold where the elasticity doubles, so most of the movement is the volume response: imports fall to 32% of base. That is the least well-identified part of the chain.",
-        "Trade diversion through third countries — the dominant response in the 2018-2019 episode — is captured only through a single elasticity, and diverted goods pay no US duty at all in this model.",
-        "The channel is still priced and now reports beside the score with GDP feedback."
+        "The figure is a conventional score: it nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes, but not the effect on GDP or any foreign retaliation. Those are shown separately.",
+        "A 60% tariff is far outside the tariff changes the elasticities were estimated on; the model has imports from China falling to about a third of today's level.",
+        "How far imports fall as the tariff rises rests on one set of elasticities, and goods rerouted through third countries pay no US duty in the model. That volume response is the least certain link in the chain."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores a tariff. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },
@@ -277,12 +274,9 @@
       "own_row_window": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "No pre-registered out-of-sample row scores a policy of this class, so this model's accuracy on one has not been measured.",
-        "Poor, and against a target that is itself untraceable: -$500B exceeds CRFB's upper bound by two-thirds and is only obtainable as a residual from a Tax Foundation bundle (see benchmark_sources.py). The model now returns -$278B, inside CRFB's stated range rather than above it.",
-        "A 49pp rate change sits well past the 30pp threshold where the elasticity doubles, so most of the movement is the volume response: imports fall to 32% of base. That is the least well-identified part of the chain.",
-        "Trade diversion through third countries — the dominant response in the 2018-2019 episode — is captured only through a single elasticity, and diverted goods pay no US duty at all in this model.",
-        "The channel is still priced and now reports beside the score with GDP feedback."
+        "The figure is a conventional score: it nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes, but not the effect on GDP or any foreign retaliation. Those are shown separately.",
+        "A 60% tariff is far outside the tariff changes the elasticities were estimated on; the model has imports from China falling to about a third of today's level.",
+        "How far imports fall as the tariff rises rests on one set of elasticities, and goods rerouted through third countries pay no US duty in the model. That volume response is the least certain link in the chain."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores a tariff. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },

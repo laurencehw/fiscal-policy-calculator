@@ -230,9 +230,89 @@ def _microdata_weights(microdata: pd.DataFrame) -> np.ndarray:
     return np.ones(len(microdata), dtype=float)
 
 
+#: Group counts for the equal-count groupings (see :func:`equal_count_thresholds`).
+EQUAL_COUNT_GROUPS = {IncomeGroupType.QUINTILE: 5, IncomeGroupType.DECILE: 10}
+
+
+def _equal_count_labels(group_type: IncomeGroupType) -> list[str]:
+    return [name for name, _, _ in get_group_thresholds(group_type)]
+
+
+def equal_count_thresholds_from_microdata(
+    microdata: pd.DataFrame,
+    group_type: IncomeGroupType,
+) -> list[tuple[str, float, float | None]]:
+    """Cut points that put an equal weighted count of units in each group.
+
+    The fixed-dollar thresholds in :func:`get_group_thresholds` are named
+    "quintiles" and "deciles" but are 2024 dollar boundaries, so on the CPS file
+    the "Lowest Quintile" holds over a third of tax units and the "Top
+    Quintile" about an eighth (6 Dec 2026 outside review, finding 2.2). This
+    returns the boundaries at the weighted AGI quantiles of ``microdata``
+    itself, ranked by the same AGI the groups are cut on. The bottom group
+    starts at the lowest AGI on the file, so units with negative AGI are in it.
+
+    Opt-in: the seven gated distributional benchmarks keep the fixed
+    thresholds their label maps were registered on.
+    """
+    n = EQUAL_COUNT_GROUPS[group_type]
+    agi = microdata["agi"].to_numpy(dtype=float)
+    weights = _microdata_weights(microdata)
+    order = np.argsort(agi, kind="mergesort")
+    sorted_agi = agi[order]
+    cumulative = np.cumsum(weights[order])
+    total = cumulative[-1] if len(cumulative) else 0.0
+    cuts = [
+        float(sorted_agi[min(int(np.searchsorted(cumulative, total * k / n, side="left")), len(sorted_agi) - 1)])
+        for k in range(1, n)
+    ]
+    labels = _equal_count_labels(group_type)
+    floors = [float(sorted_agi[0]) if len(sorted_agi) else 0.0, *cuts]
+    ceilings: list[float | None] = [*cuts, None]
+    return list(zip(labels, floors, ceilings, strict=True))
+
+
+def equal_count_thresholds_from_brackets(
+    brackets: list[TaxBracketData],
+    group_type: IncomeGroupType,
+) -> list[tuple[str, float, float | None]]:
+    """As :func:`equal_count_thresholds_from_microdata`, on IRS bracket counts.
+
+    Returns are spread uniformly within each bracket, the same rule
+    :func:`aggregate_brackets_into_groups` pro-rates by, so each group gets an
+    equal share of returns. A cut that falls in the open top bracket is put at
+    its floor.
+    """
+    n = EQUAL_COUNT_GROUPS[group_type]
+    ordered = sorted(brackets, key=lambda b: b.agi_floor)
+    total = float(sum(b.num_returns for b in ordered))
+    cuts: list[float] = []
+    for k in range(1, n):
+        target = total * k / n
+        running = 0.0
+        cut = float(ordered[-1].agi_floor) if ordered else 0.0
+        for bracket in ordered:
+            count = float(bracket.num_returns)
+            if running + count >= target and count > 0:
+                if bracket.agi_ceiling is None:
+                    cut = float(bracket.agi_floor)
+                else:
+                    share = (target - running) / count
+                    cut = float(bracket.agi_floor + share * (bracket.agi_ceiling - bracket.agi_floor))
+                break
+            running += count
+        cuts.append(cut)
+    labels = _equal_count_labels(group_type)
+    floors = [float(ordered[0].agi_floor) if ordered else 0.0, *cuts]
+    floors[0] = min(floors[0], 0.0)
+    ceilings: list[float | None] = [*cuts, None]
+    return list(zip(labels, floors, ceilings, strict=True))
+
+
 def create_groups_from_microdata(
     microdata: pd.DataFrame,
     group_type: IncomeGroupType,
+    thresholds: list[tuple[str, float, float | None]] | None = None,
 ) -> list[IncomeGroup]:
     """Create income groups from microdata by aggregating by AGI.
 
@@ -245,7 +325,8 @@ def create_groups_from_microdata(
     on the shipped CPS file instead of about $310,000. A frame with no
     ``weight`` column is treated as weight 1.
     """
-    thresholds = get_group_thresholds(group_type)
+    if thresholds is None:
+        thresholds = get_group_thresholds(group_type)
     groups = []
     weights = _microdata_weights(microdata)
     total_weight = weights.sum()

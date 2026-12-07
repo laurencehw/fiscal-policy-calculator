@@ -389,8 +389,8 @@
         }
       ],
       "salt_cap_lift": {
-        "affected_filers_millions": 0.1945883386133467,
-        "avg_deduction_change": 182653.79237221973,
+        "affected_filers_millions": 0.19458833861334665,
+        "avg_deduction_change": 182653.7923722198,
         "federal_revenue_change_billions": -12.595434408201221,
         "effective_rate_change_ppts": -2.9317603070931573
       },
@@ -495,8 +495,8 @@
       },
       "salt_cap_lift_reverted": {
         "affected_filers_millions": 0.23338505235025914,
-        "avg_deduction_change": 22472.18897347766,
-        "federal_revenue_change_billions": -1.6102071999999998,
+        "avg_deduction_change": 22472.188973477663,
+        "federal_revenue_change_billions": -1.6102072,
         "effective_rate_change_ppts": -1.62575422746412
       }
     },
@@ -587,9 +587,9 @@
         }
       ],
       "salt_cap_lift": {
-        "affected_filers_millions": 0.06663183360615389,
-        "avg_deduction_change": 85303.93593347244,
-        "federal_revenue_change_billions": -2.003915110000323,
+        "affected_filers_millions": 0.06663183360615395,
+        "avg_deduction_change": 85303.9359334724,
+        "federal_revenue_change_billions": -2.0039151100003236,
         "effective_rate_change_ppts": -1.5268079276138866
       },
       "salt_cap_lift_reverted": {
@@ -686,7 +686,7 @@
         }
       ],
       "salt_cap_lift": {
-        "affected_filers_millions": 0.03166910974635957,
+        "affected_filers_millions": 0.03166910974635958,
         "avg_deduction_change": 76166.67061339233,
         "federal_revenue_change_billions": -0.8496622155189073,
         "effective_rate_change_ppts": -1.177022656545262
@@ -884,10 +884,10 @@
         }
       ],
       "salt_cap_lift": {
-        "affected_filers_millions": 0.040076124579448806,
+        "affected_filers_millions": 0.04007612457944881,
         "avg_deduction_change": 74851.07116646324,
-        "federal_revenue_change_billions": -1.0584862865415838,
-        "effective_rate_change_ppts": -0.9063696474261352
+        "federal_revenue_change_billions": -1.058486286541584,
+        "effective_rate_change_ppts": -0.9063696474261353
       },
       "salt_cap_lift_reverted": {
         "affected_filers_millions": 0.19614843170802287,
@@ -983,14 +983,14 @@
         }
       ],
       "salt_cap_lift": {
-        "affected_filers_millions": 0.02675712401160792,
-        "avg_deduction_change": 68384.99797365672,
+        "affected_filers_millions": 0.02675712401160793,
+        "avg_deduction_change": 68384.99797365669,
         "federal_revenue_change_billions": -0.6475585125369847,
         "effective_rate_change_ppts": -0.8893526338703387
       },
       "salt_cap_lift_reverted": {
-        "affected_filers_millions": 0.1483003945452278,
-        "avg_deduction_change": 19391.283541885485,
+        "affected_filers_millions": 0.14830039454522784,
+        "avg_deduction_change": 19391.28354188548,
         "federal_revenue_change_billions": -0.87624921,
         "effective_rate_change_ppts": -1.20343494487812
       }
