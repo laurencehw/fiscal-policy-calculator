@@ -80,6 +80,24 @@ export type SnapshotPreset = {
   error_band: Record<string, unknown>;
 };
 
+export type SnapshotValidationRow = {
+  policy_id: string;
+  policy_name: string;
+  tier: "out_of_sample" | "fitted" | "reconstruction" | "retired";
+  category: string;
+  budget_window: string | null;
+  published_billions: Num;
+  published_range_low_billions: Num;
+  published_range_high_billions: Num;
+  calculator_billions: Num;
+  abs_percent_difference: Num;
+  source: string | null;
+  source_date: string | null;
+  source_url: string | null;
+  provenance: string | null;
+  is_published_score: boolean;
+};
+
 export type Snapshot = {
   schema: string;
   id: string;
@@ -173,6 +191,55 @@ export function provenance(snapshot: Snapshot, site: string) {
   };
 }
 
+/** The snapshot's validation block without its row-level ledger (which has its own endpoint). */
+export function validationSummary(snapshot: Snapshot): Record<string, unknown> | null {
+  if (!snapshot.validation) return null;
+  const rest: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(snapshot.validation)) {
+    if (key !== "rows") rest[key] = value;
+  }
+  return rest;
+}
+
+export type ValidationRowsPayload = {
+  note: string;
+  tiers: Record<string, number>;
+  rows: SnapshotValidationRow[];
+  sealed_rows?: Record<string, unknown>[];
+};
+
+/** The benchmark rows and per-tier counts from a snapshot, plus sealed check rows when present. */
+export function validationRows(snapshot: Snapshot): ValidationRowsPayload {
+  const validation = snapshot.validation;
+  const rawRows =
+    validation && Array.isArray(validation.rows) ? (validation.rows as SnapshotValidationRow[]) : null;
+  const sealed =
+    validation && validation.sealed && typeof validation.sealed === "object"
+      ? (validation.sealed as Record<string, unknown>)
+      : null;
+  const sealedRows = sealed && Array.isArray(sealed.rows) ? (sealed.rows as Record<string, unknown>[]) : null;
+
+  if (!rawRows) {
+    return {
+      note: "The newest snapshot predates row-level export, so rows is empty. Once exported, report the tiers separately (fitted rows agree with their targets by construction) and filter on each row's tier field locally.",
+      tiers: {},
+      rows: [],
+      ...(sealedRows ? { sealed_rows: sealedRows } : {}),
+    };
+  }
+
+  const tiers: Record<string, number> = {};
+  for (const row of rawRows) {
+    tiers[row.tier] = (tiers[row.tier] ?? 0) + 1;
+  }
+  return {
+    note: "Report the tiers separately; fitted rows agree with their targets by construction, and sealed_rows, when present, are a separate tier that is never pooled with the others. This endpoint is static, so filter on each row's tier field locally.",
+    tiers,
+    rows: rawRows,
+    ...(sealedRows ? { sealed_rows: sealedRows } : {}),
+  };
+}
+
 /** The API's front door: what each endpoint returns. */
 export function apiDirectory(index: SnapshotIndex, site: string) {
   const latest = latestEntry(index);
@@ -190,7 +257,8 @@ export function apiDirectory(index: SnapshotIndex, site: string) {
       { path: `${API_BASE}/presets`, returns: "Every Explore preset with its ten-year figures, from the latest snapshot." },
       { path: `${API_BASE}/presets/{id}`, returns: "One preset in full: components, year-by-year paths, published score and error band." },
       { path: `${API_BASE}/build`, returns: "Build's list prices, from the latest snapshot." },
-      { path: `${API_BASE}/validation`, returns: "The validation tiers the Methods page quotes, from the latest snapshot." },
+      { path: `${API_BASE}/validation`, returns: "The validation tiers and sealed checks the Methods page quotes, from the latest snapshot." },
+      { path: `${API_BASE}/validation/rows`, returns: "Every benchmark row with its tier, plus the sealed check rows when present, from the latest snapshot." },
       { path: `${API_BASE}/snapshots`, returns: "Every frozen snapshot, oldest first, with its sha256." },
       { path: `${API_BASE}/snapshots/{ref}`, returns: "One snapshot in full. ref is a snapshot id, a scores date (that day's last snapshot) or latest." },
     ],

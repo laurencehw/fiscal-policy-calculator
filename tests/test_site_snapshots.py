@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import shutil
+from collections import Counter
 from itertools import pairwise
 from pathlib import Path
 
@@ -256,3 +257,99 @@ def test_source_commit_and_dirty_flag_do_not_change_snapshot_id(tmp_path: Path):
     assert written["source_commit"] == sha
     assert written["source_tree_dirty"] is True
     assert site_snapshots.verify(site) == []
+
+
+def test_row_tier_matches_data_ts_precedence():
+    assert (
+        site_snapshots.row_tier(
+            {
+                "holdout_status": "generic_reference",
+                "target_retired": True,
+                "calibrated_to_target": True,
+            }
+        )
+        == "out_of_sample"
+    )
+    assert (
+        site_snapshots.row_tier(
+            {
+                "holdout_status": "calibration_reference",
+                "target_retired": True,
+                "calibrated_to_target": True,
+            }
+        )
+        == "retired"
+    )
+    assert (
+        site_snapshots.row_tier(
+            {
+                "holdout_status": "calibration_reference",
+                "target_retired": False,
+                "calibrated_to_target": True,
+            }
+        )
+        == "fitted"
+    )
+    assert (
+        site_snapshots.row_tier(
+            {
+                "holdout_status": "calibration_reference",
+                "target_retired": False,
+                "calibrated_to_target": False,
+            }
+        )
+        == "reconstruction"
+    )
+
+
+def test_snapshot_validation_carries_evidence_sealed_and_rows(tmp_path: Path):
+    site = _export_copy(tmp_path)
+    evidence = json.loads((site / "validation" / "evidence.json").read_text(encoding="utf-8"))
+    sealed = json.loads((site / "validation" / "sealed.json").read_text(encoding="utf-8"))
+    scorecard = json.loads((site / "validation" / "scorecard.json").read_text(encoding="utf-8"))
+
+    validation = site_snapshots.snapshot_content(site)["validation"]
+    assert validation is not None
+
+    for key in (
+        "out_of_sample",
+        "out_of_sample_classes",
+        "calibrated",
+        "leave_one_out",
+        "data_vintages",
+    ):
+        assert validation[key] == evidence[key]
+
+    assert validation["sealed"]["summary"] == sealed["summary"]
+    assert [r["case_id"] for r in validation["sealed"]["rows"]] == [
+        r["case_id"] for r in sealed["rows"]
+    ]
+    assert [r["case_id"] for r in validation["sealed"]["retired"]] == [
+        r["case_id"] for r in sealed["retired"]
+    ]
+    assert all(
+        "limitations" not in r and "scoring_enabled" not in r for r in validation["sealed"]["rows"]
+    )
+    assert all("reason" in r for r in validation["sealed"]["retired"])
+
+    rows = validation["rows"]
+    assert [r["policy_id"] for r in rows] == [e["policy_id"] for e in scorecard["entries"]]
+    assert Counter(r["tier"] for r in rows) == {
+        "out_of_sample": evidence["out_of_sample"]["n"],
+        "fitted": evidence["calibrated"]["fitted"]["n"],
+        "reconstruction": evidence["calibrated"]["reconstruction"]["n"],
+        "retired": evidence["calibrated"]["retired_targets"]["n"],
+    }
+    model_estimates = [r for r in rows if r["provenance"] == "model_estimate"]
+    assert model_estimates
+    assert all(r["is_published_score"] is False for r in model_estimates)
+    assert all(r["is_published_score"] is True for r in rows if r["provenance"] != "model_estimate")
+
+    # Old exports without sealed.json or scorecard.json omit those keys and still build.
+    (site / "validation" / "sealed.json").unlink()
+    (site / "validation" / "scorecard.json").unlink()
+    stripped = site_snapshots.snapshot_content(site)["validation"]
+    assert stripped is not None
+    assert "sealed" not in stripped
+    assert "rows" not in stripped
+    assert stripped["out_of_sample"] == evidence["out_of_sample"]
