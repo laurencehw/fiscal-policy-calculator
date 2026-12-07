@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Classroom } from "@/components/Classroom";
+import { ClassroomText } from "@/components/ClassroomText";
 import { baselineTag } from "@/lib/classroom";
 import { classroomAssignment, classroomIndex, manifest } from "@/lib/data";
 import { baselinePhrase } from "@/lib/identity";
@@ -39,7 +40,9 @@ export default async function AssignmentPage({ params }: { params: Promise<{ id:
           <Link href="/classroom">Classroom</Link> · about {assignment.minutes} minutes
         </span>
         <h1>{assignment.title}</h1>
-        <p className="sentence noprint">{assignment.description}</p>
+        <p className="sentence noprint">
+          <ClassroomText text={assignment.description} />
+        </p>
         {tag.archived ? (
           <p className="note assigned noprint" role="note">
             {tag.label}.{assignment.baseline_note ? ` ${assignment.baseline_note}` : ""}

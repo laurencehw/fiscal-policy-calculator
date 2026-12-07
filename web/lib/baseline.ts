@@ -71,3 +71,31 @@ export function axisMoney(billions: number): string {
   if (abs >= 1000) return `${sign}$${(abs / 1000).toFixed(1)}T`;
   return `${sign}$${Math.round(abs)}B`;
 }
+
+/**
+ * A ten-year figure as a share of GDP over the same years: the sum of the
+ * annual effects over the sum of CBO's nominal GDP, which is how CBO states a
+ * multi-year total against the economy. Null unless every year of the effect
+ * is a year of the baseline, so a score on another window never borrows GDP
+ * from the wrong decade.
+ */
+export function shareOfGdp(years: BaselineYear[], effects: Effect[]): number | null {
+  if (!effects.length) return null;
+  const gdp = new Map(years.map((row) => [row.fiscal_year, row.nominal_gdp_billions]));
+  let effect = 0;
+  let total = 0;
+  for (const row of effects) {
+    const g = gdp.get(row.year);
+    if (g === undefined || g <= 0) return null;
+    effect += row.value;
+    total += g;
+  }
+  return (effect / total) * 100;
+}
+
+/** "0.26% of GDP over FY2026-2035", with enough decimals that a small policy does not read as zero. */
+export function gdpShareLine(share: number, window: string): string {
+  const abs = Math.abs(share);
+  const digits = abs >= 1 ? 1 : abs >= 0.1 ? 2 : 3;
+  return `${abs.toFixed(digits)}% of GDP over ${window}`;
+}
