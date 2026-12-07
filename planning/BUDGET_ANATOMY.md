@@ -121,3 +121,21 @@ New pieces:
 **PR 9: who holds the debt and when it matures.** A dated stock column: gross debt = intragovernmental + held by the public; public split into Federal Reserve, foreign, and other domestic, from FRED (GFDEBTN, FDHBFRBN, FDHBFIN; fetched on DellSam, vendored with digests) or Treasury MSPD/TIC. A maturity bar (bills, notes, bonds, TIPS, FRNs) and average interest rate on marketable debt from Treasury fiscaldata (MSPD, average interest rates). Dates on every bar.
 
 Still later, not planned yet: incidence bridge by revenue source, a real-dollar unit, cross-site links.
+
+## Revision 3 (2026-12-07): FY2026 actuals checked against primary sources
+
+The FY2026 "actuals" that Revision 2 left unverified were checked on DellSam against Treasury's Monthly Treasury Statement (MTS) for September 2026 (fiscaldata API, Tables 1, 4 and 9) and against CBO's *Monthly Budget Review: Summary for Fiscal Year 2026* (cbo.gov/publication/61986, 9 November 2026). The raw responses are vendored under `fiscal_model/data_files/budget_anatomy/sources/actuals/` and listed in `PROVENANCE.csv`. All figures are in $ billions.
+
+- **Verified.**
+  - Total receipts 5,403.3, net outlays 7,395.8 and the deficit 1,992.5 (MTS Table 1).
+  - Net customs duties 173.2, which is 317.8 gross less 144.6 of refunds (MTS Table 4). Customs refunds were 7.5 in FY2025.
+  - Against the February 2026 baseline, the MTS figures give revenue 192.6 lower, outlays 52.8 lower and the deficit 139.8 higher. CBO's summary rounds these to 193, 53 and 140. CBO attributes the revenue shortfall to "smaller-than-expected customs duties, which were partially offset by larger receipts from individual income taxes". It names the Department of Education as the largest overestimate on the outlay side.
+- **Confirmed, outside the data file.** The Supreme Court held in *Learning Resources, Inc. v. Trump*, No. 24-1287 (20 February 2026), that IEEPA does not authorize tariffs, and CBP published an IEEPA duty refunds fact sheet. Both are saved in research-ops, not in this repo.
+- **Unverified.** How much of the 144.6 of customs refunds repaid IEEPA tariffs. No fetched source states it, so page copy reports the refund line and says the source does not split it.
+- **Comparable lines.**
+  - MTS Table 4 receipts map one-to-one to the five revenue categories. Payroll is social insurance and retirement receipts. Other revenue is excise, estate and gift, and miscellaneous receipts.
+  - On outlays, only net interest and Social Security are compared, and both are marked "function basis" (MTS Table 9 budget functions, not CBO's categories). The FY2025 cross-check: MTS net interest 970.4 against CBO's 969.9; MTS Social Security 1,580.7 against CBO's 1,575.3.
+  - MTS Medicare (1,072.6) is net of premiums. National Defense (965.2) is a budget function, not discretionary defense. So Medicare, Medicaid, other mandatory, and defense and nondefense discretionary stay at the projection, marked as such. That holds unless CBO's FY2026 Monthly Budget Review PDF (`cbo.gov/system/files/2026-11/61986-MBR.pdf`) is saved by hand; cbo.gov's bot check blocks scripted downloads.
+- **Debt held by the public, end of FY2026:** Debt to the Penny gives 32,425.0, against CBO's projected 32,095.2. The two concepts differ: at the end of FY2025 the figures are 30,277.8 and 30,172.4. The waterfall is not changed.
+
+PR 5 design consequence: on the actual basis the Sankey keeps the identity "revenue + borrowing = net outlays" (MTS outlays are already net of offsetting receipts). The right side shows Social Security and net interest, both function basis, and one node, "All other outlays", for the remainder. The comparison table lists every line with its projection, its actual or "no comparable actual", and the difference.

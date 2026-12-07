@@ -4,10 +4,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
+  buildActualComparison,
+  buildActualSankey,
   buildYearSankey,
   computeOverlay,
+  projectionBasisLabel,
   type BudgetAnatomyFile,
+  type BudgetBasis,
   type BudgetUnit,
+  type OverlayResult,
   type PresetOverlayInput,
 } from "@/lib/anatomy";
 import {
@@ -73,10 +78,19 @@ export function BudgetPageClient({
     }
   }, [searchString, data]);
 
+  const actualByYear = useMemo(
+    () => new Map((data.actuals ?? []).map((item) => [item.year, item])),
+    [data.actuals],
+  );
+
   function commitUrlState(next: BudgetUrlState) {
-    setUrlState(next);
+    const targetYear = next.fy ?? data.first_projected_year;
+    const normalized: BudgetUrlState = actualByYear.has(targetYear)
+      ? next
+      : { ...next, basis: null };
+    setUrlState(normalized);
     if (typeof window !== "undefined") {
-      const query = buildBudgetQuery(next);
+      const query = buildBudgetQuery(normalized);
       lastWrittenQueryRef.current = query;
       const nextUrl = `${window.location.pathname}${query}`;
       if (nextUrl !== `${window.location.pathname}${window.location.search}`) {
@@ -98,13 +112,38 @@ export function BudgetPageClient({
 
   const activeRow =
     yearMap.get(activeYear) ?? yearMap.get(data.first_projected_year) ?? data.years[0];
-  const model = useMemo(() => buildYearSankey(activeRow), [activeRow]);
+  const activeActual = actualByYear.get(activeRow.year) ?? null;
+  const activeBasis: BudgetBasis =
+    activeActual && urlState.basis === "actual" ? "actual" : "baseline";
+  const projectionLabel = useMemo(
+    () => projectionBasisLabel(data.source.vintage_label),
+    [data.source.vintage_label],
+  );
+
+  const model = useMemo(
+    () =>
+      activeBasis === "actual" && activeActual
+        ? buildActualSankey(activeRow, activeActual)
+        : buildYearSankey(activeRow),
+    [activeRow, activeActual, activeBasis],
+  );
+
+  const comparison = useMemo(
+    () =>
+      activeBasis === "actual" && activeActual
+        ? buildActualComparison(activeRow, activeActual, data.source.vintage_label)
+        : null,
+    [activeRow, activeActual, activeBasis, data.source.vintage_label],
+  );
 
   const activePreset = urlState.preset ? (presetOverlays[urlState.preset] ?? null) : null;
 
-  const overlay = useMemo(
-    () => computeOverlay(model, activePreset, sankeyUnit),
-    [model, activePreset, sankeyUnit],
+  const overlay: OverlayResult = useMemo(
+    () =>
+      activeBasis === "actual"
+        ? { status: "none" }
+        : computeOverlay(model, activePreset, sankeyUnit),
+    [activeBasis, model, activePreset, sankeyUnit],
   );
 
   const waterfallModel = useMemo(
@@ -123,11 +162,24 @@ export function BudgetPageClient({
       ...urlState,
       fy: clamped,
       view: "sankey",
+      basis: activeActual && actualByYear.has(clamped) ? urlState.basis : null,
     });
   }
 
   function stepYear(delta: number) {
     selectYear(activeYear + delta);
+  }
+
+  function selectBasis(nextBasis: BudgetBasis) {
+    if (!activeActual) return;
+    if (activeBasis === nextBasis && urlState.basis === nextBasis) {
+      return;
+    }
+    commitUrlState({
+      ...urlState,
+      basis: nextBasis,
+      view: "sankey",
+    });
   }
 
   function selectUnit(nextUnit: BudgetUnit, section: BudgetView, currentSectionUnit: BudgetUnit) {
@@ -221,9 +273,45 @@ export function BudgetPageClient({
               Next
             </button>
           </div>
+          {activeActual ? (
+            <div className="budget-basis-row">
+              <span className="budget-basis-label">Basis</span>
+              <div className="seg budget-basis-seg" role="group" aria-label="Budget basis">
+                <button
+                  type="button"
+                  aria-pressed={activeBasis === "baseline"}
+                  onClick={() => selectBasis("baseline")}
+                >
+                  {projectionLabel}
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={activeBasis === "actual"}
+                  onClick={() => selectBasis("actual")}
+                >
+                  {activeActual.label}
+                </button>
+              </div>
+            </div>
+          ) : null}
         </div>
 
-        {overlay.status !== "none" ? (
+        {activeBasis === "actual" && activePreset ? (
+          <div className="budget-overlay" role="status" aria-live="polite">
+            <p className="sentence budget-overlay-text">
+              The overlay for {activePreset.name} is drawn on the {projectionLabel}.
+            </p>
+            <div className="budget-overlay-actions">
+              <button type="button" className="linkish" onClick={() => selectBasis("baseline")}>
+                Switch to {projectionLabel}
+              </button>
+              <Link href={`/explore/${activePreset.id}`}>Open proposal page</Link>
+              <button type="button" className="linkish" onClick={clearPreset}>
+                Clear overlay
+              </button>
+            </div>
+          </div>
+        ) : overlay.status !== "none" ? (
           <div className="budget-overlay" role="status" aria-live="polite">
             <p className="sentence budget-overlay-text">{overlay.message}</p>
             <div className="budget-overlay-actions">
@@ -235,25 +323,43 @@ export function BudgetPageClient({
           </div>
         ) : null}
 
-        <BudgetSankey model={model} unit={sankeyUnit} overlay={overlay} />
+        <BudgetSankey model={model} unit={sankeyUnit} overlay={overlay} comparison={comparison} />
 
-        <div className="budget-notes">
-          <p className="note">
-            {model.isSurplus
-              ? "Shares are percentages of the right-hand total (gross outlays plus the surplus, before subtracting offsetting receipts on the left)."
-              : "Shares are percentages of the right-hand total (gross outlays before subtracting offsetting receipts, which appear on the left)."}
-          </p>
-          <p className="note">
-            Offsetting receipts are mostly Medicare premiums; CBO nets them against mandatory spending. Other mandatory
-            includes health programs other than Medicare and Medicaid.
-            {model.hasRepaymentInflow
-              ? ` In FY${model.year}, net repayments exceeded other mandatory outlays, so that line appears on the left as an inflow.`
-              : ""}
-          </p>
-          <p className="note">
-            Source: {data.source.publisher} ({data.source.vintage_label}). {data.source.gdp_note}
-          </p>
-        </div>
+        {activeBasis === "actual" && activeActual ? (
+          <div className="budget-notes">
+            <p className="note">
+              Shares are percentages of net outlays. Monthly Treasury Statement outlays are reported net of offsetting
+              receipts, so no offsetting receipts node or mandatory and discretionary group brackets appear on this
+              basis.
+            </p>
+            <p className="note">
+              Percent-of-GDP figures divide Treasury actual flows by CBO&apos;s projected nominal GDP for FY
+              {model.year} ({data.source.vintage_label}).
+            </p>
+            <p className="note">
+              Source: {activeActual.source.publisher} (record date {activeActual.source.record_date}). Baseline
+              comparison and GDP: {data.source.publisher} ({data.source.vintage_label}).
+            </p>
+          </div>
+        ) : (
+          <div className="budget-notes">
+            <p className="note">
+              {model.isSurplus
+                ? "Shares are percentages of the right-hand total (gross outlays plus the surplus, before subtracting offsetting receipts on the left)."
+                : "Shares are percentages of the right-hand total (gross outlays before subtracting offsetting receipts, which appear on the left)."}
+            </p>
+            <p className="note">
+              Offsetting receipts are mostly Medicare premiums; CBO nets them against mandatory spending. Other mandatory
+              includes health programs other than Medicare and Medicaid.
+              {model.hasRepaymentInflow
+                ? ` In FY${model.year}, net repayments exceeded other mandatory outlays, so that line appears on the left as an inflow.`
+                : ""}
+            </p>
+            <p className="note">
+              Source: {data.source.publisher} ({data.source.vintage_label}). {data.source.gdp_note}
+            </p>
+          </div>
+        )}
       </section>
 
       <section id="debt" className="chart budget-section" aria-labelledby="budget-waterfall-heading">

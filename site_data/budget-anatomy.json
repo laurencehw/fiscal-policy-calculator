@@ -2515,5 +2515,43 @@
       "debt_held_by_public_end": 56152.391,
       "other_means_of_financing": -66.219
     }
+  ],
+  "actuals": [
+    {
+      "year": 2026,
+      "label": "Actual (Treasury, September 2026 MTS)",
+      "source": {
+        "publisher": "U.S. Treasury, Monthly Treasury Statement",
+        "record_date": "2026-09-30",
+        "files": [
+          "sources/actuals/mts_table_1_2026-09-30.json",
+          "sources/actuals/mts_table_4_2026-09-30.json",
+          "sources/actuals/mts_table_9_2026-09-30.json"
+        ]
+      },
+      "revenue": {
+        "individual_income": 2845.527,
+        "payroll": 1811.795,
+        "corporate_income": 381.415,
+        "customs": 173.219,
+        "other": 191.372,
+        "total": 5403.327
+      },
+      "customs_gross": 317.804,
+      "customs_refunds": 144.586,
+      "customs_refunds_prior_year": 7.492,
+      "outlays": {
+        "social_security_function": 1667.097,
+        "net_interest_function": 1051.754,
+        "total": 7395.8
+      },
+      "deficit": 1992.473,
+      "cbo_review": {
+        "title": "Monthly Budget Review: Summary for Fiscal Year 2026",
+        "date": "November 9, 2026",
+        "url": "https://www.cbo.gov/publication/61986",
+        "revenue_reason": "smaller-than-expected customs duties, which were partially offset by larger receipts from individual income taxes"
+      }
+    }
   ]
 }
