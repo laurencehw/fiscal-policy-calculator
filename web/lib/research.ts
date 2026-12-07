@@ -1,14 +1,16 @@
-// The research layer: frozen snapshots of the scored figures (written by
-// scripts/site_snapshots.py into site_data/snapshots/) and the read-only JSON
-// API under /api/v1 that serves them. Everything the API returns comes from a
-// snapshot file, so "the current figures" are simply the newest snapshot and a
-// researcher who saved an old link can always get the same numbers back.
+// The research layer: frozen snapshots of the site's exported figures (written
+// by scripts/site_snapshots.py into site_data/snapshots/ whenever anything a
+// snapshot holds changes) and the read-only JSON API under /api/v1 that serves
+// them. Everything the API returns comes from a snapshot file, so "the current
+// figures" are simply the newest snapshot and a researcher who saved an old
+// link can always get the same numbers back.
 
 export const API_VERSION = "v1";
 export const API_BASE = `/api/${API_VERSION}`;
 
 export type SnapshotIndexEntry = {
   id: string;
+  schema: string | null;
   scores_date: string;
   scores_fingerprint: string;
   file: string;
@@ -24,7 +26,7 @@ export type SnapshotIndexEntry = {
 export type SnapshotIndex = { note: string; snapshots: SnapshotIndexEntry[] };
 
 export const INDEX_NOTE =
-  "One frozen snapshot per scores fingerprint, oldest first. A snapshot is never rewritten, and each records the sha256 of the one before it. Where one scores date has several snapshots, the last is what the site showed at the end of that day.";
+  "One frozen snapshot whenever anything a snapshot holds changes, oldest first. A snapshot is never rewritten, each records the sha256 of the one before it, and each new one names the commit that produced it. Where one scores date has several snapshots, the last is what the site showed at the end of that day.";
 
 /**
  * Oldest first: by scores date, then by each snapshot's previous_snapshot_id
@@ -92,6 +94,7 @@ export type Snapshot = {
   repository: string;
   license: string;
   source_commit?: string;
+  source_tree_dirty?: boolean;
   previous_snapshot_id?: string;
   previous_sha256?: string | null;
   presets: SnapshotPreset[];
@@ -160,6 +163,7 @@ export function provenance(snapshot: Snapshot, site: string) {
     snapshot_id: snapshot.id,
     scores_date: snapshot.scores_date,
     source_commit: snapshot.source_commit ?? null,
+    source_tree_dirty: snapshot.source_tree_dirty ?? false,
     scores_fingerprint: snapshot.scores_fingerprint,
     snapshot_url: `${site}${API_BASE}/snapshots/${snapshot.id}`,
     documentation: `${site}/data`,

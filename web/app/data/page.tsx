@@ -50,18 +50,18 @@ export default function DataPage() {
       <section className="reading" aria-labelledby="snapshots-head">
         <h2 id="snapshots-head">Frozen snapshots</h2>
         <p>
-          I re-run every preset each night. When a scored figure moves by $0.1 billion or more, the export writes a
-          snapshot: each preset&apos;s conventional and dynamic ten-year figures and their year-by-year paths, the
-          published score each is checked against, Build&apos;s list prices and the validation tiers. A snapshot is never
-          rewritten, and each one records the sha256 of the one before it, so a number you quote from one can be checked
-          by anyone later.
+          I re-run every preset each night. When anything a snapshot holds changes (a scored figure, a year-by-year path,
+          the published score a preset is checked against, an error band, Build&apos;s list prices or a validation
+          tier), the export writes a new snapshot. A snapshot is never rewritten, each one records the sha256 of the one
+          before it, and each new one names the commit of the code that produced it, so a number you quote from one can
+          be checked by anyone later.
         </p>
         <p>
-          A snapshot is named by its scores date and a fingerprint of the figures, for example <code>{example}</code>.
+          A snapshot is named by its scores date and a fingerprint of its content, for example <code>{example}</code>.
           The scores date is the <code>v=</code> date that every share link and citation on the site carries, so a link
-          someone sent you can be matched to its snapshot. When the figures moved more than once in a day, the date alone
-          gives the last snapshot of that day. The snapshots before 19 November 2026 were rebuilt from the exports in the
-          repository&apos;s history, and each names the commit it came from.
+          someone sent you can be matched to its snapshot. When the snapshot content changed more than once in a day,
+          the date alone gives the last snapshot of that day. The snapshots before 19 November 2026 were rebuilt from
+          the exports in the repository&apos;s history, and each names the commit it came from.
         </p>
         {rows.length ? (
           <div className="tablewrap">
@@ -72,6 +72,7 @@ export default function DataPage() {
                   <th scope="col">Scores date</th>
                   <th scope="col">Snapshot</th>
                   <th scope="col">Presets</th>
+                  <th scope="col">Commit</th>
                   <th scope="col">sha256</th>
                 </tr>
               </thead>
@@ -83,6 +84,15 @@ export default function DataPage() {
                       <a href={`${API_BASE}/snapshots/${entry.id}`}>{entry.id}</a>
                     </td>
                     <td>{entry.presets}</td>
+                    <td>
+                      {entry.source_commit ? (
+                        <a href={`${REPO_URL}/commit/${entry.source_commit}`}>
+                          <code title={entry.source_commit}>{entry.source_commit.slice(0, 7)}</code>
+                        </a>
+                      ) : (
+                        <span style={{ color: "var(--muted)" }}>not recorded</span>
+                      )}
+                    </td>
                     <td>
                       <code title={entry.sha256}>{entry.sha256.slice(0, 12)}…</code>
                     </td>
@@ -167,8 +177,10 @@ years <- one$conventional$year_by_year`}</code>
           Build&apos;s calculator total, shown beside that sum, is built from the presets&apos; own figures.
         </p>
         <p>
-          The fingerprint covers each preset&apos;s two ten-year figures, Build&apos;s list prices and the baseline
-          vintage. The year-by-year paths, published scores, labels and validation tiers in a snapshot are recorded as
+          The fingerprint covers everything in the snapshot apart from its id, dates, notes, commit and chain fields.
+          Numbers are compared at six significant figures, so floating-point noise does not write a new file, but a
+          $0.1 billion move in any figure does. Snapshots written before 7 December 2026 used a narrower fingerprint (the
+          ten-year figures, Build&apos;s list prices and the baseline vintage), so their other fields were recorded as
           they stood when that fingerprint was first exported.
         </p>
       </section>

@@ -54,6 +54,9 @@ def test_a_snapshot_is_written_once_and_never_rewritten(tmp_path: Path):
 def test_a_snapshot_holds_the_exported_figures(tmp_path: Path):
     site = _export_copy(tmp_path)
     snapshot = site_snapshots.snapshot_payload(site)
+    assert snapshot["schema"] == site_snapshots.SNAPSHOT_SCHEMA
+    assert snapshot["scores_fingerprint"] == site_snapshots.fingerprint_of(snapshot)
+    assert snapshot["id"] == f"{snapshot['scores_date']}-{snapshot['scores_fingerprint']}"
     index = json.loads((site / "presets" / "index.json").read_text(encoding="utf-8"))["presets"]
     assert [row["id"] for row in snapshot["presets"]] == [row["id"] for row in index]
     for row in snapshot["presets"]:
@@ -160,3 +163,96 @@ def test_gitattributes_pins_snapshots_to_lf():
     assert any(
         rule.startswith("site_data/snapshots/") and "eol=lf" in rule.split()[1:] for rule in rules
     )
+
+
+def test_content_fingerprint_ignores_float_noise_and_moves_on_real_changes():
+    base = {"figure": 1361.6, "factor": 0.739, "label": "out_of_sample", "zero": 0.0, "count": 44}
+    fp = site_snapshots.content_fingerprint(base)
+    assert len(fp) == 12
+    # Float noise does not move the hash; -0.0 and tiny noise around 0 hash like 0.0.
+    noisy = {**base, "figure": 1361.6 + 1e-9, "factor": 0.739 + 1e-9, "zero": -0.0}
+    assert site_snapshots.content_fingerprint(noisy) == fp
+    assert site_snapshots.content_fingerprint({**base, "zero": 1e-6}) == fp
+    # Real moves change the hash: $0.1B on a figure, 0.001 on a small factor, or a string change.
+    assert site_snapshots.content_fingerprint({**base, "figure": 1361.7}) != fp
+    assert site_snapshots.content_fingerprint({**base, "factor": 0.740}) != fp
+    assert site_snapshots.content_fingerprint({**base, "label": "calibrated"}) != fp
+
+
+def test_any_snapshot_content_change_moves_the_id_but_tracker_does_not(tmp_path: Path):
+    base_site = _export_copy(tmp_path / "base")
+    base_id = site_snapshots.snapshot_payload(base_site)["id"]
+
+    # Changing validation/evidence.json moves the id.
+    ev_site = _export_copy(tmp_path / "ev")
+    ev_path = ev_site / "validation" / "evidence.json"
+    ev = json.loads(ev_path.read_text(encoding="utf-8"))
+    ev["out_of_sample"]["mean_abs_error"] += 0.1
+    ev_path.write_text(json.dumps(ev), encoding="utf-8")
+    assert site_snapshots.snapshot_payload(ev_site)["id"] != base_id
+
+    # Changing one preset's conventional.credibility field moves the id.
+    cred_site = _export_copy(tmp_path / "cred")
+    first_preset = json.loads((cred_site / "presets" / "index.json").read_text(encoding="utf-8"))[
+        "presets"
+    ][0]["id"]
+    preset_path = cred_site / "presets" / f"{first_preset}.json"
+    preset_data = json.loads(preset_path.read_text(encoding="utf-8"))
+    preset_data["conventional"]["credibility"]["no_band_reason"] = "changed reason"
+    preset_path.write_text(json.dumps(preset_data), encoding="utf-8")
+    assert site_snapshots.snapshot_payload(cred_site)["id"] != base_id
+
+    # Changing one year_by_year value moves the id.
+    yby_site = _export_copy(tmp_path / "yby")
+    yby_path = yby_site / "presets" / f"{first_preset}.json"
+    yby_data = json.loads(yby_path.read_text(encoding="utf-8"))
+    yby_data["conventional"]["year_by_year"][0]["final_effect"] += 1.0
+    yby_path.write_text(json.dumps(yby_data), encoding="utf-8")
+    assert site_snapshots.snapshot_payload(yby_site)["id"] != base_id
+
+    # Changing tracker/ or manifest fields outside snapshot content does not move the id.
+    tr_site = _export_copy(tmp_path / "tracker")
+    (tr_site / "tracker").mkdir()
+    (tr_site / "tracker" / "index.json").write_text('{"bills": 99999}', encoding="utf-8")
+    manifest_path = tr_site / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["tracker_last_update"] = "2099-01-01T00:00:00Z"
+    manifest["scores_fingerprint"] = "000000000000"
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    assert site_snapshots.snapshot_payload(tr_site)["id"] == base_id
+
+
+def test_v2_snapshot_content_edit_fails_verify(tmp_path: Path):
+    site = _export_copy(tmp_path)
+    entry = site_snapshots.write_snapshot(site)
+    assert entry is not None
+    assert entry["schema"] == site_snapshots.SNAPSHOT_SCHEMA
+    assert site_snapshots.verify(site) == []
+    path = site / "snapshots" / entry["file"]
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload["validation"]["out_of_sample"]["mean_abs_error"] += 0.5
+    path.write_text(site_snapshots._text(payload), encoding="utf-8", newline="\n")
+    problems = site_snapshots.verify(site)
+    assert problems == [f"{entry['file']}: its content does not match its fingerprint"]
+
+
+def test_source_commit_and_dirty_flag_do_not_change_snapshot_id(tmp_path: Path):
+    site = _export_copy(tmp_path)
+    sha = "a" * 40
+    plain = site_snapshots.snapshot_payload(site)
+    clean = site_snapshots.snapshot_payload(site, source_commit=sha, source_tree_dirty=False)
+    dirty = site_snapshots.snapshot_payload(site, source_commit=sha, source_tree_dirty=True)
+    assert plain["id"] == clean["id"] == dirty["id"]
+    assert "source_commit" not in plain and "source_tree_dirty" not in plain
+    assert clean["source_commit"] == sha and "source_tree_dirty" not in clean
+    assert dirty["source_commit"] == sha and dirty["source_tree_dirty"] is True
+    assert site_snapshots.fingerprint_of(plain) == plain["scores_fingerprint"]
+    assert site_snapshots.fingerprint_of(dirty) == dirty["scores_fingerprint"]
+
+    entry = site_snapshots.write_snapshot(site, source_commit=sha, source_tree_dirty=True)
+    assert entry is not None
+    assert entry["source_commit"] == sha
+    written = json.loads((site / "snapshots" / entry["file"]).read_text(encoding="utf-8"))
+    assert written["source_commit"] == sha
+    assert written["source_tree_dirty"] is True
+    assert site_snapshots.verify(site) == []

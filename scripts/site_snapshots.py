@@ -17,11 +17,11 @@ function can rebuild a snapshot from an old export in git history):
 - Build's list prices;
 - the validation tiers the Methods page quotes.
 
-The scores fingerprint covers the conventional and dynamic ten-year preset
-figures, Build's list prices and the baseline vintages, rounded to $0.1B.
-Everything else in a snapshot (year-by-year paths, published comparison scores,
-labels, validation tiers) is recorded as it stood when that fingerprint was
-first exported.
+From schema v2, the scores fingerprint covers everything in the file except its
+id, dates, notes, the commit and the chain fields, with floats rounded to six
+significant figures. Schema v1 snapshots (written before this change) used a
+fingerprint over the ten-year figures, Build's list prices and the baseline
+vintages only; those files are never rewritten and keep their v1 schema.
 
 Usage:
     python scripts/site_snapshots.py                       # snapshot site_data/ if new
@@ -29,6 +29,10 @@ Usage:
     python scripts/site_snapshots.py --list                # every snapshot, oldest first
     python scripts/site_snapshots.py --from OLD_EXPORT \\
         --source-commit SHA --previous ID                  # backfill from an old export
+
+When backfilling with ``--from``, any ``scores_fingerprint`` in the old export's
+manifest is ignored: the snapshot is named by its content fingerprint and its
+manifest's ``scores_date``.
 """
 
 from __future__ import annotations
@@ -44,16 +48,34 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SITE_DATA = ROOT / "site_data"
 SNAPSHOT_DIR = "snapshots"
-SNAPSHOT_SCHEMA = "fiscal-policy-calculator/snapshot/v1"
+SNAPSHOT_SCHEMA = "fiscal-policy-calculator/snapshot/v2"
 REPOSITORY = "https://github.com/laurencehw/fiscal-policy-calculator"
 #: Billions to four decimals is $0.1M, finer than any figure the site prints.
 DECIMALS = 4
 
+#: Payload keys that carry identity, provenance or notes rather than content.
+IDENTITY_KEYS: frozenset[str] = frozenset(
+    {
+        "schema",
+        "id",
+        "scores_date",
+        "scores_fingerprint",
+        "fingerprint_covers",
+        "repository",
+        "license",
+        "source_commit",
+        "source_tree_dirty",
+        "previous_snapshot_id",
+        "previous_sha256",
+    }
+)
+
 COVERED_NOTE = (
-    "The scores fingerprint covers each preset's conventional and dynamic ten-year "
-    "figures, Build's list prices and the baseline vintages, rounded to $0.1B. The "
-    "rest of this file (year-by-year paths, published comparison scores, labels, "
-    "validation tiers) is recorded as it stood when the fingerprint was first exported."
+    "From schema v2, the scores fingerprint covers everything in this file except "
+    "its id, dates, notes, source commit and chain fields, with floats rounded to "
+    "six significant figures. Snapshots written under schema v1 used a narrower "
+    "fingerprint covering only the ten-year preset figures, Build's list prices "
+    "and the baseline vintages."
 )
 
 
@@ -182,38 +204,88 @@ def _validation(site_data: Path) -> dict[str, Any] | None:
     return {key: evidence[key] for key in keep if key in evidence}
 
 
-def snapshot_id(manifest: dict[str, Any]) -> str:
-    return f"{manifest['scores_date']}-{manifest['scores_fingerprint']}"
-
-
-def snapshot_payload(site_data: Path, *, source_commit: str | None = None) -> dict[str, Any]:
-    """The snapshot of the export in ``site_data``, built from its files alone."""
+def snapshot_content(site_data: Path) -> dict[str, Any]:
+    """The content a snapshot freezes, read from the exported files in ``site_data``."""
     manifest = _read(site_data / "manifest.json")
-    if not manifest.get("scores_date") or not manifest.get("scores_fingerprint"):
-        raise ValueError(f"{site_data}/manifest.json has no scores_date/scores_fingerprint")
     index = _read(site_data / "presets" / "index.json")["presets"]
     presets = [_preset(info, _read(site_data / "presets" / f"{info['id']}.json")) for info in index]
     catalog_path = site_data / "build-catalog.json"
     catalog = [_build_row(row) for row in _read(catalog_path)] if catalog_path.exists() else []
-    payload: dict[str, Any] = {
-        "schema": SNAPSHOT_SCHEMA,
-        "id": snapshot_id(manifest),
-        "scores_date": manifest["scores_date"],
-        "scores_fingerprint": manifest["scores_fingerprint"],
+    return {
         "export_schema_version": manifest.get("schema_version"),
         "baseline_vintages": manifest.get("baseline_vintages", []),
         "budget_windows": manifest.get("budget_windows", []),
         "sign_convention": manifest.get("sign_convention"),
         "units": "Billions of nominal dollars.",
-        "fingerprint_covers": COVERED_NOTE,
-        "repository": REPOSITORY,
-        "license": "Data CC BY 4.0; code MIT (see the repository)",
         "presets": presets,
         "build_catalog": catalog,
         "validation": _validation(site_data),
     }
+
+
+def _stable(value: Any) -> Any:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, float):
+        return 0.0 if abs(value) < 5e-5 else float(f"{value:.6g}") + 0.0
+    if isinstance(value, dict):
+        return {k: _stable(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_stable(v) for v in value]
+    return value
+
+
+def content_fingerprint(content: dict[str, Any]) -> str:
+    """First 12 hex characters of the SHA-256 of ``content`` as canonical JSON.
+
+    Floats are rounded to six significant figures (with values below 5e-5
+    clamped to 0.0) so floating-point noise does not change the hash. Six
+    significant figures keeps $0.1B resolution on any figure below $100,000B
+    and also resolves small non-dollar values (a 0.739 factor, a 0.12 percent
+    GDP effect, a 10.5 percent error), which rounding to one decimal would not.
+    """
+    text = json.dumps(
+        _stable(content),
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+        allow_nan=False,
+    )
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+
+
+def fingerprint_of(payload: dict[str, Any]) -> str:
+    """Content fingerprint recomputed from a full snapshot payload."""
+    return content_fingerprint({k: v for k, v in payload.items() if k not in IDENTITY_KEYS})
+
+
+def snapshot_payload(
+    site_data: Path,
+    *,
+    source_commit: str | None = None,
+    source_tree_dirty: bool = False,
+) -> dict[str, Any]:
+    """The snapshot of the export in ``site_data``, built from its files alone."""
+    manifest = _read(site_data / "manifest.json")
+    scores_date = manifest.get("scores_date")
+    if not scores_date:
+        raise ValueError(f"{site_data}/manifest.json has no scores_date")
+    content = snapshot_content(site_data)
+    fingerprint = content_fingerprint(content)
+    payload: dict[str, Any] = {
+        "schema": SNAPSHOT_SCHEMA,
+        "id": f"{scores_date}-{fingerprint}",
+        "scores_date": scores_date,
+        "scores_fingerprint": fingerprint,
+        "fingerprint_covers": COVERED_NOTE,
+        "repository": REPOSITORY,
+        "license": "Data CC BY 4.0; code MIT (see the repository)",
+        **content,
+    }
     if source_commit:
         payload["source_commit"] = source_commit
+    if source_tree_dirty:
+        payload["source_tree_dirty"] = True
     return payload
 
 
@@ -249,6 +321,7 @@ def index_entries(snapshot_dir: Path) -> list[dict[str, Any]]:
         payload = _read(path)
         entries[payload["id"]] = {
             "id": payload["id"],
+            "schema": payload.get("schema"),
             "scores_date": payload["scores_date"],
             "scores_fingerprint": payload["scores_fingerprint"],
             "file": path.name,
@@ -278,6 +351,7 @@ def write_snapshot(
     *,
     source: Path | None = None,
     source_commit: str | None = None,
+    source_tree_dirty: bool = False,
     previous_id: str | None = None,
 ) -> dict[str, Any] | None:
     """Add the snapshot of ``source`` (default ``site_data``) under ``site_data/snapshots``.
@@ -290,7 +364,11 @@ def write_snapshot(
     same figures. Raises ``SnapshotConflict`` rather than rewrite one.
     """
     snapshot_dir = site_data / SNAPSHOT_DIR
-    payload = snapshot_payload(source or site_data, source_commit=source_commit)
+    payload = snapshot_payload(
+        source or site_data,
+        source_commit=source_commit,
+        source_tree_dirty=source_tree_dirty,
+    )
     path = snapshot_dir / f"{payload['id']}.json"
     if path.exists():
         existing = _read(path)
@@ -322,6 +400,11 @@ def verify(site_data: Path) -> list[str]:
             problems.append(f"{entry['file']}: its id does not match its date and fingerprint")
         if entry["file"] != f"{entry['id']}.json":
             problems.append(f"{entry['file']}: file name differs from its id {entry['id']}")
+        if (
+            payload.get("schema") == SNAPSHOT_SCHEMA
+            and fingerprint_of(payload) != payload.get("scores_fingerprint")
+        ):
+            problems.append(f"{entry['file']}: its content does not match its fingerprint")
         parent_id = entry.get("previous_snapshot_id")
         if parent_id:
             parent = entries.get(parent_id)
