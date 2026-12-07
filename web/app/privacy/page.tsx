@@ -15,7 +15,7 @@ export default function Privacy() {
     <>
       <header>
         <span className="eyebrow">Privacy</span>
-        <h1>Privacy</h1>
+        <h1>What this site records</h1>
         <p className="lede">
           Questions on Ask go to Anthropic and are not stored here. Write to{" "}
           <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> about this policy.

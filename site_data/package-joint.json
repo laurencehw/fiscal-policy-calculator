@@ -24,6 +24,9 @@
     "carbon-tax-50": [
       "carbon_tax"
     ],
+    "chained-cpi-mandatory": [
+      "social_security_benefits"
+    ],
     "charitable-deduction-cap": [
       "salt_itemization"
     ],
@@ -38,6 +41,9 @@
     ],
     "ctc-extension": [
       "refundable_credit"
+    ],
+    "defense-budget-cut": [
+      "defense"
     ],
     "drug-negotiation-expand": [
       "drug_pricing"
@@ -71,6 +77,9 @@
     "insulin-cap-universal": [
       "drug_pricing"
     ],
+    "international-affairs-funding": [
+      "nondefense_discretionary"
+    ],
     "international-package": [
       "corporate",
       "international"
@@ -84,11 +93,23 @@
     "irs-enforcement-ira": [
       "enforcement"
     ],
+    "medicare-advantage-benchmarks": [
+      "medicare"
+    ],
+    "medicare-part-b-premiums": [
+      "medicare"
+    ],
     "mortgage-deduction-eliminate": [
       "salt_itemization"
     ],
+    "national-service-funding": [
+      "nondefense_discretionary"
+    ],
     "niit-expand": [
       "payroll"
+    ],
+    "nondefense-discretionary-cut": [
+      "nondefense_discretionary"
     ],
     "overtime-deduction-permanent": [
       "pl119_21_deductions"
@@ -109,6 +130,9 @@
     "senior-deduction-permanent": [
       "pl119_21_deductions"
     ],
+    "social-security-retirement-age": [
+      "social_security_benefits"
+    ],
     "ss-cap-90pct": [
       "payroll"
     ],
@@ -117,6 +141,9 @@
     ],
     "ss-donut-250k": [
       "payroll"
+    ],
+    "state-local-grants": [
+      "nondefense_discretionary"
     ],
     "step-up-basis-eliminate": [
       "capital_gains",
@@ -161,6 +188,9 @@
     ],
     "top-rate-39-6": [
       "ordinary_rate"
+    ],
+    "va-disability-means-test": [
+      "veterans"
     ]
   },
   "channel_labels": {
@@ -180,7 +210,12 @@
     "enforcement": "IRS enforcement",
     "drug_pricing": "drug pricing",
     "climate_credits": "clean-energy credits",
-    "carbon_tax": "the carbon tax"
+    "carbon_tax": "the carbon tax",
+    "medicare": "Medicare",
+    "social_security_benefits": "Social Security benefits",
+    "veterans": "veterans' benefits",
+    "defense": "the defense budget",
+    "nondefense_discretionary": "nondefense discretionary spending"
   },
   "measurable": [
     "eitc-childless-expansion",

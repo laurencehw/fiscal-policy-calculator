@@ -82,3 +82,16 @@ test("capital gains is a kind with a threshold and no ETI", () => {
   assert.equal(body.rate_change, 0.02);
 });
 
+
+test("a capital-gains realization elasticity round-trips the link and reaches the engine", async () => {
+  const { fromQuery, toQuery, validate, engineRequest } = await import("./tailor");
+  const { input } = fromQuery(new URLSearchParams("type=capital_gains&rate=9.2&who=top1m&cge=0.3&run=1"));
+  assert.equal(input.cge, 0.3);
+  assert.match(toQuery(input), /cge=0\.3/);
+  assert.equal(engineRequest(input).realization_elasticity, 0.3);
+  // The base value is not written into the link or the request, and other kinds drop it.
+  assert.equal(fromQuery(new URLSearchParams("type=capital_gains&cge=0.72")).input.cge, undefined);
+  assert.equal(fromQuery(new URLSearchParams("type=income&cge=0.3")).input.cge, undefined);
+  assert.equal("realization_elasticity" in engineRequest(fromQuery(new URLSearchParams("type=income")).input), false);
+  assert.equal(typeof validate({ kind: "capital_gains", rate: 1, who: 0, duration: 10, cge: 3 }), "string");
+});

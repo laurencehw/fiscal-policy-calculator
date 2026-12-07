@@ -1,0 +1,12 @@
+# Published ten-year conventional scores of one reform by more than one house.
+# Read by fiscal_model/ui/estimator_ranges.py:house_estimates_for and drawn as
+# the "Among other estimates" strip on /explore. A row enters only when its
+# figure was read off the named document's own table; every row states its
+# window and scope, because houses rarely share both. Sign: deficit impact,
+# so a negative figure reduces the deficit.
+# Fetched 2026-12-07 unless the note says the repository already carried it.
+policy_id,estimator,document,url,window,value_billions,note
+tcja_full_extension,CBO,"CBO, Budgetary Outcomes Under Alternative Assumptions About Spending and Revenues (May 2024), publication 60271",https://www.cbo.gov/publication/60271,FY2025-2034,4600.0,"The repository's TCJA module is fitted to this figure, so the model sits on it by construction."
+tcja_full_extension,Penn Wharton Budget Model,"PWBM, The Budgetary and Economic Effects of Permanently Extending the 2017 TCJA's Expiring Provisions (22 May 2024), Table 1, individual subtotal",https://budgetmodel.wharton.upenn.edu/p/2024-05-22-tcja-extenders/,2025-2034,3388.0,"Individual and estate provisions only; PWBM's $4,011B total adds $623B of business provisions the module does not extend."
+trump_universal_10,Tax Foundation,"Tax Foundation Fiscal Fact 861 (April 2025), Table 3, conventional",https://taxfoundation.org/wp-content/uploads/2025/04/FF861.pdf,2025-2034,-2171.1,"Already the scorecard target for this preset."
+trump_universal_10,Committee for a Responsible Federal Budget,"CRFB, Options to Raise Tariff Revenue (17 December 2024), conventional column",https://www.crfb.org/blogs/options-raise-tariff-revenue,FY2026-2035,-1800.0,"CRFB rounds to the nearest $100B and says the figure would be about 15% lower on FY2025-2034. Its table also prices this tariff before the 2025 tariffs were enacted."

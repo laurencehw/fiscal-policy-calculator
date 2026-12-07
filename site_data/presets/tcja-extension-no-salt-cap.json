@@ -133,9 +133,7 @@
       "own_row_window": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "No pre-registered out-of-sample row scores a policy of this class, so this model's accuracy on one has not been measured.",
-        "This scenario is illustrative rather than matched to a single official score."
+        "No agency has scored a TCJA extension with the SALT cap removed as one package. The reference figure is the calculator's own decomposition of the full-extension score, not a published estimate."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores a bundle of rates, brackets, the standard deduction, the CTC, the AMT and QBI together. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },
@@ -274,9 +272,7 @@
       "own_row_window": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "No pre-registered out-of-sample row scores a policy of this class, so this model's accuracy on one has not been measured.",
-        "This scenario is illustrative rather than matched to a single official score."
+        "No agency has scored a TCJA extension with the SALT cap removed as one package. The reference figure is the calculator's own decomposition of the full-extension score, not a published estimate."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores a bundle of rates, brackets, the standard deduction, the CTC, the AMT and QBI together. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },

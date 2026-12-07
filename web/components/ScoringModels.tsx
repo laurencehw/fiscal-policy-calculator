@@ -2,6 +2,20 @@
 import { money } from "@/lib/format";
 import type { ModelsView } from "@/lib/types";
 
+/**
+ * Display names for the pilot backends. The engine calls the second one "TPC-Microsim Pilot", but it is a
+ * single-year static microsimulation multiplied across the window, with no behavioral response; borrowing the
+ * Tax Policy Center's name overstated it (6 Dec 2026 review, finding 2.2).
+ */
+const DISPLAY: Record<string, string> = {
+  "TPC-Microsim Pilot": "Static microsimulation (pilot)",
+  "CBO-Style": "This calculator (CBO-style)",
+};
+
+export function modelName(name: string): string {
+  return DISPLAY[name] ?? name;
+}
+
 export function ScoringModels({ view }: { view: ModelsView }) {
   return (
     <>
@@ -17,7 +31,7 @@ export function ScoringModels({ view }: { view: ModelsView }) {
           <tbody>
             {view.results.map((r) => (
               <tr key={r.model}>
-                <td>{r.model}</td>
+                <td>{modelName(r.model)}</td>
                 <td className="num">{money(r.ten_year_billions)}</td>
                 <td>
                   {r.methodology}
@@ -27,7 +41,7 @@ export function ScoringModels({ view }: { view: ModelsView }) {
             ))}
             {view.skipped.map((s) => (
               <tr key={s.model}>
-                <td>{s.model}</td>
+                <td>{modelName(s.model)}</td>
                 <td className="num">{s.kind === "not_representable" ? "Cannot score this" : "Did not run"}</td>
                 <td>{s.reason}</td>
               </tr>
@@ -41,8 +55,10 @@ export function ScoringModels({ view }: { view: ModelsView }) {
         </p>
       ))}
       <p className="note">
-        CBO-Style is the model behind the headline above. The TPC-style microsimulation is a pilot. Where the two disagree, the gap
-        gives a sense of how much the answer depends on method, although it is not an official range.
+        The CBO-style model is the one behind the headline above. The static microsimulation is a pilot: it scores one
+        year on household survey data with no behavioral response and multiplies it across the window, so it is not
+        the Tax Policy Center&apos;s model and it runs larger than the headline on tax rises. Where the two disagree, the
+        gap gives a sense of how much the answer depends on method, although it is not an official range.
       </p>
     </>
   );

@@ -168,6 +168,6 @@ export function interactionNotes(rows: BuildRow[], selected: string[], joint: Pa
   if (shared.length) {
     notes.push(`These act on the same part of the tax code and have no joint model, so their sum is not a joint score: ${listPairs(shared)}.`);
   }
-  if (unmodelled) notes.push(shared.length ? "Other interactions are not modelled." : "Interactions between these policies are not modelled.");
+  if (unmodelled) notes.push(shared.length ? "Other interactions are not modeled." : "Interactions between these policies are not modeled.");
   return notes;
 }

@@ -12,6 +12,9 @@ import { matchingPreset } from "@/lib/adjust";
 import { withVersion } from "@/lib/share";
 import { frozenFrom, frozenQuery, frozenRefusal, type Frozen } from "@/lib/frozen";
 import {
+  CGE_MAX,
+  CGE_MIN,
+  DEFAULT_CGE,
   DEFAULT_ETI,
   DEFAULT_INPUT,
   ETI_MAX,
@@ -37,6 +40,19 @@ export type PresetMatch = {
 
 /** One-tap rate changes, in percentage points. */
 const RATE_PICKS = [-2, -1, 1, 2, 5];
+
+/**
+ * One-tap realization elasticities for capital gains. 0.72 is the module's frozen
+ * persistent response; lower values are where most published scorers sit for large
+ * increases at the top (the sealed Tax Foundation row on the Methods page), higher
+ * values put the revenue peak below today's rate.
+ */
+const CGE_PICKS: { value: number; label: string }[] = [
+  { value: 0.3, label: "0.30" },
+  { value: 0.5, label: "0.50" },
+  { value: 0.72, label: "0.72 (base)" },
+  { value: 1.0, label: "1.00" },
+];
 
 /** One-tap ETI sensitivity presets (0 = static, 0.25 = Saez/CBO baseline). */
 const ETI_PICKS: { value: number; label: string }[] = [
@@ -155,6 +171,7 @@ export function Tailor({
       if (next.kind === "corporate") next.who = 0;
       else if (patch.kind && patch.kind !== "corporate" && cur.kind === "corporate") next.who = DEFAULT_INPUT.who;
       if (next.kind !== "income") delete next.eti;
+      if (next.kind !== "capital_gains") delete next.cge;
       return next;
     });
 
@@ -281,6 +298,46 @@ export function Tailor({
                 </div>
               </div>
             ) : null}
+            {input.kind === "capital_gains" ? (
+              <div className="field">
+                <label className="field">
+                  <span>Realization elasticity</span>
+                  <input
+                    type="number"
+                    min={CGE_MIN}
+                    max={CGE_MAX}
+                    step={0.05}
+                    value={input.cge ?? DEFAULT_CGE}
+                    onChange={(e) => {
+                      const v = Number(e.target.value);
+                      if (!Number.isFinite(v)) return;
+                      const clamped = Math.max(CGE_MIN, Math.min(CGE_MAX, Math.round(v * 100) / 100));
+                      set({ cge: Math.abs(clamped - DEFAULT_CGE) > 1e-6 ? clamped : undefined });
+                    }}
+                  />
+                </label>
+                <div className="chips" role="group" aria-label="Common realization elasticities">
+                  {CGE_PICKS.map((p) => {
+                    const active = Math.abs((input.cge ?? DEFAULT_CGE) - p.value) < 1e-6;
+                    return (
+                      <button
+                        key={p.value}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => set({ cge: Math.abs(p.value - DEFAULT_CGE) > 1e-6 ? p.value : undefined })}
+                      >
+                        {p.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="note">
+                  How strongly people time their sales of assets to the tax rate. At the base 0.72, revenue peaks near
+                  a 31% rate, so a large increase at the top raises little; most published scores of such increases
+                  imply a weaker response. The one-year timing response is scaled with it.
+                </p>
+              </div>
+            ) : null}
           </div>
           <div className="tailorgo">
             <button type="submit" disabled={state.status === "scoring" || input.rate === 0}>
@@ -292,7 +349,11 @@ export function Tailor({
               ) : (
                 <>
                   Scores <b>{describe(input)}</b>, for {input.duration} year{input.duration === 1 ? "" : "s"}
-                  {input.kind === "income" && input.eti !== undefined ? ` (ETI ${input.eti.toFixed(2)})` : ""}.
+                  {input.kind === "income" && input.eti !== undefined ? ` (ETI ${input.eti.toFixed(2)})` : ""}
+                  {input.kind === "capital_gains" && input.cge !== undefined
+                    ? ` (realization elasticity ${input.cge.toFixed(2)})`
+                    : ""}
+                  .
                 </>
               )}
             </p>

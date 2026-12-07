@@ -133,9 +133,8 @@
       "own_row_window": "FY2017-2026",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "Reclassified rather than retuned: the module's behavioural magnitude for a charitable benefit-rate ceiling was an unsourced 0.40, and this annual had been chosen so that static x 1.40 lands on -$200.0B.",
-        "The -$200B target is itself `secondhand` and sits in EXAMINED_NOT_REVISED: the 28% limitation it points at is a real Green Book proposal with a real score, but that proposal limits the value of ALL itemized deductions plus several exclusions, so its $645,538M is not a charitable-only cap. The residual is therefore a distance from an unsourced figure rather than a measurement against a document."
+        "The reference figure is a secondhand number. Treasury's published 28% limit applies to all itemised deductions, not charitable gifts alone, so it is not a score of this policy.",
+        "Giving responds to the cap through one price elasticity (0.5, from CRS)."
       ],
       "caption": "Out-of-sample accuracy, tax expenditure: 2 pre-registered rows miss their published scores by 7.1% on average (median 7.1%), worst 12.8% — 1 of the 2 falls inside the average. On this figure that is -$187.4B to -$162.5B typical, -$197.3B to -$152.5B at the worst row. Read off the out-of-sample tier only — not the calibrated tiers, whose agreement is by construction. It is the observed spread of this model against published scores for this class of policy, not a confidence interval."
     },
@@ -274,9 +273,8 @@
       "own_row_window": "FY2017-2026",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "Reclassified rather than retuned: the module's behavioural magnitude for a charitable benefit-rate ceiling was an unsourced 0.40, and this annual had been chosen so that static x 1.40 lands on -$200.0B.",
-        "The -$200B target is itself `secondhand` and sits in EXAMINED_NOT_REVISED: the 28% limitation it points at is a real Green Book proposal with a real score, but that proposal limits the value of ALL itemized deductions plus several exclusions, so its $645,538M is not a charitable-only cap. The residual is therefore a distance from an unsourced figure rather than a measurement against a document."
+        "The reference figure is a secondhand number. Treasury's published 28% limit applies to all itemised deductions, not charitable gifts alone, so it is not a score of this policy.",
+        "Giving responds to the cap through one price elasticity (0.5, from CRS)."
       ],
       "caption": "Out-of-sample accuracy, tax expenditure: 2 pre-registered rows miss their published scores by 7.1% on average (median 7.1%), worst 12.8% — 1 of the 2 falls inside the average. On this figure that is -$187.4B to -$162.5B typical, -$197.3B to -$152.5B at the worst row. Read off the out-of-sample tier only — not the calibrated tiers, whose agreement is by construction. It is the observed spread of this model against published scores for this class of policy, not a confidence interval."
     },

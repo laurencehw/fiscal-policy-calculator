@@ -23,6 +23,8 @@ once a night, and written as JSON under ``site_data/``:
 - ``build-catalog.json``: the Build page's checkable rows, in catalog order,
   each with the same ``cbo_published`` and ``status`` fields.
 - ``validation/scorecard.json``: the API's ``/validation/scorecard`` answer.
+- ``validation/sealed.json``: the sealed battery, scored, never pooled with the
+  out-of-sample tier.
 - ``validation/evidence.json``: the generated validation figures the app's About
   and Methodology pages quote (``current_evidence.json``), copied as is.
 - ``tracker/index.json``: every bill the nightly job has ingested, one line each,
@@ -125,6 +127,8 @@ STRIP_POLICY_IDS: dict[str, str] = {
     "corporate-15pct": "trump_corporate_15",
     "pillar-two-adoption": "pillar_two_adoption",
     "tariff-reciprocal": "reciprocal_tariffs",
+    "tariff-universal-10pct": "trump_universal_10",
+    "tcja-full-extension": "tcja_full_extension",
 }
 
 
@@ -263,18 +267,33 @@ def preset_index_payload() -> dict[str, Any]:
     return payload
 
 
-def build_catalog_payload() -> list[dict[str, Any]]:
+def build_catalog_payload(calculator: dict[str, float] | None = None) -> list[dict[str, Any]]:
+    """Build's rows. ``calculator`` maps preset id to its conventional ten-year figure.
+
+    A row whose target the validation ledger has *withdrawn* (it turned out not
+    to be a published score of the policy) does not keep that figure as its
+    list price: Build carries the calculator's own score in its place, flagged
+    unpublished (6 Dec 2026 review, finding 2.4: the -$500B and -$100B drug
+    figures were still selectable on Build after Methods withdrew them).
+    """
     from fiscal_model.app_data import CBO_SCORE_MAP
-    from fiscal_model.ui.preset_validation import is_published_figure
+    from fiscal_model.ui.preset_validation import PRESET_ID_TO_SCORECARD_ID, is_published_figure
     from fiscal_model.ui.tabs.deficit_target import build_catalog
+    from fiscal_model.validation.target_revisions import RETIRED_POLICY_IDS
 
     rows = []
     for option in build_catalog(CBO_SCORE_MAP).values():
         row = asdict(option)
+        withdrawn = PRESET_ID_TO_SCORECARD_ID.get(option.build_id) in RETIRED_POLICY_IDS
+        if withdrawn and calculator and option.build_id in calculator:
+            row["withdrawn_target_billions"] = row["score"]
+            row["score"] = round(float(calculator[option.build_id]), 1)
+            row["source"] = "This calculator (the earlier reference figure was withdrawn)"
+            row["source_date"] = ""
         row["exclusive_groups"] = list(option.exclusive_groups)
         row["subsumes"] = list(option.subsumes)
         row["tags"] = dict(option.tags)
-        row["cbo_published"] = is_published_figure(option.build_id, option.score)
+        row["cbo_published"] = False if withdrawn else is_published_figure(option.build_id, option.score)
         row["status"] = law_status_payload(option.label)
         rows.append(row)
     return rows
@@ -318,9 +337,29 @@ def evidence_payload() -> dict[str, Any]:
     return json.loads(current_evidence.EVIDENCE_PATH.read_text(encoding="utf-8"))
 
 
+def sealed_payload() -> dict[str, Any]:
+    """The sealed battery (``fiscal_model/validation/sealed.py``), as the Methods page shows it.
+
+    Never pooled with the 44 out-of-sample rows: it has its own file, and the
+    page prints it in its own table (6 Dec 2026 review, finding 2.3).
+    """
+    from fiscal_model.validation.sealed import SEALED_CASES
+    from scripts.sealed_battery import build_report
+
+    report = build_report()
+    urls = {case.case_id: case.score.source_url for case in SEALED_CASES}
+    names = {case.case_id: case.score.name for case in SEALED_CASES}
+    for row in [*report["rows"], *report["retired"]]:
+        row["source_url"] = urls.get(row["case_id"])
+        row.setdefault("name", names.get(row["case_id"]))
+    return report
+
+
 def scorecard_payload() -> dict[str, Any]:
     import api
 
+    # Each entry carries ``budget_window`` so the Methods page can print it
+    # (6 Dec 2026 review, finding 2.4).
     return api.validation_scorecard().model_dump(mode="json")
 
 
@@ -770,13 +809,16 @@ def export(out: Path, *, today: str | None = None) -> dict[str, Any]:
         )
         _write(out / "views" / f"{preset['id']}.json", preset_views_payload(preset["id"], comparison_models))
 
-    catalog = build_catalog_payload()
+    catalog = build_catalog_payload(
+        {pid: pair[0] for pid, pair in figures["presets"].items() if pair and pair[0] is not None}
+    )
     _write(out / "build-catalog.json", catalog)
     figures["build"] = {row["build_id"]: row["score"] for row in catalog}
     _write(out / "package-joint.json", package_joint_payload())
     scorecard = scorecard_payload()
     _write(out / "validation" / "scorecard.json", scorecard)
     _write(out / "validation" / "evidence.json", evidence_payload())
+    _write(out / "validation" / "sealed.json", sealed_payload())
     tracker_index, tracker_scored = tracker_payloads()
     # 11,000 bills: indentation alone would double the size.
     _write(out / "tracker" / "index.json", tracker_index, compact=True)

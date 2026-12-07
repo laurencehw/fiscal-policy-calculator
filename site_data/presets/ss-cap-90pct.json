@@ -133,8 +133,7 @@
       "own_row_window": "FY2019-2028",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "Covered-wage bands are SSA-aligned aggregates, not worker-level SSA earnings records."
+        "Covered earnings come from Social Security Administration wage tables by earnings band, not from worker-level earnings records."
       ],
       "caption": "Out-of-sample accuracy, payroll: 8 pre-registered rows miss their published scores by 18.6% on average (median 16.4%), worst 34.6% — 4 of the 8 fall inside the average. On this figure that is -$948.8B to -$651.2B typical, -$1,076.8B to -$523.2B at the worst row. Read off the out-of-sample tier only — not the calibrated tiers, whose agreement is by construction. It is the observed spread of this model against published scores for this class of policy, not a confidence interval."
     },
@@ -273,8 +272,7 @@
       "own_row_window": "FY2019-2028",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "Covered-wage bands are SSA-aligned aggregates, not worker-level SSA earnings records."
+        "Covered earnings come from Social Security Administration wage tables by earnings band, not from worker-level earnings records."
       ],
       "caption": "Out-of-sample accuracy, payroll: 8 pre-registered rows miss their published scores by 18.6% on average (median 16.4%), worst 34.6% — 4 of the 8 fall inside the average. On this figure that is -$948.8B to -$651.2B typical, -$1,076.8B to -$523.2B at the worst row. Read off the out-of-sample tier only — not the calibrated tiers, whose agreement is by construction. It is the observed spread of this model against published scores for this class of policy, not a confidence interval."
     },

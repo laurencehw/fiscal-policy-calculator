@@ -133,12 +133,9 @@
       "own_row_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "No pre-registered out-of-sample row scores a policy of this class, so this model's accuracy on one has not been measured.",
-        "The module carves out USMCA-qualifying Canadian and Mexican goods (1 - 28.03% of 2024 goods imports, Census) because every universal tariff actually proposed or imposed has done so. FF861 applies no carve-out - its Table 2 base is the whole $3,353.7B of goods imports - so the two are not scoring the same policy, and roughly two-fifths of the gap is that.",
-        "Retaliation used to be netted inside the score, which made the model a different column from its own target; it is now reported beside it with the GDP-feedback channel. Conventional net/gross is 0.7125 against the 0.738 FF861's own Table 2, Table 3 and p. 4 imply.",
-        "GDP feedback exists and is not in this figure. Routed through FRBUSAdapterLite on the tariff's own price-and-volume impulse it is $223.5B over ten years - 16.3% of the conventional score against FF861's own 20.7% - and with retaliation the module's dynamic figure is 48.5% of gross customs revenue *before* the demand response, inside the 40-50% band the repository's knowledge snapshot quotes on that denominator.",
-        "The retaliation channel is a reduced form: an export-value loss converted at the app's marginal revenue rate, with no multiplier and no supply-chain effect. It returns about $111B over ten years against FF861 p. 2's $278B."
+        "The figure is a conventional score: it nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes, but not the effect on GDP or any foreign retaliation. Those are shown separately.",
+        "The calculator exempts goods from Canada and Mexico that qualify under USMCA, as every universal tariff proposed or imposed has; Tax Foundation's figure does not, which explains about two fifths of the gap.",
+        "How far imports fall as the tariff rises rests on one set of elasticities, and goods rerouted through third countries pay no US duty in the model. That volume response is the least certain link in the chain."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores a tariff. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },
@@ -277,12 +274,9 @@
       "own_row_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "No pre-registered out-of-sample row scores a policy of this class, so this model's accuracy on one has not been measured.",
-        "The module carves out USMCA-qualifying Canadian and Mexican goods (1 - 28.03% of 2024 goods imports, Census) because every universal tariff actually proposed or imposed has done so. FF861 applies no carve-out - its Table 2 base is the whole $3,353.7B of goods imports - so the two are not scoring the same policy, and roughly two-fifths of the gap is that.",
-        "Retaliation used to be netted inside the score, which made the model a different column from its own target; it is now reported beside it with the GDP-feedback channel. Conventional net/gross is 0.7125 against the 0.738 FF861's own Table 2, Table 3 and p. 4 imply.",
-        "GDP feedback exists and is not in this figure. Routed through FRBUSAdapterLite on the tariff's own price-and-volume impulse it is $223.5B over ten years - 16.3% of the conventional score against FF861's own 20.7% - and with retaliation the module's dynamic figure is 48.5% of gross customs revenue *before* the demand response, inside the 40-50% band the repository's knowledge snapshot quotes on that denominator.",
-        "The retaliation channel is a reduced form: an export-value loss converted at the app's marginal revenue rate, with no multiplier and no supply-chain effect. It returns about $111B over ten years against FF861 p. 2's $278B."
+        "The figure is a conventional score: it nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes, but not the effect on GDP or any foreign retaliation. Those are shown separately.",
+        "The calculator exempts goods from Canada and Mexico that qualify under USMCA, as every universal tariff proposed or imposed has; Tax Foundation's figure does not, which explains about two fifths of the gap.",
+        "How far imports fall as the tariff rises rests on one set of elasticities, and goods rerouted through third countries pay no US duty in the model. That volume response is the least certain link in the chain."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores a tariff. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },

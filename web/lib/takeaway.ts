@@ -53,8 +53,16 @@ export function whoClause(table: DistGrouping | undefined): string {
     : `${amount} going to people with incomes over ${incomeFloor(floor)}`;
 }
 
+function norm(window: string): string {
+  return window.replace(/\s+/g, "").replace(/[–—]/g, "-").toUpperCase().replace(/^FY/, "");
+}
+
 /** How well this calculator does on policies like this one, in words. */
-export function checkClause(cred: Credibility | null, isPublished = true): string {
+export function checkClause(
+  cred: Credibility | null,
+  isPublished = true,
+  page?: { point: number; window: string },
+): string {
   if (!cred) return "There is no published score to check it against.";
   const err = cred.own_row_abs_pct_error;
   const published = cred.own_row_official_billions;
@@ -66,6 +74,21 @@ export function checkClause(cred: Credibility | null, isPublished = true): strin
   }
   if (err !== null && published !== null && cred.own_row_tier) {
     const off = Math.round(err);
+    // The row is scored on the published estimate's own window; the page's headline may be on
+    // another one. Say both, so the reader is not left dividing two headline numbers that
+    // disagree with the sentence above them (6 Dec 2026 review, finding 1.2).
+    const otherWindow =
+      page && cred.own_row_window && norm(cred.own_row_window) !== norm(page.window) && published !== 0;
+    if (otherWindow) {
+      const pageOff = Math.round((Math.abs(page.point - published) / Math.abs(published)) * 100);
+      if (pageOff !== off) {
+        const own = off < 1 ? "within 1%" : `about ${off}%`;
+        return (
+          `On its own terms (${(cred.own_row_window ?? "").split(",")[0]}) the calculator is ${own} from the published ${money(published)}; ` +
+          `the figure below, on ${page.window}, is ${pageOff}% from it.`
+        );
+      }
+    }
     if (off < 1) return `This calculator's figure is within 1% of the published score of ${money(published)}.`;
     const tail = off > 50 ? ", a large miss, so read it as illustrative" : "";
     return `This calculator's figure is about ${off}% off the published score of ${money(published)}${tail}.`;
@@ -126,5 +149,5 @@ export function takeaway({
   if (law) return `${law} The figures below answer the pre-2025 question.`;
   const who = whoClause(table);
   const first = who ? `${sizeClause(c)}, ${who}.` : `${sizeClause(c)}.`;
-  return `${first} ${checkClause(c.credibility, isPublished)}`;
+  return `${first} ${checkClause(c.credibility, isPublished, { point: c.ten_year_deficit_impact, window: c.budget_window })}`;
 }

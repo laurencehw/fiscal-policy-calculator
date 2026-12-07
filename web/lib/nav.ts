@@ -11,7 +11,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/explore", label: "Explore", blurb: "Every preset proposal, with its ten-year score beside the published score it is checked against." },
       { href: "/compare", label: "Compare", blurb: "Up to three proposals side by side, year by year on one axis, with their published scores." },
       { href: "/build", label: "Build", blurb: "Put policies together, or start from your values, and see the package total." },
-      { href: "/tailor", label: "Tailor", blurb: "Set your own income or corporate tax rate change and score it." },
+      { href: "/tailor", label: "Tailor", blurb: "Set your own income, capital gains or corporate tax rate change and score it." },
     ],
   },
   {

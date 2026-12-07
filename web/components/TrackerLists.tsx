@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { money } from "@/lib/format";
-import { PAGE_SIZE, billMoney, filterBills, showsAutoFigure } from "@/lib/tracker";
+import { LAW_NAME, PAGE_SIZE, billMoney, filterBills, showsAutoFigure } from "@/lib/tracker";
 import type { TrackerRow } from "@/lib/types";
 
 const STATUS: Record<string, string> = {
@@ -42,10 +42,11 @@ function reading(row: TrackerRow): string {
   return "low mapping confidence";
 }
 
-/** The automated figure, or why it is not shown. */
+/** The automated figure, or why it is not shown. A low-confidence figure is never printed. */
 function autoFigure(row: TrackerRow): string {
   if (row.auto_withheld?.length) return "Withheld";
   if (row.auto_ten_year_billions === 0) return "Nothing it could score";
+  if (!showsAutoFigure(row)) return "Not shown";
   return billMoney(row.auto_ten_year_billions!, money);
 }
 
@@ -53,6 +54,8 @@ function BillTable({ rows, figure }: { rows: TrackerRow[]; figure: "cbo" | "auto
   const [limit, setLimit] = useState(PAGE_SIZE);
   if (rows.length === 0) return <p className="note">No bills match.</p>;
   const figureLabel = figure === "cbo" ? "CBO, 10 years" : "Calculator, 10 years";
+  // Beside CBO's figure, the calculator's column appears only when it has something to say.
+  const readings = figure === "cbo" && rows.some((row) => showsAutoFigure(row));
   return (
     <>
       <div className="tablescroll">
@@ -62,25 +65,30 @@ function BillTable({ rows, figure }: { rows: TrackerRow[]; figure: "cbo" | "auto
               <th scope="col">Bill</th>
               <th scope="col">Status</th>
               <th scope="col">{figureLabel}</th>
-              {figure === "cbo" ? <th scope="col">Calculator</th> : <th scope="col">Mapping confidence</th>}
+              {figure === "cbo" ? (
+                readings ? <th scope="col">Calculator</th> : null
+              ) : (
+                <th scope="col">Mapping confidence</th>
+              )}
             </tr>
           </thead>
           <tbody>
             {rows.slice(0, limit).map((row) => {
               const value = figure === "cbo" ? row.cbo_ten_year_billions! : row.auto_ten_year_billions!;
               const withheld = figure === "auto" && (row.auto_withheld?.length ?? 0) > 0;
-              const shown = withheld ? 0 : value;
+              const shown = withheld || (figure === "auto" && !showsAutoFigure(row)) ? 0 : value;
               return (
                 <tr key={row.id}>
                   <td className="billtitle">
                     {row.url ? <a href={row.url}>{billName(row)}</a> : billName(row)} <span>{row.title}</span>
+                    {LAW_NAME[row.id] ? <span className="note"> ({LAW_NAME[row.id]})</span> : null}
                   </td>
                   <td data-label="Status">{STATUS[row.status] ?? row.status}</td>
                   <td data-label={figureLabel} className={shown > 0 ? "adds" : shown < 0 ? "reduces" : undefined}>
                     {figure === "cbo" ? billMoney(value, money) : autoFigure(row)}
                   </td>
                   {figure === "cbo" ? (
-                    <td data-label="Calculator">{reading(row)}</td>
+                    readings ? <td data-label="Calculator">{showsAutoFigure(row) ? reading(row) : ""}</td> : null
                   ) : (
                     <td data-label="Mapping confidence">
                       {row.auto_confidence ?? "none"}
@@ -151,8 +159,8 @@ export function TrackerLists({ cbo, auto, autoLow }: { cbo: TrackerRow[]; auto: 
       <section>
         <h2>Scored by CBO</h2>
         <p className="note">
-          The Congressional Budget Office&apos;s cost estimate, with the calculator&apos;s own reading of the bill
-          beside it where it has one. Largest first.
+          The Congressional Budget Office&apos;s cost estimate, largest first. The calculator&apos;s own reading
+          appears beside it only where the reading was confident enough to show.
         </p>
         <BillTable key={`cbo-${query}-${status}`} rows={shown.cbo} figure="cbo" />
       </section>
@@ -179,7 +187,8 @@ export function TrackerLists({ cbo, auto, autoLow }: { cbo: TrackerRow[]; auto: 
           <summary>{shown.autoLow.length} withheld or low-confidence readings</summary>
           <p className="note">
             The model was unsure what these bills do, a check withheld the figure, or nothing in the bill could be
-            scored. I list them only so that the list is complete; they are not informative.
+            scored. I list them only so that the list is complete, and print no figure for them: a figure the model
+            was unsure of is not informative, whatever its size. Resolutions, which do not become law, are left out.
           </p>
           <BillTable key={`low-${query}-${status}`} rows={shown.autoLow} figure="auto" />
         </details>

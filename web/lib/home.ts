@@ -67,7 +67,7 @@ export function homeSectionParagraphs(): string[] {
   return [
     m.sign_convention,
     `The baseline is CBO's ${m.baseline_vintages.join(" and ")} vintage, and the window is ${m.budget_windows.join(", ")}.`,
-    "On each line below, the first figure is this calculator's conventional ten-year estimate and the second is the published score I check the same policy against. These are different quantities: Explore lists the calculator's score, while Build lists the published list price. I do not retune the calculator to make the two match, so where they differ the gap tells us something about the model. The three lines are out-of-sample predictions: I did not fit the model to them. A fitted row, when I show one, says so.",
+    "On each line below, the first figure is this calculator's conventional ten-year estimate and the second is the published score I check the same policy against. These are different quantities: Explore leads with the calculator's score. Build lists each policy's published list price, and beside the sum of list prices it shows the calculator's own total for the package. I do not retune the calculator to make the two match, so where they differ the gap tells us something about the model. The three lines are out-of-sample predictions: I did not fit the model to them. A fitted row, when I show one, says so.",
   ];
 }
 
@@ -124,7 +124,7 @@ export function trustStrip(): { count: number; text: string } {
  * (site review quick win 7). It says what the swap list is restricted to.
  */
 export const HOME_TIER_NOTE =
-  "Every proposal you can pick here is checked against published scores the calculator was not tuned to (its out-of-sample tier), either through its own pre-registered case or through cases of the same kind. Neither figure agrees with a published score by construction, so the gap between them is a fair test.";
+  "Every proposal you can pick here is checked against published scores the calculator was not tuned to (its out-of-sample tier). The first has a published score of its own, which sits beside the calculator's figure. The others have no published score of their own, so their card shows how far the calculator has missed on published scores of the same kind of policy instead. Nothing on either card agrees with a published score by construction.";
 
 export type StartingPoint = { question: string; href: string; answer: string };
 

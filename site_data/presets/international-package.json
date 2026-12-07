@@ -133,12 +133,8 @@
       "own_row_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "No pre-registered out-of-sample row scores a policy of this class, so this model's accuracy on one has not been measured.",
-        "The package covers GILTI + FDII + UTPR plus anti-inversion rules and several base-protection provisions the module does not implement. It scores only the three provisions it has. The 'BEAT replacement' the old record named is not in the FY2025 volume at all: SHIELD was an FY2022 row that the UTPR replaced.",
-        "The residual is a level, not an interaction. The module now carries a base-overlap term, but it nets zero here: _estimate_utpr scores foreign-parented profits and _estimate_gilti_reform scores US-parented CFC income, so this package's two minimum-tax provisions do not share a base. The overlap fires only when a policy pulls the GILTI and Pillar Two levers together, which no shipped preset does.",
-        "The UTPR is the package's dominant miss: the module returns $15B over ten years where Treasury's own row is $136,313M and JCT's Scenario 5 less Scenario 4 prices one at $133.9B. Closing it means re-basing the UTPR on JCT's Equation 2 — the group's global low-taxed profit allocated to the US by an employee-and-tangible-asset key rather than profits booked in the US — which needs OECD country-by-country aggregates by ultimate-parent jurisdiction.",
-        "FDII repeal is booked at $130B where Treasury's printed subtotal for the same provision is $0, because they pair it with an equal-and-opposite R&D support proposal the module does not implement. That overstatement and the UTPR understatement point in opposite directions."
+        "The calculator scores three of the package's provisions (GILTI, FDII and the undertaxed-profits rule) and none of its anti-inversion and base-protection rules.",
+        "Its undertaxed-profits rule raises far less than Treasury's and JCT's estimates, while its FDII repeal raises more than Treasury's net row, so the two errors partly offset."
       ],
       "caption": "No out-of-sample band: the one pre-registered corporate row is a statutory rate change, not a GILTI, FDII or Pillar Two reform. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },
@@ -277,12 +273,8 @@
       "own_row_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "No pre-registered out-of-sample row scores a policy of this class, so this model's accuracy on one has not been measured.",
-        "The package covers GILTI + FDII + UTPR plus anti-inversion rules and several base-protection provisions the module does not implement. It scores only the three provisions it has. The 'BEAT replacement' the old record named is not in the FY2025 volume at all: SHIELD was an FY2022 row that the UTPR replaced.",
-        "The residual is a level, not an interaction. The module now carries a base-overlap term, but it nets zero here: _estimate_utpr scores foreign-parented profits and _estimate_gilti_reform scores US-parented CFC income, so this package's two minimum-tax provisions do not share a base. The overlap fires only when a policy pulls the GILTI and Pillar Two levers together, which no shipped preset does.",
-        "The UTPR is the package's dominant miss: the module returns $15B over ten years where Treasury's own row is $136,313M and JCT's Scenario 5 less Scenario 4 prices one at $133.9B. Closing it means re-basing the UTPR on JCT's Equation 2 — the group's global low-taxed profit allocated to the US by an employee-and-tangible-asset key rather than profits booked in the US — which needs OECD country-by-country aggregates by ultimate-parent jurisdiction.",
-        "FDII repeal is booked at $130B where Treasury's printed subtotal for the same provision is $0, because they pair it with an equal-and-opposite R&D support proposal the module does not implement. That overstatement and the UTPR understatement point in opposite directions."
+        "The calculator scores three of the package's provisions (GILTI, FDII and the undertaxed-profits rule) and none of its anti-inversion and base-protection rules.",
+        "Its undertaxed-profits rule raises far less than Treasury's and JCT's estimates, while its FDII repeal raises more than Treasury's net row, so the two errors partly offset."
       ],
       "caption": "No out-of-sample band: the one pre-registered corporate row is a statutory rate change, not a GILTI, FDII or Pillar Two reform. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { evidence, scorecardEntries, tierOf, type Tier } from "@/lib/data";
+import { evidence, preset, scorecardEntries, sealedBattery, tierOf, type Tier } from "@/lib/data";
 import { money } from "@/lib/format";
 import OutOfSampleScatter from "@/components/OutOfSampleScatter";
-import type { EvidenceSummary, ScorecardEntry } from "@/lib/types";
+import type { EvidenceSummary, ScorecardEntry, SealedBattery } from "@/lib/types";
 import { pageMeta } from "@/lib/meta";
 
 export const metadata: Metadata = pageMeta({
@@ -18,7 +18,7 @@ function share(s: EvidenceSummary, key: "within_15pct" | "within_25pct"): string
 
 const TIER_NAME: Record<Tier, string> = {
   out_of_sample: "Out-of-sample predictions",
-  fitted: "Fitted to the published score",
+  fitted: "Fitted to a target score",
   reconstruction: "Reconstructions, not fitted",
   retired: "Withdrawn targets",
 };
@@ -27,7 +27,7 @@ const TIER_NOTE: Record<Tier, string> = {
   out_of_sample:
     "These are built bottom-up from IRS filer counts, the CBO baseline and each module's revenue arithmetic. No constant is fitted to these targets, and I registered each one before it was first scored. One exception to read with them: the four corporate rows use a credit factor calibrated to Tax Foundation and Penn Wharton estimates of other corporate rate changes (see above).",
   fitted:
-    "I chose a constant in the module so that the model reproduces this score. Small errors here follow by construction and say little about accuracy.",
+    "I chose a constant in the module so that the model reproduces this score. Small errors here follow by construction and say little about accuracy. Two of these targets are not published scores at all (marked below), so they test only that the module reproduces its own calibration.",
   reconstruction:
     "These are scored against a published figure that no constant is fitted to, so a miss here tells us something about the model.",
   retired:
@@ -47,7 +47,8 @@ function Benchmarks({ tier, rows }: { tier: Tier; rows: ScorecardEntry[] }) {
           <thead>
             <tr>
               <th scope="col">Policy</th>
-              <th scope="col">Published</th>
+              <th scope="col">Window</th>
+              <th scope="col">{tier === "fitted" ? "Target" : "Published"}</th>
               <th scope="col">Calculator</th>
               <th scope="col">Gap</th>
             </tr>
@@ -58,10 +59,15 @@ function Benchmarks({ tier, rows }: { tier: Tier; rows: ScorecardEntry[] }) {
                 <td>
                   {e.policy_name}
                   <span className="cite">
-                    {e.benchmark_url ? <a href={e.benchmark_url}>{e.official_source}</a> : e.official_source}
-                    {e.benchmark_date ? `, ${e.benchmark_date}` : ""}
+                    {e.provenance === "model_estimate"
+                      ? "Not a published score: this repository's own estimate"
+                      : e.benchmark_url
+                        ? <a href={e.benchmark_url}>{e.official_source}</a>
+                        : e.official_source}
+                    {e.benchmark_date && e.provenance !== "model_estimate" ? `, ${e.benchmark_date}` : ""}
                   </span>
                 </td>
+                <td>{e.budget_window ?? "Not stated"}</td>
                 <td>
                   {e.published_range_low_billions !== null && e.published_range_high_billions !== null
                     ? `${money(e.published_range_low_billions)} to ${money(e.published_range_high_billions)}`
@@ -78,6 +84,106 @@ function Benchmarks({ tier, rows }: { tier: Tier; rows: ScorecardEntry[] }) {
   );
 }
 
+/** The behavioral offset as a share of the static effect, from the preset's own export. */
+function offsetShare(id: string): number | null {
+  const c = preset(id)?.conventional;
+  if (!c || !c.static_revenue_effect) return null;
+  return Math.abs(c.behavioral_offset / c.static_revenue_effect);
+}
+
+function pct(share: number | null): string {
+  return share === null ? "a share" : `${Math.round(share * 100)}%`;
+}
+
+/** A preset's conventional and dynamic ten-year figures and the revenue lost to feedback. */
+function feedbackOf(id: string): { conventional: number; dynamic: number; feedback: number } | null {
+  const file = preset(id);
+  const dyn = file?.dynamic.dynamic_adjusted_impact;
+  const fb = file?.dynamic.revenue_feedback;
+  if (!file || dyn === null || dyn === undefined || fb === null || fb === undefined) return null;
+  return { conventional: file.conventional.ten_year_deficit_impact, dynamic: dyn, feedback: Math.abs(fb) };
+}
+
+function Sealed({ battery }: { battery: SealedBattery }) {
+  const s = battery.summary;
+  return (
+    <>
+      <h3 id="sealed">Sealed checks, including a tax cut</h3>
+      <p>
+        The rows above have been studied while the model was being fixed, so they are closer to a development set
+        than to a sealed test, and none of them is a tax cut. On {s.lock_date} I locked a second, smaller set:
+        published scores the model had never been run against, entered before they were scored and never used to
+        fix anything. A row that is read for a fix leaves the set. They are Tax Foundation&apos;s{" "}
+        <em>Options 3.0</em> rate options, scored on fiscal 2027-2036 against Tax Foundation&apos;s calendar
+        2027-2036, and they are never pooled with the rows above.
+        {s.mean_abs_error !== null ? ` The average gap over the ${s.scored} rows is ${s.mean_abs_error}%.` : ""}
+      </p>
+      <div className="tablescroll">
+        <table className="sheet bench">
+          <thead>
+            <tr>
+              <th scope="col">Option</th>
+              <th scope="col">Direction</th>
+              <th scope="col">Published</th>
+              <th scope="col">Calculator</th>
+              <th scope="col">Gap</th>
+            </tr>
+          </thead>
+          <tbody>
+            {battery.rows.map((r) => (
+              <tr key={r.case_id}>
+                <td>
+                  {r.name.replace(/^Tax Foundation /, "")}
+                  <span className="cite">
+                    {r.source_url ? <a href={r.source_url}>{r.source}</a> : r.source}, {r.window}
+                  </span>
+                </td>
+                <td>{r.direction === "cut" ? "Tax cut" : "Tax rise"}</td>
+                <td>{money(r.published_10yr_billions)}</td>
+                <td>{r.model_10yr_billions === undefined ? "Not yet scored" : money(r.model_10yr_billions)}</td>
+                <td>{r.abs_percent_error === undefined ? "" : `${r.abs_percent_error.toFixed(1)}%`}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>Two lessons from these rows, neither of them fixed, because a sealed row is never debugged against:</p>
+      <ul>
+        <li>
+          <b>The top-rate cut is understated by more than half.</b> Even with no behavioral response, the
+          calculator&apos;s base of ordinary income above the top bracket yields about half what Tax Foundation finds
+          for each point of rate. The gap is the base, not the behavioral offset: Tax Foundation&apos;s
+          microsimulation folds the 37% bracket into the 35% one and captures interactions with the pass-through
+          deduction and the AMT that this calculator does not. The rise to 50% on the same bracket lands within 7%.
+          Read the calculator&apos;s rate cuts with more caution than its rate rises.
+        </li>
+        <li>
+          <b>A large capital gains rise is close to zero here.</b> The calculator&apos;s realization response (Dowd,
+          McClelland and Muthitacharoen&apos;s 0.72) puts the revenue-maximizing combined rate near 31%, so taking the
+          top rate from 23.8% to 33.8% raises almost nothing once people defer sales. Tax Foundation, closer to
+          Agersnap and Zidar&apos;s lower estimates, finds {money(-362.5)}. That is a disagreement about one parameter
+          in the literature, not a coding error. On{" "}
+          <Link href="/tailor?type=capital_gains&rate=10&who=top500k&cge=0.3&run=1">Tailor</Link> you can choose the
+          elasticity yourself and see how far the answer moves.
+        </li>
+      </ul>
+      {battery.retired.length ? (
+        <p className="note">
+          {battery.retired.length === 1 ? "One row has" : `${battery.retired.length} rows have`} left the set because
+          a later fix read it:{" "}
+          {battery.retired
+            .map(
+              (r) =>
+                `${r.name.replace(/^Tax Foundation /, "")} (published ${money(r.published_10yr_billions)}${r.model_10yr_billions !== undefined ? `, calculator ${money(r.model_10yr_billions)}` : ""})`,
+            )
+            .join("; ")}
+          . {battery.retired.length === 1 ? "Its result is" : "Their results are"} still shown for the record.
+        </p>
+      ) : null}
+    </>
+  );
+}
+
 export default function Methods() {
   const ev = evidence();
   const oos = ev.out_of_sample;
@@ -87,6 +193,10 @@ export default function Methods() {
   const classes = Object.values(ev.out_of_sample_classes).sort((a, b) => a.mean_abs_error - b.mean_abs_error);
   const entries = scorecardEntries();
   const tiers: Tier[] = ["out_of_sample", "fitted", "reconstruction", "retired"];
+  const sealed = sealedBattery();
+  const corp = feedbackOf("corporate-28pct");
+  const topOffset = offsetShare("top-rate-39-6");
+  const cutOffset = offsetShare("across-the-board-rate-cut-5pp");
   return (
     <>
       <header>
@@ -112,22 +222,43 @@ export default function Methods() {
           <div className="stage">
             <span className="q">2. Behaviour</span>
             <p>
-              People respond to a tax change by earning, reporting or timing income differently. For the income tax I
-              set the offset at half the static effect times the elasticity of taxable income (0.25), which shrinks a
-              rise and a cut alike. The capital gains, corporate, trade and other modules each carry their own
-              response.
+              People respond to a tax change by earning, reporting or timing income differently. For an income tax rate
+              change the offset is the elasticity of taxable income (0.25) times a weight that depends on where the
+              change bites: the old marginal rate over one minus that rate, times how thick the income tail is above
+              the threshold (the Pareto parameter, read from IRS data). That is equation 3 of Saez, Slemrod and Giertz
+              (2012). The offset is therefore larger for a change at the top, where rates are high and incomes are
+              spread out, and smaller for one across all brackets. On{" "}
+              <Link href="/explore/top-rate-39-6">Top Rate to 39.6%</Link> it takes back {pct(topOffset)} of the static
+              gain; on the <Link href="/explore/across-the-board-rate-cut-5pp">5-point cut across the board</Link>,{" "}
+              {pct(cutOffset)} of the static loss. It shrinks a rise and a cut alike. Other income tax changes use half
+              the elasticity, and the capital gains, corporate, trade and other modules each carry their own response.
             </p>
           </div>
           <div className="stage">
             <span className="q">3. Economy (optional)</span>
             <p>
               The &ldquo;with economic feedback&rdquo; view runs the change through multipliers calibrated to the
-              Federal Reserve&apos;s FRB/US model. It then books the revenue that follows from higher or lower output
-              and nets out the interest on the extra debt. There is no long-run supply channel, so this view captures
-              demand effects only. Every tax change enters it the same way, as a change in receipts, so a corporate
-              rate rise comes out about 12% larger with feedback and a cut about 13% costlier. CBO, JCT and Penn
-              Wharton find the reverse for corporate and capital taxes, because their models let investment respond.
-              Read this view as the short-run demand effect, not as a full dynamic score.
+              Federal Reserve&apos;s FRB/US model, books the revenue that follows from higher or lower output, and nets
+              out the interest on the extra or saved debt. For most policies that is all it does: a short-run demand
+              effect.
+            </p>
+            <p>
+              A corporate rate change also moves the capital stock. A higher rate raises the cost of capital, using
+              CBO&apos;s own effective marginal tax rates on corporate investment, and capital and output adjust toward
+              a lower level at the Solow rate.
+              {corp ? (
+                <>
+                  {" "}So the 28% corporate rate raises less once the economy responds:{" "}
+                  {money(corp.conventional)} conventional, {money(corp.dynamic)} with feedback, after{" "}
+                  {money(corp.feedback).replace("+", "")} of revenue lost to lower output. Tax Foundation finds the
+                  same sign, losing about 29% of its conventional score to feedback against{" "}
+                  {Math.round((corp.feedback / Math.abs(corp.conventional)) * 100)}% here.
+                </>
+              ) : null}{" "}
+              Penn Wharton
+              finds the opposite: in its model the extra revenue pays down debt, which draws private capital back in
+              and raises output. This calculator nets out interest but has no channel from lower debt to more
+              capital, so it cannot reproduce that sign. There is no labour-supply channel for any policy.
             </p>
           </div>
         </div>
@@ -146,7 +277,8 @@ export default function Methods() {
             </thead>
             <tbody>
               <tr><td>Elasticity of taxable income</td><td>0.25</td><td>Saez, Slemrod and Giertz (2012)</td></tr>
-              <tr><td>Capital gains response to the tax rate</td><td>0.72 lasting, 1.20 in the first year, at a 22% reference rate</td><td>Dowd, McClelland and Muthitacharoen (2015); CRS R48562</td></tr>
+              <tr><td>Weight on the elasticity, rate changes</td><td>old rate / (1 &minus; old rate) &times; Pareto parameter above the threshold</td><td>Saez, Slemrod and Giertz (2012), eq. 3; CBO publication 53724; IRS SOI Table 1.1</td></tr>
+              <tr><td>Capital gains response to the tax rate</td><td>0.72 lasting, 1.20 in the first year, at a 22% reference rate, so revenue peaks at a combined top rate near 31%</td><td>Dowd, McClelland and Muthitacharoen (2015); CRS R48562</td></tr>
               <tr><td>Spending multiplier, year 1</td><td>1.4, fading 25% a year</td><td>FRB/US calibration</td></tr>
               <tr><td>Tax multiplier, year 1</td><td>0.7</td><td>FRB/US calibration</td></tr>
               <tr><td>Demand effect kept each year</td><td>65%</td><td>FRB/US calibration (monetary offset)</td></tr>
@@ -154,6 +286,7 @@ export default function Methods() {
               <tr><td>Revenue from extra output</td><td>25 cents per dollar</td><td>CBO</td></tr>
               <tr><td>Labour and capital shares</td><td>0.65 and 0.35</td><td>BLS</td></tr>
               <tr><td>Tariff income and payroll offset</td><td>0.244 in 2025 falling to 0.241 in 2035</td><td>JCT, via CBO&apos;s tariff model</td></tr>
+              <tr><td>Corporate capital, with feedback</td><td>Capital share 0.35, depreciation 5%, capital/output 3.0; C-corporation share of capital read back from CBO&apos;s marginal tax rates</td><td>CBO publication 53724; BEA</td></tr>
               <tr><td>Corporate base</td><td>CBO&apos;s corporate receipts path, scaled to the tax base</td><td>CBO publication 59710; IRS SOI</td></tr>
             </tbody>
           </table>
@@ -201,8 +334,9 @@ export default function Methods() {
           ) : null}
           {oos.tax_cuts === 0 ? (
             <li>
-              <b>None of the rows is a tax cut.</b> CBO&apos;s <em>Options</em> volumes list ways to reduce the deficit,
-              so every tax row raises revenue. How the calculator does on a cut is not tested here.
+              <b>None of these rows is a tax cut.</b> CBO&apos;s <em>Options</em> volumes list ways to reduce the
+              deficit, so every tax row raises revenue. The <a href="#sealed">sealed checks</a> below include a cut, and
+              the calculator misses it badly.
             </li>
           ) : null}
           <li>
@@ -240,6 +374,7 @@ export default function Methods() {
           and the further a point sits from the line, the larger the gap.
         </p>
         <OutOfSampleScatter ev={ev} />
+        {sealed ? <Sealed battery={sealed} /> : null}
         <h3>Reconstructions of published scores</h3>
         <p>
           For {cal.fitted.n} policies I fitted a constant in the relevant module so that the model reproduces the
@@ -303,7 +438,9 @@ export default function Methods() {
           </li>
           <li>
             <b>Not checked against published dynamic scores:</b> the view with economic feedback. It is a short-run
-            demand calculation with interest costs, described above.
+            demand calculation with interest costs, plus a capital-stock channel for corporate rate changes only,
+            described above. For the 28% corporate rate its in-window feedback is close to Tax Foundation&apos;s;
+            that is one comparison, not a benchmark.
           </li>
           <li>
             <b>Specialised, narrower:</b> the policy-area modules (corporate, trade, estate, payroll, credits and the

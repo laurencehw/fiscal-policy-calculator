@@ -78,5 +78,5 @@ export function buildPriceNote(
   if (!row || !Number.isFinite(row.score) || !Number.isFinite(calculator)) return "";
   if (Math.abs(row.score - calculator) < 0.05) return "";
   const who = row.cbo_published === false ? "an unpublished figure" : `${row.source}'s published score`;
-  return `In a package this policy counts at ${money(row.score)}, ${who}, not the calculator's ${money(calculator)}. Build adds up published list prices.`;
+  return `In Build's sum of list prices this policy counts at ${money(row.score)}, ${who}, not the calculator's ${money(calculator)}. Build also shows the calculator's own total, and leads with it when the calculator scores every policy you tick.`;
 }

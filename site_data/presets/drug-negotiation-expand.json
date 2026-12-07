@@ -133,12 +133,8 @@
       "own_row_window": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "No pre-registered out-of-sample row scores a policy of this class, so this model's accuracy on one has not been measured.",
-        "The -$500B target is not a CBO score of this policy — the record's own source string reads 'CBO/Estimate'. The published CBO figure for the negotiation program itself is about -$98.5B over FY2022-2031; the -$237B the module used to divide by a drug count is CBO's score of the IRA's ENTIRE drug-pricing title, negotiation plus inflation rebates plus the Part D redesign.",
-        "Three corrections compound, all in the same direction. (1) Current law is not '20 drugs': the IRA selects 10 for 2026, up to 15 more for 2027, up to 15 more for 2028 and up to 20 a year after that, so the negotiated set reaches 160 molecules by 2034 and an expansion is measured against that, not against 20. (2) Savings are not linear in drug count: CMS's three selection cycles (10 drugs at $56.2B of gross spending, the next 15 at $41B, the next 15 at $27B) are a measured rank-size curve, and the molecules an expansion adds sit in its tail. (3) The per-dollar saving is CMS's own observed $6B on $56.2B of gross spending for the first negotiated cycle, times the three-channel federal share, rather than a per-drug average derived from the wrong CBO total.",
-        "The check that matters is not the -$500B. Run over current law's own schedule the rebuilt identity gives $74.1B of federal saving over 2026-2031 against CBO's ~$98.5B for the same program — a quarter low — and $134.4B over the fuller 2026-2034 run. That is the right order of magnitude on a policy CBO actually scored, which -$500B is not.",
-        "Not modelled: the exclusivity delay's effect on WHICH molecules are negotiated. Under a statutory cap on selections per year the 7/11-year eligibility bar changes the composition of the negotiated set, not its size, and no published figure prices that shift. The flag now governs only whether an expansion beyond the statutory annual cap is feasible at all."
+        "The drug-pricing module is an unfitted reconstruction. It misses the published scores it can be checked against by wide margins, so read its figures as illustrative.",
+        "The -$500B figure once shown as this policy's benchmark was withdrawn: no publication scores it. The calculator measures an expansion against current law's own negotiation schedule, which already reaches about 160 drugs by 2034."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores a drug-pricing reform. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },
@@ -277,12 +273,8 @@
       "own_row_window": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "No pre-registered out-of-sample row scores a policy of this class, so this model's accuracy on one has not been measured.",
-        "The -$500B target is not a CBO score of this policy — the record's own source string reads 'CBO/Estimate'. The published CBO figure for the negotiation program itself is about -$98.5B over FY2022-2031; the -$237B the module used to divide by a drug count is CBO's score of the IRA's ENTIRE drug-pricing title, negotiation plus inflation rebates plus the Part D redesign.",
-        "Three corrections compound, all in the same direction. (1) Current law is not '20 drugs': the IRA selects 10 for 2026, up to 15 more for 2027, up to 15 more for 2028 and up to 20 a year after that, so the negotiated set reaches 160 molecules by 2034 and an expansion is measured against that, not against 20. (2) Savings are not linear in drug count: CMS's three selection cycles (10 drugs at $56.2B of gross spending, the next 15 at $41B, the next 15 at $27B) are a measured rank-size curve, and the molecules an expansion adds sit in its tail. (3) The per-dollar saving is CMS's own observed $6B on $56.2B of gross spending for the first negotiated cycle, times the three-channel federal share, rather than a per-drug average derived from the wrong CBO total.",
-        "The check that matters is not the -$500B. Run over current law's own schedule the rebuilt identity gives $74.1B of federal saving over 2026-2031 against CBO's ~$98.5B for the same program — a quarter low — and $134.4B over the fuller 2026-2034 run. That is the right order of magnitude on a policy CBO actually scored, which -$500B is not.",
-        "Not modelled: the exclusivity delay's effect on WHICH molecules are negotiated. Under a statutory cap on selections per year the 7/11-year eligibility bar changes the composition of the negotiated set, not its size, and no published figure prices that shift. The flag now governs only whether an expansion beyond the statutory annual cap is feasible at all."
+        "The drug-pricing module is an unfitted reconstruction. It misses the published scores it can be checked against by wide margins, so read its figures as illustrative.",
+        "The -$500B figure once shown as this policy's benchmark was withdrawn: no publication scores it. The calculator measures an expansion against current law's own negotiation schedule, which already reaches about 160 drugs by 2034."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores a drug-pricing reform. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },

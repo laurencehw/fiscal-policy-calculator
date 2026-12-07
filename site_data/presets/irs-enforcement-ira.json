@@ -133,10 +133,7 @@
       "own_row_window": "FY2022-2031",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "No pre-registered out-of-sample row scores a policy of this class, so this model's accuracy on one has not been measured.",
-        "The ROI path is a single marginal revenue-per-dollar multiplier (5.0, chosen to land on the *superseded* target) with a ramp. CBO's estimate separates enforcement, operations support, taxpayer services and systems modernisation, only part of which yields revenue.",
-        "Both the target and the model score the *revenue* side. CBO's net deficit effect is roughly $101B once the $79B appropriation is counted, and CBO says the act provides $79B of total IRS funding of which $46B is enforcement, where this module assumes $80B of enforcement funding — so the module prices a larger dose than the one CBO scored."
+        "Revenue is one return-per-dollar figure with a ramp. CBO's estimate separates enforcement from taxpayer services and systems, only part of which raises revenue, and the calculator assumes more enforcement funding than CBO scored."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores an enforcement appropriation. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },
@@ -275,10 +272,7 @@
       "own_row_window": "FY2022-2031",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "No pre-registered out-of-sample row scores a policy of this class, so this model's accuracy on one has not been measured.",
-        "The ROI path is a single marginal revenue-per-dollar multiplier (5.0, chosen to land on the *superseded* target) with a ramp. CBO's estimate separates enforcement, operations support, taxpayer services and systems modernisation, only part of which yields revenue.",
-        "Both the target and the model score the *revenue* side. CBO's net deficit effect is roughly $101B once the $79B appropriation is counted, and CBO says the act provides $79B of total IRS funding of which $46B is enforcement, where this module assumes $80B of enforcement funding — so the module prices a larger dose than the one CBO scored."
+        "Revenue is one return-per-dollar figure with a ramp. CBO's estimate separates enforcement from taxpayer services and systems, only part of which raises revenue, and the calculator assumes more enforcement funding than CBO scored."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores an enforcement appropriation. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },

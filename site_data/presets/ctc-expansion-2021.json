@@ -133,12 +133,8 @@
       "own_row_window": "FY2022-2031",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "No pre-registered out-of-sample row scores a policy of this class, so this model's accuracy on one has not been measured.",
-        "Credit eligibility and refundability are modeled with synthetic tax units rather than CPS ASEC microdata.",
-        "Interactions with SALT, AMT, and filing-status heterogeneity remain approximated in the current household tax module.",
-        "The module's annual for this benchmark is -$160.0B, the carried $1,600B target divided by exactly ten, so the by-construction error tests x/10 x 10 == x and nothing else. Read the leave-one-out row instead: run_loo.py derives this case per unit from the CPS microdata and never touches the annual. The row is kept rather than deleted so the tautology stays visible - deleting a benchmark to improve a tier mean is the failure mode pre-registration exists to forbid.",
-        "The $1,600B is a rounded secondhand figure attributed to 'CBO/JCT 2021' with no transcribed table row behind it, so the residual on the derived side is measured against a target of unknown precision."
+        "Eligibility is computed on tax units built from the Census CPS survey, which carries no self-employment earnings and groups some young adults with their parents, so the eligible population is approximate.",
+        "The published figure is a rounded $1.6 trillion attributed to CBO and JCT in 2021, without a table behind it."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores a refundable credit. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },
@@ -277,12 +273,8 @@
       "own_row_window": "FY2022-2031",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "No pre-registered out-of-sample row scores a policy of this class, so this model's accuracy on one has not been measured.",
-        "Credit eligibility and refundability are modeled with synthetic tax units rather than CPS ASEC microdata.",
-        "Interactions with SALT, AMT, and filing-status heterogeneity remain approximated in the current household tax module.",
-        "The module's annual for this benchmark is -$160.0B, the carried $1,600B target divided by exactly ten, so the by-construction error tests x/10 x 10 == x and nothing else. Read the leave-one-out row instead: run_loo.py derives this case per unit from the CPS microdata and never touches the annual. The row is kept rather than deleted so the tautology stays visible - deleting a benchmark to improve a tier mean is the failure mode pre-registration exists to forbid.",
-        "The $1,600B is a rounded secondhand figure attributed to 'CBO/JCT 2021' with no transcribed table row behind it, so the residual on the derived side is measured against a target of unknown precision."
+        "Eligibility is computed on tax units built from the Census CPS survey, which carries no self-employment earnings and groups some young adults with their parents, so the eligible population is approximate.",
+        "The published figure is a rounded $1.6 trillion attributed to CBO and JCT in 2021, without a table behind it."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores a refundable credit. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },
