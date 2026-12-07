@@ -25,5 +25,19 @@ test("the corporate strip's dots are the exported house figures, and the model i
 });
 
 test("a preset with no range draws no strip", () => {
-  assert.equal(houseStrip("tcja-full-extension"), null);
+  assert.equal(houseStrip("estate-repeal"), null);
+});
+
+test("a reform two houses scored draws both, and says when their windows differ", () => {
+  const tariff = houseStrip("tariff-universal-10pct");
+  assert.ok(tariff);
+  assert.equal(tariff.estimates.length, 2);
+  assert.equal(tariff.window, "");
+  assert.match(tariff.caveat, /different ten-year windows/);
+  const tcja = houseStrip("tcja-full-extension");
+  assert.ok(tcja);
+  assert.deepEqual(
+    tcja.estimates.map((row) => [row.estimator, row.fitted]),
+    [["CBO", true], ["Penn Wharton Budget Model", false]],
+  );
 });
