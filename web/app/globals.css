@@ -775,3 +775,9 @@ section.estproposal[hidden] { display: none; }
   .estsuggest a, .estall a, .estsee a { display: inline-flex; align-items: center; min-height: 44px; }
   .estchips a { min-height: 44px; padding: 6px 12px; }
 }
+/* About: peer scorers list, separated by hairline rules in the reading column. */
+#other-scorers { scroll-margin-top: 16px; }
+.scorers { margin: 0; max-width: 70ch; border-top: 1px solid var(--rule); display: grid; min-width: 0; }
+.scorers > div { display: grid; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--rule); min-width: 0; }
+.scorers dt { font-weight: 600; margin: 0; }
+.scorers dd { margin: 0; display: grid; gap: 6px; min-width: 0; }
