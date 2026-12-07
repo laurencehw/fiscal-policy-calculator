@@ -1,0 +1,88 @@
+# Published fiscal estimates for preset tariff-universal-10pct (10% universal tariff).
+# Figures are as published, in billions of nominal dollars; positive adds to the deficit.
+
+preset_id: tariff-universal-10pct
+estimates:
+  - estimate_id: tariff-universal-10pct__crfb_2024_12
+    estimator: crfb
+    estimator_label: Committee for a Responsible Federal Budget
+    publisher_label: null
+    document_title: >-
+      CRFB, Options to Raise Tariff Revenue (17 December 2024), conventional
+      column
+    published_date: "2024-12-17"
+    window:
+      label: FY2026-2035
+      start_year: 2026
+      end_year: 2035
+      fiscal_years: true
+    baseline_vintage: null
+    law_vintage: pre_pl119_21
+    scoring_basis: conventional
+    deficit_effect_billions: -1800.0
+    deficit_range_billions: null
+    signed_convention: positive_increases_deficit
+    includes_debt_service: null
+    policy_step: null
+    scope: null
+    scope_notes: >-
+      CRFB rounds to the nearest $100B and says the figure would be about 15%
+      lower on FY2025-2034. Its table also prices this tariff before the 2025
+      tariffs were enacted.
+    is_scorecard_target: false
+    divergence_reasons: []
+    provenance:
+      url: "https://www.crfb.org/blogs/options-raise-tariff-revenue"
+      archive_url: null
+      page_or_table: conventional column
+      verbatim_figure_text: null
+      verification_status: carried_over
+      verified_at: null
+      verified_by: null
+      carried_from:
+        file: fiscal_model/data_files/validation/published_house_estimates.csv
+        match:
+          policy_id: trump_universal_10
+          estimator: Committee for a Responsible Federal Budget
+      repository_verified: null
+      supersedes: null
+
+  - estimate_id: tariff-universal-10pct__tax_foundation_2025_04
+    estimator: tax_foundation
+    estimator_label: Tax Foundation
+    publisher_label: null
+    document_title: >-
+      Tax Foundation Fiscal Fact 861 (April 2025), Table 3, conventional
+    published_date: "2025-04"
+    window:
+      label: 2025-2034
+      start_year: 2025
+      end_year: 2034
+      fiscal_years: null
+    baseline_vintage: null
+    law_vintage: pre_pl119_21
+    scoring_basis: conventional
+    deficit_effect_billions: -2171.1
+    deficit_range_billions: null
+    signed_convention: positive_increases_deficit
+    includes_debt_service: null
+    policy_step: null
+    scope: null
+    scope_notes: Already the scorecard target for this preset.
+    is_scorecard_target: true
+    divergence_reasons: []
+    provenance:
+      url: "https://taxfoundation.org/wp-content/uploads/2025/04/FF861.pdf"
+      archive_url: null
+      page_or_table: Table 3
+      verbatim_figure_text: null
+      verification_status: carried_over
+      verified_at: null
+      verified_by: null
+      carried_from:
+        file: fiscal_model/data_files/validation/published_house_estimates.csv
+        match:
+          policy_id: trump_universal_10
+          estimator: Tax Foundation
+      repository_verified: null
+      supersedes: null

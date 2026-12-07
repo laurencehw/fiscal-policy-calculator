@@ -1,0 +1,1073 @@
+{
+  "schema_version": 1,
+  "sign_convention": "Billions of dollars over the budget window; positive increases the deficit, negative reduces it.",
+  "units": "Billions of nominal dollars, as each estimator published them. Nothing is rescaled.",
+  "exported_statuses": [
+    "verified_primary",
+    "verified_secondary",
+    "carried_over"
+  ],
+  "reason_codes": [
+    {
+      "code": "window",
+      "label": "Budget window"
+    },
+    {
+      "code": "baseline_vintage",
+      "label": "Baseline vintage"
+    },
+    {
+      "code": "law_vintage",
+      "label": "Law in the baseline"
+    },
+    {
+      "code": "scope_bundling",
+      "label": "Policy scope"
+    },
+    {
+      "code": "behavioral_parameter",
+      "label": "Behavioral response"
+    },
+    {
+      "code": "dynamic_channel",
+      "label": "Macro channel"
+    },
+    {
+      "code": "unit_convention",
+      "label": "Accounting basis"
+    }
+  ],
+  "presets": {
+    "corporate-15pct": {
+      "estimates": [
+        {
+          "estimate_id": "corporate-15pct__pwbm_2024_08",
+          "estimator": "pwbm",
+          "estimator_label": "Penn Wharton Budget Model",
+          "publisher_label": null,
+          "document_title": "Penn Wharton Budget Model, 'The 2024 Trump Campaign Policy Proposals: Budgetary, Economic and Distributional Effects' (26 August 2024)",
+          "published_date": "2024-08-26",
+          "window": {
+            "label": "FY2025-2034",
+            "start_year": 2025,
+            "end_year": 2034,
+            "fiscal_years": true
+          },
+          "baseline_vintage": null,
+          "law_vintage": "pre_pl119_21",
+          "scoring_basis": "conventional",
+          "deficit_effect_billions": 595.0,
+          "deficit_range_billions": null,
+          "signed_convention": "positive_increases_deficit",
+          "includes_debt_service": null,
+          "policy_step": {
+            "metric": "statutory_rate_pct",
+            "from": 21.0,
+            "to": 15.0
+          },
+          "scope": null,
+          "scope_notes": "One stacked row inside a whole-campaign package, so it carries interaction with the rest of the package.",
+          "is_scorecard_target": false,
+          "divergence_reasons": [],
+          "provenance": {
+            "url": "https://budgetmodel.wharton.upenn.edu/issues/2024/8/26/trump-campaign-policy-proposals-2024",
+            "archive_url": null,
+            "page_or_table": "Table 1",
+            "verbatim_figure_text": null,
+            "verification_status": "carried_over",
+            "verified_at": null,
+            "verified_by": null,
+            "carried_from": {
+              "file": "fiscal_model/validation/target_revisions.py",
+              "match": {
+                "policy_id": "trump_corporate_15",
+                "bound": "low"
+              }
+            },
+            "repository_verified": null,
+            "supersedes": null
+          }
+        },
+        {
+          "estimate_id": "corporate-15pct__tax_foundation_2024_07",
+          "estimator": "tax_foundation",
+          "estimator_label": "Tax Foundation",
+          "publisher_label": null,
+          "document_title": "Garrett Watson and Erica York, 'A Lower Corporate Tax Rate Can Be Part of Broader Tax Reform', Tax Foundation (17 July 2024, updated 23 October 2024)",
+          "published_date": "2024-07-17",
+          "window": {
+            "label": "FY2025-2034",
+            "start_year": 2025,
+            "end_year": 2034,
+            "fiscal_years": true
+          },
+          "baseline_vintage": null,
+          "law_vintage": "pre_pl119_21",
+          "scoring_basis": "conventional",
+          "deficit_effect_billions": 673.1,
+          "deficit_range_billions": null,
+          "signed_convention": "positive_increases_deficit",
+          "includes_debt_service": null,
+          "policy_step": {
+            "metric": "statutory_rate_pct",
+            "from": 21.0,
+            "to": 15.0
+          },
+          "scope": null,
+          "scope_notes": "A standalone analysis of this one reform with its own revenue table.",
+          "is_scorecard_target": true,
+          "divergence_reasons": [],
+          "provenance": {
+            "url": "https://taxfoundation.org/blog/trump-corporate-tax-cut/",
+            "archive_url": null,
+            "page_or_table": "Table 2 (the post's only revenue table)",
+            "verbatim_figure_text": null,
+            "verification_status": "carried_over",
+            "verified_at": null,
+            "verified_by": null,
+            "carried_from": {
+              "file": "fiscal_model/validation/target_revisions.py",
+              "match": {
+                "policy_id": "trump_corporate_15",
+                "bound": "high"
+              }
+            },
+            "repository_verified": null,
+            "supersedes": null
+          }
+        }
+      ]
+    },
+    "corporate-28pct": {
+      "estimates": [
+        {
+          "estimate_id": "corporate-28pct__tax_foundation_2026_07_fy2027_2036",
+          "estimator": "tax_foundation",
+          "estimator_label": "Tax Foundation",
+          "publisher_label": null,
+          "document_title": "Options for Reforming America's Tax Code 3.0 (2026), Option 49, \"Raise the corporate income tax rate to 28 percent\"",
+          "published_date": "2026-07",
+          "window": {
+            "label": "FY2027-2036",
+            "start_year": 2027,
+            "end_year": 2036,
+            "fiscal_years": true
+          },
+          "baseline_vintage": "Tax Foundation General Equilibrium Model, own POST-OBBBA baseline",
+          "law_vintage": "current_law_pl119_21",
+          "scoring_basis": "conventional",
+          "deficit_effect_billions": -1410.0,
+          "deficit_range_billions": null,
+          "signed_convention": "positive_increases_deficit",
+          "includes_debt_service": false,
+          "policy_step": {
+            "metric": "statutory_rate_pct",
+            "from": 21.0,
+            "to": 28.0
+          },
+          "scope": "rate_only",
+          "scope_notes": "Conventional primary; -1,703.5 including debt service, -1,006.3 dynamic (-1,230.9 with debt service). GDP -0.5%, capital -1.1%, wages -0.4%, -134,000 FTE. NOT comparable with the FY2025-2034 rows: a post-OBBBA baseline two years later, on Tax Foundation's own projection rather than CBO's. Its sibling Option 48 prices 21%->15% at a magnitude of 1,104.6 conventional / 744.7 dynamic - transcribed with the opposite sign to Options 2.0's equivalent Option 11, so the two editions' sign conventions could not be reconciled from the transcription and no cut-versus-increase comparison is drawn from this edition.",
+          "is_scorecard_target": false,
+          "divergence_reasons": [],
+          "provenance": {
+            "url": null,
+            "archive_url": null,
+            "page_or_table": "p. 66; PDF p. 73",
+            "verbatim_figure_text": null,
+            "verification_status": "carried_over",
+            "verified_at": null,
+            "verified_by": null,
+            "carried_from": {
+              "file": "fiscal_model/data_files/validation/corporate_rate_scores.csv",
+              "match": {
+                "source": "TF",
+                "date": "2026-07",
+                "window": "FY2027-2036"
+              }
+            },
+            "repository_verified": "primary",
+            "supersedes": null
+          }
+        },
+        {
+          "estimate_id": "corporate-28pct__tax_foundation_2024_06_fy2025_2034",
+          "estimator": "tax_foundation",
+          "estimator_label": "Tax Foundation",
+          "publisher_label": null,
+          "document_title": "Biden Budget Tax Proposals: Details and Analysis (21 June 2024, updated 30 October 2024), \"Raise the corporate income tax rate to 28 percent\"",
+          "published_date": "2024-06",
+          "window": {
+            "label": "FY2025-2034",
+            "start_year": 2025,
+            "end_year": 2034,
+            "fiscal_years": true
+          },
+          "baseline_vintage": "Tax Foundation General Equilibrium Model, own baseline",
+          "law_vintage": "pre_pl119_21",
+          "scoring_basis": "conventional",
+          "deficit_effect_billions": -935.8,
+          "deficit_range_billions": null,
+          "signed_convention": "positive_increases_deficit",
+          "includes_debt_service": null,
+          "policy_step": {
+            "metric": "statutory_rate_pct",
+            "from": 21.0,
+            "to": 28.0
+          },
+          "scope": "rate_only",
+          "scope_notes": "Conventional; the 11-year FY2024-2034 figure is -1,023.5. Tax Foundation's own August 2024 note The Corporate Tax Rate Tug-of-War gives -1,045 conventional / -759 dynamic from a \"GE Model, July 2024\" run without stating a window, four months later and 11.7% apart from this row; both are reported here rather than reconciled, because the documents do not reconcile them.",
+          "is_scorecard_target": false,
+          "divergence_reasons": [],
+          "provenance": {
+            "url": null,
+            "archive_url": null,
+            "page_or_table": "Table 4",
+            "verbatim_figure_text": null,
+            "verification_status": "carried_over",
+            "verified_at": null,
+            "verified_by": null,
+            "carried_from": {
+              "file": "fiscal_model/data_files/validation/corporate_rate_scores.csv",
+              "match": {
+                "source": "TF",
+                "date": "2024-06",
+                "window": "FY2025-2034"
+              }
+            },
+            "repository_verified": "primary",
+            "supersedes": null
+          }
+        },
+        {
+          "estimate_id": "corporate-28pct__pwbm_2024_05_fy2025_2034",
+          "estimator": "pwbm",
+          "estimator_label": "Penn Wharton Budget Model",
+          "publisher_label": null,
+          "document_title": "President Biden's FY2025 Budget Proposal (22 May 2024), \"Raise the corporate income tax rate to 28 percent\"",
+          "published_date": "2024-05",
+          "window": {
+            "label": "FY2025-2034",
+            "start_year": 2025,
+            "end_year": 2034,
+            "fiscal_years": true
+          },
+          "baseline_vintage": "PWBM current-law baseline; no CBO vintage named",
+          "law_vintage": "pre_pl119_21",
+          "scoring_basis": "conventional",
+          "deficit_effect_billions": -1093.0,
+          "deficit_range_billions": null,
+          "signed_convention": "positive_increases_deficit",
+          "includes_debt_service": null,
+          "policy_step": {
+            "metric": "statutory_rate_pct",
+            "from": 21.0,
+            "to": 28.0
+          },
+          "scope": "rate_only",
+          "scope_notes": "Conventional, stacked within the package. PWBM's 2024 Harris-proposals brief scores the same row at -1,096.0 over the same window with an annual path of 69/96/104/112/114/115/117/121/122/126, so the two readings agree to 0.3%. Wage incidence is phased \"from 0 percent in 2025 ... to 25 percent by year 2034\". PWBM states no profit-shifting elasticity, deferring to \"estimates of profit shifting elasticities from JCT staff\".",
+          "is_scorecard_target": false,
+          "divergence_reasons": [],
+          "provenance": {
+            "url": null,
+            "archive_url": null,
+            "page_or_table": "Table 1 (stacked)",
+            "verbatim_figure_text": null,
+            "verification_status": "carried_over",
+            "verified_at": null,
+            "verified_by": null,
+            "carried_from": {
+              "file": "fiscal_model/data_files/validation/corporate_rate_scores.csv",
+              "match": {
+                "source": "PWBM",
+                "date": "2024-05",
+                "window": "FY2025-2034"
+              }
+            },
+            "repository_verified": "primary",
+            "supersedes": null
+          }
+        },
+        {
+          "estimate_id": "corporate-28pct__treasury_ota_2024_03_fy2025_2034",
+          "estimator": "treasury_ota",
+          "estimator_label": "Treasury OTA",
+          "publisher_label": null,
+          "document_title": "General Explanations of the Administration's FY2025 Revenue Proposals (Green Book), \"Raise the corporate income tax rate to 28 percent\"",
+          "published_date": "2024-03",
+          "window": {
+            "label": "FY2025-2034",
+            "start_year": 2025,
+            "end_year": 2034,
+            "fiscal_years": true
+          },
+          "baseline_vintage": "current law",
+          "law_vintage": "pre_pl119_21",
+          "scoring_basis": "conventional",
+          "deficit_effect_billions": -1349.941,
+          "deficit_range_billions": null,
+          "signed_convention": "positive_increases_deficit",
+          "includes_debt_service": null,
+          "policy_step": {
+            "metric": "statutory_rate_pct",
+            "from": 21.0,
+            "to": 28.0
+          },
+          "scope": "rate_plus_gilti",
+          "scope_notes": "The repository's `biden_corporate_28` target, carried as -$1,347B (the printed figure rounded, 0.2%). Scope is NOT rate-only: \"The effective global intangible low-taxed income (GILTI) rate would increase to 14 percent under the proposal. The proposal Revise the Global Minimum Tax Regime ... would further increase the effective GILTI rate to 21 percent.\" The model factory scoring against this row sets gilti_rate_change=0.0 and says \"No international changes - just rate\". Annual path ($M) 122474/125105/128114/128624/128353/129396/137888/144919/150028/155040; a further $74,646M falls in FY2024, outside the window.",
+          "is_scorecard_target": true,
+          "divergence_reasons": [
+            {
+              "code": "scope_bundling",
+              "summary": "Moves the GILTI effective rate to 14 percent alongside the 28 percent rate.",
+              "detail": "The FY2025 Green Book chapter states that the effective GILTI rate would increase to 14 percent under the proposal. The calculator's corporate preset changes the statutory rate only."
+            }
+          ],
+          "provenance": {
+            "url": null,
+            "archive_url": null,
+            "page_or_table": "report p. 239; PDF p. 247; chapter report p. 2",
+            "verbatim_figure_text": null,
+            "verification_status": "carried_over",
+            "verified_at": null,
+            "verified_by": null,
+            "carried_from": {
+              "file": "fiscal_model/data_files/validation/corporate_rate_scores.csv",
+              "match": {
+                "source": "Treasury",
+                "date": "2024-03",
+                "window": "FY2025-2034"
+              }
+            },
+            "repository_verified": "primary",
+            "supersedes": null
+          }
+        },
+        {
+          "estimate_id": "corporate-28pct__treasury_ota_2023_03_fy2024_2033",
+          "estimator": "treasury_ota",
+          "estimator_label": "Treasury OTA",
+          "publisher_label": null,
+          "document_title": "General Explanations of the Administration's FY2024 Revenue Proposals (Green Book), \"Raise the corporate income tax rate to 28 percent\"",
+          "published_date": "2023-03",
+          "window": {
+            "label": "FY2024-2033",
+            "start_year": 2024,
+            "end_year": 2033,
+            "fiscal_years": true
+          },
+          "baseline_vintage": "current law",
+          "law_vintage": "pre_pl119_21",
+          "scoring_basis": "conventional",
+          "deficit_effect_billions": -1325.759,
+          "deficit_range_billions": null,
+          "signed_convention": "positive_increases_deficit",
+          "includes_debt_service": null,
+          "policy_step": {
+            "metric": "statutory_rate_pct",
+            "from": 21.0,
+            "to": 28.0
+          },
+          "scope": "rate_plus_gilti",
+          "scope_notes": "Back on a current-law baseline and the level does not fall back, which is what rules the BBBA baseline out as the driver of the FY2023 jump. Chapter: \"The effective global intangible low-taxed income (GILTI) rate would increase to 14 percent under the proposal.\" Annual path ($M) 137068/126786/125160/129655/137689/137514/133428/133851/131646/132962; a further $89,130M falls in FY2023, outside the window and outside the printed total.",
+          "is_scorecard_target": false,
+          "divergence_reasons": [
+            {
+              "code": "scope_bundling",
+              "summary": "Moves the GILTI effective rate to 14 percent alongside the 28 percent rate.",
+              "detail": "The FY2024 Green Book chapter states that the effective global intangible low-taxed income (GILTI) rate would increase to 14 percent under the proposal."
+            }
+          ],
+          "provenance": {
+            "url": null,
+            "archive_url": null,
+            "page_or_table": "report p. 211; PDF p. 218; chapter report p. 2",
+            "verbatim_figure_text": null,
+            "verification_status": "carried_over",
+            "verified_at": null,
+            "verified_by": null,
+            "carried_from": {
+              "file": "fiscal_model/data_files/validation/corporate_rate_scores.csv",
+              "match": {
+                "source": "Treasury",
+                "date": "2023-03",
+                "window": "FY2024-2033"
+              }
+            },
+            "repository_verified": "primary",
+            "supersedes": null
+          }
+        },
+        {
+          "estimate_id": "corporate-28pct__treasury_ota_2022_03_fy2023_2032",
+          "estimator": "treasury_ota",
+          "estimator_label": "Treasury OTA",
+          "publisher_label": null,
+          "document_title": "General Explanations of the Administration's FY2023 Revenue Proposals (Green Book), \"Raise the corporate income tax rate to 28 percent\"",
+          "published_date": "2022-03",
+          "window": {
+            "label": "FY2023-2032",
+            "start_year": 2023,
+            "end_year": 2032,
+            "fiscal_years": true
+          },
+          "baseline_vintage": "NOT current law: \"a baseline that incorporates all revenue provisions of Title XIII of H.R. 5376 (as passed by the House of Representatives on November 19, 2021), except Sec. 137601\" (NOTES, p. iii)",
+          "law_vintage": "pre_pl119_21",
+          "scoring_basis": "conventional",
+          "deficit_effect_billions": -1314.56,
+          "deficit_range_billions": null,
+          "signed_convention": "positive_increases_deficit",
+          "includes_debt_service": null,
+          "policy_step": {
+            "metric": "statutory_rate_pct",
+            "from": 21.0,
+            "to": 28.0
+          },
+          "scope": "rate_plus_gilti",
+          "scope_notes": "The edition where the row's per-point yield jumps 53%. Two things change at once and neither can be separated from the other: the chapter says \"The 28 percent corporate income tax rate will consequently increase the GILTI rate in tandem. The proposal is scored under the assumption of a Build Back Better Act baseline. Therefore, the new GILTI effective rate would be 20 percent, applied on a jurisdiction-by-jurisdiction basis\" - and the underlying profit level was revised up after the 2021 boom. Annual path ($M) 83500/138893/136355/134942/137761/139987/137573/135244/134857/135448.",
+          "is_scorecard_target": false,
+          "divergence_reasons": [
+            {
+              "code": "scope_bundling",
+              "summary": "Moves the GILTI effective rate in tandem with the 28% statutory rate.",
+              "detail": "The FY2023 Green Book chapter states that the 28 percent corporate income tax rate increases the GILTI rate in tandem, to 20 percent on a jurisdiction-by-jurisdiction basis under its Build Back Better Act baseline."
+            }
+          ],
+          "provenance": {
+            "url": null,
+            "archive_url": null,
+            "page_or_table": "report p. 110; PDF p. 116; chapter report p. 3",
+            "verbatim_figure_text": null,
+            "verification_status": "carried_over",
+            "verified_at": null,
+            "verified_by": null,
+            "carried_from": {
+              "file": "fiscal_model/data_files/validation/corporate_rate_scores.csv",
+              "match": {
+                "source": "Treasury",
+                "date": "2022-03",
+                "window": "FY2023-2032"
+              }
+            },
+            "repository_verified": "primary",
+            "supersedes": null
+          }
+        },
+        {
+          "estimate_id": "corporate-28pct__treasury_ota_2021_05_fy2022_2031",
+          "estimator": "treasury_ota",
+          "estimator_label": "Treasury OTA",
+          "publisher_label": null,
+          "document_title": "General Explanations of the Administration's FY2022 Revenue Proposals (Green Book), \"Raise the corporate income tax rate to 28 percent\"",
+          "published_date": "2021-05",
+          "window": {
+            "label": "FY2022-2031",
+            "start_year": 2022,
+            "end_year": 2031,
+            "fiscal_years": true
+          },
+          "baseline_vintage": "none stated - the FY2022 volume's NOTES page carries no baseline sentence; the sentence naming a current-law baseline first appears in the FY2023 edition",
+          "law_vintage": "pre_pl119_21",
+          "scoring_basis": "conventional",
+          "deficit_effect_billions": -857.817,
+          "deficit_range_billions": null,
+          "signed_convention": "positive_increases_deficit",
+          "includes_debt_service": null,
+          "policy_step": {
+            "metric": "statutory_rate_pct",
+            "from": 21.0,
+            "to": 28.0
+          },
+          "scope": "rate_only",
+          "scope_notes": "THE ONLY RATE-ONLY GREEN BOOK ROW. The chapter's Proposal section is two sentences and the word GILTI does not appear in it; the global minimum tax is a separate $533,503M row. Annual path ($M) 51127/86182/88059/89385/91784/92065/90730/89357/88798/90330. First year is a statutory blend (21% + 7% x the 2022 share of the taxable year), which is why it is 0.59 of the second year.",
+          "is_scorecard_target": false,
+          "divergence_reasons": [],
+          "provenance": {
+            "url": null,
+            "archive_url": null,
+            "page_or_table": "report p. 104; PDF p. 110 (Table of Revenue Estimates); chapter report p. 3 / PDF p. 9",
+            "verbatim_figure_text": null,
+            "verification_status": "carried_over",
+            "verified_at": null,
+            "verified_by": null,
+            "carried_from": {
+              "file": "fiscal_model/data_files/validation/corporate_rate_scores.csv",
+              "match": {
+                "source": "Treasury",
+                "date": "2021-05",
+                "window": "FY2022-2031"
+              }
+            },
+            "repository_verified": "primary",
+            "supersedes": null
+          }
+        },
+        {
+          "estimate_id": "corporate-28pct__pwbm_2021_04_fy2022_2031",
+          "estimator": "pwbm",
+          "estimator_label": "Penn Wharton Budget Model",
+          "publisher_label": null,
+          "document_title": "President Biden's $2.7 Trillion American Jobs Plan (7 April 2021), \"Set the Corporate Tax Rate at 28%\"",
+          "published_date": "2021-04",
+          "window": {
+            "label": "FY2022-2031",
+            "start_year": 2022,
+            "end_year": 2031,
+            "fiscal_years": true
+          },
+          "baseline_vintage": "PWBM current-law baseline; no CBO vintage named",
+          "law_vintage": "pre_pl119_21",
+          "scoring_basis": "conventional",
+          "deficit_effect_billions": -891.6,
+          "deficit_range_billions": null,
+          "signed_convention": "positive_increases_deficit",
+          "includes_debt_service": null,
+          "policy_step": {
+            "metric": "statutory_rate_pct",
+            "from": 21.0,
+            "to": 28.0
+          },
+          "scope": "rate_only",
+          "scope_notes": "Conventional. PWBM publishes no dollar revenue feedback for the line; the tax provisions as a group move debt -11.16%, GDP -0.49% and capital -1.52% by 2050 (Table 3). PWBM's note that a rate increase alone \"would increase corporate investment in the near-term\" under current depreciation - because it taxes rents - is the clearest published statement that the sign of the investment channel depends on what the rate change is stacked with.",
+          "is_scorecard_target": false,
+          "divergence_reasons": [],
+          "provenance": {
+            "url": null,
+            "archive_url": null,
+            "page_or_table": "Table 1",
+            "verbatim_figure_text": null,
+            "verification_status": "carried_over",
+            "verified_at": null,
+            "verified_by": null,
+            "carried_from": {
+              "file": "fiscal_model/data_files/validation/corporate_rate_scores.csv",
+              "match": {
+                "source": "PWBM",
+                "date": "2021-04",
+                "window": "FY2022-2031"
+              }
+            },
+            "repository_verified": "primary",
+            "supersedes": null
+          }
+        },
+        {
+          "estimate_id": "corporate-28pct__tax_foundation_2021_02_fy2022_2031",
+          "estimator": "tax_foundation",
+          "estimator_label": "Tax Foundation",
+          "publisher_label": null,
+          "document_title": "Evaluating Proposals to Increase the Corporate Tax Rate (24 February 2021), Table 4; the same figure is Option 36 of Options for Reforming America's Tax Code 2.0 (April 2021), p. 49 / PDF p. 53",
+          "published_date": "2021-02",
+          "window": {
+            "label": "FY2022-2031",
+            "start_year": 2022,
+            "end_year": 2031,
+            "fiscal_years": true
+          },
+          "baseline_vintage": "Tax Foundation General Equilibrium Model, own baseline",
+          "law_vintage": "pre_pl119_21",
+          "scoring_basis": "conventional",
+          "deficit_effect_billions": -886.3,
+          "deficit_range_billions": null,
+          "signed_convention": "positive_increases_deficit",
+          "includes_debt_service": null,
+          "policy_step": {
+            "metric": "statutory_rate_pct",
+            "from": 21.0,
+            "to": 28.0
+          },
+          "scope": "rate_only",
+          "scope_notes": "Conventional. Dynamic is -643.7 (Feb 2021) / -693.9 (Options 2.0), with GDP -0.7%, capital stock -1.4%, wages -0.6% and -138,000 FTE. THE ONE NON-GOVERNMENT DOCUMENT THAT STATES A PROFIT-SHIFTING PARAMETER, and it is the module's own: a 0.8 semi-elasticity, i.e. Heckemeyer & Overesch. Options 2.0's Option 11 prices 21%->15% at +978.9 conventional / +847.7 dynamic - a per-point COST of 163.2 against a per-point YIELD of 126.6 in the same edition, which is the base-response asymmetry a linear identity cannot carry.",
+          "is_scorecard_target": false,
+          "divergence_reasons": [],
+          "provenance": {
+            "url": null,
+            "archive_url": null,
+            "page_or_table": "Table 4; Options 2.0 p. 49",
+            "verbatim_figure_text": null,
+            "verification_status": "carried_over",
+            "verified_at": null,
+            "verified_by": null,
+            "carried_from": {
+              "file": "fiscal_model/data_files/validation/corporate_rate_scores.csv",
+              "match": {
+                "source": "TF",
+                "date": "2021-02",
+                "window": "FY2022-2031"
+              }
+            },
+            "repository_verified": "primary",
+            "supersedes": null
+          }
+        },
+        {
+          "estimate_id": "corporate-28pct__tpc_2020_11_fy2021_2030",
+          "estimator": "tpc",
+          "estimator_label": "Tax Policy Center",
+          "publisher_label": null,
+          "document_title": "Mermin et al., An Updated Analysis of Former Vice President Biden's Tax Proposals (6 November 2020, correcting the 15 October 2020 edition), \"Increase the corporate income tax rate from 21 to 28 percent\"",
+          "published_date": "2020-11",
+          "window": {
+            "label": "FY2021-2030",
+            "start_year": 2021,
+            "end_year": 2030,
+            "fiscal_years": true
+          },
+          "baseline_vintage": "TPC's own current-law baseline; not stated in CBO terms",
+          "law_vintage": "pre_pl119_21",
+          "scoring_basis": "conventional",
+          "deficit_effect_billions": -730.0,
+          "deficit_range_billions": null,
+          "signed_convention": "positive_increases_deficit",
+          "includes_debt_service": null,
+          "policy_step": {
+            "metric": "statutory_rate_pct",
+            "from": 21.0,
+            "to": 28.0
+          },
+          "scope": "rate_only",
+          "scope_notes": "There is no T-series table for this line: TPC estimates corporate revenue off-model, outside the microsimulation that generates the T-tables, so the figure exists only in the brief. No standalone TPC score of the FY2025 Budget's corporate provision was found and it may not exist.",
+          "is_scorecard_target": false,
+          "divergence_reasons": [],
+          "provenance": {
+            "url": null,
+            "archive_url": null,
+            "page_or_table": "in-text Table 1; detail in Appendix Table A1",
+            "verbatim_figure_text": null,
+            "verification_status": "carried_over",
+            "verified_at": null,
+            "verified_by": null,
+            "carried_from": {
+              "file": "fiscal_model/data_files/validation/corporate_rate_scores.csv",
+              "match": {
+                "source": "TPC",
+                "date": "2020-11",
+                "window": "FY2021-2030"
+              }
+            },
+            "repository_verified": "primary",
+            "supersedes": null
+          }
+        }
+      ]
+    },
+    "pillar-two-adoption": {
+      "estimates": [
+        {
+          "estimate_id": "pillar-two-adoption__jct_2023_06_scenario_2",
+          "estimator": "jct",
+          "estimator_label": "JCT",
+          "publisher_label": null,
+          "document_title": "Joint Committee on Taxation, JCX-22-23, 'Possible Effects of Adopting the OECD's Pillar Two, Both Worldwide and in the United States'",
+          "published_date": "2023-06",
+          "window": {
+            "label": "FY2023-2033",
+            "start_year": 2023,
+            "end_year": 2033,
+            "fiscal_years": true
+          },
+          "baseline_vintage": null,
+          "law_vintage": "pre_pl119_21",
+          "scoring_basis": "conventional",
+          "deficit_effect_billions": 56.5,
+          "deficit_range_billions": null,
+          "signed_convention": "positive_increases_deficit",
+          "includes_debt_service": null,
+          "policy_step": null,
+          "scope": null,
+          "scope_notes": "Scenario 2, 'Rest of the world enacts Pillar Two; United States enacts Pillar Two in 2025, but no U.S. UTPR': -$56.5B of US receipts, i.e. +$56.5B of deficit.",
+          "is_scorecard_target": false,
+          "divergence_reasons": [],
+          "provenance": {
+            "url": "https://www.jct.gov/getattachment/07a143e4-277b-4344-b230-c499a9c16be3/OECD-Pillar-Two-Report-June-2023.pdf",
+            "archive_url": null,
+            "page_or_table": "Table 2, 'Fiscal Year Federal Tax Receipt Revenue Effects for Various Scenarios', column 2023-2033; report p. 10",
+            "verbatim_figure_text": null,
+            "verification_status": "carried_over",
+            "verified_at": null,
+            "verified_by": null,
+            "carried_from": {
+              "file": "fiscal_model/validation/target_revisions.py",
+              "match": {
+                "policy_id": "pillar_two_adoption",
+                "bound": "high"
+              }
+            },
+            "repository_verified": null,
+            "supersedes": null
+          }
+        },
+        {
+          "estimate_id": "pillar-two-adoption__jct_2023_06_scenario_4",
+          "estimator": "jct",
+          "estimator_label": "JCT",
+          "publisher_label": null,
+          "document_title": "Joint Committee on Taxation, JCX-22-23, 'Possible Effects of Adopting the OECD's Pillar Two, Both Worldwide and in the United States'",
+          "published_date": "2023-06",
+          "window": {
+            "label": "FY2023-2033",
+            "start_year": 2023,
+            "end_year": 2033,
+            "fiscal_years": true
+          },
+          "baseline_vintage": null,
+          "law_vintage": "pre_pl119_21",
+          "scoring_basis": "conventional",
+          "deficit_effect_billions": -102.6,
+          "deficit_range_billions": null,
+          "signed_convention": "positive_increases_deficit",
+          "includes_debt_service": null,
+          "policy_step": null,
+          "scope": null,
+          "scope_notes": "Scenario 4, 'Rest of the world does not enact Pillar Two; United States enacts Pillar Two in 2025, but no U.S. UTPR': +$102.6B of US receipts, i.e. -$102.6B of deficit.",
+          "is_scorecard_target": false,
+          "divergence_reasons": [],
+          "provenance": {
+            "url": "https://www.jct.gov/getattachment/07a143e4-277b-4344-b230-c499a9c16be3/OECD-Pillar-Two-Report-June-2023.pdf",
+            "archive_url": null,
+            "page_or_table": "Table 2, 'Fiscal Year Federal Tax Receipt Revenue Effects for Various Scenarios', column 2023-2033; report p. 10",
+            "verbatim_figure_text": null,
+            "verification_status": "carried_over",
+            "verified_at": null,
+            "verified_by": null,
+            "carried_from": {
+              "file": "fiscal_model/validation/target_revisions.py",
+              "match": {
+                "policy_id": "pillar_two_adoption",
+                "bound": "low"
+              }
+            },
+            "repository_verified": null,
+            "supersedes": null
+          }
+        }
+      ]
+    },
+    "tariff-reciprocal": {
+      "estimates": [
+        {
+          "estimate_id": "tariff-reciprocal__crfb_2025_04",
+          "estimator": "crfb",
+          "estimator_label": "Committee for a Responsible Federal Budget",
+          "publisher_label": null,
+          "document_title": "Committee for a Responsible Federal Budget, 'How Much Will Trump's New Tariffs Raise?'",
+          "published_date": "2025-04",
+          "window": {
+            "label": "FY2025-2034",
+            "start_year": 2025,
+            "end_year": 2034,
+            "fiscal_years": true
+          },
+          "baseline_vintage": null,
+          "law_vintage": "pre_pl119_21",
+          "scoring_basis": "conventional",
+          "deficit_effect_billions": -1800.0,
+          "deficit_range_billions": null,
+          "signed_convention": "positive_increases_deficit",
+          "includes_debt_service": null,
+          "policy_step": null,
+          "scope": null,
+          "scope_notes": "The Committee for a Responsible Federal Budget's own conventional score, printed in trillions to one decimal.",
+          "is_scorecard_target": false,
+          "divergence_reasons": [],
+          "provenance": {
+            "url": "https://www.crfb.org/blogs/how-much-will-trumps-new-tariffs-raise",
+            "archive_url": null,
+            "page_or_table": "'Ten-Year Scores of Trump's Tariffs, If Made Permanent', fiscal years 2025-2034; the post's only table",
+            "verbatim_figure_text": null,
+            "verification_status": "carried_over",
+            "verified_at": null,
+            "verified_by": null,
+            "carried_from": {
+              "file": "fiscal_model/validation/target_revisions.py",
+              "match": {
+                "policy_id": "reciprocal_tariffs",
+                "bound": "low"
+              }
+            },
+            "repository_verified": null,
+            "supersedes": null
+          }
+        },
+        {
+          "estimate_id": "tariff-reciprocal__tax_foundation_2025_04",
+          "estimator": "tax_foundation",
+          "estimator_label": "Tax Foundation",
+          "publisher_label": "Committee for a Responsible Federal Budget",
+          "document_title": "Committee for a Responsible Federal Budget, 'How Much Will Trump's New Tariffs Raise?'",
+          "published_date": "2025-04",
+          "window": {
+            "label": "FY2025-2034",
+            "start_year": 2025,
+            "end_year": 2034,
+            "fiscal_years": true
+          },
+          "baseline_vintage": null,
+          "law_vintage": "pre_pl119_21",
+          "scoring_basis": "conventional",
+          "deficit_effect_billions": -1500.0,
+          "deficit_range_billions": null,
+          "signed_convention": "positive_increases_deficit",
+          "includes_debt_service": null,
+          "policy_step": null,
+          "scope": null,
+          "scope_notes": "As tabulated by the Committee for a Responsible Federal Budget, in trillions to one decimal. Not read from this organization's own publication.",
+          "is_scorecard_target": true,
+          "divergence_reasons": [],
+          "provenance": {
+            "url": "https://www.crfb.org/blogs/how-much-will-trumps-new-tariffs-raise",
+            "archive_url": null,
+            "page_or_table": "'Ten-Year Scores of Trump's Tariffs, If Made Permanent', fiscal years 2025-2034; the post's only table",
+            "verbatim_figure_text": null,
+            "verification_status": "carried_over",
+            "verified_at": null,
+            "verified_by": null,
+            "carried_from": {
+              "file": "fiscal_model/validation/target_revisions.py",
+              "match": {
+                "policy_id": "reciprocal_tariffs",
+                "bound": "tabulated",
+                "source_row_text": "$1.5 trillion (Tax Foundation)"
+              }
+            },
+            "repository_verified": null,
+            "supersedes": null
+          }
+        },
+        {
+          "estimate_id": "tariff-reciprocal__yale_budget_lab_2025_04",
+          "estimator": "yale_budget_lab",
+          "estimator_label": "Budget Lab at Yale",
+          "publisher_label": "Committee for a Responsible Federal Budget",
+          "document_title": "Committee for a Responsible Federal Budget, 'How Much Will Trump's New Tariffs Raise?'",
+          "published_date": "2025-04",
+          "window": {
+            "label": "FY2025-2034",
+            "start_year": 2025,
+            "end_year": 2034,
+            "fiscal_years": true
+          },
+          "baseline_vintage": null,
+          "law_vintage": "pre_pl119_21",
+          "scoring_basis": "conventional",
+          "deficit_effect_billions": -1400.0,
+          "deficit_range_billions": null,
+          "signed_convention": "positive_increases_deficit",
+          "includes_debt_service": null,
+          "policy_step": null,
+          "scope": null,
+          "scope_notes": "As tabulated by the Committee for a Responsible Federal Budget, in trillions to one decimal. Not read from this organization's own publication.",
+          "is_scorecard_target": false,
+          "divergence_reasons": [],
+          "provenance": {
+            "url": "https://www.crfb.org/blogs/how-much-will-trumps-new-tariffs-raise",
+            "archive_url": null,
+            "page_or_table": "'Ten-Year Scores of Trump's Tariffs, If Made Permanent', fiscal years 2025-2034; the post's only table",
+            "verbatim_figure_text": null,
+            "verification_status": "carried_over",
+            "verified_at": null,
+            "verified_by": null,
+            "carried_from": {
+              "file": "fiscal_model/validation/target_revisions.py",
+              "match": {
+                "policy_id": "reciprocal_tariffs",
+                "bound": "high"
+              }
+            },
+            "repository_verified": null,
+            "supersedes": null
+          }
+        }
+      ]
+    },
+    "tariff-universal-10pct": {
+      "estimates": [
+        {
+          "estimate_id": "tariff-universal-10pct__tax_foundation_2025_04",
+          "estimator": "tax_foundation",
+          "estimator_label": "Tax Foundation",
+          "publisher_label": null,
+          "document_title": "Tax Foundation Fiscal Fact 861 (April 2025), Table 3, conventional",
+          "published_date": "2025-04",
+          "window": {
+            "label": "2025-2034",
+            "start_year": 2025,
+            "end_year": 2034,
+            "fiscal_years": null
+          },
+          "baseline_vintage": null,
+          "law_vintage": "pre_pl119_21",
+          "scoring_basis": "conventional",
+          "deficit_effect_billions": -2171.1,
+          "deficit_range_billions": null,
+          "signed_convention": "positive_increases_deficit",
+          "includes_debt_service": null,
+          "policy_step": null,
+          "scope": null,
+          "scope_notes": "Already the scorecard target for this preset.",
+          "is_scorecard_target": true,
+          "divergence_reasons": [],
+          "provenance": {
+            "url": "https://taxfoundation.org/wp-content/uploads/2025/04/FF861.pdf",
+            "archive_url": null,
+            "page_or_table": "Table 3",
+            "verbatim_figure_text": null,
+            "verification_status": "carried_over",
+            "verified_at": null,
+            "verified_by": null,
+            "carried_from": {
+              "file": "fiscal_model/data_files/validation/published_house_estimates.csv",
+              "match": {
+                "policy_id": "trump_universal_10",
+                "estimator": "Tax Foundation"
+              }
+            },
+            "repository_verified": null,
+            "supersedes": null
+          }
+        },
+        {
+          "estimate_id": "tariff-universal-10pct__crfb_2024_12",
+          "estimator": "crfb",
+          "estimator_label": "Committee for a Responsible Federal Budget",
+          "publisher_label": null,
+          "document_title": "CRFB, Options to Raise Tariff Revenue (17 December 2024), conventional column",
+          "published_date": "2024-12-17",
+          "window": {
+            "label": "FY2026-2035",
+            "start_year": 2026,
+            "end_year": 2035,
+            "fiscal_years": true
+          },
+          "baseline_vintage": null,
+          "law_vintage": "pre_pl119_21",
+          "scoring_basis": "conventional",
+          "deficit_effect_billions": -1800.0,
+          "deficit_range_billions": null,
+          "signed_convention": "positive_increases_deficit",
+          "includes_debt_service": null,
+          "policy_step": null,
+          "scope": null,
+          "scope_notes": "CRFB rounds to the nearest $100B and says the figure would be about 15% lower on FY2025-2034. Its table also prices this tariff before the 2025 tariffs were enacted.",
+          "is_scorecard_target": false,
+          "divergence_reasons": [],
+          "provenance": {
+            "url": "https://www.crfb.org/blogs/options-raise-tariff-revenue",
+            "archive_url": null,
+            "page_or_table": "conventional column",
+            "verbatim_figure_text": null,
+            "verification_status": "carried_over",
+            "verified_at": null,
+            "verified_by": null,
+            "carried_from": {
+              "file": "fiscal_model/data_files/validation/published_house_estimates.csv",
+              "match": {
+                "policy_id": "trump_universal_10",
+                "estimator": "Committee for a Responsible Federal Budget"
+              }
+            },
+            "repository_verified": null,
+            "supersedes": null
+          }
+        }
+      ]
+    },
+    "tcja-full-extension": {
+      "estimates": [
+        {
+          "estimate_id": "tcja-full-extension__pwbm_2024_05",
+          "estimator": "pwbm",
+          "estimator_label": "Penn Wharton Budget Model",
+          "publisher_label": null,
+          "document_title": "PWBM, The Budgetary and Economic Effects of Permanently Extending the 2017 TCJA's Expiring Provisions (22 May 2024), Table 1, individual subtotal",
+          "published_date": "2024-05-22",
+          "window": {
+            "label": "2025-2034",
+            "start_year": 2025,
+            "end_year": 2034,
+            "fiscal_years": null
+          },
+          "baseline_vintage": null,
+          "law_vintage": "pre_pl119_21",
+          "scoring_basis": "conventional",
+          "deficit_effect_billions": 3388.0,
+          "deficit_range_billions": null,
+          "signed_convention": "positive_increases_deficit",
+          "includes_debt_service": null,
+          "policy_step": null,
+          "scope": null,
+          "scope_notes": "Individual and estate provisions only; PWBM's $4,011B total adds $623B of business provisions the module does not extend.",
+          "is_scorecard_target": false,
+          "divergence_reasons": [
+            {
+              "code": "scope_bundling",
+              "summary": "Covers individual and estate provisions only, excluding $623B of business provisions.",
+              "detail": "Individual and estate provisions only; PWBM's $4,011B total adds $623B of business provisions the module does not extend."
+            }
+          ],
+          "provenance": {
+            "url": "https://budgetmodel.wharton.upenn.edu/p/2024-05-22-tcja-extenders/",
+            "archive_url": null,
+            "page_or_table": "Table 1, individual subtotal",
+            "verbatim_figure_text": null,
+            "verification_status": "carried_over",
+            "verified_at": null,
+            "verified_by": null,
+            "carried_from": {
+              "file": "fiscal_model/data_files/validation/published_house_estimates.csv",
+              "match": {
+                "policy_id": "tcja_full_extension",
+                "estimator": "Penn Wharton Budget Model"
+              }
+            },
+            "repository_verified": null,
+            "supersedes": null
+          }
+        },
+        {
+          "estimate_id": "tcja-full-extension__cbo_2024_05",
+          "estimator": "cbo",
+          "estimator_label": "CBO",
+          "publisher_label": null,
+          "document_title": "CBO, Budgetary Outcomes Under Alternative Assumptions About Spending and Revenues (May 2024), publication 60271",
+          "published_date": "2024-05",
+          "window": {
+            "label": "FY2025-2034",
+            "start_year": 2025,
+            "end_year": 2034,
+            "fiscal_years": true
+          },
+          "baseline_vintage": null,
+          "law_vintage": "pre_pl119_21",
+          "scoring_basis": "conventional",
+          "deficit_effect_billions": 4600.0,
+          "deficit_range_billions": null,
+          "signed_convention": "positive_increases_deficit",
+          "includes_debt_service": null,
+          "policy_step": null,
+          "scope": null,
+          "scope_notes": "The repository's TCJA module is fitted to this figure, so the model sits on it by construction.",
+          "is_scorecard_target": true,
+          "divergence_reasons": [],
+          "provenance": {
+            "url": "https://www.cbo.gov/publication/60271",
+            "archive_url": null,
+            "page_or_table": null,
+            "verbatim_figure_text": null,
+            "verification_status": "carried_over",
+            "verified_at": null,
+            "verified_by": null,
+            "carried_from": {
+              "file": "fiscal_model/data_files/validation/published_house_estimates.csv",
+              "match": {
+                "policy_id": "tcja_full_extension",
+                "estimator": "CBO"
+              }
+            },
+            "repository_verified": null,
+            "supersedes": null
+          }
+        }
+      ]
+    }
+  }
+}

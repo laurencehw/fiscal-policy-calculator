@@ -47,6 +47,7 @@ once a night, and written as JSON under ``site_data/``:
   an answer is checked against; the engine's ``/classroom/check`` holds those.
 - ``ranges.json``: where a corporate-rate or published-range preset sits among
   the houses that scored it (``estimator_ranges.house_strip``).
+- ``estimates.json``: published scores of each preset by other organizations, as published; see docs/PROVENANCE_POLICY.md
 - ``baseline.json``: CBO's February 2026 deficit, debt held by the public and
   nominal GDP by fiscal year, so a proposal page can draw the policy on the
   baseline. Deficit keeps CBO's sign.
@@ -914,11 +915,13 @@ def export(
     _write(out / "tracker" / "scored.json", tracker_scored, compact=True)
     values = values_payload()
     _write(out / "values.json", values)
+    from fiscal_model.published_estimates import published_estimates_payload
     from fiscal_model.result_views import states_view
 
     states = states_view()
     _write(out / "states.json", states)
     _write(out / "ranges.json", estimator_strips_payload(headlines))
+    _write(out / "estimates.json", published_estimates_payload())
     _write(out / "baseline.json", baseline_payload())
     social_security = social_security_payload()
     _write(out / "social-security.json", social_security, compact=True)
