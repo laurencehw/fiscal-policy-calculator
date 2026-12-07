@@ -11,7 +11,6 @@ import type { BaselineFile } from "./baseline";
 import type { ChangesFile } from "./changes";
 import { INDEX_NOTE, orderSnapshots, type Snapshot, type SnapshotIndex, type SnapshotIndexEntry } from "./research";
 import { ARCHIVED_AREA, isArchived } from "./lawStatus";
-import { listsReading, showsAutoFigure } from "./tracker";
 import type { BuildRow, Evidence, Manifest, ScorecardEntry, SealedBattery, PresetFile, PresetInfo, ResultViews, ScoreResult, StatesData, TrackerIndex, TrackerRow, ValuesArchetype, YearlyEffect } from "./types";
 
 export const DATA_DIR = path.join(process.cwd(), "..", "site_data");
@@ -206,28 +205,13 @@ export function trackerIndex(): TrackerIndex {
   return read<TrackerIndex>("tracker", "index.json");
 }
 
-/**
- * The tracker's bills with a fiscal estimate (decision F4, option b), largest first.
- * CBO's own estimates; then the calculator's reading of the bill text, which is
- * demo-grade, so low-confidence readings are kept apart from the rest.
- */
-export function trackerGroups(index: TrackerIndex = trackerIndex()): {
-  cbo: TrackerRow[];
-  auto: TrackerRow[];
-  autoLow: TrackerRow[];
-} {
+/** The tracker's bills with a CBO cost estimate, largest first. */
+export function trackerGroups(index: TrackerIndex = trackerIndex()): { cbo: TrackerRow[] } {
   const size = (v: number | null) => Math.abs(v ?? 0);
-  const bySize = (key: "cbo_ten_year_billions" | "auto_ten_year_billions") => (a: TrackerRow, b: TrackerRow) =>
-    size(b[key]) - size(a[key]) || a.id.localeCompare(b.id);
-  const cbo = index.rows.filter((r) => r.cbo_ten_year_billions !== null).sort(bySize("cbo_ten_year_billions"));
-  const autoOnly = index.rows.filter(
-    (r) => r.cbo_ten_year_billions === null && r.auto_ten_year_billions !== null && listsReading(r),
-  );
-  return {
-    cbo,
-    auto: autoOnly.filter(showsAutoFigure).sort(bySize("auto_ten_year_billions")),
-    autoLow: autoOnly.filter((r) => !showsAutoFigure(r)).sort(bySize("auto_ten_year_billions")),
-  };
+  const cbo = index.rows
+    .filter((r) => r.cbo_ten_year_billions !== null)
+    .sort((a, b) => size(b.cbo_ten_year_billions) - size(a.cbo_ten_year_billions) || a.id.localeCompare(b.id));
+  return { cbo };
 }
 
 const CSV_COLUMNS: (keyof YearlyEffect)[] = [

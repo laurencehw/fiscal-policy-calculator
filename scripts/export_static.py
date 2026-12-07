@@ -28,10 +28,10 @@ once a night, and written as JSON under ``site_data/``:
 - ``validation/evidence.json``: the generated validation figures the app's About
   and Methodology pages quote (``current_evidence.json``), copied as is.
 - ``tracker/index.json``: every bill the nightly job has ingested, one line each,
-  with its latest CBO estimate and calculator auto-score where it has them, so
-  the site can list all bills or only those with a fiscal estimate (decision F4).
-- ``tracker/scored.json``: the detail for bills with an estimate: summary,
-  annual path, and the provisions the auto-scorer mapped.
+  with its latest CBO cost estimate where it has one, so the site can list
+  bills with an official CBO cost estimate.
+- ``tracker/scored.json``: the detail for bills with a CBO cost estimate:
+  summary, CRS subjects, and the CBO estimate (including its annual path).
 - ``values.json``: Build's five starting philosophies and the package the
   deterministic composer picks for each, with the "why" line for every pick.
 - ``classroom/index.json`` and ``classroom/<id>.json``: the Classroom
@@ -380,10 +380,6 @@ def tracker_payloads(db_path: Path = BILLS_DB) -> tuple[dict[str, Any], dict[str
 
     from bill_tracker.cbo_fetcher import carries_cost_estimate
     from bill_tracker.ingestor import congress_gov_url
-    from bill_tracker.plausibility import reading_problems
-    from bill_tracker.provision_mapper import ProvisionMapper
-
-    mapper = ProvisionMapper(anthropic_client=object())  # overrides only; never calls a model
 
     conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
     conn.row_factory = sqlite3.Row
@@ -392,10 +388,6 @@ def tracker_payloads(db_path: Path = BILLS_DB) -> tuple[dict[str, Any], dict[str
         cbo = {
             r["bill_id"]: dict(r)
             for r in conn.execute("SELECT * FROM cbo_estimates ORDER BY estimate_date, id")
-        }
-        auto = {
-            r["bill_id"]: dict(r)
-            for r in conn.execute("SELECT * FROM auto_scores ORDER BY scored_at, id")
         }
         state = conn.execute(
             "SELECT value FROM pipeline_state WHERE key = 'last_update'"
@@ -416,19 +408,6 @@ def tracker_payloads(db_path: Path = BILLS_DB) -> tuple[dict[str, Any], dict[str
         # A resolution never has a CBO cost estimate; a row matched to one is
         # another bill's publication (H.Con.Res. 14 drew two about P.L. 119-21).
         estimate = cbo.get(bill_id) if carries_cost_estimate(bill_id) else None
-        score = auto.get(bill_id)
-        problems: list[str] = []
-        confidence = score["confidence"] if score else None
-        if score:
-            # Re-checked on every export, so a reading stored before the checks
-            # existed is withheld tonight rather than after its bill is re-read.
-            problems = reading_problems(
-                _json_or(score["policies_json"], []),
-                score["ten_year_cost_billions"],
-                manual=mapper._load_override(bill_id) is not None,
-            )
-            if problems:
-                confidence = "low"
         rows.append(
             {
                 "id": bill_id,
@@ -446,41 +425,24 @@ def tracker_payloads(db_path: Path = BILLS_DB) -> tuple[dict[str, Any], dict[str
                 # carry a chamber-bill path for every resolution.
                 "url": congress_gov_url(bill["congress"], bill["bill_type"], bill["number"]) or bill["url"],
                 "cbo_ten_year_billions": estimate["ten_year_cost_billions"] if estimate else None,
-                "auto_ten_year_billions": score["ten_year_cost_billions"] if score else None,
-                "auto_confidence": confidence,
-                # Present only when a plausibility check withheld the figure.
-                **({"auto_withheld": problems} if problems else {}),
             }
         )
-        if estimate or score:
+        if estimate:
             scored[bill_id] = {
                 "summary": bill["summary"],
                 "subjects": _json_or(bill["crs_subjects"], []),
-                "cbo": None
-                if not estimate
-                else {
+                "cbo": {
                     "date": estimate["estimate_date"],
                     "ten_year_billions": estimate["ten_year_cost_billions"],
                     "annual_billions": _json_or(estimate["annual_costs"], []),
                     "dynamic_billions": estimate["dynamic_estimate"],
                     "url": estimate["cbo_url"] or estimate["pdf_url"],
                 },
-                "auto": None
-                if not score
-                else {
-                    "scored_at": score["scored_at"],
-                    "ten_year_billions": score["ten_year_cost_billions"],
-                    "annual_billions": _json_or(score["annual_effects"], []),
-                    "confidence": confidence,
-                    "withheld_because": problems,
-                    "provisions": _json_or(score["policies_json"], []),
-                },
             }
     index = {
         "last_update": state["value"] if state else None,
         "bills": len(rows),
         "with_cbo_estimate": sum(r["cbo_ten_year_billions"] is not None for r in rows),
-        "with_auto_score": sum(r["auto_ten_year_billions"] is not None for r in rows),
         "sign_convention": "Billions over ten years; positive increases the deficit.",
         "rows": rows,
     }

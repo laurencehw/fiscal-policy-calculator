@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { billMoney, filterBills, showsAutoFigure } from "./tracker";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { billMoney, filterBills } from "./tracker";
 import { money } from "./format";
 import type { TrackerRow } from "./types";
 
@@ -26,21 +29,30 @@ test("amounts that round to zero say so instead of printing a signed zero", () =
   assert.equal(billMoney(3.3, money), "+$3.3B");
 });
 
-test("an automated figure shows only when confident, unwithheld and non-zero", () => {
-  const base = { auto_ten_year_billions: -50, auto_confidence: "medium" };
-  assert.equal(showsAutoFigure(row(base)), true);
-  assert.equal(showsAutoFigure(row({ ...base, auto_confidence: "low" })), false);
-  assert.equal(showsAutoFigure(row({ ...base, auto_ten_year_billions: 0 })), false);
-  assert.equal(showsAutoFigure(row({ ...base, auto_ten_year_billions: null })), false);
-  assert.equal(showsAutoFigure(row({ ...base, auto_withheld: ["a reason"] })), false);
+test("tracker module exports no helper for automated readings", async () => {
+  const mod = await import("./tracker");
+  assert.equal("showsAutoFigure" in mod, false);
+  assert.equal("listsReading" in mod, false);
+  assert.equal("NO_READING_TYPES" in mod, false);
 });
 
-test("resolutions get no experimental reading, and no low-confidence figure is ever listed", async () => {
-  const { listsReading } = await import("./tracker");
-  const { trackerGroups } = await import("./data");
-  assert.equal(listsReading(row({ type: "hres" })), false);
-  assert.equal(listsReading(row({ type: "hr" })), true);
-  const { auto, autoLow } = trackerGroups();
-  assert.ok([...auto, ...autoLow].every((r) => !["hres", "sres", "hconres", "sconres"].includes(r.type)));
-  assert.ok(auto.every(showsAutoFigure));
+test("no page, component or lib file mentions experimental readings, withheld figures or mapping confidence", () => {
+  const webDir = fileURLToPath(new URL("..", import.meta.url));
+  const self = path.resolve(fileURLToPath(import.meta.url));
+  const walk = (dir: string): string[] => {
+    const out: string[] = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) out.push(...walk(full));
+      else if (/\.(ts|tsx)$/.test(entry.name)) out.push(full);
+    }
+    return out;
+  };
+  const files = ["app", "components", "lib"].flatMap((sub) => walk(path.join(webDir, sub)));
+  for (const file of files) {
+    if (path.resolve(file) === self) continue;
+    const source = fs.readFileSync(file, "utf8");
+    const rel = path.relative(webDir, file);
+    assert.doesNotMatch(source, /\b(experimental|withheld)\b|mapping confidence/i, rel);
+  }
 });
