@@ -223,7 +223,8 @@ def _text(payload: dict[str, Any]) -> str:
 
 
 def sha256_of(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    """SHA-256 of ``path`` with CRLF normalized to LF so every platform agrees."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def _snapshot_files(snapshot_dir: Path) -> list[Path]:
@@ -321,9 +322,17 @@ def verify(site_data: Path) -> list[str]:
             problems.append(f"{entry['file']}: its id does not match its date and fingerprint")
         if entry["file"] != f"{entry['id']}.json":
             problems.append(f"{entry['file']}: file name differs from its id {entry['id']}")
-        parent = entries.get(entry.get("previous_snapshot_id") or "")
-        if parent and entry.get("previous_sha256") and parent["sha256"] != entry["previous_sha256"]:
-            problems.append(f"{parent['file']}: changed after {entry['file']} recorded its sha256")
+        parent_id = entry.get("previous_snapshot_id")
+        if parent_id:
+            parent = entries.get(parent_id)
+            if parent is None:
+                problems.append(f"{entry['file']}: previous_snapshot_id {parent_id} is missing")
+            elif not entry.get("previous_sha256"):
+                problems.append(f"{entry['file']}: missing previous_sha256 for {parent['file']}")
+            elif parent["sha256"] != entry["previous_sha256"]:
+                problems.append(
+                    f"{parent['file']}: changed after {entry['file']} recorded its sha256"
+                )
     return problems
 
 
