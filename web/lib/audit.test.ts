@@ -242,6 +242,8 @@ test("missFor returns approved causes for a known row and null when absent or mi
     cause_labels: {
       scope_mismatch: "Different policy scope",
     },
+    gap_kind_labels: { scoring_rules: "Different scoring rules" },
+    gap_kind_definitions: { scoring_rules: "The two estimates answer slightly different questions." },
     rows: {
       biden_corporate_28: {
         tier: "reconstruction",
@@ -250,15 +252,18 @@ test("missFor returns approved causes for a known row and null when absent or mi
           {
             code: "scope_mismatch",
             label: "Different policy scope",
+            gap_kind: "scoring_rules",
             summary: "Treasury includes GILTI; I score the statutory rate alone.",
             share_note: "Treasury does not print the GILTI piece separately.",
           },
         ],
+        gap_kinds: ["scoring_rules"],
       },
       empty_causes_row: {
         tier: "reconstruction",
         approved_at: "2026-12-07",
         causes: [],
+        gap_kinds: [],
       },
     },
   };

@@ -1141,3 +1141,10 @@ table.sheet.debt-holders-table th:first-child { white-space: normal; min-width: 
   .debt-holders-desktop { display: none; }
   .debt-holders-mobile { display: grid; }
 }
+
+/* /audit first layer: the three kinds of gap */
+.gapkinds { display: grid; gap: 8px; margin: 12px 0; }
+.gapkinds div { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: 4px 16px; }
+.gapkinds dt { font-weight: 600; }
+.gapkinds dd { margin: 0; }
+@media (max-width: 640px) { .gapkinds div { grid-template-columns: minmax(0, 1fr); } }

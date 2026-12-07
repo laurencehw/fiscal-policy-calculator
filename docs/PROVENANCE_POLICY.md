@@ -39,7 +39,7 @@ Records with status `pending_check`, `superseded`, or `withdrawn` never reach `s
 
 ## Why a row missed
 
-When a benchmark row misses by 15 percent or more, I want the page to say why in a sentence or two. Those explanations live in `fiscal_model/data_files/validation/miss_explanations.yaml`, one entry per row, each under one of seven causes: Different policy scope, Different window or baseline, Tax base measured differently, Different behavioral response, Timing or phase-in, Interaction left out, and Published target withdrawn.
+When a benchmark row misses by 15 percent or more, I want the page to say why in a sentence or two. Those explanations live in `fiscal_model/data_files/validation/miss_explanations.yaml`, one entry per row, each under one of seven causes: Different policy scope, Different window or baseline, Tax base simplified, Different behavioral response, Timing or phase-in, Interaction left out, and Published target withdrawn. Each cause also belongs to one of three plain-language kinds that a reader sees first: Calculator limit (Tax base simplified, Interaction left out), Different scoring rules (scope, window or baseline, timing), and Different economics (behavioral response). A withdrawn target is its own kind.
 
 An explanation is drafted only from what that row's own record already says, and every number in it has to appear in that record. Where the record gives no reason for the gap, the entry stays blank and says so. A reason on file that works against the direction of the gap is not listed as a cause.
 

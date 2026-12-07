@@ -5,10 +5,23 @@ import Link from "next/link";
 import { CompareChart } from "@/components/CompareChart";
 import { EstimateTag } from "@/components/EstimateTag";
 import { compareHref, difference, sharedAxis, toggleId, type CompareItem } from "@/lib/compare";
-import { money } from "@/lib/format";
+import { gdpShareLine } from "@/lib/baseline";
+import { direction, money } from "@/lib/format";
 import type { EstimateIdentity } from "@/lib/identity";
 import { chipWorthy } from "@/lib/lawStatus";
-import type { LawStatus } from "@/lib/types";
+import type { LawStatus, MissExplanationRow } from "@/lib/types";
+import { MissDisclosure } from "@/components/audit/MissDisclosure";
+
+/** Why a card's benchmark row misses, from the owner-approved explanations only. */
+export type CardGap = {
+  /** Cause labels, in the approved order, without repeats. */
+  drivers: string[];
+  miss: MissExplanationRow;
+  /** The row on Audit. */
+  href: string;
+  /** The row's own figure when it is scored on a different window from the card. */
+  ownWindow: { window: string; model: number; pct: number } | null;
+};
 import { LawChip } from "@/components/LawStatus";
 
 export type CompareCard = {
@@ -17,6 +30,9 @@ export type CompareCard = {
   status?: LawStatus | null;
   calculator: EstimateIdentity;
   published: { value: number; identity: EstimateIdentity; date: string | null } | null;
+  /** The ten-year figure as a percent of GDP over the same years; null when the windows differ. */
+  gdpShare?: number | null;
+  gap?: CardGap | null;
 };
 
 /** The tier and what it means, without saying the tier twice when the limitation already opens with it. */
@@ -28,7 +44,11 @@ function checkedAs(identity: EstimateIdentity): string {
   return `${tier}. ${limit}`;
 }
 
-export function Compare({ cards }: { cards: CompareCard[] }) {
+/**
+ * Cards side by side. `buildHref`, when given, opens the same proposals as one
+ * package in Build, so the standalone-figures caveat under the cards has a next step.
+ */
+export function Compare({ cards, buildHref = null }: { cards: CompareCard[]; buildHref?: string | null }) {
   const items = cards.map((card) => card.item);
   const ids = items.map((item) => item.id);
   const axis = sharedAxis(items);
@@ -36,7 +56,7 @@ export function Compare({ cards }: { cards: CompareCard[] }) {
   return (
     <>
       <div className={`comparegrid n${cards.length}`}>
-        {cards.map(({ item, status, calculator, published }) => (
+        {cards.map(({ item, status, calculator, published, gdpShare, gap }) => (
           <section className="comparecard chart" key={item.id} aria-labelledby={`cmp-${item.id}`}>
             <div className="head">
               <h2 id={`cmp-${item.id}`}>
@@ -48,6 +68,10 @@ export function Compare({ cards }: { cards: CompareCard[] }) {
               <span className="q">Ten-year deficit effect, conventional</span>
               <span className={`v ${item.tenYear > 0 ? "adds" : "reduces"}`}>{money(item.tenYear)}</span>
               <EstimateTag identity={calculator} />
+              <span className="q">
+                {direction(item.tenYear)}
+                {gdpShare === null || gdpShare === undefined ? "" : `, ${gdpShareLine(gdpShare, item.window)}`}
+              </span>
             </div>
             <CompareChart
               years={item.years}
@@ -63,6 +87,7 @@ export function Compare({ cards }: { cards: CompareCard[] }) {
                   <>
                     <span className="fig">{money(published.value)}</span> <EstimateTag identity={published.identity} />
                     {published.date ? <span className="tag"> {published.date}</span> : null}
+                    <span className="tag"> · {direction(published.value)}</span>
                   </>
                 ) : (
                   "I have no published score for this proposal."
@@ -72,8 +97,23 @@ export function Compare({ cards }: { cards: CompareCard[] }) {
               <dd>
                 {checkedAs(calculator)}
               </dd>
+              {gap ? (
+                <>
+                  <dt>Main gap drivers</dt>
+                  <dd>
+                    {gap.drivers.join("; ")}.
+                    {gap.ownWindow
+                      ? ` On the published figure's own window (${gap.ownWindow.window}) the calculator scores ${money(gap.ownWindow.model)}, ${gap.ownWindow.pct.toFixed(1)}% from it.`
+                      : ""}{" "}
+                    <Link href={gap.href}>See the row on Audit</Link>
+                    <MissDisclosure miss={gap.miss} />
+                  </dd>
+                </>
+              ) : null}
             </dl>
             <p className="foot">
+              <Link href={`/explore/${item.id}#who-pays`}>Who pays</Link> ·{" "}
+              <Link href={`/explore/${item.id}#economy`}>Dynamic estimate</Link> ·{" "}
               <a href={compareHref(toggleId(ids, item.id))}>Remove from comparison</a>
             </p>
           </section>
@@ -81,6 +121,12 @@ export function Compare({ cards }: { cards: CompareCard[] }) {
       </div>
       <p className={diff.drawn ? "difference sentence" : "difference note"} id="difference">
         {diff.drawn ? diff.sentence : diff.reason}
+        {buildHref ? (
+          <>
+            {" "}
+            <Link href={buildHref}>Put {cards.length === 2 ? "both" : "them"} in one package in Build</Link>.
+          </>
+        ) : null}
       </p>
     </>
   );

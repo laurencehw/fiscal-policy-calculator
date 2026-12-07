@@ -3,11 +3,23 @@
   "cause_labels": {
     "scope_mismatch": "Different policy scope",
     "window_or_baseline_shift": "Different window or baseline",
-    "base_definition_gap": "Tax base measured differently",
+    "base_definition_gap": "Tax base simplified",
     "behavioral_response": "Different behavioral response",
     "timing_or_phase_in": "Timing or phase-in",
     "interaction_omitted": "Interaction left out",
     "target_withdrawn": "Published target withdrawn"
+  },
+  "gap_kind_labels": {
+    "calculator_limit": "Calculator limit",
+    "scoring_rules": "Different scoring rules",
+    "economics": "Different economics",
+    "withdrawn": "Target withdrawn"
+  },
+  "gap_kind_definitions": {
+    "calculator_limit": "Something this calculator simplifies or leaves out. These are the gaps a better model could close.",
+    "scoring_rules": "The two estimates answer slightly different questions: a different window, baseline, scope or effective date. Neither is wrong.",
+    "economics": "The two estimates assume different responses by taxpayers or markets. Experts disagree here too.",
+    "withdrawn": "The published figure turned out not to score this policy, so the row no longer counts."
   },
   "rows": {
     "auto_tariff_25": {
@@ -17,9 +29,13 @@
         {
           "code": "scope_mismatch",
           "label": "Different policy scope",
+          "gap_kind": "scoring_rules",
           "summary": "Tax Foundation's published row reflects trade-deal carve-outs and bundles heavy trucks and buses at 10 percent with passenger vehicles and parts, while I score a flat 25 percent rate on CBO's Section 232 vehicle and parts lists net of the US content of USMCA-qualifying vehicles.",
           "share_note": "The Budget Lab at Yale scores the tariff as announced at $600-650 billion over 2026-35, before trade-deal carve-outs, 1.7 times Tax Foundation's figure."
         }
+      ],
+      "gap_kinds": [
+        "scoring_rules"
       ]
     },
     "biden_capital_gains_39": {
@@ -29,9 +45,13 @@
         {
           "code": "behavioral_response",
           "label": "Different behavioral response",
+          "gap_kind": "economics",
           "summary": "Treasury's combined score for taxing capital gains at ordinary rates and ending step-up implies a stronger realization response at a 43.4 percent rate than the literature value I hold fixed produces.",
           "share_note": null
         }
+      ],
+      "gap_kinds": [
+        "economics"
       ]
     },
     "biden_corporate_28": {
@@ -41,9 +61,13 @@
         {
           "code": "scope_mismatch",
           "label": "Different policy scope",
+          "gap_kind": "scoring_rules",
           "summary": "Treasury's FY2025 Green Book row raises both the corporate rate to 28 percent and the effective GILTI rate to 14 percent, while I score the statutory rate increase alone with no international changes.",
           "share_note": "Treasury does not print the GILTI piece separately. On the same window, Tax Foundation prices the reform 31 percent lower and PWBM 19 percent lower."
         }
+      ],
+      "gap_kinds": [
+        "scoring_rules"
       ]
     },
     "biden_full_international": {
@@ -52,16 +76,22 @@
       "causes": [
         {
           "code": "base_definition_gap",
-          "label": "Tax base measured differently",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
           "summary": "For the undertaxed profits rule, this calculator measures profits booked in the United States rather than allocating global low-taxed profits by employees and tangible assets as JCT does.",
           "share_note": "Treasury scores the undertaxed profits rule at $136,313 million and JCT's scenario difference puts it at $133.9 billion."
         },
         {
           "code": "scope_mismatch",
           "label": "Different policy scope",
+          "gap_kind": "scoring_rules",
           "summary": "Treasury's $632,200 million international subtotal covers anti-inversion and other base-protection rules I leave out, and nets FDII repeal to $0 against research and development support I do not score.",
           "share_note": "The three provisions this calculator models sum to $510,232 million inside Treasury's $632,200 million subtotal, leaving about a fifth outside scope."
         }
+      ],
+      "gap_kinds": [
+        "calculator_limit",
+        "scoring_rules"
       ]
     },
     "biden_gilti_reform": {
@@ -70,16 +100,22 @@
       "causes": [
         {
           "code": "base_definition_gap",
-          "label": "Tax base measured differently",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
           "summary": "This calculator scores GILTI as an aggregate rate change on a single controlled foreign corporation income pool and leaves out per-jurisdiction blending, loss ring-fencing, and the foreign tax credit haircut.",
           "share_note": null
         },
         {
           "code": "scope_mismatch",
           "label": "Different policy scope",
+          "gap_kind": "scoring_rules",
           "summary": "Treasury's $373,919 million row also bundles provisions to limit inversions and make related reforms that this calculator does not implement, and Treasury does not publish a split.",
           "share_note": null
         }
+      ],
+      "gap_kinds": [
+        "calculator_limit",
+        "scoring_rules"
       ]
     },
     "cbo2019_opt18_hi_payroll_1pp": {
@@ -89,15 +125,21 @@
         {
           "code": "window_or_baseline_shift",
           "label": "Different window or baseline",
+          "gap_kind": "scoring_rules",
           "summary": "CBO's 2018 option covers FY2019-2028, while this calculator prices that decade on CBO's February 2024 covered-earnings path projected backward.",
           "share_note": null
         },
         {
           "code": "behavioral_response",
           "label": "Different behavioral response",
+          "gap_kind": "economics",
           "summary": "CBO splits the rate increase evenly between employers and employees, while I book it entirely on employees and apply the compensation-shifting offset only to the employee side.",
           "share_note": null
         }
+      ],
+      "gap_kinds": [
+        "scoring_rules",
+        "economics"
       ]
     },
     "cbo2019_opt18_hi_payroll_2pp": {
@@ -107,15 +149,21 @@
         {
           "code": "window_or_baseline_shift",
           "label": "Different window or baseline",
+          "gap_kind": "scoring_rules",
           "summary": "CBO scores this option over FY2019-2028, while this calculator projects its covered-earnings base backward from a February 2024 vintage to cover that earlier window.",
           "share_note": null
         },
         {
           "code": "behavioral_response",
           "label": "Different behavioral response",
+          "gap_kind": "economics",
           "summary": "CBO splits the rate increase evenly between employers and employees, while this calculator books the entire increase on employees.",
           "share_note": null
         }
+      ],
+      "gap_kinds": [
+        "scoring_rules",
+        "economics"
       ]
     },
     "cbo2019_opt1_top2_brackets_1pp": {
@@ -125,9 +173,13 @@
         {
           "code": "window_or_baseline_shift",
           "label": "Different window or baseline",
+          "gap_kind": "scoring_rules",
           "summary": "CBO scores this option over FY2019-2028, while the bracket schedule I transcribed from CBO starts in CY2021, so I hold the CY2019 and CY2020 bracket floors at their CY2021 amounts.",
           "share_note": null
         }
+      ],
+      "gap_kinds": [
+        "scoring_rules"
       ]
     },
     "cbo2021_opt15_hi_payroll_1pp": {
@@ -137,9 +189,13 @@
         {
           "code": "window_or_baseline_shift",
           "label": "Different window or baseline",
+          "gap_kind": "scoring_rules",
           "summary": "CBO scored this option on its pandemic-depressed September 2020 baseline over FY2021-2030, while this calculator projects covered earnings from CBO's February 2024 wage path, which rises steadily.",
           "share_note": "CBO priced this 2020 edition at $877.5 billion, below its own 2018 edition at $898.3 billion even though the window is two years later."
         }
+      ],
+      "gap_kinds": [
+        "scoring_rules"
       ]
     },
     "cbo2021_opt15_hi_payroll_2pp": {
@@ -149,9 +205,45 @@
         {
           "code": "window_or_baseline_shift",
           "label": "Different window or baseline",
+          "gap_kind": "scoring_rules",
           "summary": "CBO scored this 2020 option over FY2021-2030 on a pandemic-depressed wage path that sits below its 2018 volume, while this calculator uses CBO's steadily rising February 2024 wage path.",
           "share_note": null
         }
+      ],
+      "gap_kinds": [
+        "scoring_rules"
+      ]
+    },
+    "cbo2021_opt1_all_rates_1pp": {
+      "tier": "out_of_sample",
+      "approved_at": "2026-12-07",
+      "causes": [
+        {
+          "code": "window_or_baseline_shift",
+          "label": "Different window or baseline",
+          "gap_kind": "scoring_rules",
+          "summary": "CBO priced this option on its September 2020 baseline, which this calculator does not carry, so the row is scored on the February 2024 baseline over the same FY2021-2030 window.",
+          "share_note": null
+        }
+      ],
+      "gap_kinds": [
+        "scoring_rules"
+      ]
+    },
+    "cbo2023_opt37_ltcg_qdiv_2pp": {
+      "tier": "out_of_sample",
+      "approved_at": "2026-12-07",
+      "causes": [
+        {
+          "code": "window_or_baseline_shift",
+          "label": "Different window or baseline",
+          "gap_kind": "scoring_rules",
+          "summary": "CBO priced this option on its May 2022 baseline, which this calculator does not carry, so the row is scored on the February 2024 baseline over the same FY2023-2032 window.",
+          "share_note": null
+        }
+      ],
+      "gap_kinds": [
+        "scoring_rules"
       ]
     },
     "cbo_opt51_gains_at_death": {
@@ -160,16 +252,22 @@
       "causes": [
         {
           "code": "base_definition_gap",
-          "label": "Tax base measured differently",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
           "summary": "This calculator estimates gains transferred at death from a Poterba and Weisbenner flow of $196.2 billion in 2025 spread across 3.38 million annual decedents, so each decedent's gain is small relative to the carve-outs and statutory rate brackets.",
           "share_note": null
         },
         {
           "code": "behavioral_response",
           "label": "Different behavioral response",
+          "gap_kind": "economics",
           "summary": "Taxing gains at death removes the incentive to hold appreciated assets until death and raises lifetime realizations, a lock-in unwind this calculator leaves inert when no tax rate changes.",
           "share_note": null
         }
+      ],
+      "gap_kinds": [
+        "calculator_limit",
+        "economics"
       ]
     },
     "double_enforcement": {
@@ -179,15 +277,20 @@
         {
           "code": "window_or_baseline_shift",
           "label": "Different window or baseline",
+          "gap_kind": "scoring_rules",
           "summary": "The nearest published figure, Treasury's $320 billion, is the yield on an $80 billion increase in IRS funding on a pre-IRA baseline, while I score about $160 billion of additional enforcement on top of the IRA's $80 billion.",
           "share_note": null
         },
         {
           "code": "timing_or_phase_in",
           "label": "Timing or phase-in",
+          "gap_kind": "scoring_rules",
           "summary": "This calculator applies a 4-year ramp, a base return on investment of 4.0, and a 0.80 diminishing-returns factor over 10 years, while the published estimate assumes sustained funding whose revenue arrives partly outside that ramp and window.",
           "share_note": null
         }
+      ],
+      "gap_kinds": [
+        "scoring_rules"
       ]
     },
     "eliminate_mortgage": {
@@ -197,9 +300,13 @@
         {
           "code": "window_or_baseline_shift",
           "label": "Different window or baseline",
+          "gap_kind": "scoring_rules",
           "summary": "Tax Foundation and CRS both score repealing the mortgage interest deduction on a post-P.L. 119-21 baseline, while this calculator starts from a pre-P.L. 119-21 annual cost of $25.0 billion.",
           "share_note": "Published post-P.L. 119-21 repeal estimates span -$367.9 billion from Tax Foundation (CY2027-2036) to -$495 billion from CRS (FY2026-2035)."
         }
+      ],
+      "gap_kinds": [
+        "scoring_rules"
       ]
     },
     "eliminate_salt": {
@@ -209,9 +316,13 @@
         {
           "code": "window_or_baseline_shift",
           "label": "Different window or baseline",
+          "gap_kind": "scoring_rules",
           "summary": "CBO scores eliminating the SALT deduction on a baseline where the $10,000 cap lapses after 2025, before P.L. 119-21 set a $40,000 cap through 2029 reverting to $10,000 in 2030, and this calculator has no baseline-vintage setting for tax expenditures.",
           "share_note": null
         }
+      ],
+      "gap_kinds": [
+        "scoring_rules"
       ]
     },
     "expand_drug_negotiation": {
@@ -221,9 +332,13 @@
         {
           "code": "target_withdrawn",
           "label": "Published target withdrawn",
+          "gap_kind": "withdrawn",
           "summary": "The -$500 billion figure was withdrawn because I found no published score of expanding Medicare drug negotiation to 50 drugs. It was an extrapolation from CBO's -$237 billion total for the entire IRA drug-pricing title rather than a published score of this policy.",
           "share_note": "CBO scored the existing IRA negotiation program at -$98,521 million over FY2022-2031, and the FY2025 Budget bundled expansion with commercial-market reforms at -$200,000 million."
         }
+      ],
+      "gap_kinds": [
+        "withdrawn"
       ]
     },
     "extend_tcja_amt": {
@@ -231,17 +346,23 @@
       "approved_at": "2026-12-07",
       "causes": [
         {
-          "code": "window_or_baseline_shift",
-          "label": "Different window or baseline",
-          "summary": "My figure for this provision is still tied to an earlier $450 billion target, which was a five-year cost in a ten-year column. The published costs are $466.2 billion over FY2025-2029 and $1,357.1 billion over FY2025-2034.",
-          "share_note": null
-        },
-        {
           "code": "interaction_omitted",
           "label": "Interaction left out",
+          "gap_kind": "calculator_limit",
           "summary": "CRS and CBO also score the AMT extension inside a full TCJA package, where extended rate cuts push more filers into the AMT than a standalone extension would.",
           "share_note": "TPC's T25-0049 standalone counterfactual implies roughly $855 billion against the $1,357.1 billion package score."
+        },
+        {
+          "code": "window_or_baseline_shift",
+          "label": "Different window or baseline",
+          "gap_kind": "scoring_rules",
+          "summary": "My figure for this provision is still tied to an earlier $450 billion target, which was a five-year cost in a ten-year column. The published costs are $466.2 billion over FY2025-2029 and $1,357.1 billion over FY2025-2034.",
+          "share_note": null
         }
+      ],
+      "gap_kinds": [
+        "calculator_limit",
+        "scoring_rules"
       ]
     },
     "fdii_repeal": {
@@ -251,15 +372,21 @@
         {
           "code": "window_or_baseline_shift",
           "label": "Different window or baseline",
+          "gap_kind": "scoring_rules",
           "summary": "Treasury scores repealing the FDII deduction on a Green Book baseline that already includes a 28 percent corporate rate, while I infer the FDII income base from Treasury's tax expenditure for the deduction.",
           "share_note": "Treasury's $157,993 million gross repeal row sits 21 percent above its $130,230 million ten-year tax expenditure."
         },
         {
           "code": "behavioral_response",
           "label": "Different behavioral response",
+          "gap_kind": "economics",
           "summary": "This calculator also omits behavioral relocation of intangible property and interaction with the GILTI rate change.",
           "share_note": null
         }
+      ],
+      "gap_kinds": [
+        "scoring_rules",
+        "economics"
       ]
     },
     "illustrative_1pp_all": {
@@ -269,9 +396,13 @@
         {
           "code": "window_or_baseline_shift",
           "label": "Different window or baseline",
+          "gap_kind": "scoring_rules",
           "summary": "CBO's option, estimated by JCT staff, covers FY2023-2032, while this calculator opens its ten-year window in FY2025, two years later on a larger income base.",
           "share_note": "CBO's 2022 and 2024 editions price the identical reform at -$1,081.3 billion and -$1,185.3 billion, $104.0 billion (9.6 percent) apart from two years of base growth alone."
         }
+      ],
+      "gap_kinds": [
+        "scoring_rules"
       ]
     },
     "international_reference_pricing": {
@@ -281,9 +412,13 @@
         {
           "code": "target_withdrawn",
           "label": "Published target withdrawn",
+          "gap_kind": "withdrawn",
           "summary": "The -$100 billion figure was withdrawn because it was derived from a RAND price-comparison statistic rather than a published budget score, and no post-IRA ten-year federal budget score exists for a Medicare-wide reference price.",
           "share_note": "CBO scored a narrower selected-drug cap in H.R. 3 at about $456 billion in direct-spending savings over 2020-2029 before the IRA was enacted."
         }
+      ],
+      "gap_kinds": [
+        "withdrawn"
       ]
     },
     "pillar_two_adoption": {
@@ -293,9 +428,13 @@
         {
           "code": "interaction_omitted",
           "label": "Interaction left out",
+          "gap_kind": "calculator_limit",
           "summary": "This calculator tops up a $120 billion undertaxed-profit pool with a 60 percent substance carve-out and leaves out foreign adoption timing, transitional safe harbors, and US GILTI receipts reassigned abroad under foreign undertaxed profits rules.",
           "share_note": "JCT publishes two scenarios for this design over FY2023-2033 spanning -$102.6 billion to +$56.5 billion depending on whether the rest of the world enacts."
         }
+      ],
+      "gap_kinds": [
+        "calculator_limit"
       ]
     },
     "pl119_21_amt_exemption": {
@@ -304,10 +443,30 @@
       "causes": [
         {
           "code": "base_definition_gap",
-          "label": "Tax base measured differently",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
           "summary": "This calculator scores the AMT exemption extension with a single aggregate cost rather than modeling the AMT exemption and phaseout structure.",
           "share_note": null
         }
+      ],
+      "gap_kinds": [
+        "calculator_limit"
+      ]
+    },
+    "pl119_21_personal_exemption_termination": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-07",
+      "causes": [
+        {
+          "code": "base_definition_gap",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
+          "summary": "This calculator values the repeal of personal exemptions as one fixed aggregate annual amount grown at 3% per year, with no count of exemptions per return and no bracket structure, while JCT also nets the temporary senior deduction inside this row.",
+          "share_note": null
+        }
+      ],
+      "gap_kinds": [
+        "calculator_limit"
       ]
     },
     "pl119_21_qbi_199a": {
@@ -316,10 +475,14 @@
       "causes": [
         {
           "code": "base_definition_gap",
-          "label": "Tax base measured differently",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
           "summary": "This calculator models the Section 199A pass-through deduction as a single aggregate annual cost growing at 4 percent per year, with no pass-through income distribution and no phase-in thresholds.",
           "share_note": null
         }
+      ],
+      "gap_kinds": [
+        "calculator_limit"
       ]
     },
     "pl119_21_rate_extension": {
@@ -328,10 +491,14 @@
       "causes": [
         {
           "code": "base_definition_gap",
-          "label": "Tax base measured differently",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
           "summary": "JCT scores the 2026 rate schedule reversion bracket by bracket, while this calculator scores the individual rate cuts with one hard-coded aggregate grown at 3.5 percent per year and no bracket structure.",
           "share_note": null
         }
+      ],
+      "gap_kinds": [
+        "calculator_limit"
       ]
     },
     "pl119_21_salt_cap_40k": {
@@ -341,9 +508,13 @@
         {
           "code": "scope_mismatch",
           "label": "Different policy scope",
+          "gap_kind": "scoring_rules",
           "summary": "P.L. 119-21 raises the SALT cap to $40,000 with a phase-down above $500,000 of income and reverts to $10,000 after 2029, while this calculator models only a flat $10,000 cap.",
           "share_note": null
         }
+      ],
+      "gap_kinds": [
+        "scoring_rules"
       ]
     },
     "pl119_21_standard_deduction": {
@@ -353,9 +524,13 @@
         {
           "code": "scope_mismatch",
           "label": "Different policy scope",
+          "gap_kind": "scoring_rules",
           "summary": "JCT's row scores both extending the TCJA standard deduction and P.L. 119-21's enhancement above a plain extension, while this calculator uses a single national annual cost for the plain TCJA extension.",
           "share_note": null
         }
+      ],
+      "gap_kinds": [
+        "scoring_rules"
       ]
     },
     "pwbm_39_no_stepup": {
@@ -365,9 +540,13 @@
         {
           "code": "behavioral_response",
           "label": "Different behavioral response",
+          "gap_kind": "economics",
           "summary": "PWBM's score for raising the capital gains rate without step-up embeds threshold timing and business-form shifting that survive step-up repeal, while this calculator leaves both out and relies on a 1.44 lock-in price wedge.",
           "share_note": null
         }
+      ],
+      "gap_kinds": [
+        "economics"
       ]
     },
     "pwbm_39_with_stepup": {
@@ -375,17 +554,23 @@
       "approved_at": "2026-12-07",
       "causes": [
         {
-          "code": "behavioral_response",
-          "label": "Different behavioral response",
-          "summary": "This calculator uses a single frozen literature elasticity set from Dowd, McClelland, and Muthitacharoen (2015), which yields a smaller revenue loss at a 43.4 percent rate with step-up than PWBM estimates.",
+          "code": "base_definition_gap",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
+          "summary": "I hold the realizations flow at its observed SOI level across the window, so a rate change has no compounding growth effect beyond the accrued-gains stock ratio.",
           "share_note": null
         },
         {
-          "code": "base_definition_gap",
-          "label": "Tax base measured differently",
-          "summary": "I hold the realizations flow at its observed SOI level across the window, so a rate change has no compounding growth effect beyond the accrued-gains stock ratio.",
+          "code": "behavioral_response",
+          "label": "Different behavioral response",
+          "gap_kind": "economics",
+          "summary": "This calculator uses a single frozen literature elasticity set from Dowd, McClelland, and Muthitacharoen (2015), which yields a smaller revenue loss at a 43.4 percent rate with step-up than PWBM estimates.",
           "share_note": null
         }
+      ],
+      "gap_kinds": [
+        "calculator_limit",
+        "economics"
       ]
     },
     "repeal_ev_credits": {
@@ -394,16 +579,22 @@
       "causes": [
         {
           "code": "base_definition_gap",
-          "label": "Tax base measured differently",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
           "summary": "JCT scores repealing the clean vehicle credit (section 30D) and commercial clean vehicle credit (section 45W) separately, while I apply a flat $7,500 credit to a 1.5 million vehicle base growing 15 percent per year without income caps, vehicle-price caps, or a separate commercial credit base.",
           "share_note": "JCT scores section 30D at $77,829 million and section 45W at $104,516 million over FY2025-2034."
         },
         {
           "code": "behavioral_response",
           "label": "Different behavioral response",
+          "gap_kind": "economics",
           "summary": "This calculator also omits the demand response to withdrawing the electric-vehicle subsidy.",
           "share_note": null
         }
+      ],
+      "gap_kinds": [
+        "calculator_limit",
+        "economics"
       ]
     },
     "repeal_ptc": {
@@ -413,15 +604,21 @@
         {
           "code": "window_or_baseline_shift",
           "label": "Different window or baseline",
+          "gap_kind": "scoring_rules",
           "summary": "The -$1,100 billion target traces to CBO's June 2024 baseline projection over FY2025-2034, while I score repeal on CBO's February 2026 baseline over FY2026-2035 after the temporary subsidy enhancements have lapsed.",
           "share_note": "CBO's gross credit path is $959 billion over FY2026-2035 on the February 2026 baseline versus $1,143 billion over FY2025-2034 on the June 2024 baseline."
         },
         {
           "code": "behavioral_response",
           "label": "Different behavioral response",
+          "gap_kind": "economics",
           "summary": "No published CBO or JCT full-repeal score exists, so the target reflects a baseline projection with no coverage response, while I apply channel-by-channel coverage offsets transferred from CBO's extension letter.",
           "share_note": null
         }
+      ],
+      "gap_kinds": [
+        "scoring_rules",
+        "economics"
       ]
     },
     "ss_donut_250k": {
@@ -430,22 +627,53 @@
       "causes": [
         {
           "code": "base_definition_gap",
-          "label": "Tax base measured differently",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
           "summary": "I price the base from aggregate 2025 SSA net compensation scaled forward at about 7 percent a year and omitting self-employment earnings, whereas CBO's published revenue path grows at about 5.8 percent a year.",
           "share_note": "CBO's path rises from $122.0 billion in 2026 to $192.0 billion in 2034."
         },
         {
           "code": "behavioral_response",
           "label": "Different behavioral response",
+          "gap_kind": "economics",
           "summary": "CBO applies an income-and-payroll tax offset without printing its size, while this calculator uses a 0.31 economy-wide marginal tax rate below top earners' own rate.",
           "share_note": null
         },
         {
           "code": "timing_or_phase_in",
           "label": "Timing or phase-in",
+          "gap_kind": "scoring_rules",
           "summary": "For the first fiscal year I book 0.75 of a full year starting in January, which overstates FY2025 against CBO's $35.7 billion because wages above $250,000 arrive late in the calendar year.",
           "share_note": null
         }
+      ],
+      "gap_kinds": [
+        "calculator_limit",
+        "scoring_rules",
+        "economics"
+      ]
+    },
+    "steel_tariff_25": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-07",
+      "causes": [
+        {
+          "code": "scope_mismatch",
+          "label": "Different policy scope",
+          "gap_kind": "scoring_rules",
+          "summary": "No scorekeeper published a ten-year estimate for the ten-week 25 percent Section 232 steel and aluminum regime, so the -$60 billion target is unsourced, while I score CBO's primary and derivative Section 232 article lists ($219.4 billion base).",
+          "share_note": "Tax Foundation scores the post-June 2025 50 percent regime including copper at $341.4 billion conventional over 2026-2035."
+        },
+        {
+          "code": "window_or_baseline_shift",
+          "label": "Different window or baseline",
+          "gap_kind": "scoring_rules",
+          "summary": "CBO's article lists reflect Section 232 scope as of 15 November 2025, while this preset models the 25 percent Proclamation 10896 rate in force from 12 March to 3 June 2025.",
+          "share_note": null
+        }
+      ],
+      "gap_kinds": [
+        "scoring_rules"
       ]
     },
     "tcja_rates_only": {
@@ -454,16 +682,37 @@
       "causes": [
         {
           "code": "base_definition_gap",
-          "label": "Tax base measured differently",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
           "summary": "The published row, in CRS's table, covers the individual rate brackets alone at $2,158.7 billion over FY2025-2034, while this calculator uses a single factor fitted to CBO's $4.6 trillion aggregate rather than to this row.",
           "share_note": null
         },
         {
           "code": "interaction_omitted",
           "label": "Interaction left out",
+          "gap_kind": "calculator_limit",
           "summary": "CRS notes that the revenue cost of individual TCJA provisions depends on the order of estimation because of interactions between provisions, which this calculator does not model.",
           "share_note": null
         }
+      ],
+      "gap_kinds": [
+        "calculator_limit"
+      ]
+    },
+    "tf3_opt1_top_rate_35": {
+      "tier": "sealed",
+      "approved_at": "2026-12-07",
+      "causes": [
+        {
+          "code": "window_or_baseline_shift",
+          "label": "Different window or baseline",
+          "gap_kind": "scoring_rules",
+          "summary": "Tax Foundation scores this option over calendar years 2027-2036, while this calculator scores fiscal years 2027-2036.",
+          "share_note": null
+        }
+      ],
+      "gap_kinds": [
+        "scoring_rules"
       ]
     },
     "tf3_opt4_top_rate_50": {
@@ -473,9 +722,13 @@
         {
           "code": "window_or_baseline_shift",
           "label": "Different window or baseline",
+          "gap_kind": "scoring_rules",
           "summary": "Tax Foundation scores this option over calendar years 2027-2036, while this calculator scores fiscal years 2027-2036.",
           "share_note": null
         }
+      ],
+      "gap_kinds": [
+        "scoring_rules"
       ]
     },
     "tf3_opt8_cg_top_rate_30": {
@@ -484,16 +737,46 @@
       "causes": [
         {
           "code": "base_definition_gap",
-          "label": "Tax base measured differently",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
           "summary": "This calculator reads its capital gains threshold on an SOI income grid rather than on taxable income, so the 20 percent bracket's $613,700 joint threshold for 2026 only approximates where the top rate starts.",
           "share_note": null
         },
         {
           "code": "window_or_baseline_shift",
           "label": "Different window or baseline",
+          "gap_kind": "scoring_rules",
           "summary": "Tax Foundation scores this option over calendar years 2027-2036, while this calculator scores fiscal years 2027-2036.",
           "share_note": null
         }
+      ],
+      "gap_kinds": [
+        "calculator_limit",
+        "scoring_rules"
+      ]
+    },
+    "trump_china_60": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-07",
+      "causes": [
+        {
+          "code": "behavioral_response",
+          "label": "Different behavioral response",
+          "gap_kind": "economics",
+          "summary": "A 49 percentage point tariff increase sits past the 30 percentage point threshold where this calculator doubles its trade elasticity, cutting imports to 32 percent of base, and diverted goods pay no US duty here while CRFB averages scenarios with and without diversion.",
+          "share_note": null
+        },
+        {
+          "code": "window_or_baseline_shift",
+          "label": "Different window or baseline",
+          "gap_kind": "scoring_rules",
+          "summary": "CRFB's published score covers the FY 2026-2035 budget window, while this row is scored on FY 2025-2034.",
+          "share_note": "CRFB notes that savings would likely be 15 percent less over the FY 2025-2034 budget window."
+        }
+      ],
+      "gap_kinds": [
+        "scoring_rules",
+        "economics"
       ]
     },
     "trump_corporate_15": {
@@ -501,17 +784,23 @@
       "approved_at": "2026-12-07",
       "causes": [
         {
-          "code": "scope_mismatch",
-          "label": "Different policy scope",
-          "summary": "Neither Tax Foundation's +$673.1 billion nor PWBM's +$595 billion score includes bonus depreciation, while this calculator extends bonus depreciation alongside cutting the corporate rate to 15 percent.",
-          "share_note": "Extending bonus depreciation accounts for about a third of the gap. PWBM prints business provisions separately at -$623 billion."
-        },
-        {
           "code": "base_definition_gap",
-          "label": "Tax base measured differently",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
           "summary": "This calculator prices a corporate rate cut and a rate increase at the same per-point rate and applies a higher implied marginal base than published estimators.",
           "share_note": "In Tax Foundation's Options 2.0, a point of rate cut costs 29 percent more than a point of increase yields ($163.2 billion versus $126.6 billion)."
+        },
+        {
+          "code": "scope_mismatch",
+          "label": "Different policy scope",
+          "gap_kind": "scoring_rules",
+          "summary": "Neither Tax Foundation's +$673.1 billion nor PWBM's +$595 billion score includes bonus depreciation, while this calculator extends bonus depreciation alongside cutting the corporate rate to 15 percent.",
+          "share_note": "Extending bonus depreciation accounts for about a third of the gap. PWBM prints business provisions separately at -$623 billion."
         }
+      ],
+      "gap_kinds": [
+        "calculator_limit",
+        "scoring_rules"
       ]
     },
     "trump_universal_10": {
@@ -521,9 +810,13 @@
         {
           "code": "scope_mismatch",
           "label": "Different policy scope",
+          "gap_kind": "scoring_rules",
           "summary": "Tax Foundation applies the 10 percent tariff to the entire $3,353.7 billion goods import base with no carve-out, while this calculator exempts USMCA-qualifying Canadian and Mexican goods (28.03 percent of 2024 goods imports).",
           "share_note": "The USMCA carve-out accounts for roughly two-fifths of the gap."
         }
+      ],
+      "gap_kinds": [
+        "scoring_rules"
       ]
     },
     "universal_insulin_cap": {
@@ -531,17 +824,23 @@
       "approved_at": "2026-12-07",
       "causes": [
         {
-          "code": "behavioral_response",
-          "label": "Different behavioral response",
-          "summary": "This calculator leaves out induced utilization when insulin cost sharing is capped at $35 per month.",
+          "code": "base_definition_gap",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
+          "summary": "I hold ASPE's $734 million Part D out-of-pocket relief figure flat at its 2020 level across the ten-year window rather than modeling growth in insulin costs and enrollment.",
           "share_note": null
         },
         {
-          "code": "base_definition_gap",
-          "label": "Tax base measured differently",
-          "summary": "I hold ASPE's $734 million Part D out-of-pocket relief figure flat at its 2020 level across the ten-year window rather than modeling growth in insulin costs and enrollment.",
+          "code": "behavioral_response",
+          "label": "Different behavioral response",
+          "gap_kind": "economics",
+          "summary": "This calculator leaves out induced utilization when insulin cost sharing is capped at $35 per month.",
           "share_note": null
         }
+      ],
+      "gap_kinds": [
+        "calculator_limit",
+        "economics"
       ]
     }
   }

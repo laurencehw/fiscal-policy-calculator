@@ -1177,7 +1177,7 @@ _DRIVER_PHRASES: dict[str, tuple[str, str]] = {
 #: like its neighbours.
 AGAINST_THE_GRAIN_TEMPLATE = (
     "{policy} ({amount}) is here for the arithmetic, not for your values: "
-    "nothing in your dials argues for it, and {share} of the gap had to come "
+    "nothing you weighted argues for it, and {share} of the gap had to come "
     "from somewhere{contrast}."
 )
 NO_TAG_TEMPLATE = (

@@ -53,21 +53,21 @@ test("aboutTierRows matches evidence() and sealedBattery() in exact reading orde
 
   const preRegistered = rows.find((row) => row.id === "out-of-sample");
   assert.ok(preRegistered);
-  assert.equal(preRegistered.label, "Pre-registered predictions");
+  assert.equal(preRegistered.label, "Option checks");
   assert.equal(preRegistered.count, ev.out_of_sample.n);
   assert.equal(preRegistered.meanAbsError, ev.out_of_sample.mean_abs_error);
   assert.equal(preRegistered.averageGap, gapPct(ev.out_of_sample.mean_abs_error));
 
   const reconstruction = rows.find((row) => row.id === "reconstruction");
   assert.ok(reconstruction);
-  assert.equal(reconstruction.label, "Unfitted reconstructions");
+  assert.equal(reconstruction.label, "Real-policy checks");
   assert.equal(reconstruction.count, ev.calibrated.reconstruction.n);
   assert.equal(reconstruction.meanAbsError, ev.calibrated.reconstruction.mean_abs_error);
   assert.equal(reconstruction.averageGap, gapPct(ev.calibrated.reconstruction.mean_abs_error));
 
   const fitted = rows.find((row) => row.id === "fitted");
   assert.ok(fitted);
-  assert.equal(fitted.label, "Calibrated references");
+  assert.equal(fitted.label, "Tuned to match");
   assert.equal(fitted.count, ev.calibrated.fitted.n);
   assert.equal(fitted.meanAbsError, ev.calibrated.fitted.mean_abs_error);
   assert.equal(fitted.averageGap, gapPct(ev.calibrated.fitted.mean_abs_error));
@@ -75,7 +75,7 @@ test("aboutTierRows matches evidence() and sealedBattery() in exact reading orde
   if (sealed) {
     const sealedRow = rows.find((row) => row.id === "sealed");
     assert.ok(sealedRow);
-    assert.equal(sealedRow.label, "Sealed checks");
+    assert.equal(sealedRow.label, "Blind tests");
     assert.equal(sealedRow.count, sealed.summary.scored);
     assert.equal(sealedRow.meanAbsError, sealed.summary.mean_abs_error);
     assert.equal(

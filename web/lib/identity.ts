@@ -10,6 +10,7 @@ import {
   tierSingular,
   type FigureTierKey,
 } from "./tiers";
+import { pluralClass } from "./takeaway";
 import type { Credibility } from "./types";
 
 export type IdentityKind = "model" | "model-dynamic" | "published" | "unpublished" | "package-sum" | "audit";
@@ -90,7 +91,7 @@ export function baselinePhrase(vintage: string | undefined): string {
   return `CBO ${text} baseline`;
 }
 
-function resolveTier(cred: Credibility | null | undefined): {
+function resolveTier(cred: Credibility | null | undefined, publisher?: string | null): {
   tier: string;
   tierLabel: string;
   limitation: string;
@@ -105,14 +106,14 @@ function resolveTier(cred: Credibility | null | undefined): {
   if (own) {
     const tierLabel = tierSingular(own) || cred.own_row_tier_label?.trim() || own;
     const benchId = cred.own_row_policy_id?.trim() || undefined;
-    return { tier: own, tierLabel, limitation: limitationForTier(own, cred), benchId };
+    return { tier: own, tierLabel, limitation: limitationForTier(own, cred, publisher), benchId };
   }
   const n = cred.n_tier1_rows ?? 0;
   if (n > 0) {
     return {
       tier: "out_of_sample",
-      tierLabel: `pre-registered, n=${n}`,
-      limitation: classBandSentence(n, cred.class_label),
+      tierLabel: `option checks, n=${n}`,
+      limitation: classBandSentence(n, cred.class_label, cred.mean_abs_pct_error),
       classBand: true,
     };
   }
@@ -132,18 +133,37 @@ function resolveTier(cred: Credibility | null | undefined): {
 }
 
 /**
- * What a class band means, for a policy no agency has scored. Same statistic
- * as before (the band is the error spread on the class's pre-registered
- * cases), said for a reader rather than for the benchmark table.
+ * The tap note for a custom setting (Tailor, or any proposal no agency scored):
+ * no exact published score, so the range comes from the option checks on the
+ * same kind of policy. Same statistic as before, said for a reader.
  */
-export function classBandSentence(n: number, classLabel: string | null | undefined): string {
+export function classBandSentence(
+  n: number,
+  classLabel: string | null | undefined,
+  meanAbsPctError?: number | null,
+): string {
   const cls = classLabel?.trim();
-  const cases = n === 1 ? "proposal" : "proposals";
-  const similar = cls ? `${n} ${cls} ${cases}` : `${n} similar ${cases}`;
-  return `No published score for this exact proposal. Its range comes from how far off the calculator was on ${similar} scored bottom-up. I registered each one before running the calculator against its published score.`;
+  const options = n === 1 ? "option" : "options";
+  const kind = cls ? ` of this kind (${pluralClass(cls)})` : "";
+  const similar = cls ? "" : "similar ";
+  const mean =
+    typeof meanAbsPctError === "number" && Number.isFinite(meanAbsPctError)
+      ? ` came within ${Math.round(meanAbsPctError)}% of the published score on average`
+      : " set the range shown";
+  return `No published score exists for this exact setting. On ${n} ${similar}CBO, JCT and Treasury ${options}${kind}, my estimates${mean}. I studied those misses to improve the model, so treat this as a practice-set figure.`;
 }
 
-function limitationForTier(tier: string, cred: Credibility): string {
+/**
+ * The tap note beside a figure with its own benchmark row. An option check names
+ * its publisher where known; every other tier uses its plain description.
+ */
+function limitationForTier(tier: string, cred: Credibility, publisher?: string | null): string {
+  if (tier === "out_of_sample") {
+    const who = publisher?.trim();
+    const against = who ? `${who}'s published score for this option` : "a published score for this option";
+    return `Checked against ${against}, not tuned to match. Part of a set of standard options whose misses I studied to improve the model.`;
+  }
+  if (tier === "fitted") return "Built to match this published score, so the match says nothing about accuracy.";
   if (isFigureTierKey(tier) && tier !== "none") return FIGURE_TIERS[tier].description;
   return cred.limitations[0] ?? "";
 }
@@ -176,7 +196,10 @@ export function estimateIdentity(result: IdentityResult, kind: IdentityKind): Es
       limitation: "Benchmark checks are reported in separate tiers. Tiers are never pooled into one accuracy figure.",
     };
   }
-  const { tier, tierLabel, limitation, benchId, classBand, withheldClass } = resolveTier(result.credibility);
+  const { tier, tierLabel, limitation, benchId, classBand, withheldClass } = resolveTier(
+    result.credibility,
+    result.cbo_source,
+  );
   if (kind === "unpublished") {
     // A list price nobody outside this repository published (its own estimate,
     // a retired target, or an illustrative figure). Never tagged "published".
@@ -275,7 +298,9 @@ export function tierBadge(identity: EstimateIdentity): TierBadge | null {
     return {
       key: info.key,
       label: info.badge,
-      title: info.description,
+      // The tap note for this surface: a named publisher on an option check,
+      // "not a test" on a tuned row, the plain description otherwise.
+      title: identity.limitation || info.description,
       href: identity.benchId ? benchHref(identity.benchId) : info.href,
     };
   }

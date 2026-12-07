@@ -29,7 +29,8 @@ test("the homepage section names both figures and reads them from the export", (
   const text = homeSectionText();
   assert.ok(text.length >= 500, `section is ${text.length} characters`);
   assert.match(text, /conventional ten-year estimate/);
-  assert.match(text, /published list price/);
+  // How Build totals a package is explained on Build, beside its own totals, not here.
+  assert.doesNotMatch(text, /published list price/);
   const rows = workedRows();
   assert.deepEqual(rows.map((row) => row.id), [...WORKED_POLICY_IDS]);
   for (const row of rows) {
@@ -42,14 +43,14 @@ test("the homepage section names both figures and reads them from the export", (
     assert.ok(text.includes(line), row.id);
     assert.ok(line.includes(money(entry.model_10yr_billions)), row.id);
     assert.ok(line.includes(money(entry.official_10yr_billions)), row.id);
-    assert.match(line, /Pre-registered prediction/);
-    assert.doesNotMatch(line, /Fitted|Calibrated/);
+    assert.match(line, /Option check/);
+    assert.doesNotMatch(line, /Tuned|Fitted|Calibrated/);
   }
 });
 
-test("a fitted row is never presented without saying calibrated and fitted", () => {
-  assert.match(tierPhrase("fitted", 0.4), /Calibrated reference, fitted/i);
-  assert.doesNotMatch(tierPhrase("out_of_sample", 1.3), /Fitted|Calibrated/i);
+test("a fitted row is never presented without saying it is tuned and not a test", () => {
+  assert.match(tierPhrase("fitted", 0.4), /Tuned to match \(not a test\)/);
+  assert.doesNotMatch(tierPhrase("out_of_sample", 1.3), /Tuned|Fitted|Calibrated/i);
   const ordinary = evidence().out_of_sample_classes.ordinary_rate_change;
   const rows = workedRows();
   assert.ok(rows[0].gapPct < 5, `close example is ${rows[0].gapPct}`);
@@ -70,7 +71,7 @@ test("the homepage does not hardcode a dollar figure", () => {
 test("contact and privacy are real pages, with no street address", () => {
   assert.ok(contactText().length >= 500, `contact is ${contactText().length}`);
   assert.ok(privacyText().length >= 500, `privacy is ${privacyText().length}`);
-  assert.match(contactText(), /lw3387@nyu\.edu/);
+  assert.match(contactText(), /laurence@lwilsesamson.com/);
   assert.match(privacyText(), /Anthropic/);
   assert.match(privacyText(), /not stored/);
   assert.match(privacyText(), /no analytics or tracking script/);
@@ -119,27 +120,32 @@ test("every home candidate has its own published score that no constant is fitte
   assert.deepEqual(homePair("aca-ptc-repeal"), [DEFAULT_PAIR[0], "aca-ptc-repeal"]);
 });
 
-test("the trust strip reads both pre-registered and sealed counts from the export", () => {
+test("the trust strip is one count of untuned checks, no tier names, accuracy read from the export", () => {
+  const ev = evidence();
   const strip = trustStrip();
-  assert.equal(strip.count, evidence().out_of_sample.n);
-  assert.equal(strip.sealed, sealedBattery()?.rows.length ?? 0);
-  assert.ok(strip.text.startsWith(`${evidence().out_of_sample.n} pre-registered benchmark cases`));
-  assert.match(strip.text, /accuracy varies by policy type/);
-  if (strip.sealed > 0) assert.ok(strip.text.includes(`${strip.sealed} sealed checks`));
+  const sealed = sealedBattery()?.rows.length ?? 0;
+  assert.equal(strip.sealed, sealed);
+  assert.equal(strip.count, ev.out_of_sample.n + ev.calibrated.reconstruction.n + sealed);
+  assert.ok(strip.text.startsWith(`Checked against ${strip.count} published scores`));
+  assert.doesNotMatch(strip.text, /pre-registered|unfitted|calibrated|sealed|leave-one-out/i);
+  assert.ok(strip.text.includes(`${ev.out_of_sample.mean_abs_error.toFixed(1)}%`));
+  assert.ok(strip.text.includes(`${ev.calibrated.reconstruction.mean_abs_error.toFixed(1)}%`));
 });
 
 test("homeTierNote describes each tier in the pair accurately", () => {
   const def = homeTierNote(DEFAULT_PAIR);
-  assert.match(def, /pre-registered prediction/);
-  assert.match(def, /unfitted reconstruction/);
-  assert.match(def, /never offered here/);
-  assert.doesNotMatch(def, /are pre-registered predictions/i);
+  assert.match(def, /an option check/);
+  assert.match(def, /a real-policy check/);
+  assert.match(def, /Rows I tuned to match their published scores are left out/);
+  // The tier descriptions live on the cards' "Checked as" lines, not here as well.
+  assert.doesNotMatch(def, /development set|a miss tells us something/);
+  assert.doesNotMatch(def, /are option checks/i);
 
   const reconstructions = homeCandidates().filter((c) => c.tier === "reconstruction");
   assert.ok(reconstructions.length >= 2);
   const bothRec = homeTierNote([reconstructions[0].id, reconstructions[1].id]);
-  assert.match(bothRec, /are unfitted reconstructions/);
-  assert.doesNotMatch(bothRec, /is a pre-registered prediction/);
+  assert.match(bothRec, /are real-policy checks/);
+  assert.doesNotMatch(bothRec, /is an option check/);
 });
 
 test("positioning copy stays short, plain, and matches README.md", () => {
@@ -213,14 +219,14 @@ test("homeCandidateFor accepts live published pre-registered and reconstruction 
     id: "probe",
     name: "Probe Policy",
     tier: "out_of_sample",
-    basis: "pre-registered, with its own published score",
+    basis: "option check, with its own published score",
   });
 
   assert.deepEqual(homeCandidateFor(baseInfo, { own_row_tier: "reconstruction" } as Credibility), {
     id: "probe",
     name: "Probe Policy",
     tier: "reconstruction",
-    basis: "unfitted reconstruction, with its own published score",
+    basis: "real-policy check, with its own published score",
   });
 
   // Fitted row is rejected.

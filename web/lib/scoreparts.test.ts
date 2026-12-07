@@ -49,7 +49,7 @@ test("when the page figure is the scorecard figure, the short sentence stands", 
   } as Credibility;
   assert.equal(
     checkedSentence(cred, -95, "FY2026-2035"),
-    "Published score -$100.0B; this estimate is 5.0% away (pre-registered prediction).",
+    "Published score -$100.0B; this estimate is 5.0% away (option check).",
   );
   const fallback = {
     own_row_official_billions: -100,
@@ -105,7 +105,7 @@ test("bandLine renders the range qualifier, withheld reason with link, or null",
     no_band_reason: "",
   } as Credibility);
   assert.ok(withBand && withBand.kind === "range");
-  assert.match(withBand.text, /^Typical error for this kind of policy: -\$252\.3B to -\$210\.6B, from 11 pre-registered ordinary rate change cases\./);
+  assert.match(withBand.text, /^Typical error for this kind of policy: -\$252\.3B to -\$210\.6B, from 11 option checks on income tax rate changes\./);
   assert.match(withBand.text, /This is how far the calculator has missed on similar policies, not a statistical interval\.$/);
   assert.doesNotMatch(withBand.text, /confidence|margin of error/i);
 
@@ -158,8 +158,8 @@ test("checkStage formats each benchmark tier and never exposes raw internal tier
   } as Credibility);
   assert.deepEqual(preReg, {
     tierKey: "out_of_sample",
-    badge: "Pre-registered",
-    singular: "Pre-registered prediction",
+    badge: "Option check",
+    singular: "Option check",
     line: "1.3% from the published score, on that score's own terms.",
     benchHref: "/audit#bench-biden_high_income_tax",
   });
@@ -171,8 +171,8 @@ test("checkStage formats each benchmark tier and never exposes raw internal tier
   } as Credibility);
   assert.deepEqual(recon, {
     tierKey: "reconstruction",
-    badge: "Unfitted",
-    singular: "Unfitted reconstruction",
+    badge: "Real-policy check",
+    singular: "Real-policy check",
     line: "29.1% from the published score, on that score's own terms.",
     benchHref: "/audit#bench-biden_corporate_28",
   });
@@ -184,8 +184,8 @@ test("checkStage formats each benchmark tier and never exposes raw internal tier
   } as Credibility);
   assert.deepEqual(calibrated, {
     tierKey: "fitted",
-    badge: "Calibrated",
-    singular: "Calibrated reference",
+    badge: "Tuned (not a test)",
+    singular: "Tuned to match (not a test)",
     line: "Agrees with its target by construction.",
     benchHref: "/audit#bench-ss_cap_90_pct",
   });
@@ -338,14 +338,14 @@ test("real exported presets produce the expected check and published stages", ()
   const top = preset("top-rate-39-6");
   assert.ok(top);
   const topCheck = checkStage(top.conventional.credibility);
-  assert.equal(topCheck.badge, "Pre-registered");
+  assert.equal(topCheck.badge, "Option check");
   assert.match(topCheck.line ?? "", /\d+\.\d% from the published score, on that score's own terms\./);
 
   const corpFile = preset("corporate-28pct");
   const corpInfo = index.find((row) => row.id === "corporate-28pct");
   assert.ok(corpFile && corpInfo);
   const corpCheck = checkStage(corpFile.conventional.credibility);
-  assert.equal(corpCheck.badge, "Unfitted");
+  assert.equal(corpCheck.badge, "Real-policy check");
   const corpPub = publishedStage(corpInfo, corpFile.conventional.credibility, corpFile.conventional.budget_window);
   assert.ok(corpPub.kind === "published");
   assert.match(corpPub.windowLine ?? "", /FY2025-2034/);
@@ -353,7 +353,7 @@ test("real exported presets produce the expected check and published stages", ()
   const ssFile = preset("ss-cap-90pct");
   assert.ok(ssFile);
   const ssCheck = checkStage(ssFile.conventional.credibility);
-  assert.equal(ssCheck.badge, "Calibrated");
+  assert.equal(ssCheck.badge, "Tuned (not a test)");
   assert.match(ssCheck.line ?? "", /by construction/);
   assert.doesNotMatch(ssCheck.line ?? "", /%/);
 });
