@@ -166,13 +166,37 @@ export function bandLine(cred: Credibility): BandLine {
   return null;
 }
 
+export type PublishedScore = {
+  source: string;
+  billions: number;
+  window: string | null;
+  date: string | null;
+};
+
 export type PublishedStage =
   | { kind: "published"; figure: string; date: string | null; windowLine: string | null }
   | { kind: "unpublished"; line: string }
   | { kind: "none"; line: string };
 
-function normalizeWindow(window: string): string {
+export function normalizeWindow(window: string): string {
   return window.trim().replace(/\s+/g, "").replace(/[\u2013\u2014]/g, "-").toUpperCase();
+}
+
+/** Named published score on file for a preset, or null when absent or unpublished. */
+export function publishedScore(
+  info: Pick<PresetInfo, "cbo_published" | "cbo_score" | "cbo_source" | "cbo_date"> | null | undefined,
+  cred: Credibility | null | undefined,
+): PublishedScore | null {
+  if (!info || !info.cbo_published || typeof info.cbo_score !== "number") return null;
+  const source = info.cbo_source?.trim() ?? "";
+  if (!source) return null;
+  const pubWin = publishedWindow(cred);
+  return {
+    source,
+    billions: info.cbo_score,
+    window: pubWin || null,
+    date: info.cbo_date?.trim() || null,
+  };
 }
 
 /** Content for the "Published score" stage on a preset page. */
@@ -181,16 +205,16 @@ export function publishedStage(
   cred: Credibility | null | undefined,
   budgetWindow: string,
 ): PublishedStage {
-  if (info && info.cbo_published && typeof info.cbo_score === "number" && info.cbo_source?.trim()) {
-    const pubWin = publishedWindow(cred);
+  const pub = publishedScore(info, cred);
+  if (pub) {
     const windowLine =
-      pubWin && normalizeWindow(pubWin) !== normalizeWindow(budgetWindow)
-        ? `Published for ${pubWin}. The calculator's figure is for ${budgetWindow}.`
+      pub.window && normalizeWindow(pub.window) !== normalizeWindow(budgetWindow)
+        ? `Published for ${pub.window}. The calculator's figure is for ${budgetWindow}.`
         : null;
     return {
       kind: "published",
-      figure: money(info.cbo_score),
-      date: info.cbo_date?.trim() || null,
+      figure: money(pub.billions),
+      date: pub.date,
       windowLine,
     };
   }

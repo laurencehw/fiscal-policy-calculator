@@ -11,7 +11,7 @@ import { ResultSections } from "@/components/ResultSections";
 import { EstimateTag } from "@/components/EstimateTag";
 import { Checked, YearTable } from "@/components/ScoreParts";
 import { Working } from "@/components/Working";
-import { checkStage, jumpLinks, publishedStage, yearRows } from "@/lib/scoreparts";
+import { checkStage, jumpLinks, publishedScore, publishedStage, yearRows } from "@/lib/scoreparts";
 import { FIGURE_TIERS } from "@/lib/tiers";
 import { direction, money, plainDescription, presetDisplayName, shortLabel } from "@/lib/format";
 import { adjustable, tailorHref } from "@/lib/adjust";
@@ -21,6 +21,7 @@ import { LawStatusNote } from "@/components/LawStatus";
 import { CurrentLawAnswer } from "@/components/CurrentLawAnswer";
 import { currentLawFigure } from "@/lib/lawStatus";
 import { citation, versionRef } from "@/lib/share";
+import { quoteGuide } from "@/lib/quoting";
 import { CiteBlock } from "@/components/CiteBlock";
 import { StaleLink } from "@/components/StaleLink";
 import { siteUrl } from "@/lib/site";
@@ -62,12 +63,20 @@ export async function PresetBody({ id }: { id: string }) {
     money,
   );
   const opener = takeaway({ c, table: v?.distribution.groupings.jct_dollar, status, currentLaw: lawNow, isPublished: info?.cbo_published !== false });
-  const published =
-    info?.cbo_published && info.cbo_score !== null && info.cbo_source
-      ? estimateIdentity({ ...c, cbo_source: info.cbo_source }, "published")
-      : null;
+  const pubScore = publishedScore(info, c.credibility);
+  const published = pubScore ? estimateIdentity({ ...c, cbo_source: pubScore.source }, "published") : null;
   const pubStage = publishedStage(info, c.credibility, c.budget_window);
   const chkStage = checkStage(c.credibility);
+  const guide = quoteGuide({
+    name,
+    modelBillions: headline,
+    budgetWindow: modelIdentity.window,
+    baseline: modelIdentity.baseline,
+    tierKey: chkStage.tierKey,
+    published: pubScore,
+    pre2025Law: Boolean(status?.pre_2025_law),
+    url: cite.url,
+  });
   const dynNote = d.dynamic_model ?? d.error_message ?? "";
   const jumps = jumpLinks({
     working: Boolean(file.derivation),
@@ -229,7 +238,7 @@ export async function PresetBody({ id }: { id: string }) {
         </section>
       ) : null}
 
-      <CiteBlock cite={cite} id="cite" />
+      <CiteBlock cite={cite} guide={guide} id="cite" />
     </div>
   );
 }
