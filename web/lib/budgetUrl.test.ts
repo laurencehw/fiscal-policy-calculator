@@ -17,10 +17,14 @@ test("parseBudgetParams and buildBudgetQuery round-trip cleanly for empty, singl
     unit: "pct_gdp",
     view: "over-time",
     basis: "actual",
+    fund: "split",
     presets: ["corporate-28pct"],
   };
   const singleQs = buildBudgetQuery(singleState);
-  assert.equal(singleQs, "?fy=2000&unit=gdp&view=over-time&basis=actual&preset=corporate-28pct");
+  assert.equal(
+    singleQs,
+    "?fy=2000&unit=gdp&view=over-time&basis=actual&fund=split&preset=corporate-28pct",
+  );
   assert.deepEqual(parseBudgetParams(singleQs, RANGE), singleState);
 
   const multiState: BudgetUrlState = {
@@ -28,19 +32,20 @@ test("parseBudgetParams and buildBudgetQuery round-trip cleanly for empty, singl
     unit: "dollars",
     view: "sankey",
     basis: "baseline",
+    fund: "unified",
     presets: ["corporate-28pct", "top-rate-39-6"],
   };
   const multiQs = buildBudgetQuery(multiState);
   assert.equal(
     multiQs,
-    "?fy=2026&unit=dollars&view=sankey&basis=baseline&preset=corporate-28pct,top-rate-39-6",
+    "?fy=2026&unit=dollars&view=sankey&basis=baseline&fund=unified&preset=corporate-28pct,top-rate-39-6",
   );
   assert.deepEqual(parseBudgetParams(multiQs, RANGE), multiState);
 
   // Encoded commas (%2C) also parse into the same list.
   assert.deepEqual(
     parseBudgetParams(
-      "?fy=2026&unit=dollars&view=sankey&basis=baseline&preset=corporate-28pct%2Ctop-rate-39-6",
+      "?fy=2026&unit=dollars&view=sankey&basis=baseline&fund=unified&preset=corporate-28pct%2Ctop-rate-39-6",
       RANGE,
     ),
     multiState,
@@ -51,6 +56,7 @@ test("parseBudgetParams and buildBudgetQuery round-trip cleanly for empty, singl
     unit: "dollars",
     view: "sankey",
     basis: "baseline",
+    fund: null,
     presets: [],
   };
   const dollarQs = buildBudgetQuery(dollarState);
@@ -62,6 +68,7 @@ test("parseBudgetParams and buildBudgetQuery round-trip cleanly for empty, singl
     unit: null,
     view: null,
     basis: null,
+    fund: null,
     presets: [],
   };
   assert.equal(buildBudgetQuery(emptyState), "");
@@ -79,7 +86,7 @@ test("invalid fy values outside first_year..last_year or non-integers are ignore
   assert.equal(parseBudgetParams("?fy=2036", RANGE).fy, 2036);
 });
 
-test("invalid unit, view, and basis values are ignored while valid ones parse", () => {
+test("invalid unit, view, basis, and fund values are ignored while valid ones parse", () => {
   for (const badUnit of ["pct_gdp", "GDP", "trillions", "percent", ""]) {
     const parsed = parseBudgetParams(`?unit=${encodeURIComponent(badUnit)}`, RANGE);
     assert.equal(parsed.unit, null, `expected unit="${badUnit}" to be ignored`);
@@ -101,11 +108,18 @@ test("invalid unit, view, and basis values are ignored while valid ones parse", 
   }
   assert.equal(parseBudgetParams("?basis=baseline", RANGE).basis, "baseline");
   assert.equal(parseBudgetParams("?basis=actual", RANGE).basis, "actual");
+
+  for (const badFund of ["trust", "general", "SPLIT", "UNIFIED", ""]) {
+    const parsed = parseBudgetParams(`?fund=${encodeURIComponent(badFund)}`, RANGE);
+    assert.equal(parsed.fund, null, `expected fund="${badFund}" to be ignored`);
+  }
+  assert.equal(parseBudgetParams("?fund=unified", RANGE).fund, "unified");
+  assert.equal(parseBudgetParams("?fund=split", RANGE).fund, "split");
 });
 
 test("single-id preset URLs stay unchanged and empty preset parses to empty list", () => {
   const parsed = parseBudgetParams(
-    new URLSearchParams("preset=tcja-full-extension&fy=2030&unit=gdp&view=debt&basis=actual"),
+    new URLSearchParams("preset=tcja-full-extension&fy=2030&unit=gdp&view=debt&basis=actual&fund=split"),
     RANGE,
   );
   assert.deepEqual(parsed, {
@@ -113,11 +127,12 @@ test("single-id preset URLs stay unchanged and empty preset parses to empty list
     unit: "pct_gdp",
     view: "debt",
     basis: "actual",
+    fund: "split",
     presets: ["tcja-full-extension"],
   });
   assert.equal(
     buildBudgetQuery(parsed),
-    "?fy=2030&unit=gdp&view=debt&basis=actual&preset=tcja-full-extension",
+    "?fy=2030&unit=gdp&view=debt&basis=actual&fund=split&preset=tcja-full-extension",
   );
 
   assert.deepEqual(parseBudgetParams("?preset=   ", RANGE).presets, []);
@@ -165,15 +180,16 @@ test("comma-separated preset parsing preserves order, drops unknown and duplicat
 
 test("parameter order in buildBudgetQuery is stable regardless of input order", () => {
   const a = parseBudgetParams(
-    "?preset=corporate-28pct,top-rate-39-6&basis=actual&view=debt&unit=dollars&fy=2028",
+    "?preset=corporate-28pct,top-rate-39-6&fund=split&basis=actual&view=debt&unit=dollars&fy=2028",
     RANGE,
   );
   const b = parseBudgetParams(
-    "?fy=2028&preset=corporate-28pct,top-rate-39-6&unit=dollars&basis=actual&view=debt",
+    "?fy=2028&preset=corporate-28pct,top-rate-39-6&unit=dollars&basis=actual&fund=split&view=debt",
     RANGE,
   );
   const c = buildBudgetQuery({
     presets: ["corporate-28pct", "top-rate-39-6"],
+    fund: "split",
     basis: "actual",
     view: "debt",
     unit: "dollars",
@@ -181,7 +197,7 @@ test("parameter order in buildBudgetQuery is stable regardless of input order", 
   });
 
   const expected =
-    "?fy=2028&unit=dollars&view=debt&basis=actual&preset=corporate-28pct,top-rate-39-6";
+    "?fy=2028&unit=dollars&view=debt&basis=actual&fund=split&preset=corporate-28pct,top-rate-39-6";
   assert.equal(buildBudgetQuery(a), expected);
   assert.equal(buildBudgetQuery(b), expected);
   assert.equal(c, expected);

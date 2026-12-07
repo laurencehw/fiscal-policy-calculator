@@ -20,6 +20,8 @@ summary text under ``sources/actuals/``, all pinned by SHA-256 digest in
   in cross-check tests).
 * ``sources/actuals/cbo_61986_summary_page_text.txt``: CBO FY2026 Monthly
   Budget Review summary page text.
+* ``sources/trust_funds/mts_table_8_YYYY-09-30.json``: Treasury Fiscal Data API
+  responses for September MTS Table 8 (trust funds vs federal funds, FY2015-FY2026).
 
 WHAT A PIN IS A PIN OF
 ----------------------
@@ -93,6 +95,42 @@ PINS: dict[str, str] = {
     "sources/actuals/cbo_61986_summary_page_text.txt": (
         "0b4989ce9a21b61f8458a51e888e2e114eed5f3b5febee6efdf20c5ae6e12ae6"
     ),
+    "sources/trust_funds/mts_table_8_2015-09-30.json": (
+        "206a3a13335982c8e4a8f31f67d20eac0d55b952d8fff0e84845928efbeb5f85"
+    ),
+    "sources/trust_funds/mts_table_8_2016-09-30.json": (
+        "ab94d52417fffc4f77d262bef46735d8a13c83fb4bdd080a06dbe85bd066a65d"
+    ),
+    "sources/trust_funds/mts_table_8_2017-09-30.json": (
+        "40c5e3273d4274c2fc7c6694ccbad5ec78b70c8b1b7268ff77b081c6a36ecc93"
+    ),
+    "sources/trust_funds/mts_table_8_2018-09-30.json": (
+        "0141a83afb70b458aa0a394e74395e8b6d46027ee2c7a48fd3b0aa68a5c2cee9"
+    ),
+    "sources/trust_funds/mts_table_8_2019-09-30.json": (
+        "b114d6e61b14e096aa12c95188ea2c58280c36ab23e4f3c7c19a74beeec8e6d7"
+    ),
+    "sources/trust_funds/mts_table_8_2020-09-30.json": (
+        "b7005c9df68b14b1d6582c8cfd01b4dbd50dc88e856e5e92309267ef291b068b"
+    ),
+    "sources/trust_funds/mts_table_8_2021-09-30.json": (
+        "20fd431acdc1243a242f9e1281a4ccff5bb3ca3cdee46c2eb458de3a9a4a06dc"
+    ),
+    "sources/trust_funds/mts_table_8_2022-09-30.json": (
+        "719013dce552fc7d6f58a89761623256469965b6f1ce213170fed11d2084d1c9"
+    ),
+    "sources/trust_funds/mts_table_8_2023-09-30.json": (
+        "5d357152f39b28cc69abee2f6c2180eede29a3757cf3412215a52827d5650c43"
+    ),
+    "sources/trust_funds/mts_table_8_2024-09-30.json": (
+        "740b8f05901d46899dcf1d1e68a1e82aaabc82f151037363fc83dc88e271dae3"
+    ),
+    "sources/trust_funds/mts_table_8_2025-09-30.json": (
+        "991c5146ae2ad5325bc98f29c54b1851288a0cea1e135e93822872b3fa694b3c"
+    ),
+    "sources/trust_funds/mts_table_8_2026-09-30.json": (
+        "66acf63a19d90b0d5bb066d47f3585985050a11037e5df47b228d73cfb96b326"
+    ),
 }
 
 HISTORICAL_BUDGET_REL = "sources/historical_budget_annual_fy_2026-02.csv"
@@ -103,7 +141,11 @@ CBO_SOURCE_FILES: frozenset[str] = frozenset(
 )
 
 MTS_PUBLISHER = "U.S. Treasury, Monthly Treasury Statement"
+MTS_TABLE_8_PUBLISHER = "U.S. Treasury, Monthly Treasury Statement, Table 8"
 _MTS_TABLE_4_RE = re.compile(r"^sources/actuals/mts_table_4_(\d{4})-09-30\.json$")
+_MTS_TABLE_8_RE = re.compile(r"^sources/trust_funds/mts_table_8_(\d{4})-09-30\.json$")
+# Major trust funds in display order: OASI (90), DI (50), HI (80), SMI (100), Highways (110).
+TRUST_FUND_LINE_CODES: tuple[str, ...] = ("90", "50", "80", "100", "110")
 _MONTH_NAMES: tuple[str, ...] = (
     "January",
     "February",
@@ -435,6 +477,30 @@ def _mts_billions(
     return float(raw) / 1e9
 
 
+def _mts_billions_or_none(
+    by_code: dict[str, dict[str, Any]],
+    line_code: str,
+    field: str,
+) -> float | None:
+    """Read an optional MTS dollar amount by ``line_code_nbr`` in $ billions, or None if null."""
+    if line_code not in by_code:
+        raise KeyError(f"Missing required MTS line_code_nbr {line_code!r}")
+    raw = by_code[line_code].get(field)
+    if raw is None or (isinstance(raw, str) and raw.strip().lower() == "null"):
+        return None
+    return _round3(float(raw) / 1e9)
+
+
+def _mts_description(by_code: dict[str, dict[str, Any]], line_code: str) -> str:
+    """Read the official ``classification_desc`` label for one MTS line code."""
+    if line_code not in by_code:
+        raise KeyError(f"Missing required MTS line_code_nbr {line_code!r}")
+    desc = str(by_code[line_code].get("classification_desc") or "").strip()
+    if not desc:
+        raise ValueError(f"Missing classification_desc for MTS line_code_nbr={line_code!r}")
+    return desc
+
+
 def _parse_cbo_review(path: Path) -> dict[str, str]:
     """Read title, date, URL, and verified revenue-gap clause from a vendored CBO summary text."""
     text = path.read_bytes().decode("utf-8")
@@ -595,6 +661,115 @@ def _build_actuals(first_projected_year: int, data_dir: Path = DATA_DIR) -> list
     ]
 
 
+def parse_mts_trust_funds(year: int, data_dir: Path = DATA_DIR) -> dict[str, Any]:
+    """Parse vendored September MTS Table 8 for one fiscal year into a trust-funds record."""
+    record_date = f"{year}-09-30"
+    parsed_date = date.fromisoformat(record_date)
+    if parsed_date.month != 9 or parsed_date.day != 30:
+        raise ValueError(f"Expected September 30 MTS record_date, got {record_date!r}")
+
+    table8_rel = f"sources/trust_funds/mts_table_8_{record_date}.json"
+    t8 = _load_mts_by_line_code(data_dir / table8_rel, record_date)
+
+    funds: list[dict[str, Any]] = []
+    for code in TRUST_FUND_LINE_CODES:
+        funds.append(
+            {
+                "name": _mts_description(t8, code),
+                "receipts": _round3(_mts_billions(t8, code, "fytd_rcpt_amt")),
+                "outlays": _round3(_mts_billions(t8, code, "fytd_outly_amt")),
+                "surplus": _round3(_mts_billions(t8, code, "fytd_excess_amt")),
+                "end_balance": _mts_billions_or_none(t8, code, "close_month_acct_bal_amt"),
+            }
+        )
+
+    all_trust: dict[str, Any] = {
+        "receipts": _round3(_mts_billions(t8, "190", "fytd_rcpt_amt")),
+        "outlays": _round3(_mts_billions(t8, "190", "fytd_outly_amt")),
+        "surplus": _round3(_mts_billions(t8, "190", "fytd_excess_amt")),
+        "end_balance": _mts_billions_or_none(t8, "190", "close_month_acct_bal_amt"),
+    }
+    interfund = _round3(_mts_billions(t8, "200", "fytd_rcpt_amt"))
+    interfund_outly = _round3(_mts_billions(t8, "200", "fytd_outly_amt"))
+    if abs(interfund - interfund_outly) > 0.01:
+        raise ValueError(
+            f"FY{year} MTS Table 8 line 200 receipts ({interfund:.3f}) and outlays "
+            f"({interfund_outly:.3f}) differ"
+        )
+
+    trust_net: dict[str, float] = {
+        "receipts": _round3(_mts_billions(t8, "220", "fytd_rcpt_amt")),
+        "outlays": _round3(_mts_billions(t8, "220", "fytd_outly_amt")),
+        "surplus": _round3(_mts_billions(t8, "220", "fytd_excess_amt")),
+    }
+    federal_interfund = _round3(_mts_billions(t8, "240", "fytd_rcpt_amt"))
+    federal_net: dict[str, float] = {
+        "receipts": _round3(_mts_billions(t8, "260", "fytd_rcpt_amt")),
+        "outlays": _round3(_mts_billions(t8, "260", "fytd_outly_amt")),
+        "surplus": _round3(_mts_billions(t8, "260", "fytd_excess_amt")),
+    }
+    unified: dict[str, float] = {
+        "receipts": _round3(_mts_billions(t8, "280", "fytd_rcpt_amt")),
+        "outlays": _round3(_mts_billions(t8, "280", "fytd_outly_amt")),
+        "surplus": _round3(_mts_billions(t8, "280", "fytd_excess_amt")),
+    }
+
+    # Verify Table 8 accounting identities: 190 - 200 = 220 and 220 + 260 = 280.
+    if abs((all_trust["receipts"] - interfund) - trust_net["receipts"]) > 0.01:
+        raise ValueError(
+            f"FY{year} MTS Table 8 trust receipts 190 - 200 "
+            f"({all_trust['receipts'] - interfund:.3f}) != 220 ({trust_net['receipts']:.3f})"
+        )
+    if abs((all_trust["outlays"] - interfund) - trust_net["outlays"]) > 0.01:
+        raise ValueError(
+            f"FY{year} MTS Table 8 trust outlays 190 - 200 "
+            f"({all_trust['outlays'] - interfund:.3f}) != 220 ({trust_net['outlays']:.3f})"
+        )
+    if abs((trust_net["receipts"] + federal_net["receipts"]) - unified["receipts"]) > 0.01:
+        raise ValueError(
+            f"FY{year} MTS Table 8 unified receipts 220 + 260 "
+            f"({trust_net['receipts'] + federal_net['receipts']:.3f}) != 280 ({unified['receipts']:.3f})"
+        )
+    if abs((trust_net["outlays"] + federal_net["outlays"]) - unified["outlays"]) > 0.01:
+        raise ValueError(
+            f"FY{year} MTS Table 8 unified outlays 220 + 260 "
+            f"({trust_net['outlays'] + federal_net['outlays']:.3f}) != 280 ({unified['outlays']:.3f})"
+        )
+
+    return {
+        "year": year,
+        "funds": funds,
+        "all_trust": all_trust,
+        "interfund": interfund,
+        "trust_net": trust_net,
+        "federal_net": federal_net,
+        "federal_interfund": federal_interfund,
+        "unified": unified,
+    }
+
+
+def _build_trust_funds(data_dir: Path = DATA_DIR) -> dict[str, Any]:
+    """Build the top-level ``trust_funds`` section from all vendored September MTS Table 8 files."""
+    entries: list[tuple[int, str]] = []
+    for rel in PINS:
+        match = _MTS_TABLE_8_RE.match(rel)
+        if match:
+            entries.append((int(match.group(1)), rel))
+    entries.sort(key=lambda item: item[0])
+    if not entries:
+        raise ValueError("No vendored MTS Table 8 trust fund files found in PINS")
+
+    return {
+        "source": {
+            "publisher": MTS_TABLE_8_PUBLISHER,
+            "files": [rel for _, rel in entries],
+        },
+        "first_year": entries[0][0],
+        "last_year": entries[-1][0],
+        "years": [parse_mts_trust_funds(year, data_dir) for year, _ in entries],
+    }
+
+
 def build_payload(data_dir: Path = DATA_DIR) -> dict[str, Any]:
     """Verify vendored sources and build the complete budget-anatomy JSON payload."""
     verify_sources(data_dir)
@@ -627,6 +802,7 @@ def build_payload(data_dir: Path = DATA_DIR) -> dict[str, Any]:
         *(_build_year_record(proj, year, projected=True) for year in proj_years),
     ]
     actuals = _build_actuals(proj_years[0], data_dir)
+    trust_funds = _build_trust_funds(data_dir)
 
     return {
         "schema_version": SCHEMA_VERSION,
@@ -643,6 +819,7 @@ def build_payload(data_dir: Path = DATA_DIR) -> dict[str, Any]:
         "first_projected_year": proj_years[0],
         "years": years,
         "actuals": actuals,
+        "trust_funds": trust_funds,
     }
 
 
