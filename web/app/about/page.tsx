@@ -56,7 +56,8 @@ export default function About() {
           and the gap varies a lot by kind of policy. Those cases are mostly standard rate and spending options; on
           other published scores that the model was not fitted to, the average gap is much larger (
           {cal.reconstruction.mean_abs_error}% across {cal.reconstruction.n}). <Link href="/methods">Methods</Link>{" "}
-          gives the figures for each kind, the caveats on both groups, and every benchmark.
+          explains how scoring works, and the <Link href="/audit">benchmark audit</Link> gives the figures for each
+          kind, the caveats on each tier, and every benchmark.
         </p>
       </section>
 

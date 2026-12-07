@@ -8,7 +8,7 @@ import { PolicyStrip } from "./PolicyStrip";
 import { ThemeToggle } from "./ThemeToggle";
 
 const [POLICIES, TOPICS, LEARN] = NAV_GROUPS;
-const UTILITY = new Set(["/methods", "/about"]);
+const UTILITY = new Set(["/methods", "/audit", "/about"]);
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   return (

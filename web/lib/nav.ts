@@ -28,7 +28,8 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/ask", label: "Ask", blurb: "Ask a budget question; answers use these scores and cite their sources." },
       { href: "/classroom", label: "Classroom", blurb: "Public finance problem sets checked against the model." },
-      { href: "/methods", label: "Methods", blurb: "How a policy is scored, and how far the scores sit from published ones." },
+      { href: "/methods", label: "Methods", blurb: "How a policy is scored and the parameters behind it." },
+      { href: "/audit", label: "Audit", blurb: "How far the scores sit from published ones, tier by tier, with every benchmark row." },
       { href: "/about", label: "About", blurb: "Who made this and how to read its numbers." },
     ],
   },
