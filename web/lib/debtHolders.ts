@@ -406,7 +406,8 @@ export function buildDebtHoldersModel(debt: BudgetAnatomyDebt): DebtHoldersModel
           shareOfPublic: (nonmarketableValue / (tot.held_by_public > 0 ? tot.held_by_public : 1)) * 100,
           start: maturitySegmentsSum,
           end: maturitySegmentsSum + nonmarketableValue,
-          color: "var(--s6)",
+          // Not --s6: that grey marks intragovernmental debt, which is not held by the public.
+          color: "var(--muted)",
         }
       : null;
 
