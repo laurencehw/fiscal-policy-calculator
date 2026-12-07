@@ -525,10 +525,10 @@ class TestSection232Netting:
         policy = create_steel_tariff_25()
         rows = {name: rate for name, _, rate in policy.rate_schedule}
         assert set(rows) == {
-            "Section 232 steel and aluminium articles",
+            "Section 232 steel and aluminum articles",
             "Section 232 derivative articles (metal content)",
         }
-        assert rows["Section 232 steel and aluminium articles"] == pytest.approx(
+        assert rows["Section 232 steel and aluminum articles"] == pytest.approx(
             0.25 - TRADE_BASELINE["steel_aluminum_existing_avg_tariff"]
         )
         assert rows[

@@ -58,7 +58,7 @@ export function YearTable({ c, d }: { c: ScoreResult; d: ScoreResult }) {
         <colgroup span={deficitCols} />
         <thead>
           <tr>
-            <th aria-hidden="true" />
+            <td />
             <th scope="colgroup" colSpan={2} className="grouphead">
               Revenue (+ is more revenue)
             </th>
