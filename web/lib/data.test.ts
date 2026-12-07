@@ -1,6 +1,5 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { listsReading } from "./tracker";
 import { AREA_WITHOUT_BUILD_ROW, buildCatalog, evidence, scorecardEntries, tierOf, manifest, preset, presets, presetsByArea, scoreSchema, trackerGroups, trackerIndex, statesData, views, yearCsv } from "./data";
 
 test("every listed preset has its file, in both modes", () => {
@@ -58,23 +57,17 @@ test("the CSV has a row per year and sums to the headline", () => {
   assert.ok(Math.abs(total - file.conventional.ten_year_deficit_impact) < 0.01);
 });
 
-test("the tracker groups hold every bill with an estimate, once", () => {
+test("the tracker groups hold every bill with a CBO estimate, once", () => {
   const index = trackerIndex();
   assert.equal(index.rows.length, index.bills);
   assert.equal(index.bills, manifest().tracker_bills);
-  const { cbo, auto, autoLow } = trackerGroups(index);
+  const groups = trackerGroups(index);
+  assert.deepEqual(Object.keys(groups), ["cbo"]);
+  const { cbo } = groups;
   assert.equal(cbo.length, index.with_cbo_estimate);
-  const ids = [...cbo, ...auto, ...autoLow].map((r) => r.id);
+  assert.ok(cbo.every((r) => r.cbo_ten_year_billions !== null));
+  const ids = cbo.map((r) => r.id);
   assert.equal(new Set(ids).size, ids.length);
-  // Every bill with a CBO estimate, and every bill (not resolution) with an automated reading.
-  const expected = index.rows.filter(
-    (r) => r.cbo_ten_year_billions !== null || (r.auto_ten_year_billions !== null && listsReading(r)),
-  );
-  assert.equal(ids.length, expected.length);
-  assert.ok(auto.every((r) => r.auto_confidence === "high" || r.auto_confidence === "medium"));
-  // No withheld, zero or implausibly large automated reading reaches the visible list.
-  assert.ok(auto.every((r) => !r.auto_withheld && r.auto_ten_year_billions !== 0));
-  assert.ok(auto.every((r) => Math.abs(r.auto_ten_year_billions!) <= 500));
   for (let i = 1; i < cbo.length; i++) {
     assert.ok(Math.abs(cbo[i - 1].cbo_ten_year_billions!) >= Math.abs(cbo[i].cbo_ten_year_billions!));
   }

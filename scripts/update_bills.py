@@ -1,23 +1,29 @@
 """
 Daily bill tracker update pipeline.
 
+The nightly workflow runs with ``--skip-scoring`` because automated readings
+are no longer published; the scoring code path remains in place behind that
+flag as an unused research prototype.
+
 Usage:
-    python scripts/update_bills.py [--full-refresh] [--verbose] [--limit N]
-    python scripts/update_bills.py --skip-cbo-fetch --cbo-fallback-file bill_tracker/cbo_manual_scores.json
+    python scripts/update_bills.py --skip-scoring [--full-refresh] [--verbose] [--limit N]
+    python scripts/update_bills.py --skip-scoring --skip-cbo-fetch --cbo-fallback-file bill_tracker/cbo_manual_scores.json
 
 Schedule:
-    Daily at 6 AM UTC via cron or Streamlit Cloud scheduled job:
-    0 6 * * * cd /path/to/app && python scripts/update_bills.py
+    Daily at 6 AM UTC via GitHub Actions (.github/workflows/update-bills.yml),
+    running with ``--skip-scoring``:
+    0 6 * * * cd /path/to/app && python scripts/update_bills.py --skip-scoring
 
 Environment variables:
-    CONGRESS_API_KEY   — congress.gov API key (required)
-    ANTHROPIC_API_KEY  — Anthropic API key for provision extraction (required)
+    CONGRESS_API_KEY   - congress.gov API key (required)
+    ANTHROPIC_API_KEY  - Anthropic API key for prototype provision extraction
+                         (not used when --skip-scoring is set, as in the nightly job)
 
 Pipeline:
     1. Fetch new/updated bills from congress.gov (since last run)
     2. Fetch CBO cost estimates and match to bills (or load fallback JSON if blocked)
-    3. Extract provisions via Claude Haiku LLM (skip if manual override exists)
-    4. Auto-score each bill using the calculator's scoring pipeline
+    3. (Skipped with --skip-scoring; no longer published) Extract provisions via Claude Haiku LLM
+    4. (Skipped with --skip-scoring; no longer published) Auto-score each bill using the calculator
     5. Store everything to bills.db
 """
 
@@ -66,7 +72,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--skip-scoring",
         action="store_true",
-        help="Skip auto-scoring (provision mapping + calculator)",
+        help=(
+            "Skip auto-scoring (provision mapping + calculator). "
+            "The nightly job runs with this flag; automated readings are no longer published."
+        ),
     )
     p.add_argument(
         "--dry-run",

@@ -6,18 +6,26 @@ import { pageMeta } from "@/lib/meta";
 
 export const metadata: Metadata = pageMeta({
   title: "Bill tracker",
-  description: "Bills in Congress with a CBO ten-year cost estimate, plus the calculator's experimental readings of the rest.",
+  description: "Bills in Congress with a CBO ten-year cost estimate.",
   path: "/tracker",
 });
 
 /** Only the fields the list shows, so the page does not ship every bill's sponsor and latest action. */
 function slim(row: TrackerRow): TrackerRow {
   return {
-    ...row,
+    id: row.id,
+    congress: row.congress,
+    chamber: row.chamber,
+    type: row.type,
+    number: row.number,
+    title: row.title,
     sponsor: "",
+    introduced: null,
     latest_action: null,
     latest_action_date: null,
-    introduced: null,
+    status: row.status,
+    url: row.url,
+    cbo_ten_year_billions: row.cbo_ten_year_billions,
   };
 }
 
@@ -27,22 +35,24 @@ function day(iso: string | null): string {
 
 export default function Tracker() {
   const index = trackerIndex();
-  const { cbo, auto, autoLow } = trackerGroups(index);
+  const { cbo } = trackerGroups(index);
   return (
     <>
       <header>
         <span className="eyebrow">Bill tracker</span>
-        <h1>Bills with a budget estimate</h1>
+        <h1>Bills with a CBO cost estimate</h1>
         <p className="sentence">
           Of {index.bills.toLocaleString("en-US")} bills in the 119th Congress followed nightly,{" "}
-          {cbo.length.toLocaleString("en-US")} have a CBO cost estimate. Another{" "}
-          {(auto.length + autoLow.length).toLocaleString("en-US")} have an experimental reading by the calculator,
-          hidden below by default. A positive figure adds to the deficit; a negative one reduces it. Updated{" "}
-          {day(index.last_update)}.
+          {cbo.length.toLocaleString("en-US")} have a ten-year cost estimate from the Congressional Budget Office. A
+          positive figure adds to the deficit and a negative one reduces it. Updated {day(index.last_update)}.
+        </p>
+        <p className="note">
+          I do not publish automated readings of the bills CBO has not scored, because a bill summary rarely holds the
+          detail a score needs.
         </p>
       </header>
 
-      <TrackerLists cbo={cbo.map(slim)} auto={auto.map(slim)} autoLow={autoLow.map(slim)} />
+      <TrackerLists cbo={cbo.map(slim)} />
     </>
   );
 }
