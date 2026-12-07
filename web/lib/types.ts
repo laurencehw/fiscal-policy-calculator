@@ -139,6 +139,7 @@ export type Manifest = {
   values_archetypes: number;
   social_security_options: number;
   parameters?: number;
+  errata?: number;
   sign_convention: string;
   /** The day the scored figures last changed; share links carry it as v=. */
   scores_date?: string;
@@ -463,4 +464,33 @@ export type Parameter = {
 export type ParametersFile = {
   schema: string;
   parameters: Parameter[];
+};
+
+export type ErrataSeverity = "substantive" | "methodological" | "provenance" | "editorial";
+
+export type ErrataReportedBy = "outside reader" | "outside review" | "self-audit";
+
+export type ErrataSupport = {
+  path: string;
+  quote: string;
+};
+
+/** One entry of site_data/errata.json (fiscal_model/errata.py). */
+export type ErrataEntry = {
+  id: string;
+  date_logged: string;
+  severity: ErrataSeverity;
+  affected_surfaces: string[];
+  affected_presets: string[];
+  snapshot_before: string | null;
+  snapshot_after: string | null;
+  summary: string;
+  reported_by: ErrataReportedBy;
+  reference: string | null;
+  support: ErrataSupport;
+};
+
+export type ErrataFile = {
+  schema: string;
+  entries: ErrataEntry[];
 };

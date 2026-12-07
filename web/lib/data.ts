@@ -12,7 +12,7 @@ import type { ChangesFile } from "./changes";
 import { INDEX_NOTE, orderSnapshots, type Snapshot, type SnapshotIndex, type SnapshotIndexEntry } from "./research";
 import { ARCHIVED_AREA, isArchived } from "./lawStatus";
 import { listsReading, showsAutoFigure } from "./tracker";
-import type { BuildRow, Evidence, Manifest, Parameter, ParametersFile, ScorecardEntry, SealedBattery, PresetFile, PresetInfo, ResultViews, ScoreResult, StatesData, TrackerIndex, TrackerRow, ValuesArchetype, YearlyEffect } from "./types";
+import type { BuildRow, ErrataEntry, ErrataFile, Evidence, Manifest, Parameter, ParametersFile, ScorecardEntry, SealedBattery, PresetFile, PresetInfo, ResultViews, ScoreResult, StatesData, TrackerIndex, TrackerRow, ValuesArchetype, YearlyEffect } from "./types";
 
 export const DATA_DIR = path.join(process.cwd(), "..", "site_data");
 
@@ -116,6 +116,13 @@ export function evidence(): Evidence {
 
 export function parameters(): Parameter[] {
   return read<ParametersFile>("parameters.json").parameters;
+}
+
+/** Permanent corrections and errata record. Empty when the file is absent. */
+export function errata(): ErrataEntry[] {
+  const file = path.join(DATA_DIR, "errata.json");
+  if (!fs.existsSync(file)) return [];
+  return read<ErrataFile>("errata.json").entries;
 }
 
 /** The sealed battery, or null before the first export that writes it. */

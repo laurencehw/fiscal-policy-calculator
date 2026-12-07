@@ -8,6 +8,8 @@ once a night, and written as JSON under ``site_data/``:
 - ``parameters.json``: the live elasticities, multipliers, shares and rates
   the calculator's scoring paths read, with provenance and code locations
   (``fiscal_model.parameter_registry.registry_payload``).
+- ``errata.json``: the permanent record of verified corrections and errata
+  (``fiscal_model.errata.errata_payload``).
 - ``schema/score-result.v1.json``: the JSON Schema of one score, the API's own
   ``ScorePolicyResponse``. The site generates its TypeScript types from it.
 - ``presets/index.json``: the API's ``/presets`` answer, plus ``cbo_published``
@@ -176,6 +178,13 @@ def parameters_payload() -> dict[str, Any]:
     from fiscal_model.parameter_registry import registry_payload
 
     return registry_payload()
+
+
+def errata_payload() -> dict[str, Any]:
+    """The permanent errata record (``fiscal_model.errata``)."""
+    from fiscal_model.errata import errata_payload as load_errata
+
+    return load_errata()
 
 
 def baseline_payload() -> dict[str, Any]:
@@ -839,6 +848,8 @@ def export(
 
     parameters = parameters_payload()
     _write(out / "parameters.json", parameters)
+    errata = errata_payload()
+    _write(out / "errata.json", errata)
 
     index = preset_index_payload()
     _write(out / "presets" / "index.json", index)
@@ -909,6 +920,7 @@ def export(
         "states": len(states["states"]),
         "classroom_assignments": len(classroom["index"]),
         "parameters": len(parameters["parameters"]),
+        "errata": len(errata["entries"]),
         "sign_convention": (
             "Billions of dollars over the budget window; positive increases "
             "the deficit, negative reduces it."
