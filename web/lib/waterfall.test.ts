@@ -198,6 +198,8 @@ test("waterfall axis and formatting helpers avoid negative zero and cover peak w
   const pctAxis = computeNiceAxis(159.6, "pct_gdp");
   assert.equal(pctAxis.ticks[0], 0);
   assert.ok(pctAxis.max > 159.6);
+  assert.equal(pctAxis.max, 170);
+  assert.deepEqual(pctAxis.ticks, [0, 50, 100, 150]);
 
   const dollarAxis = computeNiceAxis(53316, "dollars");
   assert.equal(dollarAxis.ticks[0], 0);

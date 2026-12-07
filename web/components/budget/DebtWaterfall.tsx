@@ -245,6 +245,7 @@ export function DebtWaterfall({ model }: { model: DebtWaterfallModel }) {
           {axis.ticks.map((tick) => {
             const y = yOf(tick);
             const isZero = tick === 0;
+            const isParity = model.unit === "pct_gdp" && tick === 100;
             return (
               <g key={`tick-${tick}`}>
                 <line
@@ -252,8 +253,9 @@ export function DebtWaterfall({ model }: { model: DebtWaterfallModel }) {
                   y1={y}
                   x2={PLOT_RIGHT}
                   y2={y}
-                  stroke={isZero ? "var(--ink)" : "var(--grid)"}
+                  stroke={isZero ? "var(--ink)" : isParity ? "var(--rule)" : "var(--grid)"}
                   strokeWidth={isZero ? 1.25 : 1}
+                  strokeDasharray={isParity ? "4 3" : undefined}
                 />
                 <text x={PLOT_LEFT - 10} y={y + 4} textAnchor="end" className="waterfall-axis">
                   {formatWaterfallAxisTick(tick, model.unit)}
@@ -618,7 +620,7 @@ export function DebtWaterfall({ model }: { model: DebtWaterfallModel }) {
           {axis.ticks.map((tick, index) => {
             const x = xOf(tick);
             const anchor =
-              index === 0 ? "start" : index === axis.ticks.length - 1 ? "end" : "middle";
+              index === 0 ? "start" : tick >= axis.max ? "end" : "middle";
             return (
               <text
                 key={`mtick-${tick}`}

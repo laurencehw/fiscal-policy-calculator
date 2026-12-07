@@ -620,6 +620,63 @@ export function formatShare(share: number): string {
   return pct(share, 1);
 }
 
+
+export type SankeyLedgerTerm = { label: string; billions: number; pctGdp: number };
+
+export type SankeyLedger = {
+  /** Left-side inflows collapsed into headline terms (revenues first). */
+  terms: SankeyLedgerTerm[];
+  /** Sum of the terms, equal to the flows into programs on the right. */
+  total: SankeyLedgerTerm;
+  /** CBO's headline outlays, net of offsetting receipts, when offsetting receipts are shown. */
+  netOutlays: SankeyLedgerTerm | null;
+};
+
+/**
+ * Collapse the Sankey's left side into the budget identity a reader looks for:
+ * revenues (CBO's headline total) plus the non-revenue inflows, summing to the
+ * flows drawn into programs. Net outlays are reported beside it whenever an
+ * offsetting-receipts inflow is drawn, so CBO's headline figure is visible.
+ */
+export function buildSankeyLedger(model: YearSankeyModel): SankeyLedger {
+  const term = (label: string, billions: number): SankeyLedgerTerm => ({
+    label,
+    billions,
+    pctGdp: toPctGdp(billions, model.gdp),
+  });
+  const revenueNodes = model.left.filter((node) => node.id.startsWith("rev_"));
+  const revenues = revenueNodes.reduce((sum, node) => sum + node.value, 0);
+  const terms: SankeyLedgerTerm[] = [];
+  if (revenueNodes.length > 0) terms.push(term("Revenues", revenues));
+  for (const node of model.left) {
+    if (!node.id.startsWith("rev_")) terms.push(term(node.label, node.value));
+  }
+  const hasOffsetting = model.left.some((node) => node.id === "offsetting_receipts");
+  return {
+    terms,
+    total: term("Total flows", model.leftTotal),
+    netOutlays: hasOffsetting ? term("Outlays net of offsetting receipts", model.outlaysTotal) : null,
+  };
+}
+
+/**
+ * One-line note shown when a closed fiscal year is displayed on the projection
+ * basis: the projection is the deliberate default (it matches the scoring
+ * window), and the actual figures are one toggle away.
+ */
+export function closedYearProjectionNote(
+  actual: BudgetAnatomyActual,
+  projectionLabel: string,
+): string {
+  const deficit = formatBudgetDollars(actual.deficit, { trillions: true });
+  const customs = formatBudgetDollars(actual.revenue.customs, { trillions: true });
+  return (
+    `FY${actual.year} is shown on CBO's ${projectionLabel} to match the calculator's scoring window. ` +
+    `The year has closed: Treasury reports a ${deficit} deficit and ${customs} of customs receipts after refunds. ` +
+    `Switch Basis to see the actual figures.`
+  );
+}
+
 const ZERO_EPSILON = 1e-6;
 
 /**
@@ -704,7 +761,15 @@ export function buildYearSankey(row: BudgetAnatomyYear): YearSankeyModel {
   rawRight.push(
     { id: "disc_defense", side: "right", group: "discretionary", label: NODE_LABELS.disc_defense, value: row.discretionary.defense, color: "var(--s1)" },
     { id: "disc_nondefense", side: "right", group: "discretionary", label: NODE_LABELS.disc_nondefense, value: row.discretionary.nondefense, color: "var(--s4)" },
-    { id: "net_interest", side: "right", group: "net_interest", label: NODE_LABELS.net_interest, value: row.net_interest, color: "var(--adds)" },
+    {
+      id: "net_interest",
+      side: "right",
+      group: "net_interest",
+      label: NODE_LABELS.net_interest,
+      value: row.net_interest,
+      color: "var(--adds)",
+      note: "interest on debt held by the public, net of interest the government earns",
+    },
   );
 
   if (isSurplus) {
