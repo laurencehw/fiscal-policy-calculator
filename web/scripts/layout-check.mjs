@@ -16,7 +16,7 @@ const FROZEN_PRESET_ROUTE = "/explore/corporate-28pct?v=2026-11-05-3fe9d5533318"
 
 export const PAGES = [
   "/",
-  "/?vs=medicare-surcharge-2pp",
+  "/?vs=aca-ptc-repeal",
   "/explore",
   "/explore?show=reduces&sort=size",
   "/explore/tcja-full-extension",
