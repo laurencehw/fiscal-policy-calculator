@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BudgetPageClient } from "@/components/budget/BudgetPageClient";
 import { BudgetSankey } from "@/components/budget/BudgetSankey";
+import { CompositionRibbons } from "@/components/budget/CompositionRibbons";
 import { DebtWaterfall } from "@/components/budget/DebtWaterfall";
 import { buildYearSankey, type PresetOverlayInput } from "@/lib/anatomy";
+import { buildCompositionRibbons } from "@/lib/ribbons";
 import { buildDebtWaterfall } from "@/lib/waterfall";
 import { budgetAnatomy, preset, presets } from "@/lib/data";
 import { presetDisplayName } from "@/lib/format";
@@ -48,6 +50,7 @@ export default function BudgetPage() {
     data.years.find((row) => row.year === data.first_projected_year) ?? data.years[data.years.length - 1];
   const defaultModel = buildYearSankey(defaultRow);
   const defaultWaterfall = buildDebtWaterfall(data, "pct_gdp");
+  const defaultRibbons = buildCompositionRibbons(data, "pct_gdp");
 
   return (
     <div className="work">
@@ -68,7 +71,7 @@ export default function BudgetPage() {
       <Suspense
         fallback={
           <>
-            <section className="chart budget-section" aria-labelledby="budget-sankey-heading">
+            <section id="sankey" className="chart budget-section" aria-labelledby="budget-sankey-heading">
               <div className="head">
                 <div className="budget-title">
                   <h2 id="budget-sankey-heading">Federal budget, FY{defaultModel.year}</h2>
@@ -79,7 +82,7 @@ export default function BudgetPage() {
               </div>
               <BudgetSankey model={defaultModel} unit="dollars" overlay={{ status: "none" }} />
             </section>
-            <section className="chart budget-section" aria-labelledby="budget-waterfall-heading">
+            <section id="debt" className="chart budget-section" aria-labelledby="budget-waterfall-heading">
               <div className="head">
                 <div className="budget-title">
                   <h2 id="budget-waterfall-heading">Ten years of debt</h2>
@@ -87,6 +90,15 @@ export default function BudgetPage() {
                 </div>
               </div>
               <DebtWaterfall model={defaultWaterfall} />
+            </section>
+            <section id="over-time" className="chart budget-section" aria-labelledby="budget-ribbons-heading">
+              <div className="head">
+                <div className="budget-title">
+                  <h2 id="budget-ribbons-heading">The budget over time</h2>
+                  <span className="budget-status">Per year</span>
+                </div>
+              </div>
+              <CompositionRibbons model={defaultRibbons} />
             </section>
           </>
         }
