@@ -133,9 +133,7 @@
       "own_row_window": "FY2026-2035",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "No pre-registered out-of-sample row scores a policy of this class, so this model's accuracy on one has not been measured.",
-        "The module's annual (-$30.5B/yr) was tuned toward about $350B before the target ledger existed, and the ledger has since moved the target away and back. The row stays an unfitted reconstruction: a fit this close is partly that constant's history, not evidence about the credit. Nothing was retuned."
+        "The calculator's annual credit cost was set near the published figure before the target was revised, so a close fit here says less than it seems."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores a premium-tax-credit reform. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },
@@ -274,9 +272,7 @@
       "own_row_window": "FY2026-2035",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "No pre-registered out-of-sample row scores a policy of this class, so this model's accuracy on one has not been measured.",
-        "The module's annual (-$30.5B/yr) was tuned toward about $350B before the target ledger existed, and the ledger has since moved the target away and back. The row stays an unfitted reconstruction: a fit this close is partly that constant's history, not evidence about the credit. Nothing was retuned."
+        "The calculator's annual credit cost was set near the published figure before the target was revised, so a close fit here says less than it seems."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores a premium-tax-credit reform. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },

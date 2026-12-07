@@ -52,7 +52,8 @@ export default function Build() {
         <h1>Build a package</h1>
         <p className="sentence">
           Each row is a ten-year list price, published unless it is tagged otherwise, and where I also score the
-          policy I show that conventional estimate under the name.
+          policy I show that conventional estimate under the name. When the calculator scores every policy you tick,
+          your package leads with the calculator&apos;s own total, and the sum of list prices sits beside it.
         </p>
         <p className="note">
           A tick that conflicts with one already ticked swaps them. A positive figure adds to the deficit and a

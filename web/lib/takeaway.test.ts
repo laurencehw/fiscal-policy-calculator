@@ -121,3 +121,13 @@ test("the top-rate page opens the way the review asked", () => {
   const text = takeaway({ c: file.conventional, table: views("top-rate-45")?.distribution.groupings.jct_dollar });
   assert.match(text, /^Cuts the deficit by about \$\d+B a year, .* paid by people with incomes over \$1M\./);
 });
+
+test("a check on another window names both gaps (6 Dec 2026 review)", () => {
+  const text = checkClause(
+    cred({ own_row_tier: "out_of_sample", own_row_official_billions: -245.9, own_row_abs_pct_error: 1.3, own_row_window: "FY2025-2034" }),
+    true,
+    { point: -231.4, window: "FY2026-2035" },
+  );
+  assert.match(text, /own terms \(FY2025-2034\) the calculator is about 1% from the published -\$245\.9B/);
+  assert.match(text, /on FY2026-2035, is 6% from it/);
+});

@@ -133,13 +133,8 @@
       "own_row_window": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "No pre-registered out-of-sample row scores a policy of this class, so this model's accuracy on one has not been measured.",
-        "The ROI path is a single marginal revenue-per-dollar multiplier (5.0, chosen to land on the *superseded* target) with a ramp. CBO's estimate separates enforcement, operations support, taxpayer services and systems modernisation, only part of which yields revenue.",
-        "Both the target and the model score the *revenue* side. CBO's net deficit effect is roughly $101B once the $79B appropriation is counted, and CBO says the act provides $79B of total IRS funding of which $46B is enforcement, where this module assumes $80B of enforcement funding — so the module prices a larger dose than the one CBO scored.",
-        "The module applies a lower base ROI (4.0) and a faster diminishing-returns factor (0.80) to a $16B/yr increment, which compounds to far less yield than the estimate the target comes from. Neither constant was ever fit to this benchmark.",
-        "The target is an administration/academic estimate rather than a CBO or JCT score, and it assumes sustained funding whose revenue arrives partly outside the module's 4-year ramp and 10-year window.",
-        "Treasury's American Families Plan Tax Compliance Agenda prints '$320 billion', 6% from the carried -$340B — but that is the yield on an $80B increase in the IRS budget scored on a *pre-IRA* baseline, where this preset scores ~$160B stacked on top of the IRA's $80B. Adopting it would produce a 6% agreement between two figures that are not estimates of the same reform."
+        "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
+        "Revenue is a return-per-dollar figure with diminishing returns, not a model of audits."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores an enforcement appropriation. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },
@@ -278,13 +273,8 @@
       "own_row_window": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "No pre-registered out-of-sample row scores a policy of this class, so this model's accuracy on one has not been measured.",
-        "The ROI path is a single marginal revenue-per-dollar multiplier (5.0, chosen to land on the *superseded* target) with a ramp. CBO's estimate separates enforcement, operations support, taxpayer services and systems modernisation, only part of which yields revenue.",
-        "Both the target and the model score the *revenue* side. CBO's net deficit effect is roughly $101B once the $79B appropriation is counted, and CBO says the act provides $79B of total IRS funding of which $46B is enforcement, where this module assumes $80B of enforcement funding — so the module prices a larger dose than the one CBO scored.",
-        "The module applies a lower base ROI (4.0) and a faster diminishing-returns factor (0.80) to a $16B/yr increment, which compounds to far less yield than the estimate the target comes from. Neither constant was ever fit to this benchmark.",
-        "The target is an administration/academic estimate rather than a CBO or JCT score, and it assumes sustained funding whose revenue arrives partly outside the module's 4-year ramp and 10-year window.",
-        "Treasury's American Families Plan Tax Compliance Agenda prints '$320 billion', 6% from the carried -$340B — but that is the yield on an $80B increase in the IRS budget scored on a *pre-IRA* baseline, where this preset scores ~$160B stacked on top of the IRA's $80B. Adopting it would produce a 6% agreement between two figures that are not estimates of the same reform."
+        "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
+        "Revenue is a return-per-dollar figure with diminishing returns, not a model of audits."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores an enforcement appropriation. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },
