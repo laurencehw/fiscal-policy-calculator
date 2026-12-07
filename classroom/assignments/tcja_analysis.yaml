@@ -65,7 +65,8 @@ exercises:
     hints:
       - level: 1
         text: >
-          The CBO score for full TCJA extension is $4,600B over 10 years.
+          CBO's score for full TCJA extension, published before the July 2025
+          law, was $4,600B over 10 years.
           For this exercise, focus on the individual income tax component.
           A 3.7pp average rate cut across ~150 million filers yields roughly
           $3.2-3.5T. Add the corporate cut (~$700B) to approach the full score.
@@ -145,6 +146,62 @@ exercises:
       upper-middle-class homeowners in high-tax states. Politically, the tension
       between deficit reduction and the interests of blue-state Republicans explains
       why the SALT cap became one of TCJA's most contested provisions.
+
+  - id: tcja_ug_ex3
+    title: "Same Policy, Two Baselines"
+    type: open_analysis
+    complexity: undergraduate
+    prompt: >
+      A cost estimate always answers the question "compared with what?" The
+      $4.6 trillion figure in Exercise 1 compared extension with the law as it
+      stood before July 2025, under which most individual provisions were
+      scheduled to expire.
+
+      The July 2025 reconciliation law (P.L. 119-21) then made those provisions
+      permanent, so they are part of current law, and current law is what a
+      baseline projects. Measured against current law, keeping the individual
+      TCJA provisions in place changes nothing and costs $0.
+
+      1. Explain in your own words how the same policy can cost about $4.6
+         trillion against one baseline and $0 against another. Has the
+         government's budget outlook changed between the two statements?
+      2. Use the sliders to score the same average rate cut as in Exercise 1.
+         The calculator measures it against today's baseline. Is the number it
+         returns the cost of TCJA extension? Say what it is the cost of.
+      3. Suppose a lawmaker says that the extension "cost nothing" because it
+         is in the baseline. Write a short reply of about 150 words.
+    parameters:
+      - name: rate_change
+        label: "Average rate cut (decimal, negative = cut)"
+        min: -0.10
+        max: 0.00
+        step: 0.005
+        default: -0.037
+        unit: "decimal"
+      - name: affected_income_threshold
+        label: "Income threshold ($, set 0 for all filers)"
+        min: 0
+        max: 500000
+        step: 10000
+        default: 0
+        unit: "$"
+    hints:
+      - level: 1
+        text: >
+          A baseline is a projection of receipts and outlays if the law does not
+          change. When a law is enacted, its effects move into the baseline, so
+          the same provisions stop showing up as a cost in later estimates.
+      - level: 2
+        text: >
+          A rate cut scored today is a further cut on top of rates that are
+          already permanent. It is a new policy, not the extension.
+    validation:
+      method: none
+    expected_insight: >
+      The cost of a policy depends on the baseline it is measured against.
+      Extension cost about $4.6 trillion against pre-2025 law and costs $0
+      against current law, and the projected path of the debt is the same under
+      both statements. What changed is which path is called the baseline.
 
   - id: tcja_grad_ex1
     title: "Dynamic Scoring: Does TCJA Pay For Itself?"
