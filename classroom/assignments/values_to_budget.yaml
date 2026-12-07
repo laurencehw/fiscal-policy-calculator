@@ -38,9 +38,10 @@ exercises:
       language: no party, no politician. The panel shows five dials, a list of
       protected commitments, and the package those imply.
 
-      Work through all five philosophies (deficit-hawk, small-government,
-      growth-first, egalitarian, generational-steward) by editing the ?values=
-      slug in the URL. For each one, record:
+      Work through all five philosophies by opening each link:
+      /build?values=deficit-hawk, /build?values=small-government,
+      /build?values=growth-first, /build?values=egalitarian, and
+      /build?values=generational-steward. For each one, record:
       (a) how many policies it selects,
       (b) what share of its own deficit target it reaches,
       (c) the single largest policy in the package.
@@ -206,10 +207,12 @@ exercises:
          checklist reports these) and explain why summing it with what remains
          would have double-counted.
 
-      Then load a philosophy you disagree with (a different ?values= slug),
-      read its package, and write 300 words on the strongest version of its
-      case. The archetypes are written as steelmen precisely so this exercise
-      is possible.
+      Then open a philosophy you disagree with (/build?values=deficit-hawk,
+      /build?values=small-government, /build?values=growth-first,
+      /build?values=egalitarian or /build?values=generational-steward), read
+      its package, and write 300 words on the strongest version of its case.
+      The archetypes are written as steelmen precisely so this exercise is
+      possible.
     parameters:
       - name: residual_gap_pct
         label: "Residual gap left by your package (% of target)"

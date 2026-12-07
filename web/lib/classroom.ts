@@ -1,5 +1,6 @@
 // Classroom Mode: assignment types, answer formatting, request checks and the
 // student's saved progress. Pure functions, so the tests run without a browser.
+import { FOOTER_LINKS, NAV_ITEMS } from "./nav";
 
 export const LEVELS = ["undergraduate", "graduate", "advanced"] as const;
 export type Level = (typeof LEVELS)[number];
@@ -217,4 +218,53 @@ export function parseProgress(raw: string | null): Progress {
 
 export function completed(progress: Progress, exercises: ClassroomExercise[]): number {
   return exercises.filter((e) => progress.exercises[e.id]?.done).length;
+}
+
+/** Real top-level page routes on this site (read from nav.ts, verified against web/app/). */
+export const SITE_ROUTES: ReadonlySet<string> = new Set(
+  [...NAV_ITEMS, ...FOOTER_LINKS].map((item) => item.href.replace(/^\//, "")),
+);
+
+const BEFORE_PATH = /[\s([{"'`\u201c\u2018]/;
+const TRAILING_PUNCT = /[.,;:!?)\]}"'`\u201d\u2019]+$/;
+const PATH_TOKEN = /^\/([a-z0-9-]+)(?:[/?][A-Za-z0-9\-_/?=&%]*)?$/;
+
+/**
+ * Split classroom prose into plain parts and internal site-path parts.
+ * Links only tokens starting with "/" at a word start whose first path segment
+ * is a real top-level site route, without swallowing trailing punctuation or
+ * placeholders such as /build?values=<archetype_id>.
+ */
+export function splitSitePaths(text: string): Array<{ text: string; href?: string }> {
+  const parts: Array<{ text: string; href?: string }> = [];
+  let cursor = 0;
+  let i = 0;
+
+  while (i < text.length) {
+    if (text[i] !== "/" || (i > 0 && !BEFORE_PATH.test(text[i - 1]))) {
+      i += 1;
+      continue;
+    }
+
+    let end = i + 1;
+    while (end < text.length && !/\s/.test(text[end])) {
+      end += 1;
+    }
+
+    const candidate = text.slice(i, end).replace(TRAILING_PUNCT, "");
+    const match = PATH_TOKEN.exec(candidate);
+    if (match && SITE_ROUTES.has(match[1])) {
+      if (i > cursor) parts.push({ text: text.slice(cursor, i) });
+      parts.push({ text: candidate, href: candidate });
+      cursor = i + candidate.length;
+      i = cursor;
+    } else {
+      i += 1;
+    }
+  }
+
+  if (cursor < text.length) {
+    parts.push({ text: text.slice(cursor) });
+  }
+  return parts.length ? parts : [{ text }];
 }
