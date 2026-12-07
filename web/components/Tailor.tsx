@@ -2,6 +2,7 @@
 // Tailor: describe a rate change, score it on the engine, share the link.
 import { useEffect, useRef, useState } from "react";
 import { EstimateTag } from "@/components/EstimateTag";
+import { ScaleCheck } from "@/components/budget/ScaleCheck";
 import { ResultSections } from "@/components/ResultSections";
 import { Checked, YearTable } from "@/components/ScoreParts";
 import { yearRows } from "@/lib/scoreparts";
@@ -27,6 +28,7 @@ import {
   toQuery,
   type TailorInput,
 } from "@/lib/tailor";
+import { TAILOR_NODE_MAP, type ScaleCheckReference } from "@/lib/scaleCheck";
 import type { Credibility, ScoreResult, Views } from "@/lib/types";
 
 /** A preset Tailor can reproduce, with its page's published-score record. */
@@ -69,9 +71,11 @@ type State = { status: "idle" } | { status: "scoring" } | { status: "done"; resu
 export function Tailor({
   scoresDate = "",
   presetMatches = {},
+  scaleCheckRef = null,
 }: {
   scoresDate?: string;
   presetMatches?: Record<string, PresetMatch>;
+  scaleCheckRef?: ScaleCheckReference | null;
 }) {
   const [input, setInput] = useState<TailorInput>(DEFAULT_INPUT);
   const [state, setState] = useState<State>({ status: "idle" });
@@ -379,7 +383,15 @@ export function Tailor({
           </div>
         ) : null}
         {state.status === "error" ? <p className="note warn">{state.message}</p> : null}
-        {state.status === "done" ? <Result result={state.result} input={state.input} scoresDate={scoresDate} presetMatches={presetMatches} /> : null}
+        {state.status === "done" ? (
+          <Result
+            result={state.result}
+            input={state.input}
+            scoresDate={scoresDate}
+            presetMatches={presetMatches}
+            scaleCheckRef={scaleCheckRef}
+          />
+        ) : null}
       </div>
       {state.status === "done" ? (
         <div aria-live="polite">
@@ -404,11 +416,13 @@ function Result({
   input,
   scoresDate,
   presetMatches,
+  scaleCheckRef,
 }: {
   result: ScoreResult;
   input: TailorInput;
   scoresDate: string;
   presetMatches: Record<string, PresetMatch>;
+  scaleCheckRef: ScaleCheckReference | null;
 }) {
   const headline = result.ten_year_deficit_impact;
   // The same policy as a preset, scored to the same figure: show that preset's published score.
@@ -443,6 +457,11 @@ function Result({
           <span className="q">{result.dynamic_model ?? result.error_message ?? ""}</span>
         </div>
       </div>
+      <ScaleCheck
+        tenYearBillions={headline}
+        reference={scaleCheckRef}
+        target={TAILOR_NODE_MAP[input.kind]}
+      />
       {match ? (
         <p className="note">
           This is the same policy as the <a href={`/explore/${match.id}`}>{match.name}</a> preset, so its published score

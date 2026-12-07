@@ -18,6 +18,7 @@ import { PACKAGE_EXCLUSION, packageCsv, packageSvg } from "@/lib/packageExport";
 import { calculatorTotal, interactionNotes, tierSentence, type PackageJoint } from "@/lib/packageJoint";
 import { copyText, renderPng, saveBlob } from "@/lib/pngdraw";
 import { citation, longDate, withVersion } from "@/lib/share";
+import type { ScaleCheckReference } from "@/lib/scaleCheck";
 
 export function PackageBuilder({
   rows,
@@ -30,6 +31,7 @@ export function PackageBuilder({
   budgetWindow = "",
   scoresDate = "",
   site = "",
+  scaleCheckRef = null,
 }: {
   rows: BuildRow[];
   /** The calculator's ten-year conventional score by build id, where it scores the policy. */
@@ -47,6 +49,8 @@ export function PackageBuilder({
   scoresDate?: string;
   /** The site origin, for the citation and the exports. */
   site?: string;
+  /** Small reference-year budget benchmarks for the inline scale check. */
+  scaleCheckRef?: ScaleCheckReference | null;
 }) {
   const [selected, setSelected] = useState<string[]>([]);
   const [philosophy, setPhilosophy] = useState<ValuesArchetype | null>(null);
@@ -298,6 +302,7 @@ export function PackageBuilder({
         secondTotal={secondTotal}
         calculatorCovers={Boolean(calc) && calc!.excluded.length === 0}
         interactions={notes}
+        scaleCheckRef={scaleCheckRef}
       />
     </div>
     {selected.length ? (

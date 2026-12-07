@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Tailor } from "@/components/Tailor";
 import { StaleLink } from "@/components/StaleLink";
-import { manifest, preset, presets } from "@/lib/data";
+import { budgetAnatomy, manifest, preset, presets } from "@/lib/data";
+import { extractScaleCheckReference, TAILOR_TARGET_NODE_IDS } from "@/lib/scaleCheck";
 import { TAILOR_SHAPES } from "@/lib/adjust";
 import { estimateIdentity } from "@/lib/identity";
 import { presetDisplayName } from "@/lib/format";
@@ -18,6 +19,7 @@ export const metadata: Metadata = pageMeta({
 
 export default function TailorPage() {
   const scoresDate = versionRef(manifest().scores_date, manifest().scores_fingerprint);
+  const scaleCheckRef = extractScaleCheckReference(budgetAnatomy(), TAILOR_TARGET_NODE_IDS);
   // The presets Tailor can reproduce, with what their pages say about the published score.
   const index = presets();
   const matches: Record<string, PresetMatch> = {};
@@ -51,7 +53,7 @@ export default function TailorPage() {
         <StaleLink scoresDate={scoresDate} />
       </header>
       <Suspense>
-        <Tailor scoresDate={scoresDate} presetMatches={matches} />
+        <Tailor scoresDate={scoresDate} presetMatches={matches} scaleCheckRef={scaleCheckRef} />
       </Suspense>
     </div>
   );

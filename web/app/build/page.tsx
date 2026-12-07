@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { versionRef } from "@/lib/share";
 import { PackageBuilder } from "@/components/PackageBuilder";
-import { buildCatalog, manifest, packageJoint, preset, valuesArchetypes } from "@/lib/data";
+import { budgetAnatomy, buildCatalog, manifest, packageJoint, preset, valuesArchetypes } from "@/lib/data";
+import { extractScaleCheckReference } from "@/lib/scaleCheck";
 import { ARCHIVED_AREA } from "@/lib/lawStatus";
 import { againstPre2025Law, estimateIdentity, type EstimateIdentity } from "@/lib/identity";
 import { siteUrl } from "@/lib/site";
@@ -27,6 +28,7 @@ export default function Build() {
   const tiers: Record<string, string> = {};
   const identities: Record<string, { published: EstimateIdentity; model: EstimateIdentity | null }> = {};
   const frame = manifest();
+  const scaleCheckRef = extractScaleCheckReference(budgetAnatomy(), []);
   const site = {
     budget_window: frame.budget_windows[0] ?? "",
     baseline_vintage: frame.baseline_vintages[0] ?? "",
@@ -72,6 +74,7 @@ export default function Build() {
         archetypes={valuesArchetypes()}
         scoresDate={versionRef(frame.scores_date, frame.scores_fingerprint)}
         site={siteUrl()}
+        scaleCheckRef={scaleCheckRef}
       />
     </div>
   );

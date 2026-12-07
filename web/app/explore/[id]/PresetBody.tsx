@@ -4,7 +4,10 @@ import { ChartActions } from "@/components/ChartActions";
 import { BaselineChart } from "@/components/BaselineChart";
 import { HouseStrip } from "@/components/HouseStrip";
 import { YearChart } from "@/components/YearChart";
-import { baseline, buildCatalog, manifest, parameters, preset, presets, publishedEstimates, views } from "@/lib/data";
+import { baseline, budgetAnatomy, buildCatalog, manifest, parameters, preset, presets, publishedEstimates, views } from "@/lib/data";
+import { PRESET_NODE_MAP } from "@/lib/anatomy";
+import { extractScaleCheckReference } from "@/lib/scaleCheck";
+import { ScaleCheck } from "@/components/budget/ScaleCheck";
 import { calculatorLawVintage } from "@/lib/houses";
 import { gdpShareLine, shareOfGdp } from "@/lib/baseline";
 import { buildPriceNote } from "@/lib/explore";
@@ -89,6 +92,11 @@ export async function PresetBody({ id }: { id: string }) {
     views: Boolean(v),
     limitations: Boolean(c.credibility?.limitations.length),
   });
+  const scaleTarget = PRESET_NODE_MAP[id] ?? "several";
+  const scaleCheckRef = extractScaleCheckReference(
+    budgetAnatomy(),
+    scaleTarget === "several" ? [] : [scaleTarget],
+  );
   return (
     <div className="work">
       <header>
@@ -153,6 +161,14 @@ export async function PresetBody({ id }: { id: string }) {
           )}
         </div>
       </div>
+
+      <ScaleCheck
+        tenYearBillions={headline}
+        reference={scaleCheckRef}
+        target={scaleTarget}
+        presetId={id}
+        showLink={false}
+      />
 
       <nav className="actions" aria-label="Proposal">
         {buildRow ? <a href={`/build?add=${id}`}>Add to package</a> : null}

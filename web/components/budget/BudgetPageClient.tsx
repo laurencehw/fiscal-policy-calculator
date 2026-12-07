@@ -166,17 +166,17 @@ export function BudgetPageClient({
           <div className="seg" role="group" aria-label="Units">
             <button
               type="button"
-              aria-pressed={sankeyUnit === "dollars"}
-              onClick={() => selectUnit("dollars", "sankey", sankeyUnit)}
-            >
-              Dollars
-            </button>
-            <button
-              type="button"
               aria-pressed={sankeyUnit === "pct_gdp"}
               onClick={() => selectUnit("pct_gdp", "sankey", sankeyUnit)}
             >
               Percent of GDP
+            </button>
+            <button
+              type="button"
+              aria-pressed={sankeyUnit === "dollars"}
+              onClick={() => selectUnit("dollars", "sankey", sankeyUnit)}
+            >
+              Dollars
             </button>
           </div>
         </div>

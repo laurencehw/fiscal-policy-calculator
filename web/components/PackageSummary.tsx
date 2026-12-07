@@ -5,9 +5,11 @@
 // and the remaining gap stay in view and the policy list opens on demand.
 import { forwardRef, useState } from "react";
 import { EstimateTag } from "@/components/EstimateTag";
+import { ScaleCheck } from "@/components/budget/ScaleCheck";
 import { money, shortLabel } from "@/lib/format";
 import type { EstimateIdentity } from "@/lib/identity";
 import { contributions, towardTarget } from "@/lib/package";
+import type { ScaleCheckReference } from "@/lib/scaleCheck";
 import type { BuildRow } from "@/lib/types";
 
 export type SummaryTarget = { name: string; gapBillions: number; pctGdp: number };
@@ -40,6 +42,8 @@ type Props = {
   calculatorCovers?: boolean;
   /** How the ticked policies interact, one sentence per finding; empty under two policies. */
   interactions?: string[];
+  /** Small reference-year budget benchmarks for the inline scale check. */
+  scaleCheckRef?: ScaleCheckReference | null;
 };
 
 export const PackageSummary = forwardRef<HTMLParagraphElement, Props>(function PackageSummary(
@@ -56,6 +60,7 @@ export const PackageSummary = forwardRef<HTMLParagraphElement, Props>(function P
     secondTotal,
     calculatorCovers = false,
     interactions = [],
+    scaleCheckRef = null,
   },
   noticeRef,
 ) {
@@ -63,6 +68,7 @@ export const PackageSummary = forwardRef<HTMLParagraphElement, Props>(function P
   const { rows: list, scale } = contributions(rows, selected);
   const progress = target ? towardTarget(sum, target.gapBillions) : null;
   const leads = calculatorLeads(secondTotal, calculatorCovers);
+  const headlineTotal = leads && secondTotal ? secondTotal.value : sum;
   return (
     <aside className={`buildtotal summary${open ? " open" : ""}`} aria-label="Your package" id="your-package" tabIndex={-1}>
       <div className="summarynotice" aria-live="polite">
@@ -122,6 +128,14 @@ export const PackageSummary = forwardRef<HTMLParagraphElement, Props>(function P
         ) : null}
           </>
         )}
+        {selected.length > 0 ? (
+          <ScaleCheck
+            tenYearBillions={headlineTotal}
+            reference={scaleCheckRef}
+            target={null}
+            compact
+          />
+        ) : null}
         {interactions.map((n) => (
           <p className="note exclusion summarynote" key={n}>
             {n}

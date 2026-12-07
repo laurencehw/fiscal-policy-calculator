@@ -897,7 +897,7 @@ table.sheet th.waterfall-rowhead { font-variant-caps: normal; letter-spacing: no
 .ribbons-axis { font-family: var(--data); font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
 .ribbons-axis-mobile { font-family: var(--data); font-size: 10px; fill: var(--muted); font-variant-numeric: tabular-nums; }
 .ribbons-projlabel { font-family: var(--label); font-size: 11px; font-weight: 500; fill: var(--accent); }
-.ribbons-endyear { font-family: var(--label); font-size: 11px; font-variant-caps: all-small-caps; letter-spacing: 0.04em; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.ribbons-endyear { font-family: var(--label); font-size: 12px; font-weight: 600; fill: var(--muted); font-variant-numeric: tabular-nums; }
 .ribbons-label-name { font-family: var(--label); font-size: 12px; font-weight: 500; fill: var(--ink); }
 .ribbons-label-total { font-family: var(--label); font-size: 12px; font-weight: 600; fill: var(--ink); }
 .ribbons-label-val { font-family: var(--data); font-size: 11.5px; fill: var(--muted); font-variant-numeric: tabular-nums; }
@@ -922,4 +922,26 @@ table.sheet th.waterfall-rowhead { font-variant-caps: normal; letter-spacing: no
   .budget-sliderwrap { grid-column: 1 / -1; order: -1; }
   .budget-step { justify-content: center; width: 100%; }
   .budget-ticks span:nth-child(2) { display: none; }
+}
+/* Budget anatomy PR 4: inline scale check under headline ten-year scores. */
+.scale-check { display: grid; gap: 6px; padding: 10px 0 4px; border-top: 1px solid var(--rule); max-width: 70ch; min-width: 0; }
+.scale-check.compact { padding: 8px 0 2px; margin-top: 4px; gap: 5px; max-width: none; }
+.scale-check-text { margin: 0; font-family: var(--body); font-size: 15px; line-height: 1.45; color: var(--ink); }
+.scale-check.compact .scale-check-text { font-size: 13.5px; line-height: 1.4; }
+.scale-check-bar { position: relative; height: 14px; width: 100%; min-width: 0; }
+.scale-check-rail { position: absolute; left: 0; right: 0; top: 5px; height: 4px; background: var(--grid); }
+.scale-check-fill { position: absolute; left: 0; top: 5px; height: 4px; min-width: 2px; }
+.scale-check-fill.adds { background: var(--adds); }
+.scale-check-fill.reduces { background: var(--reduces); }
+.scale-check-fill.neutral { background: var(--muted); }
+.scale-check-tick { position: absolute; top: 1px; height: 12px; width: 1.5px; background: var(--muted); transform: translateX(-50%); }
+.scale-check-tick.net_interest { background: var(--ink); }
+.scale-check-tick.edge-start { transform: translateX(0); }
+.scale-check-tick.edge-end { transform: translateX(-100%); }
+.scale-check-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 14px; font-family: var(--label); font-size: 12px; line-height: 1.4; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 0; }
+.scale-check-ticks { min-width: 0; overflow-wrap: break-word; }
+.scale-check-link { font-family: var(--label); font-size: 13px; color: var(--accent); white-space: nowrap; }
+.scale-check.compact .scale-check-link { font-size: 12.5px; }
+@media (max-width: 720px) {
+  .scale-check-link { display: inline-flex; align-items: center; min-height: 44px; }
 }
