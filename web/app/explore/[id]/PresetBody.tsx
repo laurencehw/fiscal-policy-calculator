@@ -4,7 +4,8 @@ import { ChartActions } from "@/components/ChartActions";
 import { BaselineChart } from "@/components/BaselineChart";
 import { HouseStrip } from "@/components/HouseStrip";
 import { YearChart } from "@/components/YearChart";
-import { baseline, buildCatalog, houseStrip, manifest, parameters, preset, presets, views } from "@/lib/data";
+import { baseline, buildCatalog, manifest, parameters, preset, presets, publishedEstimates, views } from "@/lib/data";
+import { calculatorLawVintage } from "@/lib/houses";
 import { buildPriceNote } from "@/lib/explore";
 import { ResultSections } from "@/components/ResultSections";
 import { EstimateTag } from "@/components/EstimateTag";
@@ -36,7 +37,8 @@ export async function PresetBody({ id }: { id: string }) {
   const headline = c.ten_year_deficit_impact;
   const dyn = d.dynamic_adjusted_impact;
   const v = views(id);
-  const strip = houseStrip(id);
+  const estimates = publishedEstimates(id);
+  const showEstimates = Boolean(estimates && estimates.estimates.length >= 2);
   const allParameters = file.derivation ? parameters() : [];
   const scoresDate = versionRef(manifest().scores_date, manifest().scores_fingerprint);
   const status = info?.status ?? null;
@@ -69,7 +71,7 @@ export async function PresetBody({ id }: { id: string }) {
   const dynNote = d.dynamic_model ?? d.error_message ?? "";
   const jumps = jumpLinks({
     working: Boolean(file.derivation),
-    otherEstimates: Boolean(strip),
+    otherEstimates: showEstimates,
     views: Boolean(v),
     limitations: Boolean(c.credibility?.limitations.length),
   });
@@ -188,7 +190,16 @@ export async function PresetBody({ id }: { id: string }) {
 
       <Working derivation={file.derivation} parameters={allParameters} />
 
-      {strip ? <HouseStrip strip={strip} id="other-estimates" /> : null}
+      {showEstimates && estimates ? (
+        <HouseStrip
+          estimates={estimates}
+          modelBillions={headline}
+          budgetWindow={c.budget_window}
+          tierKey={chkStage.tierKey}
+          lawVintage={calculatorLawVintage(status)}
+          id="other-estimates"
+        />
+      ) : null}
 
       <BaselineChart
         id="baseline"

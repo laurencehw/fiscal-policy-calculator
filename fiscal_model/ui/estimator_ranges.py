@@ -76,6 +76,7 @@ __all__ = [
     "EstimatorRange",
     "PerPointYield",
     "PublishedRange",
+    "calibration_for",
     "corporate_estimator_range",
     "corporate_per_point_record",
     "house_strip",
@@ -586,6 +587,13 @@ def _calibrated_to(estimator: str, policy: Any) -> bool:
 def _uses_corporate_credit_factor(policy: Any) -> bool:
     uses = getattr(policy, "uses_projected_base", None)
     return bool(callable(uses) and uses())
+
+
+def calibration_for(policy: Any) -> tuple[tuple[str, ...], str]:
+    """Return ``(house_names, note)`` when the calculator is calibrated to houses for ``policy``."""
+    if _uses_corporate_credit_factor(policy):
+        return (_CORPORATE_CALIBRATION_HOUSES, _CORPORATE_CALIBRATION_NOTE)
+    return ((), "")
 
 
 #: Published scores of one reform by two or more houses, read off each

@@ -58,9 +58,10 @@ def _valid_record(
     status: str = "pending_check",
     published_date: str | None = "2024-05",
     deficit_effect_billions: float | None = -1000.0,
+    variant_label: str | None = None,
 ) -> dict[str, Any]:
     """Return a fresh, schema-valid PublishedEstimate dict in memory."""
-    return {
+    rec: dict[str, Any] = {
         "estimate_id": f"{preset_id}__{suffix}",
         "estimator": "cbo",
         "estimator_label": "CBO",
@@ -98,6 +99,9 @@ def _valid_record(
             "supersedes": None,
         },
     }
+    if variant_label is not None:
+        rec["variant_label"] = variant_label
+    return rec
 
 
 # ---------------------------------------------------------------------------
@@ -255,6 +259,29 @@ def _mutate_unknown_preset_id(ledger: dict[str, list[dict[str, Any]]]) -> None:
     ledger["not-a-real-preset"] = [rec]
 
 
+def _mutate_variant_label_too_long(ledger: dict[str, list[dict[str, Any]]]) -> None:
+    ledger["corporate-28pct"][0]["variant_label"] = "x" * 61
+
+
+def _mutate_variant_label_empty(ledger: dict[str, list[dict[str, Any]]]) -> None:
+    ledger["corporate-28pct"][0]["variant_label"] = "   "
+
+
+def _mutate_variant_label_missing_on_sibling(ledger: dict[str, list[dict[str, Any]]]) -> None:
+    sibling = _valid_record(preset_id="corporate-28pct", suffix="sample_2024_b")
+    ledger["corporate-28pct"].append(sibling)
+
+
+def _mutate_variant_label_duplicate_on_sibling(ledger: dict[str, list[dict[str, Any]]]) -> None:
+    ledger["corporate-28pct"][0]["variant_label"] = "Same scenario"
+    sibling = _valid_record(
+        preset_id="corporate-28pct",
+        suffix="sample_2024_b",
+        variant_label="Same scenario",
+    )
+    ledger["corporate-28pct"].append(sibling)
+
+
 @pytest.mark.parametrize(
     ("mutator", "expected_fragment"),
     [
@@ -275,6 +302,10 @@ def _mutate_unknown_preset_id(ledger: dict[str, list[dict[str, Any]]]) -> None:
         (_mutate_window_start_after_end, "exceeds end_year"),
         (_mutate_supersedes_unknown, "unknown estimate_id"),
         (_mutate_unknown_preset_id, "unknown preset_id"),
+        (_mutate_variant_label_too_long, "variant_label must be null or a 1 to 60"),
+        (_mutate_variant_label_empty, "variant_label must be null or a 1 to 60"),
+        (_mutate_variant_label_missing_on_sibling, "distinct non-empty variant_label"),
+        (_mutate_variant_label_duplicate_on_sibling, "duplicate variant_label"),
     ],
 )
 def test_ledger_problems_catches_each_violation(
@@ -415,6 +446,7 @@ def test_payload_filters_statuses_sorts_and_matches_manifest_convention() -> Non
                 status="verified_primary",
                 published_date=None,
                 deficit_effect_billions=-1000.0,
+                variant_label="Variant B",
             ),
             _valid_record(
                 preset_id="corporate-28pct",
@@ -422,6 +454,7 @@ def test_payload_filters_statuses_sorts_and_matches_manifest_convention() -> Non
                 status="verified_secondary",
                 published_date=None,
                 deficit_effect_billions=-1000.0,
+                variant_label="Variant A",
             ),
             _valid_record(
                 preset_id="corporate-28pct",
@@ -501,6 +534,20 @@ def test_committed_payload_contains_unrounded_treasury_fy2025_2034_and_sorts() -
     # Verify descending published_date sort across corporate-28pct.
     dates = [rec["published_date"] for rec in corp_28]
     assert dates == sorted(dates, reverse=True)
+
+
+def test_committed_payload_carries_pillar_two_variant_labels() -> None:
+    payload = published_estimates_payload()
+    by_id = {
+        rec["estimate_id"]: rec
+        for rec in payload["presets"]["pillar-two-adoption"]["estimates"]
+    }
+    assert by_id["pillar-two-adoption__jct_2023_06_scenario_4"]["variant_label"] == (
+        "Scenario 4: rest of the world does not enact"
+    )
+    assert by_id["pillar-two-adoption__jct_2023_06_scenario_2"]["variant_label"] == (
+        "Scenario 2: rest of the world enacts"
+    )
 
 
 def test_payload_raises_on_invalid_ledger() -> None:

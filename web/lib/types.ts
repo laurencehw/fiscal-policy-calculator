@@ -553,3 +553,79 @@ export type ErrataFile = {
   schema: string;
   entries: ErrataEntry[];
 };
+
+export type DivergenceReasonCode =
+  | "window"
+  | "baseline_vintage"
+  | "law_vintage"
+  | "scope_bundling"
+  | "behavioral_parameter"
+  | "dynamic_channel"
+  | "unit_convention";
+
+export type DivergenceReason = {
+  code: DivergenceReasonCode;
+  summary: string;
+  detail: string | null;
+};
+
+/** One published estimate from an outside organization (site_data/estimates.json). */
+export type PublishedEstimate = {
+  estimate_id: string;
+  estimator: string;
+  estimator_label: string;
+  publisher_label: string | null;
+  variant_label?: string | null;
+  document_title: string;
+  published_date: string | null;
+  window: {
+    label: string;
+    start_year: number;
+    end_year: number;
+    fiscal_years: boolean | null;
+  };
+  baseline_vintage: string | null;
+  law_vintage: "pre_pl119_21" | "current_law_pl119_21" | "extended_tcja_pre_2025" | "earlier_law";
+  scoring_basis: "static" | "conventional" | "dynamic" | "dynamic_with_interest";
+  deficit_effect_billions: number | null;
+  deficit_range_billions: { low: number; high: number } | null;
+  signed_convention: "positive_increases_deficit";
+  includes_debt_service: boolean | null;
+  policy_step: { metric: string; from: number; to: number } | null;
+  scope: string | null;
+  scope_notes: string | null;
+  is_scorecard_target: boolean;
+  divergence_reasons: DivergenceReason[];
+  provenance: {
+    url: string | null;
+    archive_url: string | null;
+    page_or_table: string | null;
+    verbatim_figure_text: string | null;
+    verification_status:
+      | "verified_primary"
+      | "verified_secondary"
+      | "carried_over"
+      | "pending_check"
+      | "superseded"
+      | "withdrawn";
+    verified_at: string | null;
+    verified_by: string | null;
+    carried_from: { file: string; match: Record<string, unknown> } | null;
+    repository_verified: string | null;
+    supersedes: string | null;
+  };
+};
+
+export type PresetEstimates = {
+  estimates: PublishedEstimate[];
+  calibration?: { estimators: string[]; estimate_ids?: string[]; note: string };
+};
+
+export type EstimatesFile = {
+  schema_version: number;
+  sign_convention: string;
+  units: string;
+  exported_statuses: string[];
+  reason_codes: { code: string; label: string }[];
+  presets: Record<string, PresetEstimates>;
+};

@@ -171,6 +171,60 @@ def estimator_strips_payload(model_billions_by_preset: dict[str, float]) -> dict
     return strips
 
 
+def estimates_payload() -> dict[str, Any]:
+    """Published estimates ledger plus per-preset model calibration metadata."""
+    import api
+    from fiscal_model.preset_ids import resolve_preset
+    from fiscal_model.published_estimates import ESTIMATORS, published_estimates_payload
+    from fiscal_model.ui.estimator_ranges import calibration_for
+
+    payload = published_estimates_payload()
+    for preset_id in sorted(payload["presets"]):
+        if preset_id not in STRIP_POLICY_IDS:
+            continue
+        label = resolve_preset(preset_id) or preset_id
+        policy, _use_real_data = api._build_preset_policy(label)
+        houses, note = calibration_for(policy)
+        if not houses:
+            continue
+        codes: list[str] = []
+        for house_name in houses:
+            matches = [
+                code
+                for code, est_label in ESTIMATORS.items()
+                if house_name in est_label
+            ]
+            if len(matches) != 1:
+                raise ValueError(
+                    f"calibration house {house_name!r} matched {len(matches)} "
+                    f"estimators in ESTIMATORS: {matches}"
+                )
+            codes.append(matches[0])
+        # The channel is calibrated to two specific scores, named by
+        # ``corporate.RATE_ONLY_CALIBRATION_SHARES`` as "<estimator>_fy<start>_<end>"
+        # and both of the 21% to 28% step. Only those records carry the tag: an
+        # organization's other editions, and its scores of other rate steps, do not.
+        from fiscal_model.corporate import RATE_ONLY_CALIBRATION_SHARES
+
+        estimate_ids = sorted(
+            record["estimate_id"]
+            for record in payload["presets"][preset_id]["estimates"]
+            if (
+                f"{record['estimator']}_fy{record['window']['start_year']}"
+                f"_{record['window']['end_year']}"
+            )
+            in RATE_ONLY_CALIBRATION_SHARES
+            and (record.get("policy_step") or {}).get("from") == 21.0
+            and (record.get("policy_step") or {}).get("to") == 28.0
+        )
+        payload["presets"][preset_id]["calibration"] = {
+            "estimators": sorted(codes),
+            "estimate_ids": estimate_ids,
+            "note": note,
+        }
+    return payload
+
+
 def _commented_csv(path: Path) -> list[dict[str, str]]:
     with path.open(encoding="utf-8") as handle:
         body = (line for line in handle if not line.startswith("#"))
@@ -915,13 +969,12 @@ def export(
     _write(out / "tracker" / "scored.json", tracker_scored, compact=True)
     values = values_payload()
     _write(out / "values.json", values)
-    from fiscal_model.published_estimates import published_estimates_payload
     from fiscal_model.result_views import states_view
 
     states = states_view()
     _write(out / "states.json", states)
     _write(out / "ranges.json", estimator_strips_payload(headlines))
-    _write(out / "estimates.json", published_estimates_payload())
+    _write(out / "estimates.json", estimates_payload())
     _write(out / "baseline.json", baseline_payload())
     social_security = social_security_payload()
     _write(out / "social-security.json", social_security, compact=True)

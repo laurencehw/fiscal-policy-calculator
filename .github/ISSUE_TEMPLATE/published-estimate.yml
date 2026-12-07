@@ -1,0 +1,64 @@
+name: Suggest a published score
+description: Suggest a newer or missing published fiscal estimate for a proposal on this site.
+title: "Published score: "
+body:
+  - type: input
+    id: proposal
+    attributes:
+      label: Proposal
+      description: The page URL or preset id (for example, corporate-28pct).
+    validations:
+      required: true
+  - type: input
+    id: organization
+    attributes:
+      label: Organization
+      description: The organization that produced the score (for example, CBO, JCT, Treasury OTA, PWBM, Tax Foundation).
+    validations:
+      required: true
+  - type: input
+    id: document_title
+    attributes:
+      label: Document title
+      description: Full title and publication date of the report or post.
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      description: URL of the organization's own publication or table.
+    validations:
+      required: false
+  - type: input
+    id: page_or_table
+    attributes:
+      label: Page or table
+      description: The table number, column, or page where the figure appears.
+    validations:
+      required: false
+  - type: input
+    id: figure
+    attributes:
+      label: Figure as printed
+      description: The ten-year figure as printed, including sign or whether it raises revenue or adds to the deficit.
+    validations:
+      required: true
+  - type: input
+    id: window
+    attributes:
+      label: Window
+      description: The budget or calendar window covered (for example, FY2026-2035).
+    validations:
+      required: true
+  - type: dropdown
+    id: basis
+    attributes:
+      label: Conventional or dynamic
+      options:
+        - Conventional
+        - Static
+        - Dynamic
+        - Dynamic, with debt service
+    validations:
+      required: true

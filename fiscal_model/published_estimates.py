@@ -114,6 +114,7 @@ _RECORD_KEYS: frozenset[str] = frozenset(
         "provenance",
     }
 )
+_OPTIONAL_RECORD_KEYS: frozenset[str] = frozenset({"variant_label"})
 _WINDOW_KEYS: frozenset[str] = frozenset(
     {"label", "start_year", "end_year", "fiscal_years"}
 )
@@ -141,6 +142,7 @@ _PUBLISHED_DATE_RE = re.compile(r"^\d{4}(-\d{2}(-\d{2})?)?$")
 _VERIFIED_AT_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _NUMBER_TOKEN_RE = re.compile(r"\d+(?:\.\d+)?")
 _MAX_REASON_SUMMARY_LEN = 180
+_MAX_VARIANT_LABEL_LEN = 60
 _CARRIED_OVER_TOL = 1e-9
 
 
@@ -263,10 +265,11 @@ def _check_keys(
     prefix: str,
     context: str,
     problems: list[str],
+    optional: frozenset[str] = frozenset(),
 ) -> None:
     keys = set(mapping.keys())
     missing = sorted(expected - keys)
-    extra = sorted(keys - expected)
+    extra = sorted(keys - (expected | optional))
     if missing:
         problems.append(f"{prefix}: {context} missing required keys: {', '.join(missing)}")
     if extra:
@@ -290,7 +293,7 @@ def _validate_record(
     est_label = raw_id if isinstance(raw_id, str) and raw_id else f"record[{index}]"
     prefix = f"{file_name}: {est_label}"
 
-    _check_keys(record, _RECORD_KEYS, prefix, "record", problems)
+    _check_keys(record, _RECORD_KEYS, prefix, "record", problems, optional=_OPTIONAL_RECORD_KEYS)
 
     valid_id: str | None = None
     if not isinstance(raw_id, str) or not _ESTIMATE_ID_RE.fullmatch(raw_id):
@@ -325,6 +328,16 @@ def _validate_record(
     publisher_label = record.get("publisher_label")
     if publisher_label is not None and not _is_nonempty_str(publisher_label):
         problems.append(f"{prefix}: publisher_label must be null or a non-empty string")
+
+    variant_label = record.get("variant_label")
+    if variant_label is not None and (
+        not _is_nonempty_str(variant_label)
+        or len(variant_label) > _MAX_VARIANT_LABEL_LEN
+    ):
+        problems.append(
+            f"{prefix}: variant_label must be null or a 1 to "
+            f"{_MAX_VARIANT_LABEL_LEN} character string"
+        )
 
     document_title = record.get("document_title")
     if not _is_nonempty_str(document_title):
@@ -633,6 +646,10 @@ def ledger_problems(
     for file_name, preset_id, estimates in entries:
         if preset_id not in known_presets:
             problems.append(f"{file_name}: <file>: unknown preset_id {preset_id!r}")
+        by_signature: dict[
+            tuple[str, str | None, str, str],
+            list[tuple[str, Any]],
+        ] = {}
         for idx, record in enumerate(estimates):
             valid_id, supersedes_ref = _validate_record(
                 file_name, preset_id, record, idx, seen_ids, problems
@@ -640,6 +657,43 @@ def ledger_problems(
             if supersedes_ref is not None:
                 est_label = valid_id or f"record[{idx}]"
                 supersedes_checks.append((file_name, est_label, supersedes_ref))
+            if isinstance(record, dict):
+                est_label = valid_id or f"record[{idx}]"
+                estimator = record.get("estimator")
+                pub_date = record.get("published_date")
+                basis = record.get("scoring_basis")
+                window = record.get("window")
+                win_label = window.get("label") if isinstance(window, dict) else None
+                if (
+                    isinstance(estimator, str)
+                    and (pub_date is None or isinstance(pub_date, str))
+                    and isinstance(basis, str)
+                    and isinstance(win_label, str)
+                ):
+                    sig = (estimator, pub_date, basis, win_label)
+                    by_signature.setdefault(sig, []).append(
+                        (est_label, record.get("variant_label"))
+                    )
+        for group in by_signature.values():
+            if len(group) < 2:
+                continue
+            seen_variants: dict[str, str] = {}
+            for est_label, raw_variant in group:
+                if not _is_nonempty_str(raw_variant):
+                    problems.append(
+                        f"{file_name}: {est_label}: records sharing estimator, "
+                        "published_date, scoring_basis and window.label must "
+                        "carry distinct non-empty variant_label values"
+                    )
+                else:
+                    norm_variant = raw_variant.strip()
+                    if norm_variant in seen_variants:
+                        problems.append(
+                            f"{file_name}: {est_label}: duplicate variant_label "
+                            f"{raw_variant!r} (already used by {seen_variants[norm_variant]})"
+                        )
+                    else:
+                        seen_variants[norm_variant] = est_label
 
     for file_name, est_label, target_id in supersedes_checks:
         if target_id == est_label:

@@ -75,6 +75,11 @@
           "type": ["string", "null"],
           "minLength": 1
         },
+        "variant_label": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "maxLength": 60
+        },
         "document_title": {
           "type": "string",
           "minLength": 1

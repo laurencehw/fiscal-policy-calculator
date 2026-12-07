@@ -23,6 +23,12 @@ Every figure in the ledger is stored exactly as published, in billions of nomina
 
 A record belongs to the organization that produced the figure. When one organization's table sets its own score beside two others, that is three records, and the two it quotes carry its name in `publisher_label` and say "as tabulated" in `scope_notes`. A range record is only for a range that one estimator published itself. A spread between organizations is never stored as one organization's range.
 
+## Variants and calibration
+
+When one organization publishes two scenarios under the same date, scoring basis, and window (such as JCT's two Pillar Two scenarios), each record must carry a distinct `variant_label` of 1 to 60 characters so the page can tell them apart.
+When `scripts/export_static.py` writes `site_data/estimates.json`, it adds a preset-level `calibration` block wherever one of the calculator's channels is calibrated to published scores: `estimators` (the organizations), `estimate_ids` (the particular records it was calibrated to, which are the only ones the page tags "calibrated to") and `note`.
+Presets with no such calibration carry no `calibration` key, and no published figure in the ledger is modified by export.
+
 ## How to add a record
 
 1. Edit the preset's YAML file in `fiscal_model/data_files/published_estimates/<preset_id>.yaml` and add the new record with `provenance.verification_status: pending_check`.
