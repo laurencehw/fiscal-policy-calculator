@@ -11,6 +11,9 @@ import { chromium } from "playwright";
 const BASE = (process.argv[2] ?? "http://localhost:3000").replace(/\/$/, "");
 const OUT = process.argv[3] ?? "layout-shots";
 
+// Oldest snapshot in site_data/snapshots containing corporate-28pct (hard-coded).
+const FROZEN_PRESET_ROUTE = "/explore/corporate-28pct?v=2026-11-05-3fe9d5533318";
+
 export const PAGES = [
   "/",
   "/?vs=medicare-surcharge-2pp",
@@ -18,6 +21,7 @@ export const PAGES = [
   "/explore?show=reduces&sort=size",
   "/explore/tcja-full-extension",
   "/explore/corporate-28pct",
+  FROZEN_PRESET_ROUTE,
   "/explore/corporate-15pct",
   "/compare",
   "/compare?ids=corporate-28pct,corporate-15pct",
@@ -195,7 +199,8 @@ async function checkPage(browser, route, viewport) {
     const notice = await page.evaluate(() => document.querySelector(".stalelink")?.textContent ?? "");
     if (!/recomputed/.test(notice)) problems.push("an old link does not say the figures were recomputed");
   }
-  if (route.startsWith("/explore/") || route.startsWith("/compare?ids=")) {
+  // Frozen replay pages render plain cite links in #cite rather than the interactive CiteBlock (.cite .citetext).
+  if ((route.startsWith("/explore/") && route !== FROZEN_PRESET_ROUTE) || route.startsWith("/compare?ids=")) {
     const cite = await page.evaluate(() => document.querySelector(".cite .citetext")?.textContent ?? "");
     if (!/v=\d{4}-\d{2}-\d{2}/.test(cite)) problems.push("citation has no v= link");
   }

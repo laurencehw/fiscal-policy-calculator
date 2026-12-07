@@ -36,7 +36,7 @@ export type YearRow = {
   dynamic: number | null;
 };
 
-export function yearRows(c: ScoreResult, d: ScoreResult): YearRow[] {
+export function yearRows(c: Pick<ScoreResult, "year_by_year">, d: Pick<ScoreResult, "year_by_year">): YearRow[] {
   return c.year_by_year.map((row, i) => {
     const dyn = d.year_by_year[i];
     // The engine books the offset with the sign of the static effect it erodes,

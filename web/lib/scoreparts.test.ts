@@ -310,7 +310,7 @@ test("jumpLinks lists rendered sections in reading order and omits absent ones",
 });
 
 test("preset page renders sections in reading order", () => {
-  const pagePath = path.join(fileURLToPath(new URL("..", import.meta.url)), "app", "explore", "[id]", "page.tsx");
+  const pagePath = path.join(fileURLToPath(new URL("..", import.meta.url)), "app", "explore", "[id]", "PresetBody.tsx");
   const source = readFileSync(pagePath, "utf8");
   const markers = [
     "<Checked",
@@ -326,7 +326,7 @@ test("preset page renders sections in reading order", () => {
   let prev = -1;
   for (const marker of markers) {
     const pos = source.indexOf(marker);
-    assert.ok(pos > -1, `missing ${marker} in explore/[id]/page.tsx`);
+    assert.ok(pos > -1, `missing ${marker} in explore/[id]/PresetBody.tsx`);
     assert.ok(pos > prev, `${marker} appeared before the preceding section`);
     prev = pos;
   }

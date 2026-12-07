@@ -3,7 +3,7 @@ import Link from "next/link";
 import { EstimateTag } from "@/components/EstimateTag";
 import { money } from "@/lib/format";
 import type { EstimateIdentity } from "@/lib/identity";
-import { bandLine, checkedExtraNote, checkedSentence, hasOther, yearRows } from "@/lib/scoreparts";
+import { bandLine, checkedExtraNote, checkedSentence, hasOther, yearRows, type YearRow } from "@/lib/scoreparts";
 import type { Credibility, ScoreResult } from "@/lib/types";
 
 export function Checked({
@@ -43,11 +43,10 @@ export function Checked({
 }
 
 /**
- * One row per fiscal year: the conventional path from ``c``, the dynamic columns from ``d``.
+ * One row per fiscal year from prepared rows.
  * Every column after Revenue is in the deficit convention, so conventional + macro + debt service = dynamic.
  */
-export function YearTable({ c, d }: { c: ScoreResult; d: ScoreResult }) {
-  const rows = yearRows(c, d);
+export function YearRowsTable({ rows }: { rows: YearRow[] }) {
   const other = hasOther(rows);
   const deficitCols = other ? 5 : 4;
   return (
@@ -106,4 +105,12 @@ export function YearTable({ c, d }: { c: ScoreResult; d: ScoreResult }) {
       </p>
     </div>
   );
+}
+
+/**
+ * One row per fiscal year: the conventional path from ``c``, the dynamic columns from ``d``.
+ * Every column after Revenue is in the deficit convention, so conventional + macro + debt service = dynamic.
+ */
+export function YearTable({ c, d }: { c: ScoreResult; d: ScoreResult }) {
+  return <YearRowsTable rows={yearRows(c, d)} />;
 }

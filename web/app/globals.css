@@ -200,6 +200,9 @@ div.cite { justify-items: start; }
 div.cite .citeactions { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; }
 div.cite .citeactions > button { font-family: var(--label); font-size: 12px; background: none; border: 0; padding: 0; color: var(--muted); cursor: pointer; text-decoration: underline; }
 .stalelink { border-left: 3px solid var(--warn); padding-left: 10px; color: var(--ink); }
+.frozenbanner { border-left: 3px solid var(--accent); padding-left: 10px; color: var(--ink); }
+section#cite p { overflow-wrap: anywhere; }
+.frozenbanner .stagelinks { margin-top: 6px; }
 .packageexports { border-top: 1px solid var(--ink); padding-top: 14px; display: grid; gap: 10px; margin-top: 32px; }
 .packageexports h2 { margin: 0; }
 .changes { border-top: 1px solid var(--ink); padding-top: 12px; display: grid; gap: 8px; }
