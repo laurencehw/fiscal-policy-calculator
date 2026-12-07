@@ -21,8 +21,11 @@ once a night, and written as JSON under ``site_data/``:
   score is measured against law before P.L. 119-21. Such a status also carries
   ``current_law`` (``fiscal_model.current_law_view``): what the preset scores on
   the site's own current-law baseline.
-- ``presets/<id>.json``: one preset, ``{"conventional": …, "dynamic": …}``,
-  each the API's ``/score/preset`` answer for that id.
+- ``presets/<id>.json``: one preset,
+  ``{"id": …, "conventional": …, "dynamic": …, "derivation": …}``, where
+  ``conventional`` and ``dynamic`` are the API's ``/score/preset`` answers for
+  that id and ``derivation`` is the step-by-step arithmetic block
+  (``fiscal_model.derivation.derivation_payload``).
 - ``package-joint.json``: Build's interaction channels and the microsim's
   measured overlap shares, for the one-window calculator total (bet 4).
 - ``build-catalog.json``: the Build page's checkable rows, in catalog order,
@@ -235,15 +238,22 @@ def score_preset_payload(preset_id: str, *, dynamic: bool) -> dict[str, Any]:
     return response.model_dump(mode="json")
 
 
-def preset_views_payload(preset_id: str, comparison_models: dict[bool, Any] | None = None) -> dict[str, Any]:
+def preset_views_payload(
+    preset_id: str,
+    comparison_models: dict[bool, Any] | None = None,
+    *,
+    policy: Any = None,
+    use_real_data: bool | None = None,
+) -> dict[str, Any]:
     """Who pays, economic effects and other models for ``preset_id``, scored as ``/score/preset`` scores it."""
     import api
     from fiscal_model.models.comparison import build_default_comparison_models
     from fiscal_model.preset_ids import resolve_preset
     from fiscal_model.result_views import distribution_view, economic_view, models_view
 
-    label = resolve_preset(preset_id) or preset_id
-    policy, use_real_data = api._build_preset_policy(label)
+    if policy is None or use_real_data is None:
+        label = resolve_preset(preset_id) or preset_id
+        policy, use_real_data = api._build_preset_policy(label)
     scorer = api.FiscalPolicyScorer(
         start_year=max(int(getattr(policy, "start_year", api.APP_DEFAULT_START_YEAR)), api.APP_DEFAULT_START_YEAR),
         use_real_data=use_real_data,
@@ -854,6 +864,9 @@ def export(
     index = preset_index_payload()
     _write(out / "presets" / "index.json", index)
 
+    from fiscal_model.derivation import derivation_payload
+    from fiscal_model.preset_ids import resolve_preset
+
     vintages: set[str] = set()
     comparison_models: dict[bool, Any] = {}
     windows: set[str] = set()
@@ -862,6 +875,15 @@ def export(
     for preset in index["presets"]:
         conventional = score_preset_payload(preset["id"], dynamic=False)
         dynamic = score_preset_payload(preset["id"], dynamic=True)
+        label = resolve_preset(preset["id"]) or preset["id"]
+        policy, use_real_data = api._build_preset_policy(label)
+        derivation = derivation_payload(policy, conventional, dynamic)
+        views = preset_views_payload(
+            preset["id"],
+            comparison_models,
+            policy=policy,
+            use_real_data=use_real_data,
+        )
         if preset["id"] in STRIP_POLICY_IDS:
             headlines[preset["id"]] = float(conventional["ten_year_deficit_impact"])
         if conventional.get("ten_year_deficit_impact") is not None:
@@ -870,9 +892,14 @@ def export(
         windows.add(conventional["budget_window"])
         _write(
             out / "presets" / f"{preset['id']}.json",
-            {"id": preset["id"], "conventional": conventional, "dynamic": dynamic},
+            {
+                "id": preset["id"],
+                "conventional": conventional,
+                "dynamic": dynamic,
+                "derivation": derivation,
+            },
         )
-        _write(out / "views" / f"{preset['id']}.json", preset_views_payload(preset["id"], comparison_models))
+        _write(out / "views" / f"{preset['id']}.json", views)
 
     catalog = build_catalog_payload(conventional_scores)
     _write(out / "build-catalog.json", catalog)

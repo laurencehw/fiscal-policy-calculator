@@ -228,6 +228,14 @@ pre.codeblock code { font-size: 13px; white-space: pre; }
 .reading ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
 .checked { border-left: 2px solid var(--rule); padding-left: 12px; display: grid; gap: 6px; max-width: 70ch; }
 .checked p { margin: 0; }
+.workinglist { margin: 0; padding-left: 1.4em; display: grid; gap: 14px; max-width: 70ch; min-width: 0; }
+.workinglist > li { min-width: 0; }
+.workingstep { display: grid; gap: 4px; min-width: 0; }
+.workingstep h3 { font-family: var(--display); font-weight: 500; font-size: 18px; margin: 0; line-height: 1.25; }
+.workingeq { font-size: 14px; margin: 0; overflow-wrap: anywhere; }
+.workingdir { color: var(--muted); }
+.workingparams { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: var(--label); font-size: 13px; color: var(--muted); }
+.workingparams li { min-width: 0; overflow-wrap: anywhere; }
 
 /* Bill tracker. */
 .tablescroll { overflow-x: auto; margin-top: 12px; }

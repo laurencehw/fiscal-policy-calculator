@@ -4,11 +4,12 @@ import { ChartActions } from "@/components/ChartActions";
 import { BaselineChart } from "@/components/BaselineChart";
 import { HouseStrip } from "@/components/HouseStrip";
 import { YearChart } from "@/components/YearChart";
-import { baseline, buildCatalog, houseStrip, manifest, preset, presets, views } from "@/lib/data";
+import { baseline, buildCatalog, houseStrip, manifest, parameters, preset, presets, views } from "@/lib/data";
 import { buildPriceNote } from "@/lib/explore";
 import { ResultSections } from "@/components/ResultSections";
 import { EstimateTag } from "@/components/EstimateTag";
 import { Checked, YearTable } from "@/components/ScoreParts";
+import { Working } from "@/components/Working";
 import { yearRows } from "@/lib/scoreparts";
 import { direction, money, plainDescription, shortLabel } from "@/lib/format";
 import { adjustable, tailorHref } from "@/lib/adjust";
@@ -73,6 +74,7 @@ export default async function PresetPage({ params }: { params: Promise<{ id: str
   const dyn = d.dynamic_adjusted_impact;
   const v = views(id);
   const strip = houseStrip(id);
+  const allParameters = file.derivation ? parameters() : [];
   const info = presets().find((row) => row.id === id);
   const scoresDate = versionRef(manifest().scores_date, manifest().scores_fingerprint);
   const status = info?.status ?? null;
@@ -169,6 +171,8 @@ export default async function PresetPage({ params }: { params: Promise<{ id: str
           />
         </p>
       </section>
+
+      <Working derivation={file.derivation} parameters={allParameters} />
 
       {v ? (
         <ResultSections

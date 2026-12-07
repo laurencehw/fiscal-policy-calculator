@@ -57,7 +57,46 @@ export type ScoreResult = {
   error_message: string | null;
 };
 
-export type PresetFile = { id: string; conventional: ScoreResult; dynamic: ScoreResult };
+export type DerivationModule = "individual_income" | "capital_gains" | "corporate" | "tariffs" | "other";
+
+export type DerivationTotals = {
+  static_revenue: number;
+  behavioral_offset: number;
+  outlays: number | null;
+  conventional_deficit: number;
+  revenue_feedback: number | null;
+  debt_service: number | null;
+  dynamic_deficit: number | null;
+};
+
+export type DerivationYear = DerivationTotals & {
+  year: number;
+};
+
+export type DerivationBehavior = {
+  kind: "eti_rate_change";
+  elasticity: number;
+  elasticity_param: string;
+  weight: number;
+  weight_param: string | null;
+  share: number;
+};
+
+/** Step-by-step arithmetic derivation block written by fiscal_model/derivation.py. */
+export type Derivation = {
+  schema: string;
+  module: DerivationModule;
+  years: DerivationYear[];
+  totals: DerivationTotals;
+  checks: {
+    conventional_identity: boolean;
+    dynamic_identity: boolean;
+  };
+  behavior: DerivationBehavior | null;
+  parameters: string[];
+};
+
+export type PresetFile = { id: string; conventional: ScoreResult; dynamic: ScoreResult; derivation?: Derivation };
 
 /** A preset's curated legal status (fiscal_model/policy_status.py). */
 export type LawStatus = {
