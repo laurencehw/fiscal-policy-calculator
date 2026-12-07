@@ -50,6 +50,7 @@ from typing import Any
 import pandas as pd
 import plotly.graph_objects as go
 
+from fiscal_model import spending_options as _spending
 from fiscal_model.app_data import (
     ILLUSTRATIVE_GROUP_LABEL as ILLUSTRATIVE_AREA,
 )
@@ -127,7 +128,7 @@ SIGN_CONVENTION = (
 # look score-only (and, more damagingly, left both presets showing no official
 # score in the app). The labels were reconciled in the Phase E provenance
 # pass, so those two now resolve through the normal catalog path.
-_SCORE_ONLY_ENTRIES: dict[str, dict[str, str]] = {
+_SCORE_ONLY_ENTRIES: dict[str, dict[str, Any]] = {
     "📋 Eliminate Mortgage Deduction (-$368B)": {
         "build_id": "mortgage-deduction-eliminate",
         "area": "Tax Expenditures",
@@ -152,6 +153,13 @@ _SCORE_ONLY_ENTRIES: dict[str, dict[str, str]] = {
     "📋 Keep the Car-Loan Interest Deduction After 2028 ($66B)": {
         "build_id": "car-loan-interest-deduction-permanent",
         "area": "Tax Expenditures",
+    },
+    # Ten CBO spending options (pub. 60557). Score-only, with values tags
+    # asserted in fiscal_model/spending_options.py because the distribution
+    # engine has no outlay side.
+    **{
+        option.label: {"build_id": option.build_id, "area": _spending.AREA, "tags": option.tags}
+        for option in _spending.SPENDING_OPTIONS
     },
 }
 
@@ -186,6 +194,7 @@ _AREA_ORDER: tuple[str, ...] = (
     "Climate / energy",
     "Tax credits",
     "Healthcare",
+    "Spending (CBO options)",
     "Drug pricing",
     "Other",
     # H12: last, in whichever directional section its members land in.
@@ -296,7 +305,7 @@ def build_catalog(cbo_score_map: Mapping[str, Mapping[str, Any]]) -> dict[str, B
                 entry.get("exclusive_groups") or exclusive_groups_of(build_id)
             ),
             subsumes=tuple(entry.get("subsumes") or SUBSUMES.get(build_id, ())),
-            tags=dict(entry.get("tags") or {}),
+            tags=dict(entry.get("tags") or extra.get("tags") or {}),
             illustrative=is_illustrative(entry),
         )
     return catalog

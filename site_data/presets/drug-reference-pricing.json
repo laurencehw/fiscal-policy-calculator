@@ -134,7 +134,7 @@
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The drug-pricing module is an unfitted reconstruction. It misses the published scores it can be checked against by wide margins, so read its figures as illustrative.",
-        "The -$100B figure once shown as this policy's benchmark was withdrawn: it came from a RAND price index, not a budget score. Higher use of drugs whose prices fall is not modelled."
+        "The -$100B figure once shown as this policy's benchmark was withdrawn: it came from a RAND price index, not a budget score. Higher use of drugs whose prices fall is not modeled."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores a drug-pricing reform. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },
@@ -274,7 +274,7 @@
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The drug-pricing module is an unfitted reconstruction. It misses the published scores it can be checked against by wide margins, so read its figures as illustrative.",
-        "The -$100B figure once shown as this policy's benchmark was withdrawn: it came from a RAND price index, not a budget score. Higher use of drugs whose prices fall is not modelled."
+        "The -$100B figure once shown as this policy's benchmark was withdrawn: it came from a RAND price index, not a budget score. Higher use of drugs whose prices fall is not modeled."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores a drug-pricing reform. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },

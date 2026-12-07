@@ -101,6 +101,17 @@ EXPECTED_PRESET_IDS = (
     "overtime-deduction-permanent",
     "senior-deduction-permanent",
     "car-loan-interest-deduction-permanent",
+    # Ten CBO spending options (pub. 60557), score-only.
+    "medicare-part-b-premiums",
+    "medicare-advantage-benchmarks",
+    "social-security-retirement-age",
+    "chained-cpi-mandatory",
+    "va-disability-means-test",
+    "defense-budget-cut",
+    "international-affairs-funding",
+    "national-service-funding",
+    "nondefense-discretionary-cut",
+    "state-local-grants",
 )
 
 # Progressivity the app declines to assert. Listed explicitly so shrinking

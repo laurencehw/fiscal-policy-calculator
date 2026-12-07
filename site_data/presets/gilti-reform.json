@@ -133,7 +133,7 @@
       "own_row_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "GILTI is modelled as a rate change on one pool of foreign profits. The country-by-country rules, loss limits and foreign-tax-credit changes in Treasury's proposal are not represented, and Treasury's figure also covers anti-inversion provisions the calculator does not score."
+        "GILTI is modeled as a rate change on one pool of foreign profits. The country-by-country rules, loss limits and foreign-tax-credit changes in Treasury's proposal are not represented, and Treasury's figure also covers anti-inversion provisions the calculator does not score."
       ],
       "caption": "No out-of-sample band: the one pre-registered corporate row is a statutory rate change, not a GILTI, FDII or Pillar Two reform. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },
@@ -272,7 +272,7 @@
       "own_row_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "GILTI is modelled as a rate change on one pool of foreign profits. The country-by-country rules, loss limits and foreign-tax-credit changes in Treasury's proposal are not represented, and Treasury's figure also covers anti-inversion provisions the calculator does not score."
+        "GILTI is modeled as a rate change on one pool of foreign profits. The country-by-country rules, loss limits and foreign-tax-credit changes in Treasury's proposal are not represented, and Treasury's figure also covers anti-inversion provisions the calculator does not score."
       ],
       "caption": "No out-of-sample band: the one pre-registered corporate row is a statutory rate change, not a GILTI, FDII or Pillar Two reform. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },
