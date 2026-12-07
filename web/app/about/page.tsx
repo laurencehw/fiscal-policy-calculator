@@ -13,6 +13,8 @@ import {
 } from "@/lib/about";
 import { evidence, sealedBattery } from "@/lib/data";
 import { pageMeta } from "@/lib/meta";
+import { PEER_SCORERS, SCORERS_INTRO, scorersVerifiedOn } from "@/lib/scorers";
+import { longDate } from "@/lib/share";
 import { AUTHOR_URL, CONTACT_EMAIL, REPO_URL, siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
@@ -87,6 +89,31 @@ export default function About() {
           <Link href="/methods">Methods</Link> explains how scoring works, and the{" "}
           <Link href="/audit">benchmark audit</Link> gives the figures for each kind, the caveats on each tier, and
           every benchmark.
+        </p>
+      </section>
+
+      <section className="reading" aria-labelledby="other-scorers">
+        <h2 id="other-scorers">How this site relates to other scorers</h2>
+        <p>{SCORERS_INTRO}</p>
+        <dl className="scorers">
+          {PEER_SCORERS.map((scorer) => (
+            <div key={scorer.id}>
+              <dt>
+                <a href={scorer.url} rel="noopener">
+                  {scorer.name}
+                </a>
+              </dt>
+              <dd>
+                <p>{scorer.role}</p>
+                <p>{scorer.relation}</p>
+                <p>{scorer.goThere}</p>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p className="note">
+          I checked each description against the organization&apos;s own pages on {longDate(scorersVerifiedOn())}. If
+          one is out of date or unfair, please <Link href="/contact">tell me</Link>.
         </p>
       </section>
 

@@ -76,6 +76,10 @@ export default function Methods() {
           I build a score in three steps, following the conventions CBO and JCT use for their own. Below I set out
           each step and the parameters it rests on, and then turn to how far the results sit from published scores.
         </p>
+        <p className="note">
+          How this calculator relates to CBO, JCT and other scorers is{" "}
+          <Link href="/about#other-scorers">set out on About</Link>.
+        </p>
       </header>
 
       <section>
