@@ -83,13 +83,19 @@ def test_corporate_tax_is_scored_by_the_corporate_module():
     assert corporate["ten_year_deficit_impact"] < 0  # a rate rise cuts the deficit
 
 
-def test_corporate_tax_carries_the_corporate_class_band():
-    """The accuracy context is the corporate class's, not 'no band: neither'."""
+def test_corporate_tax_names_the_corporate_class_and_withholds_its_range():
+    """The accuracy context is the corporate class's, not 'no band: neither'.
+
+    The corporate rows are one reform design, so the band gate
+    (planning/lanes/NICHE_C_band_gate.md) withholds the range and says why.
+    """
     credibility = _score(policy_type="corporate_tax").json()["credibility"]
-    assert credibility["policy_class"] == "corporate"
-    assert credibility["uncertainty_low"] is not None
-    assert credibility["uncertainty_high"] is not None
-    assert credibility["n_tier1_rows"] > 0
+    assert credibility["band_eligible"] is False
+    assert credibility["no_band_reason_code"] == "too_few_designs"
+    assert credibility["withheld_class"] == "corporate"
+    assert credibility["withheld_class_rows"] > 0
+    assert credibility["uncertainty_low"] is None
+    assert credibility["uncertainty_high"] is None
 
 
 def test_corporate_tax_rejects_an_income_threshold():
