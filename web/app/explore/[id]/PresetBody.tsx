@@ -150,6 +150,7 @@ export async function PresetBody({ id }: { id: string }) {
         {buildRow ? <a href={`/build?add=${id}`}>Add to package</a> : null}
         <a href={`/compare?ids=${id}`}>Compare</a>
         {adjustable(id) ? <a href={tailorHref(id) ?? "/tailor"}>Adjust in Tailor</a> : null}
+        <a href={`/budget?preset=${id}`}>See it in the budget</a>
         <a href="#exports">Share</a>
         <a href="#cite">Cite</a>
       </nav>

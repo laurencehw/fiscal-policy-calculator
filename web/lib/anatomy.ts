@@ -1,0 +1,619 @@
+// Pure data structures and calculations for the Budget anatomy page (PR 1).
+// Components render what this module computes; no numbers are typed in copy.
+
+import { money, pct } from "./format";
+
+export type BudgetAnatomySourceFile = {
+  file: string;
+  repository: string;
+  commit: string;
+  source_path: string;
+  url: string;
+  sha256: string;
+  fetched: string;
+};
+
+export type BudgetAnatomyYear = {
+  year: number;
+  projected: boolean;
+  gdp: number;
+  revenue: {
+    individual_income: number;
+    payroll: number;
+    corporate_income: number;
+    customs: number;
+    other: number;
+    total: number;
+  };
+  offsetting_receipts: number;
+  mandatory: {
+    social_security: number;
+    medicare: number;
+    medicaid: number;
+    income_security: number;
+    veterans_and_federal_retirement: number;
+    other: number;
+    total_gross: number;
+  };
+  discretionary: {
+    defense: number;
+    nondefense: number;
+    total: number;
+  };
+  net_interest: number;
+  outlays_total: number;
+  deficit: number;
+  debt_held_by_public_end: number;
+  other_means_of_financing: number | null;
+};
+
+export type BudgetAnatomyFile = {
+  schema_version: number;
+  source: {
+    publisher: string;
+    vintage_label: string;
+    repository: string;
+    commit: string;
+    files: BudgetAnatomySourceFile[];
+    gdp_note: string;
+  };
+  first_year: number;
+  last_year: number;
+  first_projected_year: number;
+  years: BudgetAnatomyYear[];
+};
+
+export type BudgetUnit = "dollars" | "pct_gdp";
+
+export type TargetNodeId =
+  | "rev_individual_income"
+  | "rev_payroll"
+  | "rev_corporate_income"
+  | "rev_customs"
+  | "rev_other"
+  | "offsetting_receipts"
+  | "mand_social_security"
+  | "mand_medicare"
+  | "mand_medicaid"
+  | "mand_income_security"
+  | "mand_veterans_and_federal_retirement"
+  | "mand_other"
+  | "disc_defense"
+  | "disc_nondefense"
+  | "net_interest";
+
+export type BudgetNodeId = TargetNodeId | "borrowing" | "surplus" | "mand_other_repayments";
+
+export type PresetTarget = TargetNodeId | "several";
+
+export type BudgetGroupId = "mandatory" | "discretionary" | "net_interest" | "surplus";
+
+export const TARGET_NODE_IDS: readonly TargetNodeId[] = [
+  "rev_individual_income",
+  "rev_payroll",
+  "rev_corporate_income",
+  "rev_customs",
+  "rev_other",
+  "offsetting_receipts",
+  "mand_social_security",
+  "mand_medicare",
+  "mand_medicaid",
+  "mand_income_security",
+  "mand_veterans_and_federal_retirement",
+  "mand_other",
+  "disc_defense",
+  "disc_nondefense",
+  "net_interest",
+] as const;
+
+export const NODE_LABELS: Record<BudgetNodeId, string> = {
+  rev_individual_income: "Individual income",
+  rev_payroll: "Payroll",
+  rev_corporate_income: "Corporate income",
+  rev_customs: "Customs",
+  rev_other: "Other revenue",
+  offsetting_receipts: "Offsetting receipts",
+  mand_other_repayments: "Other mandatory (net repayments)",
+  borrowing: "Borrowing",
+  mand_social_security: "Social Security",
+  mand_medicare: "Medicare",
+  mand_medicaid: "Medicaid",
+  mand_income_security: "Income security",
+  mand_veterans_and_federal_retirement: "Veterans and federal retirement",
+  mand_other: "Other mandatory",
+  disc_defense: "Defense",
+  disc_nondefense: "Nondefense",
+  net_interest: "Net interest",
+  surplus: "Surplus (pays down debt)",
+};
+
+const NODE_OVERLAY_PHRASES: Record<TargetNodeId, string> = {
+  rev_individual_income: "individual income tax revenue",
+  rev_payroll: "payroll tax revenue",
+  rev_corporate_income: "corporate income tax revenue",
+  rev_customs: "customs revenue",
+  rev_other: "other revenue",
+  offsetting_receipts: "offsetting receipts",
+  mand_social_security: "Social Security spending",
+  mand_medicare: "Medicare spending",
+  mand_medicaid: "Medicaid spending",
+  mand_income_security: "income security spending",
+  mand_veterans_and_federal_retirement: "veterans and federal retirement spending",
+  mand_other: "other mandatory spending",
+  disc_defense: "defense spending",
+  disc_nondefense: "nondefense discretionary spending",
+  net_interest: "net interest spending",
+};
+
+const LEFT_TARGET_NODES: ReadonlySet<TargetNodeId> = new Set([
+  "rev_individual_income",
+  "rev_payroll",
+  "rev_corporate_income",
+  "rev_customs",
+  "rev_other",
+  "offsetting_receipts",
+]);
+
+/**
+ * Explicit map from every preset id in site_data/presets/index.json to the
+ * single Sankey node it changes, or "several" when a proposal changes more than
+ * one line of the budget (then the overlay shades Borrowing only).
+ */
+export const PRESET_NODE_MAP: Record<string, PresetTarget> = {
+  // TCJA and individual income
+  "tcja-full-extension": "several", // spans individual income revenue, refundable CTC outlays, and estate tax
+  "tcja-extension-no-salt-cap": "several", // spans individual income revenue, refundable CTC outlays, and estate tax
+  "tcja-rates-only": "rev_individual_income",
+  "top-rate-39-6": "rev_individual_income",
+  "millionaire-surtax-5pp": "rev_individual_income",
+  "middle-class-rate-cut-2pp": "rev_individual_income",
+  "across-the-board-rate-cut-5pp": "rev_individual_income",
+  "ultra-millionaire-surtax-3pp": "rev_individual_income",
+  "top-rate-45": "rev_individual_income",
+  "salt-cap-repeal": "rev_individual_income",
+  "salt-cap-40k-permanent": "rev_individual_income",
+  "step-up-basis-eliminate": "rev_individual_income",
+  "charitable-deduction-cap": "rev_individual_income",
+  "amt-extend-tcja-relief": "rev_individual_income",
+  "amt-repeal-individual": "rev_individual_income",
+  "niit-expand": "rev_individual_income",
+  "medicare-surcharge-2pp": "several", // applies to both wages (payroll) and investment income (individual income)
+  "cap-employer-health-exclusion": "several", // raises both individual income tax and payroll tax receipts
+
+  // Refundable child and earned income credits
+  "ctc-expansion-2021": "several", // splits between individual income tax receipts and refundable income security outlays
+  "ctc-extension": "several", // splits between individual income tax receipts and refundable income security outlays
+  "eitc-childless-expansion": "several", // splits between individual income tax receipts and refundable income security outlays
+
+  // Corporate and international
+  "corporate-28pct": "rev_corporate_income",
+  "corporate-15pct": "rev_corporate_income",
+  "amt-repeal-corporate": "rev_corporate_income",
+  "gilti-reform": "rev_corporate_income",
+  "fdii-repeal": "rev_corporate_income",
+  "pillar-two-adoption": "rev_corporate_income",
+  "international-package": "rev_corporate_income",
+
+  // Estate tax (booked in Other revenue alongside excise and miscellaneous)
+  "estate-extend-tcja": "rev_other",
+  "estate-exemption-3-5m": "rev_other",
+  "estate-repeal": "rev_other",
+
+  // Social Security payroll
+  "ss-cap-90pct": "rev_payroll",
+  "ss-donut-250k": "rev_payroll",
+  "ss-cap-eliminate": "rev_payroll",
+
+  // ACA marketplace premium tax credits
+  "aca-ptc-extend-enhanced": "several", // splits between refundable other mandatory health outlays and individual income tax
+  "aca-ptc-repeal": "several", // splits between refundable other mandatory health outlays and individual income tax
+
+  // IRS enforcement
+  "irs-enforcement-ira": "several", // raises collections across multiple tax lines and adds enforcement spending
+  "irs-enforcement-double": "several", // raises collections across multiple tax lines and adds enforcement spending
+  "irs-enforcement-high-income": "several", // collects across individual, corporate, and estate taxes plus enforcement spending
+
+  // Prescription drugs
+  "drug-negotiation-expand": "mand_medicare",
+  "drug-reference-pricing": "mand_medicare",
+  "insulin-cap-universal": "several", // affects both Medicare outlays and private insurance tax exclusion revenues
+  "drug-reform-comprehensive": "several", // combines Medicare negotiation, private-market insulin cap, and manufacturer discounts
+
+  // Tariffs
+  "tariff-universal-10pct": "rev_customs",
+  "tariff-china-60pct": "rev_customs",
+  "tariff-auto-25pct": "rev_customs",
+  "tariff-steel-aluminum-25pct": "rev_customs",
+  "tariff-reciprocal": "rev_customs",
+
+  // Climate and energy
+  "carbon-tax-50": "rev_other",
+  "carbon-tax-25": "rev_other",
+  "ira-clean-energy-repeal": "several", // spans corporate credits, individual credits, and direct-pay mandatory outlays
+  "ev-credit-repeal": "several", // repeals both individual clean-vehicle credit (30D) and commercial credit (45W)
+  "ira-clean-energy-extend": "several", // spans corporate credits, individual credits, and direct-pay mandatory outlays
+};
+
+export type BudgetNode = {
+  id: BudgetNodeId;
+  side: "left" | "right";
+  label: string;
+  /** Positive flow value in billions of dollars. */
+  value: number;
+  /** Percent of right-hand total flows (0 to 100). */
+  share: number;
+  /** Percent of fiscal-year GDP. */
+  pctGdp: number;
+  /** Existing CSS color token from globals.css. */
+  color: string;
+  hatched?: boolean;
+  note?: string;
+  group?: BudgetGroupId;
+};
+
+export type BudgetGroupSummary = {
+  id: BudgetGroupId;
+  label: string;
+  total: number;
+  share: number;
+  pctGdp: number;
+  nodeIds: BudgetNodeId[];
+};
+
+export type YearSankeyModel = {
+  year: number;
+  projected: boolean;
+  gdp: number;
+  isSurplus: boolean;
+  hasRepaymentInflow: boolean;
+  left: BudgetNode[];
+  right: BudgetNode[];
+  groups: BudgetGroupSummary[];
+  leftTotal: number;
+  rightTotal: number;
+  outlaysTotal: number;
+  revenueTotal: number;
+  offsettingReceipts: number;
+  deficit: number;
+};
+
+export type PresetOverlayInput = {
+  id: string;
+  name: string;
+  /** Conventional deficit effect by fiscal year, billions (+ increases deficit). */
+  years: { year: number; effect: number }[];
+};
+
+export type OverlayBand = {
+  nodeId: BudgetNodeId;
+  /** Signed change to that node's flow height (+ expands, - shrinks). */
+  delta: number;
+  /** Magnitude of the band in billions of dollars. */
+  absValue: number;
+};
+
+export type OverlayResult =
+  | { status: "none" }
+  | {
+      status: "outside_window";
+      presetId: string;
+      presetName: string;
+      firstYear: number;
+      lastYear: number;
+      message: string;
+    }
+  | {
+      status: "active";
+      presetId: string;
+      presetName: string;
+      year: number;
+      target: PresetTarget;
+      effect: number;
+      nodeBands: OverlayBand[];
+      message: string;
+    };
+
+export function toPctGdp(billions: number, gdp: number): number {
+  if (gdp <= 0) return 0;
+  return (billions / gdp) * 100;
+}
+
+/** Unsigned level formatter using web/lib/format.ts helpers. */
+export function formatBudgetDollars(billions: number, opts: { trillions?: boolean } = {}): string {
+  return money(billions, opts).replace(/^\+/, "");
+}
+
+export function formatBudgetValue(
+  billions: number,
+  gdp: number,
+  unit: BudgetUnit,
+  opts: { trillions?: boolean; includeGdpSuffix?: boolean } = {},
+): string {
+  if (unit === "pct_gdp") {
+    const base = pct(toPctGdp(billions, gdp), 1);
+    return opts.includeGdpSuffix ? `${base} of GDP` : base;
+  }
+  return formatBudgetDollars(billions, { trillions: opts.trillions ?? true });
+}
+
+export function formatShare(share: number): string {
+  return pct(share, 1);
+}
+
+const ZERO_EPSILON = 1e-6;
+
+/**
+ * Build the balanced left and right Sankey node lists for one fiscal year.
+ *
+ * Zero-value nodes (such as Medicare before FY1967) are dropped.
+ * In surplus years (deficit < 0), Borrowing is omitted and a Surplus node
+ * appears at the bottom of the right side.
+ * If other mandatory outlays are negative (e.g. FY2010 TARP repayments), the
+ * net repayment moves to the left side as a positive inflow so every ribbon
+ * has positive thickness and both sides still balance.
+ */
+export function buildYearSankey(row: BudgetAnatomyYear): YearSankeyModel {
+  const isSurplus = row.deficit < -ZERO_EPSILON;
+  const hasRepaymentInflow = row.mandatory.other < -ZERO_EPSILON;
+
+  const rawLeft: Omit<BudgetNode, "share" | "pctGdp">[] = [
+    { id: "rev_individual_income", side: "left", label: NODE_LABELS.rev_individual_income, value: row.revenue.individual_income, color: "var(--s1)" },
+    { id: "rev_payroll", side: "left", label: NODE_LABELS.rev_payroll, value: row.revenue.payroll, color: "var(--s4)" },
+    { id: "rev_corporate_income", side: "left", label: NODE_LABELS.rev_corporate_income, value: row.revenue.corporate_income, color: "var(--s3)" },
+    { id: "rev_customs", side: "left", label: NODE_LABELS.rev_customs, value: row.revenue.customs, color: "var(--s5)" },
+    { id: "rev_other", side: "left", label: NODE_LABELS.rev_other, value: row.revenue.other, color: "var(--s6)" },
+    {
+      id: "offsetting_receipts",
+      side: "left",
+      label: NODE_LABELS.offsetting_receipts,
+      value: row.offsetting_receipts,
+      color: "var(--muted)",
+      note: "mostly Medicare premiums; CBO nets them against mandatory spending",
+    },
+  ];
+
+  if (hasRepaymentInflow) {
+    rawLeft.push({
+      id: "mand_other_repayments",
+      side: "left",
+      label: NODE_LABELS.mand_other_repayments,
+      value: -row.mandatory.other,
+      color: "var(--muted)",
+      note: "net repayments exceeded other mandatory outlays in this year",
+    });
+  }
+
+  if (row.deficit > ZERO_EPSILON) {
+    rawLeft.push({
+      id: "borrowing",
+      side: "left",
+      label: NODE_LABELS.borrowing,
+      value: row.deficit,
+      color: "var(--adds)",
+      hatched: true,
+    });
+  }
+
+  const rawRight: Omit<BudgetNode, "share" | "pctGdp">[] = [
+    { id: "mand_social_security", side: "right", group: "mandatory", label: NODE_LABELS.mand_social_security, value: row.mandatory.social_security, color: "var(--s1)" },
+    { id: "mand_medicare", side: "right", group: "mandatory", label: NODE_LABELS.mand_medicare, value: row.mandatory.medicare, color: "var(--s4)" },
+    { id: "mand_medicaid", side: "right", group: "mandatory", label: NODE_LABELS.mand_medicaid, value: row.mandatory.medicaid, color: "var(--s3)" },
+    { id: "mand_income_security", side: "right", group: "mandatory", label: NODE_LABELS.mand_income_security, value: row.mandatory.income_security, color: "var(--s5)" },
+    {
+      id: "mand_veterans_and_federal_retirement",
+      side: "right",
+      group: "mandatory",
+      label: NODE_LABELS.mand_veterans_and_federal_retirement,
+      value: row.mandatory.veterans_and_federal_retirement,
+      color: "var(--s6)",
+    },
+  ];
+
+  if (row.mandatory.other > ZERO_EPSILON) {
+    rawRight.push({
+      id: "mand_other",
+      side: "right",
+      group: "mandatory",
+      label: NODE_LABELS.mand_other,
+      value: row.mandatory.other,
+      color: "var(--muted)",
+      note: "includes health programs other than Medicare and Medicaid",
+    });
+  }
+
+  rawRight.push(
+    { id: "disc_defense", side: "right", group: "discretionary", label: NODE_LABELS.disc_defense, value: row.discretionary.defense, color: "var(--s1)" },
+    { id: "disc_nondefense", side: "right", group: "discretionary", label: NODE_LABELS.disc_nondefense, value: row.discretionary.nondefense, color: "var(--s4)" },
+    { id: "net_interest", side: "right", group: "net_interest", label: NODE_LABELS.net_interest, value: row.net_interest, color: "var(--adds)" },
+  );
+
+  if (isSurplus) {
+    rawRight.push({
+      id: "surplus",
+      side: "right",
+      group: "surplus",
+      label: NODE_LABELS.surplus,
+      value: -row.deficit,
+      color: "var(--good)",
+    });
+  }
+
+  const keptLeft = rawLeft.filter((node) => node.value > ZERO_EPSILON);
+  const keptRight = rawRight.filter((node) => node.value > ZERO_EPSILON);
+
+  const leftTotal = keptLeft.reduce((sum, node) => sum + node.value, 0);
+  const rightTotal = keptRight.reduce((sum, node) => sum + node.value, 0);
+  const denom = rightTotal > 0 ? rightTotal : 1;
+
+  const left: BudgetNode[] = keptLeft.map((node) => ({
+    ...node,
+    share: (node.value / denom) * 100,
+    pctGdp: toPctGdp(node.value, row.gdp),
+  }));
+
+  const right: BudgetNode[] = keptRight.map((node) => ({
+    ...node,
+    share: (node.value / denom) * 100,
+    pctGdp: toPctGdp(node.value, row.gdp),
+  }));
+
+  const groupDefs: { id: BudgetGroupId; label: string }[] = [
+    { id: "mandatory", label: "Mandatory" },
+    { id: "discretionary", label: "Discretionary" },
+    { id: "net_interest", label: "Net interest" },
+  ];
+  if (isSurplus) {
+    groupDefs.push({ id: "surplus", label: "Surplus" });
+  }
+
+  const groups: BudgetGroupSummary[] = groupDefs
+    .map((def) => {
+      const members = right.filter((node) => node.group === def.id);
+      const total = members.reduce((sum, node) => sum + node.value, 0);
+      return {
+        id: def.id,
+        label: def.label,
+        total,
+        share: (total / denom) * 100,
+        pctGdp: toPctGdp(total, row.gdp),
+        nodeIds: members.map((node) => node.id),
+      };
+    })
+    .filter((group) => group.nodeIds.length > 0);
+
+  return {
+    year: row.year,
+    projected: row.projected,
+    gdp: row.gdp,
+    isSurplus,
+    hasRepaymentInflow,
+    left,
+    right,
+    groups,
+    leftTotal,
+    rightTotal,
+    outlaysTotal: row.outlays_total,
+    revenueTotal: row.revenue.total,
+    offsettingReceipts: row.offsetting_receipts,
+    deficit: row.deficit,
+  };
+}
+
+/**
+ * Compute the translucent policy delta bands and one-line legend sentence for
+ * a selected preset overlay on the active fiscal year.
+ */
+export function computeOverlay(
+  model: YearSankeyModel,
+  preset: PresetOverlayInput | null,
+  unit: BudgetUnit,
+): OverlayResult {
+  if (!preset || preset.years.length === 0) {
+    return { status: "none" };
+  }
+
+  const sortedYears = [...preset.years].sort((a, b) => a.year - b.year);
+  const firstYear = sortedYears[0].year;
+  const lastYear = sortedYears[sortedYears.length - 1].year;
+  const hit = sortedYears.find((row) => row.year === model.year);
+
+  if (!hit) {
+    return {
+      status: "outside_window",
+      presetId: preset.id,
+      presetName: preset.name,
+      firstYear,
+      lastYear,
+      message: `This proposal's score covers FY${firstYear}-FY${lastYear}.`,
+    };
+  }
+
+  const target: PresetTarget = PRESET_NODE_MAP[preset.id] ?? "several";
+  const effect = hit.effect;
+  const absEffect = Math.abs(effect);
+
+  if (absEffect < 0.05) {
+    return {
+      status: "active",
+      presetId: preset.id,
+      presetName: preset.name,
+      year: model.year,
+      target,
+      effect,
+      nodeBands: [],
+      message: `${preset.name} has no conventional deficit effect in FY${model.year}.`,
+    };
+  }
+
+  const amountText = formatBudgetValue(absEffect, model.gdp, unit, {
+    trillions: true,
+    includeGdpSuffix: true,
+  });
+
+  const balanceNodeId: BudgetNodeId = model.isSurplus ? "surplus" : "borrowing";
+  const balanceDelta = model.isSurplus ? -effect : effect;
+  const balanceVerb = model.isSurplus
+    ? effect > 0
+      ? "lowers the surplus"
+      : "raises the surplus"
+    : effect > 0
+      ? "raises borrowing"
+      : "lowers borrowing";
+
+  const nodeBands: OverlayBand[] = [
+    { nodeId: balanceNodeId, delta: balanceDelta, absValue: absEffect },
+  ];
+
+  if (target === "several") {
+    const shadedName = model.isSurplus ? "the surplus" : "borrowing";
+    return {
+      status: "active",
+      presetId: preset.id,
+      presetName: preset.name,
+      year: model.year,
+      target,
+      effect,
+      nodeBands,
+      message: `${preset.name} ${balanceVerb} by ${amountText} in FY${model.year}. Only ${shadedName} is shaded because this proposal changes more than one line of the budget.`,
+    };
+  }
+
+  const isLeftTarget = LEFT_TARGET_NODES.has(target);
+  const targetDelta = isLeftTarget ? -effect : effect;
+  const targetPresent = [...model.left, ...model.right].some((node) => node.id === target);
+  if (targetPresent) {
+    nodeBands.unshift({ nodeId: target, delta: targetDelta, absValue: absEffect });
+  }
+
+  const targetVerb = targetDelta > 0 ? "raising" : "lowering";
+  const targetPhrase = NODE_OVERLAY_PHRASES[target];
+
+  return {
+    status: "active",
+    presetId: preset.id,
+    presetName: preset.name,
+    year: model.year,
+    target,
+    effect,
+    nodeBands,
+    message: `${preset.name} ${balanceVerb} by ${amountText} in FY${model.year}, ${targetVerb} ${targetPhrase} by the same amount.`,
+  };
+}
+
+/** Build an accessible SVG aria-label describing the selected fiscal year and totals. */
+export function sankeyAriaLabel(model: YearSankeyModel, unit: BudgetUnit): string {
+  const status = model.projected ? "CBO projection" : "actual";
+  const totalText = formatBudgetValue(model.rightTotal, model.gdp, unit, {
+    trillions: true,
+    includeGdpSuffix: true,
+  });
+  const revText = formatBudgetValue(model.revenueTotal, model.gdp, unit, {
+    trillions: true,
+    includeGdpSuffix: true,
+  });
+  const balanceText = model.isSurplus
+    ? `surplus of ${formatBudgetValue(-model.deficit, model.gdp, unit, { trillions: true, includeGdpSuffix: true })}`
+    : `borrowing of ${formatBudgetValue(model.deficit, model.gdp, unit, { trillions: true, includeGdpSuffix: true })}`;
+
+  return `Federal budget flows for FY${model.year} (${status}). Total flows of ${totalText}, with ${revText} in revenue and ${balanceText}.`;
+}

@@ -7,6 +7,7 @@ import type { PackageJoint } from "./packageJoint";
 import type { ClassroomAssignment, ClassroomIndexRow } from "./classroom";
 import type { SSData } from "./socialSecurity";
 import type { BaselineFile } from "./baseline";
+import type { BudgetAnatomyFile } from "./anatomy";
 import type { ChangesFile } from "./changes";
 import { INDEX_NOTE, orderSnapshots, type Snapshot, type SnapshotIndex, type SnapshotIndexEntry } from "./research";
 import { ARCHIVED_AREA, isArchived } from "./lawStatus";
@@ -174,6 +175,13 @@ export function estimateReasonCodes(): { code: string; label: string }[] {
 
 export function baseline(): BaselineFile {
   return read<BaselineFile>("baseline.json");
+}
+
+/** CBO historical and baseline federal budget levels (site_data/budget-anatomy.json), or null when absent. */
+export function budgetAnatomy(): BudgetAnatomyFile | null {
+  const file = path.join(DATA_DIR, "budget-anatomy.json");
+  if (!fs.existsSync(file)) return null;
+  return read<BudgetAnatomyFile>("budget-anatomy.json");
 }
 
 export function scorecardEntries(): ScorecardEntry[] {

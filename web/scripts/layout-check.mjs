@@ -19,6 +19,8 @@ export const PAGES = [
   "/?vs=aca-ptc-repeal",
   "/explore",
   "/explore?show=reduces&sort=size",
+  "/budget",
+  "/budget?preset=corporate-28pct",
   "/explore/tcja-full-extension",
   "/explore/corporate-28pct",
   FROZEN_PRESET_ROUTE,

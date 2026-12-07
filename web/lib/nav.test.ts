@@ -11,7 +11,7 @@ test("five nav groups, every section has a page and blurb, no duplicates, and fo
       items: group.items.map((item) => item.href),
     })),
     [
-      { name: "Explore", href: "/explore", items: ["/explore"] },
+      { name: "Explore", href: undefined, items: ["/explore", "/budget"] },
       { name: "Tools", href: undefined, items: ["/build", "/compare", "/tailor", "/ask"] },
       { name: "Models", href: undefined, items: ["/social-security", "/states", "/generations", "/tracker"] },
       { name: "Classroom", href: "/classroom", items: ["/classroom"] },
@@ -40,6 +40,7 @@ test("five nav groups, every section has a page and blurb, no duplicates, and fo
 
 test("groupOf matches exact routes and child routes to their nav group", () => {
   assert.equal(groupOf("/explore/top-rate-39-6")?.name, "Explore");
+  assert.equal(groupOf("/budget")?.name, "Explore");
   assert.equal(groupOf("/classroom/anything")?.name, "Classroom");
   assert.equal(groupOf("/audit")?.name, "Audit & Data");
   assert.equal(groupOf("/estimates")?.name, "Audit & Data");
