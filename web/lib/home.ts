@@ -2,6 +2,7 @@ import { evidence, manifest, preset, presets, scorecardEntries, sealedBattery, t
 import { DEFAULT_PAIR } from "./compare";
 import { money, presetDisplayName } from "./format";
 import { isArchived } from "./lawStatus";
+import { pluralClass } from "./takeaway";
 import { FIGURE_TIERS, RETIRED_TIER, benchHref } from "./tiers";
 import type { Credibility, PresetInfo } from "./types";
 
@@ -36,7 +37,7 @@ export type WorkedRow = {
 
 export function tierPhrase(tier: Tier, gapPct: number): string {
   const gap = `${gapPct.toFixed(1)}% from the published score`;
-  if (tier === "fitted") return `${FIGURE_TIERS.fitted.singular}, fitted to the published score.`;
+  if (tier === "fitted") return `${FIGURE_TIERS.fitted.singular}.`;
   if (tier === "out_of_sample") return `${FIGURE_TIERS.out_of_sample.singular}, ${gap}.`;
   if (tier === "reconstruction") return `${FIGURE_TIERS.reconstruction.singular}, ${gap}.`;
   return `${RETIRED_TIER.singular}, kept on the record.`;
@@ -69,7 +70,7 @@ export function homeSectionParagraphs(): string[] {
   return [
     m.sign_convention,
     `The baseline is CBO's ${m.baseline_vintages.join(" and ")} vintage, and the window is ${m.budget_windows.join(", ")}.`,
-    "On each line below, the first figure is this calculator's conventional ten-year estimate and the second is the published score I check the same policy against. I do not retune the calculator to make the two match, so where they differ the gap tells us something about the model. The three lines are pre-registered predictions. I did not fit the model to them. A calibrated row, when I show one, says so.",
+    "On each line below, the first figure is this calculator's conventional ten-year estimate and the second is the published score I check the same policy against. I do not retune the calculator to make the two match, so where they differ the gap tells us something about the model. The three lines are option checks: standard published options I never tuned the model to. A row I tuned to match, when I show one, says so.",
   ];
 }
 
@@ -125,7 +126,7 @@ export function homeCandidateFor(
       id: info.id,
       name: presetDisplayName(info),
       tier: "out_of_sample",
-      basis: "pre-registered, with its own published score",
+      basis: "option check, with its own published score",
     };
   }
   if (own === "reconstruction") {
@@ -133,7 +134,7 @@ export function homeCandidateFor(
       id: info.id,
       name: presetDisplayName(info),
       tier: "reconstruction",
-      basis: "unfitted reconstruction, with its own published score",
+      basis: "real-policy check, with its own published score",
     };
   }
   return null;
@@ -163,20 +164,38 @@ export function homeKicker(): string {
   return `Open public economics workbench \u00b7 ${window}, CBO ${vintage} baseline`;
 }
 
-/** The one-line trust strip under the example. Counts are read from the export, so they cannot go stale. */
+/**
+ * The one-line trust strip under the example: one count of every untuned check,
+ * no tier names, and an accuracy sentence generated from the by-kind table so it
+ * cannot go stale. The count is never an accuracy figure, and the groups are
+ * never pooled into one.
+ */
 export function trustStrip(): { count: number; sealed: number; text: string } {
-  const count = evidence().out_of_sample.n;
+  const ev = evidence();
   const sealed = sealedBattery()?.rows.length ?? 0;
-  const text =
-    sealed > 0
-      ? `${count} pre-registered benchmark cases and ${sealed} sealed checks; accuracy varies by policy type.`
-      : `${count} pre-registered benchmark cases; accuracy varies by policy type.`;
-  return { count, sealed, text };
+  const count = ev.out_of_sample.n + ev.calibrated.reconstruction.n + sealed;
+  const lead = `Checked against ${count} published scores from CBO, JCT, Treasury and independent scorers, in groups I keep apart.`;
+  return { count, sealed, text: `${lead} ${accuracySentence()}` };
+}
+
+/** The accuracy sentence on the home strip, read from the evidence report. */
+export function accuracySentence(): string {
+  const ev = evidence();
+  const classes = Object.values(ev.out_of_sample_classes)
+    .filter((c) => c.n >= 3 && typeof c.mean_abs_error === "number")
+    .sort((a, b) => a.mean_abs_error - b.mean_abs_error);
+  const parts = [`On standard options the average gap is ${ev.out_of_sample.mean_abs_error.toFixed(1)}%`];
+  if (classes.length >= 2) {
+    parts.push(
+      `closest on ${pluralClass(classes[0].label)} and widest on ${pluralClass(classes[classes.length - 1].label)}`,
+    );
+  }
+  return `${parts.join(", ")}; on real proposals, including tariffs and tax cuts, it is ${ev.calibrated.reconstruction.mean_abs_error.toFixed(1)}%.`;
 }
 
 const TIER_ARTICLE: Record<HomeCandidateTier, "a" | "an"> = {
-  out_of_sample: "a",
-  reconstruction: "an",
+  out_of_sample: "an",
+  reconstruction: "a",
 };
 
 /**
@@ -207,7 +226,7 @@ export function homeTierNote(pair: readonly [string, string]): string {
     );
   }
   if (named.length) parts.push(`${named.join(", and ")}; each card says what that means.`);
-  parts.push("Calibrated references match their targets by construction, so they are left out.");
+  parts.push("Rows I tuned to match their published scores are left out, because they match by construction.");
   return parts.join(" ");
 }
 

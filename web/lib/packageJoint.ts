@@ -92,18 +92,18 @@ export function calculatorTotal(
 
 /** [one in a count, several in a count, "all are …", "the one is …"] for each scorecard tier. */
 const TIER_WORDS: Record<string, [string, string, string, string]> = {
-  fitted: ["calibrated to its published figure", "calibrated to their published figures", "calibrated to their published figures", "calibrated to its published figure"],
+  fitted: ["tuned to its published figure", "tuned to their published figures", "tuned to their published figures", "tuned to its published figure"],
   out_of_sample: [
     FIGURE_TIERS.out_of_sample.singular.toLowerCase(),
     FIGURE_TIERS.out_of_sample.name.toLowerCase(),
     FIGURE_TIERS.out_of_sample.name.toLowerCase(),
-    `a ${FIGURE_TIERS.out_of_sample.singular.toLowerCase()}`,
+    `an ${FIGURE_TIERS.out_of_sample.singular.toLowerCase()}`,
   ],
   reconstruction: [
     FIGURE_TIERS.reconstruction.singular.toLowerCase(),
     FIGURE_TIERS.reconstruction.name.toLowerCase(),
     FIGURE_TIERS.reconstruction.name.toLowerCase(),
-    `an ${FIGURE_TIERS.reconstruction.singular.toLowerCase()}`,
+    `a ${FIGURE_TIERS.reconstruction.singular.toLowerCase()}`,
   ],
   retired: [
     `with a ${RETIRED_TIER.singular.toLowerCase()}`,
@@ -119,7 +119,7 @@ const TIER_WORDS: Record<string, [string, string, string, string]> = {
   ],
 };
 
-/** Which tiers the scored rows sit in, e.g. "Mixes tiers: 1 pre-registered prediction, 3 unfitted reconstructions." */
+/** Which tiers the scored rows sit in, e.g. "Mixes tiers: 1 option check, 3 real-policy checks." */
 export function tierSentence(tiers: Record<string, number>): string {
   const keys = [...Object.keys(TIER_WORDS), ...Object.keys(tiers).filter((k) => !(k in TIER_WORDS))].filter((k) => tiers[k]);
   const words = (k: string, n: number) => (TIER_WORDS[k] ? TIER_WORDS[k][n === 1 ? 0 : 1] : k);

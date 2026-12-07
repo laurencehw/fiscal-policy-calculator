@@ -1,6 +1,7 @@
 // Pure content and data helpers for /about.
 // No React or Node fs imports, so node:test can check every claim and table row directly.
 import { gapPct, tierCards, type TierCardId } from "./audit";
+import { FIGURE_TIERS } from "./tiers";
 import type { Evidence, SealedBattery } from "./types";
 
 export const TEXTBOOK_URL = "https://laurence-wilse-samson.gitbook.io/textbooks";
@@ -26,7 +27,7 @@ export const ABOUT_AUTHOR_BIO =
   "an economist (PhD, Columbia) who teaches at NYU's Wagner School. This is a personal research project. The views and modeling choices are my own and do not represent any employer.";
 
 export const ABOUT_WEIGHT_INTRO =
-  "The gap between this calculator and published scores varies by kind of policy and by whether a module was tuned to a target. Calibrated rows agree with their targets by construction, and the tiers below are never averaged together.";
+  "I check every estimate against scores that CBO, JCT, Treasury and independent scorers published, in three groups that are never averaged together: blind tests, option checks and real-policy checks. How close the calculator comes varies by kind of policy. Rows I tuned to match a published score agree with it by construction, so they are marked as not a test.";
 
 export const ABOUT_LICENSE = "Code is under the MIT License and written content under CC BY 4.0.";
 
@@ -62,10 +63,10 @@ const ABOUT_TIER_ORDER: readonly AboutTierId[] = [
 ];
 
 const ABOUT_TIER_LABEL: Record<AboutTierId, string> = {
-  sealed: "Sealed checks",
-  "out-of-sample": "Pre-registered predictions",
-  reconstruction: "Unfitted reconstructions",
-  fitted: "Calibrated references",
+  sealed: FIGURE_TIERS.sealed.name,
+  "out-of-sample": FIGURE_TIERS.out_of_sample.name,
+  reconstruction: FIGURE_TIERS.reconstruction.name,
+  fitted: FIGURE_TIERS.fitted.name,
 };
 
 /**

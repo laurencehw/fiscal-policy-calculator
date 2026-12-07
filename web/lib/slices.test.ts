@@ -371,9 +371,9 @@ test("audit page defines #by-sign-size and never mentions all tiers", () => {
 
 test("the direction note says there is no tax cut only when the report counts none", () => {
   const ev = sampleEvidenceWithSlices();
-  assert.match(directionNote(ev), /None of the pre-registered rows is a tax cut: the ones that add to the deficit are spending increases\.$/);
+  assert.match(directionNote(ev), /None of the option checks is a tax cut: the ones that add to the deficit are spending increases\.$/);
   const withCuts: Evidence = { ...ev, out_of_sample: { ...ev.out_of_sample, tax_cuts: 2 } };
   assert.equal(directionNote(withCuts), "Direction is the sign of the published ten-year figure.");
   const noSlices: Evidence = { ...ev, slices: undefined };
-  assert.equal(directionNote(noSlices), "Direction is the sign of the published ten-year figure. None of the pre-registered rows is a tax cut.");
+  assert.equal(directionNote(noSlices), "Direction is the sign of the published ten-year figure. None of the option checks is a tax cut.");
 });

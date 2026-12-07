@@ -86,7 +86,7 @@ test("ownRowEvidenceSentence reuses scoreparts wording without raw internal tier
   });
   assert.equal(
     preReg,
-    "Pre-registered prediction: 12.3% from the published score, on that score's own terms.",
+    "Option check: 12.3% from the published score, on that score's own terms.",
   );
 
   const sealed = ownRowEvidenceSentence({
@@ -98,7 +98,7 @@ test("ownRowEvidenceSentence reuses scoreparts wording without raw internal tier
   assert.equal(
     sealed,
     // Sealed rows state no own-row error on preset pages (checkStage), so the overlay does not either.
-    "Sealed check.",
+    "Blind test.",
   );
 
   const recon = ownRowEvidenceSentence({
@@ -109,7 +109,7 @@ test("ownRowEvidenceSentence reuses scoreparts wording without raw internal tier
   });
   assert.equal(
     recon,
-    "Unfitted reconstruction: 29.1% from the published score, on that score's own terms.",
+    "Real-policy check: 29.1% from the published score, on that score's own terms.",
   );
 
   const calibrated = ownRowEvidenceSentence({
@@ -118,7 +118,7 @@ test("ownRowEvidenceSentence reuses scoreparts wording without raw internal tier
     own_row_abs_pct_error: 0.4,
     evidence_type: "out_of_sample_class_distribution",
   });
-  assert.equal(calibrated, "Calibrated reference: agrees with its target by construction.");
+  assert.equal(calibrated, "Tuned to match (not a test): agrees with its target by construction.");
   assert.doesNotMatch(calibrated, /%/);
 
   const noRowWithClass = ownRowEvidenceSentence({
@@ -129,7 +129,7 @@ test("ownRowEvidenceSentence reuses scoreparts wording without raw internal tier
   });
   assert.equal(
     noRowWithClass,
-    "No published benchmark for this exact policy; its policy class has pre-registered rows.",
+    "No published benchmark for this exact policy; its kind of policy has option checks.",
   );
 
   const noRow = ownRowEvidenceSentence(null);
@@ -332,7 +332,7 @@ test("committed corporate-28pct + top-rate-39-6 overlay and waterfall match exac
   assert.equal(single.items[0].style, "hatched");
   assert.equal(
     single.evidenceLine,
-    "Unfitted reconstruction: 29.1% from the published score, on that score's own terms.",
+    "Real-policy check: 29.1% from the published score, on that score's own terms.",
   );
 
   // Combined presets: corporate-28pct + top-rate-39-6
@@ -360,11 +360,11 @@ test("committed corporate-28pct + top-rate-39-6 overlay and waterfall match exac
   assert.equal(combined.items.length, 2);
   assert.equal(
     combined.items[0].evidenceSentence,
-    "Unfitted reconstruction: 29.1% from the published score, on that score's own terms.",
+    "Real-policy check: 29.1% from the published score, on that score's own terms.",
   );
   assert.equal(
     combined.items[1].evidenceSentence,
-    "Pre-registered prediction: 1.3% from the published score, on that score's own terms.",
+    "Option check: 1.3% from the published score, on that score's own terms.",
   );
   assert.doesNotMatch(combined.message, /[\u2013\u2014]/);
   assert.doesNotMatch(combined.packageNote ?? "", /[\u2013\u2014]/);
