@@ -97,3 +97,27 @@ Rule for the splice: FY1962-FY2025 from the historical file, FY2026-FY2036 from 
 2. Before handing back: `ANTHROPIC_API_KEY= python -m pytest tests/test_budget_anatomy.py tests/test_current_evidence.py -q`, ruff, the mypy gate, `cd web && npm run typecheck && npm test && npm run build && npm run layout`, and `python scripts/cold_holdout.py --json` diffed against main (must be identical).
 3. Screenshots at 1440px and 390px of every new chart.
 4. Claude reviews, then opens one PR per piece. Laurence says "merge" in the thread.
+
+## Revision 2 (2026-12-07): second proposal folded in
+
+Laurence pasted a fuller proposal later the same day. What holds up is added below as PRs 5-9, after PRs 1-4. **Every number in that proposal is treated as unverified.** Several are already contradicted by CBO's own files (FY1962-2025 revenue ranged 14.5%-20.0% of GDP, not 16%-19%; FY2026 Feb baseline net interest is $1,039B, not $1.14T; Feb baseline defense $884.5B and nondefense $995.8B, not $0.92T / $0.91T). Its FY2026 "actuals" ($5.40T revenue, $1.99T deficit, customs $173B after an IEEPA ruling) are only to be shown if a primary source says so.
+
+Changes to PRs 1-4 (apply in the PR still open for that piece, or in PR 6):
+- **URL state.** `/budget` reads and writes `fy`, `unit` (`dollars`|`gdp`), `view` (anchor), `preset` (one or more ids, comma-separated) and later `fund` (`unified`|`split`) and `basis` (`baseline`|`actual`). Same URL, same picture, so classroom problem sets can link a state.
+- **Stocks vs flows** stays as in Hard rule 6. Stocks carry a balance-sheet date, flows say "per year".
+
+New pieces:
+
+**PR 5: FY2026 projected vs actual.** FY2026 ended 30 September 2026. Fetch Treasury's Monthly Treasury Statement for September 2026 (fiscal-year totals) from `api.fiscaldata.treasury.gov` (MTS Table 4 receipts by source, Table 5 or 9 outlays, Table 1 totals) on DellSam (the cloud cannot reach it), save the raw JSON responses verbatim under `fiscal_model/data_files/budget_anatomy/sources/` with URL, query and SHA-256 in `PROVENANCE.csv`. If CBO's Monthly Budget Review for September 2026 can be fetched (cbo.gov, browser pane), add it the same way, since it splits outlays into CBO's categories. On the FY2026 Sankey, a `basis` toggle "February 2026 projection | Actual (Treasury, Sept 2026 MTS)" for the lines a source covers; lines with no actual stay at the projection and are marked so. A small table lists projected, actual and difference per line. Copy explains the largest gaps only with what a source states; if no source states a cause, say so.
+
+**PR 6: overlay honesty and packages.**
+- Overlay band style follows the preset's evidence tier from `credibility` in its existing export (`own_row_tier`, `evidence_type`): calibrated = solid edge, pre-registered/out-of-sample class = dashed edge, unfitted reconstruction or no benchmark = hatched. The caption prints the tier label and the row's own error from the same export. No new error numbers.
+- Multiple presets (`preset=a,b`) and a Build package: Build gets a "See it in the budget" link that passes its policy ids; the overlay sums the presets' conventional year effects and says it is a sum of list prices with no interaction, as Build already does.
+
+**PR 7: trust funds vs general fund.** The center toggle splits Social Security (OASI, DI), Medicare (HI, SMI) and Highway trust funds from the general fund, including intragovernmental transfers, for the years a primary source covers (MTS trust fund tables, or Treasury/OMB). If the source covers only recent years, the toggle is disabled outside them with a sentence saying why.
+
+**PR 8: outlays vs tax expenditures.** Paired bars by function (health, retirement, income support and families, housing, business and capital, education) for one year: direct outlays from the anatomy file, tax expenditures from Treasury OTP's latest published tax expenditure table (or JCT's latest JCX estimates; pick one and say which, and never add the two). Show the caveat that tax expenditures are not additive. Each tax-expenditure block links to the scored presets that change it (SALT, charitable, employer health, step-up, mortgage, CTC/EITC, PTC) using an explicit map with a coverage test.
+
+**PR 9: who holds the debt and when it matures.** A dated stock column: gross debt = intragovernmental + held by the public; public split into Federal Reserve, foreign, and other domestic, from FRED (GFDEBTN, FDHBFRBN, FDHBFIN; fetched on DellSam, vendored with digests) or Treasury MSPD/TIC. A maturity bar (bills, notes, bonds, TIPS, FRNs) and average interest rate on marketable debt from Treasury fiscaldata (MSPD, average interest rates). Dates on every bar.
+
+Still later, not planned yet: incidence bridge by revenue source, a real-dollar unit, cross-site links.
