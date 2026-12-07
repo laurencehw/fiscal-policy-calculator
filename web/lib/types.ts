@@ -248,6 +248,39 @@ export type OutOfSampleRow = {
   error: number;
 };
 
+/** One cell of a tier slice in site_data/validation/evidence.json. */
+export type EvidenceSliceCell = {
+  key: string;
+  label: string;
+  n: number;
+  designs: number;
+  mean_abs_error: number | null;
+  design_weighted_mean_abs_error: number | null;
+  median_abs_error: number | null;
+  worst_abs_error: number | null;
+  worst_policy_id: string | null;
+  within_15pct: number;
+};
+
+/** One tier's slices by direction, ten-year size and publisher. */
+export type EvidenceTierSlices = {
+  n: number;
+  n_unsigned: number;
+  by_direction: EvidenceSliceCell[];
+  by_size: EvidenceSliceCell[];
+  by_source: EvidenceSliceCell[];
+};
+
+/** Top-level `slices` block on Evidence (absent in older exports). */
+export type EvidenceSlices = {
+  note: string;
+  size_basis: string;
+  tiers: {
+    out_of_sample: EvidenceTierSlices;
+    reconstruction: EvidenceTierSlices;
+  };
+};
+
 /** site_data/validation/evidence.json: the validation figures every page quotes. */
 export type Evidence = {
   out_of_sample: EvidenceSummary & {
@@ -272,6 +305,7 @@ export type Evidence = {
     retired_targets: { n: number; policy_ids: string[] };
   };
   leave_one_out: EvidenceSummary & { not_cross_validatable: number };
+  slices?: EvidenceSlices;
   data_vintages: {
     cbo_baseline_vintage: string;
     irs_soi_tax_years: number[];
@@ -313,7 +347,8 @@ export type SealedRow = {
   source: string;
   source_url: string | null;
   window?: string;
-  direction?: "cut" | "rise";
+  scoring_enabled?: boolean;
+  direction?: string;
   model_10yr_billions?: number;
   abs_percent_error?: number;
   direction_match?: boolean;

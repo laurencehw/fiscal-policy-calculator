@@ -176,6 +176,7 @@ def build_payload(
     }
 
     from fiscal_model.validation.policy_classes import classify_policy
+    from fiscal_model.validation.slices import slice_tier
 
     # Disclosures the Methods page prints beside the pooled figure (outside
     # review, 23 Nov 2026): the corporate class's credit factor is calibrated to
@@ -269,6 +270,21 @@ def build_payload(
             "within_15pct": int(loo_suite["within_15pct"]),
         },
         "quoted_rows": quoted_rows,
+        "slices": {
+            "note": (
+                "Each tier's rows grouped by direction, ten-year size and publisher. "
+                "Tiers are never combined."
+            ),
+            "size_basis": (
+                "Absolute published ten-year figure, billions of nominal dollars."
+            ),
+            "tiers": {
+                "out_of_sample": slice_tier(oos_entries),
+                "reconstruction": slice_tier(
+                    holdout_report["uncalibrated_reconstruction"]["entries"]
+                ),
+            },
+        },
         "data_vintages": data_vintages,
     }
 
