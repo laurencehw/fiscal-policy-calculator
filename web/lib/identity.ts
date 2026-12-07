@@ -2,7 +2,7 @@
 // the window, the baseline, and the tier. The tag text is `identityLine`.
 import type { Credibility } from "./types";
 
-export type IdentityKind = "model" | "model-dynamic" | "published" | "unpublished" | "package-sum";
+export type IdentityKind = "model" | "model-dynamic" | "published" | "unpublished" | "package-sum" | "audit";
 
 export type EstimateIdentity = {
   producer: string;
@@ -50,6 +50,7 @@ const KIND_WORD: Record<IdentityKind, string> = {
   published: "published",
   unpublished: "unpublished estimate",
   "package-sum": "sum of standalone published scores",
+  audit: "benchmark audit",
 };
 
 /**
@@ -133,6 +134,17 @@ export function estimateIdentity(result: IdentityResult, kind: IdentityKind): Es
       limitation: "Sum of standalone published scores, each on its source's own window. The sum does not adjust for interactions between the policies.",
     };
   }
+  if (kind === "audit") {
+    return {
+      producer: "This calculator",
+      kind,
+      window: "",
+      baseline: baselinePhrase(result.baseline_vintage),
+      tier: "none",
+      tierLabel: "tiers kept separate",
+      limitation: "Benchmark checks reported in separate tiers; tiers are never pooled into one accuracy figure.",
+    };
+  }
   const { tier, tierLabel, limitation } = resolveTier(result.credibility);
   if (kind === "unpublished") {
     // A list price nobody outside this repository published (its own estimate,
@@ -202,6 +214,7 @@ export function identityLine(identity: EstimateIdentity): string {
 export function shortProducer(identity: EstimateIdentity): string {
   if (identity.kind === "model" || identity.kind === "model-dynamic") return "calc.";
   if (identity.kind === "package-sum") return "sum";
+  if (identity.kind === "audit") return "audit";
   if (identity.kind === "unpublished") return "unpublished";
   const name = identity.producer.trim();
   if (/^published$/i.test(name)) return "published";

@@ -611,3 +611,13 @@ details.whytip { display: inline; }
 details.whytip > summary { display: inline; margin: 0; font-size: 14px; text-decoration: underline dotted; text-underline-offset: 3px; }
 details.whytip[open] > p { margin: 6px 0 0; max-width: 62ch; font-size: 14px; color: var(--muted); }
 @media (max-width: 720px) { main details.whytip > summary { display: inline-flex; } }
+
+/* Audit: tier cards stacked by hairline rules, figures beside their reading. */
+.tiercards { border-top: 2px solid var(--ink); display: grid; }
+.tiercard { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: 12px 24px; padding: 14px 0; border-bottom: 1px solid var(--rule); scroll-margin-top: 16px; }
+.tiercard .stage { border-right: 0; padding: 0; }
+.tiercard h3 { font-family: var(--display); font-weight: 500; font-size: 20px; margin: 0; line-height: 1.2; }
+.tierbody { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.tierbody p, .tierbody li { margin: 0; max-width: 65ch; font-size: 16px; line-height: 1.5; }
+.tierbody ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; color: var(--muted); }
+@media (max-width: 720px) { .tiercard { grid-template-columns: minmax(0, 1fr); gap: 8px; } .tiercard .stage { border-bottom: 0; } }
