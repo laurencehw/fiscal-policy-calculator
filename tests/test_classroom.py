@@ -13,6 +13,8 @@ Covers:
 
 from __future__ import annotations
 
+import json
+import re
 import sys
 from pathlib import Path
 
@@ -1200,4 +1202,65 @@ def test_laffer_assignment_does_not_teach_old_flat_offset_formula():
         assert legacy not in text, (
             f"laffer_curve.yaml still contains old flat offset formula {legacy!r}"
         )
+
+
+def test_values_assignment_links_match_exported_archetypes():
+    values_path = Path(__file__).resolve().parents[1] / "site_data" / "values.json"
+    archetypes = {
+        entry["id"] for entry in json.loads(values_path.read_text(encoding="utf-8"))["archetypes"]
+    }
+    assert len(archetypes) == 5
+
+    assignment = AssignmentLoader().load("values_to_budget")
+    chunks = [
+        assignment.title,
+        assignment.description,
+        *assignment.learning_objectives,
+    ]
+    for ex in assignment.exercises:
+        chunks.extend([ex.title, ex.prompt, ex.expected_insight, ex.solution_notes])
+        chunks.extend(h.text for h in ex.hints)
+        chunks.extend(p.label for p in ex.parameters)
+        chunks.extend(p.description for p in ex.parameters)
+    text = " ".join(" ".join(chunks).split())
+
+    literal_ids = {
+        match
+        for match in re.findall(r"/build\?values=([^\s),.\"']+)", text)
+        if "<" not in match
+    }
+    assert literal_ids, "values_to_budget.yaml has no literal /build?values=<id> links"
+    assert literal_ids <= archetypes, (
+        f"unknown archetype id(s) in values_to_budget.yaml: {sorted(literal_ids - archetypes)}"
+    )
+
+    ex1 = next(e for e in assignment.exercises if e.id == "values_ug_ex1")
+    ex1_ids = {
+        match
+        for match in re.findall(r"/build\?values=([^\s),.\"']+)", ex1.prompt)
+        if "<" not in match
+    }
+    assert ex1_ids == archetypes, (
+        "values_ug_ex1 prompt must name all five archetypes; "
+        f"missing={sorted(archetypes - ex1_ids)}, extra={sorted(ex1_ids - archetypes)}"
+    )
+
+
+def test_distributional_assignment_uses_site_table_labels():
+    assignment = AssignmentLoader().load("distributional_incidence")
+    chunks = [
+        assignment.title,
+        assignment.description,
+        *assignment.learning_objectives,
+    ]
+    for ex in assignment.exercises:
+        chunks.extend([ex.title, ex.prompt, ex.expected_insight, ex.solution_notes])
+        chunks.extend(h.text for h in ex.hints)
+        chunks.extend(p.label for p in ex.parameters)
+        chunks.extend(p.description for p in ex.parameters)
+    text = " ".join(" ".join(chunks).split())
+
+    assert "Share of total" in text
+    assert "Share of Total" not in text
+    assert "Share of Total Change" not in text
 

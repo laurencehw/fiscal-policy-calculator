@@ -1,6 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { answerLabel, baselineTag, completed, formatAnswer, levelFrom, parseProgress, progressKey, stepDigits, validateCheck, type ClassroomExercise } from "./classroom";
+import {
+  answerLabel,
+  baselineTag,
+  completed,
+  formatAnswer,
+  levelFrom,
+  parseProgress,
+  progressKey,
+  splitSitePaths,
+  stepDigits,
+  validateCheck,
+  type ClassroomExercise,
+} from "./classroom";
 
 test("answers print in their own units, as the engine prints them", () => {
   assert.equal(formatAnswer(-265.7), "-$265.7B");
@@ -54,4 +66,43 @@ test("baselineTag labels archived pre-2025 assignments and defaults everything e
   assert.deepEqual(baselineTag("current_law"), { label: "Current law", archived: false });
   assert.deepEqual(baselineTag(undefined), { label: "Current law", archived: false });
   assert.deepEqual(baselineTag("unknown_mode"), { label: "Current law", archived: false });
+});
+
+test("splitSitePaths links internal site paths without swallowing trailing punctuation", () => {
+  assert.deepEqual(
+    splitSitePaths('Open Build (/build?values=deficit-hawk) and read the panel.'),
+    [
+      { text: "Open Build (" },
+      { text: "/build?values=deficit-hawk", href: "/build?values=deficit-hawk" },
+      { text: ") and read the panel." },
+    ],
+  );
+  assert.deepEqual(
+    splitSitePaths('Try /build?values=deficit-hawk, /build?values=small-government.\nSee "/explore/corporate-28pct".'),
+    [
+      { text: "Try " },
+      { text: "/build?values=deficit-hawk", href: "/build?values=deficit-hawk" },
+      { text: ", " },
+      { text: "/build?values=small-government", href: "/build?values=small-government" },
+      { text: '.\nSee "' },
+      { text: "/explore/corporate-28pct", href: "/explore/corporate-28pct" },
+      { text: '".' },
+    ],
+  );
+});
+
+test("splitSitePaths leaves fractions, slash words, external URLs, file paths, placeholders and plain text unlinked", () => {
+  for (const plain of [
+    "$2.2T / $10.0T",
+    "2.2T/10.0T",
+    "and/or",
+    "https://example.com/build",
+    "fiscal_model/models/olg.py",
+    "/build?values=<archetype_id>",
+    "/not-a-route/page",
+    "No paths in this sentence.",
+    "",
+  ]) {
+    assert.deepEqual(splitSitePaths(plain), [{ text: plain }]);
+  }
 });
