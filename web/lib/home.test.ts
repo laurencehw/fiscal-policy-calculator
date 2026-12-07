@@ -191,7 +191,7 @@ test("AUDIENCE_DOORS has four plain audience cards whose links resolve to real p
 });
 
 test("each starting point opens a page that exists", () => {
-  assert.equal(STARTING_POINTS.length, 3);
+  assert.equal(STARTING_POINTS.length, 4);
   for (const start of STARTING_POINTS) {
     const path = start.href.split("?")[0];
     assert.ok(fs.existsSync(new URL(`../app${path}/page.tsx`, import.meta.url)), start.href);

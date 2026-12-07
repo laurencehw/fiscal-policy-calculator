@@ -52,7 +52,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           Budget figures are ten-year estimates from the calculator&apos;s Python engine, computed nightly, unless a
           page says otherwise (Social Security and Generations look further ahead). Where an agency or research
           group has published a score for the same policy, the page shows it and how far apart the two are.
-          Agreement on a calibrated policy is by construction, and the page says so.
+          Where a row is tuned to match a published score, it matches by construction, and the page says so.
         </p>
         <p>
           A personal, non-commercial project by{" "}
