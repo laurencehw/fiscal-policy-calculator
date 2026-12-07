@@ -20,6 +20,11 @@ export type TailorInput = {
   dynamic: boolean;
   /** Elasticity of taxable income (individual income tax only); defaults to 0.25. */
   eti?: number;
+  /**
+   * Capital gains only: the persistent elasticity of realizations to the tax rate;
+   * defaults to the module's 0.72 (Dowd, McClelland and Muthitacharoen 2015).
+   */
+  cge?: number;
 };
 
 export const RATE_MIN = -10;
@@ -28,6 +33,9 @@ export const WHO_MAX = 10_000_000;
 export const ETI_MIN = 0;
 export const ETI_MAX = 0.8;
 export const DEFAULT_ETI = 0.25;
+export const CGE_MIN = 0;
+export const CGE_MAX = 1.5;
+export const DEFAULT_CGE = 0.72;
 
 export const WHO_CHOICES: { token: string; dollars: number; label: string }[] = [
   { token: "all", dollars: 0, label: "Everyone" },
@@ -83,8 +91,14 @@ export function fromQuery(params: URLSearchParams): { input: TailorInput; run: b
     const clamped = Math.round(clamp(eti, ETI_MIN, ETI_MAX) * 100) / 100;
     if (Math.abs(clamped - DEFAULT_ETI) > 1e-6) input.eti = clamped;
   }
+  const cge = number(params.get("cge"));
+  if (cge !== null && input.kind === "capital_gains") {
+    const clamped = Math.round(clamp(cge, CGE_MIN, CGE_MAX) * 100) / 100;
+    if (Math.abs(clamped - DEFAULT_CGE) > 1e-6) input.cge = clamped;
+  }
   if (input.kind === "corporate") input.who = 0;
   if (input.kind !== "income") delete input.eti;
+  if (input.kind !== "capital_gains") delete input.cge;
   const run = ["1", "true", "yes", "on"].includes((params.get("run") ?? "").trim().toLowerCase());
   return { input, run };
 }
@@ -96,6 +110,9 @@ export function toQuery(input: TailorInput): string {
     parts.push(`who=${WHO_CHOICES.find((c) => c.dollars === input.who)?.token ?? String(input.who)}`);
     if (input.kind === "income" && input.eti !== undefined && Math.abs(input.eti - DEFAULT_ETI) > 1e-6) {
       parts.push(`eti=${input.eti}`);
+    }
+    if (input.kind === "capital_gains" && input.cge !== undefined && Math.abs(input.cge - DEFAULT_CGE) > 1e-6) {
+      parts.push(`cge=${input.cge}`);
     }
   }
   parts.push(`duration=${input.duration}`, `dynamic=${input.dynamic ? 1 : 0}`, "run=1");
@@ -128,6 +145,13 @@ export function validate(body: unknown): TailorInput | string {
       out.eti = Math.round(b.eti * 100) / 100;
     }
   }
+  if (b.cge !== undefined) {
+    if (typeof b.cge !== "number" || !Number.isFinite(b.cge)) return "cge must be a number.";
+    if (b.cge < CGE_MIN || b.cge > CGE_MAX) return `cge must be between ${CGE_MIN} and ${CGE_MAX}.`;
+    if (b.kind === "capital_gains" && Math.abs(b.cge - DEFAULT_CGE) > 1e-6) {
+      out.cge = Math.round(b.cge * 100) / 100;
+    }
+  }
   return out;
 }
 
@@ -155,5 +179,6 @@ export function engineRequest(input: TailorInput): Record<string, unknown> {
     duration_years: input.duration,
     dynamic: true,
     policy_type: { income: "income_tax", capital_gains: "capital_gains_tax", corporate: "corporate_tax" }[input.kind],
+    ...(input.kind === "capital_gains" && input.cge !== undefined ? { realization_elasticity: input.cge } : {}),
   };
 }

@@ -354,6 +354,19 @@ class ScorePolicyRequest(BaseModel):
     elasticity: float = Field(
         0.25, ge=0, le=2.0, allow_inf_nan=False, description="Taxable income elasticity"
     )
+    realization_elasticity: float | None = Field(
+        None,
+        ge=0,
+        le=2.0,
+        allow_inf_nan=False,
+        description=(
+            "capital_gains_tax only: the persistent elasticity of realizations "
+            "to the tax rate (semi-log, at the module's 22% reference rate). "
+            "Omit it for the module's frozen Dowd-McClelland-Muthitacharoen "
+            "0.72. The one-year timing response is scaled in the same "
+            "proportion (1.20 x value / 0.72). Rejected for other policy types."
+        ),
+    )
     ordinary_income_base: bool = Field(
         DEFAULT_ORDINARY_INCOME_BASE,
         description=(
@@ -948,6 +961,12 @@ def _resolve_custom_policy_type(raw_policy_type: str) -> PolicyType:
 _SCORING_WINDOW_YEARS = 10
 
 
+#: The capital-gains module's frozen realization response (CapitalGainsPolicy's
+#: own defaults), read rather than retyped so the two cannot drift.
+DEFAULT_PERSISTENT_ELASTICITY = CapitalGainsPolicy.__dataclass_fields__["persistent_elasticity"].default
+DEFAULT_TRANSITORY_ELASTICITY = CapitalGainsPolicy.__dataclass_fields__["transitory_elasticity"].default
+
+
 def _build_custom_policy(request: ScorePolicyRequest, policy_type: PolicyType) -> Any:
     """Build the policy ``/score`` scores, on the base its type names.
 
@@ -956,6 +975,10 @@ def _build_custom_policy(request: ScorePolicyRequest, policy_type: PolicyType) -
     off, every duration scored identically.
     """
     sunset = request.duration_years < _SCORING_WINDOW_YEARS
+    if request.realization_elasticity is not None and policy_type != PolicyType.CAPITAL_GAINS_TAX:
+        raise PolicyValidationError(
+            "realization_elasticity applies only to policy_type 'capital_gains_tax'."
+        )
     if policy_type == PolicyType.CORPORATE_TAX:
         if request.income_threshold:
             raise PolicyValidationError(
@@ -982,8 +1005,17 @@ def _build_custom_policy(request: ScorePolicyRequest, policy_type: PolicyType) -
         # the baseline rate and the realizations base to the SOI
         # auto-population at the threshold, and the realization response is
         # the module's frozen Dowd-McClelland-Muthitacharoen pair. The
-        # ``elasticity`` field is the ETI and does not apply.
+        # ``elasticity`` field is the ETI and does not apply; a caller who wants a
+        # different realization response sends ``realization_elasticity``.
+        elasticity_overrides: dict[str, float] = {}
+        if request.realization_elasticity is not None:
+            persistent = float(request.realization_elasticity)
+            elasticity_overrides = {
+                "persistent_elasticity": persistent,
+                "transitory_elasticity": DEFAULT_TRANSITORY_ELASTICITY * persistent / DEFAULT_PERSISTENT_ELASTICITY,
+            }
         return CapitalGainsPolicy(
+            **elasticity_overrides,
             name=request.name,
             description=request.description,
             policy_type=policy_type,

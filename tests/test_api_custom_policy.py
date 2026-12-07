@@ -138,6 +138,21 @@ def test_capital_gains_tax_is_scored_as_the_benchmark_rows_are():
     assert payload["credibility"]["policy_class"] == "capital_gains"
 
 
+def test_realization_elasticity_moves_only_the_capital_gains_response():
+    """Tailor's elasticity control: omitted, the score is the module's frozen 0.72;
+    sent, a weaker response raises more from a large increase at the top, and the
+    field is refused for any other policy type rather than silently ignored."""
+    base = dict(policy_type="capital_gains_tax", rate_change=0.092, income_threshold=1_000_000)
+    default = _score(**base).json()["ten_year_deficit_impact"]
+    same = _score(**base, realization_elasticity=0.72).json()["ten_year_deficit_impact"]
+    weak = _score(**base, realization_elasticity=0.3).json()["ten_year_deficit_impact"]
+    assert abs(default - same) < 1e-6
+    assert weak < default - 100  # more revenue (a larger deficit reduction)
+    refused = _score(policy_type="income_tax", rate_change=0.01, income_threshold=400_000, realization_elasticity=0.3)
+    assert refused.status_code == 400
+    assert "capital_gains_tax" in refused.json()["detail"]
+
+
 def test_a_capital_gains_cut_below_zero_says_which_rate():
     response = _score(policy_type="capital_gains_tax", rate_change=-0.05)
     assert response.status_code == 400
