@@ -1,0 +1,84 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { BudgetPageClient } from "@/components/budget/BudgetPageClient";
+import { BudgetSankey } from "@/components/budget/BudgetSankey";
+import { buildYearSankey, type PresetOverlayInput } from "@/lib/anatomy";
+import { budgetAnatomy, preset, presets } from "@/lib/data";
+import { presetDisplayName } from "@/lib/format";
+import { pageMeta } from "@/lib/meta";
+
+export const metadata: Metadata = pageMeta({
+  title: "Budget anatomy",
+  description: "One fiscal year of federal revenues, offsetting receipts, borrowing, and outlays from CBO data.",
+  path: "/budget",
+});
+
+export default function BudgetPage() {
+  const data = budgetAnatomy();
+
+  if (!data || data.years.length === 0) {
+    return (
+      <div className="work">
+        <header>
+          <span className="eyebrow">Explore</span>
+          <h1>Budget anatomy</h1>
+          <p className="sentence">Budget anatomy data has not been exported yet.</p>
+        </header>
+      </div>
+    );
+  }
+
+  const presetOverlays: Record<string, PresetOverlayInput> = {};
+  for (const info of presets()) {
+    const file = preset(info.id);
+    if (!file) continue;
+    presetOverlays[info.id] = {
+      id: info.id,
+      name: presetDisplayName(info),
+      years: file.conventional.year_by_year.map((row) => ({
+        year: row.year,
+        effect: row.final_effect,
+      })),
+    };
+  }
+
+  const defaultRow =
+    data.years.find((row) => row.year === data.first_projected_year) ?? data.years[data.years.length - 1];
+  const defaultModel = buildYearSankey(defaultRow);
+
+  return (
+    <div className="work">
+      <header>
+        <span className="eyebrow">Explore</span>
+        <h1>Budget anatomy</h1>
+        <p className="sentence">
+          Every proposal on this site is a ten-year change, so this chart shows one fiscal year of federal money in
+          and money out in full. In any year, tax revenues plus offsetting receipts plus borrowing equal gross federal
+          outlays, or when revenues exceed spending, the surplus pays down debt.
+        </p>
+        <p className="note">
+          Actuals run from FY{data.first_year} through FY{data.first_projected_year - 1}, and projected years from FY
+          {data.first_projected_year} through FY{data.last_year} follow the {data.source.vintage_label} baseline.
+        </p>
+      </header>
+
+      <Suspense
+        fallback={
+          <section className="chart budget-section" aria-labelledby="budget-sankey-heading">
+            <div className="head">
+              <div className="budget-title">
+                <h2 id="budget-sankey-heading">Federal budget, FY{defaultModel.year}</h2>
+                <span className={defaultModel.projected ? "budget-status projected" : "budget-status"}>
+                  {defaultModel.projected ? "CBO projection" : "Actual"}
+                </span>
+              </div>
+            </div>
+            <BudgetSankey model={defaultModel} unit="dollars" overlay={{ status: "none" }} />
+          </section>
+        }
+      >
+        <BudgetPageClient data={data} presetOverlays={presetOverlays} />
+      </Suspense>
+    </div>
+  );
+}

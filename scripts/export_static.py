@@ -53,6 +53,9 @@ once a night, and written as JSON under ``site_data/``:
 - ``baseline.json``: CBO's February 2026 deficit, debt held by the public and
   nominal GDP by fiscal year, so a proposal page can draw the policy on the
   baseline. Deficit keeps CBO's sign.
+- ``budget-anatomy.json``: CBO historical and February 2026 baseline federal
+  budget levels by fiscal year, built offline from pinned CBO source files
+  (``scripts/build_budget_anatomy.py``).
 - ``changes.json``: what moved since the previous export, kept for a year:
   preset scores that moved by more than 0.5% (old and new figures), new CBO
   estimates in the tracker, and a baseline vintage change. Each item says
@@ -282,6 +285,13 @@ def baseline_payload() -> dict[str, Any]:
         "window": "FY2026-2035",
         "years": years,
     }
+
+
+def budget_anatomy_payload() -> dict[str, Any]:
+    """CBO historical and February 2026 baseline budget levels (``scripts/build_budget_anatomy.py``)."""
+    from scripts.build_budget_anatomy import build_payload
+
+    return build_payload()
 
 
 def score_preset_payload(preset_id: str, *, dynamic: bool) -> dict[str, Any]:
@@ -948,6 +958,7 @@ def export(
     _write(out / "ranges.json", estimator_strips_payload(headlines))
     _write(out / "estimates.json", estimates_payload())
     _write(out / "baseline.json", baseline_payload())
+    _write(out / "budget-anatomy.json", budget_anatomy_payload())
     social_security = social_security_payload()
     _write(out / "social-security.json", social_security, compact=True)
     classroom = classroom_payloads()

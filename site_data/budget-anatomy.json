@@ -1,0 +1,2519 @@
+{
+  "schema_version": 1,
+  "source": {
+    "publisher": "Congressional Budget Office",
+    "vintage_label": "CBO, February 2026",
+    "repository": "US-CBO/cbo-data",
+    "commit": "c22d416f24055a05cbdf0b49dde4b99f66be66e2",
+    "files": [
+      {
+        "file": "sources/historical_budget_annual_fy_2026-02.csv",
+        "repository": "US-CBO/cbo-data",
+        "commit": "c22d416f24055a05cbdf0b49dde4b99f66be66e2",
+        "source_path": "data/budget/historical_budget/annual_fy_2026-02.csv",
+        "url": "https://raw.githubusercontent.com/US-CBO/cbo-data/c22d416f24055a05cbdf0b49dde4b99f66be66e2/data/budget/historical_budget/annual_fy_2026-02.csv",
+        "sha256": "8fee9c6ec249b8b1685a189edbb28cfa8233022f72fe4f65723eb886c7ac7309",
+        "fetched": "2026-12-07"
+      },
+      {
+        "file": "sources/ten_year_budget_annual_fy_2026-02.csv",
+        "repository": "US-CBO/cbo-data",
+        "commit": "c22d416f24055a05cbdf0b49dde4b99f66be66e2",
+        "source_path": "data/budget/ten_year_budget/annual_fy_2026-02.csv",
+        "url": "https://raw.githubusercontent.com/US-CBO/cbo-data/c22d416f24055a05cbdf0b49dde4b99f66be66e2/data/budget/ten_year_budget/annual_fy_2026-02.csv",
+        "sha256": "6a2d727e70fb53512e45afdcc8d145f7dc952b2d4e87ca03591cb4e5bd63f0db",
+        "fetched": "2026-12-07"
+      },
+      {
+        "file": "sources/historical_economic_annual_fy_2026-02.csv",
+        "repository": "US-CBO/cbo-data",
+        "commit": "c22d416f24055a05cbdf0b49dde4b99f66be66e2",
+        "source_path": "data/economic/historical_economic/annual_fy_2026-02.csv",
+        "url": "https://raw.githubusercontent.com/US-CBO/cbo-data/c22d416f24055a05cbdf0b49dde4b99f66be66e2/data/economic/historical_economic/annual_fy_2026-02.csv",
+        "sha256": "12de0d87266f485685362fca9e8bfaff4d1c3ab5913e2eeee069bf3c7686d651",
+        "fetched": "2026-12-07"
+      }
+    ],
+    "gdp_note": "Nominal fiscal-year GDP is implied by CBO's own outlays and outlays-as-a-share-of-GDP series so every printed GDP share is reproduced."
+  },
+  "first_year": 1962,
+  "last_year": 2036,
+  "first_projected_year": 2026,
+  "years": [
+    {
+      "year": 1962,
+      "projected": false,
+      "gdp": 585.7,
+      "revenue": {
+        "individual_income": 45.571,
+        "payroll": 17.046,
+        "corporate_income": 20.523,
+        "customs": 1.142,
+        "other": 15.394,
+        "total": 99.676
+      },
+      "offsetting_receipts": 7.192,
+      "mandatory": {
+        "social_security": 14.047,
+        "medicare": 0.0,
+        "medicaid": 0.103,
+        "income_security": 6.105,
+        "veterans_and_federal_retirement": 6.637,
+        "other": 8.157,
+        "total_gross": 35.049
+      },
+      "discretionary": {
+        "defense": 52.55,
+        "nondefense": 19.525,
+        "total": 72.075
+      },
+      "net_interest": 6.889,
+      "outlays_total": 106.821,
+      "deficit": 7.145,
+      "debt_held_by_public_end": 248.01,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1963,
+      "projected": false,
+      "gdp": 618.2,
+      "revenue": {
+        "individual_income": 47.588,
+        "payroll": 19.804,
+        "corporate_income": 21.579,
+        "customs": 1.205,
+        "other": 16.384,
+        "total": 106.56
+      },
+      "offsetting_receipts": 8.47,
+      "mandatory": {
+        "social_security": 15.456,
+        "medicare": 0.0,
+        "medicaid": 0.157,
+        "income_security": 6.458,
+        "veterans_and_federal_retirement": 7.095,
+        "other": 7.586,
+        "total_gross": 36.752
+      },
+      "discretionary": {
+        "defense": 53.718,
+        "nondefense": 21.576,
+        "total": 75.294
+      },
+      "net_interest": 7.74,
+      "outlays_total": 111.316,
+      "deficit": 4.756,
+      "debt_held_by_public_end": 253.978,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1964,
+      "projected": false,
+      "gdp": 661.7,
+      "revenue": {
+        "individual_income": 48.697,
+        "payroll": 21.963,
+        "corporate_income": 23.493,
+        "customs": 1.252,
+        "other": 17.208,
+        "total": 112.613
+      },
+      "offsetting_receipts": 8.137,
+      "mandatory": {
+        "social_security": 16.247,
+        "medicare": 0.0,
+        "medicaid": 0.21,
+        "income_security": 6.36,
+        "veterans_and_federal_retirement": 7.335,
+        "other": 9.178,
+        "total_gross": 39.33
+      },
+      "discretionary": {
+        "defense": 55.038,
+        "nondefense": 24.098,
+        "total": 79.136
+      },
+      "net_interest": 8.199,
+      "outlays_total": 118.528,
+      "deficit": 5.915,
+      "debt_held_by_public_end": 256.849,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1965,
+      "projected": false,
+      "gdp": 709.3,
+      "revenue": {
+        "individual_income": 48.792,
+        "payroll": 22.242,
+        "corporate_income": 25.461,
+        "customs": 1.442,
+        "other": 18.88,
+        "total": 116.817
+      },
+      "offsetting_receipts": 8.178,
+      "mandatory": {
+        "social_security": 17.078,
+        "medicare": 0.0,
+        "medicaid": 0.272,
+        "income_security": 5.621,
+        "veterans_and_federal_retirement": 7.686,
+        "other": 9.365,
+        "total_gross": 40.022
+      },
+      "discretionary": {
+        "defense": 51.023,
+        "nondefense": 26.77,
+        "total": 77.793
+      },
+      "net_interest": 8.591,
+      "outlays_total": 118.228,
+      "deficit": 1.411,
+      "debt_held_by_public_end": 260.778,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1966,
+      "projected": false,
+      "gdp": 780.5,
+      "revenue": {
+        "individual_income": 55.446,
+        "payroll": 25.546,
+        "corporate_income": 30.073,
+        "customs": 1.767,
+        "other": 18.003,
+        "total": 130.835
+      },
+      "offsetting_receipts": 9.313,
+      "mandatory": {
+        "social_security": 20.257,
+        "medicare": 0.0,
+        "medicaid": 0.77,
+        "income_security": 5.187,
+        "veterans_and_federal_retirement": 8.102,
+        "other": 10.0,
+        "total_gross": 44.316
+      },
+      "discretionary": {
+        "defense": 58.998,
+        "nondefense": 31.145,
+        "total": 90.143
+      },
+      "net_interest": 9.386,
+      "outlays_total": 134.532,
+      "deficit": 3.697,
+      "debt_held_by_public_end": 263.714,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1967,
+      "projected": false,
+      "gdp": 836.5,
+      "revenue": {
+        "individual_income": 61.526,
+        "payroll": 32.619,
+        "corporate_income": 33.971,
+        "customs": 1.901,
+        "other": 18.805,
+        "total": 148.822
+      },
+      "offsetting_receipts": 10.773,
+      "mandatory": {
+        "social_security": 21.292,
+        "medicare": 3.172,
+        "medicaid": 1.173,
+        "income_security": 5.177,
+        "veterans_and_federal_retirement": 9.261,
+        "other": 11.421,
+        "total_gross": 51.496
+      },
+      "discretionary": {
+        "defense": 71.99,
+        "nondefense": 34.483,
+        "total": 106.473
+      },
+      "net_interest": 10.268,
+      "outlays_total": 157.464,
+      "deficit": 8.642,
+      "debt_held_by_public_end": 266.626,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1968,
+      "projected": false,
+      "gdp": 897.6,
+      "revenue": {
+        "individual_income": 68.726,
+        "payroll": 33.923,
+        "corporate_income": 28.665,
+        "customs": 2.038,
+        "other": 19.621,
+        "total": 152.973
+      },
+      "offsetting_receipts": 11.065,
+      "mandatory": {
+        "social_security": 23.293,
+        "medicare": 5.126,
+        "medicaid": 1.806,
+        "income_security": 5.939,
+        "veterans_and_federal_retirement": 9.994,
+        "other": 13.973,
+        "total_gross": 60.131
+      },
+      "discretionary": {
+        "defense": 82.152,
+        "nondefense": 35.826,
+        "total": 117.978
+      },
+      "net_interest": 11.09,
+      "outlays_total": 178.134,
+      "deficit": 25.161,
+      "debt_held_by_public_end": 289.545,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1969,
+      "projected": false,
+      "gdp": 980.2,
+      "revenue": {
+        "individual_income": 87.249,
+        "payroll": 39.015,
+        "corporate_income": 36.678,
+        "customs": 2.319,
+        "other": 21.621,
+        "total": 186.882
+      },
+      "offsetting_receipts": 11.32,
+      "mandatory": {
+        "social_security": 26.699,
+        "medicare": 6.299,
+        "medicaid": 2.285,
+        "income_security": 6.497,
+        "veterans_and_federal_retirement": 11.051,
+        "other": 12.112,
+        "total_gross": 64.943
+      },
+      "discretionary": {
+        "defense": 82.715,
+        "nondefense": 34.603,
+        "total": 117.318
+      },
+      "net_interest": 12.699,
+      "outlays_total": 183.64,
+      "deficit": -3.242,
+      "debt_held_by_public_end": 278.108,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1970,
+      "projected": false,
+      "gdp": 1046.7,
+      "revenue": {
+        "individual_income": 90.412,
+        "payroll": 44.362,
+        "corporate_income": 32.829,
+        "customs": 2.43,
+        "other": 22.774,
+        "total": 192.807
+      },
+      "offsetting_receipts": 11.897,
+      "mandatory": {
+        "social_security": 29.647,
+        "medicare": 6.783,
+        "medicaid": 2.727,
+        "income_security": 8.177,
+        "veterans_and_federal_retirement": 12.672,
+        "other": 12.906,
+        "total_gross": 72.912
+      },
+      "discretionary": {
+        "defense": 81.912,
+        "nondefense": 38.342,
+        "total": 120.254
+      },
+      "net_interest": 14.38,
+      "outlays_total": 195.649,
+      "deficit": 2.842,
+      "debt_held_by_public_end": 283.198,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1971,
+      "projected": false,
+      "gdp": 1116.6,
+      "revenue": {
+        "individual_income": 86.23,
+        "payroll": 47.325,
+        "corporate_income": 26.785,
+        "customs": 2.591,
+        "other": 24.208,
+        "total": 187.139
+      },
+      "offsetting_receipts": 14.38,
+      "mandatory": {
+        "social_security": 35.13,
+        "medicare": 7.478,
+        "medicaid": 3.362,
+        "income_security": 13.413,
+        "veterans_and_federal_retirement": 14.832,
+        "other": 12.965,
+        "total_gross": 87.18
+      },
+      "discretionary": {
+        "defense": 79.009,
+        "nondefense": 43.522,
+        "total": 122.531
+      },
+      "net_interest": 14.841,
+      "outlays_total": 210.172,
+      "deficit": 23.033,
+      "debt_held_by_public_end": 303.037,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1972,
+      "projected": false,
+      "gdp": 1216.2,
+      "revenue": {
+        "individual_income": 94.737,
+        "payroll": 52.574,
+        "corporate_income": 32.166,
+        "customs": 3.287,
+        "other": 24.545,
+        "total": 207.309
+      },
+      "offsetting_receipts": 14.424,
+      "mandatory": {
+        "social_security": 39.363,
+        "medicare": 8.364,
+        "medicaid": 4.601,
+        "income_security": 16.415,
+        "veterans_and_federal_retirement": 16.648,
+        "other": 15.692,
+        "total_gross": 101.083
+      },
+      "discretionary": {
+        "defense": 79.338,
+        "nondefense": 49.206,
+        "total": 128.544
+      },
+      "net_interest": 15.478,
+      "outlays_total": 230.681,
+      "deficit": 23.372,
+      "debt_held_by_public_end": 322.377,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1973,
+      "projected": false,
+      "gdp": 1352.7,
+      "revenue": {
+        "individual_income": 103.246,
+        "payroll": 63.115,
+        "corporate_income": 36.153,
+        "customs": 3.188,
+        "other": 25.097,
+        "total": 230.799
+      },
+      "offsetting_receipts": 18.589,
+      "mandatory": {
+        "social_security": 48.176,
+        "medicare": 9.04,
+        "medicaid": 4.6,
+        "income_security": 14.451,
+        "veterans_and_federal_retirement": 18.971,
+        "other": 21.315,
+        "total_gross": 116.553
+      },
+      "discretionary": {
+        "defense": 77.095,
+        "nondefense": 53.299,
+        "total": 130.394
+      },
+      "net_interest": 17.349,
+      "outlays_total": 245.707,
+      "deficit": 14.908,
+      "debt_held_by_public_end": 340.91,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1974,
+      "projected": false,
+      "gdp": 1482.8,
+      "revenue": {
+        "individual_income": 118.952,
+        "payroll": 75.071,
+        "corporate_income": 38.62,
+        "customs": 3.334,
+        "other": 27.247,
+        "total": 263.224
+      },
+      "offsetting_receipts": 22.79,
+      "mandatory": {
+        "social_security": 54.989,
+        "medicare": 10.68,
+        "medicaid": 5.818,
+        "income_security": 17.398,
+        "veterans_and_federal_retirement": 21.588,
+        "other": 22.02,
+        "total_gross": 132.493
+      },
+      "discretionary": {
+        "defense": 80.72,
+        "nondefense": 57.487,
+        "total": 138.207
+      },
+      "net_interest": 21.449,
+      "outlays_total": 269.359,
+      "deficit": 6.135,
+      "debt_held_by_public_end": 343.699,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1975,
+      "projected": false,
+      "gdp": 1606.9,
+      "revenue": {
+        "individual_income": 122.386,
+        "payroll": 84.534,
+        "corporate_income": 40.621,
+        "customs": 3.676,
+        "other": 27.873,
+        "total": 279.09
+      },
+      "offsetting_receipts": 19.718,
+      "mandatory": {
+        "social_security": 63.557,
+        "medicare": 14.121,
+        "medicaid": 6.84,
+        "income_security": 28.889,
+        "veterans_and_federal_retirement": 28.209,
+        "other": 29.225,
+        "total_gross": 170.841
+      },
+      "discretionary": {
+        "defense": 87.615,
+        "nondefense": 70.35,
+        "total": 157.965
+      },
+      "net_interest": 23.244,
+      "outlays_total": 332.332,
+      "deficit": 53.242,
+      "debt_held_by_public_end": 394.7,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1976,
+      "projected": false,
+      "gdp": 1786.1,
+      "revenue": {
+        "individual_income": 131.603,
+        "payroll": 90.769,
+        "corporate_income": 41.409,
+        "customs": 4.074,
+        "other": 30.205,
+        "total": 298.06
+      },
+      "offsetting_receipts": 20.172,
+      "mandatory": {
+        "social_security": 72.699,
+        "medicare": 16.943,
+        "medicaid": 8.568,
+        "income_security": 37.604,
+        "veterans_and_federal_retirement": 30.407,
+        "other": 23.439,
+        "total_gross": 189.66
+      },
+      "discretionary": {
+        "defense": 89.876,
+        "nondefense": 85.701,
+        "total": 175.577
+      },
+      "net_interest": 26.727,
+      "outlays_total": 371.792,
+      "deficit": 73.732,
+      "debt_held_by_public_end": 477.404,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1977,
+      "projected": false,
+      "gdp": 2024.3,
+      "revenue": {
+        "individual_income": 157.626,
+        "payroll": 106.485,
+        "corporate_income": 54.892,
+        "customs": 5.15,
+        "other": 31.406,
+        "total": 355.559
+      },
+      "offsetting_receipts": 21.529,
+      "mandatory": {
+        "social_security": 83.691,
+        "medicare": 20.779,
+        "medicaid": 9.876,
+        "income_security": 34.528,
+        "veterans_and_federal_retirement": 31.778,
+        "other": 23.121,
+        "total_gross": 203.773
+      },
+      "discretionary": {
+        "defense": 97.517,
+        "nondefense": 99.556,
+        "total": 197.073
+      },
+      "net_interest": 29.901,
+      "outlays_total": 409.218,
+      "deficit": 53.659,
+      "debt_held_by_public_end": 549.104,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1978,
+      "projected": false,
+      "gdp": 2273.5,
+      "revenue": {
+        "individual_income": 180.988,
+        "payroll": 120.967,
+        "corporate_income": 59.952,
+        "customs": 6.573,
+        "other": 31.081,
+        "total": 399.561
+      },
+      "offsetting_receipts": 22.727,
+      "mandatory": {
+        "social_security": 92.448,
+        "medicare": 24.275,
+        "medicaid": 10.68,
+        "income_security": 32.042,
+        "veterans_and_federal_retirement": 34.16,
+        "other": 33.7,
+        "total_gross": 227.305
+      },
+      "discretionary": {
+        "defense": 104.649,
+        "nondefense": 114.061,
+        "total": 218.71
+      },
+      "net_interest": 35.458,
+      "outlays_total": 458.746,
+      "deficit": 59.185,
+      "debt_held_by_public_end": 607.126,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1979,
+      "projected": false,
+      "gdp": 2565.6,
+      "revenue": {
+        "individual_income": 217.841,
+        "payroll": 138.939,
+        "corporate_income": 65.677,
+        "customs": 7.439,
+        "other": 33.406,
+        "total": 463.302
+      },
+      "offsetting_receipts": 25.554,
+      "mandatory": {
+        "social_security": 102.594,
+        "medicare": 28.16,
+        "medicaid": 12.407,
+        "income_security": 32.124,
+        "veterans_and_federal_retirement": 37.515,
+        "other": 34.151,
+        "total_gross": 246.951
+      },
+      "discretionary": {
+        "defense": 116.777,
+        "nondefense": 123.221,
+        "total": 239.998
+      },
+      "net_interest": 42.633,
+      "outlays_total": 504.028,
+      "deficit": 40.726,
+      "debt_held_by_public_end": 640.306,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1980,
+      "projected": false,
+      "gdp": 2791.9,
+      "revenue": {
+        "individual_income": 244.069,
+        "payroll": 157.803,
+        "corporate_income": 64.6,
+        "customs": 7.174,
+        "other": 43.466,
+        "total": 517.112
+      },
+      "offsetting_receipts": 29.994,
+      "mandatory": {
+        "social_security": 117.053,
+        "medicare": 33.955,
+        "medicaid": 13.957,
+        "income_security": 44.274,
+        "veterans_and_federal_retirement": 42.134,
+        "other": 40.705,
+        "total_gross": 292.078
+      },
+      "discretionary": {
+        "defense": 134.629,
+        "nondefense": 141.695,
+        "total": 276.324
+      },
+      "net_interest": 52.533,
+      "outlays_total": 590.941,
+      "deficit": 73.829,
+      "debt_held_by_public_end": 711.923,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1981,
+      "projected": false,
+      "gdp": 3133.2,
+      "revenue": {
+        "individual_income": 285.917,
+        "payroll": 182.72,
+        "corporate_income": 61.137,
+        "customs": 8.083,
+        "other": 61.415,
+        "total": 599.272
+      },
+      "offsetting_receipts": 39.007,
+      "mandatory": {
+        "social_security": 137.881,
+        "medicare": 41.267,
+        "medicaid": 16.833,
+        "income_security": 49.787,
+        "veterans_and_federal_retirement": 48.256,
+        "other": 46.545,
+        "total_gross": 340.569
+      },
+      "discretionary": {
+        "defense": 157.964,
+        "nondefense": 149.949,
+        "total": 307.913
+      },
+      "net_interest": 68.766,
+      "outlays_total": 678.241,
+      "deficit": 78.969,
+      "debt_held_by_public_end": 789.41,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1982,
+      "projected": false,
+      "gdp": 3313.4,
+      "revenue": {
+        "individual_income": 297.744,
+        "payroll": 201.498,
+        "corporate_income": 49.207,
+        "customs": 8.854,
+        "other": 60.463,
+        "total": 617.766
+      },
+      "offsetting_receipts": 37.194,
+      "mandatory": {
+        "social_security": 153.916,
+        "medicare": 49.167,
+        "medicaid": 17.391,
+        "income_security": 53.103,
+        "veterans_and_federal_retirement": 51.953,
+        "other": 46.423,
+        "total_gross": 371.953
+      },
+      "discretionary": {
+        "defense": 185.933,
+        "nondefense": 140.019,
+        "total": 325.952
+      },
+      "net_interest": 85.032,
+      "outlays_total": 745.743,
+      "deficit": 127.977,
+      "debt_held_by_public_end": 924.575,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1983,
+      "projected": false,
+      "gdp": 3536.0,
+      "revenue": {
+        "individual_income": 288.938,
+        "payroll": 208.994,
+        "corporate_income": 37.022,
+        "customs": 8.655,
+        "other": 56.953,
+        "total": 600.562
+      },
+      "offsetting_receipts": 45.618,
+      "mandatory": {
+        "social_security": 168.513,
+        "medicare": 55.526,
+        "medicaid": 18.985,
+        "income_security": 64.167,
+        "veterans_and_federal_retirement": 54.599,
+        "other": 49.074,
+        "total_gross": 410.864
+      },
+      "discretionary": {
+        "defense": 209.882,
+        "nondefense": 143.428,
+        "total": 353.31
+      },
+      "net_interest": 89.808,
+      "outlays_total": 808.364,
+      "deficit": 207.802,
+      "debt_held_by_public_end": 1137.268,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1984,
+      "projected": false,
+      "gdp": 3949.2,
+      "revenue": {
+        "individual_income": 298.415,
+        "payroll": 239.376,
+        "corporate_income": 56.893,
+        "customs": 11.37,
+        "other": 60.384,
+        "total": 666.438
+      },
+      "offsetting_receipts": 44.964,
+      "mandatory": {
+        "social_security": 176.052,
+        "medicare": 61.138,
+        "medicaid": 20.061,
+        "income_security": 51.815,
+        "veterans_and_federal_retirement": 56.214,
+        "other": 40.94,
+        "total_gross": 406.22
+      },
+      "discretionary": {
+        "defense": 228.045,
+        "nondefense": 151.402,
+        "total": 379.447
+      },
+      "net_interest": 111.102,
+      "outlays_total": 851.805,
+      "deficit": 185.367,
+      "debt_held_by_public_end": 1306.975,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1985,
+      "projected": false,
+      "gdp": 4265.1,
+      "revenue": {
+        "individual_income": 334.531,
+        "payroll": 265.163,
+        "corporate_income": 61.331,
+        "customs": 12.079,
+        "other": 60.933,
+        "total": 734.037
+      },
+      "offsetting_receipts": 48.349,
+      "mandatory": {
+        "social_security": 186.432,
+        "medicare": 69.662,
+        "medicaid": 22.655,
+        "income_security": 52.584,
+        "veterans_and_federal_retirement": 56.894,
+        "other": 61.195,
+        "total_gross": 449.422
+      },
+      "discretionary": {
+        "defense": 253.109,
+        "nondefense": 162.684,
+        "total": 415.793
+      },
+      "net_interest": 129.478,
+      "outlays_total": 946.344,
+      "deficit": 212.307,
+      "debt_held_by_public_end": 1507.26,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1986,
+      "projected": false,
+      "gdp": 4526.2,
+      "revenue": {
+        "individual_income": 348.959,
+        "payroll": 283.901,
+        "corporate_income": 63.143,
+        "customs": 13.327,
+        "other": 59.825,
+        "total": 769.155
+      },
+      "offsetting_receipts": 47.77,
+      "mandatory": {
+        "social_security": 196.547,
+        "medicare": 74.186,
+        "medicaid": 24.995,
+        "income_security": 54.465,
+        "veterans_and_federal_retirement": 59.302,
+        "other": 54.12,
+        "total_gross": 463.615
+      },
+      "discretionary": {
+        "defense": 273.832,
+        "nondefense": 164.688,
+        "total": 438.52
+      },
+      "net_interest": 136.017,
+      "outlays_total": 990.382,
+      "deficit": 221.227,
+      "debt_held_by_public_end": 1740.623,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1987,
+      "projected": false,
+      "gdp": 4767.6,
+      "revenue": {
+        "individual_income": 392.557,
+        "payroll": 303.318,
+        "corporate_income": 83.926,
+        "customs": 15.085,
+        "other": 59.401,
+        "total": 854.287
+      },
+      "offsetting_receipts": 52.825,
+      "mandatory": {
+        "social_security": 205.072,
+        "medicare": 79.912,
+        "medicaid": 27.435,
+        "income_security": 55.304,
+        "veterans_and_federal_retirement": 62.25,
+        "other": 44.097,
+        "total_gross": 474.07
+      },
+      "discretionary": {
+        "defense": 282.517,
+        "nondefense": 161.644,
+        "total": 444.161
+      },
+      "net_interest": 138.611,
+      "outlays_total": 1004.017,
+      "deficit": 149.73,
+      "debt_held_by_public_end": 1889.753,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1988,
+      "projected": false,
+      "gdp": 5138.6,
+      "revenue": {
+        "individual_income": 401.181,
+        "payroll": 334.335,
+        "corporate_income": 94.508,
+        "customs": 16.198,
+        "other": 63.016,
+        "total": 909.238
+      },
+      "offsetting_receipts": 55.325,
+      "mandatory": {
+        "social_security": 216.808,
+        "medicare": 85.704,
+        "medicaid": 30.462,
+        "income_security": 57.524,
+        "veterans_and_federal_retirement": 67.063,
+        "other": 45.959,
+        "total_gross": 503.52
+      },
+      "discretionary": {
+        "defense": 290.918,
+        "nondefense": 173.5,
+        "total": 464.418
+      },
+      "net_interest": 151.803,
+      "outlays_total": 1064.416,
+      "deficit": 155.178,
+      "debt_held_by_public_end": 2051.616,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1989,
+      "projected": false,
+      "gdp": 5554.6,
+      "revenue": {
+        "individual_income": 445.69,
+        "payroll": 359.416,
+        "corporate_income": 103.291,
+        "customs": 16.334,
+        "other": 66.373,
+        "total": 991.104
+      },
+      "offsetting_receipts": 58.213,
+      "mandatory": {
+        "social_security": 230.395,
+        "medicare": 93.183,
+        "medicaid": 34.604,
+        "income_security": 61.129,
+        "veterans_and_federal_retirement": 70.126,
+        "other": 54.706,
+        "total_gross": 544.143
+      },
+      "discretionary": {
+        "defense": 304.034,
+        "nondefense": 184.798,
+        "total": 488.832
+      },
+      "net_interest": 168.981,
+      "outlays_total": 1143.743,
+      "deficit": 152.639,
+      "debt_held_by_public_end": 2190.716,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1990,
+      "projected": false,
+      "gdp": 5898.7,
+      "revenue": {
+        "individual_income": 466.884,
+        "payroll": 380.047,
+        "corporate_income": 93.507,
+        "customs": 16.707,
+        "other": 74.813,
+        "total": 1031.958
+      },
+      "offsetting_receipts": 57.538,
+      "mandatory": {
+        "social_security": 246.495,
+        "medicare": 107.048,
+        "medicaid": 41.103,
+        "income_security": 68.749,
+        "veterans_and_federal_retirement": 71.771,
+        "other": 90.44,
+        "total_gross": 625.606
+      },
+      "discretionary": {
+        "defense": 300.141,
+        "nondefense": 200.437,
+        "total": 500.578
+      },
+      "net_interest": 184.347,
+      "outlays_total": 1252.993,
+      "deficit": 221.035,
+      "debt_held_by_public_end": 2411.558,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1991,
+      "projected": false,
+      "gdp": 6093.2,
+      "revenue": {
+        "individual_income": 467.827,
+        "payroll": 396.015,
+        "corporate_income": 98.086,
+        "customs": 15.949,
+        "other": 77.111,
+        "total": 1054.988
+      },
+      "offsetting_receipts": 105.457,
+      "mandatory": {
+        "social_security": 266.765,
+        "medicare": 114.219,
+        "medicaid": 52.533,
+        "income_security": 86.931,
+        "veterans_and_federal_retirement": 78.213,
+        "other": 103.296,
+        "total_gross": 701.957
+      },
+      "discretionary": {
+        "defense": 319.704,
+        "nondefense": 213.574,
+        "total": 533.278
+      },
+      "net_interest": 194.448,
+      "outlays_total": 1324.226,
+      "deficit": 269.238,
+      "debt_held_by_public_end": 2688.999,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1992,
+      "projected": false,
+      "gdp": 6416.2,
+      "revenue": {
+        "individual_income": 475.964,
+        "payroll": 413.688,
+        "corporate_income": 100.27,
+        "customs": 17.359,
+        "other": 83.927,
+        "total": 1091.208
+      },
+      "offsetting_receipts": 69.308,
+      "mandatory": {
+        "social_security": 285.167,
+        "medicare": 129.41,
+        "medicaid": 67.827,
+        "income_security": 110.766,
+        "veterans_and_federal_retirement": 80.966,
+        "other": 43.554,
+        "total_gross": 717.69
+      },
+      "discretionary": {
+        "defense": 302.602,
+        "nondefense": 231.201,
+        "total": 533.803
+      },
+      "net_interest": 199.344,
+      "outlays_total": 1381.529,
+      "deficit": 290.321,
+      "debt_held_by_public_end": 2999.737,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1993,
+      "projected": false,
+      "gdp": 6775.2,
+      "revenue": {
+        "individual_income": 509.68,
+        "payroll": 428.299,
+        "corporate_income": 117.52,
+        "customs": 18.802,
+        "other": 80.033,
+        "total": 1154.334
+      },
+      "offsetting_receipts": 65.898,
+      "mandatory": {
+        "social_security": 301.985,
+        "medicare": 143.208,
+        "medicaid": 75.774,
+        "income_security": 117.093,
+        "veterans_and_federal_retirement": 84.727,
+        "other": 14.031,
+        "total_gross": 736.818
+      },
+      "discretionary": {
+        "defense": 292.43,
+        "nondefense": 247.323,
+        "total": 539.753
+      },
+      "net_interest": 198.713,
+      "outlays_total": 1409.386,
+      "deficit": 255.052,
+      "debt_held_by_public_end": 3248.396,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1994,
+      "projected": false,
+      "gdp": 7176.7,
+      "revenue": {
+        "individual_income": 543.055,
+        "payroll": 461.475,
+        "corporate_income": 140.385,
+        "customs": 20.099,
+        "other": 93.552,
+        "total": 1258.566
+      },
+      "offsetting_receipts": 68.502,
+      "mandatory": {
+        "social_security": 316.913,
+        "medicare": 159.58,
+        "medicaid": 82.034,
+        "income_security": 116.099,
+        "veterans_and_federal_retirement": 88.475,
+        "other": 22.881,
+        "total_gross": 785.982
+      },
+      "discretionary": {
+        "defense": 282.266,
+        "nondefense": 259.074,
+        "total": 541.34
+      },
+      "net_interest": 202.932,
+      "outlays_total": 1461.752,
+      "deficit": 203.186,
+      "debt_held_by_public_end": 3433.065,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1995,
+      "projected": false,
+      "gdp": 7560.6,
+      "revenue": {
+        "individual_income": 590.244,
+        "payroll": 484.473,
+        "corporate_income": 157.004,
+        "customs": 19.301,
+        "other": 100.768,
+        "total": 1351.79
+      },
+      "offsetting_receipts": 78.66,
+      "mandatory": {
+        "social_security": 333.273,
+        "medicare": 177.125,
+        "medicaid": 89.07,
+        "income_security": 116.649,
+        "veterans_and_federal_retirement": 91.809,
+        "other": 9.581,
+        "total_gross": 817.507
+      },
+      "discretionary": {
+        "defense": 273.562,
+        "nondefense": 271.199,
+        "total": 544.761
+      },
+      "net_interest": 232.134,
+      "outlays_total": 1515.742,
+      "deficit": 163.952,
+      "debt_held_by_public_end": 3604.378,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1996,
+      "projected": false,
+      "gdp": 7951.5,
+      "revenue": {
+        "individual_income": 656.417,
+        "payroll": 509.414,
+        "corporate_income": 171.824,
+        "customs": 18.67,
+        "other": 96.728,
+        "total": 1453.053
+      },
+      "offsetting_receipts": 70.969,
+      "mandatory": {
+        "social_security": 347.051,
+        "medicare": 191.31,
+        "medicaid": 91.99,
+        "income_security": 121.604,
+        "veterans_and_federal_retirement": 92.482,
+        "other": 13.23,
+        "total_gross": 857.667
+      },
+      "discretionary": {
+        "defense": 265.961,
+        "nondefense": 266.772,
+        "total": 532.733
+      },
+      "net_interest": 241.053,
+      "outlays_total": 1560.484,
+      "deficit": 107.431,
+      "debt_held_by_public_end": 3734.073,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1997,
+      "projected": false,
+      "gdp": 8450.9,
+      "revenue": {
+        "individual_income": 737.466,
+        "payroll": 539.371,
+        "corporate_income": 182.293,
+        "customs": 17.928,
+        "other": 102.174,
+        "total": 1579.232
+      },
+      "offsetting_receipts": 85.428,
+      "mandatory": {
+        "social_security": 362.296,
+        "medicare": 207.862,
+        "medicaid": 95.552,
+        "income_security": 122.475,
+        "veterans_and_federal_retirement": 97.977,
+        "other": 9.361,
+        "total_gross": 895.523
+      },
+      "discretionary": {
+        "defense": 271.674,
+        "nondefense": 275.363,
+        "total": 547.037
+      },
+      "net_interest": 243.984,
+      "outlays_total": 1601.116,
+      "deficit": 21.884,
+      "debt_held_by_public_end": 3772.344,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1998,
+      "projected": false,
+      "gdp": 8930.8,
+      "revenue": {
+        "individual_income": 828.586,
+        "payroll": 571.831,
+        "corporate_income": 188.677,
+        "customs": 18.297,
+        "other": 114.337,
+        "total": 1721.728
+      },
+      "offsetting_receipts": 83.547,
+      "mandatory": {
+        "social_security": 376.119,
+        "medicare": 210.98,
+        "medicaid": 101.234,
+        "income_security": 122.143,
+        "veterans_and_federal_retirement": 102.067,
+        "other": 30.349,
+        "total_gross": 942.892
+      },
+      "discretionary": {
+        "defense": 270.25,
+        "nondefense": 281.745,
+        "total": 551.995
+      },
+      "net_interest": 241.118,
+      "outlays_total": 1652.458,
+      "deficit": -69.27,
+      "debt_held_by_public_end": 3721.099,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 1999,
+      "projected": false,
+      "gdp": 9479.4,
+      "revenue": {
+        "individual_income": 879.48,
+        "payroll": 611.833,
+        "corporate_income": 184.68,
+        "customs": 18.336,
+        "other": 133.123,
+        "total": 1827.452
+      },
+      "offsetting_receipts": 79.51,
+      "mandatory": {
+        "social_security": 386.991,
+        "medicare": 209.255,
+        "medicaid": 108.042,
+        "income_security": 129.018,
+        "veterans_and_federal_retirement": 105.143,
+        "other": 41.035,
+        "total_gross": 979.484
+      },
+      "discretionary": {
+        "defense": 275.463,
+        "nondefense": 296.65,
+        "total": 572.113
+      },
+      "net_interest": 229.755,
+      "outlays_total": 1701.842,
+      "deficit": -125.61,
+      "debt_held_by_public_end": 3632.363,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 2000,
+      "projected": false,
+      "gdp": 10117.4,
+      "revenue": {
+        "individual_income": 1004.462,
+        "payroll": 652.852,
+        "corporate_income": 207.289,
+        "customs": 19.914,
+        "other": 140.674,
+        "total": 2025.191
+      },
+      "offsetting_receipts": 81.114,
+      "mandatory": {
+        "social_security": 406.048,
+        "medicare": 216.022,
+        "medicaid": 117.921,
+        "income_security": 133.939,
+        "veterans_and_federal_retirement": 110.061,
+        "other": 48.498,
+        "total_gross": 1032.489
+      },
+      "discretionary": {
+        "defense": 294.965,
+        "nondefense": 319.661,
+        "total": 614.626
+      },
+      "net_interest": 222.949,
+      "outlays_total": 1788.95,
+      "deficit": -236.241,
+      "debt_held_by_public_end": 3409.804,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 2001,
+      "projected": false,
+      "gdp": 10525.7,
+      "revenue": {
+        "individual_income": 994.339,
+        "payroll": 693.967,
+        "corporate_income": 151.075,
+        "customs": 19.369,
+        "other": 132.332,
+        "total": 1991.082
+      },
+      "offsetting_receipts": 89.334,
+      "mandatory": {
+        "social_security": 429.368,
+        "medicare": 237.859,
+        "medicaid": 129.374,
+        "income_security": 143.115,
+        "veterans_and_federal_retirement": 110.66,
+        "other": 46.596,
+        "total_gross": 1096.972
+      },
+      "discretionary": {
+        "defense": 306.075,
+        "nondefense": 342.966,
+        "total": 649.041
+      },
+      "net_interest": 206.167,
+      "outlays_total": 1862.846,
+      "deficit": -128.236,
+      "debt_held_by_public_end": 3319.615,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 2002,
+      "projected": false,
+      "gdp": 10828.7,
+      "revenue": {
+        "individual_income": 858.345,
+        "payroll": 700.76,
+        "corporate_income": 148.044,
+        "customs": 18.602,
+        "other": 127.385,
+        "total": 1853.136
+      },
+      "offsetting_receipts": 90.425,
+      "mandatory": {
+        "social_security": 452.073,
+        "medicare": 253.683,
+        "medicaid": 147.512,
+        "income_security": 180.349,
+        "veterans_and_federal_retirement": 118.57,
+        "other": 44.233,
+        "total_gross": 1196.42
+      },
+      "discretionary": {
+        "defense": 348.952,
+        "nondefense": 384.998,
+        "total": 733.95
+      },
+      "net_interest": 170.949,
+      "outlays_total": 2010.894,
+      "deficit": 157.758,
+      "debt_held_by_public_end": 3540.427,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 2003,
+      "projected": false,
+      "gdp": 11278.8,
+      "revenue": {
+        "individual_income": 793.699,
+        "payroll": 712.978,
+        "corporate_income": 131.778,
+        "customs": 19.862,
+        "other": 123.997,
+        "total": 1782.314
+      },
+      "offsetting_receipts": 100.989,
+      "mandatory": {
+        "social_security": 470.453,
+        "medicare": 274.151,
+        "medicaid": 160.693,
+        "income_security": 196.151,
+        "veterans_and_federal_retirement": 124.916,
+        "other": 57.112,
+        "total_gross": 1283.476
+      },
+      "discretionary": {
+        "defense": 404.942,
+        "nondefense": 419.397,
+        "total": 824.339
+      },
+      "net_interest": 153.073,
+      "outlays_total": 2159.899,
+      "deficit": 377.585,
+      "debt_held_by_public_end": 3913.443,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 2004,
+      "projected": false,
+      "gdp": 12028.3,
+      "revenue": {
+        "individual_income": 808.959,
+        "payroll": 733.407,
+        "corporate_income": 189.371,
+        "customs": 21.083,
+        "other": 127.294,
+        "total": 1880.114
+      },
+      "offsetting_receipts": 108.905,
+      "mandatory": {
+        "social_security": 491.537,
+        "medicare": 297.032,
+        "medicaid": 176.231,
+        "income_security": 190.594,
+        "veterans_and_federal_retirement": 129.245,
+        "other": 61.797,
+        "total_gross": 1346.436
+      },
+      "discretionary": {
+        "defense": 454.057,
+        "nondefense": 441.008,
+        "total": 895.065
+      },
+      "net_interest": 160.245,
+      "outlays_total": 2292.841,
+      "deficit": 412.727,
+      "debt_held_by_public_end": 4295.544,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 2005,
+      "projected": false,
+      "gdp": 12840.0,
+      "revenue": {
+        "individual_income": 927.222,
+        "payroll": 794.125,
+        "corporate_income": 278.282,
+        "customs": 23.379,
+        "other": 130.603,
+        "total": 2153.611
+      },
+      "offsetting_receipts": 128.673,
+      "mandatory": {
+        "social_security": 518.712,
+        "medicare": 335.122,
+        "medicaid": 181.72,
+        "income_security": 196.873,
+        "veterans_and_federal_retirement": 143.403,
+        "other": 72.273,
+        "total_gross": 1448.103
+      },
+      "discretionary": {
+        "defense": 493.603,
+        "nondefense": 474.938,
+        "total": 968.541
+      },
+      "net_interest": 183.986,
+      "outlays_total": 2471.957,
+      "deficit": 318.346,
+      "debt_held_by_public_end": 4592.212,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 2006,
+      "projected": false,
+      "gdp": 13636.6,
+      "revenue": {
+        "individual_income": 1043.908,
+        "payroll": 837.821,
+        "corporate_income": 353.915,
+        "customs": 24.81,
+        "other": 146.415,
+        "total": 2406.869
+      },
+      "offsetting_receipts": 144.312,
+      "mandatory": {
+        "social_security": 543.911,
+        "medicare": 376.82,
+        "medicaid": 180.625,
+        "income_security": 200.045,
+        "veterans_and_federal_retirement": 147.166,
+        "other": 107.568,
+        "total_gross": 1556.135
+      },
+      "discretionary": {
+        "defense": 519.967,
+        "nondefense": 496.657,
+        "total": 1016.624
+      },
+      "net_interest": 226.603,
+      "outlays_total": 2655.05,
+      "deficit": 248.181,
+      "debt_held_by_public_end": 4828.972,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 2007,
+      "projected": false,
+      "gdp": 14305.0,
+      "revenue": {
+        "individual_income": 1163.472,
+        "payroll": 869.607,
+        "corporate_income": 370.243,
+        "customs": 26.01,
+        "other": 138.653,
+        "total": 2567.985
+      },
+      "offsetting_receipts": 177.929,
+      "mandatory": {
+        "social_security": 581.442,
+        "medicare": 436.116,
+        "medicaid": 190.624,
+        "income_security": 203.11,
+        "veterans_and_federal_retirement": 153.311,
+        "other": 63.313,
+        "total_gross": 1627.916
+      },
+      "discretionary": {
+        "defense": 547.868,
+        "nondefense": 493.722,
+        "total": 1041.59
+      },
+      "net_interest": 237.109,
+      "outlays_total": 2728.686,
+      "deficit": 160.701,
+      "debt_held_by_public_end": 5035.129,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 2008,
+      "projected": false,
+      "gdp": 14796.6,
+      "revenue": {
+        "individual_income": 1145.747,
+        "payroll": 900.155,
+        "corporate_income": 304.346,
+        "customs": 27.568,
+        "other": 146.175,
+        "total": 2523.991
+      },
+      "offsetting_receipts": 185.428,
+      "mandatory": {
+        "social_security": 612.11,
+        "medicare": 455.99,
+        "medicaid": 201.426,
+        "income_security": 260.654,
+        "veterans_and_federal_retirement": 164.772,
+        "other": 85.379,
+        "total_gross": 1780.331
+      },
+      "discretionary": {
+        "defense": 612.434,
+        "nondefense": 522.45,
+        "total": 1134.884
+      },
+      "net_interest": 252.757,
+      "outlays_total": 2982.544,
+      "deficit": 458.553,
+      "debt_held_by_public_end": 5803.05,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 2009,
+      "projected": false,
+      "gdp": 14467.1,
+      "revenue": {
+        "individual_income": 915.308,
+        "payroll": 890.917,
+        "corporate_income": 138.229,
+        "customs": 22.453,
+        "other": 138.082,
+        "total": 2104.989
+      },
+      "offsetting_receipts": 194.58,
+      "mandatory": {
+        "social_security": 677.726,
+        "medicare": 499.924,
+        "medicaid": 250.924,
+        "income_security": 350.22,
+        "veterans_and_federal_retirement": 179.452,
+        "other": 329.575,
+        "total_gross": 2287.821
+      },
+      "discretionary": {
+        "defense": 656.724,
+        "nondefense": 580.81,
+        "total": 1237.534
+      },
+      "net_interest": 186.902,
+      "outlays_total": 3517.677,
+      "deficit": 1412.688,
+      "debt_held_by_public_end": 7544.707,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 2010,
+      "projected": false,
+      "gdp": 14884.5,
+      "revenue": {
+        "individual_income": 898.549,
+        "payroll": 864.814,
+        "corporate_income": 191.437,
+        "customs": 25.298,
+        "other": 182.608,
+        "total": 2162.706
+      },
+      "offsetting_receipts": 196.479,
+      "mandatory": {
+        "social_security": 700.752,
+        "medicare": 520.486,
+        "medicaid": 272.771,
+        "income_security": 437.291,
+        "veterans_and_federal_retirement": 190.404,
+        "other": -11.501,
+        "total_gross": 2110.203
+      },
+      "discretionary": {
+        "defense": 688.854,
+        "nondefense": 658.307,
+        "total": 1347.161
+      },
+      "net_interest": 196.194,
+      "outlays_total": 3457.079,
+      "deficit": 1294.373,
+      "debt_held_by_public_end": 9018.882,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 2011,
+      "projected": false,
+      "gdp": 15466.5,
+      "revenue": {
+        "individual_income": 1091.473,
+        "payroll": 818.792,
+        "corporate_income": 181.085,
+        "customs": 29.519,
+        "other": 182.597,
+        "total": 2303.466
+      },
+      "offsetting_receipts": 208.858,
+      "mandatory": {
+        "social_security": 724.923,
+        "medicare": 559.623,
+        "medicaid": 274.964,
+        "income_security": 404.039,
+        "veterans_and_federal_retirement": 208.791,
+        "other": 62.485,
+        "total_gross": 2234.825
+      },
+      "discretionary": {
+        "defense": 699.392,
+        "nondefense": 647.744,
+        "total": 1347.136
+      },
+      "net_interest": 229.962,
+      "outlays_total": 3603.065,
+      "deficit": 1299.599,
+      "debt_held_by_public_end": 10128.187,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 2012,
+      "projected": false,
+      "gdp": 16109.6,
+      "revenue": {
+        "individual_income": 1132.206,
+        "payroll": 845.314,
+        "corporate_income": 242.289,
+        "customs": 30.307,
+        "other": 199.874,
+        "total": 2449.99
+      },
+      "offsetting_receipts": 228.248,
+      "mandatory": {
+        "social_security": 767.714,
+        "medicare": 551.133,
+        "medicaid": 250.534,
+        "income_security": 353.588,
+        "veterans_and_federal_retirement": 204.045,
+        "other": 131.685,
+        "total_gross": 2258.699
+      },
+      "discretionary": {
+        "defense": 670.523,
+        "nondefense": 605.181,
+        "total": 1275.704
+      },
+      "net_interest": 220.408,
+      "outlays_total": 3526.563,
+      "deficit": 1076.573,
+      "debt_held_by_public_end": 11281.131,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 2013,
+      "projected": false,
+      "gdp": 16687.8,
+      "revenue": {
+        "individual_income": 1316.405,
+        "payroll": 947.82,
+        "corporate_income": 273.506,
+        "customs": 31.815,
+        "other": 205.56,
+        "total": 2775.106
+      },
+      "offsetting_receipts": 304.678,
+      "mandatory": {
+        "social_security": 807.841,
+        "medicare": 585.224,
+        "medicaid": 265.392,
+        "income_security": 339.507,
+        "veterans_and_federal_retirement": 226.237,
+        "other": 112.112,
+        "total_gross": 2336.313
+      },
+      "discretionary": {
+        "defense": 625.75,
+        "nondefense": 576.611,
+        "total": 1202.361
+      },
+      "net_interest": 220.885,
+      "outlays_total": 3454.881,
+      "deficit": 679.775,
+      "debt_held_by_public_end": 11982.713,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 2014,
+      "projected": false,
+      "gdp": 17427.7,
+      "revenue": {
+        "individual_income": 1394.568,
+        "payroll": 1023.458,
+        "corporate_income": 320.731,
+        "customs": 33.926,
+        "other": 248.808,
+        "total": 3021.491
+      },
+      "offsetting_receipts": 277.306,
+      "mandatory": {
+        "social_security": 844.876,
+        "medicare": 599.784,
+        "medicaid": 301.472,
+        "income_security": 310.898,
+        "veterans_and_federal_retirement": 235.751,
+        "other": 82.987,
+        "total_gross": 2375.768
+      },
+      "discretionary": {
+        "defense": 596.449,
+        "nondefense": 582.417,
+        "total": 1178.866
+      },
+      "net_interest": 228.956,
+      "outlays_total": 3506.284,
+      "deficit": 484.793,
+      "debt_held_by_public_end": 12779.899,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 2015,
+      "projected": false,
+      "gdp": 18164.1,
+      "revenue": {
+        "individual_income": 1540.802,
+        "payroll": 1065.257,
+        "corporate_income": 343.797,
+        "customs": 35.041,
+        "other": 264.993,
+        "total": 3249.89
+      },
+      "offsetting_receipts": 258.366,
+      "mandatory": {
+        "social_security": 881.891,
+        "medicare": 634.092,
+        "medicaid": 349.762,
+        "income_security": 301.012,
+        "veterans_and_federal_retirement": 246.414,
+        "other": 141.724,
+        "total_gross": 2554.895
+      },
+      "discretionary": {
+        "defense": 583.385,
+        "nondefense": 588.755,
+        "total": 1172.14
+      },
+      "net_interest": 223.181,
+      "outlays_total": 3691.85,
+      "deficit": 441.96,
+      "debt_held_by_public_end": 13116.692,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 2016,
+      "projected": false,
+      "gdp": 18641.4,
+      "revenue": {
+        "individual_income": 1546.075,
+        "payroll": 1115.065,
+        "corporate_income": 299.571,
+        "customs": 34.838,
+        "other": 272.416,
+        "total": 3267.965
+      },
+      "offsetting_receipts": 237.564,
+      "mandatory": {
+        "social_security": 910.282,
+        "medicare": 692.491,
+        "medicaid": 368.28,
+        "income_security": 303.705,
+        "veterans_and_federal_retirement": 266.842,
+        "other": 123.292,
+        "total_gross": 2664.892
+      },
+      "discretionary": {
+        "defense": 584.831,
+        "nondefense": 600.423,
+        "total": 1185.254
+      },
+      "net_interest": 240.033,
+      "outlays_total": 3852.615,
+      "deficit": 584.65,
+      "debt_held_by_public_end": 14167.624,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 2017,
+      "projected": false,
+      "gdp": 19375.3,
+      "revenue": {
+        "individual_income": 1587.12,
+        "payroll": 1161.897,
+        "corporate_income": 297.048,
+        "customs": 34.574,
+        "other": 235.545,
+        "total": 3316.184
+      },
+      "offsetting_receipts": 253.447,
+      "mandatory": {
+        "social_security": 939.204,
+        "medicare": 702.286,
+        "medicaid": 374.682,
+        "income_security": 293.754,
+        "veterans_and_federal_retirement": 263.342,
+        "other": 198.953,
+        "total_gross": 2772.221
+      },
+      "discretionary": {
+        "defense": 590.192,
+        "nondefense": 610.117,
+        "total": 1200.309
+      },
+      "net_interest": 262.551,
+      "outlays_total": 3981.634,
+      "deficit": 665.45,
+      "debt_held_by_public_end": 14665.439,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 2018,
+      "projected": false,
+      "gdp": 20436.6,
+      "revenue": {
+        "individual_income": 1683.538,
+        "payroll": 1170.701,
+        "corporate_income": 204.733,
+        "customs": 41.299,
+        "other": 229.636,
+        "total": 3329.907
+      },
+      "offsetting_receipts": 259.647,
+      "mandatory": {
+        "social_security": 982.015,
+        "medicare": 704.501,
+        "medicaid": 389.157,
+        "income_security": 285.184,
+        "veterans_and_federal_retirement": 258.47,
+        "other": 162.81,
+        "total_gross": 2782.137
+      },
+      "discretionary": {
+        "defense": 622.689,
+        "nondefense": 638.827,
+        "total": 1261.516
+      },
+      "net_interest": 324.975,
+      "outlays_total": 4108.981,
+      "deficit": 779.074,
+      "debt_held_by_public_end": 15749.567,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 2019,
+      "projected": false,
+      "gdp": 21286.4,
+      "revenue": {
+        "individual_income": 1717.857,
+        "payroll": 1243.113,
+        "corporate_income": 230.245,
+        "customs": 70.784,
+        "other": 201.365,
+        "total": 3463.364
+      },
+      "offsetting_receipts": 275.984,
+      "mandatory": {
+        "social_security": 1038.489,
+        "medicare": 775.37,
+        "medicaid": 409.421,
+        "income_security": 302.517,
+        "veterans_and_federal_retirement": 281.677,
+        "other": 202.305,
+        "total_gross": 3009.779
+      },
+      "discretionary": {
+        "defense": 676.37,
+        "nondefense": 661.629,
+        "total": 1337.999
+      },
+      "net_interest": 375.158,
+      "outlays_total": 4446.952,
+      "deficit": 983.588,
+      "debt_held_by_public_end": 16800.7,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 2020,
+      "projected": false,
+      "gdp": 21336.9,
+      "revenue": {
+        "individual_income": 1608.663,
+        "payroll": 1309.955,
+        "corporate_income": 211.845,
+        "customs": 68.551,
+        "other": 222.15,
+        "total": 3421.164
+      },
+      "offsetting_receipts": 277.823,
+      "mandatory": {
+        "social_security": 1089.889,
+        "medicare": 912.116,
+        "medicaid": 458.468,
+        "income_security": 1050.897,
+        "veterans_and_federal_retirement": 292.869,
+        "other": 1053.852,
+        "total_gross": 4858.091
+      },
+      "discretionary": {
+        "defense": 713.821,
+        "nondefense": 914.061,
+        "total": 1627.882
+      },
+      "net_interest": 345.47,
+      "outlays_total": 6553.62,
+      "deficit": 3132.456,
+      "debt_held_by_public_end": 21016.669,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 2021,
+      "projected": false,
+      "gdp": 23044.2,
+      "revenue": {
+        "individual_income": 2044.377,
+        "payroll": 1314.088,
+        "corporate_income": 371.831,
+        "customs": 79.985,
+        "other": 236.83,
+        "total": 4047.111
+      },
+      "offsetting_receipts": 333.362,
+      "mandatory": {
+        "social_security": 1128.827,
+        "medicare": 867.676,
+        "medicaid": 520.588,
+        "income_security": 1376.242,
+        "veterans_and_federal_retirement": 298.729,
+        "other": 975.016,
+        "total_gross": 5167.078
+      },
+      "discretionary": {
+        "defense": 741.607,
+        "nondefense": 894.8,
+        "total": 1636.407
+      },
+      "net_interest": 352.338,
+      "outlays_total": 6822.461,
+      "deficit": 2775.35,
+      "debt_held_by_public_end": 22284.04,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 2022,
+      "projected": false,
+      "gdp": 25565.5,
+      "revenue": {
+        "individual_income": 2632.146,
+        "payroll": 1483.527,
+        "corporate_income": 424.865,
+        "customs": 99.908,
+        "other": 256.893,
+        "total": 4897.339
+      },
+      "offsetting_receipts": 505.028,
+      "mandatory": {
+        "social_security": 1212.487,
+        "medicare": 974.649,
+        "medicaid": 591.949,
+        "income_security": 580.67,
+        "veterans_and_federal_retirement": 348.828,
+        "other": 929.268,
+        "total_gross": 4637.851
+      },
+      "discretionary": {
+        "defense": 752.131,
+        "nondefense": 912.42,
+        "total": 1664.551
+      },
+      "net_interest": 475.887,
+      "outlays_total": 6273.261,
+      "deficit": 1375.922,
+      "debt_held_by_public_end": 24253.445,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 2023,
+      "projected": false,
+      "gdp": 27397.9,
+      "revenue": {
+        "individual_income": 2176.481,
+        "payroll": 1614.456,
+        "corporate_income": 419.584,
+        "customs": 80.338,
+        "other": 150.089,
+        "total": 4440.948
+      },
+      "offsetting_receipts": 344.599,
+      "mandatory": {
+        "social_security": 1347.961,
+        "medicare": 1015.87,
+        "medicaid": 615.772,
+        "income_security": 448.1,
+        "veterans_and_federal_retirement": 367.547,
+        "other": 307.625,
+        "total_gross": 4102.875
+      },
+      "discretionary": {
+        "defense": 806.191,
+        "nondefense": 911.939,
+        "total": 1718.13
+      },
+      "net_interest": 658.267,
+      "outlays_total": 6134.673,
+      "deficit": 1693.725,
+      "debt_held_by_public_end": 26235.592,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 2024,
+      "projected": false,
+      "gdp": 28947.5,
+      "revenue": {
+        "individual_income": 2426.067,
+        "payroll": 1708.926,
+        "corporate_income": 529.867,
+        "customs": 77.036,
+        "other": 177.987,
+        "total": 4919.883
+      },
+      "offsetting_receipts": 354.651,
+      "mandatory": {
+        "social_security": 1454.382,
+        "medicare": 1043.79,
+        "medicaid": 617.517,
+        "income_security": 370.185,
+        "veterans_and_federal_retirement": 391.781,
+        "other": 537.777,
+        "total_gross": 4415.432
+      },
+      "discretionary": {
+        "defense": 850.721,
+        "nondefense": 959.475,
+        "total": 1810.196
+      },
+      "net_interest": 879.879,
+      "outlays_total": 6750.856,
+      "deficit": 1830.973,
+      "debt_held_by_public_end": 28195.575,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 2025,
+      "projected": false,
+      "gdp": 30362.0,
+      "revenue": {
+        "individual_income": 2656.044,
+        "payroll": 1748.294,
+        "corporate_income": 452.089,
+        "customs": 194.866,
+        "other": 183.323,
+        "total": 5234.616
+      },
+      "offsetting_receipts": 369.837,
+      "mandatory": {
+        "social_security": 1575.309,
+        "medicare": 1179.972,
+        "medicaid": 668.134,
+        "income_security": 397.425,
+        "veterans_and_federal_retirement": 461.203,
+        "other": 255.417,
+        "total_gross": 4537.46
+      },
+      "discretionary": {
+        "defense": 892.548,
+        "nondefense": 979.877,
+        "total": 1872.425
+      },
+      "net_interest": 969.938,
+      "outlays_total": 7009.986,
+      "deficit": 1775.37,
+      "debt_held_by_public_end": 30172.402,
+      "other_means_of_financing": null
+    },
+    {
+      "year": 2026,
+      "projected": true,
+      "gdp": 31902.6,
+      "revenue": {
+        "individual_income": 2751.291,
+        "payroll": 1825.573,
+        "corporate_income": 403.979,
+        "customs": 418.388,
+        "other": 196.685,
+        "total": 5595.916
+      },
+      "offsetting_receipts": 412.416,
+      "mandatory": {
+        "social_security": 1665.942,
+        "medicare": 1286.868,
+        "medicaid": 707.865,
+        "income_security": 389.09,
+        "veterans_and_federal_retirement": 519.185,
+        "other": 372.805,
+        "total_gross": 4941.755
+      },
+      "discretionary": {
+        "defense": 884.513,
+        "nondefense": 995.791,
+        "total": 1880.304
+      },
+      "net_interest": 1038.976,
+      "outlays_total": 7448.619,
+      "deficit": 1852.703,
+      "debt_held_by_public_end": 32095.165,
+      "other_means_of_financing": 70.06
+    },
+    {
+      "year": 2027,
+      "projected": true,
+      "gdp": 33315.0,
+      "revenue": {
+        "individual_income": 2947.025,
+        "payroll": 1896.664,
+        "corporate_income": 419.298,
+        "customs": 421.103,
+        "other": 201.108,
+        "total": 5885.198
+      },
+      "offsetting_receipts": 412.94,
+      "mandatory": {
+        "social_security": 1768.983,
+        "medicare": 1373.623,
+        "medicaid": 726.198,
+        "income_security": 389.067,
+        "veterans_and_federal_retirement": 550.245,
+        "other": 387.871,
+        "total_gross": 5195.987
+      },
+      "discretionary": {
+        "defense": 901.101,
+        "nondefense": 980.538,
+        "total": 1881.639
+      },
+      "net_interest": 1107.715,
+      "outlays_total": 7772.401,
+      "deficit": 1887.203,
+      "debt_held_by_public_end": 34004.52,
+      "other_means_of_financing": 22.152
+    },
+    {
+      "year": 2028,
+      "projected": true,
+      "gdp": 34666.5,
+      "revenue": {
+        "individual_income": 3044.174,
+        "payroll": 1970.161,
+        "corporate_income": 432.534,
+        "customs": 423.59,
+        "other": 201.009,
+        "total": 6071.468
+      },
+      "offsetting_receipts": 434.065,
+      "mandatory": {
+        "social_security": 1875.116,
+        "medicare": 1533.279,
+        "medicaid": 746.038,
+        "income_security": 397.755,
+        "veterans_and_federal_retirement": 607.572,
+        "other": 278.853,
+        "total_gross": 5438.613
+      },
+      "discretionary": {
+        "defense": 928.172,
+        "nondefense": 1000.582,
+        "total": 1928.754
+      },
+      "net_interest": 1217.824,
+      "outlays_total": 8151.126,
+      "deficit": 2079.658,
+      "debt_held_by_public_end": 36092.745,
+      "other_means_of_financing": 8.567
+    },
+    {
+      "year": 2029,
+      "projected": true,
+      "gdp": 36009.8,
+      "revenue": {
+        "individual_income": 3193.323,
+        "payroll": 2048.466,
+        "corporate_income": 451.539,
+        "customs": 417.458,
+        "other": 209.003,
+        "total": 6319.789
+      },
+      "offsetting_receipts": 461.552,
+      "mandatory": {
+        "social_security": 1978.541,
+        "medicare": 1470.2,
+        "medicaid": 753.511,
+        "income_security": 393.372,
+        "veterans_and_federal_retirement": 571.877,
+        "other": 360.655,
+        "total_gross": 5528.156
+      },
+      "discretionary": {
+        "defense": 938.416,
+        "nondefense": 1009.988,
+        "total": 1948.404
+      },
+      "net_interest": 1324.496,
+      "outlays_total": 8339.504,
+      "deficit": 2019.715,
+      "debt_held_by_public_end": 38102.757,
+      "other_means_of_financing": -9.703
+    },
+    {
+      "year": 2030,
+      "projected": true,
+      "gdp": 37390.1,
+      "revenue": {
+        "individual_income": 3338.979,
+        "payroll": 2131.557,
+        "corporate_income": 477.34,
+        "customs": 412.427,
+        "other": 234.696,
+        "total": 6594.999
+      },
+      "offsetting_receipts": 504.236,
+      "mandatory": {
+        "social_security": 2082.769,
+        "medicare": 1648.614,
+        "medicaid": 776.778,
+        "income_security": 404.541,
+        "veterans_and_federal_retirement": 627.153,
+        "other": 339.553,
+        "total_gross": 5879.408
+      },
+      "discretionary": {
+        "defense": 965.808,
+        "nondefense": 1022.825,
+        "total": 1988.633
+      },
+      "net_interest": 1431.836,
+      "outlays_total": 8795.641,
+      "deficit": 2200.642,
+      "debt_held_by_public_end": 40279.639,
+      "other_means_of_financing": -23.76
+    },
+    {
+      "year": 2031,
+      "projected": true,
+      "gdp": 38812.9,
+      "revenue": {
+        "individual_income": 3461.053,
+        "payroll": 2216.305,
+        "corporate_income": 493.465,
+        "customs": 405.242,
+        "other": 293.428,
+        "total": 6869.493
+      },
+      "offsetting_receipts": 540.639,
+      "mandatory": {
+        "social_security": 2189.776,
+        "medicare": 1752.64,
+        "medicaid": 803.767,
+        "income_security": 411.167,
+        "veterans_and_federal_retirement": 647.444,
+        "other": 318.236,
+        "total_gross": 6123.03
+      },
+      "discretionary": {
+        "defense": 985.535,
+        "nondefense": 1038.879,
+        "total": 2024.414
+      },
+      "net_interest": 1548.383,
+      "outlays_total": 9155.188,
+      "deficit": 2285.695,
+      "debt_held_by_public_end": 42528.336,
+      "other_means_of_financing": -36.998
+    },
+    {
+      "year": 2032,
+      "projected": true,
+      "gdp": 40275.7,
+      "revenue": {
+        "individual_income": 3594.393,
+        "payroll": 2301.556,
+        "corporate_income": 509.962,
+        "customs": 389.307,
+        "other": 334.464,
+        "total": 7129.682
+      },
+      "offsetting_receipts": 563.88,
+      "mandatory": {
+        "social_security": 2298.339,
+        "medicare": 1866.597,
+        "medicaid": 833.971,
+        "income_security": 420.87,
+        "veterans_and_federal_retirement": 673.975,
+        "other": 305.545,
+        "total_gross": 6399.297
+      },
+      "discretionary": {
+        "defense": 1006.461,
+        "nondefense": 1056.775,
+        "total": 2063.236
+      },
+      "net_interest": 1670.447,
+      "outlays_total": 9569.1,
+      "deficit": 2439.418,
+      "debt_held_by_public_end": 44922.49,
+      "other_means_of_financing": -45.264
+    },
+    {
+      "year": 2033,
+      "projected": true,
+      "gdp": 41795.6,
+      "revenue": {
+        "individual_income": 3743.854,
+        "payroll": 2388.562,
+        "corporate_income": 525.923,
+        "customs": 382.307,
+        "other": 350.83,
+        "total": 7391.476
+      },
+      "offsetting_receipts": 590.53,
+      "mandatory": {
+        "social_security": 2408.571,
+        "medicare": 2122.822,
+        "medicaid": 870.449,
+        "income_security": 434.134,
+        "veterans_and_federal_retirement": 737.708,
+        "other": 293.711,
+        "total_gross": 6867.395
+      },
+      "discretionary": {
+        "defense": 1034.483,
+        "nondefense": 1076.499,
+        "total": 2110.982
+      },
+      "net_interest": 1784.364,
+      "outlays_total": 10172.211,
+      "deficit": 2780.735,
+      "debt_held_by_public_end": 47644.187,
+      "other_means_of_financing": -59.038
+    },
+    {
+      "year": 2034,
+      "projected": true,
+      "gdp": 43374.1,
+      "revenue": {
+        "individual_income": 3902.609,
+        "payroll": 2477.672,
+        "corporate_income": 539.067,
+        "customs": 381.592,
+        "other": 367.983,
+        "total": 7668.923
+      },
+      "offsetting_receipts": 613.043,
+      "mandatory": {
+        "social_security": 2519.408,
+        "medicare": 2153.252,
+        "medicaid": 905.377,
+        "income_security": 436.146,
+        "veterans_and_federal_retirement": 732.107,
+        "other": 303.415,
+        "total_gross": 7049.705
+      },
+      "discretionary": {
+        "defense": 1050.676,
+        "nondefense": 1096.334,
+        "total": 2147.01
+      },
+      "net_interest": 1903.751,
+      "outlays_total": 10487.423,
+      "deficit": 2818.5,
+      "debt_held_by_public_end": 50393.853,
+      "other_means_of_financing": -68.834
+    },
+    {
+      "year": 2035,
+      "projected": true,
+      "gdp": 45011.1,
+      "revenue": {
+        "individual_income": 4071.909,
+        "payroll": 2570.009,
+        "corporate_income": 551.906,
+        "customs": 390.098,
+        "other": 387.941,
+        "total": 7971.863
+      },
+      "offsetting_receipts": 641.551,
+      "mandatory": {
+        "social_security": 2631.845,
+        "medicare": 2154.893,
+        "medicaid": 941.145,
+        "income_security": 435.381,
+        "veterans_and_federal_retirement": 717.74,
+        "other": 305.081,
+        "total_gross": 7186.085
+      },
+      "discretionary": {
+        "defense": 1068.288,
+        "nondefense": 1119.003,
+        "total": 2187.291
+      },
+      "net_interest": 2019.072,
+      "outlays_total": 10750.897,
+      "deficit": 2779.034,
+      "debt_held_by_public_end": 53103.223,
+      "other_means_of_financing": -69.664
+    },
+    {
+      "year": 2036,
+      "projected": true,
+      "gdp": 46712.8,
+      "revenue": {
+        "individual_income": 4248.998,
+        "payroll": 2666.066,
+        "corporate_income": 575.645,
+        "customs": 402.356,
+        "other": 407.69,
+        "total": 8300.755
+      },
+      "offsetting_receipts": 675.066,
+      "mandatory": {
+        "social_security": 2746.54,
+        "medicare": 2420.866,
+        "medicaid": 980.505,
+        "income_security": 450.77,
+        "veterans_and_federal_retirement": 785.858,
+        "other": 318.325,
+        "total_gross": 7702.864
+      },
+      "discretionary": {
+        "defense": 1100.0,
+        "nondefense": 1144.008,
+        "total": 2244.008
+      },
+      "net_interest": 2144.336,
+      "outlays_total": 11416.142,
+      "deficit": 3115.387,
+      "debt_held_by_public_end": 56152.391,
+      "other_means_of_financing": -66.219
+    }
+  ]
+}

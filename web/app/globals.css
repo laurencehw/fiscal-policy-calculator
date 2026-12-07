@@ -809,3 +809,63 @@ section.estproposal[hidden] { display: none; }
 .scorers > div { display: grid; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--rule); min-width: 0; }
 .scorers dt { font-weight: 600; margin: 0; }
 .scorers dd { margin: 0; display: grid; gap: 6px; min-width: 0; }
+
+/* Budget anatomy: year controls, desktop SVG Sankey, and phone stacked bars. */
+.budget-section { gap: 16px; }
+.budget-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.budget-status { font-family: var(--label); font-size: 13px; letter-spacing: 0.04em; font-variant-caps: all-small-caps; color: var(--muted); border: 1px solid var(--rule); padding: 1px 8px; }
+.budget-status.projected { border-color: var(--accent); color: var(--accent); }
+.budget-controls { display: grid; gap: 8px; min-width: 0; }
+.budget-yearnav { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px 14px; align-items: center; min-width: 0; }
+.budget-step { font-family: var(--label); font-size: 14px; background: none; border: 1px solid var(--rule); color: var(--ink); padding: 6px 14px; min-height: 44px; cursor: pointer; white-space: nowrap; }
+.budget-step:hover:not(:disabled) { border-color: var(--ink); }
+.budget-step:disabled { opacity: 0.45; cursor: default; }
+.budget-sliderwrap { display: grid; gap: 4px; min-width: 0; }
+.budget-sliderwrap input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.budget-ticks { display: flex; justify-content: space-between; gap: 8px; font-family: var(--label); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.budget-overlay { border-left: 3px solid var(--accent); padding: 6px 0 6px 12px; display: grid; gap: 4px; min-width: 0; }
+.budget-overlay-text { font-size: 16px; margin: 0; }
+.budget-overlay-actions { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; font-family: var(--label); font-size: 14px; color: var(--muted); }
+.budget-notes { display: grid; gap: 6px; min-width: 0; }
+.sankey-wrap { display: grid; gap: 14px; min-width: 0; }
+.sankey-desktop { width: 100%; min-width: 0; }
+.sankey-svg { width: 100%; height: auto; display: block; }
+.sankey-colhead { font-family: var(--label); font-size: 14px; font-variant-caps: all-small-caps; letter-spacing: 0.05em; fill: var(--muted); font-weight: 600; }
+.sankey-centerhead { font-family: var(--display); font-size: 16px; font-weight: 600; fill: var(--ink); }
+.sankey-subhead { font-family: var(--label); font-size: 12px; fill: var(--muted); }
+.sankey-centertotal { font-family: var(--data); font-size: 13px; font-weight: 600; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.sankey-nodelabel { font-family: var(--label); font-size: 12px; font-weight: 500; fill: var(--ink); }
+.sankey-nodeval { font-family: var(--data); font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.sankey-grouplabel { font-family: var(--label); font-size: 13px; font-weight: 600; fill: var(--ink); }
+.sankey-groupval { font-family: var(--data); font-size: 12px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.sankey-mobile { display: none; gap: 20px; min-width: 0; }
+.sankey-mobile-flowtag { margin: 0; font-family: var(--label); font-size: 13px; color: var(--muted); }
+.sankey-mobile-panel { display: grid; gap: 10px; min-width: 0; }
+.sankey-mobile-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 1px solid var(--ink); padding-bottom: 4px; }
+.sankey-mobile-head h3 { font-family: var(--display); font-size: 19px; font-weight: 500; margin: 0; }
+.sankey-mobile-head .fig { font-family: var(--data); font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sankey-mobile-bar { width: 100%; height: auto; display: block; }
+.sankey-mobile-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.sankey-mobile-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14px; border-bottom: 1px solid var(--grid); padding-bottom: 5px; min-width: 0; }
+.sankey-mobile-name { display: inline-flex; align-items: baseline; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.sankey-swatch { width: 10px; height: 10px; flex: none; display: inline-block; transform: translateY(1px); }
+.sankey-swatch.hatched { background: repeating-linear-gradient(45deg, var(--adds) 0 2px, transparent 2px 5px); border: 1px solid var(--adds); box-sizing: border-box; }
+.sankey-inline-note { display: block; font-size: 12px; color: var(--muted); line-height: 1.35; }
+.sankey-mobile-val { font-family: var(--data); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; flex: none; }
+.sankey-delta { display: block; font-style: normal; font-weight: 600; color: var(--ink); }
+.sankey-mobile-group { display: grid; gap: 6px; padding-top: 4px; }
+.sankey-mobile-grouphead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-family: var(--label); font-size: 13px; font-weight: 600; color: var(--ink); border-bottom: 1px solid var(--rule); padding-bottom: 2px; }
+.sankey-mobile-grouphead .fig { font-family: var(--data); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.sheet tr.sankey-table-section th { text-align: left; padding-top: 12px; color: var(--ink); font-variant-caps: all-small-caps; letter-spacing: 0.05em; }
+table.sheet tr.sankey-table-total th, table.sheet tr.sankey-table-total td { font-weight: 600; color: var(--ink); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+@media (max-width: 720px) {
+  .budget-overlay-actions a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+@media (max-width: 639px) {
+  .sankey-desktop { display: none; }
+  .sankey-mobile { display: grid; }
+  .budget-yearnav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .budget-sliderwrap { grid-column: 1 / -1; order: -1; }
+  .budget-step { justify-content: center; width: 100%; }
+  .budget-ticks span:nth-child(2) { display: none; }
+}

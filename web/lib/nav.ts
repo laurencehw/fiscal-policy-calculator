@@ -1,5 +1,5 @@
-// The site's sections in five groups: direct links for Explore and Classroom,
-// menus for Tools, Models, and Audit & Data. The header, the phone menu, the
+// The site's sections in five groups: a direct link for Classroom, menus for
+// Explore, Tools, Models, and Audit & Data. The header, the phone menu, the
 // footer and the sitemap all read this file.
 
 export type NavItem = { href: string; label: string; blurb: string };
@@ -9,9 +9,9 @@ export type FooterLink = { href: string; label: string };
 export const NAV_GROUPS: NavGroup[] = [
   {
     name: "Explore",
-    href: "/explore",
     items: [
       { href: "/explore", label: "Explore", blurb: "Every preset proposal, with its ten-year score beside the published score it is checked against." },
+      { href: "/budget", label: "Budget anatomy", blurb: "One fiscal year of federal revenues, borrowing, and outlays from CBO data." },
     ],
   },
   {
