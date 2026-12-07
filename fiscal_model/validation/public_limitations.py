@@ -23,13 +23,13 @@ from __future__ import annotations
 _ETI = (
     "People's response to the rate change is a single elasticity of taxable "
     "income (0.25), weighted by how far up the income distribution the change "
-    "reaches. Shifting income between the individual and corporate taxes, and "
-    "responses that take several years to appear, are not modeled."
+    "reaches. The model leaves out income shifting between individual and "
+    "corporate taxes, as well as responses that take several years to appear."
 )
 _THRESHOLD = (
-    "Thresholds are set on taxable income and applied to IRS income classes, "
-    "which are on adjusted gross income, and the dollar thresholds are held "
-    "fixed while incomes grow over the decade."
+    "The model sets thresholds on taxable income and applies them to IRS "
+    "income classes, which use adjusted gross income. Those dollar thresholds "
+    "stay fixed while incomes grow over the decade."
 )
 _NO_ROW = (
     "No published score is on file for this exact policy, so the gap to a "
@@ -37,13 +37,14 @@ _NO_ROW = (
     "published scores is on the Methods page."
 )
 _SURTAX = (
-    "The surtax is applied to adjusted gross income above the threshold, read "
-    "from IRS Statistics of Income classes; the dollar threshold is not indexed."
+    "The model applies the surtax to adjusted gross income above the "
+    "threshold, using IRS Statistics of Income classes. The dollar threshold "
+    "is not indexed."
 )
 _TARIFF_CONVENTIONAL = (
-    "The figure is a conventional score: it nets out tariff avoidance and the "
-    "fall in income and payroll taxes that a tariff causes, but not the effect on "
-    "GDP or any foreign retaliation. Those are shown separately."
+    "The figure is a conventional score. It nets out tariff avoidance and the "
+    "fall in income and payroll taxes that a tariff causes. It leaves out the "
+    "effect on GDP and any foreign retaliation, which are shown separately."
 )
 _TARIFF_VOLUME = (
     "How far imports fall as the tariff rises rests on one set of elasticities, "
@@ -55,19 +56,19 @@ _PAYROLL_BASE = (
     "earnings band, not from worker-level earnings records."
 )
 _CREDITS = (
-    "Eligibility is computed on tax units built from the Census CPS survey, which "
-    "carries no self-employment earnings and groups some young adults with their "
-    "parents, so the eligible population is approximate."
+    "The model computes eligibility on tax units built from the Census CPS "
+    "survey. That survey carries no self-employment earnings and groups some "
+    "young adults with their parents, so the eligible population is approximate."
 )
 _ESTATE = (
     "The estate base is a size distribution fitted to IRS estate-tax returns. "
-    "Changes in giving, lifetime gifts and estate planning in response to the "
-    "policy are not modeled beyond a single response."
+    "Beyond a single response, the calculator leaves out changes in giving, "
+    "lifetime gifts and estate planning."
 )
 _CORPORATE = (
-    "Corporate rate changes are priced on CBO's corporate receipts path, "
-    "converted to a taxable-profit base, with a credit factor calibrated to Tax "
-    "Foundation and Penn Wharton estimates of other rate changes. Profit "
+    "The model prices corporate rate changes on CBO's corporate receipts path, "
+    "converted to a taxable-profit base. It applies a credit factor calibrated "
+    "to Tax Foundation and Penn Wharton estimates of other rate changes. Profit "
     "shifting abroad, pass-through spillovers and the corporate minimum tax are "
     "simplified or left out."
 )
@@ -85,7 +86,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "differ by more than the model's own gap; the box above gives both.",
         "The model applies the four filing-status thresholds Treasury prints "
         "($450,000 joint, $425,000 head of household, $400,000 single, $225,000 "
-        "married filing separately) but holds them fixed in dollars, where the "
+        "married filing separately). It holds them fixed in dollars, while the "
         "proposal indexes them to inflation after 2024.",
         _ETI,
     ),
@@ -131,9 +132,9 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "of the full-extension score, not a published estimate.",
     ),
     "tcja-rates-only": (
-        "The calculator sits well above the published figure, CRS's "
-        "transcription of CBO's estimate for the rate provisions; JCT's figure "
-        "for P.L. 119-21's version prices a slightly different rate structure.",
+        "The calculator sits well above the published figure, which is CRS's "
+        "transcription of CBO's estimate for the rate provisions. JCT's figure "
+        "for the P.L. 119-21 version prices a slightly different rate structure.",
         _ETI,
     ),
     # --- Corporate / international ---------------------------------------
@@ -152,9 +153,9 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     "gilti-reform": (
         "GILTI is modeled as a rate change on one pool of foreign profits. The "
-        "country-by-country rules, loss limits and foreign-tax-credit changes "
-        "in Treasury's proposal are not represented, and Treasury's figure also "
-        "covers anti-inversion provisions the calculator does not score.",
+        "calculator leaves out the country-by-country rules, loss limits and "
+        "foreign-tax-credit changes in Treasury's proposal. Treasury's figure "
+        "also covers anti-inversion provisions the calculator does not score.",
     ),
     "fdii-repeal": (
         "Repeal is scored as the FDII income implied by Treasury's own tax "
@@ -207,9 +208,9 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "Self-employment earnings above $250,000 are missing from the wage "
         "base, and the base grows about 7% a year where CBO's path grows about "
         "6%.",
-        "CBO applies an income-and-payroll offset whose size it does not print; "
-        "the calculator's offset uses the economy-wide marginal rate, which is "
-        "below top earners' own.",
+        "CBO applies an income-and-payroll offset whose size it does not print. "
+        "The calculator's offset uses the economy-wide marginal rate, which is "
+        "below the marginal rate for top earners.",
     ),
     # --- Credits -----------------------------------------------------------
     "ctc-expansion-2021": (
@@ -235,9 +236,9 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "The published target is a secondhand figure without a publication "
         "behind it, and most of the gap reflects the baseline year and window "
         "rather than the model.",
-        "Coverage effects (people moving to employer coverage, Medicaid or no "
-        "coverage) are priced per person from CBO and JCT's own estimates of "
-        "the enhanced credits, which may not carry over to a full repeal.",
+        "The model prices coverage effects (people moving to employer coverage, "
+        "Medicaid or no coverage) per person using CBO and JCT's estimates of "
+        "the enhanced credits. Those estimates may not carry over to a full repeal.",
     ),
     # --- Estate / capital gains -------------------------------------------
     "estate-repeal": (
@@ -256,13 +257,13 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "Percent Act, so agreement is by construction.",
     ),
     "step-up-basis-eliminate": (
-        "Gains at death are estimated from the wealth of people who die and the "
-        "share of that wealth that is unrealized gains; the exclusions for "
-        "spouses, charities, homes and family businesses are applied to that "
-        "estimate.",
+        "The model estimates gains at death from the wealth of people who die "
+        "and the share of that wealth held as unrealized gains. It then applies "
+        "the exclusions for spouses, charities, homes and family businesses to "
+        "that estimate.",
         "The reference figure is a round number attributed to the Biden "
-        "proposal, above the largest published score of a repeal like this one, "
-        "and the calculator is calibrated to it, so the agreement says little.",
+        "proposal, above the largest published score of a repeal like this one. "
+        "The calculator is calibrated to it, so the agreement says little.",
     ),
     # --- Tax expenditures ---------------------------------------------------
     "salt-cap-repeal": (
@@ -279,7 +280,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "IRS data from the $10,000-cap years, so the cost is likely understated.",
     ),
     "cap-employer-health-exclusion": (
-        "The reference figure is the nearest CBO option found, from 2008, and it "
+        "The reference figure is the nearest CBO option found, from 2008. It "
         "caps the exclusion at a much lower dollar level, so it is not a score of "
         "this policy. The calculator is calibrated to it, so the agreement is by "
         "construction.",
@@ -341,13 +342,13 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "There is no published score of this exact tax. The reference figure "
         "restates the calculator's own calibration, so agreement is by "
         "construction.",
-        "The fall in income and payroll taxes as a carbon tax raises prices, and "
-        "any rebate or use of the revenue, are not modeled.",
+        "The model leaves out the fall in income and payroll taxes as a carbon "
+        "tax raises prices, as well as any rebate or use of the revenue.",
     ),
     "carbon-tax-25": (
         _NO_ROW,
-        "The fall in income and payroll taxes as a carbon tax raises prices, and "
-        "any rebate or use of the revenue, are not modeled.",
+        "The model leaves out the fall in income and payroll taxes as a carbon "
+        "tax raises prices, as well as any rebate or use of the revenue.",
     ),
     "ira-clean-energy-repeal": (
         "CBO's figure is a projection of how many firms and households will "
@@ -360,15 +361,15 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "path, which has moved a great deal since 2022.",
     ),
     "ev-credit-repeal": (
-        "Scored as a $7,500 credit on a vehicle count growing 15% a year. The "
-        "income and price caps, the used and commercial vehicle credits, and "
-        "the fall in EV purchases once the credit goes are not modeled.",
+        "The model scores this as a $7,500 credit on a vehicle count growing 15% "
+        "a year. It leaves out the income and price caps, the used and commercial "
+        "vehicle credits, and the fall in EV purchases once the credit ends.",
     ),
     # --- Trade ----------------------------------------------------------------
     "tariff-universal-10pct": (
         _TARIFF_CONVENTIONAL,
         "The calculator exempts goods from Canada and Mexico that qualify under "
-        "USMCA, as every universal tariff proposed or imposed has; Tax "
+        "USMCA, as every universal tariff proposed or imposed has. Tax "
         "Foundation's figure does not, which explains about two fifths of the "
         "gap.",
         _TARIFF_VOLUME,

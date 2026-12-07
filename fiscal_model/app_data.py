@@ -761,7 +761,7 @@ PRESET_POLICIES = {
     "🏛️ TCJA Full Extension (CBO: $4.6T)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Extend all TCJA individual provisions beyond 2025 sunset. Includes rate cuts, doubled standard deduction, SALT cap, pass-through deduction, CTC expansion.",
+        "description": "Extend all TCJA individual provisions beyond the 2025 sunset. Includes rate cuts, doubled standard deduction, SALT cap, pass-through deduction, and CTC expansion.",
         "is_tcja": True,
         "tcja_type": "full",
     },
@@ -805,8 +805,8 @@ PRESET_POLICIES = {
         # bonus depreciation, which neither figure includes.
         "description": (
             "Lower corporate rate from 21% to 15%, with bonus depreciation "
-            "extended. Published estimates of the rate change alone run "
-            "\\$595B (PWBM) to \\$673B (Tax Foundation) over ten years."
+            "extended. Published estimates of the rate change alone run from "
+            "\\$595B (Penn Wharton Budget Model) to \\$673B (Tax Foundation) over ten years."
         ),
         "is_tcja": False,
         "is_corporate": True,
@@ -863,7 +863,7 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Repeal the federal estate tax. Published estimate: about \\$407B over CY2027-2036 (Tax Foundation, Options 3.0, Option 83), which repeals the gift tax too, so it is the broader of the two."
+            "Repeal the federal estate tax. Published estimate: about \\$407B over CY2027-2036 (Tax Foundation, Options 3.0, Option 83). That estimate repeals the gift tax too, so it is broader."
         ),
         "is_tcja": False,
         "is_corporate": False,
@@ -884,7 +884,7 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Apply the Social Security payroll tax to wages above \\$250K (a donut hole). Published estimate: \\$1,427B over FY2025-2034 (CBO, Options for Reducing the Deficit: 2025 to 2034, Option 62 alternative 2). This calculator prices it from Social Security wage statistics against each year's taxable maximum; on CBO's own window and baseline it comes out about 17% higher."
+            "Apply the Social Security payroll tax to wages above \\$250K (a donut hole). Published estimate: \\$1,427B over FY2025-2034 (CBO, Options for Reducing the Deficit: 2025 to 2034, Option 62 alternative 2). This calculator prices it from Social Security wage statistics against each year's taxable maximum. On CBO's own window and baseline, it comes out about 17% higher."
         ),
         "is_tcja": False,
         "is_corporate": False,
@@ -968,7 +968,7 @@ PRESET_POLICIES = {
     "📋 Repeal SALT Cap ($1.17T)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Remove the cap on the state and local tax deduction, scored against current law — P.L. 119-21 sec. 70120 sets it at \\$40,400 in 2026 rising 1%/yr through 2029, phased down above \\$500K of income, reverting to \\$10K in 2030. Penn Wharton's ~\\$1.17T prices the same repeal against a permanent \\$10K cap, and ~\\$197B against a baseline where the cap expires.",
+        "description": "Remove the cap on the state and local tax deduction, scored against current law. Under P.L. 119-21 sec. 70120, the cap is \\$40,400 in 2026, rises 1% a year through 2029, phases down above \\$500K of income, and reverts to \\$10K in 2030. Penn Wharton's ~\\$1.17T prices the same repeal against a permanent \\$10K cap, and its ~\\$197B prices repeal against a baseline where the cap expires.",
         "is_tcja": False,
         "is_corporate": False,
         "is_expenditure": True,
@@ -977,7 +977,7 @@ PRESET_POLICIES = {
     "📋 Keep the $40K SALT Cap After 2029": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "The July 2025 law raised the cap on the state and local tax deduction to \\$40,000, rising 1% a year through 2029 and phased down above \\$500K of income, then drops it back to \\$10,000 in 2030. This keeps the higher cap and its phasedown going after 2029 at the same 1% a year. It costs nothing until 2030. No published score is on file.",
+        "description": "The July 2025 law raised the cap on the state and local tax deduction to \\$40,000, rising 1% a year through 2029 and phased down above \\$500K of income. The cap then drops back to \\$10,000 in 2030. This keeps the higher cap and its phasedown going after 2029 at the same 1% a year. It costs nothing until 2030. No published score is on file.",
         "is_tcja": False,
         "is_corporate": False,
         "is_expenditure": True,
@@ -1150,7 +1150,7 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Targeted enforcement on returns above \\$400K and large partnerships, at \\$5B a year. No official score: nothing published scores a targeted increase. CBO scores untargeted funding only, \\$20B of funding for -\\$41B of deficit and \\$40B for -\\$63B (publication 59972, FY2024-2034). The figure shown is this calculator's own estimate."
+            "Targeted enforcement on returns above \\$400K and large partnerships, at \\$5B a year. No official score: nothing published scores a targeted increase. CBO scores untargeted funding only: \\$20B of funding for a -\\$41B deficit effect and \\$40B for -\\$63B (publication 59972, FY2024-2034). The figure shown is this calculator's own estimate."
         ),
         "is_tcja": False,
         "is_enforcement": True,
@@ -1161,7 +1161,7 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Negotiate prices for 50 Medicare drugs (against the IRA's 20) and remove exclusivity delays. No published score of this design exists. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it."
+            "Negotiate prices for 50 Medicare drugs (compared with 20 under the IRA) and remove exclusivity delays. No published score of this design exists. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it."
         ),
         "is_tcja": False,
         "is_pharma": True,
@@ -1183,7 +1183,7 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Cap Medicare drug prices at 120% of the OECD average. No published budget score of this design exists; the figure it used to be compared with came from a price index, not a cost estimate. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it."
+            "Cap Medicare drug prices at 120% of the OECD average. No published budget score of this design exists. The earlier comparison figure came from a price index, not a cost estimate. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it."
         ),
         "is_tcja": False,
         "is_pharma": True,
@@ -1194,7 +1194,7 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Expanded negotiation, a universal insulin cap and manufacturer discounts together. No official score: nothing published scores the three combined, and the nearest published figures are much smaller components (CBO put the IRA's own negotiation at \\$98.5B over FY2022-2031). The figure shown is this calculator's own estimate. Illustrative: shown for the shape of the policy rather than as an estimate of it."
+            "Expanded negotiation, a universal insulin cap and manufacturer discounts together. No official score: nothing published scores the three combined. The nearest published figures are much smaller components (CBO put the IRA's own negotiation at \\$98.5B over FY2022-2031). The figure shown is this calculator's own estimate. Illustrative: shown for the shape of the policy rather than as an estimate of it."
         ),
         "is_tcja": False,
         "is_pharma": True,
@@ -1264,7 +1264,7 @@ PRESET_POLICIES = {
     "🌱 Carbon Tax \\$50/ton (-$1.7T)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "A \\$50 per ton CO2 tax rising 5% a year. No published score of this design exists. The \\$1.7T on the Build list is a CBO-style estimate, not a CBO or JCT figure, and the figure shown here is this calculator's own estimate.",
+        "description": "A \\$50 per ton CO2 tax rising 5% a year. No published score of this design exists. The \\$1.7T on the Build list is a CBO-style estimate, not a CBO or JCT score. The figure shown here is this calculator's own estimate.",
         "is_tcja": False,
         "is_climate": True,
         "climate_type": "carbon_50",
@@ -1273,7 +1273,7 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "A \\$25 per ton CO2 tax rising 5% a year. No official score of this design covers this window. CBO and JCT's Options for Reducing the Deficit: 2023 to 2032 scores a \\$25 per tonne tax rising 5% plus inflation at -\\$865B over FY2023-2032, a different decade, so the figure shown is this calculator's own estimate."
+            "A \\$25 per ton CO2 tax rising 5% a year. No official score of this design covers this window. CBO and JCT's Options for Reducing the Deficit: 2023 to 2032 scores a \\$25 per tonne tax rising 5% plus inflation at -\\$865B over FY2023-2032. Because that covers a different decade, the figure shown is this calculator's own estimate."
         ),
         "is_tcja": False,
         "is_climate": True,
