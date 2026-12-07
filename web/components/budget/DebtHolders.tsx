@@ -260,13 +260,23 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
     },
   );
 
+  const nonmkt = model.maturityColumn.nonmarketable;
+  const nonmktRect = nonmkt
+    ? (() => {
+        const top = yOf(nonmkt.end);
+        const bottom = yOf(nonmkt.start);
+        return { top, bottom, height: Math.max(bottom - top, 2), midY: (top + bottom) / 2 };
+      })()
+    : null;
+
   const maturityRectsTopDown = [...maturityRects].reverse();
-  const maturityCenters = relaxCenters(
-    maturityRectsTopDown.map((r) => ({ idealY: r.midY, boxHeight: 32 })),
-    PLOT_TOP + 12,
-    PLOT_BOTTOM - 6,
-    8,
-  );
+  const col2LabelIdeals = [
+    ...(nonmktRect ? [{ idealY: nonmktRect.midY, boxHeight: 32 }] : []),
+    ...maturityRectsTopDown.map((r) => ({ idealY: r.midY, boxHeight: 32 })),
+  ];
+  const col2Centers = relaxCenters(col2LabelIdeals, PLOT_TOP + 12, PLOT_BOTTOM - 6, 8);
+  const nonmktCenterY = nonmktRect ? col2Centers[0] : null;
+  const maturityCenters = nonmktRect ? col2Centers.slice(1) : col2Centers;
   const maturityLabels: PlacedLabel<DebtMaturitySegment>[] = maturityRectsTopDown.map(
     (rect, idx) => ({
       ...rect,
@@ -276,7 +286,7 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
   );
 
   const col1TopY = yOf(model.holdersColumn.gross);
-  const col2TopY = yOf(model.maturityColumn.totalMarketable);
+  const col2TopY = yOf(model.maturityColumn.columnTotal);
 
   const publicSegmentsForTable = [...model.holdersColumn.segments]
     .filter((seg) => seg.group === "public")
@@ -319,7 +329,8 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
             {model.maturityColumn.heading}
           </text>
           <text x={COL2_CX} y={62} textAnchor="middle" className="debt-holders-subhead">
-            Avg. interest rate {model.maturityColumn.avgRateMarketableFormatted}
+            {nonmkt ? "Marketable avg. interest rate" : "Avg. interest rate"}{" "}
+            {model.maturityColumn.avgRateMarketableFormatted}
           </text>
 
           {/* Shared horizontal gridlines and y-axis ticks */}
@@ -494,6 +505,22 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
               </rect>
             ))}
 
+            {/* Nonmarketable debt held by the public, stacked on the marketable types */}
+            {nonmkt && nonmktRect ? (
+              <rect
+                x={COL2_X}
+                y={nonmktRect.top}
+                width={BAR_W}
+                height={nonmktRect.height}
+                fill={nonmkt.color}
+                fillOpacity="0.9"
+                stroke="var(--paper)"
+                strokeWidth="1.25"
+              >
+                <title>{`Nonmarketable debt held by the public (${model.maturityColumn.dateLabel}): ${nonmkt.formatted} (${pct(nonmkt.shareOfPublic, 1)} of debt held by the public)`}</title>
+              </rect>
+            ) : null}
+
             {/* Column 2 total above the bar */}
             <text
               x={COL2_CX}
@@ -501,8 +528,37 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
               textAnchor="middle"
               className="waterfall-val stock"
             >
-              {model.maturityColumn.totalMarketableFormatted}
+              {model.maturityColumn.columnTotalFormatted}
             </text>
+
+            {nonmkt && nonmktRect && nonmktCenterY !== null ? (
+              <g>
+                <line
+                  x1={COL2_RIGHT}
+                  y1={nonmktRect.midY}
+                  x2={COL2_LABEL_X - 6}
+                  y2={nonmktCenterY - 3}
+                  stroke="var(--rule)"
+                  strokeWidth="1"
+                />
+                <text
+                  x={COL2_LABEL_X}
+                  y={nonmktCenterY - 4}
+                  textAnchor="start"
+                  className="debt-holders-segname"
+                >
+                  {nonmkt.label}
+                </text>
+                <text
+                  x={COL2_LABEL_X}
+                  y={nonmktCenterY + 11}
+                  textAnchor="start"
+                  className="debt-holders-segval"
+                >
+                  {`${nonmkt.formatted} (${pct(nonmkt.shareOfPublic, 1)} of public) · savings bonds and other`}
+                </text>
+              </g>
+            ) : null}
 
             {/* Marketable security inline labels with average interest rates */}
             {maturityLabels.map((item) => (
@@ -615,13 +671,17 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
         <div className="debt-holders-mobile-panel">
           <div className="sankey-mobile-head">
             <h3>{model.maturityColumn.heading}</h3>
-            <span className="fig">{model.maturityColumn.totalMarketableFormatted}</span>
+            <span className="fig">{model.maturityColumn.columnTotalFormatted}</span>
           </div>
           <p className="debt-holders-mobile-date">
             {model.maturityColumn.dateLabel} (stock, shared dollar scale)
           </p>
           <MobileStackedBar
-            segments={model.maturityColumn.segments}
+            segments={
+              nonmkt
+                ? [...model.maturityColumn.segments, { id: "nonmarketable", ...nonmkt }]
+                : model.maturityColumn.segments
+            }
             scaleMax={model.scaleMax}
             scaleTicks={model.scaleTicks}
             titlePrefix={model.maturityColumn.dateLabel}
@@ -643,6 +703,24 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
                 </span>
               </li>
             ))}
+            {nonmkt ? (
+              <li>
+                <span className="sankey-mobile-name">
+                  <span
+                    className="sankey-swatch"
+                    style={{ background: nonmkt.color }}
+                    aria-hidden="true"
+                  />
+                  <span>Nonmarketable (savings bonds and other)</span>
+                </span>
+                <span className="sankey-mobile-val">
+                  {nonmkt.formatted}
+                  <span className="debt-holders-mobile-rate">
+                    {pct(nonmkt.shareOfPublic, 1)} of public
+                  </span>
+                </span>
+              </li>
+            ) : null}
           </ul>
           <p className="note">
             Average interest rate on marketable debt: {model.maturityColumn.avgRateMarketableFormatted}{" "}
@@ -730,7 +808,7 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
             <div className="tablewrap">
               <table className="sheet debt-holders-table">
                 <caption className="debt-holders-table-caption">
-                  Marketable debt held by the public and average interest rates (
+                  {nonmkt ? "Debt held by the public by type" : "Marketable debt held by the public"} and average interest rates (
                   {model.maturityColumn.dateLabel}, stock)
                 </caption>
                 <thead>
@@ -762,6 +840,28 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
                     <td>{pct(100, 1)}</td>
                     <td>{model.maturityColumn.avgRateMarketableExact}</td>
                   </tr>
+                  {nonmkt ? (
+                    <tr>
+                      <td>Nonmarketable debt held by the public</td>
+                      <td>{formatDebtStockDollars(nonmkt.value, { trillions: false })}</td>
+                      <td className="budget-comp-na">Not applicable</td>
+                      <td className="budget-comp-na">Not applicable</td>
+                    </tr>
+                  ) : null}
+                  {nonmkt ? (
+                    <tr className="sankey-table-total">
+                      <th scope="row" className="budget-comp-rowhead">
+                        Debt held by the public
+                      </th>
+                      <td>
+                        {formatDebtStockDollars(model.maturityColumn.columnTotal, {
+                          trillions: false,
+                        })}
+                      </td>
+                      <td className="budget-comp-na">Not applicable</td>
+                      <td className="budget-comp-na">Not applicable</td>
+                    </tr>
+                  ) : null}
                 </tbody>
               </table>
             </div>
@@ -791,7 +891,7 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
                 <table className="sheet">
                   <caption className="debt-holders-table-caption">
                     Quarterly debt holders, {firstHistoryQuarter} to {lastHistoryQuarter}{" "}
-                    (end-of-quarter stocks, $ billions)
+                    (end-of-quarter stocks from FRED's quarterly series, $ billions)
                   </caption>
                   <thead>
                     <tr>
@@ -834,6 +934,7 @@ export function DebtHolders({ model }: { model: DebtHoldersModel }) {
 
       <div className="budget-notes">
         <p className="note">{model.residualMethodNote}</p>
+        {model.holderDefinitionNote ? <p className="note">{model.holderDefinitionNote}</p> : null}
         <p className="note">{model.mspdContextNote}</p>
         <p className="note">{model.sourceNote}</p>
       </div>

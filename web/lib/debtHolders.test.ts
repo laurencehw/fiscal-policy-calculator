@@ -4,6 +4,7 @@ import type { BudgetAnatomyDebt } from "./anatomy";
 import { buildBudgetQuery, parseBudgetParams } from "./budgetUrl";
 import { budgetAnatomy } from "./data";
 import {
+  type BudgetAnatomyDebtHoldersOnDate,
   buildDebtHoldersModel,
   computeDebtStockScale,
   formatDebtAxisTick,
@@ -160,18 +161,35 @@ test("committed budget-anatomy.json debt section satisfies column sums, residual
   const file = budgetAnatomy();
   assert.ok(file && file.debt, "site_data/budget-anatomy.json has no debt section");
 
-  const debt = file.debt;
+  const debt = file.debt as BudgetAnatomyDebt & {
+    holders_on_date: BudgetAnatomyDebtHoldersOnDate;
+    maturity: BudgetAnatomyDebt["maturity"] & { nonmarketable_held_by_public: number };
+  };
+  assert.ok(debt.holders_on_date, "debt section has no holders_on_date split");
+  const onDate = debt.holders_on_date;
   const model = buildDebtHoldersModel(debt);
+
+  // Both columns describe the same date, and column 1 uses the dated split.
+  assert.equal(onDate.record_date, debt.maturity.record_date);
+  assert.equal(model.sameDate, true);
+  assert.equal(model.holdersDateLabel, formatIsoDate(debt.maturity.record_date));
 
   // Column 1 sums and positive residual.
   const holderPublicSum = model.holdersColumn.segments
     .filter((seg) => seg.group === "public")
     .reduce((acc, seg) => acc + seg.value, 0);
   const holderTotalSum = model.holdersColumn.segments.reduce((acc, seg) => acc + seg.value, 0);
-  assert.ok(Math.abs(holderPublicSum - debt.holders.held_by_public) <= 0.01);
-  assert.ok(Math.abs(holderTotalSum - debt.holders.gross) <= 0.01);
-  assert.ok(debt.holders.other_domestic_residual > 0);
-  assert.ok(debt.holders.intragovernmental > 0);
+  assert.ok(Math.abs(holderPublicSum - onDate.held_by_public) <= 0.01);
+  assert.ok(Math.abs(holderTotalSum - onDate.gross) <= 0.01);
+  assert.ok(onDate.other_domestic_residual > 0);
+  assert.ok(onDate.intragovernmental > 0);
+
+  // The subset is never taller than its parent: column 2 (marketable + nonmarketable)
+  // equals column 1's debt held by the public on the same date.
+  assert.ok(Math.abs(model.maturityColumn.columnTotal - model.holdersColumn.heldByPublic) <= 0.01);
+  assert.ok(model.maturityColumn.totalMarketable < model.holdersColumn.heldByPublic);
+  assert.ok(model.maturityColumn.nonmarketable);
+  assert.ok(model.holderDefinitionNote);
 
   const residual = model.holdersColumn.segments.find((seg) => seg.id === "other_domestic_residual");
   assert.ok(residual);
@@ -182,8 +200,8 @@ test("committed budget-anatomy.json debt section satisfies column sums, residual
   assert.ok(Math.abs(mktSum - debt.maturity.marketable_held_by_public.total) <= 0.01);
 
   // Sentences match numbers computed directly from the committed JSON.
-  const expectedFedPct = pct((debt.holders.federal_reserve / debt.holders.held_by_public) * 100, 1);
-  const expectedForeignPct = pct((debt.holders.foreign / debt.holders.held_by_public) * 100, 1);
+  const expectedFedPct = pct((onDate.federal_reserve / onDate.held_by_public) * 100, 1);
+  const expectedForeignPct = pct((onDate.foreign / onDate.held_by_public) * 100, 1);
   const expectedBillsPct = pct(
     (debt.maturity.marketable_held_by_public.bills /
       debt.maturity.marketable_held_by_public.total) *
@@ -195,7 +213,7 @@ test("committed budget-anatomy.json debt section satisfies column sums, residual
 
   assert.equal(
     model.summarySentences[0],
-    `At the end of ${debt.holders.quarter}, the Federal Reserve held ${expectedFedPct} of debt held by the public and foreign investors held ${expectedForeignPct}.`,
+    `On ${expectedMaturityDate}, the Federal Reserve held ${expectedFedPct} of debt held by the public and foreign investors held ${expectedForeignPct}.`,
   );
   assert.equal(
     model.summarySentences[1],
@@ -207,11 +225,50 @@ test("committed budget-anatomy.json debt section satisfies column sums, residual
     ...model.summarySentences,
     model.residualMethodNote,
     model.mspdContextNote,
+    model.holderDefinitionNote ?? "",
     model.sourceNote,
     model.ariaLabel,
   ]) {
     assert.doesNotMatch(text, /[\u2013\u2014]/);
   }
+});
+
+test("a dated holder split puts both columns on one date with a nonmarketable cap", () => {
+  const dated = {
+    ...SAMPLE_DEBT,
+    holders_on_date: {
+      record_date: "2026-09-30",
+      gross: 40171.825,
+      held_by_public: 32425.013,
+      intragovernmental: 7746.813,
+      federal_reserve: 4564.161,
+      federal_reserve_date: "2026-09-30",
+      foreign: 9241.2,
+      foreign_month: "2026-09",
+      other_domestic_residual: 18619.652,
+      foreign_cross_check: [
+        { quarter: "2025 Q4", tic_month: "2025-12", tic: 9270.5, fred_fdhbfin: 9269.5 },
+        { quarter: "2026 Q1", tic_month: "2026-03", tic: 9352.4, fred_fdhbfin: 9355.0 },
+      ],
+    },
+    maturity: { ...SAMPLE_DEBT.maturity, nonmarketable_held_by_public: 610.616 },
+  };
+  const model = buildDebtHoldersModel(dated);
+  assert.equal(model.sameDate, true);
+  assert.equal(model.holdersDateLabel, "September 30, 2026");
+  assert.equal(model.maturityColumn.heading, "Debt held by the public by type");
+  assert.equal(model.maturityColumn.columnTotalFormatted, "$32.43T");
+  assert.equal(model.maturityColumn.nonmarketable?.formatted, "$610.6B");
+  assert.equal(
+    model.summarySentences[0],
+    "On September 30, 2026, the Federal Reserve held 14.1% of debt held by the public and foreign investors held 28.5%.",
+  );
+  assert.match(model.introSentences[1], /^Both columns show September 30, 2026/);
+  assert.match(model.holderDefinitionNote ?? "", /\(TIC\) estimates for the end of September 2026/);
+  assert.match(model.holderDefinitionNote ?? "", /For 2025 Q4 and 2026 Q1, TIC's quarter-end totals are within \$2\.6B/);
+  assert.match(model.sourceNote, /FRED series TREAST, September 30, 2026/);
+  // The old quarterly sample (no dated split) keeps its own wording.
+  assert.equal(buildDebtHoldersModel(SAMPLE_DEBT).sameDate, false);
 });
 
 test("URL view=holders round-trips cleanly through parseBudgetParams and buildBudgetQuery", () => {

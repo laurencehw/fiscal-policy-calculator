@@ -4234,6 +4234,37 @@
         }
       ]
     },
+    "holders_on_date": {
+      "record_date": "2026-09-30",
+      "foreign_cross_check": [
+        {
+          "quarter": "2025 Q3",
+          "tic_month": "2025-09",
+          "tic": 9238.2,
+          "fred_fdhbfin": 9237.5
+        },
+        {
+          "quarter": "2025 Q4",
+          "tic_month": "2025-12",
+          "tic": 9270.5,
+          "fred_fdhbfin": 9269.5
+        },
+        {
+          "quarter": "2026 Q1",
+          "tic_month": "2026-03",
+          "tic": 9352.4,
+          "fred_fdhbfin": 9355.0
+        }
+      ],
+      "gross": 40171.825,
+      "held_by_public": 32425.013,
+      "intragovernmental": 7746.813,
+      "federal_reserve": 4564.161,
+      "federal_reserve_date": "2026-09-30",
+      "foreign": 9241.2,
+      "foreign_month": "2026-09",
+      "other_domestic_residual": 18619.652
+    },
     "maturity": {
       "record_date": "2026-09-30",
       "marketable_held_by_public": {
@@ -4244,6 +4275,7 @@
         "frns": 707.947,
         "total": 31814.397
       },
+      "nonmarketable_held_by_public": 610.616,
       "total_public_debt": {
         "held_by_public": 32425.013,
         "intragovernmental": 7746.813,
@@ -4313,6 +4345,24 @@
         "source_path": "v2/accounting/od/avg_interest_rates?filter=record_date:eq:2026-09-30&page[size]=100",
         "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/avg_interest_rates?filter=record_date:eq:2026-09-30&page[size]=100",
         "sha256": "68a3b39a3cd006324e59c37ae5bc5763a996cd7c7ca28cee2e4e1bccf718429e",
+        "fetched": "2026-12-07"
+      },
+      {
+        "file": "sources/debt/fred_TREAST.csv",
+        "repository": "Federal Reserve Bank of St. Louis, FRED",
+        "commit": "",
+        "source_path": "graph/fredgraph.csv?id=TREAST",
+        "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=TREAST",
+        "sha256": "c220ec6d5432049e77d9f292cd4902e334fb4187cc32701644460612be30f7a1",
+        "fetched": "2026-12-07"
+      },
+      {
+        "file": "sources/debt/tic_slt_table5.txt",
+        "repository": "U.S. Treasury, Treasury International Capital (TIC)",
+        "commit": "",
+        "source_path": "Documents/slt_table5.txt",
+        "url": "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/slt_table5.txt",
+        "sha256": "18d2dece0370bf48929341ca3805a5482533520ae42485942a73081fd6cf8392",
         "fetched": "2026-12-07"
       }
     ]
