@@ -2,6 +2,7 @@
 // One Classroom assignment: exercises at the chosen level, hints, answer checks on
 // the engine, progress saved in this browser, and a printable submission.
 import { useEffect, useRef, useState } from "react";
+import { ClassroomText } from "@/components/ClassroomText";
 import {
   assignedFrom,
   assignedLink,
@@ -238,7 +239,9 @@ function Exercise({
           {saved?.done ? " · complete" : ""}
         </span>
       </div>
-      <p className="prompt">{exercise.prompt}</p>
+      <p className="prompt">
+        <ClassroomText text={exercise.prompt} />
+      </p>
 
       <form
         className="tailorform"
@@ -272,7 +275,7 @@ function Exercise({
           <div className="hints">
             {shown.map((h) => (
               <p key={h.level} className="hint">
-                <b>Hint {h.level}.</b> {h.text}
+                <b>Hint {h.level}.</b> <ClassroomText text={h.text} />
               </p>
             ))}
             {hints < exercise.hints.length ? (
@@ -312,7 +315,7 @@ function Exercise({
       {saved?.done && exercise.insight ? (
         <div className="checked">
           <p>
-            <b>Key insight.</b> {exercise.insight}
+            <b>Key insight.</b> <ClassroomText text={exercise.insight} />
           </p>
         </div>
       ) : null}

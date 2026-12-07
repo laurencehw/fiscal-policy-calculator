@@ -29,7 +29,8 @@ test("the homepage section names both figures and reads them from the export", (
   const text = homeSectionText();
   assert.ok(text.length >= 500, `section is ${text.length} characters`);
   assert.match(text, /conventional ten-year estimate/);
-  assert.match(text, /published list price/);
+  // How Build totals a package is explained on Build, beside its own totals, not here.
+  assert.doesNotMatch(text, /published list price/);
   const rows = workedRows();
   assert.deepEqual(rows.map((row) => row.id), [...WORKED_POLICY_IDS]);
   for (const row of rows) {
@@ -70,7 +71,7 @@ test("the homepage does not hardcode a dollar figure", () => {
 test("contact and privacy are real pages, with no street address", () => {
   assert.ok(contactText().length >= 500, `contact is ${contactText().length}`);
   assert.ok(privacyText().length >= 500, `privacy is ${privacyText().length}`);
-  assert.match(contactText(), /lw3387@nyu\.edu/);
+  assert.match(contactText(), /laurence@lwilsesamson.com/);
   assert.match(privacyText(), /Anthropic/);
   assert.match(privacyText(), /not stored/);
   assert.match(privacyText(), /no analytics or tracking script/);
@@ -132,7 +133,9 @@ test("homeTierNote describes each tier in the pair accurately", () => {
   const def = homeTierNote(DEFAULT_PAIR);
   assert.match(def, /pre-registered prediction/);
   assert.match(def, /unfitted reconstruction/);
-  assert.match(def, /never offered here/);
+  assert.match(def, /Calibrated references match their targets by construction, so they are left out/);
+  // The tier descriptions live on the cards' "Checked as" lines, not here as well.
+  assert.doesNotMatch(def, /development set|a miss tells us something/);
   assert.doesNotMatch(def, /are pre-registered predictions/i);
 
   const reconstructions = homeCandidates().filter((c) => c.tier === "reconstruction");

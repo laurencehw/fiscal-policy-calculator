@@ -2,11 +2,11 @@ id: values_to_budget
 title: "Build a Budget From Your Philosophy, Then Defend It"
 description: >
   Practice mapping normative values to positive policy choices. Start from a
-  stated fiscal philosophy on Build's "Start from your values" panel, where a
+  stated fiscal philosophy in Build's "Start from your values" section, where a
   deterministic selector turns it into a package of scored policies. Then
   defend the package, including the parts you did not choose and would not
-  have chosen. Open /build?values=<archetype_id> to load a philosophy, its
-  dials, and its package directly.
+  have chosen. Open /build?values=<archetype_id> to load a philosophy and its
+  package directly.
 complexity_levels:
   - undergraduate
   - graduate
@@ -32,15 +32,19 @@ exercises:
     complexity: undergraduate
     prompt: >
       Open the Build page on "Start from your values"
-      (/build?values=deficit-hawk) and read the panel on the right.
+      (/build?values=deficit-hawk), read the result line under the five
+      philosophy cards, and open "Why these choices?".
 
       Every archetype is written as its own holder's steelman, in value
-      language: no party, no politician. The panel shows five dials, a list of
-      protected commitments, and the package those imply.
+      language: no party, no politician. The result line gives the policy count
+      and share of the target; "Why these choices?" lists the package summary,
+      its protected commitments, and each pick with its score and one
+      why-sentence.
 
-      Work through all five philosophies (deficit-hawk, small-government,
-      growth-first, egalitarian, generational-steward) by editing the ?values=
-      slug in the URL. For each one, record:
+      Work through all five philosophies by opening each link:
+      /build?values=deficit-hawk, /build?values=small-government,
+      /build?values=growth-first, /build?values=egalitarian, and
+      /build?values=generational-steward. For each one, record:
       (a) how many policies it selects,
       (b) what share of its own deficit target it reaches,
       (c) the single largest policy in the package.
@@ -48,7 +52,8 @@ exercises:
       Then answer with the number of policies the *deficit-hawk* package
       contains.
 
-      Nothing here needs an API key: the archetype path never calls a model.
+      This page makes no model call: each philosophy loads its package directly
+      into the policy list below.
     parameters:
       - name: n_policies
         label: "Policies in the deficit-hawk package"
@@ -60,11 +65,12 @@ exercises:
     hints:
       - level: 1
         text: >
-          The panel's coverage line reads "N policies, X% of target". The
-          selector picks at least 4 policies and at most 12. A starting package
-          uses only published figures for proposals that are not already law.
-          Since CBO's spending options joined the list, the deficit hawk fills
-          all 12 places before it reaches its 3%-of-GDP target.
+          The result line under the cards has the form "<Name>: N policies, X%
+          of the target." The selector picks at least 4 policies and at most
+          12. A starting package uses only published figures for proposals that
+          are not already law. Since CBO's spending options joined the list,
+          the deficit hawk fills all 12 places before it reaches its 3%-of-GDP
+          target.
       - level: 2
         text: >
           The five archetypes reach different shares of *different* targets.
@@ -88,19 +94,24 @@ exercises:
     type: target_finding
     complexity: undergraduate
     prompt: >
-      A "protected" commitment is a veto, not a preference: no alignment score
+      A protected commitment is a veto, not a preference: no alignment score
       buys past it. The deficit-hawk philosophy protects middle-class rates and
       safety-net transfers, which removes every consumption-base raiser (the
       tariffs, the carbon tax), the employer-health-exclusion cap, and the ACA
       premium-credit repeal from the candidate set.
 
-      In the panel, note the coverage of the deficit-hawk package. Then remove
-      "Middle-class rates" from the Protected control and note it again.
+      Open /build?values=deficit-hawk and open "Why these choices?". The first
+      why-sentence names a policy ruled out by the middle-class
+      protection: "Trump Universal 10% Tariff". In "Your package", note the
+      percentage before "of the way" on the target line. Then tick "Trump
+      Universal 10% Tariff" in the "Trade / tariffs" section of the policy list
+      below and read that line again.
 
       Enter the *increase* in coverage, in percentage points.
 
-      Every edit re-runs the selector with no model call, so the package
-      updates the moment you let go of the control.
+      Ticking a policy updates the total and the target line in "Your package"
+      directly with no model call; it does not re-run the selector, so the
+      other twelve picks stay in place.
     parameters:
       - name: coverage_gain_pp
         label: "Coverage gain from dropping the middle-class protection (pp)"
@@ -112,15 +123,14 @@ exercises:
     hints:
       - level: 1
         text: >
-          The protection is worth roughly what the excluded raisers are worth.
-          The universal 10% tariff alone scores -$2,000B and the $50/ton carbon
-          tax -$1,700B against a gap of about $11,700B.
+          The protection is worth roughly what the excluded raiser is
+          worth. "Trump Universal 10% Tariff" scores -$2,171.1B against a gap
+          of $11,666.7B to the 3.0%-of-GDP target.
       - level: 2
         text: >
-          Coverage is (deficit reduction) / (gap to target). Adding ~$3.7T of
-          newly-eligible raisers to a gap of about $11.7T is worth on the order
-          of 20-30 percentage points, since the package now has room for them
-          below the 12-policy cap.
+          Coverage is (deficit reduction) / (gap to target). Adding $2,171.1B
+          of deficit reduction against a gap of $11,666.7B is worth about 18 to
+          19 percentage points of the target.
     validation:
       answer_unit: "pp"
       method: range_check
@@ -133,28 +143,32 @@ exercises:
       make up for it.
 
   - id: values_grad_ex1
-    title: "Contest the Reading"
+    title: "Compare Packages Across Philosophies"
     type: comparison
     complexity: graduate
     prompt: >
-      The panel's right-hand side is headed "HOW I READ YOUR PHILOSOPHY —
-      CONTEST ANY OF IT". That is the whole design: the reading is a claim, and
-      it is editable.
+      Each philosophy on "Start from your values" maps a values vector and its
+      protected commitments to a fixed package. Comparing two philosophies
+      shows which policies depend on the values you start from and which
+      survive across different views of the budget.
 
-      Starting from any archetype, move exactly one dial (redistribution,
-      deficit concern, size of government, growth priority, generational
-      weight) by 0.4 in either direction and record which policies enter and
-      leave the package.
+      Open these three pairs of links and read each philosophy's
+      "Why these choices?" list:
+      (1) /build?values=deficit-hawk and /build?values=generational-steward,
+      (2) /build?values=small-government and /build?values=growth-first,
+      (3) /build?values=deficit-hawk and /build?values=small-government.
 
-      Then answer: how many of the twelve picks changed identity?
+      For each pair, record which policies appear in both packages and which
+      appear in only one, and note how the protected commitments and deficit
+      targets differ.
 
-      Do this three times, on three different dials. When a key is configured,
-      the free-text box produces *only* a vector and one sentence of reading. It
-      cannot name a policy, so anything you disagree with in the package comes
-      from a number you can see and change.
+      Then enter the number of picks in the first philosophy of one pair that
+      do not appear in the second. (You can also compare any pair among the
+      five links, including /build?values=egalitarian, to check whether a
+      policy survives across all five.)
     parameters:
       - name: picks_changed
-        label: "Picks that changed after one 0.4 dial move"
+        label: "Picks in the first package that do not appear in the second"
         min: 0.0
         max: 12.0
         step: 1.0
@@ -163,12 +177,13 @@ exercises:
     hints:
       - level: 1
         text: >
-          Alignment is a weighted sum of five terms (progressivity x
-          redistribution, size-of-government tag x size-of-government dial, a
-          growth-cost term, a generational term, and a scale term weighted by
-          deficit concern).
-          Moving one dial 0.4 shifts one term by at most ~0.4 x its weight,
-          which reorders the middle of the ranking more than the ends.
+          In the selector, alignment is a weighted sum of five terms
+          (progressivity x redistribution, size-of-government tag x
+          size-of-government weight, a growth-cost term, a generational term,
+          and a scale term weighted by deficit concern), after protected
+          commitments veto ineligible policies. Two philosophies with similar
+          weights and targets share most of their list, while shifting weight
+          across terms reorders the middle of the ranking more than the ends.
       - level: 2
         text: >
           The biggest raiser in a package rarely moves: it wins on the scale
@@ -177,39 +192,50 @@ exercises:
     validation:
       method: none
     expected_insight: >
-      Sensitivity is informative. A pick that survives every dial move holds
-      across philosophies, which is a different and stronger claim than "it fits
-      my philosophy". A pick that flips on a 0.4 nudge shows that the package is
-      nearly indifferent between it and its neighbor.
+      Sensitivity is informative. A pick that survives across different
+      philosophies is a stronger claim than one that fits only a single set of
+      values. A pick that appears in one philosophy and drops out in a close
+      neighbor shows where a single protection or weight change decides the
+      margin.
 
   - id: values_adv_ex1
     title: "Defend the Package You Did Not Choose"
     type: open_analysis
     complexity: advanced
     prompt: >
-      Load your package into the checklist ("Load into the checklist") and
-      read the scoreboard. Then write a 700-word defense of it, addressed to
-      someone who holds a different philosophy. Your defense must:
+      Pick a philosophy under "Start from your values" (or open its
+      /build?values=<archetype_id> link) to load its package into the policy
+      list, then read the summary in "Your package" and "Why these choices?".
+      Write a 700-word defense of the package, addressed to someone who holds a
+      different philosophy. Your defense must:
 
-      1. State your values vector explicitly, including your protected
-         commitments, and justify each protection in normative terms.
-      2. Identify every pick whose "why" sentence begins "is here for the
-         arithmetic, not for your values", meaning nothing in your dials argues
-         for it. Either defend each pick or say what you would cut instead and
-         what that costs in coverage.
-      3. Identify every pick flagged as carrying no distributional tag, and say
-         what you would need to know before quoting it.
+      1. State your philosophy's commitments explicitly, including its deficit
+         target and the "Protected:" list shown in "Why these choices?", and
+         justify each protection in normative terms.
+      2. Identify every pick whose why-sentence says "is here for the
+         arithmetic, not for your values", meaning your values do not argue for
+         it (if your chosen philosophy has none, note that). Either defend each
+         pick or untick it in the policy list and say what dropping it costs in
+         coverage.
+      3. Identify the picks in your package that show only a published figure
+         in the policy list, with no "calculator" figure beside it, and say
+         what you would need to know about the source, budget window or
+         distributional effects before quoting them.
       4. Address the gap: your package almost certainly does not reach 100% of
          its target. Argue either that the residual gap is acceptable, or that
          your target was wrong.
-      5. Name one policy the overlap guardrails removed from your package (the
-         checklist reports these) and explain why summing it with what remains
-         would have double-counted.
+      5. Name one overlapping pair that "Your package" flags under "These act
+         on the same part of the tax code and have no joint model, so their sum
+         is not a joint score:" (or tick a conflicting alternative in the
+         policy list to trigger a replacement notice, then click "Undo") and
+         explain why summing the two policies without adjustment would
+         double-count or misstate the joint total.
 
-      Then load a philosophy you disagree with (a different ?values= slug),
-      read its package, and write 300 words on the strongest version of its
-      case. The archetypes are written as steelmen precisely so this exercise
-      is possible.
+      Then open a philosophy you disagree with (/build?values=deficit-hawk,
+      /build?values=small-government, /build?values=growth-first,
+      /build?values=egalitarian or /build?values=generational-steward), read
+      its package, and write 300 words on the strongest version of its case.
+      The archetypes are written as steelmen so this exercise is possible.
     parameters:
       - name: residual_gap_pct
         label: "Residual gap left by your package (% of target)"
@@ -237,7 +263,7 @@ exercises:
     expected_insight: >
       The exercise is the mapping, not the package. Public finance is practiced
       in instruments and scores, while people arrive holding commitments. Making
-      that translation explicit (a vector you can see, a selector with no
+      that translation explicit (a stated values vector, a selector with no
       discretion, and a why-sentence per pick) turns "which policies do you
       support?" into "what do you believe, and what does believing it cost?"
       Most budget arguments are about that second question.
