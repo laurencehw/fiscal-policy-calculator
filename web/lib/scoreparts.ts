@@ -230,6 +230,67 @@ export function publishedStage(
   };
 }
 
+export type OwnRowCredibility = {
+  own_row_tier: string | null;
+  own_row_tier_label?: string | null;
+  own_row_abs_pct_error: number | null;
+  evidence_type?: string | null;
+};
+
+/** Resolve a preset's own-row benchmark tier key from its credibility record. */
+export function resolveOwnRowTier(
+  cred: Pick<OwnRowCredibility, "own_row_tier"> | null | undefined,
+): FigureTierKey {
+  const own = cred?.own_row_tier?.trim();
+  return own && isFigureTierKey(own) ? own : "none";
+}
+
+/**
+ * The row's own error line, worded as on the preset page's "How it was checked" stage.
+ * Returns null when the row has no own benchmark error to state.
+ */
+export function ownRowErrorLine(
+  cred: Pick<OwnRowCredibility, "own_row_tier" | "own_row_abs_pct_error"> | null | undefined,
+): string | null {
+  if (!cred) return null;
+  const tierKey = resolveOwnRowTier(cred);
+  if (
+    (tierKey === "out_of_sample" || tierKey === "reconstruction") &&
+    typeof cred.own_row_abs_pct_error === "number"
+  ) {
+    return `${pct(cred.own_row_abs_pct_error)} from the published score, on that score's own terms.`;
+  }
+  if (tierKey === "fitted") {
+    return "Agrees with its target by construction.";
+  }
+  return null;
+}
+
+/**
+ * One-sentence tier and own-row error summary for a preset overlay caption,
+ * reusing the same tier vocabulary and error wording as checkStage.
+ */
+export function ownRowEvidenceSentence(
+  cred: OwnRowCredibility | null | undefined,
+): string {
+  const tierKey = resolveOwnRowTier(cred);
+  if (tierKey === "none") {
+    if (cred?.evidence_type?.trim() === "out_of_sample_class_distribution") {
+      return "No published benchmark for this exact policy; its policy class has pre-registered rows.";
+    }
+    return "No published benchmark for this exact policy.";
+  }
+  const tierLabel = tierSingular(tierKey) || FIGURE_TIERS[tierKey].singular;
+  const errorLine = ownRowErrorLine(cred);
+  if (!errorLine) {
+    return `${tierLabel}.`;
+  }
+  const detail = /^[A-Z]/.test(errorLine)
+    ? `${errorLine[0].toLowerCase()}${errorLine.slice(1)}`
+    : errorLine;
+  return `${tierLabel}: ${detail}`;
+}
+
 export type CheckStage = {
   tierKey: FigureTierKey;
   badge: string | null;
@@ -249,15 +310,9 @@ export function checkStage(cred: Credibility | null | undefined): CheckStage {
       benchHref: null,
     };
   }
-  const own = cred.own_row_tier?.trim();
-  const tierKey: FigureTierKey = own && isFigureTierKey(own) ? own : "none";
+  const tierKey = resolveOwnRowTier(cred);
   const info = FIGURE_TIERS[tierKey];
-  let line: string | null = null;
-  if ((tierKey === "out_of_sample" || tierKey === "reconstruction") && typeof cred.own_row_abs_pct_error === "number") {
-    line = `${pct(cred.own_row_abs_pct_error)} from the published score, on that score's own terms.`;
-  } else if (tierKey === "fitted") {
-    line = "Agrees with its target by construction.";
-  }
+  const line = ownRowErrorLine(cred);
   const policyId = cred.own_row_policy_id?.trim() || "";
   return {
     tierKey,

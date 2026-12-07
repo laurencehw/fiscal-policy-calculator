@@ -32,6 +32,7 @@ export function PackageBuilder({
   scoresDate = "",
   site = "",
   scaleCheckRef = null,
+  budgetOverlayIds,
 }: {
   rows: BuildRow[];
   /** The calculator's ten-year conventional score by build id, where it scores the policy. */
@@ -51,6 +52,8 @@ export function PackageBuilder({
   site?: string;
   /** Small reference-year budget benchmarks for the inline scale check. */
   scaleCheckRef?: ScaleCheckReference | null;
+  /** Build ids that have a calculator conventional year-by-year path for /budget overlays. */
+  budgetOverlayIds?: string[];
 }) {
   const [selected, setSelected] = useState<string[]>([]);
   const [philosophy, setPhilosophy] = useState<ValuesArchetype | null>(null);
@@ -303,6 +306,7 @@ export function PackageBuilder({
         calculatorCovers={Boolean(calc) && calc!.excluded.length === 0}
         interactions={notes}
         scaleCheckRef={scaleCheckRef}
+        budgetOverlayIds={budgetOverlayIds ?? Object.keys(calculator)}
       />
     </div>
     {selected.length ? (

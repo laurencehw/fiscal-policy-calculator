@@ -36,6 +36,11 @@ export function scoringWindow(file: Pick<BudgetAnatomyFile, "first_projected_yea
 export const PROPOSAL_STEP_LABEL =
   "This proposal (conventional score, excludes the interest on the added debt)";
 
+/** Step label for a multi-preset conventional sum on the debt waterfall (PR 6). */
+export function packageProposalStepLabel(count: number): string {
+  return `Sum of ${count} standalone conventional scores (excludes interactions and the interest on the added debt)`;
+}
+
 export type WaterfallStepId =
   | "start"
   | "primary_deficits"
@@ -95,25 +100,38 @@ export type WaterfallYearRow = {
   growthDilutionPctGdp: number;
 };
 
+export type WaterfallOutsidePreset = {
+  id: string;
+  name: string;
+  firstYear: number | null;
+  lastYear: number | null;
+  note: string;
+};
+
 export type WaterfallOverlayResult =
   | { status: "none" }
   | {
       status: "outside_window";
       presetId: string;
       presetName: string;
+      presetIds: string[];
       firstYear: number | null;
       lastYear: number | null;
+      outsideWindowPresets: WaterfallOutsidePreset[];
       message: string;
     }
   | {
       status: "active";
       presetId: string;
       presetName: string;
+      presetIds: string[];
+      includedCount: number;
       coveredYears: number[];
       totalDollars: number;
       totalPctGdp: number;
       endWithProposalDollars: number;
       endWithProposalPctGdp: number;
+      outsideWindowPresets: WaterfallOutsidePreset[];
       message: string;
     };
 
@@ -264,7 +282,7 @@ function formatCoveredRange(years: number[]): string {
 export function buildDebtWaterfall(
   file: BudgetAnatomyFile,
   unit: BudgetUnit,
-  preset: PresetOverlayInput | null = null,
+  presetsInput: PresetOverlayInput | readonly PresetOverlayInput[] | null = null,
 ): DebtWaterfallModel {
   const { startStockYear, windowStartYear, windowEndYear, windowLabel } = scoringWindow(file);
   const startLabel = `End of FY${startStockYear}`;
@@ -345,9 +363,17 @@ export function buildDebtWaterfall(
   const endDebtDollars = lastRow.debtEnd;
   const endDebtPctGdp = lastRow.debtPctGdp;
 
-  // Evaluate optional preset overlay across the window years it covers.
+  // Evaluate optional preset overlay across the window years covered by one or more presets.
+  const presetList: PresetOverlayInput[] =
+    presetsInput === null
+      ? []
+      : "id" in presetsInput
+        ? [presetsInput]
+        : [...presetsInput];
+
   let overlay: WaterfallOverlayResult = { status: "none" };
-  if (preset) {
+  if (presetList.length === 1) {
+    const preset = presetList[0];
     const sortedPresetYears = [...preset.years].sort((a, b) => a.year - b.year);
     const firstYear = sortedPresetYears.length > 0 ? sortedPresetYears[0].year : null;
     const lastYear =
@@ -365,8 +391,21 @@ export function buildDebtWaterfall(
         status: "outside_window",
         presetId: preset.id,
         presetName: preset.name,
+        presetIds: [preset.id],
         firstYear,
         lastYear,
+        outsideWindowPresets: [
+          {
+            id: preset.id,
+            name: preset.name,
+            firstYear,
+            lastYear,
+            note:
+              firstYear !== null && lastYear !== null
+                ? `not in the ${windowLabel} waterfall (score covers FY${firstYear}-FY${lastYear})`
+                : `not in the ${windowLabel} waterfall`,
+          },
+        ],
         message: `${preset.name} has no scored years inside ${windowLabel}${rangeSuffix}, so no proposal step is added to the waterfall.`,
       };
     } else {
@@ -404,12 +443,117 @@ export function buildDebtWaterfall(
         status: "active",
         presetId: preset.id,
         presetName: preset.name,
+        presetIds: [preset.id],
+        includedCount: 1,
         coveredYears,
         totalDollars,
         totalPctGdp,
         endWithProposalDollars,
         endWithProposalPctGdp,
+        outsideWindowPresets: [],
         message: `${preset.name} ${actionText} (conventional score, excludes the interest on the added debt), bringing ${endLabel.replace(/^End/, "end")} debt to ${endText}.`,
+      };
+    }
+  } else if (presetList.length > 1) {
+    const yearRowMap = new Map(years.map((row) => [row.year, row]));
+    const presetIds = presetList.map((item) => item.id);
+    const coveredSet = new Set<number>();
+    const includedPresets: PresetOverlayInput[] = [];
+    const outsideWindowPresets: WaterfallOutsidePreset[] = [];
+    let totalDollars = 0;
+    let totalPctGdp = 0;
+
+    for (const preset of presetList) {
+      const sortedPresetYears = [...preset.years].sort((a, b) => a.year - b.year);
+      const firstYear = sortedPresetYears.length > 0 ? sortedPresetYears[0].year : null;
+      const lastYear =
+        sortedPresetYears.length > 0 ? sortedPresetYears[sortedPresetYears.length - 1].year : null;
+      const matched = sortedPresetYears.filter((entry) => yearRowMap.has(entry.year));
+
+      if (matched.length === 0) {
+        outsideWindowPresets.push({
+          id: preset.id,
+          name: preset.name,
+          firstYear,
+          lastYear,
+          note:
+            firstYear !== null && lastYear !== null
+              ? `not in the ${windowLabel} waterfall (score covers FY${firstYear}-FY${lastYear})`
+              : `not in the ${windowLabel} waterfall`,
+        });
+        continue;
+      }
+
+      includedPresets.push(preset);
+      for (const entry of matched) {
+        const windowRow = yearRowMap.get(entry.year)!;
+        totalDollars += entry.effect;
+        totalPctGdp += toPctGdp(entry.effect, windowRow.gdp);
+        coveredSet.add(entry.year);
+      }
+    }
+
+    if (includedPresets.length === 0) {
+      const firstYears = outsideWindowPresets
+        .map((item) => item.firstYear)
+        .filter((yr): yr is number => yr !== null);
+      const lastYears = outsideWindowPresets
+        .map((item) => item.lastYear)
+        .filter((yr): yr is number => yr !== null);
+      overlay = {
+        status: "outside_window",
+        presetId: presetList[0].id,
+        presetName: `${presetList.length} proposals`,
+        presetIds,
+        firstYear: firstYears.length > 0 ? Math.min(...firstYears) : null,
+        lastYear: lastYears.length > 0 ? Math.max(...lastYears) : null,
+        outsideWindowPresets,
+        message: `None of these ${presetList.length} proposals have scored years inside ${windowLabel}, so no proposal step is added to the waterfall.`,
+      };
+    } else {
+      const coveredYears = [...coveredSet].sort((a, b) => a - b);
+      const endWithProposalDollars = endDebtDollars + totalDollars;
+      const endWithProposalPctGdp = endDebtPctGdp + totalPctGdp;
+      const coveredRange = formatCoveredRange(coveredYears);
+      const includedCount = includedPresets.length;
+
+      const effectText =
+        unit === "pct_gdp"
+          ? formatPctPoints(Math.abs(totalPctGdp), { signed: false })
+          : formatBudgetDollars(Math.abs(totalDollars), { trillions: true });
+      const endText =
+        unit === "pct_gdp"
+          ? `${pct(endWithProposalPctGdp, 1)} of GDP`
+          : formatBudgetDollars(endWithProposalDollars, { trillions: true });
+      const unitQualifier = unit === "pct_gdp" ? " to the debt ratio" : " to debt";
+      const reduceQualifier = unit === "pct_gdp" ? " from the debt ratio" : " from debt";
+
+      const actionText =
+        Math.abs(totalDollars) < 0.05
+          ? `leaves cumulative debt unchanged over ${coveredRange}`
+          : totalDollars > 0
+            ? `adds ${effectText}${unitQualifier} over ${coveredRange}`
+            : `subtracts ${effectText}${reduceQualifier} over ${coveredRange}`;
+
+      const message =
+        includedCount === 1
+          ? `${includedPresets[0].name} ${actionText} (conventional score, excludes the interest on the added debt), bringing ${endLabel.replace(/^End/, "end")} debt to ${endText}.`
+          : `Together, these ${includedCount} proposals ${actionText} (a sum of standalone conventional scores, which excludes interactions and the interest on the added debt), bringing ${endLabel.replace(/^End/, "end")} debt to ${endText}.`;
+
+      overlay = {
+        status: "active",
+        presetId: includedPresets[0].id,
+        presetName:
+          includedCount === 1 ? includedPresets[0].name : `${includedCount} proposals`,
+        presetIds,
+        includedCount,
+        coveredYears,
+        totalDollars,
+        totalPctGdp,
+        endWithProposalDollars,
+        endWithProposalPctGdp,
+        outsideWindowPresets,
+        message,
       };
     }
   }
@@ -511,22 +655,41 @@ export function buildDebtWaterfall(
     const endWithProposalVal =
       unit === "pct_gdp" ? overlay.endWithProposalPctGdp : overlay.endWithProposalDollars;
     const coveredRange = formatCoveredRange(overlay.coveredYears);
+    const isMulti = overlay.includedCount > 1;
+    const stepLabel = isMulti
+      ? packageProposalStepLabel(overlay.includedCount)
+      : PROPOSAL_STEP_LABEL;
+    const endOverlayLabel = isMulti
+      ? `${endLabel} (with ${overlay.includedCount} proposals)`
+      : `${endLabel} (with proposal)`;
 
     steps.push({
       id: "proposal",
       kind: "flow",
-      label: PROPOSAL_STEP_LABEL,
-      desktopLabelLines: [
-        "This proposal",
-        "(conventional score,",
-        "excludes the interest",
-        "on the added debt)",
-      ],
-      mobileLabelLines: [
-        "This proposal",
-        "(conventional score, excludes the interest",
-        "on the added debt)",
-      ],
+      label: stepLabel,
+      desktopLabelLines: isMulti
+        ? [
+            `Sum of ${overlay.includedCount} standalone`,
+            "conventional scores",
+            "(excludes interactions",
+            "and added interest)",
+          ]
+        : [
+            "This proposal",
+            "(conventional score,",
+            "excludes the interest",
+            "on the added debt)",
+          ],
+      mobileLabelLines: isMulti
+        ? [
+            `Sum of ${overlay.includedCount} standalone conventional scores`,
+            "(excludes interactions and interest on the added debt)",
+          ]
+        : [
+            "This proposal",
+            "(conventional score, excludes the interest",
+            "on the added debt)",
+          ],
       periodLabel: coveredRange,
       start: endVal,
       end: endWithProposalVal,
@@ -540,9 +703,9 @@ export function buildDebtWaterfall(
     endWithProposalStep = {
       id: "end_with_proposal",
       kind: "stock",
-      label: `${endLabel} (with proposal)`,
-      desktopLabelLines: ["With proposal"],
-      mobileLabelLines: [`${endLabel} (with proposal)`],
+      label: endOverlayLabel,
+      desktopLabelLines: [isMulti ? `With ${overlay.includedCount} proposals` : "With proposal"],
+      mobileLabelLines: [endOverlayLabel],
       periodLabel: "Stock",
       start: 0,
       end: endWithProposalVal,
@@ -616,17 +779,22 @@ export function buildDebtWaterfall(
   ];
 
   if (overlay.status === "active") {
+    const isMulti = overlay.includedCount > 1;
     summaryRows.push(
       {
         id: "proposal",
-        label: PROPOSAL_STEP_LABEL,
+        label: isMulti
+          ? packageProposalStepLabel(overlay.includedCount)
+          : PROPOSAL_STEP_LABEL,
         kind: "flow",
         dollars: overlay.totalDollars,
         pctGdp: overlay.totalPctGdp,
       },
       {
         id: "end_with_proposal",
-        label: `${endLabel} (with proposal)`,
+        label: isMulti
+          ? `${endLabel} (with ${overlay.includedCount} proposals)`
+          : `${endLabel} (with proposal)`,
         kind: "stock",
         dollars: overlay.endWithProposalDollars,
         pctGdp: overlay.endWithProposalPctGdp,

@@ -2,6 +2,12 @@
 // Components render what this module computes; no numbers are typed in copy.
 
 import { money, pct } from "./format";
+import {
+  ownRowEvidenceSentence,
+  resolveOwnRowTier,
+  type OwnRowCredibility,
+} from "./scoreparts";
+import type { FigureTierKey } from "./tiers";
 
 export type BudgetAnatomySourceFile = {
   file: string;
@@ -342,11 +348,45 @@ export type YearSankeyModel = {
   deficit: number;
 };
 
+export type OverlayBandStyle = "solid" | "dashed" | "hatched";
+
+/**
+ * Map a preset's evidence tier to its Sankey overlay band style (PR 6):
+ * calibrated ("fitted") -> solid edge;
+ * pre-registered or sealed ("out_of_sample", "sealed") -> dashed edge;
+ * unfitted reconstruction or no benchmark ("reconstruction", "none", missing) -> hatched fill.
+ */
+export function overlayBandStyleForTier(
+  tier: FigureTierKey | string | null | undefined,
+): OverlayBandStyle {
+  if (tier === "fitted") return "solid";
+  if (tier === "out_of_sample" || tier === "sealed") return "dashed";
+  return "hatched";
+}
+
+/** Reader-facing phrase naming an overlay band's visual style. */
+export function overlayStylePhrase(style: OverlayBandStyle): string {
+  if (style === "solid") return "solid edge";
+  if (style === "dashed") return "dashed edge";
+  return "hatched fill";
+}
+
+/** Combine band styles across presets conservatively (hatched > dashed > solid). */
+function combinedBandStyle(styles: readonly OverlayBandStyle[]): OverlayBandStyle {
+  if (styles.includes("hatched")) return "hatched";
+  if (styles.includes("dashed")) return "dashed";
+  return "solid";
+}
+
+export type PresetOverlayCredibility = OwnRowCredibility;
+
 export type PresetOverlayInput = {
   id: string;
   name: string;
   /** Conventional deficit effect by fiscal year, billions (+ increases deficit). */
   years: { year: number; effect: number }[];
+  /** Minimal benchmark credibility fields from the preset export (PR 6). */
+  credibility?: PresetOverlayCredibility | null;
 };
 
 export type OverlayBand = {
@@ -355,6 +395,36 @@ export type OverlayBand = {
   delta: number;
   /** Magnitude of the band in billions of dollars. */
   absValue: number;
+  /** Evidence-tier visual style on the Sankey. */
+  style: OverlayBandStyle;
+  /** Benchmark tier key backing the visual style. */
+  tierKey: FigureTierKey;
+  /** Preset id when this band belongs to one preset; null for a multi-preset balance sum. */
+  presetId: string | null;
+  /** Human-readable label for SVG tooltips. */
+  label: string;
+};
+
+export type OverlayPresetSummary = {
+  id: string;
+  name: string;
+  target: PresetTarget;
+  tierKey: FigureTierKey;
+  style: OverlayBandStyle;
+  /** Whether the selected year is inside this preset's scored window. */
+  inWindow: boolean;
+  /** Conventional deficit effect in the selected year ($ billions), or null if outside window. */
+  effect: number | null;
+  /** Signed effect formatted in the active unit for display, or null if outside window. */
+  effectText: string | null;
+  firstYear: number | null;
+  lastYear: number | null;
+  /** Tier label and row's own error sentence, worded via scoreparts. */
+  evidenceSentence: string;
+  /** Plain-language band style phrase ("solid edge", "dashed edge", or "hatched fill"). */
+  stylePhrase: string;
+  /** Status note when outside the selected year's window, or null when in window. */
+  outsideWindowNote: string | null;
 };
 
 export type OverlayResult =
@@ -363,19 +433,29 @@ export type OverlayResult =
       status: "outside_window";
       presetId: string;
       presetName: string;
+      presetIds: string[];
       firstYear: number;
       lastYear: number;
       message: string;
+      evidenceLine: string | null;
+      items: OverlayPresetSummary[];
     }
   | {
       status: "active";
       presetId: string;
       presetName: string;
+      presetIds: string[];
       year: number;
       target: PresetTarget;
       effect: number;
       nodeBands: OverlayBand[];
       message: string;
+      /** Standalone-sum note shown when combining multiple in-window presets, or null. */
+      packageNote: string | null;
+      /** Single-preset evidence sentence (tier label and own-row error), or null when listed per preset. */
+      evidenceLine: string | null;
+      /** Per-preset breakdown (evidence tier, year effect, or "not in this year's overlay"). */
+      items: OverlayPresetSummary[];
     };
 
 export function toPctGdp(billions: number, gdp: number): number {
@@ -956,104 +1036,369 @@ export function formatComparisonDiff(
   return money(clean);
 }
 
+function formatSignedOverlayEffect(effect: number, gdp: number, unit: BudgetUnit): string {
+  if (Math.abs(effect) < 0.05) {
+    return unit === "pct_gdp" ? "0.0% of GDP" : "$0.0B";
+  }
+  const sign = effect > 0 ? "+" : "-";
+  if (unit === "pct_gdp") {
+    return `${sign}${pct(toPctGdp(Math.abs(effect), gdp), 1)} of GDP`;
+  }
+  return `${sign}${formatBudgetDollars(Math.abs(effect), { trillions: true })}`;
+}
+
 /**
- * Compute the translucent policy delta bands and one-line legend sentence for
- * a selected preset overlay on the active fiscal year.
+ * Compute the translucent policy delta bands and caption sentences for one or
+ * more selected preset overlays on the active fiscal year.
  */
 export function computeOverlay(
   model: YearSankeyModel,
-  preset: PresetOverlayInput | null,
+  presetsInput: PresetOverlayInput | readonly PresetOverlayInput[] | null,
   unit: BudgetUnit,
 ): OverlayResult {
-  if (!preset || preset.years.length === 0) {
+  const list: PresetOverlayInput[] =
+    presetsInput === null
+      ? []
+      : "id" in presetsInput
+        ? [presetsInput]
+        : [...presetsInput];
+
+  if (list.length === 0) {
+    return { status: "none" };
+  }
+  if (list.length === 1 && list[0].years.length === 0) {
     return { status: "none" };
   }
 
-  const sortedYears = [...preset.years].sort((a, b) => a.year - b.year);
-  const firstYear = sortedYears[0].year;
-  const lastYear = sortedYears[sortedYears.length - 1].year;
-  const hit = sortedYears.find((row) => row.year === model.year);
+  const summaries: OverlayPresetSummary[] = list.map((preset) => {
+    const tierKey = resolveOwnRowTier(preset.credibility);
+    const style = overlayBandStyleForTier(tierKey);
+    const evidenceSentence = ownRowEvidenceSentence(preset.credibility);
+    const target: PresetTarget = PRESET_NODE_MAP[preset.id] ?? "several";
+    const sortedYears = [...preset.years].sort((a, b) => a.year - b.year);
+    const firstYear = sortedYears.length > 0 ? sortedYears[0].year : null;
+    const lastYear = sortedYears.length > 0 ? sortedYears[sortedYears.length - 1].year : null;
+    const hit = sortedYears.find((row) => row.year === model.year);
 
-  if (!hit) {
+    if (!hit) {
+      const outsideWindowNote =
+        firstYear !== null && lastYear !== null
+          ? `not in this year's overlay (score covers FY${firstYear}-FY${lastYear})`
+          : "not in this year's overlay";
+      return {
+        id: preset.id,
+        name: preset.name,
+        target,
+        tierKey,
+        style,
+        inWindow: false,
+        effect: null,
+        effectText: null,
+        firstYear,
+        lastYear,
+        evidenceSentence,
+        stylePhrase: overlayStylePhrase(style),
+        outsideWindowNote,
+      };
+    }
+
     return {
-      status: "outside_window",
-      presetId: preset.id,
-      presetName: preset.name,
+      id: preset.id,
+      name: preset.name,
+      target,
+      tierKey,
+      style,
+      inWindow: true,
+      effect: hit.effect,
+      effectText: formatSignedOverlayEffect(hit.effect, model.gdp, unit),
       firstYear,
       lastYear,
-      message: `This proposal's score covers FY${firstYear}-FY${lastYear}.`,
+      evidenceSentence,
+      stylePhrase: overlayStylePhrase(style),
+      outsideWindowNote: null,
     };
-  }
-
-  const target: PresetTarget = PRESET_NODE_MAP[preset.id] ?? "several";
-  const effect = hit.effect;
-  const absEffect = Math.abs(effect);
-
-  if (absEffect < 0.05) {
-    return {
-      status: "active",
-      presetId: preset.id,
-      presetName: preset.name,
-      year: model.year,
-      target,
-      effect,
-      nodeBands: [],
-      message: `${preset.name} has no conventional deficit effect in FY${model.year}.`,
-    };
-  }
-
-  const amountText = formatBudgetValue(absEffect, model.gdp, unit, {
-    trillions: true,
-    includeGdpSuffix: true,
   });
 
-  const balanceNodeId: BudgetNodeId = model.isSurplus ? "surplus" : "borrowing";
-  const balanceDelta = model.isSurplus ? -effect : effect;
-  const balanceVerb = model.isSurplus
-    ? effect > 0
-      ? "lowers the surplus"
-      : "raises the surplus"
-    : effect > 0
-      ? "raises borrowing"
-      : "lowers borrowing";
+  const presetIds = summaries.map((item) => item.id);
+  const inWindowItems = summaries.filter((item) => item.inWindow);
 
-  const nodeBands: OverlayBand[] = [
-    { nodeId: balanceNodeId, delta: balanceDelta, absValue: absEffect },
-  ];
+  if (inWindowItems.length === 0) {
+    const firstYears = summaries
+      .map((item) => item.firstYear)
+      .filter((yr): yr is number => yr !== null);
+    const lastYears = summaries
+      .map((item) => item.lastYear)
+      .filter((yr): yr is number => yr !== null);
+    if (firstYears.length === 0 || lastYears.length === 0) {
+      return { status: "none" };
+    }
+    const firstYear = Math.min(...firstYears);
+    const lastYear = Math.max(...lastYears);
 
-  if (target === "several") {
-    const shadedName = model.isSurplus ? "the surplus" : "borrowing";
+    if (summaries.length === 1) {
+      const only = summaries[0];
+      return {
+        status: "outside_window",
+        presetId: only.id,
+        presetName: only.name,
+        presetIds,
+        firstYear,
+        lastYear,
+        message: `This proposal's score covers FY${firstYear}-FY${lastYear}.`,
+        evidenceLine: only.evidenceSentence,
+        items: summaries,
+      };
+    }
+
     return {
-      status: "active",
-      presetId: preset.id,
-      presetName: preset.name,
-      year: model.year,
-      target,
-      effect,
-      nodeBands,
-      message: `${preset.name} ${balanceVerb} by ${amountText} in FY${model.year}. Only ${shadedName} is shaded because this proposal changes more than one line of the budget.`,
+      status: "outside_window",
+      presetId: summaries[0].id,
+      presetName: `${summaries.length} proposals`,
+      presetIds,
+      firstYear,
+      lastYear,
+      message: `None of these ${summaries.length} proposals have a scored effect in FY${model.year}.`,
+      evidenceLine: null,
+      items: summaries,
     };
   }
 
-  const isLeftTarget = LEFT_TARGET_NODES.has(target);
-  const targetDelta = isLeftTarget ? -effect : effect;
-  const targetPresent = [...model.left, ...model.right].some((node) => node.id === target);
-  if (targetPresent) {
-    nodeBands.unshift({ nodeId: target, delta: targetDelta, absValue: absEffect });
+  const presentNodes = new Set<BudgetNodeId>([
+    ...model.left.map((node) => node.id),
+    ...model.right.map((node) => node.id),
+  ]);
+  const balanceNodeId: BudgetNodeId = model.isSurplus ? "surplus" : "borrowing";
+  const shadedBalanceName = model.isSurplus ? "the surplus" : "borrowing";
+
+  // Single-preset path (preserves exact PR 1 caption phrasing while adding tier style and evidence line).
+  if (summaries.length === 1) {
+    const only = inWindowItems[0];
+    const effect = only.effect!;
+    const absEffect = Math.abs(effect);
+
+    if (absEffect < 0.05) {
+      return {
+        status: "active",
+        presetId: only.id,
+        presetName: only.name,
+        presetIds,
+        year: model.year,
+        target: only.target,
+        effect,
+        nodeBands: [],
+        message: `${only.name} has no conventional deficit effect in FY${model.year}.`,
+        packageNote: null,
+        evidenceLine: only.evidenceSentence,
+        items: summaries,
+      };
+    }
+
+    const amountText = formatBudgetValue(absEffect, model.gdp, unit, {
+      trillions: true,
+      includeGdpSuffix: true,
+    });
+    const balanceDelta = model.isSurplus ? -effect : effect;
+    const balanceVerb = model.isSurplus
+      ? effect > 0
+        ? "lowers the surplus"
+        : "raises the surplus"
+      : effect > 0
+        ? "raises borrowing"
+        : "lowers borrowing";
+
+    const nodeBands: OverlayBand[] = [
+      {
+        nodeId: balanceNodeId,
+        delta: balanceDelta,
+        absValue: absEffect,
+        style: only.style,
+        tierKey: only.tierKey,
+        presetId: only.id,
+        label: only.name,
+      },
+    ];
+
+    if (only.target === "several") {
+      return {
+        status: "active",
+        presetId: only.id,
+        presetName: only.name,
+        presetIds,
+        year: model.year,
+        target: only.target,
+        effect,
+        nodeBands,
+        message: `${only.name} ${balanceVerb} by ${amountText} in FY${model.year}. Only ${shadedBalanceName} is shaded because this proposal changes more than one line of the budget.`,
+        packageNote: null,
+        evidenceLine: only.evidenceSentence,
+        items: summaries,
+      };
+    }
+
+    const isLeftTarget = LEFT_TARGET_NODES.has(only.target);
+    const targetDelta = isLeftTarget ? -effect : effect;
+    if (presentNodes.has(only.target)) {
+      nodeBands.unshift({
+        nodeId: only.target,
+        delta: targetDelta,
+        absValue: absEffect,
+        style: only.style,
+        tierKey: only.tierKey,
+        presetId: only.id,
+        label: only.name,
+      });
+    }
+
+    const targetVerb = targetDelta > 0 ? "raising" : "lowering";
+    const targetPhrase = NODE_OVERLAY_PHRASES[only.target];
+
+    return {
+      status: "active",
+      presetId: only.id,
+      presetName: only.name,
+      presetIds,
+      year: model.year,
+      target: only.target,
+      effect,
+      nodeBands,
+      message: `${only.name} ${balanceVerb} by ${amountText} in FY${model.year}, ${targetVerb} ${targetPhrase} by the same amount.`,
+      packageNote: null,
+      evidenceLine: only.evidenceSentence,
+      items: summaries,
+    };
   }
 
-  const targetVerb = targetDelta > 0 ? "raising" : "lowering";
-  const targetPhrase = NODE_OVERLAY_PHRASES[target];
+  // Multi-preset path: each in-window preset lands on its own target node (bands stack),
+  // and the borrowing (or surplus) change is the sum.
+  const nodeBands: OverlayBand[] = [];
+  let totalEffect = 0;
+  const activeStyles: OverlayBandStyle[] = [];
+  let hasSeveralTarget = false;
+  let allSeveralTargets = true;
+
+  for (const item of inWindowItems) {
+    const eff = item.effect!;
+    totalEffect += eff;
+    const absEff = Math.abs(eff);
+    if (absEff < 0.05) continue;
+
+    activeStyles.push(item.style);
+    if (item.target === "several") {
+      hasSeveralTarget = true;
+    } else {
+      allSeveralTargets = false;
+      const isLeftTarget = LEFT_TARGET_NODES.has(item.target);
+      const targetDelta = isLeftTarget ? -eff : eff;
+      if (presentNodes.has(item.target)) {
+        nodeBands.push({
+          nodeId: item.target,
+          delta: targetDelta,
+          absValue: absEff,
+          style: item.style,
+          tierKey: item.tierKey,
+          presetId: item.id,
+          label: item.name,
+        });
+      }
+    }
+  }
+
+  const absTotal = Math.abs(totalEffect);
+  if (absTotal >= 0.05) {
+    const balanceDelta = model.isSurplus ? -totalEffect : totalEffect;
+    const sumStyle = combinedBandStyle(
+      activeStyles.length > 0 ? activeStyles : inWindowItems.map((item) => item.style),
+    );
+    const sumTierKey: FigureTierKey =
+      inWindowItems.length === 1
+        ? inWindowItems[0].tierKey
+        : sumStyle === "solid"
+          ? "fitted"
+          : sumStyle === "dashed"
+            ? "out_of_sample"
+            : "none";
+    nodeBands.push({
+      nodeId: balanceNodeId,
+      delta: balanceDelta,
+      absValue: absTotal,
+      style: sumStyle,
+      tierKey: sumTierKey,
+      presetId: inWindowItems.length === 1 ? inWindowItems[0].id : null,
+      label:
+        inWindowItems.length === 1
+          ? inWindowItems[0].name
+          : `${inWindowItems.length} proposals combined`,
+    });
+  }
+
+  const countInOverlay = inWindowItems.length;
+  let message: string;
+  if (countInOverlay === 1) {
+    const only = inWindowItems[0];
+    if (absTotal < 0.05) {
+      message = `${only.name} has no conventional deficit effect in FY${model.year}.`;
+    } else {
+      const amountText = formatBudgetValue(absTotal, model.gdp, unit, {
+        trillions: true,
+        includeGdpSuffix: true,
+      });
+      const balanceVerb = model.isSurplus
+        ? totalEffect > 0
+          ? "lowers the surplus"
+          : "raises the surplus"
+        : totalEffect > 0
+          ? "raises borrowing"
+          : "lowers borrowing";
+      if (only.target === "several") {
+        message = `${only.name} ${balanceVerb} by ${amountText} in FY${model.year}. Only ${shadedBalanceName} is shaded because this proposal changes more than one line of the budget.`;
+      } else {
+        const isLeftTarget = LEFT_TARGET_NODES.has(only.target);
+        const targetDelta = isLeftTarget ? -totalEffect : totalEffect;
+        const targetVerb = targetDelta > 0 ? "raising" : "lowering";
+        const targetPhrase = NODE_OVERLAY_PHRASES[only.target];
+        message = `${only.name} ${balanceVerb} by ${amountText} in FY${model.year}, ${targetVerb} ${targetPhrase} by the same amount.`;
+      }
+    }
+  } else if (absTotal < 0.05) {
+    message = `Together, these ${countInOverlay} proposals have no net conventional deficit effect in FY${model.year}.`;
+  } else {
+    const amountText = formatBudgetValue(absTotal, model.gdp, unit, {
+      trillions: true,
+      includeGdpSuffix: true,
+    });
+    const balanceVerb = model.isSurplus
+      ? totalEffect > 0
+        ? "lower the surplus"
+        : "raise the surplus"
+      : totalEffect > 0
+        ? "raise borrowing"
+        : "lower borrowing";
+    const severalClause = hasSeveralTarget
+      ? allSeveralTargets
+        ? ` Only ${shadedBalanceName} is shaded because these proposals span more than one line of the budget.`
+        : ` Proposals that span more than one line of the budget are included in the ${shadedBalanceName} band only.`
+      : "";
+    message = `Together, these ${countInOverlay} proposals ${balanceVerb} by ${amountText} in FY${model.year}.${severalClause}`;
+  }
+
+  const packageNote =
+    countInOverlay > 1
+      ? `Sum of ${countInOverlay} standalone conventional scores. The sum does not adjust for interactions between the policies.`
+      : null;
 
   return {
     status: "active",
-    presetId: preset.id,
-    presetName: preset.name,
+    presetId: summaries[0].id,
+    presetName: `${summaries.length} proposals`,
+    presetIds,
     year: model.year,
-    target,
-    effect,
+    target: countInOverlay === 1 ? inWindowItems[0].target : "several",
+    effect: totalEffect,
     nodeBands,
-    message: `${preset.name} ${balanceVerb} by ${amountText} in FY${model.year}, ${targetVerb} ${targetPhrase} by the same amount.`,
+    message,
+    packageNote,
+    evidenceLine: null,
+    items: summaries,
   };
 }
 

@@ -6,6 +6,7 @@
 import { forwardRef, useState } from "react";
 import { EstimateTag } from "@/components/EstimateTag";
 import { ScaleCheck } from "@/components/budget/ScaleCheck";
+import { buildPackageBudgetLink } from "@/lib/budgetLink";
 import { money, shortLabel } from "@/lib/format";
 import type { EstimateIdentity } from "@/lib/identity";
 import { contributions, towardTarget } from "@/lib/package";
@@ -44,6 +45,8 @@ type Props = {
   interactions?: string[];
   /** Small reference-year budget benchmarks for the inline scale check. */
   scaleCheckRef?: ScaleCheckReference | null;
+  /** Build ids that have a calculator conventional year-by-year path for /budget overlays. */
+  budgetOverlayIds?: string[];
 };
 
 export const PackageSummary = forwardRef<HTMLParagraphElement, Props>(function PackageSummary(
@@ -61,6 +64,7 @@ export const PackageSummary = forwardRef<HTMLParagraphElement, Props>(function P
     calculatorCovers = false,
     interactions = [],
     scaleCheckRef = null,
+    budgetOverlayIds = [],
   },
   noticeRef,
 ) {
@@ -69,6 +73,7 @@ export const PackageSummary = forwardRef<HTMLParagraphElement, Props>(function P
   const progress = target ? towardTarget(sum, target.gapBillions) : null;
   const leads = calculatorLeads(secondTotal, calculatorCovers);
   const headlineTotal = leads && secondTotal ? secondTotal.value : sum;
+  const budgetLink = selected.length > 0 ? buildPackageBudgetLink(selected, budgetOverlayIds) : null;
   return (
     <aside className={`buildtotal summary${open ? " open" : ""}`} aria-label="Your package" id="your-package" tabIndex={-1}>
       <div className="summarynotice" aria-live="polite">
@@ -129,12 +134,23 @@ export const PackageSummary = forwardRef<HTMLParagraphElement, Props>(function P
           </>
         )}
         {selected.length > 0 ? (
-          <ScaleCheck
-            tenYearBillions={headlineTotal}
-            reference={scaleCheckRef}
-            target={null}
-            compact
-          />
+          <>
+            <ScaleCheck
+              tenYearBillions={headlineTotal}
+              reference={scaleCheckRef}
+              target={null}
+              compact
+              showLink={false}
+            />
+            {budgetLink ? (
+              <div className="summary-budget">
+                <a className="scale-check-link" href={budgetLink.href}>
+                  See it in the budget
+                </a>
+                {budgetLink.note ? <p className="summary-budget-note">{budgetLink.note}</p> : null}
+              </div>
+            ) : null}
+          </>
         ) : null}
         {interactions.map((n) => (
           <p className="note exclusion summarynote" key={n}>

@@ -449,7 +449,7 @@ export function DebtWaterfall({ model }: { model: DebtWaterfallModel }) {
                 textAnchor="middle"
                 className="waterfall-steplabel-sub"
               >
-                With proposal
+                {proposalEndBar.step.desktopLabelLines[0] ?? "With proposal"}
               </text>
               <text
                 x={pairCenter}

@@ -37,8 +37,13 @@ export function BudgetPageClient({
   const searchParams = useSearchParams();
   const searchString = searchParams.toString();
 
+  const knownPresetIds = useMemo(
+    () => new Set(Object.keys(presetOverlays)),
+    [presetOverlays],
+  );
+
   const [urlState, setUrlState] = useState<BudgetUrlState>(() =>
-    parseBudgetParams(searchParams, data),
+    parseBudgetParams(searchParams, data, { knownPresets: knownPresetIds }),
   );
 
   const initialViewRef = useRef<BudgetView | null>(urlState.view);
@@ -59,16 +64,21 @@ export function BudgetPageClient({
   useEffect(() => {
     if (searchString === prevSearchRef.current) return;
     prevSearchRef.current = searchString;
-    const currentQuery = searchString ? `?${searchString}` : "";
-    // Ignore stale intermediate snapshots while rapid slider updates are flushing.
-    if (typeof window !== "undefined" && currentQuery !== window.location.search) {
-      return;
+    // Compare normalized query strings so unencoded commas in ?preset=a,b match useSearchParams().
+    if (typeof window !== "undefined") {
+      const windowParams = new URLSearchParams(window.location.search).toString();
+      if (searchString !== windowParams) {
+        return;
+      }
     }
-    if (lastWrittenQueryRef.current !== null && currentQuery === lastWrittenQueryRef.current) {
-      return;
+    if (lastWrittenQueryRef.current !== null) {
+      const lastWrittenParams = new URLSearchParams(lastWrittenQueryRef.current).toString();
+      if (searchString === lastWrittenParams) {
+        return;
+      }
     }
     lastWrittenQueryRef.current = null;
-    const next = parseBudgetParams(searchString, data);
+    const next = parseBudgetParams(searchString, data, { knownPresets: knownPresetIds });
     setUrlState(next);
     if (next.view) {
       const el = document.getElementById(next.view);
@@ -76,7 +86,7 @@ export function BudgetPageClient({
         el.scrollIntoView({ behavior: "auto", block: "start" });
       }
     }
-  }, [searchString, data]);
+  }, [searchString, data, knownPresetIds]);
 
   const actualByYear = useMemo(
     () => new Map((data.actuals ?? []).map((item) => [item.year, item])),
@@ -136,19 +146,25 @@ export function BudgetPageClient({
     [activeRow, activeActual, activeBasis, data.source.vintage_label],
   );
 
-  const activePreset = urlState.preset ? (presetOverlays[urlState.preset] ?? null) : null;
+  const activePresets = useMemo(
+    () =>
+      urlState.presets
+        .map((id) => presetOverlays[id])
+        .filter((item): item is PresetOverlayInput => Boolean(item)),
+    [urlState.presets, presetOverlays],
+  );
 
   const overlay: OverlayResult = useMemo(
     () =>
       activeBasis === "actual"
         ? { status: "none" }
-        : computeOverlay(model, activePreset, sankeyUnit),
-    [activeBasis, model, activePreset, sankeyUnit],
+        : computeOverlay(model, activePresets, sankeyUnit),
+    [activeBasis, model, activePresets, sankeyUnit],
   );
 
   const waterfallModel = useMemo(
-    () => buildDebtWaterfall(data, waterfallUnit, activePreset),
-    [data, waterfallUnit, activePreset],
+    () => buildDebtWaterfall(data, waterfallUnit, activePresets),
+    [data, waterfallUnit, activePresets],
   );
 
   const ribbonsModel = useMemo(
@@ -199,7 +215,7 @@ export function BudgetPageClient({
   function clearPreset() {
     commitUrlState({
       ...urlState,
-      preset: null,
+      presets: [],
     });
   }
 
@@ -296,16 +312,20 @@ export function BudgetPageClient({
           ) : null}
         </div>
 
-        {activeBasis === "actual" && activePreset ? (
+        {activeBasis === "actual" && activePresets.length > 0 ? (
           <div className="budget-overlay" role="status" aria-live="polite">
             <p className="sentence budget-overlay-text">
-              The overlay for {activePreset.name} is drawn on the {projectionLabel}.
+              {activePresets.length === 1
+                ? `The overlay for ${activePresets[0].name} is drawn on the ${projectionLabel}.`
+                : `The overlay for these ${activePresets.length} proposals is drawn on the ${projectionLabel}.`}
             </p>
             <div className="budget-overlay-actions">
               <button type="button" className="linkish" onClick={() => selectBasis("baseline")}>
                 Switch to {projectionLabel}
               </button>
-              <Link href={`/explore/${activePreset.id}`}>Open proposal page</Link>
+              {activePresets.length === 1 ? (
+                <Link href={`/explore/${activePresets[0].id}`}>Open proposal page</Link>
+              ) : null}
               <button type="button" className="linkish" onClick={clearPreset}>
                 Clear overlay
               </button>
@@ -314,8 +334,63 @@ export function BudgetPageClient({
         ) : overlay.status !== "none" ? (
           <div className="budget-overlay" role="status" aria-live="polite">
             <p className="sentence budget-overlay-text">{overlay.message}</p>
+            {overlay.status === "active" && overlay.packageNote ? (
+              <p className="note budget-overlay-packagenote">{overlay.packageNote}</p>
+            ) : null}
+            {overlay.items.length === 1 ? (
+              <p className="note budget-overlay-evidence">
+                <span
+                  className={
+                    overlay.status === "active" && overlay.nodeBands.length > 0
+                      ? `overlay-swatch ${overlay.items[0].style}`
+                      : "overlay-swatch none"
+                  }
+                  aria-hidden="true"
+                />
+                <span>
+                  {overlay.items[0].evidenceSentence}
+                  {overlay.status === "active" && overlay.nodeBands.length > 0
+                    ? ` Shown with a ${overlay.items[0].stylePhrase}.`
+                    : ""}
+                </span>
+              </p>
+            ) : (
+              <ul className="budget-overlay-list">
+                {overlay.items.map((item) => {
+                  const hasBand =
+                    item.inWindow && item.effect !== null && Math.abs(item.effect) >= 0.05;
+                  return (
+                    <li key={item.id}>
+                      <span
+                        className={hasBand ? `overlay-swatch ${item.style}` : "overlay-swatch none"}
+                        aria-hidden="true"
+                      />
+                      <span className="budget-overlay-itembody">
+                        <Link href={`/explore/${item.id}`}>{item.name}</Link>
+                        {item.inWindow && item.effectText ? (
+                          <span className="budget-overlay-itemval"> ({item.effectText})</span>
+                        ) : null}
+                        {item.outsideWindowNote ? (
+                          <span className="budget-overlay-itemstatus">
+                            : {item.outsideWindowNote}.
+                          </span>
+                        ) : (
+                          ":"
+                        )}{" "}
+                        <span>{item.evidenceSentence}</span>
+                        {hasBand ? (
+                          <span className="budget-overlay-itemstyle"> ({item.stylePhrase})</span>
+                        ) : null}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
             <div className="budget-overlay-actions">
-              <Link href={`/explore/${overlay.presetId}`}>Open proposal page</Link>
+              {overlay.items.length === 1 ? (
+                <Link href={`/explore/${overlay.presetId}`}>Open proposal page</Link>
+              ) : null}
               <button type="button" className="linkish" onClick={clearPreset}>
                 Clear overlay
               </button>
@@ -396,8 +471,24 @@ export function BudgetPageClient({
         {waterfallModel.overlay.status !== "none" ? (
           <div className="budget-overlay" role="status" aria-live="polite">
             <p className="sentence budget-overlay-text">{waterfallModel.overlay.message}</p>
+            {waterfallModel.overlay.outsideWindowPresets.length > 0 &&
+            waterfallModel.overlay.presetIds.length > 1 ? (
+              <ul className="budget-overlay-list">
+                {waterfallModel.overlay.outsideWindowPresets.map((item) => (
+                  <li key={`wf-out-${item.id}`}>
+                    <span className="overlay-swatch none" aria-hidden="true" />
+                    <span className="budget-overlay-itembody">
+                      <Link href={`/explore/${item.id}`}>{item.name}</Link>
+                      <span className="budget-overlay-itemstatus">: {item.note}.</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
             <div className="budget-overlay-actions">
-              <Link href={`/explore/${waterfallModel.overlay.presetId}`}>Open proposal page</Link>
+              {waterfallModel.overlay.presetIds.length === 1 ? (
+                <Link href={`/explore/${waterfallModel.overlay.presetId}`}>Open proposal page</Link>
+              ) : null}
               <button type="button" className="linkish" onClick={clearPreset}>
                 Clear overlay
               </button>
