@@ -51,13 +51,13 @@ export default function Build() {
         <span className="eyebrow">Tools</span>
         <h1>Build a package</h1>
         <p className="sentence">
-          Each row is a ten-year list price, published unless it is tagged otherwise, and where I also score the
-          policy I show that conventional estimate under the name. When the calculator scores every policy you tick,
-          your package leads with the calculator&apos;s own total, and the sum of list prices sits beside it.
+          Each row shows a ten-year list price, published unless tagged otherwise. Where I also score the policy, I
+          show that conventional estimate under its name. When the calculator scores every policy you tick, your
+          package leads with the calculator&apos;s own total, and the sum of list prices sits beside it.
         </p>
         <p className="note">
-          A tick that conflicts with one already ticked swaps them. A positive figure adds to the deficit and a
-          negative one reduces it.
+          If you tick a policy that conflicts with one already chosen, the new one replaces it. A positive figure adds
+          to the deficit and a negative one reduces it.
         </p>
         <StaleLink scoresDate={versionRef(frame.scores_date, frame.scores_fingerprint)} />
       </header>

@@ -9,7 +9,7 @@ export const ABOUT_LEDE =
   "The calculator estimates the effect of U.S. tax and spending proposals on the federal budget over ten years. For each policy it reports the cost and who bears it, and it says how much weight the number can carry.";
 
 export const ABOUT_WHAT_IT_IS =
-  "I built it while teaching public economics. Official scores from CBO, JCT and Treasury are the standard reference, but they arrive as finished numbers, and students rarely see how they were put together. This tool tries to show the working. Each figure on the site names the data and method behind it and the nearest published score, and says whether I tuned the model to that score or whether the model predicted it without seeing it.";
+  "I built it while teaching public economics. Official scores from CBO, JCT and Treasury are the standard reference, but they arrive as finished numbers, and students rarely see how they were put together. This tool tries to show the working. Each figure names the data, method and nearest published score. It also says whether I tuned the model to that score or the model predicted it without seeing it.";
 
 export const ABOUT_WHAT_IT_IS_NOT: readonly { lead: string; body: string }[] = [
   {
@@ -18,7 +18,7 @@ export const ABOUT_WHAT_IT_IS_NOT: readonly { lead: string; body: string }[] = [
   },
   {
     lead: "Not a substitute for full microsimulation on complex multi-provision legislation.",
-    body: "Each policy is scored on its own, mostly from aggregate tax and budget data. Build applies an overlap only where the household microsimulation has measured one, and it says so where two policies overlap and the overlap has not been measured.",
+    body: "I score each policy on its own, mostly from aggregate tax and budget data. Build applies an overlap only where the household microsimulation has measured one. Where two policies overlap and the overlap has not been measured, Build says so.",
   },
 ];
 

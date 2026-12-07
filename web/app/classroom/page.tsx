@@ -30,8 +30,9 @@ export default function ClassroomPage() {
         <span className="eyebrow">Classroom</span>
         <h1>Problem sets that check against the model</h1>
         <p className="sentence">
-          Each assignment asks you to estimate something by hand, then checks your answer. Where an answer depends on the model, it is
-          checked against a fresh run at your own settings, so the problem sets stay right when the baseline is updated.
+          Each assignment asks you to estimate something by hand, then checks your answer. Where an answer depends on
+          the model, the site checks it against a fresh run at your settings. That keeps the problem sets current when
+          I update the baseline.
         </p>
         <p className="note">
           Progress is saved in this browser only. When you finish, print the submission page or save it as a PDF to hand in.
@@ -40,7 +41,7 @@ export default function ClassroomPage() {
           <summary>For instructors</summary>
           <p>
             The link to an assignment opens at the level in its address, for example <code>?level=graduate</code>. Tailor can
-            also make a frozen link that pins a policy and the baseline for a whole class; open Tailor with <code>?classroom=1</code>.
+            also make a frozen link that pins a policy and the baseline for a whole class. Open Tailor with <code>?classroom=1</code>.
           </p>
         </details>
       </header>

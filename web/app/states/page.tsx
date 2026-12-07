@@ -17,8 +17,8 @@ export default function StatesPage() {
         <span className="eyebrow">Ten largest states · {data.year} law</span>
         <h1>Federal and state taxes together</h1>
         <p className="sentence">
-          How much income tax a household pays to Washington and to its state, at each income level, and what lifting the cap on the
-          state and local tax deduction would do in each state.
+          Check how much income tax a household pays to Washington and to its state at each income level. The page also
+          shows what lifting the cap on the state and local tax deduction would do in each state.
         </p>
       </header>
       <StateExplorer data={data} />

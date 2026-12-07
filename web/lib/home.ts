@@ -69,7 +69,7 @@ export function homeSectionParagraphs(): string[] {
   return [
     m.sign_convention,
     `The baseline is CBO's ${m.baseline_vintages.join(" and ")} vintage, and the window is ${m.budget_windows.join(", ")}.`,
-    "On each line below, the first figure is this calculator's conventional ten-year estimate and the second is the published score I check the same policy against. These are different quantities: Explore leads with the calculator's score. Build lists each policy's published list price, and beside the sum of list prices it shows the calculator's own total for the package. I do not retune the calculator to make the two match, so where they differ the gap tells us something about the model. The three lines are pre-registered predictions: I did not fit the model to them. A calibrated row, when I show one, says so.",
+    "On each line below, the first figure is this calculator's conventional ten-year estimate and the second is the published score I check the same policy against. These are different quantities. Explore leads with the calculator's score. Build lists each policy's published list price, and beside the sum of list prices it shows the calculator's own total for the package. I do not retune the calculator to make the two match, so where they differ the gap tells us something about the model. The three lines are pre-registered predictions. I did not fit the model to them. A calibrated row, when I show one, says so.",
   ];
 }
 

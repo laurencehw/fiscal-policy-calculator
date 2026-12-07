@@ -38,7 +38,7 @@ export default function ParametersPage() {
         <p className="sentence">
           Every elasticity, multiplier and share below is exported from the code that scores a policy, with the source
           I take it from. Where I calibrate a number to published models or have no single source for a choice, I say
-          so plainly.
+          so.
         </p>
       </header>
 

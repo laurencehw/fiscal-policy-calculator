@@ -25,8 +25,8 @@ export default function Contact() {
           <p key={text}>{text}</p>
         ))}
         <p>
-          The project is described on <Link href="/about">About</Link>. Questions sent through{" "}
-          <Link href="/ask">Ask</Link> are covered on <Link href="/privacy">Privacy</Link>.
+          <Link href="/about">About</Link> describes the project. <Link href="/privacy">Privacy</Link> covers questions
+          sent through <Link href="/ask">Ask</Link>.
         </p>
       </section>
       <section className="reading" aria-labelledby="reporting-an-error">
@@ -42,7 +42,7 @@ export default function Contact() {
           comparing it against.
         </p>
         <p>
-          I maintain this site alone alongside teaching. A verified error is fixed in a new commit and logged in the{" "}
+          I maintain this site alone alongside teaching. I fix verified errors in a new commit and log them in the{" "}
           <Link href="/changes#corrections">errata record</Link>.
         </p>
       </section>

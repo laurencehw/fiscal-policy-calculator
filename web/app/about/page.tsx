@@ -37,8 +37,8 @@ export default function About() {
         <h2 id="what-it-is">What this site is</h2>
         <p>
           {ABOUT_WHAT_IT_IS} The site is a companion to the{" "}
-          <a href={TEXTBOOK_URL}>Public Economics textbook</a>, and <Link href="/build">Build</Link> lets you start
-          from your values rather than from a list of policies.
+          <a href={TEXTBOOK_URL}>Public Economics textbook</a>. On <Link href="/build">Build</Link>, you can start from
+          your values instead of a list of policies.
         </p>
       </section>
 
@@ -86,8 +86,8 @@ export default function About() {
           </table>
         </div>
         <p>
-          <Link href="/methods">Methods</Link> explains how scoring works, and the{" "}
-          <Link href="/audit">benchmark audit</Link> gives the figures for each kind, the caveats on each tier, and
+          <Link href="/methods">Methods</Link> explains how scoring works. The{" "}
+          <Link href="/audit">benchmark audit</Link> gives the figures by kind of policy, the caveats on each tier, and
           every benchmark.
         </p>
       </section>
@@ -120,9 +120,8 @@ export default function About() {
       <section className="reading" aria-labelledby="corrections">
         <h2 id="corrections">Corrections, license and contact</h2>
         <p>
-          Verified bugs, transcription errors and wrong caveats stay on the permanent{" "}
-          <Link href="/changes#corrections">corrections and errata record</Link> rather than rewriting frozen
-          snapshots.
+          I never rewrite frozen snapshots. I log verified bugs, transcription errors and wrong caveats on the
+          permanent <Link href="/changes#corrections">corrections and errata record</Link>.
         </p>
         <p>
           {ABOUT_LICENSE} Please cite as <em>{ABOUT_CITATION_TITLE}</em> {siteUrl()}

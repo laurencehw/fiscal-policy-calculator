@@ -55,8 +55,8 @@ export default function AuditPage() {
         <p className="sentence">
           I check the calculator against published scores{sources.length ? ` from ${joinList(sources)}` : ""}. I keep
           the checks in separate tiers because they answer different questions, and I never pool them into one accuracy
-          figure. What other organizations published for the same proposals is on the{" "}
-          <Link href="/estimates">published estimates page</Link>.
+          figure. The <Link href="/estimates">published estimates page</Link> lists what other organizations published
+          for the same proposals.
         </p>
         <p className="note">
           {m.scores_date ? `Figures dated ${longDate(m.scores_date)}, ` : ""}
@@ -149,9 +149,9 @@ export default function AuditPage() {
           <h2>By direction, size and publisher</h2>
           <p className="lede">
             One average over {oos.n} pre-registered rows does not say how the calculator does on a tax cut or on a
-            trillion-dollar package. Here each tier&apos;s rows are split three ways, so you can see where the coverage
-            is thin. A cell with few rows says little, which is why every cell gives its count. The tiers stay in
-            separate columns and are never averaged together.
+            trillion-dollar package. Below, I split each tier&apos;s rows three ways so you can see where coverage is
+            thin. A cell with few rows says little, which is why every cell gives its count. The tiers stay in separate
+            columns and are never averaged together.
           </p>
           {slices.map((table) => (
             <div key={table.id}>
@@ -181,9 +181,9 @@ export default function AuditPage() {
             </div>
           ))}
           <p className="note">
-            {directionNote(ev)} A design is one reform, however many times it was priced: the same CBO option in three editions is one
-            design. The mean by design gives each design one vote. Size is the published ten-year figure in absolute
-            terms. Sealed rows are listed one by one and never averaged.
+            {directionNote(ev)} A design is one reform, however many times it was priced. The same CBO option in three
+            editions counts as one design. The mean by design gives each design one vote. Size is the published
+            ten-year figure in absolute terms. Sealed rows are listed one by one and never averaged.
           </p>
         </section>
       ) : null}
@@ -191,8 +191,8 @@ export default function AuditPage() {
       <section id="scatter">
         <h2>Each prediction beside its published score</h2>
         <p>
-          The chart puts each of those predictions beside its published score. A point on the dashed line is exact, and
-          the further a point sits from the line, the larger the gap.
+          The chart plots each pre-registered prediction beside its published score. A point on the dashed line is
+          exact, and the further a point sits from the line, the larger the gap.
         </p>
         <OutOfSampleScatter ev={ev} />
       </section>
@@ -217,23 +217,23 @@ export default function AuditPage() {
       <section id="other-checks" className="reading">
         <h2>Calibrated references, unfitted reconstructions and leave-one-out</h2>
         <p>
-          For {cal.fitted.n} policies I fitted a constant in the relevant module so that the model reproduces the
-          published score. Their average gap of {cal.fitted.mean_abs_error}% is therefore low by construction. If I
-          hold in place the rows whose published target was later corrected, the same group reads{" "}
+          For {cal.fitted.n} policies, I fitted a constant in the relevant module so the model reproduces the published
+          score. Their average gap of {cal.fitted.mean_abs_error}% is therefore low by construction. If I hold in place
+          the rows whose published target was later corrected, the same group reads{" "}
           {cal.fitted_held_in_place.mean_abs_error}% over {cal.fitted_held_in_place.n}.
         </p>
         <p>
-          Another {cal.reconstruction.n} policies are scored against a published figure that nothing is fitted to.
-          Their average gap is {cal.reconstruction.mean_abs_error}% ({cal.reconstruction.median_abs_error}% for the
-          median case). With the {cal.retired_targets.n} withdrawn targets held in place at the error they carried, it
-          is {cal.reconstruction_retired_held_in_place.mean_abs_error}% over{" "}
+          Another {cal.reconstruction.n} policies are scored against a published figure with no fitted constant. Their
+          average gap is {cal.reconstruction.mean_abs_error}% ({cal.reconstruction.median_abs_error}% for the median
+          case). With the {cal.retired_targets.n} withdrawn targets held in place at the error they carried, it is{" "}
+          {cal.reconstruction_retired_held_in_place.mean_abs_error}% over{" "}
           {cal.reconstruction_retired_held_in_place.n}.
         </p>
         <p>
-          A third check removes each fitted constant in turn and asks whether the module can put its target back
-          without it. For payroll the module is refitted on its remaining targets; for the other modules the constant
-          is rebuilt from the module&apos;s shared base data, using none of the targets. Across {loo.n} such cases the
-          gap is {loo.mean_abs_error}% on average; a further {loo.not_cross_validatable} cannot be tested this way.
+          A third check drops each fitted constant in turn and tests whether the module can recover its target without
+          it. For payroll, I refit the module on its remaining targets. For the other modules, I rebuild the constant
+          from shared base data, using none of the targets. Across {loo.n} cases, the average gap is{" "}
+          {loo.mean_abs_error}%. Another {loo.not_cross_validatable} cannot be tested this way.
         </p>
       </section>
 
@@ -251,14 +251,14 @@ export default function AuditPage() {
           </li>
           <li>
             <b>Not a check on Build package totals.</b> Build adds up standalone published scores without adjusting
-            for interactions, and its calculator total adds my own scores for the same policies, applying an overlap
-            only where the household microsimulation has measured one. A package you put together there is not
-            checked against a published score of that package.
+            for interactions. Its calculator total sums my own scores for the same policies, applying an overlap only
+            where the household microsimulation has measured one. A package you put together there is not checked
+            against a published score of that package.
           </li>
           <li>
             <b>The pre-registered tier is not a sealed test.</b> I registered each row before it was first scored, but
-            several later fixes to the model were found by studying where those rows missed. That makes the tier
-            closer to a development set than to a sealed out-of-sample test like the checks above.
+            I later studied where those rows missed to fix the model. That makes the tier closer to a development set
+            than to a sealed out-of-sample test like the checks above.
           </li>
           <li>
             <b>A small gap on one kind of policy does not carry over to another kind, to cuts, or to much larger
@@ -273,9 +273,9 @@ export default function AuditPage() {
             rows tested only increases.
           </li>
           <li>
-            <b>The who-pays check is narrow.</b> The who-pays tables are checked against a small set of published CBO
-            and JCT tables, and most of those comparisons use a simpler bracket method rather than the household
-            microsimulation (see <Link href="/methods">Methods</Link>).
+            <b>The who-pays check is narrow.</b> I check the who-pays tables against a small set of published CBO and
+            JCT tables. Most of those comparisons use a simpler bracket method instead of the household microsimulation
+            (see <Link href="/methods">Methods</Link>).
           </li>
         </ul>
       </section>

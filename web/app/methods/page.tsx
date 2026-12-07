@@ -73,12 +73,12 @@ export default function Methods() {
         <span className="eyebrow">Methods</span>
         <h1>How the calculator works</h1>
         <p className="sentence">
-          I build a score in three steps, following the conventions CBO and JCT use for their own. Below I set out
-          each step and the parameters it rests on, and then turn to how far the results sit from published scores.
+          I build a score in three steps, following the conventions CBO and JCT use for their own. This page covers
+          each step, the parameters behind it, and how close the scores come to published estimates.
         </p>
         <p className="note">
-          How this calculator relates to CBO, JCT and other scorers is{" "}
-          <Link href="/about#other-scorers">set out on About</Link>.
+          See <Link href="/about#other-scorers">About</Link> for how this calculator relates to CBO, JCT and other
+          scorers.
         </p>
       </header>
 
@@ -89,50 +89,49 @@ export default function Methods() {
             <span className="q">1. Static</span>
             <p>
               The first step is the direct change in revenue, holding behavior fixed. For a rate change, this is the
-              change in rate times the income above the threshold times the number of filers it reaches; only income
-              above the threshold counts.
+              rate change times the income above the threshold times the number of filers it reaches. Only income above
+              the threshold counts.
             </p>
           </div>
           <div className="stage">
             <span className="q">2. Behavior</span>
             <p>
               People respond to a tax change by earning, reporting or timing income differently. For an income tax rate
-              change the offset is the elasticity of taxable income (0.25) times a weight that depends on where the
-              change bites: the old marginal rate over one minus that rate, times how thick the income tail is above
-              the threshold (the Pareto parameter, read from IRS data). That is equation 3 of Saez, Slemrod and Giertz
-              (2012). The offset is therefore larger for a change at the top, where rates are high and incomes are
-              spread out, and smaller for one across all brackets. On{" "}
-              <Link href="/explore/top-rate-39-6">Top Rate to 39.6%</Link> it takes back {pct(topOffset)} of the static
-              gain; on the <Link href="/explore/across-the-board-rate-cut-5pp">5-point cut across the board</Link>,{" "}
-              {pct(cutOffset)} of the static loss. It shrinks a rise and a cut alike. Other income tax changes use half
-              the elasticity, and the capital gains, corporate, trade and other modules each carry their own response.
+              change, the offset equals the elasticity of taxable income (0.25) times a weight that depends on where
+              the change bites. That weight is the old marginal rate over one minus that rate, times how thick the
+              income tail is above the threshold (the Pareto parameter, read from IRS data). That is equation 3 of
+              Saez, Slemrod and Giertz (2012). The offset is therefore larger for a change at the top, where rates are
+              high and incomes are spread out, and smaller for one across all brackets. On{" "}
+              <Link href="/explore/top-rate-39-6">Top Rate to 39.6%</Link>, it takes back {pct(topOffset)} of the static
+              gain. On the <Link href="/explore/across-the-board-rate-cut-5pp">5-point cut across the board</Link>, it
+              takes back {pct(cutOffset)} of the static loss. It shrinks a rise and a cut alike. Other income tax
+              changes use half the elasticity, and the capital gains, corporate, trade and other modules each carry
+              their own response.
             </p>
           </div>
           <div className="stage">
             <span className="q">3. Economy (optional)</span>
             <p>
               The &ldquo;with economic feedback&rdquo; view runs the change through multipliers calibrated to the
-              Federal Reserve&apos;s FRB/US model, books the revenue that follows from higher or lower output, and nets
-              out the interest on the extra or saved debt. For most policies that is all it does: a short-run demand
-              effect.
+              Federal Reserve&apos;s FRB/US model. It then books the revenue from higher or lower output and nets out
+              the interest on the extra or saved debt. For most policies, it models only a short-run demand effect.
             </p>
             <p>
-              A corporate rate change also moves the capital stock. A higher rate raises the cost of capital, using
-              CBO&apos;s own effective marginal tax rates on corporate investment, and capital and output adjust toward
-              a lower level at the Solow rate.
+              A corporate rate change also moves the capital stock. A higher rate raises the cost of capital, measured
+              with CBO&apos;s effective marginal tax rates on corporate investment. Capital and output then adjust
+              toward a lower level at the Solow rate.
               {corp ? (
                 <>
-                  {" "}So the 28% corporate rate raises less once the economy responds:{" "}
-                  {money(corp.conventional)} conventional, {money(corp.dynamic)} with feedback, after{" "}
+                  {" "}The 28% corporate rate therefore raises less once the economy responds. Its score moves from{" "}
+                  {money(corp.conventional)} conventional to {money(corp.dynamic)} with feedback, after{" "}
                   {money(corp.feedback).replace("+", "")} of revenue lost to lower output. Tax Foundation finds the
                   same sign, losing about 29% of its conventional score to feedback against{" "}
                   {Math.round((corp.feedback / Math.abs(corp.conventional)) * 100)}% here.
                 </>
               ) : null}{" "}
-              Penn Wharton
-              finds the opposite: in its model the extra revenue pays down debt, which draws private capital back in
-              and raises output. This calculator nets out interest but has no channel from lower debt to more
-              capital, so it cannot reproduce that sign. There is no labor-supply channel for any policy.
+              Penn Wharton finds the opposite. In its model, the extra revenue pays down debt, which draws private
+              capital back in and raises output. This calculator nets out interest but has no channel from lower debt
+              to more capital, so it cannot reproduce that sign. There is no labor-supply channel for any policy.
             </p>
           </div>
         </div>
@@ -163,7 +162,7 @@ export default function Methods() {
           </table>
         </div>
         <p className="note">
-          <Link href="/parameters">Every parameter, with where the code reads it</Link>.
+          <Link href="/parameters">Every parameter and where the code reads it</Link>.
         </p>
       </section>
 
@@ -196,8 +195,8 @@ export default function Methods() {
           </table>
         </div>
         <p>
-          Read each tier with its caveats. The calibrated rows agree with their targets by construction, and the
-          pre-registered rows have since been studied for fixes, so they are closer to a development set than to a
+          Read each tier with its caveats. The calibrated rows agree with their targets by construction. I have also
+          studied misses in the pre-registered rows to fix the model, so they are closer to a development set than to a
           sealed test. <Link href="/audit">The full audit</Link> says what each tier does and does not show, and lists
           every benchmark row.
         </p>
@@ -232,26 +231,26 @@ export default function Methods() {
           <li>
             <b>Core, checked against published scores:</b> revenue scoring with behavior, and the who-pays tables. The
             who-pays check is narrow: seven published CBO and JCT tables, of which only two run on the household
-            microsimulation. The other five use a simpler bracket method, two of those read back the source&apos;s own
-            shares (so they agree by construction), and three CBO tables rank tax filing units where CBO ranks
-            households.
+            microsimulation. The other five use a simpler bracket method. Two of those read back the source&apos;s own
+            shares, so they agree by construction. Three CBO tables rank tax filing units where CBO ranks households.
           </li>
           <li>
             <b>Not checked against published dynamic scores:</b> the view with economic feedback. It is a short-run
-            demand calculation with interest costs, plus a capital-stock channel for corporate rate changes only,
-            described above. For the 28% corporate rate its in-window feedback is close to Tax Foundation&apos;s;
-            that is one comparison, not a benchmark.
+            demand calculation with interest costs, plus the capital-stock channel for corporate rate changes only. For
+            the 28% corporate rate, its in-window feedback is close to Tax Foundation&apos;s. That is one comparison,
+            not a benchmark.
           </li>
           <li>
             <b>Specialized, narrower:</b> the policy-area modules (corporate, trade, estate, payroll, credits and the
-            rest). Most are tuned to reproduce published scores, so agreement there reflects reconstruction
-            rather than independent confirmation.
+            rest). I tuned most of them to reproduce published scores, so agreement there follows from that tuning and
+            is not an independent test.
           </li>
         </ul>
         <p>
-          The full methods, every figure the model is checked against and its source, and the code are in the{" "}
-          <a href="https://github.com/laurencehw/fiscal-policy-calculator/blob/main/docs/METHODOLOGY.md">repository</a>.
-          See also <Link href="/about">About</Link>.
+          The{" "}
+          <a href="https://github.com/laurencehw/fiscal-policy-calculator/blob/main/docs/METHODOLOGY.md">repository</a>{" "}
+          holds the full methods, the code, and every benchmark figure with its source. See also{" "}
+          <Link href="/about">About</Link>.
         </p>
       </section>
     </>
