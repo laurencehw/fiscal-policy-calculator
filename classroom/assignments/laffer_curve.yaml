@@ -207,7 +207,7 @@ exercises:
       revenue peak by raising the rate slider alone. Use ETI = 0.25 and the
       $400,000 threshold (baseline τ = 0.367) to work through four steps:
 
-      1. Score two or three rate changes — for example +1pp, +5pp, and +10pp —
+      1. Score two or three rate changes (for example +1pp, +5pp, and +10pp)
       and compare each net 10-year score against its static score to verify that
       the offset share is constant.
 
@@ -289,7 +289,7 @@ exercises:
       peak, the model would need to update τ / (1 − τ) and shrink the taxable
       income base as the rate rises (rather than linearizing around the baseline).
       Analytically, applying τ* = 1 / (1 + a × e) to the model's measured a = 2.386
-      at $400,000 gives τ* ≈ 62.6% at e = 0.25 — lower than the 73% Diamond and
+      at $400,000 gives τ* ≈ 62.6% at e = 0.25, lower than the 73% Diamond and
       Saez (2011) get with a = 1.5, which is closer to the $1,000,000 threshold
       where this model measures a = 1.539. Real-world margins such as
       international mobility, income shifting to corporations, and political
