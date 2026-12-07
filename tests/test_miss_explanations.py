@@ -72,15 +72,28 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
     assert explanation_for("no_such_benchmark_row") is None
 
 
-def test_every_committed_entry_is_a_draft() -> None:
+#: Entries the owner has not approved. Only the owner moves a row out of this
+#: set, so a change here needs his word, not a reviewer's.
+STILL_DRAFT = {
+    "cbo2021_opt1_all_rates_1pp",
+    "cbo2023_opt37_ltcg_qdiv_2pp",
+    "pl119_21_personal_exemption_termination",
+    "steel_tariff_25",
+    "tf3_opt1_top_rate_35",
+    "trump_china_60",
+}
+
+
+def test_only_the_entries_the_owner_approved_are_approved() -> None:
     data = load_miss_explanations()
+    drafts = {k for k, e in data["entries"].items() if e["status"] == "draft"}
+    assert drafts == STILL_DRAFT, "only the owner approves an explanation"
     for row_id, entry in data["entries"].items():
-        assert entry["status"] == "draft", (
-            f"{row_id}: only the owner approves an explanation"
-        )
-        assert entry["approved_at"] is None, (
-            f"{row_id}: only the owner approves an explanation"
-        )
+        if row_id in STILL_DRAFT:
+            assert entry["approved_at"] is None, row_id
+        else:
+            assert entry["status"] == "approved", row_id
+            assert entry["approved_at"] == "2026-12-07", row_id
 
 
 # ---------------------------------------------------------------------------

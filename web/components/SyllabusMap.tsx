@@ -1,0 +1,51 @@
+import Link from "next/link";
+import type { SyllabusLink, SyllabusRow } from "@/lib/syllabus";
+
+function LinkCell({ links }: { links: SyllabusLink[] }) {
+  if (links.length === 0) {
+    return <span className="syllabusnone">None yet</span>;
+  }
+  return (
+    <ul className="syllabuslinks">
+      {links.map((link) => (
+        <li key={link.href}>
+          <Link href={link.href}>{link.label}</Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function SyllabusMap({ rows }: { rows: SyllabusRow[] }) {
+  return (
+    <details className="whytip syllabus">
+      <summary>Map to your syllabus</summary>
+      <p>Standard course topics, with the problem sets and pages of this site that fit each.</p>
+      <div className="tablewrap">
+        <table className="sheet words syllabustable">
+          <caption className="sr-only">Map to your syllabus</caption>
+          <thead>
+            <tr>
+              <th scope="col">Topic</th>
+              <th scope="col">Problem sets</th>
+              <th scope="col">Pages to use in class</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.id}>
+                <td>{row.topic}</td>
+                <td>
+                  <LinkCell links={row.sets} />
+                </td>
+                <td>
+                  <LinkCell links={row.tools} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  );
+}
