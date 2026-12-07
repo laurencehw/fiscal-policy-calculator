@@ -5,6 +5,8 @@
 // figures" are simply the newest snapshot and a researcher who saved an old
 // link can always get the same numbers back.
 
+import type { Parameter } from "./types";
+
 export const API_VERSION = "v1";
 export const API_BASE = `/api/${API_VERSION}`;
 
@@ -118,6 +120,7 @@ export type Snapshot = {
   presets: SnapshotPreset[];
   build_catalog: Record<string, unknown>[];
   validation: Record<string, unknown> | null;
+  parameters?: Parameter[];
 };
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -240,6 +243,20 @@ export function validationRows(snapshot: Snapshot): ValidationRowsPayload {
   };
 }
 
+export const PARAMETERS_NOTE =
+  "Every parameter is exported from the code path the calculator scores with, alongside its provenance and source.";
+
+export const PARAMETERS_FALLBACK_NOTE =
+  "The newest snapshot predates this export, so the list is empty until the next snapshot is written.";
+
+/** The parameter registry from a snapshot, with an empty-list fallback for older snapshots. */
+export function snapshotParameters(snapshot: Snapshot): { note: string; parameters: Parameter[] } {
+  if (Array.isArray(snapshot.parameters)) {
+    return { note: PARAMETERS_NOTE, parameters: snapshot.parameters };
+  }
+  return { note: PARAMETERS_FALLBACK_NOTE, parameters: [] };
+}
+
 /** The API's front door: what each endpoint returns. */
 export function apiDirectory(index: SnapshotIndex, site: string) {
   const latest = latestEntry(index);
@@ -259,6 +276,7 @@ export function apiDirectory(index: SnapshotIndex, site: string) {
       { path: `${API_BASE}/build`, returns: "Build's list prices, from the latest snapshot." },
       { path: `${API_BASE}/validation`, returns: "The validation tiers and sealed checks the Methods page quotes, from the latest snapshot." },
       { path: `${API_BASE}/validation/rows`, returns: "Every benchmark row with its tier, plus the sealed check rows when present, from the latest snapshot." },
+      { path: `${API_BASE}/parameters`, returns: "The elasticities, multipliers, shares and rates the calculator runs on, from the latest snapshot." },
       { path: `${API_BASE}/snapshots`, returns: "Every frozen snapshot, oldest first, with its sha256." },
       { path: `${API_BASE}/snapshots/{ref}`, returns: "One snapshot in full. ref is a snapshot id, a scores date (that day's last snapshot) or latest." },
     ],

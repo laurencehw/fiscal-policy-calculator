@@ -138,6 +138,7 @@ export type Manifest = {
   tracker_last_update: string | null;
   values_archetypes: number;
   social_security_options: number;
+  parameters?: number;
   sign_convention: string;
   /** The day the scored figures last changed; share links carry it as v=. */
   scores_date?: string;
@@ -429,4 +430,37 @@ export type OlgResult = {
     shift_to_young_pct?: number | null;
     by_age: OlgCohort[];
   } | null;
+};
+
+export type ParameterModule =
+  | "individual_income"
+  | "capital_gains"
+  | "corporate"
+  | "tariffs"
+  | "demand_feedback"
+  | "supply_feedback";
+
+export type ParameterUnit = "elasticity" | "multiplier" | "share" | "rate" | "ratio" | "formula";
+
+export type ParameterProvenance = "literature" | "agency" | "calibrated" | "assumption";
+
+/** One entry of site_data/parameters.json (fiscal_model/parameter_registry.py). */
+export type Parameter = {
+  id: string;
+  name: string;
+  module: ParameterModule;
+  value: number | null;
+  unit: ParameterUnit;
+  display: string;
+  provenance: ParameterProvenance;
+  source: string;
+  notes: string;
+  source_file: string;
+  source_symbol: string;
+  in_methods_table: boolean;
+};
+
+export type ParametersFile = {
+  schema: string;
+  parameters: Parameter[];
 };

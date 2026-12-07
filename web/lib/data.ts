@@ -12,7 +12,7 @@ import type { ChangesFile } from "./changes";
 import { INDEX_NOTE, orderSnapshots, type Snapshot, type SnapshotIndex, type SnapshotIndexEntry } from "./research";
 import { ARCHIVED_AREA, isArchived } from "./lawStatus";
 import { listsReading, showsAutoFigure } from "./tracker";
-import type { BuildRow, Evidence, Manifest, ScorecardEntry, SealedBattery, PresetFile, PresetInfo, ResultViews, ScoreResult, StatesData, TrackerIndex, TrackerRow, ValuesArchetype, YearlyEffect } from "./types";
+import type { BuildRow, Evidence, Manifest, Parameter, ParametersFile, ScorecardEntry, SealedBattery, PresetFile, PresetInfo, ResultViews, ScoreResult, StatesData, TrackerIndex, TrackerRow, ValuesArchetype, YearlyEffect } from "./types";
 
 export const DATA_DIR = path.join(process.cwd(), "..", "site_data");
 
@@ -112,6 +112,10 @@ export function packageJoint(): PackageJoint {
 
 export function evidence(): Evidence {
   return read<Evidence>("validation", "evidence.json");
+}
+
+export function parameters(): Parameter[] {
+  return read<ParametersFile>("parameters.json").parameters;
 }
 
 /** The sealed battery, or null before the first export that writes it. */

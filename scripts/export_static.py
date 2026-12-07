@@ -5,6 +5,9 @@ Everything a visitor can see without scoring something new is computed here,
 once a night, and written as JSON under ``site_data/``:
 
 - ``manifest.json``: schema version, baseline vintage, budget window, counts.
+- ``parameters.json``: the live elasticities, multipliers, shares and rates
+  the calculator's scoring paths read, with provenance and code locations
+  (``fiscal_model.parameter_registry.registry_payload``).
 - ``schema/score-result.v1.json``: the JSON Schema of one score, the API's own
   ``ScorePolicyResponse``. The site generates its TypeScript types from it.
 - ``presets/index.json``: the API's ``/presets`` answer, plus ``cbo_published``
@@ -166,6 +169,13 @@ def _commented_csv(path: Path) -> list[dict[str, str]]:
     with path.open(encoding="utf-8") as handle:
         body = (line for line in handle if not line.startswith("#"))
         return list(csv.DictReader(body))
+
+
+def parameters_payload() -> dict[str, Any]:
+    """The live parameter registry (``fiscal_model.parameter_registry``)."""
+    from fiscal_model.parameter_registry import registry_payload
+
+    return registry_payload()
 
 
 def baseline_payload() -> dict[str, Any]:
@@ -827,6 +837,9 @@ def export(
         shutil.rmtree(out)
     _restore_snapshots(kept_snapshots, out)
 
+    parameters = parameters_payload()
+    _write(out / "parameters.json", parameters)
+
     index = preset_index_payload()
     _write(out / "presets" / "index.json", index)
 
@@ -895,6 +908,7 @@ def export(
         "social_security_options": len(social_security["provisions"]),
         "states": len(states["states"]),
         "classroom_assignments": len(classroom["index"]),
+        "parameters": len(parameters["parameters"]),
         "sign_convention": (
             "Billions of dollars over the budget window; positive increases "
             "the deficit, negative reduces it."
