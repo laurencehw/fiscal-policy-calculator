@@ -9,6 +9,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import io
+import json
 import shutil
 from pathlib import Path
 from typing import Any
@@ -52,6 +53,42 @@ EXPECTED_DIGESTS: dict[str, str] = {
     ),
     "sources/actuals/cbo_61986_summary_page_text.txt": (
         "0b4989ce9a21b61f8458a51e888e2e114eed5f3b5febee6efdf20c5ae6e12ae6"
+    ),
+    "sources/trust_funds/mts_table_8_2015-09-30.json": (
+        "206a3a13335982c8e4a8f31f67d20eac0d55b952d8fff0e84845928efbeb5f85"
+    ),
+    "sources/trust_funds/mts_table_8_2016-09-30.json": (
+        "ab94d52417fffc4f77d262bef46735d8a13c83fb4bdd080a06dbe85bd066a65d"
+    ),
+    "sources/trust_funds/mts_table_8_2017-09-30.json": (
+        "40c5e3273d4274c2fc7c6694ccbad5ec78b70c8b1b7268ff77b081c6a36ecc93"
+    ),
+    "sources/trust_funds/mts_table_8_2018-09-30.json": (
+        "0141a83afb70b458aa0a394e74395e8b6d46027ee2c7a48fd3b0aa68a5c2cee9"
+    ),
+    "sources/trust_funds/mts_table_8_2019-09-30.json": (
+        "b114d6e61b14e096aa12c95188ea2c58280c36ab23e4f3c7c19a74beeec8e6d7"
+    ),
+    "sources/trust_funds/mts_table_8_2020-09-30.json": (
+        "b7005c9df68b14b1d6582c8cfd01b4dbd50dc88e856e5e92309267ef291b068b"
+    ),
+    "sources/trust_funds/mts_table_8_2021-09-30.json": (
+        "20fd431acdc1243a242f9e1281a4ccff5bb3ca3cdee46c2eb458de3a9a4a06dc"
+    ),
+    "sources/trust_funds/mts_table_8_2022-09-30.json": (
+        "719013dce552fc7d6f58a89761623256469965b6f1ce213170fed11d2084d1c9"
+    ),
+    "sources/trust_funds/mts_table_8_2023-09-30.json": (
+        "5d357152f39b28cc69abee2f6c2180eede29a3757cf3412215a52827d5650c43"
+    ),
+    "sources/trust_funds/mts_table_8_2024-09-30.json": (
+        "740b8f05901d46899dcf1d1e68a1e82aaabc82f151037363fc83dc88e271dae3"
+    ),
+    "sources/trust_funds/mts_table_8_2025-09-30.json": (
+        "991c5146ae2ad5325bc98f29c54b1851288a0cea1e135e93822872b3fa694b3c"
+    ),
+    "sources/trust_funds/mts_table_8_2026-09-30.json": (
+        "66acf63a19d90b0d5bb066d47f3585985050a11037e5df47b228d73cfb96b326"
     ),
 }
 
@@ -356,3 +393,100 @@ def test_fy2025_mts_actuals_cross_check_against_cbo_history(
         + mts_rev["other"]
     )
     assert abs(rev_sum - mts_rev["total"]) <= 0.01
+
+
+def test_trust_funds_identities_record_dates_and_fund_names(payload: dict[str, Any]) -> None:
+    tf = payload["trust_funds"]
+    assert tf["source"]["publisher"] == "U.S. Treasury, Monthly Treasury Statement, Table 8"
+    assert tf["first_year"] == 2015
+    assert tf["last_year"] == 2026
+    assert len(tf["source"]["files"]) == 12
+
+    years = tf["years"]
+    assert [row["year"] for row in years] == list(range(2015, 2027))
+
+    for row in years:
+        year = row["year"]
+        raw = json.loads(
+            (DATA_DIR / "sources" / "trust_funds" / f"mts_table_8_{year}-09-30.json").read_bytes()
+        )
+        assert all(item["record_date"] == f"{year}-09-30" for item in raw["data"])
+        desc_by_code = {str(item["line_code_nbr"]): item["classification_desc"] for item in raw["data"]}
+
+        expected_names = [desc_by_code[code] for code in ("90", "50", "80", "100", "110")]
+        assert [fund["name"] for fund in row["funds"]] == expected_names
+
+        for fund in row["funds"]:
+            assert abs((fund["receipts"] - fund["outlays"]) - fund["surplus"]) <= 0.01, (
+                f"FY{year} {fund['name']} surplus"
+            )
+            assert fund["end_balance"] is None or isinstance(fund["end_balance"], float)
+
+        all_trust = row["all_trust"]
+        interfund = row["interfund"]
+        trust_net = row["trust_net"]
+        federal_net = row["federal_net"]
+        unified = row["unified"]
+
+        # 190 - 200 = 220 (receipts and outlays).
+        assert abs((all_trust["receipts"] - interfund) - trust_net["receipts"]) <= 0.01, f"FY{year} 190-200 rcpt"
+        assert abs((all_trust["outlays"] - interfund) - trust_net["outlays"]) <= 0.01, f"FY{year} 190-200 outly"
+
+        # 220 + 260 = 280 (receipts, outlays, and surplus).
+        assert abs((trust_net["receipts"] + federal_net["receipts"]) - unified["receipts"]) <= 0.01, (
+            f"FY{year} 220+260 rcpt"
+        )
+        assert abs((trust_net["outlays"] + federal_net["outlays"]) - unified["outlays"]) <= 0.01, (
+            f"FY{year} 220+260 outly"
+        )
+        assert abs((trust_net["surplus"] + federal_net["surplus"]) - unified["surplus"]) <= 0.01, (
+            f"FY{year} 220+260 surplus"
+        )
+
+        for label, block in (
+            ("all_trust", all_trust),
+            ("trust_net", trust_net),
+            ("federal_net", federal_net),
+            ("unified", unified),
+        ):
+            assert abs((block["receipts"] - block["outlays"]) - block["surplus"]) <= 0.01, (
+                f"FY{year} {label} surplus"
+            )
+
+
+def test_trust_funds_fy2026_exact_values(payload: dict[str, Any]) -> None:
+    by_year = {row["year"]: row for row in payload["trust_funds"]["years"]}
+    fy26 = by_year[2026]
+
+    assert fy26["unified"]["receipts"] == pytest.approx(5403.327, abs=1e-3)
+    assert fy26["unified"]["outlays"] == pytest.approx(7395.800, abs=1e-3)
+    assert fy26["unified"]["surplus"] == pytest.approx(-1992.473, abs=1e-3)
+    assert fy26["trust_net"]["surplus"] == pytest.approx(113.070, abs=1e-3)
+    assert fy26["federal_net"]["surplus"] == pytest.approx(-2105.543, abs=1e-3)
+    assert fy26["interfund"] == pytest.approx(1597.735, abs=1e-3)
+
+    oasi = next(
+        fund for fund in fy26["funds"] if fund["name"] == "Federal Old-Age and Survivors Insurance"
+    )
+    assert oasi["surplus"] == pytest.approx(-220.571, abs=1e-3)
+
+    actual_2026 = next(row for row in payload["actuals"] if row["year"] == 2026)
+    assert fy26["unified"]["receipts"] == pytest.approx(actual_2026["revenue"]["total"], abs=0.01)
+    assert fy26["unified"]["outlays"] == pytest.approx(actual_2026["outlays"]["total"], abs=0.01)
+
+
+def test_trust_funds_fy2015_to_fy2025_match_cbo_history_within_5b(
+    payload: dict[str, Any],
+    hist_csv: dict[str, dict[int, float]],
+) -> None:
+    by_year = {row["year"]: row for row in payload["trust_funds"]["years"]}
+    for year in range(2015, 2026):
+        unified = by_year[year]["unified"]
+        cbo_rev = hist_csv["rev_total"][year]
+        cbo_outlays = hist_csv["outlays_total"][year]
+        assert abs(unified["receipts"] - cbo_rev) <= 5.0, (
+            f"FY{year} MTS unified receipts {unified['receipts']} vs CBO {cbo_rev}"
+        )
+        assert abs(unified["outlays"] - cbo_outlays) <= 5.0, (
+            f"FY{year} MTS unified outlays {unified['outlays']} vs CBO {cbo_outlays}"
+        )

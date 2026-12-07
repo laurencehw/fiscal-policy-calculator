@@ -88,6 +88,52 @@ export type BudgetAnatomyActual = {
   cbo_review?: BudgetAnatomyActualCboReview | null;
 };
 
+export type BudgetAnatomyTrustFundItem = {
+  name: string;
+  receipts: number;
+  outlays: number;
+  surplus: number;
+  end_balance: number | null;
+};
+
+export type BudgetAnatomyTrustFundsYear = {
+  year: number;
+  funds: BudgetAnatomyTrustFundItem[];
+  all_trust: {
+    receipts: number;
+    outlays: number;
+    surplus: number;
+    end_balance: number | null;
+  };
+  interfund: number;
+  trust_net: {
+    receipts: number;
+    outlays: number;
+    surplus: number;
+  };
+  federal_net: {
+    receipts: number;
+    outlays: number;
+    surplus: number;
+  };
+  federal_interfund: number;
+  unified: {
+    receipts: number;
+    outlays: number;
+    surplus: number;
+  };
+};
+
+export type BudgetAnatomyTrustFunds = {
+  source: {
+    publisher: string;
+    files: string[];
+  };
+  first_year: number;
+  last_year: number;
+  years: BudgetAnatomyTrustFundsYear[];
+};
+
 export type BudgetAnatomyFile = {
   schema_version: number;
   source: {
@@ -103,11 +149,14 @@ export type BudgetAnatomyFile = {
   first_projected_year: number;
   years: BudgetAnatomyYear[];
   actuals?: BudgetAnatomyActual[];
+  trust_funds?: BudgetAnatomyTrustFunds;
 };
 
 export type BudgetUnit = "dollars" | "pct_gdp";
 
 export type BudgetBasis = "baseline" | "actual";
+
+export type BudgetFundView = "unified" | "split";
 
 export type TargetNodeId =
   | "rev_individual_income"

@@ -1,9 +1,10 @@
-// Pure URL query parsing and serialization for /budget (fy, unit, view, basis, preset).
+// Pure URL query parsing and serialization for /budget (fy, unit, view, basis, fund, preset).
 
 import {
   PRESET_NODE_MAP,
   type BudgetAnatomyFile,
   type BudgetBasis,
+  type BudgetFundView,
   type BudgetUnit,
 } from "./anatomy";
 
@@ -12,6 +13,8 @@ export type BudgetView = "sankey" | "debt" | "over-time";
 export const BUDGET_VIEWS: readonly BudgetView[] = ["sankey", "debt", "over-time"] as const;
 
 export const BUDGET_BASES: readonly BudgetBasis[] = ["baseline", "actual"] as const;
+
+export const BUDGET_FUND_VIEWS: readonly BudgetFundView[] = ["unified", "split"] as const;
 
 /** Maximum number of presets carried in a /budget?preset=a,b URL. */
 export const MAX_BUDGET_PRESETS = 12;
@@ -23,6 +26,7 @@ export type BudgetUrlState = {
   unit: BudgetUnit | null;
   view: BudgetView | null;
   basis: BudgetBasis | null;
+  fund: BudgetFundView | null;
   presets: string[];
 };
 
@@ -59,6 +63,10 @@ function isBudgetBasis(value: string): value is BudgetBasis {
   return value === "baseline" || value === "actual";
 }
 
+function isBudgetFundView(value: string): value is BudgetFundView {
+  return value === "unified" || value === "split";
+}
+
 /**
  * Parse a comma-separated preset query value, preserving order, dropping unknown
  * or duplicate ids, and capping at maxPresets (default 12).
@@ -91,7 +99,7 @@ export function parsePresetList(
 
 /**
  * Parse /budget URL query parameters against the data file's fiscal-year range.
- * Invalid fy, unit, view, or basis values are ignored (returned as null).
+ * Invalid fy, unit, view, basis, or fund values are ignored (returned as null).
  * Unknown or duplicate preset ids are dropped while preserving order.
  */
 export function parseBudgetParams(
@@ -122,13 +130,16 @@ export function parseBudgetParams(
   const rawBasis = readParam(searchParams, "basis")?.trim() ?? "";
   const basis: BudgetBasis | null = isBudgetBasis(rawBasis) ? rawBasis : null;
 
+  const rawFund = readParam(searchParams, "fund")?.trim() ?? "";
+  const fund: BudgetFundView | null = isBudgetFundView(rawFund) ? rawFund : null;
+
   const presets = parsePresetList(readParam(searchParams, "preset"), opts);
 
-  return { fy, unit, view, basis, presets };
+  return { fy, unit, view, basis, fund, presets };
 }
 
 /**
- * Serialize /budget URL state in a stable parameter order (fy, unit, view, basis, preset).
+ * Serialize /budget URL state in a stable parameter order (fy, unit, view, basis, fund, preset).
  * Multiple preset ids are comma-joined in order; single-id URLs stay ?preset=<id>.
  * Returns "" when no parameters are active, otherwise a leading "?" query string.
  */
@@ -151,6 +162,9 @@ export function buildBudgetQuery(
   }
   if (state.basis && isBudgetBasis(state.basis)) {
     parts.push(`basis=${encodeURIComponent(state.basis)}`);
+  }
+  if (state.fund && isBudgetFundView(state.fund)) {
+    parts.push(`fund=${encodeURIComponent(state.fund)}`);
   }
 
   const cap = Math.max(0, opts.maxPresets ?? MAX_BUDGET_PRESETS);

@@ -11,6 +11,7 @@ import {
   projectionBasisLabel,
   type BudgetAnatomyFile,
   type BudgetBasis,
+  type BudgetFundView,
   type BudgetUnit,
   type OverlayResult,
   type PresetOverlayInput,
@@ -22,10 +23,12 @@ import {
   type BudgetView,
 } from "@/lib/budgetUrl";
 import { buildCompositionRibbons } from "@/lib/ribbons";
+import { buildTrustFundsSplitModel, resolveTrustFundsCoverage } from "@/lib/trustFunds";
 import { buildDebtWaterfall } from "@/lib/waterfall";
 import { BudgetSankey } from "./BudgetSankey";
 import { CompositionRibbons } from "./CompositionRibbons";
 import { DebtWaterfall } from "./DebtWaterfall";
+import { TrustFundsSplit } from "./TrustFundsSplit";
 
 export function BudgetPageClient({
   data,
@@ -93,11 +96,18 @@ export function BudgetPageClient({
     [data.actuals],
   );
 
+  const trustFundsByYear = useMemo(
+    () => new Map((data.trust_funds?.years ?? []).map((item) => [item.year, item])),
+    [data.trust_funds],
+  );
+
   function commitUrlState(next: BudgetUrlState) {
     const targetYear = next.fy ?? data.first_projected_year;
-    const normalized: BudgetUrlState = actualByYear.has(targetYear)
-      ? next
-      : { ...next, basis: null };
+    const normalized: BudgetUrlState = {
+      ...next,
+      basis: actualByYear.has(targetYear) ? next.basis : null,
+      fund: trustFundsByYear.has(targetYear) ? next.fund : null,
+    };
     setUrlState(normalized);
     if (typeof window !== "undefined") {
       const query = buildBudgetQuery(normalized);
@@ -125,6 +135,12 @@ export function BudgetPageClient({
   const activeActual = actualByYear.get(activeRow.year) ?? null;
   const activeBasis: BudgetBasis =
     activeActual && urlState.basis === "actual" ? "actual" : "baseline";
+  const trustFundsCoverage = useMemo(
+    () => resolveTrustFundsCoverage(data.trust_funds, activeRow.year),
+    [data.trust_funds, activeRow.year],
+  );
+  const activeFund: BudgetFundView =
+    trustFundsCoverage.available && urlState.fund === "split" ? "split" : "unified";
   const projectionLabel = useMemo(
     () => projectionBasisLabel(data.source.vintage_label),
     [data.source.vintage_label],
@@ -136,6 +152,29 @@ export function BudgetPageClient({
         ? buildActualSankey(activeRow, activeActual)
         : buildYearSankey(activeRow),
     [activeRow, activeActual, activeBasis],
+  );
+
+  const trustFundsModel = useMemo(
+    () =>
+      activeFund === "split" && data.trust_funds && trustFundsCoverage.yearRecord
+        ? buildTrustFundsSplitModel({
+            trustFunds: data.trust_funds,
+            yearRecord: trustFundsCoverage.yearRecord,
+            sankeyRow: activeRow,
+            sankeyBasis: activeBasis,
+            sankeyActual: activeActual,
+            vintageLabel: data.source.vintage_label,
+          })
+        : null,
+    [
+      activeFund,
+      data.trust_funds,
+      trustFundsCoverage.yearRecord,
+      activeRow,
+      activeBasis,
+      activeActual,
+      data.source.vintage_label,
+    ],
   );
 
   const comparison = useMemo(
@@ -179,6 +218,7 @@ export function BudgetPageClient({
       fy: clamped,
       view: "sankey",
       basis: activeActual && actualByYear.has(clamped) ? urlState.basis : null,
+      fund: trustFundsByYear.has(clamped) ? urlState.fund : null,
     });
   }
 
@@ -194,6 +234,21 @@ export function BudgetPageClient({
     commitUrlState({
       ...urlState,
       basis: nextBasis,
+      view: "sankey",
+    });
+  }
+
+  function selectFund(nextFund: BudgetFundView) {
+    if (nextFund === "split" && !trustFundsCoverage.available) return;
+    if (activeFund === nextFund && urlState.fund === nextFund) {
+      return;
+    }
+    if (nextFund === "unified" && activeFund === "unified" && urlState.fund === null) {
+      return;
+    }
+    commitUrlState({
+      ...urlState,
+      fund: nextFund,
       view: "sankey",
     });
   }
@@ -289,25 +344,56 @@ export function BudgetPageClient({
               Next
             </button>
           </div>
-          {activeActual ? (
-            <div className="budget-basis-row">
-              <span className="budget-basis-label">Basis</span>
-              <div className="seg budget-basis-seg" role="group" aria-label="Budget basis">
-                <button
-                  type="button"
-                  aria-pressed={activeBasis === "baseline"}
-                  onClick={() => selectBasis("baseline")}
-                >
-                  {projectionLabel}
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={activeBasis === "actual"}
-                  onClick={() => selectBasis("actual")}
-                >
-                  {activeActual.label}
-                </button>
-              </div>
+          {activeActual || data.trust_funds ? (
+            <div className="budget-toggles">
+              {activeActual ? (
+                <div className="budget-basis-row">
+                  <span className="budget-basis-label">Basis</span>
+                  <div className="seg budget-basis-seg" role="group" aria-label="Budget basis">
+                    <button
+                      type="button"
+                      aria-pressed={activeBasis === "baseline"}
+                      onClick={() => selectBasis("baseline")}
+                    >
+                      {projectionLabel}
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={activeBasis === "actual"}
+                      onClick={() => selectBasis("actual")}
+                    >
+                      {activeActual.label}
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+              {data.trust_funds ? (
+                <div className="budget-fund-group">
+                  <div className="budget-basis-row">
+                    <span className="budget-basis-label">Funds</span>
+                    <div className="seg budget-basis-seg" role="group" aria-label="Fund view">
+                      <button
+                        type="button"
+                        aria-pressed={activeFund === "unified"}
+                        onClick={() => selectFund("unified")}
+                      >
+                        Unified budget
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={activeFund === "split"}
+                        disabled={!trustFundsCoverage.available}
+                        onClick={() => selectFund("split")}
+                      >
+                        Trust funds and federal funds
+                      </button>
+                    </div>
+                  </div>
+                  {trustFundsCoverage.disabledMessage ? (
+                    <p className="note budget-fund-note">{trustFundsCoverage.disabledMessage}</p>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
           ) : null}
         </div>
@@ -399,6 +485,8 @@ export function BudgetPageClient({
         ) : null}
 
         <BudgetSankey model={model} unit={sankeyUnit} overlay={overlay} comparison={comparison} />
+
+        {trustFundsModel ? <TrustFundsSplit model={trustFundsModel} /> : null}
 
         {activeBasis === "actual" && activeActual ? (
           <div className="budget-notes">
