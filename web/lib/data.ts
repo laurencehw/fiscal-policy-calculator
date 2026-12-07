@@ -10,7 +10,7 @@ import type { BaselineFile } from "./baseline";
 import type { ChangesFile } from "./changes";
 import { INDEX_NOTE, orderSnapshots, type Snapshot, type SnapshotIndex, type SnapshotIndexEntry } from "./research";
 import { ARCHIVED_AREA, isArchived } from "./lawStatus";
-import type { BuildRow, ErrataEntry, ErrataFile, EstimatesFile, Evidence, Manifest, Parameter, ParametersFile, PresetEstimates, ScorecardEntry, SealedBattery, PresetFile, PresetInfo, ResultViews, ScoreResult, StatesData, TrackerIndex, TrackerRow, ValuesArchetype, YearlyEffect } from "./types";
+import type { BuildRow, ErrataEntry, ErrataFile, EstimatesFile, Evidence, Manifest, MissExplanations, Parameter, ParametersFile, PresetEstimates, ScorecardEntry, SealedBattery, PresetFile, PresetInfo, ResultViews, ScoreResult, StatesData, TrackerIndex, TrackerRow, ValuesArchetype, YearlyEffect } from "./types";
 
 export const DATA_DIR = path.join(process.cwd(), "..", "site_data");
 
@@ -127,6 +127,31 @@ export function errata(): ErrataEntry[] {
 export function sealedBattery(): SealedBattery | null {
   const file = path.join(DATA_DIR, "validation", "sealed.json");
   return fs.existsSync(file) ? read<SealedBattery>("validation", "sealed.json") : null;
+}
+
+/** Owner-approved benchmark miss explanations, or null when the file is missing or malformed. */
+export function missExplanations(): MissExplanations | null {
+  const file = path.join(DATA_DIR, "validation", "miss_explanations.json");
+  if (!fs.existsSync(file)) return null;
+  try {
+    const parsed = read<unknown>("validation", "miss_explanations.json");
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    const doc = parsed as Partial<MissExplanations>;
+    if (
+      typeof doc.schema_version !== "number" ||
+      !doc.cause_labels ||
+      typeof doc.cause_labels !== "object" ||
+      Array.isArray(doc.cause_labels) ||
+      !doc.rows ||
+      typeof doc.rows !== "object" ||
+      Array.isArray(doc.rows)
+    ) {
+      return null;
+    }
+    return doc as MissExplanations;
+  } catch {
+    return null;
+  }
 }
 
 /** The full published-estimates ledger (site_data/estimates.json), or null when absent. */

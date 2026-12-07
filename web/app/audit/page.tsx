@@ -4,8 +4,8 @@ import { CiteBlock } from "@/components/CiteBlock";
 import OutOfSampleScatter from "@/components/OutOfSampleScatter";
 import { Benchmarks } from "@/components/audit/Benchmarks";
 import { SealedChecks } from "@/components/audit/SealedChecks";
-import { benchSources, byClassTable, gapPct, joinList, tierCards } from "@/lib/audit";
-import { evidence, manifest, scorecardEntries, sealedBattery, tierOf, type Tier } from "@/lib/data";
+import { benchSources, byClassTable, gapPct, joinList, missFor, tierCards } from "@/lib/audit";
+import { evidence, manifest, missExplanations, scorecardEntries, sealedBattery, tierOf, type Tier } from "@/lib/data";
 import { estimateIdentity } from "@/lib/identity";
 import { pageMeta } from "@/lib/meta";
 import { API_BASE } from "@/lib/research";
@@ -24,7 +24,11 @@ export default function AuditPage() {
   const ev = evidence();
   const sealed = sealedBattery();
   const entries = scorecardEntries();
+  const misses = missExplanations();
   const m = manifest();
+  const hasMissNote =
+    entries.some((e) => missFor(misses, e.policy_id) !== null) ||
+    (sealed?.rows ?? []).some((r) => missFor(misses, r.case_id) !== null);
   const cards = tierCards(ev, sealed);
   const sources = benchSources(entries, sealed);
   const classes = Object.values(ev.out_of_sample_classes).sort((a, b) => a.mean_abs_error - b.mean_abs_error);
@@ -199,7 +203,7 @@ export default function AuditPage() {
 
       {sealed ? (
         <section aria-labelledby="sealed">
-          <SealedChecks battery={sealed} />
+          <SealedChecks battery={sealed} misses={misses} />
         </section>
       ) : null}
 
@@ -208,9 +212,12 @@ export default function AuditPage() {
         <p className="note">
           Each row shows its gap as a percentage of the published figure and in dollars. A percentage runs large where
           the published figure is small, so read the two together.
+          {hasMissNote
+            ? ' Where I have written down why a row misses, the row has a "Why the gap?" note. Each note names causes from a fixed list of seven and uses only what the benchmark record already says.'
+            : ""}
         </p>
         {tiers.map((tier) => (
-          <Benchmarks key={tier} tier={tier} rows={entries.filter((e) => tierOf(e) === tier)} />
+          <Benchmarks key={tier} tier={tier} rows={entries.filter((e) => tierOf(e) === tier)} misses={misses} />
         ))}
       </section>
 

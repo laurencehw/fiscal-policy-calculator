@@ -1,9 +1,16 @@
 import Link from "next/link";
-import { dollarGapText } from "@/lib/audit";
+import { dollarGapText, missFor } from "@/lib/audit";
 import { money } from "@/lib/format";
-import type { SealedBattery } from "@/lib/types";
+import type { MissExplanations, SealedBattery } from "@/lib/types";
+import { MissDisclosure } from "./MissDisclosure";
 
-export function SealedChecks({ battery }: { battery: SealedBattery }) {
+export function SealedChecks({
+  battery,
+  misses = null,
+}: {
+  battery: SealedBattery;
+  misses?: MissExplanations | null;
+}) {
   const s = battery.summary;
   return (
     <>
@@ -36,6 +43,7 @@ export function SealedChecks({ battery }: { battery: SealedBattery }) {
                   <span className="cite">
                     {r.source_url ? <a href={r.source_url}>{r.source}</a> : r.source}, {r.window}
                   </span>
+                  <MissDisclosure miss={missFor(misses, r.case_id)} />
                 </td>
                 <td>{r.direction === "cut" ? "Tax cut" : "Tax rise"}</td>
                 <td>{money(r.published_10yr_billions)}</td>

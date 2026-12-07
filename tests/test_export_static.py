@@ -313,6 +313,14 @@ def test_the_evidence_export_is_the_generated_report(exported: Path):
     )
 
 
+def test_the_miss_explanations_export_matches_approved_entries(exported: Path):
+    from fiscal_model.validation.miss_explanations import approved_explanations
+
+    path = exported / "validation" / "miss_explanations.json"
+    assert path.is_file()
+    assert list(_read(path)["rows"]) == list(approved_explanations()["rows"])
+
+
 def test_the_values_export_is_the_composer(exported: Path):
     from fiscal_model.composer.archetypes import load_archetypes, rationale_template_for
     from fiscal_model.composer.composer import compose_values_package
