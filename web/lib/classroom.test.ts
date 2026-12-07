@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { answerLabel, completed, formatAnswer, levelFrom, parseProgress, progressKey, stepDigits, validateCheck, type ClassroomExercise } from "./classroom";
+import { answerLabel, baselineTag, completed, formatAnswer, levelFrom, parseProgress, progressKey, stepDigits, validateCheck, type ClassroomExercise } from "./classroom";
 
 test("answers print in their own units, as the engine prints them", () => {
   assert.equal(formatAnswer(-265.7), "-$265.7B");
@@ -47,4 +47,11 @@ test("levels, keys, steps and counts", () => {
   assert.equal(stepDigits(50000), 0);
   const ex = (id: string) => ({ id }) as ClassroomExercise;
   assert.equal(completed({ name: "", course: "", exercises: { a: { hints: 0, done: true }, b: { hints: 1, done: false } } }, [ex("a"), ex("b")]), 1);
+});
+
+test("baselineTag labels archived pre-2025 assignments and defaults everything else to current law", () => {
+  assert.deepEqual(baselineTag("pre_2025_archived"), { label: "Archived pre-2025 law", archived: true });
+  assert.deepEqual(baselineTag("current_law"), { label: "Current law", archived: false });
+  assert.deepEqual(baselineTag(undefined), { label: "Current law", archived: false });
+  assert.deepEqual(baselineTag("unknown_mode"), { label: "Current law", archived: false });
 });

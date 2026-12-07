@@ -76,6 +76,8 @@ def assignment_payload(assignment: Assignment) -> dict[str, Any]:
         "objectives": list(assignment.learning_objectives),
         "minutes": assignment.estimated_minutes,
         "tags": list(assignment.tags),
+        "baseline_mode": assignment.baseline_mode,
+        "baseline_note": assignment.baseline_note.strip(),
         "exercises": [_exercise_payload(e) for e in assignment.exercises],
     }
 
@@ -93,6 +95,8 @@ def index_payload(loader: AssignmentLoader | None = None) -> list[dict[str, Any]
                 "description": a.description.strip(),
                 "levels": [level.value for level in a.complexity_levels],
                 "minutes": a.estimated_minutes,
+                "baseline_mode": a.baseline_mode,
+                "baseline_note": a.baseline_note.strip(),
                 "exercises": {
                     level.value: len(a.exercises_for_level(level)) for level in a.complexity_levels
                 },

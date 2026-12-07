@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Classroom } from "@/components/Classroom";
+import { baselineTag } from "@/lib/classroom";
 import { classroomAssignment, classroomIndex, manifest } from "@/lib/data";
 import { baselinePhrase } from "@/lib/identity";
 import { pageMeta } from "@/lib/meta";
@@ -25,6 +26,7 @@ export default async function AssignmentPage({ params }: { params: Promise<{ id:
   const { id } = await params;
   const assignment = classroomAssignment(id);
   if (!assignment) notFound();
+  const tag = baselineTag(assignment.baseline_mode);
   const m = manifest();
   const current = {
     ref: versionRef(m?.scores_date, m?.scores_fingerprint),
@@ -38,6 +40,11 @@ export default async function AssignmentPage({ params }: { params: Promise<{ id:
         </span>
         <h1>{assignment.title}</h1>
         <p className="sentence noprint">{assignment.description}</p>
+        {tag.archived ? (
+          <p className="note assigned noprint" role="note">
+            {tag.label}.{assignment.baseline_note ? ` ${assignment.baseline_note}` : ""}
+          </p>
+        ) : null}
         <details className="noprint">
           <summary>What you will learn</summary>
           <ul className="marked">

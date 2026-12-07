@@ -30,6 +30,7 @@ import yaml
 # ---------------------------------------------------------------------------
 
 ASSIGNMENTS_DIR = Path(__file__).parent / "assignments"
+BASELINE_MODES = ("current_law", "pre_2025_archived")
 
 
 class ComplexityLevel(str, Enum):
@@ -132,6 +133,8 @@ class Assignment:
     exercises: list[Exercise]
     estimated_minutes: int = 45
     tags: list[str] = field(default_factory=list)
+    baseline_mode: str = "current_law"
+    baseline_note: str = ""
 
     def exercises_for_level(self, level: ComplexityLevel) -> list[Exercise]:
         """Return exercises appropriate for the given complexity level."""
@@ -207,9 +210,21 @@ class AssignmentLoader:
         return self._parse(data)
 
     def _parse(self, data: dict) -> Assignment:
+        assignment_id = data["id"]
+        baseline_mode = data.get("baseline_mode")
+        if baseline_mode is None:
+            baseline_mode = "current_law"
+        if not isinstance(baseline_mode, str) or baseline_mode not in BASELINE_MODES:
+            allowed = ", ".join(BASELINE_MODES)
+            raise ValueError(
+                f"Assignment '{assignment_id}' has unknown baseline_mode "
+                f"{baseline_mode!r}; expected one of: {allowed}"
+            )
+        raw_note = data.get("baseline_note")
+        baseline_note = "" if raw_note is None else str(raw_note)
         exercises = [self._parse_exercise(e) for e in data.get("exercises", [])]
         return Assignment(
-            id=data["id"],
+            id=assignment_id,
             title=data["title"],
             description=data.get("description", ""),
             complexity_levels=[
@@ -219,6 +234,8 @@ class AssignmentLoader:
             exercises=exercises,
             estimated_minutes=data.get("estimated_minutes", 45),
             tags=data.get("tags", []),
+            baseline_mode=baseline_mode,
+            baseline_note=baseline_note,
         )
 
     def _parse_exercise(self, data: dict) -> Exercise:

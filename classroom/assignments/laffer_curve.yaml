@@ -15,6 +15,7 @@ tags:
   - elasticity
   - laffer_curve
   - incentives
+baseline_mode: current_law
 learning_objectives:
   - "Compute the static revenue effect of a rate change using IRS data"
   - "Apply the ETI to estimate behavioral offsets"

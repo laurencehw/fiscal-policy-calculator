@@ -15,6 +15,7 @@ tags:
   - crowding_out
   - debt_sustainability
   - macroeconomics
+baseline_mode: current_law
 learning_objectives:
   - "Compute fiscal multipliers for spending vs. tax changes"
   - "Apply the crowding-out framework to estimate private investment displacement"
