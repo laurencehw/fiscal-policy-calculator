@@ -5,18 +5,41 @@ import OutOfSampleScatter from "@/components/OutOfSampleScatter";
 import { Benchmarks } from "@/components/audit/Benchmarks";
 import { SealedChecks } from "@/components/audit/SealedChecks";
 import { benchSources, byClassTable, gapPct, joinList, missFor, tierCards } from "@/lib/audit";
-import { evidence, manifest, missExplanations, scorecardEntries, sealedBattery, tierOf, type Tier } from "@/lib/data";
+import {
+  blindPublisherNote,
+  bothTrueSentence,
+  expertSpread,
+  gapKindCounts,
+  gapKindSentence,
+  historyItems,
+  plainCards,
+  spreadSentence,
+  tunedLine,
+} from "@/lib/auditPlain";
+import {
+  evidence,
+  manifest,
+  missExplanations,
+  preset,
+  presets,
+  publishedEstimates,
+  scorecardEntries,
+  sealedBattery,
+  tierOf,
+  type Tier,
+} from "@/lib/data";
+import { presetDisplayName } from "@/lib/format";
 import { estimateIdentity } from "@/lib/identity";
 import { pageMeta } from "@/lib/meta";
 import { API_BASE } from "@/lib/research";
 import { citation, longDate, versionRef } from "@/lib/share";
 import { siteUrl } from "@/lib/site";
 import { directionNote, sealedCellText, sliceCellText, sliceTables } from "@/lib/slices";
-import { FIGURE_TIERS } from "@/lib/tiers";
+import { FIGURE_TIERS, TIER_GLOSSARY, TUNING_STRESS_TEST } from "@/lib/tiers";
 
 export const metadata: Metadata = pageMeta({
   title: "Benchmark audit",
-  description: "How close the calculator sits to published scores, kept in separate tiers, with every benchmark row.",
+  description: "How close the calculator sits to published scores, in three kinds of check kept apart, with every benchmark row.",
   path: "/audit",
 });
 
@@ -41,6 +64,15 @@ export default function AuditPage() {
   const loo = ev.leave_one_out;
   const sealedGaps = (sealed?.rows ?? []).flatMap((r) => (r.abs_percent_error === undefined ? [] : [r.abs_percent_error]));
   const tiers: Tier[] = ["out_of_sample", "fitted", "reconstruction", "retired"];
+  const plain = plainCards(ev, sealed);
+  const blindNote = blindPublisherNote(sealed);
+  const bothTrue = bothTrueSentence(ev, sealed);
+  const kindCounts = gapKindCounts(misses);
+  const history = historyItems(ev, sealed);
+  const spreads = presets().flatMap((info) => {
+    const spread = expertSpread(info.id, publishedEstimates(info.id), preset(info.id)?.conventional.credibility);
+    return spread ? [{ info, spread }] : [];
+  });
   const scoresDate = versionRef(m.scores_date, m.scores_fingerprint);
   const auditIdentity = estimateIdentity({ baseline_vintage: m.baseline_vintages[0] ?? "" }, "audit");
   const cite = citation({
@@ -57,10 +89,8 @@ export default function AuditPage() {
         <span className="eyebrow">Audit</span>
         <h1>How close the calculator sits to published scores</h1>
         <p className="sentence">
-          I check the calculator against published scores{sources.length ? ` from ${joinList(sources)}` : ""}. I keep
-          the checks in separate tiers because they answer different questions, and I never pool them into one accuracy
-          figure. The <Link href="/estimates">published estimates page</Link> lists what other organizations published
-          for the same proposals.
+          I compare every estimate with scores that {sources.length ? joinList(sources) : "agencies and research groups"}{" "}
+          published. I keep three kinds of check apart, because each answers a different question.
         </p>
         <p className="note">
           {m.scores_date ? `Figures dated ${longDate(m.scores_date)}, ` : ""}
@@ -74,8 +104,138 @@ export default function AuditPage() {
         </p>
       </header>
 
+
+      <section id="first-look">
+        <h2>Three kinds of check, never averaged together</h2>
+        <div className="tiercards">
+          {plain.map((card) => (
+            <article key={card.id} id={`check-${card.id}`} className="tiercard">
+              <div className="stage">
+                <h3>
+                  <Link href={card.href}>{card.name}</Link>
+                </h3>
+                {card.headline ? (
+                  <span className="v">
+                    {card.headline}
+                    <small> average gap</small>
+                  </span>
+                ) : null}
+              </div>
+              <div className="tierbody">
+                <ul>
+                  {card.lines.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+                {card.id === "blind" && blindNote ? <p className="note">{blindNote}</p> : null}
+              </div>
+            </article>
+          ))}
+        </div>
+        <p className="note">
+          {tunedLine(ev)} <Link href={FIGURE_TIERS.fitted.href}>The tuned rows</Link> ·{" "}
+          <Link href={TUNING_STRESS_TEST.href}>the stress test</Link>
+        </p>
+        {bothTrue ? <p className="note">{bothTrue}</p> : null}
+      </section>
+
+      {misses ? (
+        <section id="read-a-gap" className="reading">
+          <h2>How to read a gap</h2>
+          <p>
+            Each note that explains a gap carries one or more of three plain tags, so you can tell a weak calculator from
+            a different ruler or a real disagreement among economists. Calculator limits are always listed first.
+          </p>
+          <dl className="gapkinds">
+            {(["calculator_limit", "scoring_rules", "economics"] as const).map((kind) =>
+              misses.gap_kind_labels?.[kind] ? (
+                <div key={kind}>
+                  <dt>{misses.gap_kind_labels[kind]}</dt>
+                  <dd>{misses.gap_kind_definitions?.[kind]}</dd>
+                </div>
+              ) : null,
+            )}
+          </dl>
+          {gapKindSentence(kindCounts) ? <p>{gapKindSentence(kindCounts)}</p> : null}
+          <p className="note">
+            Which rows get a note is fixed by rule: every untuned row that misses its published score by 15% or more,
+            every blind test, and every withdrawn target.
+            {kindCounts.withdrawn
+              ? ` The ${kindCounts.withdrawn} withdrawn ${kindCounts.withdrawn === 1 ? "target is" : "targets are"} counted apart, since a bad benchmark is not a calculator gap.`
+              : ""}
+          </p>
+        </section>
+      ) : null}
+
+      <section id="history" className="reading">
+        <h2>How the checks shaped the tool</h2>
+        <ol>
+          {history.map((item) => (
+            <li key={item.lead}>
+              <b>{item.lead}</b> {item.body}
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {spreads.length ? (
+        <section id="experts" className="reading">
+          <h2>Where outside scorers disagree</h2>
+          <p>
+            Where two or more scorers priced the same policy, their own spread is a yardstick for my gap. A score on a
+            different ten-year window is flagged, so window drift is not read as economic disagreement.
+          </p>
+          <ul>
+            {spreads.map(({ info, spread }) => (
+              <li key={info.id}>
+                <Link href={`/explore/${info.id}`}>{presetDisplayName(info)}</Link>
+                {spread.tierBadge ? <span className="note"> ({spread.tierBadge})</span> : null}: {spreadSentence(spread)}
+              </li>
+            ))}
+          </ul>
+          <p className="note">
+            <Link href="/estimates">Every published estimate</Link> lists each score with its source.
+          </p>
+        </section>
+      ) : null}
+
+      <section id="glossary" className="reading">
+        <h2>Plain names and technical names</h2>
+        <div className="tablescroll">
+          <table className="sheet words">
+            <thead>
+              <tr>
+                <th scope="col">On this site</th>
+                <th scope="col">Technical name</th>
+                <th scope="col">What it means</th>
+              </tr>
+            </thead>
+            <tbody>
+              {TIER_GLOSSARY.map((row) => (
+                <tr key={row.plain}>
+                  <td>{row.plain}</td>
+                  <td>{row.technical}</td>
+                  <td>{row.description}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <a href="#detail">Every row, the tuned rows, the stress test and the notes behind each gap</a>.
+        </p>
+      </section>
+
+      <section id="detail">
+        <h2>Full detail</h2>
+        <p className="lede">
+          Everything below is the full record: every group with its own figures, the split by kind of policy, every
+          benchmark row with its note, and the tuned rows with the stress test.
+        </p>
+      </section>
+
       <section id="summary">
-        <h2>The tiers, kept apart</h2>
+        <h2>Every group in detail</h2>
         <div className="tiercards">
           {cards.map((card) => (
             <article key={card.id} id={`tier-${card.id}`} className="tiercard">
@@ -117,7 +277,7 @@ export default function AuditPage() {
       <section id="by-class">
         <h2>By kind of policy</h2>
         <p>
-          The pre-registered average hides large differences by kind of policy.
+          The option-check average hides large differences by kind of policy.
           {byClass.ruleSentence ? ` ${byClass.ruleSentence}` : ""}
         </p>
         <div className="tablescroll">
@@ -152,9 +312,9 @@ export default function AuditPage() {
         <section id="by-sign-size">
           <h2>By direction, size and publisher</h2>
           <p className="lede">
-            One average over {oos.n} pre-registered rows does not say how the calculator does on a tax cut or on a
-            trillion-dollar package. Below, I split each tier&apos;s rows three ways so you can see where coverage is
-            thin. A cell with few rows says little, which is why every cell gives its count. The tiers stay in separate
+            One average over {oos.n} option checks does not say how the calculator does on a tax cut or on a
+            trillion-dollar package. Below, I split each group&apos;s rows three ways so you can see where coverage is
+            thin. A cell with few rows says little, which is why every cell gives its count. The groups stay in separate
             columns and are never averaged together.
           </p>
           {slices.map((table) => (
@@ -187,7 +347,7 @@ export default function AuditPage() {
           <p className="note">
             {directionNote(ev)} A design is one reform, however many times it was priced. The same CBO option in three
             editions counts as one design. The mean by design gives each design one vote. Size is the published
-            ten-year figure in absolute terms. Sealed rows are listed one by one and never averaged.
+            ten-year figure in absolute terms. Blind tests are listed one by one and never averaged.
           </p>
         </section>
       ) : null}
@@ -195,7 +355,7 @@ export default function AuditPage() {
       <section id="scatter">
         <h2>Each prediction beside its published score</h2>
         <p>
-          The chart plots each pre-registered prediction beside its published score. A point on the dashed line is
+          The chart plots each option check beside its published score. A point on the dashed line is
           exact, and the further a point sits from the line, the larger the gap.
         </p>
         <OutOfSampleScatter ev={ev} />
@@ -213,7 +373,7 @@ export default function AuditPage() {
           Each row shows its gap as a percentage of the published figure and in dollars. A percentage runs large where
           the published figure is small, so read the two together.
           {hasMissNote
-            ? ' Where I have written down why a row misses, the row has a "Why the gap?" note. Each note names causes from a fixed list of seven and uses only what the benchmark record already says.'
+            ? ' Where I have written down why a row misses, the row has a "Why the gap?" note. Each note tags the gap as a calculator limit, different scoring rules or different economics, names causes from a fixed list of seven, and uses only what the benchmark record already says.'
             : ""}
         </p>
         {tiers.map((tier) => (
@@ -222,7 +382,7 @@ export default function AuditPage() {
       </section>
 
       <section id="other-checks" className="reading">
-        <h2>Calibrated references, unfitted reconstructions and leave-one-out</h2>
+        <h2>The tuned rows and the stress test</h2>
         <p>
           For {cal.fitted.n} policies, I fitted a constant in the relevant module so the model reproduces the published
           score. Their average gap of {cal.fitted.mean_abs_error}% is therefore low by construction. If I hold in place
@@ -237,7 +397,7 @@ export default function AuditPage() {
           {cal.reconstruction_retired_held_in_place.n}.
         </p>
         <p>
-          A third check drops each fitted constant in turn and tests whether the module can recover its target without
+          The {TUNING_STRESS_TEST.name.toLowerCase()} ({TUNING_STRESS_TEST.technical.toLowerCase()}) drops each fitted constant in turn and tests whether the module can recover its target without
           it. For payroll, I refit the module on its remaining targets. For the other modules, I rebuild the constant
           from shared base data, using none of the targets. Across {loo.n} cases, the average gap is{" "}
           {loo.mean_abs_error}%. Another {loo.not_cross_validatable} cannot be tested this way.
@@ -245,7 +405,7 @@ export default function AuditPage() {
       </section>
 
       <section id="limits" className="reading">
-        <h2>What audited does not mean</h2>
+        <h2>What these checks cannot tell you</h2>
         <ul>
           <li>
             <b>Not an official score.</b> Every figure here is my own estimate, checked against scores that agencies
@@ -257,24 +417,13 @@ export default function AuditPage() {
             with economic feedback is not checked against published dynamic scores.
           </li>
           <li>
-            <b>Not a check on Build package totals.</b> Build adds up standalone published scores without adjusting
-            for interactions. Its calculator total sums my own scores for the same policies, applying an overlap only
-            where the household microsimulation has measured one. A package you put together there is not checked
-            against a published score of that package.
-          </li>
-          <li>
-            <b>The pre-registered tier is not a sealed test.</b> I registered each row before it was first scored, but
-            I later studied where those rows missed to fix the model. That makes the tier closer to a development set
-            than to a sealed out-of-sample test like the checks above.
-          </li>
-          <li>
             <b>A small gap on one kind of policy does not carry over to another kind, to cuts, or to much larger
             changes.</b>{" "}
             {bestClass && worstClass
-              ? `Within the pre-registered tier the average gap runs from ${gapPct(bestClass.mean_abs_error)} (${bestClass.label}) to ${gapPct(worstClass.mean_abs_error)} (${worstClass.label})${oos.tax_cuts === 0 ? ", and none of those rows is a tax cut" : ""}. `
+              ? `Among the option checks the average gap runs from ${gapPct(bestClass.mean_abs_error)} (${bestClass.label}) to ${gapPct(worstClass.mean_abs_error)} (${worstClass.label})${oos.tax_cuts === 0 ? ", and none of those rows is a tax cut" : ""}. `
               : ""}
             {sealedGaps.length
-              ? `On the ${sealedGaps.length} sealed checks the gaps run from ${gapPct(Math.min(...sealedGaps))} to ${gapPct(Math.max(...sealedGaps))}. `
+              ? `On the ${sealedGaps.length} blind tests the gaps run from ${gapPct(Math.min(...sealedGaps))} to ${gapPct(Math.max(...sealedGaps))}. `
               : ""}
             I draw no error band for a change larger than the rows of its kind tested, or for a rate cut where those
             rows tested only increases.

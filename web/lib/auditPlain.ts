@@ -1,0 +1,254 @@
+// The first layer of /audit: plain cards, the "how to read a gap" counts, the
+// short history and the experts' spread. Pure helpers over the export, so
+// node:test can check every sentence against the data it reads. No figure is
+// typed here: every number comes from evidence, sealed, miss notes or the
+// published estimates ledger, and no two groups are ever averaged together.
+import { gapPct } from "./audit";
+import { money } from "./format";
+import { plottedRecords } from "./houses";
+import { FIGURE_TIERS, TUNING_STRESS_TEST } from "./tiers";
+import type {
+  Credibility,
+  Evidence,
+  MissExplanations,
+  PresetEstimates,
+  PublishedEstimate,
+  SealedBattery,
+} from "./types";
+
+/** Plain gap-kind labels; a test pins them to the export's gap_kind_labels. */
+export const GAP_KIND_LABELS: Record<string, string> = {
+  calculator_limit: "Calculator limit",
+  scoring_rules: "Different scoring rules",
+  economics: "Different economics",
+  withdrawn: "Target withdrawn",
+};
+
+/** "Calculator limit, Different scoring rules" for a row's summary line. */
+export function gapKindsLabel(kinds: readonly string[] | undefined): string {
+  return (kinds ?? []).map((k) => GAP_KIND_LABELS[k] ?? k).join(", ");
+}
+
+export type PlainCard = {
+  id: "option" | "real-policy" | "blind";
+  name: string;
+  /** The headline figure for the card, or null for blind tests (shown row by row). */
+  headline: string | null;
+  lines: string[];
+  href: string;
+};
+
+/** "Tax Foundation Option 4: Raise the Top ..." -> "Raise the top ..." for a card line. */
+export function blindTestLabel(name: string): string {
+  const stripped = name.replace(/^[^:]*Option\s+\d+:\s*/i, "").trim();
+  const text = stripped || name;
+  return text.replace(/\bPercent\b/g, "%").replace(/\s+%/g, "%");
+}
+
+/** The three first-screen cards: option checks, real-policy checks, blind tests. Never pooled. */
+export function plainCards(ev: Evidence, sealed: SealedBattery | null): PlainCard[] {
+  const oos = ev.out_of_sample;
+  const rec = ev.calibrated.reconstruction;
+  const designs = oos.distinct_designs;
+  const cards: PlainCard[] = [
+    {
+      id: "option",
+      name: FIGURE_TIERS.out_of_sample.name,
+      headline: gapPct(oos.mean_abs_error),
+      lines: [
+        `Average gap over ${oos.n} published options${designs ? ` (${designs} distinct reforms)` : ""}, never tuned to their answers.`,
+        oos.tax_cuts === 0 ? "None of them is a tax cut." : `${oos.tax_cuts} of them are tax cuts.`,
+        "I studied these misses to improve the model, so this is a practice set, not a blind test.",
+      ],
+      href: FIGURE_TIERS.out_of_sample.href,
+    },
+    {
+      id: "real-policy",
+      name: FIGURE_TIERS.reconstruction.name,
+      headline: gapPct(rec.mean_abs_error),
+      lines: [
+        `Average gap over ${rec.n} real proposals, tariffs and enacted laws, never tuned to their answers.`,
+        `${realPolicyTaxCutSentence(ev)}More varied than the options, so the gaps are wider.`,
+      ],
+      href: FIGURE_TIERS.reconstruction.href,
+    },
+  ];
+  if (sealed && sealed.rows.length) {
+    const scored = sealed.rows.filter((r) => typeof r.abs_percent_error === "number");
+    cards.push({
+      id: "blind",
+      name: FIGURE_TIERS.sealed.name,
+      headline: null,
+      lines: [
+        ...scored.map((r) => `${blindTestLabel(r.name)}: ${gapPct(r.abs_percent_error as number)}`),
+        sealed.summary.mean_abs_error !== null
+          ? `Average of the ${scored.length}: ${gapPct(sealed.summary.mean_abs_error)}. Too few cases for an error rate, so read each one.`
+          : "Not yet scored.",
+      ],
+      href: FIGURE_TIERS.sealed.href,
+    },
+    );
+  }
+  return cards;
+}
+
+/** "Including N tax cuts. " when the slice report counts them; empty otherwise. */
+function realPolicyTaxCutSentence(ev: Evidence): string {
+  const cell = ev.slices?.tiers.reconstruction.by_direction.find((c) => c.key === "adds_to_deficit");
+  if (!cell || !cell.n) return "";
+  return `It includes ${cell.n} rows that add to the deficit, most of them tax cuts. `;
+}
+
+/** The one line under "Tuned to match" on the first screen. */
+export function tunedLine(ev: Evidence): string {
+  const fit = ev.calibrated.fitted;
+  const loo = ev.leave_one_out;
+  return `${FIGURE_TIERS.fitted.name} (${fit.n} rows) is not a test: I set a number in the model so each reproduces its published score. The ${TUNING_STRESS_TEST.name.toLowerCase()} turns each tuned number off in turn; across ${loo.n} cases a module then misses its own target by ${gapPct(loo.mean_abs_error)} on average.`;
+}
+
+/** The note under the blind-test card about who published those scores. */
+export function blindPublisherNote(sealed: SealedBattery | null): string | null {
+  if (!sealed || !sealed.rows.length) return null;
+  const sources = [...new Set(sealed.rows.map((r) => r.source.split("(")[0].trim()))];
+  const windows = [...new Set(sealed.rows.map((r) => r.window).filter(Boolean))];
+  if (sources.length !== 1) return null;
+  const who = sources[0];
+  const window = windows.length === 1 ? ` (${windows[0]})` : "";
+  return `All ${sealed.rows.length} blind tests come from ${who}, an independent group with its own model, baseline and window${window}. CBO and JCT are Congress's official scorekeepers. A gap here can come from my calculator or from a difference between the two models, and each row's note says which.`;
+}
+
+export type GapKindCounts = {
+  /** Rows with an explained gap, excluding rows whose only cause is a withdrawn target. */
+  explained: number;
+  calculator_limit: number;
+  scoring_rules: number;
+  economics: number;
+  /** Rows carrying more than one of the three kinds. */
+  mixed: number;
+  withdrawn: number;
+};
+
+/** Count rows (never cause codes) by plain gap kind. */
+export function gapKindCounts(misses: MissExplanations | null): GapKindCounts {
+  const out: GapKindCounts = { explained: 0, calculator_limit: 0, scoring_rules: 0, economics: 0, mixed: 0, withdrawn: 0 };
+  if (!misses) return out;
+  for (const row of Object.values(misses.rows)) {
+    const kinds = new Set(row.gap_kinds ?? row.causes.map((c) => c.gap_kind));
+    const three = (["calculator_limit", "scoring_rules", "economics"] as const).filter((k) => kinds.has(k));
+    if (!three.length) {
+      if (kinds.has("withdrawn")) out.withdrawn += 1;
+      continue;
+    }
+    out.explained += 1;
+    for (const k of three) out[k] += 1;
+    if (three.length > 1) out.mixed += 1;
+  }
+  return out;
+}
+
+/** The aggregate line in the "How to read a gap" box. */
+export function gapKindSentence(counts: GapKindCounts): string {
+  if (!counts.explained) return "";
+  return `Across the ${counts.explained} explained misses, ${counts.calculator_limit} involve a calculator limit, ${counts.scoring_rules} a difference in scoring rules and ${counts.economics} a disputed economic response (${counts.mixed} involve more than one).`;
+}
+
+/** The short history of how the checks shaped the tool, read from the export. */
+export function historyItems(ev: Evidence, sealed: SealedBattery | null): { lead: string; body: string }[] {
+  const fit = ev.calibrated.fitted;
+  const loo = ev.leave_one_out;
+  const oos = ev.out_of_sample;
+  const rec = ev.calibrated.reconstruction;
+  const items = [
+    {
+      lead: "Tuning first.",
+      body: `I built the early modules to reproduce official CBO and JCT scores, so those ${fit.n} rows match by design and test nothing. To see how much they lean on that tuning, I turn each tuned number off in turn; without it, a module misses its own target by ${gapPct(loo.mean_abs_error)} on average (${loo.n} cases).`,
+    },
+    {
+      lead: "A practice set.",
+      body: `I then wrote down ${oos.n} standard options before scoring them and never tuned a number to their answers. When they missed, I studied why and fixed the model, writing the expected change down first. So the ${gapPct(oos.mean_abs_error)} is what the model does on cases it has learned from.`,
+    },
+    {
+      lead: "Real-policy checks.",
+      body: `I also score ${rec.n} real proposals and laws without tuning. They are more varied and miss by more, ${gapPct(rec.mean_abs_error)} on average.`,
+    },
+  ];
+  if (sealed && sealed.rows.length) {
+    items.push({
+      lead: "Blind tests.",
+      body: `On ${sealed.summary.lock_date} I locked ${sealed.rows.length} published scores and promised not to fix the model against them. Their gaps stay visible on purpose.`,
+    });
+  }
+  return items;
+}
+
+/** Why the option-check average and the blind-test average can both be true. */
+export function bothTrueSentence(ev: Evidence, sealed: SealedBattery | null): string | null {
+  const mean = sealed?.summary.mean_abs_error;
+  if (!sealed || mean === null || mean === undefined) return null;
+  const cut = sealed.summary.tax_cuts_entered > 0 ? ", and one of them is a tax cut" : "";
+  return `${gapPct(ev.out_of_sample.mean_abs_error)} and ${gapPct(mean)} answer different questions. The first is how close the model gets on familiar official options it has learned from. The second is the average of ${sealed.rows.length} new cases from a different publisher, with its own model and window${cut}. A handful of cases cannot give an error rate, which is why the card shows each result.`;
+}
+
+export type SpreadRecord = { who: string; figure: number; window: string; offWindow: boolean };
+
+export type ExpertSpread = {
+  presetId: string;
+  low: SpreadRecord;
+  high: SpreadRecord;
+  records: SpreadRecord[];
+  /** The calculator's figure on the published row's own window, when exported. */
+  calculator: number | null;
+  /** The window the calculator's own benchmark row is scored on. */
+  rowWindow: string | null;
+  /** True when the calculator's figure sits inside the outside scores' own range. */
+  inside: boolean | null;
+  tierBadge: string | null;
+};
+
+/**
+ * Outside scores for one preset, from the published estimates ledger: the
+ * latest conventional or static figure per scorer, with any figure on a
+ * different window than the calculator's own benchmark row flagged so window
+ * drift is not read as economic disagreement. Null with fewer than two figures.
+ */
+export function expertSpread(
+  presetId: string,
+  estimates: PresetEstimates | null,
+  cred: Credibility | null | undefined,
+): ExpertSpread | null {
+  if (!estimates) return null;
+  const rowWindow = cred?.own_row_window?.trim() || null;
+  const records: SpreadRecord[] = plottedRecords(estimates.estimates)
+    .filter((rec: PublishedEstimate) => typeof rec.deficit_effect_billions === "number")
+    .map((rec) => ({
+      who: rec.publisher_label?.trim() || rec.estimator_label,
+      figure: rec.deficit_effect_billions as number,
+      window: rec.window.label,
+      offWindow: rowWindow !== null && normalizeWindow(rec.window.label) !== normalizeWindow(rowWindow),
+    }));
+  if (records.length < 2) return null;
+  const sorted = [...records].sort((a, b) => a.figure - b.figure);
+  const low = sorted[0];
+  const high = sorted[sorted.length - 1];
+  const calculator = typeof cred?.own_row_model_billions === "number" ? cred.own_row_model_billions : null;
+  const inside = calculator === null ? null : calculator >= low.figure && calculator <= high.figure;
+  const tier = cred?.own_row_tier;
+  const tierBadge =
+    tier && tier in FIGURE_TIERS ? FIGURE_TIERS[tier as keyof typeof FIGURE_TIERS].badge : null;
+  return { presetId, low, high, records: sorted, calculator, rowWindow, inside, tierBadge };
+}
+
+function normalizeWindow(label: string): string {
+  return label.replace(/^FY/i, "").trim();
+}
+
+/** "Outside scores range from -$1,800.0B to -$1,400.0B (CRFB to Yale), ..." */
+export function spreadSentence(spread: ExpertSpread): string {
+  const flag = (r: SpreadRecord) => (r.offWindow ? `, ${r.window} window` : "");
+  const base = `Outside scores range from ${money(spread.low.figure)} to ${money(spread.high.figure)} (${spread.low.who}${flag(spread.low)} to ${spread.high.who}${flag(spread.high)}).`;
+  const off = spread.records.filter((r) => r.offWindow && r !== spread.low && r !== spread.high).length;
+  const offNote = off ? ` ${off} other ${off === 1 ? "score uses" : "scores use"} a different window.` : "";
+  if (spread.calculator === null || spread.inside === null) return `${base}${offNote}`;
+  const where = spread.inside ? "inside" : "outside";
+  return `${base}${offNote} My estimate on ${spread.rowWindow ?? "the published row's window"} is ${money(spread.calculator)}, ${where} that range.`;
+}
