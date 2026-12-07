@@ -1,11 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { classBandSentence, estimateIdentity, identityLine, publishedWindow, shortProducer, withoutTier } from "./identity";
+import { classBandSentence, estimateIdentity, identityLine, publishedWindow, shortProducer, tierBadge, withoutTier } from "./identity";
 import type { Credibility, PresetFile } from "./types";
 
 const corp = JSON.parse(readFileSync(new URL("../../site_data/presets/corporate-28pct.json", import.meta.url), "utf8")) as PresetFile;
 const tcja = JSON.parse(readFileSync(new URL("../../site_data/presets/tcja-full-extension.json", import.meta.url), "utf8")) as PresetFile;
+const top396 = JSON.parse(readFileSync(new URL("../../site_data/presets/top-rate-39-6.json", import.meta.url), "utf8")) as PresetFile;
 const noRow = JSON.parse(
   readFileSync(new URL("../../site_data/presets/medicare-surcharge-2pp.json", import.meta.url), "utf8"),
 ) as PresetFile;
@@ -36,12 +37,14 @@ test("the corporate 28% published tag names Treasury, not CBO", () => {
 test("a policy with no own row takes the class band, and none when the class has no rows", () => {
   const band = estimateIdentity(noRow.conventional, "model");
   assert.equal(band.tier, "out_of_sample");
-  assert.match(band.tierLabel, /n=4/);
+  assert.match(band.tierLabel, /pre-registered, n=4/);
+  assert.equal(band.classBand, true);
   const none = estimateIdentity(
     { budget_window: "FY2026-2035", baseline_vintage: "February 2026", credibility: { n_tier1_rows: 0, own_row_tier: null } as Credibility },
     "model",
   );
   assert.equal(none.tier, "none");
+  assert.ok(!none.classBand);
 });
 
 test("the class band is said in reader prose, with the same count (second review)", () => {
@@ -80,7 +83,7 @@ test("the published tag names the producer and carries no tier label", () => {
   const source = index.presets.find((row) => row.id === "corporate-28pct")?.cbo_source ?? "";
   assert.match(source, /Treasury/, "the exported corporate 28% source should name Treasury");
   const line = identityLine(estimateIdentity({ ...corp.conventional, cbo_source: source }, "published"));
-  assert.doesNotMatch(line, /calibrated|out-of-sample|reconstruction/i);
+  assert.doesNotMatch(line, /calibrated|pre-registered|out-of-sample|reconstruction/i);
   assert.doesNotMatch(line, /\bCBO\b/);
 });
 
@@ -94,8 +97,9 @@ test("sections the tier does not grade carry the producer and window but no tier
   const full = estimateIdentity(file.conventional, "model");
   assert.match(identityLine(full), /Unfitted reconstruction/);
   const bare = withoutTier(full);
-  assert.doesNotMatch(identityLine(bare), /Calibrated reference|out-of-sample|reconstruction/i);
+  assert.doesNotMatch(identityLine(bare), /Calibrated reference|pre-registered|out-of-sample|reconstruction/i);
   assert.match(identityLine(bare), /This calculator · conventional · FY2026-2035/);
+  assert.equal(tierBadge(bare), null);
 });
 
 test("the published tag carries the published figure's own window, not the page's", () => {
@@ -113,4 +117,76 @@ test("the audit identity names the baseline and keeps tiers separate", () => {
   assert.equal(identity.window, "");
   assert.equal(identityLine(identity), "This calculator · benchmark audit · CBO Feb 2026 baseline · tiers kept separate");
   assert.equal(shortProducer(identity), "audit");
+  assert.equal(tierBadge(identity), null);
+});
+
+test("a pre-registered row renders as Pre-registered even when site_data still has the old label", () => {
+  const identity = estimateIdentity(top396.conventional, "model");
+  assert.equal(identity.tier, "out_of_sample");
+  assert.equal(identity.tierLabel, "Pre-registered prediction");
+  assert.doesNotMatch(identityLine(identity), /out-of-sample|out of sample/i);
+  const badge = tierBadge(identity);
+  assert.ok(badge);
+  assert.equal(badge.key, "out_of_sample");
+  assert.equal(badge.label, "Pre-registered");
+  assert.equal(badge.href, "/audit#bench-biden_high_income_tax");
+  assert.match(badge.title, /development set/i);
+});
+
+test("tierBadge links own benchmark rows to #bench-<id>, falls back to tier card, and distinguishes class-band vs unbenchmarked", () => {
+  const fitBadge = tierBadge(estimateIdentity(tcja.conventional, "model"));
+  assert.ok(fitBadge);
+  assert.equal(fitBadge.key, "fitted");
+  assert.equal(fitBadge.label, "Calibrated");
+  assert.equal(fitBadge.href, "/audit#bench-tcja_full_extension");
+  assert.match(fitBadge.title, /by construction/i);
+
+  const recBadge = tierBadge(estimateIdentity(corp.conventional, "model"));
+  assert.ok(recBadge);
+  assert.equal(recBadge.key, "reconstruction");
+  assert.equal(recBadge.label, "Unfitted");
+  assert.equal(recBadge.href, "/audit#bench-biden_corporate_28");
+
+  const ownWithoutId = estimateIdentity(
+    {
+      budget_window: "FY2026-2035",
+      baseline_vintage: "February 2026",
+      credibility: { n_tier1_rows: 11, own_row_tier: "out_of_sample", own_row_policy_id: null } as Credibility,
+    },
+    "model",
+  );
+  assert.equal(tierBadge(ownWithoutId)?.href, "/audit#tier-out-of-sample");
+
+  const bandBadge = tierBadge(estimateIdentity(noRow.conventional, "model"));
+  assert.ok(bandBadge);
+  assert.equal(bandBadge.key, "none");
+  assert.equal(bandBadge.label, "No benchmark");
+  assert.equal(bandBadge.href, "/audit#by-class");
+  assert.match(bandBadge.title, /pre-registered/i);
+
+  const noneBadge = tierBadge(
+    estimateIdentity(
+      { budget_window: "FY2026-2035", baseline_vintage: "February 2026", credibility: { n_tier1_rows: 0, own_row_tier: null } as Credibility },
+      "model",
+    ),
+  );
+  assert.ok(noneBadge);
+  assert.equal(noneBadge.key, "none");
+  assert.equal(noneBadge.label, "No benchmark");
+  assert.equal(noneBadge.href, "/audit#limits");
+
+  const dynBadge = tierBadge(estimateIdentity(corp.dynamic, "model-dynamic"));
+  assert.ok(dynBadge);
+  assert.equal(dynBadge.key, "none");
+  assert.equal(dynBadge.label, "No benchmark");
+  assert.equal(dynBadge.href, "/audit#limits");
+
+  // Non-model figures and column headers without credibility get no badge.
+  assert.equal(tierBadge(estimateIdentity({ ...corp.conventional, cbo_source: "Treasury" }, "published")), null);
+  assert.equal(tierBadge(estimateIdentity({ ...corp.conventional, cbo_source: "Internal" }, "unpublished")), null);
+  assert.equal(tierBadge(estimateIdentity(corp.conventional, "package-sum")), null);
+  assert.equal(
+    tierBadge(estimateIdentity({ budget_window: "FY2026-2035", baseline_vintage: "February 2026", credibility: null }, "model")),
+    null,
+  );
 });

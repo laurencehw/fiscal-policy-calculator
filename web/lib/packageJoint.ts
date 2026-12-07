@@ -8,6 +8,7 @@
 // number: a measured overlap is a share of the reference member's own yield,
 // applied to the calculator's score for that member.
 import { shortLabel } from "./format";
+import { FIGURE_TIERS, RETIRED_TIER } from "./tiers";
 import type { BuildRow } from "./types";
 
 export type JointPair = {
@@ -92,13 +93,33 @@ export function calculatorTotal(
 /** [one in a count, several in a count, "all are …", "the one is …"] for each scorecard tier. */
 const TIER_WORDS: Record<string, [string, string, string, string]> = {
   fitted: ["calibrated to its published figure", "calibrated to their published figures", "calibrated to their published figures", "calibrated to its published figure"],
-  out_of_sample: ["out-of-sample prediction", "out-of-sample predictions", "out-of-sample predictions", "an out-of-sample prediction"],
-  reconstruction: ["unfitted reconstruction", "unfitted reconstructions", "unfitted reconstructions", "an unfitted reconstruction"],
-  retired: ["with a withdrawn target", "with withdrawn targets", "scored against withdrawn targets", "scored against a withdrawn target"],
-  none: ["with no published benchmark", "with no published benchmark", "without a published benchmark", "without a published benchmark"],
+  out_of_sample: [
+    FIGURE_TIERS.out_of_sample.singular.toLowerCase(),
+    FIGURE_TIERS.out_of_sample.name.toLowerCase(),
+    FIGURE_TIERS.out_of_sample.name.toLowerCase(),
+    `a ${FIGURE_TIERS.out_of_sample.singular.toLowerCase()}`,
+  ],
+  reconstruction: [
+    FIGURE_TIERS.reconstruction.singular.toLowerCase(),
+    FIGURE_TIERS.reconstruction.name.toLowerCase(),
+    FIGURE_TIERS.reconstruction.name.toLowerCase(),
+    `an ${FIGURE_TIERS.reconstruction.singular.toLowerCase()}`,
+  ],
+  retired: [
+    `with a ${RETIRED_TIER.singular.toLowerCase()}`,
+    `with ${RETIRED_TIER.name.toLowerCase()}`,
+    `scored against ${RETIRED_TIER.name.toLowerCase()}`,
+    `scored against a ${RETIRED_TIER.singular.toLowerCase()}`,
+  ],
+  none: [
+    `with ${FIGURE_TIERS.none.singular}`,
+    `with ${FIGURE_TIERS.none.singular}`,
+    "without a published benchmark",
+    "without a published benchmark",
+  ],
 };
 
-/** Which tiers the scored rows sit in, e.g. "Mixes tiers: 1 out-of-sample prediction, 3 unfitted reconstructions." */
+/** Which tiers the scored rows sit in, e.g. "Mixes tiers: 1 pre-registered prediction, 3 unfitted reconstructions." */
 export function tierSentence(tiers: Record<string, number>): string {
   const keys = [...Object.keys(TIER_WORDS), ...Object.keys(tiers).filter((k) => !(k in TIER_WORDS))].filter((k) => tiers[k]);
   const words = (k: string, n: number) => (TIER_WORDS[k] ? TIER_WORDS[k][n === 1 ? 0 : 1] : k);

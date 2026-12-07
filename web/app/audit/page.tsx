@@ -107,7 +107,7 @@ export default function AuditPage() {
 
       <section id="by-class">
         <h2>By kind of policy</h2>
-        <p>The out-of-sample average hides large differences by kind of policy.</p>
+        <p>The pre-registered average hides large differences by kind of policy.</p>
         <div className="tablescroll">
           <table className="sheet">
             <thead>
@@ -155,7 +155,7 @@ export default function AuditPage() {
       </section>
 
       <section id="other-checks" className="reading">
-        <h2>Fitted rows, reconstructions and leave-one-out</h2>
+        <h2>Calibrated references, unfitted reconstructions and leave-one-out</h2>
         <p>
           For {cal.fitted.n} policies I fitted a constant in the relevant module so that the model reproduces the
           published score. Their average gap of {cal.fitted.mean_abs_error}% is therefore low by construction. If I
@@ -196,15 +196,15 @@ export default function AuditPage() {
             checked against a published score of that package.
           </li>
           <li>
-            <b>The out-of-sample tier is not a sealed test.</b> I registered each row before it was first scored, but
+            <b>The pre-registered tier is not a sealed test.</b> I registered each row before it was first scored, but
             several later fixes to the model were found by studying where those rows missed. That makes the tier
-            closer to a development set than to the sealed checks above.
+            closer to a development set than to a sealed out-of-sample test like the checks above.
           </li>
           <li>
             <b>A small gap on one kind of policy does not carry over to another kind, to cuts, or to much larger
             changes.</b>{" "}
             {bestClass && worstClass
-              ? `Within the out-of-sample tier the average gap runs from ${gapPct(bestClass.mean_abs_error)} (${bestClass.label}) to ${gapPct(worstClass.mean_abs_error)} (${worstClass.label})${oos.tax_cuts === 0 ? ", and none of those rows is a tax cut" : ""}. `
+              ? `Within the pre-registered tier the average gap runs from ${gapPct(bestClass.mean_abs_error)} (${bestClass.label}) to ${gapPct(worstClass.mean_abs_error)} (${worstClass.label})${oos.tax_cuts === 0 ? ", and none of those rows is a tax cut" : ""}. `
               : ""}
             {sealedGaps.length
               ? `On the ${sealedGaps.length} sealed checks the gaps run from ${gapPct(Math.min(...sealedGaps))} to ${gapPct(Math.max(...sealedGaps))}. `

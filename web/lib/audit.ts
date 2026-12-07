@@ -2,6 +2,7 @@
 // No React or Node fs imports, so both node:test and client components can import it.
 import type { Tier } from "./data";
 import { longDate } from "./share";
+import { FIGURE_TIERS, LEDGER_TIER_NAMES } from "./tiers";
 import type { Evidence, ScorecardEntry, SealedBattery } from "./types";
 
 /** A gap in percent to one decimal, so 9 prints as 9.0 beside 10.5. */
@@ -9,12 +10,7 @@ export function gapPct(value: number): string {
   return `${value.toFixed(1)}%`;
 }
 
-export const TIER_NAME: Record<Tier, string> = {
-  out_of_sample: "Out-of-sample predictions",
-  fitted: "Fitted to a target score",
-  reconstruction: "Reconstructions, not fitted",
-  retired: "Withdrawn targets",
-};
+export const TIER_NAME: Record<Tier, string> = LEDGER_TIER_NAMES;
 
 export const TIER_NOTE: Record<Tier, string> = {
   out_of_sample:
@@ -44,7 +40,7 @@ export type TierCard = {
   entered?: number;
   scored?: number;
   tax_cuts_entered?: number;
-  // Out-of-sample facts
+  // Pre-registered tier facts
   distinct_designs?: number;
   by_design_mean_abs_error?: number;
   by_design_within_25pct?: number;
@@ -62,8 +58,8 @@ export type TierCard = {
 
 /**
  * One summary record per validation tier, in reading order:
- * sealed checks (when present), out-of-sample predictions, reconstructions not fitted,
- * fitted to a target score, and leave-one-out. Never computes a pooled figure across tiers.
+ * sealed checks (when present), pre-registered predictions, unfitted reconstructions,
+ * calibrated references, and leave-one-out. Never computes a pooled figure across tiers.
  */
 export function tierCards(ev: Evidence, sealed: SealedBattery | null): TierCard[] {
   const cards: TierCard[] = [];
@@ -73,7 +69,7 @@ export function tierCards(ev: Evidence, sealed: SealedBattery | null): TierCard[
     const cutWord = s.tax_cuts_entered === 1 ? "tax cut" : "tax cuts";
     cards.push({
       id: "sealed",
-      name: "Sealed checks",
+      name: FIGURE_TIERS.sealed.name,
       n: s.scored,
       mean_abs_error: s.mean_abs_error,
       median_abs_error: null,

@@ -172,7 +172,9 @@ years <- one$conventional$year_by_year`}</code>
         <h2 id="read-head">Reading the figures</h2>
         <p>
           A snapshot carries the same caveats as the pages. I would report the validation tiers separately: the
-          out-of-sample tier is the test, while calibrated presets agree with their targets because I tuned them to.{" "}
+          pre-registered rows were registered before they were first scored, though I later studied their misses to
+          fix the model, the sealed checks were never used to fix it, and calibrated presets agree with their targets
+          because I tuned them to.{" "}
           <Link href="/methods">Methods</Link> explains each tier. Snapshots written from December 2026 also carry the sealed checks and
           every benchmark row with its tier. Presets scored against law from before July 2025 say so
           in their <code>law_status</code> field, and Build&apos;s list prices are standalone scores that the site adds up.

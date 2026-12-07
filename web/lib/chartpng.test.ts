@@ -21,7 +21,9 @@ test("a downloaded chart's footer is the long tag: producer, window and baseline
   assert.match(footer, /This calculator/);
   assert.match(footer, /FY2026-2035/);
   assert.match(footer, /CBO Feb 2026 baseline/);
-  assert.match(footer, /Out-of-sample prediction/);
+  // The fixture keeps the label older exports carry; the tag reads the tier key, not that label.
+  assert.match(footer, /Pre-registered prediction/);
+  assert.doesNotMatch(footer, /Out-of-sample/);
   assert.match(footer, /fiscal\.lwilsesamson\.com/);
 });
 

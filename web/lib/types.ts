@@ -25,6 +25,7 @@ export type Credibility = {
   outer_low: number | null;
   outer_high: number | null;
   no_band_reason: string;
+  own_row_policy_id?: string | null;
   own_row_tier: string | null;
   own_row_tier_label: string | null;
   own_row_abs_pct_error: number | null;
@@ -183,7 +184,7 @@ export type EvidenceSummary = {
   error_mass?: number;
 };
 
-/** One out-of-sample prediction beside the published score it is checked against. */
+/** One pre-registered prediction beside the published score it is checked against. */
 export type OutOfSampleRow = {
   policy_id: string;
   class: string;
@@ -206,7 +207,7 @@ export type Evidence = {
     tax_cuts?: number;
   };
   out_of_sample_classes: Record<string, EvidenceSummary & { label: string }>;
-  /** One point per out-of-sample row: signed model and published ten-year totals, $B. */
+  /** One point per pre-registered row: signed model and published ten-year totals, $B. */
   out_of_sample_rows: OutOfSampleRow[];
   calibrated: {
     fitted: EvidenceSummary;

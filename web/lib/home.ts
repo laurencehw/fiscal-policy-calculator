@@ -1,10 +1,10 @@
 import { evidence, manifest, preset, presets, scorecardEntries, tierOf, type Tier } from "./data";
 import { DEFAULT_PAIR } from "./compare";
-import { shortLabel } from "./format";
-import { money } from "./format";
+import { money, shortLabel } from "./format";
+import { FIGURE_TIERS, RETIRED_TIER, benchHref } from "./tiers";
 
 /**
- * Three out-of-sample scorecard rows, not fitted reproductions.
+ * Three pre-registered scorecard rows, not fitted reproductions.
  * One within 5% of its published score, one beside the ordinary-rate class
  * mean, and one larger miss. Dollars are read from the nightly scorecard.
  * None of the three has a preset page, so each links to its row on Audit.
@@ -34,10 +34,10 @@ export type WorkedRow = {
 
 export function tierPhrase(tier: Tier, gapPct: number): string {
   const gap = `${gapPct.toFixed(1)}% from the published score`;
-  if (tier === "fitted") return `Fitted to the published score.`;
-  if (tier === "out_of_sample") return `Out-of-sample prediction, ${gap}.`;
-  if (tier === "reconstruction") return `Unfitted reconstruction, ${gap}.`;
-  return "Withdrawn target, kept on the record.";
+  if (tier === "fitted") return `${FIGURE_TIERS.fitted.singular}, fitted to the published score.`;
+  if (tier === "out_of_sample") return `${FIGURE_TIERS.out_of_sample.singular}, ${gap}.`;
+  if (tier === "reconstruction") return `${FIGURE_TIERS.reconstruction.singular}, ${gap}.`;
+  return `${RETIRED_TIER.singular}, kept on the record.`;
 }
 
 export function workedRows(): WorkedRow[] {
@@ -51,7 +51,7 @@ export function workedRows(): WorkedRow[] {
     return {
       id,
       name: entry.policy_name,
-      href: `/audit#bench-${id}`,
+      href: benchHref(id),
       conventional: entry.model_10yr_billions,
       published,
       source: entry.official_source,
@@ -67,7 +67,7 @@ export function homeSectionParagraphs(): string[] {
   return [
     m.sign_convention,
     `The baseline is CBO's ${m.baseline_vintages.join(" and ")} vintage, and the window is ${m.budget_windows.join(", ")}.`,
-    "On each line below, the first figure is this calculator's conventional ten-year estimate and the second is the published score I check the same policy against. These are different quantities: Explore leads with the calculator's score. Build lists each policy's published list price, and beside the sum of list prices it shows the calculator's own total for the package. I do not retune the calculator to make the two match, so where they differ the gap tells us something about the model. The three lines are out-of-sample predictions: I did not fit the model to them. A fitted row, when I show one, says so.",
+    "On each line below, the first figure is this calculator's conventional ten-year estimate and the second is the published score I check the same policy against. These are different quantities: Explore leads with the calculator's score. Build lists each policy's published list price, and beside the sum of list prices it shows the calculator's own total for the package. I do not retune the calculator to make the two match, so where they differ the gap tells us something about the model. The three lines are pre-registered predictions: I did not fit the model to them. A calibrated row, when I show one, says so.",
   ];
 }
 
@@ -82,8 +82,8 @@ export function homeSectionText(): string {
 
 /**
  * The proposals the home page's live compare may show: those whose figure reads
- * off the out-of-sample tier, either through a pre-registered row of their own
- * or through their class's out-of-sample band. Fitted rows and unfitted
+ * off the pre-registered tier, either through a pre-registered row of their own
+ * or through their class's pre-registered band. Fitted rows and unfitted
  * reconstructions are left out, so the first thing a visitor sees is never a
  * figure that agrees by construction (C1's rule).
  */
@@ -95,10 +95,10 @@ export function homeCandidates(): HomeCandidate[] {
     if (!cred) return [];
     const own = cred.own_row_tier;
     if (own === "out_of_sample") {
-      return [{ id: info.id, name: shortLabel(info.name), basis: "out-of-sample, its own pre-registered row" }];
+      return [{ id: info.id, name: shortLabel(info.name), basis: "pre-registered, its own benchmark row" }];
     }
     if (!own && cred.n_tier1_rows > 0) {
-      return [{ id: info.id, name: shortLabel(info.name), basis: `out-of-sample, class band of ${cred.n_tier1_rows} rows` }];
+      return [{ id: info.id, name: shortLabel(info.name), basis: `pre-registered, class band of ${cred.n_tier1_rows} rows` }];
     }
     return [];
   });
@@ -116,7 +116,7 @@ export function homePair(vs: string | string[] | undefined): [string, string] {
 /** The one-line trust strip under the example. The count is the export's, so it cannot go stale. */
 export function trustStrip(): { count: number; text: string } {
   const n = evidence().out_of_sample.n;
-  return { count: n, text: `${n} held-out benchmark cases; accuracy varies by policy type.` };
+  return { count: n, text: `${n} pre-registered benchmark cases; accuracy varies by policy type.` };
 }
 
 /**
@@ -124,7 +124,7 @@ export function trustStrip(): { count: number; text: string } {
  * (site review quick win 7). It says what the swap list is restricted to.
  */
 export const HOME_TIER_NOTE =
-  "Every proposal you can pick here is checked against published scores the calculator was not tuned to (its out-of-sample tier). The first has a published score of its own, which sits beside the calculator's figure. The others have no published score of their own, so their card shows how far the calculator has missed on published scores of the same kind of policy instead. Nothing on either card agrees with a published score by construction.";
+  "Every proposal you can pick here is checked against published scores the calculator was not tuned to (its pre-registered tier). The first has a published score of its own, which sits beside the calculator's figure. The others have no published score of their own, so their card shows how far the calculator has missed on published scores of the same kind of policy instead. Nothing on either card agrees with a published score by construction.";
 
 export type StartingPoint = { question: string; href: string; answer: string };
 

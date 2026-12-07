@@ -1,5 +1,5 @@
 /**
- * Geometry for the out-of-sample scatter on /methods (plan C3): model against
+ * Geometry for the pre-registered scatter on /audit (plan C3): model against
  * published on log scales, the 45-degree line and the ±15% / ±25% bands.
  * Pure functions so the band edges can be tested without rendering.
  */

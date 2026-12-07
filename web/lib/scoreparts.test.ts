@@ -27,8 +27,25 @@ test("the gap sentence names which figure the scorecard error belongs to", () =>
 });
 
 test("when the page figure is the scorecard figure, the short sentence stands", () => {
-  const cred = { own_row_official_billions: -100, own_row_abs_pct_error: 5, own_row_tier_label: "Out-of-sample" } as Credibility;
-  assert.equal(checkedSentence(cred, -95, "FY2026-2035"), "Published score -$100.0B; this estimate is 5.0% away (out-of-sample).");
+  const cred = {
+    own_row_official_billions: -100,
+    own_row_abs_pct_error: 5,
+    own_row_tier: "out_of_sample",
+    own_row_tier_label: "Out-of-sample prediction",
+  } as Credibility;
+  assert.equal(
+    checkedSentence(cred, -95, "FY2026-2035"),
+    "Published score -$100.0B; this estimate is 5.0% away (pre-registered prediction).",
+  );
+  const fallback = {
+    own_row_official_billions: -100,
+    own_row_abs_pct_error: 5,
+    own_row_tier_label: "Pre-registered",
+  } as Credibility;
+  assert.equal(
+    checkedSentence(fallback, -95, "FY2026-2035"),
+    "Published score -$100.0B; this estimate is 5.0% away (pre-registered).",
+  );
   const none = { own_row_official_billions: null } as Credibility;
   assert.equal(checkedSentence(none, -95, "FY2026-2035"), "No published score for this exact policy is on file.");
 });

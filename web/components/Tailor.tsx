@@ -415,6 +415,8 @@ function Result({
   const candidate = presetMatches[matchingPreset(input) ?? ""];
   const match =
     candidate && Math.abs(candidate.tenYear - headline) <= 0.005 * Math.max(1, Math.abs(candidate.tenYear)) ? candidate : null;
+  const modelResult = match ? { ...result, credibility: match.credibility ?? result.credibility } : result;
+  const modelIdentity = estimateIdentity(modelResult, "model");
   const dyn = result.dynamic_adjusted_impact;
   const name = describe(input);
   const years = result.year_by_year.length;
@@ -428,7 +430,7 @@ function Result({
         <div className="stage">
           <span className="q">Ten-year deficit effect, conventional</span>
           <span className={`v ${headline > 0 ? "adds" : "reduces"}`}>{money(headline)}</span>
-          <EstimateTag identity={estimateIdentity(result, "model")} />
+          <EstimateTag identity={modelIdentity} />
           <span className="q">
             {direction(headline)}
             {years > 1 ? `, about ${perYear(headline, years)} a year` : ""}
@@ -456,7 +458,7 @@ function Result({
       <section className="chart">
         <div className="head">
           <h2>Year by year</h2>
-          <EstimateTag identity={estimateIdentity(result, "model")} />
+          <EstimateTag identity={modelIdentity} />
         </div>
         <YearChart
           rows={result.year_by_year.map((row) => ({ year: row.year, value: row.final_effect }))}
