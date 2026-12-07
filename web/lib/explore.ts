@@ -1,6 +1,8 @@
 // Explore's list as plain data, so the page can filter and sort it in the browser.
 import type { LawStatus } from "./types";
 
+export type ExploreTier = "out_of_sample" | "reconstruction" | "fitted";
+
 export type ExploreRow = {
   id: string;
   name: string;
@@ -10,12 +12,24 @@ export type ExploreRow = {
   status?: LawStatus | null;
   /** For a pre-2025-law row: its figure on the current-law baseline (see lawStatus.currentLawFigure). */
   currentLaw?: number | null;
+  tier?: ExploreTier | null;
+  gapPct?: number | null;
 };
 
-export type ExploreSort = "topic" | "size";
+export type ExploreSort = "topic" | "size" | "gap";
 
 /** Which way a row moves the deficit, for the "which policies reduce the deficit?" view. */
 export type ExploreShow = "all" | "reduces" | "adds";
+
+/** Which benchmark tier or published-score status to keep. */
+export type ExploreBench = "all" | "published" | "preregistered" | "unfitted" | "calibrated" | "none";
+
+export type ExploreView = {
+  query: string;
+  sort: ExploreSort;
+  show: ExploreShow;
+  bench: ExploreBench;
+};
 
 /** Rows the calculator scores as moving the deficit in the chosen direction. */
 export function byDirection(rows: ExploreRow[], show: ExploreShow): ExploreRow[] {
@@ -23,13 +37,44 @@ export function byDirection(rows: ExploreRow[], show: ExploreShow): ExploreRow[]
   return rows.filter((row) => row.conventional !== null && (show === "reduces" ? row.conventional < 0 : row.conventional > 0));
 }
 
-/** The starting view from the URL: ?q=, ?sort=size, ?show=reduces|adds. Unknown values fall back. */
-export function viewFromQuery(search: string): { query: string; sort: ExploreSort; show: ExploreShow } {
+/** Rows matching the chosen benchmark filter. */
+export function byBench(rows: ExploreRow[], bench: ExploreBench): ExploreRow[] {
+  if (bench === "all") return rows;
+  if (bench === "published") return rows.filter((row) => row.published !== null);
+  if (bench === "none") return rows.filter((row) => row.published === null);
+  if (bench === "preregistered") return rows.filter((row) => row.tier === "out_of_sample");
+  if (bench === "unfitted") return rows.filter((row) => row.tier === "reconstruction");
+  return rows.filter((row) => row.tier === "fitted");
+}
+
+/** The starting view from the URL: ?q=, ?show=, ?bench=, ?sort=. Unknown values fall back. */
+export function viewFromQuery(search: string): ExploreView {
   const params = new URLSearchParams(search);
-  const sort = params.get("sort") === "size" ? "size" : "topic";
-  const raw = params.get("show");
-  const show: ExploreShow = raw === "reduces" || raw === "adds" ? raw : "all";
-  return { query: params.get("q") ?? "", sort, show };
+  const rawSort = params.get("sort");
+  const sort: ExploreSort = rawSort === "size" || rawSort === "gap" ? rawSort : "topic";
+  const rawShow = params.get("show");
+  const show: ExploreShow = rawShow === "reduces" || rawShow === "adds" ? rawShow : "all";
+  const rawBench = params.get("bench");
+  const bench: ExploreBench =
+    rawBench === "published" ||
+    rawBench === "preregistered" ||
+    rawBench === "unfitted" ||
+    rawBench === "calibrated" ||
+    rawBench === "none"
+      ? rawBench
+      : "all";
+  return { query: params.get("q") ?? "", sort, show, bench };
+}
+
+/** Query string for an Explore view, with defaults omitted; "" when everything is at its default. */
+export function queryFromView(view: ExploreView): string {
+  const params = new URLSearchParams();
+  if (view.query) params.set("q", view.query);
+  if (view.show !== "all") params.set("show", view.show);
+  if (view.bench !== "all") params.set("bench", view.bench);
+  if (view.sort !== "topic") params.set("sort", view.sort);
+  const qs = params.toString();
+  return qs ? `?${qs}` : "";
 }
 
 /** Rows whose name or topic contains every word of the query, case-insensitively. */
@@ -45,12 +90,24 @@ export function filterRows(rows: ExploreRow[], query: string): ExploreRow[] {
 /**
  * Topic order keeps the export's grouping. Size order is one list, largest
  * effect on the deficit first in either direction; rows without a score go last.
+ * Gap order is one list, largest audited gap first; rows without a gap go last.
  */
 export function arrange(rows: ExploreRow[], sort: ExploreSort): { area: string | null; rows: ExploreRow[] }[] {
   if (sort === "size") {
     const sorted = [...rows].sort(
       (a, b) => Math.abs(b.conventional ?? -Infinity) - Math.abs(a.conventional ?? -Infinity),
     );
+    return [{ area: null, rows: sorted }];
+  }
+  if (sort === "gap") {
+    const sorted = [...rows].sort((a, b) => {
+      const ag = a.gapPct ?? null;
+      const bg = b.gapPct ?? null;
+      if (ag === null && bg === null) return 0;
+      if (ag === null) return 1;
+      if (bg === null) return -1;
+      return bg - ag;
+    });
     return [{ area: null, rows: sorted }];
   }
   const groups = new Map<string, ExploreRow[]>();
