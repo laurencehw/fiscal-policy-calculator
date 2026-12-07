@@ -35,6 +35,7 @@ Import direction is one-way: this module never imports ``app_data``, so
 
 from __future__ import annotations
 
+import re
 import unicodedata
 from collections.abc import Iterable, Mapping
 from typing import Any
@@ -433,6 +434,7 @@ def not_modeled_ids() -> tuple[str, ...]:
 # ── Normalisation and legacy-label resolution ───────────────────────────
 _VARIATION_SELECTORS = {"\ufe0e", "\ufe0f"}
 _DROPPED_CATEGORIES = {"So", "Sk", "Cf"}
+_TRAILING_DOLLAR_BRACKET_RE = re.compile(r"\s*\([^)]*\$[^)]*\)\s*$")
 
 
 def strip_display_symbols(text: str) -> str:
@@ -443,6 +445,23 @@ def strip_display_symbols(text: str) -> str:
         if ch not in _VARIATION_SELECTORS
         and unicodedata.category(ch) not in _DROPPED_CATEGORIES
     )
+
+
+def display_name(label: str) -> str:
+    """Clean preset label: no leading emoji, unescaped $, no trailing dollar bracket.
+
+    Matches ``shortLabel(cleanLabel(label))`` in ``web/lib/format.ts``.
+    """
+    text = label.replace("\\$", "$")
+    start = 0
+    while start < len(text):
+        ch = text[start]
+        cat = unicodedata.category(ch)
+        if ch == "$" or cat[0] in ("L", "N"):
+            break
+        start += 1
+    cleaned = text[start:].strip()
+    return _TRAILING_DOLLAR_BRACKET_RE.sub("", cleaned).strip()
 
 
 def _normalize(token: str) -> str:
@@ -738,6 +757,7 @@ __all__ = [
     "all_preset_labels",
     "attach_catalog_metadata",
     "conflicting_selections",
+    "display_name",
     "exclusive_groups_for",
     "exclusive_groups_of",
     "label_for_preset_id",

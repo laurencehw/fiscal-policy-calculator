@@ -48,7 +48,7 @@ export default function Build() {
   return (
     <div className="work">
       <header>
-        <span className="eyebrow">Build</span>
+        <span className="eyebrow">Tools</span>
         <h1>Build a package</h1>
         <p className="sentence">
           Each row is a ten-year list price, published unless it is tagged otherwise, and where I also score the

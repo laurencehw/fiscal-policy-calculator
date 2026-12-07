@@ -2,8 +2,8 @@
 // of the component so the sign conventions and the gap sentence can be tested.
 import { money, pct } from "./format";
 import { publishedWindow } from "./identity";
-import { tierSingular } from "./tiers";
-import type { Credibility, ScoreResult } from "./types";
+import { CLASS_BAND_HREF, FIGURE_TIERS, benchHref, isFigureTierKey, tierSingular, type FigureTierKey } from "./tiers";
+import type { Credibility, PresetInfo, ScoreResult } from "./types";
 
 /**
  * One row of the year table, every column in the deficit convention
@@ -20,10 +20,10 @@ export type YearRow = {
   revenue: number;
   /**
    * The behavioral response, revenue convention: what taxpayers' responses
-   * take off (or add to) the static revenue. ``-(revenue + behavioural)`` is the
+   * take off (or add to) the static revenue. ``-(revenue + behavioral)`` is the
    * conventional deficit for a tax policy.
    */
-  behavioural: number;
+  behavioral: number;
   /**
    * Whatever the conventional deficit holds beyond the revenue columns, deficit
    * convention: outlays for a spending policy, or a module that reports only its
@@ -36,17 +36,17 @@ export type YearRow = {
   dynamic: number | null;
 };
 
-export function yearRows(c: ScoreResult, d: ScoreResult): YearRow[] {
+export function yearRows(c: Pick<ScoreResult, "year_by_year">, d: Pick<ScoreResult, "year_by_year">): YearRow[] {
   return c.year_by_year.map((row, i) => {
     const dyn = d.year_by_year[i];
     // The engine books the offset with the sign of the static effect it erodes,
     // so in revenue terms the response is its negative.
-    const behavioural = -row.behavioral_offset;
-    const other = row.final_effect + row.revenue_effect + behavioural;
+    const behavioral = -row.behavioral_offset;
+    const other = row.final_effect + row.revenue_effect + behavioral;
     return {
       year: row.year,
       revenue: row.revenue_effect,
-      behavioural,
+      behavioral,
       other: Math.abs(other) < 1e-6 ? 0 : other,
       conventional: row.final_effect,
       macro: -(dyn?.dynamic_feedback ?? 0),
@@ -69,7 +69,7 @@ export function hasOther(rows: YearRow[]): boolean {
  */
 export function whoPaysReconciliation(row: YearRow | undefined, tableYear: number, tableTotal: number): string {
   if (!row) return "";
-  const after = row.revenue + row.behavioural;
+  const after = row.revenue + row.behavioral;
   return (
     `The headline score comes from the revenue engine: for FY${row.year} its revenue effect is ${money(row.revenue)} before ` +
     `the behavioral response and ${money(after)} after it (revenue terms; positive is more revenue). This table ` +
@@ -130,5 +130,171 @@ export function checkedExtraNote(cred: Credibility): string {
   const tail = dash >= 0 ? raw.slice(dash + 1).trim() : "";
   if (!tail) return "";
   return tail[0].toUpperCase() + tail.slice(1);
+}
+
+export type BandLine =
+  | { kind: "range"; text: string }
+  | { kind: "withheld"; text: string; linkText: string; href: string }
+  | null;
+
+/**
+ * The error-range line in the Checked box: either the class error range when
+ * shown, or the withheld reason with a link to that class's rows on /audit.
+ * Returns null when no range is shown and no class was withheld (including
+ * exports predating withheld_class).
+ */
+export function bandLine(cred: Credibility): BandLine {
+  if (cred.uncertainty_low !== null && cred.uncertainty_high !== null) {
+    const source = cred.class_label ? `, from ${cred.n_tier1_rows} pre-registered ${cred.class_label} cases` : "";
+    return {
+      kind: "range",
+      text: `Typical error for this kind of policy: ${money(cred.uncertainty_low)} to ${money(cred.uncertainty_high)}${source}. This is how far the calculator has missed on similar policies, not a statistical interval.`,
+    };
+  }
+  if (cred.withheld_class && cred.no_band_reason) {
+    const raw = cred.no_band_reason.trim().replace(/\.+$/, "");
+    const rows = cred.withheld_class_rows ?? 0;
+    const label = cred.withheld_class_label ?? cred.withheld_class;
+    const rowWord = rows === 1 ? "row" : "rows";
+    return {
+      kind: "withheld",
+      text: `No error range: ${raw}.`,
+      linkText: `See the ${rows} ${label} ${rowWord}`,
+      href: CLASS_BAND_HREF,
+    };
+  }
+  return null;
+}
+
+export type PublishedScore = {
+  source: string;
+  billions: number;
+  window: string | null;
+  date: string | null;
+};
+
+export type PublishedStage =
+  | { kind: "published"; figure: string; date: string | null; windowLine: string | null }
+  | { kind: "unpublished"; line: string }
+  | { kind: "none"; line: string };
+
+export function normalizeWindow(window: string): string {
+  return window.trim().replace(/\s+/g, "").replace(/[\u2013\u2014]/g, "-").toUpperCase();
+}
+
+/** Named published score on file for a preset, or null when absent or unpublished. */
+export function publishedScore(
+  info: Pick<PresetInfo, "cbo_published" | "cbo_score" | "cbo_source" | "cbo_date"> | null | undefined,
+  cred: Credibility | null | undefined,
+): PublishedScore | null {
+  if (!info || !info.cbo_published || typeof info.cbo_score !== "number") return null;
+  const source = info.cbo_source?.trim() ?? "";
+  if (!source) return null;
+  const pubWin = publishedWindow(cred);
+  return {
+    source,
+    billions: info.cbo_score,
+    window: pubWin || null,
+    date: info.cbo_date?.trim() || null,
+  };
+}
+
+/** Content for the "Published score" stage on a preset page. */
+export function publishedStage(
+  info: Pick<PresetInfo, "cbo_published" | "cbo_score" | "cbo_source" | "cbo_date"> | null | undefined,
+  cred: Credibility | null | undefined,
+  budgetWindow: string,
+): PublishedStage {
+  const pub = publishedScore(info, cred);
+  if (pub) {
+    const windowLine =
+      pub.window && normalizeWindow(pub.window) !== normalizeWindow(budgetWindow)
+        ? `Published for ${pub.window}. The calculator's figure is for ${budgetWindow}.`
+        : null;
+    return {
+      kind: "published",
+      figure: money(pub.billions),
+      date: pub.date,
+      windowLine,
+    };
+  }
+  if (info && typeof info.cbo_score === "number" && !info.cbo_published) {
+    return {
+      kind: "unpublished",
+      line: "None. The comparison figure on file is not a published estimate.",
+    };
+  }
+  return {
+    kind: "none",
+    line: "None for this exact policy.",
+  };
+}
+
+export type CheckStage = {
+  tierKey: FigureTierKey;
+  badge: string | null;
+  singular: string | null;
+  line: string | null;
+  benchHref: string | null;
+};
+
+/** Content for the "How it was checked" stage on a preset page. */
+export function checkStage(cred: Credibility | null | undefined): CheckStage {
+  if (!cred) {
+    return {
+      tierKey: "none",
+      badge: null,
+      singular: null,
+      line: "No benchmark record.",
+      benchHref: null,
+    };
+  }
+  const own = cred.own_row_tier?.trim();
+  const tierKey: FigureTierKey = own && isFigureTierKey(own) ? own : "none";
+  const info = FIGURE_TIERS[tierKey];
+  let line: string | null = null;
+  if ((tierKey === "out_of_sample" || tierKey === "reconstruction") && typeof cred.own_row_abs_pct_error === "number") {
+    line = `${pct(cred.own_row_abs_pct_error)} from the published score, on that score's own terms.`;
+  } else if (tierKey === "fitted") {
+    line = "Agrees with its target by construction.";
+  }
+  const policyId = cred.own_row_policy_id?.trim() || "";
+  return {
+    tierKey,
+    badge: info.badge,
+    singular: info.singular,
+    line,
+    benchHref: policyId ? benchHref(policyId) : null,
+  };
+}
+
+export type JumpLink = { label: string; href: string };
+
+/** In-page links for a preset page, omitting sections not rendered on that preset. */
+export function jumpLinks({
+  working,
+  otherEstimates,
+  views,
+  limitations,
+}: {
+  working: boolean;
+  otherEstimates: boolean;
+  views: boolean;
+  limitations: boolean;
+}): JumpLink[] {
+  const links: JumpLink[] = [{ label: "Year by year", href: "#year-by-year" }];
+  if (working) links.push({ label: "Working", href: "#working" });
+  if (otherEstimates) links.push({ label: "Other estimates", href: "#other-estimates" });
+  links.push({ label: "Baseline", href: "#baseline" });
+  if (views) {
+    links.push(
+      { label: "Who pays", href: "#who-pays" },
+      { label: "Economy", href: "#economy" },
+      { label: "Other models", href: "#models" },
+    );
+  }
+  if (limitations) links.push({ label: "Limitations", href: "#limitations" });
+  links.push({ label: "Cite", href: "#cite" });
+  return links;
 }
 

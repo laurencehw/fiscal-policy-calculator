@@ -37,6 +37,15 @@ export type Credibility = {
   own_row_window?: string | null;
   limitations: string[];
   caption: string;
+  /** True when the policy's class passes the band gate (3+ distinct designs of the same sign, in tested range). */
+  band_eligible?: boolean;
+  /** Machine-readable reason when no class band is shown. */
+  no_band_reason_code?: "no_class_rows" | "untested_sign" | "step_size_out_of_range" | "too_few_designs" | null;
+  /** Class slug when a band is withheld for a classified policy. */
+  withheld_class?: string | null;
+  withheld_class_label?: string | null;
+  withheld_class_rows?: number;
+  withheld_class_designs?: number;
 };
 
 export type ScoreResult = {
@@ -58,7 +67,46 @@ export type ScoreResult = {
   error_message: string | null;
 };
 
-export type PresetFile = { id: string; conventional: ScoreResult; dynamic: ScoreResult };
+export type DerivationModule = "individual_income" | "capital_gains" | "corporate" | "tariffs" | "other";
+
+export type DerivationTotals = {
+  static_revenue: number;
+  behavioral_offset: number;
+  outlays: number | null;
+  conventional_deficit: number;
+  revenue_feedback: number | null;
+  debt_service: number | null;
+  dynamic_deficit: number | null;
+};
+
+export type DerivationYear = DerivationTotals & {
+  year: number;
+};
+
+export type DerivationBehavior = {
+  kind: "eti_rate_change";
+  elasticity: number;
+  elasticity_param: string;
+  weight: number;
+  weight_param: string | null;
+  share: number;
+};
+
+/** Step-by-step arithmetic derivation block written by fiscal_model/derivation.py. */
+export type Derivation = {
+  schema: string;
+  module: DerivationModule;
+  years: DerivationYear[];
+  totals: DerivationTotals;
+  checks: {
+    conventional_identity: boolean;
+    dynamic_identity: boolean;
+  };
+  behavior: DerivationBehavior | null;
+  parameters: string[];
+};
+
+export type PresetFile = { id: string; conventional: ScoreResult; dynamic: ScoreResult; derivation?: Derivation };
 
 /** A preset's curated legal status (fiscal_model/policy_status.py). */
 export type LawStatus = {
@@ -89,6 +137,7 @@ export type CurrentLaw = {
 export type PresetInfo = {
   id: string;
   name: string;
+  display_name?: string;
   description: string;
   cbo_score: number | null;
   cbo_source: string | null;
@@ -139,6 +188,8 @@ export type Manifest = {
   tracker_last_update: string | null;
   values_archetypes: number;
   social_security_options: number;
+  parameters?: number;
+  errata?: number;
   sign_convention: string;
   /** The day the scored figures last changed; share links carry it as v=. */
   scores_date?: string;
@@ -179,6 +230,15 @@ export type EvidenceSummary = {
   error_mass?: number;
 };
 
+/** One pre-registered policy class in the generated evidence report. */
+export type ClassEvidenceSummary = EvidenceSummary & {
+  label: string;
+  distinct_designs?: number;
+  designs_deficit_reducing?: number;
+  designs_deficit_increasing?: number;
+  band_shown_for?: ("deficit_reducing" | "deficit_increasing")[];
+};
+
 /** One pre-registered prediction beside the published score it is checked against. */
 export type OutOfSampleRow = {
   policy_id: string;
@@ -186,6 +246,39 @@ export type OutOfSampleRow = {
   model: number;
   published: number;
   error: number;
+};
+
+/** One cell of a tier slice in site_data/validation/evidence.json. */
+export type EvidenceSliceCell = {
+  key: string;
+  label: string;
+  n: number;
+  designs: number;
+  mean_abs_error: number | null;
+  design_weighted_mean_abs_error: number | null;
+  median_abs_error: number | null;
+  worst_abs_error: number | null;
+  worst_policy_id: string | null;
+  within_15pct: number;
+};
+
+/** One tier's slices by direction, ten-year size and publisher. */
+export type EvidenceTierSlices = {
+  n: number;
+  n_unsigned: number;
+  by_direction: EvidenceSliceCell[];
+  by_size: EvidenceSliceCell[];
+  by_source: EvidenceSliceCell[];
+};
+
+/** Top-level `slices` block on Evidence (absent in older exports). */
+export type EvidenceSlices = {
+  note: string;
+  size_basis: string;
+  tiers: {
+    out_of_sample: EvidenceTierSlices;
+    reconstruction: EvidenceTierSlices;
+  };
 };
 
 /** site_data/validation/evidence.json: the validation figures every page quotes. */
@@ -201,7 +294,7 @@ export type Evidence = {
     /** Rows that are tax cuts. */
     tax_cuts?: number;
   };
-  out_of_sample_classes: Record<string, EvidenceSummary & { label: string }>;
+  out_of_sample_classes: Record<string, ClassEvidenceSummary>;
   /** One point per pre-registered row: signed model and published ten-year totals, $B. */
   out_of_sample_rows: OutOfSampleRow[];
   calibrated: {
@@ -212,6 +305,7 @@ export type Evidence = {
     retired_targets: { n: number; policy_ids: string[] };
   };
   leave_one_out: EvidenceSummary & { not_cross_validatable: number };
+  slices?: EvidenceSlices;
   data_vintages: {
     cbo_baseline_vintage: string;
     irs_soi_tax_years: number[];
@@ -253,7 +347,8 @@ export type SealedRow = {
   source: string;
   source_url: string | null;
   window?: string;
-  direction?: "cut" | "rise";
+  scoring_enabled?: boolean;
+  direction?: string;
   model_10yr_billions?: number;
   abs_percent_error?: number;
   direction_match?: boolean;
@@ -425,4 +520,142 @@ export type OlgResult = {
     shift_to_young_pct?: number | null;
     by_age: OlgCohort[];
   } | null;
+};
+
+export type ParameterModule =
+  | "individual_income"
+  | "capital_gains"
+  | "corporate"
+  | "tariffs"
+  | "demand_feedback"
+  | "supply_feedback";
+
+export type ParameterUnit = "elasticity" | "multiplier" | "share" | "rate" | "ratio" | "formula";
+
+export type ParameterProvenance = "literature" | "agency" | "calibrated" | "assumption";
+
+/** One entry of site_data/parameters.json (fiscal_model/parameter_registry.py). */
+export type Parameter = {
+  id: string;
+  name: string;
+  module: ParameterModule;
+  value: number | null;
+  unit: ParameterUnit;
+  display: string;
+  provenance: ParameterProvenance;
+  source: string;
+  notes: string;
+  source_file: string;
+  source_symbol: string;
+  in_methods_table: boolean;
+};
+
+export type ParametersFile = {
+  schema: string;
+  parameters: Parameter[];
+};
+
+export type ErrataSeverity = "substantive" | "methodological" | "provenance" | "editorial";
+
+export type ErrataReportedBy = "outside reader" | "outside review" | "self-audit";
+
+export type ErrataSupport = {
+  path: string;
+  quote: string;
+};
+
+/** One entry of site_data/errata.json (fiscal_model/errata.py). */
+export type ErrataEntry = {
+  id: string;
+  date_logged: string;
+  severity: ErrataSeverity;
+  affected_surfaces: string[];
+  affected_presets: string[];
+  snapshot_before: string | null;
+  snapshot_after: string | null;
+  summary: string;
+  reported_by: ErrataReportedBy;
+  reference: string | null;
+  support: ErrataSupport;
+};
+
+export type ErrataFile = {
+  schema: string;
+  entries: ErrataEntry[];
+};
+
+export type DivergenceReasonCode =
+  | "window"
+  | "baseline_vintage"
+  | "law_vintage"
+  | "scope_bundling"
+  | "behavioral_parameter"
+  | "dynamic_channel"
+  | "unit_convention";
+
+export type DivergenceReason = {
+  code: DivergenceReasonCode;
+  summary: string;
+  detail: string | null;
+};
+
+/** One published estimate from an outside organization (site_data/estimates.json). */
+export type PublishedEstimate = {
+  estimate_id: string;
+  estimator: string;
+  estimator_label: string;
+  publisher_label: string | null;
+  variant_label?: string | null;
+  document_title: string;
+  published_date: string | null;
+  window: {
+    label: string;
+    start_year: number;
+    end_year: number;
+    fiscal_years: boolean | null;
+  };
+  baseline_vintage: string | null;
+  law_vintage: "pre_pl119_21" | "current_law_pl119_21" | "extended_tcja_pre_2025" | "earlier_law";
+  scoring_basis: "static" | "conventional" | "dynamic" | "dynamic_with_interest";
+  deficit_effect_billions: number | null;
+  deficit_range_billions: { low: number; high: number } | null;
+  signed_convention: "positive_increases_deficit";
+  includes_debt_service: boolean | null;
+  policy_step: { metric: string; from: number; to: number } | null;
+  scope: string | null;
+  scope_notes: string | null;
+  is_scorecard_target: boolean;
+  divergence_reasons: DivergenceReason[];
+  provenance: {
+    url: string | null;
+    archive_url: string | null;
+    page_or_table: string | null;
+    verbatim_figure_text: string | null;
+    verification_status:
+      | "verified_primary"
+      | "verified_secondary"
+      | "carried_over"
+      | "pending_check"
+      | "superseded"
+      | "withdrawn";
+    verified_at: string | null;
+    verified_by: string | null;
+    carried_from: { file: string; match: Record<string, unknown> } | null;
+    repository_verified: string | null;
+    supersedes: string | null;
+  };
+};
+
+export type PresetEstimates = {
+  estimates: PublishedEstimate[];
+  calibration?: { estimators: string[]; estimate_ids?: string[]; note: string };
+};
+
+export type EstimatesFile = {
+  schema_version: number;
+  sign_convention: string;
+  units: string;
+  exported_statuses: string[];
+  reason_codes: { code: string; label: string }[];
+  presets: Record<string, PresetEstimates>;
 };

@@ -5,6 +5,11 @@ Everything a visitor can see without scoring something new is computed here,
 once a night, and written as JSON under ``site_data/``:
 
 - ``manifest.json``: schema version, baseline vintage, budget window, counts.
+- ``parameters.json``: the live elasticities, multipliers, shares and rates
+  the calculator's scoring paths read, with provenance and code locations
+  (``fiscal_model.parameter_registry.registry_payload``).
+- ``errata.json``: the permanent record of verified corrections and errata
+  (``fiscal_model.errata.errata_payload``).
 - ``schema/score-result.v1.json``: the JSON Schema of one score, the API's own
   ``ScorePolicyResponse``. The site generates its TypeScript types from it.
 - ``presets/index.json``: the API's ``/presets`` answer, plus ``cbo_published``
@@ -16,8 +21,11 @@ once a night, and written as JSON under ``site_data/``:
   score is measured against law before P.L. 119-21. Such a status also carries
   ``current_law`` (``fiscal_model.current_law_view``): what the preset scores on
   the site's own current-law baseline.
-- ``presets/<id>.json``: one preset, ``{"conventional": …, "dynamic": …}``,
-  each the API's ``/score/preset`` answer for that id.
+- ``presets/<id>.json``: one preset,
+  ``{"id": …, "conventional": …, "dynamic": …, "derivation": …}``, where
+  ``conventional`` and ``dynamic`` are the API's ``/score/preset`` answers for
+  that id and ``derivation`` is the step-by-step arithmetic block
+  (``fiscal_model.derivation.derivation_payload``).
 - ``package-joint.json``: Build's interaction channels and the microsim's
   measured overlap shares, for the one-window calculator total (bet 4).
 - ``build-catalog.json``: the Build page's checkable rows, in catalog order,
@@ -39,6 +47,7 @@ once a night, and written as JSON under ``site_data/``:
   an answer is checked against; the engine's ``/classroom/check`` holds those.
 - ``ranges.json``: where a corporate-rate or published-range preset sits among
   the houses that scored it (``estimator_ranges.house_strip``).
+- ``estimates.json``: published scores of each preset by other organizations, as published; see docs/PROVENANCE_POLICY.md
 - ``baseline.json``: CBO's February 2026 deficit, debt held by the public and
   nominal GDP by fiscal year, so a proposal page can draw the policy on the
   baseline. Deficit keeps CBO's sign.
@@ -162,10 +171,78 @@ def estimator_strips_payload(model_billions_by_preset: dict[str, float]) -> dict
     return strips
 
 
+def estimates_payload() -> dict[str, Any]:
+    """Published estimates ledger plus per-preset model calibration metadata."""
+    import api
+    from fiscal_model.preset_ids import resolve_preset
+    from fiscal_model.published_estimates import ESTIMATORS, published_estimates_payload
+    from fiscal_model.ui.estimator_ranges import calibration_for
+
+    payload = published_estimates_payload()
+    for preset_id in sorted(payload["presets"]):
+        if preset_id not in STRIP_POLICY_IDS:
+            continue
+        label = resolve_preset(preset_id) or preset_id
+        policy, _use_real_data = api._build_preset_policy(label)
+        houses, note = calibration_for(policy)
+        if not houses:
+            continue
+        codes: list[str] = []
+        for house_name in houses:
+            matches = [
+                code
+                for code, est_label in ESTIMATORS.items()
+                if house_name in est_label
+            ]
+            if len(matches) != 1:
+                raise ValueError(
+                    f"calibration house {house_name!r} matched {len(matches)} "
+                    f"estimators in ESTIMATORS: {matches}"
+                )
+            codes.append(matches[0])
+        # The channel is calibrated to two specific scores, named by
+        # ``corporate.RATE_ONLY_CALIBRATION_SHARES`` as "<estimator>_fy<start>_<end>"
+        # and both of the 21% to 28% step. Only those records carry the tag: an
+        # organization's other editions, and its scores of other rate steps, do not.
+        from fiscal_model.corporate import RATE_ONLY_CALIBRATION_SHARES
+
+        estimate_ids = sorted(
+            record["estimate_id"]
+            for record in payload["presets"][preset_id]["estimates"]
+            if (
+                f"{record['estimator']}_fy{record['window']['start_year']}"
+                f"_{record['window']['end_year']}"
+            )
+            in RATE_ONLY_CALIBRATION_SHARES
+            and (record.get("policy_step") or {}).get("from") == 21.0
+            and (record.get("policy_step") or {}).get("to") == 28.0
+        )
+        payload["presets"][preset_id]["calibration"] = {
+            "estimators": sorted(codes),
+            "estimate_ids": estimate_ids,
+            "note": note,
+        }
+    return payload
+
+
 def _commented_csv(path: Path) -> list[dict[str, str]]:
     with path.open(encoding="utf-8") as handle:
         body = (line for line in handle if not line.startswith("#"))
         return list(csv.DictReader(body))
+
+
+def parameters_payload() -> dict[str, Any]:
+    """The live parameter registry (``fiscal_model.parameter_registry``)."""
+    from fiscal_model.parameter_registry import registry_payload
+
+    return registry_payload()
+
+
+def errata_payload() -> dict[str, Any]:
+    """The permanent errata record (``fiscal_model.errata``)."""
+    from fiscal_model.errata import errata_payload as load_errata
+
+    return load_errata()
 
 
 def baseline_payload() -> dict[str, Any]:
@@ -216,15 +293,22 @@ def score_preset_payload(preset_id: str, *, dynamic: bool) -> dict[str, Any]:
     return response.model_dump(mode="json")
 
 
-def preset_views_payload(preset_id: str, comparison_models: dict[bool, Any] | None = None) -> dict[str, Any]:
+def preset_views_payload(
+    preset_id: str,
+    comparison_models: dict[bool, Any] | None = None,
+    *,
+    policy: Any = None,
+    use_real_data: bool | None = None,
+) -> dict[str, Any]:
     """Who pays, economic effects and other models for ``preset_id``, scored as ``/score/preset`` scores it."""
     import api
     from fiscal_model.models.comparison import build_default_comparison_models
     from fiscal_model.preset_ids import resolve_preset
     from fiscal_model.result_views import distribution_view, economic_view, models_view
 
-    label = resolve_preset(preset_id) or preset_id
-    policy, use_real_data = api._build_preset_policy(label)
+    if policy is None or use_real_data is None:
+        label = resolve_preset(preset_id) or preset_id
+        policy, use_real_data = api._build_preset_policy(label)
     scorer = api.FiscalPolicyScorer(
         start_year=max(int(getattr(policy, "start_year", api.APP_DEFAULT_START_YEAR)), api.APP_DEFAULT_START_YEAR),
         use_real_data=use_real_data,
@@ -789,8 +873,16 @@ def export(
         shutil.rmtree(out)
     _restore_snapshots(kept_snapshots, out)
 
+    parameters = parameters_payload()
+    _write(out / "parameters.json", parameters)
+    errata = errata_payload()
+    _write(out / "errata.json", errata)
+
     index = preset_index_payload()
     _write(out / "presets" / "index.json", index)
+
+    from fiscal_model.derivation import derivation_payload
+    from fiscal_model.preset_ids import resolve_preset
 
     vintages: set[str] = set()
     comparison_models: dict[bool, Any] = {}
@@ -800,6 +892,15 @@ def export(
     for preset in index["presets"]:
         conventional = score_preset_payload(preset["id"], dynamic=False)
         dynamic = score_preset_payload(preset["id"], dynamic=True)
+        label = resolve_preset(preset["id"]) or preset["id"]
+        policy, use_real_data = api._build_preset_policy(label)
+        derivation = derivation_payload(policy, conventional, dynamic)
+        views = preset_views_payload(
+            preset["id"],
+            comparison_models,
+            policy=policy,
+            use_real_data=use_real_data,
+        )
         if preset["id"] in STRIP_POLICY_IDS:
             headlines[preset["id"]] = float(conventional["ten_year_deficit_impact"])
         if conventional.get("ten_year_deficit_impact") is not None:
@@ -808,9 +909,14 @@ def export(
         windows.add(conventional["budget_window"])
         _write(
             out / "presets" / f"{preset['id']}.json",
-            {"id": preset["id"], "conventional": conventional, "dynamic": dynamic},
+            {
+                "id": preset["id"],
+                "conventional": conventional,
+                "dynamic": dynamic,
+                "derivation": derivation,
+            },
         )
-        _write(out / "views" / f"{preset['id']}.json", preset_views_payload(preset["id"], comparison_models))
+        _write(out / "views" / f"{preset['id']}.json", views)
 
     catalog = build_catalog_payload(conventional_scores)
     _write(out / "build-catalog.json", catalog)
@@ -830,6 +936,7 @@ def export(
     states = states_view()
     _write(out / "states.json", states)
     _write(out / "ranges.json", estimator_strips_payload(headlines))
+    _write(out / "estimates.json", estimates_payload())
     _write(out / "baseline.json", baseline_payload())
     social_security = social_security_payload()
     _write(out / "social-security.json", social_security, compact=True)
@@ -857,6 +964,8 @@ def export(
         "social_security_options": len(social_security["provisions"]),
         "states": len(states["states"]),
         "classroom_assignments": len(classroom["index"]),
+        "parameters": len(parameters["parameters"]),
+        "errata": len(errata["entries"]),
         "sign_convention": (
             "Billions of dollars over the budget window; positive increases "
             "the deficit, negative reduces it."

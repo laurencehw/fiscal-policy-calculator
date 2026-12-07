@@ -128,7 +128,7 @@ test("every views file carries the model comparison, led by the headline model",
   }
 });
 
-test("the states file covers the ten modelled states", () => {
+test("the states file covers the ten modeled states", () => {
   const s = statesData();
   assert.equal(s.states.length, 10);
   assert.ok(s.states.every((x) => x.rate_curve.length > 0));

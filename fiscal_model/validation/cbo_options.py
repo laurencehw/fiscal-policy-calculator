@@ -314,7 +314,7 @@ OUT_OF_SCOPE_REASONS: dict[int, str] = {
     # publishes an outlay path that is the *result* of a program-rule change,
     # with no funding level to feed in.
     1: "Crop-insurance subsidy rates: mandatory program-rule change with no stated funding level.",
-    2: "GSE guarantee fees and loan limits: mandatory receipt change driven by mortgage-market modelling.",
+    2: "GSE guarantee fees and loan limits: mandatory receipt change driven by mortgage-market modeling.",
     3: "Pell add-on: mandatory program-rule change with no stated funding level.",
     4: "Medicaid per-capita caps: mandatory program-rule change; no Medicaid module.",
     5: "Provider-tax limits: Medicaid financing rule; no Medicaid module.",
@@ -361,7 +361,7 @@ OUT_OF_SCOPE_REASONS: dict[int, str] = {
     48: "Head-of-household filing status: a filing-status rule change; the generic path has no filing-status dimension.",
     49: "Itemized deductions: routed to the calibrated TaxExpenditurePolicy module, which carries a per-benchmark annual constant.",
     50: "Charitable deduction limits: deduction base change; the tax-expenditure module is calibrated, not predictive here.",
-    52: "Private activity bonds: municipal-bond issuance and yield modelling; no such module.",
+    52: "Private activity bonds: municipal-bond issuance and yield modeling; no such module.",
     53: "NIIT base expansion to active S-corp and partnership income: the payroll module's NIIT constant ($25B/yr) is calibrated to JCT's estimate of this same reform - leakage, not prediction.",
     54: "Carried interest: partnership character-conversion rule; no such module.",
     55: "Taxing VA disability payments: needs a benefit-recipient income distribution the model does not carry.",

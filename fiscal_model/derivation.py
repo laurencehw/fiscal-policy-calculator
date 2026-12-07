@@ -1,0 +1,480 @@
+"""Step-by-step arithmetic derivation payload for each preset page.
+
+Read-only over a policy object and the JSON-ready ``conventional`` and
+``dynamic`` scoring dicts that ``scripts/export_static.py`` already writes.
+Every figure in the output comes from those exported dicts; nothing is
+recomputed or moved.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Mapping
+from typing import Any
+
+from fiscal_model.parameter_registry import REGISTRY
+
+DERIVATION_SCHEMA = "fiscal-policy-calculator/derivation/v1"
+IDENTITY_TOLERANCE = 0.005
+_ZERO_TOL = 1e-9
+
+_VALID_PARAMETER_IDS: frozenset[str] = frozenset(spec.id for spec in REGISTRY)
+
+
+def _finite_float(value: Any) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    numeric = float(value)
+    return numeric if math.isfinite(numeric) else None
+
+
+def _finite_int(value: Any) -> int | None:
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return int(value)
+    if isinstance(value, float) and math.isfinite(value) and value.is_integer():
+        return int(value)
+    return None
+
+
+def _is_spending_or_transfer_policy(policy: Any) -> bool:
+    """Whether the scoring engine books this policy on the outlays side."""
+    try:
+        from fiscal_model.policies_core import (
+            Policy,
+            PolicyType,
+            SpendingPolicy,
+            TaxPolicy,
+            TransferPolicy,
+        )
+
+        if isinstance(policy, (SpendingPolicy, TransferPolicy)):
+            return True
+        if (
+            isinstance(policy, Policy)
+            and not isinstance(policy, TaxPolicy)
+            and hasattr(policy, "estimate_cost_effect")
+        ):
+            spending_types = {
+                PolicyType.DISCRETIONARY_DEFENSE,
+                PolicyType.DISCRETIONARY_NONDEFENSE,
+                PolicyType.MANDATORY_SPENDING,
+                PolicyType.INFRASTRUCTURE,
+                PolicyType.SOCIAL_SECURITY,
+                PolicyType.MEDICARE,
+                PolicyType.MEDICAID,
+                PolicyType.UNEMPLOYMENT,
+                PolicyType.SNAP,
+                PolicyType.OTHER_TRANSFER,
+            }
+            return getattr(policy, "policy_type", None) in spending_types
+    except Exception:
+        return False
+    return False
+
+
+def _module_for_policy(policy: Any) -> str:
+    """Map a policy object to its parameter-registry module id, or ``'other'``."""
+    try:
+        from fiscal_model.corporate import CorporateTaxPolicy
+        from fiscal_model.policies_core import CapitalGainsPolicy, PolicyType, TaxPolicy
+        from fiscal_model.trade import TariffPolicy
+
+        if isinstance(policy, CapitalGainsPolicy):
+            return "capital_gains"
+        if isinstance(policy, CorporateTaxPolicy):
+            return "corporate"
+        if isinstance(policy, TariffPolicy):
+            return "tariffs"
+        if (
+            type(policy) is TaxPolicy
+            and getattr(policy, "policy_type", None) == PolicyType.INCOME_TAX
+        ):
+            return "individual_income"
+    except Exception:
+        return "other"
+    return "other"
+
+
+def _behavior_block(
+    policy: Any,
+    years: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Return the ETI behavioral decomposition when it reproduces every year."""
+    if not years:
+        return None
+    try:
+        from fiscal_model.behavioral_weight import LEGACY_WEIGHT, ssg_weight
+        from fiscal_model.policies_core import PolicyType, TaxPolicy
+
+        if (
+            type(policy) is not TaxPolicy
+            or getattr(policy, "policy_type", None) != PolicyType.INCOME_TAX
+        ):
+            return None
+
+        elasticity = _finite_float(getattr(policy, "taxable_income_elasticity", None))
+        weight = _finite_float(policy.behavioral_erosion_weight())
+        if elasticity is None or weight is None:
+            return None
+
+        nonzero_static = [row for row in years if abs(row["static_revenue"]) > _ZERO_TOL]
+        if not nonzero_static:
+            return None
+
+        share = elasticity * weight
+        for row in years:
+            static_year = row["static_revenue"]
+            offset_year = row["behavioral_offset"]
+            if abs(static_year) > _ZERO_TOL:
+                if abs(static_year * share - offset_year) > IDENTITY_TOLERANCE:
+                    return None
+            elif abs(offset_year) > IDENTITY_TOLERANCE:
+                return None
+
+        weight_param: str | None = None
+        if not getattr(policy, "rate_change", 0.0):
+            if abs(float(LEGACY_WEIGHT) - weight) <= 1e-12:
+                weight_param = "eti_weight_other"
+        else:
+            try:
+                year = policy.resolve_soi_base_tax_year() or 0
+                measured = ssg_weight(
+                    policy.resolved_filing_status_thresholds(),
+                    policy.income_measure,
+                    int(year),
+                )
+            except Exception:
+                measured = None
+            if measured is not None and abs(float(measured) - weight) <= 1e-12:
+                weight_param = "eti_weight"
+            elif measured is None and abs(float(LEGACY_WEIGHT) - weight) <= 1e-12:
+                weight_param = "eti_weight_other"
+
+        if "eti" not in _VALID_PARAMETER_IDS:
+            return None
+        if weight_param is not None and weight_param not in _VALID_PARAMETER_IDS:
+            weight_param = None
+
+        return {
+            "kind": "eti_rate_change",
+            "elasticity": elasticity,
+            "elasticity_param": "eti",
+            "weight": weight,
+            "weight_param": weight_param,
+            "share": share,
+        }
+    except Exception:
+        return None
+
+
+def _parameters_for_policy(
+    policy: Any,
+    module: str,
+    behavior: dict[str, Any] | None,
+    years: list[dict[str, Any]],
+    totals: dict[str, float | None],
+) -> list[str]:
+    """Registry parameter ids that this preset's scoring path actually reads."""
+    ids: list[str] = []
+    try:
+        if module == "individual_income":
+            if behavior is not None:
+                ids.append(behavior["elasticity_param"])
+                if behavior["weight_param"] is not None:
+                    ids.append(behavior["weight_param"])
+        elif module == "capital_gains":
+            if getattr(policy, "use_time_varying_elasticity", False):
+                ids.append("cg_elasticity_persistent")
+                transitory = _finite_float(getattr(policy, "transitory_elasticity", 0.0))
+                if transitory is not None and transitory > 0.0:
+                    ids.append("cg_elasticity_transitory")
+            ids.append("cg_reference_rate")
+        elif module == "corporate":
+            from fiscal_model.corporate import CORPORATE_MODE_DERIVED
+
+            if getattr(policy, "mode", None) == CORPORATE_MODE_DERIVED:
+                reform_rate = _finite_float(policy._get_reform_rate())
+                baseline_rate = _finite_float(getattr(policy, "baseline_rate", None))
+                if (
+                    reform_rate is not None
+                    and baseline_rate is not None
+                    and abs(reform_rate - baseline_rate) > _ZERO_TOL
+                ):
+                    ids.extend(
+                        [
+                            "corporate_base_per_receipt_dollar",
+                            "corporate_credit_factor",
+                        ]
+                    )
+                ids.extend(
+                    [
+                        "corp_profit_shifting_semi_elasticity",
+                        "corp_estimated_payment_same_fy",
+                    ]
+                )
+        elif module == "tariffs":
+            from fiscal_model.trade import TRADE_BASELINE
+
+            if any(abs(row["static_revenue"]) > _ZERO_TOL for row in years):
+                ids.extend(
+                    [
+                        "tariff_offset_2025",
+                        "tariff_offset_2035",
+                        "tariff_border_pass_through",
+                        "tariff_import_elasticity",
+                    ]
+                )
+                threshold = float(TRADE_BASELINE["high_tariff_threshold"])
+                pass_through = _finite_float(getattr(policy, "border_pass_through_rate", 1.0))
+                if pass_through is not None:
+                    schedule = getattr(policy, "rate_schedule", ()) or ()
+                    if schedule:
+                        high_rate = any(
+                            pass_through * float(rate) > threshold
+                            for _, _, rate in schedule
+                        )
+                    else:
+                        rate_change = _finite_float(getattr(policy, "tariff_rate_change", 0.0))
+                        high_rate = (
+                            rate_change is not None and pass_through * rate_change > threshold
+                        )
+                    if high_rate:
+                        ids.append("tariff_high_rate_multiplier")
+                ids.append("tariff_avoidance_rate")
+    except Exception:
+        ids = []
+
+    try:
+        has_dynamic_feedback = totals["dynamic_deficit"] is not None and any(
+            row["revenue_feedback"] is not None and abs(row["revenue_feedback"]) > _ZERO_TOL
+            for row in years
+        )
+        if has_dynamic_feedback:
+            from fiscal_model import supply_channel
+            from fiscal_model.dynamic_view import policy_is_spending
+
+            if policy_is_spending(policy):
+                ids.append("spending_multiplier_y1")
+            else:
+                ids.append("tax_multiplier_y1")
+            ids.extend(
+                [
+                    "multiplier_decay",
+                    "demand_retention",
+                    "crowding_out",
+                    "revenue_per_dollar_output",
+                ]
+            )
+            if supply_channel.applies_to(policy):
+                ids.extend(
+                    [
+                        "capital_share",
+                        "corp_depreciation",
+                        "corp_capital_output_ratio",
+                        "c_corp_capital_share",
+                    ]
+                )
+    except Exception:
+        pass
+
+    seen: set[str] = set()
+    ordered: list[str] = []
+    for param_id in ids:
+        if param_id in _VALID_PARAMETER_IDS and param_id not in seen:
+            seen.add(param_id)
+            ordered.append(param_id)
+    return ordered
+
+
+def _empty_payload() -> dict[str, Any]:
+    return {
+        "schema": DERIVATION_SCHEMA,
+        "module": "other",
+        "years": [],
+        "totals": {
+            "static_revenue": 0.0,
+            "behavioral_offset": 0.0,
+            "outlays": None,
+            "conventional_deficit": 0.0,
+            "revenue_feedback": None,
+            "debt_service": None,
+            "dynamic_deficit": None,
+        },
+        "checks": {
+            "conventional_identity": False,
+            "dynamic_identity": False,
+        },
+        "behavior": None,
+        "parameters": [],
+    }
+
+
+def derivation_payload(
+    policy: Any,
+    conventional: Mapping[str, Any] | None,
+    dynamic: Mapping[str, Any] | None,
+) -> dict[str, Any]:
+    """Build the JSON-ready derivation block from a policy and its exported scores.
+
+    Never raises: on malformed inputs it returns an honest block with
+    ``module == "other"``, ``behavior == None`` and failed identity checks.
+    """
+    try:
+        if not isinstance(conventional, Mapping):
+            return _empty_payload()
+        raw_conv_years = conventional.get("year_by_year")
+        if not isinstance(raw_conv_years, list) or not raw_conv_years:
+            return _empty_payload()
+
+        dyn_by_year: dict[int, Mapping[str, Any]] = {}
+        if isinstance(dynamic, Mapping):
+            raw_dyn_years = dynamic.get("year_by_year")
+            if isinstance(raw_dyn_years, list):
+                for entry in raw_dyn_years:
+                    if not isinstance(entry, Mapping):
+                        continue
+                    yr = _finite_int(entry.get("year"))
+                    if yr is not None:
+                        dyn_by_year[yr] = entry
+
+        is_spending = _is_spending_or_transfer_policy(policy)
+        years: list[dict[str, Any]] = []
+        malformed = False
+        conv_ok = True
+        dyn_ok = isinstance(dynamic, Mapping) and bool(dyn_by_year)
+
+        for row in raw_conv_years:
+            if not isinstance(row, Mapping):
+                malformed = True
+                continue
+            year = _finite_int(row.get("year"))
+            static_rev = _finite_float(row.get("revenue_effect"))
+            behav = _finite_float(row.get("behavioral_offset"))
+            conv_def = _finite_float(row.get("final_effect"))
+            if year is None or static_rev is None or behav is None or conv_def is None:
+                malformed = True
+                continue
+
+            if is_spending and abs(static_rev) <= _ZERO_TOL and abs(behav) <= _ZERO_TOL:
+                outlays: float | None = conv_def
+            else:
+                outlays = None
+
+            expected_conv = -(static_rev - behav) + (outlays if outlays is not None else 0.0)
+            if abs(expected_conv - conv_def) > IDENTITY_TOLERANCE:
+                conv_ok = False
+
+            dyn_row = dyn_by_year.get(year)
+            if dyn_row is not None:
+                debt_svc = _finite_float(dyn_row.get("debt_service"))
+                dyn_def = _finite_float(dyn_row.get("dynamic_effect"))
+                rev_fb = _finite_float(dyn_row.get("dynamic_feedback"))
+                if debt_svc is None or dyn_def is None or rev_fb is None:
+                    dyn_ok = False
+                    if debt_svc is None and dyn_def is None:
+                        rev_fb = None
+                elif abs((conv_def - rev_fb + debt_svc) - dyn_def) > IDENTITY_TOLERANCE:
+                    dyn_ok = False
+            else:
+                rev_fb = None
+                debt_svc = None
+                dyn_def = None
+                dyn_ok = False
+
+            years.append(
+                {
+                    "year": year,
+                    "static_revenue": static_rev,
+                    "behavioral_offset": behav,
+                    "outlays": outlays,
+                    "conventional_deficit": conv_def,
+                    "revenue_feedback": rev_fb,
+                    "debt_service": debt_svc,
+                    "dynamic_deficit": dyn_def,
+                }
+            )
+
+        if not years:
+            return _empty_payload()
+
+        totals: dict[str, float | None] = {
+            "static_revenue": sum(row["static_revenue"] for row in years),
+            "behavioral_offset": sum(row["behavioral_offset"] for row in years),
+            "outlays": (
+                sum(row["outlays"] for row in years)
+                if all(row["outlays"] is not None for row in years)
+                else None
+            ),
+            "conventional_deficit": sum(row["conventional_deficit"] for row in years),
+            "revenue_feedback": (
+                sum(row["revenue_feedback"] for row in years)
+                if all(row["revenue_feedback"] is not None for row in years)
+                else None
+            ),
+            "debt_service": (
+                sum(row["debt_service"] for row in years)
+                if all(row["debt_service"] is not None for row in years)
+                else None
+            ),
+            "dynamic_deficit": (
+                sum(row["dynamic_deficit"] for row in years)
+                if all(row["dynamic_deficit"] is not None for row in years)
+                else None
+            ),
+        }
+
+        if "ten_year_deficit_impact" in conventional:
+            top_conv = _finite_float(conventional.get("ten_year_deficit_impact"))
+            conv_total = totals["conventional_deficit"]
+            if (
+                top_conv is None
+                or conv_total is None
+                or abs(conv_total - top_conv) > IDENTITY_TOLERANCE
+            ):
+                conv_ok = False
+
+        if isinstance(dynamic, Mapping) and "dynamic_adjusted_impact" in dynamic:
+            top_dyn = _finite_float(dynamic.get("dynamic_adjusted_impact"))
+            dyn_total = totals["dynamic_deficit"]
+            if (
+                top_dyn is None
+                or dyn_total is None
+                or abs(dyn_total - top_dyn) > IDENTITY_TOLERANCE
+            ):
+                dyn_ok = False
+
+        if malformed:
+            conv_ok = False
+            dyn_ok = False
+
+        module = "other" if malformed else _module_for_policy(policy)
+        behavior = None if malformed else _behavior_block(policy, years)
+        parameters = (
+            []
+            if malformed
+            else _parameters_for_policy(policy, module, behavior, years, totals)
+        )
+
+        return {
+            "schema": DERIVATION_SCHEMA,
+            "module": module,
+            "years": years,
+            "totals": totals,
+            "checks": {
+                "conventional_identity": conv_ok,
+                "dynamic_identity": dyn_ok,
+            },
+            "behavior": behavior,
+            "parameters": parameters,
+        }
+    except Exception:
+        return _empty_payload()
+
+
+__all__ = [
+    "DERIVATION_SCHEMA",
+    "IDENTITY_TOLERANCE",
+    "derivation_payload",
+]

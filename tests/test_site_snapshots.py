@@ -61,6 +61,8 @@ def test_a_snapshot_holds_the_exported_figures(tmp_path: Path):
     index = json.loads((site / "presets" / "index.json").read_text(encoding="utf-8"))["presets"]
     assert [row["id"] for row in snapshot["presets"]] == [row["id"] for row in index]
     for row in snapshot["presets"]:
+        assert row["display_name"]
+        assert "($" not in row["display_name"] and "(-$" not in row["display_name"]
         data = json.loads((site / "presets" / f"{row['id']}.json").read_text(encoding="utf-8"))
         conventional, dynamic = data["conventional"], data["dynamic"]
         assert row["conventional"]["ten_year_deficit_impact"] == pytest.approx(
@@ -353,3 +355,21 @@ def test_snapshot_validation_carries_evidence_sealed_and_rows(tmp_path: Path):
     assert "sealed" not in stripped
     assert "rows" not in stripped
     assert stripped["out_of_sample"] == evidence["out_of_sample"]
+
+
+def test_snapshot_content_carries_parameters_when_present_and_omits_when_absent(tmp_path: Path):
+    from fiscal_model.parameter_registry import registry_payload
+
+    without = _export_copy(tmp_path / "without")
+    (without / "parameters.json").unlink(missing_ok=True)
+    content_without = site_snapshots.snapshot_content(without)
+    assert "parameters" not in content_without
+
+    with_params = _export_copy(tmp_path / "with")
+    payload = registry_payload()
+    (with_params / "parameters.json").write_text(json.dumps(payload), encoding="utf-8")
+    content_with = site_snapshots.snapshot_content(with_params)
+    assert content_with["parameters"] == payload["parameters"]
+    assert site_snapshots.content_fingerprint(content_with) != site_snapshots.content_fingerprint(
+        content_without
+    )

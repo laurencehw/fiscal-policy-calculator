@@ -1,7 +1,9 @@
-import { evidence, manifest, preset, presets, scorecardEntries, tierOf, type Tier } from "./data";
+import { evidence, manifest, preset, presets, scorecardEntries, sealedBattery, tierOf, type Tier } from "./data";
 import { DEFAULT_PAIR } from "./compare";
-import { money, shortLabel } from "./format";
+import { money, presetDisplayName } from "./format";
+import { isArchived } from "./lawStatus";
 import { FIGURE_TIERS, RETIRED_TIER, benchHref } from "./tiers";
+import type { Credibility, PresetInfo } from "./types";
 
 /**
  * Three pre-registered scorecard rows, not fitted reproductions.
@@ -80,27 +82,67 @@ export function homeSectionText(): string {
   return ["How to read a figure", ...homeSectionParagraphs(), ...rows].join(" ");
 }
 
+export type HomeCandidateTier = "out_of_sample" | "reconstruction";
+
+export type HomeCandidateInput = Pick<
+  PresetInfo,
+  "id" | "name" | "display_name" | "cbo_published" | "cbo_score" | "status"
+>;
+
 /**
- * The proposals the home page's live compare may show: those whose figure reads
- * off the pre-registered tier, either through a pre-registered row of their own
- * or through their class's pre-registered band. Fitted rows and unfitted
- * reconstructions are left out, so the first thing a visitor sees is never a
- * figure that agrees by construction (C1's rule).
+ * The proposals the home page's live compare may show: live (not archived)
+ * proposals with a published score of their own whose own benchmark row is a
+ * pre-registered prediction or an unfitted reconstruction. Both cards on the
+ * first screen therefore show a real published figure beside the calculator's,
+ * and neither agrees with it by construction. Calibrated references ("fitted")
+ * and proposals with no published score of their own are never offered.
  */
-export type HomeCandidate = { id: string; name: string; basis: string };
+export type HomeCandidate = {
+  id: string;
+  name: string;
+  tier: HomeCandidateTier;
+  basis: string;
+};
+
+/**
+ * Whether one proposal is eligible for the home page's live compare: it is not
+ * archived, it has a published score of its own, and its own benchmark row is a
+ * pre-registered prediction or an unfitted reconstruction. Calibrated references
+ * ("fitted") and proposals with no published score of their own are left out, so
+ * both cards on the first screen show a real published figure beside the
+ * calculator's and neither agrees with it by construction.
+ */
+export function homeCandidateFor(
+  info: HomeCandidateInput,
+  cred: Credibility | null | undefined,
+): HomeCandidate | null {
+  if (!cred) return null;
+  if (isArchived(info.status)) return null;
+  if (info.cbo_published !== true || info.cbo_score === null) return null;
+  const own = cred.own_row_tier;
+  if (own === "out_of_sample") {
+    return {
+      id: info.id,
+      name: presetDisplayName(info),
+      tier: "out_of_sample",
+      basis: "pre-registered, with its own published score",
+    };
+  }
+  if (own === "reconstruction") {
+    return {
+      id: info.id,
+      name: presetDisplayName(info),
+      tier: "reconstruction",
+      basis: "unfitted reconstruction, with its own published score",
+    };
+  }
+  return null;
+}
 
 export function homeCandidates(): HomeCandidate[] {
   return presets().flatMap((info) => {
-    const cred = preset(info.id)?.conventional.credibility;
-    if (!cred) return [];
-    const own = cred.own_row_tier;
-    if (own === "out_of_sample") {
-      return [{ id: info.id, name: shortLabel(info.name), basis: "pre-registered, its own benchmark row" }];
-    }
-    if (!own && cred.n_tier1_rows > 0) {
-      return [{ id: info.id, name: shortLabel(info.name), basis: `pre-registered, class band of ${cred.n_tier1_rows} rows` }];
-    }
-    return [];
+    const candidate = homeCandidateFor(info, preset(info.id)?.conventional.credibility);
+    return candidate ? [candidate] : [];
   });
 }
 
@@ -113,18 +155,103 @@ export function homePair(vs: string | string[] | undefined): [string, string] {
   return [first, second];
 }
 
-/** The one-line trust strip under the example. The count is the export's, so it cannot go stale. */
-export function trustStrip(): { count: number; text: string } {
-  const n = evidence().out_of_sample.n;
-  return { count: n, text: `${n} pre-registered benchmark cases; accuracy varies by policy type.` };
+/** The eyebrow line above the home page headline, read from the export's manifest. */
+export function homeKicker(): string {
+  const m = manifest();
+  const window = m.budget_windows[0] ?? "";
+  const vintage = m.baseline_vintages[0] ?? "";
+  return `Open public economics workbench \u00b7 ${window}, CBO ${vintage} baseline`;
 }
 
+/** The one-line trust strip under the example. Counts are read from the export, so they cannot go stale. */
+export function trustStrip(): { count: number; sealed: number; text: string } {
+  const count = evidence().out_of_sample.n;
+  const sealed = sealedBattery()?.rows.length ?? 0;
+  const text =
+    sealed > 0
+      ? `${count} pre-registered benchmark cases and ${sealed} sealed checks; accuracy varies by policy type.`
+      : `${count} pre-registered benchmark cases; accuracy varies by policy type.`;
+  return { count, sealed, text };
+}
+
+const TIER_ARTICLE: Record<HomeCandidateTier, "a" | "an"> = {
+  out_of_sample: "a",
+  reconstruction: "an",
+};
+
 /**
- * The tier language the home page used to lead with, now behind "Why these two?"
- * (site review quick win 7). It says what the swap list is restricted to.
+ * The explanation behind "Why these two?", built from the pair's actual tiers
+ * so it can never claim both proposals are pre-registered when one is not.
  */
-export const HOME_TIER_NOTE =
-  "Every proposal you can pick here is checked against published scores the calculator was not tuned to (its pre-registered tier). The first has a published score of its own, which sits beside the calculator's figure. The others have no published score of their own, so their card shows how far the calculator has missed on published scores of the same kind of policy instead. Nothing on either card agrees with a published score by construction.";
+export function homeTierNote(pair: readonly [string, string]): string {
+  const byId = new Map(presets().map((row) => [row.id, row]));
+  const grouped = new Map<HomeCandidateTier, string[]>();
+  for (const id of pair) {
+    const info = byId.get(id);
+    const cred = preset(id)?.conventional.credibility;
+    const own = cred?.own_row_tier;
+    if (own !== "out_of_sample" && own !== "reconstruction") continue;
+    const name = info ? presetDisplayName(info) : id;
+    grouped.set(own, [...(grouped.get(own) ?? []), name]);
+  }
+  const parts: string[] = [
+    "Every proposal you can pick here has a published score of its own, and no constant in the model is fitted to that score. So the gap between the two figures on a card is a test of the model.",
+  ];
+  for (const [tier, names] of grouped) {
+    const info = FIGURE_TIERS[tier];
+    const lead =
+      names.length === 1
+        ? `${names[0]} is ${TIER_ARTICLE[tier]} ${info.singular.toLowerCase()}.`
+        : `${names.join(" and ")} are ${info.name.toLowerCase()}.`;
+    parts.push(lead, info.description);
+  }
+  parts.push("Calibrated references, which agree with their targets by construction, are never offered here.");
+  return parts.join(" ");
+}
+
+export type AudienceLink = { label: string; href: string };
+
+export type AudienceDoor = {
+  who: string;
+  body: string;
+  links: [AudienceLink, AudienceLink];
+};
+
+/** Four audience entry points on the home page, each with two direct links. */
+export const AUDIENCE_DOORS: AudienceDoor[] = [
+  {
+    who: "Student",
+    body: "Trace a tax change from the rate to the ten-year score, or work a problem set that checks your answers.",
+    links: [
+      { label: "Open Classroom", href: "/classroom" },
+      { label: "Trace an example", href: "/explore/top-rate-39-6#working" },
+    ],
+  },
+  {
+    who: "Instructor",
+    body: "Assign problem sets by level, or pin one policy and baseline for a whole class.",
+    links: [
+      { label: "Browse assignments", href: "/classroom" },
+      { label: "Make a class link in Tailor", href: "/tailor?classroom=1" },
+    ],
+  },
+  {
+    who: "Journalist",
+    body: "Compare proposals side by side, and see which estimates sit furthest from their published scores.",
+    links: [
+      { label: "Compare proposals", href: "/compare" },
+      { label: "Published scores, largest gap first", href: "/explore?bench=published&sort=gap" },
+    ],
+  },
+  {
+    who: "Economist",
+    body: "Read every benchmark row and its gap, or pull the frozen snapshots and the JSON API.",
+    links: [
+      { label: "Open the audit", href: "/audit" },
+      { label: "Data and API", href: "/data" },
+    ],
+  },
+];
 
 export type StartingPoint = { question: string; href: string; answer: string };
 

@@ -323,7 +323,7 @@ _CORPORATE_MARGINAL_SHARE_LEVEL = [
     "Foundation 2024 55.1% and PWBM 2024 64.4%, mean 59.7% - taking the +1pp "
     "share from 80.8% to 59.7%. That is 0.7pp from JCT's own 0.590, which is "
     "part of why the held-out rows land close; the factor is a fitted scalar "
-    "and is labelled calibrated, not sourced. JCT's own implied "
+    "and is labeled calibrated, not sourced. JCT's own implied "
     "marginal share is 52.6% on the April 2018 baseline, 57.1% on May 2022 "
     "and 55.9% on February 2024 - and 66.1% on the COVID-depressed September "
     "2020 one. Those four rows were held out of the calibration; the leftover "
@@ -479,7 +479,7 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "so the corporate runner's own FY2025-2034 window is used. In reported "
         "mode the rate channel is a flat annual, so the model returns the same "
         "figure for either decade - which is the residual this benchmark "
-        "exists to show, not an artefact of the offset.",
+        "exists to show, not an artifact of the offset.",
     ],
     "trump_corporate_15": [
         "The target is a published range rather than a point: PWBM's +$595B "
@@ -555,7 +555,7 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "rather than two separate predictions. A third edition exists and gives "
         "a third figure: CBO 2020 (pub. 56783) Option 1 alternative 1 prices it "
         "at -$884.0B over FY2021-2030.",
-        "Real bracket creep is still not modelled and pushes the other way, so "
+        "Real bracket creep is still not modeled and pushes the other way, so "
         "part of the over-prediction against this target is a term the model is "
         "missing rather than one it added.",
     ],
@@ -626,7 +626,7 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "because its source states a base that is neither SOI column: wages plus "
         "net investment income is not AGI (which also carries proprietors' "
         "income, pensions and IRA distributions, less above-the-line deductions) "
-        "and is not taxable income (which is net of the standard or itemised "
+        "and is not taxable income (which is net of the standard or itemized "
         "deduction and of QBI). On the AGI column it would score -$522.2B, or "
         "68.4%, so leaving it is ALSO the lower number, which is why the decision "
         "is recorded here rather than left implicit. What this row needs is the "
@@ -655,7 +655,7 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "window scored here on FY2025-2034. It is one of the four rule-of-thumb "
         "targets in this tier (planning/lanes/HSB_h2_base_growth.md finding 3), "
         "and whether it is revised, examined-and-left or retired is a target "
-        "decision that belongs to the provenance ledger, not to a modelling "
+        "decision that belongs to the provenance ledger, not to a modeling "
         "lane.",
         "A single ETI (0.25) with the standard 0.5 factor erodes a 3pp surtax at "
         "the very top by 12.5%, and published estimates of a broad-base surtax on "
@@ -711,7 +711,7 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "the rate channel is $303.1B and the death channel $13.0B under this "
         "design's $1M per-donor exclusion. The row read 0.2% before Wave 5 "
         "projected the realizations base, and that agreement was already "
-        "documented as two errors cancelling "
+        "documented as two errors canceling "
         "(planning/lanes/W4_gains_at_death.md section 8.4); one of the two was a "
         "tax-year-2023 base priced unchanged in every year of the window.",
         "The window is worth 14.9 points, not the 'about 17' an early version of "
@@ -773,8 +773,8 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "and the repository's premium distribution has no flexible-spending, health "
         "reimbursement or health-savings-account dimension, so the dollars above the "
         "limit are understated by whatever those contributions add.",
-        "No plan-switching channel. CBO's own text names enrolment in lower-premium "
-        "plans as the dominant behavioural response, which converts excluded premium "
+        "No plan-switching channel. CBO's own text names enrollment in lower-premium "
+        "plans as the dominant behavioral response, which converts excluded premium "
         "into taxable wages; the module carries only a flat 0.2 elasticity. The "
         "option states the direction and publishes no magnitude, so a value for it "
         "would have to be fitted to this row.",
@@ -823,7 +823,7 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "has stated since it was entered. It returns +$414.3B against +$415.4B, "
         "0.3%.",
         "What is left is a 4.5% over-statement of the TOTAL netting against the "
-        "tail the window still clips, and neither term is behavioural. Outlays "
+        "tail the window still clips, and neither term is behavioral. Outlays "
         "across every year the policy touches are $434.1B, which is the "
         "profile's 0.9727 spend-out sum applied to the full $446.3B of "
         "authority; $19.8B of them fall in FY2032 or later, outside even this "
@@ -837,7 +837,7 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "signed on 15 November 2021, inside FY2022, and the record's own "
         "budget_window has read FY2022-2031 since it was entered - which is "
         "what FY2022_TARGET_WINDOW_RULE reads, so the window is not a per-case "
-        "judgement about which eleventh year to drop.",
+        "judgment about which eleventh year to drop.",
         "It needed a WINDOW, not a VINTAGE, and an earlier version of this note "
         "named the wrong blocker. A discretionary SpendingPolicy scores its own "
         "source-stated authority and reads no baseline LEVEL, so the "
@@ -872,7 +872,7 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "the row whose target is CBO's own published option on the very window "
         "being scored, and the growth term alone closes it.",
         "What is left is real bracket creep, which pushes the other way and is not "
-        "modelled: JCT's estimate rises through the window partly because rising "
+        "modeled: JCT's estimate rises through the window partly because rising "
         "income moves into higher rates, and a uniform index cannot reproduce that. "
         "Note also that illustrative_1pp_all scores the SAME reform against a "
         "different published figure, -$960.0B against -$1,185.3B, 23.5% apart; the "
@@ -922,14 +922,14 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "-$20.2B, 3.6 points of error. Applying the year's nominal boundary to a "
         "TY2023 income instead - comparing a 2031 threshold to a 2023 return - "
         "would score this row at 3.6%, and that figure is recorded here because "
-        "it is what two errors cancelling looks like, not because it is available.",
+        "it is what two errors canceling looks like, not because it is available.",
     ],
     "cbo_opt46_agi_surtax_1pp_20k": [
         "The $20,000 single / $40,000 joint threshold is now the option's own, "
         "applied per filing status against an SOI base split the same four ways "
         "(Table 1.2, TY2023). It removed the 46.1M joint returns' $20,000 of "
         "wrongly-taxed income - $839.8B, 9.2% of the base - and the row got WORSE, "
-        "44.7% to 49.8%, because that error was cancelling two larger ones. It is "
+        "44.7% to 49.8%, because that error was canceling two larger ones. It is "
         "kept at the honest number rather than reverted.",
         "The base is now projected from its SOI tax year onto each year being "
         "scored, on the February 2024 vintage's own nominal path (1.3118x on the "
@@ -956,12 +956,12 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "above a fixed nominal floor by a factor f is arithmetically the same as "
         "indexing that floor by f, so the term is a lower bound on the growth of an "
         "unindexed-threshold base and this row stays under for that reason too.",
-        "No behavioural distinction between a broad low-threshold surtax and a "
+        "No behavioral distinction between a broad low-threshold surtax and a "
         "narrow high-income one: both erode by ETI x 0.5.",
     ],
     "cbo_opt46_agi_surtax_2pp_100k": [
         "Same three residuals as the 1pp alternative, and this row is where they are "
-        "visible: its 16.1% before the filing-status split was TWO ERRORS CANCELLING "
+        "visible: its 16.1% before the filing-status split was TWO ERRORS CANCELING "
         "A THIRD. Starting 11.1M joint returns $100,000 below their own floor added "
         "34% of base; a taxable-income base rather than AGI and a decade of no "
         "growth each removed about 22%. Splitting the floors alone therefore takes "
@@ -1038,7 +1038,7 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "*dollar* flow of estates over net worth used as a headcount rate. That "
         "took this row 20.3% -> 35.5% and is a registered regression, because "
         "the count and the LEVEL come from the same PW ratio and only the count "
-        "was authorised to move: spreading an unchanged $196.2B flow over 8.3 "
+        "was authorized to move: spreading an unchanged $196.2B flow over 8.3 "
         "times as many decedents shrinks the gain each one carries, so the "
         "carve-outs and the statutory rate ladder reach less of it. The level is "
         "the other half of the correction and would move this row back: held "
@@ -1118,7 +1118,7 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "from 21% imply marginal bases of $963.2B and $963.0B.",
         "Option 64 carries NO income-and-payroll-tax offset footnote, though "
         "the facing Option 63 does. An earlier version of this note called "
-        "the individual-side interaction 'the largest single unmodelled "
+        "the individual-side interaction 'the largest single unmodeled "
         "channel'; JCT does not apply one here either, so that channel is "
         "refuted as an explanation of this row rather than merely "
         "unmeasured. Two channels that would push the derived score down are "
@@ -1175,7 +1175,7 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "nonresidential investment, and there is no sector split in the "
         "source. `tests/test_corporate_loss_firm_haircut.py` is the gate.",
         "SOI's TY2022 base is inflated by two timing items that reverse - "
-        "section 174 R&D capitalisation, which began that year, and the "
+        "section 174 R&D capitalization, which began that year, and the "
         "bonus-depreciation phase-down - and the memo sizes it: SOI's income "
         "subject to tax averaged 71.8% of NIPA pre-tax corporate profits over "
         "TY2019-2021 and 79.8% in TY2022, so TY2022's base is 11.1% above "
@@ -1193,7 +1193,7 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
     ],
     "cbo_opt37_international_affairs": [
         "Foreign assistance is classified 'grants_and_procurement', a profile fitted "
-        "on defence procurement options this battery does not score. What is left is "
+        "on defense procurement options this battery does not score. What is left is "
         "the gap between that generic profile and this account's own speed.",
     ],
     "cbo_opt38_national_service": [

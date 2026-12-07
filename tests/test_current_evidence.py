@@ -102,6 +102,25 @@ def test_the_pooled_mass_is_the_sum_of_the_class_masses(report) -> None:
     )
 
 
+def test_class_design_counts_and_band_eligibility_agree_with_the_gate(report) -> None:
+    from fiscal_model.validation.credibility import MIN_DISTINCT_DESIGNS, tier1_class_bands
+
+    bands = tier1_class_bands()
+    for slug, block in report["out_of_sample_classes"].items():
+        band = bands[slug]
+        assert block["designs_deficit_reducing"] == band.designs_deficit_reducing
+        assert block["designs_deficit_increasing"] == band.designs_deficit_increasing
+        assert block["distinct_designs"] >= max(
+            block["designs_deficit_reducing"], block["designs_deficit_increasing"]
+        )
+        expected_signs = []
+        if band.designs_deficit_reducing >= MIN_DISTINCT_DESIGNS:
+            expected_signs.append("deficit_reducing")
+        if band.designs_deficit_increasing >= MIN_DISTINCT_DESIGNS:
+            expected_signs.append("deficit_increasing")
+        assert block["band_shown_for"] == expected_signs
+
+
 def test_every_quoted_row_is_in_the_report(report) -> None:
     assert set(report["quoted_rows"]) == set(ce.QUOTED_ROW_IDS)
 

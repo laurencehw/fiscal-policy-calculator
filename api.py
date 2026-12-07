@@ -71,7 +71,12 @@ from fiscal_model.policies import (
     ordinary_income_base_for_preset,
 )
 from fiscal_model.preset_handler import create_policy_from_preset
-from fiscal_model.preset_ids import CUSTOM_POLICY_LABEL, PRESET_ID_BY_LABEL, resolve_preset
+from fiscal_model.preset_ids import (
+    CUSTOM_POLICY_LABEL,
+    PRESET_ID_BY_LABEL,
+    display_name,
+    resolve_preset,
+)
 from fiscal_model.readiness import build_readiness_report
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.trade import TariffPolicy
@@ -468,6 +473,12 @@ class ResultCredibilityModel(BaseModel):
     holdout_status: str
     limitations: list[str] = Field(default_factory=list)
     caption: str
+    band_eligible: bool = False
+    no_band_reason_code: str | None = None
+    withheld_class: str | None = None
+    withheld_class_label: str | None = None
+    withheld_class_rows: int = 0
+    withheld_class_designs: int = 0
 
 
 class ScorePolicyResponse(BaseModel):
@@ -531,6 +542,7 @@ class PresetPolicyInfo(BaseModel):
 
     id: str  # Stable; never changes once shipped. Prefer it to ``name`` in requests.
     name: str
+    display_name: str
     description: str
     cbo_score: float | None = None  # Billions (if available)
     cbo_source: str | None = None
@@ -1506,6 +1518,7 @@ def list_presets():
         preset_info = PresetPolicyInfo(
             id=PRESET_ID_BY_LABEL[preset_name],
             name=preset_name,
+            display_name=display_name(preset_name),
             description=preset_data.get("description", ""),
             cbo_score=cbo_info.get("official_score"),
             cbo_source=cbo_info.get("source"),

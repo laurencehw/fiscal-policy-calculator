@@ -3,8 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Classroom } from "@/components/Classroom";
-import { classroomAssignment, classroomIndex } from "@/lib/data";
+import { classroomAssignment, classroomIndex, manifest } from "@/lib/data";
+import { baselinePhrase } from "@/lib/identity";
 import { pageMeta } from "@/lib/meta";
+import { versionRef } from "@/lib/share";
 
 export const dynamicParams = false;
 
@@ -23,6 +25,11 @@ export default async function AssignmentPage({ params }: { params: Promise<{ id:
   const { id } = await params;
   const assignment = classroomAssignment(id);
   if (!assignment) notFound();
+  const m = manifest();
+  const current = {
+    ref: versionRef(m?.scores_date, m?.scores_fingerprint),
+    baseline: baselinePhrase(m?.baseline_vintages?.[0]),
+  };
   return (
     <>
       <header>
@@ -41,7 +48,7 @@ export default async function AssignmentPage({ params }: { params: Promise<{ id:
         </details>
       </header>
       <Suspense>
-        <Classroom assignment={assignment} />
+        <Classroom assignment={assignment} current={current} />
       </Suspense>
     </>
   );

@@ -7,7 +7,7 @@ import type { LawStatus } from "./types";
 const superseded: LawStatus = { status: "superseded", label: "Superseded by later law", note: "n", pre_2025_law: true, as_of: "2026-11-17" };
 const proposed: LawStatus = { status: "proposed", label: "Proposed — not enacted", note: "n", pre_2025_law: false, as_of: "2026-11-17" };
 
-test("a superseded preset is never labelled with the current baseline", () => {
+test("a superseded preset is never labeled with the current baseline", () => {
   const line = baselineEyebrow("FY2026-2035", "February 2026", superseded);
   assert.match(line, /pre-2025 law/);
   assert.match(line, /not the CBO February 2026 baseline/);

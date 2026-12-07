@@ -7,6 +7,7 @@ internal label "Tier 1").
 
 from __future__ import annotations
 
+from fiscal_model.corporate import CorporateTaxPolicy
 from fiscal_model.estate import create_biden_estate_proposal
 from fiscal_model.policies import PolicyType, TaxPolicy
 from fiscal_model.preset_ids import resolve_preset
@@ -59,6 +60,29 @@ def test_format_band_caption_avoids_tier1_and_out_of_sample():
     assert outside.startswith("No error band:")
     _assert_clean(outside, context="outside_range")
 
+    few_designs = format_band_caption(
+        None,
+        reason=(
+            "the 4 pre-registered corporate rows are 1 distinct reform design, "
+            "and I show a range only when a class has at least 3"
+        ),
+        reason_code="too_few_designs",
+    )
+    assert few_designs.startswith("No error band:")
+    _assert_clean(few_designs, context="too_few_designs")
+
+    untested_sign = format_band_caption(
+        None,
+        reason=(
+            "the 2 pre-registered tax expenditure rows all reduce the deficit; "
+            "no row tests a reform that increases it, so the class's error does "
+            "not carry over to this one"
+        ),
+        reason_code="untested_sign",
+    )
+    assert untested_sign.startswith("No error band:")
+    _assert_clean(untested_sign, context="untested_sign")
+
 
 def test_credibility_for_band_and_no_band_policies_uses_honest_tier_wording():
     banded_policy = TaxPolicy(
@@ -93,3 +117,20 @@ def test_credibility_for_band_and_no_band_policies_uses_honest_tier_wording():
     _assert_clean(own_row.own_row_tier_label, context="own_row.own_row_tier_label")
     _assert_clean(own_row.own_row_caption, context="own_row.own_row_caption")
     _assert_clean(own_row.caption, context="own_row.caption")
+
+    withheld = get_credibility_for_result(
+        point_estimate=-140.0,
+        policy=CorporateTaxPolicy(
+            name="1pp corporate",
+            description="probe",
+            policy_type=PolicyType.CORPORATE_TAX,
+            rate_change=0.01,
+        ),
+    )
+    assert withheld is not None
+    assert withheld.band_eligible is False
+    assert withheld.no_band_reason_code == "too_few_designs"
+    _assert_clean(withheld.caption, context="withheld.caption")
+    _assert_clean(withheld.no_band_reason, context="withheld.no_band_reason")
+    for line in withheld.limitations:
+        _assert_clean(line, context="withheld.limitations")

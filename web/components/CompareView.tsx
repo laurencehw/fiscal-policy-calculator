@@ -11,7 +11,7 @@ import { StaleLink } from "@/components/StaleLink";
 import { citation, versionRef } from "@/lib/share";
 import { siteUrl } from "@/lib/site";
 import { DEFAULT_PAIR, MAX_COMPARE, compareHref, droppedSentences, parseIds } from "@/lib/compare";
-import { shortLabel } from "@/lib/format";
+import { presetDisplayName } from "@/lib/format";
 import { withoutTier } from "@/lib/identity";
 
 export function CompareView({ ids: raw }: { ids: string | string[] | undefined }) {
@@ -19,7 +19,7 @@ export function CompareView({ ids: raw }: { ids: string | string[] | undefined }
   const known = new Set(index.map((info) => info.id));
   const parsed = parseIds(raw, known);
   const options: CompareOption[] = presetsByArea().flatMap((group) =>
-    group.presets.map((info) => ({ id: info.id, name: shortLabel(info.name), area: group.area })),
+    group.presets.map((info) => ({ id: info.id, name: presetDisplayName(info), area: group.area })),
   );
   const cards: CompareCard[] = compareCards(parsed.ids);
   const dropped = droppedSentences(parsed);
@@ -69,7 +69,7 @@ export function CompareView({ ids: raw }: { ids: string | string[] | undefined }
           <Link href={compareHref([...DEFAULT_PAIR])}>
             {nameOf(DEFAULT_PAIR[0])} beside {nameOf(DEFAULT_PAIR[1])}
           </Link>
-          , two figures read off the pre-registered tier.
+          , each with a published score of its own and no constant fitted to it.
         </p>
       )}
     </div>

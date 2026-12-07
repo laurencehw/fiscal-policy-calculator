@@ -1,72 +1,131 @@
-import { EstimateTag } from "@/components/EstimateTag";
+import Link from "next/link";
+import { EstimatesTable, ReasonKey, SuggestEstimateNote } from "@/components/EstimatesTable";
 import { money } from "@/lib/format";
-import { estimateIdentity } from "@/lib/identity";
-import { stripMarks, type HouseStripData } from "@/lib/houses";
+import {
+  estimatesSummary,
+  figureText,
+  plottedRecords,
+  reasonsFor,
+  recordLabel,
+  recordTag,
+  statusNote,
+  stripLayout,
+  type CalculatorLawVintage,
+} from "@/lib/houses";
+import { FIGURE_TIERS, type FigureTierKey } from "@/lib/tiers";
+import type { DivergenceReasonCode, PresetEstimates } from "@/lib/types";
 
-function lead(subject: string, basis: string): string {
-  const rest = basis ? basis.charAt(0).toUpperCase() + basis.slice(1) : "";
-  if (subject && rest) return `${subject}. ${rest}.`;
-  if (subject) return `${subject}.`;
-  return rest ? `${rest}.` : "";
-}
+/** Where this calculator's score sits among published estimates from outside organizations. */
+export function HouseStrip({
+  estimates,
+  modelBillions,
+  budgetWindow,
+  tierKey,
+  lawVintage = "current_law_pl119_21",
+  id,
+}: {
+  estimates: PresetEstimates;
+  modelBillions: number;
+  budgetWindow: string;
+  tierKey: FigureTierKey;
+  lawVintage?: CalculatorLawVintage;
+  id?: string;
+}) {
+  const records = estimates.estimates;
+  if (records.length < 2) return null;
 
-/** Where this score sits among the houses that published one. */
-export function HouseStrip({ strip }: { strip: HouseStripData }) {
-  const { marks, range } = stripMarks(strip);
-  const houses = marks.filter((mark) => mark.kind === "house");
-  const model = marks.find((mark) => mark.kind === "model");
-  const sentence = lead(strip.subject, strip.basis);
+  const plotted = plottedRecords(records);
+  const layout = stripLayout(plotted, modelBillions);
+  const calibratedIds = estimates.calibration?.estimate_ids ?? [];
+  const calc = { window: budgetWindow, lawVintage };
+
+  const presentReasons = new Set<DivergenceReasonCode>();
+  for (const record of records) {
+    for (const reason of reasonsFor(record, calc)) presentReasons.add(reason.code);
+  }
+  const usedReasons = [...presentReasons];
+  const note = statusNote(records);
+
   return (
-    <section className="chart">
+    <section className="chart" id={id}>
       <div className="head">
         <h2>Among other estimates</h2>
-        {strip.window ? <span className="tag">{strip.window}</span> : null}
       </div>
-      {sentence ? <p className="units">{sentence}</p> : null}
+      <p className="units">{estimatesSummary(records)}</p>
       <div
-        className="track"
+        className="estrows"
         role="img"
-        aria-label={
-          strip.range
-            ? `${strip.range.label}. This calculator among the other published estimates`
-            : "This calculator among the other published estimates"
-        }
+        aria-label="This calculator among the published estimates. The table below gives every figure."
       >
-        {range && strip.range ? <span className="rangelabel">{strip.range.label}</span> : null}
-        {range ? <span className="span" style={{ left: `${range.left}%`, width: `${range.width}%` }} /> : null}
-        {marks.map((mark) => (
-          <span
-            key={mark.key}
-            className={mark.kind === "model" ? "model" : mark.fitted || mark.calibrated ? "dot fitted" : "dot"}
-            style={{ left: `${mark.left}%` }}
-            title={`${mark.label} ${money(mark.value)}`}
-          />
-        ))}
+        {layout.rows.map((row) => {
+          const tag = recordTag(row.record, { tierKey, calibratedIds });
+          return (
+            <div className="estrow" key={row.record.estimate_id}>
+              <span className="estname">
+                {recordLabel(row.record)}
+                <span className="estsub">
+                  {row.record.window.label}
+                  {tag ? `, ${tag}` : ""}
+                </span>
+              </span>
+              <span className="esttrack" aria-hidden="true">
+                {layout.zeroLeft !== null ? (
+                  <span className="estzero" style={{ left: `${layout.zeroLeft}%` }} />
+                ) : null}
+                {row.rangeLeft !== undefined && row.rangeWidth !== undefined ? (
+                  <span
+                    className="estspan"
+                    style={{ left: `${row.rangeLeft}%`, width: `${row.rangeWidth}%` }}
+                  />
+                ) : (
+                  <span className="estdot" style={{ left: `${row.left}%` }} />
+                )}
+              </span>
+              <span className="estvalue">{figureText(row.record)}</span>
+            </div>
+          );
+        })}
+        <div className="estrow estcalc">
+          <span className="estname">
+            This calculator
+            {tierKey !== "none" ? (
+              <>
+                {" "}
+                <span className="tag esttier">{FIGURE_TIERS[tierKey].badge}</span>
+              </>
+            ) : null}
+            <span className="estsub">{budgetWindow}</span>
+          </span>
+          <span className="esttrack" aria-hidden="true">
+            {layout.zeroLeft !== null ? (
+              <span className="estzero" style={{ left: `${layout.zeroLeft}%` }}>
+                <span className="estzerolabel">$0</span>
+              </span>
+            ) : null}
+            <span className="estmodel" style={{ left: `${layout.modelLeft}%` }} />
+          </span>
+          <span className="estvalue">{money(modelBillions)}</span>
+        </div>
       </div>
-      <ul className="houselist">
-        {houses.map((mark) => (
-          <li key={mark.key}>
-            <span className={mark.fitted || mark.calibrated ? "swatch fitted" : "swatch"} />
-            <EstimateTag
-              short
-              identity={estimateIdentity({ cbo_source: mark.label, budget_window: strip.window, credibility: null }, "published")}
-            />
-            {mark.fitted ? " (fitted target)" : mark.calibrated ? " (calibrated to)" : ""}: {money(mark.value)}
-          </li>
-        ))}
-        {model ? (
-          <li>
-            <span className="swatch model" />
-            This calculator: {money(model.value)}
-          </li>
-        ) : null}
-        {strip.range && houses.length === 0 ? (
-          <li>
-            {strip.range.label}: {money(strip.range.low_billions)} to {money(strip.range.high_billions)}
-          </li>
-        ) : null}
-      </ul>
-      {strip.caveat ? <p className="note">{strip.caveat}</p> : null}
+      <p className="note">
+        Each row comes from that organization&apos;s most recent publication on file, with the window it covers.
+        Negative reduces the deficit; positive adds to it. Earlier editions are in the table.
+      </p>
+      {estimates.calibration ? <p className="note">{estimates.calibration.note}</p> : null}
+      <div className="tablewrap">
+        <EstimatesTable
+          estimates={estimates}
+          budgetWindow={budgetWindow}
+          tierKey={tierKey}
+          lawVintage={lawVintage}
+        />
+      </div>
+      <ReasonKey codes={usedReasons} />
+      {note ? <p className="note">{note}</p> : null}
+      <p className="note estall">
+        <Link href="/estimates">All published estimates</Link>
+      </p>
+      <SuggestEstimateNote />
     </section>
   );
 }

@@ -1,0 +1,85 @@
+{
+  "schema": "fiscal-policy-calculator/errata/v1",
+  "entries": [
+    {
+      "id": "ERR-2026-004",
+      "date_logged": "2026-11-23",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/tracker"
+      ],
+      "affected_presets": [],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Automated readings in the bill tracker displayed misread totals, including H.R. 227 at -$14,184.8B after reading a clergy opt-in as a nationwide payroll tax hike. I added plausibility checks that withhold readings failing rate, scale or dollar-unit rules from the public list.",
+      "reported_by": "outside review",
+      "reference": "bill_tracker/plausibility.py",
+      "support": {
+        "path": "bill_tracker/plausibility.py",
+        "quote": "On 23 Nov 2026 the live list showed H.R. 227"
+      }
+    },
+    {
+      "id": "ERR-2026-003",
+      "date_logged": "2026-09-11",
+      "severity": "provenance",
+      "affected_surfaces": [
+        "/audit"
+      ],
+      "affected_presets": [
+        "drug-negotiation-expand",
+        "drug-reference-pricing"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Two drug-pricing targets (-$500B for expanded negotiation and -$100B for reference pricing) turned out not to be published budget scores of those policies. I withdrew both. They leave the average of the unfitted reconstruction tier, and the rows stay on the audit record with their withdrawn targets.",
+      "reported_by": "self-audit",
+      "reference": "https://github.com/laurencehw/fiscal-policy-calculator/pull/160",
+      "support": {
+        "path": "fiscal_model/validation/target_revisions.py",
+        "quote": "withdraws the two pharma targets H9 searched and recommended"
+      }
+    },
+    {
+      "id": "ERR-2026-002",
+      "date_logged": "2026-09-11",
+      "severity": "provenance",
+      "affected_surfaces": [
+        "/audit"
+      ],
+      "affected_presets": [
+        "medicare-surcharge-2pp"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Five pre-registered benchmark targets could not be traced to a published document. I moved the 1pp all-brackets row onto CBO publication 58164 (-$1,081.3B) and withdrew the other four, each with the search for its source recorded.",
+      "reported_by": "self-audit",
+      "reference": "https://github.com/laurencehw/fiscal-policy-calculator/pull/162",
+      "support": {
+        "path": "fiscal_model/validation/preregistered.py",
+        "quote": "A Tier 1 row is withdrawn if and only if its target cannot be traced"
+      }
+    },
+    {
+      "id": "ERR-2026-001",
+      "date_logged": "2026-09-02",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/audit"
+      ],
+      "affected_presets": [
+        "amt-extend-tcja-relief",
+        "insulin-cap-universal"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Two comparison targets disagreed with their source documents. The TCJA AMT extension was carried at $450B where CRS R48286's table of CBO's estimates gives $1,357.1B over FY2025-2034, and the universal insulin cap was carried as a $15B saving where CBO publication 57957 gives an $11.4B cost. I moved both targets onto the documents, with no model constant retuned.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/PROVENANCE_amt_insulin.md",
+      "support": {
+        "path": "planning/lanes/PROVENANCE_amt_insulin.md",
+        "quote": "because the benchmark it was scored against pointed the opposite way."
+      }
+    }
+  ]
+}

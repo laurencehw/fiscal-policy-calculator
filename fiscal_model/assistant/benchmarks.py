@@ -258,7 +258,7 @@ def build_capability_gate(
             )
         else:
             payload["capability_note"] = (
-                "Scored through a calibrated module; no parameterised official "
+                "Scored through a calibrated module; no parameterized official "
                 "benchmark was available for a side-by-side anchor."
             )
         return payload
@@ -295,7 +295,7 @@ def build_capability_gate(
             f"factor of {DIVERGENCE_LIMIT:.0f}. Answer from the anchors."
         )
     payload["capability_note"] = (
-        "This parameterisation has no validated score of its own. Answer with "
+        "This parameterization has no validated score of its own. Answer with "
         "the benchmark-anchored estimate, name the official anchor(s) and the "
         "arithmetic used, and mention the raw engine figure only as an "
         "uncalibrated model estimate."

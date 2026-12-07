@@ -1,0 +1,125 @@
+# Published fiscal estimates for preset tariff-reciprocal (reciprocal tariffs).
+# Figures are as published, in billions of nominal dollars; positive adds to the deficit.
+# All three figures come from one table in a CRFB post that sets its own score beside
+# two other organizations' scores. The repository records that table row, not the
+# other two organizations' own documents, so those two records say "as tabulated".
+
+preset_id: tariff-reciprocal
+estimates:
+  - estimate_id: tariff-reciprocal__crfb_2025_04
+    estimator: crfb
+    estimator_label: "Committee for a Responsible Federal Budget"
+    publisher_label: null
+    document_title: "Committee for a Responsible Federal Budget, 'How Much Will Trump's New Tariffs Raise?'"
+    published_date: "2025-04"
+    window:
+      label: FY2025-2034
+      start_year: 2025
+      end_year: 2034
+      fiscal_years: true
+    baseline_vintage: null
+    law_vintage: pre_pl119_21
+    scoring_basis: conventional
+    deficit_effect_billions: -1800.0
+    deficit_range_billions: null
+    signed_convention: positive_increases_deficit
+    includes_debt_service: null
+    policy_step: null
+    scope: null
+    scope_notes: "The Committee for a Responsible Federal Budget's own conventional score, printed in trillions to one decimal."
+    is_scorecard_target: false
+    divergence_reasons: []
+    provenance:
+      url: "https://www.crfb.org/blogs/how-much-will-trumps-new-tariffs-raise"
+      archive_url: null
+      page_or_table: "'Ten-Year Scores of Trump's Tariffs, If Made Permanent', fiscal years 2025-2034; the post's only table"
+      verbatim_figure_text: null
+      verification_status: carried_over
+      verified_at: null
+      verified_by: null
+      carried_from:
+        file: fiscal_model/validation/target_revisions.py
+        match:
+          policy_id: "reciprocal_tariffs"
+          bound: "low"
+      repository_verified: null
+      supersedes: null
+
+  - estimate_id: tariff-reciprocal__tax_foundation_2025_04
+    estimator: tax_foundation
+    estimator_label: "Tax Foundation"
+    publisher_label: "Committee for a Responsible Federal Budget"
+    document_title: "Committee for a Responsible Federal Budget, 'How Much Will Trump's New Tariffs Raise?'"
+    published_date: "2025-04"
+    window:
+      label: FY2025-2034
+      start_year: 2025
+      end_year: 2034
+      fiscal_years: true
+    baseline_vintage: null
+    law_vintage: pre_pl119_21
+    scoring_basis: conventional
+    deficit_effect_billions: -1500.0
+    deficit_range_billions: null
+    signed_convention: positive_increases_deficit
+    includes_debt_service: null
+    policy_step: null
+    scope: null
+    scope_notes: "As tabulated by the Committee for a Responsible Federal Budget, in trillions to one decimal. Not read from this organization's own publication."
+    is_scorecard_target: true
+    divergence_reasons: []
+    provenance:
+      url: "https://www.crfb.org/blogs/how-much-will-trumps-new-tariffs-raise"
+      archive_url: null
+      page_or_table: "'Ten-Year Scores of Trump's Tariffs, If Made Permanent', fiscal years 2025-2034; the post's only table"
+      verbatim_figure_text: null
+      verification_status: carried_over
+      verified_at: null
+      verified_by: null
+      carried_from:
+        file: fiscal_model/validation/target_revisions.py
+        match:
+          policy_id: "reciprocal_tariffs"
+          bound: "tabulated"
+          source_row_text: "$1.5 trillion (Tax Foundation)"
+      repository_verified: null
+      supersedes: null
+
+  - estimate_id: tariff-reciprocal__yale_budget_lab_2025_04
+    estimator: yale_budget_lab
+    estimator_label: "Budget Lab at Yale"
+    publisher_label: "Committee for a Responsible Federal Budget"
+    document_title: "Committee for a Responsible Federal Budget, 'How Much Will Trump's New Tariffs Raise?'"
+    published_date: "2025-04"
+    window:
+      label: FY2025-2034
+      start_year: 2025
+      end_year: 2034
+      fiscal_years: true
+    baseline_vintage: null
+    law_vintage: pre_pl119_21
+    scoring_basis: conventional
+    deficit_effect_billions: -1400.0
+    deficit_range_billions: null
+    signed_convention: positive_increases_deficit
+    includes_debt_service: null
+    policy_step: null
+    scope: null
+    scope_notes: "As tabulated by the Committee for a Responsible Federal Budget, in trillions to one decimal. Not read from this organization's own publication."
+    is_scorecard_target: false
+    divergence_reasons: []
+    provenance:
+      url: "https://www.crfb.org/blogs/how-much-will-trumps-new-tariffs-raise"
+      archive_url: null
+      page_or_table: "'Ten-Year Scores of Trump's Tariffs, If Made Permanent', fiscal years 2025-2034; the post's only table"
+      verbatim_figure_text: null
+      verification_status: carried_over
+      verified_at: null
+      verified_by: null
+      carried_from:
+        file: fiscal_model/validation/target_revisions.py
+        match:
+          policy_id: "reciprocal_tariffs"
+          bound: "high"
+      repository_verified: null
+      supersedes: null

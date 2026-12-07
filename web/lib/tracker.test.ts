@@ -53,6 +53,7 @@ test("no page, component or lib file mentions experimental readings, withheld fi
     if (path.resolve(file) === self) continue;
     const source = fs.readFileSync(file, "utf8");
     const rel = path.relative(webDir, file);
-    assert.doesNotMatch(source, /\b(experimental|withheld)\b|mapping confidence/i, rel);
+    // "withheld" on its own is the band gate's word for a class band it does not show, so only the tracker phrases are barred.
+    assert.doesNotMatch(source, /\bexperimental\b|mapping confidence|withheld (figure|reading|score|estimate)s?/i, rel);
   }
 });

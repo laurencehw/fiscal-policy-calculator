@@ -27,6 +27,8 @@ const ENDPOINTS: { path: string; returns: string }[] = [
   { path: "/build", returns: "Build's list prices." },
   { path: "/validation", returns: "The validation tiers Methods quotes, by policy class." },
   { path: "/validation/rows", returns: "Every benchmark row with its tier, plus the sealed check rows when present." },
+  { path: "/parameters", returns: "The elasticities, multipliers, shares and rates the calculator runs on." },
+  { path: "/errata", returns: "Permanent record of verified corrections and errata, newest first." },
   { path: "/snapshots", returns: "Every frozen snapshot, oldest first, with its sha256." },
   { path: "/snapshots/{ref}", returns: "One snapshot in full. ref is a snapshot id, a scores date, or latest." },
 ];
@@ -40,7 +42,7 @@ export default function DataPage() {
   return (
     <>
       <header>
-        <span className="eyebrow">Data</span>
+        <span className="eyebrow">Audit &amp; Data</span>
         <h1>Data and citation</h1>
         <p className="lede">
           Every scored figure on the site can be downloaded as JSON, cited, and fetched again later exactly as it was on
@@ -113,7 +115,8 @@ export default function DataPage() {
           The API is read-only and needs no key. It serves the snapshots and nothing else, so the current figures are
           simply the newest snapshot. Every response opens with the snapshot id, the scores date, the sign convention and
           a link back to this page. Figures are billions of nominal dollars over the budget window, and a positive figure
-          adds to the deficit.
+          adds to the deficit. <code>display_name</code> is the clean label, and <code>name</code> is kept for
+          compatibility and will be removed in a later API version.
         </p>
         <div className="tablewrap">
           <table className="sheet words">

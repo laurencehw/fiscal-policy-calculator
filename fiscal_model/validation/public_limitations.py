@@ -257,7 +257,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     "step-up-basis-eliminate": (
         "Gains at death are estimated from the wealth of people who die and the "
-        "share of that wealth that is unrealised gains; the exclusions for "
+        "share of that wealth that is unrealized gains; the exclusions for "
         "spouses, charities, homes and family businesses are applied to that "
         "estimate.",
         "The reference figure is a round number attributed to the Biden "
@@ -269,13 +269,13 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "Penn Wharton's published figure repeals a permanent $10,000 cap. Under "
         "current law the cap is $40,000 until 2029, so this page's figure, "
         "which repeals current law's cap, is smaller.",
-        "New itemisers who return once the cap is lifted are not observed in "
+        "New itemizers who return once the cap is lifted are not observed in "
         "the IRS data from the $10,000-cap years, so the response is "
         "understated.",
     ),
     "salt-cap-40k-permanent": (
         _NO_ROW,
-        "Households that start itemising under a $40,000 cap are not observed in "
+        "Households that start itemizing under a $40,000 cap are not observed in "
         "IRS data from the $10,000-cap years, so the cost is likely understated.",
     ),
     "cap-employer-health-exclusion": (
@@ -288,7 +288,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     "charitable-deduction-cap": (
         "The reference figure is a secondhand number. Treasury's published "
-        "28% limit applies to all itemised deductions, not charitable gifts "
+        "28% limit applies to all itemized deductions, not charitable gifts "
         "alone, so it is not a score of this policy.",
         "Giving responds to the cap through one price elasticity (0.5, from "
         "CRS).",

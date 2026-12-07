@@ -3,8 +3,18 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { auditHashTarget, benchSources, tierCards } from "./audit";
+import {
+  MIN_DISTINCT_DESIGNS,
+  auditHashTarget,
+  benchSources,
+  byClassTable,
+  dollarGap,
+  dollarGapText,
+  rangeShownLabel,
+  tierCards,
+} from "./audit";
 import { evidence, scorecardEntries, sealedBattery } from "./data";
+import type { ClassEvidenceSummary } from "./types";
 
 function stripComments(source: string): string {
   return source
@@ -115,6 +125,51 @@ test("auditHashTarget redirects only #sealed and #bench-<id>", () => {
   assert.equal(auditHashTarget(""), null);
 });
 
+test("byClassTable shows design and range columns only when distinct_designs is present", () => {
+  const legacy: Record<string, ClassEvidenceSummary> = {
+    ordinary_rate_change: { label: "ordinary rate change", n: 11, mean_abs_error: 9.0, median_abs_error: 7.3, within_15pct: 8 },
+    payroll: { label: "payroll", n: 8, mean_abs_error: 18.6, median_abs_error: 16.4, within_15pct: 4 },
+  };
+  const legacyTable = byClassTable(legacy);
+  assert.equal(legacyTable.showDesignColumns, false);
+  assert.equal(legacyTable.ruleSentence, null);
+  assert.equal(legacyTable.rows[0].distinct_designs, undefined);
+  assert.equal(legacyTable.rows[0].range_shown, undefined);
+
+  const fresh: Record<string, ClassEvidenceSummary> = {
+    ordinary_rate_change: {
+      ...legacy.ordinary_rate_change,
+      distinct_designs: 4,
+      designs_deficit_reducing: 4,
+      designs_deficit_increasing: 0,
+      band_shown_for: ["deficit_reducing"],
+    },
+    payroll: {
+      ...legacy.payroll,
+      distinct_designs: 2,
+      designs_deficit_reducing: 2,
+      designs_deficit_increasing: 0,
+      band_shown_for: [],
+    },
+  };
+  const freshTable = byClassTable(fresh);
+  assert.equal(freshTable.showDesignColumns, true);
+  assert.ok(freshTable.ruleSentence && freshTable.ruleSentence.includes(`${MIN_DISTINCT_DESIGNS} distinct reform designs`));
+  assert.equal(freshTable.rows[0].distinct_designs, 4);
+  assert.equal(freshTable.rows[0].range_shown, "Yes, for deficit-reducing reforms");
+  assert.equal(freshTable.rows[1].distinct_designs, 2);
+  assert.equal(freshTable.rows[1].range_shown, "No");
+  assert.equal(rangeShownLabel(["deficit_increasing"]), "Yes, for deficit-increasing reforms");
+  assert.equal(rangeShownLabel([]), "No");
+
+  // Works against both committed site_data (no distinct_designs) and freshly exported site_data.
+  const live = evidence().out_of_sample_classes;
+  const hasDesigns = Object.values(live).every((c) => typeof c.distinct_designs === "number");
+  const liveTable = byClassTable(live);
+  assert.equal(liveTable.showDesignColumns, hasDesigns);
+  assert.equal(liveTable.rows.length, Object.keys(live).length);
+});
+
 test("copy guard: audit sources hardcode no data percentages and no site page uses forbidden accuracy claims", () => {
   const webDir = fileURLToPath(new URL("..", import.meta.url));
   const auditPage = path.join(webDir, "app", "audit", "page.tsx");
@@ -154,6 +209,28 @@ test("copy guard: audit sources hardcode no data percentages and no site page us
           assert.match(sentence, /\bnot (?:a )?(?:[a-z-]+\s+)?confidence interval/i, `${rel}: "${sentence.trim()}"`);
         }
       }
+    }
+  }
+});
+
+test("dollarGap is the unsigned distance between the calculator's figure and the published one", () => {
+  assert.equal(dollarGap(-333.7, -650), 316.3);
+  assert.equal(dollarGap(7, 11.4), 4.4);
+  assert.equal(dollarGap(-61.2, 56.5), 117.7);
+  assert.equal(dollarGap(undefined, -650), null);
+  assert.equal(dollarGap(-650, null), null);
+  assert.equal(dollarGapText(-333.7, -650), "$316.3B");
+  assert.equal(dollarGapText(-1500, 1500.04), "$3,000.0B");
+  assert.equal(dollarGapText(undefined, -650), "");
+});
+
+test("every scored row in the committed export has a dollar gap consistent with its percentage gap", () => {
+  for (const entry of scorecardEntries()) {
+    const gap = dollarGap(entry.model_10yr_billions, entry.official_10yr_billions);
+    assert.ok(gap !== null, entry.policy_id);
+    if (entry.official_10yr_billions !== 0) {
+      const pct = (gap / Math.abs(entry.official_10yr_billions)) * 100;
+      assert.ok(Math.abs(pct - entry.abs_percent_difference) < 0.05, `${entry.policy_id}: ${pct} vs ${entry.abs_percent_difference}`);
     }
   }
 });

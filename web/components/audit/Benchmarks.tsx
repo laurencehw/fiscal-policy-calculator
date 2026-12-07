@@ -1,4 +1,4 @@
-import { TIER_NAME, TIER_NOTE } from "@/lib/audit";
+import { TIER_NAME, TIER_NOTE, dollarGapText } from "@/lib/audit";
 import type { Tier } from "@/lib/data";
 import { money } from "@/lib/format";
 import type { ScorecardEntry } from "@/lib/types";
@@ -22,6 +22,7 @@ export function Benchmarks({ tier, rows }: { tier: Tier; rows: ScorecardEntry[] 
               <th scope="col">{tier === "fitted" ? "Target" : "Published"}</th>
               <th scope="col">Calculator</th>
               <th scope="col">Gap</th>
+              <th scope="col">Gap in dollars</th>
             </tr>
           </thead>
           <tbody>
@@ -46,6 +47,7 @@ export function Benchmarks({ tier, rows }: { tier: Tier; rows: ScorecardEntry[] 
                 </td>
                 <td>{money(e.model_10yr_billions)}</td>
                 <td>{e.abs_percent_difference.toFixed(1)}%</td>
+                <td>{dollarGapText(e.model_10yr_billions, e.official_10yr_billions)}</td>
               </tr>
             ))}
           </tbody>

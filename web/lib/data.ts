@@ -5,13 +5,12 @@ import fs from "node:fs";
 import path from "node:path";
 import type { PackageJoint } from "./packageJoint";
 import type { ClassroomAssignment, ClassroomIndexRow } from "./classroom";
-import type { HouseStripData } from "./houses";
 import type { SSData } from "./socialSecurity";
 import type { BaselineFile } from "./baseline";
 import type { ChangesFile } from "./changes";
 import { INDEX_NOTE, orderSnapshots, type Snapshot, type SnapshotIndex, type SnapshotIndexEntry } from "./research";
 import { ARCHIVED_AREA, isArchived } from "./lawStatus";
-import type { BuildRow, Evidence, Manifest, ScorecardEntry, SealedBattery, PresetFile, PresetInfo, ResultViews, ScoreResult, StatesData, TrackerIndex, TrackerRow, ValuesArchetype, YearlyEffect } from "./types";
+import type { BuildRow, ErrataEntry, ErrataFile, EstimatesFile, Evidence, Manifest, Parameter, ParametersFile, PresetEstimates, ScorecardEntry, SealedBattery, PresetFile, PresetInfo, ResultViews, ScoreResult, StatesData, TrackerIndex, TrackerRow, ValuesArchetype, YearlyEffect } from "./types";
 
 export const DATA_DIR = path.join(process.cwd(), "..", "site_data");
 
@@ -113,16 +112,39 @@ export function evidence(): Evidence {
   return read<Evidence>("validation", "evidence.json");
 }
 
+export function parameters(): Parameter[] {
+  return read<ParametersFile>("parameters.json").parameters;
+}
+
+/** Permanent corrections and errata record. Empty when the file is absent. */
+export function errata(): ErrataEntry[] {
+  const file = path.join(DATA_DIR, "errata.json");
+  if (!fs.existsSync(file)) return [];
+  return read<ErrataFile>("errata.json").entries;
+}
+
 /** The sealed battery, or null before the first export that writes it. */
 export function sealedBattery(): SealedBattery | null {
   const file = path.join(DATA_DIR, "validation", "sealed.json");
   return fs.existsSync(file) ? read<SealedBattery>("validation", "sealed.json") : null;
 }
 
-export function houseStrip(id: string): HouseStripData | null {
+/** The full published-estimates ledger (site_data/estimates.json), or null when absent. */
+export function estimatesFile(): EstimatesFile | null {
+  const file = path.join(DATA_DIR, "estimates.json");
+  if (!fs.existsSync(file)) return null;
+  return read<EstimatesFile>("estimates.json");
+}
+
+/** Published estimates from other organizations for one preset, or null when none are on file. */
+export function publishedEstimates(id: string): PresetEstimates | null {
   if (!/^[a-z0-9-]+$/.test(id)) return null;
-  const all = read<Record<string, HouseStripData>>("ranges.json");
-  return all[id] ?? null;
+  return estimatesFile()?.presets[id] ?? null;
+}
+
+/** Closed list of divergence reason codes exported in site_data/estimates.json, or empty when absent. */
+export function estimateReasonCodes(): { code: string; label: string }[] {
+  return estimatesFile()?.reason_codes ?? [];
 }
 
 export function baseline(): BaselineFile {

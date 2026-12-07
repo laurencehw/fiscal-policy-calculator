@@ -15,5 +15,9 @@ export function siteUrl(): string {
   return (configured || FALLBACK_SITE_URL).replace(/\/+$/, "");
 }
 
-export const SITE_DESCRIPTION =
-  "Ten-year budget estimates for U.S. tax and spending proposals, each shown beside the published score it is checked against.";
+export const POSITIONING_ONE_SENTENCE =
+  "An open, benchmark-audited workbench for U.S. budget scoring: the arithmetic behind each ten-year estimate, beside the published scores it is checked against.";
+
+export const HOME_HEADLINE = "Transparent budget scoring, checked against published estimates";
+
+export const SITE_DESCRIPTION = POSITIONING_ONE_SENTENCE;

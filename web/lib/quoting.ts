@@ -1,0 +1,108 @@
+// Quoting guidance for a scored proposal: one sentence a reader can paste,
+// and a short list of guardrails built solely from the proposal's own fields.
+import { money } from "./format";
+import { PRE_2025_BASELINE } from "./identity";
+import { normalizeWindow } from "./scoreparts";
+import type { FigureTierKey } from "./tiers";
+
+export type QuotePublished = {
+  source: string;
+  billions: number;
+  window: string | null;
+};
+
+export type QuoteGuide = {
+  sentence: string;
+  donts: string[];
+};
+
+const PRE_2025_LAW_PHRASE = "the tax law in force before July 2025";
+
+function unsignedMoney(billions: number): string {
+  return money(billions).replace(/^[+-]/, "");
+}
+
+function possessive(source: string): string {
+  const clean = source.trim();
+  return /s$/i.test(clean) ? `${clean}'` : `${clean}'s`;
+}
+
+function cleanWindow(window: string | null): string | null {
+  const clean = window?.trim().replace(/[\u2013\u2014]/g, "-") ?? "";
+  return clean || null;
+}
+
+export function quoteGuide(args: {
+  name: string;
+  modelBillions: number;
+  budgetWindow: string;
+  baseline: string;
+  tierKey: FigureTierKey;
+  published: QuotePublished | null;
+  pre2025Law: boolean;
+  url: string;
+}): QuoteGuide {
+  const base = args.baseline.trim();
+  const baselinePart = !args.pre2025Law && base && base !== PRE_2025_BASELINE ? `, on the ${base}` : "";
+  const windowText = args.budgetWindow.trim().replace(/[\u2013\u2014]/g, "-");
+  const openerStart = args.pre2025Law
+    ? `Measured against ${PRE_2025_LAW_PHRASE}, the Fiscal Policy Calculator estimates that the proposal "${args.name}"`
+    : `The Fiscal Policy Calculator estimates that the proposal "${args.name}"`;
+
+  let opening: string;
+  if (args.modelBillions < 0) {
+    opening = `${openerStart} would reduce federal deficits by ${unsignedMoney(args.modelBillions)} over ${windowText}${baselinePart}.`;
+  } else if (args.modelBillions > 0) {
+    opening = `${openerStart} would add ${unsignedMoney(args.modelBillions)} to federal deficits over ${windowText}${baselinePart}.`;
+  } else {
+    opening = `${openerStart} would not change federal deficits over ${windowText}${baselinePart}.`;
+  }
+
+  const parts: string[] = [opening];
+  const pubWindow = args.published ? cleanWindow(args.published.window) : null;
+
+  if (args.published !== null) {
+    const sourcePos = possessive(args.published.source);
+    const signedFigure = money(args.published.billions);
+    const windowPart = pubWindow ? ` over ${pubWindow}` : "";
+    if (args.tierKey === "fitted") {
+      parts.push(
+        `This part of the calculator is calibrated to ${sourcePos} published score of ${signedFigure}${windowPart}, so quote that score as the estimate.`,
+      );
+    } else {
+      parts.push(`${sourcePos} published score is ${signedFigure}${windowPart}.`);
+    }
+    parts.push("Negative figures reduce the deficit and positive figures add to it.");
+  } else {
+    parts.push("No published score is on file for this exact proposal.");
+  }
+
+  parts.push(`Source: ${args.url}`);
+
+  const donts: string[] = [
+    "Do not call this an official score. It does not come from CBO, JCT or the Treasury.",
+  ];
+  if (args.tierKey === "fitted") {
+    donts.push("Do not cite the close match as a test of the calculator. It follows from the calibration.");
+  }
+  if (args.pre2025Law) {
+    donts.push(
+      `Do not quote this as the cost of enacting the proposal today. It is measured against ${PRE_2025_LAW_PHRASE}.`,
+    );
+  }
+  if (
+    args.published !== null &&
+    pubWindow !== null &&
+    normalizeWindow(pubWindow) !== normalizeWindow(windowText)
+  ) {
+    donts.push("Do not quote the gap between the two figures without saying they cover different ten-year windows.");
+  }
+  if (args.published === null) {
+    donts.push("Do not describe this figure as checked against a published score. None is on file.");
+  }
+  donts.push(
+    "This is a conventional score, which leaves out the proposal's effect on the size of the economy. Do not set it beside a dynamic score without saying so.",
+  );
+
+  return { sentence: parts.join(" "), donts };
+}

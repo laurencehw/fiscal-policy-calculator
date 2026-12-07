@@ -6,7 +6,7 @@ import { StaleLink } from "@/components/StaleLink";
 import { manifest, preset, presets } from "@/lib/data";
 import { TAILOR_SHAPES } from "@/lib/adjust";
 import { estimateIdentity } from "@/lib/identity";
-import { shortLabel } from "@/lib/format";
+import { presetDisplayName } from "@/lib/format";
 import type { PresetMatch } from "@/components/Tailor";
 import { pageMeta } from "@/lib/meta";
 
@@ -28,7 +28,7 @@ export default function TailorPage() {
     const c = file.conventional;
     matches[id] = {
       id,
-      name: shortLabel(info.name),
+      name: presetDisplayName(info),
       tenYear: c.ten_year_deficit_impact,
       credibility: c.credibility,
       published:

@@ -145,7 +145,7 @@ _LIMITATIONS: dict[str, list[str]] = {
         "119-21 sets $2,200 and indexes it, which the fixed annual cannot track.",
     ],
     "pl119_21_qbi_199a": [
-        "Section 199A is modelled as one aggregate annual cost growing at 4%/yr, "
+        "Section 199A is modeled as one aggregate annual cost growing at 4%/yr, "
         "with no pass-through income distribution and no phase-in thresholds.",
     ],
     "pl119_21_estate_gift_exemption": [

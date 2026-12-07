@@ -73,8 +73,8 @@ export function EconomicEffects({ econ }: { econ: Economic }) {
                 <td>{year}</td>
                 <td>{signed(econ.gdp_level_pct[i], 3)}%</td>
                 <td>{signed(econ.employment_millions[i] * 1000, 0)}K</td>
-                <td>{signed(econ.unemployment_rate_ppts[i], 2)} pt</td>
-                <td>{signed(econ.long_rate_ppts[i], 2)} pt</td>
+                <td>{signed(econ.unemployment_rate_ppts[i], 2)} pp</td>
+                <td>{signed(econ.long_rate_ppts[i], 2)} pp</td>
                 <td>{money(-econ.revenue_feedback_by_year[i])}</td>
                 <td>{money(econ.debt_service_by_year[i])}</td>
               </tr>

@@ -549,3 +549,20 @@ def test_the_export_keeps_existing_snapshots(tmp_path: Path):
     assert len(list((tmp_path / "snapshots").glob("*.json"))) == 2
     assert snap_path.read_bytes() == first_bytes
     assert old.read_text(encoding="utf-8") == text
+
+
+def test_estimates_export_carries_calibration_for_corporate_presets(exported: Path):
+    data = _read(exported / "estimates.json")
+    for preset_id in ("corporate-28pct", "corporate-15pct"):
+        calibration = data["presets"][preset_id].get("calibration")
+        assert calibration is not None, preset_id
+        assert calibration["estimators"] == ["pwbm", "tax_foundation"]
+        assert isinstance(calibration["note"], str) and calibration["note"].strip()
+    # The tag belongs to the two scores the channel was calibrated to, not to
+    # every figure those two organizations ever published.
+    assert data["presets"]["corporate-28pct"]["calibration"]["estimate_ids"] == [
+        "corporate-28pct__pwbm_2024_05_fy2025_2034",
+        "corporate-28pct__tax_foundation_2024_06_fy2025_2034",
+    ]
+    assert data["presets"]["corporate-15pct"]["calibration"]["estimate_ids"] == []
+    assert "calibration" not in data["presets"]["tcja-full-extension"]

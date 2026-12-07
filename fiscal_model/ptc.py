@@ -626,7 +626,7 @@ def subsidized_enrollment_by_year(
     }
     if len(rows) < 2:
         raise KeyError(
-            f"No marketplace enrolment transcribed for vintage {vintage!r}; "
+            f"No marketplace enrollment transcribed for vintage {vintage!r}; "
             f"{PTC_ENROLLMENT_PATH.name} carries "
             f"{sorted({row['vintage'] for row in _load_ptc_enrollment()})}"
         )

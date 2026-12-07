@@ -7,26 +7,45 @@ import { HomeSwap } from "@/components/HomeSwap";
 import { presets } from "@/lib/data";
 import { compareHref } from "@/lib/compare";
 import { compareCards } from "@/lib/compareData";
-import { HOME_TIER_NOTE, homeCandidates, homeRowLine, homeSectionParagraphs, STARTING_POINTS, trustStrip, workedRows } from "@/lib/home";
+import {
+  AUDIENCE_DOORS,
+  homeCandidates,
+  homeKicker,
+  homeRowLine,
+  homeSectionParagraphs,
+  homeTierNote,
+  STARTING_POINTS,
+  trustStrip,
+  workedRows,
+} from "@/lib/home";
+import { HOME_HEADLINE } from "@/lib/site";
+import { FIGURE_TIERS } from "@/lib/tiers";
 
 export function HomeView({ pair }: { pair: [string, string] }) {
   const rows = workedRows();
+  const proposalCount = presets().length;
   const candidates = homeCandidates();
+  const swapOptions = candidates.map((c) => ({
+    id: c.id,
+    label: `${c.name} (${FIGURE_TIERS[c.tier].badge})`,
+  }));
   const trust = trustStrip();
   return (
     <>
-      <header>
-        <h1>What would a policy do to the deficit?</h1>
+      <header className="homeheader">
+        <span className="eyebrow">{homeKicker()}</span>
+        <h1>{HOME_HEADLINE}</h1>
         <p className="lede">
-          Pick one of {presets().length} U.S. tax and spending proposals and see how much it would add to or cut from
-          the federal deficit over the next ten years. Where an official estimate exists, it sits beside the
-          calculator&apos;s, so you can see how close they are.
+          Pick one of {proposalCount} U.S. tax and spending proposals and see what it would add to or cut from the
+          federal deficit over ten years. Each one shows its working year by year and sits beside the published score
+          where one exists, so you can see how close they are.
         </p>
         <nav className="actions homehero" aria-label="Start here">
           <Link href="/explore" className="button primary">
-            Pick a proposal
+            Explore {proposalCount} proposals
           </Link>
           <Link href="/build">Build a package</Link>
+          <Link href="/tailor">Score your own rate change</Link>
         </nav>
       </header>
 
@@ -36,14 +55,15 @@ export function HomeView({ pair }: { pair: [string, string] }) {
             <span>Two proposals side by side.</span>
             <details className="whytip">
               <summary>Why these two?</summary>
-              <p>{HOME_TIER_NOTE}</p>
+              <p>{homeTierNote(pair)}</p>
             </details>
           </div>
-          <HomeSwap first={pair[0]} second={pair[1]} options={candidates} />
+          <HomeSwap first={pair[0]} second={pair[1]} options={swapOptions} />
         </div>
         <Compare cards={compareCards(pair)} />
         <p className="trust">
-          {trust.text} <Link href="/methods">How the scores are checked</Link>
+          {trust.text} <Link href="/audit">How the scores are checked</Link> ·{" "}
+          <Link href="/data">Frozen data and API</Link>
         </p>
         <nav className="actions homeactions" aria-label="Compare">
           <Link href={compareHref(pair)} className="primary">
@@ -52,13 +72,35 @@ export function HomeView({ pair }: { pair: [string, string] }) {
         </nav>
       </section>
 
-      <section className="starts" aria-label="Starting points">
-        {STARTING_POINTS.map((start) => (
-          <Link key={start.href} href={start.href} className="door">
-            <b>{start.question}</b>
-            <span>{start.answer}</span>
-          </Link>
-        ))}
+      <section className="audienceband" aria-labelledby="audience-head">
+        <h2 id="audience-head">Start with what you need</h2>
+        <div className="audience">
+          {AUDIENCE_DOORS.map((door) => (
+            <div key={door.who} className="audiencecard">
+              <b>{door.who}</b>
+              <p>{door.body}</p>
+              <div className="audiencelinks">
+                {door.links.map((link) => (
+                  <Link key={link.label} href={link.href}>
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="startsband" aria-labelledby="starts-head">
+        <h2 id="starts-head">Or start from a question</h2>
+        <div className="starts">
+          {STARTING_POINTS.map((start) => (
+            <Link key={start.href} href={start.href} className="door">
+              <b>{start.question}</b>
+              <span>{start.answer}</span>
+            </Link>
+          ))}
+        </div>
       </section>
 
       <section className="reading">

@@ -48,6 +48,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from fiscal_model.validation.credibility import class_design_summary  # noqa: E402
 from fiscal_model.validation.current_evidence import reform_design  # noqa: E402
 from fiscal_model.validation.policy_classes import (  # noqa: E402, F401
     POLICY_CLASS_LABELS,
@@ -197,6 +198,9 @@ def build_report() -> dict:
             errs = sorted(round(e.abs_percent_difference, 1) for e in rows)
             mid = len(errs) // 2
             median = errs[mid] if len(errs) % 2 else (errs[mid - 1] + errs[mid]) / 2
+            designs = class_design_summary(
+                [(e.policy_id, float(e.official_10yr_billions)) for e in rows]
+            )
             out[slug] = {
                 "label": POLICY_CLASS_LABELS.get(slug, slug),
                 "n": len(errs),
@@ -206,6 +210,7 @@ def build_report() -> dict:
                 "within_15pct": sum(1 for e in errs if e <= 15.0),
                 "within_25pct": sum(1 for e in errs if e <= 25.0),
                 "policy_ids": sorted(e.policy_id for e in rows),
+                **designs,
             }
         return out
 

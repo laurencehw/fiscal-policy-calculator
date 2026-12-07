@@ -8,6 +8,7 @@ to drop 28 of 52 presets.
 from __future__ import annotations
 
 import re
+import unicodedata
 from pathlib import Path
 
 import pytest
@@ -510,3 +511,48 @@ class TestScorablePolicyMap:
         assert preset_scoring_category({"is_unknown": True}) is None
         assert preset_scoring_category({}) is None
         assert preset_scoring_category({"rate_change": 1.0}) == GENERIC_PRESET_CATEGORY
+
+
+class TestDisplayName:
+    def test_examples_match_web_short_label(self) -> None:
+        assert (
+            pid.display_name("🏢 Biden Corporate 28% (Treasury: -$1.35T)")
+            == "Biden Corporate 28%"
+        )
+        assert pid.display_name("🌱 Carbon Tax \\$50/ton (-$1.7T)") == "Carbon Tax $50/ton"
+        assert pid.display_name("🌱 Carbon Tax \\$25/ton") == "Carbon Tax $25/ton"
+        assert pid.display_name("🏭 25% Auto Tariff (-$386B)") == "25% Auto Tariff"
+        assert (
+            pid.display_name("Top Rate to 39.6% (Biden FY2025)")
+            == "Top Rate to 39.6% (Biden FY2025)"
+        )
+        assert (
+            pid.display_name("🏛️ TCJA Extension (No SALT Cap)")
+            == "TCJA Extension (No SALT Cap)"
+        )
+
+    def test_every_preset_display_name_is_clean_and_idempotent(self) -> None:
+        bracket_dollar = re.compile(r"\([^)]*\$[^)]*\)")
+        for label in PRESET_POLICIES:
+            cleaned = pid.display_name(label)
+            assert cleaned, f"Empty display_name for {label!r}"
+            assert "\\$" not in cleaned, f"Escaped dollar in {cleaned!r}"
+            assert not bracket_dollar.search(cleaned), (
+                f"Bracketed dollar figure left in {cleaned!r}"
+            )
+            assert not any(
+                ch in ("\ufe0e", "\ufe0f") or unicodedata.category(ch) in ("So", "Sk", "Cf")
+                for ch in cleaned
+            ), f"Emoji or symbol left in {cleaned!r}"
+            assert pid.display_name(cleaned) == cleaned, (
+                f"display_name is not idempotent for {label!r}: {cleaned!r}"
+            )
+
+    def test_api_presets_include_display_name(self) -> None:
+        import api as api_module
+
+        response = api_module.list_presets()
+        assert response.presets
+        for item in response.presets:
+            assert item.display_name == pid.display_name(item.name)
+            assert item.display_name != ""

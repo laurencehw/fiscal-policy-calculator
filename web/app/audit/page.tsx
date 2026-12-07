@@ -4,13 +4,15 @@ import { CiteBlock } from "@/components/CiteBlock";
 import OutOfSampleScatter from "@/components/OutOfSampleScatter";
 import { Benchmarks } from "@/components/audit/Benchmarks";
 import { SealedChecks } from "@/components/audit/SealedChecks";
-import { benchSources, gapPct, joinList, tierCards } from "@/lib/audit";
+import { benchSources, byClassTable, gapPct, joinList, tierCards } from "@/lib/audit";
 import { evidence, manifest, scorecardEntries, sealedBattery, tierOf, type Tier } from "@/lib/data";
 import { estimateIdentity } from "@/lib/identity";
 import { pageMeta } from "@/lib/meta";
 import { API_BASE } from "@/lib/research";
 import { citation, longDate, versionRef } from "@/lib/share";
 import { siteUrl } from "@/lib/site";
+import { directionNote, sealedCellText, sliceCellText, sliceTables } from "@/lib/slices";
+import { FIGURE_TIERS } from "@/lib/tiers";
 
 export const metadata: Metadata = pageMeta({
   title: "Benchmark audit",
@@ -26,6 +28,8 @@ export default function AuditPage() {
   const cards = tierCards(ev, sealed);
   const sources = benchSources(entries, sealed);
   const classes = Object.values(ev.out_of_sample_classes).sort((a, b) => a.mean_abs_error - b.mean_abs_error);
+  const byClass = byClassTable(ev.out_of_sample_classes);
+  const slices = sliceTables(ev, sealed);
   const bestClass = classes[0];
   const worstClass = classes[classes.length - 1];
   const oos = ev.out_of_sample;
@@ -51,7 +55,8 @@ export default function AuditPage() {
         <p className="sentence">
           I check the calculator against published scores{sources.length ? ` from ${joinList(sources)}` : ""}. I keep
           the checks in separate tiers because they answer different questions, and I never pool them into one accuracy
-          figure.
+          figure. What other organizations published for the same proposals is on the{" "}
+          <Link href="/estimates">published estimates page</Link>.
         </p>
         <p className="note">
           {m.scores_date ? `Figures dated ${longDate(m.scores_date)}, ` : ""}
@@ -107,30 +112,81 @@ export default function AuditPage() {
 
       <section id="by-class">
         <h2>By kind of policy</h2>
-        <p>The pre-registered average hides large differences by kind of policy.</p>
+        <p>
+          The pre-registered average hides large differences by kind of policy.
+          {byClass.ruleSentence ? ` ${byClass.ruleSentence}` : ""}
+        </p>
         <div className="tablescroll">
           <table className="sheet">
             <thead>
               <tr>
                 <th scope="col">Kind of policy</th>
                 <th scope="col">Cases</th>
+                {byClass.showDesignColumns ? <th scope="col">Designs</th> : null}
                 <th scope="col">Average gap</th>
                 <th scope="col">Within 15%</th>
+                {byClass.showDesignColumns ? <th scope="col">Range shown</th> : null}
               </tr>
             </thead>
             <tbody>
-              {classes.map((c) => (
+              {byClass.rows.map((c) => (
                 <tr key={c.label}>
-                  <td>{c.label[0].toUpperCase() + c.label.slice(1)}</td>
+                  <td>{c.label}</td>
                   <td>{c.n}</td>
+                  {byClass.showDesignColumns ? <td>{c.distinct_designs}</td> : null}
                   <td>{gapPct(c.mean_abs_error)}</td>
                   <td>{c.within_15pct}</td>
+                  {byClass.showDesignColumns ? <td>{c.range_shown}</td> : null}
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       </section>
+
+      {slices ? (
+        <section id="by-sign-size">
+          <h2>By direction, size and publisher</h2>
+          <p className="lede">
+            One average over {oos.n} pre-registered rows does not say how the calculator does on a tax cut or on a
+            trillion-dollar package. Here each tier&apos;s rows are split three ways, so you can see where the coverage
+            is thin. A cell with few rows says little, which is why every cell gives its count. The tiers stay in
+            separate columns and are never averaged together.
+          </p>
+          {slices.map((table) => (
+            <div key={table.id}>
+              <h3>{table.title}</h3>
+              <div className="tablewrap">
+                <table className="sheet words">
+                  <thead>
+                    <tr>
+                      <th scope="col">{table.columnLabel}</th>
+                      <th scope="col">{FIGURE_TIERS.out_of_sample.badge}</th>
+                      <th scope="col">{FIGURE_TIERS.reconstruction.badge}</th>
+                      <th scope="col">{FIGURE_TIERS.sealed.badge}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {table.rows.map((row) => (
+                      <tr key={row.key}>
+                        <td>{row.label}</td>
+                        <td>{sliceCellText(row.out_of_sample)}</td>
+                        <td>{sliceCellText(row.reconstruction)}</td>
+                        <td>{sealedCellText(row.sealed)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ))}
+          <p className="note">
+            {directionNote(ev)} A design is one reform, however many times it was priced: the same CBO option in three editions is one
+            design. The mean by design gives each design one vote. Size is the published ten-year figure in absolute
+            terms. Sealed rows are listed one by one and never averaged.
+          </p>
+        </section>
+      ) : null}
 
       <section id="scatter">
         <h2>Each prediction beside its published score</h2>
@@ -149,6 +205,10 @@ export default function AuditPage() {
 
       <section id="ledger">
         <h2>Every benchmark</h2>
+        <p className="note">
+          Each row shows its gap as a percentage of the published figure and in dollars. A percentage runs large where
+          the published figure is small, so read the two together.
+        </p>
         {tiers.map((tier) => (
           <Benchmarks key={tier} tier={tier} rows={entries.filter((e) => tierOf(e) === tier)} />
         ))}

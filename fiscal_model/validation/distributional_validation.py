@@ -99,7 +99,7 @@ TPC_CORPORATE_RATE_INCREASE = DistributionalBenchmark(
     },
     notes="""
     TPC/CBO assign ~75% of the corporate burden to capital owners and ~25% to
-    labour. Because capital income is concentrated (~80% in the top quintile),
+    labor. Because capital income is concentrated (~80% in the top quintile),
     the top quintile bears roughly three-quarters of a corporate rate increase,
     with the top 1% alone bearing ~35-40%. Shares sum to 1.0 and are the
     validated metric; dollar averages are illustrative.
@@ -113,7 +113,7 @@ TPC_CORPORATE_RATE_INCREASE = DistributionalBenchmark(
 # quintile ~90%+, so essentially all of a rate-increase burden lands at the top.
 TPC_CAPITAL_GAINS_INCREASE = DistributionalBenchmark(
     name="Capital Gains Rate Increase",
-    source="JCT/TPC realised-gains concentration",
+    source="JCT/TPC realized-gains concentration",
     year=2024,
     quintile_data={
         "Lowest Quintile": (0, 0.000),
@@ -124,7 +124,7 @@ TPC_CAPITAL_GAINS_INCREASE = DistributionalBenchmark(
     },
     notes="""
     Long-term capital gains are the most concentrated major income source: the
-    top 1% realise ~75% of gains and the top quintile ~97% of the burden of a
+    top 1% realize ~75% of gains and the top quintile ~97% of the burden of a
     rate increase. This benchmark validates that the model reproduces that
     concentration; the bottom four quintiles should collectively bear <5%.
     """,

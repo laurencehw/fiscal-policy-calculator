@@ -97,6 +97,10 @@ export const LEDGER_TIER_NAMES: Record<LedgerTierKey, string> = {
 export const CLASS_BAND_BADGE_TITLE =
   "No published benchmark for this exact figure; its range comes from pre-registered rows of the same kind of policy.";
 
+/** Fallback tooltip when a figure has no benchmark row of its own and its class's band is withheld. */
+export const WITHHELD_CLASS_BADGE_TITLE =
+  "No published benchmark for this exact figure; its kind of policy has pre-registered rows, but no error range is shown for it.";
+
 export const CLASS_BAND_HREF = "/audit#by-class";
 
 /** Deep link to one benchmark row on /audit. */

@@ -48,7 +48,11 @@ const config: NextConfig = {
   // strings still work, with or without JavaScript: these rewrites send
   // "/?vs=<id>" and "/compare?ids=<a,b>" to routes that are built ahead or
   // cached on first request, while the address bar keeps the original URL.
-  // beforeFiles, because "/" and "/compare" are themselves pages.
+  // beforeFiles, because "/" and "/compare" are themselves pages. The third
+  // rewrite sends "/explore/<id>?v=<ref>" to "/explore/<id>/at/<ref>" so an old
+  // share link replays the frozen snapshot instead of today's figures. Links
+  // whose v names the latest snapshot or no snapshot render today's preset body
+  // unchanged.
   async rewrites() {
     return {
       beforeFiles: [
@@ -61,6 +65,11 @@ const config: NextConfig = {
           source: "/compare",
           has: [{ type: "query", key: "ids", value: "(?<ids>[a-z0-9,-]{1,300})" }],
           destination: "/compare/:ids",
+        },
+        {
+          source: "/explore/:id",
+          has: [{ type: "query", key: "v", value: "(?<v>\\d{4}-\\d{2}-\\d{2}(?:-[0-9a-f]{12})?)" }],
+          destination: "/explore/:id/at/:v",
         },
       ],
       afterFiles: [],

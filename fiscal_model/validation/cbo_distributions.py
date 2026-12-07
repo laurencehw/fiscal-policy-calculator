@@ -483,7 +483,7 @@ CBO_PL119_21_2026 = CBODistributionalBenchmark(
         "its decile tiers directly out of CBO 54796 and CBO 60007, so the "
         "0.0pp error against cbo_tcja_2018 and cbo_tcja_extension_2026 is "
         "bookkeeping. Against this table the same shares miss the top decile by "
-        "19.8pp (36.8% modelled against CBO's 56.6%), which is the first "
+        "19.8pp (36.8% modeled against CBO's 56.6%), which is the first "
         "genuinely held-out distributional number the suite has produced for "
         "the TCJA shape."
     ),

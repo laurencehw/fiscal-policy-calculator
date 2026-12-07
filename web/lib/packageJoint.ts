@@ -152,7 +152,7 @@ export function interactionNotes(rows: BuildRow[], selected: string[], joint: Pa
   const notes: string[] = [];
   const additive: string[] = [];
   const shared: string[] = [];
-  let unmodelled = false;
+  let unmodeled = false;
   for (let i = 0; i < list.length; i++) {
     for (let j = i + 1; j < list.length; j++) {
       const x = list[i].build_id;
@@ -172,7 +172,7 @@ export function interactionNotes(rows: BuildRow[], selected: string[], joint: Pa
         }
         continue;
       }
-      unmodelled = true;
+      unmodeled = true;
       const cx = joint.channels[x] ?? [];
       const both = (joint.channels[y] ?? []).filter((c) => cx.includes(c));
       if (both.length) {
@@ -189,6 +189,6 @@ export function interactionNotes(rows: BuildRow[], selected: string[], joint: Pa
   if (shared.length) {
     notes.push(`These act on the same part of the tax code and have no joint model, so their sum is not a joint score: ${listPairs(shared)}.`);
   }
-  if (unmodelled) notes.push(shared.length ? "Other interactions are not modeled." : "Interactions between these policies are not modeled.");
+  if (unmodeled) notes.push(shared.length ? "Other interactions are not modeled." : "Interactions between these policies are not modeled.");
   return notes;
 }

@@ -1,0 +1,344 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fiscal-policy-calculator/schemas/published-estimates.v1.json",
+  "title": "Published Estimates Ledger File",
+  "description": "Schema for one per-preset YAML ledger file of published fiscal estimates.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["preset_id", "estimates"],
+  "properties": {
+    "preset_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "estimates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PublishedEstimate"
+      }
+    }
+  },
+  "$defs": {
+    "PublishedEstimate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "estimate_id",
+        "estimator",
+        "estimator_label",
+        "publisher_label",
+        "document_title",
+        "published_date",
+        "window",
+        "baseline_vintage",
+        "law_vintage",
+        "scoring_basis",
+        "deficit_effect_billions",
+        "deficit_range_billions",
+        "signed_convention",
+        "includes_debt_service",
+        "policy_step",
+        "scope",
+        "scope_notes",
+        "is_scorecard_target",
+        "divergence_reasons",
+        "provenance"
+      ],
+      "properties": {
+        "estimate_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+__[a-z0-9_]+$"
+        },
+        "estimator": {
+          "type": "string",
+          "enum": [
+            "cbo",
+            "jct",
+            "treasury_ota",
+            "pwbm",
+            "tax_foundation",
+            "tpc",
+            "yale_budget_lab",
+            "crfb",
+            "ssa_ocact"
+          ]
+        },
+        "estimator_label": {
+          "type": "string",
+          "minLength": 1,
+          "not": {
+            "pattern": "/| and "
+          }
+        },
+        "publisher_label": {
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "variant_label": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "document_title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "published_date": {
+          "type": ["string", "null"],
+          "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$"
+        },
+        "window": {
+          "$ref": "#/$defs/BudgetWindow"
+        },
+        "baseline_vintage": {
+          "type": ["string", "null"]
+        },
+        "law_vintage": {
+          "type": "string",
+          "enum": [
+            "pre_pl119_21",
+            "current_law_pl119_21",
+            "extended_tcja_pre_2025",
+            "earlier_law"
+          ]
+        },
+        "scoring_basis": {
+          "type": "string",
+          "enum": [
+            "static",
+            "conventional",
+            "dynamic",
+            "dynamic_with_interest"
+          ]
+        },
+        "deficit_effect_billions": {
+          "type": ["number", "null"]
+        },
+        "deficit_range_billions": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/DeficitRange"
+            }
+          ]
+        },
+        "signed_convention": {
+          "const": "positive_increases_deficit"
+        },
+        "includes_debt_service": {
+          "type": ["boolean", "null"]
+        },
+        "policy_step": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/PolicyStep"
+            }
+          ]
+        },
+        "scope": {
+          "type": ["string", "null"]
+        },
+        "scope_notes": {
+          "type": ["string", "null"]
+        },
+        "is_scorecard_target": {
+          "type": "boolean"
+        },
+        "divergence_reasons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DivergenceReason"
+          }
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "deficit_effect_billions": {
+              "type": "number"
+            },
+            "deficit_range_billions": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "properties": {
+            "deficit_effect_billions": {
+              "type": "null"
+            },
+            "deficit_range_billions": {
+              "type": "object"
+            }
+          }
+        }
+      ]
+    },
+    "BudgetWindow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "start_year", "end_year", "fiscal_years"],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "start_year": {
+          "type": "integer"
+        },
+        "end_year": {
+          "type": "integer"
+        },
+        "fiscal_years": {
+          "type": ["boolean", "null"]
+        }
+      }
+    },
+    "DeficitRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["low", "high"],
+      "properties": {
+        "low": {
+          "type": "number"
+        },
+        "high": {
+          "type": "number"
+        }
+      }
+    },
+    "PolicyStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["metric", "from", "to"],
+      "properties": {
+        "metric": {
+          "type": "string",
+          "minLength": 1
+        },
+        "from": {
+          "type": "number"
+        },
+        "to": {
+          "type": "number"
+        }
+      }
+    },
+    "DivergenceReason": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "summary", "detail"],
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "window",
+            "baseline_vintage",
+            "law_vintage",
+            "scope_bundling",
+            "behavioral_parameter",
+            "dynamic_channel",
+            "unit_convention"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "detail": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "CarriedFrom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "match"],
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "match": {
+          "type": "object",
+          "minProperties": 1
+        }
+      }
+    },
+    "Provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url",
+        "archive_url",
+        "page_or_table",
+        "verbatim_figure_text",
+        "verification_status",
+        "verified_at",
+        "verified_by",
+        "carried_from",
+        "repository_verified",
+        "supersedes"
+      ],
+      "properties": {
+        "url": {
+          "type": ["string", "null"]
+        },
+        "archive_url": {
+          "type": ["string", "null"]
+        },
+        "page_or_table": {
+          "type": ["string", "null"]
+        },
+        "verbatim_figure_text": {
+          "type": ["string", "null"]
+        },
+        "verification_status": {
+          "type": "string",
+          "enum": [
+            "verified_primary",
+            "verified_secondary",
+            "carried_over",
+            "pending_check",
+            "superseded",
+            "withdrawn"
+          ]
+        },
+        "verified_at": {
+          "type": ["string", "null"],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "verified_by": {
+          "type": ["string", "null"]
+        },
+        "carried_from": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/CarriedFrom"
+            }
+          ]
+        },
+        "repository_verified": {
+          "type": ["string", "null"]
+        },
+        "supersedes": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z0-9-]+__[a-z0-9_]+$"
+        }
+      }
+    }
+  }
+}

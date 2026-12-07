@@ -4,6 +4,7 @@ import {
   CLASS_BAND_BADGE_TITLE,
   CLASS_BAND_HREF,
   FIGURE_TIERS,
+  WITHHELD_CLASS_BADGE_TITLE,
   benchHref,
   isFigureTierKey,
   tierSingular,
@@ -25,6 +26,8 @@ export type EstimateIdentity = {
   benchId?: string;
   /** True when the tier comes from the class's pre-registered rows rather than a row of its own. */
   classBand?: boolean;
+  /** True when the figure has no row of its own and its class's error band was withheld by the gate. */
+  withheldClass?: boolean;
 };
 
 export type TierBadge = {
@@ -93,6 +96,7 @@ function resolveTier(cred: Credibility | null | undefined): {
   limitation: string;
   benchId?: string;
   classBand?: boolean;
+  withheldClass?: boolean;
 } {
   if (!cred) {
     return { tier: "none", tierLabel: "", limitation: "The tier is named on each proposal." };
@@ -112,10 +116,18 @@ function resolveTier(cred: Credibility | null | undefined): {
       classBand: true,
     };
   }
+  const withheldClass = Boolean(cred.withheld_class);
+  const rawReason = cred.no_band_reason?.trim() ?? "";
+  const limitation = rawReason
+    ? withheldClass
+      ? `${rawReason[0].toUpperCase()}${rawReason.slice(1).replace(/\.+$/, "")}.`
+      : rawReason
+    : "No published benchmark is scored against this policy.";
   return {
     tier: "none",
     tierLabel: FIGURE_TIERS.none.singular,
-    limitation: cred.no_band_reason || "No published benchmark is scored against this policy.",
+    limitation,
+    ...(withheldClass ? { withheldClass: true } : {}),
   };
 }
 
@@ -164,7 +176,7 @@ export function estimateIdentity(result: IdentityResult, kind: IdentityKind): Es
       limitation: "Benchmark checks reported in separate tiers; tiers are never pooled into one accuracy figure.",
     };
   }
-  const { tier, tierLabel, limitation, benchId, classBand } = resolveTier(result.credibility);
+  const { tier, tierLabel, limitation, benchId, classBand, withheldClass } = resolveTier(result.credibility);
   if (kind === "unpublished") {
     // A list price nobody outside this repository published (its own estimate,
     // a retired target, or an illustrative figure). Never tagged "published".
@@ -218,6 +230,7 @@ export function estimateIdentity(result: IdentityResult, kind: IdentityKind): Es
     limitation,
     ...(benchId ? { benchId } : {}),
     ...(classBand ? { classBand } : {}),
+    ...(withheldClass ? { withheldClass } : {}),
   };
 }
 
@@ -238,6 +251,18 @@ export function tierBadge(identity: EstimateIdentity): TierBadge | null {
   }
   if (identity.tier === "none") {
     if (!identity.tierLabel) return null;
+    if (identity.withheldClass) {
+      const reason = identity.limitation.trim();
+      const title = reason
+        ? `No published benchmark for this exact figure; ${reason[0].toLowerCase()}${reason.slice(1)}`
+        : WITHHELD_CLASS_BADGE_TITLE;
+      return {
+        key: "none",
+        label: FIGURE_TIERS.none.badge,
+        title,
+        href: CLASS_BAND_HREF,
+      };
+    }
     return {
       key: "none",
       label: FIGURE_TIERS.none.badge,
@@ -297,7 +322,7 @@ export function shortProducer(identity: EstimateIdentity): string {
  * them.
  */
 export function withoutTier(identity: EstimateIdentity): EstimateIdentity {
-  return { ...identity, tier: "none", tierLabel: "", benchId: undefined, classBand: false };
+  return { ...identity, tier: "none", tierLabel: "", benchId: undefined, classBand: false, withheldClass: false };
 }
 
 /**

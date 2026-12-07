@@ -85,6 +85,10 @@
   },
   "out_of_sample_classes": {
     "agi_inclusive_surtax": {
+      "band_shown_for": [],
+      "designs_deficit_increasing": 0,
+      "designs_deficit_reducing": 2,
+      "distinct_designs": 2,
       "error_mass": 21.8,
       "label": "AGI-inclusive surtax",
       "mean_abs_error": 5.5,
@@ -94,6 +98,12 @@
       "within_25pct": 4
     },
     "capital_gains": {
+      "band_shown_for": [
+        "deficit_reducing"
+      ],
+      "designs_deficit_increasing": 0,
+      "designs_deficit_reducing": 4,
+      "distinct_designs": 4,
       "error_mass": 98.6,
       "label": "capital gains",
       "mean_abs_error": 14.1,
@@ -103,6 +113,10 @@
       "within_25pct": 6
     },
     "corporate": {
+      "band_shown_for": [],
+      "designs_deficit_increasing": 0,
+      "designs_deficit_reducing": 1,
+      "distinct_designs": 1,
       "error_mass": 34.9,
       "label": "corporate",
       "mean_abs_error": 8.7,
@@ -112,6 +126,12 @@
       "within_25pct": 4
     },
     "discretionary_spending": {
+      "band_shown_for": [
+        "deficit_reducing"
+      ],
+      "designs_deficit_increasing": 0,
+      "designs_deficit_reducing": 5,
+      "distinct_designs": 5,
       "error_mass": 23.2,
       "label": "discretionary spending",
       "mean_abs_error": 4.6,
@@ -121,6 +141,10 @@
       "within_25pct": 5
     },
     "enacted_law_spending": {
+      "band_shown_for": [],
+      "designs_deficit_increasing": 2,
+      "designs_deficit_reducing": 1,
+      "distinct_designs": 3,
       "error_mass": 22.3,
       "label": "enacted-law spending",
       "mean_abs_error": 7.4,
@@ -130,6 +154,12 @@
       "within_25pct": 3
     },
     "ordinary_rate_change": {
+      "band_shown_for": [
+        "deficit_reducing"
+      ],
+      "designs_deficit_increasing": 0,
+      "designs_deficit_reducing": 4,
+      "distinct_designs": 4,
       "error_mass": 99.2,
       "label": "ordinary rate change",
       "mean_abs_error": 9.0,
@@ -139,6 +169,10 @@
       "within_25pct": 11
     },
     "payroll": {
+      "band_shown_for": [],
+      "designs_deficit_increasing": 0,
+      "designs_deficit_reducing": 2,
+      "distinct_designs": 2,
       "error_mass": 149.0,
       "label": "payroll",
       "mean_abs_error": 18.6,
@@ -148,6 +182,10 @@
       "within_25pct": 6
     },
     "tax_expenditure": {
+      "band_shown_for": [],
+      "designs_deficit_increasing": 0,
+      "designs_deficit_reducing": 1,
+      "distinct_designs": 1,
       "error_mass": 14.1,
       "label": "tax expenditure",
       "mean_abs_error": 7.1,
@@ -533,6 +571,248 @@
       "model_10yr_billions": 4581.9,
       "official_10yr_billions": 4600.0,
       "tier": "fitted"
+    }
+  },
+  "slices": {
+    "note": "Each tier's rows grouped by direction, ten-year size and publisher. Tiers are never combined.",
+    "size_basis": "Absolute published ten-year figure, billions of nominal dollars.",
+    "tiers": {
+      "out_of_sample": {
+        "by_direction": [
+          {
+            "design_weighted_mean_abs_error": 10.1,
+            "designs": 20,
+            "key": "reduces_deficit",
+            "label": "Reduces the deficit",
+            "mean_abs_error": 10.8,
+            "median_abs_error": 8.5,
+            "n": 42,
+            "within_15pct": 32,
+            "worst_abs_error": 35.5,
+            "worst_policy_id": "cbo_opt51_gains_at_death"
+          },
+          {
+            "design_weighted_mean_abs_error": 5.1,
+            "designs": 2,
+            "key": "adds_to_deficit",
+            "label": "Adds to the deficit",
+            "mean_abs_error": 5.1,
+            "median_abs_error": null,
+            "n": 2,
+            "within_15pct": 2,
+            "worst_abs_error": 9.8,
+            "worst_policy_id": "ssfa_wep_gpo_repeal_outlays"
+          }
+        ],
+        "by_size": [
+          {
+            "design_weighted_mean_abs_error": 7.6,
+            "designs": 8,
+            "key": "under_200",
+            "label": "Under $200B",
+            "mean_abs_error": 8.4,
+            "median_abs_error": 8.1,
+            "n": 15,
+            "within_15pct": 13,
+            "worst_abs_error": 19.1,
+            "worst_policy_id": "cbo2023_opt37_ltcg_qdiv_2pp"
+          },
+          {
+            "design_weighted_mean_abs_error": 11.1,
+            "designs": 11,
+            "key": "200_to_1000",
+            "label": "$200B to $1,000B",
+            "mean_abs_error": 11.2,
+            "median_abs_error": 8.5,
+            "n": 17,
+            "within_15pct": 12,
+            "worst_abs_error": 35.5,
+            "worst_policy_id": "cbo_opt51_gains_at_death"
+          },
+          {
+            "design_weighted_mean_abs_error": 12.4,
+            "designs": 6,
+            "key": "over_1000",
+            "label": "Over $1,000B",
+            "mean_abs_error": 12.3,
+            "median_abs_error": 10.3,
+            "n": 12,
+            "within_15pct": 9,
+            "worst_abs_error": 34.6,
+            "worst_policy_id": "cbo2021_opt15_hi_payroll_2pp"
+          }
+        ],
+        "by_source": [
+          {
+            "design_weighted_mean_abs_error": 8.2,
+            "designs": 16,
+            "key": "cbo",
+            "label": "CBO",
+            "mean_abs_error": 8.1,
+            "median_abs_error": 8.1,
+            "n": 18,
+            "within_15pct": 17,
+            "worst_abs_error": 35.5,
+            "worst_policy_id": "cbo_opt51_gains_at_death"
+          },
+          {
+            "design_weighted_mean_abs_error": 10.8,
+            "designs": 9,
+            "key": "jct",
+            "label": "JCT",
+            "mean_abs_error": 12.6,
+            "median_abs_error": 12.1,
+            "n": 23,
+            "within_15pct": 15,
+            "worst_abs_error": 34.6,
+            "worst_policy_id": "cbo2021_opt15_hi_payroll_2pp"
+          },
+          {
+            "design_weighted_mean_abs_error": 9.2,
+            "designs": 3,
+            "key": "treasury",
+            "label": "Treasury",
+            "mean_abs_error": 9.2,
+            "median_abs_error": 9.6,
+            "n": 3,
+            "within_15pct": 2,
+            "worst_abs_error": 16.7,
+            "worst_policy_id": "biden_capital_gains_39"
+          },
+          {
+            "design_weighted_mean_abs_error": null,
+            "designs": 0,
+            "key": "other",
+            "label": "Other publishers",
+            "mean_abs_error": null,
+            "median_abs_error": null,
+            "n": 0,
+            "within_15pct": 0,
+            "worst_abs_error": null,
+            "worst_policy_id": null
+          }
+        ],
+        "n": 44,
+        "n_unsigned": 0
+      },
+      "reconstruction": {
+        "by_direction": [
+          {
+            "design_weighted_mean_abs_error": 42.5,
+            "designs": 24,
+            "key": "reduces_deficit",
+            "label": "Reduces the deficit",
+            "mean_abs_error": 42.5,
+            "median_abs_error": 29.5,
+            "n": 24,
+            "within_15pct": 6,
+            "worst_abs_error": 258.1,
+            "worst_policy_id": "steel_tariff_25"
+          },
+          {
+            "design_weighted_mean_abs_error": 30.1,
+            "designs": 15,
+            "key": "adds_to_deficit",
+            "label": "Adds to the deficit",
+            "mean_abs_error": 30.1,
+            "median_abs_error": 25.5,
+            "n": 15,
+            "within_15pct": 6,
+            "worst_abs_error": 80.9,
+            "worst_policy_id": "trump_corporate_15"
+          }
+        ],
+        "by_size": [
+          {
+            "design_weighted_mean_abs_error": 50.9,
+            "designs": 10,
+            "key": "under_200",
+            "label": "Under $200B",
+            "mean_abs_error": 50.9,
+            "median_abs_error": 26.9,
+            "n": 10,
+            "within_15pct": 3,
+            "worst_abs_error": 258.1,
+            "worst_policy_id": "steel_tariff_25"
+          },
+          {
+            "design_weighted_mean_abs_error": 35.5,
+            "designs": 16,
+            "key": "200_to_1000",
+            "label": "$200B to $1,000B",
+            "mean_abs_error": 35.5,
+            "median_abs_error": 34.3,
+            "n": 16,
+            "within_15pct": 7,
+            "worst_abs_error": 82.3,
+            "worst_policy_id": "double_enforcement"
+          },
+          {
+            "design_weighted_mean_abs_error": 30.3,
+            "designs": 13,
+            "key": "over_1000",
+            "label": "Over $1,000B",
+            "mean_abs_error": 30.3,
+            "median_abs_error": 25.5,
+            "n": 13,
+            "within_15pct": 2,
+            "worst_abs_error": 66.8,
+            "worst_policy_id": "extend_tcja_amt"
+          }
+        ],
+        "by_source": [
+          {
+            "design_weighted_mean_abs_error": 25.6,
+            "designs": 9,
+            "key": "cbo",
+            "label": "CBO",
+            "mean_abs_error": 25.6,
+            "median_abs_error": 22.3,
+            "n": 9,
+            "within_15pct": 3,
+            "worst_abs_error": 66.8,
+            "worst_policy_id": "extend_tcja_amt"
+          },
+          {
+            "design_weighted_mean_abs_error": 31.8,
+            "designs": 11,
+            "key": "jct",
+            "label": "JCT",
+            "mean_abs_error": 31.8,
+            "median_abs_error": 25.3,
+            "n": 11,
+            "within_15pct": 3,
+            "worst_abs_error": 78.2,
+            "worst_policy_id": "pl119_21_salt_cap_40k"
+          },
+          {
+            "design_weighted_mean_abs_error": 35.0,
+            "designs": 7,
+            "key": "treasury",
+            "label": "Treasury",
+            "mean_abs_error": 35.0,
+            "median_abs_error": 29.9,
+            "n": 7,
+            "within_15pct": 2,
+            "worst_abs_error": 82.3,
+            "worst_policy_id": "double_enforcement"
+          },
+          {
+            "design_weighted_mean_abs_error": 53.9,
+            "designs": 12,
+            "key": "other",
+            "label": "Other publishers",
+            "mean_abs_error": 53.9,
+            "median_abs_error": 33.3,
+            "n": 12,
+            "within_15pct": 4,
+            "worst_abs_error": 258.1,
+            "worst_policy_id": "steel_tariff_25"
+          }
+        ],
+        "n": 39,
+        "n_unsigned": 0
+      }
     }
   }
 }

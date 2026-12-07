@@ -44,10 +44,12 @@ export function BaselineChart({
   years,
   effects,
   headline,
+  id,
 }: {
   years: BaselineYear[];
   effects: Effect[];
   headline: number;
+  id?: string;
 }) {
   const [share, setShare] = useState(false);
   const points = deficitPaths(years, effects);
@@ -65,7 +67,7 @@ export function BaselineChart({
   const baselineTotal = sum(points.map((row) => row.baselineDeficit));
   const gap = pathGap(points);
   return (
-    <section className="chart">
+    <section className="chart" id={id}>
       <div className="head">
         <h2>On the baseline</h2>
         <div className="seg" role="group" aria-label="Units">

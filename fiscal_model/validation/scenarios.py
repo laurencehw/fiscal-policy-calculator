@@ -148,7 +148,7 @@ CAPITAL_GAINS_VALIDATION_SCENARIOS = {
             "seeing this case's own target. The row is less accurate and no "
             "longer fitted.",
             "PWBM's own estimate embeds threshold timing and business-form "
-            "shifting that survive step-up elimination; neither is modelled.",
+            "shifting that survive step-up elimination; neither is modeled.",
         ],
     },
 }
@@ -311,7 +311,7 @@ CORPORATE_VALIDATION_SCENARIOS = {
             "a 2021 profit level, before the 2021-22 profits boom that took "
             "SOI's income subject to tax from $1,780.3B (TY2020) to $2,422.1B "
             "(TY2021). Part of the residual is that revision, and the memo "
-            "does not separate it from the modelling error.",
+            "does not separate it from the modeling error.",
         ],
     },
     "trump_corporate_15": {
@@ -361,7 +361,7 @@ CORPORATE_VALIDATION_SCENARIOS = {
         ),
         "limitations": [
             "Poor, and reclassified rather than retuned: the corporate module's "
-            "behavioural offset returned an absolute value, so this rate cut "
+            "behavioral offset returned an absolute value, so this rate cut "
             "booked 12.5% of its static effect as extra deficit rather than as "
             "an offset, and the fitted annual was compensating for that. The "
             "sign was corrected 2026-09-05 and the row moved 0.1% -> 22.3%; no "
@@ -759,7 +759,7 @@ PTC_VALIDATION_SCENARIOS_COMPARE = {
         "calibrated_to_target": False,
         "notes": "Eliminate all ACA subsidies - major coverage loss",
         "limitations": [
-            "Reclassified rather than retuned: the PTC module's behavioural "
+            "Reclassified rather than retuned: the PTC module's behavioral "
             "offset carried the opposite sign to the static effect, so this "
             "repeal booked 10% more saving than it statically raises, and the "
             "fitted annual was compensating for that. The sign was corrected "
@@ -789,14 +789,14 @@ PTC_VALIDATION_SCENARIOS_COMPARE = {
             "than transferred as one ratio (lane HSD/H11, 2026-09-11, "
             "`planning/lanes/HSD_h11_ptc_coverage.md`), and the row moved "
             "29.6% -> 23.6% with no constant retuned. Pub. 60437's own "
-            "itemisation is divided by the coverage movement each line is a "
+            "itemization is divided by the coverage movement each line is a "
             "response to - $2,971.43 per person-year of employment-based "
             "coverage ($101B of compensation shifting plus $3B of employer "
             "penalties over a 3.5M decline), $4,200 per Medicaid/CHIP "
             "person-year, $57.97 per marketplace person-year for the Basic "
             "Health Program, section 1332 waivers and other outlays, and $0 "
             "for someone who becomes uninsured - and applied to the scored "
-            "vintage's OWN subsidized marketplace enrolment from pub. 51298 "
+            "vintage's OWN subsidized marketplace enrollment from pub. 51298 "
             "Table 1 (11.06M a year over FY2026-2035, against 19.0M of "
             "uncited constant before). Handed 60437's own coverage vector the "
             "rates return its own $79B, which is the identity test. The "
@@ -809,7 +809,7 @@ PTC_VALIDATION_SCENARIOS_COMPARE = {
             "channel rates, because no CBO or JCT score of a full repeal "
             "exists (searched by PR #122, again by lane H9, again here - pub. "
             "61734 publishes outlays, revenues and the net for the same "
-            "extension on the app's own window and NO channel itemisation, so "
+            "extension on the app's own window and NO channel itemization, so "
             "the share cannot even be recomputed on FY2026-2035). Two things "
             "are known about which way the transfer errs and NEITHER is "
             "acted on, because both move the row toward the -$1,100B this "
@@ -920,7 +920,7 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "Target revised (target_revisions.eliminate_mortgage.v2) to a "
             "published RANGE [-$495.0B, -$367.9B] with Tax Foundation's "
             "-$367.9B as the carried anchor. The percentage this row reports "
-            "is a distance from one modeller's point, not a measurement of "
+            "is a distance from one modeler's point, not a measurement of "
             "accuracy; read `within_published_range` and "
             "`distance_to_published_range_billions` instead. No agency has "
             "scored repeal: CBO has published no post-TCJA option, JCT "
@@ -928,12 +928,12 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "Book.",
             "Yale's own 'close to $1.2 trillion' is not a bound: it is "
             "scored against pre-P.L. 119-21 current law, where TCJA's larger "
-            "standard deduction lapses and the itemising population roughly "
+            "standard deduction lapses and the itemizing population roughly "
             "doubles.",
             "The record's annual_cost = 25.0 is a pre-P.L.119-21 level. JCT's "
             "JCX-45-25 puts the capped expenditure at $45.5B in FY2025 rising "
             "to $54.9B in FY2029, because raising the SALT cap to $40,000 took "
-            "itemising claimants from 11.8M to 17.8M returns; Treasury's FY2027 "
+            "itemizing claimants from 11.8M to 17.8M returns; Treasury's FY2027 "
             "edition gives $23.9B falling to $14.1B on the same statute. "
             "Choosing between them is an owner decision with a visible "
             "consequence for this row, not a provenance lane's.",
@@ -1040,7 +1040,7 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         "calibrated_to_target": False,
         "notes": "Pease-style limitation",
         "limitations": [
-            "Reclassified rather than retuned: the module's behavioural "
+            "Reclassified rather than retuned: the module's behavioral "
             "magnitude for a charitable benefit-rate ceiling was an unsourced "
             "0.40, and this annual had been chosen so that static x 1.40 lands "
             "on -$200.0B. Lane H7 derived the magnitude from CRS R40518's "
@@ -1110,7 +1110,7 @@ INTERNATIONAL_VALIDATION_SCENARIOS_COMPARE = {
         "calibrated_to_target": False,
         "notes": "Country-by-country GILTI at 21% with QBAI eliminated.",
         "limitations": [
-            "GILTI is modelled as an aggregate rate change on a single CFC income "
+            "GILTI is modeled as an aggregate rate change on a single CFC income "
             "pool; the country-by-country mechanics that drive the Treasury proposal "
             "(per-jurisdiction blending, loss ring-fencing, the foreign tax credit "
             "haircut) are not represented. The jurisdictional distribution added for "
@@ -1161,7 +1161,7 @@ INTERNATIONAL_VALIDATION_SCENARIOS_COMPARE = {
             "TY2026 is inside the published path the income base is inverted from, "
             "so the window average reflects it, but the module's scalar interface "
             "cannot say which years are which.",
-            "No behavioural relocation of intangible property, and no interaction "
+            "No behavioral relocation of intangible property, and no interaction "
             "with the GILTI rate change. Treasury's own gross repeal row is "
             "$157,993M, 21% above their tax expenditure, because Green Book "
             "proposals are scored on a baseline already carrying the same volume's "
@@ -1189,7 +1189,7 @@ INTERNATIONAL_VALIDATION_SCENARIOS_COMPARE = {
         "limitations": [
             "Poor: the module tops up a $120B undertaxed-profit pool with a 60% "
             "substance carve-out. JCT's estimate additionally embeds foreign adoption "
-            "timing, transitional safe harbours, and the US GILTI receipts that get "
+            "timing, transitional safe harbors, and the US GILTI receipts that get "
             "reassigned abroad once other jurisdictions apply the UTPR.",
             "The -$80B target is the midpoint of a range the module's own source note "
             "gives as $50-120B, so the model's -$61B sits inside the published range "
@@ -1201,7 +1201,7 @@ INTERNATIONAL_VALIDATION_SCENARIOS_COMPARE = {
             "does not enact. Under Scenario 2, where it does and the US follows, JCT "
             "scores US adoption at -$56.5B of receipts — a revenue loss, the opposite "
             "sign to this benchmark. Re-benchmarking against the range or a named "
-            "scenario is provenance work, not a modelling change.",
+            "scenario is provenance work, not a modeling change.",
         ],
     },
     "biden_full_international": {
@@ -1352,7 +1352,7 @@ TRADE_VALIDATION_SCENARIOS_COMPARE = {
         "limitations": [
             "The target moved in Wave 4 (auto_tariff_25.v1 -> .v2). The old "
             "-$100B was not a scorekeeper estimate: CRFB, its stated source, "
-            "itemises no auto tariff anywhere, and the figure traces to a "
+            "itemizes no auto tariff anywhere, and the figure traces to a "
             "White House claim stated *per year* ('about $100 billion with "
             "the auto tariffs alone', 30 March 2025) carried in a ten-year "
             "column. It is now Tax Foundation's tracker row, 'Section 232 "
@@ -1376,7 +1376,7 @@ TRADE_VALIDATION_SCENARIOS_COMPARE = {
             "85 and 90, outside HS-87 altogether. And the carve-out is now "
             "CBO's: the March 2025 proclamation exempts the US-CONTENT share "
             "of a QUALIFYING vehicle, so Canadian and Mexican vehicles are "
-            "taxed on 1 - 0.50 and 1 - 0.35 of their USMCA-utilised share and "
+            "taxed on 1 - 0.50 and 1 - 0.35 of their USMCA-utilized share and "
             "parts in full, which removes $41.0B where the old whole-value "
             "48.42% removed about $186B. $198.5B -> $555.0B of base.",
             "Not retuned: no TRADE_BASELINE constant was moved to close the "
@@ -1399,7 +1399,7 @@ TRADE_VALIDATION_SCENARIOS_COMPARE = {
         ],
     },
     "steel_tariff_25": {
-        "description": "25% tariff on steel and aluminium",
+        "description": "25% tariff on steel and aluminum",
         "preset": "\U0001f3ed 25% Steel/Aluminum Tariff (-$60B)",
         "policy_factory": create_steel_tariff_25,
         "official_source": "Tax Foundation",
@@ -1482,7 +1482,7 @@ TRADE_VALIDATION_SCENARIOS_COMPARE = {
         "policy_factory": create_reciprocal_tariffs,
         "official_source": (
             "CRFB, 'How Much Will Trump's New Tariffs Raise?' (a published "
-            "range across three modellers)"
+            "range across three modelers)"
         ),
         "benchmark_date": "2025-04",
         "benchmark_url": (
@@ -1572,7 +1572,7 @@ PHARMA_VALIDATION_SCENARIOS_COMPARE = {
             "2026-2031 against CBO's ~$98.5B for the same program — a quarter low — "
             "and $134.4B over the fuller 2026-2034 run. That is the right order of "
             "magnitude on a policy CBO actually scored, which -$500B is not.",
-            "Not modelled: the exclusivity delay's effect on WHICH molecules are "
+            "Not modeled: the exclusivity delay's effect on WHICH molecules are "
             "negotiated. Under a statutory cap on selections per year the 7/11-year "
             "eligibility bar changes the composition of the negotiated set, not its "
             "size, and no published figure prices that shift. The flag now governs "
@@ -1599,15 +1599,15 @@ PHARMA_VALIDATION_SCENARIOS_COMPARE = {
             "direction — it is not an accuracy statement in either direction.",
             "Against CBO's own +$11.4B the module's +$7.0B is the right sign and "
             "the right order of magnitude, about 39% below it. Two omitted "
-            "channels explain most of that gap: induced utilisation, and growth in "
-            "insulin cost and enrolment across the window, since ASPE's $734M of "
+            "channels explain most of that gap: induced utilization, and growth in "
+            "insulin cost and enrollment across the window, since ASPE's $734M of "
             "Part D out-of-pocket relief is a single 2020 figure held flat.",
             "Unmoved by lane W4-pharma, deliberately. That lane rebuilt the "
             "federal share of a Part D DRUG-COST reduction from three channels "
             "(direct subsidy, reinsurance, low-income subsidy) re-weighted to the "
             "2025 benefit redesign. A cost-sharing cap reduces no drug cost: it "
             "converts beneficiary liability into plan liability, which is "
-            "subsidised at the statutory 74.5%. Routing it through the "
+            "subsidized at the statutory 74.5%. Routing it through the "
             "drug-cost channels would double-count the low-income subsidy, which "
             "is already inside ASPE's $734M, and credit a reinsurance channel "
             "that has carried no beneficiary cost sharing since 2024.",
@@ -1667,10 +1667,10 @@ PHARMA_VALIDATION_SCENARIOS_COMPARE = {
             "its own — because the negotiation ladder built in the same lane "
             "contradicts $220B outright: current law's 160 cumulative "
             "selections carry $256.8B of gross spending by 2034.",
-            "Still missing: no utilisation response. A 61% cut in brand prices "
+            "Still missing: no utilization response. A 61% cut in brand prices "
             "should raise the quantity dispensed. Lane W4 looked for CBO's "
             "assumption and found no published price elasticity of demand for "
-            "prescription drugs; the one published CBO utilisation parameter "
+            "prescription drugs; the one published CBO utilization parameter "
             "runs the other way and against a base this module does not have "
             "(a 1% rise in prescriptions cuts spending on other medical "
             "services by ~0.2%, publication 43741). No term was invented.",
@@ -1695,7 +1695,7 @@ ENFORCEMENT_VALIDATION_SCENARIOS_COMPARE = {
             "The ROI path is a single marginal revenue-per-dollar multiplier (5.0, "
             "chosen to land on the *superseded* target) with a ramp. CBO's estimate "
             "separates enforcement, operations support, taxpayer services and systems "
-            "modernisation, only part of which yields revenue.",
+            "modernization, only part of which yields revenue.",
             "The target moved in Wave 4 (ira_enforcement.v1 -> .v2) to CBO's "
             "own current figure — 'revenues will increase by $180.4 billion "
             "over the 2022-2031 period' — which explicitly revises the $203.7B "
@@ -1779,7 +1779,7 @@ CLIMATE_VALIDATION_SCENARIOS_COMPARE = {
             "internal consistency only.",
             "No interaction with income or payroll receipts (a carbon tax erodes its "
             "own base and the income-tax base simultaneously) and no rebate or "
-            "revenue-recycling design is modelled.",
+            "revenue-recycling design is modeled.",
         ],
     },
     "repeal_ev_credits": {
@@ -1800,14 +1800,14 @@ CLIMATE_VALIDATION_SCENARIOS_COMPARE = {
             "Scored as a $7,500 credit on a 1.5M-vehicle base growing 15%/yr; the "
             "income and vehicle-price caps, the separate used (25E) and commercial "
             "(45W) credits, and the demand response to withdrawing the subsidy are "
-            "not modelled.",
+            "not modeled.",
             "The target moved in Wave 4 (repeal_ev_credits.v1 -> .v2) from a "
             "rounded -$200B to JCT's own two rows summed: sec. 30D ($77,829M) "
             "+ sec. 45W ($104,516M) = $182,345M over FY2025-2034, which is "
             "exactly this module's stated scope. Phase E transcribed that sum "
             "as $182.4B; it is $182.3B. Adding the used-vehicle credit "
             "(sec. 25E, $7.4B) would give $189.8B. For scale on how far this "
-            "number has travelled, the repo's own knowledge base still gives a "
+            "number has traveled, the repo's own knowledge base still gives a "
             "$30-60B range on the 2022 baseline and JCX-18-22 scored the same "
             "credits at $14.2B over FY2022-2031.",
         ],

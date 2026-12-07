@@ -1,0 +1,96 @@
+# Published fiscal estimates for preset tcja-full-extension (permanent extension of expiring TCJA provisions).
+# Figures are as published, in billions of nominal dollars; positive adds to the deficit.
+
+preset_id: tcja-full-extension
+estimates:
+  - estimate_id: tcja-full-extension__cbo_2024_05
+    estimator: cbo
+    estimator_label: CBO
+    publisher_label: null
+    document_title: >-
+      CBO, Budgetary Outcomes Under Alternative Assumptions About Spending and
+      Revenues (May 2024), publication 60271
+    published_date: "2024-05"
+    window:
+      label: FY2025-2034
+      start_year: 2025
+      end_year: 2034
+      fiscal_years: true
+    baseline_vintage: null
+    law_vintage: pre_pl119_21
+    scoring_basis: conventional
+    deficit_effect_billions: 4600.0
+    deficit_range_billions: null
+    signed_convention: positive_increases_deficit
+    includes_debt_service: null
+    policy_step: null
+    scope: null
+    scope_notes: >-
+      The repository's TCJA module is fitted to this figure, so the model sits
+      on it by construction.
+    is_scorecard_target: true
+    divergence_reasons: []
+    provenance:
+      url: "https://www.cbo.gov/publication/60271"
+      archive_url: null
+      page_or_table: null
+      verbatim_figure_text: null
+      verification_status: carried_over
+      verified_at: null
+      verified_by: null
+      carried_from:
+        file: fiscal_model/data_files/validation/published_house_estimates.csv
+        match:
+          policy_id: tcja_full_extension
+          estimator: CBO
+      repository_verified: null
+      supersedes: null
+
+  - estimate_id: tcja-full-extension__pwbm_2024_05
+    estimator: pwbm
+    estimator_label: Penn Wharton Budget Model
+    publisher_label: null
+    document_title: >-
+      PWBM, The Budgetary and Economic Effects of Permanently Extending the
+      2017 TCJA's Expiring Provisions (22 May 2024), Table 1, individual
+      subtotal
+    published_date: "2024-05-22"
+    window:
+      label: 2025-2034
+      start_year: 2025
+      end_year: 2034
+      fiscal_years: null
+    baseline_vintage: null
+    law_vintage: pre_pl119_21
+    scoring_basis: conventional
+    deficit_effect_billions: 3388.0
+    deficit_range_billions: null
+    signed_convention: positive_increases_deficit
+    includes_debt_service: null
+    policy_step: null
+    scope: null
+    scope_notes: >-
+      Individual and estate provisions only; PWBM's $4,011B total adds $623B of
+      business provisions the module does not extend.
+    is_scorecard_target: false
+    divergence_reasons:
+      - code: scope_bundling
+        summary: "Covers individual and estate provisions only, excluding $623B of business provisions."
+        detail: >-
+          Individual and estate provisions only; PWBM's $4,011B total adds
+          $623B of business provisions the module does not extend.
+    provenance:
+      url: "https://budgetmodel.wharton.upenn.edu/p/2024-05-22-tcja-extenders/"
+      archive_url: null
+      page_or_table: "Table 1, individual subtotal"
+      verbatim_figure_text: null
+      verification_status: carried_over
+      verified_at: null
+      verified_by: null
+      carried_from:
+        file: fiscal_model/data_files/validation/published_house_estimates.csv
+        match:
+          policy_id: tcja_full_extension
+          estimator: Penn Wharton Budget Model
+      repository_verified: null
+      supersedes: null
