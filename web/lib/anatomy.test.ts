@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   buildSankeyLedger,
+  presetPickerGroups,
   buildYearSankey,
   closedYearProjectionNote,
   computeOverlay,
@@ -281,4 +282,17 @@ test("closed-year note names the projection and the actual deficit", () => {
   assert.match(text, /CBO's February 2026 projection/);
   assert.match(text, /\$1\.99T deficit/);
   assert.match(text, /\$173\.2B of customs receipts/);
+});
+
+test("proposal picker lists every preset once, grouped by the budget part it changes", () => {
+  const list = presets().map((p) => ({ id: p.id, name: p.name }));
+  assert.ok(list.length > 0);
+  const groups = presetPickerGroups(list);
+  const ids = groups.flatMap((g) => g.options.map((o) => o.id));
+  assert.equal(ids.length, list.length);
+  assert.equal(new Set(ids).size, list.length);
+  assert.ok(groups.every((g) => g.options.length > 0));
+  assert.equal(groups[groups.length - 1].label, "Several parts of the budget");
+  const corporate = groups.find((g) => g.label === "Corporate income");
+  assert.ok(corporate?.options.some((o) => o.id === "corporate-28pct"));
 });
