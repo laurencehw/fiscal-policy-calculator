@@ -428,12 +428,22 @@ table.sheet th.text, table.sheet td.text { text-align: left; }
 .exploretools .search { flex: 1 1 280px; max-width: 30rem; }
 .exploretools input[type="search"], .exploretools select { font: inherit; font-family: var(--data); font-size: 15px; padding: 7px 10px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); width: 100%; box-sizing: border-box; }
 .exploretools select { width: auto; }
-.explorelist li { display: grid; grid-template-columns: minmax(0, 1fr) 150px 150px; gap: 2px 20px; align-items: baseline; padding: 0; }
+.explorelist li { display: grid; grid-template-columns: minmax(0, 1fr) 150px 290px; gap: 2px 20px; align-items: baseline; padding: 0; }
 .explorelist .exploresection { display: block; }
 .explorelist .explorehead { border-top: 0; padding: 0 0 2px; }
 .explorelist .explorehead .figlabel { text-align: right; display: block; font-family: var(--label); font-size: 12px; letter-spacing: 0.05em; font-variant-caps: all-small-caps; color: var(--muted); }
 .figcell { display: grid; gap: 3px; justify-items: end; }
 .figcell .fig { font-family: var(--data); font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* The published cell: tier badge and audited gap to the left of the figure, on one line. The bar keeps the calculator column's width so both bars share a scale. */
+.figcell .figline { display: flex; align-items: baseline; justify-content: flex-end; gap: 4px 12px; max-width: 100%; }
+.figcell .rowbench { display: inline-flex; align-items: baseline; gap: 6px; font-family: var(--label); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.explorelist .figcell .bartrack { max-width: 150px; }
+.exploretools .benchfilter { display: inline-flex; align-items: center; gap: 8px; }
+.exploretools .benchfilter > span { font-family: var(--label); font-size: 14px; letter-spacing: 0.05em; font-variant-caps: all-small-caps; color: var(--muted); }
+@media (max-width: 900px) {
+  .explorelist li { grid-template-columns: minmax(0, 1fr) 140px 170px; }
+  .figcell .figline { flex-direction: column-reverse; align-items: flex-end; gap: 2px; }
+}
 .fig.published { color: var(--muted); }
 .fig.none { font-size: 13px; }
 .bartrack { width: 100%; height: 4px; background: var(--grid); display: flex; justify-content: flex-end; }
@@ -451,6 +461,8 @@ table.sheet th.text, table.sheet td.text { text-align: left; }
   .explorelist .explorehead > span:first-child { display: none; }
   .explorelist .explorehead > span:first-child + .figlabel { padding-left: 26px; }
   .figcell .fig { font-size: 14px; }
+  .explorelist .figcell .bartrack { max-width: none; }
+  .figcell .rowbench { flex-wrap: wrap; justify-content: flex-end; white-space: normal; }
   .explorelist li > .rowname a { font-size: 16px; }
   .explorelist .rowtext { line-height: 1.4; }
   .explorelist .rowtext .lawchip { margin: 3px 0; }

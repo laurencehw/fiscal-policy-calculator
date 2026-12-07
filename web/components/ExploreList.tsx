@@ -4,11 +4,35 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { EstimateTag } from "@/components/EstimateTag";
 import { MAX_COMPARE, compareHref, toggleId } from "@/lib/compare";
-import { arrange, byDirection, filterRows, scaleOf, viewFromQuery, type ExploreRow, type ExploreShow, type ExploreSort } from "@/lib/explore";
+import {
+  arrange,
+  byBench,
+  byDirection,
+  filterRows,
+  queryFromView,
+  scaleOf,
+  viewFromQuery,
+  type ExploreBench,
+  type ExploreRow,
+  type ExploreShow,
+  type ExploreSort,
+} from "@/lib/explore";
 import { money } from "@/lib/format";
 import type { EstimateIdentity } from "@/lib/identity";
 import { ARCHIVED_AREA, ARCHIVED_NOTE, chipWorthy, currentLawLine } from "@/lib/lawStatus";
+import { FIGURE_TIERS } from "@/lib/tiers";
 import { LawChip } from "@/components/LawStatus";
+
+const GAP_NOTE =
+  "The gap is the audited one from the benchmark record, where the calculator is run on the published score's own terms. It can differ from the distance between the two figures on a row; each proposal's page gives the details. A calibrated row shows no gap, because it agrees with its target by construction.";
+
+const BENCH_CLAUSE: Record<Exclude<ExploreBench, "all">, string> = {
+  published: "Only those with a published score.",
+  preregistered: "Only pre-registered predictions.",
+  unfitted: "Only unfitted reconstructions.",
+  calibrated: "Only calibrated references.",
+  none: "Only those with no published score.",
+};
 
 function Bar({ value, scale, published }: { value: number; scale: number; published?: boolean }) {
   const width = `${Math.max(1, (Math.abs(value) / scale) * 100)}%`;
@@ -20,7 +44,7 @@ function Bar({ value, scale, published }: { value: number; scale: number; publis
   );
 }
 
-/** Explore's list: a filter box, a sort toggle, and one bar per figure on a shared scale. */
+/** Explore's list: a filter box, a benchmark filter, a sort toggle, and one bar per figure on a shared scale. */
 export function ExploreList({
   rows,
   calculator,
@@ -34,16 +58,28 @@ export function ExploreList({
   const [sort, setSort] = useState<ExploreSort>("topic");
   const [picked, setPicked] = useState<string[]>([]);
   const [show, setShow] = useState<ExploreShow>("all");
+  const [bench, setBench] = useState<ExploreBench>("all");
+  const [ready, setReady] = useState(false);
   // A link such as /explore?show=reduces&sort=size opens on that view.
   useEffect(() => {
     const view = viewFromQuery(window.location.search);
     setQuery(view.query);
     setSort(view.sort);
     setShow(view.show);
+    setBench(view.bench);
+    setReady(true);
   }, []);
+  useEffect(() => {
+    if (!ready) return;
+    const next = window.location.pathname + queryFromView({ query, sort, show, bench });
+    if (next !== window.location.pathname + window.location.search) {
+      window.history.replaceState(null, "", next);
+    }
+  }, [ready, query, sort, show, bench]);
   const scale = useMemo(() => scaleOf(rows), [rows]);
-  const shown = filterRows(byDirection(rows, show), query);
+  const shown = filterRows(byBench(byDirection(rows, show), bench), query);
   const groups = arrange(shown, sort);
+  const filtered = show !== "all" || bench !== "all";
   return (
     <div className="explore">
       <div className="exploretools">
@@ -56,6 +92,17 @@ export function ExploreList({
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
+        <label className="benchfilter">
+          <span>Benchmark</span>
+          <select value={bench} onChange={(event) => setBench(event.target.value as ExploreBench)}>
+            <option value="all">All</option>
+            <option value="published">Has a published score</option>
+            <option value="preregistered">{FIGURE_TIERS.out_of_sample.badge}</option>
+            <option value="unfitted">{FIGURE_TIERS.reconstruction.badge}</option>
+            <option value="calibrated">{FIGURE_TIERS.fitted.badge}</option>
+            <option value="none">No published score</option>
+          </select>
+        </label>
         <div className="seg" role="group" aria-label="Order">
           <button type="button" aria-pressed={sort === "topic"} onClick={() => setSort("topic")}>
             By topic
@@ -63,14 +110,28 @@ export function ExploreList({
           <button type="button" aria-pressed={sort === "size"} onClick={() => setSort("size")}>
             Largest first
           </button>
+          <button type="button" aria-pressed={sort === "gap"} title={GAP_NOTE} onClick={() => setSort("gap")}>
+            Largest gap
+          </button>
         </div>
         <p className="note" aria-live="polite">
           {shown.length === rows.length ? `${rows.length} proposals.` : `${shown.length} of ${rows.length} proposals.`}
-          {show !== "all" ? ` Only those that ${show === "reduces" ? "reduce" : "add to"} the deficit. ` : null}
-          {show !== "all" ? (
-            <button type="button" className="linkish" onClick={() => setShow("all")}>
-              Show all
-            </button>
+          {show !== "all" ? ` Only those that ${show === "reduces" ? "reduce" : "add to"} the deficit.` : null}
+          {bench !== "all" ? ` ${BENCH_CLAUSE[bench]}` : null}
+          {filtered ? (
+            <>
+              {" "}
+              <button
+                type="button"
+                className="linkish"
+                onClick={() => {
+                  setShow("all");
+                  setBench("all");
+                }}
+              >
+                Show all
+              </button>
+            </>
           ) : null}
           {shown.length === 0 ? " Nothing matches; try a shorter word." : null}
         </p>
@@ -90,6 +151,7 @@ export function ExploreList({
         <EstimateTag identity={calculator} />
         <EstimateTag identity={published} />
       </p>
+      {sort === "gap" ? <p className="note">{GAP_NOTE}</p> : null}
       <ul className="presetlist explorelist">
         <li className="explorehead" aria-hidden="true">
           <span />
@@ -147,9 +209,19 @@ export function ExploreList({
                   <span className="fig published none">none</span>
                 ) : (
                   <>
-                    <span className="fig published">
-                      <span className="sr-only">Published: </span>
-                      {money(row.published)}
+                    <span className="figline">
+                      {row.tier ? (
+                        <span className="rowbench">
+                          <span className="tierbadge" data-tier={row.tier} title={FIGURE_TIERS[row.tier].description}>
+                            {FIGURE_TIERS[row.tier].badge}
+                          </span>
+                          {row.gapPct != null ? <span className="rowgap">{row.gapPct.toFixed(1)}% gap</span> : null}
+                        </span>
+                      ) : null}
+                      <span className="fig published">
+                        <span className="sr-only">Published: </span>
+                        {money(row.published)}
+                      </span>
                     </span>
                     <Bar value={row.published} scale={scale} published />
                   </>
