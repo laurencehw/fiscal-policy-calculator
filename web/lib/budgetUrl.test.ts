@@ -1,27 +1,57 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildBudgetQuery, parseBudgetParams, type BudgetUrlState } from "./budgetUrl";
+import { PRESET_NODE_MAP } from "./anatomy";
+import {
+  buildBudgetQuery,
+  MAX_BUDGET_PRESETS,
+  parseBudgetParams,
+  parsePresetList,
+  type BudgetUrlState,
+} from "./budgetUrl";
 
 const RANGE = { first_year: 1962, last_year: 2036 };
 
-test("parseBudgetParams and buildBudgetQuery round-trip cleanly", () => {
-  const fullState: BudgetUrlState = {
+test("parseBudgetParams and buildBudgetQuery round-trip cleanly for empty, single, and multi-preset states", () => {
+  const singleState: BudgetUrlState = {
     fy: 2000,
     unit: "pct_gdp",
     view: "over-time",
     basis: "actual",
-    preset: "corporate-28pct",
+    presets: ["corporate-28pct"],
   };
-  const qs = buildBudgetQuery(fullState);
-  assert.equal(qs, "?fy=2000&unit=gdp&view=over-time&basis=actual&preset=corporate-28pct");
-  assert.deepEqual(parseBudgetParams(qs, RANGE), fullState);
+  const singleQs = buildBudgetQuery(singleState);
+  assert.equal(singleQs, "?fy=2000&unit=gdp&view=over-time&basis=actual&preset=corporate-28pct");
+  assert.deepEqual(parseBudgetParams(singleQs, RANGE), singleState);
+
+  const multiState: BudgetUrlState = {
+    fy: 2026,
+    unit: "dollars",
+    view: "sankey",
+    basis: "baseline",
+    presets: ["corporate-28pct", "top-rate-39-6"],
+  };
+  const multiQs = buildBudgetQuery(multiState);
+  assert.equal(
+    multiQs,
+    "?fy=2026&unit=dollars&view=sankey&basis=baseline&preset=corporate-28pct,top-rate-39-6",
+  );
+  assert.deepEqual(parseBudgetParams(multiQs, RANGE), multiState);
+
+  // Encoded commas (%2C) also parse into the same list.
+  assert.deepEqual(
+    parseBudgetParams(
+      "?fy=2026&unit=dollars&view=sankey&basis=baseline&preset=corporate-28pct%2Ctop-rate-39-6",
+      RANGE,
+    ),
+    multiState,
+  );
 
   const dollarState: BudgetUrlState = {
     fy: 1962,
     unit: "dollars",
     view: "sankey",
     basis: "baseline",
-    preset: null,
+    presets: [],
   };
   const dollarQs = buildBudgetQuery(dollarState);
   assert.equal(dollarQs, "?fy=1962&unit=dollars&view=sankey&basis=baseline");
@@ -32,7 +62,7 @@ test("parseBudgetParams and buildBudgetQuery round-trip cleanly", () => {
     unit: null,
     view: null,
     basis: null,
-    preset: null,
+    presets: [],
   };
   assert.equal(buildBudgetQuery(emptyState), "");
   assert.deepEqual(parseBudgetParams("", RANGE), emptyState);
@@ -73,7 +103,7 @@ test("invalid unit, view, and basis values are ignored while valid ones parse", 
   assert.equal(parseBudgetParams("?basis=actual", RANGE).basis, "actual");
 });
 
-test("preset is preserved alongside other params and empty preset is ignored", () => {
+test("single-id preset URLs stay unchanged and empty preset parses to empty list", () => {
   const parsed = parseBudgetParams(
     new URLSearchParams("preset=tcja-full-extension&fy=2030&unit=gdp&view=debt&basis=actual"),
     RANGE,
@@ -83,32 +113,76 @@ test("preset is preserved alongside other params and empty preset is ignored", (
     unit: "pct_gdp",
     view: "debt",
     basis: "actual",
-    preset: "tcja-full-extension",
+    presets: ["tcja-full-extension"],
   });
   assert.equal(
     buildBudgetQuery(parsed),
     "?fy=2030&unit=gdp&view=debt&basis=actual&preset=tcja-full-extension",
   );
 
-  assert.equal(parseBudgetParams("?preset=   ", RANGE).preset, null);
-  assert.equal(
-    parseBudgetParams({ preset: "corporate-28pct", fy: "1999" }, RANGE).preset,
-    "corporate-28pct",
+  assert.deepEqual(parseBudgetParams("?preset=   ", RANGE).presets, []);
+  assert.deepEqual(
+    parseBudgetParams({ preset: "corporate-28pct", fy: "1999" }, RANGE).presets,
+    ["corporate-28pct"],
   );
+  assert.equal(buildBudgetQuery({ presets: ["corporate-28pct"] }), "?preset=corporate-28pct");
+});
+
+test("comma-separated preset parsing preserves order, drops unknown and duplicate ids, and caps at MAX_BUDGET_PRESETS", () => {
+  assert.deepEqual(
+    parseBudgetParams(
+      "?preset=top-rate-39-6,unknown-policy,corporate-28pct,top-rate-39-6,,ss-cap-90pct,not-real",
+      RANGE,
+    ).presets,
+    ["top-rate-39-6", "corporate-28pct", "ss-cap-90pct"],
+  );
+
+  assert.deepEqual(
+    parsePresetList(" corporate-28pct , , top-rate-39-6 , corporate-28pct "),
+    ["corporate-28pct", "top-rate-39-6"],
+  );
+
+  // Unknown-only input yields empty list.
+  assert.deepEqual(parseBudgetParams("?preset=nope,also-nope", RANGE).presets, []);
+
+  // Custom known set restricts parsing to that set.
+  assert.deepEqual(
+    parsePresetList("corporate-28pct,top-rate-39-6", { knownPresets: ["top-rate-39-6"] }),
+    ["top-rate-39-6"],
+  );
+
+  // Cap at MAX_BUDGET_PRESETS (12), keeping the first 12 valid unique ids in order.
+  const allKnown = Object.keys(PRESET_NODE_MAP);
+  assert.ok(allKnown.length > MAX_BUDGET_PRESETS);
+  const fifteen = allKnown.slice(0, MAX_BUDGET_PRESETS + 3);
+  const parsedCapped = parseBudgetParams(`?preset=${fifteen.join(",")}`, RANGE);
+  assert.equal(parsedCapped.presets.length, MAX_BUDGET_PRESETS);
+  assert.deepEqual(parsedCapped.presets, fifteen.slice(0, MAX_BUDGET_PRESETS));
+
+  const builtCapped = buildBudgetQuery({ presets: fifteen });
+  assert.equal(builtCapped, `?preset=${fifteen.slice(0, MAX_BUDGET_PRESETS).join(",")}`);
 });
 
 test("parameter order in buildBudgetQuery is stable regardless of input order", () => {
-  const a = parseBudgetParams("?preset=corporate-28pct&basis=actual&view=debt&unit=dollars&fy=2028", RANGE);
-  const b = parseBudgetParams("?fy=2028&preset=corporate-28pct&unit=dollars&basis=actual&view=debt", RANGE);
+  const a = parseBudgetParams(
+    "?preset=corporate-28pct,top-rate-39-6&basis=actual&view=debt&unit=dollars&fy=2028",
+    RANGE,
+  );
+  const b = parseBudgetParams(
+    "?fy=2028&preset=corporate-28pct,top-rate-39-6&unit=dollars&basis=actual&view=debt",
+    RANGE,
+  );
   const c = buildBudgetQuery({
-    preset: "corporate-28pct",
+    presets: ["corporate-28pct", "top-rate-39-6"],
     basis: "actual",
     view: "debt",
     unit: "dollars",
     fy: 2028,
   });
 
-  assert.equal(buildBudgetQuery(a), "?fy=2028&unit=dollars&view=debt&basis=actual&preset=corporate-28pct");
-  assert.equal(buildBudgetQuery(b), "?fy=2028&unit=dollars&view=debt&basis=actual&preset=corporate-28pct");
-  assert.equal(c, "?fy=2028&unit=dollars&view=debt&basis=actual&preset=corporate-28pct");
+  const expected =
+    "?fy=2028&unit=dollars&view=debt&basis=actual&preset=corporate-28pct,top-rate-39-6";
+  assert.equal(buildBudgetQuery(a), expected);
+  assert.equal(buildBudgetQuery(b), expected);
+  assert.equal(c, expected);
 });

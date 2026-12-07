@@ -36,6 +36,7 @@ export default function BudgetPage() {
   for (const info of presets()) {
     const file = preset(info.id);
     if (!file) continue;
+    const cred = file.conventional.credibility;
     presetOverlays[info.id] = {
       id: info.id,
       name: presetDisplayName(info),
@@ -43,6 +44,14 @@ export default function BudgetPage() {
         year: row.year,
         effect: row.final_effect,
       })),
+      credibility: cred
+        ? {
+            own_row_tier: cred.own_row_tier,
+            own_row_tier_label: cred.own_row_tier_label,
+            own_row_abs_pct_error: cred.own_row_abs_pct_error,
+            evidence_type: cred.evidence_type,
+          }
+        : null,
     };
   }
 

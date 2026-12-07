@@ -1,6 +1,11 @@
 // Pure URL query parsing and serialization for /budget (fy, unit, view, basis, preset).
 
-import type { BudgetAnatomyFile, BudgetBasis, BudgetUnit } from "./anatomy";
+import {
+  PRESET_NODE_MAP,
+  type BudgetAnatomyFile,
+  type BudgetBasis,
+  type BudgetUnit,
+} from "./anatomy";
 
 export type BudgetView = "sankey" | "debt" | "over-time";
 
@@ -8,18 +13,30 @@ export const BUDGET_VIEWS: readonly BudgetView[] = ["sankey", "debt", "over-time
 
 export const BUDGET_BASES: readonly BudgetBasis[] = ["baseline", "actual"] as const;
 
+/** Maximum number of presets carried in a /budget?preset=a,b URL. */
+export const MAX_BUDGET_PRESETS = 12;
+
+const KNOWN_BUDGET_PRESET_IDS: ReadonlySet<string> = new Set(Object.keys(PRESET_NODE_MAP));
+
 export type BudgetUrlState = {
   fy: number | null;
   unit: BudgetUnit | null;
   view: BudgetView | null;
   basis: BudgetBasis | null;
-  preset: string | null;
+  presets: string[];
 };
 
 export type SearchParamsLike =
   | Pick<URLSearchParams, "get">
   | string
   | Record<string, string | string[] | undefined>;
+
+export type ParseBudgetParamsOptions = {
+  /** Allowed preset ids; defaults to the keys of PRESET_NODE_MAP. */
+  knownPresets?: ReadonlySet<string> | readonly string[];
+  /** Maximum number of presets to keep; defaults to MAX_BUDGET_PRESETS (12). */
+  maxPresets?: number;
+};
 
 function readParam(searchParams: SearchParamsLike, key: string): string | null {
   if (typeof searchParams === "string") {
@@ -43,12 +60,44 @@ function isBudgetBasis(value: string): value is BudgetBasis {
 }
 
 /**
+ * Parse a comma-separated preset query value, preserving order, dropping unknown
+ * or duplicate ids, and capping at maxPresets (default 12).
+ */
+export function parsePresetList(
+  raw: string | null | undefined,
+  opts: ParseBudgetParamsOptions = {},
+): string[] {
+  if (!raw) return [];
+  const known: ReadonlySet<string> =
+    opts.knownPresets === undefined
+      ? KNOWN_BUDGET_PRESET_IDS
+      : "has" in opts.knownPresets
+        ? opts.knownPresets
+        : new Set(opts.knownPresets);
+  const cap = Math.max(0, opts.maxPresets ?? MAX_BUDGET_PRESETS);
+  if (cap === 0) return [];
+
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const piece of raw.split(",")) {
+    const id = piece.trim();
+    if (!id || seen.has(id) || !known.has(id)) continue;
+    seen.add(id);
+    out.push(id);
+    if (out.length >= cap) break;
+  }
+  return out;
+}
+
+/**
  * Parse /budget URL query parameters against the data file's fiscal-year range.
  * Invalid fy, unit, view, or basis values are ignored (returned as null).
+ * Unknown or duplicate preset ids are dropped while preserving order.
  */
 export function parseBudgetParams(
   searchParams: SearchParamsLike,
   file: Pick<BudgetAnatomyFile, "first_year" | "last_year">,
+  opts: ParseBudgetParamsOptions = {},
 ): BudgetUrlState {
   const rawFy = readParam(searchParams, "fy")?.trim() ?? "";
   let fy: number | null = null;
@@ -73,38 +122,52 @@ export function parseBudgetParams(
   const rawBasis = readParam(searchParams, "basis")?.trim() ?? "";
   const basis: BudgetBasis | null = isBudgetBasis(rawBasis) ? rawBasis : null;
 
-  const rawPreset = readParam(searchParams, "preset")?.trim() ?? "";
-  const preset = rawPreset.length > 0 ? rawPreset : null;
+  const presets = parsePresetList(readParam(searchParams, "preset"), opts);
 
-  return { fy, unit, view, basis, preset };
+  return { fy, unit, view, basis, presets };
 }
 
 /**
  * Serialize /budget URL state in a stable parameter order (fy, unit, view, basis, preset).
+ * Multiple preset ids are comma-joined in order; single-id URLs stay ?preset=<id>.
  * Returns "" when no parameters are active, otherwise a leading "?" query string.
  */
-export function buildBudgetQuery(state: Partial<BudgetUrlState>): string {
-  const params = new URLSearchParams();
+export function buildBudgetQuery(
+  state: Partial<BudgetUrlState>,
+  opts: { maxPresets?: number } = {},
+): string {
+  const parts: string[] = [];
 
   if (typeof state.fy === "number" && Number.isInteger(state.fy)) {
-    params.set("fy", String(state.fy));
+    parts.push(`fy=${encodeURIComponent(String(state.fy))}`);
   }
   if (state.unit === "dollars") {
-    params.set("unit", "dollars");
+    parts.push("unit=dollars");
   } else if (state.unit === "pct_gdp") {
-    params.set("unit", "gdp");
+    parts.push("unit=gdp");
   }
   if (state.view && isBudgetView(state.view)) {
-    params.set("view", state.view);
+    parts.push(`view=${encodeURIComponent(state.view)}`);
   }
   if (state.basis && isBudgetBasis(state.basis)) {
-    params.set("basis", state.basis);
-  }
-  const preset = state.preset?.trim() ?? "";
-  if (preset.length > 0) {
-    params.set("preset", preset);
+    parts.push(`basis=${encodeURIComponent(state.basis)}`);
   }
 
-  const qs = params.toString();
-  return qs ? `?${qs}` : "";
+  const cap = Math.max(0, opts.maxPresets ?? MAX_BUDGET_PRESETS);
+  const seen = new Set<string>();
+  const cleanPresets: string[] = [];
+  if (cap > 0) {
+    for (const rawId of state.presets ?? []) {
+      const id = rawId.trim();
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      cleanPresets.push(encodeURIComponent(id));
+      if (cleanPresets.length >= cap) break;
+    }
+  }
+  if (cleanPresets.length > 0) {
+    parts.push(`preset=${cleanPresets.join(",")}`);
+  }
+
+  return parts.length > 0 ? `?${parts.join("&")}` : "";
 }

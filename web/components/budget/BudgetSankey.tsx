@@ -7,6 +7,7 @@ import {
   formatComparisonLevel,
   formatShare,
   NO_COMPARABLE_ACTUAL_TEXT,
+  overlayStylePhrase,
   sankeyAriaLabel,
   type ActualComparisonModel,
   type BudgetGroupId,
@@ -14,6 +15,7 @@ import {
   type BudgetNodeId,
   type BudgetUnit,
   type OverlayBand,
+  type OverlayBandStyle,
   type OverlayResult,
   type YearSankeyModel,
 } from "@/lib/anatomy";
@@ -100,13 +102,102 @@ function ribbonPath(x0: number, y0a: number, y0b: number, x1: number, y1a: numbe
   ].join(" ");
 }
 
-function formatOverlayDelta(band: OverlayBand, gdp: number, unit: BudgetUnit): string {
-  const sign = band.delta > 0 ? "+" : "-";
+function formatOverlayDelta(delta: number, gdp: number, unit: BudgetUnit): string {
+  const absValue = Math.abs(delta);
+  if (absValue < 0.05) {
+    return unit === "pct_gdp" ? "0.0%" : "$0.0B";
+  }
+  const sign = delta > 0 ? "+" : "-";
   if (unit === "pct_gdp") {
-    const share = (band.absValue / (gdp > 0 ? gdp : 1)) * 100;
+    const share = (absValue / (gdp > 0 ? gdp : 1)) * 100;
     return `${sign}${pct(share, 1)}`;
   }
-  return money(band.delta, { trillions: true });
+  return money(delta, { trillions: true });
+}
+
+type PlacedOverlaySlice = {
+  band: OverlayBand;
+  offset: number;
+  size: number;
+};
+
+/**
+ * Stack one or more overlay bands inside a node's span without colliding or
+ * overflowing. Positive-delta bands stack from the leading edge (offset 0),
+ * negative-delta bands stack inward from the trailing edge.
+ */
+function placeStackedBands(
+  bands: readonly OverlayBand[],
+  availSpan: number,
+  unitScale: number,
+  minBandSize: number,
+): PlacedOverlaySlice[] {
+  if (bands.length === 0) return [];
+  const span = Math.max(availSpan, minBandSize);
+  const rawSizes = bands.map((band) => Math.max(band.absValue * unitScale, minBandSize));
+  const rawTotal = rawSizes.reduce((sum, s) => sum + s, 0);
+  const shrink = rawTotal > span ? span / rawTotal : 1;
+  const sizes = rawSizes.map((s) => s * shrink);
+
+  let topCursor = 0;
+  let bottomCursor = span;
+  const placed: PlacedOverlaySlice[] = [];
+  for (let i = 0; i < bands.length; i += 1) {
+    const band = bands[i];
+    const size = sizes[i];
+    if (band.delta < 0) {
+      bottomCursor = Math.max(0, bottomCursor - size);
+      placed.push({ band, offset: bottomCursor, size });
+    } else {
+      placed.push({ band, offset: topCursor, size });
+      topCursor += size;
+    }
+  }
+  return placed;
+}
+
+function overlayBandAttrs(
+  style: OverlayBandStyle,
+  overlayHatchId: string,
+  surface: "ribbon" | "node" | "mobile",
+): {
+  fill: string;
+  fillOpacity: number;
+  stroke: string;
+  strokeOpacity: number;
+  strokeWidth: number;
+  strokeDasharray?: string;
+} {
+  if (style === "solid") {
+    return {
+      fill: "var(--ink)",
+      fillOpacity: surface === "ribbon" ? 0.14 : 0.22,
+      stroke: "var(--ink)",
+      strokeOpacity: 1,
+      strokeWidth: surface === "ribbon" ? 1.5 : surface === "node" ? 2 : 1.5,
+    };
+  }
+  if (style === "dashed") {
+    return {
+      fill: "var(--ink)",
+      fillOpacity: surface === "ribbon" ? 0.14 : 0.18,
+      stroke: "var(--ink)",
+      strokeOpacity: 1,
+      strokeWidth: surface === "ribbon" ? 1.25 : 1.5,
+      strokeDasharray: surface === "ribbon" ? "5 3" : "3 2",
+    };
+  }
+  return {
+    fill: `url(#${overlayHatchId})`,
+    fillOpacity: 1,
+    stroke: "var(--ink)",
+    strokeOpacity: 0.6,
+    strokeWidth: surface === "ribbon" ? 0.9 : 1,
+  };
+}
+
+function overlayBandTitle(band: OverlayBand, gdp: number, unit: BudgetUnit): string {
+  return `${band.label}: ${formatOverlayDelta(band.delta, gdp, unit)} (${overlayStylePhrase(band.style)})`;
 }
 
 function nodeFill(node: BudgetNode, hatchId: string): string {
@@ -229,19 +320,26 @@ function layoutDesktop(model: YearSankeyModel) {
 function MobileStackedBar({
   nodes,
   total,
-  bandByNode,
+  bandsByNode,
   hatchId,
+  overlayHatchId,
+  gdp,
+  unit,
   label,
 }: {
   nodes: BudgetNode[];
   total: number;
-  bandByNode: Map<BudgetNodeId, OverlayBand>;
+  bandsByNode: Map<BudgetNodeId, OverlayBand[]>;
   hatchId: string;
+  overlayHatchId: string;
+  gdp: number;
+  unit: BudgetUnit;
   label: string;
 }) {
   const width = 360;
   const height = 28;
   const denom = total > 0 ? total : 1;
+  const scale = width / denom;
   let cursor = 0;
 
   return (
@@ -251,13 +349,23 @@ function MobileStackedBar({
           <rect width="6" height="6" fill="var(--adds)" fillOpacity="0.18" />
           <line x1="0" y1="0" x2="0" y2="6" stroke="var(--adds)" strokeWidth="2" />
         </pattern>
+        <pattern
+          id={overlayHatchId}
+          width="6"
+          height="6"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(-45)"
+        >
+          <rect width="6" height="6" fill="var(--ink)" fillOpacity="0.08" />
+          <line x1="0" y1="0" x2="0" y2="6" stroke="var(--ink)" strokeOpacity="0.6" strokeWidth="1.6" />
+        </pattern>
       </defs>
       {nodes.map((node) => {
         const w = (node.value / denom) * width;
         const x = cursor;
         cursor += w;
-        const band = bandByNode.get(node.id);
-        const bandW = band ? Math.min(Math.max((band.absValue / denom) * width, 4), Math.max(w, 4)) : 0;
+        const bands = bandsByNode.get(node.id) ?? [];
+        const slices = placeStackedBands(bands, w, scale, 4);
         return (
           <g key={node.id}>
             <rect
@@ -269,19 +377,26 @@ function MobileStackedBar({
               stroke="var(--paper)"
               strokeWidth="1"
             />
-            {band ? (
-              <rect
-                x={band.delta < 0 ? Math.max(x, x + w - bandW) : x}
-                y={1}
-                width={bandW}
-                height={height - 2}
-                fill="var(--ink)"
-                fillOpacity="0.22"
-                stroke="var(--ink)"
-                strokeWidth="1.5"
-                strokeDasharray="3 2"
-              />
-            ) : null}
+            {slices.map((slice, sliceIndex) => {
+              const attrs = overlayBandAttrs(slice.band.style, overlayHatchId, "mobile");
+              return (
+                <rect
+                  key={`${node.id}-mband-${slice.band.presetId ?? "sum"}-${sliceIndex}`}
+                  x={x + slice.offset}
+                  y={1}
+                  width={slice.size}
+                  height={height - 2}
+                  fill={attrs.fill}
+                  fillOpacity={attrs.fillOpacity}
+                  stroke={attrs.stroke}
+                  strokeOpacity={attrs.strokeOpacity}
+                  strokeWidth={attrs.strokeWidth}
+                  strokeDasharray={attrs.strokeDasharray}
+                >
+                  <title>{overlayBandTitle(slice.band, gdp, unit)}</title>
+                </rect>
+              );
+            })}
           </g>
         );
       })}
@@ -360,18 +475,25 @@ export function BudgetSankey({
   const ariaLabel = sankeyAriaLabel(model, unit);
   const { scale, centerY0, centerY1, leftPlaced, rightPlaced, groups } = layoutDesktop(model);
 
-  const bandByNode = new Map<BudgetNodeId, OverlayBand>();
+  const bandsByNode = new Map<BudgetNodeId, OverlayBand[]>();
+  const netDeltaByNode = new Map<BudgetNodeId, number>();
   if (overlay.status === "active") {
     for (const band of overlay.nodeBands) {
-      bandByNode.set(band.nodeId, band);
+      const existing = bandsByNode.get(band.nodeId) ?? [];
+      existing.push(band);
+      bandsByNode.set(band.nodeId, existing);
+      netDeltaByNode.set(band.nodeId, (netDeltaByNode.get(band.nodeId) ?? 0) + band.delta);
     }
   }
 
   const isActualBasis = model.basis === "actual";
   const basisKey = model.basis ?? "baseline";
   const desktopHatchId = `budget-hatch-desktop-${model.year}-${basisKey}`;
+  const desktopOverlayHatchId = `budget-overlay-hatch-desktop-${model.year}-${basisKey}`;
   const mobileInHatchId = `budget-hatch-in-${model.year}-${basisKey}`;
+  const mobileInOverlayHatchId = `budget-overlay-hatch-in-${model.year}-${basisKey}`;
   const mobileOutHatchId = `budget-hatch-out-${model.year}-${basisKey}`;
+  const mobileOutOverlayHatchId = `budget-overlay-hatch-out-${model.year}-${basisKey}`;
 
   const centerTitle = `Federal budget, FY${model.year}`;
   const centerFlowTag = isActualBasis
@@ -396,6 +518,16 @@ export function BudgetSankey({
               <rect width="8" height="8" fill="var(--adds)" fillOpacity="0.16" />
               <line x1="0" y1="0" x2="0" y2="8" stroke="var(--adds)" strokeWidth="2.4" />
             </pattern>
+            <pattern
+              id={desktopOverlayHatchId}
+              width="7"
+              height="7"
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(-45)"
+            >
+              <rect width="7" height="7" fill="var(--ink)" fillOpacity="0.08" />
+              <line x1="0" y1="0" x2="0" y2="7" stroke="var(--ink)" strokeOpacity="0.55" strokeWidth="1.6" />
+            </pattern>
           </defs>
 
           <text x={LEFT_BAR_X + BAR_W} y={24} textAnchor="end" className="sankey-colhead">
@@ -413,10 +545,8 @@ export function BudgetSankey({
 
           {/* Left ribbons: revenue, offsetting receipts, borrowing -> center */}
           {leftPlaced.map((item) => {
-            const band = bandByNode.get(item.node.id);
-            const bandH = band ? Math.min(Math.max(band.absValue * scale, 3), Math.max(item.rawH, 3)) : 0;
-            const bandY0 = band && band.delta < 0 ? Math.max(item.y0, item.y1 - bandH) : item.y0;
-            const bandCY0 = band && band.delta < 0 ? Math.max(item.centerY0, item.centerY1 - bandH) : item.centerY0;
+            const bands = bandsByNode.get(item.node.id) ?? [];
+            const slices = placeStackedBands(bands, item.rawH, scale, 3);
 
             return (
               <g key={`left-ribbon-${item.node.id}`}>
@@ -436,33 +566,40 @@ export function BudgetSankey({
                     {`${item.node.label}: ${formatBudgetValue(item.node.value, model.gdp, unit, { trillions: true, includeGdpSuffix: true })} (${formatShare(item.node.share)})`}
                   </title>
                 </path>
-                {band ? (
-                  <path
-                    d={ribbonPath(
-                      LEFT_BAR_X + BAR_W,
-                      bandY0,
-                      bandY0 + bandH,
-                      CENTER_BAR_X,
-                      bandCY0,
-                      bandCY0 + bandH,
-                    )}
-                    fill="var(--ink)"
-                    fillOpacity="0.16"
-                    stroke="var(--ink)"
-                    strokeWidth="1"
-                    strokeDasharray="4 2"
-                  />
-                ) : null}
+                {slices.map((slice, sliceIndex) => {
+                  const attrs = overlayBandAttrs(slice.band.style, desktopOverlayHatchId, "ribbon");
+                  const bandY0 = item.y0 + slice.offset;
+                  const bandCY0 = item.centerY0 + slice.offset;
+                  return (
+                    <path
+                      key={`left-band-${item.node.id}-${slice.band.presetId ?? "sum"}-${sliceIndex}`}
+                      d={ribbonPath(
+                        LEFT_BAR_X + BAR_W,
+                        bandY0,
+                        bandY0 + slice.size,
+                        CENTER_BAR_X,
+                        bandCY0,
+                        bandCY0 + slice.size,
+                      )}
+                      fill={attrs.fill}
+                      fillOpacity={attrs.fillOpacity}
+                      stroke={attrs.stroke}
+                      strokeOpacity={attrs.strokeOpacity}
+                      strokeWidth={attrs.strokeWidth}
+                      strokeDasharray={attrs.strokeDasharray}
+                    >
+                      <title>{overlayBandTitle(slice.band, model.gdp, unit)}</title>
+                    </path>
+                  );
+                })}
               </g>
             );
           })}
 
           {/* Right ribbons: center -> mandatory, discretionary, net interest, surplus */}
           {rightPlaced.map((item) => {
-            const band = bandByNode.get(item.node.id);
-            const bandH = band ? Math.min(Math.max(band.absValue * scale, 3), Math.max(item.rawH, 3)) : 0;
-            const bandY0 = band && band.delta < 0 ? Math.max(item.y0, item.y1 - bandH) : item.y0;
-            const bandCY0 = band && band.delta < 0 ? Math.max(item.centerY0, item.centerY1 - bandH) : item.centerY0;
+            const bands = bandsByNode.get(item.node.id) ?? [];
+            const slices = placeStackedBands(bands, item.rawH, scale, 3);
 
             return (
               <g key={`right-ribbon-${item.node.id}`}>
@@ -482,23 +619,32 @@ export function BudgetSankey({
                     {`${item.node.label}: ${formatBudgetValue(item.node.value, model.gdp, unit, { trillions: true, includeGdpSuffix: true })} (${formatShare(item.node.share)})`}
                   </title>
                 </path>
-                {band ? (
-                  <path
-                    d={ribbonPath(
-                      CENTER_BAR_X + CENTER_BAR_W,
-                      bandCY0,
-                      bandCY0 + bandH,
-                      RIGHT_BAR_X,
-                      bandY0,
-                      bandY0 + bandH,
-                    )}
-                    fill="var(--ink)"
-                    fillOpacity="0.16"
-                    stroke="var(--ink)"
-                    strokeWidth="1"
-                    strokeDasharray="4 2"
-                  />
-                ) : null}
+                {slices.map((slice, sliceIndex) => {
+                  const attrs = overlayBandAttrs(slice.band.style, desktopOverlayHatchId, "ribbon");
+                  const bandY0 = item.y0 + slice.offset;
+                  const bandCY0 = item.centerY0 + slice.offset;
+                  return (
+                    <path
+                      key={`right-band-${item.node.id}-${slice.band.presetId ?? "sum"}-${sliceIndex}`}
+                      d={ribbonPath(
+                        CENTER_BAR_X + CENTER_BAR_W,
+                        bandCY0,
+                        bandCY0 + slice.size,
+                        RIGHT_BAR_X,
+                        bandY0,
+                        bandY0 + slice.size,
+                      )}
+                      fill={attrs.fill}
+                      fillOpacity={attrs.fillOpacity}
+                      stroke={attrs.stroke}
+                      strokeOpacity={attrs.strokeOpacity}
+                      strokeWidth={attrs.strokeWidth}
+                      strokeDasharray={attrs.strokeDasharray}
+                    >
+                      <title>{overlayBandTitle(slice.band, model.gdp, unit)}</title>
+                    </path>
+                  );
+                })}
               </g>
             );
           })}
@@ -524,9 +670,9 @@ export function BudgetSankey({
           {/* Left nodes and inline labels */}
           {leftPlaced.map((item) => {
             const barH = Math.max(item.rawH, 1.5);
-            const band = bandByNode.get(item.node.id);
-            const bandH = band ? Math.min(Math.max(band.absValue * scale, 5), Math.max(barH, 10)) : 0;
-            const bandY = band && band.delta < 0 ? Math.max(item.y0, item.y0 + barH - bandH) : item.y0;
+            const bands = bandsByNode.get(item.node.id) ?? [];
+            const slices = placeStackedBands(bands, barH, scale, 5);
+            const netDelta = netDeltaByNode.get(item.node.id);
             const needsLeader = Math.abs(item.labelY - item.midY) > 3;
             const valueText = `${formatBudgetValue(item.node.value, model.gdp, unit, { trillions: true })} (${formatShare(item.node.share)})`;
 
@@ -541,19 +687,26 @@ export function BudgetSankey({
                   stroke={item.node.hatched ? "var(--adds)" : "none"}
                   strokeWidth={item.node.hatched ? 1 : 0}
                 />
-                {band ? (
-                  <rect
-                    x={LEFT_BAR_X - 3}
-                    y={bandY}
-                    width={BAR_W + 6}
-                    height={bandH}
-                    fill="var(--ink)"
-                    fillOpacity="0.2"
-                    stroke="var(--ink)"
-                    strokeWidth="1.5"
-                    strokeDasharray="3 2"
-                  />
-                ) : null}
+                {slices.map((slice, sliceIndex) => {
+                  const attrs = overlayBandAttrs(slice.band.style, desktopOverlayHatchId, "node");
+                  return (
+                    <rect
+                      key={`left-node-band-${item.node.id}-${slice.band.presetId ?? "sum"}-${sliceIndex}`}
+                      x={LEFT_BAR_X - 3}
+                      y={item.y0 + slice.offset}
+                      width={BAR_W + 6}
+                      height={slice.size}
+                      fill={attrs.fill}
+                      fillOpacity={attrs.fillOpacity}
+                      stroke={attrs.stroke}
+                      strokeOpacity={attrs.strokeOpacity}
+                      strokeWidth={attrs.strokeWidth}
+                      strokeDasharray={attrs.strokeDasharray}
+                    >
+                      <title>{overlayBandTitle(slice.band, model.gdp, unit)}</title>
+                    </rect>
+                  );
+                })}
                 {needsLeader ? (
                   <line
                     x1={LEFT_LABEL_X + 3}
@@ -569,7 +722,7 @@ export function BudgetSankey({
                 </text>
                 <text x={LEFT_LABEL_X} y={item.labelY + 12} textAnchor="end" className="sankey-nodeval">
                   {valueText}
-                  {band ? `  [${formatOverlayDelta(band, model.gdp, unit)}]` : ""}
+                  {netDelta !== undefined ? `  [${formatOverlayDelta(netDelta, model.gdp, unit)}]` : ""}
                 </text>
               </g>
             );
@@ -578,28 +731,35 @@ export function BudgetSankey({
           {/* Right nodes and inline labels */}
           {rightPlaced.map((item) => {
             const barH = Math.max(item.rawH, 1.5);
-            const band = bandByNode.get(item.node.id);
-            const bandH = band ? Math.min(Math.max(band.absValue * scale, 5), Math.max(barH, 10)) : 0;
-            const bandY = band && band.delta < 0 ? Math.max(item.y0, item.y0 + barH - bandH) : item.y0;
+            const bands = bandsByNode.get(item.node.id) ?? [];
+            const slices = placeStackedBands(bands, barH, scale, 5);
+            const netDelta = netDeltaByNode.get(item.node.id);
             const needsLeader = Math.abs(item.labelY - item.midY) > 3;
             const valueText = `${formatBudgetValue(item.node.value, model.gdp, unit, { trillions: true })} (${formatShare(item.node.share)})`;
 
             return (
               <g key={`right-node-${item.node.id}`}>
                 <rect x={RIGHT_BAR_X} y={item.y0} width={BAR_W} height={barH} fill={item.node.color} />
-                {band ? (
-                  <rect
-                    x={RIGHT_BAR_X - 3}
-                    y={bandY}
-                    width={BAR_W + 6}
-                    height={bandH}
-                    fill="var(--ink)"
-                    fillOpacity="0.2"
-                    stroke="var(--ink)"
-                    strokeWidth="1.5"
-                    strokeDasharray="3 2"
-                  />
-                ) : null}
+                {slices.map((slice, sliceIndex) => {
+                  const attrs = overlayBandAttrs(slice.band.style, desktopOverlayHatchId, "node");
+                  return (
+                    <rect
+                      key={`right-node-band-${item.node.id}-${slice.band.presetId ?? "sum"}-${sliceIndex}`}
+                      x={RIGHT_BAR_X - 3}
+                      y={item.y0 + slice.offset}
+                      width={BAR_W + 6}
+                      height={slice.size}
+                      fill={attrs.fill}
+                      fillOpacity={attrs.fillOpacity}
+                      stroke={attrs.stroke}
+                      strokeOpacity={attrs.strokeOpacity}
+                      strokeWidth={attrs.strokeWidth}
+                      strokeDasharray={attrs.strokeDasharray}
+                    >
+                      <title>{overlayBandTitle(slice.band, model.gdp, unit)}</title>
+                    </rect>
+                  );
+                })}
                 {needsLeader ? (
                   <line
                     x1={RIGHT_BAR_X + BAR_W + 2}
@@ -615,7 +775,7 @@ export function BudgetSankey({
                 </text>
                 <text x={RIGHT_LABEL_X} y={item.labelY + 12} textAnchor="start" className="sankey-nodeval">
                   {valueText}
-                  {band ? `  [${formatOverlayDelta(band, model.gdp, unit)}]` : ""}
+                  {netDelta !== undefined ? `  [${formatOverlayDelta(netDelta, model.gdp, unit)}]` : ""}
                 </text>
               </g>
             );
@@ -669,13 +829,16 @@ export function BudgetSankey({
           <MobileStackedBar
             nodes={model.left}
             total={model.leftTotal}
-            bandByNode={bandByNode}
+            bandsByNode={bandsByNode}
             hatchId={mobileInHatchId}
+            overlayHatchId={mobileInOverlayHatchId}
+            gdp={model.gdp}
+            unit={unit}
             label={`Money in for FY${model.year}, totaling ${formatBudgetValue(model.leftTotal, model.gdp, unit, { trillions: true, includeGdpSuffix: true })}`}
           />
           <ul className="sankey-mobile-list">
             {model.left.map((node) => {
-              const band = bandByNode.get(node.id);
+              const netDelta = netDeltaByNode.get(node.id);
               return (
                 <li key={node.id}>
                   <span className="sankey-mobile-name">
@@ -691,7 +854,9 @@ export function BudgetSankey({
                   </span>
                   <span className="sankey-mobile-val">
                     {formatBudgetValue(node.value, model.gdp, unit, { trillions: true })} ({formatShare(node.share)})
-                    {band ? <em className="sankey-delta">{formatOverlayDelta(band, model.gdp, unit)}</em> : null}
+                    {netDelta !== undefined ? (
+                      <em className="sankey-delta">{formatOverlayDelta(netDelta, model.gdp, unit)}</em>
+                    ) : null}
                   </span>
                 </li>
               );
@@ -709,8 +874,11 @@ export function BudgetSankey({
           <MobileStackedBar
             nodes={model.right}
             total={model.rightTotal}
-            bandByNode={bandByNode}
+            bandsByNode={bandsByNode}
             hatchId={mobileOutHatchId}
+            overlayHatchId={mobileOutOverlayHatchId}
+            gdp={model.gdp}
+            unit={unit}
             label={`Money out for FY${model.year}, totaling ${formatBudgetValue(model.rightTotal, model.gdp, unit, { trillions: true, includeGdpSuffix: true })}`}
           />
           {model.groups.length > 0 ? (
@@ -726,7 +894,7 @@ export function BudgetSankey({
                   </div>
                   <ul className="sankey-mobile-list">
                     {members.map((node) => {
-                      const band = bandByNode.get(node.id);
+                      const netDelta = netDeltaByNode.get(node.id);
                       return (
                         <li key={node.id}>
                           <span className="sankey-mobile-name">
@@ -738,7 +906,9 @@ export function BudgetSankey({
                           </span>
                           <span className="sankey-mobile-val">
                             {formatBudgetValue(node.value, model.gdp, unit, { trillions: true })} ({formatShare(node.share)})
-                            {band ? <em className="sankey-delta">{formatOverlayDelta(band, model.gdp, unit)}</em> : null}
+                            {netDelta !== undefined ? (
+                              <em className="sankey-delta">{formatOverlayDelta(netDelta, model.gdp, unit)}</em>
+                            ) : null}
                           </span>
                         </li>
                       );
@@ -750,7 +920,7 @@ export function BudgetSankey({
           ) : (
             <ul className="sankey-mobile-list">
               {model.right.map((node) => {
-                const band = bandByNode.get(node.id);
+                const netDelta = netDeltaByNode.get(node.id);
                 return (
                   <li key={node.id}>
                     <span className="sankey-mobile-name">
@@ -762,7 +932,9 @@ export function BudgetSankey({
                     </span>
                     <span className="sankey-mobile-val">
                       {formatBudgetValue(node.value, model.gdp, unit, { trillions: true })} ({formatShare(node.share)})
-                      {band ? <em className="sankey-delta">{formatOverlayDelta(band, model.gdp, unit)}</em> : null}
+                      {netDelta !== undefined ? (
+                        <em className="sankey-delta">{formatOverlayDelta(netDelta, model.gdp, unit)}</em>
+                      ) : null}
                     </span>
                   </li>
                 );

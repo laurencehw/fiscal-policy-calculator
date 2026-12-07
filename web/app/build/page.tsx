@@ -24,6 +24,8 @@ export default function Build() {
   const ordered = [...live.filter((r) => !r.illustrative), ...live.filter((r) => r.illustrative), ...archived];
   // The calculator's own ten-year conventional score, for rows that are also Explore presets.
   const calculator: Record<string, number> = {};
+  // Build ids that have a calculator conventional year-by-year path for /budget overlays.
+  const budgetOverlayIds: string[] = [];
   // Each scored row's validation tier, so the calculator total can say which tiers it mixes.
   const tiers: Record<string, string> = {};
   const identities: Record<string, { published: EstimateIdentity; model: EstimateIdentity | null }> = {};
@@ -38,6 +40,9 @@ export default function Build() {
     if (scored && typeof scored.ten_year_deficit_impact === "number") {
       calculator[row.build_id] = scored.ten_year_deficit_impact;
       tiers[row.build_id] = scored.credibility?.own_row_tier ?? "none";
+      if (Array.isArray(scored.year_by_year) && scored.year_by_year.length > 0) {
+        budgetOverlayIds.push(row.build_id);
+      }
     }
     // "Published" only when someone outside this repository published the figure.
     const kind = row.cbo_published === false ? "unpublished" : "published";
@@ -75,6 +80,7 @@ export default function Build() {
         scoresDate={versionRef(frame.scores_date, frame.scores_fingerprint)}
         site={siteUrl()}
         scaleCheckRef={scaleCheckRef}
+        budgetOverlayIds={budgetOverlayIds}
       />
     </div>
   );
