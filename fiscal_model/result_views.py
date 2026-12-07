@@ -26,6 +26,20 @@ GROUPINGS: dict[str, IncomeGroupType] = {
 }
 
 
+#: Groupings reported as equal-count quantiles rather than fixed dollar classes.
+EQUAL_COUNT_KEYS = frozenset({"quintile", "decile"})
+
+
+def _counts_not_measured() -> tuple[type, ...]:
+    from fiscal_model.corporate import CorporateTaxPolicy
+    from fiscal_model.tax_expenditures import TaxExpenditurePolicy
+
+    return (CorporateTaxPolicy, TaxExpenditurePolicy)
+
+
+COUNTS_NOT_MEASURED: tuple[type, ...] = _counts_not_measured()
+
+
 def _num(value: Any) -> float:
     return float(value or 0.0)
 
@@ -42,17 +56,30 @@ def distribution_view(policy: Any, engine: DistributionalEngine | None = None) -
     engine = engine or DistributionalEngine(data_year=2022)
     groupings: dict[str, Any] = {}
     for key, group_type in GROUPINGS.items():
-        analysis = engine.analyze_policy(policy, group_type=group_type, prefer_microsim=True)
+        # Quintiles and deciles hold equal counts of units, cut at the
+        # population's own AGI quantiles (6 Dec 2026 review, finding 2.2: the
+        # fixed-dollar "quintiles" put 35-39% of returns in the lowest group).
+        equal_count = key in EQUAL_COUNT_KEYS
+        analysis = engine.analyze_policy(
+            policy, group_type=group_type, prefer_microsim=True, equal_count=equal_count
+        )
         if distribution_not_representable(policy, analysis):
             return {"available": False, "reason": "not_representable", "groupings": {}}
         summary = generate_winners_losers_summary(analysis)
+        engine_name = "microsim" if str(analysis.engine).lower().startswith("micro") else "synthetic"
+        counts_measured = engine_name == "microsim" or not isinstance(policy, COUNTS_NOT_MEASURED)
         groupings[key] = {
-            "engine": "microsim" if str(analysis.engine).lower().startswith("micro") else "synthetic",
+            "engine": engine_name,
             "unit": analysis.unit,
             "year": int(analysis.year),
+            "equal_count": equal_count,
+            # The bracket method for corporate and deduction policies allocates
+            # dollars by income tier and has no count of who pays more: its
+            # "paying more" column restated each group's share of the total.
+            "counts_measured": counts_measured,
             "total_tax_change_billions": _num(analysis.total_tax_change),
-            "pct_with_increase": _num(summary["pct_with_increase"]),
-            "pct_with_decrease": _num(summary["pct_with_decrease"]),
+            "pct_with_increase": _num(summary["pct_with_increase"]) if counts_measured else None,
+            "pct_with_decrease": _num(summary["pct_with_decrease"]) if counts_measured else None,
             "groups": [
                 {
                     "name": r.income_group.name,
@@ -62,8 +89,8 @@ def distribution_view(policy: Any, engine: DistributionalEngine | None = None) -
                     "avg_tax_change": _num(r.tax_change_avg),
                     "pct_of_income": _num(r.tax_change_pct_income),
                     "share_of_total": _num(r.share_of_total_change),
-                    "pct_with_increase": _num(r.pct_with_increase),
-                    "pct_with_decrease": _num(r.pct_with_decrease),
+                    "pct_with_increase": _num(r.pct_with_increase) if counts_measured else None,
+                    "pct_with_decrease": _num(r.pct_with_decrease) if counts_measured else None,
                     "baseline_etr": _num(r.baseline_etr),
                     "new_etr": _num(r.new_etr),
                 }
