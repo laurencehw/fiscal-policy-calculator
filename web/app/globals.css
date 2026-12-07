@@ -381,6 +381,19 @@ table.sheet.words td .cite { display: block; margin-top: 4px; font-size: 13px; }
 .tailorform fieldset.lockable { gap: 16px; }
 .frozen .linkbox { font-family: var(--data); font-size: 13px; padding: 6px 8px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); width: 100%; box-sizing: border-box; }
 .frozen .tailorform { margin-bottom: 0; }
+.assignedlevel { margin: 0; font-family: var(--label); font-size: 14px; color: var(--muted); }
+.assigned { border-left: 3px solid var(--accent); padding-left: 10px; color: var(--ink); }
+.assigned.stale { border-left-color: var(--warn); }
+details.assign { min-width: 0; }
+details.assign > summary { margin-top: 0; }
+details.assign > .frozen { margin-top: 10px; padding: 12px 14px; gap: 12px; grid-template-columns: minmax(0, 1fr); min-width: 0; box-sizing: border-box; }
+details.assign .assignfields { gap: 12px; min-width: 0; }
+details.assign .assignfields .field { min-width: 0; }
+details.assign .assignfields select { width: 100%; box-sizing: border-box; }
+details.assign .assignfields input[type="text"] { max-width: 24rem; }
+@media (max-width: 720px) {
+  details.assign > summary { display: flex; align-items: center; min-height: 44px; }
+}
 
 /* Ask */
 .ask { display: grid; gap: 24px; min-width: 0; }
