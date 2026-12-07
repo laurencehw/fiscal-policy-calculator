@@ -70,7 +70,7 @@ test("the homepage does not hardcode a dollar figure", () => {
 test("contact and privacy are real pages, with no street address", () => {
   assert.ok(contactText().length >= 500, `contact is ${contactText().length}`);
   assert.ok(privacyText().length >= 500, `privacy is ${privacyText().length}`);
-  assert.match(contactText(), /lw3387@nyu\.edu/);
+  assert.match(contactText(), /laurence@lwilsesamson.com/);
   assert.match(privacyText(), /Anthropic/);
   assert.match(privacyText(), /not stored/);
   assert.match(privacyText(), /no analytics or tracking script/);

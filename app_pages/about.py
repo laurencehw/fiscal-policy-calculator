@@ -27,7 +27,7 @@ APP_URL = "https://fiscal-policy-calculator.streamlit.app"
 REPO_URL = "https://github.com/laurencehw/fiscal-policy-calculator"
 SA_POLICY_SPACE_URL = "https://sa-policy-space.vercel.app"
 LINKEDIN_URL = "https://www.linkedin.com/in/laurence-w-764b562"
-CONTACT_EMAIL = "lw3387@nyu.edu"
+CONTACT_EMAIL = "laurence@lwilsesamson.com"
 
 _ABOUT_THIS_CALCULATOR = """### About this calculator
 
