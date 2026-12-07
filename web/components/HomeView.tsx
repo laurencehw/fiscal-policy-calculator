@@ -6,7 +6,7 @@ import { Compare } from "@/components/Compare";
 import { HomeSwap } from "@/components/HomeSwap";
 import { presets } from "@/lib/data";
 import { compareHref } from "@/lib/compare";
-import { compareCards } from "@/lib/compareData";
+import { buildPackageHref, compareCards } from "@/lib/compareData";
 import {
   AUDIENCE_DOORS,
   homeCandidates,
@@ -27,7 +27,8 @@ export function HomeView({ pair }: { pair: [string, string] }) {
   const candidates = homeCandidates();
   const swapOptions = candidates.map((c) => ({
     id: c.id,
-    label: `${c.name} (${FIGURE_TIERS[c.tier].badge})`,
+    label: c.name,
+    group: FIGURE_TIERS[c.tier].name,
   }));
   const trust = trustStrip();
   return (
@@ -60,7 +61,7 @@ export function HomeView({ pair }: { pair: [string, string] }) {
           </div>
           <HomeSwap first={pair[0]} second={pair[1]} options={swapOptions} />
         </div>
-        <Compare cards={compareCards(pair)} />
+        <Compare cards={compareCards(pair)} buildHref={buildPackageHref(pair)} />
         <p className="trust">
           {trust.text} <Link href="/audit">How the scores are checked</Link> ·{" "}
           <Link href="/data">Frozen data and API</Link>

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Compare, type CompareCard } from "@/components/Compare";
 import { CompareSearch, type CompareOption } from "@/components/CompareSearch";
 import { manifest, presets, presetsByArea } from "@/lib/data";
-import { compareCards } from "@/lib/compareData";
+import { buildPackageHref, compareCards } from "@/lib/compareData";
 import { CiteBlock } from "@/components/CiteBlock";
 import { StaleLink } from "@/components/StaleLink";
 import { citation, versionRef } from "@/lib/share";
@@ -60,7 +60,7 @@ export function CompareView({ ids: raw }: { ids: string | string[] | undefined }
 
       {cards.length ? (
         <>
-          <Compare cards={cards} />
+          <Compare cards={cards} buildHref={buildPackageHref(cards.map((card) => card.item.id))} />
           {cite ? <CiteBlock cite={cite} /> : null}
         </>
       ) : (
