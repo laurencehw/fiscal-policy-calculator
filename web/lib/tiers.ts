@@ -18,54 +18,95 @@ export type TierInfo = {
   description: string;
   /** Default /audit anchor for this tier. */
   href: string;
+  /** The method's technical name, kept for the glossary on /audit. */
+  technical: string;
 };
 
 export const FIGURE_TIERS: Record<FigureTierKey, TierInfo> = {
   sealed: {
     key: "sealed",
-    badge: "Sealed",
-    singular: "Sealed check",
-    name: "Sealed checks",
+    badge: "Blind test",
+    singular: "Blind test",
+    name: "Blind tests",
     description:
-      "Published scores locked before the model was run against them, never used to fix the model, and never pooled with the other tiers.",
+      "A published score I locked before the calculator ever ran on it and never used to fix it. The strictest test, but there are only a few so far.",
     href: "/audit#tier-sealed",
+    technical: "Sealed checks",
   },
   out_of_sample: {
     key: "out_of_sample",
-    badge: "Pre-registered",
-    singular: "Pre-registered prediction",
-    name: "Pre-registered predictions",
+    badge: "Option check",
+    singular: "Option check",
+    name: "Option checks",
     description:
-      "Registered before first scored with no constant fitted to its target, though later fixes studied where these rows missed, making this tier closer to a development set than to a sealed test.",
+      "Standard CBO, JCT and Treasury options, never tuned to their answers. I did study their misses to improve the model, so they are a practice set, not a blind test, and none of them is a tax cut.",
     href: "/audit#tier-out-of-sample",
+    technical: "Pre-registered predictions",
   },
   reconstruction: {
     key: "reconstruction",
-    badge: "Unfitted",
-    singular: "Unfitted reconstruction",
-    name: "Unfitted reconstructions",
+    badge: "Real-policy check",
+    singular: "Real-policy check",
+    name: "Real-policy checks",
     description:
-      "Scored against a published figure that no constant is fitted to, so a miss tells us something about the model.",
+      "Published scores of real proposals, tariffs and enacted laws, never tuned to their answers. More varied than the option checks, and it includes most of the tax cuts.",
     href: "/audit#tier-reconstruction",
+    technical: "Unfitted reconstructions",
   },
   fitted: {
     key: "fitted",
-    badge: "Calibrated",
-    singular: "Calibrated reference",
-    name: "Calibrated references",
+    badge: "Tuned (not a test)",
+    singular: "Tuned to match (not a test)",
+    name: "Tuned to match",
     description:
-      "A constant in the module is chosen to reproduce the target score, so closeness here follows by construction and is not an independent test.",
+      "I set one number in the model so it reproduces this published score, so a close match says nothing about accuracy.",
     href: "/audit#tier-fitted",
+    technical: "Calibrated references",
   },
   none: {
     key: "none",
     badge: "No benchmark",
     singular: "no published benchmark",
     name: "No published benchmark",
-    description: "No published benchmark is scored against this exact figure.",
+    description: "No published score exists for this exact policy.",
     href: "/audit#limits",
+    technical: "No benchmark",
   },
 };
+
+/** The stress test of the tuned rows. Detail layer only: it never gets a badge. */
+export const TUNING_STRESS_TEST = {
+  name: "Tuning stress test",
+  technical: "Leave-one-out",
+  description:
+    "Turns each tuned number off in turn to show how far the model drifts from its own target without it.",
+  href: "/audit#tier-leave-one-out",
+};
+
+/** Plain name beside the technical name, for the glossary on /audit. */
+export const TIER_GLOSSARY: readonly { plain: string; technical: string; description: string }[] = [
+  { plain: "Blind tests", technical: "Sealed checks", description: "Locked before the calculator ran on them; never used to fix it; never pooled." },
+  {
+    plain: "Option checks",
+    technical: "Pre-registered predictions",
+    description: "Registered before first scored, with no constant fitted to their targets; their misses were studied to improve the model.",
+  },
+  {
+    plain: "Real-policy checks",
+    technical: "Unfitted reconstructions",
+    description: "Scored against a published figure that no constant is fitted to.",
+  },
+  {
+    plain: "Tuned to match",
+    technical: "Calibrated references (fitted)",
+    description: "A module constant is chosen to reproduce the target, so the match holds by construction.",
+  },
+  {
+    plain: "Tuning stress test",
+    technical: "Leave-one-out",
+    description: "Each fitted constant is re-derived without its own target and scored against it.",
+  },
+];
 
 export const FIGURE_TIER_KEYS: readonly FigureTierKey[] = [
   "sealed",
@@ -95,11 +136,11 @@ export const LEDGER_TIER_NAMES: Record<LedgerTierKey, string> = {
 
 /** Tooltip for a figure with no benchmark row of its own whose range comes from a class band. */
 export const CLASS_BAND_BADGE_TITLE =
-  "No published benchmark for this exact figure; its range comes from pre-registered rows of the same kind of policy.";
+  "No published score for this exact figure; its range comes from option checks on the same kind of policy.";
 
 /** Fallback tooltip when a figure has no benchmark row of its own and its class's band is withheld. */
 export const WITHHELD_CLASS_BADGE_TITLE =
-  "No published benchmark for this exact figure; its kind of policy has pre-registered rows, but no error range is shown for it.";
+  "No published score for this exact figure; its kind of policy has option checks, but no error range is shown for it.";
 
 export const CLASS_BAND_HREF = "/audit#by-class";
 

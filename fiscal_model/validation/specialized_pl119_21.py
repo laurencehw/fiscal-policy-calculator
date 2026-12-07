@@ -139,6 +139,9 @@ _LIMITATIONS: dict[str, list[str]] = {
         "P.L. 119-21 pairs the permanent repeal of personal exemptions with a new "
         "temporary senior deduction, and JCT nets the two in this single row; the "
         "module's offset represents the repeal alone.",
+        "The repeal is valued as one fixed aggregate annual amount grown at "
+        "3%/yr, with no count of exemptions per return and no bracket "
+        "structure.",
     ],
     "pl119_21_child_tax_credit": [
         "The module's CTC component represents the $2,000 TCJA credit; P.L. "

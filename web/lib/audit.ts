@@ -2,7 +2,7 @@
 // No React or Node fs imports, so both node:test and client components can import it.
 import type { Tier } from "./data";
 import { longDate } from "./share";
-import { FIGURE_TIERS, LEDGER_TIER_NAMES } from "./tiers";
+import { FIGURE_TIERS, LEDGER_TIER_NAMES, TUNING_STRESS_TEST } from "./tiers";
 import type {
   ClassEvidenceSummary,
   Evidence,
@@ -244,7 +244,7 @@ export function tierCards(ev: Evidence, sealed: SealedBattery | null): TierCard[
   const loo = ev.leave_one_out;
   cards.push({
     id: "leave-one-out",
-    name: "Leave-one-out",
+    name: TUNING_STRESS_TEST.name,
     n: loo.n,
     mean_abs_error: loo.mean_abs_error,
     median_abs_error: loo.median_abs_error,

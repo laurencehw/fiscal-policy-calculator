@@ -1111,3 +1111,10 @@ table.sheet.te-table td.te-group-cell { white-space: normal; min-width: 22ch; }
   .te-track { height: 14px; }
   .te-bar { top: 2px; bottom: 2px; }
 }
+
+/* /audit first layer: the three kinds of gap */
+.gapkinds { display: grid; gap: 8px; margin: 12px 0; }
+.gapkinds div { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: 4px 16px; }
+.gapkinds dt { font-weight: 600; }
+.gapkinds dd { margin: 0; }
+@media (max-width: 640px) { .gapkinds div { grid-template-columns: minmax(0, 1fr); } }

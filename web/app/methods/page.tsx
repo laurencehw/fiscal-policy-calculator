@@ -58,7 +58,8 @@ export default function Methods() {
   const ev = evidence();
   const v = ev.data_vintages;
   const sealed = sealedBattery();
-  const cards = tierCards(ev, sealed);
+  // Three kinds of check plus the tuned rows; the stress test stays on /audit.
+  const cards = tierCards(ev, sealed).filter((card) => card.id !== "leave-one-out");
   const corp = feedbackOf("corporate-28pct");
   const topOffset = offsetShare("top-rate-39-6");
   const cutOffset = offsetShare("across-the-board-rate-cut-5pp");
@@ -169,14 +170,14 @@ export default function Methods() {
       <section>
         <h2>How close are the numbers?</h2>
         <p>
-          I check the model in separate tiers. The checks answer different questions, so I never pool them into a
-          single accuracy figure.
+          I check the model in separate groups. Each answers a different question, so I never pool them into a single
+          accuracy figure.
         </p>
         <div className="tablescroll">
           <table className="sheet">
             <thead>
               <tr>
-                <th scope="col">Tier</th>
+                <th scope="col">Group</th>
                 <th scope="col">Cases</th>
                 <th scope="col">Average gap</th>
               </tr>
@@ -195,9 +196,9 @@ export default function Methods() {
           </table>
         </div>
         <p>
-          Read each tier with its caveats. The calibrated rows agree with their targets by construction. I have also
-          studied misses in the pre-registered rows to fix the model, so they are closer to a development set than to a
-          sealed test. <Link href="/audit">The full audit</Link> says what each tier does and does not show, and lists
+          Read each group with its caveats. The rows tuned to match agree with their targets by construction, so they
+          are not a test. I studied misses in the option checks to fix the model, so they are a practice set rather than
+          a blind test. <Link href="/audit">The full audit</Link> says what each tier does and does not show, and lists
           every benchmark row.
         </p>
       </section>

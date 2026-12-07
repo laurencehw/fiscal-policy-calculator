@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { dollarGapText, missFor } from "@/lib/audit";
 import { money } from "@/lib/format";
+import { FIGURE_TIERS } from "@/lib/tiers";
 import type { MissExplanations, SealedBattery } from "@/lib/types";
 import { MissDisclosure } from "./MissDisclosure";
 
@@ -14,9 +15,9 @@ export function SealedChecks({
   const s = battery.summary;
   return (
     <>
-      <h2 id="sealed">Sealed checks, including a tax cut</h2>
+      <h2 id="sealed">{FIGURE_TIERS.sealed.name}, including a tax cut</h2>
       <p>
-        I studied the rows above while fixing the model, so they act more like a development set than a sealed test.
+        I studied the option checks above while fixing the model, so they are a practice set, not a blind test.
         None of them is a tax cut. On {s.lock_date} I locked a second, smaller set of published scores that the model
         had never been run against. I entered them before scoring and never used them to fix the model. Any row I use
         for a fix leaves the set. They are Tax Foundation&apos;s <em>Options 3.0</em> rate options, scored on fiscal

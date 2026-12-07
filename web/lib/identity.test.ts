@@ -11,17 +11,17 @@ const noRow = JSON.parse(
   readFileSync(new URL("../../site_data/presets/medicare-surcharge-2pp.json", import.meta.url), "utf8"),
 ) as PresetFile;
 
-test("a fitted row's tag says calibrated and never out of sample", () => {
+test("a fitted row's tag says tuned, not a test, and never out of sample", () => {
   const line = identityLine(estimateIdentity(tcja.conventional, "model"));
-  assert.match(line, /calibrated/i);
+  assert.match(line, /Tuned to match \(not a test\)/);
   assert.doesNotMatch(line, /out of sample/i);
   assert.match(line, /This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline/);
 });
 
-test("the corporate 28% row's tag says unfitted reconstruction", () => {
+test("the corporate 28% row's tag says real-policy check", () => {
   const line = identityLine(estimateIdentity(corp.conventional, "model"));
-  assert.match(line, /Unfitted reconstruction/);
-  assert.doesNotMatch(line, /calibrated/i);
+  assert.match(line, /Real-policy check/);
+  assert.doesNotMatch(line, /tuned|calibrated/i);
   assert.match(line, /This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline/);
 });
 
@@ -44,7 +44,7 @@ test("a policy with no own row takes the class band, withheld-class notice, or n
     "model",
   );
   assert.equal(synthBand.tier, "out_of_sample");
-  assert.match(synthBand.tierLabel, /pre-registered, n=11/);
+  assert.match(synthBand.tierLabel, /option checks, n=11/);
   assert.equal(synthBand.classBand, true);
 
   const synthWithheld = estimateIdentity(
@@ -74,7 +74,7 @@ test("a policy with no own row takes the class band, withheld-class notice, or n
   const live = estimateIdentity(noRow.conventional, "model");
   if ((noRow.conventional.credibility?.n_tier1_rows ?? 0) > 0) {
     assert.equal(live.tier, "out_of_sample");
-    assert.match(live.tierLabel, /pre-registered, n=4/);
+    assert.match(live.tierLabel, /option checks, n=4/);
     assert.equal(live.classBand, true);
   } else {
     assert.equal(live.tier, "none");
@@ -96,9 +96,10 @@ test("the class band is said in reader prose, with the same count (second review
     "model",
   );
   assert.doesNotMatch(band.limitation, /row of its own/);
-  assert.match(band.limitation, /No published score for this exact proposal/);
-  assert.match(band.limitation, /11 ordinary rate change proposals/);
-  assert.equal(classBandSentence(1, null).includes("1 similar proposal "), true);
+  assert.match(band.limitation, /No published score exists for this exact setting/);
+  assert.match(band.limitation, /On 11 CBO, JCT and Treasury options of this kind \(income tax rate changes\)/);
+  assert.match(band.limitation, /studied those misses/);
+  assert.equal(classBandSentence(1, null).includes("On 1 similar CBO, JCT and Treasury option,"), true);
 });
 
 test("a package sum does not claim one baseline or one tier", () => {
@@ -138,9 +139,9 @@ test("a column header with no named producer does not repeat the word published"
 test("sections the tier does not grade carry the producer and window but no tier", () => {
   const file = JSON.parse(readFileSync(new URL("../../site_data/presets/corporate-28pct.json", import.meta.url), "utf8")) as PresetFile;
   const full = estimateIdentity(file.conventional, "model");
-  assert.match(identityLine(full), /Unfitted reconstruction/);
+  assert.match(identityLine(full), /Real-policy check/);
   const bare = withoutTier(full);
-  assert.doesNotMatch(identityLine(bare), /Calibrated reference|pre-registered|out-of-sample|reconstruction/i);
+  assert.doesNotMatch(identityLine(bare), /Tuned|Real-policy|Option check|pre-registered|out-of-sample|reconstruction/i);
   assert.match(identityLine(bare), /This calculator · conventional · FY2026-2035/);
   assert.equal(tierBadge(bare), null);
 });
@@ -163,31 +164,32 @@ test("the audit identity names the baseline and keeps tiers separate", () => {
   assert.equal(tierBadge(identity), null);
 });
 
-test("a pre-registered row renders as Pre-registered even when site_data still has the old label", () => {
+test("an out-of-sample row renders as an Option check even when site_data still has an old label", () => {
   const identity = estimateIdentity(top396.conventional, "model");
   assert.equal(identity.tier, "out_of_sample");
-  assert.equal(identity.tierLabel, "Pre-registered prediction");
+  assert.equal(identity.tierLabel, "Option check");
   assert.doesNotMatch(identityLine(identity), /out-of-sample|out of sample/i);
   const badge = tierBadge(identity);
   assert.ok(badge);
   assert.equal(badge.key, "out_of_sample");
-  assert.equal(badge.label, "Pre-registered");
+  assert.equal(badge.label, "Option check");
   assert.equal(badge.href, "/audit#bench-biden_high_income_tax");
-  assert.match(badge.title, /development set/i);
+  assert.match(badge.title, /not tuned to match/);
+  assert.match(badge.title, /studied to improve the model/);
 });
 
 test("tierBadge links own benchmark rows to #bench-<id>, falls back to tier card, and distinguishes class-band vs unbenchmarked", () => {
   const fitBadge = tierBadge(estimateIdentity(tcja.conventional, "model"));
   assert.ok(fitBadge);
   assert.equal(fitBadge.key, "fitted");
-  assert.equal(fitBadge.label, "Calibrated");
+  assert.equal(fitBadge.label, "Tuned (not a test)");
   assert.equal(fitBadge.href, "/audit#bench-tcja_full_extension");
-  assert.match(fitBadge.title, /by construction/i);
+  assert.match(fitBadge.title, /says nothing about accuracy/i);
 
   const recBadge = tierBadge(estimateIdentity(corp.conventional, "model"));
   assert.ok(recBadge);
   assert.equal(recBadge.key, "reconstruction");
-  assert.equal(recBadge.label, "Unfitted");
+  assert.equal(recBadge.label, "Real-policy check");
   assert.equal(recBadge.href, "/audit#bench-biden_corporate_28");
 
   const ownWithoutId = estimateIdentity(
@@ -205,7 +207,7 @@ test("tierBadge links own benchmark rows to #bench-<id>, falls back to tier card
   assert.equal(bandBadge.key, "none");
   assert.equal(bandBadge.label, "No benchmark");
   assert.equal(bandBadge.href, "/audit#by-class");
-  assert.match(bandBadge.title, /pre-registered/i);
+  assert.match(bandBadge.title, /option checks/i);
 
   const withheldBadge = tierBadge(
     estimateIdentity(

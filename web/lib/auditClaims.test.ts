@@ -163,7 +163,9 @@ test("all five figure tiers define a non-empty badge, name, description and /aud
     assert.ok(tier.description.trim().length > 0, `${key}.description is empty`);
     assert.ok(tier.href.startsWith("/audit#"), `${key}.href must start with /audit#, got ${tier.href}`);
   }
-  assert.equal(FIGURE_TIERS.out_of_sample.badge, "Pre-registered");
-  assert.match(FIGURE_TIERS.out_of_sample.description, /development set/i);
-  assert.match(FIGURE_TIERS.fitted.description, /by construction/i);
+  assert.equal(FIGURE_TIERS.out_of_sample.badge, "Option check");
+  assert.match(FIGURE_TIERS.out_of_sample.description, /practice set, not a blind test/i);
+  assert.match(FIGURE_TIERS.out_of_sample.description, /none of them is a tax cut/i);
+  assert.match(FIGURE_TIERS.fitted.description, /says nothing about accuracy/i);
+  assert.equal(FIGURE_TIERS.fitted.badge, "Tuned (not a test)");
 });

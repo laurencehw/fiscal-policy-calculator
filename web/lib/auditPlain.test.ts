@@ -1,0 +1,134 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  GAP_KIND_LABELS,
+  blindPublisherNote,
+  blindTestLabel,
+  expertSpread,
+  gapKindCounts,
+  gapKindSentence,
+  historyItems,
+  plainCards,
+  spreadSentence,
+  tunedLine,
+} from "./auditPlain";
+import { evidence, missExplanations, preset, publishedEstimates, sealedBattery } from "./data";
+import { FIGURE_TIERS } from "./tiers";
+import type { Credibility, MissExplanations, PresetEstimates } from "./types";
+
+const FIRST_LAYER_BANNED = /pre-registered|unfitted|calibrated|leave-one-out|development set|out-of-sample/i;
+
+test("the first-screen cards read every figure from the export and never pool groups", () => {
+  const ev = evidence();
+  const sealed = sealedBattery();
+  const cards = plainCards(ev, sealed);
+  assert.deepEqual(
+    cards.map((c) => c.id),
+    sealed && sealed.rows.length ? ["option", "real-policy", "blind"] : ["option", "real-policy"],
+  );
+  const [option, real] = cards;
+  assert.equal(option.name, FIGURE_TIERS.out_of_sample.name);
+  assert.equal(option.headline, `${ev.out_of_sample.mean_abs_error.toFixed(1)}%`);
+  assert.ok(option.lines[0].includes(`${ev.out_of_sample.n} published options`));
+  assert.ok(option.lines.some((l) => /practice set, not a blind test/.test(l)));
+  assert.equal(real.headline, `${ev.calibrated.reconstruction.mean_abs_error.toFixed(1)}%`);
+  assert.ok(real.lines[0].includes(`${ev.calibrated.reconstruction.n} real proposals`));
+  for (const card of cards) {
+    for (const line of card.lines) assert.doesNotMatch(line, FIRST_LAYER_BANNED, line);
+  }
+  if (sealed && sealed.rows.length) {
+    const blind = cards[2];
+    assert.equal(blind.headline, null, "blind tests lead with each row, not the average");
+    for (const row of sealed.rows) {
+      if (typeof row.abs_percent_error === "number") {
+        assert.ok(blind.lines.some((l) => l.endsWith(`${row.abs_percent_error!.toFixed(1)}%`)), row.case_id);
+      }
+    }
+  }
+});
+
+test("blind-test labels drop the publisher prefix and read percent as %", () => {
+  assert.equal(
+    blindTestLabel("Tax Foundation Option 4: Raise the Top Marginal Individual Income Tax Rate to 50 Percent"),
+    "Raise the Top Marginal Individual Income Tax Rate to 50%",
+  );
+  assert.equal(blindTestLabel("Plain name"), "Plain name");
+});
+
+test("the tuned line and history name the stress test without technical words", () => {
+  const ev = evidence();
+  const line = tunedLine(ev);
+  assert.match(line, /is not a test/);
+  assert.ok(line.includes(`${ev.leave_one_out.n} cases`));
+  assert.doesNotMatch(line, FIRST_LAYER_BANNED);
+  for (const item of historyItems(ev, sealedBattery())) assert.doesNotMatch(item.body, FIRST_LAYER_BANNED, item.lead);
+  const note = blindPublisherNote(sealedBattery());
+  if (note) assert.match(note, /official scorekeepers/);
+});
+
+test("gap kinds are counted by row, never by cause code, with withdrawn targets apart", () => {
+  const sample: MissExplanations = {
+    schema_version: 1,
+    cause_labels: {},
+    gap_kind_labels: GAP_KIND_LABELS,
+    gap_kind_definitions: {},
+    rows: {
+      a: { tier: "reconstruction", approved_at: "2026-12-07", causes: [], gap_kinds: ["calculator_limit", "scoring_rules"] },
+      b: { tier: "reconstruction", approved_at: "2026-12-07", causes: [], gap_kinds: ["scoring_rules"] },
+      c: { tier: "out_of_sample", approved_at: "2026-12-07", causes: [], gap_kinds: ["economics"] },
+      d: { tier: "retired", approved_at: "2026-12-07", causes: [], gap_kinds: ["withdrawn"] },
+    },
+  };
+  const counts = gapKindCounts(sample);
+  assert.deepEqual(counts, { explained: 3, calculator_limit: 1, scoring_rules: 2, economics: 1, mixed: 1, withdrawn: 1 });
+  assert.equal(
+    gapKindSentence(counts),
+    "Across the 3 explained misses, 1 involve a calculator limit, 2 a difference in scoring rules and 1 a disputed economic response (1 involve more than one).",
+  );
+  assert.equal(gapKindSentence(gapKindCounts(null)), "");
+});
+
+test("the live gap-kind labels match the export and every approved row is counted", () => {
+  const misses = missExplanations();
+  if (!misses) return;
+  assert.deepEqual(misses.gap_kind_labels, GAP_KIND_LABELS);
+  const counts = gapKindCounts(misses);
+  assert.equal(counts.explained + counts.withdrawn, Object.keys(misses.rows).length);
+  // A calculator limit, when a row has one, is listed first.
+  for (const [id, row] of Object.entries(misses.rows)) {
+    const kinds = row.causes.map((c) => c.gap_kind);
+    const firstOther = kinds.findIndex((k) => k !== "calculator_limit");
+    if (firstOther >= 0) assert.ok(!kinds.slice(firstOther).includes("calculator_limit"), id);
+  }
+});
+
+test("the experts' spread flags scores on a different window and says where my estimate sits", () => {
+  const estimates = {
+    estimates: [
+      { estimate_id: "x__a", estimator: "a", estimator_label: "House A", publisher_label: null, document_title: "A", published_date: "2025-01", window: { label: "FY2025-2034", start_year: 2025, end_year: 2034, fiscal_years: true }, scoring_basis: "conventional", deficit_effect_billions: -1800 },
+      { estimate_id: "x__b", estimator: "b", estimator_label: "House B", publisher_label: null, document_title: "B", published_date: "2025-01", window: { label: "FY2026-2035", start_year: 2026, end_year: 2035, fiscal_years: true }, scoring_basis: "conventional", deficit_effect_billions: -1400 },
+    ],
+  } as unknown as PresetEstimates;
+  const cred = { own_row_window: "FY2025-2034", own_row_model_billions: -1500, own_row_tier: "reconstruction" } as Credibility;
+  const spread = expertSpread("x", estimates, cred);
+  assert.ok(spread);
+  assert.equal(spread.low.who, "House A");
+  assert.equal(spread.high.offWindow, true);
+  assert.equal(spread.inside, true);
+  assert.equal(spread.tierBadge, FIGURE_TIERS.reconstruction.badge);
+  const sentence = spreadSentence(spread);
+  assert.match(sentence, /House B, FY2026-2035 window/);
+  assert.match(sentence, /inside that range/);
+  assert.equal(expertSpread("x", { estimates: [estimates.estimates[0]] } as PresetEstimates, cred), null);
+});
+
+test("the reciprocal tariff preset carries a live experts' spread", () => {
+  const spread = expertSpread(
+    "tariff-reciprocal",
+    publishedEstimates("tariff-reciprocal"),
+    preset("tariff-reciprocal")?.conventional.credibility,
+  );
+  assert.ok(spread);
+  assert.ok(spread.records.length >= 2);
+  assert.ok(spread.low.figure <= spread.high.figure);
+});

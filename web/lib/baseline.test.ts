@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { axisMoney, deficitPaths, pathGap, sum, trillions } from "./baseline";
+import { axisMoney, deficitPaths, gdpShareLine, pathGap, shareOfGdp, sum, trillions } from "./baseline";
 import { baseline, preset } from "./data";
 
 test("the February 2026 baseline deficit is $23.1T and the chart gap is the headline", () => {
@@ -24,4 +24,27 @@ test("axis labels stay short enough for a phone", () => {
   assert.equal(axisMoney(32095), "$32T");
   assert.equal(axisMoney(1852), "$1.9T");
   assert.equal(axisMoney(-400), "-$400B");
+});
+
+test("a ten-year figure as a share of GDP sums both sides over the same years", () => {
+  const years = [
+    { fiscal_year: 2026, deficit_billions: 0, debt_held_by_public_billions: 0, nominal_gdp_billions: 1000 },
+    { fiscal_year: 2027, deficit_billions: 0, debt_held_by_public_billions: 0, nominal_gdp_billions: 3000 },
+  ];
+  assert.equal(shareOfGdp(years, [{ year: 2026, value: -10 }, { year: 2027, value: -30 }]), -1);
+  // A year the baseline does not carry means no share rather than a wrong one.
+  assert.equal(shareOfGdp(years, [{ year: 2025, value: -10 }, { year: 2026, value: -10 }]), null);
+  assert.equal(shareOfGdp(years, []), null);
+  assert.equal(gdpShareLine(-0.2634, "FY2026-2035"), "0.26% of GDP over FY2026-2035");
+  assert.equal(gdpShareLine(0.0421, "FY2026-2035"), "0.042% of GDP over FY2026-2035");
+  assert.equal(gdpShareLine(1.234, "FY2026-2035"), "1.2% of GDP over FY2026-2035");
+});
+
+test("the corporate 28% preset's conventional score is a fraction of a percent of GDP", () => {
+  const c = preset("corporate-28pct")!.conventional;
+  const share = shareOfGdp(
+    baseline().years,
+    c.year_by_year.map((row) => ({ year: row.year, value: row.final_effect })),
+  );
+  assert.ok(share !== null && share < 0 && share > -1, `share ${share}`);
 });
