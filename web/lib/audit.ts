@@ -308,3 +308,20 @@ export function auditHashTarget(hash: string): string | null {
   if (hash === "#sealed" || /^#bench-[A-Za-z0-9_-]+$/.test(hash)) return `/audit${hash}`;
   return null;
 }
+
+/**
+ * A row's gap in dollars, unsigned like the percentage beside it: the distance between the
+ * calculator's figure and the published one. Null when the row has not been scored.
+ */
+export function dollarGap(model: number | null | undefined, published: number | null | undefined): number | null {
+  if (typeof model !== "number" || typeof published !== "number") return null;
+  if (!Number.isFinite(model) || !Number.isFinite(published)) return null;
+  return Math.abs(model - published);
+}
+
+/** The dollar gap as the ledger prints it ("$316.3B"), or "" when there is none. */
+export function dollarGapText(model: number | null | undefined, published: number | null | undefined): string {
+  const gap = dollarGap(model, published);
+  if (gap === null) return "";
+  return `$${gap.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}B`;
+}

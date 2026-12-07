@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { dollarGapText } from "@/lib/audit";
 import { money } from "@/lib/format";
 import type { SealedBattery } from "@/lib/types";
 
@@ -25,6 +26,7 @@ export function SealedChecks({ battery }: { battery: SealedBattery }) {
               <th scope="col">Published</th>
               <th scope="col">Calculator</th>
               <th scope="col">Gap</th>
+              <th scope="col">Gap in dollars</th>
             </tr>
           </thead>
           <tbody>
@@ -40,6 +42,7 @@ export function SealedChecks({ battery }: { battery: SealedBattery }) {
                 <td>{money(r.published_10yr_billions)}</td>
                 <td>{r.model_10yr_billions === undefined ? "Not yet scored" : money(r.model_10yr_billions)}</td>
                 <td>{r.abs_percent_error === undefined ? "" : `${r.abs_percent_error.toFixed(1)}%`}</td>
+                <td>{dollarGapText(r.model_10yr_billions, r.published_10yr_billions)}</td>
               </tr>
             ))}
           </tbody>
