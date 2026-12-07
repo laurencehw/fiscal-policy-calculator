@@ -258,10 +258,10 @@ export const AUDIENCE_DOORS: AudienceDoor[] = [
   },
   {
     who: "Journalist",
-    body: "Compare proposals side by side, and see which estimates sit furthest from their published scores.",
+    body: "Compare proposals side by side, and see each estimate beside its published score, the largest proposals first.",
     links: [
       { label: "Compare proposals", href: "/compare" },
-      { label: "Published scores, largest gap first", href: "/explore?bench=published&sort=gap" },
+      { label: "Published scores, largest proposals first", href: "/explore?bench=published&sort=size" },
     ],
   },
   {
