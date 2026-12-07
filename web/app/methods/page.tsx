@@ -162,8 +162,9 @@ function Sealed({ battery }: { battery: SealedBattery }) {
           McClelland and Muthitacharoen&apos;s 0.72) puts the revenue-maximizing combined rate near 31%, so taking the
           top rate from 23.8% to 33.8% raises almost nothing once people defer sales. Tax Foundation, closer to
           Agersnap and Zidar&apos;s lower estimates, finds {money(-362.5)}. That is a disagreement about one parameter
-          in the literature, not a coding error, and <Link href="/tailor">Tailor</Link> lets you choose the
-          parameter.
+          in the literature, not a coding error. On{" "}
+          <Link href="/tailor?type=capital_gains&rate=10&who=top500k&cge=0.3&run=1">Tailor</Link> you can choose the
+          elasticity yourself and see how far the answer moves.
         </li>
       </ul>
       {battery.retired.length ? (
