@@ -29,6 +29,7 @@ export function snapshotIndex(): SnapshotIndex {
     const data = JSON.parse(bytes.toString("utf8")) as Snapshot;
     return {
       id: data.id,
+      schema: data.schema ?? null,
       scores_date: data.scores_date,
       scores_fingerprint: data.scores_fingerprint,
       file,

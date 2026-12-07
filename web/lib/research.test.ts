@@ -18,6 +18,7 @@ import {
 
 const entry = (id: string, extra: Partial<SnapshotIndexEntry> = {}): SnapshotIndexEntry => ({
   id,
+  schema: "fiscal-policy-calculator/snapshot/v2",
   scores_date: id.slice(0, 10),
   scores_fingerprint: id.slice(11),
   file: `${id}.json`,
@@ -87,6 +88,9 @@ test("the committed snapshots form an unbroken hash chain, and the newest is the
   index.snapshots.forEach((row, i) => {
     assert.equal(row.file, `${row.id}.json`);
     assert.equal(row.id, `${row.scores_date}-${row.scores_fingerprint}`);
+    if (row.schema === "fiscal-policy-calculator/snapshot/v2") {
+      assert.match(row.source_commit ?? "", /^[0-9a-f]{40}$/, row.id);
+    }
     if (i > 0) {
       // Each snapshot names the one before it and that file's sha256; an edit to an old one breaks this.
       assert.equal(row.previous_snapshot_id, index.snapshots[i - 1].id, row.id);
@@ -101,6 +105,7 @@ test("the committed snapshots form an unbroken hash chain, and the newest is the
   const { data: snapshot } = snapshotFile(latest);
   const head = provenance(snapshot, "https://x.org");
   assert.equal(head.snapshot_id, latest.id);
+  assert.equal(typeof head.source_tree_dirty, "boolean");
   assert.match(head.sign_convention ?? "", /positive increases the deficit/);
   const rows = presetSummaries(snapshot, "https://x.org");
   assert.equal(rows.length, manifest.presets);

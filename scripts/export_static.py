@@ -59,9 +59,11 @@ The script calls the API's own endpoint functions, so an exported preset is the
 API's answer by construction; ``tests/test_export_static.py`` checks it anyway.
 The output carries no timestamps, so a night with no model change writes
 identical files and the nightly job has nothing to commit. The one date in it,
-``manifest.json``'s ``scores_date``, is the day the scored figures last changed:
-it moves only when ``scores_fingerprint`` does, and share links carry it as
-``v=`` so a page can say when the numbers behind an old link were recomputed.
+``manifest.json``'s ``scores_date``, is the day the snapshot content last
+changed: it moves when anything a snapshot holds changes (a figure, a
+year-by-year path, a published comparison score, an error band, a list price or
+a validation tier), and share links carry it as ``v=`` so a page can say when
+the numbers behind an old link were recomputed.
 
 Usage:
     python scripts/export_static.py                 # writes site_data/
@@ -73,9 +75,11 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime as dt
-import hashlib
 import json
+import os
+import re
 import shutil
+import subprocess
 import sys
 from dataclasses import asdict
 from pathlib import Path
@@ -589,24 +593,58 @@ def classroom_payloads() -> dict[str, Any]:
     }
 
 
-def scores_fingerprint(figures: dict[str, Any]) -> str:
-    """A short hash of the scored figures, rounded to $0.1B so float noise is not a change."""
+_COMMIT_SHA = re.compile(r"^[0-9a-fA-F]{40}$")
 
-    def rounded(value: Any) -> Any:
-        if isinstance(value, float):
-            return round(value, 1) + 0.0  # -0.0 and 0.0 hash alike
-        if isinstance(value, dict):
-            return {k: rounded(v) for k, v in sorted(value.items())}
-        if isinstance(value, list):
-            return [rounded(v) for v in value]
-        return value
 
-    text = json.dumps(rounded(figures), sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+def _git(*args: str) -> str | None:
+    try:
+        proc = subprocess.run(
+            ["git", *args],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=5,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if proc.returncode != 0:
+        return None
+    return proc.stdout
+
+
+def source_commit() -> tuple[str | None, bool]:
+    """The commit checked out when the export ran, and whether tracked code was edited.
+
+    ``source_tree_dirty`` is true when tracked files outside ``site_data/`` and
+    ``fiscal_model/data_files/bills.db`` (the two paths the nightly job rewrites)
+    have uncommitted edits on top of the checked-out commit.
+    """
+    env_sha = os.environ.get("GITHUB_SHA", "").strip()
+    if _COMMIT_SHA.fullmatch(env_sha):
+        sha: str | None = env_sha.lower()
+    else:
+        head = (_git("rev-parse", "HEAD") or "").strip()
+        sha = head.lower() if _COMMIT_SHA.fullmatch(head) else None
+    status = _git(
+        "status",
+        "--porcelain",
+        "--untracked-files=no",
+        "--",
+        ".",
+        ":(exclude)site_data",
+        ":(exclude)fiscal_model/data_files/bills.db",
+    )
+    dirty = bool(status and status.strip())
+    return sha, dirty
 
 
 def scores_date(fingerprint: str, previous: dict[str, Any] | None, today: str) -> str:
-    """Keep the previous date while the figures are unchanged; otherwise today."""
+    """Keep the previous date while the snapshot content is unchanged; otherwise today.
+
+    Moves when anything a snapshot holds changes (a figure, a year-by-year path,
+    a published comparison score, an error band, a list price or a validation tier).
+    """
     if previous and previous.get("scores_fingerprint") == fingerprint and previous.get("scores_date"):
         return str(previous["scores_date"])
     return today
@@ -768,7 +806,12 @@ def _restore_snapshots(holding: Path | None, out: Path) -> None:
     shutil.rmtree(holding, ignore_errors=True)
 
 
-def export(out: Path, *, today: str | None = None) -> dict[str, Any]:
+def export(
+    out: Path,
+    *,
+    today: str | None = None,
+    commit: tuple[str | None, bool] | None = None,
+) -> dict[str, Any]:
     """Write the whole export to ``out`` (replacing it) and return the manifest."""
     import api
 
@@ -791,16 +834,14 @@ def export(out: Path, *, today: str | None = None) -> dict[str, Any]:
     comparison_models: dict[bool, Any] = {}
     windows: set[str] = set()
     headlines: dict[str, float] = {}
-    figures: dict[str, Any] = {"presets": {}, "build": {}}
+    conventional_scores: dict[str, float] = {}
     for preset in index["presets"]:
         conventional = score_preset_payload(preset["id"], dynamic=False)
         dynamic = score_preset_payload(preset["id"], dynamic=True)
         if preset["id"] in STRIP_POLICY_IDS:
             headlines[preset["id"]] = float(conventional["ten_year_deficit_impact"])
-        figures["presets"][preset["id"]] = [
-            conventional.get("ten_year_deficit_impact"),
-            dynamic.get("dynamic_adjusted_impact"),
-        ]
+        if conventional.get("ten_year_deficit_impact") is not None:
+            conventional_scores[preset["id"]] = float(conventional["ten_year_deficit_impact"])
         vintages.add(conventional["baseline_vintage"])
         windows.add(conventional["budget_window"])
         _write(
@@ -809,11 +850,8 @@ def export(out: Path, *, today: str | None = None) -> dict[str, Any]:
         )
         _write(out / "views" / f"{preset['id']}.json", preset_views_payload(preset["id"], comparison_models))
 
-    catalog = build_catalog_payload(
-        {pid: pair[0] for pid, pair in figures["presets"].items() if pair and pair[0] is not None}
-    )
+    catalog = build_catalog_payload(conventional_scores)
     _write(out / "build-catalog.json", catalog)
-    figures["build"] = {row["build_id"]: row["score"] for row in catalog}
     _write(out / "package-joint.json", package_joint_payload())
     scorecard = scorecard_payload()
     _write(out / "validation" / "scorecard.json", scorecard)
@@ -862,18 +900,26 @@ def export(out: Path, *, today: str | None = None) -> dict[str, Any]:
             "the deficit, negative reduces it."
         ),
     }
-    fingerprint = scores_fingerprint({**figures, "vintages": sorted(vintages)})
+    _write(out / "manifest.json", manifest)
+    from scripts import site_snapshots
+
+    fingerprint = site_snapshots.content_fingerprint(site_snapshots.snapshot_content(out))
     manifest["scores_fingerprint"] = fingerprint
     manifest["scores_date"] = scores_date(fingerprint, previous, day)
     _write(out / "manifest.json", manifest)
-    from scripts.site_snapshots import write_snapshot
 
     previous_id = (
         f"{previous['scores_date']}-{previous['scores_fingerprint']}"
         if previous and previous.get("scores_date") and previous.get("scores_fingerprint")
         else None
     )
-    write_snapshot(out, previous_id=previous_id)
+    commit_sha, tree_dirty = source_commit() if commit is None else commit
+    site_snapshots.write_snapshot(
+        out,
+        source_commit=commit_sha,
+        source_tree_dirty=tree_dirty,
+        previous_id=previous_id,
+    )
     after = export_snapshot(out)
     new_items = changes_between(before, after, day) if after else []
     _write(

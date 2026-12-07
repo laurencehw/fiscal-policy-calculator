@@ -16,7 +16,7 @@ from fastapi.testclient import TestClient
 
 import api as api_module
 from fiscal_model import api_security
-from scripts import export_static
+from scripts import export_static, site_snapshots
 
 ROOT = Path(__file__).resolve().parents[1]
 COMMITTED = ROOT / "site_data"
@@ -287,14 +287,36 @@ def test_the_scores_date_moves_only_when_the_figures_do(exported: Path):
     manifest = _read(exported / "manifest.json")
     assert len(manifest["scores_fingerprint"]) == 12
     assert len(manifest["scores_date"]) == 10  # YYYY-MM-DD
-    fp = export_static.scores_fingerprint({"presets": {"a": [-100.0, -90.0]}})
-    # Float noise below $0.05B is not a change.
-    assert export_static.scores_fingerprint({"presets": {"a": [-100.00001, -90.0]}}) == fp
-    assert export_static.scores_fingerprint({"presets": {"a": [-101.0, -90.0]}}) != fp
+    assert manifest["scores_fingerprint"] == site_snapshots.content_fingerprint(
+        site_snapshots.snapshot_content(exported)
+    )
+    fp = site_snapshots.content_fingerprint({"presets": {"a": [-100.0, -90.0]}})
+    # Float noise below six significant figures is not a change.
+    assert site_snapshots.content_fingerprint({"presets": {"a": [-100.00001, -90.0]}}) == fp
+    assert site_snapshots.content_fingerprint({"presets": {"a": [-101.0, -90.0]}}) != fp
     previous = {"scores_fingerprint": fp, "scores_date": "2026-11-01"}
     assert export_static.scores_date(fp, previous, "2026-11-05") == "2026-11-01"
     assert export_static.scores_date("other", previous, "2026-11-05") == "2026-11-05"
     assert export_static.scores_date(fp, None, "2026-11-05") == "2026-11-05"
+
+
+def test_source_commit_reads_github_sha_and_git_dirty_status(monkeypatch: pytest.MonkeyPatch):
+    sha = "b" * 40
+    monkeypatch.setenv("GITHUB_SHA", sha)
+    monkeypatch.setattr(export_static, "_git", lambda *args: " M scripts/export_static.py\n")
+    assert export_static.source_commit() == (sha, True)
+
+    monkeypatch.delenv("GITHUB_SHA", raising=False)
+    monkeypatch.setattr(
+        export_static,
+        "_git",
+        lambda *args: f"{'c' * 40}\n" if args == ("rev-parse", "HEAD") else "",
+    )
+    assert export_static.source_commit() == ("c" * 40, False)
+
+    monkeypatch.setenv("GITHUB_SHA", "not-a-sha")
+    monkeypatch.setattr(export_static, "_git", lambda *args: None)
+    assert export_static.source_commit() == (None, False)
 
 
 def _snapshot(presets: dict, cbo: dict | None = None, vintages: tuple = ("February 2026",)) -> dict:
@@ -359,6 +381,8 @@ def test_the_export_writes_a_snapshot_of_its_own_figures(exported: Path):
     snapshot_id = f"{manifest['scores_date']}-{manifest['scores_fingerprint']}"
     snapshot = _read(exported / "snapshots" / f"{snapshot_id}.json")
     assert snapshot["id"] == snapshot_id
+    assert snapshot["schema"] == site_snapshots.SNAPSHOT_SCHEMA
+    assert site_snapshots.fingerprint_of(snapshot) == manifest["scores_fingerprint"]
     assert len(snapshot["presets"]) == manifest["presets"]
     for row in snapshot["presets"]:
         data = _read(exported / "presets" / f"{row['id']}.json")
@@ -368,7 +392,7 @@ def test_the_export_writes_a_snapshot_of_its_own_figures(exported: Path):
 
 
 def test_the_export_keeps_existing_snapshots(tmp_path: Path):
-    """A re-export replaces site_data but never the snapshots already in it."""
+    """A re-export keeps earlier snapshots, records the commit, and is idempotent across days."""
     old = tmp_path / "snapshots" / "2026-01-01-0123456789ab.json"
     old.parent.mkdir(parents=True)
     text = json.dumps(
@@ -381,6 +405,19 @@ def test_the_export_keeps_existing_snapshots(tmp_path: Path):
         }
     )
     old.write_text(text, encoding="utf-8")
-    export_static.export(tmp_path, today="2026-01-02")
+    commit_sha = "a" * 40
+    first = export_static.export(tmp_path, today="2026-01-02", commit=(commit_sha, False))
     assert old.read_text(encoding="utf-8") == text
     assert len(list((tmp_path / "snapshots").glob("*.json"))) == 2
+    snap_path = tmp_path / "snapshots" / f"{first['scores_date']}-{first['scores_fingerprint']}.json"
+    snap_payload = _read(snap_path)
+    assert snap_payload["source_commit"] == commit_sha
+    assert "source_tree_dirty" not in snap_payload
+    first_bytes = snap_path.read_bytes()
+
+    second = export_static.export(tmp_path, today="2026-01-03", commit=(commit_sha, False))
+    assert second["scores_date"] == first["scores_date"]
+    assert second["scores_fingerprint"] == first["scores_fingerprint"]
+    assert len(list((tmp_path / "snapshots").glob("*.json"))) == 2
+    assert snap_path.read_bytes() == first_bytes
+    assert old.read_text(encoding="utf-8") == text
