@@ -365,6 +365,8 @@ export type SealedBattery = {
 export type MissCause = {
   code: string;
   label: string;
+  /** Plain-language kind: calculator_limit, scoring_rules, economics or withdrawn. */
+  gap_kind: string;
   summary: string;
   share_note: string | null;
 };
@@ -374,12 +376,16 @@ export type MissExplanationRow = {
   tier: string;
   approved_at: string;
   causes: MissCause[];
+  /** Distinct gap kinds of the causes, in gap_kind_labels order. */
+  gap_kinds: string[];
 };
 
 /** site_data/validation/miss_explanations.json: owner-approved benchmark miss explanations. */
 export type MissExplanations = {
   schema_version: number;
   cause_labels: Record<string, string>;
+  gap_kind_labels: Record<string, string>;
+  gap_kind_definitions: Record<string, string>;
   rows: Record<string, MissExplanationRow>;
 };
 

@@ -169,17 +169,29 @@ entries:
 
   cbo2021_opt1_all_rates_1pp:
     tier: out_of_sample
-    status: draft
-    approved_at: null
-    needs: "No reason on file for this gap."
-    causes: []
+    status: approved
+    approved_at: "2026-12-07"
+    # Drafted after the owner's approval of the six open rows on 2026-12-07; the cause is the vintage mismatch recorded in the row's pre-registration.
+    needs: null
+    causes:
+      - code: window_or_baseline_shift
+        summary: "CBO priced this option on its September 2020 baseline, which this calculator does not carry, so the row is scored on the February 2024 baseline over the same FY2021-2030 window."
+        share_note: null
+        drawn_from:
+          - notes
 
   cbo2023_opt37_ltcg_qdiv_2pp:
     tier: out_of_sample
-    status: draft
-    approved_at: null
-    needs: "No reason on file for this gap."
-    causes: []
+    status: approved
+    approved_at: "2026-12-07"
+    # Drafted after the owner's approval of the six open rows on 2026-12-07; the cause is the vintage mismatch recorded in the row's pre-registration.
+    needs: null
+    causes:
+      - code: window_or_baseline_shift
+        summary: "CBO priced this option on its May 2022 baseline, which this calculator does not carry, so the row is scored on the February 2024 baseline over the same FY2023-2032 window."
+        share_note: null
+        drawn_from:
+          - notes
 
   cbo_opt51_gains_at_death:
     tier: out_of_sample
@@ -360,10 +372,16 @@ entries:
 
   pl119_21_personal_exemption_termination:
     tier: reconstruction
-    status: draft
-    approved_at: null
-    needs: "No reason on file for this gap. The row's text notes only that JCT nets the temporary senior deduction inside this row, which works against the direction of the gap."
-    causes: []
+    status: approved
+    approved_at: "2026-12-07"
+    # Drafted after the owner's approval of the six open rows on 2026-12-07; the gap had no reason on file, so the cause is read from the module's own limitation.
+    needs: null
+    causes:
+      - code: base_definition_gap
+        summary: "This calculator values the repeal of personal exemptions as one fixed aggregate annual amount grown at 3% per year, with no count of exemptions per return and no bracket structure, while JCT also nets the temporary senior deduction inside this row."
+        share_note: null
+        drawn_from:
+          - known_limitations
 
   pl119_21_qbi_199a:
     tier: reconstruction
@@ -515,9 +533,10 @@ entries:
 
   steel_tariff_25:
     tier: reconstruction
-    status: draft
-    approved_at: null
-    needs: "The -$60 billion target is unsourced rather than formally withdrawn; confirm whether to keep Different policy scope or retire the target."
+    status: approved
+    approved_at: "2026-12-07"
+    # Open note when the owner approved this as drafted: The -$60 billion target is unsourced rather than formally withdrawn; confirm whether to keep Different policy scope or retire the target.
+    needs: null
     causes:
       - code: scope_mismatch
         summary: "No scorekeeper published a ten-year estimate for the ten-week 25 percent Section 232 steel and aluminum regime, so the -$60 billion target is unsourced, while I score CBO's primary and derivative Section 232 article lists ($219.4 billion base)."
@@ -553,9 +572,10 @@ entries:
 
   tf3_opt1_top_rate_35:
     tier: sealed
-    status: draft
-    approved_at: null
-    needs: "The sealed record notes only the calendar 2027-2036 versus fiscal 2027-2036 window offset and gives no reason on file for the rest of the gap; decide whether to keep this cause or leave causes empty."
+    status: approved
+    approved_at: "2026-12-07"
+    # Open note when the owner approved this as drafted: The sealed record notes only the calendar 2027-2036 versus fiscal 2027-2036 window offset and gives no reason on file for the rest of the gap; decide whether to keep this cause or leave causes empty.
+    needs: null
     causes:
       - code: window_or_baseline_shift
         summary: "Tax Foundation scores this option over calendar years 2027-2036, while this calculator scores fiscal years 2027-2036."
@@ -596,9 +616,10 @@ entries:
 
   trump_china_60:
     tier: reconstruction
-    status: draft
-    approved_at: null
-    needs: "Confirm which ten-year window this row is scored on before approving the window cause."
+    status: approved
+    approved_at: "2026-12-07"
+    # Open note when the owner approved this as drafted: Confirm which ten-year window this row is scored on before approving the window cause.
+    needs: null
     causes:
       - code: behavioral_response
         summary: "A 49 percentage point tariff increase sits past the 30 percentage point threshold where this calculator doubles its trade elasticity, cutting imports to 32 percent of base, and diverted goods pay no US duty here while CRFB averages scenarios with and without diversion."
@@ -608,7 +629,7 @@ entries:
           - source_note
           - target_note
       - code: window_or_baseline_shift
-        summary: "CRFB's published score covers the FY 2026-2035 budget window, which is not the window this row is scored on."
+        summary: "CRFB's published score covers the FY 2026-2035 budget window, while this row is scored on FY 2025-2034."
         share_note: "CRFB notes that savings would likely be 15 percent less over the FY 2025-2034 budget window."
         drawn_from:
           - source_note

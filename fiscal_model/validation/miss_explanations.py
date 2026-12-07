@@ -44,7 +44,7 @@ SEALED_JSON_PATH: Path = REPO_ROOT / "site_data" / "validation" / "sealed.json"
 MISS_CAUSES: dict[str, str] = {
     "scope_mismatch": "Different policy scope",
     "window_or_baseline_shift": "Different window or baseline",
-    "base_definition_gap": "Tax base measured differently",
+    "base_definition_gap": "Tax base simplified",
     "behavioral_response": "Different behavioral response",
     "timing_or_phase_in": "Timing or phase-in",
     "interaction_omitted": "Interaction left out",
@@ -62,7 +62,7 @@ MISS_CAUSE_DEFINITIONS: dict[str, str] = {
     ),
     "base_definition_gap": (
         "This calculator measures the taxed base from coarser data than the "
-        "estimator used."
+        "estimator used, so the base it taxes is a simplification."
     ),
     "behavioral_response": (
         "This calculator and the estimator assume different responses by "
@@ -81,6 +81,64 @@ MISS_CAUSE_DEFINITIONS: dict[str, str] = {
         "was withdrawn."
     ),
 }
+
+#: The three plain-language kinds of gap a reader sees first, plus the
+#: withdrawn case. Each cause code belongs to exactly one kind, so a row's
+#: kinds are derived from its causes and are never typed by hand.
+GAP_KINDS: dict[str, str] = {
+    "calculator_limit": "Calculator limit",
+    "scoring_rules": "Different scoring rules",
+    "economics": "Different economics",
+    "withdrawn": "Target withdrawn",
+}
+
+GAP_KIND_DEFINITIONS: dict[str, str] = {
+    "calculator_limit": (
+        "Something this calculator simplifies or leaves out. These are the "
+        "gaps a better model could close."
+    ),
+    "scoring_rules": (
+        "The two estimates answer slightly different questions: a different "
+        "window, baseline, scope or effective date. Neither is wrong."
+    ),
+    "economics": (
+        "The two estimates assume different responses by taxpayers or "
+        "markets. Experts disagree here too."
+    ),
+    "withdrawn": (
+        "The published figure turned out not to score this policy, so the "
+        "row no longer counts."
+    ),
+}
+
+CAUSE_GAP_KIND: dict[str, str] = {
+    "base_definition_gap": "calculator_limit",
+    "interaction_omitted": "calculator_limit",
+    "window_or_baseline_shift": "scoring_rules",
+    "scope_mismatch": "scoring_rules",
+    "timing_or_phase_in": "scoring_rules",
+    "behavioral_response": "economics",
+    "target_withdrawn": "withdrawn",
+}
+
+
+def calculator_limits_first(causes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Return ``causes`` with calculator-limit causes first, others in place.
+
+    A reader should meet the gap the calculator owns before any difference in
+    scoring rules or economics, so the tags never read as excuses. The sort is
+    stable, so the approved order within each group is kept.
+    """
+    return sorted(
+        causes, key=lambda cause: CAUSE_GAP_KIND[cause["code"]] != "calculator_limit"
+    )
+
+
+def gap_kinds_for(causes: list[dict[str, Any]]) -> list[str]:
+    """Return the distinct gap kinds of ``causes``, in :data:`GAP_KINDS` order."""
+    present = {CAUSE_GAP_KIND[cause["code"]] for cause in causes}
+    return [kind for kind in GAP_KINDS if kind in present]
+
 
 TIERS: tuple[str, ...] = (
     "sealed",
@@ -639,16 +697,20 @@ def approved_explanations() -> dict[str, Any]:
                 {
                     "code": cause["code"],
                     "label": MISS_CAUSES[cause["code"]],
+                    "gap_kind": CAUSE_GAP_KIND[cause["code"]],
                     "summary": cause["summary"],
                     "share_note": cause["share_note"],
                 }
-                for cause in entry["causes"]
+                for cause in calculator_limits_first(entry["causes"])
             ],
+            "gap_kinds": gap_kinds_for(entry["causes"]),
         }
 
     return {
         "schema_version": 1,
         "cause_labels": dict(MISS_CAUSES),
+        "gap_kind_labels": dict(GAP_KINDS),
+        "gap_kind_definitions": dict(GAP_KIND_DEFINITIONS),
         "rows": rows,
     }
 
