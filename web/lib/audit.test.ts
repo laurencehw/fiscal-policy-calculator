@@ -10,11 +10,12 @@ import {
   byClassTable,
   dollarGap,
   dollarGapText,
+  missFor,
   rangeShownLabel,
   tierCards,
 } from "./audit";
 import { evidence, scorecardEntries, sealedBattery } from "./data";
-import type { ClassEvidenceSummary } from "./types";
+import type { ClassEvidenceSummary, MissExplanations } from "./types";
 
 function stripComments(source: string): string {
   return source
@@ -233,4 +234,43 @@ test("every scored row in the committed export has a dollar gap consistent with 
       assert.ok(Math.abs(pct - entry.abs_percent_difference) < 0.05, `${entry.policy_id}: ${pct} vs ${entry.abs_percent_difference}`);
     }
   }
+});
+
+test("missFor returns approved causes for a known row and null when absent or missing file", () => {
+  const sample: MissExplanations = {
+    schema_version: 1,
+    cause_labels: {
+      scope_mismatch: "Different policy scope",
+    },
+    rows: {
+      biden_corporate_28: {
+        tier: "reconstruction",
+        approved_at: "2026-12-07",
+        causes: [
+          {
+            code: "scope_mismatch",
+            label: "Different policy scope",
+            summary: "Treasury includes GILTI; I score the statutory rate alone.",
+            share_note: "Treasury does not print the GILTI piece separately.",
+          },
+        ],
+      },
+      empty_causes_row: {
+        tier: "reconstruction",
+        approved_at: "2026-12-07",
+        causes: [],
+      },
+    },
+  };
+
+  const found = missFor(sample, "biden_corporate_28");
+  assert.ok(found);
+  assert.equal(found.approved_at, "2026-12-07");
+  assert.deepEqual(found.causes, sample.rows.biden_corporate_28.causes);
+
+  assert.equal(missFor(sample, "no_such_row"), null);
+  assert.equal(missFor(sample, "toString"), null);
+  assert.equal(missFor(sample, "empty_causes_row"), null);
+  assert.equal(missFor(null, "biden_corporate_28"), null);
+  assert.equal(missFor(undefined, "biden_corporate_28"), null);
 });

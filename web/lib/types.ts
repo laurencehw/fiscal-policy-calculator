@@ -361,6 +361,28 @@ export type SealedBattery = {
   retired: SealedRow[];
 };
 
+/** One cause of a benchmark gap in site_data/validation/miss_explanations.json. */
+export type MissCause = {
+  code: string;
+  label: string;
+  summary: string;
+  share_note: string | null;
+};
+
+/** One row's owner-approved miss explanation in site_data/validation/miss_explanations.json. */
+export type MissExplanationRow = {
+  tier: string;
+  approved_at: string;
+  causes: MissCause[];
+};
+
+/** site_data/validation/miss_explanations.json: owner-approved benchmark miss explanations. */
+export type MissExplanations = {
+  schema_version: number;
+  cause_labels: Record<string, string>;
+  rows: Record<string, MissExplanationRow>;
+};
+
 /** site_data/views/<id>.json: who pays and economic effects for one preset. */
 export type DistGroup = {
   name: string;

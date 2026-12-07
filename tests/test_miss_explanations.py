@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from fiscal_model.validation import miss_explanations as miss_mod
 from fiscal_model.validation.miss_explanations import (
     DATA_PATH,
     DRAWN_FROM_FIELDS,
@@ -19,6 +20,7 @@ from fiscal_model.validation.miss_explanations import (
     REPO_ROOT,
     STATUSES,
     TIERS,
+    approved_explanations,
     explanation_for,
     load_miss_explanations,
     miss_problems,
@@ -94,6 +96,75 @@ def test_only_the_entries_the_owner_approved_are_approved() -> None:
         else:
             assert entry["status"] == "approved", row_id
             assert entry["approved_at"] == "2026-12-07", row_id
+
+
+def _all_strings(obj: Any) -> list[str]:
+    if isinstance(obj, str):
+        return [obj]
+    if isinstance(obj, dict):
+        out: list[str] = []
+        for k, v in obj.items():
+            out.extend(_all_strings(k))
+            out.extend(_all_strings(v))
+        return out
+    if isinstance(obj, list):
+        out = []
+        for item in obj:
+            out.extend(_all_strings(item))
+        return out
+    return []
+
+
+def test_approved_explanations_exports_only_approved_entries_verbatim() -> None:
+    data = load_miss_explanations()
+    entries = data["entries"]
+    expected_ids = sorted(
+        row_id for row_id, entry in entries.items() if entry["status"] == "approved"
+    )
+
+    payload = approved_explanations()
+    assert payload["schema_version"] == 1
+    assert payload["cause_labels"] == MISS_CAUSES
+    assert list(payload["cause_labels"].keys()) == list(MISS_CAUSES.keys())
+    assert list(payload["rows"].keys()) == expected_ids
+    assert STILL_DRAFT.isdisjoint(payload["rows"].keys())
+
+    all_values = _all_strings(payload)
+    for row_id, entry in entries.items():
+        needs = entry.get("needs")
+        if isinstance(needs, str) and needs.strip():
+            assert all(needs not in text for text in all_values), row_id
+
+    for row_id in expected_ids:
+        yaml_entry = entries[row_id]
+        exported_row = payload["rows"][row_id]
+        assert set(exported_row.keys()) == {"tier", "approved_at", "causes"}
+        assert exported_row["tier"] == yaml_entry["tier"]
+        assert exported_row["approved_at"] == yaml_entry["approved_at"]
+        assert len(exported_row["causes"]) == len(yaml_entry["causes"])
+        for exported_cause, yaml_cause in zip(
+            exported_row["causes"], yaml_entry["causes"], strict=True
+        ):
+            assert set(exported_cause.keys()) == {
+                "code",
+                "label",
+                "summary",
+                "share_note",
+            }
+            assert exported_cause["code"] == yaml_cause["code"]
+            assert exported_cause["label"] == MISS_CAUSES[yaml_cause["code"]]
+            assert exported_cause["summary"] == yaml_cause["summary"]
+            assert exported_cause["share_note"] == yaml_cause["share_note"]
+
+
+def test_approved_explanations_raises_value_error_when_record_has_problem(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    broken = _valid_data()
+    _mutate_approved_without_date(broken)
+    monkeypatch.setattr(miss_mod, "load_miss_explanations", lambda: broken)
+    with pytest.raises(ValueError, match="requires approved_at"):
+        approved_explanations()
 
 
 # ---------------------------------------------------------------------------

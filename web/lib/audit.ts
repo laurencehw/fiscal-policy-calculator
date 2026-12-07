@@ -3,7 +3,14 @@
 import type { Tier } from "./data";
 import { longDate } from "./share";
 import { FIGURE_TIERS, LEDGER_TIER_NAMES } from "./tiers";
-import type { ClassEvidenceSummary, Evidence, ScorecardEntry, SealedBattery } from "./types";
+import type {
+  ClassEvidenceSummary,
+  Evidence,
+  MissExplanationRow,
+  MissExplanations,
+  ScorecardEntry,
+  SealedBattery,
+} from "./types";
 
 /** Minimum distinct reform designs of the same fiscal sign needed to show a class error range. */
 export const MIN_DISTINCT_DESIGNS = 3;
@@ -324,4 +331,19 @@ export function dollarGapText(model: number | null | undefined, published: numbe
   const gap = dollarGap(model, published);
   if (gap === null) return "";
   return `$${gap.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}B`;
+}
+
+/** Look up one benchmark or sealed row's owner-approved miss explanation, or null if absent. */
+export function missFor(
+  file: MissExplanations | null | undefined,
+  rowId: string,
+): MissExplanationRow | null {
+  if (!file || !file.rows || !Object.prototype.hasOwnProperty.call(file.rows, rowId)) {
+    return null;
+  }
+  const row = file.rows[rowId];
+  if (!row || typeof row.approved_at !== "string" || !Array.isArray(row.causes) || row.causes.length === 0) {
+    return null;
+  }
+  return row;
 }

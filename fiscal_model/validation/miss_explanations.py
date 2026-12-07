@@ -611,6 +611,48 @@ def coverage_gaps(data: dict[str, Any] | None = None) -> list[str]:
     return sorted(required - present)
 
 
+def approved_explanations() -> dict[str, Any]:
+    """Return owner-approved explanations for static export.
+
+    Only entries with ``status == "approved"`` are included, with row ids
+    sorted. ``needs`` and ``drawn_from`` are never exported. Raises
+    ``ValueError`` if :func:`miss_problems` reports any problem.
+    """
+    data = load_miss_explanations()
+    problems = miss_problems(data)
+    if problems:
+        raise ValueError(
+            "Cannot export miss explanations with validation problems: "
+            + "; ".join(problems)
+        )
+
+    entries = data["entries"]
+    rows: dict[str, dict[str, Any]] = {}
+    for row_id in sorted(entries):
+        entry = entries[row_id]
+        if entry["status"] != "approved":
+            continue
+        rows[row_id] = {
+            "tier": entry["tier"],
+            "approved_at": entry["approved_at"],
+            "causes": [
+                {
+                    "code": cause["code"],
+                    "label": MISS_CAUSES[cause["code"]],
+                    "summary": cause["summary"],
+                    "share_note": cause["share_note"],
+                }
+                for cause in entry["causes"]
+            ],
+        }
+
+    return {
+        "schema_version": 1,
+        "cause_labels": dict(MISS_CAUSES),
+        "rows": rows,
+    }
+
+
 __all__ = [
     "COVERAGE_GAP_THRESHOLD_PCT",
     "DATA_PATH",
@@ -624,6 +666,7 @@ __all__ = [
     "SEALED_JSON_PATH",
     "STATUSES",
     "TIERS",
+    "approved_explanations",
     "coverage_gaps",
     "explanation_for",
     "load_miss_explanations",

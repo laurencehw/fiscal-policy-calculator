@@ -35,6 +35,8 @@ once a night, and written as JSON under ``site_data/``:
   out-of-sample tier.
 - ``validation/evidence.json``: the generated validation figures the app's About
   and Methodology pages quote (``current_evidence.json``), copied as is.
+- ``validation/miss_explanations.json``: owner-approved explanations of
+  benchmark misses (``fiscal_model.validation.miss_explanations.approved_explanations``).
 - ``tracker/index.json``: every bill the nightly job has ingested, one line each,
   with its latest CBO cost estimate where it has one, so the site can list
   bills with an official CBO cost estimate.
@@ -449,6 +451,13 @@ def scorecard_payload() -> dict[str, Any]:
     # Each entry carries ``budget_window`` so the Methods page can print it
     # (6 Dec 2026 review, finding 2.4).
     return api.validation_scorecard().model_dump(mode="json")
+
+
+def miss_explanations_payload() -> dict[str, Any]:
+    """Owner-approved benchmark miss explanations (``fiscal_model.validation.miss_explanations``)."""
+    from fiscal_model.validation.miss_explanations import approved_explanations
+
+    return approved_explanations()
 
 
 def _json_or(text: str | None, default: Any) -> Any:
@@ -925,6 +934,7 @@ def export(
     _write(out / "validation" / "scorecard.json", scorecard)
     _write(out / "validation" / "evidence.json", evidence_payload())
     _write(out / "validation" / "sealed.json", sealed_payload())
+    _write(out / "validation" / "miss_explanations.json", miss_explanations_payload())
     tracker_index, tracker_scored = tracker_payloads()
     # 11,000 bills: indentation alone would double the size.
     _write(out / "tracker" / "index.json", tracker_index, compact=True)
