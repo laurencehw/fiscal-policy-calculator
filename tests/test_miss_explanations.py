@@ -1,0 +1,393 @@
+"""Tests for benchmark miss explanations, schema checks, and number tracing."""
+
+from __future__ import annotations
+
+import ast
+import copy
+from collections.abc import Callable
+from typing import Any
+
+import pytest
+
+from fiscal_model.validation.miss_explanations import (
+    DATA_PATH,
+    DRAWN_FROM_FIELDS,
+    MAX_SHARE_NOTE_LEN,
+    MAX_SUMMARY_LEN,
+    MISS_CAUSE_DEFINITIONS,
+    MISS_CAUSES,
+    REPO_ROOT,
+    STATUSES,
+    TIERS,
+    explanation_for,
+    load_miss_explanations,
+    miss_problems,
+    row_text,
+    untraced_numbers,
+)
+
+
+def _valid_data() -> dict[str, Any]:
+    """Return a minimal, schema-valid miss-explanations document in memory."""
+    return {
+        "schema_version": 1,
+        "entries": {
+            "biden_corporate_28": {
+                "tier": "reconstruction",
+                "status": "draft",
+                "approved_at": None,
+                "needs": None,
+                "causes": [
+                    {
+                        "code": "scope_mismatch",
+                        "summary": (
+                            "Treasury's row raises both the corporate rate to 28 percent "
+                            "and the effective GILTI rate to 14 percent, while I score "
+                            "only the statutory rate increase."
+                        ),
+                        "share_note": None,
+                        "drawn_from": ["scope_differs", "notes"],
+                    }
+                ],
+            }
+        },
+    }
+
+
+# ---------------------------------------------------------------------------
+# 1. Committed YAML integrity and draft-only guard
+# ---------------------------------------------------------------------------
+
+
+def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
+    assert DATA_PATH.is_file()
+    assert miss_problems() == []
+    assert untraced_numbers() == []
+
+    data = load_miss_explanations()
+    entries = data["entries"]
+    assert entries
+    assert list(entries.keys()) == sorted(entries.keys())
+    assert explanation_for("biden_corporate_28") == entries["biden_corporate_28"]
+    assert explanation_for("no_such_benchmark_row") is None
+
+
+def test_every_committed_entry_is_a_draft() -> None:
+    data = load_miss_explanations()
+    for row_id, entry in data["entries"].items():
+        assert entry["status"] == "draft", (
+            f"{row_id}: only the owner approves an explanation"
+        )
+        assert entry["approved_at"] is None, (
+            f"{row_id}: only the owner approves an explanation"
+        )
+
+
+# ---------------------------------------------------------------------------
+# 2. Vocabulary alignment
+# ---------------------------------------------------------------------------
+
+
+def test_miss_causes_and_definitions_have_same_seven_keys_in_order() -> None:
+    assert len(MISS_CAUSES) == 7
+    assert list(MISS_CAUSES.keys()) == list(MISS_CAUSE_DEFINITIONS.keys())
+    assert list(MISS_CAUSES.keys()) == [
+        "scope_mismatch",
+        "window_or_baseline_shift",
+        "base_definition_gap",
+        "behavioral_response",
+        "timing_or_phase_in",
+        "interaction_omitted",
+        "target_withdrawn",
+    ]
+    for code, definition in MISS_CAUSE_DEFINITIONS.items():
+        assert isinstance(definition, str) and definition.strip(), code
+    assert len(TIERS) == 5
+    assert STATUSES == ("draft", "approved")
+    assert len(DRAWN_FROM_FIELDS) == 9
+
+
+# ---------------------------------------------------------------------------
+# 3. Every miss_problems check fires on an in-memory mutation
+# ---------------------------------------------------------------------------
+
+
+def _mutate_unknown_top_key(doc: dict[str, Any]) -> None:
+    doc["unexpected"] = True
+
+
+def _mutate_unknown_entry_key(doc: dict[str, Any]) -> None:
+    doc["entries"]["biden_corporate_28"]["extra"] = "bad"
+
+
+def _mutate_unknown_tier(doc: dict[str, Any]) -> None:
+    doc["entries"]["biden_corporate_28"]["tier"] = "unknown_tier"
+
+
+def _mutate_unknown_status(doc: dict[str, Any]) -> None:
+    doc["entries"]["biden_corporate_28"]["status"] = "pending"
+
+
+def _mutate_unknown_code(doc: dict[str, Any]) -> None:
+    doc["entries"]["biden_corporate_28"]["causes"][0]["code"] = "not_a_cause"
+
+
+def _mutate_summary_too_long(doc: dict[str, Any]) -> None:
+    doc["entries"]["biden_corporate_28"]["causes"][0]["summary"] = (
+        "a" * (MAX_SUMMARY_LEN + 1)
+    )
+
+
+def _mutate_share_note_too_long(doc: dict[str, Any]) -> None:
+    doc["entries"]["biden_corporate_28"]["causes"][0]["share_note"] = (
+        "a" * (MAX_SHARE_NOTE_LEN + 1)
+    )
+
+
+def _mutate_backtick(doc: dict[str, Any]) -> None:
+    doc["entries"]["biden_corporate_28"]["causes"][0]["summary"] = (
+        "Uses `gilti` in a sentence."
+    )
+
+
+def _mutate_underscore(doc: dict[str, Any]) -> None:
+    doc["entries"]["biden_corporate_28"]["causes"][0]["summary"] = (
+        "Uses scope_mismatch in a sentence."
+    )
+
+
+def _mutate_py_extension(doc: dict[str, Any]) -> None:
+    doc["entries"]["biden_corporate_28"]["causes"][0]["summary"] = (
+        "Mentions corporate.py directly."
+    )
+
+
+def _mutate_path_slash(doc: dict[str, Any]) -> None:
+    doc["entries"]["biden_corporate_28"]["causes"][0]["summary"] = (
+        "Mentions CBO/JCT with a slash."
+    )
+
+
+def _mutate_pr_ref(doc: dict[str, Any]) -> None:
+    doc["entries"]["biden_corporate_28"]["causes"][0]["summary"] = (
+        "Changed in PR #122."
+    )
+
+
+def _mutate_branch_word(doc: dict[str, Any]) -> None:
+    doc["entries"]["biden_corporate_28"]["causes"][0]["summary"] = (
+        "Measured on this branch."
+    )
+
+
+def _mutate_revision_word(doc: dict[str, Any]) -> None:
+    doc["entries"]["biden_corporate_28"]["causes"][0]["summary"] = (
+        "After a target revision."
+    )
+
+
+def _mutate_em_dash(doc: dict[str, Any]) -> None:
+    doc["entries"]["biden_corporate_28"]["causes"][0]["summary"] = (
+        "Treasury includes GILTI \u2014 I leave it out."
+    )
+
+
+def _mutate_en_dash(doc: dict[str, Any]) -> None:
+    doc["entries"]["biden_corporate_28"]["causes"][0]["summary"] = (
+        "Covers FY2025\u20132034."
+    )
+
+
+def _mutate_confidence_interval(doc: dict[str, Any]) -> None:
+    doc["entries"]["biden_corporate_28"]["causes"][0]["summary"] = (
+        "Outside the confidence interval."
+    )
+
+
+def _mutate_out_of_sample(doc: dict[str, Any]) -> None:
+    doc["entries"]["biden_corporate_28"]["causes"][0]["summary"] = (
+        "Scored in the out-of-sample tier."
+    )
+
+
+def _mutate_british_spelling(doc: dict[str, Any]) -> None:
+    doc["entries"]["biden_corporate_28"]["causes"][0]["summary"] = (
+        "Leaves out the behavioural offset."
+    )
+
+
+def _mutate_approved_without_date(doc: dict[str, Any]) -> None:
+    entry = doc["entries"]["biden_corporate_28"]
+    entry["status"] = "approved"
+    entry["approved_at"] = None
+
+
+def _mutate_draft_with_date(doc: dict[str, Any]) -> None:
+    entry = doc["entries"]["biden_corporate_28"]
+    entry["status"] = "draft"
+    entry["approved_at"] = "2026-12-07"
+
+
+def _mutate_approved_with_needs(doc: dict[str, Any]) -> None:
+    entry = doc["entries"]["biden_corporate_28"]
+    entry["status"] = "approved"
+    entry["approved_at"] = "2026-12-07"
+    entry["needs"] = "Still deciding."
+
+
+def _mutate_approved_with_no_causes(doc: dict[str, Any]) -> None:
+    entry = doc["entries"]["biden_corporate_28"]
+    entry["status"] = "approved"
+    entry["approved_at"] = "2026-12-07"
+    entry["causes"] = []
+
+
+def _mutate_empty_drawn_from(doc: dict[str, Any]) -> None:
+    doc["entries"]["biden_corporate_28"]["causes"][0]["drawn_from"] = []
+
+
+def _mutate_unknown_drawn_from(doc: dict[str, Any]) -> None:
+    doc["entries"]["biden_corporate_28"]["causes"][0]["drawn_from"] = ["made_up"]
+
+
+def _mutate_draft_no_causes_no_needs(doc: dict[str, Any]) -> None:
+    entry = doc["entries"]["biden_corporate_28"]
+    entry["causes"] = []
+    entry["needs"] = None
+
+
+@pytest.mark.parametrize(
+    ("mutator", "expected_fragment"),
+    [
+        (_mutate_unknown_top_key, "unknown keys"),
+        (_mutate_unknown_entry_key, "unknown keys"),
+        (_mutate_unknown_tier, "unknown tier"),
+        (_mutate_unknown_status, "unknown status"),
+        (_mutate_unknown_code, "unknown cause code"),
+        (_mutate_summary_too_long, "1 to 320 characters"),
+        (_mutate_share_note_too_long, "1 to 200 characters"),
+        (_mutate_backtick, "backtick"),
+        (_mutate_underscore, "underscore"),
+        (_mutate_py_extension, "'.py'"),
+        (_mutate_path_slash, "slash between word characters"),
+        (_mutate_pr_ref, "PR reference"),
+        (_mutate_branch_word, "'branch'"),
+        (_mutate_revision_word, "'revision'"),
+        (_mutate_em_dash, "em-dash or en-dash"),
+        (_mutate_en_dash, "em-dash or en-dash"),
+        (_mutate_confidence_interval, "confidence interval"),
+        (_mutate_out_of_sample, "out-of-sample"),
+        (_mutate_british_spelling, "British spelling"),
+        (_mutate_approved_without_date, "requires approved_at"),
+        (_mutate_draft_with_date, "must not set approved_at"),
+        (_mutate_approved_with_needs, "needs set to null"),
+        (_mutate_approved_with_no_causes, "at least one cause"),
+        (_mutate_empty_drawn_from, "non-empty list"),
+        (_mutate_unknown_drawn_from, "unknown field"),
+        (_mutate_draft_no_causes_no_needs, "non-empty needs"),
+    ],
+)
+def test_miss_problems_catches_each_mutation(
+    mutator: Callable[[dict[str, Any]], None],
+    expected_fragment: str,
+) -> None:
+    base = _valid_data()
+    assert miss_problems(base) == []
+
+    mutated = copy.deepcopy(base)
+    mutator(mutated)
+    problems = miss_problems(mutated)
+    assert problems, f"expected a problem containing {expected_fragment!r}"
+    assert any(expected_fragment in msg for msg in problems), problems
+
+
+# ---------------------------------------------------------------------------
+# 4. Number tracing and row_text
+# ---------------------------------------------------------------------------
+
+
+def test_untraced_numbers_flags_number_not_in_row_text() -> None:
+    base = _valid_data()
+    assert untraced_numbers(base) == []
+
+    mutated = copy.deepcopy(base)
+    mutated["entries"]["biden_corporate_28"]["causes"][0]["summary"] = (
+        "Treasury's row raises the corporate rate by 999 billion."
+    )
+    findings = untraced_numbers(mutated)
+    assert findings == ["biden_corporate_28: 999 is not in scope_differs, notes"]
+
+
+def test_untraced_numbers_exempts_years_only_inside_window_present_in_row_text() -> None:
+    # FY2025-2034 appears in biden_corporate_28's source_note/sourcing_note,
+    # not in notes, so citing FY2025-2034 with drawn_from=["notes"] is exempt.
+    valid_window = _valid_data()
+    valid_window["entries"]["biden_corporate_28"]["causes"][0]["summary"] = (
+        "Covers FY2025-2034 for a 28 percent rate."
+    )
+    valid_window["entries"]["biden_corporate_28"]["causes"][0]["drawn_from"] = [
+        "notes"
+    ]
+    assert untraced_numbers(valid_window) == []
+
+    # A fabricated window not present in the row's text must still be flagged.
+    bad_window = copy.deepcopy(valid_window)
+    bad_window["entries"]["biden_corporate_28"]["causes"][0]["summary"] = (
+        "Covers FY2020-2029 for a 28 percent rate."
+    )
+    findings = untraced_numbers(bad_window)
+    assert "biden_corporate_28: 2020 is not in notes" in findings
+    assert "biden_corporate_28: 2029 is not in notes" in findings
+
+
+def test_row_text_returns_nonempty_text_for_scorecard_sealed_and_retired_rows() -> None:
+    scorecard_texts = row_text("biden_corporate_28")
+    assert scorecard_texts
+    assert "known_limitations" in scorecard_texts
+    assert "scope_differs" in scorecard_texts
+    assert "source_note" in scorecard_texts
+
+    sealed_texts = row_text("tf3_opt8_cg_top_rate_30")
+    assert sealed_texts
+    assert "sealed_limitations" in sealed_texts
+    assert "$613,700" in sealed_texts["sealed_limitations"]
+
+    retired_texts = row_text("expand_drug_negotiation")
+    assert retired_texts
+    assert "retired_reason" in retired_texts
+    assert "known_limitations" in retired_texts
+
+
+# ---------------------------------------------------------------------------
+# 5. Module purity and checker script
+# ---------------------------------------------------------------------------
+
+
+def test_module_imports_no_engine_streamlit_clock_or_network_at_top_level() -> None:
+    source = (
+        REPO_ROOT / "fiscal_model" / "validation" / "miss_explanations.py"
+    ).read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    top_imports: list[str] = []
+    for node in tree.body:
+        if isinstance(node, ast.Import):
+            top_imports.extend(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            top_imports.append(node.module or "")
+    assert top_imports
+    forbidden = ("streamlit", "fiscal_model", "requests", "urllib", "time")
+    for name in top_imports:
+        assert not any(name.startswith(bad) for bad in forbidden), name
+
+
+def test_check_script_exits_zero_on_committed_file(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    from scripts.check_miss_explanations import main
+
+    assert main([]) == 0
+    captured = capsys.readouterr()
+    assert "ERROR:" not in captured.out
+    assert "UNTRACED:" not in captured.out
+    assert "Miss explanations:" in captured.out
+    assert "Cause counts:" in captured.out
