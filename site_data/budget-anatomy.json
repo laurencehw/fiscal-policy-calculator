@@ -3332,5 +3332,853 @@
         }
       }
     ]
+  },
+  "tax_expenditures": {
+    "source": {
+      "publisher": "U.S. Treasury, Office of Tax Analysis",
+      "title": "Tax Expenditures FY2027",
+      "table": "Table 1",
+      "year": 2026,
+      "file": "sources/tax_expenditures/Tax-Expenditures-FY2027.xlsx"
+    },
+    "outlays_source": {
+      "publisher": "U.S. Treasury, Monthly Treasury Statement, Table 9",
+      "year": 2026,
+      "record_date": "2026-09-30",
+      "file": "sources/actuals/mts_table_9_2026-09-30.json"
+    },
+    "functions": [
+      {
+        "name": "Health",
+        "te_sum": 359.72,
+        "provision_count": 11,
+        "outlays": 2098.213,
+        "outlays_note": "Combines the Health and Medicare budget functions in Treasury MTS Table 9.",
+        "provisions": [
+          {
+            "line": 130,
+            "name": "Exclusion of employer contributions for medical insurance premiums and medical care",
+            "footnotes": [
+              "6/"
+            ],
+            "group": null,
+            "value": 295.66
+          },
+          {
+            "line": 131,
+            "name": "Self-employed medical insurance premiums",
+            "footnotes": [],
+            "group": null,
+            "value": 9.53
+          },
+          {
+            "line": 132,
+            "name": "Medical Savings Accounts / Health Savings Accounts",
+            "footnotes": [],
+            "group": null,
+            "value": 14.87
+          },
+          {
+            "line": 133,
+            "name": "Deductibility of medical expenses",
+            "footnotes": [],
+            "group": null,
+            "value": 13.79
+          },
+          {
+            "line": 134,
+            "name": "Exclusion of interest on hospital construction bonds",
+            "footnotes": [],
+            "group": null,
+            "value": 3.37
+          },
+          {
+            "line": 135,
+            "name": "Refundable Premium Assistance Tax Credit",
+            "footnotes": [
+              "1/"
+            ],
+            "group": null,
+            "value": 11.65
+          },
+          {
+            "line": 136,
+            "name": "Credit for employee health insurance expenses of small business",
+            "footnotes": [],
+            "group": null,
+            "value": 0.0
+          },
+          {
+            "line": 137,
+            "name": "Deductibility of charitable contributions to health institutions",
+            "footnotes": [],
+            "group": null,
+            "value": 7.61
+          },
+          {
+            "line": 138,
+            "name": "Tax credit for orphan drug research",
+            "footnotes": [],
+            "group": null,
+            "value": 2.14
+          },
+          {
+            "line": 139,
+            "name": "Special Blue Cross/Blue Shield tax benefits",
+            "footnotes": [],
+            "group": null,
+            "value": 0.51
+          },
+          {
+            "line": 140,
+            "name": "Distributions from retirement plans for premiums for health and long-term care insurance",
+            "footnotes": [],
+            "group": null,
+            "value": 0.59
+          }
+        ]
+      },
+      {
+        "name": "Income security",
+        "te_sum": 412.57,
+        "provision_count": 25,
+        "outlays": 694.224,
+        "outlays_note": null,
+        "provisions": [
+          {
+            "line": 141,
+            "name": "Child credit",
+            "footnotes": [
+              "1/"
+            ],
+            "group": null,
+            "value": 37.25
+          },
+          {
+            "line": 142,
+            "name": "Other Dependent Tax Credit",
+            "footnotes": [],
+            "group": null,
+            "value": 8.66
+          },
+          {
+            "line": 143,
+            "name": "Exclusion of railroad retirement (Social Security equivalent) benefits",
+            "footnotes": [],
+            "group": null,
+            "value": 0.14
+          },
+          {
+            "line": 144,
+            "name": "Exclusion of workers' compensation benefits",
+            "footnotes": [],
+            "group": null,
+            "value": 9.62
+          },
+          {
+            "line": 145,
+            "name": "Exclusion of public assistance benefits (normal tax method)",
+            "footnotes": [],
+            "group": null,
+            "value": 0.87
+          },
+          {
+            "line": 146,
+            "name": "Exclusion of special benefits for disabled coal miners",
+            "footnotes": [],
+            "group": null,
+            "value": 0.02
+          },
+          {
+            "line": 147,
+            "name": "Exclusion of military disability pensions",
+            "footnotes": [],
+            "group": null,
+            "value": 0.13
+          },
+          {
+            "line": 148,
+            "name": "Defined benefit employer plans",
+            "footnotes": [],
+            "group": "Net exclusion of pension contributions and earnings",
+            "value": 71.43
+          },
+          {
+            "line": 149,
+            "name": "Defined contribution employer plans",
+            "footnotes": [],
+            "group": "Net exclusion of pension contributions and earnings",
+            "value": 156.48
+          },
+          {
+            "line": 150,
+            "name": "Individual Retirement Accounts",
+            "footnotes": [],
+            "group": "Net exclusion of pension contributions and earnings",
+            "value": 32.1
+          },
+          {
+            "line": 151,
+            "name": "Trump Accounts",
+            "footnotes": [],
+            "group": "Net exclusion of pension contributions and earnings",
+            "value": 5.6
+          },
+          {
+            "line": 152,
+            "name": "Low and moderate income savers credit",
+            "footnotes": [],
+            "group": "Net exclusion of pension contributions and earnings",
+            "value": 1.54
+          },
+          {
+            "line": 153,
+            "name": "Self-Employed plans",
+            "footnotes": [],
+            "group": "Net exclusion of pension contributions and earnings",
+            "value": 35.26
+          },
+          {
+            "line": 154,
+            "name": "Small employer pension plan startup credit",
+            "footnotes": [],
+            "group": "Net exclusion of pension contributions and earnings",
+            "value": 0.38
+          },
+          {
+            "line": 155,
+            "name": "Premiums on group term life insurance",
+            "footnotes": [],
+            "group": "Exclusion of other employee benefits",
+            "value": 3.79
+          },
+          {
+            "line": 156,
+            "name": "Premiums on accident and disability insurance",
+            "footnotes": [],
+            "group": "Exclusion of other employee benefits",
+            "value": 1.87
+          },
+          {
+            "line": 157,
+            "name": "Income of trusts to finance supplementary unemployment benefits",
+            "footnotes": [],
+            "group": "Exclusion of other employee benefits",
+            "value": 0.05
+          },
+          {
+            "line": 158,
+            "name": "Income of trusts to finance voluntary employee benefits associations",
+            "footnotes": [],
+            "group": "Exclusion of other employee benefits",
+            "value": 1.47
+          },
+          {
+            "line": 159,
+            "name": "Special Employee Stock Ownership Plan (ESOP) rules",
+            "footnotes": [],
+            "group": "Exclusion of other employee benefits",
+            "value": 0.3
+          },
+          {
+            "line": 160,
+            "name": "Additional deduction for the blind",
+            "footnotes": [],
+            "group": "Exclusion of other employee benefits",
+            "value": 0.05
+          },
+          {
+            "line": 161,
+            "name": "Additional deduction for the elderly",
+            "footnotes": [],
+            "group": "Exclusion of other employee benefits",
+            "value": 8.22
+          },
+          {
+            "line": 162,
+            "name": "Temporary additional deduction for the elderly",
+            "footnotes": [],
+            "group": "Exclusion of other employee benefits",
+            "value": 36.48
+          },
+          {
+            "line": 163,
+            "name": "Deductibility of casualty losses",
+            "footnotes": [],
+            "group": "Exclusion of other employee benefits",
+            "value": 0.12
+          },
+          {
+            "line": 164,
+            "name": "Earned income tax credit",
+            "footnotes": [
+              "1/"
+            ],
+            "group": "Exclusion of other employee benefits",
+            "value": 0.67
+          },
+          {
+            "line": 165,
+            "name": "Recovery rebate credits",
+            "footnotes": [
+              "1/"
+            ],
+            "group": "Exclusion of other employee benefits",
+            "value": 0.07
+          }
+        ]
+      },
+      {
+        "name": "Social Security",
+        "te_sum": 40.06,
+        "provision_count": 2,
+        "outlays": 1667.097,
+        "outlays_note": null,
+        "provisions": [
+          {
+            "line": 166,
+            "name": "Social Security benefits for retired and disabled workers and spouses, dependents and survivors",
+            "footnotes": [],
+            "group": "Exclusion of social security benefits",
+            "value": 37.82
+          },
+          {
+            "line": 167,
+            "name": "Credit for certain employer contributions to social security",
+            "footnotes": [],
+            "group": "Exclusion of social security benefits",
+            "value": 2.24
+          }
+        ]
+      },
+      {
+        "name": "Education, training, employment, and social services",
+        "te_sum": 139.05,
+        "provision_count": 29,
+        "outlays": 107.551,
+        "outlays_note": null,
+        "provisions": [
+          {
+            "line": 101,
+            "name": "Exclusion of scholarship and fellowship income (normal tax method)",
+            "footnotes": [],
+            "group": "Education",
+            "value": 7.74
+          },
+          {
+            "line": 102,
+            "name": "Tax credits for post-secondary education expenses",
+            "footnotes": [
+              "1/"
+            ],
+            "group": "Education",
+            "value": 10.31
+          },
+          {
+            "line": 103,
+            "name": "Deductibility of student-loan interest",
+            "footnotes": [],
+            "group": "Education",
+            "value": 2.51
+          },
+          {
+            "line": 104,
+            "name": "Qualified tuition programs (includes Education IRA)",
+            "footnotes": [],
+            "group": "Education",
+            "value": 3.42
+          },
+          {
+            "line": 105,
+            "name": "Exclusion of interest on student-loan bonds",
+            "footnotes": [],
+            "group": "Education",
+            "value": 0.11
+          },
+          {
+            "line": 106,
+            "name": "Exclusion of interest on bonds for private nonprofit educational facilities",
+            "footnotes": [],
+            "group": "Education",
+            "value": 2.84
+          },
+          {
+            "line": 107,
+            "name": "Credit for holders of zone academy bonds",
+            "footnotes": [
+              "1/"
+            ],
+            "group": "Education",
+            "value": 0.05
+          },
+          {
+            "line": 108,
+            "name": "Exclusion of interest on savings bonds redeemed to finance educational expenses",
+            "footnotes": [],
+            "group": "Education",
+            "value": 0.05
+          },
+          {
+            "line": 109,
+            "name": "Deductibility of charitable contributions to educational institutions",
+            "footnotes": [],
+            "group": "Education",
+            "value": 9.6
+          },
+          {
+            "line": 110,
+            "name": "Exclusion of employer-provided educational assistance",
+            "footnotes": [],
+            "group": "Education",
+            "value": 1.56
+          },
+          {
+            "line": 111,
+            "name": "Special deduction for teacher expenses",
+            "footnotes": [],
+            "group": "Education",
+            "value": 0.16
+          },
+          {
+            "line": 112,
+            "name": "Deductibility of educator expenses",
+            "footnotes": [],
+            "group": "Education",
+            "value": 0.0
+          },
+          {
+            "line": 113,
+            "name": "Discharge of student loan indebtedness",
+            "footnotes": [],
+            "group": "Education",
+            "value": 10.47
+          },
+          {
+            "line": 114,
+            "name": "Qualified school construction bonds",
+            "footnotes": [
+              "1/"
+            ],
+            "group": "Education",
+            "value": 0.31
+          },
+          {
+            "line": 115,
+            "name": "Work opportunity tax credit",
+            "footnotes": [],
+            "group": "Training, employment, and social services",
+            "value": 1.36
+          },
+          {
+            "line": 116,
+            "name": "Employer provided child care exclusion",
+            "footnotes": [],
+            "group": "Training, employment, and social services",
+            "value": 0.82
+          },
+          {
+            "line": 117,
+            "name": "Employer-provided child care credit",
+            "footnotes": [],
+            "group": "Training, employment, and social services",
+            "value": 0.04
+          },
+          {
+            "line": 118,
+            "name": "Assistance for adopted foster children",
+            "footnotes": [],
+            "group": "Training, employment, and social services",
+            "value": 0.77
+          },
+          {
+            "line": 119,
+            "name": "Adoption credit and exclusion",
+            "footnotes": [],
+            "group": "Training, employment, and social services",
+            "value": 0.27
+          },
+          {
+            "line": 120,
+            "name": "Exclusion of employee meals and lodging (other than military)",
+            "footnotes": [],
+            "group": "Training, employment, and social services",
+            "value": 6.98
+          },
+          {
+            "line": 121,
+            "name": "Credit for child and dependent care expenses",
+            "footnotes": [
+              "1/"
+            ],
+            "group": "Training, employment, and social services",
+            "value": 4.19
+          },
+          {
+            "line": 122,
+            "name": "Credit for disabled access expenditures",
+            "footnotes": [],
+            "group": "Training, employment, and social services",
+            "value": 0.01
+          },
+          {
+            "line": 123,
+            "name": "Deductibility of charitable contributions, other than education and health",
+            "footnotes": [],
+            "group": "Training, employment, and social services",
+            "value": 51.65
+          },
+          {
+            "line": 124,
+            "name": "Exclusion of certain foster care payments",
+            "footnotes": [],
+            "group": "Training, employment, and social services",
+            "value": 1.08
+          },
+          {
+            "line": 125,
+            "name": "Exclusion of parsonage allowances",
+            "footnotes": [],
+            "group": "Training, employment, and social services",
+            "value": 1.2
+          },
+          {
+            "line": 126,
+            "name": "Indian employment credit",
+            "footnotes": [],
+            "group": "Training, employment, and social services",
+            "value": 0.02
+          },
+          {
+            "line": 127,
+            "name": "Employer-provided paid family and medical leave credit",
+            "footnotes": [],
+            "group": "Training, employment, and social services",
+            "value": 0.11
+          },
+          {
+            "line": 128,
+            "name": "Exclusion of tip income",
+            "footnotes": [],
+            "group": "Training, employment, and social services",
+            "value": 4.38
+          },
+          {
+            "line": 129,
+            "name": "Exclusion of overtime income",
+            "footnotes": [],
+            "group": "Training, employment, and social services",
+            "value": 17.04
+          }
+        ]
+      },
+      {
+        "name": "Commerce and housing",
+        "te_sum": 764.55,
+        "provision_count": 32,
+        "outlays": -15.465,
+        "outlays_note": "Matches the Commerce and Housing Credit function in Treasury MTS Table 9.",
+        "provisions": [
+          {
+            "line": 54,
+            "name": "Exemption of credit union income",
+            "footnotes": [],
+            "group": "Financial institutions and insurance",
+            "value": 2.59
+          },
+          {
+            "line": 55,
+            "name": "Exclusion of life insurance death benefits",
+            "footnotes": [],
+            "group": "Financial institutions and insurance",
+            "value": 18.73
+          },
+          {
+            "line": 56,
+            "name": "Exemption or special alternative tax for small property and casualty insurance companies",
+            "footnotes": [],
+            "group": "Financial institutions and insurance",
+            "value": 1.99
+          },
+          {
+            "line": 57,
+            "name": "Tax exemption of insurance income earned by tax-exempt organizations",
+            "footnotes": [],
+            "group": "Financial institutions and insurance",
+            "value": 0.42
+          },
+          {
+            "line": 58,
+            "name": "Exclusion of interest spread of financial institutions",
+            "footnotes": [],
+            "group": "Financial institutions and insurance",
+            "value": 24.01
+          },
+          {
+            "line": 59,
+            "name": "Exclusion of interest on owner-occupied mortgage subsidy bonds",
+            "footnotes": [],
+            "group": "Housing",
+            "value": 1.22
+          },
+          {
+            "line": 60,
+            "name": "Exclusion of interest on rental housing bonds",
+            "footnotes": [],
+            "group": "Housing",
+            "value": 3.01
+          },
+          {
+            "line": 61,
+            "name": "Deductibility of mortgage interest on owner-occupied homes",
+            "footnotes": [],
+            "group": "Housing",
+            "value": 24.52
+          },
+          {
+            "line": 62,
+            "name": "Deductibility of State and local property tax on owner-occupied homes",
+            "footnotes": [
+              "5/"
+            ],
+            "group": "Housing",
+            "value": 25.79
+          },
+          {
+            "line": 63,
+            "name": "Deferral of income from installment sales",
+            "footnotes": [],
+            "group": "Housing",
+            "value": 2.42
+          },
+          {
+            "line": 64,
+            "name": "Capital gains exclusion on home sales",
+            "footnotes": [],
+            "group": "Housing",
+            "value": 85.42
+          },
+          {
+            "line": 65,
+            "name": "Exclusion of net imputed rental income",
+            "footnotes": [],
+            "group": "Housing",
+            "value": 157.41
+          },
+          {
+            "line": 66,
+            "name": "Exception from passive loss rules for $25,000 of rental loss",
+            "footnotes": [],
+            "group": "Housing",
+            "value": 8.61
+          },
+          {
+            "line": 67,
+            "name": "Credit for low-income housing investments",
+            "footnotes": [],
+            "group": "Housing",
+            "value": 15.27
+          },
+          {
+            "line": 68,
+            "name": "Accelerated depreciation on rental housing (normal tax method)",
+            "footnotes": [],
+            "group": "Housing",
+            "value": 4.36
+          },
+          {
+            "line": 69,
+            "name": "Discharge of mortgage indebtedness",
+            "footnotes": [],
+            "group": "Housing",
+            "value": 0.03
+          },
+          {
+            "line": 70,
+            "name": "Discharge of business indebtedness",
+            "footnotes": [],
+            "group": "Commerce",
+            "value": -0.02
+          },
+          {
+            "line": 71,
+            "name": "Exceptions from imputed interest rules",
+            "footnotes": [],
+            "group": "Commerce",
+            "value": 0.1
+          },
+          {
+            "line": 72,
+            "name": "Treatment of qualified dividends",
+            "footnotes": [],
+            "group": "Commerce",
+            "value": 34.17
+          },
+          {
+            "line": 73,
+            "name": "Capital gains (except agriculture, timber, iron ore, and coal)",
+            "footnotes": [],
+            "group": "Commerce",
+            "value": 135.34
+          },
+          {
+            "line": 74,
+            "name": "Capital gains exclusion of small corporation stock",
+            "footnotes": [],
+            "group": "Commerce",
+            "value": 4.7
+          },
+          {
+            "line": 75,
+            "name": "Step-up basis of capital gains at death",
+            "footnotes": [],
+            "group": "Commerce",
+            "value": 40.26
+          },
+          {
+            "line": 76,
+            "name": "Carryover basis of capital gains on gifts",
+            "footnotes": [],
+            "group": "Commerce",
+            "value": 5.82
+          },
+          {
+            "line": 77,
+            "name": "Ordinary income treatment of loss from small business corporation stock sale",
+            "footnotes": [],
+            "group": "Commerce",
+            "value": 0.08
+          },
+          {
+            "line": 78,
+            "name": "Deferral of capital gains from like-kind exchanges",
+            "footnotes": [],
+            "group": "Commerce",
+            "value": 12.72
+          },
+          {
+            "line": 79,
+            "name": "Depreciation of buildings other than rental housing (normal tax method)",
+            "footnotes": [],
+            "group": "Commerce",
+            "value": 2.4
+          },
+          {
+            "line": 80,
+            "name": "Accelerated depreciation of machinery and equipment (normal tax method)",
+            "footnotes": [],
+            "group": "Commerce",
+            "value": 81.65
+          },
+          {
+            "line": 81,
+            "name": "Exclusion of interest on small issue bonds",
+            "footnotes": [],
+            "group": "Commerce",
+            "value": 0.04
+          },
+          {
+            "line": 82,
+            "name": "Special rules for certain film and TV production",
+            "footnotes": [],
+            "group": "Commerce",
+            "value": -0.65
+          },
+          {
+            "line": 83,
+            "name": "Allow 20-percent deduction to certain pass-through income",
+            "footnotes": [],
+            "group": "Commerce",
+            "value": 68.12
+          },
+          {
+            "line": 84,
+            "name": "Advanced manufacturing investment credit",
+            "footnotes": [
+              "1/"
+            ],
+            "group": "Commerce",
+            "value": 2.3
+          },
+          {
+            "line": 85,
+            "name": "Deduction for car interest payments",
+            "footnotes": [],
+            "group": "Commerce",
+            "value": 1.72
+          }
+        ]
+      },
+      {
+        "name": "Veterans benefits and services",
+        "te_sum": 14.17,
+        "provision_count": 4,
+        "outlays": 416.204,
+        "outlays_note": null,
+        "provisions": [
+          {
+            "line": 168,
+            "name": "Exclusion of veterans death benefits and disability compensation",
+            "footnotes": [],
+            "group": null,
+            "value": 12.32
+          },
+          {
+            "line": 169,
+            "name": "Exclusion of veterans pensions",
+            "footnotes": [],
+            "group": null,
+            "value": 0.12
+          },
+          {
+            "line": 170,
+            "name": "Exclusion of GI bill benefits",
+            "footnotes": [],
+            "group": null,
+            "value": 1.7
+          },
+          {
+            "line": 171,
+            "name": "Exclusion of interest on veterans housing bonds",
+            "footnotes": [],
+            "group": null,
+            "value": 0.03
+          }
+        ]
+      },
+      {
+        "name": "General purpose fiscal assistance",
+        "te_sum": 66.6,
+        "provision_count": 3,
+        "outlays": null,
+        "outlays_note": "No matching outlay function in Treasury MTS Table 9.",
+        "provisions": [
+          {
+            "line": 172,
+            "name": "Exclusion of interest on public purpose State and local bonds",
+            "footnotes": [],
+            "group": null,
+            "value": 40.48
+          },
+          {
+            "line": 173,
+            "name": "Build America Bonds",
+            "footnotes": [
+              "1/"
+            ],
+            "group": null,
+            "value": 0.0
+          },
+          {
+            "line": 174,
+            "name": "Deductibility of nonbusiness State and local taxes other than on owner-occupied homes",
+            "footnotes": [
+              "5/"
+            ],
+            "group": null,
+            "value": 26.12
+          }
+        ]
+      }
+    ]
   }
 }

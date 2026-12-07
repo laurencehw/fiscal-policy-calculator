@@ -134,6 +134,40 @@ export type BudgetAnatomyTrustFunds = {
   years: BudgetAnatomyTrustFundsYear[];
 };
 
+export type BudgetAnatomyTaxExpenditureProvision = {
+  line: number;
+  name: string;
+  footnotes: string[];
+  group: string | null;
+  value: number;
+};
+
+export type BudgetAnatomyTaxExpenditureFunction = {
+  name: string;
+  te_sum: number;
+  provision_count: number;
+  outlays: number | null;
+  outlays_note: string | null;
+  provisions: BudgetAnatomyTaxExpenditureProvision[];
+};
+
+export type BudgetAnatomyTaxExpenditures = {
+  source: {
+    publisher: string;
+    title: string;
+    table: string;
+    year: number;
+    file: string;
+  };
+  outlays_source: {
+    publisher: string;
+    year: number;
+    record_date: string;
+    file: string;
+  };
+  functions: BudgetAnatomyTaxExpenditureFunction[];
+};
+
 export type BudgetAnatomyFile = {
   schema_version: number;
   source: {
@@ -150,6 +184,7 @@ export type BudgetAnatomyFile = {
   years: BudgetAnatomyYear[];
   actuals?: BudgetAnatomyActual[];
   trust_funds?: BudgetAnatomyTrustFunds;
+  tax_expenditures?: BudgetAnatomyTaxExpenditures;
 };
 
 export type BudgetUnit = "dollars" | "pct_gdp";

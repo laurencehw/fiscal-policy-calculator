@@ -22,6 +22,8 @@ summary text under ``sources/actuals/``, all pinned by SHA-256 digest in
   Budget Review summary page text.
 * ``sources/trust_funds/mts_table_8_YYYY-09-30.json``: Treasury Fiscal Data API
   responses for September MTS Table 8 (trust funds vs federal funds, FY2015-FY2026).
+* ``sources/tax_expenditures/Tax-Expenditures-FY2027.xlsx``: U.S. Treasury Office
+  of Tax Analysis, Tax Expenditures FY2027 (Table 1 - Totals, by budget function).
 
 WHAT A PIN IS A PIN OF
 ----------------------
@@ -49,6 +51,8 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from typing import Any
+
+import openpyxl
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = PROJECT_ROOT / "fiscal_model" / "data_files" / "budget_anatomy"
@@ -131,6 +135,9 @@ PINS: dict[str, str] = {
     "sources/trust_funds/mts_table_8_2026-09-30.json": (
         "66acf63a19d90b0d5bb066d47f3585985050a11037e5df47b228d73cfb96b326"
     ),
+    "sources/tax_expenditures/Tax-Expenditures-FY2027.xlsx": (
+        "3633f6d3f4c7345248ff8c9784140ba648d2c25b060b8452d119eca8d25faf7f"
+    ),
 }
 
 HISTORICAL_BUDGET_REL = "sources/historical_budget_annual_fy_2026-02.csv"
@@ -142,6 +149,16 @@ CBO_SOURCE_FILES: frozenset[str] = frozenset(
 
 MTS_PUBLISHER = "U.S. Treasury, Monthly Treasury Statement"
 MTS_TABLE_8_PUBLISHER = "U.S. Treasury, Monthly Treasury Statement, Table 8"
+MTS_TABLE_9_PUBLISHER = "U.S. Treasury, Monthly Treasury Statement, Table 9"
+TAX_EXPENDITURES_REL = "sources/tax_expenditures/Tax-Expenditures-FY2027.xlsx"
+TAX_EXPENDITURES_SHEET = "Table 1 - Totals"
+TAX_EXPENDITURES_PUBLISHER = "U.S. Treasury, Office of Tax Analysis"
+TAX_EXPENDITURES_TITLE = "Tax Expenditures FY2027"
+TAX_EXPENDITURES_TABLE = "Table 1"
+TAX_EXPENDITURES_YEAR = 2026
+_FOOTNOTE_TAIL_RE = re.compile(r"(?:\s+\d+/)+$")
+_FOOTNOTE_TOKEN_RE = re.compile(r"\d+/")
+_YEAR_CELL_RE = re.compile(r"^\d{4}$")
 _MTS_TABLE_4_RE = re.compile(r"^sources/actuals/mts_table_4_(\d{4})-09-30\.json$")
 _MTS_TABLE_8_RE = re.compile(r"^sources/trust_funds/mts_table_8_(\d{4})-09-30\.json$")
 # Major trust funds in display order: OASI (90), DI (50), HI (80), SMI (100), Highways (110).
@@ -186,6 +203,41 @@ class FieldSpec:
     key: str
     history: tuple[Term, ...] | None
     projection: tuple[Term, ...] | None
+
+
+@dataclass(frozen=True)
+class TaxExpenditureFunctionSpec:
+    """One budget function included in the tax-expenditures comparison."""
+
+    name: str
+    mts_line_codes: tuple[str, ...]
+    outlays_note: str | None = None
+
+
+TAX_EXPENDITURE_FUNCTIONS: tuple[TaxExpenditureFunctionSpec, ...] = (
+    TaxExpenditureFunctionSpec(
+        "Health",
+        ("240", "250"),
+        "Combines the Health and Medicare budget functions in Treasury MTS Table 9.",
+    ),
+    TaxExpenditureFunctionSpec("Income security", ("260",)),
+    TaxExpenditureFunctionSpec("Social Security", ("270",)),
+    TaxExpenditureFunctionSpec(
+        "Education, training, employment, and social services",
+        ("230",),
+    ),
+    TaxExpenditureFunctionSpec(
+        "Commerce and housing",
+        ("200",),
+        "Matches the Commerce and Housing Credit function in Treasury MTS Table 9.",
+    ),
+    TaxExpenditureFunctionSpec("Veterans benefits and services", ("280",)),
+    TaxExpenditureFunctionSpec(
+        "General purpose fiscal assistance",
+        (),
+        "No matching outlay function in Treasury MTS Table 9.",
+    ),
+)
 
 
 # ------------------------------------------------------------------ mapping
@@ -770,6 +822,229 @@ def _build_trust_funds(data_dir: Path = DATA_DIR) -> dict[str, Any]:
     }
 
 
+def _cell_year(val: Any) -> int | None:
+    """Parse a four-digit fiscal-year header cell from Treasury's Excel table."""
+    if isinstance(val, bool) or val is None:
+        return None
+    if isinstance(val, int):
+        return val if 1900 <= val <= 2100 else None
+    if isinstance(val, float):
+        if val.is_integer() and 1900 <= int(val) <= 2100:
+            return int(val)
+        return None
+    text = str(val).strip()
+    if _YEAR_CELL_RE.match(text):
+        yr = int(text)
+        return yr if 1900 <= yr <= 2100 else None
+    return None
+
+
+def _parse_line_number(val: Any) -> int | None:
+    """Parse a positive integer provision line number from column A, or None."""
+    if isinstance(val, bool) or val is None:
+        return None
+    if isinstance(val, int):
+        return val if val > 0 else None
+    if isinstance(val, float):
+        return int(val) if val.is_integer() and val > 0 else None
+    text = str(val).strip()
+    if text.isdigit():
+        num = int(text)
+        return num if num > 0 else None
+    return None
+
+
+def _split_provision_footnotes(raw_name: str) -> tuple[str, list[str]]:
+    """Strip trailing Treasury footnote markers like ``1/`` and return ``(name, footnotes)``."""
+    cleaned = " ".join(raw_name.split())
+    match = _FOOTNOTE_TAIL_RE.search(cleaned)
+    if not match:
+        return cleaned, []
+    footnotes = _FOOTNOTE_TOKEN_RE.findall(match.group(0))
+    display_name = cleaned[: match.start()].rstrip()
+    return display_name, footnotes
+
+
+def _parse_te_millions(val: Any, *, line_number: int, name: str) -> float:
+    """Parse a Table 1 dollar estimate (in $ millions) as a float."""
+    if isinstance(val, bool) or val is None:
+        raise ValueError(f"Missing tax expenditure value for line {line_number} ({name})")
+    if isinstance(val, (int, float)):
+        return float(val)
+    text = str(val).strip().replace(",", "")
+    if not text:
+        raise ValueError(f"Blank tax expenditure value for line {line_number} ({name})")
+    return float(text)
+
+
+def parse_tax_expenditures_table1(
+    path: Path,
+    year: int = TAX_EXPENDITURES_YEAR,
+) -> tuple[dict[int, int], dict[str, list[dict[str, Any]]]]:
+    """Parse Treasury's ``Table 1 - Totals`` sheet by locating the year header and function headings.
+
+    Returns ``(header_years, functions_by_name)`` where ``header_years`` maps each
+    four-digit fiscal year in the header row to its zero-based column index, and
+    ``functions_by_name`` maps each budget function heading to its list of provisions
+    in $ billions (rounded to 3 decimal places). Stops before the Addendum section.
+    """
+    wb = openpyxl.load_workbook(path, data_only=True, read_only=True)
+    try:
+        if TAX_EXPENDITURES_SHEET not in wb.sheetnames:
+            raise ValueError(
+                f"Sheet {TAX_EXPENDITURES_SHEET!r} not found in {path}; "
+                f"available sheets: {wb.sheetnames!r}"
+            )
+        ws = wb[TAX_EXPENDITURES_SHEET]
+        rows = list(ws.iter_rows(values_only=True))
+    finally:
+        wb.close()
+
+    header_row_idx: int | None = None
+    header_years: dict[int, int] = {}
+    for idx, row in enumerate(rows):
+        col_a = row[0] if len(row) > 0 else None
+        col_b = row[1] if len(row) > 1 else None
+        a_empty = col_a is None or not str(col_a).strip()
+        b_empty = col_b is None or not str(col_b).strip()
+        if not (a_empty and b_empty):
+            continue
+        found_years: dict[int, int] = {}
+        for col_idx in range(2, len(row)):
+            yr = _cell_year(row[col_idx])
+            if yr is not None and yr not in found_years:
+                found_years[yr] = col_idx
+        if len(found_years) >= 2:
+            header_row_idx = idx
+            header_years = found_years
+            break
+
+    if header_row_idx is None:
+        raise ValueError(f"Could not locate fiscal-year header row in {path}")
+    if year not in header_years:
+        raise ValueError(
+            f"Target fiscal year {year} not found in header row of {path}; "
+            f"found years {sorted(header_years)!r}"
+        )
+    year_col = header_years[year]
+
+    functions_by_name: dict[str, list[dict[str, Any]]] = {}
+    current_function: str | None = None
+    current_group: str | None = None
+
+    for row in rows[header_row_idx + 1 :]:
+        col_a = row[0] if len(row) > 0 else None
+        col_b = row[1] if len(row) > 1 else None
+        val_cell = row[year_col] if len(row) > year_col else None
+
+        col_a_str = " ".join(str(col_a).split()) if col_a is not None else ""
+        col_b_str = " ".join(str(col_b).split()) if col_b is not None else ""
+        val_empty = val_cell is None or (isinstance(val_cell, str) and not val_cell.strip())
+
+        if col_a_str.lower().startswith("addendum") or col_b_str.lower().startswith("addendum"):
+            break
+        if not col_a_str and not col_b_str:
+            continue
+
+        line_num = _parse_line_number(col_a)
+        if line_num is not None:
+            if current_function is None:
+                raise ValueError(
+                    f"Provision line {line_num} ({col_b_str!r}) appeared before any function heading"
+                )
+            display_name, footnotes = _split_provision_footnotes(col_b_str)
+            if not display_name:
+                raise ValueError(f"Empty provision name on line {line_num} in {path}")
+            val_millions = _parse_te_millions(val_cell, line_number=line_num, name=display_name)
+            functions_by_name[current_function].append(
+                {
+                    "line": line_num,
+                    "name": display_name,
+                    "footnotes": footnotes,
+                    "group": current_group,
+                    "value": _round3(val_millions / 1000.0),
+                }
+            )
+            continue
+
+        if col_a_str and not col_b_str and val_empty:
+            heading = col_a_str.rstrip(":").strip()
+            current_function = heading
+            current_group = None
+            functions_by_name.setdefault(heading, [])
+            continue
+
+        if not col_a_str and col_b_str and val_empty:
+            if current_function is None:
+                raise ValueError(
+                    f"Sub-heading {col_b_str!r} appeared before any function heading in {path}"
+                )
+            current_group = col_b_str.rstrip(":").strip()
+            continue
+
+    return header_years, functions_by_name
+
+
+def _build_tax_expenditures(
+    data_dir: Path = DATA_DIR,
+    year: int = TAX_EXPENDITURES_YEAR,
+) -> dict[str, Any]:
+    """Build the top-level ``tax_expenditures`` section from Treasury Table 1 and MTS Table 9."""
+    _, by_function = parse_tax_expenditures_table1(data_dir / TAX_EXPENDITURES_REL, year=year)
+
+    record_date = f"{year}-09-30"
+    table9_rel = f"sources/actuals/mts_table_9_{record_date}.json"
+    t9 = _load_mts_by_line_code(data_dir / table9_rel, record_date)
+
+    functions: list[dict[str, Any]] = []
+    for spec in TAX_EXPENDITURE_FUNCTIONS:
+        if spec.name not in by_function:
+            raise KeyError(
+                f"Expected budget function {spec.name!r} not found in {TAX_EXPENDITURES_REL}"
+            )
+        provisions = by_function[spec.name]
+        if not provisions:
+            raise ValueError(f"Budget function {spec.name!r} has no parsed provisions")
+        te_sum = _round3(sum(float(item["value"]) for item in provisions))
+        if spec.mts_line_codes:
+            outlays: float | None = _round3(
+                sum(
+                    _mts_billions(t9, code, "current_fytd_rcpt_outly_amt")
+                    for code in spec.mts_line_codes
+                )
+            )
+        else:
+            outlays = None
+
+        functions.append(
+            {
+                "name": spec.name,
+                "te_sum": te_sum,
+                "provision_count": len(provisions),
+                "outlays": outlays,
+                "outlays_note": spec.outlays_note,
+                "provisions": provisions,
+            }
+        )
+
+    return {
+        "source": {
+            "publisher": TAX_EXPENDITURES_PUBLISHER,
+            "title": TAX_EXPENDITURES_TITLE,
+            "table": TAX_EXPENDITURES_TABLE,
+            "year": year,
+            "file": TAX_EXPENDITURES_REL,
+        },
+        "outlays_source": {
+            "publisher": MTS_TABLE_9_PUBLISHER,
+            "year": year,
+            "record_date": record_date,
+            "file": table9_rel,
+        },
+        "functions": functions,
+    }
+
+
 def build_payload(data_dir: Path = DATA_DIR) -> dict[str, Any]:
     """Verify vendored sources and build the complete budget-anatomy JSON payload."""
     verify_sources(data_dir)
@@ -803,6 +1078,7 @@ def build_payload(data_dir: Path = DATA_DIR) -> dict[str, Any]:
     ]
     actuals = _build_actuals(proj_years[0], data_dir)
     trust_funds = _build_trust_funds(data_dir)
+    tax_expenditures = _build_tax_expenditures(data_dir)
 
     return {
         "schema_version": SCHEMA_VERSION,
@@ -820,6 +1096,7 @@ def build_payload(data_dir: Path = DATA_DIR) -> dict[str, Any]:
         "years": years,
         "actuals": actuals,
         "trust_funds": trust_funds,
+        "tax_expenditures": tax_expenditures,
     }
 
 

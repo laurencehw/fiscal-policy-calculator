@@ -4,8 +4,10 @@ import { BudgetPageClient } from "@/components/budget/BudgetPageClient";
 import { BudgetSankey } from "@/components/budget/BudgetSankey";
 import { CompositionRibbons } from "@/components/budget/CompositionRibbons";
 import { DebtWaterfall } from "@/components/budget/DebtWaterfall";
+import { TaxExpendituresChart } from "@/components/budget/TaxExpendituresChart";
 import { buildYearSankey, type PresetOverlayInput } from "@/lib/anatomy";
 import { buildCompositionRibbons } from "@/lib/ribbons";
+import { buildTaxExpendituresModel } from "@/lib/taxExpenditures";
 import { buildDebtWaterfall } from "@/lib/waterfall";
 import { budgetAnatomy, preset, presets } from "@/lib/data";
 import { presetDisplayName } from "@/lib/format";
@@ -60,6 +62,12 @@ export default function BudgetPage() {
   const defaultModel = buildYearSankey(defaultRow);
   const defaultWaterfall = buildDebtWaterfall(data, "pct_gdp");
   const defaultRibbons = buildCompositionRibbons(data, "pct_gdp");
+  const presetNames = Object.fromEntries(
+    Object.values(presetOverlays).map((item) => [item.id, item.name]),
+  );
+  const defaultTaxExpenditures = data.tax_expenditures
+    ? buildTaxExpendituresModel(data.tax_expenditures, presetNames)
+    : null;
 
   return (
     <div className="work">
@@ -109,6 +117,23 @@ export default function BudgetPage() {
               </div>
               <CompositionRibbons model={defaultRibbons} />
             </section>
+            {defaultTaxExpenditures ? (
+              <section
+                id="tax-expenditures"
+                className="chart budget-section"
+                aria-labelledby="budget-te-heading"
+              >
+                <div className="head">
+                  <div className="budget-title">
+                    <h2 id="budget-te-heading">Spending through the tax code</h2>
+                    <span className="budget-status">
+                      Per year, FY{defaultTaxExpenditures.year}
+                    </span>
+                  </div>
+                </div>
+                <TaxExpendituresChart model={defaultTaxExpenditures} />
+              </section>
+            ) : null}
           </>
         }
       >

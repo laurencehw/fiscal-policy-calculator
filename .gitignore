@@ -58,6 +58,7 @@ coverage.xml
 # Raw data files (we use converted CSVs)
 *.xls
 *.xlsx
+!fiscal_model/data_files/budget_anatomy/sources/**/*.xlsx
 
 # Copyrighted materials
 literature/

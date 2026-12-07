@@ -1032,6 +1032,86 @@ table.sheet.trust-funds-table th:first-child { white-space: normal; }
   .scale-check-link { display: inline-flex; align-items: center; min-height: 44px; }
 }
 
+/* Budget anatomy PR 8: outlays vs tax expenditures paired horizontal bars. */
+.te-wrap { display: grid; gap: 16px; min-width: 0; }
+.te-sentences { display: grid; gap: 6px; min-width: 0; }
+.te-sentences .sentence { margin: 0; }
+.te-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 20px 32px; align-items: start; min-width: 0; }
+.te-chart { display: grid; gap: 0; min-width: 0; }
+.te-scale-header { display: grid; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--ink); min-width: 0; }
+.te-series-strip { display: flex; flex-wrap: wrap; gap: 4px 18px; font-family: var(--label); font-size: 13px; color: var(--muted); min-width: 0; }
+.te-series-item { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.te-swatch { width: 12px; height: 10px; display: inline-block; flex: none; }
+.te-swatch-outlays { background: var(--s1); }
+.te-swatch-te { background: var(--s3); }
+.te-axis-row { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 0 12px; align-items: end; min-width: 0; }
+.te-axis-spacer { display: block; }
+.te-axis-track { position: relative; height: 18px; min-width: 0; }
+.te-tick { position: absolute; bottom: 0; font-family: var(--data); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.2; }
+.te-tick.is-start { transform: translateX(0); }
+.te-tick.is-mid { transform: translateX(-50%); }
+.te-tick.is-end { transform: translateX(-100%); }
+.te-tick.is-zero { color: var(--ink); font-weight: 600; }
+.te-fn-list { display: grid; min-width: 0; }
+.te-fn-row { display: grid; gap: 6px; padding: 12px 0; border-bottom: 1px solid var(--rule); min-width: 0; }
+.te-fn-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; }
+.te-fn-head h3 { font-family: var(--display); font-size: 18px; font-weight: 500; margin: 0; line-height: 1.25; color: var(--ink); }
+.te-fn-note { font-family: var(--label); font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+.te-bars { display: grid; gap: 5px; min-width: 0; }
+.te-bar-line { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 0 12px; align-items: center; min-width: 0; }
+.te-bar-rowhead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+.te-bar-label { font-family: var(--label); font-size: 12.5px; color: var(--muted); line-height: 1.3; white-space: nowrap; }
+.te-bar-mobile-val { display: none; font-family: var(--data); font-size: 13px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.te-bar-mobile-val.is-missing { font-family: var(--label); font-weight: 400; font-style: italic; color: var(--muted); white-space: normal; text-align: right; }
+.te-track { position: relative; height: 22px; background: color-mix(in srgb, var(--grid) 45%, transparent); min-width: 0; overflow: hidden; }
+.te-gridline { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--grid); pointer-events: none; }
+.te-gridline-zero { background: var(--ink); opacity: 0.7; z-index: 2; }
+.te-bar { position: absolute; top: 3px; bottom: 3px; z-index: 1; }
+.te-bar-outlays { background: var(--s1); }
+.te-bar-te { background: var(--s3); }
+.te-bar-desktop-val { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; font-family: var(--data); font-size: 12px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1; }
+.te-bar-desktop-val.is-inside { color: var(--paper); font-weight: 600; }
+.te-bar-desktop-val.is-missing { font-family: var(--label); font-weight: 400; font-style: italic; color: var(--muted); }
+.te-details { margin-top: 2px; min-width: 0; }
+.te-details > summary { margin-top: 0; font-family: var(--label); font-size: 13px; color: var(--accent); cursor: pointer; }
+.te-details > summary:hover { color: var(--ink); }
+.te-details-body { margin-top: 8px; padding-left: 12px; border-left: 2px solid var(--rule); display: grid; gap: 10px; min-width: 0; }
+.te-top-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
+.te-top-list li { display: grid; gap: 2px; padding-bottom: 5px; border-bottom: 1px solid var(--grid); min-width: 0; }
+.te-top-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+.te-top-main { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; min-width: 0; }
+.te-top-name { font-family: var(--body); font-size: 14.5px; line-height: 1.35; color: var(--ink); min-width: 0; overflow-wrap: break-word; }
+.te-top-val { font-family: var(--data); font-size: 13.5px; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; flex: none; }
+.te-fn-mark { font-family: var(--data); font-size: 11.5px; color: var(--muted); }
+.te-preset-links { display: block; font-family: var(--label); font-size: 12.5px; line-height: 1.4; color: var(--muted); overflow-wrap: break-word; }
+.te-preset-links a { color: var(--accent); }
+.te-preset-links a:hover { color: var(--ink); }
+.te-other-links { display: grid; gap: 5px; padding-top: 6px; border-top: 1px solid var(--rule); min-width: 0; }
+.te-other-links-head { margin: 0; font-family: var(--label); font-size: 12px; letter-spacing: 0.04em; font-variant-caps: all-small-caps; color: var(--muted); font-weight: 600; }
+.te-caveat { border-left: 3px solid var(--rule); padding-left: 14px; display: grid; gap: 6px; min-width: 0; }
+.te-caveat-head { font-family: var(--label); font-size: 13px; letter-spacing: 0.05em; font-variant-caps: all-small-caps; color: var(--ink); font-weight: 600; margin: 0; }
+.te-caveat .note { font-size: 14px; line-height: 1.5; }
+.te-numbers-tables { display: grid; gap: 18px; min-width: 0; margin-top: 8px; }
+.te-fn-tableblock { display: grid; gap: 6px; min-width: 0; }
+.te-table-caption { caption-side: top; text-align: left; font-family: var(--label); font-size: 13px; font-weight: 600; color: var(--ink); margin: 0 0 6px; }
+table.sheet.te-table td.te-prov-cell,
+table.sheet.te-table td.te-group-cell { white-space: normal; min-width: 22ch; }
+.te-table-links { display: block; margin-top: 2px; }
+@media (max-width: 960px) {
+  .te-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}
+@media (max-width: 639px) {
+  .te-axis-row { grid-template-columns: minmax(0, 1fr); }
+  .te-axis-spacer { display: none; }
+  .te-tick.is-minor { display: none; }
+  .te-bar-line { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .te-bar-label { white-space: normal; }
+  .te-bar-mobile-val { display: inline; }
+  .te-bar-desktop-val { display: none; }
+  .te-track { height: 14px; }
+  .te-bar { top: 2px; bottom: 2px; }
+}
+
 /* /audit first layer: the three kinds of gap */
 .gapkinds { display: grid; gap: 8px; margin: 12px 0; }
 .gapkinds div { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: 4px 16px; }
