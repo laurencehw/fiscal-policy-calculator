@@ -6,8 +6,8 @@
 
 export type TailorKind = "income" | "capital_gains" | "corporate";
 
-const KINDS: TailorKind[] = ["income", "capital_gains", "corporate"];
-const isKind = (v: unknown): v is TailorKind => typeof v === "string" && (KINDS as string[]).includes(v);
+export const TAILOR_KINDS: readonly TailorKind[] = ["income", "capital_gains", "corporate"] as const;
+const isKind = (v: unknown): v is TailorKind => typeof v === "string" && (TAILOR_KINDS as readonly string[]).includes(v);
 
 export type TailorInput = {
   kind: TailorKind;

@@ -145,6 +145,25 @@ const NODE_OVERLAY_PHRASES: Record<TargetNodeId, string> = {
   net_interest: "net interest spending",
 };
 
+/** Lower-case line-item phrases used in inline scale-check sentences (PR 4). */
+export const NODE_SCALE_PHRASES: Record<TargetNodeId, string> = {
+  rev_individual_income: "individual income tax receipts",
+  rev_payroll: "payroll tax receipts",
+  rev_corporate_income: "corporate income tax receipts",
+  rev_customs: "customs receipts",
+  rev_other: "other revenue",
+  offsetting_receipts: "offsetting receipts",
+  mand_social_security: "Social Security outlays",
+  mand_medicare: "Medicare outlays",
+  mand_medicaid: "Medicaid outlays",
+  mand_income_security: "income security outlays",
+  mand_veterans_and_federal_retirement: "veterans and federal retirement outlays",
+  mand_other: "other mandatory outlays",
+  disc_defense: "defense discretionary outlays",
+  disc_nondefense: "nondefense discretionary outlays",
+  net_interest: "net interest",
+};
+
 const LEFT_TARGET_NODES: ReadonlySet<TargetNodeId> = new Set([
   "rev_individual_income",
   "rev_payroll",
