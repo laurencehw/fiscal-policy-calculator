@@ -13,7 +13,7 @@ const OUT = process.argv[3] ?? "layout-shots";
 
 export const PAGES = [
   "/",
-  "/?vs=medicare-surcharge-2pp",
+  "/?vs=aca-ptc-repeal",
   "/explore",
   "/explore?show=reduces&sort=size",
   "/explore/tcja-full-extension",

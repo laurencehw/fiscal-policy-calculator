@@ -2,9 +2,10 @@
 // The home page's one control: swap the second proposal in the live compare.
 // A plain GET form, so it works without JavaScript; with it, changing the
 // select submits straight away.
-import type { HomeCandidate } from "@/lib/home";
 
-export function HomeSwap({ first, second, options }: { first: string; second: string; options: HomeCandidate[] }) {
+export type HomeSwapOption = { id: string; label: string };
+
+export function HomeSwap({ first, second, options }: { first: string; second: string; options: HomeSwapOption[] }) {
   return (
     <form className="homeswap" method="get" action="/#example">
       <label>
@@ -14,7 +15,7 @@ export function HomeSwap({ first, second, options }: { first: string; second: st
             .filter((option) => option.id !== first)
             .map((option) => (
               <option key={option.id} value={option.id}>
-                {option.name}
+                {option.label}
               </option>
             ))}
         </select>

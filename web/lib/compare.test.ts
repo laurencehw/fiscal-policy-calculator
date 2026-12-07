@@ -82,16 +82,22 @@ test("a pair on one window and baseline gets a difference; one or three never do
 });
 
 test("the default pair names two presets that exist", () => {
+  const index = JSON.parse(
+    fs.readFileSync(new URL("../../site_data/presets/index.json", import.meta.url), "utf8"),
+  ) as {
+    presets: { id: string; cbo_published: boolean; cbo_score: number | null; status?: { pre_2025_law?: boolean } | null }[];
+  };
+  const byId = new Map(index.presets.map((row) => [row.id, row]));
   for (const id of DEFAULT_PAIR) {
     const file = new URL(`../../site_data/presets/${id}.json`, import.meta.url);
     assert.ok(fs.existsSync(file), id);
-    // Both must read off the pre-registered tier: own row, class band, or a class withheld only for too few designs.
+    const info = byId.get(id);
+    assert.ok(info, id);
+    assert.ok(!info.status?.pre_2025_law, id);
+    assert.equal(info.cbo_published, true, id);
+    assert.notEqual(info.cbo_score, null, id);
+    // Both carry their own published score with no constant fitted to it.
     const cred = JSON.parse(fs.readFileSync(file, "utf8")).conventional.credibility;
-    assert.ok(
-      cred.own_row_tier === "out_of_sample" ||
-        (cred.own_row_tier === null &&
-          (cred.n_tier1_rows > 0 || cred.no_band_reason_code === "too_few_designs")),
-      id,
-    );
+    assert.ok(cred.own_row_tier === "out_of_sample" || cred.own_row_tier === "reconstruction", id);
   }
 });

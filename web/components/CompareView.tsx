@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { Compare, type CompareCard } from "@/components/Compare";
 import { CompareSearch, type CompareOption } from "@/components/CompareSearch";
-import { manifest, preset, presets, presetsByArea } from "@/lib/data";
+import { manifest, presets, presetsByArea } from "@/lib/data";
 import { compareCards } from "@/lib/compareData";
 import { CiteBlock } from "@/components/CiteBlock";
 import { StaleLink } from "@/components/StaleLink";
@@ -36,7 +36,6 @@ export function CompareView({ ids: raw }: { ids: string | string[] | undefined }
       })
     : null;
   const nameOf = (id: string) => options.find((option) => option.id === id)?.name ?? id;
-  const secondHasBand = (preset(DEFAULT_PAIR[1])?.conventional.credibility?.n_tier1_rows ?? 0) > 0;
   return (
     <div className="work">
       <header>
@@ -70,9 +69,7 @@ export function CompareView({ ids: raw }: { ids: string | string[] | undefined }
           <Link href={compareHref([...DEFAULT_PAIR])}>
             {nameOf(DEFAULT_PAIR[0])} beside {nameOf(DEFAULT_PAIR[1])}
           </Link>
-          {secondHasBand
-            ? ", two figures read off the pre-registered tier."
-            : ", one with a pre-registered benchmark of its own and one whose kind of policy has too few pre-registered designs for an error range."}
+          , each with a published score of its own and no constant fitted to it.
         </p>
       )}
     </div>

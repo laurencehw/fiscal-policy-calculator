@@ -24,6 +24,13 @@ export default function ClassroomPage() {
         <p className="note">
           Progress is saved in this browser only. When you finish, print the submission page or save it as a PDF to hand in.
         </p>
+        <details className="whytip">
+          <summary>For instructors</summary>
+          <p>
+            The link to an assignment opens at the level in its address, for example <code>?level=graduate</code>. Tailor can
+            also make a frozen link that pins a policy and the baseline for a whole class; open Tailor with <code>?classroom=1</code>.
+          </p>
+        </details>
       </header>
       <ul className="presetlist">
         {rows.map((row) => (
@@ -38,10 +45,6 @@ export default function ClassroomPage() {
           </li>
         ))}
       </ul>
-      <p className="note">
-        Instructors: the link to an assignment opens at the level in its address, for example <code>?level=graduate</code>. Tailor can
-        also make a frozen link that pins a policy and the baseline for a whole class; open Tailor with <code>?classroom=1</code>.
-      </p>
     </>
   );
 }

@@ -1,11 +1,28 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { homeCandidateFor, homeCandidates, homePair, homeRowLine, homeSectionText, STARTING_POINTS, tierPhrase, trustStrip, WORKED_POLICY_IDS, workedRows } from "./home";
+import {
+  AUDIENCE_DOORS,
+  homeCandidateFor,
+  homeCandidates,
+  homeKicker,
+  homePair,
+  homeRowLine,
+  homeSectionText,
+  homeTierNote,
+  STARTING_POINTS,
+  tierPhrase,
+  trustStrip,
+  WORKED_POLICY_IDS,
+  workedRows,
+  type HomeCandidateInput,
+} from "./home";
 import { DEFAULT_PAIR } from "./compare";
 import { money } from "./format";
-import { evidence, preset, presets, scorecardEntries, tierOf } from "./data";
+import { evidence, manifest, preset, presets, scorecardEntries, sealedBattery, tierOf } from "./data";
+import { isArchived } from "./lawStatus";
 import { contactText, privacyText } from "./legal";
+import { POSITIONING_ONE_SENTENCE, SITE_DESCRIPTION } from "./site";
 import type { Credibility } from "./types";
 
 test("the homepage section names both figures and reads them from the export", () => {
@@ -75,38 +92,95 @@ test("Explore labels a figure published only when the export says it is", () => 
   assert.match(source, /cbo_published/);
 });
 
-test("the home compare never shows a fitted row or an unfitted reconstruction", () => {
+test("every home candidate has its own published score that no constant is fitted to", () => {
   const candidates = homeCandidates();
-  assert.ok(candidates.length >= 2);
+  assert.ok(candidates.length >= 10, `expected at least 10 candidates, got ${candidates.length}`);
+  const byId = new Map(presets().map((row) => [row.id, row]));
   for (const c of candidates) {
+    const info = byId.get(c.id);
+    assert.ok(info, c.id);
+    assert.equal(isArchived(info.status), false, c.id);
+    assert.equal(info.cbo_published, true, c.id);
+    assert.notEqual(info.cbo_score, null, c.id);
     const cred = preset(c.id)!.conventional.credibility!;
     assert.notEqual(cred.own_row_tier, "fitted", c.id);
-    assert.notEqual(cred.own_row_tier, "reconstruction", c.id);
-    assert.ok(
-      cred.own_row_tier === "out_of_sample" ||
-        cred.n_tier1_rows > 0 ||
-        cred.no_band_reason_code === "too_few_designs",
-      c.id,
-    );
-    assert.match(c.basis, /^pre-registered/);
+    assert.ok(cred.own_row_tier === "out_of_sample" || cred.own_row_tier === "reconstruction", c.id);
+    assert.equal(c.tier, cred.own_row_tier, c.id);
   }
-  assert.ok(!candidates.some((c) => c.id.startsWith("corporate-")));
   const ids = candidates.map((c) => c.id);
   assert.deepEqual(homePair(undefined), [...DEFAULT_PAIR]);
   for (const id of homePair(undefined)) assert.ok(ids.includes(id), id);
-  // A fitted or unknown proposal in ?vs= falls back to the default; a candidate is taken.
-  assert.deepEqual(homePair("corporate-28pct"), [...DEFAULT_PAIR]);
+  // Unknown, unpublished, calibrated and archived ids all fall back to DEFAULT_PAIR; a live candidate is taken.
   assert.deepEqual(homePair("nope"), [...DEFAULT_PAIR]);
-  assert.deepEqual(homePair("medicare-surcharge-2pp"), [DEFAULT_PAIR[0], "medicare-surcharge-2pp"]);
-  // A reform larger than any row of its class tests carries no band and is not offered.
-  assert.deepEqual(homePair("top-rate-45"), [...DEFAULT_PAIR]);
+  assert.deepEqual(homePair("medicare-surcharge-2pp"), [...DEFAULT_PAIR]);
+  assert.deepEqual(homePair("ss-cap-90pct"), [...DEFAULT_PAIR]);
+  assert.deepEqual(homePair("tcja-rates-only"), [...DEFAULT_PAIR]);
+  assert.deepEqual(homePair("aca-ptc-repeal"), [DEFAULT_PAIR[0], "aca-ptc-repeal"]);
 });
 
-test("the trust strip's count is the export's pre-registered count", () => {
+test("the trust strip reads both pre-registered and sealed counts from the export", () => {
   const strip = trustStrip();
   assert.equal(strip.count, evidence().out_of_sample.n);
+  assert.equal(strip.sealed, sealedBattery()?.rows.length ?? 0);
   assert.ok(strip.text.startsWith(`${evidence().out_of_sample.n} pre-registered benchmark cases`));
   assert.match(strip.text, /accuracy varies by policy type/);
+  if (strip.sealed > 0) assert.ok(strip.text.includes(`${strip.sealed} sealed checks`));
+});
+
+test("homeTierNote describes each tier in the pair accurately", () => {
+  const def = homeTierNote(DEFAULT_PAIR);
+  assert.match(def, /pre-registered prediction/);
+  assert.match(def, /unfitted reconstruction/);
+  assert.match(def, /never offered here/);
+  assert.doesNotMatch(def, /are pre-registered predictions/i);
+
+  const reconstructions = homeCandidates().filter((c) => c.tier === "reconstruction");
+  assert.ok(reconstructions.length >= 2);
+  const bothRec = homeTierNote([reconstructions[0].id, reconstructions[1].id]);
+  assert.match(bothRec, /are unfitted reconstructions/);
+  assert.doesNotMatch(bothRec, /is a pre-registered prediction/);
+});
+
+test("positioning copy stays short, plain, and matches README.md", () => {
+  assert.ok(POSITIONING_ONE_SENTENCE.length <= 160, `length is ${POSITIONING_ONE_SENTENCE.length}`);
+  assert.doesNotMatch(
+    POSITIONING_ONE_SENTENCE,
+    /\b(powerful|seamless|leading|best|cutting-edge|world-class|revolutionary|comprehensive)\b/i,
+  );
+  const readme = fs.readFileSync(new URL("../../README.md", import.meta.url), "utf8");
+  assert.ok(readme.includes(POSITIONING_ONE_SENTENCE), "README.md should include POSITIONING_ONE_SENTENCE verbatim");
+  assert.equal(SITE_DESCRIPTION, POSITIONING_ONE_SENTENCE);
+});
+
+test("homeKicker reads the window and baseline vintage from the manifest", () => {
+  const kicker = homeKicker();
+  const m = manifest();
+  assert.ok(kicker.includes(m.budget_windows[0]));
+  assert.ok(kicker.includes(m.baseline_vintages[0]));
+});
+
+test("AUDIENCE_DOORS has four plain audience cards whose links resolve to real pages", () => {
+  assert.deepEqual(
+    AUDIENCE_DOORS.map((door) => door.who),
+    ["Student", "Instructor", "Journalist", "Economist"],
+  );
+  for (const door of AUDIENCE_DOORS) {
+    const words = door.body.trim().split(/\s+/);
+    assert.ok(words.length <= 20, `${door.who} body has ${words.length} words`);
+    assert.equal(door.links.length, 2, door.who);
+    assert.doesNotMatch(door.body, /[0-9$]/, door.who);
+    for (const link of door.links) {
+      assert.doesNotMatch(link.label, /[0-9$]/, link.label);
+      const route = link.href.split(/[?#]/)[0];
+      if (route.startsWith("/explore/")) {
+        const id = route.slice("/explore/".length);
+        assert.ok(fs.existsSync(new URL("../app/explore/[id]/page.tsx", import.meta.url)), link.href);
+        assert.ok(preset(id) !== null, `missing preset ${id}`);
+      } else {
+        assert.ok(fs.existsSync(new URL(`../app${route}/page.tsx`, import.meta.url)), link.href);
+      }
+    }
+  }
 });
 
 test("each starting point opens a page that exists", () => {
@@ -118,26 +192,66 @@ test("each starting point opens a page that exists", () => {
   }
 });
 
-test("homeCandidateFor accepts a too_few_designs preset with no own row and rejects fitted, reconstruction and out-of-range ones", () => {
-  const withheld = homeCandidateFor("medicare-surcharge-2pp", "High-Earner Medicare Surcharge 2pp", {
-    own_row_tier: null,
-    n_tier1_rows: 0,
-    no_band_reason_code: "too_few_designs",
-    withheld_class: "agi_inclusive_surtax",
-  } as Credibility);
-  assert.deepEqual(withheld, {
-    id: "medicare-surcharge-2pp",
-    name: "High-Earner Medicare Surcharge 2pp",
-    basis: "pre-registered rows of the same kind, too few designs for a range",
+test("homeCandidateFor accepts live published pre-registered and reconstruction rows and rejects fitted, unpublished, null-score and archived inputs", () => {
+  const baseInfo: HomeCandidateInput = {
+    id: "probe",
+    name: "Probe Policy",
+    display_name: "Probe Policy",
+    cbo_published: true,
+    cbo_score: -250,
+    status: {
+      status: "proposed",
+      label: "Proposed",
+      note: "",
+      pre_2025_law: false,
+      as_of: "2026-11-17",
+    },
+  };
+
+  assert.deepEqual(homeCandidateFor(baseInfo, { own_row_tier: "out_of_sample" } as Credibility), {
+    id: "probe",
+    name: "Probe Policy",
+    tier: "out_of_sample",
+    basis: "pre-registered, with its own published score",
   });
 
-  for (const rejected of [
-    { own_row_tier: null, n_tier1_rows: 0, no_band_reason_code: "step_size_out_of_range" },
-    { own_row_tier: null, n_tier1_rows: 0, no_band_reason_code: "untested_sign" },
-    { own_row_tier: null, n_tier1_rows: 0, no_band_reason_code: "no_class_rows" },
-    { own_row_tier: "fitted", n_tier1_rows: 0, no_band_reason_code: "too_few_designs" },
-    { own_row_tier: "reconstruction", n_tier1_rows: 0, no_band_reason_code: "too_few_designs" },
-  ] as Credibility[]) {
-    assert.equal(homeCandidateFor("probe", "Probe", rejected), null);
-  }
+  assert.deepEqual(homeCandidateFor(baseInfo, { own_row_tier: "reconstruction" } as Credibility), {
+    id: "probe",
+    name: "Probe Policy",
+    tier: "reconstruction",
+    basis: "unfitted reconstruction, with its own published score",
+  });
+
+  // Fitted row is rejected.
+  assert.equal(homeCandidateFor(baseInfo, { own_row_tier: "fitted" } as Credibility), null);
+  // Missing own row or missing credibility is rejected.
+  assert.equal(homeCandidateFor(baseInfo, { own_row_tier: null } as Credibility), null);
+  assert.equal(homeCandidateFor(baseInfo, null), null);
+  // Unpublished figure is rejected.
+  assert.equal(
+    homeCandidateFor({ ...baseInfo, cbo_published: false }, { own_row_tier: "reconstruction" } as Credibility),
+    null,
+  );
+  // Null score is rejected.
+  assert.equal(
+    homeCandidateFor({ ...baseInfo, cbo_score: null }, { own_row_tier: "out_of_sample" } as Credibility),
+    null,
+  );
+  // Archived (pre-2025-law) proposal is rejected.
+  assert.equal(
+    homeCandidateFor(
+      {
+        ...baseInfo,
+        status: {
+          status: "superseded",
+          label: "Superseded by later law",
+          note: "",
+          pre_2025_law: true,
+          as_of: "2026-11-17",
+        },
+      },
+      { own_row_tier: "reconstruction" } as Credibility,
+    ),
+    null,
+  );
 });
