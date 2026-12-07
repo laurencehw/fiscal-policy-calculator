@@ -5,7 +5,8 @@ import Link from "next/link";
 import { CompareChart } from "@/components/CompareChart";
 import { EstimateTag } from "@/components/EstimateTag";
 import { compareHref, difference, sharedAxis, toggleId, type CompareItem } from "@/lib/compare";
-import { money } from "@/lib/format";
+import { gdpShareLine } from "@/lib/baseline";
+import { direction, money } from "@/lib/format";
 import type { EstimateIdentity } from "@/lib/identity";
 import { chipWorthy } from "@/lib/lawStatus";
 import type { LawStatus } from "@/lib/types";
@@ -17,6 +18,8 @@ export type CompareCard = {
   status?: LawStatus | null;
   calculator: EstimateIdentity;
   published: { value: number; identity: EstimateIdentity; date: string | null } | null;
+  /** The ten-year figure as a percent of GDP over the same years; null when the windows differ. */
+  gdpShare?: number | null;
 };
 
 /** The tier and what it means, without saying the tier twice when the limitation already opens with it. */
@@ -36,7 +39,7 @@ export function Compare({ cards }: { cards: CompareCard[] }) {
   return (
     <>
       <div className={`comparegrid n${cards.length}`}>
-        {cards.map(({ item, status, calculator, published }) => (
+        {cards.map(({ item, status, calculator, published, gdpShare }) => (
           <section className="comparecard chart" key={item.id} aria-labelledby={`cmp-${item.id}`}>
             <div className="head">
               <h2 id={`cmp-${item.id}`}>
@@ -48,6 +51,10 @@ export function Compare({ cards }: { cards: CompareCard[] }) {
               <span className="q">Ten-year deficit effect, conventional</span>
               <span className={`v ${item.tenYear > 0 ? "adds" : "reduces"}`}>{money(item.tenYear)}</span>
               <EstimateTag identity={calculator} />
+              <span className="q">
+                {direction(item.tenYear)}
+                {gdpShare === null || gdpShare === undefined ? "" : `, ${gdpShareLine(gdpShare, item.window)}`}
+              </span>
             </div>
             <CompareChart
               years={item.years}
@@ -63,6 +70,7 @@ export function Compare({ cards }: { cards: CompareCard[] }) {
                   <>
                     <span className="fig">{money(published.value)}</span> <EstimateTag identity={published.identity} />
                     {published.date ? <span className="tag"> {published.date}</span> : null}
+                    <span className="tag"> · {direction(published.value)}</span>
                   </>
                 ) : (
                   "I have no published score for this proposal."
