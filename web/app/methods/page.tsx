@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { evidence, preset, scorecardEntries, sealedBattery, tierOf, type Tier } from "@/lib/data";
+import { MethodsHashRedirect } from "@/components/audit/MethodsHashRedirect";
+import { gapPct, tierCards } from "@/lib/audit";
+import { evidence, preset, sealedBattery } from "@/lib/data";
 import { money } from "@/lib/format";
-import OutOfSampleScatter from "@/components/OutOfSampleScatter";
-import type { EvidenceSummary, ScorecardEntry, SealedBattery } from "@/lib/types";
 import { pageMeta } from "@/lib/meta";
 
 export const metadata: Metadata = pageMeta({
@@ -11,78 +11,6 @@ export const metadata: Metadata = pageMeta({
   description: "How the calculator scores a policy, the parameters it uses, and how far its numbers sit from published scores.",
   path: "/methods",
 });
-
-function share(s: EvidenceSummary, key: "within_15pct" | "within_25pct"): string {
-  return `${s[key]} of ${s.n}`;
-}
-
-const TIER_NAME: Record<Tier, string> = {
-  out_of_sample: "Out-of-sample predictions",
-  fitted: "Fitted to a target score",
-  reconstruction: "Reconstructions, not fitted",
-  retired: "Withdrawn targets",
-};
-
-const TIER_NOTE: Record<Tier, string> = {
-  out_of_sample:
-    "These are built bottom-up from IRS filer counts, the CBO baseline and each module's revenue arithmetic. No constant is fitted to these targets, and I registered each one before it was first scored. One exception to read with them: the four corporate rows use a credit factor calibrated to Tax Foundation and Penn Wharton estimates of other corporate rate changes (see above).",
-  fitted:
-    "I chose a constant in the module so that the model reproduces this score. Small errors here follow by construction and say little about accuracy. Two of these targets are not published scores at all (marked below), so they test only that the module reproduces its own calibration.",
-  reconstruction:
-    "These are scored against a published figure that no constant is fitted to, so a miss here tells us something about the model.",
-  retired:
-    "On closer reading, the target turned out not to be a published score of this policy. I keep the row on the record, with the error it carried when I withdrew it.",
-};
-
-function Benchmarks({ tier, rows }: { tier: Tier; rows: ScorecardEntry[] }) {
-  const sorted = [...rows].sort((a, b) => a.abs_percent_difference - b.abs_percent_difference);
-  return (
-    <details open={tier === "out_of_sample" || undefined}>
-      <summary>
-        {TIER_NAME[tier]} ({rows.length})
-      </summary>
-      <p className="note">{TIER_NOTE[tier]}</p>
-      <div className="tablescroll">
-        <table className="sheet bench">
-          <thead>
-            <tr>
-              <th scope="col">Policy</th>
-              <th scope="col">Window</th>
-              <th scope="col">{tier === "fitted" ? "Target" : "Published"}</th>
-              <th scope="col">Calculator</th>
-              <th scope="col">Gap</th>
-            </tr>
-          </thead>
-          <tbody>
-            {sorted.map((e) => (
-              <tr key={e.policy_id} id={`bench-${e.policy_id}`}>
-                <td>
-                  {e.policy_name}
-                  <span className="cite">
-                    {e.provenance === "model_estimate"
-                      ? "Not a published score: this repository's own estimate"
-                      : e.benchmark_url
-                        ? <a href={e.benchmark_url}>{e.official_source}</a>
-                        : e.official_source}
-                    {e.benchmark_date && e.provenance !== "model_estimate" ? `, ${e.benchmark_date}` : ""}
-                  </span>
-                </td>
-                <td>{e.budget_window ?? "Not stated"}</td>
-                <td>
-                  {e.published_range_low_billions !== null && e.published_range_high_billions !== null
-                    ? `${money(e.published_range_low_billions)} to ${money(e.published_range_high_billions)}`
-                    : money(e.official_10yr_billions)}
-                </td>
-                <td>{money(e.model_10yr_billions)}</td>
-                <td>{e.abs_percent_difference.toFixed(1)}%</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </details>
-  );
-}
 
 /** The behavioral offset as a share of the static effect, from the preset's own export. */
 function offsetShare(id: string): number | null {
@@ -104,101 +32,17 @@ function feedbackOf(id: string): { conventional: number; dynamic: number; feedba
   return { conventional: file.conventional.ten_year_deficit_impact, dynamic: dyn, feedback: Math.abs(fb) };
 }
 
-function Sealed({ battery }: { battery: SealedBattery }) {
-  const s = battery.summary;
-  return (
-    <>
-      <h3 id="sealed">Sealed checks, including a tax cut</h3>
-      <p>
-        The rows above have been studied while the model was being fixed, so they are closer to a development set
-        than to a sealed test, and none of them is a tax cut. On {s.lock_date} I locked a second, smaller set:
-        published scores the model had never been run against, entered before they were scored and never used to
-        fix anything. A row that is read for a fix leaves the set. They are Tax Foundation&apos;s{" "}
-        <em>Options 3.0</em> rate options, scored on fiscal 2027-2036 against Tax Foundation&apos;s calendar
-        2027-2036, and they are never pooled with the rows above.
-        {s.mean_abs_error !== null ? ` The average gap over the ${s.scored} rows is ${s.mean_abs_error}%.` : ""}
-      </p>
-      <div className="tablescroll">
-        <table className="sheet bench">
-          <thead>
-            <tr>
-              <th scope="col">Option</th>
-              <th scope="col">Direction</th>
-              <th scope="col">Published</th>
-              <th scope="col">Calculator</th>
-              <th scope="col">Gap</th>
-            </tr>
-          </thead>
-          <tbody>
-            {battery.rows.map((r) => (
-              <tr key={r.case_id}>
-                <td>
-                  {r.name.replace(/^Tax Foundation /, "")}
-                  <span className="cite">
-                    {r.source_url ? <a href={r.source_url}>{r.source}</a> : r.source}, {r.window}
-                  </span>
-                </td>
-                <td>{r.direction === "cut" ? "Tax cut" : "Tax rise"}</td>
-                <td>{money(r.published_10yr_billions)}</td>
-                <td>{r.model_10yr_billions === undefined ? "Not yet scored" : money(r.model_10yr_billions)}</td>
-                <td>{r.abs_percent_error === undefined ? "" : `${r.abs_percent_error.toFixed(1)}%`}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p>Two lessons from these rows, neither of them fixed, because a sealed row is never debugged against:</p>
-      <ul>
-        <li>
-          <b>The top-rate cut is understated by more than half.</b> Even with no behavioral response, the
-          calculator&apos;s base of ordinary income above the top bracket yields about half what Tax Foundation finds
-          for each point of rate. The gap is the base, not the behavioral offset: Tax Foundation&apos;s
-          microsimulation folds the 37% bracket into the 35% one and captures interactions with the pass-through
-          deduction and the AMT that this calculator does not. The rise to 50% on the same bracket lands within 7%.
-          Read the calculator&apos;s rate cuts with more caution than its rate rises.
-        </li>
-        <li>
-          <b>A large capital gains rise is close to zero here.</b> The calculator&apos;s realization response (Dowd,
-          McClelland and Muthitacharoen&apos;s 0.72) puts the revenue-maximizing combined rate near 31%, so taking the
-          top rate from 23.8% to 33.8% raises almost nothing once people defer sales. Tax Foundation, closer to
-          Agersnap and Zidar&apos;s lower estimates, finds {money(-362.5)}. That is a disagreement about one parameter
-          in the literature, not a coding error. On{" "}
-          <Link href="/tailor?type=capital_gains&rate=10&who=top500k&cge=0.3&run=1">Tailor</Link> you can choose the
-          elasticity yourself and see how far the answer moves.
-        </li>
-      </ul>
-      {battery.retired.length ? (
-        <p className="note">
-          {battery.retired.length === 1 ? "One row has" : `${battery.retired.length} rows have`} left the set because
-          a later fix read it:{" "}
-          {battery.retired
-            .map(
-              (r) =>
-                `${r.name.replace(/^Tax Foundation /, "")} (published ${money(r.published_10yr_billions)}${r.model_10yr_billions !== undefined ? `, calculator ${money(r.model_10yr_billions)}` : ""})`,
-            )
-            .join("; ")}
-          . {battery.retired.length === 1 ? "Its result is" : "Their results are"} still shown for the record.
-        </p>
-      ) : null}
-    </>
-  );
-}
-
 export default function Methods() {
   const ev = evidence();
-  const oos = ev.out_of_sample;
-  const cal = ev.calibrated;
-  const loo = ev.leave_one_out;
   const v = ev.data_vintages;
-  const classes = Object.values(ev.out_of_sample_classes).sort((a, b) => a.mean_abs_error - b.mean_abs_error);
-  const entries = scorecardEntries();
-  const tiers: Tier[] = ["out_of_sample", "fitted", "reconstruction", "retired"];
   const sealed = sealedBattery();
+  const cards = tierCards(ev, sealed);
   const corp = feedbackOf("corporate-28pct");
   const topOffset = offsetShare("top-rate-39-6");
   const cutOffset = offsetShare("across-the-board-rate-cut-5pp");
   return (
     <>
+      <MethodsHashRedirect />
       <header>
         <span className="eyebrow">Methods</span>
         <h1>How the calculator works</h1>
@@ -296,111 +140,37 @@ export default function Methods() {
       <section>
         <h2>How close are the numbers?</h2>
         <p>
-          I check the model in two main ways. The checks answer different questions, so I never pool them into a
+          I check the model in separate tiers. The checks answer different questions, so I never pool them into a
           single accuracy figure.
         </p>
-        <h3>Predictions nobody tuned</h3>
-        <p>
-          This is the more demanding test. Across {oos.n} published scores, mostly from CBO&apos;s <em>Options for Reducing the
-          Deficit</em>, the calculator is off by {oos.mean_abs_error}% on average ({oos.median_abs_error}% for the
-          median case). {share(oos, "within_15pct")} land within 15% and {share(oos, "within_25pct")} within 25%. The
-          error depends a great deal on the kind of policy:
-        </p>
-        <p>Four things to read with that figure.</p>
-        <ul>
-          {oos.without_corporate_credit_factor ? (
-            <li>
-              <b>The corporate rows are not fully independent.</b> Their credit factor (
-              {oos.corporate_credit_factor?.toFixed(3)}) is calibrated to Tax Foundation and Penn Wharton estimates of
-              corporate rate changes. Neither house&apos;s figure is one of these rows, but it is the same kind of
-              change, so the four corporate rows test how well a calibration carries across estimators. Without the
-              factor, the pooled average is {oos.without_corporate_credit_factor.mean_abs_error}% (
-              {share(oos.without_corporate_credit_factor, "within_25pct")} within 25%).
-            </li>
-          ) : null}
-          {oos.distinct_designs ? (
-            <li>
-              <b>{oos.n} rows are {oos.distinct_designs} distinct reforms.</b> CBO prices several of the same options in
-              each edition of <em>Options</em>, and many options come in a 1-point and a 2-point version, which miss by
-              about the same share. Rows of one design are not independent tests.
-              {oos.by_design ? (
-                <>
-                  {" "}
-                  Counting each reform once, the average miss is {oos.by_design.mean_abs_error}% (
-                  {share(oos.by_design, "within_25pct")} within 25%).
-                </>
-              ) : null}
-            </li>
-          ) : null}
-          {oos.tax_cuts === 0 ? (
-            <li>
-              <b>None of these rows is a tax cut.</b> CBO&apos;s <em>Options</em> volumes list ways to reduce the
-              deficit, so every tax row raises revenue. The <a href="#sealed">sealed checks</a> below include a cut, and
-              the calculator misses it badly.
-            </li>
-          ) : null}
-          <li>
-            <b>The rows have been looked at.</b> Each was registered before it was first scored, but several later
-            fixes to the model were found by studying where these rows missed. That makes them closer to a
-            development set than to a sealed test. Unfitted reconstructions of other published scores, below, miss by
-            much more ({cal.reconstruction.mean_abs_error}% on average), and that is the fairer guide for policies
-            unlike these.
-          </li>
-        </ul>
         <div className="tablescroll">
           <table className="sheet">
             <thead>
               <tr>
-                <th scope="col">Kind of policy</th>
+                <th scope="col">Tier</th>
                 <th scope="col">Cases</th>
                 <th scope="col">Average gap</th>
-                <th scope="col">Within 15%</th>
               </tr>
             </thead>
             <tbody>
-              {classes.map((c) => (
-                <tr key={c.label}>
-                  <td>{c.label[0].toUpperCase() + c.label.slice(1)}</td>
-                  <td>{c.n}</td>
-                  <td>{c.mean_abs_error}%</td>
-                  <td>{c.within_15pct}</td>
+              {cards.map((card) => (
+                <tr key={card.id} id={card.id === "sealed" ? "sealed" : undefined}>
+                  <td>
+                    <Link href={`/audit#tier-${card.id}`}>{card.name}</Link>
+                  </td>
+                  <td>{card.n}</td>
+                  <td>{card.mean_abs_error === null ? "Not yet scored" : gapPct(card.mean_abs_error)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
         <p>
-          The chart puts each of those predictions beside its published score. A point on the dashed line is exact,
-          and the further a point sits from the line, the larger the gap.
+          Read each tier with its caveats. The fitted rows agree with their targets by construction, and the
+          out-of-sample rows have since been studied for fixes, so they are closer to a development set than to a
+          sealed test. <Link href="/audit">The full audit</Link> says what each tier does and does not show, and lists
+          every benchmark row.
         </p>
-        <OutOfSampleScatter ev={ev} />
-        {sealed ? <Sealed battery={sealed} /> : null}
-        <h3>Reconstructions of published scores</h3>
-        <p>
-          For {cal.fitted.n} policies I fitted a constant in the relevant module so that the model reproduces the
-          published score. Their average gap of {cal.fitted.mean_abs_error}% is therefore low by construction. If I
-          hold in place the rows whose published target was later corrected, the same group reads {cal.fitted_held_in_place.mean_abs_error}% over{" "}
-          {cal.fitted_held_in_place.n}.
-        </p>
-        <p>
-          Another {cal.reconstruction.n} policies are scored against a published figure that nothing is fitted to. Their
-          average gap is {cal.reconstruction.mean_abs_error}% ({cal.reconstruction.median_abs_error}% for the median
-          case).
-          <br />
-          With the {cal.retired_targets.n} withdrawn targets held in place at the error they carried, it is{" "}
-          {cal.reconstruction_retired_held_in_place.mean_abs_error}% over {cal.reconstruction_retired_held_in_place.n}.
-        </p>
-        <p>
-          A third check removes each fitted constant in turn and asks whether the module can put its target back
-          without it. For payroll the module is refitted on its remaining targets; for the other modules the
-          constant is rebuilt from the module&apos;s shared base data, using none of the targets. Across {loo.n} such
-          cases the gap is {loo.mean_abs_error}% on average; a further {loo.not_cross_validatable} cannot be tested this
-          way.
-        </p>
-        <h3>Every benchmark</h3>
-        {tiers.map((tier) => (
-          <Benchmarks key={tier} tier={tier} rows={entries.filter((e) => tierOf(e) === tier)} />
-        ))}
       </section>
 
       <section>

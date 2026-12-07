@@ -19,6 +19,7 @@ test("the homepage section names both figures and reads them from the export", (
     assert.ok(entry, row.id);
     assert.equal(tierOf(entry), "out_of_sample", row.id);
     assert.equal(row.tier, "out_of_sample", row.id);
+    assert.equal(row.href, `/audit#bench-${row.id}`, row.id);
     const line = homeRowLine(row);
     assert.ok(text.includes(line), row.id);
     assert.ok(line.includes(money(entry.model_10yr_billions)), row.id);

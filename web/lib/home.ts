@@ -7,7 +7,7 @@ import { money } from "./format";
  * Three out-of-sample scorecard rows, not fitted reproductions.
  * One within 5% of its published score, one beside the ordinary-rate class
  * mean, and one larger miss. Dollars are read from the nightly scorecard.
- * None of the three has a preset page, so each links to its row on Methods.
+ * None of the three has a preset page, so each links to its row on Audit.
  * The third used to be ``cbo_opt64_corporate_rate_1pp`` (44.5%); the
  * credit-factor lane took that row to 6.8%, so the miss is now the
  * worst remaining held-out row. Lane SSG (the bracket-specific behavioural
@@ -51,7 +51,7 @@ export function workedRows(): WorkedRow[] {
     return {
       id,
       name: entry.policy_name,
-      href: `/methods#bench-${id}`,
+      href: `/audit#bench-${id}`,
       conventional: entry.model_10yr_billions,
       published,
       source: entry.official_source,

@@ -60,20 +60,20 @@
         },
         {
           "level": 3,
-          "text": "The model's static score for a 2pp increase on $400K+ income is about −$266B (negative = revenue gain = deficit reduction), so enter roughly −266."
+          "text": "The model's 10-year static score for a +2pp increase above $400,000 is −$272.3B (negative = revenue gain, deficit falls), so enter roughly −272.3. Worked figures on this page are at the February 2026 baseline and will move when the baseline is updated; the checker always uses the live model."
         }
       ],
       "checked": true,
       "check": "relative_to_model",
       "answer_unit": "$B",
-      "insight": "The static formula shows that revenue scales linearly with the rate change and the taxable income base. With 1.8M filers averaging $800K above the threshold, each percentage point raises ~$14B per year. This is the starting point — before accounting for behavioral responses."
+      "insight": "The static formula shows that revenue scales linearly with the rate change and the taxable income base. At the February 2026 baseline, a +1pp increase above $400,000 has a 10-year static effect of −$136.2B and a +2pp increase has a static effect of −$272.3B (these figures will move when the baseline is updated; the checker always uses the live model). This is the starting point before accounting for behavioral responses."
     },
     {
       "id": "laffer_ug_ex2",
       "title": "Behavioral Offset: The ETI in Action",
       "type": "parameter_exploration",
       "level": "undergraduate",
-      "prompt": "Taxpayers respond to higher rates by reducing taxable income: deferring bonuses, increasing retirement contributions, sheltering income through deductions. The Elasticity of Taxable Income (ETI) measures this response.\nThe standard ETI used by CBO is 0.25. The behavioral offset formula is:\n  Offset = −ETI × 0.5 × Static_Revenue\n\nGiven your static estimate from Exercise 1, calculate the behavioral offset and the net revenue effect.\nEnter the final (net) 10-year revenue change in billions of dollars (negative = revenue gain, deficit falls).",
+      "prompt": "Taxpayers respond to higher rates by reducing taxable income: deferring bonuses, increasing retirement contributions, or sheltering income through deductions. The Elasticity of Taxable Income (ETI) measures this response.\nThe standard ETI used by CBO is 0.25. For an income-tax rate change, the model uses the Saez-Slemrod-Giertz behavioral offset formula:\n  weight = [τ / (1 − τ)] × a\n  |Offset| = ETI × weight × |Static|\n\nHere τ is the marginal tax rate that income above the threshold already faces, so τ / (1 − τ) reflects how strongly a rate hike cuts what taxpayers keep per extra dollar (1 − τ) and how much tax revenue is already lost on each dollar of income that disappears. The Pareto ratio a is the average income of filers above the threshold divided by how far that average sits above the threshold (a = mean / (mean − threshold)). It scales the response of their whole income to the narrower slice the new rate applies to.\nSign convention: on this page a negative number means the deficit falls (revenue rises). The static effect of a rate increase is negative, and the behavioral offset has the opposite sign (positive), shrinking the revenue gain. For a rate cut the static effect is positive and the offset is negative, again shrinking the revenue change.\nAbove $400,000, IRS SOI data and CBO's tax schedule give τ = 0.367 and a = 2.386, for a weight of 1.385. Worked figures on this page are at the February 2026 baseline and will move when the baseline is updated; the checker always uses the live model.\nGiven your static estimate from Exercise 1, calculate the behavioral offset and the net 10-year revenue effect.\nEnter the final (net) 10-year revenue change in billions of dollars (negative = revenue gain, deficit falls).",
       "parameters": [
         {
           "name": "rate_change",
@@ -109,24 +109,24 @@
       "hints": [
         {
           "level": 1,
-          "text": "The model's static effect is about −$266B, so the behavioral offset is: −0.25 × 0.5 × −$266B = +$33B (partially offsets the revenue gain). Net = −$266B + $33B ≈ −$232B."
+          "text": "For +2pp above $400,000 at ETI = 0.25, the model's static effect is −$272.3B and the weight is 1.385 (from τ = 0.367 and a = 2.386). The offset share is 0.25 × 1.385 = 34.6%, so the behavioral offset is +(0.25 × 1.385 × $272.3B) ≈ +$94.3B (positive, shrinking the revenue gain). Net 10-year effect = −$272.3B + $94.3B = −$178.0B."
         },
         {
           "level": 2,
-          "text": "The ETI = 0.25 means each 1% increase in (1−t) reduces taxable income by 0.25%. The 0.5 factor comes from the \"log-linearization\" approximation at the midpoint of the rate range."
+          "text": "An ETI of 0.25 means a 1% drop in the keep-rate (1 − τ) reduces taxable income by 0.25%. The offset shrinks the static score in both directions: for a −2pp cut above $400,000 at ETI = 0.25, static is +$272.3B, the offset is −$94.3B, and net is +$178.0B. The weight also depends on the threshold: for +2pp at ETI = 0.25, a $200,000 threshold has weight 0.958 (τ = 0.348, a = 1.791; 23.9% offset; static −$704.4B, net −$535.8B) and a $1,000,000 threshold has weight 0.904 (τ = 0.370, a = 1.539; 22.6% offset; static −$232.0B, net −$179.6B)."
         }
       ],
       "checked": true,
       "check": "relative_to_model",
       "answer_unit": "$B",
-      "insight": "The ETI shrinks the revenue gain by about 12.5% (= ETI × 0.5 = 0.25 × 0.5). At ETI = 0.25, behavioral responses are relatively modest. If ETI were 1.0 (sometimes claimed for top earners), the offset would be 50%, and the revenue-maximizing rate would be around 70%."
+      "insight": "For +2pp above $400,000, the behavioral offset shrinks the static gain by 34.6% (0.25 × 1.385), moving the 10-year score from −$272.3B at ETI = 0 to −$178.0B at ETI = 0.25. Raising ETI to 0.40 lifts the offset to 55.4% (+$150.9B, net −$121.5B). At ETI = 1.0 the offset reaches +$377.1B, which exceeds the static gain and flips the net effect to +$104.8B (the model says revenue falls). Because τ and a are measured from IRS SOI data and CBO's schedule at each cutoff, the offset share changes with the threshold: 23.9% at $200,000 (weight 0.958) and 22.6% at $1,000,000 (weight 0.904)."
     },
     {
       "id": "laffer_grad_ex1",
       "title": "Revenue-Maximizing Rate",
       "type": "target_finding",
       "level": "graduate",
-      "prompt": "Vary the rate change to find the revenue-maximizing top marginal rate. The current top rate is 37%. At what new rate does further increases stop raising revenue? Use ETI = 0.25.\nThe revenue-maximizing rate formula is: t* = 1 / (1 + ETI × (1/(1-t))) — but use the model to verify empirically by trying several rate levels.\nFind the rate change at which the net 10-year revenue is maximized (hint: it is around +35pp to +40pp above the current 37% rate).\nEnter the net 10-year revenue effect at the rate change you settle on, in billions of dollars (negative = revenue gain, deficit falls).",
+      "prompt": "Diamond and Saez (2011) show that the revenue-maximizing top marginal tax rate is:\n  τ* = 1 / (1 + a × e)\nwhere e is the ETI and a is the Pareto ratio of income above the bracket threshold.\nIn this calculator, however, the behavioral offset is a first-order linear approximation evaluated once at the baseline marginal rate τ: the offset share stays constant at every rate change, so the model cannot trace a revenue peak by raising the rate slider alone. Use ETI = 0.25 and the $400,000 threshold (baseline τ = 0.367) to work through four steps:\n1. Score two or three rate changes (for example +1pp, +5pp, and +10pp) and compare each net 10-year score against its static score to verify that the offset share is constant.\n2. From that offset share and e = 0.25, back out the model's behavioral weight and then use weight = [τ / (1 − τ)] × a to recover the implied Pareto ratio a.\n3. Plug that a and e = 0.25 into τ* = 1 / (1 + a × e) and compare your result with the 73% that Diamond and Saez (2011) get using a = 1.5.\n4. Explain why a linear first-order offset cannot show a Laffer peak and what the model would need to show one.\nWorked figures in the hints are at the February 2026 baseline and will move when the baseline is updated; the checker always uses the live model.\nEnter the net 10-year revenue effect at the rate change you choose (for example, +10pp at the default slider setting), in billions of dollars (negative = revenue gain, deficit falls).",
       "parameters": [
         {
           "name": "rate_change",
@@ -162,28 +162,28 @@
       "hints": [
         {
           "level": 1,
-          "text": "The revenue-maximizing rate from Diamond-Saez (2011) is t* = 1/(1+a×e) where e is the ETI and a ≈ 1.5 (Pareto parameter for top incomes). With e = 0.25: t* ≈ 1/(1+1.5×0.25) ≈ 73%. So adding ~36pp to 37% = 73%."
+          "text": "Above $400,000 at ETI = 0.25 (February 2026 baseline): +1pp gives static −$136.2B and net −$89.0B; +5pp gives static −$680.8B and net −$445.1B; +10pp gives static −$1,361.6B and net −$890.2B. At every rate change, the behavioral offset is 34.6% of the static gain and net revenue scales linearly with the rate change."
         },
         {
           "level": 2,
-          "text": "At very high rates the behavioral offset equals the static gain, so net revenue approaches zero. Try rate_change = 0.35 (→72%) and 0.40 (→77%) and note that revenue starts falling after the peak."
+          "text": "Because offset share = e × weight, dividing 34.6% by e = 0.25 gives weight = 1.385. Since weight = [τ / (1 − τ)] × a and baseline τ = 0.367 (so τ / (1 − τ) ≈ 0.580), dividing the weight by τ / (1 − τ) recovers the model's Pareto ratio a = 2.386."
         },
         {
           "level": 3,
-          "text": "Due to model linearity, the peak is approximate. The model finds diminishing returns above ~65-70% effective rate. Score around rate_change = 0.33 for the \"close enough\" validation to pass."
+          "text": "With a = 2.386 and e = 0.25, Diamond-Saez gives τ* = 1 / (1 + 2.386 × 0.25) ≈ 62.6%, compared with 73% when a = 1.5. Because the model holds τ fixed at the baseline rate, net revenue never turns down as you raise the rate. At the default +10pp rate change ($400,000 threshold, ETI = 0.25), the net 10-year effect is −$890.2B, so enter roughly −890.2."
         }
       ],
       "checked": true,
       "check": "relative_to_model",
       "answer_unit": "$B",
-      "insight": "At ETI = 0.25, the revenue-maximizing top rate is around 70-75% (Diamond-Saez 2011). The US top rate at 37% is well below this peak, meaning there is theoretical room to raise revenue. However, real-world considerations — international mobility, income shifting to corporations, political economy — make the practical peak lower than the theoretical optimum."
+      "insight": "The engine evaluates weight = [τ / (1 − τ)] × a once at the baseline marginal rate (τ = 0.367 above $400,000), so the offset share stays fixed at 34.6% for any rate change at ETI = 0.25. As long as e × weight < 1, net revenue grows in a straight line and never peaks. To trace an actual Laffer peak, the model would need to update τ / (1 − τ) and shrink the taxable income base as the rate rises (rather than linearizing around the baseline). Analytically, applying τ* = 1 / (1 + a × e) to the model's measured a = 2.386 at $400,000 gives τ* ≈ 62.6% at e = 0.25, lower than the 73% Diamond and Saez (2011) get with a = 1.5, which is closer to the $1,000,000 threshold where this model measures a = 1.539. Real-world margins such as international mobility, income shifting to corporations, and political economy can push the practical peak lower still."
     },
     {
       "id": "laffer_adv_ex1",
       "title": "ETI Sensitivity and Model Comparison",
       "type": "open_analysis",
       "level": "advanced",
-      "prompt": "Conduct a full sensitivity analysis of the Laffer curve for top earners.\n1. Compute the 10-year revenue effect at rate changes from −5pp to +30pp\n   in 1pp increments, using ETI ∈ {0.10, 0.25, 0.40, 0.80}.\n2. Plot revenue vs. rate for each ETI assumption. 3. Identify the revenue-maximizing rate for each ETI. 4. Compare your estimates to PWBM (Penn Wharton) and Tax Foundation published\n   scores for similar top-rate increases.\n5. Write a 200-word methodology note explaining why your estimates differ\n   from the published scores.\n\nUse the model's batch scoring via: rate_change in np.linspace(-0.05, 0.30, 36)",
+      "prompt": "Conduct a full sensitivity analysis of the Laffer curve for top earners.\n1. Compute the 10-year revenue effect at rate changes from −5pp to +30pp\n   in 1pp increments, using ETI ∈ {0.10, 0.25, 0.40, 0.80}.\n2. Plot revenue vs. rate for each ETI assumption. 3. Compute the analytical Diamond-Saez revenue-maximizing rate\n   τ* = 1 / (1 + a × e) for each ETI using the model's Pareto ratio a,\n   and explain why the model's plotted lines are linear (and flip slope\n   once ETI × weight > 1) rather than curving to a peak.\n4. Compare your estimates to PWBM (Penn Wharton) and Tax Foundation published\n   scores for similar top-rate increases.\n5. Write a 200-word methodology note explaining why your estimates differ\n   from the published scores.\n\nUse the model's batch scoring via: rate_change in np.linspace(-0.05, 0.30, 36)",
       "parameters": [
         {
           "name": "rate_change",
@@ -215,7 +215,7 @@
       "checked": false,
       "check": "none",
       "answer_unit": "$B",
-      "insight": "Higher ETI flattens and shifts left the revenue curve, lowering the peak and making it more sensitive to rate levels. Real-world ETI estimates range from 0.1 (Chetty 2012 for non-top earners) to 0.5+ (Feldstein 1999 for top earners). The choice of ETI is the single largest driver of divergence across institutional models."
+      "insight": "In this model's first-order linear offset, a higher ETI flattens the revenue-versus-rate line and reverses its slope once ETI × weight exceeds 1; analytically, a higher ETI lowers the Diamond-Saez revenue-maximizing rate τ* = 1 / (1 + a × e). Real-world ETI estimates range from 0.1 (Chetty 2012 for non-top earners) to 0.5+ (Feldstein 1999 for top earners). The choice of ETI is the single largest driver of divergence across institutional models."
     }
   ]
 }

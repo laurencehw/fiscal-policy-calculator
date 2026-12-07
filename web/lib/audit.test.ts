@@ -1,0 +1,159 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { auditHashTarget, benchSources, tierCards } from "./audit";
+import { evidence, scorecardEntries, sealedBattery } from "./data";
+
+function stripComments(source: string): string {
+  return source
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/(^|\s)\/\/.*$/gm, "$1");
+}
+
+function walkTsx(dir: string): string[] {
+  const out: string[] = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walkTsx(full));
+    else if (entry.name.endsWith(".tsx")) out.push(full);
+  }
+  return out;
+}
+
+test("tierCards reads each tier from the committed export without pooling", () => {
+  const ev = evidence();
+  const sealed = sealedBattery();
+  const cards = tierCards(ev, sealed);
+  const expectedOrder = sealed
+    ? ["sealed", "out-of-sample", "reconstruction", "fitted", "leave-one-out"]
+    : ["out-of-sample", "reconstruction", "fitted", "leave-one-out"];
+
+  assert.deepEqual(
+    cards.map((c) => c.id),
+    expectedOrder,
+  );
+  assert.equal(new Set(cards.map((c) => c.id)).size, cards.length);
+
+  for (const card of cards) {
+    assert.doesNotMatch(card.id, /\b(overall|all|pooled)\b/i);
+    assert.doesNotMatch(card.name, /\b(overall|all|pooled)\b/i);
+    for (const key of Object.keys(card)) {
+      assert.doesNotMatch(key, /\b(overall|all|pooled)\b/i);
+    }
+  }
+
+  const oos = cards.find((c) => c.id === "out-of-sample");
+  assert.ok(oos);
+  assert.equal(oos.n, ev.out_of_sample.n);
+  assert.equal(oos.mean_abs_error, ev.out_of_sample.mean_abs_error);
+  assert.equal(oos.median_abs_error, ev.out_of_sample.median_abs_error);
+  assert.equal(oos.within_15pct, ev.out_of_sample.within_15pct);
+  assert.equal(oos.within_25pct, ev.out_of_sample.within_25pct ?? null);
+  assert.equal(oos.distinct_designs, ev.out_of_sample.distinct_designs);
+  assert.equal(oos.by_design_mean_abs_error, ev.out_of_sample.by_design?.mean_abs_error);
+  assert.equal(oos.tax_cuts, ev.out_of_sample.tax_cuts);
+
+  if (sealed) {
+    const sealedCard = cards.find((c) => c.id === "sealed");
+    assert.ok(sealedCard);
+    assert.equal(sealedCard.n, sealed.summary.scored);
+    assert.equal(sealedCard.mean_abs_error, sealed.summary.mean_abs_error);
+    assert.equal(sealedCard.lock_date, sealed.summary.lock_date);
+    assert.equal(sealedCard.entered, sealed.summary.entered);
+    assert.equal(sealedCard.scored, sealed.summary.scored);
+    assert.equal(sealedCard.tax_cuts_entered, sealed.summary.tax_cuts_entered);
+  }
+
+  // Without a sealed file, the sealed card is omitted and the four remaining tiers stay in order.
+  assert.deepEqual(
+    tierCards(ev, null).map((c) => c.id),
+    ["out-of-sample", "reconstruction", "fitted", "leave-one-out"],
+  );
+});
+
+test("benchSources returns only houses from published rows and ignores model_estimate rows", () => {
+  const entries = scorecardEntries();
+  const sealed = sealedBattery();
+  const houses = benchSources(entries, sealed);
+  assert.ok(houses.length > 0);
+
+  const publishedEntries = entries.filter((e) => e.provenance !== "model_estimate");
+  const publishedTexts = [
+    ...publishedEntries.map((e) => e.official_source),
+    ...(sealed ? sealed.rows.map((r) => r.source) : []),
+  ];
+  // Every returned house must be backed by at least one published row.
+  for (const house of houses) {
+    const single = publishedTexts.filter((text) => benchSources([{ official_source: text, provenance: "line_item" }], null).includes(house));
+    assert.ok(single.length > 0, `house ${house} has no published row`);
+  }
+
+  // A model_estimate row never contributes a house, even when its official_source names one.
+  assert.deepEqual(benchSources([{ official_source: "CBO", provenance: "model_estimate" }], null), []);
+  assert.deepEqual(
+    benchSources(
+      [
+        { official_source: "CBO", provenance: "line_item" },
+        { official_source: "CRFB", provenance: "model_estimate" },
+      ],
+      null,
+    ),
+    ["CBO"],
+  );
+
+  // Unrecognized sources are omitted rather than guessed.
+  assert.deepEqual(benchSources([{ official_source: "Biden proposal", provenance: "secondhand" }], null), []);
+});
+
+test("auditHashTarget redirects only #sealed and #bench-<id>", () => {
+  assert.equal(auditHashTarget("#sealed"), "/audit#sealed");
+  assert.equal(auditHashTarget("#bench-x"), "/audit#bench-x");
+  assert.equal(auditHashTarget("#bench-cbo_opt45_all_rates_1pp"), "/audit#bench-cbo_opt45_all_rates_1pp");
+  assert.equal(auditHashTarget("#other"), null);
+  assert.equal(auditHashTarget(""), null);
+});
+
+test("copy guard: audit sources hardcode no data percentages and no site page uses forbidden accuracy claims", () => {
+  const webDir = fileURLToPath(new URL("..", import.meta.url));
+  const auditPage = path.join(webDir, "app", "audit", "page.tsx");
+  const auditComponentsDir = path.join(webDir, "components", "audit");
+  const auditFiles = [auditPage, ...walkTsx(auditComponentsDir)];
+
+  const FIXED_THRESHOLDS = new Set(["15%", "25%"]);
+  // Prose about fixed sealed rows moved unchanged from /methods (brackets, statutory rates and the Option 4 lesson).
+  const SEALED_PROSE_EXCEPTIONS = new Set(["37%", "35%", "50%", "7%", "31%", "23.8%", "33.8%"]);
+
+  for (const file of auditFiles) {
+    const code = stripComments(fs.readFileSync(file, "utf8"));
+    const matches = code.match(/\b\d+(\.\d+)?%/g) ?? [];
+    const isSealed = path.basename(file) === "SealedChecks.tsx";
+    for (const pct of matches) {
+      const ok = FIXED_THRESHOLDS.has(pct) || (isSealed && SEALED_PROSE_EXCEPTIONS.has(pct));
+      assert.ok(ok, `${path.relative(webDir, file)} contains literal percentage ${pct}`);
+    }
+  }
+
+  const allTsx = [
+    ...walkTsx(path.join(webDir, "app")),
+    ...walkTsx(path.join(webDir, "components")),
+  ];
+  assert.ok(allTsx.length > 0);
+
+  for (const file of allTsx) {
+    const rel = path.relative(webDir, file);
+    const code = stripComments(fs.readFileSync(file, "utf8"));
+    assert.doesNotMatch(code, /CBO-verified|certified accurate|official accuracy/i, rel);
+
+    if (/confidence interval/i.test(code)) {
+      const plain = code.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+      const sentences = plain.split(/[.!?]+/);
+      for (const sentence of sentences) {
+        if (/confidence interval/i.test(sentence)) {
+          assert.match(sentence, /\bnot (?:a )?(?:[a-z-]+\s+)?confidence interval/i, `${rel}: "${sentence.trim()}"`);
+        }
+      }
+    }
+  }
+});
