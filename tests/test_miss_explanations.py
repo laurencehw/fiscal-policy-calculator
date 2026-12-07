@@ -534,3 +534,27 @@ def test_a_calculator_limit_is_always_listed_first() -> None:
                 (i for i, k in enumerate(kinds) if k != "calculator_limit"), len(kinds)
             )
             assert "calculator_limit" not in kinds[first_other:], row_id
+
+
+def test_corporate_28_note_claim_that_the_model_falls_between_tax_foundation_and_pwbm_holds():
+    """The biden_corporate_28 note says the rate-only score falls between TF and PWBM."""
+    import json
+    from pathlib import Path
+
+    scorecard = json.loads(
+        (Path(__file__).resolve().parents[1] / "site_data/validation/scorecard.json").read_text()
+    )
+
+    def walk(node):
+        if isinstance(node, dict):
+            if node.get("policy_id") == "biden_corporate_28":
+                yield node
+            for value in node.values():
+                yield from walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                yield from walk(value)
+
+    row = next(walk(scorecard))
+    assert row["budget_window"] == "FY2025-2034"
+    assert -1093.0 <= row["model_10yr_billions"] <= -935.8

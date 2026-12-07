@@ -276,7 +276,7 @@ export const AUDIENCE_DOORS: AudienceDoor[] = [
 
 export type StartingPoint = { question: string; href: string; answer: string };
 
-/** Three questions in place of the section directory, each opening a page already set up to answer it. */
+/** Four questions in place of the section directory, each opening a page already set up to answer it. */
 export const STARTING_POINTS: StartingPoint[] = [
   {
     question: "Which policies reduce the deficit?",
@@ -292,5 +292,10 @@ export const STARTING_POINTS: StartingPoint[] = [
     question: "Which Social Security changes close the gap?",
     href: "/social-security",
     answer: "The actuaries' options, and how far each goes toward 75-year solvency.",
+  },
+  {
+    question: "Where does federal money come from and go?",
+    href: "/budget",
+    answer: "One year of revenues, borrowing and spending from CBO's data, to size any proposal against.",
   },
 ];

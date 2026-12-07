@@ -3,6 +3,7 @@
 import type { CompareCard } from "@/components/Compare";
 import { baseline, buildCatalog, missExplanations, preset, presets } from "./data";
 import { benchHref } from "./tiers";
+import { gapKindsLabel } from "./auditPlain";
 import type { CardGap } from "@/components/Compare";
 import { shareOfGdp } from "./baseline";
 import { fromQuery } from "./package";
@@ -77,6 +78,7 @@ export function cardGap(
   const sameWindow = !rowWindow || rowWindow.replace("\u2013", "-") === cardWindow.replace("\u2013", "-");
   return {
     drivers: [...new Set(miss.causes.map((cause) => cause.label))],
+    kinds: gapKindsLabel(miss.gap_kinds),
     miss,
     href: benchHref(id),
     ownWindow:
