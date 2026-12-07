@@ -3,8 +3,12 @@
 import {
   formatBudgetDollars,
   formatBudgetValue,
+  formatComparisonDiff,
+  formatComparisonLevel,
   formatShare,
+  NO_COMPARABLE_ACTUAL_TEXT,
   sankeyAriaLabel,
+  type ActualComparisonModel,
   type BudgetGroupId,
   type BudgetNode,
   type BudgetNodeId,
@@ -285,14 +289,73 @@ function MobileStackedBar({
   );
 }
 
+function ComparisonTable({
+  comparison,
+  unit,
+  caption,
+}: {
+  comparison: ActualComparisonModel;
+  unit: BudgetUnit;
+  caption: string;
+}) {
+  return (
+    <div className="budget-comparison-tableblock">
+      <p className="scrollhint">Swipe horizontally to see all columns.</p>
+      <div className="tablewrap">
+        <table className="sheet budget-comparison-table">
+          <caption className="budget-comparison-caption">{caption}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Line item</th>
+              <th scope="col">Projection</th>
+              <th scope="col">Actual</th>
+              <th scope="col">Difference</th>
+            </tr>
+          </thead>
+          <tbody>
+            {comparison.rows.map((row) => {
+              const rowLabel = row.basisNote ? `${row.label} (${row.basisNote})` : row.label;
+              const projText = formatComparisonLevel(row.projected, comparison.gdp, unit);
+              const actualText =
+                row.actual === null
+                  ? NO_COMPARABLE_ACTUAL_TEXT
+                  : formatComparisonLevel(row.actual, comparison.gdp, unit);
+              const diffText = formatComparisonDiff(row.difference, comparison.gdp, unit);
+
+              return (
+                <tr key={row.id} className={row.isTotal ? "sankey-table-total" : undefined}>
+                  {row.isTotal ? (
+                    <th scope="row" className="budget-comp-rowhead">
+                      {rowLabel}
+                    </th>
+                  ) : (
+                    <td>{rowLabel}</td>
+                  )}
+                  <td>{projText}</td>
+                  <td className={row.actual === null ? "budget-comp-na" : undefined}>
+                    {actualText}
+                  </td>
+                  <td>{diffText}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
 export function BudgetSankey({
   model,
   unit,
   overlay,
+  comparison = null,
 }: {
   model: YearSankeyModel;
   unit: BudgetUnit;
   overlay: OverlayResult;
+  comparison?: ActualComparisonModel | null;
 }) {
   const ariaLabel = sankeyAriaLabel(model, unit);
   const { scale, centerY0, centerY1, leftPlaced, rightPlaced, groups } = layoutDesktop(model);
@@ -304,16 +367,25 @@ export function BudgetSankey({
     }
   }
 
-  const desktopHatchId = `budget-hatch-desktop-${model.year}`;
-  const mobileInHatchId = `budget-hatch-in-${model.year}`;
-  const mobileOutHatchId = `budget-hatch-out-${model.year}`;
+  const isActualBasis = model.basis === "actual";
+  const basisKey = model.basis ?? "baseline";
+  const desktopHatchId = `budget-hatch-desktop-${model.year}-${basisKey}`;
+  const mobileInHatchId = `budget-hatch-in-${model.year}-${basisKey}`;
+  const mobileOutHatchId = `budget-hatch-out-${model.year}-${basisKey}`;
 
   const centerTitle = `Federal budget, FY${model.year}`;
-  const centerFlowTag = model.projected ? `Per year, FY${model.year} · CBO projection` : `Per year, FY${model.year}`;
+  const centerFlowTag = isActualBasis
+    ? `Per year, FY${model.year} · ${model.basisLabel ?? "Treasury MTS actual"}`
+    : model.projected
+      ? `Per year, FY${model.year} · CBO projection`
+      : `Per year, FY${model.year}`;
   const totalFormatted = formatBudgetValue(model.rightTotal, model.gdp, unit, {
     trillions: true,
     includeGdpSuffix: true,
   });
+  const comparisonCaption = comparison
+    ? `FY${comparison.year} projected vs actual (${unit === "pct_gdp" ? "% of GDP" : "$ billions"}; difference is actual minus projection)`
+    : "";
 
   return (
     <div className="sankey-wrap">
@@ -641,103 +713,156 @@ export function BudgetSankey({
             hatchId={mobileOutHatchId}
             label={`Money out for FY${model.year}, totaling ${formatBudgetValue(model.rightTotal, model.gdp, unit, { trillions: true, includeGdpSuffix: true })}`}
           />
-          {model.groups.map((group) => {
-            const members = model.right.filter((node) => node.group === group.id);
-            return (
-              <div key={group.id} className="sankey-mobile-group">
-                <div className="sankey-mobile-grouphead">
-                  <span>{group.label}</span>
-                  <span className="fig">
-                    {formatBudgetValue(group.total, model.gdp, unit, { trillions: true })} ({formatShare(group.share)})
-                  </span>
-                </div>
-                <ul className="sankey-mobile-list">
-                  {members.map((node) => {
-                    const band = bandByNode.get(node.id);
-                    return (
-                      <li key={node.id}>
-                        <span className="sankey-mobile-name">
-                          <span className="sankey-swatch" style={{ background: node.color }} aria-hidden="true" />
-                          <span>
-                            {node.label}
-                            {node.note ? <small className="sankey-inline-note">{node.note}</small> : null}
+          {model.groups.length > 0 ? (
+            model.groups.map((group) => {
+              const members = model.right.filter((node) => node.group === group.id);
+              return (
+                <div key={group.id} className="sankey-mobile-group">
+                  <div className="sankey-mobile-grouphead">
+                    <span>{group.label}</span>
+                    <span className="fig">
+                      {formatBudgetValue(group.total, model.gdp, unit, { trillions: true })} ({formatShare(group.share)})
+                    </span>
+                  </div>
+                  <ul className="sankey-mobile-list">
+                    {members.map((node) => {
+                      const band = bandByNode.get(node.id);
+                      return (
+                        <li key={node.id}>
+                          <span className="sankey-mobile-name">
+                            <span className="sankey-swatch" style={{ background: node.color }} aria-hidden="true" />
+                            <span>
+                              {node.label}
+                              {node.note ? <small className="sankey-inline-note">{node.note}</small> : null}
+                            </span>
                           </span>
-                        </span>
-                        <span className="sankey-mobile-val">
-                          {formatBudgetValue(node.value, model.gdp, unit, { trillions: true })} ({formatShare(node.share)})
-                          {band ? <em className="sankey-delta">{formatOverlayDelta(band, model.gdp, unit)}</em> : null}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            );
-          })}
+                          <span className="sankey-mobile-val">
+                            {formatBudgetValue(node.value, model.gdp, unit, { trillions: true })} ({formatShare(node.share)})
+                            {band ? <em className="sankey-delta">{formatOverlayDelta(band, model.gdp, unit)}</em> : null}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              );
+            })
+          ) : (
+            <ul className="sankey-mobile-list">
+              {model.right.map((node) => {
+                const band = bandByNode.get(node.id);
+                return (
+                  <li key={node.id}>
+                    <span className="sankey-mobile-name">
+                      <span className="sankey-swatch" style={{ background: node.color }} aria-hidden="true" />
+                      <span>
+                        {node.label}
+                        {node.note ? <small className="sankey-inline-note">{node.note}</small> : null}
+                      </span>
+                    </span>
+                    <span className="sankey-mobile-val">
+                      {formatBudgetValue(node.value, model.gdp, unit, { trillions: true })} ({formatShare(node.share)})
+                      {band ? <em className="sankey-delta">{formatOverlayDelta(band, model.gdp, unit)}</em> : null}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </div>
       </div>
+
+      {/* Gap sentences and projected-vs-actual comparison table on the actual basis */}
+      {comparison ? (
+        <div className="budget-actual-gaps">
+          <p className="sentence">{comparison.gaps.revenue}</p>
+          <p className="sentence">{comparison.gaps.customsRefunds}</p>
+          {comparison.gaps.cboReview ? (
+            <p className="sentence">
+              CBO&apos;s{" "}
+              <a href={comparison.gaps.cboReview.url} target="_blank" rel="noopener noreferrer">
+                {comparison.gaps.cboReview.title}
+              </a>{" "}
+              ({comparison.gaps.cboReview.date}) attributes the revenue shortfall to{" "}
+              {comparison.gaps.cboReview.revenueReason}.
+            </p>
+          ) : null}
+          <p className="sentence">{comparison.gaps.outlaysAndDeficit}</p>
+        </div>
+      ) : null}
+
+      {comparison ? (
+        <ComparisonTable comparison={comparison} unit={unit} caption={comparisonCaption} />
+      ) : null}
 
       {/* Show the numbers table (required for every chart) */}
       <details className="numbers">
         <summary>Show the numbers</summary>
-        <div className="tablewrap">
-          <table className="sheet">
-            <caption className="sr-only">
-              Federal budget flows for FY{model.year} in billions of dollars, percent of GDP, and share of outlays
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Line item</th>
-                <th scope="col">$ billions</th>
-                <th scope="col">% of GDP</th>
-                <th scope="col">Share of outlays</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="sankey-table-section">
-                <th scope="row" colSpan={4}>
-                  Money in
-                </th>
-              </tr>
-              {model.left.map((node) => (
-                <tr key={`tbl-l-${node.id}`}>
-                  <td>{node.label}</td>
-                  <td>{formatBudgetDollars(node.value)}</td>
-                  <td>{pct(node.pctGdp, 1)}</td>
-                  <td>{formatShare(node.share)}</td>
+        <div className="sankey-numbers-tables">
+          <div className="tablewrap">
+            <table className="sheet">
+              <caption className="sr-only">
+                Federal budget flows for FY{model.year} in billions of dollars, percent of GDP, and{" "}
+                {isActualBasis ? "share of net outlays" : "share of outlays"}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Line item</th>
+                  <th scope="col">$ billions</th>
+                  <th scope="col">% of GDP</th>
+                  <th scope="col">{isActualBasis ? "Share of net outlays" : "Share of outlays"}</th>
                 </tr>
-              ))}
-              <tr className="sankey-table-total">
-                <th scope="row">Total money in</th>
-                <td>{formatBudgetDollars(model.leftTotal)}</td>
-                <td>{pct((model.leftTotal / model.gdp) * 100, 1)}</td>
-                <td>{formatShare((model.leftTotal / model.rightTotal) * 100)}</td>
-              </tr>
-              <tr className="sankey-table-section">
-                <th scope="row" colSpan={4}>
-                  Money out
-                </th>
-              </tr>
-              {model.right.map((node) => (
-                <tr key={`tbl-r-${node.id}`}>
-                  <td>{node.label}</td>
-                  <td>{formatBudgetDollars(node.value)}</td>
-                  <td>{pct(node.pctGdp, 1)}</td>
-                  <td>{formatShare(node.share)}</td>
+              </thead>
+              <tbody>
+                <tr className="sankey-table-section">
+                  <th scope="row" colSpan={4}>
+                    Money in
+                  </th>
                 </tr>
-              ))}
-              <tr className="sankey-table-total">
-                <th scope="row">Total money out</th>
-                <td>{formatBudgetDollars(model.rightTotal)}</td>
-                <td>{pct((model.rightTotal / model.gdp) * 100, 1)}</td>
-                <td>{formatShare(100)}</td>
-              </tr>
-            </tbody>
-          </table>
-          <p className="note">
-            FY{model.year} nominal GDP: {formatBudgetDollars(model.gdp)}. Net outlays (after offsetting receipts):{" "}
-            {formatBudgetDollars(model.outlaysTotal)}.
-          </p>
+                {model.left.map((node) => (
+                  <tr key={`tbl-l-${node.id}`}>
+                    <td>{node.label}</td>
+                    <td>{formatBudgetDollars(node.value)}</td>
+                    <td>{pct(node.pctGdp, 1)}</td>
+                    <td>{formatShare(node.share)}</td>
+                  </tr>
+                ))}
+                <tr className="sankey-table-total">
+                  <th scope="row">Total money in</th>
+                  <td>{formatBudgetDollars(model.leftTotal)}</td>
+                  <td>{pct((model.leftTotal / model.gdp) * 100, 1)}</td>
+                  <td>{formatShare((model.leftTotal / model.rightTotal) * 100)}</td>
+                </tr>
+                <tr className="sankey-table-section">
+                  <th scope="row" colSpan={4}>
+                    Money out
+                  </th>
+                </tr>
+                {model.right.map((node) => (
+                  <tr key={`tbl-r-${node.id}`}>
+                    <td>{node.label}</td>
+                    <td>{formatBudgetDollars(node.value)}</td>
+                    <td>{pct(node.pctGdp, 1)}</td>
+                    <td>{formatShare(node.share)}</td>
+                  </tr>
+                ))}
+                <tr className="sankey-table-total">
+                  <th scope="row">Total money out</th>
+                  <td>{formatBudgetDollars(model.rightTotal)}</td>
+                  <td>{pct((model.rightTotal / model.gdp) * 100, 1)}</td>
+                  <td>{formatShare(100)}</td>
+                </tr>
+              </tbody>
+            </table>
+            <p className="note">
+              {isActualBasis
+                ? `FY${model.year} nominal GDP (CBO projection): ${formatBudgetDollars(model.gdp)}. Shares are percentages of net outlays (${formatBudgetDollars(model.outlaysTotal)}).`
+                : `FY${model.year} nominal GDP: ${formatBudgetDollars(model.gdp)}. Net outlays (after offsetting receipts): ${formatBudgetDollars(model.outlaysTotal)}.`}
+            </p>
+          </div>
+          {comparison ? (
+            <ComparisonTable comparison={comparison} unit={unit} caption={comparisonCaption} />
+          ) : null}
         </div>
       </details>
     </div>

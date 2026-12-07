@@ -911,6 +911,20 @@ table.sheet th.waterfall-rowhead { font-variant-caps: normal; letter-spacing: no
 .ribbons-captions { display: grid; gap: 8px; min-width: 0; }
 .ribbons-tables { display: grid; gap: 16px; min-width: 0; margin-top: 8px; }
 .ribbons-table-caption { caption-side: top; text-align: left; font-family: var(--label); font-size: 13px; font-weight: 600; color: var(--ink); margin: 0 0 6px; }
+/* Budget anatomy PR 5: projected vs actual basis toggle, gap sentences, and comparison table. */
+.budget-basis-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-width: 0; }
+.budget-basis-label { font-family: var(--label); font-size: 13px; letter-spacing: 0.05em; font-variant-caps: all-small-caps; color: var(--muted); font-weight: 600; }
+.budget-basis-seg { max-width: 100%; }
+.budget-basis-seg button { max-width: 100%; }
+.budget-actual-gaps { display: grid; gap: 8px; min-width: 0; }
+.budget-actual-gaps .sentence { margin: 0; }
+.budget-comparison-tableblock { display: grid; gap: 6px; min-width: 0; }
+.budget-comparison-caption { caption-side: top; text-align: left; font-family: var(--label); font-size: 13px; font-weight: 600; color: var(--ink); margin: 0 0 6px; }
+table.sheet.budget-comparison-table td:first-child,
+table.sheet.budget-comparison-table th:first-child { white-space: normal; }
+table.sheet th.budget-comp-rowhead { font-variant-caps: normal; letter-spacing: normal; font-size: 14px; }
+table.sheet td.budget-comp-na { color: var(--muted); font-style: italic; }
+.sankey-numbers-tables { display: grid; gap: 16px; min-width: 0; margin-top: 8px; }
 @media (max-width: 639px) {
   .sankey-desktop { display: none; }
   .sankey-mobile { display: grid; }
@@ -922,6 +936,9 @@ table.sheet th.waterfall-rowhead { font-variant-caps: normal; letter-spacing: no
   .budget-sliderwrap { grid-column: 1 / -1; order: -1; }
   .budget-step { justify-content: center; width: 100%; }
   .budget-ticks span:nth-child(2) { display: none; }
+  .budget-basis-row { align-items: stretch; }
+  .budget-basis-seg { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; }
+  .budget-basis-seg button { margin-right: 0; margin-bottom: -1px; width: 100%; justify-content: flex-start; text-align: left; white-space: normal; box-sizing: border-box; }
 }
 /* Budget anatomy PR 4: inline scale check under headline ten-year scores. */
 .scale-check { display: grid; gap: 6px; padding: 10px 0 4px; border-top: 1px solid var(--rule); max-width: 70ch; min-width: 0; }

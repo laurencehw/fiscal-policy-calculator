@@ -20,7 +20,8 @@ from scripts import build_budget_anatomy as bba
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "fiscal_model" / "data_files" / "budget_anatomy"
 
-# Independent copy of the pinned SHA-256 digests from planning/BUDGET_ANATOMY.md.
+# Independent copy of the pinned SHA-256 digests from planning/BUDGET_ANATOMY.md
+# and fiscal_model/data_files/budget_anatomy/PROVENANCE.csv.
 EXPECTED_DIGESTS: dict[str, str] = {
     "sources/historical_budget_annual_fy_2026-02.csv": (
         "8fee9c6ec249b8b1685a189edbb28cfa8233022f72fe4f65723eb886c7ac7309"
@@ -30,6 +31,27 @@ EXPECTED_DIGESTS: dict[str, str] = {
     ),
     "sources/historical_economic_annual_fy_2026-02.csv": (
         "12de0d87266f485685362fca9e8bfaff4d1c3ab5913e2eeee069bf3c7686d651"
+    ),
+    "sources/actuals/mts_table_1_2026-09-30.json": (
+        "af84fede0624a31e158505e2f514b3b1a772b01485baed9f1936d6b08be0c036"
+    ),
+    "sources/actuals/mts_table_4_2026-09-30.json": (
+        "135d23f4d1187f09f58848f576fc61362cbc97b123d004b93c69905813230114"
+    ),
+    "sources/actuals/mts_table_9_2026-09-30.json": (
+        "4b18f24e350d5f7103a13b1618922eb520b276b2922719cd8744659093478142"
+    ),
+    "sources/actuals/mts_table_1_2025-09-30.json": (
+        "dd5e7846068fb0047ce7e4232c42e166abe24c9ff9ab4d1cf6cb2d723873b872"
+    ),
+    "sources/actuals/mts_table_4_2025-09-30.json": (
+        "ba49645c170b5684171b3ddf35d8f9bc5acdbe7e7ccac803e0d464592824c177"
+    ),
+    "sources/actuals/mts_table_9_2025-09-30.json": (
+        "c1408c3f78f42bf503a5ee3e27d0c33bdf266ce2916a751b610cf9f6a2d5606c"
+    ),
+    "sources/actuals/cbo_61986_summary_page_text.txt": (
+        "0b4989ce9a21b61f8458a51e888e2e114eed5f3b5febee6efdf20c5ae6e12ae6"
     ),
 }
 
@@ -74,6 +96,10 @@ def test_vendored_digests_match_spec() -> None:
         assert hashlib.sha256(raw).hexdigest() == expected, rel
     assert bba.PINS == EXPECTED_DIGESTS
     assert bba.verify_sources() == EXPECTED_DIGESTS
+
+    with (DATA_DIR / "PROVENANCE.csv").open(encoding="utf-8", newline="") as handle:
+        prov_map = {row["file"]: row["sha256"] for row in csv.DictReader(handle)}
+    assert prov_map == bba.PINS
 
 
 def test_verify_sources_refuses_tampered_file(tmp_path: Path) -> None:
@@ -246,3 +272,87 @@ def test_ten_year_debt_waterfall_identity_and_fy2035_gdp_share(
     assert abs(computed_end_share - printed_end_share) <= 0.1, (
         f"FY{end_year} debt/GDP {computed_end_share:.3f}% vs CBO printed {printed_end_share:.3f}%"
     )
+
+
+def test_fy2026_actuals_record_values_sums_and_cbo_review(payload: dict[str, Any]) -> None:
+    actuals = payload["actuals"]
+    assert isinstance(actuals, list)
+    assert [row["year"] for row in actuals] == [2026]
+
+    fy26 = actuals[0]
+    assert fy26["label"] == "Actual (Treasury, September 2026 MTS)"
+    assert fy26["source"] == {
+        "publisher": "U.S. Treasury, Monthly Treasury Statement",
+        "record_date": "2026-09-30",
+        "files": [
+            "sources/actuals/mts_table_1_2026-09-30.json",
+            "sources/actuals/mts_table_4_2026-09-30.json",
+            "sources/actuals/mts_table_9_2026-09-30.json",
+        ],
+    }
+
+    rev = fy26["revenue"]
+    assert rev["total"] == pytest.approx(5403.327, abs=1e-3)
+    assert rev["customs"] == pytest.approx(173.219, abs=1e-3)
+    assert fy26["customs_gross"] == pytest.approx(317.804, abs=1e-3)
+    assert fy26["customs_refunds"] == pytest.approx(144.586, abs=1e-3)
+    assert fy26["customs_refunds_prior_year"] == pytest.approx(7.5, abs=0.1)
+    assert abs((fy26["customs_gross"] - fy26["customs_refunds"]) - rev["customs"]) <= 0.01
+
+    rev_sum = (
+        rev["individual_income"]
+        + rev["payroll"]
+        + rev["corporate_income"]
+        + rev["customs"]
+        + rev["other"]
+    )
+    assert abs(rev_sum - rev["total"]) <= 0.01
+
+    outlays = fy26["outlays"]
+    assert outlays["total"] == pytest.approx(7395.800, abs=1e-3)
+    assert fy26["deficit"] == pytest.approx(1992.473, abs=1e-3)
+    assert abs((outlays["total"] - rev["total"]) - fy26["deficit"]) <= 1e-3
+    assert outlays["social_security_function"] > 0.0
+    assert outlays["net_interest_function"] > 0.0
+
+    review = fy26["cbo_review"]
+    assert review["title"] == "Monthly Budget Review: Summary for Fiscal Year 2026"
+    assert review["date"] == "November 9, 2026"
+    assert review["url"] == "https://www.cbo.gov/publication/61986"
+    assert review["revenue_reason"] == (
+        "smaller-than-expected customs duties, "
+        "which were partially offset by larger receipts from individual income taxes"
+    )
+    review_text = (DATA_DIR / "sources" / "actuals" / "cbo_61986_summary_page_text.txt").read_text(
+        encoding="utf-8"
+    )
+    assert review["title"] in review_text
+    assert review["date"] in review_text
+    assert review["revenue_reason"] in review_text
+
+
+def test_fy2025_mts_actuals_cross_check_against_cbo_history(
+    hist_csv: dict[str, dict[int, float]],
+) -> None:
+    mts_2025 = bba.parse_mts_actual(2025)
+    cbo_2025 = bba._build_year_record(hist_csv, 2025, projected=False)
+
+    assert mts_2025["year"] == 2025
+    assert mts_2025["source"]["record_date"] == "2025-09-30"
+
+    mts_rev = mts_2025["revenue"]
+    cbo_rev = cbo_2025["revenue"]
+    assert abs(mts_rev["total"] - cbo_rev["total"]) <= 0.5
+    assert abs(mts_rev["individual_income"] - cbo_rev["individual_income"]) <= 0.5
+    assert abs(mts_rev["corporate_income"] - cbo_rev["corporate_income"]) <= 0.5
+    assert abs(mts_rev["customs"] - cbo_rev["customs"]) <= 0.5
+    assert abs(mts_2025["outlays"]["net_interest_function"] - cbo_2025["net_interest"]) <= 1.0
+
+    rev_sum = (
+        mts_rev["individual_income"]
+        + mts_rev["payroll"]
+        + mts_rev["corporate_income"]
+        + mts_rev["customs"]
+        + mts_rev["other"]
+    )
+    assert abs(rev_sum - mts_rev["total"]) <= 0.01

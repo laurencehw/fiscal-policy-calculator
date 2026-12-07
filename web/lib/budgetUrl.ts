@@ -1,15 +1,18 @@
-// Pure URL query parsing and serialization for /budget (fy, unit, view, preset).
+// Pure URL query parsing and serialization for /budget (fy, unit, view, basis, preset).
 
-import type { BudgetAnatomyFile, BudgetUnit } from "./anatomy";
+import type { BudgetAnatomyFile, BudgetBasis, BudgetUnit } from "./anatomy";
 
 export type BudgetView = "sankey" | "debt" | "over-time";
 
 export const BUDGET_VIEWS: readonly BudgetView[] = ["sankey", "debt", "over-time"] as const;
 
+export const BUDGET_BASES: readonly BudgetBasis[] = ["baseline", "actual"] as const;
+
 export type BudgetUrlState = {
   fy: number | null;
   unit: BudgetUnit | null;
   view: BudgetView | null;
+  basis: BudgetBasis | null;
   preset: string | null;
 };
 
@@ -35,9 +38,13 @@ function isBudgetView(value: string): value is BudgetView {
   return value === "sankey" || value === "debt" || value === "over-time";
 }
 
+function isBudgetBasis(value: string): value is BudgetBasis {
+  return value === "baseline" || value === "actual";
+}
+
 /**
  * Parse /budget URL query parameters against the data file's fiscal-year range.
- * Invalid fy, unit, or view values are ignored (returned as null).
+ * Invalid fy, unit, view, or basis values are ignored (returned as null).
  */
 export function parseBudgetParams(
   searchParams: SearchParamsLike,
@@ -63,14 +70,17 @@ export function parseBudgetParams(
   const rawView = readParam(searchParams, "view")?.trim() ?? "";
   const view: BudgetView | null = isBudgetView(rawView) ? rawView : null;
 
+  const rawBasis = readParam(searchParams, "basis")?.trim() ?? "";
+  const basis: BudgetBasis | null = isBudgetBasis(rawBasis) ? rawBasis : null;
+
   const rawPreset = readParam(searchParams, "preset")?.trim() ?? "";
   const preset = rawPreset.length > 0 ? rawPreset : null;
 
-  return { fy, unit, view, preset };
+  return { fy, unit, view, basis, preset };
 }
 
 /**
- * Serialize /budget URL state in a stable parameter order (fy, unit, view, preset).
+ * Serialize /budget URL state in a stable parameter order (fy, unit, view, basis, preset).
  * Returns "" when no parameters are active, otherwise a leading "?" query string.
  */
 export function buildBudgetQuery(state: Partial<BudgetUrlState>): string {
@@ -86,6 +96,9 @@ export function buildBudgetQuery(state: Partial<BudgetUrlState>): string {
   }
   if (state.view && isBudgetView(state.view)) {
     params.set("view", state.view);
+  }
+  if (state.basis && isBudgetBasis(state.basis)) {
+    params.set("basis", state.basis);
   }
   const preset = state.preset?.trim() ?? "";
   if (preset.length > 0) {

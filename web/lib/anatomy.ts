@@ -47,6 +47,41 @@ export type BudgetAnatomyYear = {
   other_means_of_financing: number | null;
 };
 
+export type BudgetAnatomyActualCboReview = {
+  title: string;
+  date: string;
+  url: string;
+  revenue_reason: string;
+};
+
+export type BudgetAnatomyActual = {
+  year: number;
+  label: string;
+  source: {
+    publisher: string;
+    record_date: string;
+    files: string[];
+  };
+  revenue: {
+    individual_income: number;
+    payroll: number;
+    corporate_income: number;
+    customs: number;
+    other: number;
+    total: number;
+  };
+  customs_gross: number;
+  customs_refunds: number;
+  customs_refunds_prior_year: number;
+  outlays: {
+    social_security_function: number;
+    net_interest_function: number;
+    total: number;
+  };
+  deficit: number;
+  cbo_review?: BudgetAnatomyActualCboReview | null;
+};
+
 export type BudgetAnatomyFile = {
   schema_version: number;
   source: {
@@ -61,9 +96,12 @@ export type BudgetAnatomyFile = {
   last_year: number;
   first_projected_year: number;
   years: BudgetAnatomyYear[];
+  actuals?: BudgetAnatomyActual[];
 };
 
 export type BudgetUnit = "dollars" | "pct_gdp";
+
+export type BudgetBasis = "baseline" | "actual";
 
 export type TargetNodeId =
   | "rev_individual_income"
@@ -82,7 +120,12 @@ export type TargetNodeId =
   | "disc_nondefense"
   | "net_interest";
 
-export type BudgetNodeId = TargetNodeId | "borrowing" | "surplus" | "mand_other_repayments";
+export type BudgetNodeId =
+  | TargetNodeId
+  | "borrowing"
+  | "surplus"
+  | "mand_other_repayments"
+  | "all_other_outlays";
 
 export type PresetTarget = TargetNodeId | "several";
 
@@ -125,6 +168,7 @@ export const NODE_LABELS: Record<BudgetNodeId, string> = {
   disc_nondefense: "Nondefense",
   net_interest: "Net interest",
   surplus: "Surplus (pays down debt)",
+  all_other_outlays: "All other outlays",
 };
 
 const NODE_OVERLAY_PHRASES: Record<TargetNodeId, string> = {
@@ -282,6 +326,8 @@ export type BudgetGroupSummary = {
 export type YearSankeyModel = {
   year: number;
   projected: boolean;
+  basis?: BudgetBasis;
+  basisLabel?: string;
   gdp: number;
   isSurplus: boolean;
   hasRepaymentInflow: boolean;
@@ -503,6 +549,7 @@ export function buildYearSankey(row: BudgetAnatomyYear): YearSankeyModel {
   return {
     year: row.year,
     projected: row.projected,
+    basis: "baseline",
     gdp: row.gdp,
     isSurplus,
     hasRepaymentInflow,
@@ -516,6 +563,397 @@ export function buildYearSankey(row: BudgetAnatomyYear): YearSankeyModel {
     offsettingReceipts: row.offsetting_receipts,
     deficit: row.deficit,
   };
+}
+
+/**
+ * Build the projection basis label from the data file's vintage label,
+ * e.g. "CBO, February 2026" -> "February 2026 projection".
+ */
+export function projectionBasisLabel(vintageLabel: string): string {
+  const cleaned = vintageLabel.replace(/^CBO,?\s*/i, "").trim();
+  return cleaned ? `${cleaned} projection` : `${vintageLabel} projection`;
+}
+
+/**
+ * Build the balanced left and right Sankey node lists on the Treasury MTS
+ * actual basis for a projected year.
+ *
+ * MTS outlays are reported net of offsetting receipts, so no offsetting
+ * receipts node and no mandatory/discretionary group brackets appear. Both
+ * sides sum to actual net outlays; percent-of-GDP shares use the same year's
+ * projected nominal GDP from the baseline row.
+ */
+export function buildActualSankey(
+  row: BudgetAnatomyYear,
+  actual: BudgetAnatomyActual,
+): YearSankeyModel {
+  const isSurplus = actual.deficit < -ZERO_EPSILON;
+  const allOtherOutlays =
+    actual.outlays.total -
+    actual.outlays.social_security_function -
+    actual.outlays.net_interest_function;
+
+  const rawLeft: Omit<BudgetNode, "share" | "pctGdp">[] = [
+    {
+      id: "rev_individual_income",
+      side: "left",
+      label: NODE_LABELS.rev_individual_income,
+      value: actual.revenue.individual_income,
+      color: "var(--s1)",
+    },
+    {
+      id: "rev_payroll",
+      side: "left",
+      label: NODE_LABELS.rev_payroll,
+      value: actual.revenue.payroll,
+      color: "var(--s4)",
+    },
+    {
+      id: "rev_corporate_income",
+      side: "left",
+      label: NODE_LABELS.rev_corporate_income,
+      value: actual.revenue.corporate_income,
+      color: "var(--s3)",
+    },
+    {
+      id: "rev_customs",
+      side: "left",
+      label: NODE_LABELS.rev_customs,
+      value: actual.revenue.customs,
+      color: "var(--s5)",
+    },
+    {
+      id: "rev_other",
+      side: "left",
+      label: NODE_LABELS.rev_other,
+      value: actual.revenue.other,
+      color: "var(--s6)",
+    },
+  ];
+
+  if (actual.deficit > ZERO_EPSILON) {
+    rawLeft.push({
+      id: "borrowing",
+      side: "left",
+      label: NODE_LABELS.borrowing,
+      value: actual.deficit,
+      color: "var(--adds)",
+      hatched: true,
+    });
+  }
+
+  const rawRight: Omit<BudgetNode, "share" | "pctGdp">[] = [
+    {
+      id: "mand_social_security",
+      side: "right",
+      label: `${NODE_LABELS.mand_social_security} (function basis)`,
+      value: actual.outlays.social_security_function,
+      color: "var(--s1)",
+    },
+    {
+      id: "net_interest",
+      side: "right",
+      label: `${NODE_LABELS.net_interest} (function basis)`,
+      value: actual.outlays.net_interest_function,
+      color: "var(--adds)",
+    },
+    {
+      id: "all_other_outlays",
+      side: "right",
+      label: NODE_LABELS.all_other_outlays,
+      value: allOtherOutlays,
+      color: "var(--muted)",
+    },
+  ];
+
+  if (isSurplus) {
+    rawRight.push({
+      id: "surplus",
+      side: "right",
+      label: NODE_LABELS.surplus,
+      value: -actual.deficit,
+      color: "var(--good)",
+    });
+  }
+
+  const keptLeft = rawLeft.filter((node) => node.value > ZERO_EPSILON);
+  const keptRight = rawRight.filter((node) => node.value > ZERO_EPSILON);
+
+  const leftTotal = keptLeft.reduce((sum, node) => sum + node.value, 0);
+  const rightTotal = keptRight.reduce((sum, node) => sum + node.value, 0);
+  const denom = rightTotal > 0 ? rightTotal : 1;
+
+  const left: BudgetNode[] = keptLeft.map((node) => ({
+    ...node,
+    share: (node.value / denom) * 100,
+    pctGdp: toPctGdp(node.value, row.gdp),
+  }));
+
+  const right: BudgetNode[] = keptRight.map((node) => ({
+    ...node,
+    share: (node.value / denom) * 100,
+    pctGdp: toPctGdp(node.value, row.gdp),
+  }));
+
+  return {
+    year: actual.year,
+    projected: false,
+    basis: "actual",
+    basisLabel: actual.label,
+    gdp: row.gdp,
+    isSurplus,
+    hasRepaymentInflow: false,
+    left,
+    right,
+    groups: [],
+    leftTotal,
+    rightTotal,
+    outlaysTotal: actual.outlays.total,
+    revenueTotal: actual.revenue.total,
+    offsettingReceipts: 0,
+    deficit: actual.deficit,
+  };
+}
+
+export const NO_COMPARABLE_ACTUAL_TEXT = "No comparable actual yet";
+
+export type ActualComparisonRowId =
+  | "rev_individual_income"
+  | "rev_payroll"
+  | "rev_corporate_income"
+  | "rev_customs"
+  | "rev_other"
+  | "rev_total"
+  | "mand_social_security"
+  | "net_interest"
+  | "mand_medicare"
+  | "mand_medicaid"
+  | "mand_income_security"
+  | "mand_veterans_and_federal_retirement"
+  | "mand_other"
+  | "disc_defense"
+  | "disc_nondefense"
+  | "outlays_total"
+  | "deficit";
+
+export type ActualComparisonRow = {
+  id: ActualComparisonRowId;
+  label: string;
+  basisNote?: string;
+  isTotal?: boolean;
+  projected: number;
+  actual: number | null;
+  difference: number | null;
+};
+
+export type ActualGapCboReview = {
+  title: string;
+  date: string;
+  url: string;
+  revenueReason: string;
+  text: string;
+};
+
+export type ActualGapSentences = {
+  revenue: string;
+  customsRefunds: string;
+  cboReview: ActualGapCboReview | null;
+  outlaysAndDeficit: string;
+};
+
+export type ActualComparisonModel = {
+  year: number;
+  gdp: number;
+  projectionLabel: string;
+  actualLabel: string;
+  rows: ActualComparisonRow[];
+  gaps: ActualGapSentences;
+};
+
+function makeComparisonRow(
+  id: ActualComparisonRowId,
+  label: string,
+  projected: number,
+  actual: number | null,
+  opts: { basisNote?: string; isTotal?: boolean } = {},
+): ActualComparisonRow {
+  return {
+    id,
+    label,
+    basisNote: opts.basisNote,
+    isTotal: opts.isTotal,
+    projected,
+    actual,
+    difference: actual === null ? null : actual - projected,
+  };
+}
+
+/**
+ * Build the ordered projected-vs-actual comparison rows for one fiscal year.
+ * Projection values come from the same year row the baseline Sankey uses.
+ */
+export function buildActualComparisonRows(
+  row: BudgetAnatomyYear,
+  actual: BudgetAnatomyActual,
+): ActualComparisonRow[] {
+  return [
+    makeComparisonRow(
+      "rev_individual_income",
+      NODE_LABELS.rev_individual_income,
+      row.revenue.individual_income,
+      actual.revenue.individual_income,
+    ),
+    makeComparisonRow("rev_payroll", NODE_LABELS.rev_payroll, row.revenue.payroll, actual.revenue.payroll),
+    makeComparisonRow(
+      "rev_corporate_income",
+      NODE_LABELS.rev_corporate_income,
+      row.revenue.corporate_income,
+      actual.revenue.corporate_income,
+    ),
+    makeComparisonRow("rev_customs", NODE_LABELS.rev_customs, row.revenue.customs, actual.revenue.customs),
+    makeComparisonRow("rev_other", NODE_LABELS.rev_other, row.revenue.other, actual.revenue.other),
+    makeComparisonRow("rev_total", "Total revenue", row.revenue.total, actual.revenue.total, {
+      isTotal: true,
+    }),
+    makeComparisonRow(
+      "mand_social_security",
+      NODE_LABELS.mand_social_security,
+      row.mandatory.social_security,
+      actual.outlays.social_security_function,
+      { basisNote: "function basis" },
+    ),
+    makeComparisonRow("net_interest", NODE_LABELS.net_interest, row.net_interest, actual.outlays.net_interest_function, {
+      basisNote: "function basis",
+    }),
+    makeComparisonRow("mand_medicare", NODE_LABELS.mand_medicare, row.mandatory.medicare, null),
+    makeComparisonRow("mand_medicaid", NODE_LABELS.mand_medicaid, row.mandatory.medicaid, null),
+    makeComparisonRow("mand_income_security", NODE_LABELS.mand_income_security, row.mandatory.income_security, null),
+    makeComparisonRow(
+      "mand_veterans_and_federal_retirement",
+      NODE_LABELS.mand_veterans_and_federal_retirement,
+      row.mandatory.veterans_and_federal_retirement,
+      null,
+    ),
+    makeComparisonRow("mand_other", NODE_LABELS.mand_other, row.mandatory.other, null),
+    makeComparisonRow("disc_defense", NODE_LABELS.disc_defense, row.discretionary.defense, null),
+    makeComparisonRow("disc_nondefense", NODE_LABELS.disc_nondefense, row.discretionary.nondefense, null),
+    makeComparisonRow("outlays_total", "Total outlays", row.outlays_total, actual.outlays.total, {
+      isTotal: true,
+    }),
+    makeComparisonRow("deficit", "Deficit", row.deficit, actual.deficit, { isTotal: true }),
+  ];
+}
+
+function formatGapDollarAmount(absBillions: number): string {
+  return formatBudgetDollars(absBillions, { trillions: true });
+}
+
+function relativeGapClause(diff: number, subject: string, verb: string, target: string): string {
+  const rounded = Math.round(diff * 10) / 10;
+  if (rounded === 0) {
+    return `${subject} matched ${target}`;
+  }
+  const direction = rounded < 0 ? "below" : "above";
+  return `${subject} ${verb} ${formatGapDollarAmount(Math.abs(diff))} ${direction} ${target}`;
+}
+
+function trailingGapClause(diff: number, subject: string, target: string): string {
+  const rounded = Math.round(diff * 10) / 10;
+  if (rounded === 0) {
+    return `${subject} matched ${target}`;
+  }
+  const direction = rounded < 0 ? "below" : "above";
+  return `${subject} ${formatGapDollarAmount(Math.abs(diff))} ${direction} ${target}`;
+}
+
+/**
+ * Compute the data-driven projected-vs-actual gap sentences for the actual basis.
+ * All numbers and the projection vintage label are derived from the data file.
+ */
+export function buildActualGapSentences(
+  row: BudgetAnatomyYear,
+  actual: BudgetAnatomyActual,
+  vintageLabel: string,
+): ActualGapSentences {
+  const projectionLabel = projectionBasisLabel(vintageLabel);
+  const revDiff = actual.revenue.total - row.revenue.total;
+  const customsDiff = actual.revenue.customs - row.revenue.customs;
+  const indivDiff = actual.revenue.individual_income - row.revenue.individual_income;
+  const outlaysDiff = actual.outlays.total - row.outlays_total;
+  const deficitDiff = actual.deficit - row.deficit;
+
+  const revenueLead = relativeGapClause(revDiff, "Revenue", "came in", `the ${projectionLabel}`);
+  const customsClause = relativeGapClause(customsDiff, "Customs duties", "were", "it");
+  const indivClause = trailingGapClause(indivDiff, "individual income taxes", "it");
+  const revenue = `${revenueLead}. ${customsClause} and ${indivClause}.`;
+
+  const customsRefunds = `Treasury's statement shows ${formatGapDollarAmount(actual.customs_refunds)} of customs refunds in FY${actual.year}, against ${formatGapDollarAmount(actual.customs_refunds_prior_year)} in FY${actual.year - 1}. It does not say which tariffs the refunds repaid.`;
+
+  const cboReview: ActualGapCboReview | null =
+    actual.revenue.total < row.revenue.total && actual.cbo_review
+      ? {
+          title: actual.cbo_review.title,
+          date: actual.cbo_review.date,
+          url: actual.cbo_review.url,
+          revenueReason: actual.cbo_review.revenue_reason,
+          text: `CBO's ${actual.cbo_review.title} (${actual.cbo_review.date}) attributes the revenue shortfall to ${actual.cbo_review.revenue_reason}.`,
+        }
+      : null;
+
+  const outlaysClause = relativeGapClause(outlaysDiff, "Outlays", "came in", "the projection");
+  const deficitClause = trailingGapClause(deficitDiff, "the deficit", "it");
+  const outlaysAndDeficit = `${outlaysClause} and ${deficitClause}.`;
+
+  return {
+    revenue,
+    customsRefunds,
+    cboReview,
+    outlaysAndDeficit,
+  };
+}
+
+/** Build the complete projected-vs-actual comparison model (rows + gap sentences). */
+export function buildActualComparison(
+  row: BudgetAnatomyYear,
+  actual: BudgetAnatomyActual,
+  vintageLabel: string,
+): ActualComparisonModel {
+  return {
+    year: actual.year,
+    gdp: row.gdp,
+    projectionLabel: projectionBasisLabel(vintageLabel),
+    actualLabel: actual.label,
+    rows: buildActualComparisonRows(row, actual),
+    gaps: buildActualGapSentences(row, actual, vintageLabel),
+  };
+}
+
+/** Format a comparison table level cell in the active unit ($ billions or % of GDP). */
+export function formatComparisonLevel(billions: number, gdp: number, unit: BudgetUnit): string {
+  if (unit === "pct_gdp") {
+    return pct(toPctGdp(billions, gdp), 1);
+  }
+  return formatBudgetDollars(billions);
+}
+
+/** Format a signed actual-minus-projection difference cell in the active unit. */
+export function formatComparisonDiff(
+  diffBillions: number | null,
+  gdp: number,
+  unit: BudgetUnit,
+): string {
+  if (diffBillions === null) return "";
+  if (unit === "pct_gdp") {
+    const rawPts = toPctGdp(diffBillions, gdp);
+    const rounded = Math.round(rawPts * 10) / 10;
+    const clean = Object.is(rounded, -0) ? 0 : rounded;
+    const sign = clean > 0 ? "+" : clean < 0 ? "-" : "";
+    return `${sign}${Math.abs(clean).toFixed(1)} pp`;
+  }
+  const rounded = Math.round(diffBillions * 10) / 10;
+  const clean = Object.is(rounded, -0) ? 0 : rounded;
+  if (clean === 0) return "$0.0B";
+  return money(clean);
 }
 
 /**
@@ -621,7 +1059,6 @@ export function computeOverlay(
 
 /** Build an accessible SVG aria-label describing the selected fiscal year and totals. */
 export function sankeyAriaLabel(model: YearSankeyModel, unit: BudgetUnit): string {
-  const status = model.projected ? "CBO projection" : "actual";
   const totalText = formatBudgetValue(model.rightTotal, model.gdp, unit, {
     trillions: true,
     includeGdpSuffix: true,
@@ -634,5 +1071,11 @@ export function sankeyAriaLabel(model: YearSankeyModel, unit: BudgetUnit): strin
     ? `surplus of ${formatBudgetValue(-model.deficit, model.gdp, unit, { trillions: true, includeGdpSuffix: true })}`
     : `borrowing of ${formatBudgetValue(model.deficit, model.gdp, unit, { trillions: true, includeGdpSuffix: true })}`;
 
+  if (model.basis === "actual") {
+    const label = model.basisLabel ?? "Treasury MTS actual";
+    return `Federal budget flows for FY${model.year}, ${label}. Total net outlays of ${totalText}, with ${revText} in revenue and ${balanceText}.`;
+  }
+
+  const status = model.projected ? "CBO projection" : "actual";
   return `Federal budget flows for FY${model.year} (${status}). Total flows of ${totalText}, with ${revText} in revenue and ${balanceText}.`;
 }
