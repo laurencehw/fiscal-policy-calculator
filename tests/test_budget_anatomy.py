@@ -218,3 +218,31 @@ def test_fy2025_overlap_matches_between_historical_and_ten_year_files(
             assert hist_2025[section][key] == pytest.approx(proj_2025[section][key], abs=1e-3), (
                 f"FY2025 {section}.{key}: history {hist_2025[section][key]} vs ten-year {proj_2025[section][key]}"
             )
+
+
+def test_ten_year_debt_waterfall_identity_and_fy2035_gdp_share(
+    payload: dict[str, Any],
+    proj_csv: dict[str, dict[int, float]],
+) -> None:
+    start_year = int(payload["first_projected_year"])
+    end_year = start_year + 9
+    assert (start_year, end_year) == (2026, 2035)
+
+    by_year: dict[int, dict[str, Any]] = {int(row["year"]): row for row in payload["years"]}
+    start_debt = float(by_year[start_year - 1]["debt_held_by_public_end"])
+    end_row = by_year[end_year]
+    window_rows = [by_year[year] for year in range(start_year, end_year + 1)]
+
+    debt_change = float(end_row["debt_held_by_public_end"]) - start_debt
+    cum_deficits = sum(float(row["deficit"]) for row in window_rows)
+    cum_other = sum(float(row["other_means_of_financing"]) for row in window_rows)
+    assert abs(debt_change - (cum_deficits + cum_other)) <= 1.0, (
+        f"FY{start_year}-FY{end_year} debt change {debt_change:.3f} vs "
+        f"deficits + other financing {cum_deficits + cum_other:.3f}"
+    )
+
+    computed_end_share = (float(end_row["debt_held_by_public_end"]) / float(end_row["gdp"])) * 100.0
+    printed_end_share = proj_csv["proj_debt_held_by_public_gdp_share"][end_year]
+    assert abs(computed_end_share - printed_end_share) <= 0.1, (
+        f"FY{end_year} debt/GDP {computed_end_share:.3f}% vs CBO printed {printed_end_share:.3f}%"
+    )
