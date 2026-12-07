@@ -143,10 +143,13 @@ exercises:
       min_acceptable: 150.0
       max_acceptable: 300.0
     expected_insight: >
-      The consumer burden often exceeds tariff revenue. The difference is
-      deadweight loss from trades that no longer occur because of the price
-      wedge. That is why trade economists generally oppose tariffs as an
-      inefficient revenue instrument compared with income or consumption taxes.
+      In theory a tariff costs consumers more than it raises in revenue. The
+      difference is deadweight loss from trades that no longer occur because of
+      the price wedge. The rounded household costs in this exercise are too
+      rough to measure that gap: your total falls between the two revenue
+      figures from Exercise 1. The deadweight loss is why trade economists
+      generally oppose tariffs as an inefficient revenue instrument compared
+      with income or consumption taxes.
 
   - id: tariff_grad_ex1
     title: "China Tariffs: Revenue vs. Retaliation"
