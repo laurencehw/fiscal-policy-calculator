@@ -23,7 +23,7 @@ export function MobileMenu() {
       <div className="menugroups">
         {NAV_GROUPS.map((group) => (
           <div key={group.name} className="menugroup">
-            <span className="eyebrow">{group.name}</span>
+            {group.items.length > 1 ? <span className="eyebrow">{group.name}</span> : null}
             {group.items.map((item) => (
               <NavLink key={item.href} href={item.href}>
                 {item.label}

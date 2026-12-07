@@ -1,14 +1,19 @@
 // Site nav and footer, in Balance of Power's layout.
 import Link from "next/link";
 import { AUTHOR_URL, REPO_URL } from "@/lib/site";
-import { NAV_GROUPS } from "@/lib/nav";
+import { FOOTER_LINKS, NAV_GROUPS } from "@/lib/nav";
 import { MobileMenu } from "./MobileMenu";
 import { NavLink } from "./NavLink";
+import { NavMenu } from "./NavMenu";
 import { PolicyStrip } from "./PolicyStrip";
 import { ThemeToggle } from "./ThemeToggle";
 
-const [POLICIES, TOPICS, LEARN] = NAV_GROUPS;
-const UTILITY = new Set(["/methods", "/audit", "/about"]);
+const [EXPLORE, TOOLS, MODELS, CLASSROOM, AUDIT_DATA] = NAV_GROUPS;
+const FOOTER_COLUMNS = [
+  { name: TOOLS.name, items: [...EXPLORE.items, ...TOOLS.items, ...CLASSROOM.items] },
+  { name: MODELS.name, items: MODELS.items },
+  { name: AUDIT_DATA.name, items: [...AUDIT_DATA.items, ...FOOTER_LINKS] },
+];
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   return (
@@ -22,39 +27,21 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           <Link href="/" className="wordmark">
             Fiscal Policy Calculator
           </Link>
-          <span className="topmeta">
-            <span className="navlinks">
-              {LEARN.items
-                .filter((item) => !UTILITY.has(item.href))
-                .map((item) => (
-                  <NavLink key={item.href} href={item.href}>
-                    {item.label}
+          <div className="topmeta">
+            <div className="navgroups">
+              {NAV_GROUPS.map((group, index) =>
+                group.href ? (
+                  <NavLink key={group.name} href={group.href}>
+                    {group.name}
                   </NavLink>
-                ))}
-            </span>
-            <span className="utility">
-              {LEARN.items
-                .filter((item) => UTILITY.has(item.href))
-                .map((item) => (
-                  <NavLink key={item.href} href={item.href}>
-                    {item.label}
-                  </NavLink>
-                ))}
-              <ThemeToggle />
-            </span>
-          </span>
+                ) : (
+                  <NavMenu key={group.name} group={group} alignRight={index === NAV_GROUPS.length - 1} />
+                ),
+              )}
+            </div>
+            <ThemeToggle />
+          </div>
         </div>
-        <span className="sectionlinks">
-          {[POLICIES, TOPICS].map((group) => (
-            <span key={group.name} className="navgroup" aria-label={group.name}>
-              {group.items.map((item) => (
-                <NavLink key={item.href} href={item.href}>
-                  {item.label}
-                </NavLink>
-              ))}
-            </span>
-          ))}
-        </span>
         <MobileMenu />
       </nav>
       <main id="main" className="main">
@@ -72,15 +59,22 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           <a href={AUTHOR_URL} rel="author">
             Laurence Wilse-Samson
           </a>
-          , not affiliated with any employer. Code and methods: <a href={REPO_URL}>GitHub</a>.{" "}
-          <Link href="/changes">What changed</Link>
-          {" · "}
-          <Link href="/data">Data and citation</Link>
-          {" · "}
-          <Link href="/contact">Contact</Link>
-          {" · "}
-          <Link href="/privacy">Privacy</Link>.
+          , not affiliated with any employer. Code and methods: <a href={REPO_URL}>GitHub</a>.
         </p>
+        <nav aria-label="Footer" className="footnav">
+          {FOOTER_COLUMNS.map((column) => (
+            <div key={column.name} className="footcol">
+              <span className="eyebrow">{column.name}</span>
+              <ul>
+                {column.items.map((item) => (
+                  <li key={item.href}>
+                    <Link href={item.href}>{item.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
       </footer>
     </div>
   );

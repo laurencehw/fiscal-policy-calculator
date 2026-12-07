@@ -40,7 +40,7 @@ export default function DataPage() {
   return (
     <>
       <header>
-        <span className="eyebrow">Data</span>
+        <span className="eyebrow">Audit &amp; Data</span>
         <h1>Data and citation</h1>
         <p className="lede">
           Every scored figure on the site can be downloaded as JSON, cited, and fetched again later exactly as it was on

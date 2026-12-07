@@ -19,7 +19,7 @@ export default function About() {
   return (
     <>
       <header>
-        <span className="eyebrow">About</span>
+        <span className="eyebrow">Audit &amp; Data</span>
         <h1>About this calculator</h1>
         <p className="sentence">
           The calculator estimates the effect of U.S. tax and spending proposals on the federal budget over ten
