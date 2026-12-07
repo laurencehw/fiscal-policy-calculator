@@ -11,8 +11,11 @@ import pytest
 
 from fiscal_model.validation import miss_explanations as miss_mod
 from fiscal_model.validation.miss_explanations import (
+    CAUSE_GAP_KIND,
     DATA_PATH,
     DRAWN_FROM_FIELDS,
+    GAP_KIND_DEFINITIONS,
+    GAP_KINDS,
     MAX_SHARE_NOTE_LEN,
     MAX_SUMMARY_LEN,
     MISS_CAUSE_DEFINITIONS,
@@ -21,7 +24,9 @@ from fiscal_model.validation.miss_explanations import (
     STATUSES,
     TIERS,
     approved_explanations,
+    calculator_limits_first,
     explanation_for,
+    gap_kinds_for,
     load_miss_explanations,
     miss_problems,
     row_text,
@@ -76,14 +81,10 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 
 #: Entries the owner has not approved. Only the owner moves a row out of this
 #: set, so a change here needs his word, not a reviewer's.
-STILL_DRAFT = {
-    "cbo2021_opt1_all_rates_1pp",
-    "cbo2023_opt37_ltcg_qdiv_2pp",
-    "pl119_21_personal_exemption_termination",
-    "steel_tariff_25",
-    "tf3_opt1_top_rate_35",
-    "trump_china_60",
-}
+#: The owner approved the last six drafts on 2026-12-07 ("Approve move
+#: ahead"), so no entry is still a draft. A new qualifying row arrives as a
+#: draft and must be added here until the owner approves it.
+STILL_DRAFT: set[str] = set()
 
 
 def test_only_the_entries_the_owner_approved_are_approved() -> None:
@@ -125,6 +126,8 @@ def test_approved_explanations_exports_only_approved_entries_verbatim() -> None:
     payload = approved_explanations()
     assert payload["schema_version"] == 1
     assert payload["cause_labels"] == MISS_CAUSES
+    assert payload["gap_kind_labels"] == GAP_KINDS
+    assert payload["gap_kind_definitions"] == GAP_KIND_DEFINITIONS
     assert list(payload["cause_labels"].keys()) == list(MISS_CAUSES.keys())
     assert list(payload["rows"].keys()) == expected_ids
     assert STILL_DRAFT.isdisjoint(payload["rows"].keys())
@@ -138,19 +141,22 @@ def test_approved_explanations_exports_only_approved_entries_verbatim() -> None:
     for row_id in expected_ids:
         yaml_entry = entries[row_id]
         exported_row = payload["rows"][row_id]
-        assert set(exported_row.keys()) == {"tier", "approved_at", "causes"}
+        assert set(exported_row.keys()) == {"tier", "approved_at", "causes", "gap_kinds"}
+        assert exported_row["gap_kinds"] == gap_kinds_for(yaml_entry["causes"])
         assert exported_row["tier"] == yaml_entry["tier"]
         assert exported_row["approved_at"] == yaml_entry["approved_at"]
         assert len(exported_row["causes"]) == len(yaml_entry["causes"])
         for exported_cause, yaml_cause in zip(
-            exported_row["causes"], yaml_entry["causes"], strict=True
+            exported_row["causes"], calculator_limits_first(yaml_entry["causes"]), strict=True
         ):
             assert set(exported_cause.keys()) == {
                 "code",
                 "label",
+                "gap_kind",
                 "summary",
                 "share_note",
             }
+            assert exported_cause["gap_kind"] == CAUSE_GAP_KIND[yaml_cause["code"]]
             assert exported_cause["code"] == yaml_cause["code"]
             assert exported_cause["label"] == MISS_CAUSES[yaml_cause["code"]]
             assert exported_cause["summary"] == yaml_cause["summary"]
@@ -186,6 +192,7 @@ def test_miss_causes_and_definitions_have_same_seven_keys_in_order() -> None:
     ]
     for code, definition in MISS_CAUSE_DEFINITIONS.items():
         assert isinstance(definition, str) and definition.strip(), code
+    assert MISS_CAUSES["base_definition_gap"] == "Tax base simplified"
     assert len(TIERS) == 5
     assert STATUSES == ("draft", "approved")
     assert len(DRAWN_FROM_FIELDS) == 9
@@ -475,3 +482,55 @@ def test_check_script_exits_zero_on_committed_file(
     assert "UNTRACED:" not in captured.out
     assert "Miss explanations:" in captured.out
     assert "Cause counts:" in captured.out
+
+
+# ---------------------------------------------------------------------------
+# Gap kinds: the plain-language first layer
+# ---------------------------------------------------------------------------
+
+
+def test_every_cause_code_belongs_to_exactly_one_gap_kind() -> None:
+    assert set(CAUSE_GAP_KIND) == set(MISS_CAUSES)
+    assert set(CAUSE_GAP_KIND.values()) == set(GAP_KINDS)
+    assert list(GAP_KINDS) == list(GAP_KIND_DEFINITIONS)
+    assert list(GAP_KINDS.values()) == [
+        "Calculator limit",
+        "Different scoring rules",
+        "Different economics",
+        "Target withdrawn",
+    ]
+
+
+def test_gap_kinds_for_is_distinct_and_ordered() -> None:
+    causes = [
+        {"code": "behavioral_response"},
+        {"code": "window_or_baseline_shift"},
+        {"code": "scope_mismatch"},
+        {"code": "base_definition_gap"},
+    ]
+    assert gap_kinds_for(causes) == ["calculator_limit", "scoring_rules", "economics"]
+    assert gap_kinds_for([]) == []
+
+
+def test_every_tax_base_note_is_a_calculator_limit() -> None:
+    """Owner decision 2026-12-07: all 13 base_definition_gap notes are calculator limits."""
+    data = load_miss_explanations()
+    rows = [
+        row_id
+        for row_id, entry in data["entries"].items()
+        if any(c["code"] == "base_definition_gap" for c in entry["causes"])
+    ]
+    assert len(rows) >= 13
+    for row_id in rows:
+        assert "calculator_limit" in gap_kinds_for(data["entries"][row_id]["causes"]), row_id
+
+
+def test_a_calculator_limit_is_always_listed_first() -> None:
+    payload = approved_explanations()
+    for row_id, row in payload["rows"].items():
+        kinds = [cause["gap_kind"] for cause in row["causes"]]
+        if "calculator_limit" in kinds:
+            first_other = next(
+                (i for i, k in enumerate(kinds) if k != "calculator_limit"), len(kinds)
+            )
+            assert "calculator_limit" not in kinds[first_other:], row_id
