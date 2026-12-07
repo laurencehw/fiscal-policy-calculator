@@ -36,3 +36,13 @@ Presets with no such calibration carry no `calibration` key, and no published fi
 3. Open a pull request.
 
 Records with status `pending_check`, `superseded`, or `withdrawn` never reach `site_data/estimates.json`.
+
+## Why a row missed
+
+When a benchmark row misses by 15 percent or more, I want the page to say why in a sentence or two. Those explanations live in `fiscal_model/data_files/validation/miss_explanations.yaml`, one entry per row, each under one of seven causes: Different policy scope, Different window or baseline, Tax base measured differently, Different behavioral response, Timing or phase-in, Interaction left out, and Published target withdrawn.
+
+An explanation is drafted only from what that row's own record already says, and every number in it has to appear in that record. Where the record gives no reason for the gap, the entry stays blank and says so. A reason on file that works against the direction of the gap is not listed as a cause.
+
+Every entry starts as `status: draft`. Only I approve one, by setting `status: approved` and `approved_at`. A draft is never exported and never shown on the site.
+
+Run `python scripts/check_miss_explanations.py` to check the file, trace its numbers back to each row's record, and list rows that still need an entry.
