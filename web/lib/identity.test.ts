@@ -34,17 +34,60 @@ test("the corporate 28% published tag names Treasury, not CBO", () => {
   assert.equal(shortProducer(identity), "Treasury");
 });
 
-test("a policy with no own row takes the class band, and none when the class has no rows", () => {
-  const band = estimateIdentity(noRow.conventional, "model");
-  assert.equal(band.tier, "out_of_sample");
-  assert.match(band.tierLabel, /pre-registered, n=4/);
-  assert.equal(band.classBand, true);
+test("a policy with no own row takes the class band, withheld-class notice, or none", () => {
+  const synthBand = estimateIdentity(
+    {
+      budget_window: "FY2026-2035",
+      baseline_vintage: "February 2026",
+      credibility: { n_tier1_rows: 11, own_row_tier: null, class_label: "ordinary rate change", limitations: [] } as unknown as Credibility,
+    },
+    "model",
+  );
+  assert.equal(synthBand.tier, "out_of_sample");
+  assert.match(synthBand.tierLabel, /pre-registered, n=11/);
+  assert.equal(synthBand.classBand, true);
+
+  const synthWithheld = estimateIdentity(
+    {
+      budget_window: "FY2026-2035",
+      baseline_vintage: "February 2026",
+      credibility: {
+        n_tier1_rows: 0,
+        own_row_tier: null,
+        class_label: null,
+        no_band_reason: "the 4 pre-registered AGI-inclusive surtax rows are 2 distinct reform designs, and I show a range only when a class has at least 3",
+        no_band_reason_code: "too_few_designs",
+        withheld_class: "agi_inclusive_surtax",
+        withheld_class_label: "AGI-inclusive surtax",
+        withheld_class_rows: 4,
+        withheld_class_designs: 2,
+        limitations: [],
+      } as unknown as Credibility,
+    },
+    "model",
+  );
+  assert.equal(synthWithheld.tier, "none");
+  assert.equal(synthWithheld.withheldClass, true);
+  assert.match(synthWithheld.limitation, /^The 4 pre-registered AGI-inclusive surtax rows are 2 distinct reform designs/);
+
+  // Works against both committed site_data (class band) and freshly exported site_data (withheld_class).
+  const live = estimateIdentity(noRow.conventional, "model");
+  if ((noRow.conventional.credibility?.n_tier1_rows ?? 0) > 0) {
+    assert.equal(live.tier, "out_of_sample");
+    assert.match(live.tierLabel, /pre-registered, n=4/);
+    assert.equal(live.classBand, true);
+  } else {
+    assert.equal(live.tier, "none");
+    assert.equal(live.withheldClass, true);
+  }
+
   const none = estimateIdentity(
     { budget_window: "FY2026-2035", baseline_vintage: "February 2026", credibility: { n_tier1_rows: 0, own_row_tier: null } as Credibility },
     "model",
   );
   assert.equal(none.tier, "none");
   assert.ok(!none.classBand);
+  assert.ok(!none.withheldClass);
 });
 
 test("the class band is said in reader prose, with the same count (second review)", () => {
@@ -163,6 +206,31 @@ test("tierBadge links own benchmark rows to #bench-<id>, falls back to tier card
   assert.equal(bandBadge.label, "No benchmark");
   assert.equal(bandBadge.href, "/audit#by-class");
   assert.match(bandBadge.title, /pre-registered/i);
+
+  const withheldBadge = tierBadge(
+    estimateIdentity(
+      {
+        budget_window: "FY2026-2035",
+        baseline_vintage: "February 2026",
+        credibility: {
+          n_tier1_rows: 0,
+          own_row_tier: null,
+          withheld_class: "payroll",
+          withheld_class_label: "payroll",
+          withheld_class_rows: 8,
+          withheld_class_designs: 2,
+          no_band_reason: "the 8 pre-registered payroll rows are 2 distinct reform designs, and I show a range only when a class has at least 3",
+          no_band_reason_code: "too_few_designs",
+        } as Credibility,
+      },
+      "model",
+    ),
+  );
+  assert.ok(withheldBadge);
+  assert.equal(withheldBadge.key, "none");
+  assert.equal(withheldBadge.label, "No benchmark");
+  assert.equal(withheldBadge.href, "/audit#by-class");
+  assert.match(withheldBadge.title, /8 pre-registered payroll rows/);
 
   const noneBadge = tierBadge(
     estimateIdentity(

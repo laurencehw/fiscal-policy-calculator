@@ -112,4 +112,35 @@ sentence in place of the range.
 
 ## 5. Outturn
 
-*(appended when the lane closes)*
+Measured on a full local `scripts/export_static.py` run with the gate in place
+(fingerprint `7698ffc499f7`), compared file by file with the committed export.
+
+**Every prediction in section 3 held.**
+
+- Classes: ordinary rate change, capital gains and discretionary spending keep
+  a band for deficit-reducing reforms; the other five show none; no class has
+  one for a deficit-increasing reform.
+- Presets: `top-rate-39-6` keeps its band with the same four range figures as
+  before. The ten others in the table lose theirs, all four range fields null.
+  Eight read `too_few_designs` and the two SALT presets read `untested_sign`,
+  as registered. No preset gained a band.
+- Totals: no conventional or dynamic ten-year total moved. One preset
+  (`tcja-full-extension`) differs in the sixteenth significant figure between
+  two local runs, which is floating-point noise below the snapshot's
+  six-figure fingerprint.
+- Reason codes across all presets: 35 `no_class_rows`, 8 `too_few_designs`,
+  5 `untested_sign`, 4 `step_size_out_of_range`, 1 with a band.
+
+**One error in the registration.** Section 2 says 54 exported presets. There
+are 53; I counted `presets/index.json` as a preset. So "the other 43" in
+section 3.2 is 42. No prediction depends on the count.
+
+**What the PR commits.** Only `site_data/schema/score-result.v1.json` (the six
+new optional credibility fields), because a test compares it with the API
+model. The presets, evidence and snapshot are left for the nightly export, so
+the live pages keep the old bands until it runs. The web code and tests pass
+on both the committed export and the fresh one.
+
+**Not done here.** The band statistics are still row-weighted over the whole
+class. `tests/test_band_gate.py` fails if a class ever becomes eligible while
+holding rows of both signs, which is when that must be revisited.

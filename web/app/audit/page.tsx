@@ -4,7 +4,7 @@ import { CiteBlock } from "@/components/CiteBlock";
 import OutOfSampleScatter from "@/components/OutOfSampleScatter";
 import { Benchmarks } from "@/components/audit/Benchmarks";
 import { SealedChecks } from "@/components/audit/SealedChecks";
-import { benchSources, gapPct, joinList, tierCards } from "@/lib/audit";
+import { benchSources, byClassTable, gapPct, joinList, tierCards } from "@/lib/audit";
 import { evidence, manifest, scorecardEntries, sealedBattery, tierOf, type Tier } from "@/lib/data";
 import { estimateIdentity } from "@/lib/identity";
 import { pageMeta } from "@/lib/meta";
@@ -26,6 +26,7 @@ export default function AuditPage() {
   const cards = tierCards(ev, sealed);
   const sources = benchSources(entries, sealed);
   const classes = Object.values(ev.out_of_sample_classes).sort((a, b) => a.mean_abs_error - b.mean_abs_error);
+  const byClass = byClassTable(ev.out_of_sample_classes);
   const bestClass = classes[0];
   const worstClass = classes[classes.length - 1];
   const oos = ev.out_of_sample;
@@ -107,24 +108,31 @@ export default function AuditPage() {
 
       <section id="by-class">
         <h2>By kind of policy</h2>
-        <p>The pre-registered average hides large differences by kind of policy.</p>
+        <p>
+          The pre-registered average hides large differences by kind of policy.
+          {byClass.ruleSentence ? ` ${byClass.ruleSentence}` : ""}
+        </p>
         <div className="tablescroll">
           <table className="sheet">
             <thead>
               <tr>
                 <th scope="col">Kind of policy</th>
                 <th scope="col">Cases</th>
+                {byClass.showDesignColumns ? <th scope="col">Designs</th> : null}
                 <th scope="col">Average gap</th>
                 <th scope="col">Within 15%</th>
+                {byClass.showDesignColumns ? <th scope="col">Range shown</th> : null}
               </tr>
             </thead>
             <tbody>
-              {classes.map((c) => (
+              {byClass.rows.map((c) => (
                 <tr key={c.label}>
-                  <td>{c.label[0].toUpperCase() + c.label.slice(1)}</td>
+                  <td>{c.label}</td>
                   <td>{c.n}</td>
+                  {byClass.showDesignColumns ? <td>{c.distinct_designs}</td> : null}
                   <td>{gapPct(c.mean_abs_error)}</td>
                   <td>{c.within_15pct}</td>
+                  {byClass.showDesignColumns ? <td>{c.range_shown}</td> : null}
                 </tr>
               ))}
             </tbody>

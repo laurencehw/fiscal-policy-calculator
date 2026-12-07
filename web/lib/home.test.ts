@@ -1,11 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { homeCandidates, homePair, homeRowLine, homeSectionText, STARTING_POINTS, tierPhrase, trustStrip, WORKED_POLICY_IDS, workedRows } from "./home";
+import { homeCandidateFor, homeCandidates, homePair, homeRowLine, homeSectionText, STARTING_POINTS, tierPhrase, trustStrip, WORKED_POLICY_IDS, workedRows } from "./home";
 import { DEFAULT_PAIR } from "./compare";
 import { money } from "./format";
 import { evidence, preset, presets, scorecardEntries, tierOf } from "./data";
 import { contactText, privacyText } from "./legal";
+import type { Credibility } from "./types";
 
 test("the homepage section names both figures and reads them from the export", () => {
   const text = homeSectionText();
@@ -81,7 +82,12 @@ test("the home compare never shows a fitted row or an unfitted reconstruction", 
     const cred = preset(c.id)!.conventional.credibility!;
     assert.notEqual(cred.own_row_tier, "fitted", c.id);
     assert.notEqual(cred.own_row_tier, "reconstruction", c.id);
-    assert.ok(cred.own_row_tier === "out_of_sample" || cred.n_tier1_rows > 0, c.id);
+    assert.ok(
+      cred.own_row_tier === "out_of_sample" ||
+        cred.n_tier1_rows > 0 ||
+        cred.no_band_reason_code === "too_few_designs",
+      c.id,
+    );
     assert.match(c.basis, /^pre-registered/);
   }
   assert.ok(!candidates.some((c) => c.id.startsWith("corporate-")));
@@ -109,5 +115,29 @@ test("each starting point opens a page that exists", () => {
     const path = start.href.split("?")[0];
     assert.ok(fs.existsSync(new URL(`../app${path}/page.tsx`, import.meta.url)), start.href);
     assert.match(start.question, /\?$/);
+  }
+});
+
+test("homeCandidateFor accepts a too_few_designs preset with no own row and rejects fitted, reconstruction and out-of-range ones", () => {
+  const withheld = homeCandidateFor("medicare-surcharge-2pp", "High-Earner Medicare Surcharge 2pp", {
+    own_row_tier: null,
+    n_tier1_rows: 0,
+    no_band_reason_code: "too_few_designs",
+    withheld_class: "agi_inclusive_surtax",
+  } as Credibility);
+  assert.deepEqual(withheld, {
+    id: "medicare-surcharge-2pp",
+    name: "High-Earner Medicare Surcharge 2pp",
+    basis: "pre-registered rows of the same kind, too few designs for a range",
+  });
+
+  for (const rejected of [
+    { own_row_tier: null, n_tier1_rows: 0, no_band_reason_code: "step_size_out_of_range" },
+    { own_row_tier: null, n_tier1_rows: 0, no_band_reason_code: "untested_sign" },
+    { own_row_tier: null, n_tier1_rows: 0, no_band_reason_code: "no_class_rows" },
+    { own_row_tier: "fitted", n_tier1_rows: 0, no_band_reason_code: "too_few_designs" },
+    { own_row_tier: "reconstruction", n_tier1_rows: 0, no_band_reason_code: "too_few_designs" },
+  ] as Credibility[]) {
+    assert.equal(homeCandidateFor("probe", "Probe", rejected), null);
   }
 });

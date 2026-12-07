@@ -3,7 +3,67 @@
 import type { Tier } from "./data";
 import { longDate } from "./share";
 import { FIGURE_TIERS, LEDGER_TIER_NAMES } from "./tiers";
-import type { Evidence, ScorecardEntry, SealedBattery } from "./types";
+import type { ClassEvidenceSummary, Evidence, ScorecardEntry, SealedBattery } from "./types";
+
+/** Minimum distinct reform designs of the same fiscal sign needed to show a class error range. */
+export const MIN_DISTINCT_DESIGNS = 3;
+
+export type ByClassRow = {
+  label: string;
+  n: number;
+  mean_abs_error: number;
+  within_15pct: number;
+  distinct_designs?: number;
+  range_shown?: string;
+};
+
+/** Format `band_shown_for` from the exported class summary for the /audit by-class table. */
+export function rangeShownLabel(signs: readonly string[] | undefined): string {
+  if (!signs || signs.length === 0) return "No";
+  const hasReducing = signs.includes("deficit_reducing");
+  const hasIncreasing = signs.includes("deficit_increasing");
+  if (hasReducing && hasIncreasing) return "Yes, for deficit-reducing and deficit-increasing reforms";
+  if (hasReducing) return "Yes, for deficit-reducing reforms";
+  if (hasIncreasing) return "Yes, for deficit-increasing reforms";
+  return "No";
+}
+
+/**
+ * Prepare the /audit by-class table rows and whether the design/range columns
+ * are present in the export. Older exports lack `distinct_designs`, so the
+ * table renders its original four columns without guessing.
+ */
+export function byClassTable(classes: Record<string, ClassEvidenceSummary>): {
+  showDesignColumns: boolean;
+  ruleSentence: string | null;
+  rows: ByClassRow[];
+} {
+  const sorted = Object.values(classes).sort((a, b) => a.mean_abs_error - b.mean_abs_error);
+  const showDesignColumns = sorted.length > 0 && sorted.every((c) => typeof c.distinct_designs === "number");
+  return {
+    showDesignColumns,
+    ruleSentence: showDesignColumns
+      ? `I show a class error range only when a kind of policy has at least ${MIN_DISTINCT_DESIGNS} distinct reform designs of the same fiscal sign in the pre-registered tier.`
+      : null,
+    rows: sorted.map((c) => ({
+      label: c.label[0].toUpperCase() + c.label.slice(1),
+      n: c.n,
+      mean_abs_error: c.mean_abs_error,
+      within_15pct: c.within_15pct,
+      ...(showDesignColumns
+        ? {
+            distinct_designs: c.distinct_designs,
+            range_shown:
+              (c.band_shown_for ?? []).length === 0 &&
+              (c.designs_deficit_reducing ?? 0) > 0 &&
+              (c.designs_deficit_increasing ?? 0) > 0
+                ? `No (${c.designs_deficit_reducing} deficit-reducing, ${c.designs_deficit_increasing} deficit-increasing)`
+                : rangeShownLabel(c.band_shown_for),
+          }
+        : {}),
+    })),
+  };
+}
 
 /** A gap in percent to one decimal, so 9 prints as 9.0 beside 10.5. */
 export function gapPct(value: number): string {

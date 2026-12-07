@@ -468,6 +468,12 @@ class ResultCredibilityModel(BaseModel):
     holdout_status: str
     limitations: list[str] = Field(default_factory=list)
     caption: str
+    band_eligible: bool = False
+    no_band_reason_code: str | None = None
+    withheld_class: str | None = None
+    withheld_class_label: str | None = None
+    withheld_class_rows: int = 0
+    withheld_class_designs: int = 0
 
 
 class ScorePolicyResponse(BaseModel):

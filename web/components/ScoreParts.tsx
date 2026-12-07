@@ -1,8 +1,9 @@
 // Pieces of a score page shared by Explore (static) and Tailor (live).
+import Link from "next/link";
 import { EstimateTag } from "@/components/EstimateTag";
 import { money } from "@/lib/format";
 import type { EstimateIdentity } from "@/lib/identity";
-import { checkedExtraNote, checkedSentence, hasOther, yearRows } from "@/lib/scoreparts";
+import { bandLine, checkedExtraNote, checkedSentence, hasOther, yearRows } from "@/lib/scoreparts";
 import type { Credibility, ScoreResult } from "@/lib/types";
 
 export function Checked({
@@ -18,6 +19,7 @@ export function Checked({
 }) {
   if (!cred) return null;
   const extra = checkedExtraNote(cred);
+  const band = bandLine(cred);
   return (
     <section className="checked" aria-label="Checked against">
       <span className="tag">Checked against</span>
@@ -26,13 +28,14 @@ export function Checked({
         {checkedSentence(cred, point, window)}
         {extra ? ` ${extra}` : ""}
       </p>
-      {cred.uncertainty_low !== null && cred.uncertainty_high !== null ? (
+      {band?.kind === "range" ? <p>{band.text}</p> : null}
+      {band?.kind === "withheld" ? (
         <p>
-          Typical error for this kind of policy: {money(cred.uncertainty_low)} to {money(cred.uncertainty_high)}
-          {cred.class_label ? `, from ${cred.n_tier1_rows} pre-registered ${cred.class_label} cases` : ""}.
+          {band.text} <Link href={band.href}>{band.linkText}</Link>.
         </p>
       ) : null}
-      <p className="note">{cred.caption}</p>
+      {/* The withheld sentence above already carries the caption's reason. */}
+      {band?.kind === "withheld" ? null : <p className="note">{cred.caption}</p>}
     </section>
   );
 }

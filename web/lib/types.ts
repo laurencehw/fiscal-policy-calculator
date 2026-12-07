@@ -37,6 +37,15 @@ export type Credibility = {
   own_row_window?: string | null;
   limitations: string[];
   caption: string;
+  /** True when the policy's class passes the band gate (3+ distinct designs of the same sign, in tested range). */
+  band_eligible?: boolean;
+  /** Machine-readable reason when no class band is shown. */
+  no_band_reason_code?: "no_class_rows" | "untested_sign" | "step_size_out_of_range" | "too_few_designs" | null;
+  /** Class slug when a band is withheld for a classified policy. */
+  withheld_class?: string | null;
+  withheld_class_label?: string | null;
+  withheld_class_rows?: number;
+  withheld_class_designs?: number;
 };
 
 export type ScoreResult = {
@@ -184,6 +193,15 @@ export type EvidenceSummary = {
   error_mass?: number;
 };
 
+/** One pre-registered policy class in the generated evidence report. */
+export type ClassEvidenceSummary = EvidenceSummary & {
+  label: string;
+  distinct_designs?: number;
+  designs_deficit_reducing?: number;
+  designs_deficit_increasing?: number;
+  band_shown_for?: ("deficit_reducing" | "deficit_increasing")[];
+};
+
 /** One pre-registered prediction beside the published score it is checked against. */
 export type OutOfSampleRow = {
   policy_id: string;
@@ -206,7 +224,7 @@ export type Evidence = {
     /** Rows that are tax cuts. */
     tax_cuts?: number;
   };
-  out_of_sample_classes: Record<string, EvidenceSummary & { label: string }>;
+  out_of_sample_classes: Record<string, ClassEvidenceSummary>;
   /** One point per pre-registered row: signed model and published ten-year totals, $B. */
   out_of_sample_rows: OutOfSampleRow[];
   calibrated: {

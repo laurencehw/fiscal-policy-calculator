@@ -244,6 +244,57 @@
         "caption": {
           "title": "Caption",
           "type": "string"
+        },
+        "band_eligible": {
+          "default": false,
+          "title": "Band Eligible",
+          "type": "boolean"
+        },
+        "no_band_reason_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "No Band Reason Code"
+        },
+        "withheld_class": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Withheld Class"
+        },
+        "withheld_class_label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Withheld Class Label"
+        },
+        "withheld_class_rows": {
+          "default": 0,
+          "title": "Withheld Class Rows",
+          "type": "integer"
+        },
+        "withheld_class_designs": {
+          "default": 0,
+          "title": "Withheld Class Designs",
+          "type": "integer"
         }
       },
       "required": [

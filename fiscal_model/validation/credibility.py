@@ -52,6 +52,7 @@ materialisation this module also uses. Nothing here recomputes the scorecard.
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from functools import lru_cache
 from typing import Any
@@ -62,6 +63,9 @@ from fiscal_model.validation.policy_classes import (
     classify_policy_object,
     no_tier1_class_reason,
 )
+
+#: Minimum distinct reform designs of the same fiscal sign needed for a class error band (planning/lanes/NICHE_C_band_gate.md).
+MIN_DISTINCT_DESIGNS = 3
 
 # Map preset categories from PRESET_POLICIES (`_preset_category`) to scorecard
 # categories from compute_scorecard. These no longer carry an accuracy claim —
@@ -186,6 +190,10 @@ class EmpiricalBand:
     #: these sizes and says nothing about one several times larger, or of the
     #: other sign: see :func:`outside_tested_range_reason`.
     tested_rate_changes: tuple[float, ...] = ()
+    #: Distinct reform designs among rows whose published score reduces (< 0)
+    #: or increases (> 0) the deficit. Used by :func:`band_decision`.
+    designs_deficit_reducing: int = 0
+    designs_deficit_increasing: int = 0
 
     @property
     def is_single_row(self) -> bool:
@@ -206,6 +214,40 @@ def _round1(value: float) -> float:
     return round(float(value), 1)
 
 
+def class_design_summary(rows: Iterable[tuple[str, float]]) -> dict[str, Any]:
+    """Count distinct reform designs by fiscal sign for one class's rows.
+
+    Each item in ``rows`` is ``(policy_id, official_10yr_billions)``.
+    Negative reduces the deficit; positive increases it. Returns the counts
+    and ``band_shown_for`` (signs meeting :data:`MIN_DISTINCT_DESIGNS`).
+    """
+    from fiscal_model.validation.current_evidence import reform_design
+
+    all_designs: set[str] = set()
+    reducing: set[str] = set()
+    increasing: set[str] = set()
+    for policy_id, official in rows:
+        design = reform_design(policy_id)
+        all_designs.add(design)
+        if official < 0:
+            reducing.add(design)
+        elif official > 0:
+            increasing.add(design)
+    n_reducing = len(reducing)
+    n_increasing = len(increasing)
+    band_shown_for: list[str] = []
+    if n_reducing >= MIN_DISTINCT_DESIGNS:
+        band_shown_for.append("deficit_reducing")
+    if n_increasing >= MIN_DISTINCT_DESIGNS:
+        band_shown_for.append("deficit_increasing")
+    return {
+        "distinct_designs": len(all_designs),
+        "designs_deficit_reducing": n_reducing,
+        "designs_deficit_increasing": n_increasing,
+        "band_shown_for": band_shown_for,
+    }
+
+
 @lru_cache(maxsize=1)
 def tier1_class_bands() -> dict[str, EmpiricalBand]:
     """The eight bands, materialised once per process from the live scorecard.
@@ -220,7 +262,7 @@ def tier1_class_bands() -> dict[str, EmpiricalBand]:
     from fiscal_model.validation.scorecard import GENERIC_CATEGORY
 
     summary = cached_default_scorecard()
-    buckets: dict[str, list[tuple[float, str]]] = {}
+    buckets: dict[str, list[tuple[float, str, float]]] = {}
     for entry in summary.entries:
         if entry.category != GENERIC_CATEGORY:
             continue
@@ -232,17 +274,24 @@ def tier1_class_bands() -> dict[str, EmpiricalBand]:
             # silently widened band.
             continue
         buckets.setdefault(slug, []).append(
-            (_round1(entry.abs_percent_difference), entry.policy_id)
+            (
+                _round1(entry.abs_percent_difference),
+                entry.policy_id,
+                float(entry.official_10yr_billions),
+            )
         )
 
     out: dict[str, EmpiricalBand] = {}
     for slug, rows in buckets.items():
         rows.sort()
-        errs = [err for err, _ in rows]
+        errs = [err for err, _, _ in rows]
         mid = len(errs) // 2
         median = errs[mid] if len(errs) % 2 else (errs[mid - 1] + errs[mid]) / 2
         mean = _round1(sum(errs) / len(errs))
         worst = _round1(errs[-1])
+        design_info = class_design_summary(
+            [(policy_id, official) for _, policy_id, official in rows]
+        )
         out[slug] = EmpiricalBand(
             policy_class=slug,
             class_label=POLICY_CLASS_LABELS[slug],
@@ -252,10 +301,12 @@ def tier1_class_bands() -> dict[str, EmpiricalBand]:
             max_abs_pct_error=worst,
             rows_inside_mean_band=sum(1 for err in errs if err <= mean),
             worst_policy_id=rows[-1][1],
-            policy_ids=tuple(policy_id for _, policy_id in rows),
+            policy_ids=tuple(policy_id for _, policy_id, _ in rows),
             tested_rate_changes=_tested_rate_changes(
-                [policy_id for _, policy_id in rows], KNOWN_SCORES
+                [policy_id for _, policy_id, _ in rows], KNOWN_SCORES
             ),
+            designs_deficit_reducing=design_info["designs_deficit_reducing"],
+            designs_deficit_increasing=design_info["designs_deficit_increasing"],
         )
     return out
 
@@ -317,6 +368,50 @@ def _points(rate: float) -> str:
     return f"{abs(rate) * 100:g}"
 
 
+@dataclass(frozen=True)
+class BandDecision:
+    """Outcome of the single class-band eligibility gate."""
+
+    band: EmpiricalBand | None
+    reason_code: str | None
+    reason: str
+    policy_class: str | None
+    class_label: str | None
+    class_rows: int
+    class_designs: int
+
+
+def _outside_tested_range(
+    policy: Any, band: EmpiricalBand | None = None
+) -> tuple[str, str] | None:
+    """Return ``(reason_code, reason)`` if ``policy`` is outside tested rate changes."""
+    if band is None:
+        band = band_for_policy_class(classify_policy_object(policy))
+    if band is None or not band.tested_rate_changes:
+        return None
+    rate = getattr(policy, "rate_change", None)
+    if not isinstance(rate, (int, float)) or isinstance(rate, bool) or not rate:
+        return None
+    same_sign = [t for t in band.tested_rate_changes if (t > 0) == (rate > 0)]
+    rows = f"the {band.n} pre-registered {band.class_label} rows"
+    if not same_sign:
+        direction = "cut" if rate < 0 else "increase"
+        tested = "increases" if rate < 0 else "cuts"
+        return (
+            "untested_sign",
+            f"{rows} are all rate {tested}; no row tests a rate {direction}, so "
+            "the class's error does not carry over to this one",
+        )
+    limit = max(abs(t) for t in same_sign)
+    if abs(rate) > limit + 1e-9:
+        return (
+            "step_size_out_of_range",
+            f"{rows} test changes of up to {_points(limit)} points; this one is "
+            f"{_points(rate)} points, outside the range their error describes",
+        )
+    return None
+
+
 def outside_tested_range_reason(policy: Any) -> str | None:
     """Why a policy's class band does not apply to it, or ``None`` if it does.
 
@@ -331,40 +426,109 @@ def outside_tested_range_reason(policy: Any) -> str | None:
     the rows of its own class that do too. No threshold is chosen here: the
     range is the rows' own.
     """
-    band = band_for_policy_class(classify_policy_object(policy))
-    if band is None or not band.tested_rate_changes:
-        return None
-    rate = getattr(policy, "rate_change", None)
-    if not isinstance(rate, (int, float)) or isinstance(rate, bool) or not rate:
-        return None
-    same_sign = [t for t in band.tested_rate_changes if (t > 0) == (rate > 0)]
-    rows = f"the {band.n} pre-registered {band.class_label} rows"
-    if not same_sign:
-        direction = "cut" if rate < 0 else "increase"
-        tested = "increases" if rate < 0 else "cuts"
-        return (
-            f"{rows} are all rate {tested}; no row tests a rate {direction}, so "
-            "the class's error does not carry over to this one"
+    result = _outside_tested_range(policy)
+    return None if result is None else result[1]
+
+
+def _design_count_for_sign(
+    band: EmpiricalBand, point_estimate: float | None
+) -> int:
+    if point_estimate is None or point_estimate == 0:
+        return max(band.designs_deficit_reducing, band.designs_deficit_increasing)
+    if point_estimate < 0:
+        return band.designs_deficit_reducing
+    return band.designs_deficit_increasing
+
+
+def band_decision(
+    policy: Any, point_estimate: float | None = None
+) -> BandDecision:
+    """Single gate deciding whether ``policy`` may show a class error band."""
+    slug = classify_policy_object(policy)
+    band = band_for_policy_class(slug)
+    if slug is None or band is None:
+        return BandDecision(
+            band=None,
+            reason_code="no_class_rows",
+            reason=no_tier1_class_reason(policy),
+            policy_class=None,
+            class_label=None,
+            class_rows=0,
+            class_designs=0,
         )
-    limit = max(abs(t) for t in same_sign)
-    if abs(rate) > limit + 1e-9:
-        return (
-            f"{rows} test changes of up to {_points(limit)} points; this one is "
-            f"{_points(rate)} points, outside the range their error describes"
+
+    design_count = _design_count_for_sign(band, point_estimate)
+
+    outside = _outside_tested_range(policy, band)
+    if outside is not None:
+        code, reason = outside
+        return BandDecision(
+            band=None,
+            reason_code=code,
+            reason=reason,
+            policy_class=band.policy_class,
+            class_label=band.class_label,
+            class_rows=band.n,
+            class_designs=design_count,
         )
-    return None
+
+    if point_estimate is not None and point_estimate != 0 and design_count == 0:
+        tested_verb = "reduce" if point_estimate > 0 else "increase"
+        reform_verb = "increases" if point_estimate > 0 else "reduces"
+        return BandDecision(
+            band=None,
+            reason_code="untested_sign",
+            reason=(
+                f"the {band.n} pre-registered {band.class_label} rows all "
+                f"{tested_verb} the deficit; no row tests a reform that "
+                f"{reform_verb} it, so the class's error does not carry over to "
+                "this one"
+            ),
+            policy_class=band.policy_class,
+            class_label=band.class_label,
+            class_rows=band.n,
+            class_designs=0,
+        )
+
+    if design_count < MIN_DISTINCT_DESIGNS:
+        design_word = (
+            "distinct reform design"
+            if design_count == 1
+            else "distinct reform designs"
+        )
+        return BandDecision(
+            band=None,
+            reason_code="too_few_designs",
+            reason=(
+                f"the {band.n} pre-registered {band.class_label} rows are "
+                f"{design_count} {design_word}, and I show a range only when a "
+                f"class has at least {MIN_DISTINCT_DESIGNS}"
+            ),
+            policy_class=band.policy_class,
+            class_label=band.class_label,
+            class_rows=band.n,
+            class_designs=design_count,
+        )
+
+    return BandDecision(
+        band=band,
+        reason_code=None,
+        reason="",
+        policy_class=band.policy_class,
+        class_label=band.class_label,
+        class_rows=band.n,
+        class_designs=design_count,
+    )
 
 
 def band_for_policy(policy: Any) -> EmpiricalBand | None:
     """The band for a live policy object, or ``None``.
 
-    ``None`` when the policy's class has no pre-registered row, and also when
-    the class has rows but this reform is outside the range they test
-    (:func:`outside_tested_range_reason`).
+    Applies the same gate as :func:`band_decision` without a point estimate
+    (checking class rows, tested rate range, and :data:`MIN_DISTINCT_DESIGNS`
+    against the larger design count).
     """
-    if outside_tested_range_reason(policy) is not None:
-        return None
-    return band_for_policy_class(classify_policy_object(policy))
+    return band_decision(policy, point_estimate=None).band
 
 
 def _signed_billions(value: float) -> str:
@@ -386,6 +550,7 @@ def format_band_caption(
     point_estimate: float | None = None,
     reason: str = "",
     outside_range: bool = False,
+    reason_code: str | None = None,
 ) -> str:
     """One or two sentences: what the band is, and what it is not.
 
@@ -396,7 +561,14 @@ def format_band_caption(
         base = "No error band"
         if reason:
             base += f": {reason}"
-        if outside_range:
+        if reason_code == "too_few_designs":
+            return (
+                base
+                + ". The 44 pre-registered rows are the only tier that "
+                "measures this model's accuracy, and this class has too few "
+                "distinct designs to support a range."
+            )
+        if outside_range or reason_code in ("untested_sign", "step_size_out_of_range"):
             return (
                 base
                 + ". The 44 pre-registered rows are the only tier that "
@@ -798,6 +970,12 @@ class ResultCredibility:
     holdout_status: str
     limitations: list[str]
     caption: str
+    band_eligible: bool = False
+    no_band_reason_code: str | None = None
+    withheld_class: str | None = None
+    withheld_class_label: str | None = None
+    withheld_class_rows: int = 0
+    withheld_class_designs: int = 0
 
 
 def _curated_limitations(policy_name: str | None) -> list[str] | None:
@@ -828,11 +1006,11 @@ def get_credibility_for_result(
     if policy is None and not policy_name:
         return None
 
-    band = band_for_policy(policy)
-    reason = ""
-    if band is None:
-        reason = outside_tested_range_reason(policy) or no_tier1_class_reason(policy)
-    outside_range = band is None and classify_policy_object(policy) is not None
+    decision = band_decision(policy, point_estimate)
+    band = decision.band
+    reason = decision.reason
+    reason_code = decision.reason_code
+    outside_range = reason_code in ("untested_sign", "step_size_out_of_range")
     category = category_for_result(policy_name=policy_name, policy=policy)
     own = own_row_for(policy_name)
 
@@ -841,6 +1019,12 @@ def get_credibility_for_result(
     if curated is not None:
         # A preset page prints its own reader-facing notes, not the ledger.
         limitations.extend(curated)
+    elif reason_code == "too_few_designs":
+        limitations.append(
+            "The pre-registered rows of this class repeat too few distinct "
+            "designs to describe the class, so accuracy on this reform has "
+            "not been measured."
+        )
     elif outside_range:
         limitations.append(
             "The pre-registered rows of this class test smaller "
@@ -856,7 +1040,7 @@ def get_credibility_for_result(
         for limitation in _category_entry_limitations(
             category,
             own_policy_id=None if own is None else own.policy_id,
-            policy_class=None if band is None else band.policy_class,
+            policy_class=decision.policy_class,
         ):
             if limitation not in limitations:
                 limitations.append(limitation)
@@ -866,6 +1050,8 @@ def get_credibility_for_result(
     else:
         inner = band.inner_dollars(point_estimate)
         outer = band.outer_dollars(point_estimate)
+
+    withheld = band is None and decision.policy_class is not None
 
     return ResultCredibility(
         category=category,
@@ -901,7 +1087,14 @@ def get_credibility_for_result(
             point_estimate=point_estimate,
             reason=reason,
             outside_range=outside_range,
+            reason_code=reason_code,
         ),
+        band_eligible=band is not None,
+        no_band_reason_code=reason_code,
+        withheld_class=decision.policy_class if withheld else None,
+        withheld_class_label=decision.class_label if withheld else None,
+        withheld_class_rows=decision.class_rows if withheld else 0,
+        withheld_class_designs=decision.class_designs if withheld else 0,
     )
 
 
@@ -913,17 +1106,21 @@ def credibility_to_dict(credibility: ResultCredibility | None) -> dict[str, Any]
 
 
 __all__ = [
+    "MIN_DISTINCT_DESIGNS",
     "POLICY_TYPE_TO_SCORECARD_CATEGORY",
     "POLICY_TYPE_TO_TIER1_CLASS",
     "PRESET_AREA_TO_SCORECARD_CATEGORY",
+    "BandDecision",
     "EmpiricalBand",
     "OwnRow",
     "ResultCredibility",
+    "band_decision",
     "band_for_bill_reading",
     "band_for_policy",
     "band_for_policy_class",
     "band_for_policy_type",
     "category_for_result",
+    "class_design_summary",
     "credibility_to_dict",
     "format_band_caption",
     "get_credibility_for_result",

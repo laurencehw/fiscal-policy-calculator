@@ -2,7 +2,7 @@
 // of the component so the sign conventions and the gap sentence can be tested.
 import { money, pct } from "./format";
 import { publishedWindow } from "./identity";
-import { tierSingular } from "./tiers";
+import { CLASS_BAND_HREF, tierSingular } from "./tiers";
 import type { Credibility, ScoreResult } from "./types";
 
 /**
@@ -130,5 +130,39 @@ export function checkedExtraNote(cred: Credibility): string {
   const tail = dash >= 0 ? raw.slice(dash + 1).trim() : "";
   if (!tail) return "";
   return tail[0].toUpperCase() + tail.slice(1);
+}
+
+export type BandLine =
+  | { kind: "range"; text: string }
+  | { kind: "withheld"; text: string; linkText: string; href: string }
+  | null;
+
+/**
+ * The error-range line in the Checked box: either the class error range when
+ * shown, or the withheld reason with a link to that class's rows on /audit.
+ * Returns null when no range is shown and no class was withheld (including
+ * exports predating withheld_class).
+ */
+export function bandLine(cred: Credibility): BandLine {
+  if (cred.uncertainty_low !== null && cred.uncertainty_high !== null) {
+    const source = cred.class_label ? `, from ${cred.n_tier1_rows} pre-registered ${cred.class_label} cases` : "";
+    return {
+      kind: "range",
+      text: `Typical error for this kind of policy: ${money(cred.uncertainty_low)} to ${money(cred.uncertainty_high)}${source}. This is how far the calculator has missed on similar policies, not a statistical interval.`,
+    };
+  }
+  if (cred.withheld_class && cred.no_band_reason) {
+    const raw = cred.no_band_reason.trim().replace(/\.+$/, "");
+    const rows = cred.withheld_class_rows ?? 0;
+    const label = cred.withheld_class_label ?? cred.withheld_class;
+    const rowWord = rows === 1 ? "row" : "rows";
+    return {
+      kind: "withheld",
+      text: `No error range: ${raw}.`,
+      linkText: `See the ${rows} ${label} ${rowWord}`,
+      href: CLASS_BAND_HREF,
+    };
+  }
+  return null;
 }
 

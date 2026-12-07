@@ -85,8 +85,13 @@ test("the default pair names two presets that exist", () => {
   for (const id of DEFAULT_PAIR) {
     const file = new URL(`../../site_data/presets/${id}.json`, import.meta.url);
     assert.ok(fs.existsSync(file), id);
-    // Both must read off the out-of-sample tier: their own pre-registered row, or the class band.
+    // Both must read off the pre-registered tier: own row, class band, or a class withheld only for too few designs.
     const cred = JSON.parse(fs.readFileSync(file, "utf8")).conventional.credibility;
-    assert.ok(cred.own_row_tier === "out_of_sample" || (cred.own_row_tier === null && cred.n_tier1_rows > 0), id);
+    assert.ok(
+      cred.own_row_tier === "out_of_sample" ||
+        (cred.own_row_tier === null &&
+          (cred.n_tier1_rows > 0 || cred.no_band_reason_code === "too_few_designs")),
+      id,
+    );
   }
 });

@@ -474,6 +474,9 @@ def test_credibility_for_a_generic_run_carries_the_class_band_and_no_row():
     credibility = get_credibility_for_result(point_estimate=-1000.0, policy=policy)
     assert credibility is not None
     assert credibility.policy_class == "ordinary_rate_change"
+    assert credibility.band_eligible is True
+    assert credibility.no_band_reason_code is None
+    assert credibility.withheld_class is None
     assert credibility.n_tier1_rows >= 1
     assert credibility.uncertainty_low < -1000.0 < credibility.uncertainty_high
     assert credibility.outer_low <= credibility.uncertainty_low
@@ -495,9 +498,16 @@ def _corporate(rate_change: float):
 
 
 def test_the_corporate_band_covers_the_size_its_rows_test_and_no_larger():
-    """The four corporate rows are each +1 point. A +7 point reform, or a cut,
-    is outside what they test and gets no band and a reason that says so."""
+    """The four corporate rows are each +1 point (one reform design).
+
+    +1pp is within the tested rate range but withheld by the 3-design gate;
+    +7pp is outside the tested step size; a cut is an untested sign. An
+    ordinary rate change (+1pp, 4 designs) keeps its band while +5pp and -1pp
+    are withheld for size and sign.
+    """
+    from fiscal_model.policies import PolicyType, TaxPolicy
     from fiscal_model.validation.credibility import (
+        band_decision,
         band_for_policy,
         outside_tested_range_reason,
     )
@@ -505,15 +515,32 @@ def test_the_corporate_band_covers_the_size_its_rows_test_and_no_larger():
     band = tier1_class_bands()["corporate"]
     assert band.tested_rate_changes == (0.01,)
 
-    assert band_for_policy(_corporate(0.01)) is band
     assert outside_tested_range_reason(_corporate(0.01)) is None
+    assert band_for_policy(_corporate(0.01)) is None
+    corp_1pp = band_decision(_corporate(0.01), -140.0)
+    assert corp_1pp.band is None
+    assert corp_1pp.reason_code == "too_few_designs"
+    assert corp_1pp.class_designs == 1
 
     assert band_for_policy(_corporate(0.07)) is None
     larger = outside_tested_range_reason(_corporate(0.07))
     assert "up to 1 points" in larger and "7 points" in larger
+    assert band_decision(_corporate(0.07), -950.0).reason_code == "step_size_out_of_range"
 
     assert band_for_policy(_corporate(-0.06)) is None
     assert "no row tests a rate cut" in outside_tested_range_reason(_corporate(-0.06))
+    assert band_decision(_corporate(-0.06), 800.0).reason_code == "untested_sign"
+
+    ordinary_band = tier1_class_bands()["ordinary_rate_change"]
+    ordinary_1pp = TaxPolicy(
+        name="probe",
+        description="probe",
+        policy_type=PolicyType.INCOME_TAX,
+        rate_change=0.01,
+        affected_income_threshold=0.0,
+    )
+    assert band_for_policy(ordinary_1pp) is ordinary_band
+    assert band_decision(ordinary_1pp, -1000.0).band is ordinary_band
 
 
 def test_the_tested_range_is_read_from_the_rows_not_chosen():

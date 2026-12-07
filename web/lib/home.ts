@@ -2,6 +2,7 @@ import { evidence, manifest, preset, presets, scorecardEntries, tierOf, type Tie
 import { DEFAULT_PAIR } from "./compare";
 import { money, shortLabel } from "./format";
 import { FIGURE_TIERS, RETIRED_TIER, benchHref } from "./tiers";
+import type { Credibility } from "./types";
 
 /**
  * Three pre-registered scorecard rows, not fitted reproductions.
@@ -89,18 +90,40 @@ export function homeSectionText(): string {
  */
 export type HomeCandidate = { id: string; name: string; basis: string };
 
+/**
+ * Whether one proposal is eligible for the home page's live compare: it has
+ * its own pre-registered row, or it has no own row and either carries a class
+ * error band or sits in a pre-registered class withheld only for too few
+ * distinct designs. Fitted rows, unfitted reconstructions, and reforms outside
+ * the tested range are left out (C1's rule, updated for the NICHE-C band gate).
+ */
+export function homeCandidateFor(
+  id: string,
+  name: string,
+  cred: Credibility | null | undefined,
+): HomeCandidate | null {
+  if (!cred) return null;
+  const own = cred.own_row_tier;
+  if (own === "out_of_sample") {
+    return { id, name: shortLabel(name), basis: "pre-registered, its own benchmark row" };
+  }
+  if (!own && cred.n_tier1_rows > 0) {
+    return { id, name: shortLabel(name), basis: `pre-registered, class band of ${cred.n_tier1_rows} rows` };
+  }
+  if (!own && cred.no_band_reason_code === "too_few_designs") {
+    return {
+      id,
+      name: shortLabel(name),
+      basis: "pre-registered rows of the same kind, too few designs for a range",
+    };
+  }
+  return null;
+}
+
 export function homeCandidates(): HomeCandidate[] {
   return presets().flatMap((info) => {
-    const cred = preset(info.id)?.conventional.credibility;
-    if (!cred) return [];
-    const own = cred.own_row_tier;
-    if (own === "out_of_sample") {
-      return [{ id: info.id, name: shortLabel(info.name), basis: "pre-registered, its own benchmark row" }];
-    }
-    if (!own && cred.n_tier1_rows > 0) {
-      return [{ id: info.id, name: shortLabel(info.name), basis: `pre-registered, class band of ${cred.n_tier1_rows} rows` }];
-    }
-    return [];
+    const candidate = homeCandidateFor(info.id, info.name, preset(info.id)?.conventional.credibility);
+    return candidate ? [candidate] : [];
   });
 }
 
@@ -124,7 +147,7 @@ export function trustStrip(): { count: number; text: string } {
  * (site review quick win 7). It says what the swap list is restricted to.
  */
 export const HOME_TIER_NOTE =
-  "Every proposal you can pick here is checked against published scores the calculator was not tuned to (its pre-registered tier). The first has a published score of its own, which sits beside the calculator's figure. The others have no published score of their own, so their card shows how far the calculator has missed on published scores of the same kind of policy instead. Nothing on either card agrees with a published score by construction.";
+  "Every proposal you can pick here is checked against published scores the calculator was not tuned to (its pre-registered tier). The first has a published score of its own, which sits beside the calculator's figure. The others have no published score of their own, so their card says how the calculator has done on pre-registered scores of the same kind of policy, or why I show no range for it. Nothing on either card agrees with a published score by construction.";
 
 export type StartingPoint = { question: string; href: string; answer: string };
 

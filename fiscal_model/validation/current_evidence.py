@@ -167,6 +167,10 @@ def build_payload(
             "within_15pct": block["within_15pct"],
             "within_25pct": block["within_25pct"],
             "error_mass": block["error_mass"],
+            "distinct_designs": block["distinct_designs"],
+            "designs_deficit_reducing": block["designs_deficit_reducing"],
+            "designs_deficit_increasing": block["designs_deficit_increasing"],
+            "band_shown_for": list(block["band_shown_for"]),
         }
         for slug, block in sorted(oos["classes"].items())
     }

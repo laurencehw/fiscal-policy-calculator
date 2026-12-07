@@ -85,6 +85,10 @@
   },
   "out_of_sample_classes": {
     "agi_inclusive_surtax": {
+      "band_shown_for": [],
+      "designs_deficit_increasing": 0,
+      "designs_deficit_reducing": 2,
+      "distinct_designs": 2,
       "error_mass": 21.8,
       "label": "AGI-inclusive surtax",
       "mean_abs_error": 5.5,
@@ -94,6 +98,12 @@
       "within_25pct": 4
     },
     "capital_gains": {
+      "band_shown_for": [
+        "deficit_reducing"
+      ],
+      "designs_deficit_increasing": 0,
+      "designs_deficit_reducing": 4,
+      "distinct_designs": 4,
       "error_mass": 98.6,
       "label": "capital gains",
       "mean_abs_error": 14.1,
@@ -103,6 +113,10 @@
       "within_25pct": 6
     },
     "corporate": {
+      "band_shown_for": [],
+      "designs_deficit_increasing": 0,
+      "designs_deficit_reducing": 1,
+      "distinct_designs": 1,
       "error_mass": 34.9,
       "label": "corporate",
       "mean_abs_error": 8.7,
@@ -112,6 +126,12 @@
       "within_25pct": 4
     },
     "discretionary_spending": {
+      "band_shown_for": [
+        "deficit_reducing"
+      ],
+      "designs_deficit_increasing": 0,
+      "designs_deficit_reducing": 5,
+      "distinct_designs": 5,
       "error_mass": 23.2,
       "label": "discretionary spending",
       "mean_abs_error": 4.6,
@@ -121,6 +141,10 @@
       "within_25pct": 5
     },
     "enacted_law_spending": {
+      "band_shown_for": [],
+      "designs_deficit_increasing": 2,
+      "designs_deficit_reducing": 1,
+      "distinct_designs": 3,
       "error_mass": 22.3,
       "label": "enacted-law spending",
       "mean_abs_error": 7.4,
@@ -130,6 +154,12 @@
       "within_25pct": 3
     },
     "ordinary_rate_change": {
+      "band_shown_for": [
+        "deficit_reducing"
+      ],
+      "designs_deficit_increasing": 0,
+      "designs_deficit_reducing": 4,
+      "distinct_designs": 4,
       "error_mass": 99.2,
       "label": "ordinary rate change",
       "mean_abs_error": 9.0,
@@ -139,6 +169,10 @@
       "within_25pct": 11
     },
     "payroll": {
+      "band_shown_for": [],
+      "designs_deficit_increasing": 0,
+      "designs_deficit_reducing": 2,
+      "distinct_designs": 2,
       "error_mass": 149.0,
       "label": "payroll",
       "mean_abs_error": 18.6,
@@ -148,6 +182,10 @@
       "within_25pct": 6
     },
     "tax_expenditure": {
+      "band_shown_for": [],
+      "designs_deficit_increasing": 0,
+      "designs_deficit_reducing": 1,
+      "distinct_designs": 1,
       "error_mass": 14.1,
       "label": "tax expenditure",
       "mean_abs_error": 7.1,

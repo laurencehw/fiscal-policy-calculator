@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { checkedExtraNote, checkedSentence, displayedGapPct, hasOther, whoPaysReconciliation, yearRows } from "./scoreparts";
+import { bandLine, checkedExtraNote, checkedSentence, displayedGapPct, hasOther, whoPaysReconciliation, yearRows } from "./scoreparts";
 import type { Credibility, PresetFile } from "./types";
 
 const corp = JSON.parse(readFileSync(new URL("../../site_data/presets/corporate-28pct.json", import.meta.url), "utf8")) as PresetFile;
@@ -80,4 +80,58 @@ test("the Who pays note names both first-year figures", () => {
   assert.match(text, /\+\$98\.6B before the behavioral response/);
   assert.match(text, /\+\$73\.4B after it/);
   assert.match(text, /totals \+\$64\.0B/);
+});
+
+test("bandLine renders the range qualifier, withheld reason with link, or null", () => {
+  const withBand = bandLine({
+    uncertainty_low: -252.3,
+    uncertainty_high: -210.6,
+    n_tier1_rows: 11,
+    class_label: "ordinary rate change",
+    no_band_reason: "",
+  } as Credibility);
+  assert.ok(withBand && withBand.kind === "range");
+  assert.match(withBand.text, /^Typical error for this kind of policy: -\$252\.3B to -\$210\.6B, from 11 pre-registered ordinary rate change cases\./);
+  assert.match(withBand.text, /This is how far the calculator has missed on similar policies, not a statistical interval\.$/);
+  assert.doesNotMatch(withBand.text, /confidence|margin of error/i);
+
+  const withheld = bandLine({
+    uncertainty_low: null,
+    uncertainty_high: null,
+    n_tier1_rows: 0,
+    class_label: null,
+    no_band_reason: "the 4 pre-registered AGI-inclusive surtax rows are 2 distinct reform designs, and I show a range only when a class has at least 3",
+    no_band_reason_code: "too_few_designs",
+    withheld_class: "agi_inclusive_surtax",
+    withheld_class_label: "AGI-inclusive surtax",
+    withheld_class_rows: 4,
+    withheld_class_designs: 2,
+  } as Credibility);
+  assert.deepEqual(withheld, {
+    kind: "withheld",
+    text: "No error range: the 4 pre-registered AGI-inclusive surtax rows are 2 distinct reform designs, and I show a range only when a class has at least 3.",
+    linkText: "See the 4 AGI-inclusive surtax rows",
+    href: "/audit#by-class",
+  });
+
+  const noClass = bandLine({
+    uncertainty_low: null,
+    uncertainty_high: null,
+    n_tier1_rows: 0,
+    class_label: null,
+    no_band_reason: "no pre-registered row scores a tariff",
+    no_band_reason_code: "no_class_rows",
+    withheld_class: null,
+  } as Credibility);
+  assert.equal(noClass, null);
+
+  // Older exports lack withheld_class altogether: bandLine stays null.
+  const legacyNoBand = bandLine({
+    uncertainty_low: null,
+    uncertainty_high: null,
+    n_tier1_rows: 0,
+    class_label: null,
+    no_band_reason: "no pre-registered row scores an estate-tax reform",
+  } as Credibility);
+  assert.equal(legacyNoBand, null);
 });
