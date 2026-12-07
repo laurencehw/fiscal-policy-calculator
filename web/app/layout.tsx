@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Libre_Franklin, Newsreader } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
 import { SiteChrome } from "@/components/SiteChrome";
 import { SITE_DESCRIPTION, siteUrl } from "@/lib/site";
 import "./globals.css";
@@ -33,8 +32,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <SiteChrome>{children}</SiteChrome>
-        {/* The analytics script is served only by Vercel; off Vercel (CI, local) it would 404. */}
-        {process.env.VERCEL ? <Analytics /> : null}
       </body>
     </html>
   );

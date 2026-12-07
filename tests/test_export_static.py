@@ -169,12 +169,140 @@ def test_the_tracker_export_matches_the_nightly_database(exported: Path):
     assert index["bills"] == len(index["rows"]) == bills
     assert index["with_cbo_estimate"] == with_cbo
     assert index["last_update"] == (last[0] if last else None)
+    assert "with_auto_score" not in index
+    assert not any(k.startswith("auto") for k in index)
+    assert all(not any(k.startswith("auto") for k in r) for r in index["rows"])
     has_estimate = {
         r["id"]
         for r in index["rows"]
-        if r["cbo_ten_year_billions"] is not None or r["auto_ten_year_billions"] is not None
+        if r["cbo_ten_year_billions"] is not None
     }
     assert set(scored) == has_estimate
+    assert all("auto" not in entry for entry in scored.values())
+
+
+def test_tracker_payloads_ignores_auto_scores_table(tmp_path: Path):
+    import sqlite3
+
+    db_path = tmp_path / "bills.db"
+    conn = sqlite3.connect(db_path)
+    try:
+        conn.executescript(
+            """
+            CREATE TABLE bills (
+                bill_id TEXT PRIMARY KEY,
+                congress INTEGER,
+                chamber TEXT,
+                number TEXT,
+                bill_type TEXT,
+                title TEXT,
+                sponsor TEXT,
+                introduced_date TEXT,
+                latest_action TEXT,
+                latest_action_date TEXT,
+                status TEXT,
+                crs_subjects TEXT,
+                summary TEXT,
+                url TEXT,
+                has_cbo_score INTEGER DEFAULT 0,
+                last_fetched TEXT
+            );
+            CREATE TABLE cbo_estimates (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                bill_id TEXT,
+                estimate_date TEXT,
+                ten_year_cost_billions REAL,
+                annual_costs TEXT,
+                budget_function TEXT,
+                dynamic_estimate REAL,
+                pdf_url TEXT,
+                cbo_url TEXT
+            );
+            CREATE TABLE auto_scores (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                bill_id TEXT,
+                scored_at TEXT,
+                ten_year_cost_billions REAL,
+                annual_effects TEXT,
+                static_cost REAL,
+                behavioral_offset REAL,
+                confidence TEXT,
+                policies_json TEXT
+            );
+            CREATE TABLE pipeline_state (
+                key TEXT PRIMARY KEY,
+                value TEXT
+            );
+            """
+        )
+        conn.executemany(
+            """
+            INSERT INTO bills (
+                bill_id, congress, chamber, number, bill_type, title, sponsor,
+                introduced_date, latest_action, latest_action_date, status,
+                crs_subjects, summary, url, has_cbo_score, last_fetched
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            [
+                (
+                    "hr-10-119", 119, "house", "10", "hr", "CBO Scored Act", "Rep. A",
+                    "2025-03-01", "Reported", "2025-04-01", "committee",
+                    '["Taxation"]', "A bill with a CBO estimate.", "", 1, "2026-12-06T06:00:00Z",
+                ),
+                (
+                    "hr-20-119", 119, "house", "20", "hr", "Auto Only Act", "Rep. B",
+                    "2025-02-01", "Introduced", "2025-02-01", "introduced",
+                    '["Taxation"]', "A bill with only an auto score.", "", 0, "2026-12-06T06:00:00Z",
+                ),
+                (
+                    "s-30-119", 119, "senate", "30", "s", "Unscored Act", "Sen. C",
+                    "2025-01-01", "Introduced", "2025-01-01", "introduced",
+                    "[]", "A bill with neither score.", "", 0, "2026-12-06T06:00:00Z",
+                ),
+            ],
+        )
+        conn.execute(
+            """
+            INSERT INTO cbo_estimates (
+                bill_id, estimate_date, ten_year_cost_billions, annual_costs,
+                budget_function, dynamic_estimate, pdf_url, cbo_url
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                "hr-10-119", "2025-05-01", 12.5, "[1.0, 1.5]",
+                "Revenue", None, "", "https://www.cbo.gov/publication/99999",
+            ),
+        )
+        conn.execute(
+            """
+            INSERT INTO auto_scores (
+                bill_id, scored_at, ten_year_cost_billions, annual_effects,
+                static_cost, behavioral_offset, confidence, policies_json
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                "hr-20-119", "2025-05-02", -50.0, "[-5.0]",
+                -55.0, 5.0, "high", '[{"policy_type": "income_tax"}]',
+            ),
+        )
+        conn.execute(
+            "INSERT INTO pipeline_state (key, value) VALUES ('last_update', '2026-12-06T06:00:00Z')"
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    index, scored = export_static.tracker_payloads(db_path)
+    assert index["bills"] == 3
+    assert len(index["rows"]) == 3
+    assert index["with_cbo_estimate"] == 1
+    assert "with_auto_score" not in index
+    assert not any(k.startswith("auto") for k in index)
+    assert all(not any(k.startswith("auto") for k in row) for row in index["rows"])
+    assert set(scored) == {"hr-10-119"}
+    assert "auto" not in scored["hr-10-119"]
+    assert set(scored["hr-10-119"]) == {"summary", "subjects", "cbo"}
+    assert scored["hr-10-119"]["cbo"]["ten_year_billions"] == 12.5
 
 
 def test_the_evidence_export_is_the_generated_report(exported: Path):

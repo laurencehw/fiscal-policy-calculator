@@ -7,7 +7,7 @@ on:
 
 # Queue a manual dispatch behind the scheduled run (and vice versa) instead of
 # letting two jobs generate bills.db and race on the same push. Do not cancel
-# an in-flight run: it has already spent congress.gov / Anthropic quota.
+# an in-flight run: it has already spent congress.gov quota.
 concurrency:
   group: ${{ github.workflow }}
   cancel-in-progress: false
@@ -45,8 +45,7 @@ jobs:
       - name: Run bill tracker update
         env:
           CONGRESS_API_KEY: ${{ secrets.CONGRESS_API_KEY }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: python scripts/update_bills.py --verbose --cbo-fallback-file bill_tracker/cbo_manual_scores.json
+        run: python scripts/update_bills.py --verbose --skip-scoring --cbo-fallback-file bill_tracker/cbo_manual_scores.json
 
       - name: Refresh the static export the new site reads
         env:

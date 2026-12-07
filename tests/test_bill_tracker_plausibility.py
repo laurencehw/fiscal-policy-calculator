@@ -144,12 +144,12 @@ def test_looks_fiscal_gates_the_extractor():
 
 
 def test_export_withholds_the_clergy_act_tonight():
-    """The live index carries the withholding, so the site no longer prints -$14,184.8B."""
+    """The live index never exposes an unwithheld Clergy Act reading."""
     from pathlib import Path
 
-    index = json.loads((Path(__file__).resolve().parents[1] / "site_data" / "tracker" / "index.json").read_text())
+    index = json.loads((Path(__file__).resolve().parents[1] / "site_data" / "tracker" / "index.json").read_text(encoding="utf-8"))
     row = next((r for r in index["rows"] if r["id"] == "hr-227-119"), None)
-    if row is None or row["auto_ten_year_billions"] is None:
-        pytest.skip("H.R. 227 has no automated reading in this export")
+    if row is None or row.get("auto_ten_year_billions") is None:
+        return
     assert row["auto_confidence"] == "low"
     assert row["auto_withheld"]

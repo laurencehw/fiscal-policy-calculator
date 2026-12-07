@@ -29,7 +29,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/social-security", label: "Social Security", blurb: "Pick reforms from SSA's actuaries and see how far they go toward 75-year solvency." },
       { href: "/states", label: "States", blurb: "Federal and state income tax together in the ten largest states." },
       { href: "/generations", label: "Generations", blurb: "Long-run effects of capital taxes and Social Security, and who carries them by age." },
-      { href: "/tracker", label: "Bill tracker", blurb: "Bills in Congress with a ten-year budget estimate, updated nightly." },
+      { href: "/tracker", label: "Bill tracker", blurb: "Bills in Congress with a CBO ten-year cost estimate, updated nightly." },
     ],
   },
   {

@@ -210,17 +210,12 @@ export type TrackerRow = {
   status: string;
   url: string | null;
   cbo_ten_year_billions: number | null;
-  auto_ten_year_billions: number | null;
-  auto_confidence: string | null;
-  /** Why a plausibility check withheld the automated figure; absent when none did. */
-  auto_withheld?: string[];
 };
 
 export type TrackerIndex = {
   last_update: string | null;
   bills: number;
   with_cbo_estimate: number;
-  with_auto_score: number;
   sign_convention: string;
   rows: TrackerRow[];
 };

@@ -11,8 +11,8 @@ const PERMISSIONS_POLICY = [
 ].join(", ");
 
 // The site's content security policy. Everything is same-origin: the engine and Ask are
-// reached through this site's own /api routes, and Vercel Analytics serves its script and
-// beacon from /_vercel/insights. 'unsafe-inline' stays on script-src because Next's bootstrap
+// reached through this site's own /api routes, and the pages load no analytics script.
+// 'unsafe-inline' stays on script-src because Next's bootstrap
 // and the theme script are inline and a static header cannot carry per-request nonces; the
 // policy still blocks scripts, frames, plugins and form posts from any other origin, and
 // pins <base>. vercel.live is Vercel's preview-deployment toolbar. Next's dev server needs eval.

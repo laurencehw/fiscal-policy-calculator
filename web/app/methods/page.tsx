@@ -243,9 +243,6 @@ export default function Methods() {
             rest). Most are tuned to reproduce published scores, so agreement there reflects reconstruction
             rather than independent confirmation.
           </li>
-          <li>
-            <b>Exploratory:</b> the bill tracker&apos;s reading of bill text. I would treat it as a first pass.
-          </li>
         </ul>
         <p>
           The full methods, every figure the model is checked against and its source, and the code are in the{" "}
