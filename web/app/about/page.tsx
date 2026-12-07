@@ -43,7 +43,7 @@ export default function About() {
         <h2>Who made it</h2>
         <p>
           <a href={AUTHOR_URL}>Laurence Wilse-Samson</a>, an economist (PhD, Columbia) who teaches at NYU&apos;s Wagner
-          School. This is a personal research project. The views and modelling choices are my own and do not represent
+          School. This is a personal research project. The views and modeling choices are my own and do not represent
           any employer.
         </p>
       </section>
@@ -62,7 +62,7 @@ export default function About() {
       </section>
 
       <section>
-        <h2>Contact and licence</h2>
+        <h2>Contact and license</h2>
         <p>
           Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Source code on{" "}
           <a href={REPO_URL}>GitHub</a>.

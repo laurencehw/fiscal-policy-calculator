@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanLabel, direction, dollars, money, plainDescription, shortLabel } from "./format";
+import { cleanLabel, direction, dollars, money, plainDescription, presetDisplayName, shortLabel } from "./format";
 
 test("money carries a sign and one decimal", () => {
   assert.equal(money(4581.937589), "+$4,581.9B");
@@ -20,6 +20,28 @@ test("labels lose the emoji and the Markdown escapes", () => {
   assert.equal(shortLabel("🏛️ TCJA Full Extension (CBO: $4.6T)"), "TCJA Full Extension");
   assert.equal(cleanLabel("Repeal the \\$10K SALT cap"), "Repeal the $10K SALT cap");
   assert.equal(shortLabel("📋 Repeal SALT Cap"), "Repeal SALT Cap");
+});
+
+test("presetDisplayName prefers display_name and falls back to shortLabel", () => {
+  assert.equal(
+    presetDisplayName({
+      name: "🏢 Biden Corporate 28% (Treasury: -$1.35T)",
+      display_name: "Biden Corporate 28%",
+    }),
+    "Biden Corporate 28%",
+  );
+  assert.equal(
+    presetDisplayName({ name: "🏢 Biden Corporate 28% (Treasury: -$1.35T)" }),
+    "Biden Corporate 28%",
+  );
+  assert.equal(
+    presetDisplayName({ name: "🌱 Carbon Tax \\$50/ton (-$1.7T)", display_name: "" }),
+    "Carbon Tax $50/ton",
+  );
+  assert.equal(
+    presetDisplayName({ name: "🏛️ TCJA Full Extension (CBO: $4.6T)", display_name: null }),
+    "TCJA Full Extension",
+  );
 });
 
 test("dollars rounds to whole dollars with a sign", () => {

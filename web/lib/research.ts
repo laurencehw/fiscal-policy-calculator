@@ -5,6 +5,8 @@
 // figures" are simply the newest snapshot and a researcher who saved an old
 // link can always get the same numbers back.
 
+import { presetDisplayName } from "./format";
+
 export const API_VERSION = "v1";
 export const API_BASE = `/api/${API_VERSION}`;
 
@@ -56,6 +58,7 @@ type Num = number | null;
 export type SnapshotPreset = {
   id: string;
   name: string;
+  display_name?: string;
   law_status: string | null;
   published: { billions: Num; source: string | null; date: string | null; is_published_score: boolean | null };
   conventional: {
@@ -160,6 +163,7 @@ export function presetSummaries(snapshot: Snapshot, site: string) {
   return snapshot.presets.map((item) => ({
     id: item.id,
     name: plainName(item.name),
+    display_name: presetDisplayName(item),
     law_status: item.law_status,
     budget_window: item.conventional.budget_window,
     baseline_vintage: item.conventional.baseline_vintage,

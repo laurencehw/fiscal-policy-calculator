@@ -20,10 +20,10 @@ export type YearRow = {
   revenue: number;
   /**
    * The behavioral response, revenue convention: what taxpayers' responses
-   * take off (or add to) the static revenue. ``-(revenue + behavioural)`` is the
+   * take off (or add to) the static revenue. ``-(revenue + behavioral)`` is the
    * conventional deficit for a tax policy.
    */
-  behavioural: number;
+  behavioral: number;
   /**
    * Whatever the conventional deficit holds beyond the revenue columns, deficit
    * convention: outlays for a spending policy, or a module that reports only its
@@ -41,12 +41,12 @@ export function yearRows(c: ScoreResult, d: ScoreResult): YearRow[] {
     const dyn = d.year_by_year[i];
     // The engine books the offset with the sign of the static effect it erodes,
     // so in revenue terms the response is its negative.
-    const behavioural = -row.behavioral_offset;
-    const other = row.final_effect + row.revenue_effect + behavioural;
+    const behavioral = -row.behavioral_offset;
+    const other = row.final_effect + row.revenue_effect + behavioral;
     return {
       year: row.year,
       revenue: row.revenue_effect,
-      behavioural,
+      behavioral,
       other: Math.abs(other) < 1e-6 ? 0 : other,
       conventional: row.final_effect,
       macro: -(dyn?.dynamic_feedback ?? 0),
@@ -69,7 +69,7 @@ export function hasOther(rows: YearRow[]): boolean {
  */
 export function whoPaysReconciliation(row: YearRow | undefined, tableYear: number, tableTotal: number): string {
   if (!row) return "";
-  const after = row.revenue + row.behavioural;
+  const after = row.revenue + row.behavioral;
   return (
     `The headline score comes from the revenue engine: for FY${row.year} its revenue effect is ${money(row.revenue)} before ` +
     `the behavioral response and ${money(after)} after it (revenue terms; positive is more revenue). This table ` +

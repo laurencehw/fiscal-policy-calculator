@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CATEGORY_LABEL, CHANGES_DAYS, byDate, changeReason, collapseSameDay, changeSentence, isNegligibleEstimate, recentChanges } from "@/lib/changes";
 import { changes, manifest, presets } from "@/lib/data";
-import { shortLabel } from "@/lib/format";
+import { presetDisplayName, shortLabel } from "@/lib/format";
 import { longDate } from "@/lib/share";
 import { pageMeta } from "@/lib/meta";
 
@@ -22,7 +22,7 @@ export default function ChangesPage() {
   const negligible = recent.filter(isNegligibleEstimate).length;
   const groups = byDate(collapseSameDay(recent.filter((item) => !isNegligibleEstimate(item))));
   // A preset renamed since the change is listed under its current name, with the old one beside it.
-  const currentName = new Map(presets().map((info) => [info.id, shortLabel(info.name)]));
+  const currentName = new Map(presets().map((info) => [info.id, presetDisplayName(info)]));
   const scoresDate = manifest().scores_date;
   const threshold = `${(file.threshold * 100).toFixed(1)}%`;
   return (

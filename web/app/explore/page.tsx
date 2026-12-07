@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ExploreList } from "@/components/ExploreList";
 import { manifest, preset, presetsByArea } from "@/lib/data";
 import type { ExploreRow } from "@/lib/explore";
-import { shortLabel } from "@/lib/format";
+import { presetDisplayName } from "@/lib/format";
 import { estimateIdentity } from "@/lib/identity";
 import { currentLawFigure } from "@/lib/lawStatus";
 import { pageMeta } from "@/lib/meta";
@@ -19,7 +19,7 @@ export default function Explore() {
   const rows: ExploreRow[] = presetsByArea().flatMap((group) =>
     group.presets.map((info) => ({
       id: info.id,
-      name: shortLabel(info.name),
+      name: presetDisplayName(info),
       area: group.area,
       conventional: preset(info.id)?.conventional.ten_year_deficit_impact ?? null,
       published: info.cbo_score !== null && info.cbo_published ? info.cbo_score : null,

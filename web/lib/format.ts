@@ -51,6 +51,12 @@ export function shortLabel(label: string): string {
   return cleanLabel(label).replace(/\s*\([^)]*\$[^)]*\)\s*$/, "").trim();
 }
 
+/** Clean preset name, preferring the exported display_name when present. */
+export function presetDisplayName(preset: { name: string; display_name?: string | null }): string {
+  const clean = preset.display_name?.trim();
+  return clean ? clean : shortLabel(preset.name);
+}
+
 /** Whole dollars with a sign, for per-return amounts: "+$28,273", "-$1,274", "$0". */
 export function dollars(value: number): string {
   const rounded = Math.round(value);

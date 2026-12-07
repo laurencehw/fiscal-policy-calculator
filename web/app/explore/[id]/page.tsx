@@ -10,7 +10,7 @@ import { ResultSections } from "@/components/ResultSections";
 import { EstimateTag } from "@/components/EstimateTag";
 import { Checked, YearTable } from "@/components/ScoreParts";
 import { yearRows } from "@/lib/scoreparts";
-import { direction, money, plainDescription, shortLabel } from "@/lib/format";
+import { direction, money, plainDescription, presetDisplayName, shortLabel } from "@/lib/format";
 import { adjustable, tailorHref } from "@/lib/adjust";
 import { againstPre2025Law, estimateIdentity, identityLine, type EstimateIdentity } from "@/lib/identity";
 import { baselineEyebrow } from "@/lib/lawStatus";
@@ -38,8 +38,9 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const info = presets().find((row) => row.id === id);
   const lawNow = currentLawFigure(info?.status, (other) => preset(other)?.conventional.ten_year_deficit_impact ?? null);
   const against = info?.status?.pre_2025_law ? " against pre-2025 law" : "";
+  const name = info ? presetDisplayName(info) : shortLabel(c.policy_name);
   const meta = pageMeta({
-    title: shortLabel(c.policy_name),
+    title: name,
     description: `${money(c.ten_year_deficit_impact)} over ${c.budget_window}${against}: ${direction(c.ten_year_deficit_impact)}. ${plainDescription(c.policy_description)}`.slice(0, 199),
     path: `/explore/${id}`,
   });
@@ -54,7 +55,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   });
   // This page's own card (./opengraph-image.tsx). Named here because a page's
   // explicit images would otherwise replace the file-based one.
-  const card = { url: `/explore/${id}/opengraph-image`, width: 1200, height: 630, alt: `${shortLabel(c.policy_name)}: ten-year deficit effect` };
+  const card = { url: `/explore/${id}/opengraph-image`, width: 1200, height: 630, alt: `${name}: ten-year deficit effect` };
   return {
     ...meta,
     openGraph: { ...meta.openGraph, description: opener, images: [card] },
@@ -68,12 +69,13 @@ export default async function PresetPage({ params }: { params: Promise<{ id: str
   if (!file) notFound();
   const c = file.conventional;
   const d = file.dynamic;
-  const name = shortLabel(c.policy_name);
+  const index = presets();
+  const info = index.find((row) => row.id === id);
+  const name = info ? presetDisplayName(info) : shortLabel(c.policy_name);
   const headline = c.ten_year_deficit_impact;
   const dyn = d.dynamic_adjusted_impact;
   const v = views(id);
   const strip = houseStrip(id);
-  const info = presets().find((row) => row.id === id);
   const scoresDate = versionRef(manifest().scores_date, manifest().scores_fingerprint);
   const status = info?.status ?? null;
   // A score that answers the pre-2025 question never carries the current baseline's name.
@@ -83,7 +85,12 @@ export default async function PresetPage({ params }: { params: Promise<{ id: str
   const cite = citation({ title: name, identity: modelIdentity, path: `/explore/${id}`, scoresDate, site: siteUrl() });
   const lawNow = currentLawFigure(status, (other) => preset(other)?.conventional.ten_year_deficit_impact ?? null);
   const sameAs = status?.current_law?.same_as ?? null;
-  const sameAsName = sameAs ? shortLabel(preset(sameAs)?.conventional.policy_name ?? sameAs) : null;
+  const sameAsInfo = sameAs ? index.find((row) => row.id === sameAs) : null;
+  const sameAsName = sameAs
+    ? sameAsInfo
+      ? presetDisplayName(sameAsInfo)
+      : shortLabel(preset(sameAs)?.conventional.policy_name ?? sameAs)
+    : null;
   const buildRow = buildCatalog().find((row) => row.build_id === id);
   const packageNote = buildPriceNote(
     buildRow,

@@ -1,7 +1,7 @@
 // What a proposal's share card shows (site review quick win 8): the figure the
 // page leads with, what it measures, and the published score beside it. Kept
 // out of the image route so the choices can be tested.
-import { direction, money, shortLabel } from "./format";
+import { direction, money, presetDisplayName } from "./format";
 import type { LawStatus, PresetInfo, ScoreResult } from "./types";
 
 export type OgCard = {
@@ -22,14 +22,18 @@ const tone = (value: number): OgCard["tone"] => (value > 0 ? "adds" : value < 0 
 
 export function ogCard(
   c: ScoreResult,
-  info: Pick<PresetInfo, "cbo_score" | "cbo_source" | "cbo_published"> & { status?: LawStatus | null },
+  info: Pick<PresetInfo, "cbo_score" | "cbo_source" | "cbo_published"> & {
+    name?: string;
+    display_name?: string | null;
+    status?: LawStatus | null;
+  },
   currentLaw: number | null,
   /** The yearly path behind ``currentLaw`` (the preset it equals); empty draws no bars. */
   currentLawBars: number[] = [],
 ): OgCard {
   const headline = c.ten_year_deficit_impact;
   const bars = c.year_by_year.map((row) => row.final_effect);
-  const name = shortLabel(c.policy_name);
+  const name = presetDisplayName({ name: info.name ?? c.policy_name, display_name: info.display_name });
   const status = info.status;
   const answer = status?.pre_2025_law ? status.current_law : null;
   if (answer && (answer.kind === "already_law" || currentLaw !== null)) {

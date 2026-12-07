@@ -58,13 +58,13 @@ export default function Methods() {
           <div className="stage">
             <span className="q">1. Static</span>
             <p>
-              The first step is the direct change in revenue, holding behaviour fixed. For a rate change, this is the
+              The first step is the direct change in revenue, holding behavior fixed. For a rate change, this is the
               change in rate times the income above the threshold times the number of filers it reaches; only income
               above the threshold counts.
             </p>
           </div>
           <div className="stage">
-            <span className="q">2. Behaviour</span>
+            <span className="q">2. Behavior</span>
             <p>
               People respond to a tax change by earning, reporting or timing income differently. For an income tax rate
               change the offset is the elasticity of taxable income (0.25) times a weight that depends on where the
@@ -102,7 +102,7 @@ export default function Methods() {
               Penn Wharton
               finds the opposite: in its model the extra revenue pays down debt, which draws private capital back in
               and raises output. This calculator nets out interest but has no channel from lower debt to more
-              capital, so it cannot reproduce that sign. There is no labour-supply channel for any policy.
+              capital, so it cannot reproduce that sign. There is no labor-supply channel for any policy.
             </p>
           </div>
         </div>
@@ -128,7 +128,7 @@ export default function Methods() {
               <tr><td>Demand effect kept each year</td><td>65%</td><td>FRB/US calibration (monetary offset)</td></tr>
               <tr><td>Crowding out</td><td>15% of the cumulative deficit</td><td>Literature estimate</td></tr>
               <tr><td>Revenue from extra output</td><td>25 cents per dollar</td><td>CBO</td></tr>
-              <tr><td>Labour and capital shares</td><td>0.65 and 0.35</td><td>BLS</td></tr>
+              <tr><td>Labor and capital shares</td><td>0.65 and 0.35</td><td>BLS</td></tr>
               <tr><td>Tariff income and payroll offset</td><td>0.244 in 2025 falling to 0.241 in 2035</td><td>JCT, via CBO&apos;s tariff model</td></tr>
               <tr><td>Corporate capital, with feedback</td><td>Capital share 0.35, depreciation 5%, capital/output 3.0; C-corporation share of capital read back from CBO&apos;s marginal tax rates</td><td>CBO publication 53724; BEA</td></tr>
               <tr><td>Corporate base</td><td>CBO&apos;s corporate receipts path, scaled to the tax base</td><td>CBO publication 59710; IRS SOI</td></tr>
@@ -200,7 +200,7 @@ export default function Methods() {
         <h2>How much to trust each part</h2>
         <ul>
           <li>
-            <b>Core, checked against published scores:</b> revenue scoring with behaviour, and the who-pays tables. The
+            <b>Core, checked against published scores:</b> revenue scoring with behavior, and the who-pays tables. The
             who-pays check is narrow: seven published CBO and JCT tables, of which only two run on the household
             microsimulation. The other five use a simpler bracket method, two of those read back the source&apos;s own
             shares (so they agree by construction), and three CBO tables rank tax filing units where CBO ranks
@@ -213,7 +213,7 @@ export default function Methods() {
             that is one comparison, not a benchmark.
           </li>
           <li>
-            <b>Specialised, narrower:</b> the policy-area modules (corporate, trade, estate, payroll, credits and the
+            <b>Specialized, narrower:</b> the policy-area modules (corporate, trade, estate, payroll, credits and the
             rest). Most are tuned to reproduce published scores, so agreement there reflects reconstruction
             rather than independent confirmation.
           </li>

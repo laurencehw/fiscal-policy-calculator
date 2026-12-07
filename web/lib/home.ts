@@ -1,6 +1,6 @@
 import { evidence, manifest, preset, presets, scorecardEntries, tierOf, type Tier } from "./data";
 import { DEFAULT_PAIR } from "./compare";
-import { money, shortLabel } from "./format";
+import { money, presetDisplayName, shortLabel } from "./format";
 import { FIGURE_TIERS, RETIRED_TIER, benchHref } from "./tiers";
 import type { Credibility } from "./types";
 
@@ -122,7 +122,7 @@ export function homeCandidateFor(
 
 export function homeCandidates(): HomeCandidate[] {
   return presets().flatMap((info) => {
-    const candidate = homeCandidateFor(info.id, info.name, preset(info.id)?.conventional.credibility);
+    const candidate = homeCandidateFor(info.id, presetDisplayName(info), preset(info.id)?.conventional.credibility);
     return candidate ? [candidate] : [];
   });
 }

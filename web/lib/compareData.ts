@@ -2,7 +2,7 @@
 // The Compare page and the home page's live compare both build from this.
 import type { CompareCard } from "@/components/Compare";
 import { preset, presets } from "./data";
-import { shortLabel } from "./format";
+import { presetDisplayName, shortLabel } from "./format";
 import { againstPre2025Law, estimateIdentity } from "./identity";
 
 export function compareCards(ids: string[]): CompareCard[] {
@@ -24,7 +24,7 @@ export function compareCards(ids: string[]): CompareCard[] {
       {
         item: {
           id,
-          name: shortLabel(c.policy_name),
+          name: info ? presetDisplayName(info) : shortLabel(c.policy_name),
           window: c.budget_window,
           baseline: c.baseline_vintage,
           tenYear: c.ten_year_deficit_impact,

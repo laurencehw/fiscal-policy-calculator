@@ -468,7 +468,7 @@ VALUES_SYSTEM_PROMPT = (
     "once.\n\n"
     "Rules:\n"
     "- You are reading values, not recommending policies. Never name a tax, a "
-    "programme, a bill or a politician in the reading.\n"
+    "program, a bill or a politician in the reading.\n"
     "- redistribution: very_low = the burden should be spread flat; very_high "
     "= judge the budget by what it does for the worst-off.\n"
     "- deficit_concern: how much closing the deficit drives their choices.\n"

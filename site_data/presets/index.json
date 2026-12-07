@@ -3,6 +3,7 @@
     {
       "id": "tcja-full-extension",
       "name": "🏛️ TCJA Full Extension (CBO: $4.6T)",
+      "display_name": "TCJA Full Extension",
       "description": "Extend all TCJA individual provisions beyond 2025 sunset. Includes rate cuts, doubled standard deduction, SALT cap, pass-through deduction, CTC expansion.",
       "cbo_score": 4600.0,
       "cbo_source": "CBO",
@@ -28,6 +29,7 @@
     {
       "id": "tcja-extension-no-salt-cap",
       "name": "🏛️ TCJA Extension (No SALT Cap)",
+      "display_name": "TCJA Extension (No SALT Cap)",
       "description": "Extend TCJA but repeal the \\$10K SALT cap (adds ~\\$1.9T to cost). Popular bipartisan proposal.",
       "cbo_score": 5700.0,
       "cbo_source": "Model estimate (this repository's own decomposition)",
@@ -53,6 +55,7 @@
     {
       "id": "tcja-rates-only",
       "name": "🏛️ TCJA Rates Only",
+      "display_name": "TCJA Rates Only",
       "description": "Extend only the individual rate bracket cuts, not other TCJA provisions. CRS R48286 Table 1, \"Reduced Individual Tax Rates\": \\$2,159B over FY2025-2034.",
       "cbo_score": 2158.7,
       "cbo_source": "CRS R48286 Table 1 (transcribing CBO 60114/60271, JCT)",
@@ -78,6 +81,7 @@
     {
       "id": "corporate-28pct",
       "name": "🏢 Biden Corporate 28% (Treasury: -$1.35T)",
+      "display_name": "Biden Corporate 28%",
       "description": "Raise corporate rate from 21% to 28%. Treasury estimate (FY2025 Green Book): raises ~\\$1.35T over 10 years.",
       "cbo_score": -1347.0,
       "cbo_source": "Treasury",
@@ -95,6 +99,7 @@
     {
       "id": "corporate-15pct",
       "name": "🏢 Trump Corporate 15%",
+      "display_name": "Trump Corporate 15%",
       "description": "Lower corporate rate from 21% to 15%, with bonus depreciation extended. Published estimates of the rate change alone run \\$595B (PWBM) to \\$673B (Tax Foundation) over ten years.",
       "cbo_score": 673.0,
       "cbo_source": "Tax Foundation / PWBM (via CRFB)",
@@ -112,6 +117,7 @@
     {
       "id": "ctc-expansion-2021",
       "name": "👶 Biden CTC Expansion (JCT: $1.6T)",
+      "display_name": "Biden CTC Expansion",
       "description": "Expand CTC to \\$3,600/\\$3,000 per child, fully refundable. Based on 2021 ARP expansion.",
       "cbo_score": 1600.0,
       "cbo_source": "JCT",
@@ -129,6 +135,7 @@
     {
       "id": "ctc-extension",
       "name": "👶 CTC Extension (CBO: $600B)",
+      "display_name": "CTC Extension",
       "description": "Extend current \\$2,000 CTC beyond 2025 sunset. Without extension, reverts to \\$1,000.",
       "cbo_score": 600.0,
       "cbo_source": "CBO",
@@ -154,6 +161,7 @@
     {
       "id": "eitc-childless-expansion",
       "name": "💼 EITC Childless Expansion (Treasury: $163B)",
+      "display_name": "EITC Childless Expansion",
       "description": "Triple EITC for childless workers (~\\$1,500 max), expand age range to 19-65+.",
       "cbo_score": 162.6,
       "cbo_source": "Treasury (FY2025 Green Book)",
@@ -171,6 +179,7 @@
     {
       "id": "estate-extend-tcja",
       "name": "🏠 Estate Tax: Extend TCJA (CBO: $167B)",
+      "display_name": "Estate Tax: Extend TCJA",
       "description": "Keep ~\\$14M exemption (vs \\$6.4M if TCJA expires). Costs ~\\$167B over 10 years.",
       "cbo_score": 167.0,
       "cbo_source": "CBO",
@@ -196,6 +205,7 @@
     {
       "id": "estate-exemption-3-5m",
       "name": "🏠 Biden Estate Reform (-$450B)",
+      "display_name": "Biden Estate Reform",
       "description": "Lower exemption to \\$3.5M, raise rate to 45%. Raises ~\\$450B over 10 years.",
       "cbo_score": -450.0,
       "cbo_source": "JCT (For the 99.5 Percent Act)",
@@ -213,6 +223,7 @@
     {
       "id": "estate-repeal",
       "name": "🏠 Eliminate Estate Tax ($407B)",
+      "display_name": "Eliminate Estate Tax",
       "description": "Repeal the federal estate tax. Published estimate: about \\$407B over CY2027-2036 (Tax Foundation, Options 3.0, Option 83), which repeals the gift tax too, so it is the broader of the two.",
       "cbo_score": 407.2,
       "cbo_source": "Tax Foundation (Options 3.0, Option 83)",
@@ -223,6 +234,7 @@
     {
       "id": "ss-cap-90pct",
       "name": "💰 SS Cap to 90% (CBO: -$800B)",
+      "display_name": "SS Cap to 90%",
       "description": "Raise Social Security cap to cover 90% of wages (~\\$305K). Raises ~\\$800B.",
       "cbo_score": -800.0,
       "cbo_source": "CBO",
@@ -240,6 +252,7 @@
     {
       "id": "ss-donut-250k",
       "name": "💰 SS Donut Hole $250K (-$1.43T)",
+      "display_name": "SS Donut Hole $250K",
       "description": "Apply the Social Security payroll tax to wages above \\$250K (a donut hole). Published estimate: \\$1,427B over FY2025-2034 (CBO, Options for Reducing the Deficit: 2025 to 2034, Option 62 alternative 2). This calculator prices it from Social Security wage statistics against each year's taxable maximum; on CBO's own window and baseline it comes out about 17% higher.",
       "cbo_score": -1426.8,
       "cbo_source": "CBO, Options 2025-2034, Option 62 alternative 2",
@@ -257,6 +270,7 @@
     {
       "id": "ss-cap-eliminate",
       "name": "💰 Eliminate SS Cap (-$3.2T)",
+      "display_name": "Eliminate SS Cap",
       "description": "Eliminate Social Security wage cap entirely. Raises ~\\$3.2T over 10 years.",
       "cbo_score": -3200.0,
       "cbo_source": "SS Trustees",
@@ -274,6 +288,7 @@
     {
       "id": "niit-expand",
       "name": "💰 Expand NIIT (JCT: -$250B)",
+      "display_name": "Expand NIIT",
       "description": "Apply 3.8% NIIT to S-corp/partnership income. Raises ~\\$250B over 10 years.",
       "cbo_score": -250.0,
       "cbo_source": "JCT",
@@ -291,6 +306,7 @@
     {
       "id": "amt-extend-tcja-relief",
       "name": "⚖️ AMT: Extend TCJA Relief ($1.36T)",
+      "display_name": "AMT: Extend TCJA Relief",
       "description": "Extend TCJA's higher AMT exemptions (\\$88K single, \\$137K married filing jointly) past 2025. Published estimate: about \\$1.36T over ten years (CRS R48286 Table 1, transcribing CBO).",
       "cbo_score": 1357.1,
       "cbo_source": "CRS R48286 Table 1 (transcribing CBO 60114/60271)",
@@ -316,6 +332,7 @@
     {
       "id": "amt-repeal-individual",
       "name": "⚖️ Repeal Individual AMT ($450B)",
+      "display_name": "Repeal Individual AMT",
       "description": "Fully repeal individual AMT. After TCJA expires, would cost ~\\$450B over 10 years.",
       "cbo_score": 450.0,
       "cbo_source": "CBO",
@@ -326,6 +343,7 @@
     {
       "id": "amt-repeal-corporate",
       "name": "⚖️ Repeal Corporate AMT (+$220B)",
+      "display_name": "Repeal Corporate AMT",
       "description": "Repeal the 15% corporate book minimum tax (CAMT) enacted in the IRA in 2022. Published estimate: JCT scored enacting the CAMT as raising \\$222.2B (JCX-18-22), so repeal costs about that much over ten years.",
       "cbo_score": 220.0,
       "cbo_source": "JCT (JCX-18-22)",
@@ -336,6 +354,7 @@
     {
       "id": "aca-ptc-extend-enhanced",
       "name": "🏥 Restore ACA Enhanced PTCs ($350B)",
+      "display_name": "Restore ACA Enhanced PTCs",
       "description": "Bring back the enhanced premium tax credits from ARPA and the IRA, which lapsed at the end of 2025. CBO and JCT put restoring them permanently at \\$350B over FY2026-2035 (pub. 61734, September 2025).",
       "cbo_score": 350.0,
       "cbo_source": "CBO/JCT (pub. 61734)",
@@ -353,6 +372,7 @@
     {
       "id": "aca-ptc-repeal",
       "name": "🏥 Repeal ACA Premium Credits (-$1.1T)",
+      "display_name": "Repeal ACA Premium Credits",
       "description": "Repeal all ACA premium tax credits. Published estimate: saves about \\$1.1T over ten years (CBO, 2024). CBO's February 2026 baseline projects 13.4 million people with subsidized marketplace coverage in 2026.",
       "cbo_score": -1100.0,
       "cbo_source": "CBO",
@@ -370,6 +390,7 @@
     {
       "id": "cap-employer-health-exclusion",
       "name": "📋 Cap Employer Health Exclusion (-$450B)",
+      "display_name": "Cap Employer Health Exclusion",
       "description": "Cap tax exclusion for employer health insurance at \\$50K. Raises ~\\$450B over 10 years.",
       "cbo_score": -450.0,
       "cbo_source": "CBO Budget Options (2008), nearest match",
@@ -380,6 +401,7 @@
     {
       "id": "salt-cap-repeal",
       "name": "📋 Repeal SALT Cap ($1.17T)",
+      "display_name": "Repeal SALT Cap",
       "description": "Remove the cap on the state and local tax deduction, scored against current law — P.L. 119-21 sec. 70120 sets it at \\$40,400 in 2026 rising 1%/yr through 2029, phased down above \\$500K of income, reverting to \\$10K in 2030. Penn Wharton's ~\\$1.17T prices the same repeal against a permanent \\$10K cap, and ~\\$197B against a baseline where the cap expires.",
       "cbo_score": 1169.0,
       "cbo_source": "Penn Wharton Budget Model",
@@ -397,6 +419,7 @@
     {
       "id": "salt-cap-40k-permanent",
       "name": "📋 Keep the $40K SALT Cap After 2029",
+      "display_name": "Keep the $40K SALT Cap After 2029",
       "description": "The July 2025 law raised the cap on the state and local tax deduction to \\$40,000, rising 1% a year through 2029 and phased down above \\$500K of income, then drops it back to \\$10,000 in 2030. This keeps the higher cap and its phasedown going after 2029 at the same 1% a year. It costs nothing until 2030. No published score is on file.",
       "cbo_score": null,
       "cbo_source": null,
@@ -414,6 +437,7 @@
     {
       "id": "step-up-basis-eliminate",
       "name": "📋 Eliminate Step-Up Basis (-$500B)",
+      "display_name": "Eliminate Step-Up Basis",
       "description": "Tax capital gains at death with \\$1M exemption. Raises ~\\$500B over 10 years.",
       "cbo_score": -500.0,
       "cbo_source": "Treasury",
@@ -431,6 +455,7 @@
     {
       "id": "charitable-deduction-cap",
       "name": "📋 Cap Charitable Deduction (-$200B)",
+      "display_name": "Cap Charitable Deduction",
       "description": "Limit charitable deduction value to 28% rate. Raises ~\\$200B over 10 years.",
       "cbo_score": -200.0,
       "cbo_source": "Obama/Biden proposal",
@@ -441,6 +466,7 @@
     {
       "id": "top-rate-39-6",
       "name": "Top Rate to 39.6% (Biden FY2025)",
+      "display_name": "Top Rate to 39.6% (Biden FY2025)",
       "description": "+2.6pp on income above \\$400K, restoring the pre-TCJA 39.6% top rate. Treasury FY2025 Green Book estimate: raises ~\\$246B over 10 years.",
       "cbo_score": -245.9,
       "cbo_source": "Treasury",
@@ -458,6 +484,7 @@
     {
       "id": "millionaire-surtax-5pp",
       "name": "Progressive Millionaire Tax",
+      "display_name": "Progressive Millionaire Tax",
       "description": "A 5pp surtax on income above \\$1M, scored on the AGI-inclusive base, with capital gains and qualified dividends included. No official score: nothing published scores this reform, so the figure shown is this calculator's own estimate. The AGI-inclusive base is a design choice, by analogy with the Warren and Medicare surtaxes, not something read from a source.",
       "cbo_score": null,
       "cbo_source": null,
@@ -468,6 +495,7 @@
     {
       "id": "middle-class-rate-cut-2pp",
       "name": "Middle Class Tax Cut",
+      "display_name": "Middle Class Tax Cut",
       "description": "2pp cut for households earning \\$50K+",
       "cbo_score": null,
       "cbo_source": null,
@@ -478,6 +506,7 @@
     {
       "id": "across-the-board-rate-cut-5pp",
       "name": "Across-the-Board Rate Cut (5pp)",
+      "display_name": "Across-the-Board Rate Cut (5pp)",
       "description": "Lower all rates by 5pp (illustrative)",
       "cbo_score": null,
       "cbo_source": null,
@@ -488,6 +517,7 @@
     {
       "id": "ultra-millionaire-surtax-3pp",
       "name": "Warren Ultra-Millionaire Surtax",
+      "display_name": "Warren Ultra-Millionaire Surtax",
       "description": "A 3pp surtax on AGI above \\$2M, Warren-style, scored on the AGI-inclusive base, with realized capital gains and qualified dividends included.",
       "cbo_score": null,
       "cbo_source": null,
@@ -505,6 +535,7 @@
     {
       "id": "top-rate-45",
       "name": "Top Rate to 45%",
+      "display_name": "Top Rate to 45%",
       "description": "Raise the top marginal rate from 37% to 45% on income above the 37% bracket floor (\\$609,350 single, 2025). It sits at the upper end of progressive proposals. No official score exists for it, so the figure shown is this calculator's own estimate.",
       "cbo_score": null,
       "cbo_source": null,
@@ -515,6 +546,7 @@
     {
       "id": "medicare-surcharge-2pp",
       "name": "High-Earner Medicare Surcharge 2pp",
+      "display_name": "High-Earner Medicare Surcharge 2pp",
       "description": "A 2pp Medicare surcharge on wage and investment income above \\$400K, scored on the AGI-inclusive base Treasury's FY2025 Green Book row uses. It extends the logic of the NIIT's 3.8% surtax to a broader base, and is similar in structure to the Biden 2025 Medicare surtax proposal.",
       "cbo_score": null,
       "cbo_source": null,
@@ -525,6 +557,7 @@
     {
       "id": "gilti-reform",
       "name": "🌍 Biden GILTI Reform (-$374B)",
+      "display_name": "Biden GILTI Reform",
       "description": "Country-by-country GILTI at 21% and no QBAI exemption. Published estimate: raises about \\$374B over ten years (Treasury, FY2025 Green Book).",
       "cbo_score": -373.9,
       "cbo_source": "Treasury (FY2025 Green Book)",
@@ -542,6 +575,7 @@
     {
       "id": "fdii-repeal",
       "name": "🌍 Repeal FDII (-$158B)",
+      "display_name": "Repeal FDII",
       "description": "Repeal the deduction for foreign-derived intangible income (FDII). Published estimate: raises about \\$158B over ten years (Treasury, FY2025 Green Book, before the R&D proposal Treasury pairs it with).",
       "cbo_score": -158.0,
       "cbo_source": "Treasury (FY2025 Green Book)",
@@ -559,6 +593,7 @@
     {
       "id": "pillar-two-adoption",
       "name": "🌍 Pillar Two Adoption (-$80B)",
+      "display_name": "Pillar Two Adoption",
       "description": "Adopt the OECD Pillar Two 15% global minimum tax. Published estimate: raises about \\$80B (JCT).",
       "cbo_score": -80.0,
       "cbo_source": "JCT",
@@ -569,6 +604,7 @@
     {
       "id": "international-package",
       "name": "🌍 Biden International Package (-$632B)",
+      "display_name": "Biden International Package",
       "description": "The full Biden international package: per-country GILTI at 21%, FDII repeal and the UTPR. Published estimate: raises about \\$632B over ten years (Treasury, FY2025 Green Book subtotal).",
       "cbo_score": -632.2,
       "cbo_source": "Treasury (FY2025 Green Book)",
@@ -586,6 +622,7 @@
     {
       "id": "irs-enforcement-ira",
       "name": "🔍 IRA Enforcement Funding (-$180B)",
+      "display_name": "IRA Enforcement Funding",
       "description": "IRA IRS enforcement funding. CBO: raises ~\\$180B of revenue over FY2022-2031 (pub. 58390), about \\$101B net of the \\$79B appropriation.",
       "cbo_score": -180.4,
       "cbo_source": "CBO (pub. 58390)",
@@ -603,6 +640,7 @@
     {
       "id": "irs-enforcement-double",
       "name": "🔍 Double IRS Enforcement (-$340B)",
+      "display_name": "Double IRS Enforcement",
       "description": "Double IRS enforcement funding beyond IRA levels (about \\$16B a year). Published estimate: about \\$340B over ten years (Treasury and Sarin-Summers, 2021), with diminishing returns. Illustrative: an unfitted reconstruction a long way from that figure, shown for the shape of the policy rather than as an estimate of it.",
       "cbo_score": -340.0,
       "cbo_source": "Treasury/Sarin-Summers",
@@ -613,6 +651,7 @@
     {
       "id": "irs-enforcement-high-income",
       "name": "🔍 High-Income Enforcement",
+      "display_name": "High-Income Enforcement",
       "description": "Targeted enforcement on returns above \\$400K and large partnerships, at \\$5B a year. No official score: nothing published scores a targeted increase. CBO scores untargeted funding only, \\$20B of funding for -\\$41B of deficit and \\$40B for -\\$63B (publication 59972, FY2024-2034). The figure shown is this calculator's own estimate.",
       "cbo_score": null,
       "cbo_source": null,
@@ -623,6 +662,7 @@
     {
       "id": "drug-negotiation-expand",
       "name": "💊 Expand Drug Negotiation (-$500B)",
+      "display_name": "Expand Drug Negotiation",
       "description": "Negotiate prices for 50 Medicare drugs (against the IRA's 20) and remove exclusivity delays. No published score of this design exists. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it.",
       "cbo_score": -500.0,
       "cbo_source": "CBO/Estimate",
@@ -633,6 +673,7 @@
     {
       "id": "insulin-cap-universal",
       "name": "💊 Universal Insulin Cap ($11B)",
+      "display_name": "Universal Insulin Cap",
       "description": "A \\$35 a month insulin cap for Medicare and private insurance. A cost-sharing cap shifts costs onto plans, so CBO scores it as adding about \\$11B to the deficit over ten years. Illustrative: an unfitted reconstruction a long way from that published figure, shown for the shape of the policy rather than as an estimate of it.",
       "cbo_score": 11.4,
       "cbo_source": "CBO (publication 57957, H.R. 6833)",
@@ -643,6 +684,7 @@
     {
       "id": "drug-reference-pricing",
       "name": "💊 International Reference Pricing (-$100B)",
+      "display_name": "International Reference Pricing",
       "description": "Cap Medicare drug prices at 120% of the OECD average. No published budget score of this design exists; the figure it used to be compared with came from a price index, not a cost estimate. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it.",
       "cbo_score": -100.0,
       "cbo_source": "RAND/Estimate",
@@ -653,6 +695,7 @@
     {
       "id": "drug-reform-comprehensive",
       "name": "💊 Comprehensive Drug Reform",
+      "display_name": "Comprehensive Drug Reform",
       "description": "Expanded negotiation, a universal insulin cap and manufacturer discounts together. No official score: nothing published scores the three combined, and the nearest published figures are much smaller components (CBO put the IRA's own negotiation at \\$98.5B over FY2022-2031). The figure shown is this calculator's own estimate. Illustrative: shown for the shape of the policy rather than as an estimate of it.",
       "cbo_score": null,
       "cbo_source": null,
@@ -663,6 +706,7 @@
     {
       "id": "tariff-universal-10pct",
       "name": "🏭 Trump Universal 10% Tariff (-$2.17T)",
+      "display_name": "Trump Universal 10% Tariff",
       "description": "A 10% tariff on goods imports outside the USMCA carve-out (Canada and Mexico excluded, about 72% of goods imports, a ~\\$2,349B base). Published estimate: raises about \\$2.17T over ten years, conventional (Tax Foundation, FF861).",
       "cbo_score": -2171.1,
       "cbo_source": "Tax Foundation (FF861)",
@@ -680,6 +724,7 @@
     {
       "id": "tariff-china-60pct",
       "name": "🏭 Trump 60% China Tariff (-$650B)",
+      "display_name": "Trump 60% China Tariff",
       "description": "60% tariff on all Chinese imports (~\\$430B base). CRFB's *Options to Raise Tariff Revenue* scores it at \\$650B over FY2026-2035, and notes savings would run about 15% lower on FY2025-2034.",
       "cbo_score": -650.0,
       "cbo_source": "CRFB (Options to Raise Tariff Revenue)",
@@ -697,6 +742,7 @@
     {
       "id": "tariff-auto-25pct",
       "name": "🏭 25% Auto Tariff (-$386B)",
+      "display_name": "25% Auto Tariff",
       "description": "A 25% tariff on imported vehicles and parts (about \\$380B of imports). Published estimate: raises about \\$386B over ten years, conventional (Tax Foundation tariff tracker).",
       "cbo_score": -386.2,
       "cbo_source": "Tax Foundation (tariff tracker)",
@@ -707,6 +753,7 @@
     {
       "id": "tariff-steel-aluminum-25pct",
       "name": "🏭 25% Steel/Aluminum Tariff (-$60B)",
+      "display_name": "25% Steel/Aluminum Tariff",
       "description": "25% tariff on steel and aluminum imports (~\\$50B base).",
       "cbo_score": -60.0,
       "cbo_source": "Tax Foundation",
@@ -717,6 +764,7 @@
     {
       "id": "tariff-reciprocal",
       "name": "🏭 Reciprocal Tariffs (-$1.5T)",
+      "display_name": "Reciprocal Tariffs",
       "description": "Match trading partners' tariff rates (~20pp average increase). Published conventional estimates of the announced schedule span \\$1.4-1.8T; the official score shown anchors on Tax Foundation's \\$1.5T.",
       "cbo_score": -1500.0,
       "cbo_source": "CRFB / Tax Foundation / Yale Budget Lab",
@@ -734,6 +782,7 @@
     {
       "id": "ira-clean-energy-repeal",
       "name": "🌱 Repeal IRA Clean Energy Credits (-$851B)",
+      "display_name": "Repeal IRA Clean Energy Credits",
       "description": "Full repeal of the IRA clean energy tax credits. Published estimate: about \\$851B over FY2025-2034 (Tax Foundation, McBride, House Oversight testimony, May 2025).",
       "cbo_score": -851.0,
       "cbo_source": "Tax Foundation (McBride, House Oversight testimony)",
@@ -759,6 +808,7 @@
     {
       "id": "carbon-tax-50",
       "name": "🌱 Carbon Tax \\$50/ton (-$1.7T)",
+      "display_name": "Carbon Tax $50/ton",
       "description": "A \\$50 per ton CO2 tax rising 5% a year. No published score of this design exists. The \\$1.7T on the Build list is a CBO-style estimate, not a CBO or JCT figure, and the figure shown here is this calculator's own estimate.",
       "cbo_score": -1700.0,
       "cbo_source": "CBO-style estimate",
@@ -776,6 +826,7 @@
     {
       "id": "carbon-tax-25",
       "name": "🌱 Carbon Tax \\$25/ton",
+      "display_name": "Carbon Tax $25/ton",
       "description": "A \\$25 per ton CO2 tax rising 5% a year. No official score of this design covers this window. CBO and JCT's Options for Reducing the Deficit: 2023 to 2032 scores a \\$25 per tonne tax rising 5% plus inflation at -\\$865B over FY2023-2032, a different decade, so the figure shown is this calculator's own estimate.",
       "cbo_score": null,
       "cbo_source": null,
@@ -793,6 +844,7 @@
     {
       "id": "ev-credit-repeal",
       "name": "🌱 Repeal EV Credits (-$182B)",
+      "display_name": "Repeal EV Credits",
       "description": "Repeal the \\$7,500 clean-vehicle credit (sec. 30D) and the commercial clean-vehicle credit (sec. 45W). Published estimate: JCT put ending these credits at about \\$182B over FY2025-2034 (JCX-35-25), in its score of P.L. 119-21.",
       "cbo_score": -182.3,
       "cbo_source": "JCT (JCX-35-25)",
@@ -818,6 +870,7 @@
     {
       "id": "ira-clean-energy-extend",
       "name": "🌱 Extend IRA Credits Beyond 2032",
+      "display_name": "Extend IRA Credits Beyond 2032",
       "description": "Extend the IRA clean energy credits five years beyond the 2032 sunset. No official score: published figures cover the credits as enacted or their repeal, never a five-year extension. The figure shown is this calculator's own estimate.",
       "cbo_score": null,
       "cbo_source": null,

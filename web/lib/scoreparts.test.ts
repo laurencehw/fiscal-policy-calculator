@@ -61,17 +61,17 @@ test("checkedExtraNote keeps only the non-redundant qualifier after the em-dash"
 
 const top45 = JSON.parse(readFileSync(new URL("../../site_data/presets/top-rate-45.json", import.meta.url), "utf8")) as PresetFile;
 
-test("the conventional deficit is minus revenue and the behavioural response (review B6)", () => {
+test("the conventional deficit is minus revenue and the behavioral response (review B6)", () => {
   for (const file of [top45, corp]) {
     const rows = yearRows(file.conventional, file.dynamic);
     assert.equal(hasOther(rows), false);
     for (const row of rows) {
-      assert.ok(Math.abs(-(row.revenue + row.behavioural) - row.conventional) < 1e-6, `FY${row.year}`);
+      assert.ok(Math.abs(-(row.revenue + row.behavioral) - row.conventional) < 1e-6, `FY${row.year}`);
     }
   }
   // A rate rise: the response takes some of the static revenue back.
   const first = yearRows(top45.conventional, top45.dynamic)[0];
-  assert.ok(first.revenue > 0 && first.behavioural < 0);
+  assert.ok(first.revenue > 0 && first.behavioral < 0);
 });
 
 test("the Who pays note names both first-year figures", () => {

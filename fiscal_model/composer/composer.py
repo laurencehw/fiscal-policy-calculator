@@ -300,7 +300,7 @@ _STRATEGIES: dict[str, _Strategy] = {
     ),
     "broad": _Strategy(
         "Broader base",
-        "Favours raisers whose incidence sits near the top quintile's own "
+        "Favors raisers whose incidence sits near the top quintile's own "
         "share of the tax base, spreading the burden closer to proportional",
         _order_broad,
     ),

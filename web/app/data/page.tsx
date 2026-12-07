@@ -113,7 +113,8 @@ export default function DataPage() {
           The API is read-only and needs no key. It serves the snapshots and nothing else, so the current figures are
           simply the newest snapshot. Every response opens with the snapshot id, the scores date, the sign convention and
           a link back to this page. Figures are billions of nominal dollars over the budget window, and a positive figure
-          adds to the deficit.
+          adds to the deficit. <code>display_name</code> is the clean label, and <code>name</code> is kept for
+          compatibility and will be removed in a later API version.
         </p>
         <div className="tablewrap">
           <table className="sheet words">

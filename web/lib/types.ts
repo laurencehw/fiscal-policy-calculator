@@ -98,6 +98,7 @@ export type CurrentLaw = {
 export type PresetInfo = {
   id: string;
   name: string;
+  display_name?: string;
   description: string;
   cbo_score: number | null;
   cbo_source: string | null;

@@ -112,7 +112,7 @@ IMMEDIATE_PROFILE = OutlayProfile(
     account_class=IMMEDIATE,
     shares=(1.0,),
     rationale=(
-        "Identity, not an estimate. Preserves the pre-spend-out behaviour for "
+        "Identity, not an estimate. Preserves the pre-spend-out behavior for "
         "any policy that does not declare an account class."
     ),
 )

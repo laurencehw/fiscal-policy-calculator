@@ -61,6 +61,8 @@ def test_a_snapshot_holds_the_exported_figures(tmp_path: Path):
     index = json.loads((site / "presets" / "index.json").read_text(encoding="utf-8"))["presets"]
     assert [row["id"] for row in snapshot["presets"]] == [row["id"] for row in index]
     for row in snapshot["presets"]:
+        assert row["display_name"]
+        assert "($" not in row["display_name"] and "(-$" not in row["display_name"]
         data = json.loads((site / "presets" / f"{row['id']}.json").read_text(encoding="utf-8"))
         conventional, dynamic = data["conventional"], data["dynamic"]
         assert row["conventional"]["ten_year_deficit_impact"] == pytest.approx(

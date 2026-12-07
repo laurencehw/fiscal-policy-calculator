@@ -152,7 +152,7 @@ def _dynamic_view_payload(policy: Any, result: Any, *, is_spending: bool) -> dic
             "raw_engine_estimate_billions - revenue_feedback_10yr_billions + "
             "debt_service_10yr_billions, positive = adds to the deficit. It is "
             "computed on this engine run, not on a benchmark-anchored "
-            "headline. Quote it as a labelled dynamic view beside the "
+            "headline. Quote it as a labeled dynamic view beside the "
             "conventional figure, never as the headline. Demand-side GDP "
             "effects fade as the Fed responds. The one supply-side channel is "
             "the corporate capital stock, for a corporate statutory rate change "
@@ -257,7 +257,7 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
             "`official_benchmark_interpolation` the answer must name the "
             "`official_benchmark_anchors` and the interpolation used, and may "
             "mention `uncalibrated_model_estimate_billions` only as an "
-            "explicitly labelled uncalibrated model estimate."
+            "explicitly labeled uncalibrated model estimate."
         ),
         "input_schema": {
             "type": "object",

@@ -794,7 +794,7 @@ def create_steel_tariff_25(include_derivatives: bool = True) -> TariffPolicy:
     """
     rows: list[ScheduleRow] = [
         (
-            "Section 232 steel and aluminium articles",
+            "Section 232 steel and aluminum articles",
             TRADE_BASELINE["steel_aluminum_imports_billions"],
             0.25 - TRADE_BASELINE["steel_aluminum_existing_avg_tariff"],
         )
@@ -811,7 +811,7 @@ def create_steel_tariff_25(include_derivatives: bool = True) -> TariffPolicy:
     return TariffPolicy(
         name="25% Steel/Aluminum Tariff",
         description=(
-            "25% tariff on steel, aluminium and the Section 232 derivative "
+            "25% tariff on steel, aluminum and the Section 232 derivative "
             f"articles, incremental over the duty each base already collects "
             f"(~\\${base:,.0f}B base)."
         ),

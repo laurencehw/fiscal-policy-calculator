@@ -47,6 +47,11 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from fiscal_model.preset_ids import display_name  # noqa: E402
+
 DEFAULT_SITE_DATA = ROOT / "site_data"
 SNAPSHOT_DIR = "snapshots"
 SNAPSHOT_SCHEMA = "fiscal-policy-calculator/snapshot/v2"
@@ -144,9 +149,11 @@ def _preset(info: dict[str, Any], data: dict[str, Any]) -> dict[str, Any]:
     dynamic = data.get("dynamic") or {}
     status = info.get("status") or {}
     credibility = conventional.get("credibility") or {}
+    name = info.get("name") or conventional.get("policy_name") or info["id"]
     return {
         "id": info["id"],
-        "name": info.get("name") or conventional.get("policy_name") or info["id"],
+        "name": name,
+        "display_name": info.get("display_name") or display_name(name),
         "law_status": status.get("status") if isinstance(status, dict) else None,
         "published": {
             "billions": _num(info.get("cbo_score")),

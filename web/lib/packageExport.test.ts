@@ -27,11 +27,11 @@ test("the CSV carries the interaction notes and the calculator total when given"
   const csv = packageCsv(rows, ["a", "b"], { a: -174.9, b: 740.3 }, {
     link: "https://x.org/build",
     dated: "",
-    notes: ["Interactions between these policies are not modelled."],
+    notes: ["Interactions between these policies are not modeled."],
     calculatorTotal: { label: "Calculator total, FY2026-2035", value: 565.44 },
   });
   const lines = csv.trim().split("\n");
-  assert.equal(lines[1], "# Interactions between these policies are not modelled.");
+  assert.equal(lines[1], "# Interactions between these policies are not modeled.");
   assert.equal(lines.at(-2), "total,Sum of the published figures above,540.3,,,");
   assert.equal(lines.at(-1), "calculator_total,\"Calculator total, FY2026-2035\",,,,565.4");
 });

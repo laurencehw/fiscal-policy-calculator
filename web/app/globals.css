@@ -192,6 +192,8 @@ table.sheet { width: 100%; border-collapse: collapse; font-size: 14px; font-vari
 table.sheet th, table.sheet td { border-bottom: 1px solid var(--rule); text-align: right; padding: 6px 0 6px 12px; white-space: nowrap; }
 table.sheet th:first-child, table.sheet td:first-child { text-align: left; padding-left: 0; }
 table.sheet th { font-family: var(--label); font-size: 14px; letter-spacing: 0.05em; font-variant-caps: all-small-caps; color: var(--muted); font-weight: 600; }
+table.sheet th.grouphead { font-variant-caps: normal; letter-spacing: 0; font-size: 13px; color: var(--ink); border-bottom: 1px solid var(--rule); padding-bottom: 4px; }
+table.sheet .groupstart { border-left: 2px solid var(--rule); padding-left: 14px; }
 .cite { display: grid; gap: 4px; margin: 0; max-width: 70ch; color: var(--muted); font-size: 15px; }
 div.cite { justify-items: start; }
 .cite .citetext { margin: 0; overflow-wrap: anywhere; }

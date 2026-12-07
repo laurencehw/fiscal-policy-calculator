@@ -802,7 +802,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
             "opposite sign. The model's 2pp score sits 1.2% from Treasury's "
             "1.2pp figure, so adopting it would have turned this row into one "
             "of the tier's best by pairing 1.67x the rate with too little "
-            "base - two errors cancelling. Restated on the document's own "
+            "base - two errors canceling. Restated on the document's own "
             "rate the model reads -$245.2B against -$403.8B, 39.3% UNDER, "
             "which is what this row's accuracy is. A .v2 at -$403.8B with "
             "rate_change=0.012 is the right row and is the owner's to "
@@ -1083,7 +1083,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         budget_window="2026-2035",
         notes="UNSOURCED (Phase E). Attributed to CRFB here and in CBO_SCORE_MAP, but "
               "CRFB publishes no standalone 25% auto-tariff figure - four of its "
-              "tariff-revenue posts were checked and none itemises autos. The two "
+              "tariff-revenue posts were checked and none itemizes autos. The two "
               "primary estimates that do exist are 4-6.5x larger: Yale Budget Lab "
               "$600-650B over 2026-35 and Tax Foundation $386.2B conventional over "
               "2026-2035, neither of which applies this record's USMCA carve-out. "
@@ -1104,7 +1104,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         baseline_year=2025,
         budget_window="2026-2035",
         notes="UNSOURCED (Phase E). This record says TPC and CBO_SCORE_MAP said Tax "
-              "Foundation; neither publishes a 25%-rate steel-and-aluminium ten-year "
+              "Foundation; neither publishes a 25%-rate steel-and-aluminum ten-year "
               "estimate. Tax Foundation's only Section 232 metals figure is $341.4B "
               "conventional over 2026-2035 at the post-2025 50% rates and includes "
               "copper. The app also carried a second, four-times-smaller figure "
@@ -2434,7 +2434,7 @@ CBO_METHODOLOGY_NOTES = {
         "implication": "Discretionary spending requires separate appropriations"
     },
     "pay_fors": {
-        "description": "Offsetting new spending with delayed/cancelled provisions",
+        "description": "Offsetting new spending with delayed/canceled provisions",
         "example": "Medicare drug rebate delays used as 'pay-fors' in multiple bills",
         "implication": "Watch for offsetting provisions that may not be permanent"
     },

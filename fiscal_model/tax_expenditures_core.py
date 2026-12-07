@@ -855,7 +855,7 @@ OFFSET_DIRECTIONS: dict[tuple[TaxExpenditureType, str], OffsetDirectionRule] = {
             "plans and pay taxes on the portion that remained above the "
             "threshold. To a lesser extent, revenues would also increase "
             "because fewer workers would enroll in employment-based coverage.' "
-            "Two behavioural channels, both raising revenue."
+            "Two behavioral channels, both raising revenue."
         ),
     ),
     (TaxExpenditureType.CHARITABLE, "cap"): OffsetDirectionRule(
@@ -868,7 +868,7 @@ OFFSET_DIRECTIONS: dict[tuple[TaxExpenditureType, str], OffsetDirectionRule] = {
             "those taxpayers to spend less than they currently do on deductible "
             "items, an effect that would increase tax revenues.' A dollar of "
             "forgone giving is taxed at the filer's own rate instead of being "
-            "subsidised at the capped one. Deliberately scoped to BENEFIT_RATE: "
+            "subsidized at the capped one. Deliberately scoped to BENEFIT_RATE: "
             "CBO's charitable option (budget-options/54790) reaches the opposite "
             "verdict for a *floor* design -- 'Those responses make the estimated "
             "increase in revenues under either alternative smaller than it would "
@@ -886,7 +886,7 @@ OFFSET_DIRECTIONS: dict[tuple[TaxExpenditureType, str], OffsetDirectionRule] = {
             "revenues... That reduction would further decrease their itemized "
             "deductions and increase their tax liability.' Filers who instead "
             "drop to the standard deduction are already netted out of the base, "
-            "because JCT counts an itemised deduction as a tax expenditure "
+            "because JCT counts an itemized deduction as a tax expenditure "
             "'only to the extent that taxpayer's total amount of itemized "
             "deductions exceeds the standard deduction' (JCX-48-24, p. 4)."
         ),
@@ -1000,7 +1000,7 @@ OFFSET_MAGNITUDES: dict[tuple[TaxExpenditureType, str], OffsetMagnitudeRule] = {
             "Congressional Research Service, R40518, Charitable Contributions: "
             "The Itemized Deduction Cap and Other FY2011 Budget Options -- a "
             "whole report on this reform, a 28 percent ceiling on the value of "
-            "itemised deductions. Appendix A reviews the panel literature study "
+            "itemized deductions. Appendix A reviews the panel literature study "
             "by study and concludes, report p. 27: 'Ultimately a center "
             "elasticity of 0.5 is used.' Table 3 (report p. 9) carries the band "
             "it was chosen from -- low 0.1, central 0.5, high 0.79. This is a "

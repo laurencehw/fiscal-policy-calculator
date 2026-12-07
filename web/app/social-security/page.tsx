@@ -111,7 +111,7 @@ export default function SocialSecurity() {
             points, and its depletion year matches in 32 of 33 cases (one is a year early).
           </li>
           <li>
-            Not modelled: interactions between options, effects on the rest of the budget, who gains and loses, and
+            Not modeled: interactions between options, effects on the rest of the budget, who gains and loses, and
             Medicare&apos;s trust fund. For the ten-year budget cost of payroll tax changes, see the payroll proposals on{" "}
             <a href="/explore">Explore</a>.
           </li>
