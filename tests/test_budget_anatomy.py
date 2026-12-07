@@ -90,6 +90,9 @@ EXPECTED_DIGESTS: dict[str, str] = {
     "sources/trust_funds/mts_table_8_2026-09-30.json": (
         "66acf63a19d90b0d5bb066d47f3585985050a11037e5df47b228d73cfb96b326"
     ),
+    "sources/tax_expenditures/Tax-Expenditures-FY2027.xlsx": (
+        "3633f6d3f4c7345248ff8c9784140ba648d2c25b060b8452d119eca8d25faf7f"
+    ),
 }
 
 
@@ -490,3 +493,104 @@ def test_trust_funds_fy2015_to_fy2025_match_cbo_history_within_5b(
         assert abs(unified["outlays"] - cbo_outlays) <= 5.0, (
             f"FY{year} MTS unified outlays {unified['outlays']} vs CBO {cbo_outlays}"
         )
+
+
+def test_tax_expenditures_table1_header_and_parsing() -> None:
+    header_years, by_function = bba.parse_tax_expenditures_table1(
+        DATA_DIR / bba.TAX_EXPENDITURES_REL,
+        year=2026,
+    )
+    assert 2026 in header_years
+    assert 2025 in header_years
+    assert all(not name.lower().startswith("addendum") for name in by_function)
+
+    income_security = {item["line"]: item for item in by_function["Income security"]}
+    assert income_security[141]["name"] == "Child credit"
+    assert income_security[141]["footnotes"] == ["1/"]
+    assert income_security[141]["group"] is None
+    assert income_security[141]["value"] == pytest.approx(37.25, abs=1e-3)
+
+    assert income_security[149]["name"] == "Defined contribution employer plans"
+    assert income_security[149]["footnotes"] == []
+    assert income_security[149]["group"] == "Net exclusion of pension contributions and earnings"
+    assert income_security[149]["value"] == pytest.approx(156.48, abs=1e-3)
+
+    health = {item["line"]: item for item in by_function["Health"]}
+    assert health[130]["footnotes"] == ["6/"]
+    assert "6/" not in health[130]["name"]
+    assert health[135]["footnotes"] == ["1/"]
+    assert "1/" not in health[135]["name"]
+
+
+def test_tax_expenditures_payload_sums_provisions_and_mts_outlays(
+    payload: dict[str, Any],
+) -> None:
+    te = payload["tax_expenditures"]
+    assert te["source"] == {
+        "publisher": "U.S. Treasury, Office of Tax Analysis",
+        "title": "Tax Expenditures FY2027",
+        "table": "Table 1",
+        "year": 2026,
+        "file": "sources/tax_expenditures/Tax-Expenditures-FY2027.xlsx",
+    }
+    assert te["outlays_source"] == {
+        "publisher": "U.S. Treasury, Monthly Treasury Statement, Table 9",
+        "year": 2026,
+        "record_date": "2026-09-30",
+        "file": "sources/actuals/mts_table_9_2026-09-30.json",
+    }
+
+    expected_order = [
+        "Health",
+        "Income security",
+        "Social Security",
+        "Education, training, employment, and social services",
+        "Commerce and housing",
+        "Veterans benefits and services",
+        "General purpose fiscal assistance",
+    ]
+    functions = te["functions"]
+    assert [fn["name"] for fn in functions] == expected_order
+
+    by_name = {fn["name"]: fn for fn in functions}
+    for fn in functions:
+        assert fn["provision_count"] == len(fn["provisions"])
+        assert fn["provision_count"] > 0
+        computed_sum = sum(float(item["value"]) for item in fn["provisions"])
+        assert fn["te_sum"] == pytest.approx(computed_sum, abs=1e-3), fn["name"]
+
+    health = by_name["Health"]
+    assert health["te_sum"] == pytest.approx(359.72, abs=1e-3)
+    assert health["outlays_note"] is not None
+    assert "Health" in health["outlays_note"] and "Medicare" in health["outlays_note"]
+
+    income_security_provs = {item["line"]: item for item in by_name["Income security"]["provisions"]}
+    assert income_security_provs[141]["value"] == pytest.approx(37.25, abs=1e-3)
+    assert income_security_provs[149]["value"] == pytest.approx(156.48, abs=1e-3)
+
+    # Independently check MTS Table 9 outlay lookups by line_code_nbr.
+    raw_t9 = json.loads(
+        (DATA_DIR / "sources" / "actuals" / "mts_table_9_2026-09-30.json").read_bytes()
+    )
+    t9_billions = {
+        str(row["line_code_nbr"]): float(row["current_fytd_rcpt_outly_amt"]) / 1e9
+        for row in raw_t9["data"]
+        if row.get("current_fytd_rcpt_outly_amt") not in (None, "null")
+    }
+    assert by_name["Health"]["outlays"] == pytest.approx(
+        t9_billions["240"] + t9_billions["250"], abs=1e-3
+    )
+    assert by_name["Income security"]["outlays"] == pytest.approx(t9_billions["260"], abs=1e-3)
+    assert by_name["Social Security"]["outlays"] == pytest.approx(t9_billions["270"], abs=1e-3)
+    assert by_name["Education, training, employment, and social services"][
+        "outlays"
+    ] == pytest.approx(t9_billions["230"], abs=1e-3)
+    assert by_name["Commerce and housing"]["outlays"] == pytest.approx(
+        t9_billions["200"], abs=1e-3
+    )
+    assert by_name["Commerce and housing"]["outlays"] < 0.0
+    assert by_name["Veterans benefits and services"]["outlays"] == pytest.approx(
+        t9_billions["280"], abs=1e-3
+    )
+    assert by_name["General purpose fiscal assistance"]["outlays"] is None
+    assert by_name["General purpose fiscal assistance"]["outlays_note"] is not None

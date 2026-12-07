@@ -23,11 +23,13 @@ import {
   type BudgetView,
 } from "@/lib/budgetUrl";
 import { buildCompositionRibbons } from "@/lib/ribbons";
+import { buildTaxExpendituresModel } from "@/lib/taxExpenditures";
 import { buildTrustFundsSplitModel, resolveTrustFundsCoverage } from "@/lib/trustFunds";
 import { buildDebtWaterfall } from "@/lib/waterfall";
 import { BudgetSankey } from "./BudgetSankey";
 import { CompositionRibbons } from "./CompositionRibbons";
 import { DebtWaterfall } from "./DebtWaterfall";
+import { TaxExpendituresChart } from "./TaxExpendituresChart";
 import { TrustFundsSplit } from "./TrustFundsSplit";
 
 export function BudgetPageClient({
@@ -209,6 +211,19 @@ export function BudgetPageClient({
   const ribbonsModel = useMemo(
     () => buildCompositionRibbons(data, ribbonsUnit),
     [data, ribbonsUnit],
+  );
+
+  const presetNames = useMemo(
+    () => Object.fromEntries(Object.values(presetOverlays).map((item) => [item.id, item.name])),
+    [presetOverlays],
+  );
+
+  const taxExpendituresModel = useMemo(
+    () =>
+      data.tax_expenditures
+        ? buildTaxExpendituresModel(data.tax_expenditures, presetNames)
+        : null,
+    [data.tax_expenditures, presetNames],
   );
 
   function selectYear(rawYear: number) {
@@ -641,6 +656,31 @@ export function BudgetPageClient({
           </p>
         </div>
       </section>
+
+      {taxExpendituresModel ? (
+        <section
+          id="tax-expenditures"
+          className="chart budget-section"
+          aria-labelledby="budget-te-heading"
+        >
+          <div className="head">
+            <div className="budget-title">
+              <h2 id="budget-te-heading">Spending through the tax code</h2>
+              <span className="budget-status">Per year, FY{taxExpendituresModel.year}</span>
+            </div>
+          </div>
+
+          <p className="sentence">
+            Federal policy also works through tax preferences in the income tax code, called tax
+            expenditures. These paired bars compare FY{taxExpendituresModel.outlaysYear} direct
+            outlays (Treasury MTS actuals, per year) with the plain sum of FY
+            {taxExpendituresModel.year} income tax expenditure estimates from Treasury&apos;s Office
+            of Tax Analysis, grouped by budget function on one dollar scale.
+          </p>
+
+          <TaxExpendituresChart model={taxExpendituresModel} />
+        </section>
+      ) : null}
     </>
   );
 }

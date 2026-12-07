@@ -8,9 +8,14 @@ import {
   type BudgetUnit,
 } from "./anatomy";
 
-export type BudgetView = "sankey" | "debt" | "over-time";
+export type BudgetView = "sankey" | "debt" | "over-time" | "tax-expenditures";
 
-export const BUDGET_VIEWS: readonly BudgetView[] = ["sankey", "debt", "over-time"] as const;
+export const BUDGET_VIEWS: readonly BudgetView[] = [
+  "sankey",
+  "debt",
+  "over-time",
+  "tax-expenditures",
+] as const;
 
 export const BUDGET_BASES: readonly BudgetBasis[] = ["baseline", "actual"] as const;
 
@@ -56,7 +61,12 @@ function readParam(searchParams: SearchParamsLike, key: string): string | null {
 }
 
 function isBudgetView(value: string): value is BudgetView {
-  return value === "sankey" || value === "debt" || value === "over-time";
+  return (
+    value === "sankey" ||
+    value === "debt" ||
+    value === "over-time" ||
+    value === "tax-expenditures"
+  );
 }
 
 function isBudgetBasis(value: string): value is BudgetBasis {
