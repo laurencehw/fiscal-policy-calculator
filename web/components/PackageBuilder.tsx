@@ -434,7 +434,9 @@ function CalculatorNote({
   const { share, differs: apart } = calculatorGap(published, calc);
   // A percentage gap means something only when both figures cover the same years under the same law.
   // When the published score is for another decade or baseline, say so instead of printing a gap.
-  const comparable = sameBasis(publishedIdentity, model);
+  // A published score with no recorded window is not known to match, so no gap either.
+  const windowKnown = !publishedIdentity || Boolean(publishedIdentity.window);
+  const comparable = windowKnown && sameBasis(publishedIdentity, model);
   const differs = apart && comparable;
   return (
     <>
@@ -450,7 +452,11 @@ function CalculatorNote({
       ) : null}
       {!comparable && apart ? (
         <span>
-          ; the published score covers {publishedIdentity?.window || "another window"}, so no gap is shown (
+          ;{" "}
+          {publishedIdentity?.window
+            ? `the published score covers ${publishedIdentity.window}`
+            : "the published score's window is not on record"}
+          , so no gap is shown (
           <a href="/methods">Methods</a> compares like with like)
         </span>
       ) : null}

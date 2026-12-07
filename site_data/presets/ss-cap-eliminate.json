@@ -133,9 +133,8 @@
       "own_row_window": "unstated",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "Covered-wage bands are SSA-aligned aggregates, not worker-level SSA earnings records.",
-        "Benefit-offset and taxable-benefit interactions are simplified relative to Trustees methodology."
+        "Covered earnings come from Social Security Administration wage tables by earnings band, not from worker-level earnings records.",
+        "Higher benefits for workers who pay the extra tax, and the income tax on those benefits, are simplified relative to the Social Security actuaries' method."
       ],
       "caption": "Out-of-sample accuracy, payroll: 8 pre-registered rows miss their published scores by 18.6% on average (median 16.4%), worst 34.6% — 4 of the 8 fall inside the average. On this figure that is -$3,795.2B to -$2,604.8B typical, -$4,307.2B to -$2,092.8B at the worst row. Read off the out-of-sample tier only — not the calibrated tiers, whose agreement is by construction. It is the observed spread of this model against published scores for this class of policy, not a confidence interval."
     },
@@ -274,9 +273,8 @@
       "own_row_window": "unstated",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "Covered-wage bands are SSA-aligned aggregates, not worker-level SSA earnings records.",
-        "Benefit-offset and taxable-benefit interactions are simplified relative to Trustees methodology."
+        "Covered earnings come from Social Security Administration wage tables by earnings band, not from worker-level earnings records.",
+        "Higher benefits for workers who pay the extra tax, and the income tax on those benefits, are simplified relative to the Social Security actuaries' method."
       ],
       "caption": "Out-of-sample accuracy, payroll: 8 pre-registered rows miss their published scores by 18.6% on average (median 16.4%), worst 34.6% — 4 of the 8 fall inside the average. On this figure that is -$3,795.2B to -$2,604.8B typical, -$4,307.2B to -$2,092.8B at the worst row. Read off the out-of-sample tier only — not the calibrated tiers, whose agreement is by construction. It is the observed spread of this model against published scores for this class of policy, not a confidence interval."
     },

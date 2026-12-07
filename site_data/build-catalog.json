@@ -981,10 +981,10 @@
   {
     "build_id": "drug-negotiation-expand",
     "label": "💊 Expand Drug Negotiation (-$500B)",
-    "score": -500.0,
+    "score": -41.8,
     "area": "Illustrative - unfitted reconstructions",
-    "source": "CBO/Estimate",
-    "source_date": "2023",
+    "source": "This calculator (the earlier reference figure was withdrawn)",
+    "source_date": "",
     "exclusive_groups": [
       "drug-pricing"
     ],
@@ -997,6 +997,7 @@
       "generational": "current"
     },
     "illustrative": true,
+    "withdrawn_target_billions": -500.0,
     "cbo_published": false,
     "status": null
   },
@@ -1023,10 +1024,10 @@
   {
     "build_id": "drug-reference-pricing",
     "label": "💊 International Reference Pricing (-$100B)",
-    "score": -100.0,
+    "score": -801.0,
     "area": "Illustrative - unfitted reconstructions",
-    "source": "RAND/Estimate",
-    "source_date": "2021",
+    "source": "This calculator (the earlier reference figure was withdrawn)",
+    "source_date": "",
     "exclusive_groups": [
       "drug-pricing"
     ],
@@ -1039,6 +1040,7 @@
       "generational": "current"
     },
     "illustrative": true,
+    "withdrawn_target_billions": -100.0,
     "cbo_published": false,
     "status": null
   },

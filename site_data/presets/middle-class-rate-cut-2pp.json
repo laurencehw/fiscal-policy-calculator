@@ -133,10 +133,9 @@
       "own_row_window": null,
       "holdout_status": "not_applicable_generic",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "The pre-registered out-of-sample rows of this class test smaller changes or changes of the other sign, so this model's accuracy on a reform of this size has not been measured.",
-        "Thresholds are statutory taxable-income boundaries applied to IRS SOI AGI size classes; real bracket creep is not modelled.",
-        "Behavioral response uses a static Elasticity of Taxable Income (ETI) formula without income-shifting or multi-year timing lags."
+        "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
+        "Thresholds are set on taxable income and applied to IRS income classes, which are on adjusted gross income, and the dollar thresholds are held fixed while incomes grow over the decade.",
+        "People's response to the rate change is a single elasticity of taxable income (0.25), weighted by how far up the income distribution the change reaches. Shifting income between the individual and corporate taxes, and responses that take several years to appear, are not modelled."
       ],
       "caption": "No out-of-sample band: the 11 pre-registered ordinary rate change rows are all rate increases; no row tests a rate cut, so the class's error does not carry over to this one. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction."
     },
@@ -275,10 +274,9 @@
       "own_row_window": null,
       "holdout_status": "not_applicable_generic",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "The pre-registered out-of-sample rows of this class test smaller changes or changes of the other sign, so this model's accuracy on a reform of this size has not been measured.",
-        "Thresholds are statutory taxable-income boundaries applied to IRS SOI AGI size classes; real bracket creep is not modelled.",
-        "Behavioral response uses a static Elasticity of Taxable Income (ETI) formula without income-shifting or multi-year timing lags."
+        "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
+        "Thresholds are set on taxable income and applied to IRS income classes, which are on adjusted gross income, and the dollar thresholds are held fixed while incomes grow over the decade.",
+        "People's response to the rate change is a single elasticity of taxable income (0.25), weighted by how far up the income distribution the change reaches. Shifting income between the individual and corporate taxes, and responses that take several years to appear, are not modelled."
       ],
       "caption": "No out-of-sample band: the 11 pre-registered ordinary rate change rows are all rate increases; no row tests a rate cut, so the class's error does not carry over to this one. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction."
     },

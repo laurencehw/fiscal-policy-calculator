@@ -41,11 +41,12 @@ export default function TailorPage() {
         <span className="eyebrow">Tailor</span>
         <h1>Score your own rate change</h1>
         <p className="sentence">
-          Raise or cut an income or corporate rate, and the engine scores the ten-year deficit effect.
+          Raise or cut an income tax rate, the top rate on capital gains and dividends, or the corporate rate, and the
+          engine scores the ten-year deficit effect.
         </p>
         <p className="note">
-          The engine can also score capital gains rates, spending changes and phase-ins, and I plan to add those to this
-          page.
+          Spending changes are not on this page; <a href="/build">Build</a> lists the spending options with their
+          published scores.
         </p>
         <StaleLink scoresDate={scoresDate} />
       </header>

@@ -243,6 +243,31 @@ export type ScorecardEntry = {
   published_range_low_billions: number | null;
   published_range_high_billions: number | null;
   within_published_range: boolean | null;
+  /** Provenance of the target: line_item, secondhand, model_estimate, ... */
+  provenance?: string;
+  /** The window the published figure covers, where a record states one. */
+  budget_window?: string | null;
+};
+
+/** site_data/validation/sealed.json: the sealed battery, never pooled with the 44 rows. */
+export type SealedRow = {
+  case_id: string;
+  name: string;
+  published_10yr_billions: number;
+  source: string;
+  source_url: string | null;
+  window?: string;
+  direction?: "cut" | "rise";
+  model_10yr_billions?: number;
+  abs_percent_error?: number;
+  direction_match?: boolean;
+  reason?: string;
+};
+
+export type SealedBattery = {
+  summary: { lock_date: string; entered: number; scored: number; tax_cuts_entered: number; mean_abs_error: number | null };
+  rows: SealedRow[];
+  retired: SealedRow[];
 };
 
 /** site_data/views/<id>.json: who pays and economic effects for one preset. */

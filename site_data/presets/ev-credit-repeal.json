@@ -133,10 +133,7 @@
       "own_row_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "No pre-registered out-of-sample row scores a policy of this class, so this model's accuracy on one has not been measured.",
-        "Scored as a $7,500 credit on a 1.5M-vehicle base growing 15%/yr; the income and vehicle-price caps, the separate used (25E) and commercial (45W) credits, and the demand response to withdrawing the subsidy are not modelled.",
-        "Adding the used-vehicle credit (sec. 25E, $7.4B) would give $189.8B. For scale on how far this number has travelled, the repo's own knowledge base still gives a $30-60B range on the 2022 baseline and JCX-18-22 scored the same credits at $14.2B over FY2022-2031."
+        "Scored as a $7,500 credit on a vehicle count growing 15% a year. The income and price caps, the used and commercial vehicle credits, and the fall in EV purchases once the credit goes are not modelled."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores a carbon price or an energy credit. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },
@@ -275,10 +272,7 @@
       "own_row_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "No pre-registered out-of-sample row scores a policy of this class, so this model's accuracy on one has not been measured.",
-        "Scored as a $7,500 credit on a 1.5M-vehicle base growing 15%/yr; the income and vehicle-price caps, the separate used (25E) and commercial (45W) credits, and the demand response to withdrawing the subsidy are not modelled.",
-        "Adding the used-vehicle credit (sec. 25E, $7.4B) would give $189.8B. For scale on how far this number has travelled, the repo's own knowledge base still gives a $30-60B range on the 2022 baseline and JCX-18-22 scored the same credits at $14.2B over FY2022-2031."
+        "Scored as a $7,500 credit on a vehicle count growing 15% a year. The income and price caps, the used and commercial vehicle credits, and the fall in EV purchases once the credit goes are not modelled."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores a carbon price or an energy credit. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },

@@ -133,13 +133,8 @@
       "own_row_window": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "No pre-registered out-of-sample row scores a policy of this class, so this model's accuracy on one has not been measured.",
-        "The -$100B target is a RAND-derived illustrative figure ('RAND/Estimate' in the record), not a scored legislative proposal, and it is far below what any published score of a policy like this carries: CBO scored H.R. 3's cap at 120% of the average international market price — which reached a limited set of drugs, not the whole Medicare book — at about $456B over 2020-2029 (publication 55936). Most of this row's remaining error is the target, not the module.",
-        "It used to apply the all-drug *gross list* ratio 2.56x to all $275B of Medicare drug spending, including the generics where US prices are already 33% below the OECD comparison.",
-        "The implied cut in net brand prices, about 61%, is close to the roughly 55% average net-price reduction CBO estimated for H.R. 3's first negotiated group, so the residual is a base question rather than a price question.",
-        "Four changes, and the decomposition matters because three of them run one way and the fourth is bigger than all three. Restricting the base to the 87.1% of US brand-originator sales RAND's index actually reaches (its own Tables A.4 p. 36, A.6 p. 38 and 2.2 p. 12 — the index is computed on presentations sold in both markets) takes it to -$649.8B. Rebuilding the Part D federal share from the three channels Medicare actually pays through, re-weighted to the IRA's 2025 benefit redesign (0.776 against the 2023 aggregate's 0.763), puts it at -$658.1B. Replacing an unsourced flat 5% availability haircut with CBO's own H.R. 3 figure — 8 to 15 fewer launches out of ~300 over a decade, so 3.83% — adds $9.7B.",
-        "Still missing: no utilisation response. A 61% cut in brand prices should raise the quantity dispensed. No term was invented."
+        "The drug-pricing module is an unfitted reconstruction. It misses the published scores it can be checked against by wide margins, so read its figures as illustrative.",
+        "The -$100B figure once shown as this policy's benchmark was withdrawn: it came from a RAND price index, not a budget score. Higher use of drugs whose prices fall is not modelled."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores a drug-pricing reform. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },
@@ -278,13 +273,8 @@
       "own_row_window": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "No pre-registered out-of-sample row scores a policy of this class, so this model's accuracy on one has not been measured.",
-        "The -$100B target is a RAND-derived illustrative figure ('RAND/Estimate' in the record), not a scored legislative proposal, and it is far below what any published score of a policy like this carries: CBO scored H.R. 3's cap at 120% of the average international market price — which reached a limited set of drugs, not the whole Medicare book — at about $456B over 2020-2029 (publication 55936). Most of this row's remaining error is the target, not the module.",
-        "It used to apply the all-drug *gross list* ratio 2.56x to all $275B of Medicare drug spending, including the generics where US prices are already 33% below the OECD comparison.",
-        "The implied cut in net brand prices, about 61%, is close to the roughly 55% average net-price reduction CBO estimated for H.R. 3's first negotiated group, so the residual is a base question rather than a price question.",
-        "Four changes, and the decomposition matters because three of them run one way and the fourth is bigger than all three. Restricting the base to the 87.1% of US brand-originator sales RAND's index actually reaches (its own Tables A.4 p. 36, A.6 p. 38 and 2.2 p. 12 — the index is computed on presentations sold in both markets) takes it to -$649.8B. Rebuilding the Part D federal share from the three channels Medicare actually pays through, re-weighted to the IRA's 2025 benefit redesign (0.776 against the 2023 aggregate's 0.763), puts it at -$658.1B. Replacing an unsourced flat 5% availability haircut with CBO's own H.R. 3 figure — 8 to 15 fewer launches out of ~300 over a decade, so 3.83% — adds $9.7B.",
-        "Still missing: no utilisation response. A 61% cut in brand prices should raise the quantity dispensed. No term was invented."
+        "The drug-pricing module is an unfitted reconstruction. It misses the published scores it can be checked against by wide margins, so read its figures as illustrative.",
+        "The -$100B figure once shown as this policy's benchmark was withdrawn: it came from a RAND price index, not a budget score. Higher use of drugs whose prices fall is not modelled."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores a drug-pricing reform. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },

@@ -133,13 +133,9 @@
       "own_row_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "No pre-registered out-of-sample row scores a policy of this class, so this model's accuracy on one has not been measured.",
-        "The schedule is now Executive Order 14257's own formula - 2024 bilateral goods deficit over goods imports from that partner, halved, floored at 10% - applied to Census 2024 across 230 partners, with the Annex II sectors removed partner by partner and the USMCA partners out. Checked against sixteen published Annex I rates the module never reads, the reconstruction reproduces every one within 0.8pp (China 0.3373 against 0.34, Vietnam 0.4521 against 0.46, the EU bloc 0.1951 against 0.20), every residual the same sign because Annex I rounds up.",
-        "The row got worse against its anchor and better against its range, and both readings are correct. Its old 6.9% was a $1,632B base two-thirds the right size meeting a rate nobody proposed; the schedule gives $1,679.2B of covered imports at a 27.7% covered-weighted rate and the score moves -$1,396.8B -> -$1,642.0B, 6.9% -> 9.5% against Tax Foundation's $1.5T anchor.",
-        "Trade diversion is still a single elasticity, and the convexity that matters is now priced: rates run from the 10% floor to 48.7%, the elasticity doubles above a 30pp price change, and evaluating the schedule row by row is not the same object as evaluating once at its base-weighted average.",
-        "The score is conventional - avoidance and the income-and-payroll offset, and nothing else - which is the column CRFB, Tax Foundation and Yale all publish. GDP feedback and retaliation are reported beside it.",
-        "The superseded -$1.2T was exactly Tax Foundation's *dynamic* score sitting in a scorecard whose every other target is conventional. CRFB's April 2025 comparison prints three conventional estimates of the same announced schedule over FY2025-2034 — $1.8T (CRFB), $1.5T (Tax Foundation), $1.4T (Yale Budget Lab) — so the published target is [-$1,800B, -$1,400B]. The figure carried here is Tax Foundation's, the publisher this repository's other tariff benchmarks use, and it is an anchor inside the range rather than a selection among the three."
+        "The figure is a conventional score: it nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes, but not the effect on GDP or any foreign retaliation. Those are shown separately.",
+        "Partner rates follow Executive Order 14257's own formula on 2024 Census trade data, and reproduce the sixteen published rates to within 0.8 points.",
+        "Published estimates of the same schedule run from $1.4 trillion to $1.8 trillion; the figure carried as the benchmark is Tax Foundation's, inside that range."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores a tariff. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },
@@ -278,13 +274,9 @@
       "own_row_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "No pre-registered out-of-sample row scores a policy of this class, so this model's accuracy on one has not been measured.",
-        "The schedule is now Executive Order 14257's own formula - 2024 bilateral goods deficit over goods imports from that partner, halved, floored at 10% - applied to Census 2024 across 230 partners, with the Annex II sectors removed partner by partner and the USMCA partners out. Checked against sixteen published Annex I rates the module never reads, the reconstruction reproduces every one within 0.8pp (China 0.3373 against 0.34, Vietnam 0.4521 against 0.46, the EU bloc 0.1951 against 0.20), every residual the same sign because Annex I rounds up.",
-        "The row got worse against its anchor and better against its range, and both readings are correct. Its old 6.9% was a $1,632B base two-thirds the right size meeting a rate nobody proposed; the schedule gives $1,679.2B of covered imports at a 27.7% covered-weighted rate and the score moves -$1,396.8B -> -$1,642.0B, 6.9% -> 9.5% against Tax Foundation's $1.5T anchor.",
-        "Trade diversion is still a single elasticity, and the convexity that matters is now priced: rates run from the 10% floor to 48.7%, the elasticity doubles above a 30pp price change, and evaluating the schedule row by row is not the same object as evaluating once at its base-weighted average.",
-        "The score is conventional - avoidance and the income-and-payroll offset, and nothing else - which is the column CRFB, Tax Foundation and Yale all publish. GDP feedback and retaliation are reported beside it.",
-        "The superseded -$1.2T was exactly Tax Foundation's *dynamic* score sitting in a scorecard whose every other target is conventional. CRFB's April 2025 comparison prints three conventional estimates of the same announced schedule over FY2025-2034 — $1.8T (CRFB), $1.5T (Tax Foundation), $1.4T (Yale Budget Lab) — so the published target is [-$1,800B, -$1,400B]. The figure carried here is Tax Foundation's, the publisher this repository's other tariff benchmarks use, and it is an anchor inside the range rather than a selection among the three."
+        "The figure is a conventional score: it nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes, but not the effect on GDP or any foreign retaliation. Those are shown separately.",
+        "Partner rates follow Executive Order 14257's own formula on 2024 Census trade data, and reproduce the sixteen published rates to within 0.8 points.",
+        "Published estimates of the same schedule run from $1.4 trillion to $1.8 trillion; the figure carried as the benchmark is Tax Foundation's, inside that range."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores a tariff. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },

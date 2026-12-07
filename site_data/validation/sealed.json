@@ -1,0 +1,77 @@
+{
+  "summary": {
+    "lock_date": "2026-11-26",
+    "entered": 3,
+    "scored": 3,
+    "tax_cuts_entered": 1,
+    "mean_abs_error": 54.4
+  },
+  "rows": [
+    {
+      "case_id": "tf3_opt1_top_rate_35",
+      "name": "Tax Foundation Option 1: Lower the Top Marginal Individual Income Tax Rate to 35 Percent",
+      "published_10yr_billions": 625.3,
+      "source": "Tax Foundation",
+      "window": "CY2027-2036",
+      "entered_date": "2026-11-26",
+      "scoring_enabled": true,
+      "direction": "cut",
+      "limitations": [
+        "Tax Foundation's window is calendar 2027-2036; the model scores fiscal 2027-2036.",
+        "Tax Foundation's figure is a primary deficit change: it excludes interest, as the model's conventional score does."
+      ],
+      "model_10yr_billions": 230.1,
+      "abs_percent_error": 63.2,
+      "direction_match": true,
+      "source_url": "https://taxfoundation.org/tax-reform-guide/option/lower-the-top-marginal-individual-income-tax-rate-to-35/"
+    },
+    {
+      "case_id": "tf3_opt4_top_rate_50",
+      "name": "Tax Foundation Option 4: Raise the Top Marginal Individual Income Tax Rate to 50 Percent",
+      "published_10yr_billions": -1603.8,
+      "source": "Tax Foundation",
+      "window": "CY2027-2036",
+      "entered_date": "2026-11-26",
+      "scoring_enabled": true,
+      "direction": "rise",
+      "limitations": [
+        "Tax Foundation's window is calendar 2027-2036; the model scores fiscal 2027-2036.",
+        "Tax Foundation's figure is a primary deficit change: it excludes interest, as the model's conventional score does."
+      ],
+      "model_10yr_billions": -1495.8,
+      "abs_percent_error": 6.7,
+      "direction_match": true,
+      "source_url": "https://taxfoundation.org/tax-reform-guide/option/raise-the-top-marginal-individual-income-tax-rate-to-50/"
+    },
+    {
+      "case_id": "tf3_opt8_cg_top_rate_30",
+      "name": "Tax Foundation Option 8: Raise the Top Tax Rate on Capital Gains and Dividends to 30 Percent",
+      "published_10yr_billions": -362.5,
+      "source": "Tax Foundation",
+      "window": "CY2027-2036",
+      "entered_date": "2026-11-26",
+      "scoring_enabled": true,
+      "direction": "rise",
+      "limitations": [
+        "Tax Foundation's window is calendar 2027-2036; the model scores fiscal 2027-2036.",
+        "Tax Foundation's figure is a primary deficit change: it excludes interest, as the model's conventional score does.",
+        "The capital-gains module reads its threshold on its SOI income grid, not on taxable income, so the 20% bracket's $613,700 (joint, 2026) is an approximation of where the top rate starts."
+      ],
+      "model_10yr_billions": -24.8,
+      "abs_percent_error": 93.2,
+      "direction_match": true,
+      "source_url": "https://taxfoundation.org/tax-reform-guide/option/raise-the-top-tax-rate-on-capital-gains-and-dividends-to-30/"
+    }
+  ],
+  "retired": [
+    {
+      "case_id": "tf3_opt7_cg_top_rate_15",
+      "published_10yr_billions": 170.7,
+      "reason": "Retired under rule 3 when planning/lanes/REVIEW_cg_top_bracket_scope.md opened to scope thresholded capital-gains rate changes to statutory brackets at or above the threshold.",
+      "model_10yr_billions": 153.6,
+      "abs_percent_error": 10.0,
+      "source_url": "https://taxfoundation.org/tax-reform-guide/option/lower-the-top-tax-rate-on-capital-gains-and-dividends-to-15/",
+      "name": "Tax Foundation Option 7: Lower the Top Tax Rate on Capital Gains and Dividends to 15 Percent"
+    }
+  ]
+}

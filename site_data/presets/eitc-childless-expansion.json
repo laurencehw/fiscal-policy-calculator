@@ -133,10 +133,8 @@
       "own_row_window": "FY2025-2034",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "No pre-registered out-of-sample row scores a policy of this class, so this model's accuracy on one has not been measured.",
-        "NO LONGER A TAUTOLOGICAL FITTED ROW. The module's annual for this benchmark is -$17.8B, which is the *superseded* $178B target divided by exactly ten; the target is now Treasury's published $162.6B, so the reported error is a real 9.5% rather than the by-construction 0.0% it used to be, and no constant was retuned to close it. The leave-one-out row is still the better read: run_loo.py derives this case per unit from the CPS microdata and never touches the annual.",
-        "The derived side under-predicts this row for two reasons in the survey file rather than the rules: CPS ASEC carries no self-employment earnings, which the EITC counts, and the tax-unit builder folds 19-to-23-year-olds with a parent pointer into the parent's unit - which is most of the population an age expansion from 25 to 19 is about."
+        "Eligibility is computed on tax units built from the Census CPS survey, which carries no self-employment earnings and groups some young adults with their parents, so the eligible population is approximate.",
+        "Both gaps push the calculator's estimate below Treasury's."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores a refundable credit. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },
@@ -275,10 +273,8 @@
       "own_row_window": "FY2025-2034",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "No pre-registered out-of-sample row scores a policy of this class, so this model's accuracy on one has not been measured.",
-        "NO LONGER A TAUTOLOGICAL FITTED ROW. The module's annual for this benchmark is -$17.8B, which is the *superseded* $178B target divided by exactly ten; the target is now Treasury's published $162.6B, so the reported error is a real 9.5% rather than the by-construction 0.0% it used to be, and no constant was retuned to close it. The leave-one-out row is still the better read: run_loo.py derives this case per unit from the CPS microdata and never touches the annual.",
-        "The derived side under-predicts this row for two reasons in the survey file rather than the rules: CPS ASEC carries no self-employment earnings, which the EITC counts, and the tax-unit builder folds 19-to-23-year-olds with a parent pointer into the parent's unit - which is most of the population an age expansion from 25 to 19 is about."
+        "Eligibility is computed on tax units built from the Census CPS survey, which carries no self-employment earnings and groups some young adults with their parents, so the eligible population is approximate.",
+        "Both gaps push the calculator's estimate below Treasury's."
       ],
       "caption": "No out-of-sample band: no pre-registered row scores a refundable credit. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
     },

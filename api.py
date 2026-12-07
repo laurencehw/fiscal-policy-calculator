@@ -795,6 +795,8 @@ class ScorecardEntryModel(BaseModel):
     official_10yr_billions_line_item: float | None = None
     # One line on what the transcription established, or what was searched.
     sourcing_note: str = ""
+    # The budget window the published figure covers, where a record states one.
+    budget_window: str | None = None
     # True when somebody opened the primary document and read the row, as
     # opposed to the entry merely being *labelled* line_item from a deep link.
     # Deliberately stricter than `provenance`, and the summary's
@@ -1354,6 +1356,19 @@ def list_benchmarks():
     )
 
 
+def _benchmark_window(policy_id: str) -> str | None:
+    """The budget window the published figure covers, where a record states one."""
+    from fiscal_model.validation.benchmark_sources import source_for
+    from fiscal_model.validation.cbo_scores import KNOWN_SCORES
+
+    score = KNOWN_SCORES.get(policy_id)
+    window = getattr(score, "budget_window", None) if score is not None else None
+    if not window:
+        source = source_for(policy_id)
+        window = source.window if source is not None else None
+    return (window or "").strip() or None
+
+
 @app.get("/validation/scorecard", response_model=ScorecardResponse)
 def validation_scorecard():
     """
@@ -1391,6 +1406,7 @@ def validation_scorecard():
                 **entry.__dict__,
                 "evidence_type": evidence_type_for_entry(entry),
                 "holdout_status": holdout_status_for_entry(entry),
+                "budget_window": _benchmark_window(entry.policy_id),
             }
         )
         for entry in summary.entries

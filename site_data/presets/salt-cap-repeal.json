@@ -7,7 +7,7 @@
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": 740.3092628941015,
     "static_revenue_effect": -705.0564408515253,
-    "behavioral_offset": 35.25282204257627,
+    "behavioral_offset": 35.25282204257626,
     "final_static_effect": -740.3092628941015,
     "gdp_effect": null,
     "employment_effect": null,
@@ -18,10 +18,10 @@
     "year_by_year": [
       {
         "year": 2026,
-        "revenue_effect": -49.629267952151054,
-        "behavioral_offset": 2.481463397607553,
+        "revenue_effect": -49.62926795215105,
+        "behavioral_offset": 2.4814633976075524,
         "dynamic_feedback": 0.0,
-        "final_effect": 52.11073134975861,
+        "final_effect": 52.1107313497586,
         "debt_service": null,
         "dynamic_effect": null
       },
@@ -133,9 +133,8 @@
       "own_row_window": "FY2025-2034, against an extended-TCJA baseline",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "The target and this benchmark's twin `eliminate_salt` state opposite baselines: repeal is priced against a permanent $10,000 cap and elimination against CBO's world where the cap has lapsed. Both are now stated rather than hidden; reconciling them needs a baseline-vintage concept the expenditure module does not have.",
-        "P.L. 119-21 sec. 70120 replaced the $10,000 cap with $40,000 for 2025-2029 (indexed 1%/yr, phased down above $500,000 of MAGI, never below $10,000) reverting permanently to $10,000 in 2030, so 'repeal the $10,000 cap' describes no live reform for most of the window. JCT's own row for that provision is +$946.2B over FY2025-2034 and is already carried as `pl119_21_salt_cap_40k`."
+        "Penn Wharton's published figure repeals a permanent $10,000 cap. Under current law the cap is $40,000 until 2029, so this page's figure, which repeals current law's cap, is smaller.",
+        "New itemisers who return once the cap is lifted are not observed in the IRS data from the $10,000-cap years, so the response is understated."
       ],
       "caption": "Out-of-sample accuracy, tax expenditure: 2 pre-registered rows miss their published scores by 7.1% on average (median 7.1%), worst 12.8% — 1 of the 2 falls inside the average. On this figure that is +$687.7B to +$792.9B typical, +$645.5B to +$835.1B at the worst row. Read off the out-of-sample tier only — not the calibrated tiers, whose agreement is by construction. It is the observed spread of this model against published scores for this class of policy, not a confidence interval."
     },
@@ -148,7 +147,7 @@
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": 740.3092628941015,
     "static_revenue_effect": -705.0564408515253,
-    "behavioral_offset": 35.25282204257627,
+    "behavioral_offset": 35.25282204257626,
     "final_static_effect": -740.3092628941015,
     "gdp_effect": 0.7669661345897812,
     "employment_effect": 49.08583261374599,
@@ -159,12 +158,12 @@
     "year_by_year": [
       {
         "year": 2026,
-        "revenue_effect": -49.629267952151054,
-        "behavioral_offset": 2.481463397607553,
+        "revenue_effect": -49.62926795215105,
+        "behavioral_offset": 2.4814633976075524,
         "dynamic_feedback": 9.048095367760329,
-        "final_effect": 52.11073134975861,
-        "debt_service": 2.0844292539903444,
-        "dynamic_effect": 45.14706523598863
+        "final_effect": 52.1107313497586,
+        "debt_service": 2.084429253990344,
+        "dynamic_effect": 45.14706523598861
       },
       {
         "year": 2027,
@@ -172,7 +171,7 @@
         "behavioral_offset": 2.5783508904552033,
         "dynamic_feedback": 10.435709830895496,
         "final_effect": 54.14536869955927,
-        "debt_service": 4.250244001972716,
+        "debt_service": 4.250244001972715,
         "dynamic_effect": 47.95990287063649
       },
       {
@@ -274,9 +273,8 @@
       "own_row_window": "FY2025-2034, against an extended-TCJA baseline",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "holdout labels follow the locked post-2026-05-02 regression protocol; they are not retroactive historical out-of-sample claims.",
-        "The target and this benchmark's twin `eliminate_salt` state opposite baselines: repeal is priced against a permanent $10,000 cap and elimination against CBO's world where the cap has lapsed. Both are now stated rather than hidden; reconciling them needs a baseline-vintage concept the expenditure module does not have.",
-        "P.L. 119-21 sec. 70120 replaced the $10,000 cap with $40,000 for 2025-2029 (indexed 1%/yr, phased down above $500,000 of MAGI, never below $10,000) reverting permanently to $10,000 in 2030, so 'repeal the $10,000 cap' describes no live reform for most of the window. JCT's own row for that provision is +$946.2B over FY2025-2034 and is already carried as `pl119_21_salt_cap_40k`."
+        "Penn Wharton's published figure repeals a permanent $10,000 cap. Under current law the cap is $40,000 until 2029, so this page's figure, which repeals current law's cap, is smaller.",
+        "New itemisers who return once the cap is lifted are not observed in the IRS data from the $10,000-cap years, so the response is understated."
       ],
       "caption": "Out-of-sample accuracy, tax expenditure: 2 pre-registered rows miss their published scores by 7.1% on average (median 7.1%), worst 12.8% — 1 of the 2 falls inside the average. On this figure that is +$687.7B to +$792.9B typical, +$645.5B to +$835.1B at the worst row. Read off the out-of-sample tier only — not the calibrated tiers, whose agreement is by construction. It is the observed spread of this model against published scores for this class of policy, not a confidence interval."
     },
