@@ -58,10 +58,10 @@ exercises:
           minus Social Security benefits they will receive (~40% of final wage),
           as a share of lifetime wages. With baseline labor tax 25% and SS
           replacement 40%, the net rate depends on when cohorts enter/exit.
-          For 1980-2010 cohorts, expect roughly 20-30%.
+          For 1980-2010 cohorts, expect roughly 15-20%.
       - level: 2
         text: >
-          Run: from fiscal_model.models.olg import OLGModel; model = OLGModel()
+          Run: from fiscal_model.models.olg import SimpleOLGModel; model = SimpleOLGModel()
           result = model.run(); mask = (result.birth_years >= 1980) & (result.birth_years <= 2010)
           print(result.net_tax_rate[mask].mean())
     validation:

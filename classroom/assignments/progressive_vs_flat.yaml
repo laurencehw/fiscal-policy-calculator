@@ -88,13 +88,13 @@ exercises:
       exemption. To be revenue-neutral, it must raise the same amount as the
       current system (~$2.2 trillion/year in individual income taxes).
 
-      Given a $15,000 personal exemption, there are roughly 130 million
-      taxable filers with average taxable income of ~$55,000.
+      IRS data for tax year 2023 show roughly 112 million taxable returns with
+      average taxable income of ~$104,000. Give each a $15,000 personal exemption.
 
-      Total taxable base (above exemption) ≈ 130M × ($55,000 − $15,000) = $5.2T
+      Total taxable base (above exemption) ≈ 112M × ($104,000 − $15,000) ≈ $10.0T
 
       At what flat rate does revenue = $2.2T?
-      Answer: $2.2T / $5.2T = ____%
+      Answer: $2.2T / $10.0T = ____%
 
       Enter the required flat rate as a percentage (e.g., enter 22.5 for 22.5%).
     parameters:

@@ -135,8 +135,8 @@ exercises:
         text: >
           CBO's estimate of $1.9T to remove the SALT cap assumes ~10-12M affected
           filers, average additional deduction of ~$15,000, at a 35-37% marginal
-          rate: $15K × 35% × 10.5M filers × 10 years ≈ $551B/year... but SALT
-          interactions with AMT and phase-outs make it larger.
+          rate: $15K × 35% × 10.5M filers ≈ $55B/year, or about $551B over
+          10 years. SALT interactions with AMT and phase-outs make it larger.
     validation:
       method: range_check
       min_acceptable: 1000.0

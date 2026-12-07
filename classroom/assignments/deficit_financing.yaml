@@ -228,7 +228,8 @@ exercises:
          remain below growth rates, can the US run indefinite primary deficits?
       3. Quantify the fiscal cost of the "doom loop": if markets demand a
          +100bp risk premium on US debt due to fiscal concerns, what is the
-         additional annual interest cost (current debt ~$36T)?
+         additional annual interest cost (use the ~$30T of debt from the
+         graduate exercise)?
       4. Compare the US fiscal position with Japan (D/Y=250%), Germany
          (D/Y=65%), and the UK (D/Y=100%). What explains the difference in
          market reaction?
@@ -245,8 +246,8 @@ exercises:
     hints:
       - level: 1
         text: >
-          Doom loop interest cost: $36T × 0.01 = $360B/year additional interest.
-          At current $1.0T interest expense, this is a 36% increase.
+          Doom loop interest cost: $30T × 0.01 = $300B/year additional interest.
+          At current $1.0T interest expense, this is a 30% increase.
           Blanchard (2019): r<g since 1980 (with gaps), but this is not guaranteed
           and does not apply equally to all countries.
     validation:

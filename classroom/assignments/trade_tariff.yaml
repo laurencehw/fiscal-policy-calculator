@@ -134,8 +134,10 @@ exercises:
         text: >
           Average per-household cost = ($900+$1,200+$1,500+$1,700+$2,200)/5 = $1,500.
           Total = $1,500 × 130M = $195B/year.
-          Note: this is larger than government revenue ($217B) because some
-          consumer losses come from deadweight loss, not transferred to government.
+          Compare it with Exercise 1: it is below the $217B of duties in that
+          hand calculation and above the model's lower annual figure. The
+          per-household costs here are rounded illustrations, so the difference
+          is not a measured deadweight loss.
     validation:
       method: range_check
       min_acceptable: 150.0
