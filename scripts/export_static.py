@@ -127,6 +127,8 @@ STRIP_POLICY_IDS: dict[str, str] = {
     "corporate-15pct": "trump_corporate_15",
     "pillar-two-adoption": "pillar_two_adoption",
     "tariff-reciprocal": "reciprocal_tariffs",
+    "tariff-universal-10pct": "trump_universal_10",
+    "tcja-full-extension": "tcja_full_extension",
 }
 
 

@@ -100,5 +100,63 @@
       "source_document": "Committee for a Responsible Federal Budget, 'How Much Will Trump's New Tariffs Raise?'",
       "label": "Committee for a Responsible Federal Budget range"
     }
+  },
+  "tariff-universal-10pct": {
+    "policy_id": "trump_universal_10",
+    "model_billions": -1380.9748052721804,
+    "subject": "Published scores of this reform",
+    "window": "",
+    "basis": "conventional ten-year scores, as each house printed them",
+    "caveat": "The houses price different ten-year windows (Tax Foundation FY2025-2034; Committee for a Responsible Federal Budget FY2026-2035), and the figures are not adjusted to one. Tax Foundation: Already the scorecard target for this preset. Committee for a Responsible Federal Budget: CRFB rounds to the nearest $100B and says the figure would be about 15% lower on FY2025-2034. Its table also prices this tariff before the 2025 tariffs were enacted.",
+    "estimates": [
+      {
+        "estimator": "Tax Foundation",
+        "document": "Tax Foundation Fiscal Fact 861 (April 2025), Table 3, conventional",
+        "url": "https://taxfoundation.org/wp-content/uploads/2025/04/FF861.pdf",
+        "window": "2025-2034",
+        "value_billions": -2171.1,
+        "fitted": false,
+        "calibrated": false
+      },
+      {
+        "estimator": "Committee for a Responsible Federal Budget",
+        "document": "CRFB, Options to Raise Tariff Revenue (17 December 2024), conventional column",
+        "url": "https://www.crfb.org/blogs/options-raise-tariff-revenue",
+        "window": "FY2026-2035",
+        "value_billions": -1800.0,
+        "fitted": false,
+        "calibrated": false
+      }
+    ],
+    "range": null
+  },
+  "tcja-full-extension": {
+    "policy_id": "tcja_full_extension",
+    "model_billions": 4581.937589425783,
+    "subject": "Published scores of this reform",
+    "window": "FY2025-2034",
+    "basis": "conventional ten-year scores, as each house printed them",
+    "caveat": "CBO: The repository's TCJA module is fitted to this figure, so the model sits on it by construction. Penn Wharton Budget Model: Individual and estate provisions only; PWBM's $4,011B total adds $623B of business provisions the module does not extend.",
+    "estimates": [
+      {
+        "estimator": "CBO",
+        "document": "CBO, Budgetary Outcomes Under Alternative Assumptions About Spending and Revenues (May 2024), publication 60271",
+        "url": "https://www.cbo.gov/publication/60271",
+        "window": "FY2025-2034",
+        "value_billions": 4600.0,
+        "fitted": true,
+        "calibrated": false
+      },
+      {
+        "estimator": "Penn Wharton Budget Model",
+        "document": "PWBM, The Budgetary and Economic Effects of Permanently Extending the 2017 TCJA's Expiring Provisions (22 May 2024), Table 1, individual subtotal",
+        "url": "https://budgetmodel.wharton.upenn.edu/p/2024-05-22-tcja-extenders/",
+        "window": "2025-2034",
+        "value_billions": 3388.0,
+        "fitted": false,
+        "calibrated": false
+      }
+    ],
+    "range": null
   }
 }
