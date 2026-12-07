@@ -1,0 +1,259 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { parameters, preset } from "./data";
+import { indexParameters, stepOfParameter, WORKING_INTRO, workingSteps } from "./working";
+import type { Derivation } from "./types";
+
+const paramsById = indexParameters(parameters());
+
+const TOP_RATE_DERIVATION: Derivation = {
+  schema: "fiscal-policy-calculator/derivation/v1",
+  module: "individual_income",
+  years: [],
+  totals: {
+    static_revenue: 354.0132736735006,
+    behavioral_offset: 122.56861097776228,
+    outlays: null,
+    conventional_deficit: -231.44466269573832,
+    revenue_feedback: -19.760010617303315,
+    debt_service: -47.87500828644654,
+    dynamic_deficit: -259.55966036488155,
+  },
+  checks: {
+    conventional_identity: true,
+    dynamic_identity: true,
+  },
+  behavior: {
+    kind: "eti_rate_change",
+    elasticity: 0.25,
+    elasticity_param: "eti",
+    weight: 1.384904127160896,
+    weight_param: "eti_weight",
+    share: 0.346226031790224,
+  },
+  parameters: [
+    "eti",
+    "eti_weight",
+    "tax_multiplier_y1",
+    "multiplier_decay",
+    "demand_retention",
+    "crowding_out",
+    "revenue_per_dollar_output",
+  ],
+};
+
+test("top-rate-39-6 shape yields four steps whose terms sum to their results within 0.05", () => {
+  const steps = workingSteps(TOP_RATE_DERIVATION, paramsById);
+  assert.equal(steps.length, 4);
+  assert.deepEqual(
+    steps.map((s) => s.id),
+    ["static", "behavior", "conventional", "dynamic"],
+  );
+
+  for (const step of steps) {
+    assert.ok(step.terms.length > 0, step.id);
+    assert.ok(step.result !== null, step.id);
+    const sum = step.terms.reduce((acc, term) => acc + term.value, 0);
+    assert.ok(
+      Math.abs(sum - step.result) <= 0.05,
+      `${step.id}: sum ${sum} differs from result ${step.result}`,
+    );
+    assert.ok(step.equation, step.id);
+    assert.ok(step.resultDirection, step.id);
+  }
+
+  const [staticStep, behaviorStep, convStep, dynStep] = steps;
+  assert.equal(staticStep.broken_down, false);
+  assert.equal(
+    staticStep.note,
+    "The direct change in revenue with behavior held fixed. The inputs behind this step are not broken out here yet; Methods describes them.",
+  );
+  assert.match(staticStep.equation!, /\+\$354\.0B/);
+  assert.equal(staticStep.resultDirection, "reduces the deficit");
+
+  assert.equal(behaviorStep.broken_down, true);
+  assert.ok(behaviorStep.formula);
+  assert.match(behaviorStep.formula, /0\.25 × 1\.385 = 34\.6% of the static change given back/);
+  assert.match(behaviorStep.equation!, /\+\$354\.0B.*\$122\.6B.*= \+\$231\.4B/);
+  assert.deepEqual(behaviorStep.parameterIds, ["eti", "eti_weight"]);
+
+  assert.equal(convStep.broken_down, true);
+  assert.match(convStep.equation!, /-\$354\.0B.*\$122\.6B.*= -\$231\.4B/);
+  assert.equal(convStep.resultDirection, "reduces the deficit");
+
+  assert.equal(dynStep.broken_down, true);
+  assert.match(dynStep.equation!, /-\$231\.4B.*\$19\.8B.*\$47\.9B.*= -\$259\.6B/);
+  assert.equal(dynStep.resultDirection, "reduces the deficit");
+  assert.ok(dynStep.parameterIds.includes("tax_multiplier_y1"));
+  assert.ok(dynStep.parameters.length === dynStep.parameterIds.length);
+});
+
+test("a policy with no revenue side shows its deficit figure, never a zero static revenue", () => {
+  const spending: Derivation = {
+    schema: "fiscal-policy-calculator/derivation/v1",
+    module: "other",
+    years: [],
+    totals: {
+      static_revenue: 0.0,
+      behavioral_offset: 0.0,
+      outlays: 6.958884615384616,
+      conventional_deficit: 6.958884615384616,
+      revenue_feedback: 0.6604734649414572,
+      debt_service: 1.5309546153846156,
+      dynamic_deficit: 7.829365765827774,
+    },
+    checks: {
+      conventional_identity: true,
+      dynamic_identity: true,
+    },
+    behavior: null,
+    parameters: [
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output",
+    ],
+  };
+
+  const steps = workingSteps(spending, paramsById);
+  assert.deepEqual(
+    steps.map((s) => s.id),
+    ["conventional", "dynamic"],
+  );
+
+  const convStep = steps[0];
+  assert.equal(convStep.title, "Spending");
+  assert.equal(convStep.note, "This policy changes spending, so there is no revenue or behavioral step.");
+  assert.equal(convStep.broken_down, true);
+  assert.equal(convStep.terms.length, 1);
+  assert.equal(convStep.terms[0].label, "Outlays");
+  assert.ok(Math.abs(convStep.terms[0].value - convStep.result!) <= 0.05);
+  assert.equal(convStep.resultDirection, "adds to the deficit");
+
+  // A module that reports one deficit figure (no revenue side, no outlays, identity not checkable).
+  const direct = workingSteps(
+    { ...spending, totals: { ...spending.totals, outlays: null }, checks: { conventional_identity: false, dynamic_identity: true } },
+    paramsById,
+  );
+  assert.deepEqual(
+    direct.map((s) => s.id),
+    ["conventional", "dynamic"],
+  );
+  assert.equal(direct[0].title, "Conventional");
+  assert.equal(direct[0].broken_down, false);
+  assert.match(direct[0].note, /reports the change in the deficit directly/);
+  assert.doesNotMatch(JSON.stringify(direct), /Static revenue/);
+
+  const dynStep = steps.find((s) => s.id === "dynamic")!;
+  const dynSum = dynStep.terms.reduce((acc, t) => acc + t.value, 0);
+  assert.ok(Math.abs(dynSum - dynStep.result!) <= 0.05);
+  assert.equal(dynStep.resultDirection, "adds to the deficit");
+});
+
+test("module with its own non-zero behavioral offset marks step as not broken out yet", () => {
+  const corporate: Derivation = {
+    schema: "fiscal-policy-calculator/derivation/v1",
+    module: "corporate",
+    years: [],
+    totals: {
+      static_revenue: 1248.47,
+      behavioral_offset: 279.66,
+      outlays: null,
+      conventional_deficit: -968.81,
+      revenue_feedback: -248.77,
+      debt_service: -203.66,
+      dynamic_deficit: -923.70,
+    },
+    checks: {
+      conventional_identity: true,
+      dynamic_identity: true,
+    },
+    behavior: null,
+    parameters: [
+      "corporate_base_per_receipt_dollar",
+      "corporate_credit_factor",
+      "corp_profit_shifting_semi_elasticity",
+      "corp_estimated_payment_same_fy",
+      "tax_multiplier_y1",
+      "capital_share",
+    ],
+  };
+
+  const steps = workingSteps(corporate, paramsById);
+  const staticStep = steps.find((s) => s.id === "static")!;
+  assert.deepEqual(staticStep.parameterIds, [
+    "corporate_base_per_receipt_dollar",
+    "corporate_credit_factor",
+    "corp_estimated_payment_same_fy",
+  ]);
+
+  const behaviorStep = steps.find((s) => s.id === "behavior")!;
+  assert.equal(behaviorStep.broken_down, false);
+  assert.equal(
+    behaviorStep.note,
+    "This module prices its own behavioral response, which is not broken out here yet.",
+  );
+  assert.deepEqual(behaviorStep.parameterIds, ["corp_profit_shifting_semi_elasticity"]);
+  assert.equal(behaviorStep.resultDirection, "adds to the deficit");
+});
+
+test("failed identity checks drop only the failing step's arithmetic", () => {
+  const badConv: Derivation = {
+    ...TOP_RATE_DERIVATION,
+    checks: { conventional_identity: false, dynamic_identity: true },
+  };
+  assert.deepEqual(
+    workingSteps(badConv, paramsById).map((s) => s.id),
+    ["static", "behavior", "dynamic"],
+  );
+
+  const badDyn: Derivation = {
+    ...TOP_RATE_DERIVATION,
+    checks: { conventional_identity: true, dynamic_identity: false },
+  };
+  assert.deepEqual(
+    workingSteps(badDyn, paramsById).map((s) => s.id),
+    ["static", "behavior", "conventional"],
+  );
+});
+
+test("missing derivation returns no steps, including for committed presets without the key", () => {
+  assert.deepEqual(workingSteps(undefined, paramsById), []);
+  assert.deepEqual(workingSteps(null, paramsById), []);
+
+  const file = preset("top-rate-39-6");
+  assert.ok(file);
+  if (!file.derivation) {
+    assert.deepEqual(workingSteps(file.derivation, paramsById), []);
+  } else {
+    const liveSteps = workingSteps(file.derivation, paramsById);
+    assert.equal(liveSteps.length, 4);
+    for (const step of liveSteps) {
+      assert.ok(step.result !== null, step.id);
+      const sum = step.terms.reduce((acc, term) => acc + term.value, 0);
+      assert.ok(Math.abs(sum - step.result) <= 0.05, step.id);
+    }
+  }
+});
+
+test("working copy follows US spelling and uses no em-dashes", () => {
+  const allText = [
+    WORKING_INTRO,
+    ...workingSteps(TOP_RATE_DERIVATION, paramsById).flatMap((s) => [
+      s.title,
+      s.note,
+      s.formula ?? "",
+      s.equation ?? "",
+      s.resultDirection ?? "",
+    ]),
+  ].join(" ");
+  assert.doesNotMatch(allText, /—/);
+  assert.doesNotMatch(allText, /\bbehaviour|\bmodelled|\blabour/i);
+});
+
+test("every parameter in the registry is filed under a step, so a new one cannot go missing from the panel", () => {
+  for (const param of parameters()) {
+    assert.ok(stepOfParameter(param.id), `${param.id} is in the registry but under no step in web/lib/working.ts`);
+  }
+});

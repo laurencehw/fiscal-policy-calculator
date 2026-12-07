@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CATEGORY_LABEL, CHANGES_DAYS, byDate, changeReason, collapseSameDay, changeSentence, isNegligibleEstimate, recentChanges } from "@/lib/changes";
-import { changes, manifest, presets } from "@/lib/data";
+import { changes, errata, manifest, presets } from "@/lib/data";
+import { referenceLink, severityLabel, snapshotHref, sortErrata, surfaceLabel } from "@/lib/errata";
 import { presetDisplayName, shortLabel } from "@/lib/format";
 import { longDate } from "@/lib/share";
 import { pageMeta } from "@/lib/meta";
@@ -17,6 +18,7 @@ export const revalidate = 3600;
 
 export default function ChangesPage() {
   const file = changes();
+  const corrections = sortErrata(errata());
   const today = new Date().toISOString().slice(0, 10);
   const recent = recentChanges(file.items, today);
   const negligible = recent.filter(isNegligibleEstimate).length;
@@ -41,6 +43,67 @@ export default function ChangesPage() {
           {scoresDate ? ` The scores were last recomputed on ${longDate(scoresDate)}.` : ""}
         </p>
       </header>
+
+      <section id="corrections" className="changes" aria-labelledby="corrections-head">
+        <h2 id="corrections-head">Corrections and errata</h2>
+        <p className="note">
+          I do not rewrite a frozen snapshot. When I find a bug in the model, a transcription error in a published
+          score, or a wrong caveat on a page, I fix it in a new commit, a new snapshot is cut, and the error is logged
+          here, with the snapshot before and after where one was recorded. Routine baseline and parameter updates are in the 30-day list below;
+          mistakes stay on this record.
+        </p>
+        {corrections.length ? (
+          <ul className="marked changelist">
+            {corrections.map((entry) => {
+              const ref = referenceLink(entry.reference);
+              return (
+                <li key={entry.id} id={entry.id}>
+                  <span className="tag">{severityLabel(entry.severity)}</span>{" "}
+                  <strong>{longDate(entry.date_logged)}</strong> ({entry.id}). {entry.summary}{" "}
+                  Affected pages:{" "}
+                  {entry.affected_surfaces.map((surface, index) => (
+                    <span key={surface}>
+                      {index > 0 ? ", " : ""}
+                      <Link href={surface}>{surfaceLabel(surface)}</Link>
+                    </span>
+                  ))}
+                  .
+                  {entry.snapshot_before || entry.snapshot_after ? (
+                    <>
+                      {" "}
+                      Snapshots:{" "}
+                      {entry.snapshot_before ? (
+                        <a href={snapshotHref(entry.snapshot_before)}>
+                          <code>{entry.snapshot_before}</code>
+                        </a>
+                      ) : (
+                        "none recorded before"
+                      )}
+                      {" to "}
+                      {entry.snapshot_after ? (
+                        <a href={snapshotHref(entry.snapshot_after)}>
+                          <code>{entry.snapshot_after}</code>
+                        </a>
+                      ) : (
+                        "none recorded after"
+                      )}
+                      .
+                    </>
+                  ) : null}
+                  {ref ? (
+                    <>
+                      {" "}
+                      Record: <a href={ref.href}>{ref.label}</a>.
+                    </>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="note">No corrections have been logged yet.</p>
+        )}
+      </section>
 
       {negligible ? (
         <p className="note">

@@ -27,6 +27,8 @@ const ENDPOINTS: { path: string; returns: string }[] = [
   { path: "/build", returns: "Build's list prices." },
   { path: "/validation", returns: "The validation tiers Methods quotes, by policy class." },
   { path: "/validation/rows", returns: "Every benchmark row with its tier, plus the sealed check rows when present." },
+  { path: "/parameters", returns: "The elasticities, multipliers, shares and rates the calculator runs on." },
+  { path: "/errata", returns: "Permanent record of verified corrections and errata, newest first." },
   { path: "/snapshots", returns: "Every frozen snapshot, oldest first, with its sha256." },
   { path: "/snapshots/{ref}", returns: "One snapshot in full. ref is a snapshot id, a scores date, or latest." },
 ];

@@ -73,6 +73,8 @@ test("the directory lists every route the API serves", () => {
   assert.deepEqual(dir.endpoints.map((row) => row.path).sort(), routes);
   assert.ok(dir.endpoints.some((row) => row.path === "/api/v1/validation/rows"));
   assert.match(dir.endpoints.find((row) => row.path === "/api/v1/validation")?.returns ?? "", /sealed/i);
+  assert.ok(dir.endpoints.some((row) => row.path === "/api/v1/parameters"));
+  assert.ok(dir.endpoints.some((row) => row.path === "/api/v1/errata"));
 });
 
 test("within a day, snapshots follow their previous_snapshot_id chain, not their ids", () => {

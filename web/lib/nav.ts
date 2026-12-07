@@ -43,6 +43,7 @@ export const NAV_GROUPS: NavGroup[] = [
     name: "Audit & Data",
     items: [
       { href: "/methods", label: "Methods", blurb: "How a policy is scored and the parameters behind it." },
+      { href: "/parameters", label: "Parameters", blurb: "Every elasticity, multiplier and share the calculator runs on, with its source." },
       { href: "/audit", label: "Audit", blurb: "How far the scores sit from published ones, tier by tier, with every benchmark row." },
       { href: "/data", label: "Data and API", blurb: "Frozen snapshots of every scored figure, a read-only JSON API, and how to cite the calculator." },
       { href: "/changes", label: "What changed", blurb: "Recent preset score moves, new CBO bill estimates, and baseline updates from the nightly exports." },

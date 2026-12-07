@@ -16,7 +16,10 @@ function can rebuild a snapshot from an old export in git history):
   against, its law status, and the error band the page draws;
 - Build's list prices;
 - the validation tiers, the sealed checks and every benchmark row with its
-  tier.
+  tier;
+- the parameter registry the Methods and Parameters pages quote, when
+  ``parameters.json`` is present in the export;
+- the permanent errata record, when ``errata.json`` is present in the export.
 
 From schema v2, the scores fingerprint covers everything in the file except its
 id, dates, notes, the commit and the chain fields, with floats rounded to six
@@ -277,6 +280,26 @@ def _validation(site_data: Path) -> dict[str, Any] | None:
     return block
 
 
+def _parameters(site_data: Path) -> list[dict[str, Any]] | None:
+    path = site_data / "parameters.json"
+    if not path.exists():
+        return None
+    data = _read(path)
+    if isinstance(data, dict) and isinstance(data.get("parameters"), list):
+        return data["parameters"]
+    return None
+
+
+def _errata(site_data: Path) -> list[dict[str, Any]] | None:
+    path = site_data / "errata.json"
+    if not path.exists():
+        return None
+    data = _read(path)
+    if isinstance(data, dict) and isinstance(data.get("entries"), list):
+        return data["entries"]
+    return None
+
+
 def snapshot_content(site_data: Path) -> dict[str, Any]:
     """The content a snapshot freezes, read from the exported files in ``site_data``."""
     manifest = _read(site_data / "manifest.json")
@@ -284,7 +307,7 @@ def snapshot_content(site_data: Path) -> dict[str, Any]:
     presets = [_preset(info, _read(site_data / "presets" / f"{info['id']}.json")) for info in index]
     catalog_path = site_data / "build-catalog.json"
     catalog = [_build_row(row) for row in _read(catalog_path)] if catalog_path.exists() else []
-    return {
+    content: dict[str, Any] = {
         "export_schema_version": manifest.get("schema_version"),
         "baseline_vintages": manifest.get("baseline_vintages", []),
         "budget_windows": manifest.get("budget_windows", []),
@@ -294,6 +317,13 @@ def snapshot_content(site_data: Path) -> dict[str, Any]:
         "build_catalog": catalog,
         "validation": _validation(site_data),
     }
+    parameters = _parameters(site_data)
+    if parameters is not None:
+        content["parameters"] = parameters
+    errata = _errata(site_data)
+    if errata is not None:
+        content["errata"] = errata
+    return content
 
 
 def _stable(value: Any) -> Any:

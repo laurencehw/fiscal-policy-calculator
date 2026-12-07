@@ -67,7 +67,46 @@ export type ScoreResult = {
   error_message: string | null;
 };
 
-export type PresetFile = { id: string; conventional: ScoreResult; dynamic: ScoreResult };
+export type DerivationModule = "individual_income" | "capital_gains" | "corporate" | "tariffs" | "other";
+
+export type DerivationTotals = {
+  static_revenue: number;
+  behavioral_offset: number;
+  outlays: number | null;
+  conventional_deficit: number;
+  revenue_feedback: number | null;
+  debt_service: number | null;
+  dynamic_deficit: number | null;
+};
+
+export type DerivationYear = DerivationTotals & {
+  year: number;
+};
+
+export type DerivationBehavior = {
+  kind: "eti_rate_change";
+  elasticity: number;
+  elasticity_param: string;
+  weight: number;
+  weight_param: string | null;
+  share: number;
+};
+
+/** Step-by-step arithmetic derivation block written by fiscal_model/derivation.py. */
+export type Derivation = {
+  schema: string;
+  module: DerivationModule;
+  years: DerivationYear[];
+  totals: DerivationTotals;
+  checks: {
+    conventional_identity: boolean;
+    dynamic_identity: boolean;
+  };
+  behavior: DerivationBehavior | null;
+  parameters: string[];
+};
+
+export type PresetFile = { id: string; conventional: ScoreResult; dynamic: ScoreResult; derivation?: Derivation };
 
 /** A preset's curated legal status (fiscal_model/policy_status.py). */
 export type LawStatus = {
@@ -149,6 +188,8 @@ export type Manifest = {
   tracker_last_update: string | null;
   values_archetypes: number;
   social_security_options: number;
+  parameters?: number;
+  errata?: number;
   sign_convention: string;
   /** The day the scored figures last changed; share links carry it as v=. */
   scores_date?: string;
@@ -449,4 +490,66 @@ export type OlgResult = {
     shift_to_young_pct?: number | null;
     by_age: OlgCohort[];
   } | null;
+};
+
+export type ParameterModule =
+  | "individual_income"
+  | "capital_gains"
+  | "corporate"
+  | "tariffs"
+  | "demand_feedback"
+  | "supply_feedback";
+
+export type ParameterUnit = "elasticity" | "multiplier" | "share" | "rate" | "ratio" | "formula";
+
+export type ParameterProvenance = "literature" | "agency" | "calibrated" | "assumption";
+
+/** One entry of site_data/parameters.json (fiscal_model/parameter_registry.py). */
+export type Parameter = {
+  id: string;
+  name: string;
+  module: ParameterModule;
+  value: number | null;
+  unit: ParameterUnit;
+  display: string;
+  provenance: ParameterProvenance;
+  source: string;
+  notes: string;
+  source_file: string;
+  source_symbol: string;
+  in_methods_table: boolean;
+};
+
+export type ParametersFile = {
+  schema: string;
+  parameters: Parameter[];
+};
+
+export type ErrataSeverity = "substantive" | "methodological" | "provenance" | "editorial";
+
+export type ErrataReportedBy = "outside reader" | "outside review" | "self-audit";
+
+export type ErrataSupport = {
+  path: string;
+  quote: string;
+};
+
+/** One entry of site_data/errata.json (fiscal_model/errata.py). */
+export type ErrataEntry = {
+  id: string;
+  date_logged: string;
+  severity: ErrataSeverity;
+  affected_surfaces: string[];
+  affected_presets: string[];
+  snapshot_before: string | null;
+  snapshot_after: string | null;
+  summary: string;
+  reported_by: ErrataReportedBy;
+  reference: string | null;
+  support: ErrataSupport;
+};
+
+export type ErrataFile = {
+  schema: string;
+  entries: ErrataEntry[];
 };

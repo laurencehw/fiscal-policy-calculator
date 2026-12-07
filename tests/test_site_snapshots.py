@@ -355,3 +355,21 @@ def test_snapshot_validation_carries_evidence_sealed_and_rows(tmp_path: Path):
     assert "sealed" not in stripped
     assert "rows" not in stripped
     assert stripped["out_of_sample"] == evidence["out_of_sample"]
+
+
+def test_snapshot_content_carries_parameters_when_present_and_omits_when_absent(tmp_path: Path):
+    from fiscal_model.parameter_registry import registry_payload
+
+    without = _export_copy(tmp_path / "without")
+    (without / "parameters.json").unlink(missing_ok=True)
+    content_without = site_snapshots.snapshot_content(without)
+    assert "parameters" not in content_without
+
+    with_params = _export_copy(tmp_path / "with")
+    payload = registry_payload()
+    (with_params / "parameters.json").write_text(json.dumps(payload), encoding="utf-8")
+    content_with = site_snapshots.snapshot_content(with_params)
+    assert content_with["parameters"] == payload["parameters"]
+    assert site_snapshots.content_fingerprint(content_with) != site_snapshots.content_fingerprint(
+        content_without
+    )

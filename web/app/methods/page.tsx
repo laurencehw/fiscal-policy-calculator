@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MethodsHashRedirect } from "@/components/audit/MethodsHashRedirect";
 import { gapPct, tierCards } from "@/lib/audit";
-import { evidence, preset, sealedBattery } from "@/lib/data";
+import { evidence, parameters, preset, sealedBattery } from "@/lib/data";
 import { money } from "@/lib/format";
 import { pageMeta } from "@/lib/meta";
 
@@ -32,6 +32,28 @@ function feedbackOf(id: string): { conventional: number; dynamic: number; feedba
   return { conventional: file.conventional.ten_year_deficit_impact, dynamic: dyn, feedback: Math.abs(fb) };
 }
 
+const METHODS_PARAMETER_ORDER = [
+  "eti",
+  "eti_weight",
+  "cg_elasticity_persistent",
+  "cg_elasticity_transitory",
+  "cg_reference_rate",
+  "spending_multiplier_y1",
+  "multiplier_decay",
+  "tax_multiplier_y1",
+  "demand_retention",
+  "crowding_out",
+  "revenue_per_dollar_output",
+  "labor_share",
+  "capital_share",
+  "tariff_offset_2025",
+  "tariff_offset_2035",
+  "corp_depreciation",
+  "corp_capital_output_ratio",
+  "c_corp_capital_share",
+  "corporate_base_per_receipt_dollar",
+];
+
 export default function Methods() {
   const ev = evidence();
   const v = ev.data_vintages;
@@ -40,6 +62,10 @@ export default function Methods() {
   const corp = feedbackOf("corporate-28pct");
   const topOffset = offsetShare("top-rate-39-6");
   const cutOffset = offsetShare("across-the-board-rate-cut-5pp");
+  const orderIndex = new Map(METHODS_PARAMETER_ORDER.map((id, index) => [id, index]));
+  const keyParameters = parameters()
+    .filter((entry) => entry.in_methods_table)
+    .sort((a, b) => (orderIndex.get(a.id) ?? 999) - (orderIndex.get(b.id) ?? 999));
   return (
     <>
       <MethodsHashRedirect />
@@ -120,21 +146,21 @@ export default function Methods() {
               </tr>
             </thead>
             <tbody>
-              <tr><td>Elasticity of taxable income</td><td>0.25</td><td>Saez, Slemrod and Giertz (2012)</td></tr>
-              <tr><td>Weight on the elasticity, rate changes</td><td>old rate / (1 &minus; old rate) &times; Pareto parameter above the threshold</td><td>Saez, Slemrod and Giertz (2012), eq. 3; CBO publication 53724; IRS SOI Table 1.1</td></tr>
-              <tr><td>Capital gains response to the tax rate</td><td>0.72 lasting, 1.20 in the first year, at a 22% reference rate, so revenue peaks at a combined top rate near 31%</td><td>Dowd, McClelland and Muthitacharoen (2015); CRS R48562</td></tr>
-              <tr><td>Spending multiplier, year 1</td><td>1.4, fading 25% a year</td><td>FRB/US calibration</td></tr>
-              <tr><td>Tax multiplier, year 1</td><td>0.7</td><td>FRB/US calibration</td></tr>
-              <tr><td>Demand effect kept each year</td><td>65%</td><td>FRB/US calibration (monetary offset)</td></tr>
-              <tr><td>Crowding out</td><td>15% of the cumulative deficit</td><td>Literature estimate</td></tr>
-              <tr><td>Revenue from extra output</td><td>25 cents per dollar</td><td>CBO</td></tr>
-              <tr><td>Labor and capital shares</td><td>0.65 and 0.35</td><td>BLS</td></tr>
-              <tr><td>Tariff income and payroll offset</td><td>0.244 in 2025 falling to 0.241 in 2035</td><td>JCT, via CBO&apos;s tariff model</td></tr>
-              <tr><td>Corporate capital, with feedback</td><td>Capital share 0.35, depreciation 5%, capital/output 3.0; C-corporation share of capital read back from CBO&apos;s marginal tax rates</td><td>CBO publication 53724; BEA</td></tr>
-              <tr><td>Corporate base</td><td>CBO&apos;s corporate receipts path, scaled to the tax base</td><td>CBO publication 59710; IRS SOI</td></tr>
+              {keyParameters.map((entry) => (
+                <tr key={entry.id}>
+                  <td>
+                    <Link href={`/parameters#${entry.id}`}>{entry.name}</Link>
+                  </td>
+                  <td>{entry.display}</td>
+                  <td>{entry.source || entry.notes}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
+        <p className="note">
+          <Link href="/parameters">Every parameter, with where the code reads it</Link>.
+        </p>
       </section>
 
       <section>

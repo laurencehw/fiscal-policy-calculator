@@ -15,7 +15,7 @@ test("five nav groups, every section has a page and blurb, no duplicates, and fo
       { name: "Tools", href: undefined, items: ["/build", "/compare", "/tailor", "/ask"] },
       { name: "Models", href: undefined, items: ["/social-security", "/states", "/generations", "/tracker"] },
       { name: "Classroom", href: "/classroom", items: ["/classroom"] },
-      { name: "Audit & Data", href: undefined, items: ["/methods", "/audit", "/data", "/changes", "/about"] },
+      { name: "Audit & Data", href: undefined, items: ["/methods", "/parameters", "/audit", "/data", "/changes", "/about"] },
     ],
   );
 
