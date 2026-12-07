@@ -24,7 +24,7 @@ _ETI = (
     "People's response to the rate change is a single elasticity of taxable "
     "income (0.25), weighted by how far up the income distribution the change "
     "reaches. Shifting income between the individual and corporate taxes, and "
-    "responses that take several years to appear, are not modelled."
+    "responses that take several years to appear, are not modeled."
 )
 _THRESHOLD = (
     "Thresholds are set on taxable income and applied to IRS income classes, "
@@ -62,7 +62,7 @@ _CREDITS = (
 _ESTATE = (
     "The estate base is a size distribution fitted to IRS estate-tax returns. "
     "Changes in giving, lifetime gifts and estate planning in response to the "
-    "policy are not modelled beyond a single response."
+    "policy are not modeled beyond a single response."
 )
 _CORPORATE = (
     "Corporate rate changes are priced on CBO's corporate receipts path, "
@@ -113,7 +113,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         _SURTAX,
     ),
     "niit-expand": (
-        "Pass-through business income exposed to the tax is modelled with "
+        "Pass-through business income exposed to the tax is modeled with "
         "aggregate distributions rather than return-level business-owner data.",
     ),
     # --- TCJA / pre-2025 law ---------------------------------------------
@@ -151,7 +151,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         _CORPORATE,
     ),
     "gilti-reform": (
-        "GILTI is modelled as a rate change on one pool of foreign profits. The "
+        "GILTI is modeled as a rate change on one pool of foreign profits. The "
         "country-by-country rules, loss limits and foreign-tax-credit changes "
         "in Treasury's proposal are not represented, and Treasury's figure also "
         "covers anti-inversion provisions the calculator does not score.",
@@ -161,7 +161,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "expenditure times the deduction and the corporate rate. Treasury pairs "
         "repeal with an equal-sized research incentive and prints a net of zero; "
         "this preset scores repeal alone.",
-        "Firms moving intangible property abroad in response is not modelled.",
+        "Firms moving intangible property abroad in response is not modeled.",
     ),
     "international-package": (
         "The calculator scores three of the package's provisions (GILTI, FDII "
@@ -323,14 +323,14 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         _PHARMA,
         "The -$100B figure once shown as this policy's benchmark was withdrawn: it "
         "came from a RAND price index, not a budget score. Higher use of drugs "
-        "whose prices fall is not modelled.",
+        "whose prices fall is not modeled.",
     ),
     "insulin-cap-universal": (
         _PHARMA,
         "A cap on what patients pay moves cost to insurers and, through "
         "subsidies, to the government; CBO scores it as adding about $11B to the "
         "deficit. Extra insulin use and growth in insulin spending over the "
-        "decade are not modelled.",
+        "decade are not modeled.",
     ),
     "drug-reform-comprehensive": (
         _NO_ROW,
@@ -342,12 +342,12 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "restates the calculator's own calibration, so agreement is by "
         "construction.",
         "The fall in income and payroll taxes as a carbon tax raises prices, and "
-        "any rebate or use of the revenue, are not modelled.",
+        "any rebate or use of the revenue, are not modeled.",
     ),
     "carbon-tax-25": (
         _NO_ROW,
         "The fall in income and payroll taxes as a carbon tax raises prices, and "
-        "any rebate or use of the revenue, are not modelled.",
+        "any rebate or use of the revenue, are not modeled.",
     ),
     "ira-clean-energy-repeal": (
         "CBO's figure is a projection of how many firms and households will "
@@ -362,7 +362,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     "ev-credit-repeal": (
         "Scored as a $7,500 credit on a vehicle count growing 15% a year. The "
         "income and price caps, the used and commercial vehicle credits, and "
-        "the fall in EV purchases once the credit goes are not modelled.",
+        "the fall in EV purchases once the credit goes are not modeled.",
     ),
     # --- Trade ----------------------------------------------------------------
     "tariff-universal-10pct": (
@@ -400,7 +400,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         _TARIFF_CONVENTIONAL,
         "The reference figure could not be traced to a publication, so the gap "
         "measures nothing about accuracy. The import base is CBO's own list of "
-        "the steel and aluminium articles the proclamations cover.",
+        "the steel and aluminum articles the proclamations cover.",
         "Imports of these goods already paid about 4.6% in duty in 2024 because "
         "of country exemptions and quotas; the 25% is scored on top of that.",
     ),

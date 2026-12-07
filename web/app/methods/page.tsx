@@ -84,7 +84,7 @@ function Benchmarks({ tier, rows }: { tier: Tier; rows: ScorecardEntry[] }) {
   );
 }
 
-/** The behavioural offset as a share of the static effect, from the preset's own export. */
+/** The behavioral offset as a share of the static effect, from the preset's own export. */
 function offsetShare(id: string): number | null {
   const c = preset(id)?.conventional;
   if (!c || !c.static_revenue_effect) return null;
@@ -150,9 +150,9 @@ function Sealed({ battery }: { battery: SealedBattery }) {
       <p>Two lessons from these rows, neither of them fixed, because a sealed row is never debugged against:</p>
       <ul>
         <li>
-          <b>The top-rate cut is understated by more than half.</b> Even with no behavioural response, the
+          <b>The top-rate cut is understated by more than half.</b> Even with no behavioral response, the
           calculator&apos;s base of ordinary income above the top bracket yields about half what Tax Foundation finds
-          for each point of rate. The gap is the base, not the behavioural offset: Tax Foundation&apos;s
+          for each point of rate. The gap is the base, not the behavioral offset: Tax Foundation&apos;s
           microsimulation folds the 37% bracket into the 35% one and captures interactions with the pass-through
           deduction and the AMT that this calculator does not. The rise to 50% on the same bracket lands within 7%.
           Read the calculator&apos;s rate cuts with more caution than its rate rises.

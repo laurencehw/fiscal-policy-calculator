@@ -28,3 +28,20 @@ export function showsAutoFigure(row: TrackerRow): boolean {
   if (row.auto_withheld && row.auto_withheld.length > 0) return false;
   return row.auto_confidence === "high" || row.auto_confidence === "medium";
 }
+
+/**
+ * Bill types whose experimental reading is not listed: a simple or concurrent resolution does not
+ * become law, so it cannot change the deficit the way a bill does (a chamber's own expense
+ * resolution is an internal allocation, not a ten-year budget effect).
+ */
+export const NO_READING_TYPES = new Set(["hres", "sres", "hconres", "sconres"]);
+
+/** Whether the experimental reading of this measure belongs in the tracker at all. */
+export function listsReading(row: TrackerRow): boolean {
+  return !NO_READING_TYPES.has(row.type);
+}
+
+/** Law names for enacted bills whose official title says nothing a reader would recognize. */
+export const LAW_NAME: Record<string, string> = {
+  "hr-1-119": "P.L. 119-21, the 2025 reconciliation act",
+};

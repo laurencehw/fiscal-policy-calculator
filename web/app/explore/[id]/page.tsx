@@ -84,8 +84,9 @@ export default async function PresetPage({ params }: { params: Promise<{ id: str
   const lawNow = currentLawFigure(status, (other) => preset(other)?.conventional.ten_year_deficit_impact ?? null);
   const sameAs = status?.current_law?.same_as ?? null;
   const sameAsName = sameAs ? shortLabel(preset(sameAs)?.conventional.policy_name ?? sameAs) : null;
+  const buildRow = buildCatalog().find((row) => row.build_id === id);
   const packageNote = buildPriceNote(
-    buildCatalog().find((row) => row.build_id === id),
+    buildRow,
     headline,
     money,
   );
@@ -121,12 +122,18 @@ export default async function PresetPage({ params }: { params: Promise<{ id: str
       </div>
 
       <nav className="actions" aria-label="Proposal">
-        <a href={`/build?add=${id}`}>Add to package</a>
+        {buildRow ? <a href={`/build?add=${id}`}>Add to package</a> : null}
         <a href={`/compare?ids=${id}`}>Compare</a>
         {adjustable(id) ? <a href={tailorHref(id) ?? "/tailor"}>Adjust in Tailor</a> : null}
         <a href="#exports">Share</a>
       </nav>
       {packageNote ? <p className="note">{packageNote}</p> : null}
+      {buildRow ? null : (
+        <p className="note">
+          Build does not list this proposal, because no published ten-year score exists to add to a package. Its
+          calculator score is above.
+        </p>
+      )}
 
       <Checked cred={c.credibility} point={headline} window={c.budget_window} published={published} />
 

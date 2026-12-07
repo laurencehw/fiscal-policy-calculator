@@ -12,7 +12,7 @@ import { pageMeta } from "@/lib/meta";
 
 export const metadata: Metadata = pageMeta({
   title: "Tailor",
-  description: "Score your own income or corporate tax rate change over ten years.",
+  description: "Score your own income, capital gains or corporate tax rate change over ten years.",
   path: "/tailor",
 });
 

@@ -60,7 +60,7 @@ test("the conventional deficit is minus revenue and the behavioural response (re
 test("the Who pays note names both first-year figures", () => {
   const first = yearRows(top45.conventional, top45.dynamic)[0];
   const text = whoPaysReconciliation(first, 2026, 63.99);
-  assert.match(text, /\+\$98\.6B before the behavioural response/);
+  assert.match(text, /\+\$98\.6B before the behavioral response/);
   assert.match(text, /\+\$73\.4B after it/);
   assert.match(text, /totals \+\$64\.0B/);
 });

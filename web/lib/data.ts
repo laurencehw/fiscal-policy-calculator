@@ -11,7 +11,7 @@ import type { BaselineFile } from "./baseline";
 import type { ChangesFile } from "./changes";
 import { INDEX_NOTE, orderSnapshots, type Snapshot, type SnapshotIndex, type SnapshotIndexEntry } from "./research";
 import { ARCHIVED_AREA, isArchived } from "./lawStatus";
-import { showsAutoFigure } from "./tracker";
+import { listsReading, showsAutoFigure } from "./tracker";
 import type { BuildRow, Evidence, Manifest, ScorecardEntry, SealedBattery, PresetFile, PresetInfo, ResultViews, ScoreResult, StatesData, TrackerIndex, TrackerRow, ValuesArchetype, YearlyEffect } from "./types";
 
 export const DATA_DIR = path.join(process.cwd(), "..", "site_data");
@@ -150,9 +150,30 @@ export function scoreSchema(): { properties: Record<string, unknown>; $defs: Rec
   return read("schema", `score-result.v${manifest().schema_version}.json`);
 }
 
-/** Presets grouped by the Build catalog's area, in catalog order; the rest under "Other". */
+/**
+ * The topic of a preset that Build does not list (no published score to sum), so that
+ * Explore files it beside its neighbours instead of under "Other".
+ */
+export const AREA_WITHOUT_BUILD_ROW: Record<string, string> = {
+  "salt-cap-40k-permanent": "Tax expenditures",
+  "millionaire-surtax-5pp": "Individual rates",
+  "middle-class-rate-cut-2pp": "Individual rates",
+  "across-the-board-rate-cut-5pp": "Individual rates",
+  "ultra-millionaire-surtax-3pp": "Individual rates",
+  "top-rate-45": "Individual rates",
+  "medicare-surcharge-2pp": "Individual rates",
+  "irs-enforcement-high-income": "IRS enforcement",
+  "drug-reform-comprehensive": "Illustrative - unfitted reconstructions",
+  "carbon-tax-25": "Climate / energy",
+  "ira-clean-energy-extend": "Climate / energy",
+};
+
+/** Presets grouped by the Build catalog's area, in catalog order; anything unmapped under "Other". */
 export function presetsByArea(): { area: string; presets: PresetInfo[] }[] {
-  const areaOf = new Map(buildCatalog().map((row) => [row.build_id, row.area]));
+  const areaOf = new Map([
+    ...Object.entries(AREA_WITHOUT_BUILD_ROW),
+    ...buildCatalog().map((row) => [row.build_id, row.area] as [string, string]),
+  ]);
   const groups = new Map<string, PresetInfo[]>();
   for (const info of presets()) {
     const area = isArchived(info.status) ? ARCHIVED_AREA : (areaOf.get(info.id) ?? "Other");
@@ -198,7 +219,9 @@ export function trackerGroups(index: TrackerIndex = trackerIndex()): {
   const bySize = (key: "cbo_ten_year_billions" | "auto_ten_year_billions") => (a: TrackerRow, b: TrackerRow) =>
     size(b[key]) - size(a[key]) || a.id.localeCompare(b.id);
   const cbo = index.rows.filter((r) => r.cbo_ten_year_billions !== null).sort(bySize("cbo_ten_year_billions"));
-  const autoOnly = index.rows.filter((r) => r.cbo_ten_year_billions === null && r.auto_ten_year_billions !== null);
+  const autoOnly = index.rows.filter(
+    (r) => r.cbo_ten_year_billions === null && r.auto_ten_year_billions !== null && listsReading(r),
+  );
   return {
     cbo,
     auto: autoOnly.filter(showsAutoFigure).sort(bySize("auto_ten_year_billions")),

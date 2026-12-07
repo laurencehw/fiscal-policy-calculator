@@ -42,17 +42,29 @@ The last group is listed last on Explore and Build and says what it is: unfitted
 
 ### Navigation and URLs
 
-The app is verb-first and multipage — **Ask · Build · Tailor · Explore · More ▾**
-in a top nav, with no global sidebar. Every page is addressable, so any view can
-be linked, bookmarked, or pasted into a document:
+The live site is a Next.js app (`web/`), with the Python engine behind it. Its
+navigation has three groups, and every page is addressable, so any view can be
+linked, bookmarked, or pasted into a document:
 
-| Page | URL | What it does |
-|------|-----|--------------|
-| **Ask** | `/` · `/?q=<question>` | landing page: ask a public-finance question, or step through to a doorway |
-| **Build** | `/build?values=<archetype>` · `?vector=<b64>` · `?policies=<ids>` | start from your values (5 archetypes or free text) or straight from the policy checklist |
-| **Tailor** | `/tailor?type=income&rate=2&who=top400k&phase=1&run=1` | set the parameters yourself; `who` takes an enum or a bare amount |
-| **Explore** | `/explore?preset=<id>&dynamic=1&run=1` | score a catalog proposal |
-| **More ▾** | `/tracker` · `/methods` · `/classroom` · `/about` | bill tracker, methodology, classroom mode, and who made this and how to read it |
+| Group | Page | URL | What it does |
+|-------|------|-----|--------------|
+| | **Home** | `/` · `/?vs=<id>` | start page: one proposal against its published score |
+| Policies | **Explore** | `/explore` · `/explore/<id>` | every preset proposal, scored beside the published score it is checked against |
+| | **Compare** | `/compare?ids=<a,b,c>` | up to three proposals side by side, year by year |
+| | **Build** | `/build?values=<archetype>` · `?policies=<ids>` · `?add=<id>` | a package from the checklist or from your values |
+| | **Tailor** | `/tailor` | your own income, capital gains and dividends, or corporate rate change |
+| Topics | **Social Security** | `/social-security` | SSA actuaries' reform options toward 75-year solvency |
+| | **States** | `/states` | federal and state income tax together in the ten largest states |
+| | **Generations** | `/generations` | the overlapping-generations model, by age cohort |
+| | **Bill tracker** | `/tracker` | bills in Congress with a CBO ten-year estimate, updated nightly |
+| Learn | **Ask** | `/ask` | citation-grounded questions answered from these scores |
+| | **Classroom** | `/classroom` | problem sets checked against the model |
+| | **Methods** | `/methods` | how a policy is scored, and how far scores sit from published ones |
+| | **About** | `/about` | who made this and how to read its numbers |
+| Footer | **Data**, **What changed** | `/data` · `/changes` | the open data API and citations; what moved in the nightly exports |
+
+The frozen Streamlit app (`app.py`) still uses the older verb-first layout
+(Ask · Build · Tailor · Explore · More ▾) and the query-string links below.
 
 Share links additionally stamp `baseline=<vintage>`, `spec=<policy hash>` and
 `mode=conventional|dynamic`, so a link says which baseline and which run
@@ -103,8 +115,8 @@ into values, and a link carries the values, never the text.
 - **Tariff scoring** — 5 presets (universal 10%, China 60%, autos 25%, steel and aluminium 25%, reciprocal), consumer price impact by income quintile. Since Wave 3 the headline is **net**, not gross customs duty: it subtracts duty avoidance and the income-and-payroll offset CBO, JCT and Treasury apply to any indirect tax, and since Wave C retaliation is reported beside the score rather than inside it, because every target it is measured against is a conventional estimate. Since Wave F that offset is **JCT's own published year path** — 0.244 in 2025 falling to 0.241 in 2035, from CBO's `conventional-tariff-analysis-model` — rather than a round 25% cited secondhand, and the two Section 232 bases are read at **HS-10 off CBO's own annex lists** rather than from whole HS chapters: steel \$108.4B → **\$219.4B**, autos \$198.5B → **\$555.0B**. The declared bracket around the old base was wrong at both ends — 558 of the 1,180 primary article lines sit in HS-73, which the "floor" excluded, while the derivative annex lives in chapters 82-95, which HS-73 does not contain at all — so the measured base is **2.04× what had been called a ceiling**. A caption computed from the scored result says so under the number.
 - **Behavioural-offset sign contract** — The scoring engine adds the behavioural offset to the static deficit effect, so an offset must carry the **same sign as the static revenue effect** to erode it. A 2026-09 sweep found 7 of the 15 implementations against that contract — three inverted (AMT, estate, PTC) and four `abs()`-ed (corporate in `reported` mode, the credits fallback, enforcement, international) — and signed six of them; `TaxExpenditurePolicy` is kept opposite-signed as a **sourced convention**, cited to CBO Option 56's own text, where both channels raise revenue. Two shipped presets moved by about 20% and each carries a caption computed from its own scored result: **Trump Corporate 15% +\$1,690.6B → +\$1,314.9B** and **Repeal ACA Premium Credits -\$966.2B → -\$790.5B**. Their validation badges dropped with them (Excellent → Poor and Excellent → Acceptable), which is the correct reading: those badges were partly bought by the defect. A follow-up provenance pass then re-sourced the corporate one to a published range and its badge is now a distance from a document rather than from the model's own answer (Poor, 121.6%); the PTC one is still measured against an untraceable secondhand figure.
 - **State-level modeling** — Combined federal + state effective rates for top 10 states, with SALT cap interaction
-- **OLG model** — 30-period Auerbach-Kotlikoff-style generational accounting for Social Security and Medicare reform
-- **Classroom Mode** — 7 interactive assignments (intro → advanced), Laffer curve explorer, PDF export; accessible at `streamlit run classroom_app.py`
+- **OLG model** — 55-cohort Auerbach-Kotlikoff-style generational accounting for Social Security and Medicare reform
+- **Classroom Mode** — 8 assignments on the site's `/classroom` (intro → advanced), Laffer curve explorer, PDF export; the Streamlit version runs with `streamlit run classroom_app.py`
 - **Real-Time Bill Tracker** — Pulls active bills from congress.gov, extracts fiscal provisions via LLM, stores in SQLite
 - **Shareable preset links** — Generate deep links for supported preset tax proposals and preset spending programs directly from the results tab; custom policies still fall back to export-only
 - **Shareable Ask answers** — Each assistant turn has a 🔗 Share button that generates a self-contained URL (gzip+base64 encoded payload, no backend state required) so recipients see the exact Q+A on open
@@ -456,7 +468,7 @@ The app includes interactive sensitivity sliders to explore these ranges.
 ### When to use this model
 
 - **Directional policy analysis** — Order-of-magnitude estimates for comparing proposals
-- **Teaching fiscal policy** — Classroom mode with 7 structured assignments
+- **Teaching fiscal policy** — Classroom mode with 8 structured assignments
 - **Rapid prototyping** — Quickly score new proposals before detailed CBO/JCT analysis
 
 ### When NOT to use this model

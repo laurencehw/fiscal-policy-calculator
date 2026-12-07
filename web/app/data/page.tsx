@@ -22,7 +22,7 @@ const ENDPOINTS: { path: string; returns: string }[] = [
   {
     path: "/presets/{id}",
     returns:
-      "One preset in full: the static and behavioural components, year-by-year paths, published score, law status and error band.",
+      "One preset in full: the static and behavioral components, year-by-year paths, published score, law status and error band.",
   },
   { path: "/build", returns: "Build's list prices." },
   { path: "/validation", returns: "The validation tiers Methods quotes, by policy class." },
