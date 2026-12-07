@@ -16,6 +16,8 @@ import { MissDisclosure } from "@/components/audit/MissDisclosure";
 export type CardGap = {
   /** Cause labels, in the approved order, without repeats. */
   drivers: string[];
+  /** The row's gap kinds in plain words ("Different scoring rules"), or "" when none are tagged. */
+  kinds: string;
   miss: MissExplanationRow;
   /** The row on Audit. */
   href: string;
@@ -99,14 +101,15 @@ export function Compare({ cards, buildHref = null }: { cards: CompareCard[]; bui
               </dd>
               {gap ? (
                 <>
-                  <dt>Main gap drivers</dt>
+                  <dt>Why the gap</dt>
                   <dd>
+                    {gap.kinds ? `${gap.kinds}: ` : ""}
                     {gap.drivers.join("; ")}.
                     {gap.ownWindow
                       ? ` On the published figure's own window (${gap.ownWindow.window}) the calculator scores ${money(gap.ownWindow.model)}, ${gap.ownWindow.pct.toFixed(1)}% from it.`
                       : ""}{" "}
                     <Link href={gap.href}>See the row on Audit</Link>
-                    <MissDisclosure miss={gap.miss} />
+                    <MissDisclosure miss={gap.miss} inCard />
                   </dd>
                 </>
               ) : null}

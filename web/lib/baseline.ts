@@ -96,6 +96,6 @@ export function shareOfGdp(years: BaselineYear[], effects: Effect[]): number | n
 /** "0.26% of GDP over FY2026-2035", with enough decimals that a small policy does not read as zero. */
 export function gdpShareLine(share: number, window: string): string {
   const abs = Math.abs(share);
-  const digits = abs >= 1 ? 1 : abs >= 0.1 ? 2 : 3;
+  const digits = abs >= 1 ? 1 : abs >= 0.01 ? 2 : 3;
   return `${abs.toFixed(digits)}% of GDP over ${window}`;
 }

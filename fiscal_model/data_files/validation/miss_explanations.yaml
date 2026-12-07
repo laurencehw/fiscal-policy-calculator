@@ -42,7 +42,7 @@ entries:
     causes:
       - code: scope_mismatch
         summary: "Treasury's FY2025 Green Book row raises both the corporate rate to 28 percent and the effective GILTI rate to 14 percent, while I score the statutory rate increase alone with no international changes."
-        share_note: "Treasury does not print the GILTI piece separately. On the same window, Tax Foundation prices the reform 31 percent lower and PWBM 19 percent lower."
+        share_note: "Treasury prints no separate GILTI figure. On FY2025-2034, Tax Foundation scores the rate rise alone at -$935.8B (31% less revenue than Treasury) and PWBM at -$1,093.0B (19% less); mine falls between."
         drawn_from:
           - scope_differs
           - known_limitations

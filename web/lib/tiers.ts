@@ -49,7 +49,7 @@ export const FIGURE_TIERS: Record<FigureTierKey, TierInfo> = {
     singular: "Real-policy check",
     name: "Real-policy checks",
     description:
-      "Published scores of real proposals, tariffs and enacted laws, never tuned to their answers. More varied than the option checks, and it includes most of the tax cuts.",
+      "Published scores of real proposals, tariffs and enacted laws, never tuned to their answers. This set is more varied than the option checks and includes most of the tax cuts.",
     href: "/audit#tier-reconstruction",
     technical: "Unfitted reconstructions",
   },

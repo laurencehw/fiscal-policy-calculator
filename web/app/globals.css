@@ -586,7 +586,7 @@ table.sheet th.text, table.sheet td.text { text-align: left; }
 .homeswap button { font: inherit; background: none; border: 1px solid var(--rule); padding: 4px 10px; cursor: pointer; color: inherit; }
 .trust { margin: 0; font-family: var(--label); font-size: 14px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 8px; }
 .homeactions .primary { font-weight: 600; color: var(--accent); }
-.starts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; border-top: 2px solid var(--ink); }
+.starts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; border-top: 2px solid var(--ink); }
 @media (max-width: 720px) { .starts { grid-template-columns: 1fr; } }
 button.linkish { font: inherit; background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; cursor: pointer; }
 .homeexamplehead > * { min-width: 0; max-width: 100%; }

@@ -36,7 +36,9 @@ test("a ten-year figure as a share of GDP sums both sides over the same years", 
   assert.equal(shareOfGdp(years, [{ year: 2025, value: -10 }, { year: 2026, value: -10 }]), null);
   assert.equal(shareOfGdp(years, []), null);
   assert.equal(gdpShareLine(-0.2634, "FY2026-2035"), "0.26% of GDP over FY2026-2035");
-  assert.equal(gdpShareLine(0.0421, "FY2026-2035"), "0.042% of GDP over FY2026-2035");
+  assert.equal(gdpShareLine(0.0421, "FY2026-2035"), "0.04% of GDP over FY2026-2035");
+  assert.equal(gdpShareLine(0.0604, "FY2026-2035"), "0.06% of GDP over FY2026-2035");
+  assert.equal(gdpShareLine(0.0042, "FY2026-2035"), "0.004% of GDP over FY2026-2035");
   assert.equal(gdpShareLine(1.234, "FY2026-2035"), "1.2% of GDP over FY2026-2035");
 });
 

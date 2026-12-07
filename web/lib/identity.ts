@@ -163,6 +163,11 @@ function limitationForTier(tier: string, cred: Credibility, publisher?: string |
     const against = who ? `${who}'s published score for this option` : "a published score for this option";
     return `Checked against ${against}, not tuned to match. Part of a set of standard options whose misses I studied to improve the model.`;
   }
+  if (tier === "reconstruction") {
+    const who = publisher?.trim();
+    const against = who ? `${who}'s published score` : "a published score";
+    return `Checked against ${against} for a real proposal, tariff or enacted law, not tuned to match. Part of a more varied set than the option checks, one that includes most of the tax cuts.`;
+  }
   if (tier === "fitted") return "Built to match this published score, so the match says nothing about accuracy.";
   if (isFigureTierKey(tier) && tier !== "none") return FIGURE_TIERS[tier].description;
   return cred.limitations[0] ?? "";
