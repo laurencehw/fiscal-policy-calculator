@@ -166,8 +166,8 @@ export default function Methods() {
           </table>
         </div>
         <p>
-          Read each tier with its caveats. The fitted rows agree with their targets by construction, and the
-          out-of-sample rows have since been studied for fixes, so they are closer to a development set than to a
+          Read each tier with its caveats. The calibrated rows agree with their targets by construction, and the
+          pre-registered rows have since been studied for fixes, so they are closer to a development set than to a
           sealed test. <Link href="/audit">The full audit</Link> says what each tier does and does not show, and lists
           every benchmark row.
         </p>

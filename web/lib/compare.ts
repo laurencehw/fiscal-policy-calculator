@@ -7,7 +7,7 @@ import { money } from "./format";
 export const MAX_COMPARE = 3;
 
 /**
- * The pair the home page opens on (U6). Both read off the out-of-sample tier:
+ * The pair the home page opens on (U6). Both read off the pre-registered tier:
  * the 39.6% top rate has its own pre-registered row, and the 2-point Medicare
  * surcharge sits in the four-row AGI-inclusive surtax class, whose rows test
  * changes of 1 and 2 points. The 45% top rate used to be the second: it is an

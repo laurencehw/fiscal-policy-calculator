@@ -69,7 +69,7 @@ export function CompareView({ ids: raw }: { ids: string | string[] | undefined }
           <Link href={compareHref([...DEFAULT_PAIR])}>
             {nameOf(DEFAULT_PAIR[0])} beside {nameOf(DEFAULT_PAIR[1])}
           </Link>
-          , two figures read off the out-of-sample tier.
+          , two figures read off the pre-registered tier.
         </p>
       )}
     </div>

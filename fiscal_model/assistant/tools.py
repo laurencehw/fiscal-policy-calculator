@@ -50,18 +50,18 @@ def _generic_path_note(policy: Any) -> str:
     cls = current_evidence.policy_class(classify_policy_object(policy))
     if cls and oos:
         return (
-            f"out of sample, its policy class ({cls['label']}) misses published "
+            f"in the pre-registered tier, its policy class ({cls['label']}) misses published "
             f"scores by {cls['mean_abs_error']}% on average over {cls['n']} "
             f"pre-registered rows; the whole {oos['n']}-row tier by "
             f"{oos['mean_abs_error']}%"
         )
     if oos:
         return (
-            "no out-of-sample class covers this shape; the "
+            "no pre-registered class covers this shape; the "
             f"{oos['n']}-row tier as a whole misses by {oos['mean_abs_error']}% "
             "on average"
         )
-    return "its out-of-sample error is reported by scripts/cold_holdout.py"
+    return "its pre-registered tier error is reported by scripts/cold_holdout.py"
 
 
 def _corporate_path_note() -> str:
@@ -81,7 +81,7 @@ def _corporate_path_note() -> str:
         )
     if cls:
         parts.append(
-            f"out of sample its {cls['n']} pre-registered +1pp rows miss by "
+            f"in the pre-registered tier its {cls['n']} +1pp rows miss by "
             f"{cls['mean_abs_error']}% on average"
         )
     return "; ".join(parts) if parts else "see scripts/cold_holdout.py for its accuracy"
@@ -94,13 +94,13 @@ def _tier_contrast() -> str:
     if fitted and oos:
         return (
             f"Calibrated reference models ({fitted['mean_abs_error']}% mean over "
-            f"{fitted['n']} fitted benchmarks) and uncalibrated out-of-sample "
+            f"{fitted['n']} fitted benchmarks) and uncalibrated pre-registered "
             f"paths ({oos['mean_abs_error']}% mean over {oos['n']} cases, varying "
             "by policy class) are different accuracy tiers — state which one "
             "this run used."
         )
     return (
-        "Calibrated reference models and uncalibrated out-of-sample paths are "
+        "Calibrated reference models and uncalibrated pre-registered paths are "
         "different accuracy tiers — state which one this run used."
     )
 

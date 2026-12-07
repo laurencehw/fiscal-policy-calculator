@@ -102,7 +102,7 @@ export function checkClause(
   return "There is no published score to check it against.";
 }
 
-/** The out-of-sample class label as a plural a reader would use. */
+/** The pre-registered class label as a plural a reader would use. */
 const CLASS_WORDS: Record<string, string> = {
   "ordinary rate change": "income tax rate changes",
   "AGI-inclusive surtax": "income surtaxes",

@@ -1,5 +1,14 @@
 // One identity for every figure: who produced it, which kind of estimate it is,
 // the window, the baseline, and the tier. The tag text is `identityLine`.
+import {
+  CLASS_BAND_BADGE_TITLE,
+  CLASS_BAND_HREF,
+  FIGURE_TIERS,
+  benchHref,
+  isFigureTierKey,
+  tierSingular,
+  type FigureTierKey,
+} from "./tiers";
 import type { Credibility } from "./types";
 
 export type IdentityKind = "model" | "model-dynamic" | "published" | "unpublished" | "package-sum" | "audit";
@@ -12,6 +21,17 @@ export type EstimateIdentity = {
   tier: string;
   tierLabel: string;
   limitation: string;
+  /** Scorecard row id when this figure has its own benchmark row (links to /audit#bench-<id>). */
+  benchId?: string;
+  /** True when the tier comes from the class's pre-registered rows rather than a row of its own. */
+  classBand?: boolean;
+};
+
+export type TierBadge = {
+  key: FigureTierKey;
+  label: string;
+  title: string;
+  href: string;
 };
 
 /** A scored result, plus the published producer when the figure is not ours. */
@@ -20,13 +40,6 @@ export type IdentityResult = {
   baseline_vintage?: string;
   credibility?: Credibility | null;
   cbo_source?: string | null;
-};
-
-const TIER_LABELS: Record<string, string> = {
-  fitted: "Calibrated reference",
-  reconstruction: "Unfitted reconstruction",
-  out_of_sample: "Out-of-sample prediction",
-  none: "no published benchmark",
 };
 
 const MONTHS: Record<string, string> = {
@@ -74,26 +87,34 @@ export function baselinePhrase(vintage: string | undefined): string {
   return `CBO ${text} baseline`;
 }
 
-function resolveTier(cred: Credibility | null | undefined): { tier: string; tierLabel: string; limitation: string } {
+function resolveTier(cred: Credibility | null | undefined): {
+  tier: string;
+  tierLabel: string;
+  limitation: string;
+  benchId?: string;
+  classBand?: boolean;
+} {
   if (!cred) {
     return { tier: "none", tierLabel: "", limitation: "The tier is named on each proposal." };
   }
   const own = cred.own_row_tier?.trim();
   if (own) {
-    const tierLabel = cred.own_row_tier_label?.trim() || TIER_LABELS[own] || own;
-    return { tier: own, tierLabel, limitation: limitationForTier(own, cred) };
+    const tierLabel = tierSingular(own) || cred.own_row_tier_label?.trim() || own;
+    const benchId = cred.own_row_policy_id?.trim() || undefined;
+    return { tier: own, tierLabel, limitation: limitationForTier(own, cred), benchId };
   }
   const n = cred.n_tier1_rows ?? 0;
   if (n > 0) {
     return {
       tier: "out_of_sample",
-      tierLabel: `out-of-sample, n=${n}`,
+      tierLabel: `pre-registered, n=${n}`,
       limitation: classBandSentence(n, cred.class_label),
+      classBand: true,
     };
   }
   return {
     tier: "none",
-    tierLabel: TIER_LABELS.none,
+    tierLabel: FIGURE_TIERS.none.singular,
     limitation: cred.no_band_reason || "No published benchmark is scored against this policy.",
   };
 }
@@ -111,16 +132,14 @@ export function classBandSentence(n: number, classLabel: string | null | undefin
 }
 
 function limitationForTier(tier: string, cred: Credibility): string {
-  if (tier === "fitted") return "Calibrated to a published score. Agreement is by construction, not an independent test.";
-  if (tier === "out_of_sample") return "Pre-registered out-of-sample prediction.";
-  if (tier === "reconstruction") return "Unfitted reconstruction. No constant is fitted to this figure.";
+  if (isFigureTierKey(tier) && tier !== "none") return FIGURE_TIERS[tier].description;
   return cred.limitations[0] ?? "";
 }
 
 /**
  * Identity of one figure. `kind` selects the producer and the words in the tag.
  * The tier is the scorecard's own row when there is one; otherwise the class
- * band (out of sample, with its n) or none.
+ * band (pre-registered, with its n) or none.
  */
 export function estimateIdentity(result: IdentityResult, kind: IdentityKind): EstimateIdentity {
   if (kind === "package-sum") {
@@ -145,7 +164,7 @@ export function estimateIdentity(result: IdentityResult, kind: IdentityKind): Es
       limitation: "Benchmark checks reported in separate tiers; tiers are never pooled into one accuracy figure.",
     };
   }
-  const { tier, tierLabel, limitation } = resolveTier(result.credibility);
+  const { tier, tierLabel, limitation, benchId, classBand } = resolveTier(result.credibility);
   if (kind === "unpublished") {
     // A list price nobody outside this repository published (its own estimate,
     // a retired target, or an illustrative figure). Never tagged "published".
@@ -197,6 +216,49 @@ export function estimateIdentity(result: IdentityResult, kind: IdentityKind): Es
     tier,
     tierLabel,
     limitation,
+    ...(benchId ? { benchId } : {}),
+    ...(classBand ? { classBand } : {}),
+  };
+}
+
+/**
+ * The tier badge for one scored figure, linking to its evidence on /audit.
+ * Published figures, package sums, the audit identity, column headers
+ * (credibility: null) and explicit withoutTier() identities get no badge.
+ */
+export function tierBadge(identity: EstimateIdentity): TierBadge | null {
+  if (identity.kind !== "model" && identity.kind !== "model-dynamic") return null;
+  if (identity.classBand) {
+    return {
+      key: "none",
+      label: FIGURE_TIERS.none.badge,
+      title: CLASS_BAND_BADGE_TITLE,
+      href: CLASS_BAND_HREF,
+    };
+  }
+  if (identity.tier === "none") {
+    if (!identity.tierLabel) return null;
+    return {
+      key: "none",
+      label: FIGURE_TIERS.none.badge,
+      title: FIGURE_TIERS.none.description,
+      href: FIGURE_TIERS.none.href,
+    };
+  }
+  if (isFigureTierKey(identity.tier)) {
+    const info = FIGURE_TIERS[identity.tier];
+    return {
+      key: info.key,
+      label: info.badge,
+      title: info.description,
+      href: identity.benchId ? benchHref(identity.benchId) : info.href,
+    };
+  }
+  return {
+    key: "none",
+    label: FIGURE_TIERS.none.badge,
+    title: FIGURE_TIERS.none.description,
+    href: FIGURE_TIERS.none.href,
   };
 }
 
@@ -235,7 +297,7 @@ export function shortProducer(identity: EstimateIdentity): string {
  * them.
  */
 export function withoutTier(identity: EstimateIdentity): EstimateIdentity {
-  return { ...identity, tier: "none", tierLabel: "" };
+  return { ...identity, tier: "none", tierLabel: "", benchId: undefined, classBand: false };
 }
 
 /**

@@ -24,14 +24,14 @@ test("the homepage section names both figures and reads them from the export", (
     assert.ok(text.includes(line), row.id);
     assert.ok(line.includes(money(entry.model_10yr_billions)), row.id);
     assert.ok(line.includes(money(entry.official_10yr_billions)), row.id);
-    assert.match(line, /Out-of-sample prediction/);
-    assert.doesNotMatch(line, /Fitted/);
+    assert.match(line, /Pre-registered prediction/);
+    assert.doesNotMatch(line, /Fitted|Calibrated/);
   }
 });
 
-test("a fitted row is never presented without the word fitted", () => {
-  assert.match(tierPhrase("fitted", 0.4), /Fitted/);
-  assert.doesNotMatch(tierPhrase("out_of_sample", 1.3), /Fitted/);
+test("a fitted row is never presented without saying calibrated and fitted", () => {
+  assert.match(tierPhrase("fitted", 0.4), /Calibrated reference, fitted/i);
+  assert.doesNotMatch(tierPhrase("out_of_sample", 1.3), /Fitted|Calibrated/i);
   const ordinary = evidence().out_of_sample_classes.ordinary_rate_change;
   const rows = workedRows();
   assert.ok(rows[0].gapPct < 5, `close example is ${rows[0].gapPct}`);
@@ -83,7 +83,7 @@ test("the home compare never shows a fitted row or an unfitted reconstruction", 
     assert.notEqual(cred.own_row_tier, "fitted", c.id);
     assert.notEqual(cred.own_row_tier, "reconstruction", c.id);
     assert.ok(cred.own_row_tier === "out_of_sample" || cred.n_tier1_rows > 0, c.id);
-    assert.match(c.basis, /^out-of-sample/);
+    assert.match(c.basis, /^pre-registered/);
   }
   assert.ok(!candidates.some((c) => c.id.startsWith("corporate-")));
   const ids = candidates.map((c) => c.id);
@@ -97,10 +97,10 @@ test("the home compare never shows a fitted row or an unfitted reconstruction", 
   assert.deepEqual(homePair("top-rate-45"), [...DEFAULT_PAIR]);
 });
 
-test("the trust strip's count is the export's held-out count", () => {
+test("the trust strip's count is the export's pre-registered count", () => {
   const strip = trustStrip();
   assert.equal(strip.count, evidence().out_of_sample.n);
-  assert.ok(strip.text.startsWith(`${evidence().out_of_sample.n} held-out benchmark cases`));
+  assert.ok(strip.text.startsWith(`${evidence().out_of_sample.n} pre-registered benchmark cases`));
   assert.match(strip.text, /accuracy varies by policy type/);
 });
 

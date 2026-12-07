@@ -2,6 +2,7 @@
 // of the component so the sign conventions and the gap sentence can be tested.
 import { money, pct } from "./format";
 import { publishedWindow } from "./identity";
+import { tierSingular } from "./tiers";
 import type { Credibility, ScoreResult } from "./types";
 
 /**
@@ -95,7 +96,8 @@ export function displayedGapPct(point: number, published: number): number {
 export function checkedSentence(cred: Credibility, point: number, window: string): string {
   const published = cred.own_row_official_billions;
   if (published === null) return "No published score for this exact policy is on file.";
-  const tier = cred.own_row_tier_label ? ` (${cred.own_row_tier_label.toLowerCase()})` : "";
+  const tierText = tierSingular(cred.own_row_tier) || cred.own_row_tier_label;
+  const tier = tierText ? ` (${tierText.toLowerCase()})` : "";
   const err = cred.own_row_abs_pct_error;
   if (err === null) return `Published score ${money(published)}${tier}.`;
   const shown = displayedGapPct(point, published);

@@ -3,7 +3,7 @@ import { CLASS_STYLE, FRAME, bandPolygon, domain, points, scaler, ticks } from "
 
 const tickLabel = (v: number) => (v >= 1000 ? `$${v / 1000}T` : `$${v}B`);
 
-/** Plan C3: each out-of-sample row, model against published, on log scales. Server-rendered SVG. */
+/** Plan C3: each pre-registered row, model against published, on log scales. Server-rendered SVG. */
 export default function OutOfSampleScatter({ ev }: { ev: Evidence }) {
   const rows = ev.out_of_sample_rows;
   const dom = domain(rows);
@@ -24,7 +24,7 @@ export default function OutOfSampleScatter({ ev }: { ev: Evidence }) {
         aria-labelledby="oos-scatter-title oos-scatter-desc"
         style={{ width: "100%", height: "auto", maxWidth: FRAME.width }}
       >
-        <title id="oos-scatter-title">{`Model against published score for ${rows.length} out-of-sample predictions`}</title>
+        <title id="oos-scatter-title">{`Model against published score for ${rows.length} pre-registered predictions`}</title>
         <desc id="oos-scatter-desc">
           {`Both axes are ten-year magnitudes on log scales. Points on the diagonal match the published score exactly. ${ev.out_of_sample.within_15pct} of ${rows.length} sit inside the inner band (within 15%) and ${ev.out_of_sample.within_25pct} inside the outer band (within 25%).`}
         </desc>

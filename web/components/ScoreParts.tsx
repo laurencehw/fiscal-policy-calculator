@@ -29,7 +29,7 @@ export function Checked({
       {cred.uncertainty_low !== null && cred.uncertainty_high !== null ? (
         <p>
           Typical error for this kind of policy: {money(cred.uncertainty_low)} to {money(cred.uncertainty_high)}
-          {cred.class_label ? `, from ${cred.n_tier1_rows} out-of-sample ${cred.class_label} cases` : ""}.
+          {cred.class_label ? `, from ${cred.n_tier1_rows} pre-registered ${cred.class_label} cases` : ""}.
         </p>
       ) : null}
       <p className="note">{cred.caption}</p>

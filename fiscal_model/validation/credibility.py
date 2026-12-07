@@ -393,26 +393,26 @@ def format_band_caption(
     class, its ``n`` and its tier.
     """
     if band is None:
-        base = "No out-of-sample band"
+        base = "No error band"
         if reason:
             base += f": {reason}"
         if outside_range:
             return (
                 base
-                + ". The 44 pre-registered Tier 1 rows are the only tier that "
+                + ". The 44 pre-registered rows are the only tier that "
                 "measures this model's accuracy, and none of them scores a "
                 "reform of this size and direction."
             )
         return (
             base
-            + ". The 44 pre-registered Tier 1 rows are the only tier that "
+            + ". The 44 pre-registered rows are the only tier that "
             "measures this model's accuracy, and none of them scores a policy "
             "of this kind."
         )
 
     if band.is_single_row:
         head = (
-            f"Out-of-sample accuracy, {band.class_label}: the single "
+            f"Pre-registered accuracy, {band.class_label}: the single "
             f"pre-registered row of this class misses its published score by "
             f"{band.mean_abs_pct_error:.1f}% (n=1 — one observation, not a "
             f"distribution)."
@@ -420,7 +420,7 @@ def format_band_caption(
     else:
         falls = "falls" if band.rows_inside_mean_band == 1 else "fall"
         head = (
-            f"Out-of-sample accuracy, {band.class_label}: {band.n} "
+            f"Pre-registered accuracy, {band.class_label}: {band.n} "
             f"pre-registered rows miss their published scores by "
             f"{band.mean_abs_pct_error:.1f}% on average "
             f"(median {band.median_abs_pct_error:.1f}%), worst "
@@ -446,7 +446,7 @@ def format_band_caption(
             head += "."
 
     return head + (
-        " Read off the out-of-sample tier only — not the calibrated tiers, "
+        " Read off the pre-registered tier only — not the calibrated tiers, "
         "whose agreement is by construction. It is the observed spread of this "
         "model against published scores for this class of policy, not a "
         "confidence interval."
@@ -741,13 +741,20 @@ def own_row_for(policy_name: str | None) -> OwnRow | None:
         return None
     if not badge:
         return None
+    tier = str(badge.get("tier", ""))
+    tier_label = str(badge.get("tier_label", ""))
+    caption = str(badge.get("caption", ""))
+    if tier == "out_of_sample":
+        tier_label = "Pre-registered prediction"
+        if caption.startswith("Out-of-sample prediction"):
+            caption = "Pre-registered prediction" + caption[len("Out-of-sample prediction"):]
     return OwnRow(
         policy_id=str(badge.get("policy_id", "")),
-        tier=str(badge.get("tier", "")),
-        tier_label=str(badge.get("tier_label", "")),
+        tier=tier,
+        tier_label=tier_label,
         abs_pct_error=float(badge.get("abs_pct", 0.0) or 0.0),
         official_billions=float(badge.get("official", 0.0) or 0.0),
-        caption=str(badge.get("caption", "")),
+        caption=caption,
         model_billions=None if badge.get("model") is None else float(badge["model"]),
         window=_published_window(str(badge.get("policy_id", ""))),
     )
@@ -836,13 +843,13 @@ def get_credibility_for_result(
         limitations.extend(curated)
     elif outside_range:
         limitations.append(
-            "The pre-registered out-of-sample rows of this class test smaller "
+            "The pre-registered rows of this class test smaller "
             "changes or changes of the other sign, so this model's accuracy on "
             "a reform of this size has not been measured."
         )
     elif band is None:
         limitations.append(
-            "No pre-registered out-of-sample row scores a policy of this class, "
+            "No pre-registered row scores a policy of this class, "
             "so this model's accuracy on one has not been measured."
         )
     if curated is None:

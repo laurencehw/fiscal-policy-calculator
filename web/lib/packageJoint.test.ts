@@ -84,8 +84,9 @@ test("the tier sentence names every tier it mixes", () => {
   assert.equal(tierSentence({ fitted: 2 }), "Both are calibrated to their published figures.");
   assert.equal(
     tierSentence({ reconstruction: 3, out_of_sample: 1 }),
-    "Mixes tiers: 1 out-of-sample prediction, 3 unfitted reconstructions.",
+    "Mixes tiers: 1 pre-registered prediction, 3 unfitted reconstructions.",
   );
+  assert.equal(tierSentence({ out_of_sample: 1 }), "The one I score is a pre-registered prediction.");
   assert.equal(tierSentence({ reconstruction: 1 }), "The one I score is an unfitted reconstruction.");
 });
 

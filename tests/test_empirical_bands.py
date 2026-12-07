@@ -424,7 +424,7 @@ def test_the_caption_names_the_class_the_count_and_the_tier():
     assert "4 pre-registered rows" in caption
     assert "14.8%" in caption and "24.5%" in caption
     assert "1 of the 4 falls inside" in caption
-    assert "out-of-sample tier only" in caption
+    assert "pre-registered tier only" in caption
     assert "not a confidence interval" in caption
     # Never a single "validated within X%" claim.
     assert "validated within" not in caption.lower()
@@ -451,7 +451,7 @@ def test_a_single_row_class_says_n_equals_one_and_does_not_print_two_ranges():
 
 def test_the_no_band_caption_says_which_tier_is_missing_and_why():
     caption = format_band_caption(None, reason="no pre-registered row scores a tariff")
-    assert "No out-of-sample band" in caption
+    assert "No error band" in caption
     assert "no pre-registered row scores a tariff" in caption
     assert "44 pre-registered" in caption
 
@@ -543,7 +543,7 @@ def test_a_reform_outside_the_tested_range_says_so_on_the_result():
     assert "a policy of this kind" not in credibility.caption
     assert any("has not been measured" in text for text in credibility.limitations)
     assert not any(
-        "No pre-registered out-of-sample row scores a policy of this class" in text
+        "No pre-registered row scores a policy of this class" in text
         for text in credibility.limitations
     )
 
@@ -588,7 +588,7 @@ def test_no_band_adds_a_limitation_rather_than_saying_nothing():
         point_estimate=-450.0, policy=create_biden_estate_proposal()
     )
     assert credibility is not None
-    assert any("out-of-sample" in item for item in credibility.limitations)
+    assert any("pre-registered" in item for item in credibility.limitations)
 
 
 def test_no_policy_and_no_name_returns_none():
