@@ -18,9 +18,12 @@ from .distribution_effects import (
     policy_to_microsim_reforms,
 )
 from .distribution_grouping import (
+    EQUAL_COUNT_GROUPS,
     aggregate_brackets_into_groups,
     aggregate_top_income_groups,
     create_groups_from_microdata,
+    equal_count_thresholds_from_brackets,
+    equal_count_thresholds_from_microdata,
     generate_synthetic_brackets,
     get_group_thresholds,
 )
@@ -101,9 +104,13 @@ class DistributionalEngine:
         self,
         group_type: IncomeGroupType = IncomeGroupType.QUINTILE,
         custom_brackets: list[tuple[float, float | None]] | None = None,
+        equal_count: bool = False,
     ):
         """Create income groups by aggregating IRS brackets."""
-        thresholds = get_group_thresholds(group_type, custom_brackets)
+        if equal_count and group_type in EQUAL_COUNT_GROUPS:
+            thresholds = equal_count_thresholds_from_brackets(self.brackets, group_type)
+        else:
+            thresholds = get_group_thresholds(group_type, custom_brackets)
         return aggregate_brackets_into_groups(self.brackets, thresholds, self.total_returns)
 
     def analyze_policy(
@@ -113,8 +120,15 @@ class DistributionalEngine:
         year: int | None = None,
         prefer_microsim: bool = True,
         unit: str | None = None,
+        equal_count: bool = False,
     ) -> DistributionalAnalysis:
         """Analyze distributional effects of a tax policy.
+
+        ``equal_count`` cuts quintiles and deciles at the population's own AGI
+        quantiles, so each holds an equal count of units, instead of at the
+        fixed dollar thresholds the gated benchmarks were registered on. It
+        changes nothing for the dollar groupings or the household universe,
+        which already ranks people into equal groups.
 
         When ``prefer_microsim`` is True (default) and the policy can be
         represented as a microsimulation reform, the analysis runs through the
@@ -140,7 +154,11 @@ class DistributionalEngine:
 
                 if policy_to_microsim_reforms(policy, year):
                     return self.analyze_policy_microsim(
-                        policy, group_type=group_type, year=year, unit=unit
+                        policy,
+                        group_type=group_type,
+                        year=year,
+                        unit=unit,
+                        equal_count=equal_count,
                     )
             except Exception as exc:
                 logger.warning(
@@ -157,7 +175,7 @@ class DistributionalEngine:
                 "no household layer; reporting on tax units.",
                 getattr(policy, "name", type(policy).__name__),
             )
-        return self._analyze_policy_synthetic(policy, group_type, year)
+        return self._analyze_policy_synthetic(policy, group_type, year, equal_count=equal_count)
 
     def _resolve_unit(self, unit: str | None) -> str:
         """Validate a per-call universe override, defaulting to the engine's."""
@@ -175,6 +193,7 @@ class DistributionalEngine:
         policy: Policy,
         group_type: IncomeGroupType = IncomeGroupType.QUINTILE,
         year: int | None = None,
+        equal_count: bool = False,
     ) -> DistributionalAnalysis:
         """Bracket-aggregate distributional analysis (synthetic population)."""
         if year is None:
@@ -187,7 +206,7 @@ class DistributionalEngine:
             year,
         )
 
-        groups = self.create_income_groups(group_type)
+        groups = self.create_income_groups(group_type, equal_count=equal_count)
         results = []
         total_tax_change = 0.0
         total_affected = 0
@@ -228,6 +247,7 @@ class DistributionalEngine:
         group_type: IncomeGroupType = IncomeGroupType.QUINTILE,
         year: int | None = None,
         unit: str | None = None,
+        equal_count: bool = False,
     ) -> DistributionalAnalysis:
         """Run distributional analysis using microsimulation."""
         from fiscal_model.microsim.engine import MicroTaxCalculator
@@ -261,7 +281,16 @@ class DistributionalEngine:
         if unit == HOUSEHOLD:
             return self._analyze_households(policy, merged, group_type, year)
 
-        groups = create_groups_from_microdata(merged, group_type)
+        thresholds = (
+            equal_count_thresholds_from_microdata(merged, group_type)
+            if equal_count and group_type in EQUAL_COUNT_GROUPS
+            else None
+        )
+        groups = (
+            create_groups_from_microdata(merged, group_type, thresholds)
+            if thresholds is not None
+            else create_groups_from_microdata(merged, group_type)
+        )
         results = []
         total_tax_change = 0.0
         total_affected = 0
