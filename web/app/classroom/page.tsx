@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SyllabusMap } from "@/components/SyllabusMap";
 import { LEVEL_LABELS, baselineTag } from "@/lib/classroom";
-import { classroomIndex } from "@/lib/data";
+import { classroomIndex, presets } from "@/lib/data";
+import { presetDisplayName } from "@/lib/format";
 import { pageMeta } from "@/lib/meta";
+import { NAV_ITEMS } from "@/lib/nav";
+import { SYLLABUS_MAP, syllabusRows } from "@/lib/syllabus";
 
 export const metadata: Metadata = pageMeta({
   title: "Classroom",
@@ -12,6 +16,14 @@ export const metadata: Metadata = pageMeta({
 
 export default function ClassroomPage() {
   const rows = classroomIndex();
+  const pageLabels = new Map(NAV_ITEMS.map((item) => [item.href, item.label]));
+  const presetNames = new Map(presets().map((item) => [item.id, presetDisplayName(item)]));
+  const syllabus = syllabusRows(
+    SYLLABUS_MAP,
+    rows,
+    (href) => pageLabels.get(href) ?? null,
+    (id) => presetNames.get(id) ?? null,
+  );
   return (
     <>
       <header>
@@ -32,6 +44,7 @@ export default function ClassroomPage() {
           </p>
         </details>
       </header>
+      <SyllabusMap rows={syllabus} />
       <ul className="presetlist">
         {rows.map((row) => {
           const tag = baselineTag(row.baseline_mode);

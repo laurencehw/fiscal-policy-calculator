@@ -394,6 +394,19 @@ details.assign .assignfields input[type="text"] { max-width: 24rem; }
 @media (max-width: 720px) {
   details.assign > summary { display: flex; align-items: center; min-height: 44px; }
 }
+details.whytip.syllabus { display: block; min-width: 0; }
+details.whytip.syllabus .tablewrap { margin-top: 12px; }
+table.syllabustable th, table.syllabustable td { padding: 8px 0 8px 16px; }
+table.syllabustable th:first-child, table.syllabustable td:first-child { padding-left: 0; }
+table.syllabustable td:first-child { min-width: 18ch; }
+table.syllabustable td:nth-child(2) { min-width: 22ch; }
+table.syllabustable td:nth-child(3) { min-width: 18ch; }
+.syllabuslinks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; line-height: 1.4; }
+.syllabusnone { color: var(--muted); }
+@media (max-width: 720px) {
+  .syllabuslinks { gap: 0; }
+  table.syllabustable a { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; }
+}
 
 /* Ask */
 .ask { display: grid; gap: 24px; min-width: 0; }
