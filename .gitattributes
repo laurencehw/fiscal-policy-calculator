@@ -1,3 +1,4 @@
 # Frozen research snapshots are hash-chained over their LF bytes
 # (scripts/site_snapshots.py and web/lib/data.ts), so keep LF on every checkout.
 site_data/snapshots/*.json text eol=lf
+fiscal_model/data_files/budget_anatomy/sources/**/*.xlsx binary
