@@ -237,13 +237,13 @@ export function formatWaterfallAxisTick(tick: number, unit: BudgetUnit): string 
   return `$${tick}B`;
 }
 
-/** Compute clean axis bounds and ticks starting at 0 with headroom above the peak. */
+/** Compute axis bounds hugging the peak, with clean ticks starting at 0. */
 export function computeNiceAxis(maxValue: number, unit: BudgetUnit): WaterfallAxis {
   const safeMax = Math.max(maxValue, 1);
   const target = safeMax * 1.06;
   const candidates =
     unit === "pct_gdp"
-      ? [10, 20, 25, 40, 50, 100, 200, 500]
+      ? [10, 20, 25, 50, 100, 200, 500]
       : [1000, 2000, 5000, 10000, 20000, 25000, 50000, 100000, 200000];
   const maxIntervals = unit === "pct_gdp" ? 5 : 6;
 
@@ -255,7 +255,10 @@ export function computeNiceAxis(maxValue: number, unit: BudgetUnit): WaterfallAx
     }
   }
 
-  const max = Math.ceil(target / step) * step;
+  // The ceiling hugs the peak (rounded to a fifth of a tick step) instead of
+  // jumping to the next full tick, so the plot does not waste its top fifth.
+  const round = step / 5;
+  const max = Math.ceil(target / round) * round;
   const ticks: number[] = [];
   for (let tick = 0; tick <= max + 1e-6; tick += step) {
     ticks.push(Math.round(tick));

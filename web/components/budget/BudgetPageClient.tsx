@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
+  closedYearProjectionNote,
   buildActualComparison,
   buildActualSankey,
   buildYearSankey,
@@ -419,6 +420,10 @@ export function BudgetPageClient({
             </div>
           ) : null}
         </div>
+
+        {activeBasis === "baseline" && activeActual ? (
+          <p className="note budget-closed-note">{closedYearProjectionNote(activeActual, projectionLabel)}</p>
+        ) : null}
 
         {activeBasis === "actual" && activePresets.length > 0 ? (
           <div className="budget-overlay" role="status" aria-live="polite">

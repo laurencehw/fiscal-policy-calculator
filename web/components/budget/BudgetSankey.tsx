@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  buildSankeyLedger,
   formatBudgetDollars,
   formatBudgetValue,
   formatComparisonDiff,
@@ -17,6 +18,7 @@ import {
   type OverlayBand,
   type OverlayBandStyle,
   type OverlayResult,
+  type SankeyLedgerTerm,
   type YearSankeyModel,
 } from "@/lib/anatomy";
 import { money, pct } from "@/lib/format";
@@ -205,7 +207,14 @@ function nodeFill(node: BudgetNode, hatchId: string): string {
 }
 
 function layoutDesktop(model: YearSankeyModel) {
-  const leftGaps = Math.max(0, model.left.length - 1) * NODE_GAP;
+  const isRevenue = (node: BudgetNode) => node.id.startsWith("rev_");
+  const leftGapAfter = (index: number) => {
+    const next = model.left[index + 1];
+    if (!next) return 0;
+    return isRevenue(next) !== isRevenue(model.left[index]) ? GROUP_GAP : NODE_GAP;
+  };
+  let leftGaps = 0;
+  for (let i = 0; i < model.left.length - 1; i += 1) leftGaps += leftGapAfter(i);
   let rightGaps = 0;
   for (let i = 1; i < model.right.length; i += 1) {
     rightGaps += model.right[i].group !== model.right[i - 1].group ? GROUP_GAP : NODE_GAP;
@@ -228,7 +237,7 @@ function layoutDesktop(model: YearSankeyModel) {
     const y1 = y0 + rawH;
     const cy0 = centerLeftCursor;
     const cy1 = cy0 + rawH;
-    leftCursor = y1 + (index < model.left.length - 1 ? NODE_GAP : 0);
+    leftCursor = y1 + leftGapAfter(index);
     centerLeftCursor = cy1;
     return {
       node,
@@ -461,6 +470,32 @@ function ComparisonTable({
   );
 }
 
+function ledgerTermText(term: SankeyLedgerTerm): string {
+  return `${formatBudgetDollars(term.billions, { trillions: true })} (${pct(term.pctGdp, 1)} of GDP)`;
+}
+
+function SankeyLedgerLine({ model }: { model: YearSankeyModel }) {
+  const ledger = buildSankeyLedger(model);
+  return (
+    <p className="note budget-ledger">
+      {ledger.terms.map((term, index) => (
+        <span key={term.label}>
+          {index > 0 ? " + " : null}
+          <strong>{term.label}</strong> {ledgerTermText(term)}
+        </span>
+      ))}
+      {" = "}
+      <strong>{ledger.total.label.toLowerCase()}</strong> {ledgerTermText(ledger.total)}.
+      {ledger.netOutlays ? (
+        <>
+          {" "}
+          CBO&apos;s headline outlays, net of offsetting receipts: {ledgerTermText(ledger.netOutlays)}.
+        </>
+      ) : null}
+    </p>
+  );
+}
+
 export function BudgetSankey({
   model,
   unit,
@@ -511,6 +546,7 @@ export function BudgetSankey({
 
   return (
     <div className="sankey-wrap">
+      <SankeyLedgerLine model={model} />
       <div className="sankey-desktop">
         <svg className="sankey-svg" viewBox={`0 0 ${SVG_W} ${SVG_H}`} role="img" aria-label={ariaLabel}>
           <defs>
@@ -884,14 +920,22 @@ export function BudgetSankey({
           {model.groups.length > 0 ? (
             model.groups.map((group) => {
               const members = model.right.filter((node) => node.group === group.id);
+              const soleMember = members.length === 1 && members[0].label === group.label ? members[0] : null;
+              const soleDelta = soleMember ? netDeltaByNode.get(soleMember.id) : undefined;
               return (
                 <div key={group.id} className="sankey-mobile-group">
                   <div className="sankey-mobile-grouphead">
                     <span>{group.label}</span>
                     <span className="fig">
                       {formatBudgetValue(group.total, model.gdp, unit, { trillions: true })} ({formatShare(group.share)})
+                      {soleDelta !== undefined ? (
+                        <em className="sankey-delta">{formatOverlayDelta(soleDelta, model.gdp, unit)}</em>
+                      ) : null}
                     </span>
                   </div>
+                  {soleMember ? (
+                    soleMember.note ? <p className="sankey-mobile-gloss">{soleMember.note}</p> : null
+                  ) : (
                   <ul className="sankey-mobile-list">
                     {members.map((node) => {
                       const netDelta = netDeltaByNode.get(node.id);
@@ -914,6 +958,7 @@ export function BudgetSankey({
                       );
                     })}
                   </ul>
+                  )}
                 </div>
               );
             })

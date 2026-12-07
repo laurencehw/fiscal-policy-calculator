@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  buildSankeyLedger,
   buildYearSankey,
+  closedYearProjectionNote,
   computeOverlay,
   formatBudgetValue,
   PRESET_NODE_MAP,
@@ -236,4 +238,47 @@ test("policy overlay computes bands and legend text for single-node, several, an
   assert.equal(formatBudgetValue(2751.291, 31902.6, "dollars"), "$2.75T");
   assert.equal(formatBudgetValue(403.979, 31902.6, "pct_gdp"), "1.3%");
   assert.match(sankeyAriaLabel(model, "dollars"), /FY2026 \(CBO projection\)/);
+});
+
+test("ledger collapses the left side into revenues + offsetting receipts + borrowing", () => {
+  const model = buildYearSankey(SAMPLE_DEFICIT_YEAR);
+  const ledger = buildSankeyLedger(model);
+  assert.deepEqual(
+    ledger.terms.map((t) => t.label),
+    ["Revenues", "Offsetting receipts", "Borrowing"],
+  );
+  assert.ok(Math.abs(ledger.terms[0].billions - SAMPLE_DEFICIT_YEAR.revenue.total) < 1e-6);
+  const sum = ledger.terms.reduce((acc, t) => acc + t.billions, 0);
+  assert.ok(Math.abs(sum - model.leftTotal) < 1e-6);
+  assert.ok(Math.abs(ledger.total.billions - model.rightTotal) < 1e-6);
+  assert.ok(ledger.netOutlays);
+  assert.equal(ledger.netOutlays.billions, SAMPLE_DEFICIT_YEAR.outlays_total);
+  // Revenue share of GDP is CBO's headline ratio.
+  assert.equal(ledger.terms[0].pctGdp.toFixed(1), ((5595.916 / 31902.6) * 100).toFixed(1));
+});
+
+test("ledger on every year sums to the drawn flows", () => {
+  const file = budgetAnatomy();
+  assert.ok(file);
+  for (const row of file.years) {
+    const model = buildYearSankey(row);
+    const ledger = buildSankeyLedger(model);
+    const sum = ledger.terms.reduce((acc, t) => acc + t.billions, 0);
+    assert.ok(Math.abs(sum - model.leftTotal) < 1e-6, `FY${row.year}`);
+  }
+});
+
+test("net interest carries a plain-English gloss instead of repeating its own label", () => {
+  const model = buildYearSankey(SAMPLE_DEFICIT_YEAR);
+  const node = model.right.find((n) => n.id === "net_interest");
+  assert.ok(node?.note && node.note.length > 10);
+});
+
+test("closed-year note names the projection and the actual deficit", () => {
+  const actual = budgetAnatomy()?.actuals?.[0];
+  assert.ok(actual, "site data carries FY2026 actuals");
+  const text = closedYearProjectionNote(actual, "February 2026 projection");
+  assert.match(text, /CBO's February 2026 projection/);
+  assert.match(text, /\$1\.99T deficit/);
+  assert.match(text, /\$173\.2B of customs receipts/);
 });
