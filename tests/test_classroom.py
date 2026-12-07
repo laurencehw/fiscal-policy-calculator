@@ -1141,3 +1141,29 @@ def test_deficit_ug_ex1_target_responds_to_multiplier_slider():
     # Higher spending multiplier produces stronger GDP feedback and therefore smaller net deficit cost
     assert high < low
 
+
+def test_laffer_assignment_does_not_teach_old_flat_offset_formula():
+    assignment = AssignmentLoader().load("laffer_curve")
+    chunks = [
+        assignment.title,
+        assignment.description,
+        *assignment.learning_objectives,
+    ]
+    for ex in assignment.exercises:
+        chunks.extend([ex.title, ex.prompt, ex.expected_insight, ex.solution_notes])
+        chunks.extend(h.text for h in ex.hints)
+        chunks.extend(p.label for p in ex.parameters)
+        chunks.extend(p.description for p in ex.parameters)
+    text = " ".join(" ".join(chunks).split())
+    for legacy in (
+        "0.5 × Static",
+        "ETI × 0.5",
+        "0.5 x Static",
+        "ETI x 0.5",
+        "0.5 * Static",
+        "ETI * 0.5",
+    ):
+        assert legacy not in text, (
+            f"laffer_curve.yaml still contains old flat offset formula {legacy!r}"
+        )
+
