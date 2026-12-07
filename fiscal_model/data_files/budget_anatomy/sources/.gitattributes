@@ -1,0 +1,8 @@
+# These files are hashed, not read as text. Their SHA-256 is pinned in
+# scripts/build_budget_anatomy.py and in ../PROVENANCE.csv, and the pin is the
+# digest of the bytes raw.githubusercontent.com serves (LF line endings).
+#
+# `-text` disables git's end-of-line conversion for them in both directions, so
+# a checkout with `core.autocrlf=true` (the Windows default) cannot rewrite LF
+# to CRLF and break the digests. See PR #167 and scripts/fetch_cbo_baseline.py.
+* -text
