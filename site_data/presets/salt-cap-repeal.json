@@ -2,7 +2,7 @@
   "id": "salt-cap-repeal",
   "conventional": {
     "policy_name": "📋 Repeal SALT Cap ($1.17T)",
-    "policy_description": "Remove the cap on the state and local tax deduction, scored against current law — P.L. 119-21 sec. 70120 sets it at \\$40,400 in 2026 rising 1%/yr through 2029, phased down above \\$500K of income, reverting to \\$10K in 2030. Penn Wharton's ~\\$1.17T prices the same repeal against a permanent \\$10K cap, and ~\\$197B against a baseline where the cap expires.",
+    "policy_description": "Remove the cap on the state and local tax deduction, scored against current law. Under P.L. 119-21 sec. 70120, the cap is \\$40,400 in 2026, rises 1% a year through 2029, phases down above \\$500K of income, and reverts to \\$10K in 2030. Penn Wharton's ~\\$1.17T prices the same repeal against a permanent \\$10K cap, and its ~\\$197B prices repeal against a baseline where the cap expires.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": 740.3092628941015,
@@ -110,19 +110,19 @@
     "dynamic_scoring_enabled": false,
     "credibility": {
       "category": "Expenditures",
-      "evidence_type": "out_of_sample_class_distribution",
-      "policy_class": "tax_expenditure",
-      "class_label": "tax expenditure",
-      "n_tier1_rows": 2,
-      "mean_abs_pct_error": 7.1,
-      "median_abs_pct_error": 7.1,
-      "max_abs_pct_error": 12.8,
-      "rows_inside_mean_band": 1,
-      "uncertainty_low": 687.7473052286202,
-      "uncertainty_high": 792.8712205595828,
-      "outer_low": 645.5496772436566,
-      "outer_high": 835.0688485445464,
-      "no_band_reason": "",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "the 2 pre-registered tax expenditure rows all reduce the deficit; no row tests a reform that increases it, so the class's error does not carry over to this one",
       "own_row_policy_id": "repeal_salt_cap",
       "own_row_tier": "reconstruction",
       "own_row_tier_label": "Unfitted reconstruction",
@@ -134,15 +134,21 @@
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "Penn Wharton's published figure repeals a permanent $10,000 cap. Under current law the cap is $40,000 until 2029, so this page's figure, which repeals current law's cap, is smaller.",
-        "New itemisers who return once the cap is lifted are not observed in the IRS data from the $10,000-cap years, so the response is understated."
+        "New itemizers who return once the cap is lifted are not observed in the IRS data from the $10,000-cap years, so the response is understated."
       ],
-      "caption": "Out-of-sample accuracy, tax expenditure: 2 pre-registered rows miss their published scores by 7.1% on average (median 7.1%), worst 12.8% — 1 of the 2 falls inside the average. On this figure that is +$687.7B to +$792.9B typical, +$645.5B to +$835.1B at the worst row. Read off the out-of-sample tier only — not the calibrated tiers, whose agreement is by construction. It is the observed spread of this model against published scores for this class of policy, not a confidence interval."
+      "caption": "No error band: the 2 pre-registered tax expenditure rows all reduce the deficit; no row tests a reform that increases it, so the class's error does not carry over to this one. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction.",
+      "band_eligible": false,
+      "no_band_reason_code": "untested_sign",
+      "withheld_class": "tax_expenditure",
+      "withheld_class_label": "tax expenditure",
+      "withheld_class_rows": 2,
+      "withheld_class_designs": 0
     },
     "error_message": null
   },
   "dynamic": {
     "policy_name": "📋 Repeal SALT Cap ($1.17T)",
-    "policy_description": "Remove the cap on the state and local tax deduction, scored against current law — P.L. 119-21 sec. 70120 sets it at \\$40,400 in 2026 rising 1%/yr through 2029, phased down above \\$500K of income, reverting to \\$10K in 2030. Penn Wharton's ~\\$1.17T prices the same repeal against a permanent \\$10K cap, and ~\\$197B against a baseline where the cap expires.",
+    "policy_description": "Remove the cap on the state and local tax deduction, scored against current law. Under P.L. 119-21 sec. 70120, the cap is \\$40,400 in 2026, rises 1% a year through 2029, phases down above \\$500K of income, and reverts to \\$10K in 2030. Penn Wharton's ~\\$1.17T prices the same repeal against a permanent \\$10K cap, and its ~\\$197B prices repeal against a baseline where the cap expires.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": 740.3092628941015,
@@ -250,19 +256,19 @@
     "dynamic_scoring_enabled": true,
     "credibility": {
       "category": "Expenditures",
-      "evidence_type": "out_of_sample_class_distribution",
-      "policy_class": "tax_expenditure",
-      "class_label": "tax expenditure",
-      "n_tier1_rows": 2,
-      "mean_abs_pct_error": 7.1,
-      "median_abs_pct_error": 7.1,
-      "max_abs_pct_error": 12.8,
-      "rows_inside_mean_band": 1,
-      "uncertainty_low": 687.7473052286202,
-      "uncertainty_high": 792.8712205595828,
-      "outer_low": 645.5496772436566,
-      "outer_high": 835.0688485445464,
-      "no_band_reason": "",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "the 2 pre-registered tax expenditure rows all reduce the deficit; no row tests a reform that increases it, so the class's error does not carry over to this one",
       "own_row_policy_id": "repeal_salt_cap",
       "own_row_tier": "reconstruction",
       "own_row_tier_label": "Unfitted reconstruction",
@@ -274,10 +280,143 @@
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "Penn Wharton's published figure repeals a permanent $10,000 cap. Under current law the cap is $40,000 until 2029, so this page's figure, which repeals current law's cap, is smaller.",
-        "New itemisers who return once the cap is lifted are not observed in the IRS data from the $10,000-cap years, so the response is understated."
+        "New itemizers who return once the cap is lifted are not observed in the IRS data from the $10,000-cap years, so the response is understated."
       ],
-      "caption": "Out-of-sample accuracy, tax expenditure: 2 pre-registered rows miss their published scores by 7.1% on average (median 7.1%), worst 12.8% — 1 of the 2 falls inside the average. On this figure that is +$687.7B to +$792.9B typical, +$645.5B to +$835.1B at the worst row. Read off the out-of-sample tier only — not the calibrated tiers, whose agreement is by construction. It is the observed spread of this model against published scores for this class of policy, not a confidence interval."
+      "caption": "No error band: the 2 pre-registered tax expenditure rows all reduce the deficit; no row tests a reform that increases it, so the class's error does not carry over to this one. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction.",
+      "band_eligible": false,
+      "no_band_reason_code": "untested_sign",
+      "withheld_class": "tax_expenditure",
+      "withheld_class_label": "tax expenditure",
+      "withheld_class_rows": 2,
+      "withheld_class_designs": 0
     },
     "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "other",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": -49.629267952151054,
+        "behavioral_offset": 2.481463397607553,
+        "outlays": null,
+        "conventional_deficit": 52.11073134975861,
+        "revenue_feedback": 9.048095367760329,
+        "debt_service": 2.0844292539903444,
+        "dynamic_deficit": 45.14706523598863
+      },
+      {
+        "year": 2027,
+        "static_revenue": -51.567017809104065,
+        "behavioral_offset": 2.5783508904552033,
+        "outlays": null,
+        "conventional_deficit": 54.14536869955927,
+        "revenue_feedback": 10.435709830895496,
+        "debt_service": 4.250244001972716,
+        "dynamic_deficit": 47.95990287063649
+      },
+      {
+        "year": 2028,
+        "static_revenue": -53.57208252656759,
+        "behavioral_offset": 2.6786041263283797,
+        "outlays": null,
+        "conventional_deficit": 56.25068665289597,
+        "revenue_feedback": 9.101442191735787,
+        "debt_service": 6.500271468088554,
+        "dynamic_deficit": 53.64951592924874
+      },
+      {
+        "year": 2029,
+        "static_revenue": -55.63978855548195,
+        "behavioral_offset": 2.7819894277740977,
+        "outlays": null,
+        "conventional_deficit": 58.42177798325605,
+        "revenue_feedback": 7.111767889597787,
+        "debt_service": 8.837142587418796,
+        "dynamic_deficit": 60.14715268107706
+      },
+      {
+        "year": 2030,
+        "static_revenue": -74.99444653235955,
+        "behavioral_offset": 3.7497223266179773,
+        "outlays": null,
+        "conventional_deficit": 78.74416885897753,
+        "revenue_feedback": 5.773916789847164,
+        "debt_service": 11.986909341777896,
+        "dynamic_deficit": 84.95716141090827
+      },
+      {
+        "year": 2031,
+        "static_revenue": -77.84083080063417,
+        "behavioral_offset": 3.8920415400317085,
+        "outlays": null,
+        "conventional_deficit": 81.73287234066588,
+        "revenue_feedback": 4.343297434324674,
+        "debt_service": 15.256224235404531,
+        "dynamic_deficit": 92.64579914174574
+      },
+      {
+        "year": 2032,
+        "static_revenue": -80.78446219075774,
+        "behavioral_offset": 4.039223109537887,
+        "outlays": null,
+        "conventional_deficit": 84.82368530029562,
+        "revenue_feedback": 3.130017747769656,
+        "debt_service": 18.649171647416356,
+        "dynamic_deficit": 100.34283919994232
+      },
+      {
+        "year": 2033,
+        "static_revenue": -83.82804176844758,
+        "behavioral_offset": 4.191402088422379,
+        "outlays": null,
+        "conventional_deficit": 88.01944385686996,
+        "revenue_feedback": 2.1965547871503337,
+        "debt_service": 22.169949401691156,
+        "dynamic_deficit": 107.99283847141078
+      },
+      {
+        "year": 2034,
+        "static_revenue": -86.97433378918515,
+        "behavioral_offset": 4.348716689459258,
+        "outlays": null,
+        "conventional_deficit": 91.3230504786444,
+        "revenue_feedback": 1.5147521044918864,
+        "debt_service": 25.822871420836933,
+        "dynamic_deficit": 115.63116979498945
+      },
+      {
+        "year": 2035,
+        "static_revenue": -90.22616892683644,
+        "behavioral_offset": 4.511308446341822,
+        "outlays": null,
+        "conventional_deficit": 94.73747737317825,
+        "revenue_feedback": 1.0320752777115692,
+        "debt_service": 29.61237051576406,
+        "dynamic_deficit": 123.31777261123074
+      }
+    ],
+    "totals": {
+      "static_revenue": -705.0564408515253,
+      "behavioral_offset": 35.25282204257626,
+      "outlays": null,
+      "conventional_deficit": 740.3092628941015,
+      "revenue_feedback": 53.68762942128468,
+      "debt_service": 145.16958387436134,
+      "dynamic_deficit": 831.7912173471782
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": null,
+    "parameters": [
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
   }
 }

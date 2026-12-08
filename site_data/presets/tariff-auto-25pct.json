@@ -133,10 +133,16 @@
       "own_row_window": "2026-2035",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "The figure is a conventional score: it nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes, but not the effect on GDP or any foreign retaliation. Those are shown separately.",
+        "The figure is a conventional score. It nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes. It leaves out the effect on GDP and any foreign retaliation, which are shown separately.",
         "The two published scores differ by 1.7 times: Tax Foundation's reflects later trade deals and includes heavy trucks and parts, while Yale Budget Lab's scores the tariff as announced. Read the gap against that spread."
       ],
-      "caption": "No out-of-sample band: no pre-registered row scores a tariff. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
+      "caption": "No error band: no pre-registered row scores a tariff. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0
     },
     "error_message": null
   },
@@ -273,11 +279,149 @@
       "own_row_window": "2026-2035",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "The figure is a conventional score: it nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes, but not the effect on GDP or any foreign retaliation. Those are shown separately.",
+        "The figure is a conventional score. It nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes. It leaves out the effect on GDP and any foreign retaliation, which are shown separately.",
         "The two published scores differ by 1.7 times: Tax Foundation's reflects later trade deals and includes heavy trucks and parts, while Yale Budget Lab's scores the tariff as announced. Read the gap against that spread."
       ],
-      "caption": "No out-of-sample band: no pre-registered row scores a tariff. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
+      "caption": "No error band: no pre-registered row scores a tariff. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0
     },
     "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "tariffs",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": 80.26737181951717,
+        "behavioral_offset": 22.611719978417085,
+        "outlays": null,
+        "conventional_deficit": -57.65565184110008,
+        "revenue_feedback": -10.176998644659594,
+        "debt_service": -2.3062260736440034,
+        "dynamic_deficit": -49.784879270084495
+      },
+      {
+        "year": 2027,
+        "static_revenue": 80.26737181951717,
+        "behavioral_offset": 22.611719978417085,
+        "outlays": null,
+        "conventional_deficit": -57.65565184110008,
+        "revenue_feedback": -11.675593721981594,
+        "debt_service": -4.612452147288007,
+        "dynamic_deficit": -50.59251026640649
+      },
+      {
+        "year": 2028,
+        "static_revenue": 80.26737181951717,
+        "behavioral_offset": 22.611719978417085,
+        "outlays": null,
+        "conventional_deficit": -57.65565184110008,
+        "revenue_feedback": -10.113756365364026,
+        "debt_service": -6.9186782209320095,
+        "dynamic_deficit": -54.460573696668064
+      },
+      {
+        "year": 2029,
+        "static_revenue": 80.26737181951717,
+        "behavioral_offset": 22.611719978417085,
+        "outlays": null,
+        "conventional_deficit": -57.65565184110008,
+        "revenue_feedback": -7.8387674341373845,
+        "debt_service": -9.224904294576014,
+        "dynamic_deficit": -59.041788701538714
+      },
+      {
+        "year": 2030,
+        "static_revenue": 80.26737181951717,
+        "behavioral_offset": 22.611719978417085,
+        "outlays": null,
+        "conventional_deficit": -57.65565184110008,
+        "revenue_feedback": -5.7323062508004785,
+        "debt_service": -11.531130368220015,
+        "dynamic_deficit": -63.45447595851962
+      },
+      {
+        "year": 2031,
+        "static_revenue": 80.26737181951717,
+        "behavioral_offset": 22.611719978417085,
+        "outlays": null,
+        "conventional_deficit": -57.65565184110008,
+        "revenue_feedback": -4.0491162020278,
+        "debt_service": -13.837356441864017,
+        "dynamic_deficit": -67.4438920809363
+      },
+      {
+        "year": 2032,
+        "static_revenue": 80.26737181951717,
+        "behavioral_offset": 22.611719978417085,
+        "outlays": null,
+        "conventional_deficit": -57.65565184110008,
+        "revenue_feedback": -2.797197436934031,
+        "debt_service": -16.14358251550802,
+        "dynamic_deficit": -71.00203691967407
+      },
+      {
+        "year": 2033,
+        "static_revenue": 80.26737181951717,
+        "behavioral_offset": 22.611719978417085,
+        "outlays": null,
+        "conventional_deficit": -57.65565184110008,
+        "revenue_feedback": -1.9035970501901134,
+        "debt_service": -18.44980858915202,
+        "dynamic_deficit": -74.20186338006198
+      },
+      {
+        "year": 2034,
+        "static_revenue": 80.26737181951717,
+        "behavioral_offset": 22.611719978417085,
+        "outlays": null,
+        "conventional_deficit": -57.65565184110008,
+        "revenue_feedback": -1.2820385498364908,
+        "debt_service": -20.756034662796022,
+        "dynamic_deficit": -77.1296479540596
+      },
+      {
+        "year": 2035,
+        "static_revenue": 80.26737181951717,
+        "behavioral_offset": 22.611719978417085,
+        "outlays": null,
+        "conventional_deficit": -57.65565184110008,
+        "revenue_feedback": -0.8570595493232512,
+        "debt_service": -23.062260736440027,
+        "dynamic_deficit": -79.86085302821685
+      }
+    ],
+    "totals": {
+      "static_revenue": 802.6737181951717,
+      "behavioral_offset": 226.11719978417085,
+      "outlays": null,
+      "conventional_deficit": -576.5565184110008,
+      "revenue_feedback": -56.426431205254765,
+      "debt_service": -126.84243405042015,
+      "dynamic_deficit": -646.9725212561661
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": null,
+    "parameters": [
+      "tariff_offset_2025",
+      "tariff_offset_2035",
+      "tariff_border_pass_through",
+      "tariff_import_elasticity",
+      "tariff_avoidance_rate",
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
   }
 }

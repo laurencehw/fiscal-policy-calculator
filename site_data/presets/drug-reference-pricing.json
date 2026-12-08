@@ -2,7 +2,7 @@
   "id": "drug-reference-pricing",
   "conventional": {
     "policy_name": "💊 International Reference Pricing (-$100B)",
-    "policy_description": "Cap Medicare drug prices at 120% of the OECD average. No published budget score of this design exists; the figure it used to be compared with came from a price index, not a cost estimate. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it.",
+    "policy_description": "Cap Medicare drug prices at 120% of the OECD average. No published budget score of this design exists. The earlier comparison figure came from a price index, not a cost estimate. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -801.0472891255658,
@@ -136,13 +136,19 @@
         "The drug-pricing module is an unfitted reconstruction. It misses the published scores it can be checked against by wide margins, so read its figures as illustrative.",
         "The -$100B figure once shown as this policy's benchmark was withdrawn: it came from a RAND price index, not a budget score. Higher use of drugs whose prices fall is not modeled."
       ],
-      "caption": "No out-of-sample band: no pre-registered row scores a drug-pricing reform. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
+      "caption": "No error band: no pre-registered row scores a drug-pricing reform. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0
     },
     "error_message": null
   },
   "dynamic": {
     "policy_name": "💊 International Reference Pricing (-$100B)",
-    "policy_description": "Cap Medicare drug prices at 120% of the OECD average. No published budget score of this design exists; the figure it used to be compared with came from a price index, not a cost estimate. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it.",
+    "policy_description": "Cap Medicare drug prices at 120% of the OECD average. No published budget score of this design exists. The earlier comparison figure came from a price index, not a cost estimate. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -801.0472891255658,
@@ -276,8 +282,141 @@
         "The drug-pricing module is an unfitted reconstruction. It misses the published scores it can be checked against by wide margins, so read its figures as illustrative.",
         "The -$100B figure once shown as this policy's benchmark was withdrawn: it came from a RAND price index, not a budget score. Higher use of drugs whose prices fall is not modeled."
       ],
-      "caption": "No out-of-sample band: no pre-registered row scores a drug-pricing reform. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
+      "caption": "No error band: no pre-registered row scores a drug-pricing reform. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0
     },
     "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "other",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": -80.1047289125566,
+        "conventional_deficit": -80.1047289125566,
+        "revenue_feedback": -14.18676770904395,
+        "debt_service": -3.204189156502264,
+        "dynamic_deficit": -69.12215036001491
+      },
+      {
+        "year": 2027,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": -80.1047289125566,
+        "conventional_deficit": -80.1047289125566,
+        "revenue_feedback": -16.32904893891919,
+        "debt_service": -6.408378313004528,
+        "dynamic_deficit": -70.18405828664194
+      },
+      {
+        "year": 2028,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": -80.1047289125566,
+        "conventional_deficit": -80.1047289125566,
+        "revenue_feedback": -14.190057967559337,
+        "debt_service": -9.612567469506791,
+        "dynamic_deficit": -75.52723841450404
+      },
+      {
+        "year": 2029,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": -80.1047289125566,
+        "conventional_deficit": -80.1047289125566,
+        "revenue_feedback": -11.03269647303655,
+        "debt_service": -12.816756626009056,
+        "dynamic_deficit": -81.8887890655291
+      },
+      {
+        "year": 2030,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": -80.1047289125566,
+        "conventional_deficit": -80.1047289125566,
+        "revenue_feedback": -8.092798821721727,
+        "debt_service": -16.02094578251132,
+        "dynamic_deficit": -88.03287587334619
+      },
+      {
+        "year": 2031,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": -80.1047289125566,
+        "conventional_deficit": -80.1047289125566,
+        "revenue_feedback": -5.733754788999111,
+        "debt_service": -19.225134939013582,
+        "dynamic_deficit": -93.59610906257107
+      },
+      {
+        "year": 2032,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": -80.1047289125566,
+        "conventional_deficit": -80.1047289125566,
+        "revenue_feedback": -3.9727049774432737,
+        "debt_service": -22.42932409551585,
+        "dynamic_deficit": -98.56134803062918
+      },
+      {
+        "year": 2033,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": -80.1047289125566,
+        "conventional_deficit": -80.1047289125566,
+        "revenue_feedback": -2.711427902222755,
+        "debt_service": -25.633513252018112,
+        "dynamic_deficit": -103.02681426235196
+      },
+      {
+        "year": 2034,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": -80.1047289125566,
+        "conventional_deficit": -80.1047289125566,
+        "revenue_feedback": -1.83130293888109,
+        "debt_service": -28.83770240852037,
+        "dynamic_deficit": -107.11112838219587
+      },
+      {
+        "year": 2035,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": -80.1047289125566,
+        "conventional_deficit": -80.1047289125566,
+        "revenue_feedback": -1.2276740434254672,
+        "debt_service": -32.04189156502263,
+        "dynamic_deficit": -110.91894643415375
+      }
+    ],
+    "totals": {
+      "static_revenue": 0.0,
+      "behavioral_offset": 0.0,
+      "outlays": -801.047289125566,
+      "conventional_deficit": -801.047289125566,
+      "revenue_feedback": -79.30823456125245,
+      "debt_service": -176.2304036076245,
+      "dynamic_deficit": -897.969458171938
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": null,
+    "parameters": [
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
   }
 }

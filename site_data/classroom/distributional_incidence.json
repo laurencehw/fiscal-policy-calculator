@@ -1,7 +1,7 @@
 {
   "id": "distributional_incidence",
   "title": "Tax Incidence: Who Bears the Burden?",
-  "description": "Analyze the distributional effects of different fiscal policies. Examine how tax burdens and spending benefits are distributed across the income spectrum — from quintile analysis to understanding who really bears the economic burden of corporate taxes.",
+  "description": "Analyze how tax burdens and spending benefits fall across the income distribution. Work through quintile tables and examine who bears the economic burden of corporate taxes.",
   "levels": [
     "undergraduate",
     "graduate",
@@ -21,13 +21,15 @@
     "corporate_tax",
     "regressivity"
   ],
+  "baseline_mode": "current_law",
+  "baseline_note": "",
   "exercises": [
     {
       "id": "dist_ug_ex1",
       "title": "Reading a Distributional Table",
       "type": "parameter_exploration",
       "level": "undergraduate",
-      "prompt": "The distribution tab shows the average tax change per household by income quintile and the share of total tax change going to each group.\nRun a 2pp income tax increase on income above $400,000 and look at the \"Share of Total\" column. Compare the top quintile with the bottom three quintiles combined.\nEnter the top quintile's (top 20%) share of the total tax change, in percent.",
+      "prompt": "The \"Who pays\" section shows the \"Average change\" by \"Income group\" under the \"Quintiles\" switch and the \"Share of total\" going to each group.\nRun a 2pp income tax increase on income above $400,000 and look at the \"Share of total\" column. Compare the top quintile with the bottom three quintiles combined.\nEnter the top quintile's (top 20%) share of the total tax change, in percent.",
       "parameters": [
         {
           "name": "rate_change",
@@ -53,7 +55,7 @@
       "hints": [
         {
           "level": 1,
-          "text": "A tax increase on income above $400K affects almost exclusively the top 1-2% of filers. Look at the \"Share of Total Change\" column in the distribution table. The top quintile (80th-100th percentile) will bear close to 100% of this tax change."
+          "text": "A tax increase on income above $400K affects almost exclusively the top 1-2% of filers. Look at the \"Share of total\" column in the \"Who pays\" table. The top quintile (80th-100th percentile) will bear close to 100% of this tax change."
         },
         {
           "level": 2,
@@ -63,7 +65,7 @@
       "checked": true,
       "check": "range_check",
       "answer_unit": "%",
-      "insight": "Income taxes with high thresholds are highly concentrated at the top. This is why distributional analysis is essential: headline rate changes need to be paired with base and threshold information to understand who is actually affected."
+      "insight": "Income taxes with high thresholds concentrate their burden at the top. A headline rate change by itself does not tell you who pays; you also need the tax base and the income threshold."
     },
     {
       "id": "dist_ug_ex2",
@@ -100,20 +102,20 @@
         },
         {
           "level": 2,
-          "text": "The empirical literature is unsettled on the capital/labor split. Suárez Serrato & Zidar (2016) find workers bear ~30-40% via wage reductions. The open-economy view (Gravelle 2010) suggests workers bear even more. This matters enormously for distributional analysis."
+          "text": "The empirical literature is unsettled on the capital/labor split. Suárez Serrato & Zidar (2016) find workers bear ~30-40% via wage reductions. The open-economy view (Gravelle 2010) suggests workers bear even more. The assumed split has a large effect on the distributional results."
         }
       ],
       "checked": true,
       "check": "range_check",
       "answer_unit": "$B",
-      "insight": "Corporate tax incidence is contested because it depends on capital mobility and wage determination in general equilibrium. The distributional profile of corporate taxes shifts from regressive to more progressive as you increase the capital-income share — which is why the debate matters for tax reform."
+      "insight": "Corporate tax incidence is contested because it depends on capital mobility and wage determination in general equilibrium. Corporate taxes shift from regressive to more progressive as you raise the capital-income share, which is why the debate matters for tax reform."
     },
     {
       "id": "dist_grad_ex1",
       "title": "Regressive vs. Progressive: Comparing Policies",
       "type": "comparison",
       "level": "graduate",
-      "prompt": "Compare the distributional profiles of three policies: 1. Universal 10% tariff on all imports 2. 2pp income tax cut on income above $400K 3. Child Tax Credit expansion ($1,000 increase per child, all filers)\nFor each policy, determine whether it is regressive, proportional, or progressive. Define your criterion: a policy is progressive if the average tax change / pre-tax income is higher for upper quintiles.\nRun each in the model and compare the quintile average tax changes. Rank the three policies from most regressive to most progressive.",
+      "prompt": "Compare the distributional profiles of three policies: 1. Universal 10% tariff on all imports 2. 2pp income tax cut on income above $400K 3. Child Tax Credit expansion ($1,000 increase per child, all filers)\nFor each policy, determine whether it is regressive, proportional, or progressive. Define your criterion: a policy is progressive if the average tax change / pre-tax income is higher for upper quintiles.\nRun each in the model and compare the \"Average change\" column under \"Quintiles\" in the \"Who pays\" section. Rank the three policies from most regressive to most progressive.",
       "parameters": [
         {
           "name": "rate_change",
@@ -168,13 +170,13 @@
       "hints": [
         {
           "level": 1,
-          "text": "Lifetime incidence uses permanent income (smoothed over a lifetime) rather than annual income to rank households. The key insight is that many \"low-income\" filers in a given year are temporarily low-income (students, retirees, small business losses) — not permanently poor."
+          "text": "Lifetime incidence ranks households by permanent income (smoothed over a lifetime), not annual income. Many \"low-income\" filers in a given year are temporarily low-income (students, retirees, small business losses), not permanently poor."
         }
       ],
       "checked": false,
       "check": "none",
       "answer_unit": "$B",
-      "insight": "Lifetime incidence studies (e.g., Fullerton & Rogers 1993) typically show that consumption taxes are less regressive on a lifetime basis than on an annual basis, because lifetime income is more equally distributed than annual income. For Social Security, the lifetime perspective reveals redistribution from high earners to low earners via progressive benefit formulas — something annual incidence misses entirely."
+      "insight": "Lifetime incidence studies (e.g., Fullerton & Rogers 1993) typically find that consumption taxes are less regressive over a lifetime than in a single year. Lifetime income is more equally distributed than annual income. For Social Security, a lifetime view shows redistribution from high earners to low earners through progressive benefit formulas, which annual incidence misses entirely."
     }
   ]
 }

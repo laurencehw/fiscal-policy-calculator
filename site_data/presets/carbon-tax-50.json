@@ -2,7 +2,7 @@
   "id": "carbon-tax-50",
   "conventional": {
     "policy_name": "🌱 Carbon Tax \\$50/ton (-$1.7T)",
-    "policy_description": "A \\$50 per ton CO2 tax rising 5% a year. No published score of this design exists. The \\$1.7T on the Build list is a CBO-style estimate, not a CBO or JCT figure, and the figure shown here is this calculator's own estimate.",
+    "policy_description": "A \\$50 per ton CO2 tax rising 5% a year. No published score of this design exists. The \\$1.7T on the Build list is a CBO-style estimate, not a CBO or JCT score. The figure shown here is this calculator's own estimate.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -1714.7797054459088,
@@ -134,15 +134,21 @@
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "There is no published score of this exact tax. The reference figure restates the calculator's own calibration, so agreement is by construction.",
-        "The fall in income and payroll taxes as a carbon tax raises prices, and any rebate or use of the revenue, are not modeled."
+        "The model leaves out the fall in income and payroll taxes as a carbon tax raises prices, as well as any rebate or use of the revenue."
       ],
-      "caption": "No out-of-sample band: no pre-registered row scores a carbon price or an energy credit. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
+      "caption": "No error band: no pre-registered row scores a carbon price or an energy credit. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0
     },
     "error_message": null
   },
   "dynamic": {
     "policy_name": "🌱 Carbon Tax \\$50/ton (-$1.7T)",
-    "policy_description": "A \\$50 per ton CO2 tax rising 5% a year. No published score of this design exists. The \\$1.7T on the Build list is a CBO-style estimate, not a CBO or JCT figure, and the figure shown here is this calculator's own estimate.",
+    "policy_description": "A \\$50 per ton CO2 tax rising 5% a year. No published score of this design exists. The \\$1.7T on the Build list is a CBO-style estimate, not a CBO or JCT score. The figure shown here is this calculator's own estimate.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -1714.7797054459088,
@@ -274,10 +280,143 @@
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "There is no published score of this exact tax. The reference figure restates the calculator's own calibration, so agreement is by construction.",
-        "The fall in income and payroll taxes as a carbon tax raises prices, and any rebate or use of the revenue, are not modeled."
+        "The model leaves out the fall in income and payroll taxes as a carbon tax raises prices, as well as any rebate or use of the revenue."
       ],
-      "caption": "No out-of-sample band: no pre-registered row scores a carbon price or an energy credit. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
+      "caption": "No error band: no pre-registered row scores a carbon price or an energy credit. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0
     },
     "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "other",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -171.4779705445909,
+        "revenue_feedback": -30.780518072833306,
+        "debt_service": -6.859118821783636,
+        "dynamic_deficit": -147.55657129354123
+      },
+      {
+        "year": 2027,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -171.4779705445909,
+        "revenue_feedback": -35.89084510416316,
+        "debt_service": -13.718237643567273,
+        "dynamic_deficit": -149.30536308399502
+      },
+      {
+        "year": 2028,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -171.4779705445909,
+        "revenue_feedback": -31.581816577018074,
+        "debt_service": -20.57735646535091,
+        "dynamic_deficit": -160.47351043292375
+      },
+      {
+        "year": 2029,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -171.4779705445909,
+        "revenue_feedback": -24.852807741242707,
+        "debt_service": -27.436475287134545,
+        "dynamic_deficit": -174.06163809048275
+      },
+      {
+        "year": 2030,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -171.4779705445909,
+        "revenue_feedback": -18.443960653693765,
+        "debt_service": -34.29559410891818,
+        "dynamic_deficit": -187.32960399981533
+      },
+      {
+        "year": 2031,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -171.4779705445909,
+        "revenue_feedback": -13.215584460548143,
+        "debt_service": -41.15471293070182,
+        "dynamic_deficit": -199.41709901474457
+      },
+      {
+        "year": 2032,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -171.4779705445909,
+        "revenue_feedback": -9.256871923979325,
+        "debt_service": -48.01383175248546,
+        "dynamic_deficit": -210.23493037309703
+      },
+      {
+        "year": 2033,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -171.4779705445909,
+        "revenue_feedback": -6.3848933669697985,
+        "debt_service": -54.87295057426909,
+        "dynamic_deficit": -219.96602775189018
+      },
+      {
+        "year": 2034,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -171.4779705445909,
+        "revenue_feedback": -4.356602565218746,
+        "debt_service": -61.73206939605272,
+        "dynamic_deficit": -228.8534373754249
+      },
+      {
+        "year": 2035,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -171.4779705445909,
+        "revenue_feedback": -2.949609679991148,
+        "debt_service": -68.59118821783635,
+        "dynamic_deficit": -237.1195490824361
+      }
+    ],
+    "totals": {
+      "static_revenue": 0.0,
+      "behavioral_offset": 0.0,
+      "outlays": null,
+      "conventional_deficit": -1714.779705445909,
+      "revenue_feedback": -177.71351014565818,
+      "debt_service": -377.2515351981,
+      "dynamic_deficit": -1914.3177304983508
+    },
+    "checks": {
+      "conventional_identity": false,
+      "dynamic_identity": true
+    },
+    "behavior": null,
+    "parameters": [
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
   }
 }

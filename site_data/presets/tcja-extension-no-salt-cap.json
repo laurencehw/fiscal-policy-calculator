@@ -135,7 +135,13 @@
       "limitations": [
         "No agency has scored a TCJA extension with the SALT cap removed as one package. The reference figure is the calculator's own decomposition of the full-extension score, not a published estimate."
       ],
-      "caption": "No out-of-sample band: no pre-registered row scores a bundle of rates, brackets, the standard deduction, the CTC, the AMT and QBI together. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
+      "caption": "No error band: no pre-registered row scores a bundle of rates, brackets, the standard deduction, the CTC, the AMT and QBI together. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0
     },
     "error_message": null
   },
@@ -274,8 +280,141 @@
       "limitations": [
         "No agency has scored a TCJA extension with the SALT cap removed as one package. The reference figure is the calculator's own decomposition of the full-extension score, not a published estimate."
       ],
-      "caption": "No out-of-sample band: no pre-registered row scores a bundle of rates, brackets, the standard deduction, the CTC, the AMT and QBI together. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
+      "caption": "No error band: no pre-registered row scores a bundle of rates, brackets, the standard deduction, the CTC, the AMT and QBI together. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0
     },
     "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "other",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": -557.55,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 557.55,
+        "revenue_feedback": 89.41112243437499,
+        "debt_service": 22.302,
+        "dynamic_deficit": 490.440877565625
+      },
+      {
+        "year": 2027,
+        "static_revenue": -576.135,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 576.135,
+        "revenue_feedback": 93.86814662303203,
+        "debt_service": 45.3474,
+        "dynamic_deficit": 527.614253376968
+      },
+      {
+        "year": 2028,
+        "static_revenue": -595.3664924999999,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 595.3664924999999,
+        "revenue_feedback": 73.43972811349305,
+        "debt_service": 69.16205969999999,
+        "dynamic_deficit": 591.0888240865069
+      },
+      {
+        "year": 2029,
+        "static_revenue": -615.2677286625001,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 615.2677286625001,
+        "revenue_feedback": 50.51203010603465,
+        "debt_service": 93.7727688465,
+        "dynamic_deficit": 658.5284674029654
+      },
+      {
+        "year": 2030,
+        "static_revenue": -635.8628192394374,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 635.8628192394374,
+        "revenue_feedback": 31.986025733179673,
+        "debt_service": 119.2072816160775,
+        "dynamic_deficit": 723.0840751223352
+      },
+      {
+        "year": 2031,
+        "static_revenue": -657.1767671415703,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 657.1767671415703,
+        "revenue_feedback": 18.87692091838558,
+        "debt_service": 145.4943523017403,
+        "dynamic_deficit": 783.7941985249249
+      },
+      {
+        "year": 2032,
+        "static_revenue": -679.2355012712053,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 679.2355012712053,
+        "revenue_feedback": 10.299276658598213,
+        "debt_service": 172.6637723525885,
+        "dynamic_deficit": 841.5999969651956
+      },
+      {
+        "year": 2033,
+        "static_revenue": -702.0659116684391,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 702.0659116684391,
+        "revenue_feedback": 5.009822836999045,
+        "debt_service": 200.74640881932606,
+        "dynamic_deficit": 897.8024976507661
+      },
+      {
+        "year": 2034,
+        "static_revenue": -725.6958860231141,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 725.6958860231141,
+        "revenue_feedback": 1.9266776515419848,
+        "debt_service": 229.77424426025064,
+        "dynamic_deficit": 953.5434526318227
+      },
+      {
+        "year": 2035,
+        "static_revenue": -750.1543476068214,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 750.1543476068214,
+        "revenue_feedback": 0.2455329459528061,
+        "debt_service": 259.7804181645235,
+        "dynamic_deficit": 1009.6892328253921
+      }
+    ],
+    "totals": {
+      "static_revenue": -6494.510454113088,
+      "behavioral_offset": 0.0,
+      "outlays": null,
+      "conventional_deficit": 6494.510454113088,
+      "revenue_feedback": 375.57528402159204,
+      "debt_service": 1358.2507060610064,
+      "dynamic_deficit": 7477.185876152502
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": null,
+    "parameters": [
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
   }
 }

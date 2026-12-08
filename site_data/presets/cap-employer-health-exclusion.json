@@ -72,10 +72,10 @@
       },
       {
         "year": 2032,
-        "revenue_effect": 39.4779533770752,
-        "behavioral_offset": -7.895590675415041,
+        "revenue_effect": 39.47795337707521,
+        "behavioral_offset": -7.8955906754150424,
         "dynamic_feedback": 0.0,
-        "final_effect": -47.373544052490246,
+        "final_effect": -47.37354405249025,
         "debt_service": null,
         "dynamic_effect": null
       },
@@ -110,19 +110,19 @@
     "dynamic_scoring_enabled": false,
     "credibility": {
       "category": "Expenditures",
-      "evidence_type": "out_of_sample_class_distribution",
-      "policy_class": "tax_expenditure",
-      "class_label": "tax expenditure",
-      "n_tier1_rows": 2,
-      "mean_abs_pct_error": 7.1,
-      "median_abs_pct_error": 7.1,
-      "max_abs_pct_error": 12.8,
-      "rows_inside_mean_band": 1,
-      "uncertainty_low": -481.4237648821034,
-      "uncertainty_high": -417.5935364850365,
-      "outer_low": -507.0457579710669,
-      "outer_high": -391.971543396073,
-      "no_band_reason": "",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "the 2 pre-registered tax expenditure rows are 1 distinct reform design, and I show a range only when a class has at least 3",
       "own_row_policy_id": "cap_employer_health",
       "own_row_tier": "fitted",
       "own_row_tier_label": "Calibrated reference",
@@ -133,10 +133,16 @@
       "own_row_window": "FY2009-2018",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "The reference figure is the nearest CBO option found, from 2008, and it caps the exclusion at a much lower dollar level, so it is not a score of this policy. The calculator is calibrated to it, so the agreement is by construction.",
+        "The reference figure is the nearest CBO option found, from 2008. It caps the exclusion at a much lower dollar level, so it is not a score of this policy. The calculator is calibrated to it, so the agreement is by construction.",
         "Only the income-tax exclusion is capped; payroll taxes and FSA, HRA and HSA contributions are left out."
       ],
-      "caption": "Out-of-sample accuracy, tax expenditure: 2 pre-registered rows miss their published scores by 7.1% on average (median 7.1%), worst 12.8% — 1 of the 2 falls inside the average. On this figure that is -$481.4B to -$417.6B typical, -$507.0B to -$392.0B at the worst row. Read off the out-of-sample tier only — not the calibrated tiers, whose agreement is by construction. It is the observed spread of this model against published scores for this class of policy, not a confidence interval."
+      "caption": "No error band: the 2 pre-registered tax expenditure rows are 1 distinct reform design, and I show a range only when a class has at least 3. The 44 pre-registered rows are the only tier that measures this model's accuracy, and this class has too few distinct designs to support a range.",
+      "band_eligible": false,
+      "no_band_reason_code": "too_few_designs",
+      "withheld_class": "tax_expenditure",
+      "withheld_class_label": "tax expenditure",
+      "withheld_class_rows": 2,
+      "withheld_class_designs": 1
     },
     "error_message": null
   },
@@ -212,12 +218,12 @@
       },
       {
         "year": 2032,
-        "revenue_effect": 39.4779533770752,
-        "behavioral_offset": -7.895590675415041,
+        "revenue_effect": 39.47795337707521,
+        "behavioral_offset": -7.8955906754150424,
         "dynamic_feedback": -2.1041996799462837,
-        "final_effect": -47.373544052490246,
-        "debt_service": -11.828485814589849,
-        "dynamic_effect": -57.09783018713381
+        "final_effect": -47.37354405249025,
+        "debt_service": -11.828485814589852,
+        "dynamic_effect": -57.09783018713382
       },
       {
         "year": 2033,
@@ -225,8 +231,8 @@
         "behavioral_offset": -8.211414302431644,
         "dynamic_feedback": -1.4775975481489971,
         "final_effect": -49.26848581458986,
-        "debt_service": -13.799225247173442,
-        "dynamic_effect": -61.5901135136143
+        "debt_service": -13.799225247173444,
+        "dynamic_effect": -61.590113513614305
       },
       {
         "year": 2034,
@@ -234,8 +240,8 @@
         "behavioral_offset": -8.539870874528908,
         "dynamic_feedback": -1.0282987136827155,
         "final_effect": -51.23922524717345,
-        "debt_service": -15.848794257060382,
-        "dynamic_effect": -66.05972079055111
+        "debt_service": -15.848794257060383,
+        "dynamic_effect": -66.05972079055113
       },
       {
         "year": 2035,
@@ -250,19 +256,19 @@
     "dynamic_scoring_enabled": true,
     "credibility": {
       "category": "Expenditures",
-      "evidence_type": "out_of_sample_class_distribution",
-      "policy_class": "tax_expenditure",
-      "class_label": "tax expenditure",
-      "n_tier1_rows": 2,
-      "mean_abs_pct_error": 7.1,
-      "median_abs_pct_error": 7.1,
-      "max_abs_pct_error": 12.8,
-      "rows_inside_mean_band": 1,
-      "uncertainty_low": -481.4237648821034,
-      "uncertainty_high": -417.5935364850365,
-      "outer_low": -507.0457579710669,
-      "outer_high": -391.971543396073,
-      "no_band_reason": "",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "the 2 pre-registered tax expenditure rows are 1 distinct reform design, and I show a range only when a class has at least 3",
       "own_row_policy_id": "cap_employer_health",
       "own_row_tier": "fitted",
       "own_row_tier_label": "Calibrated reference",
@@ -273,11 +279,144 @@
       "own_row_window": "FY2009-2018",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "The reference figure is the nearest CBO option found, from 2008, and it caps the exclusion at a much lower dollar level, so it is not a score of this policy. The calculator is calibrated to it, so the agreement is by construction.",
+        "The reference figure is the nearest CBO option found, from 2008. It caps the exclusion at a much lower dollar level, so it is not a score of this policy. The calculator is calibrated to it, so the agreement is by construction.",
         "Only the income-tax exclusion is capped; payroll taxes and FSA, HRA and HSA contributions are left out."
       ],
-      "caption": "Out-of-sample accuracy, tax expenditure: 2 pre-registered rows miss their published scores by 7.1% on average (median 7.1%), worst 12.8% — 1 of the 2 falls inside the average. On this figure that is -$481.4B to -$417.6B typical, -$507.0B to -$392.0B at the worst row. Read off the out-of-sample tier only — not the calibrated tiers, whose agreement is by construction. It is the observed spread of this model against published scores for this class of policy, not a confidence interval."
+      "caption": "No error band: the 2 pre-registered tax expenditure rows are 1 distinct reform design, and I show a range only when a class has at least 3. The 44 pre-registered rows are the only tier that measures this model's accuracy, and this class has too few distinct designs to support a range.",
+      "band_eligible": false,
+      "no_band_reason_code": "too_few_designs",
+      "withheld_class": "tax_expenditure",
+      "withheld_class_label": "tax expenditure",
+      "withheld_class_rows": 2,
+      "withheld_class_designs": 1
     },
     "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "other",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": 31.2,
+        "behavioral_offset": -6.24,
+        "outlays": null,
+        "conventional_deficit": -37.44,
+        "revenue_feedback": -6.588796032,
+        "debt_service": -1.4976,
+        "dynamic_deficit": -32.348803968
+      },
+      {
+        "year": 2027,
+        "static_revenue": 32.448,
+        "behavioral_offset": -6.4896,
+        "outlays": null,
+        "conventional_deficit": -38.9376,
+        "revenue_feedback": -7.71058885379328,
+        "debt_service": -3.055104,
+        "dynamic_deficit": -34.28211514620672
+      },
+      {
+        "year": 2028,
+        "static_revenue": 33.745920000000005,
+        "behavioral_offset": -6.749184000000001,
+        "outlays": null,
+        "conventional_deficit": -40.495104000000005,
+        "revenue_feedback": -6.828082229024429,
+        "debt_service": -4.67490816,
+        "dynamic_deficit": -38.341929930975574
+      },
+      {
+        "year": 2029,
+        "static_revenue": 35.095756800000004,
+        "behavioral_offset": -7.019151360000001,
+        "outlays": null,
+        "conventional_deficit": -42.114908160000006,
+        "revenue_feedback": -5.421641106406775,
+        "debt_service": -6.3595044864,
+        "dynamic_deficit": -43.05277153999323
+      },
+      {
+        "year": 2030,
+        "static_revenue": 36.499587072000004,
+        "behavioral_offset": -7.299917414400001,
+        "outlays": null,
+        "conventional_deficit": -43.799504486400004,
+        "revenue_feedback": -4.069864202520827,
+        "debt_service": -8.111484665856,
+        "dynamic_deficit": -47.841124949735175
+      },
+      {
+        "year": 2031,
+        "static_revenue": 37.95957055488,
+        "behavioral_offset": -7.591914110976001,
+        "outlays": null,
+        "conventional_deficit": -45.551484665856,
+        "revenue_feedback": -2.956596197379354,
+        "debt_service": -9.933544052490241,
+        "dynamic_deficit": -52.52843252096689
+      },
+      {
+        "year": 2032,
+        "static_revenue": 39.47795337707521,
+        "behavioral_offset": -7.8955906754150424,
+        "outlays": null,
+        "conventional_deficit": -47.37354405249025,
+        "revenue_feedback": -2.1041996799462837,
+        "debt_service": -11.828485814589852,
+        "dynamic_deficit": -57.09783018713382
+      },
+      {
+        "year": 2033,
+        "static_revenue": 41.05707151215822,
+        "behavioral_offset": -8.211414302431644,
+        "outlays": null,
+        "conventional_deficit": -49.26848581458986,
+        "revenue_feedback": -1.4775975481489971,
+        "debt_service": -13.799225247173444,
+        "dynamic_deficit": -61.590113513614305
+      },
+      {
+        "year": 2034,
+        "static_revenue": 42.69935437264454,
+        "behavioral_offset": -8.539870874528908,
+        "outlays": null,
+        "conventional_deficit": -51.23922524717345,
+        "revenue_feedback": -1.0282987136827155,
+        "debt_service": -15.848794257060383,
+        "dynamic_deficit": -66.05972079055113
+      },
+      {
+        "year": 2035,
+        "static_revenue": 44.40732854755033,
+        "behavioral_offset": -8.881465709510065,
+        "outlays": null,
+        "conventional_deficit": -53.288794257060395,
+        "revenue_feedback": -0.7112509732197752,
+        "debt_service": -17.980346027342797,
+        "dynamic_deficit": -70.55788931118342
+      }
+    ],
+    "totals": {
+      "static_revenue": 374.5905422363083,
+      "behavioral_offset": -74.91810844726166,
+      "outlays": null,
+      "conventional_deficit": -449.50865068356995,
+      "revenue_feedback": -38.896915536122435,
+      "debt_service": -93.08899671091272,
+      "dynamic_deficit": -503.70073185836026
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": null,
+    "parameters": [
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
   }
 }

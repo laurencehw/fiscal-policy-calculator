@@ -136,7 +136,13 @@
         "The calculator scores three of the package's provisions (GILTI, FDII and the undertaxed-profits rule) and none of its anti-inversion and base-protection rules.",
         "Its undertaxed-profits rule raises far less than Treasury's and JCT's estimates, while its FDII repeal raises more than Treasury's net row, so the two errors partly offset."
       ],
-      "caption": "No out-of-sample band: the one pre-registered corporate row is a statutory rate change, not a GILTI, FDII or Pillar Two reform. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
+      "caption": "No error band: the one pre-registered corporate row is a statutory rate change, not a GILTI, FDII or Pillar Two reform. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0
     },
     "error_message": null
   },
@@ -276,8 +282,141 @@
         "The calculator scores three of the package's provisions (GILTI, FDII and the undertaxed-profits rule) and none of its anti-inversion and base-protection rules.",
         "Its undertaxed-profits rule raises far less than Treasury's and JCT's estimates, while its FDII repeal raises more than Treasury's net row, so the two errors partly offset."
       ],
-      "caption": "No out-of-sample band: the one pre-registered corporate row is a statutory rate change, not a GILTI, FDII or Pillar Two reform. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
+      "caption": "No error band: the one pre-registered corporate row is a statutory rate change, not a GILTI, FDII or Pillar Two reform. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0
     },
     "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "other",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": 41.613,
+        "behavioral_offset": 6.24195,
+        "outlays": null,
+        "conventional_deficit": -35.37105,
+        "revenue_feedback": -6.222775418425189,
+        "debt_service": -1.414842,
+        "dynamic_deficit": -30.563116581574807
+      },
+      {
+        "year": 2027,
+        "static_revenue": 41.613,
+        "behavioral_offset": 6.24195,
+        "outlays": null,
+        "conventional_deficit": -35.37105,
+        "revenue_feedback": -7.115764436292307,
+        "debt_service": -2.829684,
+        "dynamic_deficit": -31.08496956370769
+      },
+      {
+        "year": 2028,
+        "static_revenue": 41.613,
+        "behavioral_offset": 6.24195,
+        "outlays": null,
+        "conventional_deficit": -35.37105,
+        "revenue_feedback": -6.144020718240334,
+        "debt_service": -4.244526,
+        "dynamic_deficit": -33.47155528175966
+      },
+      {
+        "year": 2029,
+        "static_revenue": 41.613,
+        "behavioral_offset": 6.24195,
+        "outlays": null,
+        "conventional_deficit": -35.37105,
+        "revenue_feedback": -4.746839805473341,
+        "debt_service": -5.659368,
+        "dynamic_deficit": -36.283578194526655
+      },
+      {
+        "year": 2030,
+        "static_revenue": 41.613,
+        "behavioral_offset": 6.24195,
+        "outlays": null,
+        "conventional_deficit": -35.37105,
+        "revenue_feedback": -3.4603610703368286,
+        "debt_service": -7.07421,
+        "dynamic_deficit": -38.98489892966317
+      },
+      {
+        "year": 2031,
+        "static_revenue": 41.613,
+        "behavioral_offset": 6.24195,
+        "outlays": null,
+        "conventional_deficit": -35.37105,
+        "revenue_feedback": -2.4367207125412187,
+        "debt_service": -8.489052,
+        "dynamic_deficit": -41.42338128745878
+      },
+      {
+        "year": 2032,
+        "static_revenue": 41.613,
+        "behavioral_offset": 6.24195,
+        "outlays": null,
+        "conventional_deficit": -35.37105,
+        "revenue_feedback": -1.6781856103686938,
+        "debt_service": -9.903894,
+        "dynamic_deficit": -43.596758389631304
+      },
+      {
+        "year": 2033,
+        "static_revenue": 41.613,
+        "behavioral_offset": 6.24195,
+        "outlays": null,
+        "conventional_deficit": -35.37105,
+        "revenue_feedback": -1.1386251349480323,
+        "debt_service": -11.318736,
+        "dynamic_deficit": -45.55116086505197
+      },
+      {
+        "year": 2034,
+        "static_revenue": 41.613,
+        "behavioral_offset": 6.24195,
+        "outlays": null,
+        "conventional_deficit": -35.37105,
+        "revenue_feedback": -0.7645622748833847,
+        "debt_service": -12.733577999999998,
+        "dynamic_deficit": -47.34006572511662
+      },
+      {
+        "year": 2035,
+        "static_revenue": 41.613,
+        "behavioral_offset": 6.24195,
+        "outlays": null,
+        "conventional_deficit": -35.37105,
+        "revenue_feedback": -0.50961903545488,
+        "debt_service": -14.148419999999996,
+        "dynamic_deficit": -49.00985096454511
+      }
+    ],
+    "totals": {
+      "static_revenue": 416.13,
+      "behavioral_offset": 62.4195,
+      "outlays": null,
+      "conventional_deficit": -353.71049999999997,
+      "revenue_feedback": -34.217474216964206,
+      "debt_service": -77.81630999999999,
+      "dynamic_deficit": -397.30933578303575
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": null,
+    "parameters": [
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
   }
 }

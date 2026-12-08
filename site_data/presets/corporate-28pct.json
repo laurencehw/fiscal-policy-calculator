@@ -134,9 +134,15 @@
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "Treasury's published score bundles a rise in the GILTI rate on foreign profits with the rate increase, and never prints the GILTI part separately. The calculator scores the rate change alone, so part of the gap is a difference in scope rather than an error.",
-        "Corporate rate changes are priced on CBO's corporate receipts path, converted to a taxable-profit base, with a credit factor calibrated to Tax Foundation and Penn Wharton estimates of other rate changes. Profit shifting abroad, pass-through spillovers and the corporate minimum tax are simplified or left out."
+        "The model prices corporate rate changes on CBO's corporate receipts path, converted to a taxable-profit base. It applies a credit factor calibrated to Tax Foundation and Penn Wharton estimates of other rate changes. Profit shifting abroad, pass-through spillovers and the corporate minimum tax are simplified or left out."
       ],
-      "caption": "No out-of-sample band: the 4 pre-registered corporate rows test changes of up to 1 points; this one is 7 points, outside the range their error describes. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction."
+      "caption": "No error band: the 4 pre-registered corporate rows test changes of up to 1 points; this one is 7 points, outside the range their error describes. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction.",
+      "band_eligible": false,
+      "no_band_reason_code": "step_size_out_of_range",
+      "withheld_class": "corporate",
+      "withheld_class_label": "corporate",
+      "withheld_class_rows": 4,
+      "withheld_class_designs": 1
     },
     "error_message": null
   },
@@ -274,10 +280,151 @@
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "Treasury's published score bundles a rise in the GILTI rate on foreign profits with the rate increase, and never prints the GILTI part separately. The calculator scores the rate change alone, so part of the gap is a difference in scope rather than an error.",
-        "Corporate rate changes are priced on CBO's corporate receipts path, converted to a taxable-profit base, with a credit factor calibrated to Tax Foundation and Penn Wharton estimates of other rate changes. Profit shifting abroad, pass-through spillovers and the corporate minimum tax are simplified or left out."
+        "The model prices corporate rate changes on CBO's corporate receipts path, converted to a taxable-profit base. It applies a credit factor calibrated to Tax Foundation and Penn Wharton estimates of other rate changes. Profit shifting abroad, pass-through spillovers and the corporate minimum tax are simplified or left out."
       ],
-      "caption": "No out-of-sample band: the 4 pre-registered corporate rows test changes of up to 1 points; this one is 7 points, outside the range their error describes. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction."
+      "caption": "No error band: the 4 pre-registered corporate rows test changes of up to 1 points; this one is 7 points, outside the range their error describes. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction.",
+      "band_eligible": false,
+      "no_band_reason_code": "step_size_out_of_range",
+      "withheld_class": "corporate",
+      "withheld_class_label": "corporate",
+      "withheld_class_rows": 4,
+      "withheld_class_designs": 1
     },
     "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "corporate",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": 91.5421472766293,
+        "behavioral_offset": 20.505440989964967,
+        "outlays": null,
+        "conventional_deficit": -71.03670628666433,
+        "revenue_feedback": -14.758822254843114,
+        "debt_service": -2.8414682514665732,
+        "dynamic_deficit": -59.11935228328779
+      },
+      {
+        "year": 2027,
+        "static_revenue": 120.69629064006537,
+        "behavioral_offset": 27.035969103374647,
+        "outlays": null,
+        "conventional_deficit": -93.66032153669073,
+        "revenue_feedback": -21.836353734862215,
+        "debt_service": -6.587881112934203,
+        "dynamic_deficit": -78.41184891476271
+      },
+      {
+        "year": 2028,
+        "static_revenue": 121.47249254005035,
+        "behavioral_offset": 27.209838328971284,
+        "outlays": null,
+        "conventional_deficit": -94.26265421107907,
+        "revenue_feedback": -23.02997647648656,
+        "debt_service": -10.358387281377366,
+        "dynamic_deficit": -81.59106501596986
+      },
+      {
+        "year": 2029,
+        "static_revenue": 123.78246939440567,
+        "behavioral_offset": 27.727273144346874,
+        "outlays": null,
+        "conventional_deficit": -96.0551962500588,
+        "revenue_feedback": -23.153504157855146,
+        "debt_service": -14.20059513137972,
+        "dynamic_deficit": -87.10228722358337
+      },
+      {
+        "year": 2030,
+        "static_revenue": 126.22284816795849,
+        "behavioral_offset": 28.273917989622706,
+        "outlays": null,
+        "conventional_deficit": -97.94893017833579,
+        "revenue_feedback": -23.370365404442897,
+        "debt_service": -18.11855233851315,
+        "dynamic_deficit": -92.69711711240605
+      },
+      {
+        "year": 2031,
+        "static_revenue": 128.33411733591765,
+        "behavioral_offset": 28.74684228324556,
+        "outlays": null,
+        "conventional_deficit": -99.5872750526721,
+        "revenue_feedback": -24.210679629877568,
+        "debt_service": -22.102043340620035,
+        "dynamic_deficit": -97.47863876341458
+      },
+      {
+        "year": 2032,
+        "static_revenue": 128.93024039510613,
+        "behavioral_offset": 28.880373848503776,
+        "outlays": null,
+        "conventional_deficit": -100.04986654660235,
+        "revenue_feedback": -25.73935394318257,
+        "debt_service": -26.10403800248413,
+        "dynamic_deficit": -100.4145506059039
+      },
+      {
+        "year": 2033,
+        "static_revenue": 131.60658454625434,
+        "behavioral_offset": 29.479874938360975,
+        "outlays": null,
+        "conventional_deficit": -102.12670960789336,
+        "revenue_feedback": -27.95755644750739,
+        "debt_service": -30.189106386799867,
+        "dynamic_deficit": -104.35825954718584
+      },
+      {
+        "year": 2034,
+        "static_revenue": 135.72976903897455,
+        "behavioral_offset": 30.403468264730304,
+        "outlays": null,
+        "conventional_deficit": -105.32630077424425,
+        "revenue_feedback": -30.741594266278216,
+        "debt_service": -34.40215841776964,
+        "dynamic_deficit": -108.98686492573567
+      },
+      {
+        "year": 2035,
+        "static_revenue": 140.15739930008843,
+        "behavioral_offset": 31.395257443219812,
+        "outlays": null,
+        "conventional_deficit": -108.76214185686862,
+        "revenue_feedback": -33.96966246082921,
+        "debt_service": -38.752644092044385,
+        "dynamic_deficit": -113.54512348808379
+      }
+    ],
+    "totals": {
+      "static_revenue": 1248.4743586354502,
+      "behavioral_offset": 279.6582563343409,
+      "outlays": null,
+      "conventional_deficit": -968.8161023011094,
+      "revenue_feedback": -248.7678687761649,
+      "debt_service": -203.65687435538908,
+      "dynamic_deficit": -923.7051078803336
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": null,
+    "parameters": [
+      "corporate_base_per_receipt_dollar",
+      "corporate_credit_factor",
+      "corp_profit_shifting_semi_elasticity",
+      "corp_estimated_payment_same_fy",
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output",
+      "capital_share",
+      "corp_depreciation",
+      "corp_capital_output_ratio",
+      "c_corp_capital_share"
+    ]
   }
 }

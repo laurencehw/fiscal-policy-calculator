@@ -134,9 +134,15 @@
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The published target is a secondhand figure without a publication behind it, and most of the gap reflects the baseline year and window rather than the model.",
-        "Coverage effects (people moving to employer coverage, Medicaid or no coverage) are priced per person from CBO and JCT's own estimates of the enhanced credits, which may not carry over to a full repeal."
+        "The model prices coverage effects (people moving to employer coverage, Medicaid or no coverage) per person using CBO and JCT's estimates of the enhanced credits. Those estimates may not carry over to a full repeal."
       ],
-      "caption": "No out-of-sample band: no pre-registered row scores a premium-tax-credit reform. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
+      "caption": "No error band: no pre-registered row scores a premium-tax-credit reform. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0
     },
     "error_message": null
   },
@@ -274,10 +280,143 @@
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The published target is a secondhand figure without a publication behind it, and most of the gap reflects the baseline year and window rather than the model.",
-        "Coverage effects (people moving to employer coverage, Medicaid or no coverage) are priced per person from CBO and JCT's own estimates of the enhanced credits, which may not carry over to a full repeal."
+        "The model prices coverage effects (people moving to employer coverage, Medicaid or no coverage) per person using CBO and JCT's estimates of the enhanced credits. Those estimates may not carry over to a full repeal."
       ],
-      "caption": "No out-of-sample band: no pre-registered row scores a premium-tax-credit reform. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
+      "caption": "No error band: no pre-registered row scores a premium-tax-credit reform. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0
     },
     "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "other",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": 105.0,
+        "behavioral_offset": 12.937184248672663,
+        "outlays": null,
+        "conventional_deficit": -92.06281575132734,
+        "revenue_feedback": -16.33347626013893,
+        "debt_service": -3.6825126300530933,
+        "dynamic_deficit": -79.4118521212415
+      },
+      {
+        "year": 2027,
+        "static_revenue": 78.0,
+        "behavioral_offset": 9.610479727585407,
+        "outlays": null,
+        "conventional_deficit": -68.38952027241459,
+        "revenue_feedback": -16.009679639012496,
+        "debt_service": -6.418093440949677,
+        "dynamic_deficit": -58.797934074351765
+      },
+      {
+        "year": 2028,
+        "static_revenue": 74.0,
+        "behavioral_offset": 9.117634613350257,
+        "outlays": null,
+        "conventional_deficit": -64.88236538664974,
+        "revenue_feedback": -12.838279513114633,
+        "debt_service": -9.013388056415666,
+        "dynamic_deficit": -61.05747392995077
+      },
+      {
+        "year": 2029,
+        "static_revenue": 78.0,
+        "behavioral_offset": 9.610479727585407,
+        "outlays": null,
+        "conventional_deficit": -68.38952027241459,
+        "revenue_feedback": -9.752333780092671,
+        "debt_service": -11.748968867312248,
+        "dynamic_deficit": -70.38615535963416
+      },
+      {
+        "year": 2030,
+        "static_revenue": 86.0,
+        "behavioral_offset": 10.596169956055704,
+        "outlays": null,
+        "conventional_deficit": -75.4038300439443,
+        "revenue_feedback": -7.291699269354149,
+        "debt_service": -14.76512206907002,
+        "dynamic_deficit": -82.87725284366016
+      },
+      {
+        "year": 2031,
+        "static_revenue": 96.0,
+        "behavioral_offset": 11.828282741643577,
+        "outlays": null,
+        "conventional_deficit": -84.17171725835642,
+        "revenue_feedback": -5.422554672545196,
+        "debt_service": -18.131990759404278,
+        "dynamic_deficit": -96.88115334521551
+      },
+      {
+        "year": 2032,
+        "static_revenue": 103.0,
+        "behavioral_offset": 12.690761691555087,
+        "outlays": null,
+        "conventional_deficit": -90.30923830844492,
+        "revenue_feedback": -3.9661457901594774,
+        "debt_service": -21.744360291742073,
+        "dynamic_deficit": -108.08745281002751
+      },
+      {
+        "year": 2033,
+        "static_revenue": 106.0,
+        "behavioral_offset": 13.06039552723145,
+        "outlays": null,
+        "conventional_deficit": -92.93960447276855,
+        "revenue_feedback": -2.831867961013943,
+        "debt_service": -25.461944470652817,
+        "dynamic_deficit": -115.56968098240742
+      },
+      {
+        "year": 2034,
+        "static_revenue": 113.0,
+        "behavioral_offset": 13.92287447714296,
+        "outlays": null,
+        "conventional_deficit": -99.07712552285705,
+        "revenue_feedback": -2.012709532420619,
+        "debt_service": -29.4250294915671,
+        "dynamic_deficit": -126.48944548200353
+      },
+      {
+        "year": 2035,
+        "static_revenue": 120.0,
+        "behavioral_offset": 14.78535342705447,
+        "outlays": null,
+        "conventional_deficit": -105.21464657294553,
+        "revenue_feedback": -1.4246011728378505,
+        "debt_service": -33.63361535448492,
+        "dynamic_deficit": -137.4236607545926
+      }
+    ],
+    "totals": {
+      "static_revenue": 959.0,
+      "behavioral_offset": 118.15961613787698,
+      "outlays": null,
+      "conventional_deficit": -840.840383862123,
+      "revenue_feedback": -77.88334759068997,
+      "debt_service": -174.0250254316519,
+      "dynamic_deficit": -936.9820617030849
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": null,
+    "parameters": [
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
   }
 }

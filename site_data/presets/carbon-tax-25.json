@@ -2,7 +2,7 @@
   "id": "carbon-tax-25",
   "conventional": {
     "policy_name": "🌱 Carbon Tax \\$25/ton",
-    "policy_description": "A \\$25 per ton CO2 tax rising 5% a year. No official score of this design covers this window. CBO and JCT's Options for Reducing the Deficit: 2023 to 2032 scores a \\$25 per tonne tax rising 5% plus inflation at -\\$865B over FY2023-2032, a different decade, so the figure shown is this calculator's own estimate.",
+    "policy_description": "A \\$25 per ton CO2 tax rising 5% a year. No official score of this design covers this window. CBO and JCT's Options for Reducing the Deficit: 2023 to 2032 scores a \\$25 per tonne tax rising 5% plus inflation at -\\$865B over FY2023-2032. Because that covers a different decade, the figure shown is this calculator's own estimate.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -1066.7636078092605,
@@ -134,15 +134,21 @@
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
-        "The fall in income and payroll taxes as a carbon tax raises prices, and any rebate or use of the revenue, are not modeled."
+        "The model leaves out the fall in income and payroll taxes as a carbon tax raises prices, as well as any rebate or use of the revenue."
       ],
-      "caption": "No out-of-sample band: no pre-registered row scores a carbon price or an energy credit. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
+      "caption": "No error band: no pre-registered row scores a carbon price or an energy credit. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0
     },
     "error_message": null
   },
   "dynamic": {
     "policy_name": "🌱 Carbon Tax \\$25/ton",
-    "policy_description": "A \\$25 per ton CO2 tax rising 5% a year. No official score of this design covers this window. CBO and JCT's Options for Reducing the Deficit: 2023 to 2032 scores a \\$25 per tonne tax rising 5% plus inflation at -\\$865B over FY2023-2032, a different decade, so the figure shown is this calculator's own estimate.",
+    "policy_description": "A \\$25 per ton CO2 tax rising 5% a year. No official score of this design covers this window. CBO and JCT's Options for Reducing the Deficit: 2023 to 2032 scores a \\$25 per tonne tax rising 5% plus inflation at -\\$865B over FY2023-2032. Because that covers a different decade, the figure shown is this calculator's own estimate.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -1066.7636078092605,
@@ -274,10 +280,143 @@
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
-        "The fall in income and payroll taxes as a carbon tax raises prices, and any rebate or use of the revenue, are not modeled."
+        "The model leaves out the fall in income and payroll taxes as a carbon tax raises prices, as well as any rebate or use of the revenue."
       ],
-      "caption": "No out-of-sample band: no pre-registered row scores a carbon price or an energy credit. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
+      "caption": "No error band: no pre-registered row scores a carbon price or an energy credit. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0
     },
     "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "other",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -106.67636078092605,
+        "revenue_feedback": -18.967084092835442,
+        "debt_service": -4.2670544312370415,
+        "dynamic_deficit": -91.97633111932764
+      },
+      {
+        "year": 2027,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -106.67636078092605,
+        "revenue_feedback": -21.91485324324754,
+        "debt_service": -8.534108862474083,
+        "dynamic_deficit": -93.2956164001526
+      },
+      {
+        "year": 2028,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -106.67636078092605,
+        "revenue_feedback": -19.115153298500687,
+        "debt_service": -12.801163293711125,
+        "dynamic_deficit": -100.36237077613649
+      },
+      {
+        "year": 2029,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -106.67636078092605,
+        "revenue_feedback": -14.915863038021861,
+        "debt_service": -17.068217724948166,
+        "dynamic_deficit": -108.82871546785236
+      },
+      {
+        "year": 2030,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -106.67636078092605,
+        "revenue_feedback": -10.979875468893503,
+        "debt_service": -21.335272156185212,
+        "dynamic_deficit": -117.03175746821775
+      },
+      {
+        "year": 2031,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -106.67636078092605,
+        "revenue_feedback": -7.8060296128121,
+        "debt_service": -25.602326587422255,
+        "dynamic_deficit": -124.4726577555362
+      },
+      {
+        "year": 2032,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -106.67636078092605,
+        "revenue_feedback": -5.426649562618868,
+        "debt_service": -29.869381018659297,
+        "dynamic_deficit": -131.11909223696648
+      },
+      {
+        "year": 2033,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -106.67636078092605,
+        "revenue_feedback": -3.7158769615860283,
+        "debt_service": -34.13643544989634,
+        "dynamic_deficit": -137.09691926923637
+      },
+      {
+        "year": 2034,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -106.67636078092605,
+        "revenue_feedback": -2.517711985591527,
+        "debt_service": -38.40348988113338,
+        "dynamic_deficit": -142.5621386764679
+      },
+      {
+        "year": 2035,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -106.67636078092605,
+        "revenue_feedback": -1.6930805089564258,
+        "debt_service": -42.670544312370424,
+        "dynamic_deficit": -147.65382458434004
+      }
+    ],
+    "totals": {
+      "static_revenue": 0.0,
+      "behavioral_offset": 0.0,
+      "outlays": null,
+      "conventional_deficit": -1066.7636078092605,
+      "revenue_feedback": -107.05217777306399,
+      "debt_service": -234.68799371803732,
+      "dynamic_deficit": -1194.3994237542338
+    },
+    "checks": {
+      "conventional_identity": false,
+      "dynamic_identity": true
+    },
+    "behavior": null,
+    "parameters": [
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
   }
 }

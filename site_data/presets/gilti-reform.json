@@ -133,9 +133,15 @@
       "own_row_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "GILTI is modeled as a rate change on one pool of foreign profits. The country-by-country rules, loss limits and foreign-tax-credit changes in Treasury's proposal are not represented, and Treasury's figure also covers anti-inversion provisions the calculator does not score."
+        "GILTI is modeled as a rate change on one pool of foreign profits. The calculator leaves out the country-by-country rules, loss limits and foreign-tax-credit changes in Treasury's proposal. Treasury's figure also covers anti-inversion provisions the calculator does not score."
       ],
-      "caption": "No out-of-sample band: the one pre-registered corporate row is a statutory rate change, not a GILTI, FDII or Pillar Two reform. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
+      "caption": "No error band: the one pre-registered corporate row is a statutory rate change, not a GILTI, FDII or Pillar Two reform. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0
     },
     "error_message": null
   },
@@ -272,10 +278,143 @@
       "own_row_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "GILTI is modeled as a rate change on one pool of foreign profits. The country-by-country rules, loss limits and foreign-tax-credit changes in Treasury's proposal are not represented, and Treasury's figure also covers anti-inversion provisions the calculator does not score."
+        "GILTI is modeled as a rate change on one pool of foreign profits. The calculator leaves out the country-by-country rules, loss limits and foreign-tax-credit changes in Treasury's proposal. Treasury's figure also covers anti-inversion provisions the calculator does not score."
       ],
-      "caption": "No out-of-sample band: the one pre-registered corporate row is a statutory rate change, not a GILTI, FDII or Pillar Two reform. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
+      "caption": "No error band: the one pre-registered corporate row is a statutory rate change, not a GILTI, FDII or Pillar Two reform. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0
     },
     "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "other",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": 27.090000000000003,
+        "behavioral_offset": 4.0635,
+        "outlays": null,
+        "conventional_deficit": -23.026500000000002,
+        "revenue_feedback": -4.0435557671840625,
+        "debt_service": -0.9210600000000001,
+        "dynamic_deficit": -19.90400423281594
+      },
+      {
+        "year": 2027,
+        "static_revenue": 27.090000000000003,
+        "behavioral_offset": 4.0635,
+        "outlays": null,
+        "conventional_deficit": -23.026500000000002,
+        "revenue_feedback": -4.615376714093742,
+        "debt_service": -1.8421200000000002,
+        "dynamic_deficit": -20.25324328590626
+      },
+      {
+        "year": 2028,
+        "static_revenue": 27.090000000000003,
+        "behavioral_offset": 4.0635,
+        "outlays": null,
+        "conventional_deficit": -23.026500000000002,
+        "revenue_feedback": -3.977877509625911,
+        "debt_service": -2.7631800000000006,
+        "dynamic_deficit": -21.81180249037409
+      },
+      {
+        "year": 2029,
+        "static_revenue": 27.090000000000003,
+        "behavioral_offset": 4.0635,
+        "outlays": null,
+        "conventional_deficit": -23.026500000000002,
+        "revenue_feedback": -3.0677730095993545,
+        "debt_service": -3.6842400000000004,
+        "dynamic_deficit": -23.642966990400648
+      },
+      {
+        "year": 2030,
+        "static_revenue": 27.090000000000003,
+        "behavioral_offset": 4.0635,
+        "outlays": null,
+        "conventional_deficit": -23.026500000000002,
+        "revenue_feedback": -2.232372470832626,
+        "debt_service": -4.605300000000001,
+        "dynamic_deficit": -25.399427529167376
+      },
+      {
+        "year": 2031,
+        "static_revenue": 27.090000000000003,
+        "behavioral_offset": 4.0635,
+        "outlays": null,
+        "conventional_deficit": -23.026500000000002,
+        "revenue_feedback": -1.5692212655631486,
+        "debt_service": -5.526360000000001,
+        "dynamic_deficit": -26.983638734436855
+      },
+      {
+        "year": 2032,
+        "static_revenue": 27.090000000000003,
+        "behavioral_offset": 4.0635,
+        "outlays": null,
+        "conventional_deficit": -23.026500000000002,
+        "revenue_feedback": -1.0788426872494221,
+        "debt_service": -6.447420000000001,
+        "dynamic_deficit": -28.39507731275058
+      },
+      {
+        "year": 2033,
+        "static_revenue": 27.090000000000003,
+        "behavioral_offset": 4.0635,
+        "outlays": null,
+        "conventional_deficit": -23.026500000000002,
+        "revenue_feedback": -0.7307099501434766,
+        "debt_service": -7.368480000000001,
+        "dynamic_deficit": -29.664270049856526
+      },
+      {
+        "year": 2034,
+        "static_revenue": 27.090000000000003,
+        "behavioral_offset": 4.0635,
+        "outlays": null,
+        "conventional_deficit": -23.026500000000002,
+        "revenue_feedback": -0.48981219004436805,
+        "debt_service": -8.28954,
+        "dynamic_deficit": -30.826227809955633
+      },
+      {
+        "year": 2035,
+        "static_revenue": 27.090000000000003,
+        "behavioral_offset": 4.0635,
+        "outlays": null,
+        "conventional_deficit": -23.026500000000002,
+        "revenue_feedback": -0.3259275696186302,
+        "debt_service": -9.210600000000001,
+        "dynamic_deficit": -31.91117243038137
+      }
+    ],
+    "totals": {
+      "static_revenue": 270.90000000000003,
+      "behavioral_offset": 40.635000000000005,
+      "outlays": null,
+      "conventional_deficit": -230.26500000000001,
+      "revenue_feedback": -22.13146913395474,
+      "debt_service": -50.658300000000004,
+      "dynamic_deficit": -258.7918308660453
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": null,
+    "parameters": [
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
   }
 }

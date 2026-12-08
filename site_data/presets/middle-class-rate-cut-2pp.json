@@ -134,10 +134,16 @@
       "holdout_status": "not_applicable_generic",
       "limitations": [
         "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
-        "Thresholds are set on taxable income and applied to IRS income classes, which are on adjusted gross income, and the dollar thresholds are held fixed while incomes grow over the decade.",
-        "People's response to the rate change is a single elasticity of taxable income (0.25), weighted by how far up the income distribution the change reaches. Shifting income between the individual and corporate taxes, and responses that take several years to appear, are not modeled."
+        "The model sets thresholds on taxable income and applies them to IRS income classes, which use adjusted gross income. Those dollar thresholds stay fixed while incomes grow over the decade.",
+        "People's response to the rate change is a single elasticity of taxable income (0.25), weighted by how far up the income distribution the change reaches. The model leaves out income shifting between individual and corporate taxes, as well as responses that take several years to appear."
       ],
-      "caption": "No out-of-sample band: the 11 pre-registered ordinary rate change rows are all rate increases; no row tests a rate cut, so the class's error does not carry over to this one. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction."
+      "caption": "No error band: the 11 pre-registered ordinary rate change rows are all rate increases; no row tests a rate cut, so the class's error does not carry over to this one. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction.",
+      "band_eligible": false,
+      "no_band_reason_code": "untested_sign",
+      "withheld_class": "ordinary_rate_change",
+      "withheld_class_label": "ordinary rate change",
+      "withheld_class_rows": 11,
+      "withheld_class_designs": 0
     },
     "error_message": null
   },
@@ -275,11 +281,153 @@
       "holdout_status": "not_applicable_generic",
       "limitations": [
         "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
-        "Thresholds are set on taxable income and applied to IRS income classes, which are on adjusted gross income, and the dollar thresholds are held fixed while incomes grow over the decade.",
-        "People's response to the rate change is a single elasticity of taxable income (0.25), weighted by how far up the income distribution the change reaches. Shifting income between the individual and corporate taxes, and responses that take several years to appear, are not modeled."
+        "The model sets thresholds on taxable income and applies them to IRS income classes, which use adjusted gross income. Those dollar thresholds stay fixed while incomes grow over the decade.",
+        "People's response to the rate change is a single elasticity of taxable income (0.25), weighted by how far up the income distribution the change reaches. The model leaves out income shifting between individual and corporate taxes, as well as responses that take several years to appear."
       ],
-      "caption": "No out-of-sample band: the 11 pre-registered ordinary rate change rows are all rate increases; no row tests a rate cut, so the class's error does not carry over to this one. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction."
+      "caption": "No error band: the 11 pre-registered ordinary rate change rows are all rate increases; no row tests a rate cut, so the class's error does not carry over to this one. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction.",
+      "band_eligible": false,
+      "no_band_reason_code": "untested_sign",
+      "withheld_class": "ordinary_rate_change",
+      "withheld_class_label": "ordinary rate change",
+      "withheld_class_rows": 11,
+      "withheld_class_designs": 0
     },
     "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "individual_income",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": -140.12849598646866,
+        "behavioral_offset": -23.473450012592966,
+        "outlays": null,
+        "conventional_deficit": 116.6550459738757,
+        "revenue_feedback": 20.057412551960113,
+        "debt_service": 4.666201838955028,
+        "dynamic_deficit": 101.26383526087062
+      },
+      {
+        "year": 2027,
+        "static_revenue": -145.19478225497173,
+        "behavioral_offset": -24.322122630078823,
+        "outlays": null,
+        "conventional_deficit": 120.8726596248929,
+        "revenue_feedback": 22.856937816141226,
+        "debt_service": 9.501108223950745,
+        "dynamic_deficit": 107.51683003270242
+      },
+      {
+        "year": 2028,
+        "static_revenue": -149.08811486919518,
+        "behavioral_offset": -24.974309380953514,
+        "outlays": null,
+        "conventional_deficit": 124.11380548824167,
+        "revenue_feedback": 19.606512580692463,
+        "debt_service": 14.465660443480411,
+        "dynamic_deficit": 118.97295335102962
+      },
+      {
+        "year": 2029,
+        "static_revenue": -158.33504050620334,
+        "behavioral_offset": -26.523296581468642,
+        "outlays": null,
+        "conventional_deficit": 131.81174392473469,
+        "revenue_feedback": 15.22425498131155,
+        "debt_service": 19.738130200469797,
+        "dynamic_deficit": 136.32561914389294
+      },
+      {
+        "year": 2030,
+        "static_revenue": -165.52314917682065,
+        "behavioral_offset": -27.727403628911116,
+        "outlays": null,
+        "conventional_deficit": 137.79574554790955,
+        "revenue_feedback": 11.153116942920123,
+        "debt_service": 25.24996002238618,
+        "dynamic_deficit": 151.8925886273756
+      },
+      {
+        "year": 2031,
+        "static_revenue": -171.13443000510273,
+        "behavioral_offset": -28.667370329488705,
+        "outlays": null,
+        "conventional_deficit": 142.46705967561402,
+        "revenue_feedback": 7.865874123070528,
+        "debt_service": 30.94864240941074,
+        "dynamic_deficit": 165.54982796195424
+      },
+      {
+        "year": 2032,
+        "static_revenue": -177.745259363397,
+        "behavioral_offset": -29.774775153834263,
+        "outlays": null,
+        "conventional_deficit": 147.97048420956273,
+        "revenue_feedback": 5.421284672227591,
+        "debt_service": 36.86746177779325,
+        "dynamic_deficit": 179.4166613151284
+      },
+      {
+        "year": 2033,
+        "static_revenue": -184.6748637646348,
+        "behavioral_offset": -30.935579181411974,
+        "outlays": null,
+        "conventional_deficit": 153.73928458322283,
+        "revenue_feedback": 3.6783059207250575,
+        "debt_service": 43.017033161122164,
+        "dynamic_deficit": 193.07801182361993
+      },
+      {
+        "year": 2034,
+        "static_revenue": -192.011008157688,
+        "behavioral_offset": -32.164484248031165,
+        "outlays": null,
+        "conventional_deficit": 159.84652390965684,
+        "revenue_feedback": 2.468100262249091,
+        "debt_service": 49.410894117508434,
+        "dynamic_deficit": 206.78931776491618
+      },
+      {
+        "year": 2035,
+        "static_revenue": -199.82517739835706,
+        "behavioral_offset": -33.47346505004091,
+        "outlays": null,
+        "conventional_deficit": 166.35171234831614,
+        "revenue_feedback": 1.642535789959251,
+        "debt_service": 56.06496261144108,
+        "dynamic_deficit": 220.77413916979796
+      }
+    ],
+    "totals": {
+      "static_revenue": -1683.6603214828392,
+      "behavioral_offset": -282.0362561968121,
+      "outlays": null,
+      "conventional_deficit": 1401.624065286027,
+      "revenue_feedback": 109.974335641257,
+      "debt_service": 289.93005480651783,
+      "dynamic_deficit": 1581.5797844512879
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": {
+      "kind": "eti_rate_change",
+      "elasticity": 0.25,
+      "elasticity_param": "eti",
+      "weight": 0.6700550047967303,
+      "weight_param": "eti_weight",
+      "share": 0.16751375119918258
+    },
+    "parameters": [
+      "eti",
+      "eti_weight",
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
   }
 }

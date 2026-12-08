@@ -133,10 +133,16 @@
       "own_row_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "The calculator sits well above the published figure, CRS's transcription of CBO's estimate for the rate provisions; JCT's figure for P.L. 119-21's version prices a slightly different rate structure.",
-        "People's response to the rate change is a single elasticity of taxable income (0.25), weighted by how far up the income distribution the change reaches. Shifting income between the individual and corporate taxes, and responses that take several years to appear, are not modeled."
+        "The calculator sits well above the published figure, which is CRS's transcription of CBO's estimate for the rate provisions. JCT's figure for the P.L. 119-21 version prices a slightly different rate structure.",
+        "People's response to the rate change is a single elasticity of taxable income (0.25), weighted by how far up the income distribution the change reaches. The model leaves out income shifting between individual and corporate taxes, as well as responses that take several years to appear."
       ],
-      "caption": "No out-of-sample band: no pre-registered row scores a bundle of rates, brackets, the standard deduction, the CTC, the AMT and QBI together. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
+      "caption": "No error band: no pre-registered row scores a bundle of rates, brackets, the standard deduction, the CTC, the AMT and QBI together. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0
     },
     "error_message": null
   },
@@ -273,11 +279,144 @@
       "own_row_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "The calculator sits well above the published figure, CRS's transcription of CBO's estimate for the rate provisions; JCT's figure for P.L. 119-21's version prices a slightly different rate structure.",
-        "People's response to the rate change is a single elasticity of taxable income (0.25), weighted by how far up the income distribution the change reaches. Shifting income between the individual and corporate taxes, and responses that take several years to appear, are not modeled."
+        "The calculator sits well above the published figure, which is CRS's transcription of CBO's estimate for the rate provisions. JCT's figure for the P.L. 119-21 version prices a slightly different rate structure.",
+        "People's response to the rate change is a single elasticity of taxable income (0.25), weighted by how far up the income distribution the change reaches. The model leaves out income shifting between individual and corporate taxes, as well as responses that take several years to appear."
       ],
-      "caption": "No out-of-sample band: no pre-registered row scores a bundle of rates, brackets, the standard deduction, the CTC, the AMT and QBI together. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
+      "caption": "No error band: no pre-registered row scores a bundle of rates, brackets, the standard deduction, the CTC, the AMT and QBI together. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0
     },
     "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "other",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": -265.5,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 265.5,
+        "revenue_feedback": 44.6121309375,
+        "debt_service": 10.620000000000001,
+        "dynamic_deficit": 231.5078690625
+      },
+      {
+        "year": 2027,
+        "static_revenue": -274.7925,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 274.7925,
+        "revenue_feedback": 49.539193040801955,
+        "debt_service": 21.611700000000003,
+        "dynamic_deficit": 246.86500695919807
+      },
+      {
+        "year": 2028,
+        "static_revenue": -284.41023749999994,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 284.41023749999994,
+        "revenue_feedback": 41.456435219231125,
+        "debt_service": 32.9881095,
+        "dynamic_deficit": 275.9419117807688
+      },
+      {
+        "year": 2029,
+        "static_revenue": -294.36459581249994,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 294.36459581249994,
+        "revenue_feedback": 30.963936325737958,
+        "debt_service": 44.76269333250001,
+        "dynamic_deficit": 308.163352819262
+      },
+      {
+        "year": 2030,
+        "static_revenue": -304.66735666593746,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 304.66735666593746,
+        "revenue_feedback": 21.7507707291761,
+        "debt_service": 56.9493875991375,
+        "dynamic_deficit": 339.86597353589883
+      },
+      {
+        "year": 2031,
+        "static_revenue": -315.3307141492452,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 315.3307141492452,
+        "revenue_feedback": 14.698343714432475,
+        "debt_service": 69.5626161651073,
+        "dynamic_deficit": 370.19498659991996
+      },
+      {
+        "year": 2032,
+        "static_revenue": -326.36728914446877,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 326.36728914446877,
+        "revenue_feedback": 9.663826536155328,
+        "debt_service": 82.61730773088605,
+        "dynamic_deficit": 399.3207703391995
+      },
+      {
+        "year": 2033,
+        "static_revenue": -337.7901442645251,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 337.7901442645251,
+        "revenue_feedback": 6.218492845082167,
+        "debt_service": 96.12891350146707,
+        "dynamic_deficit": 427.70056492091004
+      },
+      {
+        "year": 2034,
+        "static_revenue": -349.6127993137835,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 349.6127993137835,
+        "revenue_feedback": 3.927449332043614,
+        "debt_service": 110.11342547401841,
+        "dynamic_deficit": 455.7987754557583
+      },
+      {
+        "year": 2035,
+        "static_revenue": -361.8492472897659,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 361.8492472897659,
+        "revenue_feedback": 2.436408240717786,
+        "debt_service": 124.58739536560905,
+        "dynamic_deficit": 484.00023441465714
+      }
+    ],
+    "totals": {
+      "static_revenue": -3114.6848841402257,
+      "behavioral_offset": 0.0,
+      "outlays": null,
+      "conventional_deficit": 3114.6848841402257,
+      "revenue_feedback": 225.2669869208785,
+      "debt_service": 649.9415486687254,
+      "dynamic_deficit": 3539.3594458880725
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": null,
+    "parameters": [
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
   }
 }

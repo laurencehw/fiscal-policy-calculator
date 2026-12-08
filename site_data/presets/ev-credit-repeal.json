@@ -133,9 +133,15 @@
       "own_row_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "Scored as a $7,500 credit on a vehicle count growing 15% a year. The income and price caps, the used and commercial vehicle credits, and the fall in EV purchases once the credit goes are not modeled."
+        "The model scores this as a $7,500 credit on a vehicle count growing 15% a year. It leaves out the income and price caps, the used and commercial vehicle credits, and the fall in EV purchases once the credit ends."
       ],
-      "caption": "No out-of-sample band: no pre-registered row scores a carbon price or an energy credit. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
+      "caption": "No error band: no pre-registered row scores a carbon price or an energy credit. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0
     },
     "error_message": null
   },
@@ -272,10 +278,143 @@
       "own_row_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "Scored as a $7,500 credit on a vehicle count growing 15% a year. The income and price caps, the used and commercial vehicle credits, and the fall in EV purchases once the credit goes are not modeled."
+        "The model scores this as a $7,500 credit on a vehicle count growing 15% a year. It leaves out the income and price caps, the used and commercial vehicle credits, and the fall in EV purchases once the credit ends."
       ],
-      "caption": "No out-of-sample band: no pre-registered row scores a carbon price or an energy credit. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
+      "caption": "No error band: no pre-registered row scores a carbon price or an energy credit. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0
     },
     "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "other",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": -22.841683017809316,
+        "conventional_deficit": -22.841683017809316,
+        "revenue_feedback": -4.01099026829764,
+        "debt_service": -0.9136673207123727,
+        "dynamic_deficit": -19.74436007022405
+      },
+      {
+        "year": 2027,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": -22.841683017809316,
+        "conventional_deficit": -22.841683017809316,
+        "revenue_feedback": -4.578080334644464,
+        "debt_service": -1.8273346414247453,
+        "dynamic_deficit": -20.090937324589596
+      },
+      {
+        "year": 2028,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": -22.841683017809316,
+        "conventional_deficit": -22.841683017809316,
+        "revenue_feedback": -3.9456251678701326,
+        "debt_service": -2.741001962137118,
+        "dynamic_deficit": -21.637059812076302
+      },
+      {
+        "year": 2029,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": -22.841683017809316,
+        "conventional_deficit": -22.841683017809316,
+        "revenue_feedback": -3.0428173682070625,
+        "debt_service": -3.6546692828494907,
+        "dynamic_deficit": -23.453534932451745
+      },
+      {
+        "year": 2030,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": -22.841683017809316,
+        "conventional_deficit": -22.841683017809316,
+        "revenue_feedback": -2.2141530986470426,
+        "debt_service": -4.568336603561863,
+        "dynamic_deficit": -25.19586652272414
+      },
+      {
+        "year": 2031,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": -22.841683017809316,
+        "conventional_deficit": -22.841683017809316,
+        "revenue_feedback": -1.556372601856683,
+        "debt_service": -5.482003924274236,
+        "dynamic_deficit": -26.767314340226868
+      },
+      {
+        "year": 2032,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": -22.841683017809316,
+        "conventional_deficit": -22.841683017809316,
+        "revenue_feedback": -1.0699808261378194,
+        "debt_service": -6.395671244986609,
+        "dynamic_deficit": -28.167373436658107
+      },
+      {
+        "year": 2033,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": -22.841683017809316,
+        "conventional_deficit": -22.841683017809316,
+        "revenue_feedback": -0.7246886385137453,
+        "debt_service": -7.309338565698981,
+        "dynamic_deficit": -29.426332944994556
+      },
+      {
+        "year": 2034,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": -22.841683017809316,
+        "conventional_deficit": -22.841683017809316,
+        "revenue_feedback": -0.4857632497263627,
+        "debt_service": -8.223005886411354,
+        "dynamic_deficit": -30.578925654494306
+      },
+      {
+        "year": 2035,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": -22.841683017809316,
+        "conventional_deficit": -22.841683017809316,
+        "revenue_feedback": -0.3232249481073715,
+        "debt_service": -9.136673207123726,
+        "dynamic_deficit": -31.65513127682567
+      }
+    ],
+    "totals": {
+      "static_revenue": 0.0,
+      "behavioral_offset": 0.0,
+      "outlays": -228.41683017809316,
+      "conventional_deficit": -228.41683017809316,
+      "revenue_feedback": -21.951696502008325,
+      "debt_service": -50.25170263918049,
+      "dynamic_deficit": -256.71683631526537
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": null,
+    "parameters": [
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
   }
 }

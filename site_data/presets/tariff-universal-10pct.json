@@ -133,11 +133,17 @@
       "own_row_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "The figure is a conventional score: it nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes, but not the effect on GDP or any foreign retaliation. Those are shown separately.",
-        "The calculator exempts goods from Canada and Mexico that qualify under USMCA, as every universal tariff proposed or imposed has; Tax Foundation's figure does not, which explains about two fifths of the gap.",
+        "The figure is a conventional score. It nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes. It leaves out the effect on GDP and any foreign retaliation, which are shown separately.",
+        "The calculator exempts goods from Canada and Mexico that qualify under USMCA, as every universal tariff proposed or imposed has. Tax Foundation's figure does not, which explains about two fifths of the gap.",
         "How far imports fall as the tariff rises rests on one set of elasticities, and goods rerouted through third countries pay no US duty in the model. That volume response is the least certain link in the chain."
       ],
-      "caption": "No out-of-sample band: no pre-registered row scores a tariff. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
+      "caption": "No error band: no pre-registered row scores a tariff. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0
     },
     "error_message": null
   },
@@ -274,12 +280,150 @@
       "own_row_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "The figure is a conventional score: it nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes, but not the effect on GDP or any foreign retaliation. Those are shown separately.",
-        "The calculator exempts goods from Canada and Mexico that qualify under USMCA, as every universal tariff proposed or imposed has; Tax Foundation's figure does not, which explains about two fifths of the gap.",
+        "The figure is a conventional score. It nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes. It leaves out the effect on GDP and any foreign retaliation, which are shown separately.",
+        "The calculator exempts goods from Canada and Mexico that qualify under USMCA, as every universal tariff proposed or imposed has. Tax Foundation's figure does not, which explains about two fifths of the gap.",
         "How far imports fall as the tariff rises rests on one set of elasticities, and goods rerouted through third countries pay no US duty in the model. That volume response is the least certain link in the chain."
       ],
-      "caption": "No out-of-sample band: no pre-registered row scores a tariff. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
+      "caption": "No error band: no pre-registered row scores a tariff. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0
     },
     "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "tariffs",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": 192.25733233172727,
+        "behavioral_offset": 54.15985180450924,
+        "outlays": null,
+        "conventional_deficit": -138.09748052721804,
+        "revenue_feedback": -24.66767058812225,
+        "debt_service": -5.523899221088722,
+        "dynamic_deficit": -118.95370916018452
+      },
+      {
+        "year": 2027,
+        "static_revenue": 192.25733233172727,
+        "behavioral_offset": 54.15985180450924,
+        "outlays": null,
+        "conventional_deficit": -138.09748052721804,
+        "revenue_feedback": -28.62892087052877,
+        "debt_service": -11.047798442177443,
+        "dynamic_deficit": -120.5163580988667
+      },
+      {
+        "year": 2028,
+        "static_revenue": 192.25733233172727,
+        "behavioral_offset": 54.15985180450924,
+        "outlays": null,
+        "conventional_deficit": -138.09748052721804,
+        "revenue_feedback": -25.07931118042847,
+        "debt_service": -16.571697663266164,
+        "dynamic_deficit": -129.58986701005574
+      },
+      {
+        "year": 2029,
+        "static_revenue": 192.25733233172727,
+        "behavioral_offset": 54.15985180450924,
+        "outlays": null,
+        "conventional_deficit": -138.09748052721804,
+        "revenue_feedback": -19.6514071562101,
+        "debt_service": -22.095596884354887,
+        "dynamic_deficit": -140.54167025536282
+      },
+      {
+        "year": 2030,
+        "static_revenue": 192.25733233172727,
+        "behavioral_offset": 54.15985180450924,
+        "outlays": null,
+        "conventional_deficit": -138.09748052721804,
+        "revenue_feedback": -14.524105974893143,
+        "debt_service": -27.61949610544361,
+        "dynamic_deficit": -151.1928706577685
+      },
+      {
+        "year": 2031,
+        "static_revenue": 192.25733233172727,
+        "behavioral_offset": 54.15985180450924,
+        "outlays": null,
+        "conventional_deficit": -138.09748052721804,
+        "revenue_feedback": -10.36600034364086,
+        "debt_service": -33.143395326532335,
+        "dynamic_deficit": -160.87487551010952
+      },
+      {
+        "year": 2032,
+        "static_revenue": 192.25733233172727,
+        "behavioral_offset": 54.15985180450924,
+        "outlays": null,
+        "conventional_deficit": -138.09748052721804,
+        "revenue_feedback": -7.233474552924366,
+        "debt_service": -38.667294547621054,
+        "dynamic_deficit": -169.53130052191472
+      },
+      {
+        "year": 2033,
+        "static_revenue": 192.25733233172727,
+        "behavioral_offset": 54.15985180450924,
+        "outlays": null,
+        "conventional_deficit": -138.09748052721804,
+        "revenue_feedback": -4.971167905031924,
+        "debt_service": -44.19119376870977,
+        "dynamic_deficit": -177.3175063908959
+      },
+      {
+        "year": 2034,
+        "static_revenue": 192.25733233172727,
+        "behavioral_offset": 54.15985180450924,
+        "outlays": null,
+        "conventional_deficit": -138.09748052721804,
+        "revenue_feedback": -3.38014494241281,
+        "debt_service": -49.7150929897985,
+        "dynamic_deficit": -184.43242857460373
+      },
+      {
+        "year": 2035,
+        "static_revenue": 192.25733233172727,
+        "behavioral_offset": 54.15985180450924,
+        "outlays": null,
+        "conventional_deficit": -138.09748052721804,
+        "revenue_feedback": -2.2808231884605408,
+        "debt_service": -55.23899221088722,
+        "dynamic_deficit": -191.05564954964473
+      }
+    ],
+    "totals": {
+      "static_revenue": 1922.5733233172728,
+      "behavioral_offset": 541.5985180450924,
+      "outlays": null,
+      "conventional_deficit": -1380.9748052721804,
+      "revenue_feedback": -140.78302670265325,
+      "debt_service": -303.8144571598797,
+      "dynamic_deficit": -1544.0062357294069
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": null,
+    "parameters": [
+      "tariff_offset_2025",
+      "tariff_offset_2035",
+      "tariff_border_pass_through",
+      "tariff_import_elasticity",
+      "tariff_avoidance_rate",
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
   }
 }

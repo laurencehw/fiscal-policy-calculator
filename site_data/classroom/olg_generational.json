@@ -1,7 +1,7 @@
 {
   "id": "olg_generational",
   "title": "Generational Burden: Who Pays for Today's Deficits?",
-  "description": "Use the Overlapping Generations (OLG) model to analyze how today's fiscal choices affect future generations. Explore how deficit financing crowds out capital, reduces wages, and shifts the tax burden to workers who have not yet been born. Evaluate Social Security reform through a generational lens.",
+  "description": "Use the Overlapping Generations (OLG) model to analyze how today's fiscal choices affect future generations. Explore how deficit financing crowds out capital, reduces wages, and shifts the tax burden to workers who have not yet been born. Evaluate Social Security reform across generations.",
   "levels": [
     "undergraduate",
     "graduate",
@@ -21,6 +21,8 @@
     "social_security",
     "crowding_out"
   ],
+  "baseline_mode": "current_law",
+  "baseline_note": "",
   "exercises": [
     {
       "id": "olg_ug_ex1",
@@ -43,11 +45,11 @@
       "hints": [
         {
           "level": 1,
-          "text": "The baseline net tax rate for current workers reflects: labor taxes (~25%), minus Social Security benefits they will receive (~40% of final wage), as a share of lifetime wages. With baseline labor tax 25% and SS replacement 40%, the net rate depends on when cohorts enter/exit. For 1980-2010 cohorts, expect roughly 20-30%."
+          "text": "The baseline net tax rate for current workers reflects: labor taxes (~25%), minus Social Security benefits they will receive (~40% of final wage), as a share of lifetime wages. With baseline labor tax 25% and SS replacement 40%, the net rate depends on when cohorts enter/exit. For 1980-2010 cohorts, expect roughly 15-20%."
         },
         {
           "level": 2,
-          "text": "Run: from fiscal_model.models.olg import OLGModel; model = OLGModel() result = model.run(); mask = (result.birth_years >= 1980) & (result.birth_years <= 2010) print(result.net_tax_rate[mask].mean())"
+          "text": "Run: from fiscal_model.models.olg import SimpleOLGModel; model = SimpleOLGModel() result = model.run(); mask = (result.birth_years >= 1980) & (result.birth_years <= 2010) print(result.net_tax_rate[mask].mean())"
         }
       ],
       "checked": true,
@@ -82,7 +84,7 @@
       "checked": true,
       "check": "relative_to_model",
       "answer_unit": "%",
-      "insight": "Each percentage point of GDP in additional annual debt increases future generations' net lifetime tax rates by roughly 0.5-1.0pp, depending on the time horizon and discount rate. This is the \"generational transfer\" inherent in deficit financing — present generations receive services without paying for them; future generations pay without having received them."
+      "insight": "Each percentage point of GDP in additional annual debt raises future generations' net lifetime tax rates by roughly 0.5-1.0pp, depending on the time horizon and discount rate. That shift is the \"generational transfer\" in deficit financing. Present generations receive services without paying for them, and future generations pay without having received them."
     },
     {
       "id": "olg_grad_ex1",
@@ -121,7 +123,7 @@
       "checked": false,
       "check": "none",
       "answer_unit": "$B",
-      "insight": "Option A (benefit cuts) is better for current workers but worse for current retirees. Option B (tax increases) is better for retirees but worse for current workers. Neither is clearly \"more equitable\" without value judgments about whose consumption should be protected. Politically, benefit cuts face stronger opposition because retirees are better organized and more numerous as voters — explaining why SS reform historically favored tax increases over benefit cuts."
+      "insight": "Option A (benefit cuts) is better for current workers but worse for current retirees. Option B (tax increases) is better for retirees but worse for current workers. Neither is clearly \"more equitable\" without value judgments about whose consumption should be protected. Politically, benefit cuts face stronger opposition because retirees are better organized and more numerous as voters, which helps explain why SS reform has historically favored tax increases over benefit cuts."
     },
     {
       "id": "olg_adv_ex1",
@@ -144,13 +146,13 @@
       "hints": [
         {
           "level": 1,
-          "text": "The fiscal gap = PV(future spending) − PV(future revenue) − current debt. Kotlikoff uses 2% discount rate; CBO uses the risk-free rate (~2.5%). Small changes in discount rate have huge effects on PV calculations over 75-year horizons — a key vulnerability of the framework."
+          "text": "The fiscal gap = PV(future spending) − PV(future revenue) − current debt. Kotlikoff uses a 2% discount rate; CBO uses the risk-free rate (~2.5%). Small changes in the discount rate have large effects on PV calculations over 75-year horizons, which is a main weakness of the framework."
         }
       ],
       "checked": false,
       "check": "none",
       "answer_unit": "$B",
-      "insight": "Generational accounting provides a theoretically rigorous but assumption-sensitive framework. The multi-trillion dollar fiscal gap estimates depend heavily on discount rates: at 2% vs. 4%, the same expenditure profile can differ by factor of 10 over 75 years. Moreover, government spending is not welfare-neutral (education, defense, infrastructure build human and physical capital) — treating all spending as a \"burden\" ignores these benefits. The framework is most useful as a relative comparison tool, not an absolute measure of generational unfairness."
+      "insight": "Generational accounting is grounded in theory, but its estimates are sensitive to assumptions. Multi-trillion-dollar fiscal gap figures depend heavily on discount rates. At 2% vs. 4%, the same expenditure profile can differ by a factor of 10 over 75 years. Government spending is also not welfare-neutral, since education, defense, and infrastructure build human and physical capital. Treating all spending as a \"burden\" ignores those benefits. The framework is most useful for relative comparisons, not as an absolute measure of generational unfairness."
     }
   ]
 }

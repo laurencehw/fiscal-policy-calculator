@@ -135,9 +135,15 @@
       "limitations": [
         "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
         "This is an income surtax. Senator Warren's Ultra-Millionaire Tax Act is a tax on net worth, which this calculator does not model.",
-        "The surtax is applied to adjusted gross income above the threshold, read from IRS Statistics of Income classes; the dollar threshold is not indexed."
+        "The model applies the surtax to adjusted gross income above the threshold, using IRS Statistics of Income classes. The dollar threshold is not indexed."
       ],
-      "caption": "No out-of-sample band: the 4 pre-registered AGI-inclusive surtax rows test changes of up to 2 points; this one is 3 points, outside the range their error describes. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction."
+      "caption": "No error band: the 4 pre-registered AGI-inclusive surtax rows test changes of up to 2 points; this one is 3 points, outside the range their error describes. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction.",
+      "band_eligible": false,
+      "no_band_reason_code": "step_size_out_of_range",
+      "withheld_class": "agi_inclusive_surtax",
+      "withheld_class_label": "AGI-inclusive surtax",
+      "withheld_class_rows": 4,
+      "withheld_class_designs": 2
     },
     "error_message": null
   },
@@ -276,10 +282,152 @@
       "limitations": [
         "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
         "This is an income surtax. Senator Warren's Ultra-Millionaire Tax Act is a tax on net worth, which this calculator does not model.",
-        "The surtax is applied to adjusted gross income above the threshold, read from IRS Statistics of Income classes; the dollar threshold is not indexed."
+        "The model applies the surtax to adjusted gross income above the threshold, using IRS Statistics of Income classes. The dollar threshold is not indexed."
       ],
-      "caption": "No out-of-sample band: the 4 pre-registered AGI-inclusive surtax rows test changes of up to 2 points; this one is 3 points, outside the range their error describes. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction."
+      "caption": "No error band: the 4 pre-registered AGI-inclusive surtax rows test changes of up to 2 points; this one is 3 points, outside the range their error describes. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction.",
+      "band_eligible": false,
+      "no_band_reason_code": "step_size_out_of_range",
+      "withheld_class": "agi_inclusive_surtax",
+      "withheld_class_label": "AGI-inclusive surtax",
+      "withheld_class_rows": 4,
+      "withheld_class_designs": 2
     },
     "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "individual_income",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": 47.106627041272915,
+        "behavioral_offset": 9.970717254624581,
+        "outlays": null,
+        "conventional_deficit": -37.135909786648334,
+        "revenue_feedback": -6.534984952300112,
+        "debt_service": -1.4854363914659334,
+        "dynamic_deficit": -32.08636122581415
+      },
+      {
+        "year": 2027,
+        "static_revenue": 48.85036159284217,
+        "behavioral_offset": 10.339800869241765,
+        "outlays": null,
+        "conventional_deficit": -38.510560723600406,
+        "revenue_feedback": -7.634388843873249,
+        "debt_service": -3.02585882040995,
+        "dynamic_deficit": -33.902030700137104
+      },
+      {
+        "year": 2028,
+        "static_revenue": 50.273046640589534,
+        "behavioral_offset": 10.640930269592221,
+        "outlays": null,
+        "conventional_deficit": -39.63211637099731,
+        "revenue_feedback": -6.724611258750242,
+        "debt_service": -4.611143475249842,
+        "dynamic_deficit": -37.518648587496905
+      },
+      {
+        "year": 2029,
+        "static_revenue": 52.096417496538955,
+        "behavioral_offset": 11.02686992175763,
+        "outlays": null,
+        "conventional_deficit": -41.069547574781325,
+        "revenue_feedback": -5.318166369585805,
+        "debt_service": -6.253925378241095,
+        "dynamic_deficit": -42.005306583436614
+      },
+      {
+        "year": 2030,
+        "static_revenue": 53.944580786870866,
+        "behavioral_offset": 11.418057208254085,
+        "outlays": null,
+        "conventional_deficit": -42.52652357861678,
+        "revenue_feedback": -3.97686392476649,
+        "debt_service": -7.954986321385766,
+        "dynamic_deficit": -46.50464597523606
+      },
+      {
+        "year": 2031,
+        "static_revenue": 55.776466216244565,
+        "behavioral_offset": 11.805799078270558,
+        "outlays": null,
+        "conventional_deficit": -43.970667137974004,
+        "revenue_feedback": -2.876488837147274,
+        "debt_service": -9.713813006904726,
+        "dynamic_deficit": -50.807991307731456
+      },
+      {
+        "year": 2032,
+        "static_revenue": 57.85377170314202,
+        "behavioral_offset": 12.24548722752369,
+        "outlays": null,
+        "conventional_deficit": -45.60828447561833,
+        "revenue_feedback": -2.039541904385112,
+        "debt_service": -11.538144385929458,
+        "dynamic_deficit": -55.10688695716268
+      },
+      {
+        "year": 2033,
+        "static_revenue": 60.006957064967736,
+        "behavioral_offset": 12.701236318214276,
+        "outlays": null,
+        "conventional_deficit": -47.30572074675346,
+        "revenue_feedback": -1.4273095410725152,
+        "debt_service": -13.430373215799598,
+        "dynamic_deficit": -59.30878442148054
+      },
+      {
+        "year": 2034,
+        "static_revenue": 62.27984731199381,
+        "behavioral_offset": 13.182322471634578,
+        "outlays": null,
+        "conventional_deficit": -49.097524840359235,
+        "revenue_feedback": -0.9902788693935919,
+        "debt_service": -15.394274209413968,
+        "dynamic_deficit": -63.501520180379615
+      },
+      {
+        "year": 2035,
+        "static_revenue": 64.65541329737167,
+        "behavioral_offset": 13.685141252082463,
+        "outlays": null,
+        "conventional_deficit": -50.97027204528921,
+        "revenue_feedback": -0.683074145278726,
+        "debt_service": -17.433085091225536,
+        "dynamic_deficit": -67.72028299123602
+      }
+    ],
+    "totals": {
+      "static_revenue": 552.8434891518342,
+      "behavioral_offset": 117.01636187119584,
+      "outlays": null,
+      "conventional_deficit": -435.82712728063836,
+      "revenue_feedback": -38.20570864655312,
+      "debt_service": -90.84104029602587,
+      "dynamic_deficit": -488.46245893011115
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": {
+      "kind": "eti_rate_change",
+      "elasticity": 0.25,
+      "elasticity_param": "eti",
+      "weight": 0.846650917790284,
+      "weight_param": "eti_weight",
+      "share": 0.211662729447571
+    },
+    "parameters": [
+      "eti",
+      "eti_weight",
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
   }
 }

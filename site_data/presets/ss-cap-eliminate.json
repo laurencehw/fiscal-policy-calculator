@@ -110,19 +110,19 @@
     "dynamic_scoring_enabled": false,
     "credibility": {
       "category": "Payroll",
-      "evidence_type": "out_of_sample_class_distribution",
-      "policy_class": "payroll",
-      "class_label": "payroll",
-      "n_tier1_rows": 8,
-      "mean_abs_pct_error": 18.6,
-      "median_abs_pct_error": 16.4,
-      "max_abs_pct_error": 34.6,
-      "rows_inside_mean_band": 4,
-      "uncertainty_low": -3795.2,
-      "uncertainty_high": -2604.8,
-      "outer_low": -4307.2,
-      "outer_high": -2092.8,
-      "no_band_reason": "",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "the 8 pre-registered payroll rows are 2 distinct reform designs, and I show a range only when a class has at least 3",
       "own_row_policy_id": "ss_eliminate_cap",
       "own_row_tier": "fitted",
       "own_row_tier_label": "Calibrated reference",
@@ -136,7 +136,13 @@
         "Covered earnings come from Social Security Administration wage tables by earnings band, not from worker-level earnings records.",
         "Higher benefits for workers who pay the extra tax, and the income tax on those benefits, are simplified relative to the Social Security actuaries' method."
       ],
-      "caption": "Out-of-sample accuracy, payroll: 8 pre-registered rows miss their published scores by 18.6% on average (median 16.4%), worst 34.6% — 4 of the 8 fall inside the average. On this figure that is -$3,795.2B to -$2,604.8B typical, -$4,307.2B to -$2,092.8B at the worst row. Read off the out-of-sample tier only — not the calibrated tiers, whose agreement is by construction. It is the observed spread of this model against published scores for this class of policy, not a confidence interval."
+      "caption": "No error band: the 8 pre-registered payroll rows are 2 distinct reform designs, and I show a range only when a class has at least 3. The 44 pre-registered rows are the only tier that measures this model's accuracy, and this class has too few distinct designs to support a range.",
+      "band_eligible": false,
+      "no_band_reason_code": "too_few_designs",
+      "withheld_class": "payroll",
+      "withheld_class_label": "payroll",
+      "withheld_class_rows": 8,
+      "withheld_class_designs": 2
     },
     "error_message": null
   },
@@ -250,19 +256,19 @@
     "dynamic_scoring_enabled": true,
     "credibility": {
       "category": "Payroll",
-      "evidence_type": "out_of_sample_class_distribution",
-      "policy_class": "payroll",
-      "class_label": "payroll",
-      "n_tier1_rows": 8,
-      "mean_abs_pct_error": 18.6,
-      "median_abs_pct_error": 16.4,
-      "max_abs_pct_error": 34.6,
-      "rows_inside_mean_band": 4,
-      "uncertainty_low": -3795.2,
-      "uncertainty_high": -2604.8,
-      "outer_low": -4307.2,
-      "outer_high": -2092.8,
-      "no_band_reason": "",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "the 8 pre-registered payroll rows are 2 distinct reform designs, and I show a range only when a class has at least 3",
       "own_row_policy_id": "ss_eliminate_cap",
       "own_row_tier": "fitted",
       "own_row_tier_label": "Calibrated reference",
@@ -276,8 +282,141 @@
         "Covered earnings come from Social Security Administration wage tables by earnings band, not from worker-level earnings records.",
         "Higher benefits for workers who pay the extra tax, and the income tax on those benefits, are simplified relative to the Social Security actuaries' method."
       ],
-      "caption": "Out-of-sample accuracy, payroll: 8 pre-registered rows miss their published scores by 18.6% on average (median 16.4%), worst 34.6% — 4 of the 8 fall inside the average. On this figure that is -$3,795.2B to -$2,604.8B typical, -$4,307.2B to -$2,092.8B at the worst row. Read off the out-of-sample tier only — not the calibrated tiers, whose agreement is by construction. It is the observed spread of this model against published scores for this class of policy, not a confidence interval."
+      "caption": "No error band: the 8 pre-registered payroll rows are 2 distinct reform designs, and I show a range only when a class has at least 3. The 44 pre-registered rows are the only tier that measures this model's accuracy, and this class has too few distinct designs to support a range.",
+      "band_eligible": false,
+      "no_band_reason_code": "too_few_designs",
+      "withheld_class": "payroll",
+      "withheld_class_label": "payroll",
+      "withheld_class_rows": 8,
+      "withheld_class_designs": 2
     },
     "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "other",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": 320.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -320.0,
+        "revenue_feedback": -58.688,
+        "debt_service": -12.8,
+        "dynamic_deficit": -274.112
+      },
+      {
+        "year": 2027,
+        "static_revenue": 320.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -320.0,
+        "revenue_feedback": -69.81520000000002,
+        "debt_service": -25.6,
+        "dynamic_deficit": -275.7848
+      },
+      {
+        "year": 2028,
+        "static_revenue": 320.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -320.0,
+        "revenue_feedback": -62.592530000000004,
+        "debt_service": -38.4,
+        "dynamic_deficit": -295.80746999999997
+      },
+      {
+        "year": 2029,
+        "static_revenue": 320.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -320.0,
+        "revenue_feedback": -50.125928125,
+        "debt_service": -51.2,
+        "dynamic_deficit": -321.074071875
+      },
+      {
+        "year": 2030,
+        "static_revenue": 320.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -320.0,
+        "revenue_feedback": -37.81587966406251,
+        "debt_service": -64.0,
+        "dynamic_deficit": -346.1841203359375
+      },
+      {
+        "year": 2031,
+        "static_revenue": 320.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -320.0,
+        "revenue_feedback": -27.51780780150391,
+        "debt_service": -76.8,
+        "dynamic_deficit": -369.2821921984961
+      },
+      {
+        "year": 2032,
+        "static_revenue": 320.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -320.0,
+        "revenue_feedback": -19.55740635230396,
+        "debt_service": -89.60000000000001,
+        "dynamic_deficit": -390.04259364769604
+      },
+      {
+        "year": 2033,
+        "static_revenue": 320.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -320.0,
+        "revenue_feedback": -13.676205687807697,
+        "debt_service": -102.4,
+        "dynamic_deficit": -408.72379431219235
+      },
+      {
+        "year": 2034,
+        "static_revenue": 320.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -320.0,
+        "revenue_feedback": -9.453657401638392,
+        "debt_service": -115.2,
+        "dynamic_deficit": -425.7463425983616
+      },
+      {
+        "year": 2035,
+        "static_revenue": 320.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -320.0,
+        "revenue_feedback": -6.479741475167853,
+        "debt_service": -128.0,
+        "dynamic_deficit": -441.5202585248322
+      }
+    ],
+    "totals": {
+      "static_revenue": 3200.0,
+      "behavioral_offset": 0.0,
+      "outlays": null,
+      "conventional_deficit": -3200.0,
+      "revenue_feedback": -355.72235650748433,
+      "debt_service": -704.0,
+      "dynamic_deficit": -3548.277643492516
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": null,
+    "parameters": [
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
   }
 }

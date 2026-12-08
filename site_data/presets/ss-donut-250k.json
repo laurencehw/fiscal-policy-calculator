@@ -2,7 +2,7 @@
   "id": "ss-donut-250k",
   "conventional": {
     "policy_name": "💰 SS Donut Hole $250K (-$1.43T)",
-    "policy_description": "Apply the Social Security payroll tax to wages above \\$250K (a donut hole). Published estimate: \\$1,427B over FY2025-2034 (CBO, Options for Reducing the Deficit: 2025 to 2034, Option 62 alternative 2). This calculator prices it from Social Security wage statistics against each year's taxable maximum; on CBO's own window and baseline it comes out about 17% higher.",
+    "policy_description": "Apply the Social Security payroll tax to wages above \\$250K (a donut hole). Published estimate: \\$1,427B over FY2025-2034 (CBO, Options for Reducing the Deficit: 2025 to 2034, Option 62 alternative 2). This calculator prices it from Social Security wage statistics against each year's taxable maximum. On CBO's own window and baseline, it comes out about 17% higher.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -1794.6781665523724,
@@ -110,19 +110,19 @@
     "dynamic_scoring_enabled": false,
     "credibility": {
       "category": "Payroll",
-      "evidence_type": "out_of_sample_class_distribution",
-      "policy_class": "payroll",
-      "class_label": "payroll",
-      "n_tier1_rows": 8,
-      "mean_abs_pct_error": 18.6,
-      "median_abs_pct_error": 16.4,
-      "max_abs_pct_error": 34.6,
-      "rows_inside_mean_band": 4,
-      "uncertainty_low": -2128.488305531114,
-      "uncertainty_high": -1460.868027573631,
-      "outer_low": -2415.636812179493,
-      "outer_high": -1173.7195209252516,
-      "no_band_reason": "",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "the 8 pre-registered payroll rows are 2 distinct reform designs, and I show a range only when a class has at least 3",
       "own_row_policy_id": "ss_donut_250k",
       "own_row_tier": "reconstruction",
       "own_row_tier_label": "Unfitted reconstruction",
@@ -135,15 +135,21 @@
       "limitations": [
         "Covered earnings come from Social Security Administration wage tables by earnings band, not from worker-level earnings records.",
         "Self-employment earnings above $250,000 are missing from the wage base, and the base grows about 7% a year where CBO's path grows about 6%.",
-        "CBO applies an income-and-payroll offset whose size it does not print; the calculator's offset uses the economy-wide marginal rate, which is below top earners' own."
+        "CBO applies an income-and-payroll offset whose size it does not print. The calculator's offset uses the economy-wide marginal rate, which is below the marginal rate for top earners."
       ],
-      "caption": "Out-of-sample accuracy, payroll: 8 pre-registered rows miss their published scores by 18.6% on average (median 16.4%), worst 34.6% — 4 of the 8 fall inside the average. On this figure that is -$2,128.5B to -$1,460.9B typical, -$2,415.6B to -$1,173.7B at the worst row. Read off the out-of-sample tier only — not the calibrated tiers, whose agreement is by construction. It is the observed spread of this model against published scores for this class of policy, not a confidence interval."
+      "caption": "No error band: the 8 pre-registered payroll rows are 2 distinct reform designs, and I show a range only when a class has at least 3. The 44 pre-registered rows are the only tier that measures this model's accuracy, and this class has too few distinct designs to support a range.",
+      "band_eligible": false,
+      "no_band_reason_code": "too_few_designs",
+      "withheld_class": "payroll",
+      "withheld_class_label": "payroll",
+      "withheld_class_rows": 8,
+      "withheld_class_designs": 2
     },
     "error_message": null
   },
   "dynamic": {
     "policy_name": "💰 SS Donut Hole $250K (-$1.43T)",
-    "policy_description": "Apply the Social Security payroll tax to wages above \\$250K (a donut hole). Published estimate: \\$1,427B over FY2025-2034 (CBO, Options for Reducing the Deficit: 2025 to 2034, Option 62 alternative 2). This calculator prices it from Social Security wage statistics against each year's taxable maximum; on CBO's own window and baseline it comes out about 17% higher.",
+    "policy_description": "Apply the Social Security payroll tax to wages above \\$250K (a donut hole). Published estimate: \\$1,427B over FY2025-2034 (CBO, Options for Reducing the Deficit: 2025 to 2034, Option 62 alternative 2). This calculator prices it from Social Security wage statistics against each year's taxable maximum. On CBO's own window and baseline, it comes out about 17% higher.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -1794.6781665523724,
@@ -251,19 +257,19 @@
     "dynamic_scoring_enabled": true,
     "credibility": {
       "category": "Payroll",
-      "evidence_type": "out_of_sample_class_distribution",
-      "policy_class": "payroll",
-      "class_label": "payroll",
-      "n_tier1_rows": 8,
-      "mean_abs_pct_error": 18.6,
-      "median_abs_pct_error": 16.4,
-      "max_abs_pct_error": 34.6,
-      "rows_inside_mean_band": 4,
-      "uncertainty_low": -2128.488305531114,
-      "uncertainty_high": -1460.868027573631,
-      "outer_low": -2415.636812179493,
-      "outer_high": -1173.7195209252516,
-      "no_band_reason": "",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "the 8 pre-registered payroll rows are 2 distinct reform designs, and I show a range only when a class has at least 3",
       "own_row_policy_id": "ss_donut_250k",
       "own_row_tier": "reconstruction",
       "own_row_tier_label": "Unfitted reconstruction",
@@ -276,10 +282,143 @@
       "limitations": [
         "Covered earnings come from Social Security Administration wage tables by earnings band, not from worker-level earnings records.",
         "Self-employment earnings above $250,000 are missing from the wage base, and the base grows about 7% a year where CBO's path grows about 6%.",
-        "CBO applies an income-and-payroll offset whose size it does not print; the calculator's offset uses the economy-wide marginal rate, which is below top earners' own."
+        "CBO applies an income-and-payroll offset whose size it does not print. The calculator's offset uses the economy-wide marginal rate, which is below the marginal rate for top earners."
       ],
-      "caption": "Out-of-sample accuracy, payroll: 8 pre-registered rows miss their published scores by 18.6% on average (median 16.4%), worst 34.6% — 4 of the 8 fall inside the average. On this figure that is -$2,128.5B to -$1,460.9B typical, -$2,415.6B to -$1,173.7B at the worst row. Read off the out-of-sample tier only — not the calibrated tiers, whose agreement is by construction. It is the observed spread of this model against published scores for this class of policy, not a confidence interval."
+      "caption": "No error band: the 8 pre-registered payroll rows are 2 distinct reform designs, and I show a range only when a class has at least 3. The 44 pre-registered rows are the only tier that measures this model's accuracy, and this class has too few distinct designs to support a range.",
+      "band_eligible": false,
+      "no_band_reason_code": "too_few_designs",
+      "withheld_class": "payroll",
+      "withheld_class_label": "payroll",
+      "withheld_class_rows": 8,
+      "withheld_class_designs": 2
     },
     "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "other",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": 142.79948878572145,
+        "behavioral_offset": 44.5886229838894,
+        "outlays": null,
+        "conventional_deficit": -98.21086580183206,
+        "revenue_feedback": -17.44009258706118,
+        "debt_service": -3.9284346320732824,
+        "dynamic_deficit": -84.69920784684416
+      },
+      {
+        "year": 2027,
+        "static_revenue": 205.03390114674357,
+        "behavioral_offset": 64.02109275661725,
+        "outlays": null,
+        "conventional_deficit": -141.01280839012634,
+        "revenue_feedback": -25.29505547085388,
+        "debt_service": -9.568946967678336,
+        "dynamic_deficit": -125.2866998869508
+      },
+      {
+        "year": 2028,
+        "static_revenue": 220.0226994973396,
+        "behavioral_offset": 68.70129073435047,
+        "outlays": null,
+        "conventional_deficit": -151.32140876298914,
+        "revenue_feedback": -24.445301586980527,
+        "debt_service": -15.621803318197902,
+        "dynamic_deficit": -142.4979104942065
+      },
+      {
+        "year": 2029,
+        "static_revenue": 235.88193555297343,
+        "behavioral_offset": 73.65327973172192,
+        "outlays": null,
+        "conventional_deficit": -162.2286558212515,
+        "revenue_feedback": -20.634102006859,
+        "debt_service": -22.110949551047963,
+        "dynamic_deficit": -163.70550336544045
+      },
+      {
+        "year": 2030,
+        "static_revenue": 252.58641869908496,
+        "behavioral_offset": 78.86919407060559,
+        "outlays": null,
+        "conventional_deficit": -173.71722462847936,
+        "revenue_feedback": -16.319218738387136,
+        "debt_service": -29.059638536187137,
+        "dynamic_deficit": -186.4576444262794
+      },
+      {
+        "year": 2031,
+        "static_revenue": 270.6975871853218,
+        "behavioral_offset": 84.52434081025739,
+        "outlays": null,
+        "conventional_deficit": -186.17324637506442,
+        "revenue_feedback": -12.453736675374575,
+        "debt_service": -36.50656839118971,
+        "dynamic_deficit": -210.22607809087955
+      },
+      {
+        "year": 2032,
+        "static_revenue": 289.375198626665,
+        "behavioral_offset": 90.35635731031157,
+        "outlays": null,
+        "conventional_deficit": -199.01884131635342,
+        "revenue_feedback": -9.295336872306638,
+        "debt_service": -44.46732204384385,
+        "dynamic_deficit": -234.1908264878906
+      },
+      {
+        "year": 2033,
+        "static_revenue": 309.59876261391344,
+        "behavioral_offset": 96.67109189154732,
+        "outlays": null,
+        "conventional_deficit": -212.92767072236612,
+        "revenue_feedback": -6.845155099342109,
+        "debt_service": -52.9844288727385,
+        "dynamic_deficit": -259.06694449576247
+      },
+      {
+        "year": 2034,
+        "static_revenue": 330.74063265811253,
+        "behavioral_offset": 103.27256421187008,
+        "outlays": null,
+        "conventional_deficit": -227.46806844624246,
+        "revenue_feedback": -4.995730973898391,
+        "debt_service": -62.083151610588196,
+        "dynamic_deficit": -284.55548908293224
+      },
+      {
+        "year": 2035,
+        "static_revenue": 352.7416913675917,
+        "behavioral_offset": 110.14231507992412,
+        "outlays": null,
+        "conventional_deficit": -242.5993762876676,
+        "revenue_feedback": -3.6233440811903463,
+        "debt_service": -71.7871266620949,
+        "dynamic_deficit": -310.7631588685722
+      }
+    ],
+    "totals": {
+      "static_revenue": 2609.4783161334676,
+      "behavioral_offset": 814.8001495810951,
+      "outlays": null,
+      "conventional_deficit": -1794.6781665523724,
+      "revenue_feedback": -141.3470740922538,
+      "debt_service": -348.11837058563975,
+      "dynamic_deficit": -2001.4494630457584
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": null,
+    "parameters": [
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
   }
 }

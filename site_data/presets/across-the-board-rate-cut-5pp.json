@@ -135,9 +135,15 @@
       "limitations": [
         "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
         "A rate cut tests the model in the direction CBO's Options volumes never do. The sealed tax-cut checks on the Methods page show the model understating Tax Foundation's estimate of a top-rate cut by about 63%, so read cuts with more caution than rises.",
-        "People's response to the rate change is a single elasticity of taxable income (0.25), weighted by how far up the income distribution the change reaches. Shifting income between the individual and corporate taxes, and responses that take several years to appear, are not modeled."
+        "People's response to the rate change is a single elasticity of taxable income (0.25), weighted by how far up the income distribution the change reaches. The model leaves out income shifting between individual and corporate taxes, as well as responses that take several years to appear."
       ],
-      "caption": "No out-of-sample band: the 11 pre-registered ordinary rate change rows are all rate increases; no row tests a rate cut, so the class's error does not carry over to this one. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction."
+      "caption": "No error band: the 11 pre-registered ordinary rate change rows are all rate increases; no row tests a rate cut, so the class's error does not carry over to this one. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction.",
+      "band_eligible": false,
+      "no_band_reason_code": "untested_sign",
+      "withheld_class": "ordinary_rate_change",
+      "withheld_class_label": "ordinary rate change",
+      "withheld_class_rows": 11,
+      "withheld_class_designs": 0
     },
     "error_message": null
   },
@@ -276,10 +282,152 @@
       "limitations": [
         "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
         "A rate cut tests the model in the direction CBO's Options volumes never do. The sealed tax-cut checks on the Methods page show the model understating Tax Foundation's estimate of a top-rate cut by about 63%, so read cuts with more caution than rises.",
-        "People's response to the rate change is a single elasticity of taxable income (0.25), weighted by how far up the income distribution the change reaches. Shifting income between the individual and corporate taxes, and responses that take several years to appear, are not modeled."
+        "People's response to the rate change is a single elasticity of taxable income (0.25), weighted by how far up the income distribution the change reaches. The model leaves out income shifting between individual and corporate taxes, as well as responses that take several years to appear."
       ],
-      "caption": "No out-of-sample band: the 11 pre-registered ordinary rate change rows are all rate increases; no row tests a rate cut, so the class's error does not carry over to this one. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction."
+      "caption": "No error band: the 11 pre-registered ordinary rate change rows are all rate increases; no row tests a rate cut, so the class's error does not carry over to this one. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction.",
+      "band_eligible": false,
+      "no_band_reason_code": "untested_sign",
+      "withheld_class": "ordinary_rate_change",
+      "withheld_class_label": "ordinary rate change",
+      "withheld_class_rows": 11,
+      "withheld_class_designs": 0
     },
     "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "individual_income",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": -626.355334393258,
+        "behavioral_offset": -54.01540444142316,
+        "outlays": null,
+        "conventional_deficit": 572.3399299518348,
+        "revenue_feedback": 91.56069661186773,
+        "debt_service": 22.893597198073394,
+        "dynamic_deficit": 503.6728305380405
+      },
+      {
+        "year": 2027,
+        "static_revenue": -649.0009455339542,
+        "behavioral_offset": -55.968308452008166,
+        "outlays": null,
+        "conventional_deficit": 593.0326370819461,
+        "revenue_feedback": 95.95787320988995,
+        "debt_service": 46.61490268135123,
+        "dynamic_deficit": 543.6896665534074
+      },
+      {
+        "year": 2028,
+        "static_revenue": -666.4036132377565,
+        "behavioral_offset": -57.46907340564451,
+        "outlays": null,
+        "conventional_deficit": 608.934539832112,
+        "revenue_feedback": 74.64185315464529,
+        "debt_service": 70.97228427463571,
+        "dynamic_deficit": 605.2649709521024
+      },
+      {
+        "year": 2029,
+        "static_revenue": -707.7361142305391,
+        "behavioral_offset": -61.033490654303144,
+        "outlays": null,
+        "conventional_deficit": 646.702623576236,
+        "revenue_feedback": 51.371254757179834,
+        "debt_service": 96.84038921768516,
+        "dynamic_deficit": 692.1717580367413
+      },
+      {
+        "year": 2030,
+        "static_revenue": -739.86598316508,
+        "behavioral_offset": -63.804294653011496,
+        "outlays": null,
+        "conventional_deficit": 676.0616885120685,
+        "revenue_feedback": 32.36371870416575,
+        "debt_service": 123.88285675816789,
+        "dynamic_deficit": 767.5808265660706
+      },
+      {
+        "year": 2031,
+        "static_revenue": -764.9476459263251,
+        "behavioral_offset": -65.96727800083339,
+        "outlays": null,
+        "conventional_deficit": 698.9803679254917,
+        "revenue_feedback": 18.799211751941,
+        "debt_service": 151.84207147518757,
+        "dynamic_deficit": 832.0232276487383
+      },
+      {
+        "year": 2032,
+        "static_revenue": -794.4971547837599,
+        "behavioral_offset": -68.51555784190141,
+        "outlays": null,
+        "conventional_deficit": 725.9815969418585,
+        "revenue_feedback": 9.92926818159018,
+        "debt_service": 180.8813353528619,
+        "dynamic_deficit": 896.9336641131302
+      },
+      {
+        "year": 2033,
+        "static_revenue": -825.4715447634356,
+        "behavioral_offset": -71.18671606505163,
+        "outlays": null,
+        "conventional_deficit": 754.284828698384,
+        "revenue_feedback": 4.487596719771603,
+        "debt_service": 211.05272850079723,
+        "dynamic_deficit": 960.8499604794096
+      },
+      {
+        "year": 2034,
+        "static_revenue": -858.2631132600516,
+        "behavioral_offset": -74.01458347090541,
+        "outlays": null,
+        "conventional_deficit": 784.2485297891461,
+        "revenue_feedback": 1.3512826840551175,
+        "debt_service": 242.4226696923631,
+        "dynamic_deficit": 1025.319916797454
+      },
+      {
+        "year": 2035,
+        "static_revenue": -893.1913878646502,
+        "behavioral_offset": -77.02671536411594,
+        "outlays": null,
+        "conventional_deficit": 816.1646725005343,
+        "revenue_feedback": -0.3215264062564795,
+        "debt_service": 275.0692565923845,
+        "dynamic_deficit": 1091.5554554991752
+      }
+    ],
+    "totals": {
+      "static_revenue": -7525.73283715881,
+      "behavioral_offset": -649.0014223491983,
+      "outlays": null,
+      "conventional_deficit": 6876.731414809612,
+      "revenue_feedback": 380.14122936884996,
+      "debt_service": 1422.4720917435077,
+      "dynamic_deficit": 7919.062277184269
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": {
+      "kind": "eti_rate_change",
+      "elasticity": 0.25,
+      "elasticity_param": "eti",
+      "weight": 0.34495055107176287,
+      "weight_param": "eti_weight",
+      "share": 0.08623763776794072
+    },
+    "parameters": [
+      "eti",
+      "eti_weight",
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
   }
 }

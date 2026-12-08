@@ -2,7 +2,7 @@
   "id": "corporate-15pct",
   "conventional": {
     "policy_name": "🏢 Trump Corporate 15%",
-    "policy_description": "Lower corporate rate from 21% to 15%, with bonus depreciation extended. Published estimates of the rate change alone run \\$595B (PWBM) to \\$673B (Tax Foundation) over ten years.",
+    "policy_description": "Lower corporate rate from 21% to 15%, with bonus depreciation extended. Published estimates of the rate change alone run from \\$595B (Penn Wharton Budget Model) to \\$673B (Tax Foundation) over ten years.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": 1230.2222113432222,
@@ -134,15 +134,21 @@
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The published target is a range: Penn Wharton's +$595B and Tax Foundation's +$673.1B for a cut from 21% to 15%. This preset also extends bonus depreciation, which neither published figure includes.",
-        "Corporate rate changes are priced on CBO's corporate receipts path, converted to a taxable-profit base, with a credit factor calibrated to Tax Foundation and Penn Wharton estimates of other rate changes. Profit shifting abroad, pass-through spillovers and the corporate minimum tax are simplified or left out."
+        "The model prices corporate rate changes on CBO's corporate receipts path, converted to a taxable-profit base. It applies a credit factor calibrated to Tax Foundation and Penn Wharton estimates of other rate changes. Profit shifting abroad, pass-through spillovers and the corporate minimum tax are simplified or left out."
       ],
-      "caption": "No out-of-sample band: the 4 pre-registered corporate rows are all rate increases; no row tests a rate cut, so the class's error does not carry over to this one. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction."
+      "caption": "No error band: the 4 pre-registered corporate rows are all rate increases; no row tests a rate cut, so the class's error does not carry over to this one. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction.",
+      "band_eligible": false,
+      "no_band_reason_code": "untested_sign",
+      "withheld_class": "corporate",
+      "withheld_class_label": "corporate",
+      "withheld_class_rows": 4,
+      "withheld_class_designs": 0
     },
     "error_message": null
   },
   "dynamic": {
     "policy_name": "🏢 Trump Corporate 15%",
-    "policy_description": "Lower corporate rate from 21% to 15%, with bonus depreciation extended. Published estimates of the rate change alone run \\$595B (PWBM) to \\$673B (Tax Foundation) over ten years.",
+    "policy_description": "Lower corporate rate from 21% to 15%, with bonus depreciation extended. Published estimates of the rate change alone run from \\$595B (Penn Wharton Budget Model) to \\$673B (Tax Foundation) over ten years.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": 1230.2222113432222,
@@ -274,10 +280,151 @@
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The published target is a range: Penn Wharton's +$595B and Tax Foundation's +$673.1B for a cut from 21% to 15%. This preset also extends bonus depreciation, which neither published figure includes.",
-        "Corporate rate changes are priced on CBO's corporate receipts path, converted to a taxable-profit base, with a credit factor calibrated to Tax Foundation and Penn Wharton estimates of other rate changes. Profit shifting abroad, pass-through spillovers and the corporate minimum tax are simplified or left out."
+        "The model prices corporate rate changes on CBO's corporate receipts path, converted to a taxable-profit base. It applies a credit factor calibrated to Tax Foundation and Penn Wharton estimates of other rate changes. Profit shifting abroad, pass-through spillovers and the corporate minimum tax are simplified or left out."
       ],
-      "caption": "No out-of-sample band: the 4 pre-registered corporate rows are all rate increases; no row tests a rate cut, so the class's error does not carry over to this one. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction."
+      "caption": "No error band: the 4 pre-registered corporate rows are all rate increases; no row tests a rate cut, so the class's error does not carry over to this one. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction.",
+      "band_eligible": false,
+      "no_band_reason_code": "untested_sign",
+      "withheld_class": "corporate",
+      "withheld_class_label": "corporate",
+      "withheld_class_rows": 4,
+      "withheld_class_designs": 0
     },
     "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "corporate",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": -99.46469766568221,
+        "behavioral_offset": -11.935763719881864,
+        "outlays": null,
+        "conventional_deficit": 87.52893394580035,
+        "revenue_feedback": 16.997827266404602,
+        "debt_service": 3.501157357832014,
+        "dynamic_deficit": 74.03226403722776
+      },
+      {
+        "year": 2027,
+        "static_revenue": -132.6837423770572,
+        "behavioral_offset": -15.922049085246865,
+        "outlays": null,
+        "conventional_deficit": 116.76169329181033,
+        "revenue_feedback": 24.14963804840274,
+        "debt_service": 8.171625089504428,
+        "dynamic_deficit": 100.78368033291203
+      },
+      {
+        "year": 2028,
+        "static_revenue": -134.30224536854524,
+        "behavioral_offset": -16.116269444225427,
+        "outlays": null,
+        "conventional_deficit": 118.18597592431982,
+        "revenue_feedback": 24.220122664632353,
+        "debt_service": 12.899064126477219,
+        "dynamic_deficit": 106.86491738616468
+      },
+      {
+        "year": 2029,
+        "static_revenue": -137.4351095172537,
+        "behavioral_offset": -16.492213142070444,
+        "outlays": null,
+        "conventional_deficit": 120.94289637518325,
+        "revenue_feedback": 23.030424832273766,
+        "debt_service": 17.73677998148455,
+        "dynamic_deficit": 115.64925152439403
+      },
+      {
+        "year": 2030,
+        "static_revenue": -140.79148366013246,
+        "behavioral_offset": -16.894978039215896,
+        "outlays": null,
+        "conventional_deficit": 123.89650562091656,
+        "revenue_feedback": 22.114823597723095,
+        "debt_service": 22.69264020632121,
+        "dynamic_deficit": 124.47432222951468
+      },
+      {
+        "year": 2031,
+        "static_revenue": -143.933958822594,
+        "behavioral_offset": -17.27207505871128,
+        "outlays": null,
+        "conventional_deficit": 126.66188376388273,
+        "revenue_feedback": 22.0355943473494,
+        "debt_service": 27.759115556876523,
+        "dynamic_deficit": 132.38540497340983
+      },
+      {
+        "year": 2032,
+        "static_revenue": -145.9320374493433,
+        "behavioral_offset": -17.5118444939212,
+        "outlays": null,
+        "conventional_deficit": 128.42019295542212,
+        "revenue_feedback": 22.815996132813794,
+        "debt_service": 32.89592327509341,
+        "dynamic_deficit": 138.50012009770174
+      },
+      {
+        "year": 2033,
+        "static_revenue": -149.40650758330432,
+        "behavioral_offset": -17.92878090999652,
+        "outlays": null,
+        "conventional_deficit": 131.4777266733078,
+        "revenue_feedback": 24.37939081096199,
+        "debt_service": 38.15503234202573,
+        "dynamic_deficit": 145.25336820437155
+      },
+      {
+        "year": 2034,
+        "static_revenue": -154.3570998050678,
+        "behavioral_offset": -18.522851976608138,
+        "outlays": null,
+        "conventional_deficit": 135.83424782845967,
+        "revenue_feedback": 26.559526122169974,
+        "debt_service": 43.58840225516411,
+        "dynamic_deficit": 152.86312396145382
+      },
+      {
+        "year": 2035,
+        "static_revenue": -159.67290336831758,
+        "behavioral_offset": -19.16074840419811,
+        "outlays": null,
+        "conventional_deficit": 140.51215496411947,
+        "revenue_feedback": 29.206134291845657,
+        "debt_service": 49.20888845372889,
+        "dynamic_deficit": 160.5149091260027
+      }
+    ],
+    "totals": {
+      "static_revenue": -1397.979785617298,
+      "behavioral_offset": -167.75757427407575,
+      "outlays": null,
+      "conventional_deficit": 1230.2222113432222,
+      "revenue_feedback": 235.50947811457738,
+      "debt_service": 256.6086286445081,
+      "dynamic_deficit": 1251.321361873153
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": null,
+    "parameters": [
+      "corporate_base_per_receipt_dollar",
+      "corporate_credit_factor",
+      "corp_profit_shifting_semi_elasticity",
+      "corp_estimated_payment_same_fy",
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output",
+      "capital_share",
+      "corp_depreciation",
+      "corp_capital_output_ratio",
+      "c_corp_capital_share"
+    ]
   }
 }

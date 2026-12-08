@@ -133,10 +133,16 @@
       "own_row_window": "FY2022-2031",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "Eligibility is computed on tax units built from the Census CPS survey, which carries no self-employment earnings and groups some young adults with their parents, so the eligible population is approximate.",
+        "The model computes eligibility on tax units built from the Census CPS survey. That survey carries no self-employment earnings and groups some young adults with their parents, so the eligible population is approximate.",
         "The published figure is a rounded $1.6 trillion attributed to CBO and JCT in 2021, without a table behind it."
       ],
-      "caption": "No out-of-sample band: no pre-registered row scores a refundable credit. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
+      "caption": "No error band: no pre-registered row scores a refundable credit. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0
     },
     "error_message": null
   },
@@ -273,11 +279,144 @@
       "own_row_window": "FY2022-2031",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "Eligibility is computed on tax units built from the Census CPS survey, which carries no self-employment earnings and groups some young adults with their parents, so the eligible population is approximate.",
+        "The model computes eligibility on tax units built from the Census CPS survey. That survey carries no self-employment earnings and groups some young adults with their parents, so the eligible population is approximate.",
         "The published figure is a rounded $1.6 trillion attributed to CBO and JCT in 2021, without a table behind it."
       ],
-      "caption": "No out-of-sample band: no pre-registered row scores a refundable credit. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
+      "caption": "No error band: no pre-registered row scores a refundable credit. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0
     },
     "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "other",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": -160.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 160.0,
+        "revenue_feedback": 27.328,
+        "debt_service": 6.4,
+        "dynamic_deficit": 139.072
+      },
+      {
+        "year": 2027,
+        "static_revenue": -160.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 160.0,
+        "revenue_feedback": 30.321199999999997,
+        "debt_service": 12.8,
+        "dynamic_deficit": 142.4788
+      },
+      {
+        "year": 2028,
+        "static_revenue": -160.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 160.0,
+        "revenue_feedback": 25.387180000000004,
+        "debt_service": 19.2,
+        "dynamic_deficit": 153.81282
+      },
+      {
+        "year": 2029,
+        "static_revenue": -160.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 160.0,
+        "revenue_feedback": 19.0074828125,
+        "debt_service": 25.6,
+        "dynamic_deficit": 166.5925171875
+      },
+      {
+        "year": 2030,
+        "static_revenue": -160.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 160.0,
+        "revenue_feedback": 13.418537945312503,
+        "debt_service": 32.0,
+        "dynamic_deficit": 178.5814620546875
+      },
+      {
+        "year": 2031,
+        "static_revenue": -160.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 160.0,
+        "revenue_feedback": 9.144116257021485,
+        "debt_service": 38.4,
+        "dynamic_deficit": 189.2558837429785
+      },
+      {
+        "year": 2032,
+        "static_revenue": -160.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 160.0,
+        "revenue_feedback": 6.089731319280274,
+        "debt_service": 44.800000000000004,
+        "dynamic_deficit": 198.71026868071974
+      },
+      {
+        "year": 2033,
+        "static_revenue": -160.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 160.0,
+        "revenue_feedback": 3.9921872094467563,
+        "debt_service": 51.2,
+        "dynamic_deficit": 207.20781279055325
+      },
+      {
+        "year": 2034,
+        "static_revenue": -160.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 160.0,
+        "revenue_feedback": 2.587872696537884,
+        "debt_service": 57.6,
+        "dynamic_deficit": 215.0121273034621
+      },
+      {
+        "year": 2035,
+        "static_revenue": -160.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 160.0,
+        "revenue_feedback": 1.6637174057863406,
+        "debt_service": 64.0,
+        "dynamic_deficit": 222.33628259421366
+      }
+    ],
+    "totals": {
+      "static_revenue": -1600.0,
+      "behavioral_offset": 0.0,
+      "outlays": null,
+      "conventional_deficit": 1600.0,
+      "revenue_feedback": 138.94002564588524,
+      "debt_service": 352.0,
+      "dynamic_deficit": 1813.0599743541147
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": null,
+    "parameters": [
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
   }
 }

@@ -110,19 +110,19 @@
     "dynamic_scoring_enabled": false,
     "credibility": {
       "category": "Expenditures",
-      "evidence_type": "out_of_sample_class_distribution",
-      "policy_class": "tax_expenditure",
-      "class_label": "tax expenditure",
-      "n_tier1_rows": 2,
-      "mean_abs_pct_error": 7.1,
-      "median_abs_pct_error": 7.1,
-      "max_abs_pct_error": 12.8,
-      "rows_inside_mean_band": 1,
-      "uncertainty_low": -187.35636387934457,
-      "uncertainty_high": -162.5154640932877,
-      "outer_low": -197.32771097656462,
-      "outer_high": -152.54411699606766,
-      "no_band_reason": "",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "the 2 pre-registered tax expenditure rows are 1 distinct reform design, and I show a range only when a class has at least 3",
       "own_row_policy_id": "cap_charitable",
       "own_row_tier": "reconstruction",
       "own_row_tier_label": "Unfitted reconstruction",
@@ -133,10 +133,16 @@
       "own_row_window": "FY2017-2026",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "The reference figure is a secondhand number. Treasury's published 28% limit applies to all itemised deductions, not charitable gifts alone, so it is not a score of this policy.",
+        "The reference figure is a secondhand number. Treasury's published 28% limit applies to all itemized deductions, not charitable gifts alone, so it is not a score of this policy.",
         "Giving responds to the cap through one price elasticity (0.5, from CRS)."
       ],
-      "caption": "Out-of-sample accuracy, tax expenditure: 2 pre-registered rows miss their published scores by 7.1% on average (median 7.1%), worst 12.8% — 1 of the 2 falls inside the average. On this figure that is -$187.4B to -$162.5B typical, -$197.3B to -$152.5B at the worst row. Read off the out-of-sample tier only — not the calibrated tiers, whose agreement is by construction. It is the observed spread of this model against published scores for this class of policy, not a confidence interval."
+      "caption": "No error band: the 2 pre-registered tax expenditure rows are 1 distinct reform design, and I show a range only when a class has at least 3. The 44 pre-registered rows are the only tier that measures this model's accuracy, and this class has too few distinct designs to support a range.",
+      "band_eligible": false,
+      "no_band_reason_code": "too_few_designs",
+      "withheld_class": "tax_expenditure",
+      "withheld_class_label": "tax expenditure",
+      "withheld_class_rows": 2,
+      "withheld_class_designs": 1
     },
     "error_message": null
   },
@@ -250,19 +256,19 @@
     "dynamic_scoring_enabled": true,
     "credibility": {
       "category": "Expenditures",
-      "evidence_type": "out_of_sample_class_distribution",
-      "policy_class": "tax_expenditure",
-      "class_label": "tax expenditure",
-      "n_tier1_rows": 2,
-      "mean_abs_pct_error": 7.1,
-      "median_abs_pct_error": 7.1,
-      "max_abs_pct_error": 12.8,
-      "rows_inside_mean_band": 1,
-      "uncertainty_low": -187.35636387934457,
-      "uncertainty_high": -162.5154640932877,
-      "outer_low": -197.32771097656462,
-      "outer_high": -152.54411699606766,
-      "no_band_reason": "",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "the 2 pre-registered tax expenditure rows are 1 distinct reform design, and I show a range only when a class has at least 3",
       "own_row_policy_id": "cap_charitable",
       "own_row_tier": "reconstruction",
       "own_row_tier_label": "Unfitted reconstruction",
@@ -273,11 +279,144 @@
       "own_row_window": "FY2017-2026",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "The reference figure is a secondhand number. Treasury's published 28% limit applies to all itemised deductions, not charitable gifts alone, so it is not a score of this policy.",
+        "The reference figure is a secondhand number. Treasury's published 28% limit applies to all itemized deductions, not charitable gifts alone, so it is not a score of this policy.",
         "Giving responds to the cap through one price elasticity (0.5, from CRS)."
       ],
-      "caption": "Out-of-sample accuracy, tax expenditure: 2 pre-registered rows miss their published scores by 7.1% on average (median 7.1%), worst 12.8% — 1 of the 2 falls inside the average. On this figure that is -$187.4B to -$162.5B typical, -$197.3B to -$152.5B at the worst row. Read off the out-of-sample tier only — not the calibrated tiers, whose agreement is by construction. It is the observed spread of this model against published scores for this class of policy, not a confidence interval."
+      "caption": "No error band: the 2 pre-registered tax expenditure rows are 1 distinct reform design, and I show a range only when a class has at least 3. The 44 pre-registered rows are the only tier that measures this model's accuracy, and this class has too few distinct designs to support a range.",
+      "band_eligible": false,
+      "no_band_reason_code": "too_few_designs",
+      "withheld_class": "tax_expenditure",
+      "withheld_class_label": "tax expenditure",
+      "withheld_class_rows": 2,
+      "withheld_class_designs": 1
     },
     "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "other",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": 12.5,
+        "behavioral_offset": -2.7597484004629798,
+        "outlays": null,
+        "conventional_deficit": -15.25974840046298,
+        "revenue_feedback": -2.676568543013714,
+        "debt_service": -0.6103899360185192,
+        "dynamic_deficit": -13.193569793467786
+      },
+      {
+        "year": 2027,
+        "static_revenue": 12.875,
+        "behavioral_offset": -2.842540852476869,
+        "outlays": null,
+        "conventional_deficit": -15.71754085247687,
+        "revenue_feedback": -3.1040742185564856,
+        "debt_service": -1.239091570117594,
+        "dynamic_deficit": -13.852558204037978
+      },
+      {
+        "year": 2028,
+        "static_revenue": 13.261249999999999,
+        "behavioral_offset": -2.927817078051175,
+        "outlays": null,
+        "conventional_deficit": -16.189067078051174,
+        "revenue_feedback": -2.722341586900686,
+        "debt_service": -1.8866542532396409,
+        "dynamic_deficit": -15.353379744390129
+      },
+      {
+        "year": 2029,
+        "static_revenue": 13.6590875,
+        "behavioral_offset": -3.015651590392711,
+        "outlays": null,
+        "conventional_deficit": -16.674739090392713,
+        "revenue_feedback": -2.1394893263304855,
+        "debt_service": -2.5536438168553492,
+        "dynamic_deficit": -17.088893580917578
+      },
+      {
+        "year": 2030,
+        "static_revenue": 14.068860125000002,
+        "behavioral_offset": -3.106121138104492,
+        "outlays": null,
+        "conventional_deficit": -17.174981263104495,
+        "revenue_feedback": -1.5887048893998283,
+        "debt_service": -3.240643067379529,
+        "dynamic_deficit": -18.826919441084197
+      },
+      {
+        "year": 2031,
+        "static_revenue": 14.49092592875,
+        "behavioral_offset": -3.199304772247627,
+        "outlays": null,
+        "conventional_deficit": -17.690230700997628,
+        "revenue_feedback": -1.1410440791053618,
+        "debt_service": -3.9482522954194343,
+        "dynamic_deficit": -20.497438917311698
+      },
+      {
+        "year": 2032,
+        "static_revenue": 14.925653706612502,
+        "behavioral_offset": -3.295283915415056,
+        "outlays": null,
+        "conventional_deficit": -18.22093762202756,
+        "revenue_feedback": -0.8024605450122153,
+        "debt_service": -4.677089800300537,
+        "dynamic_deficit": -22.09556687731588
+      },
+      {
+        "year": 2033,
+        "static_revenue": 15.373423317810877,
+        "behavioral_offset": -3.3941424328775076,
+        "outlays": null,
+        "conventional_deficit": -18.767565750688384,
+        "revenue_feedback": -0.5565639924648634,
+        "debt_service": -5.427792430328073,
+        "dynamic_deficit": -23.638794188551593
+      },
+      {
+        "year": 2034,
+        "static_revenue": 15.834626017345204,
+        "behavioral_offset": -3.495966705863833,
+        "outlays": null,
+        "conventional_deficit": -19.330592723209037,
+        "revenue_feedback": -0.38239545773860106,
+        "debt_service": -6.201016139256434,
+        "dynamic_deficit": -25.149213404726872
+      },
+      {
+        "year": 2035,
+        "static_revenue": 16.309664797865562,
+        "behavioral_offset": -3.600845707039748,
+        "outlays": null,
+        "conventional_deficit": -19.91051050490531,
+        "revenue_feedback": -0.26102291569203706,
+        "debt_service": -6.997436559452646,
+        "dynamic_deficit": -26.646924148665917
+      }
+    ],
+    "totals": {
+      "static_revenue": 143.29849139338415,
+      "behavioral_offset": -31.637422592931998,
+      "outlays": null,
+      "conventional_deficit": -174.93591398631614,
+      "revenue_feedback": -15.374665554214278,
+      "debt_service": -36.78200986836776,
+      "dynamic_deficit": -196.3432583004696
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": null,
+    "parameters": [
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
   }
 }

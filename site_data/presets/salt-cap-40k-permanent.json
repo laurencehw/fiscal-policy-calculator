@@ -2,7 +2,7 @@
   "id": "salt-cap-40k-permanent",
   "conventional": {
     "policy_name": "📋 Keep the $40K SALT Cap After 2029",
-    "policy_description": "The July 2025 law raised the cap on the state and local tax deduction to \\$40,000, rising 1% a year through 2029 and phased down above \\$500K of income, then drops it back to \\$10,000 in 2030. This keeps the higher cap and its phasedown going after 2029 at the same 1% a year. It costs nothing until 2030. No published score is on file.",
+    "policy_description": "The July 2025 law raised the cap on the state and local tax deduction to \\$40,000, rising 1% a year through 2029 and phased down above \\$500K of income. The cap then drops back to \\$10,000 in 2030. This keeps the higher cap and its phasedown going after 2029 at the same 1% a year. It costs nothing until 2030. No published score is on file.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": 119.32767522046848,
@@ -110,19 +110,19 @@
     "dynamic_scoring_enabled": false,
     "credibility": {
       "category": "Expenditures",
-      "evidence_type": "out_of_sample_class_distribution",
-      "policy_class": "tax_expenditure",
-      "class_label": "tax expenditure",
-      "n_tier1_rows": 2,
-      "mean_abs_pct_error": 7.1,
-      "median_abs_pct_error": 7.1,
-      "max_abs_pct_error": 12.8,
-      "rows_inside_mean_band": 1,
-      "uncertainty_low": 110.85541027981522,
-      "uncertainty_high": 127.79994016112174,
-      "outer_low": 104.05373279224851,
-      "outer_high": 134.60161764868843,
-      "no_band_reason": "",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "the 2 pre-registered tax expenditure rows all reduce the deficit; no row tests a reform that increases it, so the class's error does not carry over to this one",
       "own_row_policy_id": null,
       "own_row_tier": null,
       "own_row_tier_label": null,
@@ -134,15 +134,21 @@
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
-        "Households that start itemising under a $40,000 cap are not observed in IRS data from the $10,000-cap years, so the cost is likely understated."
+        "Households that start itemizing under a $40,000 cap are not observed in IRS data from the $10,000-cap years, so the cost is likely understated."
       ],
-      "caption": "Out-of-sample accuracy, tax expenditure: 2 pre-registered rows miss their published scores by 7.1% on average (median 7.1%), worst 12.8% — 1 of the 2 falls inside the average. On this figure that is +$110.9B to +$127.8B typical, +$104.1B to +$134.6B at the worst row. Read off the out-of-sample tier only — not the calibrated tiers, whose agreement is by construction. It is the observed spread of this model against published scores for this class of policy, not a confidence interval."
+      "caption": "No error band: the 2 pre-registered tax expenditure rows all reduce the deficit; no row tests a reform that increases it, so the class's error does not carry over to this one. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction.",
+      "band_eligible": false,
+      "no_band_reason_code": "untested_sign",
+      "withheld_class": "tax_expenditure",
+      "withheld_class_label": "tax expenditure",
+      "withheld_class_rows": 2,
+      "withheld_class_designs": 0
     },
     "error_message": null
   },
   "dynamic": {
     "policy_name": "📋 Keep the $40K SALT Cap After 2029",
-    "policy_description": "The July 2025 law raised the cap on the state and local tax deduction to \\$40,000, rising 1% a year through 2029 and phased down above \\$500K of income, then drops it back to \\$10,000 in 2030. This keeps the higher cap and its phasedown going after 2029 at the same 1% a year. It costs nothing until 2030. No published score is on file.",
+    "policy_description": "The July 2025 law raised the cap on the state and local tax deduction to \\$40,000, rising 1% a year through 2029 and phased down above \\$500K of income. The cap then drops back to \\$10,000 in 2030. This keeps the higher cap and its phasedown going after 2029 at the same 1% a year. It costs nothing until 2030. No published score is on file.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": 119.32767522046848,
@@ -250,19 +256,19 @@
     "dynamic_scoring_enabled": true,
     "credibility": {
       "category": "Expenditures",
-      "evidence_type": "out_of_sample_class_distribution",
-      "policy_class": "tax_expenditure",
-      "class_label": "tax expenditure",
-      "n_tier1_rows": 2,
-      "mean_abs_pct_error": 7.1,
-      "median_abs_pct_error": 7.1,
-      "max_abs_pct_error": 12.8,
-      "rows_inside_mean_band": 1,
-      "uncertainty_low": 110.85541027981522,
-      "uncertainty_high": 127.79994016112174,
-      "outer_low": 104.05373279224851,
-      "outer_high": 134.60161764868843,
-      "no_band_reason": "",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "the 2 pre-registered tax expenditure rows all reduce the deficit; no row tests a reform that increases it, so the class's error does not carry over to this one",
       "own_row_policy_id": null,
       "own_row_tier": null,
       "own_row_tier_label": null,
@@ -274,10 +280,143 @@
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
-        "Households that start itemising under a $40,000 cap are not observed in IRS data from the $10,000-cap years, so the cost is likely understated."
+        "Households that start itemizing under a $40,000 cap are not observed in IRS data from the $10,000-cap years, so the cost is likely understated."
       ],
-      "caption": "Out-of-sample accuracy, tax expenditure: 2 pre-registered rows miss their published scores by 7.1% on average (median 7.1%), worst 12.8% — 1 of the 2 falls inside the average. On this figure that is +$110.9B to +$127.8B typical, +$104.1B to +$134.6B at the worst row. Read off the out-of-sample tier only — not the calibrated tiers, whose agreement is by construction. It is the observed spread of this model against published scores for this class of policy, not a confidence interval."
+      "caption": "No error band: the 2 pre-registered tax expenditure rows all reduce the deficit; no row tests a reform that increases it, so the class's error does not carry over to this one. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction.",
+      "band_eligible": false,
+      "no_band_reason_code": "untested_sign",
+      "withheld_class": "tax_expenditure",
+      "withheld_class_label": "tax expenditure",
+      "withheld_class_rows": 2,
+      "withheld_class_designs": 0
     },
     "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "other",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": -0.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 0.0,
+        "revenue_feedback": 0.0,
+        "debt_service": 0.0,
+        "dynamic_deficit": 0.0
+      },
+      {
+        "year": 2027,
+        "static_revenue": -0.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 0.0,
+        "revenue_feedback": 0.0,
+        "debt_service": 0.0,
+        "dynamic_deficit": 0.0
+      },
+      {
+        "year": 2028,
+        "static_revenue": -0.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 0.0,
+        "revenue_feedback": 0.0,
+        "debt_service": 0.0,
+        "dynamic_deficit": 0.0
+      },
+      {
+        "year": 2029,
+        "static_revenue": -0.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 0.0,
+        "revenue_feedback": 0.0,
+        "debt_service": 0.0,
+        "dynamic_deficit": 0.0
+      },
+      {
+        "year": 2030,
+        "static_revenue": -17.22149031632878,
+        "behavioral_offset": 0.861074515816439,
+        "outlays": null,
+        "conventional_deficit": 18.08256483214522,
+        "revenue_feedback": 0.5633417414204278,
+        "debt_service": 0.7233025932858088,
+        "dynamic_deficit": 18.2425256840106
+      },
+      {
+        "year": 2031,
+        "static_revenue": -17.86900067844789,
+        "behavioral_offset": 0.8934500339223945,
+        "outlays": null,
+        "conventional_deficit": 18.762450712370285,
+        "revenue_feedback": 0.6527217193133881,
+        "debt_service": 1.4738006217806203,
+        "dynamic_deficit": 19.583529614837516
+      },
+      {
+        "year": 2032,
+        "static_revenue": -18.54541893730641,
+        "behavioral_offset": 0.9272709468653204,
+        "outlays": null,
+        "conventional_deficit": 19.47268988417173,
+        "revenue_feedback": 0.572102650391709,
+        "debt_service": 2.2527082171474895,
+        "dynamic_deficit": 21.15329545092751
+      },
+      {
+        "year": 2033,
+        "static_revenue": -19.255337835382505,
+        "behavioral_offset": 0.9627668917691253,
+        "outlays": null,
+        "conventional_deficit": 20.21810472715163,
+        "revenue_feedback": 0.44950482615730786,
+        "debt_service": 3.0614324062335543,
+        "dynamic_deficit": 22.830032307227874
+      },
+      {
+        "year": 2034,
+        "static_revenue": -19.990842767017195,
+        "behavioral_offset": 0.9995421383508598,
+        "outlays": null,
+        "conventional_deficit": 20.990384905368057,
+        "revenue_feedback": 0.33377169519473465,
+        "debt_service": 3.901047802448277,
+        "dynamic_deficit": 24.5576610126216
+      },
+      {
+        "year": 2035,
+        "static_revenue": -20.763314437391955,
+        "behavioral_offset": 1.0381657218695979,
+        "outlays": null,
+        "conventional_deficit": 21.80148015926155,
+        "revenue_feedback": 0.23978058972719413,
+        "debt_service": 4.773107008818739,
+        "dynamic_deficit": 26.334806578353096
+      }
+    ],
+    "totals": {
+      "static_revenue": -113.64540497187474,
+      "behavioral_offset": 5.682270248593737,
+      "outlays": null,
+      "conventional_deficit": 119.32767522046848,
+      "revenue_feedback": 2.8112232222047617,
+      "debt_service": 16.18539864971449,
+      "dynamic_deficit": 132.7018506479782
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": null,
+    "parameters": [
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
   }
 }

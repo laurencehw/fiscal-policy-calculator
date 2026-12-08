@@ -327,7 +327,7 @@
           "policy_id": "tariff-universal-10pct",
           "label": "Trump Universal 10% Tariff",
           "score": -2171.1,
-          "why": "Trump Universal 10% Tariff (-$2,171B) is here for the arithmetic, not for your values: nothing in your dials argues for it, and 19% of the gap had to come from somewhere.",
+          "why": "Trump Universal 10% Tariff (-$2,171B) is here for the arithmetic, not for your values: nothing you weighted argues for it, and 19% of the gap had to come from somewhere.",
           "tags": {
             "direction": "raise_revenue",
             "progressivity": "regressive",
@@ -340,7 +340,7 @@
           "policy_id": "ss-cap-eliminate",
           "label": "Eliminate SS Cap",
           "score": -3200.0,
-          "why": "Eliminate SS Cap (-$3,200B) is here for the arithmetic, not for your values: nothing in your dials argues for it, and 27% of the gap had to come from somewhere.",
+          "why": "Eliminate SS Cap (-$3,200B) is here for the arithmetic, not for your values: nothing you weighted argues for it, and 27% of the gap had to come from somewhere.",
           "tags": {
             "direction": "raise_revenue",
             "progressivity": "strong_progressive",
@@ -679,7 +679,7 @@
           "policy_id": "defense-budget-cut",
           "label": "Reduce the Defense Department's Annual Budget",
           "score": -959.0,
-          "why": "Reduce the Defense Department's Annual Budget (-$959B) is here for the arithmetic, not for your values: nothing in your dials argues for it, and 16% of the gap had to come from somewhere.",
+          "why": "Reduce the Defense Department's Annual Budget (-$959B) is here for the arithmetic, not for your values: nothing you weighted argues for it, and 16% of the gap had to come from somewhere.",
           "tags": {
             "direction": "cut_spending",
             "progressivity": "neutral",

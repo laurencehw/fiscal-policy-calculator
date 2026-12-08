@@ -9,6 +9,8 @@
       "advanced"
     ],
     "minutes": 55,
+    "baseline_mode": "current_law",
+    "baseline_note": "",
     "exercises": {
       "undergraduate": 2,
       "graduate": 1,
@@ -18,13 +20,15 @@
   {
     "id": "distributional_incidence",
     "title": "Tax Incidence: Who Bears the Burden?",
-    "description": "Analyze the distributional effects of different fiscal policies. Examine how tax burdens and spending benefits are distributed across the income spectrum — from quintile analysis to understanding who really bears the economic burden of corporate taxes.",
+    "description": "Analyze how tax burdens and spending benefits fall across the income distribution. Work through quintile tables and examine who bears the economic burden of corporate taxes.",
     "levels": [
       "undergraduate",
       "graduate",
       "advanced"
     ],
     "minutes": 55,
+    "baseline_mode": "current_law",
+    "baseline_note": "",
     "exercises": {
       "undergraduate": 2,
       "graduate": 1,
@@ -34,13 +38,15 @@
   {
     "id": "laffer_curve",
     "title": "The Laffer Curve: Revenue and Incentives",
-    "description": "Explore how income tax rate changes affect both government revenue and taxpayer behavior. You will map out the relationship between rates and revenue for high earners, estimate behavioral responses using the Elasticity of Taxable Income (ETI), and identify when higher rates actually collect less revenue.",
+    "description": "Explore how income tax rate changes affect government revenue and taxpayer behavior. Map the relationship between rates and revenue for high earners, estimate behavioral responses with the Elasticity of Taxable Income (ETI), and find when higher rates collect less revenue.",
     "levels": [
       "undergraduate",
       "graduate",
       "advanced"
     ],
     "minutes": 50,
+    "baseline_mode": "current_law",
+    "baseline_note": "",
     "exercises": {
       "undergraduate": 2,
       "graduate": 1,
@@ -50,13 +56,15 @@
   {
     "id": "olg_generational",
     "title": "Generational Burden: Who Pays for Today's Deficits?",
-    "description": "Use the Overlapping Generations (OLG) model to analyze how today's fiscal choices affect future generations. Explore how deficit financing crowds out capital, reduces wages, and shifts the tax burden to workers who have not yet been born. Evaluate Social Security reform through a generational lens.",
+    "description": "Use the Overlapping Generations (OLG) model to analyze how today's fiscal choices affect future generations. Explore how deficit financing crowds out capital, reduces wages, and shifts the tax burden to workers who have not yet been born. Evaluate Social Security reform across generations.",
     "levels": [
       "undergraduate",
       "graduate",
       "advanced"
     ],
     "minutes": 60,
+    "baseline_mode": "current_law",
+    "baseline_note": "",
     "exercises": {
       "undergraduate": 2,
       "graduate": 1,
@@ -73,6 +81,8 @@
       "advanced"
     ],
     "minutes": 50,
+    "baseline_mode": "current_law",
+    "baseline_note": "",
     "exercises": {
       "undergraduate": 2,
       "graduate": 1,
@@ -89,8 +99,10 @@
       "advanced"
     ],
     "minutes": 60,
+    "baseline_mode": "pre_2025_archived",
+    "baseline_note": "Individual TCJA provisions were extended by the July 2025 reconciliation law (H.R. 1, P.L. 119-21). This problem set asks the question as it stood before that law: what extension was then estimated to cost. The official figures it quotes are the ones published before enactment. The checker scores the rate change you enter with the live model.",
     "exercises": {
-      "undergraduate": 2,
+      "undergraduate": 3,
       "graduate": 1,
       "advanced": 1
     }
@@ -105,6 +117,8 @@
       "advanced"
     ],
     "minutes": 50,
+    "baseline_mode": "current_law",
+    "baseline_note": "",
     "exercises": {
       "undergraduate": 2,
       "graduate": 1,
@@ -114,13 +128,15 @@
   {
     "id": "values_to_budget",
     "title": "Build a Budget From Your Philosophy, Then Defend It",
-    "description": "The normative-to-positive mapping, as an exercise. Start from a stated fiscal philosophy on Build's \"Start from your values\" panel, watch a deterministic selector turn it into a package of scored policies, then defend the package — including the parts you did not choose and would not have chosen. Uses the values links directly: open /build?values=<archetype_id> and the panel restores that philosophy, its dials, and its package.",
+    "description": "Practice mapping normative values to positive policy choices. Start from a stated fiscal philosophy in Build's \"Start from your values\" section, where a deterministic selector turns it into a package of scored policies. Then defend the package, including the parts you did not choose and would not have chosen. Open /build?values=<archetype_id> to load a philosophy and its package directly.",
     "levels": [
       "undergraduate",
       "graduate",
       "advanced"
     ],
     "minutes": 50,
+    "baseline_mode": "current_law",
+    "baseline_note": "",
     "exercises": {
       "undergraduate": 2,
       "graduate": 1,

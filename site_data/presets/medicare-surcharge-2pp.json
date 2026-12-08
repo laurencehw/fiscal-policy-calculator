@@ -110,19 +110,19 @@
     "dynamic_scoring_enabled": false,
     "credibility": {
       "category": "Generic",
-      "evidence_type": "out_of_sample_class_distribution",
-      "policy_class": "agi_inclusive_surtax",
-      "class_label": "AGI-inclusive surtax",
-      "n_tier1_rows": 4,
-      "mean_abs_pct_error": 5.5,
-      "median_abs_pct_error": 5.4,
-      "max_abs_pct_error": 8.5,
-      "rows_inside_mean_band": 2,
-      "uncertainty_low": -354.92497785981533,
-      "uncertainty_high": -317.9185820640052,
-      "outer_low": -365.0176312586726,
-      "outer_high": -307.8259286651479,
-      "no_band_reason": "",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "the 4 pre-registered AGI-inclusive surtax rows are 2 distinct reform designs, and I show a range only when a class has at least 3",
       "own_row_policy_id": null,
       "own_row_tier": null,
       "own_row_tier_label": null,
@@ -135,9 +135,15 @@
       "limitations": [
         "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
         "Treasury's FY2025 Green Book scores a related proposal at 1.2 points, not 2, so its figure is not a score of this policy.",
-        "The surtax is applied to adjusted gross income above the threshold, read from IRS Statistics of Income classes; the dollar threshold is not indexed."
+        "The model applies the surtax to adjusted gross income above the threshold, using IRS Statistics of Income classes. The dollar threshold is not indexed."
       ],
-      "caption": "Out-of-sample accuracy, AGI-inclusive surtax: 4 pre-registered rows miss their published scores by 5.5% on average (median 5.4%), worst 8.5% — 2 of the 4 fall inside the average. On this figure that is -$354.9B to -$317.9B typical, -$365.0B to -$307.8B at the worst row. Read off the out-of-sample tier only — not the calibrated tiers, whose agreement is by construction. It is the observed spread of this model against published scores for this class of policy, not a confidence interval."
+      "caption": "No error band: the 4 pre-registered AGI-inclusive surtax rows are 2 distinct reform designs, and I show a range only when a class has at least 3. The 44 pre-registered rows are the only tier that measures this model's accuracy, and this class has too few distinct designs to support a range.",
+      "band_eligible": false,
+      "no_band_reason_code": "too_few_designs",
+      "withheld_class": "agi_inclusive_surtax",
+      "withheld_class_label": "AGI-inclusive surtax",
+      "withheld_class_rows": 4,
+      "withheld_class_designs": 2
     },
     "error_message": null
   },
@@ -251,19 +257,19 @@
     "dynamic_scoring_enabled": true,
     "credibility": {
       "category": "Generic",
-      "evidence_type": "out_of_sample_class_distribution",
-      "policy_class": "agi_inclusive_surtax",
-      "class_label": "AGI-inclusive surtax",
-      "n_tier1_rows": 4,
-      "mean_abs_pct_error": 5.5,
-      "median_abs_pct_error": 5.4,
-      "max_abs_pct_error": 8.5,
-      "rows_inside_mean_band": 2,
-      "uncertainty_low": -354.92497785981533,
-      "uncertainty_high": -317.9185820640052,
-      "outer_low": -365.0176312586726,
-      "outer_high": -307.8259286651479,
-      "no_band_reason": "",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "the 4 pre-registered AGI-inclusive surtax rows are 2 distinct reform designs, and I show a range only when a class has at least 3",
       "own_row_policy_id": null,
       "own_row_tier": null,
       "own_row_tier_label": null,
@@ -276,10 +282,152 @@
       "limitations": [
         "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
         "Treasury's FY2025 Green Book scores a related proposal at 1.2 points, not 2, so its figure is not a score of this policy.",
-        "The surtax is applied to adjusted gross income above the threshold, read from IRS Statistics of Income classes; the dollar threshold is not indexed."
+        "The model applies the surtax to adjusted gross income above the threshold, using IRS Statistics of Income classes. The dollar threshold is not indexed."
       ],
-      "caption": "Out-of-sample accuracy, AGI-inclusive surtax: 4 pre-registered rows miss their published scores by 5.5% on average (median 5.4%), worst 8.5% — 2 of the 4 fall inside the average. On this figure that is -$354.9B to -$317.9B typical, -$365.0B to -$307.8B at the worst row. Read off the out-of-sample tier only — not the calibrated tiers, whose agreement is by construction. It is the observed spread of this model against published scores for this class of policy, not a confidence interval."
+      "caption": "No error band: the 4 pre-registered AGI-inclusive surtax rows are 2 distinct reform designs, and I show a range only when a class has at least 3. The 44 pre-registered rows are the only tier that measures this model's accuracy, and this class has too few distinct designs to support a range.",
+      "band_eligible": false,
+      "no_band_reason_code": "too_few_designs",
+      "withheld_class": "agi_inclusive_surtax",
+      "withheld_class_label": "AGI-inclusive surtax",
+      "withheld_class_rows": 4,
+      "withheld_class_designs": 2
     },
     "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "individual_income",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": 42.828066071776334,
+        "behavioral_offset": 14.828191369239022,
+        "outlays": null,
+        "conventional_deficit": -27.999874702537312,
+        "revenue_feedback": -4.9205578887571715,
+        "debt_service": -1.1199949881014926,
+        "dynamic_deficit": -24.19931180188163
+      },
+      {
+        "year": 2027,
+        "static_revenue": 44.376496614176034,
+        "behavioral_offset": 15.364298331579967,
+        "outlays": null,
+        "conventional_deficit": -29.012198282596067,
+        "revenue_feedback": -5.737527064661896,
+        "debt_service": -2.280482919405335,
+        "dynamic_deficit": -25.555154137339507
+      },
+      {
+        "year": 2028,
+        "static_revenue": 45.56643236041758,
+        "behavioral_offset": 15.776285063196497,
+        "outlays": null,
+        "conventional_deficit": -29.790147297221083,
+        "revenue_feedback": -5.04072483784181,
+        "debt_service": -3.4720888112941783,
+        "dynamic_deficit": -28.22151127067345
+      },
+      {
+        "year": 2029,
+        "static_revenue": 48.39260942993262,
+        "behavioral_offset": 16.754781135372422,
+        "outlays": null,
+        "conventional_deficit": -31.637828294560197,
+        "revenue_feedback": -4.016372634285427,
+        "debt_service": -4.737601943076586,
+        "dynamic_deficit": -32.35905760335135
+      },
+      {
+        "year": 2030,
+        "static_revenue": 50.589541545053834,
+        "behavioral_offset": 17.515416223906392,
+        "outlays": null,
+        "conventional_deficit": -33.07412532114744,
+        "revenue_feedback": -3.0241964611574645,
+        "debt_service": -6.060566955922484,
+        "dynamic_deficit": -36.11049581591246
+      },
+      {
+        "year": 2031,
+        "static_revenue": 52.30454108436354,
+        "behavioral_offset": 18.109193709082163,
+        "outlays": null,
+        "conventional_deficit": -34.19534737528138,
+        "revenue_feedback": -2.1953711220673573,
+        "debt_service": -7.428380850933739,
+        "dynamic_deficit": -39.428357104147764
+      },
+      {
+        "year": 2032,
+        "static_revenue": 54.3250368768368,
+        "behavioral_offset": 18.808741949745766,
+        "outlays": null,
+        "conventional_deficit": -35.51629492709103,
+        "revenue_feedback": -1.5601005877103291,
+        "debt_service": -8.849032648017381,
+        "dynamic_deficit": -42.805226987398086
+      },
+      {
+        "year": 2033,
+        "static_revenue": 56.44296123660545,
+        "behavioral_offset": 19.542022496656067,
+        "outlays": null,
+        "conventional_deficit": -36.90093873994938,
+        "revenue_feedback": -1.0934502485337654,
+        "debt_service": -10.325070197615355,
+        "dynamic_deficit": -46.13255868903097
+      },
+      {
+        "year": 2034,
+        "static_revenue": 58.685138136927804,
+        "behavioral_offset": 20.318322507633614,
+        "outlays": null,
+        "conventional_deficit": -38.366815629294194,
+        "revenue_feedback": -0.7594696320712117,
+        "debt_service": -11.859742822787123,
+        "dynamic_deficit": -49.467088820010105
+      },
+      {
+        "year": 2035,
+        "static_revenue": 61.0734157972242,
+        "behavioral_offset": 21.14520640499201,
+        "outlays": null,
+        "conventional_deficit": -39.92820939223219,
+        "revenue_feedback": -0.5243908702392898,
+        "debt_service": -13.45687119847641,
+        "dynamic_deficit": -52.86068972046931
+      }
+    ],
+    "totals": {
+      "static_revenue": 514.5842391533142,
+      "behavioral_offset": 178.1624591914039,
+      "outlays": null,
+      "conventional_deficit": -336.42177996191026,
+      "revenue_feedback": -28.872161347325722,
+      "debt_service": -69.58983333563009,
+      "dynamic_deficit": -377.1394519502146
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": {
+      "kind": "eti_rate_change",
+      "elasticity": 0.25,
+      "elasticity_param": "eti",
+      "weight": 1.384904127530595,
+      "weight_param": "eti_weight",
+      "share": 0.3462260318826488
+    },
+    "parameters": [
+      "eti",
+      "eti_weight",
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
   }
 }

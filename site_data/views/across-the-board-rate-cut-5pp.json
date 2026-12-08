@@ -46,12 +46,12 @@
             "ceiling": 66750.0,
             "returns_millions": 32.134667,
             "avg_tax_change": -1478.8504113773777,
-            "pct_of_income": -3.014327996745897,
+            "pct_of_income": -3.0143279967458967,
             "share_of_total": 0.092022723880985,
             "pct_with_increase": 0.0,
             "pct_with_decrease": 98.22736665384757,
-            "baseline_etr": 0.04175916892009454,
-            "new_etr": 0.012874647272602395
+            "baseline_etr": 0.041759168920094535,
+            "new_etr": 0.012874647272602393
           },
           {
             "name": "Fourth Quintile",
@@ -72,12 +72,12 @@
             "ceiling": null,
             "returns_millions": 32.22978,
             "avg_tax_change": -10946.908304691899,
-            "pct_of_income": -4.429204149628033,
+            "pct_of_income": -4.429204149628034,
             "share_of_total": 0.6831968438811831,
             "pct_with_increase": 0.0,
             "pct_with_decrease": 99.29443045008723,
             "baseline_etr": 0.18286901135265193,
-            "new_etr": 0.14667661169558702
+            "new_etr": 0.146676611695587
           }
         ]
       },
@@ -123,21 +123,21 @@
             "ceiling": 28205.0,
             "returns_millions": 16.089911,
             "avg_tax_change": -319.6472087661148,
-            "pct_of_income": -1.3410954413433425,
+            "pct_of_income": -1.3410954413433422,
             "share_of_total": 0.009959134553125207,
             "pct_with_increase": 0.0,
-            "pct_with_decrease": 81.61984562165401,
-            "baseline_etr": -0.034039825736250015,
-            "new_etr": -0.047907286700873505
+            "pct_with_decrease": 81.61984562165402,
+            "baseline_etr": -0.03403982573625002,
+            "new_etr": -0.04790728670087352
           },
           {
             "name": "4th Decile",
             "floor": 28205.0,
             "ceiling": 38600.0,
             "returns_millions": 16.052933,
-            "avg_tax_change": -712.7019020423155,
-            "pct_of_income": -2.121822323660857,
-            "share_of_total": 0.022154367521195605,
+            "avg_tax_change": -712.7019020423156,
+            "pct_of_income": -2.1218223236608575,
+            "share_of_total": 0.02215436752119561,
             "pct_with_increase": 0.0,
             "pct_with_decrease": 92.94617578758927,
             "baseline_etr": -0.0022735223402188523,
@@ -187,7 +187,7 @@
             "floor": 88005.0,
             "ceiling": 120000.0,
             "returns_millions": 15.95664,
-            "avg_tax_change": -3640.8901212325454,
+            "avg_tax_change": -3640.890121232546,
             "pct_of_income": -3.9116195963872826,
             "share_of_total": 0.11249832259486443,
             "pct_with_increase": 0.0,
@@ -201,11 +201,11 @@
             "ceiling": 181650.0,
             "returns_millions": 16.167739,
             "avg_tax_change": -5733.907364888878,
-            "pct_of_income": -4.361617489668837,
-            "share_of_total": 0.1795134466800311,
+            "pct_of_income": -4.361617489668836,
+            "share_of_total": 0.17951344668003108,
             "pct_with_increase": 0.0,
             "pct_with_decrease": 99.54048008070907,
-            "baseline_etr": 0.10567884187843408,
+            "baseline_etr": 0.1056788418784341,
             "new_etr": 0.06667197383199498
           },
           {
@@ -229,9 +229,9 @@
         "year": 2026,
         "equal_count": false,
         "counts_measured": true,
-        "total_tax_change_billions": -516.4199104888833,
+        "total_tax_change_billions": -516.4199104888831,
         "pct_with_increase": 0.0,
-        "pct_with_decrease": 79.15563053711459,
+        "pct_with_decrease": 79.15563053711458,
         "groups": [
           {
             "name": "Less than $10K",
@@ -253,7 +253,7 @@
             "returns_millions": 17.688099,
             "avg_tax_change": -46.08696591538484,
             "pct_of_income": -0.289694281203715,
-            "share_of_total": 0.0015785425759882311,
+            "share_of_total": 0.0015785425759882316,
             "pct_with_increase": 0.0,
             "pct_with_decrease": 35.51704614808569,
             "baseline_etr": -0.06516225267787312,
@@ -266,10 +266,10 @@
             "returns_millions": 15.520156,
             "avg_tax_change": -390.03033869170474,
             "pct_of_income": -1.5235207260280845,
-            "share_of_total": 0.01172172408298124,
+            "share_of_total": 0.011721724082981243,
             "pct_with_increase": 0.0,
             "pct_with_decrease": 81.73285344362772,
-            "baseline_etr": -0.026891968140422964,
+            "baseline_etr": -0.02689196814042297,
             "new_etr": -0.04253688010896002
           },
           {
@@ -279,10 +279,10 @@
             "returns_millions": 15.210266,
             "avg_tax_change": -767.1527903663135,
             "pct_of_income": -2.1974385904356026,
-            "share_of_total": 0.02259517452242242,
+            "share_of_total": 0.022595174522422427,
             "pct_with_increase": 0.0,
             "pct_with_decrease": 95.8911313900835,
-            "baseline_etr": 0.00145417563098377,
+            "baseline_etr": 0.001454175630983771,
             "new_etr": -0.0204882556568843
           },
           {
@@ -292,10 +292,10 @@
             "returns_millions": 13.519034,
             "avg_tax_change": -1199.3306291518268,
             "pct_of_income": -2.759490580673211,
-            "share_of_total": 0.03139652678662328,
+            "share_of_total": 0.03139652678662329,
             "pct_with_increase": 0.0,
             "pct_with_decrease": 98.30594733572555,
-            "baseline_etr": 0.030809883358346567,
+            "baseline_etr": 0.030809883358346574,
             "new_etr": 0.00406517338080444
           },
           {
@@ -305,11 +305,11 @@
             "returns_millions": 24.135884,
             "avg_tax_change": -1927.5517520058354,
             "pct_of_income": -3.315731098609307,
-            "share_of_total": 0.09008786172936596,
+            "share_of_total": 0.09008786172936599,
             "pct_with_increase": 0.0,
             "pct_with_decrease": 98.66331423470965,
             "baseline_etr": 0.05547329131159074,
-            "new_etr": 0.02415532549693821
+            "new_etr": 0.024155325496938215
           },
           {
             "name": "$75K-$100K",
@@ -318,7 +318,7 @@
             "returns_millions": 15.775468,
             "avg_tax_change": -2995.5846438146973,
             "pct_of_income": -3.7462997012482497,
-            "share_of_total": 0.0915083805688998,
+            "share_of_total": 0.09150838056889983,
             "pct_with_increase": 0.0,
             "pct_with_decrease": 99.30937135867896,
             "baseline_etr": 0.07697238877605632,
@@ -329,13 +329,13 @@
             "floor": 100000.0,
             "ceiling": 200000.0,
             "returns_millions": 27.602755,
-            "avg_tax_change": -5319.014969902294,
+            "avg_tax_change": -5319.014969902292,
             "pct_of_income": -4.286535918180606,
-            "share_of_total": 0.28430249122252144,
+            "share_of_total": 0.2843024912225214,
             "pct_with_increase": 0.0,
-            "pct_with_decrease": 99.27144547269206,
-            "baseline_etr": 0.10296852608261944,
-            "new_etr": 0.06451694975576605
+            "pct_with_decrease": 99.27144547269205,
+            "baseline_etr": 0.10296852608261947,
+            "new_etr": 0.06451694975576606
           },
           {
             "name": "$200K-$500K",
@@ -344,7 +344,7 @@
             "returns_millions": 10.955818,
             "avg_tax_change": -12004.261948929976,
             "pct_of_income": -4.978679958140143,
-            "share_of_total": 0.25466971068874944,
+            "share_of_total": 0.2546697106887495,
             "pct_with_increase": 0.0,
             "pct_with_decrease": 99.24668085783247,
             "baseline_etr": 0.16242973489967996,
@@ -357,7 +357,7 @@
             "returns_millions": 1.77972,
             "avg_tax_change": -28622.748407785966,
             "pct_of_income": -5.564644841217904,
-            "share_of_total": 0.09864158364484396,
+            "share_of_total": 0.09864158364484397,
             "pct_with_increase": 0.0,
             "pct_with_decrease": 98.6433384785735,
             "baseline_etr": 0.23390735133763504,
@@ -372,9 +372,9 @@
             "pct_of_income": -3.14663385735806,
             "share_of_total": 0.1134980041776042,
             "pct_with_increase": 0.0,
-            "pct_with_decrease": 96.69050196222645,
+            "pct_with_decrease": 96.69050196222646,
             "baseline_etr": 0.26738292189547,
-            "new_etr": 0.24433014487104557
+            "new_etr": 0.2443301448710455
           }
         ]
       }

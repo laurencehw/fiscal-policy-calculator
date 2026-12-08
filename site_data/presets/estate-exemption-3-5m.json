@@ -133,10 +133,16 @@
       "own_row_window": "FY2021-2031",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "The estate base is a size distribution fitted to IRS estate-tax returns. Changes in giving, lifetime gifts and estate planning in response to the policy are not modeled beyond a single response.",
+        "The estate base is a size distribution fitted to IRS estate-tax returns. Beyond a single response, the calculator leaves out changes in giving, lifetime gifts and estate planning.",
         "The calculator is calibrated to JCT's figure for the For the 99.5 Percent Act, so agreement is by construction."
       ],
-      "caption": "No out-of-sample band: no pre-registered row scores an estate-tax reform. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
+      "caption": "No error band: no pre-registered row scores an estate-tax reform. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0
     },
     "error_message": null
   },
@@ -273,11 +279,144 @@
       "own_row_window": "FY2021-2031",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "The estate base is a size distribution fitted to IRS estate-tax returns. Changes in giving, lifetime gifts and estate planning in response to the policy are not modeled beyond a single response.",
+        "The estate base is a size distribution fitted to IRS estate-tax returns. Beyond a single response, the calculator leaves out changes in giving, lifetime gifts and estate planning.",
         "The calculator is calibrated to JCT's figure for the For the 99.5 Percent Act, so agreement is by construction."
       ],
-      "caption": "No out-of-sample band: no pre-registered row scores an estate-tax reform. The 44 pre-registered Tier 1 rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind."
+      "caption": "No error band: no pre-registered row scores an estate-tax reform. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0
     },
     "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "other",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": 45.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -45.0,
+        "revenue_feedback": -7.92815625,
+        "debt_service": -1.8,
+        "dynamic_deficit": -38.87184375
+      },
+      {
+        "year": 2027,
+        "static_revenue": 45.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -45.0,
+        "revenue_feedback": -9.07874296875,
+        "debt_service": -3.6,
+        "dynamic_deficit": -39.52125703125
+      },
+      {
+        "year": 2028,
+        "static_revenue": 45.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -45.0,
+        "revenue_feedback": -7.849927045898438,
+        "debt_service": -5.4,
+        "dynamic_deficit": -42.55007295410156
+      },
+      {
+        "year": 2029,
+        "static_revenue": 45.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -45.0,
+        "revenue_feedback": -6.0732219177246085,
+        "debt_service": -7.2,
+        "dynamic_deficit": -46.12677808227539
+      },
+      {
+        "year": 2030,
+        "static_revenue": 45.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -45.0,
+        "revenue_feedback": -4.433335312808991,
+        "debt_service": -9.0,
+        "dynamic_deficit": -49.56666468719101
+      },
+      {
+        "year": 2031,
+        "static_revenue": 45.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -45.0,
+        "revenue_feedback": -3.1260980099619484,
+        "debt_service": -10.8,
+        "dynamic_deficit": -52.67390199003805
+      },
+      {
+        "year": 2032,
+        "static_revenue": 45.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -45.0,
+        "revenue_feedback": -2.155845857761659,
+        "debt_service": -12.6,
+        "dynamic_deficit": -55.44415414223834
+      },
+      {
+        "year": 2033,
+        "static_revenue": 45.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -45.0,
+        "revenue_feedback": -1.464646034530164,
+        "debt_service": -14.4,
+        "dynamic_deficit": -57.93535396546984
+      },
+      {
+        "year": 2034,
+        "static_revenue": 45.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -45.0,
+        "revenue_feedback": -0.984764575321789,
+        "debt_service": -16.2,
+        "dynamic_deficit": -60.21523542467821
+      },
+      {
+        "year": 2035,
+        "static_revenue": 45.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": -45.0,
+        "revenue_feedback": -0.6572436256616885,
+        "debt_service": -18.0,
+        "dynamic_deficit": -62.342756374338315
+      }
+    ],
+    "totals": {
+      "static_revenue": 450.0,
+      "behavioral_offset": 0.0,
+      "outlays": null,
+      "conventional_deficit": -450.0,
+      "revenue_feedback": -43.751981598419285,
+      "debt_service": -99.0,
+      "dynamic_deficit": -505.2480184015807
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": null,
+    "parameters": [
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
   }
 }

@@ -21,6 +21,8 @@
     "debt_sustainability",
     "macroeconomics"
   ],
+  "baseline_mode": "current_law",
+  "baseline_note": "",
   "exercises": [
     {
       "id": "deficit_ug_ex1",
@@ -63,14 +65,14 @@
       "checked": true,
       "check": "relative_to_model",
       "answer_unit": "$B",
-      "insight": "Spending multipliers above 1.0 mean that each dollar of government spending generates more than a dollar of GDP — initially. But this is temporary: crowding out of private investment and monetary policy normalization erode the multiplier over time. CBO uses a range of 0.5-2.5 depending on the state of the economy and type of spending."
+      "insight": "A spending multiplier above 1.0 means each dollar of government spending initially generates more than a dollar of GDP. That boost fades over time as borrowing crowds out private investment and monetary policy normalizes. CBO uses a range of 0.5-2.5 depending on the state of the economy and the type of spending."
     },
     {
       "id": "deficit_ug_ex2",
       "title": "Crowding Out: Does Government Borrowing Displace Investment?",
       "type": "parameter_exploration",
       "level": "undergraduate",
-      "prompt": "When the government borrows, it competes with private borrowers for loanable funds, potentially \"crowding out\" private investment.\nCBO assumes a \"crowding out coefficient\" of ~$0.33: each dollar of deficit reduces private capital by $0.33 in the long run.\nGiven:\n\n  - US private investment is ~$4.5T/year\n  - Current deficit is ~$1.8T/year (6% of $30T GDP)\n  - Proposed policy adds $200B/year in new borrowing\n\nEstimate: how much private investment is displaced by the new $200B/year borrowing (using the $0.33 coefficient)?\nEnter the displaced private investment, in billions of dollars a year (a positive number).",
+      "prompt": "When the government borrows, it competes with private borrowers for loanable funds, potentially \"crowding out\" private investment.\nCBO assumes a \"crowding out coefficient\" of ~$0.33: each dollar of deficit reduces private capital by $0.33 in the long run.\nGiven:\n\n  - US private investment is ~$4.5T/year\n  - Current deficit is ~$1.8T/year (6% of $30T GDP)\n  - Proposed policy adds $200B/year in new borrowing\n\nUsing the $0.33 coefficient, estimate how much private investment the new $200B/year in borrowing displaces.\nEnter the displaced private investment, in billions of dollars a year (a positive number).",
       "parameters": [
         {
           "name": "new_borrowing_billions",
@@ -102,7 +104,7 @@
       "checked": true,
       "check": "range_check",
       "answer_unit": "$B",
-      "insight": "At CBO's standard 33% crowding-out coefficient, the $200B annual deficit adds $66B of capital displacement per year — meaningful but not catastrophic in the short run. Over decades, the cumulative capital reduction becomes large enough to visibly affect wages and productivity, which is the central argument for long-run fiscal sustainability."
+      "insight": "At CBO's standard 33% crowding-out coefficient, the $200B annual deficit displaces $66B of private capital per year. That reduction is meaningful in the short run, though not catastrophic. Over decades, the cumulative loss of capital becomes large enough to affect wages and productivity, which is the main argument for long-run fiscal sustainability."
     },
     {
       "id": "deficit_grad_ex1",
@@ -151,14 +153,14 @@
       "checked": true,
       "check": "range_check",
       "answer_unit": "pp of GDP",
-      "insight": "The debt sustainability gap is roughly 3-4pp of GDP annually. This is a large fiscal adjustment by historical standards — comparable to the 1990s Clinton-era consolidation (~2.5pp) or the 2010 UK austerity (~5pp over 5 years). The r vs. g relationship is crucial: if growth exceeds interest rates (as post-WWII), debt can decline without primary surpluses."
+      "insight": "The debt sustainability gap is roughly 3-4pp of GDP per year. That is a large adjustment by historical standards, comparable to the 1990s Clinton-era consolidation (~2.5pp) or the 2010 UK austerity (~5pp over 5 years). The difference between r and g matters because when growth exceeds interest rates (as after WWII), debt can fall without primary surpluses."
     },
     {
       "id": "deficit_adv_ex1",
       "title": "Fiscal Space and Debt Limits: A Research Exercise",
       "type": "open_analysis",
       "level": "advanced",
-      "prompt": "\"Fiscal space\" refers to the government's capacity to increase spending or cut taxes without triggering a debt crisis. It is not directly observable.\n1. Use the model's Solow growth simulation to show how a 1pp/year higher\n   deficit path affects the capital stock and wages over 30 years.\n2. Apply the Blanchard (2019) r<g framework: if real interest rates\n   remain below growth rates, can the US run indefinite primary deficits?\n3. Quantify the fiscal cost of the \"doom loop\": if markets demand a\n   +100bp risk premium on US debt due to fiscal concerns, what is the\n   additional annual interest cost (current debt ~$36T)?\n4. Compare the US fiscal position to: Japan (D/Y=250%), Germany (D/Y=65%),\n   UK (D/Y=100%). What explains the difference in market reaction?\n5. Write a 500-word analysis of US fiscal sustainability using both\n   the model results and external sources.",
+      "prompt": "\"Fiscal space\" refers to the government's capacity to increase spending or cut taxes without triggering a debt crisis. It is not directly observable.\n1. Use the model's Solow growth simulation to show how a 1pp/year higher\n   deficit path affects the capital stock and wages over 30 years.\n2. Apply the Blanchard (2019) r<g framework: if real interest rates\n   remain below growth rates, can the US run indefinite primary deficits?\n3. Quantify the fiscal cost of the \"doom loop\": if markets demand a\n   +100bp risk premium on US debt due to fiscal concerns, what is the\n   additional annual interest cost (use the ~$30T of debt from the\n   graduate exercise)?\n4. Compare the US fiscal position with Japan (D/Y=250%), Germany\n   (D/Y=65%), and the UK (D/Y=100%). What explains the difference in\n   market reaction?\n5. Write a 500-word analysis of US fiscal sustainability using both\n   the model results and external sources.",
       "parameters": [
         {
           "name": "additional_deficit_pct_gdp",
@@ -174,13 +176,13 @@
       "hints": [
         {
           "level": 1,
-          "text": "Doom loop interest cost: $36T × 0.01 = $360B/year additional interest. At current $1.0T interest expense, this is a 36% increase. Blanchard (2019): r<g since 1980 (with gaps), but this is not guaranteed and does not apply equally to all countries."
+          "text": "Doom loop interest cost: $30T × 0.01 = $300B/year additional interest. At current $1.0T interest expense, this is a 30% increase. Blanchard (2019): r<g since 1980 (with gaps), but this is not guaranteed and does not apply equally to all countries."
         }
       ],
       "checked": false,
       "check": "none",
       "answer_unit": "$B",
-      "insight": "The Blanchard framework is theoretically valid but requires r<g to be a persistent equilibrium, not just a temporary favorable condition. US fiscal space is large by conventional metrics but not unlimited. The comparison to Japan suggests markets may tolerate higher debt-to-GDP in reserve-currency countries — but Japan's experience also shows that high debt constrains policy flexibility when shocks arrive."
+      "insight": "The Blanchard framework is theoretically valid, but it requires r<g to persist in equilibrium; a temporary spell of low rates is not enough. US fiscal space is large by conventional metrics, though not unlimited. Japan's experience suggests markets may tolerate higher debt-to-GDP in reserve-currency countries, but high debt still constrains policy flexibility when shocks arrive."
     }
   ]
 }
