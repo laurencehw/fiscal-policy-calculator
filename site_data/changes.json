@@ -2,6 +2,16 @@
   "threshold": 0.005,
   "items": [
     {
+      "date": "2026-12-10",
+      "category": "data",
+      "kind": "cbo_estimate",
+      "id": "hr-5336-119",
+      "title": "Equal Tax Act",
+      "old": null,
+      "new": 0.0,
+      "href": "https://www.congress.gov/bill/119th-congress/house-bill/5336"
+    },
+    {
       "date": "2026-12-09",
       "category": "data",
       "kind": "cbo_estimate",
