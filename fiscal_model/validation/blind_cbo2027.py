@@ -398,6 +398,11 @@ RETIRED_FROM_BLIND: dict[str, tuple[str, str]] = {
     )
     for case_id in sorted(ENTERED_ON_TAXABLE_INCOME_IN_ERROR)
 }
+RETIRED_FROM_BLIND["cbo2027_opt47_gains_at_death"] = (
+    "2026-12-11",
+    "Its gap was studied in lane BT1's reconciliation of the gains-at-death "
+    "inputs (BT1_gains_at_death_level.md, outturn). No code change followed.",
+)
 
 
 def corrected_entry(case: SealedCase) -> SealedCase | None:
