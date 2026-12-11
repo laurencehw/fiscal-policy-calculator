@@ -151,6 +151,8 @@ BLIND_CASES: tuple[SealedCase, ...] = (
         effective_start_year=2028,
         annual_amount_billions=-14.0, annual_growth_rate=0.02,
         spending_category="nondefense",
+        # The same account class as the row's 2024 counterpart.
+        outlay_account_class="grants_and_procurement",
         notes="outlays -$106B over FY2027-2036; budget authority -$14B in "
               "FY2028 rising to -$16B, effective October 2027.",
         limitations=(_SPENDING_LIMITATION,),
@@ -165,6 +167,8 @@ BLIND_CASES: tuple[SealedCase, ...] = (
         effective_start_year=2028,
         annual_amount_billions=-1.3, annual_growth_rate=0.02,
         spending_category="nondefense",
+        # The same account class as the row's 2024 counterpart.
+        outlay_account_class="grants_and_procurement",
         notes="outlays -$10.4B over FY2027-2036; budget authority -$1.3B in "
               "FY2028 rising to -$1.6B, effective October 2027.",
         limitations=(_SPENDING_LIMITATION,),
@@ -179,6 +183,8 @@ BLIND_CASES: tuple[SealedCase, ...] = (
         effective_start_year=2028,
         annual_amount_billions=-2.6, annual_growth_rate=0.02,
         spending_category="nondefense",
+        # The same account class as the row's 2024 counterpart.
+        outlay_account_class="grants_and_procurement",
         notes="discretionary outlays -$23.3B over FY2027-2036; discretionary "
               "budget authority -$2.6B in FY2028 rising to -$3.1B.",
         limitations=(
@@ -197,6 +203,8 @@ BLIND_CASES: tuple[SealedCase, ...] = (
         effective_start_year=2028,
         annual_amount_billions=-44.0, annual_growth_rate=0.02,
         spending_category="nondefense",
+        # The same account class as the row's 2024 counterpart.
+        outlay_account_class="grants_and_procurement",
         notes="outlays -$353B over FY2027-2036; spending authority -$44B in "
               "FY2028 rising to -$51B. The same reform as 2024 option 42.",
         limitations=(_SPENDING_LIMITATION,),

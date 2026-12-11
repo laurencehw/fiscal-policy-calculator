@@ -53,3 +53,28 @@ def test_design_groups():
         if design_group(case) == "repeat":
             assert reform_design(case.case_id) in REPEAT_DESIGNS
     assert len(REPEAT_DESIGNS) == 22
+
+
+# The three option-38 rows were entered without the AGI declaration and scored
+# that way; the blind reading is kept (lane outturn). Listed so the guard below
+# cannot be satisfied by forgetting again.
+_ENTERED_WITHOUT_AGI_DECLARATION = {
+    "cbo2027_opt38_agi_surtax_low_threshold_2pp",
+    "cbo2027_opt38_agi_surtax_high_threshold_2pp",
+    "cbo2027_opt38_agi_surtax_300k_2pp",
+}
+
+
+def test_shape_inputs_are_declared_on_the_row():
+    """A row outside KNOWN_SCORES declares its spend-out class and its income
+    column on the record, not in a by-id map somebody has to remember."""
+    from fiscal_model.validation.core import agi_base_source_sentence
+    from fiscal_model.validation.sealed import SEALED_CASES
+
+    for case in (*BLIND_CASES, *SEALED_CASES):
+        score = case.score
+        if score.policy_type == "spending":
+            assert score.outlay_account_class, case.case_id
+        if " AGI " in f" {score.description} ":
+            declared = agi_base_source_sentence(score) is not None
+            assert declared != (case.case_id in _ENTERED_WITHOUT_AGI_DECLARATION), case.case_id
