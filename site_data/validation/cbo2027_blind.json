@@ -213,7 +213,10 @@
       "percent_difference": 40.9,
       "corrected_model_10yr_billions": null,
       "corrected_percent_difference": null,
-      "retired_from_blind": null,
+      "retired_from_blind": [
+        "2026-12-11",
+        "Its gap was studied in lane BT2's measurement of premium dollars above the limits (BT2_employer_health_premium_path.md, outturn). No code change followed."
+      ],
       "gap_note": "The calculator estimates $488.3B of deficit reduction. CBO and JCT estimate $825.7B. The calculator's shortfall grew from 12.8% in the previous edition to 40.9% here. We are checking how much employer health compensation falls above the individual and family limits in the years the cap applies."
     },
     {
