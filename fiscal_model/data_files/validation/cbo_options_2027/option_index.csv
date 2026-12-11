@@ -1,0 +1,65 @@
+option,page_id,category,title,savings_10yr_summary
+1,62948,mandatory,Eliminate Title I Agriculture Programs,99
+2,62949,mandatory,Enact a Mandatory Update of Base Acres Used for ARC and PLC Payments,22
+3,62950,mandatory,Raise Fannie Mae's and Freddie Mac's Guarantee Fees and Decrease Their Eligible Loan Limits,8 to 23
+4,62951,mandatory,Adopt a Voucher Plan and Slow the Growth of Federal Contributions for Federal Employees' Health Benefits,27 to 30 (a)
+5,62952,mandatory,Introduce Enrollment Fees in TRICARE for Life,15
+6,62953,mandatory,Establish Caps on Federal Spending for Medicaid,289 to 729
+7,62954,mandatory,Reduce Federal Matching Rates for Medicaid,12 to 651
+8,62955,mandatory,Reduce Medicare's Coverage of Bad Debt,16 to 51
+9,62956,mandatory,Consolidate and Limit Medicare Payments for Graduate Medical Education,129 to 140
+10,62957,mandatory,Increase the Premiums Paid for Medicare Part B,575
+11,62958,mandatory,Modify Add-On Payments for Drugs Covered Under Medicare Part B,14
+12,62959,mandatory,Change Payments for Drugs Delivered by 340B Hospitals,21 to 101
+13,62960,mandatory,Increase Eligibility Requirements for Disproportionate Share Hospitals in the 340B Drug Pricing Program,26 to 42
+14,62961,mandatory,Reduce Payments for Hospital Outpatient Departments,183
+15,62962,mandatory,Modify Payments to Medicare Advantage Plans,136 to 524
+16,62963,mandatory,Eliminate Subsidies for Certain Meals in the National School Lunch School Breakfast and Child and Adult Care Food Programs,10
+17,62964,mandatory,Reduce Social Security Benefits for High Earners,53 to 212
+18,62965,mandatory,Establish a Uniform Social Security Benefit,324 to 664
+19,62966,mandatory,Raise the Full Retirement Age for Social Security,127
+20,62967,mandatory,Require Social Security Disability Insurance Applicants to Have Worked More in Recent Years,59
+21,62968,mandatory,Introduce Means-Testing for Eligibility for VA's Disability Compensation,511
+22,62969,mandatory,Use an Alternative Measure of Inflation to Index Social Security and Other Mandatory Programs,301
+23,62970,discretionary,Reduce the Department of Defense's Annual Budget,1751
+24,62971,discretionary,Cap Increases in Basic Pay for Military Service Members,23 (a)
+25,62972,discretionary,Replace Some Military Personnel With Civilian Employees,20 (a)
+26,62973,discretionary,Replace the Navy's Battleship With a New Destroyer,66
+27,62974,discretionary,Stop Building Ford Class Aircraft Carriers,24
+28,62975,discretionary,Cancel the Long-Range Standoff Weapon,15
+29,62976,discretionary,Cancel the Army's MV-75 Assault Aircraft,21
+30,62977,discretionary,Reduce the Size of the Fighter Force by Retiring the F-22,44
+31,62978,discretionary,Reduce the Basic Allowance for Housing to 80 Percent of Average Housing Costs,17 (a)
+32,62979,discretionary,Reduce Funding for International Affairs Programs,106
+33,62980,discretionary,Eliminate Federal Funding for the Corporation for National and Community Service,10
+34,62981,discretionary,Tighten Eligibility for Pell Grants,23 (a)
+35,62982,discretionary,Reduce the Annual Across-the-Board Adjustment for Federal Civilian Employees' Pay,64 to 126 (a)
+36,62983,discretionary,Reduce Certain Education and Transportation Grants to State and Local Governments,353
+37,62984,revenue,Increase Individual Income Tax Rates on Ordinary Income,353 to 2933
+38,62985,revenue,Impose a Surtax on Individuals' Adjusted Gross Income,455 to 3158
+39,62986,revenue,Eliminate or Modify Head-of-Household Filing Status,121 to 324
+40,62987,revenue,Eliminate or Limit Itemized Deductions,711 to 1484
+41,62988,revenue,Limit the Tax Exclusion for Employment-Based Health Benefits,677 to 1206
+42,62989,revenue,Eliminate Certain Tax Preferences for Education Expenses,114 to 125
+43,62990,revenue,Further Limit Retirement Contributions and Maximum Pension Benefits,203
+44,62991,revenue,Impose a Surtax on Certain Tax-Preferred Retirement Account Balances,71
+45,62992,revenue,Increase the Tax Rates on Long-Term Capital Gains and Qualified Dividends,129
+46,62993,revenue,Tax Profit Allocations Such as Carried Interest as Ordinary Compensation,197
+47,62994,revenue,Change the Taxation of Assets Transferred at Death,280 to 758
+48,62995,revenue,Impose a New Payroll Tax,2733 to 3690
+49,62996,revenue,Subject All Earnings to the Social Security Payroll Tax,1827 to 1893
+50,62997,revenue,Expand Social Security Coverage to Include Newly Hired State and Local Government Employees,158
+51,62998,revenue,Increase the Corporate Income Tax Rate,310
+52,62999,revenue,Tax Different Types of Foreign Income of U.S. Corporations More Uniformly,468
+53,63000,revenue,Eliminate the Low-Income Housing Tax Credit,95
+54,63001,revenue,Eliminate the LIFO Approach to Inventory Identification and the LCM and Subnormal Goods Methods of Inventory Valuation,95
+55,63002,revenue,Eliminate the Tax Exemption for New Qualified Private Activity Bonds,45
+56,63003,revenue,Expand the Base of the NIIT to Include the Income of Active Participants in S Corporations and Limited Partnerships,342
+57,63004,revenue,Increase Excise Taxes on Alcoholic Beverages,81 to 95
+58,63005,revenue,Increase Excise Taxes on Tobacco Products,43 to 50
+59,63006,revenue,Increase Excise Taxes on Motor Fuels and Adjust Them for Inflation,284 to 534
+60,63007,revenue,Impose a Value-Added Tax,2750 to 4400
+61,63008,revenue,Impose a Tax on Emissions of Greenhouse Gases,689 to 981
+62,63009,revenue,Impose a Tax on Financial Transactions,340
+63,63010,revenue,Increase Tariff Rates,471
+64,63011,revenue,Increase Federal Civilian Employees' Contributions to FERS,35

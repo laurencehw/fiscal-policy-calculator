@@ -336,9 +336,20 @@ def test_benefit_payments_are_not_treated_as_a_spend_out_case():
     assert result.outlay_rate_in_window > 0.99
 
 
+def _any_score(policy_id):
+    """A classified case is a scorecard row or a CBO 2027 blind-test row,
+    which by design is kept out of ``KNOWN_SCORES``."""
+    from fiscal_model.validation.blind_cbo2027 import BLIND_CASES
+
+    if policy_id in KNOWN_SCORES:
+        return KNOWN_SCORES[policy_id]
+    return {c.case_id: c.score for c in BLIND_CASES}[policy_id]
+
+
+
 def test_classified_spending_cases_build_with_their_class():
     for policy_id, account_class in _SPENDING_OUTLAY_CLASS.items():
-        policy = create_policy_from_score(KNOWN_SCORES[policy_id])
+        policy = create_policy_from_score(_any_score(policy_id))
         assert isinstance(policy, SpendingPolicy)
         assert policy.outlay_account_class == account_class
 
@@ -396,11 +407,11 @@ def test_only_a_score_that_states_a_schedule_gets_one():
     with_paths = [
         policy_id
         for policy_id in _SPENDING_OUTLAY_CLASS
-        if KNOWN_SCORES[policy_id].annual_authority_path_billions is not None
+        if _any_score(policy_id).annual_authority_path_billions is not None
     ]
     assert with_paths == ["iija_2021_discretionary"]
     for policy_id in _SPENDING_OUTLAY_CLASS:
         if policy_id in with_paths:
             continue
-        built = create_policy_from_score(KNOWN_SCORES[policy_id])
+        built = create_policy_from_score(_any_score(policy_id))
         assert built.budget_authority_path is None

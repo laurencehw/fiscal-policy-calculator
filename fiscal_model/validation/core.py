@@ -240,6 +240,12 @@ _SPENDING_OUTLAY_CLASS: dict[str, str] = {
     "cbo_opt42_nondefense_discretionary": "grants_and_procurement",
     # Infrastructure and community-development grants to states and localities.
     "cbo_opt43_state_local_grants": "construction_and_capital",
+    # CBO 2027 blind test (blind_cbo2027.py): the same four accounts as the
+    # 2024 rows above, so the same class, assigned before any was scored.
+    "cbo2027_opt32_international_affairs": "grants_and_procurement",
+    "cbo2027_opt33_national_service": "grants_and_procurement",
+    "cbo2027_opt34_pell_eligibility": "grants_and_procurement",
+    "cbo2027_opt36_nondefense_discretionary": "grants_and_procurement",
     # Social Security benefits: paid in the year owed, no authority-to-outlay lag.
     "ssfa_wep_gpo_repeal_outlays": "mandatory_benefit",
     # Caps on the whole discretionary budget, defense and nondefense together.

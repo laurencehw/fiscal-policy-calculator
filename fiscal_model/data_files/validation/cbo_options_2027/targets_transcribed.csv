@@ -1,0 +1,41 @@
+option,alt,cbo_page_id,label,measure,y2027,y2028,y2029,y2030,y2031,y2032,y2033,y2034,y2035,y2036,tot5,tot10,data_source,effective
+51,51.1,62998,Increase the corporate income tax rate by 2 percentage points to 23 percent,deficit_change,-18.1,-30.6,-32.6,-31.9,-31.9,-32.8,-32.9,-32.9,-33.0,-33.0,-145.1,-309.8,JCT,January 2027
+37,37.1,62984,Raise tax rates on ordinary income in all tax brackets by 2 percentage points,deficit_change,-174.7,-248.4,-267.4,-282.9,-295.0,-306.9,-319.2,-332.3,-346.0,-360.2,-1268.4,-2933.1,JCT,January 2027
+37,37.2,62984,Raise tax rates on ordinary income in the four highest tax brackets by 2 percentage points,deficit_change,-47.5,-62.3,-68.5,-72.8,-76.4,-79.6,-83.0,-86.9,-91.1,-95.4,-327.5,-763.5,JCT,January 2027
+37,37.3,62984,Raise tax rates on ordinary income in the two highest tax brackets by 2 percentage points,deficit_change,-24.5,-29.0,-32.9,-34.0,-35.2,-36.5,-37.8,-39.3,-41.2,-42.9,-155.6,-353.3,JCT,January 2027
+38,38.1,62985,"Impose a surtax of 2 percentage points on AGI above $20,000 for single filers and $40,000 for joint filers",deficit_change,-184.4,-277.5,-289.4,-304.7,-316.6,-329.1,-342.3,-356.3,-371.0,-386.2,-1372.6,-3157.7,JCT,January 2027
+38,38.2,62985,"Impose a surtax of 2 percentage points on AGI above $100,000 for single filers and $200,000 for joint filers",deficit_change,-66.3,-102.6,-107.4,-114.6,-119.3,-124.5,-129.8,-135.8,-142.1,-148.7,-510.2,-1191.2,JCT,January 2027
+38,38.3,62985,"Impose a surtax of 2 percentage points on AGI above $300,000 for single filers and $600,000 for joint filers",deficit_change,-24.9,-39.5,-41.2,-44.4,-46.1,-47.8,-49.6,-51.7,-54.0,-56.3,-196.1,-455.4,JCT,January 2027
+41,41.1,62988,Limit the income and payroll tax exclusion for employment-based health insurance to the 50th percentile of premiums,deficit_change,0,0,0,-94.3,-141.1,-156.4,-173.6,-192.7,-213.0,-235.3,-235.4,-1206.4,CBO; JCT,January 2030
+41,41.2,62988,Limit the income and payroll tax exclusion for employment-based health insurance to the 75th percentile of premiums,deficit_change,0,0,0,-49.1,-74.7,-84.8,-96.1,-109.2,-123.5,-139.7,-123.8,-677.1,CBO; JCT,January 2030
+41,41.3,62988,Limit only the income tax exclusion for employment-based health insurance to the 50th percentile of premiums,deficit_change,0,0,0,-64.5,-96.5,-107.0,-118.9,-132.0,-145.8,-161.0,-161.0,-825.7,CBO; JCT,January 2030
+45,1,62992,ltcg_qdiv +2pp (to 2/17/22%),deficit_change,-2.6,-9.2,-10.2,-13.4,-14.1,-14.6,-15.2,-15.9,-16.5,-17.2,-49.5,-129.0,JCT,Jan 2027
+47,47.1,62994,Enact carryover basis for assets held until death,deficit_change,-3.5,-10.8,-16.2,-21.2,-26.3,-30.3,-35.0,-40.1,-45.5,-51.5,-78.0,-280.4,JCT,January 2027
+47,47.2,62994,Include accrued capital gains in the last income tax return of decedents,deficit_change,-12.4,-63.9,-65.3,-68.3,-72.8,-78.5,-85.3,-93.4,-103.3,-114.5,-282.7,-757.5,JCT,January 2027
+48,48.1,62995,Impose a payroll tax of 2 percent on all earnings,deficit_change,-121.0,-252.2,-261.2,-270.4,-279.8,-289.4,-299.2,-309.2,-319.7,-330.3,-1184.6,-2732.6,JCT,January 2027
+48,48.2,62995,Impose a payroll tax of 2 percent on all compensation,deficit_change,-176.8,-336.2,-349.0,-361.9,-375.2,-389.0,-403.1,-417.6,-432.8,-448.3,-1599.1,-3689.9,JCT,January 2027
+49,49.1,62996,Subject all earnings to SS payroll tax; no additional benefits above taxable max,deficit_change,-54.4,-184.3,-190.1,-194.9,-199.2,-203.7,-208.4,-213.4,-219.4,-225.6,-822.9,-1893.3,CBO; JCT (income/payroll offset applied),January 2027
+49,49.2,62996,Subject all earnings to SS payroll tax; benefits on all taxed earnings,deficit_change,-54.4,-183.6,-188.3,-191.8,-194.6,-197.4,-200.0,-202.6,-205.8,-208.7,-812.7,-1827.2,CBO; JCT (income/payroll offset applied),January 2027
+32,32.BA,62979,International affairs -25% budget authority,budget_authority,0,-14,-14,-14,-15,-15,-15,-16,-16,-16,-57,-135,CBO,October 2027
+32,32.OUT,62979,International affairs -25% outlays,outlays,0,-4,-8,-11,-12,-13,-14,-14,-15,-15,-34,-106,CBO,October 2027
+33,33.BA,62980,Eliminate CNCS funding except NST budget authority,budget_authority,0,-1.3,-1.3,-1.4,-1.4,-1.4,-1.5,-1.5,-1.5,-1.6,-5.4,-12.9,CBO,October 2027
+33,33.OUT,62980,Eliminate CNCS funding except NST outlays,outlays,0,-0.2,-0.8,-1.1,-1.2,-1.3,-1.3,-1.4,-1.5,-1.5,-3.4,-10.4,CBO,October 2027
+34,34.BA,62981,Pell eligibility restricted to max-award students discretionary BA,budget_authority,0,-2.6,-2.7,-2.7,-2.8,-2.9,-2.9,-3.0,-3.0,-3.1,-10.8,-25.7,CBO,October 2027
+34,34.OUT,62981,Pell eligibility discretionary outlays,outlays,0,-0.7,-2.6,-2.7,-2.7,-2.8,-2.9,-2.9,-3.0,-3.0,-8.7,-23.3,CBO,October 2027
+34,34.MAND,62981,Pell eligibility mandatory outlays,mandatory_outlays,0,-0.3,-1.2,-1.3,-1.3,-1.3,-1.4,-1.4,-1.4,-1.5,-4.1,-11.2,CBO,October 2027
+36,36.BA,62983,One-third cut to transportation and education grants spending authority,spending_authority,0,-44,-44,-45,-46,-47,-48,-49,-50,-51,-180,-425,CBO,October 2027
+36,36.OUT,62983,One-third cut to transportation and education grants outlays,outlays,0,-13,-31,-38,-41,-43,-45,-46,-48,-49,-122,-353,CBO,October 2027
+23,23.BA,62970,Reduce DoD annual budget budget authority,budget_authority,0,-50,-105,-165,-220,-280,-285,-290,-300,-305,-540,-2000,CBO,October 2027
+23,23.OUT,62970,Reduce DoD annual budget outlays,outlays,0,-29,-73,-125,-178,-234,-260,-273,-285,-293,-405,-1751,CBO,October 2027
+24,24.BA,62971,Cap military basic pay raises at ECI-0.5pp budget authority,budget_authority,0,-0.4,-1.1,-1.7,-2.4,-3.1,-3.4,-3.5,-3.6,-3.7,-5.6,-22.7,CBO,January 2028
+25,25.BA,62972,Replace 80k military with 64k civilians budget authority,budget_authority,0,-0.3,-1.0,-1.7,-2.4,-2.9,-3.0,-3.1,-3.3,-3.5,-5.5,-21.2,CBO,October 2027
+26,26.BA,62973,Replace BBGN battleship with DDG(X) budget authority,budget_authority,0,-23.5,-2.8,-19.1,-16.0,4.8,-16.6,2.6,-17.4,2.5,-61.4,-85.5,CBO,October 2027
+27,27.BA,62974,Stop building Ford class carriers budget authority,budget_authority,0,-2.6,-2.7,-3.0,-5.0,-7.0,-6.9,-3.4,-3.4,-3.5,-13.3,-37.5,CBO,October 2027
+28,28.BA,62975,Cancel LRSO and W80-4 budget authority,budget_authority,0,-2.1,-2.7,-2.9,-3.9,-2.4,-1.4,-0.5,0,0,-11.6,-15.8,CBO,October 2027
+29,29.BA,62976,Cancel MV-75 budget authority,budget_authority,0,-2.2,-2.3,-2.4,-2.7,-3.3,-4.1,-3.7,-3.5,-3.4,-9.6,-27.8,CBO,October 2027
+30,30.BA,62977,Retire the F-22 fleet budget authority,budget_authority,0,-5.6,-5.6,-5.6,-5.7,-5.4,-4.8,-4.7,-4.7,-4.8,-22.5,-47.0,CBO,October 2027
+30,30.OUT,62977,Retire the F-22 fleet outlays,outlays,0,-3.0,-4.5,-5.0,-5.3,-5.5,-5.5,-5.3,-5.0,-4.9,-17.9,-44.0,CBO,October 2027
+31,31.BA,62978,BAH to 80% of housing costs budget authority,budget_authority,0,-0.1,-0.3,-0.8,-1.3,-1.8,-2.4,-2.9,-3.6,-4.2,-2.5,-17.4,CBO,January 2028
+35,35.1BA,62982,Civilian pay adjustment -0.5pp additional budget authority,budget_authority,0,-1.0,-2.3,-3.8,-5.3,-6.9,-8.5,-10.3,-12.2,-14.1,-12.3,-64.3,CBO,January 2028
+35,35.2BA,62982,Civilian pay adjustment -1.0pp additional budget authority,budget_authority,0,-1.9,-4.6,-7.5,-10.5,-13.6,-16.9,-20.3,-23.9,-27.7,-24.6,-127.0,CBO,January 2028
+63,63.1,63010,Tariff +2pp on all imported goods from all countries (CBO; income/payroll offset applied),deficit_change,-24.5,-42.7,-46.3,-48.0,-49.1,-50.0,-50.9,-51.7,-53.0,-54.5,-210.6,-470.7,CBO,January 2027
