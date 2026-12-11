@@ -11,7 +11,7 @@ import type { BudgetAnatomyFile } from "./anatomy";
 import type { ChangesFile } from "./changes";
 import { INDEX_NOTE, orderSnapshots, type Snapshot, type SnapshotIndex, type SnapshotIndexEntry } from "./research";
 import { ARCHIVED_AREA, isArchived } from "./lawStatus";
-import type { BuildRow, ErrataEntry, ErrataFile, EstimatesFile, Evidence, Manifest, MissExplanations, Parameter, ParametersFile, PresetEstimates, ScorecardEntry, SealedBattery, PresetFile, PresetInfo, ResultViews, ScoreResult, StatesData, TrackerIndex, TrackerRow, ValuesArchetype, YearlyEffect } from "./types";
+import type { BuildRow, Cbo2027Blind, ErrataEntry, ErrataFile, EstimatesFile, Evidence, Manifest, MissExplanations, Parameter, ParametersFile, PresetEstimates, ScorecardEntry, SealedBattery, PresetFile, PresetInfo, ResultViews, ScoreResult, StatesData, TrackerIndex, TrackerRow, ValuesArchetype, YearlyEffect } from "./types";
 
 export const DATA_DIR = path.join(process.cwd(), "..", "site_data");
 
@@ -128,6 +128,12 @@ export function errata(): ErrataEntry[] {
 export function sealedBattery(): SealedBattery | null {
   const file = path.join(DATA_DIR, "validation", "sealed.json");
   return fs.existsSync(file) ? read<SealedBattery>("validation", "sealed.json") : null;
+}
+
+/** The frozen CBO December 2026 blind result, or null before the first export that writes it. */
+export function cbo2027Blind(): Cbo2027Blind | null {
+  const file = path.join(DATA_DIR, "validation", "cbo2027_blind.json");
+  return fs.existsSync(file) ? read<Cbo2027Blind>("validation", "cbo2027_blind.json") : null;
 }
 
 /** Owner-approved benchmark miss explanations, or null when the file is missing or malformed. */
