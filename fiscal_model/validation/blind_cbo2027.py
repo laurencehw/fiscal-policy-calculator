@@ -403,6 +403,11 @@ RETIRED_FROM_BLIND["cbo2027_opt47_gains_at_death"] = (
     "Its gap was studied in lane BT1's reconciliation of the gains-at-death "
     "inputs (BT1_gains_at_death_level.md, outturn). No code change followed.",
 )
+RETIRED_FROM_BLIND["cbo2027_opt41_employer_health_income_only"] = (
+    "2026-12-11",
+    "Its gap was studied in lane BT2's measurement of premium dollars above "
+    "the limits (BT2_employer_health_premium_path.md, outturn). No code change followed.",
+)
 
 
 def corrected_entry(case: SealedCase) -> SealedCase | None:
