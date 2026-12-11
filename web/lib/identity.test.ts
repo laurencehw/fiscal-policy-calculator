@@ -202,10 +202,23 @@ test("tierBadge links own benchmark rows to #bench-<id>, falls back to tier card
   );
   assert.equal(tierBadge(ownWithoutId)?.href, "/audit#tier-out-of-sample");
 
-  const bandBadge = tierBadge(estimateIdentity(noRow.conventional, "model"));
+  // The live preset's class shows a range only while it holds three distinct
+  // designs, and the nightly data can cross that line either way. Pin the
+  // class-band wording on a fixed identity, and check the live preset against
+  // whichever state it is in.
+  const liveIdentity = estimateIdentity(noRow.conventional, "model");
+  const liveBadge = tierBadge(liveIdentity);
+  assert.ok(liveBadge);
+  assert.equal(liveBadge.key, "none");
+  assert.equal(liveBadge.label, "No benchmark");
+  assert.equal(liveBadge.href, "/audit#by-class");
+  assert.match(
+    liveBadge.title,
+    liveIdentity.classBand ? /option checks/i : /No published (benchmark|score) for this exact figure/,
+  );
+
+  const bandBadge = tierBadge({ ...liveIdentity, classBand: true });
   assert.ok(bandBadge);
-  assert.equal(bandBadge.key, "none");
-  assert.equal(bandBadge.label, "No benchmark");
   assert.equal(bandBadge.href, "/audit#by-class");
   assert.match(bandBadge.title, /option checks/i);
 
