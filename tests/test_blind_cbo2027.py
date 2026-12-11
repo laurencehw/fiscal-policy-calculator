@@ -134,3 +134,31 @@ def test_the_original_result_is_archived_and_does_not_move():
     assert a["corrected_entry_reading"]["repeat_designs"]["mean_abs_error"] == 13.1
     for row, case in zip(a["rows"], BLIND_CASES, strict=True):
         assert row["published_10yr_billions"] == case.score.ten_year_cost
+
+
+def test_the_site_payload_is_the_archive_and_never_a_fresh_run(monkeypatch):
+    """The audit page prints the frozen result: 14 repeat rows at 16.8%, 13.1% beside it."""
+    import json
+    from pathlib import Path
+
+    from fiscal_model.validation import compare
+    from scripts import export_static
+
+    def _refuse(*args, **kwargs):
+        raise AssertionError("the site payload must not score anything")
+
+    monkeypatch.setattr(compare, "validate_policy", _refuse)
+    payload = export_static.cbo2027_blind_payload()
+    assert len(payload["rows"]) == 15
+    assert payload["repeat_designs"]["scored"] == 14
+    assert payload["repeat_designs"]["mean_abs_error"] == 16.8
+    assert payload["repeat_designs_corrected"]["mean_abs_error"] == 13.1
+    both = [r for r in payload["rows"] if r["corrected_percent_difference"] is not None]
+    assert [(r["percent_difference"], r["corrected_percent_difference"]) for r in both] == [
+        (32.8, 2.9),
+        (29.5, 7.6),
+        (10.9, -11.0),
+    ]
+    assert sum(1 for r in payload["rows"] if r["gap_note"]) == 6
+    committed = Path(export_static.__file__).resolve().parents[1] / "site_data" / "validation" / "cbo2027_blind.json"
+    assert json.loads(committed.read_text(encoding="utf-8")) == json.loads(json.dumps(payload))

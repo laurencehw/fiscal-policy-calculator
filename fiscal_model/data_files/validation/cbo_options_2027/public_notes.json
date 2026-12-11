@@ -1,0 +1,41 @@
+{
+  "approved_by": "owner (review of 2026-12-11)",
+  "approved_on": "2026-12-11",
+  "card": {
+    "question": "How did the calculator do on CBO's December 2026 release?",
+    "paragraphs": [
+      "Across 14 versions of policies the calculator had seen in earlier editions, its estimates differed from the published figures by 16.8% on average. We had predicted 15% or less. Eight of the 14 were within 15%.",
+      "After scoring, we found that we had entered three surtaxes using taxable income. CBO specified adjusted gross income. Correcting the entry brings the average error for the 14 repeat designs to 13.1%. Two of the three surtaxes count in that average. The third used a new threshold and is reported separately."
+    ]
+  },
+  "surtax_rows": [
+    {
+      "case_id": "cbo2027_opt38_agi_surtax_low_threshold_2pp",
+      "threshold": "$20,000 / $40,000"
+    },
+    {
+      "case_id": "cbo2027_opt38_agi_surtax_high_threshold_2pp",
+      "threshold": "$100,000 / $200,000"
+    },
+    {
+      "case_id": "cbo2027_opt38_agi_surtax_300k_2pp",
+      "threshold": "$300,000 / $600,000, new design"
+    }
+  ],
+  "surtax_note": "\"Low\" and \"high\" refer to estimated deficit reduction. The third row crosses the benchmark and its gap grows slightly. CBO also indexes the thresholds after 2027, while the calculator's rows hold them fixed.",
+  "caveats": [
+    "The average gives each repeat row's percentage gap equal weight. It is not weighted by dollars, and it is not an estimate for the whole calculator.",
+    "Several rows are alternatives within the same CBO option. Eleven of the volume's 64 options supplied at least one row the calculator could score, all from the revenue and discretionary-spending sections.",
+    "The one new threshold is a single observation on a new design.",
+    "Four repeat rows fell outside the range their kind of policy had shown before; two remain outside after the correction. We had predicted none.",
+    "The corporate-rate row used CBO's February 2024 corporate receipts path, because the calculator held no February 2026 path when the test was locked. The four spending rows share one spend-out class, and the Pell row covers the discretionary component only."
+  ],
+  "gap_notes": {
+    "cbo2027_opt37_top2_brackets_2pp": "The calculator estimates $294.4B, 16.7% below JCT's $353.3B. It comes much closer when the same increase applies to every bracket. The comparison points to the upper end of the schedule. We have yet to establish how much of the gap comes from the projected income above those thresholds.",
+    "cbo2027_opt38_agi_surtax_low_threshold_2pp": "The original estimate was 32.8% low. We used taxable income even though the option specifies adjusted gross income. Correcting the income column raises the estimate from $2.12T to $3.07T, 2.9% below JCT's $3.16T.",
+    "cbo2027_opt38_agi_surtax_high_threshold_2pp": "The same entry error left the original estimate 29.5% low. Using adjusted gross income raises the estimate from $839.4B to $1,101.0B. JCT estimates $1,191.2B, leaving a 7.6% gap.",
+    "cbo2027_opt41_employer_health_income_only": "The calculator estimates $488.3B of deficit reduction. CBO and JCT estimate $825.7B. The calculator's shortfall grew from 12.8% in the previous edition to 40.9% here. We are checking how much employer health compensation falls above the individual and family limits in the years the cap applies.",
+    "cbo2027_opt45_ltcg_qdiv_2pp": "The calculator estimates $103.5B against JCT's $129.0B, a 19.8% shortfall. Both estimates rose from the previous edition, but JCT's rose faster. One question is how much of the difference comes from projected gains and dividends and how much comes from when people sell assets after a rate increase.",
+    "cbo2027_opt47_gains_at_death": "The calculator estimates $391.6B against JCT's $757.5B. It also came in low in the previous edition. Two inputs in the calculator imply quite different amounts of unrealized gains passing at death. We are checking which assets and transfers each one covers before changing the estimate."
+  }
+}

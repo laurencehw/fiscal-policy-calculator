@@ -31,6 +31,8 @@ once a night, and written as JSON under ``site_data/``:
 - ``build-catalog.json``: the Build page's checkable rows, in catalog order,
   each with the same ``cbo_published`` and ``status`` fields.
 - ``validation/scorecard.json``: the API's ``/validation/scorecard`` answer.
+- ``validation/cbo2027_blind.json``: the CBO 2027 blind test, read from its
+  archived result; never recomputed and never pooled.
 - ``validation/sealed.json``: the sealed battery, scored, never pooled with the
   out-of-sample tier.
 - ``validation/evidence.json``: the generated validation figures the app's About
@@ -453,6 +455,60 @@ def sealed_payload() -> dict[str, Any]:
         row["source_url"] = urls.get(row["case_id"])
         row.setdefault("name", names.get(row["case_id"]))
     return report
+
+
+def cbo2027_blind_payload() -> dict[str, Any]:
+    """The CBO 2027 blind test as the Audit page shows it.
+
+    Read from the archived result of 2026-12-11 and the owner-approved public
+    notes. Nothing here runs the engine, so the published blind figures cannot
+    move when the model does.
+    """
+    from fiscal_model.validation.blind_cbo2027 import (
+        BLIND_CASES,
+        DATA_DIR,
+        RETIRED_FROM_BLIND,
+        load_archive,
+    )
+
+    archive = load_archive()
+    notes = json.loads((DATA_DIR / "public_notes.json").read_text(encoding="utf-8"))
+    cases = {case.case_id: case for case in BLIND_CASES}
+    corrected = {r["case_id"]: r for r in archive["corrected_entry_reading"]["rows"]}
+    rows = []
+    for row in archive["rows"]:
+        case = cases[row["case_id"]]
+        fixed = corrected.get(row["case_id"])
+        rows.append({
+            "case_id": row["case_id"],
+            "label": case.score.name.replace("CBO 2026 Option", "Option"),
+            "group": row["group"],
+            "source": row["source"],
+            "source_url": row["page"],
+            "published_10yr_billions": row["published_10yr_billions"],
+            "model_10yr_billions": row["model_10yr_billions"],
+            "percent_difference": row["percent_difference"],
+            "corrected_model_10yr_billions": fixed["model_10yr_billions"] if fixed else None,
+            "corrected_percent_difference": fixed["percent_difference"] if fixed else None,
+            "retired_from_blind": list(RETIRED_FROM_BLIND[row["case_id"]])
+            if row["case_id"] in RETIRED_FROM_BLIND else None,
+            "gap_note": notes["gap_notes"].get(row["case_id"]),
+        })
+    return {
+        "volume": archive["volume"],
+        "released": archive["released"],
+        "scored_on": archive["scored_on"],
+        "engine_pin": archive["engine_pin"],
+        "options_in_volume": archive["classification"]["options"],
+        "options_with_a_row": archive["classification"]["options_with_a_runnable_row"],
+        "repeat_designs": archive["repeat_designs"],
+        "repeat_designs_corrected": archive["corrected_entry_reading"]["repeat_designs"],
+        "card": notes["card"],
+        "surtax_rows": notes["surtax_rows"],
+        "surtax_note": notes["surtax_note"],
+        "caveats": notes["caveats"],
+        "rows": rows,
+    }
 
 
 def scorecard_payload() -> dict[str, Any]:
@@ -944,6 +1000,7 @@ def export(
     _write(out / "validation" / "scorecard.json", scorecard)
     _write(out / "validation" / "evidence.json", evidence_payload())
     _write(out / "validation" / "sealed.json", sealed_payload())
+    _write(out / "validation" / "cbo2027_blind.json", cbo2027_blind_payload())
     _write(out / "validation" / "miss_explanations.json", miss_explanations_payload())
     tracker_index, tracker_scored = tracker_payloads()
     # 11,000 bills: indentation alone would double the size.

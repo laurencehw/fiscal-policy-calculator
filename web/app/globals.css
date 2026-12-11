@@ -704,6 +704,8 @@ details.whytip[open] > p { margin: 6px 0 0; max-width: 62ch; font-size: 14px; co
 .tiercard { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: 12px 24px; padding: 14px 0; border-bottom: 1px solid var(--rule); scroll-margin-top: 16px; }
 .tiercard .stage { border-right: 0; padding: 0; }
 .tiercard h3 { font-family: var(--display); font-weight: 500; font-size: 20px; margin: 0; line-height: 1.2; }
+.tiercard.twofigures .stage { display: grid; gap: 8px; align-content: start; }
+.tiercard.twofigures .stage .v small { display: block; line-height: 1.35; }
 .tierbody { display: grid; gap: 8px; align-content: start; min-width: 0; }
 .tierbody p, .tierbody li { margin: 0; max-width: 65ch; font-size: 16px; line-height: 1.5; }
 .tierbody ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; color: var(--muted); }

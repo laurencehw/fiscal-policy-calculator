@@ -687,3 +687,47 @@ export type EstimatesFile = {
   reason_codes: { code: string; label: string }[];
   presets: Record<string, PresetEstimates>;
 };
+
+/** Summary of one reading of the CBO 2027 repeat designs. */
+export type Cbo2027Summary = {
+  entered: number;
+  scored: number;
+  mean_abs_error: number;
+  median_abs_error: number;
+  within_15: number;
+  within_25: number;
+  outside_class_band: number;
+};
+
+/** One row of site_data/validation/cbo2027_blind.json. Positive percent_difference: the calculator is low. */
+export type Cbo2027Row = {
+  case_id: string;
+  label: string;
+  group: "repeat" | "new";
+  source: string;
+  source_url: string | null;
+  published_10yr_billions: number;
+  model_10yr_billions: number;
+  percent_difference: number;
+  corrected_model_10yr_billions: number | null;
+  corrected_percent_difference: number | null;
+  retired_from_blind: [string, string] | null;
+  gap_note: string | null;
+};
+
+/** site_data/validation/cbo2027_blind.json: the frozen December 2026 blind result and its approved copy. */
+export type Cbo2027Blind = {
+  volume: string;
+  released: string;
+  scored_on: string;
+  engine_pin: string;
+  options_in_volume: number;
+  options_with_a_row: number;
+  repeat_designs: Cbo2027Summary;
+  repeat_designs_corrected: Cbo2027Summary;
+  card: { question: string; paragraphs: string[] };
+  surtax_rows: { case_id: string; threshold: string }[];
+  surtax_note: string;
+  caveats: string[];
+  rows: Cbo2027Row[];
+};

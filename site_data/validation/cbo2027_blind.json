@@ -1,0 +1,276 @@
+{
+  "volume": "CBO, Options for Reducing the Deficit: 2027 to 2036",
+  "released": "2026-12-10",
+  "scored_on": "2026-12-11",
+  "engine_pin": "1b09693cb32d83e6b9e97238f6700e93fa3558db",
+  "options_in_volume": 64,
+  "options_with_a_row": 11,
+  "repeat_designs": {
+    "entered": 14,
+    "scored": 14,
+    "mean_abs_error": 16.8,
+    "median_abs_error": 11.0,
+    "within_15": 8,
+    "within_25": 10,
+    "outside_class_band": 4
+  },
+  "repeat_designs_corrected": {
+    "entered": 14,
+    "scored": 14,
+    "mean_abs_error": 13.1,
+    "median_abs_error": 8.0,
+    "within_15": 10,
+    "within_25": 12,
+    "outside_class_band": 2
+  },
+  "card": {
+    "question": "How did the calculator do on CBO's December 2026 release?",
+    "paragraphs": [
+      "Across 14 versions of policies the calculator had seen in earlier editions, its estimates differed from the published figures by 16.8% on average. We had predicted 15% or less. Eight of the 14 were within 15%.",
+      "After scoring, we found that we had entered three surtaxes using taxable income. CBO specified adjusted gross income. Correcting the entry brings the average error for the 14 repeat designs to 13.1%. Two of the three surtaxes count in that average. The third used a new threshold and is reported separately."
+    ]
+  },
+  "surtax_rows": [
+    {
+      "case_id": "cbo2027_opt38_agi_surtax_low_threshold_2pp",
+      "threshold": "$20,000 / $40,000"
+    },
+    {
+      "case_id": "cbo2027_opt38_agi_surtax_high_threshold_2pp",
+      "threshold": "$100,000 / $200,000"
+    },
+    {
+      "case_id": "cbo2027_opt38_agi_surtax_300k_2pp",
+      "threshold": "$300,000 / $600,000, new design"
+    }
+  ],
+  "surtax_note": "\"Low\" and \"high\" refer to estimated deficit reduction. The third row crosses the benchmark and its gap grows slightly. CBO also indexes the thresholds after 2027, while the calculator's rows hold them fixed.",
+  "caveats": [
+    "The average gives each repeat row's percentage gap equal weight. It is not weighted by dollars, and it is not an estimate for the whole calculator.",
+    "Several rows are alternatives within the same CBO option. Eleven of the volume's 64 options supplied at least one row the calculator could score, all from the revenue and discretionary-spending sections.",
+    "The one new threshold is a single observation on a new design.",
+    "Four repeat rows fell outside the range their kind of policy had shown before; two remain outside after the correction. We had predicted none.",
+    "The corporate-rate row used CBO's February 2024 corporate receipts path, because the calculator held no February 2026 path when the test was locked. The four spending rows share one spend-out class, and the Pell row covers the discretionary component only."
+  ],
+  "rows": [
+    {
+      "case_id": "cbo2027_opt32_international_affairs",
+      "label": "Option 32: Cut International Affairs Funding 25%",
+      "group": "repeat",
+      "source": "Congressional Budget Office",
+      "source_url": "https://www.cbo.gov/budget-options/62979",
+      "published_10yr_billions": -106.0,
+      "model_10yr_billions": -113.8,
+      "percent_difference": -7.4,
+      "corrected_model_10yr_billions": null,
+      "corrected_percent_difference": null,
+      "retired_from_blind": null,
+      "gap_note": null
+    },
+    {
+      "case_id": "cbo2027_opt33_national_service",
+      "label": "Option 33: End National Community Service Funding",
+      "group": "repeat",
+      "source": "Congressional Budget Office",
+      "source_url": "https://www.cbo.gov/budget-options/62980",
+      "published_10yr_billions": -10.4,
+      "model_10yr_billions": -10.6,
+      "percent_difference": -1.6,
+      "corrected_model_10yr_billions": null,
+      "corrected_percent_difference": null,
+      "retired_from_blind": null,
+      "gap_note": null
+    },
+    {
+      "case_id": "cbo2027_opt34_pell_eligibility",
+      "label": "Option 34: Tighten Pell Grant Eligibility",
+      "group": "repeat",
+      "source": "Congressional Budget Office",
+      "source_url": "https://www.cbo.gov/budget-options/62981",
+      "published_10yr_billions": -23.3,
+      "model_10yr_billions": -21.1,
+      "percent_difference": 9.3,
+      "corrected_model_10yr_billions": null,
+      "corrected_percent_difference": null,
+      "retired_from_blind": null,
+      "gap_note": null
+    },
+    {
+      "case_id": "cbo2027_opt36_nondefense_discretionary",
+      "label": "Option 36: Cut Education and Transportation Grants by One-Third",
+      "group": "repeat",
+      "source": "Congressional Budget Office",
+      "source_url": "https://www.cbo.gov/budget-options/62983",
+      "published_10yr_billions": -353.0,
+      "model_10yr_billions": -357.6,
+      "percent_difference": -1.3,
+      "corrected_model_10yr_billions": null,
+      "corrected_percent_difference": null,
+      "retired_from_blind": null,
+      "gap_note": null
+    },
+    {
+      "case_id": "cbo2027_opt37_all_rates_2pp",
+      "label": "Option 37: All Ordinary Rates +2pp",
+      "group": "repeat",
+      "source": "Joint Committee on Taxation",
+      "source_url": "https://www.cbo.gov/budget-options/62984",
+      "published_10yr_billions": -2933.1,
+      "model_10yr_billions": -2861.2,
+      "percent_difference": 2.5,
+      "corrected_model_10yr_billions": null,
+      "corrected_percent_difference": null,
+      "retired_from_blind": null,
+      "gap_note": null
+    },
+    {
+      "case_id": "cbo2027_opt37_top4_brackets_2pp",
+      "label": "Option 37: Top Four Brackets +2pp",
+      "group": "repeat",
+      "source": "Joint Committee on Taxation",
+      "source_url": "https://www.cbo.gov/budget-options/62984",
+      "published_10yr_billions": -763.5,
+      "model_10yr_billions": -665.6,
+      "percent_difference": 12.8,
+      "corrected_model_10yr_billions": null,
+      "corrected_percent_difference": null,
+      "retired_from_blind": null,
+      "gap_note": null
+    },
+    {
+      "case_id": "cbo2027_opt37_top2_brackets_2pp",
+      "label": "Option 37: Top Two Brackets +2pp",
+      "group": "repeat",
+      "source": "Joint Committee on Taxation",
+      "source_url": "https://www.cbo.gov/budget-options/62984",
+      "published_10yr_billions": -353.3,
+      "model_10yr_billions": -294.4,
+      "percent_difference": 16.7,
+      "corrected_model_10yr_billions": null,
+      "corrected_percent_difference": null,
+      "retired_from_blind": null,
+      "gap_note": "The calculator estimates $294.4B, 16.7% below JCT's $353.3B. It comes much closer when the same increase applies to every bracket. The comparison points to the upper end of the schedule. We have yet to establish how much of the gap comes from the projected income above those thresholds."
+    },
+    {
+      "case_id": "cbo2027_opt38_agi_surtax_low_threshold_2pp",
+      "label": "Option 38: 2pp AGI Surtax Above $20K",
+      "group": "repeat",
+      "source": "Joint Committee on Taxation",
+      "source_url": "https://www.cbo.gov/budget-options/62985",
+      "published_10yr_billions": -3157.7,
+      "model_10yr_billions": -2121.1,
+      "percent_difference": 32.8,
+      "corrected_model_10yr_billions": -3066.9,
+      "corrected_percent_difference": 2.9,
+      "retired_from_blind": [
+        "2026-12-11",
+        "Its gap was read to find the income-column entry error (REVIEW_cbo_options_2027_blind.md, outturn)."
+      ],
+      "gap_note": "The original estimate was 32.8% low. We used taxable income even though the option specifies adjusted gross income. Correcting the income column raises the estimate from $2.12T to $3.07T, 2.9% below JCT's $3.16T."
+    },
+    {
+      "case_id": "cbo2027_opt38_agi_surtax_high_threshold_2pp",
+      "label": "Option 38: 2pp AGI Surtax Above $100K",
+      "group": "repeat",
+      "source": "Joint Committee on Taxation",
+      "source_url": "https://www.cbo.gov/budget-options/62985",
+      "published_10yr_billions": -1191.2,
+      "model_10yr_billions": -839.4,
+      "percent_difference": 29.5,
+      "corrected_model_10yr_billions": -1101.0,
+      "corrected_percent_difference": 7.6,
+      "retired_from_blind": [
+        "2026-12-11",
+        "Its gap was read to find the income-column entry error (REVIEW_cbo_options_2027_blind.md, outturn)."
+      ],
+      "gap_note": "The same entry error left the original estimate 29.5% low. Using adjusted gross income raises the estimate from $839.4B to $1,101.0B. JCT estimates $1,191.2B, leaving a 7.6% gap."
+    },
+    {
+      "case_id": "cbo2027_opt38_agi_surtax_300k_2pp",
+      "label": "Option 38: 2pp AGI Surtax Above $300K",
+      "group": "new",
+      "source": "Joint Committee on Taxation",
+      "source_url": "https://www.cbo.gov/budget-options/62985",
+      "published_10yr_billions": -455.4,
+      "model_10yr_billions": -405.9,
+      "percent_difference": 10.9,
+      "corrected_model_10yr_billions": -505.6,
+      "corrected_percent_difference": -11.0,
+      "retired_from_blind": [
+        "2026-12-11",
+        "Its gap was read to find the income-column entry error (REVIEW_cbo_options_2027_blind.md, outturn)."
+      ],
+      "gap_note": null
+    },
+    {
+      "case_id": "cbo2027_opt41_employer_health_income_only",
+      "label": "Option 41: Limit the Income-Tax Exclusion for Employer Health Benefits",
+      "group": "repeat",
+      "source": "Congressional Budget Office",
+      "source_url": "https://www.cbo.gov/budget-options/62988",
+      "published_10yr_billions": -825.7,
+      "model_10yr_billions": -488.3,
+      "percent_difference": 40.9,
+      "corrected_model_10yr_billions": null,
+      "corrected_percent_difference": null,
+      "retired_from_blind": null,
+      "gap_note": "The calculator estimates $488.3B of deficit reduction. CBO and JCT estimate $825.7B. The calculator's shortfall grew from 12.8% in the previous edition to 40.9% here. We are checking how much employer health compensation falls above the individual and family limits in the years the cap applies."
+    },
+    {
+      "case_id": "cbo2027_opt45_ltcg_qdiv_2pp",
+      "label": "Option 45: LTCG and Qualified Dividends +2pp",
+      "group": "repeat",
+      "source": "Joint Committee on Taxation",
+      "source_url": "https://www.cbo.gov/budget-options/62992",
+      "published_10yr_billions": -129.0,
+      "model_10yr_billions": -103.5,
+      "percent_difference": 19.8,
+      "corrected_model_10yr_billions": null,
+      "corrected_percent_difference": null,
+      "retired_from_blind": null,
+      "gap_note": "The calculator estimates $103.5B against JCT's $129.0B, a 19.8% shortfall. Both estimates rose from the previous edition, but JCT's rose faster. One question is how much of the difference comes from projected gains and dividends and how much comes from when people sell assets after a rate increase."
+    },
+    {
+      "case_id": "cbo2027_opt47_gains_at_death",
+      "label": "Option 47: Tax Accrued Gains at Death",
+      "group": "repeat",
+      "source": "Joint Committee on Taxation",
+      "source_url": "https://www.cbo.gov/budget-options/62994",
+      "published_10yr_billions": -757.5,
+      "model_10yr_billions": -391.6,
+      "percent_difference": 48.3,
+      "corrected_model_10yr_billions": null,
+      "corrected_percent_difference": null,
+      "retired_from_blind": null,
+      "gap_note": "The calculator estimates $391.6B against JCT's $757.5B. It also came in low in the previous edition. Two inputs in the calculator imply quite different amounts of unrealized gains passing at death. We are checking which assets and transfers each one covers before changing the estimate."
+    },
+    {
+      "case_id": "cbo2027_opt48_new_payroll_2pct",
+      "label": "Option 48: New 2% Payroll Tax on All Earnings",
+      "group": "repeat",
+      "source": "Joint Committee on Taxation",
+      "source_url": "https://www.cbo.gov/budget-options/62995",
+      "published_10yr_billions": -2732.6,
+      "model_10yr_billions": -2963.3,
+      "percent_difference": -8.4,
+      "corrected_model_10yr_billions": null,
+      "corrected_percent_difference": null,
+      "retired_from_blind": null,
+      "gap_note": null
+    },
+    {
+      "case_id": "cbo2027_opt51_corporate_rate_2pp",
+      "label": "Option 51: Corporate Rate +2pp",
+      "group": "repeat",
+      "source": "Joint Committee on Taxation",
+      "source_url": "https://www.cbo.gov/budget-options/62998",
+      "published_10yr_billions": -309.8,
+      "model_10yr_billions": -296.4,
+      "percent_difference": 4.3,
+      "corrected_model_10yr_billions": null,
+      "corrected_percent_difference": null,
+      "retired_from_blind": null,
+      "gap_note": null
+    }
+  ]
+}

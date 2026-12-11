@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CiteBlock } from "@/components/CiteBlock";
 import OutOfSampleScatter from "@/components/OutOfSampleScatter";
 import { Benchmarks } from "@/components/audit/Benchmarks";
+import { Cbo2027Card, Cbo2027Section } from "@/components/audit/Cbo2027Blind";
 import { SealedChecks } from "@/components/audit/SealedChecks";
 import { benchSources, byClassTable, gapPct, joinList, missFor, tierCards } from "@/lib/audit";
 import {
@@ -17,6 +18,7 @@ import {
   tunedLine,
 } from "@/lib/auditPlain";
 import {
+  cbo2027Blind,
   evidence,
   manifest,
   missExplanations,
@@ -46,6 +48,7 @@ export const metadata: Metadata = pageMeta({
 export default function AuditPage() {
   const ev = evidence();
   const sealed = sealedBattery();
+  const cbo2027 = cbo2027Blind();
   const entries = scorecardEntries();
   const misses = missExplanations();
   const m = manifest();
@@ -137,6 +140,11 @@ export default function AuditPage() {
           <Link href={TUNING_STRESS_TEST.href}>the stress test</Link>
         </p>
         {bothTrue ? <p className="note">{bothTrue}</p> : null}
+        {cbo2027 ? (
+          <div className="tiercards">
+            <Cbo2027Card blind={cbo2027} />
+          </div>
+        ) : null}
       </section>
 
       {misses ? (
@@ -364,6 +372,12 @@ export default function AuditPage() {
       {sealed ? (
         <section aria-labelledby="sealed">
           <SealedChecks battery={sealed} misses={misses} />
+        </section>
+      ) : null}
+
+      {cbo2027 ? (
+        <section aria-labelledby="cbo-2027">
+          <Cbo2027Section blind={cbo2027} />
         </section>
       ) : null}
 
