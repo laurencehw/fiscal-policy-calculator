@@ -150,6 +150,25 @@ class CBOScore:
     # knob turned to close a gap, and moving one goes through the manifest's
     # supersede rule (see ``preregistered.FY2022_TARGET_WINDOW_RULE``).
     scoring_window_first_year: int | None = None
+    # The sentence in the source that states the reform on AGI, when it does.
+    # Set, the generic path reads IRS SOI's AGI column (``core.AGI_BASE_RULE``).
+    # The rule was first applied through a by-id map in ``core.py``; a row kept
+    # out of ``KNOWN_SCORES`` (a sealed or blind-test row) should declare it
+    # here, where the entry cannot be forgotten. The CBO 2027 blind test missed
+    # exactly this for three rows.
+    agi_base_source_sentence: str | None = None
+    # The explicit choice of IRS SOI income column for a generic income-tax
+    # row: "agi" or "taxable_income". Required on every new row kept out of
+    # ``KNOWN_SCORES`` (``entry_checks.entry_problems``): an omitted choice is
+    # an entry error, never a default. "agi" requires the sentence above. This
+    # is a different question from ``agi_inclusive_base``, which says whether
+    # the preferential (LTCG/QDIV) share is removed. None keeps the legacy
+    # by-id map for the rows that predate the field.
+    income_base_column: str | None = None
+    # Account class governing how fast a spending row's authority outlays
+    # (``fiscal_model.spending_outlays``). None falls back to the by-id map in
+    # ``core.py`` and then to ``immediate``.
+    outlay_account_class: str | None = None
     # Which CBO *Outlook* edition's corporate-receipts path the derived
     # corporate rate channel should price this record against, as a key of
     # ``data_files/corporate/cbo_corporate_receipts.csv`` (e.g. "cbo_apr_2018").

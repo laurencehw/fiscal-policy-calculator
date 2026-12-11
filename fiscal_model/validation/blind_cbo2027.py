@@ -30,6 +30,8 @@ is this repository's convention too.
 from __future__ import annotations
 
 import csv
+import json
+from dataclasses import replace
 from functools import lru_cache
 from pathlib import Path
 
@@ -70,6 +72,11 @@ DATA_DIR = (
     / "data_files" / "validation" / "cbo_options_2027"
 )
 CLASSIFICATION_CSV = DATA_DIR / "classification.csv"
+
+#: The original row-level result, saved from the scoring run of 2026-12-11 at
+#: the engine pin. It is the blind test. Nothing recomputes it: a later run of
+#: the engine is a different reading, reported under its own commit.
+ARCHIVE_JSON = DATA_DIR / "blind_result_2026-12-11.json"
 
 _WINDOW_LIMITATION = (
     "CBO states the volume's revenue options against its February 2026 "
@@ -151,6 +158,8 @@ BLIND_CASES: tuple[SealedCase, ...] = (
         effective_start_year=2028,
         annual_amount_billions=-14.0, annual_growth_rate=0.02,
         spending_category="nondefense",
+        # The same account class as the row's 2024 counterpart.
+        outlay_account_class="grants_and_procurement",
         notes="outlays -$106B over FY2027-2036; budget authority -$14B in "
               "FY2028 rising to -$16B, effective October 2027.",
         limitations=(_SPENDING_LIMITATION,),
@@ -165,6 +174,8 @@ BLIND_CASES: tuple[SealedCase, ...] = (
         effective_start_year=2028,
         annual_amount_billions=-1.3, annual_growth_rate=0.02,
         spending_category="nondefense",
+        # The same account class as the row's 2024 counterpart.
+        outlay_account_class="grants_and_procurement",
         notes="outlays -$10.4B over FY2027-2036; budget authority -$1.3B in "
               "FY2028 rising to -$1.6B, effective October 2027.",
         limitations=(_SPENDING_LIMITATION,),
@@ -179,6 +190,8 @@ BLIND_CASES: tuple[SealedCase, ...] = (
         effective_start_year=2028,
         annual_amount_billions=-2.6, annual_growth_rate=0.02,
         spending_category="nondefense",
+        # The same account class as the row's 2024 counterpart.
+        outlay_account_class="grants_and_procurement",
         notes="discretionary outlays -$23.3B over FY2027-2036; discretionary "
               "budget authority -$2.6B in FY2028 rising to -$3.1B.",
         limitations=(
@@ -197,6 +210,8 @@ BLIND_CASES: tuple[SealedCase, ...] = (
         effective_start_year=2028,
         annual_amount_billions=-44.0, annual_growth_rate=0.02,
         spending_category="nondefense",
+        # The same account class as the row's 2024 counterpart.
+        outlay_account_class="grants_and_procurement",
         notes="outlays -$353B over FY2027-2036; spending authority -$44B in "
               "FY2028 rising to -$51B. The same reform as 2024 option 42.",
         limitations=(_SPENDING_LIMITATION,),
@@ -209,6 +224,7 @@ BLIND_CASES: tuple[SealedCase, ...] = (
         description="Raise tax rates on ordinary income in all tax brackets by "
                     "2 percentage points",
         ten_year_cost=-2_933.1, source=ScoreSource.JCT, policy_type="income_tax",
+        income_base_column="taxable_income",
         rate_change=0.02, income_threshold=0.0, statutory_bracket_index=1,
         notes="-$2,933.1B over FY2027-2036, JCT, effective January 2027.",
     ),
@@ -219,6 +235,7 @@ BLIND_CASES: tuple[SealedCase, ...] = (
         description="Raise tax rates on ordinary income in the four highest "
                     "brackets by 2 percentage points",
         ten_year_cost=-763.5, source=ScoreSource.JCT, policy_type="income_tax",
+        income_base_column="taxable_income",
         rate_change=0.02, income_threshold=_TOP4["single"],
         income_threshold_by_filing_status={"joint": _TOP4["joint"]},
         statutory_bracket_index=4,
@@ -231,6 +248,7 @@ BLIND_CASES: tuple[SealedCase, ...] = (
         description="Raise tax rates on ordinary income in the two highest "
                     "brackets by 2 percentage points",
         ten_year_cost=-353.3, source=ScoreSource.JCT, policy_type="income_tax",
+        income_base_column="taxable_income",
         rate_change=0.02, income_threshold=_TOP2["single"],
         income_threshold_by_filing_status={"joint": _TOP2["joint"]},
         statutory_bracket_index=6,
@@ -246,6 +264,7 @@ BLIND_CASES: tuple[SealedCase, ...] = (
         description="Impose a surtax of 2 percentage points on AGI above "
                     "$20,000 for single filers and $40,000 for joint filers",
         ten_year_cost=-3_157.7, source=ScoreSource.JCT, policy_type="income_tax",
+        income_base_column="taxable_income",
         rate_change=0.02, income_threshold=20_000.0,
         income_threshold_by_filing_status={"joint": 40_000.0},
         agi_inclusive_base=True,
@@ -261,6 +280,7 @@ BLIND_CASES: tuple[SealedCase, ...] = (
         description="Impose a surtax of 2 percentage points on AGI above "
                     "$100,000 for single filers and $200,000 for joint filers",
         ten_year_cost=-1_191.2, source=ScoreSource.JCT, policy_type="income_tax",
+        income_base_column="taxable_income",
         rate_change=0.02, income_threshold=100_000.0,
         income_threshold_by_filing_status={"joint": 200_000.0},
         agi_inclusive_base=True,
@@ -276,6 +296,7 @@ BLIND_CASES: tuple[SealedCase, ...] = (
         description="Impose a surtax of 2 percentage points on AGI above "
                     "$300,000 for single filers and $600,000 for joint filers",
         ten_year_cost=-455.4, source=ScoreSource.JCT, policy_type="income_tax",
+        income_base_column="taxable_income",
         rate_change=0.02, income_threshold=300_000.0,
         income_threshold_by_filing_status={"joint": 600_000.0},
         agi_inclusive_base=True,
@@ -354,6 +375,54 @@ BLIND_CASES: tuple[SealedCase, ...] = (
 )
 
 
+#: Rows scored on the taxable-income column although CBO states the surtax on
+#: adjusted gross income. An entry error, found after scoring. The rows are
+#: kept exactly as entered; the corrected entry is a second, not-blind reading
+#: (:func:`corrected_entry`).
+ENTERED_ON_TAXABLE_INCOME_IN_ERROR: frozenset[str] = frozenset({
+    "cbo2027_opt38_agi_surtax_low_threshold_2pp",
+    "cbo2027_opt38_agi_surtax_high_threshold_2pp",
+    "cbo2027_opt38_agi_surtax_300k_2pp",
+})
+
+#: Rows that have left the blind battery, with the date and the reason
+#: (``sealed.py`` rule 3). **One rule:** a row retires on the day its gap is
+#: studied to diagnose a miss or choose a fix, whether or not a code change
+#: follows. A retired row keeps its place, and its number, in the original
+#: dated result (:data:`ARCHIVE_JSON`); only later readings are not blind.
+RETIRED_FROM_BLIND: dict[str, tuple[str, str]] = {
+    case_id: (
+        "2026-12-11",
+        "Its gap was read to find the income-column entry error "
+        "(REVIEW_cbo_options_2027_blind.md, outturn).",
+    )
+    for case_id in sorted(ENTERED_ON_TAXABLE_INCOME_IN_ERROR)
+}
+
+
+def corrected_entry(case: SealedCase) -> SealedCase | None:
+    """The row as it should have been entered, or ``None`` if it was right.
+
+    Only the income column changes, to the one CBO's text names. The reading
+    this produces is not blind.
+    """
+    if case.case_id not in ENTERED_ON_TAXABLE_INCOME_IN_ERROR:
+        return None
+    score = replace(
+        case.score,
+        income_base_column="agi",
+        agi_base_source_sentence=case.score.description,
+    )
+    return replace(case, score=score)
+
+
+@lru_cache(maxsize=1)
+def load_archive() -> dict:
+    """The original blind result, as saved on 2026-12-11."""
+    with ARCHIVE_JSON.open(encoding="utf-8") as handle:
+        return json.load(handle)
+
+
 def blind_cases(*, enabled_only: bool = False) -> tuple[SealedCase, ...]:
     """The blind-test rows, optionally only those whose scoring is on."""
     if enabled_only:
@@ -377,12 +446,17 @@ def load_classification() -> tuple[dict[str, str], ...]:
 
 
 __all__ = [
+    "ARCHIVE_JSON",
     "BLIND_CASES",
     "ENGINE_PIN",
+    "ENTERED_ON_TAXABLE_INCOME_IN_ERROR",
     "REPEAT_DESIGNS",
+    "RETIRED_FROM_BLIND",
     "VINTAGE",
     "WINDOW_FIRST_YEAR",
     "blind_cases",
+    "corrected_entry",
     "design_group",
+    "load_archive",
     "load_classification",
 ]
