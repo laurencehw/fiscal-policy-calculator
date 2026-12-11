@@ -111,8 +111,109 @@ handful of cases and is reported as such, row by row, without a headline
 average. Repeat designs test whether the model holds up on a new baseline and
 law, not whether it can price a reform it has never met.
 
-## Outturn
+## Outturn (appended 2026-12-11)
 
-To be appended after publication: the volume's option list with verdicts, the
-entry commit, the scoring commit, and each row's target, model figure and gap,
-in the two groups above.
+**The lock held.** This file merged in `e833bb4` at 2026-12-07T12:42:45-05:00;
+CBO published the volume (pub. 62259) on 2026-12-10 at 2:00 PM Eastern.
+cbo.gov is blocked from the cloud and the owner's PC was offline, so the
+targets were read from CBO's own option pages (`cbo.gov/budget-options/<id>`)
+in a browser on 2026-12-11 and transcribed verbatim to
+`fiscal_model/data_files/validation/cbo_options_2027/targets_transcribed.csv`.
+
+**Classification.** All 64 options have a verdict and a one-line reason in
+`cbo_options_2027/classification.csv`. 15 rows are runnable, across 11
+options: 4 discretionary (32, 33, 34, 36; all four pass
+`is_level_budget_authority_path`, the other ten discretionary options fail it)
+and 11 revenue alternatives. All 22 mandatory options are out, as in 2024.
+Three lines needed a reason string that did not exist and are therefore not
+runnable (rule 3): option 44 (surtax on retirement account balances), option
+63 (tariffs: `create_policy_from_score` has no tariff shape) and alternative
+48.2 (payroll tax on all compensation: no benefits base).
+
+**Composition.** 14 repeat designs and 1 new design
+(`cbo2027_opt38_agi_surtax_300k_2pp`), as predicted.
+
+**Commits.** Rows entered with scoring off in `312925f9`; scoring switched on
+in `b8285570`. Scored in a checkout whose engine (`engine/` and `fiscal_model/`
+outside `validation/`) is the pin `1b09693c` byte for byte, and again on the
+branch: **both readings are identical to the cent**, because the only engine
+change since the pin is `composer.py`.
+
+### Repeat designs (14 rows), pin reading
+
+| Row | CBO | Model | Gap | Class outer band |
+|---|--:|--:|--:|--:|
+| opt32 international affairs | -106.0 | -113.8 | -7.4% | 10.8 |
+| opt33 national service | -10.4 | -10.6 | -1.6% | 10.8 |
+| opt34 Pell eligibility | -23.3 | -21.1 | +9.3% | 10.8 |
+| opt36 education/transport grants | -353.0 | -357.6 | -1.3% | 10.8 |
+| opt37 all rates +2pp | -2,933.1 | -2,861.2 | +2.5% | 22.1 |
+| opt37 top four brackets +2pp | -763.5 | -665.6 | +12.8% | 22.1 |
+| opt37 top two brackets +2pp | -353.3 | -294.4 | +16.7% | 22.1 |
+| opt38 AGI surtax 2pp > $20K/$40K | -3,157.7 | -2,121.1 | +32.8% | **8.5 (outside)** |
+| opt38 AGI surtax 2pp > $100K/$200K | -1,191.2 | -839.4 | +29.5% | **8.5 (outside)** |
+| opt41 employer health, income tax only | -825.7 | -488.3 | +40.9% | **12.8 (outside)** |
+| opt45 LTCG/QDIV +2pp | -129.0 | -103.5 | +19.8% | 35.5 |
+| opt47 accrued gains at death | -757.5 | -391.6 | +48.3% | **35.5 (outside)** |
+| opt48 new 2% payroll tax | -2,732.6 | -2,963.3 | -8.4% | 34.6 |
+| opt51 corporate 21% to 23% | -309.8 | -296.4 | +4.3% | 13.4 |
+
+A positive gap means the model raises less than CBO. **Mean 16.8%, median
+11.0%, 8/14 within 15%, 10/14 within 25%.** The prediction (mean at or under
+15%) **missed**; the mean is under the 20% line that would oblige the site to
+say the 44-row tier overstates performance. Four of 14 rows fall outside their
+class's outer band; the prediction said none would.
+
+### New designs (1 row)
+
+| Row | CBO | Model | Gap |
+|---|--:|--:|--:|
+| opt38 AGI surtax 2pp > $300K/$600K | -455.4 | -405.9 | +10.9% |
+
+One row; no average is reported.
+
+### An entry error found after scoring (not corrected in the battery)
+
+`AGI_BASE_RULE` (`validation/core.py`) puts a record on SOI's AGI column when
+its source states the reform on AGI in as many words, and CBO's option 38 text
+does ("a surtax of 2 percentage points on AGI above ..."). The rule is applied
+through a by-id map, `_AGI_BASE_POLICY_IDS`, and the entry commit did not add
+the three option-38 ids to it, so all three were scored on the taxable-income
+column. That is an error of entry, not a model change, but it was found by
+reading the gaps, so the blind reading above stays the headline (`sealed.py`
+rule 3). With the rule applied the three rows read: $20K **-3,066.9 (+2.9%)**,
+$100K **-1,101.0 (+7.6%)**, $300K **-505.6 (-11.0%)**, and the repeat-design
+mean would be **13.1%** (median 8.0%, 10/14 within 15%, 12/14 within 25%), with
+two rows outside their bands. Whether to carry the corrected rows as a
+separately labelled second reading is the owner's call.
+
+### "Why the gap?" drafts (rows 15% or more off; for owner approval)
+
+The figures in each draft are measured; the stated causes marked "likely" are
+hypotheses that have not been tested.
+
+- **opt37 top two brackets, +16.7%.** The model raises less than CBO at the top
+  of the schedule; its 2018 sibling also misses, by 17.6%. Likely cause:
+  the top-tail base is SOI's TY2023 panel grown on CBO's nominal index, which
+  may carry less income above $525,600 than JCT's microdata does.
+- **opt38 AGI surtaxes, +32.8% and +29.5%.** Scored on the taxable-income
+  column through the entry error above; on the AGI column CBO's own text names
+  they read +2.9% and +7.6%.
+- **opt41 employer health, +40.9%.** CBO's estimate rose 18% from the 2024
+  edition ($697B to $826B) while the model's fell, because CBO's caps are
+  higher ($12,000/$29,100 in 2030 against $10,000/$24,400 in 2028) and, likely,
+  the module's premium distribution leaves less above the higher cap than
+  CBO's premium projection does. The 2024 design
+  priced on this window and vintage reads -$707.7B, so the gap is the cap
+  level against the premium path, not the window.
+- **opt45 LTCG/QDIV, +19.8%.** CBO raised its estimate 25% from the 2024
+  edition ($103.3B to $129.0B); the model rose 12%. Likely cause: the
+  realizations base grows more slowly on the February 2026 baseline than
+  CBO's does.
+- **opt47 gains at death, +48.3%.** Already the class's worst row in 2024
+  (35.5% under). CBO raised its estimate 41% ($536.1B to $757.5B); the model
+  rose 13%. Likely cause: the gains-at-death level, the half of lane H5's
+  correction that was never made: the flow that sets the level implies a death exit about seven
+  times smaller than the one the stock is priced on.
+
+No model change follows from any of these (rule 2 and `sealed.py` rule 3).
