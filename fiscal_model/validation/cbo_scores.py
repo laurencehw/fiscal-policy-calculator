@@ -35,6 +35,7 @@ ValidationShape = Literal[
     "payroll_rate",
     "spending",
     "tax_expenditure",
+    "tariff",
 ]
 
 #: Generic (out-of-sample) dispatch is limited to records whose published
@@ -165,6 +166,15 @@ class CBOScore:
     # the preferential (LTCG/QDIV) share is removed. None keeps the legacy
     # by-id map for the rows that predate the field.
     income_base_column: str | None = None
+    # Lane BT4: the tariff shape. ``tariff_rate_change`` is the change in the
+    # ad valorem rate (0.02 = two points) and ``tariff_import_base_billions``
+    # the annual imports it applies to, both as the record's source states
+    # them; ``tariff_retaliation_export_base_billions`` is the export base the
+    # module's reported-only retaliation line reads. A record without the
+    # first two has no tariff shape.
+    tariff_rate_change: float | None = None
+    tariff_import_base_billions: float | None = None
+    tariff_retaliation_export_base_billions: float | None = None
     # Account class governing how fast a spending row's authority outlays
     # (``fiscal_model.spending_outlays``). None falls back to the by-id map in
     # ``core.py`` and then to ``immediate``.
@@ -2511,6 +2521,16 @@ def validation_shape(score: CBOScore) -> ValidationShape | None:
         return "spending" if score.annual_amount_billions is not None else None
     if score.policy_type == "tax_expenditure":
         return "tax_expenditure" if score.expenditure_key is not None else None
+    if score.policy_type == "tariff":
+        # Lane BT4: a tariff has a shape only when the record states both the
+        # rate change and the import base it applies to. No record in
+        # KNOWN_SCORES does, so the generic battery is unchanged.
+        return (
+            "tariff"
+            if score.tariff_rate_change is not None
+            and score.tariff_import_base_billions is not None
+            else None
+        )
     return None
 
 

@@ -446,6 +446,44 @@ def load_archive() -> dict:
         return json.load(handle)
 
 
+def _option_63_tariff() -> CBOScore:
+    """Option 63 as a tariff shape: two points on every imported good.
+
+    The base is the module's own figure for all goods imports
+    (``TRADE_BASELINE["total_imports_billions"]``, Census 2024) with no
+    carve-out, because CBO's text covers all imported goods including those
+    that are duty-free. It is flat across the window; CBO's baseline is its
+    February 2026 projection adjusted for tariff policy through July 31, 2026.
+    """
+    from ..trade import TRADE_BASELINE
+
+    return _case(
+        "cbo2027_opt63_tariff_2pp_all_goods",
+        option=63, alternative="1", page_id=63010,
+        name="Raise Tariffs on All Imported Goods by 2 Points",
+        description="Increase tariff rates by 2 percentage points on all "
+                    "imported goods from all countries",
+        ten_year_cost=-470.7, source=ScoreSource.CBO, policy_type="tariff",
+        tariff_rate_change=0.02,
+        tariff_import_base_billions=float(TRADE_BASELINE["total_imports_billions"]),
+        tariff_retaliation_export_base_billions=float(TRADE_BASELINE["total_exports_billions"]),
+        notes="-$470.7B over FY2027-2036, CBO; the figure includes the income "
+              "and payroll tax offset and the change in customs user fees "
+              "(receipts +$471.1B). Effective January 2027. Read before it was "
+              "entered, so never blind.",
+    ).score
+
+
+def not_blind_scores() -> dict[str, CBOScore]:
+    """Rows of the 2027 volume scored after their figures were read (lane BT4).
+
+    They are never part of :data:`BLIND_CASES`, never pooled with it and never
+    counted in any tier. ``scripts/bt4_not_blind_readings.py`` prints them.
+    """
+    score = _option_63_tariff()
+    return {score.policy_id: score}
+
+
 def blind_cases(*, enabled_only: bool = False) -> tuple[SealedCase, ...]:
     """The blind-test rows, optionally only those whose scoring is on."""
     if enabled_only:
@@ -482,4 +520,5 @@ __all__ = [
     "design_group",
     "load_archive",
     "load_classification",
+    "not_blind_scores",
 ]
