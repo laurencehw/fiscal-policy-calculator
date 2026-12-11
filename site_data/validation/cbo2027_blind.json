@@ -241,7 +241,10 @@
       "percent_difference": 48.3,
       "corrected_model_10yr_billions": null,
       "corrected_percent_difference": null,
-      "retired_from_blind": null,
+      "retired_from_blind": [
+        "2026-12-11",
+        "Its gap was studied in lane BT1's reconciliation of the gains-at-death inputs (BT1_gains_at_death_level.md, outturn). No code change followed."
+      ],
       "gap_note": "The calculator estimates $391.6B against JCT's $757.5B. It also came in low in the previous edition. Two inputs in the calculator imply quite different amounts of unrealized gains passing at death. We are checking which assets and transfers each one covers before changing the estimate."
     },
     {
