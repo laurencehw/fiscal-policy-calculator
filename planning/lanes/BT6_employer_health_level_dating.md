@@ -39,4 +39,24 @@ A gate may not be moved to go green and no constant may be tuned to close the ga
 
 ## Outturn
 
-(to be appended)
+### 2026-12-11: measured as a controlled reading; registered figures landed; no module change
+
+`scripts/bt6_employer_health_dated_level.py` prints the table and `tests/test_bt6_employer_health_dated_level.py` pins it. The reading is taken through patches in the script, so `tax_expenditures_core.py` is unchanged and nothing shipped can read the path.
+
+**The level has no year.** The module's record for the $250B carries no source year, so step 1's "year the level's own source states" does not exist. The reading uses the registered assumption, 2024, which is the year of the premium distribution's own level (KFF 2024). The index is CBO's nominal GDP on each row's vintage (2024 to the first cap year: 1.083, 1.173, 1.292).
+
+Ten-year deficit reduction, $B; shortfall is percent below the published figure (negative = above).
+
+| Edition | Published | Today | Medians anchored only | Level dated only | Both | Registered |
+|---|--:|--:|--:|--:|--:|--:|
+| 2022 volume | 651.4 | 659.9 (-1.3%) | 486.0 (25.4%) | 714.4 (-9.7%) | 526.1 (**19.2%**) | about 19% |
+| 2024 volume | 697.0 | 608.1 (12.8%) | 487.3 (30.1%) | 713.1 (-2.3%) | 571.4 (**18.0%**) | about 18% |
+| 2026 volume (not blind) | 825.7 | 488.3 (40.9%) | 487.4 (41.0%) | 630.7 (23.6%) | 629.5 (**23.8%**) | about 25% |
+
+1. All three land inside their bands, and the falsification condition did not fire: the three editions sit **5.8 points** apart (18.0% to 23.8% short) where today's readings are 42 points apart.
+2. Either change alone splits the editions, as BT2 found: anchoring alone leaves all three 25% to 41% short; dating alone puts the two early rows above their targets.
+3. It is the registered regression on both tier rows (1.3% to 19.2%, 12.8% to 18.0%), so it stays a diagnostic. The class "tax expenditure" would read about 18.6% against a ceiling of 9.
+
+**What is left is one shortfall of about a fifth in every edition,** which is the size the named omissions would need to be: CBO also caps health-account contributions and lets compensation move into taxable wages, and the premium distribution carries neither.
+
+**For a later lane (own registration, owner decision).** (a) Replace the undated $250B with a published, dated figure for the income-tax cost of the exclusion (JCT's tax-expenditure tables state one per fiscal year); (b) add the account-contribution base from a published source; then make the dated-and-anchored path the default with both in place. Not opened here.

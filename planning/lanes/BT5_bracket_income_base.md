@@ -54,4 +54,30 @@ Because the registered outturn is a regression whose cause is the response and n
 
 ## Outturn
 
-(to be appended)
+### 2026-12-11: built as a non-default path; every registered figure landed
+
+`TaxPolicy.static_base_source` (`"soi"` by default, `"cbo_bracket_income"` opt-in) and one branch in `scoring_engine._score_tax_policy`. `scripts/bt5_bracket_income_base.py` prints the table and `tests/test_bt5_bracket_income_base.py` pins it. Nothing shipped sets the field (a test greps for it), so no tier row, preset, Tailor number or gate moved; `cold_holdout.py --json` is byte-identical.
+
+Ten-year deficit reduction, $B; gap is signed, positive = calculator above the published figure.
+
+| Row | Published | Today | Gap | On bracket income | Gap | Registered |
+|---|--:|--:|--:|--:|--:|--:|
+| `biden_high_income_tax` | 245.9 | 242.7 | -1.3% | kept on SOI base | -1.3% | unchanged |
+| `cbo2019_opt1_all_rates_1pp` | 905.4 | 971.7 | +7.3% | kept on SOI base | +7.3% | unchanged |
+| `cbo2019_opt1_top2_brackets_1pp` | 123.4 | 101.6 | -17.6% | kept on SOI base | -17.6% | unchanged |
+| `cbo2019_opt1_top4_brackets_1pp` | 222.9 | 216.5 | -2.9% | kept on SOI base | -2.9% | unchanged |
+| `cbo2021_opt1_all_rates_1pp` | 884.0 | 1,044.9 | +18.2% | 1,078.7 | +22.0% | +22.0% |
+| `cbo2021_opt1_top2_brackets_1pp` | 113.8 | 107.9 | -5.1% | 125.5 | +10.3% | +10.2% |
+| `cbo2021_opt1_top4_brackets_1pp` | 203.3 | 232.6 | +14.4% | 252.4 | +24.2% | +24.1% |
+| `cbo2023_opt13_top4_brackets_2pp` | 501.9 | 494.3 | -1.5% | 547.7 | +9.1% | +9.1% |
+| `cbo_opt45_all_rates_1pp` | 1,185.3 | 1,182.1 | -0.3% | 1,236.7 | +4.3% | +4.3% |
+| `cbo_opt45_top4_brackets_2pp` | 569.5 | 521.0 | -8.5% | 588.1 | +3.3% | +3.3% |
+| `illustrative_1pp_all` | 1,081.3 | 1,320.5 | +22.1% | 1,339.2 | +23.9% | +23.9% |
+
+Class mean absolute gap: **9.0% today, 11.5% on bracket income** (registered: about 11.4%). Worst miss against a registered gap: 0.1 point. One row of seven gets closer.
+
+2027 volume, option 37, **not blind** (retired by BT3): top two +18.7% (was -16.7%; registered near 19% high), top four -1.3% (was -12.8%; registered near 1% low), all rates -0.5% (was -2.5%; registered near 0.5% low).
+
+**Reading.** The base is CBO's own and every moved row sits at or above its published figure once it is used, by 3% to 24%. That is the response: the calculator's offset is too small on these designs, most of all on the 2020-volume rows and at the top. The opt-in path stays off until a sourced response is registered with it.
+
+**One caveat the registration did not state.** The three 2020-volume rows and `illustrative_1pp_all` are priced on the bracket series of the edition their vintage reads, which is a later edition than the one the option was scored on and so contains years that were outturns, not projections. Their "high" readings are partly a baseline that turned out larger than JCT's at the time. The two 2024-volume rows and the 2027 rows do not have that problem.
