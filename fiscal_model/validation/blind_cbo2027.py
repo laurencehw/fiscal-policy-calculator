@@ -127,7 +127,8 @@ def _case(
         read_from=page,
         read_on=READ_ON,
         entered_date=ENTERED,
-        scoring_enabled=False,
+        # Switched on in the commit after 312925f9, which entered the rows.
+        scoring_enabled=True,
         limitations=(_WINDOW_LIMITATION, *limitations),
     )
 
