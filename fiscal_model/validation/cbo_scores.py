@@ -157,6 +157,14 @@ class CBOScore:
     # here, where the entry cannot be forgotten. The CBO 2027 blind test missed
     # exactly this for three rows.
     agi_base_source_sentence: str | None = None
+    # The explicit choice of IRS SOI income column for a generic income-tax
+    # row: "agi" or "taxable_income". Required on every new row kept out of
+    # ``KNOWN_SCORES`` (``entry_checks.entry_problems``): an omitted choice is
+    # an entry error, never a default. "agi" requires the sentence above. This
+    # is a different question from ``agi_inclusive_base``, which says whether
+    # the preferential (LTCG/QDIV) share is removed. None keeps the legacy
+    # by-id map for the rows that predate the field.
+    income_base_column: str | None = None
     # Account class governing how fast a spending row's authority outlays
     # (``fiscal_model.spending_outlays``). None falls back to the by-id map in
     # ``core.py`` and then to ``immediate``.

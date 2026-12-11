@@ -55,26 +55,82 @@ def test_design_groups():
     assert len(REPEAT_DESIGNS) == 22
 
 
-# The three option-38 rows were entered without the AGI declaration and scored
-# that way; the blind reading is kept (lane outturn). Listed so the guard below
-# cannot be satisfied by forgetting again.
-_ENTERED_WITHOUT_AGI_DECLARATION = {
-    "cbo2027_opt38_agi_surtax_low_threshold_2pp",
-    "cbo2027_opt38_agi_surtax_high_threshold_2pp",
-    "cbo2027_opt38_agi_surtax_300k_2pp",
-}
 
-
-def test_shape_inputs_are_declared_on_the_row():
-    """A row outside KNOWN_SCORES declares its spend-out class and its income
-    column on the record, not in a by-id map somebody has to remember."""
-    from fiscal_model.validation.core import agi_base_source_sentence
+def test_every_row_outside_known_scores_passes_the_entry_checks():
+    from fiscal_model.validation.blind_cbo2027 import ENTERED_ON_TAXABLE_INCOME_IN_ERROR
+    from fiscal_model.validation.entry_checks import entry_problems
     from fiscal_model.validation.sealed import SEALED_CASES
 
     for case in (*BLIND_CASES, *SEALED_CASES):
-        score = case.score
-        if score.policy_type == "spending":
-            assert score.outlay_account_class, case.case_id
-        if " AGI " in f" {score.description} ":
-            declared = agi_base_source_sentence(score) is not None
-            assert declared != (case.case_id in _ENTERED_WITHOUT_AGI_DECLARATION), case.case_id
+        assert entry_problems(
+            case.score,
+            entered_on_taxable_income_in_error=ENTERED_ON_TAXABLE_INCOME_IN_ERROR,
+        ) == [], case.case_id
+    # The three historical rows pass only because they are named as errors.
+    for case in BLIND_CASES:
+        if case.case_id in ENTERED_ON_TAXABLE_INCOME_IN_ERROR:
+            assert entry_problems(case.score), case.case_id
+
+
+def test_an_omitted_income_base_fails_even_when_a_legacy_lookup_could_answer():
+    """The regression for the blind test's entry error. The row spells the base
+    out in words, carries an id the old by-id map knows, and omits the choice."""
+    from dataclasses import replace
+
+    from fiscal_model.validation.core import _AGI_BASE_POLICY_IDS
+    from fiscal_model.validation.entry_checks import entry_problems
+
+    legacy_id = "cbo_opt46_agi_surtax_2pp_100k"
+    assert legacy_id in _AGI_BASE_POLICY_IDS
+    row = replace(
+        KNOWN_SCORES[legacy_id],
+        description="Impose a surtax of 2 percentage points on adjusted gross income",
+        income_base_column=None,
+        agi_base_source_sentence=None,
+    )
+    assert any("income_base_column" in p for p in entry_problems(row))
+    # Declaring taxable income against that text fails too ...
+    wrong = replace(row, income_base_column="taxable_income")
+    assert any("adjusted gross income" in p for p in entry_problems(wrong))
+    # ... and "agi" needs the source's sentence.
+    bare = replace(row, income_base_column="agi")
+    assert any("sentence" in p for p in entry_problems(bare))
+    right = replace(bare, agi_base_source_sentence=row.description)
+    assert entry_problems(right) == []
+
+
+def test_a_declared_row_is_read_from_the_row_not_the_legacy_map():
+    from dataclasses import replace
+
+    from fiscal_model.validation.core import agi_base_source_sentence
+
+    legacy = KNOWN_SCORES["cbo_opt46_agi_surtax_2pp_100k"]
+    assert agi_base_source_sentence(legacy) is not None
+    assert agi_base_source_sentence(replace(legacy, income_base_column="taxable_income")) is None
+
+
+def test_spending_rows_build_with_the_class_they_declare():
+    for case in BLIND_CASES:
+        if case.score.policy_type == "spending":
+            built = create_policy_from_score(case.score)
+            assert built.outlay_account_class == case.score.outlay_account_class
+            assert built.outlay_account_class == "grants_and_procurement"
+
+
+def test_the_original_result_is_archived_and_does_not_move():
+    """The blind headline is read from the archive, never recomputed, so a
+    model change or a retirement cannot change its 14 rows or its 16.8%."""
+    from fiscal_model.validation.blind_cbo2027 import RETIRED_FROM_BLIND, load_archive
+
+    a = load_archive()
+    assert a["engine_pin"].startswith("1b09693c")
+    repeat = [r for r in a["rows"] if r["group"] == "repeat"]
+    assert len(repeat) == 14 == a["repeat_designs"]["scored"]
+    assert a["repeat_designs"]["mean_abs_error"] == 16.8
+    assert round(sum(r["abs_percent_error"] for r in repeat) / 14, 1) == 16.8
+    assert {r["case_id"] for r in a["rows"]} == {c.case_id for c in BLIND_CASES}
+    # Retired rows keep their place in the original result.
+    assert set(RETIRED_FROM_BLIND) <= {r["case_id"] for r in a["rows"]}
+    assert a["corrected_entry_reading"]["repeat_designs"]["mean_abs_error"] == 13.1
+    for row, case in zip(a["rows"], BLIND_CASES, strict=True):
+        assert row["published_10yr_billions"] == case.score.ten_year_cost

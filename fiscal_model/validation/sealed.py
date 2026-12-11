@@ -124,6 +124,8 @@ def _tf_row(
         income_threshold=income_threshold,
         income_threshold_by_filing_status=income_threshold_by_filing_status,
         statutory_bracket_index=statutory_bracket_index,
+        # Tax Foundation states both top-rate options on taxable income.
+        income_base_column="taxable_income" if policy_type == "income_tax" else None,
         policy_type=policy_type,  # type: ignore[arg-type]
         baseline_year=2026,
         budget_window="CY2027-2036",

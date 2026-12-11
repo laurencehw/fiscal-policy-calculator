@@ -217,3 +217,14 @@ hypotheses that have not been tested.
   times smaller than the one the stock is priced on.
 
 No model change follows from any of these (rule 2 and `sealed.py` rule 3).
+
+
+## Addendum (2026-12-11, after the owner's review)
+
+- **Both surtax readings are published** (owner decision): 16.8% stays the headline, and the corrected-entry reading (13.1% for the 14 repeat designs) is shown beside it. The third surtax, a new design, goes from 10.9% low to 11.0% high; it is shown too.
+- **The original result is archived** in `cbo_options_2027/blind_result_2026-12-11.json` with the lock, entry and scoring commits and the engine pin. `scripts/cbo2027_blind_test.py` prints the archive by default and recomputes nothing; `--current` prints a separate reading under the current model revision, labelled not the blind test.
+- **One retirement rule.** A row leaves the blind battery on the day its gap is studied to diagnose a miss or choose a fix, whether or not a code change follows. The three option-38 rows retired on 2026-12-11 under it. Retired rows keep their place in the original 14-row and 1-row results.
+- **Entry checks** (`validation/entry_checks.py`): a new generic income-tax row must state its income column on the row, "agi" needs the source's sentence, and a spending row must state its account class. A legacy lookup does not satisfy the check, and text that says "adjusted gross income" against a taxable-income declaration fails.
+- **Precision.** The archived figures keep the convention they were computed under (row gaps rounded to one decimal before means and band counts). Later readings use full precision and round only for display.
+- **Next release.** CBO links a workbook of budgetary effects on the release page. Compare hand-entered targets with it by option, alternative, fiscal window and measure (a match to a revenue line where the target is the deficit change must fail even if the figures round alike), and compare annual series where timing matters. Not done for this volume: the targets were read from the option pages because cbo.gov's files could not be fetched from the cloud; the owner's review checked all 15 ten-year amounts against the 11 option pages.
+- **Composition caveats for anyone quoting the mean.** It weights each repeat row's absolute percentage error equally; it is not dollar-weighted and not an estimate for the whole calculator. Several rows are alternatives within one option; 11 of 64 options supplied a runnable row, all revenue or discretionary. The corporate row read the February 2024 receipts path, and the four spending rows share one spend-out class.

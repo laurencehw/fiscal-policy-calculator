@@ -189,7 +189,25 @@ _AGI_BASE_POLICY_IDS: dict[str, str] = {
 
 
 def agi_base_source_sentence(score: CBOScore) -> str | None:
-    """The sentence that puts this record on the AGI column, or ``None``."""
+    """The sentence that puts this record on the AGI column, or ``None``.
+
+    A row that declares ``income_base_column`` is read from the row alone; the
+    legacy by-id map answers only for rows that predate the field.
+    """
+    if score.income_base_column == "taxable_income":
+        return None
+    if score.income_base_column == "agi":
+        if not score.agi_base_source_sentence:
+            raise ValueError(
+                f"{score.policy_id}: income_base_column='agi' needs the source "
+                "sentence in agi_base_source_sentence"
+            )
+        return score.agi_base_source_sentence
+    if score.income_base_column is not None:
+        raise ValueError(
+            f"{score.policy_id}: unknown income_base_column "
+            f"{score.income_base_column!r}"
+        )
     return score.agi_base_source_sentence or _AGI_BASE_POLICY_IDS.get(score.policy_id)
 
 

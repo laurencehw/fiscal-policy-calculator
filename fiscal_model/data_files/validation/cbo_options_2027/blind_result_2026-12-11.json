@@ -1,0 +1,362 @@
+{
+  "status": "original blind result; frozen, never recomputed",
+  "volume": "CBO, Options for Reducing the Deficit: 2027 to 2036",
+  "released": "2026-12-10",
+  "scored_on": "2026-12-11",
+  "lock_commit": "e833bb4",
+  "entry_commit": "312925f9",
+  "scoring_commit": "b8285570",
+  "engine_pin": "1b09693cb32d83e6b9e97238f6700e93fa3558db",
+  "merged_in": "1b1e8d9d (PR #364)",
+  "convention": "Row gaps rounded to one decimal before means and band counts were taken (the report script's convention on 2026-12-11).",
+  "classification": {
+    "options": 64,
+    "options_with_a_runnable_row": 11,
+    "lines": {
+      "not_runnable": 57,
+      "runnable": 15
+    }
+  },
+  "repeat_designs": {
+    "entered": 14,
+    "scored": 14,
+    "mean_abs_error": 16.8,
+    "median_abs_error": 11.0,
+    "within_15": 8,
+    "within_25": 10,
+    "outside_class_band": 4
+  },
+  "new_designs": {
+    "entered": 1,
+    "scored": 1,
+    "mean_abs_error": 10.9,
+    "median_abs_error": 10.9,
+    "within_15": 1,
+    "within_25": 1
+  },
+  "rows": [
+    {
+      "case_id": "cbo2027_opt32_international_affairs",
+      "design": "international_affairs",
+      "group": "repeat",
+      "name": "CBO 2026 Option 32: Cut International Affairs Funding 25%",
+      "published_10yr_billions": -106.0,
+      "source": "Congressional Budget Office",
+      "page": "https://www.cbo.gov/budget-options/62979",
+      "scoring_enabled": true,
+      "limitations": [
+        "CBO states the volume's revenue options against its February 2026 baseline; the row is scored on that vintage over FY2027-2036.",
+        "The level is CBO's first-year budget authority grown at the module's 2% default; the target is CBO's ten-year outlay total, so the residual includes the authority-to-outlay lag."
+      ],
+      "model_10yr_billions": -113.8,
+      "percent_difference": -7.4,
+      "abs_percent_error": 7.4,
+      "direction_match": true,
+      "needs_gap_note": false
+    },
+    {
+      "case_id": "cbo2027_opt33_national_service",
+      "design": "national_service",
+      "group": "repeat",
+      "name": "CBO 2026 Option 33: End National Community Service Funding",
+      "published_10yr_billions": -10.4,
+      "source": "Congressional Budget Office",
+      "page": "https://www.cbo.gov/budget-options/62980",
+      "scoring_enabled": true,
+      "limitations": [
+        "CBO states the volume's revenue options against its February 2026 baseline; the row is scored on that vintage over FY2027-2036.",
+        "The level is CBO's first-year budget authority grown at the module's 2% default; the target is CBO's ten-year outlay total, so the residual includes the authority-to-outlay lag."
+      ],
+      "model_10yr_billions": -10.6,
+      "percent_difference": -1.6,
+      "abs_percent_error": 1.6,
+      "direction_match": true,
+      "needs_gap_note": false
+    },
+    {
+      "case_id": "cbo2027_opt34_pell_eligibility",
+      "design": "pell_eligibility",
+      "group": "repeat",
+      "name": "CBO 2026 Option 34: Tighten Pell Grant Eligibility",
+      "published_10yr_billions": -23.3,
+      "source": "Congressional Budget Office",
+      "page": "https://www.cbo.gov/budget-options/62981",
+      "scoring_enabled": true,
+      "limitations": [
+        "CBO states the volume's revenue options against its February 2026 baseline; the row is scored on that vintage over FY2027-2036.",
+        "The level is CBO's first-year budget authority grown at the module's 2% default; the target is CBO's ten-year outlay total, so the residual includes the authority-to-outlay lag.",
+        "CBO's separate -$11.2B mandatory effect is outside this shape, as in the 2024 row."
+      ],
+      "model_10yr_billions": -21.1,
+      "percent_difference": 9.3,
+      "abs_percent_error": 9.3,
+      "direction_match": true,
+      "needs_gap_note": false
+    },
+    {
+      "case_id": "cbo2027_opt36_nondefense_discretionary",
+      "design": "nondefense_discretionary",
+      "group": "repeat",
+      "name": "CBO 2026 Option 36: Cut Education and Transportation Grants by One-Third",
+      "published_10yr_billions": -353.0,
+      "source": "Congressional Budget Office",
+      "page": "https://www.cbo.gov/budget-options/62983",
+      "scoring_enabled": true,
+      "limitations": [
+        "CBO states the volume's revenue options against its February 2026 baseline; the row is scored on that vintage over FY2027-2036.",
+        "The level is CBO's first-year budget authority grown at the module's 2% default; the target is CBO's ten-year outlay total, so the residual includes the authority-to-outlay lag."
+      ],
+      "model_10yr_billions": -357.6,
+      "percent_difference": -1.3,
+      "abs_percent_error": 1.3,
+      "direction_match": true,
+      "needs_gap_note": false
+    },
+    {
+      "case_id": "cbo2027_opt37_all_rates_2pp",
+      "design": "all_rates",
+      "group": "repeat",
+      "name": "CBO 2026 Option 37: All Ordinary Rates +2pp",
+      "published_10yr_billions": -2933.1,
+      "source": "Joint Committee on Taxation",
+      "page": "https://www.cbo.gov/budget-options/62984",
+      "scoring_enabled": true,
+      "limitations": [
+        "CBO states the volume's revenue options against its February 2026 baseline; the row is scored on that vintage over FY2027-2036."
+      ],
+      "model_10yr_billions": -2861.2,
+      "percent_difference": 2.5,
+      "abs_percent_error": 2.5,
+      "direction_match": true,
+      "needs_gap_note": false
+    },
+    {
+      "case_id": "cbo2027_opt37_top4_brackets_2pp",
+      "design": "top4_brackets",
+      "group": "repeat",
+      "name": "CBO 2026 Option 37: Top Four Brackets +2pp",
+      "published_10yr_billions": -763.5,
+      "source": "Joint Committee on Taxation",
+      "page": "https://www.cbo.gov/budget-options/62984",
+      "scoring_enabled": true,
+      "limitations": [
+        "CBO states the volume's revenue options against its February 2026 baseline; the row is scored on that vintage over FY2027-2036."
+      ],
+      "model_10yr_billions": -665.6,
+      "percent_difference": 12.8,
+      "abs_percent_error": 12.8,
+      "direction_match": true,
+      "needs_gap_note": false
+    },
+    {
+      "case_id": "cbo2027_opt37_top2_brackets_2pp",
+      "design": "top2_brackets",
+      "group": "repeat",
+      "name": "CBO 2026 Option 37: Top Two Brackets +2pp",
+      "published_10yr_billions": -353.3,
+      "source": "Joint Committee on Taxation",
+      "page": "https://www.cbo.gov/budget-options/62984",
+      "scoring_enabled": true,
+      "limitations": [
+        "CBO states the volume's revenue options against its February 2026 baseline; the row is scored on that vintage over FY2027-2036."
+      ],
+      "model_10yr_billions": -294.4,
+      "percent_difference": 16.7,
+      "abs_percent_error": 16.7,
+      "direction_match": true,
+      "needs_gap_note": true
+    },
+    {
+      "case_id": "cbo2027_opt38_agi_surtax_low_threshold_2pp",
+      "design": "agi_surtax_low_threshold",
+      "group": "repeat",
+      "name": "CBO 2026 Option 38: 2pp AGI Surtax Above $20K",
+      "published_10yr_billions": -3157.7,
+      "source": "Joint Committee on Taxation",
+      "page": "https://www.cbo.gov/budget-options/62985",
+      "scoring_enabled": true,
+      "limitations": [
+        "CBO states the volume's revenue options against its February 2026 baseline; the row is scored on that vintage over FY2027-2036.",
+        "CBO indexes the thresholds after 2027; the model holds them fixed."
+      ],
+      "model_10yr_billions": -2121.1,
+      "percent_difference": 32.8,
+      "abs_percent_error": 32.8,
+      "direction_match": true,
+      "needs_gap_note": true
+    },
+    {
+      "case_id": "cbo2027_opt38_agi_surtax_high_threshold_2pp",
+      "design": "agi_surtax_high_threshold",
+      "group": "repeat",
+      "name": "CBO 2026 Option 38: 2pp AGI Surtax Above $100K",
+      "published_10yr_billions": -1191.2,
+      "source": "Joint Committee on Taxation",
+      "page": "https://www.cbo.gov/budget-options/62985",
+      "scoring_enabled": true,
+      "limitations": [
+        "CBO states the volume's revenue options against its February 2026 baseline; the row is scored on that vintage over FY2027-2036.",
+        "CBO indexes the thresholds after 2027; the model holds them fixed."
+      ],
+      "model_10yr_billions": -839.4,
+      "percent_difference": 29.5,
+      "abs_percent_error": 29.5,
+      "direction_match": true,
+      "needs_gap_note": true
+    },
+    {
+      "case_id": "cbo2027_opt38_agi_surtax_300k_2pp",
+      "design": "agi_surtax_300k",
+      "group": "new",
+      "name": "CBO 2026 Option 38: 2pp AGI Surtax Above $300K",
+      "published_10yr_billions": -455.4,
+      "source": "Joint Committee on Taxation",
+      "page": "https://www.cbo.gov/budget-options/62985",
+      "scoring_enabled": true,
+      "limitations": [
+        "CBO states the volume's revenue options against its February 2026 baseline; the row is scored on that vintage over FY2027-2036.",
+        "CBO indexes the thresholds after 2027; the model holds them fixed."
+      ],
+      "model_10yr_billions": -405.9,
+      "percent_difference": 10.9,
+      "abs_percent_error": 10.9,
+      "direction_match": true,
+      "needs_gap_note": false
+    },
+    {
+      "case_id": "cbo2027_opt41_employer_health_income_only",
+      "design": "employer_health_income_only",
+      "group": "repeat",
+      "name": "CBO 2026 Option 41: Limit the Income-Tax Exclusion for Employer Health Benefits",
+      "published_10yr_billions": -825.7,
+      "source": "Congressional Budget Office",
+      "page": "https://www.cbo.gov/budget-options/62988",
+      "scoring_enabled": true,
+      "limitations": [
+        "CBO states the volume's revenue options against its February 2026 baseline; the row is scored on that vintage over FY2027-2036."
+      ],
+      "model_10yr_billions": -488.3,
+      "percent_difference": 40.9,
+      "abs_percent_error": 40.9,
+      "direction_match": true,
+      "needs_gap_note": true
+    },
+    {
+      "case_id": "cbo2027_opt45_ltcg_qdiv_2pp",
+      "design": "ltcg_qdiv",
+      "group": "repeat",
+      "name": "CBO 2026 Option 45: LTCG and Qualified Dividends +2pp",
+      "published_10yr_billions": -129.0,
+      "source": "Joint Committee on Taxation",
+      "page": "https://www.cbo.gov/budget-options/62992",
+      "scoring_enabled": true,
+      "limitations": [
+        "CBO states the volume's revenue options against its February 2026 baseline; the row is scored on that vintage over FY2027-2036."
+      ],
+      "model_10yr_billions": -103.5,
+      "percent_difference": 19.8,
+      "abs_percent_error": 19.8,
+      "direction_match": true,
+      "needs_gap_note": true
+    },
+    {
+      "case_id": "cbo2027_opt47_gains_at_death",
+      "design": "gains_at_death",
+      "group": "repeat",
+      "name": "CBO 2026 Option 47: Tax Accrued Gains at Death",
+      "published_10yr_billions": -757.5,
+      "source": "Joint Committee on Taxation",
+      "page": "https://www.cbo.gov/budget-options/62994",
+      "scoring_enabled": true,
+      "limitations": [
+        "CBO states the volume's revenue options against its February 2026 baseline; the row is scored on that vintage over FY2027-2036."
+      ],
+      "model_10yr_billions": -391.6,
+      "percent_difference": 48.3,
+      "abs_percent_error": 48.3,
+      "direction_match": true,
+      "needs_gap_note": true
+    },
+    {
+      "case_id": "cbo2027_opt48_new_payroll_2pct",
+      "design": "new_payroll",
+      "group": "repeat",
+      "name": "CBO 2026 Option 48: New 2% Payroll Tax on All Earnings",
+      "published_10yr_billions": -2732.6,
+      "source": "Joint Committee on Taxation",
+      "page": "https://www.cbo.gov/budget-options/62995",
+      "scoring_enabled": true,
+      "limitations": [
+        "CBO states the volume's revenue options against its February 2026 baseline; the row is scored on that vintage over FY2027-2036."
+      ],
+      "model_10yr_billions": -2963.3,
+      "percent_difference": -8.4,
+      "abs_percent_error": 8.4,
+      "direction_match": true,
+      "needs_gap_note": false
+    },
+    {
+      "case_id": "cbo2027_opt51_corporate_rate_2pp",
+      "design": "corporate_rate",
+      "group": "repeat",
+      "name": "CBO 2026 Option 51: Corporate Rate +2pp",
+      "published_10yr_billions": -309.8,
+      "source": "Joint Committee on Taxation",
+      "page": "https://www.cbo.gov/budget-options/62998",
+      "scoring_enabled": true,
+      "limitations": [
+        "CBO states the volume's revenue options against its February 2026 baseline; the row is scored on that vintage over FY2027-2036.",
+        "The corporate receipts path holds no February 2026 block at the pin, so the derived path reads the February 2024 Outlook and extends its last growth rate over FY2035-2036. Adding the 2026 block now would be a model change aimed at this row (lane rule 2)."
+      ],
+      "model_10yr_billions": -296.4,
+      "percent_difference": 4.3,
+      "abs_percent_error": 4.3,
+      "direction_match": true,
+      "needs_gap_note": false
+    }
+  ],
+  "corrected_entry_reading": {
+    "status": "not blind: the income column was corrected after the gaps were read",
+    "engine": "identical to the pin (engine/ and fiscal_model/ outside validation/)",
+    "rows": [
+      {
+        "case_id": "cbo2027_opt38_agi_surtax_low_threshold_2pp",
+        "group": "repeat",
+        "published_10yr_billions": -3157.7,
+        "model_10yr_billions": -3066.9,
+        "percent_difference": 2.9,
+        "abs_percent_error": 2.9
+      },
+      {
+        "case_id": "cbo2027_opt38_agi_surtax_high_threshold_2pp",
+        "group": "repeat",
+        "published_10yr_billions": -1191.2,
+        "model_10yr_billions": -1101.0,
+        "percent_difference": 7.6,
+        "abs_percent_error": 7.6
+      },
+      {
+        "case_id": "cbo2027_opt38_agi_surtax_300k_2pp",
+        "group": "new",
+        "published_10yr_billions": -455.4,
+        "model_10yr_billions": -505.6,
+        "percent_difference": -11.0,
+        "abs_percent_error": 11.0
+      }
+    ],
+    "repeat_designs": {
+      "entered": 14,
+      "scored": 14,
+      "mean_abs_error": 13.1,
+      "median_abs_error": 8.0,
+      "within_15": 10,
+      "within_25": 12,
+      "outside_class_band": 2
+    },
+    "new_designs": {
+      "entered": 1,
+      "scored": 1,
+      "mean_abs_error": 11.0
+    }
+  }
+}
