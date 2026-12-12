@@ -2,12 +2,14 @@
 // Components render what this module computes; no numbers are typed in copy.
 
 import { money, pct } from "./format";
+import { resolveCurrentLaw } from "./lawStatus";
 import {
   ownRowEvidenceSentence,
   resolveOwnRowTier,
   type OwnRowCredibility,
 } from "./scoreparts";
 import type { FigureTierKey } from "./tiers";
+import type { LawStatus } from "./types";
 
 export type BudgetAnatomySourceFile = {
   file: string;
@@ -522,6 +524,8 @@ export type PresetOverlayInput = {
   years: { year: number; effect: number }[];
   /** Minimal benchmark credibility fields from the preset export (PR 6). */
   credibility?: PresetOverlayCredibility | null;
+  /** The preset's legal status, so Budget can read a pre-2025-law preset against current law. */
+  status?: LawStatus | null;
 };
 
 export type OverlayBand = {
@@ -1655,4 +1659,29 @@ export function sankeyAriaLabel(model: YearSankeyModel, unit: BudgetUnit): strin
 
   const status = model.projected ? "CBO projection" : "actual";
   return `Federal budget flows for FY${model.year} (${status}). Total flows of ${totalText}, with ${revText} in revenue and ${balanceText}.`;
+}
+
+
+/**
+ * The presets a Budget overlay draws, read against current law (review task 01).
+ * A preset scored against pre-2025 law never brings its old year-by-year path into
+ * the Sankey or the debt waterfall: already-law presets add $0 and are left out with
+ * a sentence, a same-question preset is swapped for its current-law twin, and one
+ * with no current-law answer is left out as unscored.
+ */
+export function currentLawOverlays(
+  ids: readonly string[],
+  overlays: Record<string, PresetOverlayInput>,
+): { presets: PresetOverlayInput[]; notes: string[] } {
+  const law = resolveCurrentLaw(
+    ids.filter((id) => overlays[id]),
+    (id) => overlays[id]?.status,
+  );
+  const name = (id: string) => overlays[id]?.name ?? id;
+  const notes = [
+    ...law.zero.map((z) => `${name(z.id)} is already law under P.L. 119-21, so it changes nothing against the current-law baseline and is not drawn.`),
+    ...law.mapped.map((m) => `${name(m.id)} is, on current law, the same question as ${name(m.to)}, so ${name(m.to)} is drawn once in its place.`),
+    ...law.unscored.map((u) => `${name(u.id)} has no current-law score, so it is not drawn and the overlay covers the rest.`),
+  ];
+  return { presets: law.ids.map((id) => overlays[id]).filter((p): p is PresetOverlayInput => Boolean(p)), notes };
 }
