@@ -120,7 +120,10 @@
       "percent_difference": 2.5,
       "corrected_model_10yr_billions": null,
       "corrected_percent_difference": null,
-      "retired_from_blind": null,
+      "retired_from_blind": [
+        "2026-12-11",
+        "Its gap was studied in lane BT3's diagnosis against CBO's income by bracket and taxable gains (BT3_top_of_distribution_base.md, outturn). No code change followed."
+      ],
       "gap_note": null
     },
     {
@@ -134,7 +137,10 @@
       "percent_difference": 12.8,
       "corrected_model_10yr_billions": null,
       "corrected_percent_difference": null,
-      "retired_from_blind": null,
+      "retired_from_blind": [
+        "2026-12-11",
+        "Its gap was studied in lane BT3's diagnosis against CBO's income by bracket and taxable gains (BT3_top_of_distribution_base.md, outturn). No code change followed."
+      ],
       "gap_note": null
     },
     {
@@ -148,7 +154,10 @@
       "percent_difference": 16.7,
       "corrected_model_10yr_billions": null,
       "corrected_percent_difference": null,
-      "retired_from_blind": null,
+      "retired_from_blind": [
+        "2026-12-11",
+        "Its gap was studied in lane BT3's diagnosis against CBO's income by bracket and taxable gains (BT3_top_of_distribution_base.md, outturn). No code change followed."
+      ],
       "gap_note": "The calculator estimates $294.4B, 16.7% below JCT's $353.3B. It comes much closer when the same increase applies to every bracket. The comparison points to the upper end of the schedule. We have yet to establish how much of the gap comes from the projected income above those thresholds."
     },
     {
@@ -230,7 +239,10 @@
       "percent_difference": 19.8,
       "corrected_model_10yr_billions": null,
       "corrected_percent_difference": null,
-      "retired_from_blind": null,
+      "retired_from_blind": [
+        "2026-12-11",
+        "Its gap was studied in lane BT3's diagnosis against CBO's income by bracket and taxable gains (BT3_top_of_distribution_base.md, outturn). No code change followed."
+      ],
       "gap_note": "The calculator estimates $103.5B against JCT's $129.0B, a 19.8% shortfall. Both estimates rose from the previous edition, but JCT's rose faster. One question is how much of the difference comes from projected gains and dividends and how much comes from when people sell assets after a rate increase."
     },
     {

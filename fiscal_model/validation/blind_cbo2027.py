@@ -408,6 +408,19 @@ RETIRED_FROM_BLIND["cbo2027_opt41_employer_health_income_only"] = (
     "Its gap was studied in lane BT2's measurement of premium dollars above "
     "the limits (BT2_employer_health_premium_path.md, outturn). No code change followed.",
 )
+for _case_id in (
+    "cbo2027_opt37_all_rates_2pp",
+    "cbo2027_opt37_top4_brackets_2pp",
+    "cbo2027_opt37_top2_brackets_2pp",
+    "cbo2027_opt45_ltcg_qdiv_2pp",
+):
+    RETIRED_FROM_BLIND[_case_id] = (
+        "2026-12-11",
+        "Its gap was studied in lane BT3's diagnosis against CBO's income by "
+        "bracket and taxable gains (BT3_top_of_distribution_base.md, outturn). "
+        "No code change followed.",
+    )
+del _case_id
 
 
 def corrected_entry(case: SealedCase) -> SealedCase | None:
