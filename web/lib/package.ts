@@ -1,6 +1,8 @@
 // Build's package rules, as in the app's deficit_target tab: one policy per
 // exclusive group, and a policy that already contains another hides it.
 import type { EstimateIdentity } from "./identity";
+import { money, shortLabel } from "./format";
+import { resolveCurrentLaw, type LawResolution } from "./lawStatus";
 import type { BuildRow } from "./types";
 
 /** Add ``id``, and name anything the exclusive-group rules dropped. */
@@ -122,4 +124,28 @@ export function sameBasis(a: Pick<EstimateIdentity, "window" | "baseline"> | nul
   if (!a || !b || !a.window || !b.window) return false;
   const norm = (w: string) => w.replace(/\s+/g, "").replace(/[–—]/g, "-").toUpperCase().replace(/^FY/, "");
   return norm(a.window) === norm(b.window) && (!a.baseline || !b.baseline || a.baseline === b.baseline);
+}
+
+/**
+ * The package as current law reads it: ``resolveCurrentLaw`` with this catalog's
+ * law statuses and package rules. Totals, contributions, targets, exports and the
+ * Budget link all use ``ids``; the checkboxes, URL and Undo keep the raw selection.
+ */
+export function currentLawPackage(rows: BuildRow[], selected: string[]): LawResolution {
+  const byId = new Map(rows.map((r) => [r.build_id, r]));
+  return resolveCurrentLaw(selected, (id) => byId.get(id)?.status, (ids, id) => choose(rows, ids, id));
+}
+
+/** One plain sentence per archived row the resolver changed, for the summary and every export. */
+export function currentLawNotes(rows: BuildRow[], r: LawResolution): string[] {
+  const name = (id: string) => shortLabel(rows.find((x) => x.build_id === id)?.label ?? id);
+  const price = (id: string) => {
+    const row = rows.find((x) => x.build_id === id);
+    return row ? ` (${money(row.score)} against pre-2025 law)` : "";
+  };
+  return [
+    ...r.zero.map((z) => `${name(z.id)}${price(z.id)} is already law under P.L. 119-21, so it adds $0 to this current-law total.`),
+    ...r.mapped.map((m) => `${name(m.id)} is, on current law, the same question as ${name(m.to)}, so the total counts ${name(m.to)} once in its place.`),
+    ...r.unscored.map((u) => `${name(u.id)} has no current-law score here, so the total leaves it out and is a subtotal.`),
+  ];
 }

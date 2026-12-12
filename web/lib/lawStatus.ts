@@ -58,3 +58,78 @@ export function currentLawLine(status: LawStatus | null | undefined, figure: num
   if (figure !== null) return `${money(figure)} on current law`;
   return "Not scored on current law";
 }
+
+/**
+ * How a package of presets reads against current law. Every total, contribution,
+ * target, export, Budget flow and debt bar is computed from `ids`, never from the
+ * raw selection, so a preset scored against pre-2025 law cannot carry its old
+ * figure into a current-law sum (outside review, 12 Dec 2026, task 01).
+ *
+ * - already law: adds $0 and is kept as an explanatory row in `zero`;
+ * - same question as another preset: swapped for that preset, with the package
+ *   rules applied again and duplicates removed (`mapped`);
+ * - no current-law answer: left unscored (`unscored`), so the rest is a subtotal.
+ *
+ * A row's law status alone decides this; a common fiscal window is not enough,
+ * since an archived row's calculator figure sits on the same FY2026-2035 window.
+ */
+export type LawResolution = {
+  /** Ids that count toward a current-law total, in selection order, deduplicated. */
+  ids: string[];
+  /** Archived rows that are already law: $0 against current law. */
+  zero: { id: string; reason: string }[];
+  /** Archived rows answered by another preset's current-law score. */
+  mapped: { id: string; to: string; reason: string; dropped: string[] }[];
+  /** Archived rows with no current-law figure; the total leaves them out. */
+  unscored: { id: string; reason: string }[];
+};
+
+/** True when nothing in the selection needed resolving. */
+export function resolutionIsTrivial(r: LawResolution): boolean {
+  return !r.zero.length && !r.mapped.length && !r.unscored.length;
+}
+
+/** True when part of the package has no current-law figure, so its total is a subtotal. */
+export function isSubtotal(r: LawResolution): boolean {
+  return r.unscored.length > 0;
+}
+
+/**
+ * Resolve `selected` against current law. `statusOf` gives each id's law status.
+ * `add` adds an id to a list under the package rules (exclusive groups, subsumes);
+ * it defaults to a plain deduplicating append, which is what Budget needs.
+ */
+export function resolveCurrentLaw(
+  selected: readonly string[],
+  statusOf: (id: string) => LawStatus | null | undefined,
+  add: (ids: string[], id: string) => string[] = (ids, id) => (ids.includes(id) ? ids : [...ids, id]),
+): LawResolution {
+  const out: LawResolution = { ids: [], zero: [], mapped: [], unscored: [] };
+  const swaps: { id: string; to: string; reason: string }[] = [];
+  for (const id of selected) {
+    const status = statusOf(id);
+    const answer = status?.pre_2025_law ? status.current_law : null;
+    if (!status?.pre_2025_law) {
+      if (!out.ids.includes(id)) out.ids.push(id);
+      continue;
+    }
+    const reason = answer?.reason ?? "";
+    if (answer?.kind === "already_law") out.zero.push({ id, reason });
+    else if (answer?.kind === "same_as" && answer.same_as) swaps.push({ id, to: answer.same_as, reason });
+    else out.unscored.push({ id, reason });
+  }
+  // Live rows first, then the swaps, so a reader's explicit choice is never dropped for an archived one.
+  for (const s of swaps) {
+    const before = out.ids;
+    const after = before.includes(s.to) ? before : add(before, s.to);
+    const dropped = before.filter((x) => !after.includes(x));
+    if (dropped.length) {
+      // The canonical preset conflicts with a live row the reader ticked: keep theirs.
+      out.unscored.push({ id: s.id, reason: `${s.reason} It conflicts with a policy already in the package, so it is left out.`.trim() });
+      continue;
+    }
+    out.ids = after;
+    out.mapped.push({ ...s, dropped });
+  }
+  return out;
+}
