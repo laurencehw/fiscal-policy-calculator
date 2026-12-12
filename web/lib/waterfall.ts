@@ -531,12 +531,14 @@ export function buildDebtWaterfall(
       const unitQualifier = unit === "pct_gdp" ? " to the debt ratio" : " to debt";
       const reduceQualifier = unit === "pct_gdp" ? " from the debt ratio" : " from debt";
 
+      // Plural subjects take plural verbs ("these 2 proposals subtract", outside review task 06).
+      const plural = includedCount > 1;
       const actionText =
         Math.abs(totalDollars) < 0.05
-          ? `leaves cumulative debt unchanged over ${coveredRange}`
+          ? `${plural ? "leave" : "leaves"} cumulative debt unchanged over ${coveredRange}`
           : totalDollars > 0
-            ? `adds ${effectText}${unitQualifier} over ${coveredRange}`
-            : `subtracts ${effectText}${reduceQualifier} over ${coveredRange}`;
+            ? `${plural ? "add" : "adds"} ${effectText}${unitQualifier} over ${coveredRange}`
+            : `${plural ? "subtract" : "subtracts"} ${effectText}${reduceQualifier} over ${coveredRange}`;
 
       const message =
         includedCount === 1

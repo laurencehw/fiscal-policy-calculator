@@ -1,0 +1,101 @@
+// "Show the math": the ten-year arithmetic beside the answer, every row in
+// deficit signs (negative reduces the deficit), read from the same derivation
+// block as "Show the working" (outside review, 12 Dec 2026, task 05). At 28%:
+// -$1,248.5B + $279.7B = -$968.8B, then +$248.8B of feedback and -$203.7B of
+// debt service give -$923.7B.
+import type { Derivation } from "./types";
+
+export type MathRow = {
+  label: string;
+  /** Billions, deficit signs. */
+  value: number;
+  note: string;
+  /** "term" adds to the running total; "total" is a subtotal or result. */
+  kind: "term" | "total";
+};
+
+const TOL = 0.05;
+
+/** The rows, or [] when the derivation is missing or its identities do not hold. */
+export function scoreMathRows(derivation: Derivation | null | undefined): MathRow[] {
+  if (!derivation || !derivation.checks.conventional_identity) return [];
+  const t = derivation.totals;
+  const rows: MathRow[] = [];
+  const direct = -t.static_revenue;
+  const behavior = t.behavioral_offset;
+  const outlays = t.outlays ?? 0;
+  const split = Math.abs(direct + behavior + outlays - t.conventional_deficit) < TOL && (Math.abs(direct) > TOL || Math.abs(outlays) > TOL);
+  if (split) {
+    if (Math.abs(direct) > TOL) {
+      rows.push({
+        label: "Direct change in receipts",
+        value: direct,
+        note: direct < 0 ? "Higher tax payments reduce deficits." : "Lower tax payments add to deficits.",
+        kind: "term",
+      });
+    }
+    if (Math.abs(behavior) > TOL) {
+      rows.push({
+        label: "Behavioral response",
+        value: behavior,
+        note: Math.sign(behavior) === Math.sign(direct) ? "Responses add to the direct effect." : "Responses offset part of the direct effect.",
+        kind: "term",
+      });
+    }
+    if (Math.abs(outlays) > TOL) {
+      rows.push({
+        label: "Change in spending",
+        value: outlays,
+        note: outlays > 0 ? "More spending adds to deficits." : "Less spending reduces deficits.",
+        kind: "term",
+      });
+    }
+  }
+  rows.push({
+    label: "Conventional estimate",
+    value: t.conventional_deficit,
+    note: split ? "The main result." : "The main result. This module reports the deficit change directly.",
+    kind: "total",
+  });
+  if (
+    derivation.checks.dynamic_identity &&
+    t.dynamic_deficit !== null &&
+    t.revenue_feedback !== null &&
+    t.debt_service !== null
+  ) {
+    const feedback = -t.revenue_feedback;
+    rows.push({
+      label: "Economic feedback",
+      value: feedback,
+      note: feedback > 0 ? "Lower activity reduces receipts." : "Higher activity raises receipts.",
+      kind: "term",
+    });
+    rows.push({
+      label: "Debt service",
+      value: t.debt_service,
+      note: t.debt_service < 0 ? "Less borrowing saves interest." : "More borrowing adds interest.",
+      kind: "term",
+    });
+    rows.push({
+      label: "With economic feedback",
+      value: t.dynamic_deficit,
+      note: "A separate scenario, not benchmarked.",
+      kind: "total",
+    });
+  }
+  return rows;
+}
+
+/** The first sentence of a preset description: what the policy does, before any sponsor or estimate. */
+export function parametersLine(description: string): string {
+  const text = description.trim();
+  // Split on a sentence end followed by a capital, but not after "sec." or "vs." style abbreviations.
+  const re = /([.!?])\s+(?=[A-Z])/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text))) {
+    const before = text.slice(0, m.index + 1);
+    if (/\b(sec|vs|no|U\.S|e\.g|i\.e)\.$/i.test(before)) continue;
+    return before;
+  }
+  return text;
+}

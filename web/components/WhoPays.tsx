@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { dollars, money, pct } from "@/lib/format";
 import { whoPaysReconciliation, type YearRow } from "@/lib/scoreparts";
+import { incidenceCaption } from "@/lib/takeaway";
 import type { Distribution } from "@/lib/types";
 
 const GROUPINGS = [
@@ -65,6 +66,7 @@ export function WhoPays({ dist, firstYear }: { dist: Distribution; firstYear?: Y
           </>
         ) : null}
       </div>
+      <p className="note incidencecap">{incidenceCaption(g)}</p>
       <div className="plot" role="img" aria-label={`Average tax change per return by income group, ${g.year}`}>
         <ResponsiveContainer width="100%" height={dense ? 275 : 240}>
           <BarChart accessibilityLayer={false} data={rows} margin={{ top: 8, right: 8, bottom: dense ? 24 : 0, left: 8 }}>

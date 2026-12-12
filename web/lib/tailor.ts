@@ -182,3 +182,36 @@ export function engineRequest(input: TailorInput): Record<string, unknown> {
     ...(input.kind === "capital_gains" && input.cge !== undefined ? { realization_elasticity: input.cge } : {}),
   };
 }
+
+/** True when the form no longer describes the run on screen (review task 06). */
+export function isStaleDraft(draft: TailorInput, lastRun: TailorInput): boolean {
+  return toQuery(draft) !== toQuery(lastRun);
+}
+
+/**
+ * How a new run compares with the one before it, in deficit terms, or "" when
+ * there is no earlier run or the two are the same. Signs are read off the deficit
+ * change, so a sign flip (+7 to -6 points) reads correctly.
+ */
+export function runDelta(
+  prev: { input: TailorInput; tenYear: number } | null,
+  next: { input: TailorInput; tenYear: number },
+  fmt: (billions: number) => string,
+): string {
+  if (!prev || !isStaleDraft(prev.input, next.input)) return "";
+  const diff = next.tenYear - prev.tenYear;
+  const label = `${describe(prev.input)}, ${fmt(prev.tenYear)}`;
+  if (Math.abs(diff) < 0.05) return `Same ten-year effect as your last run (${label}).`;
+  const size = fmt(Math.abs(diff)).replace(/^[+-]/, "");
+  const both = Math.sign(prev.tenYear) === Math.sign(next.tenYear) && prev.tenYear !== 0;
+  const plain = !both
+    ? ""
+    : prev.tenYear < 0
+      ? diff > 0
+        ? " (a smaller deficit reduction)"
+        : " (a larger deficit reduction)"
+      : diff > 0
+        ? " (a larger deficit increase)"
+        : " (a smaller deficit increase)";
+  return `This run leaves deficits ${size} ${diff > 0 ? "higher" : "lower"} over ten years than your last run (${label})${plain}.`;
+}

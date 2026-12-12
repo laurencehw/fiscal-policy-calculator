@@ -254,6 +254,15 @@ export function presetsByArea(): { area: string; presets: PresetInfo[] }[] {
   return order.filter((area) => groups.has(area)).map((area) => ({ area, presets: groups.get(area)! }));
 }
 
+/**
+ * True for a preset filed in the illustrative (unfitted reconstruction) group.
+ * The label describes model readiness, so it travels with the preset to every
+ * surface that names it (Explore, Home, Compare), whatever its benchmark tier.
+ */
+export function isIllustrative(id: string): boolean {
+  return presetsByArea().some((group) => group.area.startsWith("Illustrative") && group.presets.some((p) => p.id === id));
+}
+
 export function valuesArchetypes(): ValuesArchetype[] {
   return read<{ archetypes: ValuesArchetype[] }>("values.json").archetypes;
 }
