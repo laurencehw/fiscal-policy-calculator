@@ -14,6 +14,10 @@ export type ExploreRow = {
   currentLaw?: number | null;
   tier?: ExploreTier | null;
   gapPct?: number | null;
+  /** True when gapPct is measured on the published estimate's own window or baseline, not this row's figures. */
+  gapMatched?: boolean;
+  /** True for a preset in the illustrative (unfitted reconstruction) group, shown even when sorting drops the group heading. */
+  illustrative?: boolean;
 };
 
 export type ExploreSort = "topic" | "size" | "gap";

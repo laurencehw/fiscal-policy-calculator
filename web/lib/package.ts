@@ -115,9 +115,13 @@ export function calculatorGap(published: number, calculator: number): { share: n
   return { share, differs: flipped || share >= DIFFERS_AT };
 }
 
-/** True when two estimates cover the same window under the same baseline, or when either is unknown. */
+/**
+ * True when two estimates are known to cover the same window, under the same
+ * baseline where both record one. Unknown terms stay unknown: a missing window
+ * is never read as a match (outside review, 12 Dec 2026, task 04).
+ */
 export function sameBasis(a: Pick<EstimateIdentity, "window" | "baseline"> | null, b: Pick<EstimateIdentity, "window" | "baseline"> | null): boolean {
-  if (!a || !b || !a.window || !b.window) return true;
+  if (!a || !b || !a.window || !b.window) return false;
   const norm = (w: string) => w.replace(/\s+/g, "").replace(/[–—]/g, "-").toUpperCase().replace(/^FY/, "");
   return norm(a.window) === norm(b.window) && (!a.baseline || !b.baseline || a.baseline === b.baseline);
 }
