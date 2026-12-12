@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { workedHref } from "@/lib/workedComparison";
 import Link from "next/link";
 import { CATEGORY_LABEL, CHANGES_DAYS, byDate, changeReason, collapseSameDay, changeSentence, isNegligibleEstimate, recentChanges } from "@/lib/changes";
 import { changes, errata, manifest, presets } from "@/lib/data";
@@ -132,6 +133,12 @@ export default function ChangesPage() {
                     ? ` (then called ${shortLabel(item.title)})`
                     : ""}
                   . {changeSentence(item)}
+                  {item.kind === "preset" && workedHref(item.id) ? (
+                    <>
+                      {" "}
+                      <Link href={workedHref(item.id)!}>Why it differs from the published estimate</Link>.
+                    </>
+                  ) : null}
                   {changeReason(item) ? (
                     <>
                       {" "}

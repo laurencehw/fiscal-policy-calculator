@@ -3,6 +3,7 @@ import type { Tier } from "@/lib/data";
 import { money } from "@/lib/format";
 import type { MissExplanations, ScorecardEntry } from "@/lib/types";
 import { MissDisclosure } from "./MissDisclosure";
+import { workedHrefForRow } from "@/lib/workedComparison";
 
 export { TIER_NAME, TIER_NOTE };
 
@@ -48,6 +49,11 @@ export function Benchmarks({
                     {e.benchmark_date && e.provenance !== "model_estimate" ? `, ${e.benchmark_date}` : ""}
                   </span>
                   <MissDisclosure miss={missFor(misses, e.policy_id)} />
+                  {workedHrefForRow(e.policy_id) ? (
+                    <span className="cite">
+                      <a href={workedHrefForRow(e.policy_id)!}>Worked comparison</a>
+                    </span>
+                  ) : null}
                 </td>
                 <td>{e.budget_window ?? "Not stated"}</td>
                 <td>

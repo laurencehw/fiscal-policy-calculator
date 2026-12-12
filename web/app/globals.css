@@ -1193,3 +1193,13 @@ table.sheet.debt-holders-table th:first-child { white-space: normal; min-width: 
 .replaynotes { color: var(--muted); }
 .replaynotes .replaycaveat { color: var(--ink); }
 .replaybrief p { max-width: 44rem; }
+
+/* A worked comparison (review task 08). */
+.worked section { margin-top: 28px; }
+.worked .headline .stage .v { font-family: var(--data); font-size: 28px; }
+.worked .headline .stage .v.adds { color: var(--s2); }
+.worked .headline .stage .v.reduces { color: var(--s1); }
+.workedreveal > summary { font-weight: 600; cursor: pointer; }
+.workedreveal[open] { border-left: 3px solid var(--accent); padding-left: 12px; }
+.worked .quotetext { border-left: 3px solid var(--ink); padding-left: 10px; }
+.workedcard { margin: 16px 0; }
