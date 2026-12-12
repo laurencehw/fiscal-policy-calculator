@@ -62,9 +62,11 @@ export function calculatorTotal(
   calculator: Record<string, number>,
   joint: PackageJoint,
   tiers: Record<string, string> = {},
+  /** Fewest ticked rows before a total is shown. Build's selected estimate passes 1. */
+  minimum = 2,
 ): CalculatorTotal | null {
   const list = ticked(rows, selected);
-  if (list.length < 2) return null;
+  if (list.length < minimum) return null;
   const scored = list.filter((r) => typeof calculator[r.build_id] === "number").map((r) => r.build_id);
   if (!scored.length) return null;
   const excluded = list

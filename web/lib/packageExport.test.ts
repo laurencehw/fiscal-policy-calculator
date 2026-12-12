@@ -1,48 +1,66 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PACKAGE_EXCLUSION, packageCsv, packageSvg } from "./packageExport";
+import { packageCsv, packageSvg } from "./packageExport";
+import { packageEstimate, type Basis } from "./packageEstimate";
+import { resolveCurrentLaw } from "./lawStatus";
 import type { BuildRow } from "./types";
 
-function row(build_id: string, label: string, score: number): BuildRow {
-  return { build_id, label, score, area: "A", source: "CBO", source_date: "Dec 2024", exclusive_groups: [], subsumes: [], illustrative: false };
+function row(build_id: string, label: string, score: number, extra: Partial<BuildRow> = {}): BuildRow {
+  return { build_id, label, score, area: "A", source: "CBO", source_date: "Dec 2024", exclusive_groups: [], subsumes: [], illustrative: false, ...extra };
 }
 
-const rows = [row("a", '📋 Cap, "charitable" deduction (CBO: -$200B)', -200), row("b", "Repeal SALT cap", 740.3), row("c", "Unpicked", 1)];
+const rows = [
+  row("a", '📋 Cap, "charitable" deduction (CBO: -$200B)', -200),
+  row("b", "Repeal SALT cap", 740.3),
+  row("c", "Unpicked", 1),
+  row("d", "Own estimate", 50, { cbo_published: false, source: "This repository" }),
+];
 const colors = { ink: "#000", muted: "#555", rule: "#ccc", adds: "#b14c28", reduces: "#1f5e7a", paper: "#fff" };
 
-test("the first line of Build's CSV is the exclusion sentence", () => {
-  const csv = packageCsv(rows, ["b", "a"], { a: -174.9 }, { link: "https://x.org/build?policies=b,a&v=2026-11-05", dated: "5 November 2026" });
+function est(selected: string[], calculator: Record<string, number>, basis: Basis | null = null) {
+  return packageEstimate({
+    rows,
+    selected,
+    law: resolveCurrentLaw(selected, () => null),
+    lawNotes: [],
+    calculator,
+    joint: null,
+    basis,
+    budgetWindow: "FY2026-2035",
+    baseline: "CBO February 2026 baseline",
+    snapshot: "2026-12-08",
+  });
+}
+
+test("the CSV opens with the selected total and its name", () => {
+  const e = est(["b", "a"], { a: -174.9 });
+  const csv = packageCsv(rows, e, { a: -174.9 }, { link: "https://x.org/build?policies=b,a&v=2026-11-05", dated: "5 November 2026" });
   const lines = csv.trim().split("\n");
-  assert.equal(lines[0], `# ${PACKAGE_EXCLUSION}`);
-  assert.match(PACKAGE_EXCLUSION, /does not adjust for interactions between the policies/);
-  assert.match(lines[2], /5 November 2026/);
-  // Catalog order, labels quoted where they carry commas or quotes, the total last.
-  assert.equal(lines[4], 'a,"Cap, ""charitable"" deduction",-200,CBO,Dec 2024,-174.9');
-  assert.equal(lines[5], "b,Repeal SALT cap,740.3,CBO,Dec 2024,");
-  assert.equal(lines.at(-1), "total,Sum of the published figures above,540.3,,,");
+  assert.match(lines[0], /^# Calculator total, FY2026-2035 \(subtotal\): -\$174\.9B\. Basis: calculator\./);
+  assert.ok(lines.some((l) => /1 of 2 scored/.test(l)));
+  assert.ok(lines.some((l) => l === 'a,"Cap, ""charitable"" deduction",-200,CBO,Dec 2024,published,-174.9,yes'));
+  assert.ok(lines.some((l) => l === "b,Repeal SALT cap,740.3,CBO,Dec 2024,published,,no"));
+  assert.equal(lines.at(-2), "selected_total,\"Calculator total, FY2026-2035 (subtotal)\",,,,calculator,-174.9,");
+  assert.equal(lines.at(-1), "other_total,Sum of published list prices (not the selected total),,,,list,540.3,");
   assert.ok(!csv.includes("Unpicked"));
 });
 
-test("the CSV carries the interaction notes and the calculator total when given", () => {
-  const csv = packageCsv(rows, ["a", "b"], { a: -174.9, b: 740.3 }, {
-    link: "https://x.org/build",
-    dated: "",
-    notes: ["Interactions between these policies are not modeled."],
-    calculatorTotal: { label: "Calculator total, FY2026-2035", value: 565.44 },
-  });
-  const lines = csv.trim().split("\n");
-  assert.equal(lines[1], "# Interactions between these policies are not modeled.");
-  assert.equal(lines.at(-2), "total,Sum of the published figures above,540.3,,,");
-  assert.equal(lines.at(-1), "calculator_total,\"Calculator total, FY2026-2035\",,,,565.4");
+test("a list-price CSV names unpublished rows and calls the sum mixed", () => {
+  const e = est(["b", "d"], {}, "list");
+  const csv = packageCsv(rows, e, {}, { link: "x", dated: "" });
+  assert.match(csv, /^# Sum of mixed reference prices: \+\$790\.3B\. Basis: list\./);
+  assert.match(csv, /d,Own estimate,50,This repository,Dec 2024,unpublished,,yes/);
+  assert.match(csv, /Not every list price is a published estimate: Own estimate \(This repository\)/);
 });
 
-test("the package picture draws each chosen policy and the total, escaped", () => {
-  const { svg, height } = packageSvg(rows, ["a", "b"], 640, colors);
+test("the package picture draws the selected components and names the other total", () => {
+  const e = est(["a", "b"], { a: -174.9, b: 740.3 });
+  const { svg, height } = packageSvg(e, 640, colors);
   assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
   assert.match(svg, /Cap, &quot;charitable&quot; deduction/);
-  assert.match(svg, /Repeal SALT cap/);
-  assert.match(svg, /Package total/);
-  assert.match(svg, /\+\$540\.3B/);
+  assert.match(svg, /Calculator total, FY2026-2035/);
+  assert.match(svg, /\+\$565\.4B/);
+  assert.match(svg, /Not the total above: sum of published list prices \+\$540\.3B/);
   assert.ok(!svg.includes("Unpicked"));
   assert.ok(height > 2 * 34);
 });

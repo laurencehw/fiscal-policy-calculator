@@ -72,7 +72,7 @@ test("a same-question row is swapped for its twin once, with the rules applied a
   assert.equal(totals(["tcja-extension-no-salt-cap", "top-rate-39-6"]).calc, totals(["top-rate-39-6", "salt-cap-repeal"]).calc);
 });
 
-test("a row with no current-law answer leaves a labelled subtotal", () => {
+test("a row with no current-law answer leaves a labeled subtotal", () => {
   const t = totals(["ira-clean-energy-repeal", "top-rate-39-6"]);
   assert.deepEqual(t.ids, ["top-rate-39-6"]);
   assert.equal(t.subtotal, true);

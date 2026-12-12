@@ -8,14 +8,14 @@ import { cleanLabel, money, shortLabel } from "@/lib/format";
 import { ARCHIVED_AREA, ARCHIVED_NOTE, chipWorthy } from "@/lib/lawStatus";
 import { LawChip } from "@/components/LawStatus";
 import type { EstimateIdentity } from "@/lib/identity";
-import { addToPackage, calculatorGap, covered, currentLawNotes, currentLawPackage, fromQuery, sameBasis, total, towardTarget, undoReplacement, type Replacement } from "@/lib/package";
-import { isSubtotal } from "@/lib/lawStatus";
+import { addToPackage, calculatorGap, covered, currentLawNotes, currentLawPackage, fromQuery, sameBasis, towardTarget, undoReplacement, type Replacement } from "@/lib/package";
 import type { BuildRow, ValuesArchetype } from "@/lib/types";
 import { CiteBlock } from "@/components/CiteBlock";
 import { useFlash } from "@/components/ChartActions";
 import { pngText } from "@/lib/chartpng";
 import { identityLine } from "@/lib/identity";
-import { PACKAGE_EXCLUSION, packageCsv, packageSvg } from "@/lib/packageExport";
+import { packageCsv, packageSvg } from "@/lib/packageExport";
+import { basisName, estimateNotes, oldConventionDiffers, packageEstimate, parseBasis, type Basis, type PackageEstimate } from "@/lib/packageEstimate";
 import { calculatorTotal, interactionNotes, tierSentence, type PackageJoint } from "@/lib/packageJoint";
 import { copyText, renderPng, saveBlob } from "@/lib/pngdraw";
 import { citation, longDate, withVersion } from "@/lib/share";
@@ -26,6 +26,8 @@ export function PackageBuilder({
   calculator,
   identities,
   packageIdentity,
+  calculatorIdentity = null,
+  baselineVintage = "",
   archetypes = [],
   tiers = {},
   joint = null,
@@ -40,6 +42,10 @@ export function PackageBuilder({
   calculator: Record<string, number>;
   identities: Record<string, { published: EstimateIdentity; model: EstimateIdentity | null }>;
   packageIdentity: EstimateIdentity;
+  /** The tag for the calculator's own total. */
+  calculatorIdentity?: EstimateIdentity | null;
+  /** The calculator's baseline, e.g. February 2026. */
+  baselineVintage?: string;
   archetypes?: ValuesArchetype[];
   /** Each scored row's validation tier, for the calculator total's tier sentence. */
   tiers?: Record<string, string>;
@@ -61,6 +67,9 @@ export function PackageBuilder({
   const [ready, setReady] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [change, setChange] = useState<Replacement | null>(null);
+  // The selected basis lives in ?basis= so a refresh, a new tab or a copied link keeps it (task 02).
+  const [basis, setBasis] = useState<Basis | null>(null);
+  const [legacyLink, setLegacyLink] = useState(false);
   const noticeRef = useRef<HTMLParagraphElement>(null);
   const nameOf = (policyId: string) => shortLabel(rows.find((r) => r.build_id === policyId)?.label ?? policyId);
 
@@ -92,6 +101,10 @@ export function PackageBuilder({
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const fromUrl = parseBasis(params.get("basis"));
+    setBasis(fromUrl);
+    // A shared package link made before the basis was recorded.
+    setLegacyLink(!fromUrl && Boolean(params.get("policies")));
     // ?values=<id> is the app's share link for a philosophy; it resolves to its package.
     const a = archetypes.find((x) => x.id === params.get("values"));
     const add = params.get("add");
@@ -111,19 +124,6 @@ export function PackageBuilder({
     setReady(true);
   }, [rows, archetypes]);
 
-  useEffect(() => {
-    if (!ready) return;
-    writeStored(selected.join(","));
-    const url = new URL(window.location.href);
-    url.searchParams.delete("policies");
-    url.searchParams.delete("values");
-    url.searchParams.delete("add");
-    const rest = url.searchParams.toString();
-    // Ids are [a-z0-9-], so the list needs no encoding; keep the commas readable.
-    let query = [rest, selected.length ? `policies=${selected.join(",")}` : ""].filter(Boolean).join("&");
-    if (scoresDate) query = withVersion(`?${query}`, scoresDate).slice(1);
-    window.history.replaceState(null, "", `${url.pathname}${query ? `?${query}` : ""}${url.hash}`);
-  }, [selected, ready, scoresDate]);
 
   const inside = covered(rows, selected);
   // Everything that adds up reads the package against current law (review task 01):
@@ -131,23 +131,44 @@ export function PackageBuilder({
   const law = currentLawPackage(rows, selected);
   const counted = law.ids;
   const lawNotes = currentLawNotes(rows, law);
-  const subtotal = isSubtotal(law);
-  const sum = total(rows, counted);
   const notes = joint ? interactionNotes(rows, counted, joint) : [];
-  const calc = joint ? calculatorTotal(rows, counted, calculator, joint, tiers) : null;
-  const secondTotal = calc
-    ? {
-        label: `Calculator total${budgetWindow ? `, ${budgetWindow}` : ""}`,
-        value: calc.value,
-        notes: [
-          `My own conventional scores for ${calc.excluded.length ? `${calc.scored.length} of the ${counted.length}` : `all ${counted.length}`} policies${counted.length === selected.length ? "" : " that count against current law"}, on one window and one baseline${calc.overlaps.length ? ", with the measured overlap applied" : ""}.`,
-          ...(calc.excluded.length
-            ? [`Leaves out ${calc.excluded.map((e) => `${e.label} (${money(e.score)} list price)`).join(", ")}, which I do not score.`]
-            : []),
-          tierSentence(calc.tiers),
-        ],
-      }
-    : null;
+  // One selected estimate drives every output below (review task 02).
+  const estimate = packageEstimate({
+    rows,
+    selected,
+    law,
+    lawNotes,
+    calculator,
+    joint,
+    tiers,
+    basis,
+    budgetWindow,
+    baseline: baselineVintage ? `CBO ${baselineVintage} baseline` : "",
+    snapshot: scoresDate,
+  });
+  useEffect(() => {
+    if (!ready) return;
+    writeStored(selected.join(","));
+    const url = new URL(window.location.href);
+    url.searchParams.delete("policies");
+    url.searchParams.delete("values");
+    url.searchParams.delete("add");
+    url.searchParams.delete("basis");
+    const rest = url.searchParams.toString();
+    // Ids are [a-z0-9-], so the list needs no encoding; keep the commas readable.
+    let query = [rest, selected.length ? `policies=${selected.join(",")}` : "", selected.length ? `basis=${estimate.basis}` : ""]
+      .filter(Boolean)
+      .join("&");
+    if (scoresDate) query = withVersion(`?${query}`, scoresDate).slice(1);
+    window.history.replaceState(null, "", `${url.pathname}${query ? `?${query}` : ""}${url.hash}`);
+  }, [selected, ready, scoresDate, estimate.basis]);
+
+  const calc = joint ? calculatorTotal(rows, counted, calculator, joint, tiers, 1) : null;
+  const tierLine = calc ? tierSentence(calc.tiers) : null;
+  const migration =
+    legacyLink && oldConventionDiffers(counted, calculator, estimate.basis)
+      ? `Links made before 12 December 2026 led this package with ${estimate.basis === "calculator" ? "the sum of list prices" : "the calculator's total"}. It now leads with ${estimate.basis === "calculator" ? "the calculator's own total" : "the list prices"}; both are shown, and you can switch.`
+      : null;
   const areas = [...new Set(rows.map((r) => r.area))];
   const label = (id: string) => cleanLabel(rows.find((r) => r.build_id === id)?.label ?? id);
 
@@ -296,12 +317,15 @@ export function PackageBuilder({
       </div>
       <PackageSummary
         ref={noticeRef}
-        rows={rows}
-        selected={counted}
-        sum={sum}
-        lawNotes={lawNotes}
-        subtotal={subtotal}
+        estimate={estimate}
         packageIdentity={packageIdentity}
+        calculatorIdentity={calculatorIdentity}
+        onBasis={(b) => {
+          setBasis(b);
+          setLegacyLink(false);
+        }}
+        migration={migration}
+        tierLine={tierLine}
         target={
           philosophy
             ? { name: philosophy.name, gapBillions: philosophy.gap_billions, pctGdp: philosophy.target_pct_gdp }
@@ -311,8 +335,6 @@ export function PackageBuilder({
         canUndo={change !== null}
         onUndo={undo}
         onClear={clear}
-        secondTotal={secondTotal}
-        calculatorCovers={Boolean(calc) && calc!.excluded.length === 0}
         interactions={notes}
         scaleCheckRef={scaleCheckRef}
         budgetOverlayIds={budgetOverlayIds ?? Object.keys(calculator)}
@@ -321,12 +343,10 @@ export function PackageBuilder({
     {selected.length ? (
       <PackageExports
         rows={rows}
-        selected={selected}
-        counted={counted}
+        estimate={estimate}
         calculator={calculator}
-        packageIdentity={packageIdentity}
-        notes={[...lawNotes, ...notes]}
-        secondTotal={secondTotal}
+        identity={(estimate.basis === "calculator" ? calculatorIdentity : null) ?? packageIdentity}
+        notes={notes}
         scoresDate={scoresDate}
         site={site}
       />
@@ -335,44 +355,44 @@ export function PackageBuilder({
   );
 }
 
-/** The package as a CSV, a PNG and a citation, each opening with what the total leaves out. */
+/** The package as a CSV, a PNG and a citation, each drawn from the selected estimate. */
 function PackageExports({
   rows,
-  selected,
-  counted,
+  estimate,
   calculator,
-  packageIdentity,
+  identity,
   notes,
-  secondTotal,
   scoresDate,
   site,
 }: {
   rows: BuildRow[];
-  /** The ticked ids, for the link and the citation, so the package reopens as ticked. */
-  selected: string[];
-  /** The ids that count against current law (review task 01), for every figure. */
-  counted: string[];
+  estimate: PackageEstimate;
   calculator: Record<string, number>;
-  packageIdentity: EstimateIdentity;
+  /** The tag of the selected total, for the citation and the picture. */
+  identity: EstimateIdentity;
+  /** Interaction sentences, which travel with either total. */
   notes: string[];
-  secondTotal: { label: string; value: number; notes: string[] } | null;
   scoresDate: string;
   site: string;
 }) {
   const [pngNote, flashPng] = useFlash(4000);
   const [linkNote, flashLink] = useFlash();
-  const path = `/build?policies=${selected.join(",")}`;
+  const selected = estimate.selected;
+  // The link reopens the package as ticked, on the same basis.
+  const path = `/build?policies=${selected.join(",")}&basis=${estimate.basis}`;
   const link = withVersion(`${site}${path}`, scoresDate);
-  const title = `A package of ${selected.length} ${selected.length === 1 ? "policy" : "policies"}`;
-  const cite = citation({ title, identity: packageIdentity, path, scoresDate, site });
-  const stem = `package-${selected.length}`;
+  const count = `${selected.length} ${selected.length === 1 ? "policy" : "policies"}`;
+  const name = basisName(estimate);
+  const title = `A package of ${count} (${name.charAt(0).toLowerCase()}${name.slice(1)}: ${money(Math.round(estimate.value * 10) / 10)})`;
+  const cite = citation({ title, identity, path, scoresDate, site });
+  const stem = `package-${selected.length}-${estimate.basis}`;
+  const carried = [...estimateNotes(estimate), ...notes];
 
   function downloadCsv() {
-    const text = packageCsv(rows, counted, calculator, {
+    const text = packageCsv(rows, estimate, calculator, {
       link,
       dated: scoresDate ? longDate(scoresDate) : "",
-      notes: [...notes, ...(secondTotal?.notes ?? [])],
-      calculatorTotal: secondTotal,
+      notes,
     });
     saveBlob(new Blob([text], { type: "text/csv;charset=utf-8" }), `${stem}.csv`);
   }
@@ -382,7 +402,7 @@ function PackageExports({
       const style = getComputedStyle(document.documentElement);
       const read = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback;
       const width = 640;
-      const { svg, height } = packageSvg(rows, counted, width, {
+      const { svg, height } = packageSvg(estimate, width, {
         ink: read("--ink", "#1b1b1a"),
         muted: read("--muted", "#5f5c55"),
         rule: read("--rule", "#dcd9d0"),
@@ -391,7 +411,7 @@ function PackageExports({
         paper: read("--paper", "#fbfaf6"),
       });
       const host = site.replace(/^https?:\/\//, "");
-      const blob = await renderPng(svg, width, height, pngText(title, identityLine(packageIdentity), `Fiscal Policy Calculator, ${host}/build`, notes.join(" ")));
+      const blob = await renderPng(svg, width, height, pngText(title, identityLine(identity), `Fiscal Policy Calculator, ${host}/build`, carried.join(" ")));
       saveBlob(blob, `${stem}.png`);
     } catch {
       flashPng("Could not render the chart");
@@ -399,9 +419,12 @@ function PackageExports({
   }
 
   return (
-    <section className="packageexports" id="exports" aria-labelledby="exports-head">
+    <section className="packageexports" id="exports" aria-labeledby="exports-head">
       <h2 id="exports-head">Take the package with you</h2>
-      <p className="note">{PACKAGE_EXCLUSION} The CSV and the picture both open with that sentence.</p>
+      <p className="note">
+        The CSV, the picture, the link and the citation all carry the total this page leads with ({basisName(estimate).charAt(0).toLowerCase() + basisName(estimate).slice(1)}),
+        under that name, with the same notes. The CSV also lists the other total, labeled as not the selected one.
+      </p>
       <p className="foot">
         <button type="button" onClick={downloadCsv}>
           Download CSV
