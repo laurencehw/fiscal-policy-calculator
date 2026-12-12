@@ -1156,3 +1156,27 @@ table.sheet.debt-holders-table th:first-child { white-space: normal; min-width: 
 .gapkinds dt { font-weight: 600; }
 .gapkinds dd { margin: 0; }
 @media (max-width: 640px) { .gapkinds div { grid-template-columns: minmax(0, 1fr); } }
+
+/* Why the estimates differ (review task 04): page figure, matched run, published figure. */
+.whydiffer { margin: 24px 0; }
+.whytable { width: 100%; border-collapse: collapse; font-size: 15px; }
+.whytable th, .whytable td { text-align: left; vertical-align: top; padding: 8px 8px 8px 0; border-bottom: 1px solid var(--rule); }
+.whytable thead th { font-family: var(--label); font-size: 13px; font-weight: normal; letter-spacing: 0.04em; font-variant-caps: all-small-caps; color: var(--muted); }
+.whytable tbody th { font-weight: normal; }
+.whytable tbody th small { display: block; color: var(--muted); font-size: 13px; line-height: 1.35; margin-top: 2px; }
+.whytable td.fig { font-family: var(--data); white-space: nowrap; }
+.sourcetag { display: inline-block; font-family: var(--label); font-size: 12px; letter-spacing: 0.04em; font-variant-caps: all-small-caps; padding: 0 6px 1px; border: 1px solid var(--rule); color: var(--muted); white-space: nowrap; }
+.sourcetag[data-source="values"] { border-color: var(--accent); color: var(--accent); }
+.sourcetag[data-source="modeling"] { border-color: var(--warn); color: var(--warn); }
+.sourcetag[data-source="data"] { border-color: var(--good); color: var(--good); }
+.sourcekey { display: grid; gap: 6px; margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+.sourcekey dt { display: inline; font-weight: 600; color: var(--ink); }
+.sourcekey dt::after { content: ": "; }
+.sourcekey dd { display: inline; margin: 0; }
+@media (max-width: 640px) {
+  .whytable thead { display: none; }
+  .whytable tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+  .whytable th, .whytable td { border: 0; padding: 0; }
+  .whytable tbody th { grid-column: 1 / -1; }
+}
+.explorelist .comparebox { display: inline-flex; flex-direction: column; align-items: center; gap: 0; flex: none; font-family: var(--label); font-size: 11px; letter-spacing: 0.04em; font-variant-caps: all-small-caps; color: var(--muted); cursor: pointer; }

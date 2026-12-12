@@ -4,7 +4,9 @@ import { ChartActions } from "@/components/ChartActions";
 import { BaselineChart } from "@/components/BaselineChart";
 import { HouseStrip } from "@/components/HouseStrip";
 import { YearChart } from "@/components/YearChart";
-import { baseline, budgetAnatomy, buildCatalog, manifest, parameters, preset, presets, publishedEstimates, views } from "@/lib/data";
+import { baseline, budgetAnatomy, buildCatalog, manifest, missExplanations, parameters, preset, presets, publishedEstimates, views } from "@/lib/data";
+import { explainDisagreement } from "@/lib/disagreement";
+import { WhyDiffer } from "@/components/WhyDiffer";
 import { PRESET_NODE_MAP } from "@/lib/anatomy";
 import { extractScaleCheckReference } from "@/lib/scaleCheck";
 import { ScaleCheck } from "@/components/budget/ScaleCheck";
@@ -85,6 +87,17 @@ export async function PresetBody({ id }: { id: string }) {
     pre2025Law: Boolean(status?.pre_2025_law),
     url: cite.url,
   });
+  const why =
+    pubScore && !status?.pre_2025_law
+      ? explainDisagreement({
+          pageValue: headline,
+          pageWindow: c.budget_window,
+          pageBaseline: `CBO ${c.baseline_vintage} baseline`,
+          cred: c.credibility,
+          producer: pubScore.source,
+          miss: c.credibility?.own_row_policy_id ? missExplanations()?.rows[c.credibility.own_row_policy_id] : null,
+        })
+      : null;
   const dynNote = d.dynamic_model ?? d.error_message ?? "";
   const jumps = jumpLinks({
     working: Boolean(file.derivation),
@@ -186,6 +199,8 @@ export async function PresetBody({ id }: { id: string }) {
         </p>
       )}
       <p className="sentence">{plainDescription(c.policy_description)}</p>
+
+      {why && pubScore ? <WhyDiffer d={why} producer={pubScore.source} /> : null}
 
       <Checked id="checked" cred={c.credibility} point={headline} window={c.budget_window} published={published} />
 
