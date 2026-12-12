@@ -1418,8 +1418,15 @@ def create_republican_corporate_cut(
     """
     Create policy for further corporate rate reduction (Trump 2024 proposal).
 
-    Lower corporate rate from 21% to 15%.
-    Revenue estimate: ~-$600-700B over 10 years
+    Lower corporate rate from 21% to 15%, rate change only.
+
+    Until 2026-12-12 this factory also set ``extend_bonus_depreciation=True``,
+    which booked an unsourced -$28B a year (about +$288.5B over the window).
+    P.L. 119-21 sec. 70301 already made 100% expensing permanent
+    (JCX-35-25 ch. 3 A.1, -$362,650M), so on current law there is nothing
+    left to extend, and neither published estimate of this reform (PWBM
+    +$595B, Tax Foundation +$673.1B) includes it. Owner decision, 12 Dec
+    2026; see planning/lanes/REVIEW_corporate_15_bonus_depreciation.md.
     """
     return CorporateTaxPolicy(
         name="Trump Corporate Rate Cut",
@@ -1429,7 +1436,6 @@ def create_republican_corporate_cut(
         baseline_rate=CURRENT_CORPORATE_RATE,
         corporate_elasticity=0.25,
         include_passthrough_effects=True,
-        extend_bonus_depreciation=True,  # Usually paired with depreciation extension
         start_year=2025,
         duration_years=10,
         mode=mode,

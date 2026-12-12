@@ -789,18 +789,10 @@
           "gap_kind": "calculator_limit",
           "summary": "This calculator prices a corporate rate cut and a rate increase at the same per-point rate and applies a higher implied marginal base than published estimators.",
           "share_note": "In Tax Foundation's Options 2.0, a point of rate cut costs 29 percent more than a point of increase yields ($163.2 billion versus $126.6 billion)."
-        },
-        {
-          "code": "scope_mismatch",
-          "label": "Different policy scope",
-          "gap_kind": "scoring_rules",
-          "summary": "Neither Tax Foundation's +$673.1 billion nor PWBM's +$595 billion score includes bonus depreciation, while this calculator extends bonus depreciation alongside cutting the corporate rate to 15 percent.",
-          "share_note": "Extending bonus depreciation accounts for about a third of the gap. PWBM prints business provisions separately at -$623 billion."
         }
       ],
       "gap_kinds": [
-        "calculator_limit",
-        "scoring_rules"
+        "calculator_limit"
       ]
     },
     "trump_universal_10": {

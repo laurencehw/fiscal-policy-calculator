@@ -147,8 +147,9 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     "corporate-15pct": (
         "The published target is a range: Penn Wharton's +$595B and Tax "
-        "Foundation's +$673.1B for a cut from 21% to 15%. This preset also "
-        "extends bonus depreciation, which neither published figure includes.",
+        "Foundation's +$673.1B for a cut from 21% to 15%. Both price the rate "
+        "cut alone, and so does this preset: full expensing is already "
+        "permanent under P.L. 119-21.",
         _CORPORATE,
     ),
     "gilti-reform": (

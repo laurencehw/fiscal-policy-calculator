@@ -100,7 +100,7 @@
       "id": "corporate-15pct",
       "name": "🏢 Trump Corporate 15%",
       "display_name": "Trump Corporate 15%",
-      "description": "Lower corporate rate from 21% to 15%, with bonus depreciation extended. Published estimates of the rate change alone run from \\$595B (Penn Wharton Budget Model) to \\$673B (Tax Foundation) over ten years.",
+      "description": "Lower corporate rate from 21% to 15%. Full expensing is already permanent under P.L. 119-21, so this is the rate cut alone. Published estimates of the rate change alone run from \\$595B (Penn Wharton Budget Model) to \\$673B (Tax Foundation) over ten years.",
       "cbo_score": 673.0,
       "cbo_source": "Tax Foundation / PWBM (via CRFB)",
       "cbo_date": "2024",

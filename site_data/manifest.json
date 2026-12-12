@@ -16,8 +16,8 @@
   "states": 10,
   "classroom_assignments": 8,
   "parameters": 27,
-  "errata": 4,
+  "errata": 5,
   "sign_convention": "Billions of dollars over the budget window; positive increases the deficit, negative reduces it.",
-  "scores_fingerprint": "b27b85990af8",
-  "scores_date": "2026-12-08"
+  "scores_fingerprint": "0c12bb0dec75",
+  "scores_date": "2026-12-12"
 }

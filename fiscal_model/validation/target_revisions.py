@@ -1536,7 +1536,9 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
         ),
         note=(
             "Three things a reader needs before quoting this row's error. "
-            "(1) SCOPE. `create_republican_corporate_cut` sets "
+            "(1) SCOPE, resolved 2026-12-12 when the factory became "
+            "rate-only; what follows describes the row before that. "
+            "`create_republican_corporate_cut` set "
             "`extend_bonus_depreciation=True`, and neither published figure "
             "includes bonus depreciation -- PWBM prints it separately inside "
             "'Extend the business tax provisions of TCJA' (-$623B). Measured "

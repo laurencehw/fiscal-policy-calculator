@@ -334,8 +334,9 @@ def test_scope_verdict_is_read_from_the_registry() -> None:
     biden = scope_verdict_for("biden_corporate_28")
     assert "GILTI" in biden
     assert "gilti_rate_change=0.0" in biden
-    trump = scope_verdict_for("trump_corporate_15")
-    assert "bonus depreciation" in trump
+    # The 15% preset is rate-only since 2026-12-12, so its scope now matches
+    # both published estimates and the row carries no verdict.
+    assert scope_verdict_for("trump_corporate_15") == ""
     # A row whose figures and scope both agree carries no verdict.
     assert scope_verdict_for("biden_corporate_28_fy2022") == ""
     assert scope_verdict_for("") == ""

@@ -16,14 +16,14 @@
       "within_25pct": 21
     },
     "reconstruction": {
-      "mean_abs_error": 37.7,
+      "mean_abs_error": 36.6,
       "median_abs_error": 28.4,
       "n": 39,
       "within_15pct": 12,
       "within_25pct": 17
     },
     "reconstruction_retired_held_in_place": {
-      "mean_abs_error": 55.2,
+      "mean_abs_error": 54.2,
       "median_abs_error": 29.1,
       "n": 41,
       "within_15pct": 12,
@@ -710,16 +710,16 @@
             "worst_policy_id": "steel_tariff_25"
           },
           {
-            "design_weighted_mean_abs_error": 30.1,
+            "design_weighted_mean_abs_error": 27.2,
             "designs": 15,
             "key": "adds_to_deficit",
             "label": "Adds to the deficit",
-            "mean_abs_error": 30.1,
+            "mean_abs_error": 27.2,
             "median_abs_error": 25.5,
             "n": 15,
             "within_15pct": 6,
-            "worst_abs_error": 80.9,
-            "worst_policy_id": "trump_corporate_15"
+            "worst_abs_error": 66.8,
+            "worst_policy_id": "extend_tcja_amt"
           }
         ],
         "by_size": [
@@ -736,12 +736,12 @@
             "worst_policy_id": "steel_tariff_25"
           },
           {
-            "design_weighted_mean_abs_error": 35.5,
+            "design_weighted_mean_abs_error": 32.9,
             "designs": 16,
             "key": "200_to_1000",
             "label": "$200B to $1,000B",
-            "mean_abs_error": 35.5,
-            "median_abs_error": 34.3,
+            "mean_abs_error": 32.9,
+            "median_abs_error": 34.1,
             "n": 16,
             "within_15pct": 7,
             "worst_abs_error": 82.3,
@@ -798,11 +798,11 @@
             "worst_policy_id": "double_enforcement"
           },
           {
-            "design_weighted_mean_abs_error": 53.9,
+            "design_weighted_mean_abs_error": 50.3,
             "designs": 12,
             "key": "other",
             "label": "Other publishers",
-            "mean_abs_error": 53.9,
+            "mean_abs_error": 50.3,
             "median_abs_error": 33.3,
             "n": 12,
             "within_15pct": 4,

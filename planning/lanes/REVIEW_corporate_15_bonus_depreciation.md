@@ -102,3 +102,45 @@ saying "with bonus depreciation extended", regenerated `site_data` and
 `current_evidence.json`, and the unfitted-reconstruction tier reported both
 ways, because the move is a scope correction, not an accuracy gain. The
 December blind record (16.8% headline) is untouched by construction.
+
+## 5. Outturn (2026-12-12, owner chose option A)
+
+Laurence chose "Rate-only on current law" on 12 Dec 2026. Built as
+pre-registered: `create_republican_corporate_cut` no longer sets
+`extend_bonus_depreciation`; `_estimate_bonus_depreciation_effect` and its
+-$28B constant are untouched and still reachable.
+
+| Quantity | Predicted | Measured |
+|---|--:|--:|
+| Preset `corporate-15pct`, FY2026-2035 conventional | +$941.7B | **+$941.7B** (941.71) |
+| Preset dynamic total (FRB/US-Lite view) | not registered | +$924.4B (was +$1,251.3B) |
+| Scorecard `trump_corporate_15`, against +$673.1B | +$928.6B, 38.0% | **+$928.6B, 38.0%** |
+| Out-of-sample 44 rows (`cold_holdout.py --json` Tier 1) | byte-identical | **identical**; only the reconstruction-tier summary and this row moved |
+| CBO 2027 blind record (`cbo2027_blind_test.py`) | byte-identical | **byte-identical** |
+| Every other preset | byte-identical | identical (five SALT/states files differed only in the last float digit on regeneration and were left as committed) |
+
+Every figure landed within $0.5B, so the falsification condition did not
+fire.
+
+Things that moved because this row moved, reported both ways as section 4
+asked:
+- Unfitted reconstruction tier, 39 rows: **37.7% -> 36.6%**. Held-in-place
+  reading with the two retired rows: **55.2% -> 54.2%**. Same 39 rows either
+  side, so this is the one row's movement. It is a scope correction (the
+  scenario now prices the reform the two documents price), not an accuracy
+  gain, and should be read that way.
+- Decision 1's corporate metric (mean over the three published corporate
+  targets): `reported` **62.75% -> 48.18%**, `derived` **40.43% -> 26.13%**.
+  `derived` still wins, so the app default is unchanged. The `reported`
+  regression pin for the cut moved 1,491.76 -> 1,197.61 (the rate leg the
+  old scope note already quoted).
+- The scorecard row's `scope_differs` verdict and the approved miss note's
+  scope_mismatch cause were removed, because the scope now matches. The
+  approved note keeps its base_definition_gap cause (the cut/increase
+  asymmetry). That edits owner-approved public copy and is called out in the
+  PR.
+
+Decision 6: the explanation ships as erratum ERR-2026-005 (/changes and the
+errata record), a `changes.json` preset entry (+$1,230.2B -> +$941.7B), and
+the preset's description and public limitation now saying the preset is the
+rate cut alone because full expensing is already permanent under P.L. 119-21.

@@ -2,6 +2,18 @@
   "threshold": 0.005,
   "items": [
     {
+      "date": "2026-12-12",
+      "category": "score",
+      "kind": "preset",
+      "id": "corporate-15pct",
+      "title": "🏢 Trump Corporate 15%",
+      "old": 1230.2,
+      "new": 941.7,
+      "old_dynamic": 1251.3,
+      "new_dynamic": 924.4,
+      "href": "/explore/corporate-15pct"
+    },
+    {
       "date": "2026-12-10",
       "category": "data",
       "kind": "cbo_estimate",

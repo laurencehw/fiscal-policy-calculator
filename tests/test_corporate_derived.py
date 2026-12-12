@@ -508,14 +508,16 @@ def test_reported_mode_pins(scorer):
     so an ``abs()`` offset and a signed one are the same number. The rate *cut*
     moved **1,917.98 -> 1,491.76** when the offset-sign sweep signed the
     reported branch, because 12.5% of a negative static had been landing on the
-    wrong side. No constant was retuned to put it back.
+    wrong side. No constant was retuned to put it back. It moved again,
+    **1,491.76 -> 1,197.61**, on 2026-12-12 when the factory stopped
+    extending bonus depreciation (already permanent under P.L. 119-21).
     """
     assert _ten_year(
         scorer, create_biden_corporate_rate_only(mode=CORPORATE_MODE_REPORTED)
     ) == pytest.approx(-1397.21, abs=0.01)
     assert _ten_year(
         scorer, create_republican_corporate_cut(mode=CORPORATE_MODE_REPORTED)
-    ) == pytest.approx(1491.76, abs=0.01)
+    ) == pytest.approx(1197.61, abs=0.01)
 
 
 def test_decision_1_ranks_the_two_modes_on_the_registered_targets(scorer):
@@ -561,8 +563,11 @@ def test_decision_1_ranks_the_two_modes_on_the_registered_targets(scorer):
         ]
         means[mode] = sum(errors) / len(errors)
     assert means[CORPORATE_MODE_DERIVED] < means[CORPORATE_MODE_REPORTED]
-    assert means[CORPORATE_MODE_REPORTED] == pytest.approx(0.6275, abs=0.0002)
-    assert means[CORPORATE_MODE_DERIVED] == pytest.approx(0.4043, abs=0.0005)
+    # 62.75% / 40.43% until 2026-12-12, when trump_corporate_15's factory
+    # became rate-only and that row fell 121.6% -> 77.9% (reported) and
+    # 80.9% -> 38.0% (derived).
+    assert means[CORPORATE_MODE_REPORTED] == pytest.approx(0.4818, abs=0.0002)
+    assert means[CORPORATE_MODE_DERIVED] == pytest.approx(0.2613, abs=0.0005)
     assert CORPORATE_APP_MODE == CORPORATE_MODE_DERIVED
 
 
@@ -611,8 +616,8 @@ def test_the_corporate_runner_prints_both_modes():
     # Reported was 1.92% before the offset-sign sweep signed its offset and
     # 13.02% after it; both readings scored `trump_corporate_15` against this
     # model's own +$1,920B. These are the figures against published targets.
-    assert means[CORPORATE_MODE_REPORTED] == pytest.approx(62.75, abs=0.01)
-    assert means[CORPORATE_MODE_DERIVED] == pytest.approx(40.43, abs=0.05)
+    assert means[CORPORATE_MODE_REPORTED] == pytest.approx(48.18, abs=0.01)
+    assert means[CORPORATE_MODE_DERIVED] == pytest.approx(26.13, abs=0.05)
 
     default = validate_all_corporate(verbose=False)
     reported = validate_all_corporate(verbose=False, mode=CORPORATE_APP_MODE)

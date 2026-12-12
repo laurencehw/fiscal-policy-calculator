@@ -2,6 +2,28 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-005",
+      "date_logged": "2026-12-12",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/build",
+        "/budget"
+      ],
+      "affected_presets": [
+        "corporate-15pct"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The Trump Corporate 15% preset also extended 100% bonus depreciation, which P.L. 119-21 had already made permanent, so it scored about $288.5B of cost that current law already contains. It also put an unsourced $28B a year on that leg, and neither published estimate of the rate cut includes it. The preset now scores the rate cut alone: +$1,230.2B became about +$941.7B over FY2026-2035.",
+      "reported_by": "outside review",
+      "reference": "planning/lanes/REVIEW_corporate_15_bonus_depreciation.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_corporate_15_bonus_depreciation.md",
+        "quote": "P.L. 119-21"
+      }
+    },
+    {
       "id": "ERR-2026-004",
       "date_logged": "2026-11-23",
       "severity": "substantive",
