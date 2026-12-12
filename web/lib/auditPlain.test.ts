@@ -76,14 +76,15 @@ test("gap kinds are counted by row, never by cause code, with withdrawn targets 
       a: { tier: "reconstruction", approved_at: "2026-12-07", causes: [], gap_kinds: ["calculator_limit", "scoring_rules"] },
       b: { tier: "reconstruction", approved_at: "2026-12-07", causes: [], gap_kinds: ["scoring_rules"] },
       c: { tier: "out_of_sample", approved_at: "2026-12-07", causes: [], gap_kinds: ["economics"] },
+      e: { tier: "out_of_sample", approved_at: "2026-12-07", causes: [], gap_kinds: ["data"] },
       d: { tier: "retired", approved_at: "2026-12-07", causes: [], gap_kinds: ["withdrawn"] },
     },
   };
   const counts = gapKindCounts(sample);
-  assert.deepEqual(counts, { explained: 3, calculator_limit: 1, scoring_rules: 2, economics: 1, mixed: 1, withdrawn: 1 });
+  assert.deepEqual(counts, { explained: 4, calculator_limit: 1, scoring_rules: 2, economics: 1, data: 1, mixed: 1, withdrawn: 1 });
   assert.equal(
     gapKindSentence(counts),
-    "Across the 3 explained misses, 1 involve a calculator limit, 2 a difference in scoring rules and 1 a disputed economic response (1 involve more than one).",
+    "Across the 4 explained misses, 1 involve a calculator limit, 2 a difference in scoring rules, 1 a disputed economic response and 1 different data (1 involve more than one).",
   );
   assert.equal(gapKindSentence(gapKindCounts(null)), "");
 });

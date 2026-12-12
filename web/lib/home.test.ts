@@ -262,3 +262,14 @@ test("homeCandidateFor accepts live published pre-registered and reconstruction 
     null,
   );
 });
+
+test("Universal Insulin Cap stays labeled Illustrative on Home and on its compare card", async () => {
+  const { compareCards } = await import("./compareData");
+  const { isIllustrative } = await import("./data");
+  assert.ok(isIllustrative("insulin-cap-universal"));
+  assert.ok(!isIllustrative("salt-cap-repeal"));
+  const [card] = compareCards(["insulin-cap-universal"]);
+  assert.equal(card.illustrative, true);
+  // It is still listed under its benchmark group; the label adds model readiness, it does not replace the tier.
+  assert.ok(homeCandidates().some((c) => c.id === "insulin-cap-universal"));
+});
