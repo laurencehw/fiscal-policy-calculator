@@ -10,6 +10,7 @@ import {
   buildActualSankey,
   buildYearSankey,
   computeOverlay,
+  currentLawOverlays,
   projectionBasisLabel,
   type BudgetAnatomyFile,
   type BudgetBasis,
@@ -195,13 +196,13 @@ export function BudgetPageClient({
     [activeRow, activeActual, activeBasis, data.source.vintage_label],
   );
 
-  const activePresets = useMemo(
-    () =>
-      urlState.presets
-        .map((id) => presetOverlays[id])
-        .filter((item): item is PresetOverlayInput => Boolean(item)),
+  // Read against current law (review task 01): a preset scored against pre-2025 law
+  // never brings its old path into the Sankey or the debt waterfall.
+  const lawResolved = useMemo(
+    () => currentLawOverlays(urlState.presets, presetOverlays),
     [urlState.presets, presetOverlays],
   );
+  const activePresets: PresetOverlayInput[] = lawResolved.presets;
 
   const overlay: OverlayResult = useMemo(
     () =>
@@ -460,6 +461,16 @@ export function BudgetPageClient({
 
         {activeBasis === "baseline" && activeActual ? (
           <p className="note budget-closed-note">{closedYearProjectionNote(activeActual, projectionLabel)}</p>
+        ) : null}
+
+        {lawResolved.notes.length ? (
+          <div className="budget-overlay budget-overlay-law" role="status">
+            {lawResolved.notes.map((n) => (
+              <p className="note" key={n}>
+                {n}
+              </p>
+            ))}
+          </div>
         ) : null}
 
         {activeBasis === "actual" && activePresets.length > 0 ? (

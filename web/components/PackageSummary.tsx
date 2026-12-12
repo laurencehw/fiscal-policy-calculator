@@ -47,6 +47,10 @@ type Props = {
   scaleCheckRef?: ScaleCheckReference | null;
   /** Build ids that have a calculator conventional year-by-year path for /budget overlays. */
   budgetOverlayIds?: string[];
+  /** One sentence per archived row the current-law resolver changed (review task 01). */
+  lawNotes?: string[];
+  /** True when a ticked row has no current-law score, so the total is a subtotal. */
+  subtotal?: boolean;
 };
 
 export const PackageSummary = forwardRef<HTMLParagraphElement, Props>(function PackageSummary(
@@ -65,6 +69,8 @@ export const PackageSummary = forwardRef<HTMLParagraphElement, Props>(function P
     interactions = [],
     scaleCheckRef = null,
     budgetOverlayIds = [],
+    lawNotes = [],
+    subtotal = false,
   },
   noticeRef,
 ) {
@@ -92,7 +98,9 @@ export const PackageSummary = forwardRef<HTMLParagraphElement, Props>(function P
       <div className="summarytotal">
         {leads && secondTotal ? (
           <>
-            <span className="eyebrow">Your package, {secondTotal.label.replace(/^Calculator total/, "calculator total")}</span>
+            <span className="eyebrow">
+              Your package{subtotal ? " (subtotal)" : ""}, {secondTotal.label.replace(/^Calculator total/, "calculator total")}
+            </span>
             <p className={`fig big ${secondTotal.value > 0 ? "adds" : secondTotal.value < 0 ? "reduces" : ""}`}>
               {money(secondTotal.value)}
             </p>
@@ -112,7 +120,7 @@ export const PackageSummary = forwardRef<HTMLParagraphElement, Props>(function P
           </>
         ) : (
           <>
-        <span className="eyebrow">Your package</span>
+        <span className="eyebrow">Your package{subtotal ? " (subtotal)" : ""}</span>
         <p className={`fig big ${sum > 0 ? "adds" : sum < 0 ? "reduces" : ""}`}>{money(sum)}</p>
         <EstimateTag identity={packageIdentity} />
         {secondTotal ? (
@@ -152,6 +160,11 @@ export const PackageSummary = forwardRef<HTMLParagraphElement, Props>(function P
             ) : null}
           </>
         ) : null}
+        {lawNotes.map((n) => (
+          <p className="note exclusion lawnote" key={n}>
+            {n}
+          </p>
+        ))}
         {interactions.map((n) => (
           <p className="note exclusion summarynote" key={n}>
             {n}
@@ -170,7 +183,7 @@ export const PackageSummary = forwardRef<HTMLParagraphElement, Props>(function P
         </p>
       ) : null}
 
-      {selected.length ? (
+      {selected.length || lawNotes.length ? (
         <>
           <button
             type="button"
@@ -179,8 +192,9 @@ export const PackageSummary = forwardRef<HTMLParagraphElement, Props>(function P
             aria-controls="summary-list"
             onClick={() => setOpen((v) => !v)}
           >
-            {open ? "Hide" : "Show"} {selected.length} {selected.length === 1 ? "policy" : "policies"}
-            {secondTotal || interactions.length ? " and notes" : ""}
+            {open ? "Hide" : "Show"}{" "}
+            {selected.length ? `${selected.length} ${selected.length === 1 ? "policy" : "policies"}` : "notes"}
+            {selected.length && (secondTotal || interactions.length || lawNotes.length) ? " and notes" : ""}
           </button>
           <ul className="summarylist" id="summary-list">
             {list.map((r) => (

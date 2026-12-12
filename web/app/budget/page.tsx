@@ -48,6 +48,7 @@ export default function BudgetPage() {
         year: row.year,
         effect: row.final_effect,
       })),
+      status: info.status ?? null,
       credibility: cred
         ? {
             own_row_tier: cred.own_row_tier,
