@@ -373,3 +373,40 @@ def test_snapshot_content_carries_parameters_when_present_and_omits_when_absent(
     assert site_snapshots.content_fingerprint(content_with) != site_snapshots.content_fingerprint(
         content_without
     )
+
+
+def test_snapshot_carries_what_build_needs_to_replay_a_package(tmp_path: Path):
+    """Outside review task 07: a cited package reopens on its own day's rules and overlaps."""
+    site = _export_copy(tmp_path)
+    content = site_snapshots.snapshot_content(site)
+    catalog = json.loads((site / "build-catalog.json").read_text(encoding="utf-8"))
+    by_id = {row["build_id"]: row for row in content["build_catalog"]}
+    for source in catalog:
+        row = by_id[source["build_id"]]
+        status = source.get("status") or {}
+        assert row["exclusive_groups"] == list(source.get("exclusive_groups") or [])
+        assert row["subsumes"] == list(source.get("subsumes") or [])
+        assert row["pre_2025_law"] is bool(status.get("pre_2025_law"))
+        answer = status.get("current_law")
+        if answer:
+            assert row["current_law"] == {
+                "kind": answer["kind"],
+                "same_as": answer.get("same_as"),
+                "reason": answer.get("reason"),
+            }
+        else:
+            assert row["current_law"] is None
+    # At least one archived row maps to a live twin, so the replay can swap it.
+    assert any(r["pre_2025_law"] and r["current_law"] for r in content["build_catalog"])
+
+    joint = json.loads((site / "package-joint.json").read_text(encoding="utf-8"))
+    assert content["package_joint"]["measurable"] == joint["measurable"]
+    assert content["package_joint"]["pairs"] == joint["pairs"]
+    interacting = [p for p in content["package_joint"]["pairs"] if p["kind"] == "interacting"]
+    assert interacting and all(isinstance(p["share"], float) for p in interacting)
+
+    # Without the joint file the field is left out, and the fingerprint says the content differs.
+    (site / "package-joint.json").unlink()
+    without = site_snapshots.snapshot_content(site)
+    assert "package_joint" not in without
+    assert site_snapshots.content_fingerprint(without) != site_snapshots.content_fingerprint(content)

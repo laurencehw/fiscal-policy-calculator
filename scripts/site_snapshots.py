@@ -197,6 +197,45 @@ def _build_row(row: dict[str, Any]) -> dict[str, Any]:
         "is_published_score": row.get("cbo_published"),
         "illustrative": row.get("illustrative"),
         "law_status": status.get("status") if isinstance(status, dict) else None,
+        # What Build needs to replay a cited package exactly (outside review, task 07):
+        # the package rules, and how current law treats a row scored on pre-2025 law.
+        "exclusive_groups": list(row.get("exclusive_groups") or []),
+        "subsumes": list(row.get("subsumes") or []),
+        "pre_2025_law": bool(status.get("pre_2025_law")) if isinstance(status, dict) else False,
+        "current_law": _current_law(status.get("current_law") if isinstance(status, dict) else None),
+    }
+
+
+def _current_law(answer: Any) -> dict[str, Any] | None:
+    """The current-law answer for a pre-2025-law row: kind, the twin it maps to, and why."""
+    if not isinstance(answer, dict):
+        return None
+    return {
+        "kind": answer.get("kind"),
+        "same_as": answer.get("same_as"),
+        "reason": answer.get("reason"),
+    }
+
+
+def _package_joint(site_data: Path) -> dict[str, Any] | None:
+    """Build's measured interactions between policies, so a cited package total can be replayed."""
+    path = site_data / "package-joint.json"
+    if not path.exists():
+        return None
+    joint = _read(path)
+    return {
+        "measurable": list(joint.get("measurable") or []),
+        "pairs": [
+            {
+                "a": pair.get("a"),
+                "b": pair.get("b"),
+                "kind": pair.get("kind"),
+                # Unrounded, so a replayed overlap matches the one Build showed to the cent.
+                "share": pair.get("share"),
+                "reference": pair.get("reference"),
+            }
+            for pair in joint.get("pairs") or []
+        ],
     }
 
 
@@ -323,6 +362,9 @@ def snapshot_content(site_data: Path) -> dict[str, Any]:
     errata = _errata(site_data)
     if errata is not None:
         content["errata"] = errata
+    joint = _package_joint(site_data)
+    if joint is not None:
+        content["package_joint"] = joint
     return content
 
 
