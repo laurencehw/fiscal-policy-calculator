@@ -27,16 +27,27 @@ export function sizeClause(c: Pick<ScoreResult, "ten_year_deficit_impact" | "yea
   return total < 0 ? `Cuts the deficit by about ${each} a year` : `Adds about ${each} a year to the deficit`;
 }
 
+/** "returns" or "households": who the distribution table counts. */
+export function unitWord(unit: string | undefined): string {
+  return unit === "household" ? "households" : "returns";
+}
+
+/** What the distribution table ranks by, in words. */
+export function rankingWord(unit: string | undefined): string {
+  return unit === "household" ? "household income" : "adjusted gross income";
+}
+
 /**
  * Who carries the tax change, from the income-band table: the fewest top bands
- * that hold at least three quarters of it. Empty when the table is missing, when
- * bands pull in opposite directions, or when the change is spread from low
- * incomes up, since a floor near zero says nothing.
+ * that hold at least three quarters of it, as a share of the table's own
+ * first-year static total. Null when the table is missing, when bands pull in
+ * opposite directions, or when the change is spread from low incomes up, since
+ * a floor near zero says nothing.
  */
-export function whoClause(table: DistGrouping | undefined): string {
-  if (!table || !table.groups.length) return "";
-  if (!Number.isFinite(table.total_tax_change_billions) || Math.abs(table.total_tax_change_billions) < 0.5) return "";
-  if (table.groups.some((g) => g.share_of_total < -0.02)) return "";
+export function topShare(table: DistGrouping | undefined): { share: number; floor: number } | null {
+  if (!table || !table.groups.length) return null;
+  if (!Number.isFinite(table.total_tax_change_billions) || Math.abs(table.total_tax_change_billions) < 0.5) return null;
+  if (table.groups.some((g) => g.share_of_total < -0.02)) return null;
   const top = [...table.groups].sort((a, b) => b.floor - a.floor);
   let share = 0;
   let floor = 0;
@@ -45,12 +56,54 @@ export function whoClause(table: DistGrouping | undefined): string {
     floor = group.floor;
     if (share >= 0.75) break;
   }
-  if (share < 0.75 || floor < 100_000) return "";
-  const raises = table.total_tax_change_billions > 0;
-  const amount = share >= 0.95 ? "nearly all of it" : share >= 0.85 ? `about ${Math.round(share * 100)}% of it` : `${Math.round(share * 100)}% of it`;
-  return raises
-    ? `${amount} paid by people with incomes over ${incomeFloor(floor)}`
-    : `${amount} going to people with incomes over ${incomeFloor(floor)}`;
+  if (share < 0.75 || floor < 100_000) return null;
+  return { share, floor };
+}
+
+/**
+ * The incidence sentence. It names its own denominator (the table's first-year
+ * static tax change, not the ten-year deficit figure), the unit, the ranking
+ * variable, the year and whether the method is approximate (outside review,
+ * 12 Dec 2026, task 05), so "76% of it" can never attach to ten-year revenue.
+ */
+export function whoClause(table: DistGrouping | undefined): string {
+  const top = topShare(table);
+  if (!table || !top) return "";
+  const amount = top.share >= 0.95 ? "nearly all" : `about ${Math.round(top.share * 100)}%`;
+  const change = table.total_tax_change_billions > 0 ? "tax increase" : "tax cut";
+  const approx = table.engine === "microsim" ? "" : " The distribution is approximate.";
+  return (
+    `In a separate illustration for ${table.year}, ${unitWord(table.unit)} with ${rankingWord(table.unit)} of at least ` +
+    `${incomeFloor(top.floor)} account for ${amount} of the estimated ${change}.${approx}`
+  );
+}
+
+/** The caption beside a Who pays table: denominator, unit, ranking variable, year and method. */
+export function incidenceCaption(table: DistGrouping): string {
+  const change = table.total_tax_change_billions;
+  const what = change > 0 ? "tax increase" : change < 0 ? "tax cut" : "tax change";
+  const method =
+    table.engine === "microsim"
+      ? "return-level microsimulation calibrated to IRS data"
+      : "an approximate bracket method, read it as directional";
+  return (
+    `Shares are of the estimated ${table.year} static ${what} of ${money(change)} (one year of liability, no behavioral response), ` +
+    `not of the ten-year deficit figure. ${unitWord(table.unit).replace(/^./, (x) => x.toUpperCase())} are ranked by ` +
+    `${rankingWord(table.unit)}; method: ${method}.`
+  );
+}
+
+/** "The calculator estimates a $968.8B reduction in federal deficits over FY2026-2035." */
+export function leadClause(c: Pick<ScoreResult, "ten_year_deficit_impact" | "budget_window">): string {
+  const total = c.ten_year_deficit_impact;
+  const window = c.budget_window.trim().replace(/[\u2013\u2014]/g, "-");
+  if (!Number.isFinite(total) || Math.abs(total) < 0.05) {
+    return `The calculator estimates that it leaves federal deficits about where they are over ${window}.`;
+  }
+  const size = money(total).replace(/^[+-]/, "");
+  return total < 0
+    ? `The calculator estimates a ${size} reduction in federal deficits over ${window}.`
+    : `The calculator estimates that it adds ${size} to federal deficits over ${window}.`;
 }
 
 function norm(window: string): string {
@@ -147,7 +200,9 @@ export function takeaway({
 }): string {
   const law = currentLawClause(status, currentLaw ?? null);
   if (law) return `${law} The figures below answer the pre-2025 question.`;
+  // The ten-year figure first, in the words and precision the copyable sentence uses;
+  // the incidence illustration second, on its own denominator; the check last.
   const who = whoClause(table);
-  const first = who ? `${sizeClause(c)}, ${who}.` : `${sizeClause(c)}.`;
-  return `${first} ${checkClause(c.credibility, isPublished, { point: c.ten_year_deficit_impact, window: c.budget_window })}`;
+  const parts = [leadClause(c), who, checkClause(c.credibility, isPublished, { point: c.ten_year_deficit_impact, window: c.budget_window })];
+  return parts.filter(Boolean).join(" ");
 }
