@@ -368,6 +368,17 @@ class TaxPolicy(Policy):
     # to the 10/15/25/28/33/35/39.6 schedule in CY2026; February 2026 is
     # post-P.L. 119-21 and does not.
     threshold_schedule_vintage: str | None = None
+    # Lane BT5 (``planning/lanes/BT5_bracket_income_base.md``). ``"soi"`` is
+    # today's path to the cent and the default on every surface. The opt-in
+    # ``"cbo_bracket_income"`` prices a rate change on a set of statutory
+    # ordinary brackets as ``rate_change x CBO's projected ordinary taxable
+    # income in those brackets`` (*Revenue Projections, by Category*,
+    # ``rev_iit_bracket_k``), year by year on the scored vintage, and applies it
+    # only when that series covers every active year of the window. NOT the
+    # default: it was pre-registered as a net regression on the out-of-sample
+    # tier, because the base it corrects had been partly cancelling a response
+    # that is too small at the top. Nothing shipped sets it.
+    static_base_source: str = "soi"
     # Cache for the per-status path only. The pooled path re-derives its
     # marginal income on years 2-10 from ``avg_taxable_income_in_bracket``
     # minus one threshold, a quantity that does not exist once the four
@@ -430,6 +441,19 @@ class TaxPolicy(Policy):
             raise ValueError(f"rate_change must be between -1.0 and 1.0, got {self.rate_change}")
         if self.new_rate is not None and not (0.0 <= self.new_rate <= 1.0):
             raise ValueError(f"new_rate must be between 0.0 and 1.0, got {self.new_rate}")
+        if self.static_base_source not in ("soi", "cbo_bracket_income"):
+            raise ValueError(
+                "static_base_source must be 'soi' or 'cbo_bracket_income', "
+                f"got {self.static_base_source!r}"
+            )
+        if self.static_base_source == "cbo_bracket_income" and not (
+            self.threshold_bracket_index is not None or not self.affected_income_threshold
+        ):
+            raise ValueError(
+                "static_base_source='cbo_bracket_income' needs a statutory bracket "
+                "(threshold_bracket_index) or an all-bracket change (no threshold): "
+                "CBO publishes income by bracket, not above a dollar amount"
+            )
         if self.affected_income_threshold < 0:
             raise ValueError(
                 f"affected_income_threshold must be >= 0, got {self.affected_income_threshold}"

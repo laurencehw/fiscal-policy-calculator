@@ -356,11 +356,21 @@ class FiscalPolicyScorer:
         revenue = np.zeros(n_years)
         behavioral = np.zeros(n_years)
 
+        bracket_income = self._cbo_bracket_income_by_year(policy)
+
         for idx, year in enumerate(self.baseline.years):
             if not policy.is_active(year):
                 continue
 
             phase = policy.get_phase_in_factor(year)
+
+            if bracket_income is not None:
+                # Lane BT5, opt-in only: the static effect is the rate change
+                # times CBO's own projected income in the brackets it reaches.
+                # The response is the policy's usual one, on that figure.
+                revenue[idx] = policy.rate_change * bracket_income[int(year)] * phase
+                behavioral[idx] = policy.estimate_behavioral_offset(revenue[idx])
+                continue
 
             if isinstance(policy, TCJAExtensionPolicy):
                 years_since_start = year - policy.start_year
@@ -428,6 +438,36 @@ class FiscalPolicyScorer:
                 behavioral[idx] = policy.estimate_behavioral_offset(revenue[idx])
 
         return revenue, behavioral
+
+    def _cbo_bracket_income_by_year(self, policy: TaxPolicy) -> dict[int, float] | None:
+        """CBO's ordinary taxable income in the brackets a rate change reaches.
+
+        ``None`` - today's path, to the cent - unless the policy opts in with
+        ``static_base_source="cbo_bracket_income"`` AND the scored vintage's
+        edition publishes all of the brackets for every active year of the
+        window. A window the series only partly covers is not patched year by
+        year: the row keeps the SOI base whole (lane BT5, scope rule 2).
+        """
+        if getattr(policy, "static_base_source", "soi") != "cbo_bracket_income":
+            return None
+        from . import cbo_income_detail
+
+        vintage_key = getattr(self.baseline, "baseline_vintage_key", None)
+        if not vintage_key:
+            return None
+        first = int(getattr(policy, "threshold_bracket_index", None) or 1)
+        levels = [
+            cbo_income_detail.series(vintage_key, f"rev_iit_bracket_{k}")
+            for k in range(first, 8)
+        ]
+        out: dict[int, float] = {}
+        for year in self.baseline.years:
+            if not policy.is_active(year):
+                continue
+            if any(int(year) not in level for level in levels):
+                return None
+            out[int(year)] = sum(level[int(year)] for level in levels)
+        return out
 
     def _income_base_projection_factor(self, policy: TaxPolicy, year: int) -> float:
         """Growth of the generic income-tax base from its SOI year to ``year``.
