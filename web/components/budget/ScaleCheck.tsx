@@ -17,6 +17,8 @@ export type ScaleCheckProps = {
   compact?: boolean;
   /** Leave out the "See it in the budget" link where the page already has one (Explore's action row). */
   showLink?: boolean;
+  /** The link's words; a link that cannot carry the result must not claim to show it. */
+  linkLabel?: string;
 };
 
 export function ScaleCheck({
@@ -26,6 +28,7 @@ export function ScaleCheck({
   presetId = null,
   compact = false,
   showLink = true,
+  linkLabel,
 }: ScaleCheckProps) {
   if (tenYearBillions === null || tenYearBillions === undefined || !reference) {
     return null;
@@ -80,7 +83,7 @@ export function ScaleCheck({
         ) : null}
         {showLink ? (
           <a className="scale-check-link" href={href}>
-            See it in the budget
+            {linkLabel ?? (presetId ? "See it in the budget" : "Explore the federal budget")}
           </a>
         ) : null}
       </div>

@@ -11,7 +11,8 @@ import { buildDebtHoldersModel } from "@/lib/debtHolders";
 import { buildCompositionRibbons } from "@/lib/ribbons";
 import { buildTaxExpendituresModel } from "@/lib/taxExpenditures";
 import { buildDebtWaterfall } from "@/lib/waterfall";
-import { budgetAnatomy, preset, presets } from "@/lib/data";
+import { budgetAnatomy, packageJoint, preset, presets } from "@/lib/data";
+import type { BudgetPairOverlap } from "@/lib/budgetLink";
 import { presetDisplayName } from "@/lib/format";
 import { pageMeta } from "@/lib/meta";
 
@@ -59,6 +60,11 @@ export default function BudgetPage() {
         : null,
     };
   }
+
+  // Measured interactions between presets (Build's overlap), so Budget can say what its standalone sum leaves out.
+  const pairOverlaps: BudgetPairOverlap[] = packageJoint()
+    .pairs.filter((p) => p.kind === "interacting" && p.share !== null && p.reference)
+    .map((p) => ({ a: p.a, b: p.b, reference: p.reference as string, share: p.share as number }));
 
   const defaultRow =
     data.years.find((row) => row.year === data.first_projected_year) ?? data.years[data.years.length - 1];
@@ -156,7 +162,7 @@ export default function BudgetPage() {
           </>
         }
       >
-        <BudgetPageClient data={data} presetOverlays={presetOverlays} />
+        <BudgetPageClient data={data} presetOverlays={presetOverlays} pairOverlaps={pairOverlaps} />
       </Suspense>
     </div>
   );
