@@ -139,6 +139,10 @@ export const CHANGE_REASONS: Record<string, { text: string; href: string }> = {
     text: "Two changes the same day, shown here as one: the preset is now scored against current law, and the corporate module's credit factor was recalibrated",
     href: `${REPO}/260`,
   },
+  "2026-12-12:corporate-15pct": {
+    text: "The preset is now the rate cut alone: it had also extended 100% bonus depreciation, which P.L. 119-21 already made permanent",
+    href: `${REPO}/376`,
+  },
 };
 for (const id of [
   "across-the-board-rate-cut-5pp",
