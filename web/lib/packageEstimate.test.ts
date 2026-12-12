@@ -1,0 +1,139 @@
+// Review task 02 (12 Dec 2026): one selected estimate drives every output.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { buildCatalog, packageJoint, preset } from "./data";
+import { currentLawNotes, currentLawPackage, fromQuery } from "./package";
+import { basisName, defaultBasis, estimateNotes, oldConventionDiffers, packageEstimate, parseBasis, type Basis } from "./packageEstimate";
+import { packageCsv, packageSvg } from "./packageExport";
+
+const rows = buildCatalog();
+const joint = packageJoint();
+const calculator: Record<string, number> = {};
+for (const r of rows) {
+  const v = preset(r.build_id)?.conventional?.ten_year_deficit_impact;
+  if (typeof v === "number") calculator[r.build_id] = v;
+}
+const colors = { ink: "#000", muted: "#555", rule: "#ccc", adds: "#a00", reduces: "#00a", paper: "#fff" };
+
+function est(ids: string[], basis: Basis | null = null) {
+  const selected = fromQuery(rows, ids.join(","));
+  const law = currentLawPackage(rows, selected);
+  return packageEstimate({
+    rows,
+    selected,
+    law,
+    lawNotes: currentLawNotes(rows, law),
+    calculator,
+    joint,
+    basis,
+    budgetWindow: "FY2026-2035",
+    baseline: "CBO February 2026 baseline",
+    snapshot: "test",
+  });
+}
+
+const r1 = (x: number) => Math.round(x * 10) / 10;
+
+/** The total each output carries, read back out of the output itself. */
+function exported(e: ReturnType<typeof est>) {
+  const csv = packageCsv(rows, e, calculator, { link: "x", dated: "" });
+  const selectedLine = csv.trim().split("\n").find((l) => l.startsWith("selected_total,"))!;
+  const csvTotal = Number(selectedLine.split(",").at(-2));
+  const { svg } = packageSvg(e, 640, colors);
+  return { csv, csvTotal, svg };
+}
+
+test("one policy reads the same conventional figure as its own page", () => {
+  const e = est(["corporate-28pct"]);
+  assert.equal(e.basis, "calculator");
+  assert.equal(e.value, calculator["corporate-28pct"]);
+  assert.equal(r1(e.value), -968.8);
+  assert.equal(e.other?.basis, "list");
+  assert.equal(r1(e.other!.value), -1347.0);
+  // Adding a second policy keeps the basis and the labels.
+  const two = est(["corporate-28pct", "top-rate-39-6"]);
+  assert.equal(two.basis, "calculator");
+  assert.equal(basisName(two), "Calculator total, FY2026-2035");
+});
+
+test("15% bundle plus ACA repeal: the calculator total is never replaced by the list sum", () => {
+  const e = est(["corporate-15pct", "aca-ptc-repeal"]);
+  assert.equal(e.basis, "calculator");
+  assert.ok(e.oppositeSign);
+  const { csvTotal, svg } = exported(e);
+  assert.equal(csvTotal, r1(e.value));
+  assert.ok(e.value > 0 && e.other!.value < 0);
+  assert.ok(svg.includes(`Calculator total, FY2026-2035</text>`));
+  assert.ok(svg.includes(`+$${r1(e.value).toFixed(1)}B</text>`));
+  const warning = estimateNotes(e).find((n) => /point the other way/.test(n))!;
+  assert.match(warning, /reduce the deficit by \$/);
+  assert.match(warning, /largest difference is/);
+});
+
+test("top rate plus tips: one of two scored, and the tips row is named", () => {
+  const e = est(["top-rate-39-6", "tips-deduction-permanent"]);
+  assert.equal(e.basis, "calculator");
+  assert.equal(e.subtotal, true);
+  assert.deepEqual(e.coverage, { scored: 1, of: 2 });
+  const text = estimateNotes(e).join(" ");
+  assert.match(text, /1 of 2 scored/);
+  assert.match(text, /not a score of the whole package/);
+  assert.match(basisName(e), /\(subtotal\)/);
+});
+
+test("carbon tax plus 28%: the unpublished input is never called published", () => {
+  const e = est(["carbon-tax-50", "corporate-28pct"], "list");
+  assert.equal(e.producer, "Mixed reference prices");
+  assert.equal(basisName(e), "Sum of mixed reference prices");
+  assert.match(estimateNotes(e).join(" "), /Not every list price is a published estimate/);
+  const { csv } = exported(e);
+  assert.match(csv, /carbon-tax-50,[^\n]*,unpublished,/);
+});
+
+test("estate reform plus AMT repeal: a zero list total gets dollars, never a percentage", () => {
+  const e = est(["estate-exemption-3-5m", "amt-repeal-individual"]);
+  const list = e.basis === "list" ? e.value : e.other!.value;
+  assert.equal(r1(list), 0);
+  assert.doesNotMatch(estimateNotes(e).join(" "), /%|Infinity|NaN/);
+});
+
+test("top rate plus SALT: every visible total reconciles with its components", () => {
+  const e = est(["top-rate-39-6", "salt-cap-repeal"]);
+  assert.equal(e.interactions.length, 1);
+  const parts = e.components.reduce((s, c) => s + c.amount, 0) + e.interactions.reduce((s, o) => s + o.billions, 0);
+  assert.ok(Math.abs(parts - e.value) < 1e-9);
+  assert.equal(r1(e.value), 546.7);
+  assert.equal(r1(e.other!.value), 923.1);
+});
+
+test("every two-policy package: each export carries the selected total, never only the other one", () => {
+  let pairs = 0;
+  let reversals = 0;
+  for (let i = 0; i < rows.length; i++) {
+    for (let j = i + 1; j < rows.length; j++) {
+      const ids = [rows[i].build_id, rows[j].build_id];
+      if (fromQuery(rows, ids.join(",")).length !== 2) continue;
+      for (const basis of [null, "calculator", "list"] as (Basis | null)[]) {
+        const e = est(ids, basis);
+        const { csvTotal, svg } = exported(e);
+        assert.equal(csvTotal, r1(e.value), `${ids} ${basis}: CSV`);
+        assert.ok(svg.includes(basisName(e)), `${ids} ${basis}: chart name`);
+        if (e.oppositeSign) assert.ok(estimateNotes(e).some((n) => /point the other way/.test(n)), `${ids}: no warning`);
+      }
+      pairs++;
+      const d = est(ids);
+      if (d.oppositeSign && d.basis === "calculator" && !d.subtotal) reversals++;
+    }
+  }
+  assert.ok(pairs > 1000, `${pairs}`);
+  assert.ok(reversals > 0);
+});
+
+test("the basis survives a link, and old links say what changed", () => {
+  assert.equal(parseBasis("list"), "list");
+  assert.equal(parseBasis("nonsense"), null);
+  assert.equal(defaultBasis(["tips-deduction-permanent"], calculator), "list");
+  // Before 12 Dec 2026 a partly scored package led with the list sum.
+  assert.equal(oldConventionDiffers(["top-rate-39-6", "tips-deduction-permanent"], calculator, "calculator"), true);
+  assert.equal(oldConventionDiffers(["top-rate-39-6", "corporate-28pct"], calculator, "calculator"), false);
+});

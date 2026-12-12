@@ -59,8 +59,9 @@ export default function Build() {
         <h1>Build a package</h1>
         <p className="sentence">
           Each row shows a ten-year list price, published unless tagged otherwise. Where I also score the policy, I
-          show that conventional estimate under its name. When the calculator scores every policy you tick, your
-          package leads with the calculator&apos;s own total, and the sum of list prices sits beside it.
+          show that conventional estimate under its name. Your package leads with the calculator&apos;s own total
+          whenever it scores a policy you tick, and says how many it scored. The sum of list prices sits beside it,
+          and you can lead with that instead. Every download, link and citation carries the total you lead with.
         </p>
         <p className="note">
           If you tick a policy that conflicts with one already chosen, the new one replaces it. A positive figure adds
@@ -76,6 +77,8 @@ export default function Build() {
         budgetWindow={site.budget_window}
         identities={identities}
         packageIdentity={estimateIdentity(site, "package-sum")}
+        calculatorIdentity={estimateIdentity({ ...site, credibility: null }, "model")}
+        baselineVintage={site.baseline_vintage}
         archetypes={valuesArchetypes()}
         scoresDate={versionRef(frame.scores_date, frame.scores_fingerprint)}
         site={siteUrl()}
