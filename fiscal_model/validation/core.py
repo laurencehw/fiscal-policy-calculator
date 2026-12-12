@@ -1650,6 +1650,24 @@ def create_policy_from_score(
             duration_years=10,
         )
 
+    if shape == "tariff":
+        from ..trade import TariffPolicy
+
+        # The module's own defaults for every behavioural parameter, exactly as
+        # the app's factories leave them, so this path and the tariff runner
+        # agree to the cent on identical inputs (lane BT4, first test).
+        return TariffPolicy(
+            name=f"Validation: {score.name}",
+            description=score.description,
+            tariff_rate_change=float(score.tariff_rate_change or 0.0),
+            import_base_billions=float(score.tariff_import_base_billions or 0.0),
+            retaliation_export_base_billions=float(
+                score.tariff_retaliation_export_base_billions or 0.0
+            ),
+            start_year=start_year,
+            duration_years=10,
+        )
+
     if shape == "tax_expenditure":
         from ..tax_expenditures_core import (
             EXPENDITURE_MODE_DERIVED,
