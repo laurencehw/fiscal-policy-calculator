@@ -30,6 +30,8 @@ export type CompareCard = {
   item: CompareItem;
   /** The preset's legal status; missing on cards built before it was exported. */
   status?: LawStatus | null;
+  /** True for an illustrative, unfitted reconstruction (model readiness, apart from the benchmark tier). */
+  illustrative?: boolean;
   calculator: EstimateIdentity;
   published: { value: number; identity: EstimateIdentity; date: string | null } | null;
   /** The ten-year figure as a percent of GDP over the same years; null when the windows differ. */
@@ -58,12 +60,17 @@ export function Compare({ cards, buildHref = null }: { cards: CompareCard[]; bui
   return (
     <>
       <div className={`comparegrid n${cards.length}`}>
-        {cards.map(({ item, status, calculator, published, gdpShare, gap }) => (
+        {cards.map(({ item, status, illustrative, calculator, published, gdpShare, gap }) => (
           <section className="comparecard chart" key={item.id} aria-labelledby={`cmp-${item.id}`}>
             <div className="head">
               <h2 id={`cmp-${item.id}`}>
                 <Link href={`/explore/${item.id}`}>{item.name}</Link>
               </h2>
+              {illustrative ? (
+                <span className="tierbadge illustrativechip" title="An illustrative, unfitted reconstruction: read its figure as a sketch, not a score.">
+                  Illustrative
+                </span>
+              ) : null}
               {chipWorthy(status) ? <LawChip status={status} /> : null}
             </div>
             <div className="stage">

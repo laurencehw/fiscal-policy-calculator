@@ -2,7 +2,7 @@
 
 Each qualifying benchmark row has one entry in
 ``fiscal_model/data_files/validation/miss_explanations.yaml`` classifying the
-gap under the closed seven-code vocabulary :data:`MISS_CAUSES`. Draft entries
+gap under the closed nine-code vocabulary :data:`MISS_CAUSES`. Draft entries
 are written from text the repository already holds; only the site owner sets
 ``status: approved`` with an ``approved_at`` date. Nothing in this module
 exports drafts to the site.
@@ -43,7 +43,9 @@ SEALED_JSON_PATH: Path = REPO_ROOT / "site_data" / "validation" / "sealed.json"
 
 MISS_CAUSES: dict[str, str] = {
     "scope_mismatch": "Different policy scope",
-    "window_or_baseline_shift": "Different window or baseline",
+    "window_shift": "Different budget window",
+    "baseline_law": "Different law in the baseline",
+    "baseline_vintage": "Older or newer baseline data",
     "base_definition_gap": "Tax base simplified",
     "behavioral_response": "Different behavioral response",
     "timing_or_phase_in": "Timing or phase-in",
@@ -56,9 +58,20 @@ MISS_CAUSE_DEFINITIONS: dict[str, str] = {
         "The published score includes a provision this calculator leaves out, "
         "or the reverse."
     ),
-    "window_or_baseline_shift": (
-        "The published score covers a different ten-year window or was "
-        "measured against different law."
+    "window_shift": (
+        "The published score covers a different set of years: another "
+        "ten-year window, calendar rather than fiscal years, or a shorter "
+        "period."
+    ),
+    "baseline_law": (
+        "The published score was measured against different law, for example "
+        "before or after a later act changed the provision. Which law to start "
+        "from is a choice, not an error."
+    ),
+    "baseline_vintage": (
+        "The published score rests on an older or newer projection of the "
+        "economy and revenue, or on parameter data, than this calculator "
+        "carries for that row."
     ),
     "base_definition_gap": (
         "This calculator measures the taxed base from coarser data than the "
@@ -82,13 +95,15 @@ MISS_CAUSE_DEFINITIONS: dict[str, str] = {
     ),
 }
 
-#: The three plain-language kinds of gap a reader sees first, plus the
-#: withdrawn case. Each cause code belongs to exactly one kind, so a row's
+#: The four plain-language kinds of gap a reader sees first, plus the
+#: withdrawn case. "Different data" was split out of "Different scoring rules"
+#: on 2026-12-12 (owner: baseline law and baseline vintage are separate). Each cause code belongs to exactly one kind, so a row's
 #: kinds are derived from its causes and are never typed by hand.
 GAP_KINDS: dict[str, str] = {
     "calculator_limit": "Calculator limit",
     "scoring_rules": "Different scoring rules",
     "economics": "Different economics",
+    "data": "Different data",
     "withdrawn": "Target withdrawn",
 }
 
@@ -99,11 +114,16 @@ GAP_KIND_DEFINITIONS: dict[str, str] = {
     ),
     "scoring_rules": (
         "The two estimates answer slightly different questions: a different "
-        "window, baseline, scope or effective date. Neither is wrong."
+        "window, starting law, scope or effective date. Neither is wrong."
     ),
     "economics": (
         "The two estimates assume different responses by taxpayers or "
         "markets. Experts disagree here too."
+    ),
+    "data": (
+        "The two estimates rest on different numbers going in, such as an "
+        "older or newer baseline projection. Newer data would move the "
+        "published figure too."
     ),
     "withdrawn": (
         "The published figure turned out not to score this policy, so the "
@@ -114,7 +134,9 @@ GAP_KIND_DEFINITIONS: dict[str, str] = {
 CAUSE_GAP_KIND: dict[str, str] = {
     "base_definition_gap": "calculator_limit",
     "interaction_omitted": "calculator_limit",
-    "window_or_baseline_shift": "scoring_rules",
+    "window_shift": "scoring_rules",
+    "baseline_law": "scoring_rules",
+    "baseline_vintage": "data",
     "scope_mismatch": "scoring_rules",
     "timing_or_phase_in": "scoring_rules",
     "behavioral_response": "economics",

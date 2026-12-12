@@ -33,6 +33,7 @@ import { CiteBlock } from "@/components/CiteBlock";
 import { StaleLink } from "@/components/StaleLink";
 import { siteUrl } from "@/lib/site";
 import { takeaway } from "@/lib/takeaway";
+import { parametersLine, scoreMathRows } from "@/lib/scoreMath";
 
 export async function PresetBody({ id }: { id: string }) {
   const file = preset(id);
@@ -73,6 +74,11 @@ export async function PresetBody({ id }: { id: string }) {
     headline,
     money,
   );
+  const description = plainDescription(c.policy_description);
+  // Lead with what the policy does; the sponsor stays in the title as context (review task 05).
+  const params = parametersLine(description);
+  const descriptionRest = description.slice(params.length).trim();
+  const math = scoreMathRows(file.derivation);
   const opener = takeaway({ c, table: v?.distribution.groupings.jct_dollar, status, currentLaw: lawNow, isPublished: info?.cbo_published !== false });
   const pubScore = publishedScore(info, c.credibility);
   const published = pubScore ? estimateIdentity({ ...c, cbo_source: pubScore.source }, "published") : null;
@@ -116,6 +122,7 @@ export async function PresetBody({ id }: { id: string }) {
       <header>
         <span className="eyebrow">{baselineEyebrow(c.budget_window, c.baseline_vintage, status)}</span>
         <h1>{name}</h1>
+        <p className="params">{params}</p>
         <p className="takeaway">{opener}</p>
         {status ? <LawStatusNote status={status} /> : null}
         <StaleLink scoresDate={scoresDate} />
@@ -132,14 +139,6 @@ export async function PresetBody({ id }: { id: string }) {
             {direction(headline)}
             {gdpShare === null ? "" : `, ${gdpShareLine(gdpShare, c.budget_window)}`}
           </span>
-          <div className="stagedyn">
-            <span className="q">
-              With demand feedback and debt service (supply side for corporate rates only):{" "}
-              <strong className="dynv">{dyn === null ? "Not available" : money(dyn)}</strong>
-              {dynNote ? ` · ${dynNote}` : ""}
-            </span>
-            <EstimateTag identity={dynamicIdentity} />
-          </div>
         </div>
         <div className="stage">
           <span className="q">Published score</span>
@@ -176,6 +175,46 @@ export async function PresetBody({ id }: { id: string }) {
         </div>
       </div>
 
+      {why && pubScore ? <WhyDiffer d={why} producer={pubScore.source} /> : null}
+      {why && workedHref(id) ? (
+        <p className="note workedlink">
+          <Link href={workedHref(id)!}>Work through this comparison step by step</Link>, with a prediction to make
+          first, a sentence to quote and a brief for reporters.
+        </p>
+      ) : null}
+
+      {math.length ? (
+        <details className="scoremath" id="math">
+          <summary>Show the math</summary>
+          <p className="note">
+            Ten-year totals, {c.budget_window}. Every row uses deficit signs: negative reduces the deficit, positive adds to it.
+          </p>
+          <table className="sheet words">
+            <tbody>
+              {math.map((row) => (
+                <tr key={row.label} className={row.kind === "total" ? "mathtotal" : undefined}>
+                  <th scope="row">{row.label}</th>
+                  <td className="num">{money(row.value)}</td>
+                  <td>{row.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="note">
+            <a href="#working">Show the working</a> traces each step to its parameters.
+          </p>
+        </details>
+      ) : null}
+
+      <div className="dynline">
+        <span className="q">
+          Optional scenario, with demand feedback and debt service (supply side for corporate rates only):{" "}
+          <strong className="dynv">{dyn === null ? "Not available" : money(dyn)}</strong>
+          {dynNote ? ` · ${dynNote}` : ""}
+        </span>
+        <EstimateTag identity={dynamicIdentity} />
+      </div>
+
       <ScaleCheck
         tenYearBillions={headline}
         reference={scaleCheckRef}
@@ -199,15 +238,7 @@ export async function PresetBody({ id }: { id: string }) {
           calculator score is above.
         </p>
       )}
-      <p className="sentence">{plainDescription(c.policy_description)}</p>
-
-      {why && pubScore ? <WhyDiffer d={why} producer={pubScore.source} /> : null}
-      {why && workedHref(id) ? (
-        <p className="note workedlink">
-          <Link href={workedHref(id)!}>Work through this comparison step by step</Link>, with a prediction to make
-          first, a sentence to quote and a brief for reporters.
-        </p>
-      ) : null}
+      {descriptionRest ? <p className="sentence">{descriptionRest}</p> : null}
 
       <Checked id="checked" cred={c.credibility} point={headline} window={c.budget_window} published={published} />
 

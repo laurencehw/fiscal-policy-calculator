@@ -258,3 +258,17 @@ export function estimateNotes(e: PackageEstimate): string[] {
   }
   return notes;
 }
+
+/**
+ * The notes a phone reader must see without opening the sheet (outside review,
+ * task 06): which basis the total uses, how much of the package it covers, and
+ * any historical-law warning. The rest may fold into the sheet.
+ */
+export function criticalNotes(e: PackageEstimate): Set<string> {
+  const notes = estimateNotes(e);
+  const keep = new Set<string>();
+  if (notes[0]) keep.add(notes[0]);
+  if (e.excluded.length && notes[1]) keep.add(notes[1]);
+  for (const n of e.lawNotes) keep.add(n);
+  return keep;
+}

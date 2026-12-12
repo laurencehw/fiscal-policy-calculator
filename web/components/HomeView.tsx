@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { Compare } from "@/components/Compare";
 import { HomeSwap } from "@/components/HomeSwap";
-import { presets } from "@/lib/data";
+import { isIllustrative, presets } from "@/lib/data";
 import { compareHref } from "@/lib/compare";
 import { buildPackageHref, compareCards } from "@/lib/compareData";
 import {
@@ -27,7 +27,8 @@ export function HomeView({ pair }: { pair: [string, string] }) {
   const candidates = homeCandidates();
   const swapOptions = candidates.map((c) => ({
     id: c.id,
-    label: c.name,
+    // Illustrative says how ready the model is; the group says where its benchmark comes from. Show both.
+    label: isIllustrative(c.id) ? `${c.name} (Illustrative)` : c.name,
     group: FIGURE_TIERS[c.tier].name,
   }));
   const trust = trustStrip();

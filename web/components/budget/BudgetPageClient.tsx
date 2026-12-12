@@ -25,6 +25,8 @@ import {
   type BudgetUrlState,
   type BudgetView,
 } from "@/lib/budgetUrl";
+import { money } from "@/lib/format";
+import { budgetOverlapNote, type BudgetPairOverlap } from "@/lib/budgetLink";
 import { buildCompositionRibbons } from "@/lib/ribbons";
 import { buildDebtHoldersModel } from "@/lib/debtHolders";
 import { buildTaxExpendituresModel } from "@/lib/taxExpenditures";
@@ -40,9 +42,12 @@ import { TrustFundsSplit } from "./TrustFundsSplit";
 export function BudgetPageClient({
   data,
   presetOverlays,
+  pairOverlaps = [],
 }: {
   data: BudgetAnatomyFile;
   presetOverlays: Record<string, PresetOverlayInput>;
+  /** Measured pair overlaps from package-joint.json. */
+  pairOverlaps?: BudgetPairOverlap[];
 }) {
   const searchParams = useSearchParams();
   const searchString = searchParams.toString();
@@ -203,6 +208,17 @@ export function BudgetPageClient({
     [urlState.presets, presetOverlays],
   );
   const activePresets: PresetOverlayInput[] = lawResolved.presets;
+  const overlapNote = useMemo(
+    () =>
+      budgetOverlapNote(
+        activePresets.map((p) => p.id),
+        pairOverlaps,
+        Object.fromEntries(activePresets.map((p) => [p.id, p.years.reduce((sum, y) => sum + y.effect, 0)])),
+        Object.fromEntries(activePresets.map((p) => [p.id, p.name])),
+        money,
+      ),
+    [activePresets, pairOverlaps],
+  );
 
   const overlay: OverlayResult = useMemo(
     () =>
@@ -495,6 +511,7 @@ export function BudgetPageClient({
         ) : overlay.status !== "none" ? (
           <div className="budget-overlay" role="status" aria-live="polite">
             <p className="sentence budget-overlay-text">{overlay.message}</p>
+            {overlapNote ? <p className="note warn budget-overlay-overlap">{overlapNote}</p> : null}
             {overlay.status === "active" && overlay.packageNote ? (
               <p className="note budget-overlay-packagenote">{overlay.packageNote}</p>
             ) : null}
@@ -634,6 +651,7 @@ export function BudgetPageClient({
         {waterfallModel.overlay.status !== "none" ? (
           <div className="budget-overlay" role="status" aria-live="polite">
             <p className="sentence budget-overlay-text">{waterfallModel.overlay.message}</p>
+            {overlapNote ? <p className="note warn budget-overlay-overlap">{overlapNote}</p> : null}
             {waterfallModel.overlay.outsideWindowPresets.length > 0 &&
             waterfallModel.overlay.presetIds.length > 1 ? (
               <ul className="budget-overlay-list">

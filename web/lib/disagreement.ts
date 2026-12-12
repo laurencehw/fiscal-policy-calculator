@@ -5,9 +5,11 @@
 // or of data.
 //
 // This builds on the owner-approved miss explanations rather than a parallel
-// scheme: each of their seven cause codes maps to one of the three sources, and
+// scheme: each of their cause codes maps to one of the three sources, and
 // the existing gap-kind tags (Calculator limit, Different scoring rules,
-// Different economics) are kept as the finer label.
+// Different economics, Different data) are kept as the finer label. Baseline
+// law (a choice of question) and baseline vintage (data) are separate codes
+// since 12 Dec 2026, at the owner's request.
 import { money } from "./format";
 import type { Credibility, MissExplanationRow } from "./types";
 
@@ -37,7 +39,9 @@ export const CAUSE_SOURCE: Record<string, Source> = {
   timing_or_phase_in: "modeling",
   behavioral_response: "values",
   scope_mismatch: "values",
-  window_or_baseline_shift: "values",
+  window_shift: "values",
+  baseline_law: "values",
+  baseline_vintage: "data",
 };
 
 export type Step = {

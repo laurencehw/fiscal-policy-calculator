@@ -178,12 +178,14 @@ def test_approved_explanations_raises_value_error_when_record_has_problem(
 # ---------------------------------------------------------------------------
 
 
-def test_miss_causes_and_definitions_have_same_seven_keys_in_order() -> None:
-    assert len(MISS_CAUSES) == 7
+def test_miss_causes_and_definitions_have_same_nine_keys_in_order() -> None:
+    assert len(MISS_CAUSES) == 9
     assert list(MISS_CAUSES.keys()) == list(MISS_CAUSE_DEFINITIONS.keys())
     assert list(MISS_CAUSES.keys()) == [
         "scope_mismatch",
-        "window_or_baseline_shift",
+        "window_shift",
+        "baseline_law",
+        "baseline_vintage",
         "base_definition_gap",
         "behavioral_response",
         "timing_or_phase_in",
@@ -497,6 +499,7 @@ def test_every_cause_code_belongs_to_exactly_one_gap_kind() -> None:
         "Calculator limit",
         "Different scoring rules",
         "Different economics",
+        "Different data",
         "Target withdrawn",
     ]
 
@@ -504,11 +507,17 @@ def test_every_cause_code_belongs_to_exactly_one_gap_kind() -> None:
 def test_gap_kinds_for_is_distinct_and_ordered() -> None:
     causes = [
         {"code": "behavioral_response"},
-        {"code": "window_or_baseline_shift"},
+        {"code": "baseline_vintage"},
+        {"code": "window_shift"},
         {"code": "scope_mismatch"},
         {"code": "base_definition_gap"},
     ]
-    assert gap_kinds_for(causes) == ["calculator_limit", "scoring_rules", "economics"]
+    assert gap_kinds_for(causes) == [
+        "calculator_limit",
+        "scoring_rules",
+        "economics",
+        "data",
+    ]
     assert gap_kinds_for([]) == []
 
 
@@ -558,3 +567,19 @@ def test_corporate_28_note_claim_that_the_model_falls_between_tax_foundation_and
     row = next(walk(scorecard))
     assert row["budget_window"] == "FY2025-2034"
     assert -1093.0 <= row["model_10yr_billions"] <= -935.8
+
+
+def test_baseline_law_and_vintage_are_separate_kinds() -> None:
+    """Owner decision 2026-12-12: baseline law is a judgment, baseline vintage is data."""
+    assert CAUSE_GAP_KIND["baseline_law"] == "scoring_rules"
+    assert CAUSE_GAP_KIND["window_shift"] == "scoring_rules"
+    assert CAUSE_GAP_KIND["baseline_vintage"] == "data"
+    assert "window_or_baseline_shift" not in MISS_CAUSES
+    codes = [
+        cause["code"]
+        for entry in load_miss_explanations()["entries"].values()
+        for cause in entry["causes"]
+    ]
+    assert codes.count("baseline_vintage") == 8
+    assert codes.count("baseline_law") == 5
+    assert codes.count("window_shift") == 6
