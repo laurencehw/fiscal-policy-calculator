@@ -92,7 +92,9 @@ test("a percentage gap is printed only on the same window and baseline", () => {
   assert.equal(sameBasis(a, { ...a }), true);
   assert.equal(sameBasis(a, { window: "FY2025–2034", baseline: "CBO Feb 2026" }), false);
   assert.equal(sameBasis(a, { window: "FY2026-2035", baseline: "CBO Jun 2024" }), false);
-  assert.equal(sameBasis(null, a), true);
+  // Unknown terms are not a match.
+  assert.equal(sameBasis(null, a), false);
+  assert.equal(sameBasis(a, { window: "", baseline: "" }), false);
 });
 
 test("a window written with or without FY is the same window", () => {
