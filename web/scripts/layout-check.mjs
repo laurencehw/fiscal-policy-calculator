@@ -195,7 +195,12 @@ async function checkPage(browser, route, viewport) {
     for (const label of ["Download CSV", "Download PNG", "Copy link"]) {
       if (!exports.buttons.includes(label)) problems.push(`Build exports have no ${label}`);
     }
-    if (!/sum of standalone published scores/.test(exports.cite)) problems.push("Build citation does not name the package sum");
+    // Review task 02: the citation names the selected basis and carries the figure the page leads with.
+    if (!/calculator total|sum of published list prices|sum of mixed reference prices/i.test(exports.cite)) {
+      problems.push("Build citation does not name the selected total");
+    }
+    const lead = await page.evaluate(() => document.querySelector(".summarytotal .big")?.textContent?.trim() ?? "");
+    if (lead && !exports.cite.includes(lead.replace(/\s+/g, ""))) problems.push(`Build citation does not carry the total shown (${lead})`);
     await page.evaluate(() => window.scrollTo(0, 0));
   }
   if (route.includes("?v=2020-01-01")) {
