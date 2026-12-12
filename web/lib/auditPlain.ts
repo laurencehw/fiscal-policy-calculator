@@ -21,6 +21,7 @@ export const GAP_KIND_LABELS: Record<string, string> = {
   calculator_limit: "Calculator limit",
   scoring_rules: "Different scoring rules",
   economics: "Different economics",
+  data: "Different data",
   withdrawn: "Target withdrawn",
 };
 
@@ -117,31 +118,35 @@ export function blindPublisherNote(sealed: SealedBattery | null): string | null 
   return `All ${sealed.rows.length} blind tests come from ${who}, an independent group with its own model, baseline and window${window}. CBO and JCT are Congress's official scorekeepers. A gap here can come from my calculator or from a difference between the two models, and each row's note says which.`;
 }
 
+/** The kinds a reader is shown, in order; a withdrawn target is counted apart. */
+export const EXPLAINED_GAP_KINDS = ["calculator_limit", "scoring_rules", "economics", "data"] as const;
+
 export type GapKindCounts = {
   /** Rows with an explained gap, excluding rows whose only cause is a withdrawn target. */
   explained: number;
   calculator_limit: number;
   scoring_rules: number;
   economics: number;
-  /** Rows carrying more than one of the three kinds. */
+  data: number;
+  /** Rows carrying more than one of the four kinds. */
   mixed: number;
   withdrawn: number;
 };
 
 /** Count rows (never cause codes) by plain gap kind. */
 export function gapKindCounts(misses: MissExplanations | null): GapKindCounts {
-  const out: GapKindCounts = { explained: 0, calculator_limit: 0, scoring_rules: 0, economics: 0, mixed: 0, withdrawn: 0 };
+  const out: GapKindCounts = { explained: 0, calculator_limit: 0, scoring_rules: 0, economics: 0, data: 0, mixed: 0, withdrawn: 0 };
   if (!misses) return out;
   for (const row of Object.values(misses.rows)) {
     const kinds = new Set(row.gap_kinds ?? row.causes.map((c) => c.gap_kind));
-    const three = (["calculator_limit", "scoring_rules", "economics"] as const).filter((k) => kinds.has(k));
-    if (!three.length) {
+    const four = EXPLAINED_GAP_KINDS.filter((k) => kinds.has(k));
+    if (!four.length) {
       if (kinds.has("withdrawn")) out.withdrawn += 1;
       continue;
     }
     out.explained += 1;
-    for (const k of three) out[k] += 1;
-    if (three.length > 1) out.mixed += 1;
+    for (const k of four) out[k] += 1;
+    if (four.length > 1) out.mixed += 1;
   }
   return out;
 }
@@ -149,7 +154,7 @@ export function gapKindCounts(misses: MissExplanations | null): GapKindCounts {
 /** The aggregate line in the "How to read a gap" box. */
 export function gapKindSentence(counts: GapKindCounts): string {
   if (!counts.explained) return "";
-  return `Across the ${counts.explained} explained misses, ${counts.calculator_limit} involve a calculator limit, ${counts.scoring_rules} a difference in scoring rules and ${counts.economics} a disputed economic response (${counts.mixed} involve more than one).`;
+  return `Across the ${counts.explained} explained misses, ${counts.calculator_limit} involve a calculator limit, ${counts.scoring_rules} a difference in scoring rules, ${counts.economics} a disputed economic response and ${counts.data} different data (${counts.mixed} involve more than one).`;
 }
 
 /** The short history of how the checks shaped the tool, read from the export. */

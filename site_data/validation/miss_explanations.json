@@ -2,7 +2,9 @@
   "schema_version": 1,
   "cause_labels": {
     "scope_mismatch": "Different policy scope",
-    "window_or_baseline_shift": "Different window or baseline",
+    "window_shift": "Different budget window",
+    "baseline_law": "Different law in the baseline",
+    "baseline_vintage": "Older or newer baseline data",
     "base_definition_gap": "Tax base simplified",
     "behavioral_response": "Different behavioral response",
     "timing_or_phase_in": "Timing or phase-in",
@@ -13,12 +15,14 @@
     "calculator_limit": "Calculator limit",
     "scoring_rules": "Different scoring rules",
     "economics": "Different economics",
+    "data": "Different data",
     "withdrawn": "Target withdrawn"
   },
   "gap_kind_definitions": {
     "calculator_limit": "Something this calculator simplifies or leaves out. These are the gaps a better model could close.",
-    "scoring_rules": "The two estimates answer slightly different questions: a different window, baseline, scope or effective date. Neither is wrong.",
+    "scoring_rules": "The two estimates answer slightly different questions: a different window, starting law, scope or effective date. Neither is wrong.",
     "economics": "The two estimates assume different responses by taxpayers or markets. Experts disagree here too.",
+    "data": "The two estimates rest on different numbers going in, such as an older or newer baseline projection. Newer data would move the published figure too.",
     "withdrawn": "The published figure turned out not to score this policy, so the row no longer counts."
   },
   "rows": {
@@ -123,9 +127,9 @@
       "approved_at": "2026-12-07",
       "causes": [
         {
-          "code": "window_or_baseline_shift",
-          "label": "Different window or baseline",
-          "gap_kind": "scoring_rules",
+          "code": "baseline_vintage",
+          "label": "Older or newer baseline data",
+          "gap_kind": "data",
           "summary": "CBO's 2018 option covers FY2019-2028, while this calculator prices that decade on CBO's February 2024 covered-earnings path projected backward.",
           "share_note": null
         },
@@ -138,8 +142,8 @@
         }
       ],
       "gap_kinds": [
-        "scoring_rules",
-        "economics"
+        "economics",
+        "data"
       ]
     },
     "cbo2019_opt18_hi_payroll_2pp": {
@@ -147,9 +151,9 @@
       "approved_at": "2026-12-07",
       "causes": [
         {
-          "code": "window_or_baseline_shift",
-          "label": "Different window or baseline",
-          "gap_kind": "scoring_rules",
+          "code": "baseline_vintage",
+          "label": "Older or newer baseline data",
+          "gap_kind": "data",
           "summary": "CBO scores this option over FY2019-2028, while this calculator projects its covered-earnings base backward from a February 2024 vintage to cover that earlier window.",
           "share_note": null
         },
@@ -162,8 +166,8 @@
         }
       ],
       "gap_kinds": [
-        "scoring_rules",
-        "economics"
+        "economics",
+        "data"
       ]
     },
     "cbo2019_opt1_top2_brackets_1pp": {
@@ -171,15 +175,15 @@
       "approved_at": "2026-12-07",
       "causes": [
         {
-          "code": "window_or_baseline_shift",
-          "label": "Different window or baseline",
-          "gap_kind": "scoring_rules",
+          "code": "baseline_vintage",
+          "label": "Older or newer baseline data",
+          "gap_kind": "data",
           "summary": "CBO scores this option over FY2019-2028, while the bracket schedule I transcribed from CBO starts in CY2021, so I hold the CY2019 and CY2020 bracket floors at their CY2021 amounts.",
           "share_note": null
         }
       ],
       "gap_kinds": [
-        "scoring_rules"
+        "data"
       ]
     },
     "cbo2021_opt15_hi_payroll_1pp": {
@@ -187,15 +191,15 @@
       "approved_at": "2026-12-07",
       "causes": [
         {
-          "code": "window_or_baseline_shift",
-          "label": "Different window or baseline",
-          "gap_kind": "scoring_rules",
+          "code": "baseline_vintage",
+          "label": "Older or newer baseline data",
+          "gap_kind": "data",
           "summary": "CBO scored this option on its pandemic-depressed September 2020 baseline over FY2021-2030, while this calculator projects covered earnings from CBO's February 2024 wage path, which rises steadily.",
           "share_note": "CBO priced this 2020 edition at $877.5 billion, below its own 2018 edition at $898.3 billion even though the window is two years later."
         }
       ],
       "gap_kinds": [
-        "scoring_rules"
+        "data"
       ]
     },
     "cbo2021_opt15_hi_payroll_2pp": {
@@ -203,15 +207,15 @@
       "approved_at": "2026-12-07",
       "causes": [
         {
-          "code": "window_or_baseline_shift",
-          "label": "Different window or baseline",
-          "gap_kind": "scoring_rules",
+          "code": "baseline_vintage",
+          "label": "Older or newer baseline data",
+          "gap_kind": "data",
           "summary": "CBO scored this 2020 option over FY2021-2030 on a pandemic-depressed wage path that sits below its 2018 volume, while this calculator uses CBO's steadily rising February 2024 wage path.",
           "share_note": null
         }
       ],
       "gap_kinds": [
-        "scoring_rules"
+        "data"
       ]
     },
     "cbo2021_opt1_all_rates_1pp": {
@@ -219,15 +223,15 @@
       "approved_at": "2026-12-07",
       "causes": [
         {
-          "code": "window_or_baseline_shift",
-          "label": "Different window or baseline",
-          "gap_kind": "scoring_rules",
+          "code": "baseline_vintage",
+          "label": "Older or newer baseline data",
+          "gap_kind": "data",
           "summary": "CBO priced this option on its September 2020 baseline, which this calculator does not carry, so the row is scored on the February 2024 baseline over the same FY2021-2030 window.",
           "share_note": null
         }
       ],
       "gap_kinds": [
-        "scoring_rules"
+        "data"
       ]
     },
     "cbo2023_opt37_ltcg_qdiv_2pp": {
@@ -235,15 +239,15 @@
       "approved_at": "2026-12-07",
       "causes": [
         {
-          "code": "window_or_baseline_shift",
-          "label": "Different window or baseline",
-          "gap_kind": "scoring_rules",
+          "code": "baseline_vintage",
+          "label": "Older or newer baseline data",
+          "gap_kind": "data",
           "summary": "CBO priced this option on its May 2022 baseline, which this calculator does not carry, so the row is scored on the February 2024 baseline over the same FY2023-2032 window.",
           "share_note": null
         }
       ],
       "gap_kinds": [
-        "scoring_rules"
+        "data"
       ]
     },
     "cbo_opt51_gains_at_death": {
@@ -275,8 +279,8 @@
       "approved_at": "2026-12-07",
       "causes": [
         {
-          "code": "window_or_baseline_shift",
-          "label": "Different window or baseline",
+          "code": "baseline_law",
+          "label": "Different law in the baseline",
           "gap_kind": "scoring_rules",
           "summary": "The nearest published figure, Treasury's $320 billion, is the yield on an $80 billion increase in IRS funding on a pre-IRA baseline, while I score about $160 billion of additional enforcement on top of the IRA's $80 billion.",
           "share_note": null
@@ -298,8 +302,8 @@
       "approved_at": "2026-12-07",
       "causes": [
         {
-          "code": "window_or_baseline_shift",
-          "label": "Different window or baseline",
+          "code": "baseline_law",
+          "label": "Different law in the baseline",
           "gap_kind": "scoring_rules",
           "summary": "Tax Foundation and CRS both score repealing the mortgage interest deduction on a post-P.L. 119-21 baseline, while this calculator starts from a pre-P.L. 119-21 annual cost of $25.0 billion.",
           "share_note": "Published post-P.L. 119-21 repeal estimates span -$367.9 billion from Tax Foundation (CY2027-2036) to -$495 billion from CRS (FY2026-2035)."
@@ -314,8 +318,8 @@
       "approved_at": "2026-12-07",
       "causes": [
         {
-          "code": "window_or_baseline_shift",
-          "label": "Different window or baseline",
+          "code": "baseline_law",
+          "label": "Different law in the baseline",
           "gap_kind": "scoring_rules",
           "summary": "CBO scores eliminating the SALT deduction on a baseline where the $10,000 cap lapses after 2025, before P.L. 119-21 set a $40,000 cap through 2029 reverting to $10,000 in 2030, and this calculator has no baseline-vintage setting for tax expenditures.",
           "share_note": null
@@ -353,8 +357,8 @@
           "share_note": "TPC's T25-0049 standalone counterfactual implies roughly $855 billion against the $1,357.1 billion package score."
         },
         {
-          "code": "window_or_baseline_shift",
-          "label": "Different window or baseline",
+          "code": "window_shift",
+          "label": "Different budget window",
           "gap_kind": "scoring_rules",
           "summary": "My figure for this provision is still tied to an earlier $450 billion target, which was a five-year cost in a ten-year column. The published costs are $466.2 billion over FY2025-2029 and $1,357.1 billion over FY2025-2034.",
           "share_note": null
@@ -370,8 +374,8 @@
       "approved_at": "2026-12-07",
       "causes": [
         {
-          "code": "window_or_baseline_shift",
-          "label": "Different window or baseline",
+          "code": "baseline_law",
+          "label": "Different law in the baseline",
           "gap_kind": "scoring_rules",
           "summary": "Treasury scores repealing the FDII deduction on a Green Book baseline that already includes a 28 percent corporate rate, while I infer the FDII income base from Treasury's tax expenditure for the deduction.",
           "share_note": "Treasury's $157,993 million gross repeal row sits 21 percent above its $130,230 million ten-year tax expenditure."
@@ -394,8 +398,8 @@
       "approved_at": "2026-12-07",
       "causes": [
         {
-          "code": "window_or_baseline_shift",
-          "label": "Different window or baseline",
+          "code": "window_shift",
+          "label": "Different budget window",
           "gap_kind": "scoring_rules",
           "summary": "CBO's option, estimated by JCT staff, covers FY2023-2032, while this calculator opens its ten-year window in FY2025, two years later on a larger income base.",
           "share_note": "CBO's 2022 and 2024 editions price the identical reform at -$1,081.3 billion and -$1,185.3 billion, $104.0 billion (9.6 percent) apart from two years of base growth alone."
@@ -602,9 +606,9 @@
       "approved_at": "2026-12-07",
       "causes": [
         {
-          "code": "window_or_baseline_shift",
-          "label": "Different window or baseline",
-          "gap_kind": "scoring_rules",
+          "code": "baseline_vintage",
+          "label": "Older or newer baseline data",
+          "gap_kind": "data",
           "summary": "The -$1,100 billion target traces to CBO's June 2024 baseline projection over FY2025-2034, while I score repeal on CBO's February 2026 baseline over FY2026-2035 after the temporary subsidy enhancements have lapsed.",
           "share_note": "CBO's gross credit path is $959 billion over FY2026-2035 on the February 2026 baseline versus $1,143 billion over FY2025-2034 on the June 2024 baseline."
         },
@@ -617,8 +621,8 @@
         }
       ],
       "gap_kinds": [
-        "scoring_rules",
-        "economics"
+        "economics",
+        "data"
       ]
     },
     "ss_donut_250k": {
@@ -665,8 +669,8 @@
           "share_note": "Tax Foundation scores the post-June 2025 50 percent regime including copper at $341.4 billion conventional over 2026-2035."
         },
         {
-          "code": "window_or_baseline_shift",
-          "label": "Different window or baseline",
+          "code": "baseline_law",
+          "label": "Different law in the baseline",
           "gap_kind": "scoring_rules",
           "summary": "CBO's article lists reflect Section 232 scope as of 15 November 2025, while this preset models the 25 percent Proclamation 10896 rate in force from 12 March to 3 June 2025.",
           "share_note": null
@@ -704,8 +708,8 @@
       "approved_at": "2026-12-07",
       "causes": [
         {
-          "code": "window_or_baseline_shift",
-          "label": "Different window or baseline",
+          "code": "window_shift",
+          "label": "Different budget window",
           "gap_kind": "scoring_rules",
           "summary": "Tax Foundation scores this option over calendar years 2027-2036, while this calculator scores fiscal years 2027-2036.",
           "share_note": null
@@ -720,8 +724,8 @@
       "approved_at": "2026-12-07",
       "causes": [
         {
-          "code": "window_or_baseline_shift",
-          "label": "Different window or baseline",
+          "code": "window_shift",
+          "label": "Different budget window",
           "gap_kind": "scoring_rules",
           "summary": "Tax Foundation scores this option over calendar years 2027-2036, while this calculator scores fiscal years 2027-2036.",
           "share_note": null
@@ -743,8 +747,8 @@
           "share_note": null
         },
         {
-          "code": "window_or_baseline_shift",
-          "label": "Different window or baseline",
+          "code": "window_shift",
+          "label": "Different budget window",
           "gap_kind": "scoring_rules",
           "summary": "Tax Foundation scores this option over calendar years 2027-2036, while this calculator scores fiscal years 2027-2036.",
           "share_note": null
@@ -767,8 +771,8 @@
           "share_note": null
         },
         {
-          "code": "window_or_baseline_shift",
-          "label": "Different window or baseline",
+          "code": "window_shift",
+          "label": "Different budget window",
           "gap_kind": "scoring_rules",
           "summary": "CRFB's published score covers the FY 2026-2035 budget window, while this row is scored on FY 2025-2034.",
           "share_note": "CRFB notes that savings would likely be 15 percent less over the FY 2025-2034 budget window."

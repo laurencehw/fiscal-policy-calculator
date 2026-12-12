@@ -11,6 +11,7 @@ import {
   bothTrueSentence,
   expertSpread,
   gapKindCounts,
+  EXPLAINED_GAP_KINDS,
   gapKindSentence,
   historyItems,
   plainCards,
@@ -151,11 +152,11 @@ export default function AuditPage() {
         <section id="read-a-gap" className="reading">
           <h2>How to read a gap</h2>
           <p>
-            Each note that explains a gap carries one or more of three plain tags, so you can tell a weak calculator from
-            a different ruler or a real disagreement among economists. Calculator limits are always listed first.
+            Each note that explains a gap carries one or more of four plain tags, so you can tell a weak calculator from
+            a different ruler, a real disagreement among economists or different numbers going in. Calculator limits are always listed first.
           </p>
           <dl className="gapkinds">
-            {(["calculator_limit", "scoring_rules", "economics"] as const).map((kind) =>
+            {EXPLAINED_GAP_KINDS.map((kind) =>
               misses.gap_kind_labels?.[kind] ? (
                 <div key={kind}>
                   <dt>{misses.gap_kind_labels[kind]}</dt>
@@ -387,7 +388,7 @@ export default function AuditPage() {
           Each row shows its gap as a percentage of the published figure and in dollars. A percentage runs large where
           the published figure is small, so read the two together.
           {hasMissNote
-            ? ' Where I have written down why a row misses, the row has a "Why the gap?" note. Each note tags the gap as a calculator limit, different scoring rules or different economics, names causes from a fixed list of seven, and uses only what the benchmark record already says.'
+            ? ' Where I have written down why a row misses, the row has a "Why the gap?" note. Each note tags the gap as a calculator limit, different scoring rules, different economics or different data, names causes from a fixed list of nine, and uses only what the benchmark record already says.'
             : ""}
         </p>
         {tiers.map((tier) => (
