@@ -25,6 +25,8 @@ import {
   WHO_CHOICES,
   describe,
   fromQuery,
+  isStaleDraft,
+  runDelta,
   toQuery,
   type TailorInput,
 } from "@/lib/tailor";
@@ -66,7 +68,14 @@ const ETI_PICKS: { value: number; label: string }[] = [
 
 type ViewsState = { status: "idle" | "loading" } | { status: "done"; views: Views } | { status: "error"; message: string };
 
-type State = { status: "idle" } | { status: "scoring" } | { status: "done"; result: ScoreResult; input: TailorInput } | { status: "error"; message: string };
+// Draft (the form), scoring, complete and failure are distinct; a run carries the input it scored.
+type State =
+  | { status: "idle" }
+  | { status: "scoring"; input: TailorInput }
+  | { status: "done"; result: ScoreResult; input: TailorInput }
+  | { status: "error"; message: string; input: TailorInput };
+
+type LastRun = { input: TailorInput; tenYear: number };
 
 export function Tailor({
   scoresDate = "",
@@ -79,6 +88,9 @@ export function Tailor({
 }) {
   const [input, setInput] = useState<TailorInput>(DEFAULT_INPUT);
   const [state, setState] = useState<State>({ status: "idle" });
+  // The run before the one on screen, so a new result can say how far it moved.
+  const [previous, setPrevious] = useState<LastRun | null>(null);
+  const lastDone = useRef<LastRun | null>(null);
   const [views, setViews] = useState<ViewsState>({ status: "idle" });
   // A frozen assignment link locks every input; ?classroom=1 shows the control that makes one.
   const [frozen, setFrozen] = useState<Frozen>({ frozen: false });
@@ -101,7 +113,7 @@ export function Tailor({
 
   async function score(next: TailorInput, lock: Frozen = frozen, teaching = instructor) {
     const id = ++latest.current;
-    setState({ status: "scoring" });
+    setState({ status: "scoring", input: next });
     setViews({ status: "idle" });
     // A frozen link keeps its own address; the student's copy must stay the assignment.
     if (!lock.frozen) {
@@ -116,20 +128,22 @@ export function Tailor({
       const data = await response.json().catch(() => null);
       if (id !== latest.current) return;
       if (!response.ok) {
-        setState({ status: "error", message: data?.error ?? "Scoring failed. Try again in a moment." });
+        setState({ status: "error", message: data?.error ?? "Scoring failed. Try again in a moment.", input: next });
         return;
       }
       const result = data as ScoreResult;
       const refusal = frozenRefusal(lock, result.baseline_vintage);
       if (refusal) {
-        setState({ status: "error", message: refusal });
+        setState({ status: "error", message: refusal, input: next });
         return;
       }
+      setPrevious(lastDone.current);
+      lastDone.current = { input: next, tenYear: result.ten_year_deficit_impact };
       setState({ status: "done", result, input: next });
       void loadViews(next, id);
     } catch {
       if (id !== latest.current) return;
-      setState({ status: "error", message: "Could not reach the site. Check your connection and try again." });
+      setState({ status: "error", message: "Could not reach the site. Check your connection and try again.", input: next });
     }
   }
 
@@ -379,10 +393,41 @@ export function Tailor({
         ) : null}
         {state.status === "scoring" ? (
           <div className="tailorempty">
-            <p>Scoring on the engine. The first request after a quiet spell takes up to ten seconds.</p>
+            <p>
+              Scoring <b>{describe(state.input)}</b> on the engine. The first request after a quiet spell takes up to ten
+              seconds.
+            </p>
           </div>
         ) : null}
-        {state.status === "error" ? <p className="note warn">{state.message}</p> : null}
+        {state.status === "error" ? (
+          <p className="note warn">
+            {describe(state.input)} was not scored. {state.message}
+          </p>
+        ) : null}
+        {state.status === "done" && isStaleDraft(input, state.input) && !frozen.frozen ? (
+          <div className="note warn tailorstale" role="status">
+            <p>
+              The result below is from your last run, <b>{describe(state.input)}</b>. The form now describes{" "}
+              <b>{describe(input)}</b>, which has not been scored. The share link still points to the last run.
+            </p>
+            {input.rate !== 0 ? (
+              <button
+                type="button"
+                onClick={() => {
+                  scrollToResult.current = true;
+                  void score(input);
+                }}
+              >
+                Score {describe(input)}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+        {state.status === "done" && runDelta(previous, { input: state.input, tenYear: state.result.ten_year_deficit_impact }, money) ? (
+          <p className="note tailordelta">
+            {runDelta(previous, { input: state.input, tenYear: state.result.ten_year_deficit_impact }, money)}
+          </p>
+        ) : null}
         {state.status === "done" ? (
           <Result
             result={state.result}
@@ -461,7 +506,15 @@ function Result({
         tenYearBillions={headline}
         reference={scaleCheckRef}
         target={TAILOR_NODE_MAP[input.kind]}
+        presetId={match?.id ?? null}
+        linkLabel={match ? "See it in the budget" : "Explore the federal budget"}
       />
+      {match ? null : (
+        <p className="note">
+          The budget page draws preset proposals year by year. A custom run is not carried there, so that link opens the
+          budget without an overlay.
+        </p>
+      )}
       {match ? (
         <p className="note">
           This is the same policy as the <a href={`/explore/${match.id}`}>{match.name}</a> preset, so its published score

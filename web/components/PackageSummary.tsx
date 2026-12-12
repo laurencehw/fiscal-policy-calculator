@@ -13,7 +13,7 @@ import { buildPackageBudgetLink } from "@/lib/budgetLink";
 import { money } from "@/lib/format";
 import type { EstimateIdentity } from "@/lib/identity";
 import { towardTarget } from "@/lib/package";
-import { basisEyebrow, basisName, directionSentence, estimateNotes, type Basis, type PackageEstimate } from "@/lib/packageEstimate";
+import { basisEyebrow, basisName, directionSentence, criticalNotes, estimateNotes, type Basis, type PackageEstimate } from "@/lib/packageEstimate";
 import type { ScaleCheckReference } from "@/lib/scaleCheck";
 
 export type SummaryTarget = { name: string; gapBillions: number; pctGdp: number };
@@ -71,6 +71,8 @@ export const PackageSummary = forwardRef<HTMLParagraphElement, Props>(function P
   const progress = target ? towardTarget(e.value, target.gapBillions) : null;
   const budgetLink = e.counted.length > 0 ? buildPackageBudgetLink(e.counted, budgetOverlayIds) : null;
   const notes = estimateNotes(e);
+  // Basis, coverage and historical-law notes stay visible on a phone; the rest fold into the sheet.
+  const critical = criticalNotes(e);
   // The opposite-sign sentence is the one a reader must not miss: it stays outside the collapsed notes.
   const warning = e.oppositeSign ? notes[notes.length - 1] : null;
   const rest = warning ? notes.slice(0, -1) : notes;
@@ -104,7 +106,7 @@ export const PackageSummary = forwardRef<HTMLParagraphElement, Props>(function P
         {warning ? <p className="note exclusion packagewarning">{warning}</p> : null}
         {migration ? <p className="note packagemigration">{migration}</p> : null}
         {rest.map((n) => (
-          <p className="note summarynote" key={n}>
+          <p className={critical.has(n) ? "note summarykeep" : "note summarynote"} key={n}>
             {n}
           </p>
         ))}
