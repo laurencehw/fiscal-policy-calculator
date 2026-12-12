@@ -8,7 +8,8 @@ import { cleanLabel, money, shortLabel } from "@/lib/format";
 import { ARCHIVED_AREA, ARCHIVED_NOTE, chipWorthy } from "@/lib/lawStatus";
 import { LawChip } from "@/components/LawStatus";
 import type { EstimateIdentity } from "@/lib/identity";
-import { addToPackage, calculatorGap, covered, fromQuery, sameBasis, total, towardTarget, undoReplacement, type Replacement } from "@/lib/package";
+import { addToPackage, calculatorGap, covered, currentLawNotes, currentLawPackage, fromQuery, sameBasis, total, towardTarget, undoReplacement, type Replacement } from "@/lib/package";
+import { isSubtotal } from "@/lib/lawStatus";
 import type { BuildRow, ValuesArchetype } from "@/lib/types";
 import { CiteBlock } from "@/components/CiteBlock";
 import { useFlash } from "@/components/ChartActions";
@@ -125,15 +126,21 @@ export function PackageBuilder({
   }, [selected, ready, scoresDate]);
 
   const inside = covered(rows, selected);
-  const sum = total(rows, selected);
-  const notes = joint ? interactionNotes(rows, selected, joint) : [];
-  const calc = joint ? calculatorTotal(rows, selected, calculator, joint, tiers) : null;
+  // Everything that adds up reads the package against current law (review task 01):
+  // an archived row is $0, swapped for its current-law twin, or left unscored.
+  const law = currentLawPackage(rows, selected);
+  const counted = law.ids;
+  const lawNotes = currentLawNotes(rows, law);
+  const subtotal = isSubtotal(law);
+  const sum = total(rows, counted);
+  const notes = joint ? interactionNotes(rows, counted, joint) : [];
+  const calc = joint ? calculatorTotal(rows, counted, calculator, joint, tiers) : null;
   const secondTotal = calc
     ? {
         label: `Calculator total${budgetWindow ? `, ${budgetWindow}` : ""}`,
         value: calc.value,
         notes: [
-          `My own conventional scores for ${calc.excluded.length ? `${calc.scored.length} of the ${selected.length}` : `all ${selected.length}`} policies, on one window and one baseline${calc.overlaps.length ? ", with the measured overlap applied" : ""}.`,
+          `My own conventional scores for ${calc.excluded.length ? `${calc.scored.length} of the ${counted.length}` : `all ${counted.length}`} policies${counted.length === selected.length ? "" : " that count against current law"}, on one window and one baseline${calc.overlaps.length ? ", with the measured overlap applied" : ""}.`,
           ...(calc.excluded.length
             ? [`Leaves out ${calc.excluded.map((e) => `${e.label} (${money(e.score)} list price)`).join(", ")}, which I do not score.`]
             : []),
@@ -290,8 +297,10 @@ export function PackageBuilder({
       <PackageSummary
         ref={noticeRef}
         rows={rows}
-        selected={selected}
+        selected={counted}
         sum={sum}
+        lawNotes={lawNotes}
+        subtotal={subtotal}
         packageIdentity={packageIdentity}
         target={
           philosophy
@@ -313,9 +322,10 @@ export function PackageBuilder({
       <PackageExports
         rows={rows}
         selected={selected}
+        counted={counted}
         calculator={calculator}
         packageIdentity={packageIdentity}
-        notes={notes}
+        notes={[...lawNotes, ...notes]}
         secondTotal={secondTotal}
         scoresDate={scoresDate}
         site={site}
@@ -329,6 +339,7 @@ export function PackageBuilder({
 function PackageExports({
   rows,
   selected,
+  counted,
   calculator,
   packageIdentity,
   notes,
@@ -337,7 +348,10 @@ function PackageExports({
   site,
 }: {
   rows: BuildRow[];
+  /** The ticked ids, for the link and the citation, so the package reopens as ticked. */
   selected: string[];
+  /** The ids that count against current law (review task 01), for every figure. */
+  counted: string[];
   calculator: Record<string, number>;
   packageIdentity: EstimateIdentity;
   notes: string[];
@@ -354,7 +368,7 @@ function PackageExports({
   const stem = `package-${selected.length}`;
 
   function downloadCsv() {
-    const text = packageCsv(rows, selected, calculator, {
+    const text = packageCsv(rows, counted, calculator, {
       link,
       dated: scoresDate ? longDate(scoresDate) : "",
       notes: [...notes, ...(secondTotal?.notes ?? [])],
@@ -368,7 +382,7 @@ function PackageExports({
       const style = getComputedStyle(document.documentElement);
       const read = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback;
       const width = 640;
-      const { svg, height } = packageSvg(rows, selected, width, {
+      const { svg, height } = packageSvg(rows, counted, width, {
         ink: read("--ink", "#1b1b1a"),
         muted: read("--muted", "#5f5c55"),
         rule: read("--rule", "#dcd9d0"),
