@@ -13,6 +13,8 @@ export const metadata: Metadata = pageMeta({
   path: "/explore",
 });
 
+const norm = (w: string) => w.replace(/\s+/g, "").replace(/[–—]/g, "-").toUpperCase().replace(/^FY/, "");
+
 function rowTier(raw: string | null | undefined): ExploreTier | null {
   return raw === "out_of_sample" || raw === "reconstruction" || raw === "fitted" ? raw : null;
 }
@@ -40,6 +42,9 @@ export default function Explore() {
         currentLaw: currentLawFigure(info.status, (id) => preset(id)?.conventional.ten_year_deficit_impact ?? null),
         tier,
         gapPct,
+        // The audited gap is measured on the published estimate's own terms; say so when those differ from this row's.
+        gapMatched: gapPct !== null && Boolean(cred?.own_row_window) && norm(cred!.own_row_window!.split(",")[0]) !== norm(m.budget_windows[0] ?? ""),
+        illustrative: group.area.startsWith("Illustrative"),
       };
     }),
   );

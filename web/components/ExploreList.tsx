@@ -172,16 +172,26 @@ export function ExploreList({
           ...group.rows.map((row) => (
             <li key={row.id}>
               <span className="rowname">
-                <input
-                  type="checkbox"
-                  aria-label={`Compare ${row.name}`}
-                  title="Compare"
-                  checked={picked.includes(row.id)}
-                  disabled={!picked.includes(row.id) && picked.length >= MAX_COMPARE}
-                  onChange={() => setPicked((ids) => toggleId(ids, row.id))}
-                />
+                <label className="comparebox">
+                  <input
+                    type="checkbox"
+                    aria-label={`Compare ${row.name}`}
+                    checked={picked.includes(row.id)}
+                    disabled={!picked.includes(row.id) && picked.length >= MAX_COMPARE}
+                    onChange={() => setPicked((ids) => toggleId(ids, row.id))}
+                  />
+                  <span aria-hidden="true">Compare</span>
+                </label>
                 <span className="rowtext">
                   <Link href={`/explore/${row.id}`}>{row.name}</Link>
+                  {row.illustrative && sort !== "topic" ? (
+                    <>
+                      {" "}
+                      <span className="tierbadge illustrativechip" title="An illustrative, unfitted reconstruction: read its figure as a sketch, not a score.">
+                        Illustrative
+                      </span>
+                    </>
+                  ) : null}
                   {chipWorthy(row.status) ? (
                     <>
                       {" "}
@@ -215,7 +225,11 @@ export function ExploreList({
                           <span className="tierbadge" data-tier={row.tier} title={FIGURE_TIERS[row.tier].description}>
                             {FIGURE_TIERS[row.tier].badge}
                           </span>
-                          {row.gapPct != null ? <span className="rowgap">{row.gapPct.toFixed(1)}% gap</span> : null}
+                          {row.gapPct != null ? (
+                            <span className="rowgap" title={row.gapMatched ? "Measured with the calculator run on the published estimate's own years and baseline, not between the two figures on this row." : undefined}>
+                              {row.gapPct.toFixed(1)}% {row.gapMatched ? "on matched terms" : "gap"}
+                            </span>
+                          ) : null}
                         </span>
                       ) : null}
                       <span className="fig published">
