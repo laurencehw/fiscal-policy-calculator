@@ -73,8 +73,9 @@ def test_metric_one_derived_is_nearer_on_the_published_targets():
     reported = _mean_abs_error(CORPORATE_MODE_REPORTED)
     derived = _mean_abs_error(CORPORATE_MODE_DERIVED)
     assert derived < reported
-    assert reported == pytest.approx(62.75, abs=0.05)
-    assert derived == pytest.approx(40.43, abs=0.05)
+    # 62.75 / 40.43 until the 15% preset became rate-only (2026-12-12).
+    assert reported == pytest.approx(48.18, abs=0.05)
+    assert derived == pytest.approx(26.13, abs=0.05)
 
 
 def test_metric_one_wins_on_the_mean_and_on_two_of_three_rows():

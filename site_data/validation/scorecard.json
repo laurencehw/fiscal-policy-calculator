@@ -21,7 +21,7 @@
     },
     "reconstruction": {
       "n": 39,
-      "mean_abs_percent_difference": 37.70187387407976,
+      "mean_abs_percent_difference": 36.60174815140384,
       "median_abs_percent_difference": 28.397925218701808,
       "within_15pct": 12
     },
@@ -77,7 +77,7 @@
     },
     "Corporate": {
       "n": 3,
-      "mean_abs_percent_difference": 40.434256868286205,
+      "mean_abs_percent_difference": 26.13262247349924,
       "within_15pct": 1,
       "ratings": {
         "Poor": 2,
@@ -427,18 +427,18 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2024-07",
       "benchmark_url": "https://taxfoundation.org/blog/trump-corporate-tax-cut/",
-      "model_10yr_billions": 1217.351650918184,
-      "difference_billions": 544.251650918184,
-      "percent_difference": 80.85747302305512,
-      "abs_percent_difference": 80.85747302305512,
+      "model_10yr_billions": 928.5587475842509,
+      "difference_billions": 255.4587475842509,
+      "percent_difference": 37.95256983869423,
+      "abs_percent_difference": 37.95256983869423,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
         "The target is a published range rather than a point: PWBM's +$595B and Tax Foundation's +$673.1B for 21% to 15% across all corporations, both FY2025-2034 conventional, with Tax Foundation's carried as the anchor. Until 2026-09-05 the target was this model's own +$1,920B.",
         "Poor, and reclassified rather than retuned: the corporate module's behavioral offset returned an absolute value, so this rate cut booked 12.5% of its static effect as extra deficit rather than as an offset, and the fitted annual was compensating for that. The sign was corrected 2026-09-05 and the row moved 0.1% -> 22.3%; no constant was moved to close it.",
         "The target is no longer this model's own output. The 2026-09-05 provenance pass superseded +$1,920B - provenance model_estimate, 'no official score' by the scenario's own admission - with the PUBLISHED RANGE [+$595.0B, +$673.1B]: PWBM's 'Lower the corporate income tax rate to 15%' (Table 1, 26 August 2024) and Tax Foundation's Table 2 conventional estimate (17 July 2024), the two conventional scores of the same reform on this repository's own FY2025-2034 window, printed side by side in CRFB's 6 September 2024 post. The anchor is Tax Foundation's, because theirs is a standalone analysis of this one reform where PWBM's is a stacked row inside a whole-campaign package. No constant was retuned to the new figure, so the row moved 22.3% -> 121.6% against a published document instead of 22.3% against the model's own answer.",
-        "SCOPE, and it is a third of the residual: neither published figure includes bonus depreciation, which this scenario extends. PWBM prints the business provisions separately at -$623B. The module's bonus-depreciation leg is +$294.15B of its +$1,491.8B, so the rate leg alone reads +$1,197.6B - +77.9% against the anchor rather than +121.6%. Not adjusted away: summing two rows of PWBM's table would be constructing a target rather than reading one.",
-        "DIRECTION, and it is the rest: Tax Foundation's Options 2.0 is the only document pricing both directions in one edition and one model, and a point of CUT costs 29% more than a point of increase yields ($163.2B against $126.6B). `corporate.py` prices both at the same per-point rate, which is why this row misses further than `biden_corporate_28` does. See `planning/memos/CORPORATE_PER_POINT_YIELD.md` sections 4b and 5b."
+        "SCOPE now matches: until 2026-12-12 this scenario also extended 100% bonus depreciation, which neither published figure includes and which P.L. 119-21 had already made permanent. Dropping it took the row 80.9% -> 38.0% (planning/lanes/REVIEW_corporate_15_bonus_depreciation.md). That is a scope correction, not an accuracy gain.",
+        "DIRECTION: Tax Foundation's Options 2.0 is the only document pricing both directions in one edition and one model, and a point of CUT costs 29% more than a point of increase yields ($163.2B against $126.6B). `corporate.py` prices both at the same per-point rate, which is why this row misses further than `biden_corporate_28` does. See `planning/memos/CORPORATE_PER_POINT_YIELD.md` sections 4b and 5b."
       ],
       "notes": "Trump 2024 proposal to lower the corporate rate to 15%, scored against the published range [+$595.0B, +$673.1B] (PWBM Table 1; Tax Foundation Table 2, the carried anchor), both FY2025-2034 conventional. The scenario also extends bonus depreciation, which neither published figure includes.",
       "provenance": "line_item_differs",
@@ -452,10 +452,10 @@
       "published_range_low_billions": 595.0,
       "published_range_high_billions": 673.1,
       "within_published_range": false,
-      "distance_to_published_range_billions": 544.251650918184,
+      "distance_to_published_range_billions": 255.4587475842509,
       "benchmark_table": "Table 2, 'Revenue Effects of Reducing the Corporate Rate to 15 Percent (Billions)' — Conventional revenue effect, 2025-2034 (Table 2 (the post's only revenue table))",
       "official_10yr_billions_line_item": 595.0,
-      "sourcing_note": "Until 2026-09-05 this row's target was +$1,920B, provenance `model_estimate` — this repository's own output, by the scenario's own admission. The ledger (`target_revisions.trump_corporate_15.v1` -> `.v2`) superseded it with the PUBLISHED RANGE [+$595.0B, +$673.1B], the two conventional estimates of 21% -> 15% for all corporations on this repository's own window, printed side by side in CRFB's 6 September 2024 post. The carried anchor is Tax Foundation's +$673.1B (this row's `table`), chosen because it is a standalone analysis of this one reform where PWBM's is a stacked row inside a whole-campaign package; the figure transcribed here is PWBM's +$595.0B, the range's other bound, so the spread stays visible. The module's constant was NOT retuned to the new figure and the row stays `calibrated_to_target=False`, where PR #119 put it.",
+      "sourcing_note": "Scope now matches: until 2026-12-12 `create_republican_corporate_cut` also extended 100% bonus depreciation, which neither published estimate includes and which P.L. 119-21 had already made permanent, so the row carried a `scope_differs`. The factory is rate-only since the 12 Dec 2026 outside review (planning/lanes/REVIEW_corporate_15_bonus_depreciation.md); the remaining gap is a figure gap, not a scope one. Until 2026-09-05 this row's target was +$1,920B, provenance `model_estimate` — this repository's own output, by the scenario's own admission. The ledger (`target_revisions.trump_corporate_15.v1` -> `.v2`) superseded it with the PUBLISHED RANGE [+$595.0B, +$673.1B], the two conventional estimates of 21% -> 15% for all corporations on this repository's own window, printed side by side in CRFB's 6 September 2024 post. The carried anchor is Tax Foundation's +$673.1B (this row's `table`), chosen because it is a standalone analysis of this one reform where PWBM's is a stacked row inside a whole-campaign package; the figure transcribed here is PWBM's +$595.0B, the range's other bound, so the spread stays visible. The module's constant was NOT retuned to the new figure and the row stays `calibrated_to_target=False`, where PR #119 put it.",
       "budget_window": "FY2025-2034",
       "transcribed": true,
       "evidence_type": "specialized_benchmark_comparison",
@@ -4245,13 +4245,13 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 80.85747302305512,
+        "abs_percent_difference": 37.95256983869423,
         "known_limitations": [
           "The target is a published range rather than a point: PWBM's +$595B and Tax Foundation's +$673.1B for 21% to 15% across all corporations, both FY2025-2034 conventional, with Tax Foundation's carried as the anchor. Until 2026-09-05 the target was this model's own +$1,920B.",
           "Poor, and reclassified rather than retuned: the corporate module's behavioral offset returned an absolute value, so this rate cut booked 12.5% of its static effect as extra deficit rather than as an offset, and the fitted annual was compensating for that. The sign was corrected 2026-09-05 and the row moved 0.1% -> 22.3%; no constant was moved to close it.",
           "The target is no longer this model's own output. The 2026-09-05 provenance pass superseded +$1,920B - provenance model_estimate, 'no official score' by the scenario's own admission - with the PUBLISHED RANGE [+$595.0B, +$673.1B]: PWBM's 'Lower the corporate income tax rate to 15%' (Table 1, 26 August 2024) and Tax Foundation's Table 2 conventional estimate (17 July 2024), the two conventional scores of the same reform on this repository's own FY2025-2034 window, printed side by side in CRFB's 6 September 2024 post. The anchor is Tax Foundation's, because theirs is a standalone analysis of this one reform where PWBM's is a stacked row inside a whole-campaign package. No constant was retuned to the new figure, so the row moved 22.3% -> 121.6% against a published document instead of 22.3% against the model's own answer.",
-          "SCOPE, and it is a third of the residual: neither published figure includes bonus depreciation, which this scenario extends. PWBM prints the business provisions separately at -$623B. The module's bonus-depreciation leg is +$294.15B of its +$1,491.8B, so the rate leg alone reads +$1,197.6B - +77.9% against the anchor rather than +121.6%. Not adjusted away: summing two rows of PWBM's table would be constructing a target rather than reading one.",
-          "DIRECTION, and it is the rest: Tax Foundation's Options 2.0 is the only document pricing both directions in one edition and one model, and a point of CUT costs 29% more than a point of increase yields ($163.2B against $126.6B). `corporate.py` prices both at the same per-point rate, which is why this row misses further than `biden_corporate_28` does. See `planning/memos/CORPORATE_PER_POINT_YIELD.md` sections 4b and 5b."
+          "SCOPE now matches: until 2026-12-12 this scenario also extended 100% bonus depreciation, which neither published figure includes and which P.L. 119-21 had already made permanent. Dropping it took the row 80.9% -> 38.0% (planning/lanes/REVIEW_corporate_15_bonus_depreciation.md). That is a scope correction, not an accuracy gain.",
+          "DIRECTION: Tax Foundation's Options 2.0 is the only document pricing both directions in one edition and one model, and a point of CUT costs 29% more than a point of increase yields ($163.2B against $126.6B). `corporate.py` prices both at the same per-point rate, which is why this row misses further than `biden_corporate_28` does. See `planning/memos/CORPORATE_PER_POINT_YIELD.md` sections 4b and 5b."
         ],
         "holdout_status": "calibration_reference"
       }

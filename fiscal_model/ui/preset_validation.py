@@ -229,8 +229,8 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
         "runner_shape",
         "app vs row on the FY2026-2035 vs FY2025-2034 windows: the same "
         "mechanism as corporate-28pct. Opposite sign because this is a rate "
-        "cut. The credit-factor lane scaled the rate leg; bonus depreciation "
-        "is unmoved.",
+        "cut. The credit-factor lane scaled the rate leg; since 2026-12-12 the "
+        "preset is rate-only.",
     ),
     "ss-donut-250k": (
         "runner_shape",

@@ -75,8 +75,14 @@ test("every preset with a matched run produces steps that reconcile", () => {
 test("a matched run that lands on the page figure adds no step, and mixed causes keep every source", () => {
   const aca = forPreset("aca-ptc-repeal")!;
   assert.equal(aca.steps.length, 2);
-  const corp = forPreset("corporate-15pct")!;
-  assert.equal(corp.kind, "Related estimate");
-  const last = corp.steps[corp.steps.length - 1];
+  // GILTI reform: a simplified base (modeling) and a wider published scope (values).
+  const gilti = forPreset("gilti-reform")!;
+  assert.equal(gilti.kind, "Related estimate");
+  const last = gilti.steps[gilti.steps.length - 1];
   assert.ok(last.sources.includes("modeling") && last.sources.includes("values"), last.sources.join());
+  // The 15% corporate preset is rate-only since review task 03, so its scope now
+  // matches both published estimates and the comparison is a check again.
+  const corp = forPreset("corporate-15pct")!;
+  assert.equal(corp.kind, "Comparison");
+  assert.deepEqual(corp.steps[corp.steps.length - 1].sources, ["modeling"]);
 });

@@ -801,11 +801,13 @@ PRESET_POLICIES = {
         # "~$1.9T" was this model's own output quoted back at the user, and the
         # 2026-09-05 provenance lane retired it as a validation target: the
         # published conventional estimates of the rate change are PWBM's $595B
-        # and Tax Foundation's $673B over FY2025-2034. This preset also extends
-        # bonus depreciation, which neither figure includes.
+        # and Tax Foundation's $673B over FY2025-2034. Since 2026-12-12 the
+        # preset is rate-only: P.L. 119-21 already made 100% expensing
+        # permanent, so there is no bonus depreciation left to extend.
         "description": (
-            "Lower corporate rate from 21% to 15%, with bonus depreciation "
-            "extended. Published estimates of the rate change alone run from "
+            "Lower corporate rate from 21% to 15%. Full expensing is already "
+            "permanent under P.L. 119-21, so this is the rate cut alone. "
+            "Published estimates of the rate change alone run from "
             "\\$595B (Penn Wharton Budget Model) to \\$673B (Tax Foundation) over ten years."
         ),
         "is_tcja": False,

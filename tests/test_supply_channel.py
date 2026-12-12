@@ -106,7 +106,9 @@ def test_only_a_corporate_rate_change_gets_a_supply_path(baseline):
 #: Section 3 predictions: (conventional, feedback, dynamic total), $B.
 PREDICTED = {
     "Biden Corporate 28%": (-968.8, -248.8, -923.7),
-    "Trump Corporate 15%": (1230.2, 235.5, 1251.3),
+    # Rate-only since 2026-12-12 (bonus depreciation is already law under
+    # P.L. 119-21): was (1230.2, 235.5, 1251.3) with the extension bundled.
+    "Trump Corporate 15%": (941.7, 215.2, 924.4),
 }
 
 

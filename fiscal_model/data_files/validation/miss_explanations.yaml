@@ -642,14 +642,9 @@ entries:
     # Open note when the owner approved this as drafted: Confirm whether to place the rate-cut versus rate-increase asymmetry under Tax base measured differently or Different behavioral response.
     needs: null
     causes:
-      - code: scope_mismatch
-        summary: "Neither Tax Foundation's +$673.1 billion nor PWBM's +$595 billion score includes bonus depreciation, while this calculator extends bonus depreciation alongside cutting the corporate rate to 15 percent."
-        share_note: "Extending bonus depreciation accounts for about a third of the gap. PWBM prints business provisions separately at -$623 billion."
-        drawn_from:
-          - scope_differs
-          - known_limitations
-          - notes
-          - target_note
+      # 2026-12-12: the scope_mismatch cause (bonus depreciation) was removed
+      # when the preset became rate-only; see
+      # planning/lanes/REVIEW_corporate_15_bonus_depreciation.md.
       - code: base_definition_gap
         summary: "This calculator prices a corporate rate cut and a rate increase at the same per-point rate and applies a higher implied marginal base than published estimators."
         share_note: "In Tax Foundation's Options 2.0, a point of rate cut costs 29 percent more than a point of increase yields ($163.2 billion versus $126.6 billion)."

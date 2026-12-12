@@ -2376,16 +2376,15 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         page="Table 2 (the post's only revenue table)",
         window="FY2025-2034",
         published_10yr_billions=595.0,
-        scope_differs=(
-            "Neither published estimate includes bonus depreciation, and "
-            "`create_republican_corporate_cut` sets "
-            "`extend_bonus_depreciation=True` — PWBM prints the business "
-            "provisions separately at -$623B. Measured on this branch the "
-            "module's bonus-depreciation leg is +$294.15B of its +$1,491.8B, "
-            "so the rate leg alone reads +$1,197.6B / +77.9% against the "
-            "anchor rather than +121.6%."
-        ),
         note=(
+            "Scope now matches: until 2026-12-12 "
+            "`create_republican_corporate_cut` also extended 100% bonus "
+            "depreciation, which neither published estimate includes and "
+            "which P.L. 119-21 had already made permanent, so the row carried "
+            "a `scope_differs`. The factory is rate-only since the 12 Dec 2026 "
+            "outside review (planning/lanes/"
+            "REVIEW_corporate_15_bonus_depreciation.md); the remaining gap is "
+            "a figure gap, not a scope one. "
             "Until 2026-09-05 this row's target was +$1,920B, provenance "
             "`model_estimate` — this repository's own output, by the "
             "scenario's own admission. The ledger "

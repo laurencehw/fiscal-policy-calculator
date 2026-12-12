@@ -380,15 +380,13 @@ CORPORATE_VALIDATION_SCENARIOS = {
             "retuned to the new figure, so the row moved 22.3% -> 121.6% "
             "against a published document instead of 22.3% against the "
             "model's own answer.",
-            "SCOPE, and it is a third of the residual: neither published "
-            "figure includes bonus depreciation, which this scenario extends. "
-            "PWBM prints the business provisions separately at -$623B. The "
-            "module's bonus-depreciation leg is +$294.15B of its +$1,491.8B, "
-            "so the rate leg alone reads +$1,197.6B - +77.9% against the "
-            "anchor rather than +121.6%. Not adjusted away: summing two rows "
-            "of PWBM's table would be constructing a target rather than "
-            "reading one.",
-            "DIRECTION, and it is the rest: Tax Foundation's Options 2.0 is "
+            "SCOPE now matches: until 2026-12-12 this scenario also extended "
+            "100% bonus depreciation, which neither published figure "
+            "includes and which P.L. 119-21 had already made permanent. "
+            "Dropping it took the row 80.9% -> 38.0% (planning/lanes/"
+            "REVIEW_corporate_15_bonus_depreciation.md). That is a scope "
+            "correction, not an accuracy gain.",
+            "DIRECTION: Tax Foundation's Options 2.0 is "
             "the only document pricing both directions in one edition and one "
             "model, and a point of CUT costs 29% more than a point of "
             "increase yields ($163.2B against $126.6B). `corporate.py` prices "
