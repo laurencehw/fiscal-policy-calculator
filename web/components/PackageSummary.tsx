@@ -1,85 +1,82 @@
 "use client";
-// Build's summary panel: the package's policies on one scale, the total with the
-// sentence that says what it leaves out, and the philosophy's target. Sticky
-// beside the list on a wide screen; a bottom sheet on a phone, where the total
-// and the remaining gap stay in view and the policy list opens on demand.
+// Build's summary panel, drawn entirely from the selected estimate (outside
+// review, 12 Dec 2026, task 02): the headline, its eyebrow, the bars, the target
+// and the scale check all read one record, so nothing on the panel can quietly
+// switch to the other method's total. The other total sits below, named as such,
+// and the reader can switch to it on purpose. Sticky beside the list on a wide
+// screen; a bottom sheet on a phone, where the total, its direction and any
+// opposite-sign warning stay in view and the policy list opens on demand.
 import { forwardRef, useState } from "react";
 import { EstimateTag } from "@/components/EstimateTag";
 import { ScaleCheck } from "@/components/budget/ScaleCheck";
 import { buildPackageBudgetLink } from "@/lib/budgetLink";
-import { money, shortLabel } from "@/lib/format";
+import { money } from "@/lib/format";
 import type { EstimateIdentity } from "@/lib/identity";
-import { contributions, towardTarget } from "@/lib/package";
+import { towardTarget } from "@/lib/package";
+import { basisEyebrow, basisName, directionSentence, estimateNotes, type Basis, type PackageEstimate } from "@/lib/packageEstimate";
 import type { ScaleCheckReference } from "@/lib/scaleCheck";
-import type { BuildRow } from "@/lib/types";
 
 export type SummaryTarget = { name: string; gapBillions: number; pctGdp: number };
 
-/** The calculator's one-window total beside the sum (bet 4). Rendered only when given. */
-export type SecondTotal = { label: string; value: number; notes: string[]; identity?: EstimateIdentity };
-
-/**
- * Which total leads. The calculator's own total, on one window and one baseline
- * with the measured overlap applied, leads when it scores every ticked policy.
- * When it leaves one out, the published list-price sum leads, since it is the
- * only figure that covers the whole package (outside review, 23 Nov 2026).
- */
-export function calculatorLeads(secondTotal: SecondTotal | null | undefined, covers: boolean): boolean {
-  return Boolean(secondTotal) && covers;
-}
-
 type Props = {
-  rows: BuildRow[];
-  selected: string[];
-  sum: number;
+  estimate: PackageEstimate;
+  /** The tag for the list-price sum, shown beside it whichever total leads. */
   packageIdentity: EstimateIdentity;
+  /** The tag for the calculator total. */
+  calculatorIdentity?: EstimateIdentity | null;
+  onBasis: (basis: Basis) => void;
+  /** Said once when an old link would have led with the other total. */
+  migration?: string | null;
   target: SummaryTarget | null;
   notice: string | null;
   canUndo: boolean;
   onUndo: () => void;
   onClear: () => void;
-  secondTotal?: SecondTotal | null;
-  /** True when the calculator scores every ticked policy, so its total leads. */
-  calculatorCovers?: boolean;
   /** How the ticked policies interact, one sentence per finding; empty under two policies. */
   interactions?: string[];
-  /** Small reference-year budget benchmarks for the inline scale check. */
+  /** Which tiers the calculator's scored rows sit in. */
+  tierLine?: string | null;
   scaleCheckRef?: ScaleCheckReference | null;
   /** Build ids that have a calculator conventional year-by-year path for /budget overlays. */
   budgetOverlayIds?: string[];
-  /** One sentence per archived row the current-law resolver changed (review task 01). */
-  lawNotes?: string[];
-  /** True when a ticked row has no current-law score, so the total is a subtotal. */
-  subtotal?: boolean;
 };
+
+const signClass = (v: number) => (v > 0 ? "adds" : v < 0 ? "reduces" : "");
 
 export const PackageSummary = forwardRef<HTMLParagraphElement, Props>(function PackageSummary(
   {
-    rows,
-    selected,
-    sum,
+    estimate: e,
     packageIdentity,
+    calculatorIdentity = null,
+    onBasis,
+    migration = null,
     target,
     notice,
     canUndo,
     onUndo,
     onClear,
-    secondTotal,
-    calculatorCovers = false,
     interactions = [],
+    tierLine = null,
     scaleCheckRef = null,
     budgetOverlayIds = [],
-    lawNotes = [],
-    subtotal = false,
   },
   noticeRef,
 ) {
   const [open, setOpen] = useState(false);
-  const { rows: list, scale } = contributions(rows, selected);
-  const progress = target ? towardTarget(sum, target.gapBillions) : null;
-  const leads = calculatorLeads(secondTotal, calculatorCovers);
-  const headlineTotal = leads && secondTotal ? secondTotal.value : sum;
-  const budgetLink = selected.length > 0 ? buildPackageBudgetLink(selected, budgetOverlayIds) : null;
+  const items = [
+    ...e.components.map((c) => ({ key: c.id, label: c.label, amount: c.amount })),
+    ...e.interactions.map((o) => ({ key: `${o.a}+${o.b}`, label: "Measured overlap", amount: o.billions })),
+  ];
+  const scale = Math.max(1, ...items.map((r) => Math.abs(r.amount)));
+  const progress = target ? towardTarget(e.value, target.gapBillions) : null;
+  const budgetLink = e.counted.length > 0 ? buildPackageBudgetLink(e.counted, budgetOverlayIds) : null;
+  const notes = estimateNotes(e);
+  // The opposite-sign sentence is the one a reader must not miss: it stays outside the collapsed notes.
+  const warning = e.oppositeSign ? notes[notes.length - 1] : null;
+  const rest = warning ? notes.slice(0, -1) : notes;
+  const leadTag = e.basis === "calculator" ? calculatorIdentity : packageIdentity;
+  const otherTag = e.basis === "calculator" ? packageIdentity : calculatorIdentity;
+  const hasAny = e.selected.length > 0;
   return (
     <aside className={`buildtotal summary${open ? " open" : ""}`} aria-label="Your package" id="your-package" tabIndex={-1}>
       <div className="summarynotice" aria-live="polite">
@@ -96,75 +93,56 @@ export const PackageSummary = forwardRef<HTMLParagraphElement, Props>(function P
       </div>
 
       <div className="summarytotal">
-        {leads && secondTotal ? (
-          <>
-            <span className="eyebrow">
-              Your package{subtotal ? " (subtotal)" : ""}, {secondTotal.label.replace(/^Calculator total/, "calculator total")}
-            </span>
-            <p className={`fig big ${secondTotal.value > 0 ? "adds" : secondTotal.value < 0 ? "reduces" : ""}`}>
-              {money(secondTotal.value)}
-            </p>
-            {secondTotal.identity ? <EstimateTag identity={secondTotal.identity} /> : null}
-            {secondTotal.notes.map((n) => (
-              <p className="note summarynote" key={n}>
-                {n}
-              </p>
-            ))}
-            <div className="secondtotal">
-              <p>
-                <span className="eyebrow">Sum of published list prices</span>{" "}
-                <span className={`fig ${sum > 0 ? "adds" : sum < 0 ? "reduces" : ""}`}>{money(sum)}</span>
-              </p>
-              <EstimateTag identity={packageIdentity} />
-            </div>
-          </>
-        ) : (
-          <>
-        <span className="eyebrow">Your package{subtotal ? " (subtotal)" : ""}</span>
-        <p className={`fig big ${sum > 0 ? "adds" : sum < 0 ? "reduces" : ""}`}>{money(sum)}</p>
-        <EstimateTag identity={packageIdentity} />
-        {secondTotal ? (
+        <span className="eyebrow">Your package · {hasAny ? basisEyebrow(e) : "nothing ticked"}</span>
+        <p className={`fig big ${signClass(e.value)}`} aria-describedby="package-direction">
+          {money(e.value)}
+        </p>
+        <p className="sentence packagedirection" id="package-direction">
+          {hasAny ? `${directionSentence(e.value)}${e.subtotal ? " (subtotal)" : ""}.` : "Tick policies to add their ten-year figures."}
+        </p>
+        {leadTag && hasAny ? <EstimateTag identity={leadTag} /> : null}
+        {warning ? <p className="note exclusion packagewarning">{warning}</p> : null}
+        {migration ? <p className="note packagemigration">{migration}</p> : null}
+        {rest.map((n) => (
+          <p className="note summarynote" key={n}>
+            {n}
+          </p>
+        ))}
+        {tierLine && e.basis === "calculator" ? <p className="note summarynote">{tierLine}</p> : null}
+        {e.other ? (
           <div className="secondtotal">
             <p>
-              <span className="eyebrow">{secondTotal.label}</span>{" "}
-              <span className={`fig ${secondTotal.value > 0 ? "adds" : secondTotal.value < 0 ? "reduces" : ""}`}>
-                {money(secondTotal.value)}
-              </span>
+              <span className="eyebrow">{basisName({ ...e, ...e.other, subtotal: false })}</span>{" "}
+              <span className={`fig ${signClass(e.other.value)}`}>{money(e.other.value)}</span>
             </p>
-            {secondTotal.identity ? <EstimateTag identity={secondTotal.identity} /> : null}
-            {secondTotal.notes.map((n) => (
-              <p className="note summarynote" key={n}>
-                {n}
-              </p>
-            ))}
+            {otherTag ? <EstimateTag identity={otherTag} /> : null}
+            <button type="button" className="linkish basisswitch" onClick={() => onBasis(e.other!.basis)}>
+              Lead with {e.other.basis === "calculator" ? "the calculator's total" : "the list prices"} instead
+            </button>
           </div>
         ) : null}
-          </>
-        )}
-        {selected.length > 0 ? (
+        {hasAny ? (
           <>
-            <ScaleCheck
-              tenYearBillions={headlineTotal}
-              reference={scaleCheckRef}
-              target={null}
-              compact
-              showLink={false}
-            />
+            <ScaleCheck tenYearBillions={e.value} reference={scaleCheckRef} target={null} compact showLink={false} />
             {budgetLink ? (
               <div className="summary-budget">
                 <a className="scale-check-link" href={budgetLink.href}>
                   See it in the budget
                 </a>
+                {e.basis === "list" ? (
+                  <p className="summary-budget-note">The budget draws the calculator&apos;s year-by-year scores, not these list prices.</p>
+                ) : null}
+                {e.interactions.length ? (
+                  <p className="summary-budget-note">
+                    The budget adds standalone paths, so it leaves out the measured overlap of{" "}
+                    {money(e.interactions.reduce((s, o) => s + o.billions, 0))}.
+                  </p>
+                ) : null}
                 {budgetLink.note ? <p className="summary-budget-note">{budgetLink.note}</p> : null}
               </div>
             ) : null}
           </>
         ) : null}
-        {lawNotes.map((n) => (
-          <p className="note exclusion lawnote" key={n}>
-            {n}
-          </p>
-        ))}
         {interactions.map((n) => (
           <p className="note exclusion summarynote" key={n}>
             {n}
@@ -175,15 +153,14 @@ export const PackageSummary = forwardRef<HTMLParagraphElement, Props>(function P
       {target && progress ? (
         <p className="note summarytarget">
           {target.name} target (a deficit of {target.pctGdp.toFixed(1)}% of GDP) needs{" "}
-          {money(target.gapBillions).replace("+", "")}
-          {leads ? ", measured on the published list prices" : ""}.{" "}
+          {money(target.gapBillions).replace("+", "")}, measured on the {e.basis === "calculator" ? "calculator's total" : "list prices"}.{" "}
           {progress.remaining > 0
             ? `${money(progress.remaining).replace("+", "")} left to find (${Math.round(progress.share * 100)}% of the way).`
             : `This package reaches it (${Math.round(progress.share * 100)}% of the way).`}
         </p>
       ) : null}
 
-      {selected.length || lawNotes.length ? (
+      {hasAny ? (
         <>
           <button
             type="button"
@@ -192,24 +169,28 @@ export const PackageSummary = forwardRef<HTMLParagraphElement, Props>(function P
             aria-controls="summary-list"
             onClick={() => setOpen((v) => !v)}
           >
-            {open ? "Hide" : "Show"}{" "}
-            {selected.length ? `${selected.length} ${selected.length === 1 ? "policy" : "policies"}` : "notes"}
-            {selected.length && (secondTotal || interactions.length || lawNotes.length) ? " and notes" : ""}
+            {open ? "Hide" : "Show"} {items.length ? `${e.components.length} ${e.components.length === 1 ? "figure" : "figures"} and notes` : "notes"}
           </button>
           <ul className="summarylist" id="summary-list">
-            {list.map((r) => (
-              <li key={r.build_id}>
-                <span className="summaryname">{shortLabel(r.label)}</span>
-                <span className={`fig ${r.score > 0 ? "adds" : "reduces"}`}>{money(r.score)}</span>
+            {items.map((r) => (
+              <li key={r.key}>
+                <span className="summaryname">{r.label}</span>
+                <span className={`fig ${signClass(r.amount)}`}>{money(r.amount)}</span>
                 <span className="summarybar" aria-hidden="true">
                   <span
-                    className={r.score > 0 ? "adds" : "reduces"}
+                    className={r.amount > 0 ? "adds" : "reduces"}
                     style={{
-                      width: `${(Math.abs(r.score) / scale) * 50}%`,
-                      [r.score > 0 ? "left" : "right"]: "50%",
+                      width: `${(Math.abs(r.amount) / scale) * 50}%`,
+                      [r.amount > 0 ? "left" : "right"]: "50%",
                     }}
                   />
                 </span>
+              </li>
+            ))}
+            {e.excluded.map((x) => (
+              <li key={`x-${x.id}`} className="summaryexcluded">
+                <span className="summaryname">{x.label}</span>
+                <span className="fig">not scored</span>
               </li>
             ))}
           </ul>
@@ -217,9 +198,7 @@ export const PackageSummary = forwardRef<HTMLParagraphElement, Props>(function P
             Clear
           </button>
         </>
-      ) : (
-        <p className="note">Tick policies to add their ten-year figures.</p>
-      )}
+      ) : null}
     </aside>
   );
 });
