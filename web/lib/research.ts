@@ -124,6 +124,36 @@ export type Snapshot = {
   validation: Record<string, unknown> | null;
   parameters?: Parameter[];
   errata?: ErrataEntry[];
+  /** Build's measured interactions (since 12 Dec 2026). Older snapshots lack it. */
+  package_joint?: { measurable: string[]; pairs: SnapshotJointPair[] };
+};
+
+export type SnapshotJointPair = {
+  a: string;
+  b: string;
+  kind: "interacting" | "structurally_additive" | "no_overlap" | "unmodelled";
+  share: number | null;
+  reference: string | null;
+};
+
+/**
+ * One Build row as a snapshot records it. The package-rule and current-law fields
+ * arrived on 12 Dec 2026 (outside review, task 07); older snapshots lack them.
+ */
+export type SnapshotBuildRow = {
+  build_id: string;
+  label: string;
+  area: string;
+  list_price_billions: number | null;
+  source: string | null;
+  source_date: string | null;
+  is_published_score: boolean | null;
+  illustrative: boolean | null;
+  law_status: string | null;
+  exclusive_groups?: string[];
+  subsumes?: string[];
+  pre_2025_law?: boolean;
+  current_law?: { kind: "already_law" | "same_as" | "not_computed"; same_as: string | null; reason: string | null } | null;
 };
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;

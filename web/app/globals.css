@@ -1190,3 +1190,16 @@ table.sheet.debt-holders-table th:first-child { white-space: normal; min-width: 
   .whytable tbody th { grid-column: 1 / -1; }
 }
 .explorelist .comparebox { display: inline-flex; flex-direction: column; align-items: center; gap: 0; flex: none; font-family: var(--label); font-size: 11px; letter-spacing: 0.04em; font-variant-caps: all-small-caps; color: var(--muted); cursor: pointer; }
+
+/* Build: a package as cited beside the latest figures (review task 07). */
+.replay { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 24px; margin-top: 16px; }
+.replay > .replaycol { margin: 0; }
+.replaycol { border-top: 2px solid var(--ink); padding-top: 8px; display: grid; gap: 6px; align-content: start; min-width: 0; }
+.replaycol h2 { margin: 0; }
+.replaycol .v { font-family: var(--data); font-size: 28px; }
+.replaycol .v.adds { color: var(--s2); }
+.replaycol .v.reduces { color: var(--s1); }
+.replayrows, .replaynotes { margin: 0; padding-left: 18px; font-size: 15px; }
+.replaynotes { color: var(--muted); }
+.replaynotes .replaycaveat { color: var(--ink); }
+.replaybrief p { max-width: 44rem; }

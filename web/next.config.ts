@@ -50,7 +50,8 @@ const config: NextConfig = {
   // cached on first request, while the address bar keeps the original URL.
   // beforeFiles, because "/" and "/compare" are themselves pages. The third
   // rewrite sends "/explore/<id>?v=<ref>" to "/explore/<id>/at/<ref>" so an old
-  // share link replays the frozen snapshot instead of today's figures. Links
+  // share link replays the frozen snapshot instead of today's figures, and the
+  // fourth does the same for "/build?v=<ref>" (app/build/at/[v]). Links
   // whose v names the latest snapshot or no snapshot render today's preset body
   // unchanged.
   async rewrites() {
@@ -70,6 +71,12 @@ const config: NextConfig = {
           source: "/explore/:id",
           has: [{ type: "query", key: "v", value: "(?<v>\\d{4}-\\d{2}-\\d{2}(?:-[0-9a-f]{12})?)" }],
           destination: "/explore/:id/at/:v",
+        },
+        {
+          // An old Build link reopens the package as cited (review task 07).
+          source: "/build",
+          has: [{ type: "query", key: "v", value: "(?<v>\\d{4}-\\d{2}-\\d{2}(?:-[0-9a-f]{12})?)" }],
+          destination: "/build/at/:v",
         },
       ],
       afterFiles: [],

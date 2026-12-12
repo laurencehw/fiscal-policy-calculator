@@ -15,6 +15,7 @@ import { useFlash } from "@/components/ChartActions";
 import { pngText } from "@/lib/chartpng";
 import { identityLine } from "@/lib/identity";
 import { packageCsv, packageSvg } from "@/lib/packageExport";
+import { packageBrief } from "@/lib/packageBrief";
 import { basisName, estimateNotes, oldConventionDiffers, packageEstimate, parseBasis, type Basis, type PackageEstimate } from "@/lib/packageEstimate";
 import { calculatorTotal, interactionNotes, tierSentence, type PackageJoint } from "@/lib/packageJoint";
 import { copyText, renderPng, saveBlob } from "@/lib/pngdraw";
@@ -377,6 +378,7 @@ function PackageExports({
 }) {
   const [pngNote, flashPng] = useFlash(4000);
   const [linkNote, flashLink] = useFlash();
+  const [briefNote, flashBrief] = useFlash();
   const selected = estimate.selected;
   // The link reopens the package as ticked, on the same basis.
   const path = `/build?policies=${selected.join(",")}&basis=${estimate.basis}`;
@@ -387,6 +389,8 @@ function PackageExports({
   const cite = citation({ title, identity, path, scoresDate, site });
   const stem = `package-${selected.length}-${estimate.basis}`;
   const carried = [...estimateNotes(estimate), ...notes];
+  // A paragraph to paste: signed amount, direction, terms, producer, key caveat, stable link (task 07).
+  const brief = packageBrief(estimate, { link, dated: scoresDate ? longDate(scoresDate) : "today" });
 
   function downloadCsv() {
     const text = packageCsv(rows, estimate, calculator, {
@@ -424,6 +428,8 @@ function PackageExports({
       <p className="note">
         The CSV, the picture, the link and the citation all carry the total this page leads with ({basisName(estimate).charAt(0).toLowerCase() + basisName(estimate).slice(1)}),
         under that name, with the same notes. The CSV also lists the other total, labeled as not the selected one.
+        &ldquo;Copy brief&rdquo; gives a paragraph to paste: the signed total, what it does to the deficit, its years and
+        baseline, who produced it, the key caveat and a link that reopens these exact figures.
       </p>
       <p className="foot">
         <button type="button" onClick={downloadCsv}>
@@ -435,8 +441,11 @@ function PackageExports({
         <button type="button" onClick={() => void copyText(link).then(() => flashLink("Copied"))}>
           {linkNote || "Copy link"}
         </button>
+        <button type="button" onClick={() => void copyText(brief).then(() => flashBrief("Copied"))}>
+          {briefNote || "Copy brief"}
+        </button>
         <span className="sr-only" aria-live="polite">
-          {pngNote || linkNote}
+          {pngNote || linkNote || briefNote}
         </span>
       </p>
       <CiteBlock cite={cite} />
