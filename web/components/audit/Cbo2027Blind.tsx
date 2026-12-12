@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { gapPhrase, headlinePair, surtaxTable } from "@/lib/cbo2027";
+import { gapPhrase, headlinePair, surtaxTable, blindLog } from "@/lib/cbo2027";
 import { money } from "@/lib/format";
 import type { Cbo2027Blind } from "@/lib/types";
 
@@ -40,6 +40,7 @@ export function Cbo2027Section({ blind }: { blind: Cbo2027Blind }) {
   const notes = blind.rows.filter((r) => r.gap_note);
   const before = blind.repeat_designs;
   const after = blind.repeat_designs_corrected;
+  const log = blindLog(blind);
   return (
     <>
       <h2 id="cbo-2027">CBO&apos;s December 2026 release, scored blind</h2>
@@ -169,6 +170,33 @@ export function Cbo2027Section({ blind }: { blind: Cbo2027Blind }) {
       <ul>
         {blind.caveats.map((c) => (
           <li key={c}>{c}</li>
+        ))}
+      </ul>
+
+      <h3 id="cbo-2027-log">Log since the test</h3>
+      <p>
+        Nothing here changes the frozen result: {blind.repeat_designs.mean_abs_error.toFixed(1)}% as entered stays the
+        headline for the {blind.repeat_designs.scored} repeat designs, with{" "}
+        {blind.repeat_designs_corrected.mean_abs_error.toFixed(1)}% after correcting our entry beside it; the{" "}
+        {blind.rows.length} rows include one new design. A row stops counting as blind on the day its gap is studied for a
+        fix, even when no code changes. Its reading stays published above.
+      </p>
+      <h4>Studied, and so no longer blind ({log.studied.reduce((n, g) => n + g.labels.length, 0)} rows)</h4>
+      <ul>
+        {log.studied.map((g) => (
+          <li key={`${g.date}-${g.why}`}>
+            {g.date}: {g.labels.join("; ")}. {g.labels.length > 1 ? g.why.replace(/^Its gap was/, "Their gaps were") : g.why}
+          </li>
+        ))}
+      </ul>
+      <h4>Still blind ({log.stillBlind.length} rows)</h4>
+      <p>{log.stillBlind.join("; ")}.</p>
+      <h4>Open questions</h4>
+      <ul>
+        {log.open.map((q) => (
+          <li key={q.question}>
+            {q.question} <span className="note">Waits on: {q.waitsOn}</span>
+          </li>
         ))}
       </ul>
     </>

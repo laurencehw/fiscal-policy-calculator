@@ -1,7 +1,7 @@
 "use client";
 // A button that copies a prepared paragraph (Build's brief) or a link.
 import { useFlash } from "@/components/ChartActions";
-import { copyText } from "@/lib/pngdraw";
+import { copyText, saveBlob } from "@/lib/pngdraw";
 
 export function CopyButton({ text, label }: { text: string; label: string }) {
   const [note, flash] = useFlash();
@@ -14,5 +14,14 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
         {note}
       </span>
     </>
+  );
+}
+
+/** A button that saves prepared text as a file (the reporter export). */
+export function DownloadText({ text, file, label }: { text: string; file: string; label: string }) {
+  return (
+    <button type="button" onClick={() => saveBlob(new Blob([text], { type: "text/plain;charset=utf-8" }), file)}>
+      {label}
+    </button>
   );
 }

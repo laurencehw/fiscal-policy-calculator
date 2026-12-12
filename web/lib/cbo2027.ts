@@ -24,3 +24,49 @@ export function headlinePair(blind: Cbo2027Blind): { entered: string; corrected:
     corrected: `${blind.repeat_designs_corrected.mean_abs_error.toFixed(1)}%`,
   };
 }
+
+/**
+ * Questions the December test left open, in plain words, each with the evidence it
+ * waits on. Owner-approved follow-ups (lanes BT1, BT5, BT6, 11-12 Dec 2026); none of
+ * them may be tuned to the original misses and reported as blind.
+ */
+export const BLIND_OPEN_QUESTIONS: { question: string; waitsOn: string }[] = [
+  {
+    question: "How strongly do the highest earners respond to a rate rise? The calculator's response at the top looks too small.",
+    waitsOn: "A sourced estimate of that response before the bracket-income base (lane BT5) can become the default.",
+  },
+  {
+    question: "What year is the published level for employer health premiums stated in, and how large is the health-account base?",
+    waitsOn: "A dated published level (JCT tables) and a health-account base before lane BT6's reading can become the default.",
+  },
+  {
+    question: "How much unrealized gain passes at death? The two inputs the calculator could use disagree.",
+    waitsOn: "The 2022 Survey of Consumer Finances extract and NBER working paper w22778, which this project cannot reach yet (lane BT1).",
+  },
+];
+
+export type BlindLog = {
+  /** Rows whose gap has been studied, grouped by the study, each with its date. */
+  studied: { why: string; date: string; labels: string[] }[];
+  /** Rows nobody has studied for a fix yet; they still count as blind. */
+  stillBlind: string[];
+  open: typeof BLIND_OPEN_QUESTIONS;
+};
+
+/** The log under the frozen result: what was studied (and so retired from blind), what still is blind, what is open. */
+export function blindLog(blind: Cbo2027Blind): BlindLog {
+  const groups = new Map<string, { why: string; date: string; labels: string[] }>();
+  const stillBlind: string[] = [];
+  for (const row of blind.rows) {
+    if (!row.retired_from_blind) {
+      stillBlind.push(row.label);
+      continue;
+    }
+    const [date, why] = row.retired_from_blind;
+    const key = `${date}|${why}`;
+    const group = groups.get(key) ?? { why, date, labels: [] };
+    group.labels.push(row.label);
+    groups.set(key, group);
+  }
+  return { studied: [...groups.values()], stillBlind, open: BLIND_OPEN_QUESTIONS };
+}

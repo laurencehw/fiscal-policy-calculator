@@ -45,6 +45,14 @@ export default function ClassroomPage() {
           </p>
         </details>
       </header>
+      <section className="workedcard" aria-labelledby="worked-head">
+        <h2 id="worked-head">A worked comparison</h2>
+        <p>
+          <Link href="/explore/salt-cap-repeal/worked">Repeal the SALT cap: why two careful estimates differ</Link>. Students
+          predict whether a 37% gap between the calculator and Penn Wharton comes from modeling, values or data, then
+          see it shrink to about 1% once both answer the same question.
+        </p>
+      </section>
       <SyllabusMap rows={syllabus} />
       <ul className="presetlist">
         {rows.map((row) => {

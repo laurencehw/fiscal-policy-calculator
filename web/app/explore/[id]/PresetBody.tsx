@@ -7,6 +7,7 @@ import { YearChart } from "@/components/YearChart";
 import { baseline, budgetAnatomy, buildCatalog, manifest, missExplanations, parameters, preset, presets, publishedEstimates, views } from "@/lib/data";
 import { explainDisagreement } from "@/lib/disagreement";
 import { WhyDiffer } from "@/components/WhyDiffer";
+import { workedHref } from "@/lib/workedComparison";
 import { PRESET_NODE_MAP } from "@/lib/anatomy";
 import { extractScaleCheckReference } from "@/lib/scaleCheck";
 import { ScaleCheck } from "@/components/budget/ScaleCheck";
@@ -175,6 +176,12 @@ export async function PresetBody({ id }: { id: string }) {
       </div>
 
       {why && pubScore ? <WhyDiffer d={why} producer={pubScore.source} /> : null}
+      {why && workedHref(id) ? (
+        <p className="note workedlink">
+          <Link href={workedHref(id)!}>Work through this comparison step by step</Link>, with a prediction to make
+          first, a sentence to quote and a brief for reporters.
+        </p>
+      ) : null}
 
       {math.length ? (
         <details className="scoremath" id="math">
