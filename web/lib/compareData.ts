@@ -1,7 +1,7 @@
 // Server-only: the Compare cards for a list of ids, read from the nightly export.
 // The Compare page and the home page's live compare both build from this.
 import type { CompareCard } from "@/components/Compare";
-import { baseline, buildCatalog, missExplanations, preset, presets } from "./data";
+import { baseline, buildCatalog, isIllustrative, missExplanations, preset, presets } from "./data";
 import { benchHref } from "./tiers";
 import { gapKindsLabel } from "./auditPlain";
 import type { CardGap } from "@/components/Compare";
@@ -39,6 +39,7 @@ export function compareCards(ids: string[]): CompareCard[] {
           years,
         },
         status: info?.status ?? null,
+        illustrative: isIllustrative(id),
         calculator: info?.status?.pre_2025_law ? againstPre2025Law(estimateIdentity(c, "model")) : estimateIdentity(c, "model"),
         published,
       },

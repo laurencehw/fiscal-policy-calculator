@@ -3,6 +3,9 @@
 # Only the site owner sets status: approved. Drafts are never exported.
 # The owner approved 36 entries as drafted on 2026-12-07. Six stay drafts:
 # three have no cause on file, and three carry a note that questions the cause itself.
+# 2026-12-12: the owner split "Different window or baseline" into three codes
+# (window_shift, baseline_law, baseline_vintage). The 19 notes that used it were
+# re-coded one at a time; no summary or share note was reworded.
 
 schema_version: 1
 entries:
@@ -96,7 +99,7 @@ entries:
     # Open note when the owner approved this as drafted: The row's notes list both the 2024-vintage wage path projected back to FY2019-2028 and the employee-only incidence assumption without sizing either; confirm their order and cause labels.
     needs: null
     causes:
-      - code: window_or_baseline_shift
+      - code: baseline_vintage
         summary: "CBO's 2018 option covers FY2019-2028, while this calculator prices that decade on CBO's February 2024 covered-earnings path projected backward."
         share_note: null
         drawn_from:
@@ -115,7 +118,7 @@ entries:
     # Open note when the owner approved this as drafted: Confirm ordering and cause labels for the backward-projected 2024 wage path and the employee-only incidence assumption.
     needs: null
     causes:
-      - code: window_or_baseline_shift
+      - code: baseline_vintage
         summary: "CBO scores this option over FY2019-2028, while this calculator projects its covered-earnings base backward from a February 2024 vintage to cover that earlier window."
         share_note: null
         drawn_from:
@@ -134,7 +137,7 @@ entries:
     # Open note when the owner approved this as drafted: The row's notes mention only the CY2019 and CY2020 bracket-floor clamp to CY2021 and do not say how much of the gap it explains.
     needs: null
     causes:
-      - code: window_or_baseline_shift
+      - code: baseline_vintage
         summary: "CBO scores this option over FY2019-2028, while the bracket schedule I transcribed from CBO starts in CY2021, so I hold the CY2019 and CY2020 bracket floors at their CY2021 amounts."
         share_note: null
         drawn_from:
@@ -147,7 +150,7 @@ entries:
     approved_at: "2026-12-07"
     needs: null
     causes:
-      - code: window_or_baseline_shift
+      - code: baseline_vintage
         summary: "CBO scored this option on its pandemic-depressed September 2020 baseline over FY2021-2030, while this calculator projects covered earnings from CBO's February 2024 wage path, which rises steadily."
         share_note: "CBO priced this 2020 edition at $877.5 billion, below its own 2018 edition at $898.3 billion even though the window is two years later."
         drawn_from:
@@ -160,7 +163,7 @@ entries:
     approved_at: "2026-12-07"
     needs: null
     causes:
-      - code: window_or_baseline_shift
+      - code: baseline_vintage
         summary: "CBO scored this 2020 option over FY2021-2030 on a pandemic-depressed wage path that sits below its 2018 volume, while this calculator uses CBO's steadily rising February 2024 wage path."
         share_note: null
         drawn_from:
@@ -174,7 +177,7 @@ entries:
     # Drafted after the owner's approval of the six open rows on 2026-12-07; the cause is the vintage mismatch recorded in the row's pre-registration.
     needs: null
     causes:
-      - code: window_or_baseline_shift
+      - code: baseline_vintage
         summary: "CBO priced this option on its September 2020 baseline, which this calculator does not carry, so the row is scored on the February 2024 baseline over the same FY2021-2030 window."
         share_note: null
         drawn_from:
@@ -187,7 +190,7 @@ entries:
     # Drafted after the owner's approval of the six open rows on 2026-12-07; the cause is the vintage mismatch recorded in the row's pre-registration.
     needs: null
     causes:
-      - code: window_or_baseline_shift
+      - code: baseline_vintage
         summary: "CBO priced this option on its May 2022 baseline, which this calculator does not carry, so the row is scored on the February 2024 baseline over the same FY2023-2032 window."
         share_note: null
         drawn_from:
@@ -218,7 +221,7 @@ entries:
     # Open note when the owner approved this as drafted: Confirm whether the ROI and diminishing-returns gap belongs under Timing or phase-in or Different behavioral response, and whether to split the $80 billion versus $160 billion funding dose into Different policy scope.
     needs: null
     causes:
-      - code: window_or_baseline_shift
+      - code: baseline_law
         summary: "The nearest published figure, Treasury's $320 billion, is the yield on an $80 billion increase in IRS funding on a pre-IRA baseline, while I score about $160 billion of additional enforcement on top of the IRA's $80 billion."
         share_note: null
         drawn_from:
@@ -237,7 +240,7 @@ entries:
     # Open note when the owner approved this as drafted: Confirm whether the budget window difference (CY2027-2036 and FY2026-2035 versus my FY2025-2034 window) should also be stated explicitly.
     needs: null
     causes:
-      - code: window_or_baseline_shift
+      - code: baseline_law
         summary: "Tax Foundation and CRS both score repealing the mortgage interest deduction on a post-P.L. 119-21 baseline, while this calculator starts from a pre-P.L. 119-21 annual cost of $25.0 billion."
         share_note: "Published post-P.L. 119-21 repeal estimates span -$367.9 billion from Tax Foundation (CY2027-2036) to -$495 billion from CRS (FY2026-2035)."
         drawn_from:
@@ -252,7 +255,7 @@ entries:
     # Open note when the owner approved this as drafted: The row's notes document the lapsed-cap versus P.L. 119-21 baseline gap and note that the no-cap base comes from IRS SOI Table 2.1 ($89.55 billion), but do not state why the SOI-derived figure sits below CBO's $1,621.0 billion on the same lapsed-cap baseline.
     needs: null
     causes:
-      - code: window_or_baseline_shift
+      - code: baseline_law
         summary: "CBO scores eliminating the SALT deduction on a baseline where the $10,000 cap lapses after 2025, before P.L. 119-21 set a $40,000 cap through 2029 reverting to $10,000 in 2030, and this calculator has no baseline-vintage setting for tax expenditures."
         share_note: null
         drawn_from:
@@ -281,7 +284,7 @@ entries:
     # Open note when the owner approved this as drafted: Confirm whether the unretuned $450 billion annual constant belongs under Different window or baseline or Tax base measured differently.
     needs: null
     causes:
-      - code: window_or_baseline_shift
+      - code: window_shift
         summary: "My figure for this provision is still tied to an earlier $450 billion target, which was a five-year cost in a ten-year column. The published costs are $466.2 billion over FY2025-2029 and $1,357.1 billion over FY2025-2034."
         share_note: null
         drawn_from:
@@ -301,7 +304,7 @@ entries:
     # Open note when the owner approved this as drafted: Confirm whether to keep Different behavioral response as a second cause or keep only the 28 percent baseline shift.
     needs: null
     causes:
-      - code: window_or_baseline_shift
+      - code: baseline_law
         summary: "Treasury scores repealing the FDII deduction on a Green Book baseline that already includes a 28 percent corporate rate, while I infer the FDII income base from Treasury's tax expenditure for the deduction."
         share_note: "Treasury's $157,993 million gross repeal row sits 21 percent above its $130,230 million ten-year tax expenditure."
         drawn_from:
@@ -319,7 +322,7 @@ entries:
     approved_at: "2026-12-07"
     needs: null
     causes:
-      - code: window_or_baseline_shift
+      - code: window_shift
         summary: "CBO's option, estimated by JCT staff, covers FY2023-2032, while this calculator opens its ten-year window in FY2025, two years later on a larger income base."
         share_note: "CBO's 2022 and 2024 editions price the identical reform at -$1,081.3 billion and -$1,185.3 billion, $104.0 billion (9.6 percent) apart from two years of base growth alone."
         drawn_from:
@@ -494,7 +497,7 @@ entries:
     approved_at: "2026-12-07"
     needs: null
     causes:
-      - code: window_or_baseline_shift
+      - code: baseline_vintage
         summary: "The -$1,100 billion target traces to CBO's June 2024 baseline projection over FY2025-2034, while I score repeal on CBO's February 2026 baseline over FY2026-2035 after the temporary subsidy enhancements have lapsed."
         share_note: "CBO's gross credit path is $959 billion over FY2026-2035 on the February 2026 baseline versus $1,143 billion over FY2025-2034 on the June 2024 baseline."
         drawn_from:
@@ -544,7 +547,7 @@ entries:
         drawn_from:
           - known_limitations
           - source_note
-      - code: window_or_baseline_shift
+      - code: baseline_law
         summary: "CBO's article lists reflect Section 232 scope as of 15 November 2025, while this preset models the 25 percent Proclamation 10896 rate in force from 12 March to 3 June 2025."
         share_note: null
         drawn_from:
@@ -577,7 +580,7 @@ entries:
     # Open note when the owner approved this as drafted: The sealed record notes only the calendar 2027-2036 versus fiscal 2027-2036 window offset and gives no reason on file for the rest of the gap; decide whether to keep this cause or leave causes empty.
     needs: null
     causes:
-      - code: window_or_baseline_shift
+      - code: window_shift
         summary: "Tax Foundation scores this option over calendar years 2027-2036, while this calculator scores fiscal years 2027-2036."
         share_note: null
         drawn_from:
@@ -590,7 +593,7 @@ entries:
     # Open note when the owner approved this as drafted: Sealed row with a small gap; confirm whether to keep the calendar versus fiscal 2027-2036 window offset.
     needs: null
     causes:
-      - code: window_or_baseline_shift
+      - code: window_shift
         summary: "Tax Foundation scores this option over calendar years 2027-2036, while this calculator scores fiscal years 2027-2036."
         share_note: null
         drawn_from:
@@ -608,7 +611,7 @@ entries:
         share_note: null
         drawn_from:
           - sealed_limitations
-      - code: window_or_baseline_shift
+      - code: window_shift
         summary: "Tax Foundation scores this option over calendar years 2027-2036, while this calculator scores fiscal years 2027-2036."
         share_note: null
         drawn_from:
@@ -628,7 +631,7 @@ entries:
           - known_limitations
           - source_note
           - target_note
-      - code: window_or_baseline_shift
+      - code: window_shift
         summary: "CRFB's published score covers the FY 2026-2035 budget window, while this row is scored on FY 2025-2034."
         share_note: "CRFB notes that savings would likely be 15 percent less over the FY 2025-2034 budget window."
         drawn_from:

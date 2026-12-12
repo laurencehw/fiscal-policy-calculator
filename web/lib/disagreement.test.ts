@@ -86,3 +86,20 @@ test("a matched run that lands on the page figure adds no step, and mixed causes
   assert.equal(corp.kind, "Comparison");
   assert.deepEqual(corp.steps[corp.steps.length - 1].sources, ["modeling"]);
 });
+
+test("baseline law reads as values and baseline vintage as data (owner, 12 Dec 2026)", () => {
+  assert.equal(CAUSE_SOURCE.baseline_law, "values");
+  assert.equal(CAUSE_SOURCE.window_shift, "values");
+  assert.equal(CAUSE_SOURCE.baseline_vintage, "data");
+  assert.ok(!("window_or_baseline_shift" in CAUSE_SOURCE));
+  const cred = { own_row_tier: "reconstruction", own_row_official_billions: -1100, own_row_model_billions: -900, own_row_window: "FY2026-2035" };
+  const d = explainDisagreement({
+    pageValue: -900,
+    pageWindow: "FY2026-2035",
+    pageBaseline: "CBO February 2026 baseline",
+    cred: cred as never,
+    producer: "CBO",
+    miss: { tier: "reconstruction", approved_at: "2026-12-07", gap_kinds: ["data"], causes: [{ code: "baseline_vintage", label: "Older or newer baseline data", gap_kind: "data", summary: "Older baseline.", share_note: null }] } as never,
+  })!;
+  assert.deepEqual(d.steps.at(-1)!.sources, ["data"]);
+});
