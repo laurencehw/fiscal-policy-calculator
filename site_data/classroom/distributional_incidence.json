@@ -72,7 +72,7 @@
       "title": "Corporate Tax Incidence: Workers vs. Capital Owners",
       "type": "comparison",
       "level": "undergraduate",
-      "prompt": "The corporate income tax is paid by corporations, but who bears the economic burden? There are two major views:\nA) Traditional view: shareholders (capital owners) bear the burden\n   → tax falls on top income quintile\nB) Open-economy view: capital is mobile internationally, so workers\n   bear the burden through lower wages → tax is more broadly spread\n\nCBO and JCT split the burden 75% capital / 25% labor.\nConsider a 7pp corporate rate increase (21% → 28%). The model scores this at about −$1.3T over 10 years, or roughly $135B a year.\nUsing the 75/25 split, work out how much of that $135B a year falls on capital income earners and how much on workers.\nEnter the amount that falls on capital income earners, in billions of dollars a year (a positive number).",
+      "prompt": "The corporate income tax is paid by corporations, but who bears the economic burden? There are two major views:\nA) Traditional view: shareholders (capital owners) bear the burden\n   → tax falls on top income quintile\nB) Open-economy view: capital is mobile internationally, so workers\n   bear the burden through lower wages → tax is more broadly spread\n\nCBO and JCT split the burden 75% capital / 25% labor.\nConsider a 7pp corporate rate increase (21% → 28%). The model scores this at about −$970B over 10 years, or roughly $97B a year.\nUsing the 75/25 split, work out how much of that $97B a year falls on capital income earners and how much on workers.\nEnter the amount that falls on capital income earners, in billions of dollars a year (a positive number).",
       "parameters": [
         {
           "name": "rate_change",
@@ -98,7 +98,7 @@
       "hints": [
         {
           "level": 1,
-          "text": "At $135B total annual burden and 75/25 split: Capital: $135B × 0.75 = $101.25B Labor: $135B × 0.25 = $33.75B Capital income is concentrated in top quintiles, so ~80% of the capital portion falls on the top 20% → ~$81B on top quintile."
+          "text": "At $97B total annual burden and 75/25 split: Capital: $97B × 0.75 = $72.75B Labor: $97B × 0.25 = $24.25B Capital income is concentrated in top quintiles, so ~80% of the capital portion falls on the top 20% → ~$58B on top quintile."
         },
         {
           "level": 2,
