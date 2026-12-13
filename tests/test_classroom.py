@@ -1139,9 +1139,23 @@ def test_the_incidence_exercises_check_the_number_they_ask_for():
     assert share.min_acceptable <= 100.0 <= share.max_acceptable
     capital = exercises["dist_ug_ex2"].validation
     assert capital.answer_unit == "$B"
-    # $135B a year at the 75/25 split the prompt states.
-    assert capital.min_acceptable <= 135 * 0.75 <= capital.max_acceptable
-    assert not capital.min_acceptable <= 135 * 0.25 <= capital.max_acceptable
+    # $97B a year at the 75/25 split the prompt states.
+    assert capital.min_acceptable <= 97 * 0.75 <= capital.max_acceptable
+    assert not capital.min_acceptable <= 97 * 0.25 <= capital.max_acceptable
+
+
+def test_the_corporate_incidence_prompt_quotes_the_shipped_score():
+    # The prompt once said -$1.3T while the shipped 28% preset scored -$969B.
+    import json
+    import re
+    from pathlib import Path
+
+    loader = AssignmentLoader()
+    prompt = {e.id: e for e in loader.load("distributional_incidence").exercises}["dist_ug_ex2"].prompt
+    annual = float(re.search(r"roughly \$(\d+)B a year", prompt).group(1))
+    preset = Path(__file__).resolve().parents[1] / "site_data" / "presets" / "corporate-28pct.json"
+    ten_year = -json.loads(preset.read_text())["conventional"]["ten_year_deficit_impact"]
+    assert abs(annual * 10 - ten_year) / ten_year < 0.02
 
 def test_the_values_exercises_accept_what_the_composer_returns():
     import dataclasses
