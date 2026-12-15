@@ -2,6 +2,16 @@
   "threshold": 0.005,
   "items": [
     {
+      "date": "2026-12-15",
+      "category": "data",
+      "kind": "cbo_estimate",
+      "id": "hr-2946-119",
+      "title": "Clean Energy Victory Bond Act of 2025",
+      "old": null,
+      "new": -0.0,
+      "href": "https://www.congress.gov/bill/119th-congress/house-bill/2946"
+    },
+    {
       "date": "2026-12-12",
       "category": "score",
       "kind": "preset",
