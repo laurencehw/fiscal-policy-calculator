@@ -39,6 +39,7 @@ export const PAGES = [
   "/tracker",
   "/ask",
   "/classroom",
+  "/classroom/lab",
   "/methods",
   "/parameters",
   "/estimates",
