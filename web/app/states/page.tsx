@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { StateExplorer } from "@/components/StateExplorer";
+import { HowToRead } from "@/components/HowToRead";
 import { statesData } from "@/lib/data";
+import { READING_AIDS } from "@/lib/readingAids";
 import { pageMeta } from "@/lib/meta";
 
 export const metadata: Metadata = pageMeta({
@@ -21,6 +23,7 @@ export default function StatesPage() {
           shows what lifting the cap on the state and local tax deduction would do in each state.
         </p>
       </header>
+      <HowToRead bullets={READING_AIDS.states({ stateCount: data.states.length })} />
       <StateExplorer data={data} />
       <p className="note">
         These figures are approximations built from state tax parameters (Tax Foundation, 2025) and Census ACS 2023 incomes. I do

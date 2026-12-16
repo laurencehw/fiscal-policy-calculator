@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Generations } from "@/components/Generations";
+import { HowToRead } from "@/components/HowToRead";
+import { READING_AIDS } from "@/lib/readingAids";
 import { pageMeta } from "@/lib/meta";
 
 export const metadata: Metadata = pageMeta({
@@ -25,6 +27,7 @@ export default function GenerationsPage() {
           size, not as point estimates. This model is separate from the ten-year scores on Explore and Tailor.
         </p>
       </header>
+      <HowToRead bullets={READING_AIDS.generations} />
       <Suspense>
         <Generations />
       </Suspense>

@@ -612,6 +612,24 @@ export type ErrataFile = {
   entries: ErrataEntry[];
 };
 
+/** One entry of site_data/glossary.json (fiscal_model/glossary.py). */
+export type GlossaryEntry = {
+  id: string;
+  term: string;
+  group: string;
+  short_def: string;
+  plain_explanation: string | null;
+  parameter_ids: string[];
+  related: string[];
+  drawn_from: string[];
+};
+
+export type GlossaryFile = {
+  schema: string;
+  groups: string[];
+  entries: GlossaryEntry[];
+};
+
 export type DivergenceReasonCode =
   | "window"
   | "baseline_vintage"

@@ -10,6 +10,9 @@ once a night, and written as JSON under ``site_data/``:
   (``fiscal_model.parameter_registry.registry_payload``).
 - ``errata.json``: the permanent record of verified corrections and errata
   (``fiscal_model.errata.errata_payload``).
+- ``glossary.json``: the single-source glossary of public-finance and
+  budget-scoring terms (``fiscal_model.glossary.glossary_payload``), kept out
+  of snapshots and the scores fingerprint.
 - ``schema/score-result.v1.json``: the JSON Schema of one score, the API's own
   ``ScorePolicyResponse``. The site generates its TypeScript types from it.
 - ``presets/index.json``: the API's ``/presets`` answer, plus ``cbo_published``
@@ -250,6 +253,13 @@ def errata_payload() -> dict[str, Any]:
     from fiscal_model.errata import errata_payload as load_errata
 
     return load_errata()
+
+
+def glossary_payload() -> dict[str, Any]:
+    """The single-source glossary (``fiscal_model.glossary``)."""
+    from fiscal_model.glossary import glossary_payload as load_glossary_payload
+
+    return load_glossary_payload()
 
 
 def baseline_payload() -> dict[str, Any]:
@@ -952,6 +962,7 @@ def export(
     _write(out / "parameters.json", parameters)
     errata = errata_payload()
     _write(out / "errata.json", errata)
+    _write(out / "glossary.json", glossary_payload())
 
     index = preset_index_payload()
     _write(out / "presets" / "index.json", index)

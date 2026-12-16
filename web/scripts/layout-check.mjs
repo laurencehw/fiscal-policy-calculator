@@ -41,6 +41,7 @@ export const PAGES = [
   "/classroom",
   "/methods",
   "/parameters",
+  "/glossary",
   "/estimates",
   "/audit",
   "/about",

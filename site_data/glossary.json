@@ -1,0 +1,536 @@
+{
+  "schema": "fiscal-policy-calculator/glossary/v1",
+  "groups": [
+    "Budget scoring",
+    "Tax behavior",
+    "Macro feedback",
+    "Who pays and long run",
+    "Checking the numbers"
+  ],
+  "entries": [
+    {
+      "id": "baseline",
+      "term": "Baseline",
+      "group": "Budget scoring",
+      "short_def": "CBO's published projection of ten-year federal revenue, spending, deficits and the economic path under current law. Every score on this site measures a change against a baseline.",
+      "plain_explanation": "Two scores can differ if they use different baseline vintages or different law in the baseline, even when they price the same proposal.",
+      "parameter_ids": [],
+      "related": [
+        "/methods",
+        "/budget",
+        "/explore"
+      ],
+      "drawn_from": [
+        "web/app/methods/page.tsx",
+        "web/lib/houses.ts"
+      ]
+    },
+    {
+      "id": "budget-window",
+      "term": "Budget window",
+      "group": "Budget scoring",
+      "short_def": "The multi-year span of fiscal years, usually ten years, over which a proposal's deficit effect is summed.",
+      "plain_explanation": "Two scores on different ten-year windows cannot be compared straight across, because growth in the tax base or a different starting year shifts the total.",
+      "parameter_ids": [],
+      "related": [
+        "/explore",
+        "/estimates",
+        "/compare"
+      ],
+      "drawn_from": [
+        "web/lib/houses.ts",
+        "web/lib/quoting.ts"
+      ]
+    },
+    {
+      "id": "static-estimate",
+      "term": "Static estimate",
+      "group": "Budget scoring",
+      "short_def": "The direct change in federal revenue from a policy, holding taxpayer behavior and the broader economy fixed.",
+      "plain_explanation": "For an income tax rate change, this is the rate change times the income above the threshold times the number of filers it reaches. Only income above the threshold counts.",
+      "parameter_ids": [],
+      "related": [
+        "/methods",
+        "/explore",
+        "/tailor"
+      ],
+      "drawn_from": [
+        "web/app/methods/page.tsx",
+        "web/lib/working.ts"
+      ]
+    },
+    {
+      "id": "behavioral-offset",
+      "term": "Behavioral offset",
+      "group": "Budget scoring",
+      "short_def": "The part of a static revenue change undone as taxpayers earn, report or time income differently in response to a tax change.",
+      "plain_explanation": "It shrinks a tax rise and a tax cut alike. Income tax rate changes use the elasticity of taxable income with a bracket weight, while capital gains, corporate and tariff modules carry their own responses.",
+      "parameter_ids": [],
+      "related": [
+        "/methods",
+        "/parameters",
+        "/explore"
+      ],
+      "drawn_from": [
+        "web/app/methods/page.tsx",
+        "web/lib/scoreparts.ts"
+      ]
+    },
+    {
+      "id": "conventional-score",
+      "term": "Conventional score",
+      "group": "Budget scoring",
+      "short_def": "The main ten-year deficit estimate, combining the static revenue or spending change and taxpayer behavioral responses, while leaving out effects on the size of the economy.",
+      "plain_explanation": "Every headline figure and benchmark check on this site is a conventional score. Do not set one beside a dynamic score without saying so.",
+      "parameter_ids": [],
+      "related": [
+        "/methods",
+        "/explore",
+        "/audit"
+      ],
+      "drawn_from": [
+        "web/lib/quoting.ts",
+        "web/components/ScoreParts.tsx",
+        "web/app/audit/page.tsx"
+      ]
+    },
+    {
+      "id": "dynamic-score",
+      "term": "Dynamic score",
+      "group": "Budget scoring",
+      "short_def": "The conventional score plus the deficit effects of changes in output and interest on the debt.",
+      "plain_explanation": "Here this view models short-run demand feedback and debt service, plus a capital-stock supply channel for corporate statutory rate changes only. It has no labor-supply channel and is not checked against published dynamic scores.",
+      "parameter_ids": [],
+      "related": [
+        "/methods",
+        "/explore",
+        "/parameters"
+      ],
+      "drawn_from": [
+        "web/components/EconomicEffects.tsx",
+        "web/lib/identity.ts",
+        "web/app/methods/page.tsx"
+      ]
+    },
+    {
+      "id": "deficit-sign-convention",
+      "term": "Deficit sign convention",
+      "group": "Budget scoring",
+      "short_def": "Deficit figures on this site use positive numbers when a policy adds to the deficit and negative numbers when it reduces the deficit.",
+      "plain_explanation": "Revenue-only columns in year-by-year tables flip that sign so positive means more tax collected, and each table header states which convention it uses.",
+      "parameter_ids": [],
+      "related": [
+        "/explore",
+        "/build",
+        "/data"
+      ],
+      "drawn_from": [
+        "web/lib/quoting.ts",
+        "web/components/ScoreParts.tsx"
+      ]
+    },
+    {
+      "id": "current-law-vs-pre-2025-law",
+      "term": "Current law versus the law before July 2025",
+      "group": "Budget scoring",
+      "short_def": "Current-law scores measure a proposal against today's baseline including P.L. 119-21, whereas archived proposals are measured against the earlier law in force before P.L. 119-21.",
+      "plain_explanation": "Proposals already enacted or ended by P.L. 119-21 sit in an archived group on Explore and Build, and each page states what the policy scores on current law so old estimates are not quoted as today's cost.",
+      "parameter_ids": [],
+      "related": [
+        "/explore",
+        "/build",
+        "/estimates"
+      ],
+      "drawn_from": [
+        "web/lib/lawStatus.ts",
+        "web/lib/quoting.ts",
+        "web/lib/takeaway.ts"
+      ]
+    },
+    {
+      "id": "published-score",
+      "term": "Published score",
+      "group": "Budget scoring",
+      "short_def": "A budget estimate published by an agency or research group outside this repository, shown beside this calculator's own score as a check.",
+      "plain_explanation": "Official scores come from CBO, JCT and Treasury, and independent estimates come from outside research groups. I show each figure as published, with its own window and law, and never tag this repository's own estimates as published.",
+      "parameter_ids": [],
+      "related": [
+        "/estimates",
+        "/explore",
+        "/audit"
+      ],
+      "drawn_from": [
+        "web/app/estimates/page.tsx",
+        "web/lib/about.ts",
+        "web/lib/identity.ts"
+      ]
+    },
+    {
+      "id": "package-interaction",
+      "term": "Package interaction (overlap)",
+      "group": "Budget scoring",
+      "short_def": "The revenue overlap when two policies affect the same taxpayers or tax base, so their combined effect differs from adding their standalone scores.",
+      "plain_explanation": "On Build, I apply an overlap only where the household microsimulation has measured one. Where two policies overlap and the overlap has not been measured, Build says so; the sum of published list prices never adjusts for interactions.",
+      "parameter_ids": [],
+      "related": [
+        "/build",
+        "/budget"
+      ],
+      "drawn_from": [
+        "web/lib/about.ts",
+        "web/lib/identity.ts"
+      ]
+    },
+    {
+      "id": "elasticity-of-taxable-income",
+      "term": "Elasticity of taxable income (ETI)",
+      "group": "Tax behavior",
+      "short_def": "How strongly reported taxable income responds to a change in the marginal individual income tax rate.",
+      "plain_explanation": "Here the behavioral offset on an income tax rate change equals the elasticity times a bracket weight built from the old marginal rate and the IRS income tail above the threshold, following Saez, Slemrod and Giertz. Other income tax changes use a flat weight.",
+      "parameter_ids": [
+        "eti",
+        "eti_weight",
+        "eti_weight_other"
+      ],
+      "related": [
+        "/methods",
+        "/parameters",
+        "/tailor"
+      ],
+      "drawn_from": [
+        "web/app/methods/page.tsx",
+        "fiscal_model/parameter_registry.py"
+      ]
+    },
+    {
+      "id": "capital-gains-realization-response",
+      "term": "Capital gains realization response",
+      "group": "Tax behavior",
+      "short_def": "How much investors change when and whether they realize long-term capital gains when the capital gains tax rate changes.",
+      "plain_explanation": "The calculator separates a larger first-year retiming response from a smaller lasting response, both evaluated at the published reference rate.",
+      "parameter_ids": [
+        "cg_elasticity_persistent",
+        "cg_elasticity_transitory",
+        "cg_reference_rate"
+      ],
+      "related": [
+        "/parameters",
+        "/methods",
+        "/tailor"
+      ],
+      "drawn_from": [
+        "fiscal_model/parameter_registry.py"
+      ]
+    },
+    {
+      "id": "corporate-tax-base-response",
+      "term": "Corporate tax base response",
+      "group": "Tax behavior",
+      "short_def": "How reported pre-tax corporate profits and credit carryforwards respond when the statutory corporate tax rate changes.",
+      "plain_explanation": "The corporate module scales CBO's corporate receipts path to a statutory base, adjusts for marginal credit carryforwards, and reduces reported pre-tax profits when the statutory rate rises.",
+      "parameter_ids": [
+        "corporate_base_per_receipt_dollar",
+        "corporate_credit_factor",
+        "corp_profit_shifting_semi_elasticity"
+      ],
+      "related": [
+        "/parameters",
+        "/methods",
+        "/tailor"
+      ],
+      "drawn_from": [
+        "fiscal_model/parameter_registry.py"
+      ]
+    },
+    {
+      "id": "tariff-behavioral-response",
+      "term": "Tariff import and offset response",
+      "group": "Tax behavior",
+      "short_def": "How higher customs duties pass through into border prices, shrink import demand, lose duty to avoidance, and trigger JCT's income and payroll tax offset.",
+      "plain_explanation": "The tariff module applies border pass-through, an import-demand price elasticity, a flat avoidance share that no published source sets, and JCT's published offset path averaged over the budget window.",
+      "parameter_ids": [
+        "tariff_border_pass_through",
+        "tariff_import_elasticity",
+        "tariff_offset_2025",
+        "tariff_offset_2035",
+        "tariff_avoidance_rate"
+      ],
+      "related": [
+        "/parameters",
+        "/methods",
+        "/explore"
+      ],
+      "drawn_from": [
+        "fiscal_model/parameter_registry.py"
+      ]
+    },
+    {
+      "id": "fiscal-multiplier",
+      "term": "Fiscal multiplier",
+      "group": "Macro feedback",
+      "short_def": "The output effect per dollar of a change in federal spending or tax receipts in the dynamic view.",
+      "plain_explanation": "Here first-year spending and tax multipliers are calibrated to the Federal Reserve's FRB/US model, and demand effects fade over five to seven years as monetary policy responds and output returns to potential.",
+      "parameter_ids": [
+        "spending_multiplier_y1",
+        "tax_multiplier_y1",
+        "multiplier_decay",
+        "demand_retention"
+      ],
+      "related": [
+        "/methods",
+        "/parameters",
+        "/explore"
+      ],
+      "drawn_from": [
+        "fiscal_model/parameter_registry.py",
+        "web/app/methods/page.tsx",
+        "web/components/EconomicEffects.tsx"
+      ]
+    },
+    {
+      "id": "crowding-out",
+      "term": "Crowding out",
+      "group": "Macro feedback",
+      "short_def": "The drag on each year's demand-side output effect as cumulative federal deficits grow.",
+      "plain_explanation": "In this calculator, no single study sits behind the crowding-out rate, and there is no supply-side channel from lower debt back to private capital.",
+      "parameter_ids": [
+        "crowding_out"
+      ],
+      "related": [
+        "/parameters",
+        "/methods"
+      ],
+      "drawn_from": [
+        "fiscal_model/parameter_registry.py",
+        "web/app/methods/page.tsx"
+      ]
+    },
+    {
+      "id": "revenue-feedback",
+      "term": "Revenue feedback",
+      "group": "Macro feedback",
+      "short_def": "The extra or lost federal tax receipts collected when a policy raises or lowers total economic output.",
+      "plain_explanation": "In the dynamic view, this calculator applies a single federal revenue-to-GDP feedback ratio to both demand-side and supply-side output changes.",
+      "parameter_ids": [
+        "revenue_per_dollar_output"
+      ],
+      "related": [
+        "/methods",
+        "/parameters",
+        "/explore"
+      ],
+      "drawn_from": [
+        "fiscal_model/parameter_registry.py",
+        "web/app/methods/page.tsx",
+        "web/lib/scoreMath.ts"
+      ]
+    },
+    {
+      "id": "debt-service",
+      "term": "Debt service",
+      "group": "Macro feedback",
+      "short_def": "The added or saved interest cost on federal debt caused by a policy's deficits or deficit reductions.",
+      "plain_explanation": "Conventional scores leave debt service out. The dynamic view adds interest on extra borrowing, or subtracts interest saved from lower borrowing, on top of the conventional score and revenue feedback.",
+      "parameter_ids": [],
+      "related": [
+        "/methods",
+        "/explore",
+        "/estimates"
+      ],
+      "drawn_from": [
+        "web/app/methods/page.tsx",
+        "web/components/EconomicEffects.tsx",
+        "web/lib/scoreMath.ts"
+      ]
+    },
+    {
+      "id": "capital-stock-channel",
+      "term": "Capital stock channel",
+      "group": "Macro feedback",
+      "short_def": "The supply-side path by which a corporate statutory rate change alters the user cost of capital, the capital stock and output.",
+      "plain_explanation": "Here this channel runs for corporate statutory rate changes only, using CBO's effective marginal tax rates on corporate investment, BEA capital ratios and depreciation, and the BLS capital share. There is no labor-supply channel.",
+      "parameter_ids": [
+        "capital_share",
+        "corp_depreciation",
+        "corp_capital_output_ratio",
+        "c_corp_capital_share"
+      ],
+      "related": [
+        "/methods",
+        "/parameters",
+        "/explore"
+      ],
+      "drawn_from": [
+        "web/app/methods/page.tsx",
+        "web/lib/identity.ts",
+        "fiscal_model/parameter_registry.py"
+      ]
+    },
+    {
+      "id": "incidence",
+      "term": "Incidence (who pays)",
+      "group": "Who pays and long run",
+      "short_def": "How a policy's first-year static tax change is distributed across income groups, shown by quintile, decile or income bracket.",
+      "plain_explanation": "Who-pays tables measure one calendar year of static tax liability with no behavioral response, using either return-level microsimulation on CPS tax units reweighted to IRS totals or an approximate bracket method.",
+      "parameter_ids": [],
+      "related": [
+        "/explore",
+        "/methods",
+        "/tailor"
+      ],
+      "drawn_from": [
+        "web/components/WhoPays.tsx",
+        "web/lib/takeaway.ts",
+        "web/app/methods/page.tsx"
+      ]
+    },
+    {
+      "id": "trust-fund-depletion",
+      "term": "Trust fund depletion",
+      "group": "Who pays and long run",
+      "short_def": "The first year Social Security trust fund reserves end negative, leaving only incoming revenue to pay scheduled benefits.",
+      "plain_explanation": "The Social Security page tracks the combined retirement and disability funds (OASDI) using the Trustees' baseline and OCACT provision tables. At depletion, payable benefits fall to what incoming revenue covers.",
+      "parameter_ids": [],
+      "related": [
+        "/social-security"
+      ],
+      "drawn_from": [
+        "web/app/social-security/page.tsx",
+        "web/components/SocialSecurity.tsx",
+        "web/lib/socialSecurity.ts"
+      ]
+    },
+    {
+      "id": "trust-fund-ratio",
+      "term": "Trust fund ratio",
+      "group": "Who pays and long run",
+      "short_def": "Social Security trust fund reserves at the start of a year expressed as a percent of that year's benefit cost.",
+      "plain_explanation": "On the Social Security page, reserves grow each year by the Trustees' interest factor plus income minus cost, and the funds run out when reserves end negative.",
+      "parameter_ids": [],
+      "related": [
+        "/social-security"
+      ],
+      "drawn_from": [
+        "web/components/SocialSecurity.tsx",
+        "web/app/social-security/page.tsx"
+      ]
+    },
+    {
+      "id": "overlapping-generations-model",
+      "term": "Overlapping-generations model",
+      "group": "Who pays and long run",
+      "short_def": "A long-run Auerbach-Kotlikoff model of households who work, save and retire over a lifetime, used to trace steady states, transition paths and burdens by age.",
+      "plain_explanation": "Each living generation re-plans from its existing savings and later generations plan their whole lives, facing the wages and interest rates a reform brings. This model is separate from the ten-year budget scores.",
+      "parameter_ids": [
+        "labor_share",
+        "capital_share"
+      ],
+      "related": [
+        "/generations",
+        "/parameters"
+      ],
+      "drawn_from": [
+        "web/app/generations/page.tsx",
+        "web/components/Generations.tsx",
+        "fiscal_model/parameter_registry.py"
+      ]
+    },
+    {
+      "id": "lifetime-net-taxes",
+      "term": "Lifetime net taxes and welfare",
+      "group": "Who pays and long run",
+      "short_def": "The present value of a cohort's remaining lifetime net taxes, shown alongside the steady consumption change that leaves each birth cohort equally well off.",
+      "plain_explanation": "On Generations, wages and taxes adjust to keep the budget in balance, so a gain for one generation is often paid for by another. Paying more lifetime net tax is a loss, and paying less is a gain.",
+      "parameter_ids": [],
+      "related": [
+        "/generations"
+      ],
+      "drawn_from": [
+        "web/components/Generations.tsx"
+      ]
+    },
+    {
+      "id": "snapshot",
+      "term": "Frozen snapshot",
+      "group": "Checking the numbers",
+      "short_def": "An immutable record of the site's exported scores, year-by-year paths, published comparisons, error bands, Build list prices and validation tiers, written whenever any of them changes.",
+      "plain_explanation": "I never rewrite a snapshot. Each one is named by its scores date and content fingerprint, records the hash of the snapshot before it and the code commit, and matches the version date carried in share links.",
+      "parameter_ids": [],
+      "related": [
+        "/data",
+        "/changes",
+        "/audit"
+      ],
+      "drawn_from": [
+        "web/app/data/page.tsx"
+      ]
+    },
+    {
+      "id": "leave-one-out",
+      "term": "Leave-one-out (tuning stress test)",
+      "group": "Checking the numbers",
+      "short_def": "A stress test of tuned benchmark rows that drops each fitted constant in turn and checks how closely the module recovers its target without it.",
+      "plain_explanation": "For payroll, I refit on the remaining targets; for other modules, I rebuild the constant from shared base data alone. It measures how much of a tuned score rests on the fitted constant.",
+      "parameter_ids": [],
+      "related": [
+        "/audit#tier-leave-one-out",
+        "/audit#other-checks"
+      ],
+      "drawn_from": [
+        "web/app/audit/page.tsx",
+        "web/lib/audit.ts",
+        "web/lib/tiers.ts"
+      ]
+    },
+    {
+      "id": "error-band",
+      "term": "Error band",
+      "group": "Checking the numbers",
+      "short_def": "A range showing how far this calculator has missed published scores on similar option checks, not a statistical interval.",
+      "plain_explanation": "I show a class error range only when option checks cover enough distinct reform designs of the same fiscal sign, and I withhold it for changes larger than the rows tested or for rate cuts when only increases were tested.",
+      "parameter_ids": [],
+      "related": [
+        "/audit#by-class",
+        "/explore",
+        "/tailor"
+      ],
+      "drawn_from": [
+        "web/lib/scoreparts.ts",
+        "web/lib/audit.ts",
+        "web/app/audit/page.tsx"
+      ]
+    },
+    {
+      "id": "design-cluster",
+      "term": "Design cluster (reform design)",
+      "group": "Checking the numbers",
+      "short_def": "One underlying policy reform grouped across multiple CBO editions or rate steps, so repeated rows of the same reform are not counted as independent tests.",
+      "plain_explanation": "Because the same CBO option priced in several editions counts as one design, the audit also reports a mean by design that gives each reform one vote.",
+      "parameter_ids": [],
+      "related": [
+        "/audit#by-class",
+        "/audit#by-sign-size"
+      ],
+      "drawn_from": [
+        "web/app/audit/page.tsx",
+        "web/lib/audit.ts"
+      ]
+    },
+    {
+      "id": "gap-tags",
+      "term": "Benchmark gap tags",
+      "group": "Checking the numbers",
+      "short_def": "Four plain labels used on audit miss notes to separate a calculator limit from different scoring rules, different economics or different data.",
+      "plain_explanation": "Calculator limits are always listed first. Withdrawn targets are counted apart, since a bad benchmark is not a calculator gap.",
+      "parameter_ids": [],
+      "related": [
+        "/audit#read-a-gap",
+        "/audit#ledger"
+      ],
+      "drawn_from": [
+        "web/app/audit/page.tsx",
+        "web/lib/auditPlain.ts"
+      ]
+    }
+  ]
+}

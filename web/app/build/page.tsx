@@ -7,6 +7,8 @@ import { ARCHIVED_AREA } from "@/lib/lawStatus";
 import { againstPre2025Law, estimateIdentity, type EstimateIdentity } from "@/lib/identity";
 import { siteUrl } from "@/lib/site";
 import { StaleLink } from "@/components/StaleLink";
+import { HowToRead } from "@/components/HowToRead";
+import { READING_AIDS } from "@/lib/readingAids";
 import { pageMeta } from "@/lib/meta";
 
 export const metadata: Metadata = pageMeta({
@@ -69,6 +71,7 @@ export default function Build() {
         </p>
         <StaleLink scoresDate={versionRef(frame.scores_date, frame.scores_fingerprint)} />
       </header>
+      <HowToRead bullets={READING_AIDS.build} />
       <PackageBuilder
         rows={ordered}
         calculator={calculator}
