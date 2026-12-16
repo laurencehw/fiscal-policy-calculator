@@ -2,6 +2,26 @@
   "threshold": 0.005,
   "items": [
     {
+      "date": "2026-12-16",
+      "category": "data",
+      "kind": "cbo_estimate",
+      "id": "hr-339-119",
+      "title": "Broadband Resiliency and Flexible Investment Act",
+      "old": null,
+      "new": 0.0,
+      "href": "https://www.congress.gov/bill/119th-congress/house-bill/339"
+    },
+    {
+      "date": "2026-12-16",
+      "category": "data",
+      "kind": "cbo_estimate",
+      "id": "hr-350-119",
+      "title": "Prosecutors Need to Prosecute Act",
+      "old": null,
+      "new": 0.0,
+      "href": "https://www.congress.gov/bill/119th-congress/house-bill/350"
+    },
+    {
       "date": "2026-12-15",
       "category": "data",
       "kind": "cbo_estimate",
