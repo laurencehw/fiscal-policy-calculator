@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Tailor } from "@/components/Tailor";
 import { StaleLink } from "@/components/StaleLink";
+import { HowToRead } from "@/components/HowToRead";
+import { READING_AIDS } from "@/lib/readingAids";
 import { budgetAnatomy, manifest, preset, presets } from "@/lib/data";
 import { extractScaleCheckReference, TAILOR_TARGET_NODE_IDS } from "@/lib/scaleCheck";
 import { TAILOR_SHAPES } from "@/lib/adjust";
@@ -52,6 +54,7 @@ export default function TailorPage() {
         </p>
         <StaleLink scoresDate={scoresDate} />
       </header>
+      <HowToRead bullets={READING_AIDS.tailor} />
       <Suspense>
         <Tailor scoresDate={scoresDate} presetMatches={matches} scaleCheckRef={scaleCheckRef} />
       </Suspense>

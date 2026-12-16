@@ -44,6 +44,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/methods", label: "Methods", blurb: "How a policy is scored and the parameters behind it." },
       { href: "/parameters", label: "Parameters", blurb: "Every elasticity, multiplier and share the calculator runs on, with its source." },
+      { href: "/glossary", label: "Glossary", blurb: "Plain definitions of the budget-scoring and public-finance terms used on this site." },
       { href: "/audit", label: "Audit", blurb: "How far the scores sit from published ones, tier by tier, with every benchmark row." },
       { href: "/estimates", label: "Published estimates", blurb: "What agencies and think tanks published for the same proposals, as published, beside this calculator's own figure." },
       { href: "/data", label: "Data and API", blurb: "Frozen snapshots of every scored figure, a read-only JSON API, and how to cite the calculator." },
@@ -56,6 +57,7 @@ export const NAV_GROUPS: NavGroup[] = [
 export const NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap((group) => group.items);
 
 export const FOOTER_LINKS: FooterLink[] = [
+  { href: "/for/journalists", label: "For journalists" },
   { href: "/contact", label: "Contact" },
   { href: "/privacy", label: "Privacy" },
 ];

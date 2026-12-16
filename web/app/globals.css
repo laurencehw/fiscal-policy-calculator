@@ -1214,6 +1214,43 @@ table.sheet.debt-holders-table th:first-child { white-space: normal; min-width: 
 .worked .quotetext { border-left: 3px solid var(--ink); padding-left: 10px; }
 .workedcard { margin: 16px 0; }
 
+/* For journalists (/for/journalists) and CiteBlock link. */
+.cite .quotemore { margin: 6px 0 0; font-family: var(--label); font-size: 13px; }
+.checkstep { display: grid; gap: 8px; min-width: 0; }
+.checkstep h3 { font-family: var(--display); font-weight: 500; font-size: 20px; margin: 4px 0 0; line-height: 1.25; }
+.quoteexamples { display: grid; gap: 0; border-top: 1px solid var(--rule); max-width: 70ch; }
+.quoteexample { padding: 14px 0 16px; border-bottom: 1px solid var(--rule); min-width: 0; }
+.quoteexample h3 { font-family: var(--display); font-weight: 500; font-size: 20px; margin: 0 0 4px; line-height: 1.25; color: var(--ink); display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+.quoteexample .quotetext { color: var(--ink); }
+@media (max-width: 720px) {
+  .cite .quotemore a { display: inline-flex; align-items: center; min-height: 44px; }
+/* Glossary: definition list anchors and metadata lines, reusing .scorers and .jumpnav. */
+.glossary-group, .glossary-list > div { scroll-margin-top: 64px; }
+.glossary-tech { font-weight: 400; color: var(--muted); }
+.glossary-meta { font-family: var(--label); font-size: 14px; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
+.glossary-params { margin: 2px 0 0; padding-left: 1.2em; display: grid; gap: 3px; }
+
+/* How to read this page bar and inline glossary term decoder (unit E11). */
+.howtoread { max-width: 70ch; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 6px 0; min-width: 0; }
+.main > .howtoread { margin-top: -24px; }
+.howtoread > summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; margin-top: 0; font-family: var(--label); font-size: 14px; color: var(--muted); cursor: pointer; }
+.howtoread > summary::-webkit-details-marker { display: none; }
+.howtoread > summary::before { content: "\25B8"; font-size: 0.8em; }
+.howtoread[open] > summary::before { content: "\25BE"; }
+.howtoread > summary:hover, .howtoread[open] > summary { color: var(--ink); }
+.howtoread ul { margin: 8px 0 2px; padding-left: 1.2em; display: grid; gap: 6px; font-size: 15px; line-height: 1.55; color: var(--ink); }
+.howtoread li { margin: 0; min-width: 0; overflow-wrap: break-word; }
+.termbtn { display: inline; font: inherit; color: var(--ink); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline dotted var(--muted); text-underline-offset: 3px; text-align: left; }
+.termbtn:hover, .termbtn[aria-expanded="true"] { color: var(--accent); text-decoration-color: var(--accent); }
+.termdef { color: var(--muted); }
+.termdef[hidden] { display: none; }
+.termdef a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 720px) {
+  .howtoread { padding: 0; }
+  .howtoread > summary { display: flex; min-height: 44px; }
+  .howtoread ul { margin: 6px 0 10px; }
+  main button.termbtn { display: inline-flex; align-items: center; min-height: 44px; padding-block: 10px; margin-block: -10px; vertical-align: baseline; box-sizing: border-box; max-width: 100%; }
+}
 /* Guided lab (/classroom/lab). */
 .lab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; min-width: 0; }
 .lab > section + section { margin-top: 0; }

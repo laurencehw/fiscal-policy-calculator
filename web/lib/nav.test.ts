@@ -15,7 +15,7 @@ test("five nav groups, every section has a page and blurb, no duplicates, and fo
       { name: "Tools", href: undefined, items: ["/build", "/compare", "/tailor", "/ask"] },
       { name: "Models", href: undefined, items: ["/social-security", "/states", "/generations", "/tracker"] },
       { name: "Classroom", href: "/classroom", items: ["/classroom"] },
-      { name: "Audit & Data", href: undefined, items: ["/methods", "/parameters", "/audit", "/estimates", "/data", "/changes", "/about"] },
+      { name: "Audit & Data", href: undefined, items: ["/methods", "/parameters", "/glossary", "/audit", "/estimates", "/data", "/changes", "/about"] },
     ],
   );
 
@@ -29,7 +29,7 @@ test("five nav groups, every section has a page and blurb, no duplicates, and fo
 
   assert.deepEqual(
     FOOTER_LINKS.map((link) => link.href),
-    ["/contact", "/privacy"],
+    ["/for/journalists", "/contact", "/privacy"],
   );
   for (const link of FOOTER_LINKS) {
     const page = new URL(`../app${link.href}/page.tsx`, import.meta.url);
@@ -43,9 +43,11 @@ test("groupOf matches exact routes and child routes to their nav group", () => {
   assert.equal(groupOf("/budget")?.name, "Explore");
   assert.equal(groupOf("/classroom/anything")?.name, "Classroom");
   assert.equal(groupOf("/audit")?.name, "Audit & Data");
+  assert.equal(groupOf("/glossary")?.name, "Audit & Data");
   assert.equal(groupOf("/estimates")?.name, "Audit & Data");
   assert.equal(groupOf("/"), null);
   assert.equal(groupOf("/contact"), null);
+  assert.equal(groupOf("/for/journalists"), null);
   assert.equal(groupOf("/explore-other"), null);
 });
 
@@ -54,6 +56,7 @@ test("every nav page is a page the sitemap lists", () => {
   assert.match(sitemap, /NAV_ITEMS/);
   assert.doesNotMatch(sitemap, /["']\/changes["']/);
   assert.doesNotMatch(sitemap, /["']\/data["']/);
+  assert.match(sitemap, /["']\/for\/journalists["']/);
   assert.match(sitemap, /["']\/contact["']/);
   assert.match(sitemap, /["']\/privacy["']/);
   for (const item of NAV_ITEMS) {
