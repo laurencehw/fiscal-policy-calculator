@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { SocialSecurityMenu } from "@/components/SocialSecurity";
+import { HowToRead } from "@/components/HowToRead";
 import { socialSecurity } from "@/lib/data";
+import { READING_AIDS } from "@/lib/readingAids";
 import { pageMeta } from "@/lib/meta";
 
 export const metadata: Metadata = pageMeta({
@@ -31,6 +33,8 @@ export default function SocialSecurity() {
           not a formal score.
         </p>
       </header>
+
+      <HowToRead bullets={READING_AIDS["social-security"]} />
 
       {/* The parity checks are for the tests; the browser does not need them. */}
       <SocialSecurityMenu data={{ ...data, checks: [] }} />

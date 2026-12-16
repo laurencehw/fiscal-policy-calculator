@@ -30,7 +30,9 @@ import { currentLawFigure } from "@/lib/lawStatus";
 import { citation, versionRef } from "@/lib/share";
 import { quoteGuide } from "@/lib/quoting";
 import { CiteBlock } from "@/components/CiteBlock";
+import { HowToRead } from "@/components/HowToRead";
 import { StaleLink } from "@/components/StaleLink";
+import { READING_AIDS } from "@/lib/readingAids";
 import { siteUrl } from "@/lib/site";
 import { takeaway } from "@/lib/takeaway";
 import { parametersLine, scoreMathRows } from "@/lib/scoreMath";
@@ -127,6 +129,8 @@ export async function PresetBody({ id }: { id: string }) {
         {status ? <LawStatusNote status={status} /> : null}
         <StaleLink scoresDate={scoresDate} />
       </header>
+
+      <HowToRead bullets={READING_AIDS.explore({ tierKey: chkStage.tierKey, budgetWindow: c.budget_window })} />
 
       {status ? <CurrentLawAnswer status={status} figure={lawNow} vintage={c.baseline_vintage} sameAsName={sameAsName} /> : null}
 
