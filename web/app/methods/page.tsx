@@ -79,7 +79,8 @@ export default function Methods() {
         </p>
         <p className="note">
           See <Link href="/about#other-scorers">About</Link> for how this calculator relates to CBO, JCT and other
-          scorers.
+          scorers. For plain definitions of the scoring terms used here, see the{" "}
+          <Link href="/glossary">glossary</Link>.
         </p>
       </header>
 
