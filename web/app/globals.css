@@ -1251,3 +1251,15 @@ table.sheet.debt-holders-table th:first-child { white-space: normal; min-width: 
   .howtoread ul { margin: 6px 0 10px; }
   main button.termbtn { display: inline-flex; align-items: center; min-height: 44px; padding-block: 10px; margin-block: -10px; vertical-align: baseline; box-sizing: border-box; max-width: 100%; }
 }
+/* Guided lab (/classroom/lab). */
+.lab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; min-width: 0; }
+.lab > section + section { margin-top: 0; }
+.lab .seg button { margin-bottom: -1px; max-width: 100%; text-align: left; }
+.cycle.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 720px) { .cycle.two { grid-template-columns: 1fr; } }
+.labstep p { margin: 0; max-width: 70ch; }
+.labstep .tailorform { margin-bottom: 0; }
+.labstep .cite { min-width: 0; }
+.labstep .quotetext { border-left: 3px solid var(--ink); padding-left: 10px; }
+section.chart.labprint { display: none; }
+@media print { section.chart.labprint { display: grid; } }
