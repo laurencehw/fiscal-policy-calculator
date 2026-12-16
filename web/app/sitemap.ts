@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     "/",
     ...NAV_ITEMS.map((item) => item.href),
+    "/for/journalists",
     "/contact",
     "/privacy",
     ...presets().map((info) => `/explore/${info.id}`),

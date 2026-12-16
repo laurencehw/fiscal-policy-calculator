@@ -1214,6 +1214,16 @@ table.sheet.debt-holders-table th:first-child { white-space: normal; min-width: 
 .worked .quotetext { border-left: 3px solid var(--ink); padding-left: 10px; }
 .workedcard { margin: 16px 0; }
 
+/* For journalists (/for/journalists) and CiteBlock link. */
+.cite .quotemore { margin: 6px 0 0; font-family: var(--label); font-size: 13px; }
+.checkstep { display: grid; gap: 8px; min-width: 0; }
+.checkstep h3 { font-family: var(--display); font-weight: 500; font-size: 20px; margin: 4px 0 0; line-height: 1.25; }
+.quoteexamples { display: grid; gap: 0; border-top: 1px solid var(--rule); max-width: 70ch; }
+.quoteexample { padding: 14px 0 16px; border-bottom: 1px solid var(--rule); min-width: 0; }
+.quoteexample h3 { font-family: var(--display); font-weight: 500; font-size: 20px; margin: 0 0 4px; line-height: 1.25; color: var(--ink); display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+.quoteexample .quotetext { color: var(--ink); }
+@media (max-width: 720px) {
+  .cite .quotemore a { display: inline-flex; align-items: center; min-height: 44px; }
 /* Glossary: definition list anchors and metadata lines, reusing .scorers and .jumpnav. */
 .glossary-group, .glossary-list > div { scroll-margin-top: 64px; }
 .glossary-tech { font-weight: 400; color: var(--muted); }

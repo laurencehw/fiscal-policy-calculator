@@ -1,6 +1,7 @@
 "use client";
 // A citation a reader can copy, built from the same identity as the figure's tag,
 // plus the same reference as a BibTeX or RIS file for a reference manager.
+import Link from "next/link";
 import { useFlash } from "@/components/ChartActions";
 import { copyText, saveBlob } from "@/lib/pngdraw";
 import type { QuoteGuide } from "@/lib/quoting";
@@ -52,6 +53,9 @@ export function CiteBlock({
               <li key={item}>{item}</li>
             ))}
           </ul>
+          <p className="quotemore">
+            <Link href="/for/journalists">More on quoting figures</Link>
+          </p>
         </>
       ) : null}
       <span className="sr-only" aria-live="polite">
