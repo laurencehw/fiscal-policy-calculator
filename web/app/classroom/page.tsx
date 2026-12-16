@@ -35,7 +35,9 @@ export default function ClassroomPage() {
           I update the baseline.
         </p>
         <p className="note">
-          Progress is saved in this browser only. When you finish, print the submission page or save it as a PDF to hand in.
+          Progress is saved in this browser only. When you finish, print the submission page or save it as a PDF to hand
+          in. For plain definitions of the public-finance terms used in these problem sets, see the{" "}
+          <Link href="/glossary">glossary</Link>.
         </p>
         <details className="whytip">
           <summary>For instructors</summary>
