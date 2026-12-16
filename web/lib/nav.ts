@@ -56,6 +56,7 @@ export const NAV_GROUPS: NavGroup[] = [
 export const NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap((group) => group.items);
 
 export const FOOTER_LINKS: FooterLink[] = [
+  { href: "/for/journalists", label: "For journalists" },
   { href: "/contact", label: "Contact" },
   { href: "/privacy", label: "Privacy" },
 ];

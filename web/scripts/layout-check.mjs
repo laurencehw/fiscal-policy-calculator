@@ -44,6 +44,7 @@ export const PAGES = [
   "/estimates",
   "/audit",
   "/about",
+  "/for/journalists",
   "/contact",
   "/privacy",
   "/changes",

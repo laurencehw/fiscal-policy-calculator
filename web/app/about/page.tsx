@@ -63,7 +63,8 @@ export default function About() {
         <p>
           <Link href="/methods">Methods</Link> explains how scoring works. The{" "}
           <Link href="/audit">benchmark audit</Link> gives the figures for each group and kind of policy, the caveats on each, and
-          every benchmark.
+          every benchmark. If you are reporting on a figure, <Link href="/for/journalists">For journalists</Link> covers
+          what to check before quoting it.
         </p>
       </section>
 
