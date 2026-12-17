@@ -6,13 +6,14 @@ import { ScoringModels } from "@/components/ScoringModels";
 import { WhoPays } from "@/components/WhoPays";
 import { withoutTier, type EstimateIdentity } from "@/lib/identity";
 import type { YearRow } from "@/lib/scoreparts";
-import type { Views } from "@/lib/types";
+import type { Derivation, Views } from "@/lib/types";
 
 export function ResultSections({
   views,
   conventional,
   dynamic,
   firstYear,
+  derivation,
   collapseWhenUncovered = false,
 }: {
   views: Views;
@@ -20,6 +21,8 @@ export function ResultSections({
   dynamic?: EstimateIdentity;
   /** The headline's first year, so Who pays can say why its total differs. */
   firstYear?: YearRow;
+  /** Step-by-step derivation block for the feedback and interest arithmetic drawer. */
+  derivation?: Derivation | null;
   /** Collapse Other scoring models when the static microsimulation pilot did not cover the policy. */
   collapseWhenUncovered?: boolean;
 }) {
@@ -39,7 +42,7 @@ export function ResultSections({
           <span className="tag">difference from the CBO baseline</span>
           {dynamic ? <EstimateTag identity={withoutTier(dynamic)} /> : null}
         </div>
-        <EconomicEffects econ={views.economic} />
+        <EconomicEffects econ={views.economic} derivation={derivation} />
       </section>
       <section className="chart" id="models">
         <div className="head">

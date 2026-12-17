@@ -85,7 +85,8 @@ export function orderIds(data: SSData, ids: Iterable<string>): string[] {
   return out;
 }
 
-function yearEndFactors(factors: number[]): number[] {
+/** Year-end interest factors E_t = sqrt(F_t * F_{t+1}) from mid-year factors F_t. */
+export function yearEndFactors(factors: number[]): number[] {
   const n = factors.length;
   const ext = [...factors, (factors[n - 1] * factors[n - 1]) / factors[n - 2]];
   return factors.map((_, k) => Math.sqrt(ext[k] * ext[k + 1]));
