@@ -305,6 +305,7 @@ export async function PresetBody({ id }: { id: string }) {
           conventional={modelIdentity}
           dynamic={dynamicIdentity}
           firstYear={yearRows(c, d)[0]}
+          derivation={file.derivation}
           collapseWhenUncovered
         />
       ) : null}

@@ -1,16 +1,18 @@
 "use client";
 
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { formatMacroIdentity, formatSignedTerm, macroSteps } from "@/lib/arithmetic";
 import { money } from "@/lib/format";
-import type { Economic } from "@/lib/types";
+import type { Derivation, Economic } from "@/lib/types";
 
 const signed = (v: number, digits: number) => `${v > 0 ? "+" : v < 0 ? "-" : ""}${Math.abs(v).toFixed(digits)}`;
 
 /** The macro paths behind the dynamic score: GDP, jobs, interest rates, and the budget feedback they produce. */
-export function EconomicEffects({ econ }: { econ: Economic }) {
+export function EconomicEffects({ econ, derivation }: { econ: Economic; derivation?: Derivation | null }) {
   if (!econ.available) return <p className="note">The macroeconomic model did not run for this policy.</p>;
   const rows = econ.years.map((year, i) => ({ year, gdp: econ.gdp_level_pct[i] }));
   const peakJobs = econ.employment_millions.reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a), 0);
+  const steps = macroSteps(derivation);
   return (
     <>
       <div className="cycle four">
@@ -85,9 +87,61 @@ export function EconomicEffects({ econ }: { econ: Economic }) {
       <p className="note">
         {econ.model}. Demand effects fade over five to seven years as monetary policy responds. The one supply-side channel is the corporate capital stock, for a corporate statutory rate change only. The
         dynamic score is the conventional score, plus the deficit effects of the GDP change and of interest on the debt:{" "}
-        {money(econ.conventional_billions)} {money(-econ.revenue_feedback_billions).replace(/^([+-])/, "$1 ")} {money(econ.debt_service_billions).replace(/^([+-])/, "$1 ")} ={" "}
-        {money(econ.dynamic_total_billions)}.
+        {money(econ.conventional_billions)} {formatSignedTerm(-econ.revenue_feedback_billions)}{" "}
+        {formatSignedTerm(econ.debt_service_billions)} = {money(econ.dynamic_total_billions)}.
       </p>
+      {steps ? (
+        <details className="arithmetic">
+          <summary>Show the feedback and interest arithmetic</summary>
+          <div className="arithmeticbody">
+            <p className="note">
+              Revenue feedback applies the federal revenue-to-GDP feedback ratio to the change in economic output, so
+              extra revenue shrinks the deficit and lost revenue adds to it.
+            </p>
+            <p className="note">
+              Debt service adds interest on the cumulative deficit change from higher borrowing, or subtracts interest
+              saved from lower borrowing.
+            </p>
+            {steps.hasCorporateSupplyChannel ? (
+              <p className="note">A corporate rate change also moves the capital stock.</p>
+            ) : null}
+            <div className="tablescroll">
+              <table className="sheet">
+                <thead>
+                  <tr>
+                    <th scope="col">Fiscal year</th>
+                    <th scope="col">Conventional deficit</th>
+                    <th scope="col">Revenue feedback, deficit</th>
+                    <th scope="col">Debt service</th>
+                    <th scope="col">Dynamic deficit</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {steps.rows.map((row) => (
+                    <tr key={row.year}>
+                      <td>{row.year}</td>
+                      <td>{money(row.conventionalDeficit)}</td>
+                      <td>{money(row.revenueFeedbackDeficit)}</td>
+                      <td>{money(row.debtService)}</td>
+                      <td>{money(row.dynamicDeficit)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="note">
+              Conventional deficit + revenue feedback (deficit effect) + debt service = dynamic deficit:
+            </p>
+            <ul className="arithmeticlist">
+              {steps.rows.map((row) => (
+                <li key={row.year} className="readout">
+                  {formatMacroIdentity(row)}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </details>
+      ) : null}
     </>
   );
 }
