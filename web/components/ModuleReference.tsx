@@ -76,14 +76,14 @@ export function ModuleReference({ modules, sourceCommit }: Props) {
               <div className="methodval">
                 {mod.validation.map((item) => (
                   <p key={item.key} className="note">
-                    <b>Out-of-sample check:</b> {item.label}, {item.n} {item.n === 1 ? "case" : "cases"},{" "}
+                    <b>Option check:</b> {item.label}, {item.n} {item.n === 1 ? "case" : "cases"},{" "}
                     {gapPct(item.mean_abs_error)} average gap.
                   </p>
                 ))}
               </div>
             ) : (
               <p className="note">
-                No <Link href="/audit">out-of-sample check group</Link> covers this module yet.
+                No <Link href="/audit">option-check group</Link> covers this module yet.
               </p>
             )}
 
