@@ -138,6 +138,8 @@ def build_macro_scenario(
     net_deficit = result.static_deficit_effect + result.behavioral_offset
     horizon = len(net_deficit)
 
+    receipts_change: np.ndarray
+    outlays_change: np.ndarray
     if is_spending_policy:
         receipts_change = np.zeros(horizon)
         outlays_change = np.array(net_deficit)
