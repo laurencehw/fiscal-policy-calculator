@@ -13,6 +13,10 @@ once a night, and written as JSON under ``site_data/``:
 - ``glossary.json``: the single-source glossary of public-finance and
   budget-scoring terms (``fiscal_model.glossary.glossary_payload``), kept out
   of snapshots and the scores fingerprint.
+- ``methods-modules.json``: the module-by-module methods reference joined with
+  live parameters and out-of-sample validation summaries
+  (``fiscal_model.methods_manifest.methods_payload``), kept out of snapshots
+  and the scores fingerprint.
 - ``schema/score-result.v1.json``: the JSON Schema of one score, the API's own
   ``ScorePolicyResponse``. The site generates its TypeScript types from it.
 - ``presets/index.json``: the API's ``/presets`` answer, plus ``cbo_published``
@@ -260,6 +264,15 @@ def glossary_payload() -> dict[str, Any]:
     from fiscal_model.glossary import glossary_payload as load_glossary_payload
 
     return load_glossary_payload()
+
+
+def methods_modules_payload(
+    parameters: dict[str, Any], evidence: dict[str, Any]
+) -> dict[str, Any]:
+    """The module-by-module methods reference (``fiscal_model.methods_manifest``)."""
+    from fiscal_model.methods_manifest import methods_payload
+
+    return methods_payload(parameters, evidence)
 
 
 def baseline_payload() -> dict[str, Any]:
@@ -1009,7 +1022,9 @@ def export(
     _write(out / "package-joint.json", package_joint_payload())
     scorecard = scorecard_payload()
     _write(out / "validation" / "scorecard.json", scorecard)
-    _write(out / "validation" / "evidence.json", evidence_payload())
+    evidence = evidence_payload()
+    _write(out / "validation" / "evidence.json", evidence)
+    _write(out / "methods-modules.json", methods_modules_payload(parameters, evidence))
     _write(out / "validation" / "sealed.json", sealed_payload())
     _write(out / "validation" / "cbo2027_blind.json", cbo2027_blind_payload())
     _write(out / "validation" / "miss_explanations.json", miss_explanations_payload())

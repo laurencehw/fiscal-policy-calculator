@@ -194,6 +194,7 @@ export type Manifest = {
   /** The day the scored figures last changed; share links carry it as v=. */
   scores_date?: string;
   scores_fingerprint?: string;
+  source_commit?: string | null;
 };
 
 export type TrackerRow = {
@@ -628,6 +629,48 @@ export type GlossaryFile = {
   schema: string;
   groups: string[];
   entries: GlossaryEntry[];
+};
+
+export type MethodEquation = {
+  text: string;
+  where: string;
+  source_symbol: string;
+};
+
+export type MethodModuleParameter = {
+  id: string;
+  name: string;
+  display: string;
+  source: string;
+};
+
+export type MethodModuleValidation = {
+  key: string;
+  label: string;
+  n: number;
+  mean_abs_error: number;
+  within_15pct: number;
+};
+
+/** One entry of site_data/methods-modules.json (fiscal_model/methods_manifest.py). */
+export type MethodModule = {
+  id: string;
+  title: string;
+  summary: string;
+  equations: MethodEquation[];
+  source_file: string;
+  parameter_modules: ParameterModule[];
+  validation_classes: string[];
+  worked_example: string;
+  shortcuts: string[];
+  drawn_from: string[];
+  parameters: MethodModuleParameter[];
+  validation: MethodModuleValidation[];
+};
+
+export type MethodsModulesFile = {
+  schema: string;
+  modules: MethodModule[];
 };
 
 export type DivergenceReasonCode =

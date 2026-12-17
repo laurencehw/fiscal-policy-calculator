@@ -312,6 +312,16 @@ table.sheet.words th, table.sheet.words td { white-space: normal; text-align: le
 table.sheet.bench td:first-child { white-space: normal; min-width: 24ch; }
 table.sheet.bench .cite { font-size: 13px; font-family: var(--label); }
 .stage p { margin: 0; }
+.methodcards { display: grid; gap: 0; border-top: 2px solid var(--ink); min-width: 0; }
+.methodcard { display: grid; gap: 10px; padding: 18px 0 20px; border-bottom: 1px solid var(--rule); min-width: 0; scroll-margin-top: 64px; }
+.methodcard > * { min-width: 0; }
+.methodcard h3 { font-family: var(--display); font-weight: 500; font-size: 21px; margin: 0; line-height: 1.25; }
+.methodcard p { margin: 0; max-width: 70ch; }
+.methodeqs { display: grid; gap: 10px; min-width: 0; }
+.methodeqitem { display: grid; gap: 4px; min-width: 0; }
+.methodeq { margin: 0; padding: 8px 12px; background: var(--surface); border: 1px solid var(--rule); font-family: var(--data); font-size: 13px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; box-sizing: border-box; }
+.methodval { display: grid; gap: 4px; min-width: 0; }
+.methodshortcuts { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; max-width: 70ch; }
 
 /* Build: start from your values */
 section.values { display: grid; gap: 10px; }
@@ -755,6 +765,13 @@ details.modelsdetail { min-width: 0; }
 details.modelsdetail > summary { margin-top: 0; font-size: 15px; }
 details.modelsdetail[open] > summary { margin-bottom: 12px; }
 details.modelsdetail > .note { margin-top: 12px; }
+details.arithmetic { min-width: 0; margin-top: 12px; border-top: 1px solid var(--rule); padding-top: 8px; }
+details.arithmetic > summary { margin-top: 0; font-size: 14px; }
+details.arithmetic > summary:hover, details.arithmetic[open] > summary { color: var(--ink); }
+.arithmeticbody { margin-top: 10px; display: grid; gap: 10px; min-width: 0; }
+.arithmeticbody .readout { margin: 0; overflow-wrap: anywhere; }
+.arithmeticlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; min-width: 0; }
+table.sheet.words th.num { text-align: right; white-space: nowrap; }
 @media (max-width: 720px) {
   .headline.three { grid-template-columns: 1fr; }
   .headline .stage.pre2025 { padding-left: 12px !important; }
@@ -762,6 +779,7 @@ details.modelsdetail > .note { margin-top: 12px; }
   .jumpnav a { display: inline-flex; align-items: center; min-height: 44px; }
   .stagelinks { gap: 0 18px; }
   .stagelinks a { display: inline-flex; align-items: center; min-height: 44px; }
+  details.arithmetic > summary { display: flex; align-items: center; min-height: 44px; }
 }
 
 /* Published estimates (unit J). */

@@ -4,6 +4,14 @@
 // in ?options=, so a plan can be shared.
 import { useEffect, useMemo, useState } from "react";
 import { CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  formatLedgerEquation,
+  formatLevelBillions,
+  formatRatePct,
+  formatSignedRate,
+  ledgerStep,
+} from "@/lib/arithmetic";
+import { money } from "@/lib/format";
 import { orderIds, project, selectOption, type SSData, type SSProvision } from "@/lib/socialSecurity";
 
 const NO_CHANGE = "none";
@@ -42,6 +50,11 @@ export function SocialSecurityMenu({ data }: { data: SSData }) {
   const baseline = useMemo(() => project(data), [data]);
   const plan = useMemo(() => project(data, selected), [data, selected]);
   const byId = useMemo(() => new Map(data.provisions.map((p) => [p.provision_id, p])), [data]);
+  const targetYear = plan.depletionYear ?? plan.years[plan.years.length - 1];
+  const step = useMemo(
+    () => (targetYear === undefined ? null : ledgerStep(data, selected, targetYear)),
+    [data, selected, targetYear],
+  );
 
   const chart = baseline.years.map((year, i) => ({
     year,
@@ -227,6 +240,102 @@ export function SocialSecurityMenu({ data }: { data: SSData }) {
               </div>
             </details>
           </section>
+
+          {step ? (
+            <details className="arithmetic">
+              <summary>Show the ledger math for one year</summary>
+              <div className="arithmeticbody">
+                <p className="note">
+                  Year-end reserves equal starting reserves carried forward by the ratio of year-end interest factors,
+                  plus the year&apos;s cash balance (income rate minus cost rate times taxable payroll) carried from
+                  mid-year to year end. Each year-end factor is the geometric mean of neighboring mid-year interest
+                  factors, and the funds run out in the first year reserves end negative.
+                </p>
+                <p className="readout">
+                  {"R(t) = R(t-1) * (E(t) / E(t-1)) + (income(t) - cost(t)) * P(t) * (E(t) / F(t)), with E(t) = sqrt(F(t) * F(t+1))"}
+                </p>
+                <p className="note">
+                  {plan.depletionYear !== null
+                    ? `Depletion year, ${step.year}:`
+                    : `Last projected year, ${step.year} (plan stays solvent through the window):`}
+                </p>
+                <div className="tablescroll">
+                  <table className="sheet words">
+                    <thead>
+                      <tr>
+                        <th scope="col">Item</th>
+                        <th scope="col" className="num">
+                          Value
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>{"Starting reserves (R(t-1))"}</td>
+                        <td className="num">{formatLevelBillions(step.reserveStart)}</td>
+                      </tr>
+                      <tr>
+                        <td>Income rate</td>
+                        <td className="num">{formatRatePct(step.incomeRate)}</td>
+                      </tr>
+                      <tr>
+                        <td>Cost rate</td>
+                        <td className="num">{formatRatePct(step.costRate)}</td>
+                      </tr>
+                      <tr>
+                        <td>Taxable payroll (P(t))</td>
+                        <td className="num">{formatLevelBillions(step.taxablePayroll)}</td>
+                      </tr>
+                      <tr>
+                        <td>Annual cash balance ((income - cost) * payroll)</td>
+                        <td className="num">{money(step.cashBalance)}</td>
+                      </tr>
+                      <tr>
+                        <td>Mid-year interest factor (F(t))</td>
+                        <td className="num">{step.interestFactor.toFixed(4)}</td>
+                      </tr>
+                      <tr>
+                        <td>{"Reserve carry factor (E(t) / E(t-1))"}</td>
+                        <td className="num">{step.reserveCarryFactor.toFixed(4)}</td>
+                      </tr>
+                      <tr>
+                        <td>Cash balance factor (E(t) / F(t))</td>
+                        <td className="num">{step.cashCarryFactor.toFixed(4)}</td>
+                      </tr>
+                      <tr>
+                        <td>Interest term</td>
+                        <td className="num">{money(step.interestTerm)}</td>
+                      </tr>
+                      <tr>
+                        <td>Ending reserves (R(t))</td>
+                        <td className="num">{formatLevelBillions(step.reserveEnd)}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p className="readout">{formatLedgerEquation(step)}</p>
+                {selected.length ? (
+                  <>
+                    <p className="note">Selected OCACT provisions (added without interactions):</p>
+                    <ul className="marked">
+                      {selected.map((id) => {
+                        const p = byId.get(id);
+                        if (!p) return null;
+                        return (
+                          <li key={id}>
+                            <b>{p.label}</b>: {p.provision_id}, OCACT run {p.ocact_run}, change in balance{" "}
+                            {formatSignedRate(p.ocact_change_actuarial_balance)}% of payroll
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </>
+                ) : (
+                  <p className="note">Current law: no reform options selected.</p>
+                )}
+              </div>
+            </details>
+          ) : null}
         </div>
       </div>
 
