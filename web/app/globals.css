@@ -372,12 +372,20 @@ table.sheet.words td .cite { display: block; margin-top: 4px; font-size: 13px; }
 .submission .writeup { white-space: pre-wrap; border-left: 2px solid var(--rule); padding-left: 12px; }
 .frozen { border: 1px solid var(--rule); border-left: 3px solid var(--ink); padding: 8px 12px; display: grid; gap: 4px; max-width: 40rem; }
 .frozen p { margin: 0; font-size: 15px; }
+.blankonly { display: none; }
 @media print {
   :root { --paper: #fff; --surface: #fff; --ink: #000; --muted: #444; --rule: #bbb; }
   .noprint { display: none !important; }
   body { background: #fff; color: #000; font-size: 12pt; }
   .wrap { padding: 0; gap: 16px; max-width: none; }
   .submission { border-top: 0; }
+  body.print-blank-worksheet .exercises.noprint { display: grid !important; gap: 24px; }
+  body.print-blank-worksheet .blankonly { display: block; }
+  body.print-blank-worksheet .submission,
+  body.print-blank-worksheet .exercise .tailorform,
+  body.print-blank-worksheet .exercise .feedback,
+  body.print-blank-worksheet .exercise .checked,
+  body.print-blank-worksheet .savedanswer { display: none !important; }
 }
 .tailorform fieldset.lockable { gap: 16px; }
 .frozen .linkbox { font-family: var(--data); font-size: 13px; padding: 6px 8px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); width: 100%; box-sizing: border-box; }
@@ -407,6 +415,19 @@ table.syllabustable td:nth-child(3) { min-width: 18ch; }
 @media (max-width: 720px) {
   .syllabuslinks { gap: 0; }
   table.syllabustable a { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; }
+}
+.placeholder { border: 1px dashed var(--rule); padding: 10px 14px; color: var(--muted); max-width: 70ch; }
+.placeholder p { margin: 0; font-size: 15px; }
+.rubrics { display: grid; border-top: 1px solid var(--rule); max-width: 70ch; min-width: 0; }
+.rubric { border-bottom: 1px solid var(--rule); padding: 4px 0 8px; min-width: 0; }
+.rubric > summary { list-style: none; display: flex; align-items: baseline; gap: 8px; margin-top: 0; padding: 6px 0; font-family: var(--display); font-size: 19px; line-height: 1.3; color: var(--ink); cursor: pointer; }
+.rubric > summary::-webkit-details-marker { display: none; }
+.rubric > summary::before { content: "\25B8"; font-size: 0.75em; color: var(--muted); flex: none; }
+.rubric[open] > summary::before { content: "\25BE"; }
+.rubric-body { display: grid; gap: 10px; padding: 4px 0 6px 16px; border-left: 2px solid var(--rule); margin-top: 4px; min-width: 0; }
+.rubric-body h3 { font-family: var(--label); font-size: 13px; letter-spacing: 0.05em; font-variant-caps: all-small-caps; color: var(--muted); font-weight: 600; margin: 4px 0 0; }
+@media (max-width: 720px) {
+  .rubric > summary { align-items: center; min-height: 44px; }
 }
 
 /* Ask */

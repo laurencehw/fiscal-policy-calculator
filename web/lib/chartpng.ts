@@ -9,6 +9,15 @@ export const TITLE_LINE = 18;
 export const FOOT_FONT = "12px sans-serif";
 export const FOOT_LINE = 16;
 
+export const SLIDE_WIDTH = 1920;
+export const SLIDE_HEIGHT = 1080;
+export const SLIDE_PAD = 64;
+export const SLIDE_GAP = 24;
+export const SLIDE_TITLE_FONT = "44px Georgia, serif";
+export const SLIDE_TITLE_LINE = 54;
+export const SLIDE_FOOT_FONT = "24px sans-serif";
+export const SLIDE_FOOT_LINE = 32;
+
 export type PngText = { title: string; footer: string[] };
 
 /**
@@ -77,6 +86,83 @@ export function pngLayout(
     titleY: PNG_PAD + TITLE_LINE - 4,
     footY: PNG_PAD + FOOT_LINE - 4,
     height: header + chartHeight + footer,
+  };
+}
+
+export type SlideLayout = {
+  width: number;
+  height: number;
+  pad: number;
+  titleFont: string;
+  titleLine: number;
+  footFont: string;
+  footLine: number;
+  titleLines: string[];
+  footLines: string[];
+  /** Baseline y of the first title line. */
+  titleY: number;
+  /** Destination box for the chart, aspect-fitted inside the middle band. */
+  chartX: number;
+  chartY: number;
+  chartWidth: number;
+  chartHeight: number;
+  /** Baseline y of the first footer line. */
+  footY: number;
+};
+
+/**
+ * Fixed 1920x1080 (16:9) slide layout: larger title above, aspect-fitted chart
+ * in the middle, and wrapped identity + site footer pinned inside the bottom margin.
+ */
+export function slideLayout(
+  text: PngText,
+  sourceWidth: number,
+  sourceHeight: number,
+  measureTitle: (sample: string) => number,
+  measureFoot: (sample: string) => number,
+): SlideLayout {
+  const width = SLIDE_WIDTH;
+  const height = SLIDE_HEIGHT;
+  const pad = SLIDE_PAD;
+  const inner = Math.max(1, width - 2 * pad);
+  const titleLines = text.title ? wrapText(text.title, inner, measureTitle) : [];
+  const footLines = text.footer.flatMap((line) => wrapText(line, inner, measureFoot));
+
+  const titleY = pad + SLIDE_TITLE_LINE - 10;
+  const titleBottom = titleLines.length ? pad + titleLines.length * SLIDE_TITLE_LINE : pad;
+
+  const footHeight = footLines.length ? footLines.length * SLIDE_FOOT_LINE : 0;
+  const footTop = height - pad - footHeight;
+  const footY = footTop + SLIDE_FOOT_LINE - 6;
+
+  const availTop = titleLines.length ? titleBottom + SLIDE_GAP : pad;
+  const availBottom = footLines.length ? footTop - SLIDE_GAP : height - pad;
+  const availHeight = Math.max(1, availBottom - availTop);
+
+  const sw = Math.max(1, sourceWidth);
+  const sh = Math.max(1, sourceHeight);
+  const scale = Math.min(inner / sw, availHeight / sh);
+  const chartWidth = Math.max(1, Math.round(sw * scale));
+  const chartHeight = Math.max(1, Math.round(sh * scale));
+  const chartX = Math.round(pad + (inner - chartWidth) / 2);
+  const chartY = Math.round(availTop + (availHeight - chartHeight) / 2);
+
+  return {
+    width,
+    height,
+    pad,
+    titleFont: SLIDE_TITLE_FONT,
+    titleLine: SLIDE_TITLE_LINE,
+    footFont: SLIDE_FOOT_FONT,
+    footLine: SLIDE_FOOT_LINE,
+    titleLines,
+    footLines,
+    titleY,
+    chartX,
+    chartY,
+    chartWidth,
+    chartHeight,
+    footY,
   };
 }
 

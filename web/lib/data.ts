@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import type { PackageJoint } from "./packageJoint";
-import type { ClassroomAssignment, ClassroomIndexRow } from "./classroom";
+import type { ClassroomAssignment, ClassroomIndexRow, ClassroomRubricsFile } from "./classroom";
 import type { SSData } from "./socialSecurity";
 import type { BaselineFile } from "./baseline";
 import type { BudgetAnatomyFile } from "./anatomy";
@@ -91,6 +91,11 @@ export function classroomAssignment(id: string): ClassroomAssignment | null {
   const file = path.join(DATA_DIR, "classroom", `${id}.json`);
   if (!fs.existsSync(file)) return null;
   return read<ClassroomAssignment>("classroom", `${id}.json`);
+}
+
+/** Open instructor rubrics and discussion questions (site_data/classroom/rubrics.json). */
+export function classroomRubrics(): ClassroomRubricsFile {
+  return read<ClassroomRubricsFile>("classroom", "rubrics.json");
 }
 
 export function statesData(): StatesData {

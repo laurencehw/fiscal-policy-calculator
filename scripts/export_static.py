@@ -49,9 +49,10 @@ once a night, and written as JSON under ``site_data/``:
   summary, CRS subjects, and the CBO estimate (including its annual path).
 - ``values.json``: Build's five starting philosophies and the package the
   deterministic composer picks for each, with the "why" line for every pick.
-- ``classroom/index.json`` and ``classroom/<id>.json``: the Classroom
-  assignments as a student sees them, without instructor notes or the numbers
-  an answer is checked against; the engine's ``/classroom/check`` holds those.
+- ``classroom/index.json``, ``classroom/<id>.json`` and ``classroom/rubrics.json``:
+  the Classroom assignments as a student sees them (without instructor notes or
+  the numbers an answer is checked against; the engine's ``/classroom/check``
+  holds those) plus the open instructor rubrics (``classroom.rubrics.rubrics_payload``).
 - ``ranges.json``: where a corporate-rate or published-range preset sits among
   the houses that scored it (``estimator_ranges.house_strip``).
 - ``estimates.json``: published scores of each preset by other organizations, as published; see docs/PROVENANCE_POLICY.md
@@ -724,6 +725,13 @@ def classroom_payloads() -> dict[str, Any]:
     }
 
 
+def classroom_rubrics_payload() -> dict[str, Any]:
+    """Open instructor rubrics and discussion questions (``classroom.rubrics``)."""
+    from classroom.rubrics import rubrics_payload
+
+    return rubrics_payload()
+
+
 _COMMIT_SHA = re.compile(r"^[0-9a-fA-F]{40}$")
 
 
@@ -1033,6 +1041,7 @@ def export(
     _write(out / "classroom" / "index.json", classroom["index"])
     for assignment in classroom["assignments"]:
         _write(out / "classroom" / f"{assignment['id']}.json", assignment)
+    _write(out / "classroom" / "rubrics.json", classroom_rubrics_payload())
     _write(
         out / "schema" / f"score-result.v{SCHEMA_VERSION}.json",
         api.ScorePolicyResponse.model_json_schema(),

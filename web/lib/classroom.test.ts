@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  ASSIGNMENT_COPY_INSTRUCTION,
   answerLabel,
+  assignmentMarkdown,
   baselineTag,
   completed,
   formatAnswer,
@@ -105,4 +107,45 @@ test("splitSitePaths leaves fractions, slash words, external URLs, file paths, p
   ]) {
     assert.deepEqual(splitSitePaths(plain), [{ text: plain }]);
   }
+});
+
+test("assignmentMarkdown includes title, URL, single or all levels, optional time, and instruction", () => {
+  const withLevel = assignmentMarkdown({
+    title: "The Laffer Curve: Revenue and Incentives",
+    url: "https://fiscal.lwilsesamson.com/classroom/laffer_curve?level=graduate",
+    levels: ["undergraduate", "graduate", "advanced"],
+    urlLevel: "graduate",
+    minutes: 50,
+  });
+  assert.equal(
+    withLevel,
+    [
+      "# The Laffer Curve: Revenue and Incentives",
+      "",
+      "Link: https://fiscal.lwilsesamson.com/classroom/laffer_curve?level=graduate",
+      "Level: Graduate",
+      "Estimated time: about 50 minutes",
+      "",
+      ASSIGNMENT_COPY_INSTRUCTION,
+    ].join("\n"),
+  );
+
+  const withoutLevelOrTime = assignmentMarkdown({
+    title: "The Laffer Curve: Revenue and Incentives",
+    url: "https://fiscal.lwilsesamson.com/classroom/laffer_curve",
+    levels: ["undergraduate", "graduate", "advanced"],
+    urlLevel: null,
+  });
+  assert.equal(
+    withoutLevelOrTime,
+    [
+      "# The Laffer Curve: Revenue and Incentives",
+      "",
+      "Link: https://fiscal.lwilsesamson.com/classroom/laffer_curve",
+      "Levels: Undergraduate, Graduate, Advanced",
+      "",
+      ASSIGNMENT_COPY_INSTRUCTION,
+    ].join("\n"),
+  );
+  assert.doesNotMatch(withoutLevelOrTime, /Estimated time/);
 });

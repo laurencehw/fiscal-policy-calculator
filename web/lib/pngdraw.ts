@@ -1,7 +1,18 @@
 // Browser-only: turn SVG markup into a PNG with the title above and the
 // estimate's tag below, sized by pngLayout. Kept apart from chartpng.ts so the
 // arithmetic there stays testable under node.
-import { FOOT_FONT, FOOT_LINE, PNG_PAD, TITLE_FONT, TITLE_LINE, pngLayout, type PngText } from "./chartpng";
+import {
+  FOOT_FONT,
+  FOOT_LINE,
+  PNG_PAD,
+  SLIDE_FOOT_FONT,
+  SLIDE_TITLE_FONT,
+  TITLE_FONT,
+  TITLE_LINE,
+  pngLayout,
+  slideLayout,
+  type PngText,
+} from "./chartpng";
 
 /** Inline the computed stroke and fill of a chart on the page, so the PNG keeps its colours. */
 export function svgMarkup(svg: SVGSVGElement): { markup: string; width: number; height: number } {
@@ -17,6 +28,9 @@ export function svgMarkup(svg: SVGSVGElement): { markup: string; width: number; 
     if (style.stroke && style.stroke !== "none") element.setAttribute("stroke", style.stroke);
     if (style.fill && style.fill !== "none") element.setAttribute("fill", style.fill);
   });
+  if (!clone.getAttribute("viewBox")) {
+    clone.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  }
   clone.setAttribute("width", String(width));
   clone.setAttribute("height", String(height));
   clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
@@ -28,7 +42,13 @@ export function pageColors(): { ink: string; paper: string } {
   return { ink: body.color || "#1b1b1a", paper: body.backgroundColor || "#fbfaf6" };
 }
 
-export function renderPng(markup: string, width: number, height: number, text: PngText): Promise<Blob> {
+export function renderPng(
+  markup: string,
+  width: number,
+  height: number,
+  text: PngText,
+  mode: "chart" | "slide" = "chart",
+): Promise<Blob> {
   const url = URL.createObjectURL(new Blob([markup], { type: "image/svg+xml;charset=utf-8" }));
   return new Promise((resolve, reject) => {
     const image = new Image();
@@ -44,20 +64,34 @@ export function renderPng(markup: string, width: number, height: number, text: P
         ctx.font = font;
         return ctx.measureText(sample).width;
       };
-      const layout = pngLayout(text, width, height, measure(TITLE_FONT), measure(FOOT_FONT));
-      canvas.width = width * 2;
-      canvas.height = layout.height * 2;
-      ctx.scale(2, 2);
       const { ink, paper } = pageColors();
-      ctx.fillStyle = paper;
-      ctx.fillRect(0, 0, width, layout.height);
-      ctx.fillStyle = ink;
-      ctx.font = TITLE_FONT;
-      layout.titleLines.forEach((line, i) => ctx.fillText(line, PNG_PAD, layout.titleY + i * TITLE_LINE));
-      ctx.drawImage(image, 0, layout.header, width, height);
-      ctx.font = FOOT_FONT;
-      const top = layout.header + height;
-      layout.footLines.forEach((line, i) => ctx.fillText(line, PNG_PAD, top + layout.footY + i * FOOT_LINE));
+      if (mode === "slide") {
+        const layout = slideLayout(text, width, height, measure(SLIDE_TITLE_FONT), measure(SLIDE_FOOT_FONT));
+        canvas.width = layout.width;
+        canvas.height = layout.height;
+        ctx.fillStyle = paper;
+        ctx.fillRect(0, 0, layout.width, layout.height);
+        ctx.fillStyle = ink;
+        ctx.font = layout.titleFont;
+        layout.titleLines.forEach((line, i) => ctx.fillText(line, layout.pad, layout.titleY + i * layout.titleLine));
+        ctx.drawImage(image, layout.chartX, layout.chartY, layout.chartWidth, layout.chartHeight);
+        ctx.font = layout.footFont;
+        layout.footLines.forEach((line, i) => ctx.fillText(line, layout.pad, layout.footY + i * layout.footLine));
+      } else {
+        const layout = pngLayout(text, width, height, measure(TITLE_FONT), measure(FOOT_FONT));
+        canvas.width = width * 2;
+        canvas.height = layout.height * 2;
+        ctx.scale(2, 2);
+        ctx.fillStyle = paper;
+        ctx.fillRect(0, 0, width, layout.height);
+        ctx.fillStyle = ink;
+        ctx.font = TITLE_FONT;
+        layout.titleLines.forEach((line, i) => ctx.fillText(line, PNG_PAD, layout.titleY + i * TITLE_LINE));
+        ctx.drawImage(image, 0, layout.header, width, height);
+        ctx.font = FOOT_FONT;
+        const top = layout.header + height;
+        layout.footLines.forEach((line, i) => ctx.fillText(line, PNG_PAD, top + layout.footY + i * FOOT_LINE));
+      }
       URL.revokeObjectURL(url);
       canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("empty png"))), "image/png");
     };
