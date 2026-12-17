@@ -47,10 +47,12 @@ export function GuidedLab({
   presets,
   scoresDate,
   baseline,
+  pinnedSnapshotId = null,
 }: {
   presets: LabPreset[];
   scoresDate: string;
   baseline: string;
+  pinnedSnapshotId?: string | null;
 }) {
   const [presetId, setPresetId] = useState<LabPresetId>(presets[0].id);
   const [progress, setProgress] = useState<LabProgress>(() => ({ ...EMPTY_LAB_PROGRESS }));
@@ -66,14 +68,14 @@ export function GuidedLab({
     const params = new URLSearchParams(window.location.search);
     const initial = labPresetIdFrom(params.get("preset"));
     setPresetId(initial);
-    setProgress(loadProgress(labProgressKey(initial)));
+    setProgress(loadProgress(labProgressKey(initial, pinnedSnapshotId)));
     setToday(new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }));
     setReady(true);
-  }, []);
+  }, [pinnedSnapshotId]);
 
   useEffect(() => {
-    if (ready) saveProgress(labProgressKey(presetId), progress);
-  }, [ready, presetId, progress]);
+    if (ready) saveProgress(labProgressKey(presetId, pinnedSnapshotId), progress);
+  }, [ready, presetId, pinnedSnapshotId, progress]);
 
   const active = presets.find((item) => item.id === presetId) ?? presets[0];
   const tier = FIGURE_TIERS[active.tierKey];
@@ -88,7 +90,7 @@ export function GuidedLab({
   function choosePreset(next: LabPresetId) {
     if (next === presetId) return;
     setPresetId(next);
-    setProgress(loadProgress(labProgressKey(next)));
+    setProgress(loadProgress(labProgressKey(next, pinnedSnapshotId)));
     setOffsetError("");
     const params = new URLSearchParams(window.location.search);
     params.set("preset", next);
@@ -100,11 +102,19 @@ export function GuidedLab({
   }
 
   const figuresNote = [
-    scoresDate ? `Current figures dated ${longDate(scoresDate)}` : "Current figures",
+    pinnedSnapshotId
+      ? `Pinned to figures dated ${longDate(scoresDate)} (snapshot ${pinnedSnapshotId})`
+      : scoresDate
+        ? `Current figures dated ${longDate(scoresDate)}`
+        : "Current figures",
     baseline,
   ]
     .filter(Boolean)
     .join(", ");
+
+  const whoPaysMissing = pinnedSnapshotId
+    ? "This snapshot does not record who pays."
+    : (active.whoPaysUnavailableReason ?? "No distribution table for this policy.");
 
   const predictSignLabel =
     progress.predictSign === "reduces"
@@ -131,7 +141,7 @@ export function GuidedLab({
           ))}
         </div>
         <p className="note">
-          <b>{active.name}.</b> {active.summary}{" "}
+          <b>{active.name}.</b> {active.summary ? `${active.summary} ` : ""}
           <Link href={active.explorePath}>Open full proposal page</Link>
         </p>
       </div>
@@ -357,7 +367,7 @@ export function GuidedLab({
             <p className="note">{whoPaysCaveat(active.whoPays.engine)}</p>
           </div>
         ) : (
-          <p className="note">{active.whoPaysUnavailableReason ?? "No distribution table for this policy."}</p>
+          <p className="note">{whoPaysMissing}</p>
         )}
 
         {active.dynamic ? (
@@ -493,7 +503,7 @@ export function GuidedLab({
           <p>
             {active.whoPays
               ? `${active.whoPays.groupName} (${active.whoPays.year}): ${pct(active.whoPays.topSharePct)} of first-year static tax change`
-              : active.whoPaysUnavailableReason ?? "No distribution table for this policy."}
+              : whoPaysMissing}
             {active.dynamic
               ? ` · Dynamic score: ${money(active.dynamic.total)} (conventional ${money(active.dynamic.conventional)}, economic feedback ${money(active.dynamic.revenueFeedbackDeficit)}, debt service ${money(active.dynamic.debtService)})`
               : ""}

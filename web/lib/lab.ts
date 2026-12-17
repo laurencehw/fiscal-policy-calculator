@@ -1,10 +1,12 @@
 // Pure helpers for the guided 15-minute lab at /classroom/lab (no React, no fs).
 import { plainDescription, presetDisplayName, shortLabel } from "./format";
+import { credibilityFromBand, frozenView } from "./frozenPreset";
 import { againstPre2025Law, estimateIdentity, type EstimateIdentity } from "./identity";
 import { quoteGuide, type QuoteGuide } from "./quoting";
+import { latestEntry, resolveSnapshot, type Snapshot, type SnapshotIndex } from "./research";
 import { parametersLine } from "./scoreMath";
 import { checkStage, publishedScore, publishedStage } from "./scoreparts";
-import { citation } from "./share";
+import { citation, longDate, withVersion } from "./share";
 import { FIGURE_TIERS, type FigureTierKey } from "./tiers";
 import type { PresetFile, PresetInfo, ResultViews } from "./types";
 import { workingSteps } from "./working";
@@ -241,6 +243,173 @@ export function buildLabPreset(args: {
   };
 }
 
+const SNAPSHOT_IDENTITY_TOL = 0.01;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+function finiteNum(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+/**
+ * Build the lab view of one preset from a frozen snapshot file.
+ * Returns null for unknown ids, presets absent from the snapshot, or missing headline figures.
+ */
+export function buildLabPresetFromSnapshot(
+  snapshot: Snapshot,
+  id: string,
+  args: {
+    site: string;
+    info?: PresetInfo | null;
+  },
+): LabPreset | null {
+  if (!isLabPresetId(id)) return null;
+  const record = snapshot.presets.find((item) => item.id === id);
+  if (!record) return null;
+  const view = frozenView(snapshot, id);
+  if (!view || view.conventional === null) return null;
+
+  const budgetWindow = view.budgetWindow ?? snapshot.budget_windows[0] ?? "";
+  const baselineVintage = view.baselineVintage ?? snapshot.baseline_vintages[0];
+  const cred = credibilityFromBand(record.error_band);
+  const status = args.info?.status ?? null;
+  const lawAware = (identity: EstimateIdentity) =>
+    status?.pre_2025_law ? againstPre2025Law(identity) : identity;
+  const modelIdentity = lawAware(
+    estimateIdentity(
+      {
+        ...(budgetWindow ? { budget_window: budgetWindow } : {}),
+        ...(baselineVintage ? { baseline_vintage: baselineVintage } : {}),
+        credibility: cred,
+      },
+      "model",
+    ),
+  );
+
+  const summary = args.info?.description ? parametersLine(plainDescription(args.info.description)) : "";
+  const explorePath = withVersion(`/explore/${id}`, snapshot.id);
+  const cite = citation({
+    title: view.name,
+    identity: modelIdentity,
+    path: `/explore/${id}`,
+    scoresDate: snapshot.id,
+    site: args.site,
+  });
+
+  const pubInfo: Pick<PresetInfo, "cbo_published" | "cbo_score" | "cbo_source" | "cbo_date"> = {
+    cbo_published: record.published?.is_published_score === true,
+    cbo_score: finiteNum(record.published?.billions),
+    cbo_source: typeof record.published?.source === "string" ? record.published.source : null,
+    cbo_date: typeof record.published?.date === "string" ? record.published.date : null,
+  };
+  const pub = publishedScore(pubInfo, cred);
+  const chk = checkStage(cred);
+  const published: LabPublished | null = pub
+    ? { source: pub.source, figure: pub.billions, window: pub.window, date: pub.date }
+    : null;
+  const noPublishedNote =
+    published !== null
+      ? null
+      : view.published.kind === "unpublished"
+        ? `${NO_PUBLISHED_SCORE_LINE} The comparison figure on file is not a published estimate.`
+        : NO_PUBLISHED_SCORE_LINE;
+
+  const guide = quoteGuide({
+    name: view.name,
+    modelBillions: view.conventional,
+    budgetWindow: modelIdentity.window,
+    baseline: modelIdentity.baseline,
+    tierKey: chk.tierKey,
+    published: pub,
+    pre2025Law: Boolean(status?.pre_2025_law),
+    url: cite.url,
+  });
+
+  // First-year static revenue and behavioral offset from conventional.year_by_year[0].
+  // Same sign convention as derivation.years[0]: revenue_effect is static revenue (positive raises revenue)
+  // and behavioral_offset is signed with static revenue, so -(revenue_effect - behavioral_offset) = final_effect.
+  const y0 = record.conventional.year_by_year?.[0] ?? null;
+  const y0Year = y0 ? finiteNum(y0.year) : null;
+  const y0Static = y0 ? finiteNum(y0.revenue_effect) : null;
+  const y0Offset = y0 ? finiteNum(y0.behavioral_offset) : null;
+  const y0Final = y0 ? finiteNum(y0.final_effect) : null;
+  let firstYear: LabFirstYear | null = null;
+  let unbrokenNote: string | null = null;
+  if (
+    y0Year !== null &&
+    y0Static !== null &&
+    y0Offset !== null &&
+    y0Final !== null &&
+    Math.abs(y0Static) > ZERO_TOL &&
+    Math.abs(y0Final + y0Static - y0Offset) <= SNAPSHOT_IDENTITY_TOL
+  ) {
+    firstYear = {
+      year: y0Year,
+      staticRevenue: y0Static,
+      behavioralOffset: y0Offset,
+      offsetSharePct: (Math.abs(y0Offset) / Math.abs(y0Static)) * 100,
+    };
+  } else {
+    unbrokenNote =
+      "This module reports the change in the deficit directly. It is not split into a static and a behavioral part here.";
+  }
+
+  // Dynamic figure and its components in deficit convention (conventional + feedback + debt service = total).
+  const dynTotal = view.dynamic;
+  const dynFeedback = finiteNum(record.dynamic.revenue_feedback);
+  const dynDebt = finiteNum(record.dynamic.debt_service);
+  const dynamic: LabDynamic | null =
+    dynTotal !== null && dynFeedback !== null && dynDebt !== null
+      ? {
+          total: dynTotal,
+          conventional: view.conventional,
+          revenueFeedbackDeficit: -dynFeedback,
+          debtService: dynDebt,
+          model: view.dynamicModel,
+        }
+      : null;
+
+  return {
+    id,
+    name: view.name,
+    summary,
+    budgetWindow: modelIdentity.window,
+    baseline: modelIdentity.baseline,
+    tenYearConventional: view.conventional,
+    firstYear,
+    unbrokenNote,
+    published,
+    noPublishedNote,
+    tierKey: chk.tierKey,
+    ownRowErrorLine: chk.line,
+    benchHref: chk.benchHref,
+    dynamic,
+    whoPays: null,
+    whoPaysUnavailableReason: null,
+    quoteGuide: guide,
+    explorePath,
+  };
+}
+
+/** Snapshot reference to use when pinning /classroom/lab, preferring currentRef when it resolves. */
+export function labPinRef(index: SnapshotIndex, currentRef: string): string | null {
+  const resolved = currentRef ? resolveSnapshot(index, currentRef) : null;
+  return resolved?.id ?? latestEntry(index)?.id ?? null;
+}
+
+/** Why a `v` ref on /classroom/lab cannot be pinned, naming any snapshots from that date. */
+export function labUnavailableSentence(index: SnapshotIndex, v: string): string {
+  const ref = v.trim();
+  const date = ref.slice(0, 10);
+  const sameDay = ISO_DATE.test(date)
+    ? index.snapshots.filter((s) => s.scores_date === date).map((s) => s.id)
+    : [];
+  if (ISO_DATE.test(ref)) {
+    return `This link names figures dated ${longDate(ref)}, and this site holds no snapshot from that date, so the lab cannot be pinned to those figures. Below is the lab on the current figures.`;
+  }
+  const others = sameDay.length ? ` Snapshots from that date: ${sameDay.join(", ")}.` : "";
+  return `This link names snapshot ${ref}, which this site has no record of, so the lab cannot be pinned to those figures.${others} Below is the lab on the current figures.`;
+}
+
 export type OffsetShareCheck = {
   withinTolerance: boolean;
   answerPct: number;
@@ -331,8 +500,9 @@ export const EMPTY_LAB_PROGRESS: LabProgress = {
   quoteDraft: null,
 };
 
-export function labProgressKey(presetId: LabPresetId): string {
-  return `fpc-classroom:lab:${presetId}`;
+export function labProgressKey(presetId: LabPresetId, snapshotId?: string | null): string {
+  const pin = snapshotId?.trim();
+  return pin ? `fpc-classroom:lab:${pin}:${presetId}` : `fpc-classroom:lab:${presetId}`;
 }
 
 const textField = (value: unknown, max: number): string | undefined =>

@@ -40,6 +40,7 @@ export const PAGES = [
   "/ask",
   "/classroom",
   "/classroom/lab",
+  "/classroom/lab?v=2026-11-05-3fe9d5533318",
   "/methods",
   "/parameters",
   "/glossary",

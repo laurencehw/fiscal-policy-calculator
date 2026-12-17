@@ -3,11 +3,11 @@
 import { useFlash } from "@/components/ChartActions";
 import { copyText, saveBlob } from "@/lib/pngdraw";
 
-export function CopyButton({ text, label }: { text: string; label: string }) {
+export function CopyButton({ text, label, className }: { text: string; label: string; className?: string }) {
   const [note, flash] = useFlash();
   return (
     <>
-      <button type="button" onClick={() => void copyText(text).then(() => flash("Copied"))}>
+      <button type="button" className={className} onClick={() => void copyText(text).then(() => flash("Copied"))}>
         {note || label}
       </button>
       <span className="sr-only" aria-live="polite">
