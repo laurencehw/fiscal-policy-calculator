@@ -1,0 +1,456 @@
+schema: fiscal-policy-calculator/methods-modules/v1
+modules:
+  - id: individual_income
+    title: Individual income tax
+    summary: >-
+      I score an individual income tax rate change in two conventional steps from
+      IRS Statistics of Income data: the static change on income above the
+      threshold, then a behavioral offset using the elasticity of taxable income.
+      For ordinary-bracket rate changes I exclude preferentially taxed long-term
+      capital gains from the base, while AGI-stated surtaxes keep total income
+      above the floor. The behavioral weight uses equation three of Saez, Slemrod
+      and Giertz for rate changes and falls back to a flat half-weight on other
+      income tax changes.
+    equations:
+      - text: "static_revenue = rate_change * marginal_income * ordinary_share * num_filers"
+        where: >-
+          rate_change is the change in the marginal tax rate, marginal_income is
+          average income above the threshold, ordinary_share removes
+          preferentially taxed gains on ordinary rate changes, and num_filers is
+          the IRS SOI filer count above the floor.
+        source_symbol: _estimate_from_irs_data
+      - text: "offset = static_effect * elasticity * weight, weight = tau / (1 - tau) * a"
+        where: >-
+          static_effect is the static revenue change, elasticity is the
+          elasticity of taxable income, tau is the baseline marginal rate above
+          the threshold, and a is the Pareto tail parameter from IRS SOI Table
+          1.1.
+        source_symbol: estimate_behavioral_offset
+    source_file: fiscal_model/policies_core.py
+    parameter_modules:
+      - individual_income
+    validation_classes:
+      - ordinary_rate_change
+      - agi_inclusive_surtax
+    worked_example: top-rate-39-6
+    shortcuts:
+      - >-
+        Other non-rate income tax changes fall back to a flat half-weight on the
+        elasticity rather than a bracket-specific Pareto weight.
+      - >-
+        The preferential-income adjustment is measured on the pooled base rather
+        than separately by filing status because the capital-gains series has no
+        filing-status dimension.
+    drawn_from:
+      - web/app/methods/page.tsx
+      - fiscal_model/policies_core.py
+      - fiscal_model/behavioral_weight.py
+
+  - id: capital_gains
+    title: Capital gains
+    summary: >-
+      I score capital gains rate changes bracket by bracket against projected
+      realizations from IRS Statistics of Income tables, applying a semi-log
+      realizations response with separate first-year transitory and ongoing
+      persistent elasticities. Realizations that do not occur stay in the
+      accrued-gains stock, which affects later realizations and gains transferred
+      at death. When a proposal eliminates step-up in basis at death, a lock-in
+      wedge scales down the realizations response because holding until death no
+      longer escapes the tax.
+    equations:
+      - text: "R1 = R0 * exp(-b * (tau1 - tau0)), b = elasticity / reference_rate"
+        where: >-
+          R0 and R1 are baseline and reform realizations in a bracket, tau0 and
+          tau1 are baseline and reform effective rates, and b is the semi-log
+          response coefficient scaled at the reference rate.
+        source_symbol: _realizations_ratio
+      - text: "offset = sum((tau1 - tau0) * r0 - (tau1 * r1 - tau0 * r0)) * phase"
+        where: >-
+          r0 and r1 are projected baseline and reform realizations per bracket
+          including the accrued-gains stock ratio, and phase is the policy
+          phase-in factor.
+        source_symbol: estimate_behavioral_offset
+      - text: "wedge = (1 - (1 - escape_share) * discount) / (1 - discount)"
+        where: >-
+          escape_share is the death exit rate divided by the combined realization
+          and death exit rate, and discount is the deferral discount factor over
+          the expected holding horizon.
+        source_symbol: lock_in_wedge
+    source_file: fiscal_model/policies_core.py
+    parameter_modules:
+      - capital_gains
+    validation_classes:
+      - capital_gains
+    worked_example: step-up-basis-eliminate
+    shortcuts:
+      - >-
+        A thresholded capital gains policy uses the slice's share of national
+        realizations to stand in for its share of the accrued-gains stock, which
+        IRS SOI does not report.
+      - >-
+        When accrued-gains baseline data are unavailable, the lock-in wedge and
+        stock ratio degrade to unity rather than failing.
+    drawn_from:
+      - fiscal_model/policies_core.py
+
+  - id: corporate
+    title: Corporate income tax
+    summary: >-
+      I model corporate rate changes in two modes: a reported mode using a fitted
+      profits base and a derived mode that builds the statutory base from IRS SOI
+      Table eleven, Treasury corporate receipts, and CBO's projected corporate
+      receipts path. In derived mode, the behavioral offset captures
+      multinational profit shifting scaled to the reform statutory rate, and
+      estimated-payment timing splits each tax year's liability across consecutive
+      fiscal years. International, research expensing, bonus depreciation, and
+      book minimum channels are added as separate annual components.
+    equations:
+      - text: "static = delta * projected_statutory_base(year) * marginal_credit_factor"
+        where: >-
+          delta is the reform statutory rate minus the baseline rate,
+          projected_statutory_base scales CBO's corporate receipts path by the
+          base-per-receipt-dollar ratio, and marginal_credit_factor adjusts for
+          credit carryforwards.
+        source_symbol: _derived_rate_effect
+      - text: "offset = static_effect * profit_shifting_semi_elasticity * reform_rate"
+        where: >-
+          static_effect is the derived static corporate revenue change,
+          profit_shifting_semi_elasticity is the profit response per rate point,
+          and reform_rate is the post-reform statutory corporate rate.
+        source_symbol: estimate_behavioral_offset
+      - text: "phase_t = s + (1 - s) * base(t - 1) / base(t)"
+        where: >-
+          s is the share of calendar-year corporate tax liability collected in
+          the same federal fiscal year under IRC section 6655, and base(t) is
+          the projected statutory corporate base in fiscal year t.
+        source_symbol: get_phase_in_factor
+    source_file: fiscal_model/corporate.py
+    parameter_modules:
+      - corporate
+    validation_classes:
+      - corporate
+    worked_example: corporate-28pct
+    shortcuts:
+      - >-
+        The international, research expensing, bonus depreciation, and book
+        minimum provisions use fixed annual base constants rather than a
+        firm-level corporate microsimulation.
+      - >-
+        Published estimators disagree on the per-point corporate yield, and the
+        residual between agency estimates is a disagreement this module cannot
+        close.
+    drawn_from:
+      - fiscal_model/corporate.py
+      - site_data/parameters.json
+
+  - id: estate
+    title: Estate and gift tax
+    summary: >-
+      I model federal estate and gift tax exemptions and rate changes by fitting
+      a Pareto survival distribution for the estate tax base to IRS Statistics of
+      Income Table one size classes. Annual revenue multiplies the taxable base
+      above the exemption by the statutory rate and an effective-rate factor read
+      from the SOI anchor row. Behavioral offsets combine a net-of-tax estate
+      planning response for rate changes with a gift-shifting response.
+    equations:
+      - text: "base(E, year) = base_anchor * (E / E_anchor)^(1 - alpha) * (1 + g)^(alpha * (year - decedent_year))"
+        where: >-
+          E and E_anchor are the policy and SOI anchor exemptions, alpha is the
+          fitted Pareto exponent on the estate tax base, and g is the annual
+          estate base growth rate from the anchor decedent year.
+        source_symbol: taxable_base_above_exemption
+      - text: "tax = taxable_base_above_exemption(E, year) * rate * effective_rate_factor"
+        where: >-
+          rate is the statutory estate tax rate and effective_rate_factor is the
+          ratio that reproduces SOI net estate tax at the anchor row.
+        source_symbol: annual_estate_tax
+      - text: "planning_offset = |static_effect| * |((1 - policy_rate) / (1 - baseline_rate))^planning_elasticity - 1|"
+        where: >-
+          policy_rate and baseline_rate are the reform and baseline statutory
+          estate rates, and planning_elasticity measures how reported estates
+          respond to the net-of-tax share.
+        source_symbol: estimate_behavioral_offset
+    source_file: fiscal_model/estate.py
+    parameter_modules: []
+    validation_classes: []
+    worked_example: estate-exemption-3-5m
+    shortcuts:
+      - >-
+        The effective-rate factor is held fixed as the statutory rate moves, and
+        gift shifting stays a flat share of the static effect.
+      - >-
+        Most estate presets were tuned to match published scores, so agreement on
+        those rows follows from tuning rather than an independent test.
+    drawn_from:
+      - fiscal_model/estate.py
+      - web/app/methods/page.tsx
+
+  - id: payroll
+    title: Payroll taxes
+    summary: >-
+      I score Social Security and Medicare payroll tax proposals, including
+      taxable-maximum changes, donut-hole payroll taxes above a wage floor, and
+      new flat taxes on covered earnings. For donut-hole proposals I project
+      wages above the higher of the policy threshold and each year's statutory
+      taxable maximum from Social Security Administration wage distributions and
+      CBO's average-wage-index path. Conventional offsets on new earnings taxes
+      and donut holes capture compensation shifting into nontaxable benefits and
+      the employer-share income and payroll tax offset.
+    equations:
+      - text: "revenue = new_payroll_tax_rate * covered_earnings(year) * first_year_share"
+        where: >-
+          new_payroll_tax_rate is the flat rate applied to covered earnings,
+          covered_earnings(year) is projected covered earnings for the fiscal
+          year, and first_year_share scales the opening fiscal year by its
+          effective month.
+        source_symbol: _new_earnings_tax_revenue
+      - text: "donut_base = other_growth * awi_growth * ssa_wages_above(max(threshold, cap(year)) / awi_growth)"
+        where: >-
+          awi_growth is projected average-wage-index growth since the SSA anchor
+          year, other_growth is remaining covered-earnings growth, threshold is
+          the unindexed donut floor, and cap(year) is the statutory taxable
+          maximum.
+        source_symbol: donut_covered_wages
+      - text: "offset_share = (rate + tau) * eti / (1 - tau) + tau * employer_share"
+        where: >-
+          rate is the payroll tax rate being priced, tau is the marginal tax rate
+          on labor income, eti is the elasticity of taxable income, and
+          employer_share is the employer statutory share of the tax.
+        source_symbol: new_earnings_tax_offset_share
+    source_file: fiscal_model/payroll.py
+    parameter_modules: []
+    validation_classes:
+      - payroll
+    worked_example: ss-donut-250k
+    shortcuts:
+      - >-
+        The hours-worked response belongs to economic effects, not to the
+        conventional score, so it is left out here.
+    drawn_from:
+      - fiscal_model/payroll.py
+      - web/app/methods/page.tsx
+
+  - id: credits
+    title: Tax credits
+    summary: >-
+      I score refundable and nonrefundable tax credit proposals, including the
+      Child Tax Credit and the Earned Income Tax Credit, in either reported or
+      derived mode. In reported mode, shipped presets return window-average
+      annual revenue changes fitted to published scores or a per-unit
+      participation cost identity. In derived mode, I evaluate the baseline and
+      reform statutory credit schedules per tax unit over the reweighted Census
+      CPS household microdata.
+    equations:
+      - text: "net_credit = max(0, gross_credit - (agi - threshold) * phase_out_rate)"
+        where: >-
+          gross_credit is the pre-phaseout credit for the household's earned
+          income and children, agi is adjusted gross income above threshold, and
+          phase_out_rate is the statutory phase-out slope.
+        source_symbol: calculate_credit_for_income
+      - text: "static_revenue = -(credit_change_per_unit * units_affected_millions * participation_rate * 1e6 / 1e9)"
+        where: >-
+          credit_change_per_unit is the dollar change per eligible unit,
+          units_affected_millions is the affected population in millions, and
+          participation_rate is the take-up share when no fitted annual or CPS
+          derivation is used.
+        source_symbol: estimate_static_revenue_effect
+    source_file: fiscal_model/credits_core.py
+    parameter_modules: []
+    validation_classes: []
+    worked_example: ctc-expansion-2021
+    shortcuts:
+      - >-
+        Shipped credit presets run in reported mode using fitted window averages
+        until the derived CPS microdata path outperforms the fitted mode on the
+        module's benchmarks.
+      - >-
+        The tax units come from the Census CPS household survey, reweighted to
+        IRS totals.
+    drawn_from:
+      - fiscal_model/credits_core.py
+      - web/app/methods/page.tsx
+
+  - id: tariffs
+    title: Trade and tariffs
+    summary: >-
+      I score a tariff as a conventional indirect tax: gross customs duty after
+      the import-demand volume response, net of duty avoidance and JCT's
+      income-and-payroll offset path. Border pass-through carries the tariff into
+      duty-inclusive import prices, and customs duty is calculated
+      tax-inclusively because a conventional score holds nominal income fixed.
+      Economic feedback and foreign retaliation are computed separately and never
+      subtracted inside the conventional tariff score.
+    equations:
+      - text: "V = max(floor, 1 + import_elasticity * border_pass_through_rate * rate)"
+        where: >-
+          V is the share of pre-tariff import volume that still arrives below the
+          high-tariff threshold, import_elasticity is the import price
+          elasticity, border_pass_through_rate is the pass-through into import
+          prices, and rate is the tariff rate increase.
+        source_symbol: _volume_factor_at
+      - text: "gross = import_base * V * rate / (1 + rate)"
+        where: >-
+          import_base is the covered goods import base in billions, V is the
+          post-tariff import volume factor, and rate / (1 + rate) applies the
+          duty tax-inclusively.
+        source_symbol: estimate_static_revenue_effect
+      - text: "offset = avoidance + (gross - avoidance) * income_payroll_offset_rate"
+        where: >-
+          avoidance is the flat avoidance and evasion share of gross customs
+          duty, and income_payroll_offset_rate is JCT's published offset path
+          averaged over the policy window.
+        source_symbol: estimate_behavioral_offset
+    source_file: fiscal_model/trade.py
+    parameter_modules:
+      - tariffs
+    validation_classes: []
+    worked_example: tariff-universal-10pct
+    shortcuts:
+      - >-
+        Foreign retaliation is excluded from the conventional score and reported
+        only beside the GDP-feedback channel.
+      - >-
+        Both the tariff avoidance rate and the high-tariff elasticity multiplier
+        threshold are module defaults rather than values read from a single
+        agency table.
+    drawn_from:
+      - fiscal_model/trade.py
+      - site_data/parameters.json
+
+  - id: health
+    title: Health and ACA premium credits
+    summary: >-
+      I model Affordable Care Act premium tax credits by comparing each
+      household's benchmark silver-plan premium against an income-based premium
+      cap set by federal poverty level brackets. To score a full repeal or
+      extension, I combine CBO's baseline marketplace credit projections with
+      offsetting coverage effects across employer-sponsored insurance, Medicaid
+      and CHIP, and adjacent marketplace lines.
+    equations:
+      - text: "subsidy = max(0, benchmark_premium - income * premium_cap)"
+        where: >-
+          benchmark_premium is the second-lowest silver plan premium, income is
+          household income, and premium_cap is the applicable share of income for
+          the household's federal poverty level bracket.
+        source_symbol: calculate_subsidy
+      - text: "offset = (employment_based * rate_esi + medicaid_chip * rate_medicaid + marketplace_net * rate_adjacent) * years / 1e3"
+        where: >-
+          employment_based, medicaid_chip, and marketplace_net are millions of
+          people moving across coverage channels, and the rate terms are CBO's
+          per-person-year fiscal rates over the policy window.
+        source_symbol: offsetting_effects
+      - text: "offset_share = offsetting_effects(coverage).total / sum(baseline_credit_cost)"
+        where: >-
+          coverage is the enrollment destination split applied to average
+          subsidized marketplace enrollment, and baseline_credit_cost is CBO's
+          projected credit outlays over the scored window.
+        source_symbol: repeal_offsetting_share
+    source_file: fiscal_model/ptc.py
+    parameter_modules: []
+    validation_classes: []
+    worked_example: aca-ptc-repeal
+    shortcuts:
+      - >-
+        No published CBO or JCT score of a full ACA credit repeal exists, so the
+        coverage destination split is transferred from CBO's published score of
+        extending enhanced credits.
+      - >-
+        Like the other policy-area modules, I tuned most of its presets to
+        reproduce published scores, so agreement there follows from that tuning
+        and is not an independent test.
+    drawn_from:
+      - fiscal_model/ptc.py
+      - fiscal_model/pharma.py
+      - web/app/methods/page.tsx
+
+  - id: enforcement
+    title: IRS enforcement
+    summary: >-
+      I model additional IRS enforcement funding by summing gross revenue across
+      successive spending increments that earn a diminishing marginal return on
+      investment as funding scales up. A voluntary compliance multiplier adds
+      indirect deterrence revenue before subtracting the direct enforcement
+      appropriation to obtain steady-state net revenue. A small avoidance offset
+      erodes part of the static gain to reflect increased avoidance under higher
+      audit rates.
+    equations:
+      - text: "net_revenue = sum_k(chunk_k * base_roi_multiplier * diminishing_returns_factor^k) * (1 + voluntary_compliance_boost) - annual_spending"
+        where: >-
+          chunk_k is each successive billion of annual enforcement spending,
+          base_roi_multiplier is first-dollar audit yield,
+          diminishing_returns_factor reduces yield on each additional increment,
+          and voluntary_compliance_boost captures deterrence revenue.
+        source_symbol: estimate_static_revenue_effect
+      - text: "offset = static_effect * avoidance_response_rate"
+        where: >-
+          static_effect is net annual enforcement revenue and
+          avoidance_response_rate is the behavioral offset share from increased
+          taxpayer avoidance.
+        source_symbol: estimate_behavioral_offset
+    source_file: fiscal_model/enforcement.py
+    parameter_modules: []
+    validation_classes: []
+    worked_example: irs-enforcement-ira
+    shortcuts:
+      - >-
+        Negative enforcement funding changes are clamped to zero static revenue,
+        so this module currently scores funding increases rather than
+        rescissions.
+      - >-
+        Like the other policy-area modules, I tuned most of its presets to
+        reproduce published scores, so agreement there follows from that tuning
+        and is not an independent test.
+    drawn_from:
+      - fiscal_model/enforcement.py
+      - web/app/methods/page.tsx
+
+  - id: macro_feedback
+    title: Macroeconomic feedback
+    summary: >-
+      I compute the optional view with economic feedback by passing a policy's
+      annual outlays and receipts paths through FRB/US-Lite, a reduced-form
+      adapter calibrated to Federal Reserve fiscal multipliers. The adapter
+      decays fiscal impulses over time, applies deficit crowding out and an
+      annual monetary offset, books revenue feedback on the resulting output
+      change, and adds interest cost on cumulative debt. For corporate statutory
+      rate changes only, a capital-stock supply channel adjusts potential output
+      toward a new Solow steady state using CBO's effective marginal tax rates.
+    equations:
+      - text: "fiscal_impulse = outlays_change * spending_multiplier + receipts_change * tax_multiplier"
+        where: >-
+          outlays_change and receipts_change are the annual conventional budget
+          paths, and spending_multiplier and tax_multiplier are FRB/US-calibrated
+          first-year demand multipliers.
+        source_symbol: FRBUSAdapterLite
+      - text: "gdp_demand(t) = sum_{s<=t}(fiscal_impulse(s) * multiplier_decay^(t - s)) * (1 - cumulative_deficit * crowding_out / 1000) * monetary_offset^t"
+        where: >-
+          multiplier_decay retains each prior impulse across years, crowding_out
+          reduces demand as cumulative deficits grow, and monetary_offset fades
+          demand effects as the Federal Reserve leans against the output gap.
+        source_symbol: FRBUSAdapterLite
+      - text: "revenue_feedback = (gdp_demand + supply_dollars) * marginal_tax_rate"
+        where: >-
+          gdp_demand is the short-run demand output change, supply_dollars is the
+          persistent corporate capital-stock output path when applicable, and
+          marginal_tax_rate is federal revenue collected per dollar of extra
+          output.
+        source_symbol: FRBUSAdapterLite
+    source_file: fiscal_model/models/macro_adapter_frbus.py
+    parameter_modules:
+      - demand_feedback
+      - supply_feedback
+    validation_classes: []
+    worked_example: corporate-28pct
+    shortcuts:
+      - >-
+        The dynamic view is not checked against published dynamic benchmarks and
+        models only short-run demand feedback for every policy except corporate
+        statutory rate changes.
+      - >-
+        There is no labor-supply channel for any policy, and no channel from
+        lower federal debt to higher private capital investment.
+    drawn_from:
+      - web/app/methods/page.tsx
+      - fiscal_model/models/macro_adapter_frbus.py
+      - fiscal_model/supply_channel.py
+      - fiscal_model/dynamic_view.py
