@@ -1,23 +1,27 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { manifest, preset, presets, views } from "./data";
+import { manifest, preset, presets, snapshotFile, snapshotIndex, views } from "./data";
 import { presetDisplayName, shortLabel } from "./format";
 import { againstPre2025Law, estimateIdentity } from "./identity";
 import {
   buildLabPreset,
+  buildLabPresetFromSnapshot,
   checkOffsetShare,
   defaultQuoteDraft,
   EMPTY_LAB_PROGRESS,
   isCloseMatchATest,
   LAB_PRESET_IDS,
+  labPinRef,
   labPresetIdFrom,
   labProgressKey,
+  labUnavailableSentence,
   NO_PUBLISHED_SCORE_LINE,
   parseLabProgress,
   predictionMatches,
 } from "./lab";
 import { quoteGuide } from "./quoting";
+import { latestEntry } from "./research";
 import { checkStage, publishedScore } from "./scoreparts";
 import { citation, versionRef } from "./share";
 import { siteUrl } from "./site";
@@ -202,6 +206,11 @@ test("isCloseMatchATest answers no for fitted and none, yes for other tiers, wor
 
 test("progress key, defensive parsing, preset fallback, sign matching and default quote draft", () => {
   assert.equal(labProgressKey("top-rate-39-6"), "fpc-classroom:lab:top-rate-39-6");
+  assert.equal(labProgressKey("top-rate-39-6", null), "fpc-classroom:lab:top-rate-39-6");
+  assert.equal(labProgressKey("top-rate-39-6", ""), "fpc-classroom:lab:top-rate-39-6");
+  const pinnedKey = labProgressKey("top-rate-39-6", "2026-11-05-3fe9d5533318");
+  assert.notEqual(pinnedKey, labProgressKey("top-rate-39-6"));
+  assert.ok(pinnedKey.includes("2026-11-05-3fe9d5533318"));
   assert.equal(labPresetIdFrom("corporate-28pct"), "corporate-28pct");
   assert.equal(labPresetIdFrom("unknown"), "top-rate-39-6");
   assert.equal(labPresetIdFrom(null), "top-rate-39-6");
@@ -244,9 +253,98 @@ test("progress key, defensive parsing, preset fallback, sign matching and defaul
   assert.equal(defaultQuoteDraft("Guide sentence.", "   "), "Guide sentence.");
 });
 
+test("buildLabPresetFromSnapshot builds all three lab presets from the latest snapshot and matches buildLabPreset when current", () => {
+  const index = snapshotIndex();
+  const latest = latestEntry(index);
+  assert.ok(latest, "expected at least one committed snapshot");
+  const { data: snapshot } = snapshotFile(latest);
+  const m = manifest();
+  const currentRef = versionRef(m.scores_date, m.scores_fingerprint);
+  const matchesToday = latest.id === currentRef || latest.scores_fingerprint === m.scores_fingerprint;
+  const loaded = loadAllLabPresets();
+  const site = siteUrl();
+
+  for (const item of loaded) {
+    const snapView = buildLabPresetFromSnapshot(snapshot, item.id, { site, info: item.info });
+    assert.ok(snapView, `buildLabPresetFromSnapshot returned null for ${item.id}`);
+    assert.equal(snapView.whoPays, null, `${item.id}: whoPays must be null on snapshot`);
+    assert.equal(snapView.explorePath, `/explore/${item.id}?v=${snapshot.id}`);
+
+    if (matchesToday && item.view) {
+      assert.ok(snapView.firstYear && item.view.firstYear, `${item.id}: expected firstYear`);
+      assert.equal(snapView.firstYear.year, item.view.firstYear.year);
+      assert.ok(
+        Math.abs(snapView.firstYear.staticRevenue - item.view.firstYear.staticRevenue) < 1e-3,
+        `${item.id}: staticRevenue ${snapView.firstYear.staticRevenue} vs ${item.view.firstYear.staticRevenue}`,
+      );
+      assert.ok(
+        Math.abs(snapView.firstYear.behavioralOffset - item.view.firstYear.behavioralOffset) < 1e-3,
+        `${item.id}: behavioralOffset ${snapView.firstYear.behavioralOffset} vs ${item.view.firstYear.behavioralOffset}`,
+      );
+      assert.ok(
+        Math.abs(snapView.tenYearConventional - item.view.tenYearConventional) < 1e-3,
+        `${item.id}: tenYearConventional ${snapView.tenYearConventional} vs ${item.view.tenYearConventional}`,
+      );
+      assert.deepEqual(snapView.published, item.view.published, `${item.id}: published`);
+      assert.equal(snapView.tierKey, item.view.tierKey, `${item.id}: tierKey`);
+    }
+  }
+
+  assert.equal(buildLabPresetFromSnapshot(snapshot, "not-a-lab-preset", { site }), null);
+  assert.equal(buildLabPresetFromSnapshot(snapshot, "salt-cap-repeal", { site }), null);
+});
+
+test("buildLabPresetFromSnapshot replays the oldest snapshot and helpers resolve pin refs and missing notices", () => {
+  const index = snapshotIndex();
+  assert.ok(index.snapshots.length >= 2, "expected at least two committed snapshots");
+  const oldest = index.snapshots[0];
+  const latest = latestEntry(index)!;
+  const { data: oldSnapshot } = snapshotFile(oldest);
+  const site = siteUrl();
+
+  for (const id of LAB_PRESET_IDS) {
+    const view = buildLabPresetFromSnapshot(oldSnapshot, id, { site });
+    assert.ok(view, `oldest snapshot missing ${id}`);
+    assert.equal(view.whoPays, null);
+    assert.ok(view.firstYear, `${id}: expected firstYear in oldest snapshot`);
+    assert.ok(view.dynamic, `${id}: expected dynamic in oldest snapshot`);
+    const sum = view.dynamic.conventional + view.dynamic.revenueFeedbackDeficit + view.dynamic.debtService;
+    assert.ok(Math.abs(sum - view.dynamic.total) <= 0.05, `${id}: dynamic parts mismatch`);
+    assert.ok(view.quoteGuide.sentence.includes(`v=${oldest.id}`), `${id}: quote sentence missing snapshot ref`);
+  }
+
+  const m = manifest();
+  const currentRef = versionRef(m.scores_date, m.scores_fingerprint);
+  assert.equal(labPinRef(index, currentRef), latest.id);
+  assert.equal(labPinRef(index, "2099-01-01-000000000000"), latest.id);
+
+  const missingDate = labUnavailableSentence(index, "2026-10-01");
+  assert.match(missingDate, /^This link names figures dated 1 October 2026, and this site holds no snapshot from that date/);
+  const missingId = labUnavailableSentence(index, "2026-11-19-000000000000");
+  assert.match(missingId, /names snapshot 2026-11-19-000000000000, which this site has no record of/);
+  assert.match(missingId, /Snapshots from that date: 2026-11-19-/);
+});
+
+test("next.config.ts rewrites /classroom/lab?v= to /classroom/lab/at/:v and the pinned route uses resolveSnapshot and noindex", () => {
+  const nextConfig = fs.readFileSync(new URL("../next.config.ts", import.meta.url), "utf8");
+  assert.ok(nextConfig.includes('source: "/classroom/lab"'), "next.config.ts should match /classroom/lab");
+  assert.ok(
+    nextConfig.includes('destination: "/classroom/lab/at/:v"'),
+    "next.config.ts should rewrite to /classroom/lab/at/:v",
+  );
+
+  const pinnedPage = fs.readFileSync(new URL("../app/classroom/lab/at/[v]/page.tsx", import.meta.url), "utf8");
+  assert.ok(pinnedPage.includes("resolveSnapshot"), "pinned lab route should call resolveSnapshot");
+  assert.ok(pinnedPage.includes("latestEntry"), "pinned lab route should call latestEntry");
+  assert.ok(pinnedPage.includes("index: false"), "pinned lab route should set robots index: false");
+  assert.ok(pinnedPage.includes("dynamicParams = true"), "pinned lab route should set dynamicParams = true");
+});
+
 test("lab page and component sources contain no dollar figure, no API calls, and no em-dashes or en-dashes", () => {
   const files = [
     ["app/classroom/lab/page.tsx", new URL("../app/classroom/lab/page.tsx", import.meta.url)],
+    ["app/classroom/lab/LabBody.tsx", new URL("../app/classroom/lab/LabBody.tsx", import.meta.url)],
+    ["app/classroom/lab/at/[v]/page.tsx", new URL("../app/classroom/lab/at/[v]/page.tsx", import.meta.url)],
     ["components/GuidedLab.tsx", new URL("../components/GuidedLab.tsx", import.meta.url)],
     ["lib/lab.ts", new URL("./lab.ts", import.meta.url)],
   ] as const;

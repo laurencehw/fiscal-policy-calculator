@@ -50,8 +50,9 @@ const config: NextConfig = {
   // cached on first request, while the address bar keeps the original URL.
   // beforeFiles, because "/" and "/compare" are themselves pages. The third
   // rewrite sends "/explore/<id>?v=<ref>" to "/explore/<id>/at/<ref>" so an old
-  // share link replays the frozen snapshot instead of today's figures, and the
-  // fourth does the same for "/build?v=<ref>" (app/build/at/[v]). Links
+  // share link replays the frozen snapshot instead of today's figures, the
+  // fourth does the same for "/build?v=<ref>" (app/build/at/[v]), and the fifth
+  // pins "/classroom/lab?v=<ref>" to a snapshot (app/classroom/lab/at/[v]). Links
   // whose v names the latest snapshot or no snapshot render today's preset body
   // unchanged.
   async rewrites() {
@@ -77,6 +78,12 @@ const config: NextConfig = {
           source: "/build",
           has: [{ type: "query", key: "v", value: "(?<v>\\d{4}-\\d{2}-\\d{2}(?:-[0-9a-f]{12})?)" }],
           destination: "/build/at/:v",
+        },
+        {
+          // A pinned lab link replays the guided lab on a frozen snapshot.
+          source: "/classroom/lab",
+          has: [{ type: "query", key: "v", value: "(?<v>\\d{4}-\\d{2}-\\d{2}(?:-[0-9a-f]{12})?)" }],
+          destination: "/classroom/lab/at/:v",
         },
       ],
       afterFiles: [],

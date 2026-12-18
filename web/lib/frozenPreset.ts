@@ -72,7 +72,7 @@ export function frozenIdentity(identity: EstimateIdentity, scoresDate: string): 
   return { ...identity, baseline };
 }
 
-function credibilityFromBand(band: Record<string, unknown> | null | undefined): Credibility | null {
+export function credibilityFromBand(band: Record<string, unknown> | null | undefined): Credibility | null {
   if (!band || typeof band !== "object") return null;
   if (!("own_row_tier" in band)) return null;
   const tierRaw = band.own_row_tier;

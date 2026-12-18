@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MethodsHashRedirect } from "@/components/audit/MethodsHashRedirect";
+import { ModuleReference } from "@/components/ModuleReference";
 import { gapPct, tierCards } from "@/lib/audit";
-import { evidence, parameters, preset, sealedBattery } from "@/lib/data";
+import { evidence, manifest, methodsModules, parameters, preset, sealedBattery } from "@/lib/data";
 import { money } from "@/lib/format";
 import { pageMeta } from "@/lib/meta";
 
@@ -58,6 +59,8 @@ export default function Methods() {
   const ev = evidence();
   const v = ev.data_vintages;
   const sealed = sealedBattery();
+  const moduleRef = methodsModules();
+  const refCommit = manifest().source_commit;
   // Three kinds of check plus the tuned rows; the stress test stays on /audit.
   const cards = tierCards(ev, sealed).filter((card) => card.id !== "leave-one-out");
   const corp = feedbackOf("corporate-28pct");
@@ -167,6 +170,8 @@ export default function Methods() {
           <Link href="/parameters">Every parameter and where the code reads it</Link>.
         </p>
       </section>
+
+      <ModuleReference modules={moduleRef.modules} sourceCommit={refCommit} />
 
       <section>
         <h2>How close are the numbers?</h2>

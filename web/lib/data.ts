@@ -11,7 +11,7 @@ import type { BudgetAnatomyFile } from "./anatomy";
 import type { ChangesFile } from "./changes";
 import { INDEX_NOTE, orderSnapshots, type Snapshot, type SnapshotIndex, type SnapshotIndexEntry } from "./research";
 import { ARCHIVED_AREA, isArchived } from "./lawStatus";
-import type { BuildRow, Cbo2027Blind, ErrataEntry, ErrataFile, EstimatesFile, Evidence, GlossaryFile, Manifest, MissExplanations, Parameter, ParametersFile, PresetEstimates, ScorecardEntry, SealedBattery, PresetFile, PresetInfo, ResultViews, ScoreResult, StatesData, TrackerIndex, TrackerRow, ValuesArchetype, YearlyEffect } from "./types";
+import type { BuildRow, Cbo2027Blind, ErrataEntry, ErrataFile, EstimatesFile, Evidence, GlossaryFile, Manifest, MethodsModulesFile, MissExplanations, Parameter, ParametersFile, PresetEstimates, ScorecardEntry, SealedBattery, PresetFile, PresetInfo, ResultViews, ScoreResult, StatesData, TrackerIndex, TrackerRow, ValuesArchetype, YearlyEffect } from "./types";
 
 export const DATA_DIR = path.join(process.cwd(), "..", "site_data");
 
@@ -132,6 +132,11 @@ export function errata(): ErrataEntry[] {
 /** Single-source glossary of public-finance and budget-scoring terms. */
 export function glossary(): GlossaryFile {
   return read<GlossaryFile>("glossary.json");
+}
+
+/** Module-by-module methods reference joined with live parameters and validation summaries. */
+export function methodsModules(): MethodsModulesFile {
+  return read<MethodsModulesFile>("methods-modules.json");
 }
 
 /** The sealed battery, or null before the first export that writes it. */
