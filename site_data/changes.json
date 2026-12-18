@@ -2,6 +2,16 @@
   "threshold": 0.005,
   "items": [
     {
+      "date": "2026-12-18",
+      "category": "data",
+      "kind": "cbo_estimate",
+      "id": "hr-3096-119",
+      "title": "Renewable Energy Certificate Study Act of 2025",
+      "old": null,
+      "new": 0.0,
+      "href": "https://www.congress.gov/bill/119th-congress/house-bill/3096"
+    },
+    {
       "date": "2026-12-16",
       "category": "data",
       "kind": "cbo_estimate",
