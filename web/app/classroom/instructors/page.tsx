@@ -107,10 +107,9 @@ export default function InstructorsPage() {
       <section className="reading" aria-labelledby="notes-head">
         <h2 id="notes-head">Worked answer notes</h2>
         <p>Worked answer notes are kept out of the public site so students cannot copy them.</p>
-        {/* TODO: Contact details pending Laurence's decision. */}
-        <div className="placeholder" role="note">
-          <p>How to request answer notes: to be announced.</p>
-        </div>
+        <p>
+          To request them, email <a href="mailto:laurence@lwilsesamson.com">laurence@lwilsesamson.com</a>.
+        </p>
       </section>
 
       <section className="reading" aria-labelledby="figures-head">

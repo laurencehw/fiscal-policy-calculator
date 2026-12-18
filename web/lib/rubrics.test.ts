@@ -34,30 +34,25 @@ test("rubrics.json ids match classroom/index.json plus lab and contain no digits
   }
 });
 
-test("instructors page has no mailto, no @, reads license from snapshot, and obeys voice rules", () => {
+test("instructors page gives one contact address and no other, reads license from snapshot, and obeys voice rules", () => {
   const pageSource = fs.readFileSync(
     new URL("../app/classroom/instructors/page.tsx", import.meta.url),
     "utf8",
   );
 
-  assert.doesNotMatch(pageSource, /mailto:/i, "instructors page must not contain mailto:");
   const bodySource = pageSource
     .split("\n")
     .filter((line) => !line.startsWith("import "))
     .join("\n");
-  assert.ok(!bodySource.includes("@"), "instructors page must not contain '@' outside its imports");
-  assert.ok(
-    pageSource.includes('className="placeholder"'),
-    "instructors page must include a placeholder block",
+  const addresses = bodySource.match(/[\w.+-]+@[\w.-]+/g) ?? [];
+  assert.deepEqual(
+    [...new Set(addresses)],
+    ["laurence@lwilsesamson.com"],
+    "the only address on the instructors page is the answer-notes contact",
   );
-  assert.ok(
-    pageSource.includes("How to request answer notes: to be announced."),
-    "instructors page must include the exact placeholder text",
-  );
-  assert.ok(
-    pageSource.includes("Contact details pending Laurence's decision."),
-    "instructors page must include the contact TODO comment",
-  );
+  const mailtos = bodySource.match(/mailto:[^"'\s?]+/gi) ?? [];
+  assert.deepEqual([...new Set(mailtos)], ["mailto:laurence@lwilsesamson.com"]);
+  assert.doesNotMatch(bodySource, /\b(days?|weeks?|hours?|turnaround|reply within)\b/i, "no turnaround promise");
   assert.doesNotMatch(pageSource, /CC BY/i, "instructors page must read license from snapshot, not type it");
   assert.doesNotMatch(pageSource, /\$\d/, "instructors page must not hardcode dollar figures");
   assert.doesNotMatch(pageSource, /[\u2013\u2014]/, "instructors page must not contain em-dash or en-dash");
