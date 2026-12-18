@@ -2,6 +2,7 @@
 // One Classroom assignment: exercises at the chosen level, hints, answer checks on
 // the engine, progress saved in this browser, and a printable submission.
 import { useEffect, useRef, useState } from "react";
+import { useFlash } from "@/components/ChartActions";
 import { ClassroomText } from "@/components/ClassroomText";
 import {
   assignedFrom,
@@ -13,10 +14,12 @@ import {
   type CurrentFigures,
 } from "@/lib/assigned";
 import {
+  BLANK_WORKSHEET_BODY_CLASS,
   EMPTY_PROGRESS,
   LEVEL_LABELS,
   TYPE_LABELS,
   answerLabel,
+  assignmentMarkdown,
   baselineTag,
   completed,
   defaultParams,
@@ -32,6 +35,7 @@ import {
   type Level,
   type Progress,
 } from "@/lib/classroom";
+import { copyText } from "@/lib/pngdraw";
 
 function load(key: string): Progress {
   try {
@@ -55,7 +59,15 @@ export function Classroom({ assignment, current }: { assignment: ClassroomAssign
   const [progress, setProgress] = useState<Progress>({ ...EMPTY_PROGRESS, exercises: {} });
   const [ready, setReady] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [copyNote, flashCopy] = useFlash();
   const started = useRef(false);
+
+  useEffect(
+    () => () => {
+      document.body.classList.remove(BLANK_WORKSHEET_BODY_CLASS);
+    },
+    [],
+  );
 
   useEffect(() => {
     if (started.current) return;
@@ -91,6 +103,32 @@ export function Classroom({ assignment, current }: { assignment: ClassroomAssign
       ...cur,
       exercises: { ...cur.exercises, [id]: { ...(cur.exercises[id] ?? { hints: 0, done: false }), ...patch } },
     }));
+
+  function printBlankWorksheet() {
+    document.body.classList.add(BLANK_WORKSHEET_BODY_CLASS);
+    window.addEventListener(
+      "afterprint",
+      () => document.body.classList.remove(BLANK_WORKSHEET_BODY_CLASS),
+      { once: true },
+    );
+    window.print();
+  }
+
+  async function copyAssignmentText() {
+    const params = new URLSearchParams(window.location.search);
+    const rawLevel = params.get("level");
+    const urlLevel = assignment.levels.find((l) => l === rawLevel) ?? null;
+    const url = `${window.location.origin}${window.location.pathname}${window.location.search}`;
+    const text = assignmentMarkdown({
+      title: assignment.title,
+      url,
+      levels: assignment.levels,
+      urlLevel,
+      minutes: assignment.minutes,
+    });
+    await copyText(text);
+    flashCopy("Copied");
+  }
 
   const exercises = assignment.exercises.filter((e) => e.level === level);
   const done = completed(progress, exercises);
@@ -131,6 +169,10 @@ export function Classroom({ assignment, current }: { assignment: ClassroomAssign
         </p>
       </section>
 
+      <p className="note blankonly">
+        {LEVEL_LABELS[level]} · Name: ________________________ · Course: ________________
+      </p>
+
       <div className="exercises noprint">
         {exercises.map((exercise, i) => (
           <Exercise
@@ -150,6 +192,12 @@ export function Classroom({ assignment, current }: { assignment: ClassroomAssign
         <button type="button" onClick={() => window.print()}>
           Print or save as PDF
         </button>
+        <button type="button" className="quiet" onClick={printBlankWorksheet}>
+          Print blank worksheet
+        </button>
+        <button type="button" className="quiet" onClick={() => void copyAssignmentText()}>
+          {copyNote || "Copy assignment text"}
+        </button>
         <button
           type="button"
           className="quiet"
@@ -164,6 +212,9 @@ export function Classroom({ assignment, current }: { assignment: ClassroomAssign
         >
           {confirmReset ? "Click again to clear every answer at this level" : "Start this level over"}
         </button>
+        <span className="sr-only" aria-live="polite">
+          {copyNote}
+        </span>
       </div>
 
       {assigned.lock ? null : <AssignLink levels={assignment.levels} activeLevel={level} current={current} />}
@@ -236,7 +287,7 @@ function Exercise({
         </h2>
         <span className="tag">
           {TYPE_LABELS[exercise.type]}
-          {saved?.done ? " · complete" : ""}
+          {saved?.done ? <span className="savedanswer"> · complete</span> : null}
         </span>
       </div>
       <p className="prompt">

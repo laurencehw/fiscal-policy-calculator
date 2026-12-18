@@ -59,6 +59,43 @@ export type ClassroomIndexRow = {
   exercises: Partial<Record<Level, number>>;
 };
 
+export type ClassroomRubricEntry = {
+  id: string;
+  full_credit: string[];
+  misconceptions: string[];
+  debrief: string[];
+  drawn_from: string[];
+};
+
+export type ClassroomRubricsFile = {
+  schema: string;
+  entries: ClassroomRubricEntry[];
+};
+
+export const BLANK_WORKSHEET_BODY_CLASS = "print-blank-worksheet";
+
+export const ASSIGNMENT_COPY_INSTRUCTION =
+  "Complete the exercises at the assigned level, then use Print to save a PDF and upload it.";
+
+/** Plain Markdown summary of an assignment for an instructor to paste into a course page. */
+export function assignmentMarkdown(args: {
+  title: string;
+  url: string;
+  levels: readonly Level[];
+  urlLevel: Level | null;
+  minutes?: number | null;
+}): string {
+  const levelLine = args.urlLevel
+    ? `Level: ${LEVEL_LABELS[args.urlLevel]}`
+    : `Levels: ${args.levels.map((l) => LEVEL_LABELS[l]).join(", ")}`;
+  const lines = [`# ${args.title}`, "", `Link: ${args.url}`, levelLine];
+  if (typeof args.minutes === "number" && Number.isFinite(args.minutes) && args.minutes > 0) {
+    lines.push(`Estimated time: about ${args.minutes} minutes`);
+  }
+  lines.push("", ASSIGNMENT_COPY_INSTRUCTION);
+  return lines.join("\n");
+}
+
 /** Whether a problem set asks its question against current law or pre-2025 law. */
 export function baselineTag(mode: string | undefined): { label: string; archived: boolean } {
   if (mode === "pre_2025_archived") {

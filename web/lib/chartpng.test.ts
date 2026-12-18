@@ -1,6 +1,20 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FOOT_LINE, PNG_PAD, TITLE_LINE, pngFileName, pngLayout, pngText, wrapText } from "./chartpng";
+import {
+  FOOT_LINE,
+  PNG_PAD,
+  SLIDE_FOOT_LINE,
+  SLIDE_HEIGHT,
+  SLIDE_PAD,
+  SLIDE_TITLE_LINE,
+  SLIDE_WIDTH,
+  TITLE_LINE,
+  pngFileName,
+  pngLayout,
+  pngText,
+  slideLayout,
+  wrapText,
+} from "./chartpng";
 import { estimateIdentity, identityLine } from "./identity";
 
 const credibility = {
@@ -53,4 +67,63 @@ test("the header and footer are sized from the wrapped lines, not a fixed count"
 test("a file name never comes out empty", () => {
   assert.equal(pngFileName("Top rate: 39.6%"), "top-rate-39-6.png");
   assert.equal(pngFileName("!!!"), "chart.png");
+});
+
+test("slideLayout uses a 1920x1080 canvas with larger fonts and keeps chart and footer inside", () => {
+  const measureTitle = (sample: string) => sample.length * 24;
+  const measureFoot = (sample: string) => sample.length * 13;
+  const text = pngText(
+    "Top rate 39.6%",
+    "This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · Option check",
+    "Fiscal Policy Calculator, fiscal.lwilsesamson.com/explore/top-rate-39-6",
+  );
+  const layout = slideLayout(text, 880, 260, measureTitle, measureFoot);
+
+  assert.equal(layout.width, 1920);
+  assert.equal(layout.height, 1080);
+  assert.equal(layout.width, SLIDE_WIDTH);
+  assert.equal(layout.height, SLIDE_HEIGHT);
+  assert.ok(SLIDE_TITLE_LINE > TITLE_LINE);
+  assert.ok(SLIDE_FOOT_LINE > FOOT_LINE);
+
+  // Chart box stays inside margins and between title and footer.
+  assert.ok(layout.chartX >= layout.pad);
+  assert.ok(layout.chartX + layout.chartWidth <= layout.width - layout.pad);
+  const lastTitleBaseline = layout.titleY + (layout.titleLines.length - 1) * layout.titleLine;
+  assert.ok(layout.chartY > lastTitleBaseline);
+  assert.ok(layout.chartY + layout.chartHeight < layout.footY);
+
+  // Footer stays inside the 1920x1080 canvas.
+  assert.ok(layout.footLines.length >= 2);
+  const lastFootBaseline = layout.footY + (layout.footLines.length - 1) * layout.footLine;
+  assert.ok(lastFootBaseline < layout.height);
+  assert.ok(lastFootBaseline <= layout.height - SLIDE_PAD);
+});
+
+test("slideLayout wraps long titles within the canvas width without pushing footer off canvas", () => {
+  const measureTitle = (sample: string) => sample.length * 26;
+  const measureFoot = (sample: string) => sample.length * 14;
+  const longTitle =
+    "A very long proposal title about repealing the state and local tax deduction cap and extending individual rates over the ten-year budget window";
+  const text = pngText(
+    longTitle,
+    "This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline · Real-policy check",
+    "Fiscal Policy Calculator, fiscal.lwilsesamson.com/explore/salt-cap-repeal",
+  );
+  const layout = slideLayout(text, 600, 260, measureTitle, measureFoot);
+  const maxWidth = layout.width - 2 * layout.pad;
+
+  assert.ok(layout.titleLines.length >= 2);
+  for (const line of layout.titleLines) {
+    assert.ok(measureTitle(line) <= maxWidth || !line.includes(" "), line);
+  }
+  for (const line of layout.footLines) {
+    assert.ok(measureFoot(line) <= maxWidth || !line.includes(" "), line);
+  }
+
+  const lastTitleBaseline = layout.titleY + (layout.titleLines.length - 1) * layout.titleLine;
+  const lastFootBaseline = layout.footY + (layout.footLines.length - 1) * layout.footLine;
+  assert.ok(layout.chartY > lastTitleBaseline);
+  assert.ok(layout.chartY + layout.chartHeight < layout.footY);
+  assert.ok(lastFootBaseline < layout.height);
 });

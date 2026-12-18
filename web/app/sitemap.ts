@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/",
     ...NAV_ITEMS.map((item) => item.href),
     "/for/journalists",
+    "/classroom/instructors",
     "/contact",
     "/privacy",
     ...presets().map((info) => `/explore/${info.id}`),

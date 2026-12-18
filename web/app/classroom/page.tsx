@@ -38,6 +38,9 @@ export default function ClassroomPage() {
           New here? <Link href="/classroom/lab">Try the 15-minute lab</Link>.
         </p>
         <p className="note">
+          Teaching with this? <Link href="/classroom/instructors">See the instructor page</Link>.
+        </p>
+        <p className="note">
           Progress is saved in this browser only. When you finish, print the submission page or save it as a PDF to hand
           in. For plain definitions of the public-finance terms used in these problem sets, see the{" "}
           <Link href="/glossary">glossary</Link>.

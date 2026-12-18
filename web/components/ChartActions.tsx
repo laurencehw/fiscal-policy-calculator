@@ -41,15 +41,17 @@ export function ChartActions({
 }) {
   const [linkNote, flashLink] = useFlash();
   const [pngNote, flashPng] = useFlash(4000);
-  async function download() {
+  const [slideNote, flashSlide] = useFlash(4000);
+  async function download(mode: "chart" | "slide") {
     try {
       const svg = document.getElementById(chartId)?.querySelector("svg");
       if (!(svg instanceof SVGSVGElement)) throw new Error("no chart");
       const { markup, width, height } = svgMarkup(svg);
-      const blob = await renderPng(markup, width, height, pngText(title, identity, site));
-      saveBlob(blob, pngFileName(title));
+      const blob = await renderPng(markup, width, height, pngText(title, identity, site), mode);
+      saveBlob(blob, pngFileName(mode === "slide" ? `${title}-slide` : title));
     } catch {
-      flashPng("Could not render the chart");
+      if (mode === "slide") flashSlide("Could not render the slide");
+      else flashPng("Could not render the chart");
     }
   }
   async function copy() {
@@ -58,14 +60,17 @@ export function ChartActions({
   }
   return (
     <>
-      <button type="button" onClick={() => void download()}>
+      <button type="button" onClick={() => void download("chart")}>
         {pngNote || "Download PNG"}
+      </button>
+      <button type="button" onClick={() => void download("slide")}>
+        {slideNote || "Slide PNG"}
       </button>
       <button type="button" onClick={() => void copy()}>
         {linkNote || "Copy link"}
       </button>
       <span className="sr-only" aria-live="polite">
-        {pngNote || linkNote}
+        {pngNote || slideNote || linkNote}
       </span>
     </>
   );

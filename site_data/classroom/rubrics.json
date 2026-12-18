@@ -1,0 +1,203 @@
+{
+  "schema": "fiscal-policy-calculator/classroom-rubrics/v1",
+  "entries": [
+    {
+      "id": "deficit_financing",
+      "full_credit": [
+        "Explains that an initial spending multiplier boost fades over time as government borrowing crowds out private investment and monetary policy normalizes, leaving growth-driven revenue feedback to offset only part of the conventional spending cost.",
+        "Connects annual private investment displacement to cumulative capital loss over decades, which reduces future productivity and wages.",
+        "Uses the debt dynamics relation between real interest rates, real GDP growth, and the primary balance to show why stabilizing the debt-to-GDP ratio requires a primary surplus whenever interest rates exceed growth."
+      ],
+      "misconceptions": [
+        "Treating the first-year spending multiplier as permanent rather than decaying as crowding out and central bank offset take hold.",
+        "Treating a temporary spell in which real interest rates sit below GDP growth as sufficient for indefinite primary deficits, when the Blanchard framework requires that gap to persist in equilibrium.",
+        "Treating high debt tolerance in a reserve-currency country as unlimited fiscal space, overlooking how high debt raises interest costs if markets demand a risk premium and limits flexibility when shocks arrive."
+      ],
+      "debrief": [
+        "Why does the short-run crowding out of private investment look modest in a single year yet become the main argument for long-run fiscal sustainability?",
+        "How does the sign of the gap between the real interest rate and the real GDP growth rate change the primary balance required to stabilize debt?",
+        "Why can markets react differently to similar debt-to-GDP ratios across countries such as the US, Japan, Germany, and the UK?"
+      ],
+      "drawn_from": [
+        "classroom/assignments/deficit_financing.yaml"
+      ]
+    },
+    {
+      "id": "distributional_incidence",
+      "full_credit": [
+        "Distinguishes statutory from economic incidence and notes that a headline rate change alone does not show who pays without knowing the tax base and income threshold.",
+        "Explains why corporate tax incidence depends on capital mobility and wage determination in general equilibrium, making the tax more progressive as a larger share of the burden is assigned to capital owners rather than workers.",
+        "Evaluates progressivity using average tax change relative to pre-tax income across quintiles, and explains why annual and lifetime incidence diverge when households have temporarily low income in a given year or receive progressive lifetime Social Security benefits."
+      ],
+      "misconceptions": [
+        "Assuming corporations themselves bear the economic burden of corporate taxes, or treating a single capital-versus-labor split as settled rather than contested.",
+        "Judging whether a policy is regressive or progressive from dollar totals alone instead of comparing the average tax change as a share of pre-tax income across income groups.",
+        "Treating annual low-income filers as permanently poor, which overstates the regressivity of consumption taxes and misses lifetime redistribution in Social Security benefit formulas."
+      ],
+      "debrief": [
+        "Why does changing the assumed split of corporate tax incidence between capital owners and workers change the distributional assessment of a corporate rate change?",
+        "Why do tariffs and consumption taxes generally look regressive in annual quintile tables, while transfer expansions such as the Child Tax Credit look progressive?",
+        "When evaluating Social Security reform, what does a lifetime incidence framework show that a single-year quintile table misses?"
+      ],
+      "drawn_from": [
+        "classroom/assignments/distributional_incidence.yaml"
+      ]
+    },
+    {
+      "id": "laffer_curve",
+      "full_credit": [
+        "Separates the linear static revenue effect from the behavioral offset and notes that the offset shrinks the static score in both directions, for rate increases and rate cuts alike.",
+        "Explains how the behavioral offset depends on the Elasticity of Taxable Income, the baseline marginal tax rate, and the Pareto ratio of income above the threshold, which changes across income cutoffs.",
+        "Shows why this calculator's first-order linear offset evaluated once at the baseline marginal rate cannot trace a curved Laffer peak as the rate rises, and what a model must update to locate a peak.",
+        "Applies the analytical Diamond-Saez formula to explain how a higher ETI lowers the revenue-maximizing rate and why ETI choice drives divergence across institutional models."
+      ],
+      "misconceptions": [
+        "Applying the behavioral offset in the same direction as the static effect instead of recognizing that behavioral responses shrink the static revenue change for both hikes and cuts.",
+        "Expecting the calculator's rate slider to bend over into a Laffer peak, when a fixed baseline weight makes net revenue scale linearly until the product of ETI and weight flips the slope.",
+        "Assuming the Pareto ratio and behavioral offset share stay the same across income thresholds, or ignoring margins such as international mobility and income shifting to corporations that can lower the practical peak."
+      ],
+      "debrief": [
+        "Why does the behavioral offset share change when you move the income threshold even if the ETI stays the same?",
+        "What would the scoring model have to update as the rate rises in order to trace a true curved Laffer peak rather than a straight line?",
+        "Why does the choice of ETI create larger differences across institutional scores than many other modeling assumptions?"
+      ],
+      "drawn_from": [
+        "classroom/assignments/laffer_curve.yaml"
+      ]
+    },
+    {
+      "id": "olg_generational",
+      "full_credit": [
+        "Defines the net lifetime tax rate as lifetime taxes paid minus lifetime Social Security benefits received relative to lifetime wages earned, and traces why younger cohorts face higher baseline rates.",
+        "Explains both channels of the generational transfer from deficit financing: capital crowding out lowers future wages while debt service raises future taxes.",
+        "Contrasts the generational incidence of Social Security benefit cuts versus immediate payroll tax increases and notes that calling either option more equitable requires a value judgment about whose consumption to protect.",
+        "Identifies the main limitations of generational accounting, including sensitivity to the discount rate and the treatment of government spending on education, defense, and infrastructure as a pure burden."
+      ],
+      "misconceptions": [
+        "Attributing the burden of deficits on future workers solely to higher future taxes while omitting the lower-wage channel from capital crowding out.",
+        "Treating either Social Security benefit cuts or payroll tax increases as unambiguously fairer across generations without stating the underlying normative judgment.",
+        "Reading a headline fiscal gap number as an absolute measure of generational unfairness instead of a relative comparison that shifts with the discount rate and ignores benefits of public investment."
+      ],
+      "debrief": [
+        "Through what two economic channels does higher borrowing today raise the net lifetime burden on cohorts who have not yet entered the workforce?",
+        "Why do benefit cuts and payroll tax increases divide the cost of Social Security solvency across different birth cohorts, and why has reform historically leaned toward tax increases?",
+        "Why is generational accounting better suited to comparing policy options against one another than to quoting a single headline fiscal gap?"
+      ],
+      "drawn_from": [
+        "classroom/assignments/olg_generational.yaml"
+      ]
+    },
+    {
+      "id": "progressive_vs_flat",
+      "full_credit": [
+        "Distinguishes marginal from effective tax rates under a bracketed system and explains why top-bracket rate changes raise substantial revenue despite reaching far fewer filers, because taxable income is skewed toward upper brackets.",
+        "Shows how a revenue-neutral flat tax rate is determined by the revenue target divided by the taxable base above the personal exemption, and why lower flat-rate proposals rely on broadening the base by removing deductions.",
+        "Explains why a flat tax without an exemption is regressive while a flat tax with an exemption can shield the bottom quintile, depending on the exemption level and base-broadening choices.",
+        "Weighs modest deadweight-loss and compliance savings against distributional shifts and explains why political resistance arises when concentrated losers, such as homeowners losing deductions, outweigh diffuse efficiency gains."
+      ],
+      "misconceptions": [
+        "Confusing a filer's marginal bracket rate with their effective average tax rate across all taxable income.",
+        "Assuming a lower-bracket rate change always dominates revenue because it covers more filers, overlooking how skewed taxable income is toward top earners.",
+        "Assuming every flat tax is automatically regressive regardless of the personal exemption, or assuming a low flat rate can remain revenue-neutral without eliminating deductions."
+      ],
+      "debrief": [
+        "Why can a rate change affecting a small share of filers at the top move more revenue than a rate change affecting many more filers in the bottom bracket?",
+        "How does the size of the personal exemption change whether a flat tax is regressive or progressive for lower-income households?",
+        "If a broader base allows a lower flat tax rate and modest efficiency gains, why have clean flat taxes proved harder to enact than partial base-broadening reforms?"
+      ],
+      "drawn_from": [
+        "classroom/assignments/progressive_vs_flat.yaml"
+      ]
+    },
+    {
+      "id": "tcja_analysis",
+      "full_credit": [
+        "Separates the individual rate component from corporate and SALT provisions and explains why removing the SALT cap is regressive, benefiting mainly upper-middle-class homeowners in high-tax states.",
+        "Explains that a cost estimate depends on the baseline it is measured against: once temporary provisions are enacted permanently, their cost moves into current law without changing the underlying debt path, and a new rate cut scored today is an additional cut rather than an extension.",
+        "Shows why standard dynamic scoring offsets only a fraction of TCJA's static cost, so the tax cuts do not pay for themselves through growth.",
+        "Attributes institutional disagreement on TCJA scores to pass-through deduction treatment, international netting rules such as GILTI and FDII, calendar-versus-fiscal-year conventions, and business investment feedback assumptions."
+      ],
+      "misconceptions": [
+        "Concluding that extending TCJA had no budget cost because enacted provisions now sit inside the current-law baseline, rather than recognizing that only the reference path changed while the projected debt path stayed the same.",
+        "Treating a rate cut scored against today's baseline as the cost of extending TCJA instead of a further cut on top of rates already made permanent.",
+        "Assuming dynamic growth feedback can fully offset a broad rate cut, when standard multipliers recover only a modest share of the revenue loss."
+      ],
+      "debrief": [
+        "How can the exact same tax provisions carry a multi-trillion-dollar score before enactment and no additional cost against current law afterward without changing the debt trajectory?",
+        "Why did the SALT cap create a political tension between deficit reduction and the distributional effects on high-tax-state homeowners?",
+        "What modeling choices explain why CBO, JCT, Tax Foundation, and Penn Wharton reach different scores for the same legislation?"
+      ],
+      "drawn_from": [
+        "classroom/assignments/tcja_analysis.yaml"
+      ]
+    },
+    {
+      "id": "trade_tariff",
+      "full_credit": [
+        "Shows why net tariff revenue falls below a naive rate-times-imports calculation once partial coverage, import volume reductions, duty avoidance, and the income and payroll tax base offset are included.",
+        "Explains why tariffs are regressive across income quintiles and why, in theory, consumer costs exceed revenue raised because the price wedge creates deadweight loss from foregone trade.",
+        "Demonstrates how steep targeted tariffs trigger rapid supplier substitution that shrinks the import base, while foreign retaliation lowers US export revenue and adds supply-chain disruption.",
+        "Distinguishes partial-equilibrium estimates from general-equilibrium analysis in which dollar appreciation reduces export competitiveness and partially offsets both protection and net revenue."
+      ],
+      "misconceptions": [
+        "Multiplying the statutory tariff rate by total goods imports while ignoring coverage exclusions, volume elasticity, and the offsetting drop in income and payroll tax receipts.",
+        "Treating the gap between rough rounded household cost illustrations and a hand revenue calculation as a direct measurement of deadweight loss.",
+        "Assuming steep tariff rates keep raising proportional revenue, when rapid substitution turns prohibitive rates into an import barrier that erodes the tax base."
+      ],
+      "debrief": [
+        "Why does a tariff shrink domestic income and payroll tax collections alongside raising customs duties?",
+        "Why do trade economists view tariffs as a less efficient revenue instrument than income or broad consumption taxes?",
+        "How do supplier substitution, foreign retaliation, and exchange-rate appreciation alter the net fiscal and economic impact of steep tariffs?"
+      ],
+      "drawn_from": [
+        "classroom/assignments/trade_tariff.yaml"
+      ]
+    },
+    {
+      "id": "values_to_budget",
+      "full_credit": [
+        "Traces how a stated values vector, protected commitments, and policy tags deterministically produce a package without author discretion in between.",
+        "Treats a protected commitment as a veto with a measurable fiscal price in lost target coverage or required offsets elsewhere, and treats the deficit target itself as a value rather than a fixed constraint.",
+        "Uses cross-philosophy comparison to separate policies that survive across different value sets from marginal picks decided by a single weight or protection.",
+        "Addresses policies included for arithmetic rather than values, states the limitation that summed standalone list prices omit unmodeled overlaps and interactions, and presents a steelman case for an opposing philosophy."
+      ],
+      "misconceptions": [
+        "Comparing target-coverage shares across philosophies without noting that different philosophies aim at different deficit targets.",
+        "Treating a protected commitment as a soft preference rather than a veto, or ignoring the fiscal cost of keeping that protection.",
+        "Treating the sum of standalone list prices on Build as a joint budget score when overlapping bases and stacked rates have no joint model."
+      ],
+      "debrief": [
+        "Why is comparing coverage percentages across philosophies misleading if their deficit targets differ?",
+        "What does it reveal when a policy appears across almost every philosophy versus when it drops out after one change in weights or protections?",
+        "When a package falls short of its deficit target, how do you decide between accepting the remaining gap, dropping a protected commitment, or revising the target?"
+      ],
+      "drawn_from": [
+        "classroom/assignments/values_to_budget.yaml"
+      ]
+    },
+    {
+      "id": "lab",
+      "full_credit": [
+        "Traces a conventional budget score from static revenue holding behavior fixed minus the behavioral offset, keeping revenue signs distinct from deficit signs where negative reduces the deficit and positive adds to it.",
+        "Uses the benchmark tier to judge whether a close match to a published score is a genuine test of the calculator or reflects either tuning to a target or the absence of a published score.",
+        "Distinguishes the first-year static distribution share, which omits behavioral response, from the budget-window conventional deficit total, and notes the scope and unchecked status of the dynamic score.",
+        "Produces a takeaway and quote that follow the quote guardrails and name the score basis, budget window, baseline, and link."
+      ],
+      "misconceptions": [
+        "Confusing revenue sign convention with deficit sign convention, where a revenue gain is negative in deficit terms because it reduces the deficit.",
+        "Treating a close match on a tuned benchmark or an unbenchmarked proposal as an independent test of the calculator.",
+        "Reading the first-year static distribution share as a share of the budget-window deficit effect, or treating the optional dynamic score as benchmark-checked or including supply-side channels for non-corporate policies."
+      ],
+      "debrief": [
+        "Why does a proposal's benchmark tier determine whether agreement with a published score counts as evidence about calculator accuracy?",
+        "Why should a student keep the first-year static distribution table separate from the budget-window conventional and dynamic deficit figures when writing a takeaway?",
+        "Which items in the quote guardrails prevent the most common misreadings when someone cites a score from this site?"
+      ],
+      "drawn_from": [
+        "web/app/classroom/lab/page.tsx",
+        "web/components/GuidedLab.tsx",
+        "web/lib/lab.ts"
+      ]
+    }
+  ]
+}
