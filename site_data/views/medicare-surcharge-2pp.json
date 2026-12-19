@@ -50,8 +50,8 @@
             "share_of_total": 0.0,
             "pct_with_increase": 0.0,
             "pct_with_decrease": 0.0,
-            "baseline_etr": 0.04175916892009454,
-            "new_etr": 0.04175916892009454
+            "baseline_etr": 0.041759168920094535,
+            "new_etr": 0.041759168920094535
           },
           {
             "name": "Fourth Quintile",
@@ -72,7 +72,7 @@
             "ceiling": null,
             "returns_millions": 32.22978,
             "avg_tax_change": 748.26165726192,
-            "pct_of_income": 0.30275247997935284,
+            "pct_of_income": 0.30275247997935295,
             "share_of_total": 1.0,
             "pct_with_increase": 8.560539112847222,
             "pct_with_decrease": 0.0,
@@ -87,7 +87,7 @@
         "year": 2026,
         "equal_count": true,
         "counts_measured": true,
-        "total_tax_change_billions": 24.116309048694664,
+        "total_tax_change_billions": 24.11630904869466,
         "pct_with_increase": 1.7179369568700962,
         "pct_with_decrease": 0.0,
         "groups": [
@@ -127,8 +127,8 @@
             "share_of_total": 0.0,
             "pct_with_increase": 0.0,
             "pct_with_decrease": 0.0,
-            "baseline_etr": -0.034039825736250015,
-            "new_etr": -0.034039825736250015
+            "baseline_etr": -0.03403982573625002,
+            "new_etr": -0.03403982573625002
           },
           {
             "name": "4th Decile",
@@ -205,16 +205,16 @@
             "share_of_total": 0.0,
             "pct_with_increase": 0.0,
             "pct_with_decrease": 0.0,
-            "baseline_etr": 0.10567884187843408,
-            "new_etr": 0.10567884187843408
+            "baseline_etr": 0.1056788418784341,
+            "new_etr": 0.1056788418784341
           },
           {
             "name": "10th Decile",
             "floor": 181650.0,
             "ceiling": null,
             "returns_millions": 16.062041,
-            "avg_tax_change": 1501.4473085595318,
-            "pct_of_income": 0.4129343945730981,
+            "avg_tax_change": 1501.4473085595316,
+            "pct_of_income": 0.412934394573098,
             "share_of_total": 1.0,
             "pct_with_increase": 17.17741151916856,
             "pct_with_decrease": 0.0,
@@ -229,7 +229,7 @@
         "year": 2026,
         "equal_count": false,
         "counts_measured": true,
-        "total_tax_change_billions": 24.116309048694664,
+        "total_tax_change_billions": 24.11630904869466,
         "pct_with_increase": 1.717936961617532,
         "pct_with_decrease": 0.0,
         "groups": [
@@ -269,8 +269,8 @@
             "share_of_total": 0.0,
             "pct_with_increase": 0.0,
             "pct_with_decrease": 0.0,
-            "baseline_etr": -0.026891968140422964,
-            "new_etr": -0.026891968140422964
+            "baseline_etr": -0.02689196814042297,
+            "new_etr": -0.02689196814042297
           },
           {
             "name": "$30K-$40K",
@@ -282,8 +282,8 @@
             "share_of_total": 0.0,
             "pct_with_increase": 0.0,
             "pct_with_decrease": 0.0,
-            "baseline_etr": 0.00145417563098377,
-            "new_etr": 0.00145417563098377
+            "baseline_etr": 0.001454175630983771,
+            "new_etr": 0.001454175630983771
           },
           {
             "name": "$40K-$50K",
@@ -295,8 +295,8 @@
             "share_of_total": 0.0,
             "pct_with_increase": 0.0,
             "pct_with_decrease": 0.0,
-            "baseline_etr": 0.030809883358346567,
-            "new_etr": 0.030809883358346567
+            "baseline_etr": 0.030809883358346574,
+            "new_etr": 0.030809883358346574
           },
           {
             "name": "$50K-$75K",
@@ -334,17 +334,17 @@
             "share_of_total": 0.0,
             "pct_with_increase": 0.0,
             "pct_with_decrease": 0.0,
-            "baseline_etr": 0.10296852608261944,
-            "new_etr": 0.10296852608261944
+            "baseline_etr": 0.10296852608261947,
+            "new_etr": 0.10296852608261947
           },
           {
             "name": "$200K-$500K",
             "floor": 200000.0,
             "ceiling": 500000.0,
             "returns_millions": 10.955818,
-            "avg_tax_change": 12.849445881473956,
-            "pct_of_income": 0.005329213820513403,
-            "share_of_total": 0.005837385408341599,
+            "avg_tax_change": 12.84944588147396,
+            "pct_of_income": 0.005329213820513405,
+            "share_of_total": 0.005837385408341601,
             "pct_with_increase": 3.528865723130972,
             "pct_with_decrease": 0.0,
             "baseline_etr": 0.16242973489967996,
@@ -357,7 +357,7 @@
             "returns_millions": 1.77972,
             "avg_tax_change": 3706.6318964594984,
             "pct_of_income": 0.7206187808057023,
-            "share_of_total": 0.2735396575592511,
+            "share_of_total": 0.27353965755925114,
             "pct_with_increase": 91.79907522811207,
             "pct_with_decrease": 0.0,
             "baseline_etr": 0.23390735133763504,
@@ -496,18 +496,18 @@
       },
       {
         "model": "TPC-Microsim Pilot",
-        "ten_year_billions": -273.5241432001372,
+        "ten_year_billions": -273.52414320013713,
         "annual_billions": [
-          -27.352414320013718,
-          -27.352414320013718,
-          -27.352414320013718,
-          -27.352414320013718,
-          -27.352414320013718,
-          -27.352414320013718,
-          -27.352414320013718,
-          -27.352414320013718,
-          -27.352414320013718,
-          -27.352414320013718
+          -27.35241432001371,
+          -27.35241432001371,
+          -27.35241432001371,
+          -27.35241432001371,
+          -27.35241432001371,
+          -27.35241432001371,
+          -27.35241432001371,
+          -27.35241432001371,
+          -27.35241432001371,
+          -27.35241432001371
         ],
         "methodology": "Single-year CPS-style microsimulation with flat-horizon annualization and quintile distribution output.",
         "confidence": "pilot",
