@@ -2,6 +2,16 @@
   "threshold": 0.005,
   "items": [
     {
+      "date": "2026-12-20",
+      "category": "data",
+      "kind": "cbo_estimate",
+      "id": "hr-976-119",
+      "title": "1071 Repeal to Protect Small Business Lending Act",
+      "old": null,
+      "new": 0.0,
+      "href": "https://www.congress.gov/bill/119th-congress/house-bill/976"
+    },
+    {
       "date": "2026-12-18",
       "category": "data",
       "kind": "cbo_estimate",
