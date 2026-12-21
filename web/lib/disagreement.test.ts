@@ -103,3 +103,10 @@ test("baseline law reads as values and baseline vintage as data (owner, 12 Dec 2
   })!;
   assert.deepEqual(d.steps.at(-1)!.sources, ["data"]);
 });
+
+test("a large gap with no approved note says so instead of calling itself small", () => {
+  const senior = forPreset("senior-deduction-permanent")!;
+  const why = senior.steps.at(-1)!.why;
+  assert.doesNotMatch(why, /Gaps this small/);
+  assert.match(why, /No approved note explains this gap yet/);
+});

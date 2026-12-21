@@ -344,6 +344,54 @@ entries:
           - known_limitations
           - source_note
 
+  keep_car_loan_deduction:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    needs: "Owner approval. Drafted 2026-12-21, lane BL1."
+    causes:
+      - code: baseline_vintage
+        summary: "I start from the returns that claimed the deduction for 2025, far fewer than CBO and JCT's 2025 estimates imply."
+        share_note: null
+        drawn_from:
+          - known_limitations
+
+  keep_overtime_deduction:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    needs: "Owner approval. Drafted 2026-12-21, lane BL1."
+    causes:
+      - code: behavioral_response
+        summary: "I price the overtime premium filers claimed and leave out workers and employers relabeling pay as overtime under a permanent rule, which would raise the cost."
+        share_note: null
+        drawn_from:
+          - known_limitations
+
+  keep_senior_deduction:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    needs: "Owner approval. Drafted 2026-12-21, lane BL1."
+    causes:
+      - code: base_definition_gap
+        summary: "The survey behind my tax value leaves out pension income, and I hold the average deduction at its 2025 level, which overstates the cost as incomes rise into the phase-out."
+        share_note: null
+        drawn_from:
+          - known_limitations
+
+  keep_tips_deduction:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    needs: "Owner approval. Drafted 2026-12-21, lane BL1."
+    causes:
+      - code: behavioral_response
+        summary: "I price the tips filers claimed and leave out employers and workers relabeling pay as tips under a permanent rule, which would raise the cost."
+        share_note: null
+        drawn_from:
+          - known_limitations
+
   pillar_two_adoption:
     tier: reconstruction
     status: approved

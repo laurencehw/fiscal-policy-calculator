@@ -1,0 +1,510 @@
+{
+  "id": "car-loan-interest-deduction-permanent",
+  "distribution": {
+    "available": true,
+    "reason": null,
+    "groupings": {
+      "quintile": {
+        "engine": "synthetic",
+        "unit": "tax_unit",
+        "year": 2026,
+        "equal_count": true,
+        "counts_measured": true,
+        "total_tax_change_billions": -2.2226159737153655,
+        "pct_with_increase": 0.0,
+        "pct_with_decrease": 0.8677507021652736,
+        "groups": [
+          {
+            "name": "Lowest Quintile",
+            "floor": 0.0,
+            "ceiling": 16339.795230538963,
+            "returns_millions": 32.267332,
+            "avg_tax_change": -0.5990760585169637,
+            "pct_of_income": -0.023184364300417846,
+            "share_of_total": 0.008697222688049403,
+            "pct_with_increase": 0.0,
+            "pct_with_decrease": 0.0701242424303139,
+            "baseline_etr": 0.00999759703703763,
+            "new_etr": 0.009768071273351806
+          },
+          {
+            "name": "Second Quintile",
+            "floor": 16339.795230538963,
+            "ceiling": 36084.153496283594,
+            "returns_millions": 32.267332,
+            "avg_tax_change": -8.558656942811018,
+            "pct_of_income": -0.03342419869356885,
+            "share_of_total": 0.12425224524331374,
+            "pct_with_increase": 0.0,
+            "pct_with_decrease": 0.9322066378611691,
+            "baseline_etr": 0.028711864311841435,
+            "new_etr": 0.028387219035481963
+          },
+          {
+            "name": "Middle Quintile",
+            "floor": 36084.153496283594,
+            "ceiling": 63480.296626909825,
+            "returns_millions": 32.267332,
+            "avg_tax_change": -9.556683833922783,
+            "pct_of_income": -0.02045387347959557,
+            "share_of_total": 0.13874132721756,
+            "pct_with_increase": 0.0,
+            "pct_with_decrease": 0.9322066378611693,
+            "baseline_etr": 0.057887812021437134,
+            "new_etr": 0.057695113586472155
+          },
+          {
+            "name": "Fourth Quintile",
+            "floor": 63480.296626909825,
+            "ceiling": 123628.98931731959,
+            "returns_millions": 32.267332,
+            "avg_tax_change": -19.990569547486054,
+            "pct_of_income": -0.02499172235751599,
+            "share_of_total": 0.29021763187437083,
+            "pct_with_increase": 0.0,
+            "pct_with_decrease": 1.1245629558477723,
+            "baseline_etr": 0.08933413509122244,
+            "new_etr": 0.08910654400665977
+          },
+          {
+            "name": "Top Quintile",
+            "floor": 123628.98931731959,
+            "ceiling": null,
+            "returns_millions": 32.267332,
+            "avg_tax_change": -30.176319754236815,
+            "pct_of_income": -0.012652541706945741,
+            "share_of_total": 0.4380915729767061,
+            "pct_with_increase": 0.0,
+            "pct_with_decrease": 1.2796530368259431,
+            "baseline_etr": 0.18688902676359923,
+            "new_etr": 0.18678614755858675
+          }
+        ]
+      },
+      "decile": {
+        "engine": "synthetic",
+        "unit": "tax_unit",
+        "year": 2026,
+        "equal_count": true,
+        "counts_measured": true,
+        "total_tax_change_billions": -2.2226159737153655,
+        "pct_with_increase": 0.0,
+        "pct_with_decrease": 0.8677507021652736,
+        "groups": [
+          {
+            "name": "1st Decile",
+            "floor": 0.0,
+            "ceiling": 7677.071540984303,
+            "returns_millions": 16.133666,
+            "avg_tax_change": 0.0,
+            "pct_of_income": 0.0,
+            "share_of_total": 0.0,
+            "pct_with_increase": 0.0,
+            "pct_with_decrease": 0.0,
+            "baseline_etr": -0.0015499989186615708,
+            "new_etr": 0.0
+          },
+          {
+            "name": "2nd Decile",
+            "floor": 7677.071540984303,
+            "ceiling": 16339.795230538963,
+            "returns_millions": 16.133666,
+            "avg_tax_change": -1.1981521170339273,
+            "pct_of_income": -0.010026591243040332,
+            "share_of_total": 0.008697222688049403,
+            "pct_with_increase": 0.0,
+            "pct_with_decrease": 0.1402484848606278,
+            "baseline_etr": 0.003476907679870672,
+            "new_etr": 0.003376990382761227
+          },
+          {
+            "name": "3rd Decile",
+            "floor": 16339.795230538963,
+            "ceiling": 25916.445739810268,
+            "returns_millions": 16.133666,
+            "avg_tax_change": -8.008293120205948,
+            "pct_of_income": -0.039169738326869506,
+            "share_of_total": 0.05813110674963894,
+            "pct_with_increase": 0.0,
+            "pct_with_decrease": 0.9322066378611691,
+            "baseline_etr": 0.01857713357928044,
+            "new_etr": 0.01819271281062338
+          },
+          {
+            "name": "4th Decile",
+            "floor": 25916.445739810268,
+            "ceiling": 36084.153496283594,
+            "returns_millions": 16.133666,
+            "avg_tax_change": -9.10902076541609,
+            "pct_of_income": -0.0296062364709744,
+            "share_of_total": 0.0661211384936748,
+            "pct_with_increase": 0.0,
+            "pct_with_decrease": 0.932206637861169,
+            "baseline_etr": 0.03533151291058634,
+            "new_etr": 0.035045910877137675
+          },
+          {
+            "name": "5th Decile",
+            "floor": 36084.153496283594,
+            "ceiling": 47512.42374328964,
+            "returns_millions": 16.133666,
+            "avg_tax_change": -9.556683833922781,
+            "pct_of_income": -0.024448524349891393,
+            "share_of_total": 0.06937066360877998,
+            "pct_with_increase": 0.0,
+            "pct_with_decrease": 0.9322066378611693,
+            "baseline_etr": 0.047024256758816156,
+            "new_etr": 0.04679126825218128
+          },
+          {
+            "name": "6th Decile",
+            "floor": 47512.42374328964,
+            "ceiling": 63480.296626909825,
+            "returns_millions": 16.133666,
+            "avg_tax_change": -9.556683833922786,
+            "pct_of_income": -0.017581265802580764,
+            "share_of_total": 0.06937066360878004,
+            "pct_with_increase": 0.0,
+            "pct_with_decrease": 0.9322066378611691,
+            "baseline_etr": 0.06554809081185162,
+            "new_etr": 0.06538380233789996
+          },
+          {
+            "name": "7th Decile",
+            "floor": 63480.296626909825,
+            "ceiling": 83504.42245867955,
+            "returns_millions": 16.133666,
+            "avg_tax_change": -12.105855622865988,
+            "pct_of_income": -0.018803683670721657,
+            "share_of_total": 0.08787475370162799,
+            "pct_with_increase": 0.0,
+            "pct_with_decrease": 0.9322066378611696,
+            "baseline_etr": 0.07530922789029174,
+            "new_etr": 0.07513535196257187
+          },
+          {
+            "name": "8th Decile",
+            "floor": 83504.42245867955,
+            "ceiling": 123628.98931731959,
+            "returns_millions": 16.133666,
+            "avg_tax_change": -27.87528347210612,
+            "pct_of_income": -0.029159072447436096,
+            "share_of_total": 0.20234287817274285,
+            "pct_with_increase": 0.0,
+            "pct_with_decrease": 1.3169192738343753,
+            "baseline_etr": 0.09854193697135695,
+            "new_etr": 0.09827908016167518
+          },
+          {
+            "name": "9th Decile",
+            "floor": 123628.98931731959,
+            "ceiling": 185952.09141714254,
+            "returns_millions": 16.133666,
+            "avg_tax_change": -44.83181879500853,
+            "pct_of_income": -0.036619169310392635,
+            "share_of_total": 0.3254280537730978,
+            "pct_with_increase": 0.0,
+            "pct_with_decrease": 1.946912961896618,
+            "baseline_etr": 0.11150913159492597,
+            "new_etr": 0.11118377361951734
+          },
+          {
+            "name": "10th Decile",
+            "floor": 185952.09141714254,
+            "ceiling": null,
+            "returns_millions": 16.133666,
+            "avg_tax_change": -15.520820713465106,
+            "pct_of_income": -0.0043773280826167,
+            "share_of_total": 0.11266351920360834,
+            "pct_with_increase": 0.0,
+            "pct_with_decrease": 0.6123931117552674,
+            "baseline_etr": 0.21003019802768735,
+            "new_etr": 0.20999561845770143
+          }
+        ]
+      },
+      "jct_dollar": {
+        "engine": "synthetic",
+        "unit": "tax_unit",
+        "year": 2026,
+        "equal_count": false,
+        "counts_measured": true,
+        "total_tax_change_billions": -2.2226159737153655,
+        "pct_with_increase": 0.0,
+        "pct_with_decrease": 0.8677506914082552,
+        "groups": [
+          {
+            "name": "Less than $10K",
+            "floor": 0.0,
+            "ceiling": 10000.0,
+            "returns_millions": 20.197735,
+            "avg_tax_change": 0.0,
+            "pct_of_income": 0.0,
+            "share_of_total": 0.0,
+            "pct_with_increase": 0.0,
+            "pct_with_decrease": 0.0,
+            "baseline_etr": -0.0024006928726349537,
+            "new_etr": 0.0
+          },
+          {
+            "name": "$10K-$20K",
+            "floor": 10000.0,
+            "ceiling": 20000.0,
+            "returns_millions": 18.700704,
+            "avg_tax_change": -3.8576128714976528,
+            "pct_of_income": -0.026107713085160578,
+            "share_of_total": 0.0324572833587068,
+            "pct_with_increase": 0.0,
+            "pct_with_decrease": 0.4515489750547941,
+            "baseline_etr": 0.006916347401468676,
+            "new_etr": 0.006657075970752618
+          },
+          {
+            "name": "$20K-$30K",
+            "floor": 20000.0,
+            "ceiling": 30000.0,
+            "returns_millions": 16.040566,
+            "avg_tax_change": -8.207493982135212,
+            "pct_of_income": -0.03374946118735928,
+            "share_of_total": 0.05923328657400468,
+            "pct_with_increase": 0.0,
+            "pct_with_decrease": 0.9322066263051269,
+            "baseline_etr": 0.02543394018372612,
+            "new_etr": 0.02510502938962325
+          },
+          {
+            "name": "$30K-$40K",
+            "floor": 30000.0,
+            "ceiling": 40000.0,
+            "returns_millions": 15.771561,
+            "avg_tax_change": -9.556683715453948,
+            "pct_of_income": -0.0284831781287007,
+            "share_of_total": 0.06781370329307762,
+            "pct_with_increase": 0.0,
+            "pct_with_decrease": 0.9322066263051269,
+            "baseline_etr": 0.038733307035557316,
+            "new_etr": 0.038459507731108386
+          },
+          {
+            "name": "$40K-$50K",
+            "floor": 40000.0,
+            "ceiling": 50000.0,
+            "returns_millions": 13.255063,
+            "avg_tax_change": -9.556683715453929,
+            "pct_of_income": -0.022474107921289385,
+            "share_of_total": 0.05699340156710229,
+            "pct_with_increase": 0.0,
+            "pct_with_decrease": 0.9322066263051269,
+            "baseline_etr": 0.05102965323853152,
+            "new_etr": 0.05081638061865931
+          },
+          {
+            "name": "$50K-$75K",
+            "floor": 50000.0,
+            "ceiling": 75000.0,
+            "returns_millions": 23.805797,
+            "avg_tax_change": -9.556683715453948,
+            "pct_of_income": -0.016650131266271354,
+            "share_of_total": 0.10235887585339441,
+            "pct_with_increase": 0.0,
+            "pct_with_decrease": 0.9322066263051269,
+            "baseline_etr": 0.06826085980067502,
+            "new_etr": 0.0681057240107726
+          },
+          {
+            "name": "$75K-$100K",
+            "floor": 75000.0,
+            "ceiling": 100000.0,
+            "returns_millions": 15.181035,
+            "avg_tax_change": -17.52058681166557,
+            "pct_of_income": -0.022118233939970693,
+            "share_of_total": 0.11967008460027187,
+            "pct_with_increase": 0.0,
+            "pct_with_decrease": 0.9322066263051269,
+            "baseline_etr": 0.0859514584246897,
+            "new_etr": 0.08574928702993917
+          },
+          {
+            "name": "$100K-$200K",
+            "floor": 100000.0,
+            "ceiling": 200000.0,
+            "returns_millions": 25.887136,
+            "avg_tax_change": -44.83181823925358,
+            "pct_of_income": -0.036619169310392635,
+            "share_of_total": 0.522162798077444,
+            "pct_with_increase": 0.0,
+            "pct_with_decrease": 1.9469129377618288,
+            "baseline_etr": 0.11150913159492595,
+            "new_etr": 0.11118377361951733
+          },
+          {
+            "name": "$200K-$500K",
+            "floor": 200000.0,
+            "ceiling": 500000.0,
+            "returns_millions": 10.017626,
+            "avg_tax_change": -6.913050150442228,
+            "pct_of_income": -0.002875918829965885,
+            "share_of_total": 0.03115803708123742,
+            "pct_with_increase": 0.0,
+            "pct_with_decrease": 0.22405260755225329,
+            "baseline_etr": 0.1670861830290303,
+            "new_etr": 0.16706222910373064
+          },
+          {
+            "name": "$500K-$1M",
+            "floor": 500000.0,
+            "ceiling": 1000000.0,
+            "returns_millions": 1.674608,
+            "avg_tax_change": -7.308081587610354,
+            "pct_of_income": -0.0014164267662266441,
+            "share_of_total": 0.005506201717252778,
+            "pct_with_increase": 0.0,
+            "pct_with_decrease": 0.22405260755225329,
+            "baseline_etr": 0.23150611129569074,
+            "new_etr": 0.23149522614255427
+          },
+          {
+            "name": "$1M and over",
+            "floor": 1000000.0,
+            "ceiling": null,
+            "returns_millions": 0.804831,
+            "avg_tax_change": -7.308081587610355,
+            "pct_of_income": -0.00029360153873083484,
+            "share_of_total": 0.002646327877508211,
+            "pct_with_increase": 0.0,
+            "pct_with_decrease": 0.22405260755225329,
+            "baseline_etr": 0.26484678218114094,
+            "new_etr": 0.26484462375998136
+          }
+        ]
+      }
+    }
+  },
+  "economic": {
+    "available": true,
+    "model": "FRB/US-Lite (Federal Reserve calibrated)",
+    "conventional_billions": 14.981452355039668,
+    "revenue_feedback_billions": 0.44135036656172066,
+    "debt_service_billions": 2.235189572818322,
+    "dynamic_total_billions": 16.775291561296267,
+    "gdp_percent_years": 0.006305005236596009,
+    "years": [
+      2026,
+      2027,
+      2028,
+      2029,
+      2030,
+      2031,
+      2032,
+      2033,
+      2034,
+      2035
+    ],
+    "gdp_level_pct": [
+      0.0,
+      0.0,
+      0.0,
+      0.0007082432254039222,
+      0.0013585853767314393,
+      0.0013380856359016414,
+      0.0010920649383967633,
+      0.0008180795618450765,
+      0.000584433639026175,
+      0.0004055128592909913
+    ],
+    "employment_millions": [
+      0.0,
+      0.0,
+      0.0,
+      0.00045327566425851023,
+      0.0008694946411081212,
+      0.0008563748069770505,
+      0.0006989215605739286,
+      0.000523570919580849,
+      0.000374037528976752,
+      0.0002595282299462345
+    ],
+    "unemployment_rate_ppts": [
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0003541216127019611,
+      -0.0006792926883657196,
+      -0.0006690428179508207,
+      -0.0005460324691983817,
+      -0.00040903978092253826,
+      -0.0002922168195130875,
+      -0.00020275642964549565
+    ],
+    "long_rate_ppts": [
+      0.0,
+      0.0,
+      0.0,
+      0.00011054339303557207,
+      0.0003539771184881814,
+      0.0006038821567987365,
+      0.0008542005199661864,
+      0.001104518883133636,
+      0.0013548372463010859,
+      0.0016051556094685356
+    ],
+    "revenue_feedback_by_year": [
+      0.0,
+      0.0,
+      0.0,
+      0.04957702577827455,
+      0.09510097637120074,
+      0.0936659945131149,
+      0.07644454568777344,
+      0.05726556932915536,
+      0.04091035473183225,
+      0.028385900150369393
+    ],
+    "debt_service_by_year": [
+      0.0,
+      0.0,
+      0.0,
+      0.041269533399946906,
+      0.13215145756892108,
+      0.22544933853819493,
+      0.3189015274540429,
+      0.4123537163698908,
+      0.5058059052857388,
+      0.5992580942015867
+    ]
+  },
+  "models": {
+    "results": [
+      {
+        "model": "CBO-Style",
+        "ten_year_billions": 14.981452355039668,
+        "annual_billions": [
+          0.0,
+          0.0,
+          0.0,
+          1.0317383349986726,
+          2.2720481042243543,
+          2.332447024231847,
+          2.3363047228961986,
+          2.3363047228961986,
+          2.3363047228961986,
+          2.3363047228961986
+        ],
+        "methodology": "Static + ETI behavioral response + optional FRB/US dynamic feedback",
+        "confidence": null,
+        "notes": []
+      }
+    ],
+    "skipped": [
+      {
+        "model": "TPC-Microsim Pilot",
+        "kind": "not_representable",
+        "reason": "Keep the Car-Loan Interest Deduction After 2028 (TemporaryDeductionPolicy) does not map onto current microsim pilot reforms (income-tax rates, CTC, EITC, SALT, std deduction, AMT exemption)."
+      }
+    ],
+    "blockers": [],
+    "warnings": [
+      "No pilot model returned distributional output; the comparison is aggregate-only."
+    ]
+  }
+}

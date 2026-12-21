@@ -1,0 +1,18 @@
+# What filers deducted for tax year 2025 under the four temporary deductions of
+# P.L. 119-21, returns through the April 2026 deadline. Treasury prints counts and
+# averages as "more than" figures and says they will rise with extension returns.
+# The figures are used as printed; nothing here is fitted to a score.
+# Source: U.S. Treasury press release sb0553, 2 July 2026,
+#   https://home.treasury.gov/news/press-releases/sb0553 (read 2026-12-21)
+# Car-loan count cross-check: TIGTA report 2027-300-001 (15 Oct 2026), 1,448,258
+#   accepted returns through 15 April 2026,
+#   https://www.tigta.gov/sites/default/files/100/2027300001fr.pdf
+# next_fiscal_year_share: JCT JCX-35-25 (1 July 2025), each row's FY2029 figure
+#   over its FY2028 figure. FY2029 holds only the tail of tax year 2028.
+#   tips 5,262/8,078; overtime 8,113/22,982; car loans 5,313/9,916 ($ millions).
+#   JCT prints no senior line, so that row pools the other three: 18,688/40,976.
+deduction,claimants_millions,average_deduction_dollars,share_under_100k,share_100k_200k,share_over_200k,next_fiscal_year_share
+tips,7.5,7000,0.90,0.09,0.01,0.6514
+overtime,29.0,3100,0.75,0.21,0.04,0.3530
+senior,35.0,7500,0.68,0.26,0.06,0.4561
+car_loan,1.4,1800,0.62,0.36,0.02,0.5358

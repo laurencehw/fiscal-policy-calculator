@@ -31,8 +31,9 @@ on one aggregate can also decompose, and the honest answer is reported rather
 than closed. Every entry therefore sets ``calibrated_to_target=False``, which
 keeps it out of the fitted-calibrated mean in ``scripts/cold_holdout.py``.
 
-Provisions the app cannot build - tips, overtime, car-loan interest, Trump
-accounts, cost recovery, section 163(j), the international provisions, and every
+Tips, overtime and car-loan interest stay ``out_of_scope``: lane BL1's module
+prices keeping them after 2028 but reads its fiscal-year timing off these same
+JCT rows. Provisions the app cannot build - Trump accounts, cost recovery, section 163(j), the international provisions, and every
 energy-credit termination - are recorded ``out_of_scope`` in the CSV with the
 reason, and are never scored. The energy terminations are excluded for
 **leakage** rather than for a missing feature: the climate module's IRA-repeal

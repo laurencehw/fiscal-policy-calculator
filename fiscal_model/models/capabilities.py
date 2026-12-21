@@ -42,6 +42,7 @@ def policy_family(policy: Any) -> str:
         "AMTPolicy": "amt",
         "PremiumTaxCreditPolicy": "ptc",
         "TaxExpenditurePolicy": "tax_expenditure",
+        "TemporaryDeductionPolicy": "tax_expenditure",
         "TCJAExtensionPolicy": "tcja",
         "InternationalTaxPolicy": "international",
         "TradePolicy": "trade",

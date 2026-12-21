@@ -184,6 +184,10 @@ NO_TIER1_CLASS: dict[str, str] = {
     ),
     "TariffPolicy": "no pre-registered row scores a tariff",
     "TaxCreditPolicy": "no pre-registered row scores a refundable credit",
+    "TemporaryDeductionPolicy": (
+        "no pre-registered row scores a deduction for tips, overtime, seniors or "
+        "car-loan interest"
+    ),
     "TransferPolicy": "no pre-registered row scores a transfer-payment change",
 }
 

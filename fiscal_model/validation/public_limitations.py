@@ -65,6 +65,11 @@ _ESTATE = (
     "Beyond a single response, the calculator leaves out changes in giving, "
     "lifetime gifts and estate planning."
 )
+_CLAIMS = (
+    "The base is what filers claimed for 2025, as the Treasury Department "
+    "counted returns through the April 2026 deadline. Treasury prints those "
+    "counts as minimums, so late-filed returns are missing."
+)
 _CORPORATE = (
     "The model prices corporate rate changes on CBO's corporate receipts path, "
     "converted to a taxable-profit base. It applies a credit factor calibrated "
@@ -294,6 +299,33 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "alone, so it is not a score of this policy.",
         "Giving responds to the cap through one price elasticity (0.5, from "
         "CRS).",
+    ),
+    "tips-deduction-permanent": (
+        _CLAIMS,
+        "The model leaves out pay relabeled as tips if the deduction became "
+        "permanent, which would raise the cost.",
+    ),
+    "overtime-deduction-permanent": (
+        _CLAIMS,
+        "The model leaves out extra overtime hours and pay relabeled as "
+        "overtime if the deduction became permanent, which would raise the cost.",
+    ),
+    "senior-deduction-permanent": (
+        _CLAIMS,
+        "The tax saved per dollar comes from Census survey data that leaves out "
+        "pension income, so it is uncertain for older filers.",
+        "The $6,000 amount and its income limits are not indexed to inflation. "
+        "The model does not count the seniors who lose the deduction as their "
+        "incomes rise, which overstates the cost in later years.",
+    ),
+    "car-loan-interest-deduction-permanent": (
+        _CLAIMS,
+        "Only loans made after 2024 qualify, so the model adds a new year of "
+        "loans each year. It holds the number of qualifying cars and the "
+        "average loan at their 2025 levels.",
+        "About 1.4 million returns claimed the deduction for 2025, far fewer "
+        "than the published estimate implies. That estimate was made before "
+        "anyone had filed.",
     ),
     # --- Enforcement --------------------------------------------------------
     "irs-enforcement-ira": (

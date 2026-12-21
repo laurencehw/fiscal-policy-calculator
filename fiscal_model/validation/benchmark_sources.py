@@ -1583,6 +1583,87 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "$189.8B.",
         ),
     ),
+    # Lane BL1: P.L. 119-21's temporary deductions kept past 2028.
+    BenchmarkSource(
+        policy_id="keep_tips_deduction",
+        provenance=LINE_ITEM,
+        document=(
+            "CBO letter to Senator Merkley on making temporary provisions of "
+            "P.L. 119-21 permanent (publication 61466), data file"
+        ),
+        publisher="Congressional Budget Office",
+        url="https://www.cbo.gov/publication/61466",
+        date="2025-08",
+        table="Table 2, cost of extension",
+        row="Deduction for tips (sec. 70201)",
+        page="data file, Table 2",
+        window="FY2025-2034",
+        published_10yr_billions=52.0,
+        note=(
+            "Conventional cost of extending the deduction beyond 2028 on CBO's "
+            "January 2025 baseline, estimated with JCT. Printed in whole billions."
+        ),
+    ),
+    BenchmarkSource(
+        policy_id="keep_overtime_deduction",
+        provenance=LINE_ITEM,
+        document=(
+            "CBO letter to Senator Merkley on making temporary provisions of "
+            "P.L. 119-21 permanent (publication 61466), data file"
+        ),
+        publisher="Congressional Budget Office",
+        url="https://www.cbo.gov/publication/61466",
+        date="2025-08",
+        table="Table 2, cost of extension",
+        row="Deduction for overtime (sec. 70202)",
+        page="data file, Table 2",
+        window="FY2025-2034",
+        published_10yr_billions=137.0,
+        note=(
+            "Conventional cost of extending the deduction beyond 2028 on CBO's "
+            "January 2025 baseline, estimated with JCT. Printed in whole billions."
+        ),
+    ),
+    BenchmarkSource(
+        policy_id="keep_senior_deduction",
+        provenance=LINE_ITEM,
+        document=(
+            "CBO letter to Senator Merkley on making temporary provisions of "
+            "P.L. 119-21 permanent (publication 61466), data file"
+        ),
+        publisher="Congressional Budget Office",
+        url="https://www.cbo.gov/publication/61466",
+        date="2025-08",
+        table="Table 2, cost of extension",
+        row="Deduction for seniors (sec. 70103)",
+        page="data file, Table 2",
+        window="FY2025-2034",
+        published_10yr_billions=129.0,
+        note=(
+            "Conventional cost of extending the deduction beyond 2028 on CBO's "
+            "January 2025 baseline, estimated with JCT. Printed in whole billions."
+        ),
+    ),
+    BenchmarkSource(
+        policy_id="keep_car_loan_deduction",
+        provenance=LINE_ITEM,
+        document=(
+            "CBO letter to Senator Merkley on making temporary provisions of "
+            "P.L. 119-21 permanent (publication 61466), data file"
+        ),
+        publisher="Congressional Budget Office",
+        url="https://www.cbo.gov/publication/61466",
+        date="2025-08",
+        table="Table 2, cost of extension",
+        row="Deduction for car-loan interest (sec. 70203)",
+        page="data file, Table 2",
+        window="FY2025-2034",
+        published_10yr_billions=66.0,
+        note=(
+            "Conventional cost of extending the deduction beyond 2028 on CBO's "
+            "January 2025 baseline, estimated with JCT. Printed in whole billions."
+        ),
+    ),
     # ------------------------------------------------------------------
     # Out-of-sample targets attributed to the Tax Policy Center
     #

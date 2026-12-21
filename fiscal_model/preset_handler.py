@@ -280,6 +280,10 @@ def _create_expenditure_policy(preset_data: dict):
         from fiscal_model.tax_expenditures import create_keep_raised_salt_cap
 
         return create_keep_raised_salt_cap()
+    elif expenditure_type == "keep_temporary_deduction":
+        from fiscal_model.temporary_deductions import create_keep_temporary_deduction
+
+        return create_keep_temporary_deduction(preset_data["deduction"])
     elif expenditure_type == "eliminate_step_up":
         return create_eliminate_step_up_basis()
     elif expenditure_type == "cap_charitable":

@@ -1,0 +1,422 @@
+{
+  "id": "overtime-deduction-permanent",
+  "conventional": {
+    "policy_name": "📋 Keep No Tax on Overtime After 2028 ($137B)",
+    "policy_description": "The July 2025 law lets workers deduct the premium part of overtime pay, up to \\$12,500 a year (\\$25,000 for couples), for 2025 through 2028. This keeps the deduction after 2028. CBO and JCT put the cost at \\$137B over FY2025-2034 (pub. 61466). This calculator prices it from what filers claimed for 2025 (Treasury: more than 29 million returns, averaging more than \\$3,100).",
+    "baseline_vintage": "February 2026",
+    "budget_window": "FY2026-2035",
+    "ten_year_deficit_impact": 96.01879801952938,
+    "static_revenue_effect": -96.01879801952938,
+    "behavioral_offset": 0.0,
+    "final_static_effect": -96.01879801952938,
+    "gdp_effect": null,
+    "employment_effect": null,
+    "revenue_feedback": 0.0,
+    "debt_service": null,
+    "dynamic_adjusted_impact": null,
+    "dynamic_model": null,
+    "year_by_year": [
+      {
+        "year": 2026,
+        "revenue_effect": -0.0,
+        "behavioral_offset": -0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 0.0,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2027,
+        "revenue_effect": -0.0,
+        "behavioral_offset": -0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 0.0,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2028,
+        "revenue_effect": -0.0,
+        "behavioral_offset": -0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 0.0,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2029,
+        "revenue_effect": -8.380130685310803,
+        "behavioral_offset": -0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 8.380130685310803,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2030,
+        "revenue_effect": -13.282788095094203,
+        "behavioral_offset": -0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 13.282788095094203,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2031,
+        "revenue_effect": -13.799870779877999,
+        "behavioral_offset": -0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 13.799870779877999,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2032,
+        "revenue_effect": -14.323252720122206,
+        "behavioral_offset": -0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 14.323252720122206,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2033,
+        "revenue_effect": -14.855034797205125,
+        "behavioral_offset": -0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 14.855034797205125,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2034,
+        "revenue_effect": -15.404072876277734,
+        "behavioral_offset": -0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 15.404072876277734,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2035,
+        "revenue_effect": -15.973648065641314,
+        "behavioral_offset": -0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 15.973648065641314,
+        "debt_service": null,
+        "dynamic_effect": null
+      }
+    ],
+    "dynamic_scoring_enabled": false,
+    "credibility": {
+      "category": "Expenditures",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "no pre-registered row scores a deduction for tips, overtime, seniors or car-loan interest",
+      "own_row_policy_id": "keep_overtime_deduction",
+      "own_row_tier": "reconstruction",
+      "own_row_tier_label": "Unfitted reconstruction",
+      "own_row_abs_pct_error": 41.572883245337174,
+      "own_row_official_billions": 137.0,
+      "own_row_caption": "Unfitted reconstruction, 41.6% from $137B (CBO/JCT (pub. 61466, cost of extension)) — no constant is fitted to this figure.",
+      "own_row_model_billions": 80.04514995388807,
+      "own_row_window": "FY2025-2034",
+      "holdout_status": "post_lock_holdout_available",
+      "limitations": [
+        "The base is what filers claimed for 2025, as the Treasury Department counted returns through the April 2026 deadline. Treasury prints those counts as minimums, so late-filed returns are missing.",
+        "The model leaves out extra overtime hours and pay relabeled as overtime if the deduction became permanent, which would raise the cost."
+      ],
+      "caption": "No error band: no pre-registered row scores a deduction for tips, overtime, seniors or car-loan interest. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0
+    },
+    "error_message": null
+  },
+  "dynamic": {
+    "policy_name": "📋 Keep No Tax on Overtime After 2028 ($137B)",
+    "policy_description": "The July 2025 law lets workers deduct the premium part of overtime pay, up to \\$12,500 a year (\\$25,000 for couples), for 2025 through 2028. This keeps the deduction after 2028. CBO and JCT put the cost at \\$137B over FY2025-2034 (pub. 61466). This calculator prices it from what filers claimed for 2025 (Treasury: more than 29 million returns, averaging more than \\$3,100).",
+    "baseline_vintage": "February 2026",
+    "budget_window": "FY2026-2035",
+    "ten_year_deficit_impact": 96.01879801952938,
+    "static_revenue_effect": -96.01879801952938,
+    "behavioral_offset": 0.0,
+    "final_static_effect": -96.01879801952938,
+    "gdp_effect": 0.04066259721314187,
+    "employment_effect": 2.60240622164108,
+    "revenue_feedback": 2.8463818049199308,
+    "debt_service": 14.239876254297274,
+    "dynamic_adjusted_impact": 107.41229246890673,
+    "dynamic_model": "FRB/US-Lite (Federal Reserve calibrated)",
+    "year_by_year": [
+      {
+        "year": 2026,
+        "revenue_effect": -0.0,
+        "behavioral_offset": -0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 0.0,
+        "debt_service": 0.0,
+        "dynamic_effect": 0.0
+      },
+      {
+        "year": 2027,
+        "revenue_effect": -0.0,
+        "behavioral_offset": -0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 0.0,
+        "debt_service": 0.0,
+        "dynamic_effect": 0.0
+      },
+      {
+        "year": 2028,
+        "revenue_effect": -0.0,
+        "behavioral_offset": -0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 0.0,
+        "debt_service": 0.0,
+        "dynamic_effect": 0.0
+      },
+      {
+        "year": 2029,
+        "revenue_effect": -8.380130685310803,
+        "behavioral_offset": -0.0,
+        "dynamic_feedback": 0.40223758624860817,
+        "final_effect": 8.380130685310803,
+        "debt_service": 0.33520522741243214,
+        "dynamic_effect": 8.313098326474627
+      },
+      {
+        "year": 2030,
+        "revenue_effect": -13.282788095094203,
+        "behavioral_offset": -0.0,
+        "dynamic_feedback": 0.6092869503098234,
+        "final_effect": 13.282788095094203,
+        "debt_service": 0.8665167512162003,
+        "dynamic_effect": 13.540017896000581
+      },
+      {
+        "year": 2031,
+        "revenue_effect": -13.799870779877999,
+        "behavioral_offset": -0.0,
+        "dynamic_feedback": 0.5751275637795916,
+        "final_effect": 13.799870779877999,
+        "debt_service": 1.4185115824113204,
+        "dynamic_effect": 14.643254798509727
+      },
+      {
+        "year": 2032,
+        "revenue_effect": -14.323252720122206,
+        "behavioral_offset": -0.0,
+        "dynamic_feedback": 0.4674000016057194,
+        "final_effect": 14.323252720122206,
+        "debt_service": 1.9914416912162085,
+        "dynamic_effect": 15.847294409732694
+      },
+      {
+        "year": 2033,
+        "revenue_effect": -14.855034797205125,
+        "behavioral_offset": -0.0,
+        "dynamic_feedback": 0.3535501189906323,
+        "final_effect": 14.855034797205125,
+        "debt_service": 2.5856430831044133,
+        "dynamic_effect": 17.087127761318904
+      },
+      {
+        "year": 2034,
+        "revenue_effect": -15.404072876277734,
+        "behavioral_offset": -0.0,
+        "dynamic_feedback": 0.2568196737946938,
+        "final_effect": 15.404072876277734,
+        "debt_service": 3.201805998155523,
+        "dynamic_effect": 18.349059200638564
+      },
+      {
+        "year": 2035,
+        "revenue_effect": -15.973648065641314,
+        "behavioral_offset": -0.0,
+        "dynamic_feedback": 0.18195991019086216,
+        "final_effect": 15.973648065641314,
+        "debt_service": 3.8407519207811753,
+        "dynamic_effect": 19.632440076231628
+      }
+    ],
+    "dynamic_scoring_enabled": true,
+    "credibility": {
+      "category": "Expenditures",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "no pre-registered row scores a deduction for tips, overtime, seniors or car-loan interest",
+      "own_row_policy_id": "keep_overtime_deduction",
+      "own_row_tier": "reconstruction",
+      "own_row_tier_label": "Unfitted reconstruction",
+      "own_row_abs_pct_error": 41.572883245337174,
+      "own_row_official_billions": 137.0,
+      "own_row_caption": "Unfitted reconstruction, 41.6% from $137B (CBO/JCT (pub. 61466, cost of extension)) — no constant is fitted to this figure.",
+      "own_row_model_billions": 80.04514995388807,
+      "own_row_window": "FY2025-2034",
+      "holdout_status": "post_lock_holdout_available",
+      "limitations": [
+        "The base is what filers claimed for 2025, as the Treasury Department counted returns through the April 2026 deadline. Treasury prints those counts as minimums, so late-filed returns are missing.",
+        "The model leaves out extra overtime hours and pay relabeled as overtime if the deduction became permanent, which would raise the cost."
+      ],
+      "caption": "No error band: no pre-registered row scores a deduction for tips, overtime, seniors or car-loan interest. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0
+    },
+    "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "other",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": -0.0,
+        "behavioral_offset": -0.0,
+        "outlays": null,
+        "conventional_deficit": 0.0,
+        "revenue_feedback": 0.0,
+        "debt_service": 0.0,
+        "dynamic_deficit": 0.0
+      },
+      {
+        "year": 2027,
+        "static_revenue": -0.0,
+        "behavioral_offset": -0.0,
+        "outlays": null,
+        "conventional_deficit": 0.0,
+        "revenue_feedback": 0.0,
+        "debt_service": 0.0,
+        "dynamic_deficit": 0.0
+      },
+      {
+        "year": 2028,
+        "static_revenue": -0.0,
+        "behavioral_offset": -0.0,
+        "outlays": null,
+        "conventional_deficit": 0.0,
+        "revenue_feedback": 0.0,
+        "debt_service": 0.0,
+        "dynamic_deficit": 0.0
+      },
+      {
+        "year": 2029,
+        "static_revenue": -8.380130685310803,
+        "behavioral_offset": -0.0,
+        "outlays": null,
+        "conventional_deficit": 8.380130685310803,
+        "revenue_feedback": 0.40223758624860817,
+        "debt_service": 0.33520522741243214,
+        "dynamic_deficit": 8.313098326474627
+      },
+      {
+        "year": 2030,
+        "static_revenue": -13.282788095094203,
+        "behavioral_offset": -0.0,
+        "outlays": null,
+        "conventional_deficit": 13.282788095094203,
+        "revenue_feedback": 0.6092869503098234,
+        "debt_service": 0.8665167512162003,
+        "dynamic_deficit": 13.540017896000581
+      },
+      {
+        "year": 2031,
+        "static_revenue": -13.799870779877999,
+        "behavioral_offset": -0.0,
+        "outlays": null,
+        "conventional_deficit": 13.799870779877999,
+        "revenue_feedback": 0.5751275637795916,
+        "debt_service": 1.4185115824113204,
+        "dynamic_deficit": 14.643254798509727
+      },
+      {
+        "year": 2032,
+        "static_revenue": -14.323252720122206,
+        "behavioral_offset": -0.0,
+        "outlays": null,
+        "conventional_deficit": 14.323252720122206,
+        "revenue_feedback": 0.4674000016057194,
+        "debt_service": 1.9914416912162085,
+        "dynamic_deficit": 15.847294409732694
+      },
+      {
+        "year": 2033,
+        "static_revenue": -14.855034797205125,
+        "behavioral_offset": -0.0,
+        "outlays": null,
+        "conventional_deficit": 14.855034797205125,
+        "revenue_feedback": 0.3535501189906323,
+        "debt_service": 2.5856430831044133,
+        "dynamic_deficit": 17.087127761318904
+      },
+      {
+        "year": 2034,
+        "static_revenue": -15.404072876277734,
+        "behavioral_offset": -0.0,
+        "outlays": null,
+        "conventional_deficit": 15.404072876277734,
+        "revenue_feedback": 0.2568196737946938,
+        "debt_service": 3.201805998155523,
+        "dynamic_deficit": 18.349059200638564
+      },
+      {
+        "year": 2035,
+        "static_revenue": -15.973648065641314,
+        "behavioral_offset": -0.0,
+        "outlays": null,
+        "conventional_deficit": 15.973648065641314,
+        "revenue_feedback": 0.18195991019086216,
+        "debt_service": 3.8407519207811753,
+        "dynamic_deficit": 19.632440076231628
+      }
+    ],
+    "totals": {
+      "static_revenue": -96.01879801952938,
+      "behavioral_offset": 0.0,
+      "outlays": null,
+      "conventional_deficit": 96.01879801952938,
+      "revenue_feedback": 2.8463818049199308,
+      "debt_service": 14.239876254297274,
+      "dynamic_deficit": 107.41229246890673
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": null,
+    "parameters": [
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
+  }
+}

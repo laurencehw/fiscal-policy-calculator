@@ -800,6 +800,83 @@ def calculate_payroll_effect(
     )
 
 
+def _deduction_savings(brackets: list | None, floor: float, ceiling: float, amount: float):
+    """``(returns that can use a deduction, tax it saves them)`` between two AGIs.
+
+    Each SOI slice is its average return on the 2025 single schedule and
+    standard deduction. Only relative sizes are used.
+    """
+    import numpy as np
+
+    from .microsim.engine import MicroTaxCalculator
+
+    calc = MicroTaxCalculator(2025)
+    single = np.array([False])
+
+    def tax(taxable_income: float) -> float:
+        return float(calc._ordinary_bracket_tax(np.array([max(0.0, taxable_income)]), single)[0])
+
+    users = saved = 0.0
+    for returns, avg_agi in _bracket_slices(brackets, floor, ceiling):
+        taxable = avg_agi - calc.std_deduction_single
+        if taxable <= 0:
+            continue
+        users += returns
+        saved += returns * (tax(taxable) - tax(taxable - amount))
+    return users, saved
+
+
+def calculate_temporary_deduction_effect(
+    policy: Any, group: IncomeGroup, brackets: list | None = None
+) -> DistributionalResult:
+    """Who gets a kept temporary deduction, from Treasury's claimant income bands.
+
+    Each band's tax cut is its share of claims times its own tax value per
+    dollar. Treasury prints no finer split, so within a band claimants are
+    spread evenly over returns with taxable income, and dollars in proportion to
+    what the average deduction would save each of them. Approximate, like the
+    other bracket tables.
+    """
+    from .temporary_deductions import BAND_CEILINGS, BANDS, band_values, load_claims
+
+    claims = load_claims()[policy.deduction]
+    values = band_values()[policy.deduction]
+    annual = policy.estimate_static_revenue_effect(0.0)
+    weights = {band: claims.band_shares[band] * values[band] for band in BANDS}
+    total_weight = sum(weights.values())
+    amount = claims.average_deduction_dollars
+
+    group_ceiling = group.ceiling if group.ceiling else float("inf")
+    tax_change_total = 0.0
+    claimants = 0.0
+    band_floor = 0.0
+    for band in BANDS:
+        ceiling = BAND_CEILINGS[band]
+        users, saved = _deduction_savings(brackets, band_floor, ceiling, amount)
+        low, high = max(band_floor, group.floor), min(ceiling, group_ceiling)
+        if saved > 0 and low < high:
+            group_users, group_saved = _deduction_savings(brackets, low, high, amount)
+            tax_change_total += annual * weights[band] / total_weight * group_saved / saved
+            claimants += (
+                claims.claimants_millions * 1e6 * claims.band_shares[band] * group_users / users
+            )
+        band_floor = ceiling
+
+    after_tax_income = group.total_agi - group.baseline_tax
+    return build_distribution_result(
+        group=group,
+        tax_change_total=tax_change_total,
+        tax_change_avg=tax_change_total * 1e9 / group.num_returns if group.num_returns else 0.0,
+        tax_change_pct_income=(
+            tax_change_total / after_tax_income * 100 if after_tax_income > 0 else 0.0
+        ),
+        pct_with_increase=0.0,
+        pct_with_decrease=(
+            min(100.0, claimants / group.num_returns * 100) if group.num_returns else 0.0
+        ),
+    )
+
+
 def dispatch_distributional_effect(
     policy: Policy,
     group: IncomeGroup,
@@ -812,7 +889,10 @@ def dispatch_distributional_effect(
     CorporateTaxPolicy = _get_corporate_policy()
     PayrollTaxPolicy = _get_payroll_policy()
     TaxExpenditurePolicy = _get_tax_expenditure_policy()
+    from .temporary_deductions import TemporaryDeductionPolicy
 
+    if isinstance(policy, TemporaryDeductionPolicy):
+        return calculate_temporary_deduction_effect(policy, group, brackets=brackets)
     if isinstance(policy, TaxCreditPolicy):
         return calculate_credit_effect(policy, group, total_returns)
     if isinstance(policy, TCJAExtensionPolicy):

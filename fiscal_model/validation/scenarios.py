@@ -56,6 +56,7 @@ from ..tax_expenditures import (
     create_eliminate_step_up_basis,
     create_repeal_salt_cap,
 )
+from ..temporary_deductions import create_keep_temporary_deduction
 from ..trade import (
     create_auto_tariff_25,
     create_reciprocal_tariffs,
@@ -1736,6 +1737,66 @@ ENFORCEMENT_VALIDATION_SCENARIOS_COMPARE = {
             "are not estimates of the same reform.",
         ],
     },
+}
+
+
+_DEDUCTION_LIMITATION = (
+    "Claims are Treasury's counts of returns through the April 2026 deadline, "
+    "printed as lower bounds. Late-filed returns, take-up growth and pay "
+    "relabeled as tips or overtime are left out."
+)
+
+
+def _deduction_scenario(
+    deduction: str, description: str, preset: str, *limitations: str
+) -> dict:
+    return {
+        "description": description,
+        "preset": preset,
+        "policy_factory": functools.partial(create_keep_temporary_deduction, deduction),
+        "official_source": "CBO/JCT (pub. 61466, cost of extension)",
+        "benchmark_date": "2025-08",
+        "benchmark_url": "https://www.cbo.gov/publication/61466",
+        "calibrated_to_target": False,
+        "notes": (
+            "Priced from tax year 2025 claims; planning/lanes/"
+            "BL1_deduction_extension_scores.md."
+        ),
+        "limitations": [*limitations, _DEDUCTION_LIMITATION],
+    }
+
+
+DEDUCTION_VALIDATION_SCENARIOS_COMPARE = {
+    "keep_tips_deduction": _deduction_scenario(
+        "tips",
+        "Keep the tips deduction after 2028",
+        "\U0001f4cb Keep No Tax on Tips After 2028 ($52B)",
+        "CBO's August 2025 figure predates the first filing season.",
+    ),
+    "keep_overtime_deduction": _deduction_scenario(
+        "overtime",
+        "Keep the overtime deduction after 2028",
+        "\U0001f4cb Keep No Tax on Overtime After 2028 ($137B)",
+        "CBO's August 2025 figure predates the first filing season.",
+    ),
+    "keep_senior_deduction": _deduction_scenario(
+        "senior",
+        "Keep the senior deduction after 2028",
+        "\U0001f4cb Keep the Senior Deduction After 2028 ($129B)",
+        "The census survey behind the tax value leaves out pension income, so "
+        "older people's tax rates are uncertain.",
+        "The $6,000 amount and its income limits are not indexed. The average "
+        "deduction is held at its 2025 level, which overstates the cost as "
+        "incomes rise into the phase-out.",
+    ),
+    "keep_car_loan_deduction": _deduction_scenario(
+        "car_loan",
+        "Keep the car-loan interest deduction after 2028",
+        "\U0001f4cb Keep the Car-Loan Interest Deduction After 2028 ($66B)",
+        "Claims grow only because each year adds another year of loans made "
+        "after 2024. About 1.4 million returns claimed the deduction for 2025, "
+        "far fewer than CBO and JCT's 2025 estimates imply.",
+    ),
 }
 
 

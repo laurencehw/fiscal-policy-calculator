@@ -70,8 +70,8 @@ test("15% bundle plus ACA repeal: the calculator total is never replaced by the 
   assert.match(warning, /largest difference is/);
 });
 
-test("top rate plus tips: one of two scored, and the tips row is named", () => {
-  const e = est(["top-rate-39-6", "tips-deduction-permanent"]);
+test("top rate plus mortgage repeal: one of two scored, and the unscored row is named", () => {
+  const e = est(["top-rate-39-6", "mortgage-deduction-eliminate"]);
   assert.equal(e.basis, "calculator");
   assert.equal(e.subtotal, true);
   assert.deepEqual(e.coverage, { scored: 1, of: 2 });
@@ -132,8 +132,8 @@ test("every two-policy package: each export carries the selected total, never on
 test("the basis survives a link, and old links say what changed", () => {
   assert.equal(parseBasis("list"), "list");
   assert.equal(parseBasis("nonsense"), null);
-  assert.equal(defaultBasis(["tips-deduction-permanent"], calculator), "list");
+  assert.equal(defaultBasis(["mortgage-deduction-eliminate"], calculator), "list");
   // Before 12 Dec 2026 a partly scored package led with the list sum.
-  assert.equal(oldConventionDiffers(["top-rate-39-6", "tips-deduction-permanent"], calculator, "calculator"), true);
+  assert.equal(oldConventionDiffers(["top-rate-39-6", "mortgage-deduction-eliminate"], calculator, "calculator"), true);
   assert.equal(oldConventionDiffers(["top-rate-39-6", "corporate-28pct"], calculator, "calculator"), false);
 });

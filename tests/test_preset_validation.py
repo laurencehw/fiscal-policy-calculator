@@ -85,7 +85,7 @@ def test_the_legacy_map_keeps_the_members_two_other_modules_read():
     # with them. The legacy map is untouched at 24, which is the invariant this
     # test is really guarding: the id map may shrink or grow, the membership
     # two other modules read as "calibrated reference" may not drift with it.
-    assert len(PRESET_ID_TO_SCORECARD_ID) == 42
+    assert len(PRESET_ID_TO_SCORECARD_ID) == 46
     assert LEGACY_CALIBRATED_PRESET_IDS <= set(PRESET_ID_TO_SCORECARD_ID)
 
 

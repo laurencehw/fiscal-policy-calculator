@@ -81,6 +81,14 @@ PRESET_ID_BY_LABEL: dict[str, str] = {
     "📋 Keep the $40K SALT Cap After 2029": "salt-cap-40k-permanent",
     "📋 Eliminate Step-Up Basis (-$500B)": "step-up-basis-eliminate",
     "📋 Cap Charitable Deduction (-$200B)": "charitable-deduction-cap",
+    # Bet 3b: P.L. 119-21's temporary deductions kept past 2028 (CBO 61466);
+    # score-only until lane BL1 gave them a mechanism.
+    "📋 Keep No Tax on Tips After 2028 ($52B)": "tips-deduction-permanent",
+    "📋 Keep No Tax on Overtime After 2028 ($137B)": "overtime-deduction-permanent",
+    "📋 Keep the Senior Deduction After 2028 ($129B)": "senior-deduction-permanent",
+    "📋 Keep the Car-Loan Interest Deduction After 2028 ($66B)": (
+        "car-loan-interest-deduction-permanent"
+    ),
     # Generic individual rate presets (no is_* flag; scored as plain TaxPolicy)
     "Top Rate to 39.6% (Biden FY2025)": "top-rate-39-6",
     "Progressive Millionaire Tax": "millionaire-surtax-5pp",
@@ -128,13 +136,6 @@ from fiscal_model.spending_options import SPENDING_OPTIONS as _SPENDING_OPTIONS 
 SCORE_ONLY_ID_BY_LABEL: dict[str, str] = {
     "📋 Eliminate Mortgage Deduction (-$368B)": "mortgage-deduction-eliminate",
     "📋 Eliminate SALT Deduction (-$1.62T)": "salt-deduction-eliminate",
-    # Bet 3b: P.L. 119-21's temporary deductions kept past 2028 (CBO 61466).
-    "📋 Keep No Tax on Tips After 2028 ($52B)": "tips-deduction-permanent",
-    "📋 Keep No Tax on Overtime After 2028 ($137B)": "overtime-deduction-permanent",
-    "📋 Keep the Senior Deduction After 2028 ($129B)": "senior-deduction-permanent",
-    "📋 Keep the Car-Loan Interest Deduction After 2028 ($66B)": (
-        "car-loan-interest-deduction-permanent"
-    ),
     # Ten CBO spending options (pub. 60557), score-only list prices on Build.
     **{option.label: option.build_id for option in _SPENDING_OPTIONS},
 }

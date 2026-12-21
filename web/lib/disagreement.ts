@@ -72,6 +72,9 @@ function pctApart(a: number, b: number): number | null {
   return (Math.abs(a - b) / Math.abs(b)) * 100;
 }
 
+/** Gaps above this carry a written note once the owner approves one (COVERAGE_GAP_THRESHOLD_PCT). */
+const NOTE_THRESHOLD_PCT = 15;
+
 /**
  * The steps from this page's figure to a published one: first the calculator on
  * the published estimate's own terms (a different question, so values), then the
@@ -117,12 +120,16 @@ export function explainDisagreement(args: {
   const causes = (args.miss?.causes ?? []).filter((c) => c.code in CAUSE_SOURCE);
   const order: Source[] = ["modeling", "values", "data"];
   const found = new Set(causes.map((c) => CAUSE_SOURCE[c.code]));
-  // With no approved note the residual is small; it is how each model is built and what it reads.
+  // With no approved note the residual is how each model is built and what it reads.
   const residualSources: Source[] = causes.length ? order.filter((x) => found.has(x)) : ["modeling", "data"];
   const matchedPct = pctApart(matched, published);
+  const unexplained =
+    matchedPct !== null && matchedPct <= NOTE_THRESHOLD_PCT
+      ? "Gaps this small have no separate note; they come from how each model is built and the data each reads."
+      : "No approved note explains this gap yet; the benchmark row lists the known limits.";
   const why = causes.length
     ? causes.map((c) => c.summary).join(" ")
-    : `What is left once the question matches: ${matchedPct === null ? "a dollar gap" : `${matchedPct.toFixed(1)}%`}. Gaps this small have no separate note; they come from how each model is built and the data each reads.`;
+    : `What is left once the question matches: ${matchedPct === null ? "a dollar gap" : `${matchedPct.toFixed(1)}%`}. ${unexplained}`;
   steps.push({ label: `Published: ${args.producer}`, value: published, change: residual, sources: residualSources, why });
   const scope = causes.some((c) => c.code === "scope_mismatch");
   return {

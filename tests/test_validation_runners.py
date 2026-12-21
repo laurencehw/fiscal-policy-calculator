@@ -87,13 +87,14 @@ def test_runner_returns_one_result_per_preset(category, sectoral_results):
     assert {r.policy_id for r in results} == set(registry)
 
 
-def test_runners_cover_the_five_expected_families():
+def test_runners_cover_the_expected_families():
     assert set(SECTORAL_RUNNERS) == {
         "International",
         "Trade",
         "Pharma",
         "Enforcement",
         "Climate",
+        "Deductions",
     }
 
 
@@ -237,11 +238,17 @@ def test_sectoral_scores_do_not_depend_on_the_scorer_start_year(sectoral_results
     these numbers. Pinned rather than assumed: if a module later becomes
     window-sensitive, the error against a FY2025-2034 target would silently
     shift and this catches it.
+
+    The deductions are the exception and by design: they are current law
+    through 2028, so a window that opens a year later holds one more year of
+    the extension.
     """
     from fiscal_model.scoring import FiscalPolicyScorer
 
     alt = FiscalPolicyScorer(start_year=2026, use_real_data=False)
     for category, results in sectoral_results.items():
+        if category == "Deductions":
+            continue
         registry = SECTORAL_SCENARIO_REGISTRIES[category]
         for result in results:
             policy = registry[result.policy_id]["policy_factory"]()

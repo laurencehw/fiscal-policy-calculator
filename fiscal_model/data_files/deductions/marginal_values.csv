@@ -1,0 +1,18 @@
+# Income tax saved per dollar of deduction, 2025 law. Written by
+# scripts/build_deduction_inputs.py; do not edit by hand.
+# microsim_value: calibrated CPS population, units with taxable income
+# (wage earners; head aged 65+ for the senior deduction).
+# share_with_taxable_income: IRS SOI Table 1.2, tax year 2023.
+deduction,band,microsim_value,share_with_taxable_income
+tips,under_100k,0.1188,0.7574
+tips,100k_200k,0.1942,0.9991
+tips,over_200k,0.2655,0.9994
+overtime,under_100k,0.1244,0.7574
+overtime,100k_200k,0.1960,0.9991
+overtime,over_200k,0.2660,0.9994
+senior,under_100k,0.0879,0.7574
+senior,100k_200k,0.1834,0.9991
+senior,over_200k,0.2575,0.9994
+car_loan,under_100k,0.1264,0.7574
+car_loan,100k_200k,0.1965,0.9991
+car_loan,over_200k,0.2662,0.9994

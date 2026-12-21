@@ -158,3 +158,50 @@ implies about $0.35B.
 * No existing preset's score moves.
 * On Build, the headline list-price total does not move. The calculator total
   now includes these four rows.
+
+---
+
+## 7. Outturn (2026-12-21)
+
+$ billions, cost positive. "Inside" compares the error with section 4's band.
+
+| row | FY2025-2034 | CBO 61466 | error | registered band | preset, FY2026-2035 |
+|---|--:|--:|--:|---|--:|
+| tips | 36.4 | 52 | -30.1% | -24 to -30, **just missed** | 44.0 |
+| overtime | 80.0 | 137 | -41.6% | -37 to -42, inside | 96.0 |
+| senior | 181.8 | 129 | +40.9% | +41 to +48, **just missed** | 215.9 |
+| car loan | 12.6 | 66 | -80.9% | -78 to -83, inside | 15.0 |
+
+Two of four bands missed, by a tenth of a point each.
+
+**Why every row came in 2-5% lower than predicted.** The scratch script behind
+section 2.3 put the $100,000-$200,000 SOI class in the under-$100,000 band, so
+the 80.3% printed there is wrong. The share is **75.7%** (99.9% or more above
+$100,000, as printed). The rule is the registered one; only my arithmetic was
+off. The shipped values are 0.101, 0.122, 0.108 and 0.135 against the 0.106,
+0.127, 0.111 and 0.139 registered. The slip was fixed because it was an error,
+and it moves three of the four rows further from CBO.
+
+**Against Tax Foundation**, calendar 2029-2036: tips 57.1 against 62.2, overtime
+118.5 against 179.9, senior 266.2 against 172.0, car loan 18.6 against 33.8.
+
+**The check nothing is fitted to** came out as registered: claims of $407B,
+$426B, $446B and $462B for 2025 to 2028 against CBO's $416B, $432B, $449B and
+$464B. So the misses are mostly not about how much is claimed. They are about
+the tax a claimed dollar saves and, for the senior deduction, the missing
+pension income.
+
+**Falsification.**
+
+* Reconstruction tier 39 rows at 36.6% to 43 at **37.7%** (about 37.6%
+  registered). With the two withdrawn targets held in place, 54.2% over 41 to
+  53.7% over 45. The whole move is the four arrivals.
+* Out-of-sample tier 44 at 10.5% and the fitted tier 14 at 1.5%: unchanged.
+* No existing preset moved. The export differs elsewhere only in the last digit
+  of some floats, and those files were left as they were.
+* Build's list-price total is unchanged.
+
+**What a later lane could fix.** The CPS file carries no pension income, which
+is the senior row's largest known gap. Overtime's average deduction comes from
+the first filing season, when many employers had not reported the premium
+separately.
