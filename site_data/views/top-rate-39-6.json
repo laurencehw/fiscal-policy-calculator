@@ -10,7 +10,7 @@
         "year": 2026,
         "equal_count": true,
         "counts_measured": true,
-        "total_tax_change_billions": 31.351201763303067,
+        "total_tax_change_billions": 31.35120176330307,
         "pct_with_increase": 1.7179369615887734,
         "pct_with_decrease": 0.0,
         "groups": [
@@ -50,8 +50,8 @@
             "share_of_total": 0.0,
             "pct_with_increase": 0.0,
             "pct_with_decrease": 0.0,
-            "baseline_etr": 0.041759168920094535,
-            "new_etr": 0.041759168920094535
+            "baseline_etr": 0.04175916892009454,
+            "new_etr": 0.04175916892009454
           },
           {
             "name": "Fourth Quintile",
@@ -71,7 +71,7 @@
             "floor": 120000.0,
             "ceiling": null,
             "returns_millions": 32.22978,
-            "avg_tax_change": 972.7401544404962,
+            "avg_tax_change": 972.7401544404963,
             "pct_of_income": 0.39357822397315884,
             "share_of_total": 1.0,
             "pct_with_increase": 8.560539112847222,
@@ -87,7 +87,7 @@
         "year": 2026,
         "equal_count": true,
         "counts_measured": true,
-        "total_tax_change_billions": 31.351201763303063,
+        "total_tax_change_billions": 31.35120176330307,
         "pct_with_increase": 1.7179369568700962,
         "pct_with_decrease": 0.0,
         "groups": [
@@ -127,8 +127,8 @@
             "share_of_total": 0.0,
             "pct_with_increase": 0.0,
             "pct_with_decrease": 0.0,
-            "baseline_etr": -0.03403982573625002,
-            "new_etr": -0.03403982573625002
+            "baseline_etr": -0.034039825736250015,
+            "new_etr": -0.034039825736250015
           },
           {
             "name": "4th Decile",
@@ -205,15 +205,15 @@
             "share_of_total": 0.0,
             "pct_with_increase": 0.0,
             "pct_with_decrease": 0.0,
-            "baseline_etr": 0.1056788418784341,
-            "new_etr": 0.1056788418784341
+            "baseline_etr": 0.10567884187843408,
+            "new_etr": 0.10567884187843408
           },
           {
             "name": "10th Decile",
             "floor": 181650.0,
             "ceiling": null,
             "returns_millions": 16.062041,
-            "avg_tax_change": 1951.8815011273914,
+            "avg_tax_change": 1951.8815011273919,
             "pct_of_income": 0.5368147129450276,
             "share_of_total": 1.0,
             "pct_with_increase": 17.17741151916856,
@@ -229,7 +229,7 @@
         "year": 2026,
         "equal_count": false,
         "counts_measured": true,
-        "total_tax_change_billions": 31.35120176330306,
+        "total_tax_change_billions": 31.351201763303067,
         "pct_with_increase": 1.717936961617532,
         "pct_with_decrease": 0.0,
         "groups": [
@@ -269,8 +269,8 @@
             "share_of_total": 0.0,
             "pct_with_increase": 0.0,
             "pct_with_decrease": 0.0,
-            "baseline_etr": -0.02689196814042297,
-            "new_etr": -0.02689196814042297
+            "baseline_etr": -0.026891968140422964,
+            "new_etr": -0.026891968140422964
           },
           {
             "name": "$30K-$40K",
@@ -282,8 +282,8 @@
             "share_of_total": 0.0,
             "pct_with_increase": 0.0,
             "pct_with_decrease": 0.0,
-            "baseline_etr": 0.001454175630983771,
-            "new_etr": 0.001454175630983771
+            "baseline_etr": 0.00145417563098377,
+            "new_etr": 0.00145417563098377
           },
           {
             "name": "$40K-$50K",
@@ -295,8 +295,8 @@
             "share_of_total": 0.0,
             "pct_with_increase": 0.0,
             "pct_with_decrease": 0.0,
-            "baseline_etr": 0.030809883358346574,
-            "new_etr": 0.030809883358346574
+            "baseline_etr": 0.030809883358346567,
+            "new_etr": 0.030809883358346567
           },
           {
             "name": "$50K-$75K",
@@ -334,8 +334,8 @@
             "share_of_total": 0.0,
             "pct_with_increase": 0.0,
             "pct_with_decrease": 0.0,
-            "baseline_etr": 0.10296852608261947,
-            "new_etr": 0.10296852608261947
+            "baseline_etr": 0.10296852608261944,
+            "new_etr": 0.10296852608261944
           },
           {
             "name": "$200K-$500K",
@@ -344,7 +344,7 @@
             "returns_millions": 10.955818,
             "avg_tax_change": 16.70427964591618,
             "pct_of_income": 0.00692797796666744,
-            "share_of_total": 0.005837385408341613,
+            "share_of_total": 0.005837385408341612,
             "pct_with_increase": 3.528865723130972,
             "pct_with_decrease": 0.0,
             "baseline_etr": 0.16242973489967996,
@@ -357,7 +357,7 @@
             "returns_millions": 1.77972,
             "avg_tax_change": 4818.621465397349,
             "pct_of_income": 0.9368044150474134,
-            "share_of_total": 0.2735396575592512,
+            "share_of_total": 0.27353965755925114,
             "pct_with_increase": 91.79907522811207,
             "pct_with_decrease": 0.0,
             "baseline_etr": 0.23390735133763504,
@@ -368,9 +368,9 @@
             "floor": 1000000.0,
             "ceiling": null,
             "returns_millions": 0.799094,
-            "avg_tax_change": 28272.513271764463,
-            "pct_of_income": 1.2128784925074294,
-            "share_of_total": 0.7206229570324072,
+            "avg_tax_change": 28272.513271764466,
+            "pct_of_income": 1.2128784925074296,
+            "share_of_total": 0.7206229570324073,
             "pct_with_increase": 92.43723100518064,
             "pct_with_decrease": 0.0,
             "baseline_etr": 0.26738292189547,
@@ -496,18 +496,18 @@
       },
       {
         "model": "TPC-Microsim Pilot",
-        "ten_year_billions": -355.5813861601781,
+        "ten_year_billions": -355.5813861601782,
         "annual_billions": [
-          -35.558138616017814,
-          -35.558138616017814,
-          -35.558138616017814,
-          -35.558138616017814,
-          -35.558138616017814,
-          -35.558138616017814,
-          -35.558138616017814,
-          -35.558138616017814,
-          -35.558138616017814,
-          -35.558138616017814
+          -35.55813861601782,
+          -35.55813861601782,
+          -35.55813861601782,
+          -35.55813861601782,
+          -35.55813861601782,
+          -35.55813861601782,
+          -35.55813861601782,
+          -35.55813861601782,
+          -35.55813861601782,
+          -35.55813861601782
         ],
         "methodology": "Single-year CPS-style microsimulation with flat-horizon annualization and quintile distribution output.",
         "confidence": "pilot",
