@@ -238,6 +238,8 @@ export const AREA_WITHOUT_BUILD_ROW: Record<string, string> = {
   "ultra-millionaire-surtax-3pp": "Individual rates",
   "top-rate-45": "Individual rates",
   "medicare-surcharge-2pp": "Individual rates",
+  "ss-payroll-rate-13-4": "Payroll / Social Security",
+  "ss-retirement-age-68": "Payroll / Social Security",
   "irs-enforcement-high-income": "IRS enforcement",
   "drug-reform-comprehensive": "Illustrative - unfitted reconstructions",
   "carbon-tax-25": "Climate / energy",

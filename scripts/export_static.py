@@ -674,6 +674,7 @@ def social_security_payload() -> dict[str, Any]:
     """Everything the Social Security page needs; the site runs the ledger itself."""
     from fiscal_model.social_security import trust_fund as tf
     from fiscal_model.social_security.crfb_benchmark import METRIC_LABELS, crfb_comparison
+    from fiscal_model.social_security.options import BUILD_ID_TO_PROVISION, UNMAPPED_BUILD_IDS
 
     years = list(range(tf.FIRST_YEAR, tf.LAST_YEAR + 2))
     paths = tf.load_provision_paths()
@@ -703,6 +704,8 @@ def social_security_payload() -> dict[str, Any]:
         },
         "baseline": [asdict(row) for row in tf.load_baseline() if row.year >= tf.FIRST_YEAR - 1],
         "categories": tf.CATEGORY_LABELS,
+        "build_provisions": BUILD_ID_TO_PROVISION,
+        "build_not_counted": list(UNMAPPED_BUILD_IDS),
         "provisions": [
             {**asdict(p), "source_url": p.source_url,
              "change_cost_rate": [paths[p.provision_id].change_cost_rate[y] for y in years],

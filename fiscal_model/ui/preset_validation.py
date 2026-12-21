@@ -71,6 +71,9 @@ PRESET_ID_TO_SCORECARD_ID: dict[str, str] = {
     "salt-cap-repeal": "repeal_salt_cap",  # reconstruction, 1.1%
     "step-up-basis-eliminate": "eliminate_step_up",  # fitted, 4.7%
     "charitable-deduction-cap": "cap_charitable",  # reconstruction, 12.5%
+    # Lane BL2: OCACT's paths in dollars, unfitted reconstructions.
+    "ss-chained-cpi-cola": "ss_chained_cpi_cola",
+    "ss-cover-state-local": "ss_cover_state_local",
     # Lane BL1: priced from tax year 2025 claims, unfitted reconstructions.
     "tips-deduction-permanent": "keep_tips_deduction",
     "overtime-deduction-permanent": "keep_overtime_deduction",
@@ -175,6 +178,16 @@ LEGACY_CALIBRATED_PRESET_IDS: frozenset[str] = frozenset(
 #: ``results_summary.salt_current_law_caption`` carries the sentence and this
 #: entry carries the measurement. Asserted to persist, like ``runner_shape``.
 HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
+    "ss-chained-cpi-cola": (
+        "runner_shape",
+        "the app starts the reform in December 2027 as OCACT does; the row starts "
+        "it in January 2026, as CBO's option does (measured 2026-12-21, lane BL2).",
+    ),
+    "ss-cover-state-local": (
+        "runner_shape",
+        "the app covers workers hired from 2027 as OCACT does; the row starts in "
+        "January 2025, as CBO's option does (measured 2026-12-21, lane BL2).",
+    ),
     "tips-deduction-permanent": (
         "runner_shape",
         "app vs row differ only by the window: FY2026-2035 holds one more year "

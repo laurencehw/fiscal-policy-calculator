@@ -135,6 +135,10 @@ INTERACTION_CHANNELS: dict[str, frozenset[str]] = {
     # Payroll
     "ss-cap-90pct": frozenset({"payroll"}),
     "ss-donut-250k": frozenset({"payroll"}),
+    "ss-cover-state-local": frozenset({"payroll"}),
+    "ss-payroll-rate-13-4": frozenset({"payroll"}),
+    "ss-chained-cpi-cola": frozenset({"social_security_benefits"}),
+    "ss-retirement-age-68": frozenset({"social_security_benefits"}),
     "ss-cap-eliminate": frozenset({"payroll"}),
     "niit-expand": frozenset({"payroll"}),
     # AMT

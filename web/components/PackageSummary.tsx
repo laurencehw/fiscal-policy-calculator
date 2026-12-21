@@ -14,6 +14,7 @@ import { money } from "@/lib/format";
 import type { EstimateIdentity } from "@/lib/identity";
 import { towardTarget } from "@/lib/package";
 import { basisEyebrow, basisName, directionSentence, criticalNotes, estimateNotes, type Basis, type PackageEstimate } from "@/lib/packageEstimate";
+import type { PackageSolvency } from "@/lib/socialSecurity";
 import type { ScaleCheckReference } from "@/lib/scaleCheck";
 
 export type SummaryTarget = { name: string; gapBillions: number; pctGdp: number };
@@ -34,6 +35,8 @@ type Props = {
   onClear: () => void;
   /** How the ticked policies interact, one sentence per finding; empty under two policies. */
   interactions?: string[];
+  /** What the package does to the Social Security trust funds; null when nothing touches them. */
+  solvency?: PackageSolvency | null;
   /** Which tiers the calculator's scored rows sit in. */
   tierLine?: string | null;
   scaleCheckRef?: ScaleCheckReference | null;
@@ -56,6 +59,7 @@ export const PackageSummary = forwardRef<HTMLParagraphElement, Props>(function P
     onUndo,
     onClear,
     interactions = [],
+    solvency = null,
     tierLine = null,
     scaleCheckRef = null,
     budgetOverlayIds = [],
@@ -144,6 +148,11 @@ export const PackageSummary = forwardRef<HTMLParagraphElement, Props>(function P
               </div>
             ) : null}
           </>
+        ) : null}
+        {solvency ? (
+          <p className="note summarynote">
+            {solvency.text} {solvency.href ? <a href={solvency.href}>See these options on the Social Security page</a> : null}
+          </p>
         ) : null}
         {interactions.map((n) => (
           <p className="note exclusion summarynote" key={n}>

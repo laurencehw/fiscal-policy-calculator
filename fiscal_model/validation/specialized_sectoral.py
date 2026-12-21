@@ -53,6 +53,7 @@ from .scenarios import (
     ENFORCEMENT_VALIDATION_SCENARIOS_COMPARE,
     INTERNATIONAL_VALIDATION_SCENARIOS_COMPARE,
     PHARMA_VALIDATION_SCENARIOS_COMPARE,
+    SOCIAL_SECURITY_VALIDATION_SCENARIOS_COMPARE,
     TRADE_VALIDATION_SCENARIOS_COMPARE,
 )
 
@@ -67,6 +68,7 @@ SECTORAL_SCENARIO_REGISTRIES: dict[str, dict[str, dict]] = {
     "Enforcement": ENFORCEMENT_VALIDATION_SCENARIOS_COMPARE,
     "Climate": CLIMATE_VALIDATION_SCENARIOS_COMPARE,
     "Deductions": DEDUCTION_VALIDATION_SCENARIOS_COMPARE,
+    "Social Security": SOCIAL_SECURITY_VALIDATION_SCENARIOS_COMPARE,
 }
 
 #: Every sectoral entry is a reconstruction of a published figure, not an
@@ -311,6 +313,11 @@ def validate_all_deductions(verbose: bool = True) -> list[ValidationResult]:
     return _run_suite("Deductions", verbose, "TEMPORARY DEDUCTION MODULE VALIDATION")
 
 
+def validate_all_social_security(verbose: bool = True) -> list[ValidationResult]:
+    """Validate the OCACT-path Social Security options against CBO's."""
+    return _run_suite("Social Security", verbose, "SOCIAL SECURITY OPTION VALIDATION")
+
+
 #: Category → runner, in the order the scorecard should report them.
 SECTORAL_RUNNERS: dict[str, Callable[..., list[ValidationResult]]] = {
     "International": validate_all_international,
@@ -319,6 +326,7 @@ SECTORAL_RUNNERS: dict[str, Callable[..., list[ValidationResult]]] = {
     "Enforcement": validate_all_enforcement,
     "Climate": validate_all_climate,
     "Deductions": validate_all_deductions,
+    "Social Security": validate_all_social_security,
 }
 
 
@@ -332,6 +340,7 @@ __all__ = [
     "validate_all_enforcement",
     "validate_all_international",
     "validate_all_pharma",
+    "validate_all_social_security",
     "validate_all_trade",
     "validate_sectoral_policy",
 ]

@@ -44,6 +44,7 @@ from .specialized import (
     validate_all_payroll,
     validate_all_pharma,
     validate_all_ptc,
+    validate_all_social_security,
     validate_all_tcja,
     validate_all_trade,
 )
@@ -83,6 +84,8 @@ DEFAULT_RUNNERS: dict[str, Callable[..., list[ValidationResult]]] = {
     # Lane BL1: P.L. 119-21's temporary deductions kept after 2028, priced from
     # Treasury's filing-season counts and scored against CBO 61466.
     "Deductions": validate_all_deductions,
+    # Lane BL2: OCACT's paths in dollars, scored against CBO's 2024 options.
+    "Social Security": validate_all_social_security,
     # Phase D, plan section 4.3: the first sourced line-item block in the
     # calibrated tier - individual rows of JCT's JCX-35-25 estimate of
     # P.L. 119-21, scored on the January 2025 baseline CBO measured the law

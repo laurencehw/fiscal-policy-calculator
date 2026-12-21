@@ -47,6 +47,10 @@ from ..pharma import (
     create_reference_pricing,
 )
 from ..ptc import create_extend_enhanced_ptc, create_repeal_ptc
+from ..social_security.options import (
+    create_ss_chained_cpi_cola,
+    create_ss_cover_state_local,
+)
 from ..tax_expenditures import (
     SaltCapBaseline,
     create_cap_charitable_deduction,
@@ -1797,6 +1801,55 @@ DEDUCTION_VALIDATION_SCENARIOS_COMPARE = {
         "after 2024. About 1.4 million returns claimed the deduction for 2025, "
         "far fewer than CBO and JCT's 2025 estimates imply.",
     ),
+}
+
+
+_SS_OPTION_LIMITATION = (
+    "Dollars are the Social Security actuaries' 2026 rates times the Trustees' "
+    "taxable payroll. CBO's figure rests on its 2024 projections."
+)
+
+SOCIAL_SECURITY_VALIDATION_SCENARIOS_COMPARE = {
+    "ss_chained_cpi_cola": {
+        "description": "Social Security COLA on the chained CPI",
+        "preset": "\U0001f4b0 Social Security COLA on the Chained CPI (-$204B)",
+        # CBO's option starts in January 2026, OCACT's in December 2027.
+        "policy_factory": functools.partial(create_ss_chained_cpi_cola, years_early=2),
+        "official_source": "CBO (pub. 60557), Option 27, Social Security line",
+        "benchmark_date": "2024-12",
+        "benchmark_url": "https://www.cbo.gov/budget-options/60919",
+        "calibrated_to_target": False,
+        "notes": (
+            "OCACT provision A3 started two years early; planning/lanes/"
+            "BL2_social_security_options.md."
+        ),
+        "limitations": [
+            "The actuaries expect the chained index to run about 0.3 points a year "
+            "below today's index. CBO expects 0.25 points.",
+            "The calculator nets out lost income tax on benefits. CBO's line is "
+            "benefits alone.",
+            _SS_OPTION_LIMITATION,
+        ],
+    },
+    "ss_cover_state_local": {
+        "description": "Cover newly hired state and local workers",
+        "preset": "\U0001f4b0 Cover New State and Local Workers (-$149B)",
+        # CBO's option starts in January 2025, OCACT's in 2027.
+        "policy_factory": functools.partial(create_ss_cover_state_local, years_early=2),
+        "official_source": "CBO/JCT (pub. 60557), Option 63",
+        "benchmark_date": "2024-12",
+        "benchmark_url": "https://www.cbo.gov/budget-options/60952",
+        "calibrated_to_target": False,
+        "notes": (
+            "OCACT provision F1 started two years early; planning/lanes/"
+            "BL2_social_security_options.md."
+        ),
+        "limitations": [
+            "The income-and-payroll offset is the calculator's own rule, 31% of the "
+            "new tax. CBO applies one and does not print its size.",
+            _SS_OPTION_LIMITATION,
+        ],
+    },
 }
 
 

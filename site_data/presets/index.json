@@ -286,6 +286,78 @@
       }
     },
     {
+      "id": "ss-chained-cpi-cola",
+      "name": "💰 Social Security COLA on the Chained CPI (-$204B)",
+      "display_name": "Social Security COLA on the Chained CPI",
+      "description": "Compute Social Security's yearly cost-of-living adjustment with a chained CPI from December 2027. It runs about 0.3 points a year below today's index. Published estimate: \\$204B over FY2025-2034, starting January 2026 (CBO Option 27, Social Security line).",
+      "cbo_score": -204.2,
+      "cbo_source": "CBO (pub. 60557), Option 27",
+      "cbo_date": "2024-12",
+      "cbo_published": true,
+      "status": {
+        "status": "proposed",
+        "label": "Proposed — not enacted",
+        "note": "Social Security solvency option from SSA/CBO options analyses; not enacted.",
+        "pre_2025_law": false,
+        "as_of": "2026-11-17",
+        "current_law": null
+      }
+    },
+    {
+      "id": "ss-cover-state-local",
+      "name": "💰 Cover New State and Local Workers (-$149B)",
+      "display_name": "Cover New State and Local Workers",
+      "description": "Bring state and local government workers hired from 2027 into Social Security. Published estimate: \\$149B over FY2025-2034, starting January 2025 (CBO Option 63).",
+      "cbo_score": -148.8,
+      "cbo_source": "CBO/JCT (pub. 60557), Option 63",
+      "cbo_date": "2024-12",
+      "cbo_published": true,
+      "status": {
+        "status": "proposed",
+        "label": "Proposed — not enacted",
+        "note": "Social Security solvency option from SSA/CBO options analyses; not enacted.",
+        "pre_2025_law": false,
+        "as_of": "2026-11-17",
+        "current_law": null
+      }
+    },
+    {
+      "id": "ss-payroll-rate-13-4",
+      "name": "💰 Raise the Payroll Tax Rate to 13.4% by 2037",
+      "display_name": "Raise the Payroll Tax Rate to 13.4% by 2037",
+      "description": "Raise the Social Security payroll tax rate from 12.4% to 13.4%, 0.1 point a year from 2028 through 2037, split between workers and employers.",
+      "cbo_score": null,
+      "cbo_source": null,
+      "cbo_date": null,
+      "cbo_published": false,
+      "status": {
+        "status": "proposed",
+        "label": "Proposed — not enacted",
+        "note": "Social Security solvency option from SSA/CBO options analyses; not enacted.",
+        "pre_2025_law": false,
+        "as_of": "2026-11-17",
+        "current_law": null
+      }
+    },
+    {
+      "id": "ss-retirement-age-68",
+      "name": "💰 Raise the Full Retirement Age to 68",
+      "display_name": "Raise the Full Retirement Age to 68",
+      "description": "Raise Social Security's full retirement age from 67 to 68, 2 months a year for people turning 62 in 2027 through 2032.",
+      "cbo_score": null,
+      "cbo_source": null,
+      "cbo_date": null,
+      "cbo_published": false,
+      "status": {
+        "status": "proposed",
+        "label": "Proposed — not enacted",
+        "note": "Social Security solvency option from SSA/CBO options analyses; not enacted.",
+        "pre_2025_law": false,
+        "as_of": "2026-11-17",
+        "current_law": null
+      }
+    },
+    {
       "id": "niit-expand",
       "name": "💰 Expand NIIT (JCT: -$250B)",
       "display_name": "Expand NIIT",
@@ -930,5 +1002,5 @@
       }
     }
   ],
-  "count": 57
+  "count": 61
 }

@@ -53,6 +53,7 @@ def policy_family(policy: Any) -> str:
         "TaxPolicy": "income_tax",
         "SpendingPolicy": "spending",
         "TransferPolicy": "transfer",
+        "SocialSecurityBenefitPolicy": "transfer",
     }
     if type_name in mapping:
         return mapping[type_name]

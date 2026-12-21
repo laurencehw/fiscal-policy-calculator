@@ -413,6 +413,10 @@ export const PRESET_NODE_MAP: Record<string, PresetTarget> = {
   "ss-cap-90pct": "rev_payroll",
   "ss-donut-250k": "rev_payroll",
   "ss-cap-eliminate": "rev_payroll",
+  "ss-cover-state-local": "rev_payroll",
+  "ss-payroll-rate-13-4": "rev_payroll",
+  "ss-chained-cpi-cola": "mand_social_security",
+  "ss-retirement-age-68": "mand_social_security",
 
   // ACA marketplace premium tax credits
   "aca-ptc-extend-enhanced": "several", // splits between refundable other mandatory health outlays and individual income tax

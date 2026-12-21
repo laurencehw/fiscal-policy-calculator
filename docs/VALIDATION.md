@@ -273,17 +273,17 @@ The specialized modules (TCJA, Corporate, Estate, Credits, AMT, Payroll, PTC, Ca
 
 | Metric | Calibrated reference (fitted) | Module reconstruction (not fitted) | Retired target (withdrawn) |
 |--------|---:|---:|---:|
-| Benchmarks | **14** | **43** | **2** |
-| Mean absolute error | **1.5%** | **37.7%** | **397.2%** |
-| Median absolute error | 0.0% | 29.9% | 397.2% |
-| Within 15% of official | 14/14 | 12/43 | 0/2 |
-| Within 25% of official | 14/14 | 17/43 | 0/2 |
+| Benchmarks | **14** | **45** | **2** |
+| Mean absolute error | **1.5%** | **36.8%** | **397.2%** |
+| Median absolute error | 0.0% | 29.1% | 397.2% |
+| Within 15% of official | 14/14 | 12/45 | 0/2 |
+| Within 25% of official | 14/14 | 19/45 | 0/2 |
 
-**The reconstruction column reads 37.7% only alongside 53.7%, and that is not a
+**The reconstruction column reads 36.8% only alongside 52.2%, and that is not a
 presentational nicety.** Owner decision ④ withdrew two targets (below); on the
-**45 rows the tier would otherwise hold**, at the errors those two carried on the
-day they were withdrawn, it reads **53.7%, median 30.1%, 12/45 within 15%**. The
-16-point fall is a *composition* move produced by a withdrawal, not an
+**47 rows the tier would otherwise hold**, at the errors those two carried on the
+day they were withdrawn, it reads **52.2%, median 29.9%, 12/47 within 15%**. The
+15-point fall is a *composition* move produced by a withdrawal, not an
 improvement in any model. `cold_holdout.py` and `run_validation_dashboard.py`
 print both readings on adjacent lines
 (`uncalibrated_reconstruction_retired_held_in_place`), so quoting the smaller one

@@ -16,18 +16,18 @@
       "within_25pct": 21
     },
     "reconstruction": {
-      "mean_abs_error": 37.7,
-      "median_abs_error": 29.9,
-      "n": 43,
-      "within_15pct": 12,
-      "within_25pct": 17
-    },
-    "reconstruction_retired_held_in_place": {
-      "mean_abs_error": 53.7,
-      "median_abs_error": 30.1,
+      "mean_abs_error": 36.8,
+      "median_abs_error": 29.1,
       "n": 45,
       "within_15pct": 12,
-      "within_25pct": 17
+      "within_25pct": 19
+    },
+    "reconstruction_retired_held_in_place": {
+      "mean_abs_error": 52.2,
+      "median_abs_error": 29.9,
+      "n": 47,
+      "within_15pct": 12,
+      "within_25pct": 19
     },
     "retired_targets": {
       "n": 2,
@@ -698,13 +698,13 @@
       "reconstruction": {
         "by_direction": [
           {
-            "design_weighted_mean_abs_error": 42.5,
-            "designs": 24,
+            "design_weighted_mean_abs_error": 40.6,
+            "designs": 26,
             "key": "reduces_deficit",
             "label": "Reduces the deficit",
-            "mean_abs_error": 42.5,
-            "median_abs_error": 29.5,
-            "n": 24,
+            "mean_abs_error": 40.6,
+            "median_abs_error": 27.2,
+            "n": 26,
             "within_15pct": 6,
             "worst_abs_error": 258.1,
             "worst_policy_id": "steel_tariff_25"
@@ -724,25 +724,25 @@
         ],
         "by_size": [
           {
-            "design_weighted_mean_abs_error": 50.2,
-            "designs": 14,
+            "design_weighted_mean_abs_error": 47.9,
+            "designs": 15,
             "key": "under_200",
             "label": "Under $200B",
-            "mean_abs_error": 50.2,
-            "median_abs_error": 30.0,
-            "n": 14,
+            "mean_abs_error": 47.9,
+            "median_abs_error": 29.9,
+            "n": 15,
             "within_15pct": 3,
             "worst_abs_error": 258.1,
             "worst_policy_id": "steel_tariff_25"
           },
           {
-            "design_weighted_mean_abs_error": 32.9,
-            "designs": 16,
+            "design_weighted_mean_abs_error": 32.1,
+            "designs": 17,
             "key": "200_to_1000",
             "label": "$200B to $1,000B",
-            "mean_abs_error": 32.9,
-            "median_abs_error": 34.1,
-            "n": 16,
+            "mean_abs_error": 32.1,
+            "median_abs_error": 30.2,
+            "n": 17,
             "within_15pct": 7,
             "worst_abs_error": 82.3,
             "worst_policy_id": "double_enforcement"
@@ -762,13 +762,13 @@
         ],
         "by_source": [
           {
-            "design_weighted_mean_abs_error": 32.6,
-            "designs": 13,
+            "design_weighted_mean_abs_error": 30.7,
+            "designs": 15,
             "key": "cbo",
             "label": "CBO",
-            "mean_abs_error": 32.6,
-            "median_abs_error": 30.1,
-            "n": 13,
+            "mean_abs_error": 30.7,
+            "median_abs_error": 23.6,
+            "n": 15,
             "within_15pct": 3,
             "worst_abs_error": 80.8,
             "worst_policy_id": "keep_car_loan_deduction"
@@ -810,7 +810,7 @@
             "worst_policy_id": "steel_tariff_25"
           }
         ],
-        "n": 43,
+        "n": 45,
         "n_unsigned": 0
       }
     }

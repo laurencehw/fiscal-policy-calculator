@@ -67,6 +67,10 @@ PRESET_ID_BY_LABEL: dict[str, str] = {
     "💰 SS Cap to 90% (CBO: -$800B)": "ss-cap-90pct",
     "💰 SS Donut Hole $250K (-$1.43T)": "ss-donut-250k",
     "💰 Eliminate SS Cap (-$3.2T)": "ss-cap-eliminate",
+    "💰 Social Security COLA on the Chained CPI (-$204B)": "ss-chained-cpi-cola",
+    "💰 Cover New State and Local Workers (-$149B)": "ss-cover-state-local",
+    "💰 Raise the Payroll Tax Rate to 13.4% by 2037": "ss-payroll-rate-13-4",
+    "💰 Raise the Full Retirement Age to 68": "ss-retirement-age-68",
     "💰 Expand NIIT (JCT: -$250B)": "niit-expand",
     # AMT
     "⚖️ AMT: Extend TCJA Relief ($1.36T)": "amt-extend-tcja-relief",
@@ -291,6 +295,10 @@ EXCLUSIVE_GROUPS: dict[str, tuple[str, ...]] = {
         "estate-repeal",
     ),
     "ss-wage-cap": ("ss-cap-90pct", "ss-donut-250k", "ss-cap-eliminate"),
+    # Lane BL2. CBO's chained-CPI option contains the Social Security piece, and
+    # its retirement-age option goes on from 68 to 70.
+    "ss-cola": ("ss-chained-cpi-cola", "chained-cpi-mandatory"),
+    "ss-retirement-age": ("ss-retirement-age-68", "social-security-retirement-age"),
     "individual-amt": ("amt-extend-tcja-relief", "amt-repeal-individual"),
     "aca-premium-credits": ("aca-ptc-extend-enhanced", "aca-ptc-repeal"),
     # Alternative increases in the top ordinary-income rate; their bases

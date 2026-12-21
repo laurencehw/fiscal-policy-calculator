@@ -95,3 +95,37 @@ source of 2034. CBO says fiscal year 2033.
   mean falls from 37.7% to about 36.9% by **composition**.
 * Out-of-sample and fitted tiers and the leave-one-out matrix unchanged.
 * No existing preset moves. `/social-security` prints what it printed.
+
+---
+
+## Outturn (2026-12-21)
+
+| score | predicted | outturn |
+|---|--:|--:|
+| `ss-chained-cpi-cola`, FY2026-2035 | -209.7 | -209.7 |
+| `ss-cover-state-local` | -110.2 | -110.2 |
+| `ss-payroll-rate-13-4` | -349.8 | -349.8 |
+| `ss-retirement-age-68` | -128.0 | -128.0 |
+| row `ss_chained_cpi_cola`, FY2025-2034 | -245.3 (+20.1%) | -245.3 (+20.1%), in band |
+| row `ss_cover_state_local` | -123.9 (-16.7%) | -124.3 (-16.5%), in band |
+
+These are arithmetic checks as much as predictions: the hand calculation and the
+module read the same OCACT path and the same payroll. What is tested against
+someone else's work is the two rows, and they miss by 20% and 16%.
+
+* **Reconstruction tier 43 @ 37.7% to 45 @ 36.8%** (predicted about 36.9%), median
+  29.1%. With the two withdrawn targets held in place it reads 52.2% over 47. That
+  is composition: every row that was there is byte-identical.
+* Out-of-sample (44 @ 10.5%), fitted (14 @ 1.5%) and leave-one-out are unchanged.
+* No existing preset moved.
+* **Not registered: two of the five values packages changed**, because
+  `ss-cover-state-local` joined the catalog they are picked from. One goes from
+  -$6,264.1B (11 policies) to -$6,412.9B (12). The other swaps out the employer
+  health cap and goes from -$10,789.2B to -$10,488.0B, from 92% of its target to
+  90%. The first tag tried for that policy, `neutral`, also moved the
+  deficit-hawk package and broke a classroom exercise built on it. The shipped tag
+  is `regressive`, the tag of the 13.4% rate option, because it is the same flat
+  tax up to the same maximum.
+* The Social Security benefits commitment now rules out `ss-chained-cpi-cola` too.
+* The coverage option has no "who pays" table, because the calculator has no count
+  of who the new hires are. The two benefit options have none either.

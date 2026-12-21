@@ -1585,6 +1585,38 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
     ),
     # Lane BL1: P.L. 119-21's temporary deductions kept past 2028.
     BenchmarkSource(
+        policy_id="ss_chained_cpi_cola",
+        provenance=LINE_ITEM,
+        document="Options for Reducing the Deficit: 2025 to 2034 (publication 60557)",
+        publisher="Congressional Budget Office",
+        url="https://www.cbo.gov/budget-options/60919",
+        date="2024-12",
+        table="Option 27",
+        row="Change in outlays, Social Security",
+        page="35",
+        window="FY2025-2034",
+        published_10yr_billions=-204.2,
+        note=(
+            "Starts January 2026. The whole option, with other programs, is -278.0."
+        ),
+    ),
+    BenchmarkSource(
+        policy_id="ss_cover_state_local",
+        provenance=LINE_ITEM,
+        document="Options for Reducing the Deficit: 2025 to 2034 (publication 60557)",
+        publisher="Congressional Budget Office",
+        url="https://www.cbo.gov/budget-options/60952",
+        date="2024-12",
+        table="Option 63",
+        row="Decrease in the deficit",
+        page="74",
+        window="FY2025-2034",
+        published_10yr_billions=-148.8,
+        note=(
+            "Starts January 2025. Estimated by JCT, net of an income-and-payroll offset."
+        ),
+    ),
+    BenchmarkSource(
         policy_id="keep_tips_deduction",
         provenance=LINE_ITEM,
         document=(

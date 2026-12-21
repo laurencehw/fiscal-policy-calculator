@@ -1,0 +1,422 @@
+{
+  "id": "ss-chained-cpi-cola",
+  "conventional": {
+    "policy_name": "💰 Social Security COLA on the Chained CPI (-$204B)",
+    "policy_description": "Compute Social Security's yearly cost-of-living adjustment with a chained CPI from December 2027. It runs about 0.3 points a year below today's index. Published estimate: \\$204B over FY2025-2034, starting January 2026 (CBO Option 27, Social Security line).",
+    "baseline_vintage": "February 2026",
+    "budget_window": "FY2026-2035",
+    "ten_year_deficit_impact": -209.73344999999998,
+    "static_revenue_effect": 0.0,
+    "behavioral_offset": 0.0,
+    "final_static_effect": 209.73344999999998,
+    "gdp_effect": null,
+    "employment_effect": null,
+    "revenue_feedback": 0.0,
+    "debt_service": null,
+    "dynamic_adjusted_impact": null,
+    "dynamic_model": null,
+    "year_by_year": [
+      {
+        "year": 2026,
+        "revenue_effect": 0.0,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 0.0,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2027,
+        "revenue_effect": 0.0,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 0.0,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2028,
+        "revenue_effect": 0.0,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": -4.52475,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2029,
+        "revenue_effect": 0.0,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": -10.042275,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2030,
+        "revenue_effect": 0.0,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": -14.776874999999999,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2031,
+        "revenue_effect": 0.0,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": -21.688425,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2032,
+        "revenue_effect": 0.0,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": -28.80575,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2033,
+        "revenue_effect": 0.0,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": -36.12839999999999,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2034,
+        "revenue_effect": 0.0,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": -43.95230000000001,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2035,
+        "revenue_effect": 0.0,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": -49.814675,
+        "debt_service": null,
+        "dynamic_effect": null
+      }
+    ],
+    "dynamic_scoring_enabled": false,
+    "credibility": {
+      "category": "Payroll",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "no pre-registered row scores a change in Social Security benefits",
+      "own_row_policy_id": "ss_chained_cpi_cola",
+      "own_row_tier": "reconstruction",
+      "own_row_tier_label": "Unfitted reconstruction",
+      "own_row_abs_pct_error": 20.122294319294816,
+      "own_row_official_billions": -204.2,
+      "own_row_caption": "Unfitted reconstruction, 20.1% from -$204B (CBO (pub. 60557)) — no constant is fitted to this figure.",
+      "own_row_model_billions": -245.289725,
+      "own_row_window": "FY2025-2034",
+      "holdout_status": "post_lock_holdout_available",
+      "limitations": [
+        "Dollars are the Social Security actuaries' 2026 rates times the Trustees' taxable payroll, with scheduled benefits paid in full.",
+        "The actuaries expect the chained index to run about 0.3 points a year below today's index. CBO expects 0.25 points."
+      ],
+      "caption": "No error band: no pre-registered row scores a change in Social Security benefits. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0
+    },
+    "error_message": null
+  },
+  "dynamic": {
+    "policy_name": "💰 Social Security COLA on the Chained CPI (-$204B)",
+    "policy_description": "Compute Social Security's yearly cost-of-living adjustment with a chained CPI from December 2027. It runs about 0.3 points a year below today's index. Published estimate: \\$204B over FY2025-2034, starting January 2026 (CBO Option 27, Social Security line).",
+    "baseline_vintage": "February 2026",
+    "budget_window": "FY2026-2035",
+    "ten_year_deficit_impact": -209.73344999999998,
+    "static_revenue_effect": 0.0,
+    "behavioral_offset": 0.0,
+    "final_static_effect": 209.73344999999998,
+    "gdp_effect": -0.07359200123712271,
+    "employment_effect": -4.709888079175854,
+    "revenue_feedback": -5.1514400865985905,
+    "debt_service": -26.596991000000003,
+    "dynamic_adjusted_impact": -231.17900091340138,
+    "dynamic_model": "FRB/US-Lite (Federal Reserve calibrated)",
+    "year_by_year": [
+      {
+        "year": 2026,
+        "revenue_effect": 0.0,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 0.0,
+        "debt_service": 0.0,
+        "dynamic_effect": 0.0
+      },
+      {
+        "year": 2027,
+        "revenue_effect": 0.0,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 0.0,
+        "debt_service": 0.0,
+        "dynamic_effect": 0.0
+      },
+      {
+        "year": 2028,
+        "revenue_effect": 0.0,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": -0.33477576551166977,
+        "final_effect": -4.52475,
+        "debt_service": -0.18099,
+        "dynamic_effect": -4.370964234488331
+      },
+      {
+        "year": 2029,
+        "revenue_effect": 0.0,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": -0.6471288812858833,
+        "final_effect": -10.042275,
+        "debt_service": -0.582681,
+        "dynamic_effect": -9.977827118714117
+      },
+      {
+        "year": 2030,
+        "revenue_effect": 0.0,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": -0.7798136713297515,
+        "final_effect": -14.776874999999999,
+        "debt_service": -1.173756,
+        "dynamic_effect": -15.170817328670246
+      },
+      {
+        "year": 2031,
+        "revenue_effect": 0.0,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": -0.8251469195570181,
+        "final_effect": -21.688425,
+        "debt_service": -2.041293,
+        "dynamic_effect": -22.90457108044298
+      },
+      {
+        "year": 2032,
+        "revenue_effect": 0.0,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": -0.7887241357048266,
+        "final_effect": -28.80575,
+        "debt_service": -3.1935230000000003,
+        "dynamic_effect": -31.210548864295173
+      },
+      {
+        "year": 2033,
+        "revenue_effect": 0.0,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": -0.7018953971690546,
+        "final_effect": -36.12839999999999,
+        "debt_service": -4.6386590000000005,
+        "dynamic_effect": -40.065163602830935
+      },
+      {
+        "year": 2034,
+        "revenue_effect": 0.0,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": -0.5953610393758856,
+        "final_effect": -43.95230000000001,
+        "debt_service": -6.396751000000001,
+        "dynamic_effect": -49.75368996062412
+      },
+      {
+        "year": 2035,
+        "revenue_effect": 0.0,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": -0.47859427666450105,
+        "final_effect": -49.814675,
+        "debt_service": -8.389338,
+        "dynamic_effect": -57.7254187233355
+      }
+    ],
+    "dynamic_scoring_enabled": true,
+    "credibility": {
+      "category": "Payroll",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "no pre-registered row scores a change in Social Security benefits",
+      "own_row_policy_id": "ss_chained_cpi_cola",
+      "own_row_tier": "reconstruction",
+      "own_row_tier_label": "Unfitted reconstruction",
+      "own_row_abs_pct_error": 20.122294319294816,
+      "own_row_official_billions": -204.2,
+      "own_row_caption": "Unfitted reconstruction, 20.1% from -$204B (CBO (pub. 60557)) — no constant is fitted to this figure.",
+      "own_row_model_billions": -245.289725,
+      "own_row_window": "FY2025-2034",
+      "holdout_status": "post_lock_holdout_available",
+      "limitations": [
+        "Dollars are the Social Security actuaries' 2026 rates times the Trustees' taxable payroll, with scheduled benefits paid in full.",
+        "The actuaries expect the chained index to run about 0.3 points a year below today's index. CBO expects 0.25 points."
+      ],
+      "caption": "No error band: no pre-registered row scores a change in Social Security benefits. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "band_eligible": false,
+      "no_band_reason_code": "no_class_rows",
+      "withheld_class": null,
+      "withheld_class_label": null,
+      "withheld_class_rows": 0,
+      "withheld_class_designs": 0
+    },
+    "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "other",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": 0.0,
+        "conventional_deficit": 0.0,
+        "revenue_feedback": 0.0,
+        "debt_service": 0.0,
+        "dynamic_deficit": 0.0
+      },
+      {
+        "year": 2027,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": 0.0,
+        "conventional_deficit": 0.0,
+        "revenue_feedback": 0.0,
+        "debt_service": 0.0,
+        "dynamic_deficit": 0.0
+      },
+      {
+        "year": 2028,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": -4.52475,
+        "conventional_deficit": -4.52475,
+        "revenue_feedback": -0.33477576551166977,
+        "debt_service": -0.18099,
+        "dynamic_deficit": -4.370964234488331
+      },
+      {
+        "year": 2029,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": -10.042275,
+        "conventional_deficit": -10.042275,
+        "revenue_feedback": -0.6471288812858833,
+        "debt_service": -0.582681,
+        "dynamic_deficit": -9.977827118714117
+      },
+      {
+        "year": 2030,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": -14.776874999999999,
+        "conventional_deficit": -14.776874999999999,
+        "revenue_feedback": -0.7798136713297515,
+        "debt_service": -1.173756,
+        "dynamic_deficit": -15.170817328670246
+      },
+      {
+        "year": 2031,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": -21.688425,
+        "conventional_deficit": -21.688425,
+        "revenue_feedback": -0.8251469195570181,
+        "debt_service": -2.041293,
+        "dynamic_deficit": -22.90457108044298
+      },
+      {
+        "year": 2032,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": -28.80575,
+        "conventional_deficit": -28.80575,
+        "revenue_feedback": -0.7887241357048266,
+        "debt_service": -3.1935230000000003,
+        "dynamic_deficit": -31.210548864295173
+      },
+      {
+        "year": 2033,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": -36.12839999999999,
+        "conventional_deficit": -36.12839999999999,
+        "revenue_feedback": -0.7018953971690546,
+        "debt_service": -4.6386590000000005,
+        "dynamic_deficit": -40.065163602830935
+      },
+      {
+        "year": 2034,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": -43.95230000000001,
+        "conventional_deficit": -43.95230000000001,
+        "revenue_feedback": -0.5953610393758856,
+        "debt_service": -6.396751000000001,
+        "dynamic_deficit": -49.75368996062412
+      },
+      {
+        "year": 2035,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": -49.814675,
+        "conventional_deficit": -49.814675,
+        "revenue_feedback": -0.47859427666450105,
+        "debt_service": -8.389338,
+        "dynamic_deficit": -57.7254187233355
+      }
+    ],
+    "totals": {
+      "static_revenue": 0.0,
+      "behavioral_offset": 0.0,
+      "outlays": -209.73345,
+      "conventional_deficit": -209.73345,
+      "revenue_feedback": -5.1514400865985905,
+      "debt_service": -26.596991000000003,
+      "dynamic_deficit": -231.1790009134014
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": null,
+    "parameters": [
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
+  }
+}

@@ -116,3 +116,40 @@ overrides:
     generational: mixed
     note: >-
       Same reasoning as ctc-expansion-2021.
+
+  # ── Social Security options (lane BL2) ───────────────────────────────
+  ss-chained-cpi-cola:
+    direction: cut_spending
+    progressivity: regressive
+    govt_size: shrink
+    base: payroll
+    generational: current
+    note: >-
+      Same tags as the CBO chained-CPI option in spending_options.py, of which this is the Social Security piece.
+
+  ss-cover-state-local:
+    direction: raise_revenue
+    progressivity: regressive
+    govt_size: grow
+    base: payroll
+    generational: future
+    note: >-
+      The same flat payroll tax as ss-payroll-rate-13-4, put on newly covered wages up to the taxable maximum.
+
+  ss-payroll-rate-13-4:
+    direction: raise_revenue
+    progressivity: regressive
+    govt_size: grow
+    base: payroll
+    generational: future
+    note: >-
+      A flat rate on wages below the taxable maximum weighs least on earnings above it.
+
+  ss-retirement-age-68:
+    direction: cut_spending
+    progressivity: regressive
+    govt_size: shrink
+    base: payroll
+    generational: current
+    note: >-
+      Same tags as the CBO retirement-age option in spending_options.py.

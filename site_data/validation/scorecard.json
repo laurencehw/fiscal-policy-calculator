@@ -1,11 +1,11 @@
 {
-  "total_entries": 103,
+  "total_entries": 105,
   "within_5pct": 29,
   "within_10pct": 45,
   "within_15pct": 60,
-  "within_20pct": 65,
-  "direction_match": 103,
-  "poor": 38,
+  "within_20pct": 66,
+  "direction_match": 105,
+  "poor": 39,
   "by_tier": {
     "out_of_sample": {
       "n": 44,
@@ -20,9 +20,9 @@
       "within_15pct": 14
     },
     "reconstruction": {
-      "n": 43,
-      "mean_abs_percent_difference": 37.694373834578485,
-      "median_abs_percent_difference": 29.93955696202534,
+      "n": 45,
+      "mean_abs_percent_difference": 36.83239142444675,
+      "median_abs_percent_difference": 29.08017934245497,
       "within_15pct": 12
     },
     "retired": {
@@ -32,35 +32,35 @@
       "within_15pct": 0
     }
   },
-  "calibrated_entries": 59,
+  "calibrated_entries": 61,
   "generic_entries": 44,
   "holdout_entries": 10,
   "validation_note": "Scorecard entries are published-score benchmark comparisons. The post-lock holdout protocol revenue-scorecard-post-lock-2026-05-02 was locked on 2026-05-02; holdout labels are future regression checkpoints, not retroactive historical out-of-sample claims.",
   "ratings_breakdown": {
     "Excellent": 29,
-    "Acceptable": 20,
-    "Poor": 38,
+    "Acceptable": 21,
+    "Poor": 39,
     "Good": 16
   },
   "provenance_breakdown": {
-    "line_item": 84,
+    "line_item": 86,
     "line_item_differs": 8,
     "secondhand": 7,
     "model_estimate": 4,
     "unclassified": 0
   },
   "calibrated_provenance_breakdown": {
-    "line_item": 40,
+    "line_item": 42,
     "line_item_differs": 8,
     "secondhand": 7,
     "model_estimate": 4,
     "unclassified": 0
   },
-  "calibrated_published_entries": 55,
+  "calibrated_published_entries": 57,
   "calibrated_model_estimate_entries": 4,
-  "published_entries": 99,
+  "published_entries": 101,
   "model_estimate_entries": 4,
-  "transcribed_entries": 48,
+  "transcribed_entries": 50,
   "line_item_differs_entries": 8,
   "revised_target_entries": 22,
   "retired_target_entries": 2,
@@ -198,6 +198,15 @@
       "within_15pct": 0,
       "ratings": {
         "Poor": 4
+      }
+    },
+    "Social Security": {
+      "n": 2,
+      "mean_abs_percent_difference": 18.299769606614447,
+      "within_15pct": 0,
+      "ratings": {
+        "Poor": 1,
+        "Acceptable": 1
       }
     },
     "PL119_21": {
@@ -2290,6 +2299,87 @@
       "benchmark_table": "Table 2, cost of extension — Deduction for car-loan interest (sec. 70203) (data file, Table 2)",
       "official_10yr_billions_line_item": null,
       "sourcing_note": "Conventional cost of extending the deduction beyond 2028 on CBO's January 2025 baseline, estimated with JCT. Printed in whole billions.",
+      "budget_window": "FY2025-2034",
+      "transcribed": true,
+      "evidence_type": "specialized_benchmark_comparison",
+      "holdout_status": "calibration_reference"
+    },
+    {
+      "category": "Social Security",
+      "policy_id": "ss_chained_cpi_cola",
+      "policy_name": "Social Security COLA on the chained CPI",
+      "official_10yr_billions": -204.2,
+      "official_source": "CBO (pub. 60557), Option 27, Social Security line",
+      "benchmark_kind": "Calibrated reconstruction",
+      "benchmark_date": "2024-12",
+      "benchmark_url": "https://www.cbo.gov/budget-options/60919",
+      "model_10yr_billions": -245.289725,
+      "difference_billions": -41.089725000000016,
+      "percent_difference": -20.122294319294816,
+      "abs_percent_difference": 20.122294319294816,
+      "rating": "Poor",
+      "direction_match": true,
+      "known_limitations": [
+        "The actuaries expect the chained index to run about 0.3 points a year below today's index. CBO expects 0.25 points.",
+        "The calculator nets out lost income tax on benefits. CBO's line is benefits alone.",
+        "Dollars are the Social Security actuaries' 2026 rates times the Trustees' taxable payroll. CBO's figure rests on its 2024 projections."
+      ],
+      "notes": "OCACT provision A3 started two years early; planning/lanes/BL2_social_security_options.md.",
+      "provenance": "line_item",
+      "calibrated_to_target": false,
+      "declared_calibrated_to_target": false,
+      "target_revision_id": null,
+      "superseded_10yr_billions": null,
+      "target_revision_reason": "",
+      "target_retired": false,
+      "target_retirement_reason": "",
+      "published_range_low_billions": null,
+      "published_range_high_billions": null,
+      "within_published_range": null,
+      "distance_to_published_range_billions": null,
+      "benchmark_table": "Option 27 — Change in outlays, Social Security (35)",
+      "official_10yr_billions_line_item": null,
+      "sourcing_note": "Starts January 2026. The whole option, with other programs, is -278.0.",
+      "budget_window": "FY2025-2034",
+      "transcribed": true,
+      "evidence_type": "specialized_benchmark_comparison",
+      "holdout_status": "calibration_reference"
+    },
+    {
+      "category": "Social Security",
+      "policy_id": "ss_cover_state_local",
+      "policy_name": "Cover newly hired state and local workers",
+      "official_10yr_billions": -148.8,
+      "official_source": "CBO/JCT (pub. 60557), Option 63",
+      "benchmark_kind": "Calibrated reconstruction",
+      "benchmark_date": "2024-12",
+      "benchmark_url": "https://www.cbo.gov/budget-options/60952",
+      "model_10yr_billions": -124.2818595978261,
+      "difference_billions": 24.518140402173913,
+      "percent_difference": 16.477244893934078,
+      "abs_percent_difference": 16.477244893934078,
+      "rating": "Acceptable",
+      "direction_match": true,
+      "known_limitations": [
+        "The income-and-payroll offset is the calculator's own rule, 31% of the new tax. CBO applies one and does not print its size.",
+        "Dollars are the Social Security actuaries' 2026 rates times the Trustees' taxable payroll. CBO's figure rests on its 2024 projections."
+      ],
+      "notes": "OCACT provision F1 started two years early; planning/lanes/BL2_social_security_options.md.",
+      "provenance": "line_item",
+      "calibrated_to_target": false,
+      "declared_calibrated_to_target": false,
+      "target_revision_id": null,
+      "superseded_10yr_billions": null,
+      "target_revision_reason": "",
+      "target_retired": false,
+      "target_retirement_reason": "",
+      "published_range_low_billions": null,
+      "published_range_high_billions": null,
+      "within_published_range": null,
+      "distance_to_published_range_billions": null,
+      "benchmark_table": "Option 63 — Decrease in the deficit (74)",
+      "official_10yr_billions_line_item": null,
+      "sourcing_note": "Starts January 2025. Estimated by JCT, net of an income-and-payroll offset.",
       "budget_window": "FY2025-2034",
       "transcribed": true,
       "evidence_type": "specialized_benchmark_comparison",
@@ -4869,6 +4959,25 @@
         "known_limitations": [
           "Claims grow only because each year adds another year of loans made after 2024. About 1.4 million returns claimed the deduction for 2025, far fewer than CBO and JCT's 2025 estimates imply.",
           "Claims are Treasury's counts of returns through the April 2026 deadline, printed as lower bounds. Late-filed returns, take-up growth and pay relabeled as tips or overtime are left out."
+        ],
+        "holdout_status": "calibration_reference"
+      }
+    },
+    {
+      "surface": "revenue_scorecard",
+      "severity": "warn",
+      "policy_id": "ss_chained_cpi_cola",
+      "category": "Social Security",
+      "rating": "Poor",
+      "message": "ss_chained_cpi_cola has a Poor revenue scorecard rating.",
+      "details": {
+        "reason": "documented_or_generic_poor",
+        "direction_match": true,
+        "abs_percent_difference": 20.122294319294816,
+        "known_limitations": [
+          "The actuaries expect the chained index to run about 0.3 points a year below today's index. CBO expects 0.25 points.",
+          "The calculator nets out lost income tax on benefits. CBO's line is benefits alone.",
+          "Dollars are the Social Security actuaries' 2026 rates times the Trustees' taxable payroll. CBO's figure rests on its 2024 projections."
         ],
         "holdout_status": "calibration_reference"
       }

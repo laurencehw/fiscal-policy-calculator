@@ -19,6 +19,7 @@ import { packageBrief } from "@/lib/packageBrief";
 import { basisName, estimateNotes, oldConventionDiffers, packageEstimate, parseBasis, type Basis, type PackageEstimate } from "@/lib/packageEstimate";
 import { calculatorTotal, interactionNotes, tierSentence, type PackageJoint } from "@/lib/packageJoint";
 import { copyText, renderPng, saveBlob } from "@/lib/pngdraw";
+import { packageSolvency, type SSData } from "@/lib/socialSecurity";
 import { citation, longDate, withVersion } from "@/lib/share";
 import type { ScaleCheckReference } from "@/lib/scaleCheck";
 
@@ -32,6 +33,7 @@ export function PackageBuilder({
   archetypes = [],
   tiers = {},
   joint = null,
+  socialSecurity = null,
   budgetWindow = "",
   scoresDate = "",
   site = "",
@@ -52,6 +54,8 @@ export function PackageBuilder({
   tiers?: Record<string, string>;
   /** package-joint.json: interaction channels and measured overlaps. Without it, no second total. */
   joint?: PackageJoint | null;
+  /** The trust fund ledger's inputs, for what the package does to Social Security. */
+  socialSecurity?: SSData | null;
   /** The calculator's budget window, e.g. FY2026-2035. */
   budgetWindow?: string;
   /** manifest.json's scores_date, stamped on every link this page hands out as v=. */
@@ -337,6 +341,7 @@ export function PackageBuilder({
         onUndo={undo}
         onClear={clear}
         interactions={notes}
+        solvency={socialSecurity ? packageSolvency(socialSecurity, counted) : null}
         scaleCheckRef={scaleCheckRef}
         budgetOverlayIds={budgetOverlayIds ?? Object.keys(calculator)}
       />
