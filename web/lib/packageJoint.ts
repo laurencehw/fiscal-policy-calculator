@@ -1,7 +1,6 @@
 // Build's second total (bet 4): the calculator's own conventional scores for the
-// ticked rows, all on one window and one baseline, with the one overlap the CPS
-// microsim measures applied, and plain sentences about every other pair. The
-// list-price sum stays the headline; this sits beside it.
+// ticked rows, all on one window and one baseline, with every measured overlap
+// applied, and plain sentences about every other pair.
 //
 // Everything comes from site_data/package-joint.json, which export_static.py
 // writes from fiscal_model/package_interactions.py. Nothing here invents a
@@ -18,6 +17,8 @@ export type JointPair = {
   /** The overlap as a share of the reference member's standalone yield (revenue convention). */
   share: number | null;
   reference: string | null;
+  /** How the overlap was measured; absent in snapshots made before 21 December 2026, all microsim. */
+  method?: "microsim" | "calculator" | null;
 };
 
 export type PackageJoint = {
@@ -150,7 +151,6 @@ export function interactionNotes(rows: BuildRow[], selected: string[], joint: Pa
   const list = ticked(rows, selected);
   if (list.length < 2) return [];
   const name = (id: string) => shortLabel(rows.find((r) => r.build_id === id)?.label ?? id);
-  const measurable = new Set(joint.measurable);
   const notes: string[] = [];
   const additive: string[] = [];
   const shared: string[] = [];
@@ -159,17 +159,17 @@ export function interactionNotes(rows: BuildRow[], selected: string[], joint: Pa
     for (let j = i + 1; j < list.length; j++) {
       const x = list[i].build_id;
       const y = list[j].build_id;
-      if (measurable.has(x) && measurable.has(y)) {
-        const pair = pairOf(joint, x, y);
-        if (pair?.kind === "interacting" && pair.share !== null && pair.reference) {
+      const pair = pairOf(joint, x, y);
+      if (pair && pair.kind !== "unmodelled") {
+        if (pair.kind === "interacting" && pair.share !== null && pair.reference) {
           const pct = Math.abs(pair.share * 100).toFixed(0);
           const way = pair.share < 0 ? "less" : "more";
           notes.push(
-            `${name(x)} and ${name(y)} overlap. Scored together on the CPS microsimulation they raise ${way} revenue than the two alone, by about ${pct}% of what ${name(pair.reference)} raises alone. That share is applied in the calculator total.`,
+            `${name(x)} and ${name(y)} overlap. Scored together ${pair.method === "calculator" ? "with the calculator's own formulas" : "on the CPS microsimulation"} they raise ${way} revenue than the two alone, by about ${pct}% of the standalone effect of ${name(pair.reference)}. That share is applied in the calculator total.`,
           );
-        } else if (pair?.kind === "interacting") {
+        } else if (pair.kind === "interacting") {
           notes.push(`${name(x)} and ${name(y)} overlap, and the overlap has not been measured.`);
-        } else if (pair?.kind === "structurally_additive") {
+        } else if (pair.kind === "structurally_additive") {
           additive.push(`${name(x)} and ${name(y)}`);
         }
         continue;
@@ -191,6 +191,6 @@ export function interactionNotes(rows: BuildRow[], selected: string[], joint: Pa
   if (shared.length) {
     notes.push(`These act on the same part of the tax code and have no joint model, so their sum is not a joint score: ${listPairs(shared)}.`);
   }
-  if (unmodeled) notes.push(shared.length ? "Other interactions are not modeled." : "Interactions between these policies are not modeled.");
+  if (unmodeled) notes.push(notes.length ? "Other interactions are not modeled." : "Interactions between these policies are not modeled.");
   return notes;
 }

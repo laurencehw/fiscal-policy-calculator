@@ -86,3 +86,57 @@ rate, enforcement and drug pricing. Build keeps saying so by name.
 The microsim's current law is a $10,000 SALT cap, where the calculator's SALT
 score uses the $40,000 cap through 2029. The overlap shares are therefore a
 little large for the first four years, as they already were in bet 4.
+
+---
+
+## Outturn (2026-12-21)
+
+Ten new overlaps ship, eight from the calculator's formulas and two from the
+household microsimulation. Two more pairs are ruled out by law (senior and
+car-loan deductions with the top rate).
+
+| pair | reference | predicted | outturn |
+|---|---|--:|--:|
+| corporate 28% x FDII repeal | FDII | +33.3% | +33.3% |
+| corporate 15% x FDII repeal | FDII | -28.6% | -28.6% |
+| corporate 28% x GILTI reform | GILTI | -19.4% | -19.4% |
+| corporate 15% x GILTI reform | GILTI | +16.6% | +16.6% |
+| corporate 28% x international package | package | -2.2% | -2.2% |
+| corporate 15% x international package | package | +1.9% | +1.9% |
+| GILTI reform x Pillar Two | GILTI | -26.6% | -26.6% |
+| international package x Pillar Two | package | -17.3% | -17.3% |
+| top rate x charitable cap | top rate | +7 to +13% | **+13.2%, just outside** |
+| SALT cap repeal x charitable cap | SALT | -1 to +0.5% | **-2.4%, outside** |
+| top rate x SALT cap repeal | top rate | -16.35% | -16.35% |
+
+The first eight are arithmetic: the hand calculation and the code use the same
+formulas, so agreement checks the wiring and not the economics.
+
+**The rows for mortgage repeal, SALT elimination and individual AMT repeal were
+measured and left out.** The rule was adopted after seeing the measurements, so it
+is not a pre-registered one: a row joins only if what the microsimulation says it
+raises alone is within a factor of two of its reference figure.
+
+* Mortgage repeal raises $82.9B a year in the microsimulation against about $25B
+  in JCT's estimate. Mortgage interest is imputed to every return as a share of
+  income, itemizers or not.
+* AMT repeal costs $0.26B a year against about $45B in the calculator.
+* SALT elimination raises $69.0B a year against $162B in CBO's estimate, which
+  assumes the cap has lapsed. It also has no calculator score, so its overlap
+  could not enter a total.
+
+| pair, not shipped | reference | predicted | measured |
+|---|---|--:|--:|
+| top rate x mortgage repeal | top rate | +2 to +4% | +4.1% |
+| top rate x SALT elimination | top rate | +1 to +2% | +2.3% |
+| SALT cap repeal x mortgage repeal | SALT | +5 to +15% | +19.6% |
+| SALT cap repeal x AMT repeal | SALT | -5 to -25% | -10.9% |
+| mortgage repeal x SALT elimination | mortgage | -5 to -20% | -70% |
+
+**Pairs against the whole.** With mortgage and AMT repeal included, pairwise sums
+missed the joint run by as much as 64%, so the 5% test in section 3 would have
+failed. On the four shipped household rows the worst gap is 1.2% (charitable cap,
+SALT cap repeal and top rate). A test holds it under 5%. The corporate and
+international formula pairs have not been checked in threes.
+
+No score, benchmark row or distribution table moved.

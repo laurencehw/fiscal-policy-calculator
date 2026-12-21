@@ -197,7 +197,30 @@ INTERACTION_CHANNELS: dict[str, frozenset[str]] = {
 #: Static so ``classify_package`` stays cheap; a test pins it to what the
 #: function actually returns, so it cannot drift from the code it describes.
 MICROSIM_MEASURABLE_IDS: frozenset[str] = frozenset(
-    {"top-rate-39-6", "salt-cap-repeal", "eitc-childless-expansion"}
+    {"top-rate-39-6", "salt-cap-repeal", "eitc-childless-expansion", "charitable-deduction-cap"}
+)
+
+#: Reforms built here because ``policy_to_microsim_reforms`` leaves them out: it
+#: also drives the distribution tables, which this must not change (lane BL3).
+_OVERLAP_ONLY_REFORMS: dict[str, dict[str, Any]] = {
+    "charitable-deduction-cap": {"charitable_value_cap": 0.28},
+}
+
+#: Corporate rates the Build options set, and the international options whose
+#: value depends on them.
+_CORPORATE_RATES: dict[str, float] = {"corporate-28pct": 0.28, "corporate-15pct": 0.15}
+_INTERNATIONAL_IDS: frozenset[str] = frozenset(
+    {"gilti-reform", "fdii-repeal", "international-package"}
+)
+
+#: Pairs the law keeps apart: the senior and car-loan deductions phase out
+#: completely by $250,000 of income (IRC 151(d)(5)(C), 163(h)(4)), and the
+#: top-rate option starts at $400,000 of taxable income.
+_NO_OVERLAP_BY_LAW: frozenset[frozenset[str]] = frozenset(
+    {
+        frozenset({"senior-deduction-permanent", "top-rate-39-6"}),
+        frozenset({"car-loan-interest-deduction-permanent", "top-rate-39-6"}),
+    }
 )
 
 #: Channel pairs the calculator composes additively *by construction* (an
@@ -242,6 +265,7 @@ _FAMILIES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("salt", ("salt_cap",)),
     ("std_deduction", ("std_deduction",)),
     ("amt", ("amt_",)),
+    ("charitable", ("charitable_",)),
 )
 
 #: The one family that *is* composed rather than refused: an ordinary-rate
@@ -368,15 +392,19 @@ class InteractionMeasurement:
 
     a: str
     b: str
-    standalone_a: float
-    standalone_b: float
-    joint: float
+    #: ``None`` where only the overlap is computed (a corporate rate's own yield
+    #: is the scoring module's and is not needed for the share).
+    standalone_a: float | None
+    standalone_b: float | None
+    joint: float | None
     interaction: float
     share_of_a: float | None
     share_of_b: float | None
     #: The member the headline share is quoted against: the rate item when
     #: exactly one member is an ordinary-rate change, else the larger yield.
     reference: str
+    #: ``microsim`` (CPS tax units) or ``calculator`` (the scoring formulas).
+    method: str = "microsim"
 
     @property
     def share(self) -> float | None:
@@ -395,8 +423,10 @@ def microsim_reform(build_id: str) -> tuple[tuple[str, Any], ...]:
 
     ``()`` when the policy has no microsim path (or no preset to build one
     from). Built only through the repository's own function; nothing here
-    translates a policy itself.
+    translates a policy itself, except the entries of ``_OVERLAP_ONLY_REFORMS``.
     """
+    if build_id in _OVERLAP_ONLY_REFORMS:
+        return tuple(sorted(_OVERLAP_ONLY_REFORMS[build_id].items()))
     from fiscal_model.app_data import PRESET_POLICIES
     from fiscal_model.composer.composer import _build_preset_policy
     from fiscal_model.distribution_effects import policy_to_microsim_reforms
@@ -453,8 +483,91 @@ def measure_reforms(
     )
 
 
+def _is_formula_pair(a: str, b: str) -> bool:
+    """True for a pair the calculator's own international formulas can join."""
+    pair = {a, b}
+    if pair & set(_CORPORATE_RATES) and pair & _INTERNATIONAL_IDS:
+        return True
+    return "pillar-two-adoption" in pair and bool(
+        pair & {"gilti-reform", "international-package"}
+    )
+
+
+def _international(build_id: str) -> Any:
+    from fiscal_model import international as intl
+
+    return {
+        "gilti-reform": intl.create_biden_gilti_reform,
+        "fdii-repeal": intl.create_fdii_repeal,
+        "international-package": intl.create_biden_full_international,
+        "pillar-two-adoption": intl.create_pillar_two_adoption,
+    }[build_id]()
+
+
+def _annual_net(policy: Any) -> float:
+    static = policy.estimate_static_revenue_effect(0.0)
+    return float(static - policy.estimate_behavioral_offset(static))
+
+
+def _rate_change_overlap(policy: Any, new_rate: float) -> float:
+    """What a new statutory rate adds to an international option, $B a year.
+
+    The deduction for foreign-derived income is worth the statutory rate, so
+    repealing it raises more at a higher one. GILTI is taxed at a fixed
+    fraction of the statutory rate, so a higher rate has already collected part
+    of what a reform to a stated GILTI rate would.
+    """
+    from fiscal_model.international import INTERNATIONAL_BASELINE as base
+    from fiscal_model.international import fdii_income_billions
+
+    old_rate = base["current_corporate_rate"]
+    static = 0.0
+    if policy.fdii_repeal:
+        static += (new_rate - old_rate) * base["fdii_deduction_rate"] * fdii_income_billions()
+    if policy.gilti_new_rate is not None:
+        gilti_step = base["gilti_rate"] * (new_rate / old_rate - 1.0)
+        static -= gilti_step * base["gilti_base_billions"] * (1.0 - base["gilti_ftc_offset_rate"])
+    return float(static - policy.estimate_behavioral_offset(static))
+
+
+def _measure_formula_pair(a: str, b: str) -> InteractionMeasurement:
+    """Overlap of two corporate options from the calculator's own formulas."""
+    from dataclasses import replace
+
+    other_alone: float | None
+    corporate = next((i for i in (a, b) if i in _CORPORATE_RATES), None)
+    if corporate is not None:
+        reference = b if corporate == a else a
+        policy = _international(reference)
+        alone = _annual_net(policy)
+        overlap = _rate_change_overlap(policy, _CORPORATE_RATES[corporate])
+        other_alone = None
+    else:
+        reference = b if a == "pillar-two-adoption" else a
+        policy = _international(reference)
+        alone = _annual_net(policy)
+        other_alone = _annual_net(_international("pillar-two-adoption"))
+        overlap = _annual_net(replace(policy, pillar_two_adopt=True)) - alone - other_alone
+    standalone = {reference: alone, (b if reference == a else a): other_alone}
+    share = _share(overlap, alone)
+    return InteractionMeasurement(
+        a=a,
+        b=b,
+        standalone_a=standalone[a],
+        standalone_b=standalone[b],
+        joint=None if other_alone is None else alone + other_alone + overlap,
+        interaction=overlap,
+        share_of_a=share if reference == a else None,
+        share_of_b=share if reference == b else None,
+        reference=reference,
+        method="calculator",
+    )
+
+
 @lru_cache(maxsize=256)
 def _measured_sorted(a: str, b: str) -> InteractionMeasurement | None:
+    if _is_formula_pair(a, b):
+        return _measure_formula_pair(a, b)
     return measure_reforms(a, dict(microsim_reform(a)), b, dict(microsim_reform(b)))
 
 
@@ -613,6 +726,7 @@ _CHANNEL_LABELS: dict[str, str] = {
     "enforcement": "IRS enforcement",
     "drug_pricing": "drug pricing",
     "climate_credits": "clean-energy credits",
+    "pl119_21_deductions": "the temporary deductions",
     "carbon_tax": "the carbon tax",
     **_SPENDING_CHANNEL_LABELS,
 }
@@ -640,11 +754,26 @@ def _pair_key(a_channels: frozenset[str], b_channels: frozenset[str]) -> str:
         return KIND_INTERACTING
     if KIND_STRUCTURALLY_ADDITIVE in kinds:
         return KIND_STRUCTURALLY_ADDITIVE
+    if a_channels & b_channels == {SALT_ITEMIZATION}:
+        # Two different itemized deductions. Two settings of one instrument
+        # are refused by ``merge_reforms`` and by the exclusive groups.
+        return KIND_INTERACTING
     if a_channels & b_channels & MICROSIM_CHANNELS:
         # The same instrument twice (two SALT reforms): not a pair of
         # policies the calculator can score jointly.
         return KIND_UNMODELLED
     return KIND_NO_OVERLAP
+
+
+def pair_kind(a: str, b: str) -> str | None:
+    """How a pair relates, or ``None`` when nothing here can say."""
+    if frozenset({a, b}) in _NO_OVERLAP_BY_LAW:
+        return KIND_NO_OVERLAP
+    if _is_formula_pair(a, b):
+        return KIND_INTERACTING
+    if a in MICROSIM_MEASURABLE_IDS and b in MICROSIM_MEASURABLE_IDS:
+        return _pair_key(_channels(a), _channels(b))
+    return None
 
 
 def _display_names(
@@ -766,8 +895,8 @@ def classify_package(
     for a, b in combinations(ordered, 2):
         ca, cb = _channels(a), _channels(b)
         shared = tuple(sorted((ca & cb) - {"tcja_composite"}))
-        both_microsim = a in MICROSIM_MEASURABLE_IDS and b in MICROSIM_MEASURABLE_IDS
-        if not both_microsim:
+        kind = pair_kind(a, b)
+        if kind is None:
             findings.append(
                 PairFinding(
                     a=a,
@@ -784,11 +913,10 @@ def classify_package(
                 )
             )
             continue
-        kind = _pair_key(ca, cb)
         reason = {
             KIND_INTERACTING: (
                 "one changes the base the other's rate or credit is applied to; "
-                "scored jointly on the CPS microsim the two do not add"
+                "scored jointly the two do not add"
             ),
             KIND_STRUCTURALLY_ADDITIVE: (
                 "the calculator adds one of these after the tax calculation has "
@@ -850,5 +978,6 @@ def describe_measurement(report: PackageInteractionReport, finding: PairFinding)
         )
     return (
         f"{report.pair_name(finding)}: scored together, {effect} "
-        "(approximate; CPS microsim, a share and not a dollar figure)"
+        f"(approximate; {'CPS microsim' if m.method == 'microsim' else 'calculator formulas'}, "
+        "a share and not a dollar figure)"
     )

@@ -222,6 +222,7 @@
     "enforcement": "IRS enforcement",
     "drug_pricing": "drug pricing",
     "climate_credits": "clean-energy credits",
+    "pl119_21_deductions": "the temporary deductions",
     "carbon_tax": "the carbon tax",
     "medicare": "Medicare",
     "social_security_benefits": "Social Security benefits",
@@ -230,31 +231,139 @@
     "nondefense_discretionary": "nondefense discretionary spending"
   },
   "measurable": [
+    "charitable-deduction-cap",
     "eitc-childless-expansion",
     "salt-cap-repeal",
     "top-rate-39-6"
   ],
   "pairs": [
     {
+      "a": "car-loan-interest-deduction-permanent",
+      "b": "top-rate-39-6",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "charitable-deduction-cap",
+      "b": "eitc-childless-expansion",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "charitable-deduction-cap",
+      "b": "salt-cap-repeal",
+      "kind": "interacting",
+      "share": -0.024115891428605315,
+      "reference": "salt-cap-repeal",
+      "method": "microsim"
+    },
+    {
+      "a": "charitable-deduction-cap",
+      "b": "top-rate-39-6",
+      "kind": "interacting",
+      "share": 0.1315280715731794,
+      "reference": "top-rate-39-6",
+      "method": "microsim"
+    },
+    {
+      "a": "corporate-15pct",
+      "b": "fdii-repeal",
+      "kind": "interacting",
+      "share": -0.28571428571428575,
+      "reference": "fdii-repeal",
+      "method": "calculator"
+    },
+    {
+      "a": "corporate-15pct",
+      "b": "gilti-reform",
+      "kind": "interacting",
+      "share": 0.16611295681063123,
+      "reference": "gilti-reform",
+      "method": "calculator"
+    },
+    {
+      "a": "corporate-15pct",
+      "b": "international-package",
+      "kind": "interacting",
+      "share": 0.01872354449674038,
+      "reference": "international-package",
+      "method": "calculator"
+    },
+    {
+      "a": "corporate-28pct",
+      "b": "fdii-repeal",
+      "kind": "interacting",
+      "share": 0.33333333333333354,
+      "reference": "fdii-repeal",
+      "method": "calculator"
+    },
+    {
+      "a": "corporate-28pct",
+      "b": "gilti-reform",
+      "kind": "interacting",
+      "share": -0.19379844961240314,
+      "reference": "gilti-reform",
+      "method": "calculator"
+    },
+    {
+      "a": "corporate-28pct",
+      "b": "international-package",
+      "kind": "interacting",
+      "share": -0.021844135246197098,
+      "reference": "international-package",
+      "method": "calculator"
+    },
+    {
       "a": "eitc-childless-expansion",
       "b": "salt-cap-repeal",
       "kind": "no_overlap",
       "share": null,
-      "reference": null
+      "reference": null,
+      "method": null
     },
     {
       "a": "eitc-childless-expansion",
       "b": "top-rate-39-6",
       "kind": "structurally_additive",
       "share": null,
-      "reference": null
+      "reference": null,
+      "method": null
+    },
+    {
+      "a": "gilti-reform",
+      "b": "pillar-two-adoption",
+      "kind": "interacting",
+      "share": -0.26578073089701004,
+      "reference": "gilti-reform",
+      "method": "calculator"
+    },
+    {
+      "a": "international-package",
+      "b": "pillar-two-adoption",
+      "kind": "interacting",
+      "share": -0.17302285343522456,
+      "reference": "international-package",
+      "method": "calculator"
     },
     {
       "a": "salt-cap-repeal",
       "b": "top-rate-39-6",
       "kind": "interacting",
       "share": -0.163463829183665,
-      "reference": "top-rate-39-6"
+      "reference": "top-rate-39-6",
+      "method": "microsim"
+    },
+    {
+      "a": "senior-deduction-permanent",
+      "b": "top-rate-39-6",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
     }
   ]
 }

@@ -36,8 +36,9 @@ def test_channels_match_the_module(shipped):
 
 def test_pair_kinds_match_the_classifier(shipped):
     expected = {
-        (a, b): pi._pair_key(pi._channels(a), pi._channels(b))
-        for a, b in combinations(sorted(pi.MICROSIM_MEASURABLE_IDS), 2)
+        (a, b): kind
+        for a, b in combinations(sorted(pi.INTERACTION_CHANNELS), 2)
+        if (kind := pi.pair_kind(a, b)) is not None
     }
     assert {(p["a"], p["b"]): p["kind"] for p in shipped["pairs"]} == expected
     kinds = {(p["a"], p["b"]): p["kind"] for p in shipped["pairs"]}
@@ -47,11 +48,20 @@ def test_pair_kinds_match_the_classifier(shipped):
 
 def test_only_shares_are_exported(shipped):
     for pair in shipped["pairs"]:
-        assert set(pair) == {"a", "b", "kind", "share", "reference"}
+        assert set(pair) == {"a", "b", "kind", "share", "reference", "method"}
 
 
 def test_measured_share_is_reproduced_exactly(shipped):
-    pair = next(p for p in shipped["pairs"] if p["kind"] == pi.KIND_INTERACTING)
+    for pair in shipped["pairs"]:
+        if pair["kind"] == pi.KIND_INTERACTING:
+            measured = pi.measured_interaction_share(pair["a"], pair["b"])
+            assert measured is not None
+            assert pair["share"] == pytest.approx(measured.share, rel=1e-9)
+            assert pair["reference"] == measured.reference
+            assert pair["method"] == measured.method
+    pair = next(
+        p for p in shipped["pairs"] if (p["a"], p["b"]) == ("salt-cap-repeal", "top-rate-39-6")
+    )
     m = pi.measured_interaction_share(pair["a"], pair["b"])
     assert m is not None
     # Exact on one machine; the last binary digit differs across Python/numpy builds (3.10 CI).
@@ -60,16 +70,71 @@ def test_measured_share_is_reproduced_exactly(shipped):
     assert round(m.share * 100, 2) == -16.35
 
 
-def test_pairwise_overlaps_are_exact_for_the_measurable_set():
+def test_pairwise_overlaps_stand_in_for_the_joint_run():
+    """Build adds pairs. Lane BL3 registered 5% as the most that may miss."""
     ids = sorted(pi.MICROSIM_MEASURABLE_IDS)
     reforms = {i: dict(pi.microsim_reform(i)) for i in ids}
     alone = {i: pi.joint_tax_change([reforms[i]]) for i in ids}
-    pairwise = sum(
-        pi.joint_tax_change([reforms[a], reforms[b]]) - alone[a] - alone[b]
+    overlap = {
+        (a, b): pi.joint_tax_change([reforms[a], reforms[b]]) - alone[a] - alone[b]
         for a, b in combinations(ids, 2)
-    )
-    triple = pi.joint_tax_change([reforms[i] for i in ids]) - sum(alone.values())
-    assert abs(triple - pairwise) < 0.01
+    }
+    for size in range(3, len(ids) + 1):
+        for chosen in combinations(ids, size):
+            joint = pi.joint_tax_change([reforms[i] for i in chosen])
+            pairs = sum(alone[i] for i in chosen) + sum(
+                overlap[pair] for pair in combinations(chosen, 2)
+            )
+            assert pairs == pytest.approx(joint, rel=0.05), chosen
+
+
+#: Pair -> share, as measured 2026-12-21 (planning/lanes/BL3_*.md).
+NEW_SHARES = {
+    ("charitable-deduction-cap", "top-rate-39-6"): 0.132,
+    ("charitable-deduction-cap", "salt-cap-repeal"): -0.024,
+    ("corporate-28pct", "fdii-repeal"): 28 / 21 - 1,
+    ("corporate-15pct", "fdii-repeal"): 15 / 21 - 1,
+    ("corporate-28pct", "gilti-reform"): -0.194,
+    ("corporate-15pct", "gilti-reform"): 0.166,
+    ("corporate-28pct", "international-package"): -0.022,
+    ("corporate-15pct", "international-package"): 0.019,
+    ("gilti-reform", "pillar-two-adoption"): -0.266,
+    ("international-package", "pillar-two-adoption"): -0.173,
+}
+
+
+@pytest.mark.parametrize("pair", sorted(NEW_SHARES))
+def test_the_overlaps_lane_bl3_added(pair):
+    m = pi.measured_interaction_share(*pair)
+    assert m is not None and m.share == pytest.approx(NEW_SHARES[pair], abs=6e-4)
+
+
+def test_the_package_overlap_is_the_sum_of_its_parts():
+    """The package is GILTI reform plus FDII repeal plus the UTPR, so a new
+    corporate rate must change it by what it changes the first two."""
+    for corporate in ("corporate-28pct", "corporate-15pct"):
+        parts = [
+            pi.measured_interaction_share(corporate, i).interaction
+            for i in ("fdii-repeal", "gilti-reform")
+        ]
+        whole = pi.measured_interaction_share(corporate, "international-package").interaction
+        assert whole == pytest.approx(sum(parts))
+
+
+def test_deductions_that_end_below_the_top_rate_do_not_overlap_it():
+    for deduction in ("senior-deduction-permanent", "car-loan-interest-deduction-permanent"):
+        assert pi.pair_kind(deduction, "top-rate-39-6") == pi.KIND_NO_OVERLAP
+    # Tips and overtime reach joint filers above $400,000, so nothing is claimed.
+    assert pi.pair_kind("overtime-deduction-permanent", "top-rate-39-6") is None
+
+
+def test_the_gift_reform_leaves_every_other_run_alone():
+    """It exists only for overlaps: no distribution table may pick it up."""
+    from fiscal_model.distribution_effects import policy_to_microsim_reforms
+    from fiscal_model.tax_expenditures import create_cap_charitable_deduction
+
+    assert policy_to_microsim_reforms(create_cap_charitable_deduction()) == {}
+    assert pi.joint_tax_change([{"charitable_value_cap": 1.0}]) == pytest.approx(0.0, abs=1e-9)
 
 
 def test_export_function_writes_what_is_shipped(shipped):

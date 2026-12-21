@@ -53,7 +53,8 @@ def test_every_entry_names_at_least_one_channel():
 
 
 def test_microsim_measurable_ids_match_what_the_repository_can_express(catalog):
-    """The static set is pinned to ``policy_to_microsim_reforms`` itself."""
+    """The static set is pinned to ``policy_to_microsim_reforms`` itself, plus
+    the reforms this module builds only to measure overlaps."""
     expressible = {bid for bid in catalog if pi.microsim_reform(bid)}
     assert expressible == set(MICROSIM_MEASURABLE_IDS)
 
@@ -132,7 +133,7 @@ def test_corporate_and_tariff_pairs_are_additive_only(catalog):
     for pair in (
         ["corporate-28pct", "tariff-universal-10pct"],
         ["tariff-china-60pct", "tariff-auto-25pct"],
-        ["corporate-28pct", "gilti-reform"],
+        ["corporate-28pct", "pillar-two-adoption"],
         ["ss-donut-250k", "corporate-28pct"],
     ):
         report = classify_package(pair, catalog)
@@ -142,7 +143,7 @@ def test_corporate_and_tariff_pairs_are_additive_only(catalog):
 
 
 def test_shared_corporate_base_is_named_as_an_overlap_not_modeled(catalog):
-    report = classify_package(["corporate-28pct", "gilti-reform"], catalog)
+    report = classify_package(["corporate-28pct", "pillar-two-adoption"], catalog)
     (finding,) = report.findings
     assert "corporate" in finding.shared_channels
     assert "not modeled" in report.label

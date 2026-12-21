@@ -68,7 +68,12 @@ class MicroTaxCalculator:
         "rebate_phaseout_end_married",
         "amt_exemption_single",
         "amt_exemption_married",
+        "charitable_value_cap",
     )
+
+    #: The most a dollar of itemized gifts may be worth (None: no limit). Only
+    #: the package-overlap reforms set it (lane BL3).
+    charitable_value_cap: float | None = None
 
     def __init__(self, year: int = 2025):
         self.year = year
@@ -199,7 +204,12 @@ class MicroTaxCalculator:
         self.ltcg_thresholds_married = [0, 96700, 600050]
         self.ltcg_rates = [0.0, 0.15, 0.20]
 
-    def calculate(self, pop: pd.DataFrame, salt_cap: int | None = None) -> pd.DataFrame:
+    def calculate(
+        self,
+        pop: pd.DataFrame,
+        salt_cap: int | None = None,
+        rate_adder: tuple[float, float] = (0.0, 0.0),
+    ) -> pd.DataFrame:
         """
         Calculate tax liability for the population.
 
@@ -207,6 +217,8 @@ class MicroTaxCalculator:
             pop: DataFrame with columns: agi, wages, married, children, weight, age_head
                  Optional: itemized_deductions, investment_income
             salt_cap: Override SALT cap. None = no cap, 10000 = $10K cap (TCJA), etc.
+            rate_adder: (threshold, rate) that ``apply_reform`` adds after this
+                call. Only the limit on the value of gifts reads it.
         """
         df = pop.copy()
 
@@ -246,6 +258,8 @@ class MicroTaxCalculator:
 
         # 4. Income Tax (Vectorized Progressive Calculation)
         tax = self._calculate_income_tax_vectorized(df)
+        if self.charitable_value_cap is not None:
+            tax = tax + self._charitable_limit_tax(df, rate_adder)
         df.loc[:, 'income_tax_before_credits'] = tax
 
         # 5. Credits. The CTC has a non-refundable part (offsets positive tax)
@@ -385,6 +399,29 @@ class MicroTaxCalculator:
         return self._ordinary_bracket_tax(ordinary_ti, is_married) + self._ltcg_tax(
             ordinary_ti, pref, is_married
         )
+
+    def _charitable_limit_tax(
+        self, df: pd.DataFrame, rate_adder: tuple[float, float]
+    ) -> np.ndarray:
+        """Tax owed because itemized gifts are worth at most the capped rate.
+
+        An itemizer whose marginal ordinary rate is above the cap repays the
+        difference on each dollar given. The rate is the one on the last dollar
+        of ordinary income, so a gift that crosses a bracket is slightly
+        overcharged.
+        """
+        taxable = np.maximum(0, df['taxable_income'].values)
+        ordinary = taxable - np.minimum(self.preferential_income(df), taxable)
+        married = df['married'].values == 1
+        rate = np.zeros(len(df))
+        for i, bracket_rate in enumerate(self.rates_single):
+            floor = np.where(married, self.brackets_mfj[i], self.brackets_single[i])
+            rate = np.where(ordinary > floor, bracket_rate, rate)
+        threshold, extra = rate_adder
+        rate = rate + np.where(ordinary > threshold, extra, 0.0)
+        itemizing = df['itemized_after_salt_cap'].values > df['std_deduction'].values
+        gifts = np.where(itemizing, df['charitable_deductions'].values, 0.0)
+        return np.asarray(gifts * np.maximum(0.0, rate - float(self.charitable_value_cap or 0.0)))
 
     def _ctc_reduction(
         self,
@@ -672,6 +709,7 @@ class MicroTaxCalculator:
                 - 'income_rate_change_threshold': taxable-income threshold for rate change
                 - 'eitc_expansion': multiplier for EITC amounts (e.g., 1.5)
                 - 'amt_exemption_adjustment': adjustment to AMT exemption
+                - 'charitable_value_cap': most a dollar of gifts may save (0.28)
 
         Returns:
             Calculated DataFrame with reform applied
@@ -790,8 +828,18 @@ class MicroTaxCalculator:
                 self.amt_exemption_single += adj
                 self.amt_exemption_married += adj
 
+            if 'charitable_value_cap' in reforms:
+                self.charitable_value_cap = float(reforms['charitable_value_cap'])
+
             # Calculate with reforms
-            result = self.calculate(pop, salt_cap=self.salt_cap)
+            result = self.calculate(
+                pop,
+                salt_cap=self.salt_cap,
+                rate_adder=(
+                    float(reforms.get('income_rate_change_threshold', 0.0) or 0.0),
+                    float(reforms.get('income_rate_change', 0.0) or 0.0),
+                ),
+            )
             if 'income_rate_change' in reforms:
                 threshold = float(reforms.get('income_rate_change_threshold', 0.0) or 0.0)
                 rate_change = float(reforms['income_rate_change'])

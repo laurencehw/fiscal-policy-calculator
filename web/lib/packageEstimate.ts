@@ -4,7 +4,7 @@
 // an export can never carry the other method's total as its only figure.
 //
 // Two bases exist. "calculator" is this calculator's conventional scores on one
-// window and one baseline, with the measured overlap applied. "list" is the sum
+// window and one baseline, with every measured overlap applied. "list" is the sum
 // of each row's list price on its source's own window. A difference between
 // them is legitimate; losing the selected one on the way out is the defect.
 import { money, shortLabel } from "./format";
@@ -236,7 +236,7 @@ export function estimateNotes(e: PackageEstimate): string[] {
   const notes: string[] = [];
   if (e.basis === "calculator") {
     notes.push(
-      `My own conventional scores on one window and one baseline${e.interactions.length ? ", with the measured overlap applied" : ""}, added as standalone estimates otherwise.`,
+      `My own conventional scores on one window and one baseline${e.interactions.length ? `, with the measured ${e.interactions.length > 1 ? "overlaps" : "overlap"} applied` : ""}, added as standalone estimates otherwise.`,
     );
   } else {
     notes.push("Sum of standalone list prices, each on its source's own window. The sum does not adjust for interactions between the policies.");

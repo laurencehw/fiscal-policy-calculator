@@ -134,6 +134,7 @@ export type SnapshotJointPair = {
   kind: "interacting" | "structurally_additive" | "no_overlap" | "unmodelled";
   share: number | null;
   reference: string | null;
+  method?: "microsim" | "calculator" | null;
 };
 
 /**
