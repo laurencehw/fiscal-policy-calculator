@@ -6,7 +6,10 @@ it, and the two properties that make the split an honest experiment rather than
 a re-basing are:
 
 1. A split evaluated at one **uniform** threshold reproduces the pooled score,
-   so any movement is attributable to the per-status floors alone.
+   so any movement is attributable to the per-status floors. It does so exactly
+   at a class boundary. Inside a class it does so within 0.2%, because each
+   status is divided around its own average income
+   (``planning/lanes/REVIEW_income_class_split.md`` section 3).
 2. A policy with **no** per-status threshold is untouched, byte for byte.
 
 See ``planning/lanes/W7_filing_status_split.md``.
@@ -25,12 +28,19 @@ from fiscal_model.validation.core import (
     FILING_STATUS_THRESHOLD_RULE,
     create_policy_from_score,
 )
+from fiscal_model.validation.source_law import source_amounts
 
 DATA_YEAR = 2023
 
-#: Thresholds the split is exercised at: zero, both Option 46 floors, the 2025
-#: 24%-bracket floor, the Green Book's unmarried floor, and a top-tail value.
-CONTROL_THRESHOLDS = (0.0, 20_000.0, 100_000.0, 103_350.0, 400_000.0, 1_000_000.0)
+#: Thresholds on a Table 1.1 class boundary, where a uniform split has nothing
+#: to divide: zero, both Option 46 floors and a top-tail value.
+BOUNDARY_THRESHOLDS = (0.0, 20_000.0, 100_000.0, 1_000_000.0)
+
+#: Thresholds inside a class: the 2025 24%-bracket floor, the point where the
+#: two paths differ most, and the Green Book's unmarried floor.
+INSIDE_THRESHOLDS = (103_350.0, 160_500.0, 400_000.0)
+
+CONTROL_THRESHOLDS = BOUNDARY_THRESHOLDS + INSIDE_THRESHOLDS
 
 
 @pytest.fixture(scope="module")
@@ -137,9 +147,11 @@ def test_uniform_split_reproduces_the_pooled_aggregate(irs, threshold):
         "total_tax_billions",
         "effective_tax_rate",
     ):
-        assert split[key] == pytest.approx(pooled[key], rel=1e-9), key
-    # ``num_filers`` passes through int(round(...)) on both sides.
-    assert abs(split["num_filers"] - pooled["num_filers"]) <= 1
+        tolerance = 1e-9 if threshold in BOUNDARY_THRESHOLDS else 3.5e-3
+        assert split[key] == pytest.approx(pooled[key], rel=tolerance), key
+    if threshold in BOUNDARY_THRESHOLDS:
+        # ``num_filers`` passes through int(round(...)) on both sides.
+        assert abs(split["num_filers"] - pooled["num_filers"]) <= 1
 
 
 @pytest.mark.parametrize("threshold", CONTROL_THRESHOLDS)
@@ -154,9 +166,11 @@ def test_uniform_split_reproduces_the_pooled_marginal_income(irs, threshold):
     )
     # The pooled helper's ``num_filers`` passes through ``int(round(...))``
     # before it is multiplied out; the split sums floats. The gap is bounded by
-    # half a return's marginal income - about $96k on a $1.8 trillion base at
-    # the $400,000 floor - and is the only difference between the two paths.
-    assert split["marginal_income_dollars"] == pytest.approx(expected, rel=1e-6)
+    # half a return's marginal income, and is the only difference between the
+    # two paths at a class boundary. Inside a class the four statuses' own
+    # averages add up to 0.16% off the pooled one at most, near $160,000.
+    tolerance = 1e-6 if threshold in BOUNDARY_THRESHOLDS else 2e-3
+    assert split["marginal_income_dollars"] == pytest.approx(expected, rel=tolerance)
 
 
 def test_missing_status_is_an_error(irs):
@@ -224,7 +238,20 @@ def test_uniform_split_scores_like_the_pooled_policy(scorer):
         _policy(threshold_by_filing_status={status: 103_350 for status in FILING_STATUSES}),
         dynamic=False,
     )
-    assert uniform.total_10_year_cost == pytest.approx(pooled.total_10_year_cost, rel=1e-8)
+    # $103,350 is inside the $100,000 to $200,000 class, so close and not equal.
+    assert uniform.total_10_year_cost == pytest.approx(pooled.total_10_year_cost, rel=5e-4)
+
+    boundary = scorer.score_policy(_policy(affected_income_threshold=100_000), dynamic=False)
+    uniform_boundary = scorer.score_policy(
+        _policy(
+            affected_income_threshold=100_000,
+            threshold_by_filing_status=dict.fromkeys(FILING_STATUSES, 100_000),
+        ),
+        dynamic=False,
+    )
+    assert uniform_boundary.total_10_year_cost == pytest.approx(
+        boundary.total_10_year_cost, rel=1e-8
+    )
 
 
 def test_split_policy_carries_year_ones_answer_across_the_window(scorer):
@@ -372,8 +399,16 @@ EXPECTED_SHAPE_THRESHOLDS = {
 
 @pytest.mark.parametrize("policy_id,expected", sorted(EXPECTED_SHAPE_THRESHOLDS.items()))
 def test_validation_shape_carries_its_sources_thresholds(policy_id, expected):
-    policy = create_policy_from_score(KNOWN_SCORES[policy_id])
+    score = KNOWN_SCORES[policy_id]
+    policy = create_policy_from_score(score)
     assert policy is not None
+    if score.raises_rate_to is not None:
+        # A rate level is one change a year, each in that year's dollars, so the
+        # printed amounts are read in the year the source states them for.
+        # tests/test_source_law.py checks what every later year does with them.
+        amounts = source_amounts(score, score.scoring_vintage, score.income_threshold_year)
+        assert amounts == expected
+        return
     assert policy.resolved_filing_status_thresholds() == expected
 
 

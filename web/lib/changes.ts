@@ -179,6 +179,13 @@ for (const id of [
   };
 }
 
+for (const id of ["top-rate-39-6", "medicare-surcharge-2pp", "top-rate-45"]) {
+  CHANGE_REASONS[`2026-12-22:${id}`] = {
+    text: "Income in the IRS class that holds the threshold is now divided by dollars as well as by filers, so the people above the line are no longer given the average income of the whole class",
+    href: `${REPO}/397`,
+  };
+}
+
 export function changeReason(item: ChangeItem): { text: string; href: string } | null {
   return CHANGE_REASONS[`${item.date}:${item.id}`] ?? null;
 }

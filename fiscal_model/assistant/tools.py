@@ -330,7 +330,7 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
                         "total income above a threshold - a Medicare-style "
                         "surcharge on wage and investment income, or a "
                         "millionaire surtax on AGI. The two differ by "
-                        "roughly 1.9x at a $400,000 threshold, so read the "
+                        "roughly 1.6x at a $400,000 threshold, so read the "
                         "base off the proposal rather than guessing from its "
                         "shape, and state which one the answer used."
                     ),
@@ -813,7 +813,7 @@ class AssistantTools:
                 "dividends, which an ordinary-bracket rate does not reach. Say so "
                 "when you quote the figure. An AGI-inclusive surtax on total "
                 "income above the same threshold is a different policy and scores "
-                "roughly 1.9x this at $400,000 — re-run with "
+                "roughly 1.6x this at $400,000 — re-run with "
                 "ordinary_income_base=false if that is what was asked."
                 if base_flag
                 else "Priced on the AGI-INCLUSIVE base: the rate applies to all "
@@ -821,7 +821,8 @@ class AssistantTools:
                 "dividends included, which is how a Medicare-style surcharge or "
                 "an AGI surtax is scored. Say so when you quote the figure. An "
                 "ordinary-bracket rate change at the same threshold is a "
-                "different policy and scores roughly half this."
+                "different policy and scores roughly two thirds of this at "
+                "$400,000."
             )
 
         if dynamic:
@@ -1189,7 +1190,10 @@ def collect_source_records(
         else:
             _add(_INTERNAL_SOURCE_TITLES.get(tool_name))
     elif tool_name == "score_hypothetical_policy":
-        for anchor in result.get("official_benchmark_anchors") or []:
+        for anchor in [
+            *(result.get("official_benchmark_anchors") or []),
+            *(result.get("published_scores_not_comparable") or []),
+        ]:
             if isinstance(anchor, dict):
                 _add(
                     anchor.get("name"),

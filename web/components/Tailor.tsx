@@ -81,10 +81,13 @@ export function Tailor({
   scoresDate = "",
   presetMatches = {},
   scaleCheckRef = null,
+  irsYear = null,
 }: {
   scoresDate?: string;
   presetMatches?: Record<string, PresetMatch>;
   scaleCheckRef?: ScaleCheckReference | null;
+  /** The IRS data year an income threshold is stated in; null hides the sentence about it. */
+  irsYear?: number | null;
 }) {
   const [input, setInput] = useState<TailorInput>(DEFAULT_INPUT);
   const [state, setState] = useState<State>({ status: "idle" });
@@ -256,19 +259,27 @@ export function Tailor({
               </div>
             </div>
             {input.kind !== "corporate" ? (
-              <label className="field">
-                <span>Who pays it</span>
-                <select value={input.who} onChange={(e) => set({ who: Number(e.target.value) })}>
-                  {WHO_CHOICES.map((c) => (
-                    <option key={c.token} value={c.dollars}>
-                      {c.label}
-                    </option>
-                  ))}
-                  {WHO_CHOICES.some((c) => c.dollars === input.who) ? null : (
-                    <option value={input.who}>Above ${input.who.toLocaleString("en-US")}</option>
-                  )}
-                </select>
-              </label>
+              <div className="field">
+                <label className="field">
+                  <span>Who pays it</span>
+                  <select value={input.who} onChange={(e) => set({ who: Number(e.target.value) })}>
+                    {WHO_CHOICES.map((c) => (
+                      <option key={c.token} value={c.dollars}>
+                        {c.label}
+                      </option>
+                    ))}
+                    {WHO_CHOICES.some((c) => c.dollars === input.who) ? null : (
+                      <option value={input.who}>Above ${input.who.toLocaleString("en-US")}</option>
+                    )}
+                  </select>
+                </label>
+                {input.kind === "income" && input.who > 0 && irsYear !== null ? (
+                  <p className="note">
+                    This is in {irsYear} dollars and rises with incomes each year. A threshold fixed in dollars would
+                    reach more people over time, so the effect would be larger.
+                  </p>
+                ) : null}
+              </div>
             ) : null}
             <label className="field">
               <span>Years in effect</span>

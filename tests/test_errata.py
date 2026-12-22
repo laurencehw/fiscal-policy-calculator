@@ -31,7 +31,8 @@ def test_committed_errata_validates_and_support_files_exist():
     payload = errata_payload()
     assert payload["schema"] == ERRATA_SCHEMA
     entries = payload["entries"]
-    assert 1 <= len(entries) <= 5
+    # The record is permanent: an entry is added, never taken away.
+    assert len(entries) >= 7
 
     for entry in entries:
         support = entry["support"]

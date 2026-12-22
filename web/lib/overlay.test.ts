@@ -364,7 +364,7 @@ test("committed corporate-28pct + top-rate-39-6 overlay and waterfall match exac
   );
   assert.equal(
     combined.items[1].evidenceSentence,
-    "Option check: 1.3% from the published score, on that score's own terms.",
+    "Option check: 38.8% from the published score, on that score's own terms.",
   );
   assert.doesNotMatch(combined.message, /[\u2013\u2014]/);
   assert.doesNotMatch(combined.packageNote ?? "", /[\u2013\u2014]/);

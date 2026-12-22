@@ -457,7 +457,13 @@ CBO_SCORE_MAP = {
         "source": "Treasury",
         "source_date": "March 2024",
         "source_url": "https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf",
-        "notes": "Restore 39.6% top rate for income above \\$400K",
+        # The estimate is Treasury's, on the law of March 2024. The reform the
+        # preset scores is measured against today's law, so the two figures
+        # answer different questions (planning/lanes/REVIEW_income_class_split.md).
+        "notes": (
+            "Restore 39.6% top rate for income above \\$400K, scored on 2024 law, "
+            "under which the top rate was already due to return to 39.6% in 2026"
+        ),
     },
     # "Warren Ultra-Millionaire Surtax" used to sit here with an
     # "official_score" of -$350B attributed to TPC. Lane R2 read TPC's *AGI
@@ -1110,7 +1116,10 @@ PRESET_POLICIES = {
         "threshold": 400000,
         "description": (
             "+2.6pp on income above \\$400K, restoring the pre-TCJA 39.6% top rate. "
-            "Treasury FY2025 Green Book estimate: raises ~\\$246B over 10 years."
+            "Treasury's FY2025 Green Book put the proposal at ~\\$246B over 2025-2034, "
+            "measured against a law that already returned the top rate to 39.6% in "
+            "2026. The July 2025 law made 37% permanent, so the same change raises "
+            "more today."
         ),
         "is_tcja": False,
         "is_corporate": False,
@@ -1175,7 +1184,7 @@ PRESET_POLICIES = {
         "rate_change": 8.0,
         "threshold": 609_350,
         "description": (
-            "Raise the top marginal rate from 37% to 45% on income above the 37% bracket floor (\\$609,350 single, 2025). It sits at the upper end of progressive proposals. No official score exists for it, so the figure shown is this calculator's own estimate."
+            "Raise the top marginal rate from 37% to 45% on income above the 37% bracket floor (\\$609,350 for single filers in 2024). It sits at the upper end of progressive proposals. No official score exists for it, so the figure shown is this calculator's own estimate."
         ),
         "is_tcja": False,
         "ui_category": "Income Tax",

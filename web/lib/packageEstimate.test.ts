@@ -102,7 +102,7 @@ test("top rate plus SALT: every visible total reconciles with its components", (
   assert.equal(e.interactions.length, 1);
   const parts = e.components.reduce((s, c) => s + c.amount, 0) + e.interactions.reduce((s, o) => s + o.billions, 0);
   assert.ok(Math.abs(parts - e.value) < 1e-9);
-  assert.equal(r1(e.value), 546.7);
+  assert.equal(r1(e.value), 390.6);
   assert.equal(r1(e.other!.value), 923.1);
 });
 

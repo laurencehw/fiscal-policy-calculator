@@ -17,7 +17,9 @@ modules:
           rate_change is the change in the marginal tax rate, marginal_income is
           average income above the threshold, ordinary_share removes
           preferentially taxed gains on ordinary rate changes, and num_filers is
-          the IRS SOI filer count above the floor.
+          the IRS SOI filer count above the floor. Where the floor falls inside
+          an income class, a Pareto curve fitted to that class's own filers and
+          dollars divides both.
         source_symbol: _estimate_from_irs_data
       - text: "offset = static_effect * elasticity * weight, weight = tau / (1 - tau) * a"
         where: >-
@@ -41,10 +43,15 @@ modules:
         The preferential-income adjustment is measured on the pooled base rather
         than separately by filing status because the capital-gains series has no
         filing-status dimension.
+      - >-
+        A threshold is read in the dollars of the latest IRS year and rises with
+        incomes, so the change reaches about the same share of filers every year.
+        A threshold fixed in dollars would reach more of them over time.
     drawn_from:
       - web/app/methods/page.tsx
       - fiscal_model/policies_core.py
       - fiscal_model/behavioral_weight.py
+      - fiscal_model/data/class_density.py
 
   - id: capital_gains
     title: Capital gains

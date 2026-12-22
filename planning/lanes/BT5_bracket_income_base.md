@@ -81,3 +81,7 @@ Class mean absolute gap: **9.0% today, 11.5% on bracket income** (registered: ab
 **Reading.** The base is CBO's own and every moved row sits at or above its published figure once it is used, by 3% to 24%. That is the response: the calculator's offset is too small on these designs, most of all on the 2020-volume rows and at the top. The opt-in path stays off until a sourced response is registered with it.
 
 **One caveat the registration did not state.** The three 2020-volume rows and `illustrative_1pp_all` are priced on the bracket series of the edition their vintage reads, which is a later edition than the one the option was scored on and so contains years that were outturns, not projections. Their "high" readings are partly a baseline that turned out larger than JCT's at the time. The two 2024-volume rows and the 2027 rows do not have that problem.
+
+## Note added 2026-12-22
+
+The IRS base this lane compares against has since been corrected at thresholds that fall inside an income class ([`REVIEW_income_class_split.md`](REVIEW_income_class_split.md)). On the corrected base the ordinary-rate class averages 12.6%, against 15.1% on CBO's bracket income. Without Treasury's row, which that lane also re-priced, the two are 10.0% and 12.8%. CBO's bracket income therefore stays opt-in, for the reason given above: what is left is the size of the response.

@@ -30,12 +30,14 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from fiscal_model.policies import TaxPolicy  # noqa: E402
 from fiscal_model.validation.cbo_scores import get_score  # noqa: E402
 from fiscal_model.validation.core import (  # noqa: E402
     _resolve_vintage,
     _resolve_window_start,
     build_scorer_for_vintage,
     create_policy_from_score,
+    score_built_policy,
 )
 from scripts.ordinary_base_decomposition import ORDINARY_ROWS  # noqa: E402
 
@@ -76,12 +78,16 @@ def reading(policy_id: str, score=None) -> dict:
         _resolve_vintage(score), start_year=_resolve_window_start(score)
     )
     policy = create_policy_from_score(score)
-    today = -float(scorer.score_policy(policy, dynamic=False).total_10_year_cost)
+    today = -float(score_built_policy(scorer, policy).total_10_year_cost)
     published = -float(score.ten_year_cost)
 
     priced = False
     opt_in = today
-    eligible = policy.threshold_bracket_index is not None or not policy.affected_income_threshold
+    # A row that sets a rate level is a package of one-year changes above the
+    # source's own dollar amounts, so the bracket series cannot price it.
+    eligible = isinstance(policy, TaxPolicy) and (
+        policy.threshold_bracket_index is not None or not policy.affected_income_threshold
+    )
     if eligible:
         # A fresh build, not ``dataclasses.replace``: scoring fills caches on
         # the policy that its own constructor then refuses.

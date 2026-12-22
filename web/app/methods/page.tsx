@@ -95,7 +95,8 @@ export default function Methods() {
             <p>
               The first step is the direct change in revenue, holding behavior fixed. For a rate change, this is the
               rate change times the income above the threshold times the number of filers it reaches. Only income above
-              the threshold counts.
+              the threshold counts. I read an income-tax threshold in {v.irs_soi_latest_tax_year} dollars and let it
+              rise with incomes, so the change reaches about the same share of people every year.
             </p>
           </div>
           <div className="stage">

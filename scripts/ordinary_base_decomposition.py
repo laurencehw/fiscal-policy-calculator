@@ -17,7 +17,8 @@ Columns, ten-year sums in $B, revenue-raising shown positive:
 * ``model_static``   - the scorer's ``static_revenue_effect``
 * ``cbo_static``     - ``rate_change x sum of rev_iit_bracket_k..7`` over the
   row's window, on the edition its vintage reads; ``n/a`` for a row whose
-  threshold is not a statutory bracket floor (no bracket series matches it)
+  threshold is not a statutory bracket floor (no bracket series matches it),
+  which includes the one row that sets a rate level instead of a change
 * ``model_behav``    - the scorer's ``behavioral_offset`` (a reduction)
 * ``model_total``    - the scored ten-year revenue (static minus behaviour)
 * ``published``      - the official figure
@@ -57,6 +58,7 @@ from fiscal_model.validation.core import (  # noqa: E402
     _resolve_window_start,
     build_scorer_for_vintage,
     create_policy_from_score,
+    score_built_policy,
 )
 
 DATA_DIR = PROJECT_ROOT / "fiscal_model" / "data_files" / "cbo_income_detail"
@@ -108,7 +110,7 @@ def decompose(policy_id: str, brackets: dict) -> dict:
     start = _resolve_window_start(score)
     scorer = build_scorer_for_vintage(vintage, start_year=start)
     policy = create_policy_from_score(score)
-    result = scorer.score_policy(policy, dynamic=False)
+    result = score_built_policy(scorer, policy)
 
     model_static = float(result.static_revenue_effect.sum())
     model_behav = float(result.behavioral_offset.sum())

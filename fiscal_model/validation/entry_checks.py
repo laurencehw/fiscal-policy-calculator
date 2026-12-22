@@ -36,7 +36,12 @@ def entry_problems(
     """
     problems: list[str] = []
     shape = validation_shape(score)
-    if shape == "ordinary_rate":
+    if shape == "rate_level" and not score.scoring_vintage:
+        problems.append(
+            f"{score.policy_id}: a rate level is priced against a baseline "
+            "law, so scoring_vintage must be stated on the row"
+        )
+    if shape in ("ordinary_rate", "rate_level"):
         column = score.income_base_column
         if column not in INCOME_BASE_COLUMNS:
             problems.append(

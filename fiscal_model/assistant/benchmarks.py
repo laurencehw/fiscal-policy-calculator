@@ -25,6 +25,17 @@ The interpolation rule, stated once so it can be argued with:
    between them. Otherwise scale the single nearest anchor **through the
    origin** — a zero rate change raises zero revenue, so the origin is itself
    a valid anchor point.
+5. For individual income tax, an anchor more than
+   :data:`MAX_INCOME_THRESHOLD_FACTOR` away from the requested threshold is not
+   used, and neither is a proposal that sets a rate *level*. A request with no
+   anchor left gets the calculator's own figure, labelled as one.
+
+Rule 5 dates from December 2026. Every request above \\$203K used to scale
+Treasury's estimate for returning the top rate to 39.6 percent, whatever the
+threshold: 5 points above \\$10 million was answered with \\$473 billion, a
+figure for incomes above \\$400,000. And Treasury scored that proposal against
+the law of early 2024, under which the rate was already due to go back to 39.6
+percent in 2026, so its total is not what 2.6 points raise under today's law.
 
 Worked example (the acceptance case in the redesign plan §9.3): a 21% -> 25%
 corporate rate is ``rate_change=+0.04``. Two same-sign corporate anchors
@@ -43,6 +54,8 @@ import math
 from functools import lru_cache
 from typing import Any
 
+from fiscal_model import cbo_tax_parameters as schedule
+from fiscal_model.baseline import APP_DEFAULT_START_YEAR
 from fiscal_model.validation.cbo_scores import KNOWN_SCORES
 
 # Tool ``policy_type`` -> the ``CBOScore.policy_type`` family it should be
@@ -62,6 +75,17 @@ _THRESHOLD_SENSITIVE = {"income_tax", "capital_gains_tax"}
 # Beyond this ratio the engine and the official anchors are telling different
 # stories; the acceptance criterion is "within ~2x, never 5x".
 DIVERGENCE_LIMIT = 2.0
+
+# How far an individual-income anchor's threshold may sit from the request's.
+# Doubling the threshold cuts the income above it by about 40 percent, so an
+# anchor at the edge of this range is already off by about 1.7x before anything
+# else about it differs, which is most of what ``DIVERGENCE_LIMIT`` allows.
+#
+# Capital gains is left out on purpose. The scoring tool prices a capital-gains
+# rate change on the ordinary income base, which comes back 6 to 40 times the
+# published scores, so there the nearest published score is the better answer at
+# any distance.
+MAX_INCOME_THRESHOLD_FACTOR = 2.0
 
 
 @lru_cache(maxsize=1)
@@ -90,6 +114,20 @@ def retired_policy_ids() -> frozenset[str]:
 def _log_threshold(value: float | None) -> float:
     """Compress dollar thresholds so \\$400K and \\$500K read as neighbours."""
     return math.log10(max(float(value or 0.0), 0.0) + 1.0)
+
+
+def _within_threshold_range(
+    family: str, anchor_threshold: float | None, income_threshold: float | None
+) -> bool:
+    """Whether an anchor starts close enough to the request to be scaled.
+
+    Only individual income tax has a limit; see
+    :data:`MAX_INCOME_THRESHOLD_FACTOR`.
+    """
+    if family != "income_tax":
+        return True
+    distance = abs(_log_threshold(anchor_threshold) - _log_threshold(income_threshold))
+    return distance <= math.log10(MAX_INCOME_THRESHOLD_FACTOR) + 1e-6
 
 
 def _anchor_payload(score: Any) -> dict[str, Any]:
@@ -133,6 +171,10 @@ def candidate_anchors(
     # pre-existing record is affected.
     # A second, independent exclusion: a row the pre-registration manifest has
     # retired (no document behind its target) is never an anchor.
+    # A third: a proposal that sets a rate *level* (``raises_rate_to``). How many
+    # points it adds depends on the law it was scored against, so its total does
+    # not divide into dollars per point. Read off the record, so a later
+    # rate-level row is left out with no edit here.
     retired = retired_policy_ids()
     candidates = [
         score
@@ -141,6 +183,7 @@ def candidate_anchors(
         and score.rate_change
         and getattr(score, "assistant_anchor_eligible", True)
         and score.policy_id not in retired
+        and score.raises_rate_to is None
     ]
     if not candidates:
         return []
@@ -161,11 +204,72 @@ def candidate_anchors(
         }
         nearest = min(distances.values())
         candidates = [
-            score for score in candidates if distances[score.policy_id] <= nearest + 1e-9
+            score
+            for score in candidates
+            if distances[score.policy_id] <= nearest + 1e-9
+            and _within_threshold_range(family, score.income_threshold, income_threshold)
         ]
 
     candidates.sort(key=lambda s: abs(float(s.rate_change) - rate_change))
     return candidates
+
+
+def _why_a_rate_level_does_not_compare(score: Any) -> str:
+    """Why a published score of a rate level is not a check on added points.
+
+    The two top rates come from CBO's statutory schedule for the edition the
+    source was scored on and for the one this app serves, so the sentence stays
+    true if either changes.
+    """
+    reason = (
+        f"It sets the rate at {score.raises_rate_to:.1%} rather than adding "
+        "points, so what it raises depends on the law it was scored against."
+    )
+    then = schedule.ordinary_rate(
+        score.scoring_vintage or schedule.DEFAULT_BASELINE_VINTAGE,
+        schedule.BRACKET_COUNT,
+        APP_DEFAULT_START_YEAR,
+    )
+    now = schedule.ordinary_rate(
+        schedule.DEFAULT_BASELINE_VINTAGE, schedule.BRACKET_COUNT, APP_DEFAULT_START_YEAR
+    )
+    if math.isclose(then, now):
+        return reason
+    return (
+        f"{reason} That law already had the top rate at {then:.1%} in "
+        f"{APP_DEFAULT_START_YEAR}, where today's has {now:.1%}, so the same "
+        "points added now are a different change."
+    )
+
+
+def rate_level_scores_nearby(
+    policy_type: str,
+    rate_change: float,
+    income_threshold: float | None = None,
+) -> list[dict[str, Any]]:
+    """Published scores that a reader will raise and that do not compare.
+
+    A question about 2.6 points above \\$400,000 invites Treasury's estimate for
+    returning the top rate to 39.6 percent. That figure is real, citable and
+    measured against a different law, so the payload carries it with the reason
+    next to it, where the alternative is an answer that quotes it as a check.
+    """
+    family = _FAMILY_MAP.get(policy_type)
+    if family is None or not rate_change:
+        return []
+    retired = retired_policy_ids()
+    return [
+        {
+            **_anchor_payload(score),
+            "why_not_comparable": _why_a_rate_level_does_not_compare(score),
+        }
+        for score in KNOWN_SCORES.values()
+        if score.policy_type == family
+        and score.raises_rate_to is not None
+        and score.policy_id not in retired
+        and (score.rate_change or 0.0) * rate_change > 0
+        and _within_threshold_range(family, score.income_threshold, income_threshold)
+    ]
 
 
 def interpolate_from_anchors(
@@ -233,6 +337,9 @@ def build_capability_gate(
     ``official_benchmark_anchors`` / ``benchmark_interpolation``
         The official scores and the labelled arithmetic that got from them to
         the headline.
+    ``published_scores_not_comparable``
+        Present when a published score of a rate *level* sits near the request:
+        the score and why it is not a check on the headline.
     """
     anchors = candidate_anchors(policy_type, rate_change, income_threshold)[:max_anchors]
     interpolation = interpolate_from_anchors(anchors, rate_change)
@@ -240,6 +347,10 @@ def build_capability_gate(
         "official_benchmark_anchors": [_anchor_payload(a) for a in anchors],
         "benchmark_interpolation": interpolation,
     }
+
+    not_comparable = rate_level_scores_nearby(policy_type, rate_change, income_threshold)
+    if not_comparable:
+        payload["published_scores_not_comparable"] = not_comparable
 
     if interpolation is None:
         payload["estimate_basis"] = (
@@ -250,12 +361,28 @@ def build_capability_gate(
             payload["uncalibrated_model_estimate_billions"] = round(
                 float(engine_estimate_billions), 1
             )
-            payload["capability_note"] = (
-                "No officially scored benchmark exists for this policy family "
-                "and parameter, so there is nothing to anchor against. Present "
-                "the number as an uncalibrated model estimate, directional "
-                "only, and say that no official score covers this case."
-            )
+            if policy_type == "income_tax" and rate_change:
+                payload["capability_note"] = (
+                    "No official score in the database adds points to income-tax "
+                    "rates from an income level near this one, so there is "
+                    "nothing to scale from. Quote the calculator's figure, say "
+                    "it is a model estimate with no official score behind it, "
+                    "and give the average gap for this kind of policy that "
+                    "`scoring_path` states."
+                )
+            else:
+                payload["capability_note"] = (
+                    "No officially scored benchmark exists for this policy family "
+                    "and parameter, so there is nothing to anchor against. Present "
+                    "the number as an uncalibrated model estimate, directional "
+                    "only, and say that no official score covers this case."
+                )
+            if not_comparable:
+                payload["capability_note"] += (
+                    " If you mention a score listed in "
+                    "`published_scores_not_comparable`, give its "
+                    "`why_not_comparable` with it."
+                )
         else:
             payload["capability_note"] = (
                 "Scored through a calibrated module; no parameterized official "
@@ -305,8 +432,10 @@ def build_capability_gate(
 
 __all__ = [
     "DIVERGENCE_LIMIT",
+    "MAX_INCOME_THRESHOLD_FACTOR",
     "build_capability_gate",
     "candidate_anchors",
     "interpolate_from_anchors",
+    "rate_level_scores_nearby",
     "retired_policy_ids",
 ]

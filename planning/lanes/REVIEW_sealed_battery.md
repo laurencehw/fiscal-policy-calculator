@@ -72,3 +72,14 @@ quote. The three findings below are what the battery is for.
 None of the three is fixed here. A fix to any of them is its own lane, and the
 row it was found on leaves the battery when that lane opens (rule 3).
 
+## Note added 2026-12-22
+
+Two of these rows moved when an IRS income class was first divided by dollars as well as by filers ([`REVIEW_income_class_split.md`](REVIEW_income_class_split.md)). That error was found by a consistency check and no sealed row was read to find or design the fix, so under rule 3 both rows stay in the battery and both readings are printed. The battery was run once with the fix, after the code was final.
+
+| Case | Published | Before | After |
+|---|--:|--:|--:|
+| `tf3_opt1_top_rate_35` (cut) | +625.3 | +230.1 (63.2%) | +263.8 (57.8%) |
+| `tf3_opt4_top_rate_50` (rise) | -1,603.8 | -1,495.8 (6.7% under) | -1,714.5 (6.9% over) |
+| `tf3_opt8_cg_top_rate_30` (rise) | -362.5 | -24.8 (93.2%) | -24.8 (93.2%) |
+
+The mean over the three rows goes from 54.4% to 52.6%. Finding 1 stands: the calculator now gives $132B a point in both directions (it gave $115B), where Tax Foundation gives $123B a point for the rise and $313B for the cut. Before any response it gives $171B a point, 55% of Tax Foundation's cut.

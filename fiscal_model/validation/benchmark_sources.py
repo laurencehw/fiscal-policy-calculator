@@ -490,20 +490,24 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         published_10yr_billions=-245.9,
         note=(
             "Published $245,924 million; the repository's pre-registered "
-            "target was -$252B (2.5% away). The proposal text (report p. 78) "
-            "matches the shape exactly: 39.6% on taxable income over $450,000 "
-            "married / $400,000 unmarried, C-CPI-U indexed after 2024. This is "
-            "an out-of-sample target, so correcting it required a new manifest "
-            "row rather than an edit: the Wave 4 provenance lane added "
-            "``biden_high_income_tax.v2`` and marked ``.v1`` superseded, and "
-            "the manifest's entry-before-scoring rule applies to it as to any "
-            "other Tier 1 row. Nothing in the model reads the target, so the "
-            "prediction (-$216.5B, bottom-up from SOI with ETI 0.25 on the "
-            "ordinary-income base) is unchanged; only the error against it "
-            "moves, 14.1% -> 12.0%."
+            "target was -$252B (2.5% away). This is an out-of-sample target, so "
+            "correcting it required a new manifest row rather than an edit: the "
+            "Wave 4 provenance lane added ``biden_high_income_tax.v2`` and "
+            "marked ``.v1`` superseded. Nothing in the model reads the target. "
+            "The proposal (report p. 78) sets a rate level, 39.6% on taxable "
+            "income over $450,000 married / $400,000 unmarried, with the "
+            "amounts indexed after 2024, on a law that already returned the top "
+            "rate to 39.6% in 2026. Since ``.v3`` the row is priced against "
+            "that law instead of adding 2.6 points in every year "
+            "(planning/lanes/REVIEW_income_class_split.md section 4). The "
+            "target is the same."
         ),
         alternatives=(
             "FY2024 Green Book, same row: $235,263M (FY2024-2033).",
+            "Budget FY2025, Table S-6, same row by year in $M: 2025 75,419; "
+            "2026 31,189; 2027 13,798; 2028 14,939; 2029 15,859; 2030 16,818; "
+            "2031 17,833; 2032 18,885; 2033 19,997; 2034 21,187 (sum 245,924), "
+            "and 9,871 in FY2024, before the window.",
         ),
     ),
     BenchmarkSource(

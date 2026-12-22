@@ -8,7 +8,7 @@
       "equations": [
         {
           "text": "static_revenue = rate_change * marginal_income * ordinary_share * num_filers",
-          "where": "rate_change is the change in the marginal tax rate, marginal_income is average income above the threshold, ordinary_share removes preferentially taxed gains on ordinary rate changes, and num_filers is the IRS SOI filer count above the floor.",
+          "where": "rate_change is the change in the marginal tax rate, marginal_income is average income above the threshold, ordinary_share removes preferentially taxed gains on ordinary rate changes, and num_filers is the IRS SOI filer count above the floor. Where the floor falls inside an income class, a Pareto curve fitted to that class's own filers and dollars divides both.",
           "source_symbol": "_estimate_from_irs_data"
         },
         {
@@ -28,12 +28,14 @@
       "worked_example": "top-rate-39-6",
       "shortcuts": [
         "Other non-rate income tax changes fall back to a flat half-weight on the elasticity rather than a bracket-specific Pareto weight.",
-        "The preferential-income adjustment is measured on the pooled base rather than separately by filing status because the capital-gains series has no filing-status dimension."
+        "The preferential-income adjustment is measured on the pooled base rather than separately by filing status because the capital-gains series has no filing-status dimension.",
+        "A threshold is read in the dollars of the latest IRS year and rises with incomes, so the change reaches about the same share of filers every year. A threshold fixed in dollars would reach more of them over time."
       ],
       "drawn_from": [
         "web/app/methods/page.tsx",
         "fiscal_model/policies_core.py",
-        "fiscal_model/behavioral_weight.py"
+        "fiscal_model/behavioral_weight.py",
+        "fiscal_model/data/class_density.py"
       ],
       "parameters": [
         {
@@ -60,14 +62,14 @@
           "key": "ordinary_rate_change",
           "label": "ordinary rate change",
           "n": 11,
-          "mean_abs_error": 9.0,
-          "within_15pct": 8
+          "mean_abs_error": 12.6,
+          "within_15pct": 7
         },
         {
           "key": "agi_inclusive_surtax",
           "label": "AGI-inclusive surtax",
           "n": 4,
-          "mean_abs_error": 5.5,
+          "mean_abs_error": 6.5,
           "within_15pct": 4
         }
       ]

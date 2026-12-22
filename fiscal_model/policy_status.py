@@ -119,7 +119,11 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
     "🌍 Biden GILTI Reform (-$374B)": PolicyStatus("proposed", _GREEN_BOOK_NOTE),
     "🌍 Repeal FDII (-$158B)": PolicyStatus("proposed", _GREEN_BOOK_NOTE),
     "🌍 Biden International Package (-$632B)": PolicyStatus("proposed", _GREEN_BOOK_NOTE),
-    "Top Rate to 39.6% (Biden FY2025)": PolicyStatus("proposed", _GREEN_BOOK_NOTE),
+    "Top Rate to 39.6% (Biden FY2025)": PolicyStatus(
+        "proposed",
+        f"{_GREEN_BOOK_NOTE} The July 2025 law (P.L. 119-21) made the 37% top "
+        "rate permanent instead.",
+    ),
     # ── Already law ─────────────────────────────────────────────────────
     "🔍 IRA Enforcement Funding (-$180B)": PolicyStatus(
         "enacted",

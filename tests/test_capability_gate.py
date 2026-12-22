@@ -22,9 +22,11 @@ import pytest
 from fiscal_model.app_data import CBO_SCORE_MAP, PRESET_POLICIES
 from fiscal_model.assistant.benchmarks import (
     DIVERGENCE_LIMIT,
+    MAX_INCOME_THRESHOLD_FACTOR,
     build_capability_gate,
     candidate_anchors,
     interpolate_from_anchors,
+    rate_level_scores_nearby,
 )
 from fiscal_model.assistant.tools import AssistantTools
 from fiscal_model.policies import PolicyType, SpendingPolicy, TaxPolicy
@@ -34,11 +36,10 @@ from fiscal_model.scoring import FiscalPolicyScorer
 CORPORATE_28_OFFICIAL = -1347.0
 # CBO, Options for Reducing the Deficit: 2025-2034, option 64: 21% -> 22%.
 CORPORATE_22_OFFICIAL = -135.7
-# Treasury FY2025 Green Book, "Increase the top marginal income tax rate for
-# high-income earners" (report p. 242). The Wave 4 provenance lane moved this
-# anchor from a rounded -$252.0B to the row Treasury actually prints,
-# $245,924M; see ``validation/preregistered.py`` (biden_high_income_tax.v2).
-BIDEN_TOP_RATE_OFFICIAL = -245.9
+# CBO, Options for Reducing the Deficit: 2025-2034, option 45, second
+# alternative: 2 points in the four highest brackets, which start at $103,350
+# for single filers.
+CBO_TOP_FOUR_OFFICIAL = -569.5
 # +4pp is bracketed by the two, so the gate interpolates rather than scaling.
 CORPORATE_25_ANCHORED = CORPORATE_22_OFFICIAL + (
     CORPORATE_28_OFFICIAL - CORPORATE_22_OFFICIAL
@@ -79,13 +80,48 @@ class TestAnchorSelection:
         assert anchors[0].policy_id == "tcja_2017_corporate"
 
     def test_income_anchor_prefers_the_nearest_threshold(self):
-        top_rate = candidate_anchors("income_tax", 0.05, 1_000_000)
+        top_four = candidate_anchors("income_tax", 0.02, 150_000)
         all_filers = candidate_anchors("income_tax", 0.01, 0)
-        # The $1M row this used to land on (illustrative_top_rate_5pp) was
-        # retired by PR #162 and can no longer be an anchor; the nearest live
-        # threshold is Biden's $400K.
-        assert top_rate[0].income_threshold == 400_000
+        assert [a.policy_id for a in top_four] == ["cbo_opt45_top4_brackets_2pp"]
         assert all_filers[0].income_threshold == 0
+
+    @pytest.mark.parametrize(
+        "threshold", [250_000, 400_000, 500_000, 1_000_000, 10_000_000]
+    )
+    def test_a_far_threshold_is_not_scaled_to_a_high_income_question(self, threshold):
+        """No score adds points above these incomes, so there is no anchor.
+
+        Treasury's 39.6% proposal used to be the anchor for every threshold
+        above $203K, $10 million included.
+        """
+        assert candidate_anchors("income_tax", 0.05, threshold) == []
+
+    def test_every_income_anchor_starts_within_the_limit(self):
+        for threshold in range(0, 2_000_000, 12_500):
+            for anchor in candidate_anchors("income_tax", 0.02, threshold):
+                low, high = sorted((anchor.income_threshold or 0.0, float(threshold)))
+                assert high == low or high <= low * MAX_INCOME_THRESHOLD_FACTOR * 1.0001
+
+    def test_a_capital_gains_request_keeps_its_anchor_at_any_threshold(self):
+        """That path prices the change on ordinary income, so it needs one."""
+        for threshold in (0, 400_000, 1_000_000, 5_000_000):
+            assert candidate_anchors("capital_gains_tax", 0.05, threshold)
+
+    @pytest.mark.parametrize("threshold", [0, 100_000, 400_000, 1_000_000])
+    def test_a_rate_level_is_never_an_anchor(self, threshold):
+        """What a level raises depends on the law it was scored against."""
+        for anchor in candidate_anchors("income_tax", 0.026, threshold):
+            assert anchor.raises_rate_to is None
+
+    def test_a_rate_level_nearby_is_reported_with_its_reason(self):
+        (nearby,) = rate_level_scores_nearby("income_tax", 0.026, 400_000)
+        assert nearby["policy_id"] == "biden_high_income_tax"
+        assert nearby["official_ten_year_billions"] == -245.9
+        # The two top rates are read from CBO's schedule, not typed.
+        assert "39.6% in 2026, where today's has 37.0%" in nearby["why_not_comparable"]
+        assert rate_level_scores_nearby("income_tax", 0.026, 0) == []
+        assert rate_level_scores_nearby("income_tax", -0.026, 400_000) == []
+        assert rate_level_scores_nearby("corporate_tax", 0.026, 400_000) == []
 
     def test_unparameterised_family_has_no_anchor(self):
         assert candidate_anchors("estate_tax", 0.05) == []
@@ -126,16 +162,33 @@ class TestGatePayload:
     def test_uncalibrated_path_leads_with_the_anchor(self):
         gate = build_capability_gate(
             policy_type="income_tax",
-            rate_change=0.026,
-            income_threshold=400_000,
-            engine_estimate_billions=-409.0,
+            rate_change=0.02,
+            income_threshold=150_000,
+            engine_estimate_billions=-649.0,
             calibrated=False,
         )
         assert gate["estimate_basis"] == "official_benchmark_interpolation"
-        assert gate["headline_estimate_billions"] == pytest.approx(BIDEN_TOP_RATE_OFFICIAL, abs=1.0)
-        assert gate["uncalibrated_model_estimate_billions"] == -409.0
+        assert gate["headline_estimate_billions"] == pytest.approx(CBO_TOP_FOUR_OFFICIAL, abs=1.0)
+        assert gate["uncalibrated_model_estimate_billions"] == -649.0
         assert gate["official_benchmark_anchors"]
         assert "uncalibrated model estimate" in gate["capability_note"]
+
+    def test_high_income_question_gets_the_calculators_own_figure(self):
+        gate = build_capability_gate(
+            policy_type="income_tax",
+            rate_change=0.026,
+            income_threshold=400_000,
+            engine_estimate_billions=-418.1,
+            calibrated=False,
+        )
+        assert gate["estimate_basis"] == "uncalibrated_model_only"
+        assert gate["headline_estimate_billions"] == -418.1
+        assert gate["benchmark_interpolation"] is None
+        assert "no official score behind it" in gate["capability_note"]
+        assert "why_not_comparable" in gate["capability_note"]
+        assert [s["policy_id"] for s in gate["published_scores_not_comparable"]] == [
+            "biden_high_income_tax"
+        ]
 
     def test_calibrated_path_keeps_the_module_number_when_it_agrees(self):
         gate = build_capability_gate(
@@ -235,7 +288,11 @@ class TestToolOutputShape:
         anchor_names = [a["name"] for a in result["official_benchmark_anchors"]]
         assert any("28%" in name for name in anchor_names), anchor_names
 
-    def test_uncalibrated_income_path_quotes_the_treasury_anchor(self, tools):
+    def test_a_high_income_question_leads_with_the_calculator(self, tools):
+        """2.6 points above $400,000 under today's law is not Treasury's 2024
+        proposal, so the answer is the calculator's figure, with Treasury's
+        beside it and the reason they differ."""
+        tools.reset_provenance()
         result = tools.dispatch(
             "score_hypothetical_policy",
             {
@@ -245,8 +302,55 @@ class TestToolOutputShape:
                 "affected_income_threshold": 400_000,
             },
         )
+        assert result["estimate_basis"] == "uncalibrated_model_only"
+        assert result["headline_estimate_billions"] == pytest.approx(
+            result["raw_engine_estimate_billions"], abs=0.1
+        )
+        (treasury,) = result["published_scores_not_comparable"]
+        assert treasury["official_ten_year_billions"] == -245.9
+        # An answer may cite Treasury's figure, so its source is on record.
+        assert any(
+            record["publisher"] == "U.S. Treasury"
+            for record in tools.provenance[-1]["sources"]
+        )
+
+    @pytest.mark.parametrize("ordinary", [True, False])
+    def test_the_stated_gap_between_the_two_bases_is_the_models_own(self, tools, ordinary):
+        """The note says a surtax on all income scores roughly 1.6x an
+        ordinary-rate change at $400,000."""
+        estimate = {
+            base: tools.dispatch(
+                "score_hypothetical_policy",
+                {
+                    "name": "Two points above 400K",
+                    "policy_type": "income_tax",
+                    "rate_change": 0.02,
+                    "affected_income_threshold": 400_000,
+                    "ordinary_income_base": base,
+                },
+            )
+            for base in (True, False)
+        }
+        ratio = (
+            estimate[False]["raw_engine_estimate_billions"]
+            / estimate[True]["raw_engine_estimate_billions"]
+        )
+        assert ratio == pytest.approx(1.6, abs=0.05)
+        note = estimate[ordinary]["income_base_note"]
+        assert ("roughly 1.6x" if ordinary else "roughly two thirds") in note
+
+    def test_uncalibrated_income_path_quotes_the_cbo_anchor(self, tools):
+        result = tools.dispatch(
+            "score_hypothetical_policy",
+            {
+                "name": "Two points above 150K",
+                "policy_type": "income_tax",
+                "rate_change": 0.02,
+                "affected_income_threshold": 150_000,
+            },
+        )
         assert result["estimate_basis"] == "official_benchmark_interpolation"
-        assert result["headline_estimate_billions"] == pytest.approx(BIDEN_TOP_RATE_OFFICIAL, abs=1.0)
+        assert result["headline_estimate_billions"] == pytest.approx(CBO_TOP_FOUR_OFFICIAL, abs=1.0)
         # The raw engine run is reported, but explicitly as uncalibrated.
         assert "uncalibrated_model_estimate_billions" in result
         assert result["raw_engine_estimate_billions"] != (

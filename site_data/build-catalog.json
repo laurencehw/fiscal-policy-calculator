@@ -894,7 +894,7 @@
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
-      "note": "FY2025 Treasury Green Book proposal (Biden administration); not enacted.",
+      "note": "FY2025 Treasury Green Book proposal (Biden administration); not enacted. The July 2025 law (P.L. 119-21) made the 37% top rate permanent instead.",
       "pre_2025_law": false,
       "as_of": "2026-11-17",
       "current_law": null

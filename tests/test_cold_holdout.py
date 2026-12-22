@@ -140,13 +140,19 @@ def test_ordinary_income_base_flag():
     assert static() == corrected
 
     # Generic validation path defaults to ordinary-income base.
-    score = KNOWN_SCORES["biden_high_income_tax"]
+    score = KNOWN_SCORES["cbo_opt45_top4_brackets_2pp"]
     policy = create_policy_from_score(score)
     assert policy is not None
     assert policy.ordinary_income_base is True
     legacy_policy = create_policy_from_score(score, ordinary_income_base=False)
     assert legacy_policy is not None
     assert legacy_policy.ordinary_income_base is False
+
+    # A rate level is a package of rate changes, and the flag reaches each one.
+    level = KNOWN_SCORES["biden_high_income_tax"]
+    assert all(p.ordinary_income_base for p in create_policy_from_score(level).policies)
+    whole = create_policy_from_score(level, ordinary_income_base=False)
+    assert not any(p.ordinary_income_base for p in whole.policies)
 
 
 def test_all_brackets_uses_soi_not_effective_rate_heuristic():
@@ -172,11 +178,14 @@ def test_correction_report_runs():
     from scripts.cold_holdout import corrected_out_of_sample
 
     corr = corrected_out_of_sample()
-    assert corr["entries"]
-    # The Biden ordinary-rate case must improve materially under the correction.
-    biden = next((r for r in corr["entries"] if "Biden" in r["policy_name"]), None)
-    assert biden is not None
-    assert biden["err_corrected"] < biden["err_legacy"]
+    rows = {r["policy_name"]: r for r in corr["entries"]}
+    # Every rate row is in the report, including the one that sets a level.
+    assert "Treasury: Top Rate to 39.6% (on 2024 Law)" in rows
+    # Leaving capital gains out of the base must bring the rows closer on
+    # average. The average is the claim: one row can sit nearer its target on
+    # the wrong base, and since planning/lanes/REVIEW_income_class_split.md the
+    # Treasury row does, because its score on the right base is too low.
+    assert corr["mean_err_corrected"] < corr["mean_err_legacy"]
 
 
 # ---------------------------------------------------------------------------

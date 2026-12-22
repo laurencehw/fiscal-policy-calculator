@@ -136,3 +136,7 @@ Findings, recorded rather than fixed:
 3. **AGI is an upper bound on the labour share reached**, so the −$95.9B of
    feedback on the reference policy is an upper bound too. A wage column (SOI
    Table 1.4) would tighten it.
+
+## Note added 2026-12-22
+
+The AGI share this channel is weighted by goes from 0.3133 to 0.2806 at $400,000, because the income above a threshold inside an IRS income class is now counted by dollars ([`REVIEW_income_class_split.md`](REVIEW_income_class_split.md)). No page, API response or Ask answer reads it.

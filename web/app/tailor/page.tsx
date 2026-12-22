@@ -5,7 +5,7 @@ import { Tailor } from "@/components/Tailor";
 import { StaleLink } from "@/components/StaleLink";
 import { HowToRead } from "@/components/HowToRead";
 import { READING_AIDS } from "@/lib/readingAids";
-import { budgetAnatomy, manifest, preset, presets } from "@/lib/data";
+import { budgetAnatomy, evidence, manifest, preset, presets } from "@/lib/data";
 import { extractScaleCheckReference, TAILOR_TARGET_NODE_IDS } from "@/lib/scaleCheck";
 import { TAILOR_SHAPES } from "@/lib/adjust";
 import { estimateIdentity } from "@/lib/identity";
@@ -56,7 +56,12 @@ export default function TailorPage() {
       </header>
       <HowToRead bullets={READING_AIDS.tailor} />
       <Suspense>
-        <Tailor scoresDate={scoresDate} presetMatches={matches} scaleCheckRef={scaleCheckRef} />
+        <Tailor
+          scoresDate={scoresDate}
+          presetMatches={matches}
+          scaleCheckRef={scaleCheckRef}
+          irsYear={evidence().data_vintages.irs_soi_latest_tax_year}
+        />
       </Suspense>
     </div>
   );

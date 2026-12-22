@@ -890,9 +890,10 @@ class TaxPolicy(Policy):
         deflated = self._deflated_thresholds(scored_year, threshold_deflator)
         if deflated is not None:
             # A re-indexed threshold always takes the per-status path, even
-            # where the four floors are equal: the schedule states four amounts
-            # and PR #127's split is byte-identical to the pooled path when they
-            # agree, so this costs nothing and keeps one code path.
+            # where the four floors are equal: the schedule states four amounts,
+            # and the split agrees with the pooled path when they are the same
+            # (exactly at a class boundary, within 0.2% inside a class), so this
+            # keeps one code path.
             return self._estimate_from_irs_data_by_status(
                 irs_data, year, thresholds=deflated, record=first_read
             )

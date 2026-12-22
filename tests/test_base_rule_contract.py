@@ -355,9 +355,16 @@ def test_the_millionaire_surtax_says_its_base_is_a_design_choice():
 #: the behavioural offset a bracket-specific weight, ``tau/(1-tau) x a``, in
 #: place of a flat 0.5. That multiplies each total by ``(1 - 0.25w)/0.875`` and
 #: leaves the ratio between the halves alone, as the projection did.
+#:
+#: The Medicare surcharge then moved alone, -336.4 -> -505.6
+#: (``planning/lanes/REVIEW_income_class_split.md``): $400,000 falls inside an
+#: SOI class, and the class is now divided by dollars as well as by filers. The
+#: other two thresholds are class boundaries and did not move. This one does
+#: change the ratio between the halves, because the income above $400,000 grew
+#: and the capital gains above it did not.
 CAPTION_MOVES = {
     "Warren Ultra-Millionaire Surtax": (-174.450809, -367.361568),
-    "High-Earner Medicare Surcharge 2pp": (-178.034356, -336.421780),
+    "High-Earner Medicare Surcharge 2pp": (-321.610674, -505.630170),
     "Progressive Millionaire Tax": (-448.910772, -820.380553),
 }
 
@@ -374,7 +381,7 @@ CAPTION_MOVES = {
 #: gap, would print two different "used to print" numbers for one preset.
 SCORED_TOTALS = {
     "Warren Ultra-Millionaire Surtax": -435.827127,
-    "High-Earner Medicare Surcharge 2pp": -336.421780,
+    "High-Earner Medicare Surcharge 2pp": -505.630170,
     "Progressive Millionaire Tax": -820.380553,
 }
 

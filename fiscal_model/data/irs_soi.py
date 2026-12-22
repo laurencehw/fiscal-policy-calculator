@@ -11,6 +11,8 @@ import re
 
 import pandas as pd
 
+from fiscal_model.data.class_density import shares_above
+
 
 #: The four filing statuses IRS SOI Table 1.2 reports separately. These are the
 #: keys of every per-status threshold mapping in the model; "joint" is SOI's
@@ -216,10 +218,15 @@ class IRSSOIData:
     # ($11,944.4B in 2023) where Table 1.1 column 11 is measured on *taxable*
     # returns ($11,625.3B), so switching tables would move every score that used
     # the split by 2.7% for a reason that has nothing to do with filing status.
-    # Apportioning instead makes the split exactly neutral: the four statuses
-    # sum back to the pooled class total, so evaluating a split at one uniform
-    # threshold reproduces :meth:`get_filers_by_bracket` to the cent, and any
-    # movement is attributable to the per-status floors alone.
+    # Apportioning instead makes the split neutral: the four statuses sum back
+    # to the pooled class total, so evaluating a split at one uniform threshold
+    # reproduces :meth:`get_filers_by_bracket` to the cent whenever that
+    # threshold is a class boundary. Inside a class each status is divided
+    # around its *own* average (:meth:`_shares_above_threshold`), and four
+    # different averages do not add up to exactly the pooled one: the two paths
+    # then agree within 0.2%, worst at about $160,000. Fitting one index per
+    # class to all four statuses would make that difference zero and would leave
+    # single filers with an average income below the threshold they are above.
 
     def get_bracket_distribution_by_status(self, year: int) -> dict[str, list[TaxBracketData]]:
         """Table 1.1's bracket distribution, apportioned across filing statuses.
@@ -532,30 +539,49 @@ class IRSSOIData:
     ) -> tuple[float, float]:
         """``(returns share, income share)`` of a bracket above ``threshold``.
 
-        A closed bracket is uniform within its range, so both shares are the
-        same linear proration. The open-ended top bracket ($10M or more) has no
-        range: it is read as a Pareto tail whose index comes from the bracket's
-        own floor and mean (``alpha = mean / (mean - floor)``), with no new
-        constant. Above the floor the returns share is ``(t/floor)^-alpha`` and
-        the income share ``(t/floor)^(1-alpha)``, so the average income of the
-        filers kept rises with the threshold. The old linear rule held that
-        average at the bracket mean and ran the count to zero at it, so any
-        threshold above about $30M scored exactly nothing.
+        Both kinds of class are read as a Pareto density whose index comes from
+        the class's own count and dollars, with no constant from outside, so the
+        filers kept always have a higher average AGI than the threshold they are
+        above.
+
+        A closed class is cut off at both ends
+        (:mod:`fiscal_model.data.class_density`). The open-ended top class ($10M
+        or more) has no ceiling, so its index is ``mean / (mean - floor)``: the
+        returns share is ``(t/floor)^-alpha`` and the income share
+        ``(t/floor)^(1-alpha)``.
+
+        Until December 2026 a closed class was prorated in a straight line and
+        both shares were that one number, which gave the filers kept above
+        $400,000 the $287,872 average of the whole $200,000 to $500,000 class.
+        The straight line is still used where a density has nothing to fit: the
+        "no adjusted gross income" class, whose floor is zero and whose average
+        is negative.
         """
         if threshold <= bracket.agi_floor:
             return 1.0, 1.0
 
+        mean = (
+            (bracket.total_agi * 1_000_000_000.0) / bracket.num_returns
+            if bracket.num_returns > 0
+            else 0.0
+        )
+
         if bracket.agi_ceiling is not None:
             if threshold >= bracket.agi_ceiling:
                 return 0.0, 0.0
+            shares = shares_above(
+                threshold,
+                floor=bracket.agi_floor,
+                ceiling=bracket.agi_ceiling,
+                mean=mean,
+            )
+            if shares is not None:
+                return shares
             width = max(bracket.agi_ceiling - bracket.agi_floor, 1.0)
             share = max(0.0, min(1.0, (bracket.agi_ceiling - threshold) / width))
             return share, share
 
-        if bracket.num_returns <= 0 or bracket.agi_floor <= 0:
-            return 0.0, 0.0
-        mean = (bracket.total_agi * 1_000_000_000.0) / bracket.num_returns
-        if mean <= bracket.agi_floor:
+        if bracket.agi_floor <= 0 or mean <= bracket.agi_floor:
             return 0.0, 0.0
         alpha = mean / (mean - bracket.agi_floor)
         ratio = threshold / bracket.agi_floor

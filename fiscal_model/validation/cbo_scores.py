@@ -30,6 +30,7 @@ PolicyTypeLabel = Literal[
 #: Dispatch is on the shape, not on a single hard-coded ``policy_type``.
 ValidationShape = Literal[
     "ordinary_rate",
+    "rate_level",
     "capital_gains",
     "corporate_rate",
     "payroll_rate",
@@ -258,6 +259,19 @@ class CBOScore:
     # ``validation/core.py``, never from a dollar figure that happens to match
     # one. See ``planning/lanes/R4_parameter_schedule.md``.
     statutory_bracket_index: int | None = None
+    # Income tax: the rate the source sets, as a fraction, where it sets a
+    # LEVEL ("increase the top marginal tax rate to 39.6 percent") rather than
+    # a change. Set, the record is priced as the gap between that level and the
+    # statutory rate its own baseline law charges, bracket by bracket and tax
+    # year by tax year (``validation/source_law.py``), so it must also name the
+    # law in ``scoring_vintage``. ``rate_change`` stays on the record as the
+    # points the level adds in the top bracket; this shape does not read it.
+    # A pre-registered shape input: ``preregistered.RATE_LEVEL_SHAPE_RULE``.
+    raises_rate_to: float | None = None
+    # The tax year the source's own dollar amounts are stated for, where it
+    # says they are indexed after it by the chained CPI. Read only by the
+    # rate-level shape. None holds the amounts as printed.
+    income_threshold_year: int | None = None
     # Whether this record may serve as an interpolation anchor for the Ask
     # assistant's capability gate (``assistant/benchmarks.py``).
     #
@@ -374,19 +388,34 @@ KNOWN_SCORES: dict[str, CBOScore] = {
 
     "biden_high_income_tax": CBOScore(
         policy_id="biden_high_income_tax",
-        name="Biden High-Income Tax Increase",
+        # The law is in the name because the preset that shares this target is
+        # scored on today's law and reads nearly three times as much.
+        name="Treasury: Top Rate to 39.6% (on 2024 Law)",
         description="Increase top marginal rate to 39.6% for income above $400K "
                    "(single) / $450K (married). Restore pre-TCJA top rate.",
-        # Wave 4 Tier 1 revision (preregistered.py, biden_high_income_tax.v1 ->
-        # .v2). The Green Book row this record cites — "Increase the top
+        # The target: the Green Book row this record cites, "Increase the top
         # marginal income tax rate for high-income earners" (report p. 242;
-        # PDF p. 250) — prints $245,924 million over FY2025-2034, not
-        # $252,000 million. Nothing in the model reads the target.
+        # PDF p. 250), prints $245,924 million over FY2025-2034
+        # (preregistered.py, biden_high_income_tax.v1 -> .v2 replaced a rounded
+        # $252 billion). Nothing in the model reads it.
         ten_year_cost=-245.9,  # Raises ~$246B (reduces deficit)
         source=ScoreSource.TREASURY,
         source_date="2024-03",
         source_url="https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf",
-        rate_change=0.026,  # 37% → 39.6% = +2.6pp
+        # The proposal sets a level, and the law it was scored against already
+        # went back to 39.6% after 2025. So it is worth 2.6 points in the top
+        # bracket through 2025 and nothing there afterwards, and 4.6 to 7.6
+        # points in the brackets between its own floor and that one
+        # (preregistered.py, biden_high_income_tax.v2 -> .v3, and
+        # validation/source_law.py). The February 2024 Outlook is the edition
+        # published nearest before the March 2024 Green Book.
+        raises_rate_to=0.396,
+        scoring_vintage="cbo_feb_2024",
+        # The proposal states its amounts for 2024 and indexes them for
+        # inflation after that, as the statute does for the brackets (the
+        # chained CPI).
+        income_threshold_year=2024,
+        rate_change=0.026,  # 37% → 39.6% in the top bracket; not read above
         # All four amounts are printed in the proposal itself (report p. 78;
         # PDF p. 86): "The top marginal tax rate would apply to taxable income
         # over $450,000 for married individuals filing a joint return and
@@ -2510,6 +2539,8 @@ def validation_shape(score: CBOScore) -> ValidationShape | None:
     "no shape" apart from "deliberately excluded".
     """
     if score.policy_type == "income_tax":
+        if score.raises_rate_to is not None:
+            return "rate_level"
         return "ordinary_rate" if score.rate_change is not None else None
     if score.policy_type == "capital_gains_tax":
         return "capital_gains" if score.rate_change is not None else None

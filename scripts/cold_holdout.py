@@ -322,7 +322,10 @@ def corrected_out_of_sample() -> dict:
     """
     from fiscal_model.scoring import FiscalPolicyScorer
     from fiscal_model.validation.cbo_scores import KNOWN_SCORES, validation_shape
-    from fiscal_model.validation.core import create_policy_from_score
+    from fiscal_model.validation.core import (
+        create_policy_from_score,
+        score_built_policy,
+    )
 
     base = build_report()["out_of_sample"]["entries"]
     scorer = FiscalPolicyScorer(start_year=2025, use_real_data=True)
@@ -332,18 +335,16 @@ def corrected_out_of_sample() -> dict:
         score = KNOWN_SCORES.get(e["policy_id"])
         if score is None:
             continue
-        # The ordinary-income-base flag only exists on the ordinary-rate shape;
-        # capital-gains and spending shapes have no such switch.
-        if validation_shape(score) != "ordinary_rate":
+        # The ordinary-income-base flag only exists on the income-tax rate
+        # shapes; capital-gains and spending shapes have no such switch.
+        if validation_shape(score) not in ("ordinary_rate", "rate_level"):
             continue
         legacy_policy = create_policy_from_score(score, ordinary_income_base=False)
         corrected_policy = create_policy_from_score(score, ordinary_income_base=True)
         if legacy_policy is None or corrected_policy is None:
             continue
-        model_legacy = scorer.score_policy(legacy_policy, dynamic=False).total_10_year_cost
-        model_corrected = scorer.score_policy(
-            corrected_policy, dynamic=False
-        ).total_10_year_cost
+        model_legacy = score_built_policy(scorer, legacy_policy).total_10_year_cost
+        model_corrected = score_built_policy(scorer, corrected_policy).total_10_year_cost
         official = e["official_10yr_billions"]
         err_legacy = (
             abs((model_legacy - official) / official * 100) if official else 0.0

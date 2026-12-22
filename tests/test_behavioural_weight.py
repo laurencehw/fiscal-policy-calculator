@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import ast
 import inspect
+import re
+from pathlib import Path
 
 import pytest
 
@@ -43,9 +45,12 @@ def test_the_weight_rises_from_all_brackets_to_the_top():
     top = ssg_weight(_uniform(400_000.0), "taxable_income", SOI_YEAR)
     assert broad is not None and top is not None
     assert broad < LEGACY_WEIGHT < top
-    # The pre-registered figures (lane doc section 3).
+    # The pre-registered figures (lane doc section 3) were 0.345 and 1.385. The
+    # second was too large: ``a = z_m / (z_m - z*)`` was read off filers above
+    # $400,000 who had been given their whole class's average income, $287,872
+    # (planning/lanes/REVIEW_income_class_split.md).
     assert broad == pytest.approx(0.345, abs=0.001)
-    assert top == pytest.approx(1.385, abs=0.001)
+    assert top == pytest.approx(0.962, abs=0.001)
 
 
 def test_the_module_reads_no_target_and_types_no_rate():
@@ -75,7 +80,7 @@ def _tax(**kwargs) -> TaxPolicy:
 
 
 def test_a_plain_income_tax_rate_change_uses_the_ssg_weight():
-    assert _tax().behavioral_erosion_weight() == pytest.approx(1.385, abs=0.001)
+    assert _tax().behavioral_erosion_weight() == pytest.approx(0.962, abs=0.001)
 
 
 @pytest.mark.parametrize(
@@ -108,9 +113,11 @@ def test_the_offset_is_linear_in_the_weight():
     assert policy.estimate_behavioral_offset(-100.0) == pytest.approx(-100.0 * 0.25 * w)
 
 
-#: Decision 6: each moved preset names the figure it printed with 0.5.
+#: Decision 6: each moved preset names the figure 0.5 would give it. The
+#: caption works that out from the scored result, so the top-rate figure moved
+#: from -309.8 with its static score (REVIEW_income_class_split.md).
 MOVED = {
-    "Top Rate to 39.6% (Biden FY2025)": -309.8,
+    "Top Rate to 39.6% (Biden FY2025)": -481.6,
     "Middle Class Tax Cut": 1473.2,
 }
 
@@ -137,3 +144,47 @@ def test_the_caption_is_silent_on_the_legacy_weight():
 
     policy = _tax(policy_type=PolicyType.PAYROLL_TAX)
     assert behavioural_weight_caption(policy, object()) == ""
+
+
+def test_asks_reference_notes_quote_the_live_score():
+    """Ask retrieves these two notes, so a figure in them is a figure it repeats.
+
+    Both kept the pre-December-2026 weight and score of the $400,000 example
+    until the income-class lane went looking for them.
+    """
+    from fiscal_model.baseline import APP_DEFAULT_START_YEAR
+    from fiscal_model.scoring import FiscalPolicyScorer
+    from fiscal_model.validation import current_evidence as ce
+
+    knowledge = Path(behavioral_weight.__file__).parent / "assistant" / "knowledge"
+    note = (knowledge / "eti_literature.md").read_text(encoding="utf-8")
+    definitions = (knowledge / "key_definitions.md").read_text(encoding="utf-8")
+
+    policy = _tax(rate_change=0.026, start_year=APP_DEFAULT_START_YEAR)
+    result = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR).score_policy(policy)
+    static = float(sum(result.static_revenue_effect))
+    net = -float(sum(result.final_deficit_effect))
+    share = 1.0 - net / static
+
+    def quoted(pattern: str) -> float:
+        match = re.search(pattern, note)
+        assert match, pattern
+        return float(match.group(1))
+
+    assert quoted(r"Static effect: about \*\*-\\\$(\d+)B") == pytest.approx(static, abs=5.0)
+    assert quoted(r"Weight w = ([\d.]+)") == pytest.approx(share / 0.25, abs=0.001)
+    assert quoted(r"the offset is about (\d+)% of the static") == pytest.approx(100 * share, abs=0.5)
+    assert quoted(r"Final: about \*\*-\\\$(\d+)B") == pytest.approx(net, abs=0.5)
+
+    report = ce.load_evidence()
+    row = next(r for r in report["out_of_sample_rows"] if r["policy_id"] == "biden_high_income_tax")
+    assert quoted(r"the model gives \*\*-\\\$([\d.]+)B") == pytest.approx(-row["model"], abs=0.05)
+    assert quoted(r"B\*\*, (\d+)% below") == pytest.approx(row["error"], abs=0.5)
+
+    weights = [
+        ssg_weight(_uniform(floor), "taxable_income", SOI_YEAR)
+        for floor in (200_000.0, 400_000.0, 600_000.0, 1_000_000.0, 2_000_000.0)
+    ]
+    assert all(weight is not None and 0.85 <= weight <= 1.05 for weight in weights), weights
+    for text in (note, definitions):
+        assert "0.9-1.0 from $200K up" in text

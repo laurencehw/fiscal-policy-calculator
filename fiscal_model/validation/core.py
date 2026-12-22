@@ -17,11 +17,12 @@ from ..policies import (
     THRESHOLD_INDEXATION_STATUTORY,
     CapitalGainsPolicy,
     Policy,
+    PolicyPackage,
     PolicyType,
     SpendingPolicy,
     TaxPolicy,
 )
-from ..scoring import FiscalPolicyScorer
+from ..scoring import FiscalPolicyScorer, ScoringResult
 from ..spending_outlays import IMMEDIATE
 from .cbo_scores import CBOScore, ScoreSource, get_validation_targets, validation_shape
 
@@ -528,19 +529,24 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
     # These are large, documented misses. They are kept in the honest tier
     # rather than tuned away; each note states the structural reason.
     "biden_high_income_tax": [
-        "Scored on all four of the thresholds the Green Book prints (report p. 78): "
-        "$450,000 joint and surviving spouses, $425,000 head of household, $400,000 "
-        "unmarried, $225,000 married filing separately. This is the one row in the "
-        "battery whose base GREW under the filing-status split - the separate-return "
-        "floor is $175,000 BELOW the unmarried one, so those returns had been "
-        "under-counted, not over-counted - and the row moved 12.0% to 9.2%.",
-        "The thresholds are on taxable income and SOI's classes are on AGI. The "
-        "thresholds are C-CPI-U indexed after 2024 by the proposal's own text and "
-        "the model's do not move; the base now does, so the two no longer push the "
-        "same way. This is a registered regression of the base-growth lane: the row "
-        "was 9.2% UNDER and is now 18.0% OVER, because it had been under-predicting "
-        "by less than a decade of nominal growth is worth "
-        "(planning/lanes/HSB_h2_base_growth.md section 3.2).",
+        "Treasury scored a rate level, 39.6 percent on taxable income above "
+        "$450,000 joint, $425,000 head of household, $400,000 single and "
+        "$225,000 separate, on the law of early 2024. Under that law the 39.6 "
+        "percent bracket came back by itself in 2026, so from then on the "
+        "proposal reaches only the income between its own floors and that "
+        "bracket. The row is priced that way: 2.6 points in the top bracket in "
+        "2025 and none there afterwards, and 4.6 to 7.6 points in the brackets "
+        "below it (planning/lanes/REVIEW_income_class_split.md section 4).",
+        "It raises $150.6B against Treasury's $245.9B. Treasury's yearly figures "
+        "(Budget FY2025, Table S-6) show where the gap is. In FY2025-2026 "
+        "Treasury books $106.6B, because the proposal reached back to the start "
+        "of tax year 2024, and the row books $50.2B, because it reads one tax "
+        "year per fiscal year and none of 2024. In FY2027-2034 Treasury books "
+        "$139.3B and the row $100.4B. Before any taxpayer response the row is at "
+        "$137.1B there, so that part of the gap is the size of the response.",
+        "Until December 2026 the row read 1.3% from its target. A base that was "
+        "too small above $400,000 was offsetting a rate change applied in all "
+        "ten years.",
     ],
     # -- The base-growth lane's four registered regressions on rule-of-thumb
     # targets. Each of these rows under-predicted by LESS than a decade of the
@@ -1458,9 +1464,12 @@ def build_scorer_for_vintage(
 
 def create_policy_from_score(
     score: CBOScore, *, ordinary_income_base: bool | None = None
-) -> Policy | None:
+) -> Policy | PolicyPackage | None:
     """
     Build the policy object a known official score describes.
+
+    One shape returns a :class:`PolicyPackage` instead of a single policy, so
+    callers score the answer with :func:`score_built_policy`.
 
     Dispatch is on the record's *shape* (:func:`validation_shape`), not on a
     single hard-coded ``policy_type``:
@@ -1474,6 +1483,13 @@ def create_policy_from_score(
         is split the same four ways, so each return faces its own floor rather
         than the single filer's; statuses the source does not name fall back to
         ``income_threshold`` under :data:`FILING_STATUS_THRESHOLD_RULE`.
+    ``rate_level``
+        For a source that sets a rate *level* ("to 39.6 percent"): a package of
+        one-year :class:`TaxPolicy` changes, one set per tax year, that add up
+        to the gap between that level and the statutory rates of the baseline
+        law the record names (:mod:`fiscal_model.validation.source_law`,
+        ``preregistered.RATE_LEVEL_SHAPE_RULE``). The base, the ordinary-income
+        share and the response are the same ones ``ordinary_rate`` uses.
     ``capital_gains``
         :class:`CapitalGainsPolicy` with the **module-default** elasticity set
         (Dowd, McClelland & Muthitacharoen 2015, persistent 0.72 / transitory
@@ -1534,7 +1550,22 @@ def create_policy_from_score(
     if shape is None:
         return None
 
-    start_year = score.effective_start_year or _resolve_window_start(score)
+    window_start = _resolve_window_start(score)
+    start_year = score.effective_start_year or window_start
+
+    if shape == "rate_level":
+        from .source_law import build_rate_level_package
+
+        return build_rate_level_package(
+            score,
+            first_fiscal_year=start_year,
+            fiscal_years=window_start + 10 - start_year,
+            ordinary_income_base=(
+                not score.agi_inclusive_base
+                if ordinary_income_base is None
+                else ordinary_income_base
+            ),
+        )
 
     if shape == "ordinary_rate":
         if ordinary_income_base is None:
@@ -1792,7 +1823,19 @@ def create_capital_gains_policy_from_score(
 create_capital_gains_example_from_score = create_capital_gains_policy_from_score
 
 
-def _model_parameters_for(policy: Policy) -> dict:
+def score_built_policy(
+    scorer: FiscalPolicyScorer,
+    built: Policy | PolicyPackage,
+    *,
+    dynamic: bool = False,
+) -> ScoringResult:
+    """Score whatever :func:`create_policy_from_score` returned."""
+    if isinstance(built, PolicyPackage):
+        return scorer.score_package(built, dynamic=dynamic)
+    return scorer.score_policy(built, dynamic=dynamic)
+
+
+def _model_parameters_for(policy: Policy | PolicyPackage) -> dict:
     """Record the parameters that actually drove a shape's score.
 
     Each shape reports its own drivers. In particular ``CorporateTaxPolicy``
@@ -1803,6 +1846,21 @@ def _model_parameters_for(policy: Policy) -> dict:
     look auditable while describing nothing that moved the number.
     """
     from ..corporate import CorporateTaxPolicy
+
+    if isinstance(policy, PolicyPackage):
+        # A rate level is a list of one-year changes, and no one of them
+        # describes the score.
+        return {
+            "one_year_changes": [
+                {
+                    "fiscal_year": leg.start_year,
+                    "rate_change": leg.rate_change,
+                    "threshold_by_filing_status": leg.resolved_filing_status_thresholds(),
+                }
+                for leg in policy.policies
+                if isinstance(leg, TaxPolicy)
+            ]
+        }
 
     if isinstance(policy, SpendingPolicy):
         return {
@@ -1872,7 +1930,7 @@ def validate_policy(
         )
 
     try:
-        result = scorer.score_policy(policy, dynamic=dynamic)
+        result = score_built_policy(scorer, policy, dynamic=dynamic)
     except Exception as exc:
         return ValidationResult(
             policy_id=score.policy_id,

@@ -3,6 +3,17 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-22 — An income class is divided by dollars as well as by filers
+
+Record: [`planning/lanes/REVIEW_income_class_split.md`](../planning/lanes/REVIEW_income_class_split.md). Errata `ERR-2026-006` and `ERR-2026-007`.
+
+- **The error.** IRS Table 1.1 prints one row for everyone between $200,000 and $500,000. The part of that class above $400,000 was given a third of its returns and a third of its income, so those filers were scored at about $288,000, below the threshold they were selected for. A 2.6-point rise above $400,000 therefore raised less than the same rise above $500,000.
+- **The fix.** `fiscal_model/data/class_density.py` fits a bounded Pareto curve to each class's own filers and dollars and reads both shares off it. There is no new constant, and thresholds that are IRS class boundaries do not move.
+- **Presets:** 39.6% top rate −$231.4B → **−$418.1B**, Medicare surcharge −$336.4B → **−$505.6B**, 45% top rate −$881.9B → **−$979.7B**. Tailor and Ask move the same way for any threshold inside a class. The behavioral offset at $400,000 falls from 35% to 24% of the static score, because it was computed from the same undercounted incomes.
+- **Treasury's 39.6% proposal is priced on the law Treasury scored it against** (`biden_high_income_tax.v3`). Under that law the 39.6% rate came back by itself in 2026, so the old row charged 2.6 points on top-bracket income in nine years when the proposal changed nothing there. The row goes from 1.3% to **38.8%** under: the 1.3% was two errors cancelling.
+- **Option checks:** 44 rows, mean 10.5% → **11.5%**, within 25% 41 → **40**. Ordinary rate changes 9.0% → **12.6%**, and the owner raised that class's CI ceiling from 12 to **16**. The other ten rows of the class went from 9.8% to 10.0%.
+- **Wording:** six pages said a typed threshold was fixed in dollars. It is read in the dollars of the latest IRS year and rises with incomes. No score changed for this.
+
 ## 2026-09-29 — The API and Ask report the app's dynamic view (`4726e68`)
 
 The owner chose to route rather than wait for the `EconomicModel` lane. Record: `planning/ROUTE_TO_9.md`, "Status, 2026-09-29".

@@ -21,22 +21,32 @@ def ranges():
         logging.disable(logging.NOTSET)
 
 
-def test_the_base_above_the_35_percent_floor_is_short_and_the_rest_is_not(ranges):
+def test_the_base_matches_cbos_bracket_income_once_a_class_is_split_by_dollars(ranges):
+    """BT3 found -29.8%, +10.3% and +2.6% and recorded no cause.
+
+    The cause was ``IRSSOIData._shares_above_threshold``, which gave filers
+    above a threshold their whole class's average income
+    (planning/lanes/REVIEW_income_class_split.md).
+    """
     gaps = {label: round(r["static_gap_percent"], 1) for label, r in ranges.items()}
-    assert gaps == {"top two brackets (6-7)": -29.8, "next two (4-5)": 10.3, "remaining three (1-3)": 2.6}
+    assert gaps == {"top two brackets (6-7)": -8.1, "next two (4-5)": -0.6, "remaining three (1-3)": -0.7}
 
 
-def test_the_shortfall_is_a_level_and_not_a_growth_rate(ranges):
+def test_what_is_left_at_the_top_is_a_level_and_not_a_growth_rate(ranges):
     by_year = ranges["top two brackets (6-7)"]["by_year"]
     ratios = [row["model_over_cbo"] for row in by_year]
-    assert 0.68 < min(ratios) and max(ratios) < 0.73
+    assert 0.89 < min(ratios) and max(ratios) < 0.935
 
 
-def test_the_archived_gaps_are_nets_of_base_and_response(ranges):
+def test_the_current_gap_at_the_top_is_the_response(ranges):
+    """JCT keeps 62.4% of CBO's static base and the calculator keeps 76.0% of its own.
+
+    With the base short by 30% the two nearly cancelled into BT3's 16.7% low.
+    """
     top = ranges["top two brackets (6-7)"]
-    assert round(top["total_gap_percent"], 1) == -16.7
+    assert round(top["total_gap_percent"], 1) == 11.9
     assert round(top["published_over_cbo_static"], 3) == 0.624
-    assert round(1.0 - top["model_offset_share"], 3) == 0.741
+    assert round(1.0 - top["model_offset_share"], 3) == 0.760
 
 
 def test_the_gains_and_dividends_base_matches_and_the_response_does_not():

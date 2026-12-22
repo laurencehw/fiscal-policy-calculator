@@ -134,7 +134,7 @@
       "holdout_status": "not_applicable_generic",
       "limitations": [
         "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
-        "The model sets thresholds on taxable income and applies them to IRS income classes, which use adjusted gross income. Those dollar thresholds stay fixed while incomes grow over the decade.",
+        "The model sets thresholds on taxable income and applies them to IRS income classes, which use adjusted gross income. It reads the threshold in 2023 dollars and lets it rise with incomes, so the change reaches about the same share of people every year. A threshold fixed in dollars would reach more people each year, and the estimate would be larger.",
         "People's response to the rate change is a single elasticity of taxable income (0.25), weighted by how far up the income distribution the change reaches. The model leaves out income shifting between individual and corporate taxes, as well as responses that take several years to appear."
       ],
       "caption": "No error band: the 11 pre-registered ordinary rate change rows are all rate increases; no row tests a rate cut, so the class's error does not carry over to this one. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction.",
@@ -281,7 +281,7 @@
       "holdout_status": "not_applicable_generic",
       "limitations": [
         "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
-        "The model sets thresholds on taxable income and applies them to IRS income classes, which use adjusted gross income. Those dollar thresholds stay fixed while incomes grow over the decade.",
+        "The model sets thresholds on taxable income and applies them to IRS income classes, which use adjusted gross income. It reads the threshold in 2023 dollars and lets it rise with incomes, so the change reaches about the same share of people every year. A threshold fixed in dollars would reach more people each year, and the estimate would be larger.",
         "People's response to the rate change is a single elasticity of taxable income (0.25), weighted by how far up the income distribution the change reaches. The model leaves out income shifting between individual and corporate taxes, as well as responses that take several years to appear."
       ],
       "caption": "No error band: the 11 pre-registered ordinary rate change rows are all rate increases; no row tests a rate cut, so the class's error does not carry over to this one. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction.",

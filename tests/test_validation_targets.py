@@ -158,6 +158,12 @@ def _score(**kwargs) -> CBOScore:
     [
         ({"policy_type": "income_tax", "rate_change": 0.02}, "ordinary_rate"),
         ({"policy_type": "income_tax", "rate_change": None}, None),
+        # A level is priced as a level even where the record also states the
+        # points it adds in the top bracket.
+        (
+            {"policy_type": "income_tax", "rate_change": 0.026, "raises_rate_to": 0.396},
+            "rate_level",
+        ),
         ({"policy_type": "capital_gains_tax", "rate_change": 0.05}, "capital_gains"),
         ({"policy_type": "corporate_tax", "rate_change": 0.07}, "corporate_rate"),
         ({"policy_type": "spending", "annual_amount_billions": 25.0}, "spending"),

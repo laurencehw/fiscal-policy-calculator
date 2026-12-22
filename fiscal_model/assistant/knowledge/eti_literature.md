@@ -89,19 +89,26 @@ final = static × (1 − ETI × w)
   `a = 1`.
 
 So the weight is small for a rate change on every bracket (w ≈ 0.35)
-and large at the top (w ≈ 1.2-1.4 above $400K). Before this, every
+and larger at the top (w ≈ 0.9-1.0 from $200K up). Before this, every
 rate change used a flat w = 0.5. Capital gains, corporate, payroll,
 credits and the specialized modules keep their own responses.
 
 For a +2.6pp marginal-rate increase above \$400K (one floor for every
 filing status, FY2026-2035):
-- Static effect: about **-\$354B** over 10 years.
-- Weight w = 1.385, so the offset is about 35% of the static effect.
-- Final: about **-\$231B**.
+- Static effect: about **-\$550B** over 10 years.
+- Weight w = 0.962, so the offset is about 24% of the static effect.
+- Final: about **-\$418B**.
 
-With the Green Book's own per-status floors (\$400K single, \$450K
-joint) the weight is 1.232 and the model scores **-\$242.7B** against
-Treasury's **-\$245.9B** (FY2025-2034).
+These figures were corrected in December 2026. Before that the app
+undercounted incomes above \$400K and scored this change at -\$231B.
+
+Treasury's **-\$245.9B** for the FY2025 Green Book version
+(FY2025-2034) is not a score of the same change. Treasury measured it
+against early-2024 law, under which the top rate returned to 39.6% in
+2026 by itself. From then on the proposal only reached income between
+its own floors (\$400K single, \$450K joint) and the scheduled top
+bracket. Asked that question, the model gives **-\$150.6B**, 39% below
+Treasury.
 
 ## Why ETI uncertainty matters for policy
 

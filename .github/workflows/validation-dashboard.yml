@@ -442,10 +442,26 @@ jobs:
       #   ordinary_rate_change  ceil(9.0 x 1.25) = 12, lowered 19 -> 12.
       #   agi_inclusive_surtax  ceil(5.5 x 1.25) = 7, lowered 9 -> 7.
       # The other six classes did not move.
+      #
+      # RAISED, 12 -> 16, by the owner's decision of 2026-12-22, and this is the
+      # reason the rule above asks for. Lane REVIEW_income_class_split corrected
+      # the income above a threshold that falls inside an IRS income class, and
+      # moved ordinary_rate_change 9.0% -> 12.6% (mass 99.2 -> 138.7) on the same
+      # 11 rows. One row is the whole of that: biden_high_income_tax went 1.3%
+      # -> 38.8%. Its old near-match compared 2.6 points for ten years with a
+      # Treasury proposal scored against a law under which the rate was already
+      # due to return to 39.6% in 2026, so .v3 re-entered it under that law
+      # before the first run, and the miss is reported and explained. The other
+      # ten rows went 9.8% -> 10.0%.
+      #   ordinary_rate_change  ceil(12.6 x 1.25) = 16, raised 12 -> 16.
+      # Not raised further than the rule gives. The lane had pre-registered that
+      # it would not close this by moving the gate, the rule or the row, and put
+      # the choice to the owner instead. agi_inclusive_surtax moved 5.5% -> 6.5%
+      # and still passes at 7, tighter than ceil(6.5 x 1.25) = 9.
       - name: Cold-holdout per-class floor (out-of-sample tier)
         run: |
           python scripts/cold_holdout.py --max-class-mean-error \
-            agi_inclusive_surtax=7 ordinary_rate_change=12 \
+            agi_inclusive_surtax=7 ordinary_rate_change=16 \
             capital_gains=18 corporate=11 \
             enacted_law_spending=10 discretionary_spending=6 \
             payroll=24 tax_expenditure=9

@@ -583,7 +583,7 @@
       "id": "top-rate-39-6",
       "name": "Top Rate to 39.6% (Biden FY2025)",
       "display_name": "Top Rate to 39.6% (Biden FY2025)",
-      "description": "+2.6pp on income above \\$400K, restoring the pre-TCJA 39.6% top rate. Treasury FY2025 Green Book estimate: raises ~\\$246B over 10 years.",
+      "description": "+2.6pp on income above \\$400K, restoring the pre-TCJA 39.6% top rate. Treasury's FY2025 Green Book put the proposal at ~\\$246B over 2025-2034, measured against a law that already returned the top rate to 39.6% in 2026. The July 2025 law made 37% permanent, so the same change raises more today.",
       "cbo_score": -245.9,
       "cbo_source": "Treasury",
       "cbo_date": "March 2024",
@@ -591,7 +591,7 @@
       "status": {
         "status": "proposed",
         "label": "Proposed — not enacted",
-        "note": "FY2025 Treasury Green Book proposal (Biden administration); not enacted.",
+        "note": "FY2025 Treasury Green Book proposal (Biden administration); not enacted. The July 2025 law (P.L. 119-21) made the 37% top rate permanent instead.",
         "pre_2025_law": false,
         "as_of": "2026-11-17",
         "current_law": null
@@ -652,7 +652,7 @@
       "id": "top-rate-45",
       "name": "Top Rate to 45%",
       "display_name": "Top Rate to 45%",
-      "description": "Raise the top marginal rate from 37% to 45% on income above the 37% bracket floor (\\$609,350 single, 2025). It sits at the upper end of progressive proposals. No official score exists for it, so the figure shown is this calculator's own estimate.",
+      "description": "Raise the top marginal rate from 37% to 45% on income above the 37% bracket floor (\\$609,350 for single filers in 2024). It sits at the upper end of progressive proposals. No official score exists for it, so the figure shown is this calculator's own estimate.",
       "cbo_score": null,
       "cbo_source": null,
       "cbo_date": null,

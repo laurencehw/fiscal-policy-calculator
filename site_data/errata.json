@@ -2,6 +2,59 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-007",
+      "date_logged": "2026-12-22",
+      "severity": "methodological",
+      "affected_surfaces": [
+        "/explore"
+      ],
+      "affected_presets": [
+        "middle-class-rate-cut-2pp",
+        "medicare-surcharge-2pp",
+        "millionaire-surtax-5pp",
+        "top-rate-39-6",
+        "top-rate-45",
+        "ultra-millionaire-surtax-3pp"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Six proposal pages said the model holds the income threshold fixed in dollars for all ten years. It does not. It reads the threshold in 2023 dollars and raises it as incomes grow, so $400,000 acts like about $476,000 in 2026. The 39.6% page also said it used Treasury's four thresholds by filing status, when it uses one. I corrected the wording and no score changed. Holding the threshold fixed would raise the 39.6% estimate by about a fifth.",
+      "reported_by": "self-audit",
+      "reference": "fiscal_model/validation/public_limitations.py",
+      "support": {
+        "path": "fiscal_model/validation/public_limitations.py",
+        "quote": "It reads the threshold in 2023 dollars and lets it rise with incomes."
+      }
+    },
+    {
+      "id": "ERR-2026-006",
+      "date_logged": "2026-12-22",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/build",
+        "/budget",
+        "/tailor",
+        "/ask",
+        "/classroom",
+        "/audit"
+      ],
+      "affected_presets": [
+        "medicare-surcharge-2pp",
+        "top-rate-39-6",
+        "top-rate-45"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Income-tax rate changes scored too low when their threshold fell inside an IRS income group. The IRS reports everyone between $200,000 and $500,000 together, and I gave the people above $400,000 the whole group's average income, about $288,000. So a rate rise above $400,000 raised less than the same rise above $500,000. Corrected, over FY2026-2035: top rate to 39.6%, -$231.4B to -$418.1B; Medicare surcharge, -$336.4B to -$505.6B; top rate to 45%, -$881.9B to -$979.7B. Custom rates on Tailor, answers on Ask and three classroom exercises had the same error. My check against Treasury's score of the 39.6% proposal had read 1.3% off because two errors cancelled. It now reads 38.8% off.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_income_class_split.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_income_class_split.md",
+        "quote": "So the filers kept above $400,000 in the $200,000 to $500,000 class"
+      }
+    },
+    {
       "id": "ERR-2026-005",
       "date_logged": "2026-12-12",
       "severity": "substantive",

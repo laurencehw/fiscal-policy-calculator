@@ -194,6 +194,38 @@ def test_iija_window_change_is_a_third_row_with_the_same_target():
     assert score.effective_start_year == 2022
 
 
+def test_the_rate_level_shape_is_a_new_row_with_the_same_target():
+    """Treasury's top-rate proposal was priced on the wrong law until December
+    2026. Correcting that is a change of shape input, so it is held to the rule
+    the two window changes were: a new row, the old one kept, and the published
+    figure untouched on both."""
+    rows = {c.case_id: c for c in PREREGISTERED_CASES}
+    v2 = rows["biden_high_income_tax.v2"]
+    v3 = rows["biden_high_income_tax.v3"]
+
+    assert v2.superseded_by == "biden_high_income_tax.v3"
+    assert not v2.is_live and v3.is_live
+    assert v2.official_10yr_billions == v3.official_10yr_billions == -245.9
+    assert v2.source_url == v3.source_url
+    assert v2.source_date == v3.source_date
+    assert v2.source_baseline_vintage == v3.source_baseline_vintage
+    # The entry commit must precede the first scoring run.
+    assert v3.entered_commit != v3.first_scoring_run_commit
+
+
+def test_every_rate_level_row_quotes_the_rule_that_prices_it():
+    """The law, the year and the brackets come from one rule, so no record may
+    set a level without a live manifest row that states it."""
+    from fiscal_model.validation.preregistered import RATE_LEVEL_SHAPE_RULE
+
+    levels = {pid for pid, s in KNOWN_SCORES.items() if s.raises_rate_to is not None}
+    assert levels == {"biden_high_income_tax"}
+    live = {case.policy_id: case for case in PREREGISTERED_CASES if case.is_live}
+    for policy_id in levels:
+        assert RATE_LEVEL_SHAPE_RULE in live[policy_id].note
+        assert KNOWN_SCORES[policy_id].scoring_vintage
+
+
 def test_fy2022_window_change_is_a_new_row_with_the_same_target():
     """The FY2022 Green Book window replaced a *shape input*, not a target —
     the same move IIJA's .v2 made, and held to the same rule: a new row, the
@@ -431,7 +463,7 @@ def test_duplicate_live_rows_are_rejected(monkeypatch):
         for c in PREREGISTERED_CASES
         if c.policy_id == "biden_high_income_tax" and c.is_live
     )
-    duplicate = replace(original, case_id="biden_high_income_tax.v3")
+    duplicate = replace(original, case_id=f"{original.case_id}-duplicate")
     monkeypatch.setattr(
         prereg, "PREREGISTERED_CASES", (*PREREGISTERED_CASES, duplicate)
     )

@@ -1,5 +1,6 @@
 // The same policy through every pilot scoring backend. Exploratory tier: shown for robustness, not as a validated range.
 import { money } from "@/lib/format";
+import { HEADLINE_MODEL, pilotComparison } from "@/lib/pilot";
 import type { ModelsView } from "@/lib/types";
 
 /**
@@ -23,7 +24,8 @@ export function ScoringModels({
   view: ModelsView;
   collapseWhenUncovered?: boolean;
 }) {
-  const uncovered = !view.results.some((r) => r.model !== "CBO-Style");
+  const uncovered = !view.results.some((r) => r.model !== HEADLINE_MODEL);
+  const comparison = pilotComparison(view.results);
   const body = (
     <>
       <div className="tablewrap">
@@ -64,8 +66,8 @@ export function ScoringModels({
       <p className="note">
         The CBO-style model produces the headline above. The static microsimulation is a pilot. It scores one year on
         household survey data with no behavioral response and multiplies that result across the window. It is not the
-        Tax Policy Center&apos;s model, and it runs larger than the headline on tax rises. Where the two disagree, the
-        gap gives a sense of how much the answer depends on method, though it is not an official range.
+        Tax Policy Center&apos;s model.{comparison ? ` ${comparison}` : ""} Where the two disagree, the gap gives a
+        sense of how much the answer depends on method, though it is not an official range.
       </p>
     </>
   );

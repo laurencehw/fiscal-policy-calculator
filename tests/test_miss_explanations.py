@@ -81,10 +81,13 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 
 #: Entries the owner has not approved. Only the owner moves a row out of this
 #: set, so a change here needs his word, not a reviewer's.
-#: The owner approved the last drafts on 2026-12-21 ("Approve"), so no entry is
-#: still a draft. A new qualifying row arrives as a draft and must be added here
-#: until the owner approves it.
-STILL_DRAFT: frozenset[str] = frozenset()
+#: The owner approved the last drafts on 2026-12-21 ("Approve"). A new
+#: qualifying row arrives as a draft and must be added here until the owner
+#: approves it. These two passed 15% on 2026-12-22, when the income-class fix
+#: landed (planning/lanes/REVIEW_income_class_split.md).
+STILL_DRAFT: frozenset[str] = frozenset(
+    {"biden_high_income_tax", "cbo2021_opt1_top4_brackets_1pp"}
+)
 
 #: Everything else was approved on 2026-12-07. These are lane BL1's four rows
 #: and lane BL2's two.
@@ -595,6 +598,9 @@ def test_baseline_law_and_vintage_are_separate_kinds() -> None:
         if entry["status"] == "approved"
         for cause in entry["causes"]
     ]
-    assert codes.count("baseline_vintage") == 10
+    # Ten until 2026-12-22, when the income-class fix closed the gap on
+    # cbo2019_opt1_top2_brackets_1pp and its approved note was taken out. A draft
+    # with this code (cbo2021_opt1_top4_brackets_1pp) counts once it is approved.
+    assert codes.count("baseline_vintage") == 9
     assert codes.count("baseline_law") == 5
     assert codes.count("window_shift") == 6
