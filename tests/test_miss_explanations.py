@@ -598,6 +598,9 @@ def test_baseline_law_and_vintage_are_separate_kinds() -> None:
         if entry["status"] == "approved"
         for cause in entry["causes"]
     ]
-    assert codes.count("baseline_vintage") == 10
+    # Ten until 2026-12-22, when the income-class fix closed the gap on
+    # cbo2019_opt1_top2_brackets_1pp and its approved note was taken out. A draft
+    # with this code (cbo2021_opt1_top4_brackets_1pp) counts once it is approved.
+    assert codes.count("baseline_vintage") == 9
     assert codes.count("baseline_law") == 5
     assert codes.count("window_shift") == 6
