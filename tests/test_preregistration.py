@@ -431,7 +431,7 @@ def test_duplicate_live_rows_are_rejected(monkeypatch):
         for c in PREREGISTERED_CASES
         if c.policy_id == "biden_high_income_tax" and c.is_live
     )
-    duplicate = replace(original, case_id="biden_high_income_tax.v3")
+    duplicate = replace(original, case_id=f"{original.case_id}-duplicate")
     monkeypatch.setattr(
         prereg, "PREREGISTERED_CASES", (*PREREGISTERED_CASES, duplicate)
     )

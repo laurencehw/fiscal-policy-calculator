@@ -242,6 +242,38 @@ IIJA_WINDOW_ENTERED_DATE = "2026-09-11"
 #: ``scoring_window_first_year=2022`` onto the ``KNOWN_SCORES`` record).
 IIJA_WINDOW_FIRST_SCORED_COMMIT = "2cde296698702e0361b13661d152a150aa922c19"
 
+#: Commit that entered the law-matched Treasury top-rate row
+#: (``biden_high_income_tax.v3``) into this manifest. The same two-commit
+#: protocol as the two window rows above, and the same *kind* of change: the
+#: shape input moves and the published target does not. The row is added here
+#: and first scored in :data:`RATE_LEVEL_FIRST_SCORED_COMMIT`, a *later*
+#: commit. Zeros mean "not stamped yet".
+RATE_LEVEL_ENTERED_COMMIT = "0000000000000000000000000000000000000000"
+RATE_LEVEL_ENTERED_DATE = "2026-12-22"
+
+#: Commit in which the law-matched shape was first scored (the commit that
+#: writes ``raises_rate_to`` onto the ``KNOWN_SCORES`` record).
+RATE_LEVEL_FIRST_SCORED_COMMIT = "0000000000000000000000000000000000000000"
+
+#: The rule that prices a source which sets a rate *level*, fixed before the
+#: model was allowed to read it. Written here rather than only in the record's
+#: notes because a per-case choice of law, year or bracket would be a knob.
+#: ``planning/lanes/REVIEW_income_class_split.md`` section 4 has the reasons,
+#: the two timing choices that were considered and not taken, and the hand
+#: estimate made before any run.
+RATE_LEVEL_SHAPE_RULE = (
+    "A record whose source sets a rate LEVEL is scored as the difference "
+    "between that level and the statutory rate its own baseline law charges, "
+    "bracket by bracket and tax year by tax year, on ordinary taxable income "
+    "above the source's own amount for each filing status, and never less than "
+    "zero. The law is CBO's statutory schedule (publication 53724) in the "
+    "edition published nearest before the source, and the row is scored on "
+    "that edition's baseline. Amounts are indexed the way the source says. The "
+    "fiscal year scored reads the tax year of the same number, as every row "
+    "that reads the schedule already does. No rate, amount, index, edition or "
+    "year is chosen against an error, and no target moves."
+)
+
 #: Commit that entered lane R2's provenance decisions — the five Tier 1 rows
 #: whose targets carried no source URL (``planning/ROUTE_TO_8_5.md`` §1 R2,
 #: ``planning/lanes/R2_tier1_secondhand_targets.md``). One target moves onto a
@@ -573,6 +605,7 @@ PREREGISTERED_CASES: tuple[PreregisteredCase, ...] = (
         entered_commit=WAVE4_PROVENANCE_ENTERED_COMMIT,
         entered_date=WAVE4_PROVENANCE_ENTERED_DATE,
         first_scoring_run_commit=WAVE4_PROVENANCE_FIRST_SCORED_COMMIT,
+        superseded_by="biden_high_income_tax.v3",
         note=(
             "Treasury, General Explanations of the Administration's FY2025 Revenue "
             "Proposals, Table of Revenue Estimates, row 'Increase the top marginal "
@@ -589,6 +622,43 @@ PREREGISTERED_CASES: tuple[PreregisteredCase, ...] = (
             "error (-252.0 -> -245.9 against an unchanged model), and that is a "
             "consequence of the correction rather than a reason for it: the same "
             "transcription pass moved seven Tier 2 targets *away* from their models."
+        ),
+    ),
+    # ---- The same target, asked under the law it was written for ----------
+    PreregisteredCase(
+        case_id="biden_high_income_tax.v3",
+        policy_id="biden_high_income_tax",
+        official_10yr_billions=-245.9,
+        source_name="U.S. Treasury",
+        source_url=(
+            "https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf"
+        ),
+        source_date="2024-03",
+        source_baseline_vintage="Administration FY2025 Budget baseline (Green Book FY2025)",
+        entered_commit=RATE_LEVEL_ENTERED_COMMIT,
+        entered_date=RATE_LEVEL_ENTERED_DATE,
+        first_scoring_run_commit=RATE_LEVEL_FIRST_SCORED_COMMIT,
+        note=(
+            "**The target does not change.** This row replaces v2's *shape "
+            "input*. Treasury's $245,924 million, the document, the page and the "
+            "window are all v2's. v2 scored 2.6 points on all ordinary income "
+            "above the source's amounts in every year from FY2025 to FY2034, and "
+            "its note said that matched the proposal exactly. It does not. The "
+            "proposal sets a level, 39.6 percent, and the law it was scored "
+            "against changed inside the window: the 2017 rates ended after 2025 "
+            "and a 39.6 percent bracket returned by itself. So the proposal is "
+            "worth 2.6 points in the top bracket, 4.6 in the 35 percent bracket "
+            "and 7.6 where joint and separate filers are still in the 32 percent "
+            "bracket in 2024 and 2025. From 2026 it is worth nothing in the top "
+            "bracket and 4.6 to 6.6 points in the band between its own floor "
+            "and that bracket. v2 read -$242.7 billion, 1.3% from the target, "
+            "because a base that was too small above $400,000 offset a rate "
+            "change that lasted too long. Correcting the base alone takes v2's "
+            "shape to -$385.1 billion. Entered before the new shape was run in "
+            "any form, with a hand estimate of -$185 billion (band -$150 billion "
+            "to -$225 billion), which is a regression and is registered as one in "
+            "planning/lanes/REVIEW_income_class_split.md. "
+            + RATE_LEVEL_SHAPE_RULE
         ),
     ),
     # ---- Phase A promotions: capital gains (previously stranded) ----------
@@ -2024,6 +2094,8 @@ def summarize_preregistration() -> dict[str, Any]:
         "fy2022_window_first_scored_commit": FY2022_WINDOW_FIRST_SCORED_COMMIT,
         "iija_window_entered_commit": IIJA_WINDOW_ENTERED_COMMIT,
         "iija_window_first_scored_commit": IIJA_WINDOW_FIRST_SCORED_COMMIT,
+        "rate_level_entered_commit": RATE_LEVEL_ENTERED_COMMIT,
+        "rate_level_first_scored_commit": RATE_LEVEL_FIRST_SCORED_COMMIT,
         "rows": [
             {
                 "case_id": case.case_id,
@@ -2062,6 +2134,9 @@ __all__ = [
     "PHASE_D_SPENDING_LEVEL_RULE",
     "PHASE_E_PROVENANCE_COMMIT",
     "PREREGISTERED_CASES",
+    "RATE_LEVEL_ENTERED_COMMIT",
+    "RATE_LEVEL_FIRST_SCORED_COMMIT",
+    "RATE_LEVEL_SHAPE_RULE",
     "PreregisteredCase",
     "assert_preregistered",
     "get_case",
