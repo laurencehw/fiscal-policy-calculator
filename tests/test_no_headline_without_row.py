@@ -93,7 +93,7 @@ def test_no_badge_without_an_official_score():
     )
 
 
-def test_the_two_sets_are_the_same_46_presets():
+def test_the_two_sets_are_the_same_48_presets():
     """Pinned as a count as well as a set, so a preset added without either half
     is a failure rather than a silent shrink on both sides.
 
@@ -106,10 +106,11 @@ def test_the_two_sets_are_the_same_46_presets():
     presets did not go anywhere, only the claims about them did. Bet 3 took
     the catalog to 53 with a preset that has no published score. Lane BL1
     added the four temporary deductions, each with a CBO figure and a row.
+    Lane BL2 added four Social Security options, two with a CBO figure and a row.
     """
-    assert len(_presets_with_an_official_score()) == 46
-    assert len(PRESET_ID_TO_SCORECARD_ID) == 46
-    assert len(_catalog_ids()) == 57
+    assert len(_presets_with_an_official_score()) == 48
+    assert len(PRESET_ID_TO_SCORECARD_ID) == 48
+    assert len(_catalog_ids()) == 61
 
 
 def test_every_badge_names_its_tier():
@@ -123,7 +124,7 @@ def test_every_badge_names_its_tier():
 
 
 def test_the_tier_composition_is_what_the_lane_registered():
-    """14 fitted / 31 unfitted reconstructions / 1 out-of-sample. If this moves,
+    """14 fitted / 33 unfitted reconstructions / 1 out-of-sample. If this moves,
     a benchmark changed tier and the docs quoting it are stale.
 
     H6 registered 20 / 21 / 3; H9's provenance pass then moved five fitted
@@ -147,13 +148,14 @@ def test_the_tier_composition_is_what_the_lane_registered():
     / ``biden_corporate_28``, on the same H7 rule: ``$1,900B`` is fitted so
     *reported* hits the target, and the scorecard / app score *derived*.
 
-    Lane BL1 added the four temporary deductions as reconstructions.
+    Lane BL1 added the four temporary deductions as reconstructions,
+    and lane BL2 two Social Security options.
     """
     counts: dict[str, int] = {}
     for preset_id in PRESET_ID_TO_SCORECARD_ID:
         tier = get_validation_badge(preset_id)["tier"]
         counts[tier] = counts.get(tier, 0) + 1
-    assert counts == {"fitted": 14, "reconstruction": 31, "out_of_sample": 1}
+    assert counts == {"fitted": 14, "reconstruction": 33, "out_of_sample": 1}
 
 
 def test_the_three_tiers_are_never_collapsed_into_one_claim():
@@ -210,6 +212,10 @@ def test_the_no_row_set_is_the_ten_the_lanes_enumerated():
         # Bet 3: keeping the $40K SALT cap after 2029. No published score is
         # on file, and its label carries the policy's cap, not a score.
         "salt-cap-40k-permanent",
+        # Lane BL2: OCACT prices both in percent of payroll and no scorekeeper
+        # prints a ten-year dollar figure for either.
+        "ss-payroll-rate-13-4",
+        "ss-retirement-age-68",
     }
 
 

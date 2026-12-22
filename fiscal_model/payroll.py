@@ -510,6 +510,11 @@ class PayrollTaxPolicy(TaxPolicy):
     #: ``threshold_schedule_vintage`` does, so a preset reads the cap path of
     #: the baseline the app scores against.
     cap_schedule_vintage: str | None = None
+    #: OCACT provision whose income-rate path prices this policy (lane BL2,
+    #: ``fiscal_model/social_security/options.py``), and how many years sooner
+    #: than OCACT it starts.
+    ocact_provision: str | None = None
+    ocact_years_early: int = 0
 
     # Behavioral parameters
     labor_supply_elasticity: float = 0.1  # Labor supply response
@@ -551,10 +556,11 @@ class PayrollTaxPolicy(TaxPolicy):
         The scoring engine asks this before deciding whether to pass a year and
         whether to apply its own growth rate: the covered-earnings path already
         carries CBO's wage growth, so growing it again would double-count.
-        Two branches have one: a new flat tax on covered earnings, and since
-        lane B3 a pure donut (:meth:`uses_donut_path`).
+        Three branches have one: a new flat tax on covered earnings, since
+        lane B3 a pure donut (:meth:`uses_donut_path`), and since lane BL2 a
+        policy priced on an OCACT provision's path.
         """
-        return (
+        return self.ocact_provision is not None or (
             self.new_payroll_tax_rate != 0.0
             and self.annual_revenue_change_billions is None
         ) or self.uses_donut_path()
@@ -569,6 +575,7 @@ class PayrollTaxPolicy(TaxPolicy):
         """
         return (
             self.ss_donut_hole_start is not None
+            and self.ocact_provision is None
             and self.annual_revenue_change_billions is None
             and self.new_payroll_tax_rate == 0.0
             and not self.ss_eliminate_cap
@@ -605,6 +612,16 @@ class PayrollTaxPolicy(TaxPolicy):
         """
         if self.annual_revenue_change_billions is not None:
             return self.annual_revenue_change_billions
+
+        if self.ocact_provision is not None:
+            from .social_security.options import fiscal_year_change
+
+            income, cost = fiscal_year_change(
+                self.ocact_provision,
+                year if year is not None else self.start_year + self.duration_years - 1,
+                self.ocact_years_early,
+            )
+            return income - cost
 
         if self.new_payroll_tax_rate != 0.0:
             return self._new_earnings_tax_revenue(year if year is not None else self.start_year)
@@ -691,6 +708,9 @@ class PayrollTaxPolicy(TaxPolicy):
 
     def _offset_rate(self) -> float:
         """The rate the income-and-payroll offset rule is evaluated at."""
+        if self.ocact_provision is not None:
+            # A rate change is offset at the change; newly covered wages at 12.4%.
+            return abs(self.ss_rate_change) or SOCIAL_SECURITY_PARAMS["rate_combined"]
         if self.new_payroll_tax_rate != 0.0:
             return abs(self.new_payroll_tax_rate)
         if self.uses_donut_path():
@@ -765,7 +785,11 @@ class PayrollTaxPolicy(TaxPolicy):
         Returns:
             Behavioral offset in billions
         """
-        if self.new_payroll_tax_rate != 0.0 or self.uses_donut_path():
+        if (
+            self.new_payroll_tax_rate != 0.0
+            or self.uses_donut_path()
+            or self.ocact_provision is not None
+        ):
             return static_effect * self.new_earnings_tax_offset_share()
 
         # Labor supply effect

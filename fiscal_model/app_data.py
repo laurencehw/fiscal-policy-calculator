@@ -192,6 +192,26 @@ CBO_SCORE_MAP = {
         "source_date": "2024",
         "notes": "Apply SS tax to all wages (no cap)",
     },
+    "💰 Social Security COLA on the Chained CPI (-$204B)": {
+        "official_score": -204.2,
+        "source": "CBO (pub. 60557), Option 27",
+        "source_date": "2024-12",
+        "source_url": "https://www.cbo.gov/budget-options/60919",
+        "notes": (
+            "Social Security line of CBO Option 27, FY2025-2034, starting January "
+            "2026. The whole option, with other benefit programs, is -\\$278.0B."
+        ),
+    },
+    "💰 Cover New State and Local Workers (-$149B)": {
+        "official_score": -148.8,
+        "source": "CBO/JCT (pub. 60557), Option 63",
+        "source_date": "2024-12",
+        "source_url": "https://www.cbo.gov/budget-options/60952",
+        "notes": (
+            "CBO Option 63, FY2025-2034, starting January 2025. Leaves out a small "
+            "rise in benefits."
+        ),
+    },
     "💰 Expand NIIT (JCT: -$250B)": {
         "official_score": -250.0,
         "source": "JCT",
@@ -899,6 +919,50 @@ PRESET_POLICIES = {
         "is_corporate": False,
         "is_payroll": True,
         "payroll_type": "eliminate_cap",
+    },
+    "💰 Social Security COLA on the Chained CPI (-$204B)": {
+        "rate_change": 0.0,
+        "threshold": 0,
+        "description": (
+            "Compute Social Security's yearly cost-of-living adjustment with a chained CPI from December 2027. It runs about 0.3 points a year below today's index. Published estimate: \\$204B over FY2025-2034, starting January 2026 (CBO Option 27, Social Security line)."
+        ),
+        "is_tcja": False,
+        "is_corporate": False,
+        "is_payroll": True,
+        "payroll_type": "chained_cpi",
+    },
+    "💰 Cover New State and Local Workers (-$149B)": {
+        "rate_change": 0.0,
+        "threshold": 0,
+        "description": (
+            "Bring state and local government workers hired from 2027 into Social Security. Published estimate: \\$149B over FY2025-2034, starting January 2025 (CBO Option 63)."
+        ),
+        "is_tcja": False,
+        "is_corporate": False,
+        "is_payroll": True,
+        "payroll_type": "cover_state_local",
+    },
+    "💰 Raise the Payroll Tax Rate to 13.4% by 2037": {
+        "rate_change": 0.0,
+        "threshold": 0,
+        "description": (
+            "Raise the Social Security payroll tax rate from 12.4% to 13.4%, 0.1 point a year from 2028 through 2037, split between workers and employers."
+        ),
+        "is_tcja": False,
+        "is_corporate": False,
+        "is_payroll": True,
+        "payroll_type": "rate_13_4",
+    },
+    "💰 Raise the Full Retirement Age to 68": {
+        "rate_change": 0.0,
+        "threshold": 0,
+        "description": (
+            "Raise Social Security's full retirement age from 67 to 68, 2 months a year for people turning 62 in 2027 through 2032."
+        ),
+        "is_tcja": False,
+        "is_corporate": False,
+        "is_payroll": True,
+        "payroll_type": "retirement_age_68",
     },
     "💰 Expand NIIT (JCT: -$250B)": {
         "rate_change": 0.0,

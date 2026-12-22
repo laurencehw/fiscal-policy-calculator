@@ -50,6 +50,11 @@ EXPECTED_PRESET_IDS = (
     "ss-cap-90pct",
     "ss-donut-250k",
     "ss-cap-eliminate",
+    # Lane BL2: Social Security options on the actuaries' paths.
+    "ss-chained-cpi-cola",
+    "ss-cover-state-local",
+    "ss-payroll-rate-13-4",
+    "ss-retirement-age-68",
     "niit-expand",
     "amt-extend-tcja-relief",
     "amt-repeal-individual",
@@ -136,7 +141,7 @@ class TestPresetIds:
             label for label in PRESET_POLICIES if label not in pid.PRESET_ID_BY_LABEL
         ]
         assert not missing, f"Presets without a stable id: {missing}"
-        assert len(pid.PRESET_ID_BY_LABEL) == len(PRESET_POLICIES) == 58
+        assert len(pid.PRESET_ID_BY_LABEL) == len(PRESET_POLICIES) == 62
 
     def test_no_id_is_registered_for_a_missing_preset(self) -> None:
         orphans = [
@@ -341,7 +346,7 @@ class TestValuesTags:
             f"Untagged catalog policies: {missing}. "
             "Run: python scripts/derive_policy_tags.py"
         )
-        assert len(pid.CATALOG_PRESET_IDS) == 57
+        assert len(pid.CATALOG_PRESET_IDS) == 61
 
     def test_custom_policy_is_not_in_the_catalog(self) -> None:
         assert pid.CUSTOM_POLICY_ID not in pid.CATALOG_PRESET_IDS
@@ -425,10 +430,11 @@ class TestValuesTags:
         )
 
     def test_direction_matches_the_base(self) -> None:
-        """Only transfer-base policies use the spending directions."""
+        """Only transfers and Social Security benefits use the spending directions."""
+        benefits = {"ss-chained-cpi-cola", "ss-retirement-age-68"}
         for preset_id, tags in pid.POLICY_TAGS.items():
             spending = tags["direction"] in {"cut_spending", "add_spending"}
-            assert spending == (tags["base"] == "transfer"), preset_id
+            assert spending == (tags["base"] == "transfer" or preset_id in benefits), preset_id
 
     def test_spot_checks(self) -> None:
         """A few tags whose values a reviewer should be able to sanity-check."""
@@ -455,7 +461,7 @@ class TestScorablePolicyMap:
             label for label in PRESET_POLICIES if label != pid.CUSTOM_POLICY_LABEL
         }
         assert set(mapped) == expected
-        assert len(mapped) == 57
+        assert len(mapped) == 61
 
     def test_each_preset_lands_in_exactly_one_category(self) -> None:
         known = {category for _, category in PRESET_CATEGORY_BY_FLAG}

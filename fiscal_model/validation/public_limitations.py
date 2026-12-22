@@ -55,6 +55,10 @@ _PAYROLL_BASE = (
     "Covered earnings come from Social Security Administration wage tables by "
     "earnings band, not from worker-level earnings records."
 )
+_SS_OPTION_BASE = (
+    "Dollars are the Social Security actuaries' 2026 rates times the Trustees' "
+    "taxable payroll, with scheduled benefits paid in full."
+)
 _CREDITS = (
     "The model computes eligibility on tax units built from the Census CPS "
     "survey. That survey carries no self-employment earnings and groups some "
@@ -217,6 +221,26 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "CBO applies an income-and-payroll offset whose size it does not print. "
         "The calculator's offset uses the economy-wide marginal rate, which is "
         "below the marginal rate for top earners.",
+    ),
+    "ss-chained-cpi-cola": (
+        _SS_OPTION_BASE,
+        "The actuaries expect the chained index to run about 0.3 points a year "
+        "below today's index. CBO expects 0.25 points.",
+    ),
+    "ss-cover-state-local": (
+        _SS_OPTION_BASE,
+        "CBO reduces its figure for lost income and payroll taxes and does not "
+        "print by how much. The calculator uses its own rule, 31% of the new tax.",
+    ),
+    "ss-payroll-rate-13-4": (
+        _SS_OPTION_BASE,
+        "The rate is still rising when the ten years end, so the first decade "
+        "understates the full effect. No published ten-year score is on file.",
+    ),
+    "ss-retirement-age-68": (
+        _SS_OPTION_BASE,
+        "The age is still taking effect when the ten years end, so most of the "
+        "saving comes later. No published ten-year score is on file.",
     ),
     # --- Credits -----------------------------------------------------------
     "ctc-expansion-2021": (

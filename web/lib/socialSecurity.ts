@@ -39,6 +39,10 @@ export type SSData = {
   baseline: SSBaselineYear[];
   categories: Record<string, string>;
   provisions: SSProvision[];
+  /** Policy id on Build and Explore to its OCACT option, where one matches exactly. */
+  build_provisions: Record<string, string>;
+  /** Social Security policies with no matching OCACT table. */
+  build_not_counted: string[];
   crfb: { crfb_item: string; measure: string; crfb: string; ours: string; our_basis: string; note: string; source_url: string }[];
   checks: SSCheck[];
 };
@@ -159,4 +163,39 @@ export function project(data: SSData, provisionIds: string[] = []): SSProjection
     actuarialBalance: data.trustees.actuarial_balance + change,
     shareClosed: change / -data.trustees.actuarial_balance,
   };
+}
+
+export type PackageSolvency = {
+  /** What the package does to the combined trust funds, in one or two sentences. */
+  text: string;
+  /** The same options opened on the Social Security page; null when none match. */
+  href: string | null;
+};
+
+/** What a package of policies does to the combined trust funds; null when none touches Social Security. */
+export function packageSolvency(data: SSData, policyIds: string[]): PackageSolvency | null {
+  const mapped = orderIds(data, policyIds.flatMap((id) => data.build_provisions[id] ?? []));
+  const missing = policyIds.some((id) => data.build_not_counted.includes(id));
+  if (!mapped.length && !missing) return null;
+  const left = missing
+    ? "Raising the retirement age to 70 is left out of this, because the actuaries' tables stop at 69."
+    : "";
+  if (!mapped.length) return { text: left, href: null };
+  const plan = project(data, mapped);
+  const now = data.trustees.oasdi_depletion_year;
+  const date =
+    plan.depletionYear === null
+      ? `keeps the combined trust funds solvent through ${data.last_year}`
+      : plan.depletionYear === now
+        ? `leaves the combined trust funds running out in ${now}`
+        : `moves the year the combined trust funds run out from ${now} to ${plan.depletionYear}`;
+  const share = `closes ${Math.round(plan.shareClosed * 100)}% of the 75-year shortfall`;
+  const text = `Social Security: this ${date} and ${share}, on the Trustees' 2026 projections. CBO has them running out in fiscal year 2033 under current law. ${left}`.trim();
+  return { text, href: `/social-security?options=${mapped.join(",")}` };
+}
+
+/** The part of the export the package line needs: the mapped options only, without the checks. */
+export function solvencySlice(data: SSData): SSData {
+  const used = new Set(Object.values(data.build_provisions));
+  return { ...data, provisions: data.provisions.filter((p) => used.has(p.provision_id)), crfb: [], checks: [] };
 }

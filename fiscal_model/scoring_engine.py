@@ -744,6 +744,10 @@ class FiscalPolicyScorer:
                 continue
 
             phase = policy.get_phase_in_factor(year)
+            if hasattr(policy, "estimate_cost_effect_for_year"):
+                # A Social Security option on the actuaries' year path (lane BL2).
+                cost[idx] = policy.estimate_cost_effect_for_year(int(year)) * phase
+                continue
             if policy.policy_type == PolicyType.SOCIAL_SECURITY:
                 base_cost = self.baseline.social_security[idx]
             elif policy.policy_type == PolicyType.MEDICARE:

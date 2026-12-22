@@ -446,6 +446,62 @@
     }
   },
   {
+    "build_id": "ss-chained-cpi-cola",
+    "label": "💰 Social Security COLA on the Chained CPI (-$204B)",
+    "score": -204.2,
+    "area": "Payroll / Social Security",
+    "source": "CBO (pub. 60557), Option 27",
+    "source_date": "2024-12",
+    "exclusive_groups": [
+      "ss-cola"
+    ],
+    "subsumes": [],
+    "tags": {
+      "direction": "cut_spending",
+      "progressivity": "regressive",
+      "govt_size": "shrink",
+      "base": "payroll",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "status": {
+      "status": "proposed",
+      "label": "Proposed — not enacted",
+      "note": "Social Security solvency option from SSA/CBO options analyses; not enacted.",
+      "pre_2025_law": false,
+      "as_of": "2026-11-17",
+      "current_law": null
+    }
+  },
+  {
+    "build_id": "ss-cover-state-local",
+    "label": "💰 Cover New State and Local Workers (-$149B)",
+    "score": -148.8,
+    "area": "Payroll / Social Security",
+    "source": "CBO/JCT (pub. 60557), Option 63",
+    "source_date": "2024-12",
+    "exclusive_groups": [],
+    "subsumes": [],
+    "tags": {
+      "direction": "raise_revenue",
+      "progressivity": "regressive",
+      "govt_size": "grow",
+      "base": "payroll",
+      "generational": "future"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "status": {
+      "status": "proposed",
+      "label": "Proposed — not enacted",
+      "note": "Social Security solvency option from SSA/CBO options analyses; not enacted.",
+      "pre_2025_law": false,
+      "as_of": "2026-11-17",
+      "current_law": null
+    }
+  },
+  {
     "build_id": "niit-expand",
     "label": "💰 Expand NIIT (JCT: -$250B)",
     "score": -250.0,
@@ -1343,7 +1399,9 @@
     "area": "Spending (CBO options)",
     "source": "CBO (pub. 60557), Option 21",
     "source_date": "2024-12",
-    "exclusive_groups": [],
+    "exclusive_groups": [
+      "ss-retirement-age"
+    ],
     "subsumes": [],
     "tags": {
       "direction": "cut_spending",
@@ -1363,7 +1421,9 @@
     "area": "Spending (CBO options)",
     "source": "CBO (pub. 60557), Option 27",
     "source_date": "2024-12",
-    "exclusive_groups": [],
+    "exclusive_groups": [
+      "ss-cola"
+    ],
     "subsumes": [],
     "tags": {
       "direction": "cut_spending",

@@ -95,6 +95,7 @@ def test_runners_cover_the_expected_families():
         "Enforcement",
         "Climate",
         "Deductions",
+        "Social Security",
     }
 
 
@@ -241,13 +242,14 @@ def test_sectoral_scores_do_not_depend_on_the_scorer_start_year(sectoral_results
 
     The deductions are the exception and by design: they are current law
     through 2028, so a window that opens a year later holds one more year of
-    the extension.
+    the extension. The Social Security options read the actuaries' calendar
+    paths, so a later window holds a later stretch of the phase-in.
     """
     from fiscal_model.scoring import FiscalPolicyScorer
 
     alt = FiscalPolicyScorer(start_year=2026, use_real_data=False)
     for category, results in sectoral_results.items():
-        if category == "Deductions":
+        if category in {"Deductions", "Social Security"}:
             continue
         registry = SECTORAL_SCENARIO_REGISTRIES[category]
         for result in results:

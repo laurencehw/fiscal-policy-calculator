@@ -541,9 +541,9 @@
         "Medicare and health coverage",
         "Safety-net transfers"
       ],
-      "summary": "11 policies, 106% of target",
+      "summary": "12 policies, 108% of target",
       "gap_billions": 5928.386499999999,
-      "total_billions": -6264.099999999999,
+      "total_billions": -6412.9,
       "picks": [
         {
           "policy_id": "ctc-expansion-2021",
@@ -676,6 +676,19 @@
           }
         },
         {
+          "policy_id": "ss-cover-state-local",
+          "label": "Cover New State and Local Workers",
+          "score": -148.8,
+          "why": "Cover New State and Local Workers moves 3% of the gap and lands where you said it should land — it moves the size of the state in the direction you asked for.",
+          "tags": {
+            "direction": "raise_revenue",
+            "progressivity": "regressive",
+            "govt_size": "grow",
+            "base": "payroll",
+            "generational": "future"
+          }
+        },
+        {
           "policy_id": "defense-budget-cut",
           "label": "Reduce the Defense Department's Annual Budget",
           "score": -959.0,
@@ -703,9 +716,9 @@
       "protected": [
         "Clean-energy incentives"
       ],
-      "summary": "12 policies, 92% of target",
+      "summary": "12 policies, 90% of target",
       "gap_billions": 11666.692000000001,
-      "total_billions": -10789.2,
+      "total_billions": -10488.0,
       "picks": [
         {
           "policy_id": "ss-cap-eliminate",
@@ -825,6 +838,19 @@
           }
         },
         {
+          "policy_id": "ss-cover-state-local",
+          "label": "Cover New State and Local Workers",
+          "score": -148.8,
+          "why": "Cover New State and Local Workers carries 1% of the gap over the window — it is scored on the future side of the ledger.",
+          "tags": {
+            "direction": "raise_revenue",
+            "progressivity": "regressive",
+            "govt_size": "grow",
+            "base": "payroll",
+            "generational": "future"
+          }
+        },
+        {
           "policy_id": "va-disability-means-test",
           "label": "Means-Test VA Disability Compensation",
           "score": -384.0,
@@ -845,19 +871,6 @@
           "tags": {
             "direction": "raise_revenue",
             "progressivity": "strong_progressive",
-            "govt_size": "grow",
-            "base": "individual",
-            "generational": "current"
-          }
-        },
-        {
-          "policy_id": "cap-employer-health-exclusion",
-          "label": "Cap Employer Health Exclusion",
-          "score": -450.0,
-          "why": "Cap Employer Health Exclusion carries 4% of the gap over the window — it moves the number more than most of what is available.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "neutral",
             "govt_size": "grow",
             "base": "individual",
             "generational": "current"

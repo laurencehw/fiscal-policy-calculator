@@ -237,6 +237,16 @@ def _create_payroll_policy(preset_data: dict):
         return create_ss_eliminate_cap()
     elif payroll_type == "expand_niit":
         return create_expand_niit()
+    elif payroll_type in {"chained_cpi", "cover_state_local", "rate_13_4", "retirement_age_68"}:
+        from fiscal_model.social_security import options
+
+        if payroll_type == "chained_cpi":
+            return options.create_ss_chained_cpi_cola()
+        if payroll_type == "cover_state_local":
+            return options.create_ss_cover_state_local()
+        if payroll_type == "rate_13_4":
+            return options.create_ss_payroll_rate_13_4()
+        return options.create_ss_retirement_age_68()
     else:
         return create_ss_cap_90_percent()
 

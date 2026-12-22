@@ -558,6 +558,30 @@ entries:
           - known_limitations
           - source_note
 
+  ss_chained_cpi_cola:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    needs: "Owner approval. Drafted 2026-12-21, lane BL2."
+    causes:
+      - code: baseline_vintage
+        summary: "I use the Social Security actuaries' 2026 figures, which have the chained index running further below today's index than CBO expected in 2024."
+        share_note: null
+        drawn_from:
+          - known_limitations
+
+  ss_cover_state_local:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    needs: "Owner approval. Drafted 2026-12-21, lane BL2."
+    causes:
+      - code: base_definition_gap
+        summary: "I take a fixed share off the new tax for lost income and payroll taxes, and CBO does not print the share it used."
+        share_note: null
+        drawn_from:
+          - known_limitations
+
   ss_donut_250k:
     tier: reconstruction
     status: approved

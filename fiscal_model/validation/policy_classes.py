@@ -188,6 +188,9 @@ NO_TIER1_CLASS: dict[str, str] = {
         "no pre-registered row scores a deduction for tips, overtime, seniors or "
         "car-loan interest"
     ),
+    "SocialSecurityBenefitPolicy": (
+        "no pre-registered row scores a change in Social Security benefits"
+    ),
     "TransferPolicy": "no pre-registered row scores a transfer-payment change",
 }
 

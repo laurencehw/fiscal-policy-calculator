@@ -1,0 +1,422 @@
+{
+  "id": "ss-cover-state-local",
+  "conventional": {
+    "policy_name": "💰 Cover New State and Local Workers (-$149B)",
+    "policy_description": "Bring state and local government workers hired from 2027 into Social Security. Published estimate: \\$149B over FY2025-2034, starting January 2025 (CBO Option 63).",
+    "baseline_vintage": "February 2026",
+    "budget_window": "FY2026-2035",
+    "ten_year_deficit_impact": -110.21055801811593,
+    "static_revenue_effect": 160.24715,
+    "behavioral_offset": 50.036591981884065,
+    "final_static_effect": 110.21055801811593,
+    "gdp_effect": null,
+    "employment_effect": null,
+    "revenue_feedback": 0.0,
+    "debt_service": null,
+    "dynamic_adjusted_impact": null,
+    "dynamic_model": null,
+    "year_by_year": [
+      {
+        "year": 2026,
+        "revenue_effect": 0.0,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 0.0,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2027,
+        "revenue_effect": 1.7273999999999998,
+        "behavioral_offset": 0.5393743913043478,
+        "dynamic_feedback": 0.0,
+        "final_effect": -1.188025608695652,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2028,
+        "revenue_effect": 6.0055,
+        "behavioral_offset": 1.875195615942029,
+        "dynamic_feedback": 0.0,
+        "final_effect": -4.13030438405797,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2029,
+        "revenue_effect": 10.343924999999999,
+        "behavioral_offset": 3.2298531032608695,
+        "dynamic_feedback": 0.0,
+        "final_effect": -7.114071896739129,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2030,
+        "revenue_effect": 13.782525000000001,
+        "behavioral_offset": 4.3035434945652185,
+        "dynamic_feedback": 0.0,
+        "final_effect": -9.478981505434783,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2031,
+        "revenue_effect": 17.189674999999998,
+        "behavioral_offset": 5.367413737318841,
+        "dynamic_feedback": 0.0,
+        "final_effect": -11.822261262681156,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2032,
+        "revenue_effect": 21.963775000000002,
+        "behavioral_offset": 6.858109164855073,
+        "dynamic_feedback": 0.0,
+        "final_effect": -15.10566583514493,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2033,
+        "revenue_effect": 26.332349999999998,
+        "behavioral_offset": 8.222180880434783,
+        "dynamic_feedback": 0.0,
+        "final_effect": -18.110169119565214,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2034,
+        "revenue_effect": 29.412075,
+        "behavioral_offset": 9.18381385326087,
+        "dynamic_feedback": 0.0,
+        "final_effect": -20.22826114673913,
+        "debt_service": null,
+        "dynamic_effect": null
+      },
+      {
+        "year": 2035,
+        "revenue_effect": 33.489925,
+        "behavioral_offset": 10.45710774094203,
+        "dynamic_feedback": 0.0,
+        "final_effect": -23.03281725905797,
+        "debt_service": null,
+        "dynamic_effect": null
+      }
+    ],
+    "dynamic_scoring_enabled": false,
+    "credibility": {
+      "category": "Payroll",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "the 8 pre-registered payroll rows are 2 distinct reform designs, and I show a range only when a class has at least 3",
+      "own_row_policy_id": "ss_cover_state_local",
+      "own_row_tier": "reconstruction",
+      "own_row_tier_label": "Unfitted reconstruction",
+      "own_row_abs_pct_error": 16.477244893934078,
+      "own_row_official_billions": -148.8,
+      "own_row_caption": "Unfitted reconstruction, 16.5% from -$149B (CBO/JCT (pub. 60557)) — no constant is fitted to this figure.",
+      "own_row_model_billions": -124.2818595978261,
+      "own_row_window": "FY2025-2034",
+      "holdout_status": "post_lock_holdout_available",
+      "limitations": [
+        "Dollars are the Social Security actuaries' 2026 rates times the Trustees' taxable payroll, with scheduled benefits paid in full.",
+        "CBO reduces its figure for lost income and payroll taxes and does not print by how much. The calculator uses its own rule, 31% of the new tax."
+      ],
+      "caption": "No error band: the 8 pre-registered payroll rows are 2 distinct reform designs, and I show a range only when a class has at least 3. The 44 pre-registered rows are the only tier that measures this model's accuracy, and this class has too few distinct designs to support a range.",
+      "band_eligible": false,
+      "no_band_reason_code": "too_few_designs",
+      "withheld_class": "payroll",
+      "withheld_class_label": "payroll",
+      "withheld_class_rows": 8,
+      "withheld_class_designs": 2
+    },
+    "error_message": null
+  },
+  "dynamic": {
+    "policy_name": "💰 Cover New State and Local Workers (-$149B)",
+    "policy_description": "Bring state and local government workers hired from 2027 into Social Security. Published estimate: \\$149B over FY2025-2034, starting January 2025 (CBO Option 63).",
+    "baseline_vintage": "February 2026",
+    "budget_window": "FY2026-2035",
+    "ten_year_deficit_impact": -110.21055801811593,
+    "static_revenue_effect": 160.24715,
+    "behavioral_offset": 50.036591981884065,
+    "final_static_effect": 110.21055801811593,
+    "gdp_effect": -0.04931682484820926,
+    "employment_effect": -3.156276790285393,
+    "revenue_feedback": -3.4521777393746484,
+    "debt_service": -15.510434977028988,
+    "dynamic_adjusted_impact": -122.26881525577028,
+    "dynamic_model": "FRB/US-Lite (Federal Reserve calibrated)",
+    "year_by_year": [
+      {
+        "year": 2026,
+        "revenue_effect": 0.0,
+        "behavioral_offset": 0.0,
+        "dynamic_feedback": 0.0,
+        "final_effect": 0.0,
+        "debt_service": 0.0,
+        "dynamic_effect": 0.0
+      },
+      {
+        "year": 2027,
+        "revenue_effect": 1.7273999999999998,
+        "behavioral_offset": 0.5393743913043478,
+        "dynamic_feedback": -0.13516199508433094,
+        "final_effect": -1.188025608695652,
+        "debt_service": -0.04752102434782608,
+        "dynamic_effect": -1.100384637959147
+      },
+      {
+        "year": 2028,
+        "revenue_effect": 6.0055,
+        "behavioral_offset": 1.875195615942029,
+        "dynamic_feedback": -0.3715602887385802,
+        "final_effect": -4.13030438405797,
+        "debt_service": -0.21273319971014487,
+        "dynamic_effect": -3.9714772950295347
+      },
+      {
+        "year": 2029,
+        "revenue_effect": 10.343924999999999,
+        "behavioral_offset": 3.2298531032608695,
+        "dynamic_feedback": -0.5238642192623043,
+        "final_effect": -7.114071896739129,
+        "debt_service": -0.49729607557971006,
+        "dynamic_effect": -7.087503753056535
+      },
+      {
+        "year": 2030,
+        "revenue_effect": 13.782525000000001,
+        "behavioral_offset": 4.3035434945652185,
+        "dynamic_feedback": -0.552829527291026,
+        "final_effect": -9.478981505434783,
+        "debt_service": -0.8764553357971013,
+        "dynamic_effect": -9.80260731394086
+      },
+      {
+        "year": 2031,
+        "revenue_effect": 17.189674999999998,
+        "behavioral_offset": 5.367413737318841,
+        "dynamic_feedback": -0.5112474570134823,
+        "final_effect": -11.822261262681156,
+        "debt_service": -1.3493457863043476,
+        "dynamic_effect": -12.660359591972021
+      },
+      {
+        "year": 2032,
+        "revenue_effect": 21.963775000000002,
+        "behavioral_offset": 6.858109164855073,
+        "dynamic_feedback": -0.4506247730404525,
+        "final_effect": -15.10566583514493,
+        "debt_service": -1.9535724197101452,
+        "dynamic_effect": -16.608613481814622
+      },
+      {
+        "year": 2033,
+        "revenue_effect": 26.332349999999998,
+        "behavioral_offset": 8.222180880434783,
+        "dynamic_feedback": -0.3771975542197473,
+        "final_effect": -18.110169119565214,
+        "debt_service": -2.6779791844927536,
+        "dynamic_effect": -20.410950749838218
+      },
+      {
+        "year": 2034,
+        "revenue_effect": 29.412075,
+        "behavioral_offset": 9.18381385326087,
+        "dynamic_feedback": -0.29870976944131405,
+        "final_effect": -20.22826114673913,
+        "debt_service": -3.487109630362319,
+        "dynamic_effect": -23.416661007660135
+      },
+      {
+        "year": 2035,
+        "revenue_effect": 33.489925,
+        "behavioral_offset": 10.45710774094203,
+        "dynamic_feedback": -0.2309821552834109,
+        "final_effect": -23.03281725905797,
+        "debt_service": -4.408422320724638,
+        "dynamic_effect": -27.210257424499197
+      }
+    ],
+    "dynamic_scoring_enabled": true,
+    "credibility": {
+      "category": "Payroll",
+      "evidence_type": "no_out_of_sample_benchmark",
+      "policy_class": null,
+      "class_label": null,
+      "n_tier1_rows": 0,
+      "mean_abs_pct_error": null,
+      "median_abs_pct_error": null,
+      "max_abs_pct_error": null,
+      "rows_inside_mean_band": null,
+      "uncertainty_low": null,
+      "uncertainty_high": null,
+      "outer_low": null,
+      "outer_high": null,
+      "no_band_reason": "the 8 pre-registered payroll rows are 2 distinct reform designs, and I show a range only when a class has at least 3",
+      "own_row_policy_id": "ss_cover_state_local",
+      "own_row_tier": "reconstruction",
+      "own_row_tier_label": "Unfitted reconstruction",
+      "own_row_abs_pct_error": 16.477244893934078,
+      "own_row_official_billions": -148.8,
+      "own_row_caption": "Unfitted reconstruction, 16.5% from -$149B (CBO/JCT (pub. 60557)) — no constant is fitted to this figure.",
+      "own_row_model_billions": -124.2818595978261,
+      "own_row_window": "FY2025-2034",
+      "holdout_status": "post_lock_holdout_available",
+      "limitations": [
+        "Dollars are the Social Security actuaries' 2026 rates times the Trustees' taxable payroll, with scheduled benefits paid in full.",
+        "CBO reduces its figure for lost income and payroll taxes and does not print by how much. The calculator uses its own rule, 31% of the new tax."
+      ],
+      "caption": "No error band: the 8 pre-registered payroll rows are 2 distinct reform designs, and I show a range only when a class has at least 3. The 44 pre-registered rows are the only tier that measures this model's accuracy, and this class has too few distinct designs to support a range.",
+      "band_eligible": false,
+      "no_band_reason_code": "too_few_designs",
+      "withheld_class": "payroll",
+      "withheld_class_label": "payroll",
+      "withheld_class_rows": 8,
+      "withheld_class_designs": 2
+    },
+    "error_message": null
+  },
+  "derivation": {
+    "schema": "fiscal-policy-calculator/derivation/v1",
+    "module": "other",
+    "years": [
+      {
+        "year": 2026,
+        "static_revenue": 0.0,
+        "behavioral_offset": 0.0,
+        "outlays": null,
+        "conventional_deficit": 0.0,
+        "revenue_feedback": 0.0,
+        "debt_service": 0.0,
+        "dynamic_deficit": 0.0
+      },
+      {
+        "year": 2027,
+        "static_revenue": 1.7273999999999998,
+        "behavioral_offset": 0.5393743913043478,
+        "outlays": null,
+        "conventional_deficit": -1.188025608695652,
+        "revenue_feedback": -0.13516199508433094,
+        "debt_service": -0.04752102434782608,
+        "dynamic_deficit": -1.100384637959147
+      },
+      {
+        "year": 2028,
+        "static_revenue": 6.0055,
+        "behavioral_offset": 1.875195615942029,
+        "outlays": null,
+        "conventional_deficit": -4.13030438405797,
+        "revenue_feedback": -0.3715602887385802,
+        "debt_service": -0.21273319971014487,
+        "dynamic_deficit": -3.9714772950295347
+      },
+      {
+        "year": 2029,
+        "static_revenue": 10.343924999999999,
+        "behavioral_offset": 3.2298531032608695,
+        "outlays": null,
+        "conventional_deficit": -7.114071896739129,
+        "revenue_feedback": -0.5238642192623043,
+        "debt_service": -0.49729607557971006,
+        "dynamic_deficit": -7.087503753056535
+      },
+      {
+        "year": 2030,
+        "static_revenue": 13.782525000000001,
+        "behavioral_offset": 4.3035434945652185,
+        "outlays": null,
+        "conventional_deficit": -9.478981505434783,
+        "revenue_feedback": -0.552829527291026,
+        "debt_service": -0.8764553357971013,
+        "dynamic_deficit": -9.80260731394086
+      },
+      {
+        "year": 2031,
+        "static_revenue": 17.189674999999998,
+        "behavioral_offset": 5.367413737318841,
+        "outlays": null,
+        "conventional_deficit": -11.822261262681156,
+        "revenue_feedback": -0.5112474570134823,
+        "debt_service": -1.3493457863043476,
+        "dynamic_deficit": -12.660359591972021
+      },
+      {
+        "year": 2032,
+        "static_revenue": 21.963775000000002,
+        "behavioral_offset": 6.858109164855073,
+        "outlays": null,
+        "conventional_deficit": -15.10566583514493,
+        "revenue_feedback": -0.4506247730404525,
+        "debt_service": -1.9535724197101452,
+        "dynamic_deficit": -16.608613481814622
+      },
+      {
+        "year": 2033,
+        "static_revenue": 26.332349999999998,
+        "behavioral_offset": 8.222180880434783,
+        "outlays": null,
+        "conventional_deficit": -18.110169119565214,
+        "revenue_feedback": -0.3771975542197473,
+        "debt_service": -2.6779791844927536,
+        "dynamic_deficit": -20.410950749838218
+      },
+      {
+        "year": 2034,
+        "static_revenue": 29.412075,
+        "behavioral_offset": 9.18381385326087,
+        "outlays": null,
+        "conventional_deficit": -20.22826114673913,
+        "revenue_feedback": -0.29870976944131405,
+        "debt_service": -3.487109630362319,
+        "dynamic_deficit": -23.416661007660135
+      },
+      {
+        "year": 2035,
+        "static_revenue": 33.489925,
+        "behavioral_offset": 10.45710774094203,
+        "outlays": null,
+        "conventional_deficit": -23.03281725905797,
+        "revenue_feedback": -0.2309821552834109,
+        "debt_service": -4.408422320724638,
+        "dynamic_deficit": -27.210257424499197
+      }
+    ],
+    "totals": {
+      "static_revenue": 160.24715,
+      "behavioral_offset": 50.036591981884065,
+      "outlays": null,
+      "conventional_deficit": -110.21055801811593,
+      "revenue_feedback": -3.4521777393746484,
+      "debt_service": -15.510434977028986,
+      "dynamic_deficit": -122.26881525577026
+    },
+    "checks": {
+      "conventional_identity": true,
+      "dynamic_identity": true
+    },
+    "behavior": null,
+    "parameters": [
+      "tax_multiplier_y1",
+      "multiplier_decay",
+      "demand_retention",
+      "crowding_out",
+      "revenue_per_dollar_output"
+    ]
+  }
+}

@@ -312,12 +312,12 @@ def test_a_protection_never_vetoes_a_policy_that_helps_the_group(policy_id, cata
     assert vetoing_rules(policy_id, tags, tuple(PROTECTED_KEYS)) == ()
 
 
-def test_the_ss_and_defense_protections_veto_exactly_the_cbo_spending_options(catalog):
+def test_the_ss_and_defense_protections_veto_exactly_the_benefit_and_defense_cuts(catalog):
     """Until the CBO spending options joined Build, nothing cut SS benefits or
     defense and both commitments vetoed nothing. Now each vetoes exactly the
     options it names, asserted so the set cannot change silently."""
     expected = {
-        "ss_benefits": ["chained-cpi-mandatory", "social-security-retirement-age"],
+        "ss_benefits": ["chained-cpi-mandatory", "social-security-retirement-age", "ss-chained-cpi-cola"],
         "defense": ["defense-budget-cut"],
     }
     for key, ids in expected.items():

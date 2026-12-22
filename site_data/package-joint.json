@@ -139,8 +139,20 @@
     "ss-cap-eliminate": [
       "payroll"
     ],
+    "ss-chained-cpi-cola": [
+      "social_security_benefits"
+    ],
+    "ss-cover-state-local": [
+      "payroll"
+    ],
     "ss-donut-250k": [
       "payroll"
+    ],
+    "ss-payroll-rate-13-4": [
+      "payroll"
+    ],
+    "ss-retirement-age-68": [
+      "social_security_benefits"
     ],
     "state-local-grants": [
       "nondefense_discretionary"

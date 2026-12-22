@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { versionRef } from "@/lib/share";
 import { PackageBuilder } from "@/components/PackageBuilder";
-import { budgetAnatomy, buildCatalog, manifest, packageJoint, preset, valuesArchetypes } from "@/lib/data";
+import { budgetAnatomy, buildCatalog, manifest, packageJoint, preset, socialSecurity, valuesArchetypes } from "@/lib/data";
 import { extractScaleCheckReference } from "@/lib/scaleCheck";
 import { ARCHIVED_AREA } from "@/lib/lawStatus";
 import { againstPre2025Law, estimateIdentity, type EstimateIdentity } from "@/lib/identity";
+import { solvencySlice } from "@/lib/socialSecurity";
 import { siteUrl } from "@/lib/site";
 import { StaleLink } from "@/components/StaleLink";
 import { HowToRead } from "@/components/HowToRead";
@@ -77,6 +78,7 @@ export default function Build() {
         calculator={calculator}
         tiers={tiers}
         joint={packageJoint()}
+        socialSecurity={solvencySlice(socialSecurity())}
         budgetWindow={site.budget_window}
         identities={identities}
         packageIdentity={estimateIdentity(site, "package-sum")}
