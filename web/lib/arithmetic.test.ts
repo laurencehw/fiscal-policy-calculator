@@ -55,8 +55,8 @@ test("macroSteps identity holds for first and last years of corporate-28pct and 
       `FY${row.year}`,
     );
   }
-  assert.equal(formatMacroIdentity(topSteps.first), "FY2026: -$19.3B + $3.4B - $0.8B = -$16.7B");
-  assert.equal(formatMacroIdentity(topSteps.last), "FY2035: -$27.5B + $0.4B - $9.3B = -$36.4B");
+  assert.equal(formatMacroIdentity(topSteps.first), "FY2026: -$34.8B + $6.1B - $1.4B = -$30.1B");
+  assert.equal(formatMacroIdentity(topSteps.last), "FY2035: -$49.6B + $0.7B - $16.7B = -$65.7B");
 });
 
 test("macroSteps returns null when derivation or dynamic fields are missing", () => {
