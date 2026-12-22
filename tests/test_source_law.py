@@ -1,0 +1,291 @@
+"""A source that sets a rate level is priced on the law it was written against.
+
+``fiscal_model/validation/source_law.py``; the rule is
+``preregistered.RATE_LEVEL_SHAPE_RULE`` and the reasons are in
+``planning/lanes/REVIEW_income_class_split.md`` section 4. Everything here runs
+on synthetic records except the last section, which pins the one row that uses
+the shape.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+import pytest
+
+from fiscal_model import cbo_tax_parameters as schedule
+from fiscal_model.baseline import BaselineVintage
+from fiscal_model.data.irs_soi import FILING_STATUSES
+from fiscal_model.policies import PolicyPackage, PolicyType, TaxPolicy
+from fiscal_model.scoring_engine import income_base_ratio
+from fiscal_model.validation.cbo_scores import (
+    KNOWN_SCORES,
+    CBOScore,
+    ScoreSource,
+    validation_shape,
+)
+from fiscal_model.validation.core import (
+    _model_parameters_for,
+    build_scorer_for_vintage,
+    create_policy_from_score,
+    score_built_policy,
+)
+from fiscal_model.validation.entry_checks import entry_problems
+from fiscal_model.validation.source_law import (
+    build_rate_level_package,
+    points_added_by_bracket,
+    rate_level_legs,
+    source_amounts,
+    taxable_income_growth,
+)
+
+VINTAGE = "cbo_feb_2024"
+
+
+def _record(**kwargs) -> CBOScore:
+    base = {
+        "policy_id": "synthetic_level",
+        "name": "Synthetic level",
+        "description": "Raise the rate to a stated level above stated amounts",
+        "ten_year_cost": -100.0,
+        "source": ScoreSource.TREASURY,
+        "source_date": "2024-03",
+        "policy_type": "income_tax",
+        "rate_change": 0.026,
+        "raises_rate_to": 0.396,
+        "income_threshold": 400_000.0,
+        "income_threshold_by_filing_status": {
+            "joint": 450_000.0,
+            "head_of_household": 425_000.0,
+            "separate": 225_000.0,
+        },
+        "income_threshold_year": 2024,
+        "scoring_vintage": VINTAGE,
+    }
+    base.update(kwargs)
+    return CBOScore(**base)
+
+
+@pytest.fixture(scope="module")
+def scorer():
+    return build_scorer_for_vintage(BaselineVintage.CBO_FEB_2024, start_year=2025)
+
+
+# -- the law --------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("tax_year", "expected"),
+    [
+        # The 2017 schedule: 32, 35 and 37 percent in the top three brackets.
+        (2025, {5: 0.076, 6: 0.046, 7: 0.026}),
+        # The schedule that came back in 2026: 33, 35 and 39.6 percent.
+        (2026, {5: 0.066, 6: 0.046, 7: 0.0}),
+        (2034, {5: 0.066, 6: 0.046, 7: 0.0}),
+    ],
+)
+def test_points_a_39_6_percent_rate_adds_by_bracket(tax_year, expected):
+    points = points_added_by_bracket(VINTAGE, 0.396, tax_year)
+    assert {k: points[k] for k in expected} == pytest.approx(expected, abs=1e-12)
+
+
+def test_amounts_move_with_the_index_the_statute_uses():
+    """One year's step of the index reproduces CBO's own step in a bracket floor."""
+    amounts = source_amounts(_record(), VINTAGE, 2025)
+    step = amounts["single"] / 400_000.0
+    assert step == pytest.approx(1.03098, abs=1e-4)
+    before = schedule.bracket_floor(VINTAGE, 7, "single", 2024)
+    after = schedule.bracket_floor(VINTAGE, 7, "single", 2025)
+    # The statute rounds down to the next $50, or $25 for separate returns.
+    assert after == pytest.approx(before * step, abs=50.0)
+    assert amounts["joint"] == pytest.approx(450_000.0 * step)
+
+
+def test_undated_amounts_stay_as_printed():
+    amounts = source_amounts(_record(income_threshold_year=None), VINTAGE, 2034)
+    assert amounts == {
+        "joint": 450_000.0,
+        "separate": 225_000.0,
+        "head_of_household": 425_000.0,
+        "single": 400_000.0,
+    }
+
+
+@pytest.mark.parametrize("tax_year", range(2025, 2035))
+def test_the_changes_add_up_to_the_level_for_every_filer(tax_year):
+    """The identity the module rests on, checked income by income.
+
+    A filer above the source's amount must end up at exactly the stated rate or
+    at the statutory one, whichever is higher. Nobody else may be touched.
+    """
+    record = _record()
+    legs = rate_level_legs(record, VINTAGE, tax_year)
+    amounts = source_amounts(record, VINTAGE, tax_year)
+    for status in FILING_STATUSES:
+        floors = [
+            schedule.bracket_floor(VINTAGE, k, status, tax_year)
+            for k in range(1, schedule.BRACKET_COUNT + 1)
+        ]
+        edges = sorted({*floors, amounts[status]})
+        points = [e + 1.0 for e in edges] + [e - 1.0 for e in edges if e > 1.0]
+        for income in points:
+            bracket = max(k for k, floor in enumerate(floors, start=1) if income > floor)
+            statutory = schedule.ordinary_rate(VINTAGE, bracket, tax_year)
+            added = sum(leg.rate_change for leg in legs if income > leg.floors[status])
+            expected = max(0.396 - statutory, 0.0) if income > amounts[status] else 0.0
+            assert added == pytest.approx(expected, abs=1e-12), (status, income)
+
+
+# -- the package ----------------------------------------------------------------
+
+
+def test_floors_are_divided_by_the_growth_the_engine_multiplies_by(scorer):
+    for year in range(2025, 2035):
+        assert taxable_income_growth(VINTAGE, 2023, year) == pytest.approx(
+            income_base_ratio(scorer.baseline, 2023, year, "taxable_income"), rel=1e-12
+        )
+
+
+def test_each_change_is_scored_in_its_own_year_only(scorer):
+    """``duration_years`` is read only on a sunset, so a missing flag would run
+    every one of these to 2034."""
+    package = create_policy_from_score(_record())
+    assert isinstance(package, PolicyPackage)
+    for change in package.policies:
+        active = [int(y) for y in scorer.baseline.years if change.is_active(int(y))]
+        assert active == [change.start_year]
+
+
+def test_a_level_above_a_bracket_floor_is_a_plain_bracket_change(scorer):
+    """Where the level only reaches the top bracket, the shape is one change a year."""
+    top = schedule.bracket_floors_by_status(VINTAGE, 7, 2025)
+    record = _record(
+        raises_rate_to=0.42,
+        income_threshold=top["single"],
+        income_threshold_by_filing_status=top,
+        income_threshold_year=2025,
+    )
+    package = create_policy_from_score(record)
+    first = [p for p in package.policies if p.start_year == 2025]
+    assert [round(p.rate_change, 6) for p in first] == [0.05]
+
+    growth = taxable_income_growth(VINTAGE, 2023, 2025)
+    floors = {status: floor / growth for status, floor in top.items()}
+    plain = TaxPolicy(
+        name="plain",
+        description="5 points above the top bracket's floor",
+        policy_type=PolicyType.INCOME_TAX,
+        rate_change=0.05,
+        affected_income_threshold=floors["single"],
+        threshold_by_filing_status=floors,
+        start_year=2025,
+        duration_years=10,
+    )
+    assert score_built_policy(scorer, package).final_deficit_effect[0] == pytest.approx(
+        scorer.score_policy(plain).final_deficit_effect[0], abs=1e-9
+    )
+
+
+def test_the_whole_base_can_be_asked_for(scorer):
+    """``cold_holdout.py --ordinary-base`` compares both bases on every rate row."""
+    ordinary = create_policy_from_score(_record())
+    whole = create_policy_from_score(_record(), ordinary_income_base=False)
+    assert all(p.ordinary_income_base for p in ordinary.policies)
+    assert not any(p.ordinary_income_base for p in whole.policies)
+    assert abs(score_built_policy(scorer, whole).total_10_year_cost) > abs(
+        score_built_policy(scorer, ordinary).total_10_year_cost
+    )
+
+
+def test_another_tax_year_carries_its_own_growth(scorer):
+    """A leg read from the year before must price that year's base, not this one's."""
+    lagged = build_rate_level_package(
+        _record(), first_fiscal_year=2025, tax_years_for=lambda fy: ((fy - 1, 1.0),)
+    )
+    same = build_rate_level_package(_record(), first_fiscal_year=2025)
+    by_year = score_built_policy(scorer, same).final_deficit_effect
+    lagged_by_year = score_built_policy(scorer, lagged).final_deficit_effect
+    # Tax years 2025-2033 appear in both, one fiscal year apart.
+    assert np.allclose(lagged_by_year[1:], by_year[:-1], rtol=1e-9)
+
+
+def test_what_drove_the_score_is_reported():
+    parameters = _model_parameters_for(create_policy_from_score(_record()))
+    changes = parameters["one_year_changes"]
+    assert {c["fiscal_year"] for c in changes} == set(range(2025, 2035))
+    assert all(set(c["threshold_by_filing_status"]) == set(FILING_STATUSES) for c in changes)
+
+
+# -- refusals -------------------------------------------------------------------
+
+
+def test_a_level_needs_its_law():
+    with pytest.raises(ValueError, match="scoring_vintage"):
+        create_policy_from_score(_record(scoring_vintage=None))
+    problems = entry_problems(
+        _record(scoring_vintage=None, income_base_column="taxable_income")
+    )
+    assert any("scoring_vintage" in problem for problem in problems)
+
+
+def test_a_level_the_law_already_charges_is_refused():
+    with pytest.raises(ValueError, match="nothing to price"):
+        create_policy_from_score(_record(raises_rate_to=0.30))
+
+
+def test_a_year_the_edition_does_not_publish_is_refused():
+    with pytest.raises(ValueError, match="publishes no taxable income"):
+        taxable_income_growth(VINTAGE, 2023, 2040)
+
+
+def test_a_record_without_a_level_keeps_its_shape():
+    assert validation_shape(_record()) == "rate_level"
+    assert validation_shape(_record(raises_rate_to=None)) == "ordinary_rate"
+    assert isinstance(create_policy_from_score(_record(raises_rate_to=None)), TaxPolicy)
+
+
+# -- the one row that uses it ---------------------------------------------------
+
+
+def test_the_treasury_row_states_what_the_green_book_states():
+    record = KNOWN_SCORES["biden_high_income_tax"]
+    assert validation_shape(record) == "rate_level"
+    assert record.raises_rate_to == 0.396
+    # The Outlook published nearest before the March 2024 Green Book.
+    assert record.scoring_vintage == VINTAGE
+    assert source_amounts(record, VINTAGE, 2024) == {
+        "joint": 450_000.0,
+        "separate": 225_000.0,
+        "head_of_household": 425_000.0,
+        "single": 400_000.0,
+    }
+
+
+def test_the_treasury_rows_first_run(scorer):
+    """What the rule returned the first time it was run, on 22 December 2026.
+
+    $150.6B against a registered band of $150B to $225B and Treasury's $245.9B
+    (planning/lanes/REVIEW_income_class_split.md section 4). The pin is not a
+    claim that the figure is right. It makes a change to the base, the response
+    or the law show up here.
+    """
+    result = score_built_policy(
+        scorer, create_policy_from_score(KNOWN_SCORES["biden_high_income_tax"])
+    )
+    assert result.total_10_year_cost == pytest.approx(-150.55, abs=0.05)
+    assert result.static_revenue_effect.sum() == pytest.approx(203.85, abs=0.05)
+
+
+def test_the_treasury_row_has_treasurys_profile():
+    """The revenue drops when the 2017 law ends, and then matches Treasury's
+    path before the response, year by year.
+
+    Treasury's figures were read after the first run and set nothing. A shape
+    that adds 2.6 points in all ten years cannot pass this: it never drops.
+    """
+    from scripts.treasury_top_rate_row import TREASURY_BY_YEAR, row_as_scored
+
+    assert sum(TREASURY_BY_YEAR.values()) == 245_924
+    static = {y["fiscal_year"]: y["static"] for y in row_as_scored()["years"]}
+    assert static[2026] < 0.35 * static[2025]
+    for year in range(2027, 2035):
+        assert static[year] == pytest.approx(TREASURY_BY_YEAR[year] / 1000.0, rel=0.05)

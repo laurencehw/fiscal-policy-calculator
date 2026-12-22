@@ -28,6 +28,7 @@ from fiscal_model.validation.core import (
     FILING_STATUS_THRESHOLD_RULE,
     create_policy_from_score,
 )
+from fiscal_model.validation.source_law import source_amounts
 
 DATA_YEAR = 2023
 
@@ -398,8 +399,16 @@ EXPECTED_SHAPE_THRESHOLDS = {
 
 @pytest.mark.parametrize("policy_id,expected", sorted(EXPECTED_SHAPE_THRESHOLDS.items()))
 def test_validation_shape_carries_its_sources_thresholds(policy_id, expected):
-    policy = create_policy_from_score(KNOWN_SCORES[policy_id])
+    score = KNOWN_SCORES[policy_id]
+    policy = create_policy_from_score(score)
     assert policy is not None
+    if score.raises_rate_to is not None:
+        # A rate level is one change a year, each in that year's dollars, so the
+        # printed amounts are read in the year the source states them for.
+        # tests/test_source_law.py checks what every later year does with them.
+        amounts = source_amounts(score, score.scoring_vintage, score.income_threshold_year)
+        assert amounts == expected
+        return
     assert policy.resolved_filing_status_thresholds() == expected
 
 

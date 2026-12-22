@@ -80,7 +80,7 @@ PRESET_ID_TO_SCORECARD_ID: dict[str, str] = {
     "senior-deduction-permanent": "keep_senior_deduction",
     "car-loan-interest-deduction-permanent": "keep_car_loan_deduction",
     # ── added by H6: a row existed for every one of these; no badge did ──
-    "top-rate-39-6": "biden_high_income_tax",  # out-of-sample, 9.2%
+    "top-rate-39-6": "biden_high_income_tax",  # out-of-sample, 38.8%
     # ultra-millionaire-surtax-3pp and medicare-surcharge-2pp sat here
     # until lane R2 retired both scorecard rows: neither target could be
     # traced to any published document, so both presets lost their
