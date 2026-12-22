@@ -93,6 +93,10 @@ def soi_itemized_ratios() -> pd.DataFrame:
             "other_ratio": (
                 (table["mortgage_interest_amount"] + table["charitable_amount"]) / agi
             ).to_numpy(dtype=float),
+            "charitable_share_of_other": (
+                table["charitable_amount"]
+                / (table["mortgage_interest_amount"] + table["charitable_amount"])
+            ).to_numpy(dtype=float),
         }
     )
 
@@ -128,4 +132,9 @@ def impute_salt_and_itemized(
     other_share = ratios["other_ratio"].to_numpy()[cls]
     out.loc[:, "state_and_local_taxes"] = agi * salt_share
     out.loc[:, "itemized_deductions"] = out["state_and_local_taxes"] + agi * other_share
+    # The gifts inside the "other" ratio, read only by the package-overlap
+    # reform (lane BL3); the itemized total above does not depend on them.
+    out.loc[:, "charitable_deductions"] = (
+        agi * other_share * ratios["charitable_share_of_other"].to_numpy()[cls]
+    )
     return out

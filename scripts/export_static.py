@@ -429,24 +429,29 @@ def package_joint_payload() -> dict[str, Any]:
     """What Build needs to total a package on one window (bet 4).
 
     Each catalog row's interaction channels, their plain names, and every pair
-    of microsim-measurable rows with its kind and, where the microsim measures
-    one, the overlap as a **share** of the reference member's own standalone
-    yield. Shares only: the microsim's dollar levels are not on the list-price
-    scale (``package_interactions``' own rule), so none is exported.
+    whose relation is known, with its kind and, where one is measured, the
+    overlap as a **share** of the reference member's own standalone yield and
+    the method behind it. Shares only: the microsim's dollar levels are not on
+    the list-price scale (``package_interactions``' own rule).
     """
     from itertools import combinations
 
     from fiscal_model import package_interactions as pi
 
     pairs = []
-    for a, b in combinations(sorted(pi.MICROSIM_MEASURABLE_IDS), 2):
-        kind = pi._pair_key(pi._channels(a), pi._channels(b))
-        entry: dict[str, Any] = {"a": a, "b": b, "kind": kind, "share": None, "reference": None}
+    for a, b in combinations(sorted(pi.INTERACTION_CHANNELS), 2):
+        kind = pi.pair_kind(a, b)
+        if kind is None:
+            continue
+        entry: dict[str, Any] = {
+            "a": a, "b": b, "kind": kind, "share": None, "reference": None, "method": None
+        }
         if kind == pi.KIND_INTERACTING:
             m = pi.measured_interaction_share(a, b)
             if m is not None and m.share is not None:
                 entry["share"] = m.share
                 entry["reference"] = m.reference
+                entry["method"] = m.method
         pairs.append(entry)
     return {
         "channels": {k: sorted(v - {"tcja_composite"}) for k, v in sorted(pi.INTERACTION_CHANNELS.items())},

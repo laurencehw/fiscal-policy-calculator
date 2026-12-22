@@ -233,6 +233,7 @@ def _package_joint(site_data: Path) -> dict[str, Any] | None:
                 # Unrounded, so a replayed overlap matches the one Build showed to the cent.
                 "share": pair.get("share"),
                 "reference": pair.get("reference"),
+                "method": pair.get("method"),
             }
             for pair in joint.get("pairs") or []
         ],

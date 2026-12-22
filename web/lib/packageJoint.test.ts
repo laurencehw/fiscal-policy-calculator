@@ -33,7 +33,7 @@ test("supported set: the measured overlap is applied and nothing is left out", (
   assert.equal(Math.round(t.value * 10) / 10, 546.7);
   const notes = interactionNotes(rows, s, joint);
   assert.equal(notes.length, 1);
-  assert.match(notes[0], /about 16% of what .* raises alone/);
+  assert.match(notes[0], /about 16% of the standalone effect of Top Rate/);
   assert.doesNotMatch(notes.join(" "), /not modeled/);
 });
 
@@ -51,15 +51,34 @@ test("all three microsim rows: the triple adds the childless EITC with no furthe
   assert.doesNotMatch(text, /no interaction/i);
 });
 
-test("unsupported set: two corporate rows are summed and the shared base is named", () => {
-  const s = ["corporate-28pct", "gilti-reform"];
+test("unsupported set: two tariffs are summed and the shared base is named", () => {
+  const s = ["tariff-china-60pct", "tariff-auto-25pct"];
   const t = calculatorTotal(rows, s, calculator, joint, tiers);
   assert.ok(t);
   assert.deepEqual(t.overlaps, []);
-  assert.equal(t.value, calculator["corporate-28pct"] + calculator["gilti-reform"]);
+  assert.equal(t.value, s.reduce((sum, id) => sum + calculator[id], 0));
   const text = interactionNotes(rows, s, joint).join(" ");
-  assert.match(text, /the corporate tax base/);
+  assert.match(text, /\(tariffs\)/);
   assert.match(text, /no joint model/);
+});
+
+test("a corporate rate changes what the international options raise", () => {
+  const overlap = (s: string[]) => calculatorTotal(rows, s, calculator, joint, tiers)!.overlaps.map((o) => Math.round(o.billions * 10) / 10);
+  // Pre-registered in planning/lanes/BL3_wider_joint_scoring.md.
+  assert.deepEqual(overlap(["corporate-28pct", "fdii-repeal"]), [-36.9]);
+  assert.deepEqual(overlap(["corporate-28pct", "gilti-reform"]), [44.6]);
+  assert.deepEqual(overlap(["gilti-reform", "pillar-two-adoption"]), [61.2]);
+  const note = interactionNotes(rows, ["corporate-28pct", "gilti-reform"], joint).join(" ");
+  assert.match(note, /with the calculator's own formulas/);
+  assert.doesNotMatch(note, /not modeled|CPS/);
+  // A measured pair beside an unmodeled one: "other" interactions, not "these".
+  const mixed = interactionNotes(rows, ["corporate-28pct", "fdii-repeal", "top-rate-39-6"], joint).join(" ");
+  assert.match(mixed, /Other interactions are not modeled/);
+  assert.doesNotMatch(mixed, /between these policies are not modeled/);
+});
+
+test("deductions that end below the top rate get no overlap note", () => {
+  assert.deepEqual(interactionNotes(rows, ["top-rate-39-6", "senior-deduction-permanent"], joint), []);
 });
 
 test("mixed set: a score-only row is named as left out with its list price", () => {
