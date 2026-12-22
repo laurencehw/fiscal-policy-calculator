@@ -265,7 +265,7 @@
       "a": "charitable-deduction-cap",
       "b": "top-rate-39-6",
       "kind": "interacting",
-      "share": 0.1315280715731794,
+      "share": 0.13152807157317964,
       "reference": "top-rate-39-6",
       "method": "microsim"
     },
@@ -353,7 +353,7 @@
       "a": "salt-cap-repeal",
       "b": "top-rate-39-6",
       "kind": "interacting",
-      "share": -0.163463829183665,
+      "share": -0.16346382918366548,
       "reference": "top-rate-39-6",
       "method": "microsim"
     },
