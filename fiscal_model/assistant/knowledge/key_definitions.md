@@ -22,7 +22,7 @@ docs/METHODOLOGY.md.
   of taxable income (ETI) of **0.25** (Saez, Slemrod, Giertz 2012),
   applied as `Final = Static × (1 − ETI × w)`, where for an ordinary
   income-tax rate change `w = τ/(1−τ) × a` (Saez, Slemrod and Giertz
-  2012): about 0.35 for every bracket, about 1.2-1.4 above $400K.
+  2012): about 0.35 for every bracket, about 0.9-1.0 from $200K up.
   Other policies keep w = 0.5.
 - **Dynamic scoring**: adds macro feedback — GDP and employment respond
   to fiscal stance, generating revenue feedback. The app's

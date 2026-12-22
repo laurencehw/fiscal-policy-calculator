@@ -51,15 +51,19 @@ exercises:
     hints:
       - level: 1
         text: >
-          The top bracket applies to ~1.8M filers with high average income.
-          Despite fewer filers, high income per filer means large total taxable
-          income. The bottom bracket applies to ~90M filers but with low
-          average taxable income above the standard deduction.
+          About 3.8M returns report more than $400K, and their average taxable
+          income is about $1.0M. Despite fewer filers, high income per filer
+          means large total taxable income. The bottom bracket applies to ~90M
+          filers but with low average taxable income above the standard deduction.
           Revenue = ΔRate × TaxableBase × NumFilers × 10 years.
       - level: 2
         text: >
-          Top bracket: ~1.8M filers × $800K excess income = $1.44T taxable base/yr
-          × 0.026 = $37B/year = $370B over 10 years.
+          Above $400K: ~3.8M returns × $609K of taxable income above the
+          threshold = $2.3T. About 64% of it is ordinary income (long-term gains
+          and dividends have their own rates), and incomes average about 43%
+          higher over 2026–2035 than in 2023, so the base is about $2.1T a year.
+          × 0.026 = $55B/year = $550B over 10 years. The model then takes off 24%
+          for taxpayers' response, which leaves about $420B.
           Bottom bracket: ~90M filers × $15K below $50K = $1.35T base/yr
           × 0.02 = $27B/year = $270B over 10 years.
           The top bracket has larger revenue impact despite far fewer filers.
@@ -75,9 +79,12 @@ exercises:
       tolerance: 0.05
     expected_insight: >
       Revenue is concentrated in higher brackets because taxable income is heavily
-      skewed. Official estimates of top-bracket changes (like the Biden $400K+
-      proposal at $246B/10yr) are large even though few filers are affected.
-      Average income in that group is ~$1.2M.
+      skewed: about 2.4% of returns report more than $400K, and their average
+      income is about $1.1M. Treasury put President Biden's proposal to return the
+      top rate to 39.6% at $246B over 2025-2034. The model's figure is larger
+      because the two start from different laws. When Treasury scored the proposal
+      in early 2024, the rate was already due to go back to 39.6% in 2026. The July
+      2025 law made 37% permanent, so the same rate now adds 2.6 points every year.
 
   - id: flat_ug_ex2
     title: "Designing a Revenue-Neutral Flat Tax"

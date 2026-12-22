@@ -7,21 +7,20 @@ import { FIGURE_TIERS, RETIRED_TIER, benchHref } from "./tiers";
 import type { Credibility, PresetInfo } from "./types";
 
 /**
- * Three pre-registered scorecard rows, not fitted reproductions.
- * One within 5% of its published score, one beside the ordinary-rate class
- * mean, and one larger miss. Dollars are read from the nightly scorecard.
- * None of the three has a preset page, so each links to its row on Audit.
- * The third used to be ``cbo_opt64_corporate_rate_1pp`` (44.5%); the
- * credit-factor lane took that row to 6.8%, so the miss is now the
- * worst remaining held-out row. Lane SSG (the bracket-specific behavioural
- * offset) then moved the ordinary-rate rows: the class mean fell to 9.0%,
- * the 2021 all-rates row rose to 18.2% and the 2021 top-four row fell to
- * 14.4%, so the middle and last examples were re-picked by the same rule.
+ * Three pre-registered scorecard rows, not fitted reproductions, picked by a rule
+ * that home.test.ts enforces: one within 5% of its published score, the
+ * ordinary-rate row nearest that class's mean gap, and the largest miss of all
+ * the held-out rows. Dollars are read from the nightly scorecard. None of the
+ * three has a preset page, so each links to its row on Audit.
+ * The middle and last rows were re-picked in December 2026, when dividing an
+ * income class by dollars as well as by filers moved the class mean to 12.6%
+ * and Treasury's 39.6% proposal, priced on the law it was written against,
+ * became the largest miss (planning/lanes/REVIEW_income_class_split.md).
  */
 export const WORKED_POLICY_IDS = [
   "cbo_opt45_all_rates_1pp",
-  "cbo_opt45_top4_brackets_2pp",
-  "cbo_opt51_gains_at_death",
+  "cbo2021_opt1_top2_brackets_1pp",
+  "biden_high_income_tax",
 ] as const;
 
 export type WorkedRow = {

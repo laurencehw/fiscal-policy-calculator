@@ -180,7 +180,7 @@ def test_correction_report_runs():
     corr = corrected_out_of_sample()
     rows = {r["policy_name"]: r for r in corr["entries"]}
     # Every rate row is in the report, including the one that sets a level.
-    assert "Biden High-Income Tax Increase" in rows
+    assert "Treasury: Top Rate to 39.6% (on 2024 Law)" in rows
     # Leaving capital gains out of the base must bring the rows closer on
     # average. The average is the claim: one row can sit nearer its target on
     # the wrong base, and since planning/lanes/REVIEW_income_class_split.md the

@@ -28,18 +28,29 @@ _ETI = (
 )
 _THRESHOLD = (
     "The model sets thresholds on taxable income and applies them to IRS "
-    "income classes, which use adjusted gross income. Those dollar thresholds "
-    "stay fixed while incomes grow over the decade."
+    "income classes, which use adjusted gross income. It reads the threshold in "
+    "2023 dollars and lets it rise with incomes, so the change reaches about the "
+    "same share of people every year. A threshold fixed in dollars would reach "
+    "more people each year, and the estimate would be larger."
 )
 _NO_ROW = (
     "No published score is on file for this exact policy, so the gap to a "
     "published figure cannot be measured. How this kind of policy fares against "
     "published scores is on the Methods page."
 )
+_SURTAX_THRESHOLD = (
+    "It reads the threshold in 2023 dollars and lets it rise with incomes. A "
+    "threshold fixed in dollars would reach more people each year, and the "
+    "estimate would be larger."
+)
 _SURTAX = (
+    "The model applies the surtax to all taxable income above the threshold, "
+    "capital gains and dividends included, using IRS Statistics of Income "
+    "classes. " + _SURTAX_THRESHOLD
+)
+_SURTAX_ON_AGI = (
     "The model applies the surtax to adjusted gross income above the "
-    "threshold, using IRS Statistics of Income classes. The dollar threshold "
-    "is not indexed."
+    "threshold, using IRS Statistics of Income classes. " + _SURTAX_THRESHOLD
 )
 _TARIFF_CONVENTIONAL = (
     "The figure is a conventional score. It nets out tariff avoidance and the "
@@ -90,13 +101,18 @@ _PHARMA = (
 PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     # --- Individual income tax -------------------------------------------
     "top-rate-39-6": (
-        "The published score is Treasury's, on FY2025-2034. This page's figure "
-        "is on FY2026-2035 against CBO's February 2026 baseline, so the two "
-        "differ by more than the model's own gap; the box above gives both.",
-        "The model applies the four filing-status thresholds Treasury prints "
-        "($450,000 joint, $425,000 head of household, $400,000 single, $225,000 "
-        "married filing separately). It holds them fixed in dollars, while the "
-        "proposal indexes them to inflation after 2024.",
+        "Treasury scored this proposal in March 2024, when the top rate was "
+        "already due to return to 39.6% in 2026. The July 2025 law made 37% "
+        "permanent, so the same change now raises revenue in every year. The box "
+        "above shows the calculator on Treasury's terms as well as on today's "
+        "law.",
+        "This page adds 2.6 points above one $400,000 threshold for everyone. "
+        "Treasury's proposal used $450,000 for couples, $425,000 for heads of "
+        "household, $400,000 for single filers and $225,000 for married people "
+        "filing separately.",
+        "The model reads the $400,000 threshold in 2023 dollars and lets it rise "
+        "with incomes. Holding it at $400,000 every year would raise the estimate "
+        "by about a fifth.",
         _ETI,
     ),
     "top-rate-45": (_NO_ROW, _THRESHOLD, _ETI),
@@ -114,7 +130,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         _NO_ROW,
         "This is an income surtax. Senator Warren's Ultra-Millionaire Tax Act is "
         "a tax on net worth, which this calculator does not model.",
-        _SURTAX,
+        _SURTAX_ON_AGI,
     ),
     "medicare-surcharge-2pp": (
         _NO_ROW,

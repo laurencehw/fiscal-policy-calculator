@@ -140,14 +140,20 @@ Where:
 ```python
 rate_change = 0.026  # 2.6 percentage points
 threshold = 400_000
-affected_filers = 1.8M  # From IRS SOI
-avg_income = 1.2M       # Average total income of filers above $400K
-marginal_income = 1.2M - 0.4M = 800K  # Income ABOVE threshold
+affected_filers = 3.82M  # IRS SOI, tax year 2023
+avg_income = 1.009M      # Their average taxable income
+marginal_income = 1.009M - 0.4M = 609K  # Income ABOVE threshold
 
-static_revenue = 0.026 × 800,000 × 1,800,000 = $37.4B/year
+static_revenue = 0.026 × 609,000 × 3,820,000 = $60.5B/year
 ```
 
+About 36% of that income is long-term capital gains and qualified dividends, which have their own rates, so an ordinary-rate change raises about $38.5B a year on 2023 incomes. The app's score for fiscal 2026 to 2035 then grows the base with CBO's projections and takes off the behavioral response.
+
 Only income *above* the threshold is subject to the rate change. A filer earning $500K with a $400K threshold has only $100K of marginal income affected.
+
+**When the threshold falls inside an SOI income class.** SOI prints one row for everyone with income between $200,000 and $500,000: a count of returns and a total of income. To score a $400,000 threshold the model has to say how many of those returns, and how much of that income, sit above it. It fits a Pareto curve to each class, bounded by the class's own floor and ceiling and chosen so that it reproduces the class's count and total, and reads both shares off the curve (`fiscal_model/data/class_density.py`). No constant is typed in. In the $200,000 to $500,000 class for 2023, 11.3% of returns lie above $400,000 and they hold 17.5% of the income, which puts their average at about $445,000.
+
+Until December 2026 the model gave the part above the threshold the same share of returns and of income, a third of each, so people above $400,000 were scored at the whole class's average income of about $288,000. The result was that a rate rise starting at $400,000 raised *less* than the same rise starting at $500,000. A threshold that is itself a class boundary, such as $200,000, $500,000 or $1 million, was never affected.
 
 ### The generic income-tax base, in three parts
 
@@ -378,7 +384,7 @@ from fiscal_model.data import IRSSOIData
 
 irs = IRSSOIData()
 bracket_info = irs.get_filers_by_bracket(year=2023, threshold=400_000)
-# Returns: {'num_filers': 1.8M, 'avg_taxable_income': 1.2M, ...}
+# Returns: {'num_filers': 3.82M, 'avg_taxable_income': 1.01M, ...}
 ```
 
 **Tax-year basis and data lag.** SOI tables are compiled on a **tax year**
@@ -426,7 +432,7 @@ behavioral_offset = static_effect * ETI * w   # signed, same sign as static
 - `τ` is CBO's statutory ordinary rate (publication 53724, via `cbo_tax_parameters`) at each SOI class's mean taxable income per return, in its own filing status's schedule, weighted by that class's income above the floor.
 - `a` comes from SOI Table 1.1, apportioned across filing statuses as the static base is, measured in the policy's own `income_measure`. `z*` is the return-weighted mean of the per-status floors; a $0 floor gives `a = 1`.
 
-The weight is about 0.35 for a change to every bracket and 1.0-1.4 above $200K-$600K. Every other policy keeps the flat `w = 0.5` the engine used before lane SSG (`planning/lanes/SSG_bracket_behavioural_offset.md`), including capital gains, corporate, payroll, credits and every `TaxPolicy` subclass. τ is federal only; state and payroll rates are not in it.
+The weight is about 0.35 for a change to every bracket and 0.9 to 1.0 from $200K up. Every other policy keeps the flat `w = 0.5` the engine used before lane SSG (`planning/lanes/SSG_bracket_behavioural_offset.md`), including capital gains, corporate, payroll, credits and every `TaxPolicy` subclass. τ is federal only; state and payroll rates are not in it.
 
 *(This line carried a leading minus until the 2026-09 docs sync. `TaxPolicy.estimate_behavioral_offset` returns `static_effect * self.taxable_income_elasticity * 0.5` and its docstring says "Returns a SIGNED value with the same sign as `static_effect`", so the minus was a transcription error — and reading it as written is precisely the defect PR #119's sweep found in seven modules.)*
 
@@ -2231,7 +2237,7 @@ commit that lands *before* the commit that first scores it.
 | 1pp all brackets | −$960B | −$920B | 4% | JCT |
 | 5pp top rate ($1M+) | −$700B | −$648B | 7% | TPC |
 | New 1% payroll tax (all earnings) | −$1,282B | −$1,378B | 8% | CBO Options 2025–2034 #61 |
-| Biden top rate 39.6% ($400K+) | −$246B | −$223B | 9% | Treasury (Green Book FY2025) |
+| Biden top rate 39.6% ($400K+), on the 2024 law Treasury used | −$246B | −$151B | 39% | Treasury (Green Book FY2025) |
 | Social Security Fairness Act, WEP/GPO repeal | +$196B | +$215B | 10% | CBO |
 | LTCG + qualified dividends +2pp | −$103B | −$93B | 10% | CBO Options 2025–2034 #47 |
 | Fiscal Responsibility Act 2023, discretionary caps | −$1,332B | −$1,170B | 12% | CBO |
@@ -2244,15 +2250,16 @@ commit that lands *before* the commit that first scores it.
 | Corporate rate +1pp | −$136B | −$145B | 7% | CBO Options 2025–2034 #64 (a **JCT** estimate) |
 | CBO Option 46 alternative 1 (AGI surtax +1pp, $20K) | −$1,440B | −$723B | 50% | CBO Options 2025–2034 #46 |
 
-**44 pre-registered cases, mean absolute error 10.5% (median 8.5%); 34 of 44
-within 15%, 41 of 44 within 25%** (`scripts/cold_holdout.py`; full table in
-[VALIDATION.md](VALIDATION.md)). The same 44 rows read 18.0% and 35 of 44
-until PR #173 priced the three pre-2024 corporate rows on the CBO Outlook
+**44 pre-registered cases, mean absolute error 11.5% (median 9.1%); 33 of 44
+within 15%, 40 of 44 within 25%** (`scripts/cold_holdout.py`; full table in
+[VALIDATION.md](VALIDATION.md)). They read 10.5%, 34 and 41 until 2026-12-22,
+when Treasury's 39.6% row was priced on the law Treasury used and went from 1%
+to 39% off. The same 44 rows read 18.0% and 35 of 44 until PR #173 priced the three pre-2024 corporate rows on the CBO Outlook
 their own *Options* editions name. The selected rows above are a sample and some
 are a pre-R3 snapshot; do **not** quote them as the live battery, and do **not**
 collapse the tier into one tolerance. The pre-R3 reading was 22 @ 11.8%.
-Ordinary-bracket and AGI-inclusive rate changes at conventional thresholds land
-at **1.5–22.4%**; discretionary funding changes, now scored through the
+Ordinary-bracket and AGI-inclusive rate changes land within **25%**, apart from
+Treasury's 39.6% proposal at 39%; discretionary funding changes, now scored through the
 budget-authority-to-outlay spend-out model described above, land at **0–11%**
 for the five CBO Options rows and **10–18%** for the three enacted-law
 components; the tier's one tax-expenditure cap, CBO Option 56, lands at **13%**

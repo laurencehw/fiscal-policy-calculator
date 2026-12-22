@@ -220,3 +220,7 @@ gate was loosened.
    −$145.3B, and the ROUTE_TO_9 package reproduction −$1,038.83B →
    −$1,109.10B. The home page's worked examples were re-picked by their own
    rule (close, class mean, worst held-out miss) because the class mean moved.
+
+## Note added 2026-12-22
+
+The tail parameter `a` reads the average income above the threshold, and that average was too low wherever the threshold fell inside an IRS income class. After the correction in [`REVIEW_income_class_split.md`](REVIEW_income_class_split.md) the weight is 0.962 at $400,000 (it was 1.385), 0.968 at $250,000 (1.192) and 0.933 at $600,000 (1.017). It is unchanged at $200,000, $500,000, $1 million and $2 million. The formula is this lane's and did not change.

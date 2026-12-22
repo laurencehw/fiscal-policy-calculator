@@ -65,14 +65,14 @@ def test_payloads_carry_baseline_mode_and_note():
 
 
 def test_a_model_answer_is_checked_at_the_students_own_settings():
-    # The model answer moved -$265.7B -> -$272.3B in lane B2a (base aged on
-    # CBO's taxable-income path, planning/lanes/B2a_cbo_income_path.md).
-    right = check_exercise("laffer_curve", "laffer_ug_ex1", {}, -272.0)
+    # The model answer moved -$272.3B -> -$423.4B when the income above $400,000
+    # was corrected (planning/lanes/REVIEW_income_class_split.md).
+    right = check_exercise("laffer_curve", "laffer_ug_ex1", {}, -423.0)
     assert right["correct"] and right["unit"] == "$B"
     assert "Key insight" not in right["feedback"]
     wrong = check_exercise("laffer_curve", "laffer_ug_ex1", {}, -100.0)
     assert not wrong["correct"]
-    assert "-$272.3B" in wrong["feedback"]
+    assert "-$423.4B" in wrong["feedback"]
 
 
 def test_sliders_are_held_to_their_range_and_unknown_names_are_dropped():

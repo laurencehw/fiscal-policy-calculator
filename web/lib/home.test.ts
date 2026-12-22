@@ -51,12 +51,19 @@ test("the homepage section names both figures and reads them from the export", (
 test("a fitted row is never presented without saying it is tuned and not a test", () => {
   assert.match(tierPhrase("fitted", 0.4), /Tuned to match \(not a test\)/);
   assert.doesNotMatch(tierPhrase("out_of_sample", 1.3), /Tuned|Fitted|Calibrated/i);
-  const ordinary = evidence().out_of_sample_classes.ordinary_rate_change;
+});
+
+test("the three worked rows follow the rule that picks them: close, typical of its class, and the largest miss", () => {
+  const ev = evidence();
   const rows = workedRows();
   assert.ok(rows[0].gapPct < 5, `close example is ${rows[0].gapPct}`);
-  assert.ok(Math.abs(rows[1].gapPct - ordinary.mean_abs_error) < 2, `class-mean example is ${rows[1].gapPct}`);
-  assert.ok(rows[2].gapPct > 30, `miss example is ${rows[2].gapPct}`);
-  assert.equal(rows[2].id, "cbo_opt51_gains_at_death");
+  const mean = ev.out_of_sample_classes.ordinary_rate_change.mean_abs_error;
+  const nearest = ev.out_of_sample_rows
+    .filter((row) => row.class === "ordinary_rate_change")
+    .sort((a, b) => Math.abs(a.error - mean) - Math.abs(b.error - mean))[0];
+  assert.equal(rows[1].id, nearest.policy_id, `nearest to the ${mean}% class mean`);
+  const largest = [...ev.out_of_sample_rows].sort((a, b) => b.error - a.error)[0];
+  assert.equal(rows[2].id, largest.policy_id, `largest miss is ${largest.error}%`);
 });
 
 test("the homepage does not hardcode a dollar figure", () => {

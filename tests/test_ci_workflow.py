@@ -300,35 +300,29 @@ def test_the_capital_gains_ceiling_records_wave_cs_tightening():
     assert _per_class_ceilings(workflow)["capital_gains"] == 18
 
 
-def test_the_ordinary_rate_ceiling_stays_where_lane_r2_put_it():
-    """The one ceiling that is now TIGHTER than its own re-derivation.
+def test_the_ordinary_rate_ceiling_was_raised_once_with_its_reason():
+    """The one ceiling that has gone up without a new row, and why.
 
-    R2 set 15 from a class mean of 11.32%. R1 then moved the class to 12.9%,
-    which re-derives to ``ceil(12.9 x 1.25) = 17``, and Wave F's PR #165 moved it
-    again to 13.85% -- ``ceil(13.85 x 1.25) = 18`` -- so the rule would now
-    *allow* a gate three points looser than the one in place, and has allowed a
-    looser one for two waves running. It is not taken: the re-derivation rule is
-    downward only, a ceiling goes to itself or tighter and never back up, and 15
-    still passes. Pinned so that a later pass reading the one-sided invariant
-    above (which only forbids ``> derived``) cannot raise it and call that a
-    re-derivation.
+    A ceiling is re-derived as ``ceil(class mean x 1.25)`` and goes down only.
+    This one has been 15 (R2), 20 (R3, a larger battery), 19 (B2a) and 12 (SSG).
 
-    Read it beside the row rather than as a number. PR #165's movement was a
-    *registered regression* -- ``cbo_opt45_top4_brackets_2pp`` 14.3% -> 17.9%
-    when the row acquired CBO's own year-indexed statutory bracket schedule --
-    and the class's median rose further than its mean (14.3% -> 16.1% against
-    12.9% -> 13.85%), so this is a ceiling held around a distribution that got
-    worse in the middle. That is the case the per-class gate exists for and the
-    pooled gate cannot see.
+    Lane ``REVIEW_income_class_split`` took the class 9.0% -> 12.6% on the same
+    11 rows, so 12 no longer passed. All of that is ``biden_high_income_tax``,
+    1.3% -> 38.8%: the near-match on record compared a change under today's law
+    with a Treasury proposal scored under the law of early 2024. The lane had
+    written down in advance that it would not raise the gate itself, so the
+    question went to the owner, who chose 16 on 2026-12-22. The workflow's rule
+    is that loosening "requires saying why in the PR", and the step comment is
+    where a later reader will look, so the reason is checked for here.
+
+    16 is what the rule gives and no more, so the next change that worsens the
+    class is stopped again.
     """
     workflow = VALIDATION_DASHBOARD_WORKFLOW_PATH.read_text(encoding="utf-8")
-    # Lane R3 (PR #169) grew the class 4 -> 11 rows at 15.3%. A NEW battery is
-    # the one case the rule re-derives upward -- "headroom for a new hard case"
-    # -- and 15 no longer passes: ceil(15.3 x 1.25) = 20. Lane B2a then moved
-    # the class to 15.0% on the same battery, which re-derives downward to
-    # ceil(15.05 x 1.25) = 19, and the gate followed. Lane SSG then took the
-    # class to 9.0% on the same battery: ceil(9.0 x 1.25) = 12.
-    assert _per_class_ceilings(workflow)["ordinary_rate_change"] == 12
+    assert _per_class_ceilings(workflow)["ordinary_rate_change"] == 16
+    assert "ordinary_rate_change  ceil(12.6 x 1.25) = 16, raised 12 -> 16" in workflow
+    assert "by the owner's decision of 2026-12-22" in workflow
+    assert "biden_high_income_tax" in workflow
 
 
 def test_the_workflow_records_every_gate_re_derivation_including_the_null_ones():

@@ -388,7 +388,9 @@ KNOWN_SCORES: dict[str, CBOScore] = {
 
     "biden_high_income_tax": CBOScore(
         policy_id="biden_high_income_tax",
-        name="Biden High-Income Tax Increase",
+        # The law is in the name because the preset that shares this target is
+        # scored on today's law and reads nearly three times as much.
+        name="Treasury: Top Rate to 39.6% (on 2024 Law)",
         description="Increase top marginal rate to 39.6% for income above $400K "
                    "(single) / $450K (married). Restore pre-TCJA top rate.",
         # The target: the Green Book row this record cites, "Increase the top

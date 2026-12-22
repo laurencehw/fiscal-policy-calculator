@@ -56,15 +56,15 @@ exercises:
       - level: 1
         text: >
           A tax increase on income above $400K affects almost exclusively
-          the top 1-2% of filers. Look at the "Share of total" column in
+          the top 2-3% of filers. Look at the "Share of total" column in
           the "Who pays" table. The top quintile (80th-100th percentile)
           will bear close to 100% of this tax change.
       - level: 2
         text: >
-          For a threshold of $400K, approximately 1.8M filers are affected
-          out of ~150M total. The top 20% starts at roughly $100K income,
+          For a threshold of $400K, approximately 3.8M returns are affected
+          out of about 161M (2023). The top 20% starts at roughly $100K income,
           so some of the top quintile (those with $100K-$400K) are unaffected.
-          The top 1-5% (above $400K) bears nearly all of the burden.
+          The top 2-3% (above $400K) bears nearly all of the burden.
     validation:
       answer_unit: "%"
       method: range_check

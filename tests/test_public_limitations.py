@@ -13,8 +13,12 @@ import re
 
 import pytest
 
-from fiscal_model.app_data import PRESETS_BY_ID
+from fiscal_model.app_data import PRESET_POLICIES, PRESETS_BY_ID
+from fiscal_model.baseline import APP_DEFAULT_START_YEAR
+from fiscal_model.policies import PolicyType, TaxPolicy
+from fiscal_model.policies_core import DEFAULT_THRESHOLD_INDEXATION
 from fiscal_model.preset_ids import resolve_preset
+from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.validation.credibility import get_credibility_for_result
 from fiscal_model.validation.public_limitations import PUBLIC_LIMITATIONS
 
@@ -67,3 +71,66 @@ def test_the_corporate_page_prints_no_identifier_and_no_duplicate():
     assert not any(CODE.search(line) for line in cred.limitations)
     gilti = [line for line in cred.limitations if "GILTI" in line]
     assert len(gilti) == 1
+
+
+def _ten_year(rate_change: float, threshold: float, indexation: str, ordinary: bool) -> float:
+    policy = TaxPolicy(
+        name="threshold wording",
+        description="threshold wording",
+        policy_type=PolicyType.INCOME_TAX,
+        rate_change=rate_change,
+        affected_income_threshold=threshold,
+        ordinary_income_base=ordinary,
+        threshold_indexation=indexation,
+        start_year=APP_DEFAULT_START_YEAR,
+    )
+    scorer = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR)
+    return float(sum(scorer.score_policy(policy).final_deficit_effect))
+
+
+def test_the_threshold_sentences_describe_what_the_model_does():
+    """Six pages said the dollar threshold stays fixed while incomes grow.
+
+    The model does the opposite: a threshold is read in the IRS data's 2023
+    dollars and rises with the income base it is measured against. The pages now
+    say so, and say which way a fixed threshold would move the figure.
+    """
+    assert DEFAULT_THRESHOLD_INDEXATION == "income"
+    threshold_pages = [
+        preset_id
+        for preset_id, lines in PUBLIC_LIMITATIONS.items()
+        if any("rise with incomes" in line for line in lines)
+    ]
+    assert sorted(threshold_pages) == [
+        "medicare-surcharge-2pp",
+        "middle-class-rate-cut-2pp",
+        "millionaire-surtax-5pp",
+        "top-rate-39-6",
+        "top-rate-45",
+        "ultra-millionaire-surtax-3pp",
+    ]
+    for lines in PUBLIC_LIMITATIONS.values():
+        for line in lines:
+            assert "stay fixed while incomes grow" not in line
+            assert "is not indexed" not in line
+
+    for preset_id in threshold_pages:
+        preset = PRESET_POLICIES[resolve_preset(preset_id)]
+        rate, threshold = preset["rate_change"] / 100.0, float(preset["threshold"])
+        ordinary = not preset.get("agi_inclusive_base", False)
+        rising = _ten_year(rate, threshold, "income", ordinary)
+        fixed = _ten_year(rate, threshold, "nominal", ordinary)
+        assert abs(fixed) > abs(rising), preset_id
+        if preset_id == "top-rate-39-6":
+            # "by about a fifth" on that page.
+            assert 0.15 <= abs(fixed) / abs(rising) - 1.0 <= 0.25
+
+
+def test_the_surtax_sentences_name_the_income_column_the_model_reads():
+    """Only the surtax above $2 million is priced on adjusted gross income; the
+    other two read taxable income, and all three pages used to say AGI."""
+    for preset_id in ("millionaire-surtax-5pp", "medicare-surcharge-2pp", "ultra-millionaire-surtax-3pp"):
+        on_agi = PRESET_POLICIES[resolve_preset(preset_id)].get("income_measure") == "agi"
+        text = " ".join(PUBLIC_LIMITATIONS[preset_id])
+        assert ("adjusted gross income above the threshold" in text) is on_agi, preset_id
+        assert ("all taxable income above the threshold" in text) is not on_agi, preset_id
