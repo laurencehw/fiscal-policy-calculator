@@ -120,7 +120,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         _NO_ROW,
         "A rate cut tests the model in the direction CBO's Options volumes never "
         "do. The sealed tax-cut checks on the Methods page show the model "
-        "understating Tax Foundation's estimate of a top-rate cut by about 63%, "
+        "understating Tax Foundation's estimate of a top-rate cut by about 58%, "
         "so read cuts with more caution than rises.",
         _ETI,
     ),

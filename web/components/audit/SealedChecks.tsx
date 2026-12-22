@@ -62,8 +62,8 @@ export function SealedChecks({
       <ul>
         <li>
           <b>The top-rate cut is understated by more than half.</b> Even with no behavioral response, the
-          calculator&apos;s base of ordinary income above the top bracket yields about half what Tax Foundation finds
-          for each point of rate. The gap comes from the base, not the behavioral offset. Tax Foundation&apos;s
+          calculator&apos;s base of ordinary income above the top bracket yields a little over half what Tax Foundation
+          finds for each point of rate. The gap comes from the base, not the behavioral offset. Tax Foundation&apos;s
           microsimulation folds the 37% bracket into the 35% bracket and captures interactions with the pass-through
           deduction and the AMT that this calculator omits. The rise to 50% on the same bracket lands within 7%.
           Read the calculator&apos;s rate cuts with more caution than its rate rises.
