@@ -151,9 +151,11 @@ INTERACTION_CHANNELS: dict[str, frozenset[str]] = {
     "salt-cap-40k-permanent": frozenset({SALT_ITEMIZATION}),
     "salt-deduction-eliminate": frozenset({SALT_ITEMIZATION}),
     "charitable-deduction-cap": frozenset({SALT_ITEMIZATION}),
-    # P.L. 119-21's temporary deductions (bet 3b). They reduce the same
-    # taxable income, and CBO prices each alone with no combined figure, so
-    # picking two is interacting and unmeasured. No microsim path.
+    # P.L. 119-21's temporary deductions. They reduce the same taxable income,
+    # and CBO prices each alone with no combined figure, so picking two is
+    # interacting and unmeasured. Each is scored alone from Treasury's claims
+    # (lane BL1); the CPS tax units carry no tips, overtime or car-loan
+    # interest, so the overlap has no microsim path.
     "tips-deduction-permanent": frozenset({"pl119_21_deductions"}),
     "overtime-deduction-permanent": frozenset({"pl119_21_deductions"}),
     "senior-deduction-permanent": frozenset({"pl119_21_deductions"}),

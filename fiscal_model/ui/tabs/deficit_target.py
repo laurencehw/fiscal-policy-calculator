@@ -137,23 +137,6 @@ _SCORE_ONLY_ENTRIES: dict[str, dict[str, Any]] = {
         "build_id": "salt-deduction-eliminate",
         "area": "Tax Expenditures",
     },
-    # Bet 3b: P.L. 119-21's temporary deductions, extended past 2028 (CBO 61466).
-    "📋 Keep No Tax on Tips After 2028 ($52B)": {
-        "build_id": "tips-deduction-permanent",
-        "area": "Tax Expenditures",
-    },
-    "📋 Keep No Tax on Overtime After 2028 ($137B)": {
-        "build_id": "overtime-deduction-permanent",
-        "area": "Tax Expenditures",
-    },
-    "📋 Keep the Senior Deduction After 2028 ($129B)": {
-        "build_id": "senior-deduction-permanent",
-        "area": "Tax Expenditures",
-    },
-    "📋 Keep the Car-Loan Interest Deduction After 2028 ($66B)": {
-        "build_id": "car-loan-interest-deduction-permanent",
-        "area": "Tax Expenditures",
-    },
     # Ten CBO spending options (pub. 60557). Score-only, with values tags
     # asserted in fiscal_model/spending_options.py because the distribution
     # engine has no outlay side.

@@ -363,11 +363,9 @@ CBO_SCORE_MAP = {
     # letter to Sen. Merkley, 4 Aug 2025, publication 61466, data file Table 2
     # ("cost of extension"), conventional, January 2025 baseline,
     # FY2025-2034. CBO prints no combined figure for the four; they sum to
-    # \\$384B. All four are SCORE-ONLY: the engine has no income base for
-    # tips, overtime or car-loan interest, so Build quotes these as list
-    # prices and nothing scores them. Read on Laurence's machine on
-    # 2026-11-18 because cbo.gov is refused from the cloud
-    # (/mnt/project-files/sources/fpc-sources-2026-11-18.md, section 3).
+    # \\$384B. Read 2026-11-18 from CBO's data file. Lane BL1 (2026-12-21)
+    # gave all four a mechanism (fiscal_model/temporary_deductions.py); these
+    # stay the list prices and the scorecard targets.
     "📋 Keep No Tax on Tips After 2028 ($52B)": {
         "official_score": 52.0,
         "source": "CBO/JCT (pub. 61466)",
@@ -1002,6 +1000,46 @@ PRESET_POLICIES = {
         "is_corporate": False,
         "is_expenditure": True,
         "expenditure_type": "cap_charitable",
+    },
+    "📋 Keep No Tax on Tips After 2028 ($52B)": {
+        "rate_change": 0.0,
+        "threshold": 0,
+        "description": "The July 2025 law lets workers deduct up to \\$25,000 of qualified tips a year for 2025 through 2028. This keeps the deduction after 2028. CBO and JCT put the cost at \\$52B over FY2025-2034 (pub. 61466). This calculator prices it from what filers claimed for 2025 (Treasury: more than 7.5 million returns, averaging more than \\$7,000).",
+        "is_tcja": False,
+        "is_corporate": False,
+        "is_expenditure": True,
+        "expenditure_type": "keep_temporary_deduction",
+        "deduction": "tips",
+    },
+    "📋 Keep No Tax on Overtime After 2028 ($137B)": {
+        "rate_change": 0.0,
+        "threshold": 0,
+        "description": "The July 2025 law lets workers deduct the premium part of overtime pay, up to \\$12,500 a year (\\$25,000 for couples), for 2025 through 2028. This keeps the deduction after 2028. CBO and JCT put the cost at \\$137B over FY2025-2034 (pub. 61466). This calculator prices it from what filers claimed for 2025 (Treasury: more than 29 million returns, averaging more than \\$3,100).",
+        "is_tcja": False,
+        "is_corporate": False,
+        "is_expenditure": True,
+        "expenditure_type": "keep_temporary_deduction",
+        "deduction": "overtime",
+    },
+    "📋 Keep the Senior Deduction After 2028 ($129B)": {
+        "rate_change": 0.0,
+        "threshold": 0,
+        "description": "The July 2025 law gives people 65 and over an extra \\$6,000 deduction for 2025 through 2028, phased out above \\$75,000 of income (\\$150,000 for couples). This keeps it after 2028. CBO and JCT put the cost at \\$129B over FY2025-2034 (pub. 61466). This calculator prices it from what filers claimed for 2025 (Treasury: more than 35 million returns, averaging more than \\$7,500).",
+        "is_tcja": False,
+        "is_corporate": False,
+        "is_expenditure": True,
+        "expenditure_type": "keep_temporary_deduction",
+        "deduction": "senior",
+    },
+    "📋 Keep the Car-Loan Interest Deduction After 2028 ($66B)": {
+        "rate_change": 0.0,
+        "threshold": 0,
+        "description": "The July 2025 law lets buyers of new US-assembled cars deduct up to \\$10,000 of loan interest a year for 2025 through 2028, on loans made after 2024. This keeps the deduction after 2028. CBO and JCT put the cost at \\$66B over FY2025-2034 (pub. 61466). This calculator prices it from what filers claimed for 2025 (Treasury: more than 1.4 million returns, averaging more than \\$1,800).",
+        "is_tcja": False,
+        "is_corporate": False,
+        "is_expenditure": True,
+        "expenditure_type": "keep_temporary_deduction",
+        "deduction": "car_loan",
     },
     "Top Rate to 39.6% (Biden FY2025)": {
         "rate_change": 2.6,

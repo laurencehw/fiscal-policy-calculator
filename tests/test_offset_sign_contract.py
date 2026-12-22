@@ -400,7 +400,8 @@ def test_no_other_row_left_the_fitted_tier():
     # provenance lane registered the FY2022 Green Book's rate-only row as a
     # second published corporate benchmark, unfitted by construction; H9's
     # five revised rows are the five that joined it.
-    assert len(reconstructions) == 41, len(reconstructions)
+    # Lane BL1's four temporary deductions arrived after that count was 41.
+    assert len(reconstructions) == 45, len(reconstructions)
     # And every row that left is named, so "the tier shrank" can never be a diff
     # nobody had to explain.
     moved_by_h9 = {

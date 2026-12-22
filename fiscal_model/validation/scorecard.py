@@ -36,6 +36,7 @@ from .specialized import (
     validate_all_climate,
     validate_all_corporate,
     validate_all_credits,
+    validate_all_deductions,
     validate_all_enforcement,
     validate_all_estate,
     validate_all_expenditures,
@@ -79,6 +80,9 @@ DEFAULT_RUNNERS: dict[str, Callable[..., list[ValidationResult]]] = {
     "Pharma": validate_all_pharma,
     "Enforcement": validate_all_enforcement,
     "Climate": validate_all_climate,
+    # Lane BL1: P.L. 119-21's temporary deductions kept after 2028, priced from
+    # Treasury's filing-season counts and scored against CBO 61466.
+    "Deductions": validate_all_deductions,
     # Phase D, plan section 4.3: the first sourced line-item block in the
     # calibrated tier - individual rows of JCT's JCX-35-25 estimate of
     # P.L. 119-21, scored on the January 2025 baseline CBO measured the law

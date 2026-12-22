@@ -93,7 +93,7 @@ def test_no_badge_without_an_official_score():
     )
 
 
-def test_the_two_sets_are_the_same_42_presets():
+def test_the_two_sets_are_the_same_46_presets():
     """Pinned as a count as well as a set, so a preset added without either half
     is a failure rather than a silent shrink on both sides.
 
@@ -104,11 +104,12 @@ def test_the_two_sets_are_the_same_42_presets():
     comparison, which is the normal case for most of the catalog. The catalog
     count is unchanged at 52, which is the point of pinning all three: the
     presets did not go anywhere, only the claims about them did. Bet 3 took
-    the catalog to 53 with a preset that has no published score.
+    the catalog to 53 with a preset that has no published score. Lane BL1
+    added the four temporary deductions, each with a CBO figure and a row.
     """
-    assert len(_presets_with_an_official_score()) == 42
-    assert len(PRESET_ID_TO_SCORECARD_ID) == 42
-    assert len(_catalog_ids()) == 53
+    assert len(_presets_with_an_official_score()) == 46
+    assert len(PRESET_ID_TO_SCORECARD_ID) == 46
+    assert len(_catalog_ids()) == 57
 
 
 def test_every_badge_names_its_tier():
@@ -122,7 +123,7 @@ def test_every_badge_names_its_tier():
 
 
 def test_the_tier_composition_is_what_the_lane_registered():
-    """14 fitted / 27 unfitted reconstructions / 1 out-of-sample. If this moves,
+    """14 fitted / 31 unfitted reconstructions / 1 out-of-sample. If this moves,
     a benchmark changed tier and the docs quoting it are stale.
 
     H6 registered 20 / 21 / 3; H9's provenance pass then moved five fitted
@@ -145,12 +146,14 @@ def test_the_tier_composition_is_what_the_lane_registered():
     The corporate credit-factor lane then moved a seventh, ``corporate-28pct``
     / ``biden_corporate_28``, on the same H7 rule: ``$1,900B`` is fitted so
     *reported* hits the target, and the scorecard / app score *derived*.
+
+    Lane BL1 added the four temporary deductions as reconstructions.
     """
     counts: dict[str, int] = {}
     for preset_id in PRESET_ID_TO_SCORECARD_ID:
         tier = get_validation_badge(preset_id)["tier"]
         counts[tier] = counts.get(tier, 0) + 1
-    assert counts == {"fitted": 14, "reconstruction": 27, "out_of_sample": 1}
+    assert counts == {"fitted": 14, "reconstruction": 31, "out_of_sample": 1}
 
 
 def test_the_three_tiers_are_never_collapsed_into_one_claim():

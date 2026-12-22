@@ -674,6 +674,7 @@ _POLICY_CLASS_NAME_TO_CATEGORY: dict[str, str] = {
     "AMTPolicy": "AMT",
     "PremiumTaxCreditPolicy": "PTC",
     "TaxExpenditurePolicy": "Expenditures",
+    "TemporaryDeductionPolicy": "Deductions",
     "CapitalGainsPolicy": "CapitalGains",
     "CapitalGainsTaxPolicy": "CapitalGains",
 }

@@ -16,16 +16,16 @@
       "within_25pct": 21
     },
     "reconstruction": {
-      "mean_abs_error": 36.6,
-      "median_abs_error": 28.4,
-      "n": 39,
+      "mean_abs_error": 37.7,
+      "median_abs_error": 29.9,
+      "n": 43,
       "within_15pct": 12,
       "within_25pct": 17
     },
     "reconstruction_retired_held_in_place": {
-      "mean_abs_error": 54.2,
-      "median_abs_error": 29.1,
-      "n": 41,
+      "mean_abs_error": 53.7,
+      "median_abs_error": 30.1,
+      "n": 45,
       "within_15pct": 12,
       "within_25pct": 17
     },
@@ -710,27 +710,27 @@
             "worst_policy_id": "steel_tariff_25"
           },
           {
-            "design_weighted_mean_abs_error": 27.2,
-            "designs": 15,
+            "design_weighted_mean_abs_error": 31.7,
+            "designs": 19,
             "key": "adds_to_deficit",
             "label": "Adds to the deficit",
-            "mean_abs_error": 27.2,
-            "median_abs_error": 25.5,
-            "n": 15,
+            "mean_abs_error": 31.7,
+            "median_abs_error": 30.1,
+            "n": 19,
             "within_15pct": 6,
-            "worst_abs_error": 66.8,
-            "worst_policy_id": "extend_tcja_amt"
+            "worst_abs_error": 80.8,
+            "worst_policy_id": "keep_car_loan_deduction"
           }
         ],
         "by_size": [
           {
-            "design_weighted_mean_abs_error": 50.9,
-            "designs": 10,
+            "design_weighted_mean_abs_error": 50.2,
+            "designs": 14,
             "key": "under_200",
             "label": "Under $200B",
-            "mean_abs_error": 50.9,
-            "median_abs_error": 26.9,
-            "n": 10,
+            "mean_abs_error": 50.2,
+            "median_abs_error": 30.0,
+            "n": 14,
             "within_15pct": 3,
             "worst_abs_error": 258.1,
             "worst_policy_id": "steel_tariff_25"
@@ -762,16 +762,16 @@
         ],
         "by_source": [
           {
-            "design_weighted_mean_abs_error": 25.6,
-            "designs": 9,
+            "design_weighted_mean_abs_error": 32.6,
+            "designs": 13,
             "key": "cbo",
             "label": "CBO",
-            "mean_abs_error": 25.6,
-            "median_abs_error": 22.3,
-            "n": 9,
+            "mean_abs_error": 32.6,
+            "median_abs_error": 30.1,
+            "n": 13,
             "within_15pct": 3,
-            "worst_abs_error": 66.8,
-            "worst_policy_id": "extend_tcja_amt"
+            "worst_abs_error": 80.8,
+            "worst_policy_id": "keep_car_loan_deduction"
           },
           {
             "design_weighted_mean_abs_error": 31.8,
@@ -810,7 +810,7 @@
             "worst_policy_id": "steel_tariff_25"
           }
         ],
-        "n": 39,
+        "n": 43,
         "n_unsigned": 0
       }
     }

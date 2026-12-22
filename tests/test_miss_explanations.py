@@ -84,7 +84,15 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 #: The owner approved the last six drafts on 2026-12-07 ("Approve move
 #: ahead"), so no entry is still a draft. A new qualifying row arrives as a
 #: draft and must be added here until the owner approves it.
-STILL_DRAFT: set[str] = set()
+# Lane BL1's four rows, drafted 2026-12-21 and waiting for the owner.
+STILL_DRAFT: frozenset[str] = frozenset(
+    {
+        "keep_car_loan_deduction",
+        "keep_overtime_deduction",
+        "keep_senior_deduction",
+        "keep_tips_deduction",
+    }
+)
 
 
 def test_only_the_entries_the_owner_approved_are_approved() -> None:
@@ -578,6 +586,7 @@ def test_baseline_law_and_vintage_are_separate_kinds() -> None:
     codes = [
         cause["code"]
         for entry in load_miss_explanations()["entries"].values()
+        if entry["status"] == "approved"
         for cause in entry["causes"]
     ]
     assert codes.count("baseline_vintage") == 8

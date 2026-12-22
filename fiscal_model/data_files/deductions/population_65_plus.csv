@@ -1,0 +1,21 @@
+# Civilian noninstitutional population aged 65 and over, CBO January 2026.
+# Summed by scripts/build_deduction_inputs.py; do not edit by hand.
+# Source: https://raw.githubusercontent.com/US-CBO/cbo-data/c22d416f24055a05cbdf0b49dde4b99f66be66e2/data/economic/demographic/population_bls_2026-01.csv
+# SHA-256 of the served file: 866ff7d57aa60e56f674f90a110a6530e7e62e45497c40186f4d8041de1dadac
+year,people
+2025,61158530
+2026,62862317
+2027,65185031
+2028,66668370
+2029,68042873
+2030,69280607
+2031,70387079
+2032,71314103
+2033,72130359
+2034,72914220
+2035,73730769
+2036,74523834
+2037,75140119
+2038,75531716
+2039,75782611
+2040,75988405

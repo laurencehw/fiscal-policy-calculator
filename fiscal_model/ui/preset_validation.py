@@ -71,6 +71,11 @@ PRESET_ID_TO_SCORECARD_ID: dict[str, str] = {
     "salt-cap-repeal": "repeal_salt_cap",  # reconstruction, 1.1%
     "step-up-basis-eliminate": "eliminate_step_up",  # fitted, 4.7%
     "charitable-deduction-cap": "cap_charitable",  # reconstruction, 12.5%
+    # Lane BL1: priced from tax year 2025 claims, unfitted reconstructions.
+    "tips-deduction-permanent": "keep_tips_deduction",
+    "overtime-deduction-permanent": "keep_overtime_deduction",
+    "senior-deduction-permanent": "keep_senior_deduction",
+    "car-loan-interest-deduction-permanent": "keep_car_loan_deduction",
     # ── added by H6: a row existed for every one of these; no badge did ──
     "top-rate-39-6": "biden_high_income_tax",  # out-of-sample, 9.2%
     # ultra-millionaire-surtax-3pp and medicare-surcharge-2pp sat here
@@ -170,6 +175,30 @@ LEGACY_CALIBRATED_PRESET_IDS: frozenset[str] = frozenset(
 #: ``results_summary.salt_current_law_caption`` carries the sentence and this
 #: entry carries the measurement. Asserted to persist, like ``runner_shape``.
 HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
+    "tips-deduction-permanent": (
+        "runner_shape",
+        "app vs row differ only by the window: FY2026-2035 holds one more year "
+        "of the extension, which starts in tax year 2029, than the row's "
+        "FY2025-2034 (measured 2026-12-21, lane BL1).",
+    ),
+    "overtime-deduction-permanent": (
+        "runner_shape",
+        "app vs row differ only by the window: FY2026-2035 holds one more year "
+        "of the extension, which starts in tax year 2029, than the row's "
+        "FY2025-2034 (measured 2026-12-21, lane BL1).",
+    ),
+    "senior-deduction-permanent": (
+        "runner_shape",
+        "app vs row differ only by the window: FY2026-2035 holds one more year "
+        "of the extension, which starts in tax year 2029, than the row's "
+        "FY2025-2034 (measured 2026-12-21, lane BL1).",
+    ),
+    "car-loan-interest-deduction-permanent": (
+        "runner_shape",
+        "app vs row differ only by the window: FY2026-2035 holds one more year "
+        "of the extension, which starts in tax year 2029, than the row's "
+        "FY2025-2034 (measured 2026-12-21, lane BL1).",
+    ),
     "amt-repeal-corporate": (
         "runner_shape",
         "app 217.0 vs row 219.5 (1.1%), measured 2026-11-26 when lane REVIEW-5 "

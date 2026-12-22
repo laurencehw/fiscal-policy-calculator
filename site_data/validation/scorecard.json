@@ -1,11 +1,11 @@
 {
-  "total_entries": 99,
+  "total_entries": 103,
   "within_5pct": 29,
   "within_10pct": 45,
   "within_15pct": 60,
   "within_20pct": 65,
-  "direction_match": 99,
-  "poor": 34,
+  "direction_match": 103,
+  "poor": 38,
   "by_tier": {
     "out_of_sample": {
       "n": 44,
@@ -20,9 +20,9 @@
       "within_15pct": 14
     },
     "reconstruction": {
-      "n": 39,
-      "mean_abs_percent_difference": 36.60174815140384,
-      "median_abs_percent_difference": 28.397925218701808,
+      "n": 43,
+      "mean_abs_percent_difference": 37.694373834578485,
+      "median_abs_percent_difference": 29.93955696202534,
       "within_15pct": 12
     },
     "retired": {
@@ -32,35 +32,35 @@
       "within_15pct": 0
     }
   },
-  "calibrated_entries": 55,
+  "calibrated_entries": 59,
   "generic_entries": 44,
   "holdout_entries": 10,
   "validation_note": "Scorecard entries are published-score benchmark comparisons. The post-lock holdout protocol revenue-scorecard-post-lock-2026-05-02 was locked on 2026-05-02; holdout labels are future regression checkpoints, not retroactive historical out-of-sample claims.",
   "ratings_breakdown": {
     "Excellent": 29,
     "Acceptable": 20,
-    "Poor": 34,
+    "Poor": 38,
     "Good": 16
   },
   "provenance_breakdown": {
-    "line_item": 80,
+    "line_item": 84,
     "line_item_differs": 8,
     "secondhand": 7,
     "model_estimate": 4,
     "unclassified": 0
   },
   "calibrated_provenance_breakdown": {
-    "line_item": 36,
+    "line_item": 40,
     "line_item_differs": 8,
     "secondhand": 7,
     "model_estimate": 4,
     "unclassified": 0
   },
-  "calibrated_published_entries": 51,
+  "calibrated_published_entries": 55,
   "calibrated_model_estimate_entries": 4,
-  "published_entries": 95,
+  "published_entries": 99,
   "model_estimate_entries": 4,
-  "transcribed_entries": 44,
+  "transcribed_entries": 48,
   "line_item_differs_entries": 8,
   "revised_target_entries": 22,
   "retired_target_entries": 2,
@@ -190,6 +190,14 @@
         "Good": 1,
         "Excellent": 1,
         "Poor": 1
+      }
+    },
+    "Deductions": {
+      "n": 4,
+      "mean_abs_percent_difference": 48.34747424553128,
+      "within_15pct": 0,
+      "ratings": {
+        "Poor": 4
       }
     },
     "PL119_21": {
@@ -2121,6 +2129,167 @@
       "benchmark_table": "Chapter 5, Subchapter A, fiscal years 2025-2034 — Termination of clean vehicle credit (sec. 30D) 77,829 + Termination of qualified commercial clean vehicles credit (sec. 45W) 104,516 (p. 3 (PDF p. 5))",
       "official_10yr_billions_line_item": null,
       "sourcing_note": "The module's stated scope is exactly sections 30D and 45W, and JCT scores terminating those two at $77,829M + $104,516M = $182,345M over FY2025-2034 — 9.7% from the repository's old -$200B, and adopted through the ledger in Wave 4 (`repeal_ev_credits.v1` -> `.v2`). The Phase E pass recorded that sum as $182.4B; the two rows add to $182.3B, and the figure is corrected here. Both rows are already transcribed in this repository in `data_files/validation/pl119_21_jct_line_items.csv`, so the target is the same arithmetic the P.L. 119-21 block reads. Adding the used-vehicle credit (sec. 25E, $7.4B) would give $189.8B, and the module does not score it. The record's 'CBO' attribution was wrong: this is a JCT estimate. For scale on how much this number has moved, JCX-18-22 scored the same credits at $14.2B over FY2022-2031, and the repository's own knowledge base still carries a $30-60B range.",
+      "budget_window": "FY2025-2034",
+      "transcribed": true,
+      "evidence_type": "specialized_benchmark_comparison",
+      "holdout_status": "calibration_reference"
+    },
+    {
+      "category": "Deductions",
+      "policy_id": "keep_tips_deduction",
+      "policy_name": "Keep the tips deduction after 2028",
+      "official_10yr_billions": 52.0,
+      "official_source": "CBO/JCT (pub. 61466, cost of extension)",
+      "benchmark_kind": "Calibrated reconstruction",
+      "benchmark_date": "2025-08",
+      "benchmark_url": "https://www.cbo.gov/publication/61466",
+      "model_10yr_billions": 36.35728787484623,
+      "difference_billions": -15.642712125153771,
+      "percent_difference": -30.082138702218792,
+      "abs_percent_difference": 30.082138702218792,
+      "rating": "Poor",
+      "direction_match": true,
+      "known_limitations": [
+        "CBO's August 2025 figure predates the first filing season.",
+        "Claims are Treasury's counts of returns through the April 2026 deadline, printed as lower bounds. Late-filed returns, take-up growth and pay relabeled as tips or overtime are left out."
+      ],
+      "notes": "Priced from tax year 2025 claims; planning/lanes/BL1_deduction_extension_scores.md.",
+      "provenance": "line_item",
+      "calibrated_to_target": false,
+      "declared_calibrated_to_target": false,
+      "target_revision_id": null,
+      "superseded_10yr_billions": null,
+      "target_revision_reason": "",
+      "target_retired": false,
+      "target_retirement_reason": "",
+      "published_range_low_billions": null,
+      "published_range_high_billions": null,
+      "within_published_range": null,
+      "distance_to_published_range_billions": null,
+      "benchmark_table": "Table 2, cost of extension — Deduction for tips (sec. 70201) (data file, Table 2)",
+      "official_10yr_billions_line_item": null,
+      "sourcing_note": "Conventional cost of extending the deduction beyond 2028 on CBO's January 2025 baseline, estimated with JCT. Printed in whole billions.",
+      "budget_window": "FY2025-2034",
+      "transcribed": true,
+      "evidence_type": "specialized_benchmark_comparison",
+      "holdout_status": "calibration_reference"
+    },
+    {
+      "category": "Deductions",
+      "policy_id": "keep_overtime_deduction",
+      "policy_name": "Keep the overtime deduction after 2028",
+      "official_10yr_billions": 137.0,
+      "official_source": "CBO/JCT (pub. 61466, cost of extension)",
+      "benchmark_kind": "Calibrated reconstruction",
+      "benchmark_date": "2025-08",
+      "benchmark_url": "https://www.cbo.gov/publication/61466",
+      "model_10yr_billions": 80.04514995388807,
+      "difference_billions": -56.95485004611193,
+      "percent_difference": -41.572883245337174,
+      "abs_percent_difference": 41.572883245337174,
+      "rating": "Poor",
+      "direction_match": true,
+      "known_limitations": [
+        "CBO's August 2025 figure predates the first filing season.",
+        "Claims are Treasury's counts of returns through the April 2026 deadline, printed as lower bounds. Late-filed returns, take-up growth and pay relabeled as tips or overtime are left out."
+      ],
+      "notes": "Priced from tax year 2025 claims; planning/lanes/BL1_deduction_extension_scores.md.",
+      "provenance": "line_item",
+      "calibrated_to_target": false,
+      "declared_calibrated_to_target": false,
+      "target_revision_id": null,
+      "superseded_10yr_billions": null,
+      "target_revision_reason": "",
+      "target_retired": false,
+      "target_retirement_reason": "",
+      "published_range_low_billions": null,
+      "published_range_high_billions": null,
+      "within_published_range": null,
+      "distance_to_published_range_billions": null,
+      "benchmark_table": "Table 2, cost of extension — Deduction for overtime (sec. 70202) (data file, Table 2)",
+      "official_10yr_billions_line_item": null,
+      "sourcing_note": "Conventional cost of extending the deduction beyond 2028 on CBO's January 2025 baseline, estimated with JCT. Printed in whole billions.",
+      "budget_window": "FY2025-2034",
+      "transcribed": true,
+      "evidence_type": "specialized_benchmark_comparison",
+      "holdout_status": "calibration_reference"
+    },
+    {
+      "category": "Deductions",
+      "policy_id": "keep_senior_deduction",
+      "policy_name": "Keep the senior deduction after 2028",
+      "official_10yr_billions": 129.0,
+      "official_source": "CBO/JCT (pub. 61466, cost of extension)",
+      "benchmark_kind": "Calibrated reconstruction",
+      "benchmark_date": "2025-08",
+      "benchmark_url": "https://www.cbo.gov/publication/61466",
+      "model_10yr_billions": 181.75350462105644,
+      "difference_billions": 52.753504621056436,
+      "percent_difference": 40.89418962872592,
+      "abs_percent_difference": 40.89418962872592,
+      "rating": "Poor",
+      "direction_match": true,
+      "known_limitations": [
+        "The census survey behind the tax value leaves out pension income, so older people's tax rates are uncertain.",
+        "The $6,000 amount and its income limits are not indexed. The average deduction is held at its 2025 level, which overstates the cost as incomes rise into the phase-out.",
+        "Claims are Treasury's counts of returns through the April 2026 deadline, printed as lower bounds. Late-filed returns, take-up growth and pay relabeled as tips or overtime are left out."
+      ],
+      "notes": "Priced from tax year 2025 claims; planning/lanes/BL1_deduction_extension_scores.md.",
+      "provenance": "line_item",
+      "calibrated_to_target": false,
+      "declared_calibrated_to_target": false,
+      "target_revision_id": null,
+      "superseded_10yr_billions": null,
+      "target_revision_reason": "",
+      "target_retired": false,
+      "target_retirement_reason": "",
+      "published_range_low_billions": null,
+      "published_range_high_billions": null,
+      "within_published_range": null,
+      "distance_to_published_range_billions": null,
+      "benchmark_table": "Table 2, cost of extension — Deduction for seniors (sec. 70103) (data file, Table 2)",
+      "official_10yr_billions_line_item": null,
+      "sourcing_note": "Conventional cost of extending the deduction beyond 2028 on CBO's January 2025 baseline, estimated with JCT. Printed in whole billions.",
+      "budget_window": "FY2025-2034",
+      "transcribed": true,
+      "evidence_type": "specialized_benchmark_comparison",
+      "holdout_status": "calibration_reference"
+    },
+    {
+      "category": "Deductions",
+      "policy_id": "keep_car_loan_deduction",
+      "policy_name": "Keep the car-loan interest deduction after 2028",
+      "official_10yr_billions": 66.0,
+      "official_source": "CBO/JCT (pub. 61466, cost of extension)",
+      "benchmark_kind": "Calibrated reconstruction",
+      "benchmark_date": "2025-08",
+      "benchmark_url": "https://www.cbo.gov/publication/61466",
+      "model_10yr_billions": 12.645147632143468,
+      "difference_billions": -53.35485236785653,
+      "percent_difference": -80.84068540584323,
+      "abs_percent_difference": 80.84068540584323,
+      "rating": "Poor",
+      "direction_match": true,
+      "known_limitations": [
+        "Claims grow only because each year adds another year of loans made after 2024. About 1.4 million returns claimed the deduction for 2025, far fewer than CBO and JCT's 2025 estimates imply.",
+        "Claims are Treasury's counts of returns through the April 2026 deadline, printed as lower bounds. Late-filed returns, take-up growth and pay relabeled as tips or overtime are left out."
+      ],
+      "notes": "Priced from tax year 2025 claims; planning/lanes/BL1_deduction_extension_scores.md.",
+      "provenance": "line_item",
+      "calibrated_to_target": false,
+      "declared_calibrated_to_target": false,
+      "target_revision_id": null,
+      "superseded_10yr_billions": null,
+      "target_revision_reason": "",
+      "target_retired": false,
+      "target_retirement_reason": "",
+      "published_range_low_billions": null,
+      "published_range_high_billions": null,
+      "within_published_range": null,
+      "distance_to_published_range_billions": null,
+      "benchmark_table": "Table 2, cost of extension — Deduction for car-loan interest (sec. 70203) (data file, Table 2)",
+      "official_10yr_billions_line_item": null,
+      "sourcing_note": "Conventional cost of extending the deduction beyond 2028 on CBO's January 2025 baseline, estimated with JCT. Printed in whole billions.",
       "budget_window": "FY2025-2034",
       "transcribed": true,
       "evidence_type": "specialized_benchmark_comparison",
@@ -4627,6 +4796,79 @@
         "known_limitations": [
           "Scored as a $7,500 credit on a 1.5M-vehicle base growing 15%/yr; the income and vehicle-price caps, the separate used (25E) and commercial (45W) credits, and the demand response to withdrawing the subsidy are not modeled.",
           "The target moved in Wave 4 (repeal_ev_credits.v1 -> .v2) from a rounded -$200B to JCT's own two rows summed: sec. 30D ($77,829M) + sec. 45W ($104,516M) = $182,345M over FY2025-2034, which is exactly this module's stated scope. Phase E transcribed that sum as $182.4B; it is $182.3B. Adding the used-vehicle credit (sec. 25E, $7.4B) would give $189.8B. For scale on how far this number has traveled, the repo's own knowledge base still gives a $30-60B range on the 2022 baseline and JCX-18-22 scored the same credits at $14.2B over FY2022-2031."
+        ],
+        "holdout_status": "calibration_reference"
+      }
+    },
+    {
+      "surface": "revenue_scorecard",
+      "severity": "warn",
+      "policy_id": "keep_tips_deduction",
+      "category": "Deductions",
+      "rating": "Poor",
+      "message": "keep_tips_deduction has a Poor revenue scorecard rating.",
+      "details": {
+        "reason": "documented_or_generic_poor",
+        "direction_match": true,
+        "abs_percent_difference": 30.082138702218792,
+        "known_limitations": [
+          "CBO's August 2025 figure predates the first filing season.",
+          "Claims are Treasury's counts of returns through the April 2026 deadline, printed as lower bounds. Late-filed returns, take-up growth and pay relabeled as tips or overtime are left out."
+        ],
+        "holdout_status": "calibration_reference"
+      }
+    },
+    {
+      "surface": "revenue_scorecard",
+      "severity": "warn",
+      "policy_id": "keep_overtime_deduction",
+      "category": "Deductions",
+      "rating": "Poor",
+      "message": "keep_overtime_deduction has a Poor revenue scorecard rating.",
+      "details": {
+        "reason": "documented_or_generic_poor",
+        "direction_match": true,
+        "abs_percent_difference": 41.572883245337174,
+        "known_limitations": [
+          "CBO's August 2025 figure predates the first filing season.",
+          "Claims are Treasury's counts of returns through the April 2026 deadline, printed as lower bounds. Late-filed returns, take-up growth and pay relabeled as tips or overtime are left out."
+        ],
+        "holdout_status": "calibration_reference"
+      }
+    },
+    {
+      "surface": "revenue_scorecard",
+      "severity": "warn",
+      "policy_id": "keep_senior_deduction",
+      "category": "Deductions",
+      "rating": "Poor",
+      "message": "keep_senior_deduction has a Poor revenue scorecard rating.",
+      "details": {
+        "reason": "documented_or_generic_poor",
+        "direction_match": true,
+        "abs_percent_difference": 40.89418962872592,
+        "known_limitations": [
+          "The census survey behind the tax value leaves out pension income, so older people's tax rates are uncertain.",
+          "The $6,000 amount and its income limits are not indexed. The average deduction is held at its 2025 level, which overstates the cost as incomes rise into the phase-out.",
+          "Claims are Treasury's counts of returns through the April 2026 deadline, printed as lower bounds. Late-filed returns, take-up growth and pay relabeled as tips or overtime are left out."
+        ],
+        "holdout_status": "calibration_reference"
+      }
+    },
+    {
+      "surface": "revenue_scorecard",
+      "severity": "warn",
+      "policy_id": "keep_car_loan_deduction",
+      "category": "Deductions",
+      "rating": "Poor",
+      "message": "keep_car_loan_deduction has a Poor revenue scorecard rating.",
+      "details": {
+        "reason": "documented_or_generic_poor",
+        "direction_match": true,
+        "abs_percent_difference": 80.84068540584323,
+        "known_limitations": [
+          "Claims grow only because each year adds another year of loans made after 2024. About 1.4 million returns claimed the deduction for 2025, far fewer than CBO and JCT's 2025 estimates imply.",
+          "Claims are Treasury's counts of returns through the April 2026 deadline, printed as lower bounds. Late-filed returns, take-up growth and pay relabeled as tips or overtime are left out."
         ],
         "holdout_status": "calibration_reference"
       }

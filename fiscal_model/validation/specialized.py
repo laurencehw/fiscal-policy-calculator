@@ -41,6 +41,7 @@ from .specialized_pl119_21 import (
 )
 from .specialized_sectoral import (
     validate_all_climate,
+    validate_all_deductions,
     validate_all_enforcement,
     validate_all_international,
     validate_all_pharma,
@@ -55,6 +56,7 @@ __all__ = [
     "validate_all_climate",
     "validate_all_corporate",
     "validate_all_credits",
+    "validate_all_deductions",
     "validate_all_enforcement",
     "validate_all_estate",
     "validate_all_expenditures",
