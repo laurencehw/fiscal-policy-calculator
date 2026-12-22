@@ -247,13 +247,13 @@ IIJA_WINDOW_FIRST_SCORED_COMMIT = "2cde296698702e0361b13661d152a150aa922c19"
 #: protocol as the two window rows above, and the same *kind* of change: the
 #: shape input moves and the published target does not. The row is added here
 #: and first scored in :data:`RATE_LEVEL_FIRST_SCORED_COMMIT`, a *later*
-#: commit. Zeros mean "not stamped yet".
-RATE_LEVEL_ENTERED_COMMIT = "0000000000000000000000000000000000000000"
+#: commit.
+RATE_LEVEL_ENTERED_COMMIT = "5a1949cc12e41559ea9d294da32fffccd5f0c67a"
 RATE_LEVEL_ENTERED_DATE = "2026-12-22"
 
 #: Commit in which the law-matched shape was first scored (the commit that
 #: writes ``raises_rate_to`` onto the ``KNOWN_SCORES`` record).
-RATE_LEVEL_FIRST_SCORED_COMMIT = "0000000000000000000000000000000000000000"
+RATE_LEVEL_FIRST_SCORED_COMMIT = "34e6187f98de965aca37ccb62c933bd506075b08"
 
 #: The rule that prices a source which sets a rate *level*, fixed before the
 #: model was allowed to read it. Written here rather than only in the record's
