@@ -98,12 +98,16 @@ def test_average_agi_rises_with_threshold_above_ten_million():
     assert high["avg_agi"] > 100_000_000
 
 
-def test_thresholds_below_the_top_floor_are_unchanged():
-    """The tail rule only touches thresholds inside the open-ended bracket."""
+def test_a_closed_class_divides_filers_and_dollars_separately():
+    """The tail rule's own logic, one class down: the filers above a line inside
+    a class are its richer ones. This test used to pin one half for both shares.
+    ``tests/test_income_class_split.py`` has the full set."""
     irs = IRSSOIData()
     for bracket in irs.get_bracket_distribution(2023):
-        if bracket.agi_ceiling is None:
+        if bracket.agi_ceiling is None or bracket.agi_floor <= 0:
             continue
         mid = (bracket.agi_floor + bracket.agi_ceiling) / 2
         returns_share, income_share = IRSSOIData._shares_above_threshold(bracket, mid)
-        assert returns_share == income_share == pytest.approx(0.5)
+        assert 0 < returns_share < income_share < 1
+        average = bracket.total_agi * 1e9 / bracket.num_returns * income_share / returns_share
+        assert mid < average < bracket.agi_ceiling

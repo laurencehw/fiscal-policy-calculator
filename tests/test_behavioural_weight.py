@@ -43,9 +43,12 @@ def test_the_weight_rises_from_all_brackets_to_the_top():
     top = ssg_weight(_uniform(400_000.0), "taxable_income", SOI_YEAR)
     assert broad is not None and top is not None
     assert broad < LEGACY_WEIGHT < top
-    # The pre-registered figures (lane doc section 3).
+    # The pre-registered figures (lane doc section 3) were 0.345 and 1.385. The
+    # second was too large: ``a = z_m / (z_m - z*)`` was read off filers above
+    # $400,000 who had been given their whole class's average income, $287,872
+    # (planning/lanes/REVIEW_income_class_split.md).
     assert broad == pytest.approx(0.345, abs=0.001)
-    assert top == pytest.approx(1.385, abs=0.001)
+    assert top == pytest.approx(0.962, abs=0.001)
 
 
 def test_the_module_reads_no_target_and_types_no_rate():
@@ -75,7 +78,7 @@ def _tax(**kwargs) -> TaxPolicy:
 
 
 def test_a_plain_income_tax_rate_change_uses_the_ssg_weight():
-    assert _tax().behavioral_erosion_weight() == pytest.approx(1.385, abs=0.001)
+    assert _tax().behavioral_erosion_weight() == pytest.approx(0.962, abs=0.001)
 
 
 @pytest.mark.parametrize(
@@ -108,9 +111,11 @@ def test_the_offset_is_linear_in_the_weight():
     assert policy.estimate_behavioral_offset(-100.0) == pytest.approx(-100.0 * 0.25 * w)
 
 
-#: Decision 6: each moved preset names the figure it printed with 0.5.
+#: Decision 6: each moved preset names the figure 0.5 would give it. The
+#: caption works that out from the scored result, so the top-rate figure moved
+#: from -309.8 with its static score (REVIEW_income_class_split.md).
 MOVED = {
-    "Top Rate to 39.6% (Biden FY2025)": -309.8,
+    "Top Rate to 39.6% (Biden FY2025)": -481.6,
     "Middle Class Tax Cut": 1473.2,
 }
 

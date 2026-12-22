@@ -59,9 +59,11 @@ $103,350 otherwise). `IRSSOIData.get_bracket_distribution_by_status` reads this
 table for the **composition** of each AGI class only — Table 1.1 still supplies
 the level — because Table 1.2's taxable-income column is measured on *all*
 returns where Table 1.1's is measured on *taxable* returns, a 2.7% difference
-that has nothing to do with filing status. Apportioning keeps the split exactly
-neutral: a per-status base evaluated at one uniform threshold reproduces the
-pooled `get_filers_by_bracket` result to the cent.
+that has nothing to do with filing status. Apportioning keeps the split neutral:
+a per-status base evaluated at one uniform threshold reproduces the pooled
+`get_filers_by_bracket` result, to the cent when the threshold is a class
+boundary and within 0.2% when it falls inside a class, where each status is
+divided around its own average income.
 
 The `.xls` workbooks are **not** tracked (`.gitignore` excludes `*.xls`); the
 CSVs are the auditable artefacts and the build script re-downloads the source.

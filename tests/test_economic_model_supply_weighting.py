@@ -36,7 +36,10 @@ def test_the_share_is_soi_agi_above_the_threshold_over_all_agi():
     total = soi.get_filers_by_bracket(AFFECTED_SHARE_SOI_YEAR, 0)["total_agi_billions"]
     above = soi.get_filers_by_bracket(AFFECTED_SHARE_SOI_YEAR, 400_000)["total_agi_billions"]
     assert labor_supply_affected_share(_tax(0.026, 400_000)) == pytest.approx(above / total)
-    assert labor_supply_affected_share(_tax(0.026, 400_000)) == pytest.approx(0.3133, abs=1e-4)
+    # 0.3133 until the income-class split was corrected: the shipped rule put
+    # 6.23 million returns above $400,000 instead of 3.82 million
+    # (planning/lanes/REVIEW_income_class_split.md).
+    assert labor_supply_affected_share(_tax(0.026, 400_000)) == pytest.approx(0.2806, abs=1e-4)
 
 
 def test_the_share_falls_with_the_threshold_and_is_one_at_zero():
@@ -62,7 +65,7 @@ def test_hours_scale_by_the_share():
     model = EconomicModel(scorer.baseline)
     policy = _tax(0.026, 400_000)
     effects = model.calculate_effects(policy, np.zeros(len(scorer.baseline.years)))
-    expected = -0.026 * model.params["labor_supply_elasticity"] * 0.3133 * 100
+    expected = -0.026 * model.params["labor_supply_elasticity"] * 0.2806 * 100
     assert effects.hours_worked_change == pytest.approx(np.full(10, expected), abs=1e-3)
 
 
@@ -77,12 +80,16 @@ def test_the_reference_policy_lands_on_its_preregistered_figures():
     uniform $400K floor, against a flat 0.5): the static path is unchanged,
     the conventional total falls with the larger offset, and the feedback
     falls with it. Final -$145.3B, feedback -$86.1B.
+
+    Re-pinned after lane REVIEW_income_class_split gave the filers above
+    $400,000 incomes above $400,000: static -$354.0B -> -$550.4B, w 1.385 ->
+    0.962, final -$312.4B, feedback -$105.6B.
     """
     scorer = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR)
     result = scorer.score_policy(_tax(0.026, 400_000), dynamic=True)
-    assert float(np.sum(result.final_deficit_effect)) == pytest.approx(-145.30, abs=0.1)
-    assert float(np.sum(result.dynamic_effects.revenue_feedback)) == pytest.approx(-86.14, abs=0.1)
-    assert float(np.sum(result.static_deficit_effect)) == pytest.approx(-354.01, abs=0.1)
+    assert float(np.sum(result.final_deficit_effect)) == pytest.approx(-312.44, abs=0.1)
+    assert float(np.sum(result.dynamic_effects.revenue_feedback)) == pytest.approx(-105.65, abs=0.1)
+    assert float(np.sum(result.static_deficit_effect)) == pytest.approx(-550.43, abs=0.1)
 
 
 def test_a_zero_threshold_rate_change_is_unweighted():

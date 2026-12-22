@@ -455,10 +455,13 @@ def test_the_top_four_brackets_row_landed_on_its_pre_registration():
     """R4 section 3.1: -671.2 +/- 0.5, a registered regression.
 
     Moved to -614.6 by lane B2a (planning/lanes/B2a_cbo_income_path.md, within
-    its registered band), and to -521.0 by lane SSG
-    (planning/lanes/SSG_bracket_behavioural_offset.md section 3.1, w = 1.033).
+    its registered band), to -521.0 by lane SSG
+    (planning/lanes/SSG_bracket_behavioural_offset.md section 3.1, w = 1.033),
+    and to -565.6 when a class divided by its floor started giving the filers
+    above it incomes above it (planning/lanes/REVIEW_income_class_split.md
+    section 5.3).
     """
-    assert _score("cbo_opt45_top4_brackets_2pp") == pytest.approx(-521.01, abs=0.5)
+    assert _score("cbo_opt45_top4_brackets_2pp") == pytest.approx(-565.59, abs=0.05)
 
 
 def test_the_unmoved_generic_rows_are_unmoved():
