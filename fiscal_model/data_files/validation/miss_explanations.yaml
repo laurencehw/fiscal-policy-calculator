@@ -346,9 +346,9 @@ entries:
 
   keep_car_loan_deduction:
     tier: reconstruction
-    status: draft
-    approved_at: null
-    needs: "Owner approval. Drafted 2026-12-21, lane BL1."
+    status: approved
+    approved_at: "2026-12-21"
+    needs: null
     causes:
       - code: baseline_vintage
         summary: "I start from the returns that claimed the deduction for 2025, far fewer than CBO and JCT's 2025 estimates imply."
@@ -358,9 +358,9 @@ entries:
 
   keep_overtime_deduction:
     tier: reconstruction
-    status: draft
-    approved_at: null
-    needs: "Owner approval. Drafted 2026-12-21, lane BL1."
+    status: approved
+    approved_at: "2026-12-21"
+    needs: null
     causes:
       - code: behavioral_response
         summary: "I price the overtime premium filers claimed and leave out workers and employers relabeling pay as overtime under a permanent rule, which would raise the cost."
@@ -370,9 +370,9 @@ entries:
 
   keep_senior_deduction:
     tier: reconstruction
-    status: draft
-    approved_at: null
-    needs: "Owner approval. Drafted 2026-12-21, lane BL1."
+    status: approved
+    approved_at: "2026-12-21"
+    needs: null
     causes:
       - code: base_definition_gap
         summary: "The survey behind my tax value leaves out pension income, and I hold the average deduction at its 2025 level, which overstates the cost as incomes rise into the phase-out."
@@ -382,9 +382,9 @@ entries:
 
   keep_tips_deduction:
     tier: reconstruction
-    status: draft
-    approved_at: null
-    needs: "Owner approval. Drafted 2026-12-21, lane BL1."
+    status: approved
+    approved_at: "2026-12-21"
+    needs: null
     causes:
       - code: behavioral_response
         summary: "I price the tips filers claimed and leave out employers and workers relabeling pay as tips under a permanent rule, which would raise the cost."
@@ -560,9 +560,9 @@ entries:
 
   ss_chained_cpi_cola:
     tier: reconstruction
-    status: draft
-    approved_at: null
-    needs: "Owner approval. Drafted 2026-12-21, lane BL2."
+    status: approved
+    approved_at: "2026-12-21"
+    needs: null
     causes:
       - code: baseline_vintage
         summary: "I use the Social Security actuaries' 2026 figures, which have the chained index running further below today's index than CBO expected in 2024."
@@ -572,9 +572,9 @@ entries:
 
   ss_cover_state_local:
     tier: reconstruction
-    status: draft
-    approved_at: null
-    needs: "Owner approval. Drafted 2026-12-21, lane BL2."
+    status: approved
+    approved_at: "2026-12-21"
+    needs: null
     causes:
       - code: base_definition_gap
         summary: "I take a fixed share off the new tax for lost income and payroll taxes, and CBO does not print the share it used."

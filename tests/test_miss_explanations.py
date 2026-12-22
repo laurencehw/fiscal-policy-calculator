@@ -81,19 +81,23 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 
 #: Entries the owner has not approved. Only the owner moves a row out of this
 #: set, so a change here needs his word, not a reviewer's.
-#: The owner approved the last six drafts on 2026-12-07 ("Approve move
-#: ahead"), so no entry is still a draft. A new qualifying row arrives as a
-#: draft and must be added here until the owner approves it.
-# Lane BL1's four rows and lane BL2's two, drafted 2026-12-21 and waiting for the owner.
-STILL_DRAFT: frozenset[str] = frozenset(
-    {
+#: The owner approved the last drafts on 2026-12-21 ("Approve"), so no entry is
+#: still a draft. A new qualifying row arrives as a draft and must be added here
+#: until the owner approves it.
+STILL_DRAFT: frozenset[str] = frozenset()
+
+#: Everything else was approved on 2026-12-07. These are lane BL1's four rows
+#: and lane BL2's two.
+APPROVED_LATER = dict.fromkeys(
+    (
         "keep_car_loan_deduction",
         "keep_overtime_deduction",
         "keep_senior_deduction",
         "keep_tips_deduction",
         "ss_chained_cpi_cola",
         "ss_cover_state_local",
-    }
+    ),
+    "2026-12-21",
 )
 
 
@@ -106,7 +110,7 @@ def test_only_the_entries_the_owner_approved_are_approved() -> None:
             assert entry["approved_at"] is None, row_id
         else:
             assert entry["status"] == "approved", row_id
-            assert entry["approved_at"] == "2026-12-07", row_id
+            assert entry["approved_at"] == APPROVED_LATER.get(row_id, "2026-12-07"), row_id
 
 
 def _all_strings(obj: Any) -> list[str]:
@@ -591,6 +595,6 @@ def test_baseline_law_and_vintage_are_separate_kinds() -> None:
         if entry["status"] == "approved"
         for cause in entry["causes"]
     ]
-    assert codes.count("baseline_vintage") == 8
+    assert codes.count("baseline_vintage") == 10
     assert codes.count("baseline_law") == 5
     assert codes.count("window_shift") == 6
