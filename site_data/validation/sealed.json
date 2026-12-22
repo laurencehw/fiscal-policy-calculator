@@ -4,7 +4,7 @@
     "entered": 3,
     "scored": 3,
     "tax_cuts_entered": 1,
-    "mean_abs_error": 54.4
+    "mean_abs_error": 52.6
   },
   "rows": [
     {
@@ -20,8 +20,8 @@
         "Tax Foundation's window is calendar 2027-2036; the model scores fiscal 2027-2036.",
         "Tax Foundation's figure is a primary deficit change: it excludes interest, as the model's conventional score does."
       ],
-      "model_10yr_billions": 230.1,
-      "abs_percent_error": 63.2,
+      "model_10yr_billions": 263.8,
+      "abs_percent_error": 57.8,
       "direction_match": true,
       "source_url": "https://taxfoundation.org/tax-reform-guide/option/lower-the-top-marginal-individual-income-tax-rate-to-35/"
     },
@@ -38,8 +38,8 @@
         "Tax Foundation's window is calendar 2027-2036; the model scores fiscal 2027-2036.",
         "Tax Foundation's figure is a primary deficit change: it excludes interest, as the model's conventional score does."
       ],
-      "model_10yr_billions": -1495.8,
-      "abs_percent_error": 6.7,
+      "model_10yr_billions": -1714.5,
+      "abs_percent_error": 6.9,
       "direction_match": true,
       "source_url": "https://taxfoundation.org/tax-reform-guide/option/raise-the-top-marginal-individual-income-tax-rate-to-50/"
     },

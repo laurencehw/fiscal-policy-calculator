@@ -170,22 +170,6 @@
         "data"
       ]
     },
-    "cbo2019_opt1_top2_brackets_1pp": {
-      "tier": "out_of_sample",
-      "approved_at": "2026-12-07",
-      "causes": [
-        {
-          "code": "baseline_vintage",
-          "label": "Older or newer baseline data",
-          "gap_kind": "data",
-          "summary": "CBO scores this option over FY2019-2028, while the bracket schedule I transcribed from CBO starts in CY2021, so I hold the CY2019 and CY2020 bracket floors at their CY2021 amounts.",
-          "share_note": null
-        }
-      ],
-      "gap_kinds": [
-        "data"
-      ]
-    },
     "cbo2021_opt15_hi_payroll_1pp": {
       "tier": "out_of_sample",
       "approved_at": "2026-12-07",

@@ -135,7 +135,7 @@
       "limitations": [
         "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
         "This is an income surtax. Senator Warren's Ultra-Millionaire Tax Act is a tax on net worth, which this calculator does not model.",
-        "The model applies the surtax to adjusted gross income above the threshold, using IRS Statistics of Income classes. The dollar threshold is not indexed."
+        "The model applies the surtax to adjusted gross income above the threshold, using IRS Statistics of Income classes. It reads the threshold in 2023 dollars and lets it rise with incomes. A threshold fixed in dollars would reach more people each year, and the estimate would be larger."
       ],
       "caption": "No error band: the 4 pre-registered AGI-inclusive surtax rows test changes of up to 2 points; this one is 3 points, outside the range their error describes. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction.",
       "band_eligible": false,
@@ -282,7 +282,7 @@
       "limitations": [
         "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
         "This is an income surtax. Senator Warren's Ultra-Millionaire Tax Act is a tax on net worth, which this calculator does not model.",
-        "The model applies the surtax to adjusted gross income above the threshold, using IRS Statistics of Income classes. The dollar threshold is not indexed."
+        "The model applies the surtax to adjusted gross income above the threshold, using IRS Statistics of Income classes. It reads the threshold in 2023 dollars and lets it rise with incomes. A threshold fixed in dollars would reach more people each year, and the estimate would be larger."
       ],
       "caption": "No error band: the 4 pre-registered AGI-inclusive surtax rows test changes of up to 2 points; this one is 3 points, outside the range their error describes. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction.",
       "band_eligible": false,
