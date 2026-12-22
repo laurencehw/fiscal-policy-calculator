@@ -1,6 +1,6 @@
 # Lane `REVIEW_income_class_split`: divide an income class by dollars as well as by filers
 
-**Status:** pre-registered. The outturn is appended below when the code is final.
+**Status:** built. Sections 1 to 9 were committed before any code (`59626346`) and are unchanged since. The outturn is at the end.
 **Opened:** 2026-12-22, on Laurence's go-ahead to fix the high-earner score found in the project review of the same day.
 **Found by:** a consistency check. Raising the threshold of a tax increase from $450,000 to $500,000 raised its score. No row of any scorecard was read to find it.
 **Touches:** `fiscal_model/data/irs_soi.py`, a new `fiscal_model/data/class_density.py`, the Treasury top-rate row in `fiscal_model/validation/`, their tests, and the text and data that quote the three presets that move.
@@ -171,4 +171,81 @@ No CI gate is loosened. The class ceiling for ordinary rate changes is 12, and t
 
 ## Outturn
 
-*Not yet run.*
+2026-12-22, on the final code. Dollar figures are billions over ten years unless a line says otherwise.
+
+### 1. The split did what was registered
+
+| Registered | Found |
+|---|---|
+| Three presets move (5.1) | -418.1, -505.6 and -979.7, as registered. The other 58 are unchanged, conventional and dynamic. |
+| Nine thresholds (5.2) | All nine as registered, to the rounding. |
+| Nine option checks move (5.3) | Nine. The eight with a registered figure land on it to the decimal. |
+| No rise on the grid (2.1) | 0 rises in 938 steps, static and net, and with the base split by filing status. There were 65 static and 88 net. |
+| Base within 10% of CBO's (2.2) | -8.1%, -0.6% and -0.7%, as registered. |
+| Household file (2.3) | 3.82 million returns above $400,000 with $2,762 billion over the line, as registered. |
+| Donor matrix (5.4) | Byte-identical. No tuned row, real-policy check, distribution table or overlap share moved. |
+
+One dollar figure outside the list moved with the 39.6% preset: Build's overlap with SALT repeal is a fixed share of that score, so it went from 37.8 to 68.3.
+
+### 2. The Treasury row's first run: -150.6 against -245.9, 38.8% low
+
+It landed on the edge of the registered band (-150 to -225) and well short of the hand estimate of -185. The hand estimate was too high in all three years it named: 44, 13 and 19 for FY2025, FY2026 and FY2034, where the run gives 40.0, 10.2 and 14.8.
+
+Treasury's yearly figures are in [Table S-6 of the FY2025 Budget](https://govinfo.gov/content/pkg/BUDGET-2025-BUD/pdf/BUDGET-2025-BUD-26.pdf). They were read after the first run and set nothing.
+
+| Fiscal years | Treasury | Calculator, before the response | Calculator, after it |
+|---|--:|--:|--:|
+| 2025 and 2026 | 106.6 | 66.8 | 50.2 |
+| 2027 to 2034 | 139.3 | 137.1 | 100.4 |
+| All ten | 245.9 | 203.8 | 150.6 |
+
+- **59% of the gap is in the first two years.** The proposal reached back to the start of tax year 2024, so two years of the higher rate reach the Treasury mostly in FY2025. The rule in 4.2 counts nothing from 2024.
+- **The rest is the size of the response.** From FY2027 each year is within 5% of Treasury before any response. The calculator then takes off 27% for the response, and that is the gap. Treasury does not print its base or its response, so a larger base with a larger response would fit its figure as well.
+
+Readings printed beside the first run and not taken: 156.4 with fiscal years split a quarter and three quarters between tax years (36.4% low), 174.0 with tax years 2024 to 2033 (29.3% low), and 344.8 with the old shape (40.2% high). Counting all of 2024 and most of 2034 would give about 185. That one was noticed after the yearly table was read, so it is not proposed as a rule here.
+
+### 3. Averages, and the limit
+
+| Average gap | Before | Registered | Found |
+|---|--:|--:|--:|
+| Ordinary rate changes, 10 rows without Treasury's | 9.8% | 10.0% | 10.0% |
+| Ordinary rate changes, 11 rows | 9.0% | about 11.4% (9.8% to 12.6%) | **12.6%** |
+| AGI surtaxes, 4 rows | 5.5% | 6.5% | 6.5% |
+| All 44 | 10.5% | about 11.2% | **11.5%** |
+
+Rows within 25% go from 41 to 40, which is the floor CI requires, so there is no slack left on that gate. Rows within 15% go from 34 to 33.
+
+One test was re-aimed. `test_correction_report_runs` checks that leaving capital gains out of the base brings the ordinary rows closer to their targets, and it did so by looking at the Treasury row alone. In that report, which prices every row on today's baseline, the Treasury row now sits nearer its target on the wrong base (13.7% against 32.7%). So the test checks the average of the rows, which falls from 51.4% to 37.5% with the right base.
+
+Section 6 said a Treasury row more than 32% away would break the class limit of 12, and that the question would then go to Laurence. It did. Laurence chose to raise the limit to 16, which is the workflow's own formula (the class average times 1.25, rounded up). The pooled limit of 15, the rule in 4.2 and the row did not change. The reason is written beside the number in `validation-dashboard.yml`.
+
+### 4. The blind tests
+
+| Sealed row | Published | Before | After |
+|---|--:|--:|--:|
+| `tf3_opt1_top_rate_35` | +625.3 | +230.1 (63.2% off) | +263.8 (57.8% off) |
+| `tf3_opt4_top_rate_50` | -1,603.8 | -1,495.8 (6.7% low) | -1,714.5 (6.9% high) |
+| `tf3_opt8_cg_top_rate_30` | -362.5 | -24.8 (93.2% low) | unchanged |
+| Average of the three | | 54.4% | 52.6% |
+
+Neither income-tax row was read to find or design this change, so both stay in the battery under rule 3. The first reading with the new code came from the site export, after the code was final. A second export, after wording edits, repeated it with the same result. The test suite builds the report to check its structure, and CI prints it. No line of the model changed between those runs.
+
+The two rows price the same base in opposite directions. Per point the calculator now gives $132 billion both ways after the response (it was $115 billion). Tax Foundation has $313 billion a point for the cut and $123 billion for the rise, so a calculator that gives the same amount per point in both directions cannot match both.
+
+The archived CBO 2027 result was not recomputed. Its current, not-blind readings of option 37 are -395.3 for the top two brackets and -738.5 for the top four, as registered.
+
+### 5. Text that was wrong and is corrected here
+
+- Six proposal pages said the income threshold stays fixed in dollars. The model reads it in 2023 dollars and raises it with incomes (`ERR-2026-007`). Tailor now says so beside the threshold menu.
+- Ask scaled Treasury's -$245.9 billion to answer questions about other high-income rate changes. That figure was measured against a law that has since been replaced, so Ask no longer scales it.
+- Three classroom exercises quoted the old scores. A new test ties their figures to the model.
+- The table of other models said the household pilot "runs larger than the headline on tax rises". That held on the 39.6% page alone, because its headline was too low. The sentence now reads the two figures.
+- The gap note on `cbo2019_opt1_top2_brackets_1pp` blamed the bracket floors. The split closed that gap (17.7% to 0.7%), so the note is gone. Two rows now need notes, `biden_high_income_tax` and `cbo2021_opt1_top4_brackets_1pp`. Both are drafts until Laurence approves the wording.
+
+### 6. Left alone, with sizes (adds to section 8)
+
+- **What a typed threshold means over ten years.** The model lets it rise with incomes. Held fixed in dollars, the 39.6% preset reads 509.4 instead of 418.1, the 45% preset 1,180.4 instead of 979.7, the Medicare surcharge 616.1 instead of 505.6, and 5 points above $1 million 978.3 instead of 820.4. Indexing the threshold for inflation, as the tax brackets are, would fall between the two. This is a choice about what the site means, so it goes to Laurence.
+- **"39.6% above $400,000" read literally** is 479.3 on today's law, against the preset's 418.1.
+- **The size of the response.** Against CBO's option 37, the calculator's response is too small in the top two brackets (24% of the score before it, where CBO's figures imply 38%) and too large in the next two (26% against 12%). The Treasury row from FY2026 prices the band just below the top bracket, and there too the calculator's response looks large. A response that rises more steeply with income is the natural next test, in its own lane.
+- **The first year against the "Who pays" table.** The 39.6% page scores $45.8 billion for FY2026 before the response, and its table shows $31.4 billion, because the table uses 2023 incomes. The review lists that as its own step.
+- **A second estimate of the Treasury base.** The same legs priced on the household file give 235.0 before the response, against 203.8 here.
