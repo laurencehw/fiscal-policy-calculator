@@ -425,6 +425,70 @@
         "withdrawn"
       ]
     },
+    "keep_car_loan_deduction": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-21",
+      "causes": [
+        {
+          "code": "baseline_vintage",
+          "label": "Older or newer baseline data",
+          "gap_kind": "data",
+          "summary": "I start from the returns that claimed the deduction for 2025, far fewer than CBO and JCT's 2025 estimates imply.",
+          "share_note": null
+        }
+      ],
+      "gap_kinds": [
+        "data"
+      ]
+    },
+    "keep_overtime_deduction": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-21",
+      "causes": [
+        {
+          "code": "behavioral_response",
+          "label": "Different behavioral response",
+          "gap_kind": "economics",
+          "summary": "I price the overtime premium filers claimed and leave out workers and employers relabeling pay as overtime under a permanent rule, which would raise the cost.",
+          "share_note": null
+        }
+      ],
+      "gap_kinds": [
+        "economics"
+      ]
+    },
+    "keep_senior_deduction": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-21",
+      "causes": [
+        {
+          "code": "base_definition_gap",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
+          "summary": "The survey behind my tax value leaves out pension income, and I hold the average deduction at its 2025 level, which overstates the cost as incomes rise into the phase-out.",
+          "share_note": null
+        }
+      ],
+      "gap_kinds": [
+        "calculator_limit"
+      ]
+    },
+    "keep_tips_deduction": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-21",
+      "causes": [
+        {
+          "code": "behavioral_response",
+          "label": "Different behavioral response",
+          "gap_kind": "economics",
+          "summary": "I price the tips filers claimed and leave out employers and workers relabeling pay as tips under a permanent rule, which would raise the cost.",
+          "share_note": null
+        }
+      ],
+      "gap_kinds": [
+        "economics"
+      ]
+    },
     "pillar_two_adoption": {
       "tier": "reconstruction",
       "approved_at": "2026-12-07",
@@ -623,6 +687,38 @@
       "gap_kinds": [
         "economics",
         "data"
+      ]
+    },
+    "ss_chained_cpi_cola": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-21",
+      "causes": [
+        {
+          "code": "baseline_vintage",
+          "label": "Older or newer baseline data",
+          "gap_kind": "data",
+          "summary": "I use the Social Security actuaries' 2026 figures, which have the chained index running further below today's index than CBO expected in 2024.",
+          "share_note": null
+        }
+      ],
+      "gap_kinds": [
+        "data"
+      ]
+    },
+    "ss_cover_state_local": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-21",
+      "causes": [
+        {
+          "code": "base_definition_gap",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
+          "summary": "I take a fixed share off the new tax for lost income and payroll taxes, and CBO does not print the share it used.",
+          "share_note": null
+        }
+      ],
+      "gap_kinds": [
+        "calculator_limit"
       ]
     },
     "ss_donut_250k": {
