@@ -1,6 +1,6 @@
 # Lane `REVIEW_distribution_sources`: give every "Who pays" split a source, and test my own against real tables
 
-**Status:** open. Sections 1 to 7 are committed before any code. The outturn goes at the end.
+**Status:** done. Sections 1 to 7 were committed before any code. The results are in section 8.
 **Opened:** 2026-12-23, as part of working through the project review of 2026-12-22.
 **Found by:** opening the documents cited for the seven "published" distribution tables, after `REVIEW_tcja_extension_scope.md` moved the 2017-law pages and their split could not be traced.
 **Touches:** `fiscal_model/distribution_*.py`, a new `fiscal_model/published_distributions.py` with its data files, `fiscal_model/result_views.py`, `fiscal_model/validation/cbo_distributions.py`, `benchmark_runners.py` and `distributional_validation.py`, the "Who pays" section and the Methods page of the site, the API and Streamlit text about these checks, and their tests.
@@ -119,3 +119,48 @@ A result outside its band is reported as it is. Nothing is adjusted to bring it 
 - **The household file.** Its itemizer count (77.7 million against CBO's 15.3 million) is the likely cause of the SALT gap. Fixing it moves many pages and is its own lane.
 - **Tables for payroll taxes and the investment tax.** They are computed from IRS income classes, their method and its faults are stated on the page, and no published table was found for these designs in this search.
 - **Pricing the 2017 law's provisions from returns.** Until that is done the full extension's split is Treasury's and not mine.
+
+## 8. Outturn (2026-12-23)
+
+**8.1 The seven pages landed where section 4 said.** Percent of the whole change.
+
+| Page | Expected | Result |
+|---|---|---|
+| 2017-law extension, lowest to highest fifth | 1.2, 4.2, 6.5, 15.5, 72.5 | 1.2, 4.2, 6.5, 15.5, 72.5 |
+| the same, highest tenth | 59.5 | 59.5 |
+| Without the SALT cap, highest fifth | 78 (within 1 point) | 78.0 |
+| the same, highest tenth | 67 (within 1 point) | 67.2 |
+| Corporate rate, $1 million and over | 23.1 | 23.1 |
+| Corporate rate, $100,000 and over | 83.9 | 83.9 |
+| Charitable limit, $1 million and over | about 91 | 91.2 |
+| Charitable limit, $500,000 to $1 million | about 9 | 8.8 |
+
+**8.2 The four tests, run once, at commit `f2ee5926`.** `python scripts/distribution_tests.py` prints every group.
+
+| Test | Expected average gap | Result | Largest gap | Share of the change in a different group |
+|---|---|---|---|---|
+| End the SALT cap | 4 to 8, short at the top | **6.89** | −23.4 at $1 million and over (52.2 published, 28.8 calculated) | 24.1% |
+| 2017 tax rates | 1 to 4 | **0.90** | −4.6 at $1 million and over (14.9, 10.3) | 5.0% |
+| 2017 child credit | 1 to 4 | **1.67** | +7.8 at $100,000 to $200,000 (36.1, 43.9) | 9.2% |
+| American Rescue Plan | 2 to 6, short in the lowest fifth | **3.30** | −4.8 in the highest fifth (8.9, 4.1) | 8.2% |
+
+Three are inside their bands. The rates test is just below its band, so the file did better there than I expected, and I changed nothing after seeing it. The Rescue Plan is short in the lowest fifth as expected (23.6 published, 20.2 calculated), but its largest gap is at the other end.
+
+The two other readings from section 3 do not change the picture. Matching groups by share of units gives 7.39, 1.02, 1.91 and 2.57. Ten percent more returns in each SALT class above $200,000 gives 6.44.
+
+**8.3 What the SALT gap says.** Below $500,000 the calculation puts 53% of the tax cut where the Joint Committee puts 29%. The likely cause is the household file's 77.7 million itemizers against CBO's 15.3 million, and I have not tested that. It is for the household-file lane, which has to run these four tests again and report them whichever way they move. Until then both SALT pages say how the calculation compares with the published table.
+
+**8.4 Nothing on the list in section 5 moved.** `cold_holdout.py --json` and `run_loo.py --donor-matrix` are byte-identical to the parent branch at `3f640ea6`. The export changed the seven pages above and nothing else in any table. The two SALT pages gained one note each, and their tables did not change. No score, list price, total, overlap or starting package changed.
+
+**8.5 Things that differ from the plan, or that it did not foresee.**
+
+- Rule 2.1 reached two more places. `calculate_credit_effect`, another set of typed shares, had no caller and is deleted. The starting packages rank proposals by the highest fifth's share, and the corporate one was typed at 66%. It now comes from the Joint Committee's table (71%), and the two tax breaks with no table use CBO's split of the whole break (44% and 56%). No package changed.
+- The laws each test runs use the calculator's default tax year: 2026 for the SALT cap, the rates and the child credit, and 2025 or 2021 for the three parts of the Rescue Plan. The groups are still sized by the published counts.
+- The copy of the Tax Policy Center's table that I first read is on a news site. The center's own page for T21-0039 has the same number and title, and its post of March 8, 2021 gives the same averages ($3,000 overall, $2,800 for the lowest fifth, $3,350 for the middle one). The site links to the center.
+- `distributional_validation.py` compared the calculator with a "Tax Policy Center 2018 table" that is not the center's. It and its tests are deleted. `distribution_households.py` was used only by the withdrawn checks and is left alone.
+- `GET /benchmarks` and `GET /summary` return new fields and drop four that no longer mean anything. The changelog lists them.
+
+**8.6 Found on the way, for later lanes.**
+
+- On the pages that use IRS income classes, a group whose total income is negative shows a tax rate of 0.0% after the change and about −0.2% before it, though its tax does not change. The honest value is a blank.
+- The same pages count returns from the 2022 IRS table, while the charitable split uses 2023 claims. The 2023 table is already in the repository.

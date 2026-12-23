@@ -67,8 +67,8 @@ class TestReadings:
         assert groups[-1].group == "$200,000 to $500,000"
         calculated = round(100 * sum(row.model_share for row in groups))
         published = round(100 * sum(row.published_share for row in groups))
-        assert f"below $500,000 {calculated} percent" in SALT_TEST_NOTE
-        assert f"gives them {published} percent" in SALT_TEST_NOTE
+        assert f"It gives {calculated}% of that tax cut" in SALT_TEST_NOTE
+        assert f"gives them {published}%" in SALT_TEST_NOTE
 
     def test_every_table_is_compared(self, comparisons):
         assert list(comparisons) == [b.policy_id for b in DISTRIBUTIONAL_BENCHMARKS]

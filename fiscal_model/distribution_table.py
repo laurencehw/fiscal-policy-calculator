@@ -39,9 +39,9 @@ _SHARES_OUT_A_TOTAL = (TaxExpenditurePolicy, TemporaryDeductionPolicy)
 #: ``tests/test_benchmark_runners.py`` checks that they still match it.
 SALT_TEST_NOTE = (
     "I checked this calculation against the Joint Committee on Taxation's table for ending a "
-    "$10,000 cap. It gives returns with income below $500,000 53 percent of that tax cut, and the "
-    "Joint Committee gives them 29 percent. So the shares here for groups below $500,000 are "
-    "probably too high."
+    "$10,000 cap. It gives 53% of that tax cut to returns with income below $500,000, and the "
+    "Joint Committee gives them 29%. So the shares here for groups below $500,000 are probably "
+    "too high."
 )
 SALT_COUNT_NOTE = (
     "I do not show how many returns pay less. That depends on who itemizes, and the file has too "
