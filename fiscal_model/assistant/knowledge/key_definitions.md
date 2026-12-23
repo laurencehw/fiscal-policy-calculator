@@ -31,7 +31,7 @@ keywords: [definitions, definition, meaning, what is, glossary, eti, elasticity,
   people can choose which year to sell in. Both are measured at a 22% tax rate.
 - **Corporate profits**: each point added to the federal corporate rate lowers the
   profits companies report in the United States by 0.8%, from a review of 27 studies
-  (Heckemeyer and Overesch, 2017).
+  ([Heckemeyer and Overesch, 2017](https://ideas.repec.org/a/wly/canjec/v50y2017i4p965-994.html)).
 - **Output, in the optional scenario with economic effects**: \$1.40 for each dollar
   of spending and \$0.70 for each dollar of tax cuts in the first year, fading after
   that, and 25 cents of federal revenue for each extra dollar of output.
@@ -55,8 +55,8 @@ keywords: [definitions, definition, meaning, what is, glossary, eti, elasticity,
   special rate. The Joint Committee on Taxation and the Treasury publish estimates
   every year.
 - **AMT**: the individual alternative minimum tax, a second calculation of income tax
-  with fewer deductions. It reaches few people since the 2017 law raised its
-  exemption. The corporate alternative minimum tax, created in 2022, is separate.
+  with fewer deductions. People pay it when it comes out higher than the regular tax.
+  The corporate alternative minimum tax, created in 2022, is separate.
 - **NIIT**: a 3.8% tax on investment income at higher incomes, from the 2010 health
   care laws.
 - **CTC and EITC**: the child tax credit and the earned income tax credit.
@@ -65,7 +65,8 @@ keywords: [definitions, definition, meaning, what is, glossary, eti, elasticity,
   before credits.
 - **FDII**: a lower rate on what companies earn at home from foreign customers. Since
   January 2026 the law calls it "foreign-derived deduction eligible income" and taxes
-  it at about 14%.
+  it at about 14%
+  ([Congressional Research Service, July 2025](https://www.everycrsreport.com/files/2025-07-21_IF13069_a181e99be0b1dcc72eb43c37258bad6e9762cdc8.html), for both).
 
 ## The SALT cap
 

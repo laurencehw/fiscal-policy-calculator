@@ -109,8 +109,8 @@ Treasury's **-\$245.9B** over FY2025-2034
 is not a score of the same change. Treasury measured it against early-2024 law,
 under which the top rate was going back to 39.6% in 2026 by itself. From then on
 the proposal reached only income between its own floors (\$400,000 single,
-\$450,000 joint) and the scheduled top bracket. Asked that question, the model
-gives **-\$150.6B**, 39% below Treasury.
+\$450,000 joint) and the scheduled top bracket. Asked that question,
+the model gives **-\$150.6B**, 39% below Treasury.
 
 ## Why the assumption matters
 

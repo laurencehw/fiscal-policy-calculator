@@ -1,92 +1,80 @@
 ---
-source: https://www.cbo.gov/topics/state-and-local-finance
-title: State and local fiscal interaction with federal policy
-org: CBO / NCSL / Tax Foundation (synthesized)
+source: https://www.everycrsreport.com/reports/R40638.html
+title: State and local budgets and how federal policy affects them
+org: Congressional Research Service, with Pew, Tax Foundation, KFF and CBO
 year: 2025
-keywords: [state, local, fiscal, salt, salt cap, federal aid, intergovernmental transfers, medicaid match, fmap, fiscal federalism, conformity, state income tax, state sales tax, state corporate, property tax, balanced budget requirement, rainy day fund, arpa, american rescue plan, infrastructure, ira pass through, state and local government, sub federal, ncsl]
+keywords: [state, states, local, state budget, state and local government, federal aid, federal grants, grants to states, intergovernmental transfers, fiscal federalism, salt, salt cap, pass-through entity tax, conformity, state income tax, federal agi, federal taxable income, medicaid, medicaid match, matching rate, fmap, medicaid expansion, balanced budget requirement, balanced budget rule, rainy day fund, reserves, arpa, american rescue plan, highways, education]
 ---
 
-# State-and-local fiscal interaction with federal policy
+# State and local budgets and how federal policy affects them
 
-State and local governments **collect roughly the same revenue as the
-federal government does** ($3.5T vs ~$5T federal in FY2024) and account
-for the majority of public-sector employment (~20 million state/local
-workers vs ~3 million federal). Federal policy shapes their finances
-through five channels.
+## Federal grants
 
-## 1. Federal aid
+- The federal government gave state and local governments \$1,083 billion in fiscal
+  year 2023, 17.7% of its spending and 4.0% of GDP. The estimate for 2024 was \$1,108
+  billion. The peak was \$1,245 billion in 2021, with pandemic aid
+  ([Congressional Research Service, June 2025](https://www.everycrsreport.com/reports/R40638.html)).
+- Medicaid was \$616 billion of the 2023 total, or 57%. Highways, rental assistance and
+  school meals come next, each under \$50 billion (same report).
+- Federal money is about a quarter to a third of what states take in. In fiscal year
+  2026 Medicaid is 70% of federal grants to states, cash and food help for low-income
+  families 11%, transportation 7% and education 5%
+  ([Pew, September 2026](https://www.pew.org/en/research-and-analysis/data-visualizations/2026/how-federal-funding-flows-to-state-governments-by-policy-area-fy26)).
 
-- **Total federal grants** to states + localities: roughly **\$1.0
-  trillion** in FY2024 (~3.5% of GDP), about a third of state revenue.
-- **Medicaid** is by far the largest line — federal share averages
-  ~**64%** (the FMAP formula, ranging from 50% in wealthy states to
-  78% in poor states).
-- Education (Title I, IDEA), highway (HTF), housing (HUD), and SNAP
-  administration round out the major streams.
-- Pandemic-era windfalls: **ARPA (2021)** dispensed **\$350 billion**
-  to state/local governments — a one-time injection that artificially
-  improved 2021–2023 state budget pictures.
+## Medicaid ties state and federal budgets together
 
-## 2. SALT cap interaction
+- The federal government pays a share of what each state spends. For fiscal year 2027
+  the regular share goes from 50% in ten states, among them California and New York, to
+  77.32% in Mississippi
+  ([Federal Register, November 2025](https://www.govinfo.gov/content/pkg/FR-2025-11-28/html/2025-21332.htm)).
+- For adults covered by the Affordable Care Act's expansion the share is 90%
+  ([CBO, December 2026](https://www.cbo.gov/budget-options/62954)). Counting
+  Washington, D.C., 41 states have expanded and 10 have not
+  ([KFF, November 2026](https://www.kff.org/medicaid/status-of-state-medicaid-expansion-decisions/)).
 
-The **SALT cap** limits the federal deduction for state and local taxes.
-The 2017 tax law set it at \$10,000. The July 2025 law raised it to
-\$40,000 for 2025, rising 1% a year through 2029, and returns it to
-\$10,000 from 2030. It shrinks for incomes above \$500,000.
+A lower federal share leaves a state three choices: spend more of its own money, cover
+fewer people or services, or pay providers less.
 
-- **Federal cost of ending the cap**: about **\$916 billion** over
-  2027-2036 on today's law (Tax Foundation, July 2026,
-  <https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction-cap/>).
-- **Distributional**: bites hardest in high-tax states (CA, NY, NJ, CT,
-  MA, MD, IL) — concentrated among top decile filers.
-- **State response**: many high-tax states enacted **pass-through entity
-  (PTE) taxes** that effectively let business owners deduct SALT at the
-  entity level, partially circumventing the cap.
+## The SALT cap
 
-## 3. State conformity to federal tax law
+- The cap limits how much state and local tax people can deduct on their federal return.
+  It is \$40,000 for 2025, rises 1% a year through 2029 and returns to \$10,000 from 2030.
+  It shrinks for incomes above \$500,000. Ending it costs the federal government about
+  \$916 billion over 2027-2036
+  ([Tax Foundation, July 2026](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction-cap/)).
+- In 36 states, owners of partnerships and similar businesses can get around the cap. The
+  state taxes the business, which deducts the tax in full, and gives the owners a credit
+  ([Tax Foundation, May 2025](https://taxfoundation.org/blog/199a-deduction-pass-through-business-big-beautiful-bill/)).
 
-Most states use **federal AGI** or **federal taxable income** as a
-starting point for state income tax. So federal changes propagate:
+## State income taxes that start from federal rules
 
-- TCJA's higher standard deduction **broadened state tax bases**
-  (since fewer itemized deductions reduce state taxable income),
-  giving conforming states a windfall **without raising rates**.
-- TCJA's pass-through 199A deduction is **not** automatically picked
-  up by states; about half the states explicitly decouple.
-- The **IRA's clean-energy credits** have mostly NOT been picked up by
-  states — federal credits don't automatically reduce state tax.
+- Most states with an income tax start from federal adjusted gross income. Seven start
+  from federal taxable income: Colorado, Idaho, Iowa, Montana, North Dakota, Oregon and
+  South Carolina. Four write their own rules, and nine have no broad income tax.
+- A federal change reaches a state's tax base by itself in 20 states and Washington,
+  D.C. In 17 others the state follows federal law as of a fixed date, so its legislature
+  has to act.
+- The 2025 law's deductions for tips and overtime come after adjusted gross income, so
+  they carry over by themselves only in the seven states that start from taxable income.
 
-## 4. Federal preemption and mandates
+Source: [Tax Foundation, September 2025](https://taxfoundation.org/research/all/state/big-beautiful-bill-state-tax-impact/).
 
-- The **Medicaid match formula** structurally constrains state choices:
-  states can't easily exit Medicaid without massive cost shifts.
-- The **ACA Medicaid expansion** was made optional by NFIB v. Sebelius
-  (2012); 40 states + DC have expanded as of 2024.
-- **Unfunded mandates** are politically constrained by the Unfunded
-  Mandates Reform Act, but de-facto mandates (e.g., complying with new
-  EPA emissions rules) still impose state costs.
+## Balanced budgets and reserves
 
-## 5. Balanced-budget requirements and rainy-day funds
+- Every state except Vermont has some rule that its budget must balance. The rules
+  usually cover day-to-day spending and leave out construction paid for with bonds. In a
+  recession strict rules force spending cuts or tax increases, which deepen the downturn
+  ([Tax Policy Center, January 2024](https://taxpolicycenter.org/briefing-book/state-and-local-tax/fiscal-federalism-and/what-are-state-balanced)).
+- States held \$182.7 billion in rainy-day funds at the end of fiscal year 2026. The
+  middle state could run for 48 days on its fund, down from 55 days in 2024
+  ([Pew, October 2026](https://www.pew.org/en/research-and-analysis/articles/2026/10/26/states-rainy-day-fund-capacity-and-with-it-their-fiscal-flexibility-continues-to-decline)).
+- CBO's range for federal aid to states, output added per dollar, is 0.4 to 1.8
+  ([CBO, February 2015](https://www.cbo.gov/sites/default/files/114th-congress-2015-2016/workingpaper/49925-FiscalMultiplier_1.pdf)).
 
-- **49 of 50 states** have a balanced-budget requirement (Vermont is
-  the exception). These typically apply to the **operating budget**,
-  not capital — so states issue bonds for infrastructure.
-- The constraint is procyclical: in recessions, states must cut
-  spending or raise taxes when federal aid is most needed. This is
-  why federal stimulus typically targets state-and-local: **dollar
-  for dollar, state-and-local stimulus has the highest multiplier**
-  (~1.7-2.0 per CBO and FRB/US).
-- **Rainy-day funds** average ~**14% of general-fund spending** at the
-  state level — historically high, post-pandemic.
+## What this site covers
 
-## How this maps to the app
-
-- The app's `state_analysis.py` tab handles the top 10 states' tax
-  systems with explicit SALT-cap interaction.
-- The SALT scores in `tax_expenditures.py` start from the returns that
-  itemize in IRS data and from the cap in today's law, year by year.
-- The app does not model the PTE workaround.
-
-> Cite NCSL or Tax Foundation for state-by-state details; CBO for
-> aggregate federal-aid numbers; JCT for SALT-cap revenue effects;
-> Pew or Urban Institute for distributional state-level analyses.
+The site's [States page](https://fiscal.lwilsesamson.com/states) shows combined federal
+and state income tax for the ten largest states, with the SALT cap in today's law. The
+state and local tax proposals on the site are scored from the returns that itemize in IRS
+data. Neither models the way around the cap through business taxes, state budgets or
+grants.

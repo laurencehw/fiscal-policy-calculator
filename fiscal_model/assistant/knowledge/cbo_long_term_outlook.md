@@ -32,20 +32,25 @@ February 20, 2026.
 Sources: <https://www.crfb.org/blogs/debt-rises-175-gdp-under-cbos-long-term-outlook>
 and <https://www.cbo.gov/publication/62758>.
 
-## The "fiscal gap" framing
+## The fiscal gap
 
-CBO and academic analysts (Auerbach, Gale, et al.) often summarize the
-imbalance as a **fiscal gap** — the immediate and permanent change in
-primary balance needed to stabilize debt-to-GDP at its current level
-over 75 years.
+The fiscal gap is the permanent increase in taxes, or cut in spending other than
+interest, that brings debt to a chosen share of GDP by a chosen year. Auerbach
+and Gale give these figures, each a share of GDP every year for about 30 years
+([March 2026](https://www.brookings.edu/wp-content/uploads/2026/03/20260311_TPC_GaleAuerbach_FiscalOutlook_FINAL1.pdf)):
 
-- 75-year fiscal gap: roughly **3–5% of GDP**, depending on which
-  Social Security and Medicare scenarios are bundled in.
-- That is approximately **\$1 trillion per year** at current GDP.
-- Closing it requires some combination of tax increases, benefit
-  changes, or growth — none of which alone are politically painless.
+| Debt ends at | Projection | Start in 2027 | Start in 2032 |
+|---|---|---:|---:|
+| 99% of GDP | current law | 2.33% | 2.82% |
+| 150% of GDP | current law | 0.77% | 0.93% |
+| 99% of GDP | current policy | 3.43% | 4.14% |
+| 150% of GDP | current policy | 1.87% | 2.26% |
 
-## Key uncertainty bands
+Current policy here means that temporary tax cuts become permanent and that the
+spending Congress approves each year keeps its 2025 buying power. One percent of
+GDP is about \$319 billion in fiscal year 2026.
+
+## How uncertain the projections are
 
 In September 2026 CBO published two other paths
 (<https://www.cbo.gov/publication/62758>):
@@ -57,16 +62,12 @@ In September 2026 CBO published two other paths
 
 Productivity growth and mortality matter as well.
 
-## What the app can and can't say about long-run
+## What this site covers
 
-- The app's `BaselineProjection` is **10 years**. The `OLG` model
-  (`fiscal_model/models/olg/`) and `SolowGrowthModel`
-  (`fiscal_model/long_run/`) extend reasoning past the 10-year window
-  for specific policies, but they are not a substitute for the CBO
-  long-term framework.
-- The app does report ten-year revenue feedback and debt service from
-  its dynamic view (FRB/US-Lite) but does not produce a 30-year fiscal
-  gap number.
-
-> Cite the CBO Long-Term Outlook when the question is about debt
-> sustainability, the fiscal gap, or scenarios beyond 10 years.
+- The calculator's projections cover ten years, FY2026-2035. An optional scenario
+  on each proposal page adds economic effects and interest on the added debt
+  within those ten years.
+- The [Generations page](https://fiscal.lwilsesamson.com/generations) looks further
+  ahead, for two questions only: taxes on capital and the size of Social Security.
+- The site gives no 30-year debt figure and no fiscal gap of its own. For those,
+  quote CBO or Auerbach and Gale.
