@@ -191,6 +191,12 @@ for (const id of ["ss-cap-eliminate", "ss-cap-90pct"]) {
     href: `${REPO}/401`,
   };
 }
+for (const id of ["tcja-full-extension", "tcja-extension-no-salt-cap", "tcja-rates-only"]) {
+  CHANGE_REASONS[`2026-12-23:${id}`] = {
+    text: "The score had been tuned to a CBO total that also counts interest and business provisions. It now adds up the amounts CBO and the Joint Committee on Taxation published for the parts this proposal extends",
+    href: `${REPO}/402`,
+  };
+}
 
 export function changeReason(item: ChangeItem): { text: string; href: string } | null {
   return CHANGE_REASONS[`${item.date}:${item.id}`] ?? null;
