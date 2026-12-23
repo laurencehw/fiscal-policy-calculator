@@ -110,7 +110,7 @@
   {
     "id": "trade_tariff",
     "title": "Tariffs and Trade Policy: Revenue, Prices, and Retaliation",
-    "description": "Analyze the economic effects of tariff policy. Estimate tariff revenue, consumer price impacts, retaliation costs, and distributional effects. Compare the 2025 tariff package to historical US tariff policy.",
+    "description": "Analyze the economic effects of tariff policy. Estimate tariff revenue, consumer price impacts, retaliation costs, and distributional effects, using the 2025 tariffs and what has happened to them since.",
     "levels": [
       "undergraduate",
       "graduate",

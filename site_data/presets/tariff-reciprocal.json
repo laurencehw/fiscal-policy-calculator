@@ -2,7 +2,7 @@
   "id": "tariff-reciprocal",
   "conventional": {
     "policy_name": "🏭 Reciprocal Tariffs (-$1.5T)",
-    "policy_description": "Match trading partners' tariff rates (~20pp average increase). Published conventional estimates of the announced schedule span \\$1.4-1.8T; the official score shown anchors on Tax Foundation's \\$1.5T.",
+    "policy_description": "The country-by-country tariffs announced on April 2, 2025: 10% or more on goods from about 230 trading partners, an average of 28% on the \\$1,679B of 2024 imports covered. Each country's rate is half of the U.S. trade deficit in goods with it, as a share of U.S. goods imports from it, with a 10% floor. Canada, Mexico and the goods listed in the order's Annex II are left out. Published conventional estimates of the announced schedule span \\$1.4-1.8T; the published figure shown is Tax Foundation's \\$1.5T.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -1655.3396012421058,
@@ -133,8 +133,8 @@
       "own_row_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "The figure is a conventional score. It nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes. It leaves out the effect on GDP and any foreign retaliation, which are shown separately.",
-        "Partner rates follow Executive Order 14257's own formula on 2024 Census trade data, and reproduce the sixteen published rates to within 0.8 points.",
+        "The figure is a conventional score, measured against the tariffs in place in 2024. It starts from 2024's imports in every year, so growth in imports is left out. It nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes. It leaves out the effect on GDP, which the scenario with economic feedback shows. It also leaves out foreign retaliation.",
+        "Partner rates follow Executive Order 14257's own formula on 2024 Census trade data. I checked sixteen of them against the order's published rates, and each comes within 0.8 points.",
         "Published estimates of the same schedule run from $1.4 trillion to $1.8 trillion; the figure carried as the benchmark is Tax Foundation's, inside that range."
       ],
       "caption": "No error band: no pre-registered row scores a tariff. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
@@ -149,7 +149,7 @@
   },
   "dynamic": {
     "policy_name": "🏭 Reciprocal Tariffs (-$1.5T)",
-    "policy_description": "Match trading partners' tariff rates (~20pp average increase). Published conventional estimates of the announced schedule span \\$1.4-1.8T; the official score shown anchors on Tax Foundation's \\$1.5T.",
+    "policy_description": "The country-by-country tariffs announced on April 2, 2025: 10% or more on goods from about 230 trading partners, an average of 28% on the \\$1,679B of 2024 imports covered. Each country's rate is half of the U.S. trade deficit in goods with it, as a share of U.S. goods imports from it, with a 10% floor. Canada, Mexico and the goods listed in the order's Annex II are left out. Published conventional estimates of the announced schedule span \\$1.4-1.8T; the published figure shown is Tax Foundation's \\$1.5T.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -1655.3396012421058,
@@ -280,8 +280,8 @@
       "own_row_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "The figure is a conventional score. It nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes. It leaves out the effect on GDP and any foreign retaliation, which are shown separately.",
-        "Partner rates follow Executive Order 14257's own formula on 2024 Census trade data, and reproduce the sixteen published rates to within 0.8 points.",
+        "The figure is a conventional score, measured against the tariffs in place in 2024. It starts from 2024's imports in every year, so growth in imports is left out. It nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes. It leaves out the effect on GDP, which the scenario with economic feedback shows. It also leaves out foreign retaliation.",
+        "Partner rates follow Executive Order 14257's own formula on 2024 Census trade data. I checked sixteen of them against the order's published rates, and each comes within 0.8 points.",
         "Published estimates of the same schedule run from $1.4 trillion to $1.8 trillion; the figure carried as the benchmark is Tax Foundation's, inside that range."
       ],
       "caption": "No error band: no pre-registered row scores a tariff. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",

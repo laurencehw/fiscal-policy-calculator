@@ -2,7 +2,7 @@
   "id": "tariff-auto-25pct",
   "conventional": {
     "policy_name": "🏭 25% Auto Tariff (-$386B)",
-    "policy_description": "A 25% tariff on imported vehicles and parts (about \\$380B of imports). Published estimate: raises about \\$386B over ten years, conventional (Tax Foundation tariff tracker).",
+    "policy_description": "A 25% tariff on imported cars, light trucks and parts, about \\$555B of 2024 imports after leaving out the U.S. content of vehicles made in Canada and Mexico. Published estimate: raises about \\$386B over ten years, conventional (Tax Foundation tariff tracker), for the tariffs as they stand after trade deals, with heavy trucks and buses included.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -576.5565184110008,
@@ -133,8 +133,8 @@
       "own_row_window": "2026-2035",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "The figure is a conventional score. It nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes. It leaves out the effect on GDP and any foreign retaliation, which are shown separately.",
-        "The two published scores differ by 1.7 times: Tax Foundation's reflects later trade deals and includes heavy trucks and parts, while Yale Budget Lab's scores the tariff as announced. Read the gap against that spread."
+        "The figure is a conventional score, measured against the tariffs in place in 2024. It starts from 2024's imports in every year, so growth in imports is left out. It nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes. It leaves out the effect on GDP, which the scenario with economic feedback shows. It also leaves out foreign retaliation.",
+        "The two published scores differ by 1.7 times: Tax Foundation's reflects later trade deals and includes heavy trucks and buses, while Yale Budget Lab's scores the tariff as announced. Read the gap against that spread."
       ],
       "caption": "No error band: no pre-registered row scores a tariff. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
       "band_eligible": false,
@@ -148,7 +148,7 @@
   },
   "dynamic": {
     "policy_name": "🏭 25% Auto Tariff (-$386B)",
-    "policy_description": "A 25% tariff on imported vehicles and parts (about \\$380B of imports). Published estimate: raises about \\$386B over ten years, conventional (Tax Foundation tariff tracker).",
+    "policy_description": "A 25% tariff on imported cars, light trucks and parts, about \\$555B of 2024 imports after leaving out the U.S. content of vehicles made in Canada and Mexico. Published estimate: raises about \\$386B over ten years, conventional (Tax Foundation tariff tracker), for the tariffs as they stand after trade deals, with heavy trucks and buses included.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -576.5565184110008,
@@ -279,8 +279,8 @@
       "own_row_window": "2026-2035",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "The figure is a conventional score. It nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes. It leaves out the effect on GDP and any foreign retaliation, which are shown separately.",
-        "The two published scores differ by 1.7 times: Tax Foundation's reflects later trade deals and includes heavy trucks and parts, while Yale Budget Lab's scores the tariff as announced. Read the gap against that spread."
+        "The figure is a conventional score, measured against the tariffs in place in 2024. It starts from 2024's imports in every year, so growth in imports is left out. It nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes. It leaves out the effect on GDP, which the scenario with economic feedback shows. It also leaves out foreign retaliation.",
+        "The two published scores differ by 1.7 times: Tax Foundation's reflects later trade deals and includes heavy trucks and buses, while Yale Budget Lab's scores the tariff as announced. Read the gap against that spread."
       ],
       "caption": "No error band: no pre-registered row scores a tariff. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
       "band_eligible": false,

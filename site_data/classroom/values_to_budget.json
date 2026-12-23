@@ -45,7 +45,7 @@
       "hints": [
         {
           "level": 1,
-          "text": "The result line under the cards has the form \"<Name>: N policies, X% of the target.\" The selector picks at least 4 policies and at most 12. A starting package uses only published figures for proposals that are not already law. Since CBO's spending options joined the list, the deficit hawk fills all 12 places before it reaches its 3%-of-GDP target."
+          "text": "The result line under the cards has the form \"<Name>: N policies, X% of the target.\" The selector picks at least 4 policies and at most 12. A starting package uses only published figures for proposals that are not already law. It leaves out the tariffs, whose figures are measured against the tariffs in place in 2024. The deficit hawk fills all 12 places before it reaches its 3%-of-GDP target."
         },
         {
           "level": 2,
@@ -62,11 +62,11 @@
       "title": "What Does a Protected Commitment Cost?",
       "type": "target_finding",
       "level": "undergraduate",
-      "prompt": "A protected commitment is a veto, not a preference: no alignment score buys past it. The deficit-hawk philosophy protects middle-class rates and safety-net transfers, which removes every consumption-base raiser (the tariffs, the carbon tax), the employer-health-exclusion cap, and the ACA premium-credit repeal from the candidate set.\nOpen /build?values=deficit-hawk and open \"Why these choices?\". The first why-sentence names a policy ruled out by the middle-class protection: \"Trump Universal 10% Tariff\". In \"Your package\", note the percentage before \"of the way\" on the target line. Then tick \"Trump Universal 10% Tariff\" in the \"Trade / tariffs\" section of the policy list below and read that line again.\nEnter the *increase* in coverage, in percentage points.\nTicking a policy updates the total and the target line in \"Your package\" directly with no model call; it does not re-run the selector, so the other twelve picks stay in place.",
+      "prompt": "A protected commitment works as a veto: no alignment score buys past it. The deficit-hawk philosophy protects middle-class rates and safety-net transfers. Those two protections take the cap on the employer health exclusion, the repeal of the ACA premium credits and higher Medicare Part B premiums out of the candidate set.\nOpen /build?values=deficit-hawk and open \"Why these choices?\". The first why-sentence names a policy ruled out by the safety-net protection: \"Repeal ACA Premium Credits\". In \"Your package\", note the percentage before \"of the way\" on the target line. Then tick \"Repeal ACA Premium Credits\" in the \"Healthcare\" section of the policy list below and read that line again.\nEnter the *increase* in coverage, in percentage points.\nTicking a policy updates the total and the target line in \"Your package\" directly with no model call; it does not re-run the selector, so the other twelve picks stay in place.",
       "parameters": [
         {
           "name": "coverage_gain_pp",
-          "label": "Coverage gain from dropping the middle-class protection (pp)",
+          "label": "Coverage gain from dropping the safety-net protection (pp)",
           "min": 0.0,
           "max": 60.0,
           "step": 1.0,
@@ -78,17 +78,17 @@
       "hints": [
         {
           "level": 1,
-          "text": "The protection is worth roughly what the excluded raiser is worth. \"Trump Universal 10% Tariff\" scores -$2,171.1B against a gap of $11,666.7B to the 3.0%-of-GDP target."
+          "text": "The protection is worth roughly what the excluded policy is worth. \"Repeal ACA Premium Credits\" has a list price of -$1,100.0B, and the calculator scores it at about -$841B. The gap to the 3.0%-of-GDP target is $11,666.7B."
         },
         {
           "level": 2,
-          "text": "Coverage is (deficit reduction) / (gap to target). Adding $2,171.1B of deficit reduction against a gap of $11,666.7B is worth about 18 to 19 percentage points of the target."
+          "text": "Coverage is (deficit reduction) / (gap to target). The target line uses the calculator's total unless you switch to the list prices. $841B against a gap of $11,666.7B is about 7 percentage points, and $1,100B is about 9."
         }
       ],
       "checked": true,
       "check": "range_check",
       "answer_unit": "pp",
-      "insight": "Commitments have a price. \"Don't raise taxes on the middle class\" is a defensible position with a number attached to it. That number is the share of the target you give up, or the policies you have to accept elsewhere to make up for it."
+      "insight": "Commitments have a price. \"Don't cut the safety net\" is a defensible position with a number attached to it. That number is the share of the target you give up, or the policies you have to accept elsewhere to make up for it."
     },
     {
       "id": "values_grad_ex1",

@@ -2,7 +2,7 @@
   "id": "tariff-steel-aluminum-25pct",
   "conventional": {
     "policy_name": "🏭 25% Steel/Aluminum Tariff (-$60B)",
-    "policy_description": "25% tariff on steel and aluminum imports (~\\$50B base).",
+    "policy_description": "A 25% tariff on steel, aluminum and the metal content of products made from them, about \\$219B of 2024 imports, up from an average duty of about 4%. The comparison figure on file could not be traced to a publication.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -214.94238677556297,
@@ -133,9 +133,9 @@
       "own_row_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "The figure is a conventional score. It nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes. It leaves out the effect on GDP and any foreign retaliation, which are shown separately.",
+        "The figure is a conventional score, measured against the tariffs in place in 2024. It starts from 2024's imports in every year, so growth in imports is left out. It nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes. It leaves out the effect on GDP, which the scenario with economic feedback shows. It also leaves out foreign retaliation.",
         "The reference figure could not be traced to a publication, so the gap measures nothing about accuracy. The import base is CBO's own list of the steel and aluminum articles the proclamations cover.",
-        "Imports of these goods already paid about 4.6% in duty in 2024 because of country exemptions and quotas; the 25% is scored on top of that."
+        "The steel and aluminum articles already paid about 4.6% in duty in 2024, and the metal in products made from them about 3.9%, because of country exemptions and quotas. The score raises both to 25%."
       ],
       "caption": "No error band: no pre-registered row scores a tariff. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
       "band_eligible": false,
@@ -149,7 +149,7 @@
   },
   "dynamic": {
     "policy_name": "🏭 25% Steel/Aluminum Tariff (-$60B)",
-    "policy_description": "25% tariff on steel and aluminum imports (~\\$50B base).",
+    "policy_description": "A 25% tariff on steel, aluminum and the metal content of products made from them, about \\$219B of 2024 imports, up from an average duty of about 4%. The comparison figure on file could not be traced to a publication.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -214.94238677556297,
@@ -280,9 +280,9 @@
       "own_row_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "The figure is a conventional score. It nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes. It leaves out the effect on GDP and any foreign retaliation, which are shown separately.",
+        "The figure is a conventional score, measured against the tariffs in place in 2024. It starts from 2024's imports in every year, so growth in imports is left out. It nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes. It leaves out the effect on GDP, which the scenario with economic feedback shows. It also leaves out foreign retaliation.",
         "The reference figure could not be traced to a publication, so the gap measures nothing about accuracy. The import base is CBO's own list of the steel and aluminum articles the proclamations cover.",
-        "Imports of these goods already paid about 4.6% in duty in 2024 because of country exemptions and quotas; the 25% is scored on top of that."
+        "The steel and aluminum articles already paid about 4.6% in duty in 2024, and the metal in products made from them about 3.9%, because of country exemptions and quotas. The score raises both to 25%."
       ],
       "caption": "No error band: no pre-registered row scores a tariff. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
       "band_eligible": false,
