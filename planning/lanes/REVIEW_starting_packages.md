@@ -222,3 +222,88 @@ apart is the corporate rate cut and the health exclusion.
   measured over 2026–2035. Build says so already.
 * Savings from options that touch the same program overlap. Build flags those pairs and does
   not adjust the list-price total.
+
+---
+
+## 6. Outturn
+
+*Written 2026-12-23, in this lane's last commit.*
+
+**The owner's choice.** On December 23 at 6:18 PM New York time the owner picked the first
+option on the card, "Spending cuts only, defense included". That is what §2.4 describes, so
+nothing changed.
+
+### 6.1 Against §3
+
+* **No calculator score moved.** The export rewrote no preset file, no view and no
+  scorecard file, and `tests/test_current_evidence.py`, which works out the validation
+  figures again, passes on the figures `main` had.
+* **Build has 67 rows** and the nine list prices moved as listed.
+* **The five packages hold the policies in §3, in that order**, with the same totals:
+
+| position | before | after |
+|---|--:|--:|
+| Deficit hawk, protect the vulnerable | −7,744.7 (66%) | −9,047.2 (78%) |
+| Small government | −6,177.7 (53%) | −5,963.9 (51%) |
+| Growth-first | −3,313.1 (42%) | −5,439.0 (69%) |
+| Egalitarian | −6,467.3 (109%) | −5,734.6 (97%) |
+| Generational steward | −8,063.6 (69%) | −9,111.8 (78%) |
+
+### 6.2 What I built differently from §2
+
+* **The sentences (§2.7)** say "This closes 5% of the gap" where the plan had the policy's
+  name. The name stands right above. The contrast with the largest option left out is one
+  sentence for the package and not one for each policy.
+* **Wording.** "Protected" became "Off limits", and "Middle-class rates" became
+  "Middle-class taxes", because the commitment covers a payroll tax and the health
+  exclusion. The dash in the Egalitarian line became a colon.
+* **The order of the commitments** in the code changed: tax commitments first, then
+  spending ones. When two of them rule out the same option, the first is the reason the
+  page gives. Old `?vector=` links still decode.
+
+### 6.3 What the pages showed
+
+I read all five packages in the built site before opening the pull request. Reading them
+turned up seven things that no test had caught. All are fixed here:
+
+1. **Which total leads.** Build led with the calculator's total as soon as it scored one
+   policy of a package. For Growth-first that is two of twelve, one of them the tax cut, so
+   a package chosen to close 69% of the gap opened on a total that widens it by $349.6B. A
+   starting package now opens on the list prices it was chosen on. Changing the basis by
+   hand still works, and clearing the list goes back to the usual default.
+2. **Two totals with opposite signs.** The note under them now says that the calculator's
+   leaves policies out.
+3. **Overlaps.** The note listed pairs and stopped after three. Small government has ten,
+   six of them Medicare. It now names the policies program by program.
+4. **The trust-fund line** said that raising the retirement age to 70 was left out whenever
+   a package held any option without a table from Social Security's actuaries. The Deficit
+   hawk package holds the uniform benefit and not the retirement age. The line now names
+   what it leaves out, and a test checks that every benefit cut on Build is counted or
+   named.
+5. **The paragraph to paste** listed CBO once for each policy. It now names each source
+   once.
+6. **The order of the spending cuts.** Medicare and Social Security rows were scattered.
+   They now follow one another by program.
+7. **The class exercise** had asterisks in its text, which the site prints as they are.
+
+The exercise's second question also changed. It had readers tick the repeal of the ACA
+premium credits, the largest option the Deficit hawk's commitments ruled out. No document
+gives that list price, so the question now uses the limit on the employer health exclusion.
+
+### 6.4 Findings kept for later
+
+* The commitment on Medicare and other health coverage also rules out the means test for
+  VA disability compensation, because both carry the tag for transfers. Letting that option
+  through changes none of the five packages, so I left it.
+* The new Build rows have no row in the published-estimates ledger. The ledger holds
+  figures to set beside a calculator score, and these rows have none. Each figure is in
+  `fiscal_model/data_files/spending_options/cbo_options_2027_2036.csv` with its page.
+* The Social Security option on chained CPI (`ss-chained-cpi-cola`) keeps its December 2024
+  target. CBO's new volume prints −221.3 for the Social Security line. Moving a target is a
+  change of its own.
+
+### 6.5 Checks
+
+The full Python suite passed on the commit before the last fixes (6,532 passed, 7 skipped),
+and the 50 test files those fixes touch passed after them (1,836). All 518 website tests
+pass, and so do the type checks, the build, the layout check and `ruff`.
