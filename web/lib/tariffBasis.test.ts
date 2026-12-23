@@ -169,9 +169,9 @@ test("a package with tariffs in it says their figures are not new revenue", () =
   const notes = (ids: string[]) => currentLawNotes(rows, currentLawPackage(rows, ids));
   assert.deepEqual(notes(["top-rate-39-6"]), []);
   assert.deepEqual(notes(["top-rate-39-6", "tariff-auto-25pct"]), [
-    `25% Auto Tariff is measured against ${IN_2024}, so its figure is not new revenue on top of today's tariffs.`,
+    `The score for 25% Auto Tariff is a change from ${IN_2024}, so it is not new revenue on top of today's tariffs.`,
   ]);
-  assert.match(notes(["tariff-auto-25pct", "tariff-china-60pct"])[0], /^25% Auto Tariff and .* are measured against .* their figures are not new revenue/);
+  assert.match(notes(["tariff-auto-25pct", "tariff-china-60pct"])[0], /^The scores for 25% Auto Tariff and .* are changes from .*, so they are not new revenue/);
 });
 
 test("Budget draws a tariff and says that customs duties already count part of it", () => {
@@ -179,7 +179,7 @@ test("Budget draws a tariff and says that customs duties already count part of i
   const drawn = currentLawOverlays(["auto", "top"], { auto: overlay("auto", tariff), top: overlay("top", proposed) });
   assert.deepEqual(drawn.presets.map((p) => p.id), ["auto", "top"]);
   assert.equal(drawn.notes.length, 1);
-  assert.match(drawn.notes[0], /^auto is measured against the tariffs in place in 2024\..*counts some of that revenue twice\.$/);
+  assert.match(drawn.notes[0], /^The score for auto is a change from the tariffs in place in 2024\..*counts some of that revenue twice\.$/);
   assert.deepEqual(currentLawOverlays(["top"], { top: overlay("top", proposed) }).notes, []);
 });
 

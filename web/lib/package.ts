@@ -159,7 +159,7 @@ export function currentLawNotes(rows: BuildRow[], r: LawResolution): string[] {
 function tariffNote(rows: BuildRow[]): string {
   const one = rows.length === 1;
   return (
-    `${listOf(rows.map((x) => shortLabel(x.label)))} ${one ? "is" : "are"} measured against ${rows[0].status?.scored_against}, ` +
-    `so ${one ? "its figure is" : "their figures are"} not new revenue on top of today's tariffs.`
+    `The ${one ? "score" : "scores"} for ${listOf(rows.map((x) => shortLabel(x.label)))} ${one ? "is a change" : "are changes"} from ` +
+    `${rows[0].status?.scored_against}, so ${one ? "it is" : "they are"} not new revenue on top of today's tariffs.`
   );
 }

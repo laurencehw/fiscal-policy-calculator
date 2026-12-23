@@ -3,7 +3,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildCatalog, packageJoint, preset } from "./data";
 import { currentLawNotes, currentLawPackage, fromQuery } from "./package";
-import { basisName, defaultBasis, estimateNotes, oldConventionDiffers, packageEstimate, parseBasis, type Basis } from "./packageEstimate";
+import { estimateIdentity } from "./identity";
+import { packageBrief } from "./packageBrief";
+import { basisName, defaultBasis, estimateNotes, oldConventionDiffers, onPackageBaseline, packageEstimate, parseBasis, type Basis } from "./packageEstimate";
 import { packageCsv, packageSvg } from "./packageExport";
 
 const rows = buildCatalog();
@@ -136,4 +138,30 @@ test("the basis survives a link, and old links say what changed", () => {
   // Before 12 Dec 2026 a partly scored package led with the list sum.
   assert.equal(oldConventionDiffers(["top-rate-39-6", "mortgage-deduction-eliminate"], calculator, "calculator"), true);
   assert.equal(oldConventionDiffers(["top-rate-39-6", "corporate-28pct"], calculator, "calculator"), false);
+});
+
+test("a total with a tariff in it is never said to rest on one baseline", () => {
+  const brief = (e: ReturnType<typeof est>) => packageBrief(e, { link: "x", dated: "today" });
+  const tag = estimateIdentity({ budget_window: "FY2026-2035", baseline_vintage: "February 2026", credibility: null }, "model");
+
+  const mixed = est(["corporate-28pct", "tariff-reciprocal"]);
+  const against = "CBO February 2026 baseline and, for Reciprocal Tariffs, the tariffs in place in 2024";
+  assert.equal(mixed.baseline, against);
+  assert.match(exported(mixed).csv, new RegExp(`Baseline: ${against}\\. Law`));
+  assert.ok(brief(mixed).includes(`measured against the ${against}: -$2,624.2B`));
+  assert.match(estimateNotes(mixed)[0], /^My own conventional scores on one window, added/);
+  assert.equal(onPackageBaseline(tag, mixed).baseline, "CBO Feb 2026 baseline, and the tariffs in place in 2024");
+
+  const tariffs = est(["tariff-auto-25pct", "tariff-china-60pct"]);
+  assert.equal(tariffs.baseline, "tariffs in place in 2024");
+  assert.ok(brief(tariffs).includes("measured against the tariffs in place in 2024: "));
+  assert.equal(onPackageBaseline(tag, tariffs).baseline, "against the tariffs in place in 2024");
+
+  const none = est(["corporate-28pct", "top-rate-39-6"]);
+  assert.equal(none.scoredAgainst, null);
+  assert.equal(none.baseline, "CBO February 2026 baseline");
+  assert.match(estimateNotes(none)[0], /on one window and one baseline/);
+  assert.equal(onPackageBaseline(tag, none), tag);
+
+  assert.equal(est(["corporate-28pct", "tariff-reciprocal"], "list").baseline, "each source's own baseline");
 });

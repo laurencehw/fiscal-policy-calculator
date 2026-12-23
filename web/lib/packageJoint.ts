@@ -1,6 +1,6 @@
 // Build's second total (bet 4): the calculator's own conventional scores for the
-// ticked rows, all on one window and one baseline, with every measured overlap
-// applied, and plain sentences about every other pair.
+// ticked rows, on one window and, unless a tariff is among them, one baseline,
+// with every measured overlap applied, and plain sentences about every other pair.
 //
 // Everything comes from site_data/package-joint.json, which export_static.py
 // writes from fiscal_model/package_interactions.py. Nothing here invents a

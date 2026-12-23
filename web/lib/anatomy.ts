@@ -1694,7 +1694,7 @@ export function currentLawOverlays(
     ...law.unscored.map((u) => `${name(u.id)} has no current-law score, so it is not drawn and the overlay covers the rest.`),
     ...(tariffs.length
       ? [
-          `${listOf(tariffs.map(name))} ${tariffs.length === 1 ? "is" : "are"} measured against ${overlays[tariffs[0]]?.status?.scored_against}. The baseline's customs duties already count the tariffs in place in November 2025, so the drawing counts some of that revenue twice.`,
+          `The ${tariffs.length === 1 ? "score" : "scores"} for ${listOf(tariffs.map(name))} ${tariffs.length === 1 ? "is a change" : "are changes"} from ${overlays[tariffs[0]]?.status?.scored_against}. The baseline's customs duties already count the tariffs in place in November 2025, so the drawing counts some of that revenue twice.`,
         ]
       : []),
   ];
