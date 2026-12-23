@@ -1,123 +1,82 @@
 ---
-source: https://www.cbo.gov/publication/56522
-title: Fiscal multipliers — what we know and how to use them
-org: CBO / FRB / academic literature (synthesized)
-year: 2024
-keywords: [multiplier, fiscal multiplier, spending multiplier, tax multiplier, frb us, romer romer, auerbach gorodnichenko, blanchard perotti, recession multiplier, zero lower bound, zlb, narrative identification, military spending, valerie ramey, transfer multiplier, infrastructure multiplier, output multiplier, cumulative multiplier, peak multiplier]
+source: https://www.cbo.gov/sites/default/files/114th-congress-2015-2016/workingpaper/49925-FiscalMultiplier_1.pdf
+title: Fiscal multipliers, or how much output changes per dollar of spending or taxes
+org: CBO
+year: 2015
+keywords: [multiplier, fiscal multiplier, spending multiplier, tax multiplier, stimulus, recovery act, arra, frb us, romer romer, auerbach gorodnichenko, ramey zubairy, valerie ramey, recession multiplier, zero lower bound, zlb, transfer multiplier, infrastructure multiplier, state aid multiplier, output multiplier, cumulative multiplier, peak multiplier, demand effects]
 ---
 
 # Fiscal multipliers
 
-A **fiscal multiplier** is the change in GDP produced per dollar of
-fiscal stimulus. "The multiplier is 1.5" means \$1 of stimulus raises
-GDP by \$1.50 over some horizon. Three things make multiplier
-estimates hard:
+A fiscal multiplier is the change in the country's output (GDP) for each dollar
+of extra spending or lower taxes. A multiplier of 1.5 means that \$1 raises
+output by \$1.50 over some period. Any figure should come with the policy, the
+period and the state of the economy it refers to.
 
-1. The number depends on the **horizon** (year-1, year-2, cumulative).
-2. The number depends on the **policy instrument** (spending vs tax
-   cut vs transfer).
-3. The number depends on the **macro state** (recession vs expansion,
-   ZLB vs not).
+## CBO's ranges by type of policy
 
-## Headline ranges
+CBO used these low and high estimates for the 2009 recovery act, when output was
+far below its potential
+([CBO Working Paper 2015-02, Table 1](https://www.cbo.gov/sites/default/files/114th-congress-2015-2016/workingpaper/49925-FiscalMultiplier_1.pdf)):
 
-CBO's working ranges for dynamic-scoring purposes, by instrument:
+| Each dollar of | Low | High |
+|---|---:|---:|
+| Federal purchases of goods and services | 0.5 | 2.5 |
+| Aid to states and localities for infrastructure | 0.4 | 2.2 |
+| Other aid to states and localities | 0.4 | 1.8 |
+| Transfer payments to individuals | 0.4 | 2.1 |
+| One-time payments to retirees | 0.2 | 1.0 |
+| Two-year tax cuts for people with lower and middle incomes | 0.3 | 1.5 |
+| One-year tax cut for people with higher incomes | 0.1 | 0.6 |
+| First-time homebuyer credit | 0.2 | 0.8 |
+| Corporate tax provisions that mainly affect cash flow | 0.0 | 0.4 |
 
-| Instrument | Year-1 multiplier | Cumulative (3y) |
-|---|---|---|
-| **Federal purchases** (goods, services) | 0.5 – 2.5 | 0.6 – 2.5 |
-| **Transfers to lower-income households** (UI, SNAP, EITC) | 0.4 – 2.1 | 0.5 – 2.1 |
-| **Transfers to states** (general aid) | 0.4 – 1.8 | 0.4 – 1.8 |
-| **Two-year tax cut for lower-income households** | 0.3 – 1.5 | 0.4 – 1.6 |
-| **Two-year tax cut for higher-income households** | 0.1 – 0.6 | 0.1 – 0.6 |
-| **Corporate tax rate cut** | 0.0 – 0.4 | 0.0 – 0.4 |
-| **Capital-incentive provisions** (expensing) | 0.0 – 0.4 | 0.1 – 0.6 |
+## How the state of the economy changes a multiplier
 
-Two takeaways:
+For \$1 of extra demand, CBO's staff give two ranges
+([CBO Working Paper 2015-02](https://www.cbo.gov/sites/default/files/114th-congress-2015-2016/workingpaper/49925-FiscalMultiplier_1.pdf)):
 
-- **Spending multipliers > tax-cut multipliers** for short-run output.
-- Multipliers on **upper-income tax cuts and corporate tax cuts are
-  small in the short run** because the recipients have low marginal
-  propensities to consume.
+- When output is well below its potential and the Federal Reserve does little in
+  response, 0.5 to 2.5 over four quarters.
+- When output is close to its potential, about 0.2 to 0.8 over eight quarters,
+  because the Federal Reserve raises interest rates in response.
 
-## Why the ranges are so wide
+## What academic studies find
 
-Three live debates in the literature:
+- Auerbach and Gorodnichenko find that fiscal policy is much more effective in
+  recessions than in expansions
+  ([American Economic Journal: Economic Policy, 2012](https://www.aeaweb.org/articles?id=10.1257/pol.4.2.1)).
+  CBO's staff read their peak multipliers for government purchases as 2.5 in
+  recessions and 0.6 in expansions
+  ([CBO Working Paper 2015-02](https://www.cbo.gov/sites/default/files/114th-congress-2015-2016/workingpaper/49925-FiscalMultiplier_1.pdf)).
+- Ramey and Zubairy, using a long American record, find no evidence that
+  multipliers depend on how much slack the economy has. For periods with interest
+  rates near zero, their estimates are higher only when World War II is left out,
+  and even then the difference is not statistically clear
+  ([NBER working paper 20719](https://www.nber.org/papers/w20719)).
+- Romer and Romer find that a tax increase worth 1% of GDP lowers output by
+  roughly 2% to 3%
+  ([NBER Digest, March 2008](https://www.nber.org/digest/mar08/tax-increases-reduce-gdp)).
 
-### 1. Recession vs expansion
+## What CBO used for the July 2025 law
 
-**Auerbach & Gorodnichenko (2012, 2013)** find spending multipliers
-are roughly **double in recessions** (~2.0) versus expansions (~0.5).
+For the demand effects of the 2025 tax and spending law, CBO used a multiplier
+of 1.15 over four quarters, with a range from 0.38 to 1.90. Over eight quarters
+it falls to 0.50, with a range from 0.17 to 0.83, because output turns slightly
+lower from the fourth quarter on as interest rates respond
+([CBO Working Paper 2026-01, February 2026, Table 1](https://www.cbo.gov/system/files/2026-02/61257-KeyMethods.pdf)).
 
-**Ramey & Zubairy (2018)** challenge this — using a longer historical
-sample and narrative-identified shocks, they find multipliers near
-**1.0 regardless of state**.
+## What this calculator uses
 
-The most defensible synthesis: multipliers are state-dependent **at
-the zero lower bound** (ZLB), where conventional monetary policy can't
-offset fiscal contraction. Above ZLB, multipliers depend on the Fed's
-reaction function.
+Each proposal page has an optional scenario with economic effects. It uses one
+fixed set of multipliers, set to resemble the Federal Reserve's FRB/US model:
+1.4 for spending and -0.7 for taxes in the first year. They do not change with
+the state of the economy, so the scenario can't tell a recession from an
+expansion.
 
-### 2. Identification
-
-The fundamental problem: governments don't randomly assign fiscal
-shocks. Three approaches:
-
-- **Blanchard-Perotti (2002)**: VAR identification using
-  institutional timing lags in tax collection.
-- **Romer-Romer (2010)**: narrative identification of tax shocks
-  motivated by long-run goals (not countercyclical).
-- **Ramey (2011) military spending**: identifies large defense build-
-  ups as exogenous (war, geopolitical shocks).
-
-Narrative methods (Romer-Romer, Ramey) tend to find **smaller**
-multipliers (~0.8-1.2) than VAR methods (~1.5-2.0). The methodological
-gap remains unresolved.
-
-### 3. Peak vs cumulative
-
-"Multiplier" can mean:
-
-- **Peak multiplier**: max(GDP impact / shock size) over the
-  forecast horizon.
-- **Cumulative multiplier**: ∫GDP impact / shock size — a
-  present-value notion.
-
-Peak is bigger than cumulative for transitory shocks. CBO uses
-**cumulative**.
-
-## What the app uses
-
-The app's `FRBUSAdapterLite` uses single fixed multipliers calibrated
-to roughly match CBO's central estimates:
-
-- **Spending multiplier**: **1.4** in year 1, decaying by **0.75** per
-  year — so 1.05 in year 2, 0.79 in year 3, etc.
-- **Tax multiplier**: **-0.7** in year 1, same decay.
-- **Crowding out**: **15%** of cumulative deficit reduces the
-  multiplier effect through interest-rate / private-investment
-  channels.
-- **Marginal revenue rate**: **0.25** — translates a GDP change to
-  a federal revenue change.
-
-These choices are NOT state-dependent — the app does not currently
-distinguish recession from expansion or ZLB from not-ZLB. For policies
-where state-dependence matters (a stimulus package targeting a
-specific cycle phase), the assistant should flag this and point the
-user toward CBO's range-based reporting or PWBM's macro module.
-
-## How to think about a specific number
-
-When you read "the multiplier on this policy is X.X", check:
-
-1. **Horizon**: peak or cumulative? At what year?
-2. **Macro state assumed**: recession, expansion, ZLB?
-3. **Source of identification**: VAR, narrative, model-based?
-4. **What's NOT included**: monetary offset? Open-economy leakage?
-
-A "multiplier of 1.5" without context is closer to a slogan than an
-estimate.
-
-> Cite CBO for the published ranges; Auerbach-Gorodnichenko for state-
-> dependent estimates; Ramey for the methodological critique; Romer-
-> Romer for narrative identification.
+- The effect fades. One dollar of one-time spending adds \$1.40 to output in the
+  first year, \$0.68 in the second and \$0.33 in the third.
+- One extra dollar of spending every year adds \$1.40, \$1.59 and \$1.37 in the
+  first three years, and \$0.11 by the tenth.
+- Borrowing reduces these effects by 15% for each \$1 trillion of added deficits.
+- Each extra dollar of output brings in 25 cents of federal revenue.

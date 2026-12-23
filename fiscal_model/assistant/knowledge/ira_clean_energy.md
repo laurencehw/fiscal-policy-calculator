@@ -1,101 +1,145 @@
 ---
-source: https://www.cbo.gov/publication/58946
-title: Inflation Reduction Act — clean-energy provisions and scoring
-org: CBO / JCT / Treasury (synthesized)
-year: 2024
-keywords: [ira, inflation reduction act, clean energy, climate, tax credits, ptc, itc, 45y, 48e, 30d, ev credit, 25e, used ev, 45w, commercial ev, 45z, clean fuel, 45v, hydrogen, 45q, carbon capture, ccus, ccs, doe loan, advanced energy, energy community, prevailing wage, apprenticeship, domestic content, direct pay, transferability, monetization, irs enforcement, methane fee]
+source: https://www.everycrsreport.com/reports/R49533.html
+title: Clean-energy tax credits, what the July 2025 law ended and what is left
+org: Congressional Research Service
+year: 2026
+keywords: [ira, inflation reduction act, clean energy, climate, tax credits, production tax credit, investment tax credit, wind, solar, nuclear, electric vehicle, ev credit, used ev, commercial clean vehicle, home improvement credit, residential clean energy, rooftop solar, clean fuel, hydrogen, carbon capture, advanced manufacturing, battery, one big beautiful bill, obbba, public law 119-21, repeal, phase-out, direct pay, transferability, prevailing wage, apprenticeship, energy community, domestic content, carbon tax]
 ---
 
-# Inflation Reduction Act clean-energy provisions
+# Clean-energy tax credits
 
-The **Inflation Reduction Act (IRA, 2022)** is the largest climate
-investment in US history. Its scoring is contentious because nearly
-every provision is an **uncapped tax credit** — the cost depends
-entirely on uptake. Initial CBO scores in 2022 have already been
-revised upward.
+The 2022 Inflation Reduction Act created or enlarged most of these credits. The
+July 2025 law (Public Law 119-21) ended many of them early and kept some.
 
-## Headline scoring
+## What the July 2025 law ended, and when
 
-| Provision | CBO 2022 (10y) | Goldman/Penn Wharton update | Notes |
-|---|---|---|---|
-| **§45Y / §48E** — Clean electricity PTC / ITC | -\$320B | -\$700–\$1,200B | Replaces §45/§48 in 2025; tech-neutral |
-| **§30D / §25E / §45W** — EV credits | -\$15B | -\$30–\$60B | New, used, and commercial EVs |
-| **§45Z** — Clean fuels PTC | -\$3B | -\$20–\$80B | Sustainable aviation fuel uncapped |
-| **§45V** — Hydrogen PTC | -\$13B | -\$40–\$130B | Disputed by Treasury 45V guidance |
-| **§45Q** — Carbon capture | -\$3B | -\$30–\$120B | Boosted from \$50/ton to \$85/ton |
-| **§48C / §40D** — Manufacturing, EV battery | -\$30B | -\$45–\$80B | Capped pool + uncapped 45X |
-| **§25C / §25D** — Residential energy | -\$40B | -\$50B | Homeowner credits |
-| **IRS enforcement** | +\$200B | +\$140B | Funding (partially clawed back) |
-| **Methane fee** | +\$1B | +\$1B | Modest enforcement tool |
-| **Drug pricing reforms** | +\$160B | +\$160B | Medicare negotiation; non-climate |
+- Credits for new, used and commercial electric vehicles: gone for vehicles
+  bought after September 30, 2025.
+- Home solar and other residential clean energy, and home improvements: gone after
+  December 31, 2025. The wording on home improvements is ambiguous.
+- Charging and refueling equipment, new efficient homes, and the deduction for
+  efficient commercial buildings: gone after June 30, 2026. For buildings the date
+  is when construction starts.
+- Clean hydrogen: construction has to start before January 1, 2028.
 
-**Combined IRA climate cost** (10y, 2022 CBO score): roughly **\$370
-billion**. **Updated estimates** (Goldman Sachs 2023, PWBM 2024): the
-energy-credit portion alone has risen to **\$1.0–\$1.6 trillion** as
-high-end uptake scenarios become baseline.
+Source: Congressional Research Service,
+[December 2025](https://www.everycrsreport.com/reports/IN12625.html) and
+[December 2026](https://www.everycrsreport.com/reports/R49533.html).
 
-## Why estimates keep rising
+## Which credits are left
 
-1. **Uncapped credits with broad eligibility** — every kWh of clean
-   electricity, every EV, every ton of captured CO₂ generates a credit.
-   Higher deployment = higher cost.
-2. **Treasury-friendly implementation** — Final regulations on §45V
-   (hydrogen), §45Y (clean electricity transferability), and
-   §45Q (carbon capture) tended toward broader eligibility.
-3. **Stacking** — Many projects qualify for multiple credits
-   simultaneously (production + ITC + energy community + domestic
-   content + prevailing wage bonuses).
-4. **Transferability** (§6418) — credits can be sold to third parties
-   for cash. This dramatically increases uptake because non-profits and
-   tax-exempt entities can monetize via **direct pay** (§6417).
+- Clean electricity, wind and solar: only projects that began construction by
+  July 4, 2026, or that are in service by the end of 2027.
+- Clean electricity, other technologies: the full credit for construction that
+  starts before the end of 2033, then 75% in 2034, 50% in 2035 and nothing after.
+- Existing nuclear plants: kept, with new limits on foreign ownership.
+- Clean fuel: extended through 2029, for fuel from North American crops and
+  materials. The top rate for aviation fuel fell from \$1.75 to \$1.00 a gallon.
+- Carbon capture: kept, and carbon that is reused now earns as much as carbon that
+  is stored.
+- Advanced manufacturing: wind parts lose it after 2027, and critical minerals
+  between 2031 and 2034.
 
-## Bonus credit structure
+Source: [Congressional Research Service, December 2026](https://www.everycrsreport.com/reports/R49533.html).
 
-Most §45Y/§48E credits have a **base** and **bonus** rate:
+## How much money ending the credits raised
 
-- **Base**: 0.6¢/kWh (PTC) or 6% ITC.
-- **Prevailing wage + apprenticeship**: 5× multiplier → 3.0¢/kWh or 30%.
-- **Energy community bonus**: +10% ITC.
-- **Domestic content bonus**: +10% ITC.
+The Joint Committee on Taxation's estimate for the July 2025 law, over 2025-2034
+([JCX-35-25](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf)):
 
-Stacking can push effective ITC to **50%** of project cost — making
-the credits, not the project economics, the primary investment driver.
+| Provision | Raises, billions |
+|---|---:|
+| Clean electricity, investment credit | \$165.7 |
+| Commercial clean vehicles | \$104.5 |
+| New clean vehicles | \$77.8 |
+| Residential clean energy | \$77.4 |
+| Advanced manufacturing | \$50.0 |
+| Clean electricity, production credit | \$24.9 |
+| Home improvements | \$21.2 |
+| Used clean vehicles | \$7.4 |
+| Hydrogen | \$5.9 |
+| New efficient homes | \$5.4 |
+| Charging and refueling equipment | \$2.0 |
+| All the terminations together | \$542.7 |
 
-## Distributional incidence
+The same chapter extended the clean fuel credit, at a cost of \$25.7 billion, and
+raised the carbon capture credit for reused carbon, at \$14.2 billion. The whole
+chapter raises \$499.1 billion.
 
-- **Consumer-facing credits** (EV, home efficiency): top quintile
-  captures most of the dollar value (high earners buy more EVs).
-- **Producer-facing credits** (PTC, ITC, manufacturing): incidence is
-  ambiguous — partly to consumers (lower energy prices), partly to
-  shareholders, partly to workers.
-- **JCT distributional analyses** of the residential portion show a
-  **modestly regressive** pattern (correlating with home ownership
-  and EV affordability).
+## What the remaining credits cost
 
-## Repeal scenarios
+The Joint Committee on Taxation's estimates for fiscal years 2026-2030 together
+([JCX-56-26, December 2026](https://www.jct.gov/publications/2026/jcx-56-26/)), in
+billions:
 
-Multiple 2024–2025 proposals would repeal or scale back IRA credits:
+- Older investment credit, for projects begun before 2025: \$49.0
+- Clean fuel: \$38.6
+- Older production credit: \$35.9
+- Advanced manufacturing: \$22.7
+- Clean electricity investment credit: \$17.1
+- Nuclear power: \$14.7
+- Carbon capture: \$12.7
+- Residential clean energy: \$2.3
+- Clean electricity production credit: \$1.6
 
-- **Full repeal**: saves **\$1.0–\$1.5 trillion** over 10 years
-  (depending on which update you use).
-- **EV credit elimination only**: saves **\$30–\$60 billion**.
-- **Hydrogen credit tightening**: saves **\$20–\$100 billion**
-  depending on the alternative regs.
+These are estimates of tax expenditures. They leave out how people would respond
+if a credit ended, so they are not the savings from repealing it.
 
-## How this maps to the app
+## What the 2022 law was expected to cost
 
-- The app has archived pages for full repeal of the clean-energy
-  credits, repeal of the EV credits and a five-year extension. All
-  three are scored on the law before July 2025.
-- Its carbon taxes start at \$50 and \$25 a ton and rise 5% a year.
-  How far emissions fall is one rough assumption, set so that \$50
-  raises about \$1.7 trillion over ten years. The page compares that
-  tax with Tax Foundation's 2019 estimate of the same design,
-  \$1,877 billion over 2020-2029
-  (https://taxfoundation.org/carbon-tax/), and is about 9% below it.
-- For the IRS enforcement portion specifically, see
-  `enforcement.py` which models ROI of additional IRS funding.
+- When it passed, the energy tax provisions were put at \$271 billion over fiscal
+  years 2022-2031
+  ([Congressional Research Service, February 2024](https://www.everycrsreport.com/reports/R46865.html)).
+- With its spending programs, the energy and climate part was put at about \$400
+  billion through 2031. By mid-2023 the Joint Committee on Taxation's newer
+  estimates implied about \$660 billion through 2031 and \$790 billion through
+  2033, because of inflation, higher demand and looser rules than expected
+  ([Committee for a Responsible Federal Budget, July 2023](https://www.crfb.org/blogs/ira-energy-provisions-could-cost-two-thirds-more-originally-estimated)).
 
-> Cite CBO for the original 2022 baseline numbers; Goldman/PWBM for
-> updated estimates; Treasury final regs for the implementation
-> details that drive the cost trajectory.
+Both describe the law before July 2025.
+
+## How the clean electricity credits work
+
+- A project gets a base credit: 0.3 cents a kilowatt-hour in 1992 dollars, or 6%
+  of its cost.
+- The credit is five times larger, 1.5 cents or 30%, if the project meets wage and
+  apprenticeship rules.
+- Projects in energy communities, or built with enough American materials, get
+  more.
+- Owners that pay no income tax can be paid the credit directly, and others can
+  sell it.
+
+Source: [Congressional Research Service, February 2024](https://www.everycrsreport.com/reports/R46865.html).
+
+## Who gets the household credits
+
+American households claimed about \$47 billion of clean-energy tax credits over
+two decades. About 60% went to the fifth of taxpayers with the highest incomes
+and about 10% to the bottom three fifths. For electric vehicles the top fifth got
+more than 80%
+([Borenstein and Davis, National Tax Journal, March 2025](https://www.nber.org/papers/w32688)).
+
+## Published estimates of repealing the credits
+
+- Before the July 2025 law, Tax Foundation estimated that repealing all of the
+  2022 law's green energy credits would cut deficits by \$851 billion over
+  2025-2034
+  ([testimony, May 2025](https://taxfoundation.org/testimony/inflation-reduction-act-ira-green-energy-tax-credits/)).
+- On today's law, ending the clean fuel and carbon capture credits and halving the
+  clean electricity and nuclear credits would raise \$123.7 billion over 2027-2036
+  ([Tax Foundation, July 2026, Option 75](https://taxfoundation.org/tax-reform-guide/option/reform-green-energy-tax-credits/)).
+
+The second is much smaller mainly because the July 2025 law already ended so many
+of them.
+
+## What this calculator covers
+
+- Repealing the clean-energy credits, repealing the electric-vehicle credits and
+  extending the credits are archived pages. They are scored on the law before July
+  2025, so they don't say what those changes would do now.
+- Its carbon taxes start at \$50 and \$25 a ton and rise 5% a year. How far
+  emissions fall is one rough assumption, set so that \$50 raises about \$1.7
+  trillion over ten years. The page compares that tax with Tax Foundation's 2019
+  estimate of the same design, \$1,877 billion over 2020-2029
+  ([Tax Foundation](https://taxfoundation.org/carbon-tax/)), and is about 9% below
+  it.
