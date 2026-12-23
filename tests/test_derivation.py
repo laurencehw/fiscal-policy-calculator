@@ -21,6 +21,7 @@ from fiscal_model.policies_core import (
     SpendingPolicy,
     TaxPolicy,
 )
+from fiscal_model.policies_factory import create_gains_at_death_tax
 from fiscal_model.preset_ids import resolve_preset
 from fiscal_model.trade import create_trump_china_60, create_trump_universal_10
 from scripts import export_static
@@ -278,6 +279,11 @@ def test_module_and_parameter_routing_for_specialized_policies():
         cg_payload["parameters"]
     )
     assert set(cg_payload["parameters"]) <= valid_ids
+
+    # A tax on gains at death by itself changes no rate, so no sale responds.
+    death_payload = derivation_payload(create_gains_at_death_tax(), conv, dyn)
+    assert death_payload["module"] == "capital_gains"
+    assert not [name for name in death_payload["parameters"] if name.startswith("cg_")]
 
     low_tariff = create_trump_universal_10()
     low_payload = derivation_payload(low_tariff, conv, dyn)

@@ -27,6 +27,7 @@ from .policies_core import (
     ordinary_income_base_for_preset,
 )
 from .policies_factory import (
+    create_gains_at_death_tax,
     create_income_tax_cut,
     create_new_tax_credit,
     create_spending_increase,
@@ -49,6 +50,7 @@ __all__ = [
     "SpendingPolicy",
     "TaxPolicy",
     "TransferPolicy",
+    "create_gains_at_death_tax",
     "create_income_tax_cut",
     "create_new_tax_credit",
     "create_spending_increase",
