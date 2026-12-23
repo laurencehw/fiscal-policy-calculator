@@ -14,15 +14,15 @@
         "Middle-class rates",
         "Safety-net transfers"
       ],
-      "summary": "12 policies, 75% of target",
+      "summary": "12 policies, 64% of target",
       "gap_billions": 11666.692000000001,
-      "total_billions": -8737.099999999999,
+      "total_billions": -7430.4,
       "picks": [
         {
           "policy_id": "ss-cap-eliminate",
           "label": "Eliminate SS Cap",
-          "score": -3200.0,
-          "why": "Eliminate SS Cap closes 27% of the gap on its own, rather than Repeal ACA Premium Credits, which is off the table because you protected safety-net transfers — it moves the number more than most of what is available.",
+          "score": -1893.3,
+          "why": "Eliminate SS Cap closes 16% of the gap on its own, rather than Repeal ACA Premium Credits, which is off the table because you protected safety-net transfers — it moves the number more than most of what is available.",
           "tags": {
             "direction": "raise_revenue",
             "progressivity": "strong_progressive",
@@ -189,9 +189,9 @@
       "protected": [
         "Defense spending"
       ],
-      "summary": "12 policies, 58% of target",
+      "summary": "12 policies, 47% of target",
       "gap_billions": 11666.692000000001,
-      "total_billions": -6807.5,
+      "total_billions": -5500.8,
       "picks": [
         {
           "policy_id": "aca-ptc-repeal",
@@ -326,8 +326,8 @@
         {
           "policy_id": "ss-cap-eliminate",
           "label": "Eliminate SS Cap",
-          "score": -3200.0,
-          "why": "Eliminate SS Cap (-$3,200B) is here for the arithmetic, not for your values: nothing you weighted argues for it, and 27% of the gap had to come from somewhere.",
+          "score": -1893.3,
+          "why": "Eliminate SS Cap (-$1,893B) is here for the arithmetic, not for your values: nothing you weighted argues for it, and 16% of the gap had to come from somewhere.",
           "tags": {
             "direction": "raise_revenue",
             "progressivity": "strong_progressive",
@@ -541,9 +541,9 @@
         "Medicare and health coverage",
         "Safety-net transfers"
       ],
-      "summary": "12 policies, 108% of target",
+      "summary": "12 policies, 86% of target",
       "gap_billions": 5928.386499999999,
-      "total_billions": -6412.9,
+      "total_billions": -5106.2,
       "picks": [
         {
           "policy_id": "ctc-expansion-2021",
@@ -561,8 +561,8 @@
         {
           "policy_id": "ss-cap-eliminate",
           "label": "Eliminate SS Cap",
-          "score": -3200.0,
-          "why": "Eliminate SS Cap moves 54% of the gap and lands where you said it should land — its burden lands where you weighted it.",
+          "score": -1893.3,
+          "why": "Eliminate SS Cap moves 32% of the gap and lands where you said it should land — its burden lands where you weighted it.",
           "tags": {
             "direction": "raise_revenue",
             "progressivity": "strong_progressive",
@@ -716,15 +716,15 @@
       "protected": [
         "Clean-energy incentives"
       ],
-      "summary": "12 policies, 75% of target",
+      "summary": "12 policies, 64% of target",
       "gap_billions": 11666.692000000001,
-      "total_billions": -8766.9,
+      "total_billions": -7460.2,
       "picks": [
         {
           "policy_id": "ss-cap-eliminate",
           "label": "Eliminate SS Cap",
-          "score": -3200.0,
-          "why": "Eliminate SS Cap carries 27% of the gap over the window — it moves the number more than most of what is available.",
+          "score": -1893.3,
+          "why": "Eliminate SS Cap carries 16% of the gap over the window — it moves the number more than most of what is available.",
           "tags": {
             "direction": "raise_revenue",
             "progressivity": "strong_progressive",

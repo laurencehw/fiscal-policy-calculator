@@ -2,32 +2,32 @@
   "_note": "Generated file - do not hand-edit. These are the validation figures the app, the Ask assistant and the docs quote; they move whenever a model number that moves a tier moves. Regenerate with: python scripts/build_current_evidence.py",
   "calibrated": {
     "fitted": {
-      "mean_abs_error": 1.5,
-      "median_abs_error": 0.1,
-      "n": 14,
-      "within_15pct": 14,
-      "within_25pct": 14
+      "mean_abs_error": 1.7,
+      "median_abs_error": 0.2,
+      "n": 12,
+      "within_15pct": 12,
+      "within_25pct": 12
     },
     "fitted_held_in_place": {
-      "mean_abs_error": 9.4,
-      "median_abs_error": 1.0,
-      "n": 24,
-      "within_15pct": 20,
-      "within_25pct": 21
+      "mean_abs_error": 10.3,
+      "median_abs_error": 2.8,
+      "n": 22,
+      "within_15pct": 18,
+      "within_25pct": 19
     },
     "reconstruction": {
-      "mean_abs_error": 36.8,
-      "median_abs_error": 29.1,
-      "n": 45,
-      "within_15pct": 12,
-      "within_25pct": 19
+      "mean_abs_error": 35.7,
+      "median_abs_error": 28.4,
+      "n": 47,
+      "within_15pct": 14,
+      "within_25pct": 21
     },
     "reconstruction_retired_held_in_place": {
-      "mean_abs_error": 52.2,
-      "median_abs_error": 29.9,
-      "n": 47,
-      "within_15pct": 12,
-      "within_25pct": 19
+      "mean_abs_error": 50.5,
+      "median_abs_error": 29.1,
+      "n": 49,
+      "within_15pct": 14,
+      "within_25pct": 21
     },
     "retired_targets": {
       "n": 2,
@@ -52,8 +52,8 @@
   },
   "generated_by": "scripts/build_current_evidence.py",
   "leave_one_out": {
-    "mean_abs_error": 35.3,
-    "median_abs_error": 28.4,
+    "mean_abs_error": 32.2,
+    "median_abs_error": 24.2,
     "n": 19,
     "not_cross_validatable": 3,
     "within_15pct": 6
@@ -698,14 +698,14 @@
       "reconstruction": {
         "by_direction": [
           {
-            "design_weighted_mean_abs_error": 40.6,
-            "designs": 26,
+            "design_weighted_mean_abs_error": 38.5,
+            "designs": 28,
             "key": "reduces_deficit",
             "label": "Reduces the deficit",
-            "mean_abs_error": 40.6,
-            "median_abs_error": 27.2,
-            "n": 26,
-            "within_15pct": 6,
+            "mean_abs_error": 38.5,
+            "median_abs_error": 24.5,
+            "n": 28,
+            "within_15pct": 8,
             "worst_abs_error": 258.1,
             "worst_policy_id": "steel_tariff_25"
           },
@@ -736,40 +736,40 @@
             "worst_policy_id": "steel_tariff_25"
           },
           {
-            "design_weighted_mean_abs_error": 32.1,
-            "designs": 17,
+            "design_weighted_mean_abs_error": 30.9,
+            "designs": 18,
             "key": "200_to_1000",
             "label": "$200B to $1,000B",
-            "mean_abs_error": 32.1,
-            "median_abs_error": 30.2,
-            "n": 17,
-            "within_15pct": 7,
+            "mean_abs_error": 30.9,
+            "median_abs_error": 25.1,
+            "n": 18,
+            "within_15pct": 8,
             "worst_abs_error": 82.3,
             "worst_policy_id": "double_enforcement"
           },
           {
-            "design_weighted_mean_abs_error": 30.3,
-            "designs": 13,
+            "design_weighted_mean_abs_error": 28.9,
+            "designs": 14,
             "key": "over_1000",
             "label": "Over $1,000B",
-            "mean_abs_error": 30.3,
-            "median_abs_error": 25.5,
-            "n": 13,
-            "within_15pct": 2,
+            "mean_abs_error": 28.9,
+            "median_abs_error": 24.9,
+            "n": 14,
+            "within_15pct": 3,
             "worst_abs_error": 66.8,
             "worst_policy_id": "extend_tcja_amt"
           }
         ],
         "by_source": [
           {
-            "design_weighted_mean_abs_error": 30.7,
-            "designs": 15,
+            "design_weighted_mean_abs_error": 28.3,
+            "designs": 17,
             "key": "cbo",
             "label": "CBO",
-            "mean_abs_error": 30.7,
-            "median_abs_error": 23.6,
-            "n": 15,
-            "within_15pct": 3,
+            "mean_abs_error": 28.3,
+            "median_abs_error": 22.3,
+            "n": 17,
+            "within_15pct": 5,
             "worst_abs_error": 80.8,
             "worst_policy_id": "keep_car_loan_deduction"
           },
@@ -810,7 +810,7 @@
             "worst_policy_id": "steel_tariff_25"
           }
         ],
-        "n": 45,
+        "n": 47,
         "n_unsigned": 0
       }
     }

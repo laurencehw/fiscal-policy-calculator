@@ -4,7 +4,7 @@
     "available": true,
     "reason": null,
     "notes": [
-      "I take wages to be 70% of income in every IRS income class, which overstates wages at the top.",
+      "I take wages to be 70% of income in every IRS income class, which overstates wages at the top. I also treat each return as one earner with the average pay of its class. That misses many people whose pay is just high enough to be taxed, so the table puts too much of the tax on the highest incomes.",
       "I assume workers bear both halves of the payroll tax, including the half their employers send in, as published tables usually do."
     ],
     "groupings": {

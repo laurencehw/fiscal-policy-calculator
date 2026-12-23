@@ -252,7 +252,7 @@
     {
       "id": "payroll",
       "title": "Payroll taxes",
-      "summary": "I score Social Security and Medicare payroll tax proposals, including taxable-maximum changes, donut-hole payroll taxes above a wage floor, and new flat taxes on covered earnings. For donut-hole proposals I project wages above the higher of the policy threshold and each year's statutory taxable maximum from Social Security Administration wage distributions and CBO's average-wage-index path. Conventional offsets on new earnings taxes and donut holes capture compensation shifting into nontaxable benefits and the employer-share income and payroll tax offset.",
+      "summary": "I score Social Security and Medicare payroll tax proposals, including changes to the taxable maximum, a payroll tax above an earnings threshold, and new flat taxes on covered earnings. For a change to the maximum, or a tax above a threshold, I project the wages that become taxable in each year from the Social Security Administration's distribution of wages and CBO's path for the taxable maximum. I then take off the revenue lost because employers cover their half of the tax with lower wages and because some pay moves into benefits that are not taxed.",
       "equations": [
         {
           "text": "revenue = new_payroll_tax_rate * covered_earnings(year) * first_year_share",
@@ -260,9 +260,14 @@
           "source_symbol": "_new_earnings_tax_revenue"
         },
         {
-          "text": "donut_base = other_growth * awi_growth * ssa_wages_above(max(threshold, cap(year)) / awi_growth)",
-          "where": "awi_growth is projected average-wage-index growth since the SSA anchor year, other_growth is remaining covered-earnings growth, threshold is the unindexed donut floor, and cap(year) is the statutory taxable maximum.",
-          "source_symbol": "donut_covered_wages"
+          "text": "wages_above(level, year) = other_growth * awi_growth * ssa_wages_above(level / awi_growth)",
+          "where": "ssa_wages_above(level) is wages above a dollar level in the Social Security Administration's latest wage distribution, awi_growth is projected growth in the average wage index since that distribution, and other_growth is the rest of the growth in covered earnings.",
+          "source_symbol": "covered_wages_above_level"
+        },
+        {
+          "text": "newly_taxed = wages_above(cap(year), year) - wages_above(new_cap(year), year)",
+          "where": "cap(year) is the statutory taxable maximum and new_cap(year) is the proposed one. The second term is zero when the maximum is removed. For a tax above an earnings threshold, newly_taxed is wages above the higher of the threshold and cap(year).",
+          "source_symbol": "newly_taxed_wages"
         },
         {
           "text": "offset_share = (rate + tau) * eti / (1 - tau) + tau * employer_share",
