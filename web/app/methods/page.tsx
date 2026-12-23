@@ -237,8 +237,9 @@ export default function Methods() {
         <h2>How much to trust each part</h2>
         <ul>
           <li>
-            <b>Core, checked against published scores:</b> revenue scoring with behavior, and the who-pays tables. The
-            who-pays check is narrow: seven published CBO and JCT tables, of which only two run on the household
+            <b>Core, checked against published scores:</b> revenue scoring with behavior, and how the who-pays tables
+            split a tax change by income. The dollars in each table are the score&apos;s own for one year. The check on
+            the split is narrow: seven published CBO and JCT tables, of which only two run on the household
             microsimulation. The other five use a simpler bracket method. Two of those read back the source&apos;s own
             shares, so they agree by construction. Three CBO tables rank tax filing units where CBO ranks households.
           </li>

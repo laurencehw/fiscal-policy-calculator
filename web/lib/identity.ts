@@ -347,7 +347,7 @@ export function shortProducer(identity: EstimateIdentity): string {
 
 /**
  * The same identity with the tier left off, for a figure the tier does not
- * grade: the first-year distribution and the economic effects sit under a
+ * grade: the one-year split by income and the economic effects sit under a
  * proposal whose ten-year score has a tier, but nothing was checked against
  * them.
  */

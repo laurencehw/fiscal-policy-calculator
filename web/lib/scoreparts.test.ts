@@ -13,7 +13,6 @@ import {
   hasOther,
   jumpLinks,
   publishedStage,
-  whoPaysReconciliation,
   yearRows,
 } from "./scoreparts";
 import type { Credibility, PresetFile, PresetInfo } from "./types";
@@ -86,14 +85,6 @@ test("the conventional deficit is minus revenue and the behavioral response (rev
   // A rate rise: the response takes some of the static revenue back.
   const first = yearRows(top45.conventional, top45.dynamic)[0];
   assert.ok(first.revenue > 0 && first.behavioral < 0);
-});
-
-test("the Who pays note names both first-year figures", () => {
-  const first = yearRows(top45.conventional, top45.dynamic)[0];
-  const text = whoPaysReconciliation(first, 2026, 63.99);
-  assert.match(text, /\+\$106\.4B before the behavioral response/);
-  assert.match(text, /\+\$81\.5B after it/);
-  assert.match(text, /totals \+\$64\.0B/);
 });
 
 test("bandLine renders the range qualifier, withheld reason with link, or null", () => {

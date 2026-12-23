@@ -5,7 +5,6 @@ import { EstimateTag } from "@/components/EstimateTag";
 import { ScaleCheck } from "@/components/budget/ScaleCheck";
 import { ResultSections } from "@/components/ResultSections";
 import { Checked, YearTable } from "@/components/ScoreParts";
-import { yearRows } from "@/lib/scoreparts";
 import { YearChart } from "@/components/YearChart";
 import { direction, money } from "@/lib/format";
 import { estimateIdentity, type EstimateIdentity } from "@/lib/identity";
@@ -458,7 +457,6 @@ export function Tailor({
               views={views.views}
               conventional={estimateIdentity(state.result, "model")}
               dynamic={estimateIdentity(state.result, "model-dynamic")}
-              firstYear={yearRows(state.result, state.result)[0]}
             />
           ) : null}
         </div>

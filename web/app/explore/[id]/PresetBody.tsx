@@ -18,7 +18,7 @@ import { ResultSections } from "@/components/ResultSections";
 import { EstimateTag } from "@/components/EstimateTag";
 import { Checked, YearTable } from "@/components/ScoreParts";
 import { Working } from "@/components/Working";
-import { checkStage, jumpLinks, publishedScore, publishedStage, yearRows } from "@/lib/scoreparts";
+import { checkStage, jumpLinks, publishedScore, publishedStage } from "@/lib/scoreparts";
 import { FIGURE_TIERS } from "@/lib/tiers";
 import { direction, money, plainDescription, presetDisplayName, shortLabel } from "@/lib/format";
 import { adjustable, tailorHref } from "@/lib/adjust";
@@ -304,7 +304,6 @@ export async function PresetBody({ id }: { id: string }) {
           views={v}
           conventional={modelIdentity}
           dynamic={dynamicIdentity}
-          firstYear={yearRows(c, d)[0]}
           derivation={file.derivation}
           collapseWhenUncovered
         />

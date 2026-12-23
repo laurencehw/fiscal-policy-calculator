@@ -1,0 +1,106 @@
+// The sentences around a "Who pays" table: what its total is, how the split was
+// made, and how to read the columns. The engine sends the figures and the notes
+// (fiscal_model/distribution_table.py). Nothing here is scored.
+import { money } from "./format";
+import type { DistGrouping } from "./types";
+
+export type GroupingKey = "quintile" | "decile" | "jct_dollar";
+
+const REASONS: Record<string, string> = {
+  not_a_tax_policy: "This is a spending or sector policy, so there is no tax table by income group.",
+  not_representable:
+    "I cannot yet split this kind of proposal by income. Estate tax, tariffs, international taxes and enforcement are examples. A table of zeros would look as if nobody pays, so I do not show one.",
+};
+
+/** Why a page has no table. */
+export function noTableReason(reason: string | null | undefined): string {
+  return REASONS[reason ?? ""] ?? "There is no table by income group for this policy.";
+}
+
+/** Whether the table can say how many returns pay more or less. */
+export function countsShown(g: DistGrouping): boolean {
+  return g.counts_measured !== false && g.pct_with_increase !== null;
+}
+
+const YEAR_WORDS = {
+  first_year: "the first year the proposal applies",
+  first_full_year: "the proposal's first full year",
+  phasing_in: "when the phase-in has gone furthest",
+} as const;
+
+/** Groups moving against the total by less than this share of it are rounding. */
+const OPPOSITE_WAYS_SHARE = 0.005;
+
+/** The year of the incomes behind the split. Older payloads do not carry it. */
+function incomeYear(g: DistGrouping): number {
+  return g.income_year ?? (g.engine === "microsim" ? 2023 : 2022);
+}
+
+/**
+ * What the total is. The table is the score's own estimate for one fiscal year,
+ * so the sentence says which year, and that its shares are not of the ten-year
+ * figure (outside review, 12 Dec 2026, task 05).
+ */
+export function totalCaption(g: DistGrouping): string {
+  if (g.scaled_to_score && g.year_basis) {
+    return (
+      `This total is the score's estimate for FY${g.year}, ${YEAR_WORDS[g.year_basis]}, before any change in behavior. ` +
+      "Shares are of that one year, not of the ten-year figure."
+    );
+  }
+  if (g.scaled_to_score === false) {
+    const against = g.groups.reduce((sum, row) => sum + Math.min(0, row.share_of_total), 0);
+    const why =
+      against < -OPPOSITE_WAYS_SHARE
+        ? "some groups pay more while others pay less"
+        : "the score does not move the same way";
+    return (
+      `This table is not scaled to the score, because ${why}. Its dollars are at ${incomeYear(g)} incomes, ` +
+      "and its shares are of one year, not of the ten-year figure."
+    );
+  }
+  return "Shares are of this table's own one-year total, not of the ten-year figure.";
+}
+
+/** How the split was made, ending with the engine's notes for this proposal. */
+export function methodText(g: DistGrouping, notes: readonly string[] = []): string {
+  const microsim = g.engine === "microsim";
+  const parts = [
+    microsim
+      ? `The split comes from a separate calculation on a file of ${incomeYear(g)} tax returns, built from Census survey data and adjusted to match IRS totals.`
+      : `This table is approximate. It splits the total across IRS income classes for ${incomeYear(g)} instead of calculating each return, so read it for the pattern.`,
+  ];
+  if (g.scaled_to_score && typeof g.own_total_billions === "number") {
+    parts.push(
+      `On its own, at ${incomeYear(g)} incomes, ${microsim ? "that calculation" : "this method"} gives ${money(g.own_total_billions)}. ` +
+        "I scale every group by the same factor so the table adds up to the score.",
+    );
+  }
+  parts.push(...notes);
+  if (!countsShown(g) && !microsim) {
+    parts.push("This method does not count how many returns pay more, so I do not show that column.");
+  }
+  return parts.join(" ");
+}
+
+/** The income boundaries between groups, as "$18K, $39K, $70K and $120K". */
+export function cutoffs(g: Pick<DistGrouping, "groups">): string {
+  const cuts = g.groups.slice(1).map(({ floor }) =>
+    floor >= 1_000_000 ? `$${(floor / 1_000_000).toFixed(1)}M` : `$${Math.round(floor / 1000)}K`,
+  );
+  return cuts.length < 2 ? cuts.join("") : `${cuts.slice(0, -1).join(", ")} and ${cuts[cuts.length - 1]}`;
+}
+
+/** How to read the columns: who is in a group, and what each figure divides by. */
+export function readingText(g: DistGrouping, key: GroupingKey): string {
+  const dollars = `in ${incomeYear(g)} dollars`;
+  const groups =
+    key !== "jct_dollar" && g.equal_count
+      ? `Each group holds ${key === "decile" ? "a tenth" : "a fifth"} of tax returns, ranked by adjusted gross income, with cutoffs at ${cutoffs(g)} ${dollars}.`
+      : `Groups are fixed ranges of adjusted gross income ${dollars}, so they hold different numbers of returns.`;
+  return (
+    `${groups} The average counts every return in the group, including those whose tax does not change. ` +
+    "A plus sign means the group pays more tax. Tax rates are income tax as a share of adjusted gross income, " +
+    "with this change added in the last column."
+  );
+}

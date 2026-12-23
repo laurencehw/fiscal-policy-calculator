@@ -62,26 +62,6 @@ export function hasOther(rows: YearRow[]): boolean {
   return rows.some((row) => row.other !== 0);
 }
 
-/**
- * Why the first-year Who pays total differs from the headline's first year.
- * The two come from different engines: the headline from the revenue engine
- * (fiscal year, with a behavioral response), Who pays from the return-level
- * microsimulation or bracket method (calendar year, static).
- */
-export function whoPaysReconciliation(row: YearRow | undefined, tableYear: number, tableTotal: number): string {
-  if (!row) return "";
-  const after = row.revenue + row.behavioral;
-  return (
-    `The headline score comes from the revenue engine. For FY${row.year}, its revenue effect is ${money(row.revenue)} before ` +
-    `the behavioral response and ${money(after)} after it (in revenue terms, positive means more revenue). This table ` +
-    `comes from a separate household-level calculation for ${tableYear}, with no behavioral response, and totals ` +
-    `${money(tableTotal)}. Read it for who pays, not for how much.` +
-    (Math.abs(after) > 0 && Math.abs(tableTotal) > 1.25 * Math.abs(after)
-      ? " The table prices a full year of liability on its own base, while fiscal-year revenue counts only the payments that arrive during the year. That accounts for most of the gap."
-      : "")
-  );
-}
-
 /** Gap that a reader would compute from the two figures on the page. */
 export function displayedGapPct(point: number, published: number): number {
   return (Math.abs(point - published) / Math.abs(published)) * 100;
