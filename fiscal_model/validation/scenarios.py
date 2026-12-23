@@ -1340,8 +1340,8 @@ INTERNATIONAL_VALIDATION_SCENARIOS_COMPARE = {
         "limitations": [
             "Published estimates are far apart: $166.6B over 2027-2036 from Tax "
             "Foundation and $710B over 2030-2039 from the Penn Wharton Budget "
-            "Model. Treasury puts the deduction's cost 39% above the JCT figures "
-            "used here.",
+            "Model. Treasury puts the deduction's cost in FY2026-2030 28% above the "
+            "JCT figures used here.",
             "One average response is applied: 0.8% less profit reported for each "
             "point of tax. Profit from patents and brands is easier to move than "
             "other profit, so the response could be larger.",

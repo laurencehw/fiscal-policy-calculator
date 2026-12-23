@@ -5,8 +5,10 @@ A score is a difference from a baseline. The site's baseline is CBO's
 February 2026 Outlook (publication 61882), which already contains the July
 2025 reconciliation law, P.L. 119-21. Nine presets were built for the
 2024-25 question, "what does extending or repealing this cost against the law
-as it stood before July 2025?". A tenth scores the 2022 IRS funding against the
-law before it passed. All ten carry ``pre_2025_law=True`` in
+as it stood before July 2025?". Two more, Pillar Two and the Biden
+international package, start from the rules on foreign profits that the July
+2025 law replaced. A twelfth scores the 2022 IRS funding against the law before
+it passed. All twelve carry ``pre_2025_law=True`` in
 ``fiscal_model.policy_status``, and their stored scores answer the older
 question.
 
@@ -30,7 +32,8 @@ three kinds:
 No score is computed here and no model code is read. Line references are to
 JCT JCX-35-25, transcribed in
 ``data_files/validation/pl119_21_jct_line_items.csv``. The IRS funding figures
-are the Treasury Inspector General for Tax Administration's (TIGTA).
+are the Treasury Inspector General for Tax Administration's (TIGTA). The January
+2026 agreement on Pillar Two is read from EY's report of it.
 
 Lane: ``planning/lanes/BET1_law_baseline_switch.md``.
 """
@@ -49,6 +52,16 @@ JCX_35_25_URL = "https://www.jct.gov/publications/2025/jcx-35-25/"
 TIGTA_2026 = "TIGTA report 2026-IE-R014 (1 September 2026)"
 TIGTA_2026_URL = (
     "https://www.tigta.gov/sites/default/files/reports/2026-09/2026ieR014fr.pdf"
+)
+EY_SIDE_BY_SIDE = "EY Tax News 2026-0115 (5 January 2026)"
+EY_SIDE_BY_SIDE_URL = (
+    "https://taxnews.ey.com/news/2026-0115-breaking-tax-news-oecd-releases-side-by-"
+    "side-arrangement-exempting-us-multinationals-from-most-pillar-two-global-"
+    "minimum-tax-rules"
+)
+GREEN_BOOK_FY2025 = "Treasury, FY2025 Green Book (March 2024)"
+GREEN_BOOK_FY2025_URL = (
+    "https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf"
 )
 
 
@@ -160,6 +173,26 @@ CURRENT_LAW_VIEW: dict[str, CurrentLawAnswer] = {
         "not scored.",
         TIGTA_2026,
         TIGTA_2026_URL,
+    ),
+    "🌍 Biden International Package (-$632B)": CurrentLawAnswer(
+        "not_computed",
+        "Two parts of the package have their own pages, scored against today's "
+        "law: taxing foreign profits at the full rate and ending the FDII export "
+        "deduction. The third part is a top-up tax on groups whose profits are "
+        "taxed below 15% somewhere, called the undertaxed profits rule. It is "
+        "not scored, so the package has no total.",
+        GREEN_BOOK_FY2025,
+        GREEN_BOOK_FY2025_URL,
+    ),
+    "🌍 Pillar Two Adoption (-$80B)": CurrentLawAnswer(
+        "not_computed",
+        "The published estimates behind this page are from June 2023. Since then "
+        "P.L. 119-21 has rewritten the U.S. tax on foreign profits, and in January "
+        "2026 the countries in the agreement exempted American groups from its two "
+        "cross-border taxes. The calculator has not scored what adopting the rules "
+        "would add today.",
+        EY_SIDE_BY_SIDE,
+        EY_SIDE_BY_SIDE_URL,
     ),
 }
 

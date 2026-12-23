@@ -78,7 +78,7 @@ test("a pre-2025-law preset's current-law figure follows its kind", () => {
 test("every exported pre-2025-law preset has a current-law answer, and no-SALT-cap TCJA reads the SALT repeal score", () => {
   const read = (id: string) => preset(id)?.conventional.ten_year_deficit_impact ?? null;
   const pre = presets().filter((info) => info.status?.pre_2025_law);
-  assert.ok(pre.length >= 10);
+  assert.ok(pre.length >= 12);
   for (const info of pre) assert.ok(info.status?.current_law, info.id);
   const noCap = presets().find((info) => info.id === "tcja-extension-no-salt-cap");
   assert.equal(currentLawFigure(noCap?.status, read), read("salt-cap-repeal"));
@@ -86,14 +86,14 @@ test("every exported pre-2025-law preset has a current-law answer, and no-SALT-c
   assert.equal(currentLawFigure(full?.status, read), 0);
 });
 
-test("the ten archived presets sit in their own group, last on Explore and Build", () => {
+test("the twelve archived presets sit in their own group, last on Explore and Build", () => {
   const groups = presetsByArea();
   const last = groups[groups.length - 1];
   assert.equal(last.area, ARCHIVED_AREA);
   const archivedIds = last.presets.map((p) => p.id).sort();
   const flagged = presets().filter((p) => isArchived(p.status)).map((p) => p.id).sort();
   assert.deepEqual(archivedIds, flagged);
-  assert.equal(flagged.length, 10);
+  assert.equal(flagged.length, 12);
   // No archived preset appears in any other group.
   for (const group of groups.slice(0, -1)) {
     for (const p of group.presets) assert.equal(isArchived(p.status), false, p.id);

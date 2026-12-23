@@ -150,6 +150,56 @@ modules:
       - fiscal_model/corporate.py
       - site_data/parameters.json
 
+  - id: foreign_income
+    title: Foreign income of American companies
+    summary: >-
+      Two deductions lower the tax on what American companies earn from the rest
+      of the world. One is for the profits of their foreign subsidiaries, and the
+      other is for what they earn at home from foreign customers. I start from
+      what the Joint Committee on Taxation says each deduction costs, and grow
+      that with CBO's projection of corporate tax receipts once the committee's
+      figures end. For foreign profits I then work out the foreign tax that
+      companies could credit. For export income I take off the profits they would
+      report in other countries instead.
+    equations:
+      - text: "due = max(0, rate * profits - credit_share * foreign_tax)"
+        where: >-
+          profits and foreign_tax are worldwide totals from the IRS
+          country-by-country reports, rate is the U.S. rate before credits, and
+          credit_share is the share of foreign tax that companies can credit.
+        source_symbol: tax_due
+      - text: "multiple = (due_after - due_today) / (due_without_deduction - due_today)"
+        where: >-
+          due_without_deduction taxes foreign profits at the full corporate rate
+          and leaves the credits as they are, which is what the committee prices.
+          Ending the export deduction at today's corporate rate has a multiple of
+          one.
+        source_symbol: multiple_of_cost
+      - text: "offset = multiple * cost(year) * semi_elasticity * new_rate"
+        where: >-
+          cost(year) is the committee's figure for the deduction, semi_elasticity
+          is how much less profit companies report here for each point of tax, and
+          new_rate is the rate that export income would pay. This applies to
+          export income only.
+        source_symbol: estimate_behavioral_offset
+    source_file: fiscal_model/foreign_income.py
+    parameter_modules: []
+    validation_classes: []
+    worked_example: gilti-reform
+    shortcuts:
+      - >-
+        One worldwide total lets every company share every credit. Company by
+        company, some credits would go unused.
+      - >-
+        I assume that companies do not move profits once foreign profits pay the
+        full rate, because profits reported at home would pay about the same.
+      - >-
+        I leave out the corporate minimum tax, the minimum tax on payments abroad
+        and the exception for highly taxed foreign income.
+    drawn_from:
+      - fiscal_model/foreign_income.py
+      - fiscal_model/data_files/international/foreign_income_deduction_costs.csv
+
   - id: estate
     title: Estate and gift tax
     summary: >-

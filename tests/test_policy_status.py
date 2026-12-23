@@ -93,8 +93,19 @@ def test_pre_2025_law_scores_are_flagged():
     assert "🔍 IRA Enforcement Funding (-$180B)" in flagged
     # Scored against the current-law cap path since PR #161, so not pre-2025.
     assert "📋 Repeal SALT Cap ($1.17T)" not in flagged
+    # Later law changed what these two start from, but nothing like them was enacted.
+    still_proposed = {
+        "🌍 Biden International Package (-$632B)",
+        "🌍 Pillar Two Adoption (-$80B)",
+    }
+    assert still_proposed < flagged
     for name in flagged:
-        assert POLICY_STATUS_MAP[name].status in {"superseded", "partially"}, name
+        status = POLICY_STATUS_MAP[name]
+        if name in still_proposed:
+            assert status.status == "proposed", name
+            assert "P.L. 119-21" in status.note, name
+        else:
+            assert status.status in {"superseded", "partially"}, name
     # The IRS funding is the one score that starts from a law older than that, so it
     # names the law.
     older = {name for name in flagged if POLICY_STATUS_MAP[name].scored_against}

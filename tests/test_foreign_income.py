@@ -23,6 +23,7 @@ from fiscal_model.foreign_income import (
     tax_due,
 )
 from fiscal_model.scoring import FiscalPolicyScorer
+from fiscal_model.validation.public_limitations import PUBLIC_LIMITATIONS
 
 WINDOW = range(2027, 2037)
 
@@ -162,3 +163,22 @@ def test_page_scores_by_year():
     assert _raises(create_export_deduction_repeal()) == pytest.approx(
         [14.5, 20.1, 20.4, 20.7, 21.0, 21.7, 22.4, 23.1, 23.7, 24.2], abs=0.051
     )
+
+
+def test_the_figures_the_pages_quote_beside_the_scores():
+    foreign = " ".join(PUBLIC_LIMITATIONS["gilti-reform"])
+    by_country = sum(_raises(create_foreign_profits_full_rate(country_by_country=True)))
+    assert f"about ${by_country:.0f} billion" in foreign
+    # JCT's path for CBO's Option 52, first three full years (cbo.gov/budget-options/62999).
+    for year, option in {2028: 45.5, 2029: 46.3, 2030: 46.9}.items():
+        assert option / deduction_cost(FOREIGN_PROFITS, year) == pytest.approx(1.4, abs=0.05)
+    assert "about 1.4 times" in foreign
+
+    export = " ".join(PUBLIC_LIMITATIONS["fdii-repeal"])
+    treasury, jct = (
+        sum(published_costs(source)[EXPORT_INCOME][year] for year in range(2026, 2031))
+        for source in ("treasury", "jct")
+    )
+    assert f"{treasury / jct - 1:.0%} higher" in export
+    response = create_export_deduction_repeal().estimate_behavioral_offset(1.0)
+    assert f"takes {response:.0%} off" in export
