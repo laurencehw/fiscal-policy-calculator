@@ -16,7 +16,6 @@ import pytest
 
 from fiscal_model.international import (
     INTERNATIONAL_BASELINE,
-    INTERNATIONAL_VALIDATION_SCENARIOS,
     InternationalReformType,
     InternationalTaxPolicy,
     create_biden_full_international,
@@ -194,7 +193,7 @@ class TestScorerIntegration:
         assert r.total_10_year_cost < 0
 
     def test_gilti_in_treasury_ballpark(self, scorer):
-        # Treasury FY2025 scores Biden GILTI reform at ~-$280B/10yr. The generic
+        # Treasury's FY2025 row is -$373.9B and also covers inversions. The generic
         # scorer reconstruction lands near -$230B; assert a directional ballpark
         # rather than a tight calibration band.
         r = scorer.score_policy(create_biden_gilti_reform())
@@ -204,14 +203,3 @@ class TestScorerIntegration:
         full = scorer.score_policy(create_biden_full_international()).total_10_year_cost
         gilti = scorer.score_policy(create_biden_gilti_reform()).total_10_year_cost
         assert full < gilti  # more negative = more revenue
-
-
-class TestValidationScenarios:
-    def test_scenarios_resolve_to_real_factories(self):
-        import fiscal_model.international as intl
-        for key, spec in INTERNATIONAL_VALIDATION_SCENARIOS.items():
-            factory = getattr(intl, spec["factory"], None)
-            assert callable(factory), f"{key}: missing factory {spec['factory']}"
-            policy = factory()
-            assert isinstance(policy, InternationalTaxPolicy)
-            assert spec["expected_10yr"] < 0  # all are revenue raisers

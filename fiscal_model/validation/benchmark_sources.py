@@ -1194,7 +1194,9 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "The same option's dynamic figures: -$166.6B primary, -$200.4B "
             "total.",
             "Penn Wharton Budget Model, as printed in Clausing (Brookings, June "
-            "2026), Table 3: $710B over 2030-2039.",
+            "2026), Table 3: $710B over 2030-2039. The table's note says it is "
+            "counted after the plan's corporate rates of 27 percent, and 29.7 "
+            "percent for the largest companies.",
         ),
     ),
     BenchmarkSource(

@@ -211,7 +211,9 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "higher.",
         "Published estimates of this change are far apart. Tax Foundation has "
         "about $167 billion over 2027 to 2036. An estimate made with the Penn "
-        "Wharton Budget Model has $710 billion over 2030 to 2039.",
+        "Wharton Budget Model has $710 billion over 2030 to 2039, as part of a "
+        "plan that first raises the corporate rate to 27% or more for large "
+        "companies, which makes the deduction worth more.",
         "The calculator takes 17% off for profits that companies would then report "
         "in other countries, based on a review of 27 studies. Income from patents "
         "and brands moves more easily than most, so the score may be too high. It "

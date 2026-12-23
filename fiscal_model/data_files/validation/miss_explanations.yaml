@@ -24,6 +24,9 @@
 # 2026-12-23, lane REVIEW-todays-law: two rows qualify for the first time and
 # arrive as drafts. amt_repeal_current_law is a new row, and biden_estate_reform
 # stopped repeating its own target.
+# 2026-12-23, lane REVIEW-foreign-income: two new rows arrive as drafts,
+# export_deduction_repeal and foreign_profits_full_rate. The notes on the four
+# older foreign-income rows stay with those rows.
 
 schema_version: 1
 entries:
@@ -341,6 +344,23 @@ entries:
           - known_limitations
           - source_note
 
+  export_deduction_repeal:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    needs: null
+    causes:
+      - code: interaction_omitted
+        summary: "This calculator leaves out the corporate minimum tax and the BEAT. A company that pays either would owe less of it once the deduction ends, so the change would raise less than shown."
+        share_note: null
+        drawn_from:
+          - known_limitations
+      - code: behavioral_response
+        summary: "This calculator assumes 0.8% less profit reported at home for each point of tax. Profit from patents and brands is easier to move than other profit, so the response could be larger and the estimate lower."
+        share_note: "Published estimates are far apart too: the Penn Wharton Budget Model has $710B over 2030-2039, in a plan that first raises the corporate rate."
+        drawn_from:
+          - known_limitations
+
   extend_tcja_amt:
     tier: reconstruction
     status: approved
@@ -377,6 +397,21 @@ entries:
       - code: behavioral_response
         summary: "This calculator also omits behavioral relocation of intangible property and interaction with the GILTI rate change."
         share_note: null
+        drawn_from:
+          - known_limitations
+
+  foreign_profits_full_rate:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    # The corporate minimum tax and the high-tax exception are also left out.
+    # Leaving out the minimum tax raises this estimate, which works against the
+    # direction of the gap, and CBO's option leaves both alone.
+    needs: null
+    causes:
+      - code: base_definition_gap
+        summary: "This calculator treats American companies as one, so one company's unused foreign tax credits cover another's tax, which holds its estimate down. It also starts from what the Joint Committee on Taxation says the deduction costs, $33.1B in 2028."
+        share_note: "The committee puts this option at $45.5B in 2028, more than the deduction it ends, although companies could also credit more foreign tax. CBO's page does not say why."
         drawn_from:
           - known_limitations
 
