@@ -88,8 +88,6 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 #: (planning/lanes/REVIEW_typed_in_pages.md).
 STILL_DRAFT: frozenset[str] = frozenset(
     {
-        "corporate_15_current_law",
-        "corporate_28_current_law",
         "employer_health_limit_median",
         "gains_at_death_no_exemption",
     }
@@ -97,8 +95,9 @@ STILL_DRAFT: frozenset[str] = frozenset(
 
 #: Everything else was approved on 2026-12-07. The first six are lane BL1's four
 #: rows and lane BL2's two. The next two passed 15% when the income-class fix
-#: landed (planning/lanes/REVIEW_income_class_split.md). The last seven were
-#: quoted in pull requests 402, 404 and 405, and the owner's merge approved them.
+#: landed (planning/lanes/REVIEW_income_class_split.md). The last nine were
+#: quoted in pull requests 402, 404, 405 and 406, and the owner's merge approved
+#: them.
 APPROVED_LATER = {
     "keep_car_loan_deduction": "2026-12-21",
     "keep_overtime_deduction": "2026-12-21",
@@ -110,6 +109,8 @@ APPROVED_LATER = {
     "cbo2021_opt1_top4_brackets_1pp": "2026-12-22",
     "amt_repeal_current_law": "2026-12-23",
     "biden_estate_reform": "2026-12-23",
+    "corporate_15_current_law": "2026-12-23",
+    "corporate_28_current_law": "2026-12-23",
     "export_deduction_repeal": "2026-12-23",
     "foreign_profits_full_rate": "2026-12-23",
     "pl119_21_amt_exemption": "2026-12-23",

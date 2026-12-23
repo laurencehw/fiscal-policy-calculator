@@ -289,8 +289,8 @@ entries:
 
   corporate_15_current_law:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-23"
     # The corporate minimum tax, which this calculator leaves out, would take back
     # part of the cut. That works against the direction of the gap, so it is not
     # listed as a cause.
@@ -304,8 +304,8 @@ entries:
 
   corporate_28_current_law:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-23"
     # The corporate minimum tax, which this calculator leaves out, would lower the
     # revenue. That works against the direction of the gap, so it is not listed as
     # a cause.
