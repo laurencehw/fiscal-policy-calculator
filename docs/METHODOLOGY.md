@@ -674,6 +674,30 @@ directions, and neither is corrected.
 Under current law unrealized gains are forgiven at death, so holding until death
 avoids the tax entirely.
 
+#### The proposal on the site
+
+The site's proposal taxes the gain on what a person leaves as if it had been sold, with
+no exemption and at today's rates (`create_gains_at_death_tax`). It is the second
+alternative of [CBO's Option 47](https://www.cbo.gov/budget-options/62994), December
+2026. The score uses the flow of gains and the reliefs described below. Nothing is added
+for people who would sell sooner once waiting no longer avoided the tax.
+
+It scores **−$368.0B** over FY2026–2035. With an exemption of $1 million a person it would
+score −$132.6B. Over CBO's ten years the calculator has −$391.6B and CBO −$757.5B, so it
+reads **48.3% under**. Most of that gap is the amount of gain there is to tax. For fiscal
+2026 the Joint Committee on Taxation, which estimated CBO's option, puts the income tax
+lost on gains at death at $77.6B
+([JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/), Table 1). The Treasury
+puts it at $40.3B
+([*Tax Expenditures*, FY2027](https://home.treasury.gov/system/files/131/Tax-Expenditures-FY2027.xlsx),
+line 75), and the calculator has $38.4B.
+
+Until December 2026 the page repeated $43.6B a year, an amount typed in to come near a
+−$500B figure that no document prints, for a design that exempted the first $1 million. The
+older factory, `create_eliminate_step_up_basis`, still carries that amount. No page uses it.
+
+#### Lock-in, when a rate changes too
+
 **Lock-in is not a multiplier.** The `5.3×` and `2.0×`
 `step_up_lock_in_multiplier` earlier revisions of this file described were
 deleted in Wave 2, along with `no_step_up_avoidance_multiplier`. The wedge is
@@ -1032,12 +1056,12 @@ For each income group:
 | Policy Type | Distribution Logic |
 |-------------|-------------------|
 | `TaxPolicy` | Household file: the added rate on ordinary income, or on all taxable income or AGI where the score uses that base |
-| `CapitalGainsPolicy` | Household file: the added rate on gains and dividends stacked above the threshold |
-| `TaxCreditPolicy` | Household file: credit phase-in and phase-out, return by return. The 2021 child credit uses its score's own families, counted as families, with no tax rates |
+| `CapitalGainsPolicy` | Household file: the added rate on gains and dividends stacked above the threshold. No table for a tax on gains at death |
+| `TaxCreditPolicy` | Household file: credit phase-in and phase-out, return by return. The 2021 child credit and the 2021 credit for workers without children use their scores' own families, counted as families, with no tax rates |
 | `TCJAExtensionPolicy` | Whole law: the Treasury's table of January 2025, plus the Joint Committee's of June 2019 where the SALT cap ends. Rates only runs on the household file |
 | `TaxExpenditurePolicy` | SALT on the household file. A limit on the rate a deduction is worth: what each IRS income class deducts, times how far its tax rate is above the limit. No table for any other tax break |
 | `CorporateTaxPolicy` | The Joint Committee's table of August 2021 for a 28 percent rate, effect in 2031 |
-| `PayrollTaxPolicy` | Wages by income class, taken as 70% of AGI |
+| `PayrollTaxPolicy` | Wages by income class, taken as 70% of AGI. For the investment tax on active owners' profits, the other 30%, above $250,000 |
 
 ### Corporate Tax Incidence
 
@@ -1358,9 +1382,25 @@ On the app's window, FY2026–2035, they score −\$2,023.2B, −\$835.8B and �
 
 **What these replaced.** Until 2026-11-19 (the donut) and 2026-12-23 (the other two), each score was a typed annual equal to its target divided by ten: \$270B, \$320B and \$80B a year. They reproduced the targets exactly, and two of the targets were credited to the Social Security Trustees, who publish no ten-year dollar figure for either design. The actuaries score them in percent of taxable payroll. The search is in [`docs/VALIDATION.md`](VALIDATION.md#the-two-ocact-payroll-targets-said-out-loud), and the lanes are `planning/lanes/B3_ss_donut_mechanism.md` and `planning/lanes/REVIEW_social_security_cap.md`.
 
-### NIIT Expansion
+### The investment tax on active owners' profits
 
-The 3.8% Net Investment Income Tax expansion (applying NIIT to active pass-through income above $400K) is modeled using the IRS SOI distribution of pass-through income above the threshold.
+High earners pay 3.8% either as the net investment income tax (NIIT) or, on wages, as
+Medicare tax. The profits that owners take from an S corporation or limited partnership
+they work in can escape both. The site's proposal charges the 3.8% tax on those profits
+from January 2027.
+
+The calculator has no data on these profits by size of income, so the page repeats
+[CBO's yearly estimate](https://www.cbo.gov/budget-options/63003) (Option 56, December
+2026), kept in `data_files/payroll/cbo_62259_option56.csv`. No behavioral offset is taken
+off, because the Joint Committee on Taxation made the estimate and its estimates already
+allow for one. The total is −$342.2B over FY2027–2036. The page's years are FY2026–2035,
+which hold nine years of the tax, and the score is **−$300.3B**. A row that repeats a published score is not a test, so `expand_niit` stays
+with the tuned rows. Published estimates differ:
+[Tax Foundation](https://taxfoundation.org/tax-reform-guide/option/expand-the-net-investment-income-tax-base-to-include-active/)
+has −$469.6B over 2027–2036.
+
+Until December 2026 the page repeated $25.0B in every year, from JCT's November 2021
+estimate for the Build Back Better Act.
 
 ---
 
@@ -1433,9 +1473,9 @@ path, which T25-0049 does not carry.
 
 ### Corporate AMT (CAMT)
 
-The IRA 2022 established a 15% book minimum tax on adjusted financial statement income for corporations with >$1B in book profits. Scoring uses aggregate estimates from CBO (2022) of ~$35B/year in additional corporate minimum tax revenue.
+The Inflation Reduction Act of 2022 set a 15% minimum tax on the book income of corporations that report more than $1 billion of it.
 
-**Calibration**: Repeal Corporate AMT estimated at +$220B/10yr (exact match to CBO).
+The site's proposal to repeal it repeats what the Joint Committee on Taxation expected the tax to raise, $222.2B over FY2022–2031 ([JCX-18-22](https://www.jct.gov/getattachment/efcca154-9fc1-4e72-83c0-d78b9e7372eb/x-18-22.pdf)). That is carried as one yearly amount that grows with the economy, and no company accounts are used, so a close match on that row says little. Tax Foundation's July 2026 estimate of repeal is +$360.9B over 2027–2036 ([Option 74](https://taxfoundation.org/tax-reform-guide/option/repeal-the-corporate-alternative-minimum-tax/)).
 
 ---
 
@@ -1467,6 +1507,18 @@ The 2021 law raised the credit to \$3,000 a child, \$3,600 under six, for one ye
 It scores **+\$700.4B** over FY2026–2035, falling from \$83.1B in 2026 to \$58.4B in 2035, because today's credit rises with prices and the 2021 amounts do not. Without 17-year-olds it comes to \$580.8B over 2027–2036. [Tax Foundation](https://taxfoundation.org/blog/child-tax-credit-expansion-cost/) has \$553.2B for the same design, so the calculator reads **5.0% over**.
 
 An older row, `biden_ctc_2021`, still repeats the \$1,600B estimate from 2021, when the credit was due to fall to \$1,000. No page uses it.
+
+### The 2021 credit for workers without children, against today's
+
+The 2021 law also raised the earned income credit for workers without children, for one year. The site's proposal brings that credit back for good, with its dollar amounts raised for prices since 2021 (`create_restore_2021_childless_credit`). The same code compares it with today's credit, family by family in each year.
+
+- **Today's credit** comes from CBO's tax parameters. In 2027 it is at most \$681 and covers ages 25 to 64.
+- **The restored credit** is at most \$1,883 in 2027, reached at \$12,310 of earnings. It falls once income passes \$14,560 for a single person or \$22,020 for a couple. The rate is 15.3% both ways, twice today's. All three amounts rise with chained CPI after 2027, and ages 19 and over qualify with no upper limit.
+- **Left out**: any change in work, and people who do not claim. The survey has no self-employment income, so it misses some workers who would gain and gives others too much. It does not say who is a student, and the 2021 law left out most students under 24, so those who live on their own are counted.
+
+It scores **+\$145.9B** over FY2026–2035, close to \$14.6B a year. Over 2027–2036 it comes to \$146.8B, and [Tax Foundation](https://taxfoundation.org/blog/arpa-eitc-expansion-cost-analysis/) has \$143.2B for the same design, so the calculator reads **2.5% over**. On the copy of the survey adjusted to IRS totals the figure would be \$236.3B. That copy is not used, for the reason given above.
+
+An older row, `biden_eitc_childless`, keeps the Treasury's 2024 design and the yearly amount fitted to it. No page uses it.
 
 ### The derived path — per-unit over CPS ASEC tax units (Wave 3, lane L3)
 
@@ -1618,7 +1670,39 @@ sources it — wiring it in would move `eliminate_mortgage` from −5.1% to abou
 
 ### Employer-Sponsored Health Insurance Exclusion
 
-The employer health insurance exclusion costs ~$200–250B/year in foregone revenue. Capping the exclusion at the 75th percentile premium level (c. $15,000/year) raises ~$450B/10yr (model: $450B, 0.1% error vs. JCT-calibrated estimates).
+What an employer pays for a worker's health coverage is exempt from income and payroll
+taxes. The site's proposal limits the income tax part, as in the third alternative of
+[CBO's Option 41](https://www.cbo.gov/budget-options/62988), December 2026. From January
+2030, contributions above $12,000 a year for one person or $29,100 for a family count as
+income. Those limits are the median premiums of 2028, carried to 2030 with chained CPI, and
+they rise with chained CPI after that. The payroll tax does not change.
+
+`fiscal_model/employer_health_limit.py` works out
+
+```
+revenue in a fiscal year = income tax cost of the exclusion
+                           × (3/4 × share of premiums above the limit this year
+                              + 1/4 × share above it last year)
+```
+
+- **The cost** is JCT's, $255.1B in FY2026 rising to $327.3B in FY2030
+  ([JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/), Table 1). After 2030 it
+  grows with [CBO's path for the whole exclusion](https://www.cbo.gov/publication/62539).
+- **The share** comes from a lognormal curve for each kind of plan, fixed by the median and
+  the 75th percentile that CBO states ($15,200 and $37,500 for the second). Premiums grow
+  5% a year, faster than the limits, so the share goes from 20.4% in 2030 to 28.0% in 2035.
+- **Left out**: contributions to health savings and flexible spending accounts, which CBO
+  counts toward the limits, and the payroll tax on wages that replace coverage. Both make the
+  score too small. Workers who would lose job-based coverage and get subsidized insurance are
+  left out too, which works the other way.
+
+It scores **−$524.8B** over FY2026–2035, all of it from FY2030 on. Over CBO's ten years the
+calculator has −$656.0B and CBO −$825.7B, so it reads **20.6% under**. The same method on the
+December 2024 version of the option gives −$500.9B against −$697.0B, 28.1% under.
+
+`TaxExpenditurePolicy` still prices a limit at a premium percentile, which is what the CBO
+option check runs. It also keeps the old proposal, a $50,000 cap with a typed amount of
+$31.2B a year. Its own premium data gives $54.1B over ten years for that cap. No page uses it.
 
 ### Mortgage Interest Deduction
 
@@ -1626,7 +1710,7 @@ The MID is modeled by applying the deduction to the distribution of mortgage int
 
 ### Step-Up Basis
 
-See [Step-Up Basis at Death](#step-up-basis-at-death) in the Behavioral Response section.
+The site's proposal is a tax on gains at death. See [Step-Up Basis at Death](#step-up-basis-at-death) in the Behavioral Response section.
 
 ---
 
@@ -2682,22 +2766,24 @@ uncalibrated custom rate policies as directional, ±15–25%.
 
 Specialized modules parameterized to reproduce the published decomposition, or that
 carry published amounts. Useful as auditable, source-linked reconstructions of
-official scores, *not* as independent confirmation. **18 fitted benchmarks, mean
-absolute error 3.7%, 17 of 18 within 15%** (2026-12-23). Nine of the 18 carry
-published amounts for the 2017 tax law: the full extension, the extension without the
+official scores, *not* as independent confirmation. **17 fitted benchmarks, mean
+absolute error 3.8%, 16 of 17 within 15%** (2026-12-23). Ten of the 17 carry published
+amounts. Nine are for the 2017 tax law: the full extension, the extension without the
 SALT cap, the tax rates alone, and six of JCT's rows for the July 2025 law. Seven of
 those nine were in Tier 2b until that date
-([lane record](../planning/lanes/REVIEW_tcja_extension_scope.md)). One of the 18, the
-$50 carbon tax, is fitted to a target that is itself a model estimate, so it measures
-internal consistency only. The two Social Security cap rows left the same day, as did
-the 2021 estate bill, and now report in Tier 2b. The paragraphs below describe earlier states of the tier. (Earlier
+([lane record](../planning/lanes/REVIEW_tcja_extension_scope.md)). The tenth is CBO's
+estimate of the investment tax on active owners' profits. Four rows left the same day and
+now report in Tier 2b: the two Social Security cap rows, the 2021 estate bill and the $50
+carbon tax. The carbon tax had been fitted to a target that was itself a model estimate,
+and that target gave way to a published one. The paragraphs below describe earlier states
+of the tier. (Earlier
 revisions of this file quoted “≈ 5% across 29 benchmarks”, then 2.7% over 34,
 then 2.8% over 33, then 2.2% over 30, then 1.6% over 23;
 `scripts/cold_holdout.py` is now the only place this figure should be read from.)
 
 **Quote the count with the rows that left it — there are four different reasons and
 all are live.** First, `ScorecardSummary.revised_target_entries` was **16** when this
-was written and is 24 today: those
+was written and is 29 today: those
 calibrated targets have been corrected through the Tier-2 revision ledger
 (`fiscal_model/validation/target_revisions.py`), and a constant fitted to a
 superseded figure is not fitted to its replacement — so the revised rows report
@@ -2746,7 +2832,12 @@ mean only by virtue of the bug. Composition, not accuracy.
 | **Eliminate SS Cap** | **−$1,893B** | **−$2,100B** | **10.9%** | reconstruction (SSA wage distribution since 2026-12-23; was −$3,200B, 0.0%) |
 | **SS Cap to 90%** | **−$728B** | **−$804B** | **10.5%** | reconstruction (SSA wage distribution since 2026-12-23; was −$800B, 0.0%) |
 | **Repeal Corporate AMT** | **$220B** | **$220B** | **0.0%** | calibrated |
-| **Cap Employer Health** | **−$450B** | **−$450B** | **0.1%** | calibrated |
+| **Limit the employer health exclusion** | **−$826B** | **−$656B** | **20.6%** | reconstruction from JCT's cost of the exclusion |
+| **Tax gains at death, no exemption** | **−$758B** | **−$392B** | **48.3%** | reconstruction from the wealth of people who die |
+| **2021 credit for workers without children, on today's law** | **$143B** | **$147B** | **2.5%** | reconstruction, family by family |
+| **Investment tax on active owners' profits** | **−$342B** | **−$342B** | **0.0%** | carries CBO's yearly estimate |
+| **Carbon tax, $50 a ton** | **−$1,877B** | **−$1,715B** | **8.6%** | reconstruction on a rough factor (was −$1,700B, 0.9%, in Tier 2a) |
+| Cap employer health at $50,000 | −$450B | −$450B | 0.1% | calibrated (no page uses it) |
 | Eliminate mortgage deduction | −$368B | −$257B | 30.2% | reconstruction |
 | 2017 law, extended without the SALT cap | $5,100B | $5,049B | 1.0% | carries published amounts except for the cap itself (was $6,495B against $5,700B) |
 | 2017 law, tax rates only | $2,159B | $2,155B | 0.2% | carries published amounts (was $3,115B, 44.3%, in Tier 2b) |
@@ -2772,11 +2863,11 @@ membership of both tiers and is the only place it should be read from.
 
 ### Tier 2b — Unfitted module reconstructions (target never fitted to)
 
-**47 policies, mean absolute error 34.8%, median 29.1%; 13 of 47 within 15%, 21 of
-47 within 25%** (2026-12-23; with the two withdrawn targets held in at the error they
-carried, 49 at 49.6%). Seven rows for parts of the 2017 tax law left the tier that day,
+**51 policies, mean absolute error 33.6%, median 28.4%; 15 of 51 within 15%, 24 of
+51 within 25%** (2026-12-23; with the two withdrawn targets held in at the error they
+carried, 53 at 47.3%). Seven rows for parts of the 2017 tax law left the tier that day,
 because the calculator now carries published amounts for them. With the seven put back
-at the error they last had, the tier reads 54 at 34.1%, so their leaving did not make
+at the error they last had, the tier reads 58 at 33.1%, so their leaving did not make
 it look better. The paragraphs below describe earlier states of the tier, when
 it held 34 rows at 57.9%. **Wave 7's PR #131 moved this tier on accuracy and not on
 composition** — the same 34 rows sit in it either side, so 57.6% → 57.9% is
@@ -2904,21 +2995,20 @@ the three corporate/PTC arrivals was either, and every row carries a
 `python scripts/run_loo.py` refits each calibrated module's mechanism on the
 *other* benchmarks in its module and asks it to rebuild the held-out one.
 **19 derivable cases, mean absolute error 32.5%, median 24.2%, 6 of 19 within
-15%** (2026-12-23), plus **5 cases declared not cross-validatable** — no second benchmark to
-calibrate on, a base constant that is the published target restated, or nothing ever
-fitted that could be held out — which are
-reported and never folded into the aggregate.
+15%** (2026-12-23), plus **8 cases declared not cross-validatable**. In three of them the
+score restates a published figure. In the other five nothing was ever fitted, so there is
+nothing to hold out. All eight are reported and never folded into the aggregate.
 
 | Module | Kind | n | Not x-val | LOO mean abs error |
 |---|---|--:|--:|--:|
 | Payroll | structural (nothing fitted) | 3 | 1 | 12.8% |
 | Estate | structural | 3 | 0 | 14.4% |
-| Credits | structural (CPS ASEC per-unit) | 3 | 1 | 17.3% |
-| Expenditures | bottom-up | 5 | 1 | 43.6% |
+| Credits | structural (CPS ASEC per-unit) | 3 | 2 | 17.3% |
+| Expenditures | bottom-up | 5 | 3 | 43.6% |
 | CapitalGains | structural | 3 | 0 | 39.6% |
 | AMT | structural | 2 | 2 | 73.9% |
 
-Compare against the 3.7% in Tier 2a: that number measures bookkeeping, this one
+Compare against the 3.8% in Tier 2a: that number measures bookkeeping, this one
 measures whether the machinery predicts.
 
 **Wave 7 moved this suite 29.6% → 30.1%, and it is the first move here that is a
@@ -3002,8 +3092,8 @@ is one model change and one provenance fix pulling against each other, and Wave
 | Tier | What it measures | n | Mean | Median |
 |---|---|--:|--:|--:|
 | 1 — out-of-sample, pre-registered | prediction | 44 | **11.5%** | 9.1% |
-| 2a — calibrated, fitted | bookkeeping (low by construction) | 18 | **3.7%** | 0.5% |
-| 2b — unfitted module reconstructions | modules against targets they never saw | 47 | **34.8%** | 29.1% |
+| 2a — calibrated, fitted | bookkeeping (low by construction) | 17 | **3.8%** | 0.2% |
+| 2b — unfitted module reconstructions | modules against targets they never saw | 51 | **33.6%** | 28.4% |
 | 2c — calibrated, leave-one-out | how much of the calibration is structure | 19 | **32.5%** | 24.2% |
 
 *The table is as of 2026-12-23. The rest of this section describes the tiers as they

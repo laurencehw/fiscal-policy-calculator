@@ -100,7 +100,7 @@ Fifteen of the 26 cases come from CBO, *Options for Reducing the Deficit: 2025 t
 | Mandatory program-rule change (benefit formula, eligibility, payment rate). CBO publishes no funding-level *input* distinct from the outlay path being predicted, so feeding the first-year outlay back in would make the "prediction" an aggregation of the target itself. | 27 |
 | Revenue base or instrument with no module: excise, VAT, financial transactions, accounting-method timing, filing status, deduction bases, bond and fee schedules, non-covered employment. | 23 |
 | Discretionary path that is a ramp, wind-down or declining caseload rather than a level `SpendingPolicy` can express (Options 28-36, 40, 41, 44). | 12 |
-| **Leakage.** The module constant that would score it was calibrated to reproduce that same reform from another source: Option 53 (NIIT expansion — the module's $25B/yr is fitted to JCT's estimate of it), Option 62 (Social Security taxable maximum — when the battery was drawn up, the covered-wage bands were anchored to reproduce the Trustees' 90%-coverage and $250K-donut annuals; nothing has been fitted to them since 2026-12-23, and both alternatives are scored as calibrated-tier rows, so they stay out of this battery). | 2 |
+| **Leakage.** The module constant that would score it was calibrated to reproduce that same reform from another source: Option 53 (NIIT expansion — the module repeats CBO's December 2026 estimate of the same change, and before 2026-12-23 it repeated JCT's of 2021), Option 62 (Social Security taxable maximum — when the battery was drawn up, the covered-wage bands were anchored to reproduce the Trustees' 90%-coverage and $250K-donut annuals; nothing has been fitted to them since 2026-12-23, and both alternatives are scored as calibrated-tier rows, so they stay out of this battery). | 2 |
 
 Excluding Option 62 costs the battery its two largest payroll targets, and that is the point: scoring them would have measured bookkeeping, exactly what Tier 2's by-construction number already measures.
 
@@ -277,13 +277,13 @@ The specialized modules (TCJA, Corporate, Estate, Credits, AMT, Payroll, PTC, Ca
 
 | Metric | Calibrated reference (fitted) | Module reconstruction (not fitted) | Retired target (withdrawn) |
 |--------|---:|---:|---:|
-| Benchmarks | **18** | **47** | **2** |
-| Mean absolute error | **3.7%** | **34.8%** | **397.2%** |
-| Median absolute error | 0.5% | 29.1% | 397.2% |
-| Within 15% of official | 17/18 | 13/47 | 0/2 |
-| Within 25% of official | 18/18 | 21/47 | 0/2 |
+| Benchmarks | **17** | **51** | **2** |
+| Mean absolute error | **3.8%** | **33.6%** | **397.2%** |
+| Median absolute error | 0.2% | 28.4% | 397.2% |
+| Within 15% of official | 16/17 | 15/51 | 0/2 |
+| Within 25% of official | 17/17 | 24/51 | 0/2 |
 
-**What moved on 2026-12-23.** Five lanes changed the table that day.
+**What moved on 2026-12-23.** Six lanes changed the table that day.
 
 *Social Security.* It read 14 at 1.5% and 45 at 36.8% until the two Social Security cap
 rows changed columns (`ss_eliminate_cap` and `ss_cap_90_pct`,
@@ -300,7 +300,7 @@ JCT's rows for the July 2025 law. They match because the figures are carried, an
 stop being a test. The left column's mean rose from 1.7% to 3.5% because those six rows
 sit 2% to 22% from JCT's later estimates. The middle column's mean did not change. With
 the seven rows put back at the errors they last had as tests, it read **47 at 34.8%**
-then and reads **54 at 34.1%** now, so their leaving did not make the tier look better.
+then and reads **58 at 33.1%** now, so their leaving did not make the tier look better.
 `run_validation_dashboard.py` prints that reading too.
 
 *Today's law* (`planning/lanes/REVIEW_todays_law.md`). Four household proposals had been
@@ -326,11 +326,25 @@ Tax Foundation's July 2026 estimate: 32.0% under for a 28% rate and 15.6% under 
 because both rows sit below it, which is a change in who is counted. The three older rows
 keep the February 2024 projection, their scores and their targets.
 
-**The reconstruction column reads 34.8% only alongside 49.6%, and that is not a
+*Typed-in pages* (`planning/lanes/REVIEW_typed_in_pages.md`). Four pages had repeated a
+yearly amount typed into the code. Three of them now show a score that is worked out, and
+each has a new row: a limit on the employer health exclusion, 20.6% under CBO's Option 41;
+a tax on gains at death, 48.3% under CBO's Option 47; and the 2021 credit for workers
+without children, 2.5% over Tax Foundation. The fourth, the investment tax on active
+owners' profits, repeats CBO's estimate year by year and stays in the left column on a new
+target. The $50 carbon tax also moved to a published target, Tax Foundation's of 2019. Its
+one assumption had been set against the old figure, so it left the left column and reads
+8.6% under. That took the left column from 18 at 3.7% to 17 at 3.8% and the middle one from
+47 at 34.8% to 51 at 33.6%. Three of the four rows that joined sit below the mean, so that
+fall is a change in who is counted too. The two old designs, a $50,000 cap on employer
+coverage and gains at death above $1 million, keep their rows in the left column, and no
+page uses them.
+
+**The reconstruction column reads 33.6% only alongside 47.3%, and that is not a
 presentational nicety.** Owner decision ④ withdrew two targets (below); on the
-**49 rows the tier would otherwise hold**, at the errors those two carried on the
-day they were withdrawn, it reads **49.6%, median 29.9%, 13/49 within 15%**. The
-15-point fall is a *composition* move produced by a withdrawal, not an
+**53 rows the tier would otherwise hold**, at the errors those two carried on the
+day they were withdrawn, it reads **47.3%, median 29.1%, 15/53 within 15%**. The
+14-point fall is a *composition* move produced by a withdrawal, not an
 improvement in any model. `cold_holdout.py` and `run_validation_dashboard.py`
 print both readings on adjacent lines
 (`uncalibrated_reconstruction_retired_held_in_place`), so quoting the smaller one
@@ -572,19 +586,20 @@ The 57.9% on the right is six populations, and they should not be read as one nu
 
 Phase E's first pass labelled every calibrated target by *inspecting the record*: a deep link meant `line_item`, a round hundred meant `secondhand`. That could tell a rounded headline from a citation. It could not tell whether the row being cited exists. The second pass went and looked, and the transcriptions live in [`fiscal_model/validation/benchmark_sources.py`](../fiscal_model/validation/benchmark_sources.py) — document, table, row, page, date, and the figure that was read, in this repository's sign convention.
 
-| Label | Before (46) | After (46) | Pre-Wave-4 (54) | Pre-H9 (55) | After H9 (55) | Live (67) | What it means |
+| Label | Before (46) | After (46) | Pre-Wave-4 (54) | Pre-H9 (55) | After H9 (55) | Live (70) | What it means |
 |---|--:|--:|--:|--:|--:|--:|---|
-| `line_item` | 4 | **9** | 19 | 30 | 36 | **50** | The row was found and it says what the target says (within 1.5%). |
+| `line_item` | 4 | **9** | 19 | 30 | 36 | **54** | The row was found and it says what the target says (within 1.5%). |
 | `line_item_differs` | — | **15** | 13 | 7 | 8 | **8** | The row was found and it says something **else** — or names a **broader reform**. |
 | `secondhand` | 31 | **15** | 15 | 12 | 7 | **6** | Searched, not found — and the search is recorded. |
-| `model_estimate` | 7 | **7** | 7 | 6 | 4 | **3** | No official score exists. Illustrations, never counted. |
+| `model_estimate` | 7 | **7** | 7 | 6 | 4 | **2** | No official score exists. Illustrations, never counted. |
 | `unclassified` | 4 | **0** | 0 | 0 | 0 | **0** | Nothing is left in the "nobody has looked" bucket. |
 
-The live column is 2026-12-23, when the 2017-law extension without its SALT cap moved
-onto CRFB's $5.1 trillion and stopped being scored against the repository's own
-figure, and six rows on today's law arrived with printed figures, five from Tax
-Foundation and one from CBO. Across both tiers that day reads 94 / 8 / 6 / 3 / 0, with
-**108 of 111** targets published.
+The live column is 2026-12-23. That day the 2017-law extension without its SALT cap moved
+onto CRFB's $5.1 trillion and the $50 carbon tax onto Tax Foundation's 2019 estimate, so
+neither is scored against the repository's own figure any more. Nine rows arrived with
+printed figures, six from Tax Foundation and three from CBO. The two `model_estimate` rows
+left are the withdrawn drug-pricing targets. Across both tiers the day reads
+98 / 8 / 6 / 2 / 0, with **112 of 114** targets published.
 
 H9 moved the column before it: six targets onto documents and one transcription
 (`biden_ctc_2021`) that confirmed its target rather than moving it. Across both
@@ -706,7 +721,13 @@ fitted tier as a mechanical consequence — six before H9 and five in it.
 | Trump 60% China tariff | -$500B | **-$650.0B** | -$278.4B | **+57.2%** | CRFB, *"Options to Raise Tariff Revenue"* (17 December 2024), row *"60% Import Tariff on Chinese Goods"*, conventional column, FY2026-2035. The adjacent row prices the same tariff on top of a 10% universal baseline at -$575B, which is what makes this row unambiguously the preset's shape. The superseded -$500B was obtainable only as a residual from a Tax Foundation bundle. |
 | Eliminate mortgage deduction | -$300B (point) | **range [-$495.0B, -$367.9B]**, anchor -$367.9B | -$270.3B | **$97.6B outside** the nearer bound (26.5% against the anchor) | Tax Foundation *Options 3.0* Option 25 (anchor, CY2027-2036) and CRS **IF13190** Table 2, *"Repeal MID $495"* (FY2026-2035, on the Yale Budget Lab Tax-Simulator). Wave 4 left this row because its two known figures came "from the same simulator"; a third, independent model resolves the 2.4x as a **baseline** gap — Yale's ~$1.2T is pre-P.L. 119-21, where the standard deduction lapses. |
 | 2021 estate bill | -$450B | **-$429.6B** | -$331.0B | **-22.9%** | [JCT letter of 24 March 2021](https://www.sanders.senate.gov/wp-content/uploads/For-the-99.5-Act-JCT-Score.pdf), letter p. 5, *"Total, For the 99.5 Percent Act"*, FY2021-2031. The superseded figure was a rounding of it credited to Treasury, and the module repeated it. The row moved in December 2026, when the calculator could score the bill's exemption and rates on the law of that time. |
+| Investment tax on active owners' profits | -$250B | **-$342.2B** | -$342.2B | **0.0%**, repeated | CBO pub. **62259** (December 2026), [Option 56](https://www.cbo.gov/budget-options/63003), FY2027-2036, estimated by the staff of JCT. The superseded figure was JCT's estimate of November 2021 for an earlier bill, rounded and dated 2024. The calculator repeats CBO's yearly amounts, so the match is not a test and the row stays with the tuned ones. |
+| Carbon tax $50/ton | -$1,700B | **-$1,877.0B** | -$1,714.8B | **-8.6%** | Tax Foundation, Pomerleau and Asen, [*"Carbon Tax and Revenue Recycling"*](https://taxfoundation.org/carbon-tax/) (6 November 2019), row *"Net Revenue (After Excise Tax Offset)"*, 2020-2029: $50 a metric ton, rising 5% a year. The superseded figure was the climate module's own calibration. The window is earlier, and the figure is net of lower income and payroll taxes where the calculator's is not. |
 | Reciprocal tariffs (~20pp) | -$1,200B (point) | **range [-$1,800B, -$1,400B]**, anchor -$1,500B | -$1,396.8B | **$3.2B outside** the nearer bound (6.9% against the anchor) | CRFB, *"How Much Will Trump's New Tariffs Raise?"*, table *"Ten-Year Scores of Trump's Tariffs, If Made Permanent"*, FY2025-2034: CRFB **$1.8T**, Tax Foundation **$1.5T**, Yale Budget Lab **$1.4T**, all conventional, all the same window, **29% apart**. The superseded -$1,200B is *exactly* Tax Foundation's **dynamic** score, sitting in a scorecard whose every other target is conventional — a **tier** error, not a magnitude error, and one no rescaling would have found. |
+
+*Four more targets moved on 2026-12-23 and are described with the lanes above: the two
+Social Security cap rows, and the 2017-law extension with and without the SALT cap. That
+makes **29** in the ledger.*
 
 *The table records each row on the day its target moved. The calculator has carried
 CRS's figure for the 2017 law's tax rates since 2026-12-23, so that row now reads 0.2%
@@ -755,11 +776,11 @@ may it be both examined-and-left and retired**, which is the third pairing the
 same check forbids: owner decision ④ withdrew `expand_drug_negotiation` and
 `international_reference_pricing`, so the two verdicts Wave B had written for
 them left this registry with them. The table above is PR #122's snapshot; the
-live count is **9** (Wave B added nine and `eliminate_mortgage` left when a
+live count is **8** (Wave B added nine and `eliminate_mortgage` left when a
 third document contradicted its Wave 4 verdict, taking it to 14; the two
-retirements took it to 12; and `ss_eliminate_cap`, `tcja_no_salt_cap` and
-`biden_estate_reform` left on 2026-12-23, when each found a document or a law it
-could be scored on). Read it from the registry, not from this line:
+retirements took it to 12; and `ss_eliminate_cap`, `tcja_no_salt_cap`,
+`biden_estate_reform` and `carbon_tax_50` left on 2026-12-23, when each found a
+document or a law it could be scored on). Read it from the registry, not from this line:
 `python -c "from fiscal_model.validation.target_revisions import EXAMINED_NOT_REVISED as e; print(len(e))"`.
 
 **One constant was sourced without being wired.** `eliminate_mortgage`'s
@@ -854,13 +875,12 @@ arithmetic; the rule is what stops the fifth re-opening the question.
 
 #### Illustrations (no official score)
 
-**Three** scorecard rows have no published figure behind them at all — PR #122 took `trump_corporate_15` off this list by finding two, H9 took `eliminate_estate_tax` and `tcja_rates_only` off it by finding one each, and the 2017-law lane took `tcja_no_salt_cap` off it on 2026-12-23 with CRFB's $5.1 trillion; the list shrinks only that way, never by deciding a model estimate is good enough. They are kept — deleting them would hide model behaviour a user can still trigger from the app — but they are **excluded from every count and every accuracy statistic**, they have their own table in the Validation tab, and the delta column there is labelled as self-comparison.
+**Two** scorecard rows have no published figure behind them at all, and both targets are withdrawn — PR #122 took `trump_corporate_15` off this list by finding two, H9 took `eliminate_estate_tax` and `tcja_rates_only` off it by finding one each, and two left on 2026-12-23: `tcja_no_salt_cap` with CRFB's $5.1 trillion, and `carbon_tax_50` with Tax Foundation's estimate of 2019, which H9's search had missed. The list shrinks only that way, never by deciding a model estimate is good enough. They are kept — deleting them would hide model behaviour a user can still trigger from the app — but they are **excluded from every count and every accuracy statistic**, they have their own table in the Validation tab, and the delta column there is labelled as self-comparison.
 
 | Row | "Official" | Model | Δ | What the source string actually says |
 |---|--:|--:|--:|---|
 | Expand drug negotiation | -$500B | **-$34B** | **+93.3%** | CBO scored the IRA's 20 drugs (-$237B); 50 drugs is an extrapolation, and since Wave 4 the module prices the expansion through a negotiation ladder that bites in only 6 of the 10 years, because an annual *selection cap* has nothing to raise until 2029. |
 | International reference pricing | -$100B | **-$801B** | **-701%** | A RAND price statistic, not a budget score. CBO scored H.R. 3's *narrower* cap — 120% of the average international market price on a limited set of drugs — at about $456B, so a model of capping **all** Medicare drug prices belongs above that figure, not below $200B. |
-| Carbon tax $50/ton | -$1,700B | -$1,715B | -0.9% | `climate.py` documents its behavioural factor as calibrated to yield ~$1.7T; the target restates that. Nothing published scores $50/ton with a **5% escalator**; the two totals near the design use a **2% real** one (Treasury OTA WP-115's $2,221B over CY2019-2028 at $49/ton, and Rhodium/Columbia SIPA's $1,682-1,781B of 2016 dollars over CY2020-2029 at $50/ton). The carried figure falls inside that second range and **that is not evidence** — different window, different units, different escalator. |
 
 The other two the expansion plan names (§5.2) were distributional: `TPC_CORPORATE_RATE_INCREASE` and `TPC_CAPITAL_GAINS_INCREASE` were reasoned from an incidence assumption plus a concentration statistic, not copied from a TPC table. The module that held them was deleted on 2026-12-23, because its remaining table did not match the Tax Policy Center's either.
 
@@ -920,9 +940,11 @@ provenance describes where the *withdrawn figure* came from, so
 `NON_PUBLISHED_BENCHMARK_IDS` is unchanged — it shrinks only by finding a
 document, never by withdrawing a target.
 
-**Two further candidates are named and not acted on**, `carbon_tax_50` (whose
-target restates `climate.py`'s own calibration) and `eliminate_step_up` (whose
-target is above an upper bound). Each would need the same signature.
+**Two further candidates are named and not acted on**: `eliminate_step_up`, whose
+target is above an upper bound, and `cap_employer_health`, whose target is a 2008 score
+of a cap a third the size. No page has used either since 2026-12-23. Each would need the
+same signature. `carbon_tax_50` was a candidate until that day, when it moved to a
+published figure.
 `tests/test_target_retirement.py` pins the retired set to exactly these two, so a
 third cannot arrive without someone editing that line and saying why.
 
@@ -1130,7 +1152,7 @@ Every target below is read live from `CBO_SCORE_MAP`; none is restated in the va
 | Enforcement | IRA enforcement funding | **-$180.4B** | -$189B | **4.7%** | Good | line_item (**target revised** from -$200B, which sat 2% below a figure CBO had withdrawn); **unfitted since Wave 4** |
 | Enforcement | Double IRS enforcement | -$340B | -$60B | 82.3% | Poor | line_item_differs (-$320.0B, on half the funding); **examined and left** |
 | Climate | Repeal IRA clean-energy credits **(fitted)** | -$783B | -$783B | 0.0% | Excellent | secondhand (**cited CBO document not located**) |
-| Climate | Carbon tax $50/ton **(fitted)** | -$1,700B | -$1,715B | 0.9% | Excellent | model_estimate |
+| Climate | Carbon tax $50/ton | **-$1,877.0B** | -$1,715B | **8.6%** | Good | line_item (**target revised** from -$1,700B, the module's own calibration; Tax Foundation, November 2019, over 2020-2029); **unfitted since 2026-12-23** |
 | Climate | Repeal EV credits | **-$182.3B** | -$228B | **25.3%** | Poor | line_item (**target revised** from -$200B; JCX-35-25 secs. 30D + 45W, and the source had been mislabelled CBO) |
 
 **Two pharma rows got worse in Wave 4 and the lane reports it rather than
@@ -1193,7 +1215,7 @@ workbook).
 
 ### Tier 2 (leave-one-out) — the same modules, held out
 
-The 3.7% above is a bookkeeping number: most calibrated rows carry **one hard-coded annual per benchmark**, so it reproduces its own targets because it was told the answer. Leave-one-out asks the question that number cannot: *holding out one benchmark, can the module's structural machinery — calibrated on the others — rebuild it?* Live figures: `python scripts/run_loo.py` (add `--donor-matrix` for the capital-gains diagnostic).
+The 3.8% above is a bookkeeping number: most calibrated rows carry **one hard-coded annual per benchmark**, so it reproduces its own targets because it was told the answer. Leave-one-out asks the question that number cannot: *holding out one benchmark, can the module's structural machinery — calibrated on the others — rebuild it?* Live figures: `python scripts/run_loo.py` (add `--donor-matrix` for the capital-gains diagnostic).
 
 | Module | Kind | n derivable | Mean abs error | Cases (LOO error) |
 |---|---|---|---|---|
@@ -1356,11 +1378,11 @@ model getting worse on purpose: one reform's offset direction was read off its
 source, and the row it moved had been reading well because two errors cancelled. The AMT module is
 unchanged to the decimal through all of it.
 
-**Read the five numbers separately and never collapse them**: Tier 1 out-of-sample (**11.5%** mean / 9.1% median, n=**44** pre-registered; 33/44 within 15%, 40/44 within 25%, and itself eight policy classes running 4.6% to 18.6% — **14.4%**, 29/44 and 37/44 without the corporate credit factor, which is calibrated to Tax Foundation and PWBM — 18.0% and 35/44 before PR #173, on the same rows), Tier 2 by construction (**3.7%**, n=18 fitted — or **8.2% over 26** with the rows a target revision moved out held in place, which is the reading `run_validation_dashboard.py` computes since PR #130; a row moved out by *reclassification* rather than by a revision is deliberately not folded back), Tier 2 unfitted reconstructions (**34.8%** mean / 29.1% median, n=47, none fitted to their target — **and never without the 49 @ 49.6% beside it**, which is the same tier with the two targets owner decision ④ withdrew put back at the error they carried), the **2 retired targets at 397.2%**, and Tier 2 leave-one-out (**32.5%** / 24.2% median, n=19 derivable, 6/19 within 15%). **Never quote the pre-R3 22 @ 11.8% line as current.** Tier 1's n fell 26 → 22 in Wave E because four targets were found to be in no publication, then grew 22 → 44 in R3; 14.5% → 11.8% was a smaller battery, 11.8% → 18.0% is a larger one. **Three of those four moved in Waves A/B and only the first moved on the model**: PR #145 revised six calibrated targets and left all 81 `model_10yr_billions` byte-identical, so the fitted tier fell 1.73% -> 1.51% because the five rows that left averaged **2.42%**, the reconstruction tier fell 57.88% -> 55.46% because the five arrivals average **36.42%** — and **on a constant population it got worse, 57.88% -> 58.26%**, all 0.38pp of it `trump_china_60`. The single honest number for what the new targets did to the model's measured error is that **0.38pp, against 2.42pp of composition**; and the one reading that is not composition at all is that **the 21 rows the fitted tier held before Wave B, scored on the targets it leaves behind, read 9.82%, 18/21 within 15%**. Leave-one-out is the same mechanism a third time: `--donor-matrix` differs in six lines, every *derived* figure in them is identical, and `Payroll` 3.8% -> **32.3%** and `Expenditures` 37.5% -> **40.6%** are two targets moving underneath unchanged machinery. The last two are the honest statement of how much of the calibrated tier is structure and how much is a stored constant. **Both Tier 2 tiers changed population again in Wave 4, and both means fell while nothing improved, so the constant-population comparisons belong next to them**: the reconstruction tier reads **65.7% / 40.5% over the 26 rows it already held** (against 61.8% / 38.0% before — it got *worse*), and its sectoral subset **88.2% over the 14 it held** (against 81.0%). The leave-one-out suite is the reverse case: it *rose* 28.4% → 29.6% without a single derivation moving. **Wave 5 moved none of these three**: its lanes all worked at the Tier 1 margin, so the fitted 23 stayed at 1.6%, the 31 reconstructions at 56.6% / 29.9% and `run_loo.py --donor-matrix` was byte-identical — 0 of 23 and 0 of 31 scorecard rows changed, a falsification test each lane registered in advance. **PRs #119-#122 moved the two calibrated tiers by composition and the leave-one-out suite not at all**: `--donor-matrix` was still byte-identical, checked independently on all four branches. **Wave 7 broke both of those streaks, in opposite directions and each for a stated reason.** PR #131 moved the reconstruction tier **57.6% → 57.9% on accuracy** — the same 34 rows either side, one of them a registered regression — and PR #128 moved the leave-one-out suite **29.6% → 30.1%**, also registered, on `Expenditures` **35.7% → 37.5%**: giving the expenditure module a per-reform offset direction took `eliminate_mortgage`'s held-out score from −$315.3B (−5.1%) to −$257.9B (+14.0%), because the old −5.1% was two errors cancelling — the held-out annual is JCT's $25.0B against the fitted $26.2B, a static path 4.5% low, and magnifying it by 10% put the score 5.1% high. **No donor-matrix entry moved**, so every per-module figure below except `Expenditures` is the one Wave 4 left. What Wave 5 added to this list was a **gap in the leave-one-out suite itself** — it holds Payroll, Estate, AMT, Credits, Expenditures and CapitalGains and has **no `Corporate` row at all**, so the one module whose base constant was self-documented as calibrated has never been cross-validated. **PR #120's memo answered that, and the answer is `no`, with `loo.py` not the thing stopping it**: the module has one fitted constant and had two benchmarks, one of them its own output, so re-deriving the base from it would reconstruct the constant from itself — the leakage `LEAKAGE_TOLERANCE` exists to catch, and `not cross-validatable` is the honest outcome. **PR #122 shipped the substitute the memo named**: `biden_corporate_28_fy2022`, a second *published* target the module is not fitted to and never will be. The module now has two published benchmarks and one fitted constant, and still nothing cross-validating either — which is a smaller gap, honestly stated, rather than a closed one.
+**Read the five numbers separately and never collapse them**: Tier 1 out-of-sample (**11.5%** mean / 9.1% median, n=**44** pre-registered; 33/44 within 15%, 40/44 within 25%, and itself eight policy classes running 4.6% to 18.6% — **14.4%**, 29/44 and 37/44 without the corporate credit factor, which is calibrated to Tax Foundation and PWBM — 18.0% and 35/44 before PR #173, on the same rows), Tier 2 by construction (**3.8%**, n=17 fitted — or **8.5% over 26** with the rows a target revision moved out held in place, which is the reading `run_validation_dashboard.py` computes since PR #130; a row moved out by *reclassification* rather than by a revision is deliberately not folded back), Tier 2 unfitted reconstructions (**33.6%** mean / 28.4% median, n=51, none fitted to their target — **and never without the 53 @ 47.3% beside it**, which is the same tier with the two targets owner decision ④ withdrew put back at the error they carried), the **2 retired targets at 397.2%**, and Tier 2 leave-one-out (**32.5%** / 24.2% median, n=19 derivable, 6/19 within 15%). **Never quote the pre-R3 22 @ 11.8% line as current.** Tier 1's n fell 26 → 22 in Wave E because four targets were found to be in no publication, then grew 22 → 44 in R3; 14.5% → 11.8% was a smaller battery, 11.8% → 18.0% is a larger one. **Three of those four moved in Waves A/B and only the first moved on the model**: PR #145 revised six calibrated targets and left all 81 `model_10yr_billions` byte-identical, so the fitted tier fell 1.73% -> 1.51% because the five rows that left averaged **2.42%**, the reconstruction tier fell 57.88% -> 55.46% because the five arrivals average **36.42%** — and **on a constant population it got worse, 57.88% -> 58.26%**, all 0.38pp of it `trump_china_60`. The single honest number for what the new targets did to the model's measured error is that **0.38pp, against 2.42pp of composition**; and the one reading that is not composition at all is that **the 21 rows the fitted tier held before Wave B, scored on the targets it leaves behind, read 9.82%, 18/21 within 15%**. Leave-one-out is the same mechanism a third time: `--donor-matrix` differs in six lines, every *derived* figure in them is identical, and `Payroll` 3.8% -> **32.3%** and `Expenditures` 37.5% -> **40.6%** are two targets moving underneath unchanged machinery. The last two are the honest statement of how much of the calibrated tier is structure and how much is a stored constant. **Both Tier 2 tiers changed population again in Wave 4, and both means fell while nothing improved, so the constant-population comparisons belong next to them**: the reconstruction tier reads **65.7% / 40.5% over the 26 rows it already held** (against 61.8% / 38.0% before — it got *worse*), and its sectoral subset **88.2% over the 14 it held** (against 81.0%). The leave-one-out suite is the reverse case: it *rose* 28.4% → 29.6% without a single derivation moving. **Wave 5 moved none of these three**: its lanes all worked at the Tier 1 margin, so the fitted 23 stayed at 1.6%, the 31 reconstructions at 56.6% / 29.9% and `run_loo.py --donor-matrix` was byte-identical — 0 of 23 and 0 of 31 scorecard rows changed, a falsification test each lane registered in advance. **PRs #119-#122 moved the two calibrated tiers by composition and the leave-one-out suite not at all**: `--donor-matrix` was still byte-identical, checked independently on all four branches. **Wave 7 broke both of those streaks, in opposite directions and each for a stated reason.** PR #131 moved the reconstruction tier **57.6% → 57.9% on accuracy** — the same 34 rows either side, one of them a registered regression — and PR #128 moved the leave-one-out suite **29.6% → 30.1%**, also registered, on `Expenditures` **35.7% → 37.5%**: giving the expenditure module a per-reform offset direction took `eliminate_mortgage`'s held-out score from −$315.3B (−5.1%) to −$257.9B (+14.0%), because the old −5.1% was two errors cancelling — the held-out annual is JCT's $25.0B against the fitted $26.2B, a static path 4.5% low, and magnifying it by 10% put the score 5.1% high. **No donor-matrix entry moved**, so every per-module figure below except `Expenditures` is the one Wave 4 left. What Wave 5 added to this list was a **gap in the leave-one-out suite itself** — it holds Payroll, Estate, AMT, Credits, Expenditures and CapitalGains and has **no `Corporate` row at all**, so the one module whose base constant was self-documented as calibrated has never been cross-validated. **PR #120's memo answered that, and the answer is `no`, with `loo.py` not the thing stopping it**: the module has one fitted constant and had two benchmarks, one of them its own output, so re-deriving the base from it would reconstruct the constant from itself — the leakage `LEAKAGE_TOLERANCE` exists to catch, and `not cross-validatable` is the honest outcome. **PR #122 shipped the substitute the memo named**: `biden_corporate_28_fy2022`, a second *published* target the module is not fitted to and never will be. The module now has two published benchmarks and one fitted constant, and still nothing cross-validating either — which is a smaller gap, honestly stated, rather than a closed one.
 
 And read all four alongside the provenance split above, because a percentage error is only as meaningful as the target it is measured against: **5 of the 54 calibrated targets still disagree with the document they cite**, down from 13, and every one of the 5 now carries a written verdict (two range revisions with in-range anchors, three examined-and-left). **15 have been corrected** rather than carried — two of them to a *range* rather than a point. None disagrees in sign any more.
 
-Five cases are **not cross-validatable** and carry a reason rather than a manufactured number: `expand_niit` (the module's only NIIT benchmark — nothing to calibrate the mechanism on), `repeal_corporate_amt` and `eliminate_step_up` (the base constant *is* the published target restated; a leakage guard in `loo.py` catches this mechanically), and `ctc_2021_current_law` and `amt_repeal_current_law` (no constant was ever fitted to a target, so there is nothing to hold out, and their scores already report as real-policy checks). `eliminate_estate_tax` was on this list until its target became a published one. *The rest of this paragraph is that history.* `eliminate_salt` was a fifth between Wave 2 and Wave 3 and is derivable again, for the reason above. `eliminate_estate_tax`'s exclusion is now carried on **one** ground rather than two: it used to cite both an unpublished target *and* machinery that "reproduces differences but not revenue levels", and the second is no longer true — L4's model puts 2026 estate revenue at **$47.6B** against CBO's carried ~$50B, where the old machinery implied $195.9B. See [VALIDATION_NOTES.md](VALIDATION_NOTES.md) §6 for the per-module classification and what each error diagnoses.
+Eight cases are **not cross-validatable** and carry a reason rather than a manufactured number: `expand_niit` (its score repeats CBO's published estimate), `repeal_corporate_amt` and `eliminate_step_up` (the base constant *is* the published target restated; a leakage guard in `loo.py` catches this mechanically), and `ctc_2021_current_law`, `eitc_childless_2021_indexed`, `amt_repeal_current_law`, `employer_health_limit_median` and `gains_at_death_no_exemption` (no constant was ever fitted to a target, so there is nothing to hold out, and their scores already report as real-policy checks). `eliminate_estate_tax` was on this list until its target became a published one. *The rest of this paragraph is that history.* `eliminate_salt` was a fifth between Wave 2 and Wave 3 and is derivable again, for the reason above. `eliminate_estate_tax`'s exclusion is now carried on **one** ground rather than two: it used to cite both an unpublished target *and* machinery that "reproduces differences but not revenue levels", and the second is no longer true — L4's model puts 2026 estate revenue at **$47.6B** against CBO's carried ~$50B, where the old machinery implied $195.9B. See [VALIDATION_NOTES.md](VALIDATION_NOTES.md) §6 for the per-module classification and what each error diagnoses.
 
 ---
 
@@ -1524,7 +1546,8 @@ publish it, and the manifest is append-only.
 | **2021 child credit, on today's law** | **$553B** | **$581B** | **5.0%** | **Excellent** | Tax Foundation, December 2026, 2027–2036, not indexed |
 | 2021 child credit, on 2021 law | $1,600B | $1,600B | 0.0% | Excellent | CBO and JCT, 2021 (tuned to this figure; no page uses it) |
 | CTC extension | $600B | $600B | 0.0% | Excellent | CBO |
-| **Biden EITC childless** | **$178B** | **$180B** | **0.9%** | **Excellent** | Treasury |
+| **2021 credit for workers without children, on today's law** | **$143B** | **$147B** | **2.5%** | **Excellent** | Tax Foundation, December 2026, 2027–2036 |
+| Childless EITC, Treasury's 2024 design | $163B | $178B | 9.5% | Good | Treasury, FY2025 Green Book (no page uses it) |
 
 **Methodology Notes**:
 - Refundable credits treated as outlays
@@ -1557,7 +1580,7 @@ publish it, and the manifest is append-only.
 | **SS cap to 90%** | **-$728B** | **-$804B** | **10.5%** | **Acceptable** | CBO, December 2024, FY2025–2034 |
 | **SS donut hole $250K** | **-$1,427B** | **-$1,671B** | **17.1%** | **Acceptable** | CBO, December 2024, FY2025–2034 |
 | **Eliminate SS cap** | **-$1,893B** | **-$2,100B** | **10.9%** | **Acceptable** | CBO, December 2026, FY2027–2036 |
-| **Expand NIIT** | **-$250B** | **-$250B** | **0.0%** | **Excellent** | JCT (tuned to this figure) |
+| **Expand NIIT** | **-$342B** | **-$342B** | **0.0%** | **Excellent** | CBO, December 2026, FY2027–2036 (the calculator repeats this estimate) |
 
 **Methodology Notes**:
 - Current law: 12.4% on wages up to $184,500 (2026).
@@ -1610,12 +1633,14 @@ Corporate AMT (CAMT): 15% book minimum tax on $1B+ corporations, ~$22B/year
 
 | Policy | Official Score | Model Score | Error | Rating | Source |
 |--------|----------------|-------------|-------|--------|--------|
-| **Cap employer health** | **-$450B** | **-$450B** | **0.1%** | **Excellent** | CBO |
-| Eliminate mortgage deduction | -$300B | -$330B | 10.1% | Good | CBO |
-| **Repeal SALT cap** | **$1,100B** | **$1,156B** | **5.1%** | **Excellent** | JCT |
-| Eliminate SALT deduction | -$1,200B | -$1,260B | 5.0% | Excellent | JCT |
-| **Cap charitable at 28%** | **-$200B** | **-$201B** | **0.3%** | **Excellent** | Obama/Biden |
-| **Eliminate step-up basis** | **-$500B** | **-$523B** | **4.7%** | **Excellent** | Biden |
+| **Limit the employer health exclusion** | **-$826B** | **-$656B** | **20.6%** | **Poor** | CBO, December 2026, FY2027–2036 |
+| **Tax gains at death, no exemption** | **-$758B** | **-$392B** | **48.3%** | **Poor** | CBO, December 2026, FY2027–2036 |
+| Eliminate mortgage deduction | -$368B | -$257B | 30.2% | Poor | Tax Foundation |
+| Repeal SALT cap | $1,169B | $1,156B | 1.1% | Excellent | Penn Wharton, on a permanent $10,000 cap |
+| Eliminate SALT deduction | -$1,621B | -$1,260B | 22.3% | Poor | CBO, on a law where the cap had lapsed |
+| Cap charitable at 28% | -$200B | -$175B | 12.5% | Acceptable | no document prints this target |
+| Cap employer health at $50,000 | -$450B | -$450B | 0.1% | Excellent | tuned to this figure; no page uses it |
+| Eliminate step-up basis above $1 million | -$500B | -$523B | 4.7% | Excellent | tuned near this figure, which no document prints; no page uses it |
 
 **Major Tax Expenditures (JCT 2024 annual estimates)**:
 
@@ -1657,10 +1682,10 @@ The Penn Wharton analysis demonstrates a fundamental asymmetry:
 Nineteen rows across six modules, wired into the scorecard by
 `fiscal_model/validation/specialized_sectoral.py`. The full row-by-row table
 lives in the [Tier 2 section](#tier-2--calibrated-reference-models-reconstructions-not-confirmations)
-above, because these entries are not comparable to the nine older suites: only
-**one** of the nineteen, the $50 carbon tax, still carries a module constant fitted
-to its benchmark. The other eighteen are compared to a published figure nothing was
-fit to, and two of those, both on drug prices, have had their targets withdrawn.
+above, because these entries are not comparable to the nine older suites: **none** of
+the nineteen carries a module constant fitted to its benchmark. The last one that did,
+the $50 carbon tax, moved to a published figure on 2026-12-23. Two of the nineteen, both
+on drug prices, have had their targets withdrawn.
 Per-family diagnosis is in
 [VALIDATION_NOTES.md](VALIDATION_NOTES.md) §7.
 
@@ -1670,7 +1695,7 @@ Per-family diagnosis is in
 | Trade | 5 | **0** | **80.5%** | 25% steel/aluminium **258.1%** — a *registered regression* against an untraceable target; on the four rows that have a document the family reads **35.7%** |
 | Pharma | 3 | 0 | **277.8%** | International reference pricing **701.0%** (RAND index on all brand spending; still no utilisation or launch-delay response) |
 | Enforcement | 2 | **0** | 43.5% | Double IRS enforcement 82.3% (unfitted ROI and decay constants) |
-| Climate | 3 | 1 | 11.4% | Repeal EV credits **25.3%**, against JCT's published -$182.3B |
+| Climate | 3 | 0 | 14.0% | Repeal EV credits **25.3%**, against JCT's published -$182.3B |
 
 **Quote the constant-population reading beside the unfitted subset's mean**: on
 the fourteen rows it held before Wave 4 it is **88.2%**, because the pharma

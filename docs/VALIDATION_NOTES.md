@@ -1165,11 +1165,14 @@ reform-action rules against its published base table.
   would move `eliminate_mortgage` from −5.1% to about +244% on an unsourced
   constant. The declaration mechanism is built and waiting for a source.
 
-**Not cross-validatable (5 cases today; 4 when this table was written).** Reported
+**Not cross-validatable (8 cases today; 4 when this table was written).** Reported
 with a reason; never folded into the aggregate. `eliminate_estate_tax` left the list
-when its target became a published one, and `ctc_2021_current_law` and
-`amt_repeal_current_law` joined it on 2026-12-23, because no constant was ever
-fitted to a target there and there is nothing to hold out.
+when its target became a published one. Five rows joined it on 2026-12-23
+(`ctc_2021_current_law`, `amt_repeal_current_law`, `eitc_childless_2021_indexed`,
+`employer_health_limit_median` and `gains_at_death_no_exemption`), because no
+constant was ever fitted to a target there and there is nothing to hold out. On the
+same day `expand_niit`'s reason changed: its score now repeats CBO's yearly estimate
+of the same policy.
 
 | Case | Why |
 |---|---|
@@ -1698,6 +1701,15 @@ the repo's own knowledge base gives a **$30–60B range** for EV-credit
 elimination on the 2022 baseline against the $200B target used here, so the
 published figures for this policy span an order of magnitude.
 
+*On 2026-12-23 the carbon-tax row was found to have a published score after all.
+Tax Foundation priced a $50 tax that rises 5% a year at $1,877B over 2020–2029,
+after the income and payroll taxes it would displace
+([November 2019](https://taxfoundation.org/carbon-tax/)). The calculator's
+−$1,714.8B is 8.6% under it. The score did not move. The constant was set against
+the old $1,700B, so the row now reports with the real-policy checks, and the family
+reads three rows at 14.0% with none fitted
+(`planning/lanes/REVIEW_typed_in_pages.md`).*
+
 ### 7.6 What this changes about the headline
 
 The calibrated tier is now 46 entries, but it is two populations:
@@ -1848,7 +1860,7 @@ publication in its own source note. Those rows cite what was actually read.
 | Extend TCJA estate exemption | $167B | $166.9B | CRS R48286 Table 1 (CBO pub 60114) |
 | Repeal corporate AMT | $220B | $222,248M | JCX-18-22 p. 1 — **JCT's estimate, not CBO's** |
 | SS cap to 90% of earnings | -$800B *(superseded 2026-12-23 by CBO's December 2024 −$727.6B)* | $804.9B | CBO Options 2019-2028, budget-options 54806 |
-| Expand NIIT to pass-through | -$250B | $252,163M | JCX-46-21 p. 6 (Build Back Better) |
+| Expand NIIT to pass-through | -$250B *(superseded 2026-12-23 by CBO's December 2026 −$342.2B, Option 56)* | $252,163M | JCX-46-21 p. 6 (Build Back Better) |
 | Treasury 39.6% + step-up repeal | -$322B | $322,485M | FY2022 Green Book, report p. 105 |
 | TCJA full extension | $4,600B *(superseded 2026-12-23 by $3,423B, CBO 60114 Table 2, individual plus estate before interest)* | — | CBO pub 60271: cited, **not re-transcribed** (cbo.gov blocked); read and transcribed on 2026-12-23 |
 | CBO +2pp all brackets | -$70B | — | budget-options 54788: cited, not re-transcribed |
@@ -2061,7 +2073,10 @@ record; the four structural ones:
   dollars is far below the record's "$50K": CBO's 2013 volume caps at $6,420
   individual / $15,620 family. Across four CBO volumes the alternatives run
   -$174B to -$965B; -$450B sits inside that spread and matches no alternative in
-  any of them.
+  any of them. *(On 2026-12-23 the page stopped using this design. It now scores the
+  third alternative of CBO's December 2026 Option 41 through
+  `fiscal_model/employer_health_limit.py` and has a row of its own,
+  `employer_health_limit_median`. The old row stays on the scorecard without a page.)*
 - **`cap_charitable` points at a real proposal that is not a charitable cap.**
   The Obama-era 28% limitation is a genuine Green Book row with a genuine score
   ($645,538M over FY2017-2026), but it limits the value of *all itemized
