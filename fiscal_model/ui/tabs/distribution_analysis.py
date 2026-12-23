@@ -14,9 +14,11 @@ import plotly.graph_objects as go
 from fiscal_model.distribution_reporting import (
     distribution_not_representable as _distribution_not_representable,
 )
+from fiscal_model.published_distributions import whole_tax_break_for
 from fiscal_model.ui.a11y import ChartDescription, render_accessible_chart
 from fiscal_model.ui.charts import apply_base_layout
 from fiscal_model.ui.formatting import format_dollars, format_money
+from fiscal_model.ui.helpers import escape_markdown_dollars
 
 _CALIBRATION_SESSION_KEY = "_dist_tab_calibration_cache"
 
@@ -84,6 +86,41 @@ def _render_calibration_warning(st_module: Any, policy: Any) -> None:
     )
 
 
+def _render_table_source(st_module: Any, dist_analysis: Any, use_microsim: bool) -> None:
+    """Say where the table under this comes from."""
+    published = getattr(dist_analysis, "published", None)
+    if published is not None:
+        links = "; ".join(
+            f"[{source.publisher}, {source.title}, {source.table}]({source.url})"
+            for source in published.sources
+        )
+        st_module.info(escape_markdown_dollars("\n\n".join(published.notes)))
+        reading = published.readings[dist_analysis.group_type]
+        st_module.caption(escape_markdown_dollars(f"{reading} Source: {links}."))
+        return
+
+    engine_label = getattr(dist_analysis, "engine", None) or (
+        "microsim" if use_microsim else "synthetic"
+    )
+    if str(engine_label).lower().startswith("micro"):
+        st_module.info(
+            "🟢 Return-level microsimulation "
+            "(ordinary/preferential rates, SALT, refundable credits). It is "
+            "compared with four published tables on the Methodology page."
+        )
+    else:
+        st_module.caption(
+            "🟡 Approximate bracket-heuristic path (policy not "
+            "microsim-representable, or microsim disabled) — read the "
+            "shape as directional, not a validated distributional "
+            "estimate."
+        )
+    st_module.caption(
+        "Income concept: adjusted gross income (AGI) per return; "
+        "groups are ranked by AGI."
+    )
+
+
 def render_distribution_tab(
     st_module: Any,
     model_available: bool,
@@ -112,6 +149,11 @@ def render_distribution_tab(
 
     if not (model_available and hasattr(policy, "rate_change")):
         st_module.info("👆 Calculate a tax policy first to see distributional analysis")
+        return
+
+    whole_break = whole_tax_break_for(policy)
+    if whole_break is not None:
+        st_module.info(escape_markdown_dollars(whole_break.note))
         return
 
     _render_calibration_warning(st_module, policy)
@@ -148,32 +190,17 @@ def render_distribution_tab(
             if cache_key:
                 st_module.session_state[cache_key] = dist_analysis
 
-        # Tier captions render on every run, including a cached rerun, so the
-        # table never appears without the sentence saying which engine made it.
-        engine_label = getattr(dist_analysis, "engine", None) or (
-            "microsim" if use_microsim else "synthetic"
-        )
-        if str(engine_label).lower().startswith("micro"):
+        published = getattr(dist_analysis, "published", None)
+        if published is not None and not dist_analysis.results:
             st_module.info(
-                "🟢 Return-level microsimulation "
-                "(ordinary/preferential rates, SALT, refundable credits) — "
-                "the validated distributional tier. Of the seven published "
-                "CBO/JCT tables in the validation suite, two exercise this "
-                "return-level path (SALT-cap repeal, and ARP 2021 on "
-                "households); the other five score the bracket path. Their "
-                "errors are on the Methodology page."
+                "This proposal's table is a published one, and its source does not "
+                "use these income groups. Choose another grouping."
             )
-        else:
-            st_module.caption(
-                "🟡 Approximate bracket-heuristic path (policy not "
-                "microsim-representable, or microsim disabled) — read the "
-                "shape as directional, not a validated distributional "
-                "estimate."
-            )
-        st_module.caption(
-            "Income concept: adjusted gross income (AGI) per return; "
-            "groups are ranked by AGI."
-        )
+            return
+
+        # Rendered on every run, including a cached rerun, so the table never
+        # appears without the sentence saying which engine made it.
+        _render_table_source(st_module, dist_analysis, use_microsim)
 
         if _distribution_not_representable(policy, dist_analysis):
             st_module.info(
@@ -202,22 +229,23 @@ def render_distribution_tab(
                 format_money(dist_analysis.total_tax_change, signed=False, thousands=False),
                 delta="Tax increase" if dist_analysis.total_tax_change > 0 else "Tax cut",
             )
-        with col2:
-            st_module.metric(
-                "% with Tax Increase",
-                f"{summary['pct_with_increase']:.1f}%",
-            )
-        with col3:
-            st_module.metric(
-                "% with Tax Cut",
-                f"{summary['pct_with_decrease']:.1f}%",
-            )
-        with col4:
-            unchanged = 100 - summary["pct_with_increase"] - summary["pct_with_decrease"]
-            st_module.metric(
-                "% Unchanged",
-                f"{unchanged:.1f}%",
-            )
+        if summary["pct_with_increase"] is not None:
+            with col2:
+                st_module.metric(
+                    "% with Tax Increase",
+                    f"{summary['pct_with_increase']:.1f}%",
+                )
+            with col3:
+                st_module.metric(
+                    "% with Tax Cut",
+                    f"{summary['pct_with_decrease']:.1f}%",
+                )
+            with col4:
+                unchanged = 100 - summary["pct_with_increase"] - summary["pct_with_decrease"]
+                st_module.metric(
+                    "% Unchanged",
+                    f"{unchanged:.1f}%",
+                )
 
         from fiscal_model.ui.distribution_callouts import render_winners_losers_callout
         render_winners_losers_callout(st_module, dist_analysis)
@@ -228,6 +256,7 @@ def render_distribution_tab(
             df_dist.style.format(
                 {
                     "Returns (M)": "{:.1f}",
+                    "Families (M)": "{:.1f}",
                     "Avg Tax Change ($)": lambda v: format_dollars(v, signed=False),
                     "% of Income": "{:.2f}%",
                     "Share of Total": "{:.1f}%",
@@ -351,6 +380,9 @@ def render_distribution_tab(
 
             if not summary["biggest_losers"] and not summary["biggest_winners"]:
                 st_module.info("No significant tax changes")
+
+        if published is not None:
+            return  # The source's own groups are all there is.
 
         st_module.markdown("---")
         st_module.subheader("Top Income Group Detail")

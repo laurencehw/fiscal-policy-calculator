@@ -69,7 +69,7 @@ def _site_table(preset_id: str) -> dict:
     return distribution_view(policy, scorer.score_policy(policy, dynamic=False))
 
 
-@pytest.mark.parametrize("preset_id", ["top-rate-39-6", "corporate-28pct"])
+@pytest.mark.parametrize("preset_id", ["top-rate-39-6", "niit-expand"])
 def test_the_exported_quintiles_are_fifths(preset_id):
     view = _site_table(preset_id)
     quintile = view["groupings"]["quintile"]
@@ -79,8 +79,8 @@ def test_the_exported_quintiles_are_fifths(preset_id):
     assert view["groupings"]["jct_dollar"]["equal_count"] is False
 
 
-def test_the_corporate_bracket_method_reports_no_paying_more_count():
-    quintile = _site_table("corporate-28pct")["groupings"]["quintile"]
+def test_the_bracket_method_reports_no_paying_more_count():
+    quintile = _site_table("niit-expand")["groupings"]["quintile"]
     assert quintile["engine"] == "synthetic"
     assert quintile["counts_measured"] is False
     assert all(g["pct_with_increase"] is None for g in quintile["groups"])

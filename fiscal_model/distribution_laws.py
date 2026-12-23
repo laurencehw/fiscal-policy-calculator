@@ -180,8 +180,7 @@ def policy_to_microsim_law(policy: Any, year: int = 2025) -> MicrosimLaw | None:
     """The two laws to run for ``policy`` in ``year``, or ``None`` if it has no mapping.
 
     ``None`` sends the policy to the bracket method. A policy whose starting
-    law is the calculator's default gets an empty ``baseline``, so the seven
-    published tables the engine is checked against run exactly as before.
+    law is the calculator's default gets an empty ``baseline``.
     """
     from .credits import TaxCreditPolicy
     from .tax_expenditures_core import TaxExpenditurePolicy, TaxExpenditureType

@@ -1,23 +1,19 @@
 """
-Tests for the ARP bundle composite benchmark path.
+Tests for the American Rescue Plan's $1,400 payments.
 
 Covers:
-- The new ``create_arp_recovery_rebate`` factory produces a sensible
-  one-time refundable payment with steep phaseouts.
-- The ARP benchmark runner composes CTC + EITC + Recovery Rebate via
-  the existing ``_combine_distributional_results`` helper.
-- The filing-status blend in ``calculate_credit_effect`` gives the
-  fourth quintile non-zero share under Recovery Rebate's thresholds.
+- The ``create_arp_recovery_rebate`` factory produces a one-time refundable
+  payment with steep phaseouts.
+- Married couples keep the payment at incomes where a single filer has lost it,
+  so the fourth quintile gets some of it.
+
+The payments are one of the three proposals behind the Rescue Plan row of
+``test_benchmark_runners.py``.
 """
 
 from __future__ import annotations
 
 from fiscal_model.credits import TaxCreditPolicy, create_arp_recovery_rebate
-from fiscal_model.validation.benchmark_runners import (
-    _run_arp_bundle,
-    default_model_runner,
-)
-from fiscal_model.validation.cbo_distributions import CBO_ARP_2021, compare_distribution
 
 
 class TestRecoveryRebateFactory:
@@ -40,28 +36,6 @@ class TestRecoveryRebateFactory:
         policy = create_arp_recovery_rebate()
         # $1,400 per person × ~2.1 people per tax unit ≈ $2,900-$4,200.
         assert 2_800 <= policy.credit_change_per_unit <= 4_500
-
-
-class TestARPBundleRouting:
-    def test_bundle_returns_nonzero_result(self):
-        result = _run_arp_bundle(CBO_ARP_2021)
-        assert result is not None
-        assert len(result.results) == 5  # quintiles
-
-    def test_bundle_beats_ctc_only_on_arp_benchmark(self):
-        """
-        The bundle must do at least as well as CTC-alone on the
-        CBO_ARP_2021 benchmark — otherwise there's no point routing
-        it through the bundle.
-        """
-        bundle_result = default_model_runner(CBO_ARP_2021)
-        bundle_err = compare_distribution(
-            bundle_result, CBO_ARP_2021
-        ).mean_absolute_share_error_pp
-        # Threshold chosen to catch regressions below the ~7.5pp
-        # current accuracy while allowing some headroom.
-        assert bundle_err is not None
-        assert bundle_err < 9.0
 
 
 class TestFilingStatusBlend:

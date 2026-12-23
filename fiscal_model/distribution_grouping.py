@@ -252,8 +252,7 @@ def equal_count_thresholds_from_microdata(
     itself, ranked by the same AGI the groups are cut on. The bottom group
     starts at the lowest AGI on the file, so units with negative AGI are in it.
 
-    Opt-in: the seven gated distributional benchmarks keep the fixed
-    thresholds their label maps were registered on.
+    Opt-in, through ``analyze_policy(equal_count=True)``.
     """
     n = EQUAL_COUNT_GROUPS[group_type]
     agi = microdata["agi"].to_numpy(dtype=float)

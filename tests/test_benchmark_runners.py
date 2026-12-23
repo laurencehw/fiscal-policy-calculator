@@ -1,138 +1,141 @@
 """
-Integration tests for the CBO/JCT benchmark runner.
+The calculator's own split of a tax change, beside four published tables.
 
-These tests exercise ``default_model_runner`` end-to-end against the
-distributional engine. They lock in the *current* model-vs-benchmark
-comparisons so future changes to the distributional engine that
-inadvertently degrade an accuracy number will fail loudly.
-
-The exact mean-absolute-share-error thresholds are set with a little
-headroom so day-to-day refactoring is not noisy, but tightening them
-is a deliberate decision: if a benchmark moves from "acceptable" to
-"good", the threshold should follow.
+The readings pinned here are the ones the site reports. They are records and not
+targets: nothing in the calculator is set to match a table. If one moves, then the
+household file, the tax calculator or the two laws being compared changed. Record
+the new figure and the reason in ``planning/lanes/REVIEW_distribution_sources.md``
+and ``docs/CHANGELOG.md``, and never change the calculator to get an old one back.
 """
 
 from __future__ import annotations
 
-from fiscal_model.validation.benchmark_runners import default_model_runner
+import pandas as pd
+import pytest
+
+from fiscal_model.distribution_laws import expired_rate_schedule, policy_to_microsim_law
+from fiscal_model.published_distributions import TREASURY_2025
+from fiscal_model.validation import benchmark_runners
+from fiscal_model.validation.benchmark_runners import (
+    BENCHMARK_POLICIES,
+    default_model_runner,
+    shares_by_count,
+)
 from fiscal_model.validation.cbo_distributions import (
-    CBO_ARP_2021,
-    CBO_TCJA_2018,
-    CBO_TCJA_EXTENSION_2026,
-    JCT_CORPORATE_28_2022,
-    JCT_SALT_REPEAL_2024,
-    JCT_TCJA_2019,
-    compare_distribution,
-    run_full_cbo_jct_validation,
+    DISTRIBUTIONAL_BENCHMARKS,
+    DistributionalBenchmark,
+    DistributionalBenchmarkRow,
+    run_distributional_benchmarks,
 )
 
 
-class TestEndToEndBenchmarks:
-    def test_cbo_tcja_2018_every_decile_matches(self):
-        result = default_model_runner(CBO_TCJA_2018)
-        assert result is not None
-        comparison = compare_distribution(result, CBO_TCJA_2018)
-        assert len(comparison.per_group) == len(CBO_TCJA_2018.rows), (
-            f"Label-normalisation dropped rows: {len(comparison.per_group)}/"
-            f"{len(CBO_TCJA_2018.rows)}"
+@pytest.fixture(scope="module")
+def comparisons():
+    found = run_distributional_benchmarks(default_model_runner)
+    return {comparison.benchmark.policy_id: comparison for comparison in found}
+
+
+class TestReadings:
+    @pytest.mark.parametrize(
+        ("policy_id", "average", "largest", "group", "in_another_group", "rating"),
+        [
+            ("jct_salt_cap_2019", 6.89, -23.4, "$1,000,000 and over", 24.1, "acceptable"),
+            ("jct_2017_rates_2019", 0.90, -4.6, "$1,000,000 and over", 5.0, "excellent"),
+            ("jct_2017_child_credit_2019", 1.67, 7.8, "$100,000 to $200,000", 9.2, "excellent"),
+            ("tpc_rescue_plan_2021", 3.30, -4.8, "Highest fifth", 8.2, "good"),
+        ],
+    )
+    def test_the_gap_to_each_published_table(
+        self, comparisons, policy_id, average, largest, group, in_another_group, rating
+    ):
+        comparison = comparisons[policy_id]
+        assert comparison.mean_absolute_share_error_pp == pytest.approx(average, abs=0.005)
+        assert comparison.largest_gap.group == group
+        assert comparison.largest_gap.gap_pp == pytest.approx(largest, abs=0.05)
+        assert comparison.share_to_move_pp == pytest.approx(in_another_group, abs=0.05)
+        assert comparison.overall_rating == rating
+
+    def test_the_salt_split_gives_too_little_to_the_highest_incomes(self, comparisons):
+        """The largest miss of the four, and the one the site states in words."""
+        highest = comparisons["jct_salt_cap_2019"].per_group[-1]
+        assert highest.published_share == pytest.approx(0.522, abs=5e-4)
+        assert highest.model_share == pytest.approx(0.288, abs=5e-4)
+
+    def test_every_table_is_compared(self, comparisons):
+        assert list(comparisons) == [b.policy_id for b in DISTRIBUTIONAL_BENCHMARKS]
+        assert set(BENCHMARK_POLICIES) == set(comparisons)
+
+
+class TestTheTwoLaws:
+    """Each comparison runs the two laws its table is about, and nothing else."""
+
+    @staticmethod
+    def _laws(policy_id: str):
+        return [policy_to_microsim_law(create()) for create in BENCHMARK_POLICIES[policy_id]]
+
+    def test_the_salt_table_starts_from_a_10000_dollar_cap(self):
+        """The calculator's own cap is $10,000, so the starting law is empty."""
+        (law,) = self._laws("jct_salt_cap_2019")
+        assert (law.baseline, law.reform) == ({}, {"salt_cap": None})
+
+    def test_the_rates_table_changes_the_rate_schedule_alone(self):
+        (law,) = self._laws("jct_2017_rates_2019")
+        assert law.baseline == {"ordinary_schedule": expired_rate_schedule()}
+        assert law.reform == {}
+
+    def test_the_child_credit_table_goes_from_1000_to_2000_dollars(self):
+        (law,) = self._laws("jct_2017_child_credit_2019")
+        assert (law.baseline["ctc_amount"], law.reform["ctc_amount"]) == (1_000, 2_000)
+
+    def test_the_rescue_plan_is_a_child_credit_an_earned_income_credit_and_a_payment(self):
+        laws = self._laws("tpc_rescue_plan_2021")
+        assert [law.baseline for law in laws] == [{}, {}, {}]
+        child, earned_income, payment = (law.reform for law in laws)
+        assert (child["ctc_amount"], child["ctc_amount_under_6"]) == (3_000, 3_600)
+        assert child["ctc_fully_refundable"] is True
+        assert earned_income["eitc_childless_max_credit"] == 1_500
+        assert payment["rebate_per_person"] == 1_400
+
+
+class TestSharesByCount:
+    """A small file, worked out by hand."""
+
+    @staticmethod
+    def _benchmark(*units: float) -> DistributionalBenchmark:
+        return DistributionalBenchmark(
+            policy_id="by_hand",
+            policy_name="By hand",
+            source=TREASURY_2025,
+            analysis_year=2025,
+            laws="one law, against another",
+            rows=tuple(
+                DistributionalBenchmarkRow(f"group {i}", count, 1 / len(units))
+                for i, count in enumerate(units)
+            ),
         )
-        # After the TCJA tier realignment to IRS decile floors (Apr 2026),
-        # this benchmark tightened from 6.65pp to 0.00pp (excellent) —
-        # the tier table now *is* CBO 2018's published decile breakdown.
-        assert comparison.mean_absolute_share_error_pp is not None
-        assert comparison.mean_absolute_share_error_pp < 0.5
-        assert comparison.overall_rating == "excellent"
 
-    def test_jct_tcja_2019_agi_class_matches(self):
-        result = default_model_runner(JCT_TCJA_2019)
-        assert result is not None
-        comparison = compare_distribution(result, JCT_TCJA_2019)
-        assert len(comparison.per_group) == len(JCT_TCJA_2019.rows)
-        # After the TCJA tier fix: ~4.8pp. Was ~4.0pp before; the small
-        # regression on JCT-AGI comes from the top-bucket split needed
-        # to get CBO-decile benchmarks right. Net improvement across
-        # the suite is positive.
-        assert comparison.mean_absolute_share_error_pp is not None
-        assert comparison.mean_absolute_share_error_pp < 7.0
-        assert comparison.overall_rating in {"good", "acceptable"}
+    @pytest.fixture
+    def three_records(self, monkeypatch):
+        # Incomes of 100, 50 and 10, standing for 1, 2 and 3 units, in no order.
+        frame = pd.DataFrame(
+            {"agi": [50.0, 10.0, 100.0], "weight": [2.0, 3.0, 1.0], "tax_change": [-3.0, -1.0, -9.0]}
+        )
+        monkeypatch.setattr(benchmark_runners, "tax_changes_by_record", lambda policy: frame)
+        monkeypatch.setitem(BENCHMARK_POLICIES, "by_hand", (object,))
 
-    def test_cbo_arp_2021_quintile_matches(self):
-        result = default_model_runner(CBO_ARP_2021)
-        assert result is not None
-        comparison = compare_distribution(result, CBO_ARP_2021)
-        # All five quintiles must match.
-        assert len(comparison.per_group) == len(CBO_ARP_2021.rows)
-        # After the ARP bundle + filing-status blend fix (Apr 2026),
-        # this benchmark tightened from 9.30pp to ~7.5pp (still
-        # acceptable, now closer to good). Remaining residual is
-        # CBO's Recovery Rebate children-in-household mix — a
-        # microsim-level gap, not a tier-table gap.
-        assert comparison.mean_absolute_share_error_pp is not None
-        assert comparison.mean_absolute_share_error_pp < 9.0
+    def test_groups_are_filled_from_the_highest_income_down(self, three_records):
+        # The highest two units: all of the first record and half of the second.
+        shares = default_model_runner(self._benchmark(99, 2, 2))
+        assert shares == pytest.approx((2 / 18, 4 / 18, 12 / 18))
 
-    def test_cbo_tcja_extension_2026_all_deciles_match(self):
-        """CBO 60007 TCJA extension benchmark (deciles); locks in current accuracy."""
-        result = default_model_runner(CBO_TCJA_EXTENSION_2026)
-        assert result is not None
-        comparison = compare_distribution(result, CBO_TCJA_EXTENSION_2026)
-        assert len(comparison.per_group) == len(CBO_TCJA_EXTENSION_2026.rows)
-        assert comparison.mean_absolute_share_error_pp is not None
-        # After the IRS-decile-aligned tier fix: ~0.74pp (was 4.22pp, was
-        # 7.09pp before the overlap-sum work). Excellent rating.
-        assert comparison.mean_absolute_share_error_pp < 2.0
-        assert comparison.overall_rating == "excellent"
+    def test_only_the_lowest_group_is_short_when_the_file_has_fewer_units(self, three_records):
+        """Published tables count people who do not file; the household file cannot."""
+        benchmark = self._benchmark(99, 2, 2)
+        few, many = (shares_by_count(benchmark, [size, 2, 2]) for size in (1, 1_000))
+        assert few == many
 
-    def test_jct_salt_repeal_2024_default_is_microsim_and_acceptable(self):
-        """The default engine now models SALT at the return level (real itemized
-        deductions + the cap). That is a *genuine* computation, not the tuned
-        synthetic table, so it lands at "acceptable" (~6pp) rather than the
-        calibrated 0.0 — the honest number for what actually ships."""
-        result = default_model_runner(JCT_SALT_REPEAL_2024)
-        assert result is not None
-        comparison = compare_distribution(result, JCT_SALT_REPEAL_2024)
-        assert len(comparison.per_group) >= 4
-        assert comparison.mean_absolute_share_error_pp is not None
-        assert comparison.mean_absolute_share_error_pp < 8.0
-
-    def test_jct_salt_repeal_2024_synthetic_reference_still_calibrated(self):
-        """The synthetic bracket table remains calibrated to JCX-4-24 (the
-        calibrated-reference path), so forcing it still matches near-exactly."""
-        result = default_model_runner(JCT_SALT_REPEAL_2024, prefer_microsim=False)
-        assert result is not None
-        comparison = compare_distribution(result, JCT_SALT_REPEAL_2024)
-        assert comparison.mean_absolute_share_error_pp < 0.5
-        assert comparison.overall_rating == "excellent"
-
-    def test_jct_corporate_28_2022_rated_good(self):
-        """
-        Corporate benchmark: after the distribution_effects.calculate_corporate_effect
-        fix (SOI Table 1.4-calibrated capital/labor tier lookup), this benchmark
-        moved from 15.25pp (needs_improvement) to ~2.5pp (good).
-        """
-        result = default_model_runner(JCT_CORPORATE_28_2022)
-        assert result is not None
-        comparison = compare_distribution(result, JCT_CORPORATE_28_2022)
-        assert len(comparison.per_group) > 0
-        assert comparison.mean_absolute_share_error_pp is not None
-        # Lock in the current accuracy with headroom so a regression
-        # in the capital/labor tier tables fails this test.
-        assert comparison.mean_absolute_share_error_pp < 5.0
-        assert comparison.overall_rating in {"good", "acceptable"}
-
-    def test_full_runner_executes_every_benchmark(self):
-        comparisons = run_full_cbo_jct_validation(default_model_runner)
-        # 7 mapped benchmarks: three TCJA (2018 deciles + 2019 JCT +
-        # 2026 deciles), ARP 2021 quintiles, Corporate 28% 2022 JCT
-        # brackets, SALT cap repeal 2024 JCT brackets, and P.L. 119-21
-        # 2026-2034 deciles (CBO 61367, added in Phase D).
-        assert len(comparisons) == 7
-        for c in comparisons:
-            # No crashes, each comparison is well-formed.
-            assert c.benchmark is not None
-            assert c.overall_rating in {
-                "excellent",
-                "good",
-                "acceptable",
-                "needs_improvement",
-                "no_overlap",
-            }
+    def test_several_proposals_are_added_up_return_by_return(self, three_records, monkeypatch):
+        monkeypatch.setitem(BENCHMARK_POLICIES, "by_hand", (object, object))
+        assert default_model_runner(self._benchmark(99, 2, 2)) == pytest.approx(
+            (2 / 18, 4 / 18, 12 / 18)
+        )

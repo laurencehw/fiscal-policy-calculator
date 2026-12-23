@@ -4,7 +4,6 @@ Tests for validation and comparison modules.
 Covers:
 - fiscal_model/validation/compare.py (comparison functions)
 - fiscal_model/data/validation.py (data validators)
-- fiscal_model/validation/distributional_validation.py (distributional benchmarks)
 - fiscal_model/constants.py (constants access)
 
 Tests ensure validation functions work correctly with various policy inputs.
@@ -41,11 +40,6 @@ from fiscal_model.validation.compare import (
 from fiscal_model.validation.compare import (
     _rate_accuracy,
     create_policy_from_score,
-)
-from fiscal_model.validation.distributional_validation import (
-    CORPORATE_INCIDENCE,
-    TPC_TCJA_2018,
-    DistributionalBenchmark,
 )
 
 # =============================================================================
@@ -346,65 +340,3 @@ class TestValidationCompare:
         result = create_policy_from_score(score)
         # Should return either a TaxPolicy or None
         assert result is None or isinstance(result, TaxPolicy)
-
-
-# =============================================================================
-# DISTRIBUTIONAL VALIDATION TESTS
-# =============================================================================
-
-
-class TestDistributionalValidation:
-    """Tests for fiscal_model/validation/distributional_validation.py."""
-
-    def test_distributional_benchmark_creation(self):
-        """Verify DistributionalBenchmark can be created."""
-        benchmark = DistributionalBenchmark(
-            name="Test Benchmark",
-            source="Test Source",
-            year=2020,
-            quintile_data={
-                "Lowest": (-100, 0.05),
-                "Middle": (-500, 0.15),
-            }
-        )
-        assert benchmark.name == "Test Benchmark"
-        assert benchmark.year == 2020
-
-    def test_tpc_tcja_2018_benchmark_exists(self):
-        """Verify TPC_TCJA_2018 benchmark has correct structure."""
-        assert isinstance(TPC_TCJA_2018, DistributionalBenchmark)
-        assert TPC_TCJA_2018.year == 2018
-        assert len(TPC_TCJA_2018.quintile_data) == 5
-        # Should have all quintiles
-        assert "Lowest Quintile" in TPC_TCJA_2018.quintile_data
-        assert "Top Quintile" in TPC_TCJA_2018.quintile_data
-
-    def test_tpc_tcja_2018_benchmark_values(self):
-        """Verify TCJA benchmark values are reasonable."""
-        # All changes should be negative (tax cuts)
-        for quintile, (avg_change, share) in TPC_TCJA_2018.quintile_data.items():
-            assert avg_change < 0, f"{quintile} should be negative"
-            assert 0 <= share <= 1, f"{quintile} share should be between 0 and 1"
-
-    def test_tpc_tcja_2018_shares_sum(self):
-        """Verify TCJA benchmark shares sum to approximately 1."""
-        total_share = sum(
-            share for _, share in TPC_TCJA_2018.quintile_data.values()
-        )
-        # Should sum to 1.0 (within floating point precision)
-        assert 0.99 <= total_share <= 1.01
-
-    def test_corporate_incidence_has_structure(self):
-        """Verify CORPORATE_INCIDENCE has expected structure."""
-        assert isinstance(CORPORATE_INCIDENCE, dict)
-        assert "capital_share" in CORPORATE_INCIDENCE
-        assert "labor_share" in CORPORATE_INCIDENCE
-        assert CORPORATE_INCIDENCE["capital_share"] > CORPORATE_INCIDENCE["labor_share"]
-
-    def test_corporate_incidence_shares_sum_to_one(self):
-        """Verify corporate incidence shares sum to expected value."""
-        capital = CORPORATE_INCIDENCE["capital_share"]
-        labor = CORPORATE_INCIDENCE["labor_share"]
-        # Should sum to at least 75% (some might be consumer)
-        assert (capital + labor) >= 0.75
-        assert (capital + labor) <= 1.01  # Allow floating point error

@@ -669,39 +669,41 @@ class HealthCheckResponse(BaseModel):
     issues: list[StatusIssueModel] = Field(default_factory=list)
 
 
+class BenchmarkGroup(BaseModel):
+    """One income group's share of a tax change, published and calculated."""
+
+    group: str
+    published_share: float
+    model_share: float
+
+
 class BenchmarkResult(BaseModel):
-    """One CBO/JCT distributional benchmark comparison."""
+    """The "Who pays" calculation beside one published distribution table."""
 
     policy_id: str
     policy_name: str
     source: str
     source_document: str
+    source_url: str
     analysis_year: int
-    rating: str  # excellent | good | acceptable | needs_improvement | no_overlap
-    mean_absolute_share_error_pp: float | None
-    matched_rows: int
-    benchmark_rows: int
-    #: The universe the source ranks — "household" (CBO's tables) or
-    #: "tax_unit" (JCT's) — and therefore the one the runner *requests*. It is
-    #: a statement about the document, not about this run.
+    rating: str  # excellent | good | acceptable | needs_improvement
+    #: The average gap between the two splits, over the table's groups.
+    mean_absolute_share_error_pp: float
+    #: The group furthest from the published table, and its gap. A plus means
+    #: the calculation gives the group too much of the change.
+    largest_gap_group: str
+    largest_gap_pp: float
+    #: How much of the whole change is in a different group. Unlike the average,
+    #: it does not fall when a table is cut into more groups.
+    share_to_move_pp: float
+    #: What the source ranks and counts. The calculation ranks the same.
     ranking_universe: str = "tax_unit"
-    #: The universe the model was actually scored on, read off
-    #: ``DistributionalAnalysis.unit``. It differs from ``ranking_universe``
-    #: when a household request cannot reach the return-level microsim: every
-    #: TCJA-extension and corporate policy takes the synthetic bracket path,
-    #: which aggregates IRS return counts and has no household layer, so the
-    #: request degrades to tax units. null when the model reported no
-    #: universe. Two benchmarks with the same error mean different things if
-    #: they were scored on different populations, so this is the field to read
-    #: beside the number.
-    scored_universe: str | None = None
-    #: True when ``scored_universe`` differs from ``ranking_universe`` — the
-    #: comparison is against a population the source does not use.
-    universe_fell_back: bool = False
+    #: Every group of the table, lowest incomes first.
+    groups: list[BenchmarkGroup] = Field(default_factory=list)
 
 
 class BenchmarksResponse(BaseModel):
-    """Response listing current model accuracy against every benchmark."""
+    """The "Who pays" calculation beside every published table it is tested on."""
 
     benchmarks: list[BenchmarkResult]
     count: int
@@ -1151,8 +1153,8 @@ def _benchmark_issue_payloads(
                 "policy_id": benchmark.policy_id,
                 "rating": benchmark.rating,
                 "mean_absolute_share_error_pp": benchmark.mean_absolute_share_error_pp,
-                "matched_rows": benchmark.matched_rows,
-                "benchmark_rows": benchmark.benchmark_rows,
+                "largest_gap_group": benchmark.largest_gap_group,
+                "largest_gap_pp": benchmark.largest_gap_pp,
             },
         }
         for benchmark in benchmark_results
@@ -1342,39 +1344,16 @@ def readiness():
 
 
 def _compute_benchmark_results() -> tuple[list["BenchmarkResult"], str]:
-    """Run every distributional benchmark: the rows and the worst rating."""
+    """Compare the calculation with every published table: the rows and the worst rating."""
     from fiscal_model.validation.benchmark_runners import default_model_runner
-    from fiscal_model.validation.cbo_distributions import (
-        CBO_JCT_BENCHMARKS,
-        compare_distribution,
-    )
+    from fiscal_model.validation.cbo_distributions import run_distributional_benchmarks
 
-    results: list[BenchmarkResult] = []
-    worst = "ok"
-    for benchmark in CBO_JCT_BENCHMARKS:
-        model_result = default_model_runner(benchmark)
-        if model_result is None:
-            continue
-        comparison = compare_distribution(model_result, benchmark)
-        if comparison.overall_rating == "needs_improvement":
-            worst = "degraded"
-        results.append(
-            BenchmarkResult(
-                policy_id=benchmark.policy_id,
-                policy_name=benchmark.policy_name,
-                source=benchmark.source.value,
-                source_document=benchmark.source_document,
-                analysis_year=benchmark.analysis_year,
-                rating=comparison.overall_rating,
-                mean_absolute_share_error_pp=comparison.mean_absolute_share_error_pp,
-                matched_rows=len(comparison.per_group),
-                benchmark_rows=len(benchmark.rows),
-                ranking_universe=benchmark.ranking_universe,
-                scored_universe=comparison.scored_universe,
-                universe_fell_back=comparison.universe_fell_back,
-            )
-        )
-    return results, worst
+    results = [
+        BenchmarkResult(**comparison.summary())
+        for comparison in run_distributional_benchmarks(default_model_runner)
+    ]
+    failing = any(result.rating == "needs_improvement" for result in results)
+    return results, "degraded" if failing else "ok"
 
 
 def _cached_benchmark_results() -> tuple[list["BenchmarkResult"], str]:
@@ -1384,15 +1363,16 @@ def _cached_benchmark_results() -> tuple[list["BenchmarkResult"], str]:
 @app.get("/benchmarks", response_model=BenchmarksResponse)
 def list_benchmarks():
     """
-    List current model accuracy against every CBO/JCT distributional benchmark.
+    Compare the "Who pays" calculation with published distribution tables.
 
-    Each benchmark reports the mean-absolute-share error between the
-    DistributionalEngine's output and the published official tables.
-    ``overall_rating`` degrades when any benchmark is flagged
-    ``needs_improvement`` (≥10pp mean error).
+    Each row runs the two laws a published table compares over the household
+    file and reports the average gap between the two splits, the group furthest
+    from the published one, and how much of the change is in a different group.
+    ``overall_rating`` is ``degraded`` when any average gap is 10 share points
+    or more.
 
-    See ``docs/VALIDATION_NOTES.md`` for root-cause analysis of current
-    outliers.
+    Extending the 2017 tax law and changing the corporate rate show a published
+    table as it stands, so nothing of the calculator's is left in them to test.
     """
     results, worst = _cached_benchmark_results()
 

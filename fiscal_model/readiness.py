@@ -686,9 +686,9 @@ def build_readiness_report(
 
     if distribution_comparisons is None:
         from fiscal_model.validation.benchmark_runners import default_model_runner
-        from fiscal_model.validation.cbo_distributions import run_full_cbo_jct_validation
+        from fiscal_model.validation.cbo_distributions import run_distributional_benchmarks
 
-        distribution_comparisons = run_full_cbo_jct_validation(default_model_runner)
+        distribution_comparisons = run_distributional_benchmarks(default_model_runner)
 
     if scorecard is None:
         from fiscal_model.validation.scorecard import cached_default_scorecard

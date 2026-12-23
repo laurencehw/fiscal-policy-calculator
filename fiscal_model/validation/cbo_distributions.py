@@ -21,7 +21,8 @@ until December 2026. See ``planning/lanes/REVIEW_distribution_sources.md``.
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
+from typing import Any
 
 from fiscal_model.published_distributions import (
     JCT_LAW_PARTS_2019,
@@ -249,6 +250,25 @@ class BenchmarkComparison:
         if gap < 10.0:
             return "acceptable"
         return "needs_improvement"
+
+    def summary(self) -> dict[str, Any]:
+        """The comparison as the API, the dashboard and the evidence report give it."""
+        source, largest = self.benchmark.source, self.largest_gap
+        return {
+            "policy_id": self.benchmark.policy_id,
+            "policy_name": self.benchmark.policy_name,
+            "source": source.publisher,
+            "source_document": f"{source.title}, {source.table}",
+            "source_url": source.url,
+            "analysis_year": self.benchmark.analysis_year,
+            "ranking_universe": self.benchmark.ranking_universe,
+            "rating": self.overall_rating,
+            "mean_absolute_share_error_pp": self.mean_absolute_share_error_pp,
+            "largest_gap_group": largest.group,
+            "largest_gap_pp": largest.gap_pp,
+            "share_to_move_pp": self.share_to_move_pp,
+            "groups": [asdict(row) for row in self.per_group],
+        }
 
 
 def compare_distribution(

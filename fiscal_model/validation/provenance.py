@@ -82,14 +82,6 @@ TRANSCRIBED_LEVELS: frozenset[str] = frozenset({LINE_ITEM, LINE_ITEM_DIFFERS})
 #: document, never by deciding a model estimate is good enough.
 NON_PUBLISHED_BENCHMARK_IDS: frozenset[str] = frozenset()
 
-#: The other two §5.2 entries live in ``distributional_validation.py`` and are
-#: keyed by benchmark *name*, not policy id. Listed here so the plan's "six
-#: non-published benchmarks" is auditable from one place.
-NON_PUBLISHED_DISTRIBUTIONAL_BENCHMARKS: tuple[str, ...] = (
-    "Corporate Rate Increase 21%->28%",  # TPC_CORPORATE_RATE_INCREASE
-    "Capital Gains Rate Increase",  # TPC_CAPITAL_GAINS_INCREASE
-)
-
 # Source strings that say, in the record's own words, that the target is not a
 # published score.
 _MODEL_ESTIMATE_SOURCE = re.compile(
@@ -167,7 +159,6 @@ __all__ = [
     "LINE_ITEM_DIFFERS",
     "MODEL_ESTIMATE",
     "NON_PUBLISHED_BENCHMARK_IDS",
-    "NON_PUBLISHED_DISTRIBUTIONAL_BENCHMARKS",
     "PROVENANCE_LEVELS",
     "SECONDHAND",
     "TRANSCRIBED_LEVELS",

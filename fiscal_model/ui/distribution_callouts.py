@@ -28,7 +28,7 @@ class GroupSummary:
 
     name: str
     avg_tax_change: float          # signed dollars per filer
-    pct_of_income: float           # signed % of pre-tax income
+    pct_of_income: float | None    # signed % of income; None if the table omits it
     share_of_total: float          # signed share of total $ change (-1..1)
 
 
@@ -44,11 +44,13 @@ class WinnersLosersSummary:
 
     @property
     def headline_direction(self) -> str:
-        """One of ``progressive``, ``regressive``, ``mixed`` or ``flat``."""
+        """``progressive``, ``regressive``, ``mixed``, ``flat`` or ``unknown``."""
         top = self.top_group
         bot = self.bottom_group
         if top is None or bot is None:
             return "flat"
+        if top.pct_of_income is None or bot.pct_of_income is None:
+            return "unknown"
         # Progressive = top pays more (or saves less) than bottom in % terms.
         # We compare share of total burden change in pct_of_income to keep
         # the comparison scale-invariant.
@@ -62,10 +64,11 @@ class WinnersLosersSummary:
 
 
 def _result_to_group(result: Any) -> GroupSummary:
+    pct = result.tax_change_pct_income
     return GroupSummary(
         name=result.income_group.name,
         avg_tax_change=float(result.tax_change_avg),
-        pct_of_income=float(result.tax_change_pct_income),
+        pct_of_income=None if pct is None else float(pct),
         share_of_total=float(result.share_of_total_change),
     )
 
@@ -120,6 +123,13 @@ def _format_signed_pct(value: float) -> str:
     return f"{sign}{abs(value):.2f}%"
 
 
+def _of_income(group: GroupSummary, suffix: str = "") -> str:
+    """`` (−1.20% of income)``, or nothing where the table does not say."""
+    if group.pct_of_income is None:
+        return ""
+    return f" ({_format_signed_pct(group.pct_of_income)}{suffix})"
+
+
 def headline_sentence(summary: WinnersLosersSummary) -> str:
     """Generate a one-line top-vs-bottom comparison.
 
@@ -135,8 +145,8 @@ def headline_sentence(summary: WinnersLosersSummary) -> str:
         verb = "tax cut of" if group.avg_tax_change < 0 else "tax increase of"
         return (
             f"the {group.name.lower()} sees an average {verb} "
-            f"{_format_signed_dollars(group.avg_tax_change)} "
-            f"({_format_signed_pct(group.pct_of_income)} of income)"
+            f"{_format_signed_dollars(group.avg_tax_change)}"
+            f"{_of_income(group, ' of income')}"
         )
 
     return f"{_phrase(top).capitalize()}; {_phrase(bot)}."
@@ -153,14 +163,16 @@ def direction_caption(summary: WinnersLosersSummary) -> str:
     direction = summary.headline_direction
     top = summary.top_group
 
+    if direction == "unknown":
+        return "This table does not give the change as a share of income."
     if direction == "progressive":
-        if top is not None and top.pct_of_income > 0:
+        if top is not None and top.pct_of_income is not None and top.pct_of_income > 0:
             detail = "higher-income groups bear a larger share of the tax increase"
         else:
             detail = "lower-income groups receive the larger benefit"
         return f"📈 **Net effect: progressive** — {detail} (in % of income terms)."
     if direction == "regressive":
-        if top is not None and top.pct_of_income < 0:
+        if top is not None and top.pct_of_income is not None and top.pct_of_income < 0:
             detail = "higher-income groups receive the larger benefit"
         else:
             detail = "lower-income groups bear a larger share of the tax increase"
@@ -198,8 +210,7 @@ def render_winners_losers_callout(st_module: Any, analysis: Any) -> None:
                 st_module.markdown(
                     escape_markdown_dollars(
                         f"**{group.name}** — avg "
-                        f"{_format_signed_dollars(group.avg_tax_change)} "
-                        f"({_format_signed_pct(group.pct_of_income)})"
+                        f"{_format_signed_dollars(group.avg_tax_change)}{_of_income(group)}"
                     )
                 )
         else:
@@ -218,8 +229,7 @@ def render_winners_losers_callout(st_module: Any, analysis: Any) -> None:
                 st_module.markdown(
                     escape_markdown_dollars(
                         f"**{group.name}** — avg "
-                        f"{_format_signed_dollars(group.avg_tax_change)} "
-                        f"({_format_signed_pct(group.pct_of_income)})"
+                        f"{_format_signed_dollars(group.avg_tax_change)}{_of_income(group)}"
                     )
                 )
         else:

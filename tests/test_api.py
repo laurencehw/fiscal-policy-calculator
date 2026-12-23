@@ -135,66 +135,54 @@ def test_benchmarks_endpoint_lists_distributional_accuracy():
     assert response.status_code == 200
     payload = response.json()
     assert payload["count"] == len(payload["benchmarks"])
-    assert isinstance(payload["issues"], list)
-    # At least the four mapped benchmarks should run.
-    assert payload["count"] >= 4
+    assert payload["issues"] == []
+    assert [entry["policy_id"] for entry in payload["benchmarks"]] == [
+        "jct_salt_cap_2019",
+        "jct_2017_rates_2019",
+        "jct_2017_child_credit_2019",
+        "tpc_rescue_plan_2021",
+    ]
 
     for entry in payload["benchmarks"]:
-        assert entry["rating"] in {
-            "excellent",
-            "good",
-            "acceptable",
-            "needs_improvement",
-            "no_overlap",
-        }
-        assert entry["matched_rows"] <= entry["benchmark_rows"]
-        assert "source_document" in entry
-        assert entry["analysis_year"] > 2000
-        # The universe the source ranks and the one the model was actually
-        # scored on are separate fields: a household-registered benchmark
-        # whose policy has no microsim path is scored on tax units.
-        assert entry["ranking_universe"] in {"household", "tax_unit"}
-        assert entry["scored_universe"] in {"household", "tax_unit"}
-        assert entry["universe_fell_back"] == (
-            entry["scored_universe"] != entry["ranking_universe"]
+        assert entry["rating"] in {"excellent", "good", "acceptable", "needs_improvement"}
+        assert entry["source_document"]
+        assert entry["source_url"].startswith("https://")
+        assert entry["analysis_year"] in {2019, 2021}
+        assert entry["ranking_universe"] == "tax_unit"
+        # The reader can redo the averages from the groups.
+        gaps = [
+            (group["model_share"] - group["published_share"]) * 100 for group in entry["groups"]
+        ]
+        assert sum(gaps) == pytest.approx(0.0, abs=1e-6)
+        assert entry["mean_absolute_share_error_pp"] == pytest.approx(
+            sum(abs(gap) for gap in gaps) / len(gaps)
         )
+        assert entry["largest_gap_pp"] == pytest.approx(max(gaps, key=abs))
+        assert entry["share_to_move_pp"] == pytest.approx(sum(abs(gap) for gap in gaps) / 2)
 
-    by_id = {entry["policy_id"]: entry for entry in payload["benchmarks"]}
-    # Pinned: registered on CBO's households, scored on tax units, because
-    # every TCJA-extension policy takes the synthetic bracket path.
-    for policy_id in ("cbo_tcja_2018", "cbo_tcja_extension_2026", "cbo_pl119_21_2026"):
-        assert by_id[policy_id]["ranking_universe"] == "household"
-        assert by_id[policy_id]["scored_universe"] == "tax_unit"
-        assert by_id[policy_id]["universe_fell_back"] is True
-    # The one household registration the model honours, via the microsim.
-    assert by_id["cbo_arp_2021"]["scored_universe"] == "household"
-    assert by_id["cbo_arp_2021"]["universe_fell_back"] is False
+
+def _benchmark_result(policy_id: str, *, rating: str, average: float):
+    return api_module.BenchmarkResult(
+        policy_id=policy_id,
+        policy_name=policy_id,
+        source="Joint Committee on Taxation",
+        source_document="doc",
+        source_url="https://www.jct.gov/",
+        analysis_year=2026,
+        ranking_universe="tax_unit",
+        rating=rating,
+        mean_absolute_share_error_pp=average,
+        largest_gap_group="$1,000,000 and over",
+        largest_gap_pp=-2 * average,
+        share_to_move_pp=2 * average,
+        groups=[],
+    )
 
 
 def test_benchmark_issues_flatten_needs_improvement():
     issues = api_module._benchmark_issues([
-        api_module.BenchmarkResult(
-            policy_id="ok_policy",
-            policy_name="OK policy",
-            source="CBO",
-            source_document="doc",
-            analysis_year=2026,
-            rating="excellent",
-            mean_absolute_share_error_pp=1.0,
-            matched_rows=2,
-            benchmark_rows=2,
-        ),
-        api_module.BenchmarkResult(
-            policy_id="bad_policy",
-            policy_name="Bad policy",
-            source="CBO",
-            source_document="doc",
-            analysis_year=2026,
-            rating="needs_improvement",
-            mean_absolute_share_error_pp=12.0,
-            matched_rows=2,
-            benchmark_rows=4,
-        ),
+        _benchmark_result("ok_policy", rating="excellent", average=1.0),
+        _benchmark_result("bad_policy", rating="needs_improvement", average=12.0),
     ])
 
     assert len(issues) == 1
@@ -202,6 +190,8 @@ def test_benchmark_issues_flatten_needs_improvement():
     assert issues[0].severity == "fail"
     assert issues[0].name == "bad_policy"
     assert issues[0].details["mean_absolute_share_error_pp"] == 12.0
+    assert issues[0].details["largest_gap_group"] == "$1,000,000 and over"
+    assert issues[0].details["largest_gap_pp"] == -24.0
 
 
 def test_root_endpoint_advertises_benchmarks():
@@ -300,28 +290,8 @@ def test_summary_health_issues_flatten_non_ok_components():
 
 def test_summary_benchmark_issues_flatten_needs_improvement():
     issues = api_module._summary_benchmark_issues([
-        api_module.BenchmarkResult(
-            policy_id="ok_policy",
-            policy_name="OK policy",
-            source="CBO",
-            source_document="doc",
-            analysis_year=2026,
-            rating="excellent",
-            mean_absolute_share_error_pp=1.0,
-            matched_rows=2,
-            benchmark_rows=2,
-        ),
-        api_module.BenchmarkResult(
-            policy_id="bad_policy",
-            policy_name="Bad policy",
-            source="CBO",
-            source_document="doc",
-            analysis_year=2026,
-            rating="needs_improvement",
-            mean_absolute_share_error_pp=12.0,
-            matched_rows=2,
-            benchmark_rows=4,
-        ),
+        _benchmark_result("ok_policy", rating="excellent", average=1.0),
+        _benchmark_result("bad_policy", rating="needs_improvement", average=12.0),
     ])
 
     assert len(issues) == 1
@@ -329,6 +299,8 @@ def test_summary_benchmark_issues_flatten_needs_improvement():
     assert issues[0].severity == "fail"
     assert issues[0].name == "bad_policy"
     assert issues[0].details["mean_absolute_share_error_pp"] == 12.0
+    assert issues[0].details["largest_gap_group"] == "$1,000,000 and over"
+    assert issues[0].details["largest_gap_pp"] == -24.0
 
 
 def test_score_endpoint_success(monkeypatch):

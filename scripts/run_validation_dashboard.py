@@ -44,7 +44,8 @@ from fiscal_model.microsim.soi_calibration import (  # noqa: E402
 from fiscal_model.microsim.top_tail import augment_top_tail  # noqa: E402
 from fiscal_model.validation.benchmark_runners import default_model_runner  # noqa: E402
 from fiscal_model.validation.cbo_distributions import (  # noqa: E402
-    run_full_cbo_jct_validation,
+    WITHDRAWN_BENCHMARKS,
+    run_distributional_benchmarks,
 )
 from fiscal_model.validation.loo import LOOSuite, run_leave_one_out  # noqa: E402
 
@@ -375,52 +376,32 @@ def health_gate_issues(health: dict[str, Any]) -> list[dict[str, Any]]:
 
 def print_benchmarks() -> bool:
     """Return True if no benchmark is rated needs_improvement."""
-    print_banner("CBO/JCT distributional benchmarks")
+    print_banner('"Who pays" calculation against published tables')
     try:
-        comparisons = run_full_cbo_jct_validation(default_model_runner)
+        comparisons = run_distributional_benchmarks(default_model_runner)
     except Exception as exc:
         print(f"  [ERROR] Benchmark runner crashed: {exc}")
         return False
-    if not comparisons:
-        print("  (no benchmarks ran — no mapped policies)")
-        return True
 
-    all_ok = True
+    print("  Gaps are in points of the whole tax change. A plus gives a group too much.")
+    print(f"    {'Rating':<17} {'Average':>7} {'Largest':>7}  Table and the group with the largest gap")
+    print(f"    {'-' * 17} {'-' * 7} {'-' * 7}  {'-' * 50}")
+    for comparison in comparisons:
+        largest = comparison.largest_gap
+        print(
+            f"    {comparison.overall_rating:<17} "
+            f"{comparison.mean_absolute_share_error_pp:>7.2f} {largest.gap_pp:>+7.1f}  "
+            f"{comparison.benchmark.policy_name}: {largest.group}"
+        )
+    print()
     print(
-        f"    {'Source':<9} {'Universe (scored)':<21} {'Rating':<17} "
-        f"{'Err (pp)':>9}  Benchmark"
+        f"  Withdrawn: {len(WITHDRAWN_BENCHMARKS)} earlier tables whose cited documents do not "
+        "hold them, or that"
     )
-    print(f"    {'-' * 9} {'-' * 21} {'-' * 17} {'-' * 9}  {'-' * 40}")
-    fell_back = []
-    for c in comparisons:
-        source = c.benchmark.source.value.split()[0]
-        # Two rows with the same error mean different things if they were
-        # scored on different populations, so the universe travels with it —
-        # and it is the universe actually *ranked*, not the one the source
-        # ranks. "registered->scored" marks a request that could not be met.
-        universe = c.universe_label
-        rating = c.overall_rating
-        err = c.mean_absolute_share_error_pp
-        err_str = f"{err:.2f}" if err is not None else "—"
-        name = c.benchmark.policy_name[:50]
-        print(f"    {source:<9} {universe:<21} {rating:<17} {err_str:>9}  {name}")
-        if c.universe_fell_back:
-            fell_back.append(c)
-        if rating == "needs_improvement":
-            all_ok = False
-    if fell_back:
-        print()
-        print(
-            f"    {len(fell_back)} benchmark(s) scored on a universe their "
-            "source does not rank ('registered->scored' above): the policy"
-        )
-        print(
-            "    takes the synthetic bracket path, which aggregates IRS return "
-            "counts and has no household layer."
-        )
-        for c in fell_back:
-            print(f"      - {c.benchmark.policy_id} ({c.universe_label})")
-    return all_ok
+    print("  tested a split that is no longer the calculator's. Their gaps are not comparable.")
+    for withdrawn in WITHDRAWN_BENCHMARKS:
+        print(f"    - {withdrawn.policy_id} cited {withdrawn.cited}: {withdrawn.document}")
+    return all(c.overall_rating != "needs_improvement" for c in comparisons)
 
 
 # --- Phase A: out-of-sample tier + pre-registration ------------------------
@@ -983,23 +964,9 @@ def main() -> int:
     if args.json:
         report = calibration.get("report")
         try:
-            comparisons = run_full_cbo_jct_validation(default_model_runner)
             benchmarks_json = [
-                {
-                    "policy_id": c.benchmark.policy_id,
-                    "source": c.benchmark.source.value,
-                    "rating": c.overall_rating,
-                    "mean_absolute_share_error_pp": c.mean_absolute_share_error_pp,
-                    "matched_rows": len(c.per_group),
-                    "benchmark_rows": len(c.benchmark.rows),
-                    # The universe the source ranks (requested) vs the one the
-                    # model actually ranked; they differ when a household
-                    # request falls back to the synthetic bracket path.
-                    "ranking_universe": c.benchmark.ranking_universe,
-                    "scored_universe": c.scored_universe,
-                    "universe_fell_back": c.universe_fell_back,
-                }
-                for c in comparisons
+                comparison.summary()
+                for comparison in run_distributional_benchmarks(default_model_runner)
             ]
         except Exception as exc:  # pragma: no cover - best-effort diagnostic
             benchmarks_json = [{"error": str(exc)}]
