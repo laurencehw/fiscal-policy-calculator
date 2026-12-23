@@ -93,7 +93,22 @@
     "irs-enforcement-ira": [
       "enforcement"
     ],
+    "medicaid-matching-floor": [
+      "medicaid"
+    ],
+    "medicaid-per-enrollee-caps": [
+      "medicaid"
+    ],
+    "medicare-340b-drugs": [
+      "medicare"
+    ],
     "medicare-advantage-benchmarks": [
+      "medicare"
+    ],
+    "medicare-graduate-education": [
+      "medicare"
+    ],
+    "medicare-hospital-outpatient": [
       "medicare"
     ],
     "medicare-part-b-premiums": [
@@ -130,7 +145,13 @@
     "senior-deduction-permanent": [
       "pl119_21_deductions"
     ],
+    "social-security-high-earner-benefits": [
+      "social_security_benefits"
+    ],
     "social-security-retirement-age": [
+      "social_security_benefits"
+    ],
+    "social-security-uniform-benefit": [
       "social_security_benefits"
     ],
     "ss-cap-90pct": [
@@ -225,6 +246,7 @@
     "pl119_21_deductions": "the temporary deductions",
     "carbon_tax": "the carbon tax",
     "medicare": "Medicare",
+    "medicaid": "Medicaid",
     "social_security_benefits": "Social Security benefits",
     "veterans": "veterans' benefits",
     "defense": "the defense budget",
