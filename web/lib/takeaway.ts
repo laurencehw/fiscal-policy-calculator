@@ -85,17 +85,24 @@ export function whoClause(table: DistGrouping | undefined): string {
   );
 }
 
-/** "The calculator estimates a $968.8B reduction in federal deficits over FY2026-2035." */
-export function leadClause(c: Pick<ScoreResult, "ten_year_deficit_impact" | "budget_window">): string {
+/**
+ * "The calculator estimates a $968.8B reduction in federal deficits over FY2026-2035."
+ * A tariff score ends with what it is measured against, since that is not the CBO baseline.
+ */
+export function leadClause(
+  c: Pick<ScoreResult, "ten_year_deficit_impact" | "budget_window">,
+  scoredAgainst: string | null = null,
+): string {
   const total = c.ten_year_deficit_impact;
   const window = c.budget_window.trim().replace(/[\u2013\u2014]/g, "-");
+  const against = scoredAgainst ? `, measured against ${scoredAgainst}` : "";
   if (!Number.isFinite(total) || Math.abs(total) < 0.05) {
-    return `The calculator estimates that it leaves federal deficits about where they are over ${window}.`;
+    return `The calculator estimates that it leaves federal deficits about where they are over ${window}${against}.`;
   }
   const size = money(total).replace(/^[+-]/, "");
   return total < 0
-    ? `The calculator estimates a ${size} reduction in federal deficits over ${window}.`
-    : `The calculator estimates that it adds ${size} to federal deficits over ${window}.`;
+    ? `The calculator estimates a ${size} reduction in federal deficits over ${window}${against}.`
+    : `The calculator estimates that it adds ${size} to federal deficits over ${window}${against}.`;
 }
 
 function norm(window: string): string {
@@ -195,6 +202,6 @@ export function takeaway({
   // The ten-year figure first, in the words and precision the copyable sentence uses;
   // the incidence illustration second, on its own denominator; the check last.
   const who = whoClause(table);
-  const parts = [leadClause(c), who, checkClause(c.credibility, isPublished, { point: c.ten_year_deficit_impact, window: c.budget_window })];
+  const parts = [leadClause(c, status?.scored_against), who, checkClause(c.credibility, isPublished, { point: c.ten_year_deficit_impact, window: c.budget_window })];
   return parts.filter(Boolean).join(" ");
 }

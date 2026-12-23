@@ -33,6 +33,7 @@ function lawStatusOf(row: SnapshotBuildRow, asOf: string): LawStatus | null {
     label: "",
     note: "",
     pre_2025_law: Boolean(row.pre_2025_law),
+    scored_against: row.scored_against ?? null,
     as_of: asOf,
     current_law: answer
       ? {

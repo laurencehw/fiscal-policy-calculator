@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanLabel, direction, dollars, money, plainDescription, presetDisplayName, shortLabel } from "./format";
+import { cleanLabel, direction, dollars, listOf, money, plainDescription, presetDisplayName, shortLabel } from "./format";
 
 test("money carries a sign and one decimal", () => {
   assert.equal(money(4581.937589), "+$4,581.9B");
@@ -8,6 +8,13 @@ test("money carries a sign and one decimal", () => {
   assert.equal(money(0), "$0.0B");
   assert.equal(money(4581.9, { trillions: true }), "+$4.58T");
   assert.equal(money(-850, { trillions: true }), "-$850.0B");
+});
+
+test("a list of names reads as a sentence does", () => {
+  assert.equal(listOf([]), "");
+  assert.equal(listOf(["A"]), "A");
+  assert.equal(listOf(["A", "B"]), "A and B");
+  assert.equal(listOf(["A", "B", "C"]), "A, B and C");
 });
 
 test("direction reads the deficit convention", () => {

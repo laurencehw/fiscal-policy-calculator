@@ -22,8 +22,8 @@ import { checkStage, jumpLinks, publishedScore, publishedStage } from "@/lib/sco
 import { FIGURE_TIERS } from "@/lib/tiers";
 import { direction, money, plainDescription, presetDisplayName, shortLabel } from "@/lib/format";
 import { adjustable, tailorHref } from "@/lib/adjust";
-import { againstPre2025Law, estimateIdentity, identityLine, type EstimateIdentity } from "@/lib/identity";
-import { baselineEyebrow } from "@/lib/lawStatus";
+import { estimateIdentity, identityLine, onItsBaseline } from "@/lib/identity";
+import { baselineEyebrow, baselineGapNote, scoredAgainst } from "@/lib/lawStatus";
 import { LawStatusNote } from "@/components/LawStatus";
 import { CurrentLawAnswer } from "@/components/CurrentLawAnswer";
 import { currentLawFigure } from "@/lib/lawStatus";
@@ -57,10 +57,10 @@ export async function PresetBody({ id }: { id: string }) {
   const allParameters = file.derivation ? parameters() : [];
   const scoresDate = versionRef(manifest().scores_date, manifest().scores_fingerprint);
   const status = info?.status ?? null;
-  // A score that answers the pre-2025 question never carries the current baseline's name.
-  const lawAware = (identity: EstimateIdentity) => (status?.pre_2025_law ? againstPre2025Law(identity) : identity);
-  const modelIdentity = lawAware(estimateIdentity(c, "model"));
-  const dynamicIdentity = lawAware(estimateIdentity(d, "model-dynamic"));
+  // A score measured against something older never carries the current baseline's name.
+  const measured = scoredAgainst(status);
+  const modelIdentity = onItsBaseline(estimateIdentity(c, "model"), status);
+  const dynamicIdentity = onItsBaseline(estimateIdentity(d, "model-dynamic"), status);
   const cite = citation({ title: name, identity: modelIdentity, path: `/explore/${id}`, scoresDate, site: siteUrl() });
   const lawNow = currentLawFigure(status, (other) => preset(other)?.conventional.ten_year_deficit_impact ?? null);
   const sameAs = status?.current_law?.same_as ?? null;
@@ -94,6 +94,7 @@ export async function PresetBody({ id }: { id: string }) {
     tierKey: chkStage.tierKey,
     published: pubScore,
     pre2025Law: Boolean(status?.pre_2025_law),
+    scoredAgainst: status?.scored_against,
     url: cite.url,
   });
   const why =
@@ -101,7 +102,8 @@ export async function PresetBody({ id }: { id: string }) {
       ? explainDisagreement({
           pageValue: headline,
           pageWindow: c.budget_window,
-          pageBaseline: `CBO ${c.baseline_vintage} baseline`,
+          pageBaseline: measured ? modelIdentity.baseline : `CBO ${c.baseline_vintage} baseline`,
+          scoredAgainst: measured,
           cred: c.credibility,
           producer: pubScore.source,
           miss: c.credibility?.own_row_policy_id ? missExplanations()?.rows[c.credibility.own_row_policy_id] : null,
@@ -136,7 +138,9 @@ export async function PresetBody({ id }: { id: string }) {
 
       <div className="headline three">
         <div className={status?.pre_2025_law ? "stage pre2025" : "stage"}>
-          <span className="q">{status?.pre_2025_law ? "Against pre-2025 law: ten-year deficit effect, conventional" : "Ten-year deficit effect, conventional"}</span>
+          <span className="q">
+            {measured ? `Against ${measured}: ten-year deficit effect, conventional` : "Ten-year deficit effect, conventional"}
+          </span>
           <span className={`v ${headline > 0 ? "adds" : "reduces"}`}>{money(headline)}</span>
           <EstimateTag identity={modelIdentity} />
           <span className="q">
@@ -297,6 +301,7 @@ export async function PresetBody({ id }: { id: string }) {
         years={baseline().years}
         effects={c.year_by_year.map((row) => ({ year: row.year, value: row.final_effect }))}
         headline={headline}
+        note={baselineGapNote(status)}
       />
 
       {v ? (

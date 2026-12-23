@@ -12,7 +12,7 @@ export type IndexEntry = {
   modelBillions: number;
   budgetWindow: string;
   tierKey: FigureTierKey;
-  lawVintage: CalculatorLawVintage;
+  lawVintage: CalculatorLawVintage | null;
   estimates: PresetEstimates;
   organizations: string[];
 };
@@ -75,7 +75,7 @@ export function buildIndexEntries(
     modelBillions: number;
     budgetWindow: string;
     tierKey: FigureTierKey;
-    lawVintage: CalculatorLawVintage;
+    lawVintage: CalculatorLawVintage | null;
   } | null,
 ): IndexEntry[] {
   if (!file) return [];

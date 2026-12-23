@@ -144,7 +144,7 @@ Every legacy URL (`?analysis=preset&preset=<emoji label>&run=1`, `/ask`,
 | `fiscal_model/amt.py` | `AMTPolicy` — Individual AMT, Corporate AMT (CAMT) |
 | `fiscal_model/ptc.py` | `PremiumTaxCreditPolicy` — ACA premium credits |
 | `fiscal_model/tax_expenditures.py` | `TaxExpenditurePolicy` — SALT, mortgage, employer health |
-| `fiscal_model/trade.py` | `TariffPolicy` — Section 232 / universal / country tariffs. Bases read at **HS-10** off CBO's own annex lists (`data_files/trade/section232_hts_bases.csv`); the income-and-payroll offset is JCT's published year path, not a scalar |
+| `fiscal_model/trade.py` | `TariffPolicy` — Section 232 / universal / country tariffs. Bases read at **HS-10** off CBO's own annex lists (`data_files/trade/section232_hts_bases.csv`); the income-and-payroll offset is JCT's published year path, not a scalar. Every score is a change from 2024's tariffs, which `policy_status.py` records in `scored_against` and every surface prints in place of the CBO baseline's name |
 | `fiscal_model/cbo_tax_parameters.py` | Reader for CBO's transcribed statutory tax-parameter schedule (publication 53724) — rates, bracket floors by filing status, AMT/EITC/CTC/SALT parameters, three vintages. **Two of its ~150 variables are wired to anything**; the rest are reachable and deliberately unread (PR #165 §7 item 3) |
 | `fiscal_model/distribution.py` | `DistributionalEngine` — TPC/JCT-style tables by income group |
 | `fiscal_model/distribution_laws.py`, `distribution_table.py` | What a "Who pays" table compares (`policy_to_microsim_law`: the law the score starts from, and the proposal) and how its split goes onto the score's dollars and year (`score_year`, `table_scale`) |

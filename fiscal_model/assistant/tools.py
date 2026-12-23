@@ -19,6 +19,7 @@ from typing import Any
 
 from ..baseline import APP_DEFAULT_START_YEAR
 from ..policies_core import DEFAULT_ORDINARY_INCOME_BASE
+from ..policy_status import STATUS_AS_OF, get_policy_status
 from ..validation import current_evidence
 from .benchmarks import build_capability_gate
 from .sources import (
@@ -230,7 +231,9 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
     {
         "name": "get_preset",
         "description": (
-            "Return the full configuration of a single preset policy by name."
+            "Return the full configuration of a single preset policy by name, "
+            "with its published score and its legal status (proposed, already "
+            "law, in effect, or struck down by a court) where one is recorded."
         ),
         "input_schema": {
             "type": "object",
@@ -653,7 +656,17 @@ class AssistantTools:
         if spec is None:
             return {"error": f"preset {name!r} not found"}
         score = self._cbo_score_map.get(resolved_name, {})
-        return {"name": resolved_name, "config": spec, "official_score": score}
+        answer = {"name": resolved_name, "config": spec, "official_score": score}
+        status = get_policy_status(resolved_name)
+        if status is not None:
+            # Several presets are already law, and a court struck one down; the
+            # score alone does not say so.
+            answer["legal_status"] = {
+                "status": status.label,
+                "note": status.note,
+                "as_of": status.as_of or STATUS_AS_OF,
+            }
+        return answer
 
     def tool_score_hypothetical_policy(
         self,

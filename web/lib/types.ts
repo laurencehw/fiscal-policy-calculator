@@ -110,11 +110,16 @@ export type PresetFile = { id: string; conventional: ScoreResult; dynamic: Score
 
 /** A preset's curated legal status (fiscal_model/policy_status.py). */
 export type LawStatus = {
-  status: "proposed" | "enacted" | "superseded" | "partially";
+  status: "proposed" | "enacted" | "superseded" | "partially" | "in_effect" | "struck_down";
   label: string;
   note: string;
   /** The score is measured against law before P.L. 119-21, not the current baseline. */
   pre_2025_law: boolean;
+  /**
+   * What a tariff score is a change from, "the tariffs in place in 2024", since the
+   * CBO baseline already counts the tariffs imposed later. Null on every other score.
+   */
+  scored_against?: string | null;
   as_of: string;
   /** For a pre-2025-law score: what the preset scores on the current-law baseline (fiscal_model/current_law_view.py). */
   current_law?: CurrentLaw | null;

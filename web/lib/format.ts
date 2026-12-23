@@ -63,3 +63,9 @@ export function dollars(value: number): string {
   const sign = rounded > 0 ? "+" : rounded < 0 ? "-" : "";
   return `${sign}$${Math.abs(rounded).toLocaleString("en-US")}`;
 }
+
+/** "A", "A and B", "A, B and C". */
+export function listOf(items: readonly string[]): string {
+  if (items.length <= 2) return items.join(" and ");
+  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}

@@ -11,7 +11,7 @@ import {
   type FigureTierKey,
 } from "./tiers";
 import { pluralClass } from "./takeaway";
-import type { Credibility } from "./types";
+import type { Credibility, LawStatus } from "./types";
 
 export type IdentityKind = "model" | "model-dynamic" | "published" | "unpublished" | "package-sum" | "audit";
 
@@ -365,3 +365,17 @@ export function againstPre2025Law(identity: EstimateIdentity): EstimateIdentity 
 }
 
 export const PRE_2025_BASELINE = "against pre-2025 law";
+
+/**
+ * The same identity with what its score is measured against: pre-2025 law for an
+ * archived preset, the tariffs in place in 2024 for a tariff, and the CBO baseline,
+ * unchanged, for everything else.
+ */
+export function onItsBaseline(
+  identity: EstimateIdentity,
+  status: Pick<LawStatus, "pre_2025_law" | "scored_against"> | null | undefined,
+): EstimateIdentity {
+  if (status?.pre_2025_law) return againstPre2025Law(identity);
+  if (status?.scored_against) return { ...identity, baseline: `against ${status.scored_against}` };
+  return identity;
+}

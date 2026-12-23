@@ -197,6 +197,8 @@ test("body, social description and copyable sentence state the same ten-year fig
     if (info.status?.pre_2025_law) continue;
     const c = preset(info.id)!.conventional;
     const text = opener(info.id);
+    // A tariff's lead and its sentence both say what the score is measured against.
+    const measured = info.status?.scored_against;
     const guide = quoteGuide({
       name: info.name,
       modelBillions: c.ten_year_deficit_impact,
@@ -205,11 +207,14 @@ test("body, social description and copyable sentence state the same ten-year fig
       tierKey: "reconstruction",
       published: null,
       pre2025Law: false,
+      scoredAgainst: measured,
       url: "https://example.org",
     });
-    const figure = leadClause(c).match(/\$[\d,.]+[BT]/)?.[0];
+    const lead = leadClause(c, measured);
+    const figure = lead.match(/\$[\d,.]+[BT]/)?.[0];
     assert.ok(figure, info.id);
-    assert.ok(text.startsWith(leadClause(c)), info.id);
+    assert.ok(text.startsWith(lead), info.id);
+    if (measured) assert.ok(guide.sentence.startsWith(`Measured against ${measured}`), info.id);
     assert.ok(guide.sentence.includes(figure!), `${info.id}: ${guide.sentence}`);
   }
 });

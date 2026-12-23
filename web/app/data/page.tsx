@@ -179,7 +179,8 @@ years <- one$conventional$year_by_year`}</code>
           the sealed checks to fix the model. Calibrated presets agree with their targets because I tuned them to
           match. <Link href="/methods">Methods</Link> explains each tier. Snapshots written from December 2026 also
           carry the sealed checks and every benchmark row with its tier. Presets scored against law from before July
-          2025 say so in their <code>law_status</code> field. Build&apos;s list prices are standalone scores that the
+          2025 say so in their <code>law_status</code> field. The five tariff presets are measured against the
+          tariffs in place in 2024, and since December 2026 their <code>scored_against</code> field says so. Build&apos;s list prices are standalone scores that the
           site adds up. Build&apos;s calculator total, shown beside that sum, is built from the presets&apos; own
           figures.
         </p>

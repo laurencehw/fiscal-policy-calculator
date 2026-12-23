@@ -14,6 +14,7 @@
         "label": "Superseded by later law",
         "note": "Individual TCJA provisions were extended by the July 2025 reconciliation law (H.R. 1, P.L. 119-21). This preset reconstructs the pre-enactment official score of extension as then proposed.",
         "pre_2025_law": true,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": {
           "kind": "already_law",
@@ -40,6 +41,7 @@
         "label": "Superseded by later law",
         "note": "Individual TCJA provisions were extended by the July 2025 reconciliation law (H.R. 1, P.L. 119-21). This preset reconstructs the pre-enactment official score of extension as then proposed. The July 2025 law also modified the SALT cap, so the no-cap variant modeled here differs from what was enacted.",
         "pre_2025_law": true,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": {
           "kind": "same_as",
@@ -66,6 +68,7 @@
         "label": "Superseded by later law",
         "note": "Individual TCJA provisions were extended by the July 2025 reconciliation law (H.R. 1, P.L. 119-21). This preset reconstructs the pre-enactment official score of extension as then proposed.",
         "pre_2025_law": true,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": {
           "kind": "already_law",
@@ -92,6 +95,7 @@
         "label": "Proposed — not enacted",
         "note": "FY2025 Treasury Green Book proposal (Biden administration); not enacted.",
         "pre_2025_law": false,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": null
       }
@@ -110,6 +114,7 @@
         "label": "Proposed — not enacted",
         "note": "2024 campaign proposal; not enacted — the corporate rate remains 21%.",
         "pre_2025_law": false,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": null
       }
@@ -128,6 +133,7 @@
         "label": "Proposed — not enacted",
         "note": "Proposal to make the temporary 2021 ARP expansion permanent; not enacted.",
         "pre_2025_law": false,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": null
       }
@@ -146,6 +152,7 @@
         "label": "Superseded by later law",
         "note": "Individual TCJA provisions were extended by the July 2025 reconciliation law (H.R. 1, P.L. 119-21). This preset reconstructs the pre-enactment official score of extension as then proposed.",
         "pre_2025_law": true,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": {
           "kind": "already_law",
@@ -172,6 +179,7 @@
         "label": "Proposed — not enacted",
         "note": "Proposal to make the temporary 2021 ARP expansion permanent; not enacted.",
         "pre_2025_law": false,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": null
       }
@@ -190,6 +198,7 @@
         "label": "Superseded by later law",
         "note": "Individual TCJA provisions were extended by the July 2025 reconciliation law (H.R. 1, P.L. 119-21). This preset reconstructs the pre-enactment official score of extension as then proposed.",
         "pre_2025_law": true,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": {
           "kind": "already_law",
@@ -216,6 +225,7 @@
         "label": "Proposed — not enacted",
         "note": "FY2025 Treasury Green Book proposal (Biden administration); not enacted.",
         "pre_2025_law": false,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": null
       }
@@ -245,6 +255,7 @@
         "label": "Proposed — not enacted",
         "note": "Social Security solvency option from SSA/CBO options analyses; not enacted.",
         "pre_2025_law": false,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": null
       }
@@ -263,6 +274,7 @@
         "label": "Proposed — not enacted",
         "note": "Social Security solvency option from SSA/CBO options analyses; not enacted.",
         "pre_2025_law": false,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": null
       }
@@ -281,6 +293,7 @@
         "label": "Proposed — not enacted",
         "note": "Social Security solvency option from SSA/CBO options analyses; not enacted.",
         "pre_2025_law": false,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": null
       }
@@ -299,6 +312,7 @@
         "label": "Proposed — not enacted",
         "note": "Social Security solvency option from SSA/CBO options analyses; not enacted.",
         "pre_2025_law": false,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": null
       }
@@ -317,6 +331,7 @@
         "label": "Proposed — not enacted",
         "note": "Social Security solvency option from SSA/CBO options analyses; not enacted.",
         "pre_2025_law": false,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": null
       }
@@ -335,6 +350,7 @@
         "label": "Proposed — not enacted",
         "note": "Social Security solvency option from SSA/CBO options analyses; not enacted.",
         "pre_2025_law": false,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": null
       }
@@ -353,6 +369,7 @@
         "label": "Proposed — not enacted",
         "note": "Social Security solvency option from SSA/CBO options analyses; not enacted.",
         "pre_2025_law": false,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": null
       }
@@ -371,6 +388,7 @@
         "label": "Proposed — not enacted",
         "note": "FY2025 Treasury Green Book proposal (Biden administration); not enacted.",
         "pre_2025_law": false,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": null
       }
@@ -389,6 +407,7 @@
         "label": "Superseded by later law",
         "note": "Individual TCJA provisions were extended by the July 2025 reconciliation law (H.R. 1, P.L. 119-21). This preset reconstructs the pre-enactment official score of extension as then proposed.",
         "pre_2025_law": true,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": {
           "kind": "already_law",
@@ -437,6 +456,7 @@
         "label": "Proposed — not enacted",
         "note": "The enhanced credits from the 2021 and 2022 laws lapsed at the end of 2025. This preset scores restoring them from 2026; not enacted.",
         "pre_2025_law": false,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": null
       }
@@ -455,6 +475,7 @@
         "label": "Proposed — not enacted",
         "note": "Legislative proposal; not enacted.",
         "pre_2025_law": false,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": null
       }
@@ -481,9 +502,10 @@
       "cbo_published": true,
       "status": {
         "status": "partially",
-        "label": "Partially overtaken by later law",
+        "label": "Partly overtaken since proposed",
         "note": "The July 2025 reconciliation law (P.L. 119-21) raised the SALT cap to $40,000 in 2025, rising 1% a year through 2029 and reverting to $10,000 in 2030. This preset scores full repeal against that current-law path; the published figure in its label prices repeal of a permanent $10K cap.",
         "pre_2025_law": false,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": null
       }
@@ -502,6 +524,7 @@
         "label": "Proposed — not enacted",
         "note": "Under P.L. 119-21 the raised cap reverts to $10,000 in 2030. Keeping it is a proposal; not enacted.",
         "pre_2025_law": false,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": null
       }
@@ -520,6 +543,7 @@
         "label": "Proposed — not enacted",
         "note": "FY2025 Treasury Green Book proposal (Biden administration); not enacted.",
         "pre_2025_law": false,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": null
       }
@@ -593,6 +617,7 @@
         "label": "Proposed — not enacted",
         "note": "FY2025 Treasury Green Book proposal (Biden administration); not enacted. The July 2025 law (P.L. 119-21) made the 37% top rate permanent instead.",
         "pre_2025_law": false,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": null
       }
@@ -644,6 +669,7 @@
         "label": "Proposed — not enacted",
         "note": "Senate proposal; not enacted.",
         "pre_2025_law": false,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": null
       }
@@ -684,6 +710,7 @@
         "label": "Proposed — not enacted",
         "note": "FY2025 Treasury Green Book proposal (Biden administration); not enacted.",
         "pre_2025_law": false,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": null
       }
@@ -702,6 +729,7 @@
         "label": "Proposed — not enacted",
         "note": "FY2025 Treasury Green Book proposal (Biden administration); not enacted.",
         "pre_2025_law": false,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": null
       }
@@ -731,6 +759,7 @@
         "label": "Proposed — not enacted",
         "note": "FY2025 Treasury Green Book proposal (Biden administration); not enacted.",
         "pre_2025_law": false,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": null
       }
@@ -749,6 +778,7 @@
         "label": "Enacted",
         "note": "Enacted in the Inflation Reduction Act (2022); later laws rescinded part of the funding. This preset reconstructs CBO's 2022 score of the provision as enacted, so it is not new revenue on top of current law.",
         "pre_2025_law": false,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": null
       }
@@ -823,17 +853,18 @@
       "id": "tariff-universal-10pct",
       "name": "🏭 Trump Universal 10% Tariff (-$2.17T)",
       "display_name": "Trump Universal 10% Tariff",
-      "description": "A 10% tariff on goods imports outside the USMCA carve-out (Canada and Mexico excluded, about 72% of goods imports, a ~\\$2,349B base). Published estimate: raises about \\$2.17T over ten years, conventional (Tax Foundation, FF861).",
+      "description": "A tariff of 10 percentage points on top of 2024 rates, on all goods imports except those from Canada and Mexico, about \\$2,349B of the \\$3,264B imported in 2024. Published estimate: raises about \\$2.17T over ten years, conventional (Tax Foundation, FF861), with no country left out.",
       "cbo_score": -2171.1,
       "cbo_source": "Tax Foundation (FF861)",
       "cbo_date": "2025-04",
       "cbo_published": true,
       "status": {
         "status": "partially",
-        "label": "Partially overtaken by later law",
-        "note": "Broad tariff actions were imposed by executive order in 2025; this preset models a stylized schedule, not the enacted structure.",
+        "label": "Partly overtaken since proposed",
+        "note": "No 10% tariff on all imports is in force. The 2025 tariffs that rested on emergency powers, which included one, were struck down by the Supreme Court on February 20, 2026, and the 10% tariff under Section 122 that replaced them expired on July 24, 2026. Since then, tariffs of 10% or 12.5% under Section 301 have applied to goods from 60 economies, with exemptions. This score adds 10 points to the tariffs in place in 2024, so it is not revenue on top of today's tariffs.",
         "pre_2025_law": false,
-        "as_of": "2026-11-17",
+        "scored_against": "the tariffs in place in 2024",
+        "as_of": "2026-12-23",
         "current_law": null
       }
     },
@@ -841,17 +872,18 @@
       "id": "tariff-china-60pct",
       "name": "🏭 Trump 60% China Tariff (-$650B)",
       "display_name": "Trump 60% China Tariff",
-      "description": "60% tariff on all Chinese imports (~\\$430B base). CRFB's *Options to Raise Tariff Revenue* scores it at \\$650B over FY2026-2035, and notes savings would run about 15% lower on FY2025-2034.",
+      "description": "A 60% tariff on all goods from China, up from the 10.9% average duty collected in 2024, on about \\$440B of imports. CRFB's *Options to Raise Tariff Revenue* scores it at \\$650B over FY2026-2035, and notes savings would run about 15% lower on FY2025-2034.",
       "cbo_score": -650.0,
       "cbo_source": "CRFB (Options to Raise Tariff Revenue)",
       "cbo_date": "2024-12",
       "cbo_published": true,
       "status": {
         "status": "partially",
-        "label": "Partially overtaken by later law",
-        "note": "China-focused tariff actions were imposed by executive order in 2025; this preset models a stylized schedule, not the enacted structure.",
+        "label": "Partly overtaken since proposed",
+        "note": "No 60% tariff on all Chinese goods is in force. The 2025 tariffs on China that rested on emergency powers were struck down by the Supreme Court on February 20, 2026. Chinese goods still pay the Section 301 tariffs first imposed in 2018 (7.5% or 25% on broad groups of goods) and, since July 24, 2026, another 12.5%, with exemptions. This score raises the rate to 60% from the 10.9% average duty collected in 2024, so part of it overlaps with the tariffs in force now.",
         "pre_2025_law": false,
-        "as_of": "2026-11-17",
+        "scored_against": "the tariffs in place in 2024",
+        "as_of": "2026-12-23",
         "current_law": null
       }
     },
@@ -859,39 +891,56 @@
       "id": "tariff-auto-25pct",
       "name": "🏭 25% Auto Tariff (-$386B)",
       "display_name": "25% Auto Tariff",
-      "description": "A 25% tariff on imported vehicles and parts (about \\$380B of imports). Published estimate: raises about \\$386B over ten years, conventional (Tax Foundation tariff tracker).",
+      "description": "A 25% tariff on imported cars, light trucks and parts, about \\$555B of 2024 imports after leaving out the U.S. content of vehicles made in Canada and Mexico. Published estimate: raises about \\$386B over ten years, conventional (Tax Foundation tariff tracker), for the tariffs as they stand after trade deals, with heavy trucks and buses included.",
       "cbo_score": -386.2,
       "cbo_source": "Tax Foundation (tariff tracker)",
       "cbo_date": "2026-08",
       "cbo_published": true,
-      "status": null
+      "status": {
+        "status": "in_effect",
+        "label": "A version is already in effect",
+        "note": "A 25% tariff on imported cars and light trucks has applied since April 3, 2025, and on parts since May 3, 2025, with lower rates for the United Kingdom, the European Union, Japan and South Korea. It rests on Section 232, so the Supreme Court's February 2026 ruling did not touch it. This score applies the full 25% to every country, measured against the tariffs in place in 2024, so much of this revenue is already being collected and is already in CBO's February 2026 baseline.",
+        "pre_2025_law": false,
+        "scored_against": "the tariffs in place in 2024",
+        "as_of": "2026-12-23",
+        "current_law": null
+      }
     },
     {
       "id": "tariff-steel-aluminum-25pct",
       "name": "🏭 25% Steel/Aluminum Tariff (-$60B)",
       "display_name": "25% Steel/Aluminum Tariff",
-      "description": "25% tariff on steel and aluminum imports (~\\$50B base).",
+      "description": "A 25% tariff on steel, aluminum and the metal content of products made from them, about \\$219B of 2024 imports, up from an average duty of about 4%. The comparison figure on file could not be traced to a publication.",
       "cbo_score": -60.0,
       "cbo_source": "Tax Foundation",
       "cbo_date": "2024",
       "cbo_published": true,
-      "status": null
+      "status": {
+        "status": "in_effect",
+        "label": "A version is already in effect",
+        "note": "A 25% rate with no country exemptions applied to steel and aluminum from March 12, 2025, and most products went to 50% in June 2025. The schedule in effect since June 8, 2026 charges 50% on the main steel and aluminum articles and 25% or less on many products made from them. These tariffs rest on Section 232, so the Supreme Court's February 2026 ruling did not touch them. This score measures the first step, to 25% from the average duty of about 4% collected in 2024, so this revenue is already being collected.",
+        "pre_2025_law": false,
+        "scored_against": "the tariffs in place in 2024",
+        "as_of": "2026-12-23",
+        "current_law": null
+      }
     },
     {
       "id": "tariff-reciprocal",
       "name": "🏭 Reciprocal Tariffs (-$1.5T)",
       "display_name": "Reciprocal Tariffs",
-      "description": "Match trading partners' tariff rates (~20pp average increase). Published conventional estimates of the announced schedule span \\$1.4-1.8T; the official score shown anchors on Tax Foundation's \\$1.5T.",
+      "description": "The country-by-country tariffs announced on April 2, 2025: 10% or more on goods from about 230 trading partners, an average of 28% on the \\$1,679B of 2024 imports covered. Each country's rate is half of the U.S. trade deficit in goods with it, as a share of U.S. goods imports from it, with a 10% floor. Canada, Mexico and the goods listed in the order's Annex II are left out. Published conventional estimates of the announced schedule span \\$1.4-1.8T; the published figure shown is Tax Foundation's \\$1.5T.",
       "cbo_score": -1500.0,
       "cbo_source": "CRFB / Tax Foundation / Yale Budget Lab",
       "cbo_date": "2025-04",
       "cbo_published": true,
       "status": {
-        "status": "partially",
-        "label": "Partially overtaken by later law",
-        "note": "Reciprocal-tariff actions were imposed by executive order in 2025; this preset models a stylized schedule, not the enacted structure.",
+        "status": "struck_down",
+        "label": "Struck down by the Supreme Court",
+        "note": "A changed version of the April 2025 schedule was in force until February 20, 2026, when the Supreme Court ruled that the emergency-powers law behind it does not authorize tariffs. Collection stopped on February 24, 2026, and CBO expects most of the money to go back to importers. This score shows what the April 2025 schedule would raise if it applied for all ten years, measured against the tariffs in place in 2024.",
         "pre_2025_law": false,
-        "as_of": "2026-11-17",
+        "scored_against": "the tariffs in place in 2024",
+        "as_of": "2026-12-23",
         "current_law": null
       }
     },
@@ -906,9 +955,10 @@
       "cbo_published": true,
       "status": {
         "status": "partially",
-        "label": "Partially overtaken by later law",
+        "label": "Partly overtaken since proposed",
         "note": "The July 2025 reconciliation law curtailed several IRA clean-energy credits. This preset models full repeal as scored before that law.",
         "pre_2025_law": true,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": {
           "kind": "not_computed",
@@ -935,6 +985,7 @@
         "label": "Proposed — not enacted",
         "note": "Analytic option scored by CBO; never enacted.",
         "pre_2025_law": false,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": null
       }
@@ -953,6 +1004,7 @@
         "label": "Proposed — not enacted",
         "note": "Analytic option scored by CBO; never enacted.",
         "pre_2025_law": false,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": null
       }
@@ -971,6 +1023,7 @@
         "label": "Superseded by later law",
         "note": "The July 2025 reconciliation law (P.L. 119-21) ended the clean-vehicle credits (secs. 30D and 45W) for vehicles acquired after 30 September 2025; JCT's estimate of that law (JCX-35-25) is the published figure in this preset's label. This preset scores repeal against pre-2025 law, where the credits continue.",
         "pre_2025_law": true,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": {
           "kind": "already_law",
@@ -997,6 +1050,7 @@
         "label": "Proposed — not enacted",
         "note": "Extension proposal; not enacted.",
         "pre_2025_law": false,
+        "scored_against": null,
         "as_of": "2026-11-17",
         "current_law": null
       }

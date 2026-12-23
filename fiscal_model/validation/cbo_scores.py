@@ -1092,8 +1092,8 @@ KNOWN_SCORES: dict[str, CBOScore] = {
     "trump_universal_tariff_10": CBOScore(
         policy_id="trump_universal_tariff_10",
         name="Universal 10% Tariff",
-        description="10% tariff on all imports with ~70% effective coverage. "
-                   "Raises ~$2T revenue but costs consumers ~$1,700/household annually.",
+        description="10% tariff on goods imports except those from Canada and Mexico. "
+                   "Raises ~$2T revenue.",
         ten_year_cost=-2000.0,  # Revenue raiser
         source=ScoreSource.TPC,
         source_date="2024-10",

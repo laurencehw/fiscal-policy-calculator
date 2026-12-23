@@ -1657,12 +1657,30 @@ The SALT cap is politically contentious and modeled separately:
 
 The `TariffPolicy` module (`fiscal_model/trade.py`) models revenue from new tariffs, consumer price effects, trade retaliation, and import volume responses.
 
+### What the five tariff scores are measured against
+
+Every tariff preset is a change from the duties collected in **2024** ($76.6B,
+2.36% of goods imports). The rest of the site measures from CBO's February 2026
+baseline, which already counts the tariffs in place in November 2025: customs
+duties of $418B in FY2026 and about $404B a year over FY2026-2035. A tariff score
+is therefore not new revenue on top of today's tariffs, and adding one to that
+baseline counts some revenue twice. `fiscal_model/policy_status.py` carries the
+phrase in `scored_against`, and the pages print it in place of the baseline's name.
+Build's starting packages leave the tariffs out for the same reason.
+
+On February 20, 2026 the Supreme Court struck down the tariffs that rested on
+emergency powers. The reciprocal schedule was one of them. The Section 232
+tariffs on autos, steel and aluminum were not touched. CBO's August 2026 update
+(publication 62704) puts deficits $0.9 trillion larger over FY2027-2036 than the
+February baseline because of the ruling and what replaced the lost tariffs.
+
 ### Revenue Model — net, not gross (Wave 3, lane L8)
 
 **The headline a tariff produces is net of the offsets CBO, JCT and Treasury
 apply to any indirect tax.** Until Wave 3 the module returned gross customs duty
 with a flat 5% avoidance haircut and stopped, which is not a budget effect. The
-scored chain is now:
+scored chain is now (lane H8 took foreign retaliation out of it, see "The three
+columns a tariff has" below):
 
 ```
 Δτ      = stated rate − duty already collected on the base
@@ -1672,8 +1690,7 @@ V       = 1 + ε·p                                        for p ≤ 0.30
 gross   = Import_Base × V × Δτ/(1 + Δτ)                  tax-inclusive rate
 avoid   = avoidance_rate × gross
 offset  = income_payroll_offset_rate × (gross − avoid)
-retal   = MARGINAL_REVENUE_RATE × [retaliation_rate × Δτ × export_base]
-net     = gross − avoid − offset − retal
+net     = gross − avoid − offset
 ```
 
 One value per mechanism, cited, applied to every tariff policy; nothing is keyed
@@ -1766,7 +1783,7 @@ duties actually collected), exports as `ALL_VAL_YR`.
 | Imports from China | **$440.3B** | 430.0 |
 | Duty collected on China imports | **10.93%** | 0.20 |
 | US goods exports to China | **$143.3B** | *(new)* |
-| ⇒ universal-tariff coverage, 1 − USMCA share | **0.7197** | `universal_coverage_rate` 0.70 (**was fitted**) |
+| ⇒ universal-tariff coverage, 1 − the Canada and Mexico share | **0.7197** | `universal_coverage_rate` 0.70 (**was fitted**). Leaving the two countries out is this module's choice: CBO (publication 61112) and Tax Foundation (FF861) leave no country out |
 | HS-87 vehicles and parts imports | **$384.9B** | 380.0 |
 | HS-87 imports from Canada + Mexico, share | **48.42%** | `auto_usmca_exempt_share` 0.65 |
 | **Section 232 steel base, primary list, ex auto parts (1,167 HS-10 lines)** | **$96.75B** at 4.64% | *(lane R8)* |
@@ -1806,9 +1823,9 @@ H8 so does this module. Tax Foundation FF861 on a 10% universal tariff:
 retaliation**.
 
 * **Conventional — the scored number.** Gross customs duty at the tax-inclusive
-  rate after the import-demand response, less duty avoidance and the 25%
-  income-and-payroll offset, and nothing else. That is exactly `0.95 × 0.75 =
-  **0.7125** of gross` for every tariff in either direction, against the 0.738
+  rate after the import-demand response, less duty avoidance and the
+  income-and-payroll offset, and nothing else. That is `0.95 × (1 − 0.2442) =
+  **0.718** of gross` for every tariff in either direction, against the 0.738
   FF861's own Table 2, Table 3 and p. 4 imply. **Retaliation used to be
   subtracted here and no longer is**: a conventional estimate does not net
   foreign retaliation, and every published figure this module is checked
@@ -1817,7 +1834,7 @@ retaliation**.
 * **GDP feedback — reported, not scored.** The tariff's own price and volume
   effect, `border_pass_through × Δτ × base × V`, run through
   `FRBUSAdapterLite`. That impulse is *larger* than the receipts collected —
-  $211.5B/yr against $125.9B/yr for the universal preset — because households
+  $211.5B/yr against $138.0B/yr for the universal preset — because households
   pay `Δτ` on every dollar that still arrives while the Treasury collects
   `Δτ/(1+Δτ)`, and the goods that stop arriving cost surplus and raise no duty.
   No macro constant lives in `trade.py`; the multiplier, decay, crowding-out and
@@ -1831,19 +1848,21 @@ retaliation**.
 `get_trade_summary()` returns all three, and the Decision 6 caption under a
 tariff headline names them.
 
-**A denominator warning.** The knowledge snapshot's "40-50% of gross" divides by
-gross customs revenue *before* the import-demand response; `net_to_gross_ratio`
-divides by gross *after* it. On the snapshot's own denominator the universal
-preset reads **0.589 conventional and 0.485 dynamic-with-retaliation** — inside
-the band, not above it. Comparing the two ratios directly is a category error,
-and it is the reason the repository spent a wave believing the missing channel
-was worth about ten times what it is.
+**A denominator warning.** `net_to_gross_ratio` divides by gross duty *after* the
+import-demand response. Divided by the duty on the imports of 2024, before any
+response, the universal preset reads **0.646 conventional and 0.490 dynamic with
+retaliation**. Published net-to-gross shares use either denominator, so check
+which one before comparing. Until December 2026 Ask's tariff note quoted a
+"40-50% of gross" rule with no source for it; the note now gives CBO's, Tax
+Foundation's and Yale's own figures instead.
 
-**What is left open**: the Section 232 derivative annex at HS-10 and a
-steel-content share (whole-chapter HS-73 is an upper bound on what the statute
-reaches, and HS-72 + HS-76 the floor); the Annex II exemption list below HS-4;
-the retaliation channel's reduced form; and wiring the tariff impulse into
-`EconomicModel`, which is what `score_policy(dynamic=True)` actually calls.
+**What is left open**: scoring these five proposals against the tariffs in force
+now, which needs its own pre-registered lane; imports, which are held at their
+2024 level in every year where Tax Foundation grows them with CBO's import
+projection; the Annex II exemption list below HS-4; the retaliation channel's
+reduced form; and the dynamic view every surface reports, which reads the change
+in receipts and leaves out the larger price impulse above. (Lane R8 closed the
+Section 232 derivative annex at HS-10 and the steel-content share.)
 
 ---
 

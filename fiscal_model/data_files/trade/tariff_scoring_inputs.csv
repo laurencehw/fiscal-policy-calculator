@@ -48,8 +48,9 @@
 # On the four constants this file replaces. `universal_coverage_rate = 0.70`
 # and `china_effective_coverage = 0.50` were fitted to reproduce their own
 # benchmarks — the Trade validation runner said so on the entry. The first is
-# now 1 minus the Canada-plus-Mexico share of goods imports, which is the USMCA
-# carve-out every universal-tariff proposal has carried; the second is deleted,
+# now 1 minus the Canada-plus-Mexico share of goods imports, because this module
+# leaves the two countries out (the published estimates of a 10% universal tariff
+# do not, see the row's own note); the second is deleted,
 # because a 60% tariff on China raises the rate by 60pp minus the duty already
 # collected on the whole base, not by 40pp on half of it. `china_existing_avg_
 # tariff = 0.20` and `auto_usmca_exempt_share = 0.65` were hand numbers; the
@@ -64,7 +65,7 @@ china_imports_billions,440.3,billions of dollars,2024,model_input,"U.S. Census B
 china_existing_avg_tariff,0.1093,share of imports for consumption,2024,model_input,"U.S. Census Bureau, calculated duty over imports for consumption for China — $47.1B of duty on $431.0B, i.e. the Section 301 duties actually collected",API timeseries/intltrade/imports/hs,https://api.census.gov/data/timeseries/intltrade/imports/hs,2025-02
 us_exports_to_china_billions,143.3,billions of dollars,2024,model_input,"U.S. Census Bureau, total exports to China (country code 5700), all HS2 chapters — the base a China-targeted tariff invites retaliation against",API timeseries/intltrade/exports/hs,https://api.census.gov/data/timeseries/intltrade/exports/hs,2025-02
 usmca_partner_import_share,0.2803,share of US goods imports,2024,context,"U.S. Census Bureau — Canada $411.8B plus Mexico $503.1B against $3,263.9B of goods imports",API timeseries/intltrade/imports/hs,https://api.census.gov/data/timeseries/intltrade/imports/hs,2025-02
-universal_coverage_rate,0.7197,share of US goods imports,2024,model_input,"Derived: 1 minus the Canada-plus-Mexico share of goods imports. Every universal tariff actually proposed or imposed exempts USMCA-qualifying Canadian and Mexican goods; Tax Foundation FF861 applies no such carve-out, which is one named reason the model does not reproduce its Table 3",derived from the Census series above,https://api.census.gov/data/timeseries/intltrade/imports/hs,2025-02
+universal_coverage_rate,0.7197,share of US goods imports,2024,model_input,"Derived: 1 minus the Canada-plus-Mexico share of goods imports. This module leaves out all Canadian and Mexican goods. Executive Order 14257 covered the two countries separately, but Tax Foundation FF861 and CBO publication 61112 leave no country out, which is the main reason the model does not reproduce FF861's Table 3",derived from the Census series above,https://api.census.gov/data/timeseries/intltrade/imports/hs,2025-02
 auto_imports_billions,384.9,billions of dollars,2024,superseded,"U.S. Census Bureau, general imports at customs value, HS chapter 87 (vehicles other than railway, and parts)",API timeseries/intltrade/imports/hs,https://api.census.gov/data/timeseries/intltrade/imports/hs,2025-02
 auto_existing_avg_tariff,0.0199,share of imports for consumption,2024,superseded,"U.S. Census Bureau, calculated duty over imports for consumption, HS chapter 87 — $7.7B on $388.3B",API timeseries/intltrade/imports/hs,https://api.census.gov/data/timeseries/intltrade/imports/hs,2025-02
 auto_usmca_exempt_share,0.4842,share of HS-87 imports,2024,superseded,"U.S. Census Bureau — Canada $50.2B plus Mexico $136.1B of HS-87 imports against $384.9B. The March 2025 proclamation exempts only the US-content share of USMCA-qualifying vehicles, not the whole import value, so this over-states the carve-out and the modelled base is if anything too small",API timeseries/intltrade/imports/hs,https://api.census.gov/data/timeseries/intltrade/imports/hs,2025-02

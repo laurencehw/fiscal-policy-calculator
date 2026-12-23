@@ -2,7 +2,7 @@
   "id": "tariff-china-60pct",
   "conventional": {
     "policy_name": "🏭 Trump 60% China Tariff (-$650B)",
-    "policy_description": "60% tariff on all Chinese imports (~\\$430B base). CRFB's *Options to Raise Tariff Revenue* scores it at \\$650B over FY2026-2035, and notes savings would run about 15% lower on FY2025-2034.",
+    "policy_description": "A 60% tariff on all goods from China, up from the 10.9% average duty collected in 2024, on about \\$440B of imports. CRFB's *Options to Raise Tariff Revenue* scores it at \\$650B over FY2026-2035, and notes savings would run about 15% lower on FY2025-2034.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -333.8110615585332,
@@ -133,8 +133,8 @@
       "own_row_window": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "The figure is a conventional score. It nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes. It leaves out the effect on GDP and any foreign retaliation, which are shown separately.",
-        "A 60% tariff is far outside the tariff changes the elasticities were estimated on; the model has imports from China falling to about a third of today's level.",
+        "The figure is a conventional score, measured against the tariffs in place in 2024. It starts from 2024's imports in every year, so growth in imports is left out. It nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes. It leaves out the effect on GDP, which the scenario with economic feedback shows. It also leaves out foreign retaliation.",
+        "A 60% tariff is far outside the tariff changes the elasticities were estimated on; the model has imports from China falling to about a third of their 2024 level.",
         "How far imports fall as the tariff rises rests on one set of elasticities, and goods rerouted through third countries pay no US duty in the model. That volume response is the least certain link in the chain."
       ],
       "caption": "No error band: no pre-registered row scores a tariff. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
@@ -149,7 +149,7 @@
   },
   "dynamic": {
     "policy_name": "🏭 Trump 60% China Tariff (-$650B)",
-    "policy_description": "60% tariff on all Chinese imports (~\\$430B base). CRFB's *Options to Raise Tariff Revenue* scores it at \\$650B over FY2026-2035, and notes savings would run about 15% lower on FY2025-2034.",
+    "policy_description": "A 60% tariff on all goods from China, up from the 10.9% average duty collected in 2024, on about \\$440B of imports. CRFB's *Options to Raise Tariff Revenue* scores it at \\$650B over FY2026-2035, and notes savings would run about 15% lower on FY2025-2034.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -333.8110615585332,
@@ -280,8 +280,8 @@
       "own_row_window": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "The figure is a conventional score. It nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes. It leaves out the effect on GDP and any foreign retaliation, which are shown separately.",
-        "A 60% tariff is far outside the tariff changes the elasticities were estimated on; the model has imports from China falling to about a third of today's level.",
+        "The figure is a conventional score, measured against the tariffs in place in 2024. It starts from 2024's imports in every year, so growth in imports is left out. It nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes. It leaves out the effect on GDP, which the scenario with economic feedback shows. It also leaves out foreign retaliation.",
+        "A 60% tariff is far outside the tariff changes the elasticities were estimated on; the model has imports from China falling to about a third of their 2024 level.",
         "How far imports fall as the tariff rises rests on one set of elasticities, and goods rerouted through third countries pay no US duty in the model. That volume response is the least certain link in the chain."
       ],
       "caption": "No error band: no pre-registered row scores a tariff. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",

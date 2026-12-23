@@ -2,6 +2,34 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-009",
+      "date_logged": "2026-12-23",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/build",
+        "/audit",
+        "/ask",
+        "/classroom"
+      ],
+      "affected_presets": [
+        "tariff-auto-25pct",
+        "tariff-china-60pct",
+        "tariff-reciprocal",
+        "tariff-steel-aluminum-25pct",
+        "tariff-universal-10pct"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The five tariff pages were out of date. On February 20, 2026 the Supreme Court struck down the tariffs that rested on emergency powers, including the reciprocal schedule, and none of the pages said so. The auto and steel pages did not say that versions of those tariffs are in effect. No page said that its score is a change from the tariffs in place in 2024. CBO's February 2026 baseline already counts later tariffs, so these scores are not new revenue on top of today's. Some pages also gave import figures that the scores do not use: $380B for autos, where the score taxes $555B, and $50B for steel, where it taxes $219B. The reciprocal page put the average increase at about 20 points, and the schedule averages 28%. The universal page said that every such tariff exempts Canada and Mexico, which is wrong, and that leaving them out explains two fifths of the gap with Tax Foundation. It explains about two thirds. No score changed. Build's five starting packages no longer use a tariff, which changed two of them.",
+      "reported_by": "self-audit",
+      "reference": "fiscal_model/policy_status.py",
+      "support": {
+        "path": "fiscal_model/policy_status.py",
+        "quote": "A tariff score is a change from the duties collected in 2024"
+      }
+    },
+    {
       "id": "ERR-2026-008",
       "date_logged": "2026-12-23",
       "severity": "substantive",

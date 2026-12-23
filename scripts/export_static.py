@@ -27,7 +27,8 @@ once a night, and written as JSON under ``site_data/``:
   (``fiscal_model.policy_status``) or null, with ``pre_2025_law`` true when the
   score is measured against law before P.L. 119-21. Such a status also carries
   ``current_law`` (``fiscal_model.current_law_view``): what the preset scores on
-  the site's own current-law baseline.
+  the site's own current-law baseline. ``scored_against`` names what a tariff
+  score is a change from (the tariffs in place in 2024); it is null elsewhere.
 - ``presets/<id>.json``: one preset,
   ``{"id": …, "conventional": …, "dynamic": …, "derivation": …}``, where
   ``conventional`` and ``dynamic`` are the API's ``/score/preset`` answers for
@@ -377,7 +378,8 @@ def law_status_payload(label: str) -> dict[str, Any] | None:
         "label": status.label,
         "note": status.note.replace("\\$", "$"),
         "pre_2025_law": status.pre_2025_law,
-        "as_of": STATUS_AS_OF,
+        "scored_against": status.scored_against or None,
+        "as_of": status.as_of or STATUS_AS_OF,
         "current_law": None if answer is None else answer.to_export(),
     }
 

@@ -86,6 +86,8 @@ export function explainDisagreement(args: {
   pageValue: number;
   pageWindow: string;
   pageBaseline: string;
+  /** What the page's score is a change from when that is not current law (lawStatus.scoredAgainst). */
+  scoredAgainst?: string | null;
   cred: Credibility | null | undefined;
   producer: string;
   miss: MissExplanationRow | null | undefined;
@@ -102,7 +104,7 @@ export function explainDisagreement(args: {
       value: args.pageValue,
       change: null,
       sources: [],
-      why: "The calculator's conventional score against current law.",
+      why: `The calculator's conventional score against ${args.scoredAgainst || "current law"}.`,
     },
   ];
   // A matched run that lands on the page's own figure adds a row of nothing; leave it out.

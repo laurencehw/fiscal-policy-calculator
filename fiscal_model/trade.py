@@ -76,8 +76,9 @@ income-and-payroll offset is a published year path in
 ``data_files/trade/income_payroll_offset_path.csv``. No constant here is keyed
 to a benchmark. In particular the two coverage constants that
 used to be fitted to their own targets are gone: ``universal_coverage_rate`` is
-now 1 minus the Canada-plus-Mexico share of goods imports (the USMCA carve-out
-every universal-tariff proposal carries), and ``china_effective_coverage`` is
+now 1 minus the Canada-plus-Mexico share of goods imports (this module leaves
+the two countries out, as the April 2025 order did; CBO's and Tax Foundation's
+estimates of a 10% universal tariff do not), and ``china_effective_coverage`` is
 deleted in favour of the incremental-rate identity — a 60% tariff on China
 raises the rate by 60pp minus the 10.93% already collected, applied to the
 whole base.
@@ -202,8 +203,10 @@ TRADE_BASELINE = {
     "marginal_receipts_rate": MARGINAL_REVENUE_RATE,
 
     # Effective coverage of a universal tariff: 1 minus the Canada + Mexico
-    # share of goods imports, i.e. the USMCA carve-out every universal-tariff
-    # proposal has carried. Derived, not fitted.
+    # share of goods imports. Derived, not fitted. Leaving the two countries out
+    # is this module's choice: Executive Order 14257 covered them separately,
+    # but CBO (publication 61112) and Tax Foundation (FF861) score a 10%
+    # universal tariff with no country left out.
     "universal_coverage_rate": 0.7197,
     # `reciprocal_coverage_rate = 0.50` is gone. It was the last number in this
     # dict that was a shape assumption rather than a measurement — "a flat 20pp
@@ -687,14 +690,14 @@ class TariffPolicy(TaxPolicy):
 
 
 def create_trump_universal_10() -> TariffPolicy:
-    """10% on all imports outside the USMCA carve-out."""
+    """10 points on all goods imports except those from Canada and Mexico."""
     coverage = TRADE_BASELINE["universal_coverage_rate"]
     effective_base = TRADE_BASELINE["total_imports_billions"] * coverage
     return TariffPolicy(
         name="Trump Universal 10% Tariff",
         description=(
-            "10% tariff on all imports outside the USMCA carve-out "
-            "(~\\$2,349B base). Costs ~\\$1,700/household."
+            "10% tariff on all goods imports except those from Canada and "
+            "Mexico (~\\$2,349B base)."
         ),
         tariff_rate_change=0.10,
         import_base_billions=effective_base,

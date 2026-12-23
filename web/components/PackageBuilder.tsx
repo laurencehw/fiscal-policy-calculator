@@ -16,7 +16,7 @@ import { pngText } from "@/lib/chartpng";
 import { identityLine } from "@/lib/identity";
 import { packageCsv, packageSvg } from "@/lib/packageExport";
 import { packageBrief } from "@/lib/packageBrief";
-import { basisName, estimateNotes, oldConventionDiffers, packageEstimate, parseBasis, type Basis, type PackageEstimate } from "@/lib/packageEstimate";
+import { basisName, estimateNotes, oldConventionDiffers, onPackageBaseline, packageEstimate, parseBasis, type Basis, type PackageEstimate } from "@/lib/packageEstimate";
 import { calculatorTotal, interactionNotes, tierSentence, type PackageJoint } from "@/lib/packageJoint";
 import { copyText, renderPng, saveBlob } from "@/lib/pngdraw";
 import { packageSolvency, type SSData } from "@/lib/socialSecurity";
@@ -151,6 +151,7 @@ export function PackageBuilder({
     baseline: baselineVintage ? `CBO ${baselineVintage} baseline` : "",
     snapshot: scoresDate,
   });
+  const calculatorTag = calculatorIdentity && onPackageBaseline(calculatorIdentity, estimate);
   useEffect(() => {
     if (!ready) return;
     writeStored(selected.join(","));
@@ -324,7 +325,7 @@ export function PackageBuilder({
         ref={noticeRef}
         estimate={estimate}
         packageIdentity={packageIdentity}
-        calculatorIdentity={calculatorIdentity}
+        calculatorIdentity={calculatorTag}
         onBasis={(b) => {
           setBasis(b);
           setLegacyLink(false);
@@ -351,7 +352,7 @@ export function PackageBuilder({
         rows={rows}
         estimate={estimate}
         calculator={calculator}
-        identity={(estimate.basis === "calculator" ? calculatorIdentity : null) ?? packageIdentity}
+        identity={(estimate.basis === "calculator" ? calculatorTag : null) ?? packageIdentity}
         notes={notes}
         scoresDate={scoresDate}
         site={site}

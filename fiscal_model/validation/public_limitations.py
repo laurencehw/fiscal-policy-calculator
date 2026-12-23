@@ -53,9 +53,12 @@ _SURTAX_ON_AGI = (
     "threshold, using IRS Statistics of Income classes. " + _SURTAX_THRESHOLD
 )
 _TARIFF_CONVENTIONAL = (
-    "The figure is a conventional score. It nets out tariff avoidance and the "
-    "fall in income and payroll taxes that a tariff causes. It leaves out the "
-    "effect on GDP and any foreign retaliation, which are shown separately."
+    "The figure is a conventional score, measured against the tariffs in place "
+    "in 2024. It starts from 2024's imports in every year, so growth in imports "
+    "is left out. It nets out tariff avoidance and the fall in income and "
+    "payroll taxes that a tariff causes. It leaves out the effect on GDP, which "
+    "the scenario with economic feedback shows. It also leaves out foreign "
+    "retaliation."
 )
 _TARIFF_VOLUME = (
     "How far imports fall as the tariff rises rests on one set of elasticities, "
@@ -441,24 +444,25 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     # --- Trade ----------------------------------------------------------------
     "tariff-universal-10pct": (
         _TARIFF_CONVENTIONAL,
-        "The calculator exempts goods from Canada and Mexico that qualify under "
-        "USMCA, as every universal tariff proposed or imposed has. Tax "
-        "Foundation's figure does not, which explains about two fifths of the "
-        "gap.",
+        "The calculator leaves out everything imported from Canada and Mexico, "
+        "28% of 2024 goods imports. Tax Foundation's figure taxes those goods "
+        "too, which explains about two thirds of the gap. Its import base also "
+        "grows every year, while this calculator holds imports at their 2024 "
+        "level.",
         _TARIFF_VOLUME,
     ),
     "tariff-china-60pct": (
         _TARIFF_CONVENTIONAL,
         "A 60% tariff is far outside the tariff changes the elasticities were "
         "estimated on; the model has imports from China falling to about a "
-        "third of today's level.",
+        "third of their 2024 level.",
         _TARIFF_VOLUME,
     ),
     "tariff-reciprocal": (
         _TARIFF_CONVENTIONAL,
         "Partner rates follow Executive Order 14257's own formula on 2024 Census "
-        "trade data, and reproduce the sixteen published rates to within 0.8 "
-        "points.",
+        "trade data. I checked sixteen of them against the order's published "
+        "rates, and each comes within 0.8 points.",
         "Published estimates of the same schedule run from $1.4 trillion to "
         "$1.8 trillion; the figure carried as the benchmark is Tax Foundation's, "
         "inside that range.",
@@ -466,7 +470,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     "tariff-auto-25pct": (
         _TARIFF_CONVENTIONAL,
         "The two published scores differ by 1.7 times: Tax Foundation's reflects "
-        "later trade deals and includes heavy trucks and parts, while Yale "
+        "later trade deals and includes heavy trucks and buses, while Yale "
         "Budget Lab's scores the tariff as announced. Read the gap against that "
         "spread.",
     ),
@@ -475,8 +479,9 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "The reference figure could not be traced to a publication, so the gap "
         "measures nothing about accuracy. The import base is CBO's own list of "
         "the steel and aluminum articles the proclamations cover.",
-        "Imports of these goods already paid about 4.6% in duty in 2024 because "
-        "of country exemptions and quotas; the 25% is scored on top of that.",
+        "The steel and aluminum articles already paid about 4.6% in duty in "
+        "2024, and the metal in products made from them about 3.9%, because of "
+        "country exemptions and quotas. The score raises both to 25%.",
     ),
 }
 

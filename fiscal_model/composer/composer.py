@@ -956,7 +956,9 @@ def starting_package_eligible(option: Any) -> bool:
     published score of the policy as it stands under current law. Left out:
     illustrative rows, figures that are this repository's own estimate or a
     retired target, presets whose score answers the pre-2025 question
-    (``PolicyStatus.pre_2025_law``), and provisions already enacted, which are
+    (``PolicyStatus.pre_2025_law``), the tariffs, whose scores are changes from
+    2024's tariffs while the baseline already counts the ones imposed since
+    (``PolicyStatus.scored_against``), and provisions already enacted, which are
     in the baseline. They stay on the checklist.
     """
     from fiscal_model.ui.preset_validation import is_published_figure
@@ -964,7 +966,9 @@ def starting_package_eligible(option: Any) -> bool:
     if getattr(option, "illustrative", False):
         return False
     status = get_policy_status(option.label)
-    if status is not None and (status.pre_2025_law or status.status == "enacted"):
+    if status is not None and (
+        status.pre_2025_law or status.scored_against or status.status == "enacted"
+    ):
         return False
     return is_published_figure(option.build_id, float(option.score))
 

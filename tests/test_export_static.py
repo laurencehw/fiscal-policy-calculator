@@ -112,6 +112,12 @@ def test_law_status_reaches_the_site(exported: Path):
         "ira-clean-energy-repeal",
     } <= pre_2025
     assert index["tcja-full-extension"]["status"]["status"] == "superseded"
+    # The tariffs name what they are measured against, with the date they were checked.
+    tariffs = {pid for pid, p in index.items() if p["status"] and p["status"]["scored_against"]}
+    assert tariffs == {pid for pid in index if pid.startswith("tariff-")}
+    assert index["tariff-reciprocal"]["status"]["status"] == "struck_down"
+    assert index["tariff-reciprocal"]["status"]["scored_against"] == "the tariffs in place in 2024"
+    assert index["tariff-reciprocal"]["status"]["as_of"] > index["tcja-full-extension"]["status"]["as_of"]
     assert "\\$" not in json.dumps([p["status"] for p in index.values()])
     catalog = {row["build_id"]: row for row in _read(exported / "build-catalog.json")}
     assert catalog["tcja-full-extension"]["status"]["pre_2025_law"] is True
@@ -119,7 +125,7 @@ def test_law_status_reaches_the_site(exported: Path):
 
 
 def test_starting_packages_hold_only_current_law_published_figures(exported: Path):
-    """Build's values packages never add a pre-2025, unpublished or illustrative list price."""
+    """Build's values packages never add a pre-2025, tariff, unpublished or illustrative list price."""
     catalog = {row["build_id"]: row for row in _read(exported / "build-catalog.json")}
     for archetype in _read(exported / "values.json")["archetypes"]:
         for pick in archetype["picks"]:
@@ -128,6 +134,7 @@ def test_starting_packages_hold_only_current_law_published_figures(exported: Pat
             assert not row["illustrative"], (archetype["id"], pick["policy_id"])
             status = row["status"] or {}
             assert not status.get("pre_2025_law"), (archetype["id"], pick["policy_id"])
+            assert not status.get("scored_against"), (archetype["id"], pick["policy_id"])
             assert status.get("status") != "enacted", (archetype["id"], pick["policy_id"])
 
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { BaselineTariffNote } from "@/components/BaselineTariffNote";
 import { BudgetPageClient } from "@/components/budget/BudgetPageClient";
 import { BudgetSankey } from "@/components/budget/BudgetSankey";
 import { CompositionRibbons } from "@/components/budget/CompositionRibbons";
@@ -92,6 +93,9 @@ export default function BudgetPage() {
         <p className="note">
           Actuals run from FY{data.first_year} through FY{data.first_projected_year - 1}, and projected years from FY
           {data.first_projected_year} through FY{data.last_year} follow the {data.source.vintage_label} baseline.
+        </p>
+        <p className="note">
+          <BaselineTariffNote vintage={data.source.vintage_label} />
         </p>
       </header>
 

@@ -311,11 +311,15 @@ const CSV_COLUMNS: (keyof YearlyEffect)[] = [
   "dynamic_effect",
 ];
 
-/** One row per fiscal year: the conventional path, then the dynamic view's columns. */
-export function yearCsv(conventional: ScoreResult, dynamic: ScoreResult): string {
+/**
+ * One row per fiscal year: the conventional path, then the dynamic view's columns.
+ * `measured` names what the score is a change from when that is not the CBO baseline.
+ */
+export function yearCsv(conventional: ScoreResult, dynamic: ScoreResult, measured: string | null = null): string {
+  const basis = measured ? `Measured against ${measured}` : `Baseline ${conventional.baseline_vintage}`;
   const lines = [
     `# ${conventional.policy_name.replace(/\\\$/g, "$")}`,
-    `# Baseline ${conventional.baseline_vintage}, ${conventional.budget_window}. Billions of dollars.`,
+    `# ${basis}, ${conventional.budget_window}. Billions of dollars.`,
     "# final_effect and dynamic_effect: positive increases the deficit. revenue_effect and dynamic_feedback: positive is more revenue.",
     CSV_COLUMNS.join(","),
   ];

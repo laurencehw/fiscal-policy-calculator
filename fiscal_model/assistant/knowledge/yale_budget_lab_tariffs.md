@@ -1,68 +1,58 @@
 ---
-source: https://budgetlab.yale.edu/research
-title: Yale Budget Lab — Tariff impact analyses
+source: https://budgetlab.yale.edu/research/where-we-stand-fiscal-economic-and-distributional-effects-all-us-tariffs-enacted-2025-through-april
+title: Yale Budget Lab on the 2025 and 2026 tariffs
 org: Yale Budget Lab
-year: 2025
-keywords: [yale budget lab, tariffs, tariff, trade, import duties, consumer prices, regressive, deadweight loss, gdp effect, household cost, effective tariff rate, china tariffs, broad based tariff, retaliation]
+year: 2026
+keywords: [yale budget lab, tariffs, tariff, trade, import duties, consumer prices, regressive, gdp effect, household cost, effective tariff rate, china tariffs, reciprocal tariffs, broad based tariff, retaliation, distribution, income decile]
 ---
 
 # Yale Budget Lab on tariffs
 
-The Yale Budget Lab publishes some of the most cited microsimulation-
-based tariff impact analyses, including for the 2024–2025 tariff
-proposals. Their distinctive methodological choice is to combine
-**microsimulation of consumer-price pass-through** with **macro
-feedback** (GDP, jobs) in a single integrated estimate.
+On July 24, 2026 the Yale Budget Lab put the average statutory tariff rate at
+11.1%, the cost at about \$1,100 per household a year and the revenue at about
+\$1.9 trillion over ten years. On April 2, 2025, before the Supreme Court struck
+down much of that year's tariffs, it had put the cost at \$3,800 per household.
 
-## Headline patterns from Yale's tariff analyses
+## The tariffs in force after the ruling (July 24, 2026)
 
-- **Average household cost** (broad-based tariffs): typically reported
-  in **\$1,500–\$3,500 per household per year** range depending on the
-  tariff scenario, with bigger numbers for higher rates and more
-  comprehensive coverage.
-- **Regressivity**: tariffs are sharply regressive — bottom-quintile
-  households lose a larger share of after-tax income than top-quintile
-  households, because lower-income households spend a larger share of
-  income on tariffed goods.
-- **GDP effect**: tariffs reduce GDP through three channels:
-  (1) higher consumer prices reduce real income;
-  (2) input tariffs raise production costs for downstream industries;
-  (3) retaliation shrinks exports.
-- **Revenue**: tariff revenue is real but partially offset by reduced
-  income/payroll tax receipts as GDP falls — net revenue typically
-  comes in **below** the gross customs-duty number.
+- Average statutory tariff rate: 11.1%, rising to 11.8% by the end of 2026 under
+  the law at that date.
+- Consumer prices: about 0.7% higher.
+- Cost: about \$1,100 per household a year.
+- Revenue: about \$1.9 trillion over ten years, and somewhat less after counting
+  the smaller economy.
 
-## Methodological notes worth flagging
+Source: https://budgetlab.yale.edu/sites/default/files/page_to_pdf/1568/publication_1568.pdf.
+The Budget Lab last updated the page on November 25, 2026:
+https://budgetlab.yale.edu/research/state-us-tariffs.
 
-- **Pass-through**: Yale assumes roughly full pass-through to consumer
-  prices in the long run; pre-2025 academic literature supports this
-  (Amiti, Redding, Weinstein 2019; Cavallo et al. 2021). Short-run
-  pass-through is lower.
-- **Retaliation**: Yale models a "symmetric retaliation" baseline (other
-  countries match U.S. tariffs on U.S. exports). Without retaliation,
-  GDP effects are about a third smaller.
-- **Substitution**: Consumers shift toward non-tariffed goods over
-  time, which dampens long-run cost — but raises effective domestic
-  prices through demand reallocation.
+## All 2025 tariffs through April 2, 2025
 
-## How this maps to the app
+These figures include the "reciprocal" tariffs, which the Supreme Court struck
+down on February 20, 2026, and the foreign retaliation in place on April 2, 2025.
+They describe what those tariffs would have done if they had stayed.
 
-- The app has a `trade.py` tariff scoring module with 5 presets and the same
-  conceptual channels. Its headline is the **conventional** score — the
-  import-demand response, duty avoidance and the income-and-payroll offset —
-  and the two channels Yale folds into one integrated estimate, GDP feedback
-  and retaliation, are computed and reported *beside* it rather than netted
-  into it, because every published figure the app is checked against is a
-  conventional one. None of its constants is fitted to a published tariff
-  score; the trade levels are 2024 Census measurements, and the reciprocal
-  schedule is Executive Order 14257's own formula applied to Census bilateral
-  trade, checked against sixteen published Annex I rates.
-- For a specific Yale Budget Lab tariff number on a specific scenario
-  ("Trump 10% universal + 60% on China"), the assistant should
-  `web_search` `budgetlab.yale.edu` or `fetch_url` the specific
-  publication.
+- Average effective tariff rate: 22.5%, the highest since 1909.
+- Consumer prices: 2.3% higher in the short run.
+- Cost: \$3,800 per household a year on average, in 2024 dollars. The second
+  income decile loses \$1,700 a year, 4.0% of disposable income. The top decile
+  loses \$8,100, 1.6% of disposable income. So the tariffs were regressive: they
+  took a larger share of income from poorer households.
+- GDP: growth 0.9 percentage points lower in 2025, and the economy 0.6% smaller
+  in the long run.
+- Revenue: \$3.1 trillion over 2026 to 2035, conventional, less \$582 billion once
+  the smaller economy is counted.
 
-> Cite Yale Budget Lab when the question is about tariffs and the
-> reader wants household-level distributional detail. For revenue-only
-> tariff scores, the app's own engine is fine; for macro feedback, Yale
-> is the strongest non-government source.
+The tariffs announced on April 2 alone: \$2,100 per household and \$1.4 trillion of
+conventional revenue over 2026 to 2035.
+
+## Using these figures with this calculator
+
+- Yale's figures cover all the tariffs in place at a date. This calculator scores
+  five single tariffs, each measured against the tariffs in place in 2024, so the
+  two are not estimates of the same thing. The exception is the "reciprocal"
+  schedule, which both have scored.
+- This calculator's household-cost figures are simpler than Yale's: they assume
+  that 60% of a tariff reaches consumer prices and divide the total by the number
+  of households.
+- Cite Yale for household costs, price effects and who pays.

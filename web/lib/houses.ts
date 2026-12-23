@@ -67,11 +67,16 @@ export type StripRow = {
   rangeWidth?: number;
 };
 
-/** Law baseline the calculator uses for a preset, from its curated legal status. */
+/**
+ * Law baseline the calculator uses for a preset, from its curated legal status. Null
+ * for a tariff, whose score is a change from 2024's tariffs, so the July 2025 tax law
+ * is not what sets it apart from a published estimate.
+ */
 export function calculatorLawVintage(
-  status: Pick<LawStatus, "pre_2025_law"> | null | undefined,
-): CalculatorLawVintage {
-  return status?.pre_2025_law ? "pre_pl119_21" : "current_law_pl119_21";
+  status: Pick<LawStatus, "pre_2025_law" | "scored_against"> | null | undefined,
+): CalculatorLawVintage | null {
+  if (status?.pre_2025_law) return "pre_pl119_21";
+  return status?.scored_against ? null : "current_law_pl119_21";
 }
 
 /** Parse "FY2026-2035", "2026-2035", and the en-dash form into start and end years. */
@@ -104,7 +109,7 @@ function derivedLawSummary(
 /** Curated reasons on the record, followed by derived window and law reasons when absent. */
 export function reasonsFor(
   record: Pick<PublishedEstimate, "window" | "law_vintage" | "divergence_reasons">,
-  calc: { window: string; lawVintage: CalculatorLawVintage },
+  calc: { window: string; lawVintage: CalculatorLawVintage | null },
 ): ResolvedReason[] {
   const out: ResolvedReason[] = record.divergence_reasons.map((reason) => ({
     code: reason.code,
@@ -129,7 +134,7 @@ export function reasonsFor(
     }
   }
 
-  if (!seen.has("law_vintage")) {
+  if (calc.lawVintage !== null && !seen.has("law_vintage")) {
     const summary = derivedLawSummary(record.law_vintage, calc.lawVintage);
     if (summary !== null) {
       out.push({

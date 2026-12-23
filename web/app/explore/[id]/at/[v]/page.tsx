@@ -4,7 +4,7 @@ import { FrozenPreset } from "@/components/FrozenPreset";
 import { manifest, preset, presets, snapshotFile, snapshotIndex, views } from "@/lib/data";
 import { direction, money, plainDescription, presetDisplayName, shortLabel } from "@/lib/format";
 import { frozenEyebrow, frozenView } from "@/lib/frozenPreset";
-import { currentLawFigure } from "@/lib/lawStatus";
+import { againstPhrase, currentLawFigure } from "@/lib/lawStatus";
 import { pageMeta } from "@/lib/meta";
 import { latestEntry, resolveSnapshot } from "@/lib/research";
 import { longDate, versionRef } from "@/lib/share";
@@ -37,7 +37,7 @@ export async function generateMetadata({
     if (!file) return {};
     const c = file.conventional;
     const lawNow = currentLawFigure(info?.status, (other) => preset(other)?.conventional.ten_year_deficit_impact ?? null);
-    const against = info?.status?.pre_2025_law ? " against pre-2025 law" : "";
+    const against = againstPhrase(info?.status);
     const name = info ? presetDisplayName(info) : shortLabel(c.policy_name);
     const meta = pageMeta({
       title: name,

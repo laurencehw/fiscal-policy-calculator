@@ -137,7 +137,7 @@
         "Shows why net tariff revenue falls below a naive rate-times-imports calculation once partial coverage, import volume reductions, duty avoidance, and the income and payroll tax base offset are included.",
         "Explains why tariffs are regressive across income quintiles and why, in theory, consumer costs exceed revenue raised because the price wedge creates deadweight loss from foregone trade.",
         "Demonstrates how steep targeted tariffs trigger rapid supplier substitution that shrinks the import base, while foreign retaliation lowers US export revenue and adds supply-chain disruption.",
-        "Distinguishes partial-equilibrium estimates from general-equilibrium analysis in which dollar appreciation reduces export competitiveness and partially offsets both protection and net revenue."
+        "Distinguishes partial-equilibrium estimates from general-equilibrium analysis, in which a stronger dollar would offset part of the price increase and hurt exports, and notes that the dollar has also fallen while tariffs rose."
       ],
       "misconceptions": [
         "Multiplying the statutory tariff rate by total goods imports while ignoring coverage exclusions, volume elasticity, and the offsetting drop in income and payroll tax receipts.",
@@ -147,7 +147,7 @@
       "debrief": [
         "Why does a tariff shrink domestic income and payroll tax collections alongside raising customs duties?",
         "Why do trade economists view tariffs as a less efficient revenue instrument than income or broad consumption taxes?",
-        "How do supplier substitution, foreign retaliation, and exchange-rate appreciation alter the net fiscal and economic impact of steep tariffs?"
+        "How do supplier substitution, foreign retaliation, and changes in the dollar alter the net fiscal and economic impact of steep tariffs?"
       ],
       "drawn_from": [
         "classroom/assignments/trade_tariff.yaml"

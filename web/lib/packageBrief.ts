@@ -3,7 +3,7 @@
 // the direction in words, the baseline and years, who produced the figure, the
 // key caveat and a stable link. An aggregate is never labeled as one agency's
 // score: a list-price sum names every source and says nobody scored the package.
-import { money } from "./format";
+import { listOf, money } from "./format";
 import type { PackageEstimate } from "./packageEstimate";
 
 function amount(billions: number): string {
@@ -15,11 +15,6 @@ export function briefDirection(billions: number): string {
   if (billions > 0) return `would add ${amount(billions)} to federal deficits`;
   if (billions < 0) return `would reduce federal deficits by ${amount(billions)}`;
   return "would leave federal deficits unchanged";
-}
-
-function listOf(items: string[]): string {
-  if (items.length <= 2) return items.join(" and ");
-  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
 
 /** Who produced the figure, in words that never credit one agency with a sum. */

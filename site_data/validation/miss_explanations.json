@@ -927,8 +927,8 @@
           "code": "scope_mismatch",
           "label": "Different policy scope",
           "gap_kind": "scoring_rules",
-          "summary": "Tax Foundation applies the 10 percent tariff to the entire $3,353.7 billion goods import base with no carve-out, while this calculator exempts USMCA-qualifying Canadian and Mexican goods (28.03 percent of 2024 goods imports).",
-          "share_note": "The USMCA carve-out accounts for roughly two-fifths of the gap."
+          "summary": "Tax Foundation applies the 10 percent tariff to all $3,353.7 billion of goods imports with no carve-out, while this calculator leaves out everything from Canada and Mexico (28.03 percent of 2024 goods imports).",
+          "share_note": "Adding Canada and Mexico back, at this calculator's own method, would close about two thirds of the gap."
         }
       ],
       "gap_kinds": [

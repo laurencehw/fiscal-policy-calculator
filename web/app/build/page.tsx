@@ -4,7 +4,7 @@ import { PackageBuilder } from "@/components/PackageBuilder";
 import { budgetAnatomy, buildCatalog, manifest, packageJoint, preset, socialSecurity, valuesArchetypes } from "@/lib/data";
 import { extractScaleCheckReference } from "@/lib/scaleCheck";
 import { ARCHIVED_AREA } from "@/lib/lawStatus";
-import { againstPre2025Law, estimateIdentity, type EstimateIdentity } from "@/lib/identity";
+import { estimateIdentity, onItsBaseline, type EstimateIdentity } from "@/lib/identity";
 import { solvencySlice } from "@/lib/socialSecurity";
 import { siteUrl } from "@/lib/site";
 import { StaleLink } from "@/components/StaleLink";
@@ -52,7 +52,7 @@ export default function Build() {
     const model = scored ? estimateIdentity(scored, "model") : null;
     identities[row.build_id] = {
       published: estimateIdentity(scored ? { ...scored, cbo_source: row.source } : { ...site, credibility: null, cbo_source: row.source }, kind),
-      model: model && row.status?.pre_2025_law ? againstPre2025Law(model) : model,
+      model: model && onItsBaseline(model, row.status),
     };
   }
   return (

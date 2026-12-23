@@ -591,7 +591,8 @@ class RelativeValidator:
         from fiscal_model.trade import TRADE_BASELINE, TariffPolicy
 
         # The exercise's import base is total goods imports; the tariff reaches
-        # the share outside the USMCA carve-out, as the universal preset does.
+        # everything except imports from Canada and Mexico, as the universal
+        # preset does.
         coverage = TRADE_BASELINE["universal_coverage_rate"]
         imports = float(params.get("import_base_billions", TRADE_BASELINE["total_imports_billions"]))
         policy = TariffPolicy(

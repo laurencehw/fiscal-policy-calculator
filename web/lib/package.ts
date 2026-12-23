@@ -1,7 +1,7 @@
 // Build's package rules, as in the app's deficit_target tab: one policy per
 // exclusive group, and a policy that already contains another hides it.
 import type { EstimateIdentity } from "./identity";
-import { money, shortLabel } from "./format";
+import { listOf, money, shortLabel } from "./format";
 import { resolveCurrentLaw, type LawResolution } from "./lawStatus";
 import type { BuildRow } from "./types";
 
@@ -136,9 +136,14 @@ export function currentLawPackage(rows: BuildRow[], selected: string[]): LawReso
   return resolveCurrentLaw(selected, (id) => byId.get(id)?.status, (ids, id) => choose(rows, ids, id));
 }
 
-/** One plain sentence per archived row the resolver changed, for the summary and every export. */
+/**
+ * One plain sentence per archived row the resolver changed, then one naming the tariffs
+ * in the package, for the summary and every export. A tariff counts at its own score,
+ * which is a change from 2024's tariffs, so the total says it is not new revenue today.
+ */
 export function currentLawNotes(rows: BuildRow[], r: LawResolution): string[] {
   const name = (id: string) => shortLabel(rows.find((x) => x.build_id === id)?.label ?? id);
+  const tariffs = rows.filter((x) => r.ids.includes(x.build_id) && x.status?.scored_against);
   const price = (id: string) => {
     const row = rows.find((x) => x.build_id === id);
     return row ? ` (${money(row.score)} against pre-2025 law)` : "";
@@ -147,5 +152,14 @@ export function currentLawNotes(rows: BuildRow[], r: LawResolution): string[] {
     ...r.zero.map((z) => `${name(z.id)}${price(z.id)} is already law under P.L. 119-21, so it adds $0 to this current-law total.`),
     ...r.mapped.map((m) => `${name(m.id)} is, on current law, the same question as ${name(m.to)}, so the total counts ${name(m.to)} once in its place.`),
     ...r.unscored.map((u) => `${name(u.id)} has no current-law score here, so the total leaves it out and is a subtotal.`),
+    ...(tariffs.length ? [tariffNote(tariffs)] : []),
   ];
+}
+
+function tariffNote(rows: BuildRow[]): string {
+  const one = rows.length === 1;
+  return (
+    `The ${one ? "score" : "scores"} for ${listOf(rows.map((x) => shortLabel(x.label)))} ${one ? "is a change" : "are changes"} from ` +
+    `${rows[0].status?.scored_against}, so ${one ? "it is" : "they are"} not new revenue on top of today's tariffs.`
+  );
 }

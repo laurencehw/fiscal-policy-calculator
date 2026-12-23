@@ -1,7 +1,7 @@
 {
   "id": "trade_tariff",
   "title": "Tariffs and Trade Policy: Revenue, Prices, and Retaliation",
-  "description": "Analyze the economic effects of tariff policy. Estimate tariff revenue, consumer price impacts, retaliation costs, and distributional effects. Compare the 2025 tariff package to historical US tariff policy.",
+  "description": "Analyze the economic effects of tariff policy. Estimate tariff revenue, consumer price impacts, retaliation costs, and distributional effects, using the 2025 tariffs and what has happened to them since.",
   "levels": [
     "undergraduate",
     "graduate",
@@ -59,7 +59,7 @@
         },
         {
           "level": 2,
-          "text": "The model scores a universal 10% tariff at about −$1,350B over 10 years (negative = revenue gain). It is below the arithmetic above because some duty is avoided and the tariff shrinks the income and payroll tax base (the standard offset of about 24% of gross duty). The CBO February 2026 baseline incorporates enacted tariffs at ~$270B/year."
+          "text": "The model scores a universal 10% tariff at about −$1,350B over 10 years (negative = revenue gain). It is below the arithmetic above because some duty is avoided and the tariff shrinks the income and payroll tax base (the standard offset of about 24% of gross duty). The model measures from the tariffs in place in 2024, which brought in about $77B. CBO's February 2026 baseline already counts about $400B a year, from the tariffs in place in November 2025, so the model's figure is not what a new 10% tariff would add today."
         }
       ],
       "checked": true,
@@ -111,7 +111,7 @@
       "title": "China Tariffs: Revenue vs. Retaliation",
       "type": "comparison",
       "level": "graduate",
-      "prompt": "The 2025 tariff package on Chinese goods imposes 145% tariffs on ~$430B of Chinese imports. China has retaliated with 125% tariffs on US exports.\nModel the net fiscal effect:\n\n  (a) US tariff revenue from China goods (at 145%, with substitution)\n  (b) Loss of US export revenue from Chinese retaliation (~$150B/yr exports)\n  (c) Consumer price increases for China-specific goods (electronics, etc.)\n  (d) Net 10-year fiscal position\n\nAt high tariff rates (>30%), substitution accelerates as businesses switch to non-China suppliers. Use the model's high-tariff elasticity multiplier of 2.0.\nEstimate the net 10-year revenue effect of the China-specific tariff package.\nEnter the net revenue raised over 10 years, in billions of dollars (a positive number).",
+      "prompt": "In April 2025 the United States raised its tariffs on Chinese goods to 145%, on about $440B of imports a year, and China answered with 125% on US goods. Both sides cut those rates in May 2025, and in February 2026 the Supreme Court struck down the emergency-powers tariffs behind the US rate. This exercise asks what the April 2025 rates would have raised if they had stayed for ten years.\nModel the net fiscal effect:\n\n  (a) US tariff revenue from China goods (at 145%, with substitution)\n  (b) Loss of US export revenue from Chinese retaliation (~$143B/yr exports)\n  (c) Consumer price increases for China-specific goods (electronics, etc.)\n  (d) Net 10-year fiscal position\n\nAt high tariff rates (>30%), substitution accelerates as businesses switch to non-China suppliers. Use the model's high-tariff elasticity multiplier of 2.0.\nEstimate the net 10-year revenue effect of the China tariffs at those rates.\nEnter the net revenue raised over 10 years, in billions of dollars (a positive number).",
       "parameters": [
         {
           "name": "tariff_rate",
@@ -129,7 +129,7 @@
           "min": 100.0,
           "max": 500.0,
           "step": 10.0,
-          "default": 430.0,
+          "default": 440.0,
           "unit": "$B",
           "description": ""
         }
@@ -137,24 +137,24 @@
       "hints": [
         {
           "level": 1,
-          "text": "At 145% tariff with 2x elasticity multiplier above 30%: Price increase = 145% × 60% pass-through = 87% consumer price rise. Volume reduction = 2 × 0.50 elasticity × 87% ≈ 87% import reduction. Remaining imports: $430B × 0.13 = $56B. Annual revenue: 145% × $56B ≈ $81B (before China's existing tariff offset). This is much less than a naive rate×base calculation would suggest."
+          "text": "At 145% tariff with 2x elasticity multiplier above 30%: Price increase = 145% × 60% pass-through = 87% consumer price rise. Volume reduction = 2 × 0.50 elasticity × 87% ≈ 87% import reduction. Remaining imports: $440B × 0.13 = $57B. Annual revenue: 145% × $57B ≈ $83B (before subtracting the duty already collected on Chinese goods in 2024). This is much less than a naive rate×base calculation would suggest."
         },
         {
           "level": 2,
-          "text": "Chinese retaliation reduces US exports ~$150B/year. Revenue loss from US exporters: ~$150B × 25% corporate rate ≈ $37B/year. Net: $81B tariff revenue − $37B export loss = $44B/year. But consumer price increases and supply chain disruption create additional welfare losses not captured in revenue."
+          "text": "Suppose retaliation at 125% stops US exports to China, ~$143B/year. The model counts 25 cents of federal tax lost per dollar of lost income, so the revenue loss is $143B × 25% ≈ $36B/year. Net: $83B tariff revenue − $36B lost tax revenue = $47B/year. But consumer price increases and supply chain disruption create additional welfare losses not captured in revenue."
         }
       ],
       "checked": true,
       "check": "range_check",
       "answer_unit": "$B",
-      "insight": "At tariff rates of 100%+, the revenue effect is self-defeating. Substitution occurs so rapidly that the import base collapses and revenue falls, much like the 1930 Smoot-Hawley experience. The 145% China tariffs act closer to an import prohibition than a revenue-raising tariff. Their main effects are supply chain disruption and higher consumer prices, not fiscal savings."
+      "insight": "At rates above 100% most of the imports stop, so a higher rate can raise less money. For the five weeks it applied, the 145% rate worked more like an import ban than a source of revenue: its main effects were disrupted supply chains and higher prices. Rates that high did not last, which is another reason to be careful with a ten-year figure built on them."
     },
     {
       "id": "tariff_adv_ex1",
       "title": "General Equilibrium and Trade Policy Modeling",
       "type": "open_analysis",
       "level": "advanced",
-      "prompt": "Conduct a research-level analysis of the 2025 tariff package:\n\n  1. Model the 2025 package: universal 10%, China 145%, autos 25%, steel/aluminum 25%. Use the model's preset scoring for each component.\n  2. Compare to the Yale Budget Lab and Tax Foundation estimates.\n  3. Analyze the partial vs. general equilibrium distinction:\n     - Partial eq: takes prices/wages as fixed\n     - General eq: allows endogenous exchange rate, wage, and price adjustment\n     The real exchange rate appreciation partially offsets tariff revenue by making US exports more expensive. Estimate the exchange rate offset.\n  4. Evaluate the 2025 tariff package as a fiscal instrument: revenue efficiency (revenue/GDP cost), distributional effect, and macroeconomic stability impact.\n  5. Write a 500-word policy brief for a congressional staffer.",
+      "prompt": "Conduct a research-level analysis of the 2025 tariffs:\n\n  1. Score the main pieces. The calculator has pages for a universal 10% tariff, a 25% auto tariff and a 25% steel and aluminum tariff. It has no page for the 145% rate on China, so make your own estimate and say how you made it. Then say which of these tariffs are still in force: the Supreme Court struck down the ones that rested on emergency powers in February 2026, and the auto and metal tariffs rest on a different law.\n  2. Compare your total with the Yale Budget Lab and Tax Foundation estimates. Check first that the window, the date and the list of tariffs match.\n  3. Analyze the partial vs. general equilibrium distinction:\n     - Partial eq: takes prices/wages as fixed\n     - General eq: allows endogenous exchange rate, wage, and price adjustment\n     In theory a tariff strengthens the dollar. Imports then cost less in dollars, which offsets part of the price increase, and US exports cost more abroad. Estimate that offset, and compare it with what the dollar did in 2018-19 and in 2025.\n  4. Evaluate the 2025 tariffs as a way to raise revenue: revenue per dollar of lost GDP, who pays, and the effect on economic stability.\n  5. Write a 500-word policy brief for a congressional staffer.",
       "parameters": [
         {
           "name": "tariff_rate",
@@ -170,13 +170,13 @@
       "hints": [
         {
           "level": 1,
-          "text": "Exchange rate offset: research shows US dollar typically appreciates 1:1 with tariff rate increases (Dong 2019). A 10% universal tariff → ~10% dollar appreciation → reduces export competitiveness by ~10%, partially offsetting the tariff's protection effect."
+          "text": "The evidence on the size of the offset is mixed. Jeanne and Son (NBER Working Paper 27654) find that tariffs explain at most one fifth of the dollar's rise in 2018-19, and about two thirds of the renminbi's fall. In 2025 the dollar went the other way: by early May it was down about 10% against other major currencies while tariffs rose (Brad Setser, Council on Foreign Relations, May 5, 2025)."
         }
       ],
       "checked": false,
       "check": "none",
       "answer_unit": "$B",
-      "insight": "General equilibrium tariff analysis requires modeling exchange rate responses, which can offset 50-100% of the protection effect. Yale Budget Lab estimates the 2025 tariff package costs US households $3,800/year on average with significant macro headwinds (GDP -0.5% to -1.5%). The revenue gains are substantially smaller than naive rate×base calculations suggest."
+      "insight": "A general-equilibrium analysis has to model how the exchange rate, wages and prices respond, and the size of the exchange-rate response is uncertain. Yale Budget Lab put the cost of all the 2025 tariffs through April 2, 2025 at $3,800 per household, with GDP 0.6% lower in the long run. The revenue is well below the tariff rate times 2024 imports, because imports fall and income and payroll tax revenue falls with them."
     }
   ]
 }

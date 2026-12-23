@@ -5,6 +5,9 @@ from __future__ import annotations
 from fiscal_model.app_data import PRESET_POLICIES
 from fiscal_model.policy_status import (
     POLICY_STATUS_MAP,
+    STATUS_AS_OF,
+    TARIFF_LEVEL_SCORED_AGAINST,
+    TARIFF_STATUS_AS_OF,
     PolicyStatus,
     get_policy_status,
 )
@@ -17,12 +20,13 @@ def test_every_status_key_is_a_real_preset():
 
 
 def test_statuses_are_valid_and_carry_notes():
-    valid = {"proposed", "enacted", "superseded", "partially"}
+    valid = {"proposed", "enacted", "superseded", "partially", "in_effect", "struck_down"}
     for name, status in POLICY_STATUS_MAP.items():
         assert status.status in valid, name
         assert status.note, name
-        assert status.label
-        assert status.icon
+        # An unknown status would fall back to its own code and a blank icon.
+        assert status.label != status.status, name
+        assert status.icon != "⚪" or status.status == "proposed", name
 
 
 def test_tcja_extension_is_superseded():
@@ -68,6 +72,35 @@ def test_pre_2025_law_scores_are_flagged():
     assert "📋 Repeal SALT Cap ($1.17T)" not in flagged
     for name in flagged:
         assert POLICY_STATUS_MAP[name].status in {"superseded", "partially"}, name
+
+
+def test_every_tariff_says_what_it_is_measured_against():
+    """A tariff score is a change from 2024's tariffs, which the baseline has moved past."""
+    tariffs = {name for name, preset in PRESET_POLICIES.items() if preset.get("is_trade")}
+    assert len(tariffs) == 5
+    for name in tariffs:
+        status = get_policy_status(name)
+        assert status is not None, name
+        assert status.scored_against == TARIFF_LEVEL_SCORED_AGAINST, name
+        assert status.as_of == TARIFF_STATUS_AS_OF > STATUS_AS_OF, name
+        assert not status.pre_2025_law, name
+        assert "in place in 2024" in status.note or "collected in 2024" in status.note, name
+    # Only tariffs are measured that way.
+    assert {name for name, s in POLICY_STATUS_MAP.items() if s.scored_against} == tariffs
+
+
+def test_the_supreme_court_ruling_is_on_the_pages_it_changed():
+    """The ruling ended the emergency-powers tariffs and left Section 232 alone."""
+    by_type = {
+        preset["trade_type"]: get_policy_status(name)
+        for name, preset in PRESET_POLICIES.items()
+        if preset.get("is_trade")
+    }
+    assert by_type["reciprocal"].status == "struck_down"
+    assert by_type["auto_25"].status == by_type["steel_25"].status == "in_effect"
+    for status in by_type.values():
+        assert "Supreme Court" in status.note
+        assert "February" in status.note and "2026" in status.note
 
 
 def test_ev_credit_repeal_is_superseded():
