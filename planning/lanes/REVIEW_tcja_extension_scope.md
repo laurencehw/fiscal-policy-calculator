@@ -304,6 +304,12 @@ a year on 3.0 million returns, and the enacted relief is worth $11.3B. With the
 and the same relief is worth $82.8B. The order is worth about $71B a year. The
 gap to JCT is $74B a year.
 
+JCT's own tables show the same pattern for 2019
+([JCX-10-19](https://www.jct.gov/CMSPages/GetFile.aspx?guid=b7441bb5-d3b6-40bb-be8e-46992abedfa8),
+Tables 4 and 5). Going back to the older AMT alone, with the 2017 rates still in
+place, raises $38.6B. Going back on both raises $204.0B, which is only $5.6B more
+than going back on the rates alone.
+
 This is a check of direction and rough size only. The file's own figure for the
 older AMT with everything expired is about a sixth of the Tax Policy Center's
 ($71.6B on 7.6 million returns in 2026), so its levels are too low. The public
