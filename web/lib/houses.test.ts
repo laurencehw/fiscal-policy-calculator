@@ -12,6 +12,7 @@ import {
   calculatorLawVintage,
   estimatesSummary,
   figureText,
+  missingComparisonNote,
   plottedRecords,
   reasonsFor,
   recordLabel,
@@ -21,7 +22,7 @@ import {
   tableRows,
   windowYears,
 } from "./houses";
-import { checkStage } from "./scoreparts";
+import { checkStage, publishedScore } from "./scoreparts";
 import type { DivergenceReasonCode, EstimatesFile, PublishedEstimate } from "./types";
 
 function parseCsvLine(line: string): string[] {
@@ -427,6 +428,31 @@ test("recordTag, statusNote, estimatesSummary, recordLabel, figureText and basis
 
   assert.equal(basisText({ scoring_basis: "conventional", includes_debt_service: true }), "Conventional, with debt service");
   assert.equal(basisText({ scoring_basis: "dynamic_with_interest", includes_debt_service: true }), BASIS_LABELS.dynamic_with_interest);
+});
+
+test("a page compared with a figure that waits for my check says so", () => {
+  const comparison = { source: "Tax Foundation", billions: 1104.6, window: "CY2027-2036" };
+  const inTable = { is_scorecard_target: true };
+  const other = { is_scorecard_target: false };
+  assert.equal(
+    missingComparisonNote([other, other], comparison),
+    "This page is compared with +$1,104.6B for CY2027-2036 (Tax Foundation). That figure is not in this table because I have not yet checked it against its source.",
+  );
+  assert.match(missingComparisonNote([other], { ...comparison, window: null }), /compared with \+\$1,104\.6B \(Tax Foundation\)/);
+  assert.equal(missingComparisonNote([other, inTable], comparison), "");
+  assert.equal(missingComparisonNote([other], null), "");
+
+  // On the live pages: the table has the page's own comparison, or the page says it does not.
+  for (const info of presets()) {
+    const entry = publishedEstimates(info.id);
+    if (!entry || info.status?.pre_2025_law) continue;
+    const pub = publishedScore(info, preset(info.id)!.conventional.credibility);
+    if (!pub) continue;
+    const note = missingComparisonNote(entry.estimates, pub);
+    const listed = entry.estimates.some((rec) => rec.is_scorecard_target);
+    assert.equal(note === "", listed, info.id);
+    assert.doesNotMatch(note, /[\u2013\u2014]/, info.id);
+  }
 });
 
 test("generated copy for all committed presets avoids dashes and forbidden phrases", () => {

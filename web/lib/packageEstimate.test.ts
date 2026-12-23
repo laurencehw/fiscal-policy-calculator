@@ -49,17 +49,17 @@ test("one policy reads the same conventional figure as its own page", () => {
   const e = est(["corporate-28pct"]);
   assert.equal(e.basis, "calculator");
   assert.equal(e.value, calculator["corporate-28pct"]);
-  assert.equal(r1(e.value), -968.8);
+  assert.equal(r1(e.value), -899.6);
   assert.equal(e.other?.basis, "list");
-  assert.equal(r1(e.other!.value), -1347.0);
+  assert.equal(r1(e.other!.value), -1410.0);
   // Adding a second policy keeps the basis and the labels.
   const two = est(["corporate-28pct", "top-rate-39-6"]);
   assert.equal(two.basis, "calculator");
   assert.equal(basisName(two), "Calculator total, FY2026-2035");
 });
 
-test("15% bundle plus ACA repeal: the calculator total is never replaced by the list sum", () => {
-  const e = est(["corporate-15pct", "aca-ptc-repeal"]);
+test("estate repeal plus the foreign-profits tax: the calculator total is never replaced by the list sum", () => {
+  const e = est(["estate-repeal", "gilti-reform"]);
   assert.equal(e.basis, "calculator");
   assert.ok(e.oppositeSign);
   const { csvTotal, svg } = exported(e);
@@ -148,7 +148,7 @@ test("a total with a tariff in it is never said to rest on one baseline", () => 
   const against = "CBO February 2026 baseline and, for Reciprocal Tariffs, the tariffs in place in 2024";
   assert.equal(mixed.baseline, against);
   assert.match(exported(mixed).csv, new RegExp(`Baseline: ${against}\\. Law`));
-  assert.ok(brief(mixed).includes(`measured against the ${against}: -$2,624.2B`));
+  assert.ok(brief(mixed).includes(`measured against the ${against}: -$2,554.9B`));
   assert.match(estimateNotes(mixed)[0], /^My own conventional scores on one window, added/);
   assert.equal(onPackageBaseline(tag, mixed).baseline, "CBO Feb 2026 baseline, and the tariffs in place in 2024");
 

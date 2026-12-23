@@ -35,8 +35,8 @@ test("macroSteps identity holds for first and last years of corporate-28pct and 
       `FY${row.year}`,
     );
   }
-  assert.equal(formatMacroIdentity(corpSteps.first), "FY2026: -$71.0B + $14.8B - $2.8B = -$59.1B");
-  assert.equal(formatMacroIdentity(corpSteps.last), "FY2035: -$108.8B + $34.0B - $38.8B = -$113.5B");
+  assert.equal(formatMacroIdentity(corpSteps.first), "FY2026: -$58.4B + $12.5B - $2.3B = -$48.2B");
+  assert.equal(formatMacroIdentity(corpSteps.last), "FY2035: -$105.8B + $33.9B - $36.0B = -$107.8B");
 
   const top = preset("top-rate-39-6");
   assert.ok(top && top.derivation, "expected top-rate-39-6 derivation");

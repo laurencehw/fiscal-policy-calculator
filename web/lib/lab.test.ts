@@ -117,13 +117,13 @@ test("each LAB_PRESET_ID loads from site_data and builds a lab view matching Pre
   assert.equal(top.whoPays.engine, "microsim");
   assert.ok(top.dynamic);
 
-  // corporate-28pct: broken-out first year, Treasury published score, real-policy check, published who-pays.
+  // corporate-28pct: broken-out first year, Tax Foundation's published score, real-policy check, published who-pays.
   const corp = byId["corporate-28pct"];
   assert.ok(corp.firstYear);
   assert.ok(corp.firstYear.staticRevenue > 0);
   assert.ok(corp.firstYear.behavioralOffset > 0);
   assert.ok(corp.published);
-  assert.equal(corp.published.source, "Treasury");
+  assert.equal(corp.published.source, "Tax Foundation");
   assert.equal(corp.tierKey, "reconstruction");
   assert.ok(corp.whoPays);
   assert.equal(corp.whoPays.engine, "published");

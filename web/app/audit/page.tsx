@@ -35,6 +35,7 @@ import { presetDisplayName } from "@/lib/format";
 import { estimateIdentity } from "@/lib/identity";
 import { pageMeta } from "@/lib/meta";
 import { API_BASE } from "@/lib/research";
+import { publishedScore } from "@/lib/scoreparts";
 import { citation, longDate, versionRef } from "@/lib/share";
 import { siteUrl } from "@/lib/site";
 import { directionNote, sealedCellText, sliceCellText, sliceTables } from "@/lib/slices";
@@ -75,7 +76,9 @@ export default function AuditPage() {
   const kindCounts = gapKindCounts(misses);
   const history = historyItems(ev, sealed);
   const spreads = presets().flatMap((info) => {
-    const spread = expertSpread(info.id, publishedEstimates(info.id), preset(info.id)?.conventional.credibility);
+    const cred = preset(info.id)?.conventional.credibility;
+    const comparison = info.status?.pre_2025_law ? null : publishedScore(info, cred);
+    const spread = expertSpread(info.id, publishedEstimates(info.id), cred, comparison);
     return spread ? [{ info, spread }] : [];
   });
   const scoresDate = versionRef(m.scores_date, m.scores_fingerprint);

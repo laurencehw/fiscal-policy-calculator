@@ -129,14 +129,14 @@ test("a card's gap drivers come only from approved explanations", async () => {
     });
   assert.ok(unexplained.length > 0, "at least one published row has no approved explanation");
   for (const id of unexplained) assert.equal(compareCards([id])[0].gap ?? null, null, id);
-  const [corp] = compareCards(["corporate-28pct"]);
-  const gap = corp.gap!;
-  assert.ok(gap, "corporate 28% has an approved explanation");
-  const row = approved!.rows.biden_corporate_28;
+  const [foreign] = compareCards(["gilti-reform"]);
+  const gap = foreign.gap!;
+  assert.ok(gap, "the foreign-profits proposal has an approved explanation");
+  const row = approved!.rows.foreign_profits_full_rate;
   assert.deepEqual(gap.drivers, [...new Set(row.causes.map((cause) => cause.label))]);
-  assert.equal(gap.href, "/audit#bench-biden_corporate_28");
-  // The card is FY2026-2035 and Treasury's row FY2025-2034, so the row's own figure is given.
-  assert.equal(gap.ownWindow?.window, "FY2025-2034");
+  assert.equal(gap.href, "/audit#bench-foreign_profits_full_rate");
+  // The card is FY2026-2035 and CBO's row FY2027-2036, so the row's own figure is given.
+  assert.equal(gap.ownWindow?.window, "FY2027-2036");
   // Every card with drivers maps to an approved row and only approved labels.
   for (const card of compareCards(Object.keys(approved!.rows).length ? ["salt-cap-repeal", "tariff-universal-10pct", "aca-ptc-repeal"] : [])) {
     for (const label of card.gap?.drivers ?? []) assert.ok(Object.values(approved!.cause_labels).includes(label), label);

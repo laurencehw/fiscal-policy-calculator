@@ -12,7 +12,8 @@ import {
   spreadSentence,
   tunedLine,
 } from "./auditPlain";
-import { evidence, missExplanations, preset, publishedEstimates, sealedBattery } from "./data";
+import { evidence, missExplanations, preset, presets, publishedEstimates, sealedBattery } from "./data";
+import { publishedScore } from "./scoreparts";
 import { FIGURE_TIERS } from "./tiers";
 import type { Credibility, MissExplanations, PresetEstimates } from "./types";
 
@@ -130,6 +131,21 @@ test("the experts' spread flags scores on a different window and says where my e
   assert.match(sentence, /House B, FY2026-2035 window/);
   assert.match(sentence, /inside that range/);
   assert.equal(expertSpread("x", { estimates: [estimates.estimates[0]] } as PresetEstimates, cred), null);
+});
+
+test("the experts' spread names the page's own comparison when the range leaves it out", () => {
+  const spreadOf = (id: string) => {
+    const info = presets().find((p) => p.id === id)!;
+    const cred = preset(id)!.conventional.credibility;
+    return expertSpread(id, publishedEstimates(id), cred, publishedScore(info, cred))!;
+  };
+  // Tax Foundation's 2026 figure for the 15% rate waits for a check, so the ledger range stops at 2024.
+  assert.match(
+    spreadSentence(spreadOf("corporate-15pct")),
+    /outside that range\. The range leaves out \+\$1,104\.6B for CY2027-2036 \(Tax Foundation\), the figure this proposal is compared with, because I have not yet checked it against its source\.$/,
+  );
+  assert.doesNotMatch(spreadSentence(spreadOf("corporate-28pct")), /leaves out/);
+  assert.doesNotMatch(spreadSentence(spreadOf("tariff-reciprocal")), /leaves out/);
 });
 
 test("the reciprocal tariff preset carries a live experts' spread", () => {

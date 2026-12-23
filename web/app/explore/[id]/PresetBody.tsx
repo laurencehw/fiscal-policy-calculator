@@ -292,6 +292,7 @@ export async function PresetBody({ id }: { id: string }) {
           budgetWindow={c.budget_window}
           tierKey={chkStage.tierKey}
           lawVintage={calculatorLawVintage(status)}
+          comparison={status?.pre_2025_law ? null : pubScore}
           id="other-estimates"
         />
       ) : null}

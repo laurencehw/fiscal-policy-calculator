@@ -6,6 +6,7 @@
 import { gapPct } from "./audit";
 import { money } from "./format";
 import { plottedRecords } from "./houses";
+import type { PublishedScore } from "./scoreparts";
 import { FIGURE_TIERS, TUNING_STRESS_TEST } from "./tiers";
 import type {
   Credibility,
@@ -213,6 +214,8 @@ export type ExpertSpread = {
   rowWindow: string | null;
   /** True when the calculator's figure sits inside the outside scores' own range. */
   inside: boolean | null;
+  /** The figure the preset's own page is compared with, when the ledger does not list it yet. */
+  leftOut: PublishedScore | null;
   tierBadge: string | null;
 };
 
@@ -220,12 +223,15 @@ export type ExpertSpread = {
  * Outside scores for one preset, from the published estimates ledger: the
  * latest conventional or static figure per scorer, with any figure on a
  * different window than the calculator's own benchmark row flagged so window
- * drift is not read as economic disagreement. Null with fewer than two figures.
+ * drift is not read as economic disagreement. `comparison` is the figure the
+ * preset's page is compared with, so the sentence can say when the range leaves
+ * it out. Null with fewer than two figures.
  */
 export function expertSpread(
   presetId: string,
   estimates: PresetEstimates | null,
   cred: Credibility | null | undefined,
+  comparison: PublishedScore | null = null,
 ): ExpertSpread | null {
   if (!estimates) return null;
   const rowWindow = cred?.own_row_window?.trim() || null;
@@ -243,10 +249,11 @@ export function expertSpread(
   const high = sorted[sorted.length - 1];
   const calculator = typeof cred?.own_row_model_billions === "number" ? cred.own_row_model_billions : null;
   const inside = calculator === null ? null : calculator >= low.figure && calculator <= high.figure;
+  const leftOut = estimates.estimates.some((rec) => rec.is_scorecard_target) ? null : comparison;
   const tier = cred?.own_row_tier;
   const tierBadge =
     tier && tier in FIGURE_TIERS ? FIGURE_TIERS[tier as keyof typeof FIGURE_TIERS].badge : null;
-  return { presetId, low, high, records: sorted, calculator, rowWindow, inside, tierBadge };
+  return { presetId, low, high, records: sorted, calculator, rowWindow, inside, leftOut, tierBadge };
 }
 
 function normalizeWindow(label: string): string {
@@ -259,7 +266,11 @@ export function spreadSentence(spread: ExpertSpread): string {
   const base = `Outside scores range from ${money(spread.low.figure)} to ${money(spread.high.figure)} (${spread.low.who}${flag(spread.low)} to ${spread.high.who}${flag(spread.high)}).`;
   const off = spread.records.filter((r) => r.offWindow && r !== spread.low && r !== spread.high).length;
   const offNote = off ? ` ${off} other ${off === 1 ? "score uses" : "scores use"} a different window.` : "";
-  if (spread.calculator === null || spread.inside === null) return `${base}${offNote}`;
+  const missing = spread.leftOut;
+  const leftOut = missing
+    ? ` The range leaves out ${money(missing.billions)}${missing.window ? ` for ${missing.window}` : ""} (${missing.source}), the figure this proposal is compared with, because I have not yet checked it against its source.`
+    : "";
+  if (spread.calculator === null || spread.inside === null) return `${base}${offNote}${leftOut}`;
   const where = spread.inside ? "inside" : "outside";
-  return `${base}${offNote} My estimate on ${spread.rowWindow ?? "the published row's window"} is ${money(spread.calculator)}, ${where} that range.`;
+  return `${base}${offNote} My estimate on ${spread.rowWindow ?? "the published row's window"} is ${money(spread.calculator)}, ${where} that range.${leftOut}`;
 }
