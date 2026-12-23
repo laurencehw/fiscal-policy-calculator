@@ -25,14 +25,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from fiscal_model.corporate import CorporateTaxPolicy
+from fiscal_model.corporate import CorporateTaxPolicy, cbo_receipts_by_fiscal_year
 from fiscal_model.policies import PolicyType, SpendingPolicy, TaxPolicy
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.ui.estimator_ranges import (
-    CORPORATE_AVERAGE_BASE_BILLIONS_PER_YEAR,
-    CORPORATE_RECEIPTS_10YR_BILLIONS,
+    CORPORATE_RECORD,
+    CORPORATE_RECORD_2024,
+    CORPORATE_RECORD_2026,
     CORPORATE_RECORD_PATH,
-    CORPORATE_RECORD_WINDOW,
     CORPORATE_STATUTORY_RATE,
     corporate_estimator_range,
     corporate_per_point_record,
@@ -76,7 +76,7 @@ TRUMP_15_HEADLINE_BILLIONS = 1491.7588100276062
 
 
 def test_record_selects_exactly_the_memos_four_rows() -> None:
-    record = corporate_per_point_record()
+    record = corporate_per_point_record(CORPORATE_RECORD_2024)
     assert len(record) == 4
     assert {y.estimator for y in record} == set(MEMO_SECTION_4B_SHARES)
     assert all(y.published_step_pp for y in record)
@@ -84,7 +84,7 @@ def test_record_selects_exactly_the_memos_four_rows() -> None:
 
 def test_shares_reproduce_the_memos_section_4b_table() -> None:
     """Within 0.05pp of the printed table, computed and not transcribed."""
-    for yield_ in corporate_per_point_record():
+    for yield_ in corporate_per_point_record(CORPORATE_RECORD_2024):
         expected = MEMO_SECTION_4B_SHARES[yield_.estimator]
         assert yield_.marginal_share == pytest.approx(expected, abs=0.0005), (
             f"{yield_.estimator}: helper says {yield_.marginal_share:.4f}, "
@@ -93,48 +93,87 @@ def test_shares_reproduce_the_memos_section_4b_table() -> None:
 
 
 def test_average_base_is_cbos_own_receipts_path() -> None:
-    """The denominator is publication 59710 Table 1-1, not a fitted level."""
-    assert CORPORATE_AVERAGE_BASE_BILLIONS_PER_YEAR == pytest.approx(
-        CORPORATE_RECEIPTS_10YR_BILLIONS / CORPORATE_STATUTORY_RATE / 10.0
+    """The denominator is CBO's projected corporate receipts, not a fitted level."""
+    for record, vintage, first_year in (
+        (CORPORATE_RECORD_2024, "cbo_feb_2024", 2025),
+        (CORPORATE_RECORD_2026, "cbo_feb_2026", 2027),
+    ):
+        receipts = dict(cbo_receipts_by_fiscal_year(vintage))
+        total = sum(receipts[year] for year in range(first_year, first_year + 10))
+        assert record.receipts_10yr_billions == pytest.approx(total, abs=0.15)
+    assert CORPORATE_RECORD_2024.average_base_billions_per_year == pytest.approx(
+        2425.7143, abs=1e-3
     )
-    assert CORPORATE_AVERAGE_BASE_BILLIONS_PER_YEAR == pytest.approx(2425.7143, abs=1e-3)
 
 
 def test_baselines_agree_with_the_reconciliation_script() -> None:
-    """The one constant not read from the CSV still matches the script's own dict.
+    """The constants not read from the CSV still match the script's own dict.
 
-    ``scripts/corporate_yield_reconciliation.py`` is the memo's arithmetic and
-    imports the whole ``fiscal_model`` package, so it is exercised in a
-    subprocess rather than imported: the check is that the two never drift, not
-    that either is importable from the other.
+    The script is read as text, so the check is that the two never drift and not
+    that either can be imported from the other.
     """
     source = (REPO_ROOT / "scripts" / "corporate_yield_reconciliation.py").read_text(
         encoding="utf-8"
     )
-    marker = '"cbo_feb_2024": {'
-    start = source.index(marker)
-    block = source[start : start + 800]
-    assert f'"receipts_10yr": {CORPORATE_RECEIPTS_10YR_BILLIONS},' in block
-    assert f'"statutory_rate": {CORPORATE_STATUTORY_RATE},' in block
-    assert f'"window": "{CORPORATE_RECORD_WINDOW}",' in block
+    for record, key in (
+        (CORPORATE_RECORD_2024, "cbo_feb_2024"),
+        (CORPORATE_RECORD_2026, "cbo_feb_2026"),
+    ):
+        start = source.index(f'"{key}": {{')
+        block = source[start : start + 800]
+        assert f'"receipts_10yr": {record.receipts_10yr_billions},' in block
+        assert f'"statutory_rate": {CORPORATE_STATUTORY_RATE},' in block
+        assert f'"window": "{record.csv_windows[0]}",' in block
 
 
 def test_converting_back_to_a_sources_own_step_returns_its_printed_total() -> None:
     """The conversion is an identity at the source's own step, per source."""
-    for yield_ in corporate_per_point_record():
-        spread = corporate_estimator_range(
-            rate_change_pp=yield_.published_step_pp, model_billions=0.0
-        )
-        assert spread is not None
-        match = next(e for e in spread.estimates if e.estimator == yield_.estimator)
-        assert match.value_billions == pytest.approx(
-            yield_.published_10yr_billions, rel=1e-3
-        )
+    for record in (CORPORATE_RECORD_2024, CORPORATE_RECORD_2026):
+        for yield_ in corporate_per_point_record(record):
+            spread = corporate_estimator_range(
+                rate_change_pp=yield_.published_step_pp, model_billions=0.0, record=record
+            )
+            assert spread is not None
+            match = next(e for e in spread.estimates if e.estimator == yield_.estimator)
+            assert match.value_billions == pytest.approx(
+                yield_.published_10yr_billions, rel=1e-3
+            )
+
+
+def test_a_current_score_is_set_beside_the_scores_on_todays_law() -> None:
+    """JCT's in CBO's December 2026 volume, and Tax Foundation's two of July 2026."""
+    assert CORPORATE_RECORD is CORPORATE_RECORD_2026
+    record = corporate_per_point_record()
+    assert [(y.estimator, y.published_step_pp) for y in record] == [
+        ("JCT", 2.0),
+        ("Tax Foundation", -6.0),
+        ("Tax Foundation", 7.0),
+    ]
+    assert [y.marginal_share for y in record] == pytest.approx([0.654, 0.777, 0.850], abs=0.0005)
+
+
+def test_a_house_that_scored_both_ways_is_read_in_the_policys_direction() -> None:
+    """At the two pages' own scores, which are below both houses."""
+    rise = corporate_estimator_range(rate_change_pp=7.0, model_billions=-899.6)
+    cut = corporate_estimator_range(rate_change_pp=-6.0, model_billions=874.4)
+    assert rise is not None and cut is not None
+    assert {e.estimator: e.value_billions for e in rise.estimates} == pytest.approx(
+        {"Tax Foundation": -1410.0, "JCT": -1084.3}
+    )
+    assert {e.estimator: e.value_billions for e in cut.estimates} == pytest.approx(
+        {"Tax Foundation": 1104.6, "JCT": 929.4}
+    )
+    assert rise.model_position == cut.model_position == "smaller"
+    assert rise.distance_to_range_billions == pytest.approx(184.7, abs=0.1)
+    assert cut.distance_to_range_billions == pytest.approx(55.0, abs=0.1)
+    assert rise.estimates_below_model_share == cut.estimates_below_model_share == 0
 
 
 def test_biden_28_range_and_position() -> None:
     spread = corporate_estimator_range(
-        rate_change_pp=7.0, model_billions=BIDEN_28_HEADLINE_BILLIONS
+        rate_change_pp=7.0,
+        model_billions=BIDEN_28_HEADLINE_BILLIONS,
+        record=CORPORATE_RECORD_2024,
     )
     assert spread is not None
     assert spread.low_billions == pytest.approx(-1349.9, abs=0.1)
@@ -154,6 +193,7 @@ def test_trump_15_range_suppresses_the_bundled_share() -> None:
         rate_change_pp=-6.0,
         model_billions=TRUMP_15_HEADLINE_BILLIONS,
         bundled=("100% bonus depreciation",),
+        record=CORPORATE_RECORD_2024,
     )
     assert spread is not None
     assert spread.low_billions == pytest.approx(802.1, abs=0.1)
@@ -177,6 +217,7 @@ def test_share_comparison_is_counted_and_not_asserted() -> None:
         rate_change_pp=7.0,
         # the memo's `model derived +7pp` row, -1,292.62
         model_billions=-1292.62,
+        record=CORPORATE_RECORD_2024,
     )
     assert below_treasury is not None
     assert below_treasury.model_marginal_share == pytest.approx(0.761, abs=0.001)
@@ -189,7 +230,7 @@ def test_no_rate_step_has_no_per_point_yield() -> None:
 
 def test_position_reads_magnitude_not_sign() -> None:
     """A deficit-reduction figure below a negative bound is the *larger* effect."""
-    inside = corporate_estimator_range(rate_change_pp=7.0, model_billions=-1000.0)
+    inside = corporate_estimator_range(rate_change_pp=7.0, model_billions=-1200.0)
     smaller = corporate_estimator_range(rate_change_pp=7.0, model_billions=-500.0)
     assert inside is not None and smaller is not None
     assert inside.model_position == "inside"
@@ -267,7 +308,10 @@ def test_per_point_is_computed_and_agrees_with_the_published_column() -> None:
     material in trust, because a display that cannot reproduce its own source's
     figure invites the question of what else was rounded.
     """
-    for yield_ in corporate_per_point_record():
+    for yield_ in (
+        *corporate_per_point_record(CORPORATE_RECORD_2024),
+        *corporate_per_point_record(),
+    ):
         assert yield_.per_point_billions == pytest.approx(
             yield_.published_per_point_billions, abs=0.001
         )
@@ -291,7 +335,7 @@ def test_every_emitted_dollar_traces_to_the_shipped_record() -> None:
             for row in csv.DictReader(
                 line for line in handle if not line.startswith("#")
             )
-            if row["window"] == CORPORATE_RECORD_WINDOW
+            if row["window"] in CORPORATE_RECORD_2024.csv_windows
         ]
     expected = {
         row["estimator"]: float(row["ten_year_billions"])
@@ -299,7 +343,9 @@ def test_every_emitted_dollar_traces_to_the_shipped_record() -> None:
         * 7.0
         for row in rows
     }
-    spread = corporate_estimator_range(rate_change_pp=7.0, model_billions=0.0)
+    spread = corporate_estimator_range(
+        rate_change_pp=7.0, model_billions=0.0, record=CORPORATE_RECORD_2024
+    )
     assert spread is not None
     assert {e.estimator: e.value_billions for e in spread.estimates} == pytest.approx(
         expected, rel=1e-9
@@ -421,13 +467,12 @@ def test_range_appears_for_a_corporate_rate_run() -> None:
     joined = " ".join(captions)
     assert "Estimator range" in joined
     assert "How that range is built" in joined
-    # Both bounds, and the four houses.
-    for fragment in ("1,349.9", "935.8", "Treasury OTA", "JCT", "Tax Foundation"):
+    # Both bounds, and the two houses.
+    for fragment in ("Two houses", "1,410.0", "1,084.3", "JCT", "Tax Foundation"):
         assert fragment in joined, fragment
-    # The memo's own reason the range is a range.
+    # Why the range is a range.
     assert "not comparable across rate levels or scopes" in joined
-    assert "GILTI" in joined
-    assert "bonus depreciation" in joined
+    assert "calendar years" in joined
 
 
 def test_range_does_not_appear_for_an_income_tax_run() -> None:
@@ -483,13 +528,29 @@ def test_new_rate_is_converted_on_the_step_it_is_scored_at() -> None:
     assert "+7.0pp" in captions[0]
 
 
-def test_biden_28_caption_reads_as_the_lane_predicted() -> None:
+def _compared_with(monkeypatch, policy_id: str) -> None:
+    """Point the captions at a row no page is compared with since 2026-12-23."""
+    from fiscal_model.ui.tabs import results_summary
+
+    monkeypatch.setattr(results_summary, "_scorecard_id_for", lambda *_args: policy_id)
+
+
+def test_the_two_corporate_pages_print_the_range_alone() -> None:
+    """Their rows carry one published figure of the same reform, so nothing more."""
+    for rate_change, label in (
+        (0.07, "🏢 Raise the Corporate Rate to 28% (-$1.41T)"),
+        (-0.06, "🏢 Cut the Corporate Rate to 15% ($1.10T)"),
+    ):
+        policy = _corporate_policy(rate_change=rate_change)
+        captions = corporate_estimator_range_captions(policy, _score(policy), label)
+        assert len(captions) == 2, label
+        assert "smaller than both" in captions[0], label
+
+
+def test_biden_28_caption_reads_as_the_lane_predicted(monkeypatch) -> None:
+    _compared_with(monkeypatch, "biden_corporate_28")
     policy = _corporate_policy(name="Biden Corporate Rate to 28%")
-    captions = corporate_estimator_range_captions(
-        policy,
-        _score(policy),
-        "🏢 Biden Corporate 28% (Treasury: -$1.35T)",
-    )
+    captions = corporate_estimator_range_captions(policy, _score(policy))
     joined = " ".join(captions)
     # The scope verdict, read live from the benchmark registry.
     assert "price different reforms" in joined
@@ -498,14 +559,15 @@ def test_biden_28_caption_reads_as_the_lane_predicted() -> None:
     assert "carries a published range" not in joined
 
 
-def test_trump_15_caption_shows_the_published_range_and_the_non_overlap() -> None:
+def test_trump_15_caption_shows_the_published_range_and_the_non_overlap(monkeypatch) -> None:
+    _compared_with(monkeypatch, "trump_corporate_15")
     policy = _corporate_policy(
         name="Trump Corporate Rate Cut",
         rate_change=-0.06,
         extend_bonus_depreciation=True,
     )
     captions = corporate_estimator_range_captions(
-        policy, _score(policy), "🏢 Trump Corporate 15%"
+        policy, _score(policy), "🏢 Cut the Corporate Rate to 15% ($1.10T)"
     )
     joined = " ".join(captions)
     assert "carries a published range" in joined
@@ -525,7 +587,7 @@ def test_currency_is_escaped_so_katex_does_not_eat_it() -> None:
     """
     policy = _corporate_policy(name="Trump Corporate Rate Cut", rate_change=-0.06)
     captions = corporate_estimator_range_captions(
-        policy, _score(policy), "🏢 Trump Corporate 15%"
+        policy, _score(policy), "🏢 Cut the Corporate Rate to 15% ($1.10T)"
     )
     assert captions
     for caption in captions:

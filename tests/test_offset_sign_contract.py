@@ -254,7 +254,8 @@ def test_the_caption_fires_on_exactly_the_two_presets_that_moved(scorer):
     instead is ``corporate_mode_flip_caption``, asserted below, which names the
     figure the old default would have printed. The other 51 score to the cent
     what they scored before, so this caption must stay silent on them - a note
-    that appears everywhere explains nothing.
+    that appears everywhere explains nothing. (Lane REVIEW-corporate-receipts
+    renamed the preset ``Cut the Corporate Rate to 15%``.)
     """
     from fiscal_model.app_data import PRESET_POLICIES
     from fiscal_model.preset_handler import create_policy_from_preset
@@ -271,13 +272,13 @@ def test_the_caption_fires_on_exactly_the_two_presets_that_moved(scorer):
 
     assert len(captioned) == 1, captioned
     assert any("Repeal ACA Premium Credits" in label for label in captioned)
-    assert not any("Trump Corporate 15" in label for label in captioned)
+    assert not any("Cut the Corporate Rate to 15%" in label for label in captioned)
 
     # ...and the preset that left is covered by the caption that replaced it,
     # so no shipped figure moved twice and went unexplained once.
     from fiscal_model.ui.tabs.results_summary import corporate_mode_flip_caption
 
-    label = next(lbl for lbl in PRESET_POLICIES if "Trump Corporate 15" in lbl)
+    label = next(lbl for lbl in PRESET_POLICIES if "Cut the Corporate Rate to 15%" in lbl)
     policy = create_policy_from_preset(PRESET_POLICIES[label])
     result = scorer.score_policy(policy, dynamic=False, include_uncertainty=False)
     assert corporate_mode_flip_caption(policy, result)
@@ -401,6 +402,10 @@ def test_no_other_row_left_the_fitted_tier():
 
     Lane REVIEW-foreign-income registered two more that never had one,
     `foreign_profits_full_rate` and `export_deduction_repeal`. Counts 18/47.
+
+    Lane REVIEW-corporate-receipts registered two more beside the three older
+    corporate rows, `corporate_28_current_law` and `corporate_15_current_law`.
+    Counts 18/49.
     """
     from fiscal_model.validation import GENERIC_CATEGORY, compute_scorecard
 
@@ -419,9 +424,9 @@ def test_no_other_row_left_the_fitted_tier():
     # Lane BL1's four temporary deductions and lane BL2's two Social Security
     # options arrived after that count was 41, and lane REVIEW-SS-cap's two
     # Social Security cap rows after it was 47. Lane REVIEW-TCJA-scope took
-    # seven back out of the 49, lane REVIEW-todays-law added three and lane
-    # REVIEW-foreign-income two.
-    assert len(reconstructions) == 47, len(reconstructions)
+    # seven back out of the 49, lane REVIEW-todays-law added three, lane
+    # REVIEW-foreign-income two and lane REVIEW-corporate-receipts two.
+    assert len(reconstructions) == 49, len(reconstructions)
     # And every row that left is named, so "the tier shrank" can never be a diff
     # nobody had to explain. H9 moved a fifth, ``tcja_rates_only``, which is
     # back among the fitted rows because it repeats its published figure.
@@ -444,6 +449,10 @@ def test_no_other_row_left_the_fitted_tier():
     assert {
         "export_deduction_repeal",
         "foreign_profits_full_rate",
+    } <= reconstruction_ids
+    assert {
+        "corporate_15_current_law",
+        "corporate_28_current_law",
     } <= reconstruction_ids
     assert not (moved_by_h9 & {e.policy_id for e in fitted})
     assert {e.policy_id for e in fitted if e.carried_from_published} == {

@@ -65,7 +65,7 @@ QUOTED_ROW_IDS: tuple[str, ...] = (
     "cbo_opt64_corporate_rate_1pp",
     # Calibrated sample rows (fitted unless noted).
     "tcja_full_extension",
-    "biden_corporate_28",  # reconstruction since the credit-factor lane
+    "corporate_28_current_law",  # reconstruction, the row behind the 28% page
     "biden_ctc_2021",
     "biden_estate_reform",  # reconstruction since lane REVIEW-todays-law
     "repeal_corporate_amt",

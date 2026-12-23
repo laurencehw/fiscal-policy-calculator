@@ -292,13 +292,19 @@ test("no plotted or tabulated figure differs from site_data/estimates.json or re
   const csvRows = readCommentedCsv(
     new URL("../../fiscal_model/data_files/validation/corporate_rate_scores.csv", import.meta.url),
   );
-  const perPoints = csvRows.map((row) => Number(row.per_point_billions));
+  // A row that scored the page's own step is a published figure of that reform, so
+  // its yield times the step gives the published total back. Every other row's
+  // would be a rescaled figure.
+  const perPointsFromOtherSteps = (step: number) =>
+    csvRows
+      .filter((row) => Number(row.rate_change_pp) !== step)
+      .map((row) => Number(row.per_point_billions));
 
   const corp28 = publishedEstimates("corporate-28pct")!;
   for (const rec of [...plottedRecords(corp28.estimates), ...tableRows(corp28.estimates).map((r) => r.record)]) {
     const fig = rec.deficit_effect_billions;
     assert.ok(fig !== null);
-    for (const pp of perPoints) {
+    for (const pp of perPointsFromOtherSteps(7)) {
       assert.ok(
         Math.abs(fig - pp * 7.0) > 1e-6,
         `${rec.estimate_id}: ${fig} matched per-point * 7`,
@@ -310,7 +316,7 @@ test("no plotted or tabulated figure differs from site_data/estimates.json or re
   for (const rec of [...plottedRecords(corp15.estimates), ...tableRows(corp15.estimates).map((r) => r.record)]) {
     const fig = rec.deficit_effect_billions;
     assert.ok(fig !== null);
-    for (const pp of perPoints) {
+    for (const pp of perPointsFromOtherSteps(-6)) {
       assert.ok(
         Math.abs(fig - pp * -6.0) > 1e-6,
         `${rec.estimate_id}: ${fig} matched per-point * -6`,

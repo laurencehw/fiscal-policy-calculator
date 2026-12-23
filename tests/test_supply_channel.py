@@ -109,10 +109,10 @@ def test_only_a_corporate_rate_change_gets_a_supply_path(baseline):
 #: (-968.8, -248.8, -923.7) and (941.7, 215.2, 924.4). The supply part does not
 #: read receipts and did not move.
 PREDICTED = {
-    "Biden Corporate 28%": (-899.6, -237.2, -845.9),
+    "Raise the Corporate Rate to 28%": (-899.6, -237.2, -845.9),
     # Rate-only since 2026-12-12 (bonus depreciation is already law under
     # P.L. 119-21).
-    "Trump Corporate 15%": (874.4, 205.7, 847.1),
+    "Cut the Corporate Rate to 15%": (874.4, 205.7, 847.1),
 }
 
 
@@ -176,7 +176,7 @@ def test_the_caption_computes_the_old_feedback_from_the_run():
     from fiscal_model.composer.composer import _build_preset_policy, _scorer_for
     from fiscal_model.dynamic_view import run_dynamic_view
 
-    label = next(name for name in PRESET_POLICIES if "Biden Corporate 28%" in name)
+    label = next(name for name in PRESET_POLICIES if "Raise the Corporate Rate to 28%" in name)
     policy, use_real = _build_preset_policy(label, PRESET_POLICIES[label])
     result = _scorer_for(policy, use_real).score_policy(policy, dynamic=False)
     _, macro = run_dynamic_view(policy, result)

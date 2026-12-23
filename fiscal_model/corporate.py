@@ -530,7 +530,7 @@ BASE_PER_DOLLAR_OF_RECEIPTS = base_per_dollar_of_receipts()
 
 #: CBO February 2024 Outlook (pub. 59710) Table 1-1 printed total, the
 #: denominator Tax Foundation 2024 and PWBM 2024 are normalised against.
-#: Same figure ``estimator_ranges.CORPORATE_RECEIPTS_10YR_BILLIONS`` carries.
+#: Same figure ``estimator_ranges.CORPORATE_RECORD_2024`` carries.
 CBO_FEB_2024_CORPORATE_RECEIPTS_10YR_BILLIONS = 5094.0
 
 #: Published *rate-only* implied marginal shares that are **not** in the

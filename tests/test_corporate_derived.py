@@ -85,6 +85,11 @@ from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.validation.cbo_scores import KNOWN_SCORES
 from fiscal_model.validation.core import build_scorer_for_vintage, create_policy_from_score
 
+#: The published scores Decision 1 was taken on, all from before the July 2025 tax
+#: law. The two rows behind the pages (lane REVIEW-corporate-receipts) came later
+#: and are read apart.
+DECISION_ONE_ROWS = ("biden_corporate_28", "biden_corporate_28_fy2022", "trump_corporate_15")
+
 
 @pytest.fixture(scope="module")
 def scorer() -> FiscalPolicyScorer:
@@ -606,7 +611,7 @@ def test_decision_1_ranks_the_two_modes_on_the_registered_targets(scorer):
         errors = [
             abs(_ten_year(scorer, scenario["policy_factory"](mode=mode)) - target)
             / abs(target)
-            for scenario in CORPORATE_VALIDATION_SCENARIOS.values()
+            for scenario in (CORPORATE_VALIDATION_SCENARIOS[key] for key in DECISION_ONE_ROWS)
             for target in (scenario["expected_10yr"],)
         ]
         means[mode] = sum(errors) / len(errors)
@@ -654,18 +659,31 @@ def test_the_corporate_runner_prints_both_modes():
     from fiscal_model.validation.specialized_business import validate_all_corporate
 
     means = {}
+    newer = {}
     for mode in (CORPORATE_MODE_REPORTED, CORPORATE_MODE_DERIVED):
         rows = validate_all_corporate(verbose=False, mode=mode)
-        # Three since 2026-09-05: the FY2022 Green Book's rate-only row is the
-        # module's second published benchmark and its first reconstruction.
-        assert len(rows) == 3
-        means[mode] = sum(abs(row.percent_difference) for row in rows) / len(rows)
+        # Three from 2026-09-05, when the FY2022 Green Book's rate-only row became
+        # the module's second published benchmark, and five since 2026-12-23.
+        assert len(rows) == 5
+        assert [row.policy_id for row in rows[:3]] == list(DECISION_ONE_ROWS)
+        means[mode] = sum(abs(row.percent_difference) for row in rows[:3]) / 3
+        newer[mode] = [abs(row.percent_difference) for row in rows[3:]]
 
     # Reported was 1.92% before the offset-sign sweep signed its offset and
     # 13.02% after it; both readings scored `trump_corporate_15` against this
     # model's own +$1,920B. These are the figures against published targets.
     assert means[CORPORATE_MODE_REPORTED] == pytest.approx(48.18, abs=0.01)
     assert means[CORPORATE_MODE_DERIVED] == pytest.approx(26.13, abs=0.05)
+
+    # On Tax Foundation's two July 2026 figures the older method is the closer one,
+    # because it reads no forecast: it gives the same amount for any decade. It is
+    # 28.9% above CBO's December 2026 figure for two points, where the default is
+    # 9.7% below, and over all five rows the default still has the smaller mean.
+    assert newer[CORPORATE_MODE_REPORTED] == pytest.approx([0.91, 8.42], abs=0.01)
+    assert newer[CORPORATE_MODE_DERIVED] == pytest.approx([31.97, 15.59], abs=0.01)
+    over_five = {mode: (means[mode] * 3 + sum(newer[mode])) / 5 for mode in means}
+    assert over_five[CORPORATE_MODE_DERIVED] == pytest.approx(25.2, abs=0.05)
+    assert over_five[CORPORATE_MODE_REPORTED] == pytest.approx(30.8, abs=0.05)
 
     default = validate_all_corporate(verbose=False)
     reported = validate_all_corporate(verbose=False, mode=CORPORATE_APP_MODE)
@@ -788,6 +806,19 @@ def test_the_analysis_table_and_the_data_file_are_one_transcription():
         first = BASELINES[key]["start_year"]
         assert BASELINES[key]["annual"] == [path[year] for year in range(first, first + 10)]
         assert first + 9 == max(path)
+
+
+def test_the_yield_script_quotes_the_two_current_rows():
+    """Its table 3c prints two of the calculator's own figures, typed there."""
+    from fiscal_model.validation.specialized_business import validate_corporate_policy
+    from scripts.corporate_yield_reconciliation import MODEL_ROWS_2026
+
+    for (_label, step_pp, typed, _scope), row_id in zip(
+        MODEL_ROWS_2026, ("corporate_28_current_law", "corporate_15_current_law"), strict=True
+    ):
+        scored = validate_corporate_policy(row_id, verbose=False)
+        assert step_pp * typed < 0
+        assert typed == pytest.approx(scored.model_10yr, abs=0.005)
 
 
 def test_the_four_corporate_rows_name_their_own_outlook_edition():

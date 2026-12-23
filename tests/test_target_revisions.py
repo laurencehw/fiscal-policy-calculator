@@ -278,10 +278,6 @@ _REVISED_LABELS: dict[str, str] = {
     "reciprocal_tariffs": "\U0001f3ed Reciprocal Tariffs (-$1.5T)",
     "repeal_ev_credits": "\U0001f331 Repeal EV Credits (-$182B)",
     "repeal_salt_cap": "\U0001f4cb Repeal SALT Cap ($1.17T)",
-    # The one revised preset whose label embeds no figure, so the label had
-    # nothing to move. The figure it shows lives in CBO_SCORE_MAP instead, and
-    # the containment branch below is what checks it.
-    "trump_corporate_15": "\U0001f3e2 Trump Corporate 15%",
     "trump_universal_10": "\U0001f3ed Trump Universal 10% Tariff (-$2.17T)",
     "universal_insulin_cap": "\U0001f48a Universal Insulin Cap ($11B)",
     # H9 moved these six targets and renamed nothing; the 2026-09-11
@@ -307,11 +303,13 @@ _REVISED_LABELS: dict[str, str] = {
     ),
 }
 
-#: Revised rows no page shows any more, so no label carries their figure. Both
-#: pages moved to a proposal on today's law with a row of its own (lane
-#: REVIEW-foreign-income), and the row keeps the figure for the law its document
-#: measured, in the scenario itself.
-_REVISED_WITHOUT_A_PAGE = frozenset({"biden_gilti_reform", "fdii_repeal"})
+#: Revised rows no page shows any more, so no label carries their figure. Each
+#: page moved to a comparison on today's law with a row of its own (lanes
+#: REVIEW-foreign-income and REVIEW-corporate-receipts), and the row keeps the
+#: figure for the law its document measured, in the scenario itself.
+_REVISED_WITHOUT_A_PAGE = frozenset(
+    {"biden_gilti_reform", "fdii_repeal", "trump_corporate_15"}
+)
 
 #: List prices that quote another publisher on today's law while the scorecard
 #: row keeps the figure for the law its own document measured. Build shows
@@ -359,7 +357,6 @@ _STABLE_IDS_FOR_REVISED: dict[str, str] = {
     "reciprocal_tariffs": "tariff-reciprocal",
     "repeal_ev_credits": "ev-credit-repeal",
     "repeal_salt_cap": "salt-cap-repeal",
-    "trump_corporate_15": "corporate-15pct",
     "trump_universal_10": "tariff-universal-10pct",
     "universal_insulin_cap": "insulin-cap-universal",
     "eliminate_estate_tax": "estate-repeal",
@@ -546,6 +543,9 @@ def test_the_app_labels_carry_the_revised_figures():
         # REVIEW-foreign-income.
         "\U0001f30d Biden GILTI Reform (-$374B)",
         "\U0001f30d Repeal FDII (-$158B)",
+        # REVIEW-corporate-receipts.
+        "\U0001f3e2 Biden Corporate 28% (Treasury: -$1.35T)",
+        "\U0001f3e2 Trump Corporate 15%",
     ):
         assert stale not in CBO_SCORE_MAP
         assert stale not in PRESET_POLICIES
@@ -554,17 +554,26 @@ def test_the_app_labels_carry_the_revised_figures():
 
 
 def test_the_rows_without_a_page_still_carry_the_live_figure():
-    """No label can hold these two to the ledger, so this does."""
+    """No label can hold these three to the ledger, so this does."""
     from fiscal_model.validation.scenarios import (
+        CORPORATE_VALIDATION_SCENARIOS,
         INTERNATIONAL_VALIDATION_SCENARIOS_COMPARE,
     )
 
+    scenarios = {
+        **INTERNATIONAL_VALIDATION_SCENARIOS_COMPARE,
+        **CORPORATE_VALIDATION_SCENARIOS,
+    }
     for policy_id in _REVISED_WITHOUT_A_PAGE:
-        scenario = INTERNATIONAL_VALIDATION_SCENARIOS_COMPARE[policy_id]
+        scenario = scenarios[policy_id]
         assert "preset" not in scenario, policy_id
-        assert scenario["expected_10yr"] == pytest.approx(
-            live_target_for(policy_id).official_10yr_billions
-        ), policy_id
+        live = live_target_for(policy_id)
+        if live.is_range:
+            assert live.contains(scenario["expected_10yr"]), policy_id
+        else:
+            assert scenario["expected_10yr"] == pytest.approx(
+                live.official_10yr_billions
+            ), policy_id
 
 
 def test_the_old_foreign_income_names_still_open_their_pages():
@@ -576,6 +585,19 @@ def test_the_old_foreign_income_names_still_open_their_pages():
         ("Biden GILTI Reform", "gilti-reform"),
         ("\U0001f30d Repeal FDII (-$158B)", "fdii-repeal"),
         ("Repeal FDII", "fdii-repeal"),
+    ):
+        assert preset_id_for_token(old) == preset_id, old
+
+
+def test_the_old_corporate_names_still_open_their_pages():
+    """In a link somebody saved, with the old figure or without it."""
+    from fiscal_model.preset_ids import preset_id_for_token
+
+    for old, preset_id in (
+        ("\U0001f3e2 Biden Corporate 28% (Treasury: -$1.35T)", "corporate-28pct"),
+        ("Biden Corporate 28%", "corporate-28pct"),
+        ("\U0001f3e2 Trump Corporate 15%", "corporate-15pct"),
+        ("Trump Corporate 15%", "corporate-15pct"),
     ):
         assert preset_id_for_token(old) == preset_id, old
 
@@ -606,7 +628,6 @@ def test_the_labels_h9_left_quoting_a_superseded_figure_are_declared():
     undeclared = set(_REVISED_LABELS) - set(_LABELS_QUOTING_A_SUPERSEDED_FIGURE)
     assert undeclared == set(_REVISED_LABELS)
     assert "tcja_rates_only" in undeclared  # its label embeds no figure
-    assert "trump_corporate_15" in undeclared  # likewise
 
 
 def test_h9s_five_labels_were_renamed_and_the_old_spellings_still_resolve():

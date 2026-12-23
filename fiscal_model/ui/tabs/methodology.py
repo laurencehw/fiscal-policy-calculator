@@ -21,13 +21,13 @@ _OUT_OF_SAMPLE_SAMPLE_ROWS: tuple[tuple[str, str, str], ...] = (
 )
 _CALIBRATED_SAMPLE_ROWS: tuple[tuple[str, str, str], ...] = (
     ("tcja_full_extension", "TCJA Full Extension", "CBO"),
-    ("biden_corporate_28", "Biden Corporate 28%", "Treasury"),
     ("biden_ctc_2021", "Biden CTC 2021", "CBO (pub. 57673)"),
     ("repeal_corporate_amt", "Repeal Corporate AMT", "JCT (JCX-18-22)"),
     ("cap_employer_health", "Cap Employer Health", "JCT"),
 )
 _RECONSTRUCTION_SAMPLE_ROWS: tuple[tuple[str, str, str], ...] = (
     ("ss_donut_250k", "SS Donut Hole \\$250K", "CBO (Option 62 alt 2)"),
+    ("corporate_28_current_law", "Raise the corporate rate to 28%", "Tax Foundation"),
     ("biden_estate_reform", "For the 99.5 Percent Act (2021 estate bill)", "JCT"),
 )
 

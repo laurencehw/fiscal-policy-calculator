@@ -153,13 +153,17 @@ def test_a_tier_1_row_is_reported_as_out_of_sample_not_as_fitted():
     assert "pre-registered" in badge["caption"]
 
 
-def test_a_range_target_reports_containment_rather_than_a_percentage():
+def test_a_range_target_reports_containment_rather_than_a_percentage(monkeypatch):
     inside = get_validation_badge("pillar-two-adoption")
     assert inside is not None
     assert inside["within_range"] is True
     assert inside["rating_label"] == "Within published range"
     assert "not a measure of accuracy" in inside["caption"]
 
+    # No page is compared with a range it falls outside since the 15% corporate
+    # page took a single July 2026 figure (2026-12-23), so the older row is
+    # pointed at here.
+    monkeypatch.setitem(PRESET_ID_TO_SCORECARD_ID, "corporate-15pct", "trump_corporate_15")
     outside = get_validation_badge("corporate-15pct")
     assert outside is not None
     assert outside["within_range"] is False

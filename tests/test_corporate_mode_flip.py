@@ -25,7 +25,7 @@ from fiscal_model.corporate import (
     create_republican_corporate_cut,
 )
 from fiscal_model.scoring import FiscalPolicyScorer
-from fiscal_model.ui.estimator_ranges import corporate_estimator_range
+from fiscal_model.ui.estimator_ranges import CORPORATE_RECORD_2024, corporate_estimator_range
 from fiscal_model.ui.formatting import format_money
 from fiscal_model.ui.tabs.results_summary import (
     corporate_mode_flip_caption,
@@ -114,7 +114,9 @@ def test_metric_two_derived_is_inside_the_span_and_reported_is_not():
             policy, dynamic=False
         )
         spread = corporate_estimator_range(
-            rate_change_pp=7.0, model_billions=result.total_10_year_cost
+            rate_change_pp=7.0,
+            model_billions=result.total_10_year_cost,
+            record=CORPORATE_RECORD_2024,
         )
         positions[mode] = spread.model_position
     assert positions[CORPORATE_MODE_DERIVED] == "inside"

@@ -1,5 +1,6 @@
 # Published fiscal estimates for preset corporate-15pct (lowering the corporate rate from 21% to 15%).
 # Figures are as published, in billions of nominal dollars; positive adds to the deficit.
+# The July 2026 record awaits the owner's check against the source, so it is not exported.
 
 preset_id: corporate-15pct
 estimates:
@@ -74,7 +75,7 @@ estimates:
       to: 15.0
     scope: null
     scope_notes: "A standalone analysis of this one reform with its own revenue table."
-    is_scorecard_target: true
+    is_scorecard_target: false
     divergence_reasons: []
     provenance:
       url: "https://taxfoundation.org/blog/trump-corporate-tax-cut/"
@@ -89,5 +90,47 @@ estimates:
         match:
           policy_id: trump_corporate_15
           bound: high
+      repository_verified: null
+      supersedes: null
+
+  - estimate_id: corporate-15pct__tax_foundation_2026_07
+    estimator: tax_foundation
+    estimator_label: Tax Foundation
+    publisher_label: null
+    document_title: >-
+      Options for Reforming America's Tax Code 3.0 (2026), Option 48,
+      "Lower the Corporate Income Tax Rate to 15 Percent"
+    published_date: "2026-07"
+    window:
+      label: CY2027-2036
+      start_year: 2027
+      end_year: 2036
+      fiscal_years: false
+    baseline_vintage: >-
+      Tax Foundation General Equilibrium Model; baseline built from CBO's
+      projections, converted to calendar years
+    law_vintage: current_law_pl119_21
+    scoring_basis: conventional
+    deficit_effect_billions: 1104.6
+    deficit_range_billions: null
+    signed_convention: positive_increases_deficit
+    includes_debt_service: false
+    policy_step:
+      metric: statutory_rate_pct
+      from: 21.0
+      to: 15.0
+    scope: rate_only
+    scope_notes: "Primary deficit, calendar years, on the law since July 2025."
+    is_scorecard_target: true
+    divergence_reasons: []
+    provenance:
+      url: "https://taxfoundation.org/tax-reform-guide/option/lower-the-corporate-income-tax-rate-to-15/"
+      archive_url: null
+      page_or_table: "Option 48, conventional, primary deficit (printed p. 65)"
+      verbatim_figure_text: null
+      verification_status: pending_check
+      verified_at: null
+      verified_by: null
+      carried_from: null
       repository_verified: null
       supersedes: null

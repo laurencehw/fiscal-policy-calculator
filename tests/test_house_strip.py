@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 import api
 from fiscal_model.preset_ids import resolve_preset
 from fiscal_model.ui.estimator_ranges import corporate_estimator_range, house_strip
@@ -30,13 +32,11 @@ def test_the_corporate_strip_equals_the_converted_range():
     badge = get_validation_badge("corporate-28pct")
     assert badge is not None and badge["tier"] == TIER_RECONSTRUCTION
     strip = house_strip(
-        policy_id="biden_corporate_28",
+        policy_id="corporate_28_current_law",
         policy=policy,
         model_billions=model,
-        # Reconstruction since the credit-factor lane: `$1,900B` is fitted so
-        # *reported* hits this target, and the scorecard / app score *derived*.
-        # Passing the official figure here would label Treasury a fitted
-        # target, which is the H6 lie this lane closed.
+        # A real-policy check, so no house on the strip is the figure the score
+        # was set from.
         fitted_target_billions=None,
     )
     assert strip is not None
@@ -50,8 +50,11 @@ def test_the_corporate_strip_equals_the_converted_range():
     assert not any(row["fitted"] for row in strip["estimates"])
 
 
-def test_the_15pct_strip_is_the_published_range_not_a_scaled_28pct():
-    """A scaled 28% yield and Tax Foundation's own 15% score must not share a strip."""
+def test_the_2024_range_is_drawn_as_printed_not_as_a_scaled_28pct():
+    """A scaled 28% yield and Tax Foundation's own 15% score must not share a strip.
+
+    No page shows this row since 2026-12-23, so the id is given here.
+    """
     from fiscal_model.ui.estimator_ranges import published_range_for
 
     policy = _policy("corporate-15pct")
@@ -73,7 +76,7 @@ def test_the_15pct_strip_is_the_published_range_not_a_scaled_28pct():
     assert strip["basis"] == ""
 
 
-def test_a_published_range_is_exported_for_the_three_range_rows():
+def test_a_published_range_is_drawn_for_the_three_range_rows():
     for preset_id, policy_id in (
         ("corporate-15pct", "trump_corporate_15"),
         ("pillar-two-adoption", "pillar_two_adoption"),
@@ -88,16 +91,33 @@ def test_a_published_range_is_exported_for_the_three_range_rows():
         assert strip["range"]["low_billions"] < strip["range"]["high_billions"]
 
 
-def test_the_corporate_strips_name_the_two_houses_the_model_is_calibrated_to():
-    """BET2: the credit factor is fitted to Tax Foundation and PWBM.
+def test_the_corporate_pages_draw_the_scores_on_todays_law():
+    """JCT's in CBO's December 2026 volume, and Tax Foundation's of July 2026."""
+    for preset_id, policy_id, figures in (
+        ("corporate-28pct", "corporate_28_current_law", {"Tax Foundation": -1410.0, "JCT": -1084.3}),
+        ("corporate-15pct", "corporate_15_current_law", {"Tax Foundation": 1104.6, "JCT": 929.4}),
+    ):
+        strip = house_strip(
+            policy_id=policy_id,
+            policy=_policy(preset_id),
+            model_billions=_headline(preset_id),
+        )
+        assert strip is not None and strip["range"] is None, preset_id
+        drawn = {row["estimator"]: row["value_billions"] for row in strip["estimates"]}
+        assert drawn == pytest.approx(figures), preset_id
 
-    On both corporate strips the model's closeness to those two houses is
-    partly by construction, so they are marked and the caveat says so. JCT and
-    Treasury are not marked.
+
+def test_a_corporate_strip_says_which_two_scores_the_model_is_set_from():
+    """BET2: the credit factor is fitted to Tax Foundation's and PWBM's 2024 scores.
+
+    The newer scores on the pages' strips are not the ones it was set from, so none
+    is marked, and the caveat still names the two. The 2024 range draws those two
+    houses and marks them.
     """
-    for preset_id, policy_id in (
-        ("corporate-28pct", "biden_corporate_28"),
-        ("corporate-15pct", "trump_corporate_15"),
+    for preset_id, policy_id, marked in (
+        ("corporate-28pct", "corporate_28_current_law", set()),
+        ("corporate-15pct", "corporate_15_current_law", set()),
+        ("corporate-15pct", "trump_corporate_15", {"Tax Foundation", "Penn Wharton Budget Model"}),
     ):
         strip = house_strip(
             policy_id=policy_id,
@@ -105,11 +125,8 @@ def test_the_corporate_strips_name_the_two_houses_the_model_is_calibrated_to():
             model_billions=_headline(preset_id),
         )
         assert strip is not None
-        marked = {row["estimator"] for row in strip["estimates"] if row.get("calibrated")}
-        assert marked, preset_id
-        for name in marked:
-            assert "Tax Foundation" in name or "Penn Wharton" in name, name
-        assert "calibrated to Tax Foundation" in strip["caveat"]
+        assert {row["estimator"] for row in strip["estimates"] if row["calibrated"]} == marked
+        assert "Tax Foundation's and Penn Wharton's" in strip["caveat"]
 
 
 def test_a_non_corporate_strip_marks_nothing_calibrated():
@@ -119,7 +136,7 @@ def test_a_non_corporate_strip_marks_nothing_calibrated():
     strip = house_strip(policy_id="biden_corporate_28", policy=policy, model_billions=-1397.2)
     assert strip is not None
     assert not any(row.get("calibrated") for row in strip["estimates"])
-    assert "calibrated to Tax Foundation" not in strip["caveat"]
+    assert "Penn Wharton" not in strip["caveat"]
 
 
 def test_a_reform_two_houses_scored_draws_both_with_their_windows():

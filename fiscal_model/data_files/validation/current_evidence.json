@@ -26,25 +26,25 @@
       "tcja_rates_only"
     ],
     "reconstruction": {
-      "mean_abs_error": 35.2,
+      "mean_abs_error": 34.8,
       "median_abs_error": 29.1,
-      "n": 45,
-      "within_15pct": 13,
-      "within_25pct": 20
-    },
-    "reconstruction_carried_put_back": {
-      "mean_abs_error": 34.5,
-      "median_abs_error": 28.7,
-      "n": 52,
-      "within_15pct": 15,
-      "within_25pct": 23
-    },
-    "reconstruction_retired_held_in_place": {
-      "mean_abs_error": 50.6,
-      "median_abs_error": 29.9,
       "n": 47,
       "within_15pct": 13,
-      "within_25pct": 20
+      "within_25pct": 21
+    },
+    "reconstruction_carried_put_back": {
+      "mean_abs_error": 34.1,
+      "median_abs_error": 28.7,
+      "n": 54,
+      "within_15pct": 15,
+      "within_25pct": 24
+    },
+    "reconstruction_retired_held_in_place": {
+      "mean_abs_error": 49.6,
+      "median_abs_error": 29.9,
+      "n": 49,
+      "within_15pct": 13,
+      "within_25pct": 21
     },
     "retired_targets": {
       "n": 2,
@@ -751,12 +751,6 @@
     }
   ],
   "quoted_rows": {
-    "biden_corporate_28": {
-      "abs_percent_error": 29.1,
-      "model_10yr_billions": -955.3,
-      "official_10yr_billions": -1347.0,
-      "tier": "reconstruction"
-    },
     "biden_ctc_2021": {
       "abs_percent_error": 0.0,
       "model_10yr_billions": 1600.0,
@@ -798,6 +792,12 @@
       "model_10yr_billions": -144.9,
       "official_10yr_billions": -135.7,
       "tier": "out_of_sample"
+    },
+    "corporate_28_current_law": {
+      "abs_percent_error": 32.0,
+      "model_10yr_billions": -959.2,
+      "official_10yr_billions": -1410.0,
+      "tier": "reconstruction"
     },
     "repeal_corporate_amt": {
       "abs_percent_error": 0.2,
@@ -943,25 +943,25 @@
       "reconstruction": {
         "by_direction": [
           {
-            "design_weighted_mean_abs_error": 35.9,
-            "designs": 30,
+            "design_weighted_mean_abs_error": 35.8,
+            "designs": 31,
             "key": "reduces_deficit",
             "label": "Reduces the deficit",
-            "mean_abs_error": 35.9,
-            "median_abs_error": 24.5,
-            "n": 30,
+            "mean_abs_error": 35.8,
+            "median_abs_error": 25.3,
+            "n": 31,
             "within_15pct": 8,
             "worst_abs_error": 258.1,
             "worst_policy_id": "steel_tariff_25"
           },
           {
-            "design_weighted_mean_abs_error": 33.9,
-            "designs": 15,
+            "design_weighted_mean_abs_error": 32.7,
+            "designs": 16,
             "key": "adds_to_deficit",
             "label": "Adds to the deficit",
-            "mean_abs_error": 33.9,
-            "median_abs_error": 38.0,
-            "n": 15,
+            "mean_abs_error": 32.7,
+            "median_abs_error": 34.0,
+            "n": 16,
             "within_15pct": 5,
             "worst_abs_error": 80.8,
             "worst_policy_id": "keep_car_loan_deduction"
@@ -993,13 +993,13 @@
             "worst_policy_id": "double_enforcement"
           },
           {
-            "design_weighted_mean_abs_error": 26.7,
-            "designs": 10,
+            "design_weighted_mean_abs_error": 26.2,
+            "designs": 12,
             "key": "over_1000",
             "label": "Over $1,000B",
-            "mean_abs_error": 26.7,
+            "mean_abs_error": 26.2,
             "median_abs_error": 23.0,
-            "n": 10,
+            "n": 12,
             "within_15pct": 3,
             "worst_abs_error": 66.8,
             "worst_policy_id": "extend_tcja_amt"
@@ -1043,19 +1043,19 @@
             "worst_policy_id": "double_enforcement"
           },
           {
-            "design_weighted_mean_abs_error": 46.8,
-            "designs": 15,
+            "design_weighted_mean_abs_error": 44.1,
+            "designs": 17,
             "key": "other",
             "label": "Other publishers",
-            "mean_abs_error": 46.8,
-            "median_abs_error": 33.6,
-            "n": 15,
+            "mean_abs_error": 44.1,
+            "median_abs_error": 32.0,
+            "n": 17,
             "within_15pct": 5,
             "worst_abs_error": 258.1,
             "worst_policy_id": "steel_tariff_25"
           }
         ],
-        "n": 45,
+        "n": 47,
         "n_unsigned": 0
       }
     }

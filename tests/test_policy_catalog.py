@@ -538,8 +538,8 @@ class TestScorablePolicyMap:
 class TestDisplayName:
     def test_examples_match_web_short_label(self) -> None:
         assert (
-            pid.display_name("🏢 Biden Corporate 28% (Treasury: -$1.35T)")
-            == "Biden Corporate 28%"
+            pid.display_name("🏢 Raise the Corporate Rate to 28% (-$1.41T)")
+            == "Raise the Corporate Rate to 28%"
         )
         assert pid.display_name("🌱 Carbon Tax \\$50/ton (-$1.7T)") == "Carbon Tax $50/ton"
         assert pid.display_name("🌱 Carbon Tax \\$25/ton") == "Carbon Tax $25/ton"

@@ -2075,20 +2075,17 @@ def corporate_estimator_range_captions(
     """What the other houses scored, beside what this run scored.
 
     A corporate-rate number quoted alone reads as a consensus, and this model's
-    is not one: on CBO's February 2024 baseline over FY2025-2034, a statutory
-    point is worth 55.1% of the vintage's average corporate base to Tax
-    Foundation, 55.9% to JCT, 64.4% to PWBM and 79.5% to Treasury OTA — whose
-    row is the only one of the four that is not rate-only — while this module
-    sits above all four. ``biden_corporate_28``'s 3.7% is agreement with the
-    highest estimator on the record, not with the record
-    (``planning/memos/CORPORATE_PER_POINT_YIELD.md`` section 4b).
+    is not one. On CBO's February 2026 baseline, over 2027-2036, a statutory point
+    reaches 65.4% of the average corporate base for JCT, at a rise of two points,
+    and 85.0% for Tax Foundation, at a rise of seven, and this module sits below
+    both (``planning/lanes/REVIEW_corporate_receipts.md`` section 4.2).
 
     Returns up to three lines: the converted range and where this run sits in
     it; how the conversion is done and why per-point dollars do not compare
     across scopes or directions; and, when the run matches a benchmark that
     carries one, that benchmark's own published range or scope verdict.
 
-    Every figure is computed — from the four rows of the shipped record, from
+    Every figure is computed — from the rows of the shipped record, from
     the live target ledger, and from *this run's* own headline — so none of it
     can drift from the number above it. Returns ``()`` for anything that is not
     a corporate policy with a statutory rate step, which includes the corporate
@@ -2100,10 +2097,7 @@ def corporate_estimator_range_captions(
     if not rate_change_pp:
         return ()
 
-    from fiscal_model.ui.estimator_ranges import (
-        CORPORATE_RECORD_MEMO,
-        corporate_estimator_range,
-    )
+    from fiscal_model.ui.estimator_ranges import corporate_estimator_range
 
     # The headline's own definition — static + behavioural — rather than
     # ``final_deficit_effect``, so the range is anchored on the figure printed
@@ -2127,14 +2121,18 @@ def corporate_estimator_range_captions(
         + (f" ({est.scope_label})" if est.scope_label != "rate only" else "")
         for est in spread.estimates
     )
+    count = len(spread.estimates)
+    houses = {2: "two", 3: "three", 4: "four"}.get(count, str(count))
+    any_of = f"{'either' if count == 2 else 'any'} of the {houses}"
+    all_of = "both" if count == 2 else f"all {houses}"
     position = {
         "inside": "sits inside that range",
-        "larger": rf"prices it **larger than any of the four**, by \${spread.distance_to_range_billions:,.1f}B",
-        "smaller": rf"prices it **smaller than all four**, by \${spread.distance_to_range_billions:,.1f}B",
+        "larger": rf"prices it **larger than {any_of}**, by \${spread.distance_to_range_billions:,.1f}B",
+        "smaller": rf"prices it **smaller than {all_of}**, by \${spread.distance_to_range_billions:,.1f}B",
     }[spread.model_position]
     lines = [
-        f"**Estimator range.** Four houses have scored a corporate statutory-rate "
-        f"change on {spread.window}. Converted to this policy's "
+        f"**Estimator range.** {houses.capitalize()} houses have scored a corporate "
+        f"statutory-rate change over {spread.window}. Converted to this policy's "
         f"{rate_change_pp:+.1f}pp step they span "
         rf"**{format_money(spread.low_billions, escape=True)} to {format_money(spread.high_billions, escape=True)}** "
         rf"— {named}. This run's {format_money(model_billions, escape=True)} {position}."
@@ -2146,10 +2144,10 @@ def corporate_estimator_range_captions(
         if est.marginal_share is not None
     )
     how = (
-        f"**How that range is built.** {spread.basis.capitalize()} — every row "
-        f"scored on {spread.window} against {spread.baseline_label}, "
+        f"**How that range is built.** {spread.basis.capitalize()}. Every row "
+        f"covers {spread.window} and is set against {spread.baseline_label}, "
         f"transcribed in `corporate_rate_scores.csv` and read in "
-        f"`{CORPORATE_RECORD_MEMO}`. {spread.caveat}"
+        f"`{spread.reading}`. {spread.caveat}"
     )
     if spread.model_marginal_share is not None:
         beaten = spread.estimates_below_model_share
@@ -2159,7 +2157,7 @@ def corporate_estimator_range_captions(
             if beaten == total
             else f"above {beaten} of the {total}"
             if beaten
-            else f"below all {total}"
+            else f"below {all_of}"
         )
         how += (
             f" On the metric that removes the baseline level — the share of the "
@@ -2169,10 +2167,10 @@ def corporate_estimator_range_captions(
         )
     else:
         how += (
-            f" **And this run is one of those.** It also prices "
+            f" **This run prices more than the rate.** It also prices "
             f"{_join_clauses(bundled)}, so dividing its total by the rate step "
             f"would report a bundled figure as a property of the rate, and its "
-            f"own share is not quoted here. The four published shares are "
+            f"own share is not quoted here. The published shares are "
             f"{shares}."
         )
     lines.append(how)
@@ -2308,7 +2306,8 @@ def _corporate_benchmark_captions(
     ``trump_corporate_15`` has a **published range** because two houses scored
     21% -> 15% directly and disagree, and ``biden_corporate_28`` has a **scope
     verdict** because its figures agree with Treasury's to 0.2% while the
-    reforms do not.
+    reforms do not. Since 2026-12-23 neither row is behind a page (lane
+    REVIEW-corporate-receipts), so the two corporate pages print no such line.
     """
     from fiscal_model.ui.estimator_ranges import published_range_for, scope_verdict_for
 

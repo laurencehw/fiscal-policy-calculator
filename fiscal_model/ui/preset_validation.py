@@ -50,8 +50,8 @@ PRESET_ID_TO_SCORECARD_ID: dict[str, str] = {
     "tcja-full-extension": "tcja_full_extension",  # repeats published amounts
     "tcja-extension-no-salt-cap": "tcja_no_salt_cap",  # repeats published amounts
     "tcja-rates-only": "tcja_rates_only",  # repeats published amounts
-    "corporate-28pct": "biden_corporate_28",  # reconstruction, 29.1% (derived)
-    "corporate-15pct": "trump_corporate_15",  # reconstruction, 121.6% (range)
+    "corporate-28pct": "corporate_28_current_law",  # reconstruction, 32.0%
+    "corporate-15pct": "corporate_15_current_law",  # reconstruction, 15.6%
     "ctc-expansion-2021": "ctc_2021_current_law",  # reconstruction, 5.0%
     "ctc-extension": "ctc_extension",  # fitted, 0.0%
     "eitc-childless-expansion": "biden_eitc_childless",  # reconstruction, 9.5%
@@ -257,24 +257,16 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "corporate-28pct": (
         "runner_shape",
-        "app vs row on the FY2026-2035 vs FY2025-2034 windows: the whole of "
-        "it is the window and none of it is the runner's policy build. It "
-        "appeared on 2026-09-11 when CORPORATE_APP_MODE flipped to `derived`. "
-        "`reported` prices a rate change against a fitted profits aggregate "
-        "the engine grows from the policy's own start year, so the same "
-        "reform scores the same whichever decade is asked about. `derived` "
-        "prices it against CBO's projected corporate receipts path indexed by "
-        "fiscal year, so FY2026-2035 is a different decade from FY2025-2034. "
-        "The credit-factor lane scaled both sides; the window gap remains. "
-        "The row stays on its target's window because that is what a "
-        "benchmark is for. See planning/lanes/R5_h3b_corporate.md.",
+        "app -899.6 vs row -959.2 (6.2%), measured 2026-12-23: the page scores "
+        "FY2026-2035 and collects three quarters of its first year's tax. The "
+        "row counts ten full years from 2027, as Tax Foundation's estimate "
+        "does. See planning/lanes/REVIEW_corporate_receipts.md.",
     ),
     "corporate-15pct": (
         "runner_shape",
-        "app vs row on the FY2026-2035 vs FY2025-2034 windows: the same "
-        "mechanism as corporate-28pct. Opposite sign because this is a rate "
-        "cut. The credit-factor lane scaled the rate leg; since 2026-12-12 the "
-        "preset is rate-only.",
+        "app +874.4 vs row +932.4 (6.2%), measured 2026-12-23: the same two "
+        "differences as corporate-28pct. See "
+        "planning/lanes/REVIEW_corporate_receipts.md.",
     ),
     "ss-donut-250k": (
         "runner_shape",

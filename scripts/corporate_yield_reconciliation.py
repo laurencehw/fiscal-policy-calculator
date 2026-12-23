@@ -3,7 +3,8 @@
 Reconcile the published per-point revenue yields of a corporate rate change.
 
 Reads ``fiscal_model/data_files/validation/corporate_rate_scores.csv`` and
-prints the three tables behind ``planning/memos/CORPORATE_PER_POINT_YIELD.md``.
+prints the tables behind ``planning/memos/CORPORATE_PER_POINT_YIELD.md``, and
+table 3c, the scores on the law since July 2025, which came after it.
 Nothing here scores a policy or touches a target; it is arithmetic on published
 figures, kept in a script so the memo's numbers can be re-derived rather than
 believed.
@@ -257,7 +258,9 @@ SCORE_BASELINE = {
     "PWBM FY2025 Budget": ("cbo_feb_2024", "proxy"),
     "Tax Foundation 2024": ("cbo_feb_2024", "proxy"),
     "CRFB Offsets Bank": ("cbo_jan_2025", "proxy"),
-    "Tax Foundation Options 3.0": ("cbo_feb_2026", "proxy"),
+    "Tax Foundation 2026 cut": ("cbo_feb_2026", "proxy"),
+    "Tax Foundation 2026 rise": ("cbo_feb_2026", "proxy"),
+    "Options 2026 Option 51": ("cbo_feb_2026", "named"),
 }
 
 #: Short label per CSV row, keyed on a distinctive fragment of ``document``.
@@ -279,7 +282,9 @@ LABELS = (
     ("FY2025 Budget Proposal", "PWBM FY2025 Budget"),
     ("Biden Budget Tax Proposals", "Tax Foundation 2024"),
     ("Budget Offsets Bank", "CRFB Offsets Bank"),
-    ("Tax Code 3.0", "Tax Foundation Options 3.0"),
+    ("Option 48", "Tax Foundation 2026 cut"),
+    ("Option 49", "Tax Foundation 2026 rise"),
+    ("Option 51", "Options 2026 Option 51"),
 )
 
 # ---------------------------------------------------------------------------
@@ -303,6 +308,15 @@ MODEL_ROWS = (
     ("model derived +7pp", 7.0, -955.29, "rate_only"),
     ("model derived +1pp (pre-W6)", 1.0, -220.28, "rate_only"),
     ("model derived +7pp (pre-W6)", 7.0, -1452.14, "rate_only"),
+)
+
+#: What it scores on the February 2026 receipts, for ten full years of tax: the
+#: two rows Tax Foundation's figures are compared with, from
+#: ``validate_all_corporate``. ``tests/test_corporate_derived.py`` holds the two
+#: figures to the rows.
+MODEL_ROWS_2026 = (
+    ("model derived +7pp", 7.0, -959.24, "rate_only"),
+    ("model derived -6pp", -6.0, 932.40, "rate_only"),
 )
 
 #: The derived path's own annual path at +1pp, FY2025-2034 ($B, deficit sign),
@@ -493,6 +507,40 @@ def print_same_window(rows: list[dict]) -> None:
     )
 
 
+def print_todays_law(rows: list[dict]) -> None:
+    """The scores on the law since P.L. 119-21, everything over 2027-2036."""
+    print("\n3c. TODAY'S LAW, 2027-2036")
+    print(_rule())
+    print(
+        f"{'source':30s} {'estimator':28s} {'years':10s} {'step':>6s} "
+        f"{'B_marg/yr':>10s} {'share':>8s}"
+    )
+    print(_rule())
+    average_base = None
+    for row in rows:
+        if row["baseline_key"] != "cbo_feb_2026":
+            continue
+        average_base = row["average_base"]
+        years = "calendar" if row["window"].startswith("CY") else "fiscal"
+        print(
+            f"{row['label']:30s} {row['estimator']:28s} {years:10s} "
+            f"{row['rate_change_pp']:+.1f}pp {row['marginal_base']:10.1f} "
+            f"{row['marginal_share']:8.1%}"
+        )
+    for label, step_pp, total, _scope in MODEL_ROWS_2026:
+        marginal = abs(total) / (abs(step_pp) / 100.0) / 10.0
+        print(
+            f"{label:30s} {'fiscal-policy-calculator':28s} {'full years':10s} "
+            f"{step_pp:+.1f}pp {marginal:10.1f} {marginal / average_base:8.1%}"
+        )
+    print(_rule())
+    print(
+        "Both houses' shares are above their 2024 ones, 55.1% for Tax Foundation at\n"
+        "+7pp and 55.9% for JCT at +1pp. No document gives the reason, and\n"
+        "`planning/lanes/REVIEW_corporate_receipts.md` section 6 leaves it open."
+    )
+
+
 def print_year_by_year() -> None:
     print("\n4. MARGINAL SHARE, YEAR BY YEAR, AGAINST CBO'S OWN FEB 2024 PATH")
     print(_rule())
@@ -640,6 +688,7 @@ def main(argv: list[str] | None = None) -> int:
     print_baselines()
     print_implied(rows)
     print_same_window(rows)
+    print_todays_law(rows)
     print_year_by_year()
     print_counterfactual()
     return 0
