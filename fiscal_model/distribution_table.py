@@ -35,6 +35,19 @@ _OPPOSITE_WAYS_SHARE = 0.005
 #: nothing new, so the page does not quote it as a second estimate.
 _SHARES_OUT_A_TOTAL = (TaxExpenditurePolicy, TemporaryDeductionPolicy)
 
+#: The two figures are from the test in ``validation/benchmark_runners.py``, and
+#: ``tests/test_benchmark_runners.py`` checks that they still match it.
+SALT_TEST_NOTE = (
+    "I checked this calculation against the Joint Committee on Taxation's table for ending a "
+    "$10,000 cap. It gives returns with income below $500,000 53 percent of that tax cut, and the "
+    "Joint Committee gives them 29 percent. So the shares here for groups below $500,000 are "
+    "probably too high."
+)
+SALT_COUNT_NOTE = (
+    "I do not show how many returns pay less. That depends on who itemizes, and the file has too "
+    "many itemizers."
+)
+
 
 @dataclass(frozen=True)
 class ScoreYear:
@@ -202,10 +215,7 @@ def table_notes(policy: Any, analysis: DistributionalAnalysis) -> list[str]:
         if law is not None:
             notes.append(law.note)
             if _changes_salt(law):
-                notes.append(
-                    "I do not show how many returns pay less. That depends on who itemizes, and "
-                    "the file has too many itemizers."
-                )
+                notes += [SALT_TEST_NOTE, SALT_COUNT_NOTE]
     else:
         notes += [_bracket_split_note(policy), _incidence_note(policy)]
     return [note for note in notes if note]

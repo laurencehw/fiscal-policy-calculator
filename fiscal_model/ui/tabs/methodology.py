@@ -241,7 +241,7 @@ def render_methodology_tab(st_module: Any) -> None:
 | Marginal revenue rate | 0.25 | CBO | Revenue feedback from GDP growth |
 | Crowding out rate | 15% | Estimated from literature | Interest rate offset of deficits |
 | Labor share of output | 0.65 | BLS | Long-run production function |
-| Corporate tax incidence | 75/25 capital/labor | CBO/TPC | Distributional analysis |
+| Corporate tax, who bears it | Published shares for 2031 | JCT, August 3, 2021 | Distributional analysis |
 | Step-up lock-in multiplier | 2.0 | Calibrated to PWBM | Capital gains deferral incentive |
 """)
 

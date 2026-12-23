@@ -589,10 +589,9 @@ class TestMarginalExcessBase:
         the whole base beside a revenue score built on part of it.
 
         The gap is about 2.6x at a $400,000 threshold. Nothing shipped is wrong
-        today — the seven published distributional benchmarks are scored on
-        their own registered universes and none moved when the base default
-        changed on 2026-09-09 — but a user reading a revenue score and a
-        who-pays table off one run is reading two bases.
+        today, because every such page takes its split from the household file
+        and its total from the score, but a caller who asks for the synthetic
+        path beside a revenue score is reading two bases.
 
         This test asserts the divergence *exists*, so that closing it is a
         deliberate act with a failing test to notice, rather than a silent
@@ -621,8 +620,8 @@ class TestMarginalExcessBase:
         assert synthetic_total(True) == pytest.approx(synthetic_total(False), rel=1e-9), (
             "DistributionalEngine now reads ordinary_income_base. That is an "
             "improvement, not a failure - but it moves who-pays tables, so "
-            "re-run the seven published distributional benchmarks and update "
-            "this test deliberately."
+            "compare the pages that use the synthetic path before and after, "
+            "and update this test deliberately."
         )
 
     def test_synthetic_and_microsim_paths_agree_on_direction(self):

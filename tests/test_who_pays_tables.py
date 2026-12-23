@@ -25,7 +25,7 @@ from fiscal_model.distribution_laws import (
     first_year_in_force,
     policy_to_microsim_law,
 )
-from fiscal_model.distribution_table import score_year, table_scale
+from fiscal_model.distribution_table import SALT_TEST_NOTE, score_year, table_scale
 from fiscal_model.microsim.engine import MicroTaxCalculator
 from fiscal_model.microsim.population import load_default_population
 from fiscal_model.policies import CapitalGainsPolicy, PolicyType, TaxPolicy
@@ -209,6 +209,10 @@ class TestSiteTables:
             view = _page(preset_id)[2]
             assert "sources" not in view
             assert all("reading" not in table for table in view["groupings"].values())
+
+    def test_the_two_salt_pages_say_how_the_calculation_compares_with_a_published_table(self):
+        told = {p for p in PAGES if SALT_TEST_NOTE in _page(p)[2]["notes"]}
+        assert told == {"salt-cap-repeal", "salt-cap-40k-permanent"}
 
     def test_only_the_salt_pages_drop_the_count_among_household_tables(self):
         uncounted = {p for p in HOUSEHOLD_PAGES if not _fifths(p)["counts_measured"]}

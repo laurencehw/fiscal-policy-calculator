@@ -2,6 +2,34 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-012",
+      "date_logged": "2026-12-23",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/tailor",
+        "/methods"
+      ],
+      "affected_presets": [
+        "cap-employer-health-exclusion",
+        "charitable-deduction-cap",
+        "corporate-15pct",
+        "corporate-28pct",
+        "step-up-basis-eliminate",
+        "tcja-extension-no-salt-cap",
+        "tcja-full-extension"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The Methods page said I check the \"Who pays\" tables against seven published CBO and JCT tables. I opened the documents it relied on. Four are about something else, one cannot be found, and one has figures that differ from the ones I carried. Only CBO's table for the July 2025 tax law was right, and the split I compared with it was one I had typed in. Those accuracy figures are withdrawn. Seven pages also showed a split with no source. Extending the 2017 tax law, with or without the SALT cap, now shows the Treasury's published split, and the two corporate rate pages show the Joint Committee on Taxation's. The highest-income tenth gets 59.5% of the full extension's tax cut, where the page had said 46.2%. Returns above $1 million pay 23.1% of a corporate rate increase, where it had said 34.2%. The split of the 28% limit on charitable deductions now comes from IRS data. The pages for the $50,000 cap on the health insurance exclusion and for gains at death have no table any more, because I found no published one for those designs. I now compare my own calculation with four published tables. It is close for the 2017 tax rates and child credit, and further off for the 2021 relief payments. For ending the SALT cap, it gives returns of $1 million and over 29% of the tax cut, and the Joint Committee gives them 52%. No score changed.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_distribution_sources.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_distribution_sources.md",
+        "quote": "Six of the seven \"published\" tables are not what they say they are."
+      }
+    },
+    {
       "id": "ERR-2026-011",
       "date_logged": "2026-12-23",
       "severity": "substantive",

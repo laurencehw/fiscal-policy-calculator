@@ -110,7 +110,10 @@ TPC_RESCUE_PLAN_2021 = Source(
     ),
     table="Table T21-0039",
     date="March 8, 2021",
-    url="https://www.towleroad.com/wp-content/uploads/2021/03/t21-0039-1.pdf",
+    url=(
+        "https://taxpolicycenter.org/model-estimates/american-rescue-plan-act-2021-"
+        "senate-version-february-2021/t21-0039-major-individual"
+    ),
 )
 
 

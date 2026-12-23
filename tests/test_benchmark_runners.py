@@ -14,6 +14,7 @@ import pandas as pd
 import pytest
 
 from fiscal_model.distribution_laws import expired_rate_schedule, policy_to_microsim_law
+from fiscal_model.distribution_table import SALT_TEST_NOTE
 from fiscal_model.published_distributions import TREASURY_2025
 from fiscal_model.validation import benchmark_runners
 from fiscal_model.validation.benchmark_runners import (
@@ -60,6 +61,14 @@ class TestReadings:
         highest = comparisons["jct_salt_cap_2019"].per_group[-1]
         assert highest.published_share == pytest.approx(0.522, abs=5e-4)
         assert highest.model_share == pytest.approx(0.288, abs=5e-4)
+
+    def test_the_salt_pages_quote_this_test_as_it_stands(self, comparisons):
+        groups = comparisons["jct_salt_cap_2019"].per_group[:-2]
+        assert groups[-1].group == "$200,000 to $500,000"
+        calculated = round(100 * sum(row.model_share for row in groups))
+        published = round(100 * sum(row.published_share for row in groups))
+        assert f"below $500,000 {calculated} percent" in SALT_TEST_NOTE
+        assert f"gives them {published} percent" in SALT_TEST_NOTE
 
     def test_every_table_is_compared(self, comparisons):
         assert list(comparisons) == [b.policy_id for b in DISTRIBUTIONAL_BENCHMARKS]
