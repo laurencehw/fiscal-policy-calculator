@@ -180,7 +180,7 @@ SS_CAP_ENTERED_COMMIT = "b69b080d3c37c7254ad49f5f9908736ee85431be"
 SS_CAP_ENTERED_DATE = "2026-12-23"
 
 #: Commit in which the two cap rows were first actually scored.
-SS_CAP_FIRST_SCORED_COMMIT = "pending (stamped in the following commit)"
+SS_CAP_FIRST_SCORED_COMMIT = "8aa60778569fd45876fe35dbe7f04e675b00c4ab"
 
 #: Commit of owner decision (4) — ``planning/HIGH_STAKES_ACCURACY.md`` §4 —
 #: which withdraws the two pharma targets H9 searched and recommended

@@ -2,6 +2,32 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-010",
+      "date_logged": "2026-12-23",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/build",
+        "/audit",
+        "/ask",
+        "/budget",
+        "/classroom"
+      ],
+      "affected_presets": [
+        "ss-cap-90pct",
+        "ss-cap-eliminate"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Removing the Social Security earnings cap was scored at -$3,200.0B because I had typed in a yearly amount that adds up to that figure, and the page credited it to the Social Security Trustees. No Trustees report gives a ten-year dollar figure. Raising the cap to cover 90% of earnings was typed in the same way at -$800.0B, from an estimate that CBO made in 2018, and the page dated it 2024. The pages did say that the two scores were tuned to match, but one figure was in no publication and the other was out of date. Both proposals now use Social Security's wage statistics and CBO's projected cap for each year, as the $250,000 proposal already did. Removing the cap goes from -$3,200.0B to -$2,023.2B, and the 90% cap from -$800.0B to -$835.8B, over FY2026-2035. On CBO's own years, the two come out 10.9% and 10.5% above its latest estimates, -$1,893.3B and -$727.6B. Build's list prices are now those CBO figures. Four of its five starting packages remove the cap, so each now saves $1,306.7B less. Ask's note on Social Security still used the 2025 Trustees Report, and it now uses the 2026 one.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_social_security_cap.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_social_security_cap.md",
+        "quote": "Eliminate the cap | −$3,200.0B | **−$2,023.2B**"
+      }
+    },
+    {
       "id": "ERR-2026-009",
       "date_logged": "2026-12-23",
       "severity": "substantive",

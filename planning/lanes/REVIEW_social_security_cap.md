@@ -238,3 +238,96 @@ rather than adjusting anything:
    outside this pair moves.
 3. The Social Security page's figures from the actuaries move.
 4. Any of the seven published distribution tables moves.
+
+## Outturn
+
+*Appended 2026-12-23. The targets were entered in `b69b080d` and first scored in
+`8aa60778`.*
+
+### 1. What was registered, and what came out
+
+Every figure in §3.1 and §3.4 came out as printed there, to the decimal.
+
+| | registered | measured |
+|---|--:|--:|
+| Row: eliminate the cap, FY2027–2036, against −$1,893.3B | −$2,100.1B, 10.9% over | −$2,100.1B, **10.9%** over |
+| Row: 90% cap, FY2025–2034, against −$727.6B | −$804.1B, 10.5% over | −$804.1B, **10.5%** over |
+| Proposal: eliminate the cap, FY2026–2035 | −$2,023.2B | **−$2,023.2B** |
+| Proposal: 90% cap, FY2026–2035 | −$835.8B | **−$835.8B** |
+| $250,000 donut, row and proposal | no change | no change |
+
+The tiers and leave-one-out also came out as §3.5 has them.
+
+### 2. The falsification list
+
+1. Both rows and both proposals are within $0.1B of §3.
+2. The 44 option checks are identical in `cold_holdout.py --json`, so every
+   class and every ceiling is too. Among the exported proposals only these two
+   moved.
+3. `site_data/social-security.json` did not change.
+4. The seven published distribution tables did not change.
+
+### 3. Where a prediction was wrong
+
+§3.4 said the "Who pays" splits "may move in the last digit". They moved by up
+to a point. For the 90% cap, the $200,000–$500,000 class pays 32.2% of the tax
+where it paid 33.1%, and the class above it 45.8% where it paid 45.2%. For
+elimination the largest move is 0.25 of a point.
+
+The tables also changed year, which I had not thought of. Each used to describe
+FY2026, because a flat $320B or $80B made the first year look like a full one.
+The first year is now three quarters of a year, so the rule from
+`REVIEW_who_pays_tables.md` puts them on FY2027, at $262.3B and $108.4B before
+any behavioral response.
+
+### 4. A weakness these tables make easier to see
+
+The bracket method treats every return in an IRS income class as one earner with
+the class's average pay. Most people just above the cap sit in classes whose
+average is below it, so the method misses them. Its own total for the 90% cap is
+$67.7B against the score's $108.4B, and scaling it up pushes the missing tax onto
+the highest classes: $28,015 for a return above $1 million, where one worker
+could owe about $19,000. The three cap pages now say so. The fix is to count
+earners in the household file, which belongs to the household-file lane.
+
+### 5. Starting packages on Build
+
+List prices are now CBO's, so the four packages that hold elimination save
+$1,306.7B less. The composer picks the same twelve policies in each.
+
+| package | before | after |
+|---|--:|--:|
+| Deficit hawk | −$8,737.1B, 75% of its target | −$7,430.4B, 64% |
+| Small government | −$6,807.5B, 58% | −$5,500.8B, 47% |
+| Egalitarian | −$6,412.9B, 108% | −$5,106.2B, 86% |
+| Generational steward | −$8,766.9B, 75% | −$7,460.2B, 64% |
+| Growth first | −$3,744.7B, 48% | no change |
+
+### 6. Changed beyond the scores
+
+* **Ask's Social Security note** was on the 2025 Trustees Report. It said the
+  hospital fund lasts to 2036 and that a 90% cap closes about half of the
+  75-year gap. The 2026 report has 2033, and the actuaries' 2026 scores have 19%
+  to 24%. The note is rewritten on both, with the published ten-year figures.
+* **The bill tracker** now holds back any bill read as changing the cap. Every
+  stored reading of that kind (H.R. 1700 and S. 770) was a tax on earnings above
+  $250,000, read as a cap raised by $73,900.
+* **The published-estimates ledger** has eight new records for the two
+  proposals. All are `pending_check`, so none reaches the site until the owner
+  has read the sources.
+
+### 7. Left for later
+
+* **The first year.** People reach the cap late in the calendar year, so less
+  than three quarters of a calendar year's tax falls in the first fiscal year.
+  CBO books $54.4B for FY2027 where this method books $135.3B. For a fixed
+  distribution and even pay through the year, the share is
+  `0.75 · W(cap / 0.75) / W(cap)`, about 0.58. All three designs should move
+  together in a lane of their own.
+* **Growth.** From the second year on, this method's revenue grows 3.8% a year
+  and CBO's 2.6% for elimination, and 4.0% against 1.8% for the 90% cap. That
+  and the first year are the whole gap.
+* **CBO's older volumes** scored the 90% cap and the donut on other decades.
+  Registering them would test whether the method follows the decade.
+* **S. 2614**, which would remove the cap after 2031, is stored by the tracker
+  as a zero because its field is not one the scorer reads.
