@@ -1,0 +1,32 @@
+# CBO's spending options that Build offers, one row per Build row.
+# Source: Congressional Budget Office, "Options for Reducing the Deficit: 2027 to
+#   2036", 10 December 2026, publication 62259,
+#   https://www.cbo.gov/publication/62259. Each option has a page of its own,
+#   https://www.cbo.gov/budget-options/<page_id>. Read 2026-12-23. Transcribed by hand.
+# Billions of dollars, fiscal years, measured against CBO's February 2026 baseline.
+#   Minus lowers the deficit.
+# measure is the line CBO prints: the change in outlays, or in the deficit where an
+#   option also changes revenues.
+# "*" is CBO's own mark for an amount between zero and -$500 million.
+# Which options are here: every one that cuts spending, whose largest alternative
+#   saves at least $100 billion over ten years and has one ten-year deficit or outlay
+#   figure, taken at that alternative. Option 33 is smaller and stays because Build
+#   already had it. tests/test_spending_options.py checks the rule against
+#   validation/cbo_options_2027/option_index.csv, which lists all 64 options.
+build_id,option,page_id,title,design,starts,measure,fy2027,fy2028,fy2029,fy2030,fy2031,fy2032,fy2033,fy2034,fy2035,fy2036,total
+medicare-part-b-premiums,10,62957,Increase the Premiums Paid for Medicare Part B,"Raise the basic premium from 25 to 35 percent of the program's costs, two points a year from 2028 to 2032",January 2028,outlays,0,-12,-25,-40,-57,-76,-82,-88,-94,-101,-575
+medicare-advantage-benchmarks,15,62962,Modify Payments to Medicare Advantage Plans,Lower the benchmarks that set payments to plans by 10 percent,January 2029,outlays,0,0,-18,-51,-63,-67,-84,-79,-72,-89,-524
+social-security-retirement-age,19,62966,Raise the Full Retirement Age for Social Security,Raise the age step by step to 70,January 2028,outlays,0,-0.1,-0.3,-1.0,-2.4,-4.8,-12.6,-21.5,-34.4,-50.0,-127.1
+chained-cpi-mandatory,22,62969,Use an Alternative Measure of Inflation to Index Social Security and Other Mandatory Programs,Use the chained CPI for cost-of-living adjustments,January 2028,deficit,0,-4.5,-10.9,-18.4,-25.3,-32.5,-40.5,-48.4,-56.0,-64.7,-301.2
+va-disability-means-test,21,62968,Introduce Means-Testing for Eligibility for VA's Disability Compensation,"Take away one dollar of compensation for every two dollars of household income above $155,000",January 2028,outlays,0,-40,-47,-54,-56,-58,-65,-63,-60,-68,-511
+defense-budget-cut,23,62970,Reduce the Department of Defense's Annual Budget,"Cut the department's planned funding by $2,000 billion over ten years, about 15 percent",October 2027,outlays,0,-29,-73,-125,-178,-234,-260,-273,-285,-293,-1751
+international-affairs-funding,32,62979,Reduce Funding for International Affairs Programs,Cut funding by 25 percent,October 2027,outlays,0,-4,-8,-11,-12,-13,-14,-14,-15,-15,-106
+national-service-funding,33,62980,Eliminate Federal Funding for the Corporation for National and Community Service,"End federal funding for the agency, except for the National Service Trust",October 2027,outlays,0,-0.2,-0.8,-1.1,-1.2,-1.3,-1.3,-1.4,-1.5,-1.5,-10.4
+nondefense-discretionary-cut,36,62983,Reduce Certain Education and Transportation Grants to State and Local Governments,Cut the grants by a third,October 2027,outlays,0,-13,-31,-38,-41,-43,-45,-46,-48,-49,-353
+medicaid-per-enrollee-caps,6,62953,Establish Caps on Federal Spending for Medicaid,"Cap federal payments per enrollee, starting from 2025 spending and growing with the CPI-U",October 2029,deficit,0,0,0,-64.2,-75.6,-87.5,-102.4,-117.1,-131.9,-149.9,-728.6
+medicaid-matching-floor,7,62954,Reduce Federal Matching Rates for Medicaid,Remove the floor that keeps the federal share at 50 percent or more in every state,October 2027,deficit,0,-60.9,-63.2,-65.8,-68.9,-71.9,-75.1,-78.3,-81.5,-85.0,-650.5
+medicare-hospital-outpatient,14,62961,Reduce Payments for Hospital Outpatient Departments,"Pay the lower, site-neutral rate for services that doctors' offices commonly provide",January 2028,outlays,0,-10,-14,-17,-18,-20,-24,-25,-25,-30,-183
+medicare-graduate-education,9,62956,Consolidate and Limit Medicare Payments for Graduate Medical Education,Replace the payments with a grant that grows with the CPI-U minus one percentage point,October 2027,outlays,0,-5,-7,-10,-12,-15,-18,-21,-24,-28,-140
+medicare-340b-drugs,12,62959,Change Payments for Drugs Delivered by 340B Hospitals,Pay the drug's average sales price minus 22.5 percent,January 2028,outlays,0,-7,-9,-10,-10,-11,-13,-13,-13,-14,-101
+social-security-uniform-benefit,18,62965,Establish a Uniform Social Security Benefit,"Pay newly eligible retired and disabled workers the same benefit, 125 percent of the poverty guideline",January 2028,outlays,0,-3,-10,-22,-37,-55,-80,-113,-151,-193,-664
+social-security-high-earner-benefits,17,62964,Reduce Social Security Benefits for High Earners,"Lower the benefit formula for earnings above the 50th percentile, phased in over five years",January 2028,outlays,0,*,-2,-4,-9,-16,-25,-37,-51,-68,-212

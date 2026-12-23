@@ -108,7 +108,8 @@ EXPECTED_PRESET_IDS = (
     # salt-cap-40k-permanent).
     "mortgage-deduction-eliminate",
     "salt-deduction-eliminate",
-    # Ten CBO spending options (pub. 60557), score-only.
+    # CBO's spending options, score-only: nine that moved from the December 2024
+    # volume to the December 2026 one, one that stayed, and seven new.
     "medicare-part-b-premiums",
     "medicare-advantage-benchmarks",
     "social-security-retirement-age",
@@ -119,6 +120,13 @@ EXPECTED_PRESET_IDS = (
     "national-service-funding",
     "nondefense-discretionary-cut",
     "state-local-grants",
+    "medicaid-per-enrollee-caps",
+    "medicaid-matching-floor",
+    "medicare-hospital-outpatient",
+    "medicare-graduate-education",
+    "medicare-340b-drugs",
+    "social-security-uniform-benefit",
+    "social-security-high-earner-benefits",
 )
 
 # Progressivity the app declines to assert. Listed explicitly so shrinking

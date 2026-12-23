@@ -44,9 +44,14 @@ BUILD_ID_TO_PROVISION: dict[str, str] = {
     "ss-retirement-age-68": "C1.2",
 }
 
-#: Policies that change Social Security's finances but match no OCACT table
-#: (its retirement-age tables stop at 68 and 69; CBO's option goes to 70).
-UNMAPPED_BUILD_IDS: tuple[str, ...] = ("social-security-retirement-age",)
+#: Policies that change Social Security's finances but match no OCACT table. Its
+#: retirement-age tables stop at 68 and 69 where CBO's option goes to 70, and it
+#: has none for CBO's uniform benefit or its new step in the benefit formula.
+UNMAPPED_BUILD_IDS: tuple[str, ...] = (
+    "social-security-retirement-age",
+    "social-security-uniform-benefit",
+    "social-security-high-earner-benefits",
+)
 
 
 @lru_cache(maxsize=1)

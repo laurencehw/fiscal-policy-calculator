@@ -779,9 +779,8 @@ CBO_SCORE_MAP = {
     },
 }
 
-# Ten CBO spending options, offered on Build as score-only list prices
-# (6 Dec 2026 review, finding 6). Figures are read from the transcribed
-# CBO 60557 alternatives table, not retyped; see fiscal_model/spending_options.py.
+# CBO spending options, offered on Build as score-only list prices. Figures are
+# read from the transcribed tables, not retyped; see fiscal_model/spending_options.py.
 from fiscal_model.spending_options import (  # noqa: E402
     score_map_entries as _spending_score_map_entries,
 )
