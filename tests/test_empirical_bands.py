@@ -180,6 +180,7 @@ _NO_BAND_MODULES = (
     "ClimateEnergyPolicy",
     "DrugPricingPolicy",
     "EstateTaxPolicy",
+    "ForeignIncomePolicy",
     "IRSEnforcementPolicy",
     "InternationalTaxPolicy",
     "PremiumTaxCreditPolicy",
@@ -205,15 +206,17 @@ def test_a_module_with_no_tier1_row_gets_no_band_and_a_reason(class_name):
 
 
 def test_a_policy_type_alone_never_decides_the_class():
-    """The four modules whose ``policy_type`` misdescribes what they price.
+    """The five modules whose ``policy_type`` misdescribes what they price.
 
-    ``AMTPolicy`` and ``IRSEnforcementPolicy`` carry ``income_tax`` and
-    ``InternationalTaxPolicy`` carries ``corporate_tax``, so a type-only rule
-    would hand each of them a band measured on a different reform. Built as real
-    objects, not stubs, so the test fails if a module's declared type changes.
+    ``AMTPolicy`` and ``IRSEnforcementPolicy`` carry ``income_tax``, and
+    ``InternationalTaxPolicy`` and ``ForeignIncomePolicy`` carry
+    ``corporate_tax``, so a type-only rule would hand each of them a band
+    measured on a different reform. Built as real objects, not stubs, so the
+    test fails if a module's declared type changes.
     """
     from fiscal_model.amt import create_repeal_individual_amt
     from fiscal_model.enforcement import IRSEnforcementPolicy
+    from fiscal_model.foreign_income import create_foreign_profits_full_rate
     from fiscal_model.international import create_biden_gilti_reform
     from fiscal_model.policies import PolicyType
     from fiscal_model.tcja import create_tcja_extension
@@ -225,6 +228,10 @@ def test_a_policy_type_alone_never_decides_the_class():
     gilti = create_biden_gilti_reform()
     assert gilti.policy_type.value == "corporate_tax"
     assert band_for_policy(gilti) is None
+
+    foreign = create_foreign_profits_full_rate()
+    assert foreign.policy_type.value == "corporate_tax"
+    assert band_for_policy(foreign) is None
 
     tcja = create_tcja_extension(extend_all=True)
     assert tcja.policy_type.value == "income_tax"

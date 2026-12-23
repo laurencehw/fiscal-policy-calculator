@@ -17,6 +17,7 @@ fiscal_model/tcja.py
 fiscal_model/time_utils.py
 fiscal_model/uncertainty.py
 fiscal_model/international.py
+fiscal_model/foreign_income.py
 fiscal_model/enforcement.py
 fiscal_model/ptc.py
 fiscal_model/tax_expenditure_distributions.py
