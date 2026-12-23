@@ -204,3 +204,106 @@ than adjusting anything:
 * `corporate.py`'s older constants for foreign income, which only an unshipped factory
   reads.
 * How a corporate rate change and the corporate minimum tax affect each other.
+
+## 7. Outturn
+
+*Written 2026-12-23, after the figures were exported. Nothing in the scoring was
+changed after a result was seen.*
+
+### 7.1 Registered against measured
+
+FY2026–2035, $B, minus lowers the deficit.
+
+| | registered | measured | before |
+|---|--:|--:|--:|
+| 28% rate, conventional | −899.6 | **−899.6** | −968.8 |
+| 28% rate, with feedback and interest | −845.9 | **−845.9** | −923.7 |
+| 28% rate, "Who pays" total for fiscal 2027 | 103.2 | **103.2** | 120.7 |
+| 15% rate, conventional | +874.4 | **+874.4** | +941.7 |
+| 15% rate, with feedback and interest | +847.1 | **+847.1** | +924.4 |
+| 15% rate, "Who pays" total for fiscal 2027 | 88.5 | **88.5** | 103.5 |
+
+Every year of both is the figure in §4.1.
+
+| row | registered | measured | published | gap |
+|---|--:|--:|--:|--:|
+| `corporate_28_current_law` | −959.2 | −959.2 | −1,410.0 | 32.0% under |
+| `corporate_15_current_law` | +932.4 | +932.4 | +1,104.6 | 15.6% under |
+
+| tier reading | registered | measured |
+|---|---|---|
+| Real-policy checks | 47 @ 34.8%, median 29.1%, 13 and 21 | 47 @ 34.8%, median 29.1%, 13 and 21 |
+| ... retired held in | 49 @ 49.5% or 49.6% | 49 @ 49.6% |
+| ... carried put back | 54 @ 34.1% | 54 @ 34.1% |
+| Published targets | 108 of 111 | 108 of 111 |
+
+The five starting packages came out as registered, to the tenth of a billion, and no
+proposal entered or left one.
+
+In Tailor a corporate rate change over the full ten years falls by 7.1%, as registered. A
+shorter one falls by more, because the two projections are furthest apart in the first
+years. Over 2026–2029 it falls by 13.4%.
+
+### 7.2 What differs from the plan
+
+* **The page's own comparison can be missing from its table.** The 15% page is compared
+  with Tax Foundation's July 2026 figure, but that figure waits for the owner's check, so
+  the page's table of outside estimates stops at 2024. §3 did not see that this would
+  look odd. The page and the audit page now say it in one sentence, and the sentence goes
+  when the figure is checked.
+* **The strip of other estimators in the older app has two records.** One holds the 2024
+  estimates on their own years, which an earlier memo's tests read. The other holds the
+  2026 estimates and is the one shown.
+* **A comparison record that names no receipts edition reads February 2024.** The older
+  rows were built that way, and leaving the default alone there would have moved them.
+
+### 7.3 Falsification
+
+| condition | result |
+|---|---|
+| 1. A page, row or starting package more than $1B from §4 | none |
+| 2. An option check, class ceiling, tuned row or leave-one-out figure moves | none. Row by row, the comparison with the base commit shows two new rows and no other change, and the leave-one-out table is identical |
+| 3. A proposal outside the two corporate pages moves | none. The other 59 score the same, conventional and dynamic |
+| 4. An older corporate row moves | none |
+| 5. A Tailor score or tracked bill without a corporate rate change moves | none. I sent 74 Tailor requests and 14 bill provisions through this tree and the base commit. The 81 without a corporate rate change give the same answer, and the seven with one moved |
+| 6. CBO's corporate receipts change in a baseline | none. All of them are identical to the base commit |
+
+### 7.4 What else had to change
+
+* Eighteen tests described the default receipts by their February 2024 values. Those
+  about the older rows now name that edition, and those about the default hold the new
+  one. The last of them, a range in `tests/test_cbo_regression.py`, was found only by the
+  full test run.
+* The parameter list credited CBO with the ratio of the corporate base to receipts. It
+  comes from the IRS and the Treasury, and the list now says so.
+* The methodology page of the documentation still described a corporate base of $1,900
+  billion and a behavioral response of 0.25 as the current method. Its corporate section
+  is rewritten from the code.
+* The website's layout check required the 28% page to name the Treasury as its source. It
+  now requires Tax Foundation.
+* A classroom exercise quoted the old score of the 28% rate.
+
+### 7.5 What these scores do not settle
+
+* **Why the published estimates rose.** From June 2024 to July 2026 Tax Foundation's
+  estimate of a 28% rate went from $935.8B to $1,410.0B while CBO's forecast of corporate
+  taxes fell. A point of cut also used to cost more than a point of rise brings in, in
+  its 2021 guide ($163.2B against $126.6B), and now costs less ($184.1B against
+  $201.4B). This calculator has a point of cut at $155.4B and a point of rise at $137.0B.
+* **The older method is closer on these two rows.** Before September the calculator
+  applied a rate change to a fixed $1,900B of profits, whatever the forecast. That method
+  gives −$1,397.2B and +$1,197.6B, 0.9% under and 8.4% over, where the default is 32.0%
+  and 15.6% under. I am not going back to it. It reads no forecast, so it gives the same
+  answer for any ten years. Its base was fitted to the Treasury's older figure of
+  $1,347.0B, which also counts a higher tax on foreign profits. On CBO's own two-point
+  option it is 28.9% over, where the default is 9.7% under. And over all five published
+  rows the default still has the smaller average gap, 25.2% against 30.8%. A test holds
+  both readings so that neither is quoted alone.
+* **Ask's corporate reference points.** When a reader asks about a rate between two
+  published ones, Ask draws a line between a CBO figure from December 2024 and the
+  Treasury's from March 2024. Both are from before the July 2025 law. The 2026 figures
+  would move the answer for a four-point rise from −$741B to about −$750B. That is left
+  for a change to Ask alone.
+* **Gap notes.** Two are drafts, and they stay off the site until the owner approves
+  them. Seven others were approved when PRs #402, #404 and #405 merged, and they go
+  public with this lane.
