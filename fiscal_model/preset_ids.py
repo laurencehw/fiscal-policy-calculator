@@ -64,9 +64,9 @@ PRESET_ID_BY_LABEL: dict[str, str] = {
     "🏠 Biden Estate Reform (-$450B)": "estate-exemption-3-5m",
     "🏠 Eliminate Estate Tax ($407B)": "estate-repeal",
     # Payroll / SS
-    "💰 SS Cap to 90% (CBO: -$800B)": "ss-cap-90pct",
+    "💰 SS Cap to 90% (CBO: -$728B)": "ss-cap-90pct",
     "💰 SS Donut Hole $250K (-$1.43T)": "ss-donut-250k",
-    "💰 Eliminate SS Cap (-$3.2T)": "ss-cap-eliminate",
+    "💰 Eliminate SS Cap (-$1.89T)": "ss-cap-eliminate",
     "💰 Social Security COLA on the Chained CPI (-$204B)": "ss-chained-cpi-cola",
     "💰 Cover New State and Local Workers (-$149B)": "ss-cover-state-local",
     "💰 Raise the Payroll Tax Rate to 13.4% by 2037": "ss-payroll-rate-13-4",
@@ -232,6 +232,9 @@ LEGACY_LABEL_ALIASES: dict[str, str] = {
     # 2026-11-19, bet 3b: CBO's $350B (pub. 61734) is on the app's FY2026-2035
     # window; the $335B it replaces is FY2025-2034.
     "🏥 Restore ACA Enhanced PTCs ($335B)": "🏥 Restore ACA Enhanced PTCs ($350B)",
+    # 2026-12-23, lane REVIEW-SS-cap: both targets moved onto CBO's own rows.
+    "💰 SS Cap to 90% (CBO: -$800B)": "💰 SS Cap to 90% (CBO: -$728B)",
+    "💰 Eliminate SS Cap (-$3.2T)": "💰 Eliminate SS Cap (-$1.89T)",
 }
 
 #: Scorable presets first, then the Build-local score-only ids.

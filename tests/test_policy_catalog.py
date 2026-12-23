@@ -292,7 +292,7 @@ class TestExclusiveGroups:
     def test_exclusive_groups_for_accepts_labels_and_ids(self) -> None:
         by_id = pid.exclusive_groups_for(["ss-cap-90pct", "ss-donut-250k"])
         by_label = pid.exclusive_groups_for(
-            ["💰 SS Cap to 90% (CBO: -$800B)", "💰 SS Donut Hole $250K (-$1.43T)"]
+            ["💰 SS Cap to 90% (CBO: -$728B)", "💰 SS Donut Hole $250K (-$1.43T)"]
         )
         assert by_id == by_label == {
             "ss-wage-cap": ["ss-cap-90pct", "ss-donut-250k"]

@@ -562,13 +562,57 @@ ESTATE_TAX_VALIDATION_SCENARIOS = {
 }
 
 
+#: Limitations the Social Security cap rows share.
+_SSA_BASE_LIMITATION = (
+    "Base: SSA net compensation, 2025, the latest year published, scaled "
+    "forward with the shape of the wage distribution held at 2025."
+)
+_SS_OFFSET_LIMITATION = (
+    "Offset: the module's payroll rule (compensation shifting at ETI 0.25 plus "
+    "incidence at the 50% employer share, tau = 0.31), 0.3122 of gross. CBO's "
+    "table note says an income-and-payroll offset was applied; its size is not "
+    "printed."
+)
+
 PAYROLL_TAX_VALIDATION_SCENARIOS = {
     "ss_cap_90_pct": {
         "description": "SS cap to cover 90% of wages",
-        "policy_factory": create_ss_cap_90_percent,
-        "expected_10yr": -800.0,
-        "source": "CBO",
-        "notes": "Raise cap from ~$176K to ~$305K",
+        # Priced, as the donut below is, on the cap path of the baseline CBO's
+        # December 2024 Options volume was scored on, over FY2025-2034.
+        "policy_factory": functools.partial(
+            create_ss_cap_90_percent, cap_schedule_vintage="cbo_feb_2024"
+        ),
+        # Target revision ss_cap_90_pct.v1 -> .v2: the carried -$800B was CBO's
+        # 2018 figure ($804.9B over FY2019-2028), rounded.
+        "expected_10yr": -727.6,
+        "source": "CBO, Options 2025-2034, Option 62 alternative 1",
+        # Lane REVIEW-SS-cap: nothing in this path is fitted to a target.
+        "calibrated_to_target": False,
+        "notes": (
+            "Raise the cap to the level that covers 90% of earnings, $305,100 "
+            "in 2024 by the Joint Committee on Taxation's estimate, indexed to "
+            "average wages. Priced since 2026-12-23 from SSA's 2025 wage "
+            "distribution against each year's CBO taxable maximum, net of the "
+            "module's income-and-payroll offset rule; nothing fitted."
+        ),
+        "limitations": [
+            "On the record: until 2026-12-23 this row scored -$800.0B against "
+            "a -$800B target, because the module's annual (80.0) was that "
+            "target over ten. Both went in one lane "
+            "(planning/lanes/REVIEW_social_security_cap.md); the row is a "
+            "reconstruction scored for the first time, not a retuning.",
+            _SSA_BASE_LIMITATION,
+            "Self-employment earnings (taxable under SECA) are absent from net "
+            "compensation, which understates the base.",
+            "The first fiscal year takes 0.75 of a year (effective January). "
+            "Wages above the maximum arrive late in the calendar year, so this "
+            "overstates FY2025: $51.9B against CBO's $22.5B. From the second "
+            "year the path grows 4.0% a year against CBO's 1.8%.",
+            _SS_OFFSET_LIMITATION,
+            "CBO nets out the benefits that go with higher taxed earnings, "
+            "which were $19.8B of $804.9B in its 2018 volume. The module "
+            "leaves them out.",
+        ],
     },
     "ss_donut_250k": {
         "description": "SS tax on wages above $250K",
@@ -627,10 +671,46 @@ PAYROLL_TAX_VALIDATION_SCENARIOS = {
     },
     "ss_eliminate_cap": {
         "description": "Eliminate SS wage cap",
-        "policy_factory": create_ss_eliminate_cap,
-        "expected_10yr": -3200.0,
-        "source": "Social Security Trustees",
-        "notes": "Tax all wages at 12.4%",
+        # Priced on the window and the February 2026 cap path of the volume
+        # that scores it.
+        "policy_factory": functools.partial(
+            create_ss_eliminate_cap,
+            start_year=2027,
+            cap_schedule_vintage="cbo_feb_2026",
+        ),
+        # Target revision ss_eliminate_cap.v1 -> .v2: the carried -$3,200B is
+        # in no Trustees report, and CBO scored elimination for the first time
+        # in December 2026.
+        "expected_10yr": -1893.3,
+        "source": "CBO, Options 2027-2036, Option 49 (no additional benefits)",
+        # Lane REVIEW-SS-cap: nothing in this path is fitted to a target.
+        "calibrated_to_target": False,
+        "notes": (
+            "Tax all wages at 12.4%, with benefits still computed on earnings "
+            "up to the current-law maximum. Priced since 2026-12-23 from SSA's "
+            "2025 wage distribution against each year's CBO taxable maximum, "
+            "net of the module's income-and-payroll offset rule; nothing "
+            "fitted."
+        ),
+        "limitations": [
+            "On the record: until 2026-12-23 this row scored -$3,200.0B "
+            "against a -$3,200B target, because the module's annual (320.0) "
+            "was that target over ten. Both went in one lane "
+            "(planning/lanes/REVIEW_social_security_cap.md); the row is a "
+            "reconstruction scored for the first time, not a retuning.",
+            _SSA_BASE_LIMITATION,
+            "Self-employment earnings (taxable under SECA) are absent from net "
+            "compensation, which understates the base.",
+            "The first fiscal year takes 0.75 of a year (effective January). "
+            "Wages above the maximum arrive late in the calendar year, so this "
+            "overstates FY2027: $135.3B against CBO's $54.4B. From the second "
+            "year the path grows 3.8% a year against CBO's 2.6%.",
+            _SS_OFFSET_LIMITATION,
+            "Published scores of this design differ by far more than this "
+            "row's gap: the Tax Policy Center puts it at about $2.5 trillion "
+            "over 2026-2036 and the Tax Foundation at $3.2 trillion over "
+            "2027-2036, against CBO's $1.9 trillion.",
+        ],
     },
     "expand_niit": {
         "description": "Expand NIIT to pass-through income",

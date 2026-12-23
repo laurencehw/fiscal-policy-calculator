@@ -171,14 +171,14 @@ test("checkStage formats each benchmark tier and never exposes raw internal tier
   const calibrated = checkStage({
     own_row_tier: "fitted",
     own_row_abs_pct_error: 0.4,
-    own_row_policy_id: "ss_cap_90_pct",
+    own_row_policy_id: "expand_niit",
   } as Credibility);
   assert.deepEqual(calibrated, {
     tierKey: "fitted",
     badge: "Tuned (not a test)",
     singular: "Tuned to match (not a test)",
     line: "Agrees with its target by construction.",
-    benchHref: "/audit#bench-ss_cap_90_pct",
+    benchHref: "/audit#bench-expand_niit",
   });
   assert.ok(calibrated.line);
   assert.match(calibrated.line, /by construction/);
@@ -341,10 +341,20 @@ test("real exported presets produce the expected check and published stages", ()
   assert.ok(corpPub.kind === "published");
   assert.match(corpPub.windowLine ?? "", /FY2025-2034/);
 
-  const ssFile = preset("ss-cap-90pct");
-  assert.ok(ssFile);
-  const ssCheck = checkStage(ssFile.conventional.credibility);
-  assert.equal(ssCheck.badge, "Tuned (not a test)");
-  assert.match(ssCheck.line ?? "", /by construction/);
-  assert.doesNotMatch(ssCheck.line ?? "", /%/);
+  const niitFile = preset("niit-expand");
+  assert.ok(niitFile);
+  const niitCheck = checkStage(niitFile.conventional.credibility);
+  assert.equal(niitCheck.badge, "Tuned (not a test)");
+  assert.match(niitCheck.line ?? "", /by construction/);
+  assert.doesNotMatch(niitCheck.line ?? "", /%/);
+
+  // The Social Security cap designs were tuned until December 2026. Each now
+  // has a real gap from CBO, so none may say it agrees by construction.
+  for (const id of ["ss-cap-eliminate", "ss-cap-90pct", "ss-donut-250k"]) {
+    const file = preset(id);
+    assert.ok(file, id);
+    const check = checkStage(file.conventional.credibility);
+    assert.equal(check.badge, "Real-policy check", id);
+    assert.match(check.line ?? "", /\d+\.\d% from the published score/, id);
+  }
 });

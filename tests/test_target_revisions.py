@@ -230,6 +230,10 @@ _LEDGER: dict[str, tuple[float, float | None]] = {
     "ss_donut_250k": (-2_700.0, -1_426.8),
     "tcja_rates_only": (3_185.0, 2_158.7),
     "trump_china_60": (-500.0, -650.0),
+    # REVIEW-SS-cap -- the two Social Security cap figures no publication
+    # carries, moved onto CBO's own rows.
+    "ss_cap_90_pct": (-800.0, -727.6),
+    "ss_eliminate_cap": (-3_200.0, -1_893.3),
 }
 
 #: The label each revised benchmark is shown under, since a label embeds the
@@ -264,6 +268,9 @@ _REVISED_LABELS: dict[str, str] = {
     "ss_donut_250k": "\U0001f4b0 SS Donut Hole $250K (-$1.43T)",
     "tcja_rates_only": "\U0001f3db\ufe0f TCJA Rates Only",
     "trump_china_60": "\U0001f3ed Trump 60% China Tariff (-$650B)",
+    # REVIEW-SS-cap moved both targets and both labels together.
+    "ss_cap_90_pct": "\U0001f4b0 SS Cap to 90% (CBO: -$728B)",
+    "ss_eliminate_cap": "\U0001f4b0 Eliminate SS Cap (-$1.89T)",
 }
 
 #: Labels that quote a figure their target no longer carries, with the reason
@@ -315,6 +322,8 @@ _STABLE_IDS_FOR_REVISED: dict[str, str] = {
     "ss_donut_250k": "ss-donut-250k",
     "tcja_rates_only": "tcja-rates-only",
     "trump_china_60": "tariff-china-60pct",
+    "ss_cap_90_pct": "ss-cap-90pct",
+    "ss_eliminate_cap": "ss-cap-eliminate",
 }
 
 #: Policies revised more than once: (policy, revision ids oldest first).
@@ -328,14 +337,14 @@ SECOND_REVISIONS = {
 
 
 def test_the_ledger_holds_exactly_the_revisions_these_passes_made():
-    """Pin the ledger's contents. A twenty-third revision appearing without a
+    """Pin the ledger's contents. A twenty-fifth revision appearing without a
     test change means a target moved without anyone deciding to move it."""
     assert sorted(REVISED_POLICY_IDS) == sorted(_LEDGER)
     # Two rows per revision: a superseded one and its live replacement, plus
     # one standalone row per **retirement** — a withdrawal has no replacement
     # and no predecessor, which is what distinguishes it from a supersession.
     # Owner decision (4) added the first two; see tests/test_target_retirement.
-    assert len(REVISED_POLICY_IDS) == len(_LEDGER) == 22
+    assert len(REVISED_POLICY_IDS) == len(_LEDGER) == 24
     assert len(RETIRED_POLICY_IDS) == 2
     # Plus one row per *second* revision of a policy already in the ledger:
     # bet 3b moved ``extend_enhanced_ptc`` again (.v2 -> .v3), which adds a
@@ -344,7 +353,7 @@ def test_the_ledger_holds_exactly_the_revisions_these_passes_made():
     assert (
         len(CALIBRATED_TARGETS)
         == 2 * len(_LEDGER) + len(RETIRED_POLICY_IDS) + len(SECOND_REVISIONS)
-        == 47
+        == 51
     )
     for policy_id, chain in SECOND_REVISIONS.items():
         rows = [t for t in CALIBRATED_TARGETS if t.policy_id == policy_id]
@@ -471,6 +480,9 @@ def test_the_app_labels_carry_the_revised_figures():
         "\U0001f331 Repeal IRA Clean Energy Credits ($783B)",
         "\U0001f4b0 SS Donut Hole $250K (-$2.7T)",
         "\U0001f3ed Trump 60% China Tariff (-$500B)",
+        # REVIEW-SS-cap's pair.
+        "\U0001f4b0 SS Cap to 90% (CBO: -$800B)",
+        "\U0001f4b0 Eliminate SS Cap (-$3.2T)",
     ):
         assert stale not in CBO_SCORE_MAP
         assert stale not in PRESET_POLICIES
@@ -537,6 +549,30 @@ def test_h9s_five_labels_were_renamed_and_the_old_spellings_still_resolve():
             "\U0001f3ed Trump 60% China Tariff (-$650B)",
         ),
     }
+    _assert_renamed(renamed)
+
+    # `tcja_rates_only`'s label never carried a figure, so it is not here.
+    assert _REVISED_LABELS["tcja_rates_only"] == "\U0001f3db\ufe0f TCJA Rates Only"
+
+
+def test_the_social_security_cap_labels_moved_with_their_targets():
+    """Lane REVIEW-SS-cap changed two figures and both labels in one commit."""
+    _assert_renamed(
+        {
+            "ss_cap_90_pct": (
+                "\U0001f4b0 SS Cap to 90% (CBO: -$800B)",
+                "\U0001f4b0 SS Cap to 90% (CBO: -$728B)",
+            ),
+            "ss_eliminate_cap": (
+                "\U0001f4b0 Eliminate SS Cap (-$3.2T)",
+                "\U0001f4b0 Eliminate SS Cap (-$1.89T)",
+            ),
+        }
+    )
+
+
+def _assert_renamed(renamed: dict[str, tuple[str, str]]) -> None:
+    """The new label is live, and the old one is gone but still resolves."""
     for policy_id, (old, new) in sorted(renamed.items()):
         assert _REVISED_LABELS[policy_id] == new, policy_id
         assert old not in CBO_SCORE_MAP, old
@@ -546,9 +582,6 @@ def test_h9s_five_labels_were_renamed_and_the_old_spellings_still_resolve():
         assert new in CBO_SCORE_MAP, new
         assert preset_id_for_token(old) == _STABLE_IDS_FOR_REVISED[policy_id], old
         assert preset_id_for_token(new) == _STABLE_IDS_FOR_REVISED[policy_id], new
-
-    # `tcja_rates_only`'s label never carried a figure, so it is not here.
-    assert _REVISED_LABELS["tcja_rates_only"] == "\U0001f3db\ufe0f TCJA Rates Only"
 
 
 def test_the_preset_ids_themselves_never_move():

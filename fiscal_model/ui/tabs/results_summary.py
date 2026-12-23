@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import date
 from html import escape
 from types import SimpleNamespace
@@ -2350,195 +2351,88 @@ def _corporate_benchmark_captions(
             f"{escape_markdown_dollars(scope)}"
         )
     return lines
-#: How close the scored ten-year figure must sit to the carried target before
-#: the caption is willing to say it reproduces it. Both presets score the target
-#: exactly today; this is a guard, not a rounding allowance.
-_PAYROLL_TARGET_TOLERANCE_BILLIONS = 0.05
 
-#: The shipped Social Security preset whose ten-year figure reproduces its
-#: carried target to the cent, keyed by scorecard id. ``ss_donut_250k`` was the
-#: second until 2026-11-19, when lane B3 replaced its fitted annual with a
-#: mechanism; its caption is now :func:`ss_donut_mechanism_caption`.
-#:
-#: Each entry is matched on the *design* (``ss_eliminate_cap`` /
-#: ``ss_donut_hole_start``) **and** on the fitted annual, so a payroll policy
-#: built at another threshold — which does not print a carried target — gets no
-#: caption. ``held_out_10yr`` is the leave-one-out score
-#: ``fiscal_model.validation.loo.run_payroll_loo`` returns when the case's own
-#: covered-wage anchor is withheld and refitted from the other two anchors'
-#: Pareto slope.
-#:
-#: The figures are **pinned rather than computed**: ``run_payroll_loo`` re-scores
-#: three benchmarks through the full runner, and a page render is not the place
-#: for that (PR #129 measured the footer's whole-scorecard call at 8.68s of a
-#: 9.38s first paint; PR #135 replaced it with a generated artifact). The drift
-#: test in ``tests/test_payroll_target_caption.py`` calls the suite and fails if
-#: either constant stops matching — and it did its job on 2026-09-09, when lane
-#: H9 moved ``ss_donut_250k``'s target to CBO Option 62 alternative 2. That is
-#: why two figures are pinned per row rather than one:
-#:
-#: * ``by_construction_10yr`` — what the module *returns*, because its
-#:   covered-wage base is this figure divided by ten and by 12.4%. The caption's
-#:   guard compares the scored run to this one, so a change to the scoring path
-#:   still silences the caption rather than letting it lie.
-#: * ``carried_target_10yr`` — what the scorecard *scores against*. The two were
-#:   the same number until H9, and conflating them is what would have had the
-#:   app call -$2,700.0B "the carried target" after the ledger moved that target
-#:   to -$1,426.8B.
-#:
-#: ``provision`` is the OCACT provision id. Its percent-of-payroll effect and
-#: depletion year are read from ``data_files/social_security/`` (lane SS1) at
-#: caption time, not typed here.
-_PAYROLL_FITTED_TARGETS: dict[str, dict[str, Any]] = {
-    "ss_eliminate_cap": {
-        "eliminate_cap": True,
-        "donut_start": None,
-        "fitted_annual": 320.0,
-        "by_construction_10yr": -3_200.0,
-        "carried_target_10yr": -3_200.0,
-        "held_out_10yr": -3_319.5,
-        "provision": "E2.1",
-        "cross_check": (
-            r"Tax Foundation scores the same design — the cap lifted, no "
-            r"benefit credit — at \$3.2 trillion over 2027-2036 on a "
-            r"conventional basis (Durante, 24 June 2026)"
-        ),
-    },
+
+@dataclass(frozen=True)
+class _SSCapRecord:
+    """What a shipped Social Security cap design printed before, and CBO's figure."""
+
+    moved: str
+    superseded_10yr: float
+    superseded_origin: str
+    battery_10yr: float
+    cbo_10yr: float
+    cbo_window: str
+    cbo_option: str
+    cbo_baseline: str
+
+
+#: The three shipped designs priced from SSA's wage distribution, keyed by
+#: scorecard id. ``battery_10yr`` is the row's score on CBO's own window and
+#: baseline, pinned so a page render does not re-score the scorecard;
+#: ``tests/test_payroll_target_caption.py`` re-scores each through
+#: ``validate_payroll_policy`` and fails if one drifts.
+_SS_CAP_RECORDS: dict[str, _SSCapRecord] = {
+    "ss_donut_250k": _SSCapRecord(
+        moved="2026-11-19",
+        superseded_10yr=-2_700.0,
+        superseded_origin="an unpublished figure",
+        battery_10yr=-1_670.5,
+        cbo_10yr=-1_426.8,
+        cbo_window="FY2025-2034",
+        cbo_option="Options for Reducing the Deficit, Option 62 alternative 2",
+        cbo_baseline="February 2024",
+    ),
+    "ss_cap_90_pct": _SSCapRecord(
+        moved="2026-12-23",
+        superseded_10yr=-800.0,
+        superseded_origin="CBO's estimate from 2018",
+        battery_10yr=-804.1,
+        cbo_10yr=-727.6,
+        cbo_window="FY2025-2034",
+        cbo_option="Options for Reducing the Deficit, Option 62 alternative 1",
+        cbo_baseline="February 2024",
+    ),
+    "ss_eliminate_cap": _SSCapRecord(
+        moved="2026-12-23",
+        superseded_10yr=-3_200.0,
+        superseded_origin="an unpublished figure",
+        battery_10yr=-2_100.1,
+        cbo_10yr=-1_893.3,
+        cbo_window="FY2027-2036",
+        cbo_option="Options for Reducing the Deficit: 2027 to 2036, Option 49",
+        cbo_baseline="February 2026",
+    ),
 }
 
 
-def _payroll_fitted_entry(policy: Any) -> dict[str, Any] | None:
-    """Return the fitted-target entry this policy *is*, or ``None``.
-
-    Matched on the design and the fitted annual together. A Tailor-built donut
-    at $400,000, or an eliminate-cap policy carrying a different annual, is not
-    one of the two shipped presets and must not be told it reproduces a target.
-    """
-    if not isinstance(policy, PayrollTaxPolicy):
+def _ss_cap_record(policy: Any) -> _SSCapRecord | None:
+    """The shipped design ``policy`` is, or ``None`` for any other payroll policy."""
+    if not isinstance(policy, PayrollTaxPolicy) or not policy.uses_wage_distribution():
         return None
-    annual = policy.annual_revenue_change_billions
-    if annual is None:
+    if policy.ss_new_cap is not None or policy.ss_cap_change:
         return None
-    for entry in _PAYROLL_FITTED_TARGETS.values():
-        if bool(policy.ss_eliminate_cap) != entry["eliminate_cap"]:
-            continue
-        if policy.ss_donut_hole_start != entry["donut_start"]:
-            continue
-        if annual != entry["fitted_annual"]:
-            continue
-        return entry
-    return None
+    design = (policy.ss_eliminate_cap, policy.ss_cover_90_pct, policy.ss_donut_hole_start)
+    return {
+        (False, False, 250_000): _SS_CAP_RECORDS["ss_donut_250k"],
+        (False, True, None): _SS_CAP_RECORDS["ss_cap_90_pct"],
+        (True, False, None): _SS_CAP_RECORDS["ss_eliminate_cap"],
+    }.get(design)
 
 
-def payroll_fitted_target_caption(policy: Any, result: Any) -> str:
-    """One line saying that this figure is the target, and what the target is.
+def ss_wage_distribution_caption(policy: Any, result: Any) -> str:
+    """Decision 6 caption for the Social Security cap designs.
 
-    ``ss_eliminate_cap`` and ``ss_donut_250k`` are two of the app's six largest
-    headline numbers and both print their carried target to the cent, because
-    ``payroll.py``'s covered-wage base for each *is* that target divided by ten
-    and by the 12.4% OASDI rate (``BASELINE_WAGE_DATA`` states the arithmetic in
-    its own comment: ``320 / 0.124`` and ``270 / 0.124``). A 0.0% validation row
-    on either is measuring arithmetic.
-
-    Both targets are ``secondhand``. SSA's Office of the Chief Actuary does score
-    these two provisions — E2.1 and E2.5 — and publishes them **only** as a
-    change in the long-range actuarial balance in percent of taxable payroll,
-    plus trust-fund dates. There is no OCACT dollar figure at any horizon, so
-    the round ten-year dollar amounts are a conversion nobody published.
-
-    What the module returns without being told the answer is the honest figure,
-    and it is a good one: held out, −$2,664.0B and −$3,319.5B. Printing it beside
-    the shipped number is the whole point of this caption.
-
-    The claim "reproduced to the cent" is **checked against this run** before it
-    is printed: the caption asserts something about the number above it, so a
-    score that stops equalling its figure silences the caption rather than
-    letting it lie. ``result`` is read for exactly that.
-
-    Since 2026-09-09 the two rows differ in a way the caption has to carry.
-    ``ss_eliminate_cap``'s target is still the round -$3.2T nobody published,
-    so its sentence is unchanged. ``ss_donut_250k``'s target has moved to CBO's
-    -$1,426.8B (``target_revisions.ss_donut_250k.v2``) while the module still
-    returns -$2,700.0B, so calling the figure above "the carried target" would
-    now be false. The caption says the true thing instead, and states the miss.
-
-    Returns ``""`` for every payroll policy that is not one of those two.
+    Each of the three printed a flat annual, its target over ten, until the
+    date in its record. They are priced now from SSA's 2025 wage distribution
+    against each year's taxable maximum, net of the module's
+    income-and-payroll offset, so the caption says why the number moved.
+    Everything outside the record is computed from the scored result. Returns
+    ``""`` for any other policy.
     """
-    entry = _payroll_fitted_entry(policy)
-    if entry is None:
-        return ""
-
-    by_construction = float(entry["by_construction_10yr"])
-    carried = float(entry["carried_target_10yr"])
-    scored = float(np.sum(result.static_deficit_effect)) + float(
-        np.sum(result.behavioral_offset)
-    )
-    if abs(scored - by_construction) > _PAYROLL_TARGET_TOLERANCE_BILLIONS:
-        return ""
-
-    held_out = float(entry["held_out_10yr"])
-    gap_pct = abs(held_out - by_construction) / abs(by_construction) * 100.0
-
-    target_moved = abs(carried - by_construction) > _PAYROLL_TARGET_TOLERANCE_BILLIONS
-    if target_moved:
-        miss_pct = abs(by_construction - carried) / abs(carried) * 100.0
-        opening = (
-            rf"Where this number comes from: {format_money(by_construction, escape=True)} is what "
-            f"the module returns, because the covered-wage base behind it is "
-            f"that figure divided by ten and by the 12.4% OASDI rate — "
-            f"bookkeeping, not agreement. It is no longer the carried target: "
-            rf"that moved to {format_money(carried, escape=True)} on 2026-09-09, which this "
-            f"figure misses by {miss_pct:.1f}%. "
-        )
-    else:
-        opening = (
-            rf"Where this number comes from: {format_money(by_construction, escape=True)} is the "
-            f"carried target, reproduced to the cent because the covered-wage "
-            f"base behind it is that target divided by ten and by the 12.4% "
-            f"OASDI rate — bookkeeping, not agreement. "
-        )
-
-    # OCACT's own figures for the provision, read from the transcribed table
-    # (lane SS1) rather than typed here, so a Trustees vintage moves them.
-    from fiscal_model.social_security import provisions_by_id
-
-    ocact = provisions_by_id()[entry["provision"]]
-    return (
-        opening
-        + f"Held out, with this case's own wage "
-        f"anchor withheld and refitted from the other two, the module returns "
-        rf"{format_money(held_out, escape=True)} ({gap_pct:.1f}% away). And the round figure is "
-        f"a dollar conversion nobody published: SSA's Office of the Chief "
-        f"Actuary scores this provision as {entry['provision']} and reports "
-        f"{ocact.ocact_change_actuarial_balance:.2f}% of taxable payroll and a "
-        f"{ocact.ocact_depletion_year} depletion date, with no dollar amount at "
-        f"any horizon. For a published ten-year figure: {entry['cross_check']}."
-    )
-
-
-#: The battery row's ten-year score on its own document's window and baseline
-#: (FY2025-2034, February 2024), pinned so a page render does not re-score the
-#: scorecard. ``tests/test_ss_donut_mechanism.py`` re-scores it through
-#: ``validate_payroll_policy`` and fails if it drifts.
-_DONUT_BATTERY_10YR = -1_670.5
-_DONUT_CBO_10YR = -1_426.8
-_DONUT_SUPERSEDED_10YR = -2_700.0
-
-
-def ss_donut_mechanism_caption(policy: Any, result: Any) -> str:
-    """Decision 6 caption for the Social Security donut (lane B3).
-
-    Until 2026-11-19 the $250,000 donut printed a flat $270B a year, the
-    superseded and untraceable -$2,700B over ten. It is now priced from SSA's
-    2025 wage distribution against each year's taxable maximum, net of the
-    module's income-and-payroll offset, so the shipped preset moved by about a
-    third and says why. Everything but the pinned battery figure is computed
-    from the scored result. Returns ``""`` for any policy not on that path.
-    """
-    if not isinstance(policy, PayrollTaxPolicy) or not policy.uses_donut_path():
-        return ""
+    record = _ss_cap_record(policy)
     years = getattr(result, "years", None)
-    if years is None or len(years) == 0:
+    if record is None or years is None or len(years) == 0:
         return ""
     static = np.asarray(result.static_revenue_effect, dtype=float)
     live = static > 0
@@ -2548,37 +2442,48 @@ def ss_donut_mechanism_caption(policy: Any, result: Any) -> str:
     offset = float(np.sum(np.abs(result.behavioral_offset)))
     net = gross - offset
     scored_years = [int(y) for y, on in zip(years, live, strict=False) if on]
-    first, last = scored_years[0], scored_years[-1]
+    last = scored_years[-1]
     by_year = dict(zip(scored_years, static[live], strict=False))
-    second = scored_years[1] if len(scored_years) > 1 else first
+    full = scored_years[1] if len(scored_years) > 1 else scored_years[0]
 
-    threshold = float(policy.ss_donut_hole_start)
-    closes = next(
-        (y for y in scored_years if taxable_maximum(y, policy.cap_schedule_vintage) >= threshold),
-        None,
-    )
-    closing = (
-        f" In {closes} CBO's projected taxable maximum passes "
-        rf"\${threshold:,.0f}, the donut closes and the tax reaches wages above the cap."
-        if closes is not None
-        else ""
-    )
-    battery_gap = (abs(_DONUT_BATTERY_10YR) - abs(_DONUT_CBO_10YR)) / abs(_DONUT_CBO_10YR) * 100.0
+    def cap(year: int) -> float:
+        return taxable_maximum(year, policy.cap_schedule_vintage)
+
+    closing = ""
+    if policy.ss_donut_hole_start is not None:
+        threshold = float(policy.ss_donut_hole_start)
+        taxed = rf"wages above \${threshold:,.0f}"
+        closes = next((y for y in scored_years if cap(y) >= threshold), None)
+        if closes is not None:
+            closing = (
+                f" In {closes} CBO's projected taxable maximum passes "
+                rf"\${threshold:,.0f}, the donut closes and the tax reaches wages "
+                f"above the cap."
+            )
+    elif policy.ss_eliminate_cap:
+        taxed = rf"wages above the taxable maximum (\${cap(full):,.0f} that year)"
+    else:
+        taxed = (
+            rf"wages between the taxable maximum (\${cap(full):,.0f} that year) and the "
+            rf"new one (\${policy.get_effective_ss_cap(full):,.0f})"
+        )
+
+    gap = (abs(record.battery_10yr) / abs(record.cbo_10yr) - 1.0) * 100.0
     return (
-        rf"Why this moved: until 2026-11-19 this preset printed "
-        rf"{format_money(_DONUT_SUPERSEDED_10YR, escape=True)}, a flat \$270B a year "
-        f"traced to an unpublished figure. It is now priced from the Social "
-        f"Security Administration's 2025 wage statistics: 12.4% of wages above "
-        rf"\${threshold:,.0f} raises \${by_year[second]:,.0f}B in FY{second}, "
-        rf"its first full year, growing to \${by_year[last]:,.0f}B by FY{last} "
-        f"as wages grow.{closing} Of the "
+        rf"Why this moved: until {record.moved} this preset printed "
+        rf"{format_money(record.superseded_10yr, escape=True)}, a flat "
+        rf"\${abs(record.superseded_10yr) / 10:,.0f}B a year traced to "
+        f"{record.superseded_origin}. It is now priced from the Social Security "
+        f"Administration's 2025 wage statistics: 12.4% of {taxed} raises "
+        rf"\${by_year[full]:,.0f}B in FY{full}, its first full year, growing to "
+        rf"\${by_year[last]:,.0f}B by FY{last} as wages grow.{closing} Of the "
         rf"\${gross:,.0f}B gross, {offset / gross:.1%} is netted out for lower "
         f"income and payroll taxes on the wages employers shift or cut (CBO "
         rf"applies such an offset too), leaving \${net:,.0f}B. CBO scores the "
-        rf"same design at \${abs(_DONUT_CBO_10YR):,.1f}B over FY2025-2034 "
-        f"(Options for Reducing the Deficit, Option 62 alternative 2); on that "
-        rf"window and CBO's February 2024 baseline this mechanism gives "
-        rf"\${abs(_DONUT_BATTERY_10YR):,.1f}B, {battery_gap:.1f}% higher."
+        rf"same design at \${abs(record.cbo_10yr):,.1f}B over {record.cbo_window} "
+        f"({record.cbo_option}); on that window and CBO's {record.cbo_baseline} "
+        rf"baseline this mechanism gives \${abs(record.battery_10yr):,.1f}B, "
+        f"{gap:.1f}% higher."
     )
 
 
@@ -2678,12 +2583,9 @@ def render_headline_block(st_module: Any, scored: Any, result_data: dict[str, An
     )
     if range_note:
         st_module.caption(range_note)
-    payroll_note = payroll_fitted_target_caption(policy, result)
+    payroll_note = ss_wage_distribution_caption(policy, result)
     if payroll_note:
         st_module.caption(payroll_note)
-    donut_note = ss_donut_mechanism_caption(policy, result)
-    if donut_note:
-        st_module.caption(donut_note)
 
     credibility_html = _build_credibility_html(getattr(scored, "credibility", None))
     if credibility_html:

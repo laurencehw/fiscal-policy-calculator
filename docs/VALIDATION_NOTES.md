@@ -18,6 +18,8 @@ Reviewers asking "what's behind the outlier?" deserve a paragraph, not silence.
 
 ## 1. Social Security Donut Hole at $250K — closed (was 12.2%)
 
+> **Superseded; kept as the record.** The 0% below was the target written into the module. The target moved to CBO's −$1,426.8B in Wave B, lane B3 (2026-11-19) replaced the typed annual with SSA's 2025 wage distribution, and on 2026-12-23 the same method took over the other two designs and the covered-wage table named below was deleted. The three rows now read 17.1% (donut), 10.9% (no maximum) and 10.5% (90% maximum) above CBO. Current state: [`METHODOLOGY.md`](METHODOLOGY.md#payroll-tax-and-social-security).
+
 **Policy**: Apply the 12.4% combined OASDI tax to wages above $250,000 while
 leaving the 2024 wage cap (~$168,600) in place.
 
@@ -745,7 +747,10 @@ result.*
 **(a) Structurally derivable** — a shared mechanism can produce the held-out
 case from base data plus the other cases' calibration.
 
-- **Payroll (3 of 4, mean 3.8%).** The three OASDI benchmarks anchor
+- **Payroll (3 of 4, mean 12.8% since 2026-12-23).** Nothing in the three OASDI
+  rows is fitted any more, so there is nothing to hold out and the held-out score is
+  the scored one (−10.5%, −17.1%, −10.9%). *What follows describes the suite before
+  that, when it read 3.8% and later 32.3%.* The three OASDI benchmarks anchor
   `SSA_COVERED_WAGES_ABOVE_BILLIONS`; the 400K/500K/1M rows are documented as
   interpolated from them and are therefore excluded from every LOO calibration
   set (using them would smuggle the held-out anchor back in). Holding out one
@@ -1816,7 +1821,7 @@ publication in its own source note. Those rows cite what was actually read.
 | Biden corporate 28%, FY2022 | -$857.8B | $857,817M | FY2022 Green Book, report p. 104 (PDF p. 110) — registered by PR #122 as a second published target, **not fitted**; the only rate-only corporate row any Green Book prints |
 | Extend TCJA estate exemption | $167B | $166.9B | CRS R48286 Table 1 (CBO pub 60114) |
 | Repeal corporate AMT | $220B | $222,248M | JCX-18-22 p. 1 — **JCT's estimate, not CBO's** |
-| SS cap to 90% of earnings | -$800B | $804.9B | CBO Options 2019-2028, budget-options 54806 |
+| SS cap to 90% of earnings | -$800B *(superseded 2026-12-23 by CBO's December 2024 −$727.6B)* | $804.9B | CBO Options 2019-2028, budget-options 54806 |
 | Expand NIIT to pass-through | -$250B | $252,163M | JCX-46-21 p. 6 (Build Back Better) |
 | Treasury 39.6% + step-up repeal | -$322B | $322,485M | FY2022 Green Book, report p. 105 |
 | TCJA full extension | $4,600B | — | CBO pub 60271: cited, **not re-transcribed** (cbo.gov blocked) |
@@ -1841,8 +1846,8 @@ HTTP 403 and this pass could not re-open them to record a row.
 Notes worth carrying:
 
 - **SS cap to 90%** is the *2018* volume ($804.9B revenue, $785.1B deficit
-  effect). CBO's 2024 volume scores the same option at $727.6B — 10.6% lower,
-  which is about the size of the residual the payroll module is asked to close.
+  effect). CBO's 2024 volume scores the same option at $727.6B, and since
+  2026-12-23 that is the target.
 - **Repeal corporate AMT** and **repeal EV credits** were both attributed to CBO
   and are both JCT estimates. Corrected in `CBO_SCORE_MAP` and in the scenario
   registries.
@@ -1995,7 +2000,9 @@ Five of the historical entries are worth more than a row:
 Fifteen calibrated targets stayed `secondhand`. Each carries a `searched`
 record; the four structural ones:
 
-- **The two Social Security payroll targets have no dollar source.** OCACT does
+- **The two Social Security payroll targets have no dollar source.** *(Both have
+  since moved to CBO: the donut to Option 62 in Wave B, and elimination on 2026-12-23
+  to December 2026's Option 49.)* OCACT does
   score both provisions — E2.1 (eliminate the taxable maximum) and E2.5 (tax
   earnings above $250,000) — on the 2025 Trustees basis, and publishes **only
   percent-of-taxable-payroll and trust-fund dates**: +2.55% and +2.50% of

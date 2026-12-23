@@ -61,19 +61,19 @@ test("unfitted with a published score on a different window", () => {
 
 test("calibrated (fitted) tier with a published score", () => {
   const guide = quoteGuide({
-    name: "SS Cap to 90%",
-    modelBillions: -800,
+    name: "Expand NIIT",
+    modelBillions: -250,
     budgetWindow: "FY2026-2035",
     baseline: "CBO Feb 2026 baseline",
     tierKey: "fitted",
-    published: { source: "CBO", billions: -800, window: "FY2019-2028" },
+    published: { source: "JCT", billions: -250, window: "FY2022-2031" },
     pre2025Law: false,
     url: SAMPLE_URL,
   });
 
   assert.equal(
     guide.sentence,
-    'The Fiscal Policy Calculator estimates that the proposal "SS Cap to 90%" would reduce federal deficits by $800.0B over FY2026-2035, on the CBO Feb 2026 baseline. This part of the calculator is calibrated to CBO\'s published score of -$800.0B over FY2019-2028, so quote that score as the estimate. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
+    'The Fiscal Policy Calculator estimates that the proposal "Expand NIIT" would reduce federal deficits by $250.0B over FY2026-2035, on the CBO Feb 2026 baseline. This part of the calculator is calibrated to JCT\'s published score of -$250.0B over FY2022-2031, so quote that score as the estimate. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
   );
   assert.deepEqual(guide.donts, [OFFICIAL_DONT, CALIBRATED_DONT, WINDOW_DONT, CONVENTIONAL_DONT]);
 });
@@ -165,18 +165,18 @@ test("positive figure and zero figure openings, with and without a baseline", ()
 
 test("possessive for a source ending in s takes an apostrophe only", () => {
   const fitted = quoteGuide({
-    name: "Eliminate SS Cap",
+    name: "Example Proposal",
     modelBillions: -3200,
     budgetWindow: "FY2026-2035",
     baseline: "CBO Feb 2026 baseline",
     tierKey: "fitted",
-    published: { source: "SS Trustees", billions: -3200, window: null },
+    published: { source: "Example Actuaries", billions: -3200, window: null },
     pre2025Law: false,
     url: SAMPLE_URL,
   });
   assert.equal(
     fitted.sentence,
-    'The Fiscal Policy Calculator estimates that the proposal "Eliminate SS Cap" would reduce federal deficits by $3,200.0B over FY2026-2035, on the CBO Feb 2026 baseline. This part of the calculator is calibrated to SS Trustees\' published score of -$3,200.0B, so quote that score as the estimate. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
+    'The Fiscal Policy Calculator estimates that the proposal "Example Proposal" would reduce federal deficits by $3,200.0B over FY2026-2035, on the CBO Feb 2026 baseline. This part of the calculator is calibrated to Example Actuaries\' published score of -$3,200.0B, so quote that score as the estimate. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
   );
 
   const unfitted = quoteGuide({

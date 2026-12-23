@@ -139,6 +139,15 @@ def provision_problems(policy: dict[str, Any]) -> list[str]:
 
     if kind in ("income_tax", "capital_gains") and rate and "affected_income_threshold" not in params:
         problems.append(f"{kind}: no income threshold was read, so the calculator assumed $400,000")
+    if kind == "payroll" and _number(params.get("cap_change")):
+        # The prompt offers only "cap_change", so a tax on earnings above a
+        # threshold has nowhere else to go. On 23 Dec 2026 every stored cap
+        # reading (H.R. 1700 and S. 770, a tax on earnings above $250,000) was
+        # one of those, read as a cap raised by $73,900.
+        problems.append(
+            "payroll: a change in the Social Security taxable maximum was read, and the tracker "
+            "cannot tell one from a tax on earnings above a threshold, so a person has to check it"
+        )
     if kind == "trade":
         problems.append("trade: the tracker cannot score tariff provisions, so this one was dropped")
     return problems

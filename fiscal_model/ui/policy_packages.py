@@ -112,9 +112,9 @@ PRESET_POLICY_PACKAGES = {
             "if the newly taxed wages earn no benefit credit (SSA actuaries, 2026 Trustees basis)."
         ),
         "policies": [
-            "💰 Eliminate SS Cap (-$3.2T)",
+            "💰 Eliminate SS Cap (-$1.89T)",
         ],
-        "official_total": -3200,
+        "official_total": -1893,
         "source": "CBO estimate",
     },
     "SS Solvency: Moderate Reform": {
@@ -124,9 +124,9 @@ PRESET_POLICY_PACKAGES = {
             "the newly taxed wages earn benefit credit (SSA actuaries, 2026 Trustees basis)."
         ),
         "policies": [
-            "💰 SS Cap to 90% (CBO: -$800B)",
+            "💰 SS Cap to 90% (CBO: -$728B)",
         ],
-        "official_total": -800,
+        "official_total": -728,
         "source": "CBO estimate",
     },
 

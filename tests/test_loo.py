@@ -39,7 +39,6 @@ from fiscal_model.validation.loo import (
     derive_credit_annual,
     derive_estate_annual,
     derive_expenditure_annual,
-    derive_payroll_annual,
     run_leave_one_out,
 )
 from fiscal_model.validation.scenarios import (
@@ -50,7 +49,10 @@ from fiscal_model.validation.scenarios import (
     TAX_CREDIT_VALIDATION_SCENARIOS,
     TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE,
 )
-from fiscal_model.validation.specialized_household import validate_payroll_policy
+from fiscal_model.validation.specialized_household import (
+    validate_credit_policy,
+    validate_payroll_policy,
+)
 from fiscal_model.validation.target_revisions import target_was_revised
 
 MODULES_WITH_THREE_PLUS = {
@@ -130,8 +132,6 @@ def test_derivations_never_read_the_held_out_target(monkeypatch):
     monkeypatch.setattr(loo, "official_target", _boom)
 
     derived = []
-    for case_id in PAYROLL_TAX_VALIDATION_SCENARIOS:
-        derived.append(derive_payroll_annual(case_id))
     for case_id in ESTATE_TAX_VALIDATION_SCENARIOS:
         derived.append(derive_estate_annual(case_id))
     for case_id in AMT_VALIDATION_SCENARIOS_COMPARE:
@@ -148,14 +148,15 @@ def test_derivations_never_read_the_held_out_target(monkeypatch):
 
 def test_derived_annuals_are_independent_of_the_target(monkeypatch):
     """Perturbing a published target must not move its LOO derivation."""
-    before = derive_payroll_annual("ss_donut_250k")
-    scenario = PAYROLL_TAX_VALIDATION_SCENARIOS["ss_donut_250k"]
+    before = derive_credit_annual("biden_ctc_2021")
+    assert before is not None
+    scenario = TAX_CREDIT_VALIDATION_SCENARIOS["biden_ctc_2021"]
     monkeypatch.setitem(
-        PAYROLL_TAX_VALIDATION_SCENARIOS,
-        "ss_donut_250k",
+        TAX_CREDIT_VALIDATION_SCENARIOS,
+        "biden_ctc_2021",
         {**scenario, "expected_10yr": scenario["expected_10yr"] * 2},
     )
-    assert derive_payroll_annual("ss_donut_250k") == before
+    assert derive_credit_annual("biden_ctc_2021") == before
 
 
 # ---------------------------------------------------------------------------
@@ -200,19 +201,28 @@ def test_leakage_guard_excludes_target_restating_constants(suite):
     assert {"expand_niit", "repeal_corporate_amt", "eliminate_step_up"} <= excluded_ids
 
 
-def test_payroll_band_anchors_are_not_the_interpolated_rows():
-    """Only the three benchmark-anchored bands may seed a LOO calibration."""
-    assert set(loo.PAYROLL_BAND_ANCHORS) == {
-        "ss_eliminate_cap",
-        "ss_donut_250k",
-        "ss_cap_90_pct",
-    }
-    for case_id in loo.PAYROLL_BAND_ANCHORS:
-        case_calibration = [
-            cid for cid in loo.PAYROLL_BAND_ANCHORS if cid != case_id
-        ]
-        assert case_id not in case_calibration
-        assert len(case_calibration) == 2
+def test_the_social_security_cap_rows_have_nothing_to_hold_out(suite):
+    """The three cap rows are scored from SSA's wages with no fitted constant.
+
+    They were refitted from one another until lane REVIEW-SS-cap, through a
+    wage table whose points had been anchored to these same three targets. The
+    held-out score is now the scored one, so a fitted constant coming back on
+    any of the three breaks the equality below or the empty calibration set.
+    """
+    report = next(r for r in suite.reports if r.module == "Payroll")
+    cases = {c.case_id: c for c in report.included_cases}
+    assert set(cases) == {"ss_cap_90_pct", "ss_donut_250k", "ss_eliminate_cap"}
+    for case_id, case in cases.items():
+        scenario = PAYROLL_TAX_VALIDATION_SCENARIOS[case_id]
+        policy = scenario["policy_factory"](**scenario.get("kwargs", {}))
+        assert policy.annual_revenue_change_billions is None, case_id
+        assert case.derivation == DERIVATION_STRUCTURAL, case_id
+        assert case.calibration_set == (), case_id
+        assert case.derived_annual is None, case_id
+        assert case.loo_10yr == case.calibrated_10yr, case_id
+        assert case.loo_10yr == pytest.approx(
+            validate_payroll_policy(case_id, verbose=False).model_10yr
+        ), case_id
 
 
 def test_calibration_set_excludes_the_held_out_case(suite):
@@ -366,7 +376,9 @@ def test_loo_is_materially_worse_than_by_construction(suite):
         and not target_was_revised(c.case_id)
         and c.case_id not in unfitted
     ]
-    assert len(fitted) >= 8, [c.case_id for c in included]
+    # Six since lane REVIEW-SS-cap took the constants off the two Social
+    # Security cap rows that were still fitted; it was eight before.
+    assert len(fitted) >= 6, [c.case_id for c in included]
     assert sum(fitted) / len(fitted) < 1.0
 
     # And the leakage guard the reclassification is worth nothing without: undo
@@ -396,17 +408,15 @@ def test_harness_reproduces_the_by_construction_score():
     the by-construction number exactly — proof that the LOO path differs from
     the scorecard path in exactly one input.
     """
-    for case_id in ("ss_cap_90_pct", "ss_donut_250k", "ss_eliminate_cap"):
-        calibrated_annual = loo._calibrated_annual(
-            PAYROLL_TAX_VALIDATION_SCENARIOS, case_id
-        )
-        replayed = loo._score_with_annual(
-            PAYROLL_TAX_VALIDATION_SCENARIOS,
-            validate_payroll_policy,
-            case_id,
-            calibrated_annual,
-        )
-        direct = validate_payroll_policy(case_id, verbose=False)
+    for registry, runner, case_id in (
+        (PAYROLL_TAX_VALIDATION_SCENARIOS, validate_payroll_policy, "expand_niit"),
+        (TAX_CREDIT_VALIDATION_SCENARIOS, validate_credit_policy, "biden_ctc_2021"),
+        (TAX_CREDIT_VALIDATION_SCENARIOS, validate_credit_policy, "ctc_extension"),
+    ):
+        calibrated_annual = loo._calibrated_annual(registry, case_id)
+        assert calibrated_annual is not None, case_id
+        replayed = loo._score_with_annual(registry, runner, case_id, calibrated_annual)
+        direct = runner(case_id, verbose=False)
         assert replayed.model_10yr == pytest.approx(direct.model_10yr)
         assert replayed.percent_difference == pytest.approx(direct.percent_difference)
 

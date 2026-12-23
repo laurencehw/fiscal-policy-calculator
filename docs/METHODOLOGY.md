@@ -1240,35 +1240,42 @@ Estate planning elasticity varies with exemption level. At higher exemptions, fe
 
 ## Payroll Tax and Social Security
 
-The `PayrollTaxPolicy` module (`fiscal_model/payroll.py`) scores changes to the Social Security taxable wage cap, donut hole provisions, and Net Investment Income Tax (NIIT).
+The `PayrollTaxPolicy` module (`fiscal_model/payroll.py`) scores changes to the Social Security taxable maximum, payroll taxes above an earnings threshold, new flat payroll taxes, and the Net Investment Income Tax (NIIT).
 
-### SS Wage Cap Changes
+### Changes to the taxable maximum, and a tax above a threshold
 
-The Social Security payroll tax applies to wages up to the annual cap ($168,600 in 2024). Scoring removes or adjusts this cap:
+The 12.4% Social Security tax applies to wages up to a yearly maximum ($184,500 in 2026). Three proposals reach wages above it, and all three are priced the same way (`PayrollTaxPolicy.newly_taxed_wages`):
+
+| Proposal | Wages that become taxable in year *y* |
+|---|---|
+| Remove the maximum | all wages above *cap(y)* |
+| Raise the maximum to cover 90% of earnings | wages between *cap(y)* and 1.80961 × *cap(y)* |
+| Tax earnings above \$250,000 (the "donut hole") | wages above the higher of \$250,000 and *cap(y)* |
 
 ```
-ΔRevenue = rate × (Wages_above_cap) × Num_Workers_above_cap
-         × (1 - behavioral_offset)
-         × (benefit_offset_fraction)
+wages_above(level, y) = other_growth(y) × awi_growth(y) × W_2025(level / awi_growth(y))
+receipts(y)           = 12.4% × newly_taxed_wages(y) × (0.75 in the first fiscal year)
+score(y)              = receipts(y) × (1 − 0.3122)
 ```
 
-The benefit offset accounts for the fact that higher earnings generate higher Social Security benefit entitlements, partially offsetting the revenue gain. This is a key difference from ordinary income tax scoring.
+- **The wage distribution.** `W_2025` is the Social Security Administration's 2025 table of workers by net compensation (netcomp.cgi, the latest year published).
+- **The maximum.** `cap(y)` is CBO's projected maximum (publication 53724). Its growth also gives `awi_growth`, the growth in average wages since 2025. `other_growth` is the rest of the growth in the module's covered-earnings path.
+- **The 90% level.** CBO's option states it: \$305,100 in 2024, by the Joint Committee on Taxation's estimate, against a maximum of \$168,600, and indexed as the maximum is. That fixes the ratio of 1.80961.
+- **The threshold is not indexed.** The donut closes once the maximum passes \$250,000, in 2035 on CBO's February 2026 path.
+- **The offset.** 31.2% of the receipts comes off for lower income and payroll taxes, from the module's rule for a tax half paid by employers. CBO applies an offset too and does not print its size.
+- **Benefits.** None of the three counts the higher benefits that would go with higher taxed earnings. CBO's figures for the donut and for elimination have none to count. Its figure for the 90% maximum does net them out.
 
-### Donut Hole Provision
+Nothing here is fitted to a target. Against CBO, each on CBO's own window:
 
-The "donut hole" exempts wages between the current cap ($168,600) and a higher threshold (e.g., $400,000), then reapplies the payroll tax above that threshold. Revenue is lower than full cap removal because high earners between the two thresholds are exempt.
+| Proposal | Calculator | CBO | Gap |
+|---|--:|--:|--:|
+| Remove the maximum, FY2027–2036 | −\$2,100.1B | −\$1,893.3B ([Option 49](https://www.cbo.gov/budget-options/62996), December 2026) | 10.9% over |
+| 90% maximum, FY2025–2034 | −\$804.1B | −\$727.6B ([Option 62](https://www.cbo.gov/budget-options/60955), December 2024) | 10.5% over |
+| Tax above \$250,000, FY2025–2034 | −\$1,670.5B | −\$1,426.8B (Option 62) | 17.1% over |
 
-**Since lane B3 (2026-11-19) a pure donut is priced from SSA's own wage distribution** (`planning/lanes/B3_ss_donut_mechanism.md`). The base in fiscal year *y* is wages above max(threshold, taxable maximum) in SSA's 2025 net-compensation table (netcomp.cgi, the latest year published), scaled forward by CBO's projected average-wage growth (read off its taxable-maximum path, publication 53724) and by the rest of the module's covered-earnings growth. Revenue is 12.4% of that base, nine months of it in the first fiscal year, net of the module's income-and-payroll offset rule at the statutory 50% employer share (0.3122 of gross). The threshold is not indexed, so the donut closes once the maximum passes it (CY2035 on February 2026's path). Nothing is fitted to a target. On CBO's own window and baseline (FY2025–2034, February 2024) the $250K donut scores **−$1,670.5B against CBO Option 62 alternative 2's −$1,426.8B, 17.1% over**; the shipped preset scores −$1,794.7B on FY2026–2035. Until 2026-11-19 it scored a flat −$2,700B, **89.2%** from CBO's figure, because its annual was the superseded target divided by ten.
+On the app's window, FY2026–2035, they score −\$2,023.2B, −\$835.8B and −\$1,794.7B.
 
-### The Social Security targets — read this before quoting either
-
-Eliminating the cap scores **-$3,200B** against **-$3,200B**, and that 0.0% is not a measurement. Until lane B3 the $250K donut did the same at -$2,700B; the paragraphs below describe that state, which is kept as the record. `payroll.py`'s covered-wage bases *are* those targets run backwards through the statutory rate — `BASELINE_WAGE_DATA` says so in its own comments, `wages_above_cap_billions = 2_581.0  # 320 / 0.124` and `wages_250k_plus_billions = 2_177.0  # 270 / 0.124` — so the two rows report arithmetic.
-
-**And the source attribution is wrong.** Both targets are credited to the Social Security Trustees. SSA's Office of the Chief Actuary does score both designs — **E2.1** (eliminate the taxable maximum, no benefit credit) and **E2.5** (12.4% above $250,000, no benefit credit), runs 415 and 418 on the 2025 Trustees Report's intermediate assumptions, dated 6 January 2026 — and publishes them **only** as a change in the long-range actuarial balance in percent of taxable payroll (**+2.55%** and **+2.50%**), a change in the 75th year's annual balance (+2.60% each), and a reserve-depletion date (2034 → **2059** and **2057**). The detailed single-year tables are percent-of-payroll and trust-fund ratio to 2100, with no dollar column. **There is no OCACT ten-year dollar figure for either provision**, so the round trillions are a conversion the cited source never performed. `-$2.7T` is a Peter G. Peterson Foundation explainer's sentence, verbatim; `-$3.2T` matches nothing OCACT or PGPF prints.
-
-Published ten-year dollar scores for the same designs *do* exist and are **not** registered here: CBO's Option 62 alternative 2 puts the donut at **$1,426.8B over FY2025-2034**, 47% below the carried figure, and both CBO's annual path and OCACT's own income-rate path for that design **ramp** across the decade where the module stamps a flat $270B a year.
-
-**The honest figures are the held-out ones**, from `python scripts/run_loo.py` — each case's own covered-wage anchor withheld and refitted from the other two anchors' Pareto slope: the donut returns **-$2,664.0B (1.3%)** and cap elimination **-$3,319.5B (3.7%)**. Both now print on the results surface beside the shipped number. Full provenance, with the provision text and the search: [`docs/VALIDATION.md`](VALIDATION.md#the-two-ocact-payroll-targets-said-out-loud).
+**What these replaced.** Until 2026-11-19 (the donut) and 2026-12-23 (the other two), each score was a typed annual equal to its target divided by ten: \$270B, \$320B and \$80B a year. They reproduced the targets exactly, and two of the targets were credited to the Social Security Trustees, who publish no ten-year dollar figure for either design. The actuaries score them in percent of taxable payroll. The search is in [`docs/VALIDATION.md`](VALIDATION.md#the-two-ocact-payroll-targets-said-out-loud), and the lanes are `planning/lanes/B3_ss_donut_mechanism.md` and `planning/lanes/REVIEW_social_security_cap.md`.
 
 ### NIIT Expansion
 
@@ -2555,16 +2562,20 @@ uncalibrated custom rate policies as directional, ±15–25%.
 
 Specialized modules parameterized to reproduce the published decomposition. Useful
 as auditable, source-linked reconstructions of official scores, *not* as
-independent confirmation. **21 fitted benchmarks, mean absolute error 1.7%, 21 of
-21 within 15%, 21 of 21 within 25%.** Seventeen of them reproduce a published
-CBO/JCT/Treasury decomposition; the other four are fitted to a target that is
-itself a model estimate, so those measure internal consistency only. (Earlier
+independent confirmation. **12 fitted benchmarks, mean absolute error 1.7%, 12 of
+12 within 15%** (2026-12-23). Ten of them reproduce a figure credited to CBO, JCT or
+Treasury; the other two, the 2017-law extension without the SALT cap and the $50
+carbon tax, are fitted to a target that is itself a model estimate, so those measure
+internal consistency only. The latest two to leave were the Social Security cap rows,
+which had read 0.0% by construction and now report in Tier 2b. The paragraphs below
+describe earlier states of the tier. (Earlier
 revisions of this file quoted “≈ 5% across 29 benchmarks”, then 2.7% over 34,
 then 2.8% over 33, then 2.2% over 30, then 1.6% over 23;
 `scripts/cold_holdout.py` is now the only place this figure should be read from.)
 
-**Quote the 21 with the rows that left it — there are four different reasons and
-all are live.** First, `ScorecardSummary.revised_target_entries` is **16**: sixteen
+**Quote the count with the rows that left it — there are four different reasons and
+all are live.** First, `ScorecardSummary.revised_target_entries` was **16** when this
+was written and is 24 today: those
 calibrated targets have been corrected through the Tier-2 revision ledger
 (`fiscal_model/validation/target_revisions.py`), and a constant fitted to a
 superseded figure is not fitted to its replacement — so the revised rows report
@@ -2603,13 +2614,15 @@ mean only by virtue of the bug. Composition, not accuracy.
 | Policy | Official Score | Model Score | Error | Status |
 |--------|----------------|-------------|-------|--------|
 | **TCJA Full Extension** | **$4,600B** | **$4,582B** | **0.4%** | calibrated |
-| **Biden Corporate 28%** | **−$1,347B** | **−$1,397B** | **3.7%** | calibrated |
+| **Biden Corporate 28%** | **−$1,347B** | **−$955B** | **29.1%** | reconstruction (credit-factor lane) |
 | **Biden CTC 2021** | **$1,600B** | **$1,600B** | **0.0%** | calibrated |
 | **Estate: Biden Reform** | **−$450B** | **−$450B** | **0.0%** | calibrated |
 | **SS Donut Hole $250K** | **−$1,427B** | **−$1,671B** | **17.1%** | reconstruction (SSA wage distribution since B3; was −$2,700B, 89.2%) |
+| **Eliminate SS Cap** | **−$1,893B** | **−$2,100B** | **10.9%** | reconstruction (SSA wage distribution since 2026-12-23; was −$3,200B, 0.0%) |
+| **SS Cap to 90%** | **−$728B** | **−$804B** | **10.5%** | reconstruction (SSA wage distribution since 2026-12-23; was −$800B, 0.0%) |
 | **Repeal Corporate AMT** | **$220B** | **$220B** | **0.0%** | calibrated |
 | **Cap Employer Health** | **−$450B** | **−$450B** | **0.1%** | calibrated |
-| Eliminate mortgage deduction | −$368B | −$270B | 26.5% | reconstruction |
+| Eliminate mortgage deduction | −$368B | −$257B | 30.2% | reconstruction |
 | TCJA extension without the SALT cap | $5,700B | $6,495B | 13.9% | calibrated (worst fitted row) |
 
 *Positive values indicate deficit increase (cost); negative values indicate deficit reduction (savings). All estimates are 10-year totals.*
@@ -2633,8 +2646,10 @@ membership of both tiers and is the only place it should be read from.
 
 ### Tier 2b — Unfitted module reconstructions (target never fitted to)
 
-**34 policies, mean absolute error 57.9%, median 34.2%; 9 of 34 within 15%, 12 of
-34 within 25%.** **Wave 7's PR #131 moved this tier on accuracy and not on
+**47 policies, mean absolute error 35.7%, median 28.4%; 14 of 47 within 15%, 21 of
+47 within 25%** (2026-12-23; with the two withdrawn targets held in at the error they
+carried, 49 at 50.5%). The paragraphs below describe earlier states of the tier, when
+it held 34 rows at 57.9%. **Wave 7's PR #131 moved this tier on accuracy and not on
 composition** — the same 34 rows sit in it either side, so 57.6% → 57.9% is
 like-for-like and the whole 0.33pp is `repeal_ptc` going **18.5% → 29.6%** when
 its fitted $83.0B/yr was replaced by CBO and JCT publication 51298 Table 2's own
@@ -2757,17 +2772,17 @@ the three corporate/PTC arrivals was either, and every row carries a
 
 `python scripts/run_loo.py` refits each calibrated module's mechanism on the
 *other* benchmarks in its module and asks it to rebuild the held-out one.
-**18 derivable cases, mean absolute error 30.1%, median 19.1%, 8 of 18 within
-15%**, plus **4 cases declared not cross-validatable** — no second benchmark to
+**19 derivable cases, mean absolute error 32.2%, median 24.2%, 6 of 19 within
+15%** (2026-12-23), plus **3 cases declared not cross-validatable** — no second benchmark to
 calibrate on, or a base constant that is the published target restated — which are
 reported and never folded into the aggregate.
 
 | Module | Kind | n | Not x-val | LOO mean abs error |
 |---|---|--:|--:|--:|
-| Payroll | structural | 3 | 1 | 3.8% |
-| Estate | structural | 2 | 1 | 10.4% |
-| Credits | structural (CPS ASEC per-unit) | 3 | 0 | **18.5%** |
-| Expenditures | bottom-up | 5 | 1 | **37.5%** |
+| Payroll | structural (nothing fitted) | 3 | 1 | 12.8% |
+| Estate | structural | 3 | 0 | 12.2% |
+| Credits | structural (CPS ASEC per-unit) | 3 | 0 | 17.3% |
+| Expenditures | bottom-up | 5 | 1 | 43.6% |
 | CapitalGains | structural | 3 | 0 | 39.6% |
 | AMT | structural | 2 | 1 | 73.9% |
 
@@ -2854,12 +2869,13 @@ is one model change and one provenance fix pulling against each other, and Wave
 
 | Tier | What it measures | n | Mean | Median |
 |---|---|--:|--:|--:|
-| 1 — out-of-sample, pre-registered | prediction | 26 | **15.0%** | 10.6% |
-| 2a — calibrated, fitted | bookkeeping (low by construction) | 21 | **1.7%** | 0.0% |
-| 2b — unfitted module reconstructions | modules against targets they never saw | 34 | **57.9%** | 34.2% |
-| 2c — calibrated, leave-one-out | how much of the calibration is structure | 18 | **30.1%** | 19.1% |
+| 1 — out-of-sample, pre-registered | prediction | 44 | **11.5%** | 9.1% |
+| 2a — calibrated, fitted | bookkeeping (low by construction) | 12 | **1.7%** | 0.2% |
+| 2b — unfitted module reconstructions | modules against targets they never saw | 47 | **35.7%** | 28.4% |
+| 2c — calibrated, leave-one-out | how much of the calibration is structure | 19 | **32.2%** | 24.2% |
 
-Two of the four changed population in Wave 4 and again in PRs #119 and #122, so the
+*The table is as of 2026-12-23. The rest of this section describes the tiers as they
+stood in September 2026.* Two of the four changed population in Wave 4 and again in PRs #119 and #122, so the
 constant-population readings belong next to them: **Tier 2a is 23 at 7.7%, 21/23
 within 15%** with the sweep's two reclassified rows held in place (28 at 8.0% with
 Wave 4's five held in too, 29 at 10.0% with the TCJA-AMT row on top) — and, on

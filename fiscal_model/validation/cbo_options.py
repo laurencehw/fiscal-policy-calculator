@@ -28,7 +28,7 @@ An option is runnable only if **all** of the following hold.
    frozen module defaults (ETI 0.25; capital-gains elasticities 0.8/0.4;
    corporate elasticity 0.25). Where a module constant was *calibrated to
    reproduce this same reform* from another source, the option is excluded as
-   **leakage**, not scored — see Options 53 and 62.
+   **leakage**, not scored — see Option 53.
 3. **Every input is stated by CBO, not derived from the answer.** For spending
    options that means the option's own table must state a *budget authority*
    level path distinct from the outlay total being predicted, and that path
@@ -47,7 +47,9 @@ An option is runnable only if **all** of the following hold.
    until the expenditure module stopped needing a fitted annual to express a
    percentile cap: it now scores the published expenditure level times a share
    read off a premium distribution, so nothing calibrated to a target sits in
-   the path and the option is runnable. Options 53 and 62 still are not.
+   the path and the option is runnable. Option 53 still is not. Option 62 lost
+   its fitted constants too, and is left out because the payroll scenarios
+   already score both of its alternatives.
 
    The budget authority a runnable spending option states is now spent out
    into outlays rather than booked as one (:mod:`fiscal_model.spending_outlays`),
@@ -369,7 +371,7 @@ OUT_OF_SCOPE_REASONS: dict[int, str] = {
     58: "Education tax preferences: credit-module territory, and its annuals are calibrated per benchmark.",
     59: "EITC/CTC investment income limit: credit eligibility rule inside the calibrated credits module.",
     60: "EITC/CTC Social Security number requirement: eligibility rule requiring return-level immigration status.",
-    62: "Social Security taxable maximum: the payroll module's covered-wage bands are anchored to reproduce the Trustees/CBO annuals for exactly these two reforms (90% coverage and the $250K donut) - leakage, not prediction.",
+    62: "Social Security taxable maximum: both alternatives are already scored as reconstructions (ss_cap_90_pct and ss_donut_250k), so a row here would count each twice. Until December 2026 the module's wage bands were anchored to these same reforms, which was leakage.",
     63: "Newly hired state and local employees: needs non-covered-employment data the model does not carry.",
     65: "Taxing all foreign income at the statutory rate: the corporate module's GILTI base and rate step are set to reproduce the Biden GILTI package - leakage, not prediction.",
     66: "LIFO and inventory valuation: an accounting-method timing change; no inventory module.",

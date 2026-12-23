@@ -110,16 +110,17 @@ def test_a_fitted_badge_says_calibrated_rather_than_excellent():
     to the target. "Estate: n=3, 0.0%, Excellent" is the failure mode.
 
     The example was the SS donut until H9 moved its target onto CBO Option 62
-    alternative 2 and it left the fitted tier; the cap-elimination preset's
-    target was examined and left, so it is still fitted."""
-    badge = get_validation_badge("ss-cap-eliminate")
+    alternative 2, and cap elimination until lane REVIEW-SS-cap priced it from
+    SSA's wage distribution. Corporate AMT repeal still carries an annual set to
+    its target."""
+    badge = get_validation_badge("amt-repeal-corporate")
     assert badge is not None
     assert badge["tier"] == TIER_FITTED
     assert badge["rating"] == "Excellent"  # the underlying figure is unchanged
     assert badge["rating_label"] == "Calibrated"
     assert "Excellent" not in badge["caption"]
     assert "by construction" in badge["caption"]
-    assert is_calibrated_reference("ss-cap-eliminate")
+    assert is_calibrated_reference("amt-repeal-corporate")
 
 
 def test_a_reconstruction_badge_says_it_is_unfitted_and_prints_its_error():

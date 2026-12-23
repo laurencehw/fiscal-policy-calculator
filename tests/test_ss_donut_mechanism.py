@@ -14,8 +14,8 @@ from fiscal_model import FiscalPolicyScorer
 from fiscal_model.payroll import (
     OASDI_EMPLOYER_SHARE,
     PayrollTaxPolicy,
+    covered_wages_above_level,
     create_ss_donut_hole,
-    donut_covered_wages,
     ssa_net_compensation,
     ssa_wages_above,
     taxable_maximum,
@@ -72,8 +72,12 @@ def test_the_backtest_the_lane_reported():
 # ── The year path ────────────────────────────────────────────────────────
 
 
+def _donut_wages(year: int, vintage: str) -> float:
+    return create_ss_donut_hole(cap_schedule_vintage=vintage).newly_taxed_wages(year)
+
+
 def test_the_anchor_year_reads_the_table_unscaled():
-    assert donut_covered_wages(2025, 250_000.0, "cbo_feb_2024") == pytest.approx(
+    assert _donut_wages(2025, "cbo_feb_2024") == pytest.approx(
         ssa_wages_above(250_000.0), rel=1e-12
     )
 
@@ -83,8 +87,13 @@ def test_a_closed_donut_taxes_wages_above_the_cap():
     year = 2035
     cap = taxable_maximum(year, "cbo_feb_2026")
     assert cap > 250_000.0
-    assert donut_covered_wages(year, 250_000.0, "cbo_feb_2026") == pytest.approx(
-        donut_covered_wages(year, cap, "cbo_feb_2026"), rel=1e-12
+    assert _donut_wages(year, "cbo_feb_2026") == pytest.approx(
+        covered_wages_above_level(year, cap, "cbo_feb_2026"), rel=1e-12
+    )
+    # One year earlier it is still open, and wages above $250,000 are the base.
+    assert taxable_maximum(year - 1, "cbo_feb_2026") < 250_000.0
+    assert _donut_wages(year - 1, "cbo_feb_2026") == pytest.approx(
+        covered_wages_above_level(year - 1, 250_000.0, "cbo_feb_2026"), rel=1e-12
     )
 
 
@@ -99,36 +108,30 @@ def test_the_taxable_maximum_is_cbos_schedule_and_extends_past_it():
 
 
 def test_the_battery_row_lands_on_its_preregistered_central_and_band():
-    from fiscal_model.ui.tabs.results_summary import _DONUT_BATTERY_10YR
     from fiscal_model.validation.specialized_household import validate_payroll_policy
 
     result = validate_payroll_policy("ss_donut_250k", verbose=False)
     assert result.official_10yr == -1_426.8, "no target is built from the option"
     assert result.model_10yr == pytest.approx(-1_670.5, abs=0.05)
     assert -1_750.0 <= result.model_10yr <= -1_590.0
-    # The caption's pin is this figure.
-    assert result.model_10yr == pytest.approx(_DONUT_BATTERY_10YR, abs=0.05)
 
 
 def test_the_donut_is_declared_unfitted():
+    """And so are the two cap changes, since lane REVIEW-SS-cap."""
     from fiscal_model.validation.specialized_household import validate_payroll_policy
 
-    result = validate_payroll_policy("ss_donut_250k", verbose=False)
-    assert result.model_parameters["calibrated_to_target"] is False
-    for other in ("ss_eliminate_cap", "ss_cap_90_pct", "expand_niit"):
-        assert validate_payroll_policy(other, verbose=False).model_parameters[
+    declared = {
+        case: validate_payroll_policy(case, verbose=False).model_parameters[
             "calibrated_to_target"
-        ] is True
-
-
-@pytest.mark.parametrize(
-    ("case", "expected"),
-    [("ss_eliminate_cap", -3_200.0), ("ss_cap_90_pct", -800.0), ("expand_niit", -250.0)],
-)
-def test_no_other_payroll_row_moved(case, expected):
-    from fiscal_model.validation.specialized_household import validate_payroll_policy
-
-    assert validate_payroll_policy(case, verbose=False).model_10yr == pytest.approx(expected)
+        ]
+        for case in ("ss_donut_250k", "ss_eliminate_cap", "ss_cap_90_pct", "expand_niit")
+    }
+    assert declared == {
+        "ss_donut_250k": False,
+        "ss_eliminate_cap": False,
+        "ss_cap_90_pct": False,
+        "expand_niit": True,
+    }
 
 
 def test_the_shipped_preset_on_the_app_window():
@@ -148,7 +151,8 @@ def test_the_offset_is_the_modules_payroll_rule_at_the_statutory_split():
     assert policy.estimate_behavioral_offset(-100.0) == pytest.approx(-31.22, abs=0.01)
 
 
-def test_a_donut_with_another_component_keeps_the_old_table():
+def test_a_donut_with_another_component_reads_the_distribution_once():
+    """The rate leg has no year path, so the engine grows the whole policy."""
     combined = PayrollTaxPolicy(
         name="donut + rate",
         description="donut and a rate change",
@@ -158,22 +162,19 @@ def test_a_donut_with_another_component_keeps_the_old_table():
         labor_supply_elasticity=0.0,
         tax_avoidance_elasticity=0.0,
     )
-    assert not combined.uses_donut_path()
+    assert not combined.uses_wage_distribution()
     assert not combined.uses_covered_earnings_base()
+    # 12.4% of the wages above $250,000 in the first year, and $90B for the point.
+    assert combined.estimate_static_revenue_effect(0.0) == pytest.approx(
+        0.124 * ssa_wages_above(250_000.0) + 90.0
+    )
 
 
 def test_an_explicit_annual_still_wins():
-    """Leave-one-out sets an annual on the factory's policy; that leg is unchanged."""
     policy = create_ss_donut_hole()
     policy.annual_revenue_change_billions = 266.4
-    assert not policy.uses_donut_path()
+    assert not policy.uses_wage_distribution()
     assert policy.estimate_static_revenue_effect(0.0) == 266.4
-
-
-def test_leave_one_out_derivation_is_unchanged():
-    from fiscal_model.validation.loo import derive_payroll_annual
-
-    assert derive_payroll_annual("ss_donut_250k") * 10 == pytest.approx(2_664.0, abs=0.1)
 
 
 # ── The Social Security page does not move ───────────────────────────────
@@ -198,24 +199,14 @@ def test_the_social_security_page_export_is_byte_identical():
 
 
 def test_the_caption_is_computed_from_the_scored_result():
-    from fiscal_model.ui.tabs.results_summary import ss_donut_mechanism_caption
+    from fiscal_model.ui.tabs.results_summary import ss_wage_distribution_caption
 
     policy = create_ss_donut_hole(start_year=2026)
     result = FiscalPolicyScorer(start_year=2026).score_policy(policy)
-    text = ss_donut_mechanism_caption(policy, result)
+    text = ss_wage_distribution_caption(policy, result)
     assert "until 2026-11-19" in text and "2,700.0B" in text
     assert r"\$1,795B" in text  # the net computed from this run
     assert r"\$2,609B gross" in text
     assert "31.2%" in text
     assert "In 2035" in text  # the donut closes inside the app's window
     assert "17.1% higher" in text
-
-
-def test_the_caption_is_silent_off_the_donut_path():
-    from fiscal_model.payroll import create_ss_eliminate_cap
-    from fiscal_model.ui.tabs.results_summary import ss_donut_mechanism_caption
-
-    policy = create_ss_eliminate_cap()
-    result = FiscalPolicyScorer(start_year=2025).score_policy(policy)
-    assert ss_donut_mechanism_caption(policy, result) == ""
-    assert ss_donut_mechanism_caption(object(), result) == ""

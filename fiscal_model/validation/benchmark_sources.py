@@ -1806,31 +1806,38 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         policy_id="ss_cap_90_pct",
         provenance=LINE_ITEM,
         document=(
-            "CBO, Options for Reducing the Deficit: 2019 to 2028, revenue "
-            "option 'Increase the Maximum Taxable Earnings for the Social "
-            "Security Payroll Tax'"
+            "CBO, Options for Reducing the Deficit: 2025 to 2034, "
+            "publication 60557, Option 62, 'Increase the Maximum Taxable "
+            "Earnings for the Social Security Payroll Tax'"
         ),
         publisher="Congressional Budget Office",
-        url="https://www.cbo.gov/budget-options/54806",
-        date="2018-12",
-        table="Option table, Billions of Dollars, FY2019-2028",
-        row="Raise Taxable Share to 90 Percent — Change in Revenues",
-        page="option page 54806",
-        window="FY2019-2028",
-        published_10yr_billions=-804.9,
+        url="https://www.cbo.gov/budget-options/60955",
+        date="2024-12",
+        table=(
+            "Option 62 table, stub 'Decrease (-) in the deficit', column "
+            "2025-2034"
+        ),
+        row="Raise the taxable share to 90 percent of earnings",
+        page="report p. 73 (PDF p. 79)",
+        window="FY2025-2034",
+        published_10yr_billions=-727.6,
         note=(
-            "$804.9B of additional revenue over FY2019-2028 (deficit reduction "
-            "$785.1B once the benefit effect is netted); the repository's "
-            "-$800B is that rounded, 0.6% away. The payroll module scores "
-            "revenue, so the revenue line is the right comparison. Worth "
-            "recording that this is the **2018** volume: CBO's 2024 volume "
-            "scores the same option at $727.6B (Option 62, report p. 73; PDF "
-            "p. 79), 10.6% lower, which is roughly the size of the residual "
-            "the module is asked to close."
+            "Target revised 2026-12-23 (target_revisions.ss_cap_90_pct.v2) "
+            "from -$800B, which was the December 2018 volume's $804.9B of "
+            "revenue over FY2019-2028, rounded. CBO states the design in "
+            "dollars: by the Joint Committee on Taxation's estimate a maximum "
+            "of $305,100 would have covered 90 percent of earnings in 2024, "
+            "and it would grow with average wages. CBO's figure is net of the "
+            "lower income and payroll taxes that follow from the employer "
+            "half, which the module also takes off, and of higher Social "
+            "Security benefits (footnote a), which it does not."
         ),
         alternatives=(
-            "Same option, deficit-reduction line: $785.1B.",
-            "CBO Options 2025-2034, Option 62 alternative 1: $727.6B.",
+            "Same option, 2018 volume (Option 20), revenue line: $804.9B over "
+            "FY2019-2028; deficit reduction $785.1B once the benefit effect "
+            "is netted.",
+            "Tax Foundation, Options 3.0, Option 44: $1,295.3B conventional "
+            "over 2027-2036, with a maximum of $346,000 from 2027.",
         ),
     ),
     BenchmarkSource(
@@ -1866,8 +1873,9 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "which is OCACT E2.5's 'do not provide benefit credit'. Two "
             "wedges stated rather than adjusted: CBO's table note reads 'An "
             "offset to reflect reduced income and payroll taxes has been "
-            "applied to the estimates in this table' and the payroll module "
-            "has no such channel; and footnote 'a', 'Estimates include "
+            "applied to the estimates in this table' without printing its "
+            "size, and the payroll module has taken its own since lane B3, "
+            "0.3122 of the gross; and footnote 'a', 'Estimates include "
             "increased outlays for additional payments of Social Security "
             "benefits', is attached to alternative 1 ONLY, because this "
             "alternative changes no scheduled benefit. cbo.gov returns HTTP "
@@ -1905,58 +1913,58 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
     ),
     BenchmarkSource(
         policy_id="ss_eliminate_cap",
-        provenance=SECONDHAND,
-        document="",
-        publisher="Social Security Administration, Office of the Chief Actuary",
-        date="2025",
-        window="unstated",
-        searched=(
-            "Same result as ss_donut_250k and for the same structural reason. "
-            "OCACT provision E2.1 ('Eliminate the taxable maximum in years "
-            "2026 and later... Do not provide benefit credit for earnings "
-            "above the current-law taxable maximum') is scored only in "
-            "percent-of-taxable-payroll terms: run 415 gives +2.55% of payroll "
-            "and moves depletion from 2034 to 2059. OCACT publishes no "
-            "ten-year dollar amount for any payroll provision, so no Trustees "
-            "document can be the source of -$3.2T. "
-            "RE-SEARCHED 2026-09-09 (lane H9), with one correction and one "
-            "trap. THE CORRECTION: the claim above is true of OCACT's "
-            "PROVISIONS tables and false of the office. OCACT's letter on the "
-            "Medicare and Social Security Fair Share Act (11 July 2023, to "
-            "Sen. Whitehouse and Rep. Boyle) Table 1b.n prints 'Total "
-            "2023-2032' = $3,035.1B in nominal dollars -- for a $400,000 "
-            "DONUT with no benefit credit and, unlike CBO, no income-tax "
-            "offset. Different threshold, so not this row's line item, but "
-            "the blanket claim needed narrowing. THE TRAP: Tax Foundation, "
-            "Alex Durante, 'Uncapping the Payroll Tax Would Be the Largest "
-            "Tax Increase in Decades' (24 June 2026), scores the "
-            "Moreno-Warren proposal -- 'apply the payroll tax to all "
-            "earnings above the cap, with no corresponding changes to "
-            "benefits', which IS this design -- at '$3.2 trillion from 2027 "
-            "through 2036 on a conventional basis and $1.5 trillion after "
-            "accounting for the negative economic effects'. $3.2 trillion "
-            "equals the carried figure to the digit the document states, so "
-            "`target_revision_problems` would reject it as a supersession "
-            "that restates its target, and adopting it as a CONFIRMATION "
-            "would assert that a constant chosen to produce -$3.2T "
-            "('320.0  # window-average of Trustees $3.2T over 10yr') had "
-            "been validated by a document published eighteen months later on "
-            "a window this repository does not use. No CBO volume scores "
-            "elimination at all: 2018 Option 20, 2020 Option 17, 2022 Option "
-            "9 and 2024 Option 62 all offer the same two alternatives, a 90% "
-            "taxable share and the $250,000 donut. PGPF's '$3.4 trillion "
-            "over 10 years (2026 to 2035)' is explicitly the variant 'while "
-            "providing benefit credit for those earnings'. See "
-            "target_revisions.EXAMINED_NOT_REVISED."
+        provenance=LINE_ITEM,
+        document=(
+            "CBO, Options for Reducing the Deficit: 2027 to 2036, "
+            "publication 62259, Option 49, 'Subject All Earnings to the "
+            "Social Security Payroll Tax'"
+        ),
+        publisher="Congressional Budget Office",
+        url="https://www.cbo.gov/budget-options/62996",
+        date="2026-12",
+        table="Option 49 table, change in the deficit, column 2027-2036",
+        row=(
+            "Subject all earnings to the tax, with no additional benefits for "
+            "earnings above the taxable maximum"
+        ),
+        page="option page 62996",
+        window="FY2027-2036",
+        published_10yr_billions=-1893.3,
+        note=(
+            "Target revised 2026-12-23 (target_revisions.ss_eliminate_cap.v2) "
+            "from an untraceable -$3,200B. This is the first time CBO has "
+            "scored elimination: its 2018, 2020, 2022 and 2024 volumes offer "
+            "a 90 percent taxable share and the $250,000 donut and nothing "
+            "else. The tax takes effect in January 2027 and benefits are "
+            "still computed on earnings up to the current-law maximum, which "
+            "is the module's design. An offset for lower income and payroll "
+            "taxes is included, as it is in the module."
         ),
         alternatives=(
-            "Tax Foundation (24 June 2026): $3.2T conventional / $1.5T "
-            "dynamic, 2027-2036, no benefit credit.",
+            "Same option, benefits on all taxed earnings: $1,827.2B.",
+            "Tax Foundation (24 June 2026): $3.2T conventional / $1.5T after "
+            "economic effects, 2027-2036, no benefit credit.",
+            "Tax Policy Center (9 July 2026): about $2.5T, 2026-2036, no "
+            "benefit credit.",
             "SSA OACT, Medicare and Social Security Fair Share Act letter "
             "(11 July 2023) Table 1b.n: $3,035.1B nominal over 2023-2032 -- "
             "a $400,000 donut, not elimination.",
             "PGPF: '$3.4 trillion over 10 years (2026 to 2035)' -- with "
             "benefit credit.",
+        ),
+        searched=(
+            "Kept as the record of why the target moved. The record credited "
+            "the Social Security Trustees. OCACT does score the design (E2.1, "
+            "'Eliminate the taxable maximum in years 2026 and later... Do not "
+            "provide benefit credit for earnings above the current-law taxable "
+            "maximum'), and only in percent of taxable payroll: run 415 gives "
+            "+2.55% of payroll and moves depletion from 2034 to 2059. No "
+            "Trustees document prints -$3.2T. Lane H9 searched again on "
+            "2026-09-09 and left the target alone, because no CBO volume "
+            "scored elimination then and because the Tax Foundation's $3.2 "
+            "trillion of June 2026 equals the carried figure to the digit it "
+            "states, so adopting it would have presented a constant typed in "
+            "to produce -$3.2T as confirmed by a later document."
         ),
     ),
     BenchmarkSource(

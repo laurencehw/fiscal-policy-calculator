@@ -176,7 +176,7 @@ BET3B_PTC_FIRST_SCORED_COMMIT = "c90211b5ff16d88e261d4dbf57c855079efcdd5d"
 #: figure the runners read, so the two-commit split applies: the ledger rows
 #: land here and the commit that follows writes the figures into
 #: ``scenarios.py`` and ``CBO_SCORE_MAP``.
-SS_CAP_ENTERED_COMMIT = "pending (stamped in the following commit)"
+SS_CAP_ENTERED_COMMIT = "b69b080d3c37c7254ad49f5f9908736ee85431be"
 SS_CAP_ENTERED_DATE = "2026-12-23"
 
 #: Commit in which the two cap rows were first actually scored.

@@ -69,6 +69,10 @@ _PAYROLL_BASE = (
     "Covered earnings come from Social Security Administration wage tables by "
     "earnings band, not from worker-level earnings records."
 )
+_PAYROLL_FIRST_YEAR = (
+    "The first year is too high. Pay above the cap comes late in the calendar "
+    "year, and I count nine months of it in the first fiscal year."
+)
 _SS_OPTION_BASE = (
     "Dollars are the Social Security actuaries' 2026 rates times the Trustees' "
     "taxable payroll, with scheduled benefits paid in full."
@@ -225,12 +229,19 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "projection, not firm-level data.",
     ),
     # --- Payroll / Social Security ----------------------------------------
-    "ss-cap-90pct": (_PAYROLL_BASE,),
+    "ss-cap-90pct": (
+        _PAYROLL_BASE,
+        _PAYROLL_FIRST_YEAR,
+        "Workers who pay on more earnings would later collect somewhat higher "
+        "benefits. CBO subtracts that cost, and I leave it out.",
+    ),
     "ss-cap-eliminate": (
         _PAYROLL_BASE,
-        "Higher benefits for workers who pay the extra tax, and the income tax on "
-        "those benefits, are simplified relative to the Social Security "
-        "actuaries' method.",
+        _PAYROLL_FIRST_YEAR,
+        "Published estimates of this change run from CBO's $1.9 trillion to the "
+        "Tax Foundation's $3.2 trillion. One thing that can separate them is the "
+        "offset for lower income and payroll taxes. It takes 31% off my estimate, "
+        "CBO applies one too, and the Tax Foundation does not say whether it does.",
     ),
     "ss-donut-250k": (
         _PAYROLL_BASE,

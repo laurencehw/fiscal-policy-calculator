@@ -385,6 +385,10 @@ def test_no_other_row_left_the_fitted_tier():
     `biden_corporate_28`, on the same rule: `$1,900B` is fitted so
     *reported* hits this target, and the scorecard / app score *derived*.
     Counts 14/41.
+
+    Lane REVIEW-SS-cap moved an eighth and a ninth, `ss_cap_90_pct` and
+    `ss_eliminate_cap`: the ledger revised both targets and the module dropped
+    both constants for SSA's wage distribution. Counts 12/49.
     """
     from fiscal_model.validation import GENERIC_CATEGORY, compute_scorecard
 
@@ -394,15 +398,16 @@ def test_no_other_row_left_the_fitted_tier():
     specialized = [e for e in summary.entries if e.category != GENERIC_CATEGORY]
     fitted = [e for e in specialized if e.calibrated_to_target]
     reconstructions = [e for e in specialized if not e.calibrated_to_target]
-    assert len(fitted) == 14, [e.policy_id for e in fitted]
+    assert len(fitted) == 12, [e.policy_id for e in fitted]
     # 41 since the credit-factor lane. It was 40 from 2026-09-11 (H7
     # ``cap_charitable``), 34 from 2026-09-05 when the corporate/PTC
     # provenance lane registered the FY2022 Green Book's rate-only row as a
     # second published corporate benchmark, unfitted by construction; H9's
     # five revised rows are the five that joined it.
     # Lane BL1's four temporary deductions and lane BL2's two Social Security
-    # options arrived after that count was 41.
-    assert len(reconstructions) == 47, len(reconstructions)
+    # options arrived after that count was 41, and lane REVIEW-SS-cap's two
+    # Social Security cap rows after it was 47.
+    assert len(reconstructions) == 49, len(reconstructions)
     # And every row that left is named, so "the tier shrank" can never be a diff
     # nobody had to explain.
     moved_by_h9 = {
@@ -416,6 +421,7 @@ def test_no_other_row_left_the_fitted_tier():
     assert moved_by_h9 <= reconstruction_ids
     assert "cap_charitable" in reconstruction_ids
     assert "biden_corporate_28" in reconstruction_ids
+    assert {"ss_cap_90_pct", "ss_eliminate_cap"} <= reconstruction_ids
     assert not (moved_by_h9 & {e.policy_id for e in fitted})
 
 

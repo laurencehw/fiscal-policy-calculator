@@ -201,11 +201,9 @@ def test_engine_does_not_grow_the_year_indexed_base_again():
     assert scored == pytest.approx(expected)
 
 
-def test_uses_covered_earnings_base_is_false_for_every_existing_policy():
-    """The engine branch is a no-op for the calibrated payroll machinery."""
+def test_uses_covered_earnings_base_is_false_for_the_flat_annual_policies():
+    """The engine branch is a no-op for the payroll changes with a flat annual."""
     for policy in (
-        create_ss_cap_90_percent(),
-        create_ss_eliminate_cap(),
         create_expand_niit(),
         PayrollTaxPolicy(
             name="Medicare",
@@ -215,22 +213,24 @@ def test_uses_covered_earnings_base_is_false_for_every_existing_policy():
         ),
     ):
         assert policy.uses_covered_earnings_base() is False
-    # Lane B3 put the donut on the year-indexed branch on purpose.
-    assert create_ss_donut_hole().uses_covered_earnings_base() is True
+    # Lane B3 put the donut on the year-indexed branch on purpose, and lane
+    # REVIEW-SS-cap the two cap changes.
+    for policy in (
+        create_ss_donut_hole(),
+        create_ss_cap_90_percent(),
+        create_ss_eliminate_cap(),
+    ):
+        assert policy.uses_covered_earnings_base() is True
 
 
-def test_fitted_payroll_benchmarks_are_untouched():
-    """The three fitted payroll rows still land on their targets exactly.
+def test_the_fitted_payroll_benchmark_is_untouched():
+    """NIIT expansion still lands on its target exactly.
 
-    The donut left this list in lane B3; it is priced from SSA's wage
-    distribution and pinned in tests/test_ss_donut_mechanism.py.
+    The donut left this test in lane B3 and the two cap changes in lane
+    REVIEW-SS-cap. All three are priced from SSA's wage distribution and pinned
+    in tests/test_ss_donut_mechanism.py and tests/test_ss_cap_mechanism.py.
     """
     scorer = build_scorer_for_vintage(BaselineVintage.CBO_FEB_2024)
-    for policy, expected in (
-        (create_ss_cap_90_percent(), -800.0),
-        (create_ss_eliminate_cap(), -3200.0),
-        (create_expand_niit(), -250.0),
-    ):
-        assert scorer.score_policy(policy).total_10_year_cost == pytest.approx(
-            expected, rel=1e-6
-        )
+    assert scorer.score_policy(create_expand_niit()).total_10_year_cost == pytest.approx(
+        -250.0, rel=1e-6
+    )
