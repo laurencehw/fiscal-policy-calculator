@@ -299,6 +299,8 @@ def test_a_protection_vetoes_the_policies_it_names(protected, must_exclude, cata
     for policy_id in must_exclude:
         assert policy_id in catalog, f"{policy_id} left the catalog; update this test"
         assert policy_id not in ids, f"{protected} failed to veto {policy_id}"
+        # Some of these never enter a starting package anyway, so ask the rule itself.
+        assert vetoing_rules(policy_id, catalog[policy_id].tags, (protected,)), policy_id
 
 
 @pytest.mark.parametrize(
@@ -332,8 +334,7 @@ def test_the_ss_and_defense_protections_veto_exactly_the_benefit_and_defense_cut
 def test_protections_report_what_they_removed(catalog):
     package = _package("egalitarian", catalog)
     vetoed = dict(package.vetoed)
-    assert "tariff-universal-10pct" in vetoed
-    assert vetoed["tariff-universal-10pct"] == "middle_class_rates"
+    assert vetoed["cap-employer-health-exclusion"] == "middle_class_rates"
     # …and the leading pick's sentence names the trade-off out loud.
     assert "rather than" in package.picks[0].why
 

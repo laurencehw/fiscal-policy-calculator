@@ -1158,23 +1158,35 @@ def test_the_corporate_incidence_prompt_quotes_the_shipped_score():
     assert abs(annual * 10 - ten_year) / ten_year < 0.02
 
 def test_the_values_exercises_accept_what_the_composer_returns():
-    import dataclasses
-
-    from fiscal_model.composer.archetypes import load_archetypes
-    from fiscal_model.composer.composer import compose_values_package
+    from fiscal_model.composer.archetypes import load_archetypes, rationale_template_for
+    from fiscal_model.composer.composer import compose_values_package, values_catalog
 
     exercises = {e.id: e for e in AssignmentLoader().load("values_to_budget").exercises}
-    vector = load_archetypes()["deficit-hawk"].vector
-    package = compose_values_package(vector)
+    package = compose_values_package(
+        load_archetypes()["deficit-hawk"].vector,
+        rationale_template=rationale_template_for("deficit-hawk"),
+    )
     count = exercises["values_ug_ex1"].validation
     assert count.min_acceptable <= len(package.picks) <= count.max_acceptable
 
-    unprotected = dataclasses.replace(
-        vector, protected=tuple(p for p in vector.protected if p != "middle_class_rates")
-    )
-    gain_pp = (compose_values_package(unprotected).coverage - package.coverage) * 100
-    gain = exercises["values_ug_ex2"].validation
-    assert gain.min_acceptable <= gain_pp <= gain.max_acceptable
+    # Exercise 2 ticks the policy that the first why-sentence says is ruled out.
+    # Build's target line reads it off the calculator's total or the list prices.
+    ex2 = exercises["values_ug_ex2"]
+    assert "Repeal ACA Premium Credits" in package.picks[0].why
+    assert "Repeal ACA Premium Credits" in " ".join(ex2.prompt.split())
+    vetoed = dict(package.vetoed)
+    assert vetoed["aca-ptc-repeal"] == vetoed["medicare-part-b-premiums"] == "safety_net"
+    assert vetoed["cap-employer-health-exclusion"] == "middle_class_rates"
+    list_price = values_catalog()["aca-ptc-repeal"].score
+    preset = Path(__file__).resolve().parents[1] / "site_data" / "presets" / "aca-ptc-repeal.json"
+    calculator = json.loads(preset.read_text(encoding="utf-8"))["conventional"]["ten_year_deficit_impact"]
+    hints = " ".join(" ".join(h.text for h in ex2.hints).split())
+    assert f"-${-list_price:,.1f}B" in hints
+    assert f"-${-calculator:,.0f}B" in hints
+    assert f"${package.gap_billions:,.1f}B" in hints
+    for score in (list_price, calculator):
+        gain_pp = -score / package.gap_billions * 100
+        assert ex2.validation.min_acceptable <= gain_pp <= ex2.validation.max_acceptable
 
 
 def test_deficit_ug_ex1_target_responds_to_multiplier_slider():
