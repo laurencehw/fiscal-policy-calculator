@@ -112,20 +112,20 @@
     {
       "id": "tcja_analysis",
       "full_credit": [
-        "Separates the individual rate component from corporate and SALT provisions and explains why removing the SALT cap is regressive, benefiting mainly upper-middle-class homeowners in high-tax states.",
+        "Separates the parts of the extension that cost money, such as lower rates and the larger standard deduction, from the parts that raise it, such as the end of personal exemptions and the limits on itemized deductions, and explains why ending the SALT cap would mostly help high-income households in high-tax states.",
         "Explains that a cost estimate depends on the baseline it is measured against: once temporary provisions are enacted permanently, their cost moves into current law without changing the underlying debt path, and a new rate cut scored today is an additional cut rather than an extension.",
-        "Shows why standard dynamic scoring offsets only a fraction of TCJA's static cost, so the tax cuts do not pay for themselves through growth.",
-        "Attributes institutional disagreement on TCJA scores to pass-through deduction treatment, international netting rules such as GILTI and FDII, calendar-versus-fiscal-year conventions, and business investment feedback assumptions."
+        "Shows that growth pays back only a small share of the cost, in the calculator and in the published estimates, and that the added interest is larger than the added revenue.",
+        "Explains most of the spread in published costs by the years covered, by whether interest is counted and by which provisions are included, before turning to differences between models."
       ],
       "misconceptions": [
         "Concluding that extending TCJA had no budget cost because enacted provisions now sit inside the current-law baseline, rather than recognizing that only the reference path changed while the projected debt path stayed the same.",
         "Treating a rate cut scored against today's baseline as the cost of extending TCJA instead of a further cut on top of rates already made permanent.",
-        "Assuming dynamic growth feedback can fully offset a broad rate cut, when standard multipliers recover only a modest share of the revenue loss."
+        "Quoting a total that includes interest and business provisions as the cost of the individual provisions alone, or treating the permanent corporate cut as part of an extension."
       ],
       "debrief": [
         "How can the exact same tax provisions carry a multi-trillion-dollar score before enactment and no additional cost against current law afterward without changing the debt trajectory?",
         "Why did the SALT cap create a political tension between deficit reduction and the distributional effects on high-tax-state homeowners?",
-        "What modeling choices explain why CBO, JCT, Tax Foundation, and Penn Wharton reach different scores for the same legislation?"
+        "What has to match before two published costs of the same extension can be compared?"
       ],
       "drawn_from": [
         "classroom/assignments/tcja_analysis.yaml"

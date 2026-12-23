@@ -1016,15 +1016,9 @@
           "includes_debt_service": null,
           "policy_step": null,
           "scope": null,
-          "scope_notes": "Individual and estate provisions only; PWBM's $4,011B total adds $623B of business provisions the module does not extend.",
+          "scope_notes": "Individual and estate provisions, the same ones the calculator extends. PWBM's $4,011B total adds $623B of business provisions.",
           "is_scorecard_target": false,
-          "divergence_reasons": [
-            {
-              "code": "scope_bundling",
-              "summary": "Covers individual and estate provisions only, excluding $623B of business provisions.",
-              "detail": "Individual and estate provisions only; PWBM's $4,011B total adds $623B of business provisions the module does not extend."
-            }
-          ],
+          "divergence_reasons": [],
           "provenance": {
             "url": "https://budgetmodel.wharton.upenn.edu/p/2024-05-22-tcja-extenders/",
             "archive_url": null,
@@ -1063,12 +1057,18 @@
           "deficit_effect_billions": 4600.0,
           "deficit_range_billions": null,
           "signed_convention": "positive_increases_deficit",
-          "includes_debt_service": null,
+          "includes_debt_service": true,
           "policy_step": null,
           "scope": null,
-          "scope_notes": "The repository's TCJA module is fitted to this figure, so the model sits on it by construction.",
-          "is_scorecard_target": true,
-          "divergence_reasons": [],
+          "scope_notes": "A round total for the whole table. It counts $605B of interest on the added debt and $550B of business provisions, which the calculator leaves out. Without them the total is $3,423B.",
+          "is_scorecard_target": false,
+          "divergence_reasons": [
+            {
+              "code": "scope_bundling",
+              "summary": "Counts $605B of interest and $550B of business provisions, which the calculator leaves out.",
+              "detail": "CBO publication 60114, Table 2: individual provisions $3,256B, estate and gift exemptions $167B, investment costs $378B, business provisions $172B, and $605B of interest on the four together."
+            }
+          ],
           "provenance": {
             "url": "https://www.cbo.gov/publication/60271",
             "archive_url": null,
