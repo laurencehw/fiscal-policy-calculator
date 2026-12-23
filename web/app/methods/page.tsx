@@ -224,8 +224,8 @@ export default function Methods() {
           <h2>How close are the who-pays tables?</h2>
           <p>
             I compare my split of a tax change by income with {splits.length} published tables. Each row runs the two
-            laws that the published table compares through my household file. A gap is in points of the whole change.
-            If a published table gives a group 30% of a tax cut and mine gives it 25%, the gap is &minus;5 points.
+            laws that the published table compares through my household file. A gap is in points of the whole change,
+            and a minus sign means that my split gives the group too little of it.
           </p>
           <div className="tablescroll">
             <table className="sheet words">
@@ -255,10 +255,10 @@ export default function Methods() {
           </div>
           {saltTop ? (
             <p>
-              The SALT cap is the weak spot. The Joint Committee on Taxation gives returns of $1 million and over{" "}
-              {Math.round(saltTop.published_pct)}% of the tax cut from ending the $10,000 cap, and my calculation gives
-              them {Math.round(saltTop.calculated_pct)}%. My household file has too many people who itemize, which is
-              probably why.
+              The SALT cap is the weak spot. The Joint Committee on Taxation gives returns with the highest incomes (
+              {saltTop.group}) {Math.round(saltTop.published_pct)}% of the tax cut from ending the cap, and my
+              calculation gives them {Math.round(saltTop.calculated_pct)}%. My household file has too many people who
+              itemize, which is probably why.
             </p>
           ) : null}
           <p>

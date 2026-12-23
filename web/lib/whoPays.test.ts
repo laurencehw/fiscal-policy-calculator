@@ -45,8 +45,9 @@ test("every table adds up to its own page's score in the year it names", () => {
       );
       // Returns times the average is the dollars, group by group.
       const summed = g.groups.reduce((sum, row) => sum + (row.returns_millions * row.avg_tax_change) / 1000, 0);
-      // The Treasury's total includes families with negative income, who are in no group.
-      const slack = g.unit === "family" ? 0.002 * Math.abs(g.total_tax_change_billions) : 0.01;
+      // The Treasury prints rounded counts and averages, and its total includes
+      // families with negative income, who are in no group.
+      const slack = g.unit === "family" ? 0.004 * Math.abs(g.total_tax_change_billions) : 0.01;
       assert.ok(Math.abs(summed - g.total_tax_change_billions) < slack, `${info.id} ${key}: groups add to ${summed}`);
     }
   }
