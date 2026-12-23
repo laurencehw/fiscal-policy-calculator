@@ -13,12 +13,13 @@ The acceptance criteria from plan §5b.8 that live at this layer:
   by construction;
 * protected commitments are honoured absolutely;
 * nothing outside the catalog is ever emitted;
-* ``not_modeled`` and untagged options are treated conservatively.
+* ``not_modeled`` and untagged options are treated conservatively;
+* every card's promise holds in the package it loads.
 """
 
 from __future__ import annotations
 
-import re
+from dataclasses import replace
 
 import pytest
 
@@ -28,12 +29,12 @@ from fiscal_model.composer.archetypes import (
     get_archetype,
     load_archetypes,
     package_studio_migrations,
-    rationale_template_for,
 )
 from fiscal_model.composer.composer import (
     MAX_VALUES_POLICIES,
     MIN_VALUES_POLICIES,
     MIN_YEARS_COVERED,
+    NEARLY_COVERED,
     CatalogPolicy,
     alignment,
     compose_values_package,
@@ -52,6 +53,9 @@ from fiscal_model.composer.values_schema import (
     from_goal_spec,
     vetoing_rules,
 )
+from fiscal_model.policy_status import get_policy_status
+from fiscal_model.ui.preset_validation import PRESET_ID_TO_SCORECARD_ID
+from fiscal_model.validation.published_figures import figure_is_published
 
 #: The plan's own bar, quoted rather than paraphrased.
 SYMMETRY_MIN_POLICIES = 4
@@ -64,10 +68,7 @@ def catalog():
 
 
 def _package(archetype_id: str, catalog):
-    archetype = get_archetype(archetype_id)
-    return compose_values_package(
-        archetype.vector, catalog, rationale_template=archetype.rationale_template
-    )
+    return compose_values_package(get_archetype(archetype_id).vector, catalog)
 
 
 # ---------------------------------------------------------------------------
@@ -137,7 +138,7 @@ def test_describe_names_every_dimension_and_the_target():
     for label in ("Redistribution", "Deficit concern", "Size of government"):
         assert label in text
     assert "3.0% of GDP" in text
-    assert "Protected:" in text
+    assert "Off limits: tax increases on the middle class, cuts to safety-net programs" in text
 
 
 # ---------------------------------------------------------------------------
@@ -190,11 +191,6 @@ def test_package_studio_archetypes_were_migrated_not_dropped():
     assert migrations["Deficit hawk"] == "deficit-hawk"
 
 
-def test_rationale_template_falls_back_for_an_unknown_archetype():
-    assert "{policy}" in rationale_template_for(None)
-    assert "{policy}" in rationale_template_for("not-a-philosophy")
-
-
 # ---------------------------------------------------------------------------
 # Determinism
 # ---------------------------------------------------------------------------
@@ -243,9 +239,6 @@ def test_symmetry_harness_no_archetype_is_a_strawman(archetype_id, catalog):
     )
     for pick in package.picks:
         assert pick.why.strip(), f"{archetype_id}/{pick.policy_id}: no why sentence"
-        assert pick.label in pick.why, (
-            f"{archetype_id}/{pick.policy_id}: the why does not name the policy"
-        )
     assert MIN_VALUES_POLICIES <= len(package.picks)
 
 
@@ -257,7 +250,7 @@ def test_every_archetype_selects_only_catalog_ids(archetype_id, catalog):
 
 
 def test_archetypes_produce_visibly_different_packages(catalog):
-    """Five philosophies, five readings of the same 47 options."""
+    """Five philosophies, five readings of the same options."""
     packages = {aid: set(_package(aid, catalog).policy_ids) for aid in archetype_ids()}
     for left in packages:
         for right in packages:
@@ -289,15 +282,21 @@ def test_the_years_of_an_estimate_are_counted_against_the_packages_years(policy_
 
 
 def test_an_estimate_of_mostly_past_years_stays_out_of_a_starting_package(catalog):
-    from fiscal_model.ui.preset_validation import is_published_figure
-
     carbon = catalog["carbon-tax-50"]
-    assert is_published_figure("carbon-tax-50", carbon.score)
+    assert figure_is_published("carbon_tax_50", carbon.score)
     assert carbon.starting_eligible is False
     for policy_id, policy in catalog.items():
         covered = years_covered(policy_id)
         if policy.starting_eligible and covered is not None:
             assert covered >= MIN_YEARS_COVERED, policy_id
+
+
+@pytest.mark.parametrize("policy_id", ["aca-ptc-repeal", "charitable-deduction-cap"])
+def test_a_list_price_nobody_printed_stays_out_of_a_starting_package(policy_id, catalog):
+    """-$1,100B traces to what CBO projects the credit costs, and -$200B to nothing."""
+    policy = catalog[policy_id]
+    assert not figure_is_published(PRESET_ID_TO_SCORECARD_ID[policy_id], policy.score)
+    assert policy.starting_eligible is False
 
 
 # ---------------------------------------------------------------------------
@@ -308,14 +307,17 @@ def test_an_estimate_of_mostly_past_years_stays_out_of_a_starting_package(catalo
 def test_protected_mapping_covers_every_advertised_key():
     assert set(PROTECTED_KEYS) == set(PROTECTED_RULE_BY_KEY)
     for rule in PROTECTED_RULE_BY_KEY.values():
-        assert rule.label and rule.clause
+        assert rule.label and rule.rules_out
 
 
 @pytest.mark.parametrize(
     ("protected", "must_exclude"),
     [
         ("middle_class_rates", ("tariff-universal-10pct", "carbon-tax-50")),
-        ("middle_class_rates", ("cap-employer-health-exclusion",)),
+        ("middle_class_rates", ("cap-employer-health-exclusion", "ss-cover-state-local")),
+        ("no_tax_increases", ("ss-cap-eliminate", "corporate-28pct", "mortgage-deduction-eliminate")),
+        ("tax_rates", ("ss-cap-eliminate", "top-rate-39-6", "corporate-28pct", "gilti-reform")),
+        ("future_retirees", ("social-security-retirement-age", "social-security-uniform-benefit")),
         ("medicare", ("aca-ptc-repeal", "drug-negotiation-expand")),
         ("safety_net", ("aca-ptc-repeal",)),
         ("clean_energy_credits", ("ira-clean-energy-repeal", "ev-credit-repeal")),
@@ -351,12 +353,22 @@ def test_a_protection_never_vetoes_a_policy_that_helps_the_group(policy_id, cata
     assert vetoing_rules(policy_id, tags, tuple(PROTECTED_KEYS)) == ()
 
 
-def test_the_ss_and_defense_protections_veto_exactly_the_benefit_and_defense_cuts(catalog):
-    """Until the CBO spending options joined Build, nothing cut SS benefits or
-    defense and both commitments vetoed nothing. Now each vetoes exactly the
-    options it names, asserted so the set cannot change silently."""
+def test_the_social_security_and_defense_commitments_veto_exactly_those_cuts(catalog):
+    """Asserted whole, so a new option cannot join or leave a set silently."""
     expected = {
-        "ss_benefits": ["chained-cpi-mandatory", "social-security-retirement-age", "ss-chained-cpi-cola"],
+        "ss_benefits": [
+            "chained-cpi-mandatory",
+            "social-security-high-earner-benefits",
+            "social-security-retirement-age",
+            "social-security-uniform-benefit",
+            "ss-chained-cpi-cola",
+        ],
+        # The two chained-CPI options cut what people already collecting get.
+        "future_retirees": [
+            "social-security-high-earner-benefits",
+            "social-security-retirement-age",
+            "social-security-uniform-benefit",
+        ],
         "defense": ["defense-budget-cut"],
     }
     for key, ids in expected.items():
@@ -368,69 +380,223 @@ def test_the_ss_and_defense_protections_veto_exactly_the_benefit_and_defense_cut
         assert vetoed == ids, f"{key} vetoes {vetoed} — update the schema note"
 
 
-def test_protections_report_what_they_removed(catalog):
+def test_every_live_rate_increase_is_named_in_the_tax_rates_commitment(catalog):
+    """The rule lists ids, so a new option has to be put on one side or the other."""
+    broadens_the_base = {
+        "cap-employer-health-exclusion",
+        "mortgage-deduction-eliminate",
+        "salt-deduction-eliminate",
+        "charitable-deduction-cap",
+        "step-up-basis-eliminate",
+    }
+    raisers = {
+        policy_id
+        for policy_id, policy in catalog.items()
+        if policy.tags.get("direction") == "raise_revenue"
+        and policy.tags.get("base") in {"individual", "payroll", "corporate"}
+        and not _overtaken(policy.label)
+    }
+    named = {
+        policy_id
+        for policy_id in raisers
+        if vetoing_rules(policy_id, catalog[policy_id].tags, ("tax_rates",))
+    }
+    assert raisers - named == broadens_the_base
+
+
+def _overtaken(label: str) -> bool:
+    status = get_policy_status(label)
+    return bool(status and status.pre_2025_law)
+
+
+def test_a_package_says_what_its_commitments_removed(catalog):
     package = _package("egalitarian", catalog)
     vetoed = dict(package.vetoed)
     assert vetoed["cap-employer-health-exclusion"] == "middle_class_rates"
-    # …and the leading pick's sentence names the trade-off out loud.
-    assert "rather than" in package.picks[0].why
+    assert vetoed["medicaid-per-enrollee-caps"] == "medicare"
+    # The largest of them is named, with the commitment that removed it.
+    assert package.off_the_table == (
+        "The largest option off the table is Limit the Employer Health Exclusion, "
+        "because you ruled out tax increases on the middle class."
+    )
+    assert compose_values_package(ValuesVector(), catalog).off_the_table == ""
 
 
 # ---------------------------------------------------------------------------
-# The why sentence has to read as English (external UI review, 2026-09-01)
+# The cards keep their promises
 # ---------------------------------------------------------------------------
 #
-# Build shipped "…, rather than Trump Universal 10% Tariff, which you protected
-# middle-class rates — it moves the number…": the contrast frame glued a
-# relative pronoun onto a ``ProtectedRule.clause``, which is a second-person
-# *statement*, not a relative clause.
+# Small government said "no new taxes" for eight weeks over a package that held
+# seven tax increases, and later two.
+
+
+def _directions(package) -> set[str]:
+    return {pick.tags["direction"] for pick in package.picks}
+
+
+def test_small_government_raises_no_tax(catalog):
+    assert "no tax increases" in get_archetype("small-government").chips
+    assert _directions(_package("small-government", catalog)) == {"cut_spending"}
+
+
+def test_growth_first_raises_no_rate_and_broadens_a_base(catalog):
+    assert "broader tax base" in get_archetype("growth-first").chips
+    package = _package("growth-first", catalog)
+    raisers = {p.policy_id for p in package.picks if p.tags["direction"] == "raise_revenue"}
+    assert raisers == {"cap-employer-health-exclusion"}
+    assert not any(vetoing_rules(p.policy_id, p.tags, ("tax_rates",)) for p in package.picks)
+
+
+@pytest.mark.parametrize(
+    ("archetype_id", "chip", "commitment"),
+    [
+        ("deficit-hawk", "protects the safety net", "safety_net"),
+        ("generational-steward", "spares future retirees", "future_retirees"),
+    ],
+)
+def test_a_card_that_promises_to_spare_someone_has_the_commitment(
+    archetype_id, chip, commitment, catalog
+):
+    archetype = get_archetype(archetype_id)
+    assert chip in archetype.chips
+    assert commitment in archetype.vector.protected
+    for pick in _package(archetype_id, catalog).picks:
+        assert not vetoing_rules(pick.policy_id, pick.tags, archetype.vector.protected)
+
+
+# ---------------------------------------------------------------------------
+# The sentences
+# ---------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("archetype_id", sorted(archetype_ids()))
-def test_no_why_sentence_is_template_broken(archetype_id, catalog):
+def test_each_sentence_says_what_the_pick_does_and_why_it_is_there(archetype_id, catalog):
     package = _package(archetype_id, catalog)
     for pick in package.picks:
-        why = pick.why
-        assert not re.search(r", which (?:you|your) ", why), (
-            f"{archetype_id}/{pick.policy_id}: a relative pronoun glued to a "
-            f"second-person clause — {why!r}"
-        )
-        # No empty slot, dangling connector or doubled word left behind.
-        assert "  " not in why, f"{archetype_id}/{pick.policy_id}: {why!r}"
-        assert "— ." not in why, f"{archetype_id}/{pick.policy_id}: {why!r}"
-        assert not re.search(r"\b(\w+) \1\b", why), (
-            f"{archetype_id}/{pick.policy_id}: doubled word — {why!r}"
-        )
-        assert not re.search(r"\b(?:covers|closes|carries|moves) 0% ", why), (
-            f"{archetype_id}/{pick.policy_id}: a pick that does nothing — {why!r}"
-        )
-        assert why.endswith("."), f"{archetype_id}/{pick.policy_id}: {why!r}"
+        effect, reason = pick.why.split(". ")
+        if pick.score < 0:
+            share = -pick.score / package.gap_billions * 100
+            printed = "less than 1%" if share < 1 else f"{share:.0f}%"
+            assert effect == f"This closes {printed} of the gap"
+        else:
+            assert effect == (
+                f"This adds ${pick.score:,.0f}B to the deficit over ten years, "
+                "which the rest of the package has to cover"
+            )
+        assert reason.startswith("It was picked because ") and reason.endswith(".")
+        assert "—" not in pick.why
 
 
-def test_the_protected_contrast_joins_with_a_connective(catalog):
-    """The clause bank stays second-person; the frame supplies the join."""
-    from fiscal_model.composer.values_schema import PROTECTED_RULES
+def _tags(direction, base="individual", progressivity="neutral", generational="current"):
+    grows = direction in {"raise_revenue", "add_spending"}
+    return {
+        "direction": direction,
+        "base": base,
+        "progressivity": progressivity,
+        "govt_size": "grow" if grows else "shrink",
+        "generational": generational,
+    }
 
-    package = _package("egalitarian", catalog)
-    why = package.picks[0].why
-    assert ", which is off the table because you protected " in why, why
-    for rule in PROTECTED_RULES:
-        assert rule.clause.startswith("you "), (
-            f"{rule.key}: the clause is joined after 'because', so it must "
-            f"stay a statement — {rule.clause!r}"
-        )
+
+_NEUTRAL = ValuesVector(deficit_concern=0.0, growth_priority=0.0, generational_weight=0.0)
+
+
+@pytest.mark.parametrize(
+    ("dials", "score", "tags", "reason"),
+    [
+        (
+            {"redistribution": 1.0},
+            -500.0,
+            _tags("cut_spending", progressivity="progressive"),
+            "most of its cost falls on higher-income households",
+        ),
+        (
+            {"redistribution": 1.0},
+            500.0,
+            _tags("add_spending", progressivity="progressive"),
+            "most of its gain goes to low- and middle-income households",
+        ),
+        (
+            {"redistribution": -1.0},
+            -500.0,
+            _tags("raise_revenue", "consumption", "regressive"),
+            "its cost is not concentrated on higher-income households, as you asked",
+        ),
+        (
+            {"redistribution": -1.0},
+            500.0,
+            _tags("cut_revenue", progressivity="regressive"),
+            "it lightens the load on higher-income households, as you asked",
+        ),
+        ({"govt_size": -1.0}, -500.0, _tags("cut_spending"), "it makes government smaller, as you asked"),
+        (
+            {"govt_size": -1.0},
+            500.0,
+            _tags("cut_revenue"),
+            "it lowers taxes, which fits the smaller government you asked for",
+        ),
+        (
+            {"govt_size": 1.0},
+            -500.0,
+            _tags("raise_revenue"),
+            "it raises revenue for the larger government you asked for",
+        ),
+        ({"govt_size": 1.0}, 500.0, _tags("add_spending"), "it expands what government does, as you asked"),
+        (
+            {"growth_priority": 1.0},
+            -500.0,
+            _tags("cut_spending"),
+            "I rate spending cuts as less costly to growth than tax increases",
+        ),
+        ({"growth_priority": 1.0}, 500.0, _tags("cut_revenue"), "it lowers a tax that weighs on growth"),
+        (
+            {"growth_priority": 1.0},
+            -500.0,
+            _tags("raise_revenue", "enforcement"),
+            "it collects taxes that are already owed",
+        ),
+        (
+            {"generational_weight": 1.0},
+            -500.0,
+            _tags("raise_revenue", "payroll", generational="future"),
+            "I rate it as helping later generations more than most options",
+        ),
+        (
+            {"deficit_concern": 1.0},
+            -500.0,
+            _tags("raise_revenue"),
+            "it lowers the deficit by $500B over ten years",
+        ),
+    ],
+)
+def test_the_reason_given_is_true_of_the_policy(dials, score, tags, reason):
+    """The old phrases fitted no policy in particular: a tax cut that added a
+    trillion dollars to the deficit "raised" 14% of the gap."""
+    from fiscal_model.composer.composer import _why_sentence
+
+    vector = replace(_NEUTRAL, **dials)
+    policy = CatalogPolicy("x", "X", score, "Other", tags)
+    sentence = _why_sentence(policy, vector, gap=1_000.0, conservative=False)
+    assert sentence.endswith(f"It was picked because {reason}.")
+
+
+def test_no_gap_leaves_the_share_out():
+    from fiscal_model.composer.composer import _why_sentence
+
+    policy = CatalogPolicy("x", "X", -500.0, "Other", _tags("cut_spending"))
+    sentence = _why_sentence(policy, ValuesVector(govt_size=-1.0), gap=0.0, conservative=False)
+    assert sentence.startswith("This lowers the deficit by $500B over ten years. ")
 
 
 @pytest.mark.parametrize(
     ("score", "gap", "expected"),
     [
-        (0.4, 100.0, "<1%"),
+        (0.4, 100.0, "less than 1%"),
         # 0.5% used to print "0%" — f"{0.5:.0f}" is "0" under banker's rounding.
-        (0.5, 100.0, "<1%"),
-        (0.9, 100.0, "<1%"),
+        (0.5, 100.0, "less than 1%"),
+        (0.9, 100.0, "less than 1%"),
         (1.0, 100.0, "1%"),
         (18.0, 100.0, "18%"),
-        (5.0, 0.0, "its share"),
     ],
 )
 def test_share_never_reads_as_zero(score, gap, expected):
@@ -439,16 +605,22 @@ def test_share_never_reads_as_zero(score, gap, expected):
     assert _format_share(score, gap) == expected
 
 
-def test_untagged_options_are_vetoed_whenever_any_commitment_is_named(catalog):
+def test_every_build_option_carries_tags(catalog):
+    assert [policy_id for policy_id, policy in catalog.items() if not policy.is_tagged] == []
+
+
+def test_untagged_options_are_vetoed_whenever_any_commitment_is_named():
     """We cannot certify an untagged instrument respects a commitment, so it is
     dropped rather than quietly allowed through."""
-    untagged = [pid for pid, policy in catalog.items() if not policy.is_tagged]
-    assert untagged, "the catalog should still carry score-only options"
-
-    guarded = compose_values_package(
-        ValuesVector(deficit_concern=0.9, protected=("defense",)), catalog
-    )
-    assert not set(guarded.policy_ids) & set(untagged)
+    vector = ValuesVector(deficit_concern=0.9)
+    guarded = replace(vector, protected=("defense",))
+    synthetic = _synthetic_catalog()
+    assert "untagged" in compose_values_package(vector, synthetic, gap_billions=9_000.0).policy_ids
+    package = compose_values_package(guarded, synthetic, gap_billions=9_000.0)
+    assert "untagged" not in package.policy_ids
+    assert ("untagged", "untagged") in package.vetoed
+    # It was dropped for want of tags, not ruled out by the commitment.
+    assert package.off_the_table == ""
 
 
 # ---------------------------------------------------------------------------
@@ -513,7 +685,7 @@ def test_not_modeled_options_are_held_back_until_nothing_else_reaches_target():
     assert "unmodeled" in stretched.policy_ids
     reserve = next(p for p in stretched.picks if p.policy_id == "unmodeled")
     assert reserve.conservative is True
-    assert "no distributional tag" in reserve.why
+    assert "I have no estimate of who would bear its cost" in reserve.why
 
 
 def test_the_reserve_is_ordered_after_every_tagged_option():
@@ -596,13 +768,39 @@ def test_alignment_responds_to_the_dimension_it_should(catalog):
     assert alignment(regressive, flat) > alignment(progressive, flat)
 
 
-def test_a_pick_the_values_argue_against_says_so(catalog):
-    """Small government still has to close the gap, and the sentence admits it."""
-    package = _package("small-government", catalog)
-    against = [p for p in package.picks if p.alignment < 0]
-    assert against, "this archetype should have to reach past its own preferences"
-    for pick in against:
-        assert "for the arithmetic, not for your values" in pick.why
+def _raisers(*scores: float) -> dict[str, CatalogPolicy]:
+    """Tax increases of the given sizes, which a smaller-government vector dislikes."""
+    return {
+        f"raiser-{i}": CatalogPolicy(f"raiser-{i}", f"Raiser {i}", score, "Other", _tags("raise_revenue"))
+        for i, score in enumerate(scores)
+    }
+
+
+def test_a_pick_the_values_argue_against_says_so():
+    package = compose_values_package(
+        ValuesVector(govt_size=-0.9, deficit_concern=0.2), _raisers(-300.0, -200.0), gap_billions=1_000.0
+    )
+    assert len(package.picks) == 2
+    for pick in package.picks:
+        assert pick.alignment < 0
+        assert pick.why.endswith(
+            "On balance your settings do not favor it, so it is here only to close the gap."
+        )
+
+
+def test_a_nearly_covered_package_stops_before_an_option_the_values_dislike():
+    vector = ValuesVector(govt_size=-0.9, deficit_concern=0.2)
+    catalog = {
+        f"cut-{i}": CatalogPolicy(f"cut-{i}", f"Cut {i}", -240.0, "Other", _tags("cut_spending", "discretionary"))
+        for i in range(MIN_VALUES_POLICIES)
+    }
+    catalog |= _raisers(-900.0)
+    cuts = 240.0 * MIN_VALUES_POLICIES
+
+    nearly = compose_values_package(vector, catalog, gap_billions=cuts / NEARLY_COVERED)
+    assert set(nearly.policy_ids) == {f"cut-{i}" for i in range(MIN_VALUES_POLICIES)}
+    further = compose_values_package(vector, catalog, gap_billions=cuts / (NEARLY_COVERED - 0.05))
+    assert "raiser-0" in further.policy_ids
 
 
 def test_coverage_matches_the_scoreboard_arithmetic(catalog):
@@ -617,9 +815,8 @@ def test_coverage_matches_the_scoreboard_arithmetic(catalog):
 
 def test_select_package_is_the_projection_of_compose(catalog):
     vector = get_archetype("growth-first").vector
-    template = get_archetype("growth-first").rationale_template
-    package = compose_values_package(vector, catalog, rationale_template=template)
-    assert select_package(vector, catalog, rationale_template=template) == [
+    package = compose_values_package(vector, catalog)
+    assert select_package(vector, catalog) == [
         (pick.policy_id, pick.why) for pick in package.picks
     ]
 

@@ -1158,35 +1158,42 @@ def test_the_corporate_incidence_prompt_quotes_the_shipped_score():
     assert abs(annual * 10 - ten_year) / ten_year < 0.02
 
 def test_the_values_exercises_accept_what_the_composer_returns():
-    from fiscal_model.composer.archetypes import load_archetypes, rationale_template_for
+    from fiscal_model.composer.archetypes import load_archetypes
     from fiscal_model.composer.composer import compose_values_package, values_catalog
 
     exercises = {e.id: e for e in AssignmentLoader().load("values_to_budget").exercises}
-    package = compose_values_package(
-        load_archetypes()["deficit-hawk"].vector,
-        rationale_template=rationale_template_for("deficit-hawk"),
-    )
+    packages = {a.id: compose_values_package(a.vector) for a in load_archetypes().values()}
+    package = packages["deficit-hawk"]
     count = exercises["values_ug_ex1"].validation
     assert count.min_acceptable <= len(package.picks) <= count.max_acceptable
 
-    # Exercise 2 ticks the policy that the first why-sentence says is ruled out.
-    # Build's target line reads it off the calculator's total or the list prices.
+    # Exercise 2 ticks the option the page names as the largest one ruled out.
+    # Build's target line reads it off the list prices or the calculator's total.
     ex2 = exercises["values_ug_ex2"]
-    assert "Repeal ACA Premium Credits" in package.picks[0].why
-    assert "Repeal ACA Premium Credits" in " ".join(ex2.prompt.split())
+    ticked = "cap-employer-health-exclusion"
+    assert "Limit the Employer Health Exclusion" in package.off_the_table
+    assert "Limit the Employer Health Exclusion" in " ".join(ex2.prompt.split())
     vetoed = dict(package.vetoed)
-    assert vetoed["aca-ptc-repeal"] == vetoed["medicare-part-b-premiums"] == "safety_net"
-    assert vetoed["cap-employer-health-exclusion"] == "middle_class_rates"
-    list_price = values_catalog()["aca-ptc-repeal"].score
-    preset = Path(__file__).resolve().parents[1] / "site_data" / "presets" / "aca-ptc-repeal.json"
+    assert vetoed[ticked] == "middle_class_rates"
+    for policy_id in ("medicaid-per-enrollee-caps", "medicaid-matching-floor", "medicare-part-b-premiums"):
+        assert vetoed[policy_id] == "safety_net"
+    option = values_catalog()[ticked]
+    assert option.area == "Tax expenditures"
+    preset = Path(__file__).resolve().parents[1] / "site_data" / "presets" / f"{ticked}.json"
     calculator = json.loads(preset.read_text(encoding="utf-8"))["conventional"]["ten_year_deficit_impact"]
     hints = " ".join(" ".join(h.text for h in ex2.hints).split())
-    assert f"-${-list_price:,.1f}B" in hints
+    assert f"-${-option.score:,.1f}B" in hints
     assert f"-${-calculator:,.0f}B" in hints
     assert f"${package.gap_billions:,.1f}B" in hints
-    for score in (list_price, calculator):
+    for score in (option.score, calculator):
         gain_pp = -score / package.gap_billions * 100
         assert ex2.validation.min_acceptable <= gain_pp <= ex2.validation.max_acceptable
+
+    # What the later exercises say about the five packages.
+    for other in packages.values():
+        assert ("ss-cap-eliminate" in other.policy_ids) != ("ss-cap-eliminate" in dict(other.vetoed))
+        assert other.coverage < 1
+    assert any("it lowers the deficit by" in pick.why for pick in package.picks)
 
 
 def test_deficit_ug_ex1_target_responds_to_multiplier_slider():

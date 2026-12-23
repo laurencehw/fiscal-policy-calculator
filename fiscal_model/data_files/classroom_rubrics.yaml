@@ -322,29 +322,28 @@ entries:
   - id: values_to_budget
     full_credit:
       - >-
-        Traces how a stated values vector, protected commitments, and policy
-        tags deterministically produce a package without author discretion in
+        Traces how a stated values vector, its commitments, and policy tags
+        deterministically produce a package without author discretion in
         between.
       - >-
-        Treats a protected commitment as a veto with a measurable fiscal price
-        in lost target coverage or required offsets elsewhere, and treats the
-        deficit target itself as a value rather than a fixed constraint.
+        Treats a commitment as a veto with a measurable fiscal price in lost
+        target coverage or required offsets elsewhere, and treats the deficit
+        target itself as a value rather than a fixed constraint.
       - >-
         Uses cross-philosophy comparison to separate policies that survive
         across different value sets from marginal picks decided by a single
-        weight or protection.
+        weight or commitment.
       - >-
-        Addresses policies included for arithmetic rather than values, states
-        the limitation that summed standalone list prices omit unmodeled
-        overlaps and interactions, and presents a steelman case for an opposing
-        philosophy.
+        Addresses the policies picked for their size, states the limitation
+        that summed standalone list prices omit unmodeled overlaps and
+        interactions, and presents a steelman case for an opposing philosophy.
     misconceptions:
       - >-
         Comparing target-coverage shares across philosophies without noting that
         different philosophies aim at different deficit targets.
       - >-
-        Treating a protected commitment as a soft preference rather than a veto,
-        or ignoring the fiscal cost of keeping that protection.
+        Treating a commitment as a soft preference rather than a veto, or
+        ignoring the fiscal cost of keeping it.
       - >-
         Treating the sum of standalone list prices on Build as a joint budget
         score when overlapping bases and stacked rates have no joint model.
@@ -354,11 +353,11 @@ entries:
         their deficit targets differ?
       - >-
         What does it reveal when a policy appears across almost every philosophy
-        versus when it drops out after one change in weights or protections?
+        versus when it drops out after one change in weights or commitments?
       - >-
         When a package falls short of its deficit target, how do you decide
-        between accepting the remaining gap, dropping a protected commitment, or
-        revising the target?
+        between accepting the remaining gap, dropping a commitment, or revising
+        the target?
     drawn_from:
       - classroom/assignments/values_to_budget.yaml
 

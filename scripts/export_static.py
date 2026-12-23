@@ -642,15 +642,13 @@ def tracker_payloads(db_path: Path = BILLS_DB) -> tuple[dict[str, Any], dict[str
 
 def values_payload() -> dict[str, Any]:
     """Build's "Start from your values": each archetype and its composed package."""
-    from fiscal_model.composer.archetypes import load_archetypes, rationale_template_for
+    from fiscal_model.composer.archetypes import load_archetypes
     from fiscal_model.composer.composer import compose_values_package
-    from fiscal_model.composer.values_schema import PROTECTED_LABELS
+    from fiscal_model.composer.values_schema import off_limits
 
     archetypes = []
     for archetype in load_archetypes().values():
-        package = compose_values_package(
-            archetype.vector, rationale_template=rationale_template_for(archetype.id)
-        )
+        package = compose_values_package(archetype.vector)
         vector = package.vector
         archetypes.append(
             {
@@ -659,7 +657,8 @@ def values_payload() -> dict[str, Any]:
                 "one_line": archetype.one_line,
                 "chips": list(archetype.chips),
                 "target_pct_gdp": float(vector.target_pct_gdp),
-                "protected": [PROTECTED_LABELS[key] for key in vector.protected],
+                "off_limits": off_limits(vector),
+                "off_the_table": package.off_the_table,
                 "summary": package.summary(),
                 "gap_billions": package.gap_billions,
                 "total_billions": package.total_billions,

@@ -201,7 +201,7 @@ def _fake_package(vector: ValuesVector | None = None) -> ValuesPackage:
                 label="Eliminate SS Cap",
                 score=-3_200.0,
                 area="Payroll / Social Security",
-                why="Eliminate SS Cap closes 18% of the gap on its own.",
+                why="This closes 18% of the gap. It was picked because it lowers the deficit by $3,200B over ten years.",
                 alignment=1.5,
                 tags={"direction": "raise_revenue", "progressivity": "strong_progressive"},
             ),
@@ -210,7 +210,7 @@ def _fake_package(vector: ValuesVector | None = None) -> ValuesPackage:
                 label="Biden Corporate 28%",
                 score=-1_347.0,
                 area="Corporate",
-                why="Biden Corporate 28% closes 8% of the gap on its own.",
+                why="This closes 8% of the gap. It was picked because it lowers the deficit by $1,347B over ten years.",
                 alignment=0.7,
             ),
         ),
@@ -224,8 +224,8 @@ def _stub_selector(monkeypatch, package: ValuesPackage | None = None) -> list:
     calls: list = []
     result = package or _fake_package()
 
-    def _fake(vector, *, rationale_template=None):
-        calls.append((vector, rationale_template))
+    def _fake(vector):
+        calls.append(vector)
         return _fake_package(vector) if package is None else result
 
     monkeypatch.setattr(build, "_select_package", _fake)
@@ -262,7 +262,9 @@ def test_panel_renders_offline_with_cards_and_a_package(no_api_key, monkeypatch)
     assert any("needs an" in text and "ANTHROPIC_API_KEY" in text for text in st.captions)
     # A real package, with a why sentence on every row.
     assert any("of target" in text for text in st.all_text)
-    assert any("closes" in text or "of the gap" in text for text in st.captions)
+    assert any("of the gap. It was picked because" in text for text in st.captions)
+    # What the first card rules out, and the largest option that removed.
+    assert any("Off limits: " in text and "The largest option off the table is" in text for text in st.captions)
 
 
 def test_panel_states_the_starting_point_notice(no_api_key, monkeypatch):
@@ -636,8 +638,8 @@ def test_lazy_bridges_call_the_agreed_composer_api(monkeypatch):
 
     seen: dict[str, object] = {}
 
-    def _fake_compose(vector, catalog, *, rationale_template=None):
-        seen["compose"] = (vector, catalog, rationale_template)
+    def _fake_compose(vector, catalog):
+        seen["compose"] = (vector, catalog)
         return "package"
 
     def _fake_translate(text, *, default_target_pct_gdp=3.0):
@@ -647,12 +649,11 @@ def test_lazy_bridges_call_the_agreed_composer_api(monkeypatch):
     monkeypatch.setattr(composer_module, "compose_values_package", _fake_compose)
     monkeypatch.setattr(translate_module, "translate_values_text", _fake_translate)
 
-    assert build._select_package(ValuesVector(), rationale_template="{policy}") == "package"
-    vector, catalog, template = seen["compose"]
+    assert build._select_package(ValuesVector()) == "package"
+    vector, catalog = seen["compose"]
     assert isinstance(vector, ValuesVector)
     assert isinstance(catalog, dict)
     assert all(isinstance(entry, CatalogPolicy) for entry in catalog.values())
-    assert template == "{policy}"
 
     assert build._translate_values_text("hi", default_target_pct_gdp=4.0)[2] == "stubbed"
     assert seen["translate"] == ("hi", 4.0)

@@ -9,6 +9,9 @@
 #   * value language only — never a party, a politician, or a campaign;
 #   * every archetype must read as its own holder's steelman, written as they
 #     would write it, not as an opponent would summarise it;
+#   * a card promises only what its package does. A promise about what stays out
+#     ("no tax increases") needs a commitment under `protected`, because the
+#     dials only rank options and never rule one out;
 #   * `id` is a stable slug. It ships in share links (/build?values=<id>), so
 #     renaming one breaks every link ever pasted. Rename `name`, never `id`.
 #
@@ -25,17 +28,6 @@
 # `target_pct_gdp` differs across archetypes on purpose. "How much consolidation
 # is the point of the exercise" is itself a value, and forcing every philosophy
 # to a 3%-of-GDP target would caricature the ones whose priority lies elsewhere.
-#
-# `rationale_template` is the sentence frame for the per-policy "why this one,
-# given your values" line. Fields available to it:
-#   {policy}      short policy name
-#   {driver}      the dimension that did the most work for this pick
-#   {amount}      signed 10-year total, e.g. "-$3,200B"
-#   {share}       this policy's share of the gap, e.g. "18%"
-#   {contrast}    ", rather than <X>, which <clause>" when a protected
-#                 commitment ruled out a bigger alternative in the same area —
-#                 an empty string otherwise, so the sentence still reads.
-# A template that omits a field simply does not show it; nothing raises.
 
 archetypes:
   - id: deficit-hawk
@@ -43,7 +35,7 @@ archetypes:
     one_line: >-
       Get to 3% of GDP, but the adjustment shouldn't fall on the bottom of the
       distribution.
-    chips: ["progressive raisers", "protects transfers", "target 3.0%"]
+    chips: ["progressive tax increases", "protects the safety net", "target 3.0%"]
     vector:
       redistribution: 0.6
       deficit_concern: 0.95
@@ -52,48 +44,40 @@ archetypes:
       generational_weight: 0.6
       protected: [middle_class_rates, safety_net]
       target_pct_gdp: 3.0
-    rationale_template: >-
-      {policy} closes {share} of the gap on its own{contrast} — {driver}.
 
   - id: small-government
     name: "Small government"
     one_line: >-
-      Close the gap on the spending side; leave rates where they are or lower.
-    chips: ["spending cuts first", "no new taxes", "shrinks state"]
+      Narrow the deficit with spending cuts alone, and raise no taxes.
+    chips: ["spending cuts only", "no tax increases", "shrinks the state"]
     vector:
       redistribution: -0.2
       deficit_concern: 0.8
       govt_size: -0.9
       growth_priority: 0.6
       generational_weight: 0.4
-      protected: [defense]
+      protected: [no_tax_increases]
       target_pct_gdp: 3.0
-    rationale_template: >-
-      {policy} takes {share} of the gap out of the size of the state{contrast} —
-      {driver}.
 
   - id: growth-first
     name: "Growth-first"
     one_line: >-
-      Broaden bases rather than raise marginal rates; keep investment
-      incentives intact.
-    chips: ["base-broadening", "low marginal rates", "investment-friendly"]
+      Keep tax rates on work and investment low; narrow the deficit with
+      spending cuts and a broader tax base.
+    chips: ["low marginal rates", "investment-friendly", "broader tax base"]
     vector:
       redistribution: -0.1
       deficit_concern: 0.5
-      govt_size: -0.3
+      govt_size: 0.0
       growth_priority: 0.95
       generational_weight: 0.5
-      protected: [corporate_investment]
+      protected: [corporate_investment, tax_rates]
       target_pct_gdp: 4.0
-    rationale_template: >-
-      {policy} raises {share} of the gap at a low growth cost{contrast} —
-      {driver}.
 
   - id: egalitarian
     name: "Egalitarian"
     one_line: >-
-      Judge the budget by what it does for the worst-off — raise at the top,
+      Judge the budget by what it does for the worst-off: raise at the top,
       spend at the bottom.
     chips: ["raises at top", "expands credits", "mixed package"]
     vector:
@@ -102,28 +86,23 @@ archetypes:
       govt_size: 0.6
       growth_priority: 0.25
       generational_weight: 0.4
-      protected: [safety_net, medicare, middle_class_rates]
+      protected: [safety_net, medicare, middle_class_rates, ss_benefits]
       target_pct_gdp: 4.5
-    rationale_template: >-
-      {policy} moves {share} of the gap and lands where you said it should
-      land{contrast} — {driver}.
 
   - id: generational-steward
     name: "Generational steward"
     one_line: >-
       Weigh future cohorts equally; stabilize debt without loading costs onto
       the young.
-    chips: ["long-run balance", "OLG-informed", "phased reforms"]
+    chips: ["long-run balance", "weighs future cohorts", "spares future retirees"]
     vector:
       redistribution: 0.3
       deficit_concern: 0.9
       govt_size: 0.1
       growth_priority: 0.55
       generational_weight: 0.95
-      protected: [clean_energy_credits]
+      protected: [clean_energy_credits, future_retirees]
       target_pct_gdp: 3.0
-    rationale_template: >-
-      {policy} carries {share} of the gap over the window{contrast} — {driver}.
 
 # ---------------------------------------------------------------------------
 # Migration record — Package Studio's three canned philosophies (#65,

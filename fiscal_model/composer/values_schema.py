@@ -81,12 +81,9 @@ DEFAULT_TARGET_PCT_GDP = 3.0
 #    data, so the mapping is inspectable and testable rather than hidden in UI
 #    code.
 #
-# Where today's catalog contains nothing a commitment would veto, that is
-# recorded as an empty veto and said out loud in the UI rather than quietly
-# implying the constraint bit. ``ss_benefits`` and ``defense`` are both in that
-# position: the Build catalog scores no Social-Security benefit cut and no
-# defense-spending cut. They stay in the vocabulary because readers say them,
-# and because the veto will bite the moment such an option is scored.
+# A commitment can rule out nothing that a package could hold. Today that is
+# ``clean_energy_credits``: the 2025 law overtook both options it names. It stays
+# in the vocabulary because readers say it.
 
 #: Directions that *raise* someone's burden — the only ones a veto can catch.
 _BURDEN_DIRECTIONS = frozenset({"raise_revenue", "cut_spending"})
@@ -98,11 +95,9 @@ class ProtectedRule:
 
     key: str
     label: str                      # reader-facing, for the multiselect
-    #: A second-person statement, joined into the "why" sentence by
-    #: ``composer._protected_contrast``: "…, which is off the table because
-    #: {clause}". Write it as a statement ("you protected X"), never as a bare
-    #: relative clause — the connective is the caller's job.
-    clause: str
+    #: What it rules out, in words that fit both "Off limits: …" and
+    #: "because you ruled out …".
+    rules_out: str
     #: Tag predicate, expressed as data: every listed tag must match one of the
     #: allowed values, and ``direction`` must be a burden direction.
     tag_any: tuple[tuple[str, tuple[str, ...]], ...] = ()
@@ -124,39 +119,92 @@ class ProtectedRule:
 
 PROTECTED_RULES: tuple[ProtectedRule, ...] = (
     ProtectedRule(
+        key="no_tax_increases",
+        label="Taxes (no increases)",
+        rules_out="tax increases",
+        tag_any=(("direction", ("raise_revenue",)),),
+    ),
+    ProtectedRule(
         key="middle_class_rates",
-        label="Middle-class rates",
-        clause="you protected middle-class rates",
+        label="Middle-class taxes",
+        rules_out="tax increases on the middle class",
         # A raiser reaches below the top brackets when it taxes consumption
-        # (tariffs, a carbon tax) or broadens an individual base whose
-        # incidence the engine calls neutral or regressive.
+        # (tariffs, a carbon tax), or when it broadens an individual or payroll
+        # base and the burden is neutral or regressive.
         tag_any=(
-            ("base", ("consumption", "individual")),
+            ("direction", ("raise_revenue",)),
+            ("base", ("consumption", "individual", "payroll")),
             ("progressivity", ("neutral", "regressive")),
         ),
     ),
     ProtectedRule(
+        key="tax_rates",
+        label="Tax rates on earnings and profits",
+        rules_out="higher tax rates on earnings and profits",
+        # Every option that raises a rate on wages or profits, or applies one to
+        # wages or profits it did not reach. The tags cannot separate those from
+        # options that limit a deduction, so they are named.
+        ids=frozenset(
+            {
+                "top-rate-39-6",
+                "top-rate-45",
+                "millionaire-surtax-5pp",
+                "ultra-millionaire-surtax-3pp",
+                "medicare-surcharge-2pp",
+                "niit-expand",
+                "ss-cap-eliminate",
+                "ss-cap-90pct",
+                "ss-donut-250k",
+                "ss-payroll-rate-13-4",
+                "ss-cover-state-local",
+                "corporate-28pct",
+                "gilti-reform",
+                "fdii-repeal",
+            }
+        ),
+    ),
+    ProtectedRule(
+        key="corporate_investment",
+        label="Investment incentives",
+        rules_out="tax increases on corporations",
+        tag_any=(("base", ("corporate",)), ("direction", ("raise_revenue",))),
+    ),
+    ProtectedRule(
         key="ss_benefits",
         label="Social Security benefits",
-        clause="you protected Social Security benefits",
-        # A benefit cut on the payroll-financed side: the CBO options that raise
-        # the full retirement age or index benefits to chained CPI.
+        rules_out="cuts to Social Security benefits",
+        # Every benefit cut on the payroll-financed side: a later retirement age,
+        # a slower benefit formula, or a slower cost-of-living adjustment.
         tag_any=(("base", ("payroll",)), ("direction", ("cut_spending",))),
+    ),
+    ProtectedRule(
+        key="future_retirees",
+        label="Future retirees' benefits",
+        rules_out="Social Security cuts that fall only on future retirees",
+        ids=frozenset(
+            {
+                "social-security-retirement-age",
+                "ss-retirement-age-68",
+                "social-security-uniform-benefit",
+                "social-security-high-earner-benefits",
+            }
+        ),
     ),
     ProtectedRule(
         key="medicare",
         label="Medicare and health coverage",
-        clause="you protected health coverage",
+        rules_out="cuts to Medicare and other health coverage",
         # Outlay-side savings taken out of health programs, including the
         # drug-pricing options. Conservative on purpose: a reader who says
         # "don't touch Medicare" is not asking us to judge which cuts are
-        # painless.
+        # painless. Veterans' disability compensation carries the same base
+        # tag, so this rules out that option too.
         tag_any=(("base", ("transfer",)), ("direction", ("cut_spending",))),
     ),
     ProtectedRule(
         key="safety_net",
         label="Safety-net transfers",
-        clause="you protected safety-net transfers",
+        rules_out="cuts to safety-net programs",
         tag_any=(
             ("base", ("transfer",)),
             ("progressivity", ("regressive",)),
@@ -166,23 +214,17 @@ PROTECTED_RULES: tuple[ProtectedRule, ...] = (
     ProtectedRule(
         key="defense",
         label="Defense spending",
-        clause="you protected defense",
+        rules_out="defense cuts",
         # CBO's option to reduce the Defense Department's budget.
         tag_any=(("base", ("defense",)), ("direction", ("cut_spending",))),
     ),
     ProtectedRule(
         key="clean_energy_credits",
         label="Clean-energy incentives",
-        clause="you protected clean-energy incentives",
+        rules_out="ending clean-energy incentives",
         # The five tags cannot separate "repeal a credit" from "tax the thing
         # the credit subsidises", so these two are named outright.
         ids=frozenset({"ira-clean-energy-repeal", "ev-credit-repeal"}),
-    ),
-    ProtectedRule(
-        key="corporate_investment",
-        label="Investment incentives",
-        clause="you protected investment incentives",
-        tag_any=(("base", ("corporate",)), ("direction", ("raise_revenue",))),
     ),
 )
 
@@ -431,6 +473,11 @@ def band(name: str, value: float) -> str:
     return words[index]
 
 
+def off_limits(vector: ValuesVector) -> list[str]:
+    """What the vector's commitments rule out, one phrase each."""
+    return [PROTECTED_RULE_BY_KEY[key].rules_out for key in vector.protected]
+
+
 def describe(vector: ValuesVector) -> str:
     """One-line rendering of a vector, for notes and export headers."""
     parts = [
@@ -438,10 +485,7 @@ def describe(vector: ValuesVector) -> str:
         for name in DIMENSION_BOUNDS
     ]
     if vector.protected:
-        parts.append(
-            "Protected: "
-            + ", ".join(PROTECTED_LABELS[key].lower() for key in vector.protected)
-        )
+        parts.append(f"Off limits: {', '.join(off_limits(vector))}")
     parts.append(f"target {float(vector.target_pct_gdp):.1f}% of GDP")
     return "; ".join(parts)
 
@@ -460,5 +504,6 @@ __all__ = [
     "band",
     "describe",
     "from_goal_spec",
+    "off_limits",
     "vetoing_rules",
 ]

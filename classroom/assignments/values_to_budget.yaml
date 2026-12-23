@@ -22,7 +22,7 @@ baseline_mode: current_law
 learning_objectives:
   - "Translate a normative commitment into an explicit values vector"
   - "Trace how tags plus a values vector determine a package, with no discretion in between"
-  - "Quantify the cost of a protected commitment in coverage of a deficit target"
+  - "Quantify the cost of a commitment in coverage of a deficit target"
   - "Defend a package you did not assemble by hand, including its uncomfortable parts"
 
 exercises:
@@ -36,10 +36,11 @@ exercises:
       philosophy cards, and open "Why these choices?".
 
       Every archetype is written as its own holder's steelman, in value
-      language: no party, no politician. The result line gives the policy count
-      and share of the target; "Why these choices?" lists the package summary,
-      its protected commitments, and each pick with its score and one
-      why-sentence.
+      language: no party, no politician. The result line gives the policy
+      count, the share of the target at list prices, and what the philosophy
+      puts off limits. "Why these choices?" gives the package total, the
+      largest option that was ruled out, and each pick with its score and the
+      reason it was picked.
 
       Work through all five philosophies by opening each link:
       /build?values=deficit-hawk, /build?values=small-government,
@@ -66,11 +67,12 @@ exercises:
       - level: 1
         text: >
           The result line under the cards has the form "<Name>: N policies, X%
-          of the target." The selector picks at least 4 policies and at most
-          12. A starting package uses only published figures for proposals that
-          are not already law. It leaves out the tariffs, whose figures are
-          measured against the tariffs in place in 2024. The deficit hawk fills
-          all 12 places before it reaches its 3%-of-GDP target.
+          of the target at list prices." The selector picks at least 4 policies
+          and at most 12. A starting package uses only figures that a source
+          has published, for proposals that later laws have not overtaken. It
+          leaves out the tariffs, whose figures are measured against the
+          tariffs in place in 2024. The deficit hawk fills all 12 places before
+          it reaches its 3%-of-GDP target.
       - level: 2
         text: >
           The five archetypes reach different shares of *different* targets.
@@ -84,28 +86,28 @@ exercises:
       min_acceptable: 11.0
       max_acceptable: 12.0
     expected_insight: >
-      The same catalog of ~58 scored policies produces five visibly different
-      packages, and none of them is a strawman. The differences come entirely
-      from the values vector and the policy tags. There is no step in between
-      where a model or an author picks a favorite.
+      The same catalog of policies produces five visibly different packages,
+      and none of them is a strawman. The differences come entirely from the
+      values vector and the policy tags. There is no step in between where a
+      model or an author picks a favorite.
 
   - id: values_ug_ex2
-    title: "What Does a Protected Commitment Cost?"
+    title: "What Does a Commitment Cost?"
     type: target_finding
     complexity: undergraduate
     prompt: >
-      A protected commitment works as a veto: no alignment score buys past it.
-      The deficit-hawk philosophy protects middle-class rates and safety-net
-      transfers. Those two protections take the cap on the employer health
-      exclusion, the repeal of the ACA premium credits and higher Medicare
-      Part B premiums out of the candidate set.
+      A commitment works as a veto: no alignment score buys past it. The
+      deficit-hawk philosophy puts two things off limits, tax increases on the
+      middle class and cuts to safety-net programs. Those two commitments take
+      the limit on the employer health exclusion, both Medicaid options and
+      higher Medicare Part B premiums out of the candidate set.
 
-      Open /build?values=deficit-hawk and open "Why these choices?". The first
-      why-sentence names a policy ruled out by the safety-net protection:
-      "Repeal ACA Premium Credits". In "Your package", note the percentage
-      before "of the way" on the target line. Then tick "Repeal ACA Premium
-      Credits" in the "Healthcare" section of the policy list below and read
-      that line again.
+      Open /build?values=deficit-hawk and open "Why these choices?". Its first
+      paragraph names the largest option the commitments ruled out: "Limit the
+      Employer Health Exclusion". In "Your package", note the percentage before
+      "of the way" on the target line. Then tick "Limit the Employer Health
+      Exclusion" in the "Tax expenditures" section of the policy list below and
+      read that line again.
 
       Enter the *increase* in coverage, in percentage points.
 
@@ -114,7 +116,7 @@ exercises:
       other twelve picks stay in place.
     parameters:
       - name: coverage_gain_pp
-        label: "Coverage gain from dropping the safety-net protection (pp)"
+        label: "Coverage gain from dropping the middle-class commitment (pp)"
         min: 0.0
         max: 60.0
         step: 1.0
@@ -123,24 +125,24 @@ exercises:
     hints:
       - level: 1
         text: >
-          The protection is worth roughly what the excluded policy is worth.
-          "Repeal ACA Premium Credits" has a list price of -$1,100.0B, and the
-          calculator scores it at about -$841B. The gap to the 3.0%-of-GDP
-          target is $11,666.7B.
+          The commitment is worth roughly what the option it rules out is
+          worth. "Limit the Employer Health Exclusion" has a list price of
+          -$825.7B, and the calculator scores it at about -$525B. The gap to
+          the 3.0%-of-GDP target is $11,666.7B.
       - level: 2
         text: >
-          Coverage is (deficit reduction) / (gap to target). The target line
-          uses the calculator's total unless you switch to the list prices.
-          $841B against a gap of $11,666.7B is about 7 percentage points, and
-          $1,100B is about 9.
+          Coverage is (deficit reduction) / (gap to target). The target line of
+          a starting package uses the list prices unless you switch to the
+          calculator's total. $826B against a gap of $11,666.7B is about 7
+          percentage points, and $525B is between 4 and 5.
     validation:
       answer_unit: "pp"
       method: range_check
-      min_acceptable: 5.0
-      max_acceptable: 12.0
+      min_acceptable: 3.5
+      max_acceptable: 8.5
     expected_insight: >
-      Commitments have a price. "Don't cut the safety net" is a defensible
-      position with a number attached to it. That number is the share
+      Commitments have a price. "Don't raise taxes on the middle class" is a
+      defensible position with a number attached to it. That number is the share
       of the target you give up, or the policies you have to accept elsewhere to
       make up for it.
 
@@ -150,9 +152,9 @@ exercises:
     complexity: graduate
     prompt: >
       Each philosophy on "Start from your values" maps a values vector and its
-      protected commitments to a fixed package. Comparing two philosophies
-      shows which policies depend on the values you start from and which
-      survive across different views of the budget.
+      commitments to a fixed package. Comparing two philosophies shows which
+      policies depend on the values you start from and which survive across
+      different views of the budget.
 
       Open these three pairs of links and read each philosophy's
       "Why these choices?" list:
@@ -161,8 +163,8 @@ exercises:
       (3) /build?values=deficit-hawk and /build?values=small-government.
 
       For each pair, record which policies appear in both packages and which
-      appear in only one, and note how the protected commitments and deficit
-      targets differ.
+      appear in only one, and note how the commitments and deficit targets
+      differ.
 
       Then enter the number of picks in the first philosophy of one pair that
       do not appear in the second. (You can also compare any pair among the
@@ -182,14 +184,15 @@ exercises:
           In the selector, alignment is a weighted sum of five terms
           (progressivity x redistribution, size-of-government tag x
           size-of-government weight, a growth-cost term, a generational term,
-          and a scale term weighted by deficit concern), after protected
-          commitments veto ineligible policies. Two philosophies with similar
-          weights and targets share most of their list, while shifting weight
-          across terms reorders the middle of the ranking more than the ends.
+          and a scale term weighted by deficit concern), after the commitments
+          veto what they rule out. Two philosophies with similar weights and
+          targets share most of their list, while shifting weight across terms
+          reorders the middle of the ranking more than the ends.
       - level: 2
         text: >
-          The biggest raiser in a package rarely moves: it wins on the scale
-          term whatever else you believe. The interesting churn is between the
+          The largest options rarely move. "Eliminate SS Cap" is in every
+          package whose commitments allow it, because it wins on the scale term
+          whatever else you believe. The interesting churn is between the
           $200B-$800B options, where the value terms dominate the size term.
     validation:
       method: none
@@ -197,8 +200,7 @@ exercises:
       Sensitivity is informative. A pick that survives across different
       philosophies is a stronger claim than one that fits only a single set of
       values. A pick that appears in one philosophy and drops out in a close
-      neighbor shows where a single protection or weight change decides the
-      margin.
+      neighbor shows where a single commitment or weight decides the margin.
 
   - id: values_adv_ex1
     title: "Defend the Package You Did Not Choose"
@@ -212,23 +214,23 @@ exercises:
       different philosophy. Your defense must:
 
       1. State your philosophy's commitments explicitly, including its deficit
-         target and the "Protected:" list shown in "Why these choices?", and
-         justify each protection in normative terms.
-      2. Identify every pick whose why-sentence says "is here for the
-         arithmetic, not for your values", meaning your values do not argue for
-         it (if your chosen philosophy has none, note that). Either defend each
-         pick or untick it in the policy list and say what dropping it costs in
-         coverage.
+         target and the "Off limits" list in the result line under the cards,
+         and justify each one in normative terms.
+      2. Identify every pick whose reason begins "it lowers the deficit by",
+         meaning that its size carried it more than whom it falls on or what it
+         does to government (if your chosen philosophy has none, take the pick
+         you would find hardest to defend). Either defend each pick or untick
+         it in the policy list and say what dropping it costs in coverage.
       3. Identify the picks in your package that show only a published figure
          in the policy list, with no "calculator" figure beside it, and say
          what you would need to know about the source, budget window or
          distributional effects before quoting them.
-      4. Address the gap: your package almost certainly does not reach 100% of
-         its target. Argue either that the residual gap is acceptable, or that
-         your target was wrong.
+      4. Address the gap: none of the five packages reaches its target in
+         full. Argue either that the residual gap is acceptable, or that your
+         target was wrong.
       5. Name one overlapping pair that "Your package" flags under "These act
-         on the same part of the tax code and have no joint model, so their sum
-         is not a joint score:" (or tick a conflicting alternative in the
+         on the same tax or program and have no joint model, so their sum is
+         not a joint score:" (or tick a conflicting alternative in the
          policy list to trigger a replacement notice, then click "Undo") and
          explain why summing the two policies without adjustment would
          double-count or misstate the joint total.
@@ -249,11 +251,12 @@ exercises:
     hints:
       - level: 1
         text: >
-          The scores on Build are official list prices from CBO/JCT/Treasury,
+          The list prices on Build are published figures from CBO, JCT,
+          Treasury and other organizations, each on its source's own ten years,
           summed without interaction effects. Overlapping bases and stacked
-          marginal rates are not modeled, so the package total is not a joint
-          estimate. State that limitation in your defense so you are not caught
-          by it.
+          marginal rates are not modeled in that sum, so the package total is
+          not a joint estimate. State that limitation in your defense so you
+          are not caught by it.
       - level: 2
         text: >
           The direct answer to point 4 is usually "my target was a value, not a

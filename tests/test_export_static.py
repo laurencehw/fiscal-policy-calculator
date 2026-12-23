@@ -341,8 +341,9 @@ def test_the_miss_explanations_export_matches_approved_entries(exported: Path):
 
 
 def test_the_values_export_is_the_composer(exported: Path):
-    from fiscal_model.composer.archetypes import load_archetypes, rationale_template_for
+    from fiscal_model.composer.archetypes import load_archetypes
     from fiscal_model.composer.composer import compose_values_package
+    from fiscal_model.composer.values_schema import off_limits
 
     written = _read(exported / "values.json")["archetypes"]
     archetypes = load_archetypes()
@@ -350,11 +351,11 @@ def test_the_values_export_is_the_composer(exported: Path):
     assert _read(exported / "manifest.json")["values_archetypes"] == len(written)
     catalog = {row["build_id"] for row in _read(exported / "build-catalog.json")}
     for entry in written:
-        package = compose_values_package(
-            archetypes[entry["id"]].vector, rationale_template=rationale_template_for(entry["id"])
-        )
+        package = compose_values_package(archetypes[entry["id"]].vector)
         assert [p["policy_id"] for p in entry["picks"]] == [p.policy_id for p in package.picks]
         assert entry["total_billions"] == pytest.approx(package.total_billions)
+        assert entry["off_limits"] == off_limits(package.vector) != []
+        assert entry["off_the_table"] == package.off_the_table != ""
         assert {p["policy_id"] for p in entry["picks"]} <= catalog
 
 
