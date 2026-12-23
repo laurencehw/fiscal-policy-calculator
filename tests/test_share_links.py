@@ -168,7 +168,7 @@ def test_build_share_url_carries_baseline_spec_and_mode_from_the_result():
     )
     share_url = build_share_url(
         result_data={
-            "policy_name": "🏛️ TCJA Full Extension (CBO: $4.6T)",
+            "policy_name": "🏛️ TCJA Full Extension (CBO: $3.42T)",
             "result": SimpleNamespace(dynamic_effects=object()),
             "is_spending": False,
         },
@@ -193,7 +193,7 @@ def test_share_url_baseline_token_and_export_vintage_share_one_source():
 
 
 def test_share_url_round_trips_back_onto_the_preset():
-    label = "🏛️ TCJA Full Extension (CBO: $4.6T)"
+    label = "🏛️ TCJA Full Extension (CBO: $3.42T)"
     share_url = build_share_url(
         result_data={
             "policy_name": label,

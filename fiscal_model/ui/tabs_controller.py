@@ -270,8 +270,8 @@ def render_result_tabs(
             with col_a:
                 st_module.markdown(
                     "**TCJA Extension**  \n"
-                    "Extend all 2017 tax cut provisions  \n"
-                    "*CBO: +$4.6T over 10 years*"
+                    "Extend the 2017 law's individual provisions  \n"
+                    "*CBO: +$3.4T over 2025-2034, before interest*"
                 )
             with col_b:
                 st_module.markdown(

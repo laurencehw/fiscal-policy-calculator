@@ -59,7 +59,9 @@ logging.getLogger("fiscal_model").setLevel(logging.WARNING)
 EXPLORE = "app_pages/explore.py"
 TAILOR = "app_pages/tailor.py"
 TCJA_ID = "tcja-full-extension"
-TCJA_LABEL = "🏛️ TCJA Full Extension (CBO: $4.6T)"
+TCJA_LABEL = "🏛️ TCJA Full Extension (CBO: $3.42T)"
+#: What an assignment issued before the 2017-law lane carries.
+LEGACY_TCJA_LABEL = "🏛️ TCJA Full Extension (CBO: $4.6T)"
 
 #: The vintage this deployment actually serves, e.g. ``february2026``. Read
 #: rather than hard-coded: the point of the refusal is that it tracks the
@@ -216,7 +218,7 @@ def test_the_lock_survives_the_legacy_url_shim():
     url_path, params = rewrite_legacy_query(
         {
             "analysis": "preset",
-            "preset": TCJA_LABEL,
+            "preset": LEGACY_TCJA_LABEL,
             "run": "1",
             "baseline": LIVE_BASELINE,
             "engine": "frbus_lite",
@@ -615,7 +617,7 @@ def test_the_build_package_round_trips_through_its_own_query_params():
 
 def test_the_build_package_decodes_legacy_labels_like_the_share_codec():
     """One resolver for both link shapes — an old label is not a broken link."""
-    package = decode_frozen_build(_frozen_build_params(policies=TCJA_LABEL))
+    package = decode_frozen_build(_frozen_build_params(policies=LEGACY_TCJA_LABEL))
     assert package.preset_ids == (TCJA_ID,)
 
 

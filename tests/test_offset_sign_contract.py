@@ -389,6 +389,11 @@ def test_no_other_row_left_the_fitted_tier():
     Lane REVIEW-SS-cap moved an eighth and a ninth, `ss_cap_90_pct` and
     `ss_eliminate_cap`: the ledger revised both targets and the module dropped
     both constants for SSA's wage distribution. Counts 12/49.
+
+    Lane REVIEW-TCJA-scope moved seven the other way. The 2017-law module now
+    repeats the amounts CBO and JCT published, so `tcja_rates_only` and six of
+    the eight July 2025 rows stopped being tests and report with the fitted
+    ones. Counts 19/42.
     """
     from fiscal_model.validation import GENERIC_CATEGORY, compute_scorecard
 
@@ -398,7 +403,7 @@ def test_no_other_row_left_the_fitted_tier():
     specialized = [e for e in summary.entries if e.category != GENERIC_CATEGORY]
     fitted = [e for e in specialized if e.calibrated_to_target]
     reconstructions = [e for e in specialized if not e.calibrated_to_target]
-    assert len(fitted) == 12, [e.policy_id for e in fitted]
+    assert len(fitted) == 19, [e.policy_id for e in fitted]
     # 41 since the credit-factor lane. It was 40 from 2026-09-11 (H7
     # ``cap_charitable``), 34 from 2026-09-05 when the corporate/PTC
     # provenance lane registered the FY2022 Green Book's rate-only row as a
@@ -406,16 +411,17 @@ def test_no_other_row_left_the_fitted_tier():
     # five revised rows are the five that joined it.
     # Lane BL1's four temporary deductions and lane BL2's two Social Security
     # options arrived after that count was 41, and lane REVIEW-SS-cap's two
-    # Social Security cap rows after it was 47.
-    assert len(reconstructions) == 49, len(reconstructions)
+    # Social Security cap rows after it was 47. Lane REVIEW-TCJA-scope took
+    # seven back out of the 49.
+    assert len(reconstructions) == 42, len(reconstructions)
     # And every row that left is named, so "the tier shrank" can never be a diff
-    # nobody had to explain.
+    # nobody had to explain. H9 moved a fifth, ``tcja_rates_only``, which is
+    # back among the fitted rows because it repeats its published figure.
     moved_by_h9 = {
         "eliminate_estate_tax",
         "eliminate_mortgage",
         "repeal_ira_credits",
         "ss_donut_250k",
-        "tcja_rates_only",
     }
     reconstruction_ids = {e.policy_id for e in reconstructions}
     assert moved_by_h9 <= reconstruction_ids
@@ -423,6 +429,17 @@ def test_no_other_row_left_the_fitted_tier():
     assert "biden_corporate_28" in reconstruction_ids
     assert {"ss_cap_90_pct", "ss_eliminate_cap"} <= reconstruction_ids
     assert not (moved_by_h9 & {e.policy_id for e in fitted})
+    assert {e.policy_id for e in fitted if e.carried_from_published} == {
+        "tcja_full_extension",
+        "tcja_no_salt_cap",
+        "tcja_rates_only",
+        "pl119_21_child_tax_credit",
+        "pl119_21_estate_gift_exemption",
+        "pl119_21_personal_exemption_termination",
+        "pl119_21_qbi_199a",
+        "pl119_21_rate_extension",
+        "pl119_21_standard_deduction",
+    }
 
 
 def test_strict_readiness_reports_no_fitted_tier_regression():

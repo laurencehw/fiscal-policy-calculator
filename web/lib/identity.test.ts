@@ -34,6 +34,13 @@ test("the corporate 28% published tag names Treasury, not CBO", () => {
   assert.equal(shortProducer(identity), "Treasury");
 });
 
+test("the short form of a research group is its initials", () => {
+  const short = (name: string) =>
+    shortProducer(estimateIdentity({ ...corp.conventional, cbo_source: name }, "published"));
+  assert.equal(short("Committee for a Responsible Federal Budget"), "CRFB");
+  assert.equal(short("Congressional Research Service"), "CRS");
+});
+
 test("a policy with no own row takes the class band, withheld-class notice, or none", () => {
   const synthBand = estimateIdentity(
     {

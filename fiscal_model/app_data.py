@@ -20,54 +20,43 @@ about the labels or their order changes.
 # =============================================================================
 CBO_SCORE_MAP = {
     # TCJA Extension
-    "🏛️ TCJA Full Extension (CBO: $4.6T)": {
-        "official_score": 4600.0,
+    "🏛️ TCJA Full Extension (CBO: $3.42T)": {
+        # Two rows of CBO's Table 2, added primary deficit: individual
+        # provisions 3,256 and estate and gift exemptions 167. The 4,600 this
+        # read until 2026-12-23 also counts interest and business provisions.
+        "official_score": 3423.0,
         "source": "CBO",
         "source_date": "May 2024",
-        # CBO, "Budgetary Outcomes Under Alternative Assumptions About Spending
-        # and Revenues" (8 May 2024). Was 59710, which is the February 2024
-        # Budget and Economic Outlook -- the baseline, not this estimate.
         "source_url": "https://www.cbo.gov/publication/60271",
-        "notes": "Extend all individual TCJA provisions beyond 2025 sunset",
+        "notes": (
+            "Extend the individual and estate TCJA provisions beyond the 2025 sunset, "
+            "FY2025-2034, before interest"
+        ),
     },
     "🏛️ TCJA Extension (No SALT Cap)": {
-        # H9 did NOT move this target - it stays `model_estimate` and the
-        # verdict is in `target_revisions.EXAMINED_NOT_REVISED`. What the pass
-        # found is that this entry disagreed with its OWN benchmark: Build
-        # quoted \\$6,500B as a list price while `tcja_no_salt_cap` scored
-        # against \\$5,700B, and the note claimed a \\$1.9T SALT increment where
-        # the scenario assumes ~\\$1.1T. Both published figures for that
-        # increment say about \\$1.2T - CRFB's "Extend except SALT cap" row is
-        # +\\$1.2T beyond full extension, and CRS R48286's itemized-deduction
-        # row is \\$1,244.3B. Aligned to the benchmark's own target so one
-        # number is one number; the target itself is unsourced and stays so.
-        "official_score": 5700.0,
-        "source": "Model estimate (this repository's own decomposition)",
-        "source_date": "2024",
+        "official_score": 5100.0,
+        "source": "Committee for a Responsible Federal Budget",
+        "source_date": "August 2024",
+        "source_url": (
+            "https://www.crfb.org/blogs/salt-cap-expiration-could-be-costly-mistake"
+        ),
         "notes": (
-            "TCJA extension + \\$10K SALT cap lapses (~\\$1.1T additional). "
-            "No agency scores this package as one row."
+            "Extend the individual and estate provisions without the SALT cap, FY2026-2035, "
+            "before interest. CRFB puts the same extension with the cap at \\$3.9 trillion."
         ),
     },
     "🏛️ TCJA Rates Only": {
-        # H9 target revision (tcja_rates_only.v2). The carried \\$3,185B - and
-        # the \\$3,200B rounding that sat here - was the repository's own
-        # decomposition of the fitted \\$4.6T aggregate; the scenario's note
-        # said so: "~\\$3.2T calibrated. This is an illustrative scenario."
-        # A single published row has existed since May 2024, in the same
-        # table, column and window this repository already reads
-        # `extend_tcja_amt`'s \\$1,357.1B from: CRS R48286 Table 1, "Reduced
-        # Individual Tax Rates", \\$2,158.7B over FY2025-2034, transcribing
-        # CBO 60114's JCT row "10%, 12%, 22%, 24%, 32%, 35%, and 37% income
-        # tax rate brackets". No summing required.
         "official_score": 2158.7,
-        "source": "CRS R48286 Table 1 (transcribing CBO 60114/60271, JCT)",
+        "source": "Congressional Research Service",
         "source_date": "2024-11",
         "source_url": (
             "https://www.congress.gov/crs_external_products/R/HTML/"
             "R48286.web.html"
         ),
-        "notes": "Extend only individual rate bracket cuts, FY2025-2034",
+        "notes": (
+            "The rate cuts alone, FY2025-2034, from Table 1 of CRS report R48286, which "
+            "repeats the estimates of CBO and the Joint Committee on Taxation"
+        ),
     },
     # Corporate
     "🏢 Biden Corporate 28% (Treasury: -$1.35T)": {
@@ -237,13 +226,16 @@ CBO_SCORE_MAP = {
         # *five*-year column; the ten-year column reads \\$1,357.1B and JCT's
         # own JCX-35-25 row for the same provision reads \\$1,362.8B.
         "official_score": 1357.1,
-        "source": "CRS R48286 Table 1 (transcribing CBO 60114/60271)",
+        "source": "Congressional Research Service",
         "source_date": "November 2024",
         "source_url": (
             "https://www.congress.gov/crs_external_products/R/HTML/"
             "R48286.web.html"
         ),
-        "notes": "Maintain high AMT exemption beyond 2025",
+        "notes": (
+            "Keep the higher AMT exemption after 2025, FY2025-2034, from Table 1 of CRS "
+            "report R48286, which repeats CBO's estimate"
+        ),
     },
     "⚖️ Repeal Individual AMT ($450B)": {
         "official_score": 450.0,
@@ -796,31 +788,34 @@ PRESET_POLICIES = {
         "description": "Design your own policy",
         "is_tcja": False,
     },
-    "🏛️ TCJA Full Extension (CBO: $4.6T)": {
+    "🏛️ TCJA Full Extension (CBO: $3.42T)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Extend all TCJA individual provisions beyond the 2025 sunset. Includes rate cuts, doubled standard deduction, SALT cap, pass-through deduction, and CTC expansion.",
+        "description": (
+            "Extend the 2017 tax law's individual and estate provisions beyond the 2025 sunset. "
+            "Includes the rate cuts, the doubled standard deduction, the \\$10K SALT cap, the "
+            "20 percent business income deduction and the larger child tax credit. Business "
+            "provisions and interest on the added debt are left out."
+        ),
         "is_tcja": True,
         "tcja_type": "full",
     },
     "🏛️ TCJA Extension (No SALT Cap)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Extend TCJA but repeal the \\$10K SALT cap (adds ~\\$1.9T to cost). Popular bipartisan proposal.",
+        "description": (
+            "Extend the 2017 tax law's individual and estate provisions, without the \\$10K cap "
+            "on the deduction for state and local taxes. Dropping the cap adds about \\$1.2T."
+        ),
         "is_tcja": True,
         "tcja_type": "no_salt",
     },
     "🏛️ TCJA Rates Only": {
         "rate_change": 0.0,
         "threshold": 0,
-        # The "~\\$3.2T" this read until 2026-09-11 was the repository's own
-        # decomposition of the fitted \\$4.6T aggregate, superseded by
-        # target_revisions.tcja_rates_only.v2. The label embeds no figure, so
-        # only the prose moved.
         "description": (
-            "Extend only the individual rate bracket cuts, not other TCJA "
-            "provisions. CRS R48286 Table 1, \"Reduced Individual Tax Rates\": "
-            "\\$2,159B over FY2025-2034."
+            "Extend only the individual rate cuts, and no other part of the 2017 tax law. "
+            "CRS R48286 Table 1, \"Reduced Individual Tax Rates\": \\$2,159B over FY2025-2034."
         ),
         "is_tcja": True,
         "tcja_type": "rates_only",

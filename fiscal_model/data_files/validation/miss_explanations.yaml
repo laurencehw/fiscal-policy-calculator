@@ -14,6 +14,13 @@
 # 2026-12-23: the note on trump_universal_10 was corrected (ERR-2026-009). The
 # words the owner approved on 2026-12-07 are kept in a comment under the row.
 # The owner's merge of that change is the approval of the new words.
+# 2026-12-23, lane REVIEW-TCJA-scope: the 2017-law module now repeats what CBO
+# and JCT published. Five approved notes came out because their gaps closed and
+# the reasons they gave no longer describe the calculator: pl119_21_qbi_199a,
+# pl119_21_rate_extension, pl119_21_standard_deduction,
+# pl119_21_personal_exemption_termination and tcja_rates_only. The AMT and SALT
+# rows are scored by their own modules now and have new drafts, and the estate
+# row's gap is past 15 percent for the first time.
 
 schema_version: 1
 entries:
@@ -433,84 +440,44 @@ entries:
 
   pl119_21_amt_exemption:
     tier: reconstruction
-    status: approved
-    approved_at: "2026-12-07"
-    # Open note when the owner approved this as drafted: The row's text also notes that the law lowers the phaseout thresholds and raises the phaseout rate, which works against the direction of this gap, so it is not listed as a cause. Nothing on file sizes the gap.
+    status: draft
+    approved_at: null
     needs: null
     causes:
-      - code: base_definition_gap
-        summary: "This calculator scores the AMT exemption extension with a single aggregate cost rather than modeling the AMT exemption and phaseout structure."
-        share_note: null
-        drawn_from:
-          - known_limitations
-          - source_note
-
-  pl119_21_personal_exemption_termination:
-    tier: reconstruction
-    status: approved
-    approved_at: "2026-12-07"
-    # Drafted after the owner's approval of the six open rows on 2026-12-07; the gap had no reason on file, so the cause is read from the module's own limitation.
-    needs: null
-    causes:
-      - code: base_definition_gap
-        summary: "This calculator values the repeal of personal exemptions as one fixed aggregate annual amount grown at 3% per year, with no count of exemptions per return and no bracket structure, while JCT also nets the temporary senior deduction inside this row."
+      - code: interaction_omitted
+        summary: "JCT's rows add up to its total for the whole law, so its AMT row probably has the lower tax rates in place. Lower regular tax puts more people in the AMT, and the relief then costs more. This calculator measures the change alone, as if all of the 2017 law had ended."
         share_note: null
         drawn_from:
           - known_limitations
 
-  pl119_21_qbi_199a:
-    tier: reconstruction
-    status: approved
-    approved_at: "2026-12-07"
+  pl119_21_estate_gift_exemption:
+    tier: fitted
+    status: draft
+    approved_at: null
     needs: null
     causes:
-      - code: base_definition_gap
-        summary: "This calculator models the Section 199A pass-through deduction as a single aggregate annual cost growing at 4 percent per year, with no pass-through income distribution and no phase-in thresholds."
+      - code: scope_mismatch
+        summary: "The July 2025 law sets the estate and gift exemption at $15 million per person in 2026. This calculator repeats what CBO and JCT published in 2024 for extending the 2017 law's exemption, which was $13.99 million in 2025."
         share_note: null
         drawn_from:
           - known_limitations
-          - notes
-          - source_note
-
-  pl119_21_rate_extension:
-    tier: reconstruction
-    status: approved
-    approved_at: "2026-12-07"
-    needs: null
-    causes:
-      - code: base_definition_gap
-        summary: "JCT scores the 2026 rate schedule reversion bracket by bracket, while this calculator scores the individual rate cuts with one hard-coded aggregate grown at 3.5 percent per year and no bracket structure."
+      - code: baseline_vintage
+        summary: "JCT measured its row against CBO's January 2025 baseline. The published amount this calculator repeats rests on CBO's February 2024 baseline."
         share_note: null
         drawn_from:
           - known_limitations
-          - source_note
 
   pl119_21_salt_cap_40k:
     tier: reconstruction
-    status: approved
-    approved_at: "2026-12-07"
+    status: draft
+    approved_at: null
     needs: null
     causes:
-      - code: scope_mismatch
-        summary: "P.L. 119-21 raises the SALT cap to $40,000 with a phase-down above $500,000 of income and reverts to $10,000 after 2029, while this calculator models only a flat $10,000 cap."
+      - code: base_definition_gap
+        summary: "This calculator counts only returns that itemized in 2023, when the cap was $10,000. More people itemize when the cap is higher or gone, so the cap raises more in JCT's estimate than here."
         share_note: null
         drawn_from:
           - known_limitations
-          - notes
-          - source_note
-
-  pl119_21_standard_deduction:
-    tier: reconstruction
-    status: approved
-    approved_at: "2026-12-07"
-    needs: null
-    causes:
-      - code: scope_mismatch
-        summary: "JCT's row scores both extending the TCJA standard deduction and P.L. 119-21's enhancement above a plain extension, while this calculator uses a single national annual cost for the plain TCJA extension."
-        share_note: null
-        drawn_from:
-          - known_limitations
-          - source_note
 
   pwbm_39_no_stepup:
     tier: reconstruction
@@ -648,26 +615,6 @@ entries:
         share_note: null
         drawn_from:
           - known_limitations
-
-  tcja_rates_only:
-    tier: reconstruction
-    status: approved
-    approved_at: "2026-12-07"
-    # Open note when the owner approved this as drafted: Confirm whether both the aggregate calibration factor and the CRS interaction note should be listed.
-    needs: null
-    causes:
-      - code: base_definition_gap
-        summary: "The published row, in CRS's table, covers the individual rate brackets alone at $2,158.7 billion over FY2025-2034, while this calculator uses a single factor fitted to CBO's $4.6 trillion aggregate rather than to this row."
-        share_note: null
-        drawn_from:
-          - notes
-          - source_note
-      - code: interaction_omitted
-        summary: "CRS notes that the revenue cost of individual TCJA provisions depends on the order of estimation because of interactions between provisions, which this calculator does not model."
-        share_note: null
-        drawn_from:
-          - source_note
-          - target_note
 
   tf3_opt1_top_rate_35:
     tier: sealed

@@ -30,7 +30,7 @@ def test_statuses_are_valid_and_carry_notes():
 
 
 def test_tcja_extension_is_superseded():
-    status = get_policy_status("🏛️ TCJA Full Extension (CBO: $4.6T)")
+    status = get_policy_status("🏛️ TCJA Full Extension (CBO: $3.42T)")
     assert status is not None
     assert status.status == "superseded"
     assert "July 2025" in status.note
@@ -65,7 +65,7 @@ def test_status_dataclass_is_frozen():
 def test_pre_2025_law_scores_are_flagged():
     """Presets whose score answers the pre-2025 question carry the flag the site reads."""
     flagged = {name for name, status in POLICY_STATUS_MAP.items() if status.pre_2025_law}
-    assert "🏛️ TCJA Full Extension (CBO: $4.6T)" in flagged
+    assert "🏛️ TCJA Full Extension (CBO: $3.42T)" in flagged
     assert "🌱 Repeal EV Credits (-$182B)" in flagged
     assert "🌱 Repeal IRA Clean Energy Credits (-$851B)" in flagged
     # Scored against the current-law cap path since PR #161, so not pre-2025.

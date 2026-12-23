@@ -30,15 +30,17 @@ def scorer():
 
 
 class TestTCJAExtensionCBORange:
-    """TCJA full extension (fallback-data regression value ~$4,060B)."""
+    """The 2017-law extension repeats CBO's published path for the same parts.
+
+    CBO's total for the individual and estate provisions is $3,423B over
+    2025-2034. The proposal starts in 2026, so the $7B CBO books in 2025 is not
+    in the score.
+    """
 
     def test_tcja_extension_cbo_range(self, scorer):
         policy = create_tcja_extension(extend_all=True)
         result = scorer.score_policy(policy)
-        total = result.total_10_year_cost
-        assert 3900 <= total <= 4250, (
-            f"TCJA extension {total:.0f}B outside regression band [3900, 4250]"
-        )
+        assert result.total_10_year_cost == pytest.approx(3_423.0 - 7.0, abs=0.5)
 
     def test_tcja_extension_is_positive_cost(self, scorer):
         """TCJA extension increases the deficit (positive cost)."""

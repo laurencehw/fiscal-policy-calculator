@@ -118,7 +118,7 @@ test("ownRowEvidenceSentence reuses scoreparts wording without raw internal tier
     own_row_abs_pct_error: 0.4,
     evidence_type: "out_of_sample_class_distribution",
   });
-  assert.equal(calibrated, "Tuned to match (not a test): agrees with its target by construction.");
+  assert.equal(calibrated, "Tuned to match (not a test): its number is set from a published score.");
   assert.doesNotMatch(calibrated, /%/);
 
   const noRowWithClass = ownRowEvidenceSentence({

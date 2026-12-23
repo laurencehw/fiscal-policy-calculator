@@ -168,7 +168,7 @@ function limitationForTier(tier: string, cred: Credibility, publisher?: string |
     const against = who ? `${who}'s published score` : "a published score";
     return `Checked against ${against} for a real proposal, tariff or enacted law, not tuned to match. Part of a more varied set than the option checks, one that includes most of the tax cuts.`;
   }
-  if (tier === "fitted") return "Built to match this published score, so the match says nothing about accuracy.";
+  if (tier === "fitted") return "Set from a published score, so a close match says nothing about accuracy.";
   if (isFigureTierKey(tier) && tier !== "none") return FIGURE_TIERS[tier].description;
   return cred.limitations[0] ?? "";
 }
@@ -341,6 +341,7 @@ export function shortProducer(identity: EstimateIdentity): string {
   if (/tax foundation/i.test(name)) return "Tax Foundation";
   if (/^cbo\b/i.test(name)) return "CBO";
   if (/congressional research|^crs\b/i.test(name)) return "CRS";
+  if (/responsible federal budget|^crfb\b/i.test(name)) return "CRFB";
   const brief = name.split(/[/;(]/)[0].trim();
   return brief.length > 22 ? `${brief.slice(0, 20)}…` : brief;
 }

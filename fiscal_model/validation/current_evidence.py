@@ -257,6 +257,11 @@ def build_payload(
             "reconstruction_retired_held_in_place": _summary(
                 calibrated_tiers["reconstruction_retired_held_in_place"]
             ),
+            "reconstruction_carried_put_back": _summary(
+                calibrated_tiers["reconstruction_carried_put_back"]
+            ),
+            "carried_from_published": int(calibrated_tiers["carried_from_published"]),
+            "no_longer_tested_ids": list(calibrated_tiers["no_longer_tested_ids"]),
             "retired_targets": {
                 "n": retired["summary"]["n"],
                 "policy_ids": sorted(entry["policy_id"] for entry in retired["entries"]),

@@ -182,6 +182,17 @@ SS_CAP_ENTERED_DATE = "2026-12-23"
 #: Commit in which the two cap rows were first actually scored.
 SS_CAP_FIRST_SCORED_COMMIT = "8aa60778569fd45876fe35dbe7f04e675b00c4ab"
 
+#: Commit that entered the two 2017-law extension rows — lane
+#: ``planning/lanes/REVIEW_tcja_extension_scope.md``. Both supersessions move a
+#: figure the runners read, so the two-commit split applies: the ledger rows
+#: land here and the commit that follows writes the figures into
+#: ``scenarios.py`` and ``CBO_SCORE_MAP``.
+TCJA_SCOPE_ENTERED_COMMIT = "b2f91db89a6bca7ca2fa05bbc87ce6624eb1f8ec"
+TCJA_SCOPE_ENTERED_DATE = "2026-12-23"
+
+#: Commit in which the two extension rows were first actually scored.
+TCJA_SCOPE_FIRST_SCORED_COMMIT = "15a78df8769062b33e2658b2ba0b80a41562991c"
+
 #: Commit of owner decision (4) — ``planning/HIGH_STAKES_ACCURACY.md`` §4 —
 #: which withdraws the two pharma targets H9 searched and recommended
 #: retiring. These are the ledger's **first two retirements**.
@@ -337,6 +348,22 @@ _CRS_R48286_TABLE = (
     "(Billions of Dollars)', transcribing CBO, Budgetary Outcomes Under "
     "Alternative Assumptions About Spending and Revenues (8 May 2024, "
     "publication 60114/60271)"
+)
+
+_CBO_60114 = (
+    "CBO, Budgetary Outcomes Under Alternative Assumptions About Spending "
+    "and Revenues (8 May 2024, publication 60114)"
+)
+_CBO_60114_URL = (
+    "https://www.cbo.gov/system/files/2024-05/60114-Budgetary-Outcomes.pdf"
+)
+
+_CRFB_SALT_CAP = (
+    "Committee for a Responsible Federal Budget, 'SALT Cap Expiration Could "
+    "Be Costly Mistake'"
+)
+_CRFB_SALT_CAP_URL = (
+    "https://www.crfb.org/blogs/salt-cap-expiration-could-be-costly-mistake"
 )
 
 _CBO_57957 = (
@@ -1818,6 +1845,135 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
         ),
     ),
     # ------------------------------------------------------------------
+    # REVIEW-TCJA-scope — the 2017-law extension: a total that included
+    # interest and business provisions, and a target this repository made up
+    # ------------------------------------------------------------------
+    CalibratedTarget(
+        revision_id="tcja_full_extension.v1",
+        policy_id="tcja_full_extension",
+        official_10yr_billions=4_600.0,
+        source_name="Congressional Budget Office",
+        source_document=_CBO_60114,
+        source_url="https://www.cbo.gov/publication/60271",
+        source_date="2024-05",
+        source_table="Table 2, all eight rows added together, rounded",
+        window="FY2025-2034",
+        entered_commit="unknown (predates the validation manifest)",
+        entered_date="2025-12-08",
+        first_scoring_run_commit="unknown (predates the validation manifest)",
+        superseded_by="tcja_full_extension.v2",
+        reason=(
+            "The figure is CBO's and the scope is not the module's. Table 2 "
+            "adds to $4,578B: $3,256B for the individual provisions, $167B "
+            "for the estate and gift exemption, $550B for business provisions "
+            "(bonus depreciation $378B, others $172B) and $605B of interest. "
+            "The module has no business provision, and no score in this "
+            "repository includes interest. One factor (1.77) stretched eight "
+            "typed-in costs until they reached the total, which is why the "
+            "extension scored a third too high and why its parts missed JCT's "
+            "line items for the 2025 law by 6% to 78%."
+        ),
+    ),
+    CalibratedTarget(
+        revision_id="tcja_full_extension.v2",
+        policy_id="tcja_full_extension",
+        official_10yr_billions=3_423.0,
+        source_name="Congressional Budget Office (estimates by JCT)",
+        source_document=_CBO_60114,
+        source_url=_CBO_60114_URL,
+        source_date="2024-05",
+        source_table=(
+            "Table 2, 'Budgetary Effects of Selected Alternative Assumptions "
+            "About Revenue Policies Related to the 2017 Tax Act', column "
+            "2025-2034"
+        ),
+        source_row=(
+            "Increase in the primary deficit, under 'The 2017 tax act's "
+            "changes to individual income tax provisions are extended' "
+            "(3,256) and 'The 2017 tax act's higher estate and gift tax "
+            "exemptions are extended' (167)"
+        ),
+        source_page="report p. 5",
+        window="FY2025-2034",
+        entered_commit=TCJA_SCOPE_ENTERED_COMMIT,
+        entered_date=TCJA_SCOPE_ENTERED_DATE,
+        first_scoring_run_commit=TCJA_SCOPE_FIRST_SCORED_COMMIT,
+        reason=(
+            "The same table, read on the provisions the module covers. It is "
+            "the sum of two printed rows, which this ledger does not normally "
+            "allow (PR #122 declined to add rows for `trump_corporate_15`). "
+            "The rule guards against combining rows that interact or that a "
+            "document warns against combining. These two are separate taxes, "
+            "and CBO says the combined effect of its alternatives is about "
+            "the sum of the separate estimates. The Penn Wharton Budget Model "
+            "puts the same scope at $3,388B over the same years (22 May 2024, "
+            "Table 1, individual subtotal), 1.0% away."
+        ),
+        note=(
+            "Conventional, relative to CBO's February 2024 baseline, enactment "
+            "assumed in October 2024, refundable-credit outlays included. The "
+            "module repeats these published amounts year by year since the "
+            "same lane, so the row reports as Tuned and says nothing about "
+            "accuracy (`carried_from_published`)."
+        ),
+    ),
+    CalibratedTarget(
+        revision_id="tcja_no_salt_cap.v1",
+        policy_id="tcja_no_salt_cap",
+        official_10yr_billions=5_700.0,
+        source_name="none (this repository's own decomposition)",
+        source_date="2024",
+        window="stated as 10-year; not traceable to any published window",
+        entered_commit="unknown (predates the validation manifest)",
+        entered_date="2025-12-08",
+        first_scoring_run_commit="unknown (predates the validation manifest)",
+        superseded_by="tcja_no_salt_cap.v2",
+        reason=(
+            "This repository's own sum: $4,600B for the extension plus an "
+            "unsourced $1,100B for the SALT cap. Lane H9 found one published "
+            "figure for the design on 2026-09-09, the Committee for a "
+            "Responsible Federal Budget's $5.1 trillion, and left it, because "
+            "it stood on that table's $3.9 trillion for the full extension "
+            "while this repository scored the extension against $4.6 trillion. "
+            "The two bases differed because $4.6 trillion included interest "
+            "and business provisions. With that corrected "
+            "(`tcja_full_extension.v2`) the module's own full extension is "
+            "$3,893B on the same years, so the reason to leave it is gone."
+        ),
+    ),
+    CalibratedTarget(
+        revision_id="tcja_no_salt_cap.v2",
+        policy_id="tcja_no_salt_cap",
+        official_10yr_billions=5_100.0,
+        source_name="Committee for a Responsible Federal Budget",
+        source_document=_CRFB_SALT_CAP,
+        source_url=_CRFB_SALT_CAP_URL,
+        source_date="2024-08",
+        source_table=(
+            "'Fiscal Impact of Various TCJA Extension Scenarios', column "
+            "'Primary Deficit Impact (FY 2026-2035)'"
+        ),
+        source_row="Extend except SALT cap",
+        source_page="web page (28 August 2024)",
+        window="FY2026-2035",
+        entered_commit=TCJA_SCOPE_ENTERED_COMMIT,
+        entered_date=TCJA_SCOPE_ENTERED_DATE,
+        first_scoring_run_commit=TCJA_SCOPE_FIRST_SCORED_COMMIT,
+        reason=(
+            "The one published figure for this design: the individual and "
+            "estate provisions extended and the SALT cap allowed to expire, "
+            "primary deficit only, on the app's own window. The same table "
+            "prints $3.9 trillion for the full extension, so the SALT cap is "
+            "worth $1.2 trillion in it. No agency has scored the package."
+        ),
+        note=(
+            "Rounded to the nearest $0.1 trillion by its publisher and taken "
+            "from its 'Build Your Own Tax Extensions' tool. An advocacy "
+            "group's figure, not a scorekeeper's; it is used because it is "
+            "the only published one."
+        ),
+    ),
+    # ------------------------------------------------------------------
     # H9 — TCJA rates only: a single published row existed all along
     # ------------------------------------------------------------------
     CalibratedTarget(
@@ -2629,36 +2785,6 @@ EXAMINED_NOT_REVISED: dict[str, str] = {
         "5% -- and doubling it would be constructing a target. Left in place "
         "and named in `HSB_h9_provenance.md` as a retirement candidate: a "
         "target that restates the model's own calibration is not a benchmark."
-    ),
-    "tcja_no_salt_cap": (
-        "Searched on 2026-09-09. No agency has scored 'extend the TCJA and "
-        "let the SALT cap lapse' as a single row, and the two rows that would "
-        "have to be added carry CBO's own warning against adding them. CBO's "
-        "supplemental workbook for publication 60114 prints the block total "
-        "$3,255,900M and, separately, the itemized-deduction row at "
-        "-$1,244,276M over FY2025-2034, under the note 'the estimate of "
-        "extending any single provision may differ from that reported here "
-        "because of interactions with other estimates... they do not include "
-        "all potential interaction effects of permanently extending the "
-        "provisions together'. Summing two rows to make a target is what "
-        "PR #122 declined for `trump_corporate_15`'s bonus-depreciation leg. "
-        "One published single row does exist and is NOT adopted: CRFB, 'SALT "
-        "Cap Expiration Could Be Costly Mistake' (28 August 2024), table "
-        "'Fiscal Impact of Various TCJA Extension Scenarios', row 'Extend "
-        "except SALT cap' = $5.1 trillion over FY2026-2035, from CRFB's own "
-        "Build Your Own Tax Extensions tool. It pairs with that table's OTHER "
-        "row -- 'Extend all individual and estate provisions | $3.9 trillion' "
-        "-- and this repository scores the base extension against CBO's "
-        "$4.6T. Adopting $5.1T while `tcja_extension` keeps $4,600B would mix "
-        "two publishers' bases in one decomposition, and most of the "
-        "resulting error would be the CRFB-versus-CBO base gap rather than "
-        "anything about the SALT cap. Worth recording that the two "
-        "publications AGREE on the increment that is actually at issue: CRFB "
-        "puts it at +$1.2 trillion and CRS R48286's itemized-deduction row at "
-        "$1,244.3B, against the ~$1.1T this repository's own decomposition "
-        "assumes. Left as `model_estimate`, and see `HSB_h9_provenance.md` "
-        "for the $6,500B-versus-$5,700B inconsistency this search exposed "
-        "between `CBO_SCORE_MAP` and the benchmark's own target."
     ),
 }
 

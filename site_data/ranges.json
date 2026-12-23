@@ -132,11 +132,11 @@
   },
   "tcja-full-extension": {
     "policy_id": "tcja_full_extension",
-    "model_billions": 4581.937589425783,
+    "model_billions": 3893.398503900419,
     "subject": "Published scores of this reform",
     "window": "FY2025-2034",
     "basis": "conventional ten-year scores, as each house printed them",
-    "caveat": "CBO: The repository's TCJA module is fitted to this figure, so the model sits on it by construction. Penn Wharton Budget Model: Individual and estate provisions only; PWBM's $4,011B total adds $623B of business provisions the module does not extend.",
+    "caveat": "CBO: A round total that counts $605B of interest on the added debt and $550B of business provisions, which the calculator leaves out. Penn Wharton Budget Model: Individual and estate provisions, the same ones the calculator extends. PWBM's $4,011B total adds $623B of business provisions.",
     "estimates": [
       {
         "estimator": "CBO",
@@ -144,7 +144,7 @@
         "url": "https://www.cbo.gov/publication/60271",
         "window": "FY2025-2034",
         "value_billions": 4600.0,
-        "fitted": true,
+        "fitted": false,
         "calibrated": false
       },
       {

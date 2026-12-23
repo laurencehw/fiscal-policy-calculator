@@ -8,6 +8,11 @@ filers and $272 billion where the data say 3.8 million and $423 billion.
 
 Every figure is recomputed here through the checker's own path, and
 ``test_no_other_dollar_figure_is_printed`` fails on one that is not.
+
+``tcja_analysis.yaml`` is held to the same rule. Until December 2026 it told
+students that the calculator matched a CBO total which also counted interest and
+business provisions, and to add a corporate rate cut that never expired
+(``planning/lanes/REVIEW_tcja_extension_scope.md``).
 """
 
 from __future__ import annotations
@@ -19,6 +24,7 @@ import pytest
 from classroom.engine import AssignmentLoader, RelativeValidator
 from fiscal_model.behavioral_weight import ssg_terms
 from fiscal_model.data.irs_soi import FILING_STATUSES, IRSSOIData
+from fiscal_model.tcja import part_cost
 
 SOI_YEAR = 2023
 MINUS = "\N{MINUS SIGN}"
@@ -172,3 +178,132 @@ def test_the_flat_tax_assignment_uses_the_same_income_above_400k():
     # The hint walks to "about $420B"; the checker accepts 5 percent either way.
     assert "leaves about $420B" in text
     assert abs(420 + answer) <= 0.05 * abs(answer)
+
+
+# ---------------------------------------------------------------------------
+# tcja_analysis.yaml: the figures it prints are the calculator's and CBO's
+# ---------------------------------------------------------------------------
+
+TCJA = {exercise.id: exercise for exercise in LOADER.load("tcja_analysis").exercises}
+
+
+@pytest.fixture(scope="module")
+def extension():
+    """The two whole-law proposals as the pages show them."""
+    from fiscal_model.baseline import APP_DEFAULT_START_YEAR
+    from fiscal_model.dynamic_view import run_dynamic_view
+    from fiscal_model.scoring import FiscalPolicyScorer
+    from fiscal_model.tcja import create_tcja_extension
+
+    scorer = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR, use_real_data=True)
+    scored = {}
+    for keep_cap in (True, False):
+        policy = create_tcja_extension(
+            extend_all=True, keep_salt_cap=keep_cap, start_year=APP_DEFAULT_START_YEAR
+        )
+        result = scorer.score_policy(policy, dynamic=False)
+        view, _ = run_dynamic_view(policy, result, is_spending=False)
+        scored[keep_cap] = (policy, float(result.total_10_year_cost), view)
+    return scored, scorer.baseline
+
+
+def _rate_cut_cost(rate: float) -> float:
+    answer = RelativeValidator()._compute_model_answer(
+        TCJA["tcja_ug_ex1"].validation, {"rate_change": rate}
+    )
+    assert answer is not None
+    return float(answer)
+
+
+def _trillions(billions: float) -> str:
+    return f"${billions / 1000:.1f} trillion"
+
+
+def test_the_extension_exercise_aims_at_the_cost_the_page_shows(extension):
+    scored, _ = extension
+    policy, cost, _ = scored[True]
+    text = _text(TCJA["tcja_ug_ex1"])
+    assert f"For 2026-2035 it shows about {_trillions(cost)}" in text
+
+    # CBO's three parts add to the $4.6 trillion the prompt starts from.
+    assert "$3,423 billion" in text and "$550 billion" in text and "$605 billion" in text
+    assert _trillions(3423 + 550 + 605) == "$4.6 trillion"
+    assert sum(policy.fiscal_year_cost(year) for year in range(2025, 2035)) == pytest.approx(3423)
+
+    per_point = _rate_cut_cost(-0.01)
+    assert per_point == pytest.approx(1375, abs=1)
+    assert "about $1,375 billion over 2026-2035" in text
+    assert f"A cut of about {cost / per_point:.1f} points" in text
+
+
+def test_the_extension_exercise_names_the_parts_at_their_cost(extension):
+    scored, _ = extension
+    policy, cost, _ = scored[True]
+    text = _text(TCJA["tcja_ug_ex1"])
+    parts = {
+        part.key: sum(part_cost(part.key, year) for year in range(2026, 2036))
+        for part in policy.extended_parts()
+    }
+    assert sum(parts.values()) == pytest.approx(cost, abs=0.5)
+    printed = [_trillions(abs(value)) for value in sorted(parts.values(), key=abs, reverse=True)[:5]]
+    for figure in printed:
+        assert figure in text, figure
+
+
+def test_the_salt_exercise_accepts_the_two_pages_difference(extension):
+    scored, _ = extension
+    exercise = TCJA["tcja_ug_ex2"]
+    difference = scored[False][1] - scored[True][1]
+    low, high = exercise.validation.min_acceptable, exercise.validation.max_acceptable
+    assert low < difference < high
+    # Reading either page to one decimal of a trillion still lands inside.
+    assert low < difference - 100 and difference + 100 < high
+    assert f"about {_trillions(difference)}" in _text(exercise)
+
+
+def test_the_growth_exercise_prints_what_the_dynamic_view_shows(extension):
+    scored, baseline = extension
+    _, cost, view = scored[True]
+    text = _text(TCJA["tcja_grad_ex1"])
+    assert f"about {view.feedback / view.conventional:.0%} of the conventional cost" in text
+    assert 3 < view.debt_service / view.feedback < 4
+    assert "more than three times as large" in text
+
+    def added_revenue(growth: float) -> float:
+        return sum(
+            0.25 * gdp * ((1 + growth) ** (i + 1) - 1)
+            for i, gdp in enumerate(float(x) for x in baseline.nominal_gdp)
+        )
+
+    assert added_revenue(0.0065) < cost < added_revenue(0.0075)
+    assert "about 0.7 percentage points higher in every one of the ten years" in text
+
+
+def test_the_comparison_exercise_sizes_the_window(extension):
+    """Two thirds of the distance from CBO's figure to Treasury's is one year."""
+    scored, _ = extension
+    policy, cost, _ = scored[True]
+    text = _text(TCJA["tcja_adv_ex1"])
+    earlier = sum(policy.fiscal_year_cost(year) for year in range(2025, 2035))
+    share = (cost - earlier) / (4154.0 - 3423.0)
+    assert share == pytest.approx(2 / 3, abs=0.05)
+    assert "about two thirds of the gap between CBO and Treasury" in text
+
+
+def test_the_comparison_exercise_quotes_the_ledger():
+    """The four published totals are the ones entered in the estimates ledger."""
+    import yaml
+
+    from fiscal_model.published_estimates import LEDGER_DIR
+
+    raw = yaml.safe_load((LEDGER_DIR / "tcja-full-extension.yaml").read_text(encoding="utf-8"))
+    figures = {row["estimate_id"].split("__")[1]: row["deficit_effect_billions"] for row in raw["estimates"]}
+    text = _text(TCJA["tcja_adv_ex1"])
+    for key, printed in {
+        "cbo_2024_05_individual_estate": "CBO, May 2024: $3.42 trillion",
+        "pwbm_2024_05": "Penn Wharton Budget Model, May 2024: $3.39 trillion",
+        "treasury_2025_01": "Treasury, January 2025: $4.15 trillion",
+    }.items():
+        assert f"${figures[key] / 1000:.2f} trillion" in printed
+        assert printed in text
+    assert f"August 2024: ${figures['crfb_2024_08'] / 1000:.1f} trillion" in text

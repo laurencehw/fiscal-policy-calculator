@@ -83,7 +83,7 @@ export const TIER_NOTE: Record<Tier, string> = {
   out_of_sample:
     "These are built bottom-up from IRS filer counts, the CBO baseline and each module's revenue arithmetic. No constant is fitted to these targets, and I registered each one before it was first scored. The four corporate rows are an exception. Their credit factor is calibrated to Tax Foundation and Penn Wharton estimates of other corporate rate changes (see above).",
   fitted:
-    "I chose a constant in the module so that the model reproduces this score. Small errors here follow by construction and say little about accuracy. Two of these targets are not published scores at all (marked below), so they test only that the module reproduces its own calibration.",
+    "I set the calculator's number from a published score, so a small error here says little about accuracy. For some rows I chose a constant in the module that reproduces the score. For rows on extending the 2017 tax law I add up the amounts CBO and JCT published for each part, so the rows on the July 2025 law compare those amounts with the ones JCT published for the law that passed. A target marked below as not published tests only that the module reproduces its own calibration.",
   reconstruction:
     "These are scored against a published figure that no constant is fitted to, so a miss here tells us something about the model.",
   retired:
@@ -122,6 +122,20 @@ export type TierCard = {
   // Leave-one-out facts
   not_cross_validatable?: number;
 };
+
+/**
+ * Rows that left the real-policy checks because the calculator now uses published
+ * amounts for them. The average is given with them put back, so a group that got
+ * smaller is never read as a calculator that got better or worse.
+ */
+export function putBackNote(ev: Evidence): string[] {
+  const left = ev.calibrated.no_longer_tested_ids ?? [];
+  const back = ev.calibrated.reconstruction_carried_put_back;
+  if (!left.length || !back) return [];
+  return [
+    `${left.length} rows on the 2017 tax law are no longer tests, because the calculator now adds up published amounts for that law. With them put back at the gaps they last had: ${gapPct(back.mean_abs_error)} over ${back.n}.`,
+  ];
+}
 
 /**
  * One summary record per validation tier, in reading order:
@@ -216,6 +230,7 @@ export function tierCards(ev: Evidence, sealed: SealedBattery | null): TierCard[
       "Scored against published figures that no constant is fitted to, so a miss here tells us something about the model. This is the fairer guide for policies unlike the standard rate and spending options above.",
     notes: [
       `With the ${retired.n} withdrawn ${retired.n === 1 ? "target" : "targets"} held in place at the error carried when withdrawn: ${gapPct(recHeld.mean_abs_error)} over ${recHeld.n}.`,
+      ...putBackNote(ev),
     ],
     held_in_place_n: recHeld.n,
     held_in_place_mean_abs_error: recHeld.mean_abs_error,
@@ -233,7 +248,7 @@ export function tierCards(ev: Evidence, sealed: SealedBattery | null): TierCard[
     within_15pct: fit.within_15pct,
     within_25pct: fit.within_25pct ?? null,
     reading:
-      "I chose a constant in the relevant module so that the model reproduces each target score. Small gaps here follow by construction and say little about independent accuracy.",
+      "I set each number from a published score, either by choosing a constant in the module that reproduces it or, for the 2017 tax law, by adding up published amounts. Small gaps here say little about independent accuracy.",
     notes: [
       `Holding in place the rows whose published target was later corrected: ${gapPct(fitHeld.mean_abs_error)} over ${fitHeld.n}.`,
     ],

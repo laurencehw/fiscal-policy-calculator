@@ -47,6 +47,9 @@ from fiscal_model.ui.tabs.results_summary import (
 
 TCJA_PRESET = next(name for name in PRESET_POLICIES if "TCJA Full Extension" in name)
 TCJA_OFFICIAL = CBO_SCORE_MAP[TCJA_PRESET]["official_score"]
+#: CBO's published path for the parts the preset extends, on the app's fiscal
+#: years. ``TCJA_OFFICIAL`` is the same path on CBO's own years, 2025 to 2034.
+TCJA_ON_APP_WINDOW = 3_893.4
 
 
 # ---------------------------------------------------------------------------
@@ -347,10 +350,11 @@ def test_tcja_headline_is_identical_with_dynamic_on_and_off(runs):
 
 @pytest.mark.parametrize("case", ["tcja_conventional", "tcja_dynamic"])
 def test_tcja_headline_still_matches_the_official_benchmark(runs, case):
-    """The whole point of the rule: a toggle must not change the error %."""
+    """The whole point of the rule: a toggle must not change the headline."""
     _, scored = runs[case]
-    error_pct = abs(scored.headline - TCJA_OFFICIAL) / abs(TCJA_OFFICIAL) * 100
-    assert error_pct < 1.0, f"{case} drifted to {error_pct:.1f}% off CBO"
+    assert scored.headline == pytest.approx(TCJA_ON_APP_WINDOW, abs=0.1), case
+    # 2035 costs more than 2025, so the app's ten years add up to more than CBO's.
+    assert scored.headline > TCJA_OFFICIAL
     assert scored.tier == "calibrated"
     assert scored.benchmark is not None and scored.benchmark["is_exact"] is True
 

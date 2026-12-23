@@ -73,11 +73,11 @@ PRESET_POLICY_PACKAGES = {
 
     # === TCJA Packages ===
     "TCJA Full Extension Package": {
-        "description": "Extend all expiring TCJA provisions",
+        "description": "Extend the expiring individual and estate TCJA provisions",
         "policies": [
-            "🏛️ TCJA Full Extension (CBO: $4.6T)",
+            "🏛️ TCJA Full Extension (CBO: $3.42T)",
         ],
-        "official_total": 4600,
+        "official_total": 3423,
         "source": "CBO May 2024",
     },
     "TCJA + No SALT Cap": {
@@ -85,8 +85,8 @@ PRESET_POLICY_PACKAGES = {
         "policies": [
             "🏛️ TCJA Extension (No SALT Cap)",
         ],
-        "official_total": 6500,
-        "source": "CBO/JCT estimates",
+        "official_total": 5100,
+        "source": "Committee for a Responsible Federal Budget, August 2024",
     },
 
     # === Social Security Reform Packages ===

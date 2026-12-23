@@ -309,6 +309,12 @@ export type Evidence = {
     reconstruction: EvidenceSummary;
     reconstruction_retired_held_in_place: EvidenceSummary;
     retired_targets: { n: number; policy_ids: string[] };
+    /** Rows in `fitted` whose figure is a sum of published amounts, with no constant chosen. */
+    carried_from_published?: number;
+    /** Rows that were tested in `reconstruction` until the calculator began using published amounts. */
+    no_longer_tested_ids?: string[];
+    /** `reconstruction` with those rows put back at the gap they last had. */
+    reconstruction_carried_put_back?: EvidenceSummary;
   };
   leave_one_out: EvidenceSummary & { not_cross_validatable: number };
   slices?: EvidenceSlices;
@@ -334,6 +340,8 @@ export type ScorecardEntry = {
   model_10yr_billions: number;
   abs_percent_difference: number;
   calibrated_to_target: boolean;
+  /** True where the figure is a sum of published amounts, so the row tests nothing. */
+  carried_from_published?: boolean;
   target_retired: boolean;
   holdout_status: string;
   published_range_low_billions: number | null;

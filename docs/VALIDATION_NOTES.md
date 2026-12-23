@@ -1824,7 +1824,7 @@ publication in its own source note. Those rows cite what was actually read.
 | SS cap to 90% of earnings | -$800B *(superseded 2026-12-23 by CBO's December 2024 −$727.6B)* | $804.9B | CBO Options 2019-2028, budget-options 54806 |
 | Expand NIIT to pass-through | -$250B | $252,163M | JCX-46-21 p. 6 (Build Back Better) |
 | Treasury 39.6% + step-up repeal | -$322B | $322,485M | FY2022 Green Book, report p. 105 |
-| TCJA full extension | $4,600B | — | CBO pub 60271: cited, **not re-transcribed** (cbo.gov blocked) |
+| TCJA full extension | $4,600B *(superseded 2026-12-23 by $3,423B, CBO 60114 Table 2, individual plus estate before interest)* | — | CBO pub 60271: cited, **not re-transcribed** (cbo.gov blocked); read and transcribed on 2026-12-23 |
 | CBO +2pp all brackets | -$70B | — | budget-options 54788: cited, not re-transcribed |
 | PWBM 39.6% with / without step-up | $33B / -$113B | — | PWBM April 2021 brief: cited, not re-transcribed |
 
@@ -2142,6 +2142,8 @@ every row also carries its `pdf_page` and `jct_item`.
 
 ### 8.3 What the block measures
 
+*Since 2026-12-23 six of these eight rows carry published amounts and are no longer a test. This section describes the block as it stood until then; [VALIDATION.md](VALIDATION.md) has the current table.*
+
 Eight provisions have a module path, all through
 `create_tcja_extension`'s component flags. Nothing is fitted to any of these
 rows: `TCJAExtensionPolicy` carries **one** calibration factor (1.77), fitted to
@@ -2228,8 +2230,8 @@ two is in force, pinned by `tests/test_baseline_vintage.py`. Sanity: the
 generated FY2025 deficit is $1,868B against CBO's own $1,865B.
 
 **And, consistent with Phase B: it moves none of the eight scores.**
-`TCJAExtensionPolicy` builds its path from component annuals and never reads a
-level off the baseline. The value of the vintage work is that the manifest is
+`TCJAExtensionPolicy` built its path from component annuals (published amounts by
+fiscal year since 2026-12-23) and never reads a level off the baseline. The value of the vintage work is that the manifest is
 now true, not that a number changed. Baseline drift is a real contaminant for
 shapes that scale off baseline aggregates; none of the shapes currently in
 either tier does.

@@ -5,7 +5,7 @@ import OutOfSampleScatter from "@/components/OutOfSampleScatter";
 import { Benchmarks } from "@/components/audit/Benchmarks";
 import { Cbo2027Card, Cbo2027Section } from "@/components/audit/Cbo2027Blind";
 import { SealedChecks } from "@/components/audit/SealedChecks";
-import { benchSources, byClassTable, gapPct, joinList, missFor, tierCards } from "@/lib/audit";
+import { benchSources, byClassTable, gapPct, joinList, missFor, putBackNote, tierCards } from "@/lib/audit";
 import {
   blindPublisherNote,
   bothTrueSentence,
@@ -65,6 +65,7 @@ export default function AuditPage() {
   const worstClass = classes[classes.length - 1];
   const oos = ev.out_of_sample;
   const cal = ev.calibrated;
+  const [putBack] = putBackNote(ev);
   const loo = ev.leave_one_out;
   const sealedGaps = (sealed?.rows ?? []).flatMap((r) => (r.abs_percent_error === undefined ? [] : [r.abs_percent_error]));
   const tiers: Tier[] = ["out_of_sample", "fitted", "reconstruction", "retired"];
@@ -399,17 +400,20 @@ export default function AuditPage() {
       <section id="other-checks" className="reading">
         <h2>The tuned rows and the stress test</h2>
         <p>
-          For {cal.fitted.n} policies, I fitted a constant in the relevant module so the model reproduces the published
-          score. Their average gap of {cal.fitted.mean_abs_error}% is therefore low by construction. If I hold in place
-          the rows whose published target was later corrected, the same group reads{" "}
-          {cal.fitted_held_in_place.mean_abs_error}% over {cal.fitted_held_in_place.n}.
+          For {cal.fitted.n} policies, I set the calculator&apos;s number from a published score.{" "}
+          {cal.carried_from_published
+            ? `For ${cal.fitted.n - cal.carried_from_published} of them I chose a constant in the module that reproduces the score. For the other ${cal.carried_from_published}, all on extending the 2017 tax law, I add up the amounts CBO and JCT published for each part.`
+            : "I chose a constant in each module that reproduces the score."}{" "}
+          Their average gap of {cal.fitted.mean_abs_error}% is therefore not a test. If I hold in place the rows whose
+          published target was later corrected, the same group reads {cal.fitted_held_in_place.mean_abs_error}% over{" "}
+          {cal.fitted_held_in_place.n}.
         </p>
         <p>
           Another {cal.reconstruction.n} policies are scored against a published figure with no fitted constant. Their
           average gap is {cal.reconstruction.mean_abs_error}% ({cal.reconstruction.median_abs_error}% for the median
           case). With the {cal.retired_targets.n} withdrawn targets held in place at the error they carried, it is{" "}
           {cal.reconstruction_retired_held_in_place.mean_abs_error}% over{" "}
-          {cal.reconstruction_retired_held_in_place.n}.
+          {cal.reconstruction_retired_held_in_place.n}.{putBack ? ` ${putBack}` : ""}
         </p>
         <p>
           The {TUNING_STRESS_TEST.name.toLowerCase()} ({TUNING_STRESS_TEST.technical.toLowerCase()}) drops each fitted constant in turn and tests whether the module can recover its target without

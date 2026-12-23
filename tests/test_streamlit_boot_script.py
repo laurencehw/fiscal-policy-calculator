@@ -64,16 +64,16 @@ def test_route_checks_cover_every_navigable_page(streamlit_boot_script):
 
 
 def test_legacy_preset_url_is_the_acceptance_criterion_link(streamlit_boot_script):
-    """§9.7 names this exact URL, with the *live* display label."""
+    """§9.7 names this exact URL, with the display label of the time."""
     from urllib.parse import parse_qs
 
-    from fiscal_model.app_data import PRESET_POLICIES
+    from fiscal_model.preset_ids import preset_id_for_token
 
     params = parse_qs(streamlit_boot_script.LEGACY_PRESET_URL_QUERY.lstrip("?"))
     assert params["analysis"] == ["preset"]
     assert params["run"] == ["1"]
-    assert params["preset"][0] in PRESET_POLICIES, (
-        "The legacy smoke URL must carry a label that really exists, or the "
+    assert preset_id_for_token(params["preset"][0]) == "tcja-full-extension", (
+        "The legacy smoke URL must carry a label that still resolves, or the "
         "check stops exercising the shim's label -> id translation."
     )
 

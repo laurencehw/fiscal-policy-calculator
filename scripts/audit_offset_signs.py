@@ -449,7 +449,7 @@ def build_cases() -> list[Case]:
             "tcja.py",
             create_tcja_extension,
             None,
-            note="returns 0.0: CBO's $4.6T already embeds behaviour",
+            note="returns 0.0: the published amounts already embed behaviour",
         ),
         Case(
             "TariffPolicy",

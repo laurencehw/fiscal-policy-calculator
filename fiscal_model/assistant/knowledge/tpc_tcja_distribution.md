@@ -1,55 +1,55 @@
 ---
-source: https://www.taxpolicycenter.org/publications/distributional-analysis-conference-agreement-tax-cuts-and-jobs-act
-title: Tax Policy Center — Distributional analyses of TCJA
+source: https://www.taxpolicycenter.org/publications/distributional-analysis-conference-agreement-tax-cuts-and-jobs-act/full
+title: Tax Policy Center — Who gained from the 2017 tax law
 org: Tax Policy Center (Urban-Brookings)
-year: 2024
-keywords: [tpc, tax policy center, distribution, distributional, tcja, deciles, quintile, expanded cash income, after tax income, average tax change, share of total benefit, top 1 percent, bottom quintile, urban brookings]
+year: 2017
+keywords: [tpc, tax policy center, distribution, distributional, tcja, deciles, quintile, expanded cash income, after tax income, average tax change, share of total benefit, top 1 percent, bottom quintile, urban brookings, who pays, who benefits, 2017 tax law]
 ---
 
-# TPC distributional analysis of TCJA (and its extension)
+# Who gained from the 2017 tax law
 
-The Tax Policy Center (TPC) maintains the canonical microsimulation-based
-distributional tables for major federal tax proposals. For TCJA and its
-proposed extensions, TPC's headline tables show the change in
-**after-tax income** by **expanded cash income** (ECI) percentile,
-typically reported as **quintiles** plus a **top 1%** breakout.
+## Tax Policy Center, December 18, 2017
 
-## Headline pattern (consistent across TPC's TCJA tables)
+The center's report on the final bill ranks tax units by expanded cash income
+and covers the whole law, corporate provisions included.
 
-- **Bottom quintile**: very small absolute and percentage gain (often
-  well under 0.5% of after-tax income); negligible share of the total
-  benefit.
-- **Middle quintile**: a modest percentage-of-income gain (typically
-  about 1–2% of after-tax income at the height of TCJA's effect).
-- **Top 1%**: the largest percentage-of-income gain, typically in the
-  **2.5–3.5%** range, capturing a disproportionate share (often
-  **20–30%**) of the total dollar value.
+| Income group | After-tax income, 2018 | Share of the tax cut, 2018 | Average cut, 2018 | Share, 2025 |
+|---|---:|---:|---:|---:|
+| Lowest fifth | +0.4% | 1.0% | \$60 | 1.3% |
+| Second fifth | +1.2% | 5.2% | \$380 | 5.6% |
+| Middle fifth | +1.6% | 11.2% | \$930 | 11.4% |
+| Fourth fifth | +1.9% | 18.4% | \$1,810 | 17.4% |
+| Top fifth | +2.9% | 65.3% | \$7,640 | 65.8% |
+| Top 1 percent | +3.4% | 20.5% | \$51,140 | 25.3% |
 
-The exact numbers depend on:
+In 2027, after the individual provisions were due to expire under the 2017
+law, 82.8% of the remaining cut went to the top 1 percent.
 
-- **Year analyzed** (2018 is the first full-year, peak benefit; later
-  years are smaller because of inflation indexing and bracket creep).
-- **Whether SALT cap repeal is bundled in** — repeal sharply increases
-  the top decile's gain.
-- **ECI vs AGI** — TPC's ECI measure adds tax-exempt income, employer-
-  provided benefits, etc.; using AGI shifts the picture slightly.
+## Treasury, January 10, 2025: extending the individual and estate provisions
+
+Treasury's Office of Tax Analysis ranked families by cash income adjusted for
+family size, at 2025 incomes
+([Table 2](https://home.treasury.gov/system/files/131/The-Cost-and-Distribution-of-Extending-Expiring-Provisions-of-TCJA-01102025.pdf)).
+The top tenth of families would get 59.5% of the cut, about \$12,018 each, and
+the top 0.1 percent about \$314,000 each. The bottom half would get about 8%.
+This is the closest published match to the app's 2017-law proposals, because
+it leaves out the corporate provisions.
+
+## Why published tables differ
+
+- The year. Shares and averages change as incomes grow.
+- What is covered: the whole law, or only the parts that were due to expire.
+- How people are ranked: expanded cash income (Tax Policy Center), cash income
+  adjusted for family size (Treasury), household income before transfers and
+  taxes (CBO), or income classes in dollars (the Joint Committee on Taxation).
 
 ## How this maps to the app
 
-- The app's `DistributionalEngine` is calibrated against TPC and CBO
-  distributional tables for 6 benchmark policies; see
-  `get_validation_scorecard` for the error rates by quintile/decile.
-- For an exact TPC distributional table on a specific policy, the
-  assistant should `web_search` `taxpolicycenter.org` or `fetch_url`
-  the specific TPC publication URL.
+- The app's "Who pays" table for the rates-only extension is computed from a
+  household file. The tables for the two whole-law proposals split the total
+  with fixed shares, so use them for the pattern only.
+- For any other proposal, look up the center's own table with `web_search` on
+  `taxpolicycenter.org` or `fetch_url` on the publication.
 
-## Methodological notes worth flagging
-
-- TPC's microsimulation uses a stratified sample of IRS Statistics of
-  Income (SOI) records with imputations from CPS for non-filers — a
-  different base than the app's CPS-ASEC microsim pilot.
-- TPC scores **conventional** by default; their separate macro analyses
-  (with Penn Wharton or others) report dynamic effects.
-
-> Cite TPC when the question is about distributional shape, who-benefits,
-> or who-bears-the-cost. For revenue magnitude, prefer CBO/JCT.
+> Use the Tax Policy Center, Treasury or CBO for who gains and who pays. For
+> what a proposal costs, use CBO or the Joint Committee on Taxation.

@@ -92,7 +92,7 @@
   {
     "id": "tcja_analysis",
     "title": "The 2017 Tax Cuts and Jobs Act: Revenue and Distributional Effects",
-    "description": "Analyze the Tax Cuts and Jobs Act of 2017, the largest US tax overhaul in three decades. Estimate the 10-year revenue cost of TCJA extension, break down effects by provision, and examine the distributional implications for different income groups.",
+    "description": "Work out what extending the Tax Cuts and Jobs Act of 2017 was expected to cost before Congress extended it in July 2025. Find the 10-year total, see which parts of the law cost money and which raise it, value the cap on state and local tax deductions, and explain why published estimates differ.",
     "levels": [
       "undergraduate",
       "graduate",
@@ -100,7 +100,7 @@
     ],
     "minutes": 60,
     "baseline_mode": "pre_2025_archived",
-    "baseline_note": "Individual TCJA provisions were extended by the July 2025 reconciliation law (H.R. 1, P.L. 119-21). This problem set asks the question as it stood before that law: what extension was then estimated to cost. The official figures it quotes are the ones published before enactment. The checker scores the rate change you enter with the live model.",
+    "baseline_note": "Individual TCJA provisions were extended by the July 2025 reconciliation law (H.R. 1, P.L. 119-21). This problem set asks the question as it stood before that law: what extension was then estimated to cost. The outside figures it quotes were published before that law passed. The checker scores the rate change you enter with the live calculator.",
     "exercises": {
       "undergraduate": 3,
       "graduate": 1,

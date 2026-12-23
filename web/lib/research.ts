@@ -264,7 +264,7 @@ export function validationRows(snapshot: Snapshot): ValidationRowsPayload {
 
   if (!rawRows) {
     return {
-      note: "The newest snapshot predates row-level export, so rows is empty. Once exported, report the tiers separately (fitted rows agree with their targets by construction) and filter on each row's tier field locally.",
+      note: "The newest snapshot predates row-level export, so rows is empty. Once exported, report the tiers separately (fitted rows are set from published scores, so their gaps are not a test) and filter on each row's tier field locally.",
       tiers: {},
       rows: [],
       ...(sealedRows ? { sealed_rows: sealedRows } : {}),
@@ -276,7 +276,7 @@ export function validationRows(snapshot: Snapshot): ValidationRowsPayload {
     tiers[row.tier] = (tiers[row.tier] ?? 0) + 1;
   }
   return {
-    note: "Report the tiers separately. Fitted rows agree with their targets by construction, and sealed_rows, when present, are a separate tier that is never pooled with the others. This endpoint is static, so filter on each row's tier field locally.",
+    note: "Report the tiers separately. Fitted rows are set from published scores, so their gaps are not a test, and sealed_rows, when present, are a separate tier that is never pooled with the others. This endpoint is static, so filter on each row's tier field locally.",
     tiers,
     rows: rawRows,
     ...(sealedRows ? { sealed_rows: sealedRows } : {}),

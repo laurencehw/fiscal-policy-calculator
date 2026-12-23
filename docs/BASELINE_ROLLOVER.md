@@ -122,7 +122,7 @@ Of those, 40 are planning notes, 38 are Python tests and 13 are web tests. Most 
 
 | File | Lines | Literal text | Rollover action |
 |---|---|---|---|
-| `fiscal_model/assistant/knowledge/cbo_baseline_2026.md` | L3, L9, L11, L67 | `"CBO February 2026"`, `"cbo_feb_2026"`, plus outdated `"FY2025-2034"`, `$28.7T`, and pre-2025 TCJA sunset prose (L17-42) | Replace or supersede with a new snapshot for the new baseline, and update `year:` and `source:` frontmatter. |
+| `fiscal_model/assistant/knowledge/cbo_baseline_2026.md` | whole file | `"CBO February 2026"`, `"cbo_feb_2026"`, FY2026-2035 deficits, debt, revenues, outlays, interest and growth | Replace or supersede with a new snapshot for the new baseline, and update `year:` and `source:` frontmatter. `tests/test_knowledge_figures.py` compares its headline figures with the live baseline and fails when they differ. |
 | `fiscal_model/assistant/tools.py` | L189 | Tool schema docstring example `'cbo_feb_2026'` | Update example string if desired. Runtime tool reads live baseline. |
 
 ### Docs
@@ -244,7 +244,7 @@ Each line names one place that is not keyed by vintage today (blocking side-by-s
 - `scripts/sealed_battery.py` (L38-48), `scripts/site_snapshots.py` (`SEALED_ROW_KEYS`, L193-205), and `web/components/audit/SealedChecks.tsx`: omit `scoring_vintage` from `site_data/validation/sealed.json`, snapshots, and the `/audit` table even though `fiscal_model/validation/sealed.py` (L60) pins `SEALED_VINTAGE = "cbo_feb_2026"`.
 - `fiscal_model/validation/benchmark_sources.py` (`BenchmarkSource`, L123-139) and `web/lib/identity.ts` (`estimateIdentity`): published estimates record and display their `window`, but have no baseline-vintage field and render `baseline: ""`.
 - `classroom/engine.py` (`AssignmentLoader._parse`, L209-266), `classroom/web.py`, and `web/components/Classroom.tsx` (L300-353): classroom assignments have no baseline-vintage field in YAML or JSON and print no baseline on the page or submission sheet, even when prompts and hints quote worked baseline figures.
-- `fiscal_model/assistant/knowledge/cbo_baseline_2026.md` (L17-42): still quotes FY2025-2034 figures (`$28.7T` cumulative deficit and pre-2025 TCJA expiration) under a February 2026 title, with no automated test catching baseline drift in knowledge files.
+- `fiscal_model/assistant/knowledge/`: only `cbo_baseline_2026.md` and `tcja_overview.md` have a test that compares their figures with the live baseline and scores (`tests/test_knowledge_figures.py`). The other notes have none.
 
 ## To check by hand
 

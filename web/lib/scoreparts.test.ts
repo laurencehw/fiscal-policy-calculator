@@ -63,6 +63,20 @@ test("when the page figure is the scorecard figure, the short sentence stands", 
   assert.equal(checkedSentence(none, -95, "FY2026-2035"), "No published score for this exact policy is on file.");
 });
 
+test("a tuned row's gap sentence does not put parentheses inside parentheses", () => {
+  const cred = {
+    own_row_official_billions: 5100,
+    own_row_model_billions: 5049,
+    own_row_abs_pct_error: 1,
+    own_row_tier: "fitted",
+    own_row_tier_label: "Fitted",
+  } as Credibility;
+  assert.equal(
+    checkedSentence(cred, 5049, "FY2026-2035"),
+    "Published score +$5,100.0B; this estimate is 1.0% away (tuned to match, not a test).",
+  );
+});
+
 test("checkedExtraNote keeps only the non-redundant qualifier after the em-dash", () => {
   const cred = {
     own_row_official_billions: -2171.1,
@@ -177,11 +191,11 @@ test("checkStage formats each benchmark tier and never exposes raw internal tier
     tierKey: "fitted",
     badge: "Tuned (not a test)",
     singular: "Tuned to match (not a test)",
-    line: "Agrees with its target by construction.",
+    line: "Its number is set from a published score.",
     benchHref: "/audit#bench-expand_niit",
   });
   assert.ok(calibrated.line);
-  assert.match(calibrated.line, /by construction/);
+  assert.match(calibrated.line, /set from a published score/);
   assert.doesNotMatch(calibrated.line, /%/);
 
   const noRow = checkStage({
@@ -345,11 +359,11 @@ test("real exported presets produce the expected check and published stages", ()
   assert.ok(niitFile);
   const niitCheck = checkStage(niitFile.conventional.credibility);
   assert.equal(niitCheck.badge, "Tuned (not a test)");
-  assert.match(niitCheck.line ?? "", /by construction/);
+  assert.match(niitCheck.line ?? "", /set from a published score/);
   assert.doesNotMatch(niitCheck.line ?? "", /%/);
 
   // The Social Security cap designs were tuned until December 2026. Each now
-  // has a real gap from CBO, so none may say it agrees by construction.
+  // has a real gap from CBO, so none may say its number is set from a published score.
   for (const id of ["ss-cap-eliminate", "ss-cap-90pct", "ss-donut-250k"]) {
     const file = preset(id);
     assert.ok(file, id);

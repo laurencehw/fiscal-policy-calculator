@@ -59,6 +59,21 @@ from .target_revisions import (
 #: tier — the split the readiness gate and the API summary both key on.
 GENERIC_CATEGORY = "Generic"
 
+#: What each row missed by, in percent, on the day its module began to repeat a
+#: published amount and the row stopped being a test: 23 December 2026, see
+#: ``planning/lanes/REVIEW_tcja_extension_scope.md`` section 3.3. The reports
+#: print the real-policy tier a second time with these rows put back at these
+#: errors, so a reader can see how much of a change is rows leaving the tier.
+ERROR_WHEN_LAST_TESTED: dict[str, float] = {
+    "tcja_rates_only": 44.285,
+    "pl119_21_rate_extension": 25.507,
+    "pl119_21_standard_deduction": 24.271,
+    "pl119_21_personal_exemption_termination": 45.271,
+    "pl119_21_child_tax_credit": 5.685,
+    "pl119_21_qbi_199a": 52.591,
+    "pl119_21_estate_gift_exemption": 7.819,
+}
+
 # Order matters — specialized runners first (they produce calibrated results
 # for the published presets), generic last (raw-parameter auto-population for
 # remaining KNOWN_SCORES targets, where larger drift is expected).
@@ -89,8 +104,9 @@ DEFAULT_RUNNERS: dict[str, Callable[..., list[ValidationResult]]] = {
     # Phase D, plan section 4.3: the first sourced line-item block in the
     # calibrated tier - individual rows of JCT's JCX-35-25 estimate of
     # P.L. 119-21, scored on the January 2025 baseline CBO measured the law
-    # against. Every entry is calibrated_to_target=False: the TCJA module's
-    # calibration factor is fitted to CBO's $4.6T aggregate, not to any row.
+    # against. The AMT and SALT rows are priced by their own modules and stay
+    # tests; the other six repeat CBO's 2024 amounts for a plain extension
+    # (``carried_from_published``), so they are not.
     "PL119_21": validate_all_pl119_21,
     "Generic": validate_all,
 }
@@ -146,6 +162,11 @@ class ScorecardEntry:
     #: fitted, which reads 37 entries at 15.5% where the honest answer is 27 at
     #: 5.6%. A reading that wrong is worse than none.
     declared_calibrated_to_target: bool = True
+    #: True when the module repeats an amount an agency published instead of
+    #: calculating one. Such a row counts as fitted whatever has happened to its
+    #: target, because the amount came from a document and a close match says
+    #: nothing about the calculator.
+    carried_from_published: bool = False
     #: Table/row reference for a transcribed benchmark, e.g.
     #: ``"Option 62, alternative 1 (report p. 73; PDF p. 79)"``.
     benchmark_table: str | None = None
@@ -224,6 +245,12 @@ class ScorecardEntry:
         # ``calibrated_to_target``; a different consequence for the tier means,
         # which is why the flag is separate.
         retired_revision = retired_target_for(r.policy_id)
+        # The rule above assumes a constant fitted to the old target. A module
+        # that repeats published amounts has no such constant: it agrees with
+        # the new document because it copies one, so a revision does not turn
+        # the row into a test.
+        carried = bool(params.get("carried_from_published", False))
+        declared = bool(params.get("calibrated_to_target", True))
         return cls(
             category=category,
             policy_id=r.policy_id,
@@ -253,13 +280,11 @@ class ScorecardEntry:
                 ),
             ),
             calibrated_to_target=(
-                bool(params.get("calibrated_to_target", True))
-                and not superseded
+                (carried or (declared and not superseded))
                 and retired_revision is None
             ),
-            declared_calibrated_to_target=bool(
-                params.get("calibrated_to_target", True)
-            ),
+            declared_calibrated_to_target=declared,
+            carried_from_published=carried,
             target_revision_id=(
                 live_revision.revision_id if live_revision is not None else None
             ),
@@ -440,8 +465,9 @@ def tier_of(entry: ScorecardEntry) -> str:
 
     The same partition ``scripts/cold_holdout.build_report`` prints: the
     Generic runner's rows are out-of-sample predictions; a specialized row is
-    fitted when its module carries a constant fitted to the target, retired
-    when the target was withdrawn, and a reconstruction otherwise.
+    fitted when its module carries a constant fitted to the target or repeats a
+    published amount, retired when the target was withdrawn, and a
+    reconstruction otherwise.
     """
     if entry.category == GENERIC_CATEGORY:
         return TIER_OUT_OF_SAMPLE
@@ -578,6 +604,7 @@ def reset_scorecard_cache() -> None:
 
 __all__ = [
     "DEFAULT_RUNNERS",
+    "ERROR_WHEN_LAST_TESTED",
     "GENERIC_CATEGORY",
     "ScorecardEntry",
     "ScorecardSummary",

@@ -66,6 +66,15 @@ test("the tuned line and history name the stress test without technical words", 
   if (note) assert.match(note, /official scorekeepers/);
 });
 
+test("the tuned line counts the rows that use published amounts, and says nothing when an export has no count", () => {
+  const ev = evidence();
+  const without = { ...ev, calibrated: { ...ev.calibrated, carried_from_published: undefined } };
+  assert.doesNotMatch(tunedLine(without), /2017 tax law/);
+  const withCount = { ...ev, calibrated: { ...ev.calibrated, carried_from_published: 9 } };
+  assert.match(tunedLine(withCount), /9 of them use the amounts CBO and JCT published for extending the 2017 tax law\./);
+  assert.match(tunedLine(withCount), /is not a test/);
+});
+
 test("gap kinds are counted by row, never by cause code, with withdrawn targets apart", () => {
   const sample: MissExplanations = {
     schema_version: 1,

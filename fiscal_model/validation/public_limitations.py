@@ -82,6 +82,12 @@ _CREDITS = (
     "survey. That survey carries no self-employment earnings and groups some "
     "young adults with their parents, so the eligible population is approximate."
 )
+_PUBLISHED_TCJA_AMOUNTS = (
+    "The calculator repeats what CBO and the Joint Committee on Taxation "
+    "published in May 2024 for each part of the law, so a match with their "
+    "figures is not a test. For 2035, the year after their figures end, it "
+    "keeps the growth rate of 2031 to 2034."
+)
 _ESTATE = (
     "The estate base is a size distribution fitted to IRS estate-tax returns. "
     "Beyond a single response, the calculator leaves out changes in giving, "
@@ -154,20 +160,20 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "This preset answers a question about pre-2025 law. Against current law "
         "(CBO's February 2026 baseline, which includes P.L. 119-21) its effect "
         "is zero.",
-        "The total is calibrated to CBO's $4.6 trillion. The split across "
-        "provisions is the calculator's own and is not checked against a "
-        "published breakdown.",
+        _PUBLISHED_TCJA_AMOUNTS,
+        "Business provisions and interest on the added debt are left out. CBO's "
+        "$4.6 trillion for the law counts both.",
     ),
     "tcja-extension-no-salt-cap": (
-        "No agency has scored a TCJA extension with the SALT cap removed as one "
-        "package. The reference figure is the calculator's own decomposition "
-        "of the full-extension score, not a published estimate.",
+        _PUBLISHED_TCJA_AMOUNTS,
+        "The cost of dropping the SALT cap is the calculator's own estimate. "
+        "CBO prints one net figure for all the law's changes to itemized "
+        "deductions, so there is no published cost for the cap alone.",
     ),
     "tcja-rates-only": (
-        "The calculator sits well above the published figure, which is CRS's "
-        "transcription of CBO's estimate for the rate provisions. JCT's figure "
-        "for the P.L. 119-21 version prices a slightly different rate structure.",
-        _ETI,
+        _PUBLISHED_TCJA_AMOUNTS,
+        "The parts of the law affect each other, so what the rate cuts cost "
+        "depends on whether they are counted before or after the other parts.",
     ),
     # --- Corporate / international ---------------------------------------
     "corporate-28pct": (

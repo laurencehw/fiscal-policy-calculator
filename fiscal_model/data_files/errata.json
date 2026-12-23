@@ -2,6 +2,32 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-011",
+      "date_logged": "2026-12-23",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/build",
+        "/audit",
+        "/ask",
+        "/classroom"
+      ],
+      "affected_presets": [
+        "tcja-extension-no-salt-cap",
+        "tcja-full-extension",
+        "tcja-rates-only"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Extending the 2017 tax law's individual provisions was scored at +$4,581.9B because I had tuned it to CBO's $4.6 trillion. That total also counts $605B of interest on the added debt, which no other score here includes, and $550B of business provisions, which the proposal does not extend. The cost of each part was a number I had typed in without a source. The three proposals now use the amounts that CBO and the Joint Committee on Taxation published for each part. Over FY2026-2035, the full extension goes from +$4,581.9B to +$3,893.4B, the version without the SALT cap from +$6,494.5B to +$5,049.0B, and the rate cuts alone from +$3,114.7B to +$2,453.6B. The full extension is now compared with CBO's $3,423.0B for the same provisions. Because the calculator repeats published amounts here, nine comparison rows no longer count as tests, and seven of them did until now. Ask's notes and the classroom assignment used the old figures. Some of the notes also said these provisions were due to expire, although the July 2025 law had made them permanent. The note under two \"Who pays\" tables credited a CBO table that does not exist.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_tcja_extension_scope.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_tcja_extension_scope.md",
+        "quote": "| Extend everything | +$4,581.9B | **+$3,893.4B** |"
+      }
+    },
+    {
       "id": "ERR-2026-010",
       "date_logged": "2026-12-23",
       "severity": "substantive",

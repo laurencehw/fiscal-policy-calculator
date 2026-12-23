@@ -1456,10 +1456,9 @@ def create_pl119_21_amt(
     (JCX-35-25, +$1,362.810B over FY2025-2034) is not the same quantity as a
     naive TCJA extension.
 
-    **Not a benchmark, and deliberately not wired into one.** The repository's
-    ``pl119_21_amt_exemption`` row is scored by ``tcja.py``; this factory exists
-    so the mechanism can be *measured* against a published figure rather than
-    only asserted. See ``planning/lanes/W4_amt_phaseouts.md`` §4.
+    Scores the ``pl119_21_amt_exemption`` validation row since 2026-12-23. See
+    ``planning/lanes/W4_amt_phaseouts.md`` §4 for the mechanism and
+    ``planning/lanes/REVIEW_tcja_extension_scope.md`` for the row.
     """
     return AMTPolicy(
         name="P.L. 119-21 AMT Provision",

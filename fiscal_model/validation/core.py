@@ -366,6 +366,11 @@ _CORPORATE_COVID_DENOMINATOR = [
     "projection, not realized receipts.",
 ]
 
+_REPEATS_PUBLISHED_TCJA_AMOUNTS = (
+    "This is not a test. The calculator repeats the amounts CBO and JCT published in May 2024 "
+    "for each part of the 2017 law."
+)
+
 _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
     # ---- Lane R3: the 2018, 2020 and 2022 Options volumes ----------------
     "cbo2019_opt24_corporate_rate_1pp": [
@@ -508,17 +513,17 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "carried as the anchor. Until 2026-09-05 the target was this model's "
         "own +$1,920B.",
     ],
-    "tcja_full_extension": [
-        "Aggregate calibration is strong, but the extension decomposition is not backed by CPS ASEC return-level microsimulation.",
-    ],
-    "tcja_extension_full": [
-        "Aggregate calibration is strong, but the extension decomposition is not backed by CPS ASEC return-level microsimulation.",
-    ],
+    "tcja_full_extension": [_REPEATS_PUBLISHED_TCJA_AMOUNTS],
+    "tcja_extension_full": [_REPEATS_PUBLISHED_TCJA_AMOUNTS],
     "tcja_no_salt_cap": [
-        "This scenario is illustrative rather than matched to a single official score.",
+        _REPEATS_PUBLISHED_TCJA_AMOUNTS,
+        "The cost of dropping the SALT cap is the calculator's own estimate, because CBO prints "
+        "one net figure for all the law's changes to itemized deductions.",
     ],
     "tcja_rates_only": [
-        "This scenario is illustrative rather than matched to a single official score.",
+        _REPEATS_PUBLISHED_TCJA_AMOUNTS,
+        "The cost of one part of the law depends on the order the parts are counted in, because "
+        "they interact.",
     ],
     "pwbm_39_with_stepup": [
         "Capital-gains timing responses are highly sensitive to step-up basis and lock-in assumptions.",

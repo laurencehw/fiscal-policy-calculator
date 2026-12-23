@@ -55,7 +55,9 @@ def _build_command(entrypoint: Path, port: int) -> list[str]:
 
 
 #: The exact legacy share link in the acceptance criteria (plan §9.7): the
-#: pre-redesign URL shape, carrying the live emoji display label.
+#: pre-redesign URL shape, carrying the emoji display label of the time. The
+#: preset has been renamed since, so this also checks that an old label still
+#: opens it.
 LEGACY_PRESET_URL_QUERY = (
     "?analysis=preset"
     "&preset=%F0%9F%8F%9B%EF%B8%8F+TCJA+Full+Extension+%28CBO%3A+%244.6T%29"

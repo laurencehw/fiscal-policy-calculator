@@ -366,19 +366,22 @@ KNOWN_SCORES: dict[str, CBOScore] = {
     "tcja_extension_full": CBOScore(
         policy_id="tcja_extension_full",
         name="TCJA Full Extension (2025+)",
-        description="Extend all individual TCJA provisions beyond 2025 sunset.",
-        ten_year_cost=4600.0,  # ~$4.6 trillion (CBO May 2024)
+        description="Extend the individual and estate TCJA provisions beyond the 2025 sunset.",
+        # Two rows of CBO's Table 2, each the added primary deficit:
+        # individual provisions 3,256 and estate and gift exemptions 167.
+        ten_year_cost=3423.0,
         source=ScoreSource.CBO,
         source_date="2024-05",
         # CBO, "Budgetary Outcomes Under Alternative Assumptions About Spending
-        # and Revenues" (8 May 2024). Was 59710, which is the February 2024
-        # Budget and Economic Outlook -- the baseline the CBO options battery
-        # is scored against, not the source of this $4.6T figure.
+        # and Revenues" (8 May 2024), publication 60114, Table 2, report p. 5.
         source_url="https://www.cbo.gov/publication/60271",
         policy_type="income_tax",
         baseline_year=2024,
         budget_window="FY2025-2034",
-        notes="Cost varies significantly depending on baseline assumptions.",
+        notes=(
+            "The $4.6 trillion usually quoted for this law also counts $605B of interest and "
+            "$550B of business provisions."
+        ),
         specialized_runner="TCJA",
     ),
 

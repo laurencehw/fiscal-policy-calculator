@@ -47,9 +47,9 @@ from fiscal_model.preset_ids import (
 #: that prints an official figure without a row, or a badge for a preset with no
 #: official figure, are both failures.
 PRESET_ID_TO_SCORECARD_ID: dict[str, str] = {
-    "tcja-full-extension": "tcja_full_extension",  # fitted, 0.4%
-    "tcja-extension-no-salt-cap": "tcja_no_salt_cap",  # fitted, 13.9%
-    "tcja-rates-only": "tcja_rates_only",  # fitted, 2.2%
+    "tcja-full-extension": "tcja_full_extension",  # repeats published amounts
+    "tcja-extension-no-salt-cap": "tcja_no_salt_cap",  # repeats published amounts
+    "tcja-rates-only": "tcja_rates_only",  # repeats published amounts
     "corporate-28pct": "biden_corporate_28",  # reconstruction, 29.1% (derived)
     "corporate-15pct": "trump_corporate_15",  # reconstruction, 121.6% (range)
     "ctc-expansion-2021": "biden_ctc_2021",  # fitted, 0.0%
@@ -179,6 +179,19 @@ LEGACY_CALIBRATED_PRESET_IDS: frozenset[str] = frozenset(
 #: ``results_summary.salt_current_law_caption`` carries the sentence and this
 #: entry carries the measurement. Asserted to persist, like ``runner_shape``.
 HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
+    "tcja-full-extension": (
+        "runner_shape",
+        "app 3,893.4 vs row 3,416.0 (14.0%), measured 2026-12-23 when lane "
+        "REVIEW-TCJA-scope put CBO's yearly amounts in the module: the row "
+        "scores CBO's own FY2025-2034 window, where the first year costs almost "
+        "nothing because the provisions last through 2025. The app scores "
+        "FY2026-2035, which drops that year and adds a full one.",
+    ),
+    "tcja-rates-only": (
+        "runner_shape",
+        "app 2,453.6 vs row 2,154.7 (13.9%), measured 2026-12-23: the same "
+        "window difference as tcja-full-extension.",
+    ),
     "ss-chained-cpi-cola": (
         "runner_shape",
         "the app starts the reform in December 2027 as OCACT does; the row starts "
@@ -411,6 +424,7 @@ def _scorecard_index() -> dict[str, dict]:
             "provenance": e.provenance,
             "calibrated_to_target": e.calibrated_to_target,
             "declared_calibrated_to_target": e.declared_calibrated_to_target,
+            "carried_from_published": e.carried_from_published,
             "range_low": e.published_range_low_billions,
             "range_high": e.published_range_high_billions,
             "within_range": e.within_published_range,
@@ -517,7 +531,12 @@ def _caption(entry: dict, tier: str) -> str:
     """One short, tier-correct sentence. Never a "validated within X%" claim."""
     source = _source(entry)
     official = _money(entry["official"])
-    if tier == TIER_FITTED:
+    if entry.get("carried_from_published"):
+        head = (
+            f"Repeats published amounts for the 2017 tax law, so matching {official} "
+            f"({source}) is not a test of the calculator."
+        )
+    elif tier == TIER_FITTED:
         head = (
             f"Calibrated to reproduce {official} ({source}) — agreement is by "
             "construction, not an independent test."

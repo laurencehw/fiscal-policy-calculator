@@ -57,6 +57,7 @@ from fiscal_model.validation.policy_classes import (  # noqa: E402, F401
 )
 from fiscal_model.validation.preregistered import live_cases  # noqa: E402
 from fiscal_model.validation.scorecard import (  # noqa: E402
+    ERROR_WHEN_LAST_TESTED,
     GENERIC_CATEGORY,
     compute_scorecard,
 )
@@ -110,6 +111,7 @@ def build_report() -> dict:
             "benchmark_date": e.benchmark_date,
             "provenance": getattr(e, "provenance", "unclassified"),
             "calibrated_to_target": getattr(e, "calibrated_to_target", True),
+            "carried_from_published": getattr(e, "carried_from_published", False),
             "target_retired": getattr(e, "target_retired", False),
             "known_limitations": list(e.known_limitations),
         }
@@ -147,6 +149,18 @@ def build_report() -> dict:
         for e in specialized
         if not getattr(e, "calibrated_to_target", True)
         and not getattr(e, "target_retired", False)
+    ]
+
+    # Rows that left the reconstruction tier because their module began to
+    # repeat a published amount, at the error each had when it was last a test.
+    last_tested = [
+        SimpleNamespace(
+            policy_id=e.policy_id,
+            abs_percent_difference=ERROR_WHEN_LAST_TESTED[e.policy_id],
+            provenance=getattr(e, "provenance", "unclassified"),
+        )
+        for e in cal
+        if e.policy_id in ERROR_WHEN_LAST_TESTED
     ]
 
     def _agg(entries) -> dict:
@@ -310,6 +324,12 @@ def build_report() -> dict:
         "uncalibrated_reconstruction_retired_held_in_place": {
             "summary": _agg(recon + retired),
         },
+        # The same courtesy for rows that stopped being tests because their
+        # module now repeats a published amount.
+        "uncalibrated_reconstruction_carried_put_back": {
+            "summary": _agg(recon + last_tested),
+            "policy_ids": sorted(e.policy_id for e in last_tested),
+        },
     }
 
 
@@ -447,9 +467,15 @@ def _print_human(report: dict) -> None:
         f"within 25%: {c['within_25pct']}/{c['n']}"
     )
     print(
-        "  These are tuned to reproduce their targets; they demonstrate the\n"
-        "  model's structure, not independent predictive accuracy."
+        "  These are tuned to reproduce their targets, or repeat an amount an\n"
+        "  agency published; they are not evidence of predictive accuracy."
     )
+    repeated = sum(1 for e in cal["entries"] if e.get("carried_from_published"))
+    if repeated:
+        print(
+            f"  {repeated} of them repeat published amounts for the 2017 tax law's"
+            " provisions."
+        )
     model_est = c.get("model_estimate_targets", 0)
     if model_est:
         print(
@@ -483,6 +509,14 @@ def _print_human(report: dict) -> None:
             print(
                 f"  {r_model_est} of the {r['n']} targets are model estimates rather"
                 " than published\n  scores (provenance = model_estimate)."
+            )
+        put_back = report.get("uncalibrated_reconstruction_carried_put_back")
+        if put_back and put_back["policy_ids"]:
+            p = put_back["summary"]
+            print(
+                f"  {len(put_back['policy_ids'])} rows left this tier when their"
+                " module began to repeat published\n  amounts. With them put back at"
+                f" the error each had then: {p['n']} @ {p['mean_abs_error']}%."
             )
 
     retired = report.get("retired_targets")

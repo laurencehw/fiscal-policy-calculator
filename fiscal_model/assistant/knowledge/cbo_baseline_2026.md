@@ -1,69 +1,65 @@
 ---
-source: https://www.cbo.gov/publication/61116
-title: The Budget and Economic Outlook 2025 to 2035 (CBO February 2026 update)
+source: https://www.cbo.gov/publication/61882
+title: The Budget and Economic Outlook 2026 to 2036 (CBO, February 2026)
 org: CBO
 year: 2026
-keywords: [cbo, baseline, projections, deficit, debt, revenues, outlays, gdp, primary deficit, current law, fy2025, fy2034, ten year, 10 year, debt to gdp]
+keywords: [cbo, baseline, projections, deficit, debt, revenues, outlays, gdp, primary deficit, net interest, current law, fy2026, fy2035, fy2036, ten year, 10 year, debt to gdp, february 2026]
 ---
 
-# CBO February 2026 baseline — highlights as loaded by this app
+# CBO February 2026 baseline, as this app uses it
 
-This is a hand-curated summary of the CBO February 2026 baseline as it
-appears in the app's `BaselineProjection`. **Numbers below are the
-ones the scoring engine actually uses** — when the assistant cites the
-baseline it should call `get_cbo_baseline` rather than relying on this
-file for the exact figures, but the narrative shape here matches.
+## Ten-year picture
 
-## Headline ten-year picture (FY2025–2034 window)
+The app reads CBO's own February 2026 tables and shows **FY2026-2035**:
 
-- **Cumulative deficits**: roughly **\$28.7 trillion** under current law.
-- **Annual deficits** rise from about **\$2.5 trillion** in FY2025 to
-  about **\$3.4 trillion** by FY2034.
-- **Debt held by the public** climbs from roughly **98% of GDP** in 2025
-  to roughly **103% of GDP** by 2034 — and continues rising in the
-  long-term outlook.
-- **Revenues**: average about **15.4% of GDP** over the window.
-- **Outlays**: average about **22.6% of GDP**.
-- **Annual deficit-to-GDP** runs around **7%** throughout, well above
-  the post-WWII average of about 3%.
+- **Deficits** add up to **\$23.1 trillion**, about 6% of GDP. They go from
+  \$1.9 trillion in FY2026 to \$2.8 trillion in FY2035.
+- **Debt held by the public** rises from **101% of GDP** at the end of
+  FY2026 to **118%** at the end of FY2035.
+- **Revenues** average 17.6% of GDP and **outlays** 23.7%.
+- **Net interest** grows from \$1.0 trillion to \$2.0 trillion a year.
 
-## Economic assumptions (10-year average)
+CBO's own headline covers the next window, FY2027-2036: deficits of \$24.4
+trillion, and debt of 120% of GDP in 2036. Both sets come from one table.
 
-- Real GDP growth: about **1.8%** per year.
-- Inflation (CPI): converging to about **2.0%**.
-- Unemployment: holding near **4.4–4.5%**.
-- 10-year Treasury rate: about **4.0%**.
+## Economic assumptions
 
-## Drivers of rising deficits
+Averages over 2026-2035:
 
-The current-law baseline assumes the **TCJA individual provisions expire
-at end of 2025**. CBO's "alternative" scenarios in which TCJA is
-extended raise cumulative deficits by roughly **\$4.6 trillion** before
-interest (closer to \$5.5T with interest service).
+- Real GDP growth: 1.8% a year.
+- Inflation (the price index for consumer spending): 2.2% a year.
+- Unemployment: 4.4%.
+- Ten-year Treasury rate: 4.3%, rising from 4.1% to 4.4%.
 
-Three structural drivers push debt higher:
-1. **Mandatory spending** (Social Security, Medicare, Medicaid) grows
-   faster than GDP because of population aging and per-capita health
-   cost growth.
-2. **Net interest** rises mechanically with higher rates and higher
-   debt.
-3. **Revenues** fail to keep pace, especially if TCJA individual
-   provisions are extended.
+## What the baseline assumes
 
-## How the app uses this baseline
+It follows the laws in place in early 2026. The July 2025 law (Public Law
+119-21) made the individual provisions of the 2017 tax law permanent, so
+they continue in this baseline and extending them adds nothing to it. The
+temporary deductions for tips, overtime, people over 65 and car loan
+interest end after 2028.
 
-- The scoring engine adds (or subtracts) a policy's `final_deficit_effect`
-  to the baseline `deficits` array to produce the post-policy debt path.
-- Validation: the app's TCJA Full Extension preset scores at **\$4,582
-  billion**, against CBO's **\$4,600 billion** — error **0.4%**.
+Compared with its January 2025 projections, CBO attributed \$4.7 trillion of
+larger deficits to the July 2025 law, with its economic and interest
+effects, and \$3.0 trillion of smaller deficits to higher tariffs
+(<https://www.cbo.gov/publication/62105>).
 
-> **Authoritative figures**: For an exact debt-to-GDP path year by year,
-> the assistant should call `get_cbo_baseline` — that tool returns the
-> arrays the scoring engine actually uses. The percentages above are
-> averages and end-of-window snapshots rounded for prose use.
+## What has changed since February 2026
 
-> **Staleness**: CBO publishes major baseline updates twice a year
-> (typically January and August). The app's baseline is tagged
-> `cbo_feb_2026`. For the very latest CBO projection, the assistant
-> should use `web_search` against `cbo.gov` or `fetch_url` for the
-> current Budget and Economic Outlook publication.
+The baseline assumed that the tariffs of November 2025 would stay. The
+Supreme Court struck down many of them on February 20, 2026. In August CBO
+put the effect of tariff changes since its projections at about \$0.9
+trillion of larger deficits over FY2027-2036
+(<https://www.cbo.gov/publication/62704>). The app's baseline does not
+include that.
+
+## Why deficits grow
+
+1. Social Security and Medicare grow faster than the economy as the
+   population ages and health costs rise.
+2. Net interest rises with debt and with interest rates.
+3. Revenues stay close to 17.6% of GDP while outlays rise.
+
+> For the exact path by year, call `get_cbo_baseline`, which returns the
+> figures the scoring engine uses. For a newer projection, use `web_search`
+> on `cbo.gov`.

@@ -200,7 +200,7 @@ test("validationSummary drops rows and validationRows counts tiers and handles o
   assert.deepEqual(rowResult.tiers, { out_of_sample: 2, fitted: 1, reconstruction: 1 });
   assert.deepEqual(rowResult.sealed_rows, sealed.rows);
   assert.match(rowResult.note, /separately/i);
-  assert.match(rowResult.note, /by construction/i);
+  assert.match(rowResult.note, /set from published scores/i);
   assert.match(rowResult.note, /tier/i);
 
   const old = makeSnapshot({ out_of_sample: { n: 44 } });

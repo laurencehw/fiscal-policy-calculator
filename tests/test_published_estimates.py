@@ -32,7 +32,8 @@ from fiscal_model.published_estimates import (
     published_estimates_payload,
 )
 
-#: Files whose figures were in the repository before the ledger existed.
+#: Files that hold figures the repository had before the ledger existed. Only
+#: these reach the site.
 CARRIED_OVER_PRESET_FILES = {
     "corporate-15pct",
     "corporate-28pct",
@@ -42,11 +43,20 @@ CARRIED_OVER_PRESET_FILES = {
     "tcja-full-extension",
 }
 
-#: Files whose figures are new to the repository and wait for the owner to read
-#: the source. Nothing in them reaches the site.
+#: Files whose figures are all new to the repository and wait for the owner to
+#: read the source. Nothing in them reaches the site.
 PENDING_PRESET_FILES = {
     "ss-cap-90pct",
     "ss-cap-eliminate",
+    "tcja-extension-no-salt-cap",
+}
+
+#: New figures added to a file that already had carried-over ones. They wait for
+#: the owner too, and the site leaves them out one by one.
+PENDING_RECORDS_IN_CARRIED_OVER_FILES = {
+    "tcja-full-extension__cbo_2024_05_individual_estate",
+    "tcja-full-extension__crfb_2024_08",
+    "tcja-full-extension__treasury_2025_01",
 }
 
 EXPECTED_PRESET_FILES = CARRIED_OVER_PRESET_FILES | PENDING_PRESET_FILES
@@ -120,7 +130,7 @@ def _valid_record(
 # ---------------------------------------------------------------------------
 
 
-def test_committed_ledger_has_no_problems_and_every_file_has_one_status() -> None:
+def test_committed_ledger_has_no_problems_and_every_new_figure_is_pending() -> None:
     assert ledger_problems() == []
     assert carried_over_problems() == []
 
@@ -133,7 +143,10 @@ def test_committed_ledger_has_no_problems_and_every_file_has_one_status() -> Non
         assert records, f"expected records for {preset_id}"
         for record in records:
             provenance = record["provenance"]
-            if preset_id in PENDING_PRESET_FILES:
+            if (
+                preset_id in PENDING_PRESET_FILES
+                or record["estimate_id"] in PENDING_RECORDS_IN_CARRIED_OVER_FILES
+            ):
                 assert provenance["verification_status"] == "pending_check"
                 assert provenance["carried_from"] is None
                 assert provenance["url"]
@@ -148,8 +161,19 @@ def test_a_pending_scorecard_target_is_the_target_the_scorecard_uses() -> None:
     """A figure marked as the scorecard's target must be the live target."""
     from fiscal_model.validation.target_revisions import live_target_for
 
-    policy_ids = {"ss-cap-90pct": "ss_cap_90_pct", "ss-cap-eliminate": "ss_eliminate_cap"}
-    assert set(policy_ids) == PENDING_PRESET_FILES
+    policy_ids = {
+        "ss-cap-90pct": "ss_cap_90_pct",
+        "ss-cap-eliminate": "ss_eliminate_cap",
+        "tcja-extension-no-salt-cap": "tcja_no_salt_cap",
+        "tcja-full-extension": "tcja_full_extension",
+    }
+    assert set(policy_ids) == {
+        preset_id
+        for preset_id, records in load_ledger().items()
+        for record in records
+        if record["is_scorecard_target"]
+        and record["provenance"]["verification_status"] == "pending_check"
+    }
     for preset_id, policy_id in policy_ids.items():
         (target,) = [r for r in load_ledger()[preset_id] if r["is_scorecard_target"]]
         live = live_target_for(policy_id)
@@ -537,6 +561,12 @@ def test_payload_filters_statuses_sorts_and_matches_manifest_convention() -> Non
 def test_committed_payload_contains_unrounded_treasury_fy2025_2034_and_sorts() -> None:
     payload = published_estimates_payload()
     assert set(payload["presets"]) == CARRIED_OVER_PRESET_FILES
+    exported = {
+        record["estimate_id"]
+        for preset in payload["presets"].values()
+        for record in preset["estimates"]
+    }
+    assert exported.isdisjoint(PENDING_RECORDS_IN_CARRIED_OVER_FILES)
 
     csv_rows = _read_commented_csv(CORPORATE_CSV)
     treasury_csv = next(

@@ -585,15 +585,15 @@ def test_a_bill_reading_never_gets_a_band():
 def test_credibility_for_a_fitted_preset_prints_the_row_beside_the_absent_band():
     """TCJA: the most-quoted number in the app, and the tier it sits in.
 
-    The row reproduces its target by construction and the band does not exist,
-    and the object has to carry both facts without letting either stand in for
-    the other.
+    The row repeats published amounts, so it tests nothing, and the band does
+    not exist. The object has to carry both facts without letting either stand
+    in for the other.
     """
     from fiscal_model.tcja import create_tcja_extension
 
-    name = "🏛️ TCJA Full Extension (CBO: $4.6T)"
+    name = "🏛️ TCJA Full Extension (CBO: $3.42T)"
     credibility = get_credibility_for_result(
-        point_estimate=4581.9,
+        point_estimate=3893.4,
         policy_name=name,
         policy=create_tcja_extension(extend_all=True),
     )
@@ -605,7 +605,7 @@ def test_credibility_for_a_fitted_preset_prints_the_row_beside_the_absent_band()
     assert credibility.no_band_reason
     assert credibility.own_row_policy_id == "tcja_full_extension"
     assert credibility.own_row_tier == "fitted"
-    assert "construction" in credibility.own_row_caption
+    assert "is not a test of the calculator" in credibility.own_row_caption
 
 
 def test_no_band_adds_a_limitation_rather_than_saying_nothing():

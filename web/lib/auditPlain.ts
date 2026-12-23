@@ -100,11 +100,17 @@ function realPolicyTaxCutSentence(ev: Evidence): string {
   return `It includes ${cell.n} rows that add to the deficit, most of them tax cuts. `;
 }
 
+/** How many tuned rows use published amounts directly, when the export counts them. */
+function carriedSentence(ev: Evidence): string {
+  const n = ev.calibrated.carried_from_published;
+  return n ? ` ${n} of them use the amounts CBO and JCT published for extending the 2017 tax law.` : "";
+}
+
 /** The one line under "Tuned to match" on the first screen. */
 export function tunedLine(ev: Evidence): string {
   const fit = ev.calibrated.fitted;
   const loo = ev.leave_one_out;
-  return `${FIGURE_TIERS.fitted.name} (${fit.n} rows) is not a test: I set a number in the model so each reproduces its published score. The ${TUNING_STRESS_TEST.name.toLowerCase()} turns each tuned number off in turn; across ${loo.n} cases a module then misses its own target by ${gapPct(loo.mean_abs_error)} on average.`;
+  return `${FIGURE_TIERS.fitted.name} (${fit.n} rows) is not a test: I set each number from a published score.${carriedSentence(ev)} The ${TUNING_STRESS_TEST.name.toLowerCase()} turns each tuned number off in turn; across ${loo.n} cases a module then misses its own target by ${gapPct(loo.mean_abs_error)} on average.`;
 }
 
 /** The note under the blind-test card about who published those scores. */
@@ -166,7 +172,7 @@ export function historyItems(ev: Evidence, sealed: SealedBattery | null): { lead
   const items = [
     {
       lead: "Tuning first.",
-      body: `I built the early modules to reproduce official CBO and JCT scores, so those ${fit.n} rows match by design and test nothing. To see how much they lean on that tuning, I turn each tuned number off in turn; without it, a module misses its own target by ${gapPct(loo.mean_abs_error)} on average (${loo.n} cases).`,
+      body: `I built the early modules to reproduce official CBO and JCT scores, so a close match on those rows tests nothing. ${fit.n} rows are marked that way today. To see how much they lean on that tuning, I turn each tuned number off in turn; without it, a module misses its own target by ${gapPct(loo.mean_abs_error)} on average (${loo.n} cases).`,
     },
     {
       lead: "A practice set.",

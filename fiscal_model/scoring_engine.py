@@ -36,7 +36,6 @@ from .policies import (
 from .ptc import PremiumTaxCreditPolicy
 from .scoring_result import ScoringResult
 from .tax_expenditures import TaxExpenditurePolicy
-from .tcja import TCJAExtensionPolicy
 
 logger = logging.getLogger(__name__)
 
@@ -372,13 +371,6 @@ class FiscalPolicyScorer:
                 behavioral[idx] = policy.estimate_behavioral_offset(revenue[idx])
                 continue
 
-            if isinstance(policy, TCJAExtensionPolicy):
-                years_since_start = year - policy.start_year
-                annual_cost = policy._get_annual_cost(years_since_start)
-                revenue[idx] = -annual_cost * phase
-                behavioral[idx] = 0.0
-                continue
-
             growth_scored = self._score_growth_tax_policy_year(
                 policy=policy,
                 year=year,
@@ -392,7 +384,8 @@ class FiscalPolicyScorer:
             base_rev = self._get_baseline_revenue_for_tax_policy(policy=policy, baseline_index=idx)
             if policy.scores_by_year():
                 # The answer genuinely differs by year: a realizations base that
-                # is a flow off a projected stock (CapitalGainsPolicy), or a
+                # is a flow off a projected stock (CapitalGainsPolicy), a
+                # published year-by-year cost (TCJAExtensionPolicy), or a
                 # threshold the law re-indexes against the base it is measured
                 # above (a TaxPolicy with threshold_indexation != "income").
                 # Asked of the policy rather than of its type since the schedule

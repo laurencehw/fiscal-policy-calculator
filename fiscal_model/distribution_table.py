@@ -142,14 +142,11 @@ def _bracket_split_note(policy: Any) -> str:
     """Where the bracket method's split across incomes comes from."""
     if isinstance(policy, TCJAExtensionPolicy):
         note = (
-            "The split follows CBO's published table for the 2017 tax law, laid onto IRS income "
-            "classes."
+            "The split across income groups uses fixed shares that I could not trace to a "
+            "published table."
         )
-        if "salt_cap" not in policy.get_component_breakdown():
-            note += (
-                " The cost of dropping the SALT cap is split the way the Joint Committee on "
-                "Taxation splits a repeal of the cap."
-            )
+        if policy.lifts_salt_cap:
+            note += " The cost of dropping the SALT cap uses fixed shares too."
         return note
     if isinstance(policy, TemporaryDeductionPolicy):
         return (

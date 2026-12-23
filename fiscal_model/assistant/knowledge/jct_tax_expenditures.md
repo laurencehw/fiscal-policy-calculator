@@ -28,7 +28,7 @@ reports:
    — about **\$1.3 trillion**.
 4. **Defined-benefit employer pensions** — about **\$0.4 trillion**.
 5. **Section 199A QBI deduction for pass-through income** — about
-   **\$0.7 trillion** (TCJA provision, scheduled to sunset).
+   **\$0.7 trillion** (from the 2017 tax law; permanent since July 2025).
 6. **Mortgage interest deduction** — about **\$0.4 trillion** (reduced
    sharply by TCJA's higher standard deduction).
 7. **Step-up basis at death** — about **\$0.3 trillion**.

@@ -1,60 +1,54 @@
 ---
-source: https://budgetmodel.wharton.upenn.edu/issues/2024/5/13/budgetary-economic-effects-extending-tcja
-title: Penn Wharton Budget Model — Dynamic effects of TCJA extension
+source: https://budgetmodel.wharton.upenn.edu/p/2024-05-22-tcja-extenders/
+title: Penn Wharton Budget Model — Budget and economic effects of extending the 2017 tax law
 org: Penn Wharton Budget Model
 year: 2024
-keywords: [pwbm, penn wharton, budget model, tcja, extension, dynamic scoring, olg, overlapping generations, gdp effect, capital stock, labor supply, revenue feedback, debt feedback, crowding out, dynamic cost, conventional cost]
+keywords: [pwbm, penn wharton, budget model, tcja, extension, dynamic scoring, olg, overlapping generations, gdp effect, capital stock, labor supply, revenue feedback, debt feedback, crowding out, dynamic cost, conventional cost, obbba, one big beautiful bill, pays for itself]
 ---
 
-# Penn Wharton on TCJA extension — dynamic scoring
+# Penn Wharton on extending the 2017 tax law, and on the July 2025 law
 
-PWBM publishes dynamic scores of major fiscal proposals using a multi-
-agent overlapping-generations (OLG) general-equilibrium model. For
-TCJA extension, PWBM's analyses share three features that should be
-flagged when citing them:
+Penn Wharton scores large proposals twice: once holding the economy fixed
+(conventional) and once with its overlapping-generations model (dynamic).
 
-## Headline pattern
+## Extending the 2017 law (May 22, 2024)
 
-- **Conventional cost** roughly aligns with CBO: extending TCJA's
-  expiring individual provisions adds **\$4–5 trillion** to deficits
-  over 10 years.
-- **Dynamic GDP effects are modest and decay**: PWBM typically finds a
-  small short-run GDP boost (under **+1%** by year 10), but the
-  long-run effect can be **negative** because higher debt crowds out
-  private capital.
-- **Dynamic cost can be higher than conventional**: when debt-feedback
-  is included, the 10-year cost frequently *rises* by **5–15%** above
-  the conventional score — the opposite direction from purely supply-
-  side ("Laffer") thinking.
+Fiscal years 2025-2034, before interest:
 
-## Why PWBM differs from CBO
+| | Billions |
+|---|---:|
+| Individual and estate provisions | \$3,388 |
+| Business provisions (100% bonus depreciation, research costs, interest limit) | \$623 |
+| Total, conventional | \$4,011 |
+| Total with economic effects | \$3,834 |
 
-- **Open-economy vs closed-economy**: PWBM's open-economy assumption
-  allows foreign capital inflows to partially offset crowding out,
-  damping the negative dynamic effect.
-- **Longer horizon**: PWBM reports 30+ year paths; CBO truncates at 10.
-- **Behavioral richness**: PWBM models savings and labor responses by
-  age cohort and skill group; CBO's macro-feedback is more aggregate.
+Growth paid for about 4% of the cost. In that model GDP is 0.3% higher in
+2034 and 0.2% higher in 2054, and federal debt is 10.1% higher in 2034 and
+16.3% higher in 2054.
 
-## Headline numbers worth tracking
+## The July 2025 law (July 8, 2025)
 
-- Long-run GDP impact of TCJA extension: PWBM typically reports
-  **−0.4% to +0.3%** in year 30 depending on financing assumption.
-- Capital stock: small positive in years 1–10, frequently turns negative
-  in later years.
-- Hours worked: small positive throughout (the labor-supply channel
-  dominates the capital-channel direction).
+This law extended most of the 2017 provisions for good and also cut spending
+([Penn Wharton's page](https://budgetmodel.wharton.upenn.edu/p/2025-07-08-president-trump-signed-reconciliation-bill/)).
+Penn Wharton put it at \$3,211 billion over 2025-2034 on a conventional basis
+and \$3,631 billion with economic effects, so here the economic effects added
+to the cost. GDP is 0.3% lower in 2034 and 4.6% lower in 2054, and debt is
+7.7% and 17.5% higher.
+
+The two answers differ in direction because the two bills differ: the 2025
+law also changes spending programs, which the 2024 estimate does not.
 
 ## How this maps to the app
 
-- The app's `FRBUSAdapterLite` produces dynamic effects in roughly the
-  same direction as PWBM's near-term numbers (small positive GDP), but
-  the app doesn't yet implement PWBM's deeper OLG channels.
-- The app's OLG implementation (`fiscal_model/models/olg/`) is used
-  primarily for Social Security/Medicare generational analysis, not for
-  general tax-policy dynamic scoring.
+- The app's three 2017-law proposals leave out the business provisions, so
+  compare them with \$3,388 billion and not with \$4,011 billion.
+- The app's dynamic view uses simplified multipliers drawn from the Federal
+  Reserve's FRB/US model. It has no overlapping-generations model for tax
+  proposals, so it can't answer questions about 30-year or generational
+  effects of a tax cut.
+- The app's own overlapping-generations model is used for Social Security and
+  Medicare questions only.
 
-> Cite PWBM when the question is specifically about long-run dynamic
-> effects, generational incidence, or whether a tax cut "pays for
-> itself" through growth. PWBM is among the strongest sources for the
-> "no, mostly not" answer.
+> Cite Penn Wharton for long-run effects, generational effects, or whether a
+> tax cut pays for itself. Give the year of the estimate and say which bill it
+> scored.

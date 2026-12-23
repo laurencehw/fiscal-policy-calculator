@@ -23,7 +23,7 @@ Two rules hold everywhere:
 
 1. **Emitted links carry stable ids, never display labels.**
    ``preset=tcja-full-extension``, not ``preset=🏛️ TCJA Full Extension
-   (CBO: $4.6T)``. Emoji labels move whenever a score is refreshed; ids are
+   (CBO: $3.42T)``. Emoji labels move whenever a score is refreshed; ids are
    frozen (``fiscal_model/preset_ids.py``).
 2. **Decoding accepts every legacy spelling forever**, through
    ``preset_ids.resolve_preset`` — the id, the emoji label, the URL-encoded

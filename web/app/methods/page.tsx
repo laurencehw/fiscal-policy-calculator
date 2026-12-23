@@ -204,8 +204,8 @@ export default function Methods() {
           </table>
         </div>
         <p>
-          Read each group with its caveats. The rows tuned to match agree with their targets by construction, so they
-          are not a test. I studied misses in the option checks to fix the model, so they are a practice set rather than
+          Read each group with its caveats. I set the rows tuned to match from published scores, so they are not a
+          test. I studied misses in the option checks to fix the model, so they are a practice set rather than
           a blind test. <Link href="/audit">The full audit</Link> says what each tier does and does not show, and lists
           every benchmark row.
         </p>
@@ -255,8 +255,7 @@ export default function Methods() {
           </li>
           <li>
             <b>Specialized, narrower:</b> the policy-area modules (corporate, trade, estate, payroll, credits and the
-            rest). I tuned most of them to reproduce published scores, so agreement there follows from that tuning and
-            is not an independent test.
+            rest). I set most of them from published scores, so agreement there is not an independent test.
           </li>
         </ul>
         <p>

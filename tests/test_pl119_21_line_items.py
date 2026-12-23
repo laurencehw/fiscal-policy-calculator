@@ -8,10 +8,11 @@ headline figure: the transcription stays internally consistent with the totals
 JCT printed, and every transcribed row is either scored or recorded out of scope
 with a reason - never silently dropped.
 
-They also pin the epistemics. No module constant is fitted to any individual JCT
-row, so every entry must report ``calibrated_to_target=False``; if that ever
-flips, a 35.8% mean error would start being read as a calibration regression
-instead of the finding it is.
+They also pin which rows are tests. The calculator prices the AMT and SALT rows
+as enacted, so their gaps mean something. The other six repeat what CBO and JCT
+published in 2024 for the same part of the 2017 law, so they report
+``carried_from_published`` and count with the tuned rows. If a row moves from one
+group to the other, somebody has to say why.
 
 The scoring window is pinned too. JCT's totals cover FY2025-2034; the scorer's
 baseline window is what the model sums over, so building it at 2026 would
@@ -20,6 +21,7 @@ silently trade JCT's zero-effect 2025 column for a tenth year of effect in 2035.
 
 import pytest
 
+from fiscal_model.tcja import TCJAExtensionPolicy
 from fiscal_model.validation.cbo_distributions import CBO_PL119_21_2026
 from fiscal_model.validation.provenance import LINE_ITEM
 from fiscal_model.validation.specialized_pl119_21 import (
@@ -27,6 +29,7 @@ from fiscal_model.validation.specialized_pl119_21 import (
     PL119_21_VINTAGE,
     build_provision_policy,
     describe_line_item_coverage,
+    is_carried,
     mapped_line_items,
     out_of_scope_line_items,
     reference_line_items,
@@ -130,16 +133,23 @@ def test_entries_declare_line_item_provenance():
         assert result.model_parameters["provenance"] == LINE_ITEM
 
 
-def test_entries_are_not_calibrated_to_their_target():
-    """The whole point of the block.
+def test_only_the_amt_and_salt_rows_are_still_tests():
+    """Six rows repeat published amounts and two are priced by a module.
 
-    The TCJA module's calibration factor is fitted to CBO's $4.6T aggregate, not
-    to any JCT row, so these are uncalibrated reconstructions. If this flips to
-    True, ``scripts/cold_holdout.py`` would fold a 40%-error block into the
-    fitted-calibrated mean and the anti-leakage comparison would be nonsense.
+    Neither group is fitted to a JCT row. A carried row still counts with the
+    tuned ones, because agreeing with a figure you copied proves nothing.
     """
-    for result in validate_all_pl119_21(verbose=False):
-        assert result.model_parameters["calibrated_to_target"] is False
+    results = {r.policy_id: r for r in validate_all_pl119_21(verbose=False)}
+    tested = {"pl119_21_amt_exemption", "pl119_21_salt_cap_40k"}
+    carried = {
+        policy_id
+        for policy_id, result in results.items()
+        if result.model_parameters["carried_from_published"]
+    }
+    assert tested <= set(results)
+    assert carried == set(results) - tested
+    for policy_id in tested:
+        assert results[policy_id].model_parameters["calibrated_to_target"] is False
 
 
 def test_entries_are_scored_on_the_january_2025_vintage():
@@ -196,22 +206,18 @@ def test_directions_match_jct():
         )
 
 
-def test_a_single_component_policy_is_built_per_provision():
-    """Each mapped row must switch on exactly one TCJA component."""
-    flags = (
-        "extend_rate_cuts",
-        "extend_standard_deduction",
-        "keep_exemption_elimination",
-        "extend_passthrough_deduction",
-        "extend_ctc_expansion",
-        "extend_estate_exemption",
-        "extend_amt_relief",
-        "keep_salt_cap",
-    )
+def test_each_row_is_one_part_of_the_law():
+    """A carried row extends exactly one part, and no two rows share one."""
+    parts = {}
     for item in mapped_line_items():
         policy = build_provision_policy(item.provision_id)
-        on = [name for name in flags if getattr(policy, name)]
-        assert len(on) == 1, f"{item.provision_id} switched on {on}"
+        if not is_carried(item.provision_id):
+            assert not isinstance(policy, TCJAExtensionPolicy), item.provision_id
+            continue
+        extended = [part.key for part in policy.extended_parts()]
+        assert len(extended) == 1, f"{item.provision_id} extends {extended}"
+        parts[item.provision_id] = extended[0]
+    assert len(set(parts.values())) == len(parts) == 6
 
 
 def test_scoring_an_unmapped_provision_is_refused():

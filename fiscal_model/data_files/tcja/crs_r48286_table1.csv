@@ -1,0 +1,23 @@
+# What each major part of the 2017 tax law costs to extend.
+# Source: Congressional Research Service, R48286, "Expiring Provisions of P.L.
+#   115-97 (the Tax Cuts and Jobs Act): Economic Issues", version of 17 January
+#   2025, Table 1, p. 2, "Revenue Costs of Extending the TCJA: Major Provisions
+#   (Billions of Dollars)",
+#   https://www.congress.gov/crs_external_products/R/PDF/R48286/R48286.6.pdf
+#   (read 2026-12-23). The table prints the supplemental data CBO released with
+#   publication 60114, so both files here are one set of estimates.
+# CRS's note: the cost of a part depends on the order in which the parts are
+#   estimated, because they interact.
+# part is the calculator's name for the row. The last two rows are business
+#   provisions, which the calculator does not extend.
+part,crs_row,fy2025_2029,fy2025_2034
+rate_cuts,Reduced Individual Tax Rates,821.8,2158.7
+ctc_expansion,Increase and Modification of Child and Dependent Credit,297.2,735.3
+amt_relief,Increased Alternative Minimum Tax Exemption,466.2,1357.1
+standard_deduction,Increased Standard Deduction,471.6,1251.0
+itemized_limits,Changes in Itemized Deductions,-454.8,-1244.3
+exemption_elimination,Repeal of Personal Exemption,-668.3,-1717.5
+passthrough_deduction,Pass-Through Business Deduction,263.3,684.2
+estate_exemption,Increased Estate and Gift Exemption,55.2,166.9
+,Restore Expensing for Investment,272.9,378.5
+,International Provisions,55.4,141.1

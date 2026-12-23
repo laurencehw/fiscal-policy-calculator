@@ -11,7 +11,7 @@ from fiscal_model.ui.tabs.policy_comparison import _build_policy_for_comparison,
 
 
 def test_build_policy_for_tcja_preset_uses_valid_phase_in():
-    preset_name = "🏛️ TCJA Full Extension (CBO: $4.6T)"
+    preset_name = "🏛️ TCJA Full Extension (CBO: $3.42T)"
     policy = _build_policy_for_comparison(
         preset_name=preset_name,
         preset=PRESET_POLICIES[preset_name],

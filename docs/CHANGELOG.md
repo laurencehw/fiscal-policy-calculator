@@ -3,6 +3,19 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-23 — The 2017-law extension carries the amounts CBO and JCT published
+
+Record: [`planning/lanes/REVIEW_tcja_extension_scope.md`](../planning/lanes/REVIEW_tcja_extension_scope.md). Erratum `ERR-2026-011`.
+
+- **The error.** The extension was tuned to CBO's $4.6 trillion. That total also counts $605B of interest on the added debt, which no other score here includes, and $550B of business provisions, which the proposal does not extend. The part for each provision was typed in, and the parts missed JCT's own rows by 36% on average.
+- **The fix.** The yearly path is CBO's (publication 60114, Table 2), and each part's share comes from the two totals CRS R48286 prints for it. Without the SALT cap, the calculator's own estimate of that cap is added.
+- **Proposals:** full extension +$4,581.9B → **+$3,893.4B**, without the SALT cap +$6,494.5B → **+$5,049.0B**, tax rates only +$3,114.7B → **+$2,453.6B**.
+- **Comparisons:** the full extension is compared with CBO's $3,423.0B for the same provisions (was $4,600B), and the version without the SALT cap with CRFB's $5,100B (was the repository's own $5,700B). Both were entered before the new method was run.
+- **What counts as a test:** nine rows now carry published figures, so they report as tuned. Seven of them were checks of the calculator until now. Tuned rows go from 12 to 19, mean 1.7% → **3.5%**. Real-policy checks go from 47 to 40, mean unchanged at **35.7%**. With the seven put back they read 47 at 34.8%.
+- **July 2025 law:** AMT relief and the $40,000 SALT cap are still tested, at 49.0% and 31.8%. The SALT row now runs the enacted cap instead of a flat $10,000.
+- **Today's law:** the assistant's notes, the methods text and the classroom assignment say that the July 2025 law made most of these provisions permanent. Ten notes were rewritten from documents that were opened.
+- **"Who pays":** the note under the two whole-law tables no longer credits a CBO table. The table it named does not exist.
+
 ## 2026-12-23 — The three Social Security cap designs share one sourced method
 
 Record: [`planning/lanes/REVIEW_social_security_cap.md`](../planning/lanes/REVIEW_social_security_cap.md). Erratum `ERR-2026-010`.

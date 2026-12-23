@@ -331,18 +331,17 @@ def calculate_tcja_effect(policy: Any, group: IncomeGroup, total_returns: int) -
 
     The package is shared out as CBO shares it (CBO 54796, CBO 60007; validated
     against both decile tables). Extending everything except the SALT cap adds
-    what the cap would have raised, shared out as JCT shares a repeal of the cap
+    the cost of dropping the cap, shared out as JCT shares a repeal of the cap
     (JCX-4-24). The rates-only extension does not come here: the household
     calculator can run it (``distribution_laws``).
     """
     del total_returns
-    from .tcja import TCJA_COMPONENTS, TCJA_SALT_CAP
+    from .tcja import SALT_CAP_LIFTED
 
-    extended = policy.get_component_breakdown()
     annual_cost = -policy.estimate_static_revenue_effect(0.0)
     cap_cost = 0.0
-    if "salt_cap" not in extended and len(extended) == len(TCJA_COMPONENTS) - 1:
-        cap_cost = -TCJA_SALT_CAP.ten_year_cost_billions * policy.calibration_factor / 10.0
+    if policy.lifts_salt_cap:
+        cap_cost = policy.get_component_breakdown()[SALT_CAP_LIFTED]["annual_cost"]
 
     tax_change_total = -(
         (annual_cost - cap_cost) * _sum_tier_overlap(_TCJA_FULL_EXTENSION_TIERS, group)

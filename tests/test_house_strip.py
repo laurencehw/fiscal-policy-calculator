@@ -142,15 +142,21 @@ def test_a_reform_two_houses_scored_draws_both_with_their_windows():
 def test_the_fitted_house_is_marked_and_one_house_draws_nothing():
     from fiscal_model.ui.estimator_ranges import house_estimates_for
 
-    strip = house_strip(
-        policy_id="tcja_full_extension",
-        policy=object(),
-        model_billions=4581.9,
-        fitted_target_billions=4600.0,
-    )
-    assert strip is not None and strip["window"] == "FY2025-2034"
-    fitted = {row["estimator"]: row["fitted"] for row in strip["estimates"]}
-    assert fitted == {"CBO": True, "Penn Wharton Budget Model": False}
+    def fitted(target: float) -> dict[str, bool]:
+        strip = house_strip(
+            policy_id="tcja_full_extension",
+            policy=object(),
+            model_billions=3893.4,
+            fitted_target_billions=target,
+        )
+        assert strip is not None and strip["window"] == "FY2025-2034"
+        return {row["estimator"]: row["fitted"] for row in strip["estimates"]}
+
+    # The live target is CBO's subtotal for the parts the calculator extends. The
+    # total drawn here also counts interest and business provisions, so it is not
+    # marked as the figure the calculator was set from.
+    assert fitted(3423.0) == {"CBO": False, "Penn Wharton Budget Model": False}
+    assert fitted(4600.0) == {"CBO": True, "Penn Wharton Budget Model": False}
     assert house_estimates_for("no_such_policy") == ()
 
 

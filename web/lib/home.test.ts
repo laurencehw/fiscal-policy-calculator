@@ -95,7 +95,6 @@ test("Explore labels a figure published only when the export says it is", () => 
     "carbon-tax-50",
     "drug-negotiation-expand",
     "drug-reference-pricing",
-    "tcja-extension-no-salt-cap",
   ]);
   const source = fs.readFileSync(new URL("../app/explore/page.tsx", import.meta.url), "utf8");
   assert.match(source, /cbo_published/);
@@ -144,7 +143,7 @@ test("homeTierNote describes each tier in the pair accurately", () => {
   const def = homeTierNote(DEFAULT_PAIR);
   assert.match(def, /an option check/);
   assert.match(def, /a real-policy check/);
-  assert.match(def, /Rows I tuned to match their published scores are left out/);
+  assert.match(def, /Rows whose number I set from a published score are left out/);
   // The tier descriptions live on the cards' "Checked as" lines, not here as well.
   assert.doesNotMatch(def, /development set|a miss tells us something/);
   assert.doesNotMatch(def, /are option checks/i);

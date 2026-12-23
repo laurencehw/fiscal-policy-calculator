@@ -1,17 +1,18 @@
 {
   "id": "tcja_analysis",
   "title": "The 2017 Tax Cuts and Jobs Act: Revenue and Distributional Effects",
-  "description": "Analyze the Tax Cuts and Jobs Act of 2017, the largest US tax overhaul in three decades. Estimate the 10-year revenue cost of TCJA extension, break down effects by provision, and examine the distributional implications for different income groups.",
+  "description": "Work out what extending the Tax Cuts and Jobs Act of 2017 was expected to cost before Congress extended it in July 2025. Find the 10-year total, see which parts of the law cost money and which raise it, value the cap on state and local tax deductions, and explain why published estimates differ.",
   "levels": [
     "undergraduate",
     "graduate",
     "advanced"
   ],
   "objectives": [
-    "Estimate the 10-year revenue cost of full TCJA extension",
-    "Decompose the cost across major provisions (rates, SALT, corporate)",
-    "Explain the distributional pattern of TCJA benefits",
-    "Assess the role of the SALT cap in the political economy of TCJA"
+    "Estimate the 10-year cost of extending the 2017 law's individual tax provisions",
+    "Tell the parts of the law that cost money from the parts that raise it",
+    "Estimate what the SALT cap raises and explain who gains if it ends",
+    "Explain how the choice of baseline changes the stated cost of the same policy",
+    "Compare published costs that use different windows and cover different provisions"
   ],
   "minutes": 60,
   "tags": [
@@ -22,122 +23,70 @@
     "tax_reform"
   ],
   "baseline_mode": "pre_2025_archived",
-  "baseline_note": "Individual TCJA provisions were extended by the July 2025 reconciliation law (H.R. 1, P.L. 119-21). This problem set asks the question as it stood before that law: what extension was then estimated to cost. The official figures it quotes are the ones published before enactment. The checker scores the rate change you enter with the live model.",
+  "baseline_note": "Individual TCJA provisions were extended by the July 2025 reconciliation law (H.R. 1, P.L. 119-21). This problem set asks the question as it stood before that law: what extension was then estimated to cost. The outside figures it quotes were published before that law passed. The checker scores the rate change you enter with the live calculator.",
   "exercises": [
     {
       "id": "tcja_ug_ex1",
       "title": "How Much Does TCJA Extension Cost?",
       "type": "parameter_exploration",
       "level": "undergraduate",
-      "prompt": "The Tax Cuts and Jobs Act of 2017 temporarily reduced individual income tax rates, nearly doubled the standard deduction, capped SALT deductions at $10,000, and cut the corporate rate from 35% to 21%. Most individual provisions were scheduled to expire after 2025, and the July 2025 reconciliation law (P.L. 119-21) extended them. This exercise asks the question as it stood before that law.\nBefore that law passed, CBO estimated that a full TCJA extension would cost approximately $4.6 trillion over 10 years (2026-2035). Your task is to verify this by scoring the TCJA extension in the model and entering the 10-year deficit increase.\nSet the average rate cut slider to approximate the full individual rate cut (an average effective rate cut of about −3.7pp).\nEnter the 10-year cost at your setting, in billions of dollars (a positive number, since the deficit rises).",
+      "prompt": "The Tax Cuts and Jobs Act of 2017 cut individual income tax rates, nearly doubled the standard deduction, ended personal exemptions, raised the child tax credit and capped the deduction for state and local taxes (SALT) at $10,000. It also cut the corporate rate from 35% to 21%. The corporate cut had no end date, but most of the individual provisions were due to expire after 2025. The July 2025 reconciliation law (P.L. 119-21) extended them. This exercise asks the question as it stood before that law.\nIn May 2024 CBO put the cost of extending everything that was due to expire at $4.6 trillion over 2025-2034. That total is the sum of three things: $3,423 billion for the individual, estate and gift tax provisions, $550 billion for business provisions and $605 billion for interest on the added debt. The calculator's page for the extension (/explore/tcja-full-extension) covers only the first. For 2026-2035 it shows about $3.9 trillion.\nHow large a cut in every income tax rate would cost the same? Move the slider to a rate cut (-0.020 is a cut of 2 percentage points), score the same cut on the Tailor page (/tailor), and adjust it until the 10-year cost is close to $3.9 trillion.\nEnter the 10-year cost at your setting, in billions of dollars (a positive number, since the deficit rises).",
       "parameters": [
         {
           "name": "rate_change",
-          "label": "Average rate cut (decimal, negative = cut)",
-          "min": -0.1,
+          "label": "Cut in every income tax rate (decimal, negative = cut)",
+          "min": -0.05,
           "max": 0.0,
-          "step": 0.005,
-          "default": -0.037,
+          "step": 0.001,
+          "default": -0.02,
           "unit": "decimal",
-          "description": ""
-        },
-        {
-          "name": "affected_income_threshold",
-          "label": "Income threshold ($, set 0 for all filers)",
-          "min": 0.0,
-          "max": 500000.0,
-          "step": 10000.0,
-          "default": 0.0,
-          "unit": "$",
           "description": ""
         }
       ],
       "hints": [
         {
           "level": 1,
-          "text": "CBO's score for full TCJA extension, published before the July 2025 law, was $4,600B over 10 years. For this exercise, focus on the individual income tax component. A 3.7pp average rate cut across ~150 million filers yields roughly $3.2-3.5T. Add the corporate cut (~$700B) to approach the full score."
+          "text": "On the Tailor page, keep the individual income tax, set \"Who pays it\" to Everyone, and type the cut in percentage points (-2 for a setting of -0.020). The result is the 10-year cost."
         },
         {
           "level": 2,
-          "text": "Use the preset \"TCJA Extension (Full)\" in the main calculator to see the full model breakdown. The model is calibrated to within 0.4% of the CBO estimate of $4,600B."
+          "text": "Each point off every rate costs about $1,375 billion over 2026-2035. Divide the cost you are aiming for by that."
         }
       ],
       "checked": true,
       "check": "relative_to_model",
       "answer_unit": "$B",
-      "insight": "TCJA's individual rate cuts cost roughly $3-3.5T over 10 years, with the corporate rate cut adding ~$700B. The total ~$4.6T cost is the largest revenue-reducing legislation in US history. Whether this \"pays for itself\" through growth depends on dynamic scoring assumptions."
+      "insight": "A cut of about 2.8 points in every income tax rate would cost as much as the extension. The extension itself is a mix of large costs and large savings. Over 2026-2035 lower rates cost about $2.5 trillion, relief from the alternative minimum tax about $1.6 trillion and the larger standard deduction about $1.4 trillion, while ending personal exemptions raises about $1.9 trillion and the limits on itemized deductions raise about $1.4 trillion."
     },
     {
       "id": "tcja_ug_ex2",
       "title": "The SALT Cap: Who Pays More?",
       "type": "comparison",
       "level": "undergraduate",
-      "prompt": "TCJA capped state and local tax (SALT) deductions at $10,000, affecting high-tax-state residents (CA, NY, NJ) most heavily. CBO estimated removing the SALT cap would cost an additional $1.9 trillion over 10 years.\nCompare two scenarios: A) TCJA extension WITH the $10K SALT cap (baseline) B) TCJA extension WITHOUT the SALT cap (restore full deductibility)\nThe difference in 10-year cost between (B) and (A) represents the revenue cost of removing the SALT cap. Estimate this difference.\nEnter that cost in billions of dollars over 10 years (a positive number, since removing the cap raises the deficit).",
-      "parameters": [
-        {
-          "name": "rate_change",
-          "label": "Rate cut for comparison",
-          "min": -0.05,
-          "max": 0.0,
-          "step": 0.005,
-          "default": -0.02,
-          "unit": "decimal",
-          "description": ""
-        },
-        {
-          "name": "affected_income_threshold",
-          "label": "SALT-affected income threshold ($)",
-          "min": 100000.0,
-          "max": 1000000.0,
-          "step": 50000.0,
-          "default": 200000.0,
-          "unit": "$",
-          "description": ""
-        }
-      ],
+      "prompt": "The 2017 law capped the deduction for state and local taxes (SALT) at $10,000. The cap matters most to higher-income households that itemize in high-tax states such as California, New York and New Jersey.\nCompare two proposals:\n\n  A) the extension with the $10,000 cap kept: /explore/tcja-full-extension\n  B) the extension with the cap ended: /explore/tcja-extension-no-salt-cap\n\nThe difference between the two 10-year costs is what the cap raises. Before you check it, write down who you think would gain most if the cap ended, and why.\nEnter the difference in billions of dollars over 10 years (a positive number, since ending the cap raises the deficit).",
+      "parameters": [],
       "hints": [
         {
           "level": 1,
-          "text": "The SALT cap primarily affects filers with income above $100K in high-tax states. The revenue cost of removing it comes from the increased deduction value for these filers. Think about the marginal tax rate × the extra deduction amount × affected filers."
+          "text": "Each page shows its 10-year cost at the top. Subtract the cost of A from the cost of B."
         },
         {
           "level": 2,
-          "text": "CBO's estimate of $1.9T to remove the SALT cap assumes ~10-12M affected filers, average additional deduction of ~$15,000, at a 35-37% marginal rate: $15K × 35% × 10.5M filers ≈ $55B/year, or about $551B over 10 years. SALT interactions with AMT and phase-outs make it larger."
+          "text": "Two outside figures to compare with yours. The Committee for a Responsible Federal Budget put the extension at $3.9 trillion with the cap and $5.1 trillion without it, for 2026-2035. Penn Wharton put the cost of ending the cap at $1,169 billion for 2025-2034."
         }
       ],
       "checked": true,
       "check": "range_check",
       "answer_unit": "$B",
-      "insight": "Removing the SALT cap is regressive because it primarily benefits upper-middle-class homeowners in high-tax states. Politically, the tension between deficit reduction and the interests of blue-state Republicans explains why the cap became one of TCJA's most contested provisions."
+      "insight": "Ending the cap would add about $1.2 trillion to the cost of the extension. Most of the gain would go to high-income households. They pay the most state and local tax, they are more likely to itemize, and each dollar deducted saves them more because their tax rates are higher. The July 2025 law raised the cap to $40,000 for 2025, with small increases through 2029, and returns it to $10,000 in 2030."
     },
     {
       "id": "tcja_ug_ex3",
       "title": "Same Policy, Two Baselines",
       "type": "open_analysis",
       "level": "undergraduate",
-      "prompt": "A cost estimate always answers the question \"compared with what?\" The $4.6 trillion figure in Exercise 1 compared extension with the law as it stood before July 2025, under which most individual provisions were scheduled to expire.\nThe July 2025 reconciliation law (P.L. 119-21) then made those provisions permanent, so they are part of current law, and current law is what a baseline projects. Measured against current law, keeping the individual TCJA provisions in place changes nothing and costs $0.\n1. Explain in your own words how the same policy can cost about $4.6\n   trillion against one baseline and $0 against another. Has the\n   government's budget outlook changed between the two statements?\n2. Use the sliders to score the same average rate cut as in Exercise 1.\n   The calculator measures it against today's baseline. Is the number it\n   returns the cost of TCJA extension? Say what it is the cost of.\n3. Suppose a lawmaker says that the extension \"cost nothing\" because it\n   is in the baseline. Write a short reply of about 150 words.",
-      "parameters": [
-        {
-          "name": "rate_change",
-          "label": "Average rate cut (decimal, negative = cut)",
-          "min": -0.1,
-          "max": 0.0,
-          "step": 0.005,
-          "default": -0.037,
-          "unit": "decimal",
-          "description": ""
-        },
-        {
-          "name": "affected_income_threshold",
-          "label": "Income threshold ($, set 0 for all filers)",
-          "min": 0.0,
-          "max": 500000.0,
-          "step": 10000.0,
-          "default": 0.0,
-          "unit": "$",
-          "description": ""
-        }
-      ],
+      "prompt": "A cost estimate always answers the question \"compared with what?\" The $3.9 trillion in Exercise 1 compares the extension with the law as it stood before July 2025, under which most individual provisions were due to expire.\nThe July 2025 reconciliation law (P.L. 119-21) then made those provisions permanent, so they are part of current law, and current law is what a baseline projects. Measured against current law, keeping the individual provisions in place changes nothing and costs $0.\n\n  1. Explain in your own words how the same policy can cost about $3.9 trillion against one baseline and $0 against another. Has the government's budget outlook changed between the two statements?\n  2. On the Tailor page (/tailor), score the rate cut you found in Exercise 1. The calculator starts from today's law. Is the number it returns the cost of the extension? Say what it is the cost of.\n  3. Suppose a lawmaker says that the extension \"cost nothing\" because it is in the baseline. Write a short reply of about 150 words.",
+      "parameters": [],
       "hints": [
         {
           "level": 1,
@@ -151,85 +100,51 @@
       "checked": false,
       "check": "none",
       "answer_unit": "$B",
-      "insight": "The cost of a policy depends on the baseline it is measured against. Extension cost about $4.6 trillion against pre-2025 law and costs $0 against current law, and the projected path of the debt is the same under both statements. What changed is which path is called the baseline."
+      "insight": "The cost of a policy depends on the baseline it is measured against. The extension cost about $3.9 trillion against the law before July 2025 and costs $0 against current law, and the projected path of the debt is the same under both statements. What changed is which path is called the baseline."
     },
     {
       "id": "tcja_grad_ex1",
       "title": "Dynamic Scoring: Does TCJA Pay For Itself?",
       "type": "open_analysis",
       "level": "graduate",
-      "prompt": "Evaluate whether TCJA extension can be argued to \"pay for itself\" through economic growth. Use the model's dynamic scoring to compute the GDP feedback and revenue offset.\nSteps: 1. Score TCJA extension statically (~$4.6T cost) 2. Run dynamic scoring: GDP effect, employment change, revenue feedback 3. Calculate: how much of the $4.6T is offset by dynamic effects? 4. What GDP growth rate would be needed for TCJA to fully pay for itself? 5. How does this compare to actual post-2017 GDP growth?\nWrite a 300-word assessment of the \"pays for itself\" argument.",
-      "parameters": [
-        {
-          "name": "rate_change",
-          "label": "Rate cut (decimal)",
-          "min": -0.1,
-          "max": 0.0,
-          "step": 0.005,
-          "default": -0.037,
-          "unit": "decimal",
-          "description": ""
-        },
-        {
-          "name": "affected_income_threshold",
-          "label": "Income threshold ($)",
-          "min": 0.0,
-          "max": 200000.0,
-          "step": 10000.0,
-          "default": 0.0,
-          "unit": "$",
-          "description": ""
-        }
-      ],
+      "prompt": "Some supporters of the 2017 law said that it would pay for itself through economic growth. Test that claim for the extension.\n\n  1. Open /explore/tcja-full-extension and write down the conventional 10-year cost.\n  2. In the economic effects section of the same page, write down the change in GDP, the change in jobs, the added revenue from growth and the added interest on the debt.\n  3. What share of the conventional cost does the added revenue pay back? How does that compare with the added interest?\n  4. How much faster would GDP have to grow each year for the extension to pay for itself? State the share of each added dollar of GDP that you assume goes to federal revenue.\n  5. CBO (December 2024) and Penn Wharton (May 2024) both published estimates that count economic effects. Compare your answer to step 3 with theirs.\n\nWrite a 300-word assessment of the claim that the extension pays for itself.",
+      "parameters": [],
       "hints": [
         {
           "level": 1,
-          "text": "The FRB/US-calibrated model uses a tax multiplier of −0.7. On $460B/year average revenue loss: GDP boost ≈ $322B/year, revenue feedback ≈ $322B × 0.25 marginal rate ≈ $80B/year = $800B over 10 years. That is an ~17% offset, far from self-financing."
+          "text": "For step 4, start from the added revenue you need, divide it by your revenue share to get the added GDP you need, and compare that with CBO's projected GDP. Extra growth compounds, so a small change in the first year is worth much more by the tenth."
+        },
+        {
+          "level": 2,
+          "text": "CBO's December 2024 report put the ten-year effect on deficits at $3.7 trillion both with and without economic effects. Penn Wharton's May 2024 estimate fell from $4.0 trillion to $3.8 trillion once it counted them. Its total includes business provisions."
         }
       ],
       "checked": false,
       "check": "none",
       "answer_unit": "$B",
-      "insight": "Dynamic scoring recovers ~15-20% of TCJA's cost at standard macro parameters. Self-financing would require GDP growth of ~0.8-1.0pp above baseline each year for a decade, which has no historical precedent from a tax cut alone. Post-TCJA growth stayed broadly in line with prior trends, giving no empirical support for the self-financing claim."
+      "insight": "In the calculator, added growth pays back about 6% of the conventional cost, and the added interest is more than three times as large as the added revenue, so counting economic effects raises the total. If a quarter of each added dollar of GDP went to federal revenue, GDP growth would have to be about 0.7 percentage points higher in every one of the ten years for the extension to pay for itself. CBO found that letting the provisions expire would change GDP by about 0.1% on average."
     },
     {
       "id": "tcja_adv_ex1",
-      "title": "Multi-Model Comparison: CBO, JCT, PWBM",
+      "title": "Why Published Costs of the Same Extension Differ",
       "type": "open_analysis",
       "level": "advanced",
-      "prompt": "Institutional models disagree significantly on TCJA's effects.\n1. Compare static scores: CBO ($4.6T), JCT ($1.5T conventional),\n   Tax Foundation ($1.8T with dynamic), PWBM ($2.2-3.4T range)\n2. Explain the methodological sources of divergence:\n   - Treatment of business income (C-corp vs. pass-through)\n   - Dynamic scoring multipliers\n   - Treatment of foreign income (GILTI, FDII repatriation)\n   - Score window (10-year vs. 30-year)\n3. Using this model, run the TCJA corporate component separately and\n   compare to the CBO estimate of ~$320B for the rate cut alone.\n4. Write a 400-word comparative methodology note.",
-      "parameters": [
-        {
-          "name": "rate_change",
-          "label": "Corporate rate change (decimal, negative = cut)",
-          "min": -0.2,
-          "max": 0.0,
-          "step": 0.01,
-          "default": -0.14,
-          "unit": "decimal",
-          "description": ""
-        },
-        {
-          "name": "affected_income_threshold",
-          "label": "Threshold",
-          "min": 0.0,
-          "max": 1000000.0,
-          "step": 50000.0,
-          "default": 0.0,
-          "unit": "$",
-          "description": ""
-        }
-      ],
+      "prompt": "Before the July 2025 law, several groups published a cost for extending the individual and estate tax provisions of the 2017 law:\n\n  CBO, May 2024: $3.42 trillion for 2025-2034, before interest\n  Penn Wharton Budget Model, May 2024: $3.39 trillion for 2025-2034\n  Committee for a Responsible Federal Budget, August 2024: $3.9 trillion for 2026-2035\n  Treasury, January 2025: $4.15 trillion for 2026-2035\n\n  1. Find each source. List the years, the budget projections it starts from, the provisions it covers and whether it counts interest.\n  2. How much of the gap between CBO and Treasury comes from moving the window forward one year? Use the yearly costs on /explore/tcja-full-extension.\n  3. Headlines often gave CBO's figure as $4.6 trillion. Explain the difference from $3.42 trillion.\n  4. The corporate rate cut had no end date, so it is in none of these figures. JCT put the cut from 35% to 21% at $1,348.5 billion over 2018-2027. Work out the cost per percentage point, do the same for a cut from 21% to 15% (/explore/corporate-15pct), and give two reasons why they differ.\n  5. Write a 400-word note on what to line up before comparing two published costs of the same policy.",
+      "parameters": [],
       "hints": [
         {
           "level": 1,
-          "text": "JCT uses a \"Macroeconomic Analysis\" procedure distinct from CBO. Key difference: JCT scores the fiscal year effect of provisions, while CBO uses calendar years and a different revenue baseline."
+          "text": "The provisions ran through the end of 2025, so extending them costs almost nothing in fiscal year 2025. Moving the window forward one year drops that cheap year and adds 2035, the most expensive one."
+        },
+        {
+          "level": 2,
+          "text": "For step 4, compare the years covered and how much profit each estimate expects companies to earn. JCT's figure for the rate cut is in its December 2017 table for the conference agreement (JCX-67-17)."
         }
       ],
       "checked": false,
       "check": "none",
       "answer_unit": "$B",
-      "insight": "Models diverge on TCJA for three main reasons. First, pass-through treatment differs: owners of S-corps and partnerships received a 20% deduction (Section 199A) that some models treat as a revenue loss and others as economic stimulus. Second, international provisions such as GILTI and FDII involve complex netting that shifts the score. Third, dynamic assumptions differ on how strongly business investment responds to the rate cut, which drives the feedback loop."
+      "insight": "Most of the spread goes away once the estimates are lined up. Moving the window forward one year accounts for about two thirds of the gap between CBO and Treasury, and interest and business provisions account for the whole gap between CBO's $3.42 trillion and its $4.6 trillion headline. What is left comes from different budget projections and different models. The calculator's corporate cut costs more per point than JCT's did in 2017, partly because it covers later years, when companies are expected to earn more."
     }
   ]
 }

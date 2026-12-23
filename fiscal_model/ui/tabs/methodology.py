@@ -41,6 +41,24 @@ def _billions(value: float) -> str:
     return f"{sign}\\${abs(value):,.0f}B"
 
 
+def _tcja_parts_table() -> str:
+    """What each part of the 2017 law costs to extend, over the app's own years."""
+    from fiscal_model.baseline import APP_DEFAULT_START_YEAR
+    from fiscal_model.tcja import create_tcja_extension
+
+    policy = create_tcja_extension(start_year=APP_DEFAULT_START_YEAR)
+    parts = policy.get_component_breakdown().values()
+    last_year = policy.start_year + policy.duration_years - 1
+    return "\n".join(
+        [
+            f"| Part of the law | FY{policy.start_year}–{last_year} |",
+            "|---|---:|",
+            *(f"| {part['name']} | {_billions(part['ten_year_cost'])} |" for part in parts),
+            f"| **Total** | **{_billions(sum(part['ten_year_cost'] for part in parts))}** |",
+        ]
+    )
+
+
 def _evidence_table(
     header: str,
     rows: tuple[tuple[str, str, str], ...],
@@ -364,104 +382,58 @@ def render_methodology_tab(st_module: Any) -> None:
             "less revenue than static scoring implies once growth effects are included."
         )
 
-    # ── Example 2: TCJA Extension ─────────────────────────────────────────
-    with st_module.expander(
-        "Example 2 — TCJA full extension (2026–2035, all provisions)"
-    ):
+    # ── Example 2: extending the 2017 tax law ─────────────────────────────
+    with st_module.expander("Example 2 — Extending the 2017 tax law (2026–2035)"):
         st_module.markdown(
-            "The Tax Cuts and Jobs Act (2017) cut individual and corporate taxes "
-            "substantially. Most individual provisions expire after 2025; extending "
-            "them is the dominant fiscal policy question of the decade. "
-            "**CBO scores the full extension at \\$4,600B** over 2026–2035."
+            "The Tax Cuts and Jobs Act of 2017 cut individual taxes through 2025. The "
+            "July 2025 law has since made those cuts permanent, so this example measures "
+            "the extension against the law as it stood before that."
         )
         st_module.markdown(
-            "Unlike a simple rate change, TCJA cannot be scored with a single "
-            "formula. The model uses **component-based costing** — each provision "
-            "is scored independently, then calibrated to CBO."
+            "The calculator does not work these costs out. In May 2024 CBO published "
+            "what extending each part of the law would cost, as estimated by the staff of "
+            "the Joint Committee on Taxation. The calculator repeats those amounts by part "
+            "and by year."
         )
 
-        st_module.markdown("#### Step 1 — Component-level costs")
+        st_module.markdown("#### Step 1 — The published totals by year")
         st_module.markdown(
-            "Eight major provisions drive the cost. Each is scored using its "
-            "own formula, then summed:"
-        )
-        st_module.markdown(r"""
-| Provision | 10-yr raw cost | Formula type |
-|-----------|---------------|--------------|
-| Individual rate cuts (7 brackets lowered) | \$1,800 B | ΔRate × bracket income × filers |
-| Standard deduction doubled (\$13K → \$26K) | \$720 B | Deduction × marginal rate × switchers |
-| Pass-through deduction (Sec. 199A, 20%) | \$700 B | Deduction × pass-through income × rate |
-| Child Tax Credit expanded (\$1K → \$2K) | \$550 B | ΔCredit × eligible children |
-| AMT relief (raised exemption + phaseout) | \$450 B | AMT liability × affected filers |
-| Estate tax relief (doubled exemption) | \$130 B | Estate flows × exemption change |
-| SALT cap (\$10K limit) — revenue *offset* | −\$1,100 B | Lost deductions × marginal rate |
-| Eliminate personal exemptions — revenue *offset* | −\$650 B | Exemptions × rate × filers |
-| **Raw total** | **\$2,600 B** | |
-""")
-        st_module.markdown(
-            "> **Why does the raw total (\\$2,600B) differ so much from CBO (\\$4,600B)?**  \n"
-            "The simplified component model uses bracket-level IRS data without "
-            "full microsimulation. It misses interaction effects, the detailed "
-            "distributional nuance of actual filer data, and second-order behavioral "
-            "responses already embedded in CBO's methodology. The calibration "
-            "factor closes this gap."
+            "CBO's table ([publication 60114](https://www.cbo.gov/publication/60271), "
+            "Table 2) gives the added primary deficit for fiscal years 2025 to 2034: "
+            "\\$3,256B for the individual provisions and \\$167B for the estate and gift "
+            "tax exemption. After 2034 each path goes on growing at its average rate over "
+            "2031–2034."
         )
 
-        st_module.markdown("---")
-        st_module.markdown("#### Step 2 — Calibration to CBO")
+        st_module.markdown("#### Step 2 — Each part's share")
         st_module.markdown(
-            "To ensure the full-extension score matches the official CBO figure, "
-            "each component is scaled by a single calibration factor:"
+            "The Congressional Research Service "
+            "([R48286](https://www.congress.gov/crs_external_products/R/PDF/R48286/R48286.6.pdf)) prints two totals for "
+            "each part of the law, for 2025–2029 and for 2025–2034. Each part's share of "
+            "the individual total is a straight line in the year, set so that both of its "
+            "totals come back exactly:"
         )
-        st_module.latex(
-            r"\kappa = \frac{\text{CBO target}}{\text{Raw model total}} "
-            r"= \frac{\$4{,}600\text{B}}{\$2{,}600\text{B}} \approx 1.77"
+        st_module.latex(r"\text{cost}_p(t) = \text{individual}(t) \times (a_p + b_p\,(t - 2025))")
+        st_module.markdown(_tcja_parts_table())
+
+        st_module.markdown("#### Step 3 — What is left out")
+        st_module.markdown(
+            "The \\$4.6 trillion often quoted for this law also counts \\$605B of interest on "
+            "the added debt, which no other score here includes, and \\$550B of business "
+            "provisions, which this proposal does not extend."
         )
         st_module.markdown(
-            "Every component cost is multiplied by \\$\\kappa = 1.77 before "
-            "display and before partial-extension calculations."
-        )
-        st_module.latex(
-            r"\text{Component}_{\text{calibrated}} = \kappa \times \text{Component}_{\text{raw}}"
-        )
-        st_module.markdown("For example, the calibrated cost of rate cuts alone:")
-        st_module.latex(
-            r"\$1{,}800\text{B} \times 1.77 = \$3{,}186\text{B}"
+            "There is no separate behavioral offset, because the published amounts already "
+            "include people's responses. And because the amounts are copied, a close match "
+            "with CBO says nothing about the calculator's accuracy."
         )
 
-        st_module.markdown("---")
-        st_module.markdown("#### Step 3 — Behavioral offset treatment")
+        st_module.markdown("#### Without the SALT cap")
         st_module.markdown(
-            "Unlike a standard income tax change, **no separate behavioral offset "
-            "is applied to TCJA**. The CBO $4,600B estimate already reflects "
-            "CBO's conventional scoring methodology, which includes behavioral "
-            "responses consistent with the ETI literature. Applying an additional "
-            "ETI offset would double-count."
-        )
-        st_module.latex(
-            r"\Delta R_{\text{TCJA, final}} = \kappa \times \sum_i C_i "
-            r"= 1.77 \times \$2{,}600\text{B} \approx \$4{,}582\text{B}"
-        )
-        st_module.markdown(
-            "**Official CBO estimate: \\$4,600B** — model error is **0.4%**.  \n\n"
-            "This tight match is by design: the calibration factor is set once "
-            "against the CBO full-extension score, then held fixed for all "
-            "partial-extension calculations."
-        )
-
-        st_module.markdown("---")
-        st_module.markdown("#### Partial extensions")
-        st_module.markdown(
-            "The calibration approach lets users extend individual provisions. "
-            "Repealing the SALT cap (adding back \\$1,100B raw × 1.77):"
-        )
-        st_module.latex(
-            r"\text{No SALT cap} = \$4{,}582\text{B} + 1.77 \times \$1{,}100\text{B} "
-            r"= \$4{,}582\text{B} + \$1{,}947\text{B} \approx \$6{,}529\text{B}"
-        )
-        st_module.markdown(
-            "*(Consistent with independent estimates that full TCJA extension "
-            "without the SALT cap costs roughly \\$6.5T.)*"
+            "CBO and the Congressional Research Service print one figure for all of the law's "
+            "changes to itemized deductions. So for the version without the cap on state and "
+            "local tax deductions, the calculator adds its own estimate of what lifting a "
+            "permanent \\$10,000 cap costs."
         )
 
     # ── Example 3: Capital gains ──────────────────────────────────────────
