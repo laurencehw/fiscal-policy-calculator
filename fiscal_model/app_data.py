@@ -59,26 +59,37 @@ CBO_SCORE_MAP = {
         ),
     },
     # Corporate
-    "🏢 Biden Corporate 28% (Treasury: -$1.35T)": {
-        "official_score": -1347.0,
-        "source": "Treasury",
-        "source_date": "March 2024",
-        "source_url": "https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf",
-        "notes": "Increase corporate rate from 21% to 28%",
-    },
-    "🏢 Trump Corporate 15%": {
-        # Inside the published range [$595B, $673.1B] the validation ledger
-        # carries for this reform (target_revisions.trump_corporate_15.v2):
-        # PWBM's Table 1 and Tax Foundation's Table 2, both conventional over
-        # FY2025-2034. CRFB's September 2024 post prints the two side by side,
-        # which is how this figure reached the app -- and it is the figure the
-        # scorecard should have been scoring against all along.
-        "official_score": 673.0,
-        "source": "Tax Foundation / PWBM (via CRFB)",
-        "source_date": "2024",
+    "🏢 Raise the Corporate Rate to 28% (-$1.41T)": {
+        # Lane REVIEW-corporate-receipts (2026-12-23). The list price was
+        # Treasury's $1,347B of March 2024, which also counts a higher tax on
+        # foreign profits. The older comparison keeps its scorecard row,
+        # biden_corporate_28.
+        "official_score": -1410.0,
+        "source": "Tax Foundation",
+        "source_date": "2026-07",
+        "source_url": (
+            "https://taxfoundation.org/tax-reform-guide/option/"
+            "raise-the-corporate-income-tax-rate-to-28/"
+        ),
         "notes": (
-            "Reduce corporate rate from 21% to 15%. Published conventional "
-            "estimates span $595B (PWBM) to $673B (Tax Foundation)."
+            "Raise the corporate rate from 21% to 28%, calendar years 2027-2036 "
+            "(Options 3.0, Option 49)"
+        ),
+    },
+    "🏢 Cut the Corporate Rate to 15% ($1.10T)": {
+        # Lane REVIEW-corporate-receipts (2026-12-23). The list price was $673B,
+        # Tax Foundation's estimate of July 2024 over FY2025-2034. The older
+        # comparison keeps its scorecard row, trump_corporate_15.
+        "official_score": 1104.6,
+        "source": "Tax Foundation",
+        "source_date": "2026-07",
+        "source_url": (
+            "https://taxfoundation.org/tax-reform-guide/option/"
+            "lower-the-corporate-income-tax-rate-to-15/"
+        ),
+        "notes": (
+            "Cut the corporate rate from 21% to 15%, calendar years 2027-2036 "
+            "(Options 3.0, Option 48)"
         ),
     },
     # Tax Credits
@@ -862,28 +873,23 @@ PRESET_POLICIES = {
         "is_tcja": True,
         "tcja_type": "rates_only",
     },
-    "🏢 Biden Corporate 28% (Treasury: -$1.35T)": {
+    "🏢 Raise the Corporate Rate to 28% (-$1.41T)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Raise corporate rate from 21% to 28%. Treasury estimate (FY2025 Green Book): raises ~\\$1.35T over 10 years.",
+        "description": (
+            "Raise the federal corporate income tax rate from 21% to 28%, with no other change. Published estimate: raises about \\$1,410B over 2027-2036 (Tax Foundation, Options for Reforming America's Tax Code 3.0, Option 49)."
+        ),
         "is_tcja": False,
         "is_corporate": True,
         "corporate_type": "biden_28",
     },
-    "🏢 Trump Corporate 15%": {
+    "🏢 Cut the Corporate Rate to 15% ($1.10T)": {
         "rate_change": 0.0,
         "threshold": 0,
-        # "~$1.9T" was this model's own output quoted back at the user, and the
-        # 2026-09-05 provenance lane retired it as a validation target: the
-        # published conventional estimates of the rate change are PWBM's $595B
-        # and Tax Foundation's $673B over FY2025-2034. Since 2026-12-12 the
-        # preset is rate-only: P.L. 119-21 already made 100% expensing
-        # permanent, so there is no bonus depreciation left to extend.
+        # The rate alone since 2026-12-12: P.L. 119-21 already made full
+        # expensing permanent, so there is no bonus depreciation left to extend.
         "description": (
-            "Lower corporate rate from 21% to 15%. Full expensing is already "
-            "permanent under P.L. 119-21, so this is the rate cut alone. "
-            "Published estimates of the rate change alone run from "
-            "\\$595B (Penn Wharton Budget Model) to \\$673B (Tax Foundation) over ten years."
+            "Cut the federal corporate income tax rate from 21% to 15% for every company, with no other change. Companies can already write off new equipment in full under the July 2025 law, so that is not part of the score. Published estimate: costs about \\$1,105B over 2027-2036 (Tax Foundation, Options for Reforming America's Tax Code 3.0, Option 48)."
         ),
         "is_tcja": False,
         "is_corporate": True,

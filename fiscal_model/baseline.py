@@ -1104,7 +1104,9 @@ class CBOBaseline:
         ``data_files/corporate/cbo_corporate_receipts.csv`` through
         :mod:`fiscal_model.corporate`'s own loader rather than re-parsing the
         file - one reader, one cache, one place a transcription error could
-        hide. The import is deferred because ``corporate`` imports ``policies``,
+        hide. For February 2026 that loader reads CBO's revenue table instead,
+        and :meth:`_apply_published_budget` then writes the budget table's own
+        line over it. The import is deferred because ``corporate`` imports ``policies``,
         and a baseline that imported a policy module at module scope would
         invert this package's dependency direction.
 

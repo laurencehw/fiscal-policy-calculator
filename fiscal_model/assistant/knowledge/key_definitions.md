@@ -38,8 +38,10 @@ docs/METHODOLOGY.md.
 - **Capital gains elasticity** (time-varying): short-run **0.8** (years
   1–3, timing effects), long-run **0.4** (permanent response), transition
   over **3** years (CBO/JCT methodology).
-- **Corporate behavioral elasticity**: default **0.25** in the
-  `CorporateTaxPolicy` class.
+- **Corporate profit shifting**: each point added to the federal corporate
+  rate lowers the profits companies report in the United States by
+  **0.8%**, the figure from a review of 27 studies (Heckemeyer and
+  Overesch 2017).
 - **Labor supply elasticity**: **0.1** (default in `TaxPolicy`).
 
 ## Budget definitions

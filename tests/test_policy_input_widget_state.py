@@ -340,5 +340,8 @@ def test_share_link_restoration_survives_a_page_switch():
     st = _FakeStreamlit(query_params={"preset": "corporate-28pct"})
     apply_share_query_params(st_module=st)
 
-    assert st.session_state[shadow_key("sidebar_preset_choice")] == "Biden Corporate 28%"
+    assert (
+        st.session_state[shadow_key("sidebar_preset_choice")]
+        == "Raise the Corporate Rate to 28% (-$1.41T)"
+    )
     assert st.session_state[shadow_key("sidebar_policy_area")] == "Corporate"

@@ -35,6 +35,10 @@ What these lock down:
   scorer's own baseline object is not read.
 - **Reported mode has not moved since the offset-sign sweep**, and W6 did not
   touch it.
+- **A current score reads the CBO edition its page names**, February 2026, and an
+  older comparison names the edition its published figure was measured on
+  (``planning/lanes/REVIEW_corporate_receipts.md``). Tests that pin a figure say
+  which edition it is on.
 """
 
 from __future__ import annotations
@@ -45,10 +49,12 @@ from fiscal_model.baseline import BaselineVintage
 from fiscal_model.corporate import (
     BASE_PER_DOLLAR_OF_RECEIPTS,
     BASELINE_TAXABLE_PROFITS_BILLIONS,
+    CALIBRATION_RECEIPTS_VINTAGE,
     CORPORATE_APP_MODE,
     CORPORATE_BASE_GROWTH,
     CORPORATE_MODE_DERIVED,
     CORPORATE_MODE_REPORTED,
+    CORPORATE_RECEIPTS_BLOCK_SOURCING,
     CORPORATE_RECEIPTS_VINTAGE,
     CORPORATE_VALIDATION_MODE,
     CURRENT_CORPORATE_RATE,
@@ -78,6 +84,11 @@ from fiscal_model.policies import PolicyType
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.validation.cbo_scores import KNOWN_SCORES
 from fiscal_model.validation.core import build_scorer_for_vintage, create_policy_from_score
+
+#: The published scores Decision 1 was taken on, all from before the July 2025 tax
+#: law. The two rows behind the pages (lane REVIEW-corporate-receipts) came later
+#: and are read apart.
+DECISION_ONE_ROWS = ("biden_corporate_28", "biden_corporate_28_fy2022", "trump_corporate_15")
 
 
 @pytest.fixture(scope="module")
@@ -148,16 +159,29 @@ def test_a_missing_tax_year_is_an_error_not_a_silent_fallback():
 # ---------------------------------------------------------------------------
 
 
-def test_the_transcribed_receipts_path_totals_what_cbo_publishes():
-    """The ten-year total is the check on the ten annual transcriptions.
+def test_a_current_score_reads_the_receipts_its_page_names():
+    """One edition for the pages, the two modules that read receipts, and the default.
 
-    5,093.9 against the 5,094.0 CBO prints as the total: a tenth of a billion of
-    CBO's own rounding, the same artefact the alternatives CSV shows on Option
-    64 itself (Table 1-1 gives 136.0 where the alternatives file gives 135.7).
+    Until 2026-12-23 every page named CBO's February 2026 baseline while the two
+    corporate pages were worked out from February 2024's receipts, 7.0% higher
+    over the ten years. This compares the path a corporate score reads with the
+    corporate line of the baseline the app scores against, year by year.
     """
-    table = cbo_receipts_by_fiscal_year(CORPORATE_RECEIPTS_VINTAGE)
-    assert [year for year, _ in table] == list(range(2025, 2035))
-    assert sum(value for _, value in table) == pytest.approx(5094.0, abs=0.15)
+    from fiscal_model.baseline import APP_DEFAULT_START_YEAR
+    from fiscal_model.foreign_income import RECEIPTS_VINTAGE
+
+    baseline = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR).baseline
+    assert baseline.baseline_vintage_key == CORPORATE_RECEIPTS_VINTAGE == "cbo_feb_2026"
+    assert RECEIPTS_VINTAGE == CORPORATE_RECEIPTS_VINTAGE
+
+    path = dict(cbo_receipts_by_fiscal_year())
+    for year, receipts in zip(baseline.years, baseline.corporate_income_tax, strict=True):
+        assert path[int(year)] == pytest.approx(float(receipts), abs=1e-9)
+
+    older = sum(cbo_corporate_receipts(y, "cbo_feb_2024") for y in range(2026, 2036))
+    current = sum(path[y] for y in range(2026, 2036))
+    assert current == pytest.approx(4805.0, abs=0.05)
+    assert current / older - 1.0 == pytest.approx(-0.070, abs=0.0005)
 
 
 def test_the_anchor_is_two_published_series_agreeing_on_one_year():
@@ -189,18 +213,22 @@ def test_the_projected_base_tracks_the_published_path():
     for year in range(2025, 2035):
         expected = cbo_corporate_receipts(year) * BASE_PER_DOLLAR_OF_RECEIPTS
         assert projected_statutory_base(year) == pytest.approx(expected, rel=1e-12)
-    assert projected_statutory_base(2025) == pytest.approx(2372.34, abs=0.01)
+    assert projected_statutory_base(2026) == pytest.approx(1939.64, abs=0.01)
+    assert projected_statutory_base(2025, "cbo_feb_2024") == pytest.approx(
+        2372.34, abs=0.01
+    )
 
 
-def test_outside_the_window_the_terminal_growth_rate_continues():
+@pytest.mark.parametrize("vintage", sorted(CORPORATE_RECEIPTS_BLOCK_SOURCING))
+def test_outside_the_window_the_terminal_growth_rate_continues(vintage):
     """The rule ``payroll.covered_earnings`` uses, not a silent clamp."""
-    table = cbo_receipts_by_fiscal_year()
+    table = cbo_receipts_by_fiscal_year(vintage)
     terminal_growth = table[-1][1] / table[-2][1] - 1.0
-    assert cbo_corporate_receipts(2035) == pytest.approx(
+    assert cbo_corporate_receipts(table[-1][0] + 1, vintage) == pytest.approx(
         table[-1][1] * (1 + terminal_growth)
     )
     leading_growth = table[1][1] / table[0][1] - 1.0
-    assert cbo_corporate_receipts(2024) == pytest.approx(
+    assert cbo_corporate_receipts(table[0][0] - 1, vintage) == pytest.approx(
         table[0][1] / (1 + leading_growth)
     )
 
@@ -220,7 +248,7 @@ def test_the_derived_base_grows_at_cbo_s_rate_not_the_module_s():
     base used to be aged at ``CORPORATE_BASE_GROWTH`` = 4%, nearly three times
     either.
     """
-    table = cbo_receipts_by_fiscal_year()
+    table = cbo_receipts_by_fiscal_year("cbo_feb_2024")
     full = (table[-1][1] / table[0][1]) ** (1 / (len(table) - 1)) - 1.0
     memo_window = (table[-1][1] / table[1][1]) ** (1 / (len(table) - 2)) - 1.0
     assert full == pytest.approx(0.0121, abs=0.0005)
@@ -228,7 +256,13 @@ def test_the_derived_base_grows_at_cbo_s_rate_not_the_module_s():
     assert CORPORATE_BASE_GROWTH > 2.5 * memo_window
 
 
-def test_the_marginal_base_never_exceeds_the_average_base(scorer):
+@pytest.mark.parametrize(
+    ("vintage", "spread"),
+    # February 2026's receipts fall 11% from fiscal 2025 to 2026, so fiscal 2026
+    # collects a quarter of a clearly larger year and sits a little above the rest.
+    [("cbo_feb_2024", 0.02), ("cbo_feb_2026", 0.03)],
+)
+def test_the_marginal_base_never_exceeds_the_average_base(scorer, vintage, spread):
     """No marginal base can be more than 100% of the average base it is part of.
 
     Before W6 this ran 0.603 in FY2025 to **1.016** in FY2034 — the derived path
@@ -237,18 +271,19 @@ def test_the_marginal_base_never_exceeds_the_average_base(scorer):
     independent of any target, and closing it is the lane's reason to exist.
     """
     policy = create_corporate_rate_change(0.01, mode=CORPORATE_MODE_DERIVED)
+    policy.receipts_vintage = vintage
     result = scorer.score_policy(policy, dynamic=False)
 
     shares = []
     for year, deficit in zip(result.years, result.final_deficit_effect, strict=False):
-        average_base = cbo_corporate_receipts(int(year)) / CURRENT_CORPORATE_RATE
+        average_base = cbo_corporate_receipts(int(year), vintage) / CURRENT_CORPORATE_RATE
         shares.append(abs(float(deficit)) / 0.01 / average_base)
 
     assert max(shares) < 1.0
     # And it is flat rather than drifting, because numerator and denominator are
     # now the same series: (1 - beta x 0.22) x the anchor wedge x γ.
     steady = shares[1:]
-    assert max(steady) - min(steady) < 0.02
+    assert max(steady) - min(steady) < spread
     assert sum(steady) / len(steady) == pytest.approx(0.612, abs=0.01)
 
 
@@ -269,7 +304,7 @@ def test_section_6655_timing_is_the_convolution_on_the_path():
 
     It exceeds 1.0 wherever the projected base falls, which is right: a fiscal
     year collecting a quarter of a larger previous tax year collects more than
-    its own. CBO's February 2024 path falls in FY2026 and FY2027.
+    its own. CBO's February 2026 path falls in FY2026.
     """
     policy = create_corporate_rate_change(0.01, mode=CORPORATE_MODE_DERIVED)
     carry = 1.0 - ESTIMATED_PAYMENT_SAME_FY_SHARE
@@ -286,6 +321,19 @@ def test_section_6655_timing_is_the_convolution_on_the_path():
 
     assert policy.get_phase_in_factor(2026) > 1.0
     assert policy.get_phase_in_factor(2034) < 1.0
+
+
+def test_a_row_counted_in_calendar_years_has_each_years_tax_in_it():
+    """Tax Foundation's ten years are calendar years, so nothing is paid later.
+
+    The two rows compared with it set :attr:`same_fiscal_year_share` to 1.0. A page
+    counts fiscal years and keeps three quarters.
+    """
+    for factory in (create_biden_corporate_rate_only, create_republican_corporate_cut):
+        calendar = factory(start_year=2027, same_fiscal_year_share=1.0)
+        assert [calendar.get_phase_in_factor(year) for year in range(2027, 2037)] == [1.0] * 10
+        fiscal = factory(start_year=2027)
+        assert fiscal.get_phase_in_factor(2027) == ESTIMATED_PAYMENT_SAME_FY_SHARE
 
 
 def test_the_convolution_degenerates_to_the_old_closed_form_under_constant_growth():
@@ -312,7 +360,10 @@ def test_reported_mode_keeps_the_base_class_phase_factor():
         assert policy.get_phase_in_factor(year) == 1.0
 
 
-def test_derived_reproduces_the_identity_year_by_year(scorer):
+@pytest.mark.parametrize(
+    ("vintage", "ten_year"), [("cbo_feb_2024", -144.91), ("cbo_feb_2026", -133.63)]
+)
+def test_derived_reproduces_the_identity_year_by_year(scorer, vintage, ten_year):
     """The whole derived identity, recomputed here from the published inputs.
 
     Five factors and nothing else: CBO's projected receipts, the anchor ratio,
@@ -323,6 +374,7 @@ def test_derived_reproduces_the_identity_year_by_year(scorer):
     """
     delta = 0.01
     policy = create_corporate_rate_change(delta, mode=CORPORATE_MODE_DERIVED)
+    policy.receipts_vintage = vintage
     reform_rate = CURRENT_CORPORATE_RATE + delta
     carry = 1.0 - ESTIMATED_PAYMENT_SAME_FY_SHARE
     factor = marginal_credit_factor()
@@ -330,18 +382,18 @@ def test_derived_reproduces_the_identity_year_by_year(scorer):
     expected = 0.0
     for t in range(10):
         year = policy.start_year + t
-        base = cbo_corporate_receipts(year) * BASE_PER_DOLLAR_OF_RECEIPTS
+        base = cbo_corporate_receipts(year, vintage) * BASE_PER_DOLLAR_OF_RECEIPTS
         phase = (
             ESTIMATED_PAYMENT_SAME_FY_SHARE
             if t == 0
             else ESTIMATED_PAYMENT_SAME_FY_SHARE
-            + carry * projected_statutory_base(year - 1) / base
+            + carry * projected_statutory_base(year - 1, vintage) / base
         )
         revenue = delta * base * factor * phase
         expected += -revenue + revenue * PROFIT_SHIFTING_SEMI_ELASTICITY * reform_rate
 
     assert _ten_year(scorer, policy) == pytest.approx(expected, rel=1e-9)
-    assert _ten_year(scorer, policy) == pytest.approx(-144.91, abs=0.01)
+    assert _ten_year(scorer, policy) == pytest.approx(ten_year, abs=0.01)
 
 
 def test_the_engine_does_not_regrow_the_projected_path(scorer):
@@ -351,6 +403,7 @@ def test_the_engine_does_not_regrow_the_projected_path(scorer):
     figure the identity above computes.
     """
     policy = create_corporate_rate_change(0.01, mode=CORPORATE_MODE_DERIVED)
+    policy.receipts_vintage = "cbo_feb_2024"
     assert policy.uses_projected_base() is True
     assert create_corporate_rate_change(0.01, mode=CORPORATE_MODE_REPORTED).uses_projected_base() is False
 
@@ -558,7 +611,7 @@ def test_decision_1_ranks_the_two_modes_on_the_registered_targets(scorer):
         errors = [
             abs(_ten_year(scorer, scenario["policy_factory"](mode=mode)) - target)
             / abs(target)
-            for scenario in CORPORATE_VALIDATION_SCENARIOS.values()
+            for scenario in (CORPORATE_VALIDATION_SCENARIOS[key] for key in DECISION_ONE_ROWS)
             for target in (scenario["expected_10yr"],)
         ]
         means[mode] = sum(errors) / len(errors)
@@ -606,18 +659,31 @@ def test_the_corporate_runner_prints_both_modes():
     from fiscal_model.validation.specialized_business import validate_all_corporate
 
     means = {}
+    newer = {}
     for mode in (CORPORATE_MODE_REPORTED, CORPORATE_MODE_DERIVED):
         rows = validate_all_corporate(verbose=False, mode=mode)
-        # Three since 2026-09-05: the FY2022 Green Book's rate-only row is the
-        # module's second published benchmark and its first reconstruction.
-        assert len(rows) == 3
-        means[mode] = sum(abs(row.percent_difference) for row in rows) / len(rows)
+        # Three from 2026-09-05, when the FY2022 Green Book's rate-only row became
+        # the module's second published benchmark, and five since 2026-12-23.
+        assert len(rows) == 5
+        assert [row.policy_id for row in rows[:3]] == list(DECISION_ONE_ROWS)
+        means[mode] = sum(abs(row.percent_difference) for row in rows[:3]) / 3
+        newer[mode] = [abs(row.percent_difference) for row in rows[3:]]
 
     # Reported was 1.92% before the offset-sign sweep signed its offset and
     # 13.02% after it; both readings scored `trump_corporate_15` against this
     # model's own +$1,920B. These are the figures against published targets.
     assert means[CORPORATE_MODE_REPORTED] == pytest.approx(48.18, abs=0.01)
     assert means[CORPORATE_MODE_DERIVED] == pytest.approx(26.13, abs=0.05)
+
+    # On Tax Foundation's two July 2026 figures the older method is the closer one,
+    # because it reads no forecast: it gives the same amount for any decade. It is
+    # 28.9% above CBO's December 2026 figure for two points, where the default is
+    # 9.7% below, and over all five rows the default still has the smaller mean.
+    assert newer[CORPORATE_MODE_REPORTED] == pytest.approx([0.91, 8.42], abs=0.01)
+    assert newer[CORPORATE_MODE_DERIVED] == pytest.approx([31.97, 15.59], abs=0.01)
+    over_five = {mode: (means[mode] * 3 + sum(newer[mode])) / 5 for mode in means}
+    assert over_five[CORPORATE_MODE_DERIVED] == pytest.approx(25.2, abs=0.05)
+    assert over_five[CORPORATE_MODE_REPORTED] == pytest.approx(30.8, abs=0.05)
 
     default = validate_all_corporate(verbose=False)
     reported = validate_all_corporate(verbose=False, mode=CORPORATE_APP_MODE)
@@ -643,29 +709,30 @@ def test_the_corporate_runner_refuses_an_unknown_mode():
 def test_every_transcribed_block_totals_what_cbo_publishes():
     """The ten annuals against CBO's own printed ten-year total, per block.
 
-    Two reproduce it to the cent and two differ by CBO's own rounding - the same
-    artefact the alternatives CSV shows on Option 64 itself (Table 1-1 gives
+    Three reproduce it to the tenth and two differ by CBO's own rounding - the
+    same artefact the alternatives CSV shows on Option 64 itself (Table 1-1 gives
     136.0 where the alternatives file gives 135.7).
     """
-    from fiscal_model.corporate import CORPORATE_RECEIPTS_BLOCK_SOURCING
-
-    # first year, CBO's printed ten-year total, and the rounding difference the
-    # annuals carry against it. The difference is asserted per block rather than
-    # under one blanket tolerance: September 2020's is 0.2, twice February
-    # 2024's 0.1, and a blanket 0.15 would have hidden that rather than
-    # recorded it.
+    # The year the path opens, the first year of CBO's ten, CBO's printed
+    # ten-year total, and the rounding difference the annuals carry against it.
+    # The difference is asserted per block rather than under one blanket
+    # tolerance: September 2020's is 0.2, twice February 2024's 0.1, and a blanket
+    # 0.15 would have hidden that rather than recorded it. February 2026's path
+    # opens two years before its ten: fiscal 2025 is an actual, and CBO counts
+    # fiscal 2026 apart from the ten that follow it.
     expected = {
-        "cbo_apr_2018": (2019, 3846.6, 0.0),
-        "cbo_sep_2020": (2021, 3152.4, +0.2),
-        "cbo_may_2022": (2023, 4754.9, 0.0),
-        "cbo_feb_2024": (2025, 5094.0, -0.1),
+        "cbo_apr_2018": (2019, 2019, 3846.6, 0.0),
+        "cbo_sep_2020": (2021, 2021, 3152.4, +0.2),
+        "cbo_may_2022": (2023, 2023, 4754.9, 0.0),
+        "cbo_feb_2024": (2025, 2025, 5094.0, -0.1),
+        "cbo_feb_2026": (2025, 2027, 4976.7, 0.0),
     }
     assert set(CORPORATE_RECEIPTS_BLOCK_SOURCING) == set(expected)
 
-    for vintage, (first_year, printed_total, rounding) in expected.items():
-        table = cbo_receipts_by_fiscal_year(vintage)
-        assert [year for year, _ in table] == list(range(first_year, first_year + 10))
-        assert sum(value for _, value in table) == pytest.approx(
+    for vintage, (opens, first_year, printed_total, rounding) in expected.items():
+        path = dict(cbo_receipts_by_fiscal_year(vintage))
+        assert list(path) == list(range(opens, first_year + 10))
+        assert sum(path[year] for year in range(first_year, first_year + 10)) == pytest.approx(
             printed_total + rounding, abs=0.05
         )
         # No block is more than a quarter of a billion from CBO's own total,
@@ -682,7 +749,6 @@ def test_every_block_a_score_may_read_is_graded_a_published_path():
     """
     from fiscal_model.corporate import (
         CORPORATE_RECEIPTS_BLOCK_DOCUMENT,
-        CORPORATE_RECEIPTS_BLOCK_SOURCING,
         corporate_receipts_document,
         corporate_receipts_sourcing,
     )
@@ -700,7 +766,7 @@ def test_every_block_a_score_may_read_is_graded_a_published_path():
         corporate_receipts_document(v).split("publication ")[1]
         for v in CORPORATE_RECEIPTS_BLOCK_SOURCING
     }
-    assert len(publications) == 4
+    assert len(publications) == 5
 
     assert corporate_receipts_sourcing("cbo_jan_2025") == "ungraded"
     with pytest.raises(ValueError, match="not 'published_path'"):
@@ -715,7 +781,6 @@ def test_the_two_pre_tcja_outlooks_are_deliberately_not_scorable():
     reads. That is the guard rail rather than an omission, asserted in both
     directions.
     """
-    from fiscal_model.corporate import CORPORATE_RECEIPTS_BLOCK_SOURCING
     from scripts.corporate_yield_reconciliation import BASELINES
 
     for key in ("cbo_mar_2016", "cbo_jun_2017"):
@@ -731,22 +796,33 @@ def test_the_two_pre_tcja_outlooks_are_deliberately_not_scorable():
 def test_the_analysis_table_and_the_data_file_are_one_transcription():
     """Two copies of one CBO table is how a transcription drifts.
 
-    ``BASELINES`` fills the four scored blocks' annuals from
-    ``cbo_corporate_receipts.csv``. This fails if someone re-literalises them.
+    ``BASELINES`` fills the scored blocks' annuals from the paths a score reads.
+    This fails if someone re-literalises them.
     """
-    from fiscal_model.corporate import CORPORATE_RECEIPTS_BLOCK_SOURCING
     from scripts.corporate_yield_reconciliation import BASELINES
 
     for key in CORPORATE_RECEIPTS_BLOCK_SOURCING:
-        table = cbo_receipts_by_fiscal_year(key)
-        assert BASELINES[key]["annual"] == [value for _, value in table]
-        assert BASELINES[key]["start_year"] == table[0][0]
+        path = dict(cbo_receipts_by_fiscal_year(key))
+        first = BASELINES[key]["start_year"]
+        assert BASELINES[key]["annual"] == [path[year] for year in range(first, first + 10)]
+        assert first + 9 == max(path)
+
+
+def test_the_yield_script_quotes_the_two_current_rows():
+    """Its table 3c prints two of the calculator's own figures, typed there."""
+    from fiscal_model.validation.specialized_business import validate_corporate_policy
+    from scripts.corporate_yield_reconciliation import MODEL_ROWS_2026
+
+    for (_label, step_pp, typed, _scope), row_id in zip(
+        MODEL_ROWS_2026, ("corporate_28_current_law", "corporate_15_current_law"), strict=True
+    ):
+        scored = validate_corporate_policy(row_id, verbose=False)
+        assert step_pp * typed < 0
+        assert typed == pytest.approx(scored.model_10yr, abs=0.005)
 
 
 def test_the_four_corporate_rows_name_their_own_outlook_edition():
     """A transcribed shape input, not a knob: each volume names its baseline."""
-    from fiscal_model.corporate import CORPORATE_RECEIPTS_BLOCK_SOURCING
-
     expected = {
         "cbo2019_opt24_corporate_rate_1pp": "cbo_apr_2018",
         "cbo2021_opt19_corporate_rate_1pp": "cbo_sep_2020",
@@ -771,17 +847,38 @@ def test_the_four_corporate_rows_name_their_own_outlook_edition():
     assert named == set(expected)
 
 
-def test_a_record_that_names_no_edition_keeps_the_module_default():
-    """The default is what makes every preset and app surface byte-identical."""
-    # ``biden_corporate_28`` and ``tcja_2017_corporate`` are the corporate
-    # records that name no edition; ``trump_corporate_15`` and
-    # ``biden_corporate_28_fy2022`` live in the calibrated registry and are
-    # built by factories that set no ``receipts_vintage`` at all.
-    for policy_id in ("biden_corporate_28", "tcja_2017_corporate"):
-        assert KNOWN_SCORES[policy_id].corporate_receipts_vintage is None
+def test_an_older_comparison_does_not_move_with_the_current_edition():
+    """A new CBO baseline must not re-score a figure published before it.
 
-    for factory in (create_biden_corporate_rate_only, create_republican_corporate_cut):
+    ``biden_corporate_28`` and ``tcja_2017_corporate`` name no edition on their
+    records, so the fallback keeps February 2024, the one they were entered on.
+    The three rows of the real-policy tier from before the July 2025 tax law name
+    it in their scenarios.
+    """
+    from fiscal_model.validation.scenarios import CORPORATE_VALIDATION_SCENARIOS
+
+    for policy_id in ("biden_corporate_28", "tcja_2017_corporate"):
+        score = KNOWN_SCORES[policy_id]
+        assert score.corporate_receipts_vintage is None
+        assert create_policy_from_score(score).receipts_vintage == CALIBRATION_RECEIPTS_VINTAGE
+
+    for scenario_id in ("biden_corporate_28", "biden_corporate_28_fy2022", "trump_corporate_15"):
+        policy = CORPORATE_VALIDATION_SCENARIOS[scenario_id]["policy_factory"]()
+        assert policy.receipts_vintage == CALIBRATION_RECEIPTS_VINTAGE == "cbo_feb_2024"
+        assert policy.start_year == 2025
+        assert policy.same_fiscal_year_share == ESTIMATED_PAYMENT_SAME_FY_SHARE
+
+
+def test_a_current_score_names_no_edition_and_gets_the_current_one():
+    """Every factory, and a policy built by hand, as Tailor, Ask and the API build one."""
+    for factory in (
+        create_biden_corporate_rate_only,
+        create_republican_corporate_cut,
+        create_biden_corporate_proposal,
+        create_tcja_corporate_repeal,
+    ):
         assert factory().receipts_vintage == CORPORATE_RECEIPTS_VINTAGE
+    assert create_corporate_rate_change(0.01).receipts_vintage == CORPORATE_RECEIPTS_VINTAGE
 
     policy = CorporateTaxPolicy(
         name="default",
@@ -790,10 +887,22 @@ def test_a_record_that_names_no_edition_keeps_the_module_default():
         rate_change=0.01,
         mode=CORPORATE_MODE_DERIVED,
     )
-    assert policy.receipts_vintage == CORPORATE_RECEIPTS_VINTAGE == "cbo_feb_2024"
+    assert policy.receipts_vintage == CORPORATE_RECEIPTS_VINTAGE
+    assert policy.same_fiscal_year_share == ESTIMATED_PAYMENT_SAME_FY_SHARE
 
 
-def test_the_anchor_is_one_ratio_for_four_paths_and_nothing_was_retuned():
+def test_the_credit_factor_stays_on_the_edition_its_two_estimates_used():
+    """A new CBO baseline moves the receipts and leaves the factor alone."""
+    import inspect
+
+    from fiscal_model.corporate import window_marginal_share
+
+    default = inspect.signature(window_marginal_share).parameters["vintage"].default
+    assert default == CALIBRATION_RECEIPTS_VINTAGE
+    assert marginal_credit_factor() == pytest.approx(0.739035262984, abs=1e-12)
+
+
+def test_the_anchor_is_one_ratio_for_every_path_and_nothing_was_retuned():
     """Section 1.4: a per-edition anchor would be a fitted degree of freedom.
 
     April 2018's own completed history is FY2017 (35%) and FY2018 (the IRC
@@ -803,10 +912,6 @@ def test_the_anchor_is_one_ratio_for_four_paths_and_nothing_was_retuned():
     pinned so the install cannot have been bought by moving one.
     """
     from fiscal_model.corporate import BASE_PER_DOLLAR_OF_RECEIPTS as ANCHOR
-    from fiscal_model.corporate import (
-        BASELINE_TAXABLE_PROFITS_BILLIONS,
-        CORPORATE_RECEIPTS_BLOCK_SOURCING,
-    )
     from fiscal_model.corporate import CORPORATE_BASE_GROWTH as GROWTH
 
     assert ANCHOR == pytest.approx(4.80133, abs=1e-5)
@@ -853,12 +958,13 @@ def test_the_phase_factor_reads_the_rows_own_block_not_the_default():
     # Below 1.0 on a rising path, above it on a falling one - the property the
     # closed form under constant growth cannot express.
     assert policy.get_phase_in_factor(2020) < 1.0
-    default = CorporateTaxPolicy(
+    february_2024 = CorporateTaxPolicy(
         name="feb 2024",
         description="",
         policy_type=PolicyType.CORPORATE_TAX,
         rate_change=0.01,
         mode=CORPORATE_MODE_DERIVED,
         start_year=2025,
+        receipts_vintage="cbo_feb_2024",
     )
-    assert default.get_phase_in_factor(2026) > 1.0
+    assert february_2024.get_phase_in_factor(2026) > 1.0

@@ -153,8 +153,8 @@ def _write(path: Path, payload: Any, *, compact: bool = False) -> None:
 #: multi-house score uses the converted per-point record. A policy whose own
 #: target is a published range uses that range, not a scaled rate.
 STRIP_POLICY_IDS: dict[str, str] = {
-    "corporate-28pct": "biden_corporate_28",
-    "corporate-15pct": "trump_corporate_15",
+    "corporate-28pct": "corporate_28_current_law",
+    "corporate-15pct": "corporate_15_current_law",
     "pillar-two-adoption": "pillar_two_adoption",
     "tariff-reciprocal": "reciprocal_tariffs",
     "tariff-universal-10pct": "trump_universal_10",

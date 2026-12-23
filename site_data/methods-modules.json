@@ -147,7 +147,7 @@
       "equations": [
         {
           "text": "static = delta * projected_statutory_base(year) * marginal_credit_factor",
-          "where": "delta is the reform statutory rate minus the baseline rate, projected_statutory_base scales CBO's corporate receipts path by the base-per-receipt-dollar ratio, and marginal_credit_factor adjusts for credit carryforwards.",
+          "where": "delta is the reform statutory rate minus the baseline rate, projected_statutory_base scales CBO's corporate receipts path by the base-per-receipt-dollar ratio, and marginal_credit_factor brings the revenue per point of rate to what Tax Foundation and the Penn Wharton Budget Model estimated for a higher rate.",
           "source_symbol": "_derived_rate_effect"
         },
         {
@@ -171,10 +171,12 @@
       "worked_example": "corporate-28pct",
       "shortcuts": [
         "The international, research expensing, bonus depreciation, and book minimum provisions use fixed annual base constants rather than a firm-level corporate microsimulation.",
-        "Published estimators disagree on the per-point corporate yield, and the residual between agency estimates is a disagreement this module cannot close."
+        "Published estimators disagree about how much a point of corporate rate raises. I set it from two estimates, and Tax Foundation's newest one is far higher than the one I used.",
+        "I leave out the corporate minimum tax, and businesses that would change to or from the corporate form."
       ],
       "drawn_from": [
         "fiscal_model/corporate.py",
+        "fiscal_model/data_files/validation/corporate_rate_scores.csv",
         "site_data/parameters.json"
       ],
       "parameters": [
@@ -182,7 +184,7 @@
           "id": "corporate_base_per_receipt_dollar",
           "name": "Corporate base",
           "display": "CBO's corporate receipts path × 4.80 base per dollar of receipts",
-          "source": "CBO publication 59710; IRS SOI"
+          "source": "IRS SOI Table 11; Treasury Monthly Treasury Statement"
         },
         {
           "id": "corporate_credit_factor",

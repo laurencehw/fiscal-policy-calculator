@@ -46,6 +46,14 @@ W6 replaced the growth constant with CBO's own receipts path, which takes the
 derived marginal share from 0.60→1.02 across the window to a flat **0.83** —
 Treasury's neighbourhood, above JCT's 0.559, and the residual is a disagreement
 between estimators that this module cannot close.
+
+Which edition of CBO's receipts
+-------------------------------
+A current score reads the February 2026 projection, the baseline the app and the
+website name (``planning/lanes/REVIEW_corporate_receipts.md``). A row that tests
+the calculator against an older estimate names the edition that estimate used.
+The credit factor is worked out on February 2024's, because its two estimates
+were made against it.
 """
 
 import csv
@@ -54,6 +62,8 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
+from .cbo_revenue_detail import series as cbo_revenue_series
+from .cbo_tax_parameters import DEFAULT_BASELINE_VINTAGE
 from .policies import PolicyType, TaxPolicy
 
 # =============================================================================
@@ -110,25 +120,23 @@ CORPORATE_MODES = (CORPORATE_MODE_REPORTED, CORPORATE_MODE_DERIVED)
 #: Owner decision ⑤ held this at ``reported`` until H3b could re-measure once;
 #: lane ``planning/lanes/R5_h3b_corporate.md`` did, on the finished tree, and
 #: **``derived`` wins both of the two metrics this repository records**, so the
-#: default moved on 2026-09-11.
+#: default moved on 2026-09-11. Against the three estimates published before the
+#: July 2025 tax law, on the February 2024 receipts:
 #:
 #: ================================  ==========  ==========  =========  ========
 #: Benchmark                         Target      Reported    Derived    Winner
 #: ================================  ==========  ==========  =========  ========
 #: ``biden_corporate_28``            -$1,347.0B  3.73%       29.08%     reported
 #: ``biden_corporate_28_fy2022``     -$857.8B    62.88%      11.37%     derived
-#: ``trump_corporate_15``            +$673.1B    121.63%     80.86%     derived
-#: **mean abs**                                  **62.75%**  **40.44%** derived
+#: ``trump_corporate_15``            +$673.1B    77.92%      37.95%     derived
+#: **mean abs**                                  **48.18%**  **26.13%** derived
 #: ================================  ==========  ==========  =========  ========
 #:
 #: **Read that as the two-of-three-rows-won result it is.** ``derived`` wins
 #: the mean by 22 points and wins the two rate-only published rows; it loses
 #: ``biden_corporate_28``, whose target bundles GILTI and whose ``reported``
-#: constant is **fitted** to it. ``trump_corporate_15`` is still a bundled run
-#: whose bonus-depreciation leg (+$294.15B of +$1,491.8B) neither mode prices
-#: from a published figure — the credit factor moved the rate leg, not the
-#: bonus-depreciation gap. Neither mode was retuned to win this comparison and
-#: :data:`BASELINE_TAXABLE_PROFITS_BILLIONS` is untouched.
+#: constant is **fitted** to it. Neither mode was retuned to win this comparison
+#: and :data:`BASELINE_TAXABLE_PROFITS_BILLIONS` is untouched.
 #:
 #: The second metric is independent of any target and still points the same way
 #: (``planning/lanes/HSB_h3a_corporate_range.md`` §6.3 finding 4). Four houses
@@ -194,23 +202,32 @@ MTS_RECEIPTS_PATH = (
 #: than a target problem.
 CORPORATE_BASE_GROWTH = 0.04
 
-#: The **default** block of :data:`CBO_RECEIPTS_PATH` the derived path reads.
-#: The value matches ``BaselineVintage.CBO_FEB_2024``'s own string: the vintage
-#: the CBO Options battery is scored on, the vintage CBO's December 2024 Options
-#: volume names for its revenue options, and the vintage ``cbo_opt64``'s target
-#: is priced against.
+#: The CBO edition a **current** score reads: the baseline the app, the API and
+#: the website name. It was ``cbo_feb_2024`` until 2026-12-23, so the two
+#: corporate pages named February 2026 over scores worked out from February
+#: 2024's receipts (``planning/lanes/REVIEW_corporate_receipts.md``).
 #:
-#: It is a *default*, not the only block, since
-#: ``planning/lanes/CORP_outlook_vintages.md``. A caller that knows which CBO
-#: Outlook its score was priced against names it —
-#: :attr:`CorporateTaxPolicy.receipts_vintage`, set from
-#: ``CBOScore.corporate_receipts_vintage`` on the four Tier 1 corporate rows —
-#: and everything else keeps this one. Every factory, every preset and every app
-#: surface is on this default, which is why wiring the three older Outlooks
-#: moved no shipped number.
-CORPORATE_RECEIPTS_VINTAGE = "cbo_feb_2024"
+#: It is a default. A row whose published figure was measured on an older
+#: edition names that edition in :attr:`CorporateTaxPolicy.receipts_vintage`:
+#: the four option checks through ``CBOScore.corporate_receipts_vintage``
+#: (``planning/lanes/CORP_outlook_vintages.md``), and the three real-policy
+#: checks from before the July 2025 tax law through their validation scenarios.
+CORPORATE_RECEIPTS_VINTAGE = DEFAULT_BASELINE_VINTAGE
 
-#: How each receipts block in :data:`CBO_RECEIPTS_PATH` is obtained, on
+#: The edition the credit factor's two estimates were compared with.
+#: :func:`marginal_credit_factor` is worked out on it whatever
+#: :data:`CORPORATE_RECEIPTS_VINTAGE` says, so a new CBO baseline moves the
+#: receipts and leaves the factor alone.
+CALIBRATION_RECEIPTS_VINTAGE = "cbo_feb_2024"
+
+#: Editions read from CBO's revenue table (:mod:`fiscal_model.cbo_revenue_detail`)
+#: rather than :data:`CBO_RECEIPTS_PATH`, so no figure is transcribed twice.
+#: February 2024 is not one of them: under that name the revenue table holds
+#: CBO's June 2024 edition, the nearest one CBO publishes there.
+REVENUE_TABLE_VINTAGES = frozenset({"cbo_feb_2026"})
+REVENUE_TABLE_SERIES = "rev_corporate_income"
+
+#: How each receipts edition is obtained, on
 #: ``baseline.CORPORATE_RECEIPTS_SOURCING``'s own vocabulary.
 #:
 #: ``published_path``
@@ -229,6 +246,7 @@ CORPORATE_RECEIPTS_BLOCK_SOURCING: dict[str, str] = {
     "cbo_sep_2020": "published_path",
     "cbo_may_2022": "published_path",
     "cbo_feb_2024": "published_path",
+    "cbo_feb_2026": "published_path",
 }
 
 #: The document each receipts block is transcribed from, so a report can name
@@ -251,6 +269,10 @@ CORPORATE_RECEIPTS_BLOCK_DOCUMENT: dict[str, str] = {
     "cbo_feb_2024": (
         "CBO, The Budget and Economic Outlook: 2024 to 2034 (February 2024), "
         "publication 59710, Table 1-1"
+    ),
+    "cbo_feb_2026": (
+        "CBO, Revenue Projections, by Category (February 2026), the data behind "
+        "The Budget and Economic Outlook: 2026 to 2036, publication 61882"
     ),
 }
 
@@ -381,28 +403,34 @@ def _load_cbo_receipts() -> tuple[dict[str, str], ...]:
         return tuple(csv.DictReader(body))
 
 
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=8)
 def cbo_receipts_by_fiscal_year(
     vintage: str = CORPORATE_RECEIPTS_VINTAGE,
 ) -> tuple[tuple[int, float], ...]:
     """
-    One vintage's projected corporate receipts path, sorted by fiscal year.
+    One edition's corporate receipts path, sorted by fiscal year.
+
+    An edition in :data:`REVENUE_TABLE_VINTAGES` opens with the last finished
+    fiscal year, which CBO records as an actual. The others hold their ten
+    projected years only.
 
     A vintage with no transcribed block raises rather than falling back to
     another one's numbers: a score reported as "on the January 2025 baseline"
     when it was computed on February 2024's would be a false provenance claim,
     and the caller decides what to do about it.
     """
-    rows = tuple(
-        (int(row["fiscal_year"]), float(row["corporate_receipts_billions"]))
-        for row in _load_cbo_receipts()
-        if row["vintage"] == vintage
-    )
+    if vintage in REVENUE_TABLE_VINTAGES:
+        rows = tuple(cbo_revenue_series(vintage, REVENUE_TABLE_SERIES).items())
+    else:
+        rows = tuple(
+            (int(row["fiscal_year"]), float(row["corporate_receipts_billions"]))
+            for row in _load_cbo_receipts()
+            if row["vintage"] == vintage
+        )
     if len(rows) < 2:
         raise KeyError(
             f"No corporate-receipts path transcribed for vintage {vintage!r}; "
-            f"{CBO_RECEIPTS_PATH.name} carries "
-            f"{sorted({row['vintage'] for row in _load_cbo_receipts()})}"
+            f"the editions on file are {sorted(CORPORATE_RECEIPTS_BLOCK_SOURCING)}"
         )
     return tuple(sorted(rows))
 
@@ -419,8 +447,7 @@ def corporate_receipts_document(vintage: str) -> str:
     except KeyError:
         raise KeyError(
             f"No document recorded for corporate-receipts block {vintage!r}; "
-            f"{CBO_RECEIPTS_PATH.name} carries "
-            f"{sorted(CORPORATE_RECEIPTS_BLOCK_DOCUMENT)}"
+            f"the editions on file are {sorted(CORPORATE_RECEIPTS_BLOCK_DOCUMENT)}"
         ) from None
 
 
@@ -428,7 +455,7 @@ def cbo_corporate_receipts(
     fiscal_year: int, vintage: str = CORPORATE_RECEIPTS_VINTAGE
 ) -> float:
     """
-    CBO's projected corporate income tax receipts for a fiscal year, in billions.
+    CBO's corporate income tax receipts for a fiscal year, in billions.
 
     Outside the tabulated window the nearest observed growth rate is continued,
     so a caller that asks for a year the vintage does not project gets an
@@ -503,7 +530,7 @@ BASE_PER_DOLLAR_OF_RECEIPTS = base_per_dollar_of_receipts()
 
 #: CBO February 2024 Outlook (pub. 59710) Table 1-1 printed total, the
 #: denominator Tax Foundation 2024 and PWBM 2024 are normalised against.
-#: Same figure ``estimator_ranges.CORPORATE_RECEIPTS_10YR_BILLIONS`` carries.
+#: Same figure ``estimator_ranges.CORPORATE_RECORD_2024`` carries.
 CBO_FEB_2024_CORPORATE_RECEIPTS_10YR_BILLIONS = 5094.0
 
 #: Published *rate-only* implied marginal shares that are **not** in the
@@ -559,7 +586,7 @@ _CALIBRATION_WINDOW_YEARS = 10
 
 def window_marginal_share(
     rate_change: float = 0.01,
-    vintage: str = CORPORATE_RECEIPTS_VINTAGE,
+    vintage: str = CALIBRATION_RECEIPTS_VINTAGE,
     start_year: int = _CALIBRATION_WINDOW_START_YEAR,
     duration_years: int = _CALIBRATION_WINDOW_YEARS,
     credit_factor: float = 1.0,
@@ -567,7 +594,8 @@ def window_marginal_share(
     """Implied share of the vintage's average receipts-implied base.
 
     Net ten-year yield (after the Heckemeyer offset and IRC §6655 phase)
-    divided by ``Δτ`` divided by the vintage's average ``receipts / τ``.
+    divided by ``Δτ`` divided by the vintage's average ``receipts / τ``. The
+    defaults are the calibration's own edition and window.
     ``credit_factor=1.0`` is the mechanical identity before extra §38(c)
     absorption; :func:`marginal_credit_factor` is the calibrated value.
     """
@@ -613,7 +641,10 @@ def marginal_credit_factor() -> float:
     share (R5; SOI's excess-position tables stop at TY2010).
 
     This factor is the ratio of :data:`RATE_ONLY_CALIBRATION_MEAN_SHARE` to
-    the mechanical +1pp share. It is **not** JCT's 0.559 and it is **not**
+    the mechanical +1pp share, both on :data:`CALIBRATION_RECEIPTS_VINTAGE`.
+    The two houses' 2026 estimates are higher and do not agree on a value
+    (``planning/lanes/REVIEW_corporate_receipts.md`` §2.2), so the factor was not
+    reset to them. It is **not** JCT's 0.559 and it is **not**
     the 0.5785 that reproduces Option 64: those four rows are held out, and
     a test refuses a factor that lands the +1pp share within one point of
     either forbidden number. The implied extra absorption sits between the
@@ -636,14 +667,13 @@ def projected_statutory_base(
     definition), and applying it twice was the double count this construction
     exists to avoid.
 
-    ``vintage`` names which CBO Outlook's receipts path to read. The default is
-    February 2024, which every factory, preset and app surface uses; the four
+    ``vintage`` names which CBO edition's receipts path to read. The default is
+    the current one, which every factory, preset and app surface uses. The four
     Tier 1 corporate ``+1pp`` rows name the edition their own *Options* volume
     was priced against, so a target published on the April 2018 baseline is
-    scored against April 2018's receipts rather than against February 2024's
-    walked backwards six years.
+    scored against April 2018's receipts rather than against today's.
 
-    **One ratio, four paths.** :data:`BASE_PER_DOLLAR_OF_RECEIPTS` is not
+    **One ratio, every path.** :data:`BASE_PER_DOLLAR_OF_RECEIPTS` is not
     re-anchored per vintage and must not be. It is ``1.0083 / tau`` — a wedge
     between two published measurements of *one completed year's* base, measured
     at a 21 percent statutory rate. April 2018's own completed history is FY2017
@@ -935,7 +965,7 @@ class CorporateTaxPolicy(TaxPolicy):
 
     # Scoring mode: "reported" (fitted profits aggregate, flat offset) or
     # "derived" (SOI statutory base, published credit ratio, semi-elastic
-    # offset, IRC 6655 timing). Decision 1 keeps the app on ``reported``.
+    # offset, IRC 6655 timing). See CORPORATE_APP_MODE for which one ships.
     mode: str = CORPORATE_APP_MODE
 
     # Derived-mode behavioural parameter. Frozen at the module constant; a
@@ -943,13 +973,18 @@ class CorporateTaxPolicy(TaxPolicy):
     # forbids, and no factory or validation shape sets it.
     profit_shifting_semi_elasticity: float = PROFIT_SHIFTING_SEMI_ELASTICITY
 
-    # Which CBO Outlook's corporate receipts path the derived rate channel
-    # prices against. A SHAPE INPUT, not a parameter: it names the document the
-    # score is being compared with, and the validation runner sets it from each
-    # CBOScore's own `corporate_receipts_vintage`. The default is the module
-    # constant, so every factory, preset and app surface reads February 2024
-    # exactly as before. Inert in `reported` mode, which reads no receipts path.
+    # Which CBO edition's corporate receipts path the derived rate channel
+    # prices against. A SHAPE INPUT, not a parameter: a validation row names the
+    # edition its published figure was measured on, and every other caller keeps
+    # the current one. Inert in `reported` mode, which reads no receipts path.
     receipts_vintage: str = CORPORATE_RECEIPTS_VINTAGE
+
+    # Share of a year's corporate tax paid in the same year. A page counts fiscal
+    # years, and three of the four instalments fall inside the fiscal year. A
+    # source that counts calendar years, such as Tax Foundation, has the whole
+    # year's tax in the year, so a row compared with it sets 1.0. Inert in
+    # `reported` mode.
+    same_fiscal_year_share: float = ESTIMATED_PAYMENT_SAME_FY_SHARE
 
     def __post_init__(self):
         """Set policy type to corporate."""
@@ -980,7 +1015,8 @@ class CorporateTaxPolicy(TaxPolicy):
         A tax-year liability change is not a fiscal-year receipt change. Three
         of the four estimated instalments fall inside the tax year's own fiscal
         year and one falls in the next, so
-        ``FY_t = 0.75 L_t + 0.25 L_(t-1)``. That convolution used to collapse to
+        ``FY_t = 0.75 L_t + 0.25 L_(t-1)``, with 0.75 read from
+        :attr:`same_fiscal_year_share`. That convolution used to collapse to
         a constant — ``0.75 + 0.25 / (1 + g) = 0.99038`` — because ``L`` grew at
         a constant :data:`CORPORATE_BASE_GROWTH`. On a projected path it does
         not, so the factor is the convolution itself, ``0.75 + 0.25 B(t-1)/B(t)``,
@@ -991,7 +1027,7 @@ class CorporateTaxPolicy(TaxPolicy):
         The factor **exceeds 1.0** wherever the projected base falls, which is
         not a bug: a fiscal year that collects a quarter of a larger previous
         tax year collects more than its own. CBO's February 2024 path falls in
-        FY2026 and FY2027.
+        FY2026 and FY2027, and its February 2026 path in FY2026.
 
         ``reported`` mode returns the base class's factor unchanged.
         """
@@ -999,12 +1035,12 @@ class CorporateTaxPolicy(TaxPolicy):
         if self.mode != CORPORATE_MODE_DERIVED or base == 0.0:
             return base
         if year <= self.start_year:
-            return base * ESTIMATED_PAYMENT_SAME_FY_SHARE
-        carry = 1.0 - ESTIMATED_PAYMENT_SAME_FY_SHARE
+            return base * self.same_fiscal_year_share
+        carry = 1.0 - self.same_fiscal_year_share
         prior_share = projected_statutory_base(
             year - 1, self.receipts_vintage
         ) / projected_statutory_base(year, self.receipts_vintage)
-        return base * (ESTIMATED_PAYMENT_SAME_FY_SHARE + carry * prior_share)
+        return base * (self.same_fiscal_year_share + carry * prior_share)
 
     def _derived_rate_effect(self, year: int | None = None) -> float:
         """
@@ -1334,16 +1370,28 @@ def create_corporate_rate_change(
 
 def create_biden_corporate_rate_only(
     mode: str = CORPORATE_APP_MODE,
+    *,
+    start_year: int = 2025,
+    receipts_vintage: str = CORPORATE_RECEIPTS_VINTAGE,
+    same_fiscal_year_share: float = ESTIMATED_PAYMENT_SAME_FY_SHARE,
 ) -> CorporateTaxPolicy:
     """
-    Create Biden's corporate rate increase (21%→28%) without international changes.
+    Raise the corporate rate from 21% to 28%, rate change only.
 
-    This matches the CBO/Treasury estimate of ~$1.35T over 10 years for just
-    the rate increase component.
+    Named for the Biden budgets that proposed it. Since the FY2023 budget,
+    Treasury's figure for the proposal has also counted a higher tax on foreign
+    profits, which this leaves out.
+
+    Args:
+        mode: Scoring mode, as in :class:`CorporateTaxPolicy`.
+        start_year: First year at the new rate.
+        receipts_vintage: CBO edition to price against. A row compared with an
+            older estimate names that estimate's edition.
+        same_fiscal_year_share: 1.0 for a row that counts calendar years.
     """
     return CorporateTaxPolicy(
-        name="Biden Corporate Rate to 28%",
-        description="Biden proposal: raise corporate rate from 21% to 28%",
+        name="Raise the Corporate Rate to 28%",
+        description="Raise the corporate tax rate from 21% to 28%",
         policy_type=PolicyType.CORPORATE_TAX,
         rate_change=0.07,  # 21% → 28%
         baseline_rate=CURRENT_CORPORATE_RATE,
@@ -1352,9 +1400,11 @@ def create_biden_corporate_rate_only(
         # No international changes - just rate
         gilti_rate_change=0.0,
         eliminate_fdii=False,
-        start_year=2025,
+        start_year=start_year,
         duration_years=10,
         mode=mode,
+        receipts_vintage=receipts_vintage,
+        same_fiscal_year_share=same_fiscal_year_share,
     )
 
 
@@ -1414,11 +1464,16 @@ def create_tcja_corporate_repeal(
 
 def create_republican_corporate_cut(
     mode: str = CORPORATE_APP_MODE,
+    *,
+    start_year: int = 2025,
+    receipts_vintage: str = CORPORATE_RECEIPTS_VINTAGE,
+    same_fiscal_year_share: float = ESTIMATED_PAYMENT_SAME_FY_SHARE,
 ) -> CorporateTaxPolicy:
     """
-    Create policy for further corporate rate reduction (Trump 2024 proposal).
+    Cut the corporate rate from 21% to 15%, rate change only.
 
-    Lower corporate rate from 21% to 15%, rate change only.
+    Donald Trump proposed it in the 2024 campaign. The arguments are those of
+    :func:`create_biden_corporate_rate_only`.
 
     Until 2026-12-12 this factory also set ``extend_bonus_depreciation=True``,
     which booked an unsourced -$28B a year (about +$288.5B over the window).
@@ -1429,16 +1484,18 @@ def create_republican_corporate_cut(
     2026; see planning/lanes/REVIEW_corporate_15_bonus_depreciation.md.
     """
     return CorporateTaxPolicy(
-        name="Trump Corporate Rate Cut",
-        description="Reduce corporate rate from 21% to 15%",
+        name="Cut the Corporate Rate to 15%",
+        description="Cut the corporate tax rate from 21% to 15%",
         policy_type=PolicyType.CORPORATE_TAX,
         rate_change=-0.06,  # 21% → 15%
         baseline_rate=CURRENT_CORPORATE_RATE,
         corporate_elasticity=0.25,
         include_passthrough_effects=True,
-        start_year=2025,
+        start_year=start_year,
         duration_years=10,
         mode=mode,
+        receipts_vintage=receipts_vintage,
+        same_fiscal_year_share=same_fiscal_year_share,
     )
 
 

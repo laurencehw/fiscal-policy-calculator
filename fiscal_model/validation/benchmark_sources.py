@@ -302,7 +302,8 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "and PWBM at -$1,093.0B, 19% less "
             "(data_files/validation/corporate_rate_scores.csv), and the memo's normalized "
             "metric puts Treasury's implied marginal base at 79.5% of the "
-            "average base against JCT's 55.9%."
+            "average base against JCT's 55.9%. Since 2026-12-23 the 28% page is "
+            "compared with `corporate_28_current_law` instead."
         ),
         alternatives=(
             "FY2024 Green Book, same row: $1,325,759M (FY2024-2033); "
@@ -2673,7 +2674,9 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "a whole-campaign package; the figure transcribed here is PWBM's "
             "+$595.0B, the range's other bound, so the spread stays visible. "
             "The module's constant was NOT retuned to the new figure and the "
-            "row stays `calibrated_to_target=False`, where PR #119 put it."
+            "row stays `calibrated_to_target=False`, where PR #119 put it. "
+            "Since 2026-12-23 the 15% page is compared with "
+            "`corporate_15_current_law` instead."
         ),
         alternatives=(
             "PWBM, 'The 2024 Trump Campaign Policy Proposals' (26 August "
@@ -2685,6 +2688,74 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "section 199 domestic-production deduction reaching a 15% "
             "effective rate for manufacturers only — at about $200B over "
             "FY2026-2035. Not a bound of the range.",
+        ),
+    ),
+    BenchmarkSource(
+        policy_id="corporate_28_current_law",
+        provenance=LINE_ITEM,
+        document=(
+            "Tax Foundation, 'Options for Reforming America's Tax Code 3.0: "
+            "A Policymaker's Guide to Tax Reform Trade-Offs' (July 2026), "
+            "Option 49, 'Raise the Corporate Income Tax Rate to 28 Percent'"
+        ),
+        publisher="Tax Foundation",
+        url=(
+            "https://taxfoundation.org/tax-reform-guide/option/"
+            "raise-the-corporate-income-tax-rate-to-28/"
+        ),
+        date="2026-07",
+        table="Option 49, 'Topline Estimates'",
+        row="Conventional Primary Deficit Change (10-Yr)",
+        page="printed p. 66",
+        window="CY2027-2036",
+        published_10yr_billions=-1410.0,
+        note=(
+            "Read 2026-12-23. Measured on the law since P.L. 119-21, which left "
+            "the rate at 21 percent. The guide's 'How to use' page says its ten "
+            "years are calendar years and its baseline is built from CBO's "
+            "projections. `biden_corporate_28` is Treasury's 2024 score of the "
+            "same rate together with a change to the tax on foreign profits."
+        ),
+        alternatives=(
+            "The same option's dynamic figures: -$1,006.3B primary, -$1,230.9B "
+            "total.",
+            "CBO, December 2026 volume, Option 51: -$309.8B over FY2027-2036 for "
+            "a rise of two points, estimated by the Joint Committee on Taxation.",
+            "Tax Foundation, 'Biden Budget Tax Proposals' (21 June 2024), Table "
+            "4: -$935.8B over FY2025-2034.",
+        ),
+    ),
+    BenchmarkSource(
+        policy_id="corporate_15_current_law",
+        provenance=LINE_ITEM,
+        document=(
+            "Tax Foundation, 'Options for Reforming America's Tax Code 3.0: "
+            "A Policymaker's Guide to Tax Reform Trade-Offs' (July 2026), "
+            "Option 48, 'Lower the Corporate Income Tax Rate to 15 Percent'"
+        ),
+        publisher="Tax Foundation",
+        url=(
+            "https://taxfoundation.org/tax-reform-guide/option/"
+            "lower-the-corporate-income-tax-rate-to-15/"
+        ),
+        date="2026-07",
+        table="Option 48, 'Topline Estimates'",
+        row="Conventional Primary Deficit Change (10-Yr)",
+        page="printed p. 65",
+        window="CY2027-2036",
+        published_10yr_billions=1104.6,
+        note=(
+            "Read 2026-12-23. Measured on the law since P.L. 119-21, which left "
+            "the rate at 21 percent. The guide's 'How to use' page says its ten "
+            "years are calendar years and its baseline is built from CBO's "
+            "projections. `trump_corporate_15` compares the same rate with two "
+            "estimates from 2024."
+        ),
+        alternatives=(
+            "The same option's dynamic figures: +$744.7B primary, +$910.8B total.",
+            "Tax Foundation (17 July 2024), Table 2: +$673.1B over FY2025-2034.",
+            "Penn Wharton Budget Model (26 August 2024), Table 1: +$595B over "
+            "FY2025-2034, as one row of a larger package.",
         ),
     ),
     BenchmarkSource(

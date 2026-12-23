@@ -124,6 +124,8 @@ def _scored_total(rate_change: float, mode: str) -> float:
         mode=mode,
         start_year=2025,
         duration_years=10,
+        # The figures below are the lane's, on February 2024's receipts.
+        receipts_vintage="cbo_feb_2024",
     )
     total = 0.0
     for year in range(2025, 2035):

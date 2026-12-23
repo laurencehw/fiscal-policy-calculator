@@ -1,6 +1,7 @@
 // Pure display and layout helpers for the published-estimates ledger
 // (site_data/estimates.json). Nothing here rescales or converts a published figure.
 import { money } from "./format";
+import type { PublishedScore } from "./scoreparts";
 import type { DivergenceReasonCode, LawStatus, PublishedEstimate } from "./types";
 
 export const REASONS: Record<DivergenceReasonCode, { label: string; definition: string }> = {
@@ -302,6 +303,20 @@ export function estimatesSummary(records: readonly Pick<PublishedEstimate, "esti
   const n = records.length;
   const k = new Set(records.map((rec) => rec.estimator)).size;
   return `${n} published figure${n === 1 ? "" : "s"} from ${k} organization${k === 1 ? "" : "s"}, shown as published. Nothing is rescaled to this calculator's window.`;
+}
+
+/**
+ * A new figure waits for my check before it joins the table (docs/PROVENANCE_POLICY.md),
+ * so a page can be compared with an estimate that its own table does not list.
+ * One sentence that says so, or "" when the table has the figure.
+ */
+export function missingComparisonNote(
+  records: readonly Pick<PublishedEstimate, "is_scorecard_target">[],
+  comparison: Pick<PublishedScore, "source" | "billions" | "window"> | null | undefined,
+): string {
+  if (!comparison || records.some((rec) => rec.is_scorecard_target)) return "";
+  const span = comparison.window ? ` for ${comparison.window}` : "";
+  return `This page is compared with ${money(comparison.billions)}${span} (${comparison.source}). That figure is not in this table because I have not yet checked it against its source.`;
 }
 
 export function statusNote(records: readonly Pick<PublishedEstimate, "provenance">[]): string {

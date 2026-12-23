@@ -11,7 +11,9 @@ closing the gap survive contact with a source.
 
 Nothing here scores a benchmark or moves a target. Every table is arithmetic on
 the module's own published inputs, kept in a script so that
-``planning/lanes/R5_h3b_corporate.md`` can be re-derived rather than believed.
+``planning/lanes/R5_h3b_corporate.md`` can be re-derived rather than believed. The
+lane compared estimates of 2024, so the tables stay on CBO's February 2024
+receipts whatever a current score reads.
 
 The sections map one-to-one onto that lane's §1:
 
@@ -50,6 +52,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 from fiscal_model.corporate import (  # noqa: E402
     BASE_PER_DOLLAR_OF_RECEIPTS,
+    CALIBRATION_RECEIPTS_VINTAGE,
     CBO_BUSINESS_INVESTMENT_MODEL_COMMIT,
     CORPORATE_MODE_DERIVED,
     CORPORATE_MODE_REPORTED,
@@ -92,6 +95,7 @@ def _policy(rate_change: float, mode: str) -> CorporateTaxPolicy:
         mode=mode,
         start_year=WINDOW[0],
         duration_years=len(WINDOW),
+        receipts_vintage=CALIBRATION_RECEIPTS_VINTAGE,
     )
 
 
@@ -103,7 +107,10 @@ def factor_decomposition(rate_change: float = 0.01) -> dict:
     years = []
     net_total = avg_base_total = 0.0
     for year in WINDOW:
-        average_base = cbo_corporate_receipts(year) / CURRENT_CORPORATE_RATE
+        average_base = (
+            cbo_corporate_receipts(year, CALIBRATION_RECEIPTS_VINTAGE)
+            / CURRENT_CORPORATE_RATE
+        )
         static = policy.estimate_static_revenue_effect(0.0, True, year)
         offset = policy.estimate_behavioral_offset(static)
         phase = policy.get_phase_in_factor(year)

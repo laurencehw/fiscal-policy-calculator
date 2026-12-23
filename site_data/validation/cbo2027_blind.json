@@ -287,7 +287,10 @@
       "percent_difference": 4.3,
       "corrected_model_10yr_billions": null,
       "corrected_percent_difference": null,
-      "retired_from_blind": null,
+      "retired_from_blind": [
+        "2026-12-23",
+        "Its gap was read while corporate rate changes moved to CBO's February 2026 receipts (REVIEW_corporate_receipts.md, outturn). That changed the receipts, and the revenue per point of rate stayed as it was."
+      ],
       "gap_note": null
     }
   ]

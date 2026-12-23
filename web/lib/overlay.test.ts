@@ -333,7 +333,7 @@ test("committed corporate-28pct + top-rate-39-6 overlay and waterfall match exac
   assert.equal(single.items[0].style, "hatched");
   assert.equal(
     single.evidenceLine,
-    "Real-policy check: 29.1% from the published score, on that score's own terms.",
+    "Real-policy check: 32.0% from the published score, on that score's own terms.",
   );
 
   // Combined presets: corporate-28pct + top-rate-39-6
@@ -361,7 +361,7 @@ test("committed corporate-28pct + top-rate-39-6 overlay and waterfall match exac
   assert.equal(combined.items.length, 2);
   assert.equal(
     combined.items[0].evidenceSentence,
-    "Real-policy check: 29.1% from the published score, on that score's own terms.",
+    "Real-policy check: 32.0% from the published score, on that score's own terms.",
   );
   assert.equal(
     combined.items[1].evidenceSentence,

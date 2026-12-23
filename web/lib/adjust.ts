@@ -10,7 +10,7 @@ export const TAILOR_SHAPES: Record<string, TailorShape> = {
   "middle-class-rate-cut-2pp": { kind: "income", rate: -2, who: 50_000, duration: 10, dynamic: false, tenYear: 1401.62 },
   "across-the-board-rate-cut-5pp": { kind: "income", rate: -5, who: 0, duration: 10, dynamic: false, tenYear: 6876.73 },
   "top-rate-45": { kind: "income", rate: 8, who: 609_350, duration: 10, dynamic: false, tenYear: -979.69 },
-  "corporate-28pct": { kind: "corporate", rate: 7, who: 0, duration: 10, dynamic: false, tenYear: -968.82 },
+  "corporate-28pct": { kind: "corporate", rate: 7, who: 0, duration: 10, dynamic: false, tenYear: -899.55 },
 };
 
 /** True when Tailor's rate form reproduces this preset's ten-year figure. */

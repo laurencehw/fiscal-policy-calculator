@@ -61,6 +61,7 @@ PENDING_PRESET_FILES = {
 #: New figures added to a file that already had carried-over ones. They wait for
 #: the owner too, and the site leaves them out one by one.
 PENDING_RECORDS_IN_CARRIED_OVER_FILES = {
+    "corporate-15pct__tax_foundation_2026_07",
     "tcja-full-extension__cbo_2024_05_individual_estate",
     "tcja-full-extension__crfb_2024_08",
     "tcja-full-extension__treasury_2025_01",
@@ -176,6 +177,7 @@ def test_a_pending_scorecard_target_is_the_target_the_scorecard_uses() -> None:
 
     policy_ids = {
         "amt-repeal-individual": "amt_repeal_current_law",
+        "corporate-15pct": "corporate_15_current_law",
         "ctc-expansion-2021": "ctc_2021_current_law",
         "estate-exemption-3-5m": "biden_estate_reform",
         "estate-repeal": "eliminate_estate_tax",
@@ -610,7 +612,10 @@ def test_committed_payload_contains_unrounded_treasury_fy2025_2034_and_sorts() -
     assert treasury_led["deficit_effect_billions"] == float(
         treasury_csv["ten_year_billions"]
     )
-    assert treasury_led["is_scorecard_target"] is True
+    # The page is compared with Tax Foundation's July 2026 figure since 2026-12-23.
+    assert treasury_led["is_scorecard_target"] is False
+    (target,) = [rec for rec in corp_28 if rec["is_scorecard_target"]]
+    assert target["estimate_id"] == "corporate-28pct__tax_foundation_2026_07_fy2027_2036"
 
     # Verify descending published_date sort across corporate-28pct.
     dates = [rec["published_date"] for rec in corp_28]

@@ -31,12 +31,12 @@ test("year table columns add across in the deficit convention", () => {
 test("the gap sentence names which figure the scorecard error belongs to", () => {
   const cred = corp.conventional.credibility as Credibility;
   const point = corp.conventional.ten_year_deficit_impact;
-  assert.ok(Math.abs(displayedGapPct(point, -1347) - 28.08) < 0.05);
+  assert.ok(Math.abs(displayedGapPct(point, -1410) - 36.2) < 0.05);
   const text = checkedSentence(cred, point, corp.conventional.budget_window);
-  assert.doesNotMatch(text, /this estimate is 29\.1% away/);
-  assert.match(text, /own window \(FY2025-2034\) and terms/);
-  assert.match(text, /29\.1% away/);
-  assert.match(text, /28\.1% from the published number/);
+  assert.doesNotMatch(text, /this estimate is 32\.0% away/);
+  assert.match(text, /own window \(CY2027-2036\) and terms/);
+  assert.match(text, /32\.0% away/);
+  assert.match(text, /36\.2% from the published number/);
 });
 
 test("when the page figure is the scorecard figure, the short sentence stands", () => {
@@ -353,7 +353,7 @@ test("real exported presets produce the expected check and published stages", ()
   assert.equal(corpCheck.badge, "Real-policy check");
   const corpPub = publishedStage(corpInfo, corpFile.conventional.credibility, corpFile.conventional.budget_window);
   assert.ok(corpPub.kind === "published");
-  assert.match(corpPub.windowLine ?? "", /FY2025-2034/);
+  assert.match(corpPub.windowLine ?? "", /CY2027-2036/);
 
   const niitFile = preset("niit-expand");
   assert.ok(niitFile);

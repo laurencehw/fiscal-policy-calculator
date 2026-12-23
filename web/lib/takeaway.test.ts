@@ -195,7 +195,7 @@ test("task 05 case 2, a corporate allocation: the share names its own year and s
   const text = opener("corporate-28pct");
   assert.match(
     text,
-    /^The calculator estimates a \$968\.8B reduction in federal deficits over FY2026-2035\. In FY2027, its first full year, tax filers with income of at least \$100K \(in 2021 dollars\) would pay about 84% of the added tax\. The split is from the Joint Committee on Taxation\./,
+    /^The calculator estimates a \$899\.6B reduction in federal deficits over FY2026-2035\. In FY2027, its first full year, tax filers with income of at least \$100K \(in 2021 dollars\) would pay about 84% of the added tax\. The split is from the Joint Committee on Taxation\./,
   );
   assert.doesNotMatch(text, /84% of it/);
 });
@@ -241,18 +241,18 @@ test("body, social description and copyable sentence state the same ten-year fig
   }
 });
 
-test("Show the math reconciles in one sign convention (28%: -1,248.5 + 279.7 = -968.8; +248.8 - 203.7 = -923.7)", () => {
+test("Show the math reconciles in one sign convention (28%: -1,159.2 + 259.7 = -899.6; +237.2 - 183.6 = -845.9)", () => {
   const rows = scoreMathRows(preset("corporate-28pct")!.derivation);
   const r1 = (x: number) => Math.round(x * 10) / 10;
   assert.deepEqual(
     rows.map((r) => [r.label, r1(r.value)]),
     [
-      ["Direct change in receipts", -1248.5],
-      ["Behavioral response", 279.7],
-      ["Conventional estimate", -968.8],
-      ["Economic feedback", 248.8],
-      ["Debt service", -203.7],
-      ["With economic feedback", -923.7],
+      ["Direct change in receipts", -1159.2],
+      ["Behavioral response", 259.7],
+      ["Conventional estimate", -899.6],
+      ["Economic feedback", 237.2],
+      ["Debt service", -183.6],
+      ["With economic feedback", -845.9],
     ],
   );
   // Every preset's rows add up: terms before a total sum to it.

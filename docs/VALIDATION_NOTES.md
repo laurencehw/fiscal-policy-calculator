@@ -1920,6 +1920,11 @@ excludes it (the global minimum tax is a separate $533,503M row), FY2023 is on a
 Build Back Better baseline with a 20% GILTI rate, and FY2024/FY2025 route
 21% → 14% *through* the corporate row while a separate $373,919M international row
 takes 14% → 21%.
+*On 2026-12-23 the site's two corporate pages moved to rows of their own,
+`corporate_28_current_law` and `corporate_15_current_law`, on CBO's February 2026
+receipts. They are compared with Tax Foundation's July 2026 estimates and read 32.0% and
+15.6% under. This row, the FY2022 row and `trump_corporate_15` keep the February 2024
+receipts, their targets and their gaps.*
 
 The Generic tier
 has none at all, `biden_high_income_tax` having gone through the Tier-1 manifest

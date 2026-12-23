@@ -115,7 +115,7 @@
           },
           "scope": null,
           "scope_notes": "A standalone analysis of this one reform with its own revenue table.",
-          "is_scorecard_target": true,
+          "is_scorecard_target": false,
           "divergence_reasons": [],
           "provenance": {
             "url": "https://taxfoundation.org/blog/trump-corporate-tax-cut/",
@@ -143,7 +143,7 @@
           "tax_foundation"
         ],
         "estimate_ids": [],
-        "note": "This calculator's corporate rate channel is calibrated to Tax Foundation's and Penn Wharton's rate-only scores of 21% to 28%, so its closeness to those two houses is partly by construction. The four CBO/JCT Options rows were held out of that calibration."
+        "note": "How much a point of corporate rate raises is set here from two 2024 estimates of a 28% rate, Tax Foundation's and Penn Wharton's, so part of the agreement with those two is built in. CBO's four estimates of a one-point rise, from 2018 to 2024, were not used."
       }
     },
     "corporate-28pct": {
@@ -153,15 +153,15 @@
           "estimator": "tax_foundation",
           "estimator_label": "Tax Foundation",
           "publisher_label": null,
-          "document_title": "Options for Reforming America's Tax Code 3.0 (2026), Option 49, \"Raise the corporate income tax rate to 28 percent\"",
+          "document_title": "Options for Reforming America's Tax Code 3.0 (2026), Option 49, \"Raise the Corporate Income Tax Rate to 28 Percent\"",
           "published_date": "2026-07",
           "window": {
-            "label": "FY2027-2036",
+            "label": "CY2027-2036",
             "start_year": 2027,
             "end_year": 2036,
-            "fiscal_years": true
+            "fiscal_years": false
           },
-          "baseline_vintage": "Tax Foundation General Equilibrium Model, own POST-OBBBA baseline",
+          "baseline_vintage": "Tax Foundation General Equilibrium Model; baseline built from CBO's projections, converted to calendar years",
           "law_vintage": "current_law_pl119_21",
           "scoring_basis": "conventional",
           "deficit_effect_billions": -1410.0,
@@ -174,11 +174,11 @@
             "to": 28.0
           },
           "scope": "rate_only",
-          "scope_notes": "Conventional primary; -1,703.5 including debt service, -1,006.3 dynamic (-1,230.9 with debt service). GDP -0.5%, capital -1.1%, wages -0.4%, -134,000 FTE. NOT comparable with the FY2025-2034 rows: a post-OBBBA baseline two years later, on Tax Foundation's own projection rather than CBO's. Its sibling Option 48 prices 21%->15% at a magnitude of 1,104.6 conventional / 744.7 dynamic - transcribed with the opposite sign to Options 2.0's equivalent Option 11, so the two editions' sign conventions could not be reconciled from the transcription and no cut-versus-increase comparison is drawn from this edition.",
-          "is_scorecard_target": false,
+          "scope_notes": "Conventional, primary deficit; -1,703.5 including debt service, -1,006.3 dynamic (-1,230.9 with debt service). GDP -0.5%, capital -1.1%, wages -0.4%, -134,000 FTE. Calendar years, on the law since July 2025. Tax Foundation's June 2024 figure for the same step is -935.8, and neither document gives a reason for the change.",
+          "is_scorecard_target": true,
           "divergence_reasons": [],
           "provenance": {
-            "url": null,
+            "url": "https://taxfoundation.org/tax-reform-guide/option/raise-the-corporate-income-tax-rate-to-28/",
             "archive_url": null,
             "page_or_table": "p. 66; PDF p. 73",
             "verbatim_figure_text": null,
@@ -190,7 +190,8 @@
               "match": {
                 "source": "TF",
                 "date": "2026-07",
-                "window": "FY2027-2036"
+                "window": "CY2027-2036",
+                "rate_to_pct": "28.0"
               }
             },
             "repository_verified": "primary",
@@ -322,7 +323,7 @@
           },
           "scope": "rate_plus_gilti",
           "scope_notes": "The repository's `biden_corporate_28` target, carried as -$1,347B (the printed figure rounded, 0.2%). Scope is NOT rate-only: \"The effective global intangible low-taxed income (GILTI) rate would increase to 14 percent under the proposal. The proposal Revise the Global Minimum Tax Regime ... would further increase the effective GILTI rate to 21 percent.\" The model factory scoring against this row sets gilti_rate_change=0.0 and says \"No international changes - just rate\". Annual path ($M) 122474/125105/128114/128624/128353/129396/137888/144919/150028/155040; a further $74,646M falls in FY2024, outside the window.",
-          "is_scorecard_target": true,
+          "is_scorecard_target": false,
           "divergence_reasons": [
             {
               "code": "scope_bundling",
@@ -666,7 +667,7 @@
           "corporate-28pct__pwbm_2024_05_fy2025_2034",
           "corporate-28pct__tax_foundation_2024_06_fy2025_2034"
         ],
-        "note": "This calculator's corporate rate channel is calibrated to Tax Foundation's and Penn Wharton's rate-only scores of 21% to 28%, so its closeness to those two houses is partly by construction. The four CBO/JCT Options rows were held out of that calibration."
+        "note": "How much a point of corporate rate raises is set here from two 2024 estimates of a 28% rate, Tax Foundation's and Penn Wharton's, so part of the agreement with those two is built in. CBO's four estimates of a one-point rise, from 2018 to 2024, were not used."
       }
     },
     "pillar-two-adoption": {

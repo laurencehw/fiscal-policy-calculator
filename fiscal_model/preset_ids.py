@@ -53,8 +53,8 @@ PRESET_ID_BY_LABEL: dict[str, str] = {
     "🏛️ TCJA Extension (No SALT Cap)": "tcja-extension-no-salt-cap",
     "🏛️ TCJA Rates Only": "tcja-rates-only",
     # Corporate
-    "🏢 Biden Corporate 28% (Treasury: -$1.35T)": "corporate-28pct",
-    "🏢 Trump Corporate 15%": "corporate-15pct",
+    "🏢 Raise the Corporate Rate to 28% (-$1.41T)": "corporate-28pct",
+    "🏢 Cut the Corporate Rate to 15% ($1.10T)": "corporate-15pct",
     # Credits
     "👶 Restore the 2021 Child Tax Credit ($553B)": "ctc-expansion-2021",
     "👶 CTC Extension (CBO: $600B)": "ctc-extension",
@@ -255,6 +255,12 @@ LEGACY_LABEL_ALIASES: dict[str, str] = {
         "🌍 Tax Foreign Profits at the Full Rate (-$468B)"
     ),
     "🌍 Repeal FDII (-$158B)": "🌍 End the FDII Export Deduction (-$167B)",
+    # 2026-12-23, lane REVIEW-corporate-receipts: both list prices moved onto Tax
+    # Foundation's July 2026 estimates, and the names say what each one does.
+    "🏢 Biden Corporate 28% (Treasury: -$1.35T)": (
+        "🏢 Raise the Corporate Rate to 28% (-$1.41T)"
+    ),
+    "🏢 Trump Corporate 15%": "🏢 Cut the Corporate Rate to 15% ($1.10T)",
 }
 
 #: Scorable presets first, then the Build-local score-only ids.

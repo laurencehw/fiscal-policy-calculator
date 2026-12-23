@@ -421,6 +421,12 @@ for _case_id in (
         "No code change followed.",
     )
 del _case_id
+RETIRED_FROM_BLIND["cbo2027_opt51_corporate_rate_2pp"] = (
+    "2026-12-23",
+    "Its gap was read while corporate rate changes moved to CBO's February 2026 "
+    "receipts (REVIEW_corporate_receipts.md, outturn). That changed the receipts, "
+    "and the revenue per point of rate stayed as it was.",
+)
 
 
 def corrected_entry(case: SealedCase) -> SealedCase | None:

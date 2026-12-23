@@ -277,13 +277,13 @@ The specialized modules (TCJA, Corporate, Estate, Credits, AMT, Payroll, PTC, Ca
 
 | Metric | Calibrated reference (fitted) | Module reconstruction (not fitted) | Retired target (withdrawn) |
 |--------|---:|---:|---:|
-| Benchmarks | **18** | **45** | **2** |
-| Mean absolute error | **3.7%** | **35.2%** | **397.2%** |
+| Benchmarks | **18** | **47** | **2** |
+| Mean absolute error | **3.7%** | **34.8%** | **397.2%** |
 | Median absolute error | 0.5% | 29.1% | 397.2% |
-| Within 15% of official | 17/18 | 13/45 | 0/2 |
-| Within 25% of official | 18/18 | 20/45 | 0/2 |
+| Within 15% of official | 17/18 | 13/47 | 0/2 |
+| Within 25% of official | 18/18 | 21/47 | 0/2 |
 
-**What moved on 2026-12-23.** Four lanes changed the table that day.
+**What moved on 2026-12-23.** Five lanes changed the table that day.
 
 *Social Security.* It read 14 at 1.5% and 45 at 36.8% until the two Social Security cap
 rows changed columns (`ss_eliminate_cap` and `ss_cap_90_pct`,
@@ -300,7 +300,7 @@ JCT's rows for the July 2025 law. They match because the figures are carried, an
 stop being a test. The left column's mean rose from 1.7% to 3.5% because those six rows
 sit 2% to 22% from JCT's later estimates. The middle column's mean did not change. With
 the seven rows put back at the errors they last had as tests, it read **47 at 34.8%**
-then and reads **52 at 34.5%** now, so their leaving did not make the tier look better.
+then and reads **54 at 34.1%** now, so their leaving did not make the tier look better.
 `run_validation_dashboard.py` prints that reading too.
 
 *Today's law* (`planning/lanes/REVIEW_todays_law.md`). Four household proposals had been
@@ -318,10 +318,18 @@ and the end of the export deduction, 33.6% over Tax Foundation. That took the mi
 column from 43 at 35.3% to 45 at 35.2%. Its mean hardly moved because both rows sit
 near it. The four older rows keep their scores and their targets.
 
-**The reconstruction column reads 35.2% only alongside 50.6%, and that is not a
+*Corporate receipts* (`planning/lanes/REVIEW_corporate_receipts.md`). Corporate rate
+changes moved from the receipts CBO projected in February 2024 to its February 2026
+projection. Each of the two corporate pages has a new row on today's law, compared with
+Tax Foundation's July 2026 estimate: 32.0% under for a 28% rate and 15.6% under for a
+15% rate. That took the middle column from 45 at 35.2% to 47 at 34.8%. The mean fell
+because both rows sit below it, which is a change in who is counted. The three older rows
+keep the February 2024 projection, their scores and their targets.
+
+**The reconstruction column reads 34.8% only alongside 49.6%, and that is not a
 presentational nicety.** Owner decision ④ withdrew two targets (below); on the
-**47 rows the tier would otherwise hold**, at the errors those two carried on the
-day they were withdrawn, it reads **50.6%, median 29.9%, 13/47 within 15%**. The
+**49 rows the tier would otherwise hold**, at the errors those two carried on the
+day they were withdrawn, it reads **49.6%, median 29.9%, 13/49 within 15%**. The
 15-point fall is a *composition* move produced by a withdrawal, not an
 improvement in any model. `cold_holdout.py` and `run_validation_dashboard.py`
 print both readings on adjacent lines
@@ -564,9 +572,9 @@ The 57.9% on the right is six populations, and they should not be read as one nu
 
 Phase E's first pass labelled every calibrated target by *inspecting the record*: a deep link meant `line_item`, a round hundred meant `secondhand`. That could tell a rounded headline from a citation. It could not tell whether the row being cited exists. The second pass went and looked, and the transcriptions live in [`fiscal_model/validation/benchmark_sources.py`](../fiscal_model/validation/benchmark_sources.py) — document, table, row, page, date, and the figure that was read, in this repository's sign convention.
 
-| Label | Before (46) | After (46) | Pre-Wave-4 (54) | Pre-H9 (55) | After H9 (55) | Live (65) | What it means |
+| Label | Before (46) | After (46) | Pre-Wave-4 (54) | Pre-H9 (55) | After H9 (55) | Live (67) | What it means |
 |---|--:|--:|--:|--:|--:|--:|---|
-| `line_item` | 4 | **9** | 19 | 30 | 36 | **48** | The row was found and it says what the target says (within 1.5%). |
+| `line_item` | 4 | **9** | 19 | 30 | 36 | **50** | The row was found and it says what the target says (within 1.5%). |
 | `line_item_differs` | — | **15** | 13 | 7 | 8 | **8** | The row was found and it says something **else** — or names a **broader reform**. |
 | `secondhand` | 31 | **15** | 15 | 12 | 7 | **6** | Searched, not found — and the search is recorded. |
 | `model_estimate` | 7 | **7** | 7 | 6 | 4 | **3** | No official score exists. Illustrations, never counted. |
@@ -574,9 +582,9 @@ Phase E's first pass labelled every calibrated target by *inspecting the record*
 
 The live column is 2026-12-23, when the 2017-law extension without its SALT cap moved
 onto CRFB's $5.1 trillion and stopped being scored against the repository's own
-figure, and four rows on today's law arrived with printed figures, three from Tax
-Foundation and one from CBO. Across both tiers that day reads 92 / 8 / 6 / 3 / 0, with
-**106 of 109** targets published.
+figure, and six rows on today's law arrived with printed figures, five from Tax
+Foundation and one from CBO. Across both tiers that day reads 94 / 8 / 6 / 3 / 0, with
+**108 of 111** targets published.
 
 H9 moved the column before it: six targets onto documents and one transcription
 (`biden_ctc_2021`) that confirmed its target rather than moving it. Across both
@@ -1348,7 +1356,7 @@ model getting worse on purpose: one reform's offset direction was read off its
 source, and the row it moved had been reading well because two errors cancelled. The AMT module is
 unchanged to the decimal through all of it.
 
-**Read the five numbers separately and never collapse them**: Tier 1 out-of-sample (**11.5%** mean / 9.1% median, n=**44** pre-registered; 33/44 within 15%, 40/44 within 25%, and itself eight policy classes running 4.6% to 18.6% — **14.4%**, 29/44 and 37/44 without the corporate credit factor, which is calibrated to Tax Foundation and PWBM — 18.0% and 35/44 before PR #173, on the same rows), Tier 2 by construction (**3.7%**, n=18 fitted — or **8.2% over 26** with the rows a target revision moved out held in place, which is the reading `run_validation_dashboard.py` computes since PR #130; a row moved out by *reclassification* rather than by a revision is deliberately not folded back), Tier 2 unfitted reconstructions (**35.2%** mean / 29.1% median, n=45, none fitted to their target — **and never without the 47 @ 50.6% beside it**, which is the same tier with the two targets owner decision ④ withdrew put back at the error they carried), the **2 retired targets at 397.2%**, and Tier 2 leave-one-out (**32.5%** / 24.2% median, n=19 derivable, 6/19 within 15%). **Never quote the pre-R3 22 @ 11.8% line as current.** Tier 1's n fell 26 → 22 in Wave E because four targets were found to be in no publication, then grew 22 → 44 in R3; 14.5% → 11.8% was a smaller battery, 11.8% → 18.0% is a larger one. **Three of those four moved in Waves A/B and only the first moved on the model**: PR #145 revised six calibrated targets and left all 81 `model_10yr_billions` byte-identical, so the fitted tier fell 1.73% -> 1.51% because the five rows that left averaged **2.42%**, the reconstruction tier fell 57.88% -> 55.46% because the five arrivals average **36.42%** — and **on a constant population it got worse, 57.88% -> 58.26%**, all 0.38pp of it `trump_china_60`. The single honest number for what the new targets did to the model's measured error is that **0.38pp, against 2.42pp of composition**; and the one reading that is not composition at all is that **the 21 rows the fitted tier held before Wave B, scored on the targets it leaves behind, read 9.82%, 18/21 within 15%**. Leave-one-out is the same mechanism a third time: `--donor-matrix` differs in six lines, every *derived* figure in them is identical, and `Payroll` 3.8% -> **32.3%** and `Expenditures` 37.5% -> **40.6%** are two targets moving underneath unchanged machinery. The last two are the honest statement of how much of the calibrated tier is structure and how much is a stored constant. **Both Tier 2 tiers changed population again in Wave 4, and both means fell while nothing improved, so the constant-population comparisons belong next to them**: the reconstruction tier reads **65.7% / 40.5% over the 26 rows it already held** (against 61.8% / 38.0% before — it got *worse*), and its sectoral subset **88.2% over the 14 it held** (against 81.0%). The leave-one-out suite is the reverse case: it *rose* 28.4% → 29.6% without a single derivation moving. **Wave 5 moved none of these three**: its lanes all worked at the Tier 1 margin, so the fitted 23 stayed at 1.6%, the 31 reconstructions at 56.6% / 29.9% and `run_loo.py --donor-matrix` was byte-identical — 0 of 23 and 0 of 31 scorecard rows changed, a falsification test each lane registered in advance. **PRs #119-#122 moved the two calibrated tiers by composition and the leave-one-out suite not at all**: `--donor-matrix` was still byte-identical, checked independently on all four branches. **Wave 7 broke both of those streaks, in opposite directions and each for a stated reason.** PR #131 moved the reconstruction tier **57.6% → 57.9% on accuracy** — the same 34 rows either side, one of them a registered regression — and PR #128 moved the leave-one-out suite **29.6% → 30.1%**, also registered, on `Expenditures` **35.7% → 37.5%**: giving the expenditure module a per-reform offset direction took `eliminate_mortgage`'s held-out score from −$315.3B (−5.1%) to −$257.9B (+14.0%), because the old −5.1% was two errors cancelling — the held-out annual is JCT's $25.0B against the fitted $26.2B, a static path 4.5% low, and magnifying it by 10% put the score 5.1% high. **No donor-matrix entry moved**, so every per-module figure below except `Expenditures` is the one Wave 4 left. What Wave 5 added to this list was a **gap in the leave-one-out suite itself** — it holds Payroll, Estate, AMT, Credits, Expenditures and CapitalGains and has **no `Corporate` row at all**, so the one module whose base constant was self-documented as calibrated has never been cross-validated. **PR #120's memo answered that, and the answer is `no`, with `loo.py` not the thing stopping it**: the module has one fitted constant and had two benchmarks, one of them its own output, so re-deriving the base from it would reconstruct the constant from itself — the leakage `LEAKAGE_TOLERANCE` exists to catch, and `not cross-validatable` is the honest outcome. **PR #122 shipped the substitute the memo named**: `biden_corporate_28_fy2022`, a second *published* target the module is not fitted to and never will be. The module now has two published benchmarks and one fitted constant, and still nothing cross-validating either — which is a smaller gap, honestly stated, rather than a closed one.
+**Read the five numbers separately and never collapse them**: Tier 1 out-of-sample (**11.5%** mean / 9.1% median, n=**44** pre-registered; 33/44 within 15%, 40/44 within 25%, and itself eight policy classes running 4.6% to 18.6% — **14.4%**, 29/44 and 37/44 without the corporate credit factor, which is calibrated to Tax Foundation and PWBM — 18.0% and 35/44 before PR #173, on the same rows), Tier 2 by construction (**3.7%**, n=18 fitted — or **8.2% over 26** with the rows a target revision moved out held in place, which is the reading `run_validation_dashboard.py` computes since PR #130; a row moved out by *reclassification* rather than by a revision is deliberately not folded back), Tier 2 unfitted reconstructions (**34.8%** mean / 29.1% median, n=47, none fitted to their target — **and never without the 49 @ 49.6% beside it**, which is the same tier with the two targets owner decision ④ withdrew put back at the error they carried), the **2 retired targets at 397.2%**, and Tier 2 leave-one-out (**32.5%** / 24.2% median, n=19 derivable, 6/19 within 15%). **Never quote the pre-R3 22 @ 11.8% line as current.** Tier 1's n fell 26 → 22 in Wave E because four targets were found to be in no publication, then grew 22 → 44 in R3; 14.5% → 11.8% was a smaller battery, 11.8% → 18.0% is a larger one. **Three of those four moved in Waves A/B and only the first moved on the model**: PR #145 revised six calibrated targets and left all 81 `model_10yr_billions` byte-identical, so the fitted tier fell 1.73% -> 1.51% because the five rows that left averaged **2.42%**, the reconstruction tier fell 57.88% -> 55.46% because the five arrivals average **36.42%** — and **on a constant population it got worse, 57.88% -> 58.26%**, all 0.38pp of it `trump_china_60`. The single honest number for what the new targets did to the model's measured error is that **0.38pp, against 2.42pp of composition**; and the one reading that is not composition at all is that **the 21 rows the fitted tier held before Wave B, scored on the targets it leaves behind, read 9.82%, 18/21 within 15%**. Leave-one-out is the same mechanism a third time: `--donor-matrix` differs in six lines, every *derived* figure in them is identical, and `Payroll` 3.8% -> **32.3%** and `Expenditures` 37.5% -> **40.6%** are two targets moving underneath unchanged machinery. The last two are the honest statement of how much of the calibrated tier is structure and how much is a stored constant. **Both Tier 2 tiers changed population again in Wave 4, and both means fell while nothing improved, so the constant-population comparisons belong next to them**: the reconstruction tier reads **65.7% / 40.5% over the 26 rows it already held** (against 61.8% / 38.0% before — it got *worse*), and its sectoral subset **88.2% over the 14 it held** (against 81.0%). The leave-one-out suite is the reverse case: it *rose* 28.4% → 29.6% without a single derivation moving. **Wave 5 moved none of these three**: its lanes all worked at the Tier 1 margin, so the fitted 23 stayed at 1.6%, the 31 reconstructions at 56.6% / 29.9% and `run_loo.py --donor-matrix` was byte-identical — 0 of 23 and 0 of 31 scorecard rows changed, a falsification test each lane registered in advance. **PRs #119-#122 moved the two calibrated tiers by composition and the leave-one-out suite not at all**: `--donor-matrix` was still byte-identical, checked independently on all four branches. **Wave 7 broke both of those streaks, in opposite directions and each for a stated reason.** PR #131 moved the reconstruction tier **57.6% → 57.9% on accuracy** — the same 34 rows either side, one of them a registered regression — and PR #128 moved the leave-one-out suite **29.6% → 30.1%**, also registered, on `Expenditures` **35.7% → 37.5%**: giving the expenditure module a per-reform offset direction took `eliminate_mortgage`'s held-out score from −$315.3B (−5.1%) to −$257.9B (+14.0%), because the old −5.1% was two errors cancelling — the held-out annual is JCT's $25.0B against the fitted $26.2B, a static path 4.5% low, and magnifying it by 10% put the score 5.1% high. **No donor-matrix entry moved**, so every per-module figure below except `Expenditures` is the one Wave 4 left. What Wave 5 added to this list was a **gap in the leave-one-out suite itself** — it holds Payroll, Estate, AMT, Credits, Expenditures and CapitalGains and has **no `Corporate` row at all**, so the one module whose base constant was self-documented as calibrated has never been cross-validated. **PR #120's memo answered that, and the answer is `no`, with `loo.py` not the thing stopping it**: the module has one fitted constant and had two benchmarks, one of them its own output, so re-deriving the base from it would reconstruct the constant from itself — the leakage `LEAKAGE_TOLERANCE` exists to catch, and `not cross-validatable` is the honest outcome. **PR #122 shipped the substitute the memo named**: `biden_corporate_28_fy2022`, a second *published* target the module is not fitted to and never will be. The module now has two published benchmarks and one fitted constant, and still nothing cross-validating either — which is a smaller gap, honestly stated, rather than a closed one.
 
 And read all four alongside the provenance split above, because a percentage error is only as meaningful as the target it is measured against: **5 of the 54 calibrated targets still disagree with the document they cite**, down from 13, and every one of the 5 now carries a written verdict (two range revisions with in-range anchors, three examined-and-left). **15 have been corrected** rather than carried — two of them to a *range* rather than a point. None disagrees in sign any more.
 
@@ -1417,10 +1425,21 @@ extension adds nothing.
 
 | Policy | Official Score | Model Score | Error | Rating | Source |
 |--------|----------------|-------------|-------|--------|--------|
-| **Biden 21% to 28%** (reconstruction since the credit-factor lane) | **-$1,347B** | **-$955B** | **29.1%** | **Poor** | Treasury FY2025 Green Book, `line_item_differs` (**scope**) |
-| Biden 21% to 28%, FY2022 window (**not fitted**) | -$858B | -$955B | 11.4% | Acceptable | Treasury FY2022 Green Book p. 104 |
-| Trump 21% to 15% (**not fitted**) | [+$595B, +$673B] | +$1,217B | 80.9% | Poor | PWBM Table 1 / Tax Foundation Table 2 (via CRFB) |
-| TCJA corporate repeal | -$1,400B | -$1,350B | 3.6% | Excellent | JCT |
+| **21% to 28%, today's law** (the site's page) | **-$1,410B** | **-$959B** | **32.0%** | **Poor** | Tax Foundation, Options 3.0, Option 49 (July 2026) |
+| **21% to 15%, today's law** (the site's page) | **+$1,105B** | **+$932B** | **15.6%** | **Acceptable** | Tax Foundation, Options 3.0, Option 48 (July 2026) |
+| 21% to 28%, Treasury's March 2024 budget | -$1,347B | -$955B | 29.1% | Poor | Treasury FY2025 Green Book, `line_item_differs` (**scope**) |
+| 21% to 28%, Treasury's 2021 budget | -$858B | -$955B | 11.4% | Acceptable | Treasury FY2022 Green Book p. 104 |
+| 21% to 15%, 2024 estimates | [+$595B, +$673B] | +$929B | 38.0% | Poor | PWBM Table 1 / Tax Foundation Table 2 (via CRFB) |
+
+**The first two rows arrived on 2026-12-23**
+([`planning/lanes/REVIEW_corporate_receipts.md`](../planning/lanes/REVIEW_corporate_receipts.md)),
+when both pages moved to the corporate taxes CBO projected in February 2026. The gap on
+the 28% rate opened when Tax Foundation raised its estimate, from $935.8B in June 2024 to
+$1,410.0B in July 2026. CBO's receipts for 2027-2034, the years both cover, fell by 6.3%
+in between, and Tax Foundation's pages do not say why its figure rose. The share of a rate
+change that is left after tax credits was set from two 2024 estimates, one of them Tax
+Foundation's, and it has not been reset. The other three rows still use the February 2024
+projection, and no page shows them. The rest of this section describes those three.
 
 **Since the corporate credit-factor lane (`planning/lanes/BET2_corporate_credit_factor.md`) the derived rate channel is scaled by a factor of 0.739, calibrated to Tax Foundation and PWBM**, the two rate-only scores of 21% → 28% that no scorecard row targets. The FY2022 row above was deliberately kept out of that calibration, because it is this module's one unfitted corporate check, and it now reads 11.4% without having been fitted to. The FY2025 row is a registered regression (4.0% → 29.1%): its target bundles a GILTI step the factory does not build, and it left the fitted tier because `BASELINE_TAXABLE_PROFITS_BILLIONS` is fitted to `reported` while the scorecard scores `derived`. The pre-lane figures follow in the prose below.
 
@@ -1491,9 +1510,10 @@ touched: its `source_name` field is documented as "the source that published it"
 publish it, and the manifest is append-only.
 
 **Methodology Notes**:
-- Corporate elasticity = 0.25
-- Pass-through effects modeled (S-corps reclassify income)
-- GILTI/FDII international provisions included
+- Each point added to the rate lowers the profit companies report in the United States by 0.8%.
+- Three quarters of a calendar year's tax reaches the Treasury in the same fiscal year.
+- Left out: the corporate minimum tax, businesses that would change to or from the corporate
+  form, and any change to the rules for foreign income.
 
 ---
 

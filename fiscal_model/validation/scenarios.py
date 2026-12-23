@@ -221,11 +221,16 @@ TCJA_VALIDATION_SCENARIOS = {
 }
 
 
+# The first three rows are compared with estimates published before the July 2025
+# tax law, so they name the CBO receipts edition they have always been scored on,
+# February 2024. The two current-law rows read the module's default edition.
 CORPORATE_VALIDATION_SCENARIOS = {
     "biden_corporate_28": {
         "description": "Biden Corporate Rate to 28%",
         "score_id": "biden_corporate_28",
-        "policy_factory": create_biden_corporate_rate_only,
+        "policy_factory": functools.partial(
+            create_biden_corporate_rate_only, receipts_vintage="cbo_feb_2024"
+        ),
         "expected_10yr": -1347.0,
         # ``BASELINE_TAXABLE_PROFITS_BILLIONS`` is still fitted so *reported*
         # hits this target. The scorecard and the app score ``derived``. A
@@ -269,7 +274,9 @@ CORPORATE_VALIDATION_SCENARIOS = {
     "biden_corporate_28_fy2022": {
         "description": "Biden Corporate Rate to 28% (FY2022 Green Book)",
         "score_id": None,
-        "policy_factory": create_biden_corporate_rate_only,
+        "policy_factory": functools.partial(
+            create_biden_corporate_rate_only, receipts_vintage="cbo_feb_2024"
+        ),
         "expected_10yr": -857.8,
         "official_source": "U.S. Treasury, Office of Tax Analysis",
         "benchmark_date": "2021-05",
@@ -326,7 +333,9 @@ CORPORATE_VALIDATION_SCENARIOS = {
     "trump_corporate_15": {
         "description": "Trump Corporate Rate to 15%",
         "score_id": None,
-        "policy_factory": create_republican_corporate_cut,
+        "policy_factory": functools.partial(
+            create_republican_corporate_cut, receipts_vintage="cbo_feb_2024"
+        ),
         # Superseded 2026-09-05 by the corporate/PTC provenance lane
         # (``target_revisions.trump_corporate_15.v1`` -> ``.v2``): +$1,920B was
         # this model's own output, and two houses have scored 21% -> 15% for
@@ -402,6 +411,47 @@ CORPORATE_VALIDATION_SCENARIOS = {
             "both at the same per-point rate, which is why this row misses "
             "further than `biden_corporate_28` does. See "
             "`planning/memos/CORPORATE_PER_POINT_YIELD.md` sections 4b and 5b.",
+        ],
+    },
+    # The two proposals the app shows, on the law since July 2025
+    # (planning/lanes/REVIEW_corporate_receipts.md). Tax Foundation's ten years
+    # are calendar years, so both rows count ten full years of tax.
+    "corporate_28_current_law": {
+        "description": "Raise the corporate rate to 28%",
+        "score_id": None,
+        "policy_factory": functools.partial(
+            create_biden_corporate_rate_only, start_year=2027, same_fiscal_year_share=1.0
+        ),
+        "window_first_year": 2027,
+        "expected_10yr": -1410.0,
+        "official_source": "Tax Foundation, Options 3.0, Option 49",
+        "benchmark_date": "2026-07",
+        "benchmark_url": "https://taxfoundation.org/tax-reform-guide/option/raise-the-corporate-income-tax-rate-to-28/",
+        "calibrated_to_target": False,
+        "notes": "The federal corporate rate rises from 21% to 28% in 2027, with no other change.",
+        "limitations": [
+            "How much a point of corporate rate raises is set from two 2024 estimates of a 28% rate, Tax Foundation's and the Penn Wharton Budget Model's, so this comparison is not independent of Tax Foundation's model.",
+            "Tax Foundation's own estimate of a 28% rate rose from $935.8B over 2025-2034 (June 2024) to $1,410.0B over 2027-2036 (July 2026). Its guide does not say why, and CBO's projected corporate receipts fell by 6.3% over 2027-2034, the years both estimates cover.",
+            "The corporate minimum tax is left out. Fewer companies would owe it at a 28% rate, which would lower the revenue.",
+        ],
+    },
+    "corporate_15_current_law": {
+        "description": "Cut the corporate rate to 15%",
+        "score_id": None,
+        "policy_factory": functools.partial(
+            create_republican_corporate_cut, start_year=2027, same_fiscal_year_share=1.0
+        ),
+        "window_first_year": 2027,
+        "expected_10yr": 1104.6,
+        "official_source": "Tax Foundation, Options 3.0, Option 48",
+        "benchmark_date": "2026-07",
+        "benchmark_url": "https://taxfoundation.org/tax-reform-guide/option/lower-the-corporate-income-tax-rate-to-15/",
+        "calibrated_to_target": False,
+        "notes": "The federal corporate rate falls from 21% to 15% in 2027, with no other change.",
+        "limitations": [
+            "How much a point of corporate rate is worth is set from two 2024 estimates of a 28% rate, Tax Foundation's and the Penn Wharton Budget Model's, and a cut uses the same amount per point as a rise.",
+            "Tax Foundation's own estimate of a 15% rate rose from $673.1B over 2025-2034 (July 2024) to $1,104.6B over 2027-2036 (July 2026). Its guide does not say why, and CBO's projected corporate receipts fell by 6.3% over 2027-2034, the years both estimates cover.",
+            "The corporate minimum tax is left out. More companies would owe it at a 15% rate, which would take back part of the cut.",
         ],
     },
 }

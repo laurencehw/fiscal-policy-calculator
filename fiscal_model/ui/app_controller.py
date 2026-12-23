@@ -519,13 +519,13 @@ _QUICK_START_CARDS: tuple[dict[str, Any], ...] = (
         "key": "corp28",
         "question": "How much would a 28% corporate rate raise?",
         "context": "Reverse the TCJA corporate cut from 21% back toward Obama-era 35%",
-        "headline": "▼ −$1.35T from deficit",
+        "headline": "▼ −$1.41T from deficit",
         "headline_color": "#5cb85c",
-        "source": "10-yr, Treasury",
+        "source": "10-yr, Tax Foundation",
         "preset": {
             "sidebar_analysis_mode": "📋 Tax proposal (preset)",
             "sidebar_policy_area": "Corporate",
-            "sidebar_preset_choice": "Biden Corporate 28%",
+            "sidebar_preset_choice": "Raise the Corporate Rate to 28% (-$1.41T)",
         },
     },
     {

@@ -3,7 +3,8 @@
 Reconcile the published per-point revenue yields of a corporate rate change.
 
 Reads ``fiscal_model/data_files/validation/corporate_rate_scores.csv`` and
-prints the three tables behind ``planning/memos/CORPORATE_PER_POINT_YIELD.md``.
+prints the tables behind ``planning/memos/CORPORATE_PER_POINT_YIELD.md``, and
+table 3c, the scores on the law since July 2025, which came after it.
 Nothing here scores a policy or touches a target; it is arithmetic on published
 figures, kept in a script so the memo's numbers can be re-derived rather than
 believed.
@@ -183,28 +184,30 @@ BASELINES: dict[str, dict] = {
         ),
     },
     "cbo_feb_2026": {
-        "document": "CBO, The Budget and Economic Outlook: 2027 to 2036 (February 2026), pub. 61882",
+        "document": "CBO, The Budget and Economic Outlook: 2026 to 2036 (February 2026), pub. 61882",
         "window": "FY2027-2036",
         "start_year": 2027,
         "statutory_rate": 0.21,
         "receipts_10yr": 4976.7,
+        # Scored. Filled from CBO's revenue table below.
         "annual": None,
         "note": (
-            "Proxy baseline for Tax Foundation's Options 3.0, which runs on its "
-            "own post-OBBBA projection rather than CBO's. A weak proxy: the two "
-            "baselines are not the same law and not the same forecaster."
+            "What a current score reads. Proxy baseline for Tax Foundation's "
+            "Options 3.0, whose guide says it builds its baseline from CBO's "
+            "projections and converts them to calendar years."
         ),
     },
 }
 
 
 def _fill_scored_annual_paths() -> None:
-    """Take the four scored blocks' annuals from the data file, not from here.
+    """Take the scored blocks' annuals from the paths a score reads, not from here.
 
-    ``fiscal_model/data_files/corporate/cbo_corporate_receipts.csv`` is the
-    transcription a **score** reads, and this table is the analysis beside it.
-    Two copies of one CBO table is how a transcription drifts, so the four
-    blocks that file carries are filled from it and the ones it does not are
+    ``fiscal_model.corporate.cbo_receipts_by_fiscal_year`` returns what a
+    **score** reads: ``data_files/corporate/cbo_corporate_receipts.csv`` for four
+    editions and CBO's revenue table for February 2026. This table is the
+    analysis beside it. Two copies of one CBO table is how a transcription
+    drifts, so the blocks a score reads are filled from there and the others are
     left as literals here with their own reason.
 
     ``cbo_mar_2016`` and ``cbo_jun_2017`` keep their literals **deliberately**:
@@ -212,22 +215,23 @@ def _fill_scored_annual_paths() -> None:
     ``BASE_PER_DOLLAR_OF_RECEIPTS`` is ``1.0083 / tau`` measured at 21 percent,
     so multiplying either path by it would price a base that does not exist.
     The data file is the set of blocks a score may read and those two may not.
-    ``cbo_jul_2021``, ``cbo_feb_2023``, ``cbo_jan_2025`` and ``cbo_feb_2026``
-    have a published ten-year total here and no annual path anywhere, which is
-    why they are ``None`` in both places.
+    ``cbo_jul_2021``, ``cbo_feb_2023`` and ``cbo_jan_2025`` have a published
+    ten-year total here and no annual path a score reads, which is why they stay
+    ``None``.
     """
     from fiscal_model.corporate import cbo_receipts_by_fiscal_year
 
     for key, block in BASELINES.items():
         try:
-            table = cbo_receipts_by_fiscal_year(key)
+            path = dict(cbo_receipts_by_fiscal_year(key))
         except KeyError:
             continue
-        assert table[0][0] == block["start_year"], (
-            f"{key}: data file starts at FY{table[0][0]}, BASELINES says "
-            f"FY{block['start_year']}"
-        )
-        block["annual"] = [value for _, value in table]
+        # February 2026's path opens with fiscal 2025, an actual, so the block
+        # takes the ten years of its own window.
+        window = range(block["start_year"], block["start_year"] + 10)
+        missing = [year for year in window if year not in path]
+        assert not missing, f"{key}: the path a score reads has no figure for {missing}"
+        block["annual"] = [path[year] for year in window]
 
 
 _fill_scored_annual_paths()
@@ -254,7 +258,9 @@ SCORE_BASELINE = {
     "PWBM FY2025 Budget": ("cbo_feb_2024", "proxy"),
     "Tax Foundation 2024": ("cbo_feb_2024", "proxy"),
     "CRFB Offsets Bank": ("cbo_jan_2025", "proxy"),
-    "Tax Foundation Options 3.0": ("cbo_feb_2026", "proxy"),
+    "Tax Foundation 2026 cut": ("cbo_feb_2026", "proxy"),
+    "Tax Foundation 2026 rise": ("cbo_feb_2026", "proxy"),
+    "Options 2026 Option 51": ("cbo_feb_2026", "named"),
 }
 
 #: Short label per CSV row, keyed on a distinctive fragment of ``document``.
@@ -276,15 +282,18 @@ LABELS = (
     ("FY2025 Budget Proposal", "PWBM FY2025 Budget"),
     ("Biden Budget Tax Proposals", "Tax Foundation 2024"),
     ("Budget Offsets Bank", "CRFB Offsets Bank"),
-    ("Tax Code 3.0", "Tax Foundation Options 3.0"),
+    ("Option 48", "Tax Foundation 2026 cut"),
+    ("Option 49", "Tax Foundation 2026 rise"),
+    ("Option 51", "Options 2026 Option 51"),
 )
 
 # ---------------------------------------------------------------------------
 # The model, on the same metric
 # ---------------------------------------------------------------------------
-#: What ``fiscal_model/corporate.py`` scores today, FY2025-2034, from
-#: ``scripts/cold_holdout.py`` and ``validate_all_corporate``. ``reported`` is
-#: exactly linear in the base; ``derived`` is mildly concave in the step.
+#: What ``fiscal_model/corporate.py`` scores over FY2025-2034 on the February
+#: 2024 receipts, from ``scripts/cold_holdout.py`` and
+#: ``validate_all_corporate``. ``reported`` is exactly linear in the base;
+#: ``derived`` is mildly concave in the step.
 #:
 #: The ``derived`` rows moved in lane W6
 #: (``planning/lanes/W6_corporate_base_projection.md``), which built §5's
@@ -299,6 +308,15 @@ MODEL_ROWS = (
     ("model derived +7pp", 7.0, -955.29, "rate_only"),
     ("model derived +1pp (pre-W6)", 1.0, -220.28, "rate_only"),
     ("model derived +7pp (pre-W6)", 7.0, -1452.14, "rate_only"),
+)
+
+#: What it scores on the February 2026 receipts, for ten full years of tax: the
+#: two rows Tax Foundation's figures are compared with, from
+#: ``validate_all_corporate``. ``tests/test_corporate_derived.py`` holds the two
+#: figures to the rows.
+MODEL_ROWS_2026 = (
+    ("model derived +7pp", 7.0, -959.24, "rate_only"),
+    ("model derived -6pp", -6.0, 932.40, "rate_only"),
 )
 
 #: The derived path's own annual path at +1pp, FY2025-2034 ($B, deficit sign),
@@ -489,6 +507,40 @@ def print_same_window(rows: list[dict]) -> None:
     )
 
 
+def print_todays_law(rows: list[dict]) -> None:
+    """The scores on the law since P.L. 119-21, everything over 2027-2036."""
+    print("\n3c. TODAY'S LAW, 2027-2036")
+    print(_rule())
+    print(
+        f"{'source':30s} {'estimator':28s} {'years':10s} {'step':>6s} "
+        f"{'B_marg/yr':>10s} {'share':>8s}"
+    )
+    print(_rule())
+    average_base = None
+    for row in rows:
+        if row["baseline_key"] != "cbo_feb_2026":
+            continue
+        average_base = row["average_base"]
+        years = "calendar" if row["window"].startswith("CY") else "fiscal"
+        print(
+            f"{row['label']:30s} {row['estimator']:28s} {years:10s} "
+            f"{row['rate_change_pp']:+.1f}pp {row['marginal_base']:10.1f} "
+            f"{row['marginal_share']:8.1%}"
+        )
+    for label, step_pp, total, _scope in MODEL_ROWS_2026:
+        marginal = abs(total) / (abs(step_pp) / 100.0) / 10.0
+        print(
+            f"{label:30s} {'fiscal-policy-calculator':28s} {'full years':10s} "
+            f"{step_pp:+.1f}pp {marginal:10.1f} {marginal / average_base:8.1%}"
+        )
+    print(_rule())
+    print(
+        "Both houses' shares are above their 2024 ones, 55.1% for Tax Foundation at\n"
+        "+7pp and 55.9% for JCT at +1pp. No document gives the reason, and\n"
+        "`planning/lanes/REVIEW_corporate_receipts.md` section 6 leaves it open."
+    )
+
+
 def print_year_by_year() -> None:
     print("\n4. MARGINAL SHARE, YEAR BY YEAR, AGAINST CBO'S OWN FEB 2024 PATH")
     print(_rule())
@@ -636,6 +688,7 @@ def main(argv: list[str] | None = None) -> int:
     print_baselines()
     print_implied(rows)
     print_same_window(rows)
+    print_todays_law(rows)
     print_year_by_year()
     print_counterfactual()
     return 0

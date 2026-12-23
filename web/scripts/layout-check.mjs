@@ -147,8 +147,8 @@ async function checkPage(browser, route, viewport) {
   }
   if (layout.untaggedStages) problems.push(`${layout.untaggedStages} headline figures have no estimate tag`);
   if (route === "/explore/corporate-28pct") {
-    const named = layout.publishedTags.filter((tag) => tag.producer.includes("Treasury"));
-    if (named.length === 0) problems.push("published tag does not name Treasury");
+    const named = layout.publishedTags.filter((tag) => tag.producer.includes("Tax Foundation"));
+    if (named.length === 0) problems.push("published tag does not name Tax Foundation");
     if (named.some((tag) => /\bCBO\b/.test(tag.text))) problems.push("published tag names CBO");
   }
   if (route.startsWith("/compare?ids=")) {

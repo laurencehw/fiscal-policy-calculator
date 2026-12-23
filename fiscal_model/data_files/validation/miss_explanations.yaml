@@ -27,13 +27,17 @@
 # 2026-12-23, lane REVIEW-foreign-income: two new rows arrive as drafts,
 # export_deduction_repeal and foreign_profits_full_rate. The notes on the four
 # older foreign-income rows stay with those rows.
+# 2026-12-23: the owner approved the seven drafts of the three lanes above by
+# merging pull requests 402, 404 and 405, whose texts quoted them in full.
+# 2026-12-23, lane REVIEW-corporate-receipts: two new rows arrive as drafts,
+# corporate_15_current_law and corporate_28_current_law.
 
 schema_version: 1
 entries:
   amt_repeal_current_law:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-23"
     needs: null
     causes:
       - code: baseline_vintage
@@ -88,8 +92,8 @@ entries:
 
   biden_estate_reform:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-23"
     # Two other limits on file are not listed as causes. Leaving out the unused
     # exemption a widow or widower can take over raises this estimate, which works
     # against the direction of the gap, and nothing on file says which way the
@@ -281,6 +285,36 @@ entries:
         drawn_from:
           - known_limitations
 
+  corporate_15_current_law:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    # The corporate minimum tax, which this calculator leaves out, would take back
+    # part of the cut. That works against the direction of the gap, so it is not
+    # listed as a cause.
+    needs: null
+    causes:
+      - code: base_definition_gap
+        summary: "This calculator has no model of individual companies. It works out what a point of corporate rate is worth from CBO's forecast and two 2024 estimates of a 28% rate. Tax Foundation's estimate of a 15% rate has since risen from $673.1B over 2025-2034 to $1,104.6B over 2027-2036."
+        share_note: "Tax Foundation's guide does not say why its estimate rose. CBO's forecast of corporate taxes fell by 6.3% over 2027-2034, the years both estimates cover."
+        drawn_from:
+          - known_limitations
+
+  corporate_28_current_law:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    # The corporate minimum tax, which this calculator leaves out, would lower the
+    # revenue. That works against the direction of the gap, so it is not listed as
+    # a cause.
+    needs: null
+    causes:
+      - code: base_definition_gap
+        summary: "This calculator has no model of individual companies. It works out what a point of corporate rate raises from CBO's forecast and two 2024 estimates of a 28% rate. One was Tax Foundation's, at $935.8B over 2025-2034. Its new estimate is $1,410.0B over 2027-2036."
+        share_note: "Tax Foundation's guide does not say why its estimate rose. CBO's forecast of corporate taxes fell by 6.3% over 2027-2034, the years both estimates cover."
+        drawn_from:
+          - known_limitations
+
   double_enforcement:
     tier: reconstruction
     status: approved
@@ -346,8 +380,8 @@ entries:
 
   export_deduction_repeal:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-23"
     needs: null
     causes:
       - code: interaction_omitted
@@ -402,8 +436,8 @@ entries:
 
   foreign_profits_full_rate:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-23"
     # The corporate minimum tax and the high-tax exception are also left out.
     # Leaving out the minimum tax raises this estimate, which works against the
     # direction of the gap, and CBO's option leaves both alone.
@@ -508,8 +542,8 @@ entries:
 
   pl119_21_amt_exemption:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-23"
     needs: null
     causes:
       - code: interaction_omitted
@@ -520,8 +554,8 @@ entries:
 
   pl119_21_estate_gift_exemption:
     tier: fitted
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-23"
     needs: null
     causes:
       - code: scope_mismatch
@@ -537,8 +571,8 @@ entries:
 
   pl119_21_salt_cap_40k:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-23"
     needs: null
     causes:
       - code: base_definition_gap

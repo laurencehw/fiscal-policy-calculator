@@ -53,7 +53,9 @@ Inspector General for Tax Administration's report 2026-IE-R014 (1 September
 2026), and the clean-energy extension on JCT JCX-35-25, chapter 5, subchapter A.
 The foreign-income entries were checked against H.R. 995 and S. 409 (February
 2025), and the Pillar Two one against EY's report on the agreement of 5 January
-2026 (EY Tax News 2026-0115).
+2026 (EY Tax News 2026-0115). The corporate-rate entries rest on Treasury's revenue
+proposals for fiscal 2025 (March 2024) and on NY1's report of the speech of
+5 September 2024 to the Economic Club of New York.
 """
 
 from __future__ import annotations
@@ -65,8 +67,8 @@ STATUS_AS_OF = "2026-11-17"
 #: When the tariff entries were last checked against the sources above.
 TARIFF_STATUS_AS_OF = "2026-12-23"
 
-#: When the child credit, estate tax, AMT, foreign-income, IRS funding and
-#: clean-energy extension entries were last checked.
+#: When the child credit, estate tax, AMT, foreign-income, corporate-rate, IRS
+#: funding and clean-energy extension entries were last checked.
 TODAYS_LAW_STATUS_AS_OF = "2026-12-23"
 
 #: What the five tariff scores are changes from, as a phrase that completes
@@ -171,7 +173,13 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         "Keeping it is a proposal; not enacted.",
     ),
     # ── Biden-administration FY2025 Green Book proposals ─────────────────
-    "🏢 Biden Corporate 28% (Treasury: -$1.35T)": PolicyStatus("proposed", _GREEN_BOOK_NOTE),
+    "🏢 Raise the Corporate Rate to 28% (-$1.41T)": PolicyStatus(
+        "proposed",
+        "Proposed in President Biden's budgets, most recently the one for fiscal "
+        "2025. The July 2025 law (P.L. 119-21) left the rate at 21%, and the score "
+        "is measured against that.",
+        as_of=TODAYS_LAW_STATUS_AS_OF,
+    ),
     "👶 Restore the 2021 Child Tax Credit ($553B)": PolicyStatus(
         "proposed",
         "Not enacted. The July 2025 law (P.L. 119-21) raised today's credit to "
@@ -264,10 +272,13 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         as_of=TODAYS_LAW_STATUS_AS_OF,
     ),
     # ── Campaign / legislative proposals ─────────────────────────────────
-    "🏢 Trump Corporate 15%": PolicyStatus(
+    "🏢 Cut the Corporate Rate to 15% ($1.10T)": PolicyStatus(
         "proposed",
-        "2024 campaign proposal; not enacted — the corporate rate remains "
-        "21%.",
+        "In September 2024, Donald Trump proposed a 15% rate for companies that "
+        "make their products in the United States. This score gives it to every "
+        "company. The July 2025 law (P.L. 119-21) left the rate at 21%, and the "
+        "score is measured against that.",
+        as_of=TODAYS_LAW_STATUS_AS_OF,
     ),
     "Warren Ultra-Millionaire Surtax": PolicyStatus(
         "proposed", "Senate proposal; not enacted."

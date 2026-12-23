@@ -218,6 +218,12 @@ CHANGE_REASONS["2026-12-23:fdii-repeal"] = {
   text: "The old figure started from what the deduction cost under the law before July 2025. The score now starts from what the Joint Committee on Taxation says it costs today",
   href: `${REPO}/405`,
 };
+for (const id of ["corporate-28pct", "corporate-15pct"]) {
+  CHANGE_REASONS[`2026-12-23:${id}`] = {
+    text: "The old figure started from the corporate taxes CBO projected in February 2024. The score now starts from CBO's February 2026 projection, which is 7% lower over these years",
+    href: `${REPO}/406`,
+  };
+}
 
 export function changeReason(item: ChangeItem): { text: string; href: string } | null {
   return CHANGE_REASONS[`${item.date}:${item.id}`] ?? null;

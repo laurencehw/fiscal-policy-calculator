@@ -10,7 +10,7 @@ function amount(billions: number): string {
   return money(Math.round(billions * 10) / 10).replace(/^[+-]/, "");
 }
 
-/** "would reduce federal deficits by $968.8B" for a deficit-convention figure. */
+/** "would reduce federal deficits by $899.6B" for a deficit-convention figure. */
 export function briefDirection(billions: number): string {
   if (billions > 0) return `would add ${amount(billions)} to federal deficits`;
   if (billions < 0) return `would reduce federal deficits by ${amount(billions)}`;

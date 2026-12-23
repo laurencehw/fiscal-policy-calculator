@@ -132,7 +132,7 @@ test("the published tag names the producer and carries no tier label", () => {
     presets: { id: string; cbo_source?: string }[];
   };
   const source = index.presets.find((row) => row.id === "corporate-28pct")?.cbo_source ?? "";
-  assert.match(source, /Treasury/, "the exported corporate 28% source should name Treasury");
+  assert.match(source, /Tax Foundation/, "the exported corporate 28% source should name Tax Foundation");
   const line = identityLine(estimateIdentity({ ...corp.conventional, cbo_source: source }, "published"));
   assert.doesNotMatch(line, /calibrated|pre-registered|out-of-sample|reconstruction/i);
   assert.doesNotMatch(line, /\bCBO\b/);
@@ -154,9 +154,9 @@ test("sections the tier does not grade carry the producer and window but no tier
 });
 
 test("the published tag carries the published figure's own window, not the page's", () => {
-  const identity = estimateIdentity({ ...corp.conventional, cbo_source: "Treasury" }, "published");
-  assert.equal(identity.window, "FY2025-2034");
-  assert.equal(identityLine(identity), "Treasury · published · FY2025-2034");
+  const identity = estimateIdentity({ ...corp.conventional, cbo_source: "Tax Foundation" }, "published");
+  assert.equal(identity.window, "CY2027-2036");
+  assert.equal(identityLine(identity), "Tax Foundation · published · CY2027-2036");
   const unstated = { ...corp.conventional.credibility!, own_row_window: "unstated" };
   assert.equal(publishedWindow(unstated), "");
   assert.equal(publishedWindow(null), "");
@@ -197,7 +197,7 @@ test("tierBadge links own benchmark rows to #bench-<id>, falls back to tier card
   assert.ok(recBadge);
   assert.equal(recBadge.key, "reconstruction");
   assert.equal(recBadge.label, "Real-policy check");
-  assert.equal(recBadge.href, "/audit#bench-biden_corporate_28");
+  assert.equal(recBadge.href, "/audit#bench-corporate_28_current_law");
 
   const ownWithoutId = estimateIdentity(
     {

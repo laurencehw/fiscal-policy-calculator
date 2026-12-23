@@ -124,11 +124,11 @@
   },
   {
     "build_id": "corporate-28pct",
-    "label": "🏢 Biden Corporate 28% (Treasury: -$1.35T)",
-    "score": -1347.0,
+    "label": "🏢 Raise the Corporate Rate to 28% (-$1.41T)",
+    "score": -1410.0,
     "area": "Corporate",
-    "source": "Treasury",
-    "source_date": "March 2024",
+    "source": "Tax Foundation",
+    "source_date": "2026-07",
     "exclusive_groups": [
       "corporate-rate"
     ],
@@ -145,20 +145,20 @@
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
-      "note": "FY2025 Treasury Green Book proposal (Biden administration); not enacted.",
+      "note": "Proposed in President Biden's budgets, most recently the one for fiscal 2025. The July 2025 law (P.L. 119-21) left the rate at 21%, and the score is measured against that.",
       "pre_2025_law": false,
       "scored_against": null,
-      "as_of": "2026-11-17",
+      "as_of": "2026-12-23",
       "current_law": null
     }
   },
   {
     "build_id": "corporate-15pct",
-    "label": "🏢 Trump Corporate 15%",
-    "score": 673.0,
+    "label": "🏢 Cut the Corporate Rate to 15% ($1.10T)",
+    "score": 1104.6,
     "area": "Corporate",
-    "source": "Tax Foundation / PWBM (via CRFB)",
-    "source_date": "2024",
+    "source": "Tax Foundation",
+    "source_date": "2026-07",
     "exclusive_groups": [
       "corporate-rate"
     ],
@@ -175,10 +175,10 @@
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
-      "note": "2024 campaign proposal; not enacted — the corporate rate remains 21%.",
+      "note": "In September 2024, Donald Trump proposed a 15% rate for companies that make their products in the United States. This score gives it to every company. The July 2025 law (P.L. 119-21) left the rate at 21%, and the score is measured against that.",
       "pre_2025_law": false,
       "scored_against": null,
-      "as_of": "2026-11-17",
+      "as_of": "2026-12-23",
       "current_law": null
     }
   },

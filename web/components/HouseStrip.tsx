@@ -4,6 +4,7 @@ import { money } from "@/lib/format";
 import {
   estimatesSummary,
   figureText,
+  missingComparisonNote,
   plottedRecords,
   reasonsFor,
   recordLabel,
@@ -12,6 +13,7 @@ import {
   stripLayout,
   type CalculatorLawVintage,
 } from "@/lib/houses";
+import type { PublishedScore } from "@/lib/scoreparts";
 import { FIGURE_TIERS, type FigureTierKey } from "@/lib/tiers";
 import type { DivergenceReasonCode, PresetEstimates } from "@/lib/types";
 
@@ -22,6 +24,7 @@ export function HouseStrip({
   budgetWindow,
   tierKey,
   lawVintage = "current_law_pl119_21",
+  comparison = null,
   id,
 }: {
   estimates: PresetEstimates;
@@ -29,6 +32,8 @@ export function HouseStrip({
   budgetWindow: string;
   tierKey: FigureTierKey;
   lawVintage?: CalculatorLawVintage | null;
+  /** The published figure this page is compared with, when it has one. */
+  comparison?: PublishedScore | null;
   id?: string;
 }) {
   const records = estimates.estimates;
@@ -45,6 +50,7 @@ export function HouseStrip({
   }
   const usedReasons = [...presentReasons];
   const note = statusNote(records);
+  const missing = missingComparisonNote(records, comparison);
 
   return (
     <section className="chart" id={id}>
@@ -111,6 +117,7 @@ export function HouseStrip({
         Each row comes from that organization&apos;s most recent publication on file, with the window it covers.
         Negative reduces the deficit; positive adds to it. Earlier editions are in the table.
       </p>
+      {missing ? <p className="note">{missing}</p> : null}
       {estimates.calibration ? <p className="note">{estimates.calibration.note}</p> : null}
       <div className="tablewrap">
         <EstimatesTable

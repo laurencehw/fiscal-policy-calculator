@@ -25,7 +25,7 @@ from fiscal_model.corporate import (
     create_republican_corporate_cut,
 )
 from fiscal_model.scoring import FiscalPolicyScorer
-from fiscal_model.ui.estimator_ranges import corporate_estimator_range
+from fiscal_model.ui.estimator_ranges import CORPORATE_RECORD_2024, corporate_estimator_range
 from fiscal_model.ui.formatting import format_money
 from fiscal_model.ui.tabs.results_summary import (
     corporate_mode_flip_caption,
@@ -103,15 +103,20 @@ def test_metric_one_wins_on_the_mean_and_on_two_of_three_rows():
 
 
 def test_metric_two_derived_is_inside_the_span_and_reported_is_not():
-    """§3.2 metric 2, at the +7pp step every shipped corporate preset uses."""
+    """§3.2 metric 2, at +7pp. The four houses scored it in 2024, so the policy
+    reads the February 2024 receipts those estimates are compared with."""
     positions = {}
     for mode in (CORPORATE_MODE_REPORTED, CORPORATE_MODE_DERIVED):
-        policy = create_biden_corporate_rate_only(mode=mode)
+        policy = create_biden_corporate_rate_only(
+            mode=mode, receipts_vintage="cbo_feb_2024"
+        )
         result = FiscalPolicyScorer(start_year=2025, use_real_data=False).score_policy(
             policy, dynamic=False
         )
         spread = corporate_estimator_range(
-            rate_change_pp=7.0, model_billions=result.total_10_year_cost
+            rate_change_pp=7.0,
+            model_billions=result.total_10_year_cost,
+            record=CORPORATE_RECORD_2024,
         )
         positions[mode] = spread.model_position
     assert positions[CORPORATE_MODE_DERIVED] == "inside"

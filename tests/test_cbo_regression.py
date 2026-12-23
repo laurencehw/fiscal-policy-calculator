@@ -72,9 +72,12 @@ class TestBidenCorporateRateCBORange:
     mean implied share of Tax Foundation and PWBM, the two rate-only houses no
     scorecard row targets (JCT Options held out), taking the same factory
     **-$1,293B -> -$955B** (``planning/lanes/BET2_corporate_credit_factor.md``).
-    The band keeps its old relative width (~±5%) around the new centre, and
-    the ``reported`` figure is pinned separately in
-    ``tests/test_corporate_derived.py::test_reported_mode_pins`` so that both
+    On 2026-12-23 the default receipts moved from CBO's February 2024 projection
+    to its February 2026 one, taking it **-$955B -> -$881B**
+    (``planning/lanes/REVIEW_corporate_receipts.md``). The band keeps its old
+    relative width (~±5%) around the new centre. The February 2024 figure has
+    its own test below, and the ``reported`` one is pinned in
+    ``tests/test_corporate_derived.py::test_reported_mode_pins``, so all three
     remain checkable.
     """
 
@@ -83,6 +86,14 @@ class TestBidenCorporateRateCBORange:
         result = scorer.score_policy(policy)
         total = result.total_10_year_cost
         # Revenue raiser: total_10_year_cost should be negative (reduces deficit)
+        assert -925 <= total <= -837, (
+            f"Biden corporate {total:.0f}B outside regression band [-925, -837]"
+        )
+
+    def test_on_the_february_2024_receipts(self, scorer):
+        """The older comparison rows still name this edition."""
+        policy = create_biden_corporate_rate_only(receipts_vintage="cbo_feb_2024")
+        total = scorer.score_policy(policy).total_10_year_cost
         assert -1005 <= total <= -905, (
             f"Biden corporate {total:.0f}B outside regression band [-1005, -905]"
         )

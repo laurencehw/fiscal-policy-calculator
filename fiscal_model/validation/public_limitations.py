@@ -99,11 +99,10 @@ _CLAIMS = (
     "counts as minimums, so late-filed returns are missing."
 )
 _CORPORATE = (
-    "The model prices corporate rate changes on CBO's corporate receipts path, "
-    "converted to a taxable-profit base. It applies a credit factor calibrated "
-    "to Tax Foundation and Penn Wharton estimates of other rate changes. Profit "
-    "shifting abroad, pass-through spillovers and the corporate minimum tax are "
-    "simplified or left out."
+    "The score starts from the corporate taxes CBO projected in February 2026. "
+    "The only response it counts is companies reporting more or less profit in "
+    "the United States. Businesses that would change to or from the corporate "
+    "form are left out."
 )
 _PHARMA = (
     "The drug-pricing module is an unfitted reconstruction. It misses the "
@@ -177,17 +176,23 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     # --- Corporate / international ---------------------------------------
     "corporate-28pct": (
-        "Treasury's published score bundles a rise in the GILTI rate on foreign "
-        "profits with the rate increase, and never prints the GILTI part "
-        "separately. The calculator scores the rate change alone, so part of the "
-        "gap is a difference in scope rather than an error.",
+        "How much a point of corporate rate raises is set from two 2024 "
+        "estimates of a 28% rate, Tax Foundation's and the Penn Wharton Budget "
+        "Model's. Tax Foundation's estimate then rose by half between June 2024 "
+        "and July 2026, and its guide does not say why, so this page sits about "
+        "a third below the newer one.",
+        "The corporate minimum tax is left out. Fewer companies would owe it at "
+        "a 28% rate, which would lower the revenue.",
         _CORPORATE,
     ),
     "corporate-15pct": (
-        "The published target is a range: Penn Wharton's +$595B and Tax "
-        "Foundation's +$673.1B for a cut from 21% to 15%. Both price the rate "
-        "cut alone, and so does this preset: full expensing is already "
-        "permanent under P.L. 119-21.",
+        "How much a point of corporate rate is worth is set from two 2024 "
+        "estimates of a rise to 28%, and a cut uses the same amount. Tax "
+        "Foundation's estimate of a 15% rate rose by almost two-thirds between "
+        "July 2024 and July 2026, and its guide does not say why. This page sits "
+        "about a sixth below the newer one.",
+        "The corporate minimum tax is left out. More companies would owe it at a "
+        "15% rate, which would take back part of the cut.",
         _CORPORATE,
     ),
     "gilti-reform": (

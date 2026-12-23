@@ -7,14 +7,16 @@ object; it renders nothing and decides nothing.
 
 Two kinds of range live here, because the record supplies two kinds:
 
-**Converted per-point yields** (:func:`corporate_estimator_range`). Four houses
-scored a corporate statutory-rate change on CBO's February 2024 baseline over
-FY2025-2034. Each published total divided by its own rate step is a dollars-per-
-point figure, and multiplying that by the step of the policy at hand converts it
-to a comparable ten-year total. The four rows come from
-``fiscal_model/data_files/validation/corporate_rate_scores.csv``, assembled for
-``planning/memos/CORPORATE_PER_POINT_YIELD.md``; ``per_point_billions`` is a
-column of that file. Nothing here re-transcribes a source.
+**Converted per-point yields** (:func:`corporate_estimator_range`). Two houses
+have scored a corporate statutory-rate change on the law since July 2025, over
+2027-2036, and four did on CBO's February 2024 baseline over FY2025-2034. Each
+published total divided by its own rate step is a dollars-per-point figure, and
+multiplying that by the step of the policy at hand converts it to a comparable
+ten-year total. The rows come from
+``fiscal_model/data_files/validation/corporate_rate_scores.csv``. A score made
+today is set beside the newer record (``planning/lanes/REVIEW_corporate_receipts.md``),
+and the older one is the table in ``planning/memos/CORPORATE_PER_POINT_YIELD.md``.
+Nothing here re-transcribes a source.
 
 **Published ranges** (:func:`published_range_for`). Some benchmarks already
 carry a range rather than a point, because the houses that scored them disagree
@@ -62,16 +64,17 @@ from __future__ import annotations
 import csv
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from functools import lru_cache
+from functools import cache, lru_cache
 from pathlib import Path
 from typing import Any
 
 from fiscal_model.ui.formatting import format_money
 
 __all__ = [
-    "CORPORATE_AVERAGE_BASE_BILLIONS_PER_YEAR",
-    "CORPORATE_BASELINE_LABEL",
-    "CORPORATE_RECORD_WINDOW",
+    "CORPORATE_RECORD",
+    "CORPORATE_RECORD_2024",
+    "CORPORATE_RECORD_2026",
+    "CorporateRecord",
     "EstimatorEstimate",
     "EstimatorRange",
     "PerPointYield",
@@ -86,47 +89,94 @@ __all__ = [
 
 
 # ---------------------------------------------------------------------------
-# The corporate record: one window, one baseline, four estimators
+# The corporate record: published scores, by the ten years they cover
 # ---------------------------------------------------------------------------
 
-#: The window every row used below is scored on. Selecting on it picks out
-#: exactly the four rows ``CORPORATE_PER_POINT_YIELD.md`` section 4b tabulates —
-#: JCT's Option 64, Treasury's FY2025 Green Book, PWBM's FY2025 Budget analysis
-#: and Tax Foundation's June 2024 Biden Budget analysis — and no others. Rows on
-#: other windows are in the CSV and are deliberately *not* converted: the memo's
-#: section 4 shows the shares drift across windows as CBO's projected receipts
-#: move, so mixing windows would compare a forecast difference with a modelling
-#: one.
-CORPORATE_RECORD_WINDOW = "FY2025-2034"
-
-#: CBO's own projected corporate income tax receipts over that window, and the
-#: statutory rate they are collected at. ``The Budget and Economic Outlook: 2024
-#: to 2034`` (February 2024, publication 59710) Table 1-1 — the vintage
-#: ``BaselineVintage.CBO_FEB_2024`` names, the one CBO's December 2024 *Options*
-#: volume prices its revenue options against, and the one
-#: ``scripts/corporate_yield_reconciliation.py`` normalises every share to. The
-#: figures are that script's ``BASELINES["cbo_feb_2024"]``; a test asserts they
-#: still agree with it.
-CORPORATE_RECEIPTS_10YR_BILLIONS = 5094.0
+#: The statutory corporate rate every row below starts from.
 CORPORATE_STATUTORY_RATE = 0.21
 
-#: The base which, taxed at the statutory rate, reproduces the receipts the
-#: vintage projects: $2,425.7B/yr. Not a measured profit level — it is the
-#: denominator that removes the baseline level from a per-point comparison.
-CORPORATE_AVERAGE_BASE_BILLIONS_PER_YEAR = (
-    CORPORATE_RECEIPTS_10YR_BILLIONS / CORPORATE_STATUTORY_RATE / 10.0
-)
-
-CORPORATE_BASELINE_LABEL = "CBO's February 2024 baseline (pub. 59710, Table 1-1)"
-
-#: Where the record lives, and the memo that assembled it.
+#: Where the published scores live.
 CORPORATE_RECORD_PATH = (
     Path(__file__).resolve().parents[1]
     / "data_files"
     / "validation"
     / "corporate_rate_scores.csv"
 )
-CORPORATE_RECORD_MEMO = "planning/memos/CORPORATE_PER_POINT_YIELD.md"
+
+
+@dataclass(frozen=True)
+class CorporateRecord:
+    """The published corporate-rate scores of one decade, and CBO's receipts for it.
+
+    Rows from other decades stay in the file and are not converted beside these.
+    CBO's projected receipts move from one edition to the next, so mixing decades
+    would compare two forecasts where the display means to compare two methods.
+    """
+
+    #: The decade as a caption prints it.
+    window: str
+    #: The same decade as the file's ``window`` column spells it.
+    csv_windows: tuple[str, ...]
+    #: CBO's projected corporate income tax receipts over those ten years, $B.
+    receipts_10yr_billions: float
+    baseline_label: str
+    #: The repository document that reads these rows.
+    reading: str
+    #: Why per-point dollars in this record do not simply compare.
+    caveat: str
+
+    @property
+    def average_base_billions_per_year(self) -> float:
+        """The base which, taxed at the statutory rate, gives CBO's receipts.
+
+        It is not a measured profit level. It is the denominator that takes the
+        level of the baseline out of a per-point comparison.
+        """
+        return self.receipts_10yr_billions / CORPORATE_STATUTORY_RATE / 10.0
+
+
+#: The four scores of 2024 that ``CORPORATE_PER_POINT_YIELD.md`` section 4b
+#: tabulates: JCT's Option 64, Treasury's FY2025 Green Book, PWBM's FY2025 Budget
+#: analysis and Tax Foundation's June 2024 analysis. Receipts are ``The Budget and
+#: Economic Outlook: 2024 to 2034`` (publication 59710), Table 1-1, and a test holds
+#: them to ``scripts/corporate_yield_reconciliation.py``.
+CORPORATE_RECORD_2024 = CorporateRecord(
+    window="FY2025–2034",
+    csv_windows=("FY2025-2034",),
+    receipts_10yr_billions=5094.0,
+    baseline_label="CBO's February 2024 baseline (pub. 59710, Table 1-1)",
+    reading="planning/memos/CORPORATE_PER_POINT_YIELD.md",
+    caveat=(
+        "Per-point dollars are not comparable across rate levels or scopes, which "
+        "is why this is a range and not a consensus: Treasury's row moves the GILTI "
+        "effective rate with the statutory rate, a rate cut is not a rate increase "
+        "run backwards (Tax Foundation's Options 2.0 prices both directions in one "
+        "model, and a point of cut costs about 29% more than a point of increase "
+        "yields), and a run that also extends bonus depreciation prices something "
+        "none of the four does."
+    ),
+)
+
+#: The scores on the law since July 2025: JCT's, in CBO's December 2026 volume, and
+#: Tax Foundation's two of July 2026. Receipts are CBO's February 2026 projection for
+#: fiscal years 2027 to 2036. Tax Foundation counts the same years as calendar years.
+CORPORATE_RECORD_2026 = CorporateRecord(
+    window="2027–2036",
+    csv_windows=("FY2027-2036", "CY2027-2036"),
+    receipts_10yr_billions=4976.7,
+    baseline_label="CBO's February 2026 baseline (pub. 61882)",
+    reading="planning/lanes/REVIEW_corporate_receipts.md",
+    caveat=(
+        "Per-point dollars are not comparable across rate levels or scopes, which "
+        "is why this is a range and not a consensus: JCT scored a rise of two points "
+        "over fiscal years, and Tax Foundation a rise of seven and a cut of six over "
+        "calendar years. Both cover 2027 to 2036, and this run's own ten years are "
+        "not moved to match."
+    ),
+)
+
+#: What a score made today is set beside.
+CORPORATE_RECORD = CORPORATE_RECORD_2026
 
 #: How the CSV's ``scope`` column reads on screen. A row whose scope this map
 #: does not know keeps its raw value rather than being silently relabelled.
@@ -164,6 +214,8 @@ class PerPointYield:
     published_10yr_billions: float
     published_step_pp: float
     published_per_point_billions: float
+    #: CBO's average corporate base over the record's ten years, $B a year.
+    average_base_billions_per_year: float
 
     @property
     def per_point_billions(self) -> float:
@@ -176,11 +228,7 @@ class PerPointYield:
     @property
     def marginal_share(self) -> float:
         """Share of the vintage's average base one statutory point reaches."""
-        return (
-            abs(self.per_point_billions)
-            * 10.0
-            / CORPORATE_AVERAGE_BASE_BILLIONS_PER_YEAR
-        )
+        return abs(self.per_point_billions) * 10.0 / self.average_base_billions_per_year
 
 
 @dataclass(frozen=True)
@@ -245,6 +293,8 @@ class EstimatorRange:
     model_billions: float
     basis: str
     caveat: str
+    #: The repository document that reads the estimates, for a caption to name.
+    reading: str = ""
     model_per_point_billions: float | None = None
     model_marginal_share: float | None = None
     #: Provisions this run prices that no estimator in ``estimates`` prices.
@@ -287,9 +337,8 @@ class EstimatorRange:
     def estimates_below_model_share(self) -> int:
         """How many estimators price a point at less of the base than we do.
 
-        Counted rather than asserted: the claim "above every published
-        estimator" is true of ``reported`` at every step and of ``derived`` at
-        +1pp, and false of ``derived`` at +7pp, so no caption may hard-code it.
+        Counted rather than asserted: the answer depends on the record, the rate
+        step and the mode, so no caption may hard-code it.
         """
         if self.model_marginal_share is None:
             return 0
@@ -312,9 +361,11 @@ def _read_rows(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(body))
 
 
-@lru_cache(maxsize=1)
-def corporate_per_point_record() -> tuple[PerPointYield, ...]:
-    """The four FY2025-2034 corporate-rate scores, dollars per point.
+@cache
+def corporate_per_point_record(
+    record: CorporateRecord = CORPORATE_RECORD,
+) -> tuple[PerPointYield, ...]:
+    """The published corporate-rate scores of one record, dollars per point.
 
     Cached because the file ships with the package and cannot change under a
     running process. Returns an empty tuple rather than raising if the file is
@@ -328,7 +379,7 @@ def corporate_per_point_record() -> tuple[PerPointYield, ...]:
 
     out: list[PerPointYield] = []
     for row in rows:
-        if row.get("window") != CORPORATE_RECORD_WINDOW:
+        if row.get("window") not in record.csv_windows:
             continue
         try:
             step = float(row["rate_change_pp"])
@@ -346,6 +397,7 @@ def corporate_per_point_record() -> tuple[PerPointYield, ...]:
                 published_10yr_billions=total,
                 published_step_pp=step,
                 published_per_point_billions=per_point,
+                average_base_billions_per_year=record.average_base_billions_per_year,
             )
         )
     out.sort(key=lambda y: abs(y.per_point_billions))
@@ -361,15 +413,16 @@ _CORPORATE_BASIS = (
     "times this policy's step"
 )
 
-_CORPORATE_CAVEAT = (
-    "Per-point dollars are not comparable across rate levels or scopes, which "
-    "is why this is a range and not a consensus: Treasury's row moves the GILTI "
-    "effective rate with the statutory rate, a rate cut is not a rate increase "
-    "run backwards (Tax Foundation's Options 2.0 is the one edition pricing "
-    "both directions in one model, and a point of cut costs about 29% more than "
-    "a point of increase yields), and a run that also extends bonus "
-    "depreciation prices something none of the four does."
-)
+def _one_row_per_house(
+    rows: Sequence[PerPointYield], rate_change_pp: float
+) -> tuple[PerPointYield, ...]:
+    """A house that scored both a rise and a cut is read in the policy's direction."""
+    chosen: dict[str, PerPointYield] = {}
+    for row in rows:
+        same_direction = (row.published_step_pp > 0) == (rate_change_pp > 0)
+        if same_direction or row.estimator not in chosen:
+            chosen[row.estimator] = row
+    return tuple(chosen.values())
 
 
 def corporate_estimator_range(
@@ -377,8 +430,9 @@ def corporate_estimator_range(
     rate_change_pp: float,
     model_billions: float,
     bundled: Sequence[str] = (),
+    record: CorporateRecord = CORPORATE_RECORD,
 ) -> EstimatorRange | None:
-    """The four published corporate-rate scores, converted to this rate step.
+    """The published corporate-rate scores of one record, converted to this rate step.
 
     ``rate_change_pp`` is signed in percentage points (+7.0 for 21% -> 28%,
     -6.0 for 21% -> 15%). ``model_billions`` is the model's own ten-year figure
@@ -392,14 +446,14 @@ def corporate_estimator_range(
     ``bundled`` names provisions this run prices that the published rows do not.
     When it is non-empty the model's marginal share is **suppressed**: the share
     would divide a bundled total by a rate step and report the quotient as a
-    property of the rate, which for the shipped 21% -> 15% preset returns 102.5%
-    of the vintage's average base — a figure that reads as a base defect and is
-    mostly ``extend_bonus_depreciation=True``.
+    property of the rate. For the 21% -> 15% preset, when it also extended bonus
+    depreciation, that was 102.5% of the vintage's average base, which reads as a
+    defect in the base and is not one.
     """
     if not rate_change_pp:
         return None
-    record = corporate_per_point_record()
-    if not record:
+    rows = _one_row_per_house(corporate_per_point_record(record), rate_change_pp)
+    if not rows:
         return None
 
     estimates = tuple(
@@ -416,7 +470,7 @@ def corporate_estimator_range(
                     ),
                     marginal_share=yield_.marginal_share,
                 )
-                for yield_ in record
+                for yield_ in rows
             ),
             key=lambda e: e.value_billions,
         )
@@ -427,18 +481,19 @@ def corporate_estimator_range(
     model_share = (
         None
         if bundled
-        else abs(model_per_point) * 10.0 / CORPORATE_AVERAGE_BASE_BILLIONS_PER_YEAR
+        else abs(model_per_point) * 10.0 / record.average_base_billions_per_year
     )
 
     return EstimatorRange(
         subject=f"a {abs(rate_change_pp):.1f}pp corporate rate "
         f"{'increase' if rate_change_pp > 0 else 'cut'}",
-        window=CORPORATE_RECORD_WINDOW.replace("FY2025-2034", "FY2025–2034"),
-        baseline_label=CORPORATE_BASELINE_LABEL,
+        window=record.window,
+        baseline_label=record.baseline_label,
         estimates=estimates,
         model_billions=model_billions,
         basis=_CORPORATE_BASIS,
-        caveat=_CORPORATE_CAVEAT,
+        caveat=record.caveat,
+        reading=record.reading,
         model_per_point_billions=model_per_point,
         model_marginal_share=model_share,
         bundled=bundled,
@@ -546,7 +601,8 @@ def _direct_range(published: PublishedRange) -> tuple[list[dict[str, Any]], str]
         houses = [
             {
                 "estimator": low_name,
-                "document": published.source_document,
+                # The ledger names only the anchor's document.
+                "document": "",
                 "value_billions": published.low_billions,
                 "fitted": False,
             },
@@ -564,16 +620,16 @@ def _direct_range(published: PublishedRange) -> tuple[list[dict[str, Any]], str]
 
 #: The houses the corporate marginal-credit factor is calibrated to
 #: (``fiscal_model.corporate.RATE_ONLY_CALIBRATION_SHARES``,
-#: ``planning/lanes/BET2_corporate_credit_factor.md``). On a corporate strip the
-#: model's agreement with these two is partly by construction, so the strip
-#: marks them and says so.
+#: ``planning/lanes/BET2_corporate_credit_factor.md``). Agreement with their 2024
+#: scores is partly built in, so a strip that draws those marks them, and every
+#: corporate strip says so.
 _CORPORATE_CALIBRATION_HOUSES = ("Tax Foundation", "Penn Wharton")
 
 _CORPORATE_CALIBRATION_NOTE = (
-    "This calculator's corporate rate channel is calibrated to Tax Foundation's "
-    "and Penn Wharton's rate-only scores of 21% to 28%, so its closeness to "
-    "those two houses is partly by construction. The four CBO/JCT Options "
-    "rows were held out of that calibration."
+    "How much a point of corporate rate raises is set here from two 2024 estimates "
+    "of a 28% rate, Tax Foundation's and Penn Wharton's, so part of the agreement "
+    "with those two is built in. CBO's four estimates of a one-point rise, from "
+    "2018 to 2024, were not used."
 )
 
 
@@ -745,12 +801,14 @@ def house_strip(
                             "document": estimate.document,
                             "value_billions": estimate.value_billions,
                             "fitted": fitted,
-                            "calibrated": _calibrated_to(estimate.estimator, policy),
+                            # The credit factor is set from these houses' 2024
+                            # scores, and this record holds their newer ones.
+                            "calibrated": False,
                         }
                     )
     if not estimates and span is None:
         return None
-    if any(row.get("calibrated") for row in estimates):
+    if _uses_corporate_credit_factor(policy):
         caveat = f"{_CORPORATE_CALIBRATION_NOTE} {caveat}".strip()
     return {
         "policy_id": policy_id,

@@ -1635,7 +1635,7 @@ def create_policy_from_score(
 
     if shape == "corporate_rate":
         from ..corporate import (
-            CORPORATE_RECEIPTS_VINTAGE,
+            CALIBRATION_RECEIPTS_VINTAGE,
             CORPORATE_VALIDATION_MODE,
             CorporateTaxPolicy,
         )
@@ -1654,12 +1654,12 @@ def create_policy_from_score(
             # same pinning, as the ``tax_expenditure`` shape below.
             mode=CORPORATE_VALIDATION_MODE,
             # The CBO Outlook this record's own *Options* volume was priced
-            # against, transcribed onto the record. ``None`` keeps the module
-            # default, so a corporate record that names no edition scores
-            # against February 2024 exactly as before.
-            # ``planning/lanes/CORP_outlook_vintages.md``.
+            # against, transcribed onto the record
+            # (``planning/lanes/CORP_outlook_vintages.md``). A record that names
+            # no edition keeps February 2024, the one it was entered on, so a
+            # new CBO baseline does not move an older comparison.
             receipts_vintage=(
-                score.corporate_receipts_vintage or CORPORATE_RECEIPTS_VINTAGE
+                score.corporate_receipts_vintage or CALIBRATION_RECEIPTS_VINTAGE
             ),
         )
 

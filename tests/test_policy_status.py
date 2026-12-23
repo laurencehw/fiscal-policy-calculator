@@ -39,17 +39,13 @@ def test_tcja_extension_is_superseded():
 
 
 def test_green_book_proposals_marked_proposed():
-    for name in (
-        "🏢 Biden Corporate 28% (Treasury: -$1.35T)",
-        "🌍 Biden International Package (-$632B)",
-    ):
-        status = get_policy_status(name)
-        assert status is not None and status.status == "proposed", name
+    status = get_policy_status("🌍 Biden International Package (-$632B)")
+    assert status is not None and status.status == "proposed"
 
 
 def test_the_proposals_moved_onto_todays_law_say_so():
-    """Each was scored on the law before July 2025 until lanes REVIEW-todays-law
-    and REVIEW-foreign-income."""
+    """Each was scored or compared on the law before July 2025 until lanes
+    REVIEW-todays-law, REVIEW-foreign-income and REVIEW-corporate-receipts."""
     for name in (
         "👶 Restore the 2021 Child Tax Credit ($553B)",
         "🏠 Lower the Estate Exemption to $3.5M (-$430B)",
@@ -57,6 +53,8 @@ def test_the_proposals_moved_onto_todays_law_say_so():
         "⚖️ Repeal Individual AMT ($271B)",
         "🌍 Tax Foreign Profits at the Full Rate (-$468B)",
         "🌍 End the FDII Export Deduction (-$167B)",
+        "🏢 Raise the Corporate Rate to 28% (-$1.41T)",
+        "🏢 Cut the Corporate Rate to 15% ($1.10T)",
     ):
         status = get_policy_status(name)
         assert status is not None and status.status == "proposed", name

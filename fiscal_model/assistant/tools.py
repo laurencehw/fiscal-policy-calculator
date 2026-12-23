@@ -66,19 +66,19 @@ def _generic_path_note(policy: Any) -> str:
 
 
 def _corporate_path_note() -> str:
-    """What the corporate module's two readings are, and what each one is.
+    """How far the corporate module is from the estimates it is compared with.
 
-    It used to say "benchmarked vs CBO 21%→28% score within ~4%": that row is
-    Treasury's FY2025 Green Book figure, whose scope also moves GILTI, and the
-    module's out-of-sample class misses by an order of magnitude more.
+    The first figure is the row behind the 28% page: Tax Foundation's July 2026
+    estimate of the rate alone, on the law since July 2025. Until 2026-12-23 it
+    was Treasury's FY2025 Green Book row, whose scope also moves GILTI.
     """
-    row = current_evidence.quoted_row("biden_corporate_28")
+    row = current_evidence.quoted_row("corporate_28_current_law")
     cls = current_evidence.policy_class("corporate")
     parts = []
     if row:
         parts.append(
-            f"{row['abs_percent_error']}% from Treasury's FY2025 Green Book "
-            "21%→28% row, whose scope also changes GILTI"
+            f"{row['abs_percent_error']}% from Tax Foundation's July 2026 estimate "
+            "of a 28% rate"
         )
     if cls:
         parts.append(

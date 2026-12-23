@@ -26,6 +26,22 @@
     "withdrawn": "The published figure turned out not to score this policy, so the row no longer counts."
   },
   "rows": {
+    "amt_repeal_current_law": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-23",
+      "causes": [
+        {
+          "code": "baseline_vintage",
+          "label": "Older or newer baseline data",
+          "gap_kind": "data",
+          "summary": "Repealing a tax costs about what the tax would have raised. CBO expects the AMT to raise $74.6 billion over 2027-2036, and this calculator uses that. Tax Foundation's estimate is 3.6 times as large, and its page does not explain the difference.",
+          "share_note": null
+        }
+      ],
+      "gap_kinds": [
+        "data"
+      ]
+    },
     "auto_tariff_25": {
       "tier": "reconstruction",
       "approved_at": "2026-12-07",
@@ -68,6 +84,22 @@
           "gap_kind": "scoring_rules",
           "summary": "Treasury's FY2025 Green Book row raises both the corporate rate to 28 percent and the effective GILTI rate to 14 percent, while I score the statutory rate increase alone with no international changes.",
           "share_note": "Treasury prints no separate GILTI figure. On FY2025-2034, Tax Foundation scores the rate rise alone at -$935.8B (31% less revenue than Treasury) and PWBM at -$1,093.0B (19% less); mine falls between."
+        }
+      ],
+      "gap_kinds": [
+        "scoring_rules"
+      ]
+    },
+    "biden_estate_reform": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-23",
+      "causes": [
+        {
+          "code": "scope_mismatch",
+          "label": "Different policy scope",
+          "gap_kind": "scoring_rules",
+          "summary": "JCT's total covers the whole 2021 bill, which also limits valuation discounts and tightens the rules for trusts and gifts. This calculator scores the $3.5M exemption and the higher rates alone, and JCT prints no line for those two.",
+          "share_note": "For scale, Treasury put its own package of trust rules at $83.8B and its valuation rules at $12.2B over FY2025-2034."
         }
       ],
       "gap_kinds": [
@@ -369,6 +401,30 @@
         "withdrawn"
       ]
     },
+    "export_deduction_repeal": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-23",
+      "causes": [
+        {
+          "code": "interaction_omitted",
+          "label": "Interaction left out",
+          "gap_kind": "calculator_limit",
+          "summary": "This calculator leaves out the corporate minimum tax and the BEAT. A company that pays either would owe less of it once the deduction ends, so the change would raise less than shown.",
+          "share_note": null
+        },
+        {
+          "code": "behavioral_response",
+          "label": "Different behavioral response",
+          "gap_kind": "economics",
+          "summary": "This calculator assumes 0.8% less profit reported at home for each point of tax. Profit from patents and brands is easier to move than other profit, so the response could be larger and the estimate lower.",
+          "share_note": "Published estimates are far apart too: the Penn Wharton Budget Model has $710B over 2030-2039, in a plan that first raises the corporate rate."
+        }
+      ],
+      "gap_kinds": [
+        "calculator_limit",
+        "economics"
+      ]
+    },
     "extend_tcja_amt": {
       "tier": "reconstruction",
       "approved_at": "2026-12-07",
@@ -415,6 +471,22 @@
       "gap_kinds": [
         "scoring_rules",
         "economics"
+      ]
+    },
+    "foreign_profits_full_rate": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-23",
+      "causes": [
+        {
+          "code": "base_definition_gap",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
+          "summary": "This calculator treats American companies as one, so one company's unused foreign tax credits cover another's tax, which holds its estimate down. It also starts from what the Joint Committee on Taxation says the deduction costs, $33.1B in 2028.",
+          "share_note": "The committee puts this option at $45.5B in 2028, more than the deduction it ends, although companies could also credit more foreign tax. CBO's page does not say why."
+        }
+      ],
+      "gap_kinds": [
+        "calculator_limit"
       ]
     },
     "illustrative_1pp_all": {
@@ -523,6 +595,62 @@
           "gap_kind": "calculator_limit",
           "summary": "This calculator tops up a $120 billion undertaxed-profit pool with a 60 percent substance carve-out and leaves out foreign adoption timing, transitional safe harbors, and US GILTI receipts reassigned abroad under foreign undertaxed profits rules.",
           "share_note": "JCT publishes two scenarios for this design over FY2023-2033 spanning -$102.6 billion to +$56.5 billion depending on whether the rest of the world enacts."
+        }
+      ],
+      "gap_kinds": [
+        "calculator_limit"
+      ]
+    },
+    "pl119_21_amt_exemption": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-23",
+      "causes": [
+        {
+          "code": "interaction_omitted",
+          "label": "Interaction left out",
+          "gap_kind": "calculator_limit",
+          "summary": "JCT's rows add up to its total for the whole law, so its AMT row probably has the lower tax rates in place. Lower regular tax puts more people in the AMT, and the relief then costs more. This calculator measures the change alone, as if all of the 2017 law had ended.",
+          "share_note": null
+        }
+      ],
+      "gap_kinds": [
+        "calculator_limit"
+      ]
+    },
+    "pl119_21_estate_gift_exemption": {
+      "tier": "fitted",
+      "approved_at": "2026-12-23",
+      "causes": [
+        {
+          "code": "scope_mismatch",
+          "label": "Different policy scope",
+          "gap_kind": "scoring_rules",
+          "summary": "The July 2025 law sets the estate and gift exemption at $15 million per person in 2026. This calculator repeats what CBO and JCT published in 2024 for extending the 2017 law's exemption, which was $13.99 million in 2025.",
+          "share_note": null
+        },
+        {
+          "code": "baseline_vintage",
+          "label": "Older or newer baseline data",
+          "gap_kind": "data",
+          "summary": "JCT measured its row against CBO's January 2025 baseline. The published amount this calculator repeats rests on CBO's February 2024 baseline.",
+          "share_note": null
+        }
+      ],
+      "gap_kinds": [
+        "scoring_rules",
+        "data"
+      ]
+    },
+    "pl119_21_salt_cap_40k": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-23",
+      "causes": [
+        {
+          "code": "base_definition_gap",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
+          "summary": "This calculator counts only returns that itemized in 2023, when the cap was $10,000. More people itemize when the cap is higher or gone, so the cap raises more in JCT's estimate than here.",
+          "share_note": null
         }
       ],
       "gap_kinds": [
