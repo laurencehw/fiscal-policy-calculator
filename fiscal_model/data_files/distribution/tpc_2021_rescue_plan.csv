@@ -1,0 +1,16 @@
+# Who gains from the main individual tax provisions of the American Rescue Plan Act, 2021.
+# Urban-Brookings Tax Policy Center, Table T21-0039, "Major Individual Income Tax Provisions in H.R. 1319, The
+# American Rescue Plan Act of 2021, As Passed by the Senate: Distribution of Federal Tax Change by Expanded Cash
+# Income Percentile, 2021", March 8, 2021 (preliminary).
+# Copy read: https://www.towleroad.com/wp-content/uploads/2021/03/t21-0039-1.pdf
+# Covers the $1,400 payments, the child tax credit, the child and dependent care credit and the earned income tax
+# credit, against the law in place on March 7, 2021. Units include people who do not file. Each fifth holds an
+# equal number of people, so the numbers of units differ.
+# Read twice on December 23, 2026.
+fifth,units_thousands,share_pct,average_change
+lowest,44330,23.3,-2810
+second,38420,23.4,-3250
+middle,35490,22.3,-3350
+fourth,29440,20.8,-3770
+highest,24680,8.8,-1900
+total,175540,100.0,-3040
