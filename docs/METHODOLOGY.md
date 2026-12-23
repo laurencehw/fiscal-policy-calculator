@@ -1022,7 +1022,7 @@ For each income group:
 | `TaxPolicy` | Household file: the added rate on ordinary income, or on all taxable income or AGI where the score uses that base |
 | `CapitalGainsPolicy` | Household file: the added rate on gains and dividends stacked above the threshold |
 | `TaxCreditPolicy` | Household file: credit phase-in and phase-out, return by return |
-| `TCJAExtensionPolicy` | CBO's published split, plus JCT's split of a SALT repeal when the cap is dropped; rates only runs on the household file |
+| `TCJAExtensionPolicy` | Fixed shares for the two whole-law proposals, with no published source behind them; rates only runs on the household file |
 | `TaxExpenditurePolicy` | SALT on the household file; other tax breaks by who uses them |
 | `CorporateTaxPolicy` | 75/25 capital/labor incidence |
 | `PayrollTaxPolicy` | Wages by income class, taken as 70% of AGI |
@@ -1635,28 +1635,58 @@ repeal zeroes it rather than reversing +$17B. Both are in
 
 ## TCJA Extension
 
-The `TCJAExtensionPolicy` module (`fiscal_model/tcja.py`) scores extension or expiration of the Tax Cuts and Jobs Act (2017), which expires after 2025.
+The `TCJAExtensionPolicy` module (`fiscal_model/tcja.py`) prices extending the 2017
+law's individual, estate and gift provisions past 2025. The July 2025 law (P.L.
+119-21) made most of them permanent, so on today's law an extension adds nothing.
+The score answers the question the published estimates answered in 2024: the cost
+measured against a law in which they had ended.
 
-### Component Breakdown
+**The score carries published amounts.** It does not build the cost from tax returns,
+so it is not a test of the calculator, and its benchmark rows report as tuned.
 
-| Component | 10-year Cost (extend) | Notes |
-|-----------|----------------------|-------|
-| Rate cuts (income brackets) | ~$1,200B | Lower rates at all brackets |
-| Standard deduction increase | ~$800B | $15K/$30K vs ~$8K/$16K pre-TCJA |
-| SALT cap ($10K) | −$1,900B | Saves revenue (relative to no cap) |
-| AMT relief | ~$800B | Higher exemption, fewer filers |
-| Estate tax exemption | ~$350B | $13M+ vs ~$7M without TCJA |
-| Pass-through deduction (199A) | ~$600B | 20% deduction on qualified income |
-| CTC expansion ($2K, no SALT interaction) | ~$750B | Broader eligibility |
-| Other | ~$180B | Various smaller provisions |
+- **The yearly path** is CBO's (publication 60114, May 2024, Table 2): the added
+  primary deficit for each fiscal year from 2025 to 2034, $3,256B for the individual
+  provisions and $167B for the estate and gift exemption. After 2034 each path keeps
+  growing at its average rate over 2031-2034.
+- **Each part's share** comes from the two totals CRS R48286 Table 1 prints for it,
+  2025-2029 and 2025-2034. The part's share of the individual total is a straight
+  line in the year, `share(t) = a + b (t - 2025)`, set so that both totals come back
+  exactly.
 
-Full extension calibrated to CBO's $4,600B/10yr estimate (model: $4,582B, 0.4% error).
+| Part | FY2025-2034, published | FY2026-2035, as scored here |
+|------|-----------------------:|----------------------------:|
+| Lower tax rates | $2,159B | $2,454B |
+| Larger standard deduction | $1,251B | $1,424B |
+| No personal exemptions | -$1,718B | -$1,945B |
+| Limits on itemized deductions, SALT cap included | -$1,244B | -$1,424B |
+| Larger child tax credit | $735B | $827B |
+| Business income deduction | $684B | $776B |
+| Larger estate and gift exemption | $167B | $191B |
+| Higher AMT exemption | $1,357B | $1,567B |
+| The rest of CBO's individual total | $32B | $22B |
+| **Total** | **$3,423B** | **$3,893B** |
 
-### SALT Interaction
+Parts may not add to the totals because of rounding.
 
-The SALT cap is politically contentious and modeled separately:
-- `keep_salt_cap=True`: Full extension at $4.6T
-- `keep_salt_cap=False`: Full extension without SALT cap (+$1.9T, totaling ~$6.5T)
+**What is left out.** The $4.6 trillion usually quoted for this law also counts $605B
+of interest on the added debt, which no other score here includes, and $550B of
+business provisions, which the proposal does not extend.
+
+### SALT cap
+
+`keep_salt_cap=True` keeps the law's $10,000 limit. `keep_salt_cap=False` adds the
+revenue that limit would have raised, because CBO and CRS print one net figure for all
+the law's changes to itemized deductions. That amount is the calculator's own, from the
+policy that is checked against the Penn Wharton Budget Model's estimate of repealing the
+cap: $1,156B over FY2026-2035, for a total of $5,049B. CRFB's published figure for the
+same package and years is $5.1 trillion.
+
+### History
+
+Until December 2026 the module scored the extension at $4,582B with a single factor
+that brought it to CBO's $4.6 trillion total, and its parts were typed in. Against
+JCT's own provision rows those parts missed by 36% on average
+([lane record](../planning/lanes/REVIEW_tcja_extension_scope.md)).
 
 ---
 
@@ -2560,15 +2590,17 @@ uncalibrated custom rate policies as directional, ±15–25%.
 
 ### Tier 2a — Calibrated reference models (fitted; low error by construction)
 
-Specialized modules parameterized to reproduce the published decomposition. Useful
-as auditable, source-linked reconstructions of official scores, *not* as
-independent confirmation. **12 fitted benchmarks, mean absolute error 1.7%, 12 of
-12 within 15%** (2026-12-23). Ten of them reproduce a figure credited to CBO, JCT or
-Treasury; the other two, the 2017-law extension without the SALT cap and the $50
-carbon tax, are fitted to a target that is itself a model estimate, so those measure
-internal consistency only. The latest two to leave were the Social Security cap rows,
-which had read 0.0% by construction and now report in Tier 2b. The paragraphs below
-describe earlier states of the tier. (Earlier
+Specialized modules parameterized to reproduce the published decomposition, or that
+carry published amounts. Useful as auditable, source-linked reconstructions of
+official scores, *not* as independent confirmation. **19 fitted benchmarks, mean
+absolute error 3.5%, 18 of 19 within 15%** (2026-12-23). Nine of the 19 carry
+published amounts for the 2017 tax law: the full extension, the extension without the
+SALT cap, the tax rates alone, and six of JCT's rows for the July 2025 law. Seven of
+those nine were in Tier 2b until that date
+([lane record](../planning/lanes/REVIEW_tcja_extension_scope.md)). One of the 19, the
+$50 carbon tax, is fitted to a target that is itself a model estimate, so it measures
+internal consistency only. The two Social Security cap rows left the same day, and now
+report in Tier 2b. The paragraphs below describe earlier states of the tier. (Earlier
 revisions of this file quoted “≈ 5% across 29 benchmarks”, then 2.7% over 34,
 then 2.8% over 33, then 2.2% over 30, then 1.6% over 23;
 `scripts/cold_holdout.py` is now the only place this figure should be read from.)
@@ -2613,7 +2645,7 @@ mean only by virtue of the bug. Composition, not accuracy.
 
 | Policy | Official Score | Model Score | Error | Status |
 |--------|----------------|-------------|-------|--------|
-| **TCJA Full Extension** | **$4,600B** | **$4,582B** | **0.4%** | calibrated |
+| **2017 law, full extension** | **$3,423B** | **$3,416B** | **0.2%** | carries published amounts (was $4,582B against $4,600B until 2026-12-23) |
 | **Biden Corporate 28%** | **−$1,347B** | **−$955B** | **29.1%** | reconstruction (credit-factor lane) |
 | **Biden CTC 2021** | **$1,600B** | **$1,600B** | **0.0%** | calibrated |
 | **Estate: Biden Reform** | **−$450B** | **−$450B** | **0.0%** | calibrated |
@@ -2623,7 +2655,8 @@ mean only by virtue of the bug. Composition, not accuracy.
 | **Repeal Corporate AMT** | **$220B** | **$220B** | **0.0%** | calibrated |
 | **Cap Employer Health** | **−$450B** | **−$450B** | **0.1%** | calibrated |
 | Eliminate mortgage deduction | −$368B | −$257B | 30.2% | reconstruction |
-| TCJA extension without the SALT cap | $5,700B | $6,495B | 13.9% | calibrated (worst fitted row) |
+| 2017 law, extended without the SALT cap | $5,100B | $5,049B | 1.0% | carries published amounts except for the cap itself (was $6,495B against $5,700B) |
+| 2017 law, tax rates only | $2,159B | $2,155B | 0.2% | carries published amounts (was $3,115B, 44.3%, in Tier 2b) |
 
 *Positive values indicate deficit increase (cost); negative values indicate deficit reduction (savings). All estimates are 10-year totals.*
 
@@ -2646,9 +2679,12 @@ membership of both tiers and is the only place it should be read from.
 
 ### Tier 2b — Unfitted module reconstructions (target never fitted to)
 
-**47 policies, mean absolute error 35.7%, median 28.4%; 14 of 47 within 15%, 21 of
-47 within 25%** (2026-12-23; with the two withdrawn targets held in at the error they
-carried, 49 at 50.5%). The paragraphs below describe earlier states of the tier, when
+**40 policies, mean absolute error 35.7%, median 28.7%; 12 of 40 within 15%, 18 of
+40 within 25%** (2026-12-23; with the two withdrawn targets held in at the error they
+carried, 42 at 52.9%). Seven rows for parts of the 2017 tax law left the tier that day,
+because the calculator now carries published amounts for them. With the seven put back
+at the error they last had, the tier reads 47 at 34.8%, so their leaving did not make
+it look better. The paragraphs below describe earlier states of the tier, when
 it held 34 rows at 57.9%. **Wave 7's PR #131 moved this tier on accuracy and not on
 composition** — the same 34 rows sit in it either side, so 57.6% → 57.9% is
 like-for-like and the whole 0.33pp is `repeal_ptc` going **18.5% → 29.6%** when
@@ -2732,7 +2768,9 @@ populations and must never be read as one number:
   reconstruction rather than structure: the TCJA module reproduces CBO's $4.6T
   aggregate to **0.4%** and JCT's own component rows to **36%**, because one
   calibration factor is fitted to the aggregate and no factor is fitted to any
-  component.
+  component. *Since 2026-12-23 the module carries the published amounts instead, so
+  six of the eight rows report in Tier 2a. The other two are still tested: AMT relief
+  reads 49.0% under JCT's row and the $40,000 SALT cap 31.8% under it.*
 - **Three capital-gains scenarios** at **39.6% mean** — CBO +2pp −14.0%, PWBM
   39.6% with step-up −28.4%, PWBM 39.6% without step-up +76.5%. They arrived in
   Wave 2, when `fiscal_model/validation/scenarios.py`'s per-case behavioural tuples were

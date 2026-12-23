@@ -277,25 +277,37 @@ The specialized modules (TCJA, Corporate, Estate, Credits, AMT, Payroll, PTC, Ca
 
 | Metric | Calibrated reference (fitted) | Module reconstruction (not fitted) | Retired target (withdrawn) |
 |--------|---:|---:|---:|
-| Benchmarks | **12** | **47** | **2** |
-| Mean absolute error | **1.7%** | **35.7%** | **397.2%** |
-| Median absolute error | 0.2% | 28.4% | 397.2% |
-| Within 15% of official | 12/12 | 14/47 | 0/2 |
-| Within 25% of official | 12/12 | 21/47 | 0/2 |
+| Benchmarks | **19** | **40** | **2** |
+| Mean absolute error | **3.5%** | **35.7%** | **397.2%** |
+| Median absolute error | 0.2% | 28.7% | 397.2% |
+| Within 15% of official | 18/19 | 12/40 | 0/2 |
+| Within 25% of official | 19/19 | 18/40 | 0/2 |
 
-**What moved on 2026-12-23.** The table read 14 at 1.5% and 45 at 36.8% until the two
-Social Security cap rows changed columns (`ss_eliminate_cap` and `ss_cap_90_pct`,
+**What moved on 2026-12-23.** Two lanes changed the table that day.
+
+*Social Security.* It read 14 at 1.5% and 45 at 36.8% until the two Social Security cap
+rows changed columns (`ss_eliminate_cap` and `ss_cap_90_pct`,
 `planning/lanes/REVIEW_social_security_cap.md`). Both had read 0.0% because their
 annuals were the target divided by ten. They are now priced from SSA's wage
-distribution and read 10.9% and 10.5% above CBO. The left column's mean rose because
-two zeros left it, and the right column's fell because the two arrivals are below its
-mean. No other row moved.
+distribution and read 10.9% and 10.5% above CBO, which took the table to 12 at 1.7%
+and 47 at 35.7%.
 
-**The reconstruction column reads 35.7% only alongside 50.5%, and that is not a
+*The 2017 tax law* (`planning/lanes/REVIEW_tcja_extension_scope.md`). The calculator
+used to price extending the law from typed-in annuals and one factor that brought them to
+CBO's $4.6 trillion. It now carries the amounts CBO and JCT published for each part, so
+seven rows moved from the middle column to the left one: the tax rates alone and six of
+JCT's rows for the July 2025 law. They match because the figures are carried, and they
+stop being a test. The left column's mean rose from 1.7% to 3.5% because those six rows
+sit 2% to 22% from JCT's later estimates. The middle column's mean did not change. With
+the seven rows put back at the errors they last had as tests, it reads **47 at 34.8%**,
+so their leaving did not make the tier look better. `run_validation_dashboard.py` prints
+that reading too.
+
+**The reconstruction column reads 35.7% only alongside 52.9%, and that is not a
 presentational nicety.** Owner decision ④ withdrew two targets (below); on the
-**49 rows the tier would otherwise hold**, at the errors those two carried on the
-day they were withdrawn, it reads **50.5%, median 29.1%, 14/49 within 15%**. The
-15-point fall is a *composition* move produced by a withdrawal, not an
+**42 rows the tier would otherwise hold**, at the errors those two carried on the
+day they were withdrawn, it reads **52.9%, median 29.5%, 12/42 within 15%**. The
+17-point fall is a *composition* move produced by a withdrawal, not an
 improvement in any model. `cold_holdout.py` and `run_validation_dashboard.py`
 print both readings on adjacent lines
 (`uncalibrated_reconstruction_retired_held_in_place`), so quoting the smaller one
@@ -537,15 +549,20 @@ The 57.9% on the right is six populations, and they should not be read as one nu
 
 Phase E's first pass labelled every calibrated target by *inspecting the record*: a deep link meant `line_item`, a round hundred meant `secondhand`. That could tell a rounded headline from a citation. It could not tell whether the row being cited exists. The second pass went and looked, and the transcriptions live in [`fiscal_model/validation/benchmark_sources.py`](../fiscal_model/validation/benchmark_sources.py) — document, table, row, page, date, and the figure that was read, in this repository's sign convention.
 
-| Label | Before (46) | After (46) | Pre-Wave-4 (54) | Pre-H9 (55) | Live (55) | What it means |
-|---|--:|--:|--:|--:|--:|---|
-| `line_item` | 4 | **9** | 19 | 30 | **36** | The row was found and it says what the target says (within 1.5%). |
-| `line_item_differs` | — | **15** | 13 | 7 | **8** | The row was found and it says something **else** — or names a **broader reform**. |
-| `secondhand` | 31 | **15** | 15 | 12 | **7** | Searched, not found — and the search is recorded. |
-| `model_estimate` | 7 | **7** | 7 | 6 | **4** | No official score exists. Illustrations, never counted. |
-| `unclassified` | 4 | **0** | 0 | 0 | **0** | Nothing is left in the "nobody has looked" bucket. |
+| Label | Before (46) | After (46) | Pre-Wave-4 (54) | Pre-H9 (55) | After H9 (55) | Live (61) | What it means |
+|---|--:|--:|--:|--:|--:|--:|---|
+| `line_item` | 4 | **9** | 19 | 30 | 36 | **44** | The row was found and it says what the target says (within 1.5%). |
+| `line_item_differs` | — | **15** | 13 | 7 | 8 | **8** | The row was found and it says something **else** — or names a **broader reform**. |
+| `secondhand` | 31 | **15** | 15 | 12 | 7 | **6** | Searched, not found — and the search is recorded. |
+| `model_estimate` | 7 | **7** | 7 | 6 | 4 | **3** | No official score exists. Illustrations, never counted. |
+| `unclassified` | 4 | **0** | 0 | 0 | 0 | **0** | Nothing is left in the "nobody has looked" bucket. |
 
-H9 moved the last column: six targets onto documents and one transcription
+The live column is 2026-12-23, when the 2017-law extension without its SALT cap moved
+onto CRFB's $5.1 trillion and stopped being scored against the repository's own
+figure. Across both tiers that day reads 88 / 8 / 6 / 3 / 0, with **102 of 105**
+targets published.
+
+H9 moved the column before it: six targets onto documents and one transcription
 (`biden_ctc_2021`) that confirmed its target rather than moving it. Across both
 tiers that reads `line_item` 51 → **57**, `line_item_differs` 7 → **8**,
 `secondhand` 17 → **12**, `model_estimate` 6 → **4**; published targets
@@ -567,7 +584,8 @@ and `NON_PUBLISHED_BENCHMARK_IDS` shrank 4 → 3. That set shrinks only by findi
 document, never by deciding a model estimate is good enough — **H9 then took it
 3 → 1**, on CRS R48286 Table 1 for `tcja_rates_only` and Tax Foundation
 *Options 3.0* Option 83 for `eliminate_estate_tax`, leaving only
-`tcja_no_salt_cap`.*
+`tcja_no_salt_cap`, which left on 2026-12-23 when CRFB's published figure for the same
+package replaced the repository's own. The set is empty now.*
 
 Across both tiers the live breakdown is **57 / 8 / 12 / 4 / 0** over **81** scorecard
 rows (**77** published, of which **51** are calibrated) — it read 51 / 7 / 17 / 6 / 0
@@ -664,6 +682,10 @@ fitted tier as a mechanical consequence — six before H9 and five in it.
 | Trump 60% China tariff | -$500B | **-$650.0B** | -$278.4B | **+57.2%** | CRFB, *"Options to Raise Tariff Revenue"* (17 December 2024), row *"60% Import Tariff on Chinese Goods"*, conventional column, FY2026-2035. The adjacent row prices the same tariff on top of a 10% universal baseline at -$575B, which is what makes this row unambiguously the preset's shape. The superseded -$500B was obtainable only as a residual from a Tax Foundation bundle. |
 | Eliminate mortgage deduction | -$300B (point) | **range [-$495.0B, -$367.9B]**, anchor -$367.9B | -$270.3B | **$97.6B outside** the nearer bound (26.5% against the anchor) | Tax Foundation *Options 3.0* Option 25 (anchor, CY2027-2036) and CRS **IF13190** Table 2, *"Repeal MID $495"* (FY2026-2035, on the Yale Budget Lab Tax-Simulator). Wave 4 left this row because its two known figures came "from the same simulator"; a third, independent model resolves the 2.4x as a **baseline** gap — Yale's ~$1.2T is pre-P.L. 119-21, where the standard deduction lapses. |
 | Reciprocal tariffs (~20pp) | -$1,200B (point) | **range [-$1,800B, -$1,400B]**, anchor -$1,500B | -$1,396.8B | **$3.2B outside** the nearer bound (6.9% against the anchor) | CRFB, *"How Much Will Trump's New Tariffs Raise?"*, table *"Ten-Year Scores of Trump's Tariffs, If Made Permanent"*, FY2025-2034: CRFB **$1.8T**, Tax Foundation **$1.5T**, Yale Budget Lab **$1.4T**, all conventional, all the same window, **29% apart**. The superseded -$1,200B is *exactly* Tax Foundation's **dynamic** score, sitting in a scorecard whose every other target is conventional — a **tier** error, not a magnitude error, and one no rescaling would have found. |
+
+*The table records each row on the day its target moved. The calculator has carried
+CRS's figure for the 2017 law's tax rates since 2026-12-23, so that row now reads 0.2%
+under it and reports as tuned.*
 
 **A range revision asserts something a point revision does not, and Wave 3 added
 the machinery to say so — Wave 4 used it a second time.** -$80B is the midpoint of the "$50-120B" range
@@ -800,11 +822,10 @@ arithmetic; the rule is what stops the fifth re-opening the question.
 
 #### Illustrations (no official score)
 
-**Four** scorecard rows have no published figure behind them at all — PR #122 took `trump_corporate_15` off this list by finding two, and H9 took `eliminate_estate_tax` and `tcja_rates_only` off it by finding one each; the list shrinks only that way, never by deciding a model estimate is good enough. They are kept — deleting them would hide model behaviour a user can still trigger from the app — but they are **excluded from every count and every accuracy statistic**, they have their own table in the Validation tab, and the delta column there is labelled as self-comparison.
+**Three** scorecard rows have no published figure behind them at all — PR #122 took `trump_corporate_15` off this list by finding two, H9 took `eliminate_estate_tax` and `tcja_rates_only` off it by finding one each, and the 2017-law lane took `tcja_no_salt_cap` off it on 2026-12-23 with CRFB's $5.1 trillion; the list shrinks only that way, never by deciding a model estimate is good enough. They are kept — deleting them would hide model behaviour a user can still trigger from the app — but they are **excluded from every count and every accuracy statistic**, they have their own table in the Validation tab, and the delta column there is labelled as self-comparison.
 
 | Row | "Official" | Model | Δ | What the source string actually says |
 |---|--:|--:|--:|---|
-| TCJA extension, no SALT cap | $5,700B | $6,494B | +13.9% | The repository's own decomposition of the full-extension benchmark. CRFB's "Extend except SALT cap" row ($5.1T, FY2026-2035) is a published single figure and is **not** adopted: it pairs with CRFB's own $3.9T base where this repository scores the base extension against CBO's $4.6T, so most of the resulting error would be the base gap. Both publications agree on the increment actually at issue — CRFB +$1.2T, CRS R48286's itemized-deduction row $1,244.3B — against the ~$1.1T assumed here. |
 | Expand drug negotiation | -$500B | **-$34B** | **+93.3%** | CBO scored the IRA's 20 drugs (-$237B); 50 drugs is an extrapolation, and since Wave 4 the module prices the expansion through a negotiation ladder that bites in only 6 of the 10 years, because an annual *selection cap* has nothing to raise until 2029. |
 | International reference pricing | -$100B | **-$801B** | **-701%** | A RAND price statistic, not a budget score. CBO scored H.R. 3's *narrower* cap — 120% of the average international market price on a limited set of drugs — at about $456B, so a model of capping **all** Medicare drug prices belongs above that figure, not below $200B. |
 | Carbon tax $50/ton | -$1,700B | -$1,715B | -0.9% | `climate.py` documents its behavioural factor as calibrated to yield ~$1.7T; the target restates that. Nothing published scores $50/ton with a **5% escalator**; the two totals near the design use a **2% real** one (Treasury OTA WP-115's $2,221B over CY2019-2028 at $49/ton, and Rhodium/Columbia SIPA's $1,682-1,781B of 2016 dollars over CY2020-2029 at $50/ton). The carried figure falls inside that second range and **that is not evidence** — different window, different units, different escalator. |
@@ -981,42 +1002,35 @@ scores the law against CBO's **January 2025** baseline — the vintage these
 provisions are scored on, and the reason that vintage was sourced from CBO's own
 tables in Phase D (see below).
 
-**Nothing is fitted to these rows.** `TCJAExtensionPolicy` carries a single
-calibration factor fitted to CBO's $4.6T *aggregate*; no constant anywhere is
-fitted to an individual JCT provision. So all eight report
-`calibrated_to_target=False` and sit in the unfitted-reconstruction tier. The
-question they answer is: can a module tuned on one aggregate also decompose?
+**Six of the eight rows are no longer a test.** Since 2026-12-23
+(`planning/lanes/REVIEW_tcja_extension_scope.md`) the 2017-law module carries the amounts
+CBO and JCT published in 2024 for each part of the law, so its figure for six of these
+provisions is JCT's own earlier estimate of extending the 2017 version. Those rows report
+`calibrated_to_target=True` and sit in the tuned tier, and what is left between the two
+columns is how far the 2025 law and the 2024 estimate differ. The other two rows are still
+tests: the AMT row runs the calculator's own AMT path, and the SALT row runs its SALT
+policy on the enacted $40,000 cap.
 
-| Provision (JCX-35-25 item) | JCT | Model | Error | Rating |
-|---|---:|---:|---:|---|
-| Extension of reduced rates (1) | +$2,193.4B | +$2,752.8B | 25.5% | Poor |
-| Increased standard deduction (2) | +$1,424.7B | +$1,078.9B | -24.3% | Poor |
-| Termination of personal exemptions (3) | -$1,807.1B | -$989.0B | 45.3% | Poor |
-| Increased child tax credit (4) | +$816.8B | +$863.3B | 5.7% | Good |
-| Section 199A deduction (5) | +$736.5B | +$1,123.9B | 52.6% | Poor |
-| Estate and gift exemption (6) | +$211.7B | +$195.2B | -7.8% | Good |
-| AMT exemption (7) | +$1,362.8B | +$719.3B | -47.2% | Poor |
-| SALT limitation (20) | -$946.2B | -$1,685.8B | -78.2% | Poor |
-| **Mean absolute error** | | | **35.8%** | 2/8 within 15% |
+| Provision (JCX-35-25 item) | JCT | Calculator | Error | How it is priced | Error when last a test |
+|---|---:|---:|---:|---|---:|
+| Extension of reduced rates (1) | +$2,193.4B | +$2,154.7B | -1.8% | carried | 25.5% |
+| Increased standard deduction (2) | +$1,424.7B | +$1,248.7B | -12.3% | carried | -24.3% |
+| Termination of personal exemptions (3) | -$1,807.1B | -$1,714.2B | 5.1% | carried | 45.3% |
+| Increased child tax credit (4) | +$816.8B | +$733.8B | -10.2% | carried | 5.7% |
+| Section 199A deduction (5) | +$736.5B | +$682.9B | -7.3% | carried | 52.6% |
+| Estate and gift exemption (6) | +$211.7B | +$165.0B | -22.1% | carried | -7.8% |
+| AMT exemption (7) | +$1,362.8B | +$695.0B | **-49.0%** | **tested** | -47.2% |
+| SALT limitation (20) | -$946.2B | -$645.6B | **31.8%** | **tested** | -78.2% |
 
 **Scoring window.** The scorer's baseline window is JCT's own — **FY2025-2034** —
-and the policy takes effect in FY2026, so `Policy.is_active()` leaves FY2025 at
-zero, which is what JCT prints for most of these rows. An earlier revision of
-this branch built the scorer at 2026, which silently replaced JCT's zero-effect
-2025 column with a tenth year of effect in 2035 and inflated every row; the
-correction moved the block's mean from 41.8% to 35.8% and made three rows
-*worse*, so it is a window fix rather than a fit.
+and the policy takes effect in FY2026, so FY2025 is zero, which is what JCT prints for
+most of these rows. An earlier revision built the scorer at 2026, which silently replaced
+JCT's zero-effect 2025 column with a tenth year of effect in 2035 and inflated every row.
 
-**The headline finding: the module reproduces the aggregate to 0.4% and its own
-components to 36%.** Every error carries a structural reason in
-`known_limitations`, and nothing was retuned. The largest, SALT at 78%, is a
-declared design mismatch rather than calibration drift: P.L. 119-21 sets a
-$40,000 cap phasing down above $500,000 of income and reverting to $10,000 after
-2029, while the module's SALT component represents the flat $10,000 cap, which
-raises far more revenue. The largest *understatement*, AMT at 47%, is the mirror
-image: P.L. 119-21 also lowers the phaseout thresholds and raises the phaseout
-rate, both of which raise revenue relative to a plain extension, and the module
-carries one aggregate annual with no phaseout structure at all.
+**What the block showed while it was a test.** The old module reproduced CBO's aggregate to
+0.4% and JCT's own rows to 35.8%. One factor was fitted to the total and none to any part,
+so the parts were free to be wrong, and they were. That finding is why the typed-in annuals
+were replaced.
 
 **Twenty further provisions are recorded `out_of_scope` with a reason and never
 scored** — tips, overtime, car-loan interest (lane BL1's module now prices
@@ -1057,7 +1071,7 @@ is `sourced`. Sanity check: the generated FY2025 deficit is $1,868B against CBO'
 own $1,865B.
 
 Consistent with Phase B's finding, **vintage matching does not move these eight
-scores either** — `TCJAExtensionPolicy` builds its path from component annuals
+scores either** — `TCJAExtensionPolicy` carries published amounts by fiscal year
 and never reads a level off the baseline. The value is in the manifest being
 true, not in the number changing.
 
@@ -1353,30 +1367,23 @@ Earlier docs that showed Biden at ~1% / −$250B used a hand-tuned path — that
 
 ### 2. TCJA Extension
 
-| Policy | Official Score | Model Score | Error | Rating | Source |
-|--------|----------------|-------------|-------|--------|--------|
-| **Full TCJA Extension** | **$4,600B** | **$4,582B** | **0.4%** | **Excellent** | CBO |
-| TCJA without SALT cap | $5,700B | $5,738B | 0.7% | Excellent | Estimated |
-| TCJA rates only | $3,185B | $3,200B | 0.5% | Excellent | Model |
+| Policy | Published | Calculator | Error | Window | Source |
+|--------|----------:|-----------:|------:|--------|--------|
+| **Full extension** | **$3,423B** | **$3,416B** | **-0.2%** | FY2025-2034 | CBO 60114, Table 2, individual plus estate, before interest |
+| Without the SALT cap | $5,100B | $5,049B | -1.0% | FY2026-2035 | CRFB |
+| Tax rates only | $2,159B | $2,155B | -0.2% | FY2025-2034 | CRS R48286, Table 1 |
 
-**Component Breakdown (Full Extension)**:
+All three carry published amounts, so a close match says nothing about accuracy. The one
+piece the calculator computes itself is the SALT cap in the second row. The table of parts
+is in [METHODOLOGY.md](METHODOLOGY.md#tcja-extension).
 
-| Component | 10-Year Cost | Notes |
-|-----------|--------------|-------|
-| Rate cuts | +$1,800B | All bracket reductions |
-| Standard deduction | +$720B | Doubled from pre-TCJA |
-| Pass-through (199A) | +$700B | 20% QBI deduction |
-| Child Tax Credit | +$550B | $2K vs $1K baseline |
-| AMT relief | +$450B | Higher exemptions |
-| Estate exemption | +$167B | $14M vs $6.4M |
-| **Subtotal (costs)** | **+$4,387B** | |
-| SALT cap | -$1,100B | $10K cap on deduction |
-| Personal exemption elimination | -$650B | Offset to std deduction |
-| **Subtotal (offsets)** | **-$1,750B** | |
-| **Calibration adjustment** | **+$1,963B** | To match CBO total |
-| **Total** | **$4,600B** | |
+CBO's $4.6 trillion total for the same document also counts $605B of interest and $550B of
+business provisions. Until 2026-12-23 the calculator was tuned to that total ($4,582B), so
+its $4.6 trillion was wrong for the policy it described.
 
-**Key Insight**: CBO's baseline assumes TCJA expires after 2025. "Extension" is scored as a cost relative to that current-law baseline.
+**Baseline.** These estimates were made in 2024, when the individual provisions were due to
+end after 2025. The July 2025 law made most of them permanent, so on today's law an
+extension adds nothing.
 
 ---
 
@@ -1835,7 +1842,7 @@ Capital income distribution matches Federal Reserve SCF data within 5%.
 3. **Capital gains revenue** (19% for all-bracket changes): JCT uses higher implied elasticity than academic literature
 
 ### Well-Calibrated
-1. **TCJA extension** (0.4%): Explicitly calibrated to CBO
+1. **2017-law extension** (0.2%): Carries the amounts CBO and JCT published for each part
 2. **AMT policies** (0.1%): Based on IRS/JCT taxpayer counts
 3. **Tax expenditure caps** (0.1-5%): JCT baseline data embedded
 
@@ -1936,7 +1943,7 @@ print(result.get_summary())
 
 ### When Model and Official Differ
 
-1. **Check baseline assumptions**: CBO baseline assumes current law (TCJA expires). Model allows flexible baselines.
+1. **Check baseline assumptions**: An estimate made before July 2025 assumes most of the 2017 tax law ends after 2025. A later one assumes it stays.
 
 2. **Review behavioral parameters**: ETI, capital gains elasticity, labor supply elasticity all affect estimates. Official scorers may use different values.
 
