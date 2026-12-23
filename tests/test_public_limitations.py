@@ -69,8 +69,8 @@ def test_the_corporate_page_prints_no_identifier_and_no_duplicate():
     )
     assert cred is not None
     assert not any(CODE.search(line) for line in cred.limitations)
-    gilti = [line for line in cred.limitations if "GILTI" in line]
-    assert len(gilti) == 1
+    minimum_tax = [line for line in cred.limitations if "minimum tax" in line]
+    assert len(minimum_tax) == 1
 
 
 def _ten_year(rate_change: float, threshold: float, indexation: str, ordinary: bool) -> float:

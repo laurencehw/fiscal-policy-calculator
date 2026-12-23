@@ -140,7 +140,7 @@ Every legacy URL (`?analysis=preset&preset=<emoji label>&run=1`, `/ask`,
 | `fiscal_model/estate.py` | `EstateTaxPolicy` — Estate tax with exemption modeling |
 | `fiscal_model/payroll.py` | `PayrollTaxPolicy` — SS cap, donut hole, NIIT expansion |
 | `fiscal_model/amt.py` | `AMTPolicy` — Individual AMT, Corporate AMT (CAMT) |
-| `fiscal_model/cbo_revenue_detail.py` | Reader for CBO's receipts by source, three editions (`data_files/cbo_revenue_detail/`). `estate_receipts.py` starts the estate proposals from it, the AMT repeal reads its AMT line, and the foreign-income proposals grow with its corporate line |
+| `fiscal_model/cbo_revenue_detail.py` | Reader for CBO's receipts by source, three editions (`data_files/cbo_revenue_detail/`). `estate_receipts.py` starts the estate proposals from it, and corporate rate changes and the foreign-income proposals follow its corporate line. The AMT repeal reads CBO's *income* table (`cbo_income_detail.py`) instead |
 | `fiscal_model/foreign_income.py` | `ForeignIncomePolicy` — foreign profits at the full corporate rate and the end of the export deduction (FDII), from what JCT says today's two deductions cost (`data_files/international/`). `international.py` keeps the rules before 2026 for two archived proposals and four older rows |
 | `fiscal_model/credits_current_law.py` | The child credit proposal against today's credit, family by family and year by year, on the raw CPS file |
 | `fiscal_model/ptc.py` | `PremiumTaxCreditPolicy` — ACA premium credits |
