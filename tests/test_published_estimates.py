@@ -46,6 +46,11 @@ CARRIED_OVER_PRESET_FILES = {
 #: Files whose figures are all new to the repository and wait for the owner to
 #: read the source. Nothing in them reaches the site.
 PENDING_PRESET_FILES = {
+    "amt-repeal-individual",
+    "ctc-expansion-2021",
+    "estate-exemption-3-5m",
+    "estate-repeal",
+    "salt-deduction-eliminate",
     "ss-cap-90pct",
     "ss-cap-eliminate",
     "tcja-extension-no-salt-cap",
@@ -158,10 +163,20 @@ def test_committed_ledger_has_no_problems_and_every_new_figure_is_pending() -> N
 
 
 def test_a_pending_scorecard_target_is_the_target_the_scorecard_uses() -> None:
-    """A figure marked as the scorecard's target must be the live target."""
+    """A figure marked as the scorecard's target must be the live target.
+
+    The target ledger holds only rows whose target once moved. A row that arrived
+    with its published figure has just its source record, so that is what the
+    figure is compared with.
+    """
+    from fiscal_model.validation.benchmark_sources import source_for
     from fiscal_model.validation.target_revisions import live_target_for
 
     policy_ids = {
+        "amt-repeal-individual": "amt_repeal_current_law",
+        "ctc-expansion-2021": "ctc_2021_current_law",
+        "estate-exemption-3-5m": "biden_estate_reform",
+        "estate-repeal": "eliminate_estate_tax",
         "ss-cap-90pct": "ss_cap_90_pct",
         "ss-cap-eliminate": "ss_eliminate_cap",
         "tcja-extension-no-salt-cap": "tcja_no_salt_cap",
@@ -177,8 +192,13 @@ def test_a_pending_scorecard_target_is_the_target_the_scorecard_uses() -> None:
     for preset_id, policy_id in policy_ids.items():
         (target,) = [r for r in load_ledger()[preset_id] if r["is_scorecard_target"]]
         live = live_target_for(policy_id)
-        assert target["deficit_effect_billions"] == live.official_10yr_billions
-        assert target["window"]["label"] == live.window
+        source = source_for(policy_id)
+        if live is None:
+            figure, window = source.published_10yr_billions, source.window
+        else:
+            figure, window = live.official_10yr_billions, live.window
+        assert target["deficit_effect_billions"] == figure
+        assert target["window"]["label"] == window
 
 
 # ---------------------------------------------------------------------------

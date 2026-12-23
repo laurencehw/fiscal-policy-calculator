@@ -46,10 +46,10 @@ estimates:
     document_title: "Tax Foundation, 'Options for Reforming America's Tax Code 3.0' (July 2026), Option 44, 'Expand the Payroll Tax Cap to Cover 90 Percent of Wages'"
     published_date: "2026-07"
     window:
-      label: "2027-2036"
+      label: "CY2027-2036"
       start_year: 2027
       end_year: 2036
-      fiscal_years: null
+      fiscal_years: false
     baseline_vintage: null
     law_vintage: current_law_pl119_21
     scoring_basis: conventional
@@ -81,10 +81,10 @@ estimates:
     document_title: "Tax Foundation, 'Options for Reforming America's Tax Code 3.0' (July 2026), Option 44, 'Expand the Payroll Tax Cap to Cover 90 Percent of Wages'"
     published_date: "2026-07"
     window:
-      label: "2027-2036"
+      label: "CY2027-2036"
       start_year: 2027
       end_year: 2036
-      fiscal_years: null
+      fiscal_years: false
     baseline_vintage: null
     law_vintage: current_law_pl119_21
     scoring_basis: dynamic

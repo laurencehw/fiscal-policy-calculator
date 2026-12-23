@@ -82,10 +82,14 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 #: Entries the owner has not approved. Only the owner moves a row out of this
 #: set, so a change here needs his word, not a reviewer's.
 #: A new qualifying row arrives as a draft and must be added here until the owner
-#: approves it. These three were rewritten when the 2017-law extension began to
-#: repeat published amounts (planning/lanes/REVIEW_tcja_extension_scope.md).
+#: approves it. The three 2017-law rows were rewritten when that extension began
+#: to repeat published amounts (planning/lanes/REVIEW_tcja_extension_scope.md).
+#: The other two arrived when the household proposals were scored against today's
+#: law (planning/lanes/REVIEW_todays_law.md).
 STILL_DRAFT: frozenset[str] = frozenset(
     {
+        "amt_repeal_current_law",
+        "biden_estate_reform",
         "pl119_21_amt_exemption",
         "pl119_21_estate_gift_exemption",
         "pl119_21_salt_cap_40k",

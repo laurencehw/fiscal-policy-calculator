@@ -1105,11 +1105,12 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         table="Option 38, 'Topline Estimates'",
         row="Conventional Primary Deficit Change (10-Yr)",
         page="printed p. 52",
-        window="2027-2036",
+        window="CY2027-2036",
         published_10yr_billions=271.1,
         note=(
             "Read 2026-12-23. Measured on the law since P.L. 119-21, which kept "
-            "the higher exemptions. CBO's February 2026 projection has the tax "
+            "the higher exemptions. The guide's 'How to use' page says its ten "
+            "years are calendar years. CBO's February 2026 projection has the tax "
             "collecting $74.6B over calendar 2027-2036, so the published figure "
             "is 3.6 times what CBO expects repeal could give up. The option's "
             "page does not compare the two and gives no reason. The projection "

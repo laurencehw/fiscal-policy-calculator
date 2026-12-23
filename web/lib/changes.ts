@@ -197,6 +197,19 @@ for (const id of ["tcja-full-extension", "tcja-extension-no-salt-cap", "tcja-rat
     href: `${REPO}/402`,
   };
 }
+const TODAYS_LAW_REASONS: Record<string, string> = {
+  "ctc-expansion-2021":
+    "The old figure compared the 2021 credit with one that was due to fall to $1,000 per child. The score now compares it with today's credit, which is $2,200 per child and rises with prices",
+  "estate-exemption-3-5m":
+    "The old figure was a rounded total for a broader 2021 bill. The score now starts from today's $15 million exemption and from what CBO expects the tax to raise",
+  "estate-repeal":
+    "The old figure was a guess. The score is now what CBO expects the estate and gift taxes to raise",
+  "amt-repeal-individual":
+    "The old figure was for the larger AMT that was due to return in 2026. The score is now what CBO expects today's AMT to raise",
+};
+for (const [id, text] of Object.entries(TODAYS_LAW_REASONS)) {
+  CHANGE_REASONS[`2026-12-23:${id}`] = { text, href: `${REPO}/404` };
+}
 
 export function changeReason(item: ChangeItem): { text: string; href: string } | null {
   return CHANGE_REASONS[`${item.date}:${item.id}`] ?? null;

@@ -202,7 +202,7 @@ TODAYS_LAW_ENTERED_COMMIT = "c2cf74836bb4bfb19e56ff51b081e7cc3c7e2531"
 TODAYS_LAW_ENTERED_DATE = "2026-12-23"
 
 #: Commit in which the estate bill's row was first actually scored.
-TODAYS_LAW_FIRST_SCORED_COMMIT = "pending (stamped in the following commit)"
+TODAYS_LAW_FIRST_SCORED_COMMIT = "ca247078c3836ef541be0a1fc97c3687dbe1c2f7"
 
 #: Commit of owner decision (4) — ``planning/HIGH_STAKES_ACCURACY.md`` §4 —
 #: which withdraws the two pharma targets H9 searched and recommended
