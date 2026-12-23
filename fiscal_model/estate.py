@@ -796,11 +796,10 @@ class EstateTaxPolicy(TaxPolicy):
         rate change booked about 11% *more* than its own static effect in both
         directions. `amt.py` and `ptc.py` carried the same comment above the
         same inversion; all three were one misreading of ``behavioral`` as a
-        quantity the engine subtracts. Every calibrated estate factory zeroes
-        both elasticities, so no benchmark and no preset moves; what the
-        correction reaches is ``create_estate_rate_change``,
-        ``create_estate_exemption_change``, Tailor and
-        ``bill_tracker/auto_scorer.py``'s raw ``EstateTaxPolicy``.
+        quantity the engine subtracts. The calibrated factories of the time
+        zeroed both elasticities, so no benchmark and no preset moved. The lower
+        exemption scored from CBO's receipts keeps both, and the offset takes 11%
+        off its static effect.
 
         Returns:
             Behavioral offset in billions, signed with ``static_effect``

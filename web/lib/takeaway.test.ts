@@ -135,7 +135,12 @@ test("every preset gets a takeaway built only from figures on its page", () => {
     // A share in the lead always names its own year, never the ten-year figure.
     if (/of the added tax|of the tax cut/.test(text)) assert.match(text, /In FY\d{4},( its first full year,)? tax filers with/, info.id);
     assert.doesNotMatch(text, /undefined|NaN|null/, info.id);
-    if (info.status?.pre_2025_law && info.status.current_law) assert.match(text, /P\.L\. 119-21/, info.id);
+    const today = info.status?.pre_2025_law ? info.status.current_law : null;
+    if (today?.kind === "not_computed" && today.already_ended_billions === null) {
+      assert.match(text, /^The calculator does not score this against today's law\. The figures below measure it against /, info.id);
+    } else if (today) {
+      assert.match(text, /P\.L\. 119-21/, info.id);
+    }
     // An unpublished reference figure is never called a published score.
     if (info.cbo_published === false) assert.doesNotMatch(text, /off the published score|calibrated to a published/, info.id);
   }

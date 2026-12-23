@@ -40,12 +40,12 @@ export function quoteGuide(args: {
   tierKey: FigureTierKey;
   published: QuotePublished | null;
   pre2025Law: boolean;
-  /** A tariff's own starting point (LawStatus.scored_against); null on every other score. */
+  /** The score's own starting point when its status names one (LawStatus.scored_against), else null. */
   scoredAgainst?: string | null;
   url: string;
 }): QuoteGuide {
   const base = args.baseline.trim();
-  const measured = args.pre2025Law ? PRE_2025_LAW_PHRASE : args.scoredAgainst || null;
+  const measured = args.scoredAgainst || (args.pre2025Law ? PRE_2025_LAW_PHRASE : null);
   const baselinePart = !measured && base && base !== PRE_2025_BASELINE ? `, on the ${base}` : "";
   const windowText = args.budgetWindow.trim().replace(/[\u2013\u2014]/g, "-");
   const openerStart = measured
@@ -90,7 +90,7 @@ export function quoteGuide(args: {
   }
   if (args.pre2025Law) {
     donts.push(
-      `Do not quote this as the cost of enacting the proposal today. It is measured against ${PRE_2025_LAW_PHRASE}.`,
+      `Do not quote this as the cost of enacting the proposal today. It is measured against ${measured}.`,
     );
   } else if (measured) {
     donts.push(`Do not quote this as new revenue on top of today's tariffs. It is measured against ${measured}.`);

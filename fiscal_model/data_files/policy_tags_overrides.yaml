@@ -54,9 +54,7 @@ overrides:
     progressivity: not_modeled
     generational: current
     note: >-
-      Outlay-side; no household tax base. (The pharma module also scores this
-      far above its official -$15B anchor — see docs/VALIDATION.md — so treat
-      its magnitude as provisional too.)
+      Outlay-side; no household tax base.
 
   drug-reference-pricing:
     progressivity: not_modeled

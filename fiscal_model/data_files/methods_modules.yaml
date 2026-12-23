@@ -153,43 +153,48 @@ modules:
   - id: estate
     title: Estate and gift tax
     summary: >-
-      I model federal estate and gift tax exemptions and rate changes by fitting
-      a Pareto survival distribution for the estate tax base to IRS Statistics of
-      Income Table one size classes. Annual revenue multiplies the taxable base
-      above the exemption by the statutory rate and an effective-rate factor read
-      from the SOI anchor row. Behavioral offsets combine a net-of-tax estate
-      planning response for rate changes with a gift-shifting response.
+      I start from what CBO projects the estate and gift taxes will collect in
+      each year. Ending the taxes loses all of it. For a lower exemption I add
+      the tax on the wealth between the new exemption and today's, which I size
+      from Tax Policy Center counts of taxable estates at several exemptions. A
+      higher rate applies to everything above the exemption. I then take off a
+      behavioral offset for estate planning and for gifts made during life.
     equations:
-      - text: "base(E, year) = base_anchor * (E / E_anchor)^(1 - alpha) * (1 + g)^(alpha * (year - decedent_year))"
+      - text: "receipts_change = f * rate * (R / (rate_now * f) + X(E) - X(E_now)) - R"
         where: >-
-          E and E_anchor are the policy and SOI anchor exemptions, alpha is the
-          fitted Pareto exponent on the estate tax base, and g is the annual
-          estate base growth rate from the anchor decedent year.
-        source_symbol: taxable_base_above_exemption
-      - text: "tax = taxable_base_above_exemption(E, year) * rate * effective_rate_factor"
-        where: >-
-          rate is the statutory estate tax rate and effective_rate_factor is the
-          ratio that reproduces SOI net estate tax at the anchor row.
-        source_symbol: annual_estate_tax
+          R is CBO's projection of receipts in a fiscal year, E_now and rate_now
+          are today's exemption and rate, E is a lower exemption, X(E) is the
+          total by which estates exceed E, and f is the share of the top-rate tax
+          that the IRS collects. The tax on a death arrives one fiscal year later.
+        source_symbol: receipts_effect
       - text: "planning_offset = |static_effect| * |((1 - policy_rate) / (1 - baseline_rate))^planning_elasticity - 1|"
         where: >-
           policy_rate and baseline_rate are the reform and baseline statutory
           estate rates, and planning_elasticity measures how reported estates
           respond to the net-of-tax share.
         source_symbol: estimate_behavioral_offset
+      - text: "gift_offset = |static_effect| * gift_shifting_elasticity"
+        where: >-
+          gift_shifting_elasticity is a flat share, which I assumed, for wealth
+          that people give away before they die.
+        source_symbol: gift_shifting_elasticity
     source_file: fiscal_model/estate.py
     parameter_modules: []
     validation_classes: []
     worked_example: estate-exemption-3-5m
     shortcuts:
       - >-
-        The effective-rate factor is held fixed as the statutory rate moves, and
-        gift shifting stays a flat share of the static effect.
+        The counts probably miss some of the wealth just below today's exemption,
+        so a lower exemption may raise more than I show.
       - >-
-        Most estate presets were tuned to match published scores, so agreement on
-        those rows follows from tuning rather than an independent test.
+        I leave out the exemption that a widow or widower can carry over from a
+        spouse, along with the rules on trusts and on valuing estates.
+      - >-
+        The archived extension of the doubled exemption repeats a published
+        figure, so its agreement with that figure is not a test.
     drawn_from:
       - fiscal_model/estate.py
+      - fiscal_model/estate_receipts.py
       - web/app/methods/page.tsx
 
   - id: payroll
@@ -247,13 +252,12 @@ modules:
   - id: credits
     title: Tax credits
     summary: >-
-      I score refundable and nonrefundable tax credit proposals, including the
-      Child Tax Credit and the Earned Income Tax Credit, in either reported or
-      derived mode. In reported mode, shipped presets return window-average
-      annual revenue changes fitted to published scores or a per-unit
-      participation cost identity. In derived mode, I evaluate the baseline and
-      reform statutory credit schedules per tax unit over the reweighted Census
-      CPS household microdata.
+      I score the Child Tax Credit and the Earned Income Tax Credit in two ways.
+      To restore the expanded child credit, I work out each family's taxes under
+      today's credit and under the proposal, in every year, for the families in
+      the Census CPS household survey. The other two credit presets repeat an
+      annual average fitted to a published score. I test those by pricing the
+      same credits over the survey without the fitted amount.
     equations:
       - text: "net_credit = max(0, gross_credit - (agi - threshold) * phase_out_rate)"
         where: >-
@@ -261,6 +265,12 @@ modules:
           income and children, agi is adjusted gross income above threshold, and
           phase_out_rate is the statutory phase-out slope.
         source_symbol: calculate_credit_for_income
+      - text: "revenue_change(year) = sum(weight * (tax_with_proposal - tax_today))"
+        where: >-
+          weight is how many families a survey family stands for, and both taxes
+          come from the household calculator on that year's brackets, standard
+          deductions and credit amounts.
+        source_symbol: current_law_path
       - text: "static_revenue = -(credit_change_per_unit * units_affected_millions * participation_rate * 1e6 / 1e9)"
         where: >-
           credit_change_per_unit is the dollar change per eligible unit,
@@ -274,14 +284,19 @@ modules:
     worked_example: ctc-expansion-2021
     shortcuts:
       - >-
-        Shipped credit presets run in reported mode using fitted window averages
-        until the derived CPS microdata path outperforms the fitted mode on the
-        module's benchmarks.
+        The extension of the older child credit and the childless earned income
+        credit use fitted averages, so their agreement with published scores is
+        not a test.
       - >-
-        The tax units come from the Census CPS household survey, reweighted to
-        IRS totals.
+        The restored child credit counts families at the Census Bureau's own
+        weights. The copy of the survey adjusted to IRS totals, which the who-pays
+        tables use, has too few of the families that file no return.
+      - >-
+        The survey file has no self-employment, farm, rental or pension income,
+        so some working families look poorer than they are.
     drawn_from:
       - fiscal_model/credits_core.py
+      - fiscal_model/credits_current_law.py
       - web/app/methods/page.tsx
 
   - id: tariffs

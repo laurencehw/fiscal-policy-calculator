@@ -5,8 +5,10 @@ A score is a difference from a baseline. The site's baseline is CBO's
 February 2026 Outlook (publication 61882), which already contains the July
 2025 reconciliation law, P.L. 119-21. Nine presets were built for the
 2024-25 question, "what does extending or repealing this cost against the law
-as it stood before July 2025?", and carry ``pre_2025_law=True`` in
-``fiscal_model.policy_status``. Their stored scores answer that question.
+as it stood before July 2025?". A tenth scores the 2022 IRS funding against the
+law before it passed. All ten carry ``pre_2025_law=True`` in
+``fiscal_model.policy_status``, and their stored scores answer the older
+question.
 
 This module gives each of them the answer on the site's own baseline, one of
 three kinds:
@@ -21,12 +23,14 @@ three kinds:
   "Extend TCJA without the SALT cap" against a baseline that already contains
   TCJA is "repeal the SALT cap", and ``salt-cap-repeal`` is scored on the
   current-law cap path (``SaltCapBaseline.CURRENT_LAW``, PR #161).
-- ``not_computed``: part of the reform is current law and the rest is not
-  scored. The page says what is already gone, from a published table.
+- ``not_computed``: the calculator has not scored the reform against current
+  law. The page says what changed, from a published source, and
+  ``already_ended_billions`` gives the size of any part that is already law.
 
 No score is computed here and no model code is read. Line references are to
 JCT JCX-35-25, transcribed in
-``data_files/validation/pl119_21_jct_line_items.csv``.
+``data_files/validation/pl119_21_jct_line_items.csv``. The IRS funding figures
+are the Treasury Inspector General for Tax Administration's (TIGTA).
 
 Lane: ``planning/lanes/BET1_law_baseline_switch.md``.
 """
@@ -42,6 +46,10 @@ CurrentLawKind = Literal["already_law", "same_as", "not_computed"]
 
 JCX_35_25 = "JCT JCX-35-25 (1 July 2025)"
 JCX_35_25_URL = "https://www.jct.gov/publications/2025/jcx-35-25/"
+TIGTA_2026 = "TIGTA report 2026-IE-R014 (1 September 2026)"
+TIGTA_2026_URL = (
+    "https://www.tigta.gov/sites/default/files/reports/2026-09/2026ieR014fr.pdf"
+)
 
 
 @dataclass(frozen=True)
@@ -133,6 +141,25 @@ CURRENT_LAW_VIEW: dict[str, CurrentLawAnswer] = {
         JCX_35_25,
         JCX_35_25_URL,
         already_ended_billions=-542.653,
+    ),
+    "🌱 Extend IRA Credits Beyond 2032": CurrentLawAnswer(
+        "not_computed",
+        "P.L. 119-21 ended the credits for vehicles and homes in 2025 and 2026, and "
+        "cut back the ones for electricity and manufacturing (JCX-35-25 chapter "
+        "5, subchapter A). Keeping them past 2032 would first mean bringing "
+        "them back, and the calculator has not scored that.",
+        JCX_35_25,
+        JCX_35_25_URL,
+    ),
+    "🔍 IRA Enforcement Funding (-$180B)": CurrentLawAnswer(
+        "not_computed",
+        "The 2022 law gave the IRS $79.4 billion. Four later laws took back "
+        "$53.5 billion, including $41.8 billion meant for enforcement. On March "
+        "31, 2026, the IRS had $85 million of enforcement money left to spend. "
+        "Restoring the money would be a new proposal, which the calculator has "
+        "not scored.",
+        TIGTA_2026,
+        TIGTA_2026_URL,
     ),
 }
 

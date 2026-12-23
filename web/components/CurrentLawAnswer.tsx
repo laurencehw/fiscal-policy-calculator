@@ -1,4 +1,5 @@
 import { money } from "@/lib/format";
+import { scoredAgainst } from "@/lib/lawStatus";
 import type { LawStatus } from "@/lib/types";
 
 /**
@@ -31,7 +32,9 @@ export function CurrentLawAnswer({
             ? "Already law, so nothing to add"
             : answer.kind === "same_as"
               ? `The same question as ${sameAsName ?? "another proposal"}`
-              : "Part of this is already law; the rest is not scored"}
+              : answer.already_ended_billions === null
+                ? "The calculator does not score this against today's law"
+                : "Part of this is already law; the rest is not scored"}
         </span>
       </div>
       <p className="sentence">
@@ -44,7 +47,9 @@ export function CurrentLawAnswer({
           </>
         )}
       </p>
-      <p className="note">The figures below score this proposal against pre-2025 law, the question it was built to answer.</p>
+      <p className="note">
+        The figures below score this proposal against {scoredAgainst(status)}, the question it was built to answer.
+      </p>
     </section>
   );
 }

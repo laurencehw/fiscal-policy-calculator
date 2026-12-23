@@ -28,7 +28,8 @@ once a night, and written as JSON under ``site_data/``:
   score is measured against law before P.L. 119-21. Such a status also carries
   ``current_law`` (``fiscal_model.current_law_view``): what the preset scores on
   the site's own current-law baseline. ``scored_against`` names what a tariff
-  score is a change from (the tariffs in place in 2024); it is null elsewhere.
+  score is a change from (the tariffs in place in 2024), and the older law the
+  IRS funding score starts from; it is null elsewhere.
 - ``presets/<id>.json``: one preset,
   ``{"id": …, "conventional": …, "dynamic": …, "derivation": …}``, where
   ``conventional`` and ``dynamic`` are the API's ``/score/preset`` answers for

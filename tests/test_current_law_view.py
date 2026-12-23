@@ -7,7 +7,12 @@ from pathlib import Path
 
 import pytest
 
-from fiscal_model.current_law_view import CURRENT_LAW_VIEW, current_law_answer, pre_2025_labels
+from fiscal_model.current_law_view import (
+    CURRENT_LAW_VIEW,
+    JCX_35_25,
+    current_law_answer,
+    pre_2025_labels,
+)
 from fiscal_model.preset_ids import PRESET_ID_BY_LABEL
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -55,6 +60,20 @@ def test_the_ira_already_ended_figure_is_jcts_subchapter_a_row():
     assert answer is not None and answer.kind == "not_computed"
     assert ",542653," in line
     assert answer.already_ended_billions == pytest.approx(-542.653)
+
+
+def test_two_proposals_are_not_scored_against_todays_law():
+    """Neither has a figure for today, so each answer says what changed and where to read it."""
+    funding = current_law_answer("🔍 IRA Enforcement Funding (-$180B)")
+    extension = current_law_answer("🌱 Extend IRA Credits Beyond 2032")
+    for answer in (funding, extension):
+        assert answer is not None and answer.kind == "not_computed"
+        assert answer.already_ended_billions is None
+        assert "not scored" in answer.reason
+    # TIGTA 2026-IE-R014, page 1: $79.4B appropriated, $53.5B rescinded by four laws.
+    assert "$79.4 billion" in funding.reason and "$53.5 billion" in funding.reason
+    assert funding.url.startswith("https://www.tigta.gov/")
+    assert "P.L. 119-21" in extension.reason and extension.source == JCX_35_25
 
 
 def test_the_export_carries_the_answer_only_for_pre_2025_law_presets():

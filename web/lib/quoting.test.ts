@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { manifest, preset, presets } from "./data";
 import { presetDisplayName, shortLabel } from "./format";
-import { againstPre2025Law, estimateIdentity, PRE_2025_BASELINE } from "./identity";
+import { estimateIdentity, onItsBaseline, PRE_2025_BASELINE } from "./identity";
 import { quoteGuide } from "./quoting";
 import { checkStage, publishedScore } from "./scoreparts";
 import { citation, versionRef } from "./share";
@@ -210,8 +210,7 @@ test("every exported preset produces a well-formed quoting guide", () => {
     const c = file.conventional;
     const name = presetDisplayName(info) || shortLabel(c.policy_name);
     const status = info.status ?? null;
-    const baseIdentity = estimateIdentity(c, "model");
-    const modelIdentity = status?.pre_2025_law ? againstPre2025Law(baseIdentity) : baseIdentity;
+    const modelIdentity = onItsBaseline(estimateIdentity(c, "model"), status);
     const cite = citation({ title: name, identity: modelIdentity, path: `/explore/${info.id}`, scoresDate, site });
     const chk = checkStage(c.credibility);
     const pub = publishedScore(info, c.credibility);
@@ -223,16 +222,18 @@ test("every exported preset produces a well-formed quoting guide", () => {
       tierKey: chk.tierKey,
       published: pub,
       pre2025Law: Boolean(status?.pre_2025_law),
+      scoredAgainst: status?.scored_against,
       url: cite.url,
     });
 
     assert.match(guide.sentence, /Source: https?:\/\/\S+[?&]v=\S+$/, `${info.id}: missing versioned source URL`);
     if (status?.pre_2025_law) {
       pre2025Count += 1;
-      assert.ok(guide.sentence.includes("before July 2025"), `${info.id}: sentence missing before July 2025`);
+      const law = status.scored_against || "the tax law in force before July 2025";
+      assert.ok(guide.sentence.startsWith(`Measured against ${law}, `), `${info.id}: sentence missing its law`);
       assert.ok(
-        guide.donts.some((item) => item.includes("before July 2025")),
-        `${info.id}: donts missing before July 2025`,
+        guide.donts.some((item) => item.includes("enacting the proposal today") && item.includes(law)),
+        `${info.id}: donts missing its law`,
       );
     }
     if (chk.tierKey === "fitted" && pub !== null) {

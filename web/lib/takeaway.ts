@@ -2,6 +2,7 @@
 // win 6). Every number in it is already on the page: the ten-year headline,
 // the "Who pays" table and the "Checked against" box. Nothing here is scored.
 import { money } from "./format";
+import { scoredAgainst } from "./lawStatus";
 import type { Credibility, DistGrouping, Distribution, LawStatus, ScoreResult } from "./types";
 import { publishers } from "./whoPays";
 
@@ -100,11 +101,11 @@ export function whoClause(dist: Pick<Distribution, "groupings" | "sources"> | un
  */
 export function leadClause(
   c: Pick<ScoreResult, "ten_year_deficit_impact" | "budget_window">,
-  scoredAgainst: string | null = null,
+  measured: string | null = null,
 ): string {
   const total = c.ten_year_deficit_impact;
   const window = c.budget_window.trim().replace(/[\u2013\u2014]/g, "-");
-  const against = scoredAgainst ? `, measured against ${scoredAgainst}` : "";
+  const against = measured ? `, measured against ${measured}` : "";
   if (!Number.isFinite(total) || Math.abs(total) < 0.05) {
     return `The calculator estimates that it leaves federal deficits about where they are over ${window}${against}.`;
   }
@@ -187,7 +188,11 @@ export function currentLawClause(status: LawStatus | null | undefined, figure: n
   const answer = status?.current_law;
   if (!status?.pre_2025_law || !answer) return "";
   if (answer.kind === "already_law") return "This is already law under P.L. 119-21, so against today's baseline it changes nothing.";
-  if (figure === null) return "Part of this is already law under P.L. 119-21, and the rest is not scored against today's baseline.";
+  if (figure === null) {
+    return answer.already_ended_billions === null
+      ? "The calculator does not score this against today's law."
+      : "Part of this is already law under P.L. 119-21, and the rest is not scored against today's baseline.";
+  }
   return `Against today's baseline, which includes P.L. 119-21, it ${figure < 0 ? "cuts the deficit by" : "adds"} about ${roughMoney(figure)} over ten years${figure < 0 ? "" : " to the deficit"}.`;
 }
 
@@ -207,7 +212,7 @@ export function takeaway({
   currentLaw?: number | null;
 }): string {
   const law = currentLawClause(status, currentLaw ?? null);
-  if (law) return `${law} The figures below answer the pre-2025 question.`;
+  if (law) return `${law} The figures below measure it against ${scoredAgainst(status)}.`;
   // The ten-year figure first, in the words and precision the copyable sentence uses;
   // the incidence illustration second, on its own denominator; the check last.
   const who = whoClause(dist);

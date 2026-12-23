@@ -225,9 +225,11 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "push more filers into the AMT than a standalone extension would.",
     ),
     "amt-repeal-individual": (
-        "The reference figure is calibrated to a CBO baseline projection of AMT "
-        "receipts, not to a published score of repeal, so agreement here is by "
-        "construction.",
+        "The cost is what CBO projects the AMT will collect in each year. Tax "
+        "Foundation's estimate of the same repeal is more than three times as "
+        "large, and its page does not say why.",
+        "The calculator leaves out the other tax credits and rules that depend on "
+        "the AMT, and any change in what people do once it is gone.",
     ),
     "amt-repeal-corporate": (
         "The calculator is calibrated to CBO's figure for the corporate minimum "
@@ -280,9 +282,16 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     # --- Credits -----------------------------------------------------------
     "ctc-expansion-2021": (
-        _CREDITS,
-        "The published figure is a rounded $1.6 trillion attributed to CBO and "
-        "JCT in 2021, without a table behind it.",
+        "I work the credit out for each family in the Census Bureau's survey, on "
+        "2023 incomes grown with CBO's projection of wages. The survey file has "
+        "wages but no self-employment, farm, rental or pension income, so some "
+        "families look poorer than they are. Adding that income back would lower "
+        "the cost by about 8%.",
+        "The calculator assumes that nobody works more or less because of the "
+        "credit, and that every family that qualifies claims it.",
+        "Tax Foundation's estimate leaves out 17-year-olds, who got the 2021 credit, "
+        "and covers 2027 to 2036. On those terms the calculator gives $581 "
+        "billion, 5% above it.",
     ),
     "ctc-extension": (
         _CREDITS,
@@ -308,9 +317,13 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     # --- Estate / capital gains -------------------------------------------
     "estate-repeal": (
-        _ESTATE,
-        "The published figure is Tax Foundation's. CBO and JCT's repeal scores "
-        "bundle other changes or price repeal at an older, lower exemption.",
+        "The cost is what CBO projects the estate and gift taxes will collect in "
+        "each year, so a close match with Tax Foundation's estimate compares two "
+        "projections and says little about the calculator.",
+        "Without a gift tax, people could move investments to relatives who pay "
+        "less income tax on them. The calculator leaves that loss out.",
+        "Tax Foundation's estimate covers 2027 to 2036, one year later than this "
+        "page.",
     ),
     "estate-extend-tcja": (
         _ESTATE,
@@ -318,9 +331,20 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "calibrated to CBO's figure, so agreement is by construction.",
     ),
     "estate-exemption-3-5m": (
-        _ESTATE,
-        "The calculator is calibrated to JCT's figure for the For the 99.5 "
-        "Percent Act, so agreement is by construction.",
+        "The published figure is JCT's estimate of a 2021 bill that also raised the "
+        "top rate to 65% and tightened rules on trusts and valuations, on a law "
+        "whose exemption was due to fall by half in 2026. No one has published an "
+        "estimate against today's law. This page's total is close to JCT's by "
+        "coincidence. When I score the 2021 bill the way JCT did, without the rules "
+        "on trusts and valuations, the calculator gives $331 billion, 23% below.",
+        "The estates above today's exemption come from CBO's projection of "
+        "estate-tax receipts. The ones between $3.5 million and today's exemption "
+        "come from Tax Policy Center counts, which probably miss some wealth "
+        "between about $7 million and $15 million, so the estimate may be low.",
+        "The calculator takes 11% off for estate planning and for gifts made "
+        "during life, and most of that is a share I assumed. It leaves out the "
+        "exemption a widow or widower can carry over from a spouse, and any "
+        "change to the gift tax.",
     ),
     "step-up-basis-eliminate": (
         "The model estimates gains at death from the wealth of people who die "
@@ -389,7 +413,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     # --- Enforcement --------------------------------------------------------
     "irs-enforcement-ira": (
-        "Revenue is one return-per-dollar figure with a ramp. CBO's estimate "
+        "Revenue is one return-per-dollar figure, the same in all ten years. CBO's estimate "
         "separates enforcement from taxpayer services and systems, only part of "
         "which raises revenue, and the calculator assumes more enforcement "
         "funding than CBO scored.",
@@ -450,8 +474,9 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     "ira-clean-energy-extend": (
         _NO_ROW,
-        "Claims of the uncapped credits are projected from CBO's own uptake "
-        "path, which has moved a great deal since 2022.",
+        "The calculator spreads one rough figure, $400 billion, evenly over the "
+        "ten years. An extension past 2032 would cost nothing before then, and "
+        "part of its cost would come after 2035.",
     ),
     "ev-credit-repeal": (
         "The model scores this as a $7,500 credit on a vehicle count growing 15% "

@@ -1,6 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ARCHIVED_AREA, baselineEyebrow, chipText, chipWorthy, currentLawFigure, currentLawLine, isArchived } from "./lawStatus";
+import {
+  ARCHIVED_AREA,
+  baselineEyebrow,
+  baselineGapNote,
+  chipText,
+  chipWorthy,
+  currentLawFigure,
+  currentLawLine,
+  isArchived,
+  scoredAgainst,
+} from "./lawStatus";
 import { buildCatalog, preset, presets, presetsByArea } from "./data";
 import type { LawStatus } from "./types";
 
@@ -13,6 +23,21 @@ test("a superseded preset is never labeled with the current baseline", () => {
   assert.match(line, /not the CBO February 2026 baseline/);
   assert.equal(baselineEyebrow("FY2026-2035", "February 2026", proposed), "FY2026-2035 · CBO February 2026 baseline");
   assert.equal(baselineEyebrow("FY2026-2035", "February 2026", null), "FY2026-2035 · CBO February 2026 baseline");
+});
+
+test("an archived score that starts from an older law names that law", () => {
+  const law = "the law before the 2022 Inflation Reduction Act";
+  const older: LawStatus = { ...superseded, status: "partially", scored_against: law };
+  assert.equal(scoredAgainst(older), law);
+  assert.equal(scoredAgainst(superseded), "pre-2025 law");
+  assert.equal(
+    baselineEyebrow("FY2026-2035", "February 2026", older),
+    `FY2026-2035 · scored against ${law}, not the CBO February 2026 baseline`,
+  );
+  assert.match(baselineGapNote(older)!, /^This score is measured against the law before the 2022 Inflation Reduction Act\./);
+  // The July 2025 law did not touch that funding, so the note cannot name it.
+  assert.doesNotMatch(baselineGapNote(older)!, /119-21|tariffs/);
+  assert.match(baselineGapNote(superseded)!, /P\.L\. 119-21/);
 });
 
 test("lists chip every status but proposed", () => {
@@ -53,7 +78,7 @@ test("a pre-2025-law preset's current-law figure follows its kind", () => {
 test("every exported pre-2025-law preset has a current-law answer, and no-SALT-cap TCJA reads the SALT repeal score", () => {
   const read = (id: string) => preset(id)?.conventional.ten_year_deficit_impact ?? null;
   const pre = presets().filter((info) => info.status?.pre_2025_law);
-  assert.ok(pre.length >= 8);
+  assert.ok(pre.length >= 10);
   for (const info of pre) assert.ok(info.status?.current_law, info.id);
   const noCap = presets().find((info) => info.id === "tcja-extension-no-salt-cap");
   assert.equal(currentLawFigure(noCap?.status, read), read("salt-cap-repeal"));
@@ -61,14 +86,14 @@ test("every exported pre-2025-law preset has a current-law answer, and no-SALT-c
   assert.equal(currentLawFigure(full?.status, read), 0);
 });
 
-test("the eight pre-2025-law presets sit in the archived group, last on Explore and Build", () => {
+test("the ten archived presets sit in their own group, last on Explore and Build", () => {
   const groups = presetsByArea();
   const last = groups[groups.length - 1];
   assert.equal(last.area, ARCHIVED_AREA);
   const archivedIds = last.presets.map((p) => p.id).sort();
   const flagged = presets().filter((p) => isArchived(p.status)).map((p) => p.id).sort();
   assert.deepEqual(archivedIds, flagged);
-  assert.equal(flagged.length, 8);
+  assert.equal(flagged.length, 10);
   // No archived preset appears in any other group.
   for (const group of groups.slice(0, -1)) {
     for (const p of group.presets) assert.equal(isArchived(p.status), false, p.id);

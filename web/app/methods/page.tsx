@@ -288,7 +288,8 @@ export default function Methods() {
           <li>
             <b>Census CPS household survey.</b> Tax units for the who-pays tables and the credits, reweighted to IRS
             totals for {v.microdata_calibration_year} ({v.microdata_returns_coverage_pct}% of returns,{" "}
-            {v.microdata_agi_coverage_pct}% of income).
+            {v.microdata_agi_coverage_pct}% of income). The proposal to restore the expanded child credit uses the
+            survey&apos;s own weights, because the reweighted copy has too few families that file no return.
           </li>
           <li>
             <b>FRED.</b> Macroeconomic series from the St. Louis Fed.

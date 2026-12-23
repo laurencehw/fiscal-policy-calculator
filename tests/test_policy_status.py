@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from fiscal_model.app_data import PRESET_POLICIES
 from fiscal_model.policy_status import (
+    LAW_BEFORE_2022_ACT,
     POLICY_STATUS_MAP,
     STATUS_AS_OF,
     TARIFF_LEVEL_SCORED_AGAINST,
@@ -85,10 +86,17 @@ def test_pre_2025_law_scores_are_flagged():
     assert "🏛️ TCJA Full Extension (CBO: $3.42T)" in flagged
     assert "🌱 Repeal EV Credits (-$182B)" in flagged
     assert "🌱 Repeal IRA Clean Energy Credits (-$851B)" in flagged
+    assert "🌱 Extend IRA Credits Beyond 2032" in flagged
+    assert "🔍 IRA Enforcement Funding (-$180B)" in flagged
     # Scored against the current-law cap path since PR #161, so not pre-2025.
     assert "📋 Repeal SALT Cap ($1.17T)" not in flagged
     for name in flagged:
         assert POLICY_STATUS_MAP[name].status in {"superseded", "partially"}, name
+    # The IRS funding is the one score that starts from a law older than that, so it
+    # names the law.
+    older = {name for name in flagged if POLICY_STATUS_MAP[name].scored_against}
+    assert older == {"🔍 IRA Enforcement Funding (-$180B)"}
+    assert {POLICY_STATUS_MAP[name].scored_against for name in older} == {LAW_BEFORE_2022_ACT}
 
 
 def test_every_tariff_says_what_it_is_measured_against():
@@ -103,7 +111,12 @@ def test_every_tariff_says_what_it_is_measured_against():
         assert not status.pre_2025_law, name
         assert "in place in 2024" in status.note or "collected in 2024" in status.note, name
     # Only tariffs are measured that way.
-    assert {name for name, s in POLICY_STATUS_MAP.items() if s.scored_against} == tariffs
+    measured = {
+        name
+        for name, status in POLICY_STATUS_MAP.items()
+        if status.scored_against == TARIFF_LEVEL_SCORED_AGAINST
+    }
+    assert measured == tariffs
 
 
 def test_the_supreme_court_ruling_is_on_the_pages_it_changed():

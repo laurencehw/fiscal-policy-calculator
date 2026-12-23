@@ -116,8 +116,9 @@ export type LawStatus = {
   /** The score is measured against law before P.L. 119-21, not the current baseline. */
   pre_2025_law: boolean;
   /**
-   * What a tariff score is a change from, "the tariffs in place in 2024", since the
-   * CBO baseline already counts the tariffs imposed later. Null on every other score.
+   * What the score is a change from, when the status names it: "the tariffs in place in
+   * 2024" for a tariff, since the CBO baseline already counts the tariffs imposed later,
+   * and the law before the 2022 act for the IRS funding. Null on every other score.
    */
   scored_against?: string | null;
   as_of: string;
@@ -127,7 +128,8 @@ export type LawStatus = {
 
 /**
  * One pre-2025-law preset on the current-law baseline. "already_law" is $0;
- * "same_as" is another preset's stored score; "not_computed" has no figure.
+ * "same_as" is another preset's stored score; "not_computed" has no figure, and
+ * `already_ended_billions` is set when part of the proposal is already law.
  */
 export type CurrentLaw = {
   kind: "already_law" | "same_as" | "not_computed";

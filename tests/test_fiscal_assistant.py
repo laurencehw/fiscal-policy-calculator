@@ -789,10 +789,10 @@ class TestPresetRagAndNarrationSuppression:
             if status.get("note"):
                 assert status["note"] in body, row["id"]
                 assert status["as_of"] in body, row["id"]
-            if status.get("pre_2025_law"):
-                assert "measured against pre-2025 law" in body, row["id"]
-            elif status.get("scored_against"):
+            if status.get("scored_against"):
                 assert f"measured against {status['scored_against']}" in body, row["id"]
+            elif status.get("pre_2025_law"):
+                assert "measured against pre-2025 law" in body, row["id"]
             else:
                 assert "February 2026 CBO baseline)" in body, row["id"]
                 continue

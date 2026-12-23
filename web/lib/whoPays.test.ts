@@ -29,9 +29,11 @@ test("every table adds up to its own page's score in the year it names", () => {
     if (!dist.available) continue;
     for (const key of KEYS) {
       const g = dist.groupings[key];
-      // A published table is shown only in the groups its source prints.
+      // A published table is shown only in the groups its source prints, and a split
+      // from the score's own families is not cut into tenths.
       if (!g) {
-        assert.ok(dist.sources, `${info.id}: ${key}`);
+        const own = Object.values(dist.groupings).some((shown) => shown?.engine === "score");
+        assert.ok(dist.sources || (own && key === "decile"), `${info.id}: ${key}`);
         continue;
       }
       tables += 1;

@@ -30,7 +30,8 @@ other scores are changes from CBO's February 2026 baseline. A tariff score is a
 change from the duties collected in 2024, and that baseline already counts
 the tariffs imposed since then, so a tariff score is not new revenue on top of
 today's tariffs. Surfaces print ``scored_against`` in place of the baseline's
-name.
+name. The IRS funding preset carries it too, because its score starts from the
+law before the 2022 act that provided the money.
 
 What the tariff notes say was read on 23 December 2026 in:
 
@@ -47,7 +48,9 @@ What the tariff notes say was read on 23 December 2026 in:
 
 The child credit, estate tax and AMT entries were checked the same day against the
 text of the bills they name: H.R. 2763 (9 April 2025), H.R. 1301 (13 February
-2025) and S. 4196 (March 2026).
+2025) and S. 4196 (March 2026). The IRS funding entry rests on the Treasury
+Inspector General for Tax Administration's report 2026-IE-R014 (1 September
+2026), and the clean-energy extension on JCT JCX-35-25, chapter 5, subchapter A.
 """
 
 from __future__ import annotations
@@ -59,12 +62,16 @@ STATUS_AS_OF = "2026-11-17"
 #: When the tariff entries were last checked against the sources above.
 TARIFF_STATUS_AS_OF = "2026-12-23"
 
-#: When the child credit, estate tax and AMT entries were last checked.
+#: When the child credit, estate tax, AMT, IRS funding and clean-energy extension
+#: entries were last checked.
 TODAYS_LAW_STATUS_AS_OF = "2026-12-23"
 
 #: What the five tariff scores are changes from, as a phrase that completes
 #: "measured against ...".
 TARIFF_LEVEL_SCORED_AGAINST = "the tariffs in place in 2024"
+
+#: The same for the IRS funding score, which the July 2025 law did not change.
+LAW_BEFORE_2022_ACT = "the law before the 2022 Inflation Reduction Act"
 
 _OBBBA_NOTE = (
     "Individual TCJA provisions were extended by the July 2025 "
@@ -95,7 +102,8 @@ class PolicyStatus:
     pre_2025_law: bool = False
     #: What the score is a change from, when that is not the CBO baseline the
     #: site names: a phrase that completes "measured against ...". Empty for a
-    #: score on the site's own baseline and for a ``pre_2025_law`` one.
+    #: score on the site's own baseline. A ``pre_2025_law`` entry fills it only
+    #: when its score starts from a law older than the one before July 2025.
     scored_against: str = ""
     #: When this entry was last checked, if later than ``STATUS_AS_OF``.
     as_of: str = ""
@@ -209,12 +217,15 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         f"{_GREEN_BOOK_NOTE} The July 2025 law (P.L. 119-21) made the 37% top "
         "rate permanent instead.",
     ),
-    # ── Already law ─────────────────────────────────────────────────────
+    # ── Enacted, then mostly taken back ──────────────────────────────────
     "🔍 IRA Enforcement Funding (-$180B)": PolicyStatus(
-        "enacted",
-        "Enacted in the Inflation Reduction Act (2022); later laws rescinded "
-        "part of the funding. This preset reconstructs CBO's 2022 score of the "
-        "provision as enacted, so it is not new revenue on top of current law.",
+        "partially",
+        "Enacted in the Inflation Reduction Act of August 2022, and later laws took "
+        "most of the money back. This preset reconstructs CBO's 2022 score of the "
+        "provision as enacted, so it is not new revenue on top of today's law.",
+        pre_2025_law=True,
+        scored_against=LAW_BEFORE_2022_ACT,
+        as_of=TODAYS_LAW_STATUS_AS_OF,
     ),
     # ── Campaign / legislative proposals ─────────────────────────────────
     "🏢 Trump Corporate 15%": PolicyStatus(
@@ -303,7 +314,12 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         pre_2025_law=True,
     ),
     "🌱 Extend IRA Credits Beyond 2032": PolicyStatus(
-        "proposed", "Extension proposal; not enacted."
+        "partially",
+        "Not enacted. The July 2025 law (P.L. 119-21) went the other way and ended or "
+        "cut back most of these credits. This preset extends them as the 2022 law "
+        "wrote them.",
+        pre_2025_law=True,
+        as_of=TODAYS_LAW_STATUS_AS_OF,
     ),
     "🌱 Carbon Tax \\$50/ton (-$1.7T)": PolicyStatus(
         "proposed", "Analytic option scored by CBO; never enacted."
@@ -331,6 +347,7 @@ def get_policy_status(preset_name: str | None) -> PolicyStatus | None:
 
 
 __all__ = [
+    "LAW_BEFORE_2022_ACT",
     "POLICY_STATUS_MAP",
     "STATUS_AS_OF",
     "TARIFF_LEVEL_SCORED_AGAINST",
