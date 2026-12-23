@@ -315,6 +315,8 @@ test("committed corporate-28pct + top-rate-39-6 overlay and waterfall match exac
             own_row_tier: cred.own_row_tier,
             own_row_tier_label: cred.own_row_tier_label,
             own_row_abs_pct_error: cred.own_row_abs_pct_error,
+            own_row_window: cred.own_row_window,
+            own_row_scored_window: cred.own_row_scored_window,
             evidence_type: cred.evidence_type,
           }
         : null,
