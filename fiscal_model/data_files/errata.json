@@ -2,6 +2,25 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-018",
+      "date_logged": "2026-12-23",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/build",
+        "/classroom"
+      ],
+      "affected_presets": [],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Build's starting packages did not all keep the promises on their cards. The Small government card said \"no new taxes\", but its package has held tax increases in every version since the site's first on October 29. The latest had two, ending the cap on Social Security taxes and limiting tax-free employer health insurance, and together they made up 44% of its total. It now holds only spending cuts. The Growth-first card promised a broader tax base, and no policy in its package broadened one. The Generational steward card named the generations model and phased reforms, and its package used neither. Both cards now describe what their packages hold. No document I can find gives the list price of -$1,100B for ending the ACA premium credits or of -$200B for a limit on charitable deductions, and the packages no longer use either. Nine spending cuts now carry CBO's December 2026 estimates in place of those from December 2024. The largest change is the defense cut, from -$959B to -$1,751B. The totals of all five packages changed, and so did a classroom exercise that uses one of them. No score that the calculator works out changed.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_starting_packages.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_starting_packages.md",
+        "quote": "The Small government package has held tax increases in every export since the site's first"
+      }
+    },
+    {
       "id": "ERR-2026-017",
       "date_logged": "2026-12-23",
       "severity": "methodological",

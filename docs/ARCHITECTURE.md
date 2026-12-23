@@ -91,7 +91,7 @@ free text ──translate.py (temperature=0)──┐
                                           ├──> ValuesVector ──> composer.select_package(vector, catalog)
 archetypes.yaml (5, no LLM) ──────────────┘        │                    │
                                                    │                    ├─ tags × vector scoring
-                                          values_schema.PROTECTED_RULES ─┤─ protected vetoes
+                                          values_schema.PROTECTED_RULES ─┤─ commitments rule options out
                                                                         ├─ exclusive_groups / subsumes
                                                                         └─ greedy fill to target
                                                                              ↓

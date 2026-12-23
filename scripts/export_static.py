@@ -38,7 +38,8 @@ once a night, and written as JSON under ``site_data/``:
 - ``package-joint.json``: Build's interaction channels and the microsim's
   measured overlap shares, for the one-window calculator total (bet 4).
 - ``build-catalog.json``: the Build page's checkable rows, in catalog order,
-  each with the same ``cbo_published`` and ``status`` fields.
+  each with the same ``cbo_published`` and ``status`` fields. ``source_url`` is
+  the page that prints the list price, where the row records one.
 - ``validation/scorecard.json``: the API's ``/validation/scorecard`` answer.
 - ``validation/cbo2027_blind.json``: the CBO 2027 blind test, read from its
   archived result; never recomputed and never pooled.
@@ -55,6 +56,8 @@ once a night, and written as JSON under ``site_data/``:
   summary, CRS subjects, and the CBO estimate (including its annual path).
 - ``values.json``: Build's five starting philosophies and the package the
   deterministic composer picks for each, with the "why" line for every pick.
+  ``off_limits`` lists what the position rules out, and ``off_the_table`` names
+  the largest option that kept out.
 - ``classroom/index.json``, ``classroom/<id>.json`` and ``classroom/rubrics.json``:
   the Classroom assignments as a student sees them (without instructor notes or
   the numbers an answer is checked against; the engine's ``/classroom/check``

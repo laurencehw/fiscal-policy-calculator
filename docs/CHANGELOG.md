@@ -3,6 +3,27 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-23 — Build's starting packages do what their cards say
+
+Record: [`planning/lanes/REVIEW_starting_packages.md`](../planning/lanes/REVIEW_starting_packages.md). Erratum `ERR-2026-018`. No calculator score, comparison or accuracy figure moved.
+
+- **The error.** The Small government card said "no new taxes", and its package has held tax increases in every version since the site's first on October 29. The latest had two, ending the Social Security tax cap and limiting the employer health exclusion, which made up 44% of it. Growth-first promised a broader tax base and had no policy that broadens one. Generational steward named the generations model and phased reforms and used neither.
+- **Starting packages on Build:** deficit hawk −$7,744.7B → **−$9,047.2B** (78% of its target), small government −$6,177.7B → **−$5,963.9B** (51%), growth first −$3,313.1B → **−$5,439.0B** (69%), egalitarian −$6,467.3B → **−$5,734.6B** (97%), generational steward −$8,063.6B → **−$9,111.8B** (78%).
+- **Small government** now holds only spending cuts, defense included.
+- **Commitments.** A position can rule options out, and three commitments are new: no tax increases (Small government), no higher tax rates on earnings and profits (Growth-first), and no Social Security cuts that fall only on future retirees (Generational steward). Egalitarian now also rules out cuts to Social Security benefits. "Middle-class taxes" covers payroll taxes on wages below the cap, which it did not. Growth-first gives no view on the size of government on its card, so its setting is now neutral.
+- **Spending cuts from CBO's December 2026 volume.** Build had taken all ten from the December 2024 one. Nine now carry the new figures, and seven options join them, so Build goes from 60 rows to 67.
+- **List prices on Build:** defense −$959B → **−$1,751B**, Medicare Part B premiums −$510B → **−$575B**, Medicare Advantage −$489B → **−$524B**, VA disability −$384B → **−$511B**, education and transportation grants −$339B → **−$353B**, chained CPI −$278B → **−$301.2B**, Social Security retirement age −$94.7B → **−$127.1B**, international affairs −$187B → **−$106B**, national service −$10.3B → **−$10.4B**.
+- **New on Build:** Medicaid caps per enrollee **−$728.6B**, a uniform Social Security benefit for new beneficiaries **−$664B**, Medicaid without the 50% floor **−$650.5B**, Social Security benefits for high earners **−$212B**, hospital outpatient payments **−$183B**, graduate medical education **−$140B** and 340B hospital drugs **−$101B**. The two Medicaid options cannot be picked together, and neither can the two Social Security benefit options.
+- **Which list prices a package may use:** only a figure that a document gives for the policy. Ending the ACA premium credits (−$1,100B) and the charitable limit (−$200B) drop out. Both can still be ticked by hand.
+- **When a package is finished:** once 95% of the gap is closed, the rule no longer adds a policy that none of the settings favors.
+- **Reasons.** Each pick says how much of the gap it closes and which setting put it there. A policy that adds to the deficit says how much it adds, where the old sentence had a tax cut that "raises 14% of the gap". The line under the cards names what the position rules out.
+- **Totals.** A starting package opens on the list prices it was chosen on. The page had led with the calculator's total as soon as it scored one of the policies, which for Growth-first is two of twelve. When the two totals point opposite ways because the calculator leaves policies out, the note now says so.
+- **Overlaps.** The note on policies that act on the same program names them together, program by program. As a list of pairs it stopped after three, and the new Small government package has ten.
+- **Links:** a row without a page on this site links the page that prints its figure.
+- **Classroom:** the exercise on values quotes the new packages, and its second question asks what a commitment costs.
+- **Site data:** in `site_data/values.json`, `off_limits` and `off_the_table` replace `protected` and `summary`. Rows in `site_data/build-catalog.json` gain `source_url`.
+- **Names:** spending options no longer carry a dollar figure in their name, and "Reduce Selected Nondefense Discretionary Spending" is now "Cut Education and Transportation Grants to States by a Third". Old links still work.
+
 ## 2026-12-23 — Four typed-in scores are replaced
 
 Record: [`planning/lanes/REVIEW_typed_in_pages.md`](../planning/lanes/REVIEW_typed_in_pages.md). Errata `ERR-2026-016` and `ERR-2026-017`.
