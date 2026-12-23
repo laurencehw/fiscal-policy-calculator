@@ -252,11 +252,11 @@
   },
   {
     "build_id": "eitc-childless-expansion",
-    "label": "💼 EITC Childless Expansion (Treasury: $163B)",
-    "score": 162.6,
+    "label": "💼 Expand the Childless EITC ($143B)",
+    "score": 143.2,
     "area": "Tax credits",
-    "source": "Treasury (FY2025 Green Book)",
-    "source_date": "2024-03",
+    "source": "Tax Foundation",
+    "source_date": "2026-12",
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {
@@ -271,10 +271,10 @@
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
-      "note": "Proposal to make the temporary 2021 ARP expansion permanent; not enacted.",
+      "note": "The American Rescue Plan Act expanded the credit this way for 2021 only. The score is measured against today's credit. A bill in Congress, the Tax Cut for Workers Act (S. 1372 and H.R. 2764, April 2025), would bring back the 2021 dollar amounts without the price increases since then.",
       "pre_2025_law": false,
       "scored_against": null,
-      "as_of": "2026-11-17",
+      "as_of": "2026-12-23",
       "current_law": null
     }
   },
@@ -526,11 +526,11 @@
   },
   {
     "build_id": "niit-expand",
-    "label": "💰 Expand NIIT (JCT: -$250B)",
-    "score": -250.0,
+    "label": "💰 Expand NIIT (-$342B)",
+    "score": -342.2,
     "area": "Payroll / Social Security",
-    "source": "JCT",
-    "source_date": "2024",
+    "source": "CBO",
+    "source_date": "2026-12",
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {
@@ -545,10 +545,10 @@
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
-      "note": "FY2025 Treasury Green Book proposal (Biden administration); not enacted.",
+      "note": "President Biden's budget for fiscal 2025 proposed a similar change for people with income above $400,000, and the House passed one in November 2021 as part of the Build Back Better bill (H.R. 5376).",
       "pre_2025_law": false,
       "scored_against": null,
-      "as_of": "2026-11-17",
+      "as_of": "2026-12-23",
       "current_law": null
     }
   },
@@ -702,11 +702,11 @@
   },
   {
     "build_id": "cap-employer-health-exclusion",
-    "label": "📋 Cap Employer Health Exclusion (-$450B)",
-    "score": -450.0,
+    "label": "📋 Limit the Employer Health Exclusion (-$826B)",
+    "score": -825.7,
     "area": "Tax expenditures",
-    "source": "CBO Budget Options (2008), nearest match",
-    "source_date": "2008-12",
+    "source": "CBO",
+    "source_date": "2026-12",
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {
@@ -718,7 +718,15 @@
     },
     "illustrative": false,
     "cbo_published": true,
-    "status": null
+    "status": {
+      "status": "proposed",
+      "label": "Proposed — not enacted",
+      "note": "CBO analyzes this limit in its December 2026 volume of options for reducing the deficit. The Affordable Care Act included a 40% tax on high-cost employer plans, which Congress repealed in December 2019 before it took effect.",
+      "pre_2025_law": false,
+      "scored_against": null,
+      "as_of": "2026-12-23",
+      "current_law": null
+    }
   },
   {
     "build_id": "mortgage-deduction-eliminate",
@@ -882,11 +890,11 @@
   },
   {
     "build_id": "step-up-basis-eliminate",
-    "label": "📋 Eliminate Step-Up Basis (-$500B)",
-    "score": -500.0,
+    "label": "📋 Tax Gains at Death (-$758B)",
+    "score": -757.5,
     "area": "Tax expenditures",
-    "source": "Treasury",
-    "source_date": "2024",
+    "source": "CBO",
+    "source_date": "2026-12",
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {
@@ -901,10 +909,10 @@
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
-      "note": "FY2025 Treasury Green Book proposal (Biden administration); not enacted.",
+      "note": "President Biden's budget for fiscal 2025 proposed taxing gains at death with an exemption of $5 million a person. This score has no exemption, as in CBO's option of December 2026.",
       "pre_2025_law": false,
       "scored_against": null,
-      "as_of": "2026-11-17",
+      "as_of": "2026-12-23",
       "current_law": null
     }
   },
@@ -1385,11 +1393,11 @@
   },
   {
     "build_id": "carbon-tax-50",
-    "label": "🌱 Carbon Tax \\$50/ton (-$1.7T)",
-    "score": -1700.0,
+    "label": "🌱 Carbon Tax \\$50/ton (-$1.88T)",
+    "score": -1877.0,
     "area": "Climate / energy",
-    "source": "CBO-style estimate",
-    "source_date": "2024",
+    "source": "Tax Foundation",
+    "source_date": "2019-11",
     "exclusive_groups": [
       "carbon-tax"
     ],
@@ -1402,14 +1410,14 @@
       "generational": "future"
     },
     "illustrative": false,
-    "cbo_published": false,
+    "cbo_published": true,
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
-      "note": "Analytic option scored by CBO; never enacted.",
+      "note": "A design that Tax Foundation analyzed in November 2019.",
       "pre_2025_law": false,
       "scored_against": null,
-      "as_of": "2026-11-17",
+      "as_of": "2026-12-23",
       "current_law": null
     }
   },

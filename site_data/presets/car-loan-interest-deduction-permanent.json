@@ -131,6 +131,7 @@
       "own_row_caption": "Unfitted reconstruction, 80.8% from $66B (CBO/JCT (pub. 61466, cost of extension)) — no constant is fitted to this figure.",
       "own_row_model_billions": 12.645147632143468,
       "own_row_window": "FY2025-2034",
+      "own_row_scored_window": "FY2025-2034",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The base is what filers claimed for 2025, as the Treasury Department counted returns through the April 2026 deadline. Treasury prints those counts as minimums, so late-filed returns are missing.",
@@ -278,6 +279,7 @@
       "own_row_caption": "Unfitted reconstruction, 80.8% from $66B (CBO/JCT (pub. 61466, cost of extension)) — no constant is fitted to this figure.",
       "own_row_model_billions": 12.645147632143468,
       "own_row_window": "FY2025-2034",
+      "own_row_scored_window": "FY2025-2034",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The base is what filers claimed for 2025, as the Treasury Department counted returns through the April 2026 deadline. Treasury prints those counts as minimums, so late-filed returns are missing.",

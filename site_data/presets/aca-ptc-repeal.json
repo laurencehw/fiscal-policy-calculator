@@ -131,6 +131,7 @@
       "own_row_caption": "Unfitted reconstruction, 23.6% from -$1.10T (CBO estimate) — no constant is fitted to this figure.",
       "own_row_model_billions": -840.840383862123,
       "own_row_window": "FY2025-2034",
+      "own_row_scored_window": "FY2026-2035",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The published target is a secondhand figure without a publication behind it, and most of the gap reflects the baseline year and window rather than the model.",
@@ -277,6 +278,7 @@
       "own_row_caption": "Unfitted reconstruction, 23.6% from -$1.10T (CBO estimate) — no constant is fitted to this figure.",
       "own_row_model_billions": -840.840383862123,
       "own_row_window": "FY2025-2034",
+      "own_row_scored_window": "FY2026-2035",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The published target is a secondhand figure without a publication behind it, and most of the gap reflects the baseline year and window rather than the model.",

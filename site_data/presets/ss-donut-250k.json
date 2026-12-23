@@ -131,6 +131,7 @@
       "own_row_caption": "Unfitted reconstruction, 17.1% from -$1.43T (CBO) — no constant is fitted to this figure.",
       "own_row_model_billions": -1670.4755878924625,
       "own_row_window": "FY2025-2034",
+      "own_row_scored_window": "FY2025-2034",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "Covered earnings come from Social Security Administration wage tables by earnings band, not from worker-level earnings records.",
@@ -278,6 +279,7 @@
       "own_row_caption": "Unfitted reconstruction, 17.1% from -$1.43T (CBO) — no constant is fitted to this figure.",
       "own_row_model_billions": -1670.4755878924625,
       "own_row_window": "FY2025-2034",
+      "own_row_scored_window": "FY2025-2034",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "Covered earnings come from Social Security Administration wage tables by earnings band, not from worker-level earnings records.",

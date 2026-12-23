@@ -131,6 +131,7 @@
       "own_row_caption": "Unfitted reconstruction, 82.3% from -$340B (U.S. Treasury) — no constant is fitted to this figure.",
       "own_row_model_billions": -60.34977175887216,
       "own_row_window": "10 years from FY2022",
+      "own_row_scored_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The calculator's returns to extra enforcement spending fall faster than those behind the reference figure, and that figure was scored before the Inflation Reduction Act's funding. The two are not estimates of the same reform."
@@ -276,6 +277,7 @@
       "own_row_caption": "Unfitted reconstruction, 82.3% from -$340B (U.S. Treasury) — no constant is fitted to this figure.",
       "own_row_model_billions": -60.34977175887216,
       "own_row_window": "10 years from FY2022",
+      "own_row_scored_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The calculator's returns to extra enforcement spending fall faster than those behind the reference figure, and that figure was scored before the Inflation Reduction Act's funding. The two are not estimates of the same reform."

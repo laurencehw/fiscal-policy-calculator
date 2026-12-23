@@ -131,6 +131,7 @@
       "own_row_caption": "Unfitted reconstruction, 16.5% from -$149B (CBO/JCT (pub. 60557)) — no constant is fitted to this figure.",
       "own_row_model_billions": -124.2818595978261,
       "own_row_window": "FY2025-2034",
+      "own_row_scored_window": "FY2025-2034",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "Dollars are the Social Security actuaries' 2026 rates times the Trustees' taxable payroll, with scheduled benefits paid in full.",
@@ -277,6 +278,7 @@
       "own_row_caption": "Unfitted reconstruction, 16.5% from -$149B (CBO/JCT (pub. 60557)) — no constant is fitted to this figure.",
       "own_row_model_billions": -124.2818595978261,
       "own_row_window": "FY2025-2034",
+      "own_row_scored_window": "FY2025-2034",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "Dollars are the Social Security actuaries' 2026 rates times the Trustees' taxable payroll, with scheduled benefits paid in full.",

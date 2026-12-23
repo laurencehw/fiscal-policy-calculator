@@ -131,6 +131,7 @@
       "own_row_caption": "Calibrated to reproduce $167B (CBO) — agreement is by construction, not an independent test.",
       "own_row_model_billions": 166.99999999999997,
       "own_row_window": "FY2025-2034",
+      "own_row_scored_window": "FY2025-2034",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The estate base is a size distribution fitted to IRS estate-tax returns. Beyond a single response, the calculator leaves out changes in giving, lifetime gifts and estate planning.",
@@ -277,6 +278,7 @@
       "own_row_caption": "Calibrated to reproduce $167B (CBO) — agreement is by construction, not an independent test.",
       "own_row_model_billions": 166.99999999999997,
       "own_row_window": "FY2025-2034",
+      "own_row_scored_window": "FY2025-2034",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The estate base is a size distribution fitted to IRS estate-tax returns. Beyond a single response, the calculator leaves out changes in giving, lifetime gifts and estate planning.",

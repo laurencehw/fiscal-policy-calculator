@@ -131,6 +131,7 @@
       "own_row_caption": "Unfitted reconstruction, 5.0% from $553B (Tax Foundation (4 December 2026)) — no constant is fitted to this figure.",
       "own_row_model_billions": 580.8342637076063,
       "own_row_window": "2027-2036",
+      "own_row_scored_window": "FY2027-2036",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "I work the credit out for each family in the Census Bureau's survey, on 2023 incomes grown with CBO's projection of wages. The survey file has wages but no self-employment, farm, rental or pension income, so some families look poorer than they are. Adding that income back would lower the cost by about 8%.",
@@ -278,6 +279,7 @@
       "own_row_caption": "Unfitted reconstruction, 5.0% from $553B (Tax Foundation (4 December 2026)) — no constant is fitted to this figure.",
       "own_row_model_billions": 580.8342637076063,
       "own_row_window": "2027-2036",
+      "own_row_scored_window": "FY2027-2036",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "I work the credit out for each family in the Census Bureau's survey, on 2023 incomes grown with CBO's projection of wages. The survey file has wages but no self-employment, farm, rental or pension income, so some families look poorer than they are. Adding that income back would lower the cost by about 8%.",

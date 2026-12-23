@@ -131,6 +131,7 @@
       "own_row_caption": "Unfitted reconstruction, 33.6% from -$167B (Tax Foundation) — no constant is fitted to this figure.",
       "own_row_model_billions": -222.57940926635104,
       "own_row_window": "CY2027-2036",
+      "own_row_scored_window": "FY2027-2036",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The score starts from what the Joint Committee on Taxation says the deduction costs each year. Treasury's figure for 2026 to 2030 is 28% higher.",
@@ -278,6 +279,7 @@
       "own_row_caption": "Unfitted reconstruction, 33.6% from -$167B (Tax Foundation) — no constant is fitted to this figure.",
       "own_row_model_billions": -222.57940926635104,
       "own_row_window": "CY2027-2036",
+      "own_row_scored_window": "FY2027-2036",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The score starts from what the Joint Committee on Taxation says the deduction costs each year. Treasury's figure for 2026 to 2030 is 28% higher.",

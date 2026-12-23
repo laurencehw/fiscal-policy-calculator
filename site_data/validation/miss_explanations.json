@@ -330,6 +330,38 @@
         "economics"
       ]
     },
+    "corporate_15_current_law": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-23",
+      "causes": [
+        {
+          "code": "base_definition_gap",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
+          "summary": "This calculator has no model of individual companies. It works out what a point of corporate rate is worth from CBO's forecast and two 2024 estimates of a 28% rate. Tax Foundation's estimate of a 15% rate has since risen from $673.1B over 2025-2034 to $1,104.6B over 2027-2036.",
+          "share_note": "Tax Foundation's guide does not say why its estimate rose. CBO's forecast of corporate taxes fell by 6.3% over 2027-2034, the years both estimates cover."
+        }
+      ],
+      "gap_kinds": [
+        "calculator_limit"
+      ]
+    },
+    "corporate_28_current_law": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-23",
+      "causes": [
+        {
+          "code": "base_definition_gap",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
+          "summary": "This calculator has no model of individual companies. It works out what a point of corporate rate raises from CBO's forecast and two 2024 estimates of a 28% rate. One was Tax Foundation's, at $935.8B over 2025-2034. Its new estimate is $1,410.0B over 2027-2036.",
+          "share_note": "Tax Foundation's guide does not say why its estimate rose. CBO's forecast of corporate taxes fell by 6.3% over 2027-2034, the years both estimates cover."
+        }
+      ],
+      "gap_kinds": [
+        "calculator_limit"
+      ]
+    },
     "double_enforcement": {
       "tier": "reconstruction",
       "approved_at": "2026-12-07",

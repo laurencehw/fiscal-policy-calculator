@@ -131,6 +131,7 @@
       "own_row_caption": "Calibrated to reproduce $600B (CBO 2024) — agreement is by construction, not an independent test.",
       "own_row_model_billions": 600.0,
       "own_row_window": "FY2025-2034",
+      "own_row_scored_window": "FY2026-2035",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The model computes eligibility on tax units built from the Census CPS survey. That survey carries no self-employment earnings and groups some young adults with their parents, so the eligible population is approximate.",
@@ -277,6 +278,7 @@
       "own_row_caption": "Calibrated to reproduce $600B (CBO 2024) — agreement is by construction, not an independent test.",
       "own_row_model_billions": 600.0,
       "own_row_window": "FY2025-2034",
+      "own_row_scored_window": "FY2026-2035",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The model computes eligibility on tax units built from the Census CPS survey. That survey carries no self-employment earnings and groups some young adults with their parents, so the eligible population is approximate.",

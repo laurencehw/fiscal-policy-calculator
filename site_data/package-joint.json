@@ -232,7 +232,6 @@
   },
   "measurable": [
     "charitable-deduction-cap",
-    "eitc-childless-expansion",
     "salt-cap-repeal",
     "top-rate-39-6"
   ],
@@ -302,6 +301,14 @@
       "method": "calculator"
     },
     {
+      "a": "ctc-expansion-2021",
+      "b": "eitc-childless-expansion",
+      "kind": "no_overlap",
+      "share": null,
+      "reference": null,
+      "method": null
+    },
+    {
       "a": "eitc-childless-expansion",
       "b": "salt-cap-repeal",
       "kind": "no_overlap",
@@ -312,7 +319,7 @@
     {
       "a": "eitc-childless-expansion",
       "b": "top-rate-39-6",
-      "kind": "structurally_additive",
+      "kind": "no_overlap",
       "share": null,
       "reference": null,
       "method": null

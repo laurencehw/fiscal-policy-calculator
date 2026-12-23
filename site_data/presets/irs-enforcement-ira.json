@@ -131,6 +131,7 @@
       "own_row_caption": "Unfitted reconstruction, 4.7% from -$180B (Congressional Budget Office) — no constant is fitted to this figure.",
       "own_row_model_billions": -188.9347004649414,
       "own_row_window": "FY2022-2031",
+      "own_row_scored_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "Revenue is one return-per-dollar figure, the same in all ten years. CBO's estimate separates enforcement from taxpayer services and systems, only part of which raises revenue, and the calculator assumes more enforcement funding than CBO scored."
@@ -276,6 +277,7 @@
       "own_row_caption": "Unfitted reconstruction, 4.7% from -$180B (Congressional Budget Office) — no constant is fitted to this figure.",
       "own_row_model_billions": -188.9347004649414,
       "own_row_window": "FY2022-2031",
+      "own_row_scored_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "Revenue is one return-per-dollar figure, the same in all ten years. CBO's estimate separates enforcement from taxpayer services and systems, only part of which raises revenue, and the calculator assumes more enforcement funding than CBO scored."

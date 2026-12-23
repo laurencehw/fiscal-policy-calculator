@@ -128,9 +128,10 @@
       "own_row_tier_label": "Calibrated reference",
       "own_row_abs_pct_error": 0.2044989775051125,
       "own_row_official_billions": 3423.0,
-      "own_row_caption": "Repeats published amounts for the 2017 tax law, so matching $3.42T (Congressional Budget Office) is not a test of the calculator.",
+      "own_row_caption": "Repeats published amounts, so matching $3.42T (Congressional Budget Office) is not a test of the calculator.",
       "own_row_model_billions": 3416.0,
       "own_row_window": "FY2025-2034",
+      "own_row_scored_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "This preset answers a question about pre-2025 law. Against current law (CBO's February 2026 baseline, which includes P.L. 119-21) its effect is zero.",
@@ -275,9 +276,10 @@
       "own_row_tier_label": "Calibrated reference",
       "own_row_abs_pct_error": 0.2044989775051125,
       "own_row_official_billions": 3423.0,
-      "own_row_caption": "Repeats published amounts for the 2017 tax law, so matching $3.42T (Congressional Budget Office) is not a test of the calculator.",
+      "own_row_caption": "Repeats published amounts, so matching $3.42T (Congressional Budget Office) is not a test of the calculator.",
       "own_row_model_billions": 3416.0,
       "own_row_window": "FY2025-2034",
+      "own_row_scored_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "This preset answers a question about pre-2025 law. Against current law (CBO's February 2026 baseline, which includes P.L. 119-21) its effect is zero.",

@@ -131,6 +131,7 @@
       "own_row_caption": "Unfitted reconstruction, 66.8% from $1.36T (CRS R48286 Table 1 (transcribing CBO 60114/…) — no constant is fitted to this figure.",
       "own_row_model_billions": 450.88142185442916,
       "own_row_window": "FY2025-2034",
+      "own_row_scored_window": "FY2026-2035",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The calculator misses the published score by about two thirds. CBO scored the AMT inside a full TCJA extension, where lower regular rates push more filers into the AMT than a standalone extension would."
@@ -276,6 +277,7 @@
       "own_row_caption": "Unfitted reconstruction, 66.8% from $1.36T (CRS R48286 Table 1 (transcribing CBO 60114/…) — no constant is fitted to this figure.",
       "own_row_model_billions": 450.88142185442916,
       "own_row_window": "FY2025-2034",
+      "own_row_scored_window": "FY2026-2035",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The calculator misses the published score by about two thirds. CBO scored the AMT inside a full TCJA extension, where lower regular rates push more filers into the AMT than a standalone extension would."

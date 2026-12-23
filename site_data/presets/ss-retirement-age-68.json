@@ -131,6 +131,7 @@
       "own_row_caption": "",
       "own_row_model_billions": null,
       "own_row_window": null,
+      "own_row_scored_window": null,
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "Dollars are the Social Security actuaries' 2026 rates times the Trustees' taxable payroll, with scheduled benefits paid in full.",
@@ -277,6 +278,7 @@
       "own_row_caption": "",
       "own_row_model_billions": null,
       "own_row_window": null,
+      "own_row_scored_window": null,
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "Dollars are the Social Security actuaries' 2026 rates times the Trustees' taxable payroll, with scheduled benefits paid in full.",

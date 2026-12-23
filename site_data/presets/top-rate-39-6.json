@@ -131,6 +131,7 @@
       "own_row_caption": "Pre-registered prediction, 38.8% from -$246B (U.S. Treasury) — pre-registered before it was scored.",
       "own_row_model_billions": -150.55023343355225,
       "own_row_window": "FY2025-2034",
+      "own_row_scored_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "Treasury scored this proposal in March 2024, when the top rate was already due to return to 39.6% in 2026. The July 2025 law made 37% permanent, so the same change now raises revenue in every year. The box above shows the calculator on Treasury's terms as well as on today's law.",
@@ -279,6 +280,7 @@
       "own_row_caption": "Pre-registered prediction, 38.8% from -$246B (U.S. Treasury) — pre-registered before it was scored.",
       "own_row_model_billions": -150.55023343355225,
       "own_row_window": "FY2025-2034",
+      "own_row_scored_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "Treasury scored this proposal in March 2024, when the top rate was already due to return to 39.6% in 2026. The July 2025 law made 37% permanent, so the same change now raises revenue in every year. The box above shows the calculator on Treasury's terms as well as on today's law.",

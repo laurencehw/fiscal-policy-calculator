@@ -131,6 +131,7 @@
       "own_row_caption": "Unfitted reconstruction, 39.0% from $11B (Congressional Budget Office) — no constant is fitted to this figure.",
       "own_row_model_billions": 6.958884615384616,
       "own_row_window": "FY2022-2031",
+      "own_row_scored_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The drug-pricing module is an unfitted reconstruction. It misses the published scores it can be checked against by wide margins, so read its figures as illustrative.",
@@ -277,6 +278,7 @@
       "own_row_caption": "Unfitted reconstruction, 39.0% from $11B (Congressional Budget Office) — no constant is fitted to this figure.",
       "own_row_model_billions": 6.958884615384616,
       "own_row_window": "FY2022-2031",
+      "own_row_scored_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The drug-pricing module is an unfitted reconstruction. It misses the published scores it can be checked against by wide margins, so read its figures as illustrative.",

@@ -130,7 +130,8 @@
       "own_row_official_billions": -650.0,
       "own_row_caption": "Unfitted reconstruction, 48.7% from -$650B (Tax Foundation) — no constant is fitted to this figure.",
       "own_row_model_billions": -333.67861437103466,
-      "own_row_window": null,
+      "own_row_window": "FY2026-2035",
+      "own_row_scored_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The figure is a conventional score, measured against the tariffs in place in 2024. It starts from 2024's imports in every year, so growth in imports is left out. It nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes. It leaves out the effect on GDP, which the scenario with economic feedback shows. It also leaves out foreign retaliation.",
@@ -277,7 +278,8 @@
       "own_row_official_billions": -650.0,
       "own_row_caption": "Unfitted reconstruction, 48.7% from -$650B (Tax Foundation) — no constant is fitted to this figure.",
       "own_row_model_billions": -333.67861437103466,
-      "own_row_window": null,
+      "own_row_window": "FY2026-2035",
+      "own_row_scored_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The figure is a conventional score, measured against the tariffs in place in 2024. It starts from 2024's imports in every year, so growth in imports is left out. It nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes. It leaves out the effect on GDP, which the scenario with economic feedback shows. It also leaves out foreign retaliation.",

@@ -130,7 +130,8 @@
       "own_row_official_billions": -851.0,
       "own_row_caption": "Unfitted reconstruction, 8.0% from -$851B (CBO) — no constant is fitted to this figure.",
       "own_row_model_billions": -782.9999999999999,
-      "own_row_window": null,
+      "own_row_window": "2025-2034",
+      "own_row_scored_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "CBO's figure is a projection of how many firms and households will claim uncapped credits, and such projections have roughly doubled since 2022, so the target itself is uncertain."
@@ -275,7 +276,8 @@
       "own_row_official_billions": -851.0,
       "own_row_caption": "Unfitted reconstruction, 8.0% from -$851B (CBO) — no constant is fitted to this figure.",
       "own_row_model_billions": -782.9999999999999,
-      "own_row_window": null,
+      "own_row_window": "2025-2034",
+      "own_row_scored_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "CBO's figure is a projection of how many firms and households will claim uncapped credits, and such projections have roughly doubled since 2022, so the target itself is uncertain."
