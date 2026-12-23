@@ -47,13 +47,16 @@ def test_green_book_proposals_marked_proposed():
         assert status is not None and status.status == "proposed", name
 
 
-def test_the_open_household_proposals_say_which_law_they_are_scored_on():
-    """Each was scored on the law before July 2025 until lane REVIEW-todays-law."""
+def test_the_proposals_moved_onto_todays_law_say_so():
+    """Each was scored on the law before July 2025 until lanes REVIEW-todays-law
+    and REVIEW-foreign-income."""
     for name in (
         "👶 Restore the 2021 Child Tax Credit ($553B)",
         "🏠 Lower the Estate Exemption to $3.5M (-$430B)",
         "🏠 Eliminate Estate Tax ($407B)",
         "⚖️ Repeal Individual AMT ($271B)",
+        "🌍 Tax Foreign Profits at the Full Rate (-$468B)",
+        "🌍 End the FDII Export Deduction (-$167B)",
     ):
         status = get_policy_status(name)
         assert status is not None and status.status == "proposed", name

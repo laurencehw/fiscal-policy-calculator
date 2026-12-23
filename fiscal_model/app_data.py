@@ -536,25 +536,37 @@ CBO_SCORE_MAP = {
     # fiscal_model/validation/preregistered.py (medicare_surcharge_2pp.v1,
     # retired) for the restatement on Treasury's own rate.
     # International Tax
-    "🌍 Biden GILTI Reform (-$374B)": {
-        # Wave 4 target revision (biden_gilti_reform.v2): Treasury FY2025 Green
-        # Book, "Revise the global minimum tax regime, limit inversions, and
-        # make related reforms", $373,919M over FY2025-2034 (report p. 239).
-        "official_score": -373.9,
-        "source": "Treasury (FY2025 Green Book)",
-        "source_date": "2024-03",
-        "notes": "Country-by-country GILTI at 21%, eliminate QBAI exemption",
+    "🌍 Tax Foreign Profits at the Full Rate (-$468B)": {
+        # Lane REVIEW-foreign-income (2026-12-23). The list price was Treasury's
+        # $373.9B of March 2024 for the Biden GILTI proposal, on the law before
+        # P.L. 119-21. The page now shows CBO's own option, on the law since. The
+        # older comparison keeps its scorecard row, biden_gilti_reform.
+        "official_score": -467.6,
+        "source": "CBO, Options 2027-2036, Option 52",
+        "source_date": "2026-12",
+        "source_url": "https://www.cbo.gov/budget-options/62999",
+        "notes": (
+            "Tax the profits of American companies' foreign subsidiaries at 21% and "
+            "credit all foreign tax on them, FY2027-2036. Estimated by the Joint "
+            "Committee on Taxation"
+        ),
     },
-    "🌍 Repeal FDII (-$158B)": {
-        # Wave 4 target revision (fdii_repeal.v2): Treasury FY2025 Green Book,
-        # "Repeal the deduction for foreign-derived intangible income",
-        # $157,993M gross over FY2025-2034 (report p. 239). Treasury's own
-        # subtotal nets this against a paired R&D proposal to $0; the module
-        # scores repeal without that offset, which is the gross row.
-        "official_score": -158.0,
-        "source": "Treasury (FY2025 Green Book)",
-        "source_date": "2024-03",
-        "notes": "Repeal Foreign-Derived Intangible Income deduction",
+    "🌍 End the FDII Export Deduction (-$167B)": {
+        # Lane REVIEW-foreign-income (2026-12-23). The list price was Treasury's
+        # $158.0B of March 2024, on the law under which the deduction was due to
+        # shrink in 2026. P.L. 119-21 set it at 33.34% instead. The older
+        # comparison keeps its scorecard row, fdii_repeal.
+        "official_score": -166.6,
+        "source": "Tax Foundation",
+        "source_date": "2026-07",
+        "source_url": (
+            "https://taxfoundation.org/tax-reform-guide/option/"
+            "eliminate-the-foreign-derived-deduction-eligible-income/"
+        ),
+        "notes": (
+            "End the 33.34% deduction for income earned at home from foreign "
+            "customers, calendar years 2027-2036 (Options 3.0, Option 64)"
+        ),
     },
     "🌍 Pillar Two Adoption (-$80B)": {
         "official_score": -80.0,
@@ -1256,21 +1268,25 @@ PRESET_POLICIES = {
         "ui_category": "Income Tax",
     },
     # International Tax Presets
-    "🌍 Biden GILTI Reform (-$374B)": {
+    "🌍 Tax Foreign Profits at the Full Rate (-$468B)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Country-by-country GILTI at 21% and no QBAI exemption. Published estimate: raises about \\$374B over ten years (Treasury, FY2025 Green Book).",
+        "description": (
+            "End the 40% deduction for the profits of American companies' foreign subsidiaries, and let companies credit all of the foreign tax on those profits, up from 90%. The profits would face the full 21% corporate rate before credits, up from 12.6%. The tax on them used to be called GILTI. Published estimate: raises about \\$468B over FY2027-2036 (CBO, Options for Reducing the Deficit: 2027 to 2036, Option 52)."
+        ),
         "is_tcja": False,
         "is_international": True,
-        "international_type": "biden_gilti",
+        "international_type": "foreign_profits_full_rate",
     },
-    "🌍 Repeal FDII (-$158B)": {
+    "🌍 End the FDII Export Deduction (-$167B)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Repeal the deduction for foreign-derived intangible income (FDII). Published estimate: raises about \\$158B over ten years (Treasury, FY2025 Green Book, before the R&D proposal Treasury pairs it with).",
+        "description": (
+            "End the 33.34% deduction for what American companies earn at home from foreign customers. That income would face the full 21% corporate rate, up from 14%. The deduction used to be called FDII. Published estimate: raises about \\$167B over 2027-2036 (Tax Foundation, Options for Reforming America's Tax Code 3.0, Option 64)."
+        ),
         "is_tcja": False,
         "is_international": True,
-        "international_type": "fdii_repeal",
+        "international_type": "export_deduction_repeal",
     },
     "🌍 Pillar Two Adoption (-$80B)": {
         "rate_change": 0.0,

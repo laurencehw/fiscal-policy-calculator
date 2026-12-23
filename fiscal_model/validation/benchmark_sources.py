@@ -406,7 +406,9 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "rate to 21%, jurisdiction-by-jurisdiction calculation. The row "
             "title also bundles 'limit inversions, and make related reforms', "
             "which the module does not implement and Treasury does not split, "
-            "so the residual is an upper bound on the module's own miss."
+            "so the residual is an upper bound on the module's own miss. No page "
+            "shows this row since 2026-12-23. The page scores today's law, "
+            "through `foreign_profits_full_rate`."
         ),
         alternatives=(
             "FY2022 Green Book, 'Revise the global minimum tax regime, "
@@ -440,7 +442,9 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "ledger (`fdii_repeal.v1` -> `.v2`). Not leakage: the module's "
             "repeal identity runs on FDII income inverted from Treasury OTA's "
             "*tax expenditure* for the deduction ($13.023B/yr), a different "
-            "published series from this repeal row."
+            "published series from this repeal row. No page shows this row since "
+            "2026-12-23. The page scores today's law, through "
+            "`export_deduction_repeal`."
         ),
         alternatives=(
             "FY2022 Green Book: gross $123,943M, net $0.",
@@ -1125,6 +1129,74 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
     # ------------------------------------------------------------------
     # International
     # ------------------------------------------------------------------
+    BenchmarkSource(
+        policy_id="foreign_profits_full_rate",
+        provenance=LINE_ITEM,
+        document=(
+            "CBO, Options for Reducing the Deficit: 2027 to 2036, "
+            "publication 62259, Option 52, 'Tax Different Types of Foreign "
+            "Income of U.S. Corporations More Uniformly'"
+        ),
+        publisher="Congressional Budget Office",
+        url="https://www.cbo.gov/budget-options/62999",
+        date="2026-12",
+        table="Option 52 table, change in the deficit, column 2027-2036",
+        row="Decrease (-) in the deficit",
+        page="option page 62999",
+        window="FY2027-2036",
+        published_10yr_billions=-467.6,
+        note=(
+            "Read 2026-12-23. JCT made the estimate. The option ends the "
+            "deduction for foreign subsidiaries' profits and the 90 percent "
+            "limit on crediting foreign tax from January 2027, and leaves the "
+            "high-tax exception and the corporate minimum tax alone. By year, "
+            "FY2027-2036: 22.6, 45.5, 46.3, 46.9, 47.7, 49.1, 50.6, 51.9, 53.0, "
+            "54.1. From FY2028 to FY2030 that is about 1.4 times what JCT says "
+            "the deduction costs (JCX-56-26, p. 23: 33.1, 33.6, 34.1), although "
+            "the option also gives credits back. The page does not say why. "
+            "`biden_gilti_reform` is the Biden budget's country-by-country "
+            "design on the law before July 2025."
+        ),
+        alternatives=(
+            "CBO, December 2024 volume, Option 65: -$340.0B over FY2025-2034, on "
+            "the law before P.L. 119-21.",
+            "Tax Foundation, Options 3.0, Option 67: a flat 15% on the same "
+            "profits, -$104.5B over 2027-2036.",
+        ),
+    ),
+    BenchmarkSource(
+        policy_id="export_deduction_repeal",
+        provenance=LINE_ITEM,
+        document=(
+            "Tax Foundation, 'Options for Reforming America's Tax Code 3.0: "
+            "A Policymaker's Guide to Tax Reform Trade-Offs' (July 2026), "
+            "Option 64, 'Eliminate the Foreign-Derived Deduction Eligible "
+            "Income Exclusion'"
+        ),
+        publisher="Tax Foundation",
+        url=(
+            "https://taxfoundation.org/tax-reform-guide/option/"
+            "eliminate-the-foreign-derived-deduction-eligible-income/"
+        ),
+        date="2026-07",
+        table="Option 64, 'Topline Estimates'",
+        row="Conventional Primary Deficit Change (10-Yr)",
+        page="printed p. 83",
+        window="CY2027-2036",
+        published_10yr_billions=-166.6,
+        note=(
+            "Read 2026-12-23. Measured on the law since P.L. 119-21, which set "
+            "the deduction at 33.34 percent from 2026. The guide's 'How to use' "
+            "page says its ten years are calendar years. `fdii_repeal` is the "
+            "same change on the law before July 2025."
+        ),
+        alternatives=(
+            "The same option's dynamic figures: -$166.6B primary, -$200.4B "
+            "total.",
+            "Penn Wharton Budget Model, as printed in Clausing (Brookings, June "
+            "2026), Table 3: $710B over 2030-2039.",
+        ),
+    ),
     BenchmarkSource(
         policy_id="pillar_two_adoption",
         provenance=LINE_ITEM_DIFFERS,

@@ -209,8 +209,24 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
     ),
     "📋 Eliminate Step-Up Basis (-$500B)": PolicyStatus("proposed", _GREEN_BOOK_NOTE),
     "💰 Expand NIIT (JCT: -$250B)": PolicyStatus("proposed", _GREEN_BOOK_NOTE),
-    "🌍 Biden GILTI Reform (-$374B)": PolicyStatus("proposed", _GREEN_BOOK_NOTE),
-    "🌍 Repeal FDII (-$158B)": PolicyStatus("proposed", _GREEN_BOOK_NOTE),
+    "🌍 Tax Foreign Profits at the Full Rate (-$468B)": PolicyStatus(
+        "proposed",
+        "Not enacted. The July 2025 law (P.L. 119-21) set this deduction at 40% from "
+        "2026, where the earlier law would have cut it from 50% to 37.5%, and raised "
+        "the share of foreign tax that can be credited from 80% to 90%. The score is "
+        "measured against that. The closest bill, the No Tax Breaks for Outsourcing "
+        "Act (H.R. 995 and S. 409, February 2025), would also end the deduction and "
+        "credit all foreign tax, but it works out the tax country by country.",
+        as_of=TODAYS_LAW_STATUS_AS_OF,
+    ),
+    "🌍 End the FDII Export Deduction (-$167B)": PolicyStatus(
+        "proposed",
+        "Not enacted. The July 2025 law (P.L. 119-21) set this deduction at 33.34% from "
+        "2026, where the earlier law would have cut it to 21.875%, and the score is "
+        "measured against that. The No Tax Breaks for Outsourcing Act (H.R. 995 and "
+        "S. 409, February 2025) would end it.",
+        as_of=TODAYS_LAW_STATUS_AS_OF,
+    ),
     "🌍 Biden International Package (-$632B)": PolicyStatus("proposed", _GREEN_BOOK_NOTE),
     "Top Rate to 39.6% (Biden FY2025)": PolicyStatus(
         "proposed",

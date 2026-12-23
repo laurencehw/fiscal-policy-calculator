@@ -32,6 +32,10 @@ from ..estate import (
     create_for_the_99_5_percent_act,
     create_tcja_estate_extension,
 )
+from ..foreign_income import (
+    create_export_deduction_repeal,
+    create_foreign_profits_full_rate,
+)
 from ..international import (
     create_biden_full_international,
     create_biden_gilti_reform,
@@ -1267,9 +1271,10 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
 #
 # Read this block with three things in mind:
 #
-# 1. **Targets are read from ``fiscal_model.app_data.CBO_SCORE_MAP``**, keyed by
-#    the ``preset`` field below. No target is restated here, so these registries
-#    cannot drift away from what the app shows a user.
+# 1. **A target a page shows is read from ``fiscal_model.app_data.CBO_SCORE_MAP``**,
+#    keyed by the ``preset`` field below, so these registries cannot drift away
+#    from what the app shows a user. The two rows no page shows any more carry
+#    their figure under ``expected_10yr`` instead.
 # 2. **These are reconstructions, not confirmations.** ``calibrated_to_target``
 #    records whether the module actually carries a constant fitted to reproduce
 #    its benchmark. Where it is ``False`` the module was built from literature
@@ -1284,9 +1289,69 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
 #    were wrong afterwards. Read it with ``provenance_for(scenario_id)``.
 
 INTERNATIONAL_VALIDATION_SCENARIOS_COMPARE = {
+    # The two proposals the app shows, on the law since July 2025
+    # (planning/lanes/REVIEW_foreign_income.md).
+    "foreign_profits_full_rate": {
+        "description": "Tax foreign profits at the full corporate rate",
+        "preset": "\U0001f30d Tax Foreign Profits at the Full Rate (-$468B)",
+        "policy_factory": functools.partial(
+            create_foreign_profits_full_rate, start_year=2027
+        ),
+        "window_first_year": 2027,
+        "official_source": "CBO, Options 2027-2036, Option 52 (estimated by JCT)",
+        "benchmark_date": "2026-12",
+        "benchmark_url": "https://www.cbo.gov/budget-options/62999",
+        "calibrated_to_target": False,
+        "notes": (
+            "The 40% deduction for foreign subsidiaries' profits ends in January "
+            "2027, and all foreign tax on them can be credited."
+        ),
+        "limitations": [
+            "JCT puts the option at $45.5B in FY2028 and the deduction it ends at "
+            "$33.1B, although the option also lets companies credit more foreign "
+            "tax. CBO's page does not say why. The calculator starts from the "
+            "cost of the deduction and takes the extra credits off.",
+            "The credits come from one worldwide total of profits and taxes in "
+            "2023, so every company shares every credit.",
+            "The corporate minimum tax, the BEAT and the exception for highly "
+            "taxed foreign income are left out.",
+        ],
+    },
+    "export_deduction_repeal": {
+        "description": "End the FDII export deduction",
+        "preset": "\U0001f30d End the FDII Export Deduction (-$167B)",
+        # Tax Foundation's ten years are calendar years, so the row counts ten
+        # full years of tax.
+        "policy_factory": functools.partial(
+            create_export_deduction_repeal, start_year=2027, first_year_share=1.0
+        ),
+        "window_first_year": 2027,
+        "official_source": "Tax Foundation, Options 3.0, Option 64",
+        "benchmark_date": "2026-07",
+        "benchmark_url": (
+            "https://taxfoundation.org/tax-reform-guide/option/"
+            "eliminate-the-foreign-derived-deduction-eligible-income/"
+        ),
+        "calibrated_to_target": False,
+        "notes": (
+            "The 33.34% deduction for income earned at home from foreign customers "
+            "ends in 2027."
+        ),
+        "limitations": [
+            "Published estimates are far apart: $166.6B over 2027-2036 from Tax "
+            "Foundation and $710B over 2030-2039 from the Penn Wharton Budget "
+            "Model. Treasury puts the deduction's cost 39% above the JCT figures "
+            "used here.",
+            "One average response is applied: 0.8% less profit reported for each "
+            "point of tax. Profit from patents and brands is easier to move than "
+            "other profit, so the response could be larger.",
+            "The corporate minimum tax and the BEAT are left out.",
+        ],
+    },
+    # The two comparisons those pages used to show, on the law before July 2025.
     "biden_gilti_reform": {
         "description": "Biden GILTI reform (country-by-country, 21%)",
-        "preset": "\U0001f30d Biden GILTI Reform (-$374B)",
+        "expected_10yr": -373.9,
         "policy_factory": create_biden_gilti_reform,
         "official_source": (
             "U.S. Treasury, General Explanations of the Administration's "
@@ -1327,7 +1392,7 @@ INTERNATIONAL_VALIDATION_SCENARIOS_COMPARE = {
     },
     "fdii_repeal": {
         "description": "Repeal the FDII deduction",
-        "preset": "\U0001f30d Repeal FDII (-$158B)",
+        "expected_10yr": -158.0,
         "policy_factory": create_fdii_repeal,
         "official_source": (
             "U.S. Treasury, General Explanations of the Administration's "

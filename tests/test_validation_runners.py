@@ -99,10 +99,20 @@ def test_runners_cover_the_expected_families():
     }
 
 
+#: Rows whose page moved to another design on today's law, so no page shows their
+#: figure and the scenario carries it. ``tests/test_target_revisions.py`` holds
+#: both figures to the revision ledger.
+ROWS_WITHOUT_A_PAGE = {"biden_gilti_reform", "fdii_repeal"}
+
+
 @pytest.mark.parametrize("category", SECTORAL_CATEGORIES)
 def test_every_scenario_points_at_a_preset_with_an_official_score(category):
-    """Targets are read from ``CBO_SCORE_MAP``, never restated in the registry."""
+    """A target a page shows is read from ``CBO_SCORE_MAP``, never restated."""
     for scenario_id, scenario in SECTORAL_SCENARIO_REGISTRIES[category].items():
+        if scenario_id in ROWS_WITHOUT_A_PAGE:
+            assert "preset" not in scenario, scenario_id
+            assert official_target_for(scenario) == scenario["expected_10yr"]
+            continue
         preset = scenario["preset"]
         assert preset in CBO_SCORE_MAP, f"{scenario_id} points at an unknown preset"
         assert "expected_10yr" not in scenario, (
@@ -112,6 +122,17 @@ def test_every_scenario_points_at_a_preset_with_an_official_score(category):
         assert official_target_for(scenario) == float(
             CBO_SCORE_MAP[preset]["official_score"]
         )
+
+
+def test_a_scenario_names_a_page_or_a_figure_and_not_both():
+    label = next(iter(CBO_SCORE_MAP))
+    assert official_target_for({"expected_10yr": -12.5}) == -12.5
+    assert official_target_for({"preset": label}) == CBO_SCORE_MAP[label][
+        "official_score"
+    ]
+    for wrong in ({}, {"preset": label, "expected_10yr": -12.5}):
+        with pytest.raises(KeyError, match="either a preset or an expected_10yr"):
+            official_target_for(wrong)
 
 
 #: Sectoral rows where the module and its stored target disagree about
@@ -243,7 +264,9 @@ def test_sectoral_scores_do_not_depend_on_the_scorer_start_year(sectoral_results
     The deductions are the exception and by design: they are current law
     through 2028, so a window that opens a year later holds one more year of
     the extension. The Social Security options read the actuaries' calendar
-    paths, so a later window holds a later stretch of the phase-in.
+    paths, so a later window holds a later stretch of the phase-in. The two
+    foreign-income rows name their own window, FY2027-2036, because they read
+    what the two deductions cost in each year.
     """
     from fiscal_model.scoring import FiscalPolicyScorer
 
@@ -253,6 +276,8 @@ def test_sectoral_scores_do_not_depend_on_the_scorer_start_year(sectoral_results
             continue
         registry = SECTORAL_SCENARIO_REGISTRIES[category]
         for result in results:
+            if "window_first_year" in registry[result.policy_id]:
+                continue
             policy = registry[result.policy_id]["policy_factory"]()
             rescored = alt.score_policy(policy, dynamic=False).total_10_year_cost
             assert rescored == pytest.approx(result.model_10yr, rel=1e-9), (
@@ -264,13 +289,14 @@ def test_sectoral_factories_open_on_the_validation_window():
     """Every sectoral factory must state the year its target is quoted for.
 
     ``validate_sectoral_policy`` pins ``policy.start_year`` to
-    ``_SCORER_START_YEAR`` because these factories are shared with the app and
-    none of them names a year of its own — so, unpinned, the scenario would
-    inherit whatever ``Policy.start_year`` defaults to, and the app is
-    entitled to move that (it opens its own window on
-    ``APP_DEFAULT_START_YEAR``). The pin is a no-op while this holds; when it
-    stops holding, the failure belongs here, where a human reads it, and not
-    in a scorecard row that quietly drops one of its ten active years.
+    ``_SCORER_START_YEAR``, or to the scenario's own ``window_first_year``,
+    because these factories are shared with the app and few of them name a
+    year of their own — so, unpinned, the scenario would inherit whatever
+    ``Policy.start_year`` defaults to, and the app is entitled to move that
+    (it opens its own window on ``APP_DEFAULT_START_YEAR``). The pin is a
+    no-op while this holds; when it stops holding, the failure belongs here,
+    where a human reads it, and not in a scorecard row that quietly drops one
+    of its ten active years.
     """
     from fiscal_model.validation.specialized_sectoral import _SCORER_START_YEAR
 
@@ -278,12 +304,13 @@ def test_sectoral_factories_open_on_the_validation_window():
     for category, registry in SECTORAL_SCENARIO_REGISTRIES.items():
         for scenario_id, scenario in registry.items():
             stated = int(getattr(scenario["policy_factory"](), "start_year", -1))
-            if stated != _SCORER_START_YEAR:
+            expected = scenario.get("window_first_year", _SCORER_START_YEAR)
+            if stated != expected:
                 off_window.append(f"{category}/{scenario_id} states {stated}")
 
     assert not off_window, (
         "sectoral factories no longer open on the window their targets are "
-        f"quoted for ({_SCORER_START_YEAR}): {off_window}. Decide per row "
+        f"quoted for ({_SCORER_START_YEAR} unless named): {off_window}. Decide per row "
         "whether the target's window moved too before touching the pin."
     )
 

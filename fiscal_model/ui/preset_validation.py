@@ -87,8 +87,8 @@ PRESET_ID_TO_SCORECARD_ID: dict[str, str] = {
     # CBO_SCORE_MAP official_score and a badge with no row would be a
     # claim with nothing behind it. Both presets still score and still
     # show the model's own estimate.
-    "gilti-reform": "biden_gilti_reform",  # reconstruction, 38.4%
-    "fdii-repeal": "fdii_repeal",  # reconstruction, 29.9%
+    "gilti-reform": "foreign_profits_full_rate",  # reconstruction, 36.1%
+    "fdii-repeal": "export_deduction_repeal",  # reconstruction, 33.6%
     "pillar-two-adoption": "pillar_two_adoption",  # reconstruction, 23.5% (range)
     "international-package": "biden_full_international",  # reconstruction, 44.1%
     "irs-enforcement-ira": "ira_enforcement",  # reconstruction, 4.7%
@@ -342,6 +342,19 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
         "2021 over FY2022-2031, because that is what the Joint Committee on "
         "Taxation scored. That the page's figure is close to JCT's -429.6 is a "
         "coincidence. See planning/lanes/REVIEW_todays_law.md.",
+    ),
+    "gilti-reform": (
+        "runner_shape",
+        "app -292.0 vs row -298.7 (2.2%), measured 2026-12-23: only the window "
+        "differs, FY2026-2035 for the page and FY2027-2036 for the row. See "
+        "planning/lanes/REVIEW_foreign_income.md.",
+    ),
+    "fdii-repeal": (
+        "runner_shape",
+        "app -211.8 vs row -222.6 (4.9%), measured 2026-12-23: the page scores "
+        "FY2026-2035 and collects three quarters of its first year. The row "
+        "counts ten full years from 2027, as Tax Foundation's estimate does. See "
+        "planning/lanes/REVIEW_foreign_income.md.",
     ),
 }
 
