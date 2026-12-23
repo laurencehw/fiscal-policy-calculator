@@ -310,6 +310,11 @@ EXCLUSIVE_GROUPS: dict[str, tuple[str, ...]] = {
         "salt-cap-40k-permanent",
     ),
     "corporate-rate": ("corporate-28pct", "corporate-15pct"),
+    # The archived Biden package changes both deductions for foreign income. The
+    # two live proposals change one each, so a reader may choose both, and either
+    # one replaces the package.
+    "foreign-profits": ("gilti-reform", "international-package"),
+    "export-deduction": ("fdii-repeal", "international-package"),
     # The 2021 expansion supersedes a straight extension of the $2,000 credit.
     "child-tax-credit": ("ctc-expansion-2021", "ctc-extension"),
     "estate-regime": (
@@ -368,9 +373,6 @@ SUBSUMES: dict[str, tuple[str, ...]] = {
         "amt-extend-tcja-relief",
         "estate-extend-tcja",
     ),
-    # The package ends the export deduction and taxes foreign profits at 21%.
-    # The two on their own change different deductions, so they combine.
-    "international-package": ("gilti-reform", "fdii-repeal"),
     "drug-reform-comprehensive": ("insulin-cap-universal",),
     "ira-clean-energy-repeal": ("ev-credit-repeal",),
 }

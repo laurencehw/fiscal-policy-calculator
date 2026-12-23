@@ -206,12 +206,11 @@ _OVERLAP_ONLY_REFORMS: dict[str, dict[str, Any]] = {
     "charitable-deduction-cap": {"charitable_value_cap": 0.28},
 }
 
-#: Corporate rates the Build options set, and the international options whose
-#: value depends on them.
+#: Corporate rates the Build options set, and the foreign-income options whose
+#: value depends on them. The archived Biden package and Pillar Two are left out:
+#: neither has a score on today's law, so Build never adds them up.
 _CORPORATE_RATES: dict[str, float] = {"corporate-28pct": 0.28, "corporate-15pct": 0.15}
-_INTERNATIONAL_IDS: frozenset[str] = frozenset(
-    {"gilti-reform", "fdii-repeal", "international-package"}
-)
+_FOREIGN_INCOME_IDS: frozenset[str] = frozenset({"gilti-reform", "fdii-repeal"})
 
 #: Pairs the law keeps apart: the senior and car-loan deductions phase out
 #: completely by $250,000 of income (IRC 151(d)(5)(C), 163(h)(4)), and the
@@ -484,78 +483,42 @@ def measure_reforms(
 
 
 def _is_formula_pair(a: str, b: str) -> bool:
-    """True for a pair the calculator's own international formulas can join."""
+    """True for a corporate rate beside a proposal that depends on it."""
     pair = {a, b}
-    if pair & set(_CORPORATE_RATES) and pair & _INTERNATIONAL_IDS:
-        return True
-    return "pillar-two-adoption" in pair and bool(
-        pair & {"gilti-reform", "international-package"}
-    )
+    return bool(pair & set(_CORPORATE_RATES)) and bool(pair & _FOREIGN_INCOME_IDS)
 
 
-def _international(build_id: str) -> Any:
-    from fiscal_model import international as intl
+def _foreign_income_revenue(build_id: str, corporate_rate: float) -> float:
+    """A foreign-income proposal's first full year at one corporate rate, $B."""
+    from fiscal_model import foreign_income
 
-    return {
-        "gilti-reform": intl.create_biden_gilti_reform,
-        "fdii-repeal": intl.create_fdii_repeal,
-        "international-package": intl.create_biden_full_international,
-        "pillar-two-adoption": intl.create_pillar_two_adoption,
-    }[build_id]()
-
-
-def _annual_net(policy: Any) -> float:
+    create = {
+        "gilti-reform": foreign_income.create_foreign_profits_full_rate,
+        "fdii-repeal": foreign_income.create_export_deduction_repeal,
+    }[build_id]
+    policy = create(corporate_rate=corporate_rate)
     static = policy.estimate_static_revenue_effect(0.0)
     return float(static - policy.estimate_behavioral_offset(static))
 
 
-def _rate_change_overlap(policy: Any, new_rate: float) -> float:
-    """What a new statutory rate adds to an international option, $B a year.
-
-    The deduction for foreign-derived income is worth the statutory rate, so
-    repealing it raises more at a higher one. GILTI is taxed at a fixed
-    fraction of the statutory rate, so a higher rate has already collected part
-    of what a reform to a stated GILTI rate would.
-    """
-    from fiscal_model.international import INTERNATIONAL_BASELINE as base
-    from fiscal_model.international import fdii_income_billions
-
-    old_rate = base["current_corporate_rate"]
-    static = 0.0
-    if policy.fdii_repeal:
-        static += (new_rate - old_rate) * base["fdii_deduction_rate"] * fdii_income_billions()
-    if policy.gilti_new_rate is not None:
-        gilti_step = base["gilti_rate"] * (new_rate / old_rate - 1.0)
-        static -= gilti_step * base["gilti_base_billions"] * (1.0 - base["gilti_ftc_offset_rate"])
-    return float(static - policy.estimate_behavioral_offset(static))
-
-
 def _measure_formula_pair(a: str, b: str) -> InteractionMeasurement:
-    """Overlap of two corporate options from the calculator's own formulas."""
-    from dataclasses import replace
+    """Overlap of a corporate rate with a foreign-income proposal.
 
-    other_alone: float | None
-    corporate = next((i for i in (a, b) if i in _CORPORATE_RATES), None)
-    if corporate is not None:
-        reference = b if corporate == a else a
-        policy = _international(reference)
-        alone = _annual_net(policy)
-        overlap = _rate_change_overlap(policy, _CORPORATE_RATES[corporate])
-        other_alone = None
-    else:
-        reference = b if a == "pillar-two-adoption" else a
-        policy = _international(reference)
-        alone = _annual_net(policy)
-        other_alone = _annual_net(_international("pillar-two-adoption"))
-        overlap = _annual_net(replace(policy, pillar_two_adopt=True)) - alone - other_alone
-    standalone = {reference: alone, (b if reference == a else a): other_alone}
+    The proposal is worked out again at the new rate, and the overlap is what
+    that changes. It is the same share of the proposal's score in every year.
+    """
+    from fiscal_model.corporate import CURRENT_CORPORATE_RATE
+
+    corporate, reference = (a, b) if a in _CORPORATE_RATES else (b, a)
+    alone = _foreign_income_revenue(reference, CURRENT_CORPORATE_RATE)
+    overlap = _foreign_income_revenue(reference, _CORPORATE_RATES[corporate]) - alone
     share = _share(overlap, alone)
     return InteractionMeasurement(
         a=a,
         b=b,
-        standalone_a=standalone[a],
-        standalone_b=standalone[b],
-        joint=None if other_alone is None else alone + other_alone + overlap,
+        standalone_a=alone if reference == a else None,
+        standalone_b=alone if reference == b else None,
+        joint=None,
         interaction=overlap,
         share_of_a=share if reference == a else None,
         share_of_b=share if reference == b else None,

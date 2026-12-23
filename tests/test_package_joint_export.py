@@ -18,6 +18,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from fiscal_model import package_interactions as pi  # noqa: E402
+from fiscal_model.foreign_income import (  # noqa: E402
+    create_export_deduction_repeal,
+    create_foreign_profits_full_rate,
+)
 
 SHIPPED = ROOT / "site_data" / "package-joint.json"
 
@@ -88,37 +92,49 @@ def test_pairwise_overlaps_stand_in_for_the_joint_run():
             assert pairs == pytest.approx(joint, rel=0.05), chosen
 
 
-#: Pair -> share, as measured 2026-12-21 (planning/lanes/BL3_*.md).
+#: Pair -> share. The first two are from planning/lanes/BL3_*.md, and the rest
+#: were fixed in advance in planning/lanes/REVIEW_foreign_income.md.
 NEW_SHARES = {
     ("charitable-deduction-cap", "top-rate-39-6"): 0.132,
     ("charitable-deduction-cap", "salt-cap-repeal"): -0.024,
-    ("corporate-28pct", "fdii-repeal"): 28 / 21 - 1,
-    ("corporate-15pct", "fdii-repeal"): 15 / 21 - 1,
-    ("corporate-28pct", "gilti-reform"): -0.194,
-    ("corporate-15pct", "gilti-reform"): 0.166,
-    ("corporate-28pct", "international-package"): -0.022,
-    ("corporate-15pct", "international-package"): 0.019,
-    ("gilti-reform", "pillar-two-adoption"): -0.266,
-    ("international-package", "pillar-two-adoption"): -0.173,
+    ("corporate-28pct", "fdii-repeal"): 0.244,
+    ("corporate-15pct", "fdii-repeal"): -0.245,
+    ("corporate-28pct", "gilti-reform"): 0.394,
+    ("corporate-15pct", "gilti-reform"): -0.722,
 }
 
 
 @pytest.mark.parametrize("pair", sorted(NEW_SHARES))
-def test_the_overlaps_lane_bl3_added(pair):
+def test_the_overlaps_registered_in_advance(pair):
     m = pi.measured_interaction_share(*pair)
     assert m is not None and m.share == pytest.approx(NEW_SHARES[pair], abs=6e-4)
 
 
-def test_the_package_overlap_is_the_sum_of_its_parts():
-    """The package is GILTI reform plus FDII repeal plus the UTPR, so a new
-    corporate rate must change it by what it changes the first two."""
-    for corporate in ("corporate-28pct", "corporate-15pct"):
-        parts = [
-            pi.measured_interaction_share(corporate, i).interaction
-            for i in ("fdii-repeal", "gilti-reform")
+@pytest.mark.parametrize(
+    ("reference", "create"),
+    [
+        ("gilti-reform", create_foreign_profits_full_rate),
+        ("fdii-repeal", create_export_deduction_repeal),
+    ],
+)
+def test_a_corporate_rate_overlap_is_the_proposal_scored_at_that_rate(reference, create):
+    """Build applies one share to the ten-year score, so the share must hold in every year."""
+    today, at_28 = create(), create(corporate_rate=0.28)
+    share = pi.measured_interaction_share("corporate-28pct", reference).share
+    for year in range(2026, 2036):
+        effects = [
+            policy.fiscal_year_effect(year)
+            - policy.estimate_behavioral_offset(policy.fiscal_year_effect(year))
+            for policy in (today, at_28)
         ]
-        whole = pi.measured_interaction_share(corporate, "international-package").interaction
-        assert whole == pytest.approx(sum(parts))
+        assert effects[1] / effects[0] - 1 == pytest.approx(share), year
+
+
+def test_archived_foreign_income_proposals_have_no_measured_overlap():
+    """Build never adds them up, so there is nothing for an overlap to correct."""
+    for archived in ("international-package", "pillar-two-adoption"):
+        for other in ("corporate-28pct", "corporate-15pct", "gilti-reform", "fdii-repeal"):
+            assert pi.pair_kind(archived, other) is None, (archived, other)
 
 
 def test_deductions_that_end_below_the_top_rate_do_not_overlap_it():

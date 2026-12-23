@@ -287,11 +287,12 @@ class TestExclusiveGroups:
             assert all(child in known for child in children)
             assert parent not in children
 
-    def test_the_international_package_covers_its_two_parts(self) -> None:
-        """The parts change different deductions, so a reader may choose both."""
-        assert pid.SUBSUMES["international-package"] == ("gilti-reform", "fdii-repeal")
-        for part in pid.SUBSUMES["international-package"]:
-            assert not PRESETS_BY_ID[part]["exclusive_groups"], part
+    def test_either_foreign_income_proposal_replaces_the_archived_package(self) -> None:
+        """They change different deductions, so a reader may choose both."""
+        live = {"gilti-reform", "fdii-repeal"}
+        assert pid.conflicting_selections(sorted(live)) == []
+        for part in live:
+            assert pid.conflicting_selections([part, "international-package"]), part
 
     def test_catalog_entries_carry_their_groups(self) -> None:
         donut = PRESETS_BY_ID["ss-donut-250k"]
