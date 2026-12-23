@@ -83,13 +83,13 @@ test("top rate plus mortgage repeal: one of two scored, and the unscored row is 
   assert.match(basisName(e), /\(subtotal\)/);
 });
 
-test("carbon tax plus 28%: the unpublished input is never called published", () => {
-  const e = est(["carbon-tax-50", "corporate-28pct"], "list");
+test("drug negotiation plus 28%: the unpublished input is never called published", () => {
+  const e = est(["drug-negotiation-expand", "corporate-28pct"], "list");
   assert.equal(e.producer, "Mixed reference prices");
   assert.equal(basisName(e), "Sum of mixed reference prices");
   assert.match(estimateNotes(e).join(" "), /Not every list price is a published estimate/);
   const { csv } = exported(e);
-  assert.match(csv, /carbon-tax-50,[^\n]*,unpublished,/);
+  assert.match(csv, /drug-negotiation-expand,[^\n]*,unpublished,/);
 });
 
 test("estate repeal, SALT repeal and a charitable cap: a zero list total gets dollars, never a percentage", () => {
