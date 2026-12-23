@@ -170,10 +170,10 @@ class ScorecardEntry:
     #: Table/row reference for a transcribed benchmark, e.g.
     #: ``"Option 62, alternative 1 (report p. 73; PDF p. 79)"``.
     benchmark_table: str | None = None
-    #: The figure actually printed in the primary document, when it differs
-    #: from :attr:`official_10yr_billions`. Set only for
-    #: ``provenance == "line_item_differs"``; the target itself is never moved
-    #: by a sourcing pass.
+    #: The figure printed in the primary document. Set only for
+    #: ``provenance == "line_item_differs"``. It usually differs from
+    #: :attr:`official_10yr_billions`, because a sourcing pass never moves a
+    #: target. The two agree when the disagreement is about scope.
     official_10yr_billions_line_item: float | None = None
     #: One line on what the transcription established (or what was searched
     #: and not found).
