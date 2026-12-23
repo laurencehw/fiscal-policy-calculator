@@ -171,6 +171,17 @@ BET3B_PTC_ENTERED_DATE = "2026-11-19"
 #: Commit in which ``extend_enhanced_ptc.v3`` was first actually scored.
 BET3B_PTC_FIRST_SCORED_COMMIT = "c90211b5ff16d88e261d4dbf57c855079efcdd5d"
 
+#: Commit that entered the two Social Security cap rows — lane
+#: ``planning/lanes/REVIEW_social_security_cap.md``. Both supersessions move a
+#: figure the runners read, so the two-commit split applies: the ledger rows
+#: land here and the commit that follows writes the figures into
+#: ``scenarios.py`` and ``CBO_SCORE_MAP``.
+SS_CAP_ENTERED_COMMIT = "pending (stamped in the following commit)"
+SS_CAP_ENTERED_DATE = "2026-12-23"
+
+#: Commit in which the two cap rows were first actually scored.
+SS_CAP_FIRST_SCORED_COMMIT = "pending (stamped in the following commit)"
+
 #: Commit of owner decision (4) — ``planning/HIGH_STAKES_ACCURACY.md`` §4 —
 #: which withdraws the two pharma targets H9 searched and recommended
 #: retiring. These are the ledger's **first two retirements**.
@@ -358,6 +369,11 @@ _GREEN_BOOK_TABLE = "Table of Revenue Estimates (the volume's only table)"
 
 _CBO_60557 = "CBO, Options for Reducing the Deficit: 2025 to 2034"
 _CBO_60557_URL = "https://www.cbo.gov/publication/60557"
+
+#: Published 10 December 2026. The volume's options are web pages; this is the
+#: one that scores ending the taxable maximum.
+_CBO_62259 = "CBO, Options for Reducing the Deficit: 2027 to 2036"
+_CBO_62259_OPTION_49_URL = "https://www.cbo.gov/budget-options/62996"
 
 _CBO_58390 = (
     "CBO, letter to Rep. Kevin Brady and Rep. Jason Smith, 'Additional "
@@ -1670,6 +1686,138 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
         ),
     ),
     # ------------------------------------------------------------------
+    # REVIEW-SS-cap — the other two Social Security cap designs: one target no
+    # Trustees report prints, and one from CBO's 2018 volume
+    # ------------------------------------------------------------------
+    CalibratedTarget(
+        revision_id="ss_eliminate_cap.v1",
+        policy_id="ss_eliminate_cap",
+        official_10yr_billions=-3_200.0,
+        source_name="Social Security Trustees (as credited by the record)",
+        source_date="2024",
+        window="stated as 10-year; not traceable to any published window",
+        entered_commit="unknown (predates the validation manifest)",
+        entered_date="2025-12-08",
+        first_scoring_run_commit="unknown (predates the validation manifest)",
+        superseded_by="ss_eliminate_cap.v2",
+        reason=(
+            "The credited source does not publish it. The Office of the Chief "
+            "Actuary scores the design (E2.1, 'Eliminate the taxable maximum', "
+            "no benefit credit) in percent of taxable payroll and prints no "
+            "ten-year dollar figure. Lane H9 examined the target on 2026-09-09 "
+            "and left it, for two reasons that were true then: no CBO volume "
+            "scored elimination at all, and the one published dollar score, "
+            "the Tax Foundation's $3.2 trillion of 24 June 2026, equals the "
+            "carried figure to the digit it states, so adopting it would have "
+            "presented a constant typed in to produce -$3.2T as confirmed by a "
+            "later document. CBO scored elimination for the first time on 10 "
+            "December 2026, so the first reason has gone and the second no "
+            "longer matters."
+        ),
+    ),
+    CalibratedTarget(
+        revision_id="ss_eliminate_cap.v2",
+        policy_id="ss_eliminate_cap",
+        official_10yr_billions=-1_893.3,
+        source_name="Congressional Budget Office (data source: CBO and JCT)",
+        source_document=_CBO_62259,
+        source_url=_CBO_62259_OPTION_49_URL,
+        source_date="2026-12",
+        source_table=(
+            "Option 49, 'Subject All Earnings to the Social Security Payroll "
+            "Tax', change in the deficit, column 2027-2036"
+        ),
+        source_row=(
+            "Subject all earnings to the tax, with no additional benefits for "
+            "earnings above the taxable maximum"
+        ),
+        source_page="option page 62996",
+        window="FY2027-2036",
+        entered_commit=SS_CAP_ENTERED_COMMIT,
+        entered_date=SS_CAP_ENTERED_DATE,
+        first_scoring_run_commit=SS_CAP_FIRST_SCORED_COMMIT,
+        reason=(
+            "The design this row scores, from the scorekeeper the two sibling "
+            "designs are already scored against: 12.4 percent on all earnings "
+            "from January 2027, with benefits still computed on earnings up to "
+            "the current-law maximum. Two other published conventional scores "
+            "of the same design are further from zero: the Tax Foundation's "
+            "$3.2 trillion over 2027-2036 and the Tax Policy Center's about "
+            "$2.5 trillion over 2026-2036. They are carried in the "
+            "published-estimates ledger and not as a range here, because "
+            "their documents do not state how each treats the lower income "
+            "and payroll taxes that follow from a new employer tax, which CBO "
+            "does, and because the choice of CBO is about who the official "
+            "scorekeeper is and was made before this row was scored."
+        ),
+        note=(
+            "CBO's second alternative, with benefits on all taxed earnings, "
+            "is $1,827.2B. CBO's path is 54.4, 184.3, 190.1, 194.9, 199.2, "
+            "203.7, 208.4, 213.4, 219.4 and 225.6. The row is scored on "
+            "CBO's window (FY2027-2036) with the February 2026 "
+            "taxable-maximum path."
+        ),
+    ),
+    CalibratedTarget(
+        revision_id="ss_cap_90_pct.v1",
+        policy_id="ss_cap_90_pct",
+        official_10yr_billions=-800.0,
+        source_name="Congressional Budget Office",
+        source_document=(
+            "CBO, Options for Reducing the Deficit: 2019 to 2028, rounded"
+        ),
+        source_url="https://www.cbo.gov/budget-options/54806",
+        source_date="2018-12",
+        window="FY2019-2028",
+        entered_commit="unknown (predates the validation manifest)",
+        entered_date="2025-12-08",
+        first_scoring_run_commit="unknown (predates the validation manifest)",
+        superseded_by="ss_cap_90_pct.v2",
+        reason=(
+            "CBO's 2018 volume, $804.9B of revenue over FY2019-2028, rounded "
+            "and dated 2024 by the record. The module scores FY2025-2034, and "
+            "CBO's December 2024 volume prices the same option on that window. "
+            "The module's annual was the rounded target over ten, so the 0.0% "
+            "this row reported was arithmetic."
+        ),
+    ),
+    CalibratedTarget(
+        revision_id="ss_cap_90_pct.v2",
+        policy_id="ss_cap_90_pct",
+        official_10yr_billions=-727.6,
+        source_name="Congressional Budget Office (data source: JCT and CBO)",
+        source_document=_CBO_60557,
+        source_url=_CBO_60557_URL,
+        source_date="2024-12",
+        source_table=(
+            "Option 62, 'Increase the Maximum Taxable Earnings for the Social "
+            "Security Payroll Tax', table stub 'Decrease (-) in the deficit', "
+            "column 2025-2034"
+        ),
+        source_row="Raise the taxable share to 90 percent of earnings",
+        source_page="report p. 73 (PDF p. 79)",
+        window="FY2025-2034",
+        entered_commit=SS_CAP_ENTERED_COMMIT,
+        entered_date=SS_CAP_ENTERED_DATE,
+        first_scoring_run_commit=SS_CAP_FIRST_SCORED_COMMIT,
+        reason=(
+            "The first alternative of the option whose second alternative is "
+            "`ss_donut_250k`'s target since lane H9, on the same window and "
+            "stub. CBO states the design in dollars: the staff of the Joint "
+            "Committee on Taxation put the maximum that covers 90 percent of "
+            "earnings at $305,100 in 2024, and it grows with average wages."
+        ),
+        note=(
+            "CBO's figure is net of the lower income and payroll taxes that "
+            "follow from the employer half, and of the added benefits that go "
+            "with a higher maximum (footnote a). The module books the first "
+            "and leaves out the second, which was worth $19.8B of $804.9B in "
+            "CBO's 2018 volume. The row is a locked holdout id; the ledger "
+            "route is the one `repeal_salt_cap`, `eliminate_mortgage` and "
+            "`biden_eitc_childless` took, and `holdout.py` is not edited."
+        ),
+    ),
+    # ------------------------------------------------------------------
     # H9 — TCJA rates only: a single published row existed all along
     # ------------------------------------------------------------------
     CalibratedTarget(
@@ -2335,45 +2483,6 @@ EXAMINED_NOT_REVISED: dict[str, str] = {
         "86-option *Options 3.0* guide."
     ),
     # ----- H9 (2026-09-09) -------------------------------------------------
-    "ss_eliminate_cap": (
-        "Searched on 2026-09-09 and the only published ten-year dollar score "
-        "of this design cannot be adopted, for a reason the ledger states "
-        "mechanically. No CBO Options volume scores cap ELIMINATION at all: "
-        "all four (2018 Option 20, 2020 Option 17, 2022 Option 9, 2024 Option "
-        "62) offer the same two alternatives, a 90% taxable share and the "
-        "$250,000 donut. OCACT scores provision E2.1 ('Eliminate the taxable "
-        "maximum... Do not provide benefit credit', run 415) in percent of "
-        "payroll only. What does exist is Tax Foundation, Alex Durante, "
-        "'Uncapping the Payroll Tax Would Be the Largest Tax Increase in "
-        "Decades' (24 June 2026, updated 25 June): 'It would raise $3.2 "
-        "trillion from 2027 through 2036 on a conventional basis and $1.5 "
-        "trillion after accounting for the negative economic effects', on a "
-        "proposal that applies the tax to all earnings above the cap 'with no "
-        "corresponding changes to benefits' -- the same design. THE LEDGER "
-        "ITSELF REFUSES IT. $3.2 trillion is -$3,200.0B to the digit the "
-        "document states, which is exactly the figure this repository "
-        "carries, and `target_revision_problems` fails any supersession that "
-        "'restates the old target'. So it cannot be recorded as a revision; "
-        "and recording it as a confirmation would assert that a constant "
-        "chosen to produce -$3.2T ('320.0  # window-average of Trustees $3.2T "
-        "over 10yr' in `payroll.py`) had been validated by a document "
-        "published a year and a half later, on a window this repository does "
-        "not use, at one significant figure. That is the failure "
-        "`repeal_individual_amt` refuses TPC T25-0049 for. Two further "
-        "published figures, neither this design: the Peter G. Peterson "
-        "Foundation's '$3.4 trillion over 10 years (2026 to 2035)' is "
-        "explicitly the variant 'while providing benefit credit for those "
-        "earnings'; and SSA OACT's letter on the Medicare and Social Security "
-        "Fair Share Act (11 July 2023, Table 1b.n, 'Total 2023-2032' = "
-        "$3,035.1B nominal) scores a $400,000 DONUT with no benefit credit "
-        "and no income-tax offset. That last one corrects a claim this "
-        "repository has been making: OCACT's *provisions* tables publish no "
-        "dollars, but OCACT's bill-specific solvency letters do, so 'OCACT "
-        "publishes no ten-year dollar amount for any payroll provision' is "
-        "true of the category summary and false of the office. Left in place, "
-        "left `secondhand`, and named in `HSB_h9_provenance.md` as a "
-        "retirement candidate for the owner alongside the pharma pair."
-    ),
     "cap_charitable": (
         "Searched on 2026-09-09. No official score of a charitable-ONLY rate "
         "limitation exists, in any volume or any year. Every official rate cap "
