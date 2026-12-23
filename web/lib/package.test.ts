@@ -43,7 +43,7 @@ test("a share link drops unknown ids and conflicts", () => {
 test("Build flags a row when the calculator is a quarter or more from the published price", () => {
   // Trump Corporate 15%: published +$673.1B, calculator +$1,562.8B.
   assert.deepEqual(calculatorGap(673.1, 1562.8).differs, true);
-  // TCJA Full Extension: published +$4,600B, calculator +$4,581.9B.
+  // A published +$4,600B beside a calculator +$4,581.9B.
   const close = calculatorGap(4600, 4581.9);
   assert.equal(close.differs, false);
   assert.ok(close.share < 0.01);

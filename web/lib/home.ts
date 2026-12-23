@@ -225,7 +225,7 @@ export function homeTierNote(pair: readonly [string, string]): string {
     );
   }
   if (named.length) parts.push(`${named.join(", and ")}; each card says what that means.`);
-  parts.push("Rows I tuned to match their published scores are left out, because they match by construction.");
+  parts.push("Rows whose number I set from a published score are left out, because a close match there is not a test.");
   return parts.join(" ");
 }
 

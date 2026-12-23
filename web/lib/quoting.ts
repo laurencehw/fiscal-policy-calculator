@@ -70,7 +70,7 @@ export function quoteGuide(args: {
     const windowPart = pubWindow ? ` over ${pubWindow}` : "";
     if (args.tierKey === "fitted") {
       parts.push(
-        `This part of the calculator is calibrated to ${sourcePos} published score of ${signedFigure}${windowPart}, so quote that score as the estimate.`,
+        `The calculator's figure here is set from published scores, so quote ${sourcePos} published score of ${signedFigure}${windowPart} as the estimate.`,
       );
     } else {
       parts.push(`${sourcePos} published score is ${signedFigure}${windowPart}.`);
@@ -86,7 +86,7 @@ export function quoteGuide(args: {
     "Do not call this an official score. It does not come from CBO, JCT or the Treasury.",
   ];
   if (args.tierKey === "fitted") {
-    donts.push("Do not cite the close match as a test of the calculator. It follows from the calibration.");
+    donts.push("Do not cite a close match as a test of the calculator. I set its number from a published score.");
   }
   if (args.pre2025Law) {
     donts.push(

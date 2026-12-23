@@ -124,7 +124,7 @@ test("about copy follows voice rules and has no literal accuracy figures in page
     ABOUT_WEIGHT_INTRO,
     ABOUT_LICENSE,
   ].join(" ");
-  assert.match(ABOUT_WEIGHT_INTRO, /by construction/i);
+  assert.match(ABOUT_WEIGHT_INTRO, /marked as not a test/i);
   assert.match(ABOUT_WEIGHT_INTRO, /never averaged together/i);
   assert.doesNotMatch(prose, /out-of-sample/i);
   assert.doesNotMatch(prose, /—/);

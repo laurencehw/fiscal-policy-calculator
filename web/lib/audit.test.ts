@@ -11,6 +11,7 @@ import {
   dollarGap,
   dollarGapText,
   missFor,
+  putBackNote,
   rangeShownLabel,
   tierCards,
 } from "./audit";
@@ -82,6 +83,24 @@ test("tierCards reads each tier from the committed export without pooling", () =
     tierCards(ev, null).map((c) => c.id),
     ["out-of-sample", "reconstruction", "fitted", "leave-one-out"],
   );
+});
+
+test("a smaller real-policy group is shown beside its average with the untested rows put back", () => {
+  const ev = evidence();
+  const { no_longer_tested_ids: _ids, reconstruction_carried_put_back: _back, ...rest } = ev.calibrated;
+  assert.deepEqual(putBackNote({ ...ev, calibrated: rest }), []);
+
+  const summary = { n: 47, mean_abs_error: 34.8, median_abs_error: 28.4, within_15pct: 14, within_25pct: 21 };
+  const moved = {
+    ...ev,
+    calibrated: { ...ev.calibrated, no_longer_tested_ids: ["a", "b"], reconstruction_carried_put_back: summary },
+  };
+  const [note] = putBackNote(moved);
+  assert.match(note, /^2 rows on the 2017 tax law are no longer tests/);
+  assert.match(note, /put back at the gaps they last had: 34\.8% over 47\.$/);
+  const card = tierCards(moved, null).find((c) => c.id === "reconstruction");
+  assert.ok(card);
+  assert.ok(card.notes.includes(note), "the card carries the note");
 });
 
 test("benchSources returns only houses from published rows and ignores model_estimate rows", () => {

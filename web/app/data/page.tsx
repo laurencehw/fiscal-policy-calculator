@@ -176,8 +176,8 @@ years <- one$conventional$year_by_year`}</code>
         <p>
           A snapshot carries the same caveats as the pages. Report the validation tiers separately. I registered the
           pre-registered rows before scoring them, though I later studied their misses to fix the model. I never used
-          the sealed checks to fix the model. Calibrated presets agree with their targets because I tuned them to
-          match. <Link href="/methods">Methods</Link> explains each tier. Snapshots written from December 2026 also
+          the sealed checks to fix the model. I set the calibrated presets from published scores, so a close match
+          there is not a test. <Link href="/methods">Methods</Link> explains each tier. Snapshots written from December 2026 also
           carry the sealed checks and every benchmark row with its tier. Presets scored against law from before July
           2025 say so in their <code>law_status</code> field. The five tariff presets are measured against the
           tariffs in place in 2024, and since December 2026 their <code>scored_against</code> field says so. Build&apos;s list prices are standalone scores that the

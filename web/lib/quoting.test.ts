@@ -10,7 +10,7 @@ import { citation, versionRef } from "./share";
 import { siteUrl } from "./site";
 
 const OFFICIAL_DONT = "Do not call this an official score. It does not come from CBO, JCT or the Treasury.";
-const CALIBRATED_DONT = "Do not cite the close match as a test of the calculator. It follows from the calibration.";
+const CALIBRATED_DONT = "Do not cite a close match as a test of the calculator. I set its number from a published score.";
 const PRE_2025_DONT =
   "Do not quote this as the cost of enacting the proposal today. It is measured against the tax law in force before July 2025.";
 const WINDOW_DONT =
@@ -73,7 +73,7 @@ test("calibrated (fitted) tier with a published score", () => {
 
   assert.equal(
     guide.sentence,
-    'The Fiscal Policy Calculator estimates that the proposal "Expand NIIT" would reduce federal deficits by $250.0B over FY2026-2035, on the CBO Feb 2026 baseline. This part of the calculator is calibrated to JCT\'s published score of -$250.0B over FY2022-2031, so quote that score as the estimate. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
+    'The Fiscal Policy Calculator estimates that the proposal "Expand NIIT" would reduce federal deficits by $250.0B over FY2026-2035, on the CBO Feb 2026 baseline. The calculator\'s figure here is set from published scores, so quote JCT\'s published score of -$250.0B over FY2022-2031 as the estimate. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
   );
   assert.deepEqual(guide.donts, [OFFICIAL_DONT, CALIBRATED_DONT, WINDOW_DONT, CONVENTIONAL_DONT]);
 });
@@ -100,20 +100,20 @@ test("no published score", () => {
 test("pre-2025 law with a published score", () => {
   const guide = quoteGuide({
     name: "TCJA Full Extension",
-    modelBillions: 4581.937,
+    modelBillions: 3893.4,
     budgetWindow: "FY2026-2035",
     baseline: PRE_2025_BASELINE,
     tierKey: "fitted",
-    published: { source: "CBO", billions: 4600, window: null },
+    published: { source: "CBO", billions: 3423, window: "FY2025-2034" },
     pre2025Law: true,
     url: SAMPLE_URL,
   });
 
   assert.equal(
     guide.sentence,
-    'Measured against the tax law in force before July 2025, the Fiscal Policy Calculator estimates that the proposal "TCJA Full Extension" would add $4,581.9B to federal deficits over FY2026-2035. This part of the calculator is calibrated to CBO\'s published score of +$4,600.0B, so quote that score as the estimate. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
+    'Measured against the tax law in force before July 2025, the Fiscal Policy Calculator estimates that the proposal "TCJA Full Extension" would add $3,893.4B to federal deficits over FY2026-2035. The calculator\'s figure here is set from published scores, so quote CBO\'s published score of +$3,423.0B over FY2025-2034 as the estimate. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
   );
-  assert.deepEqual(guide.donts, [OFFICIAL_DONT, CALIBRATED_DONT, PRE_2025_DONT, CONVENTIONAL_DONT]);
+  assert.deepEqual(guide.donts, [OFFICIAL_DONT, CALIBRATED_DONT, PRE_2025_DONT, WINDOW_DONT, CONVENTIONAL_DONT]);
 });
 
 test("positive figure and zero figure openings, with and without a baseline", () => {
@@ -176,7 +176,7 @@ test("possessive for a source ending in s takes an apostrophe only", () => {
   });
   assert.equal(
     fitted.sentence,
-    'The Fiscal Policy Calculator estimates that the proposal "Example Proposal" would reduce federal deficits by $3,200.0B over FY2026-2035, on the CBO Feb 2026 baseline. This part of the calculator is calibrated to Example Actuaries\' published score of -$3,200.0B, so quote that score as the estimate. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
+    'The Fiscal Policy Calculator estimates that the proposal "Example Proposal" would reduce federal deficits by $3,200.0B over FY2026-2035, on the CBO Feb 2026 baseline. The calculator\'s figure here is set from published scores, so quote Example Actuaries\' published score of -$3,200.0B as the estimate. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
   );
 
   const unfitted = quoteGuide({
@@ -237,7 +237,7 @@ test("every exported preset produces a well-formed quoting guide", () => {
     }
     if (chk.tierKey === "fitted" && pub !== null) {
       calibratedPublishedCount += 1;
-      assert.ok(guide.sentence.includes("calibrated"), `${info.id}: calibrated sentence missing "calibrated"`);
+      assert.ok(guide.sentence.includes("set from published scores"), `${info.id}: tuned sentence does not say so`);
     }
     for (const text of [guide.sentence, ...guide.donts]) {
       assert.doesNotMatch(text, /confidence interval/i, `${info.id}: forbidden phrase`);

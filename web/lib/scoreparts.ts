@@ -242,7 +242,7 @@ export function ownRowErrorLine(
     return `${pct(cred.own_row_abs_pct_error)} from the published score, on that score's own terms.`;
   }
   if (tierKey === "fitted") {
-    return "Agrees with its target by construction.";
+    return "Its number is set from a published score.";
   }
   return null;
 }

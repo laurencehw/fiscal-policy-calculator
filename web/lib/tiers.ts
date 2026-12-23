@@ -59,7 +59,7 @@ export const FIGURE_TIERS: Record<FigureTierKey, TierInfo> = {
     singular: "Tuned to match (not a test)",
     name: "Tuned to match",
     description:
-      "I set one number in the model so it reproduces this published score, so a close match says nothing about accuracy.",
+      "I set the calculator's number from a published score, so a close match says nothing about accuracy.",
     href: "/audit#tier-fitted",
     technical: "Calibrated references",
   },
@@ -99,7 +99,8 @@ export const TIER_GLOSSARY: readonly { plain: string; technical: string; descrip
   {
     plain: "Tuned to match",
     technical: "Calibrated references (fitted)",
-    description: "A module constant is chosen to reproduce the target, so the match holds by construction.",
+    description:
+      "The calculator's number is set from a published score, either by choosing a constant that reproduces it or by using the published amounts themselves, so the match is not a test.",
   },
   {
     plain: "Tuning stress test",
