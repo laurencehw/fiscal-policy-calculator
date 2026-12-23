@@ -112,6 +112,8 @@ def test_law_status_reaches_the_site(exported: Path):
         "ira-clean-energy-repeal",
         "ira-clean-energy-extend",
         "irs-enforcement-ira",
+        "international-package",
+        "pillar-two-adoption",
     } == pre_2025
     assert index["tcja-full-extension"]["status"]["status"] == "superseded"
     # The tariffs name what they are measured against, with the date they were checked.

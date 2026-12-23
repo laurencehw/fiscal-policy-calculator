@@ -1,150 +1,138 @@
 ---
-source: https://www.jct.gov/publications/2024/jcx-15-24/
-title: International corporate tax — GILTI, FDII, BEAT, Pillar Two
-org: JCT / OECD / Treasury (synthesized)
-year: 2024
-keywords: [international tax, gilti, fdii, beat, pillar two, pillar one, oecd, minimum tax, global intangible low taxed income, foreign derived intangible income, base erosion anti abuse tax, qbai, ftc, foreign tax credit, deemed paid, country by country, cbc, undertaxed payments rule, utpr, qdmtt, qualified domestic minimum top up tax, biden international, oecd inclusive framework, treasury greenbook]
+source: https://www.jct.gov/publications/2026/jcx-56-26/
+title: US tax on the foreign income of American companies (GILTI, FDII, BEAT) and Pillar Two
+org: JCT, CBO, CRS, Tax Foundation and Treasury (synthesized by the app)
+year: 2026
+keywords: [international tax, foreign income, foreign profits, gilti, ncti, net cfc tested income, fdii, fddei, foreign derived deduction eligible income, beat, pillar two, pillar one, oecd, minimum tax, global intangible low taxed income, foreign derived intangible income, base erosion anti abuse tax, qbai, ftc, foreign tax credit, section 250, country by country, cbc, undertaxed profits rule, undertaxed payments rule, utpr, income inclusion rule, iir, qdmtt, qualified domestic minimum top up tax, side by side, biden international, treasury greenbook, no tax breaks for outsourcing act, offshore, outsourcing, profit shifting, multinational]
 ---
 
-# International corporate tax — the post-TCJA / Pillar Two regime
+# US tax on the foreign income of American companies
 
-US international corporate tax was rebuilt by **TCJA (2017)** and is
-being reshaped again by the **OECD Pillar Two** rules now being adopted
-worldwide. Four acronyms carry most of the conversation.
+## The rules since January 2026
 
-## GILTI — Global Intangible Low-Taxed Income
+Public Law 119-21, signed in July 2025, rewrote these rules from 2026. It also
+renamed two of them. GILTI is now the tax on "net CFC tested income", and FDII
+is now "foreign-derived deduction eligible income".
 
-- **What it does**: imposes US tax on US multinationals' foreign-source
-  intangible income annually, regardless of repatriation. Replaced
-  the pre-TCJA deferral regime.
-- **Rate**: foreign income above a routine return on tangible assets
-  (Qualified Business Asset Investment, **QBAI** = 10% of foreign
-  tangible assets) is taxed at an **effective 10.5%** through 2025,
-  rising to **13.125%** in 2026 — substantially below the 21% domestic
-  corporate rate.
-- **Foreign Tax Credit (FTC)** offsets up to 80% of foreign taxes paid.
-- **Biden Green Book proposal** (FY2025): raise GILTI to **21%** and
-  apply it on a country-by-country basis. **Treasury publishes no row for
-  a GILTI change alone.** The nearest line in the FY2025 Green Book's
-  Table of Revenue Estimates is *"Revise the global minimum tax regime,
-  limit inversions, and make related reforms"* at **\$373,919 million**
-  over FY2025–2034 (report p. 239), which also covers inversions and
-  related base-protection provisions. This repository carries
-  **−\$280B** as the benchmark for the GILTI change; the 34% gap to
-  Treasury's row is part rounding and part scope, in unknown proportions.
-- For scale, Treasury OTA's *Tax Expenditures FY2026* prices the whole
-  reduced rate on CFC active income at **\$383,830 million** over
-  FY2025–2034 (Table 1 line 4).
+| | through 2025 | since 2026 |
+|---|---:|---:|
+| GILTI: rate on profits of foreign subsidiaries, before credits | 10.5% | **12.6%** |
+| GILTI: share of the foreign tax that can be credited | 80% | **90%** |
+| FDII: rate on export income that qualifies | 13.125% | **14%** |
+| GILTI and FDII: return on tangible assets left out | 10% | **none** |
+| BEAT rate | 10% | **10.5%** |
 
-## FDII — Foreign-Derived Intangible Income
+- The 2017 law had scheduled higher rates for 2026: 13.125% for GILTI, 16.4%
+  for FDII and 12.5% for BEAT. The July 2025 law replaced them before they
+  took effect.
+- **Profits of foreign subsidiaries (GILTI).** A company deducts 40% of them,
+  which turns the 21% corporate rate into 12.6%, and then credits 90% of the
+  foreign tax. The calculation is worldwide, so tax paid in one country can
+  shelter profit in another.
+- **Export income (FDII).** A company deducts 33.34% of what it earns at home
+  from foreign customers, which turns 21% into 14%.
+- **BEAT** adds back some payments to related foreign companies, such as
+  interest and royalties, and taxes the total at a lower rate. It applies to
+  large companies when those payments are at least 3% of their deductions.
 
-- **What it does**: preferential rate on US-resident corporate income
-  from selling goods/services *to foreigners* from US operations.
-  Designed to counteract GILTI's incentive to shift IP offshore.
-- **Effective rate**: **13.125%** through 2025, **16.4%** thereafter.
-- **Biden proposal**: repeal FDII entirely. The FY2025 Green Book's
-  Table of Revenue Estimates prints *"Repeal the deduction for
-  foreign-derived intangible income"* at a **gross \$157,993 million**,
-  paired one-for-one with **−\$157,993 million** of expanded R&D support,
-  for an explicit **subtotal of \$0** (report p. 239). Treasury OTA's
-  *Tax Expenditures FY2026* separately prices the §250(a) deduction
-  itself at **\$130,230 million** over FY2025–2034 (Table 1 line 5), and
-  the §250(a)(3) deduction rate falls from 37.5% to **21.875%** from
-  TY2026. This repository carries **−\$200B** as the benchmark, which
-  matches neither the gross row (21% away) nor Treasury's net score
-  (zero) — the sourcing note in
-  `fiscal_model/validation/benchmark_sources.py` says so.
+Source for the rates: Congressional Research Service, IF13069, July 2025
+(<https://www.everycrsreport.com/files/2025-07-21_IF13069_a181e99be0b1dcc72eb43c37258bad6e9762cdc8.html>).
 
-## BEAT — Base Erosion and Anti-Abuse Tax
+## What the two deductions cost
 
-- **What it does**: minimum tax on US corporations making large
-  deductible payments to foreign affiliates (interest, royalties).
-  Currently **10%** rate, scheduled to rise to **12.5%** in 2026.
-- Smaller revenue effect than GILTI/FDII; primarily anti-abuse.
+JCT, December 2026, on CBO's February 2026 baseline and today's law
+(JCX-56-26, Table 1), billions of dollars:
 
-## Pillar Two — the OECD global minimum tax
+| Fiscal year | 2026 | 2027 | 2028 | 2029 | 2030 |
+|---|---:|---:|---:|---:|---:|
+| 40% deduction for foreign subsidiaries' profits (GILTI) | 33.5 | 32.5 | 33.1 | 33.6 | 34.1 |
+| 33.34% deduction for export income (FDII) | 23.3 | 24.2 | 24.5 | 24.9 | 25.2 |
 
-- **What it does**: a coordinated **15% effective minimum tax** on
-  large multinationals (group revenues > €750M), jurisdiction-by-
-  jurisdiction. Implemented through three mechanisms:
-  - **Qualified Domestic Minimum Top-up Tax (QDMTT)**: country itself
-    tops up underpaid groups to 15%.
-  - **Income Inclusion Rule (IIR)**: parent jurisdiction collects the
-    top-up on subsidiaries elsewhere.
-  - **Undertaxed Payments Rule (UTPR)**: backstop allowing any
-    jurisdiction to claim residual top-up.
-- **EU, UK, Korea, Japan, others** are implementing as of 2024–2025.
-- **US position**: GILTI is *similar* to Pillar Two but **not
-  qualifying** as a QDMTT or IIR under current OECD guidance. This
-  means US multinationals can face **double minimum tax** —
-  US GILTI on their own foreign income plus foreign UTPR top-up.
-- **JCT's own five scenarios** (JCX-22-23, *Possible Effects of
-  Adopting the OECD's Pillar Two*, June 2023, Table 2, report p. 10)
-  bracket the answer **across both signs**, and the conditioning matters
-  more than the level:
+Treasury's December 2026 figures for FY2027-2036 are \$355 billion and \$372
+billion (<https://home.treasury.gov/system/files/131/Tax-Expenditures-FY2028.pdf>).
+The two agencies are close on the first deduction and far apart on the second.
+These costs hold behavior fixed. They are not scores of ending the deductions.
 
-  | Scenario | Description | US receipts, FY2023–2033 |
-  |---|---|---:|
-  | 1 | Rest of world enacts; **US does not** | **−\$122.0B** |
-  | 2 | Rest of world enacts; US enacts, no US UTPR | **−\$56.5B** |
-  | 4 | Rest of world does *not* enact; US enacts, no US UTPR | **+\$102.6B** |
-  | 5 | US enacts **including** a UTPR | **+\$236.5B** |
+## Published scores on today's law
 
-  Every scenario in which US adoption *raises* revenue assumes the rest
-  of the world does not enact. Scenario 5 minus Scenario 4 prices a US
-  UTPR at **\$133.9B**, within 2% of Treasury's own Green Book row for
-  the same instrument (**\$136,313 million**, report p. 239).
+- **Tax foreign profits at the full 21% rate and credit all foreign tax**:
+  raises **\$467.6 billion** over FY2027-2036. CBO, *Options for Reducing the
+  Deficit*, December 2026, Option 52, estimated by JCT
+  (<https://www.cbo.gov/budget-options/62999>).
+- **End the export deduction**: raises **\$166.6 billion** over calendar
+  2027-2036. Tax Foundation, *Options for Reforming America's Tax Code 3.0*,
+  Option 64
+  (<https://taxfoundation.org/tax-reform-guide/option/eliminate-the-foreign-derived-deduction-eligible-income/>).
+  The Penn Wharton Budget Model has \$710 billion over 2030-2039, but it counts
+  this after the same plan raises the corporate rate to 27% or more for large
+  companies, which makes the deduction worth more. (Clausing, The Hamilton
+  Project, June 2026, Table 3.)
+- **A 15% rate on foreign profits with full credits**: raises \$104.5 billion
+  over calendar 2027-2036. Tax Foundation, Option 67.
 
-## Biden Green Book international package — total impact
+## What this calculator gives
 
-The FY2025 Green Book's **"Subtotal, Reform International Taxation"** is
-**\$632,200 million** over FY2025–2034 (report p. 240). This repository
-carries **−\$700B** as the package benchmark; the package is a superset
-of what the module implements, covering base-protection provisions
-`international.py` does not model.
+This calculator (FY2026-2035): \$292 billion from taxing foreign profits at the
+full rate with full credits, and \$212 billion from ending the export deduction.
+On the publishers' own years the first is 36% below CBO's figure and the second
+is 34% above Tax Foundation's. No constant is set to match either one.
 
-## What the app reproduces
+Both start from JCT's cost of the deduction. Working the tax out country by
+country, as the Biden budgets and H.R. 995 would, the first raises about \$422
+billion. The two proposals are scored one at a time. Ending one deduction makes
+the other worth more, and that overlap is not in the scores.
 
-`fiscal_model/international.py` implements GILTI rate changes, FDII
-repeal, BEAT changes, and Pillar Two alignment scenarios. **None of these
-four benchmarks is fitted to its target**, so these are unfitted
-reconstructions and the errors are findings, not regressions. Live
-figures: `python scripts/cold_holdout.py`.
+Two older proposals are archived because the calculator does not score them on
+today's law: adopting the Pillar Two taxes, and the Biden budget's
+international package.
 
-| Preset | Carried benchmark | Model | Error |
-|---|---:|---:|---:|
-| Biden GILTI reform (10.5% → 21%, country-by-country) | −\$280B | **−\$230.3B** | **17.8%** |
-| Repeal FDII | −\$200B | **−\$110.7B** | **44.7%** |
-| Pillar Two adoption (QDMTT + IIR, no US UTPR) | −\$80B | **−\$61.2B** | 23.5% against the midpoint — **inside** JCT's published range [−\$102.6B, +\$56.5B] |
-| Full Biden international package | −\$700B | **−\$353.7B** | **49.5%** |
+## Pillar Two, the 15% global minimum tax
 
-Two things to say alongside those numbers rather than after them:
+Countries agreed on a 15% minimum tax for multinational groups with revenue
+above €750 million, worked out country by country. It has three parts:
 
-- **FDII repeal got *worse* on purpose.** It scored 15.0% while the
-  module returned a flat \$20B/yr constant that contradicted its own
-  \$160B base; giving repeal the same base × rate identity the rate-change
-  branch already used, on Treasury's published \$130,230M cost, moves the
-  model **toward the document and away from the carried target**, which
-  is 54% above Treasury's own figure for the provision.
-- **The package's residual is a level, not an interaction.** The module's
-  UTPR returns about \$15B over ten years against Treasury's \$136,313M
-  row and JCT's implied \$133.9B — two published sources agreeing within
-  2% while the module is 9× under both. Re-basing it needs OECD
-  country-by-country aggregates by ultimate-parent jurisdiction.
+- **QDMTT**: a country tops up the tax on profits earned there to 15%.
+- **Income inclusion rule (IIR)**: the parent company's country collects the
+  top-up on its foreign subsidiaries.
+- **Undertaxed profits rule (UTPR)**: other countries collect what is left.
 
-## What's not modeled
+On 5 January 2026 the OECD released a "side-by-side" arrangement. Groups with
+an American parent are exempt from the IIR and the UTPR for fiscal years that
+begin in 2026 or later. Countries' own top-up taxes (QDMTTs) still apply to
+them (EY tax alert, January 2026; DLA Piper, January 2026).
 
-- The app does NOT model the **dynamic** response of foreign
-  jurisdictions to US rate changes (Pillar Two race-to-the-top
-  dynamics). For that question, PWBM and the Tax Foundation publish
-  open-economy GE analyses.
-- The app does NOT say who bears an international tax. These proposals have
-  no "Who pays" table.
+JCT estimated the effect on US receipts in June 2023, before the July 2025 law
+and before that arrangement (JCX-22-23, Table 2, FY2023-2033):
 
-> Cite JCT (JCX-22-23 for Pillar Two scenarios) for revenue numbers;
-> OECD for Pillar Two structure; the Treasury FY2025 Green Book's Table
-> of Revenue Estimates and Treasury OTA's *Tax Expenditures FY2026* for
-> proposal-level and provision-level costs; the app itself
-> (`score_hypothetical_policy` or `get_validation_scorecard`) for this
-> model's own figures. Do **not** describe the four rows above as
-> calibration: no module constant is fitted to any of them.
+| Scenario | US receipts |
+|---|---:|
+| 1. The rest of the world enacts and the US does not | −\$122.0B |
+| 2. The rest of the world enacts, and the US enacts without a UTPR | −\$56.5B |
+| 4. The rest of the world does not enact, and the US enacts without a UTPR | +\$102.6B |
+| 5. The US enacts and includes a UTPR | +\$236.5B |
+
+US adoption without a UTPR raised money only if the rest of the world did not
+enact. These figures are history. This note has no estimate on today's law.
+
+## The Biden budget for fiscal year 2025
+
+Treasury's Green Book of March 2024 scored these over FY2025-2034, on the law
+before July 2025:
+
+- a higher global minimum tax, worked out country by country, with rules against
+  inversions: \$373.9 billion
+- the end of the FDII deduction: \$158.0 billion, all of it spent on research
+  support, so the pair nets to zero
+- an undertaxed profits rule: \$136.3 billion
+- all international reforms together: \$632.2 billion
+
+## What the calculator leaves out
+
+- the corporate minimum tax (CAMT), the BEAT and the exception for highly taxed
+  foreign income
+- how other countries would respond
+- who bears these taxes: the proposals have no "Who pays" table
+
+> For scores on today's law, cite CBO's Option 52 and Tax Foundation's Option
+> 64, and this app for its own figures. The rates for 2025 and earlier are
+> history, and so are Treasury's Green Book figures.

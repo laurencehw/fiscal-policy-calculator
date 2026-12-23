@@ -1,11 +1,11 @@
 {
-  "total_entries": 107,
+  "total_entries": 109,
   "within_5pct": 30,
   "within_10pct": 46,
   "within_15pct": 63,
   "within_20pct": 68,
-  "direction_match": 107,
-  "poor": 39,
+  "direction_match": 109,
+  "poor": 41,
   "by_tier": {
     "out_of_sample": {
       "n": 44,
@@ -20,9 +20,9 @@
       "within_15pct": 17
     },
     "reconstruction": {
-      "n": 43,
-      "mean_abs_percent_difference": 35.26343172154322,
-      "median_abs_percent_difference": 28.397925218701808,
+      "n": 45,
+      "mean_abs_percent_difference": 35.245634207981155,
+      "median_abs_percent_difference": 29.08017934245497,
       "within_15pct": 13
     },
     "retired": {
@@ -32,35 +32,35 @@
       "within_15pct": 0
     }
   },
-  "calibrated_entries": 63,
+  "calibrated_entries": 65,
   "generic_entries": 44,
   "holdout_entries": 10,
   "validation_note": "Scorecard entries are published-score benchmark comparisons. The post-lock holdout protocol revenue-scorecard-post-lock-2026-05-02 was locked on 2026-05-02; holdout labels are future regression checkpoints, not retroactive historical out-of-sample claims.",
   "ratings_breakdown": {
     "Excellent": 30,
-    "Poor": 39,
+    "Poor": 41,
     "Acceptable": 22,
     "Good": 16
   },
   "provenance_breakdown": {
-    "line_item": 90,
+    "line_item": 92,
     "line_item_differs": 8,
     "secondhand": 6,
     "model_estimate": 3,
     "unclassified": 0
   },
   "calibrated_provenance_breakdown": {
-    "line_item": 46,
+    "line_item": 48,
     "line_item_differs": 8,
     "secondhand": 6,
     "model_estimate": 3,
     "unclassified": 0
   },
-  "calibrated_published_entries": 60,
+  "calibrated_published_entries": 62,
   "calibrated_model_estimate_entries": 3,
-  "published_entries": 104,
+  "published_entries": 106,
   "model_estimate_entries": 3,
-  "transcribed_entries": 55,
+  "transcribed_entries": 57,
   "line_item_differs_entries": 8,
   "revised_target_entries": 27,
   "retired_target_entries": 2,
@@ -147,11 +147,11 @@
       }
     },
     "International": {
-      "n": 4,
-      "mean_abs_percent_difference": 33.97644070510409,
+      "n": 6,
+      "mean_abs_percent_difference": 34.27195635886828,
       "within_15pct": 0,
       "ratings": {
-        "Poor": 4
+        "Poor": 6
       }
     },
     "Trade": {
@@ -1562,6 +1562,90 @@
     },
     {
       "category": "International",
+      "policy_id": "foreign_profits_full_rate",
+      "policy_name": "Tax foreign profits at the full corporate rate",
+      "official_10yr_billions": -467.6,
+      "official_source": "CBO, Options 2027-2036, Option 52 (estimated by JCT)",
+      "benchmark_kind": "Calibrated reconstruction",
+      "benchmark_date": "2026-12",
+      "benchmark_url": "https://www.cbo.gov/budget-options/62999",
+      "model_10yr_billions": -298.6800174527764,
+      "difference_billions": 168.91998254722364,
+      "percent_difference": 36.124889338585035,
+      "abs_percent_difference": 36.124889338585035,
+      "rating": "Poor",
+      "direction_match": true,
+      "known_limitations": [
+        "JCT puts the option at $45.5B in FY2028 and the deduction it ends at $33.1B, although the option also lets companies credit more foreign tax. CBO's page does not say why. The calculator starts from the cost of the deduction and takes the extra credits off.",
+        "The credits come from one worldwide total of profits and taxes in 2023, so every company shares every credit.",
+        "The corporate minimum tax, the BEAT and the exception for highly taxed foreign income are left out."
+      ],
+      "notes": "The 40% deduction for foreign subsidiaries' profits ends in January 2027, and all foreign tax on them can be credited.",
+      "provenance": "line_item",
+      "calibrated_to_target": false,
+      "declared_calibrated_to_target": false,
+      "carried_from_published": false,
+      "target_revision_id": null,
+      "superseded_10yr_billions": null,
+      "target_revision_reason": "",
+      "target_retired": false,
+      "target_retirement_reason": "",
+      "published_range_low_billions": null,
+      "published_range_high_billions": null,
+      "within_published_range": null,
+      "distance_to_published_range_billions": null,
+      "benchmark_table": "Option 52 table, change in the deficit, column 2027-2036 — Decrease (-) in the deficit (option page 62999)",
+      "official_10yr_billions_line_item": null,
+      "sourcing_note": "Read 2026-12-23. JCT made the estimate. The option ends the deduction for foreign subsidiaries' profits and the 90 percent limit on crediting foreign tax from January 2027, and leaves the high-tax exception and the corporate minimum tax alone. By year, FY2027-2036: 22.6, 45.5, 46.3, 46.9, 47.7, 49.1, 50.6, 51.9, 53.0, 54.1. From FY2028 to FY2030 that is about 1.4 times what JCT says the deduction costs (JCX-56-26, p. 23: 33.1, 33.6, 34.1), although the option also gives credits back. The page does not say why. `biden_gilti_reform` is the Biden budget's country-by-country design on the law before July 2025.",
+      "budget_window": "FY2027-2036",
+      "transcribed": true,
+      "evidence_type": "specialized_benchmark_comparison",
+      "holdout_status": "calibration_reference"
+    },
+    {
+      "category": "International",
+      "policy_id": "export_deduction_repeal",
+      "policy_name": "End the FDII export deduction",
+      "official_10yr_billions": -166.6,
+      "official_source": "Tax Foundation, Options 3.0, Option 64",
+      "benchmark_kind": "Calibrated reconstruction",
+      "benchmark_date": "2026-07",
+      "benchmark_url": "https://taxfoundation.org/tax-reform-guide/option/eliminate-the-foreign-derived-deduction-eligible-income/",
+      "model_10yr_billions": -222.57940926635104,
+      "difference_billions": -55.97940926635104,
+      "percent_difference": -33.601085994208304,
+      "abs_percent_difference": 33.601085994208304,
+      "rating": "Poor",
+      "direction_match": true,
+      "known_limitations": [
+        "Published estimates are far apart: $166.6B over 2027-2036 from Tax Foundation and $710B over 2030-2039 from the Penn Wharton Budget Model, in a plan that first raises the corporate rate to 27% or more for large companies. Treasury puts the deduction's cost in FY2026-2030 28% above the JCT figures used here.",
+        "One average response is applied: 0.8% less profit reported for each point of tax. Profit from patents and brands is easier to move than other profit, so the response could be larger.",
+        "The corporate minimum tax and the BEAT are left out. A company that pays either would owe less of it once this deduction ends, so the change would raise less than shown."
+      ],
+      "notes": "The 33.34% deduction for income earned at home from foreign customers ends in 2027.",
+      "provenance": "line_item",
+      "calibrated_to_target": false,
+      "declared_calibrated_to_target": false,
+      "carried_from_published": false,
+      "target_revision_id": null,
+      "superseded_10yr_billions": null,
+      "target_revision_reason": "",
+      "target_retired": false,
+      "target_retirement_reason": "",
+      "published_range_low_billions": null,
+      "published_range_high_billions": null,
+      "within_published_range": null,
+      "distance_to_published_range_billions": null,
+      "benchmark_table": "Option 64, 'Topline Estimates' — Conventional Primary Deficit Change (10-Yr) (printed p. 83)",
+      "official_10yr_billions_line_item": null,
+      "sourcing_note": "Read 2026-12-23. Measured on the law since P.L. 119-21, which set the deduction at 33.34 percent from 2026. The guide's 'How to use' page says its ten years are calendar years. `fdii_repeal` is the same change on the law before July 2025.",
+      "budget_window": "CY2027-2036",
+      "transcribed": true,
+      "evidence_type": "specialized_benchmark_comparison",
+      "holdout_status": "calibration_reference"
+    },
+    {
+      "category": "International",
       "policy_id": "biden_gilti_reform",
       "policy_name": "Biden GILTI reform (country-by-country, 21%)",
       "official_10yr_billions": -373.9,
@@ -1596,7 +1680,7 @@
       "distance_to_published_range_billions": null,
       "benchmark_table": "Table of Revenue Estimates (the volume's only table) — Revise the global minimum tax regime, limit inversions, and make related reforms (report p. 239; PDF p. 247)",
       "official_10yr_billions_line_item": null,
-      "sourcing_note": "Published $373,919 million; the repository carried -$280B, 25% smaller, with no table behind it, and the Wave 4 provenance lane adopted this figure through the ledger (`biden_gilti_reform.v1` -> `.v2`). The proposal text (report p. 29) confirms the module's shape: QBAI exemption eliminated, rate to 21%, jurisdiction-by-jurisdiction calculation. The row title also bundles 'limit inversions, and make related reforms', which the module does not implement and Treasury does not split, so the residual is an upper bound on the module's own miss.",
+      "sourcing_note": "Published $373,919 million; the repository carried -$280B, 25% smaller, with no table behind it, and the Wave 4 provenance lane adopted this figure through the ledger (`biden_gilti_reform.v1` -> `.v2`). The proposal text (report p. 29) confirms the module's shape: QBAI exemption eliminated, rate to 21%, jurisdiction-by-jurisdiction calculation. The row title also bundles 'limit inversions, and make related reforms', which the module does not implement and Treasury does not split, so the residual is an upper bound on the module's own miss. No page shows this row since 2026-12-23. The page scores today's law, through `foreign_profits_full_rate`.",
       "budget_window": "FY2025-2034",
       "transcribed": true,
       "evidence_type": "specialized_benchmark_comparison",
@@ -1639,7 +1723,7 @@
       "distance_to_published_range_billions": null,
       "benchmark_table": "Table of Revenue Estimates (the volume's only table) — Repeal the deduction for foreign-derived intangible income (report p. 239; PDF p. 247)",
       "official_10yr_billions_line_item": null,
-      "sourcing_note": "Gross repeal raises $157,993 million, but Treasury pairs it one-for-one with 'Provide additional support for research and development expenditures' (-$157,993M), and the volume prints an explicit 'Subtotal, Repeal the deduction for foreign-derived intangible income' of $0. So the repository's -$200B matched neither the gross row (21% away) nor Treasury's net score (zero). The module scores repeal without the R&D offset, which is the gross row, and the Wave 4 provenance lane adopted it through the ledger (`fdii_repeal.v1` -> `.v2`). Not leakage: the module's repeal identity runs on FDII income inverted from Treasury OTA's *tax expenditure* for the deduction ($13.023B/yr), a different published series from this repeal row.",
+      "sourcing_note": "Gross repeal raises $157,993 million, but Treasury pairs it one-for-one with 'Provide additional support for research and development expenditures' (-$157,993M), and the volume prints an explicit 'Subtotal, Repeal the deduction for foreign-derived intangible income' of $0. So the repository's -$200B matched neither the gross row (21% away) nor Treasury's net score (zero). The module scores repeal without the R&D offset, which is the gross row, and the Wave 4 provenance lane adopted it through the ledger (`fdii_repeal.v1` -> `.v2`). Not leakage: the module's repeal identity runs on FDII income inverted from Treasury OTA's *tax expenditure* for the deduction ($13.023B/yr), a different published series from this repeal row. No page shows this row since 2026-12-23. The page scores today's law, through `export_deduction_repeal`.",
       "budget_window": "FY2025-2034",
       "transcribed": true,
       "evidence_type": "specialized_benchmark_comparison",
@@ -4855,6 +4939,44 @@
         "abs_percent_difference": 22.25283330619771,
         "known_limitations": [
           "CBO measures the option on a baseline where the $10,000 cap lapses after 2025. P.L. 119-21 has since replaced that world with a $40,000 cap through 2029 reverting to $10,000 in 2030, so the target's baseline is no longer current law -- a model gap, not a target one, and one that needs a baseline-vintage concept the module does not have."
+        ],
+        "holdout_status": "calibration_reference"
+      }
+    },
+    {
+      "surface": "revenue_scorecard",
+      "severity": "warn",
+      "policy_id": "foreign_profits_full_rate",
+      "category": "International",
+      "rating": "Poor",
+      "message": "foreign_profits_full_rate has a Poor revenue scorecard rating.",
+      "details": {
+        "reason": "documented_or_generic_poor",
+        "direction_match": true,
+        "abs_percent_difference": 36.124889338585035,
+        "known_limitations": [
+          "JCT puts the option at $45.5B in FY2028 and the deduction it ends at $33.1B, although the option also lets companies credit more foreign tax. CBO's page does not say why. The calculator starts from the cost of the deduction and takes the extra credits off.",
+          "The credits come from one worldwide total of profits and taxes in 2023, so every company shares every credit.",
+          "The corporate minimum tax, the BEAT and the exception for highly taxed foreign income are left out."
+        ],
+        "holdout_status": "calibration_reference"
+      }
+    },
+    {
+      "surface": "revenue_scorecard",
+      "severity": "warn",
+      "policy_id": "export_deduction_repeal",
+      "category": "International",
+      "rating": "Poor",
+      "message": "export_deduction_repeal has a Poor revenue scorecard rating.",
+      "details": {
+        "reason": "documented_or_generic_poor",
+        "direction_match": true,
+        "abs_percent_difference": 33.601085994208304,
+        "known_limitations": [
+          "Published estimates are far apart: $166.6B over 2027-2036 from Tax Foundation and $710B over 2030-2039 from the Penn Wharton Budget Model, in a plan that first raises the corporate rate to 27% or more for large companies. Treasury puts the deduction's cost in FY2026-2030 28% above the JCT figures used here.",
+          "One average response is applied: 0.8% less profit reported for each point of tax. Profit from patents and brands is easier to move than other profit, so the response could be larger.",
+          "The corporate minimum tax and the BEAT are left out. A company that pays either would owe less of it once this deduction ends, so the change would raise less than shown."
         ],
         "holdout_status": "calibration_reference"
       }

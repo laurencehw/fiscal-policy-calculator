@@ -134,6 +134,7 @@ def test_corporate_and_tariff_pairs_are_additive_only(catalog):
         ["corporate-28pct", "tariff-universal-10pct"],
         ["tariff-china-60pct", "tariff-auto-25pct"],
         ["corporate-28pct", "pillar-two-adoption"],
+        ["fdii-repeal", "gilti-reform"],
         ["ss-donut-250k", "corporate-28pct"],
     ):
         report = classify_package(pair, catalog)

@@ -2,6 +2,34 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-014",
+      "date_logged": "2026-12-23",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/build",
+        "/audit",
+        "/methods",
+        "/ask",
+        "/budget"
+      ],
+      "affected_presets": [
+        "fdii-repeal",
+        "gilti-reform",
+        "international-package",
+        "pillar-two-adoption"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Four proposals about the foreign income of American companies were scored on the tax rules before July 2025, although their pages said the scores were changes from CBO's February 2026 baseline, which includes the July 2025 tax law. That law set new rules for this income from 2026. Over FY2026-2035, ending the deduction for export income (FDII) goes from -$110.7B to -$211.8B, because the old score used what the deduction cost under the earlier law. The other page showed the Biden budget's tax on foreign profits (GILTI) at -$230.3B. Two of the numbers behind that score had been set to reach a $280 billion figure that nobody published. The page now scores the version CBO published in December 2026, at -$292.0B. Both new scores start from what the Joint Committee on Taxation says today's deductions cost. The pages for adopting Pillar Two and for the Biden international package now say that they are older proposals and that I do not score them against today's law. Packages on today's law leave both out. Three of Build's starting packages had used the Biden package, and two of them Pillar Two. They now use the two live proposals.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_foreign_income.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_foreign_income.md",
+        "quote": "this group are still scored from the rules before it"
+      }
+    },
+    {
       "id": "ERR-2026-013",
       "date_logged": "2026-12-23",
       "severity": "substantive",

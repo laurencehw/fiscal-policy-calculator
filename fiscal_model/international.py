@@ -8,18 +8,24 @@ Models international corporate tax provisions including:
 4. Country-by-country minimum tax (UTPR)
 5. Profit shifting / base erosion provisions
 
+These are the rules before July 2025, which P.L. 119-21 replaced from 2026. The
+app's two live foreign-income proposals are scored in ``foreign_income.py``. This
+module still scores the archived Pillar Two and Biden package pages, and two
+scorecard rows that no page shows.
+
 Parameters, and whether each is fitted or transcribed — the distinction matters,
 because only the fitted ones make a small error bookkeeping rather than skill:
 
-- GILTI reform (Biden): **calibrated** to ~$280B/10yr (Treasury FY2025), through
-  two constants whose own comments say so
+- GILTI reform (Biden): **calibrated** through two constants whose own comments
+  say so, to $280B over ten years. No publication has that figure. Treasury's
+  FY2025 row is $373.9B and also covers inversions
 - FDII repeal: **transcribed**, not calibrated. Treasury OTA prices the
   deduction at $130.2B/10yr and the module runs a base x rate identity on the
   income that figure implies
-- Pillar Two adoption: **calibrated** to a ~$50-120B/10yr range (JCT estimates
-  vary, and are conditional — see below)
-- Combined Biden international package: ~$700-900B/10yr, of which this module
-  implements three provisions
+- Pillar Two adoption: **calibrated** to raise something inside JCT's scenarios,
+  which run from raising $102.6B to losing $56.5B (JCX-22-23, Table 2)
+- Combined Biden international package: Treasury's subtotal is $632.2B, of which
+  this module implements three provisions
 - The base-overlap term is **structural**: statutory rates and a published
   jurisdictional distribution, with no revenue level taken from either
 
@@ -419,30 +425,6 @@ def shared_claim_share(
         return 0.0
     return shared_total / smaller
 
-# CBO/JCT/Treasury estimates for validation
-CBO_INTERNATIONAL_ESTIMATES = {
-    "biden_gilti_reform": {
-        "10yr_score": -280.0,  # Raises $280B
-        "source": "Treasury FY2025 Green Book",
-        "description": "Country-by-country GILTI at 21%, eliminate QBAI exemption",
-    },
-    "fdii_repeal": {
-        "10yr_score": -200.0,
-        "source": "Treasury FY2025",
-        "description": "Repeal FDII deduction entirely",
-    },
-    "pillar_two_adoption": {
-        "10yr_score": -80.0,  # Range: $50-120B
-        "source": "JCT (2023)",
-        "description": "Adopt OECD Pillar Two qualified domestic minimum top-up tax",
-    },
-    "biden_full_international": {
-        "10yr_score": -700.0,
-        "source": "Treasury FY2025",
-        "description": "Full Biden international package (GILTI + FDII + UTPR)",
-    },
-}
-
 
 @dataclass
 class InternationalTaxPolicy(TaxPolicy):
@@ -692,7 +674,7 @@ def create_biden_gilti_reform() -> InternationalTaxPolicy:
     """Biden GILTI reform: country-by-country at 21%, eliminate QBAI."""
     return InternationalTaxPolicy(
         name="Biden GILTI Reform",
-        description="Country-by-country GILTI at 21% rate, eliminate QBAI exemption. Treasury estimate: -\\$280B/10yr.",
+        description="Country-by-country GILTI at 21% rate, eliminate QBAI exemption, on the rules before July 2025.",
         reform_type=InternationalReformType.GILTI_REFORM,
         gilti_country_by_country=True,
         gilti_new_rate=0.21,
@@ -704,7 +686,7 @@ def create_fdii_repeal() -> InternationalTaxPolicy:
     """Repeal FDII deduction."""
     return InternationalTaxPolicy(
         name="Repeal FDII",
-        description="Repeal Foreign-Derived Intangible Income deduction. Treasury estimate: -\\$200B/10yr.",
+        description="Repeal Foreign-Derived Intangible Income deduction, on the rules before July 2025.",
         reform_type=InternationalReformType.FDII_REPEAL,
         fdii_repeal=True,
     )
@@ -714,7 +696,7 @@ def create_pillar_two_adoption() -> InternationalTaxPolicy:
     """Adopt OECD Pillar Two 15% global minimum."""
     return InternationalTaxPolicy(
         name="Pillar Two Adoption",
-        description="Adopt OECD Pillar Two qualified domestic minimum top-up tax at 15%. JCT estimate: -\\$80B/10yr.",
+        description="Adopt OECD Pillar Two qualified domestic minimum top-up tax at 15%, on the rules before July 2025.",
         reform_type=InternationalReformType.PILLAR_TWO,
         pillar_two_adopt=True,
         pillar_two_rate=0.15,
@@ -725,7 +707,7 @@ def create_biden_full_international() -> InternationalTaxPolicy:
     """Biden full international package."""
     return InternationalTaxPolicy(
         name="Biden International Package",
-        description="Biden international reform: GILTI at 21% per-country + FDII repeal + UTPR. Treasury full package: -\\$700B/10yr (model covers core provisions).",
+        description="Biden international reform: GILTI at 21% per-country + FDII repeal + UTPR, on the rules before July 2025 (three provisions of a wider package).",
         reform_type=InternationalReformType.CUSTOM,
         gilti_country_by_country=True,
         gilti_new_rate=0.21,
@@ -745,22 +727,3 @@ def create_pillar_two_with_utpr() -> InternationalTaxPolicy:
         adopt_utpr=True,
         pillar_two_rate=0.15,
     )
-
-
-INTERNATIONAL_VALIDATION_SCENARIOS = {
-    "biden_gilti_reform": {
-        "factory": "create_biden_gilti_reform",
-        "expected_10yr": -280.0,
-        "source": "Treasury FY2025",
-    },
-    "fdii_repeal": {
-        "factory": "create_fdii_repeal",
-        "expected_10yr": -200.0,
-        "source": "Treasury FY2025",
-    },
-    "pillar_two": {
-        "factory": "create_pillar_two_adoption",
-        "expected_10yr": -80.0,
-        "source": "JCT (2023)",
-    },
-}

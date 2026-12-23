@@ -197,7 +197,6 @@ _GROUP_LABELS: dict[str, str] = {
     "aca-premium-credits": "ACA credit option",
     "top-marginal-rate": "top-rate option",
     "individual-rate-cut": "rate-cut option",
-    "international-package": "international option",
     "irs-enforcement": "enforcement option",
     "drug-pricing": "drug-pricing option",
     "carbon-tax": "carbon tax level",

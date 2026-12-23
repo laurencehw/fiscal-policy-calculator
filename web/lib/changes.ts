@@ -210,6 +210,14 @@ const TODAYS_LAW_REASONS: Record<string, string> = {
 for (const [id, text] of Object.entries(TODAYS_LAW_REASONS)) {
   CHANGE_REASONS[`2026-12-23:${id}`] = { text, href: `${REPO}/404` };
 }
+CHANGE_REASONS["2026-12-23:gilti-reform"] = {
+  text: "The old figure was for the Biden budget's version, on the tax rules before July 2025. The score is now for the version CBO published in December 2026, on today's rules",
+  href: `${REPO}/405`,
+};
+CHANGE_REASONS["2026-12-23:fdii-repeal"] = {
+  text: "The old figure started from what the deduction cost under the law before July 2025. The score now starts from what the Joint Committee on Taxation says it costs today",
+  href: `${REPO}/405`,
+};
 
 export function changeReason(item: ChangeItem): { text: string; href: string } | null {
   return CHANGE_REASONS[`${item.date}:${item.id}`] ?? null;

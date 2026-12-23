@@ -27,6 +27,7 @@ MODULE_ORDER: tuple[str, ...] = (
     "individual_income",
     "capital_gains",
     "corporate",
+    "foreign_income",
     "estate",
     "payroll",
     "credits",

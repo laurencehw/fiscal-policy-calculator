@@ -270,11 +270,9 @@ _REVISED_LABELS: dict[str, str] = {
     "auto_tariff_25": "\U0001f3ed 25% Auto Tariff (-$386B)",
     "biden_eitc_childless": "\U0001f4bc EITC Childless Expansion (Treasury: $163B)",
     "biden_full_international": "\U0001f30d Biden International Package (-$632B)",
-    "biden_gilti_reform": "\U0001f30d Biden GILTI Reform (-$374B)",
     "eliminate_salt": "\U0001f4cb Eliminate SALT Deduction (-$207B)",
     "extend_enhanced_ptc": "\U0001f3e5 Restore ACA Enhanced PTCs ($350B)",
     "extend_tcja_amt": "⚖️ AMT: Extend TCJA Relief ($1.36T)",
-    "fdii_repeal": "\U0001f30d Repeal FDII (-$158B)",
     "ira_enforcement": "\U0001f50d IRA Enforcement Funding (-$180B)",
     "pillar_two_adoption": "\U0001f30d Pillar Two Adoption (-$80B)",
     "reciprocal_tariffs": "\U0001f3ed Reciprocal Tariffs (-$1.5T)",
@@ -308,6 +306,12 @@ _REVISED_LABELS: dict[str, str] = {
         "\U0001f3e0 Lower the Estate Exemption to $3.5M (-$430B)"
     ),
 }
+
+#: Revised rows no page shows any more, so no label carries their figure. Both
+#: pages moved to a proposal on today's law with a row of its own (lane
+#: REVIEW-foreign-income), and the row keeps the figure for the law its document
+#: measured, in the scenario itself.
+_REVISED_WITHOUT_A_PAGE = frozenset({"biden_gilti_reform", "fdii_repeal"})
 
 #: List prices that quote another publisher on today's law while the scorecard
 #: row keeps the figure for the law its own document measured. Build shows
@@ -347,11 +351,9 @@ _STABLE_IDS_FOR_REVISED: dict[str, str] = {
     "auto_tariff_25": "tariff-auto-25pct",
     "biden_eitc_childless": "eitc-childless-expansion",
     "biden_full_international": "international-package",
-    "biden_gilti_reform": "gilti-reform",
     "eliminate_salt": "salt-deduction-eliminate",
     "extend_enhanced_ptc": "aca-ptc-extend-enhanced",
     "extend_tcja_amt": "amt-extend-tcja-relief",
-    "fdii_repeal": "fdii-repeal",
     "ira_enforcement": "irs-enforcement-ira",
     "pillar_two_adoption": "pillar-two-adoption",
     "reciprocal_tariffs": "tariff-reciprocal",
@@ -480,7 +482,8 @@ def test_the_app_labels_carry_the_revised_figures():
     """Preset labels embed the official number, so a moved target that leaves
     the label alone would show the app quoting a figure the scorecard no longer
     scores against. The label and its ``preset_ids`` twin must move together."""
-    assert set(_REVISED_LABELS) == set(REVISED_POLICY_IDS)
+    assert not set(_REVISED_LABELS) & _REVISED_WITHOUT_A_PAGE
+    assert set(_REVISED_LABELS) | _REVISED_WITHOUT_A_PAGE == set(REVISED_POLICY_IDS)
 
     for policy_id, label in sorted(_REVISED_LABELS.items()):
         assert label in CBO_SCORE_MAP, f"{label} missing from CBO_SCORE_MAP"
@@ -540,11 +543,41 @@ def test_the_app_labels_carry_the_revised_figures():
         # REVIEW-todays-law.
         "\U0001f3e0 Biden Estate Reform (-$450B)",
         "\U0001f4cb Eliminate SALT Deduction (-$1.62T)",
+        # REVIEW-foreign-income.
+        "\U0001f30d Biden GILTI Reform (-$374B)",
+        "\U0001f30d Repeal FDII (-$158B)",
     ):
         assert stale not in CBO_SCORE_MAP
         assert stale not in PRESET_POLICIES
         assert stale not in PRESET_ID_BY_LABEL
         assert stale not in SCORE_ONLY_ID_BY_LABEL
+
+
+def test_the_rows_without_a_page_still_carry_the_live_figure():
+    """No label can hold these two to the ledger, so this does."""
+    from fiscal_model.validation.scenarios import (
+        INTERNATIONAL_VALIDATION_SCENARIOS_COMPARE,
+    )
+
+    for policy_id in _REVISED_WITHOUT_A_PAGE:
+        scenario = INTERNATIONAL_VALIDATION_SCENARIOS_COMPARE[policy_id]
+        assert "preset" not in scenario, policy_id
+        assert scenario["expected_10yr"] == pytest.approx(
+            live_target_for(policy_id).official_10yr_billions
+        ), policy_id
+
+
+def test_the_old_foreign_income_names_still_open_their_pages():
+    """In a link somebody saved, with the old figure or without it."""
+    from fiscal_model.preset_ids import preset_id_for_token
+
+    for old, preset_id in (
+        ("\U0001f30d Biden GILTI Reform (-$374B)", "gilti-reform"),
+        ("Biden GILTI Reform", "gilti-reform"),
+        ("\U0001f30d Repeal FDII (-$158B)", "fdii-repeal"),
+        ("Repeal FDII", "fdii-repeal"),
+    ):
+        assert preset_id_for_token(old) == preset_id, old
 
 
 def test_the_labels_h9_left_quoting_a_superseded_figure_are_declared():

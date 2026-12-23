@@ -287,6 +287,13 @@ class TestExclusiveGroups:
             assert all(child in known for child in children)
             assert parent not in children
 
+    def test_either_foreign_income_proposal_replaces_the_archived_package(self) -> None:
+        """They change different deductions, so a reader may choose both."""
+        live = {"gilti-reform", "fdii-repeal"}
+        assert pid.conflicting_selections(sorted(live)) == []
+        for part in live:
+            assert pid.conflicting_selections([part, "international-package"]), part
+
     def test_catalog_entries_carry_their_groups(self) -> None:
         donut = PRESETS_BY_ID["ss-donut-250k"]
         assert donut["exclusive_group"] == "ss-wage-cap"
@@ -294,9 +301,6 @@ class TestExclusiveGroups:
         # A preset can sit in two groups; the plural field is authoritative.
         no_salt = PRESETS_BY_ID["tcja-extension-no-salt-cap"]
         assert set(no_salt["exclusive_groups"]) == {"tcja-extension", "salt-cap"}
-        assert PRESETS_BY_ID["gilti-reform"]["exclusive_group"] == (
-            "international-package"
-        )
         assert PRESETS_BY_ID["carbon-tax-50"]["exclusive_groups"] == ("carbon-tax",)
 
     def test_exclusive_groups_for_accepts_labels_and_ids(self) -> None:
@@ -496,7 +500,8 @@ class TestScorablePolicyMap:
 
     def test_map_carries_preset_ids(self) -> None:
         mapped = build_scorable_policy_map(PRESET_POLICIES)
-        assert mapped["🌍 Repeal FDII (-$158B)"]["preset_id"] == "fdii-repeal"
+        label = "🌍 End the FDII Export Deduction (-$167B)"
+        assert mapped[label]["preset_id"] == "fdii-repeal"
 
     def test_no_preset_package_is_empty(self) -> None:
         """4 of the 12 curated packages resolved to nothing before the fix."""

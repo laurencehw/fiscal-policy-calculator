@@ -11,6 +11,7 @@ const EXPECTED_MODULE_ORDER = [
   "individual_income",
   "capital_gains",
   "corporate",
+  "foreign_income",
   "estate",
   "payroll",
   "credits",
@@ -28,13 +29,12 @@ const PREEXISTING_METHODS_PCT_LINES: readonly string[] = [
   "the 28% corporate rate, its in-window feedback is close to Tax Foundation",
 ];
 
-test("methods-modules.json ships the ten engine modules in required order", () => {
+test("methods-modules.json ships every engine module in the required order", () => {
   const filePath = path.join(DATA_DIR, "methods-modules.json");
   assert.ok(fs.existsSync(filePath), "expected site_data/methods-modules.json to exist");
 
   const data = methodsModules();
   assert.equal(data.schema, "fiscal-policy-calculator/methods-modules/v1");
-  assert.equal(data.modules.length, 10);
   assert.deepEqual(
     data.modules.map((mod) => mod.id),
     [...EXPECTED_MODULE_ORDER],

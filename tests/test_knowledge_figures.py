@@ -1,10 +1,11 @@
-"""Two of the assistant's notes quote this calculator, so their figures are pinned.
+"""Three of the assistant's notes quote this calculator, so their figures are pinned.
 
 Ask retrieves the notes in ``fiscal_model/assistant/knowledge`` and repeats what
 they say. A note does not move when a score or the baseline does. The baseline
-note described law that had ended eighteen months earlier, and the 2017-law note
-quoted a cost the calculator no longer gives. These tests read the
-figures back out of the text and compare them with what the app shows.
+note described law that had ended eighteen months earlier, the 2017-law note
+quoted a cost the calculator no longer gives, and the foreign-income note did both.
+These tests read the figures back out of the text and compare them with what the app
+shows.
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ from fiscal_model.baseline import APP_DEFAULT_START_YEAR
 from fiscal_model.preset_handler import create_policy_from_preset
 from fiscal_model.preset_ids import label_for_preset_id
 from fiscal_model.scoring import FiscalPolicyScorer
+from fiscal_model.validation.specialized_sectoral import validate_sectoral_policy
 
 KNOWLEDGE = Path(fiscal_model.__file__).parent / "assistant" / "knowledge"
 
@@ -97,6 +99,31 @@ def test_the_2017_law_note_quotes_the_three_live_scores(scorer: FiscalPolicyScor
         policy = create_policy_from_preset(PRESET_POLICIES[label_for_preset_id(preset_id)])
         score = scorer.score_policy(policy, dynamic=False).total_10_year_cost
         assert figure == pytest.approx(score, abs=0.5), preset_id
+
+
+def test_the_foreign_income_note_quotes_the_two_live_scores(scorer: FiscalPolicyScorer):
+    note = _note("international_tax.md")
+    window = f"FY{APP_DEFAULT_START_YEAR}-{APP_DEFAULT_START_YEAR + 9}"
+    quoted = _figures(
+        note,
+        rf"This calculator \({window}\): \$([\d,]+) billion from taxing foreign profits "
+        r"at the full rate with full credits, and \$([\d,]+) billion from ending the export",
+    )
+    for preset_id, figure in zip(("gilti-reform", "fdii-repeal"), quoted, strict=True):
+        policy = create_policy_from_preset(PRESET_POLICIES[label_for_preset_id(preset_id)])
+        score = scorer.score_policy(policy, dynamic=False).total_10_year_cost
+        assert figure == pytest.approx(-score, abs=0.5), preset_id
+
+    under, over = _figures(
+        note, r"the first is (\d+)% below CBO's figure and the second is (\d+)% above Tax"
+    )
+    gaps = {
+        row: validate_sectoral_policy("International", row, verbose=False).percent_difference
+        for row in ("foreign_profits_full_rate", "export_deduction_repeal")
+    }
+    # The published figures are negative, so a positive gap is a score that raises less.
+    assert under == pytest.approx(gaps["foreign_profits_full_rate"], abs=0.5)
+    assert over == pytest.approx(-gaps["export_deduction_repeal"], abs=0.5)
 
 
 def test_no_note_still_says_the_2017_provisions_are_due_to_expire():

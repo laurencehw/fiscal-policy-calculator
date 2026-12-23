@@ -66,10 +66,12 @@ docs/METHODOLOGY.md.
   2025, rising 1% a year through 2029, and returns it to \$10,000 from
   2030. It shrinks for incomes above \$500,000. Ending the cap on today's
   law costs about \$916 billion over 2027-2036 (Tax Foundation, July 2026).
-- **GILTI**: Global Intangible Low-Taxed Income — tax on foreign-source
-  earnings of US multinationals.
-- **FDII**: Foreign-Derived Intangible Income — preferential rate on
-  US export-related intangible income.
+- **GILTI**: Global Intangible Low-Taxed Income, the tax on the profits of
+  American companies' foreign subsidiaries. Since January 2026 the law calls
+  that income "net CFC tested income" and taxes it at 12.6% before credits.
+- **FDII**: Foreign-Derived Intangible Income, a lower rate on what companies
+  earn at home from foreign customers. Since January 2026 the law calls it
+  "foreign-derived deduction eligible income" and taxes it at 14%.
 - **NIIT**: Net Investment Income Tax — 3.8% on investment income for
   high earners (enacted as part of the ACA).
 - **AMT**: Alternative Minimum Tax. Individual AMT was largely

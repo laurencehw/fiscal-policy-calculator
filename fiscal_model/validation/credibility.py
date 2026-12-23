@@ -664,6 +664,7 @@ _POLICY_CLASS_NAME_TO_CATEGORY: dict[str, str] = {
     "TariffPolicy": "Trade",
     "ClimateEnergyPolicy": "Climate",
     "InternationalTaxPolicy": "International",
+    "ForeignIncomePolicy": "International",
     "DrugPricingPolicy": "Pharma",
     "IRSEnforcementPolicy": "Enforcement",
     "CorporateTaxPolicy": "Corporate",

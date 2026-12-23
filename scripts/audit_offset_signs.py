@@ -63,6 +63,7 @@ from fiscal_model.corporate import (
 from fiscal_model.credits_core import CreditType, TaxCreditPolicy
 from fiscal_model.enforcement import IRSEnforcementPolicy
 from fiscal_model.estate import EstateTaxPolicy
+from fiscal_model.foreign_income import EXPORT_INCOME, ForeignIncomePolicy
 from fiscal_model.international import (
     InternationalReformType,
     InternationalTaxPolicy,
@@ -367,6 +368,24 @@ def build_cases() -> list[Case]:
                 gilti_new_rate=0.05,
             ),
             note="profit-shifting elasticity is never zeroed by a factory",
+        ),
+        Case(
+            "ForeignIncomePolicy",
+            "foreign_income.py",
+            lambda: ForeignIncomePolicy(
+                name="End the export deduction",
+                description="synthetic increase",
+                income=EXPORT_INCOME,
+                start_year=2026,
+            ),
+            lambda: ForeignIncomePolicy(
+                name="Export deduction to 50%",
+                description="synthetic cut",
+                income=EXPORT_INCOME,
+                deduction_share=0.50,
+                start_year=2026,
+            ),
+            note="export income only; foreign profits book no response",
         ),
         Case(
             "PayrollTaxPolicy",

@@ -273,7 +273,7 @@
       "a": "corporate-15pct",
       "b": "fdii-repeal",
       "kind": "interacting",
-      "share": -0.28571428571428575,
+      "share": -0.24450549450549472,
       "reference": "fdii-repeal",
       "method": "calculator"
     },
@@ -281,23 +281,15 @@
       "a": "corporate-15pct",
       "b": "gilti-reform",
       "kind": "interacting",
-      "share": 0.16611295681063123,
+      "share": -0.7215885064205979,
       "reference": "gilti-reform",
-      "method": "calculator"
-    },
-    {
-      "a": "corporate-15pct",
-      "b": "international-package",
-      "kind": "interacting",
-      "share": 0.01872354449674038,
-      "reference": "international-package",
       "method": "calculator"
     },
     {
       "a": "corporate-28pct",
       "b": "fdii-repeal",
       "kind": "interacting",
-      "share": 0.33333333333333354,
+      "share": 0.24358974358974358,
       "reference": "fdii-repeal",
       "method": "calculator"
     },
@@ -305,16 +297,8 @@
       "a": "corporate-28pct",
       "b": "gilti-reform",
       "kind": "interacting",
-      "share": -0.19379844961240314,
+      "share": 0.39449924373880696,
       "reference": "gilti-reform",
-      "method": "calculator"
-    },
-    {
-      "a": "corporate-28pct",
-      "b": "international-package",
-      "kind": "interacting",
-      "share": -0.021844135246197098,
-      "reference": "international-package",
       "method": "calculator"
     },
     {
@@ -332,22 +316,6 @@
       "share": null,
       "reference": null,
       "method": null
-    },
-    {
-      "a": "gilti-reform",
-      "b": "pillar-two-adoption",
-      "kind": "interacting",
-      "share": -0.26578073089701004,
-      "reference": "gilti-reform",
-      "method": "calculator"
-    },
-    {
-      "a": "international-package",
-      "b": "pillar-two-adoption",
-      "kind": "interacting",
-      "share": -0.17302285343522456,
-      "reference": "international-package",
-      "method": "calculator"
     },
     {
       "a": "salt-cap-repeal",

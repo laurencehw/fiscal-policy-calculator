@@ -62,11 +62,13 @@ def test_the_ira_already_ended_figure_is_jcts_subchapter_a_row():
     assert answer.already_ended_billions == pytest.approx(-542.653)
 
 
-def test_two_proposals_are_not_scored_against_todays_law():
-    """Neither has a figure for today, so each answer says what changed and where to read it."""
+def test_four_proposals_are_not_scored_against_todays_law():
+    """None has a figure for today, so each answer says what changed and where to read it."""
     funding = current_law_answer("🔍 IRA Enforcement Funding (-$180B)")
     extension = current_law_answer("🌱 Extend IRA Credits Beyond 2032")
-    for answer in (funding, extension):
+    package = current_law_answer("🌍 Biden International Package (-$632B)")
+    pillar_two = current_law_answer("🌍 Pillar Two Adoption (-$80B)")
+    for answer in (funding, extension, package, pillar_two):
         assert answer is not None and answer.kind == "not_computed"
         assert answer.already_ended_billions is None
         assert "not scored" in answer.reason
@@ -74,6 +76,22 @@ def test_two_proposals_are_not_scored_against_todays_law():
     assert "$79.4 billion" in funding.reason and "$53.5 billion" in funding.reason
     assert funding.url.startswith("https://www.tigta.gov/")
     assert "P.L. 119-21" in extension.reason and extension.source == JCX_35_25
+    assert "P.L. 119-21" in pillar_two.reason and "January 2026" in pillar_two.reason
+
+
+def test_the_two_parts_the_package_points_at_are_scored_against_todays_law():
+    from fiscal_model.policy_status import get_policy_status
+
+    package = current_law_answer("🌍 Biden International Package (-$632B)")
+    assert package is not None
+    for preset_id, name in (
+        ("gilti-reform", "taxing foreign profits at the full rate"),
+        ("fdii-repeal", "ending the FDII export deduction"),
+    ):
+        label = next(lbl for lbl, pid in PRESET_ID_BY_LABEL.items() if pid == preset_id)
+        status = get_policy_status(label)
+        assert status is not None and not status.pre_2025_law, preset_id
+        assert name in package.reason, preset_id
 
 
 def test_the_export_carries_the_answer_only_for_pre_2025_law_presets():

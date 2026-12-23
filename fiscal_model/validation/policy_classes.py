@@ -23,7 +23,7 @@ Two callers, two entry points, **one vocabulary**:
 The second is not the first with a different argument, and the difference is the
 point.
 
-**Why the object route is an allowlist and not a ``policy_type`` lookup.** Four
+**Why the object route is an allowlist and not a ``policy_type`` lookup.** Five
 modules carry a ``policy_type`` that does not describe the reform they price,
 and a type-only rule would hand each of them a band measured on something else:
 
@@ -32,8 +32,9 @@ Module                       ``policy_type``  What a type-only rule would claim
 ===========================  ==============  ====================================
 ``AMTPolicy``                ``income_tax``   the ordinary-rate band, though no
                                               Tier 1 row scores an AMT reform
-``InternationalTaxPolicy``   ``corporate_tax`` the corporate band, whose one row
-                                              is a *statutory rate* change
+``InternationalTaxPolicy``   ``corporate_tax`` the corporate band, whose rows are
+                                              *statutory rate* changes
+``ForeignIncomePolicy``      ``corporate_tax`` the same
 ``IRSEnforcementPolicy``     ``income_tax``   the ordinary-rate band, though no
                                               Tier 1 row scores an appropriation
 ``TCJAExtensionPolicy``      ``income_tax``   the ordinary-rate band, for a
@@ -42,7 +43,7 @@ Module                       ``policy_type``  What a type-only rule would claim
 
 So the route is keyed on the **policy class**, the default is "no class", and
 every ``Policy`` subclass in the tree is named either in :data:`_CLASS_ROUTE` or
-in :data:`NO_TIER1_CLASS` with a reason. ``tests/test_policy_classes.py`` fails
+in :data:`NO_TIER1_CLASS` with a reason. ``tests/test_empirical_bands.py`` fails
 on a subclass in neither, because "a module nobody swept" is how PR #119's four
 offset-sign defects got in.
 
@@ -162,16 +163,19 @@ _DISCRETIONARY_SPENDING_TYPES = frozenset(
 #: cannot silently inherit somebody else's accuracy.
 #:
 #: **These sentences are rendered to users**, so each says what the battery does
-#: not measure and stops there. Four of these classes — ``AMTPolicy``,
-#: ``IRSEnforcementPolicy``, ``InternationalTaxPolicy`` and
-#: ``TCJAExtensionPolicy`` — are also the four whose ``policy_type`` would send
-#: a type-only rule to the wrong band; that is this module's docstring's
+#: not measure and stops there. Five of these classes — ``AMTPolicy``,
+#: ``ForeignIncomePolicy``, ``IRSEnforcementPolicy``, ``InternationalTaxPolicy``
+#: and ``TCJAExtensionPolicy`` — are also the five whose ``policy_type`` would
+#: send a type-only rule to the wrong band; that is this module's docstring's
 #: business, not the caption's.
 NO_TIER1_CLASS: dict[str, str] = {
     "AMTPolicy": "no pre-registered row scores an AMT reform",
     "ClimateEnergyPolicy": "no pre-registered row scores a carbon price or an energy credit",
     "DrugPricingPolicy": "no pre-registered row scores a drug-pricing reform",
     "EstateTaxPolicy": "no pre-registered row scores an estate-tax reform",
+    "ForeignIncomePolicy": (
+        "no pre-registered row scores a change in the tax on foreign income"
+    ),
     "IRSEnforcementPolicy": "no pre-registered row scores an enforcement appropriation",
     "InternationalTaxPolicy": (
         "the one pre-registered corporate row is a statutory rate change, not a "

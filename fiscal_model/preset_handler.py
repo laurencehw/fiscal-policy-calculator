@@ -46,10 +46,12 @@ from fiscal_model.enforcement import (
     create_high_income_enforcement,
     create_ira_enforcement,
 )
+from fiscal_model.foreign_income import (
+    create_export_deduction_repeal,
+    create_foreign_profits_full_rate,
+)
 from fiscal_model.international import (
     create_biden_full_international,
-    create_biden_gilti_reform,
-    create_fdii_repeal,
     create_pillar_two_adoption,
 )
 from fiscal_model.pharma import (
@@ -302,18 +304,16 @@ def _create_expenditure_policy(preset_data: dict):
 
 def _create_international_policy(preset_data: dict):
     """Create international tax policy based on type."""
-    intl_type = preset_data.get("international_type", "biden_gilti")
+    intl_type = preset_data.get("international_type", "foreign_profits_full_rate")
 
-    if intl_type == "biden_gilti":
-        return create_biden_gilti_reform()
-    elif intl_type == "fdii_repeal":
-        return create_fdii_repeal()
+    if intl_type == "export_deduction_repeal":
+        return create_export_deduction_repeal()
     elif intl_type == "pillar_two":
         return create_pillar_two_adoption()
     elif intl_type == "biden_full":
         return create_biden_full_international()
     else:
-        return create_biden_gilti_reform()
+        return create_foreign_profits_full_rate()
 
 
 def _create_enforcement_policy(preset_data: dict):

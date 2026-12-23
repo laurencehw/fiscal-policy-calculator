@@ -84,12 +84,15 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 #: A new qualifying row arrives as a draft and must be added here until the owner
 #: approves it. The three 2017-law rows were rewritten when that extension began
 #: to repeat published amounts (planning/lanes/REVIEW_tcja_extension_scope.md).
-#: The other two arrived when the household proposals were scored against today's
-#: law (planning/lanes/REVIEW_todays_law.md).
+#: Two arrived when the household proposals were scored against today's law
+#: (planning/lanes/REVIEW_todays_law.md), and two with the foreign-income
+#: proposals (planning/lanes/REVIEW_foreign_income.md).
 STILL_DRAFT: frozenset[str] = frozenset(
     {
         "amt_repeal_current_law",
         "biden_estate_reform",
+        "export_deduction_repeal",
+        "foreign_profits_full_rate",
         "pl119_21_amt_exemption",
         "pl119_21_estate_gift_exemption",
         "pl119_21_salt_cap_40k",

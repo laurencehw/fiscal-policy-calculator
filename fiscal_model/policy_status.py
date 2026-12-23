@@ -51,6 +51,9 @@ text of the bills they name: H.R. 2763 (9 April 2025), H.R. 1301 (13 February
 2025) and S. 4196 (March 2026). The IRS funding entry rests on the Treasury
 Inspector General for Tax Administration's report 2026-IE-R014 (1 September
 2026), and the clean-energy extension on JCT JCX-35-25, chapter 5, subchapter A.
+The foreign-income entries were checked against H.R. 995 and S. 409 (February
+2025), and the Pillar Two one against EY's report on the agreement of 5 January
+2026 (EY Tax News 2026-0115).
 """
 
 from __future__ import annotations
@@ -62,8 +65,8 @@ STATUS_AS_OF = "2026-11-17"
 #: When the tariff entries were last checked against the sources above.
 TARIFF_STATUS_AS_OF = "2026-12-23"
 
-#: When the child credit, estate tax, AMT, IRS funding and clean-energy extension
-#: entries were last checked.
+#: When the child credit, estate tax, AMT, foreign-income, IRS funding and
+#: clean-energy extension entries were last checked.
 TODAYS_LAW_STATUS_AS_OF = "2026-12-23"
 
 #: What the five tariff scores are changes from, as a phrase that completes
@@ -209,9 +212,42 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
     ),
     "📋 Eliminate Step-Up Basis (-$500B)": PolicyStatus("proposed", _GREEN_BOOK_NOTE),
     "💰 Expand NIIT (JCT: -$250B)": PolicyStatus("proposed", _GREEN_BOOK_NOTE),
-    "🌍 Biden GILTI Reform (-$374B)": PolicyStatus("proposed", _GREEN_BOOK_NOTE),
-    "🌍 Repeal FDII (-$158B)": PolicyStatus("proposed", _GREEN_BOOK_NOTE),
-    "🌍 Biden International Package (-$632B)": PolicyStatus("proposed", _GREEN_BOOK_NOTE),
+    "🌍 Tax Foreign Profits at the Full Rate (-$468B)": PolicyStatus(
+        "proposed",
+        "Not enacted. The July 2025 law (P.L. 119-21) set this deduction at 40% from "
+        "2026, where the earlier law would have cut it from 50% to 37.5%, and raised "
+        "the share of foreign tax that can be credited from 80% to 90%. The score is "
+        "measured against that. The closest bill, the No Tax Breaks for Outsourcing "
+        "Act (H.R. 995 and S. 409, February 2025), would also end the deduction and "
+        "credit all foreign tax, but it works out the tax country by country.",
+        as_of=TODAYS_LAW_STATUS_AS_OF,
+    ),
+    "🌍 End the FDII Export Deduction (-$167B)": PolicyStatus(
+        "proposed",
+        "Not enacted. The July 2025 law (P.L. 119-21) set this deduction at 33.34% from "
+        "2026, where the earlier law would have cut it to 21.875%, and the score is "
+        "measured against that. The No Tax Breaks for Outsourcing Act (H.R. 995 and "
+        "S. 409, February 2025) would end it.",
+        as_of=TODAYS_LAW_STATUS_AS_OF,
+    ),
+    "🌍 Biden International Package (-$632B)": PolicyStatus(
+        "proposed",
+        f"{_GREEN_BOOK_NOTE} The July 2025 law (P.L. 119-21) has since changed the "
+        "two deductions the package starts from, and the score is measured against "
+        "the rules before it.",
+        pre_2025_law=True,
+        as_of=TODAYS_LAW_STATUS_AS_OF,
+    ),
+    "🌍 Pillar Two Adoption (-$80B)": PolicyStatus(
+        "proposed",
+        "Not enacted. The score is measured against the law before July 2025, and the "
+        "published estimates beside it are from June 2023. Since then the July 2025 "
+        "law (P.L. 119-21) has rewritten the U.S. tax on foreign profits, and in "
+        "January 2026 the countries in the agreement exempted American groups from "
+        "its two cross-border taxes.",
+        pre_2025_law=True,
+        as_of=TODAYS_LAW_STATUS_AS_OF,
+    ),
     "Top Rate to 39.6% (Biden FY2025)": PolicyStatus(
         "proposed",
         f"{_GREEN_BOOK_NOTE} The July 2025 law (P.L. 119-21) made the 37% top "

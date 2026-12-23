@@ -46,6 +46,7 @@ def policy_family(policy: Any) -> str:
         "TemporaryDeductionPolicy": "tax_expenditure",
         "TCJAExtensionPolicy": "tcja",
         "InternationalTaxPolicy": "international",
+        "ForeignIncomePolicy": "international",
         "TradePolicy": "trade",
         "ClimatePolicy": "climate",
         "EnforcementPolicy": "enforcement",

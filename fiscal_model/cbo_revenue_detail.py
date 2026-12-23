@@ -5,8 +5,9 @@ One reader for the CSV :mod:`scripts.fetch_cbo_revenue_detail` writes
 (``cbo-data`` ``revenue_detail/annual_fy_{edition}.csv``, CBO's *Revenue
 Projections, by Category*). Read-only and cached.
 
-**What is wired.** ``rev_estate_gift``, by :mod:`fiscal_model.estate_receipts`.
-Everything else is transcribed and unread.
+**What is wired.** ``rev_estate_gift``, by :mod:`fiscal_model.estate_receipts`,
+and ``rev_corporate_income``, by :mod:`fiscal_model.foreign_income`. Everything
+else is transcribed and unread.
 
 **What it may be used for.** Like the income detail and the tax-parameter
 schedule, this is CBO's own projection, transcribed; it must never be used to

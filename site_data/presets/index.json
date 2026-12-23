@@ -714,39 +714,39 @@
     },
     {
       "id": "gilti-reform",
-      "name": "🌍 Biden GILTI Reform (-$374B)",
-      "display_name": "Biden GILTI Reform",
-      "description": "Country-by-country GILTI at 21% and no QBAI exemption. Published estimate: raises about \\$374B over ten years (Treasury, FY2025 Green Book).",
-      "cbo_score": -373.9,
-      "cbo_source": "Treasury (FY2025 Green Book)",
-      "cbo_date": "2024-03",
+      "name": "🌍 Tax Foreign Profits at the Full Rate (-$468B)",
+      "display_name": "Tax Foreign Profits at the Full Rate",
+      "description": "End the 40% deduction for the profits of American companies' foreign subsidiaries, and let companies credit all of the foreign tax on those profits, up from 90%. The profits would face the full 21% corporate rate before credits, up from 12.6%. The tax on them used to be called GILTI. Published estimate: raises about \\$468B over FY2027-2036 (CBO, Options for Reducing the Deficit: 2027 to 2036, Option 52).",
+      "cbo_score": -467.6,
+      "cbo_source": "CBO, Options 2027-2036, Option 52",
+      "cbo_date": "2026-12",
       "cbo_published": true,
       "status": {
         "status": "proposed",
         "label": "Proposed — not enacted",
-        "note": "FY2025 Treasury Green Book proposal (Biden administration); not enacted.",
+        "note": "Not enacted. The July 2025 law (P.L. 119-21) set this deduction at 40% from 2026, where the earlier law would have cut it from 50% to 37.5%, and raised the share of foreign tax that can be credited from 80% to 90%. The score is measured against that. The closest bill, the No Tax Breaks for Outsourcing Act (H.R. 995 and S. 409, February 2025), would also end the deduction and credit all foreign tax, but it works out the tax country by country.",
         "pre_2025_law": false,
         "scored_against": null,
-        "as_of": "2026-11-17",
+        "as_of": "2026-12-23",
         "current_law": null
       }
     },
     {
       "id": "fdii-repeal",
-      "name": "🌍 Repeal FDII (-$158B)",
-      "display_name": "Repeal FDII",
-      "description": "Repeal the deduction for foreign-derived intangible income (FDII). Published estimate: raises about \\$158B over ten years (Treasury, FY2025 Green Book, before the R&D proposal Treasury pairs it with).",
-      "cbo_score": -158.0,
-      "cbo_source": "Treasury (FY2025 Green Book)",
-      "cbo_date": "2024-03",
+      "name": "🌍 End the FDII Export Deduction (-$167B)",
+      "display_name": "End the FDII Export Deduction",
+      "description": "End the 33.34% deduction for what American companies earn at home from foreign customers. That income would face the full 21% corporate rate, up from 14%. The deduction used to be called FDII. Published estimate: raises about \\$167B over 2027-2036 (Tax Foundation, Options for Reforming America's Tax Code 3.0, Option 64).",
+      "cbo_score": -166.6,
+      "cbo_source": "Tax Foundation",
+      "cbo_date": "2026-07",
       "cbo_published": true,
       "status": {
         "status": "proposed",
         "label": "Proposed — not enacted",
-        "note": "FY2025 Treasury Green Book proposal (Biden administration); not enacted.",
+        "note": "Not enacted. The July 2025 law (P.L. 119-21) set this deduction at 33.34% from 2026, where the earlier law would have cut it to 21.875%, and the score is measured against that. The No Tax Breaks for Outsourcing Act (H.R. 995 and S. 409, February 2025) would end it.",
         "pre_2025_law": false,
         "scored_against": null,
-        "as_of": "2026-11-17",
+        "as_of": "2026-12-23",
         "current_law": null
       }
     },
@@ -759,7 +759,23 @@
       "cbo_source": "JCT",
       "cbo_date": "2023",
       "cbo_published": true,
-      "status": null
+      "status": {
+        "status": "proposed",
+        "label": "Proposed — not enacted",
+        "note": "Not enacted. The score is measured against the law before July 2025, and the published estimates beside it are from June 2023. Since then the July 2025 law (P.L. 119-21) has rewritten the U.S. tax on foreign profits, and in January 2026 the countries in the agreement exempted American groups from its two cross-border taxes.",
+        "pre_2025_law": true,
+        "scored_against": null,
+        "as_of": "2026-12-23",
+        "current_law": {
+          "kind": "not_computed",
+          "billions": null,
+          "same_as": null,
+          "already_ended_billions": null,
+          "reason": "The published estimates behind this page are from June 2023. Since then P.L. 119-21 has rewritten the U.S. tax on foreign profits, and in January 2026 the countries in the agreement exempted American groups from its two cross-border taxes. The calculator has not scored what adopting the rules would add today.",
+          "source": "EY Tax News 2026-0115 (5 January 2026)",
+          "url": "https://taxnews.ey.com/news/2026-0115-breaking-tax-news-oecd-releases-side-by-side-arrangement-exempting-us-multinationals-from-most-pillar-two-global-minimum-tax-rules"
+        }
+      }
     },
     {
       "id": "international-package",
@@ -773,11 +789,19 @@
       "status": {
         "status": "proposed",
         "label": "Proposed — not enacted",
-        "note": "FY2025 Treasury Green Book proposal (Biden administration); not enacted.",
-        "pre_2025_law": false,
+        "note": "FY2025 Treasury Green Book proposal (Biden administration); not enacted. The July 2025 law (P.L. 119-21) has since changed the two deductions the package starts from, and the score is measured against the rules before it.",
+        "pre_2025_law": true,
         "scored_against": null,
-        "as_of": "2026-11-17",
-        "current_law": null
+        "as_of": "2026-12-23",
+        "current_law": {
+          "kind": "not_computed",
+          "billions": null,
+          "same_as": null,
+          "already_ended_billions": null,
+          "reason": "Two parts of the package have their own pages, scored against today's law: taxing foreign profits at the full rate and ending the FDII export deduction. The third part is a top-up tax on groups whose profits are taxed below 15% somewhere, called the undertaxed profits rule. It is not scored, so the package has no total.",
+          "source": "Treasury, FY2025 Green Book (March 2024)",
+          "url": "https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf"
+        }
       }
     },
     {

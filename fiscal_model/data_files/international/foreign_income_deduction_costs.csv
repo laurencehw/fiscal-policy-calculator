@@ -1,0 +1,51 @@
+# What today's two deductions for foreign income cost, $ billions by fiscal year.
+#
+# foreign_profits  the 40% deduction for the profits of foreign subsidiaries
+# export_income    the 33.34% deduction for income from foreign customers
+#
+# Sources, transcribed by hand on 2026-12-23:
+#
+# jct       Joint Committee on Taxation, "Estimates of Federal Tax Expenditures
+#           for Fiscal Years 2026-2030" (JCX-56-26), 8 December 2026, Table 1,
+#           International affairs, p. 23, corporations. Baseline: CBO, February
+#           2026. Law: enacted by 30 September 2026. Behavior is held fixed.
+#           https://www.jct.gov/publications/2026/jcx-56-26/
+# treasury  Treasury, Office of Tax Analysis, "Tax Expenditures", fiscal year
+#           2028 edition, 11 December 2026, Table 1. Law: enacted by 31 July 2026.
+#           https://home.treasury.gov/system/files/131/Tax-Expenditures-FY2028.pdf
+#
+# fiscal_model/foreign_income.py reads the jct rows. The treasury rows are only
+# compared with them.
+source,income,fiscal_year,billions
+jct,foreign_profits,2026,33.5
+jct,foreign_profits,2027,32.5
+jct,foreign_profits,2028,33.1
+jct,foreign_profits,2029,33.6
+jct,foreign_profits,2030,34.1
+jct,export_income,2026,23.3
+jct,export_income,2027,24.2
+jct,export_income,2028,24.5
+jct,export_income,2029,24.9
+jct,export_income,2030,25.2
+treasury,foreign_profits,2026,31.620
+treasury,foreign_profits,2027,32.280
+treasury,foreign_profits,2028,32.960
+treasury,foreign_profits,2029,33.650
+treasury,foreign_profits,2030,34.360
+treasury,foreign_profits,2031,35.080
+treasury,foreign_profits,2032,35.810
+treasury,foreign_profits,2033,36.570
+treasury,foreign_profits,2034,37.330
+treasury,foreign_profits,2035,38.120
+treasury,foreign_profits,2036,38.920
+treasury,export_income,2026,28.660
+treasury,export_income,2027,29.510
+treasury,export_income,2028,31.030
+treasury,export_income,2029,32.660
+treasury,export_income,2030,34.390
+treasury,export_income,2031,36.120
+treasury,export_income,2032,37.840
+treasury,export_income,2033,39.700
+treasury,export_income,2034,41.670
+treasury,export_income,2035,43.660
+treasury,export_income,2036,45.730

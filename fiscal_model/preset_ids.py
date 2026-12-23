@@ -102,8 +102,8 @@ PRESET_ID_BY_LABEL: dict[str, str] = {
     "Top Rate to 45%": "top-rate-45",
     "High-Earner Medicare Surcharge 2pp": "medicare-surcharge-2pp",
     # International
-    "🌍 Biden GILTI Reform (-$374B)": "gilti-reform",
-    "🌍 Repeal FDII (-$158B)": "fdii-repeal",
+    "🌍 Tax Foreign Profits at the Full Rate (-$468B)": "gilti-reform",
+    "🌍 End the FDII Export Deduction (-$167B)": "fdii-repeal",
     "🌍 Pillar Two Adoption (-$80B)": "pillar-two-adoption",
     "🌍 Biden International Package (-$632B)": "international-package",
     # IRS enforcement
@@ -249,6 +249,12 @@ LEGACY_LABEL_ALIASES: dict[str, str] = {
         "🏠 Lower the Estate Exemption to $3.5M (-$430B)"
     ),
     "⚖️ Repeal Individual AMT ($450B)": "⚖️ Repeal Individual AMT ($271B)",
+    # 2026-12-23, lane REVIEW-foreign-income: both moved onto today's law, and
+    # the first one's design became the option CBO scored.
+    "🌍 Biden GILTI Reform (-$374B)": (
+        "🌍 Tax Foreign Profits at the Full Rate (-$468B)"
+    ),
+    "🌍 Repeal FDII (-$158B)": "🌍 End the FDII Export Deduction (-$167B)",
 }
 
 #: Scorable presets first, then the Build-local score-only ids.
@@ -304,6 +310,11 @@ EXCLUSIVE_GROUPS: dict[str, tuple[str, ...]] = {
         "salt-cap-40k-permanent",
     ),
     "corporate-rate": ("corporate-28pct", "corporate-15pct"),
+    # The archived Biden package changes both deductions for foreign income. The
+    # two live proposals change one each, so a reader may choose both, and either
+    # one replaces the package.
+    "foreign-profits": ("gilti-reform", "international-package"),
+    "export-deduction": ("fdii-repeal", "international-package"),
     # The 2021 expansion supersedes a straight extension of the $2,000 credit.
     "child-tax-credit": ("ctc-expansion-2021", "ctc-extension"),
     "estate-regime": (
@@ -329,13 +340,6 @@ EXCLUSIVE_GROUPS: dict[str, tuple[str, ...]] = {
     "individual-rate-cut": (
         "middle-class-rate-cut-2pp",
         "across-the-board-rate-cut-5pp",
-    ),
-    # The package is GILTI reform + FDII repeal; deficit_target.py already
-    # warns about this one combination in hard-coded form.
-    "international-package": (
-        "international-package",
-        "gilti-reform",
-        "fdii-repeal",
     ),
     "irs-enforcement": (
         "irs-enforcement-ira",

@@ -191,17 +191,34 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         _CORPORATE,
     ),
     "gilti-reform": (
-        "GILTI is modeled as a rate change on one pool of foreign profits. The "
-        "calculator leaves out the country-by-country rules, loss limits and "
-        "foreign-tax-credit changes in Treasury's proposal. Treasury's figure "
-        "also covers anti-inversion provisions the calculator does not score.",
+        "The score starts from what the Joint Committee on Taxation (JCT) says "
+        "today's deduction costs each year, and takes off the extra foreign tax "
+        "that companies could then credit. JCT's own estimate of this proposal, "
+        "which CBO published, is about 1.4 times the cost of the deduction. CBO's "
+        "page does not say why.",
+        "The calculator treats American companies as one, so one company's unused "
+        "foreign tax credits can cover another's tax. Working the tax out for "
+        "each country separately, as the Biden budgets and the bill in Congress "
+        "would, raises about $422 billion over the same ten years.",
+        "It assumes that companies do not move profits in response, because "
+        "profits reported at home would then pay about the same tax. It also "
+        "leaves out the corporate minimum tax, the minimum tax on payments abroad "
+        "(BEAT) and the exception for highly taxed foreign income.",
     ),
     "fdii-repeal": (
-        "Repeal is scored as the FDII income implied by Treasury's own tax "
-        "expenditure times the deduction and the corporate rate. Treasury pairs "
-        "repeal with an equal-sized research incentive and prints a net of zero; "
-        "this preset scores repeal alone.",
-        "Firms moving intangible property abroad in response is not modeled.",
+        "The score starts from what the Joint Committee on Taxation says the "
+        "deduction costs each year. Treasury's figure for 2026 to 2030 is 28% "
+        "higher.",
+        "Published estimates of this change are far apart. Tax Foundation has "
+        "about $167 billion over 2027 to 2036. An estimate made with the Penn "
+        "Wharton Budget Model has $710 billion over 2030 to 2039, as part of a "
+        "plan that first raises the corporate rate to 27% or more for large "
+        "companies, which makes the deduction worth more.",
+        "The calculator takes 17% off for profits that companies would then report "
+        "in other countries, based on a review of 27 studies. Income from patents "
+        "and brands moves more easily than most, so the score may be too high. It "
+        "also leaves out the corporate minimum tax and the minimum tax on payments "
+        "abroad (BEAT).",
     ),
     "international-package": (
         "The calculator scores three of the package's provisions (GILTI, FDII "

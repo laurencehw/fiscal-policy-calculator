@@ -11,10 +11,12 @@ checked.
 Two things make these runners different from the nine older specialized
 suites, and both are deliberate:
 
-**Targets are read, never restated.** Each scenario names a ``preset`` key and
-the runner reads ``CBO_SCORE_MAP[preset]["official_score"]``. The validation
-layer therefore cannot drift away from the number the app shows a user, and
-adding a runner cannot smuggle in a new target.
+**A target a page shows is read, never restated.** The scenario names a
+``preset`` key and the runner reads ``CBO_SCORE_MAP[preset]["official_score"]``.
+The validation layer therefore cannot drift away from the number the app shows a
+user, and adding a runner cannot smuggle in a new target. A row whose page has
+moved on to another design carries its own ``expected_10yr`` instead, which
+``tests/test_target_revisions.py`` holds to the revision ledger.
 
 **Nothing was retuned to close a gap.** Several of these reconstructions miss
 badly. Every one of those is reported as ``Poor`` with a ``known_limitations``
@@ -76,16 +78,17 @@ SECTORAL_SCENARIO_REGISTRIES: dict[str, dict[str, dict]] = {
 #: not have to infer it from the category name.
 SECTORAL_BENCHMARK_KIND = "Calibrated reconstruction"
 
-#: The FY2025-2034 window these targets are quoted for. Both the scorer *and*
-#: the policy open on it — see :func:`validate_sectoral_policy`.
+#: The FY2025-2034 window these targets are quoted for, unless a scenario names
+#: another under ``window_first_year``. Both the scorer *and* the policy open on
+#: it — see :func:`validate_sectoral_policy`.
 #:
 #: The scorer's own window is not what moves these rows;
 #: ``test_sectoral_scores_do_not_depend_on_the_scorer_start_year`` shows a
 #: 2025 policy scores identically on a 2026 window. What moves them is the
-#: *gap* between the two: all five modules contribute a flat annual for each
-#: year the policy is active inside the window, so a policy that opens a year
-#: after the window is credited with nine of its ten years and the row loses
-#: ~10% for a reason that is nothing to do with the module.
+#: *gap* between the two: most of these modules contribute a flat annual for
+#: each year the policy is active inside the window, so a policy that opens a
+#: year after the window is credited with nine of its ten years and the row
+#: loses ~10% for a reason that is nothing to do with the module.
 _SCORER_START_YEAR = 2025
 
 
@@ -94,9 +97,17 @@ def official_target_for(scenario: dict) -> float:
 
     Read from :data:`fiscal_model.app_data.CBO_SCORE_MAP` via the scenario's
     ``preset`` key so the validation layer and the app can never disagree
-    about what a policy's published score is.
+    about what a policy's published score is. A scenario no page shows carries
+    the figure itself, under ``expected_10yr``.
     """
-    preset = scenario["preset"]
+    preset = scenario.get("preset")
+    if (preset is None) == ("expected_10yr" not in scenario):
+        raise KeyError(
+            "A sectoral scenario names either a preset or an expected_10yr, "
+            "never both and never neither."
+        )
+    if preset is None:
+        return float(scenario["expected_10yr"])
     record = CBO_SCORE_MAP.get(preset)
     if record is None:
         raise KeyError(
@@ -113,7 +124,7 @@ def validate_sectoral_policy(
     scenario_id: str,
     verbose: bool = True,
 ) -> ValidationResult:
-    """Validate one sectoral module preset against its published figure."""
+    """Validate one sectoral scenario against its published figure."""
     registry = SECTORAL_SCENARIO_REGISTRIES.get(category)
     if registry is None:
         raise ValueError(
@@ -130,16 +141,17 @@ def validate_sectoral_policy(
     policy = scenario["policy_factory"]()
 
     # Pin the policy to the window its target is quoted for. These factories
-    # are shared with the app, and none of them states a year of its own, so
+    # are shared with the app, and few of them state a year of their own, so
     # without this the scenario inherits whatever ``Policy.start_year``
     # happens to default to — a value the app is entitled to move. Every
-    # factory states 2025 today, so the assignment is a no-op;
+    # factory opens on its row's window today, so the assignment is a no-op;
     # ``test_sectoral_factories_open_on_the_validation_window`` is the alarm
     # that fires if one ever stops agreeing, rather than a target quietly
     # losing a year.
-    policy.start_year = _SCORER_START_YEAR
+    first_year = int(scenario.get("window_first_year", _SCORER_START_YEAR))
+    policy.start_year = first_year
 
-    scorer = FiscalPolicyScorer(start_year=_SCORER_START_YEAR, use_real_data=False)
+    scorer = FiscalPolicyScorer(start_year=first_year, use_real_data=False)
     result = scorer.score_policy(policy, dynamic=False)
 
     validation_result = build_validation_result(
@@ -150,7 +162,7 @@ def validate_sectoral_policy(
         model_10yr=result.total_10_year_cost,
         model_first_year=result.final_deficit_effect[0],
         model_parameters={
-            "preset": scenario["preset"],
+            "preset": scenario.get("preset"),
             "provenance": provenance_for(scenario_id),
             # False = the module carries no constant fitted to this target, so a
             # miss here is a finding about the module, not a calibration
@@ -169,7 +181,7 @@ def validate_sectoral_policy(
         print(f"\n{'=' * 70}")
         print(f"{category} Validation: {scenario['description']}")
         print(f"{'=' * 70}")
-        print(f"Preset: {scenario['preset']}")
+        print(f"Preset: {scenario.get('preset', 'none, no page shows this row')}")
         print(
             f"Official ({scenario['official_source']}): "
             f"${official_10yr:,.0f}B  [provenance: {provenance_for(scenario_id)}]"
@@ -197,9 +209,9 @@ def _error_result(
 ) -> ValidationResult:
     """Return a placeholder ``Error`` row for a scenario that failed to score.
 
-    The official target is still readable from ``CBO_SCORE_MAP`` even when the
-    module blows up, so the row keeps its real target and reports a zero model
-    score with an ``Error`` rating rather than vanishing from the scorecard.
+    The official target is still readable even when the module blows up, so the
+    row keeps its real target and reports a zero model score with an ``Error``
+    rating rather than vanishing from the scorecard.
     """
     scenario = SECTORAL_SCENARIO_REGISTRIES[category][scenario_id]
     try:
