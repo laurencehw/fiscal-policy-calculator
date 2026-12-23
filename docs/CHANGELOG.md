@@ -3,6 +3,19 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-23 — Corporate rate changes start from CBO's newest receipts
+
+Record: [`planning/lanes/REVIEW_corporate_receipts.md`](../planning/lanes/REVIEW_corporate_receipts.md). Erratum `ERR-2026-015`.
+
+- **The error.** The two corporate pages said their scores were changes from CBO's February 2026 baseline. They were worked out from the corporate taxes CBO projected in February 2024, and so was any corporate rate change in Tailor, Ask and the API. The newer projection is 7.0% lower over FY2026–2035.
+- **Proposals, FY2026–2035:** a 28% rate −$968.8B → **−$899.6B**, and a 15% rate +$941.7B → **+$874.4B**. With economic feedback and interest, −$923.7B → **−$845.9B** and +$924.4B → **+$847.1B**. Corporate rate changes in Tailor, Ask and the API fall by 7.1%.
+- **Names:** "Biden Corporate 28%" is now "Raise the Corporate Rate to 28%", and "Trump Corporate 15%" is now "Cut the Corporate Rate to 15%". Old links still work.
+- **Comparisons:** both pages are compared with Tax Foundation's July 2026 estimate of the same change. The calculator is **32.0%** below it for a 28% rate and **15.6%** below it for a 15% rate. The 28% page had used a Treasury figure from March 2024 that also counts a higher tax on foreign profits, and the 15% page two estimates from 2024. Tax Foundation's estimate of a 28% rate rose by half in those two years, and its pages do not say why.
+- **What did not change:** how much a point of rate raises for each dollar of taxes CBO projects, the three older corporate rows, the tuned rows and the 44 option checks. Real-policy checks go from 45 to 47, mean 35.2% → **34.8%**, because both new rows sit below the mean.
+- **List prices on Build:** −$1,347.0B → **−$1,410.0B** and +$673.0B → **+$1,104.6B**.
+- **Starting packages on Build:** deficit hawk −$7,332.0B → **−$7,395.0B**, egalitarian −$6,054.6B → **−$6,117.6B**, generational steward −$7,275.2B → **−$7,338.2B**, growth first −$3,744.7B → **−$3,313.1B**.
+- **Classroom:** the exercise on who bears the corporate tax quotes the new score, about $900B over ten years.
+
 ## 2026-12-23 — The foreign-income proposals are scored against today's law
 
 Record: [`planning/lanes/REVIEW_foreign_income.md`](../planning/lanes/REVIEW_foreign_income.md). Erratum `ERR-2026-014`.

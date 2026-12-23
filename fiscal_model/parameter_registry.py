@@ -347,11 +347,11 @@ REGISTRY: tuple[ParameterSpec, ...] = (
         module="corporate",
         unit="ratio",
         provenance="agency",
-        source="CBO publication 59710; IRS SOI",
+        source="IRS SOI Table 11; Treasury Monthly Treasury Statement",
         notes=(
             "IRS SOI Table 11 credit-realized statutory base (TY2022) divided by "
-            "Treasury Monthly Treasury Statement net corporate receipts (FY2022), "
-            "scaling CBO's corporate receipts path."
+            "Treasury Monthly Treasury Statement net corporate receipts (FY2022). "
+            "It scales the corporate receipts CBO projects."
         ),
         source_file="fiscal_model/corporate.py",
         source_symbol="BASE_PER_DOLLAR_OF_RECEIPTS",

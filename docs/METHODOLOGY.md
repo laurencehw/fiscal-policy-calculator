@@ -1099,61 +1099,74 @@ The calculator returns per-unit estimates of:
 
 ## Corporate Tax
 
-The `CorporateTaxPolicy` module scores changes to the statutory corporate rate, pass-through treatment, and related provisions.
+`CorporateTaxPolicy` scores a change in the federal corporate rate. The record of the
+current version, with what was tried and not used, is
+[`planning/lanes/REVIEW_corporate_receipts.md`](../planning/lanes/REVIEW_corporate_receipts.md).
 
-### Rate Change Scoring
+### How a rate change is scored
 
 ```
-ΔRevenue = ΔRate × Corporate_Taxable_Income × (1 - behavioral_offset)
+ΔRevenue = ΔRate × receipts × 4.80133 × 0.7390 × (1 − 0.8 × new rate)
 ```
 
-Behavioral offset follows the ETI framework with `corporate_elasticity = 0.25`.
+| Piece | What it is | Where it comes from |
+|---|---|---|
+| receipts | The corporate taxes CBO projects for each year | CBO's February 2026 projection, in `fiscal_model/data_files/cbo_revenue_detail/`. The older comparison rows and the option checks name the projection their own source used |
+| 4.80133 | Dollars of taxable income behind each dollar of receipts, after the credits companies use on average | IRS Statistics of Income for 2022 and the Treasury's receipts for fiscal 2022 |
+| 0.7390 | The share of a rate change that is left after companies use more tax credits | Set so that one point matches the average of two 2024 estimates of a 28% rate, Tax Foundation's and the Penn Wharton Budget Model's |
+| 0.8 × new rate | Tax lost because companies report less profit in the United States | A review of 27 studies ([Heckemeyer and Overesch, 2017](https://ideas.repec.org/a/wly/canjec/v50y2017i4p965-994.html)) |
 
-### Pass-Through Effects
+Three quarters of a calendar year's tax reaches the Treasury in the same fiscal year (IRC
+section 6655), so the first year of a change is smaller.
 
-Pass-through income (S-corps, partnerships, sole proprietorships) is partially affected by corporate rate changes through competitive and structural channels. The model applies a partial pass-through adjustment factor when `include_passthrough_effects=True`.
+### How far from the published figures
 
-### Book Minimum Tax (CAMT)
+| Change, calendar 2027–2036 | Calculator | Published | Gap |
+|---|--:|--:|--:|
+| Rate raised to 28% | −$959.2B | −$1,410.0B (Tax Foundation, Options 3.0, Option 49) | 32.0% under |
+| Rate cut to 15% | +$932.4B | +$1,104.6B (Tax Foundation, Options 3.0, Option 48) | 15.6% under |
 
-The 15% Corporate Alternative Minimum Tax (IRA 2022) is modeled as a separate tax on adjusted financial statement income for firms with >$1B in profits, with a carve-out for R&D credits.
+The 0.7390 was set partly from Tax Foundation's 2024 estimate, so these two are not
+independent of its model. Its estimate of a 28% rate went from $935.8B in June 2024 to
+$1,410.0B in July 2026, while CBO's receipts for 2027–2034, the years both cover, fell by
+6.3%. Its pages do not say why.
 
-### Which mode the app serves: `derived` since PR #166
+JCT's estimates are closer. For one more point of rate, the four that CBO published
+between 2018 and 2024 are 8.7% from the calculator on average. For two points,
+[CBO's Option 51](https://www.cbo.gov/budget-options/62998) of December 2026 raises
+$309.8B over FY2027–2036 and the calculator gives $279.9B, 9.7% less.
 
-`CorporateTaxPolicy` carries a module-local mode, like `TaxCreditPolicy` and
-`AMTPolicy`. **`CORPORATE_APP_MODE` is `CORPORATE_MODE_DERIVED` since 2026-09-11**,
-which is the first time Decision 1's comparison has moved a corporate default.
+### What is left out
 
-- **`reported`** prices a rate change against a **fitted** profits aggregate,
-  `BASELINE_TAXABLE_PROFITS_BILLIONS = 1900.0`, self-documented as fitted and
-  grown by the engine from the *policy's own* start year. A consequence worth
-  knowing: **it returns the same answer whichever decade is asked about**, because
-  shifting the window shifts the policy with it and the totals cancel exactly.
-- **`derived`** prices it against **CBO's February 2024 corporate receipts path**
-  (publication 59710 Table 1-1) times a **4.80133** base-$/receipts-$ ratio
-  anchored on SOI TY2022 ÷ MTS FY2022, with a §6655 convolution for the
-  fiscal-year phase. It is indexed by *fiscal* year, so FY2026–2035 is genuinely a
-  different decade from FY2025–2034 and is worth **$18.30B** on a 21% → 28%
-  reform.
+- The corporate minimum tax (CAMT). Fewer companies would owe it at a higher rate, which
+  would lower the revenue.
+- Businesses that would change to or from the corporate form.
+- The rules for foreign income. Build works out the two foreign-income proposals again
+  beside a corporate rate change.
+- Differences between companies. Losses and credits enter as averages.
 
-**The flip was taken on a rule fixed in advance**, requiring **both** of these to
-favour `derived`, with no tie-break and no re-weighting:
+### The older method
 
-| Metric | `reported` | `derived` |
+`CORPORATE_APP_MODE` has been `derived`, the method above, since 2026-09-11. The older one,
+`reported`, prices a rate change on a fixed $1,900B of profits that was fitted to the
+Treasury's March 2024 figure. It reads no forecast, so it gives the same answer for any ten
+years.
+
+The change was made on a rule fixed in advance. Both of these had to favor `derived`, and
+both still do. The figures use the February 2024 projection:
+
+| | `reported` | `derived` |
 |---|---:|---:|
-| Mean abs error over the three published corporate targets | 62.75% | **40.43%** |
-| Position in the four-house estimator span at **+7pp** (−$1,349.9B to −$935.8B) | −$1,397.21B, **$47.27B outside**, larger than all four | **−$955.29B, inside** |
-| Implied marginal share of the vintage's average base, +7pp | 82.29% | **56.3%** |
+| Average gap over the three published estimates the scorecard then had | 48.2% | **26.1%** |
+| Raising the rate to 28%, against four published estimates from −$1,349.9B to −$935.8B | −$1,397.2B, outside | **−$955.3B, inside** |
 
-**Three qualifications belong with the default and the module docstring carries
-all three.** (i) `derived` wins the mean **and two of three rows** — it takes
-the FY2022 rate-only Green Book row and the 15% cut, and gives up the FY2025
-rate-plus-GILTI row whose `reported` constant is **fitted** to it. (ii) **Neither
-mean is small**: 40.43% against 62.75% is a choice between two wrong answers
-taken on a stated rule; the four JCT *Options* +1pp rows were held out of the
-credit-factor calibration. (iii) **Nothing was retuned** — the fitted constant
-reads 1900.0 either side, asserted by a test. The extra absorption is a two-house
-share calibrated to Tax Foundation and PWBM, not a Form 3800 split, and it lands
-0.7pp from JCT's own 59.0% (`planning/lanes/BET2_corporate_credit_factor.md`).
+On the day of the change the first line read 62.8% against 61.4%. The `derived` average
+fell when the share left after tax credits was added, and both fell when the 15% proposal
+stopped including a tax break for investment. Neither figure is small.
+
+On the two rows above `reported` is closer, at 4.7% against 23.8%. On CBO's two-point
+option it is further away, 28.9% over against 9.7% under. Over all five published
+estimates in the scorecard the averages are 30.8% and 25.2%.
 
 **CBO's published loss-firm haircut is transcribed and deliberately not applied.**
 `dmyrevnfc = 0.85` and `dmyrevx = 0.80`
@@ -1178,15 +1191,6 @@ one pointing the score *down*. The §904 foreign-tax-credit carryover is a label
 **$78.02B residual**. Neither can be priced: SOI's excess-credit /
 excess-limitation tables exist for **TY2010 only**. CAMT is blocked on a TY2023
 Complete Report that does not exist yet.
-
-### Calibration
-
-The Biden corporate rate increase from 21% to 28% is calibrated to Treasury's
-−$1.347T/10yr row (model: **−$1.293T, error 4.0%** in `derived`, the app default;
-−$1.397T and 3.7% in `reported`). Read the 3.7%/4.0% as bookkeeping plus a scope
-gap rather than as accuracy: from the FY2023 Green Book onward that row moves the
-GILTI effective rate with the statutory rate, while the factory scored against it
-sets `gilti_rate_change=0.0`.
 
 ---
 
@@ -2732,7 +2736,8 @@ mean only by virtue of the bug. Composition, not accuracy.
 | Policy | Official Score | Model Score | Error | Status |
 |--------|----------------|-------------|-------|--------|
 | **2017 law, full extension** | **$3,423B** | **$3,416B** | **0.2%** | carries published amounts (was $4,582B against $4,600B until 2026-12-23) |
-| **Biden Corporate 28%** | **−$1,347B** | **−$955B** | **29.1%** | reconstruction (credit-factor lane) |
+| **Corporate rate to 28%, on today's law** | **−$1,410B** | **−$959B** | **32.0%** | reconstruction from CBO's receipts |
+| **Corporate rate to 15%, on today's law** | **$1,105B** | **$932B** | **15.6%** | reconstruction from CBO's receipts |
 | **2021 child credit, on 2021 law** | **$1,600B** | **$1,600B** | **0.0%** | calibrated (no page uses it) |
 | **2021 child credit, on today's law** | **$553B** | **$581B** | **5.0%** | reconstruction, family by family |
 | **Estate: the 2021 bill** | **−$430B** | **−$331B** | **22.9%** | reconstruction from CBO's receipts since 2026-12-23 (was −$450B, 0.0%) |
@@ -2767,11 +2772,11 @@ membership of both tiers and is the only place it should be read from.
 
 ### Tier 2b — Unfitted module reconstructions (target never fitted to)
 
-**45 policies, mean absolute error 35.2%, median 29.1%; 13 of 45 within 15%, 20 of
-45 within 25%** (2026-12-23; with the two withdrawn targets held in at the error they
-carried, 47 at 50.6%). Seven rows for parts of the 2017 tax law left the tier that day,
+**47 policies, mean absolute error 34.8%, median 29.1%; 13 of 47 within 15%, 21 of
+47 within 25%** (2026-12-23; with the two withdrawn targets held in at the error they
+carried, 49 at 49.6%). Seven rows for parts of the 2017 tax law left the tier that day,
 because the calculator now carries published amounts for them. With the seven put back
-at the error they last had, the tier reads 52 at 34.5%, so their leaving did not make
+at the error they last had, the tier reads 54 at 34.1%, so their leaving did not make
 it look better. The paragraphs below describe earlier states of the tier, when
 it held 34 rows at 57.9%. **Wave 7's PR #131 moved this tier on accuracy and not on
 composition** — the same 34 rows sit in it either side, so 57.6% → 57.9% is
@@ -2998,7 +3003,7 @@ is one model change and one provenance fix pulling against each other, and Wave
 |---|---|--:|--:|--:|
 | 1 — out-of-sample, pre-registered | prediction | 44 | **11.5%** | 9.1% |
 | 2a — calibrated, fitted | bookkeeping (low by construction) | 18 | **3.7%** | 0.5% |
-| 2b — unfitted module reconstructions | modules against targets they never saw | 45 | **35.2%** | 29.1% |
+| 2b — unfitted module reconstructions | modules against targets they never saw | 47 | **34.8%** | 29.1% |
 | 2c — calibrated, leave-one-out | how much of the calibration is structure | 19 | **32.5%** | 24.2% |
 
 *The table is as of 2026-12-23. The rest of this section describes the tiers as they
