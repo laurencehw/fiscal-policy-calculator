@@ -2,7 +2,8 @@
 // win 6). Every number in it is already on the page: the ten-year headline,
 // the "Who pays" table and the "Checked against" box. Nothing here is scored.
 import { money } from "./format";
-import type { Credibility, DistGrouping, LawStatus, ScoreResult } from "./types";
+import type { Credibility, DistGrouping, Distribution, LawStatus, ScoreResult } from "./types";
+import { publishers } from "./whoPays";
 
 /** "$104B", "$9.5B", "$1.2T": a rounded size with no sign, for prose. */
 export function roughMoney(billions: number): string {
@@ -32,9 +33,10 @@ export function unitWord(unit: string | undefined): string {
   return unit === "household" ? "households" : "tax filers";
 }
 
-/** What that table ranks by, in words. */
-export function rankingWord(unit: string | undefined): string {
-  return unit === "household" ? "household income" : "adjusted gross income";
+/** What that table ranks by, in words. A published table's own definition is in its reading note. */
+export function rankingWord(table: Pick<DistGrouping, "unit" | "engine">): string {
+  if (table.engine === "published") return "income";
+  return table.unit === "household" ? "household income" : "adjusted gross income";
 }
 
 /**
@@ -64,9 +66,10 @@ export function topShare(table: DistGrouping | undefined): { share: number; floo
  * year, so the sentence names that year and speaks of "the added tax", and the
  * share can never be read as a share of the ten-year figure (outside review,
  * 12 Dec 2026, task 05). Income floors are in the dollars of the year behind the
- * split, and an approximate method says so.
+ * split. An approximate method says so, and a published split says whose it is.
  */
-export function whoClause(table: DistGrouping | undefined): string {
+export function whoClause(dist: Pick<Distribution, "groupings" | "sources"> | undefined): string {
+  const table = dist?.groupings.jct_dollar;
   const top = topShare(table);
   if (!table || !top) return "";
   const amount = top.share >= 0.95 ? "nearly all" : `about ${Math.round(top.share * 100)}%`;
@@ -78,10 +81,14 @@ export function whoClause(table: DistGrouping | undefined): string {
         ? ", when the phase-in has gone furthest,"
         : ",";
   const dollars = table.income_year ? ` (in ${table.income_year} dollars)` : "";
-  const approx = table.engine === "microsim" ? "" : " The split is approximate.";
+  const split = {
+    microsim: "",
+    synthetic: " The split is approximate.",
+    published: ` The split is from ${publishers(dist?.sources)}.`,
+  }[table.engine];
   return (
-    `In FY${table.year}${when} ${unitWord(table.unit)} with ${rankingWord(table.unit)} of at least ` +
-    `${incomeFloor(top.floor)}${dollars} would ${outcome}.${approx}`
+    `In FY${table.year}${when} ${unitWord(table.unit)} with ${rankingWord(table)} of at least ` +
+    `${incomeFloor(top.floor)}${dollars} would ${outcome}.${split}`
   );
 }
 
@@ -185,7 +192,7 @@ export function currentLawClause(status: LawStatus | null | undefined, figure: n
 /** The sentence an Explore page opens with. */
 export function takeaway({
   c,
-  table,
+  dist,
   status,
   currentLaw,
   isPublished = true,
@@ -193,7 +200,7 @@ export function takeaway({
   c: ScoreResult;
   /** False when the preset's reference figure is this repository's own or a withdrawn target (index cbo_published). */
   isPublished?: boolean;
-  table?: DistGrouping;
+  dist?: Distribution;
   status?: LawStatus | null;
   currentLaw?: number | null;
 }): string {
@@ -201,7 +208,7 @@ export function takeaway({
   if (law) return `${law} The figures below answer the pre-2025 question.`;
   // The ten-year figure first, in the words and precision the copyable sentence uses;
   // the incidence illustration second, on its own denominator; the check last.
-  const who = whoClause(table);
+  const who = whoClause(dist);
   const parts = [leadClause(c, status?.scored_against), who, checkClause(c.credibility, isPublished, { point: c.ten_year_deficit_impact, window: c.budget_window })];
   return parts.filter(Boolean).join(" ");
 }

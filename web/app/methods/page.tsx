@@ -21,6 +21,11 @@ function offsetShare(id: string): number | null {
   return Math.abs(c.behavioral_offset / c.static_revenue_effect);
 }
 
+/** "+7.8" or "−23.4": a gap in points, with a typographic minus. */
+function signed(points: number): string {
+  return `${points < 0 ? "\u2212" : "+"}${Math.abs(points).toFixed(1)}`;
+}
+
 function pct(share: number | null): string {
   return share === null ? "a share" : `${Math.round(share * 100)}%`;
 }
@@ -64,6 +69,9 @@ export default function Methods() {
   const refCommit = manifest().source_commit;
   // Three kinds of check plus the tuned rows; the stress test stays on /audit.
   const cards = tierCards(ev, sealed).filter((card) => card.id !== "leave-one-out");
+  const splits = ev.distribution_tests ?? [];
+  // The highest-income group of the SALT table, where the calculation misses by the most.
+  const saltTop = splits.find((test) => test.policy_id === "jct_salt_cap_2019")?.groups.at(-1);
   const corp = feedbackOf("corporate-28pct");
   const topOffset = offsetShare("top-rate-39-6");
   const cutOffset = offsetShare("across-the-board-rate-cut-5pp");
@@ -211,6 +219,57 @@ export default function Methods() {
         </p>
       </section>
 
+      {splits.length > 0 ? (
+        <section id="who-pays-checks">
+          <h2>How close are the who-pays tables?</h2>
+          <p>
+            I compare my split of a tax change by income with {splits.length} published tables. Each row runs the two
+            laws that the published table compares through my household file. A gap is in points of the whole change.
+            If a published table gives a group 30% of a tax cut and mine gives it 25%, the gap is &minus;5 points.
+          </p>
+          <div className="tablescroll">
+            <table className="sheet words">
+              <thead>
+                <tr>
+                  <th scope="col">Tax change</th>
+                  <th scope="col">Published by</th>
+                  <th scope="col">Average gap</th>
+                  <th scope="col">Largest gap</th>
+                  <th scope="col">In which group</th>
+                </tr>
+              </thead>
+              <tbody>
+                {splits.map((test) => (
+                  <tr key={test.policy_id}>
+                    <td>{test.policy_name}</td>
+                    <td>
+                      <a href={test.source_url}>{test.source}</a>
+                    </td>
+                    <td>{test.average_gap_pp.toFixed(1)}</td>
+                    <td>{signed(test.largest_gap_pp)}</td>
+                    <td>{test.largest_gap_group}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {saltTop ? (
+            <p>
+              The SALT cap is the weak spot. The Joint Committee on Taxation gives returns of $1 million and over{" "}
+              {Math.round(saltTop.published_pct)}% of the tax cut from ending the $10,000 cap, and my calculation gives
+              them {Math.round(saltTop.calculated_pct)}%. My household file has too many people who itemize, which is
+              probably why.
+            </p>
+          ) : null}
+          <p>
+            Two kinds of proposal show a published split and not mine, so there is nothing in them to compare.
+            Extending the whole 2017 tax law uses the Treasury&apos;s, and a corporate rate change uses the Joint
+            Committee&apos;s. The tables for payroll taxes, the tax on investment income and single deductions share
+            out the total by IRS income class, and I have not compared those with published tables.
+          </p>
+        </section>
+      ) : null}
+
       <section>
         <h2>Data</h2>
         <ul>
@@ -241,11 +300,12 @@ export default function Methods() {
         <h2>How much to trust each part</h2>
         <ul>
           <li>
-            <b>Core, checked against published scores:</b> revenue scoring with behavior, and how the who-pays tables
-            split a tax change by income. The dollars in each table are the score&apos;s own for one year. The check on
-            the split is narrow: seven published CBO and JCT tables, of which only two run on the household
-            microsimulation. The other five use a simpler bracket method. Two of those read back the source&apos;s own
-            shares, so they agree by construction. Three CBO tables rank tax filing units where CBO ranks households.
+            <b>Core, checked against published scores:</b> revenue scoring with behavior.
+          </li>
+          <li>
+            <b>Core, checked against a few published tables:</b> how the who-pays tables split a tax change by income.
+            The dollars in each table are the score&apos;s own for one year.{" "}
+            <Link href="#who-pays-checks">The comparison</Link> shows where the split is weak.
           </li>
           <li>
             <b>Not checked against published dynamic scores:</b> the view with economic feedback. It is a short-run

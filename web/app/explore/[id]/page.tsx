@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   // says what the page says first.
   const opener = takeaway({
     c,
-    table: views(id)?.distribution.groupings.jct_dollar,
+    dist: views(id)?.distribution,
     status: info?.status,
     currentLaw: lawNow,
     isPublished: info?.cbo_published !== false,

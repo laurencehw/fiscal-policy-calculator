@@ -19,6 +19,7 @@ import {
   NO_PUBLISHED_SCORE_LINE,
   parseLabProgress,
   predictionMatches,
+  whoPaysCaveat,
 } from "./lab";
 import { quoteGuide } from "./quoting";
 import { latestEntry } from "./research";
@@ -116,7 +117,7 @@ test("each LAB_PRESET_ID loads from site_data and builds a lab view matching Pre
   assert.equal(top.whoPays.engine, "microsim");
   assert.ok(top.dynamic);
 
-  // corporate-28pct: broken-out first year, Treasury published score, real-policy check, synthetic who-pays.
+  // corporate-28pct: broken-out first year, Treasury published score, real-policy check, published who-pays.
   const corp = byId["corporate-28pct"];
   assert.ok(corp.firstYear);
   assert.ok(corp.firstYear.staticRevenue > 0);
@@ -125,7 +126,8 @@ test("each LAB_PRESET_ID loads from site_data and builds a lab view matching Pre
   assert.equal(corp.published.source, "Treasury");
   assert.equal(corp.tierKey, "reconstruction");
   assert.ok(corp.whoPays);
-  assert.equal(corp.whoPays.engine, "synthetic");
+  assert.equal(corp.whoPays.engine, "published");
+  assert.match(whoPaysCaveat(corp.whoPays), /The split is from the Joint Committee on Taxation\.$/);
   assert.ok(corp.dynamic);
 });
 

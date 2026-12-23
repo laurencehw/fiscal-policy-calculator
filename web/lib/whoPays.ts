@@ -2,7 +2,7 @@
 // made, and how to read the columns. The engine sends the figures and the notes
 // (fiscal_model/distribution_table.py). Nothing here is scored.
 import { money } from "./format";
-import type { DistGrouping } from "./types";
+import type { DistGrouping, Distribution, DistSource } from "./types";
 
 export type GroupingKey = "quintile" | "decile" | "jct_dollar";
 
@@ -12,9 +12,20 @@ const REASONS: Record<string, string> = {
     "I cannot yet split this kind of proposal by income. Estate tax, tariffs, international taxes and enforcement are examples. A table of zeros would look as if nobody pays, so I do not show one.",
 };
 
-/** Why a page has no table. */
-export function noTableReason(reason: string | null | undefined): string {
-  return REASONS[reason ?? ""] ?? "There is no table by income group for this policy.";
+/** Why a page has no table. The engine's own notes, where it sends any, are the better answer. */
+export function noTableReason(dist?: Pick<Distribution, "reason" | "notes"> | null): string {
+  if (dist?.notes?.length) return dist.notes.join(" ");
+  return REASONS[dist?.reason ?? ""] ?? "There is no table by income group for this policy.";
+}
+
+/** What a table counts: tax returns, or families where its source counts those. */
+export function unitWords(g: Pick<DistGrouping, "unit">): { one: string; many: string } {
+  return g.unit === "family" ? { one: "family", many: "Families" } : { one: "return", many: "Tax returns" };
+}
+
+/** Who published a split, for the middle of a sentence: "the Joint Committee on Taxation". An office is left out. */
+export function publishers(sources: readonly DistSource[] = []): string {
+  return [...new Set(sources.map((source) => `the ${source.publisher.split(",")[0]}`))].join(" and ");
 }
 
 /** Whether the table can say how many returns pay more or less. */
@@ -64,6 +75,8 @@ export function totalCaption(g: DistGrouping): string {
 
 /** How the split was made, ending with the engine's notes for this proposal. */
 export function methodText(g: DistGrouping, notes: readonly string[] = []): string {
+  // The notes on a published table say whose it is and what was done to it.
+  if (g.engine === "published") return notes.join(" ");
   const microsim = g.engine === "microsim";
   const parts = [
     microsim
@@ -93,6 +106,7 @@ export function cutoffs(g: Pick<DistGrouping, "groups">): string {
 
 /** How to read the columns: who is in a group, and what each figure divides by. */
 export function readingText(g: DistGrouping, key: GroupingKey): string {
+  if (g.reading) return `${g.reading} A plus sign means the group pays more tax.`;
   const dollars = `in ${incomeYear(g)} dollars`;
   const groups =
     key !== "jct_dollar" && g.equal_count

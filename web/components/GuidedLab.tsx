@@ -115,7 +115,7 @@ export function GuidedLab({
 
   const whoPaysMissing = pinnedSnapshotId
     ? "This snapshot does not record who pays."
-    : (active.whoPaysUnavailableReason ?? noTableReason(null));
+    : (active.whoPaysUnavailableReason ?? noTableReason());
 
   const predictSignLabel =
     progress.predictSign === "reduces"
@@ -365,7 +365,7 @@ export function GuidedLab({
               {pct(active.whoPays.topSharePct)} of that year&apos;s tax change of{" "}
               {money(active.whoPays.totalTaxChangeBillions)}.
             </p>
-            <p className="note">{whoPaysCaveat(active.whoPays.engine)}</p>
+            <p className="note">{whoPaysCaveat(active.whoPays)}</p>
           </div>
         ) : (
           <p className="note">{whoPaysMissing}</p>

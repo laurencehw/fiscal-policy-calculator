@@ -81,7 +81,7 @@ export async function PresetBody({ id }: { id: string }) {
   const params = parametersLine(description);
   const descriptionRest = description.slice(params.length).trim();
   const math = scoreMathRows(file.derivation);
-  const opener = takeaway({ c, table: v?.distribution.groupings.jct_dollar, status, currentLaw: lawNow, isPublished: info?.cbo_published !== false });
+  const opener = takeaway({ c, dist: v?.distribution, status, currentLaw: lawNow, isPublished: info?.cbo_published !== false });
   const pubScore = publishedScore(info, c.credibility);
   const published = pubScore ? estimateIdentity({ ...c, cbo_source: pubScore.source }, "published") : null;
   const pubStage = publishedStage(info, c.credibility, c.budget_window);
