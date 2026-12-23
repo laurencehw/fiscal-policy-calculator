@@ -1,113 +1,92 @@
 ---
-source: https://www.cbo.gov/publication/60039
-title: Tariff scoring — methodology and concrete estimates
-org: CBO + USITC + Yale Budget Lab (synthesized)
-year: 2025
-keywords: [tariff, tariffs, import duties, trade, customs, customs duties, revenue, deadweight loss, consumer cost, retaliation, harmonized tariff schedule, hts, gross revenue, net revenue, pass through, trump tariffs, china tariffs, universal tariff, section 301, section 232, gdp effect]
+source: https://www.cbo.gov/publication/61112
+title: Tariffs: what is in force, published estimates, and how they are scored
+org: CBO, CRS and Tax Foundation
+year: 2026
+keywords: [tariff, tariffs, import duties, trade, customs, customs duties, revenue, consumer cost, household cost, retaliation, gross revenue, net revenue, pass through, trump tariffs, china tariffs, universal tariff, reciprocal tariffs, auto tariffs, steel tariffs, section 122, section 232, section 301, ieepa, emergency powers, supreme court, refunds, effective tariff rate, tariffs in force, gdp effect]
 ---
 
-# How tariffs are scored — methodology and numbers
+# Tariffs: what is in force, published estimates, and how they are scored
 
-Tariff scoring has three distinct components. Cite all three when the
-question is about a specific tariff proposal — quoting only the gross
-revenue number is misleading.
+The Supreme Court struck down the emergency-powers (IEEPA) tariffs on
+February 20, 2026. Still in force: Section 232 tariffs on autos, steel and
+aluminum and, since July 24, 2026, Section 301 tariffs of 10% or 12.5% on goods
+from 60 economies. (Checked December 23, 2026.)
 
-## 1. Gross customs revenue
+## Status in December 2026
 
-Mechanical: tariff rate × dutiable import base.
+- **Struck down:** the "reciprocal" tariffs announced on April 2, 2025, and the
+  other 2025 tariffs that rested on emergency powers, including those on China.
+  The case is *Learning Resources, Inc. v. Trump*. Collection stopped on February
+  24, 2026. About \$166 billion had been collected, and CBO expects most of it to
+  be refunded in fiscal year 2026.
+- **Expired:** the 10% tariff on most imports under Section 122, in place from
+  February 24 to July 24, 2026.
+- **In force:** Section 232 tariffs of 25% on cars, light trucks and parts, with
+  lower rates for the United Kingdom, the European Union, Japan and South Korea;
+  Section 232 tariffs of up to 50% on steel, aluminum and products made from
+  them; the Section 301 tariffs on 60 economies, with exemptions; and the
+  Section 301 tariffs on Chinese goods first imposed in 2018.
+- **Size of the change:** in August 2026 CBO put the effective tariff rate at
+  about 10%, five points below its November 2025 estimate, and deficits \$0.9
+  trillion larger over fiscal years 2027 to 2036 than in its February 2026
+  baseline. That baseline assumed the tariffs in place in November 2025 would
+  stay.
 
-- **All US goods imports** (2024 baseline): roughly **\$3.2 trillion** per
-  year.
-- **Imports from China specifically**: roughly **\$420 billion**.
-- A **10% universal tariff** with no behavioral response would mechanically
-  raise about **\$320 billion** in year-1 gross revenue.
-- A **60% tariff on China** with no behavioral response would mechanically
-  raise about **\$250 billion** in year-1 gross revenue.
+Sources: Congressional Research Service R49481 (October 8, 2026),
+https://www.everycrsreport.com/files/2026-10-08_R49481_ab4c7edd9ff7686b08fe8599738ceea629983ebf.html;
+CBO publication 62704 (August 20, 2026), https://www.cbo.gov/publication/62704.
 
-These are headline numbers — they overstate the *actual* revenue
-realized because they assume zero import-demand response.
+## Published ten-year estimates
 
-## 2. Behavioral and macro offsets
+- **A 10% tariff on all imports, no country left out.** CBO (December 2024, fiscal
+  years 2025 to 2034, assuming trading partners retaliate): deficits \$2.2
+  trillion smaller before effects on the economy and \$2.1 trillion smaller after
+  them, with real GDP 0.3% lower in 2034. Tax Foundation (April 2025, 2025 to
+  2034): \$2,171 billion conventional, \$1,721 billion after effects on GDP, and
+  \$1,443 billion with foreign retaliation as well.
+- **A 60% tariff on goods from China.** CBO (same letter): \$0.8 trillion before
+  effects on the economy, \$0.7 trillion after them, with real GDP 0.3% lower in
+  2034. CRFB: \$650 billion over 2026 to 2035.
+- **Both together.** CBO: \$2.9 trillion before, \$2.7 trillion after, real GDP
+  0.6% lower in 2034, and prices about 1% higher by 2026.
+- **The tariffs in place and scheduled in November 2026.** Tax Foundation: \$1,426
+  billion conventional over 2026 to 2035, \$1,044 billion after effects on GDP,
+  GDP 0.4% lower in the long run, and about \$820 per household in 2026.
 
-Once you net out elasticities, the picture changes:
+Sources: CBO publication 61112, https://www.cbo.gov/publication/61112; Tax
+Foundation FF861,
+https://taxfoundation.org/wp-content/uploads/2025/04/FF861.pdf; Tax Foundation
+tariff tracker (November 23, 2026),
+https://taxfoundation.org/research/all/federal/trump-tariffs-trade-war/.
 
-- **Import demand elasticity**: CBO uses roughly **-1.0** for broad
-  tariffs (a 10% price rise reduces import quantity by ~10%). The
-  static-revenue formula then collapses by 30-50% versus the gross
-  number, depending on which sub-categories carry the highest rate.
-- **GDP feedback**: pre-2025 economic literature (Amiti-Redding-
-  Weinstein 2019, Cavallo et al. 2021) finds **near-full pass-through**
-  of US tariffs to consumer prices. Higher CPI reduces real disposable
-  income → consumption falls → GDP falls. Yale Budget Lab estimates
-  a **10% universal tariff cuts GDP by roughly 1.0%** in the long run.
-- **Revenue feedback**: a 1% GDP drop reduces federal income/payroll
-  receipts by roughly **\$280 billion** over 10 years (using the app's
-  marginal revenue rate of 0.25 × baseline revenues).
-- **Retaliation**: symmetric retaliation by US trading partners cuts
-  US exports by an amount comparable to the tariff increase. Yale's
-  scoring with retaliation roughly **doubles the GDP drag** versus
-  no-retaliation.
+## How a tariff is scored
 
-## 3. Distributional / consumer cost
+1. **Customs duty.** The tariff rate times the imports that still arrive.
+2. **Fewer imports.** Buyers switch away from taxed goods. Tax Foundation and
+   this calculator both use an elasticity of about -1: a 10% rise in the price of
+   imports cuts their quantity by about 10%.
+3. **Income and payroll offset.** Duty paid is money that is not paid out as
+   wages and profits, so income and payroll taxes fall by about 24 cents for each
+   dollar of duty (the Joint Committee on Taxation's percentages, published in
+   CBO's tariff model).
+4. The result is the **conventional** score. A **dynamic** score also counts the
+   lower tax revenue from a smaller economy. Foreign retaliation lowers it
+   further.
 
-The deadweight loss plus the price-effect transfer falls predominantly
-on **consumers**, not foreign producers. Yale Budget Lab's central
-estimates for recent tariff proposals:
+## What this calculator's tariff scores mean
 
-- 10% universal: roughly **\$1,500–\$2,000** per household per year.
-- 10% universal + 60% on China: roughly **\$2,500–\$3,500** per household
-  per year.
-- Effect is **regressive** — bottom-quintile households spend a larger
-  share of income on tariff-affected goods.
-
-## Putting it together — a sample net score
-
-For a **10% universal tariff** over 10 years:
-
-- Gross customs revenue: roughly **\$3.0 trillion**.
-- After import-demand response: roughly **\$2.2 trillion** net customs.
-- After GDP-feedback revenue drag: roughly **\$1.7 trillion** net.
-- With symmetric retaliation: roughly **\$1.2–\$1.5 trillion** net.
-
-The headline "revenue" reported in political coverage is usually the
-gross number; the true budget-deficit reduction is closer to the
-final figure — about **40-50% of gross**.
-
-## How this maps to the app
-
-- The app's `trade.py` scores a tariff **conventionally**, which is the
-  column every published tariff estimate leads with: gross customs duty at the
-  tax-inclusive rate, less the import-demand response, duty avoidance and the
-  **25% income-and-payroll offset**, and nothing else. That is exactly
-  **71.25% of gross** for every preset, against the 73.8% Tax Foundation's own
-  FF861 implies.
-- **Retaliation and GDP feedback are reported beside the score, not inside
-  it.** FF861 prints three columns for a 10% universal tariff — \$2,171.1B
-  conventional, \$1,721.0B dynamic, \$1,443.0B dynamic with retaliation — and
-  `get_trade_summary()` now prints the same three. The GDP channel runs the
-  tariff's own price-and-volume impulse through `FRBUSAdapterLite`; for the
-  universal preset it is \$223.5B over ten years, 16.3% of the conventional
-  score against FF861's own 20.7%.
-- **The 40-50% band above uses a different denominator** from the app's
-  `net_to_gross_ratio`. The chain in "Putting it together" divides by gross
-  customs revenue *before* the import-demand response; `get_trade_summary()`
-  divides by gross *after* it. On the band's own denominator the universal
-  preset reads **0.589 conventional and 0.485 dynamic-with-retaliation** —
-  inside the band, not above it.
-- Import demand responds to the **border** pass-through (frozen at ~1.0, the
-  near-complete pass-through the 2018-19 evidence supports), not to the
-  smaller retail pass-through the household-cost figure uses.
-- Import and export levels, and the duty each base already collects, are 2024
-  Census measurements transcribed to
-  `fiscal_model/data_files/trade/tariff_scoring_inputs.csv`. **No tariff
-  constant is fitted to a published score**, so every tariff preset reports as
-  an unfitted reconstruction rather than a calibrated one.
-- `score/tariff` endpoint exposes this via the REST API with
-  `include_consumer_cost` and `include_retaliation` toggles;
-  `include_retaliation=False` gives a strictly conventional (no-retaliation)
-  score.
-
-> Cite Yale Budget Lab for distributional/household-cost numbers; cite
-> CBO/USITC for revenue and macro feedback; cite this app's `trade.py`
-> for the conventional score, and say that its GDP-feedback and retaliation
-> channels are reported separately rather than netted into that figure.
+- All five tariff proposals are measured against the tariffs in place in 2024,
+  when customs duties came to about \$77 billion. CBO's February 2026 baseline
+  already counts about \$400 billion a year, so these scores are not new revenue
+  on top of today's tariffs. Say so whenever you quote one.
+- The headline is a conventional score: about 72% of the duty collected on the
+  imports that still arrive, after 5% avoidance and the income and payroll offset.
+  Imports stay at their 2024 level in every year.
+- The universal 10% score leaves out Canada and Mexico, 28% of 2024 goods imports.
+  CBO and Tax Foundation leave no country out, which explains about two thirds of
+  the gap with Tax Foundation.
+- The dynamic score adds effects on demand and interest on the debt. No score
+  includes foreign retaliation.
+- No tariff constant is fitted to a published score, so the gaps between these
+  scores and the published ones are real misses.

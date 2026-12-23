@@ -11,6 +11,9 @@
 # also closed the gap on cbo2019_opt1_top2_brackets_1pp (17.7 to 0.7 percent),
 # so that row's approved note was taken out: the bracket floors it pointed to
 # were not the main cause.
+# 2026-12-23: the note on trump_universal_10 was corrected (ERR-2026-009). The
+# words the owner approved on 2026-12-07 are kept in a comment under the row.
+# The owner's merge of that change is the approval of the new words.
 
 schema_version: 1
 entries:
@@ -753,11 +756,13 @@ entries:
     status: approved
     approved_at: "2026-12-07"
     # Open note when the owner approved this as drafted: The row's notes say the USMCA carve-out is roughly two-fifths of the gap and also note a slightly lower conventional net-to-gross ratio (0.7125 versus 0.738); confirm what else to list.
+    # Approved on 2026-12-07 and corrected on 2026-12-23: "...while this calculator exempts USMCA-qualifying Canadian and Mexican goods (28.03 percent of 2024 goods imports)" and "The USMCA carve-out accounts for roughly two-fifths of the gap."
+    # The calculator leaves out all Canadian and Mexican goods, whether or not they qualify. Putting them back at its own method moves the score from -$1,380.4 billion to -$1,918.1 billion, 68 percent of the way to the published -$2,171.1 billion.
     needs: null
     causes:
       - code: scope_mismatch
-        summary: "Tax Foundation applies the 10 percent tariff to the entire $3,353.7 billion goods import base with no carve-out, while this calculator exempts USMCA-qualifying Canadian and Mexican goods (28.03 percent of 2024 goods imports)."
-        share_note: "The USMCA carve-out accounts for roughly two-fifths of the gap."
+        summary: "Tax Foundation applies the 10 percent tariff to all $3,353.7 billion of goods imports with no carve-out, while this calculator leaves out everything from Canada and Mexico (28.03 percent of 2024 goods imports)."
+        share_note: "Adding Canada and Mexico back, at this calculator's own method, would close about two thirds of the gap."
         drawn_from:
           - known_limitations
           - notes

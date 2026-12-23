@@ -387,6 +387,7 @@ def test_snapshot_carries_what_build_needs_to_replay_a_package(tmp_path: Path):
         assert row["exclusive_groups"] == list(source.get("exclusive_groups") or [])
         assert row["subsumes"] == list(source.get("subsumes") or [])
         assert row["pre_2025_law"] is bool(status.get("pre_2025_law"))
+        assert row["scored_against"] == (status.get("scored_against") or None)
         answer = status.get("current_law")
         if answer:
             assert row["current_law"] == {

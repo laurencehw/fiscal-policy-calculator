@@ -1,7 +1,7 @@
 // Pure helpers for the guided 15-minute lab at /classroom/lab (no React, no fs).
 import { plainDescription, presetDisplayName, shortLabel } from "./format";
 import { credibilityFromBand, frozenView } from "./frozenPreset";
-import { againstPre2025Law, estimateIdentity, type EstimateIdentity } from "./identity";
+import { estimateIdentity, onItsBaseline } from "./identity";
 import { quoteGuide, type QuoteGuide } from "./quoting";
 import { latestEntry, resolveSnapshot, type Snapshot, type SnapshotIndex } from "./research";
 import { parametersLine } from "./scoreMath";
@@ -111,9 +111,7 @@ export function buildLabPreset(args: {
   const name = info ? presetDisplayName(info) : shortLabel(c.policy_name);
   const summary = parametersLine(plainDescription(c.policy_description));
   const status = info?.status ?? null;
-  const lawAware = (identity: EstimateIdentity) =>
-    status?.pre_2025_law ? againstPre2025Law(identity) : identity;
-  const modelIdentity = lawAware(estimateIdentity(c, "model"));
+  const modelIdentity = onItsBaseline(estimateIdentity(c, "model"), status);
   const explorePath = `/explore/${args.id}`;
   const cite = citation({
     title: name,
@@ -144,6 +142,7 @@ export function buildLabPreset(args: {
     tierKey: chk.tierKey,
     published: pub,
     pre2025Law: Boolean(status?.pre_2025_law),
+    scoredAgainst: status?.scored_against,
     url: cite.url,
   });
 
@@ -267,9 +266,7 @@ export function buildLabPresetFromSnapshot(
   const baselineVintage = view.baselineVintage ?? snapshot.baseline_vintages[0];
   const cred = credibilityFromBand(record.error_band);
   const status = args.info?.status ?? null;
-  const lawAware = (identity: EstimateIdentity) =>
-    status?.pre_2025_law ? againstPre2025Law(identity) : identity;
-  const modelIdentity = lawAware(
+  const modelIdentity = onItsBaseline(
     estimateIdentity(
       {
         ...(budgetWindow ? { budget_window: budgetWindow } : {}),
@@ -278,6 +275,7 @@ export function buildLabPresetFromSnapshot(
       },
       "model",
     ),
+    status,
   );
 
   const summary = args.info?.description ? parametersLine(plainDescription(args.info.description)) : "";
@@ -316,6 +314,7 @@ export function buildLabPresetFromSnapshot(
     tierKey: chk.tierKey,
     published: pub,
     pre2025Law: Boolean(status?.pre_2025_law),
+    scoredAgainst: status?.scored_against,
     url: cite.url,
   });
 

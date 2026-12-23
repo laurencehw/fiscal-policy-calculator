@@ -28,7 +28,7 @@ export function HouseStrip({
   modelBillions: number;
   budgetWindow: string;
   tierKey: FigureTierKey;
-  lawVintage?: CalculatorLawVintage;
+  lawVintage?: CalculatorLawVintage | null;
   id?: string;
 }) {
   const records = estimates.estimates;

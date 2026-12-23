@@ -2,7 +2,7 @@
 // assembly (reusing the exact PresetBody path), tier rows, and nav links.
 import { manifest, preset, presets } from "./data";
 import { presetDisplayName, shortLabel } from "./format";
-import { againstPre2025Law, estimateIdentity } from "./identity";
+import { estimateIdentity, onItsBaseline } from "./identity";
 import { NAV_ITEMS, type NavItem } from "./nav";
 import { quoteGuide, type QuoteGuide } from "./quoting";
 import { checkStage, publishedScore, type PublishedScore } from "./scoreparts";
@@ -146,7 +146,7 @@ export function journalistExamples(): JournalistExample[] {
     const name = presetDisplayName(info) || shortLabel(c.policy_name);
     const status = info.status ?? null;
     const baseIdentity = estimateIdentity(c, "model");
-    const modelIdentity = status?.pre_2025_law ? againstPre2025Law(baseIdentity) : baseIdentity;
+    const modelIdentity = onItsBaseline(baseIdentity, status);
     const cite = citation({
       title: name,
       identity: modelIdentity,
@@ -162,6 +162,7 @@ export function journalistExamples(): JournalistExample[] {
       tierKey,
       published: pub,
       pre2025Law: Boolean(status?.pre_2025_law),
+      scoredAgainst: status?.scored_against,
       url: cite.url,
     });
     return [

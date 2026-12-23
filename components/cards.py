@@ -33,11 +33,11 @@ from fiscal_model.ui.app_controller import _QUICK_START_CARDS
 _ASK_CARD_KEYS: tuple[str, ...] = ("tcja", "biden400k", "corp28", "tariff10")
 
 # P.L. 119-21 is the July 2025 reconciliation law; the status map records it
-# as the thing that overtook the TCJA-extension presets.
+# as the thing that overtook the TCJA-extension presets. A status not listed
+# here shows its own label.
 _STATUS_CHIPS: dict[str, str] = {
     "enacted": "Enacted",
     "superseded": "Enacted · P.L. 119-21",
-    "partially": "Partly enacted · P.L. 119-21",
     "proposed": "Proposal",
 }
 

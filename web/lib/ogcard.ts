@@ -2,6 +2,7 @@
 // page leads with, what it measures, and the published score beside it. Kept
 // out of the image route so the choices can be tested.
 import { direction, money, presetDisplayName } from "./format";
+import { scoredAgainst } from "./lawStatus";
 import type { LawStatus, PresetInfo, ScoreResult } from "./types";
 
 export type OgCard = {
@@ -48,6 +49,7 @@ export function ogCard(
       bars: answer.kind === "already_law" ? [] : currentLawBars,
     };
   }
+  const measured = scoredAgainst(status);
   const published =
     info.cbo_published && info.cbo_score !== null && info.cbo_source
       ? `Published score: ${money(info.cbo_score)} (${info.cbo_source})`
@@ -56,7 +58,7 @@ export function ogCard(
     name,
     figure: money(headline),
     tone: tone(headline),
-    measures: `Ten-year deficit effect, ${c.budget_window}${status?.pre_2025_law ? ", against pre-2025 law" : ""}`,
+    measures: `Ten-year deficit effect, ${c.budget_window}${measured ? `, against ${measured}` : ""}`,
     meaning: direction(headline),
     aside: published,
     bars,

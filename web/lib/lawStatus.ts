@@ -24,13 +24,54 @@ export function chipText(status: LawStatus): string {
   if (status.status === "superseded") return "Superseded by P.L. 119-21";
   if (status.status === "partially") return status.pre_2025_law ? "Scored against pre-2025 law" : "Partly overtaken since proposed";
   if (status.status === "enacted") return "Already law";
+  if (status.status === "in_effect") return "A version is already in effect";
+  if (status.status === "struck_down") return "Struck down by the Supreme Court";
   return "Proposed, not enacted";
 }
 
-/** The eyebrow over a proposal: its window and the law it is measured against. */
+type Basis = Pick<LawStatus, "pre_2025_law" | "scored_against">;
+
+/** What a score is a change from when that is not the CBO baseline the site names, else null. */
+export function scoredAgainst(status: Basis | null | undefined): string | null {
+  if (status?.pre_2025_law) return "pre-2025 law";
+  return status?.scored_against || null;
+}
+
+/** " against pre-2025 law" or " against the tariffs in place in 2024", to end a phrase; empty on the CBO baseline. */
+export function againstPhrase(status: Basis | null | undefined): string {
+  const measured = scoredAgainst(status);
+  return measured ? ` against ${measured}` : "";
+}
+
+/** The eyebrow over a proposal: its window and what it is measured against. */
 export function baselineEyebrow(window: string, vintage: string, status: LawStatus | null | undefined): string {
-  if (status?.pre_2025_law) return `${window} · scored against pre-2025 law, not the CBO ${vintage} baseline`;
+  const measured = scoredAgainst(status);
+  if (measured) return `${window} · scored against ${measured}, not the CBO ${vintage} baseline`;
   return `${window} · CBO ${vintage} baseline`;
+}
+
+/**
+ * What the February 2026 baseline assumes about tariffs, and what has happened to
+ * them since. Null on any other vintage, because a new baseline needs its own check.
+ * Source: CBO publication 62704 (August 20, 2026).
+ */
+export function baselineTariffNote(vintage: string): string | null {
+  if (!vintage.includes("February 2026")) return null;
+  return "CBO's February 2026 baseline assumes that the tariffs in place in November 2025 stay. On February 20, 2026 the Supreme Court struck down the ones that rested on emergency powers, and other tariffs have since replaced part of that revenue. In August 2026 CBO estimated that these changes make deficits $0.9 trillion larger over FY2027-2036 than in this baseline.";
+}
+
+/**
+ * The warning a chart needs when it lays a score on the CBO baseline although the
+ * score is a change from something older; null when the two match.
+ */
+export function baselineGapNote(status: Basis | null | undefined): string | null {
+  if (status?.pre_2025_law) {
+    return "This score is measured against pre-2025 law. The baseline already includes the July 2025 law (P.L. 119-21), so the gap between the lines is not what this proposal would change today.";
+  }
+  if (status?.scored_against) {
+    return `This score is measured against ${status.scored_against}. The baseline already counts the tariffs in place in November 2025, so the gap between the lines counts some of that revenue twice.`;
+  }
+  return null;
 }
 
 /**

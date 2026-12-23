@@ -175,6 +175,19 @@ class TestTools:
         assert result["n_presets"] > 20
         assert isinstance(result["names"], list)
 
+    def test_get_preset_says_when_the_law_has_moved(self, tools: AssistantTools) -> None:
+        """A struck-down tariff and an enacted extension must not read as open proposals."""
+        struck = tools.dispatch("get_preset", {"name": "🏭 Reciprocal Tariffs (-$1.5T)"})
+        assert struck["legal_status"]["status"] == "Struck down by the Supreme Court"
+        assert "February 20, 2026" in struck["legal_status"]["note"]
+        assert struck["legal_status"]["as_of"] == "2026-12-23"
+        assert struck["official_score"]["official_score"] == -1500.0
+        # A preset with no recorded status says nothing rather than guessing.
+        from fiscal_model.policy_status import POLICY_STATUS_MAP
+
+        undated = next(name for name in PRESET_POLICIES if name not in POLICY_STATUS_MAP)
+        assert "legal_status" not in tools.dispatch("get_preset", {"name": undated})
+
     def test_get_preset_unknown(self, tools: AssistantTools) -> None:
         result = tools.dispatch("get_preset", {"name": "nope"})
         assert "error" in result
@@ -758,6 +771,39 @@ class TestPresetRagAndNarrationSuppression:
         assert hits[0]["file"] == "aca-ptc-extend-enhanced.json"
         assert "/explore/aca-ptc-extend-enhanced" in (hits[0].get("source_url") or "")
         assert "335" in hits[0]["excerpt"] or "ACA" in hits[0]["excerpt"]
+
+    def test_a_preset_passage_carries_its_law_and_its_own_baseline(self) -> None:
+        """The preset index is a dict with a `presets` list; read as a list it was always empty."""
+        from fiscal_model.assistant.knowledge_search import KnowledgeSearcher
+
+        index = json.loads(
+            (KNOWLEDGE_DIR.parents[2] / "site_data" / "presets" / "index.json").read_text(encoding="utf-8")
+        )["presets"]
+        searcher = KnowledgeSearcher(KNOWLEDGE_DIR)
+        searcher.search("tariffs")
+        passages = {d.metadata["preset_id"]: d.body for d in searcher._docs if "preset_id" in d.metadata}
+        assert set(passages) == {row["id"] for row in index}
+        for row in index:
+            body = passages[row["id"]]
+            status = row["status"] or {}
+            if status.get("note"):
+                assert status["note"] in body, row["id"]
+                assert status["as_of"] in body, row["id"]
+            if status.get("pre_2025_law"):
+                assert "measured against pre-2025 law" in body, row["id"]
+            elif status.get("scored_against"):
+                assert f"measured against {status['scored_against']}" in body, row["id"]
+            else:
+                assert "February 2026 CBO baseline)" in body, row["id"]
+                continue
+            # A score on another baseline never carries CBO's name.
+            assert "CBO baseline)" not in body, row["id"]
+        # The published figure names its publisher, which the empty index had dropped.
+        assert "(Tax Foundation (FF861))" in passages["tariff-universal-10pct"]
+        # Nothing is cut off on the way to the model.
+        hit = searcher.search("reciprocal tariffs", k=1)[0]
+        assert hit["preset_id"] == "tariff-reciprocal"
+        assert hit["excerpt"] == passages["tariff-reciprocal"].strip()
 
     def test_extract_final_answer_drops_pre_tool_text_and_spaces_blocks(self) -> None:
         from fiscal_model.assistant.assistant import (

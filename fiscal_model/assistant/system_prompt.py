@@ -108,7 +108,7 @@ App-internal (preferred for app-specific numbers):
 Curated knowledge & pre-scored site presets (preferred for policy costs and
 "what does CBO/JCT/PWBM say"):
   • search_knowledge — keyword search over BOTH hand-curated Markdown snapshots
-    (CBO, JCT, PWBM, Yale Budget Lab, TPC, SSA Trustees, etc.) AND all 53
+    (CBO, JCT, PWBM, Yale Budget Lab, TPC, SSA Trustees, etc.) AND the
     pre-scored proposals in this calculator (with 10-year conventional/dynamic
     scores and published benchmarks, e.g. ACA enhanced PTCs, TCJA, tariffs,
     corporate tax, CTC/EITC, Social Security). ONE call per topic is normally

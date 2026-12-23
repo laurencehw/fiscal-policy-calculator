@@ -45,11 +45,14 @@ export function BaselineChart({
   effects,
   headline,
   id,
+  note = null,
 }: {
   years: BaselineYear[];
   effects: Effect[];
   headline: number;
   id?: string;
+  /** Said under the lede when the score is not a change from this baseline (lawStatus.baselineGapNote). */
+  note?: string | null;
 }) {
   const [share, setShare] = useState(false);
   const points = deficitPaths(years, effects);
@@ -84,6 +87,7 @@ export function BaselineChart({
         changes that by {money(gap)}
         {Math.abs(gap - headline) < 0.05 ? "" : `, against a headline of ${money(headline)}`}.
       </p>
+      {note ? <p className="note">{note}</p> : null}
       <div className="legend">
         <span style={{ ["--c" as string]: "var(--muted)" }}>Current law</span>
         <span style={{ ["--c" as string]: "var(--accent)" }}>This proposal</span>

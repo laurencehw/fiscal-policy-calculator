@@ -8,7 +8,7 @@ import type { CardGap } from "@/components/Compare";
 import { shareOfGdp } from "./baseline";
 import { fromQuery } from "./package";
 import { presetDisplayName, shortLabel } from "./format";
-import { againstPre2025Law, estimateIdentity } from "./identity";
+import { estimateIdentity, onItsBaseline } from "./identity";
 
 export function compareCards(ids: string[]): CompareCard[] {
   const index = presets();
@@ -40,7 +40,7 @@ export function compareCards(ids: string[]): CompareCard[] {
         },
         status: info?.status ?? null,
         illustrative: isIllustrative(id),
-        calculator: info?.status?.pre_2025_law ? againstPre2025Law(estimateIdentity(c, "model")) : estimateIdentity(c, "model"),
+        calculator: onItsBaseline(estimateIdentity(c, "model"), info?.status),
         published,
       },
     ];

@@ -158,6 +158,7 @@ def _preset(info: dict[str, Any], data: dict[str, Any]) -> dict[str, Any]:
         "name": name,
         "display_name": info.get("display_name") or display_name(name),
         "law_status": status.get("status") if isinstance(status, dict) else None,
+        "scored_against": _scored_against(status),
         "published": {
             "billions": _num(info.get("cbo_score")),
             "source": info.get("cbo_source"),
@@ -202,8 +203,14 @@ def _build_row(row: dict[str, Any]) -> dict[str, Any]:
         "exclusive_groups": list(row.get("exclusive_groups") or []),
         "subsumes": list(row.get("subsumes") or []),
         "pre_2025_law": bool(status.get("pre_2025_law")) if isinstance(status, dict) else False,
+        "scored_against": _scored_against(status),
         "current_law": _current_law(status.get("current_law") if isinstance(status, dict) else None),
     }
+
+
+def _scored_against(status: Any) -> str | None:
+    """What the score is a change from when that is not the CBO baseline: 2024's tariffs, for a tariff."""
+    return (status.get("scored_against") or None) if isinstance(status, dict) else None
 
 
 def _current_law(answer: Any) -> dict[str, Any] | None:

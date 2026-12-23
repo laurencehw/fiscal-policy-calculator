@@ -19,8 +19,31 @@ Statuses:
 - ``enacted``       — became law substantially as modeled.
 - ``superseded``    — the question the preset scores was overtaken by a
                       later law; the score is a pre-enactment reconstruction.
-- ``partially``     — related measures were enacted, but not the schedule
-                      the preset models.
+- ``partially``     — related measures were enacted or imposed, but not the
+                      schedule the preset models.
+- ``in_effect``     — a version of the policy is being applied now, by
+                      executive action rather than by a law that enacted it.
+- ``struck_down``   — a court ended the policy.
+
+The five tariff presets carry one more field, ``scored_against``. The site's
+other scores are changes from CBO's February 2026 baseline. A tariff score is a
+change from the duties collected in 2024, and that baseline already counts
+the tariffs imposed since then, so a tariff score is not new revenue on top of
+today's tariffs. Surfaces print ``scored_against`` in place of the baseline's
+name.
+
+What the tariff notes say was read on 23 December 2026 in:
+
+- CRS R49481, *Active Presidential Tariff Actions in 2026: Fact Sheet*
+  (8 October 2026): the Supreme Court's ruling of 20 February 2026 on the
+  emergency-powers law (IEEPA), the end of the Section 122 tariff on 24 July
+  2026, and the Section 301 tariffs on 60 economies that followed it.
+- CBO publication 62704, *CBO's Updated Budgetary Projections of Tariffs as of
+  July 31, 2026* (20 August 2026): refunds, and the size of the change since the
+  February baseline.
+- Wiley's tariff tracker (25 November 2026) and Holland & Knight on the 8 June
+  2026 metals schedule: dates and rates of the Section 232 and Section 301
+  tariffs in force.
 """
 
 from __future__ import annotations
@@ -28,6 +51,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 STATUS_AS_OF = "2026-11-17"
+
+#: When the tariff entries were last checked against the sources above.
+TARIFF_STATUS_AS_OF = "2026-12-23"
+
+#: What the five tariff scores are changes from, as a phrase that completes
+#: "measured against ...".
+TARIFF_LEVEL_SCORED_AGAINST = "the tariffs in place in 2024"
 
 _OBBBA_NOTE = (
     "Individual TCJA provisions were extended by the July 2025 "
@@ -48,13 +78,20 @@ _SS_OPTION_NOTE = (
 
 @dataclass(frozen=True)
 class PolicyStatus:
-    status: str  # "proposed" | "enacted" | "superseded" | "partially"
+    #: "proposed" | "enacted" | "superseded" | "partially" | "in_effect" | "struck_down"
+    status: str
     note: str
     #: True when the preset's score is measured against law as it stood before
     #: P.L. 119-21, not against the current-law baseline the site names. Such a
     #: score answers the pre-2025 question, so surfaces must not label it with
     #: the current baseline, and Build's starting packages leave it out.
     pre_2025_law: bool = False
+    #: What the score is a change from, when that is not the CBO baseline the
+    #: site names: a phrase that completes "measured against ...". Empty for a
+    #: score on the site's own baseline and for a ``pre_2025_law`` one.
+    scored_against: str = ""
+    #: When this entry was last checked, if later than ``STATUS_AS_OF``.
+    as_of: str = ""
 
     @property
     def label(self) -> str:
@@ -62,7 +99,9 @@ class PolicyStatus:
             "proposed": "Proposed — not enacted",
             "enacted": "Enacted",
             "superseded": "Superseded by later law",
-            "partially": "Partially overtaken by later law",
+            "partially": "Partly overtaken since proposed",
+            "in_effect": "A version is already in effect",
+            "struck_down": "Struck down by the Supreme Court",
         }.get(self.status, self.status)
 
     @property
@@ -72,7 +111,19 @@ class PolicyStatus:
             "enacted": "🟢",
             "superseded": "🟠",
             "partially": "🟡",
+            "in_effect": "🟢",
+            "struck_down": "🔴",
         }.get(self.status, "⚪")
+
+
+def _tariff(status: str, note: str) -> PolicyStatus:
+    """A tariff entry: dated on its own and measured against 2024's tariffs."""
+    return PolicyStatus(
+        status,
+        note,
+        scored_against=TARIFF_LEVEL_SCORED_AGAINST,
+        as_of=TARIFF_STATUS_AS_OF,
+    )
 
 
 POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
@@ -148,22 +199,57 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
     "💰 Cover New State and Local Workers (-$149B)": PolicyStatus("proposed", _SS_OPTION_NOTE),
     "💰 Raise the Payroll Tax Rate to 13.4% by 2037": PolicyStatus("proposed", _SS_OPTION_NOTE),
     "💰 Raise the Full Retirement Age to 68": PolicyStatus("proposed", _SS_OPTION_NOTE),
-    # ── Tariffs: executive action moved faster than these presets ────────
-    "🏭 Trump Universal 10% Tariff (-$2.17T)": PolicyStatus(
+    # ── Tariffs: changed by executive order and by the Supreme Court ─────
+    "🏭 Trump Universal 10% Tariff (-$2.17T)": _tariff(
         "partially",
-        "Broad tariff actions were imposed by executive order in 2025; this "
-        "preset models a stylized schedule, not the enacted structure.",
+        "No 10% tariff on all imports is in force. The 2025 tariffs that rested "
+        "on emergency powers, which included one, were struck down by the "
+        "Supreme Court on February 20, 2026, and the 10% tariff under Section "
+        "122 that replaced them expired on July 24, 2026. Since then, tariffs "
+        "of 10% or 12.5% under Section 301 have applied to goods from 60 "
+        "economies, with exemptions. This score adds 10 points to the tariffs "
+        "in place in 2024, so it is not revenue on top of today's tariffs.",
     ),
-    "🏭 Trump 60% China Tariff (-$650B)": PolicyStatus(
+    "🏭 Trump 60% China Tariff (-$650B)": _tariff(
         "partially",
-        "China-focused tariff actions were imposed by executive order in "
-        "2025; this preset models a stylized schedule, not the enacted "
-        "structure.",
+        "No 60% tariff on all Chinese goods is in force. The 2025 tariffs on "
+        "China that rested on emergency powers were struck down by the Supreme "
+        "Court on February 20, 2026. Chinese goods still pay the Section 301 "
+        "tariffs first imposed in 2018 (7.5% or 25% on broad groups of goods) "
+        "and, since July 24, 2026, another 12.5%, with exemptions. This score "
+        "raises the rate to 60% from the 10.9% average duty collected in 2024, "
+        "so part of it overlaps with the tariffs in force now.",
     ),
-    "🏭 Reciprocal Tariffs (-$1.5T)": PolicyStatus(
-        "partially",
-        "Reciprocal-tariff actions were imposed by executive order in 2025; "
-        "this preset models a stylized schedule, not the enacted structure.",
+    "🏭 Reciprocal Tariffs (-$1.5T)": _tariff(
+        "struck_down",
+        "A changed version of the April 2025 schedule was in force until "
+        "February 20, 2026, when the Supreme Court ruled that the "
+        "emergency-powers law behind it does not authorize tariffs. Collection "
+        "stopped on February 24, 2026, and CBO expects most of the money to go "
+        "back to importers. This score shows what the April 2025 schedule would "
+        "raise if it applied for all ten years, measured against the tariffs in "
+        "place in 2024.",
+    ),
+    "🏭 25% Auto Tariff (-$386B)": _tariff(
+        "in_effect",
+        "A 25% tariff on imported cars and light trucks has applied since April "
+        "3, 2025, and on parts since May 3, 2025, with lower rates for the "
+        "United Kingdom, the European Union, Japan and South Korea. It rests on "
+        "Section 232, so the Supreme Court's February 2026 ruling did not touch "
+        "it. This score applies the full 25% to every country, measured against "
+        "the tariffs in place in 2024, so much of this revenue is already being "
+        "collected and is already in CBO's February 2026 baseline.",
+    ),
+    "🏭 25% Steel/Aluminum Tariff (-$60B)": _tariff(
+        "in_effect",
+        "A 25% rate with no country exemptions applied to steel and aluminum "
+        "from March 12, 2025, and most products went to 50% in June 2025. The "
+        "schedule in effect since June 8, 2026 charges 50% on the main steel "
+        "and aluminum articles and 25% or less on many products made from them. "
+        "These tariffs rest on Section 232, so the Supreme Court's February "
+        "2026 ruling did not touch them. This score measures the first step, to "
+        "25% from the average duty of about 4% collected in 2024, so this "
+        "revenue is already being collected.",
     ),
     # ── IRA clean-energy credits: curtailed in part by the July 2025 law ─
     "🌱 Repeal IRA Clean Energy Credits (-$851B)": PolicyStatus(
@@ -210,4 +296,11 @@ def get_policy_status(preset_name: str | None) -> PolicyStatus | None:
     return POLICY_STATUS_MAP.get(preset_name)
 
 
-__all__ = ["POLICY_STATUS_MAP", "STATUS_AS_OF", "PolicyStatus", "get_policy_status"]
+__all__ = [
+    "POLICY_STATUS_MAP",
+    "STATUS_AS_OF",
+    "TARIFF_LEVEL_SCORED_AGAINST",
+    "TARIFF_STATUS_AS_OF",
+    "PolicyStatus",
+    "get_policy_status",
+]

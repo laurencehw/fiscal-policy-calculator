@@ -594,7 +594,10 @@ CBO_SCORE_MAP = {
         "official_score": -2171.1,
         "source": "Tax Foundation (FF861)",
         "source_date": "2025-04",
-        "notes": "10% tariff on goods imports outside the USMCA carve-out (~72% of goods imports), ~\\$1,700/household cost",
+        "notes": (
+            "10% tariff on goods imports except those from Canada and Mexico "
+            "(72% of 2024 goods imports). The published figure leaves no country out."
+        ),
     },
     "🏭 Trump 60% China Tariff (-$650B)": {
         # H9 target revision (trump_china_60.v2). The credited publisher
@@ -624,13 +627,13 @@ CBO_SCORE_MAP = {
         "official_score": -386.2,
         "source": "Tax Foundation (tariff tracker)",
         "source_date": "2026-08",
-        "notes": "25% tariff on auto imports",
+        "notes": "25% tariff on imported cars, light trucks and parts",
     },
     "🏭 25% Steel/Aluminum Tariff (-$60B)": {
         "official_score": -60.0,
         "source": "Tax Foundation",
         "source_date": "2024",
-        "notes": "25% tariff on steel and aluminum imports",
+        "notes": "25% tariff on steel, aluminum and the metal content of products made from them",
     },
     "🏭 Reciprocal Tariffs (-$1.5T)": {
         # Wave 4 target revision (reciprocal_tariffs.v2) — superseded by a
@@ -644,7 +647,7 @@ CBO_SCORE_MAP = {
         "official_score": -1500.0,
         "source": "CRFB / Tax Foundation / Yale Budget Lab",
         "source_date": "2025-04",
-        "notes": "Match trading partners\\' tariff rates (~20pp average increase)",
+        "notes": "The country-by-country tariffs announced on 2 April 2025",
     },
     # Climate / Energy
     "🌱 Repeal IRA Clean Energy Credits (-$851B)": {
@@ -1319,9 +1322,11 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "A 10% tariff on goods imports outside the USMCA carve-out (Canada and "
-            "Mexico excluded, about 72% of goods imports, a ~\\$2,349B base). Published "
-            "estimate: raises about \\$2.17T over ten years, conventional (Tax Foundation, FF861)."
+            "A tariff of 10 percentage points on top of 2024 rates, on all goods "
+            "imports except those from Canada and Mexico, about \\$2,349B of the "
+            "\\$3,264B imported in 2024. Published estimate: raises about "
+            "\\$2.17T over ten years, conventional (Tax Foundation, FF861), with no "
+            "country left out."
         ),
         "is_tcja": False,
         "is_trade": True,
@@ -1331,7 +1336,8 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "60% tariff on all Chinese imports (~\\$430B base). CRFB's *Options "
+            "A 60% tariff on all goods from China, up from the 10.9% average duty "
+            "collected in 2024, on about \\$440B of imports. CRFB's *Options "
             "to Raise Tariff Revenue* scores it at \\$650B over FY2026-2035, "
             "and notes savings would run about 15% lower on FY2025-2034."
         ),
@@ -1342,7 +1348,14 @@ PRESET_POLICIES = {
     "🏭 25% Auto Tariff (-$386B)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "A 25% tariff on imported vehicles and parts (about \\$380B of imports). Published estimate: raises about \\$386B over ten years, conventional (Tax Foundation tariff tracker).",
+        "description": (
+            "A 25% tariff on imported cars, light trucks and parts, about "
+            "\\$555B of 2024 imports after leaving out the U.S. content of "
+            "vehicles made in Canada and Mexico. Published estimate: raises "
+            "about \\$386B over ten years, conventional (Tax Foundation tariff "
+            "tracker), for the tariffs as they stand after trade deals, with "
+            "heavy trucks and buses included."
+        ),
         "is_tcja": False,
         "is_trade": True,
         "trade_type": "auto_25",
@@ -1350,7 +1363,12 @@ PRESET_POLICIES = {
     "🏭 25% Steel/Aluminum Tariff (-$60B)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "25% tariff on steel and aluminum imports (~\\$50B base).",
+        "description": (
+            "A 25% tariff on steel, aluminum and the metal content of products "
+            "made from them, about \\$219B of 2024 imports, up from an average "
+            "duty of about 4%. The comparison figure on file could not be traced "
+            "to a publication."
+        ),
         "is_tcja": False,
         "is_trade": True,
         "trade_type": "steel_25",
@@ -1358,7 +1376,16 @@ PRESET_POLICIES = {
     "🏭 Reciprocal Tariffs (-$1.5T)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Match trading partners' tariff rates (~20pp average increase). Published conventional estimates of the announced schedule span \\$1.4-1.8T; the official score shown anchors on Tax Foundation's \\$1.5T.",
+        "description": (
+            "The country-by-country tariffs announced on April 2, 2025: 10% or "
+            "more on goods from about 230 trading partners, an average of 28% on "
+            "the \\$1,679B of 2024 imports covered. Each country's rate is half "
+            "of the U.S. trade deficit in goods with it, as a share of U.S. goods "
+            "imports from it, with a 10% floor. Canada, Mexico and the goods "
+            "listed in the order's Annex II are left out. Published conventional "
+            "estimates of the announced schedule span \\$1.4-1.8T; the published "
+            "figure shown is Tax Foundation's \\$1.5T."
+        ),
         "is_tcja": False,
         "is_trade": True,
         "trade_type": "reciprocal",

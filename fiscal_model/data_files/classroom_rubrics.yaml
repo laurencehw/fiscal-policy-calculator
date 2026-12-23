@@ -288,8 +288,9 @@ entries:
         lowers US export revenue and adds supply-chain disruption.
       - >-
         Distinguishes partial-equilibrium estimates from general-equilibrium
-        analysis in which dollar appreciation reduces export competitiveness and
-        partially offsets both protection and net revenue.
+        analysis, in which a stronger dollar would offset part of the price
+        increase and hurt exports, and notes that the dollar has also fallen
+        while tariffs rose.
     misconceptions:
       - >-
         Multiplying the statutory tariff rate by total goods imports while
@@ -310,8 +311,8 @@ entries:
         Why do trade economists view tariffs as a less efficient revenue
         instrument than income or broad consumption taxes?
       - >-
-        How do supplier substitution, foreign retaliation, and exchange-rate
-        appreciation alter the net fiscal and economic impact of steep tariffs?
+        How do supplier substitution, foreign retaliation, and changes in the
+        dollar alter the net fiscal and economic impact of steep tariffs?
     drawn_from:
       - classroom/assignments/trade_tariff.yaml
 

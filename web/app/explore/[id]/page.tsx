@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { preset, presets, views } from "@/lib/data";
 import { direction, money, plainDescription, presetDisplayName, shortLabel } from "@/lib/format";
-import { currentLawFigure } from "@/lib/lawStatus";
+import { againstPhrase, currentLawFigure } from "@/lib/lawStatus";
 import { pageMeta } from "@/lib/meta";
 import { takeaway } from "@/lib/takeaway";
 import { PresetBody } from "./PresetBody";
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const c = file.conventional;
   const info = presets().find((row) => row.id === id);
   const lawNow = currentLawFigure(info?.status, (other) => preset(other)?.conventional.ten_year_deficit_impact ?? null);
-  const against = info?.status?.pre_2025_law ? " against pre-2025 law" : "";
+  const against = againstPhrase(info?.status);
   const name = info ? presetDisplayName(info) : shortLabel(c.policy_name);
   const meta = pageMeta({
     title: name,

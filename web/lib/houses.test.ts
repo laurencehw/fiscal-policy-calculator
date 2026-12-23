@@ -140,9 +140,10 @@ test("windowYears parses FY, bare, and en-dash forms and rejects garbage", () =>
   }
 });
 
-test("calculatorLawVintage maps pre-2025 presets and current-law presets", () => {
+test("calculatorLawVintage maps pre-2025 presets, current-law presets and tariffs", () => {
   assert.equal(calculatorLawVintage({ pre_2025_law: true }), "pre_pl119_21");
   assert.equal(calculatorLawVintage({ pre_2025_law: false }), "current_law_pl119_21");
+  assert.equal(calculatorLawVintage({ pre_2025_law: false, scored_against: "the tariffs in place in 2024" }), null);
   assert.equal(calculatorLawVintage(null), "current_law_pl119_21");
   assert.equal(calculatorLawVintage(undefined), "current_law_pl119_21");
 });

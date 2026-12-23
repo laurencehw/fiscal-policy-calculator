@@ -61,6 +61,8 @@ export type SnapshotPreset = {
   name: string;
   display_name?: string;
   law_status: string | null;
+  /** What a tariff score is a change from (from December 2026); null on a score against CBO's baseline. */
+  scored_against?: string | null;
   published: { billions: Num; source: string | null; date: string | null; is_published_score: boolean | null };
   conventional: {
     budget_window: string | null;
@@ -139,7 +141,8 @@ export type SnapshotJointPair = {
 
 /**
  * One Build row as a snapshot records it. The package-rule and current-law fields
- * arrived on 12 Dec 2026 (outside review, task 07); older snapshots lack them.
+ * arrived on 12 Dec 2026 (outside review, task 07) and ``scored_against`` on
+ * 23 Dec 2026; older snapshots lack them.
  */
 export type SnapshotBuildRow = {
   build_id: string;
@@ -154,6 +157,7 @@ export type SnapshotBuildRow = {
   exclusive_groups?: string[];
   subsumes?: string[];
   pre_2025_law?: boolean;
+  scored_against?: string | null;
   current_law?: { kind: "already_law" | "same_as" | "not_computed"; same_as: string | null; reason: string | null } | null;
 };
 
@@ -199,6 +203,7 @@ export function presetSummaries(snapshot: Snapshot, site: string) {
     name: plainName(item.name),
     display_name: presetDisplayName(item),
     law_status: item.law_status,
+    scored_against: item.scored_against ?? null,
     budget_window: item.conventional.budget_window,
     baseline_vintage: item.conventional.baseline_vintage,
     conventional_billions: item.conventional.ten_year_deficit_impact ?? null,

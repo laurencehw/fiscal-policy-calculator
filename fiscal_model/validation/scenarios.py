@@ -1276,16 +1276,19 @@ TRADE_VALIDATION_SCENARIOS_COMPARE = {
         # what the old figure was hiding.
         "calibrated_to_target": False,
         "notes": (
-            "10% outside the USMCA carve-out; scored conventionally - "
+            "10% on goods imports except those from Canada and Mexico; scored conventionally - "
             "avoidance and the income-and-payroll offset, no retaliation and "
             "no GDP feedback, which is the column the target comes from."
         ),
         "limitations": [
-            "Poor: the module carves out USMCA-qualifying Canadian and Mexican goods "
-            "(1 - 28.03% of 2024 goods imports, Census) because every universal tariff "
-            "actually proposed or imposed has done so. FF861 applies no carve-out - its "
-            "Table 2 base is the whole $3,353.7B of goods imports - so the two are not "
-            "scoring the same policy, and roughly two-fifths of the gap is that.",
+            "Poor: the module leaves out all goods from Canada and Mexico (28.03% of "
+            "2024 goods imports, Census), as the April 2025 order did. FF861 applies no "
+            "carve-out - its Table 2 base is the whole $3,353.7B of goods imports - and "
+            "neither does CBO's December 2024 estimate of a uniform 10% tariff, so the "
+            "row and the module are not scoring the same policy. Putting the two "
+            "countries back moves the score to -$1,918.1B on the Census base, which "
+            "closes 68% of the gap, and to -$1,970.8B on FF861's base, 75%. (This line "
+            "said 'roughly two-fifths' until ERR-2026-009.)",
             "The target is FF861's *conventional* column, and since lane H8 the "
             "model scores the same object: gross duty after the demand response, less "
             "avoidance and the income-and-payroll offset, and nothing else. "

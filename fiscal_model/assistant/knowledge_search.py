@@ -32,6 +32,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from ..preset_ids import EXCLUSIVE_GROUPS
+
 _FRONTMATTER_RE = re.compile(r"^---\s*\n(.*?)\n---\s*\n", re.DOTALL)
 _TOKEN_RE = re.compile(r"[A-Za-z][A-Za-z0-9_\-']+")
 _STOPWORDS = frozenset(
@@ -69,6 +71,14 @@ _STOPWORDS = frozenset(
         "into",
     }
 )
+
+
+#: The presets that change the corporate statutory rate, the only change
+#: ``fiscal_model.supply_channel`` prices.
+_CORPORATE_RATE_PRESETS = frozenset(EXCLUSIVE_GROUPS["corporate-rate"])
+
+#: Bound on a preset summary returned to the assistant; every one fits today.
+_PRESET_EXCERPT_CHARS = 2_400
 
 
 def _tokenize(text: str) -> list[str]:
@@ -169,6 +179,11 @@ def _preset_json_to_doc(
     tier_label = str(cred.get("own_row_tier_label") or "").strip()
     own_window = str(cred.get("own_row_window") or "").strip()
     abs_err = cred.get("own_row_abs_pct_error")
+    status = index_meta.get("status") or {}
+    # An archived or tariff score is not a change from the CBO baseline, so it
+    # must not carry that baseline's name (web/lib/lawStatus.ts does the same).
+    measured = "pre-2025 law" if status.get("pre_2025_law") else status.get("scored_against")
+    basis = f"measured against {measured}" if measured else f"{vintage} CBO baseline"
 
     direction = (
         "increases the deficit"
@@ -182,18 +197,23 @@ def _preset_json_to_doc(
         f"Preset `{preset_id}` ({title}, area: {area or 'Fiscal policy'}).",
         desc,
         (
-            f"Calculator 10-year conventional estimate ({window}, {vintage} CBO baseline): "
+            f"Calculator 10-year conventional estimate ({window}, {basis}): "
             f"{_format_signed_billions(conv_10yr)} ({direction})."
         ),
     ]
     if isinstance(dyn_10yr, (int, float)):
         dyn_model = str(dyn.get("dynamic_model") or "FRB/US-Lite")
+        # A corporate rate change is the one policy with a supply-side channel.
+        supply = "" if preset_id in _CORPORATE_RATE_PRESETS else ", no supply-side channel"
         lines.append(
-            f"Dynamic score with demand feedback and debt service ({dyn_model}, no supply-side channel): "
+            f"Dynamic score with demand feedback and debt service ({dyn_model}{supply}): "
             f"{_format_signed_billions(dyn_10yr)}."
         )
     if official_b is not None:
-        bench_parts = [f"Published benchmark: {_format_signed_billions(official_b)}"]
+        # Some reference figures are this repository's own, not a published score.
+        published = index_meta.get("cbo_published") is not False
+        name = "Published benchmark" if published else "Reference figure, not a published estimate"
+        bench_parts = [f"{name}: {_format_signed_billions(official_b)}"]
         if cbo_source:
             bench_parts.append(f"({cbo_source})")
         if own_window:
@@ -201,6 +221,10 @@ def _preset_json_to_doc(
         if tier_label and isinstance(abs_err, (int, float)):
             bench_parts.append(f"[{tier_label}, {abs_err:.1f}% gap]")
         lines.append(" ".join(bench_parts) + ".")
+    if status.get("note"):
+        lines.append(
+            f"Legal status as of {status.get('as_of')}: {status.get('label')}. {status['note']}"
+        )
     lines.append(f"Preset page: https://fiscal.lwilsesamson.com/explore/{preset_id}")
 
     body = "\n".join(line for line in lines if line)
@@ -339,12 +363,10 @@ class KnowledgeSearcher:
             if index_path.exists():
                 try:
                     raw_index = json.loads(index_path.read_text(encoding="utf-8"))
-                    if isinstance(raw_index, list):
-                        for row in raw_index:
-                            if isinstance(row, dict) and row.get("id"):
-                                index_by_id[str(row["id"])] = row
-                except (OSError, ValueError):
-                    pass
+                    for row in raw_index.get("presets") or []:
+                        index_by_id[str(row["id"])] = row
+                except (OSError, ValueError, AttributeError, KeyError, TypeError):
+                    index_by_id = {}
 
         for path in preset_files:
             doc = _preset_json_to_doc(path, index_by_id.get(path.stem, {}))
@@ -391,11 +413,12 @@ class KnowledgeSearcher:
         scores.sort(key=lambda t: t[0], reverse=True)
         hits: list[dict[str, Any]] = []
         for score, doc in scores[:k]:
-            # Preset summaries are already compact (~400-700 chars); return them
-            # intact so the assistant never misses the 10-year figure or benchmark.
+            # Preset summaries are compact (up to ~1,700 chars with a legal-status
+            # note); return them intact so the assistant never misses the 10-year
+            # figure, the benchmark or a law that has changed.
             is_preset = "preset_id" in doc.metadata
             excerpt = (
-                doc.body[:800].strip()
+                doc.body[:_PRESET_EXCERPT_CHARS].strip()
                 if is_preset
                 else _best_excerpt(doc.body, q_tokens)
             )

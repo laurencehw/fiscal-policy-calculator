@@ -25,7 +25,7 @@ test("lists chip every status but proposed", () => {
 });
 
 test("a partial status not tied to the 2025 law does not name it", () => {
-  const tariff: LawStatus = { status: "partially", label: "Partially overtaken by later law", note: "executive order", pre_2025_law: false, as_of: "2026-11-17" };
+  const tariff: LawStatus = { status: "partially", label: "Partly overtaken since proposed", note: "executive order", pre_2025_law: false, as_of: "2026-11-17" };
   assert.doesNotMatch(chipText(tariff), /119-21/);
 });
 

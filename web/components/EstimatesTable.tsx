@@ -26,7 +26,7 @@ export function EstimatesTable({
   estimates: PresetEstimates;
   budgetWindow: string;
   tierKey: FigureTierKey;
-  lawVintage?: CalculatorLawVintage;
+  lawVintage?: CalculatorLawVintage | null;
   caption?: string;
 }) {
   const calibratedIds = estimates.calibration?.estimate_ids ?? [];

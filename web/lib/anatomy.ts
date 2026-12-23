@@ -1,7 +1,7 @@
 // Pure data structures and calculations for the Budget anatomy page (PR 1).
 // Components render what this module computes; no numbers are typed in copy.
 
-import { money, pct } from "./format";
+import { listOf, money, pct } from "./format";
 import { resolveCurrentLaw } from "./lawStatus";
 import {
   ownRowEvidenceSentence,
@@ -1675,7 +1675,8 @@ export function sankeyAriaLabel(model: YearSankeyModel, unit: BudgetUnit): strin
  * A preset scored against pre-2025 law never brings its old year-by-year path into
  * the Sankey or the debt waterfall: already-law presets add $0 and are left out with
  * a sentence, a same-question preset is swapped for its current-law twin, and one
- * with no current-law answer is left out as unscored.
+ * with no current-law answer is left out as unscored. A tariff is drawn, with a
+ * sentence saying that the baseline's customs duties already count part of it.
  */
 export function currentLawOverlays(
   ids: readonly string[],
@@ -1686,10 +1687,16 @@ export function currentLawOverlays(
     (id) => overlays[id]?.status,
   );
   const name = (id: string) => overlays[id]?.name ?? id;
+  const tariffs = law.ids.filter((id) => overlays[id]?.status?.scored_against);
   const notes = [
     ...law.zero.map((z) => `${name(z.id)} is already law under P.L. 119-21, so it changes nothing against the current-law baseline and is not drawn.`),
     ...law.mapped.map((m) => `${name(m.id)} is, on current law, the same question as ${name(m.to)}, so ${name(m.to)} is drawn once in its place.`),
     ...law.unscored.map((u) => `${name(u.id)} has no current-law score, so it is not drawn and the overlay covers the rest.`),
+    ...(tariffs.length
+      ? [
+          `${listOf(tariffs.map(name))} ${tariffs.length === 1 ? "is" : "are"} measured against ${overlays[tariffs[0]]?.status?.scored_against}. The baseline's customs duties already count the tariffs in place in November 2025, so the drawing counts some of that revenue twice.`,
+        ]
+      : []),
   ];
   return { presets: law.ids.map((id) => overlays[id]).filter((p): p is PresetOverlayInput => Boolean(p)), notes };
 }
