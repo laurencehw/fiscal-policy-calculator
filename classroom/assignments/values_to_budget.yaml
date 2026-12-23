@@ -50,7 +50,7 @@ exercises:
       (b) what share of its own deficit target it reaches,
       (c) the single largest policy in the package.
 
-      Then answer with the number of policies the *deficit-hawk* package
+      Then answer with the number of policies the deficit-hawk package
       contains.
 
       This page makes no model call: each philosophy loads its package directly
@@ -75,7 +75,7 @@ exercises:
           it reaches its 3%-of-GDP target.
       - level: 2
         text: >
-          The five archetypes reach different shares of *different* targets.
+          The five archetypes reach different shares of different targets.
           Target is itself a value: deficit-hawk, small-government and
           generational-steward aim at 3.0% of GDP; growth-first at 4.0%;
           egalitarian at 4.5%. Comparing coverage across them without
@@ -109,7 +109,7 @@ exercises:
       Exclusion" in the "Tax expenditures" section of the policy list below and
       read that line again.
 
-      Enter the *increase* in coverage, in percentage points.
+      Enter the increase in coverage, in percentage points.
 
       Ticking a policy updates the total and the target line in "Your package"
       directly with no model call; it does not re-run the selector, so the

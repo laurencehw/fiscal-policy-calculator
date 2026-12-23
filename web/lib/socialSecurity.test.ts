@@ -45,11 +45,20 @@ test("Build's trust fund line is the ledger's answer, on the trimmed data it shi
   assert.equal(donut.href, "/social-security?options=E2.5");
   const cola = packageSolvency(slice, ["ss-chained-cpi-cola", "social-security-retirement-age"])!;
   assert.match(cola.text, /running out in 2034 and closes 15%/);
-  assert.match(cola.text, /Raising the retirement age to 70 is left out/);
+  assert.match(cola.text, /That leaves out raising the retirement age to 70, because .* no matching table for it\./);
+  assert.doesNotMatch(donut.text, /leaves out/);
   const age = packageSolvency(slice, ["social-security-retirement-age"])!;
   assert.equal(age.href, null);
   // Two policies on one option count once.
   assert.equal(packageSolvency(slice, ["ss-chained-cpi-cola", "chained-cpi-mandatory"])!.href, "/social-security?options=A3");
+});
+
+test("Build's trust fund line names each option it leaves out, and no other", () => {
+  const uniform = packageSolvency(data, ["ss-cap-eliminate", "social-security-uniform-benefit"])!;
+  assert.match(uniform.text, /leaves out the uniform benefit for new beneficiaries, because/);
+  assert.doesNotMatch(uniform.text, /retirement age/);
+  const both = packageSolvency(data, ["social-security-retirement-age", "social-security-uniform-benefit"])!;
+  assert.match(both.text, /can't say .* no matching table for raising the retirement age to 70 and the uniform benefit for new beneficiaries\.$/);
 });
 
 test("every policy the trust fund line reads maps to an option in the menu", () => {

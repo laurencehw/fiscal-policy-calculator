@@ -714,7 +714,7 @@ def social_security_payload() -> dict[str, Any]:
         "baseline": [asdict(row) for row in tf.load_baseline() if row.year >= tf.FIRST_YEAR - 1],
         "categories": tf.CATEGORY_LABELS,
         "build_provisions": BUILD_ID_TO_PROVISION,
-        "build_not_counted": list(UNMAPPED_BUILD_IDS),
+        "build_not_counted": UNMAPPED_BUILD_IDS,
         "provisions": [
             {**asdict(p), "source_url": p.source_url,
              "change_cost_rate": [paths[p.provision_id].change_cost_rate[y] for y in years],

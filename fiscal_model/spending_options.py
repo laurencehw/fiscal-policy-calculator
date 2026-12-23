@@ -88,6 +88,7 @@ _NEW_BENEFICIARIES_NOTE = (
     "who come later, so the generations tag is mixed."
 )
 
+#: In the order Build lists them: one program after another.
 SPENDING_OPTIONS: tuple[SpendingOption, ...] = (
     SpendingOption(
         "medicare-part-b-premiums",
@@ -102,6 +103,59 @@ SPENDING_OPTIONS: tuple[SpendingOption, ...] = (
         frozenset({"medicare"}),
         _tags("transfer", "neutral"),
         "Paid to insurers; how much reaches enrollees as lost extra benefits is not measured.",
+    ),
+    SpendingOption(
+        "medicare-hospital-outpatient",
+        "✂️ Cut Medicare Payments to Hospital Outpatient Departments",
+        frozenset({"medicare"}),
+        _tags("transfer", "neutral"),
+        "Paid to hospitals; no share for households is measured.",
+    ),
+    SpendingOption(
+        "medicare-graduate-education",
+        "✂️ Limit Medicare's Payments for Graduate Medical Education",
+        frozenset({"medicare"}),
+        _tags("transfer", "neutral"),
+        "Paid to teaching hospitals; no share for households is measured.",
+    ),
+    SpendingOption(
+        "medicare-340b-drugs",
+        "✂️ Cut Medicare Payments for 340B Hospital Drugs",
+        frozenset({"medicare"}),
+        _tags("transfer", "neutral"),
+        "Paid to hospitals; no share for households is measured.",
+    ),
+    SpendingOption(
+        "medicaid-per-enrollee-caps",
+        "✂️ Cap Federal Medicaid Spending per Enrollee",
+        frozenset({"medicaid"}),
+        _tags("transfer", "regressive"),
+        _MEDICAID_NOTE,
+    ),
+    SpendingOption(
+        "medicaid-matching-floor",
+        "✂️ Remove Medicaid's 50% Floor on Federal Matching",
+        frozenset({"medicaid"}),
+        _tags("transfer", "regressive"),
+        _MEDICAID_NOTE,
+    ),
+    SpendingOption(
+        "social-security-uniform-benefit",
+        "✂️ Set a Uniform Social Security Benefit for New Beneficiaries",
+        frozenset({"social_security_benefits"}),
+        _tags("payroll", "progressive", "mixed"),
+        "In CBO's own table, for people born in the 1970s, the average benefit at 65 rises 29 "
+        "percent in the lowest fifth of lifetime earnings, and falls 33 percent in the middle "
+        "fifth and 55 percent in the highest. " + _NEW_BENEFICIARIES_NOTE,
+    ),
+    SpendingOption(
+        "social-security-high-earner-benefits",
+        "✂️ Reduce Social Security Benefits for High Earners",
+        frozenset({"social_security_benefits"}),
+        _tags("payroll", "progressive", "mixed"),
+        "In CBO's own table, for people born in the 1970s, the average benefit at 65 falls 26 "
+        "percent in the highest fifth of lifetime earnings, 10 percent in the middle fifth and "
+        "almost nothing in the lowest. " + _NEW_BENEFICIARIES_NOTE,
     ),
     SpendingOption(
         "social-security-retirement-age",
@@ -135,20 +189,6 @@ SPENDING_OPTIONS: tuple[SpendingOption, ...] = (
         "Government purchases, not payments to households; no household incidence is asserted.",
     ),
     SpendingOption(
-        "international-affairs-funding",
-        "✂️ Reduce International Affairs Funding",
-        frozenset({"nondefense_discretionary"}),
-        _tags("discretionary", "neutral"),
-        "Spending abroad; no US household incidence is asserted.",
-    ),
-    SpendingOption(
-        "national-service-funding",
-        "✂️ End Funding for National Community Service",
-        frozenset({"nondefense_discretionary"}),
-        _tags("discretionary", "neutral"),
-        "Program funding; no household incidence is asserted.",
-    ),
-    SpendingOption(
         # CBO's 2024 title was "Reduce Selected Nondefense Discretionary Spending".
         # Both volumes cut the same education and transportation grants by a third.
         "nondefense-discretionary-cut",
@@ -166,57 +206,18 @@ SPENDING_OPTIONS: tuple[SpendingOption, ...] = (
         option_2024=(43, "43.12"),
     ),
     SpendingOption(
-        "medicaid-per-enrollee-caps",
-        "✂️ Cap Federal Medicaid Spending per Enrollee",
-        frozenset({"medicaid"}),
-        _tags("transfer", "regressive"),
-        _MEDICAID_NOTE,
+        "international-affairs-funding",
+        "✂️ Reduce International Affairs Funding",
+        frozenset({"nondefense_discretionary"}),
+        _tags("discretionary", "neutral"),
+        "Spending abroad; no US household incidence is asserted.",
     ),
     SpendingOption(
-        "medicaid-matching-floor",
-        "✂️ Remove Medicaid's 50% Floor on Federal Matching",
-        frozenset({"medicaid"}),
-        _tags("transfer", "regressive"),
-        _MEDICAID_NOTE,
-    ),
-    SpendingOption(
-        "medicare-hospital-outpatient",
-        "✂️ Cut Medicare Payments to Hospital Outpatient Departments",
-        frozenset({"medicare"}),
-        _tags("transfer", "neutral"),
-        "Paid to hospitals; no share for households is measured.",
-    ),
-    SpendingOption(
-        "medicare-graduate-education",
-        "✂️ Limit Medicare's Payments for Graduate Medical Education",
-        frozenset({"medicare"}),
-        _tags("transfer", "neutral"),
-        "Paid to teaching hospitals; no share for households is measured.",
-    ),
-    SpendingOption(
-        "medicare-340b-drugs",
-        "✂️ Cut Medicare Payments for 340B Hospital Drugs",
-        frozenset({"medicare"}),
-        _tags("transfer", "neutral"),
-        "Paid to hospitals; no share for households is measured.",
-    ),
-    SpendingOption(
-        "social-security-uniform-benefit",
-        "✂️ Set a Uniform Social Security Benefit for New Beneficiaries",
-        frozenset({"social_security_benefits"}),
-        _tags("payroll", "progressive", "mixed"),
-        "In CBO's own table, for people born in the 1970s, the average benefit at 65 rises 29 "
-        "percent in the lowest fifth of lifetime earnings, and falls 33 percent in the middle "
-        "fifth and 55 percent in the highest. " + _NEW_BENEFICIARIES_NOTE,
-    ),
-    SpendingOption(
-        "social-security-high-earner-benefits",
-        "✂️ Reduce Social Security Benefits for High Earners",
-        frozenset({"social_security_benefits"}),
-        _tags("payroll", "progressive", "mixed"),
-        "In CBO's own table, for people born in the 1970s, the average benefit at 65 falls 26 "
-        "percent in the highest fifth of lifetime earnings, 10 percent in the middle fifth and "
-        "almost nothing in the lowest. " + _NEW_BENEFICIARIES_NOTE,
+        "national-service-funding",
+        "✂️ End Funding for National Community Service",
+        frozenset({"nondefense_discretionary"}),
+        _tags("discretionary", "neutral"),
+        "Program funding; no household incidence is asserted.",
     ),
 )
 

@@ -3,6 +3,7 @@
 // Trustees Report and OCACT's provision tables, via site_data/social-security.json);
 // only the ledger runs here. lib/socialSecurity.test.ts checks it against the
 // Python ledger's own answers, which the export carries.
+import { listOf } from "./format";
 
 export type SSBaselineYear = { year: number; income_rate: number; cost_rate: number; taxable_payroll: number; interest_factor: number };
 
@@ -41,8 +42,8 @@ export type SSData = {
   provisions: SSProvision[];
   /** Policy id on Build and Explore to its OCACT option, where one matches exactly. */
   build_provisions: Record<string, string>;
-  /** Social Security policies with no matching OCACT table. */
-  build_not_counted: string[];
+  /** Social Security policies with no matching OCACT table, each in the words that say it is left out. */
+  build_not_counted: Record<string, string>;
   crfb: { crfb_item: string; measure: string; crfb: string; ours: string; our_basis: string; note: string; source_url: string }[];
   checks: SSCheck[];
 };
@@ -175,12 +176,17 @@ export type PackageSolvency = {
 /** What a package of policies does to the combined trust funds; null when none touches Social Security. */
 export function packageSolvency(data: SSData, policyIds: string[]): PackageSolvency | null {
   const mapped = orderIds(data, policyIds.flatMap((id) => data.build_provisions[id] ?? []));
-  const missing = policyIds.some((id) => data.build_not_counted.includes(id));
-  if (!mapped.length && !missing) return null;
-  const left = missing
-    ? "Raising the retirement age to 70 is left out of this, because the actuaries' tables stop at 69."
+  const leftOut = policyIds.flatMap((id) => data.build_not_counted[id] ?? []);
+  if (!mapped.length && !leftOut.length) return null;
+  if (!mapped.length) {
+    return {
+      text: `Social Security: I can't say what this does to the trust funds, because the program's actuaries publish no matching table for ${listOf(leftOut)}.`,
+      href: null,
+    };
+  }
+  const missing = leftOut.length
+    ? ` That leaves out ${listOf(leftOut)}, because the program's actuaries publish no matching table for ${leftOut.length > 1 ? "them" : "it"}.`
     : "";
-  if (!mapped.length) return { text: left, href: null };
   const plan = project(data, mapped);
   const now = data.trustees.oasdi_depletion_year;
   const date =
@@ -190,7 +196,7 @@ export function packageSolvency(data: SSData, policyIds: string[]): PackageSolve
         ? `leaves the combined trust funds running out in ${now}`
         : `moves the year the combined trust funds run out from ${now} to ${plan.depletionYear}`;
   const share = `closes ${Math.round(plan.shareClosed * 100)}% of the 75-year shortfall`;
-  const text = `Social Security: this ${date} and ${share}, on the Trustees' 2026 projections. CBO has them running out in fiscal year 2033 under current law. ${left}`.trim();
+  const text = `Social Security: this ${date} and ${share}, on the Trustees' 2026 projections.${missing} CBO has the trust funds running out in fiscal year 2033 under current law.`;
   return { text, href: `/social-security?options=${mapped.join(",")}` };
 }
 

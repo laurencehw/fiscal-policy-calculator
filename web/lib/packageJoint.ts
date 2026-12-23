@@ -135,7 +135,7 @@ export function tierSentence(tiers: Record<string, number>): string {
   return `Mixes tiers: ${keys.map((k) => `${tiers[k]} ${words(k, tiers[k])}`).join(", ")}.`;
 }
 
-const LIMIT = 3;
+const LIMIT = 4;
 
 /** One tax or program and the pairs of ticked policies that act on it with no joint model. */
 type SharedChannel = { what: string; ids: string[]; pairs: [string, string][] };
@@ -154,8 +154,9 @@ function sharedGroups(channels: Iterable<SharedChannel>, name: (id: string) => s
   return groups;
 }
 
+/** The first few, then how many are left; never "and 1 more", which would save nothing. */
 function listPairs(names: string[]): string {
-  if (names.length <= LIMIT) return names.join("; ");
+  if (names.length <= LIMIT + 1) return names.join("; ");
   return `${names.slice(0, LIMIT).join("; ")}; and ${names.length - LIMIT} more`;
 }
 

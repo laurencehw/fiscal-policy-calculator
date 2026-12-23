@@ -19,6 +19,7 @@ Record: [`planning/lanes/REVIEW_starting_packages.md`](../planning/lanes/REVIEW_
 - **Reasons.** Each pick says how much of the gap it closes and which setting put it there. A policy that adds to the deficit says how much it adds, where the old sentence had a tax cut that "raises 14% of the gap". The line under the cards names what the position rules out.
 - **Totals.** A starting package opens on the list prices it was chosen on. The page had led with the calculator's total as soon as it scored one of the policies, which for Growth-first is two of twelve. When the two totals point opposite ways because the calculator leaves policies out, the note now says so.
 - **Overlaps.** The note on policies that act on the same program names them together, program by program. As a list of pairs it stopped after three, and the new Small government package has ten.
+- **Social Security trust funds.** The line under a package names each option it cannot count. Two of the new benefit options have no matching table from Social Security's actuaries, and neither does a retirement age of 70.
 - **Links:** a row without a page on this site links the page that prints its figure.
 - **Classroom:** the exercise on values quotes the new packages, and its second question asks what a commitment costs.
 - **Site data:** in `site_data/values.json`, `off_limits` and `off_the_table` replace `protected` and `summary`. Rows in `site_data/build-catalog.json` gain `source_url`.
