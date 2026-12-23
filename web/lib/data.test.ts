@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { AREA_WITHOUT_BUILD_ROW, buildCatalog, evidence, scorecardEntries, tierOf, manifest, preset, presets, presetsByArea, scoreSchema, trackerGroups, trackerIndex, statesData, views, yearCsv } from "./data";
+import { AREA_WITHOUT_BUILD_ROW, buildCatalog, catalogAreas, evidence, scorecardEntries, tierOf, manifest, preset, presets, presetsByArea, scoreSchema, trackerGroups, trackerIndex, statesData, views, yearCsv } from "./data";
 
 test("every listed preset has its file, in both modes", () => {
   const list = presets();
@@ -43,8 +43,10 @@ test("grouping keeps every preset once", () => {
   assert.match(areas[areas.length - 1], /^Archived/);
   // Every preset has a topic: nothing lands under "Other", and every mapped area is a real one.
   assert.ok(!areas.includes("Other"), "a preset has no topic; add it to AREA_WITHOUT_BUILD_ROW");
-  const catalogAreas = new Set(buildCatalog().map((row) => row.area));
-  for (const area of Object.values(AREA_WITHOUT_BUILD_ROW)) assert.ok(catalogAreas.has(area), area);
+  for (const area of Object.values(AREA_WITHOUT_BUILD_ROW)) assert.ok(catalogAreas().includes(area), area);
+  // A topic outlives its Build rows: IRS enforcement has one, and it is archived.
+  const irs = presetsByArea().find((group) => group.area === "IRS enforcement");
+  assert.deepEqual(irs?.presets.map((p) => p.id), ["irs-enforcement-high-income"]);
 });
 
 test("the CSV has a row per year and sums to the headline", () => {
@@ -117,10 +119,13 @@ test("every preset has who-pays and economic views", () => {
     assert.ok(v, info.id);
     if (v.distribution.available) {
       tables += 1;
-      // A published table comes only in its source's groups. Every other page has all three.
+      // A published table comes only in its source's groups, and one made from the score's own
+      // families has no tenths. Every other page has all three.
       const { quintile, decile, jct_dollar: brackets } = v.distribution.groupings;
       const published = Boolean(v.distribution.sources);
-      assert.ok(published || (quintile && decile && brackets), info.id);
+      const fromScore = quintile?.engine === "score";
+      assert.equal(fromScore, info.id === "ctc-expansion-2021", info.id);
+      assert.ok(published || (quintile && brackets && Boolean(decile) !== fromScore), info.id);
       assert.ok(quintile || brackets, info.id);
       if (quintile) assert.equal(quintile.groups.length, 5, info.id);
     }
