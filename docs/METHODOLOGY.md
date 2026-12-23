@@ -964,42 +964,68 @@ net_effect = revenue_feedback - interest_cost
 
 ## Distributional Analysis
 
-The `DistributionalEngine` produces TPC/JCT-style tables by income group.
+The `DistributionalEngine` splits a tax change across income groups. The site's
+"Who pays" tables put that split on the score's own dollars.
+
+### How a "Who pays" Table Is Made
+
+The rules were fixed in advance in
+[`planning/lanes/REVIEW_who_pays_tables.md`](../planning/lanes/REVIEW_who_pays_tables.md).
+
+1. **Two laws.** A table is the tax bill under the proposal less the bill under
+   the law its score starts from. `fiscal_model/distribution_laws.py` names both.
+   Repealing the SALT cap, for example, compares no cap with the cap in law that
+   year ($40,400 in 2026).
+2. **One split.** Income tax rates, surtaxes, capital gains rates, the child
+   credit, the EITC and SALT run return by return on the household file (Census
+   CPS records adjusted to IRS totals for 2023). Corporate and payroll taxes, the
+   full 2017 law and most tax breaks use the bracket method, which shares a total
+   across the IRS income classes for 2022.
+3. **The score's dollars.** One factor multiplies every group so that the table
+   adds up to the score's effect in one fiscal year, before any behavioral
+   response. Shares do not change. No factor is applied when some groups gain
+   while others lose, or when the two totals have opposite signs, and the page
+   says so.
+4. **The year** is the first fiscal year whose effect is at least 90% of the next
+   year's. That is the last year of the window for a change still phasing in.
+5. **Averages** divide by every return in the group. Returns and incomes are
+   carried to the table's year with CBO's projections. Income cutoffs stay in the
+   dollars of the income year.
+6. **Counts** of who pays more or less appear only where returns are counted one
+   by one. They never appear for the SALT cap, because the household file has far
+   too many itemizers.
+
+What the published tables check (see [VALIDATION.md](VALIDATION.md)) is the split.
 
 ### Income Group Definitions
 
 | Group Type | Brackets | Usage |
 |------------|----------|-------|
-| Quintile | 5 equal-population groups | Standard TPC |
-| Decile | 10 groups | Detailed analysis |
-| JCT Dollar | $10K increments | JCT-style tables |
+| Quintile, decile | Equal numbers of returns, cut on adjusted gross income | The site |
+| JCT Dollar | Fixed income ranges, from under $10K to $1M and over | The site |
+| Fixed-dollar quintile | $35,000, $65,000, $105,000 and $170,000 | The archived Streamlit app |
 | Custom | User-defined | Targeted analysis |
-
-**2024 Quintile Thresholds** (TPC/Census data):
-- Lowest: $0–$35,000
-- Second: $35,000–$65,000
-- Middle: $65,000–$105,000
-- Fourth: $105,000–$170,000
-- Top: $170,000+
 
 ### Distributional Metrics
 
 For each income group:
-1. **Average Tax Change** ($): Per-return dollar impact
-2. **Tax Change as % of Income**: After-tax income impact
-3. **Share of Total Change**: Group's portion of total revenue effect
-4. **Winners/Losers**: Fraction with tax increase/decrease
-5. **Effective Tax Rate Change**: Change in ETR (percentage points)
+1. **Average Tax Change** ($): Dollars per return, over every return in the group
+2. **Tax Change as % of Income**: The same dollars over the group's after-tax income
+3. **Share of Total Change**: Group's portion of the year's tax change
+4. **Winners/Losers**: Fraction with a tax increase or decrease, where it is counted
+5. **Effective Tax Rate**: Income tax over adjusted gross income, before and after
 
 ### Policy-Specific Handlers
 
 | Policy Type | Distribution Logic |
 |-------------|-------------------|
-| `TaxPolicy` | Rate change × income above threshold |
-| `TaxCreditPolicy` | Credit phase-in/phase-out by income |
-| `TCJAExtensionPolicy` | TPC-based component distribution |
+| `TaxPolicy` | Household file: the added rate on ordinary income, or on all taxable income or AGI where the score uses that base |
+| `CapitalGainsPolicy` | Household file: the added rate on gains and dividends stacked above the threshold |
+| `TaxCreditPolicy` | Household file: credit phase-in and phase-out, return by return |
+| `TCJAExtensionPolicy` | CBO's published split, plus JCT's split of a SALT repeal when the cap is dropped; rates only runs on the household file |
+| `TaxExpenditurePolicy` | SALT on the household file; other tax breaks by who uses them |
 | `CorporateTaxPolicy` | 75/25 capital/labor incidence |
-| `PayrollTaxPolicy` | Wage distribution up to SS cap |
+| `PayrollTaxPolicy` | Wages by income class, taken as 70% of AGI |
 
 ### Corporate Tax Incidence
 

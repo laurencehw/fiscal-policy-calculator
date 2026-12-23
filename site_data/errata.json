@@ -2,6 +2,42 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-008",
+      "date_logged": "2026-12-23",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/tailor",
+        "/classroom"
+      ],
+      "affected_presets": [
+        "ctc-expansion-2021",
+        "ctc-extension",
+        "medicare-surcharge-2pp",
+        "millionaire-surtax-5pp",
+        "niit-expand",
+        "salt-cap-40k-permanent",
+        "salt-cap-repeal",
+        "ss-cap-90pct",
+        "ss-cap-eliminate",
+        "ss-donut-250k",
+        "ss-payroll-rate-13-4",
+        "tcja-extension-no-salt-cap",
+        "tcja-full-extension",
+        "tcja-rates-only",
+        "ultra-millionaire-surtax-3pp"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Fifteen of the 29 \"Who pays\" tables had errors. Making the $40,000 SALT cap permanent showed the table for repealing the cap, and three versions of the 2017 tax law shared one table. Three surtaxes left out capital gains. Both child credit tables ignored how the credit phases in and out. Six pages divided the average by the returns a proposal reaches, where published tables divide by everyone in the group, so the Social Security donut showed $103,757 for the top fifth. That average is now $6,001. On nine pages the share of returns paying more or less was not a real count, so I removed it. Every table now compares the same two laws as its score, and adds up to the score for the year it names. No ten-year score changed. The household pilot's figures for the three surtaxes did.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_who_pays_tables.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_who_pays_tables.md",
+        "quote": "Making the $40,000 SALT cap permanent shows the table for repealing the cap"
+      }
+    },
+    {
       "id": "ERR-2026-007",
       "date_logged": "2026-12-22",
       "severity": "methodological",

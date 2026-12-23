@@ -3,6 +3,16 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-23 — Each "Who pays" table adds up to its page's score
+
+Record: [`planning/lanes/REVIEW_who_pays_tables.md`](../planning/lanes/REVIEW_who_pays_tables.md). Erratum `ERR-2026-008`. No score, validation row or published-table check moved.
+
+- **The errors.** Fifteen of the 29 tables had them. A permanent $40,000 SALT cap showed the table for repealing the cap. Three versions of the 2017 tax law shared one table and a typed $460.0B total. Three surtaxes left out capital gains. Both child credit tables used a flat amount per child. Six pages divided the average by the returns a proposal reaches instead of by every return in the group. Nine pages printed a share of returns paying more or less that the method had not counted.
+- **Two laws, named.** `fiscal_model/distribution_laws.py` says which two laws a table compares, starting from the law the score starts from. The household engine runs both.
+- **The score's dollars and year.** `fiscal_model/distribution_table.py` multiplies every group by one factor, so a table adds up to the score's effect in one fiscal year before any behavioral response. `/score/views` and `site_data/views/` gained `notes`, `year_basis`, `income_year`, `scaled_to_score` and `own_total_billions`.
+- **Largest moves.** Child credit extension, top fifth's share: 22.0% → **49.5%**. Social Security donut, top fifth's average: $103,757 → **$6,001**. $40,000 SALT cap, total: −$111.1B → **−$17.2B** (FY2030).
+- **The household pilot** under "Other scoring models" reads the same two laws. Its ten-year figures for the three surtaxes moved (−$294.2B → −$861.0B for 5 points above $1 million), and it now covers the rates-only extension and both child credit pages.
+
 ## 2026-12-22 — An income class is divided by dollars as well as by filers
 
 Record: [`planning/lanes/REVIEW_income_class_split.md`](../planning/lanes/REVIEW_income_class_split.md). Errata `ERR-2026-006` and `ERR-2026-007`.
