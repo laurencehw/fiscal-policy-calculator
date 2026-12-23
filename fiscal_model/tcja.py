@@ -1,357 +1,321 @@
 """
-TCJA Extension Scoring Module
+Extending the 2017 tax law (TCJA) past 2025, at the costs CBO and JCT published.
 
-Models the cost of extending the Tax Cuts and Jobs Act (TCJA) of 2017 provisions
-that are scheduled to sunset after 2025.
+The calculator does not work these costs out. In May 2024 CBO published what
+extending each part of the law would cost, as estimated by the staff of the
+Joint Committee on Taxation. This module repeats those amounts by part and by
+fiscal year::
 
-Key TCJA Individual Provisions (sunsetting 2026):
-1. Individual rate cuts (10/12/22/24/32/35/37% vs pre-TCJA 10/15/25/28/33/35/39.6%)
-2. Doubled standard deduction (~$27,700 MFJ vs ~$13,000 pre-TCJA)
-3. Eliminated personal exemptions (~$4,150 per person)
-4. $10,000 SALT cap (vs unlimited pre-TCJA)
-5. Expanded Child Tax Credit ($2,000 vs $1,000)
-6. 20% pass-through deduction (Section 199A)
-7. Doubled estate tax exemption (~$12.92M vs ~$5.49M)
-8. Increased AMT exemptions
+    cost(part, t)   = individual(t) x share(part, t)      seven named parts
+    cost(other, t)  = individual(t) - the seven named parts
+    cost(estate, t) = estate(t)
 
-References:
-- CBO (May 8, 2024), "Budgetary Outcomes Under Alternative Assumptions About
-  Spending and Revenues": $4.6T cost over FY2025-2034 for full extension
-  (JCT-estimated $3.3T of primary deficit plus $467B of debt service on
-  CBO's baseline). This is the source of the $4.6T target the module is
-  calibrated to. https://www.cbo.gov/publication/60271
-  Previously cited here as "CBO Budget Options, publication 59710" -- both
-  halves were wrong: 59710 is CBO's February 2024 *Budget and Economic
-  Outlook*, which is the baseline the options battery is scored against
-  (see fiscal_model/validation/cbo_options.py), not the TCJA estimate.
-- JCT (2017): Original TCJA score: $1.456T over FY2018-2027
+* ``individual`` and ``estate``: the added primary deficit in fiscal years 2025
+  to 2034, CBO publication 60114, Table 2.
+* ``share``: a straight line in the year for each part, set so that the part's
+  totals for 2025-2029 and 2025-2034 are the ones CRS R48286 prints.
+* After 2034 both paths go on growing at their 2031-2034 average rate, and each
+  share stays where it was in 2034.
+
+Two things the $4.6 trillion usually quoted for this law includes are left out:
+$605 billion of interest on the added debt, which no other score here counts,
+and $550 billion of business provisions, which the calculator does not extend.
+
+People's responses are already in the published amounts, so there is no separate
+behavioral offset. Comparing these scores with a published estimate says nothing
+about the calculator's accuracy, and the validation rows are labeled that way.
+See ``planning/lanes/REVIEW_tcja_extension_scope.md``.
 """
 
+from __future__ import annotations
+
+import csv
 from dataclasses import dataclass
+from functools import cache
+from pathlib import Path
 
 from .policies import PolicyType, TaxPolicy
 
+DATA_DIR = Path(__file__).parent / "data_files" / "tcja"
 
-@dataclass
-class TCJAComponent:
-    """
-    Individual component of TCJA extension.
+FIRST_PUBLISHED_YEAR = 2025
+LAST_PUBLISHED_YEAR = 2034
+#: The last year of the first total CRS prints for each part.
+FIRST_TOTAL_ENDS = 2029
+#: After 2034 a path grows at its average rate since this year.
+GROWTH_MEASURED_FROM = 2031
+#: The first year the expiring provisions would be gone.
+FIRST_EXPIRED_YEAR = 2026
 
-    Each component represents a specific provision with its
-    estimated 10-year cost if extended.
-    """
+
+@dataclass(frozen=True)
+class TCJAPart:
+    """One part of the law and the policy switch that extends it."""
+
+    key: str
+    switch: str
     name: str
     description: str
-    ten_year_cost_billions: float  # Positive = increases deficit
-    annual_cost_billions: float | None = None  # First year cost
-    growth_rate: float = 0.03  # Annual cost growth rate (nominal)
-
-    # For validation
-    source: str = "JCT/CBO"
-    uncertainty_pct: float = 0.15  # Uncertainty range
 
 
-# =============================================================================
-# TCJA COMPONENT ESTIMATES
-# =============================================================================
-
-# Individual rate bracket changes
-# Pre-TCJA: 10/15/25/28/33/35/39.6%
-# TCJA: 10/12/22/24/32/35/37%
-TCJA_RATE_CUTS = TCJAComponent(
-    name="Individual Rate Cuts",
-    description="Lower marginal tax rates across all brackets (12% vs 15%, 22% vs 25%, etc.)",
-    ten_year_cost_billions=1800.0,  # Largest single component
-    annual_cost_billions=150.0,
-    growth_rate=0.035,
-    source="CBO/JCT extrapolation",
-    uncertainty_pct=0.12,
+TCJA_PARTS: tuple[TCJAPart, ...] = (
+    TCJAPart(
+        "rate_cuts",
+        "extend_rate_cuts",
+        "Individual rate cuts",
+        "Rates of 10, 12, 22, 24, 32, 35 and 37 percent instead of 10, 15, 25, 28, 33, 35 "
+        "and 39.6 percent",
+    ),
+    TCJAPart(
+        "standard_deduction",
+        "extend_standard_deduction",
+        "Larger standard deduction",
+        "A standard deduction nearly twice its earlier size",
+    ),
+    TCJAPart(
+        "exemption_elimination",
+        "keep_exemption_elimination",
+        "No personal exemptions",
+        "The end of the deduction for each person on a return, which raises revenue",
+    ),
+    TCJAPart(
+        "itemized_limits",
+        "keep_itemized_limits",
+        "Limits on itemized deductions",
+        "The $10,000 cap on state and local tax deductions and the law's smaller changes to "
+        "other itemized deductions, which together raise revenue",
+    ),
+    TCJAPart(
+        "ctc_expansion",
+        "extend_ctc_expansion",
+        "Larger child tax credit",
+        "A credit of $2,000 per child instead of $1,000, and $500 for other dependents",
+    ),
+    TCJAPart(
+        "passthrough_deduction",
+        "extend_passthrough_deduction",
+        "Business income deduction",
+        "A 20 percent deduction for income from businesses taxed on their owners' returns "
+        "(section 199A)",
+    ),
+    TCJAPart(
+        "estate_exemption",
+        "extend_estate_exemption",
+        "Larger estate tax exemption",
+        "An estate and gift tax exemption twice its earlier size",
+    ),
+    TCJAPart(
+        "amt_relief",
+        "extend_amt_relief",
+        "Larger AMT exemption",
+        "Higher exemptions and phase-out thresholds for the alternative minimum tax",
+    ),
+    TCJAPart(
+        "other_provisions",
+        "extend_other_provisions",
+        "Other individual provisions",
+        "The rest of CBO's individual total after the parts CRS lists",
+    ),
 )
 
-# Doubled standard deduction
-# 2024: $29,200 MFJ, $14,600 single (TCJA) vs ~$13,000 MFJ pre-TCJA
-TCJA_STANDARD_DEDUCTION = TCJAComponent(
-    name="Doubled Standard Deduction",
-    description="Nearly doubled standard deduction ($29,200 vs ~$14,600 MFJ)",
-    ten_year_cost_billions=720.0,
-    annual_cost_billions=60.0,
-    growth_rate=0.03,
-    source="JCT",
-    uncertainty_pct=0.10,
-)
-
-# Personal exemption elimination (REVENUE GAIN - offsets above)
-# Pre-TCJA: ~$4,150 per person × avg household size
-# This REDUCES the cost of TCJA extension
-TCJA_EXEMPTION_ELIMINATION = TCJAComponent(
-    name="Personal Exemption Elimination",
-    description="Elimination of $4,150 personal exemptions (OFFSETS other costs)",
-    ten_year_cost_billions=-650.0,  # Negative = revenue gain
-    annual_cost_billions=-55.0,
-    growth_rate=0.03,
-    source="JCT",
-    uncertainty_pct=0.08,
-)
-
-# $10,000 SALT cap (REVENUE GAIN)
-# Caps deduction for state/local taxes at $10,000
-# This REDUCES the cost of TCJA extension
-TCJA_SALT_CAP = TCJAComponent(
-    name="SALT Deduction Cap",
-    description="$10,000 cap on state and local tax deductions (OFFSETS other costs)",
-    ten_year_cost_billions=-1100.0,  # Negative = revenue gain
-    annual_cost_billions=-90.0,
-    growth_rate=0.04,  # High-tax states growing faster
-    source="JCT",
-    uncertainty_pct=0.15,
-)
-
-# Child Tax Credit expansion
-# TCJA: $2,000 per child, $1,400 refundable
-# Pre-TCJA: $1,000 per child, less refundable
-TCJA_CTC_EXPANSION = TCJAComponent(
-    name="Child Tax Credit Expansion",
-    description="Expanded CTC from $1,000 to $2,000 per child, higher refundability",
-    ten_year_cost_billions=550.0,
-    annual_cost_billions=50.0,
-    growth_rate=0.02,
-    source="JCT",
-    uncertainty_pct=0.12,
-)
-
-# Section 199A pass-through deduction (20% QBI deduction)
-# New deduction for pass-through business income
-TCJA_PASSTHROUGH_DEDUCTION = TCJAComponent(
-    name="Pass-Through Deduction (199A)",
-    description="20% deduction for qualified business income from pass-throughs",
-    ten_year_cost_billions=700.0,
-    annual_cost_billions=60.0,
-    growth_rate=0.04,  # Growing as more businesses use it
-    source="JCT",
-    uncertainty_pct=0.20,  # Higher uncertainty due to behavioral response
-)
-
-# Estate tax exemption doubling
-# TCJA: ~$12.92M per person (2023)
-# Pre-TCJA: ~$5.49M adjusted
-TCJA_ESTATE_EXEMPTION = TCJAComponent(
-    name="Estate Tax Exemption Increase",
-    description="Doubled estate tax exemption (~$12.9M vs ~$5.5M per person)",
-    ten_year_cost_billions=130.0,
-    annual_cost_billions=10.0,
-    growth_rate=0.05,  # Indexed to inflation + wealth growth
-    source="JCT",
-    uncertainty_pct=0.25,  # High uncertainty for estate tax
-)
-
-# AMT exemption increase
-# Reduced number of taxpayers subject to AMT
-TCJA_AMT_RELIEF = TCJAComponent(
-    name="AMT Exemption Increase",
-    description="Higher AMT exemptions, fewer taxpayers subject to AMT",
-    ten_year_cost_billions=450.0,
-    annual_cost_billions=40.0,
-    growth_rate=0.03,
-    source="JCT",
-    uncertainty_pct=0.15,
-)
+ESTATE_PART = "estate_exemption"
+REMAINDER_PART = "other_provisions"
+#: Not a part of the law: what it costs to extend the law without its SALT cap.
+SALT_CAP_LIFTED = "salt_cap_lifted"
 
 
-# All components
-TCJA_COMPONENTS = [
-    TCJA_RATE_CUTS,
-    TCJA_STANDARD_DEDUCTION,
-    TCJA_EXEMPTION_ELIMINATION,  # Offset (negative)
-    TCJA_SALT_CAP,  # Offset (negative)
-    TCJA_CTC_EXPANSION,
-    TCJA_PASSTHROUGH_DEDUCTION,
-    TCJA_ESTATE_EXEMPTION,
-    TCJA_AMT_RELIEF,
-]
+def _rows(name: str) -> list[dict[str, str]]:
+    with (DATA_DIR / name).open(encoding="utf-8") as fh:
+        return list(csv.DictReader(line for line in fh if not line.startswith("#")))
 
 
-def get_tcja_component_summary() -> dict:
-    """
-    Get summary of all TCJA components.
+@cache
+def _published_path(provision: str) -> dict[int, float]:
+    """CBO's added primary deficit by fiscal year for one provision."""
+    for row in _rows("cbo_60114_table2.csv"):
+        if row["provision"] == provision and row["measure"] == "primary_deficit":
+            years = range(FIRST_PUBLISHED_YEAR, LAST_PUBLISHED_YEAR + 1)
+            return {year: float(row[f"fy{year}"]) for year in years}
+    raise KeyError(provision)
 
-    Returns dict with:
-    - components: List of component details
-    - gross_costs: Total costs before offsets
-    - offsets: Revenue gains from SALT cap and exemption elimination
-    - net_cost: Net 10-year cost
-    """
-    gross_costs = sum(c.ten_year_cost_billions for c in TCJA_COMPONENTS if c.ten_year_cost_billions > 0)
-    offsets = sum(c.ten_year_cost_billions for c in TCJA_COMPONENTS if c.ten_year_cost_billions < 0)
-    net_cost = sum(c.ten_year_cost_billions for c in TCJA_COMPONENTS)
 
+@cache
+def _published_totals() -> dict[str, tuple[float, float]]:
+    """CRS's 2025-2029 and 2025-2034 totals for the parts of the individual path."""
     return {
-        "components": [
-            {
-                "name": c.name,
-                "ten_year_cost": c.ten_year_cost_billions,
-                "annual_cost": c.annual_cost_billions,
-                "is_offset": c.ten_year_cost_billions < 0,
-            }
-            for c in TCJA_COMPONENTS
-        ],
-        "gross_costs": gross_costs,
-        "offsets": offsets,
-        "net_cost": net_cost,
-        "cbo_target": 4600.0,
-        "calibration_factor": 4600.0 / net_cost if net_cost != 0 else 1.0,
+        row["part"]: (float(row["fy2025_2029"]), float(row["fy2025_2034"]))
+        for row in _rows("crs_r48286_table1.csv")
+        if row["part"] and row["part"] != ESTATE_PART
     }
+
+
+def _path(provision: str, year: int) -> float:
+    path = _published_path(provision)
+    if year < FIRST_PUBLISHED_YEAR:
+        return 0.0
+    if year <= LAST_PUBLISHED_YEAR:
+        return path[year]
+    span = LAST_PUBLISHED_YEAR - GROWTH_MEASURED_FROM
+    growth = (path[LAST_PUBLISHED_YEAR] / path[GROWTH_MEASURED_FROM]) ** (1 / span)
+    return path[LAST_PUBLISHED_YEAR] * growth ** (year - LAST_PUBLISHED_YEAR)
+
+
+@cache
+def _share_line(part: str) -> tuple[float, float]:
+    """``(a, b)`` of ``share(t) = a + b * (t - 2025)`` for one part.
+
+    Two published totals fix the two numbers.
+    """
+    path = _published_path("individual")
+    first_total, full_total = _published_totals()[part]
+
+    def sums(last: int) -> tuple[float, float]:
+        years = range(FIRST_PUBLISHED_YEAR, last + 1)
+        return (
+            sum(path[year] for year in years),
+            sum(path[year] * (year - FIRST_PUBLISHED_YEAR) for year in years),
+        )
+
+    level_1, slope_1 = sums(FIRST_TOTAL_ENDS)
+    level_2, slope_2 = sums(LAST_PUBLISHED_YEAR)
+    determinant = level_1 * slope_2 - level_2 * slope_1
+    return (
+        (first_total * slope_2 - full_total * slope_1) / determinant,
+        (level_1 * full_total - level_2 * first_total) / determinant,
+    )
+
+
+def part_cost(part: str, year: int) -> float:
+    """What extending ``part`` adds to the deficit in fiscal ``year``, $ billions."""
+    if part == ESTATE_PART:
+        return _path("estate", year)
+    total = _path("individual", year)
+    if part == REMAINDER_PART:
+        return total - sum(part_cost(named, year) for named in _published_totals())
+    level, slope = _share_line(part)
+    return total * (level + slope * (min(year, LAST_PUBLISHED_YEAR) - FIRST_PUBLISHED_YEAR))
+
+
+def salt_cap_lift_cost(year: int) -> float:
+    """What dropping a permanent $10,000 SALT cap adds to the deficit, $ billions.
+
+    CBO and CRS print one net figure for all the law's changes to itemized
+    deductions, so the cap's own cost is the calculator's, from the same policy
+    that is checked against the Penn Wharton Budget Model's estimate.
+    """
+    if year < FIRST_EXPIRED_YEAR:
+        return 0.0
+    from .tax_expenditures import create_repeal_salt_cap
+    from .tax_expenditures_core import SaltCapBaseline
+
+    repeal = create_repeal_salt_cap(
+        start_year=FIRST_EXPIRED_YEAR, salt_baseline=SaltCapBaseline.PERMANENT_10K
+    )
+    growth = 1.0 + float(repeal.get_expenditure_data()["growth_rate"])
+    revenue = repeal.estimate_static_revenue_effect(0.0, year=year) * growth ** (
+        year - FIRST_EXPIRED_YEAR
+    )
+    return -revenue + repeal.estimate_behavioral_offset(revenue)
 
 
 @dataclass
 class TCJAExtensionPolicy(TaxPolicy):
-    """
-    Policy for extending TCJA provisions beyond 2025 sunset.
+    """Extend the expiring provisions of the 2017 tax law, in whole or in part.
 
-    This models the COST of extension relative to current-law baseline
-    where TCJA provisions expire.
-
-    Scoring methodology:
-    - Uses CBO's $4.6T 10-year estimate as calibration target
-    - Breaks down into components for analysis
-    - Allows selective extension (e.g., extend rate cuts but not SALT cap)
+    A cost relative to a law under which they expire after 2025. The amounts
+    belong to fiscal years, so ``start_year`` only says when they begin to
+    count.
     """
 
-    # Which components to extend
     extend_rate_cuts: bool = True
     extend_standard_deduction: bool = True
-    keep_exemption_elimination: bool = True  # Keep = maintain TCJA (no exemptions)
-    keep_salt_cap: bool = True  # Keep = maintain TCJA ($10K cap)
+    #: True keeps personal exemptions at zero, which raises revenue.
+    keep_exemption_elimination: bool = True
+    #: The law's changes to itemized deductions, mostly the $10,000 SALT cap.
+    keep_itemized_limits: bool = True
+    #: False drops the SALT cap and keeps the other limits. It changes nothing
+    #: when ``keep_itemized_limits`` is False, because the cap is gone already.
+    keep_salt_cap: bool = True
     extend_ctc_expansion: bool = True
     extend_passthrough_deduction: bool = True
     extend_estate_exemption: bool = True
     extend_amt_relief: bool = True
+    #: What CBO counts beyond the parts CRS lists.
+    extend_other_provisions: bool = True
 
-    # Calibration to CBO estimate
-    # Fixed calibration factor based on FULL extension matching CBO $4.6T
-    # Raw component total for full extension: ~$2,600B
-    # CBO target: $4,600B
-    # Calibration factor: 4600 / 2600 = 1.77
-    calibration_factor: float = 1.77  # Fixed multiplier to match CBO
+    @property
+    def lifts_salt_cap(self) -> bool:
+        """True when the law is extended without its SALT cap."""
+        return self.keep_itemized_limits and not self.keep_salt_cap
 
-    # Dynamic scoring adjustment (CBO estimates ~10% offset from growth)
-    dynamic_offset_pct: float = 0.0  # Set >0 for dynamic scoring
+    def extended_parts(self) -> tuple[TCJAPart, ...]:
+        """The parts of the law this policy extends."""
+        return tuple(part for part in TCJA_PARTS if getattr(self, part.switch))
 
-    def _get_raw_10yr_cost(self) -> float:
-        """Get raw 10-year cost from components (before calibration)."""
-        total = 0.0
+    def fiscal_year_cost(self, year: int) -> float:
+        """What the extension adds to the deficit in fiscal ``year``, $ billions."""
+        cost = sum(part_cost(part.key, year) for part in self.extended_parts())
+        if self.lifts_salt_cap:
+            cost += salt_cap_lift_cost(year)
+        return cost
 
-        if self.extend_rate_cuts:
-            total += TCJA_RATE_CUTS.ten_year_cost_billions
-        if self.extend_standard_deduction:
-            total += TCJA_STANDARD_DEDUCTION.ten_year_cost_billions
-        if self.keep_exemption_elimination:
-            total += TCJA_EXEMPTION_ELIMINATION.ten_year_cost_billions
-        if self.keep_salt_cap:
-            total += TCJA_SALT_CAP.ten_year_cost_billions
-        if self.extend_ctc_expansion:
-            total += TCJA_CTC_EXPANSION.ten_year_cost_billions
-        if self.extend_passthrough_deduction:
-            total += TCJA_PASSTHROUGH_DEDUCTION.ten_year_cost_billions
-        if self.extend_estate_exemption:
-            total += TCJA_ESTATE_EXEMPTION.ten_year_cost_billions
-        if self.extend_amt_relief:
-            total += TCJA_AMT_RELIEF.ten_year_cost_billions
+    def _active_years(self) -> range:
+        return range(self.start_year, self.start_year + self.duration_years)
 
-        return total
+    def scores_by_year(self) -> bool:
+        return True
 
-    def _get_annual_cost(self, year_index: int) -> float:
-        """
-        Get annual cost for a given year (0-indexed from start_year).
+    def estimate_static_revenue_effect(
+        self, baseline_revenue: float, use_real_data: bool = True
+    ) -> float:
+        """The average year of the policy's own window."""
+        years = self._active_years()
+        return -sum(self.fiscal_year_cost(year) for year in years) / len(years)
 
-        Costs grow over time due to:
-        - Income growth pushing more people into higher brackets
-        - Population growth
-        - Inflation indexing
-        """
-        total = 0.0
-
-        components = [
-            (self.extend_rate_cuts, TCJA_RATE_CUTS),
-            (self.extend_standard_deduction, TCJA_STANDARD_DEDUCTION),
-            (self.keep_exemption_elimination, TCJA_EXEMPTION_ELIMINATION),
-            (self.keep_salt_cap, TCJA_SALT_CAP),
-            (self.extend_ctc_expansion, TCJA_CTC_EXPANSION),
-            (self.extend_passthrough_deduction, TCJA_PASSTHROUGH_DEDUCTION),
-            (self.extend_estate_exemption, TCJA_ESTATE_EXEMPTION),
-            (self.extend_amt_relief, TCJA_AMT_RELIEF),
-        ]
-
-        for include, component in components:
-            if include and component.annual_cost_billions is not None:
-                # Apply growth rate
-                annual = component.annual_cost_billions * ((1 + component.growth_rate) ** year_index)
-                total += annual
-
-        # Apply calibration factor
-        total *= self.calibration_factor
-
-        # Apply dynamic offset if specified
-        total *= (1 - self.dynamic_offset_pct)
-
-        return total
-
-    def estimate_static_revenue_effect(self, baseline_revenue: float,
-                                       use_real_data: bool = True) -> float:
-        """
-        Estimate annual revenue effect for TCJA extension.
-
-        TCJA extension is a COST (reduces revenue), so returns negative value.
-
-        Note: This is called per-year by the scorer with no year index,
-        so we return the average annual cost.
-        """
-        _ = baseline_revenue  # Not used for TCJA; uses component-based approach
-        _ = use_real_data
-
-        # Return negative of average annual cost (extension costs money)
-        total_10yr = self._get_raw_10yr_cost() * self.calibration_factor * (1 - self.dynamic_offset_pct)
-        return -total_10yr / 10
+    def estimate_static_revenue_effect_for_year(
+        self,
+        baseline_revenue: float,
+        *,
+        use_real_data: bool = True,
+        year: int | None = None,
+        threshold_deflator: float = 1.0,
+    ) -> float:
+        if year is None:
+            return self.estimate_static_revenue_effect(baseline_revenue, use_real_data)
+        return -self.fiscal_year_cost(int(year))
 
     def estimate_behavioral_offset(self, static_effect: float) -> float:
-        """
-        TCJA extension behavioral offset is embedded in the calibration.
-
-        CBO's $4.6T estimate already incorporates behavioral responses.
-        We don't apply additional ETI offset to avoid double-counting.
-        """
+        """Zero: the published amounts already include people's responses."""
         return 0.0
 
-    def get_component_breakdown(self) -> dict:
-        """
-        Get detailed breakdown by component.
+    def get_component_breakdown(self) -> dict[str, dict]:
+        """Each extended part's cost over the policy's window."""
+        years = self._active_years()
+        breakdown: dict[str, dict] = {}
 
-        Returns dict with annual and 10-year costs per component.
-        """
-        breakdown = {}
+        def add(key: str, name: str, description: str, costs: list[float]) -> None:
+            breakdown[key] = {
+                "name": name,
+                "description": description,
+                "ten_year_cost": sum(costs),
+                "annual_cost": sum(costs) / len(costs),
+                "is_offset": sum(costs) < 0,
+            }
 
-        components = [
-            ("rate_cuts", self.extend_rate_cuts, TCJA_RATE_CUTS),
-            ("standard_deduction", self.extend_standard_deduction, TCJA_STANDARD_DEDUCTION),
-            ("exemption_elimination", self.keep_exemption_elimination, TCJA_EXEMPTION_ELIMINATION),
-            ("salt_cap", self.keep_salt_cap, TCJA_SALT_CAP),
-            ("ctc_expansion", self.extend_ctc_expansion, TCJA_CTC_EXPANSION),
-            ("passthrough_deduction", self.extend_passthrough_deduction, TCJA_PASSTHROUGH_DEDUCTION),
-            ("estate_exemption", self.extend_estate_exemption, TCJA_ESTATE_EXEMPTION),
-            ("amt_relief", self.extend_amt_relief, TCJA_AMT_RELIEF),
-        ]
-
-        for key, include, component in components:
-            if include:
-                calibrated_10yr = component.ten_year_cost_billions * self.calibration_factor
-                calibrated_annual = (component.annual_cost_billions or 0) * self.calibration_factor
-                breakdown[key] = {
-                    "name": component.name,
-                    "description": component.description,
-                    "ten_year_cost": calibrated_10yr,
-                    "annual_cost": calibrated_annual,
-                    "is_offset": component.ten_year_cost_billions < 0,
-                }
-
+        for part in self.extended_parts():
+            add(
+                part.key,
+                part.name,
+                part.description,
+                [part_cost(part.key, year) for year in years],
+            )
+        if self.lifts_salt_cap:
+            add(
+                SALT_CAP_LIFTED,
+                "No SALT cap",
+                "The cost of dropping the $10,000 cap on state and local tax deductions",
+                [salt_cap_lift_cost(year) for year in years],
+            )
         return breakdown
 
 
@@ -365,111 +329,56 @@ def create_tcja_extension(
     extend_ctc: bool = True,
     extend_estate: bool = True,
     extend_amt: bool = True,
-    start_year: int = 2026,
+    start_year: int = FIRST_EXPIRED_YEAR,
     duration_years: int = 10,
 ) -> TCJAExtensionPolicy:
     """
-    Create a TCJA extension policy.
+    Extend the 2017 tax law, in whole or in part.
 
     Args:
-        extend_all: If True, extend all TCJA provisions (overrides individual flags)
-        keep_salt_cap: If False, repeal SALT cap (COSTS more)
-        extend_rate_cuts: Whether to extend rate bracket changes
-        extend_standard_deduction: Whether to extend doubled standard deduction
-        keep_exemption_elimination: Whether to maintain personal exemption elimination
-        extend_passthrough: Whether to extend 199A deduction
-        extend_ctc: Whether to extend CTC expansion
-        extend_estate: Whether to extend estate tax exemption increase
-        extend_amt: Whether to extend AMT relief
-        start_year: Year extension takes effect (default 2026)
-        duration_years: Duration of extension
-
-    Returns:
-        TCJAExtensionPolicy configured per parameters
+        extend_all: Extend every individual and estate provision. The other
+            ``extend_*`` and ``keep_exemption_elimination`` arguments are then
+            ignored.
+        keep_salt_cap: With ``extend_all``, False drops the SALT cap and keeps
+            the other limits on itemized deductions. In a partial extension it
+            switches all the law's changes to itemized deductions, because the
+            published figure covers them together.
+        start_year: First fiscal year that counts.
+        duration_years: Number of fiscal years that count.
     """
     if extend_all:
         return TCJAExtensionPolicy(
             name="TCJA Full Extension",
-            description="Extend all TCJA individual provisions beyond 2025 sunset",
+            description="Extend the 2017 tax law's individual and estate provisions past 2025",
             policy_type=PolicyType.INCOME_TAX,
             start_year=start_year,
             duration_years=duration_years,
-            extend_rate_cuts=True,
-            extend_standard_deduction=True,
-            keep_exemption_elimination=True,
             keep_salt_cap=keep_salt_cap,
-            extend_ctc_expansion=True,
-            extend_passthrough_deduction=True,
-            extend_estate_exemption=True,
-            extend_amt_relief=True,
         )
-    else:
-        return TCJAExtensionPolicy(
-            name="TCJA Partial Extension",
-            description="Extend selected TCJA provisions",
-            policy_type=PolicyType.INCOME_TAX,
-            start_year=start_year,
-            duration_years=duration_years,
-            extend_rate_cuts=extend_rate_cuts,
-            extend_standard_deduction=extend_standard_deduction,
-            keep_exemption_elimination=keep_exemption_elimination,
-            keep_salt_cap=keep_salt_cap,
-            extend_ctc_expansion=extend_ctc,
-            extend_passthrough_deduction=extend_passthrough,
-            extend_estate_exemption=extend_estate,
-            extend_amt_relief=extend_amt,
-        )
+    return TCJAExtensionPolicy(
+        name="TCJA Partial Extension",
+        description="Extend selected provisions of the 2017 tax law past 2025",
+        policy_type=PolicyType.INCOME_TAX,
+        start_year=start_year,
+        duration_years=duration_years,
+        extend_rate_cuts=extend_rate_cuts,
+        extend_standard_deduction=extend_standard_deduction,
+        keep_exemption_elimination=keep_exemption_elimination,
+        keep_itemized_limits=keep_salt_cap,
+        extend_ctc_expansion=extend_ctc,
+        extend_passthrough_deduction=extend_passthrough,
+        extend_estate_exemption=extend_estate,
+        extend_amt_relief=extend_amt,
+        extend_other_provisions=False,
+    )
 
 
 def create_tcja_repeal_salt_cap() -> TCJAExtensionPolicy:
-    """
-    Create TCJA extension WITHOUT the SALT cap.
-
-    Popular bipartisan proposal to extend TCJA but repeal the $10K SALT cap.
-    This INCREASES the cost of extension by ~$1.1T over 10 years.
-    """
+    """Extend the 2017 tax law without its SALT cap."""
     policy = create_tcja_extension(extend_all=True, keep_salt_cap=False)
     policy.name = "TCJA Extension (No SALT Cap)"
-    policy.description = "Extend TCJA provisions but repeal $10K SALT cap"
-    return policy
-
-
-def estimate_tcja_extension_cost(
-    include_salt_cap: bool = True,
-    include_passthrough: bool = True,
-    dynamic: bool = False,
-) -> dict:
-    """
-    Quick estimate of TCJA extension cost.
-
-    Args:
-        include_salt_cap: Keep SALT cap (reduces cost) or repeal (increases cost)
-        include_passthrough: Include 199A pass-through deduction
-        dynamic: Apply dynamic scoring offset (~10% reduction)
-
-    Returns:
-        Dict with 10-year cost and component breakdown
-    """
-    policy = TCJAExtensionPolicy(
-        name="TCJA Extension",
-        description="TCJA extension estimate",
-        policy_type=PolicyType.INCOME_TAX,
-        keep_salt_cap=include_salt_cap,
-        extend_passthrough_deduction=include_passthrough,
-        dynamic_offset_pct=0.10 if dynamic else 0.0,
+    policy.description = (
+        "Extend the 2017 tax law's individual and estate provisions past 2025, without the "
+        "$10,000 cap on state and local tax deductions"
     )
-
-    total = policy._get_raw_10yr_cost() * policy.calibration_factor
-    if dynamic:
-        total *= 0.90  # 10% dynamic offset
-
-    return {
-        "ten_year_cost": total,
-        "annual_average": total / 10,
-        "breakdown": policy.get_component_breakdown(),
-        "includes_salt_cap": include_salt_cap,
-        "includes_passthrough": include_passthrough,
-        "is_dynamic": dynamic,
-        "cbo_target": 4600.0,
-        "vs_cbo_pct": (total - 4600.0) / 4600.0 * 100 if include_salt_cap and include_passthrough else None,
-    }
+    return policy

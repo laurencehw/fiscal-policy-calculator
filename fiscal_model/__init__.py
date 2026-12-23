@@ -163,13 +163,11 @@ from .tax_expenditures import (
     get_all_expenditure_estimates,
 )
 from .tcja import (
-    TCJA_COMPONENTS,
-    TCJAComponent,
+    TCJA_PARTS,
     TCJAExtensionPolicy,
+    TCJAPart,
     create_tcja_extension,
     create_tcja_repeal_salt_cap,
-    estimate_tcja_extension_cost,
-    get_tcja_component_summary,
 )
 from .uncertainty import UncertaintyAnalysis
 
@@ -213,7 +211,7 @@ __all__ = [
     "REFORM_ESTIMATES",
     "SOCIAL_SECURITY_PARAMS",
     "TAX_EXPENDITURE_VALIDATION_SCENARIOS",
-    "TCJA_COMPONENTS",
+    "TCJA_PARTS",
     "TOP_INCOME_THRESHOLDS_2024",
     # AMT
     "AMTPolicy",
@@ -259,9 +257,9 @@ __all__ = [
     "ScoringBoundsError",
     "ScoringResult",
     "SpendingPolicy",
-    "TCJAComponent",
     # TCJA extension
     "TCJAExtensionPolicy",
+    "TCJAPart",
     # Tax credits
     "TaxCreditPolicy",
     # Tax Expenditures
@@ -325,12 +323,10 @@ __all__ = [
     "estimate_expenditure_revenue",
     "estimate_payroll_revenue",
     "estimate_ptc_cost",
-    "estimate_tcja_extension_cost",
     "format_distribution_table",
     "generate_winners_losers_summary",
     "get_all_expenditure_estimates",
     "get_fpl",
-    "get_tcja_component_summary",
     "offsetting_effects",
     "repeal_offsetting_share",
     "subsidized_enrollment",

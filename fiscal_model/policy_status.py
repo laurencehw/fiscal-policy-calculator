@@ -61,8 +61,8 @@ TARIFF_LEVEL_SCORED_AGAINST = "the tariffs in place in 2024"
 
 _OBBBA_NOTE = (
     "Individual TCJA provisions were extended by the July 2025 "
-    "reconciliation law (H.R. 1, P.L. 119-21). This preset reconstructs "
-    "the pre-enactment official score of extension as then proposed."
+    "reconciliation law (H.R. 1, P.L. 119-21). This preset scores the "
+    "extension against the law as it stood before that."
 )
 
 _GREEN_BOOK_NOTE = (
@@ -128,7 +128,7 @@ def _tariff(status: str, note: str) -> PolicyStatus:
 
 POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
     # ── TCJA-extension family: overtaken by the July 2025 law ────────────
-    "🏛️ TCJA Full Extension (CBO: $4.6T)": PolicyStatus("superseded", _OBBBA_NOTE, pre_2025_law=True),
+    "🏛️ TCJA Full Extension (CBO: $3.42T)": PolicyStatus("superseded", _OBBBA_NOTE, pre_2025_law=True),
     "🏛️ TCJA Extension (No SALT Cap)": PolicyStatus(
         "superseded",
         _OBBBA_NOTE + " The July 2025 law also modified the SALT cap, so the "

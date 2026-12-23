@@ -189,6 +189,8 @@ MAPPED = "mapped"
 OUT_OF_SCOPE = "out_of_scope"
 REFERENCE = "reference"
 
+#: Repeats what CBO and JCT published in 2024 for a plain extension of one part
+#: of the 2017 law, so a row built this way tests nothing.
 _TCJA = "fiscal_model.tcja.create_tcja_extension"
 
 #: Every row below was read off the JCX-35-25 table. ``pdf_page`` is the page of
@@ -206,8 +208,8 @@ LINE_ITEMS: tuple[LineItem, ...] = (
         revenue_effect_2025_34_millions=-2_193_378,
         mapping_status=MAPPED,
         module_path=f"{_TCJA}(extend_rate_cuts=True)",
-        note="TCJA rate schedule made permanent. Maps to the module's "
-             "Individual Rate Cuts component.",
+        note="2017-law rates made permanent, with an extra year of inflation "
+             "for the 12 and 22 percent bracket floors.",
     ),
     LineItem(
         provision_id="pl119_21_standard_deduction",
@@ -219,7 +221,7 @@ LINE_ITEMS: tuple[LineItem, ...] = (
         revenue_effect_2025_34_millions=-1_424_682,
         mapping_status=MAPPED,
         module_path=f"{_TCJA}(extend_standard_deduction=True)",
-        note="Maps to the module's Doubled Standard Deduction component.",
+        note="$31,500 for a couple in 2025, up from $30,000.",
     ),
     LineItem(
         provision_id="pl119_21_personal_exemption_termination",
@@ -248,8 +250,7 @@ LINE_ITEMS: tuple[LineItem, ...] = (
         revenue_effect_2025_34_millions=-816_846,
         mapping_status=MAPPED,
         module_path=f"{_TCJA}(extend_ctc=True)",
-        note="$2,200 credit, indexed. Maps to the module's Child Tax Credit "
-             "Expansion component.",
+        note="$2,200 credit, indexed.",
     ),
     LineItem(
         provision_id="pl119_21_qbi_199a",
@@ -263,7 +264,7 @@ LINE_ITEMS: tuple[LineItem, ...] = (
         revenue_effect_2025_34_millions=-736_539,
         mapping_status=MAPPED,
         module_path=f"{_TCJA}(extend_passthrough=True)",
-        note="Section 199A. Maps to the module's Pass-Through Deduction component.",
+        note="Section 199A, with a wider phase-in range and a $400 minimum.",
     ),
     LineItem(
         provision_id="pl119_21_estate_gift_exemption",
@@ -293,8 +294,9 @@ LINE_ITEMS: tuple[LineItem, ...] = (
         pdf_page=1,
         revenue_effect_2025_34_millions=-1_362_810,
         mapping_status=MAPPED,
-        module_path=f"{_TCJA}(extend_amt=True)",
-        note="Maps to the module's AMT Exemption Increase component.",
+        module_path="fiscal_model.amt.create_pl119_21_amt()",
+        note="Priced as enacted by the AMT module: the exemption, phase-outs that "
+             "start at $500,000 and $1,000,000, and a 50 percent phase-out rate.",
     ),
     LineItem(
         provision_id="pl119_21_mortgage_interest_limitation",
@@ -362,12 +364,10 @@ LINE_ITEMS: tuple[LineItem, ...] = (
         pdf_page=2,
         revenue_effect_2025_34_millions=946_209,
         mapping_status=MAPPED,
-        module_path=f"{_TCJA}(keep_salt_cap=True)",
-        note="P.L. 119-21 raises the cap to $40,000 with a phase-down above "
-             "$500,000 of income and reverts to $10,000 after 2029. The app's "
-             "SALT component represents the flat $10,000 cap only, so this row "
-             "is scored against a design the module cannot express - the error "
-             "is reported with that stated, not tuned away.",
+        module_path="fiscal_model.tax_expenditures.create_enacted_salt_cap()",
+        note="$40,000 in 2025, rising 1 percent a year, with a phase-down above "
+             "$500,000 of income, and $10,000 from 2030. Priced as enacted by the "
+             "tax-expenditure module, against no cap at all.",
     ),
     LineItem(
         provision_id="pl119_21_chapter_1_total",
@@ -722,7 +722,7 @@ def write_csv(path: Path = LINE_ITEMS_CSV) -> int:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="") as handle:
         handle.write(HEADER_COMMENT)
-        writer = csv.DictWriter(handle, fieldnames=CSV_FIELDS)
+        writer = csv.DictWriter(handle, fieldnames=CSV_FIELDS, lineterminator="\n")
         writer.writeheader()
         for item in LINE_ITEMS:
             writer.writerow(

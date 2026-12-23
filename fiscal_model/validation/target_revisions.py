@@ -187,7 +187,7 @@ SS_CAP_FIRST_SCORED_COMMIT = "8aa60778569fd45876fe35dbe7f04e675b00c4ab"
 #: figure the runners read, so the two-commit split applies: the ledger rows
 #: land here and the commit that follows writes the figures into
 #: ``scenarios.py`` and ``CBO_SCORE_MAP``.
-TCJA_SCOPE_ENTERED_COMMIT = "pending (stamped in the following commit)"
+TCJA_SCOPE_ENTERED_COMMIT = "b2f91db89a6bca7ca2fa05bbc87ce6624eb1f8ec"
 TCJA_SCOPE_ENTERED_DATE = "2026-12-23"
 
 #: Commit in which the two extension rows were first actually scored.

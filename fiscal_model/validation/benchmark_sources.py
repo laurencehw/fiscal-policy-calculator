@@ -653,8 +653,35 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         ),
     ),
     # ------------------------------------------------------------------
-    # TCJA-extension decomposition (CBO pub 60114/60271 via CRS R48286)
+    # TCJA extension: CBO pub 60114, and its parts via CRS R48286
     # ------------------------------------------------------------------
+    BenchmarkSource(
+        policy_id="tcja_full_extension",
+        provenance=LINE_ITEM,
+        document=(
+            "CBO, Budgetary Outcomes Under Alternative Assumptions About Spending and "
+            "Revenues (8 May 2024, publication 60114)"
+        ),
+        publisher="Congressional Budget Office",
+        url="https://www.cbo.gov/system/files/2024-05/60114-Budgetary-Outcomes.pdf",
+        date="2024-05",
+        table=(
+            "Table 2, 'Budgetary Effects of Selected Alternative Assumptions About Revenue "
+            "Policies Related to the 2017 Tax Act'"
+        ),
+        row=(
+            "Changes to individual income tax provisions are extended (3,256) plus higher "
+            "estate and gift tax exemptions are extended (167), increase in the primary deficit"
+        ),
+        page="report p. 5",
+        window="FY2025-2034",
+        published_10yr_billions=3423.0,
+        note=(
+            "The sum of two printed rows, which together are exactly what the module covers. "
+            "CBO's $4,578B for the whole table adds business provisions ($550B) and interest on "
+            "the added debt ($605B), and the $4,600B carried until 2026-12-23 was that total."
+        ),
+    ),
     BenchmarkSource(
         policy_id="extend_tcja_exemption",
         provenance=LINE_ITEM,
@@ -2388,49 +2415,31 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "different figure.",
         ),
     ),
-    # ------------------------------------------------------------------
-    # Illustrations — the record's own source string says there is no
-    # published score. Listed so the registry covers every benchmark and the
-    # "no unclassified rows" test has something to stand on; excluded from
-    # every headline count by the scorecard.
-    # ------------------------------------------------------------------
     BenchmarkSource(
         policy_id="tcja_no_salt_cap",
-        provenance=MODEL_ESTIMATE,
-        publisher="none",
-        note=(
-            "No agency has scored a TCJA extension with the SALT cap removed "
-            "as a package; the '~$1.1T added' is the repository's own "
-            "decomposition of the full-extension benchmark."
+        provenance=LINE_ITEM,
+        document=(
+            "Committee for a Responsible Federal Budget, 'SALT Cap Expiration Could Be Costly "
+            "Mistake' (28 August 2024)"
         ),
-        searched=(
-            "Searched 2026-09-09 (lane H9). CBO's supplemental workbook for "
-            "publication 60114 prints the extension block total $3,255,900M "
-            "and, separately, the itemized-deduction row at -$1,244,276M over "
-            "FY2025-2034 -- two rows that would have to be added, under CBO's "
-            "own warning that the estimates 'do not include all potential "
-            "interaction effects of permanently extending the provisions "
-            "together'. Summing rows to make a target is what PR #122 "
-            "declined for trump_corporate_15's bonus-depreciation leg. ONE "
-            "published single row exists and is NOT adopted: CRFB, 'SALT Cap "
-            "Expiration Could Be Costly Mistake' (28 August 2024), table "
-            "'Fiscal Impact of Various TCJA Extension Scenarios', row 'Extend "
-            "except SALT cap' = $5.1 trillion over FY2026-2035, from CRFB's "
-            "own Build Your Own Tax Extensions tool. It pairs with that "
-            "table's other row, 'Extend all individual and estate provisions "
-            "| $3.9 trillion', and this repository scores the base extension "
-            "against CBO's $4.6T -- so adopting $5.1T would mix two "
-            "publishers' bases inside one decomposition, and most of the "
-            "resulting error would be the CRFB-versus-CBO base gap rather "
-            "than anything about the SALT cap. The two publications AGREE on "
-            "the increment actually at issue: CRFB puts it at +$1.2T and CRS "
-            "R48286's itemized-deduction row at $1,244.3B, against the ~$1.1T "
-            "this repository assumes. Separately, this search found "
-            "CBO_SCORE_MAP quoting $6,500B as Build's list price for this "
-            "preset while the benchmark scored against $5,700B; the list "
-            "price is now aligned to the benchmark and the target itself "
-            "stays unsourced. Also searched: JCT (no JCX scores the "
-            "package), Tax Foundation's 2025 TCJA options, PWBM."
+        publisher="Committee for a Responsible Federal Budget",
+        url="https://www.crfb.org/blogs/salt-cap-expiration-could-be-costly-mistake",
+        date="2024-08",
+        table="Fiscal Impact of Various TCJA Extension Scenarios",
+        row="Extend except SALT cap, primary deficit impact",
+        page="web page",
+        window="FY2026-2035",
+        published_10yr_billions=5100.0,
+        note=(
+            "Printed as $5.1 trillion, beside $3.9 trillion for all individual and estate "
+            "provisions. Lane H9 found this row in September 2026 and left it, because the full "
+            "extension was then scored against $4.6 trillion and the two bases did not match. "
+            "With the full extension on CBO's individual and estate rows, they do."
+        ),
+        alternatives=(
+            "CRS R48286 Table 1 puts all the law's changes to itemized deductions, most of them "
+            "the SALT cap, at -$1,244.3B over FY2025-2034. CRFB's own difference is $1.2 "
+            "trillion.",
         ),
     ),
     BenchmarkSource(
@@ -2473,7 +2482,9 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "credit, QBI and AMT are separate rows, which is the scenario's "
             "own design. CRS's table note travels with the figure: 'The "
             "revenue cost depends on the order of estimation due to "
-            "interactions between the provisions.'"
+            "interactions between the provisions.' The module has repeated "
+            "this row since 2026-12-23, so the comparison is no longer a "
+            "test."
         ),
         alternatives=(
             "JCT JCX-35-25 p. 1 row 1, 'Extension and limited enhancement of "
@@ -2719,11 +2730,10 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
     # construction, and ``test_pl119_21_sources_match_the_transcribed_csv``
     # pins these figures against that file so the two cannot drift.
     #
-    # ``line_item`` labels the *target*, not the fit. Nothing in the TCJA module
-    # is calibrated to an individual JCT row - its one factor is fitted to CBO's
-    # $4.6T aggregate - which is why these entries carry
-    # ``calibrated_to_target=False`` and sit in the unfitted-reconstruction
-    # population.
+    # ``line_item`` labels the *target*, not the fit. Two rows test the
+    # calculator: the AMT module and the tax-expenditure module price the enacted
+    # design. The other six repeat what CBO and JCT published in 2024 for a plain
+    # extension of the 2017 law (``specialized_pl119_21.py``).
     # ------------------------------------------------------------------
     BenchmarkSource(
         policy_id="pl119_21_rate_extension",
@@ -2743,7 +2753,8 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         note=(
             "JCT prints -2,193,378M of revenue over FY2025-2034, which is "
             "$+2,193.378B of deficit effect in this repository's sign "
-            "convention. Maps to the module's Individual Rate Cuts component, which carries one hard-coded aggregate grown at 3.5%/yr and no bracket structure."
+            "convention. CRS R48286 has $2,158.7B for extending the 2017 rates "
+            "alone, which is what the calculator repeats."
         ),
     ),
     BenchmarkSource(
@@ -2764,7 +2775,8 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         note=(
             "JCT prints -1,424,682M of revenue over FY2025-2034, which is "
             "$+1,424.682B of deficit effect in this repository's sign "
-            "convention. The module's Doubled Standard Deduction component is a single national annual cost, so it cannot represent the enhancement above a plain TCJA extension that this row scores."
+            "convention. CRS R48286 has $1,251.0B for extending the 2017 "
+            "deduction, which is what the calculator repeats."
         ),
     ),
     BenchmarkSource(
@@ -2785,7 +2797,10 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         note=(
             "JCT prints +1,807,074M of revenue over FY2025-2034, which is "
             "$-1,807.074B of deficit effect in this repository's sign "
-            "convention. A revenue raiser. JCT nets the new temporary senior deduction inside this row rather than giving it a line of its own, so the row cannot be decomposed further; the module's offset represents the repeal alone."
+            "convention. A revenue raiser. JCT nets the new temporary senior "
+            "deduction inside this row rather than giving it a line of its "
+            "own. CRS R48286 has -$1,717.5B for ending the exemptions alone, "
+            "which is what the calculator repeats."
         ),
     ),
     BenchmarkSource(
@@ -2806,7 +2821,9 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         note=(
             "JCT prints -816,846M of revenue over FY2025-2034, which is "
             "$+816.846B of deficit effect in this repository's sign "
-            "convention. P.L. 119-21 sets a $2,200 indexed credit; the module's component represents the $2,000 TCJA credit."
+            "convention. P.L. 119-21 sets a $2,200 indexed credit. CRS R48286 "
+            "has $735.3B for extending the 2017 credit, which is what the "
+            "calculator repeats."
         ),
     ),
     BenchmarkSource(
@@ -2827,7 +2844,8 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         note=(
             "JCT prints -736,539M of revenue over FY2025-2034, which is "
             "$+736.539B of deficit effect in this repository's sign "
-            "convention. Section 199A. The module scores one aggregate annual growing at 4%/yr, with no pass-through income distribution and no phase-in thresholds."
+            "convention. Section 199A. CRS R48286 has $684.3B for extending the "
+            "2017 deduction, which is what the calculator repeats."
         ),
     ),
     BenchmarkSource(
@@ -2848,7 +2866,9 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         note=(
             "JCT prints -211,725M of revenue over FY2025-2034, which is "
             "$+211.725B of deficit effect in this repository's sign "
-            "convention. $15M per decedent from 2026, indexed. The module's estate component is an aggregate annual cost, not the exemption/rate machinery in estate.py."
+            "convention. $15M per decedent from 2026, indexed. CBO publication "
+            "60114 has $167B for extending the 2017 exemption, which is what "
+            "the calculator repeats."
         ),
     ),
     BenchmarkSource(
@@ -2869,7 +2889,8 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         note=(
             "JCT prints -1,362,810M of revenue over FY2025-2034, which is "
             "$+1,362.810B of deficit effect in this repository's sign "
-            "convention. The provision also lowers the phaseout thresholds and raises the phaseout rate, which raises revenue relative to a plain extension; the module's single AMT aggregate has no way to represent either."
+            "convention. Scored by ``amt.create_pl119_21_amt``, which holds the "
+            "enacted exemption, phaseout thresholds and phaseout rate."
         ),
     ),
     BenchmarkSource(
@@ -2890,7 +2911,9 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         note=(
             "JCT prints +946,209M of revenue over FY2025-2034, which is "
             "$-946.209B of deficit effect in this repository's sign "
-            "convention. DESIGN MISMATCH, stated rather than tuned away: the enacted provision raises the cap to $40,000 with a phase-down above $500,000 of income and reverts to $10,000 after 2029, while the module's SALT component represents the flat $10,000 cap. The target is still this row - it is what the law does - and the resulting error is the block's largest."
+            "convention. The whole enacted cap against no cap: $40,000 with a "
+            "phase-down above $500,000 of income, and $10,000 from 2030. "
+            "Scored by ``tax_expenditures.create_enacted_salt_cap``."
         ),
     ),
 )

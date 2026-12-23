@@ -2,7 +2,7 @@
 
 ``PRESET_POLICIES`` (``fiscal_model/app_data.py``) is keyed by an emoji display
 label that embeds the official score, e.g.
-``"\N{CLASSICAL BUILDING}\N{VARIATION SELECTOR-16} TCJA Full Extension (CBO: $4.6T)"``.
+``"\N{CLASSICAL BUILDING}\N{VARIATION SELECTOR-16} TCJA Full Extension (CBO: $3.42T)"``.
 Those labels are a *display* concern: they carry emoji, punctuation and numbers
 that change whenever a score is refreshed, and they are a poor thing to put in a
 share URL. This module adds the three pieces of catalog schema the redesign
@@ -49,7 +49,7 @@ CUSTOM_POLICY_ID = "custom-policy"
 PRESET_ID_BY_LABEL: dict[str, str] = {
     "Custom Policy": "custom-policy",
     # TCJA
-    "🏛️ TCJA Full Extension (CBO: $4.6T)": "tcja-full-extension",
+    "🏛️ TCJA Full Extension (CBO: $3.42T)": "tcja-full-extension",
     "🏛️ TCJA Extension (No SALT Cap)": "tcja-extension-no-salt-cap",
     "🏛️ TCJA Rates Only": "tcja-rates-only",
     # Corporate
@@ -235,6 +235,9 @@ LEGACY_LABEL_ALIASES: dict[str, str] = {
     # 2026-12-23, lane REVIEW-SS-cap: both targets moved onto CBO's own rows.
     "💰 SS Cap to 90% (CBO: -$800B)": "💰 SS Cap to 90% (CBO: -$728B)",
     "💰 Eliminate SS Cap (-$3.2T)": "💰 Eliminate SS Cap (-$1.89T)",
+    # 2026-12-23, lane REVIEW-TCJA-scope: the $4.6 trillion counted interest and
+    # business provisions that the calculator leaves out.
+    "🏛️ TCJA Full Extension (CBO: $4.6T)": "🏛️ TCJA Full Extension (CBO: $3.42T)",
 }
 
 #: Scorable presets first, then the Build-local score-only ids.

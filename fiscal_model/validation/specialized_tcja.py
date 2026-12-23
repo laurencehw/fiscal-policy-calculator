@@ -1,5 +1,15 @@
 """
-TCJA validation runners.
+The 2017-law extension beside the published estimates.
+
+The module repeats amounts CBO and JCT published
+(``planning/lanes/REVIEW_tcja_extension_scope.md``), so none of these rows is a
+test of the calculator. They stay on the scorecard because the comparison is
+still worth reading, and they report in the fitted tier through
+``carried_from_published``.
+
+Each scenario is scored on the ten fiscal years its published figure covers. The
+extension itself starts in fiscal 2026, so a window that opens in 2025 holds one
+year of nothing.
 """
 
 from ..scoring import FiscalPolicyScorer
@@ -9,11 +19,29 @@ from .core import ValidationResult, build_validation_result
 from .scenarios import TCJA_VALIDATION_SCENARIOS
 
 
+def _build_policy(scenario: dict):
+    if scenario.get("extend_all", True):
+        if scenario.get("keep_salt_cap", True):
+            return create_tcja_extension(extend_all=True, keep_salt_cap=True)
+        return create_tcja_repeal_salt_cap()
+    return create_tcja_extension(
+        extend_all=False,
+        extend_rate_cuts=scenario.get("extend_rates", True),
+        extend_standard_deduction=scenario.get("extend_standard_deduction", True),
+        keep_exemption_elimination=scenario.get("keep_exemption_elimination", True),
+        extend_passthrough=scenario.get("extend_passthrough", True),
+        extend_ctc=scenario.get("extend_ctc", True),
+        extend_estate=scenario.get("extend_estate", True),
+        extend_amt=scenario.get("extend_amt", True),
+        keep_salt_cap=scenario.get("keep_salt_cap", True),
+    )
+
+
 def validate_tcja_extension(
     scenario_id: str = "tcja_full_extension",
     verbose: bool = True,
 ) -> ValidationResult:
-    """Validate TCJA extension scoring against CBO estimates."""
+    """Score one 2017-law scenario on the window of its published figure."""
     if scenario_id not in TCJA_VALIDATION_SCENARIOS:
         raise ValueError(
             f"Unknown scenario: {scenario_id}. "
@@ -22,28 +50,13 @@ def validate_tcja_extension(
 
     scenario = TCJA_VALIDATION_SCENARIOS[scenario_id]
     expected_10yr = scenario["expected_10yr"]
+    first_year = scenario["window_first_year"]
+    window = f"FY{first_year}-{first_year + 9}"
 
-    if scenario.get("extend_all", True):
-        if scenario.get("keep_salt_cap", True):
-            policy = create_tcja_extension(extend_all=True, keep_salt_cap=True)
-        else:
-            policy = create_tcja_repeal_salt_cap()
-    else:
-        policy = create_tcja_extension(
-            extend_all=False,
-            extend_rate_cuts=scenario.get("extend_rates", True),
-            extend_standard_deduction=scenario.get("extend_standard_deduction", True),
-            keep_exemption_elimination=scenario.get("keep_exemption_elimination", True),
-            extend_passthrough=scenario.get("extend_passthrough", True),
-            extend_ctc=scenario.get("extend_ctc", True),
-            extend_estate=scenario.get("extend_estate", True),
-            extend_amt=scenario.get("extend_amt", True),
-            keep_salt_cap=scenario.get("keep_salt_cap", True),
-        )
-
-    scorer = FiscalPolicyScorer(start_year=2026, use_real_data=False)
+    policy = _build_policy(scenario)
+    scorer = FiscalPolicyScorer(start_year=first_year, use_real_data=False)
     result = scorer.score_policy(policy, dynamic=False)
-    official_source = "CBO"
+    official_source = scenario.get("official_source", "CBO")
     score = None
     if scenario.get("score_id"):
         score = KNOWN_SCORES.get(scenario["score_id"])
@@ -61,7 +74,9 @@ def validate_tcja_extension(
         model_parameters={
             "extend_all": scenario.get("extend_all", True),
             "keep_salt_cap": scenario.get("keep_salt_cap", True),
-            "calibration_factor": policy.calibration_factor,
+            "scoring_window": window,
+            # The amounts come from the same estimates the target comes from.
+            "carried_from_published": True,
         },
         notes=scenario.get("notes", ""),
         benchmark_date=score.source_date if score else scenario.get("benchmark_date"),
@@ -72,43 +87,35 @@ def validate_tcja_extension(
 
     if verbose:
         print(f"\n{'='*70}")
-        print(f"TCJA Validation: {scenario['description']}")
+        print(f"2017 tax law: {scenario['description']}")
         print(f"{'='*70}")
-        print(f"Expected ({official_source}): ${expected_10yr:,.0f}B")
-        print(f"Model estimate: ${validation_result.model_10yr:,.0f}B")
+        print(f"Published ({official_source}), {window}: ${expected_10yr:,.0f}B")
+        print(f"Carried here: ${validation_result.model_10yr:,.0f}B")
         print(
             f"Difference: ${validation_result.difference:+,.0f}B "
             f"({validation_result.percent_difference:+.1f}%)"
         )
-        print(f"Direction match: {'Yes' if validation_result.direction_match else 'NO'}")
-        print(f"Rating: {validation_result.accuracy_rating}")
         print("\nYear-by-year costs:")
         for year, cost in zip(result.years, result.final_deficit_effect, strict=False):
             print(f"  {year}: ${cost:,.0f}B")
         if scenario.get("notes"):
             print(f"\nNotes: {scenario['notes']}")
 
-        breakdown = policy.get_component_breakdown()
-        if breakdown:
-            print("\nComponent breakdown (calibrated):")
-            for component in breakdown.values():
-                sign = "+" if component["ten_year_cost"] > 0 else ""
-                offset_marker = " (offset)" if component["is_offset"] else ""
-                print(
-                    f"  {component['name']}: "
-                    f"{sign}${component['ten_year_cost']:,.0f}B{offset_marker}"
-                )
+        print(f"\nBy part, FY{policy.start_year}-{policy.start_year + 9}:")
+        for part in policy.get_component_breakdown().values():
+            offset_marker = " (raises revenue)" if part["is_offset"] else ""
+            print(f"  {part['name']}: ${part['ten_year_cost']:+,.0f}B{offset_marker}")
 
     return validation_result
 
 
 def validate_all_tcja(verbose: bool = True) -> list[ValidationResult]:
-    """Run validation against all TCJA extension scenarios."""
+    """Score every 2017-law scenario."""
     results = []
 
     if verbose:
         print("\n" + "=" * 70)
-        print("TCJA EXTENSION MODEL VALIDATION")
+        print("2017 TAX LAW EXTENSION BESIDE THE PUBLISHED ESTIMATES")
         print("=" * 70)
 
     for scenario_id in TCJA_VALIDATION_SCENARIOS:
@@ -119,29 +126,11 @@ def validate_all_tcja(verbose: bool = True) -> list[ValidationResult]:
                 print(f"\nError validating {scenario_id}: {exc}")
 
     if verbose and results:
-        accurate = sum(1 for result in results if result.is_accurate)
-        direction_ok = sum(1 for result in results if result.direction_match)
-        print("\n" + "=" * 70)
-        print("SUMMARY")
-        print("=" * 70)
-        print(f"Scenarios tested: {len(results)}")
-        print(f"Within 20% accuracy: {accurate}/{len(results)}")
-        print(f"Direction match: {direction_ok}/{len(results)}")
         print("\n" + "-" * 70)
-        print("KEY CONTEXT: TCJA Extension Scoring")
-        print("-" * 70)
-        print("TCJA individual provisions sunset after 2025. CBO's baseline")
-        print("assumes they expire, so 'extension' is scored as a COST.")
-        print("")
-        print("Major cost components:")
-        print("  - Rate cuts: ~$1.8T (largest)")
-        print("  - Standard deduction: ~$720B")
-        print("  - Pass-through (199A): ~$700B")
-        print("  - CTC expansion: ~$550B")
-        print("  - AMT relief: ~$450B")
-        print("")
-        print("Major offsets (provisions that RAISE revenue):")
-        print("  - SALT cap: ~$1.1T (keeps high-tax state deductions capped)")
-        print("  - Personal exemption elimination: ~$650B")
+        print(f"Scenarios: {len(results)}")
+        print(
+            "The calculator repeats what CBO and JCT published for each part of the "
+            "law, so a\nclose match here is not evidence that it is accurate."
+        )
 
     return results

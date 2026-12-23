@@ -516,7 +516,9 @@ def collect_calibrated_tiers(report: dict[str, Any] | None = None) -> dict[str, 
     revised_from_fitted = [
         e
         for e in specialized
-        if e.target_revision_id and e.declared_calibrated_to_target
+        if e.target_revision_id
+        and e.declared_calibrated_to_target
+        and not e.calibrated_to_target
     ]
     # A withdrawn target is neither fitted nor a reconstruction; ``build_report``
     # splits it out for the same reason. Kept here only to compute the
@@ -562,6 +564,15 @@ def collect_calibrated_tiers(report: dict[str, Any] | None = None) -> dict[str, 
         "reconstruction_retired_held_in_place": report[
             "uncalibrated_reconstruction_retired_held_in_place"
         ]["summary"],
+        # And the rows that stopped being tests because their module now repeats
+        # a published amount, put back at the error each had when it was one.
+        "reconstruction_carried_put_back": report[
+            "uncalibrated_reconstruction_carried_put_back"
+        ]["summary"],
+        "no_longer_tested_ids": report[
+            "uncalibrated_reconstruction_carried_put_back"
+        ]["policy_ids"],
+        "carried_from_published": sum(1 for e in fitted if e.carried_from_published),
         "retired_target_ids": sorted(e.policy_id for e in retired),
         "revised_target_entries": summary.revised_target_entries,
         "revised_from_fitted_tier": sorted(
@@ -620,6 +631,15 @@ def print_calibrated_tiers(tiers: dict[str, Any]) -> None:
             f"{retired['mean_abs_error']}% at withdrawal  "
             f"({', '.join(tiers['retired_target_ids'])})"
         )
+    no_longer_tested = tiers.get("no_longer_tested_ids") or []
+    if no_longer_tested:
+        put_back = tiers["reconstruction_carried_put_back"]
+        print(
+            f"  ... carried put back: n={put_back['n']:<3} mean "
+            f"{put_back['mean_abs_error']}% | "
+            f"median {put_back['median_abs_error']}% | "
+            f"within 15%: {put_back['within_15pct']}/{put_back['n']}"
+        )
     print(f"  revised targets:     {tiers['revised_target_entries']}")
     print(
         "  Fitted rows reproduce their own targets by construction, so their mean "
@@ -628,6 +648,14 @@ def print_calibrated_tiers(tiers: dict[str, Any]) -> None:
         "puts back only those rows,\n  never a row the runner declared unfitted "
         "in the first place."
     )
+    if no_longer_tested:
+        print(
+            f"  {tiers['carried_from_published']} fitted rows repeat amounts CBO and "
+            "JCT published for the 2017 tax law's\n  provisions. "
+            f"{len(no_longer_tested)} of them were reconstructions until then; "
+            "'... carried put back' is that\n  tier with those rows put back at the "
+            "error each had when it was last a test."
+        )
     if retired["n"]:
         print(
             "  A RETIRED target was withdrawn with nothing to replace it, so its "

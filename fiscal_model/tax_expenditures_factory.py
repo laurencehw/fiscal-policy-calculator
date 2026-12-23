@@ -165,6 +165,40 @@ def create_keep_raised_salt_cap(
     )
 
 
+def create_enacted_salt_cap(
+    start_year: int = 2026,
+    duration_years: int = 10,
+    mode: str = EXPENDITURE_APP_MODE,
+) -> TaxExpenditurePolicy:
+    """
+    The SALT cap P.L. 119-21 enacted, measured against no cap at all.
+
+    Before that law the $10,000 cap ran out after 2025, so JCT's line item for
+    sec. 70120 is what the whole enacted cap raises: $40,000 rising 1 percent a
+    year through 2029, its phasedown, and $10,000 from 2030. The policy goes
+    from ``LAPSED_CAP`` to ``CURRENT_LAW`` on the SOI capped-deduction
+    distribution, with no fitted annual. It scores the ``pl119_21_salt_cap_40k``
+    comparison and is not a proposal on the site, because it is already law.
+    """
+    return TaxExpenditurePolicy(
+        name="P.L. 119-21 SALT Cap",
+        description=(
+            "Cap the state and local tax deduction as P.L. 119-21 does, "
+            "compared with letting the cap end after 2025"
+        ),
+        policy_type=PolicyType.TAX_DEDUCTION,
+        expenditure_type=TaxExpenditureType.SALT,
+        action="expand",
+        behavioral_elasticity=0.0,
+        annual_revenue_change_billions=None,
+        salt_baseline=SaltCapBaseline.LAPSED_CAP,
+        salt_reform_path=SaltCapBaseline.CURRENT_LAW,
+        start_year=start_year,
+        duration_years=duration_years,
+        mode=mode,
+    )
+
+
 def create_eliminate_salt_deduction(
     start_year: int = 2026,
     duration_years: int = 10,

@@ -145,7 +145,7 @@ def _bracket_split_note(policy: Any) -> str:
             "The split follows CBO's published table for the 2017 tax law, laid onto IRS income "
             "classes."
         )
-        if "salt_cap" not in policy.get_component_breakdown():
+        if policy.lifts_salt_cap:
             note += (
                 " The cost of dropping the SALT cap is split the way the Joint Committee on "
                 "Taxation splits a repeal of the cap."

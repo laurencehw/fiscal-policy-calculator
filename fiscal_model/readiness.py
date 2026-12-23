@@ -381,10 +381,18 @@ def _scorecard_checks(scorecard: Any) -> list[ReadinessCheck]:
         #    runner the cheapest way back to green.
         # 3. A documented *out-of-sample* miss is the honest tier doing its job.
         #    Exempt — see ``_is_documented_benchmark_warning``.
+        # 4. A row whose module *repeats a published amount* counts as fitted,
+        #    but no parameter of the calculator can drift there: the gap is
+        #    between two published documents. Listed, and exempt.
+        documented_carried = [
+            entry for entry in documented_poor
+            if getattr(entry, "carried_from_published", False)
+        ]
         documented_calibrated = [
             entry for entry in documented_poor
             if getattr(entry, "category", None) != GENERIC_CATEGORY
             and getattr(entry, "calibrated_to_target", True)
+            and not getattr(entry, "carried_from_published", False)
         ]
         documented_reconstruction = [
             entry for entry in documented_poor
@@ -414,6 +422,10 @@ def _scorecard_checks(scorecard: Any) -> list[ReadinessCheck]:
                 "documented_reconstruction_policy_ids": [
                     getattr(entry, "policy_id", "unknown")
                     for entry in documented_reconstruction
+                ],
+                "documented_carried_policy_ids": [
+                    getattr(entry, "policy_id", "unknown")
+                    for entry in documented_carried
                 ],
                 "documented_generic_policy_ids": [
                     getattr(entry, "policy_id", "unknown")
@@ -606,6 +618,9 @@ def _is_documented_benchmark_warning(issue: ReadinessIssue) -> bool:
     to delete the miss or tune it away, which the pre-registration manifest
     exists to forbid.
 
+    A row whose module repeats a published amount (``carried_from_published``)
+    is exempt too: its gap is between two documents.
+
     A documented Poor entry on a benchmark the module *is* fitted to is **not**
     exempted: those parameters exist to reproduce that target, so drifting to
     Poor is a genuine regression. ``Error`` and undocumented ``Poor`` in either
@@ -621,6 +636,7 @@ def _is_documented_benchmark_warning(issue: ReadinessIssue) -> bool:
         return bool(
             details.get("documented_generic_policy_ids")
             or details.get("documented_reconstruction_policy_ids")
+            or details.get("documented_carried_policy_ids")
         )
     if issue.name == "holdout_protocol":
         # A locked holdout entry can stop being a fitted benchmark: Wave 2's L1

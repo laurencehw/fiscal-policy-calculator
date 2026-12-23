@@ -78,7 +78,7 @@ def _already(reason: str, source: str = JCX_35_25, url: str = JCX_35_25_URL) -> 
 
 
 CURRENT_LAW_VIEW: dict[str, CurrentLawAnswer] = {
-    "🏛️ TCJA Full Extension (CBO: $4.6T)": _already(
+    "🏛️ TCJA Full Extension (CBO: $3.42T)": _already(
         "P.L. 119-21 made the individual TCJA provisions permanent (JCX-35-25 "
         "chapter 1, items 1-7), so they are in the baseline already. Current "
         "law is more generous than this preset on two pieces: the child tax "

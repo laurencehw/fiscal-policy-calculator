@@ -786,6 +786,10 @@ class ScorecardEntryModel(BaseModel):
     # is what lets a client reconstruct the "held in place" reading without
     # also folding in the sectoral rows that were never fitted.
     declared_calibrated_to_target: bool = True
+    # True when the module repeats an amount an agency published instead of
+    # calculating one. calibrated_to_target is then True whatever has happened
+    # to the target: a close match says nothing about the calculator.
+    carried_from_published: bool = False
     # Set when this benchmark's target has been *moved* to a published figure
     # through fiscal_model/validation/target_revisions.py. The three fields say
     # which ledger row is in force, what the target used to be, and why it was

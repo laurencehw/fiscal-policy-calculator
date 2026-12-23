@@ -159,26 +159,43 @@ CAPITAL_GAINS_VALIDATION_SCENARIOS = {
 }
 
 
+#: The module repeats what CBO and JCT published, so these rows are comparisons
+#: and not tests. Each is scored on the ten fiscal years its figure covers, from
+#: ``window_first_year``. Targets: ``target_revisions.tcja_*``.
 TCJA_VALIDATION_SCENARIOS = {
     "tcja_full_extension": {
-        "description": "Full TCJA extension (all provisions)",
+        "description": "Full TCJA extension (individual and estate provisions)",
         "score_id": "tcja_extension_full",
+        "window_first_year": 2025,
         "extend_all": True,
         "keep_salt_cap": True,
-        "expected_10yr": 4600.0,
-        "notes": "CBO baseline assumes TCJA expires. Extension is cost relative to that baseline.",
+        "expected_10yr": 3423.0,
+        "notes": (
+            "CBO's rows for the individual provisions ($3,256B) and the estate and gift "
+            "exemption ($167B). The $4.6 trillion usually quoted for the law also counts $605B "
+            "of interest and $550B of business provisions."
+        ),
     },
     "tcja_no_salt_cap": {
         "description": "TCJA extension without SALT cap",
         "score_id": None,
+        "window_first_year": 2026,
         "extend_all": True,
         "keep_salt_cap": False,
-        "expected_10yr": 5700.0,
-        "notes": "Repealing SALT cap adds ~$1.1T to cost. Popular bipartisan proposal.",
+        "expected_10yr": 5100.0,
+        "official_source": "Committee for a Responsible Federal Budget",
+        "benchmark_date": "2024-08",
+        "benchmark_url": (
+            "https://www.crfb.org/blogs/salt-cap-expiration-could-be-costly-mistake"
+        ),
+        "notes": (
+            "CRFB prints $5.1 trillion beside $3.9 trillion for the same extension with the cap."
+        ),
     },
     "tcja_rates_only": {
         "description": "Extend rate cuts only (no other provisions)",
         "score_id": None,
+        "window_first_year": 2025,
         "extend_all": False,
         "extend_rates": True,
         "extend_standard_deduction": False,
@@ -188,31 +205,11 @@ TCJA_VALIDATION_SCENARIOS = {
         "extend_estate": False,
         "extend_amt": False,
         "keep_salt_cap": False,
-        # H9 target revision (tcja_rates_only.v1 -> .v2). The scenario's own
-        # note called $3,185B illustrative and Phase E labelled it
-        # `model_estimate`; a single published row for exactly this provision
-        # has existed since May 2024. CRS R48286 Table 1, "Reduced Individual
-        # Tax Rates", $2,158.7B over FY2025-2034 ($821.8B over FY2025-2029),
-        # transcribing CBO 60114's JCT row "10%, 12%, 22%, 24%, 32%, 35%, and
-        # 37% income tax rate brackets" -- the same table, column and window
-        # this repository already reads `extend_tcja_amt` out of. No summing.
+        # CRS R48286 Table 1, "Reduced Individual Tax Rates": $2,158.7B over
+        # FY2025-2034 and $821.8B over FY2025-2029, from the JCT estimates
+        # behind CBO publication 60114.
         "expected_10yr": 2158.7,
-        "notes": (
-            "Rate cuts only, against CRS R48286 Table 1's published row. "
-            "The module's single factor is fitted to CBO's $4.6T aggregate, "
-            "not to this row."
-        ),
-        "limitations": [
-            "Target revised (target_revisions.tcja_rates_only.v2) from the "
-            "repository's own $3,185B decomposition to CRS R48286 Table 1's "
-            "$2,158.7B. The row went 2.2% -> 44.3% and nothing in the module "
-            "moved: the old error measured a decomposition of a fitted "
-            "aggregate reproducing itself.",
-            "JCT's JCX-35-25 p. 1 row 1, 'Extension and limited enhancement "
-            "of reduced rates', gives -$2,193.4B over the same window (1.6% "
-            "from the adopted figure) but prices P.L. 119-21's enhancement "
-            "rather than TCJA's rate structure, so it is not this target.",
-        ],
+        "notes": "The rate cuts alone, from CRS R48286 Table 1.",
     },
 }
 
