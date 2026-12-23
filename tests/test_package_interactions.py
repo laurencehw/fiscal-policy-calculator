@@ -158,13 +158,21 @@ def test_rate_and_salt_repeal_are_classed_interacting_and_measurable(catalog):
     assert finding.kind == "interacting" and finding.measurable
 
 
-@pytest.mark.parametrize(
-    "pair",
-    [
-        ["top-rate-39-6", "eitc-childless-expansion"],  # rate x credits
-    ],
-)
-def test_structurally_additive_pairs_are_labelled_as_a_property_of_the_code(catalog, pair):
+def _with_the_child_credit_on_the_household_file(monkeypatch) -> list[str]:
+    """A rate change beside a credit, which the calculator adds one after the other.
+
+    No Build pair is of this kind today: both 2021 credits are worked out family
+    by family now. Packages saved before then still carry it, and a new option
+    could bring it back.
+    """
+    monkeypatch.setattr(
+        pi, "MICROSIM_MEASURABLE_IDS", MICROSIM_MEASURABLE_IDS | {"ctc-expansion-2021"}
+    )
+    return ["top-rate-39-6", "ctc-expansion-2021"]
+
+
+def test_structurally_additive_pairs_are_labelled_as_a_property_of_the_code(catalog, monkeypatch):
+    pair = _with_the_child_credit_on_the_household_file(monkeypatch)
     report = classify_package(pair, catalog)
     assert report.status == "structurally_additive"
     # Never "measured zero": a post-hoc adder cannot see the other reform, so a
@@ -183,9 +191,16 @@ def test_rate_and_amt_exemption_are_structurally_additive_by_channel_rule():
     assert kind == pi.KIND_INTERACTING
 
 
-def test_salt_repeal_and_a_childless_eitc_do_not_overlap(catalog):
-    report = classify_package(["salt-cap-repeal", "eitc-childless-expansion"], catalog)
+@pytest.mark.parametrize(
+    "other",
+    ["top-rate-39-6", "salt-cap-repeal", "charitable-deduction-cap", "ctc-expansion-2021"],
+)
+def test_the_childless_credit_does_not_overlap_these(catalog, other):
+    """The measurement behind it is in ``test_package_interactions_measured.py``."""
+    report = classify_package([other, "eitc-childless-expansion"], catalog)
     assert report.status == "no_overlap"
+    (finding,) = report.findings
+    assert not finding.measurable
 
 
 # ---------------------------------------------------------------------------
@@ -281,11 +296,11 @@ def test_the_blanket_sentence_is_gone_from_every_surface():
     assert "interaction effects are not modeled" not in source
 
 
-def test_every_status_has_a_label_and_short_label(catalog):
+def test_every_status_has_a_label_and_short_label(catalog, monkeypatch):
     cases = {
         "single": [],
         "no_overlap": ["salt-cap-repeal", "eitc-childless-expansion"],
-        "structurally_additive": ["top-rate-39-6", "eitc-childless-expansion"],
+        "structurally_additive": _with_the_child_credit_on_the_household_file(monkeypatch),
         "interacting_unmeasured": ["top-rate-39-6", "salt-cap-repeal"],
         "additive_only_unmodelled": ["ss-donut-250k", "corporate-28pct"],
     }

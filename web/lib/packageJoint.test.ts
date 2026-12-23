@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildCatalog, packageJoint, preset } from "./data";
 import { total } from "./package";
-import { calculatorTotal, interactionNotes, tierSentence } from "./packageJoint";
+import { calculatorTotal, interactionNotes, tierSentence, type PackageJoint } from "./packageJoint";
 
 const rows = buildCatalog();
 const joint = packageJoint();
@@ -39,15 +39,28 @@ test("supported set: the measured overlap is applied and nothing is left out", (
   assert.doesNotMatch(notes.join(" "), /not modeled/);
 });
 
-test("all three microsim rows: the triple adds the childless EITC with no further overlap", () => {
+test("the childless credit adds to a rate and a SALT change with no further overlap", () => {
   const s = ["top-rate-39-6", "salt-cap-repeal", "eitc-childless-expansion"];
   const t = calculatorTotal(rows, s, calculator, joint, tiers);
   assert.ok(t);
   assert.equal(t.overlaps.length, 1);
-  assert.equal(Math.round(total(rows, s) * 10) / 10, 1085.7);
-  assert.equal(Math.round(t.value * 10) / 10, 568.6);
-  const text = interactionNotes(rows, s, joint).join(" ");
-  // Rate x credit is additive by construction, never "no interaction".
+  assert.equal(Math.round(total(rows, s) * 10) / 10, 1066.3);
+  assert.equal(Math.round(t.value * 10) / 10, 536.5);
+  // The law keeps the credit apart from the other two, so only their own overlap is named.
+  const notes = interactionNotes(rows, s, joint);
+  assert.equal(notes.length, 1);
+  assert.doesNotMatch(notes[0], /EITC/);
+});
+
+test("a pair the calculator adds by construction is never called no interaction", () => {
+  // Packages saved before December 23, 2026 carry this kind for a rate beside a credit.
+  const saved: PackageJoint = {
+    ...joint,
+    pairs: joint.pairs.map((p) =>
+      p.a === "eitc-childless-expansion" && p.b === "top-rate-39-6" ? { ...p, kind: "structurally_additive" } : p,
+    ),
+  };
+  const text = interactionNotes(rows, ["top-rate-39-6", "eitc-childless-expansion"], saved).join(" ");
   assert.match(text, /add by construction in this model/);
   assert.match(text, /not a measurement of zero/);
   assert.doesNotMatch(text, /no interaction/i);

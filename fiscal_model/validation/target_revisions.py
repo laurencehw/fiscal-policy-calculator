@@ -213,7 +213,7 @@ TYPED_IN_ENTERED_COMMIT = "76d5acd24ae9c48b96c5b7086e5c8eb7a59dbda9"
 TYPED_IN_ENTERED_DATE = "2026-12-23"
 
 #: Commit in which the two rows were first actually scored.
-TYPED_IN_FIRST_SCORED_COMMIT = "pending (stamped in the following commit)"
+TYPED_IN_FIRST_SCORED_COMMIT = "049273c160b7059b1f20b286ae7f20fc2fc6a860"
 
 #: Commit of owner decision (4) — ``planning/HIGH_STAKES_ACCURACY.md`` §4 —
 #: which withdraws the two pharma targets H9 searched and recommended

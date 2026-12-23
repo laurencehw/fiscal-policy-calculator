@@ -46,7 +46,7 @@ def test_pair_kinds_match_the_classifier(shipped):
     }
     assert {(p["a"], p["b"]): p["kind"] for p in shipped["pairs"]} == expected
     kinds = {(p["a"], p["b"]): p["kind"] for p in shipped["pairs"]}
-    assert kinds[("eitc-childless-expansion", "top-rate-39-6")] == pi.KIND_STRUCTURALLY_ADDITIVE
+    assert kinds[("eitc-childless-expansion", "top-rate-39-6")] == pi.KIND_NO_OVERLAP
     assert kinds[("salt-cap-repeal", "top-rate-39-6")] == pi.KIND_INTERACTING
 
 

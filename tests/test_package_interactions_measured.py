@@ -16,6 +16,11 @@ from __future__ import annotations
 import pytest
 
 from fiscal_model import package_interactions as pi
+from fiscal_model.credits import (
+    create_restore_2021_child_credit,
+    create_restore_2021_childless_credit,
+)
+from fiscal_model.credits_current_law import schedules
 from fiscal_model.package_interactions import (
     ReformClashError,
     measure_reforms,
@@ -160,10 +165,32 @@ def test_measure_package_measures_only_interacting_measurable_pairs():
     assert set(found) == {("salt-cap-repeal", "top-rate-39-6")}
 
 
-def test_salt_repeal_and_a_childless_eitc_measure_as_zero():
-    # The classifier says "no overlap" for this pair; here is the evidence.
-    m = measured_interaction_share("eitc-childless-expansion", "salt-cap-repeal")
-    assert m is not None and abs(m.interaction) < 1e-9
+def _credit_law(policy) -> dict[str, float]:
+    """The credit's 2026 settings, as its score uses them."""
+    today, proposed = schedules(policy, 2026)
+    return {name: value for name, value in proposed.items() if value != today.get(name)}
+
+
+@pytest.mark.parametrize("other", ["top-rate-39-6", "salt-cap-repeal", "charitable-deduction-cap"])
+def test_the_childless_credit_measures_no_overlap(other):
+    """Build says these pairs do not overlap. Here is the evidence."""
+    credit = _credit_law(create_restore_2021_childless_credit())
+    m = measure_reforms("credit", credit, "other", dict(pi.microsim_reform(other)))
+    assert m is not None
+    assert m.standalone_a < 0 and m.standalone_b != 0
+    assert abs(m.interaction) < 1e-9
+
+
+def test_the_two_2021_credits_measure_no_overlap():
+    m = measure_reforms(
+        "childless",
+        _credit_law(create_restore_2021_childless_credit()),
+        "children",
+        _credit_law(create_restore_2021_child_credit()),
+    )
+    assert m is not None
+    assert m.standalone_a < 0 and m.standalone_b < 0
+    assert abs(m.interaction) < 1e-9
 
 
 def test_a_measured_report_upgrades_the_status_and_states_the_share():
