@@ -122,6 +122,30 @@
         "scoring_rules"
       ]
     },
+    "biden_high_income_tax": {
+      "tier": "out_of_sample",
+      "approved_at": "2026-12-22",
+      "causes": [
+        {
+          "code": "timing_or_phase_in",
+          "label": "Timing or phase-in",
+          "gap_kind": "scoring_rules",
+          "summary": "Treasury's proposal reached back to the start of tax year 2024, so Treasury books $106.6B in FY2025-2026. I count nothing from 2024 and book $50.2B in those two years.",
+          "share_note": null
+        },
+        {
+          "code": "behavioral_response",
+          "label": "Different behavioral response",
+          "gap_kind": "economics",
+          "summary": "In FY2027-2034 I raise $137.1B before any taxpayer response, close to Treasury's $139.3B, and $100.4B after it. The gap in those years is the size of the response I take off.",
+          "share_note": null
+        }
+      ],
+      "gap_kinds": [
+        "scoring_rules",
+        "economics"
+      ]
+    },
     "cbo2019_opt18_hi_payroll_1pp": {
       "tier": "out_of_sample",
       "approved_at": "2026-12-07",
@@ -211,6 +235,22 @@
           "label": "Older or newer baseline data",
           "gap_kind": "data",
           "summary": "CBO priced this option on its September 2020 baseline, which this calculator does not carry, so the row is scored on the February 2024 baseline over the same FY2021-2030 window.",
+          "share_note": null
+        }
+      ],
+      "gap_kinds": [
+        "data"
+      ]
+    },
+    "cbo2021_opt1_top4_brackets_1pp": {
+      "tier": "out_of_sample",
+      "approved_at": "2026-12-22",
+      "causes": [
+        {
+          "code": "baseline_vintage",
+          "label": "Older or newer baseline data",
+          "gap_kind": "data",
+          "summary": "CBO priced this option on its pandemic-depressed September 2020 baseline, which this calculator does not carry. The row uses CBO's June 2024 income projection, the nearest edition on hand.",
           "share_note": null
         }
       ],
