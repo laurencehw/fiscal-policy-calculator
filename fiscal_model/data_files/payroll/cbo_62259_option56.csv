@@ -1,0 +1,21 @@
+# Revenue from charging the net investment income tax on active owners' profits.
+# Source: CBO, "Options for Reducing the Deficit: 2027 to 2036", 10 December 2026,
+#   publication 62259, Option 56, "Expand the Base of the Net Investment Income
+#   Tax to Include the Income of Active Participants in S Corporations and
+#   Limited Partnerships", https://www.cbo.gov/budget-options/63003
+#   (read 2026-12-23)
+# Row: "Decrease (-) in the deficit", with the sign turned round, so revenue is
+#   positive. Billions of dollars, fiscal years. JCT made the estimate, and the
+#   tax starts in January 2027.
+# The page prints the ten-year total, 342.2.
+fiscal_year,billions
+2027,17.9
+2028,33.7
+2029,33.5
+2030,33.6
+2031,33.5
+2032,34.6
+2033,36.0
+2034,37.8
+2035,39.7
+2036,41.9

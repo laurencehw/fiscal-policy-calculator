@@ -61,8 +61,8 @@ Leakage guard
 :data:`LEAKAGE_TOLERANCE` — if a derived annual matches ``official / 10`` to
 within 0.5%, the base constant is the target restated and the case is
 downgraded to ``not_cross_validatable`` automatically. That single mechanical
-rule catches ``expand_niit`` (payroll), ``repeal_corporate_amt`` (AMT) and
-``eliminate_step_up`` (tax expenditures) without any hand-maintained list.
+rule catches ``repeal_corporate_amt`` (AMT) and ``eliminate_step_up`` (tax
+expenditures) without any hand-maintained list.
 
 It does **not** catch the three credit benchmarks, and that is worth stating
 because their fitted annuals *are* the target over ten. The guard tests the
@@ -494,8 +494,8 @@ def run_payroll_loo() -> LOOReport:
     taxable maximum, so there is no annual to delete and re-derive and the
     held-out score is the scored one. They used to be refitted from one
     another through a three-point wage table whose points had been anchored to
-    these same three targets. NIIT expansion still carries a fitted annual and
-    has no second benchmark, so it stays excluded.
+    these same three targets. The NIIT row repeats the CBO estimate it is
+    compared with, so it stays excluded.
     """
     report = LOOReport(
         module="Payroll",
@@ -519,11 +519,10 @@ def run_payroll_loo() -> LOOReport:
                     derivation=DERIVATION_NONE,
                     calibration_set=(),
                     notes=(
-                        "NIIT expansion is a separate mechanism (3.8% on pass-through "
-                        "income), not the OASDI wage distribution; it is the module's "
-                        "only NIIT benchmark, so there is nothing to hold out against."
+                        "The calculator has no data on active owners' profits, so this "
+                        "score is CBO's own estimate for each year."
                     ),
-                    exclusion_reason="mechanism has no second benchmark to calibrate on",
+                    exclusion_reason="the score repeats the published estimate",
                 )
             )
             continue
