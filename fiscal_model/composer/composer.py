@@ -31,6 +31,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
+from functools import cache
 from typing import Any
 
 from fiscal_model.app_data import PRESET_POLICIES
@@ -49,6 +50,7 @@ from fiscal_model.policies import (
 from fiscal_model.policies_factory import create_spending_increase
 from fiscal_model.policy_status import get_policy_status
 from fiscal_model.preset_handler import create_policy_from_preset
+from fiscal_model.preset_ids import conflicting_selections, subsumed_selections
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.ui.helpers import escape_markdown_dollars
 from fiscal_model.ui.preset_validation import PRESET_TO_SCORECARD_ID, get_validation_badge
@@ -81,6 +83,8 @@ COVERAGE_TOLERANCE = 0.15
 # ... and may overshoot the remaining need by this much before the
 # selector calls the component too big ("do not wildly oversize").
 OVERSHOOT_ALLOWANCE = 0.30
+# Rounding room when a sum of scores is compared with a revenue floor.
+FLOOR_SLACK_BILLIONS = 1e-6
 
 _CUSTOM_PRESET = "Custom Policy"
 
@@ -329,6 +333,52 @@ _PHILOSOPHY_STRATEGIES: dict[str, tuple[str, ...]] = {
 }
 
 
+@cache
+def _double_counts(first: str, second: str) -> bool:
+    """True when two presets are versions of one reform, or one holds the other."""
+    pair = (first, second)
+    return bool(conflicting_selections(pair) or subsumed_selections(pair))
+
+
+def _available(
+    ordered: Sequence[RevenueCandidate],
+    chosen: Sequence[RevenueCandidate],
+) -> list[RevenueCandidate]:
+    """The raisers still open to a mix, in the order given.
+
+    Leaves out what the mix already holds and anything that would count the
+    same revenue twice, by the overlap rules Build's checklist uses.
+    """
+    names = [c.preset_name for c in chosen]
+    return [
+        candidate
+        for candidate in ordered
+        if candidate.preset_name not in names
+        and not any(_double_counts(candidate.preset_name, name) for name in names)
+    ]
+
+
+def _reach(
+    ordered: Sequence[RevenueCandidate],
+    chosen: Sequence[RevenueCandidate],
+    slots: int,
+) -> float:
+    """What ``slots`` more raisers can add to a mix, largest first."""
+    picked = list(chosen)
+    total = 0.0
+    for _ in range(slots):
+        largest = max(
+            _available(ordered, picked),
+            key=lambda c: (c.magnitude, c.preset_name),
+            default=None,
+        )
+        if largest is None:
+            break
+        picked.append(largest)
+        total += largest.magnitude
+    return total
+
+
 def _select_revenue(
     ordered: list[RevenueCandidate],
     target_billions: float,
@@ -347,36 +397,51 @@ def _select_revenue(
 
     ``hard_floor`` stops the walk landing inside the undershoot band: a
     "reduce" stance and a user's ``min_revenue_10yr_billions`` are floors
-    to clear, not targets to approach.
+    to clear, not targets to approach. The walk then also passes over a
+    raiser so small that the slots left could not clear the floor after it.
+    A floor above what :data:`MAX_REVENUE_COMPONENTS` raisers can bring in
+    is answered with the most they can, and the mix's caveats say it falls
+    short.
     """
     if target_billions <= 0 or not ordered:
         return []
 
-    lower = target_billions if hard_floor else target_billions * (1 - COVERAGE_TOLERANCE)
+    lower = target_billions * (1 - COVERAGE_TOLERANCE)
+    if hard_floor:
+        lower = min(target_billions, _reach(ordered, (), MAX_REVENUE_COMPONENTS))
+        lower -= FLOOR_SLACK_BILLIONS
     # With a floor to clear, hold one slot back so the closing pick below
     # can always run instead of being crowded out by the greedy walk.
     greedy_slots = MAX_REVENUE_COMPONENTS - 1 if hard_floor else MAX_REVENUE_COMPONENTS
 
     chosen: list[RevenueCandidate] = []
-    chosen_names: set[str] = set()
     total = 0.0
     for candidate in ordered:
         if len(chosen) >= greedy_slots or total >= lower:
             break
+        if not _available([candidate], chosen):
+            continue
         remaining = target_billions - total
-        if candidate.magnitude <= remaining * (1 + OVERSHOOT_ALLOWANCE):
-            chosen.append(candidate)
-            chosen_names.add(candidate.preset_name)
-            total += candidate.magnitude
+        if candidate.magnitude > remaining * (1 + OVERSHOOT_ALLOWANCE):
+            continue
+        extended = [*chosen, candidate]
+        slots_left = MAX_REVENUE_COMPONENTS - len(extended)
+        raised = total + candidate.magnitude
+        if hard_floor and raised + _reach(ordered, extended, slots_left) < lower:
+            continue
+        chosen = extended
+        total = raised
 
-    if total < lower and len(chosen) < MAX_REVENUE_COMPONENTS:
+    while total < lower and len(chosen) < MAX_REVENUE_COMPONENTS:
         closer = _closing_pick(
-            [c for c in ordered if c.preset_name not in chosen_names],
+            _available(ordered, chosen),
             gap=lower - total,
             ceiling=target_billions * (1 + OVERSHOOT_ALLOWANCE) - total,
         )
-        if closer is not None:
-            chosen.append(closer)
+        if closer is None:
+            break
+        chosen.append(closer)
+        total += closer.magnitude
 
     return chosen
 

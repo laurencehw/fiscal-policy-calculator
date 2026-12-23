@@ -14,6 +14,7 @@ Record: [`planning/lanes/REVIEW_social_security_cap.md`](../planning/lanes/REVIE
 - **Build:** the published prices are now −$1,893.3B and −$727.6B, so four of the five starting packages save less.
 - **Bill tracker:** a bill read as changing the maximum is held for a person to check, because the reader cannot tell that from a tax on earnings above a threshold.
 - **Ask:** its Social Security note is rewritten on the 2026 Trustees Report. It had the 2025 dates and shortfall.
+- **Package builder library:** `compose_and_score`, which no page calls, could fall short of a revenue floor and could hold two designs of one reform, such as two versions of the Social Security cap. It now does neither.
 
 ## 2026-12-23 — Tariff pages name the law they start from (PR #400)
 
