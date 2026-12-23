@@ -70,13 +70,19 @@ that specific year; CBO's averages across phase-in.
 
 ## How this maps to the app
 
-- The app's `DistributionalEngine` uses **CBO-style decile/quintile**
-  output by default, with TPC-style AGI-bracket as a secondary option.
-- Corporate incidence in the app: configurable; default matches CBO's
-  25/75 split.
-- Validation: the app's distributional benchmarks are calibrated
-  against both JCT and CBO tables (see `get_validation_scorecard` with
-  filter "distribution").
+- The app's "Who pays" tables rank tax returns by adjusted gross income and
+  show fifths, tenths or income ranges. Most are computed from a household
+  file.
+- A corporate rate change uses the shares the Joint Committee on Taxation
+  published in August 2021 for a 28 percent rate, for 2031, when part of the
+  tax falls on workers. Returns above \$1 million bear 23.1% of it. For 2022
+  the Joint Committee puts all of it on owners of capital, and those returns
+  bear 31.6%.
+- The household calculation is compared with four published tables. The average
+  gap is 0.9 share points for the 2017 law's rates, 1.7 for its child credit,
+  3.3 for the 2021 payments and credits, and 6.9 for ending the SALT cap. For
+  the SALT cap it gives returns of \$1 million and over 29% of the tax cut, and
+  the Joint Committee gives them 52%.
 
 > When a user asks "why doesn't this match JCT's table?", check
 > (1) income measure, (2) decile vs AGI class, (3) corporate
