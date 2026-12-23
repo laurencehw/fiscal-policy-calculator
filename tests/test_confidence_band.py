@@ -49,7 +49,7 @@ def test_category_prefers_the_preset_area_over_the_policy_type():
     policy = SimpleNamespace(policy_type=SimpleNamespace(value="income_tax"))
     assert (
         category_for_result(
-            policy_name="🏛️ TCJA Full Extension (CBO: $4.6T)", policy=policy
+            policy_name="🏛️ TCJA Full Extension (CBO: $3.42T)", policy=policy
         )
         == "TCJA"
     )

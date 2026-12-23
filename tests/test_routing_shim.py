@@ -28,6 +28,7 @@ from streamlit.testing.v1 import AppTest
 import app
 from components.results import SCORED_RESULT_KEY
 from fiscal_model.app_data import PRESET_POLICIES
+from fiscal_model.preset_ids import preset_id_for_token
 from fiscal_model.ui.share_links import build_share_url
 
 EXPLORE = "app_pages/explore.py"
@@ -37,7 +38,10 @@ SCORE_BUTTON = "score_policy_button"
 # The app logs a running commentary of every baseline load; quiet for tests.
 logging.getLogger("fiscal_model").setLevel(logging.WARNING)
 
-TCJA_LABEL = "🏛️ TCJA Full Extension (CBO: $4.6T)"
+TCJA_LABEL = "🏛️ TCJA Full Extension (CBO: $3.42T)"
+#: The label plan §9.7 quotes. The preset has been renamed since, and links that
+#: carry the old label have to keep working.
+LEGACY_TCJA_LABEL = "🏛️ TCJA Full Extension (CBO: $4.6T)"
 TCJA_ID = "tcja-full-extension"
 
 
@@ -95,7 +99,12 @@ def routed(monkeypatch):
 
 def test_legacy_preset_link_is_routed_to_explore_with_the_stable_id(routed):
     pages_manager, st_module = routed(
-        {"analysis": "preset", "preset": TCJA_LABEL, "dynamic": "0", "run": "1"}
+        {
+            "analysis": "preset",
+            "preset": LEGACY_TCJA_LABEL,
+            "dynamic": "0",
+            "run": "1",
+        }
     )
 
     assert pages_manager.intents == [("", "explore")]
@@ -160,7 +169,7 @@ def test_a_page_addressed_by_hash_is_never_second_guessed(routed):
 
 def test_shim_is_inert_without_a_script_run_context(monkeypatch):
     monkeypatch.setattr(app, "_script_run_ctx", lambda: None)
-    st_module = _FakeStreamlit({"analysis": "preset", "preset": TCJA_LABEL})
+    st_module = _FakeStreamlit({"analysis": "preset", "preset": LEGACY_TCJA_LABEL})
 
     assert app._apply_legacy_url_shim(st_module) is None
     # The query params are still rewritten; only the page switch needs a ctx.
@@ -270,7 +279,12 @@ def explore_from_legacy_link() -> AppTest:
     from fiscal_model.ui.share_links import rewrite_legacy_query
 
     url_path, params = rewrite_legacy_query(
-        {"analysis": "preset", "preset": TCJA_LABEL, "dynamic": "0", "run": "1"}
+        {
+            "analysis": "preset",
+            "preset": LEGACY_TCJA_LABEL,
+            "dynamic": "0",
+            "run": "1",
+        }
     )
     assert url_path == "explore"
     return _app(params, EXPLORE)
@@ -409,6 +423,8 @@ def test_exports_and_the_share_url_agree_on_the_baseline_vintage(
     assert token in url
 
 
-def test_the_acceptance_criterion_label_is_still_the_live_one():
-    """§9.7 quotes this label verbatim; guard it against a silent rename."""
+def test_the_acceptance_criterion_label_still_opens_the_preset():
+    """§9.7 quotes the old label, so a rename must leave it an alias."""
     assert TCJA_LABEL in PRESET_POLICIES
+    assert LEGACY_TCJA_LABEL not in PRESET_POLICIES
+    assert preset_id_for_token(LEGACY_TCJA_LABEL) == TCJA_ID

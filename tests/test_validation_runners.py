@@ -400,17 +400,19 @@ def test_non_published_benchmarks_are_labelled_model_estimate(scorecard):
 
 
 def test_tcja_full_extension_is_a_line_item(scorecard):
-    """The single most load-bearing calibrated benchmark cites CBO's May 2024
-    "Budgetary Outcomes Under Alternative Assumptions About Spending and
-    Revenues" (publication 60271), so it is a line item — not one of the
-    round-hundred summaries.
+    """The most visible calibrated benchmark cites the table it was read from:
+    CBO's May 2024 "Budgetary Outcomes Under Alternative Assumptions About
+    Spending and Revenues" (publication 60114), Table 2.
 
     Pinned deliberately: it used to point at publication 59710, which is the
-    February 2024 *Budget and Economic Outlook* (the baseline the CBO options
-    battery is scored against), not the source of the $4.6T figure."""
+    February 2024 *Budget and Economic Outlook*, and then at the summary page
+    (60271), whose $4.6 trillion also counts interest and business provisions."""
     entry = next(e for e in scorecard.entries if e.policy_id == "tcja_full_extension")
     assert entry.provenance == LINE_ITEM
-    assert entry.benchmark_url == "https://www.cbo.gov/publication/60271"
+    assert entry.official_10yr_billions == pytest.approx(3_423.0)
+    assert entry.benchmark_url == (
+        "https://www.cbo.gov/system/files/2024-05/60114-Budgetary-Outcomes.pdf"
+    )
 
 
 def test_social_security_fairness_cites_the_right_bill():

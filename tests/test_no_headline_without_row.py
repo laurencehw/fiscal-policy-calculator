@@ -124,7 +124,7 @@ def test_every_badge_names_its_tier():
 
 
 def test_the_tier_composition_is_what_the_lane_registered():
-    """12 fitted / 35 unfitted reconstructions / 1 out-of-sample. If this moves,
+    """13 fitted / 34 unfitted reconstructions / 1 out-of-sample. If this moves,
     a benchmark changed tier and the docs quoting it are stale.
 
     H6 registered 20 / 21 / 3; H9's provenance pass then moved five fitted
@@ -154,12 +154,16 @@ def test_the_tier_composition_is_what_the_lane_registered():
     Lane REVIEW-SS-cap took the constants off ``ss-cap-90pct`` and
     ``ss-cap-eliminate``. Both are priced from SSA's wage distribution now, so
     both moved from fitted to reconstruction: 14 / 33 became 12 / 35.
+
+    Lane REVIEW-TCJA-scope put the amounts CBO and JCT published into the 2017
+    law's extension, so ``tcja-rates-only`` repeats its target and came back to
+    fitted: 12 / 35 became 13 / 34.
     """
     counts: dict[str, int] = {}
     for preset_id in PRESET_ID_TO_SCORECARD_ID:
         tier = get_validation_badge(preset_id)["tier"]
         counts[tier] = counts.get(tier, 0) + 1
-    assert counts == {"fitted": 12, "reconstruction": 35, "out_of_sample": 1}
+    assert counts == {"fitted": 13, "reconstruction": 34, "out_of_sample": 1}
 
 
 def test_the_three_tiers_are_never_collapsed_into_one_claim():
@@ -172,7 +176,10 @@ def test_the_three_tiers_are_never_collapsed_into_one_claim():
         if badge_tier(preset_id) == "fitted":
             # A fitted row's rating is arithmetic; it may not be sold as a test.
             assert "excellent" not in caption, preset_id
-            assert "independent" in caption, preset_id
+            assert (
+                "not an independent test" in caption
+                or "is not a test of the calculator" in caption
+            ), preset_id
 
 
 # ---------------------------------------------------------------------------

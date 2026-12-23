@@ -98,13 +98,23 @@ def test_tier_1_is_untouched_by_this_pass(scorecard):
     assert all(not target_was_revised(e.policy_id) for e in generic)
 
 
+#: Revised rows whose module now repeats the published amounts themselves
+#: (``planning/lanes/REVIEW_tcja_extension_scope.md``). They report with the
+#: fitted rows, because a gap against a figure you copied tests nothing.
+_CARRIED_REVISIONS = frozenset(
+    {"tcja_full_extension", "tcja_no_salt_cap", "tcja_rates_only"}
+)
+
+
 @pytest.mark.parametrize("policy_id", sorted(REVISED_POLICY_IDS))
 def test_a_revised_row_leaves_the_fitted_tier(policy_id, scorecard):
     """The module constant reproduces the *superseded* figure, so the entry is
     no longer fitted to the target it is scored against. Reporting it in the
-    fitted tier would claim a calibration that does not exist."""
+    fitted tier would claim a calibration that does not exist. The exception is
+    a module rebuilt on the published amounts, which says so on the entry."""
     entry = next(e for e in scorecard.entries if e.policy_id == policy_id)
-    assert entry.calibrated_to_target is False
+    assert entry.carried_from_published is (policy_id in _CARRIED_REVISIONS)
+    assert entry.calibrated_to_target is entry.carried_from_published
     assert entry.target_revision_id == live_target_for(policy_id).revision_id
     assert entry.superseded_10yr_billions == (
         superseded_targets_for(policy_id)[-1].official_10yr_billions
@@ -234,6 +244,10 @@ _LEDGER: dict[str, tuple[float, float | None]] = {
     # carries, moved onto CBO's own rows.
     "ss_cap_90_pct": (-800.0, -727.6),
     "ss_eliminate_cap": (-3_200.0, -1_893.3),
+    # REVIEW-TCJA-scope -- the 2017-law figures moved onto the parts the
+    # calculator extends: before interest, without the business provisions.
+    "tcja_full_extension": (4_600.0, 3_423.0),
+    "tcja_no_salt_cap": (5_700.0, 5_100.0),
 }
 
 #: The label each revised benchmark is shown under, since a label embeds the
@@ -271,6 +285,10 @@ _REVISED_LABELS: dict[str, str] = {
     # REVIEW-SS-cap moved both targets and both labels together.
     "ss_cap_90_pct": "\U0001f4b0 SS Cap to 90% (CBO: -$728B)",
     "ss_eliminate_cap": "\U0001f4b0 Eliminate SS Cap (-$1.89T)",
+    # REVIEW-TCJA-scope: one label moved with its target, the other never
+    # carried a figure.
+    "tcja_full_extension": "\U0001f3db\ufe0f TCJA Full Extension (CBO: $3.42T)",
+    "tcja_no_salt_cap": "\U0001f3db\ufe0f TCJA Extension (No SALT Cap)",
 }
 
 #: Labels that quote a figure their target no longer carries, with the reason
@@ -324,6 +342,8 @@ _STABLE_IDS_FOR_REVISED: dict[str, str] = {
     "trump_china_60": "tariff-china-60pct",
     "ss_cap_90_pct": "ss-cap-90pct",
     "ss_eliminate_cap": "ss-cap-eliminate",
+    "tcja_full_extension": "tcja-full-extension",
+    "tcja_no_salt_cap": "tcja-extension-no-salt-cap",
 }
 
 #: Policies revised more than once: (policy, revision ids oldest first).
@@ -337,14 +357,14 @@ SECOND_REVISIONS = {
 
 
 def test_the_ledger_holds_exactly_the_revisions_these_passes_made():
-    """Pin the ledger's contents. A twenty-fifth revision appearing without a
+    """Pin the ledger's contents. A twenty-seventh revision appearing without a
     test change means a target moved without anyone deciding to move it."""
     assert sorted(REVISED_POLICY_IDS) == sorted(_LEDGER)
     # Two rows per revision: a superseded one and its live replacement, plus
     # one standalone row per **retirement** — a withdrawal has no replacement
     # and no predecessor, which is what distinguishes it from a supersession.
     # Owner decision (4) added the first two; see tests/test_target_retirement.
-    assert len(REVISED_POLICY_IDS) == len(_LEDGER) == 24
+    assert len(REVISED_POLICY_IDS) == len(_LEDGER) == 26
     assert len(RETIRED_POLICY_IDS) == 2
     # Plus one row per *second* revision of a policy already in the ledger:
     # bet 3b moved ``extend_enhanced_ptc`` again (.v2 -> .v3), which adds a
@@ -353,7 +373,7 @@ def test_the_ledger_holds_exactly_the_revisions_these_passes_made():
     assert (
         len(CALIBRATED_TARGETS)
         == 2 * len(_LEDGER) + len(RETIRED_POLICY_IDS) + len(SECOND_REVISIONS)
-        == 51
+        == 55
     )
     for policy_id, chain in SECOND_REVISIONS.items():
         rows = [t for t in CALIBRATED_TARGETS if t.policy_id == policy_id]
@@ -483,6 +503,8 @@ def test_the_app_labels_carry_the_revised_figures():
         # REVIEW-SS-cap's pair.
         "\U0001f4b0 SS Cap to 90% (CBO: -$800B)",
         "\U0001f4b0 Eliminate SS Cap (-$3.2T)",
+        # REVIEW-TCJA-scope.
+        "\U0001f3db\ufe0f TCJA Full Extension (CBO: $4.6T)",
     ):
         assert stale not in CBO_SCORE_MAP
         assert stale not in PRESET_POLICIES
@@ -569,6 +591,19 @@ def test_the_social_security_cap_labels_moved_with_their_targets():
             ),
         }
     )
+
+
+def test_the_2017_law_label_moved_with_its_target():
+    """Lane REVIEW-TCJA-scope changed two figures. One label embeds its figure."""
+    _assert_renamed(
+        {
+            "tcja_full_extension": (
+                "\U0001f3db\ufe0f TCJA Full Extension (CBO: $4.6T)",
+                "\U0001f3db\ufe0f TCJA Full Extension (CBO: $3.42T)",
+            ),
+        }
+    )
+    assert "$" not in _REVISED_LABELS["tcja_no_salt_cap"]
 
 
 def _assert_renamed(renamed: dict[str, tuple[str, str]]) -> None:

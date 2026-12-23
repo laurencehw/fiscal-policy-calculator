@@ -473,7 +473,7 @@ def test_duplicate_live_rows_are_rejected(monkeypatch):
 
 
 def test_calibrated_entries_do_not_need_a_manifest_row():
-    scorecard = SimpleNamespace(entries=[_entry("tcja_full_extension", 4600.0, "TCJA")])
+    scorecard = SimpleNamespace(entries=[_entry("tcja_full_extension", 3423.0, "TCJA")])
     assert manifest_problems(scorecard) == []
 
 

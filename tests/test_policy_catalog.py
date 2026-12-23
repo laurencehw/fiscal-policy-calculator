@@ -180,33 +180,43 @@ class TestPresetIds:
 
 
 class TestResolvePreset:
+    LIVE_TCJA_LABEL = "🏛️ TCJA Full Extension (CBO: $3.42T)"
+    #: What links carried until the 2017-law lane moved the figure.
     LEGACY_TCJA_LABEL = "🏛️ TCJA Full Extension (CBO: $4.6T)"
 
-    def test_exact_legacy_label(self) -> None:
-        assert pid.resolve_preset(self.LEGACY_TCJA_LABEL) == self.LEGACY_TCJA_LABEL
+    def test_exact_label(self) -> None:
+        assert pid.resolve_preset(self.LIVE_TCJA_LABEL) == self.LIVE_TCJA_LABEL
 
-    def test_legacy_label_is_the_live_catalog_key(self) -> None:
-        """Guards the literal above against a silent label edit upstream."""
-        assert self.LEGACY_TCJA_LABEL in PRESET_POLICIES
+    def test_live_label_is_a_catalog_key(self) -> None:
+        """Guards the literals above against a silent label edit upstream."""
+        assert self.LIVE_TCJA_LABEL in PRESET_POLICIES
+        assert self.LEGACY_TCJA_LABEL not in PRESET_POLICIES
+
+    def test_exact_legacy_label(self) -> None:
+        assert pid.resolve_preset(self.LEGACY_TCJA_LABEL) == self.LIVE_TCJA_LABEL
 
     def test_stable_id(self) -> None:
-        assert pid.resolve_preset("tcja-full-extension") == self.LEGACY_TCJA_LABEL
+        assert pid.resolve_preset("tcja-full-extension") == self.LIVE_TCJA_LABEL
 
-    def test_url_encoded_label(self) -> None:
-        encoded = "%F0%9F%8F%9B%EF%B8%8F+TCJA+Full+Extension+%28CBO%3A+%244.6T%29"
-        assert pid.resolve_preset(encoded) == self.LEGACY_TCJA_LABEL
+    @pytest.mark.parametrize("figure", ["3.42", "4.6"])
+    def test_url_encoded_label(self, figure: str) -> None:
+        encoded = (
+            "%F0%9F%8F%9B%EF%B8%8F+TCJA+Full+Extension+"
+            f"%28CBO%3A+%24{figure}T%29"
+        )
+        assert pid.resolve_preset(encoded) == self.LIVE_TCJA_LABEL
 
     def test_emoji_stripped_and_score_stripped(self) -> None:
-        assert pid.resolve_preset("TCJA Full Extension") == self.LEGACY_TCJA_LABEL
+        assert pid.resolve_preset("TCJA Full Extension") == self.LIVE_TCJA_LABEL
         assert (
             pid.resolve_preset("TCJA Full Extension (CBO: $4.6T)")
-            == self.LEGACY_TCJA_LABEL
+            == self.LIVE_TCJA_LABEL
         )
 
     def test_whitespace_and_case_insensitive(self) -> None:
         assert (
             pid.resolve_preset("  tcja   full    extension  ")
-            == self.LEGACY_TCJA_LABEL
+            == self.LIVE_TCJA_LABEL
         )
 
     def test_backslash_escaped_dollar_label(self) -> None:
@@ -329,7 +339,7 @@ class TestExclusiveGroups:
 
     def test_subsumed_selections(self) -> None:
         assert pid.subsumed_selections(
-            ["🏛️ TCJA Full Extension (CBO: $4.6T)", "ctc-extension", "niit-expand"]
+            ["🏛️ TCJA Full Extension (CBO: $3.42T)", "ctc-extension", "niit-expand"]
         ) == [("tcja-full-extension", ["ctc-extension"])]
         assert pid.subsumed_selections(["ctc-extension"]) == []
 

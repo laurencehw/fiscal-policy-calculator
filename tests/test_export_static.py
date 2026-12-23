@@ -82,14 +82,14 @@ def test_the_export_is_deterministic(exported: Path, tmp_path: Path):
 def test_only_published_scores_are_flagged_published(exported: Path):
     """The site prints a ``cbo_score`` as "published" only when the flag is set.
 
-    The four below carry a figure in ``CBO_SCORE_MAP`` that is not a published
-    score: this repository's own decomposition, two retired targets, and a
-    "CBO-style" estimate. Every other figure has a document behind it.
+    The three below carry a figure in ``CBO_SCORE_MAP`` that is not a published
+    score: two retired targets and a "CBO-style" estimate. The fourth, the
+    2017-law extension without the SALT cap, left when its figure became the one
+    the Committee for a Responsible Federal Budget printed.
     """
     index = _read(exported / "presets" / "index.json")["presets"]
     unpublished = {p["id"] for p in index if p["cbo_score"] is not None and not p["cbo_published"]}
     assert unpublished == {
-        "tcja-extension-no-salt-cap",
         "drug-negotiation-expand",
         "drug-reference-pricing",
         "carbon-tax-50",

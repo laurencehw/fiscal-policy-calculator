@@ -425,7 +425,7 @@ class TestDynamicScoring:
             "Positive feedback should trim the dynamic cost below conventional"
         )
         # Feedback should be a modest share of the conventional cost, not a
-        # free lunch: demand-side feedback on a $4.6T cut is well under half.
+        # free lunch: demand-side feedback on a $3.9T cut is well under half.
         assert feedback < 0.5 * abs(conventional)
 
     def test_tax_increase_dynamic_signs(self, scorer, income_tax_increase):
