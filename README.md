@@ -111,7 +111,7 @@ into values, and a link carries the values, never the text.
 
 ### Additional features
 
-- **💬 Ask assistant** — Citation-grounded Q&A about public finance and this model's outputs. Streams answers from Claude Sonnet 4.6 with tool access to the app's scoring engine, CBO baseline, validation scorecard, and 23 curated authoritative snapshots (CBO, JCT, PWBM, Yale Budget Lab, TPC, PGPF, BEA, BLS, SSA Trustees, FRED). Every substantive claim carries a `[^N]` footnote cross-referenced against the tool-call provenance; unsupported markers are auto-stripped. Hard daily cost cap ($5/day default across all visitors), per-session message cap, cool-down, and kill-switch protect the deployer's API budget. Available as a Streamlit tab, a non-streaming `POST /ask` endpoint, and an SSE `POST /ask/stream` endpoint.
+- **💬 Ask assistant** — Citation-grounded Q&A about public finance and this model's outputs. Streams answers from Claude Sonnet 4.6 with tool access to the app's scoring engine, CBO baseline, validation scorecard, and 22 notes written from CBO, JCT, Treasury, SSA, Penn Wharton, Yale Budget Lab, Tax Policy Center and other sources. Every substantive claim carries a `[^N]` footnote cross-referenced against the tool-call provenance; unsupported markers are auto-stripped. Hard daily cost cap ($5/day default across all visitors), per-session message cap, cool-down, and kill-switch protect the deployer's API budget. Available as a Streamlit tab, a non-streaming `POST /ask` endpoint, and an SSE `POST /ask/stream` endpoint.
 - **Tariff scoring** — 5 presets (universal 10%, China 60%, autos 25%, steel and aluminium 25%, reciprocal), consumer price impact by income quintile. Each is a change from the tariffs in place in **2024**. CBO's February 2026 baseline already counts the ones imposed since, so these scores are not new revenue on top of today's tariffs. Since Wave 3 the headline is **net**, not gross customs duty: it subtracts duty avoidance and the income-and-payroll offset CBO, JCT and Treasury apply to any indirect tax, and since Wave C retaliation is reported beside the score rather than inside it, because every target it is measured against is a conventional estimate. Since Wave F that offset is **JCT's own published year path** — 0.244 in 2025 falling to 0.241 in 2035, from CBO's `conventional-tariff-analysis-model` — rather than a round 25% cited secondhand, and the two Section 232 bases are read at **HS-10 off CBO's own annex lists** rather than from whole HS chapters: steel \$108.4B → **\$219.4B**, autos \$198.5B → **\$555.0B**. The declared bracket around the old base was wrong at both ends — 558 of the 1,180 primary article lines sit in HS-73, which the "floor" excluded, while the derivative annex lives in chapters 82-95, which HS-73 does not contain at all — so the measured base is **2.04× what had been called a ceiling**. A caption computed from the scored result says so under the number.
 - **Behavioural-offset sign contract** — The scoring engine adds the behavioural offset to the static deficit effect, so an offset must carry the **same sign as the static revenue effect** to erode it. A 2026-09 sweep found 7 of the 15 implementations against that contract — three inverted (AMT, estate, PTC) and four `abs()`-ed (corporate in `reported` mode, the credits fallback, enforcement, international) — and signed six of them; `TaxExpenditurePolicy` is kept opposite-signed as a **sourced convention**, cited to CBO Option 56's own text, where both channels raise revenue. Two shipped presets moved by about 20% and each carries a caption computed from its own scored result: **Trump Corporate 15% +\$1,690.6B → +\$1,314.9B** and **Repeal ACA Premium Credits -\$966.2B → -\$790.5B**. Their validation badges dropped with them (Excellent → Poor and Excellent → Acceptable), which is the correct reading: those badges were partly bought by the defect. A follow-up provenance pass then re-sourced the corporate one to a published range and its badge is now a distance from a document rather than from the model's own answer (Poor, 121.6%); the PTC one is still measured against an untraceable secondhand figure.
 - **State-level modeling** — Combined federal + state effective rates for top 10 states, with SALT cap interaction
@@ -377,7 +377,7 @@ Policy Definition → Static Scoring → Behavioral Offset (ETI) → Dynamic Fee
 | `constants.py` | All parameters with source citations |
 | `classroom/` | Assignment engine, feedback, PDF export |
 | `bill_tracker/` | congress.gov pipeline, LLM extraction, SQLite |
-| `assistant/` | Ask assistant — system prompt, tool schemas, BM25 knowledge search over `assistant/knowledge/*.md`, citation post-processor, cost meter, sqlite rate limiter, admin dashboard queries, share-link encoding |
+| `assistant/` | Ask assistant — system prompt, tool schemas, BM25 search over the sections of `assistant/knowledge/*.md`, citation post-processor, cost meter, sqlite rate limiter, admin dashboard queries, share-link encoding |
 
 ### Data sources
 
@@ -391,7 +391,7 @@ Policy Definition → Static Scoring → Behavioral Offset (ETI) → Dynamic Fee
 
 ## Ask assistant
 
-The 💬 Ask tab is a citation-disciplined Q&A interface over this model and 23 curated authoritative snapshots. Tool-grounded; every numerical claim must trace to either an app tool call (scoring engine, baseline, validation scorecard, knowledge search, FRED query) or an authoritative URL from `web_search` / `fetch_url`. Unsupported `[^N]` markers are stripped automatically and surfaced as a defect.
+The 💬 Ask tab is a citation-disciplined Q&A interface over this model and 22 notes written from published sources. Tool-grounded; every numerical claim must trace to either an app tool call (scoring engine, baseline, validation scorecard, knowledge search, FRED query) or an authoritative URL from `web_search` / `fetch_url`. Unsupported `[^N]` markers are stripped automatically and surfaced as a defect.
 
 ### Configuration (env vars or Streamlit secrets)
 
@@ -407,9 +407,9 @@ The 💬 Ask tab is a citation-disciplined Q&A interface over this model and 23 
 | `ASSISTANT_MODEL` | `claude-sonnet-4-6` | Override the Anthropic model id (e.g., for local Opus testing — not surfaced as a toggle in the UI to avoid runaway cost). |
 | `ASSISTANT_SHOW_TOOLS` | unset | Set to `1` to surface a developer expander listing every tool call per turn. Off by default — readers see only the answer and citation footnotes. |
 
-### Curated knowledge corpus
+### The assistant's notes
 
-23 hand-maintained Markdown files live in `fiscal_model/assistant/knowledge/` — 22 topic snapshots plus the corpus README, all of them indexed. Each carries a frontmatter `source:` URL the assistant uses for citation. To add or refresh a snapshot, use the helper:
+`fiscal_model/assistant/knowledge/` holds 22 notes, one subject each. A search returns the sections that match a question whole, with the link printed beside each figure, and the assistant may cite those links. The folder's `README.md` has the rules for writing a note. To start one from a web page or PDF:
 
 ```bash
 python scripts/refresh_knowledge.py \
@@ -420,7 +420,7 @@ python scripts/refresh_knowledge.py \
     --keywords "tpc, distribution, tcja, decile"
 ```
 
-It fetches the page (or PDF, via `pdfplumber`) through the same allowlist-enforced pipeline the runtime `fetch_url` tool uses, then dumps a frontmatter'd stub for you to summarize by hand. CBO and SSA hard-block bots regardless of UA — the script tells you when to fall back to manual paste or trust the assistant's server-side `web_search`.
+It fetches the page (or PDF, via `pdfplumber`) the way the assistant's `fetch_url` tool does, and writes a file with the page's text for you to read and replace. cbo.gov and ssa.gov often answer a script with 403; open those pages in a browser and write the note by hand.
 
 ### Smoke testing
 

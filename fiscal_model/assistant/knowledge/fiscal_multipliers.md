@@ -31,13 +31,13 @@ far below its potential
 | First-time homebuyer credit | 0.2 | 0.8 |
 | Corporate tax provisions that mainly affect cash flow | 0.0 | 0.4 |
 
-## How the state of the economy changes a multiplier
+## Multipliers in a recession and in a strong economy
 
 For \$1 of extra demand, CBO's staff give two ranges
 ([CBO Working Paper 2015-02](https://www.cbo.gov/sites/default/files/114th-congress-2015-2016/workingpaper/49925-FiscalMultiplier_1.pdf)):
 
-- When output is well below its potential and the Federal Reserve does little in
-  response, 0.5 to 2.5 over four quarters.
+- When output is well below its potential, as in a deep recession, and the Federal
+  Reserve does little in response, 0.5 to 2.5 over four quarters.
 - When output is close to its potential, about 0.2 to 0.8 over eight quarters,
   because the Federal Reserve raises interest rates in response.
 

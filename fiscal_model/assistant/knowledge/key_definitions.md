@@ -3,7 +3,7 @@ source: https://www.cbo.gov/publication/57660
 title: Definitions used on this site
 org: CBO, with this calculator's own settings
 year: 2026
-keywords: [definitions, definition, meaning, what is, glossary, eti, elasticity, dynamic scoring, static scoring, conventional, baseline, primary deficit, primary balance, fiscal gap, debt held by public, gross debt, olg, overlapping generations, frb us, multipliers, marginal rate, effective rate, deficit, tax expenditure, salt, gilti, fdii, niit, amt, camt, ctc, eitc, tcja, tax brackets 2027, standard deduction 2027, estate exemption]
+keywords: [definitions, definition, meaning, what is, glossary, eti, elasticity, dynamic scoring, static scoring, conventional, baseline, primary deficit, primary balance, fiscal gap, debt held by public, gross debt, olg, overlapping generations, frb us, multipliers, marginal rate, effective rate, deficit, tax expenditure, salt, gilti, fdii, niit, amt, camt, ctc, eitc, refundable credit, tcja, tax brackets 2027, standard deduction 2027, estate exemption]
 ---
 
 # Definitions used on this site
@@ -60,6 +60,8 @@ keywords: [definitions, definition, meaning, what is, glossary, eti, elasticity,
 - **NIIT**: a 3.8% tax on investment income at higher incomes, from the 2010 health
   care laws.
 - **CTC and EITC**: the child tax credit and the earned income tax credit.
+- **Refundable credit**: one that can pay a family more than the income tax it owes.
+  All of the EITC is refundable, and part of the CTC.
 - **GILTI**: the tax on the profits of American companies' foreign subsidiaries. Since
   January 2026 the law calls that income "net CFC tested income" and taxes it at 12.6%
   before credits.

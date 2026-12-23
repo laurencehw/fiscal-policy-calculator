@@ -8,12 +8,13 @@ keywords: [cbo, baseline, projections, deficit, debt, revenues, outlays, gdp, pr
 
 # CBO February 2026 baseline, as this app uses it
 
-## Ten-year picture
+## Projected deficits, debt and interest, FY2026-2035
 
 The app reads CBO's own February 2026 tables and shows **FY2026-2035**:
 
-- **Deficits** add up to **\$23.1 trillion**, about 6% of GDP. They go from
-  \$1.9 trillion in FY2026 to \$2.8 trillion in FY2035.
+- **Deficits**, which the government covers by borrowing, add up to **\$23.1
+  trillion**, about 6% of GDP. They go from \$1.9 trillion in FY2026 to \$2.8
+  trillion in FY2035.
 - **Debt held by the public** rises from **101% of GDP** at the end of
   FY2026 to **118%** at the end of FY2035.
 - **Revenues** average 17.6% of GDP and **outlays** 23.7%.
@@ -22,7 +23,7 @@ The app reads CBO's own February 2026 tables and shows **FY2026-2035**:
 CBO's own headline covers the next window, FY2027-2036: deficits of \$24.4
 trillion, and debt of 120% of GDP in 2036. Both sets come from one table.
 
-## Economic assumptions
+## Assumed growth, inflation, unemployment and interest rates
 
 Averages over 2026-2035:
 

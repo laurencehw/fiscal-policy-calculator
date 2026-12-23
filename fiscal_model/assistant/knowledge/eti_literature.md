@@ -21,7 +21,7 @@ The ETI counts every kind of response together: working less, taking pay in
 another form, moving income to another year, claiming more deductions, and
 reporting less.
 
-## What the studies find
+## What studies find for the elasticity of taxable income
 
 - The standard review puts the best long-run estimates between 0.12 and 0.40, and
   uses 0.25, about the middle, in its examples
@@ -44,7 +44,7 @@ reporting less.
 - The top federal rates rose in 2013. The response measured right away was 1.16,
   mostly because people had moved income into 2012. By 2015 it was about 0.26,
   and at most 20% of the projected revenue was lost
-  ([Saez, 2017](https://eml.berkeley.edu//~saez/saezTPE17.pdf)).
+  ([Saez, 2017](https://eml.berkeley.edu/~saez/saezTPE17.pdf)).
 - The Joint Committee on Taxation's staff looked for people keeping their income
   just below the point where a higher bracket starts. At most of the high-income
   points they found close to none

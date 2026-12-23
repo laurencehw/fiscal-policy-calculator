@@ -76,7 +76,7 @@ end after 2028, such as the deductions for tips and overtime. Making that law's
 temporary provisions permanent would add about \$0.8 trillion to primary deficits
 through 2034 ([CBO, August 2025](https://www.cbo.gov/publication/61466)).
 
-## Marginal and average tax rates
+## Marginal and average tax rates, and moving up a bracket
 
 - The marginal rate is the rate on the next dollar. In 2027 the top federal rate is
   37%, on taxable income above \$661,375 for a single person and \$793,650 for a
@@ -86,8 +86,8 @@ through 2034 ([CBO, August 2025](https://www.cbo.gov/publication/61466)).
   an average federal income tax rate of 26.3% in 2023, and the bottom half 3.7%
   ([Tax Foundation, April 2026](https://taxfoundation.org/data/all/federal/who-pays-federal-income-taxes-tax-year-2023/)).
 
-A person in the 37% bracket doesn't pay 37% on everything. Only the income above the
-threshold is taxed at that rate.
+A person in the 37% bracket doesn't pay 37% on all their income. Moving up a bracket
+changes the rate only on the income above its threshold.
 
 ## Tax breaks and spending
 

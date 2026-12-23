@@ -13,7 +13,7 @@ February 20, 2026. Still in force: Section 232 tariffs on autos, steel and
 aluminum and, since July 24, 2026, Section 301 tariffs of 10% or 12.5% on goods
 from 60 economies. (Checked December 23, 2026.)
 
-## Status in December 2026
+## Which tariffs are in effect, December 2026
 
 - **Struck down:** the "reciprocal" tariffs announced on April 2, 2025, and the
   other 2025 tariffs that rested on emergency powers, including those on China.

@@ -1,4 +1,4 @@
-"""Five of the assistant's notes quote this calculator, so their figures are pinned.
+"""The assistant's notes quote this calculator, so those figures are pinned.
 
 Ask retrieves the notes in ``fiscal_model/assistant/knowledge`` and repeats what
 they say. A note does not move when a score or the baseline does. The baseline
@@ -11,19 +11,35 @@ shows.
 
 from __future__ import annotations
 
+import dataclasses
 import math
 import re
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 import fiscal_model
+from fiscal_model import trade
 from fiscal_model.app_data import PRESET_POLICIES
+from fiscal_model.assistant.knowledge_search import note_files
+from fiscal_model.assistant.sources import allowlisted_domain
+from fiscal_model.assistant.tools import TOOL_SCHEMAS, web_search_tool_definition
 from fiscal_model.baseline import APP_DEFAULT_START_YEAR
+from fiscal_model.climate import create_carbon_tax_25, create_carbon_tax_50
+from fiscal_model.corporate import CorporateTaxPolicy
 from fiscal_model.employer_health_limit import INCOME_TAX, published_costs
-from fiscal_model.policies import CapitalGainsPolicy, PolicyType, create_gains_at_death_tax
+from fiscal_model.models import FRBUSAdapterLite, MacroScenario
+from fiscal_model.models.olg.parameters import OLGParameters
+from fiscal_model.policies import (
+    CapitalGainsPolicy,
+    PolicyType,
+    TaxPolicy,
+    create_gains_at_death_tax,
+)
+from fiscal_model.policy_status import get_policy_status
 from fiscal_model.preset_handler import create_policy_from_preset
-from fiscal_model.preset_ids import label_for_preset_id
+from fiscal_model.preset_ids import PRESET_ID_BY_LABEL, label_for_preset_id
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.validation.scorecard import cached_default_scorecard
 from fiscal_model.validation.specialized_sectoral import validate_sectoral_policy
@@ -56,7 +72,11 @@ def test_the_baseline_note_quotes_the_apps_own_baseline(scorer: FiscalPolicyScor
 
     assert f"shows FY{first}-{last}" in note
 
-    total, share = _figures(note, r"Deficits add up to \$([\d.]+) trillion, about (\d+)% of GDP")
+    total, share = _figures(
+        note,
+        r"Deficits, which the government covers by borrowing, add up to \$([\d.]+) trillion, "
+        r"about (\d+)% of GDP",
+    )
     assert total == pytest.approx(float(sum(baseline.deficit)) / 1000, abs=0.05)
     assert share == pytest.approx(100 * float(sum(baseline.deficit)) / gdp, abs=0.5)
 
@@ -208,3 +228,195 @@ def test_no_note_still_says_the_2017_provisions_are_due_to_expire():
     for path in sorted(KNOWLEDGE.glob("*.md")):
         found = stale.search(_note(path.name))
         assert not found, (path.name, found and found.group(0))
+
+
+def test_the_social_security_note_quotes_the_three_live_scores(scorer: FiscalPolicyScorer):
+    note = _note("ssa_trustees_2026.md")
+    last = APP_DEFAULT_START_YEAR + 9
+    quoted = re.findall(
+        rf"This calculator: \$([\d,.]+) billion over {APP_DEFAULT_START_YEAR} to {last}", note
+    )
+    for preset_id, figure in zip(
+        ("ss-cap-eliminate", "ss-cap-90pct", "ss-donut-250k"), quoted, strict=True
+    ):
+        assert float(figure.replace(",", "")) == pytest.approx(
+            -_live_score(preset_id, scorer), abs=0.05
+        ), preset_id
+
+
+def _output_from(spending: list[float], taxes: list[float]) -> list[float]:
+    """Billions of output added each year in the scenario the proposal pages run."""
+    adapter = FRBUSAdapterLite()
+    years = 10
+    result = adapter.run(
+        MacroScenario(
+            name="note",
+            description="note",
+            start_year=APP_DEFAULT_START_YEAR,
+            horizon_years=years,
+            outlays_change=np.array(spending + [0.0] * (years - len(spending))),
+            receipts_change=np.array(taxes + [0.0] * (years - len(taxes))),
+        )
+    )
+    return [float(share) * adapter.baseline_gdp / 100 for share in result.gdp_level_pct]
+
+
+def test_the_multiplier_notes_describe_the_scenario_the_pages_run():
+    adapter = FRBUSAdapterLite()
+    note = _note("fiscal_multipliers.md")
+
+    spending, taxes = _figures(note, r"FRB/US model: ([\d.]+) for spending and (-[\d.]+) for taxes")
+    assert (spending, taxes) == (adapter.spending_multiplier, adapter.tax_multiplier)
+
+    once = _output_from([1.0], [])
+    first, second, third = _figures(
+        note,
+        r"One dollar of one-time spending adds \$([\d.]+) to output in the first year, "
+        r"\$([\d.]+) in the second and \$([\d.]+) in the third",
+    )
+    assert (first, second, third) == pytest.approx(once[:3], abs=0.005)
+
+    yearly = _output_from([1.0] * 10, [])
+    first, second, third, tenth = _figures(
+        note,
+        r"One extra dollar of spending every year adds \$([\d.]+), \$([\d.]+) and \$([\d.]+) in "
+        r"the first three years, and \$([\d.]+) by the tenth",
+    )
+    assert (first, second, third, tenth) == pytest.approx([*yearly[:3], yearly[9]], abs=0.005)
+
+    (crowded,) = _figures(note, r"Borrowing reduces these effects by (\d+)% for each \$1 trillion")
+    assert crowded == pytest.approx(100 * adapter.crowding_out)
+
+    definitions = _note("key_definitions.md")
+    spending, taxes, receipts = _figures(
+        definitions,
+        r"\$([\d.]+) for each dollar of spending and \$([\d.]+) for each dollar of tax cuts in the "
+        r"first year, fading after that, and (\d+) cents",
+    )
+    assert (spending, -taxes) == (adapter.spending_multiplier, adapter.tax_multiplier)
+    for cents in (
+        receipts,
+        *_figures(note, r"Each extra dollar of output brings in (\d+) cents of federal revenue"),
+        *_figures(
+            _note("dynamic_scoring_concepts.md"), r"(\d+) cents of federal revenue for each extra"
+        ),
+    ):
+        assert cents == pytest.approx(100 * adapter.marginal_tax_rate)
+
+
+def test_the_definitions_note_states_the_responses_the_scores_use():
+    note = _note("key_definitions.md")
+    (income,) = _figures(note, r"Ordinary income: an elasticity of taxable income of ([\d.]+)\.")
+    assert income == TaxPolicy.taxable_income_elasticity
+
+    lasting, first_year, rate = _figures(
+        note,
+        r"Capital gains: ([\d.]+) for the lasting response and ([\d.]+) in the first year.*?"
+        r"measured at a (\d+)% tax rate",
+    )
+    assert (lasting, first_year) == (
+        CapitalGainsPolicy.persistent_elasticity,
+        CapitalGainsPolicy.transitory_elasticity,
+    )
+    assert rate == pytest.approx(100 * CapitalGainsPolicy.elasticity_reference_rate)
+
+    (moved,) = _figures(note, r"lowers the profits companies report in the United States by ([\d.]+)%")
+    assert moved == CorporateTaxPolicy.profit_shifting_semi_elasticity
+
+    model = OLGParameters()
+    groups, youngest, oldest = _figures(note, r"uses one with (\d+) age groups, from (\d+) to (\d+)")
+    assert groups == model.n_cohorts
+    assert oldest - youngest + 1 == groups
+    (groups,) = _figures(_note("dynamic_scoring_concepts.md"), r"long-run model with (\d+) age groups")
+    assert groups == model.n_cohorts
+
+
+def test_the_debt_notes_quote_the_apps_own_baseline(scorer: FiscalPolicyScorer):
+    baseline = scorer.baseline
+    years = [int(year) for year in baseline.years]
+    gdp = [float(value) for value in baseline.nominal_gdp]
+    debt = [float(value) for value in baseline.debt_held_by_public]
+    interest = [float(value) for value in baseline.net_interest]
+    rates = {years[i]: 100 * interest[i] / debt[i - 1] for i in range(1, len(years))}
+    growth = {years[i]: 100 * (gdp[i] / gdp[i - 1] - 1) for i in range(1, len(years))}
+
+    note = _note("debt_sustainability.md")
+    low, first, high, last = _figures(
+        note, r"divided by the debt a year earlier go from ([\d.]+)% in FY(\d+) to ([\d.]+)% in FY(\d+)"
+    )
+    assert (first, last) == (years[1], years[-1])
+    assert (low, high) == pytest.approx((rates[years[1]], rates[years[-1]]), abs=0.05)
+    fast, slow = _figures(note, r"Growth in GDP goes from ([\d.]+)% to ([\d.]+)%")
+    assert (fast, slow) == pytest.approx((growth[years[1]], growth[years[-1]]), abs=0.05)
+    (crossing,) = _figures(note, r"The two cross in FY(\d+)")
+    assert crossing == min(year for year in rates if rates[year] > growth[year])
+    (primary,) = _figures(note, rf"Primary deficits average ([\d.]+)% of GDP over FY{years[0]}-{years[-1]}")
+    assert primary == pytest.approx(
+        100 * float(sum(baseline.primary_deficit)) / sum(gdp), abs=0.05
+    )
+
+    (one_percent,) = _figures(
+        _note("cbo_long_term_outlook.md"),
+        rf"One percent of GDP is about \$(\d+) billion in fiscal year {years[0]}",
+    )
+    assert one_percent == pytest.approx(gdp[0] / 100, abs=0.5)
+
+
+def test_the_clean_energy_note_describes_the_pages(scorer: FiscalPolicyScorer):
+    note = _note("ira_clean_energy.md")
+    assert "extending the credits are archived pages" in note
+    for preset_id in ("ira-clean-energy-repeal", "ev-credit-repeal", "ira-clean-energy-extend"):
+        status = get_policy_status(label_for_preset_id(preset_id))
+        assert status is not None and status.pre_2025_law, preset_id
+
+    high, low, rise = _figures(
+        note, r"Its carbon taxes start at \$(\d+) and \$(\d+) a ton and rise (\d+)% a year"
+    )
+    for price, policy in ((high, create_carbon_tax_50()), (low, create_carbon_tax_25())):
+        assert price == policy.carbon_tax_per_ton
+        assert rise == pytest.approx(100 * policy.carbon_tax_growth_rate)
+    (raised,) = _figures(note, r"\$50 raises about \$([\d.]+) trillion over ten years")
+    assert raised == pytest.approx(-_live_score("carbon-tax-50", scorer) / 1000, abs=0.05)
+
+    (published, below) = _figures(
+        note, r"same design, \$([\d,]+) billion over 2020-2029 .*? is about (\d+)% below it"
+    )
+    row = next(e for e in cached_default_scorecard().entries if e.policy_id == "carbon_tax_50")
+    assert published == pytest.approx(-row.official_10yr_billions, abs=0.5)
+    assert below == pytest.approx(row.percent_difference, abs=0.5)
+
+
+def test_the_tariff_notes_describe_the_scores(scorer: FiscalPolicyScorer):
+    note = _note("tariff_scoring_methodology.md")
+    policy = trade.create_trump_universal_10()
+    policy.start_year = APP_DEFAULT_START_YEAR
+    kept, avoided = _figures(
+        note, r"about (\d+)% of the duty collected on the imports that still arrive, after (\d+)% avoidance"
+    )
+    avoidance = trade.TRADE_BASELINE["tariff_avoidance_rate"]
+    assert avoided == pytest.approx(100 * avoidance)
+    assert kept == pytest.approx(
+        100 * (1 - avoidance) * (1 - policy.income_payroll_offset_rate()), abs=0.5
+    )
+    (left_out,) = _figures(note, r"leaves out Canada and Mexico, (\d+)% of 2024 goods imports")
+    assert left_out == pytest.approx(
+        100 * (1 - trade.TRADE_BASELINE["universal_coverage_rate"]), abs=0.5
+    )
+    (passed_on,) = _figures(
+        _note("yale_budget_lab_tariffs.md"), r"assume that (\d+)% of a tariff reaches consumer prices"
+    )
+    assert passed_on == pytest.approx(100 * trade.TRADE_BASELINE["consumer_pass_through_rate"])
+
+
+def test_every_code_name_in_a_note_exists():
+    """The old notes sent the assistant to a Medicare tool that was never built."""
+    tools = {schema["name"] for schema in TOOL_SCHEMAS} | {web_search_tool_definition()["name"]}
+    settings = {field.name for field in dataclasses.fields(CapitalGainsPolicy)}
+    known = tools | settings | {CapitalGainsPolicy.__name__} | set(PRESET_ID_BY_LABEL.values())
+    unknown = {
+        (path.name, name)
+        for path in note_files(KNOWLEDGE)
+        for name in re.findall(r"`([^`\n]+)`", path.read_text(encoding="utf-8"))
+        if name.split("(")[0] not in known and allowlisted_domain(f"https://{name}/") is None
+    }
+    assert not unknown

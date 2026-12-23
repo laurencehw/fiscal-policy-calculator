@@ -1,13 +1,10 @@
 """
-Knowledge-snapshot starter generator for the Ask assistant.
+Start a note for the Ask assistant from a page or PDF.
 
-Given an authoritative URL (CBO, JCT, PWBM, Yale Budget Lab, TPC, BEA,
-BLS, SSA, etc.), fetches the page or PDF, extracts text via the same
-allowlist-enforced pipeline the assistant uses at runtime, and writes a
-Markdown stub into ``fiscal_model/assistant/knowledge/`` with a
-properly-formed frontmatter block. The user then **hand-edits** the
-file — pruning, summarizing, and verifying numbers — before it joins
-the canon.
+Fetches the page through the same code as the assistant's ``fetch_url`` tool
+and writes a Markdown file into ``fiscal_model/assistant/knowledge/`` with the
+front matter filled in and the page's text below it. The text is there to be
+read and replaced by a note that follows the rules in that folder's README.md.
 
 Usage:
 
@@ -75,17 +72,16 @@ def _frontmatter(
 
 
 def _starter_body(*, title: str, source: str, extracted_text: str) -> str:
-    """Render a starter Markdown body the user can prune and rewrite."""
+    """The page's text under a reminder to replace it with a note."""
     snippet = extracted_text.strip()
-    # Trim hard so the user is forced to summarize rather than paste.
+    # Cut short, so that nobody commits the page's own text as a note.
     if len(snippet) > 3000:
         snippet = snippet[:3000] + "\n\n[…truncated; full text fetched at refresh time…]"
     return (
         f"# {title}\n\n"
-        "> **TODO** — hand-edit before committing. Replace the raw extraction "
-        "below with a faithful **summary** of the source's key points and "
-        "numbers. Preserve any figures exactly as published. Add five to "
-        "fifteen `keywords` in the frontmatter so BM25 search finds it.\n\n"
+        "> **TODO**: replace the text below with a note that follows the rules in "
+        "this folder's README.md. Put a link after every figure, and give each "
+        "section a heading that says which question it answers.\n\n"
         f"Source: {source}\n\n"
         "## Raw extraction (auto-generated; replace)\n\n"
         f"```\n{snippet}\n```\n"
@@ -169,15 +165,10 @@ def main() -> int:
         print(f"ERROR fetching {args.url}: {err}", file=sys.stderr)
         if "403" in err or "Forbidden" in err:
             print(
-                "\nHint: this domain (commonly CBO, SSA) blocks bot requests "
-                "regardless of User-Agent. Two workarounds:\n"
-                "  1. Open the page in a browser, copy the relevant text, and "
-                "create the snapshot file by hand using the frontmatter format "
-                "documented in fiscal_model/assistant/knowledge/README.md.\n"
-                "  2. At runtime the assistant's `web_search` tool reaches "
-                "these sources via Anthropic's server-side infrastructure, "
-                "which is not bot-blocked. You don't necessarily need a "
-                "local snapshot.",
+                "\nHint: some sites, cbo.gov and ssa.gov among them, often answer "
+                "a script this way. Open the page in a browser and write the note "
+                "by hand, in the format shown in "
+                "fiscal_model/assistant/knowledge/README.md.",
                 file=sys.stderr,
             )
         return 1
@@ -219,11 +210,11 @@ def main() -> int:
     print(f"Wrote {path.relative_to(ROOT)} ({len(text):,} chars extracted)")
     print()
     print("Next steps:")
-    print("  1. Open the file and replace the 'Raw extraction' block with a")
-    print("     faithful prose summary of the source's key points.")
-    print("  2. Add 5-15 keywords to the frontmatter.")
-    print("  3. Set 'org' and 'year' if they are still TODO.")
-    print("  4. Commit and the assistant will pick it up on next BM25 build.")
+    print("  1. Read the page and write the note, following the rules in")
+    print("     fiscal_model/assistant/knowledge/README.md.")
+    print("  2. Set 'org' and 'year' if they are still TODO, and add keywords.")
+    print("  3. Add its links to fiscal_model/data_files/assistant/note_links.csv.")
+    print("  4. Run tests/test_knowledge_search.py.")
     return 0
 
 

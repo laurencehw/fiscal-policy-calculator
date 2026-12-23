@@ -22,6 +22,7 @@ from ..policies_core import DEFAULT_ORDINARY_INCOME_BASE
 from ..policy_status import STATUS_AS_OF, get_policy_status
 from ..validation import current_evidence
 from .benchmarks import build_capability_gate
+from .citations import links_in
 from .sources import (
     SOURCES,
     allowlisted_domain,
@@ -345,10 +346,11 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
     {
         "name": "search_knowledge",
         "description": (
-            "Keyword-search the curated knowledge corpus (Markdown snapshots "
-            "of CBO, JCT, PWBM, TPC, SSA, etc. reports maintained by the "
-            "app authors). Returns up to k passages with the file's source "
-            "URL — cite that URL in your answer."
+            "Search the site's notes on CBO, JCT, PWBM, TPC, SSA and other "
+            "reports, and the proposals this site has scored. Returns up to k "
+            "notes or proposals, each with the sections that fit the query. "
+            "Cite the link printed beside the figure you use. If a figure has "
+            "no link of its own, cite that result's source_url."
         ),
         "input_schema": {
             "type": "object",
@@ -359,7 +361,7 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
                 },
                 "k": {
                     "type": "integer",
-                    "description": "Number of passages to return (1-10, default 4).",
+                    "description": "Number of notes or proposals to return (1-10, default 4).",
                 },
             },
             "required": ["query"],
@@ -538,12 +540,15 @@ class AssistantTools:
         # source URLs this tool actually surfaced (knowledge snapshots, FRED
         # series, fetched pages) so the citation checker can verify each
         # footnote against the grounded set rather than trusting all-or-nothing.
+        # ``pages`` holds the links printed inside the passages a knowledge
+        # search returned, which is where most figures in the notes are sourced.
         self.provenance.append(
             {
                 "tool": tool_name,
                 "args": args,
                 "result_summary": _summarize(result),
                 "urls": _collect_urls(result),
+                "pages": _collect_pages(result) if tool_name == "search_knowledge" else [],
                 # Reader-facing source records (title / publisher / date /
                 # URL) so the Ask tab can render a real numbered "Sources"
                 # row instead of a tool-name dump.
@@ -1245,6 +1250,12 @@ def _collect_urls(result: Any) -> list[str]:
 
     _walk(result)
     return found
+
+
+def _collect_pages(result: Any) -> list[str]:
+    """Links printed inside the passages of one ``search_knowledge`` result."""
+    hits = result.get("hits") if isinstance(result, dict) else None
+    return links_in("\n".join(str(hit.get("excerpt") or "") for hit in hits or []))
 
 
 __all__ = [

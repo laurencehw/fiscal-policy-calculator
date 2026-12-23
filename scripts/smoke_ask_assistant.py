@@ -93,7 +93,7 @@ SCENARIOS: list[dict[str, Any]] = [
     {
         "label": "3. Knowledge corpus (forces search_knowledge)",
         "question": (
-            "Use search_knowledge to find what the 2025 SSA Trustees Report "
+            "Use search_knowledge to find what the 2026 SSA Trustees Report "
             "projects for the OASI trust fund depletion date and the "
             "post-depletion benefit-payment ratio. Cite the source URL. "
             "Under 80 words."

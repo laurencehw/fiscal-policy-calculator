@@ -37,7 +37,7 @@ the law before July 2025, when the provisions were still due to end.
   Committee on Taxation (JCT) published for each part, so a close match
   with them is not a test of it.
 
-## What the 2017 law did
+## What the 2017 law (TCJA) changed
 
 - Individual side, due to end after 2025: lower rates and wider brackets
   (top rate 39.6% to 37%), a nearly doubled standard deduction, no personal

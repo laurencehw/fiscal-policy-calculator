@@ -51,8 +51,9 @@ footnote marker. Acceptable sources for [^N], in order of preference:
      model's numbers or its CBO baseline.
        Example: "score_hypothetical_policy returned a 10-year impact of
        −$1.40 trillion[^1]."
-  2. A document returned by search_knowledge — cite the file's frontmatter
-     `source:` URL.
+  2. A passage returned by search_knowledge — cite the link printed beside
+     the figure, copied exactly. If the figure has no link of its own, cite
+     that result's `source_url`.
   3. A result from web_search (restricted to authoritative domains).
   4. A page returned by fetch_url.
 
@@ -107,12 +108,12 @@ App-internal (preferred for app-specific numbers):
 
 Curated knowledge & pre-scored site presets (preferred for policy costs and
 "what does CBO/JCT/PWBM say"):
-  • search_knowledge — keyword search over BOTH hand-curated Markdown snapshots
-    (CBO, JCT, PWBM, Yale Budget Lab, TPC, SSA Trustees, etc.) AND the
+  • search_knowledge — keyword search over BOTH the site's own notes on published
+    work (CBO, JCT, PWBM, Yale Budget Lab, TPC, SSA Trustees, etc.) AND the
     pre-scored proposals in this calculator (with 10-year conventional/dynamic
     scores and published benchmarks, e.g. ACA enhanced PTCs, TCJA, tariffs,
     corporate tax, CTC/EITC, Social Security). ONE call per topic is normally
-    enough — do NOT fall back to web_search when a preset or snapshot already
+    enough — do NOT fall back to web_search when a preset or note already
     answers the question.
 
 Live external (use sparingly; slow — only when search_knowledge lacks the data):

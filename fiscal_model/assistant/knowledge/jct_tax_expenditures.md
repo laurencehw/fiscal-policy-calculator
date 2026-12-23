@@ -14,7 +14,7 @@ Committee on Taxation (JCT) estimates each one every year. The current edition
 is JCX-56-26, December 8, 2026. It covers fiscal 2026 to 2030, on CBO's
 February 2026 baseline.
 
-## The largest lines, fiscal 2026-2030
+## The tax breaks that cost the most, fiscal 2026-2030
 
 Five-year totals from Table 1, individuals and corporations together. These
 are the lines of at least \$250 billion. The three lines for charitable gifts
@@ -39,7 +39,7 @@ are added together.
 | State and local tax deduction | \$281 billion |
 | Mortgage interest deduction | \$253 billion |
 
-## What these estimates are not
+## Why repealing a break would not raise the amount listed
 
 - They hold behavior fixed. A score of ending the break would allow for what
   people do next (p. 15).
@@ -58,8 +58,9 @@ are added together.
   the same limit over FY2027-2036 (December 2026, Option 41).
 - **Gains held until death.** The proposal is `step-up-basis-eliminate`. See
   the note on capital gains taxes.
-- **State and local taxes, mortgage interest and charitable gifts** are scored
-  in `tax_expenditures.py`.
+- **State and local taxes and charitable gifts.** The proposals are
+  `salt-cap-repeal`, `salt-cap-40k-permanent` and `charitable-deduction-cap`. No
+  page covers the mortgage interest deduction.
 - Fetch a proposal's live score with `get_preset`, and how close the app comes
   to published scores with `get_validation_scorecard`.
 

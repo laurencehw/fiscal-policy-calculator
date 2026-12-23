@@ -23,7 +23,7 @@ Before premiums, Medicare goes from \$1,287 billion to \$2,421 billion. Medicaid
 alone goes from \$708 billion to \$981 billion
 ([CBO, May 2026](https://www.cbo.gov/system/files/2026-05/62380-Federal-Health-Subsidies.pdf)).
 
-## Why the costs grow
+## Why Medicare and Medicaid spending is growing
 
 - Over the next 30 years, about half of the growth in the major health programs, as
   a share of GDP, comes from an older population. The other half comes from health

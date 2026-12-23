@@ -1,25 +1,33 @@
 """
 Curated-knowledge search.
 
-The ``knowledge/`` directory holds hand-maintained Markdown snapshots of
-authoritative material (CBO baseline highlights, SS trustees summary,
-TCJA overview, key definitions, …). Each file carries a small YAML-ish
-frontmatter:
+The ``knowledge/`` directory holds hand-maintained Markdown notes on
+authoritative material (CBO's baseline, the Social Security trustees'
+report, the 2017 tax law, key definitions, …). Each file starts with a small
+YAML-ish front matter:
 
     ---
     source: https://www.cbo.gov/publication/...
-    title: An Update to the Budget and Economic Outlook: 2026 to 2036
+    title: The Budget and Economic Outlook: 2026 to 2036
     org: CBO
     year: 2026
     keywords: [deficit, baseline, primary deficit, projections, ...]
     ---
 
-The frontmatter ``keywords`` line is critical: BM25 matches the user's
-query against the body and the keywords together, so adding synonyms
-("primary deficit", "primary balance") raises recall.
+A note is searched by its sections, the parts that start with a ``## ``
+heading. The first step finds the notes: each section is scored with BM25 on
+its own text plus the note's title and ``keywords``, and a note ranks by its
+best section, so a synonym in ``keywords`` ("primary balance") still brings
+the note up. The second step picks sections inside each note found, on the
+sections' own words. The best note returns up to four sections, the second up
+to two and the rest one each. A section comes back whole, so the figure a
+question asks about arrives with the link printed beside it.
 
-The search index is built lazily on first query and re-built when any
-file's mtime changes.
+The published proposals (``site_data/presets``) are searched beside the notes,
+one summary each. The folder's ``README.md`` is for people who edit the notes,
+and it isn't searched.
+
+The index is built on the first query and rebuilt when any file changes.
 """
 
 from __future__ import annotations
@@ -35,40 +43,34 @@ from typing import Any
 from ..preset_ids import EXCLUSIVE_GROUPS
 
 _FRONTMATTER_RE = re.compile(r"^---\s*\n(.*?)\n---\s*\n", re.DOTALL)
-_TOKEN_RE = re.compile(r"[A-Za-z][A-Za-z0-9_\-']+")
+_SECTION_RE = re.compile(r"(?m)^(?=## )")
+_URL_RE = re.compile(r"https?://\S+")
+#: A word, a word that starts with digits (``401k``) or a whole number
+#: (``2036``, ``39.6``, ``25,500``). A hyphen ends a word, so "clean energy"
+#: finds "clean-energy".
+_TOKEN_RE = re.compile(r"\d*[a-z][a-z0-9_']+|\d+[a-z]\b|\d+(?:[.,]\d+)*")
+#: ``401(k)`` is typed ``401k`` about as often.
+_ACCOUNT_RE = re.compile(r"\b(\d{3})\(([a-z])\)")
+#: ``$250K`` and ``$250,000`` are the same threshold. ``401k`` is an account.
+_THOUSANDS_RE = re.compile(r"\b(?!401k)(\d{1,3})k\b")
+#: The interest rate less the growth rate, in the ways people write it.
+_R_MINUS_G_RE = re.compile(r"\br\s*(?:[-−–<>]|minus|vs\.?|versus)\s*g\b")
+#: Words that carry no subject. The second group is what a question adds: left
+#: in, "how much does" outweighs the word the question is about, because few
+#: sections contain it.
 _STOPWORDS = frozenset(
     {
-        "the",
-        "a",
-        "an",
-        "and",
-        "or",
-        "but",
-        "if",
-        "of",
-        "in",
-        "on",
-        "for",
-        "to",
-        "is",
-        "are",
-        "was",
-        "were",
-        "be",
-        "been",
-        "being",
-        "this",
-        "that",
-        "these",
-        "those",
-        "by",
-        "with",
-        "from",
-        "as",
-        "at",
-        "it",
-        "its",
-        "into",
+        "the", "a", "an", "and", "or", "but", "if", "of", "in", "on", "for", "to",
+        "is", "are", "was", "were", "be", "been", "being", "this", "that", "these",
+        "those", "by", "with", "from", "as", "at", "it", "its", "into",
+    }
+    | {
+        "what", "how", "why", "when", "where", "which", "who", "whom", "whose",
+        "do", "does", "did", "doing", "done", "will", "would", "can", "could",
+        "should", "may", "might", "have", "has", "had", "having", "get", "gets",
+        "got", "much", "many", "more", "most", "some", "any", "such", "so", "than",
+        "not", "no", "about", "there", "their", "they", "them", "he", "she", "his",
+        "her", "we", "us", "our", "you", "your", "i", "my", "me",
     }
 )
 
@@ -80,13 +82,74 @@ _CORPORATE_RATE_PRESETS = frozenset(EXCLUSIVE_GROUPS["corporate-rate"])
 #: Bound on a preset summary returned to the assistant; every one fits today.
 _PRESET_EXCERPT_CHARS = 2_400
 
+#: Bound on one section of a note. ``tests/test_knowledge_search.py`` keeps every
+#: section shorter than this, so nothing is cut on the way to the assistant.
+_SECTION_CHARS = 1_800
+
+#: How many sections the best note, the second and each later one may return.
+_SECTIONS_BY_RANK = (4, 2, 1)
+
+#: BM25's usual settings.
+_K1, _B = 1.5, 0.75
+
+#: Written for people who edit the notes.
+_NOT_SEARCHED = frozenset({"README.md"})
+
+
+def note_files(knowledge_dir: Path) -> list[Path]:
+    """The notes the search reads, which is every Markdown file but the folder's guide."""
+    if not knowledge_dir.exists():
+        return []
+    return sorted(p for p in knowledge_dir.glob("*.md") if p.name not in _NOT_SEARCHED)
+
+
+def _stem(word: str) -> str:
+    """Drop the endings that split one word into several: taxes, taxed, taxing -> tax."""
+    word = word.rstrip("'").removesuffix("'s")
+    if len(word) <= 3:
+        return word
+    if word.endswith("ies") and len(word) > 4:
+        word = word[:-3] + "y"
+    elif word.endswith(("xes", "ches", "shes", "sses")):
+        word = word[:-2]
+    elif word.endswith("s") and not word.endswith(("ss", "us", "is")):
+        word = word[:-1]
+    for ending in ("ing", "ed"):
+        root = word.removesuffix(ending)
+        if root != word and len(root) >= 3 and re.search("[aeiouy]", root):
+            # "capping" -> "cap", but "calling" -> "call".
+            doubled = root[-1] == root[-2] and root[-1] not in "lsz"
+            word = root[:-1] if doubled else root
+            break
+    # "repeal", "extend" and "eliminate" lose the same letters in every form.
+    return word[:-1] if len(word) > 4 and word.endswith("e") else word
+
 
 def _tokenize(text: str) -> list[str]:
+    """The words and numbers a text is about, in lower case and without endings."""
+    text = _URL_RE.sub(" ", text.lower())
+    text = _ACCOUNT_RE.sub(r"\1\2", text)
+    text = _THOUSANDS_RE.sub(r"\1,000", text)
+    text = _R_MINUS_G_RE.sub(" rminusg ", text)
     return [
-        t.lower()
-        for t in _TOKEN_RE.findall(text)
-        if t.lower() not in _STOPWORDS and len(t) > 1
+        _stem(token)
+        for token in _TOKEN_RE.findall(text)
+        if token not in _STOPWORDS and len(token) > 1
     ]
+
+
+def _sections(body: str) -> list[str]:
+    """A note's sections: any text under its title, then each ``## `` part."""
+    parts = [part.strip() for part in _SECTION_RE.split(body)]
+    return [part for part in parts if part and not (part.startswith("# ") and "\n" not in part)]
+
+
+def _bounded(section: str) -> str:
+    """A section, cut at the end of a line if a new note ever has one too long to return."""
+    if len(section) <= _SECTION_CHARS:
+        return section
+    head = section[:_SECTION_CHARS]
+    return head[: head.rfind("\n")].rstrip() + "\n…" if "\n" in head else head.rstrip() + "…"
 
 
 def _parse_frontmatter(text: str) -> tuple[dict[str, Any], str]:
@@ -111,14 +174,37 @@ def _parse_frontmatter(text: str) -> tuple[dict[str, Any], str]:
     return meta, body
 
 
+class _Bm25:
+    """BM25 over a list of token lists."""
+
+    def __init__(self, token_lists: list[list[str]]) -> None:
+        self._freqs = [Counter(tokens) for tokens in token_lists]
+        self._lengths = [len(tokens) for tokens in token_lists]
+        self._average = (sum(self._lengths) / len(self._lengths)) if self._lengths else 0.0
+        self._df = Counter(term for freq in self._freqs for term in freq)
+
+    def score(self, index: int, query: list[str]) -> float:
+        n = len(self._freqs)
+        freq = self._freqs[index]
+        norm = 1 - _B + _B * (self._lengths[index] / self._average if self._average else 1)
+        total = 0.0
+        for term in query:
+            tf = freq.get(term, 0)
+            if tf:
+                df = self._df[term]
+                idf = math.log((n - df + 0.5) / (df + 0.5) + 1)
+                total += idf * tf * (_K1 + 1) / (tf + _K1 * norm)
+        return total
+
+
 @dataclass
 class _IndexedDoc:
+    """One note or preset. ``sections`` is empty for a preset, which comes back whole."""
+
     path: Path
     metadata: dict[str, Any]
     body: str
-    tokens: list[str]
-    token_freq: Counter[str] = field(default_factory=Counter)
-    length: int = 0
+    sections: list[str] = field(default_factory=list)
 
 
 def _strip_leading_emoji(label: str) -> str:
@@ -274,20 +360,27 @@ def _preset_json_to_doc(
         "preset_id": preset_id,
         "keywords": [k for k in keywords if k],
     }
-    padding = (" " + " ".join(meta["keywords"])) * 3
-    tokens = _tokenize(f"{title} {padding} {body}")
-    return _IndexedDoc(
-        path=path,
-        metadata=meta,
-        body=body,
-        tokens=tokens,
-        token_freq=Counter(tokens),
-        length=len(tokens),
-    )
+    return _IndexedDoc(path=path, metadata=meta, body=body)
+
+
+def _unit_tokens(doc: _IndexedDoc) -> list[list[str]]:
+    """What the first step scores: a preset's summary, or each section of a note.
+
+    Both carry the title and the keywords. A preset's keywords count twice, because
+    they stand in for the ways people name a proposal.
+    """
+    title = str(doc.metadata.get("title") or "")
+    keywords = " ".join(doc.metadata.get("keywords") or [])
+    if not doc.sections:
+        return [_tokenize(" ".join([title, *[keywords] * 2, doc.body]))]
+    return [
+        _tokenize(" ".join([title, keywords, *[section.splitlines()[0]] * 2, section]))
+        for section in doc.sections
+    ]
 
 
 class KnowledgeSearcher:
-    """Tiny BM25 over Markdown snapshots and pre-scored site preset summaries."""
+    """BM25 over the notes' sections and the published presets' summaries."""
 
     def __init__(
         self,
@@ -301,18 +394,16 @@ class KnowledgeSearcher:
             else _discover_presets_dir(self.knowledge_dir)
         )
         self._docs: list[_IndexedDoc] = []
-        self._df: Counter[str] = Counter()
-        self._avg_len: float = 0.0
+        #: The document and the section (or ``None``) behind each scored unit.
+        self._units: list[tuple[int, int | None]] = []
+        self._finder = _Bm25([])
+        self._picker = _Bm25([])
         self._mtime_seen: dict[Path, float] = {}
 
     # ---- index management -----------------------------------------------
 
     def _source_files(self) -> tuple[list[Path], list[Path]]:
-        md_files = (
-            sorted(self.knowledge_dir.glob("*.md"))
-            if self.knowledge_dir.exists()
-            else []
-        )
+        md_files = note_files(self.knowledge_dir)
         preset_files: list[Path] = []
         if self.presets_dir is not None and self.presets_dir.exists():
             preset_files = sorted(
@@ -338,12 +429,8 @@ class KnowledgeSearcher:
         import json
 
         self._docs = []
-        self._df = Counter()
         self._mtime_seen = {}
         md_files, preset_files = self._source_files()
-        if not md_files and not preset_files:
-            self._avg_len = 0.0
-            return
 
         for path in md_files:
             try:
@@ -351,24 +438,15 @@ class KnowledgeSearcher:
             except OSError:
                 continue
             meta, body = _parse_frontmatter(text)
-            # Keyword padding for recall: include the keywords list in the
-            # tokenized representation, replicated to boost weight.
-            keywords = meta.get("keywords") or []
-            padding = (" " + " ".join(keywords)) * 3 if keywords else ""
-            title = meta.get("title", "")
-            tokens = _tokenize(f"{title} {padding} {body}")
-            doc = _IndexedDoc(
-                path=path,
-                metadata=meta,
-                body=body,
-                tokens=tokens,
-                token_freq=Counter(tokens),
-                length=len(tokens),
+            self._docs.append(
+                _IndexedDoc(
+                    path=path,
+                    metadata=meta,
+                    body=body,
+                    sections=_sections(body) or [body.strip()],
+                )
             )
-            self._docs.append(doc)
             self._mtime_seen[path] = path.stat().st_mtime
-            for term in set(tokens):
-                self._df[term] += 1
 
         index_by_id: dict[str, dict[str, Any]] = {}
         if self.presets_dir is not None:
@@ -388,86 +466,74 @@ class KnowledgeSearcher:
             self._docs.append(doc)
             with contextlib.suppress(OSError):
                 self._mtime_seen[path] = path.stat().st_mtime
-            for term in set(doc.tokens):
-                self._df[term] += 1
 
-        self._avg_len = (
-            sum(d.length for d in self._docs) / len(self._docs) if self._docs else 0.0
-        )
+        self._units = []
+        found_by: list[list[str]] = []
+        picked_by: list[list[str]] = []
+        for d, doc in enumerate(self._docs):
+            for s, tokens in enumerate(_unit_tokens(doc)):
+                self._units.append((d, s if doc.sections else None))
+                found_by.append(tokens)
+                picked_by.append(
+                    _tokenize(" ".join([*[doc.sections[s].splitlines()[0]] * 2, doc.sections[s]]))
+                    if doc.sections
+                    else tokens
+                )
+        self._finder = _Bm25(found_by)
+        self._picker = _Bm25(picked_by)
 
     # ---- search ----------------------------------------------------------
 
     def search(self, query: str, k: int = 4) -> list[dict[str, Any]]:
+        """The ``k`` notes and presets that fit ``query`` best, with the text that fits."""
         if self._needs_rebuild():
             self._build_index()
-        if not self._docs:
-            return []
-        q_tokens = _tokenize(query)
-        if not q_tokens:
+        words = _tokenize(query)
+        if not words:
             return []
 
-        n_docs = len(self._docs)
-        k1, b = 1.5, 0.75
-        scores: list[tuple[float, _IndexedDoc]] = []
-
-        for doc in self._docs:
-            score = 0.0
-            for term in q_tokens:
-                df = self._df.get(term, 0)
-                if df == 0:
-                    continue
-                idf = math.log((n_docs - df + 0.5) / (df + 0.5) + 1)
-                tf = doc.token_freq.get(term, 0)
-                norm = 1 - b + b * (doc.length / self._avg_len if self._avg_len else 1)
-                score += idf * (tf * (k1 + 1)) / (tf + k1 * norm)
+        best: dict[int, float] = {}
+        units: dict[int, list[int]] = {}
+        for unit, (d, _) in enumerate(self._units):
+            score = self._finder.score(unit, words)
             if score > 0:
-                scores.append((score, doc))
+                best[d] = max(score, best.get(d, 0.0))
+                units.setdefault(d, []).append(unit)
 
-        scores.sort(key=lambda t: t[0], reverse=True)
         hits: list[dict[str, Any]] = []
-        for score, doc in scores[:k]:
-            # Preset summaries are compact (up to ~1,700 chars with a legal-status
-            # note); return them intact so the assistant never misses the 10-year
-            # figure, the benchmark or a law that has changed.
-            is_preset = "preset_id" in doc.metadata
-            excerpt = (
-                doc.body[:_PRESET_EXCERPT_CHARS].strip()
-                if is_preset
-                else _best_excerpt(doc.body, q_tokens)
-            )
+        for rank, d in enumerate(sorted(best, key=lambda d: -best[d])[:k]):
+            doc = self._docs[d]
             hit: dict[str, Any] = {
                 "title": doc.metadata.get("title", doc.path.stem),
                 "org": doc.metadata.get("org"),
                 "year": doc.metadata.get("year"),
                 "source_url": doc.metadata.get("source"),
                 "file": doc.path.name,
-                "score": round(score, 3),
-                "excerpt": excerpt,
+                "score": round(best[d], 3),
             }
-            if is_preset:
+            if doc.sections:
+                limit = _SECTIONS_BY_RANK[min(rank, len(_SECTIONS_BY_RANK) - 1)]
+                hit["excerpt"] = self._best_sections(doc, units[d], words, limit)
+            else:
+                # A preset's summary is short (up to ~1,700 characters with a
+                # legal-status note), so it comes back whole and the assistant never
+                # misses the ten-year figure, the benchmark or a law that has changed.
+                hit["excerpt"] = doc.body[:_PRESET_EXCERPT_CHARS].strip()
                 hit["preset_id"] = doc.metadata["preset_id"]
             hits.append(hit)
         return hits
 
+    def _best_sections(
+        self, doc: _IndexedDoc, units: list[int], words: list[str], limit: int
+    ) -> str:
+        """The sections of one note that match on their own words, in the note's order.
 
-def _best_excerpt(body: str, q_tokens: list[str], window: int = 320) -> str:
-    """Return a short passage near the best match for the query tokens."""
-    lowered = body.lower()
-    best_pos = -1
-    for term in q_tokens:
-        pos = lowered.find(term)
-        if pos != -1 and (best_pos == -1 or pos < best_pos):
-            best_pos = pos
-    if best_pos == -1:
-        return body[:window].strip()
-    start = max(0, best_pos - window // 3)
-    end = min(len(body), best_pos + window)
-    snippet = body[start:end].strip()
-    if start > 0:
-        snippet = "…" + snippet
-    if end < len(body):
-        snippet = snippet + "…"
-    return snippet
+        A note can be found by its keywords alone. It then returns its opening.
+        """
+        scored = [(self._picker.score(unit, words), -unit) for unit in units]
+        chosen = sorted(-unit for score, unit in sorted(scored, reverse=True)[:limit] if score > 0)
+        texts = [doc.sections[self._units[unit][1] or 0] for unit in chosen] or doc.sections[:1]
+        return "\n\n".join(_bounded(text) for text in texts)
 
 
-__all__ = ["KnowledgeSearcher"]
+__all__ = ["KnowledgeSearcher", "note_files"]

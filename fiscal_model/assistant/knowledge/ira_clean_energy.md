@@ -26,7 +26,7 @@ Source: Congressional Research Service,
 [December 2025](https://www.everycrsreport.com/reports/IN12625.html) and
 [December 2026](https://www.everycrsreport.com/reports/R49533.html).
 
-## Which credits are left
+## Which clean-energy credits still exist
 
 - Clean electricity, wind and solar: only projects that began construction by
   July 4, 2026, or that are in service by the end of 2027.
@@ -111,7 +111,7 @@ Both describe the law before July 2025.
 
 Source: [Congressional Research Service, February 2024](https://www.everycrsreport.com/reports/R46865.html).
 
-## Who gets the household credits
+## Who claimed the credits for solar panels, heat pumps and electric cars
 
 American households claimed about \$47 billion of clean-energy tax credits over
 two decades. About 60% went to the fifth of taxpayers with the highest incomes
