@@ -9,6 +9,7 @@ import pytest
 
 import fiscal_model.microsim.engine as microsim_engine
 from fiscal_model.distribution import DistributionalEngine, IncomeGroup, IncomeGroupType
+from fiscal_model.distribution_laws import MicrosimLaw
 from fiscal_model.policies import PolicyType, TaxPolicy
 
 
@@ -58,15 +59,16 @@ def test_analyze_policy_microsim_handles_empty_groups_and_weighted_changes(monke
             return result
 
         def apply_reform(self, pop: pd.DataFrame, reforms: dict) -> pd.DataFrame:
-            del reforms
+            if not reforms:
+                return self.calculate(pop)
             result = pop.copy()
             result["final_tax"] = [700_000.0, 1_200_000.0]
             return result
 
     monkeypatch.setattr(microsim_engine, "MicroTaxCalculator", _DummyMicroTaxCalculator)
     monkeypatch.setattr(
-        "fiscal_model.distribution_engine.policy_to_microsim_reforms",
-        lambda policy, year: {"year": year, "policy": policy.name},
+        "fiscal_model.distribution_engine.policy_to_microsim_law",
+        lambda policy, year: MicrosimLaw(reform={"year": year, "policy": policy.name}),
     )
     monkeypatch.setattr(
         "fiscal_model.distribution_engine.create_groups_from_microdata",

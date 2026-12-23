@@ -1,0 +1,251 @@
+"""
+Which two laws a household-level "Who pays" table compares.
+
+A distribution table is a difference between two tax bills: the one under the
+law the score starts from, and the one under the proposal. The household
+calculator's own defaults are 2025 rules with the old $10,000 SALT cap, which
+is the right starting law for most proposals and the wrong one for a few. The
+SALT presets start from the raised cap now in law, the child-credit presets
+from the smaller credit that applied before the 2017 tax law, and the
+rates-only extension from the pre-2018 brackets.
+:func:`policy_to_microsim_law` names both sides.
+
+:func:`fiscal_model.distribution_effects.policy_to_microsim_reforms` states one
+side only and returns ``{}`` when the starting law is not the default. Build's
+overlap measurement still reads it, because it stacks several proposals on one
+starting law. See ``planning/lanes/REVIEW_who_pays_tables.md``.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from functools import lru_cache
+from typing import Any
+
+from .policies import CapitalGainsPolicy, TaxPolicy
+
+#: The CBO edition whose current law still let the 2017 rates expire, and the
+#: first year they would have been gone.
+_EXPIRED_RATES_VINTAGE = "cbo_feb_2024"
+_EXPIRED_RATES_YEAR = 2026
+#: The year of the household calculator's own dollar amounts.
+_CALCULATOR_LAW_YEAR = 2025
+
+
+@dataclass(frozen=True)
+class MicrosimLaw:
+    """The starting law and the proposal, as household-calculator settings.
+
+    An empty dict means the calculator's defaults. ``note`` says in one
+    sentence what is being compared, where a reader would otherwise guess wrong.
+    """
+
+    baseline: dict[str, Any] = field(default_factory=dict)
+    reform: dict[str, Any] = field(default_factory=dict)
+    note: str = ""
+
+
+def _salt_cap(path: Any, year: int) -> Any:
+    """The SALT limit on ``path`` in ``year``: dollars, a schedule, or no limit."""
+    from .tax_expenditures_core import (
+        SALT_CAP_FLOOR,
+        SaltCapBaseline,
+        raised_cap_schedule,
+        salt_cap_schedule,
+    )
+
+    if path is SaltCapBaseline.LAPSED_CAP and year > 2025:
+        return None
+    if path is SaltCapBaseline.RAISED_CAP_PERMANENT:
+        schedule = raised_cap_schedule(year)
+    elif path is SaltCapBaseline.CURRENT_LAW:
+        schedule = salt_cap_schedule(year)
+    else:
+        return SALT_CAP_FLOOR
+    return SALT_CAP_FLOOR if schedule.threshold_amount is None else schedule
+
+
+def _salt_cap_words(cap: Any, year: int) -> str:
+    if cap is None:
+        return "no cap"
+    if hasattr(cap, "caps_at"):
+        return (
+            f"a {year} cap of ${cap.limitation_amount:,.0f} that shrinks to $10,000 at "
+            "high incomes"
+        )
+    return f"a {year} cap of ${cap:,.0f}"
+
+
+def _salt_law(policy: Any, year: int) -> MicrosimLaw | None:
+    if policy.action not in ("expand", "eliminate"):
+        return None
+    start = _salt_cap(policy.salt_baseline, year)
+    if policy.action == "eliminate":
+        cap: Any = 0.0
+        words = "no deduction at all"
+    else:
+        cap = None if policy.salt_reform_path is None else _salt_cap(policy.salt_reform_path, year)
+        words = _salt_cap_words(cap, year)
+    from .tax_expenditures_core import SALT_CAP_FLOOR
+
+    return MicrosimLaw(
+        baseline={} if start == SALT_CAP_FLOOR else {"salt_cap": start},
+        reform={"salt_cap": cap},
+        note=f"This compares {words} with {_salt_cap_words(start, year)}.",
+    )
+
+
+@lru_cache(maxsize=1)
+def expired_rate_schedule() -> dict[str, list[float]]:
+    """The pre-2018 rates and brackets, in the calculator's own year's dollars.
+
+    CBO's February 2024 edition prints the schedule that would have returned in
+    2026 (10, 15, 25, 28, 33, 35 and 39.6 percent). Its bracket floors are
+    brought back to the calculator's year with the same edition's chained CPI,
+    the index the statute uses.
+    """
+    from . import cbo_tax_parameters as cbo
+
+    def cpi(year: int) -> float:
+        return cbo.parameter(_EXPIRED_RATES_VINTAGE, "tp_c_cpi_u", year)
+
+    deflator = cpi(_CALCULATOR_LAW_YEAR) / cpi(_EXPIRED_RATES_YEAR)
+    indices = range(1, cbo.BRACKET_COUNT + 1)
+
+    def floors(status: str) -> list[float]:
+        return [
+            cbo.bracket_floor(_EXPIRED_RATES_VINTAGE, i, status, _EXPIRED_RATES_YEAR) * deflator
+            for i in indices
+        ]
+
+    return {
+        "single": floors("single"),
+        "married": floors("joint"),
+        "rates": [cbo.ordinary_rate(_EXPIRED_RATES_VINTAGE, i, _EXPIRED_RATES_YEAR) for i in indices],
+    }
+
+
+def extends_only_the_rates(policy: Any) -> bool:
+    """True for a 2017-law extension that keeps the rate cuts and nothing else."""
+    from .tcja import TCJAExtensionPolicy
+
+    return isinstance(policy, TCJAExtensionPolicy) and set(policy.get_component_breakdown()) == {
+        "rate_cuts"
+    }
+
+
+def _credit_law(policy: Any) -> MicrosimLaw | None:
+    schedules = policy.credit_schedules()
+    if schedules is None:
+        return None
+    from .credits_microdata import (
+        current_law_ctc_schedule,
+        current_law_eitc_schedule,
+        no_rebate_schedule,
+    )
+
+    baseline_for_year, reform = schedules
+    baseline = baseline_for_year(getattr(policy, "start_year", 2025)).params
+    current_law = {
+        **current_law_ctc_schedule().params,
+        **current_law_eitc_schedule().params,
+        **no_rebate_schedule().params,
+    }
+    if all(current_law.get(key) == value for key, value in baseline.items()):
+        return MicrosimLaw(reform=dict(reform.params))
+    note = ""
+    if "ctc_amount" in baseline and "ctc_amount" in reform.params:
+        note = (
+            f"This compares the credit with the ${baseline['ctc_amount']:,.0f} per child "
+            "that applied before the 2017 tax law, which is what the score starts from."
+        )
+    return MicrosimLaw(baseline=dict(baseline), reform=dict(reform.params), note=note)
+
+
+def _rate_change_law(policy: TaxPolicy) -> MicrosimLaw | None:
+    """A plain income-tax rate change, on the income its own score uses."""
+    from .distribution_effects import policy_to_microsim_reforms
+
+    reform = policy_to_microsim_reforms(policy)
+    if "income_rate_change" not in reform or policy.ordinary_income_base:
+        return MicrosimLaw(reform=reform) if reform else None
+    reform["income_rate_change_base"] = "agi" if policy.income_measure == "agi" else "taxable"
+    return MicrosimLaw(
+        reform=reform,
+        note="The added rate also applies to capital gains and dividends above the threshold.",
+    )
+
+
+def policy_to_microsim_law(policy: Any, year: int = 2025) -> MicrosimLaw | None:
+    """The two laws to run for ``policy`` in ``year``, or ``None`` if it has no mapping.
+
+    ``None`` sends the policy to the bracket method. A policy whose starting
+    law is the calculator's default gets an empty ``baseline``, so the seven
+    published tables the engine is checked against run exactly as before.
+    """
+    from .credits import TaxCreditPolicy
+    from .tax_expenditures_core import TaxExpenditurePolicy, TaxExpenditureType
+
+    if isinstance(policy, CapitalGainsPolicy):
+        change = float(policy.rate_change or 0.0)
+        if not change:
+            return None
+        return MicrosimLaw(
+            reform={
+                "capital_gains_rate_change": change,
+                "capital_gains_rate_change_threshold": max(
+                    0.0, float(policy.affected_income_threshold or 0.0)
+                ),
+            }
+        )
+    if type(policy) is TaxPolicy:
+        return _rate_change_law(policy)
+    if isinstance(policy, TaxCreditPolicy):
+        return _credit_law(policy)
+    if isinstance(policy, TaxExpenditurePolicy) and (
+        policy.expenditure_type is TaxExpenditureType.SALT
+    ):
+        law = _salt_law(policy, year)
+        if law is not None:
+            return law
+    if extends_only_the_rates(policy):
+        return MicrosimLaw(
+            baseline={"ordinary_schedule": expired_rate_schedule()},
+            note=(
+                "This compares today's rates and brackets with the pre-2018 ones, holding "
+                "deductions and credits at 2025 law."
+            ),
+        )
+    from .distribution_effects import policy_to_microsim_reforms
+
+    reform = policy_to_microsim_reforms(policy, year)
+    return MicrosimLaw(reform=reform) if reform else None
+
+
+def first_year_in_force(policy: Any) -> int:
+    """The first year the proposal changes a tax bill, ``start_year`` for most.
+
+    A proposal to keep a provision after it expires changes nothing until then:
+    the raised SALT cap runs through 2029 and the four temporary deductions
+    through 2028 whatever year the scoring window opens.
+    """
+    start = int(getattr(policy, "start_year", 2025) or 2025)
+    reform_path = getattr(policy, "salt_reform_path", None)
+    if reform_path is not None:
+        for year in range(start, start + int(getattr(policy, "duration_years", 10) or 10)):
+            if _salt_cap(policy.salt_baseline, year) != _salt_cap(reform_path, year):
+                return year
+    from .temporary_deductions import LAST_CURRENT_LAW_TAX_YEAR, TemporaryDeductionPolicy
+
+    if isinstance(policy, TemporaryDeductionPolicy):
+        return max(start, LAST_CURRENT_LAW_TAX_YEAR + 1)
+    return start
+
+
+__all__ = [
+    "MicrosimLaw",
+    "expired_rate_schedule",
+    "extends_only_the_rates",
+    "first_year_in_force",
+    "policy_to_microsim_law",
+]

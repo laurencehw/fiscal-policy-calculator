@@ -357,7 +357,7 @@ def preset_views_payload(
         cache[use_real_data] = build_default_comparison_models(api.FiscalPolicyScorer, use_real_data=use_real_data)
     return {
         "id": preset_id,
-        "distribution": distribution_view(policy),
+        "distribution": distribution_view(policy, result),
         "economic": economic_view(policy, result),
         "models": models_view(policy, cache[use_real_data]),
     }

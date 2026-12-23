@@ -188,7 +188,7 @@ def calculate_group_effect(
         else:
             excess_base = affected_taxable
     tax_change_total = rate_change * excess_base
-    tax_change_avg = (tax_change_total * 1e9) / affected_returns if affected_returns > 0 else 0.0
+    tax_change_avg = (tax_change_total * 1e9) / group.num_returns if group.num_returns > 0 else 0.0
     after_tax_income = group.total_agi - group.baseline_tax
     tax_change_pct_income = (tax_change_total / after_tax_income) * 100 if after_tax_income > 0 else 0.0
 
@@ -282,8 +282,7 @@ def calculate_credit_effect(policy: Policy, group: IncomeGroup, total_returns: i
     recipient_share *= (group.num_returns / total_returns) * 5
     units_in_group = units_millions * 1e6 * recipient_share
     tax_change_total = -credit_change * units_in_group * affected_fraction / 1e9
-    affected_returns = int(min(units_in_group, group.num_returns) * affected_fraction)
-    tax_change_avg = (tax_change_total * 1e9) / affected_returns if affected_returns > 0 else 0.0
+    tax_change_avg = (tax_change_total * 1e9) / group.num_returns if group.num_returns > 0 else 0.0
     after_tax_income = group.total_agi - group.baseline_tax
     tax_change_pct_income = (tax_change_total / after_tax_income) * 100 if after_tax_income > 0 else 0.0
 
@@ -307,87 +306,49 @@ def calculate_credit_effect(policy: Policy, group: IncomeGroup, total_returns: i
     )
 
 
-def calculate_tcja_effect(policy: Policy, group: IncomeGroup, total_returns: int) -> DistributionalResult:
+#: Who gets the cut from extending the whole 2017 law with its SALT cap, by AGI.
+#: Tier boundaries align with the IRS SOI 2022 decile floors so CBO's decile
+#: tables can match exactly; shares sum to 1.0 and are calibrated against CBO
+#: 54796 and CBO 60007. See docs/VALIDATION_NOTES.md section 3b.
+_TCJA_FULL_EXTENSION_TIERS: tuple[tuple[float, float, float], ...] = (
+    (0, 15_000, 0.005),
+    (15_000, 28_000, 0.018),
+    (28_000, 42_000, 0.032),
+    (42_000, 55_000, 0.048),
+    (55_000, 72_000, 0.058),
+    (72_000, 92_000, 0.073),
+    (92_000, 118_000, 0.092),
+    (118_000, 155_000, 0.126),
+    (155_000, 220_000, 0.180),
+    (220_000, 500_000, 0.135),
+    (500_000, 1_000_000, 0.070),
+    (1_000_000, float("inf"), 0.163),
+)
+
+
+def calculate_tcja_effect(policy: Any, group: IncomeGroup, total_returns: int) -> DistributionalResult:
+    """Distribution of a 2017-law extension, from published splits.
+
+    The package is shared out as CBO shares it (CBO 54796, CBO 60007; validated
+    against both decile tables). Extending everything except the SALT cap adds
+    what the cap would have raised, shared out as JCT shares a repeal of the cap
+    (JCX-4-24). The rates-only extension does not come here: the household
+    calculator can run it (``distribution_laws``).
     """
-    Calculate distributional effect for TCJA extension.
+    del total_returns
+    from .tcja import TCJA_COMPONENTS, TCJA_SALT_CAP
 
-    Uses published CBO/JCT TCJA distributional benchmarks (CBO 60007,
-    JCX-68-17) as the calibration target. Tiers span the full AGI
-    distribution and lookup uses the group midpoint so quintiles,
-    deciles, and JCT dollar brackets all resolve cleanly.
+    extended = policy.get_component_breakdown()
+    annual_cost = -policy.estimate_static_revenue_effect(0.0)
+    cap_cost = 0.0
+    if "salt_cap" not in extended and len(extended) == len(TCJA_COMPONENTS) - 1:
+        cap_cost = -TCJA_SALT_CAP.ten_year_cost_billions * policy.calibration_factor / 10.0
 
-    Validated against CBO_TCJA_2018 (decile) and CBO_TCJA_EXTENSION_2026
-    (decile). With SALT cap kept: top decile gets ~37% of the cut,
-    bottom decile ~0.5% — matching CBO within 2pp on most deciles.
-    """
-    ten_year_cost = getattr(policy, "ten_year_cost_billions", 4600)
-    extend_salt_cap = getattr(policy, "extend_salt_cap", True)
-    annual_cost = ten_year_cost / 10.0
-
-    # Ranged tiers covering the full AGI distribution. Tier boundaries
-    # align with IRS SOI 2022 decile floors so CBO decile benchmarks
-    # can match exactly; shares sum to 1.0 and are calibrated against
-    # CBO's published TCJA distributional tables (CBO 54796, CBO 60007).
-    #
-    # See docs/VALIDATION_NOTES.md §3b for the derivation.
-    if extend_salt_cap:
-        tcja_tiers = (
-            (0, 15_000, 0.005),
-            (15_000, 28_000, 0.018),
-            (28_000, 42_000, 0.032),
-            (42_000, 55_000, 0.048),
-            (55_000, 72_000, 0.058),
-            (72_000, 92_000, 0.073),
-            (92_000, 118_000, 0.092),
-            (118_000, 155_000, 0.126),
-            (155_000, 220_000, 0.180),
-            (220_000, 500_000, 0.135),
-            (500_000, 1_000_000, 0.070),
-            (1_000_000, float("inf"), 0.163),
-        )
-    else:
-        # Without SALT cap, more of the cut accrues to high-tax-state
-        # filers who bunch at $220K+. Shift ~5pp from middle to top.
-        tcja_tiers = (
-            (0, 15_000, 0.004),
-            (15_000, 28_000, 0.015),
-            (28_000, 42_000, 0.027),
-            (42_000, 55_000, 0.040),
-            (55_000, 72_000, 0.048),
-            (72_000, 92_000, 0.061),
-            (92_000, 118_000, 0.076),
-            (118_000, 155_000, 0.104),
-            (155_000, 220_000, 0.155),
-            (220_000, 500_000, 0.155),
-            (500_000, 1_000_000, 0.085),
-            (1_000_000, float("inf"), 0.230),
-        )
-
-    group_floor = float(group.floor)
-    group_ceiling = float(
-        group.ceiling if group.ceiling is not None else float("inf")
+    tax_change_total = -(
+        (annual_cost - cap_cost) * _sum_tier_overlap(_TCJA_FULL_EXTENSION_TIERS, group)
+        + cap_cost * _sum_tier_overlap(_TAX_EXPENDITURE_TIER_TABLES["SALT"], group)
     )
-
-    # Sum contributions from every tier the group overlaps. For a tier
-    # [lo, hi) with share s, the group gets an overlap fraction of
-    # (min(group_ceiling, hi) - max(group_floor, lo)) / (hi - lo), so a
-    # quintile that spans multiple tiers captures all of them and a
-    # decile that sub-divides a tier takes only its piece.
-    group_share = 0.0
-    for lo, hi, share in tcja_tiers:
-        overlap_lo = max(group_floor, lo)
-        overlap_hi = min(group_ceiling, hi)
-        if overlap_hi <= overlap_lo:
-            continue
-        if hi == float("inf"):
-            # Infinite tier: treat the group's portion above lo as
-            # capturing the full tier share (the tier is a point-mass
-            # on "top of distribution" that should not be pro-rated).
-            group_share += share
-        else:
-            group_share += share * (overlap_hi - overlap_lo) / (hi - lo)
-
-    tax_change_total = -annual_cost * group_share
+    group_share = -tax_change_total / annual_cost if annual_cost else 0.0
     tax_change_avg = (tax_change_total * 1e9) / group.num_returns if group.num_returns > 0 else 0.0
     after_tax_income = group.total_agi - group.baseline_tax
     tax_change_pct_income = (tax_change_total / after_tax_income) * 100 if after_tax_income > 0 else 0.0
@@ -660,7 +621,7 @@ def calculate_corporate_effect(policy: Policy, group: IncomeGroup, total_returns
 #: Wages as a share of AGI, the convention this bracket path has always used
 #: for payroll. It overstates wages at the very top, where AGI is mostly
 #: capital income, which is one reason this tier is labelled approximate.
-_PAYROLL_WAGE_SHARE_OF_AGI = 0.7
+PAYROLL_WAGE_SHARE_OF_AGI = 0.7
 
 
 def _payroll_exposure_per_return(policy: Any, avg_wages: float, year: int) -> float:
@@ -707,9 +668,9 @@ def _payroll_exposure_per_return(policy: Any, avg_wages: float, year: int) -> fl
     if getattr(policy, "expand_niit_to_passthrough", False):
         # Pass-through income has no column here; the slice of AGI above the
         # NIIT threshold that is not wages stands in for it.
-        avg_agi = avg_wages / _PAYROLL_WAGE_SHARE_OF_AGI
+        avg_agi = avg_wages / PAYROLL_WAGE_SHARE_OF_AGI
         above = max(0.0, avg_agi - NIIT_PARAMS["threshold_married"])
-        tax += above * (1 - _PAYROLL_WAGE_SHARE_OF_AGI) * NIIT_PARAMS["rate"]
+        tax += above * (1 - PAYROLL_WAGE_SHARE_OF_AGI) * NIIT_PARAMS["rate"]
 
     add_medicare_rate = getattr(policy, "additional_medicare_rate_change", 0.0) or 0.0
     if add_medicare_rate:
@@ -755,8 +716,8 @@ def calculate_payroll_effect(
     Bracket-path approximation: each SOI bracket slice in the group is
     represented by its average return, whose wages are taken as a fixed share
     of AGI, so a cap or donut threshold above a quintile's *average* still
-    reaches the high-wage brackets inside it. The table is a shape, not a
-    reconciliation to the revenue score.
+    reaches the high-wage brackets inside it. Only the split is used:
+    :mod:`fiscal_model.distribution_table` puts the dollars on the score.
     """
     year = int(getattr(policy, "start_year", 2025) or 2025)
     group_ceiling = group.ceiling if group.ceiling else float("inf")
@@ -766,8 +727,9 @@ def calculate_payroll_effect(
     tax_change_dollars = 0.0
     affected = 0.0
     for returns, avg_agi in slices:
+        # A class with negative AGI has losses, not negative wages.
         per_return = _payroll_exposure_per_return(
-            policy, avg_agi * _PAYROLL_WAGE_SHARE_OF_AGI, year
+            policy, max(0.0, avg_agi) * PAYROLL_WAGE_SHARE_OF_AGI, year
         )
         tax_change_dollars += per_return * returns
         if per_return != 0:
@@ -775,8 +737,7 @@ def calculate_payroll_effect(
     tax_change_total = tax_change_dollars / 1e9
     affected_fraction = min(1.0, affected / group.num_returns) if group.num_returns else 0.0
 
-    affected_returns = int(group.num_returns * affected_fraction)
-    tax_change_avg = (tax_change_total * 1e9) / affected_returns if affected_returns > 0 else 0.0
+    tax_change_avg = (tax_change_total * 1e9) / group.num_returns if group.num_returns > 0 else 0.0
     after_tax_income = group.total_agi - group.baseline_tax
     tax_change_pct_income = (tax_change_total / after_tax_income) * 100 if after_tax_income > 0 else 0.0
 
@@ -945,11 +906,12 @@ def policy_to_microsim_reforms(policy: Policy, year: int = 2025) -> dict:
     """
     Convert a Policy object into ``MicroTaxCalculator`` reform parameters.
 
-    The TPC-Microsim pilot in ``fiscal_model/models/comparison.py`` calls
-    this to derive the reform dict it passes to
-    ``MicroTaxCalculator.apply_reform``. Returning an empty dict means
-    "pilot cannot map this policy" — the caller is expected to raise
-    ``UnsupportedModelPolicyError`` in that case.
+    This is one side of a comparison: the proposal, measured against the
+    calculator's default law. Build's overlap measurement stacks several of
+    these on that one starting law. "Who pays" tables and the TPC-Microsim
+    pilot need the starting law named too, and read
+    :func:`fiscal_model.distribution_laws.policy_to_microsim_law`, which builds
+    on this mapping. An empty dict means the policy has no mapping.
 
     Coverage grows organically as policy classes gain microsim-relevant
     attributes. Today:
@@ -968,12 +930,10 @@ def policy_to_microsim_reforms(policy: Policy, year: int = 2025) -> dict:
     packages intentionally return ``{}`` so the TPC pilot reports
     "not representable" rather than inventing a score.
 
-    So does a credit policy whose counterfactual is **not** current law. The
-    microsim distributional path always computes its baseline leg from the
-    engine's own defaults, so a policy scored against the post-2025 sunset —
-    extending the $2,000 CTC, say — would come out as "no change" if its
-    reform schedule were handed over. Returning ``{}`` sends it to the
-    synthetic bracket path instead of reporting a silent zero.
+    So does a credit policy whose counterfactual is **not** current law. A
+    policy scored against the post-2025 sunset — extending the $2,000 CTC, say —
+    would come out as "no change" against the calculator's default law.
+    ``policy_to_microsim_law`` names its starting law instead.
     """
     del year  # reserved for year-specific baselines
     reforms: dict[str, Any] = {}

@@ -56,14 +56,22 @@ def test_a_cut_in_the_open_top_bracket_lands_on_its_floor():
     assert thresholds[1][1] == 10.0
 
 
-@pytest.mark.parametrize("preset_id", ["top-rate-39-6", "corporate-28pct"])
-def test_the_exported_quintiles_are_fifths(preset_id):
+def _site_table(preset_id: str) -> dict:
+    """The table the site shows on one proposal's page."""
     import api
     from fiscal_model.preset_ids import resolve_preset
     from fiscal_model.result_views import distribution_view
 
-    policy, _ = api._build_preset_policy(resolve_preset(preset_id))
-    view = distribution_view(policy)
+    policy, use_real_data = api._build_preset_policy(resolve_preset(preset_id))
+    scorer = api.FiscalPolicyScorer(
+        start_year=api.APP_DEFAULT_START_YEAR, use_real_data=use_real_data
+    )
+    return distribution_view(policy, scorer.score_policy(policy, dynamic=False))
+
+
+@pytest.mark.parametrize("preset_id", ["top-rate-39-6", "corporate-28pct"])
+def test_the_exported_quintiles_are_fifths(preset_id):
+    view = _site_table(preset_id)
     quintile = view["groupings"]["quintile"]
     assert quintile["equal_count"] is True
     counts = np.array([g["returns_millions"] for g in quintile["groups"]])
@@ -72,12 +80,7 @@ def test_the_exported_quintiles_are_fifths(preset_id):
 
 
 def test_the_corporate_bracket_method_reports_no_paying_more_count():
-    import api
-    from fiscal_model.preset_ids import resolve_preset
-    from fiscal_model.result_views import distribution_view
-
-    policy, _ = api._build_preset_policy(resolve_preset("corporate-28pct"))
-    quintile = distribution_view(policy)["groupings"]["quintile"]
+    quintile = _site_table("corporate-28pct")["groupings"]["quintile"]
     assert quintile["engine"] == "synthetic"
     assert quintile["counts_measured"] is False
     assert all(g["pct_with_increase"] is None for g in quintile["groups"])

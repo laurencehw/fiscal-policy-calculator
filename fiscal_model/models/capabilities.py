@@ -2,9 +2,9 @@
 Explicit per-engine support matrix for multi-model pilots.
 
 CBO-Style (and PWBM when opted in) score any policy the core FiscalPolicyScorer
-handles. TPC-Microsim only scores policies that map to a non-empty reform dict
-via ``policy_to_microsim_reforms``. Unsupported engines must be reported as
-"not representable" — never as silent zeros or fake agreement.
+handles. TPC-Microsim only scores policies that ``policy_to_microsim_law`` can
+state as two different laws in the pilot's year. Unsupported engines must be
+reported as "not representable" — never as silent zeros or fake agreement.
 """
 
 from __future__ import annotations
@@ -12,7 +12,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from fiscal_model.distribution_effects import policy_to_microsim_reforms
+from fiscal_model.distribution_laws import policy_to_microsim_law
+from fiscal_model.policies import CapitalGainsPolicy
 
 # Display names must match BaseScoringModel.name on the pilot adapters.
 CBO_ENGINE = "CBO-Style"
@@ -91,8 +92,8 @@ def _tpc_unsupported_reason(policy: Any) -> str:
         "enforcement": "IRS enforcement ROI is aggregate, not return-level.",
         "pharma": "Drug pricing is outside the income-tax microsim.",
         "capital_gains": (
-            "Preferential capital-gains rate reforms are not yet mapped to "
-            "microsim reform keys."
+            "A capital-gains rate change depends mostly on how many gains people "
+            "then choose to sell, and this pilot has no behavioral response."
         ),
         "tcja": (
             "Full TCJA packages are multi-provision; the pilot maps only "
@@ -114,18 +115,26 @@ def _tpc_unsupported_reason(policy: Any) -> str:
 def tpc_support(policy: Any, *, year: int | None = None) -> EngineSupport:
     """Return TPC-Microsim support for ``policy``."""
     score_year = int(year if year is not None else getattr(policy, "start_year", 2025) or 2025)
-    reforms = policy_to_microsim_reforms(policy, year=score_year)
-    if reforms:
-        keys = ", ".join(sorted(reforms.keys()))
+    law = None
+    if not isinstance(policy, CapitalGainsPolicy):
+        law = policy_to_microsim_law(policy, score_year)
+    if law is None:
         return EngineSupport(
             engine=TPC_ENGINE,
-            supported=True,
-            reason=f"Maps to microsim reforms: {keys}.",
+            supported=False,
+            reason=_tpc_unsupported_reason(policy),
         )
+    if law.baseline == law.reform:
+        return EngineSupport(
+            engine=TPC_ENGINE,
+            supported=False,
+            reason=f"This proposal changes nothing in {score_year}, the one year the pilot runs.",
+        )
+    keys = ", ".join(sorted({*law.baseline, *law.reform}))
     return EngineSupport(
         engine=TPC_ENGINE,
-        supported=False,
-        reason=_tpc_unsupported_reason(policy),
+        supported=True,
+        reason=f"Maps to microsim reforms: {keys}.",
     )
 
 

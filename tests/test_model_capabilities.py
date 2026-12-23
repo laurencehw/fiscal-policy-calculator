@@ -26,8 +26,9 @@ from fiscal_model.models.comparison import (
     compare_policy_models,
 )
 from fiscal_model.payroll import create_ss_donut_hole
-from fiscal_model.policies import PolicyType, TaxPolicy
+from fiscal_model.policies import CapitalGainsPolicy, PolicyType, TaxPolicy
 from fiscal_model.preset_handler import create_policy_from_preset
+from fiscal_model.tax_expenditures import create_keep_raised_salt_cap, create_repeal_salt_cap
 from fiscal_model.ui.tabs import multi_model
 
 
@@ -69,6 +70,30 @@ def test_ctc_and_eitc_map_to_microsim_reforms():
     assert "eitc_childless_max_credit" in policy_to_microsim_reforms(eitc)
     assert support_label(ctc) == "CBO+TPC"
     assert support_label(eitc) == "CBO+TPC"
+
+
+def test_a_capital_gains_rate_change_is_declined_for_want_of_a_response():
+    """It has a "Who pays" table, but a ten-year figure with no response would mislead."""
+    policy = CapitalGainsPolicy(
+        name="gains",
+        description="",
+        policy_type=PolicyType.CAPITAL_GAINS_TAX,
+        rate_change=0.05,
+        affected_income_threshold=1_000_000,
+    )
+    support = tpc_support(policy)
+    assert support.supported is False
+    assert "no behavioral response" in support.reason
+
+
+def test_a_proposal_that_changes_nothing_in_the_pilots_year_is_declined():
+    """The raised SALT cap is already law through 2029, so 2026 would read $0."""
+    policy = create_keep_raised_salt_cap()
+    support = tpc_support(policy, year=2026)
+    assert support.supported is False
+    assert "changes nothing in 2026" in support.reason
+    assert tpc_support(policy, year=2030).supported is True
+    assert tpc_support(create_repeal_salt_cap(), year=2026).supported is True
 
 
 def test_engine_support_matrix_default_engines():

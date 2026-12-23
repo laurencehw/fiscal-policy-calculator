@@ -1,0 +1,220 @@
+"""
+Put a "Who pays" table on its score's year and dollars, and say how it was made.
+
+The household file and the bracket method say how a tax change is split across
+income groups. The score says how large the change is and when it happens. The
+two used to be printed side by side, with totals that could differ several
+times over. Here one factor puts every group on the score's own effect in one
+fiscal year, before any behavioral response. Shares do not change, and the table
+adds up to the page. See ``planning/lanes/REVIEW_who_pays_tables.md``.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any
+
+from .corporate import CorporateTaxPolicy
+from .distribution_core import DistributionalAnalysis
+from .distribution_effects import PAYROLL_WAGE_SHARE_OF_AGI
+from .distribution_laws import MicrosimLaw, first_year_in_force, policy_to_microsim_law
+from .payroll import PayrollTaxPolicy
+from .tax_expenditures import TaxExpenditurePolicy
+from .tcja import TCJAExtensionPolicy
+from .temporary_deductions import TemporaryDeductionPolicy
+
+#: A year whose effect is at least this share of the next year's counts as a
+#: full year. Fiscal years catch only part of a tax that starts in January.
+FULL_YEAR_SHARE = 0.9
+#: Effects smaller than this, in billions, read as no effect.
+_NO_EFFECT_BILLIONS = 0.05
+#: One factor cannot fit a table whose groups move opposite ways. Movements
+#: smaller than this share of the total are noise.
+_OPPOSITE_WAYS_SHARE = 0.005
+
+#: Policies whose bracket method shares out a given total. Its own total says
+#: nothing new, so the page does not quote it as a second estimate.
+_SHARES_OUT_A_TOTAL = (
+    CorporateTaxPolicy,
+    TaxExpenditurePolicy,
+    TCJAExtensionPolicy,
+    TemporaryDeductionPolicy,
+)
+
+
+@dataclass(frozen=True)
+class ScoreYear:
+    """The fiscal year a table describes and the score's effect in it.
+
+    ``basis`` is ``"first_year"``, ``"first_full_year"`` when earlier years
+    catch only part of the change, or ``"phasing_in"`` when the change is still
+    growing in the window's last year, which is then the year shown.
+    ``billions`` is before any behavioral response; positive means people pay
+    more.
+    """
+
+    year: int
+    basis: str
+    billions: float
+
+
+def score_year(result: Any) -> ScoreYear | None:
+    """The first year of ``result`` that shows a full year of the change."""
+    effects = [
+        (int(year), float(billions))
+        for year, billions in zip(result.years, result.static_revenue_effect, strict=True)
+    ]
+    while effects and abs(effects[0][1]) < _NO_EFFECT_BILLIONS:
+        effects.pop(0)
+    for i, (year, billions) in enumerate(effects):
+        last = i + 1 == len(effects)
+        if last or abs(billions) >= FULL_YEAR_SHARE * abs(effects[i + 1][1]):
+            basis = "first_year" if i == 0 else "phasing_in" if last else "first_full_year"
+            return ScoreYear(year, basis, billions)
+    return None
+
+
+@dataclass(frozen=True)
+class TableScale:
+    """Multipliers from a method's own figures to the score's.
+
+    ``dollars`` applies to every tax change. ``returns`` and ``incomes`` carry
+    the count of returns and their incomes from the income year to the table's
+    year, so averages and tax rates are for that year too.
+    """
+
+    dollars: float = 1.0
+    returns: float = 1.0
+    incomes: float = 1.0
+
+
+def table_scale(
+    analysis: DistributionalAnalysis, target: ScoreYear | None, result: Any, income_year: int
+) -> TableScale | None:
+    """The scale that makes ``analysis`` add up to ``target``, or ``None``.
+
+    ``None`` when one factor cannot do it: the method and the score disagree on
+    the direction, or some groups gain while others lose.
+    """
+    own = analysis.total_tax_change
+    if target is None or own * target.billions <= 0:
+        return None
+    opposite = sum(r.tax_change_total for r in analysis.results if r.tax_change_total * own < 0)
+    if abs(opposite) > _OPPOSITE_WAYS_SHARE * abs(own):
+        return None
+
+    def growth(series: str) -> float:
+        start = result.baseline.income_base_index(income_year, series)
+        end = result.baseline.income_base_index(target.year, series)
+        return float(end / start) if start > 0 and end > 0 else 1.0
+
+    return TableScale(
+        dollars=target.billions / own,
+        returns=growth("rev_iit_returns_total"),
+        incomes=growth("rev_iit_agi"),
+    )
+
+
+def own_total(policy: Any, analysis: DistributionalAnalysis) -> float | None:
+    """The method's own total, or ``None`` when it only shares out a given one."""
+    if analysis.engine != "microsim" and isinstance(policy, _SHARES_OUT_A_TOTAL):
+        return None
+    return float(analysis.total_tax_change)
+
+
+def _changes_salt(law: MicrosimLaw) -> bool:
+    return "salt_cap" in law.baseline or "salt_cap" in law.reform
+
+
+def counts_measured(policy: Any, analysis: DistributionalAnalysis) -> bool:
+    """Whether the table can say how many returns pay more or less.
+
+    Only the household file counts returns one by one. For the SALT cap the
+    count depends on who itemizes, and the file has far too many itemizers.
+    """
+    if analysis.engine != "microsim":
+        return False
+    law = policy_to_microsim_law(policy, analysis.year)
+    return law is not None and not _changes_salt(law)
+
+
+def _bracket_split_note(policy: Any) -> str:
+    """Where the bracket method's split across incomes comes from."""
+    if isinstance(policy, TCJAExtensionPolicy):
+        note = (
+            "The split follows CBO's published table for the 2017 tax law, laid onto IRS income "
+            "classes."
+        )
+        if "salt_cap" not in policy.get_component_breakdown():
+            note += (
+                " The cost of dropping the SALT cap is split the way the Joint Committee on "
+                "Taxation splits a repeal of the cap."
+            )
+        return note
+    if isinstance(policy, TemporaryDeductionPolicy):
+        return (
+            "The split follows the incomes of people who claimed this deduction for 2025, as "
+            "the Treasury reported them."
+        )
+    if isinstance(policy, TaxExpenditurePolicy):
+        return (
+            "The split across income groups is my approximation, based on published work on who "
+            "uses this tax break."
+        )
+    if isinstance(policy, PayrollTaxPolicy):
+        wages = f"{PAYROLL_WAGE_SHARE_OF_AGI:.0%}"
+        if policy.expand_niit_to_passthrough:
+            other = f"{1 - PAYROLL_WAGE_SHARE_OF_AGI:.0%}"
+            return (
+                "The IRS income classes do not show business profits separately, so I take them "
+                f"to be {other} of income above the threshold."
+            )
+        return (
+            f"I take wages to be {wages} of income in every IRS income class, which overstates "
+            "wages at the top."
+        )
+    return ""
+
+
+def _incidence_note(policy: Any) -> str:
+    """Who is assumed to bear a tax that is not paid on a person's own return."""
+    if isinstance(policy, CorporateTaxPolicy):
+        return (
+            "I assume owners of capital bear three-quarters of the corporate tax and workers "
+            "one-quarter, the split CBO uses."
+        )
+    if isinstance(policy, PayrollTaxPolicy) and not policy.expand_niit_to_passthrough:
+        return (
+            "I assume workers bear both halves of the payroll tax, including the half their "
+            "employers send in, as published tables usually do."
+        )
+    return ""
+
+
+def table_notes(policy: Any, engine: str) -> list[str]:
+    """What a reader needs to know about this table beyond the figures in it."""
+    notes: list[str] = []
+    if engine == "microsim":
+        law = policy_to_microsim_law(policy, first_year_in_force(policy))
+        if law is not None:
+            notes.append(law.note)
+            if _changes_salt(law):
+                notes.append(
+                    "I do not show how many returns pay less. That depends on who itemizes, and "
+                    "the file has too many itemizers."
+                )
+    else:
+        notes += [_bracket_split_note(policy), _incidence_note(policy)]
+    return [note for note in notes if note]
+
+
+__all__ = [
+    "FULL_YEAR_SHARE",
+    "ScoreYear",
+    "TableScale",
+    "counts_measured",
+    "own_total",
+    "score_year",
+    "table_notes",
+    "table_scale",
+]

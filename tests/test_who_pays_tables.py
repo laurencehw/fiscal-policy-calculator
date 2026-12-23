@@ -1,0 +1,472 @@
+"""Every "Who pays" table on the site agrees with the score on its page.
+
+``planning/lanes/REVIEW_who_pays_tables.md``. The tables used to carry their own
+totals, several started from the wrong law, two groups of pages shared one
+table, and some averages counted only the people a proposal reaches.
+"""
+
+from __future__ import annotations
+
+from functools import cache
+from types import SimpleNamespace
+
+import numpy as np
+import pandas as pd
+import pytest
+
+import api
+from fiscal_model.distribution import DistributionalEngine, IncomeGroup, IncomeGroupType
+from fiscal_model.distribution_core import DistributionalAnalysis, DistributionalResult
+from fiscal_model.distribution_laws import (
+    expired_rate_schedule,
+    first_year_in_force,
+    policy_to_microsim_law,
+)
+from fiscal_model.distribution_table import score_year, table_scale
+from fiscal_model.microsim.engine import MicroTaxCalculator
+from fiscal_model.microsim.population import load_default_population
+from fiscal_model.policies import CapitalGainsPolicy, PolicyType, TaxPolicy
+from fiscal_model.preset_ids import resolve_preset
+from fiscal_model.result_views import distribution_view
+from fiscal_model.tax_expenditures_core import raised_cap_schedule, salt_cap_schedule
+
+#: Pages whose split comes from the household file, and that file's own total
+#: for one year, in billions. None of these moves with a new CBO baseline.
+HOUSEHOLD_PAGES = {
+    "across-the-board-rate-cut-5pp": -516.4,
+    "ctc-expansion-2021": -154.5,
+    "ctc-extension": -76.2,
+    "eitc-childless-expansion": -15.4,
+    "medicare-surcharge-2pp": 49.8,
+    "middle-class-rate-cut-2pp": -118.0,
+    "millionaire-surtax-5pp": 80.4,
+    "salt-cap-40k-permanent": -55.4,
+    "salt-cap-repeal": -57.3,
+    "tcja-rates-only": -257.2,
+    "top-rate-39-6": 31.4,
+    "top-rate-45": 64.0,
+    "ultra-millionaire-surtax-3pp": 38.4,
+}
+#: Pages whose split comes from IRS income classes.
+BRACKET_PAGES = {
+    "cap-employer-health-exclusion",
+    "car-loan-interest-deduction-permanent",
+    "charitable-deduction-cap",
+    "corporate-15pct",
+    "corporate-28pct",
+    "niit-expand",
+    "overtime-deduction-permanent",
+    "senior-deduction-permanent",
+    "ss-cap-90pct",
+    "ss-cap-eliminate",
+    "ss-donut-250k",
+    "ss-payroll-rate-13-4",
+    "step-up-basis-eliminate",
+    "tcja-extension-no-salt-cap",
+    "tcja-full-extension",
+    "tips-deduction-permanent",
+}
+PAGES = sorted({*HOUSEHOLD_PAGES, *BRACKET_PAGES})
+
+
+@cache
+def _page(preset_id: str):
+    """One proposal, its score and its tables, built as the export builds them."""
+    policy, use_real_data = api._build_preset_policy(resolve_preset(preset_id))
+    start = max(policy.start_year, api.APP_DEFAULT_START_YEAR)
+    scorer = api.FiscalPolicyScorer(start_year=start, use_real_data=use_real_data)
+    result = scorer.score_policy(policy, dynamic=False)
+    return policy, result, distribution_view(policy, result)
+
+
+def _fifths(preset_id: str) -> dict:
+    return _page(preset_id)[2]["groupings"]["quintile"]
+
+
+def _returns(**columns: list[float]) -> pd.DataFrame:
+    """A small file of single filers with nothing but the columns given."""
+    n = len(next(iter(columns.values())))
+    frame = pd.DataFrame(
+        {
+            name: np.zeros(n)
+            for name in (
+                "wages",
+                "interest_income",
+                "dividend_income",
+                "capital_gains",
+                "social_security",
+                "unemployment",
+                "children",
+                "married",
+            )
+        }
+    )
+    frame["weight"] = 1.0
+    frame["age_head"] = 45
+    for name, values in columns.items():
+        frame[name] = values
+    frame["agi"] = frame["wages"] + frame["capital_gains"] + frame["dividend_income"]
+    return frame
+
+
+class TestSiteTables:
+    def test_the_same_pages_have_a_table_as_before(self):
+        ids = [info.id for info in api.list_presets().presets]
+        assert {i for i in ids if _page(i)[2]["available"]} == set(PAGES)
+
+    @pytest.mark.parametrize("preset_id", PAGES)
+    def test_the_table_adds_up_to_the_score(self, preset_id):
+        _, result, view = _page(preset_id)
+        effect = dict(
+            zip(
+                (int(y) for y in result.years),
+                (float(x) for x in result.static_revenue_effect),
+                strict=True,
+            )
+        )
+        for table in view["groupings"].values():
+            total = table["total_tax_change_billions"]
+            assert table["scaled_to_score"] is True
+            assert total == pytest.approx(effect[table["year"]])
+            groups = table["groups"]
+            assert sum(
+                g["avg_tax_change"] * g["returns_millions"] / 1e3 for g in groups
+            ) == pytest.approx(total)
+            assert sum(g["share_of_total"] for g in groups) == pytest.approx(1.0)
+            for g in groups:
+                assert g["avg_tax_change"] * g["returns_millions"] / 1e3 == pytest.approx(
+                    g["share_of_total"] * total, rel=1e-6, abs=1e-6
+                )
+
+    @pytest.mark.parametrize("preset_id", sorted(HOUSEHOLD_PAGES))
+    def test_the_household_file_gives_the_registered_total(self, preset_id):
+        table = _fifths(preset_id)
+        assert table["engine"] == "microsim"
+        assert table["income_year"] == 2023
+        assert table["own_total_billions"] == pytest.approx(HOUSEHOLD_PAGES[preset_id], abs=0.1)
+
+    @pytest.mark.parametrize("preset_id", sorted(BRACKET_PAGES))
+    def test_the_bracket_method_counts_nobody(self, preset_id):
+        table = _fifths(preset_id)
+        assert table["engine"] == "synthetic"
+        assert table["income_year"] == 2022
+        assert table["counts_measured"] is False
+        assert table["pct_with_increase"] is None
+        assert all(g["pct_with_decrease"] is None for g in table["groups"])
+
+    def test_only_the_salt_pages_drop_the_count_among_household_tables(self):
+        uncounted = {p for p in HOUSEHOLD_PAGES if not _fifths(p)["counts_measured"]}
+        assert uncounted == {"salt-cap-repeal", "salt-cap-40k-permanent"}
+        top_rate = _fifths("top-rate-39-6")
+        assert 0 < top_rate["groups"][-1]["pct_with_increase"] < 100
+        assert top_rate["groups"][0]["pct_with_increase"] == 0
+
+    def test_no_two_pages_share_a_table(self):
+        tables = {
+            tuple(round(g["avg_tax_change"], 2) for g in _fifths(p)["groups"]) for p in PAGES
+        }
+        assert len(tables) == len(PAGES)
+
+    @pytest.mark.parametrize(
+        ("preset_id", "year", "basis"),
+        [
+            ("top-rate-39-6", 2026, "first_year"),
+            ("ss-donut-250k", 2027, "first_full_year"),
+            ("corporate-28pct", 2027, "first_full_year"),
+            ("salt-cap-40k-permanent", 2030, "first_year"),
+            ("tips-deduction-permanent", 2030, "first_full_year"),
+            ("ss-payroll-rate-13-4", 2035, "phasing_in"),
+        ],
+    )
+    def test_the_year_is_the_first_full_one(self, preset_id, year, basis):
+        table = _fifths(preset_id)
+        assert (table["year"], table["year_basis"]) == (year, basis)
+
+    def test_payroll_taxes_are_never_negative(self):
+        """Income classes that lost money had negative wages, so a tax rise cut their tax."""
+        for table in _page("ss-payroll-rate-13-4")[2]["groupings"].values():
+            assert all(g["avg_tax_change"] >= 0 for g in table["groups"])
+
+    def test_a_rate_rise_lifts_effective_rates_by_its_share_of_income(self):
+        table = _fifths("millionaire-surtax-5pp")
+        top = table["groups"][-1]
+        assert top["new_etr"] > top["baseline_etr"]
+        for g in table["groups"][:-1]:
+            assert g["new_etr"] == pytest.approx(g["baseline_etr"], abs=1e-6)
+
+    def test_every_page_says_which_laws_or_which_source(self):
+        plain = {
+            "across-the-board-rate-cut-5pp",
+            "eitc-childless-expansion",
+            "middle-class-rate-cut-2pp",
+            "top-rate-39-6",
+            "top-rate-45",
+        }
+        for preset_id in PAGES:
+            notes = _page(preset_id)[2]["notes"]
+            assert bool(notes) is (preset_id not in plain), preset_id
+            assert all(note.endswith(".") and "\N{EM DASH}" not in note for note in notes)
+
+    def test_taxes_not_paid_on_a_return_say_who_is_assumed_to_bear_them(self):
+        assumed = {p for p in PAGES if any("I assume" in n for n in _page(p)[2]["notes"])}
+        assert assumed == {
+            "corporate-15pct",
+            "corporate-28pct",
+            "ss-cap-90pct",
+            "ss-cap-eliminate",
+            "ss-donut-250k",
+            "ss-payroll-rate-13-4",
+        }
+
+
+class TestTwoLaws:
+    def test_no_settings_is_the_plain_calculation(self):
+        """The seven published tables rest on this: their starting law is empty."""
+        returns = load_default_population().iloc[::20]
+        calculator = MicroTaxCalculator(year=2026)
+        plain = calculator.calculate(returns)
+        pd.testing.assert_frame_equal(calculator.apply_reform(returns, {}), plain)
+
+    def test_repealing_the_salt_cap_starts_from_the_cap_in_law(self):
+        policy = _page("salt-cap-repeal")[0]
+        law = policy_to_microsim_law(policy, 2026)
+        assert law.baseline == {"salt_cap": salt_cap_schedule(2026)}
+        assert law.reform == {"salt_cap": None}
+        # The cap is back at $10,000 in 2030, which is the calculator's default.
+        assert policy_to_microsim_law(policy, 2030).baseline == {}
+
+    def test_keeping_the_raised_salt_cap_changes_nothing_until_2030(self):
+        policy = _page("salt-cap-40k-permanent")[0]
+        assert first_year_in_force(policy) == 2030
+        before = policy_to_microsim_law(policy, 2029)
+        assert before.baseline == before.reform
+        after = policy_to_microsim_law(policy, 2030)
+        assert after.baseline == {}
+        assert after.reform == {"salt_cap": raised_cap_schedule(2030)}
+
+    @pytest.mark.parametrize("preset_id", ["ctc-expansion-2021", "ctc-extension"])
+    def test_child_credits_start_from_the_credit_their_score_starts_from(self, preset_id):
+        law = policy_to_microsim_law(_page(preset_id)[0])
+        assert law.baseline["ctc_amount"] == 1_000
+        assert law.reform["ctc_amount"] > 1_000
+
+    def test_the_rates_only_extension_starts_from_the_expired_schedule(self):
+        law = policy_to_microsim_law(_page("tcja-rates-only")[0])
+        assert law.reform == {}
+        schedule = law.baseline["ordinary_schedule"]
+        assert schedule == expired_rate_schedule()
+        assert schedule["rates"] == pytest.approx([0.10, 0.15, 0.25, 0.28, 0.33, 0.35, 0.396])
+        for status in ("single", "married"):
+            assert schedule[status][0] == 0
+            assert schedule[status] == sorted(schedule[status])
+        # The whole-package extensions have no such mapping.
+        assert policy_to_microsim_law(_page("tcja-full-extension")[0]) is None
+        assert policy_to_microsim_law(_page("tcja-extension-no-salt-cap")[0]) is None
+
+    @pytest.mark.parametrize(
+        ("preset_id", "income"),
+        [
+            ("top-rate-39-6", None),
+            ("millionaire-surtax-5pp", "taxable"),
+            ("medicare-surcharge-2pp", "taxable"),
+            ("ultra-millionaire-surtax-3pp", "agi"),
+        ],
+    )
+    def test_an_added_rate_applies_to_the_income_its_score_uses(self, preset_id, income):
+        policy = _page(preset_id)[0]
+        law = policy_to_microsim_law(policy)
+        assert law.reform.get("income_rate_change_base") == income
+        assert policy.ordinary_income_base is (income is None)
+
+    def test_temporary_deductions_start_after_they_expire(self):
+        assert first_year_in_force(_page("tips-deduction-permanent")[0]) == 2029
+        assert first_year_in_force(_page("top-rate-39-6")[0]) == 2026
+
+    def test_a_capital_gains_rate_change_maps_and_no_change_does_not(self):
+        def policy(change: float) -> CapitalGainsPolicy:
+            return CapitalGainsPolicy(
+                name="gains",
+                description="",
+                policy_type=PolicyType.CAPITAL_GAINS_TAX,
+                rate_change=change,
+                affected_income_threshold=1_000_000,
+            )
+
+        assert policy_to_microsim_law(policy(0.05)).reform == {
+            "capital_gains_rate_change": 0.05,
+            "capital_gains_rate_change_threshold": 1_000_000,
+        }
+        assert policy_to_microsim_law(policy(0.0)) is None
+
+
+class TestHouseholdCalculator:
+    """By-hand checks of the settings this lane added."""
+
+    @pytest.mark.parametrize("change", [0.05, -0.30])
+    def test_a_gains_rate_change_reaches_gains_stacked_above_the_threshold(self, change):
+        returns = _returns(wages=[100_000.0, 300_000.0], capital_gains=[50_000.0, 50_000.0])
+        calculator = MicroTaxCalculator(year=2025)
+        before = calculator.calculate(returns)
+        after = calculator.apply_reform(
+            returns,
+            {"capital_gains_rate_change": change, "capital_gains_rate_change_threshold": 120_000},
+        )
+        taxable = before["taxable_income"].to_numpy()
+        # The first filer's gains straddle the threshold; the second's sit above it.
+        reached = np.array([taxable[0] - 120_000, 50_000])
+        # A cut cannot take the 15 percent rate below zero.
+        expected = reached * max(change, -0.15)
+        np.testing.assert_allclose(after["final_tax"] - before["final_tax"], expected)
+
+    @pytest.mark.parametrize(
+        ("base", "income"),
+        [
+            ("ordinary", lambda r: r["taxable_income"] - r["capital_gains"]),
+            ("taxable", lambda r: r["taxable_income"]),
+            ("agi", lambda r: r["agi"]),
+        ],
+    )
+    def test_the_added_rate_applies_to_the_named_income(self, base, income):
+        returns = _returns(wages=[400_000.0], capital_gains=[300_000.0])
+        calculator = MicroTaxCalculator(year=2025)
+        before = calculator.calculate(returns)
+        after = calculator.apply_reform(
+            returns,
+            {
+                "income_rate_change": 0.02,
+                "income_rate_change_threshold": 100_000,
+                "income_rate_change_base": base,
+            },
+        )
+        added = float((after["final_tax"] - before["final_tax"]).iloc[0])
+        assert added == pytest.approx(0.02 * (float(income(before).iloc[0]) - 100_000))
+
+    def test_an_unknown_income_is_refused(self):
+        with pytest.raises(ValueError, match="income_rate_change_base"):
+            MicroTaxCalculator(year=2025).apply_reform(
+                _returns(wages=[50_000.0]),
+                {"income_rate_change": 0.01, "income_rate_change_base": "wages"},
+            )
+
+    @pytest.mark.parametrize("year", [2025, 2028, 2031])
+    def test_the_shrinking_salt_cap_is_the_same_for_one_filer_or_many(self, year):
+        schedule = salt_cap_schedule(year)
+        incomes = np.array([0.0, 100_000.0, 500_000.0, 550_000.0, 600_000.0, 5_000_000.0])
+        assert schedule.caps_at(incomes) == pytest.approx(
+            [schedule.cap_at(income) for income in incomes]
+        )
+
+
+class TestScoreYear:
+    @staticmethod
+    def _score(*effects: float) -> SimpleNamespace:
+        return SimpleNamespace(
+            years=np.arange(2026, 2026 + len(effects)), static_revenue_effect=np.array(effects)
+        )
+
+    @pytest.mark.parametrize(
+        ("effects", "expected"),
+        [
+            ((10.0, 10.5, 11.0), (2026, "first_year", 10.0)),
+            ((-10.0, -10.5, -11.0), (2026, "first_year", -10.0)),
+            ((7.0, 10.0, 10.5), (2027, "first_full_year", 10.0)),
+            ((0.0, 0.0, 7.0, 10.0, 10.5), (2029, "first_full_year", 10.0)),
+            ((0.0, 0.0, 10.0, 10.5), (2028, "first_year", 10.0)),
+            ((1.0, 2.0, 3.0, 4.0), (2029, "phasing_in", 4.0)),
+            ((0.0, 0.0, 5.0), (2028, "first_year", 5.0)),
+        ],
+    )
+    def test_rule(self, effects, expected):
+        found = score_year(self._score(*effects))
+        assert (found.year, found.basis, found.billions) == expected
+
+    def test_a_score_with_no_effect_has_no_year(self):
+        assert score_year(self._score(0.0, 0.0, 0.01)) is None
+
+
+class TestScaling:
+    """One factor puts a table on its score, or nothing does."""
+
+    @staticmethod
+    def _analysis(*changes: float) -> DistributionalAnalysis:
+        policy = _page("top-rate-39-6")[0]
+        results = [
+            DistributionalResult(
+                income_group=IncomeGroup(
+                    name=f"group {i}", floor=0, ceiling=None, num_returns=1_000_000
+                ),
+                tax_change_total=change,
+                tax_change_avg=change * 1e3,
+                tax_change_pct_income=0.0,
+                share_of_total_change=change / sum(changes),
+                pct_with_increase=0.0,
+                pct_with_decrease=0.0,
+                pct_unchanged=100.0,
+                baseline_etr=0.1,
+                new_etr=0.1,
+            )
+            for i, change in enumerate(changes)
+        ]
+        return DistributionalAnalysis(
+            policy=policy,
+            year=2026,
+            group_type=IncomeGroupType.QUINTILE,
+            results=results,
+            total_tax_change=sum(changes),
+            engine="microsim",
+        )
+
+    def _view(self, *changes: float) -> dict:
+        policy, result, _ = _page("top-rate-39-6")
+        engine = SimpleNamespace(
+            data_year=2022, analyze_policy=lambda *args, **kwargs: self._analysis(*changes)
+        )
+        return distribution_view(policy, result, engine)["groupings"]["quintile"]
+
+    def test_groups_that_move_together_are_scaled(self):
+        table = self._view(1.0, 3.0)
+        score = score_year(_page("top-rate-39-6")[1])
+        assert table["scaled_to_score"] is True
+        assert table["total_tax_change_billions"] == pytest.approx(score.billions)
+        assert table["own_total_billions"] == pytest.approx(4.0)
+
+    @pytest.mark.parametrize(
+        "changes", [(-1.0, 5.0), (-1.0, -3.0)], ids=["some gain", "wrong direction"]
+    )
+    def test_otherwise_the_method_keeps_its_own_dollars(self, changes):
+        table = self._view(*changes)
+        assert table["scaled_to_score"] is False
+        assert table["total_tax_change_billions"] == pytest.approx(sum(changes))
+        assert [g["avg_tax_change"] for g in table["groups"]] == pytest.approx(
+            [c * 1e3 for c in changes]
+        )
+        assert [g["returns_millions"] for g in table["groups"]] == [1.0, 1.0]
+
+    def test_returns_and_incomes_grow_with_the_scores_own_projection(self):
+        _, result, _ = _page("top-rate-39-6")
+        scale = table_scale(self._analysis(1.0, 3.0), score_year(result), result, 2023)
+        assert 1.0 < scale.returns < scale.incomes
+        same_year = table_scale(self._analysis(1.0, 3.0), score_year(result), result, 2026)
+        assert (same_year.returns, same_year.incomes) == (1.0, 1.0)
+
+
+def test_a_proposal_that_is_not_a_tax_has_no_table():
+    view = distribution_view(SimpleNamespace(name="spending"), result=None)
+    assert view == {"available": False, "reason": "not_a_tax_policy", "notes": [], "groupings": {}}
+
+
+def test_averages_count_every_return_in_the_bracket_method():
+    """A surtax above $1M reaches few returns in its class; the average is over all of them."""
+    engine = DistributionalEngine(data_year=2022)
+    policy = TaxPolicy(
+        name="surtax",
+        description="",
+        policy_type=PolicyType.INCOME_TAX,
+        rate_change=0.05,
+        affected_income_threshold=1_000_000,
+    )
+    analysis = engine.analyze_policy(policy, prefer_microsim=False)
+    for r in analysis.results:
+        assert r.tax_change_avg * r.income_group.num_returns / 1e9 == pytest.approx(
+            r.tax_change_total
+        )

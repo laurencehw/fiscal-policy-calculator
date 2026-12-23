@@ -111,9 +111,8 @@ def distribution_not_representable(policy: Any, dist_analysis: Any) -> bool:
 
     # Zero output everywhere: only representable families may claim "flat".
     try:
-        from fiscal_model.distribution_effects import policy_to_microsim_reforms
+        from fiscal_model.distribution_laws import policy_to_microsim_law
 
-        year = int(getattr(policy, "start_year", 2025) or 2025)
-        return not policy_to_microsim_reforms(policy, year=year)
+        return policy_to_microsim_law(policy, int(dist_analysis.year)) is None
     except Exception:
         return True

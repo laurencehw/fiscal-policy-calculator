@@ -117,8 +117,9 @@ class MicroTaxCalculator:
         self.actc_earned_threshold = CTC_CURRENT_LAW["refund_threshold"]
         self.actc_phasein_rate = CTC_CURRENT_LAW["refund_rate"]
 
-        # SALT Cap (TCJA, 2017+)
-        self.salt_cap = 10000  # None = no cap
+        # SALT Cap (TCJA, 2017+). None = no cap; an object with ``caps_at`` (a
+        # ``SaltCapYear``) sets a limit that varies with each return's AGI.
+        self.salt_cap = 10000
 
         # AMT parameters (2025, IRC §55 as amended by TCJA). Exemption, phase-out
         # threshold and phase-out rate are Rev. Proc. 2024-40 sec. 3.11, as
@@ -216,7 +217,8 @@ class MicroTaxCalculator:
         Args:
             pop: DataFrame with columns: agi, wages, married, children, weight, age_head
                  Optional: itemized_deductions, investment_income
-            salt_cap: Override SALT cap. None = no cap, 10000 = $10K cap (TCJA), etc.
+            salt_cap: Override SALT cap. None = no cap, 10000 = $10K cap (TCJA),
+                or an object whose ``caps_at(agi)`` returns one limit per return.
             rate_adder: (threshold, rate) that ``apply_reform`` adds after this
                 call. Only the limit on the value of gifts reads it.
         """
@@ -243,7 +245,12 @@ class MicroTaxCalculator:
                 df.loc[:, 'state_and_local_taxes'] = 0
             salt_original = df['state_and_local_taxes'].copy()
             if active_salt_cap is not None:
-                df.loc[:, 'state_and_local_taxes'] = df['state_and_local_taxes'].clip(upper=active_salt_cap)
+                limit = (
+                    active_salt_cap.caps_at(df['agi'].to_numpy(dtype=float))
+                    if hasattr(active_salt_cap, 'caps_at')
+                    else active_salt_cap
+                )
+                df.loc[:, 'state_and_local_taxes'] = df['state_and_local_taxes'].clip(upper=limit)
 
             disallowed_salt = salt_original - df['state_and_local_taxes']
             df.loc[:, 'itemized_after_salt_cap'] = df['itemized_deductions'] - disallowed_salt
@@ -384,6 +391,30 @@ class MicroTaxCalculator:
         amt_15 = np.clip(np.minimum(top, thr1) - np.maximum(ordinary_ti, thr0), 0, None)
         amt_20 = np.clip(top - np.maximum(ordinary_ti, thr1), 0, None)
         return amt_15 * self.ltcg_rates[1] + amt_20 * self.ltcg_rates[2]
+
+    def _gains_rate_change_tax(
+        self, df: pd.DataFrame, threshold: float, change: float
+    ) -> np.ndarray:
+        """Extra tax when the gains and dividends rates move by ``change``.
+
+        Gains sit on top of ordinary taxable income, so the part that counts as
+        above ``threshold`` is the part stacked above it. A cut stops at zero:
+        gains already taxed at 0% cannot be cut further.
+        """
+        is_married = df['married'].values == 1
+        taxable = np.maximum(0, df['taxable_income'].values)
+        pref = np.minimum(self.preferential_income(df), taxable)
+        ordinary = taxable - pref
+        floors = [
+            np.where(is_married, self.ltcg_thresholds_married[i], self.ltcg_thresholds_single[i])
+            for i in range(len(self.ltcg_rates))
+        ]
+        extra = np.zeros(len(df))
+        for i, rate in enumerate(self.ltcg_rates):
+            low = np.maximum(np.maximum(ordinary, floors[i]), threshold)
+            high = taxable if i + 1 == len(floors) else np.minimum(taxable, floors[i + 1])
+            extra += np.clip(high - low, 0, None) * (max(0.0, rate + change) - rate)
+        return extra
 
     def _calculate_income_tax_vectorized(self, df: pd.DataFrame) -> np.ndarray:
         """Income tax = ordinary brackets on ordinary income + preferential
@@ -676,6 +707,22 @@ class MicroTaxCalculator:
 
         return niit
 
+    def _rate_change_base(self, df: pd.DataFrame, base: str) -> np.ndarray:
+        """The income an added rate applies to, before its threshold.
+
+        A bracket-rate change does not touch gains and dividends taxed at
+        preferential rates, so ``'ordinary'`` leaves them out. A surtax written
+        on taxable income or AGI reaches them.
+        """
+        if base == 'agi':
+            return np.maximum(0, df['agi'].values)
+        taxable = np.maximum(0, df['taxable_income'].values)
+        if base == 'taxable':
+            return taxable
+        if base != 'ordinary':
+            raise ValueError(f"Unknown income_rate_change_base {base!r}")
+        return np.maximum(0, taxable - np.minimum(self.preferential_income(df), taxable))
+
     def apply_reform(self, pop: pd.DataFrame, reforms: dict) -> pd.DataFrame:
         """
         Apply policy reforms and calculate.
@@ -702,11 +749,19 @@ class MicroTaxCalculator:
                 - 'rebate_per_person': per-person recovery rebate
                 - 'rebate_phaseout_start_single' / '_end_single' and the
                   married pair: the band the rebate phases out across
-                - 'salt_cap': new SALT cap (None = uncapped)
+                - 'salt_cap': new SALT cap (None = uncapped; a ``SaltCapYear``
+                  for a limit that shrinks with income)
+                - 'ordinary_schedule': a whole ordinary rate schedule,
+                  ``{'single': floors, 'married': floors, 'rates': rates}``
                 - 'std_deduction_bonus': additional std deduction
                 - 'new_top_rate': override top marginal rate
                 - 'income_rate_change': rate change above income_rate_change_threshold
-                - 'income_rate_change_threshold': taxable-income threshold for rate change
+                - 'income_rate_change_threshold': threshold for that change
+                - 'income_rate_change_base': the income it applies to: 'ordinary'
+                  taxable income (the default), all 'taxable' income including
+                  gains and dividends, or 'agi'
+                - 'capital_gains_rate_change' / '_threshold': change in the rates
+                  on gains and dividends stacked above the threshold
                 - 'eitc_expansion': multiplier for EITC amounts (e.g., 1.5)
                 - 'amt_exemption_adjustment': adjustment to AMT exemption
                 - 'charitable_value_cap': most a dollar of gifts may save (0.28)
@@ -743,6 +798,13 @@ class MicroTaxCalculator:
             if 'new_top_rate' in reforms:
                 self.rates_single[-1] = reforms['new_top_rate']
                 self.rates_mfj[-1] = reforms['new_top_rate']
+
+            if 'ordinary_schedule' in reforms:
+                schedule = reforms['ordinary_schedule']
+                self.brackets_single = list(schedule['single'])
+                self.brackets_mfj = list(schedule['married'])
+                self.rates_single = list(schedule['rates'])
+                self.rates_mfj = list(schedule['rates'])
 
             # Apply CTC change. ``ctc_amount`` on its own also moves the
             # under-6 amount and the protected amount, so a plain "raise the
@@ -840,16 +902,22 @@ class MicroTaxCalculator:
                     float(reforms.get('income_rate_change', 0.0) or 0.0),
                 ),
             )
-            if 'income_rate_change' in reforms:
-                threshold = float(reforms.get('income_rate_change_threshold', 0.0) or 0.0)
-                rate_change = float(reforms['income_rate_change'])
-                taxable_income = result['taxable_income'].values
-                # An ordinary-rate change does not touch preferentially-taxed
-                # capital gains / qualified dividends — apply it to ordinary
-                # taxable income above the threshold only.
-                pref = np.minimum(self.preferential_income(result), np.maximum(0, taxable_income))
-                ordinary_ti = np.maximum(0, taxable_income - pref)
-                adjustment = np.maximum(0, ordinary_ti - threshold) * rate_change
+            if 'income_rate_change' in reforms or 'capital_gains_rate_change' in reforms:
+                adjustment = np.zeros(len(result))
+                if 'income_rate_change' in reforms:
+                    threshold = float(reforms.get('income_rate_change_threshold', 0.0) or 0.0)
+                    base = self._rate_change_base(
+                        result, reforms.get('income_rate_change_base', 'ordinary')
+                    )
+                    adjustment = (
+                        np.maximum(0, base - threshold) * float(reforms['income_rate_change'])
+                    )
+                if 'capital_gains_rate_change' in reforms:
+                    adjustment = adjustment + self._gains_rate_change_tax(
+                        result,
+                        float(reforms.get('capital_gains_rate_change_threshold', 0.0) or 0.0),
+                        float(reforms['capital_gains_rate_change']),
+                    )
                 result.loc[:, 'income_rate_change_adjustment'] = adjustment
                 # Do NOT floor at zero: the adjustment is zero below the
                 # threshold, so this must not wipe out refundable-credit refunds

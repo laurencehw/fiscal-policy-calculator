@@ -360,6 +360,55 @@ def test_tpc_refuses_a_salt_reform_its_microdata_cannot_see():
         model.score(create_repeal_salt_cap())
 
 
+def _investor() -> pd.DataFrame:
+    population = _population_without_itemized_columns()
+    return population.assign(wages=1_500_000, capital_gains=1_500_000, agi=3_000_000)
+
+
+@pytest.mark.parametrize(
+    ("ordinary_only", "taxed", "words"),
+    [
+        (True, 1_500_000, "ordinary taxable income above"),
+        (False, 3_000_000, "including capital gains and dividends"),
+    ],
+)
+def test_tpc_adds_a_rate_to_the_income_the_score_uses(ordinary_only, taxed, words):
+    """The three surtax pages scored a rise on gains here as if gains were exempt."""
+    policy = TaxPolicy(
+        name="+5pp above $1M",
+        description="",
+        policy_type=PolicyType.INCOME_TAX,
+        rate_change=0.05,
+        affected_income_threshold=1_000_000,
+        ordinary_income_base=ordinary_only,
+        duration_years=1,
+    )
+
+    result = TPCMicrosimModel(population=_investor()).score(policy)
+
+    deduction = -result.ten_year_cost * 1e9 / 0.05 - (taxed - 1_000_000)
+    assert -40_000 < deduction < -25_000  # one married couple's standard deduction
+    assert any(words in note for note in result.metadata["notes"])
+
+
+def test_tpc_runs_a_credit_from_the_law_its_score_starts_from():
+    from fiscal_model.credits import create_biden_ctc_2021
+
+    population = _population_without_itemized_columns().assign(
+        wages=90_000, agi=90_000, children=2
+    )
+    policy = create_biden_ctc_2021()
+    policy.start_year = 2026
+    policy.duration_years = 1
+
+    result = TPCMicrosimModel(population=population).score(policy)
+
+    assert result.metadata["starting_law"]["ctc_amount"] == 1_000
+    # Two children, each worth at least $2,000 more than the $1,000 credit.
+    assert result.ten_year_cost * 1e9 >= 4_000
+    assert any("$1,000 per child" in note for note in result.metadata["notes"])
+
+
 def test_tpc_notes_describe_a_threshold_zero_rate_change_as_every_bracket():
     """A threshold-0 rate change maps to the every-bracket adder, not the top rate."""
     population = _population_without_itemized_columns()
