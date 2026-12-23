@@ -493,9 +493,9 @@ _QUICK_START_CARDS: tuple[dict[str, Any], ...] = (
             "reconciliation law — this scores extension as CBO evaluated it "
             "beforehand"
         ),
-        "headline": "▲ +$4.6T to deficit",
+        "headline": "▲ +$3.4T to deficit",
         "headline_color": "#d9534f",
-        "source": "10-yr, CBO May 2024",
+        "source": "2025-2034 before interest, CBO May 2024",
         "preset": {
             "sidebar_analysis_mode": "📋 Tax proposal (preset)",
             "sidebar_policy_area": "TCJA / Individual",
