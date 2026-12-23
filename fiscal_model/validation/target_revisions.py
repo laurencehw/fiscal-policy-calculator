@@ -193,6 +193,17 @@ TCJA_SCOPE_ENTERED_DATE = "2026-12-23"
 #: Commit in which the two extension rows were first actually scored.
 TCJA_SCOPE_FIRST_SCORED_COMMIT = "15a78df8769062b33e2658b2ba0b80a41562991c"
 
+#: Commit that entered the estate bill's row — lane
+#: ``planning/lanes/REVIEW_todays_law.md``. The supersession moves a figure the
+#: runner reads, so the two-commit split applies: the ledger row lands here and
+#: the commit that follows writes the figure into ``scenarios.py`` and
+#: ``CBO_SCORE_MAP``.
+TODAYS_LAW_ENTERED_COMMIT = "pending (stamped in the following commit)"
+TODAYS_LAW_ENTERED_DATE = "2026-12-23"
+
+#: Commit in which the estate bill's row was first actually scored.
+TODAYS_LAW_FIRST_SCORED_COMMIT = "pending (stamped in the following commit)"
+
 #: Commit of owner decision (4) — ``planning/HIGH_STAKES_ACCURACY.md`` §4 —
 #: which withdraws the two pharma targets H9 searched and recommended
 #: retiring. These are the ledger's **first two retirements**.
@@ -2114,6 +2125,73 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
         ),
     ),
     # ------------------------------------------------------------------
+    # REVIEW-todays-law — the 2021 estate bill: JCT's printed total, on a row
+    # that now builds the bill's own exemption and rates
+    # ------------------------------------------------------------------
+    CalibratedTarget(
+        revision_id="biden_estate_reform.v1",
+        policy_id="biden_estate_reform",
+        official_10yr_billions=-450.0,
+        source_name="Joint Committee on Taxation, rounded by the record",
+        source_date="2021-03",
+        window="stated as 10-year; the document covers FY2021-2031",
+        entered_commit="unknown (predates the validation manifest)",
+        entered_date="2025-12-08",
+        first_scoring_run_commit="unknown (predates the validation manifest)",
+        superseded_by="biden_estate_reform.v2",
+        reason=(
+            "A rounding of JCT's $429.6B, and the module's annual amount was "
+            "the rounded figure over ten, so the 0.0% this row reported was "
+            "arithmetic. The Wave 4 pass (2026-09-02) opened JCT's letter and "
+            "left the target, because the module built an exemption of $3.5M "
+            "and one 45% rate while JCT scored a ten-section bill with rates "
+            "up to 65%, on a law whose exemption was due to halve in 2026. "
+            "The row now builds that bill's exemption and all four of its "
+            "rates on that law and over those years, so most of that reason "
+            "has gone."
+        ),
+    ),
+    CalibratedTarget(
+        revision_id="biden_estate_reform.v2",
+        policy_id="biden_estate_reform",
+        official_10yr_billions=-429.6,
+        source_name="Joint Committee on Taxation",
+        source_document=(
+            "Joint Committee on Taxation, letter from Thomas A. Barthold to "
+            "Sen. Bernard Sanders estimating the 'For the 99.5 Percent Act' "
+            "(draft GAI21423 NYM)"
+        ),
+        source_url=(
+            "https://www.sanders.senate.gov/wp-content/uploads/"
+            "For-the-99.5-Act-JCT-Score.pdf"
+        ),
+        source_date="2021-03",
+        source_table="Estimated revenue effects, fiscal years (billions of dollars)",
+        source_row="Total, For the 99.5 Percent Act",
+        source_page="letter p. 5",
+        window="FY2021-2031",
+        entered_commit=TODAYS_LAW_ENTERED_COMMIT,
+        entered_date=TODAYS_LAW_ENTERED_DATE,
+        first_scoring_run_commit=TODAYS_LAW_FIRST_SCORED_COMMIT,
+        reason=(
+            "The nearest published score of the proposal's design, taken as "
+            "printed. No one has published a ten-year score of a $3.5M "
+            "exemption and a 45% rate on the law since July 2025, so the "
+            "proposal's page is scored on that law and this row tests the "
+            "same calculation on the one bill a scorekeeper has priced. It is "
+            "scored over FY2022-2031, the ten years after the first."
+        ),
+        note=(
+            "SCOPE: the bill also ends the step-up for some trusts, limits "
+            "valuation discounts, sets a 10-year minimum term for "
+            "grantor-retained annuity trusts and changes the gift and "
+            "generation-skipping taxes. The calculator scores none of that, so "
+            "part of any gap is scope. JCT prints no line for the exemption "
+            "and rates alone. JCT's years: 0.2, 6.1, 41.5, 46.0, 47.2, 49.1, "
+            "41.5, 43.8, 47.2, 51.3 and 55.7."
+        ),
+    ),
+    # ------------------------------------------------------------------
     # H9 — IRA credit repeal: a repeal score, not a cost projection
     # ------------------------------------------------------------------
     CalibratedTarget(
@@ -2499,27 +2577,6 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
 #: target is either moved or left, never both — and ``target_revision_problems``
 #: enforces that.
 EXAMINED_NOT_REVISED: dict[str, str] = {
-    "biden_estate_reform": (
-        "JCT scores the 'For the 99.5 Percent Act' at $429.6B over "
-        "FY2021-2031 and the repository carries $450B, 4.7% apart, so the "
-        "gap alone would argue for moving it. The design does not. JCT's "
-        "figure is the total for a ten-section bill: graduated 50/55/65% "
-        "brackets above $10M/$50M/$1B, denial of grantor-trust step-up, "
-        "valuation-discount limits, a 10-year minimum GRAT term and GST "
-        "changes. `estate.py` constructs an exemption change to $3.5M and a "
-        "single top rate of 45% — not even the whole rate section, since it "
-        "carries no graduated schedule. $429.6B is therefore an upper bound "
-        "on a superset, and adopting an upper bound as a point target would "
-        "convert a bookkeeping 0.0% into a 4.7% that measures the eight "
-        "sections the module does not model rather than the two it does. "
-        "Reported both ways for the record (2026-09-02): fitted -$450.0B is "
-        "0.00% against $450B and -4.75% against $429.6B; the structural "
-        "derived path's -$457.2B is -1.60% and -6.43%. Neither reading "
-        "changes the verdict. What would change it is a JCT or Treasury "
-        "score of an exemption-and-rate change alone; none exists. Recorded "
-        "in `benchmark_sources.py` as `line_item_differs`, which is where a "
-        "disagreement lives when it is not moved."
-    ),
     "ctc_extension": (
         "Two published figures score a child-credit extension and neither is "
         "a replacement for this benchmark's $600B. (1) CRS R48286 Table 1, "
