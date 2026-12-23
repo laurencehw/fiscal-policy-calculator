@@ -17,6 +17,7 @@ const EXPECTED_MODULE_ORDER = [
   "credits",
   "tariffs",
   "health",
+  "employer_health",
   "enforcement",
   "macro_feedback",
 ] as const;

@@ -1,65 +1,67 @@
 ---
-source: https://www.jct.gov/publications/2024/jcx-48-24/
-title: JCT — Estimates of Federal Tax Expenditures (annual)
+source: https://www.jct.gov/publications/2026/jcx-56-26/
+title: JCT — Estimates of Federal Tax Expenditures, fiscal years 2026-2030
 org: Joint Committee on Taxation
-year: 2024
-keywords: [jct, tax expenditures, tax breaks, deductions, exclusions, credits, preferential rates, employer health, mortgage interest, charitable, salt, capital gains preference, qbi, 199a, step up basis, retirement, eitc, ctc]
+year: 2026
+keywords: [jct, tax expenditures, tax breaks, largest tax breaks, deductions, exclusions, credits, preferential rates, employer health, employer-sponsored insurance, health exclusion, mortgage interest, charitable, salt, capital gains preference, qbi, 199a, step up basis, gains at death, retirement, pensions, 401k, eitc, ctc, research credit]
 ---
 
-# JCT Tax Expenditure Estimates
+# JCT tax expenditure estimates
 
-The Joint Committee on Taxation (JCT) publishes annual estimates of
-**tax expenditures** — revenue losses attributable to provisions that
-allow a special exclusion, exemption, deduction, credit, preferential
-rate, or deferral relative to "normal" tax baseline. These are the
-canonical numbers used in Congress and Treasury for tax-reform debates.
+A **tax expenditure** is what a special exclusion, exemption, deduction,
+credit, lower rate or deferral costs the government in lost tax. The Joint
+Committee on Taxation (JCT) estimates each one every year. The current edition
+is JCX-56-26, December 8, 2026. It covers fiscal 2026 to 2030, on CBO's
+February 2026 baseline.
 
-## The 10 largest tax expenditures (FY2024–FY2028 cumulative)
+## The largest lines, fiscal 2026-2030
 
-Ranked by 5-year revenue cost, in roughly the order JCT typically
-reports:
+Five-year totals from Table 1, individuals and corporations together. These
+are the lines of at least \$250 billion. The three lines for charitable gifts
+are added together.
 
-1. **Employer-provided health insurance exclusion** — about **\$2.0 trillion**.
-   The single largest tax expenditure; treats employer health coverage
-   as untaxed compensation.
-2. **Reduced rates on long-term capital gains and qualified dividends**
-   — about **\$1.5 trillion**.
-3. **Defined-contribution employer retirement plans (401(k) etc.)**
-   — about **\$1.3 trillion**.
-4. **Defined-benefit employer pensions** — about **\$0.4 trillion**.
-5. **Section 199A QBI deduction for pass-through income** — about
-   **\$0.7 trillion** (from the 2017 tax law; permanent since July 2025).
-6. **Mortgage interest deduction** — about **\$0.4 trillion** (reduced
-   sharply by TCJA's higher standard deduction).
-7. **Step-up basis at death** — about **\$0.3 trillion**.
-8. **Earned Income Tax Credit (EITC)** — about **\$0.4 trillion** (also
-   an outlay program; the refundable portion appears in outlays).
-9. **Child Tax Credit (CTC)** — about **\$0.7 trillion**.
-10. **Charitable contributions deduction** — about **\$0.3 trillion**.
+| Tax break | Five years |
+|---|---:|
+| Employer health coverage left out of taxable income | \$1,444 billion |
+| Lower rates on long-term gains and dividends | \$1,263 billion |
+| 401(k)-type retirement plans | \$1,220 billion |
+| Defined-benefit pensions | \$932 billion |
+| Child tax credit and the credit for other dependents | \$652 billion |
+| Charitable gifts | \$437 billion |
+| Health insurance credits on the exchanges | \$421 billion |
+| Deduction for qualified business income | \$416 billion |
+| Gains held until death | \$416 billion |
+| Research credit | \$378 billion |
+| Earned income tax credit | \$338 billion |
+| Gains on the sale of a home | \$322 billion |
+| Faster depreciation of equipment | \$311 billion |
+| Untaxed Social Security benefits | \$286 billion |
+| State and local tax deduction | \$281 billion |
+| Mortgage interest deduction | \$253 billion |
 
-> The exact figures shift with each annual JCT publication (and with
-> changes in tax law). The list of top-ten items is more stable than
-> the dollar amounts. For current numbers, the assistant should
-> `web_search` `jct.gov` or `fetch_url` the latest JCX publication.
+## What these estimates are not
 
-## How tax expenditures differ from outlays
-
-- A tax expenditure is **not** identical to direct spending of the same
-  size — incidence is different (concentrated on people who claim it),
-  and the behavioral response is different.
-- JCT cautions that expenditures are **not additive** — repealing two
-  preferences yields more revenue than the sum of each repealed alone
-  (because of interactions in marginal rates and itemization choices).
+- They hold behavior fixed. A score of ending the break would allow for what
+  people do next (p. 15).
+- They leave out payroll taxes. Employer health coverage also escapes the
+  payroll tax, and that loss is not in its line.
+- They can't be added up. Each line assumes the others stay in the law, and
+  ending several at once could raise more or less than the sum (p. 14).
+- They count the tax owed for a year, which is not when it is paid (p. 16).
 
 ## How this maps to the app
 
-- The app's `tax_expenditures.py` module scores selected expenditure
-  changes (SALT cap, employer health exclusion, step-up basis) and
-  validates against JCT estimates.
-- For tax-expenditure questions the assistant should:
-  (a) check `get_validation_scorecard` for the app's own calibrated
-  estimate, and (b) cite JCT for the official figure.
+- **Employer health coverage.** The proposal on the site is
+  `cap-employer-health-exclusion`. From 2030 it taxes the part of a premium
+  above the middle premium. This calculator (FY2026-2035): \$525 billion,
+  starting from JCT's yearly cost of the exclusion. CBO has \$825.7 billion for
+  the same limit over FY2027-2036 (December 2026, Option 41).
+- **Gains held until death.** The proposal is `step-up-basis-eliminate`. See
+  the note on capital gains taxes.
+- **State and local taxes, mortgage interest and charitable gifts** are scored
+  in `tax_expenditures.py`.
+- Fetch a proposal's live score with `get_preset`, and how close the app comes
+  to published scores with `get_validation_scorecard`.
 
-> Cite JCT tax expenditures when the question is "what are the biggest
-> tax breaks?", "how much would repealing X raise?", or "who benefits
-> from preference Y?"
+> Cite JCT for what a tax break costs. Cite CBO or JCT scores of a proposal
+> for what ending or limiting it would raise.

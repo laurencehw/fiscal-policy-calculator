@@ -84,9 +84,15 @@ Multiple 2024–2025 proposals would repeal or scale back IRA credits:
 
 ## How this maps to the app
 
-- The app's `climate.py` module includes calibrated presets for IRA
-  full repeal, IRA energy-credit repeal, IRA EV credit repeal, and
-  carbon tax variants. Validated against CBO + Goldman + PWBM ranges.
+- The app has archived pages for full repeal of the clean-energy
+  credits, repeal of the EV credits and a five-year extension. All
+  three are scored on the law before July 2025.
+- Its carbon taxes start at \$50 and \$25 a ton and rise 5% a year.
+  How far emissions fall is one rough assumption, set so that \$50
+  raises about \$1.7 trillion over ten years. The page compares that
+  tax with Tax Foundation's 2019 estimate of the same design,
+  \$1,877 billion over 2020-2029
+  (https://taxfoundation.org/carbon-tax/), and is about 9% below it.
 - For the IRS enforcement portion specifically, see
   `enforcement.py` which models ROI of additional IRS funding.
 
