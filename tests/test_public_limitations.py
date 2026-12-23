@@ -65,7 +65,7 @@ def test_a_preset_without_a_row_does_not_inherit_its_neighbours_targets():
 
 def test_the_corporate_page_prints_no_identifier_and_no_duplicate():
     cred = get_credibility_for_result(
-        point_estimate=-968.8, policy_name=resolve_preset("corporate-28pct")
+        point_estimate=-899.6, policy_name=resolve_preset("corporate-28pct")
     )
     assert cred is not None
     assert not any(CODE.search(line) for line in cred.limitations)

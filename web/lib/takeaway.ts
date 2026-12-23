@@ -96,7 +96,7 @@ export function whoClause(dist: Pick<Distribution, "groupings" | "sources"> | un
 }
 
 /**
- * "The calculator estimates a $968.8B reduction in federal deficits over FY2026-2035."
+ * "The calculator estimates a $899.6B reduction in federal deficits over FY2026-2035."
  * A tariff score ends with what it is measured against, since that is not the CBO baseline.
  */
 export function leadClause(

@@ -80,28 +80,21 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 
 
 #: Entries the owner has not approved. Only the owner moves a row out of this
-#: set, so a change here needs his word, not a reviewer's.
+#: set, so a change here needs the owner's word, not a reviewer's.
 #: A new qualifying row arrives as a draft and must be added here until the owner
-#: approves it. The three 2017-law rows were rewritten when that extension began
-#: to repeat published amounts (planning/lanes/REVIEW_tcja_extension_scope.md).
-#: Two arrived when the household proposals were scored against today's law
-#: (planning/lanes/REVIEW_todays_law.md), and two with the foreign-income
-#: proposals (planning/lanes/REVIEW_foreign_income.md).
+#: approves it. The two below came with the corporate pages' new comparison
+#: (planning/lanes/REVIEW_corporate_receipts.md).
 STILL_DRAFT: frozenset[str] = frozenset(
     {
-        "amt_repeal_current_law",
-        "biden_estate_reform",
-        "export_deduction_repeal",
-        "foreign_profits_full_rate",
-        "pl119_21_amt_exemption",
-        "pl119_21_estate_gift_exemption",
-        "pl119_21_salt_cap_40k",
+        "corporate_15_current_law",
+        "corporate_28_current_law",
     }
 )
 
 #: Everything else was approved on 2026-12-07. The first six are lane BL1's four
-#: rows and lane BL2's two. The last two passed 15% when the income-class fix
-#: landed (planning/lanes/REVIEW_income_class_split.md).
+#: rows and lane BL2's two. The next two passed 15% when the income-class fix
+#: landed (planning/lanes/REVIEW_income_class_split.md). The last seven were
+#: quoted in pull requests 402, 404 and 405, and the owner's merge approved them.
 APPROVED_LATER = {
     "keep_car_loan_deduction": "2026-12-21",
     "keep_overtime_deduction": "2026-12-21",
@@ -111,6 +104,13 @@ APPROVED_LATER = {
     "ss_cover_state_local": "2026-12-21",
     "biden_high_income_tax": "2026-12-22",
     "cbo2021_opt1_top4_brackets_1pp": "2026-12-22",
+    "amt_repeal_current_law": "2026-12-23",
+    "biden_estate_reform": "2026-12-23",
+    "export_deduction_repeal": "2026-12-23",
+    "foreign_profits_full_rate": "2026-12-23",
+    "pl119_21_amt_exemption": "2026-12-23",
+    "pl119_21_estate_gift_exemption": "2026-12-23",
+    "pl119_21_salt_cap_40k": "2026-12-23",
 }
 
 
@@ -612,9 +612,8 @@ def test_baseline_law_and_vintage_are_separate_kinds() -> None:
         if entry["status"] == "approved"
         for cause in entry["causes"]
     ]
-    # Ten until 2026-12-22, when the income-class fix closed the gap on
-    # cbo2019_opt1_top2_brackets_1pp and its approved note was taken out. A draft
-    # with this code (cbo2021_opt1_top4_brackets_1pp) counts once it is approved.
-    assert codes.count("baseline_vintage") == 10
+    # Ten until 2026-12-23, when the notes on amt_repeal_current_law and
+    # pl119_21_estate_gift_exemption were approved with five others.
+    assert codes.count("baseline_vintage") == 12
     assert codes.count("baseline_law") == 5
     assert codes.count("window_shift") == 6

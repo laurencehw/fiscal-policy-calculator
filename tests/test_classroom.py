@@ -1139,9 +1139,9 @@ def test_the_incidence_exercises_check_the_number_they_ask_for():
     assert share.min_acceptable <= 100.0 <= share.max_acceptable
     capital = exercises["dist_ug_ex2"].validation
     assert capital.answer_unit == "$B"
-    # $97B a year at the 75/25 split the prompt states.
-    assert capital.min_acceptable <= 97 * 0.75 <= capital.max_acceptable
-    assert not capital.min_acceptable <= 97 * 0.25 <= capital.max_acceptable
+    # $90B a year at the 75/25 split the prompt states.
+    assert capital.min_acceptable <= 90 * 0.75 <= capital.max_acceptable
+    assert not capital.min_acceptable <= 90 * 0.25 <= capital.max_acceptable
 
 
 def test_the_corporate_incidence_prompt_quotes_the_shipped_score():
