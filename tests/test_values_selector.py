@@ -282,7 +282,7 @@ def test_protected_mapping_covers_every_advertised_key():
         ("medicare", ("aca-ptc-repeal", "drug-negotiation-expand")),
         ("safety_net", ("aca-ptc-repeal",)),
         ("clean_energy_credits", ("ira-clean-energy-repeal", "ev-credit-repeal")),
-        ("corporate_investment", ("corporate-28pct", "international-package")),
+        ("corporate_investment", ("corporate-28pct", "gilti-reform", "fdii-repeal")),
     ],
 )
 def test_a_protection_vetoes_the_policies_it_names(protected, must_exclude, catalog):

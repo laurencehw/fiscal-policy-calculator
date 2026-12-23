@@ -278,3 +278,93 @@ rather than adjusting anything:
 * The overlap between the two proposals.
 * The CAMT and BEAT interactions.
 * A measure of credits company by company.
+
+---
+
+## Outturn
+
+*Written 2026-12-23, after the figures were exported. Nothing in the scoring was
+changed after a result was seen.*
+
+### 7.1 Registered against measured
+
+FY2026–2035, $B, minus lowers the deficit.
+
+| | registered | measured | before |
+|---|--:|--:|--:|
+| Foreign profits at the full rate | −292.0 | **−292.0** | −230.3 |
+| End the export deduction | −211.8 | **−211.8** | −110.7 |
+
+Every year of both is the figure in §4.1.
+
+| row | registered | measured | published | gap |
+|---|--:|--:|--:|--:|
+| `foreign_profits_full_rate` | −298.7 | −298.7 | −467.6 | 36.1% under |
+| `export_deduction_repeal` | −222.6 | −222.6 | −166.6 | 33.6% over |
+
+| tier reading | registered | measured |
+|---|---|---|
+| Real-policy checks | 45 @ 35.3%, median 29.1%, 13 and 20 | 45 @ **35.2%**, median 29.1%, 13 and 20 |
+| ... retired held in | 47 @ 50.6% or 50.7% | 47 @ 50.6% |
+| ... carried put back | 52 @ 34.4% | 52 @ **34.5%** |
+| Published targets | 106 of 109 | 106 of 109 |
+
+Two of these differ from the registered figure in the last digit. The first mean is
+just under 35.25%, so it rounds down.
+
+The four overlaps in §4.5 came out as registered, and so did the five starting
+packages, to the tenth of a billion.
+
+### 7.2 What differs from the plan
+
+* **The archived package is an alternative to each live proposal.** §2.7 says it
+  contains both. The website shows a contained proposal as ticked and locked, and
+  the package itself is not scored, so a reader who had ticked it could no longer
+  pick either part. Ticking a live proposal now takes the package out.
+* **The two archived proposals leave the overlap table.** Build never adds them to
+  anything, so an overlap with them had no use.
+* **`international.py` did change, in its text.** The descriptions now say which law
+  the older formulas describe. Two tables of figures without a source came out,
+  with the test that read them. No code used the tables, and no score moved.
+* **§4.2 quotes Penn Wharton's $710B without its condition.** That estimate is
+  counted after the same plan has raised the corporate rate to 27% on profits above
+  $5 million and 29.7% above $50 million, which makes the deduction worth more. The
+  page and the row say so.
+
+### 7.3 Falsification
+
+| condition | result |
+|---|---|
+| 1. A proposal or row more than $1B from §4 | none |
+| 2. An option check, class ceiling, tuned row, leave-one-out figure or other proposal moves | none. The 44 option checks, the 18 tuned rows and the leave-one-out table are identical to the base commit, and the other 59 proposals score the same, conventional and dynamic |
+| 3. An older foreign-income row moves | none |
+| 4. A tracked bill or a Tailor score moves | none. I sent 74 Tailor requests and 14 bill provisions through this tree and the base commit, and every answer is the same |
+| 5. A starting package outside the three moves | none |
+
+### 7.4 What else had to change
+
+* Ask's note on foreign income gave the rates before 2026 as current, and it compared
+  the calculator with three targets that were replaced in September. It is rewritten
+  from documents I opened, and a test holds its figures to the live scores.
+* The methodology page of the documentation described the old rules and called the
+  Pillar Two score an exact match to a JCT figure. JCT printed a range, and the
+  score is 23.5% from its midpoint.
+* `docs/VALIDATION.md` counted two tuned rows among the presets of its section 11.
+  There is one, the $50 carbon tax. The climate rows average 11.4%, where the table
+  said 8.7%.
+* The test that a protection for investment incentives keeps corporate tax increases
+  out of a package named the old package. An archived proposal is never picked, so
+  the test proved nothing about it. It now names the two live proposals.
+
+### 7.5 What these scores do not settle
+
+* **Foreign profits.** From the second year, JCT's estimate of CBO's option is about
+  1.4 times what JCT says the deduction costs. CBO's page does not say why. Until
+  somebody does, a 36% gap is the honest reading.
+* **The export deduction.** JCT and Treasury disagree about its cost, and Tax
+  Foundation and Penn Wharton disagree about what ending it would raise. A score
+  between them is not evidence that the score is right.
+* **Both together.** The pair is a plain sum with a note. Ending one deduction makes
+  the other more valuable, so the two together would probably raise more than the sum.
+* **Gap notes.** Two are drafts, and they stay off the site until the owner approves
+  them.

@@ -64,12 +64,15 @@ test("unsupported set: two tariffs are summed and the shared base is named", () 
   assert.match(text, /no joint model/);
 });
 
-test("a corporate rate changes what the international options raise", () => {
+test("a corporate rate changes what the foreign-income proposals raise", () => {
   const overlap = (s: string[]) => calculatorTotal(rows, s, calculator, joint, tiers)!.overlaps.map((o) => Math.round(o.billions * 10) / 10);
-  // Pre-registered in planning/lanes/BL3_wider_joint_scoring.md.
-  assert.deepEqual(overlap(["corporate-28pct", "fdii-repeal"]), [-36.9]);
-  assert.deepEqual(overlap(["corporate-28pct", "gilti-reform"]), [44.6]);
-  assert.deepEqual(overlap(["gilti-reform", "pillar-two-adoption"]), [61.2]);
+  // Pre-registered in planning/lanes/REVIEW_foreign_income.md, section 4.
+  assert.deepEqual(overlap(["corporate-28pct", "fdii-repeal"]), [-51.6]);
+  assert.deepEqual(overlap(["corporate-28pct", "gilti-reform"]), [-115.2]);
+  assert.deepEqual(overlap(["corporate-15pct", "fdii-repeal"]), [51.8]);
+  assert.deepEqual(overlap(["corporate-15pct", "gilti-reform"]), [210.7]);
+  // Pillar Two is archived, so Build never adds it to a live proposal.
+  assert.deepEqual(overlap(["gilti-reform", "pillar-two-adoption"]), []);
   const note = interactionNotes(rows, ["corporate-28pct", "gilti-reform"], joint).join(" ");
   assert.match(note, /with the calculator's own formulas/);
   assert.doesNotMatch(note, /not modeled|CPS/);

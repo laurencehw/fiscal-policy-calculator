@@ -43,7 +43,7 @@ Module                       ``policy_type``  What a type-only rule would claim
 
 So the route is keyed on the **policy class**, the default is "no class", and
 every ``Policy`` subclass in the tree is named either in :data:`_CLASS_ROUTE` or
-in :data:`NO_TIER1_CLASS` with a reason. ``tests/test_policy_classes.py`` fails
+in :data:`NO_TIER1_CLASS` with a reason. ``tests/test_empirical_bands.py`` fails
 on a subclass in neither, because "a module nobody swept" is how PR #119's four
 offset-sign defects got in.
 
