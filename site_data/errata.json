@@ -2,6 +2,37 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-013",
+      "date_logged": "2026-12-23",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/build",
+        "/audit",
+        "/methods",
+        "/ask",
+        "/budget"
+      ],
+      "affected_presets": [
+        "amt-repeal-individual",
+        "ctc-expansion-2021",
+        "estate-exemption-3-5m",
+        "estate-repeal",
+        "ira-clean-energy-extend",
+        "irs-enforcement-ira",
+        "salt-deduction-eliminate"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Four proposals were measured against older tax law, although their pages said the scores were changes from CBO's February 2026 baseline, which includes the July 2025 tax law. Each repeated one yearly amount that I had typed in from an older estimate or a guess. Over FY2026-2035, restoring the 2021 child tax credit goes from +$1,600.0B to +$700.4B, because the old figure compared it with a credit due to fall to $1,000 per child and today's is $2,200. Repealing the AMT goes from +$450.9B to +$73.1B, because the larger AMT it was measured against never came back. The two estate tax scores hardly move: a $3.5 million exemption goes from -$450.0B to -$431.7B, and ending the tax from +$350.0B to +$352.0B. The old ones were a rounded total for a broader 2021 bill and my own guess. The new ones start from what CBO expects the tax to raise. The child credit's \"Who pays\" table left out most families that file no return. It now gives the lowest-income fifth 22.6% of the money, where it had said 5.6%. Build's list price for ending the SALT deduction was also for older law, and goes from -$1,621.0B to -$207.2B. The IRS funding page did not say that Congress has taken back most of the enforcement money since 2022, and the clean-energy page did not say that the July 2025 law ended or cut most of the credits it extends. Packages on today's law now leave both out.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_todays_law.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_todays_law.md",
+        "quote": "proposals are scored from older law anyway, because their module repeats one"
+      }
+    },
+    {
       "id": "ERR-2026-012",
       "date_logged": "2026-12-23",
       "severity": "substantive",

@@ -1,11 +1,11 @@
 {
-  "total_entries": 105,
-  "within_5pct": 29,
-  "within_10pct": 45,
+  "total_entries": 107,
+  "within_5pct": 30,
+  "within_10pct": 46,
   "within_15pct": 63,
   "within_20pct": 68,
-  "direction_match": 105,
-  "poor": 37,
+  "direction_match": 107,
+  "poor": 39,
   "by_tier": {
     "out_of_sample": {
       "n": 44,
@@ -14,16 +14,16 @@
       "within_15pct": 33
     },
     "fitted": {
-      "n": 19,
-      "mean_abs_percent_difference": 3.4863367242693806,
-      "median_abs_percent_difference": 0.21241509765360433,
-      "within_15pct": 18
+      "n": 18,
+      "mean_abs_percent_difference": 3.6800220978399016,
+      "median_abs_percent_difference": 0.5409047678241199,
+      "within_15pct": 17
     },
     "reconstruction": {
-      "n": 40,
-      "mean_abs_percent_difference": 35.72125369982245,
-      "median_abs_percent_difference": 28.739052280578388,
-      "within_15pct": 12
+      "n": 43,
+      "mean_abs_percent_difference": 35.26343172154322,
+      "median_abs_percent_difference": 28.397925218701808,
+      "within_15pct": 13
     },
     "retired": {
       "n": 2,
@@ -32,37 +32,37 @@
       "within_15pct": 0
     }
   },
-  "calibrated_entries": 61,
+  "calibrated_entries": 63,
   "generic_entries": 44,
   "holdout_entries": 10,
   "validation_note": "Scorecard entries are published-score benchmark comparisons. The post-lock holdout protocol revenue-scorecard-post-lock-2026-05-02 was locked on 2026-05-02; holdout labels are future regression checkpoints, not retroactive historical out-of-sample claims.",
   "ratings_breakdown": {
-    "Excellent": 29,
-    "Poor": 37,
-    "Acceptable": 23,
+    "Excellent": 30,
+    "Poor": 39,
+    "Acceptable": 22,
     "Good": 16
   },
   "provenance_breakdown": {
-    "line_item": 88,
+    "line_item": 90,
     "line_item_differs": 8,
     "secondhand": 6,
     "model_estimate": 3,
     "unclassified": 0
   },
   "calibrated_provenance_breakdown": {
-    "line_item": 44,
+    "line_item": 46,
     "line_item_differs": 8,
     "secondhand": 6,
     "model_estimate": 3,
     "unclassified": 0
   },
-  "calibrated_published_entries": 58,
+  "calibrated_published_entries": 60,
   "calibrated_model_estimate_entries": 3,
-  "published_entries": 102,
+  "published_entries": 104,
   "model_estimate_entries": 3,
-  "transcribed_entries": 53,
+  "transcribed_entries": 55,
   "line_item_differs_entries": 8,
-  "revised_target_entries": 26,
+  "revised_target_entries": 27,
   "retired_target_entries": 2,
   "by_category": {
     "TCJA": {
@@ -83,21 +83,21 @@
       }
     },
     "Credits": {
-      "n": 3,
-      "mean_abs_percent_difference": 3.1570315703157106,
-      "within_15pct": 3,
+      "n": 4,
+      "mean_abs_percent_difference": 3.6166106131853653,
+      "within_15pct": 4,
       "ratings": {
-        "Excellent": 2,
+        "Excellent": 3,
         "Good": 1
       }
     },
     "Estate": {
       "n": 3,
-      "mean_abs_percent_difference": 4.68238375900459,
-      "within_15pct": 3,
+      "mean_abs_percent_difference": 8.015580259521888,
+      "within_15pct": 2,
       "ratings": {
         "Excellent": 2,
-        "Acceptable": 1
+        "Poor": 1
       }
     },
     "Payroll": {
@@ -110,11 +110,11 @@
       }
     },
     "AMT": {
-      "n": 3,
-      "mean_abs_percent_difference": 22.394798611678407,
+      "n": 4,
+      "mean_abs_percent_difference": 34.916718656287394,
       "within_15pct": 2,
       "ratings": {
-        "Poor": 1,
+        "Poor": 2,
         "Excellent": 2
       }
     },
@@ -500,10 +500,8 @@
       "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
-        "Credit eligibility and refundability are modeled with synthetic tax units rather than CPS ASEC microdata.",
-        "Interactions with SALT, AMT, and filing-status heterogeneity remain approximated in the current household tax module.",
         "TAUTOLOGICAL FITTED ROW (owner Decision 5). The module's annual for this benchmark is -$160.0B, the carried $1,600B target divided by exactly ten, so the by-construction error tests x/10 x 10 == x and nothing else. Read the leave-one-out row instead: run_loo.py derives this case per unit from the CPS microdata and never touches the annual. The row is kept rather than deleted so the tautology stays visible - deleting a benchmark to improve a tier mean is the failure mode pre-registration exists to forbid.",
-        "The $1,600B is a rounded secondhand figure attributed to 'CBO/JCT 2021' with no transcribed table row behind it, so the residual on the derived side is measured against a target of unknown precision."
+        "The $1,600B is CBO's $1,597B (publication 57673, Table 1), rounded. It measures the credit on the law before P.L. 119-21, in which the 2017 credit lapsed after 2025, so it is no longer the figure beside the preset: ctc_2021_current_law is."
       ],
       "notes": "ARP CTC was 1-year ($110B). Permanent would be ~$1.6T over 10 years.",
       "provenance": "line_item",
@@ -543,7 +541,6 @@
       "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
-        "The current credit module extrapolates from bracket-level aggregates rather than return-level household data.",
         "TAUTOLOGICAL FITTED ROW (owner Decision 5). The module's annual for this benchmark is -$60.0B, the carried $600B target divided by exactly ten, so the by-construction error tests x/10 x 10 == x and nothing else. Read the leave-one-out row instead: run_loo.py derives this case per unit from the CPS microdata and never touches the annual. The row is kept rather than deleted so the tautology stays visible - deleting a benchmark to improve a tier mean is the failure mode pre-registration exists to forbid.",
         "Examined and deliberately not moved in Wave 4 (target_revisions.EXAMINED_NOT_REVISED). Two published figures score a child-credit extension and neither replaces $600B. JCT's JCX-35-25 scores P.L. 119-21's child credit at +$816.8B over FY2025-2034, but that is a $2,200 indexed credit against this benchmark's $2,000 flat one and it is already carried here as the `pl119_21_child_tax_credit` benchmark, so adopting it would score one JCT row as two benchmarks. CRS R48286 Table 1, transcribing CBO, prints $735.3B for 'Increase and Modification of Child and Dependent Credit', which CRS itself says includes the credit for other dependents that this module does not score. Both sit *above* the module's design rather than bracketing it, so a range would assert a containment neither publisher supports."
       ],
@@ -611,6 +608,48 @@
       "holdout_status": "post_lock_holdout"
     },
     {
+      "category": "Credits",
+      "policy_id": "ctc_2021_current_law",
+      "policy_name": "Restore the 2021 child credit, against today's law",
+      "official_10yr_billions": 553.2,
+      "official_source": "Tax Foundation (4 December 2026), Table 1",
+      "benchmark_kind": "Published benchmark",
+      "benchmark_date": "2026-12",
+      "benchmark_url": "https://taxfoundation.org/blog/child-tax-credit-expansion-cost/",
+      "model_10yr_billions": 580.8342637076063,
+      "difference_billions": 27.634263707606237,
+      "percent_difference": 4.99534774179433,
+      "abs_percent_difference": 4.99534774179433,
+      "rating": "Excellent",
+      "direction_match": true,
+      "known_limitations": [
+        "The survey file counts only wages as earnings. Adding back the self-employment, farm, rental and pension income it leaves out lowers this row to $524.8B, 5.1% under the estimate.",
+        "Nobody changes how much they work because of the credit, and everyone who qualifies claims it.",
+        "Four smaller options in the same table agree less well: $276.5B against $205.5B for paying today's credit in full to every family, $9.1B against $14.8B for paying it from the first dollar of earnings, $7.5B against $22.7B for removing the limit on the refundable part, and $18.2B against $42.7B for the last two together."
+      ],
+      "notes": "$3,000 a child and $3,600 under six, paid in full and not indexed, against today's credit, which is $2,300 in 2027 and rises with prices. Worked out family by family and year by year; nothing fitted.",
+      "provenance": "line_item",
+      "calibrated_to_target": false,
+      "declared_calibrated_to_target": false,
+      "carried_from_published": false,
+      "target_revision_id": null,
+      "superseded_10yr_billions": null,
+      "target_revision_reason": "",
+      "target_retired": false,
+      "target_retirement_reason": "",
+      "published_range_low_billions": null,
+      "published_range_high_billions": null,
+      "within_published_range": null,
+      "distance_to_published_range_billions": null,
+      "benchmark_table": "Table 1, 'Conventional Revenue Effects of Various Child Tax Credit (CTC) Expansion Options, 2027-2036 (Billions of Dollars)' — ARPA CTC: $3,000 per child ($3,600 under age 6), fully refundable, not indexed (web page, Table 1)",
+      "official_10yr_billions_line_item": null,
+      "sourcing_note": "Read 2026-12-23. The table prints revenue, so -$553.2B there is +$553.2B here. Each option starts on 1 January 2027 and is measured on the law since P.L. 119-21, where the credit is $2,200 and rises with prices. The page does not say whether 2027-2036 are fiscal or calendar years. It leaves out the 2021 law's extension to 17-year-olds and says the full cost would be higher, so the row leaves them out too; the proposal's own page includes them.",
+      "budget_window": "2027-2036",
+      "transcribed": true,
+      "evidence_type": "specialized_benchmark_comparison",
+      "holdout_status": "calibration_reference"
+    },
+    {
       "category": "Estate",
       "policy_id": "extend_tcja_exemption",
       "policy_name": "Extend TCJA estate exemption (~$14M)",
@@ -651,27 +690,32 @@
     {
       "category": "Estate",
       "policy_id": "biden_estate_reform",
-      "policy_name": "Estate reform ($3.5M exemption, 45% rate)",
-      "official_10yr_billions": -450.0,
+      "policy_name": "2021 estate tax bill ($3.5M exemption, rates of 45% to 65%)",
+      "official_10yr_billions": -429.6,
       "official_source": "JCT letter on the 'For the 99.5 Percent Act' (24 March 2021)",
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2021-03",
       "benchmark_url": "https://www.sanders.senate.gov/wp-content/uploads/For-the-99.5-Act-JCT-Score.pdf",
-      "model_10yr_billions": -450.0,
-      "difference_billions": 0.0,
-      "percent_difference": 0.0,
-      "abs_percent_difference": 0.0,
-      "rating": "Excellent",
+      "model_10yr_billions": -331.02270063296373,
+      "difference_billions": 98.57729936703629,
+      "percent_difference": 22.946298735343643,
+      "abs_percent_difference": 22.946298735343643,
+      "rating": "Poor",
       "direction_match": true,
-      "known_limitations": [],
-      "notes": "Lower exemption to $3.5M + raise rate to 45%. JCT scores the bill containing that design at $429.6B over FY2021-2031, but for the whole ten-section bill, not the exemption and rate alone.",
+      "known_limitations": [
+        "On the record: until 2026-12-23 this row scored -$450.0B against a -$450B target, because the module's annual amount was that target over ten. Both went in one lane (planning/lanes/REVIEW_todays_law.md); the row is a reconstruction scored for the first time, not a retuning.",
+        "JCT's total covers the whole bill, which also ends the step-up for assets in some trusts, limits valuation discounts, sets a ten-year minimum term for grantor-retained annuity trusts and changes the gift and generation-skipping taxes. The calculator scores none of that, and JCT prints no line for the exemption and the rates alone. For scale, Treasury put its own package of trust rules at $83.8B and its valuation rules at $12.2B over FY2025-2034 (CRS R48183).",
+        "The wealth between the two exemptions comes from the Tax Policy Center's counts of taxable estates for deaths in 2026, scaled back to each year. The unused exemption a widow or widower can take over from a spouse is left out.",
+        "CBO's receipts are the January 2025 edition's, and June 2024's for FY2023. JCT used a 2021 baseline."
+      ],
+      "notes": "The bill's $3.5M exemption and its rates of 45%, 50% above $10M, 55% above $50M and 65% above $1B, for deaths from 2022, on the law in force in 2021 and CBO's receipts under it. Scored over FY2022-2031; nothing fitted.",
       "provenance": "line_item_differs",
-      "calibrated_to_target": true,
-      "declared_calibrated_to_target": true,
+      "calibrated_to_target": false,
+      "declared_calibrated_to_target": false,
       "carried_from_published": false,
-      "target_revision_id": null,
-      "superseded_10yr_billions": null,
-      "target_revision_reason": "",
+      "target_revision_id": "biden_estate_reform.v2",
+      "superseded_10yr_billions": -450.0,
+      "target_revision_reason": "A rounding of JCT's $429.6B, and the module's annual amount was the rounded figure over ten, so the 0.0% this row reported was arithmetic. The Wave 4 pass (2026-09-02) opened JCT's letter and left the target, because the module built an exemption of $3.5M and one 45% rate while JCT scored a ten-section bill with rates up to 65%, on a law whose exemption was due to halve in 2026. The row now builds that bill's exemption and all four of its rates on that law and over those years, so most of that reason has gone.",
       "target_retired": false,
       "target_retirement_reason": "",
       "published_range_low_billions": null,
@@ -680,7 +724,7 @@
       "distance_to_published_range_billions": null,
       "benchmark_table": "Estimated revenue effects, fiscal years (billions of dollars) — Total, For the 99.5 Percent Act (letter p. 5)",
       "official_10yr_billions_line_item": -429.6,
-      "sourcing_note": "The $3.5M exemption / 45% rate design is **not a Treasury proposal**: no Biden Green Book (FY2022, FY2024 or FY2025) contains it, and the FY2025 'Subtotal, Modify Estate and Gift Taxation' is $97,221M of administrative and anti-abuse changes only. The record's 'Treasury estimate' attribution was wrong and is corrected here to JCT's score of the bill that does contain it. Caveat that matters more than the 4.7% gap: the $429.6B scores the whole ten-section bill (graduated 50/55/65% brackets above $10M/$50M/$1B, grantor-trust step-up denial, valuation discounts, 10-year minimum GRATs, GST changes), so it is an upper bound on the exemption-and-rate change the module models.",
+      "sourcing_note": "Target revised 2026-12-23 (target_revisions.biden_estate_reform.v2) from -$450B, which was this total rounded. The row builds the bill's $3.5M exemption and its four rates (45%, 50% above $10M, 55% above $50M, 65% above $1B) on the law in force in 2021 and scores the ten fiscal years from its effective date, FY2022-2031. JCT's table starts a year earlier and prints $0.2B for FY2021. The design is not a Treasury proposal: no Biden Green Book (FY2022, FY2024 or FY2025) contains it, and the FY2025 'Subtotal, Modify Estate and Gift Taxation' is $97,221M of administrative and anti-abuse changes. No ten-year score of a $3.5M exemption and a 45% rate on the law since July 2025 was found, so the proposal's own page has no published figure to compare with.",
       "budget_window": "FY2021-2031",
       "transcribed": true,
       "evidence_type": "specialized_benchmark_comparison",
@@ -689,26 +733,29 @@
     {
       "category": "Estate",
       "policy_id": "eliminate_estate_tax",
-      "policy_name": "Eliminate estate tax",
+      "policy_name": "Eliminate the estate and gift taxes",
       "official_10yr_billions": 407.2,
       "official_source": "Tax Foundation, Options 3.0, Option 83",
       "benchmark_kind": "Published benchmark",
       "benchmark_date": "2026-07",
       "benchmark_url": "https://taxfoundation.org/tax-reform-guide/option/eliminate-the-estate-and-gift-tax/",
-      "model_10yr_billions": 350.0,
-      "difference_billions": -57.19999999999999,
-      "percent_difference": -14.04715127701375,
-      "abs_percent_difference": 14.04715127701375,
-      "rating": "Acceptable",
+      "model_10yr_billions": 402.719,
+      "difference_billions": -4.4809999999999945,
+      "percent_difference": -1.1004420432220026,
+      "abs_percent_difference": 1.1004420432220026,
+      "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
-        "Target revised (target_revisions.eliminate_estate_tax.v2) from a model estimate to a published figure; no constant moved. The two agency figures were examined and not adopted: JCT's 2017 rows bundle repeal with the exemption doubling and the 35% gift rate (-$171.5B / -$150.7B), and CBO/JCT's 2015 Death Tax Repeal Act score ($269B) prices repeal of a tax with a $5.43M exemption.",
-        "Window stated rather than adjusted: CY2027-2036 against the runner's FY2025-2034, on `biden_corporate_28_fy2022`'s precedent."
+        "On the record: until 2026-12-23 the module's annual amount was its own guess, $35.0B a year, and this row read 14.0% under. CBO's receipts by source replaced it in one lane (planning/lanes/REVIEW_todays_law.md).",
+        "The row mostly compares CBO's projection of the two taxes with Tax Foundation's estimate, so a small gap says little about the calculator.",
+        "Repeal starts with deaths in 2026 here and in 2027 in the published estimate. Moving the calculator to 2027 gives $367.5B, 9.7% under.",
+        "Ending the gift tax would let families move assets to relatives in lower income-tax brackets. That loss is left out.",
+        "Two agency figures were examined and not adopted: JCT's 2017 rows bundle repeal with the exemption doubling and the 35% gift rate (-$171.5B / -$150.7B), and CBO and JCT's 2015 score of repeal ($269B) prices a tax with a $5.43M exemption."
       ],
-      "notes": "Repeal federal estate tax entirely. The published row repeals the estate and gift taxes; CRS R48183 p. 16 puts the estate share at about 90% of the two.",
+      "notes": "The federal government loses what CBO's February 2026 projection says the estate and gift taxes will bring in, except from people who died before the repeal.",
       "provenance": "line_item",
       "calibrated_to_target": false,
-      "declared_calibrated_to_target": true,
+      "declared_calibrated_to_target": false,
       "carried_from_published": false,
       "target_revision_id": "eliminate_estate_tax.v2",
       "superseded_10yr_billions": 350.0,
@@ -721,7 +768,7 @@
       "distance_to_published_range_billions": null,
       "benchmark_table": "Option 83, '10-Year Change in the Deficit, 2027-2036' — Conventional Primary Deficit Change (printed p. 105)",
       "official_10yr_billions_line_item": null,
-      "sourcing_note": "Target revised 2026-09-09 (target_revisions.eliminate_estate_tax.v2) from +$350B, which the scenario's own source field admitted was a 'Model estimate'. 'This option repeals the estate and gift taxes', scored on the post-P.L. 119-21 baseline ($15M individual / $30M joint exemption, 40% top rate): +$407.2B conventional primary deficit, +$489.4B total. SCOPE: the option repeals the gift tax too, where `create_eliminate_estate_tax` constructs estate repeal; CRS R48183 p. 16 puts the estate share at about 90% of the two, so the published figure is the broader. WINDOW stated rather than adjusted, on biden_corporate_28_fy2022's precedent. NOT a target and refused for the reason repeal_ptc refuses publication 51298: CBO's February 2026 baseline (pub. 61882) Table 4-1 projects estate and gift receipts of $403B over FY2027-2036, which is a projection of what the tax raises, not a score of repealing it.",
+      "sourcing_note": "Target revised 2026-09-09 (target_revisions.eliminate_estate_tax.v2) from +$350B, which the scenario's own source field admitted was a 'Model estimate'. 'This option repeals the estate and gift taxes', scored on the post-P.L. 119-21 baseline ($15M individual / $30M joint exemption, 40% top rate): +$407.2B conventional primary deficit, +$489.4B total. SCOPE matches since 2026-12-23: the calculator gives up CBO's projected receipts, which cover both taxes. WINDOW: the row scores FY2027-2036. NOT a target, for the reason repeal_ptc refuses publication 51298: CBO's February 2026 baseline (pub. 61882) Table 4-1 projects estate and gift receipts of $403B over FY2027-2036, which is a projection of what the taxes raise and not a score of repealing them. It is the calculator's input, so this row mostly compares CBO's projection with Tax Foundation's estimate.",
       "budget_window": "CY2027-2036",
       "transcribed": true,
       "evidence_type": "specialized_benchmark_comparison",
@@ -979,7 +1026,7 @@
       "distance_to_published_range_billions": null,
       "benchmark_table": null,
       "official_10yr_billions_line_item": null,
-      "sourcing_note": "No CBO budget option or JCT estimate was located for repealing the individual AMT from 2026, i.e. against a baseline in which TCJA's larger exemption has already lapsed. Searched: CBO Options for Reducing the Deficit 2025-2034 (a savings volume; it would not carry a cost option), CRS R48286/R47846, jct.gov publications. The nearest primary figure is JCX-46-17 (2 November 2017) p. 3, 'G. Repeal of Alternative Minimum Tax on Individuals ... -695.5' over FY2018-2027 — repeal measured against *pre-TCJA* law, a different baseline and a different decade, so not comparable. SEARCHED AGAIN 2026-09-02, in the pass that corrected `extend_tcja_amt` and `universal_insulin_cap`, and the answer is still no: TPC publishes no 'repeal the individual AMT' model estimate at any date, JCT and CBO publish no post-2025 repeal score, and the Bipartisan Policy Center's 2025 tax-debate explainer — which does quote JCT's $1.4T for *extending* the exemption and JCT's $637B for TCJA's original AMT change — has no repeal figure either. The one published quantity that fits the policy is TPC's own T25-0049 AMT-revenue column, which sums to $948.9B over 2026-2035 on exactly this baseline. It is **deliberately not adopted as the target**, for two independent reasons. (1) It is a baseline projection of what the AMT will raise, not a scored repeal — the same rule that stops JCX-48-24's exchange-subsidy projection standing in for `repeal_ptc` above. (2) It is `amt.py`'s own input: the module's derived path reads that CSV and reproduces the column year for year, so adopting it would manufacture a 0% row out of the leakage pattern `loo.py` already guards against. Two things the owner should still weigh: $450B is traceable to nothing, and it is internally incoherent with the transcribed $1,357.1B for merely extending the exemption — a full repeal cannot cost less than a partial one on the same baseline. It is left in force because `repeal_individual_amt` is a locked id in `holdout.py`'s revenue-scorecard-post-lock-2026-05-02 protocol, which has no re-registration path, and moving a locked target to an unpublished figure would fail a release gate on the strength of a number no document states. SEARCHED A THIRD TIME 2026-09-09 (lane H9) and the verdict stands. One document is new and does not qualify: Tax Foundation's *Options 3.0* (July 2026) Option 38, 'Eliminate the Individual Alternative Minimum Tax', prints +$271.1B conventional over 2027-2036 -- but it is scored against POST-P.L. 119-21 law, where TCJA's enlarged exemption is permanent, and this benchmark's stated design is repeal against a baseline in which that exemption has LAPSED. The two baselines are opposites and repeal costs far more under the second, so adopting it would score one policy against another's figure. JCT's standalone line is where Phase E left it (JCX-46-17 p. 3 row G and JCX-54-17 p. 3 row H, -$695.5B over FY2018-2027, a pre-TCJA baseline). One observation for the owner, which is a modeling question rather than a provenance one: P.L. 119-21 made the enlarged exemption permanent, so the lapsed-exemption baseline this benchmark is DEFINED on is now a counterfactual rather than current law.",
+      "sourcing_note": "No CBO budget option or JCT estimate was located for repealing the individual AMT from 2026, i.e. against a baseline in which TCJA's larger exemption has already lapsed. Searched: CBO Options for Reducing the Deficit 2025-2034 (a savings volume; it would not carry a cost option), CRS R48286/R47846, jct.gov publications. The nearest primary figure is JCX-46-17 (2 November 2017) p. 3, 'G. Repeal of Alternative Minimum Tax on Individuals ... -695.5' over FY2018-2027 — repeal measured against *pre-TCJA* law, a different baseline and a different decade, so not comparable. SEARCHED AGAIN 2026-09-02, in the pass that corrected `extend_tcja_amt` and `universal_insulin_cap`, and the answer is still no: TPC publishes no 'repeal the individual AMT' model estimate at any date, JCT and CBO publish no post-2025 repeal score, and the Bipartisan Policy Center's 2025 tax-debate explainer — which does quote JCT's $1.4T for *extending* the exemption and JCT's $637B for TCJA's original AMT change — has no repeal figure either. The one published quantity that fits the policy is TPC's own T25-0049 AMT-revenue column, which sums to $948.9B over 2026-2035 on exactly this baseline. It is **deliberately not adopted as the target**, for two independent reasons. (1) It is a baseline projection of what the AMT will raise, not a scored repeal — the same rule that stops JCX-48-24's exchange-subsidy projection standing in for `repeal_ptc` above. (2) It is `amt.py`'s own input: the module's derived path reads that CSV and reproduces the column year for year, so adopting it would manufacture a 0% row out of the leakage pattern `loo.py` already guards against. Two things the owner should still weigh: $450B is traceable to nothing, and it is internally incoherent with the transcribed $1,357.1B for merely extending the exemption — a full repeal cannot cost less than a partial one on the same baseline. It is left in force because `repeal_individual_amt` is a locked id in `holdout.py`'s revenue-scorecard-post-lock-2026-05-02 protocol, which has no re-registration path, and moving a locked target to an unpublished figure would fail a release gate on the strength of a number no document states. SEARCHED A THIRD TIME 2026-09-09 (lane H9) and the verdict stands. One document is new and does not qualify: Tax Foundation's *Options 3.0* (July 2026) Option 38, 'Eliminate the Individual Alternative Minimum Tax', prints +$271.1B conventional over 2027-2036 -- but it is scored against POST-P.L. 119-21 law, where TCJA's enlarged exemption is permanent, and this benchmark's stated design is repeal against a baseline in which that exemption has LAPSED. The two baselines are opposites and repeal costs far more under the second, so adopting it would score one policy against another's figure. JCT's standalone line is where Phase E left it (JCX-46-17 p. 3 row G and JCX-54-17 p. 3 row H, -$695.5B over FY2018-2027, a pre-TCJA baseline). P.L. 119-21 made the enlarged exemption permanent, so the lapsed-exemption baseline this benchmark is DEFINED on is now a counterfactual. Since 2026-12-23 the proposal's page is scored on today's law and compared with Tax Foundation's figure through a row of its own, `amt_repeal_current_law`. This row stays on the older law.",
       "budget_window": "FY2026-2035",
       "transcribed": false,
       "evidence_type": "locked_holdout_benchmark",
@@ -1022,6 +1069,47 @@
       "transcribed": true,
       "evidence_type": "locked_holdout_benchmark",
       "holdout_status": "post_lock_holdout"
+    },
+    {
+      "category": "AMT",
+      "policy_id": "amt_repeal_current_law",
+      "policy_name": "Repeal the individual AMT, against today's law",
+      "official_10yr_billions": 271.1,
+      "official_source": "Tax Foundation, Options 3.0, Option 38",
+      "benchmark_kind": "Published benchmark",
+      "benchmark_date": "2026-07",
+      "benchmark_url": "https://taxfoundation.org/tax-reform-guide/option/eliminate-the-individual-alternative-minimum-tax/",
+      "model_10yr_billions": 74.6,
+      "difference_billions": -196.50000000000003,
+      "percent_difference": -72.48247879011436,
+      "abs_percent_difference": 72.48247879011436,
+      "rating": "Poor",
+      "direction_match": true,
+      "known_limitations": [
+        "The published figure is 3.6 times what CBO expects the tax to collect over the same ten years ($74.6B). The option's page does not explain the difference, and no third projection on the law since July 2025 was found.",
+        "Credits and other rules that depend on the AMT are left out."
+      ],
+      "notes": "The federal government loses what CBO's February 2026 projection says the tax will collect, $7.0B in 2027 rising to $8.5B in 2036. Nothing fitted.",
+      "provenance": "line_item",
+      "calibrated_to_target": false,
+      "declared_calibrated_to_target": false,
+      "carried_from_published": false,
+      "target_revision_id": null,
+      "superseded_10yr_billions": null,
+      "target_revision_reason": "",
+      "target_retired": false,
+      "target_retirement_reason": "",
+      "published_range_low_billions": null,
+      "published_range_high_billions": null,
+      "within_published_range": null,
+      "distance_to_published_range_billions": null,
+      "benchmark_table": "Option 38, 'Topline Estimates' — Conventional Primary Deficit Change (10-Yr) (printed p. 52)",
+      "official_10yr_billions_line_item": null,
+      "sourcing_note": "Read 2026-12-23. Measured on the law since P.L. 119-21, which kept the higher exemptions. The guide's 'How to use' page says its ten years are calendar years. CBO's February 2026 projection has the tax collecting $74.6B over calendar 2027-2036, so the published figure is 3.6 times what CBO expects repeal could give up. The option's page does not compare the two and gives no reason. The projection is the calculator's input and was never a candidate target. `repeal_individual_amt` is the same reform on the law before July 2025, where the exemptions lapse.",
+      "budget_window": "CY2027-2036",
+      "transcribed": true,
+      "evidence_type": "specialized_benchmark_comparison",
+      "holdout_status": "calibration_reference"
     },
     {
       "category": "PTC",
@@ -4622,6 +4710,26 @@
     {
       "surface": "revenue_scorecard",
       "severity": "warn",
+      "policy_id": "biden_estate_reform",
+      "category": "Estate",
+      "rating": "Poor",
+      "message": "biden_estate_reform has a Poor revenue scorecard rating.",
+      "details": {
+        "reason": "documented_or_generic_poor",
+        "direction_match": true,
+        "abs_percent_difference": 22.946298735343643,
+        "known_limitations": [
+          "On the record: until 2026-12-23 this row scored -$450.0B against a -$450B target, because the module's annual amount was that target over ten. Both went in one lane (planning/lanes/REVIEW_todays_law.md); the row is a reconstruction scored for the first time, not a retuning.",
+          "JCT's total covers the whole bill, which also ends the step-up for assets in some trusts, limits valuation discounts, sets a ten-year minimum term for grantor-retained annuity trusts and changes the gift and generation-skipping taxes. The calculator scores none of that, and JCT prints no line for the exemption and the rates alone. For scale, Treasury put its own package of trust rules at $83.8B and its valuation rules at $12.2B over FY2025-2034 (CRS R48183).",
+          "The wealth between the two exemptions comes from the Tax Policy Center's counts of taxable estates for deaths in 2026, scaled back to each year. The unused exemption a widow or widower can take over from a spouse is left out.",
+          "CBO's receipts are the January 2025 edition's, and June 2024's for FY2023. JCT used a 2021 baseline."
+        ],
+        "holdout_status": "calibration_reference"
+      }
+    },
+    {
+      "surface": "revenue_scorecard",
+      "severity": "warn",
       "policy_id": "extend_tcja_amt",
       "category": "AMT",
       "rating": "Poor",
@@ -4634,6 +4742,24 @@
           "Poor against the corrected target by construction, and the gap is the point of correcting it: the fitted annual scores $450.5B against a published $1,357.1B (-66.8%). Retuning the constant to close that is forbidden — it would re-fit the module to the number it is being tested on.",
           "The module's structural (derived) path scores $855.3B, -37.0% against the same row, so the unfitted machinery is about 1.8x closer to the document than the fitted constant. See planning/lanes/PROVENANCE_amt_insulin.md.",
           "Definitional gap, not split: CRS/CBO score the AMT provision inside a full TCJA-extension package, where extended rate cuts push more filers into AMT than a standalone AMT extension would. TPC's T25-0049 reconstructs the standalone counterfactual and implies roughly $855B; both are published and they answer different questions."
+        ],
+        "holdout_status": "calibration_reference"
+      }
+    },
+    {
+      "surface": "revenue_scorecard",
+      "severity": "warn",
+      "policy_id": "amt_repeal_current_law",
+      "category": "AMT",
+      "rating": "Poor",
+      "message": "amt_repeal_current_law has a Poor revenue scorecard rating.",
+      "details": {
+        "reason": "documented_or_generic_poor",
+        "direction_match": true,
+        "abs_percent_difference": 72.48247879011436,
+        "known_limitations": [
+          "The published figure is 3.6 times what CBO expects the tax to collect over the same ten years ($74.6B). The option's page does not explain the difference, and no third projection on the law since July 2025 was found.",
+          "Credits and other rules that depend on the AMT are left out."
         ],
         "holdout_status": "calibration_reference"
       }
