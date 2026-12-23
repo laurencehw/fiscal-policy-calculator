@@ -2,6 +2,7 @@
 
 import { Fragment, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { zeroAxis } from "@/lib/chartaxis";
 import { dollars, money, pct } from "@/lib/format";
 import type { Distribution, DistSource } from "@/lib/types";
 import { countsShown, methodText, noTableReason, readingText, totalCaption, unitWords } from "@/lib/whoPays";
@@ -45,6 +46,7 @@ export function WhoPays({ dist }: { dist: Distribution }) {
     );
   }
   const rows = g.groups.map((r) => ({ name: r.name.replace(/ Quintile| Decile/, ""), value: r.avg_tax_change }));
+  const { ticks } = zeroAxis(rows.map((r) => r.value));
   const counted = countsShown(g);
   const { one, many } = unitWords(g);
   // A source may leave these out for every group. Never show a column of blanks.
@@ -96,7 +98,17 @@ export function WhoPays({ dist }: { dist: Distribution }) {
               textAnchor={dense ? "end" : "middle"}
               height={dense ? 64 : 30}
             />
-            <YAxis tick={{ fill: "var(--muted)", fontSize: 12 }} tickLine={false} axisLine={false} width={64} tickFormatter={(v: number) => dollars(v)} />
+            <YAxis
+              tick={{ fill: "var(--muted)", fontSize: 12 }}
+              tickLine={false}
+              axisLine={false}
+              width={64}
+              // Recharts leaves zero off the axis when every group's change is negative, and then a
+              // group that gets two thirds as much as another looks as if it gets almost nothing.
+              domain={[ticks[0], ticks[ticks.length - 1]]}
+              ticks={ticks}
+              tickFormatter={(v: number) => dollars(v)}
+            />
             <ReferenceLine y={0} stroke="var(--ink)" />
             <Tooltip
               cursor={{ fill: "var(--grid)" }}

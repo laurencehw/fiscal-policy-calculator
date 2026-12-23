@@ -163,6 +163,14 @@ test("a check on another window names both gaps (6 Dec 2026 review)", () => {
   assert.match(text, /on FY2026-2035, is 6% from it/);
 });
 
+test("a gap under 1% on either window reads as within 1%, never as 0%", () => {
+  const row = { own_row_tier: "reconstruction" as const, own_row_official_billions: -429.6, own_row_window: "FY2022-2031" };
+  const page = checkClause(cred({ ...row, own_row_abs_pct_error: 22.9 }), true, { point: -431.7, window: "FY2026-2035" });
+  assert.match(page, /is about 23% from the published -\$429\.6B; the figure below, on FY2026-2035, is within 1% of it\.$/);
+  const matched = checkClause(cred({ ...row, own_row_abs_pct_error: 0.4 }), true, { point: -400, window: "FY2026-2035" });
+  assert.match(matched, /the calculator is within 1% of the published -\$429\.6B; the figure below, on FY2026-2035, is 7% from it\.$/);
+});
+
 // Outside review, 12 Dec 2026, task 05: five cases, and the body, social description
 // and copyable sentence agree on the ten-year figure.
 function opener(id: string): string {

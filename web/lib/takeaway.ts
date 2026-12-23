@@ -144,10 +144,11 @@ export function checkClause(
     if (otherWindow) {
       const pageOff = Math.round((Math.abs(page.point - published) / Math.abs(published)) * 100);
       if (pageOff !== off) {
-        const own = off < 1 ? "within 1%" : `about ${off}%`;
+        const own = off < 1 ? "within 1% of" : `about ${off}% from`;
+        const below = pageOff < 1 ? "within 1% of it" : `${pageOff}% from it`;
         return (
-          `On its own terms (${(cred.own_row_window ?? "").split(",")[0]}) the calculator is ${own} from the published ${money(published)}; ` +
-          `the figure below, on ${page.window}, is ${pageOff}% from it.`
+          `On its own terms (${(cred.own_row_window ?? "").split(",")[0]}) the calculator is ${own} the published ${money(published)}; ` +
+          `the figure below, on ${page.window}, is ${below}.`
         );
       }
     }
