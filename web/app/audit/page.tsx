@@ -420,9 +420,9 @@ export default function AuditPage() {
         </p>
         <p>
           The {TUNING_STRESS_TEST.name.toLowerCase()} ({TUNING_STRESS_TEST.technical.toLowerCase()}) drops each fitted constant in turn and tests whether the module can recover its target without
-          it. For payroll, I refit the module on its remaining targets. For the other modules, I rebuild the constant
-          from shared base data, using none of the targets. Across {loo.n} cases, the average gap is{" "}
-          {loo.mean_abs_error}%. Another {loo.not_cross_validatable} cannot be tested this way.
+          it. I rebuild the constant from shared base data, using none of the targets. Where I have since replaced the
+          constant, as for Social Security, the row counts at its ordinary score. Across {loo.n} cases, the average gap
+          is {loo.mean_abs_error}%. Another {loo.not_cross_validatable} cannot be tested this way.
         </p>
       </section>
 
