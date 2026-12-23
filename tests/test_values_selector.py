@@ -33,12 +33,14 @@ from fiscal_model.composer.archetypes import (
 from fiscal_model.composer.composer import (
     MAX_VALUES_POLICIES,
     MIN_VALUES_POLICIES,
+    MIN_YEARS_COVERED,
     CatalogPolicy,
     alignment,
     compose_values_package,
     gap_to_target_billions,
     select_package,
     values_catalog,
+    years_covered,
 )
 from fiscal_model.composer.goal_spec import CANNED_GOAL_SPECS
 from fiscal_model.composer.values_schema import (
@@ -261,6 +263,41 @@ def test_archetypes_produce_visibly_different_packages(catalog):
         for right in packages:
             if left < right:
                 assert packages[left] != packages[right], f"{left} == {right}"
+
+
+# ---------------------------------------------------------------------------
+# What may enter a starting package
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("policy_id", "years"),
+    [
+        ("carbon-tax-50", 4),  # Tax Foundation's estimate covers 2020-2029.
+        ("estate-exemption-3-5m", 6),
+        ("niit-expand", 9),
+        ("salt-cap-repeal", 9),
+        ("step-up-basis-eliminate", 9),
+        # The record names the years of a broader Treasury proposal, and nobody
+        # has published a score of this limit.
+        ("charitable-deduction-cap", None),
+        ("millionaire-surtax-5pp", None),
+    ],
+)
+def test_the_years_of_an_estimate_are_counted_against_the_packages_years(policy_id, years):
+    assert years_covered(policy_id) == years
+
+
+def test_an_estimate_of_mostly_past_years_stays_out_of_a_starting_package(catalog):
+    from fiscal_model.ui.preset_validation import is_published_figure
+
+    carbon = catalog["carbon-tax-50"]
+    assert is_published_figure("carbon-tax-50", carbon.score)
+    assert carbon.starting_eligible is False
+    for policy_id, policy in catalog.items():
+        covered = years_covered(policy_id)
+        if policy.starting_eligible and covered is not None:
+            assert covered >= MIN_YEARS_COVERED, policy_id
 
 
 # ---------------------------------------------------------------------------

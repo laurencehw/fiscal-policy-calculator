@@ -129,7 +129,9 @@ def _probe_policy(slug: str) -> Any:
         policy, _ = api_module._build_preset_policy(label)
         return policy
     if slug == "tax_expenditure":
-        label = resolve_preset("cap-employer-health-exclusion")
+        # A limit on itemized deductions. The employer health page is worked out
+        # by another method than this class's rows, so it is turned away earlier.
+        label = resolve_preset("charitable-deduction-cap")
         assert label is not None
         policy, _ = api_module._build_preset_policy(label)
         return policy

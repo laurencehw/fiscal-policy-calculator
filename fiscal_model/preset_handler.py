@@ -9,13 +9,10 @@ from typing import Any
 # Import policy factory functions
 from fiscal_model import (
     create_biden_corporate_rate_only,
-    create_biden_eitc_childless,
     create_biden_estate_proposal,
     create_cap_charitable_deduction,
-    create_cap_employer_health_exclusion,
     create_ctc_permanent_extension,
     create_eliminate_estate_tax,
-    create_eliminate_step_up_basis,
     create_expand_niit,
     create_extend_enhanced_ptc,
     create_extend_tcja_amt_relief,
@@ -40,7 +37,11 @@ from fiscal_model.climate import (
     create_repeal_ev_credits,
     create_repeal_ira_credits,
 )
-from fiscal_model.credits import create_restore_2021_child_credit
+from fiscal_model.credits import (
+    create_restore_2021_child_credit,
+    create_restore_2021_childless_credit,
+)
+from fiscal_model.employer_health_limit import create_employer_health_limit
 from fiscal_model.enforcement import (
     create_double_enforcement,
     create_high_income_enforcement,
@@ -60,6 +61,7 @@ from fiscal_model.pharma import (
     create_insulin_cap_all,
     create_reference_pricing,
 )
+from fiscal_model.policies import create_gains_at_death_tax
 from fiscal_model.trade import (
     create_auto_tariff_25,
     create_reciprocal_tariffs,
@@ -206,8 +208,8 @@ def _create_credit_policy(preset_data: dict):
 
     if credit_type == "ctc_extension":
         return create_ctc_permanent_extension()
-    elif credit_type == "biden_eitc_childless":
-        return create_biden_eitc_childless()
+    elif credit_type == "childless_2021":
+        return create_restore_2021_childless_credit()
     else:
         return create_restore_2021_child_credit()
 
@@ -280,10 +282,10 @@ def _create_ptc_policy(preset_data: dict):
 
 def _create_expenditure_policy(preset_data: dict):
     """Create tax expenditure policy based on type."""
-    expenditure_type = preset_data.get("expenditure_type", "cap_employer_health")
+    expenditure_type = preset_data.get("expenditure_type", "employer_health_limit")
 
-    if expenditure_type == "cap_employer_health":
-        return create_cap_employer_health_exclusion()
+    if expenditure_type == "employer_health_limit":
+        return create_employer_health_limit()
     elif expenditure_type == "repeal_salt_cap":
         return create_repeal_salt_cap()
     elif expenditure_type == "keep_raised_salt_cap":
@@ -294,12 +296,12 @@ def _create_expenditure_policy(preset_data: dict):
         from fiscal_model.temporary_deductions import create_keep_temporary_deduction
 
         return create_keep_temporary_deduction(preset_data["deduction"])
-    elif expenditure_type == "eliminate_step_up":
-        return create_eliminate_step_up_basis()
+    elif expenditure_type == "gains_at_death":
+        return create_gains_at_death_tax()
     elif expenditure_type == "cap_charitable":
         return create_cap_charitable_deduction()
     else:
-        return create_cap_employer_health_exclusion()
+        return create_employer_health_limit()
 
 
 def _create_international_policy(preset_data: dict):

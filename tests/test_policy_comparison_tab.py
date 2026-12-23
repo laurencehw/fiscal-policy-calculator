@@ -25,7 +25,7 @@ def test_build_policy_for_tcja_preset_uses_valid_phase_in():
 
 
 def test_build_policy_for_climate_preset_returns_climate_policy():
-    preset_name = "🌱 Carbon Tax \\$50/ton (-$1.7T)"
+    preset_name = "🌱 Carbon Tax \\$50/ton (-$1.88T)"
     policy = _build_policy_for_comparison(
         preset_name=preset_name,
         preset=PRESET_POLICIES[preset_name],

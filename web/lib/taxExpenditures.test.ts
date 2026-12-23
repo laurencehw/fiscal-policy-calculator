@@ -112,8 +112,8 @@ test("formatters and shared dollar scale handle positive, negative, and zero val
 
 test("buildTaxExpendituresModel handles negative outlays, null outlays, top-5 sorting, and preset links", () => {
   const model = buildTaxExpendituresModel(SAMPLE_TAX_EXPENDITURES, {
-    "cap-employer-health-exclusion": "Cap Employer Health Exclusion",
-    "step-up-basis-eliminate": "Eliminate Step-Up Basis",
+    "cap-employer-health-exclusion": "Limit the Employer Health Exclusion",
+    "step-up-basis-eliminate": "Tax Gains at Death",
     "salt-cap-repeal": "Repeal SALT Cap",
   });
 
@@ -127,7 +127,7 @@ test("buildTaxExpendituresModel handles negative outlays, null outlays, top-5 so
   assert.equal(health.outlaysBar.labelInside, true);
   assert.equal(health.outlaysBar.formatted, "$2.10T");
   assert.equal(health.teBar.formatted, "$359.7B");
-  assert.equal(health.topProvisions[0].presets[0].name, "Cap Employer Health Exclusion");
+  assert.equal(health.topProvisions[0].presets[0].name, "Limit the Employer Health Exclusion");
 
   const commerce = model.functions[1];
   assert.ok(commerce.outlaysBar);

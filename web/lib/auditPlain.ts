@@ -101,10 +101,10 @@ function realPolicyTaxCutSentence(ev: Evidence): string {
   return `It includes ${cell.n} rows that add to the deficit, most of them tax cuts. `;
 }
 
-/** How many tuned rows use published amounts directly, when the export counts them. */
+/** How many tuned rows repeat a published estimate, when the export counts them. */
 function carriedSentence(ev: Evidence): string {
   const n = ev.calibrated.carried_from_published;
-  return n ? ` ${n} of them use the amounts CBO and JCT published for extending the 2017 tax law.` : "";
+  return n ? ` ${n} of them use amounts that CBO and JCT published, with no calculation of mine.` : "";
 }
 
 /** The one line under "Tuned to match" on the first screen. */

@@ -29,6 +29,7 @@ a clean slate.
 from __future__ import annotations
 
 import logging
+import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import cache
@@ -53,7 +54,11 @@ from fiscal_model.preset_handler import create_policy_from_preset
 from fiscal_model.preset_ids import conflicting_selections, subsumed_selections
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.ui.helpers import escape_markdown_dollars
-from fiscal_model.ui.preset_validation import PRESET_TO_SCORECARD_ID, get_validation_badge
+from fiscal_model.ui.preset_validation import (
+    PRESET_ID_TO_SCORECARD_ID,
+    PRESET_TO_SCORECARD_ID,
+    get_validation_badge,
+)
 
 from .contracts import MixComponent, PolicyMix, ScoredMix
 from .goal_spec import GoalSpec, SpendingGoal
@@ -1014,6 +1019,30 @@ def reset_values_caches() -> None:
     _BASELINE_SNAPSHOT_CACHE = None
 
 
+#: The fewest of a starting package's ten years that a list price may cover.
+MIN_YEARS_COVERED = WINDOW_YEARS // 2
+
+
+def years_covered(build_id: str) -> int | None:
+    """How many of a package's ten years the published estimate behind a row covers.
+
+    ``None`` when no published estimate of the row's policy is on file, or its
+    years are not recorded. A record without a figure can still name the years of
+    a different estimate that somebody looked at, and those are not read here.
+    """
+    from fiscal_model.validation.benchmark_sources import source_for
+
+    source = source_for(PRESET_ID_TO_SCORECARD_ID.get(build_id, ""))
+    if source is None or source.published_10yr_billions is None:
+        return None
+    window = re.findall(r"\d{4}", source.window or "")
+    if len(window) < 2:
+        return None
+    first, last = int(window[0]), int(window[1])
+    package_end = DEFAULT_SCORER_START_YEAR + WINDOW_YEARS - 1
+    return max(0, min(last, package_end) - max(first, DEFAULT_SCORER_START_YEAR) + 1)
+
+
 def starting_package_eligible(option: Any) -> bool:
     """Whether a Build row may be picked into a composed starting package.
 
@@ -1023,8 +1052,9 @@ def starting_package_eligible(option: Any) -> bool:
     retired target, presets scored against an older law
     (``PolicyStatus.pre_2025_law``), the tariffs, whose scores are changes from
     2024's tariffs while the baseline already counts the ones imposed since
-    (``PolicyStatus.scored_against``), and provisions already enacted, which are
-    in the baseline. They stay on the checklist.
+    (``PolicyStatus.scored_against``), provisions already enacted, which are in
+    the baseline, and estimates that cover fewer than ``MIN_YEARS_COVERED`` of the
+    package's ten years. They stay on the checklist.
     """
     from fiscal_model.ui.preset_validation import is_published_figure
 
@@ -1034,6 +1064,9 @@ def starting_package_eligible(option: Any) -> bool:
     if status is not None and (
         status.pre_2025_law or status.scored_against or status.status == "enacted"
     ):
+        return False
+    covered = years_covered(option.build_id)
+    if covered is not None and covered < MIN_YEARS_COVERED:
         return False
     return is_published_figure(option.build_id, float(option.score))
 

@@ -24,7 +24,9 @@ from ..credits import (
     create_biden_eitc_childless,
     create_ctc_permanent_extension,
     create_restore_2021_child_credit,
+    create_restore_2021_childless_credit,
 )
+from ..employer_health_limit import create_employer_health_limit
 from ..enforcement import create_double_enforcement, create_ira_enforcement
 from ..estate import (
     ESTATE_MODE_RECEIPTS,
@@ -53,6 +55,7 @@ from ..pharma import (
     create_insulin_cap_all,
     create_reference_pricing,
 )
+from ..policies import create_gains_at_death_tax
 from ..ptc import create_extend_enhanced_ptc, create_repeal_ptc
 from ..social_security.options import (
     create_ss_chained_cpi_cola,
@@ -476,9 +479,10 @@ CORPORATE_VALIDATION_SCENARIOS = {
 # has something to say: the derivation is per-unit over the CPS microdata and
 # reads no annual at all.
 #
-# ``ctc_2021_current_law`` (lane REVIEW-todays-law) is the exception. It has no
-# annual amount at all: the change is worked out family by family against today's
-# credit, so its gap to the published figure is a finding.
+# ``ctc_2021_current_law`` (lane REVIEW-todays-law) and
+# ``eitc_childless_2021_indexed`` (lane REVIEW-typed-in-pages) are the exceptions.
+# They have no annual amount at all: the change is worked out family by family
+# against today's credit, so the gap to the published figure is a finding.
 TAX_CREDIT_VALIDATION_SCENARIOS = {
     "biden_ctc_2021": {
         "description": "Biden 2021 ARP-style CTC (permanent)",
@@ -589,6 +593,39 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
             "earnings, $7.5B against $22.7B for removing the limit on the "
             "refundable part, and $18.2B against $42.7B for the last two "
             "together.",
+        ],
+    },
+    "eitc_childless_2021_indexed": {
+        "description": "Bring back the 2021 credit for workers without children",
+        "policy_factory": functools.partial(
+            create_restore_2021_childless_credit, start_year=2027
+        ),
+        "expected_10yr": 143.2,
+        "source": "Tax Foundation (15 December 2026), Table 1",
+        "benchmark_date": "2026-12",
+        "benchmark_url": (
+            "https://taxfoundation.org/blog/arpa-eitc-expansion-cost-analysis/"
+        ),
+        # Lane REVIEW-typed-in-pages: worked out family by family, nothing fitted.
+        "calibrated_to_target": False,
+        "notes": (
+            "The 2021 earned income credit for workers without children, with its "
+            "amounts raised for prices since 2021. In 2027 the most a worker can "
+            "get is $1,883, against $681 today. Worked out family by family and "
+            "year by year; nothing fitted."
+        ),
+        "limitations": [
+            "The survey file has wages but no self-employment income, which the "
+            "credit also counts.",
+            "In 2021 most students under 24 did not qualify. The file does not "
+            "say who is a student, so those who live on their own are counted, "
+            "which raises the cost. The published page does not say how it "
+            "treats them.",
+            "Nobody changes how much they work because of the credit, and "
+            "everyone who qualifies claims it.",
+            "The same method gives $81.6B for the cheaper version in the same "
+            "table, which keeps the 2021 dollar amounts until 2027. The "
+            "published figure is $80.1B.",
         ],
     },
 }
@@ -847,10 +884,28 @@ PAYROLL_TAX_VALIDATION_SCENARIOS = {
     },
     "expand_niit": {
         "description": "Expand NIIT to pass-through income",
-        "policy_factory": create_expand_niit,
-        "expected_10yr": -250.0,
-        "source": "JCT (Build Back Better)",
-        "notes": "Close S-corp/partnership loophole",
+        # Priced on the window of the volume that scores it.
+        "policy_factory": functools.partial(create_expand_niit, start_year=2027),
+        # Target revision expand_niit.v1 -> .v2: the carried -$250B was JCT's
+        # November 2021 estimate of the House-passed bill, rounded, on the law
+        # before July 2025.
+        "expected_10yr": -342.2,
+        "source": "CBO, Options 2027-2036, Option 56",
+        "benchmark_date": "2026-12",
+        "benchmark_url": "https://www.cbo.gov/budget-options/63003",
+        "notes": (
+            "Apply the 3.8% net investment income tax to the profits of people "
+            "who work in the S corporation or limited partnership they own, "
+            "from January 2027."
+        ),
+        "limitations": [
+            "The calculator repeats CBO's yearly estimate, because it has no "
+            "data on these profits by size of income. So this row is not a "
+            "test.",
+            "Published estimates of similar designs differ by more than a "
+            "third. The Tax Foundation has $469.6 billion over calendar years "
+            "2027 to 2036 for all active pass-through income.",
+        ],
     },
 }
 
@@ -1306,6 +1361,66 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         "expected_10yr": -500.0,
         "source": "Biden proposal",
         "notes": "Tax gains at death with $1M exemption",
+    },
+    # Lane REVIEW-typed-in-pages: two designs CBO scored in December 2026, each
+    # worked out from data and fitted to nothing. They are the comparisons for
+    # the pages that used to show ``cap_employer_health`` and
+    # ``eliminate_step_up``.
+    "employer_health_limit_median": {
+        "description": "Limit the employer health exclusion to the median premium",
+        # Priced on the window of the volume that scores it.
+        "policy_factory": functools.partial(create_employer_health_limit, start_year=2027),
+        "expected_10yr": -825.7,
+        "source": "CBO, Options 2027-2036, Option 41, third alternative",
+        "benchmark_date": "2026-12",
+        "benchmark_url": "https://www.cbo.gov/budget-options/62988",
+        "calibrated_to_target": False,
+        "notes": (
+            "From January 2030, employer health contributions above $12,000 for "
+            "one person or $29,100 for a family count as income for the income "
+            "tax. Worked out from the Joint Committee on Taxation's cost of the "
+            "exclusion and CBO's premiums; nothing fitted."
+        ),
+        "limitations": [
+            "CBO counts contributions to health savings, flexible spending and "
+            "health reimbursement accounts toward the limits. The calculator "
+            "counts premiums only.",
+            "Employers would shift some pay from health coverage into wages, and "
+            "those wages would owe payroll tax. The calculator leaves that out.",
+            "Some workers would lose job-based coverage and get subsidized "
+            "insurance instead. The calculator leaves that cost out, which works "
+            "the other way.",
+            "The same method gives -$500.9B for the version in CBO's December "
+            "2024 volume, whose limits start in 2028. The published figure is "
+            "-$697.0B.",
+        ],
+    },
+    "gains_at_death_no_exemption": {
+        "description": "Tax gains at death with no exemption",
+        "policy_factory": functools.partial(create_gains_at_death_tax, start_year=2027),
+        "expected_10yr": -757.5,
+        "source": "CBO, Options 2027-2036, Option 47, second alternative",
+        "benchmark_date": "2026-12",
+        "benchmark_url": "https://www.cbo.gov/budget-options/62994",
+        "calibrated_to_target": False,
+        "notes": (
+            "From 2027, count the gains on what a person owns at death as income "
+            "on the last tax return, at today's rates and with no exemption. The "
+            "capital gains module's own answer; nothing fitted."
+        ),
+        "limitations": [
+            "How much gain there is to tax is uncertain. For fiscal 2026 the "
+            "Joint Committee on Taxation puts the income tax lost on gains at "
+            "death at $77.6B and Treasury puts it at $40.3B. The calculator has "
+            "$38.4B. The Joint Committee estimated CBO's option.",
+            "People would sell more during their lives if waiting until death no "
+            "longer avoided the tax. The calculator adds nothing for that.",
+            "The calculator leaves out what goes to a spouse or a charity, and "
+            "most gains on homes and personal belongings. CBO's page mentions no "
+            "exemption.",
+            "The calculator scored the same option in the blind test of 11 "
+            "December 2026, at the same -$391.6B, so this row is a repeat.",
+        ],
     },
 }
 
@@ -2185,21 +2300,30 @@ CLIMATE_VALIDATION_SCENARIOS_COMPARE = {
     },
     "carbon_tax_50": {
         "description": "Carbon tax at $50/ton with a 5% escalator",
-        "preset": "\U0001f331 Carbon Tax \\$50/ton (-$1.7T)",
+        "preset": "\U0001f331 Carbon Tax \\$50/ton (-$1.88T)",
         "policy_factory": create_carbon_tax_50,
-        "official_source": "CBO-style estimate (no published score)",
-        "benchmark_date": "2024",
-        "benchmark_url": None,
+        "official_source": "Tax Foundation (November 2019)",
+        "benchmark_date": "2019-11",
+        "benchmark_url": "https://taxfoundation.org/carbon-tax/",
+        # Declared for the superseded target: climate.py's behavioral factor was
+        # set so that $50 yields about $1.7T, and that figure was the target
+        # until target revision carbon_tax_50.v1 -> .v2. The ledger takes the
+        # row out of the tuned tier, so the flag records what the constant was
+        # fitted to and nothing about the published figure.
         "calibrated_to_target": True,
         "notes": "Economy-wide CO2 tax starting at $50/ton.",
         "limitations": [
-            "Not a published benchmark: climate.py documents "
-            "carbon_tax_behavioral_factor as calibrated so that $50/ton yields "
-            "~$1.7T, and the target restates that. Scoring against it measures "
-            "internal consistency only.",
-            "No interaction with income or payroll receipts (a carbon tax erodes its "
-            "own base and the income-tax base simultaneously) and no rebate or "
-            "revenue-recycling design is modeled.",
+            "The published estimate covers 2020 to 2029 and this row is scored "
+            "over FY2025-2034, so the two price different decades of "
+            "emissions.",
+            "The published estimate takes off the income and payroll taxes a "
+            "carbon tax lowers. The calculator takes none off, which makes its "
+            "figure larger.",
+            "How far the tax cuts emissions is one rough assumption. "
+            "climate.py sets carbon_tax_behavioral_factor so that $50 a ton "
+            "yields about $1.7 trillion over ten years, and that total came "
+            "from no publication, so a small gap here says little.",
+            "No rebate or other use of the revenue is modeled.",
         ],
     },
     "repeal_ev_credits": {

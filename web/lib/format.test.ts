@@ -42,7 +42,7 @@ test("presetDisplayName prefers display_name and falls back to shortLabel", () =
     "Biden Corporate 28%",
   );
   assert.equal(
-    presetDisplayName({ name: "🌱 Carbon Tax \\$50/ton (-$1.7T)", display_name: "" }),
+    presetDisplayName({ name: "🌱 Carbon Tax \\$50/ton (-$1.88T)", display_name: "" }),
     "Carbon Tax $50/ton",
   );
   assert.equal(

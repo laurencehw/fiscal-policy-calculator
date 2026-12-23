@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pandas as pd
 import pytest
 
@@ -187,22 +189,49 @@ def test_the_childless_comparison_matches_the_pre_registration():
     assert _score(policy).total_10_year_cost == pytest.approx(146.8, abs=0.1)
 
 
+#: The most a worker can get, and the income where the credit starts to shrink.
+CHILDLESS_AMOUNTS = ("max_credit", "phaseout_start_single", "phaseout_start_married")
+
+
+def _childless_amounts(settings: dict[str, float]) -> tuple[float, ...]:
+    return tuple(settings[f"eitc_childless_{name}"] for name in CHILDLESS_AMOUNTS)
+
+
+def _with_the_2021_amounts_in_2027() -> TaxCreditPolicy:
+    """Tax Foundation's cheaper version: the 2021 dollar amounts, indexed from 2027."""
+    return replace(
+        create_restore_2021_childless_credit(start_year=2027),
+        max_credit_per_unit=1_502.0,
+        phase_in_end=9_820.0,
+        phase_out_threshold_single=11_610.0,
+        phase_out_threshold_married=19_070.0,
+    )
+
+
 def test_both_childless_credits_rise_with_prices():
     policy = create_restore_2021_childless_credit()
-    amounts = ("max_credit", "phaseout_start_single", "phaseout_start_married")
-
-    def printed(settings: dict[str, float]) -> tuple[float, ...]:
-        return tuple(settings[f"eitc_childless_{name}"] for name in amounts)
-
     today, proposed = schedules(policy, 2027)
-    assert printed(today) == (681, 11_140, 18_600)
+    assert _childless_amounts(today) == (681, 11_140, 18_600)
     # Tax Foundation's 2027 amounts, December 2026.
-    assert printed(proposed) == pytest.approx((1_883, 14_560, 22_020))
+    assert _childless_amounts(proposed) == pytest.approx((1_883, 14_560, 22_020))
     later, proposed_later = schedules(policy, 2035)
     for now, then in ((today, later), (proposed, proposed_later)):
-        for name in amounts:
-            growth = then[f"eitc_childless_{name}"] / now[f"eitc_childless_{name}"]
-            assert growth == pytest.approx(1.175, abs=0.003)
+        for before, after in zip(_childless_amounts(now), _childless_amounts(then), strict=True):
+            assert after / before == pytest.approx(1.175, abs=0.003)
+
+
+def test_the_2036_amounts_match_the_published_ones():
+    """Table 4 of the same Tax Foundation estimate prints both versions for 2036."""
+    _, larger = schedules(create_restore_2021_childless_credit(), 2036)
+    assert _childless_amounts(larger) == pytest.approx((2_257, 17_450, 26_390), abs=4)
+    _, cheaper = schedules(_with_the_2021_amounts_in_2027(), 2036)
+    assert _childless_amounts(cheaper) == pytest.approx((1_801, 13_910, 22_850), abs=4)
+
+
+def test_the_cheaper_version_costs_what_was_registered():
+    """The scorecard row quotes this figure beside Tax Foundation's $80.1 billion."""
+    score = _score(_with_the_2021_amounts_in_2027())
+    assert score.total_10_year_cost == pytest.approx(81.6, abs=0.05)
 
 
 #: 2027 law, worked by hand: married, age, wages, children under 17, and the

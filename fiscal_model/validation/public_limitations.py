@@ -151,8 +151,13 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         _SURTAX,
     ),
     "niit-expand": (
-        "Pass-through business income exposed to the tax is modeled with "
-        "aggregate distributions rather than return-level business-owner data.",
+        "The calculator has no data on these profits by size of income, so this "
+        "page repeats CBO's yearly estimate and cannot check it.",
+        "The tax starts in January 2027, so this page's ten years, fiscal 2026 "
+        "to 2035, hold nine years of it. CBO's figure counts ten.",
+        "Published estimates differ. Tax Foundation has about $470 billion over "
+        "2027 to 2036, for all the pass-through income that owners earn from "
+        "businesses they work in.",
     ),
     # --- TCJA / pre-2025 law ---------------------------------------------
     "tcja-full-extension": (
@@ -254,9 +259,15 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "the AMT, and any change in what people do once it is gone.",
     ),
     "amt-repeal-corporate": (
-        "The calculator is calibrated to CBO's figure for the corporate minimum "
-        "tax, so agreement here is by construction. Book income is an aggregate "
-        "projection, not firm-level data.",
+        "The score is set so that its ten years add up to about what the Joint "
+        "Committee on Taxation expected the tax to raise when it was enacted in "
+        "2022, so a close match with that estimate says little. The yearly "
+        "amounts grow with CBO's projection of the economy, and no company "
+        "accounts are used.",
+        "Tax Foundation's July 2026 estimate of repeal is almost two thirds "
+        "larger.",
+        "Treasury guidance issued since 2022 has eased the tax for some "
+        "companies, and the score does not count that.",
     ),
     # --- Payroll / Social Security ----------------------------------------
     "ss-cap-90pct": (
@@ -321,8 +332,18 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "dependents, which this preset does not score.",
     ),
     "eitc-childless-expansion": (
-        _CREDITS,
-        "Both gaps push the calculator's estimate below Treasury's.",
+        "I work the credit out for each family in the Census Bureau's survey, on "
+        "2023 incomes grown with CBO's projection of wages. The survey file has "
+        "wages but no self-employment income, so it misses some people who would "
+        "gain and overstates the credit for others.",
+        "The 2021 credit left out most students under 24. The calculator's copy "
+        "of the survey does not say who is a student, so those who live on their "
+        "own are counted, which raises the cost.",
+        "The calculator assumes that everyone who qualifies claims the credit, and "
+        "that nobody works more or less because of it.",
+        "Tax Foundation's estimate covers 2027 to 2036, one year later than this "
+        "page. On those years the calculator gives $147 billion, about 3% above "
+        "it.",
     ),
     "aca-ptc-extend-enhanced": (
         "The calculator's annual credit cost was set near the published figure "
@@ -369,13 +390,17 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "change to the gift tax.",
     ),
     "step-up-basis-eliminate": (
-        "The model estimates gains at death from the wealth of people who die "
-        "and the share of that wealth held as unrealized gains. It then applies "
-        "the exclusions for spouses, charities, homes and family businesses to "
-        "that estimate.",
-        "The reference figure is a round number attributed to the Biden "
-        "proposal, above the largest published score of a repeal like this one. "
-        "The calculator is calibrated to it, so the agreement says little.",
+        "The calculator estimates gains at death from the wealth of people who "
+        "die and the share of that wealth held as unrealized gains. It leaves out "
+        "what goes to a spouse or a charity, and most gains on homes and personal "
+        "belongings.",
+        "CBO's figure, which the Joint Committee on Taxation estimated, is almost "
+        "twice the calculator's on the same years. The main reason is how much "
+        "gain there is to tax. For fiscal 2026 the Joint Committee puts the "
+        "income tax lost on gains at death at $77.6 billion and the Treasury puts "
+        "it at $40.3 billion. The calculator has $38.4 billion.",
+        "People would sell more during their lives if waiting until death no "
+        "longer avoided the tax. The calculator leaves that extra revenue out.",
     ),
     # --- Tax expenditures ---------------------------------------------------
     "salt-cap-repeal": (
@@ -392,12 +417,16 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "IRS data from the $10,000-cap years, so the cost is likely understated.",
     ),
     "cap-employer-health-exclusion": (
-        "The reference figure is the nearest CBO option found, from 2008. It "
-        "caps the exclusion at a much lower dollar level, so it is not a score of "
-        "this policy. The calculator is calibrated to it, so the agreement is by "
-        "construction.",
-        "Only the income-tax exclusion is capped; payroll taxes and FSA, HRA and "
-        "HSA contributions are left out.",
+        "The score counts health insurance premiums. CBO also counts what goes "
+        "into health savings and flexible spending accounts, which makes its "
+        "figure larger.",
+        "Employers would shift some pay from health coverage into wages, and "
+        "those wages would owe payroll tax. The score leaves that out, which also "
+        "makes it too small.",
+        "It also leaves out the workers who would lose job-based coverage and get "
+        "subsidized insurance instead, which works the other way.",
+        "The limits start in 2030, so this page's ten years, fiscal 2026 to 2035, "
+        "hold six years of them. CBO's figure counts seven.",
     ),
     "charitable-deduction-cap": (
         "The reference figure is a secondhand number. Treasury's published "
@@ -478,16 +507,23 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     # --- Climate / energy ---------------------------------------------------
     "carbon-tax-50": (
-        "There is no published score of this exact tax. The reference figure "
-        "restates the calculator's own calibration, so agreement is by "
-        "construction.",
-        "The model leaves out the fall in income and payroll taxes as a carbon "
-        "tax raises prices, as well as any rebate or use of the revenue.",
+        "How far the tax cuts emissions is one rough assumption, set so that a "
+        "$50 tax raises about $1.7 trillion over ten years.",
+        "Tax Foundation's estimate covers 2020 to 2029, an earlier decade. It "
+        "also takes off the income and payroll taxes that a carbon tax lowers, "
+        "and the calculator does not. So the two being close says little.",
+        "The calculator leaves out any rebate or other use of the revenue.",
     ),
     "carbon-tax-25": (
         _NO_ROW,
-        "The model leaves out the fall in income and payroll taxes as a carbon "
-        "tax raises prices, as well as any rebate or use of the revenue.",
+        "How far the tax cuts emissions is one rough assumption, set from a $50 "
+        "tax.",
+        "CBO's option raises the tax by 5% a year plus inflation. This page "
+        "raises it by 5% a year in all, so the two taxes are the same only in "
+        "the first year.",
+        "The calculator leaves out the fall in income and payroll taxes as a "
+        "carbon tax raises prices, which CBO takes off, as well as any rebate or "
+        "other use of the revenue.",
     ),
     "ira-clean-energy-repeal": (
         "CBO's figure is a projection of how many firms and households will "

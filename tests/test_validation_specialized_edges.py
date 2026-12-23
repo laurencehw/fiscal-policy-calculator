@@ -236,6 +236,7 @@ def test_validate_payroll_policy_prints_verbose_details(monkeypatch, capsys):
                     ss_cover_90_pct=False,
                     ss_donut_hole_start=250_000,
                     expand_niit_to_passthrough=True,
+                    repeats_cbo_niit_estimate=lambda: False,
                 ),
                 "expected_10yr": -2_700.0,
                 "notes": "payroll note",

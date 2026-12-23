@@ -82,17 +82,17 @@ def test_the_export_is_deterministic(exported: Path, tmp_path: Path):
 def test_only_published_scores_are_flagged_published(exported: Path):
     """The site prints a ``cbo_score`` as "published" only when the flag is set.
 
-    The three below carry a figure in ``CBO_SCORE_MAP`` that is not a published
-    score: two retired targets and a "CBO-style" estimate. The fourth, the
-    2017-law extension without the SALT cap, left when its figure became the one
-    the Committee for a Responsible Federal Budget printed.
+    The two below carry a figure in ``CBO_SCORE_MAP`` that is not a published
+    score: both are retired targets. The 2017-law extension without the SALT cap
+    left when its figure became the one the Committee for a Responsible Federal
+    Budget printed, and the $50 carbon tax when its figure became Tax
+    Foundation's.
     """
     index = _read(exported / "presets" / "index.json")["presets"]
     unpublished = {p["id"] for p in index if p["cbo_score"] is not None and not p["cbo_published"]}
     assert unpublished == {
         "drug-negotiation-expand",
         "drug-reference-pricing",
-        "carbon-tax-50",
     }
     assert all(not p["cbo_published"] for p in index if p["cbo_score"] is None)
 
@@ -128,12 +128,16 @@ def test_law_status_reaches_the_site(exported: Path):
     assert "\\$" not in json.dumps([p["status"] for p in index.values()])
     catalog = {row["build_id"]: row for row in _read(exported / "build-catalog.json")}
     assert catalog["tcja-full-extension"]["status"]["pre_2025_law"] is True
-    assert catalog["carbon-tax-50"]["cbo_published"] is False
 
 
 def test_starting_packages_hold_only_current_law_published_figures(exported: Path):
-    """Build's values packages never add a pre-2025, tariff, unpublished or illustrative list price."""
+    """Build's values packages never add a pre-2025, tariff, unpublished or illustrative list price.
+
+    Nor one whose estimate covers mostly earlier years: Tax Foundation's figure
+    for the $50 carbon tax is published, and is for 2020-2029.
+    """
     catalog = {row["build_id"]: row for row in _read(exported / "build-catalog.json")}
+    assert catalog["carbon-tax-50"]["cbo_published"] is True
     for archetype in _read(exported / "values.json")["archetypes"]:
         for pick in archetype["picks"]:
             row = catalog[pick["policy_id"]]
@@ -143,6 +147,7 @@ def test_starting_packages_hold_only_current_law_published_figures(exported: Pat
             assert not status.get("pre_2025_law"), (archetype["id"], pick["policy_id"])
             assert not status.get("scored_against"), (archetype["id"], pick["policy_id"])
             assert status.get("status") != "enacted", (archetype["id"], pick["policy_id"])
+            assert pick["policy_id"] != "carbon-tax-50", archetype["id"]
 
 
 def test_the_committed_export_has_the_current_shape(exported: Path):

@@ -70,9 +70,9 @@ test("the tuned line and history name the stress test without technical words", 
 test("the tuned line counts the rows that use published amounts, and says nothing when an export has no count", () => {
   const ev = evidence();
   const without = { ...ev, calibrated: { ...ev.calibrated, carried_from_published: undefined } };
-  assert.doesNotMatch(tunedLine(without), /2017 tax law/);
-  const withCount = { ...ev, calibrated: { ...ev.calibrated, carried_from_published: 9 } };
-  assert.match(tunedLine(withCount), /9 of them use the amounts CBO and JCT published for extending the 2017 tax law\./);
+  assert.doesNotMatch(tunedLine(without), /CBO and JCT published/);
+  const withCount = { ...ev, calibrated: { ...ev.calibrated, carried_from_published: 10 } };
+  assert.match(tunedLine(withCount), /10 of them use amounts that CBO and JCT published, with no calculation of mine\./);
   assert.match(tunedLine(withCount), /is not a test/);
 });
 

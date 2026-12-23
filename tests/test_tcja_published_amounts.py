@@ -246,16 +246,22 @@ def test_each_row_is_where_the_lane_said_it_would_be(rows: dict, policy_id: str)
     assert entry.calibrated_to_target is not still_a_test
 
 
+#: Rows outside the 2017 tax law whose module repeats a published estimate.
+OTHER_REPEATED_ROWS = {"expand_niit"}
+
+
 def test_the_flag_is_on_exactly_the_rows_that_repeat_a_published_amount(rows: dict):
     carried = {policy_id for policy_id, entry in rows.items() if entry.carried_from_published}
-    assert carried == {key for key, (_, _, still) in PREDICTED_ROWS.items() if not still}
+    the_2017_law = {key for key, (_, _, still) in PREDICTED_ROWS.items() if not still}
+    assert carried == the_2017_law | OTHER_REPEATED_ROWS
 
 
 def test_every_row_that_stopped_being_a_test_keeps_its_last_gap_on_record(rows: dict):
     """The real-policy average is also printed with these rows put back."""
     carried = {policy_id for policy_id, entry in rows.items() if entry.carried_from_published}
-    # The two whole-law rows had been tuned, so they never were tests.
-    assert set(ERROR_WHEN_LAST_TESTED) == carried - {"tcja_full_extension", "tcja_no_salt_cap"}
+    # The two whole-law rows and the NIIT row had been tuned, so they never were tests.
+    never_tests = {"tcja_full_extension", "tcja_no_salt_cap"} | OTHER_REPEATED_ROWS
+    assert set(ERROR_WHEN_LAST_TESTED) == carried - never_tests
     assert all(gap > 0 for gap in ERROR_WHEN_LAST_TESTED.values())
 
 

@@ -58,7 +58,7 @@ PRESET_ID_BY_LABEL: dict[str, str] = {
     # Credits
     "👶 Restore the 2021 Child Tax Credit ($553B)": "ctc-expansion-2021",
     "👶 CTC Extension (CBO: $600B)": "ctc-extension",
-    "💼 EITC Childless Expansion (Treasury: $163B)": "eitc-childless-expansion",
+    "💼 Expand the Childless EITC ($143B)": "eitc-childless-expansion",
     # Estate
     "🏠 Estate Tax: Extend TCJA (CBO: $167B)": "estate-extend-tcja",
     "🏠 Lower the Estate Exemption to $3.5M (-$430B)": "estate-exemption-3-5m",
@@ -71,7 +71,7 @@ PRESET_ID_BY_LABEL: dict[str, str] = {
     "💰 Cover New State and Local Workers (-$149B)": "ss-cover-state-local",
     "💰 Raise the Payroll Tax Rate to 13.4% by 2037": "ss-payroll-rate-13-4",
     "💰 Raise the Full Retirement Age to 68": "ss-retirement-age-68",
-    "💰 Expand NIIT (JCT: -$250B)": "niit-expand",
+    "💰 Expand NIIT (-$342B)": "niit-expand",
     # AMT
     "⚖️ AMT: Extend TCJA Relief ($1.36T)": "amt-extend-tcja-relief",
     "⚖️ Repeal Individual AMT ($271B)": "amt-repeal-individual",
@@ -80,10 +80,10 @@ PRESET_ID_BY_LABEL: dict[str, str] = {
     "🏥 Restore ACA Enhanced PTCs ($350B)": "aca-ptc-extend-enhanced",
     "🏥 Repeal ACA Premium Credits (-$1.1T)": "aca-ptc-repeal",
     # Tax expenditures
-    "📋 Cap Employer Health Exclusion (-$450B)": "cap-employer-health-exclusion",
+    "📋 Limit the Employer Health Exclusion (-$826B)": "cap-employer-health-exclusion",
     "📋 Repeal SALT Cap ($1.17T)": "salt-cap-repeal",
     "📋 Keep the $40K SALT Cap After 2029": "salt-cap-40k-permanent",
-    "📋 Eliminate Step-Up Basis (-$500B)": "step-up-basis-eliminate",
+    "📋 Tax Gains at Death (-$758B)": "step-up-basis-eliminate",
     "📋 Cap Charitable Deduction (-$200B)": "charitable-deduction-cap",
     # Bet 3b: P.L. 119-21's temporary deductions kept past 2028 (CBO 61466);
     # score-only until lane BL1 gave them a mechanism.
@@ -123,7 +123,7 @@ PRESET_ID_BY_LABEL: dict[str, str] = {
     "🏭 Reciprocal Tariffs (-$1.5T)": "tariff-reciprocal",
     # Climate / energy
     "🌱 Repeal IRA Clean Energy Credits (-$851B)": "ira-clean-energy-repeal",
-    "🌱 Carbon Tax \\$50/ton (-$1.7T)": "carbon-tax-50",
+    "🌱 Carbon Tax \\$50/ton (-$1.88T)": "carbon-tax-50",
     "🌱 Carbon Tax \\$25/ton": "carbon-tax-25",
     "🌱 Repeal EV Credits (-$182B)": "ev-credit-repeal",
     "🌱 Extend IRA Credits Beyond 2032": "ira-clean-energy-extend",
@@ -261,6 +261,19 @@ LEGACY_LABEL_ALIASES: dict[str, str] = {
         "🏢 Raise the Corporate Rate to 28% (-$1.41T)"
     ),
     "🏢 Trump Corporate 15%": "🏢 Cut the Corporate Rate to 15% ($1.10T)",
+    # 2026-12-23, lane REVIEW-typed-in-pages: three pages became the design a
+    # published estimate scored, and their names say what each one does. The two
+    # others kept their design and moved onto a published figure.
+    "💼 EITC Childless Expansion (CBO: $178B)": "💼 Expand the Childless EITC ($143B)",
+    "💼 EITC Childless Expansion (Treasury: $163B)": (
+        "💼 Expand the Childless EITC ($143B)"
+    ),
+    "📋 Cap Employer Health Exclusion (-$450B)": (
+        "📋 Limit the Employer Health Exclusion (-$826B)"
+    ),
+    "📋 Eliminate Step-Up Basis (-$500B)": "📋 Tax Gains at Death (-$758B)",
+    "💰 Expand NIIT (JCT: -$250B)": "💰 Expand NIIT (-$342B)",
+    "🌱 Carbon Tax \\$50/ton (-$1.7T)": "🌱 Carbon Tax \\$50/ton (-$1.88T)",
 }
 
 #: Scorable presets first, then the Build-local score-only ids.

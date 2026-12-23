@@ -473,8 +473,8 @@ def _print_human(report: dict) -> None:
     repeated = sum(1 for e in cal["entries"] if e.get("carried_from_published"))
     if repeated:
         print(
-            f"  {repeated} of them repeat published amounts for the 2017 tax law's"
-            " provisions."
+            f"  {repeated} of them repeat published amounts, most of them for the"
+            " 2017 tax law."
         )
     model_est = c.get("model_estimate_targets", 0)
     if model_est:

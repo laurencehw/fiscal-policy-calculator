@@ -261,8 +261,8 @@ def validate_all_expenditures(verbose: bool = True) -> list[ValidationResult]:
         print("  - Mortgage interest: ~$25B")
         print("")
         print("Base broadening options:")
-        print("  - Cap employer health: ~$450B revenue gain")
+        print("  - Limit the employer health exclusion (CBO, 2026): ~$826B revenue gain")
         print("  - Repeal SALT cap: ~$1.1T cost")
-        print("  - Eliminate step-up: ~$500B revenue gain")
+        print("  - Tax gains at death, no exemption (CBO, 2026): ~$758B revenue gain")
 
     return results

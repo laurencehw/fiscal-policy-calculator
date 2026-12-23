@@ -209,7 +209,7 @@ TODAYS_LAW_FIRST_SCORED_COMMIT = "ca247078c3836ef541be0a1fc97c3687dbe1c2f7"
 #: figure the runners read, so the two-commit split applies: the ledger rows
 #: land here and the commit that follows writes the figures into
 #: ``scenarios.py`` and ``CBO_SCORE_MAP``.
-TYPED_IN_ENTERED_COMMIT = "pending (stamped in the following commit)"
+TYPED_IN_ENTERED_COMMIT = "76d5acd24ae9c48b96c5b7086e5c8eb7a59dbda9"
 TYPED_IN_ENTERED_DATE = "2026-12-23"
 
 #: Commit in which the two rows were first actually scored.

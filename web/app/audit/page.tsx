@@ -405,7 +405,7 @@ export default function AuditPage() {
         <p>
           For {cal.fitted.n} policies, I set the calculator&apos;s number from a published score.{" "}
           {cal.carried_from_published
-            ? `For ${cal.fitted.n - cal.carried_from_published} of them I chose a constant in the module that reproduces the score. For the other ${cal.carried_from_published}, all on extending the 2017 tax law, I add up the amounts CBO and JCT published for each part.`
+            ? `For ${cal.fitted.n - cal.carried_from_published} of them I chose a constant in the module that reproduces the score. For the other ${cal.carried_from_published}, most of them on extending the 2017 tax law, I use the amounts CBO and JCT published.`
             : "I chose a constant in each module that reproduces the score."}{" "}
           Their average gap of {cal.fitted.mean_abs_error}% is therefore not a test. If I hold in place the rows whose
           published target was later corrected, the same group reads {cal.fitted_held_in_place.mean_abs_error}% over{" "}

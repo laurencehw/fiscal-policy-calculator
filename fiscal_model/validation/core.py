@@ -477,9 +477,6 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "Wages come from SSA's published distribution by earnings band, not from "
         "worker-level earnings records.",
     ],
-    "expand_niit": [
-        "Pass-through income exposure is modeled with simplified aggregate distributions rather than return-level business-owner data.",
-    ],
     "biden_corporate_28": [
         "Corporate base-shifting, pass-through spillovers, and international interactions are simplified relative to Treasury and JCT models.",
         "The target prices a broader reform than the model builds. Treasury's "

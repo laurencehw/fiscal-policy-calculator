@@ -287,6 +287,8 @@ def validate_payroll_policy(
             "ss_donut_hole_start": getattr(policy, "ss_donut_hole_start", None),
             "expand_niit": getattr(policy, "expand_niit_to_passthrough", False),
             "calibrated_to_target": bool(scenario.get("calibrated_to_target", True)),
+            # A score that repeats the published one is no test of the module.
+            "carried_from_published": policy.repeats_cbo_niit_estimate(),
         },
         notes=scenario.get("notes", ""),
         benchmark_date=scenario.get("benchmark_date"),
@@ -351,6 +353,6 @@ def validate_all_payroll(verbose: bool = True) -> list[ValidationResult]:
         print("  - Raise cap to 90% coverage: ~$728B/10yr (CBO, 2024)")
         print("  - Donut hole above $250K: ~$1.43T/10yr (CBO, 2024)")
         print("  - Eliminate cap: ~$1.89T/10yr (CBO, 2026)")
-        print("  - Expand NIIT: ~$250B/10yr (JCT)")
+        print("  - Expand NIIT: ~$342B/10yr (CBO, 2026)")
 
     return results

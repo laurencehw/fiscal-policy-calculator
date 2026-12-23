@@ -632,10 +632,10 @@ def print_calibrated_tiers(tiers: dict[str, Any]) -> None:
     if no_longer_tested:
         print(
             f"  {tiers['carried_from_published']} fitted rows repeat amounts CBO and "
-            "JCT published for the 2017 tax law's\n  provisions. "
-            f"{len(no_longer_tested)} of them were reconstructions until then; "
-            "'... carried put back' is that\n  tier with those rows put back at the "
-            "error each had when it was last a test."
+            "JCT published, most of them for the 2017 tax\n  law's provisions. "
+            f"{len(no_longer_tested)} of them were reconstructions before they did; "
+            "'... carried\n  put back' is that tier with those rows put back at the "
+            "error each had when it\n  was last a test."
         )
     if retired["n"]:
         print(

@@ -116,17 +116,19 @@ CBO_SCORE_MAP = {
         "source_date": "2024",
         "notes": "Extend current \\$2,000 CTC beyond 2025",
     },
-    "💼 EITC Childless Expansion (Treasury: $163B)": {
-        # Wave 4 target revision (biden_eitc_childless.v2): Treasury FY2025
-        # Green Book, Table of Revenue Estimates, "Restore and make permanent
-        # the American Rescue Plan expansion of the earned income tax credit
-        # for workers without qualifying children", $162,553M over FY2025-2034
-        # (report p. 242). The superseded $178B was credited to JCT with no
-        # table behind it.
-        "official_score": 162.6,
-        "source": "Treasury (FY2025 Green Book)",
-        "source_date": "2024-03",
-        "notes": "Triple EITC for childless workers, expand age range",
+    "💼 Expand the Childless EITC ($143B)": {
+        # Lane REVIEW-typed-in-pages (2026-12-23). The list price was Treasury's
+        # $162.6B of March 2024, on the law before P.L. 119-21. The older
+        # comparison keeps its scorecard row, biden_eitc_childless.
+        "official_score": 143.2,
+        "source": "Tax Foundation",
+        "source_date": "2026-12",
+        "source_url": "https://taxfoundation.org/blog/arpa-eitc-expansion-cost-analysis/",
+        "notes": (
+            "Make the 2021 credit for workers without children permanent, with its "
+            "amounts raised for prices since 2021. Tax Foundation's figure covers "
+            "2027-2036"
+        ),
     },
     # Estate Tax
     "🏠 Estate Tax: Extend TCJA (CBO: $167B)": {
@@ -238,11 +240,20 @@ CBO_SCORE_MAP = {
             "rise in benefits."
         ),
     },
-    "💰 Expand NIIT (JCT: -$250B)": {
-        "official_score": -250.0,
-        "source": "JCT",
-        "source_date": "2024",
-        "notes": "Apply 3.8% NIIT to pass-through business income",
+    "💰 Expand NIIT (-$342B)": {
+        # Target revised 2026-12-23 (validation/target_revisions.py,
+        # expand_niit.v1 -> .v2, lane REVIEW-typed-in-pages). The figure was
+        # JCT's of November 2021 (JCX-46-21, FY2022-2031), rounded and dated
+        # 2024.
+        "official_score": -342.2,
+        "source": "CBO",
+        "source_date": "2026-12",
+        "source_url": "https://www.cbo.gov/budget-options/63003",
+        "notes": (
+            "Charge the 3.8% tax on the profits of owners who work in an S corporation "
+            "or limited partnership, from 2027. CBO's figure covers FY2027-2036 "
+            "(Option 56)"
+        ),
     },
     # AMT
     "⚖️ AMT: Extend TCJA Relief ($1.36T)": {
@@ -324,18 +335,19 @@ CBO_SCORE_MAP = {
         "notes": "Eliminate all ACA premium tax credits",
     },
     # Tax Expenditures
-    "📋 Cap Employer Health Exclusion (-$450B)": {
-        "official_score": -450.0,
-        # Not a 2024 JCT score. No agency has priced a $50,000 cap; the figure
-        # matches JCT's $452.1B for CBO's December 2008 Budget Options Option 9,
-        # a cap of $17,280 a year (family) on FY2009-2018
-        # (target_revisions.EXAMINED_NOT_REVISED["cap_employer_health"]).
-        "source": "CBO Budget Options (2008), nearest match",
-        "source_date": "2008-12",
+    "📋 Limit the Employer Health Exclusion (-$826B)": {
+        # Lane REVIEW-typed-in-pages (2026-12-23). The page was a \\$50,000 cap,
+        # which nobody has scored, beside a 2008 figure for a cap about a third
+        # that size. It is now the design CBO scored in December 2026. The older
+        # comparison keeps its scorecard row, cap_employer_health.
+        "official_score": -825.7,
+        "source": "CBO",
+        "source_date": "2026-12",
+        "source_url": "https://www.cbo.gov/budget-options/62988",
         "notes": (
-            "Cap the exclusion at \\$50K. The figure matches CBO's 2008 Option 9, "
-            "a far tighter \\$17,280 family cap on FY2009-2018; no agency has "
-            "scored a \\$50K cap"
+            "Stop exempting employer health contributions above \\$12,000 (one person) "
+            "or \\$29,100 (a family) from income tax, starting in 2030. CBO's figure "
+            "covers FY2027-2036 (Option 41, third alternative)"
         ),
     },
     "📋 Eliminate Mortgage Deduction (-$368B)": {
@@ -487,11 +499,18 @@ CBO_SCORE_MAP = {
             "official score exists"
         ),
     },
-    "📋 Eliminate Step-Up Basis (-$500B)": {
-        "official_score": -500.0,
-        "source": "Treasury",
-        "source_date": "2024",
-        "notes": "Tax unrealized gains at death (with exemptions)",
+    "📋 Tax Gains at Death (-$758B)": {
+        # Lane REVIEW-typed-in-pages (2026-12-23). The list price was \\$500B,
+        # credited to Treasury, which has printed no such figure. The older
+        # comparison keeps its scorecard row, eliminate_step_up.
+        "official_score": -757.5,
+        "source": "CBO",
+        "source_date": "2026-12",
+        "source_url": "https://www.cbo.gov/budget-options/62994",
+        "notes": (
+            "Tax the gains on what people own at death as if they had sold it, with no "
+            "exemption. CBO's figure covers FY2027-2036 (Option 47, second alternative)"
+        ),
     },
     # Income Tax
     "Top Rate to 39.6% (Biden FY2025)": {
@@ -730,11 +749,18 @@ CBO_SCORE_MAP = {
         ),
         "notes": "Full repeal of IRA clean energy tax credits, FY2025-2034",
     },
-    "🌱 Carbon Tax \\$50/ton (-$1.7T)": {
-        "official_score": -1700.0,
-        "source": "CBO-style estimate",
-        "source_date": "2024",
-        "notes": "\\$50/ton CO2 tax with 5% annual escalator",
+    "🌱 Carbon Tax \\$50/ton (-$1.88T)": {
+        # Target revised 2026-12-23 (validation/target_revisions.py,
+        # carbon_tax_50.v1 -> .v2, lane REVIEW-typed-in-pages). The figure was
+        # the climate module's own calibration.
+        "official_score": -1877.0,
+        "source": "Tax Foundation",
+        "source_date": "2019-11",
+        "source_url": "https://taxfoundation.org/carbon-tax/",
+        "notes": (
+            "\\$50 per metric ton from 2020, rising 5% a year. Tax Foundation's net "
+            "figure for 2020-2029, after lower income and payroll taxes"
+        ),
     },
     "🌱 Repeal EV Credits (-$182B)": {
         # Wave 4 target revision (repeal_ev_credits.v2): sec. 30D (\\$77,829M)
@@ -915,14 +941,16 @@ PRESET_POLICIES = {
         "is_credit": True,
         "credit_type": "ctc_extension",
     },
-    "💼 EITC Childless Expansion (Treasury: $163B)": {
+    "💼 Expand the Childless EITC ($143B)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Triple EITC for childless workers (~\\$1,500 max), expand age range to 19-65+.",
+        "description": (
+            "Bring back the larger 2021 earned income tax credit for workers without children, with its amounts raised for prices since then. The most a worker could get would be about \\$1,880 in 2027, against \\$681 under today's law, and most workers aged 19 or over could claim it, where today's credit covers ages 25 to 64. The score is the change from today's credit. Published estimate: \\$143B over 2027-2036 (Tax Foundation, December 2026)."
+        ),
         "is_tcja": False,
         "is_corporate": False,
         "is_credit": True,
-        "credit_type": "biden_eitc_childless",
+        "credit_type": "childless_2021",
     },
     "🏠 Estate Tax: Extend TCJA (CBO: $167B)": {
         "rate_change": 0.0,
@@ -1035,10 +1063,12 @@ PRESET_POLICIES = {
         "is_payroll": True,
         "payroll_type": "retirement_age_68",
     },
-    "💰 Expand NIIT (JCT: -$250B)": {
+    "💰 Expand NIIT (-$342B)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Apply 3.8% NIIT to S-corp/partnership income. Raises ~\\$250B over 10 years.",
+        "description": (
+            "From 2027, charge the 3.8% net investment income tax on high earners' profits from S corporations and limited partnerships they work in. Today those profits pay neither that tax nor the extra Medicare tax on high wages. The calculator has no data on these profits, so this page repeats CBO's estimate year by year. Published estimate: raises \\$342B over 2027-2036 (CBO, December 2026, Option 56)."
+        ),
         "is_tcja": False,
         "is_corporate": False,
         "is_payroll": True,
@@ -1068,7 +1098,7 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Repeal the 15% corporate book minimum tax (CAMT) enacted in the IRA in 2022. Published estimate: JCT scored enacting the CAMT as raising \\$222.2B (JCX-18-22), so repeal costs about that much over ten years."
+            "Repeal the 15% minimum tax on large companies' book income, enacted in 2022. Published estimate: the Joint Committee on Taxation (JCT) scored it as raising \\$222.2B over FY2022-2031 when it was enacted (JCX-18-22), and this page uses that, turned around, as the cost of repeal. Tax Foundation's newer estimate of repeal is \\$361B over 2027-2036 (July 2026, Option 74)."
         ),
         "is_tcja": False,
         "is_corporate": False,
@@ -1093,14 +1123,16 @@ PRESET_POLICIES = {
         "is_ptc": True,
         "ptc_type": "repeal",
     },
-    "📋 Cap Employer Health Exclusion (-$450B)": {
+    "📋 Limit the Employer Health Exclusion (-$826B)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Cap tax exclusion for employer health insurance at \\$50K. Raises ~\\$450B over 10 years.",
+        "description": (
+            "From 2030, charge income tax on the part of job-based health coverage that costs more than \\$12,000 a year for one person or \\$29,100 for a family. CBO set those limits at the median premium for 2028, adjusted for prices to 2030, and they keep rising with prices. Payroll taxes do not change. The score is zero until 2030. Published estimate: raises \\$826B over 2027-2036 (CBO, December 2026, Option 41)."
+        ),
         "is_tcja": False,
         "is_corporate": False,
         "is_expenditure": True,
-        "expenditure_type": "cap_employer_health",
+        "expenditure_type": "employer_health_limit",
     },
     "📋 Repeal SALT Cap ($1.17T)": {
         "rate_change": 0.0,
@@ -1120,14 +1152,16 @@ PRESET_POLICIES = {
         "is_expenditure": True,
         "expenditure_type": "keep_raised_salt_cap",
     },
-    "📋 Eliminate Step-Up Basis (-$500B)": {
+    "📋 Tax Gains at Death (-$758B)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Tax capital gains at death with \\$1M exemption. Raises ~\\$500B over 10 years.",
+        "description": (
+            "Tax the gains on what people own when they die as if they had sold it, with no exemption. Today that gain is never taxed as income, because heirs start from the value at the date of death. This page starts the tax in 2026. With an exemption of \\$1 million a person, the calculator's figure would be about \\$133B. Published estimate: raises \\$758B over 2027-2036 (CBO, December 2026, Option 47)."
+        ),
         "is_tcja": False,
         "is_corporate": False,
         "is_expenditure": True,
-        "expenditure_type": "eliminate_step_up",
+        "expenditure_type": "gains_at_death",
     },
     "📋 Cap Charitable Deduction (-$200B)": {
         "rate_change": 0.0,
@@ -1469,10 +1503,12 @@ PRESET_POLICIES = {
         "is_climate": True,
         "climate_type": "repeal_ira",
     },
-    "🌱 Carbon Tax \\$50/ton (-$1.7T)": {
+    "🌱 Carbon Tax \\$50/ton (-$1.88T)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "A \\$50 per ton CO2 tax rising 5% a year. No published score of this design exists. The \\$1.7T on the Build list is a CBO-style estimate, not a CBO or JCT score. The figure shown here is this calculator's own estimate.",
+        "description": (
+            "A tax of \\$50 per metric ton of carbon dioxide, rising 5% a year. The figure shown is this calculator's own estimate. The closest published estimate is Tax Foundation's, from November 2019: it raises \\$1.88T over 2020-2029, an earlier decade."
+        ),
         "is_tcja": False,
         "is_climate": True,
         "climate_type": "carbon_50",
@@ -1481,7 +1517,7 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "A \\$25 per ton CO2 tax rising 5% a year. No official score of this design covers this window. CBO and JCT's Options for Reducing the Deficit: 2023 to 2032 scores a \\$25 per tonne tax rising 5% plus inflation at -\\$865B over FY2023-2032. Because that covers a different decade, the figure shown is this calculator's own estimate."
+            "A tax of \\$25 per metric ton of carbon dioxide, rising 5% a year. The figure shown is this calculator's own estimate. The closest published estimate is CBO's Option 61 (December 2026): it raises \\$981B over 2027-2036, for a \\$25 tax that rises 5% a year plus inflation."
         ),
         "is_tcja": False,
         "is_climate": True,
