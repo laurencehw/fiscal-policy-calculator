@@ -418,7 +418,7 @@ def build_catalog_payload(calculator: dict[str, float] | None = None) -> list[di
             row["withdrawn_target_billions"] = row["score"]
             row["score"] = round(float(calculator[option.build_id]), 1)
             row["source"] = "This calculator (the earlier reference figure was withdrawn)"
-            row["source_date"] = ""
+            row["source_date"] = row["source_url"] = ""
         row["exclusive_groups"] = list(option.exclusive_groups)
         row["subsumes"] = list(option.subsumes)
         row["tags"] = dict(option.tags)
@@ -659,7 +659,6 @@ def values_payload() -> dict[str, Any]:
                 "target_pct_gdp": float(vector.target_pct_gdp),
                 "off_limits": off_limits(vector),
                 "off_the_table": package.off_the_table,
-                "summary": package.summary(),
                 "gap_billions": package.gap_billions,
                 "total_billions": package.total_billions,
                 "picks": [

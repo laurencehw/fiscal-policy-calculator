@@ -3,7 +3,7 @@
 import type { EstimateIdentity } from "./identity";
 import { listOf, money, shortLabel } from "./format";
 import { resolveCurrentLaw, type LawResolution } from "./lawStatus";
-import type { BuildRow } from "./types";
+import type { BuildRow, ValuesArchetype } from "./types";
 
 /** Add ``id``, and name anything the exclusive-group rules dropped. */
 export function addToPackage(
@@ -58,6 +58,20 @@ export function contributions(rows: BuildRow[], selected: string[]): { rows: Bui
 export function towardTarget(sum: number, gap: number): { share: number; remaining: number } {
   if (gap <= 0) return { share: 0, remaining: 0 };
   return { share: -sum / gap, remaining: gap + sum };
+}
+
+/** "12 policies, 51% of the target at list prices. Off limits: tax increases." */
+export function philosophyResult(a: ValuesArchetype): string {
+  const n = a.picks.length;
+  const share = Math.round(towardTarget(a.total_billions, a.gap_billions).share * 100);
+  const limits = a.off_limits.length ? ` Off limits: ${a.off_limits.join(", ")}.` : "";
+  return `${n} ${n === 1 ? "policy" : "policies"}, ${share}% of the target at list prices.${limits}`;
+}
+
+/** The package's list-price total, what the target needs, and the largest option its limits ruled out. */
+export function philosophyTotal(a: ValuesArchetype): string {
+  const total = `The package adds up to ${money(a.total_billions)} against a gap of ${money(a.gap_billions).replace("+", "")} to a deficit of ${a.target_pct_gdp.toFixed(1)}% of GDP.`;
+  return a.off_the_table ? `${total} ${a.off_the_table}` : total;
 }
 
 /** Add ``id`` to the package, dropping anything it conflicts with or contains. */

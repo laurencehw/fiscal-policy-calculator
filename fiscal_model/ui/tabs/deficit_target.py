@@ -244,6 +244,8 @@ class BuildOption:
     area: str
     source: str
     source_date: str = ""
+    #: The page or document that prints the figure.
+    source_url: str = ""
     exclusive_groups: tuple[str, ...] = ()
     subsumes: tuple[str, ...] = ()
     tags: Mapping[str, str] = field(default_factory=dict)
@@ -306,6 +308,7 @@ def build_catalog(cbo_score_map: Mapping[str, Mapping[str, Any]]) -> dict[str, B
             area=_AREA_LABELS.get(area, area),
             source=str(data.get("source", "") or ""),
             source_date=str(data.get("source_date", "") or ""),
+            source_url=str(data.get("source_url", "") or ""),
             exclusive_groups=tuple(
                 entry.get("exclusive_groups") or exclusive_groups_of(build_id)
             ),

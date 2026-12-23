@@ -97,6 +97,20 @@ def test_only_published_scores_are_flagged_published(exported: Path):
     assert all(not p["cbo_published"] for p in index if p["cbo_score"] is None)
 
 
+def test_a_build_row_links_the_page_that_prints_its_figure(exported: Path):
+    """Each CBO spending option opens its own page; a withdrawn figure links nothing."""
+    from fiscal_model.app_data import CBO_SCORE_MAP
+    from fiscal_model.preset_ids import label_for_preset_id
+    from fiscal_model.spending_options import SPENDING_OPTIONS
+
+    rows = {row["build_id"]: row for row in _read(exported / "build-catalog.json")}
+    for option in SPENDING_OPTIONS:
+        assert rows[option.build_id]["source_url"].startswith("https://www.cbo.gov/"), option.build_id
+    for build_id, row in rows.items():
+        entry = CBO_SCORE_MAP[label_for_preset_id(build_id)]
+        assert row["source_url"] == ("" if "withdrawn_target_billions" in row else entry.get("source_url") or "")
+
+
 def test_law_status_reaches_the_site(exported: Path):
     """Presets scored against pre-2025 law say so, in the index and in Build."""
     index = {p["id"]: p for p in _read(exported / "presets" / "index.json")["presets"]}

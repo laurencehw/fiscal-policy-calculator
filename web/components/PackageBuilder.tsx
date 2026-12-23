@@ -8,7 +8,7 @@ import { cleanLabel, money, shortLabel } from "@/lib/format";
 import { ARCHIVED_AREA, ARCHIVED_NOTE, chipWorthy } from "@/lib/lawStatus";
 import { LawChip } from "@/components/LawStatus";
 import type { EstimateIdentity } from "@/lib/identity";
-import { addToPackage, calculatorGap, covered, currentLawNotes, currentLawPackage, fromQuery, sameBasis, towardTarget, undoReplacement, type Replacement } from "@/lib/package";
+import { addToPackage, calculatorGap, covered, currentLawNotes, currentLawPackage, fromQuery, philosophyResult, philosophyTotal, sameBasis, undoReplacement, type Replacement } from "@/lib/package";
 import type { BuildRow, ValuesArchetype } from "@/lib/types";
 import { CiteBlock } from "@/components/CiteBlock";
 import { useFlash } from "@/components/ChartActions";
@@ -98,9 +98,15 @@ export function PackageBuilder({
     if (change) noticeRef.current?.focus();
   }, [change]);
 
-  function usePhilosophy(a: ValuesArchetype) {
+  /**
+   * A philosophy's package was chosen on list prices and the calculator leaves some of
+   * its policies out, so it leads with the list prices until the reader switches.
+   */
+  function loadPhilosophy(a: ValuesArchetype, chosen: Basis | null = null) {
     setPhilosophy(a);
     setSelected(fromQuery(rows, a.picks.map((p) => p.policy_id).join(",")));
+    setBasis(chosen ?? "list");
+    setLegacyLink(false);
     announce(null);
   }
 
@@ -114,8 +120,7 @@ export function PackageBuilder({
     const a = archetypes.find((x) => x.id === params.get("values"));
     const add = params.get("add");
     if (a && !params.get("policies") && !add) {
-      setPhilosophy(a);
-      setSelected(fromQuery(rows, a.picks.map((p) => p.policy_id).join(",")));
+      loadPhilosophy(a, fromUrl);
     } else {
       const stored = readStored();
       let base = fromQuery(rows, params.get("policies") ?? stored);
@@ -180,7 +185,9 @@ export function PackageBuilder({
 
   function toggle(id: string) {
     if (selected.includes(id)) {
-      setSelected(selected.filter((x) => x !== id));
+      const left = selected.filter((x) => x !== id);
+      if (left.length) setSelected(left);
+      else clear();
       announce(null);
       return;
     }
@@ -198,6 +205,8 @@ export function PackageBuilder({
 
   function clear() {
     setSelected([]);
+    // An empty package has no total to keep, so the next one starts on the default.
+    setBasis(null);
     announce(null);
   }
 
@@ -223,7 +232,7 @@ export function PackageBuilder({
               type="button"
               className={`card${philosophy?.id === a.id ? " on" : ""}`}
               aria-pressed={philosophy?.id === a.id}
-              onClick={() => usePhilosophy(a)}
+              onClick={() => loadPhilosophy(a)}
             >
               <b>{a.name}</b>
               <span>{a.one_line}</span>
@@ -234,18 +243,12 @@ export function PackageBuilder({
         {philosophy ? (
           <div className="whys" aria-live="polite">
             <p className="shortresult">
-              <b>{philosophy.name}:</b> {philosophy.picks.length} {philosophy.picks.length === 1 ? "policy" : "policies"},{" "}
-              {Math.round(towardTarget(philosophy.total_billions, philosophy.gap_billions).share * 100)}% of the target.
+              <b>{philosophy.name}:</b> {philosophyResult(philosophy)}
               {edited ? " You have since edited the list below." : ""}
             </p>
             <details>
               <summary>Why these choices?</summary>
-              <p>
-                {philosophy.summary}. The package scores {money(philosophy.total_billions)} against a gap of{" "}
-                {money(philosophy.gap_billions).replace("+", "")} to a deficit of {philosophy.target_pct_gdp.toFixed(1)}%
-                of GDP.
-                {philosophy.protected.length ? ` Protected: ${philosophy.protected.join(", ").toLowerCase()}.` : ""}
-              </p>
+              <p>{philosophyTotal(philosophy)}</p>
               <ol>
                 {philosophy.picks.map((p) => (
                   <li key={p.policy_id}>
@@ -298,7 +301,8 @@ export function PackageBuilder({
                         </>
                       ) : null}
                       <small>
-                        {r.source}, {r.source_date}
+                        {r.source_url && !(r.build_id in calculator) ? <a href={r.source_url}>{r.source}</a> : r.source}
+                        {r.source_date ? `, ${r.source_date}` : ""}
                         {by ? ` · included in ${label(by)}` : ""}
                         {r.build_id in calculator ? (
                           <CalculatorNote

@@ -163,6 +163,8 @@ export type BuildRow = {
   area: string;
   source: string;
   source_date: string;
+  /** The page or document that prints the figure. Older exports lack it. */
+  source_url?: string;
   exclusive_groups: string[];
   subsumes: string[];
   illustrative: boolean;
@@ -179,8 +181,10 @@ export type ValuesArchetype = {
   one_line: string;
   chips: string[];
   target_pct_gdp: number;
-  protected: string[];
-  summary: string;
+  /** What the philosophy rules out, as phrases that follow "Off limits:". */
+  off_limits: string[];
+  /** The largest option those commitments ruled out, as a sentence. */
+  off_the_table: string;
   gap_billions: number;
   total_billions: number;
   picks: ValuesPick[];

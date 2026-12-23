@@ -68,10 +68,14 @@ export type PackageEstimate = {
   subtotal: boolean;
   /** "2 of 3 scored" style coverage. */
   coverage: { scored: number; of: number };
+  /** How many of the policies the calculator scores, whichever total leads. */
+  calculatorCoverage: { scored: number; of: number };
   /** The other basis's total, when it exists, so a reader can compare deliberately. */
-  other: { basis: Basis; value: number; producer: string; window: string } | null;
+  other: { basis: Basis; value: number; producer: string; window: string; subtotal: boolean } | null;
   /** True when the two totals point opposite ways (strictly, on unrounded values). */
   oppositeSign: boolean;
+  /** True when they do so only because the calculator leaves some of the policies out. */
+  oppositeByCoverage: boolean;
   /** The policy whose two figures differ by the most dollars, when both bases exist. */
   driver: { id: string; label: string; calculator: number; list: number; difference: number } | null;
   /** Labels a list-price figure would carry that would be wrong if the basis changed. */
@@ -190,11 +194,19 @@ export function packageEstimate(inp: EstimateInputs): PackageEstimate {
   const other =
     basis === "calculator"
       ? list.length
-        ? { basis: "list" as Basis, value: listValue, producer: listProducer(list), window: listWindow }
+        ? { basis: "list" as Basis, value: listValue, producer: listProducer(list), window: listWindow, subtotal: lawSubtotal }
         : null
       : canCalc
-        ? { basis: "calculator" as Basis, value: calcValue, producer: "This calculator", window: calcWindow }
+        ? {
+            basis: "calculator" as Basis,
+            value: calcValue,
+            producer: "This calculator",
+            window: calcWindow,
+            subtotal: scoredRows.length < list.length || lawSubtotal,
+          }
         : null;
+  const oppositeSign = other !== null && value * other.value < 0;
+  const scoredListValue = scoredRows.reduce((s, r) => s + r.score, 0);
   let driver: PackageEstimate["driver"] = null;
   for (const r of scoredRows) {
     const difference = calculator[r.build_id] - r.score;
@@ -226,8 +238,10 @@ export function packageEstimate(inp: EstimateInputs): PackageEstimate {
     snapshot: inp.snapshot,
     subtotal: excluded.length > 0 || lawSubtotal,
     coverage: { scored: components.length, of: counted.length + law.unscored.length },
+    calculatorCoverage: { scored: scoredRows.length, of: counted.length + law.unscored.length },
     other,
-    oppositeSign: other !== null && value * other.value < 0,
+    oppositeSign,
+    oppositeByCoverage: oppositeSign && scoredRows.length < list.length && calcValue * scoredListValue >= 0,
     driver: other && driver ? driver : null,
     sourceTerms,
   };
@@ -284,6 +298,19 @@ export function estimateNotes(e: PackageEstimate): string[] {
   notes.push(...e.sourceTerms);
   if (e.other && e.oppositeSign) {
     const otherName = e.other.basis === "calculator" ? "The calculator's own scores" : e.other.producer === "Mixed reference prices" ? "The list prices" : "The published figures";
+    const { scored, of } = e.calculatorCoverage;
+    if (e.oppositeByCoverage && e.other.basis === "calculator") {
+      const those = scored === 1 ? `That one alone would ${directionPhrase(e.other.value)}.` : `Together those ${scored} ${directionPhrase(e.other.value)}.`;
+      return [...notes, `${otherName} point the other way, but they cover only ${scored} of these ${of} policies. ${those}`];
+    }
+    if (e.oppositeByCoverage) {
+      const left = of - scored;
+      const whole = `Together they ${directionPhrase(e.other.value)}, each on its source's own window.`;
+      return [
+        ...notes,
+        `${otherName} point the other way, because they include the ${left === 1 ? "policy" : `${left} policies`} the calculator does not score. ${whole} These sources did not score the package together.`,
+      ];
+    }
     const lead = `${otherName} point the other way: together they ${directionPhrase(e.other.value)}${e.other.basis === "list" ? ", each on its source's own window" : ""}.`;
     const why = e.driver
       ? ` The largest difference is ${e.driver.label}: ${money(e.driver.calculator)} in the calculator against ${money(e.driver.list)} list price, ${money(Math.abs(e.driver.difference)).replace("+", "")} apart.`

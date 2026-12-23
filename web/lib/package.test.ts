@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildCatalog } from "./data";
-import { addToPackage, choose, contributions, covered, fromQuery, replacedBy, towardTarget, total, undoReplacement, calculatorGap, sameBasis } from "./package";
+import { buildCatalog, valuesArchetypes } from "./data";
+import { addToPackage, choose, contributions, covered, fromQuery, philosophyResult, philosophyTotal, replacedBy, towardTarget, total, undoReplacement, calculatorGap, sameBasis } from "./package";
 
 const rows = buildCatalog();
 
@@ -99,4 +99,23 @@ test("a percentage gap is printed only on the same window and baseline", () => {
 
 test("a window written with or without FY is the same window", () => {
   assert.equal(sameBasis({ window: "FY2026-2035", baseline: "" }, { window: "2026-2035", baseline: "" }), true);
+});
+
+test("a philosophy's line carries its list-price share and what it rules out", () => {
+  for (const a of valuesArchetypes()) {
+    const ids = a.picks.map((p) => p.policy_id);
+    // The list-price total under "Your package" is the one the line quotes.
+    const share = Math.round(towardTarget(total(rows, ids), a.gap_billions).share * 100);
+    assert.ok(philosophyResult(a).startsWith(`${ids.length} policies, ${share}% of the target at list prices. Off limits: `), a.id);
+    assert.ok(philosophyTotal(a).endsWith(a.off_the_table), a.id);
+  }
+  const one = { ...valuesArchetypes()[0], off_limits: [], off_the_table: "", gap_billions: 1000, total_billions: -500, target_pct_gdp: 3 };
+  assert.equal(philosophyResult({ ...one, picks: one.picks.slice(0, 1) }), "1 policy, 50% of the target at list prices.");
+  assert.equal(philosophyTotal(one), "The package adds up to -$500.0B against a gap of $1,000.0B to a deficit of 3.0% of GDP.");
+});
+
+test("the Small government package raises no taxes", () => {
+  const small = valuesArchetypes().find((a) => a.id === "small-government")!;
+  assert.deepEqual(small.off_limits, ["tax increases"]);
+  for (const p of small.picks) assert.equal(p.tags.direction, "cut_spending", p.policy_id);
 });

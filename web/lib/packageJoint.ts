@@ -6,7 +6,7 @@
 // writes from fiscal_model/package_interactions.py. Nothing here invents a
 // number: a measured overlap is a share of the reference member's own yield,
 // applied to the calculator's score for that member.
-import { shortLabel } from "./format";
+import { listOf, shortLabel } from "./format";
 import { FIGURE_TIERS, RETIRED_TIER } from "./tiers";
 import type { BuildRow } from "./types";
 
@@ -137,6 +137,23 @@ export function tierSentence(tiers: Record<string, number>): string {
 
 const LIMIT = 3;
 
+/** One tax or program and the pairs of ticked policies that act on it with no joint model. */
+type SharedChannel = { what: string; ids: string[]; pairs: [string, string][] };
+
+/**
+ * The pairs of each tax or program, named once: "A, B and C (Medicare)". A program where
+ * some pairs do have a joint model lists its other pairs one by one, so that the sentence
+ * never says a modeled pair has none.
+ */
+function sharedGroups(channels: Iterable<SharedChannel>, name: (id: string) => string): string[] {
+  const groups: string[] = [];
+  for (const { what, ids, pairs } of channels) {
+    const every = pairs.length === (ids.length * (ids.length - 1)) / 2;
+    for (const members of every ? [ids] : pairs) groups.push(`${listOf(members.map(name))} (${what})`);
+  }
+  return groups;
+}
+
 function listPairs(names: string[]): string {
   if (names.length <= LIMIT) return names.join("; ");
   return `${names.slice(0, LIMIT).join("; ")}; and ${names.length - LIMIT} more`;
@@ -153,7 +170,7 @@ export function interactionNotes(rows: BuildRow[], selected: string[], joint: Pa
   const name = (id: string) => shortLabel(rows.find((r) => r.build_id === id)?.label ?? id);
   const notes: string[] = [];
   const additive: string[] = [];
-  const shared: string[] = [];
+  const shared = new Map<string, SharedChannel>();
   let unmodeled = false;
   for (let i = 0; i < list.length; i++) {
     for (let j = i + 1; j < list.length; j++) {
@@ -179,7 +196,10 @@ export function interactionNotes(rows: BuildRow[], selected: string[], joint: Pa
       const both = (joint.channels[y] ?? []).filter((c) => cx.includes(c));
       if (both.length) {
         const what = both.map((c) => joint.channel_labels[c] ?? c).join(", ");
-        shared.push(`${name(x)} and ${name(y)} (${what})`);
+        const group = shared.get(what) ?? { what, ids: [], pairs: [] };
+        for (const id of [x, y]) if (!group.ids.includes(id)) group.ids.push(id);
+        group.pairs.push([x, y]);
+        shared.set(what, group);
       }
     }
   }
@@ -188,8 +208,8 @@ export function interactionNotes(rows: BuildRow[], selected: string[], joint: Pa
       `${listPairs(additive)} add by construction in this model: the calculator applies one after the other, so it cannot see an overlap. That is not a measurement of zero.`,
     );
   }
-  if (shared.length) {
-    notes.push(`These act on the same part of the tax code and have no joint model, so their sum is not a joint score: ${listPairs(shared)}.`);
+  if (shared.size) {
+    notes.push(`These act on the same tax or program and have no joint model, so their sum is not a joint score: ${listPairs(sharedGroups(shared.values(), name))}.`);
   }
   if (unmodeled) notes.push(notes.length ? "Other interactions are not modeled." : "Interactions between these policies are not modeled.");
   return notes;

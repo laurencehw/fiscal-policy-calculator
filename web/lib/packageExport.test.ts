@@ -45,6 +45,13 @@ test("the CSV opens with the selected total and its name", () => {
   assert.ok(!csv.includes("Unpicked"));
 });
 
+test("a calculator total that leaves policies out is labeled a subtotal beside the list prices too", () => {
+  const e = est(["b", "a"], { a: -174.9 }, "list");
+  const csv = packageCsv(rows, e, { a: -174.9 }, { link: "x", dated: "" });
+  assert.match(csv, /other_total,"Calculator total, FY2026-2035 \(subtotal\) \(not the selected total\)",,,,calculator,-174\.9,/);
+  assert.match(packageSvg(e, 640, colors).svg, /Not the total above: calculator total, FY2026-2035 \(subtotal\) -\$174\.9B/);
+});
+
 test("a list-price CSV names unpublished rows and calls the sum mixed", () => {
   const e = est(["b", "d"], {}, "list");
   const csv = packageCsv(rows, e, {}, { link: "x", dated: "" });
