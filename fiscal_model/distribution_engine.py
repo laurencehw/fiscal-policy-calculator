@@ -13,10 +13,7 @@ from .distribution_core import (
     DistributionalResult,
     IncomeGroupType,
 )
-from .distribution_effects import (
-    dispatch_distributional_effect,
-    policy_to_microsim_reforms,
-)
+from .distribution_effects import dispatch_distributional_effect
 from .distribution_grouping import (
     EQUAL_COUNT_GROUPS,
     aggregate_brackets_into_groups,
@@ -35,6 +32,7 @@ from .distribution_households import (
     assign_people_weighted_groups,
     build_household_groups,
 )
+from .distribution_laws import MicrosimLaw, first_year_in_force, policy_to_microsim_law
 from .policies import Policy
 
 logger = logging.getLogger(__name__)
@@ -130,13 +128,16 @@ class DistributionalEngine:
         changes nothing for the dollar groupings or the household universe,
         which already ranks people into equal groups.
 
+        ``year`` defaults to the first year the proposal changes a tax bill.
+
         When ``prefer_microsim`` is True (default) and the policy can be
         represented as a microsimulation reform, the analysis runs through the
         return-level microsim engine (correct ordinary/preferential rate
-        treatment, real SALT modeling, refundable credits). Policies the
-        microsim cannot yet represent — or any microsim failure — fall back to
-        the synthetic bracket path, which is also used for the offline
-        readiness checks.
+        treatment, real SALT modeling, refundable credits), between the two laws
+        :func:`~fiscal_model.distribution_laws.policy_to_microsim_law` names.
+        Policies the microsim cannot yet represent — or any microsim failure —
+        fall back to the synthetic bracket path, which is also used for the
+        offline readiness checks.
 
         ``unit`` overrides the engine's universe for this call; it defaults to
         whatever the engine was constructed with. A ``"household"`` request
@@ -145,14 +146,12 @@ class DistributionalEngine:
         caller can tell what it actually got.
         """
         if year is None:
-            year = getattr(policy, "start_year", 2025)
+            year = first_year_in_force(policy)
         unit = self._resolve_unit(unit)
 
         if prefer_microsim:
             try:
-                from fiscal_model.distribution_effects import policy_to_microsim_reforms
-
-                if policy_to_microsim_reforms(policy, year):
+                if policy_to_microsim_law(policy, year) is not None:
                     return self.analyze_policy_microsim(
                         policy,
                         group_type=group_type,
@@ -197,7 +196,7 @@ class DistributionalEngine:
     ) -> DistributionalAnalysis:
         """Bracket-aggregate distributional analysis (synthetic population)."""
         if year is None:
-            year = getattr(policy, "start_year", 2025)
+            year = first_year_in_force(policy)
 
         logger.info(
             "Distributional analysis: policy='%s' group=%s year=%s",
@@ -249,11 +248,16 @@ class DistributionalEngine:
         unit: str | None = None,
         equal_count: bool = False,
     ) -> DistributionalAnalysis:
-        """Run distributional analysis using microsimulation."""
+        """Run distributional analysis using microsimulation.
+
+        The change is the tax bill under the proposal less the bill under the
+        law its score starts from, which is not always the calculator's own
+        default law.
+        """
         from fiscal_model.microsim.engine import MicroTaxCalculator
 
         if year is None:
-            year = getattr(policy, "start_year", 2025)
+            year = first_year_in_force(policy)
         unit = self._resolve_unit(unit)
 
         if microdata is None:
@@ -268,11 +272,9 @@ class DistributionalEngine:
         from fiscal_model.microsim.salt_imputation import impute_salt_and_itemized
 
         pop = impute_salt_and_itemized(microdata).copy()
-        calc_baseline = MicroTaxCalculator(year=year)
-        baseline = calc_baseline.calculate(pop)
-        reforms = policy_to_microsim_reforms(policy, year)
-        calc_reform = MicroTaxCalculator(year=year)
-        reform = calc_reform.apply_reform(pop, reforms)
+        law = policy_to_microsim_law(policy, year) or MicrosimLaw()
+        baseline = MicroTaxCalculator(year=year).apply_reform(pop, law.baseline)
+        reform = MicroTaxCalculator(year=year).apply_reform(pop, law.reform)
 
         merged = baseline.copy()
         merged.loc[:, "reform_tax"] = reform["final_tax"].values
@@ -517,7 +519,7 @@ class DistributionalEngine:
         groups = aggregate_top_income_groups(self.brackets, self.total_returns)
 
         if year is None:
-            year = getattr(policy, "start_year", 2025)
+            year = first_year_in_force(policy)
 
         results = []
         total_tax_change = 0.0

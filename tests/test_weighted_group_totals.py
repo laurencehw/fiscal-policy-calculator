@@ -16,6 +16,7 @@ import pytest
 import fiscal_model.microsim.engine as microsim_engine
 from fiscal_model.distribution import DistributionalEngine, IncomeGroupType
 from fiscal_model.distribution_grouping import create_groups_from_microdata
+from fiscal_model.distribution_laws import MicrosimLaw
 from fiscal_model.policies import PolicyType, TaxPolicy
 
 
@@ -115,8 +116,9 @@ class _DummyCalculator:
         return out
 
     def apply_reform(self, pop: pd.DataFrame, reforms: dict) -> pd.DataFrame:
-        del reforms
-        out = pop.copy()
+        if not reforms:
+            return self.calculate(pop)
+        out = self.calculate(pop)
         out["final_tax"] = [40_000.0, 45_000.0]
         return out
 
@@ -125,8 +127,8 @@ class _DummyCalculator:
 def two_row_analysis(monkeypatch):
     monkeypatch.setattr(microsim_engine, "MicroTaxCalculator", _DummyCalculator)
     monkeypatch.setattr(
-        "fiscal_model.distribution_engine.policy_to_microsim_reforms",
-        lambda policy, year: {"stub": True},
+        "fiscal_model.distribution_engine.policy_to_microsim_law",
+        lambda policy, year: MicrosimLaw(reform={"stub": True}),
     )
     policy = TaxPolicy(
         name="R7 weights",

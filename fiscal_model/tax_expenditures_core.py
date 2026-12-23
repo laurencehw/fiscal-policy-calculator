@@ -367,6 +367,15 @@ class SaltCapYear:
         excess = max(0.0, magi - self.threshold_amount * fraction)
         return max(floor, limitation - SALT_PHASEDOWN_RATE * excess)
 
+    def caps_at(self, magi: np.ndarray) -> np.ndarray:
+        """:meth:`cap_at` for many filers at once, married-separate returns aside."""
+        if self.threshold_amount is None:
+            return np.full(len(magi), self.limitation_amount)
+        excess = np.maximum(0.0, magi - self.threshold_amount)
+        return np.asarray(
+            np.maximum(SALT_CAP_FLOOR, self.limitation_amount - SALT_PHASEDOWN_RATE * excess)
+        )
+
 
 def salt_cap_schedule(year: int) -> SaltCapYear:
     """The statutory SALT limitation in ``year`` under **current law**.

@@ -9,6 +9,7 @@ import { checkStage, publishedScore, publishedStage } from "./scoreparts";
 import { citation, longDate, withVersion } from "./share";
 import { FIGURE_TIERS, type FigureTierKey } from "./tiers";
 import type { PresetFile, PresetInfo, ResultViews } from "./types";
+import { noTableReason } from "./whoPays";
 import { workingSteps } from "./working";
 
 export const LAB_PRESET_IDS = [
@@ -63,7 +64,7 @@ export type LabDynamic = {
 export type LabWhoPays = {
   year: number;
   groupName: string;
-  /** Top income group's share of the first-year static tax change, as a percentage. */
+  /** Top income group's share of that year's tax change, as a percentage. */
   topSharePct: number;
   totalTaxChangeBillions: number;
   engine: "microsim" | "synthetic";
@@ -88,12 +89,6 @@ export type LabPreset = {
   whoPaysUnavailableReason: string | null;
   quoteGuide: QuoteGuide;
   explorePath: string;
-};
-
-const WHO_PAYS_REASONS: Record<string, string> = {
-  not_a_tax_policy: "This is a spending or sector policy, so there is no tax table by income group.",
-  not_representable:
-    "The distribution engine cannot yet represent this kind of policy household by household (for example estate tax, tariffs, international or enforcement provisions). An all-zero table would look flat and be wrong, so I do not show one.",
 };
 
 /**
@@ -197,7 +192,7 @@ export function buildLabPreset(args: {
     };
   }
 
-  // Top income group's share of the first-year static tax change from Who pays.
+  // Top income group's share of the tax change from Who pays.
   let whoPays: LabWhoPays | null = null;
   let whoPaysUnavailableReason: string | null = null;
   const dist = args.views?.distribution ?? null;
@@ -218,7 +213,7 @@ export function buildLabPreset(args: {
     }
   } else if (dist && !dist.available) {
     whoPaysUnavailableReason =
-      WHO_PAYS_REASONS[dist.reason ?? ""] ?? "No distribution table for this policy.";
+      noTableReason(dist.reason);
   }
 
   return {
@@ -454,12 +449,12 @@ export function isCloseMatchATest(tierKey: FigureTierKey): TierTestAnswer {
   };
 }
 
-/** One-sentence caveat for the who-pays share, restating WhoPays.tsx and takeaway.ts. */
+/** The caveat beside the who-pays share, in the words of lib/whoPays.ts. */
 export function whoPaysCaveat(engine: "microsim" | "synthetic"): string {
-  if (engine === "microsim") {
-    return "This share is of the first-year static tax change from a separate return-level microsimulation with no behavioral response, not of the ten-year deficit figure.";
-  }
-  return "This share is of the first-year static tax change using an approximate bracket method with no behavioral response, not of the ten-year deficit figure. Read the pattern as directional.";
+  const oneYear = "This share is of one year's tax change, before any change in behavior, not of the ten-year deficit figure.";
+  return engine === "microsim"
+    ? `${oneYear} The split comes from a separate calculation on a file of tax returns.`
+    : `${oneYear} The split is approximate, so read it for the pattern.`;
 }
 
 export type DeficitSign = "reduces" | "adds";

@@ -59,7 +59,7 @@
         },
         {
           "level": 2,
-          "text": "For a threshold of $400K, approximately 3.8M returns are affected out of about 161M (2023). The top 20% starts at roughly $100K income, so some of the top quintile (those with $100K-$400K) are unaffected. The top 2-3% (above $400K) bears nearly all of the burden."
+          "text": "For a threshold of $400K, approximately 3.8M returns are affected out of about 161M (2023). The top 20% starts at roughly $120K income, so some of the top quintile (those with $120K-$400K) are unaffected. The top 2-3% (above $400K) bears nearly all of the burden."
         }
       ],
       "checked": true,
@@ -115,7 +115,7 @@
       "title": "Regressive vs. Progressive: Comparing Policies",
       "type": "comparison",
       "level": "graduate",
-      "prompt": "Compare the distributional profiles of three policies: 1. Universal 10% tariff on all imports 2. 2pp income tax cut on income above $400K 3. Child Tax Credit expansion ($1,000 increase per child, all filers)\nFor each policy, determine whether it is regressive, proportional, or progressive. Define your criterion: a policy is progressive if the average tax change / pre-tax income is higher for upper quintiles.\nRun each in the model and compare the \"Average change\" column under \"Quintiles\" in the \"Who pays\" section. Rank the three policies from most regressive to most progressive.",
+      "prompt": "Compare the distributional profiles of three policies: 1. Universal 10% tariff on all imports 2. 2pp income tax cut on income above $400K 3. Child Tax Credit expansion ($1,000 increase per child, all filers)\nFor each policy, determine whether it is regressive, proportional, or progressive. Use this criterion: a policy is progressive if it raises taxes by a larger share of after-tax income for upper quintiles than for lower ones, or cuts them by a smaller share.\nRun policies 2 and 3 in the model and compare the \"As % of after-tax income\" column under \"Quintiles\" in the \"Who pays\" section. The \"Average change\" column is in dollars, so it is usually largest at the top whatever the policy. The model has no \"Who pays\" table for tariffs. For policy 1, reason from what households at different incomes spend on imported goods. Rank the three policies from most regressive to most progressive.",
       "parameters": [
         {
           "name": "rate_change",

@@ -1648,7 +1648,7 @@ def score_views(
         if True not in _VIEW_MODELS:
             _VIEW_MODELS[True] = build_default_comparison_models(FiscalPolicyScorer, use_real_data=True)
         return {
-            "distribution": distribution_view(policy),
+            "distribution": distribution_view(policy, result),
             "economic": economic_view(policy, result),
             "models": models_view(policy, _VIEW_MODELS[True]),
         }

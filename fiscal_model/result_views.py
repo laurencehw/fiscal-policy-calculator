@@ -13,11 +13,22 @@ from __future__ import annotations
 from typing import Any
 
 from fiscal_model.distribution import DistributionalEngine, IncomeGroupType
+from fiscal_model.distribution_core import DistributionalAnalysis
 from fiscal_model.distribution_reporting import (
     distribution_not_representable,
     generate_winners_losers_summary,
 )
+from fiscal_model.distribution_table import (
+    ScoreYear,
+    TableScale,
+    counts_measured,
+    own_total,
+    score_year,
+    table_notes,
+    table_scale,
+)
 from fiscal_model.dynamic_view import run_dynamic_view
+from fiscal_model.microsim.population import DEFAULT_CALIBRATION_YEAR
 
 GROUPINGS: dict[str, IncomeGroupType] = {
     "quintile": IncomeGroupType.QUINTILE,
@@ -30,30 +41,72 @@ GROUPINGS: dict[str, IncomeGroupType] = {
 EQUAL_COUNT_KEYS = frozenset({"quintile", "decile"})
 
 
-def _counts_not_measured() -> tuple[type, ...]:
-    from fiscal_model.corporate import CorporateTaxPolicy
-    from fiscal_model.tax_expenditures import TaxExpenditurePolicy
-
-    return (CorporateTaxPolicy, TaxExpenditurePolicy)
-
-
-COUNTS_NOT_MEASURED: tuple[type, ...] = _counts_not_measured()
-
-
 def _num(value: Any) -> float:
     return float(value or 0.0)
 
 
-def distribution_view(policy: Any, engine: DistributionalEngine | None = None) -> dict[str, Any]:
-    """Who pays, by income group, in the policy's first year.
+def _grouping_view(
+    policy: Any,
+    analysis: DistributionalAnalysis,
+    target: ScoreYear | None,
+    scale: TableScale | None,
+    income_year: int,
+) -> dict[str, Any]:
+    """One table: ``analysis`` on the score's dollars where ``scale`` puts it there."""
+    by = scale or TableScale()
+    counted = counts_measured(policy, analysis)
+    summary = generate_winners_losers_summary(analysis) if counted else {}
+    own = own_total(policy, analysis)
+    return {
+        "engine": "microsim" if analysis.engine == "microsim" else "synthetic",
+        "unit": analysis.unit,
+        "year": target.year if target else int(analysis.year),
+        "year_basis": target.basis if target else None,
+        "income_year": income_year,
+        "scaled_to_score": scale is not None,
+        "own_total_billions": own,
+        "counts_measured": counted,
+        "total_tax_change_billions": _num(analysis.total_tax_change) * by.dollars,
+        "pct_with_increase": _num(summary["pct_with_increase"]) if counted else None,
+        "pct_with_decrease": _num(summary["pct_with_decrease"]) if counted else None,
+        "groups": [
+            {
+                "name": r.income_group.name,
+                "floor": _num(r.income_group.floor),
+                "ceiling": None if r.income_group.ceiling is None else _num(r.income_group.ceiling),
+                "returns_millions": _num(r.income_group.num_returns) / 1e6 * by.returns,
+                "avg_tax_change": _num(r.tax_change_avg) * by.dollars / by.returns,
+                "pct_of_income": _num(r.tax_change_pct_income) * by.dollars / by.incomes,
+                "share_of_total": _num(r.share_of_total_change),
+                "pct_with_increase": _num(r.pct_with_increase) if counted else None,
+                "pct_with_decrease": _num(r.pct_with_decrease) if counted else None,
+                "baseline_etr": _num(r.baseline_etr),
+                "new_etr": _num(r.baseline_etr)
+                + (_num(r.new_etr) - _num(r.baseline_etr)) * by.dollars / by.incomes,
+            }
+            for r in analysis.results
+        ],
+    }
+
+
+def distribution_view(
+    policy: Any, result: Any, engine: DistributionalEngine | None = None
+) -> dict[str, Any]:
+    """Who pays, by income group, in one year of ``result``, the policy's score.
+
+    The dollars are the score's own, before any behavioral response, and the
+    engine supplies the split (:mod:`fiscal_model.distribution_table`). Income
+    cutoffs stay in ``income_year`` dollars.
 
     ``available`` is False when the engine cannot represent the policy at the
     household level; an all-zero table would read as "flat" and be wrong, so
     no table is given then (the app's rule, ``distribution_not_representable``).
     """
     if not hasattr(policy, "rate_change"):
-        return {"available": False, "reason": "not_a_tax_policy", "groupings": {}}
+        return {"available": False, "reason": "not_a_tax_policy", "notes": [], "groupings": {}}
     engine = engine or DistributionalEngine(data_year=2022)
+    target = score_year(result)
+    notes: list[str] = []
     groupings: dict[str, Any] = {}
     for key, group_type in GROUPINGS.items():
         # Quintiles and deciles hold equal counts of units, cut at the
@@ -64,40 +117,15 @@ def distribution_view(policy: Any, engine: DistributionalEngine | None = None) -
             policy, group_type=group_type, prefer_microsim=True, equal_count=equal_count
         )
         if distribution_not_representable(policy, analysis):
-            return {"available": False, "reason": "not_representable", "groupings": {}}
-        summary = generate_winners_losers_summary(analysis)
-        engine_name = "microsim" if str(analysis.engine).lower().startswith("micro") else "synthetic"
-        counts_measured = engine_name == "microsim" or not isinstance(policy, COUNTS_NOT_MEASURED)
+            return {"available": False, "reason": "not_representable", "notes": [], "groupings": {}}
+        income_year = DEFAULT_CALIBRATION_YEAR if analysis.engine == "microsim" else engine.data_year
+        scale = table_scale(analysis, target, result, income_year)
         groupings[key] = {
-            "engine": engine_name,
-            "unit": analysis.unit,
-            "year": int(analysis.year),
             "equal_count": equal_count,
-            # The bracket method for corporate and deduction policies allocates
-            # dollars by income tier and has no count of who pays more: its
-            # "paying more" column restated each group's share of the total.
-            "counts_measured": counts_measured,
-            "total_tax_change_billions": _num(analysis.total_tax_change),
-            "pct_with_increase": _num(summary["pct_with_increase"]) if counts_measured else None,
-            "pct_with_decrease": _num(summary["pct_with_decrease"]) if counts_measured else None,
-            "groups": [
-                {
-                    "name": r.income_group.name,
-                    "floor": _num(r.income_group.floor),
-                    "ceiling": None if r.income_group.ceiling is None else _num(r.income_group.ceiling),
-                    "returns_millions": _num(r.income_group.num_returns) / 1e6,
-                    "avg_tax_change": _num(r.tax_change_avg),
-                    "pct_of_income": _num(r.tax_change_pct_income),
-                    "share_of_total": _num(r.share_of_total_change),
-                    "pct_with_increase": _num(r.pct_with_increase) if counts_measured else None,
-                    "pct_with_decrease": _num(r.pct_with_decrease) if counts_measured else None,
-                    "baseline_etr": _num(r.baseline_etr),
-                    "new_etr": _num(r.new_etr),
-                }
-                for r in analysis.results
-            ],
+            **_grouping_view(policy, analysis, target, scale, income_year),
         }
-    return {"available": True, "reason": None, "groupings": groupings}
+        notes = table_notes(policy, analysis.engine)
+    return {"available": True, "reason": None, "notes": notes, "groupings": groupings}
 
 
 def economic_view(policy: Any, result: Any) -> dict[str, Any]:

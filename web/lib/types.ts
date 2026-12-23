@@ -409,13 +409,22 @@ export type DistGroup = {
 export type DistGrouping = {
   engine: "microsim" | "synthetic";
   unit: string;
+  /** The fiscal year of the score that the table describes. */
   year: number;
+  /** Why that year. "first_full_year" when earlier ones catch part of the change; "phasing_in" when it is still growing. */
+  year_basis?: "first_year" | "first_full_year" | "phasing_in" | null;
+  /** The year of the incomes that groups are cut on, and of the dollars their cutoffs are in. */
+  income_year?: number;
+  /** True when one factor puts every group on the score's own effect in `year`, before any behavioral response. */
+  scaled_to_score?: boolean;
+  /** The method's total before scaling; null when it only shares out a given total. */
+  own_total_billions?: number | null;
   total_tax_change_billions: number;
   pct_with_increase: number | null;
   pct_with_decrease: number | null;
   /** True when quintiles/deciles hold equal counts of units. Older exports lack it. */
   equal_count?: boolean;
-  /** False when the method allocates dollars by tier and does not count who pays more. */
+  /** False when the method cannot say how many returns pay more or less. */
   counts_measured?: boolean;
   groups: DistGroup[];
 };
@@ -423,6 +432,8 @@ export type DistGrouping = {
 export type Distribution = {
   available: boolean;
   reason: "not_a_tax_policy" | "not_representable" | null;
+  /** What a reader needs to know about this table: the two laws compared, or who is assumed to bear the tax. */
+  notes?: string[];
   groupings: Partial<Record<"quintile" | "decile" | "jct_dollar", DistGrouping>>;
 };
 

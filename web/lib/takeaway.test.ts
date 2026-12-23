@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { preset, presets, views } from "./data";
 import { currentLawFigure } from "./lawStatus";
-import { checkClause, incidenceCaption, incomeFloor, leadClause, roughMoney, sizeClause, takeaway, whoClause } from "./takeaway";
+import { checkClause, incomeFloor, leadClause, roughMoney, sizeClause, takeaway, whoClause } from "./takeaway";
 import { quoteGuide } from "./quoting";
 import { scoreMathRows, parametersLine } from "./scoreMath";
 import type { Credibility, DistGrouping } from "./types";
@@ -24,6 +24,9 @@ const table = (total: number, shares: [number, number][]): DistGrouping => ({
   engine: "microsim",
   unit: "tax_unit",
   year: 2026,
+  year_basis: "first_year",
+  income_year: 2023,
+  scaled_to_score: true,
   total_tax_change_billions: total,
   pct_with_increase: 0,
   pct_with_decrease: 0,
@@ -63,16 +66,21 @@ test("sizes read as a yearly average without a sign", () => {
   assert.equal(sizeClause({ ten_year_deficit_impact: 0, year_by_year: years }), "Leaves the deficit about where it is");
 });
 
-test("who pays names the fewest top bands, on the table's own first-year denominator", () => {
+test("who pays names the fewest top bands, in the table's own year", () => {
   const top = table(64, [[0, 0], [500_000, 0.107], [1_000_000, 0.893]]);
   assert.equal(
     whoClause(top),
-    "In a separate illustration for 2026, returns with adjusted gross income of at least $1M account for about 89% of the estimated tax increase.",
+    "In FY2026, tax filers with adjusted gross income of at least $1M (in 2023 dollars) would pay about 89% of the added tax.",
   );
   const cut = table(-460, [[50_000, 0.1], [100_000, 0.4], [200_000, 0.2], [500_000, 0.1], [1_000_000, 0.2]]);
-  assert.match(whoClause(cut), /at least \$100K account for about 90% of the estimated tax cut\.$/);
+  assert.match(whoClause(cut), /at least \$100K \(in 2023 dollars\) would get about 90% of the tax cut\.$/);
+  // The year is explained when it is not the first one.
+  assert.match(whoClause({ ...top, year: 2027, year_basis: "first_full_year" }), /^In FY2027, its first full year, tax filers/);
+  assert.match(whoClause({ ...top, year: 2035, year_basis: "phasing_in" }), /^In FY2035, when the phase-in has gone furthest, tax filers/);
   // An approximate method says so.
-  assert.match(whoClause({ ...top, engine: "synthetic" }), /The distribution is approximate\.$/);
+  assert.match(whoClause({ ...top, engine: "synthetic" }), /The split is approximate\.$/);
+  // A table that could not be put on the score makes no claim about the score.
+  assert.equal(whoClause({ ...top, scaled_to_score: false }), "");
   // Three quarters reached only at $50K: no floor worth naming.
   assert.equal(whoClause(table(-460, [[50_000, 0.3], [100_000, 0.3], [200_000, 0.4]])), "");
   assert.equal(whoClause(table(100, [[0, 0.5], [50_000, 0.5]])), "");
@@ -115,8 +123,8 @@ test("every preset gets a takeaway built only from figures on its page", () => {
       isPublished: info.cbo_published !== false,
     });
     assert.ok(text.length > 30 && text.length < 480, `${info.id}: ${text}`);
-    // A share in the lead always names its own year and denominator, never the ten-year figure.
-    if (/account for/.test(text)) assert.match(text, /In a separate illustration for \d{4}, (returns|households) with/, info.id);
+    // A share in the lead always names its own year, never the ten-year figure.
+    if (/of the added tax|of the tax cut/.test(text)) assert.match(text, /In FY\d{4},( its first full year,)? tax filers with/, info.id);
     assert.doesNotMatch(text, /undefined|NaN|null/, info.id);
     if (info.status?.pre_2025_law && info.status.current_law) assert.match(text, /P\.L\. 119-21/, info.id);
     // An unpublished reference figure is never called a published score.
@@ -128,7 +136,7 @@ test("the top-rate page opens the way the review asked", () => {
   const file = preset("top-rate-45");
   assert.ok(file);
   const text = takeaway({ c: file.conventional, table: views("top-rate-45")?.distribution.groupings.jct_dollar });
-  assert.match(text, /^The calculator estimates a \$[\d,.]+B reduction in federal deficits over FY2026-2035\. In a separate illustration for 2026, returns with adjusted gross income of at least \$1M account for/);
+  assert.match(text, /^The calculator estimates a \$[\d,.]+B reduction in federal deficits over FY2026-2035\. In FY2026, tax filers with adjusted gross income of at least \$1M \(in 2023 dollars\) would pay about \d+% of the added tax\./);
 });
 
 test("a check on another window names both gaps (6 Dec 2026 review)", () => {
@@ -155,24 +163,24 @@ function opener(id: string): string {
   });
 }
 
-test("task 05 case 1, a direct tax change: the lead is the ten-year figure, then the illustration", () => {
+test("task 05 case 1, a direct tax change: the lead is the ten-year figure, then who pays", () => {
   const text = opener("top-rate-45");
   assert.match(text, /^The calculator estimates a \$[\d,.]+B reduction in federal deficits over FY2026-2035\./);
   assert.doesNotMatch(text, /approximate/); // microsimulation
 });
 
-test("task 05 case 2, a corporate allocation: the review's own replacement sentence", () => {
+test("task 05 case 2, a corporate allocation: the share names its own year and says it is approximate", () => {
   const text = opener("corporate-28pct");
   assert.match(
     text,
-    /^The calculator estimates a \$968\.8B reduction in federal deficits over FY2026-2035\. In a separate illustration for 2026, returns with adjusted gross income of at least \$100K account for about 76% of the estimated tax increase\. The distribution is approximate\./,
+    /^The calculator estimates a \$968\.8B reduction in federal deficits over FY2026-2035\. In FY2027, its first full year, tax filers with adjusted gross income of at least \$100K \(in 2022 dollars\) would pay about 76% of the added tax\. The split is approximate\./,
   );
   assert.doesNotMatch(text, /76% of it/);
 });
 
 test("task 05 case 3, a missing distribution: no incidence claim at all", () => {
   assert.equal(views("carbon-tax-50")?.distribution.groupings.jct_dollar, undefined);
-  assert.doesNotMatch(opener("carbon-tax-50"), /illustration|account for/);
+  assert.doesNotMatch(opener("carbon-tax-50"), /tax filers|added tax/);
 });
 
 test("task 05 case 4, a mixed-sign distribution: no share is claimed", () => {
@@ -204,15 +212,6 @@ test("body, social description and copyable sentence state the same ten-year fig
     assert.ok(text.startsWith(leadClause(c)), info.id);
     assert.ok(guide.sentence.includes(figure!), `${info.id}: ${guide.sentence}`);
   }
-});
-
-test("the incidence caption prints denominator, unit, ranking variable, year and method", () => {
-  const g = views("corporate-28pct")!.distribution.groupings.jct_dollar!;
-  const cap = incidenceCaption(g);
-  assert.match(cap, /2026 static tax increase of \+\$138\.5B/);
-  assert.match(cap, /not of the ten-year deficit figure/);
-  assert.match(cap, /Returns are ranked by adjusted gross income/);
-  assert.match(cap, /approximate bracket method/);
 });
 
 test("Show the math reconciles in one sign convention (28%: -1,248.5 + 279.7 = -968.8; +248.8 - 203.7 = -923.7)", () => {

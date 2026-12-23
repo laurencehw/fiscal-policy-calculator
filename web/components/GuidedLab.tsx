@@ -23,6 +23,7 @@ import { copyText } from "@/lib/pngdraw";
 import { normalizeWindow } from "@/lib/scoreparts";
 import { longDate } from "@/lib/share";
 import { FIGURE_TIERS } from "@/lib/tiers";
+import { noTableReason } from "@/lib/whoPays";
 
 function loadProgress(key: string): LabProgress {
   try {
@@ -114,7 +115,7 @@ export function GuidedLab({
 
   const whoPaysMissing = pinnedSnapshotId
     ? "This snapshot does not record who pays."
-    : (active.whoPaysUnavailableReason ?? "No distribution table for this policy.");
+    : (active.whoPaysUnavailableReason ?? noTableReason(null));
 
   const predictSignLabel =
     progress.predictSign === "reduces"
@@ -359,10 +360,10 @@ export function GuidedLab({
           <div className="checked">
             <p>
               <b>
-                Who pays ({active.whoPays.groupName}, {active.whoPays.year}):
+                Who pays ({active.whoPays.groupName}, FY{active.whoPays.year}):
               </b>{" "}
-              {pct(active.whoPays.topSharePct)} of the {money(active.whoPays.totalTaxChangeBillions)} estimated
-              first-year static tax change.
+              {pct(active.whoPays.topSharePct)} of that year&apos;s tax change of{" "}
+              {money(active.whoPays.totalTaxChangeBillions)}.
             </p>
             <p className="note">{whoPaysCaveat(active.whoPays.engine)}</p>
           </div>
@@ -502,7 +503,7 @@ export function GuidedLab({
           <h3>4. Who pays and the wider economy</h3>
           <p>
             {active.whoPays
-              ? `${active.whoPays.groupName} (${active.whoPays.year}): ${pct(active.whoPays.topSharePct)} of first-year static tax change`
+              ? `${active.whoPays.groupName} (FY${active.whoPays.year}): ${pct(active.whoPays.topSharePct)} of that year's tax change`
               : whoPaysMissing}
             {active.dynamic
               ? ` · Dynamic score: ${money(active.dynamic.total)} (conventional ${money(active.dynamic.conventional)}, economic feedback ${money(active.dynamic.revenueFeedbackDeficit)}, debt service ${money(active.dynamic.debtService)})`
