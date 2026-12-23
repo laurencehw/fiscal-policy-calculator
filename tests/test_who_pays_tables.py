@@ -3,6 +3,9 @@
 ``planning/lanes/REVIEW_who_pays_tables.md``. The tables used to carry their own
 totals, several started from the wrong law, two groups of pages shared one
 table, and some averages counted only the people a proposal reaches.
+
+``planning/lanes/REVIEW_distribution_sources.md``. Some split their tax change by
+shares nobody could trace. Those pages now show a published table or none.
 """
 
 from __future__ import annotations
@@ -22,7 +25,7 @@ from fiscal_model.distribution_laws import (
     first_year_in_force,
     policy_to_microsim_law,
 )
-from fiscal_model.distribution_table import score_year, table_scale
+from fiscal_model.distribution_table import SALT_TEST_NOTE, score_year, table_scale
 from fiscal_model.microsim.engine import MicroTaxCalculator
 from fiscal_model.microsim.population import load_default_population
 from fiscal_model.policies import CapitalGainsPolicy, PolicyType, TaxPolicy
@@ -49,11 +52,8 @@ HOUSEHOLD_PAGES = {
 }
 #: Pages whose split comes from IRS income classes.
 BRACKET_PAGES = {
-    "cap-employer-health-exclusion",
     "car-loan-interest-deduction-permanent",
     "charitable-deduction-cap",
-    "corporate-15pct",
-    "corporate-28pct",
     "niit-expand",
     "overtime-deduction-permanent",
     "senior-deduction-permanent",
@@ -61,12 +61,19 @@ BRACKET_PAGES = {
     "ss-cap-eliminate",
     "ss-donut-250k",
     "ss-payroll-rate-13-4",
-    "step-up-basis-eliminate",
-    "tcja-extension-no-salt-cap",
-    "tcja-full-extension",
     "tips-deduction-permanent",
 }
-PAGES = sorted({*HOUSEHOLD_PAGES, *BRACKET_PAGES})
+#: Pages that show somebody else's table, and that table's own total in billions.
+PUBLISHED_PAGES = {
+    "corporate-15pct": -68.0,
+    "corporate-28pct": 68.0,
+    "tcja-extension-no-salt-cap": -485.7,
+    "tcja-full-extension": -382.1,
+}
+PAGES = sorted({*HOUSEHOLD_PAGES, *BRACKET_PAGES, *PUBLISHED_PAGES})
+#: Pages of proposals that reach part of a tax break. Only the split of the whole
+#: break is published, so they quote it and show no table.
+WHOLE_BREAK_PAGES = {"cap-employer-health-exclusion", "step-up-basis-eliminate"}
 
 
 @cache
@@ -81,6 +88,12 @@ def _page(preset_id: str):
 
 def _fifths(preset_id: str) -> dict:
     return _page(preset_id)[2]["groupings"]["quintile"]
+
+
+def _table(preset_id: str) -> dict:
+    """The first table on a page: fifths, or income ranges where that is all there is."""
+    groupings = _page(preset_id)[2]["groupings"]
+    return groupings.get("quintile") or groupings["jct_dollar"]
 
 
 def _returns(**columns: list[float]) -> pd.DataFrame:
@@ -110,9 +123,19 @@ def _returns(**columns: list[float]) -> pd.DataFrame:
 
 
 class TestSiteTables:
-    def test_the_same_pages_have_a_table_as_before(self):
+    def test_which_pages_have_a_table(self):
         ids = [info.id for info in api.list_presets().presets]
         assert {i for i in ids if _page(i)[2]["available"]} == set(PAGES)
+        reasons = {i: _page(i)[2]["reason"] for i in ids if not _page(i)[2]["available"]}
+        assert {i for i, r in reasons.items() if r == "no_published_split"} == WHOLE_BREAK_PAGES
+
+    @pytest.mark.parametrize("preset_id", sorted(WHOLE_BREAK_PAGES))
+    def test_a_page_without_a_table_quotes_what_is_published(self, preset_id):
+        view = _page(preset_id)[2]
+        assert view["groupings"] == {}
+        assert view["notes"][0].startswith("I found no published split")
+        assert "Congressional Budget Office" in view["notes"][0]
+        assert view["sources"][0]["url"].startswith("https://www.cbo.gov/")
 
     @pytest.mark.parametrize("preset_id", PAGES)
     def test_the_table_adds_up_to_the_score(self, preset_id):
@@ -129,13 +152,19 @@ class TestSiteTables:
             assert table["scaled_to_score"] is True
             assert total == pytest.approx(effect[table["year"]])
             groups = table["groups"]
+            # A published table's averages and dollars are each rounded, and the
+            # Treasury's leaves families with negative income out of its groups.
+            published = table["engine"] == "published"
+            near = {"rel": 4e-3, "abs": 0.1} if published else {"rel": 1e-6, "abs": 1e-6}
             assert sum(
                 g["avg_tax_change"] * g["returns_millions"] / 1e3 for g in groups
-            ) == pytest.approx(total)
-            assert sum(g["share_of_total"] for g in groups) == pytest.approx(1.0)
+            ) == pytest.approx(total, **near)
+            assert sum(g["share_of_total"] for g in groups) == pytest.approx(
+                1.0, abs=2e-3 if published else 1e-6
+            )
             for g in groups:
                 assert g["avg_tax_change"] * g["returns_millions"] / 1e3 == pytest.approx(
-                    g["share_of_total"] * total, rel=1e-6, abs=1e-6
+                    g["share_of_total"] * total, **near
                 )
 
     @pytest.mark.parametrize("preset_id", sorted(HOUSEHOLD_PAGES))
@@ -154,6 +183,37 @@ class TestSiteTables:
         assert table["pct_with_increase"] is None
         assert all(g["pct_with_decrease"] is None for g in table["groups"])
 
+    @pytest.mark.parametrize("preset_id", sorted(PUBLISHED_PAGES))
+    def test_a_published_table_is_the_sources_own(self, preset_id):
+        view = _page(preset_id)[2]
+        corporate = preset_id.startswith("corporate")
+        assert set(view["groupings"]) == ({"jct_dollar"} if corporate else {"quintile", "decile"})
+        assert all(s["url"].startswith("https://") for s in view["sources"])
+        assert "I did not calculate" in view["notes"][0]
+        for table in view["groupings"].values():
+            assert table["engine"] == "published"
+            assert table["unit"] == ("tax_unit" if corporate else "family")
+            assert table["income_year"] == (2021 if corporate else 2025)
+            assert table["own_total_billions"] == pytest.approx(
+                PUBLISHED_PAGES[preset_id], abs=0.05
+            )
+            assert table["counts_measured"] is False
+            assert table["reading"].endswith(".")
+            for g in table["groups"]:
+                assert g["pct_with_increase"] is None and g["pct_with_decrease"] is None
+                assert (g["baseline_etr"] is None) is corporate
+                assert (g["pct_of_income"] is None) is corporate
+
+    def test_only_a_published_table_names_a_source_and_explains_its_groups(self):
+        for preset_id in {*HOUSEHOLD_PAGES, *BRACKET_PAGES}:
+            view = _page(preset_id)[2]
+            assert "sources" not in view
+            assert all("reading" not in table for table in view["groupings"].values())
+
+    def test_the_two_salt_pages_say_how_the_calculation_compares_with_a_published_table(self):
+        told = {p for p in PAGES if SALT_TEST_NOTE in _page(p)[2]["notes"]}
+        assert told == {"salt-cap-repeal", "salt-cap-40k-permanent"}
+
     def test_only_the_salt_pages_drop_the_count_among_household_tables(self):
         uncounted = {p for p in HOUSEHOLD_PAGES if not _fifths(p)["counts_measured"]}
         assert uncounted == {"salt-cap-repeal", "salt-cap-40k-permanent"}
@@ -163,7 +223,7 @@ class TestSiteTables:
 
     def test_no_two_pages_share_a_table(self):
         tables = {
-            tuple(round(g["avg_tax_change"], 2) for g in _fifths(p)["groups"]) for p in PAGES
+            tuple(round(g["avg_tax_change"], 2) for g in _table(p)["groups"]) for p in PAGES
         }
         assert len(tables) == len(PAGES)
 
@@ -181,7 +241,7 @@ class TestSiteTables:
         ],
     )
     def test_the_year_is_the_first_full_one(self, preset_id, year, basis):
-        table = _fifths(preset_id)
+        table = _table(preset_id)
         assert (table["year"], table["year_basis"]) == (year, basis)
 
     def test_payroll_taxes_are_never_negative(self):
@@ -212,13 +272,13 @@ class TestSiteTables:
     def test_taxes_not_paid_on_a_return_say_who_is_assumed_to_bear_them(self):
         assumed = {p for p in PAGES if any("I assume" in n for n in _page(p)[2]["notes"])}
         assert assumed == {
-            "corporate-15pct",
-            "corporate-28pct",
             "ss-cap-90pct",
             "ss-cap-eliminate",
             "ss-donut-250k",
             "ss-payroll-rate-13-4",
         }
+        for preset_id in ("corporate-15pct", "corporate-28pct"):
+            assert "owners of capital" in _page(preset_id)[2]["notes"][1]
 
     def test_the_social_security_cap_tables_say_they_lean_to_the_top(self):
         """One average earner per class misses the two-earner and just-above-cap returns."""
@@ -230,7 +290,7 @@ class TestSiteTables:
 
 class TestTwoLaws:
     def test_no_settings_is_the_plain_calculation(self):
-        """The seven published tables rest on this: their starting law is empty."""
+        """The SALT cap and Rescue Plan tests rest on this: their starting law is empty."""
         returns = load_default_population().iloc[::20]
         calculator = MicroTaxCalculator(year=2026)
         plain = calculator.calculate(returns)

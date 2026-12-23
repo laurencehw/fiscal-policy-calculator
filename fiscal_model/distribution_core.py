@@ -2,12 +2,18 @@
 Core types and constants for distributional analysis.
 """
 
+from __future__ import annotations
+
 from dataclasses import dataclass, field
 from enum import Enum
+from typing import TYPE_CHECKING
 
 import pandas as pd
 
 from .policies import Policy
+
+if TYPE_CHECKING:
+    from .published_distributions import PublishedSplit
 
 
 class IncomeGroupType(Enum):
@@ -106,19 +112,22 @@ class IncomeGroup:
 
 @dataclass
 class DistributionalResult:
-    """Result of distributional analysis for one income group."""
+    """Result of distributional analysis for one income group.
+
+    ``None`` is for a figure that a published table does not print.
+    """
 
     income_group: IncomeGroup
     tax_change_total: float = 0.0
     tax_change_avg: float = 0.0
-    tax_change_pct_income: float = 0.0
+    tax_change_pct_income: float | None = 0.0
     share_of_total_change: float = 0.0
-    pct_with_increase: float = 0.0
-    pct_with_decrease: float = 0.0
-    pct_unchanged: float = 100.0
-    baseline_etr: float = 0.0
-    new_etr: float = 0.0
-    etr_change: float = 0.0
+    pct_with_increase: float | None = 0.0
+    pct_with_decrease: float | None = 0.0
+    pct_unchanged: float | None = 100.0
+    baseline_etr: float | None = 0.0
+    new_etr: float | None = 0.0
+    etr_change: float | None = 0.0
 
 
 @dataclass
@@ -131,13 +140,16 @@ class DistributionalAnalysis:
     results: list[DistributionalResult] = field(default_factory=list)
     total_tax_change: float = 0.0
     total_affected_returns: int = 0
-    # Which path produced this analysis: "microsim" or "synthetic".
+    # Which path produced this analysis: "microsim", "synthetic", or
+    # "published" for a table from someone else.
     engine: str = "synthetic"
-    # Which universe was *actually* ranked: "tax_unit" or "household". This is
-    # the produced value, not the requested one — a household request that falls
-    # back to the synthetic bracket path reports ``tax_unit``, because that is
-    # what it ranked.
+    # Which universe was *actually* ranked: "tax_unit" or "household", or
+    # "family" for the Treasury's table. This is the produced value, not the
+    # requested one — a household request that falls back to the synthetic
+    # bracket path reports ``tax_unit``, because that is what it ranked.
     unit: str = "tax_unit"
+    # The published table the results come from, when ``engine`` is "published".
+    published: PublishedSplit | None = None
 
     def get_winners(self) -> list[DistributionalResult]:
         """Get income groups that receive a net tax cut."""
@@ -148,7 +160,15 @@ class DistributionalAnalysis:
         return [result for result in self.results if result.tax_change_avg > 0]
 
     def to_dataframe(self) -> pd.DataFrame:
-        """Convert results to a pandas DataFrame for display."""
+        """Convert results to a pandas DataFrame for display.
+
+        For a published table, the columns its source says nothing about are
+        left out, and so are the AGI columns, because it does not rank by AGI.
+        """
+
+        def in_percent(share: float | None) -> float | None:
+            return None if share is None else share * 100
+
         rows = []
         for result in self.results:
             rows.append(
@@ -168,12 +188,18 @@ class DistributionalAnalysis:
                     "Share of Total": result.share_of_total_change * 100,
                     "% Tax Increase": result.pct_with_increase,
                     "% Tax Decrease": result.pct_with_decrease,
-                    "Baseline ETR": result.baseline_etr * 100,
-                    "New ETR": result.new_etr * 100,
-                    "ETR Change (ppts)": result.etr_change * 100,
+                    "Baseline ETR": in_percent(result.baseline_etr),
+                    "New ETR": in_percent(result.new_etr),
+                    "ETR Change (ppts)": in_percent(result.etr_change),
                 }
             )
-        return pd.DataFrame(rows)
+        frame = pd.DataFrame(rows)
+        if self.published is None:
+            return frame
+        frame = frame.drop(columns=["AGI Range", "Avg AGI"], errors="ignore")
+        if self.unit == "family":
+            frame = frame.rename(columns={"Returns (M)": "Families (M)"})
+        return frame.dropna(axis="columns", how="all")
 
     def summary(self) -> str:
         """Generate text summary of distributional effects."""

@@ -91,6 +91,8 @@ double-counted. `FiscalPolicyScorer` and `estimate_credit_cost` now leave
 explicit annuals flat over the window; bottom-up unit×credit estimates
 still grow at 3%. Factory already sets `participation_rate=0.92`.
 
+> **Withdrawn on 2026-12-23; kept as the record.** Everything below about the American Rescue Plan's distribution compares the engine with a table credited to CBO publication 56952. That publication cannot be found, so the gaps measured nothing real. The test that replaced it uses the Tax Policy Center's table T21-0039 and reads 3.3 points. The live tests are in [`VALIDATION.md`](VALIDATION.md#distributional-validation), and the erratum is `ERR-2026-012`.
+
 **Related distributional gap** (9.30pp on the CBO_ARP_2021 quintile
 benchmark, **tightened to 7.54pp** after the ARP bundle fix) was a
 *scope mismatch*, not a revenue bug: CBO's ARP 2021 distributional
@@ -304,6 +306,8 @@ deductions or state of residence. Augmented rows are tagged
 
 ## 3a. Tax-expenditure distributional dispatch — added, not a pre-existing gap
 
+> **Withdrawn on 2026-12-23; kept as the record.** The tier tables listed here had no document behind them (JCX-4-24 is an amendment to H.R. 7024) and are deleted. The live tests are in [`VALIDATION.md`](VALIDATION.md#distributional-validation), and the erratum is `ERR-2026-012`.
+
 Not a regression fix — a new path. The distributional engine had no
 dedicated handler for `TaxExpenditurePolicy` subclasses (SALT cap,
 mortgage interest, step-up basis, employer health, charitable), so
@@ -330,6 +334,8 @@ within rounding.
 ---
 
 ## 3b. TCJA distributional tier lookup — fixed: 6.65pp → ~4.8pp
+
+> **Withdrawn on 2026-12-23; kept as the record.** CBO 54796 and CBO 60007 are not about the 2017 law, and JCX-68-17's figures are not the ones used here. The 2017-law pages now show the Treasury's published split. The live tests are in [`VALIDATION.md`](VALIDATION.md#distributional-validation), and the erratum is `ERR-2026-012`.
 
 **Policies**: TCJA 2018 (CBO deciles), TCJA 2019 (JCT AGI class),
 TCJA extension 2026 (CBO deciles).
@@ -375,6 +381,8 @@ its AGI brackets overlap the IRS decile floors cleanly.
 ---
 
 ## 4. JCT Corporate 21% → 28% (2022) — fixed: 15.3pp → 2.5pp
+
+> **Withdrawn on 2026-12-23; kept as the record.** JCX-32-21 describes retirement-plan provisions. The Joint Committee's real corporate table is in its memorandum of August 3, 2021, and the corporate pages now show it. The live tests are in [`VALIDATION.md`](VALIDATION.md#distributional-validation), and the erratum is `ERR-2026-012`.
 
 **Policy**: Raise the corporate income-tax rate from 21% to 28% (Biden
 FY2022 proposal).
@@ -489,10 +497,9 @@ The right reading of these outliers is therefore:
   closes all three.
 - **The fourth is independent** — a code gap in incidence routing that
   can be fixed without any data change.
-- **The honest headline error range for the calculator is "≤3% on
-  policies below $100K income thresholds; 8-12% on right-tail-dependent
-  revenue estimates; distributional accuracy `good` on income taxes and
-  corporate taxes (after the §4 fix)."** Users should cite it that way.
+- **This section once offered one headline error range for the calculator.** It
+  was never supported, and the part about distribution rested on the withdrawn
+  tables. Cite the tiers in [`VALIDATION.md`](VALIDATION.md) instead.
 
 Live accuracy numbers are emitted by `scripts/run_validation_dashboard.py`
 and surfaced via the `GET /benchmarks` endpoint; they replace whatever
@@ -2361,8 +2368,8 @@ carry-over list in `planning/MODELING_IMPROVEMENT.md` §6.2.
   History*, JEL 49(1)
 - IRS SOI: *Statistics of Income — Individual Income Tax Returns*, Tables
   1.1 and 1.2; *Estate Tax Returns Filed*, Table 1 Parts I & II
-- JCT (2021): *Macroeconomic Analysis of a Proposal to Increase the
-  Corporate Income Tax Rate to 28 Percent*, JCX-32-21
+- JCT (2021): *Revenue Estimates and Distributional Analyses*, memorandum on
+  corporate rates of 24, 25 and 28 percent (3 August 2021)
 - JCT (2025): *Estimated Revenue Effects Relative to the Present Law Baseline
   of the Tax Provisions in "Title VII - Finance" of the Substitute Legislation
   as Passed by the Senate*, JCX-35-25 (1 July 2025)

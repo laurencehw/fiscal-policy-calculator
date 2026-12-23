@@ -830,7 +830,7 @@ arithmetic; the rule is what stops the fifth re-opening the question.
 | International reference pricing | -$100B | **-$801B** | **-701%** | A RAND price statistic, not a budget score. CBO scored H.R. 3's *narrower* cap — 120% of the average international market price on a limited set of drugs — at about $456B, so a model of capping **all** Medicare drug prices belongs above that figure, not below $200B. |
 | Carbon tax $50/ton | -$1,700B | -$1,715B | -0.9% | `climate.py` documents its behavioural factor as calibrated to yield ~$1.7T; the target restates that. Nothing published scores $50/ton with a **5% escalator**; the two totals near the design use a **2% real** one (Treasury OTA WP-115's $2,221B over CY2019-2028 at $49/ton, and Rhodium/Columbia SIPA's $1,682-1,781B of 2016 dollars over CY2020-2029 at $50/ton). The carried figure falls inside that second range and **that is not evidence** — different window, different units, different escalator. |
 
-The other two the expansion plan names (§5.2) are distributional: `TPC_CORPORATE_RATE_INCREASE` and `TPC_CAPITAL_GAINS_INCREASE` are reasoned from an incidence assumption plus a concentration statistic, not copied from a TPC table. They now carry `is_published=False` and sit in `ILLUSTRATIVE_DISTRIBUTIONAL_BENCHMARKS`; `PUBLISHED_DISTRIBUTIONAL_BENCHMARKS` is the set anything may count. **The published distributional quintile set is 2, not 4.**
+The other two the expansion plan names (§5.2) were distributional: `TPC_CORPORATE_RATE_INCREASE` and `TPC_CAPITAL_GAINS_INCREASE` were reasoned from an incidence assumption plus a concentration statistic, not copied from a TPC table. The module that held them was deleted on 2026-12-23, because its remaining table did not match the Tax Policy Center's either.
 
 #### What stayed secondhand, and why
 
@@ -1648,175 +1648,93 @@ formula, which reproduces all sixteen published Annex I rates within 0.80pp.
 
 ## Distributional Validation
 
-### The seven published CBO/JCT tables
+### Four published tables
 
-`fiscal_model/validation/cbo_distributions.py` carries seven real published
-distributional tables, all mapped through
-`fiscal_model/validation/benchmark_runners.py` and gated in CI. Live figures:
-`python scripts/run_validation_dashboard.py`.
+`fiscal_model/validation/cbo_distributions.py` holds four published tables. Each
+splits a tax change that the household calculation can run by itself, so
+`benchmark_runners.py` runs the two laws the table compares and sets the two splits
+side by side. Nothing in the calculator is set to match them, and it had not been
+compared with any of them before 2026-12-23. The laws, the matching rule and the
+gaps I expected were written down before the first run, in
+[`planning/lanes/REVIEW_distribution_sources.md`](../planning/lanes/REVIEW_distribution_sources.md).
 
-| Benchmark | Source | Grouping | Universe (registered → scored) | Mean abs share error | Rating |
-|---|---|---|---|---:|---|
-| TCJA, calendar 2018 | CBO 54796 | decile | household → **tax_unit** | 0.00pp | excellent |
-| TCJA conference agreement, 2019 | JCT JCX-68-17 | AGI class | tax_unit | 2.10pp | good |
-| ARP refundable credits, 2021 | CBO 56952 | quintile | **household** | **3.72pp** | good |
-| SALT cap repeal, 2024 | JCT JCX-4-24 | AGI class | tax_unit | **5.65pp** | acceptable |
-| Corporate 21% → 28%, 2022 | JCT JCX-32-21 | AGI class | tax_unit | 2.51pp | good |
-| TCJA extension, 2026 | CBO 60007 | decile | household → **tax_unit** | 0.74pp | excellent |
-| **P.L. 119-21, 2026-2034 average** | **CBO 61367** | **decile** | household → **tax_unit** | **3.96pp** | **good** |
+| Tax change | Published table | Average gap | Largest gap | In a different group |
+|---|---|--:|---|--:|
+| End the $10,000 SALT cap | JCT, [JCX-35-19](https://www.jct.gov/getattachment/e1a1f68c-f946-4d17-bf02-156690094d9f/x-35-19-5206.pdf) Table 4, 2019 | **6.9** | −23.4, $1 million and over | 24.1% |
+| The 2017 law's tax rates | JCT, [JCX-10-19](https://www.jct.gov/CMSPages/GetFile.aspx?guid=b7441bb5-d3b6-40bb-be8e-46992abedfa8) Tables 3 and 4, 2019 | **0.9** | −4.6, $1 million and over | 5.0% |
+| The 2017 law's child tax credit | JCT, JCX-10-19 Tables 3 and 4, 2019 | **1.7** | +7.8, $100,000 to $200,000 | 9.2% |
+| The American Rescue Plan's payments and credits | Tax Policy Center, [T21-0039](https://taxpolicycenter.org/model-estimates/american-rescue-plan-act-2021-senate-version-february-2021/t21-0039-major-individual), 2021 | **3.3** | −4.8, highest fifth | 8.2% |
 
-The seven tables span **0.00-5.65pp**, from 0.00-7.77pp before Wave 4. The SALT row read 5.86pp until R6c (`planning/lanes/R6c_salt_mechanism_and_calibration_default.md`), which gave the microsim the statutory AMT and SOI Table 2.1 SALT ratios and made the SOI-calibrated population the default: either change alone would have taken the row over 10pp (14.91 and 11.01), because 5.86 was an AMT that zeroed the top tail's benefit on a file with almost no top tail.
+Gaps are the calculated share less the published one, in percentage points of the
+whole change. An average gap falls as a table is cut into more groups. The last
+column does not: it is the part of the change that would have to move to another
+group for the two splits to match. Live figures:
+`python scripts/run_validation_dashboard.py`. Every group:
+`python scripts/distribution_tests.py`.
 
-**Read the first and sixth rows with care.**
-`distribution_effects.calculate_tcja_effect` builds its decile tiers *out of*
-CBO 54796 and CBO 60007 — its own docstring says so — so 0.00pp and 0.74pp
-against those two tables is bookkeeping, not skill, in exactly the way Tier 2's
-by-construction 1.7% is.
+**Groups are matched by counting down from the highest incomes.** The published
+tables are for 2019 and 2021 and the file is for 2023, so one dollar cutoff would
+hold different people in each. JCT's 2019 table has 572,000 returns above $1
+million, so the test takes the 572,000 highest incomes in the file, and so on
+down. The published tables include people who do not file and the file does not, so
+the lowest group is left short, which is where the missing people belong. Matching
+groups by their share of units instead gives 7.4, 1.0, 1.9 and 2.6.
 
-**The `Universe (registered → scored)` column is new in Wave 4 (PR #104), and it
-is the point of that lane rather than decoration.** Each benchmark is now
-registered on the universe **its source ranks** — CBO ranks households, JCT
-ranks tax units — and the surfaces report the universe the row was **actually
-scored on**, not the one it declares. Three of the four CBO tables cannot honour
-their own registration: `policy_to_microsim_reforms` returns an empty dict for
-every `TCJAExtensionPolicy` and for the corporate policy, so `cbo_tcja_2018`,
-`cbo_tcja_extension_2026` and `cbo_pl119_21_2026` take the synthetic bracket
-path, which aggregates IRS *return* counts and has no household layer to rank.
-Their registration is a statement about the document — correct, sourced, and
-inert. **That is now visible in a field a reader can check rather than latent**,
-and it says something sharper about the two circular rows above: they are *also*
-scored on a population CBO does not use. Giving `TCJAExtensionPolicy` a microsim
-path would move all three at once, and it is the obvious next lane — the only
-way to find out what those tables say when they are not reading CBO's own shares
-back.
+**The SALT cap is the weak one.**
 
-**The ARP row is the one that moved, 7.77pp → 3.72pp**, and it moved because it
-is now scored on CBO's own universe. The engine gained a household layer built
-to CBO's published methodology: **size-adjusted household income before
-transfers and taxes** (income ÷ √household size), quintiles containing equal
-numbers of *people* rather than equal numbers of households. As built, that is
-132.39M households and 320.89M people — 29.88M / 27.62M / 24.99M / 24.59M /
-25.31M households holding 64.17M / 64.18M / 64.18M / 64.17M / 64.19M people,
-equal to within a tenth of a percent across a 21% spread in household counts,
-which is CBO's own description reproduced rather than asserted, and pinned by a
-test in both directions.
+| Returns with income of | JCT | Calculated |
+|---|--:|--:|
+| Under $100,000 | 0.5% | 1.6% |
+| $100,000 to $200,000 | 5.2% | 16.6% |
+| $200,000 to $500,000 | 23.5% | 35.1% |
+| $500,000 to $1 million | 18.6% | 17.9% |
+| $1 million and over | 52.2% | 28.8% |
 
-Row by row against CBO, before and after: lowest quintile 53.4% → **28.6%**
-against CBO's 34.0%, second 20.0% → 24.7% (28.0%), middle 14.1% → 23.5%
-(20.0%), fourth 11.9% → 17.8% (12.0%), highest 0.6% → **5.4%** (6.0%). The
-fourth quintile is the one row that got *worse*, 0.13pp → 5.77pp — and its 0.13
-was a coincidence of two universes rather than agreement, the same shape L3
-found in the 4.76pp it replaced. Six of the seven tables are unmoved **to the
-hundredth**, including SALT-cap repeal, the other benchmark that routes through
-the microsim and the lane's real control.
+The household file has 77.7 million itemizers where CBO has 15.3 million for 2023,
+so it gives the deduction to many people in the middle who take the standard
+deduction. That is the likely cause. The two SALT pages on the site warn about the
+gap beside their tables.
 
-**The lane also fixed a dollar column that was wrong by a factor of three, and
-no gate in the repository could see it.** `_combine_distributional_results`
-reported a merged component's per-group average as the *mean* of the
-components' averages where the bundle is their *sum*. `compare_distribution`
-scores shares, and the shares came from a correctly dollar-weighted merge, so
-the bug was invisible while the ARP row's rendered dollars read -$892 against
-CBO's -$2,800. Fixed, with a test that a household getting $1,400 and $3,000 got
-$4,400. The averages now read **-$4,503 / -$4,211 / -$4,435 / -$3,404 /
--$1,013** against CBO's -$2,800 / -$3,150 / -$2,450 / -$1,620 / -$920 — the
-right order of magnitude everywhere and about 40% high in the middle. That
-residual is a **level** disagreement rather than a distributional one: the
-model's ARP bundle costs more than CBO's, this benchmark scores shares, and
-nothing in the lane touches it. A level 40% high with shares within 3.7pp is a
-different kind of error from either one alone, and it is worth its own look.
+**What these tables do not test.** Four pages show a published split and not a
+calculated one: the 2017-law extension with and without the SALT cap, and the
+corporate rate at 28% and at 15%. The tables for payroll taxes, the investment tax
+on business income and single deductions share the total out by IRS income class,
+and have not been compared with a published table. A credit, rate or capital gains
+change that looks like none of the four tests is untested too.
 
-Three measurements of the ARP row, in the order they happened: **4.76** (rebate
-synthetic, credits on the microsim) → **6.29** (statutory CTC/EITC corrections,
-rebate still synthetic) → **7.77** (all three on the microsim, Wave 3) →
-**3.72** (all three on the microsim, scored on CBO's household universe, Wave
-4). The 4.76 → 7.77 rise was the honest number at the time: the old 4.76 was
-ranking one component by IRS return counts and the other two by CPS tax units,
-and the two rankings partly cancelled. What Wave 4 changed is not the scoring of
-the components but the population they are ranked in.
+### Withdrawn on 2026-12-23
 
-### P.L. 119-21 (CBO 61367, August 2025) — added in Phase D
+Until then this section reported seven "published" tables. Each cited document was
+opened, and six of the seven are not what the repository said they were.
 
-The seventh table is the first one the engine's TCJA decile shares were **not**
-taken from, which makes it the first genuinely held-out distributional number the
-suite has produced for that shape. Source: CBO, *Distributional Effects of Public
-Law 119-21*, 11 August 2025
-([publication 61367](https://www.cbo.gov/publication/61367)), Figures 1 and 2
-from the letter's own supplemental data file. Average **annual** change in
-household resources over 2026-2034, by household income decile, relative to CBO's
-January 2025 baseline, in 2025 dollars.
+| Cited | What the document is | Average gap that was reported |
+|---|---|--:|
+| CBO 54796 | a 2018 budget option about taxing veterans' disability payments | 0.00 |
+| JCX-68-17 | the right document, with different figures from the ones carried | 2.10 |
+| CBO 56952 | no such page | 3.72 |
+| JCX-4-24 | an amendment to H.R. 7024 | 5.65 |
+| JCX-32-21 | a description of retirement-plan provisions | 2.51 |
+| CBO 60007 | a cost estimate for S. 3045, a land exchange | 0.74 |
+| CBO 61367 | CBO's table for the July 2025 tax law, correctly transcribed | 3.96 |
 
-**Scope, and it matters.** CBO decomposes the effect into four columns; only the
-first is inside the distributional engine:
+Those gaps measured nothing real and are not comparable with the four above. Five
+of the seven also tested shares typed into the code, not the household
+calculation, and two of the five read back the shares they were compared with. CBO
+61367 left because the 2017-law pages now show the Treasury's split, so nothing of
+the calculator's is left to compare with it. The older comparison with a "Tax
+Policy Center 2018 table" is gone as well: the shares it held (1, 4, 10, 17 and 68
+percent by fifth) are not the center's (1.0, 5.2, 11.2, 18.4 and 65.3). The record
+is `WITHDRAWN_BENCHMARKS` in `cbo_distributions.py`, and the dashboard prints it.
+The erratum is `ERR-2026-012`.
 
-| decile | taxes + cash transfers | in-kind transfers | state responses | other | **net** |
-|---|---:|---:|---:|---:|---:|
-| Lowest | +119 | -1,485 | +8 | +144 | **-1,214** |
-| 2nd | +271 | -843 | +7 | +173 | **-392** |
-| 3rd | +447 | -610 | +7 | +179 | **+23** |
-| 4th | +674 | -491 | +7 | +189 | **+379** |
-| 5th | +992 | -406 | +7 | +205 | **+797** |
-| 6th | +1,333 | -347 | +7 | +219 | **+1,211** |
-| 7th | +1,759 | -332 | +8 | +238 | **+1,673** |
-| 8th | +2,312 | -371 | +9 | +263 | **+2,213** |
-| 9th | +3,375 | -478 | +10 | +301 | **+3,208** |
-| Highest | +14,708 | -1,637 | +13 | +538 | **+13,622** |
+### Who bears the corporate tax
 
-The benchmark is registered with the **taxes-and-cash-transfers column only**.
-The CPS microsimulation models neither in-kind transfers (Medicaid, SNAP) nor
-states' fiscal responses, and those are what drive the law's regressive *net*
-result: the bottom decile loses $1,485/yr of in-kind transfers against a $119/yr
-tax gain. Comparing a tax-only model with CBO's net column would not be a
-validation, it would be a category error — so **this benchmark does not test the
-headline regressivity of P.L. 119-21**, and the net column is recorded in the
-benchmark's own notes so nobody mistakes one for the other.
-
-**Result: 3.96pp mean absolute share error across the ten deciles, rated good.**
-The error is concentrated at the top:
-
-| decile | model share | CBO share | error |
-|---|---:|---:|---:|
-| 1-6 | 0.5% - 7.3% | 0.5% - 5.1% | 0.0 - 2.4pp |
-| 7 | 9.2% | 6.8% | 2.4pp |
-| 8 | 12.6% | 8.9% | 3.7pp |
-| 9 | 18.0% | 13.0% | 5.0pp |
-| **10** | **36.8%** | **56.6%** | **19.8pp** |
-
-The engine's TCJA decile tiers — taken from CBO's 2018 and 2026 TCJA tables —
-put 36.8% of the benefit in the top decile. CBO's own P.L. 119-21 table puts
-56.6% there. The gap is the model's, not the benchmark's: P.L. 119-21 is more
-top-weighted than a plain TCJA extension (a $40,000 SALT cap, a permanent 199A
-deduction and a $15M estate exemption all skew upward), and a fixed tier table
-copied from an earlier law cannot know that. This is the first evidence the
-distributional suite has produced that those tiers do not travel.
-
-### vs. TPC TCJA Analysis (2017)
-
-Comparison of distributional shares with Tax Policy Center TCJA Conference Agreement analysis.
-
-| Quintile | Model Share | TPC Share | Error | Status |
-|----------|-------------|-----------|-------|--------|
-| Lowest | 2.0% | 1.0% | 100% | Note 1 |
-| Second | 5.0% | 4.0% | 25% | OK |
-| **Middle** | **10.0%** | **10.0%** | **0%** | Excellent |
-| Fourth | 18.0% | 17.0% | 5.9% | Good |
-| Top | 65.0% | 68.0% | 4.4% | Good |
-
-**Note 1**: Bottom quintile has very small absolute share; 100% error is only 1 percentage point.
-
-**Overall Score: GOOD** - Model correctly captures that TCJA benefits skew heavily toward high-income taxpayers (65-68% to top quintile).
-
-### Corporate Tax Incidence
-
-Validation of 75/25 capital/labor incidence assumption:
-
-| Source | Capital Share | Labor Share |
-|--------|--------------|-------------|
-| CBO | 75% | 25% |
-| TPC | 75% | 25% |
-| JCT | 75% | 25% |
-| **Model** | **75%** | **25%** |
-
-Capital income distribution matches Federal Reserve SCF data within 5%.
+The calculator uses the Joint Committee on Taxation's published shares for a 28
+percent rate in 2031
+([memorandum of August 3, 2021](https://www.finance.senate.gov/imo/media/doc/jct_analysis_on_corporate_tax_increase.pdf),
+Table 4) and has no assumption of its own. This section used to list a 75/25 split
+between capital and labor for CBO, the Tax Policy Center and JCT with no document
+behind it.
 
 ---
 

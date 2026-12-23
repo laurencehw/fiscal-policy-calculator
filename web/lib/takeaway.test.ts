@@ -5,7 +5,7 @@ import { currentLawFigure } from "./lawStatus";
 import { checkClause, incomeFloor, leadClause, roughMoney, sizeClause, takeaway, whoClause } from "./takeaway";
 import { quoteGuide } from "./quoting";
 import { scoreMathRows, parametersLine } from "./scoreMath";
-import type { Credibility, DistGrouping } from "./types";
+import type { Credibility, DistGrouping, Distribution } from "./types";
 
 const group = (floor: number, share: number) => ({
   name: `${floor}`,
@@ -32,6 +32,9 @@ const table = (total: number, shares: [number, number][]): DistGrouping => ({
   pct_with_decrease: 0,
   groups: shares.map(([f, s]) => group(f, s)),
 });
+/** The clause for a page whose income-bracket table is `jct_dollar`. */
+const clause = (jct_dollar: DistGrouping | undefined, sources?: Distribution["sources"]) =>
+  whoClause({ groupings: { jct_dollar }, sources });
 const cred = (over: Partial<Credibility>): Credibility => ({
   category: "Generic",
   evidence_type: "",
@@ -69,23 +72,29 @@ test("sizes read as a yearly average without a sign", () => {
 test("who pays names the fewest top bands, in the table's own year", () => {
   const top = table(64, [[0, 0], [500_000, 0.107], [1_000_000, 0.893]]);
   assert.equal(
-    whoClause(top),
+    clause(top),
     "In FY2026, tax filers with adjusted gross income of at least $1M (in 2023 dollars) would pay about 89% of the added tax.",
   );
   const cut = table(-460, [[50_000, 0.1], [100_000, 0.4], [200_000, 0.2], [500_000, 0.1], [1_000_000, 0.2]]);
-  assert.match(whoClause(cut), /at least \$100K \(in 2023 dollars\) would get about 90% of the tax cut\.$/);
+  assert.match(clause(cut), /at least \$100K \(in 2023 dollars\) would get about 90% of the tax cut\.$/);
   // The year is explained when it is not the first one.
-  assert.match(whoClause({ ...top, year: 2027, year_basis: "first_full_year" }), /^In FY2027, its first full year, tax filers/);
-  assert.match(whoClause({ ...top, year: 2035, year_basis: "phasing_in" }), /^In FY2035, when the phase-in has gone furthest, tax filers/);
+  assert.match(clause({ ...top, year: 2027, year_basis: "first_full_year" }), /^In FY2027, its first full year, tax filers/);
+  assert.match(clause({ ...top, year: 2035, year_basis: "phasing_in" }), /^In FY2035, when the phase-in has gone furthest, tax filers/);
   // An approximate method says so.
-  assert.match(whoClause({ ...top, engine: "synthetic" }), /The split is approximate\.$/);
+  assert.match(clause({ ...top, engine: "synthetic" }), /The split is approximate\.$/);
+  // A published split names its publisher, and its incomes are not adjusted gross income.
+  const jct = { publisher: "Joint Committee on Taxation", title: "", table: "", date: "", url: "" };
+  assert.match(
+    clause({ ...top, engine: "published" }, [jct]),
+    /tax filers with income of at least \$1M .* The split is from the Joint Committee on Taxation\.$/,
+  );
   // A table that could not be put on the score makes no claim about the score.
-  assert.equal(whoClause({ ...top, scaled_to_score: false }), "");
+  assert.equal(clause({ ...top, scaled_to_score: false }), "");
   // Three quarters reached only at $50K: no floor worth naming.
-  assert.equal(whoClause(table(-460, [[50_000, 0.3], [100_000, 0.3], [200_000, 0.4]])), "");
-  assert.equal(whoClause(table(100, [[0, 0.5], [50_000, 0.5]])), "");
+  assert.equal(clause(table(-460, [[50_000, 0.3], [100_000, 0.3], [200_000, 0.4]])), "");
+  assert.equal(clause(table(100, [[0, 0.5], [50_000, 0.5]])), "");
   // Bands pulling in opposite directions: say nothing.
-  assert.equal(whoClause(table(10, [[200_000, -0.4], [1_000_000, 1.4]])), "");
+  assert.equal(clause(table(10, [[200_000, -0.4], [1_000_000, 1.4]])), "");
   assert.equal(whoClause(undefined), "");
 });
 
@@ -117,7 +126,7 @@ test("every preset gets a takeaway built only from figures on its page", () => {
     const lawNow = currentLawFigure(info.status, (other) => preset(other)?.conventional.ten_year_deficit_impact ?? null);
     const text = takeaway({
       c: file.conventional,
-      table: views(info.id)?.distribution.groupings.jct_dollar,
+      dist: views(info.id)?.distribution,
       status: info.status,
       currentLaw: lawNow,
       isPublished: info.cbo_published !== false,
@@ -135,7 +144,7 @@ test("every preset gets a takeaway built only from figures on its page", () => {
 test("the top-rate page opens the way the review asked", () => {
   const file = preset("top-rate-45");
   assert.ok(file);
-  const text = takeaway({ c: file.conventional, table: views("top-rate-45")?.distribution.groupings.jct_dollar });
+  const text = takeaway({ c: file.conventional, dist: views("top-rate-45")?.distribution });
   assert.match(text, /^The calculator estimates a \$[\d,.]+B reduction in federal deficits over FY2026-2035\. In FY2026, tax filers with adjusted gross income of at least \$1M \(in 2023 dollars\) would pay about \d+% of the added tax\./);
 });
 
@@ -156,7 +165,7 @@ function opener(id: string): string {
   const file = preset(id)!;
   return takeaway({
     c: file.conventional,
-    table: views(id)?.distribution.groupings.jct_dollar,
+    dist: views(id)?.distribution,
     status: info.status,
     currentLaw: currentLawFigure(info.status, (other) => preset(other)?.conventional.ten_year_deficit_impact ?? null),
     isPublished: info.cbo_published !== false,
@@ -169,13 +178,13 @@ test("task 05 case 1, a direct tax change: the lead is the ten-year figure, then
   assert.doesNotMatch(text, /approximate/); // microsimulation
 });
 
-test("task 05 case 2, a corporate allocation: the share names its own year and says it is approximate", () => {
+test("task 05 case 2, a corporate allocation: the share names its own year and says whose split it is", () => {
   const text = opener("corporate-28pct");
   assert.match(
     text,
-    /^The calculator estimates a \$968\.8B reduction in federal deficits over FY2026-2035\. In FY2027, its first full year, tax filers with adjusted gross income of at least \$100K \(in 2022 dollars\) would pay about 76% of the added tax\. The split is approximate\./,
+    /^The calculator estimates a \$968\.8B reduction in federal deficits over FY2026-2035\. In FY2027, its first full year, tax filers with income of at least \$100K \(in 2021 dollars\) would pay about 84% of the added tax\. The split is from the Joint Committee on Taxation\./,
   );
-  assert.doesNotMatch(text, /76% of it/);
+  assert.doesNotMatch(text, /84% of it/);
 });
 
 test("task 05 case 3, a missing distribution: no incidence claim at all", () => {
@@ -185,7 +194,7 @@ test("task 05 case 3, a missing distribution: no incidence claim at all", () => 
 
 test("task 05 case 4, a mixed-sign distribution: no share is claimed", () => {
   const mixed = { ...table(10, [[0, -0.3], [200_000, 0.3], [1_000_000, 1.0]]), engine: "synthetic" as const };
-  assert.equal(whoClause(mixed), "");
+  assert.equal(clause(mixed), "");
 });
 
 test("task 05 case 5, a historical proposal: today's answer leads", () => {

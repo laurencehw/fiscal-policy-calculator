@@ -45,9 +45,11 @@ it leaves out the corporate provisions.
 
 ## How this maps to the app
 
-- The app's "Who pays" table for the rates-only extension is computed from a
-  household file. The tables for the two whole-law proposals split the total
-  with fixed shares, so use them for the pattern only.
+- The app's "Who pays" tables for the two whole-law proposals show the
+  Treasury's split above, put on the score's own dollars for FY2027. The one
+  without the SALT cap adds the Joint Committee on Taxation's 2019 table for
+  ending that cap. The table for the rates-only extension is computed from a
+  household file.
 - For any other proposal, look up the center's own table with `web_search` on
   `taxpolicycenter.org` or `fetch_url` on the publication.
 

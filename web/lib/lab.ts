@@ -8,8 +8,8 @@ import { parametersLine } from "./scoreMath";
 import { checkStage, publishedScore, publishedStage } from "./scoreparts";
 import { citation, longDate, withVersion } from "./share";
 import { FIGURE_TIERS, type FigureTierKey } from "./tiers";
-import type { PresetFile, PresetInfo, ResultViews } from "./types";
-import { noTableReason } from "./whoPays";
+import type { DistGrouping, PresetFile, PresetInfo, ResultViews } from "./types";
+import { noTableReason, publishers } from "./whoPays";
 import { workingSteps } from "./working";
 
 export const LAB_PRESET_IDS = [
@@ -67,7 +67,9 @@ export type LabWhoPays = {
   /** Top income group's share of that year's tax change, as a percentage. */
   topSharePct: number;
   totalTaxChangeBillions: number;
-  engine: "microsim" | "synthetic";
+  engine: DistGrouping["engine"];
+  /** Who published the split, when it is a published one: "the Joint Committee on Taxation". */
+  publishedBy: string;
 };
 
 export type LabPreset = {
@@ -208,11 +210,11 @@ export function buildLabPreset(args: {
         topSharePct: topGroup.share_of_total * 100,
         totalTaxChangeBillions: grouping.total_tax_change_billions,
         engine: grouping.engine,
+        publishedBy: publishers(dist.sources),
       };
     }
   } else if (dist && !dist.available) {
-    whoPaysUnavailableReason =
-      noTableReason(dist.reason);
+    whoPaysUnavailableReason = noTableReason(dist);
   }
 
   return {
@@ -449,11 +451,15 @@ export function isCloseMatchATest(tierKey: FigureTierKey): TierTestAnswer {
 }
 
 /** The caveat beside the who-pays share, in the words of lib/whoPays.ts. */
-export function whoPaysCaveat(engine: "microsim" | "synthetic"): string {
-  const oneYear = "This share is of one year's tax change, before any change in behavior, not of the ten-year deficit figure.";
-  return engine === "microsim"
-    ? `${oneYear} The split comes from a separate calculation on a file of tax returns.`
-    : `${oneYear} The split is approximate, so read it for the pattern.`;
+export function whoPaysCaveat({ engine, publishedBy }: Pick<LabWhoPays, "engine" | "publishedBy">): string {
+  const split = {
+    microsim: "The split comes from a separate calculation on a file of tax returns.",
+    synthetic: "The split is approximate, so read it for the pattern.",
+    published: `The split is from ${publishedBy}.`,
+  }[engine];
+  return (
+    "This share is of one year's tax change, before any change in behavior, not of the ten-year deficit figure. " + split
+  );
 }
 
 export type DeficitSign = "reduces" | "adds";

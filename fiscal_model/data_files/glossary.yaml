@@ -398,12 +398,13 @@ entries:
     term: Incidence (who pays)
     group: Who pays and long run
     short_def: >-
-      How a policy's first-year static tax change is distributed across income
-      groups, shown by quintile, decile or income bracket.
+      How one year of a policy's tax change is split across income groups, shown
+      by quintile, decile or income bracket.
     plain_explanation: >-
-      Who-pays tables measure one calendar year of static tax liability with no
-      behavioral response, using either return-level microsimulation on CPS tax
-      units reweighted to IRS totals or an approximate bracket method.
+      A who-pays table takes the score's own effect in one fiscal year, before any
+      behavioral response, and splits it by income. The split comes from a
+      published table where one fits the proposal. Otherwise I calculate it from a
+      file of tax returns adjusted to IRS totals, or from IRS income classes.
     related:
       - /explore
       - /methods

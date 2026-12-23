@@ -106,8 +106,9 @@ def create_arp_recovery_rebate() -> TaxCreditPolicy:
     $1,400 / \\$5,000 of phaseout width, which matches the actual
     statutory design for the single-filer case.
 
-    Primarily needed for the CBO_ARP_2021 composite distributional
-    benchmark (see benchmark_runners._run_arp_bundle).
+    Added to the 2021 child credit and childless EITC when the package is
+    compared with the Tax Policy Center's table
+    (``validation/benchmark_runners.py``).
     """
     return TaxCreditPolicy(
         name="ARP Recovery Rebate 2021",

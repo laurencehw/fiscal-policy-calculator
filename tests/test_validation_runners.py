@@ -834,28 +834,6 @@ def test_transcribed_and_differs_counts_match_the_entries(scorecard):
     assert scorecard.transcribed_entries < labelled
 
 
-def test_illustrative_distributional_benchmarks_are_not_counted():
-    """Plan §5.2's other two non-published benchmarks. They stay runnable and
-    visible; they simply may not be counted as published tables."""
-    from fiscal_model.validation.distributional_validation import (
-        DISTRIBUTIONAL_BENCHMARKS,
-        ILLUSTRATIVE_DISTRIBUTIONAL_BENCHMARKS,
-        PUBLISHED_DISTRIBUTIONAL_BENCHMARKS,
-    )
-    from fiscal_model.validation.provenance import (
-        NON_PUBLISHED_DISTRIBUTIONAL_BENCHMARKS,
-    )
-
-    published = set(PUBLISHED_DISTRIBUTIONAL_BENCHMARKS)
-    illustrative = set(ILLUSTRATIVE_DISTRIBUTIONAL_BENCHMARKS)
-    assert published | illustrative == set(DISTRIBUTIONAL_BENCHMARKS)
-    assert published & illustrative == set()
-    assert {
-        b.name for b in ILLUSTRATIVE_DISTRIBUTIONAL_BENCHMARKS.values()
-    } == set(NON_PUBLISHED_DISTRIBUTIONAL_BENCHMARKS)
-    assert len(published) == 2
-
-
 def test_tariff_presets_join_their_official_score():
     """Two ``CBO_SCORE_MAP`` keys were spelled differently from their
     ``PRESET_POLICIES`` counterparts, so the app showed no official score for

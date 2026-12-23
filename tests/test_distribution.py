@@ -191,28 +191,43 @@ class TestCorporateDistribution:
         )
 
     def test_corporate_incidence_top_heavy(self, distribution_engine, corporate_policy):
-        """Test that corporate tax burden falls mainly on top quintile."""
+        """Most of the tax falls on incomes above $200,000."""
         result = distribution_engine.analyze_policy(
             corporate_policy,
-            group_type=IncomeGroupType.QUINTILE
+            group_type=IncomeGroupType.JCT_DOLLAR
         )
 
-        # Top quintile should bear majority of burden
-        top_share = abs(result.results[4].share_of_total_change)
-        assert top_share > 0.5  # >50% to top quintile
+        assert result.engine == "published"
+        above_200k = sum(
+            r.share_of_total_change for r in result.results if r.income_group.floor >= 200_000
+        )
+        assert above_200k > 0.5
 
     def test_corporate_affects_all_groups(self, distribution_engine, corporate_policy):
-        """Test that corporate tax affects all groups (via capital/labor)."""
+        """Every income range pays something, through capital or wages."""
         result = distribution_engine.analyze_policy(
             corporate_policy,
-            group_type=IncomeGroupType.QUINTILE
+            group_type=IncomeGroupType.JCT_DOLLAR
         )
 
-        # All groups should have some burden (even if small)
-        for r in result.results:
-            # Either has tax change or very small group
-            if r.income_group.num_returns > 1_000_000:
-                assert r.tax_change_total != 0
+        assert len(result.results) == 11
+        assert all(r.tax_change_total > 0 for r in result.results)
+
+    def test_a_published_table_is_shown_without_the_columns_it_lacks(
+        self, distribution_engine, corporate_policy
+    ):
+        """The source has no tax rates, and counts only returns that pay more."""
+        result = distribution_engine.analyze_policy(
+            corporate_policy,
+            group_type=IncomeGroupType.JCT_DOLLAR
+        )
+        df = result.to_dataframe()
+        for column in ("% of Income", "Avg AGI", "% Tax Increase", "Baseline ETR", "New ETR"):
+            assert column not in df.columns
+        assert {"Income Group", "Avg Tax Change ($)", "Share of Total"} <= set(df.columns)
+        summary = generate_winners_losers_summary(result)
+        assert summary["pct_with_increase"] is None
+        assert summary["pct_with_decrease"] is None
 
 
 class TestTCJADistribution:
@@ -241,40 +256,11 @@ class TestTCJADistribution:
             group_type=IncomeGroupType.QUINTILE
         )
 
-        # Top quintile should still get the largest single share.
-        # Under the IRS-decile-aligned tier fix (Apr 2026), the
-        # engine now matches CBO's 2018 distributional analysis
-        # rather than TPC's older 65%-at-top claim. CBO puts deciles
-        # 9 + 10 at about 55% combined, so the top quintile lands at
-        # roughly 0.50 here — below the old 0.55-0.75 band but in
-        # line with CBO's published decomposition.
-        top_share = abs(result.results[4].share_of_total_change)
-        assert top_share > 0.45  # still dominant
-        assert top_share <= 0.75
-
-    def test_tcja_cbo_decile_validation(self, distribution_engine, tcja_policy):
-        """
-        Validate TCJA distribution against CBO's 2018 decile analysis.
-
-        Replaces the older TPC quintile check: the engine's tier table
-        is now calibrated directly to CBO 54796 decile shares, so the
-        decile match is the right invariant to assert. See
-        docs/VALIDATION_NOTES.md §3b.
-        """
-        result = distribution_engine.analyze_policy(
-            tcja_policy,
-            group_type=IncomeGroupType.DECILE,
-        )
-        # CBO 2018 decile shares of the tax cut (absolute values).
-        cbo_shares = [0.005, 0.018, 0.032, 0.048, 0.058, 0.073, 0.092, 0.126, 0.180, 0.368]
-
-        for i, (r, expected) in enumerate(zip(result.results, cbo_shares, strict=False)):
-            actual = abs(r.share_of_total_change)
-            # 1.5pp tolerance per decile; the tier table matches CBO
-            # exactly when SALT cap is extended.
-            assert abs(actual - expected) < 0.015, (
-                f"Decile {i+1}: model={actual:.3f} vs CBO={expected:.3f}"
-            )
+        # The Treasury's own table, which test_published_distributions.py pins.
+        assert result.engine == "published"
+        assert result.unit == "family"
+        shares = [r.share_of_total_change for r in result.results]
+        assert max(shares) == shares[4] > 0.7
 
 
 class TestCreditDistribution:
@@ -603,10 +589,9 @@ class TestMarginalExcessBase:
         the whole base beside a revenue score built on part of it.
 
         The gap is about 2.6x at a $400,000 threshold. Nothing shipped is wrong
-        today — the seven published distributional benchmarks are scored on
-        their own registered universes and none moved when the base default
-        changed on 2026-09-09 — but a user reading a revenue score and a
-        who-pays table off one run is reading two bases.
+        today, because every such page takes its split from the household file
+        and its total from the score, but a caller who asks for the synthetic
+        path beside a revenue score is reading two bases.
 
         This test asserts the divergence *exists*, so that closing it is a
         deliberate act with a failing test to notice, rather than a silent
@@ -635,8 +620,8 @@ class TestMarginalExcessBase:
         assert synthetic_total(True) == pytest.approx(synthetic_total(False), rel=1e-9), (
             "DistributionalEngine now reads ordinary_income_base. That is an "
             "improvement, not a failure - but it moves who-pays tables, so "
-            "re-run the seven published distributional benchmarks and update "
-            "this test deliberately."
+            "compare the pages that use the synthetic path before and after, "
+            "and update this test deliberately."
         )
 
     def test_synthetic_and_microsim_paths_agree_on_direction(self):

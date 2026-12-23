@@ -1,8 +1,8 @@
 name: Validation Dashboard
 
 # Runs the full validation dashboard on every push and PR. Reports
-# health status, SOI calibration coverage, and the CBO/JCT distributional
-# benchmark suite. Publishes both raw-CPS and augmented top-tail --json
+# health status, SOI calibration coverage, and the "Who pays" calculation
+# against published tables. Publishes both raw-CPS and augmented top-tail --json
 # outputs as workflow artifacts so regressions are diffable across runs.
 #
 # Gate behavior (exit codes from scripts/run_validation_dashboard.py):

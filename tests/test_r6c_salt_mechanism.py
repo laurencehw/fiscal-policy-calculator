@@ -171,15 +171,3 @@ def test_distribution_engine_reads_the_default_population(monkeypatch, default_p
     )
     DistributionalEngine().analyze_policy_microsim(policy)
     assert calls == [None]
-
-
-def test_salt_distributional_row_is_at_its_preregistered_value():
-    from fiscal_model.validation.benchmark_runners import default_model_runner
-    from fiscal_model.validation.cbo_distributions import (
-        CBO_JCT_BENCHMARKS,
-        compare_distribution,
-    )
-
-    bench = next(b for b in CBO_JCT_BENCHMARKS if b.policy_id == "jct_salt_repeal_2024")
-    cmp = compare_distribution(default_model_runner(bench), bench)
-    assert cmp.mean_absolute_share_error_pp == pytest.approx(5.6541, abs=5e-5)

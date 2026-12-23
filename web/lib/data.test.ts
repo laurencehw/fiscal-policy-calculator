@@ -89,6 +89,14 @@ test("the scorecard splits into the tiers the evidence report counts", () => {
   assert.ok(Math.abs(mean("reconstruction") - ev.calibrated.reconstruction.mean_abs_error) < 0.05);
 });
 
+test("the who-pays gap the Methods page calls its weak spot is the widest of the four", () => {
+  const tests = evidence().distribution_tests ?? [];
+  assert.equal(tests.length, 4);
+  const widest = tests.reduce((a, b) => (b.average_gap_pp > a.average_gap_pp ? b : a));
+  assert.equal(widest.policy_id, "jct_salt_cap_2019");
+  assert.equal(widest.largest_gap_group, widest.groups[widest.groups.length - 1].group);
+});
+
 test("every philosophy's package loads whole into the Build list", async () => {
   const { valuesArchetypes } = await import("./data");
   const { fromQuery } = await import("./package");
@@ -109,8 +117,12 @@ test("every preset has who-pays and economic views", () => {
     assert.ok(v, info.id);
     if (v.distribution.available) {
       tables += 1;
-      const q = v.distribution.groupings.quintile;
-      assert.ok(q && q.groups.length === 5, info.id);
+      // A published table comes only in its source's groups. Every other page has all three.
+      const { quintile, decile, jct_dollar: brackets } = v.distribution.groupings;
+      const published = Boolean(v.distribution.sources);
+      assert.ok(published || (quintile && decile && brackets), info.id);
+      assert.ok(quintile || brackets, info.id);
+      if (quintile) assert.equal(quintile.groups.length, 5, info.id);
     }
     if (v.economic.available) {
       const d = preset(info.id)!.dynamic;

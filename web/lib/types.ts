@@ -287,6 +287,22 @@ export type EvidenceSlices = {
   };
 };
 
+/** One published table of who pays beside the calculator's own split of the same change of law. */
+export type DistributionTest = {
+  policy_id: string;
+  policy_name: string;
+  source: string;
+  source_document: string;
+  source_url: string;
+  analysis_year: number;
+  /** In points of the whole change: the average over the groups, and the widest one. A plus gives a group too much. */
+  average_gap_pp: number;
+  largest_gap_group: string;
+  largest_gap_pp: number;
+  in_another_group_pct: number;
+  groups: { group: string; published_pct: number; calculated_pct: number }[];
+};
+
 /** site_data/validation/evidence.json: the validation figures every page quotes. */
 export type Evidence = {
   out_of_sample: EvidenceSummary & {
@@ -317,6 +333,8 @@ export type Evidence = {
     reconstruction_carried_put_back?: EvidenceSummary;
   };
   leave_one_out: EvidenceSummary & { not_cross_validatable: number };
+  /** The "Who pays" calculation beside published tables. Absent in older exports. */
+  distribution_tests?: DistributionTest[];
   slices?: EvidenceSlices;
   data_vintages: {
     cbo_baseline_vintage: string;
@@ -410,17 +428,19 @@ export type DistGroup = {
   ceiling: number | null;
   returns_millions: number;
   avg_tax_change: number;
-  pct_of_income: number;
+  /** Null, like the two tax rates below, when a published table does not give it. */
+  pct_of_income: number | null;
   share_of_total: number;
   /** Null when the method has no count of who pays more (counts_measured false). */
   pct_with_increase: number | null;
   pct_with_decrease: number | null;
-  baseline_etr: number;
-  new_etr: number;
+  baseline_etr: number | null;
+  new_etr: number | null;
 };
 
 export type DistGrouping = {
-  engine: "microsim" | "synthetic";
+  /** "published" is another organization's table, which the calculator only scales to the score. */
+  engine: "microsim" | "synthetic" | "published";
   unit: string;
   /** The fiscal year of the score that the table describes. */
   year: number;
@@ -439,14 +459,22 @@ export type DistGrouping = {
   equal_count?: boolean;
   /** False when the method cannot say how many returns pay more or less. */
   counts_measured?: boolean;
+  /** A published table only: how its groups, incomes and averages are defined. */
+  reading?: string;
   groups: DistGroup[];
 };
 
+/** The document a published table comes from. */
+export type DistSource = { publisher: string; title: string; table: string; date: string; url: string };
+
 export type Distribution = {
   available: boolean;
-  reason: "not_a_tax_policy" | "not_representable" | null;
+  reason: "not_a_tax_policy" | "not_representable" | "no_published_split" | null;
   /** What a reader needs to know about this table: the two laws compared, or who is assumed to bear the tax. */
   notes?: string[];
+  /** Set when the split, or the note in its place, comes from published tables. */
+  sources?: DistSource[];
+  /** A published table has only the groups its source prints. */
   groupings: Partial<Record<"quintile" | "decile" | "jct_dollar", DistGrouping>>;
 };
 

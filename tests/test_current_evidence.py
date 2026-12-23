@@ -421,6 +421,41 @@ def test_the_docs_live_calibrated_headlines_match_the_report(
         assert match.group("n") == str(block["n"]), (relative, match.group(0))
 
 
+def _plain(relative: str) -> str:
+    """A document as one line, without Markdown bold or dollar escapes."""
+    text = (PROJECT_ROOT / relative).read_text(encoding="utf-8")
+    return " ".join(text.replace("**", "").replace("\\$", "$").split())
+
+
+@pytest.mark.parametrize("relative", ["README.md", "docs/VALIDATION.md"])
+def test_the_docs_tables_of_who_pays_gaps_match_the_report(report, relative) -> None:
+    text = _plain(relative)
+    for test in report["distribution_tests"]:
+        row = re.search(rf"\| {re.escape(test['policy_name'])} \|[^|]+\| ([\d.]+) \| (\S)([\d.]+),", text)
+        assert row, f"{relative} has no row for {test['policy_name']}"
+        average, sign, largest = row.groups()
+        assert float(average) == test["average_gap_pp"], test["policy_name"]
+        assert float(largest) * (1 if sign == "+" else -1) == test["largest_gap_pp"]
+
+
+@pytest.mark.parametrize(
+    "relative",
+    [
+        "CLAUDE.md",
+        "docs/METHODOLOGY.md",
+        "fiscal_model/assistant/knowledge/jct_distributional_methodology.md",
+    ],
+)
+def test_the_sentence_about_who_pays_gaps_matches_the_report(report, relative) -> None:
+    gaps = {test["policy_id"]: test["average_gap_pp"] for test in report["distribution_tests"]}
+    assert (
+        f"gap is {gaps['jct_2017_rates_2019']} share points for the 2017 law's rates, "
+        f"{gaps['jct_2017_child_credit_2019']} for its child credit, "
+        f"{gaps['tpc_rescue_plan_2021']} for the 2021 payments and credits, and "
+        f"{gaps['jct_salt_cap_2019']} for ending the SALT cap"
+    ) in _plain(relative)
+
+
 def test_claude_mds_class_table_matches_the_report_and_the_workflow(report) -> None:
     """Three sources, one table: the report's class means and the CI ceilings."""
     from tests.test_ci_workflow import (

@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { dollars, money, pct } from "@/lib/format";
-import type { Distribution } from "@/lib/types";
-import { countsShown, methodText, noTableReason, readingText, totalCaption } from "@/lib/whoPays";
+import type { Distribution, DistSource } from "@/lib/types";
+import { countsShown, methodText, noTableReason, readingText, totalCaption, unitWords } from "@/lib/whoPays";
 
 const GROUPINGS = [
   ["quintile", "Quintiles"],
@@ -12,26 +12,56 @@ const GROUPINGS = [
   ["jct_dollar", "Income brackets"],
 ] as const;
 
+/** The published documents behind a table, or behind the note in its place. */
+function Sources({ sources = [] }: { sources?: DistSource[] }) {
+  if (!sources.length) return null;
+  return (
+    <p className="note">
+      {sources.length > 1 ? "Sources: " : "Source: "}
+      {sources.map((source, i) => (
+        <Fragment key={source.url}>
+          {i > 0 ? "; " : ""}
+          {source.publisher}, <a href={source.url}>{source.title}</a>, {source.table}, {source.date}
+        </Fragment>
+      ))}
+      .
+    </p>
+  );
+}
+
 /** Who pays, by income group, in one year of the score. Tax change is in tax terms: positive means people pay more. */
 export function WhoPays({ dist }: { dist: Distribution }) {
-  const [key, setKey] = useState<(typeof GROUPINGS)[number][0]>("quintile");
-  if (!dist.available) {
-    return <p className="note">{noTableReason(dist.reason)}</p>;
+  // A published table comes only in the groups its source prints.
+  const offered = GROUPINGS.filter(([k]) => dist.groupings[k]);
+  const [chosen, setChosen] = useState<(typeof GROUPINGS)[number][0]>("quintile");
+  const key = dist.groupings[chosen] ? chosen : offered[0]?.[0];
+  const g = key && dist.groupings[key];
+  if (!dist.available || !g) {
+    return (
+      <>
+        <p className="note">{noTableReason(dist)}</p>
+        <Sources sources={dist.sources} />
+      </>
+    );
   }
-  const g = dist.groupings[key] ?? dist.groupings.quintile;
-  if (!g) return null;
   const rows = g.groups.map((r) => ({ name: r.name.replace(/ Quintile| Decile/, ""), value: r.avg_tax_change }));
   const counted = countsShown(g);
+  const { one, many } = unitWords(g);
+  // A source may leave these out for every group. Never show a column of blanks.
+  const incomeShare = g.groups.some((r) => r.pct_of_income !== null);
+  const taxRates = g.groups.some((r) => r.baseline_etr !== null && r.new_etr !== null);
   const dense = rows.length > 5;
   return (
     <>
-      <div className="seg" role="group" aria-label="Income grouping">
-        {GROUPINGS.map(([k, label]) => (
-          <button key={k} type="button" aria-pressed={k === key} onClick={() => setKey(k)}>
-            {label}
-          </button>
-        ))}
-      </div>
+      {offered.length > 1 ? (
+        <div className="seg" role="group" aria-label="Income grouping">
+          {offered.map(([k, label]) => (
+            <button key={k} type="button" aria-pressed={k === key} onClick={() => setChosen(k)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <div className={counted ? "cycle three" : "cycle"}>
         <div className="stage">
           <span className="q">Total tax change, FY{g.year}</span>
@@ -52,7 +82,7 @@ export function WhoPays({ dist }: { dist: Distribution }) {
         ) : null}
       </div>
       <p className="note incidencecap">{totalCaption(g)}</p>
-      <div className="plot" role="img" aria-label={`Average tax change per return by income group, FY${g.year}`}>
+      <div className="plot" role="img" aria-label={`Average tax change per ${one} by income group, FY${g.year}`}>
         <ResponsiveContainer width="100%" height={dense ? 275 : 240}>
           <BarChart accessibilityLayer={false} data={rows} margin={{ top: 8, right: 8, bottom: dense ? 24 : 0, left: 8 }}>
             <CartesianGrid stroke="var(--grid)" vertical={false} />
@@ -73,7 +103,7 @@ export function WhoPays({ dist }: { dist: Distribution }) {
               content={({ active, payload }) =>
                 active && payload?.length ? (
                   <div className="tip">
-                    {(payload[0].payload as { name: string }).name}: {dollars((payload[0].payload as { value: number }).value)} per return
+                    {(payload[0].payload as { name: string }).name}: {dollars((payload[0].payload as { value: number }).value)} per {one}
                   </div>
                 ) : null
               }
@@ -97,9 +127,9 @@ export function WhoPays({ dist }: { dist: Distribution }) {
           <thead>
             <tr>
               <th>Income group</th>
-              <th>Tax returns</th>
+              <th>{many}</th>
               <th>Average change</th>
-              <th>As % of after-tax income</th>
+              {incomeShare ? <th>As % of after-tax income</th> : null}
               <th>Share of total</th>
               {counted ? (
                 <>
@@ -107,8 +137,12 @@ export function WhoPays({ dist }: { dist: Distribution }) {
                   <th>Paying less</th>
                 </>
               ) : null}
-              <th>Tax rate before</th>
-              <th>Tax rate after</th>
+              {taxRates ? (
+                <>
+                  <th>Tax rate before</th>
+                  <th>Tax rate after</th>
+                </>
+              ) : null}
             </tr>
           </thead>
           <tbody>
@@ -117,7 +151,7 @@ export function WhoPays({ dist }: { dist: Distribution }) {
                 <td>{r.name}</td>
                 <td>{r.returns_millions.toFixed(1)}M</td>
                 <td>{dollars(r.avg_tax_change)}</td>
-                <td>{pct(r.pct_of_income, 2)}</td>
+                {incomeShare ? <td>{pct(r.pct_of_income ?? 0, 2)}</td> : null}
                 <td>{pct(r.share_of_total * 100)}</td>
                 {counted ? (
                   <>
@@ -125,8 +159,12 @@ export function WhoPays({ dist }: { dist: Distribution }) {
                     <td>{pct(r.pct_with_decrease ?? 0)}</td>
                   </>
                 ) : null}
-                <td>{pct(r.baseline_etr * 100)}</td>
-                <td>{pct(r.new_etr * 100)}</td>
+                {taxRates ? (
+                  <>
+                    <td>{pct((r.baseline_etr ?? 0) * 100)}</td>
+                    <td>{pct((r.new_etr ?? 0) * 100)}</td>
+                  </>
+                ) : null}
               </tr>
             ))}
           </tbody>
@@ -134,6 +172,7 @@ export function WhoPays({ dist }: { dist: Distribution }) {
       </div>
       <p className="note">{methodText(g, dist.notes)}</p>
       <p className="note">{readingText(g, key)}</p>
+      <Sources sources={dist.sources} />
     </>
   );
 }

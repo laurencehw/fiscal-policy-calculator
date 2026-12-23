@@ -1,0 +1,21 @@
+# Who pays for a 28 percent corporate tax rate, by income class, calendar 2022 and 2031.
+# Staff of the Joint Committee on Taxation, memorandum from Thomas A. Barthold, "Revenue Estimates and
+# Distributional Analyses", August 3, 2021, Table 4.
+# https://www.finance.senate.gov/imo/media/doc/jct_analysis_on_corporate_tax_increase.pdf
+# Income is adjusted gross income plus items such as tax-exempt interest, employer-paid health insurance and
+# untaxed Social Security, at 2021 income levels. In 2022 the whole tax falls on owners of capital. By 2031
+# part of it falls on workers.
+# Read twice on December 23, 2026. The classes add to the printed totals within rounding.
+income_floor,income_ceiling,returns_2022_thousands,tax_change_2022_millions,returns_2031_thousands,tax_change_2031_millions
+0,10000,2430,81,10051,140
+10000,20000,3209,121,14362,381
+20000,30000,5757,202,15844,686
+30000,40000,7496,351,14556,872
+40000,50000,8037,491,13149,1084
+50000,75000,19660,1872,28916,3585
+75000,100000,14985,2507,20525,4192
+100000,200000,30879,10745,37363,16170
+200000,500000,12840,13851,14610,17963
+500000,1000000,1705,5908,1901,7241
+1000000,,819,16708,805,15688
+total,,107817,52836,172081,68001

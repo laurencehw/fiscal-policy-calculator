@@ -42,8 +42,10 @@ from fiscal_model.validation.current_evidence import (  # noqa: E402
 
 
 def compute_payload() -> dict[str, Any]:
-    """Run the four computations and assemble the report (about 15s, mostly scoring)."""
+    """Run the five computations and assemble the report (about 15s, mostly scoring)."""
     from fiscal_model.health import check_health
+    from fiscal_model.validation.benchmark_runners import default_model_runner
+    from fiscal_model.validation.cbo_distributions import run_distributional_benchmarks
     from fiscal_model.validation.loo import run_leave_one_out
     from scripts.cold_holdout import build_report
     from scripts.run_validation_dashboard import collect_calibrated_tiers
@@ -56,6 +58,10 @@ def compute_payload() -> dict[str, Any]:
         holdout_report=holdout_report,
         calibrated_tiers=calibrated_tiers,
         loo_suite=run_leave_one_out().to_dict(),
+        distribution_tests=[
+            comparison.summary()
+            for comparison in run_distributional_benchmarks(default_model_runner)
+        ],
         health=check_health(),
     )
 

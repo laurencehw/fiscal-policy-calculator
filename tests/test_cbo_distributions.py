@@ -1,238 +1,165 @@
 """
-Tests for the CBO/JCT distributional benchmark suite.
+The four published tables that test the "Who pays" calculation, and the arithmetic.
 
-These tests cover the benchmark database and comparison engine; they do
-not yet exercise the model's own microsim against the benchmarks (that
-needs the Priority-1 CPS microsim to be in place). See the scaffolding
-plan in ``docs/CHANGELOG.md``.
+The figures come from the documents. ``test_benchmark_runners.py`` holds what the
+calculator gets on each of them.
 """
 
 from __future__ import annotations
 
-from types import SimpleNamespace
+import json
 
 import pytest
 
 from fiscal_model.validation.cbo_distributions import (
-    CBO_ARP_2021,
-    CBO_JCT_BENCHMARKS,
-    CBO_TCJA_2018,
-    CBO_TCJA_EXTENSION_2026,
-    CORPORATE_INCIDENCE_SOURCES,
-    JCT_CORPORATE_28_2022,
-    JCT_SALT_REPEAL_2024,
-    JCT_TCJA_2019,
-    BenchmarkComparison,
-    CBODistributionalBenchmark,
-    DistributionSource,
+    DISTRIBUTIONAL_BENCHMARKS,
+    WITHDRAWN_BENCHMARKS,
     compare_distribution,
     format_comparison,
-    run_full_cbo_jct_validation,
+    run_distributional_benchmarks,
 )
 
-# ---------------------------------------------------------------------------
-# Benchmark database sanity
-# ---------------------------------------------------------------------------
+BY_ID = {benchmark.policy_id: benchmark for benchmark in DISTRIBUTIONAL_BENCHMARKS}
+RESCUE_PLAN = BY_ID["tpc_rescue_plan_2021"]
 
 
-class TestBenchmarkDatabase:
-    def test_all_benchmarks_have_nonempty_rows(self):
-        for benchmark in CBO_JCT_BENCHMARKS:
-            assert benchmark.rows, f"{benchmark.policy_id} has no rows"
+def _published(benchmark) -> list[float]:
+    return [row.share_of_total for row in benchmark.rows]
 
-    def test_tcja_benchmarks_are_net_cuts(self):
-        """Every row in a tax cut should have avg_tax_change < 0."""
-        for benchmark in (CBO_TCJA_2018, JCT_TCJA_2019):
-            for row in benchmark.rows:
-                assert row.avg_tax_change_dollars <= 0, (
-                    f"{benchmark.policy_id} {row.group_label}: expected cut"
-                )
 
-    def test_tcja_shares_approximately_sum_to_minus_one(self):
-        """A net cut's shares should sum to roughly -1.0 (±5% from rounding)."""
-        for benchmark in (CBO_TCJA_2018, JCT_TCJA_2019):
-            total = sum(row.share_of_total for row in benchmark.rows)
-            assert -1.05 <= total <= -0.95, (
-                f"{benchmark.policy_id}: shares sum to {total}, "
-                "expected ~-1.0 for a net cut"
-            )
+def _moved(benchmark, points: float) -> list[float]:
+    """The published shares with ``points`` moved from the highest group to the lowest."""
+    shares = _published(benchmark)
+    shares[0] += points / 100
+    shares[-1] -= points / 100
+    return shares
 
-    def test_arp_concentrated_at_bottom(self):
-        """ARP refundable credits should give more (in share) to bottom deciles."""
-        rows = CBO_ARP_2021.rows
-        lowest = rows[0].share_of_total
-        highest = rows[-1].share_of_total
-        # Both negative (cuts); |lowest| > |highest| means bottom gets more.
-        assert abs(lowest) > abs(highest)
 
-    def test_salt_repeal_concentrated_at_top(self):
-        """SALT cap repeal should give ~66% of the cut to filers >$500k."""
-        top_share = sum(
-            r.share_of_total
-            for r in JCT_SALT_REPEAL_2024.rows
-            if r.group_label in {"$500k–$1M", "$1M+"}
-        )
-        # Cut → negative shares; top_share should be < -0.60 (60%+ of cut at top).
-        assert top_share < -0.60
-        # And the bottom two classes essentially get nothing.
-        bottom_share = sum(
-            r.share_of_total
-            for r in JCT_SALT_REPEAL_2024.rows
-            if r.group_label in {"<$50k", "$50k–$100k"}
-        )
-        assert abs(bottom_share) < 0.01
-
-    def test_corporate_benchmark_records_incidence_split(self):
-        """JCT corporate benchmark must record its 75/25 capital-labor split."""
-        assert JCT_CORPORATE_28_2022.corporate_incidence_capital_share == 0.75
-
-    def test_corporate_28_is_revenue_raise(self):
-        """A corporate rate increase should yield positive shares (deficit cut)."""
-        non_total = [
-            r for r in JCT_CORPORATE_28_2022.rows if r.group_label != "Total"
+class TestTables:
+    def test_four_tables_from_two_publishers(self):
+        assert list(BY_ID) == [
+            "jct_salt_cap_2019",
+            "jct_2017_rates_2019",
+            "jct_2017_child_credit_2019",
+            "tpc_rescue_plan_2021",
         ]
-        assert all(r.avg_tax_change_dollars >= 0 for r in non_total)
-        assert sum(r.share_of_total for r in non_total) == pytest.approx(1.0, abs=0.02)
+        publishers = {b.source.publisher for b in DISTRIBUTIONAL_BENCHMARKS}
+        assert publishers == {
+            "Joint Committee on Taxation",
+            "Urban-Brookings Tax Policy Center",
+        }
 
-    def test_sources_are_distinct(self):
-        sources = {b.source for b in CBO_JCT_BENCHMARKS}
-        # At least two independent agencies represented.
-        assert len(sources) >= 2
+    @pytest.mark.parametrize("benchmark", DISTRIBUTIONAL_BENCHMARKS, ids=lambda b: b.policy_id)
+    def test_each_says_what_it_compares_and_where_it_is_from(self, benchmark):
+        assert "against" in benchmark.laws
+        assert benchmark.ranking_universe == "tax_unit"
+        assert benchmark.source.url.startswith("https://")
+        assert benchmark.source.table
+        assert sum(_published(benchmark)) == pytest.approx(1.0)
+        assert all(row.units > 0 for row in benchmark.rows)
 
-    def test_tcja_extension_2026_is_decile_and_net_cut(self):
-        """CBO 60007 benchmark must be 10 deciles, all cuts, summing ~-1.0."""
-        assert len(CBO_TCJA_EXTENSION_2026.rows) == 10
-        for row in CBO_TCJA_EXTENSION_2026.rows:
-            assert row.avg_tax_change_dollars <= 0
-        total = sum(row.share_of_total for row in CBO_TCJA_EXTENSION_2026.rows)
-        assert -1.05 <= total <= -0.95
+    @pytest.mark.parametrize(
+        ("policy_id", "groups", "lowest", "highest"),
+        [
+            ("jct_salt_cap_2019", 7, 0.0, 40.4 / 77.4),
+            ("jct_2017_rates_2019", 11, 0.0, 29_540 / 198_418),
+            ("jct_2017_child_credit_2019", 11, 82 / 66_406, 0.0),
+            ("tpc_rescue_plan_2021", 5, 23.3 / 98.6, 8.8 / 98.6),
+        ],
+    )
+    def test_shares_are_the_printed_dollars(self, policy_id, groups, lowest, highest):
+        shares = _published(BY_ID[policy_id])
+        assert len(shares) == groups
+        assert shares[0] == pytest.approx(lowest)
+        assert shares[-1] == pytest.approx(highest)
 
-    def test_tcja_extension_concentrated_at_top_more_than_2018(self):
-        """The extension-only benchmark should have larger top-decile share."""
-        # Corporate provisions were permanent in 2017, so the extension-only
-        # table concentrates more share on top individuals than the 2018
-        # snapshot that included corporate.
-        top_2018 = CBO_TCJA_2018.rows[-1].share_of_total
-        top_2026 = CBO_TCJA_EXTENSION_2026.rows[-1].share_of_total
-        # Both negative; "more concentrated at top" means |top_2026| > |top_2018|.
-        assert abs(top_2026) > abs(top_2018)
-
-
-# ---------------------------------------------------------------------------
-# Corporate-incidence disagreement
-# ---------------------------------------------------------------------------
-
-
-class TestCorporateIncidence:
-    def test_capital_shares_span_expected_range(self):
-        shares = sorted(a.capital_share for a in CORPORATE_INCIDENCE_SOURCES)
-        assert shares[0] == pytest.approx(0.75)  # CBO/JCT floor
-        assert shares[-1] == pytest.approx(0.82)  # Treasury ceiling
-
-    def test_each_assumption_sums_to_one(self):
-        for a in CORPORATE_INCIDENCE_SOURCES:
-            total = a.capital_share + a.labor_share + a.consumer_share
-            assert total == pytest.approx(1.0)
+    def test_group_names_give_their_income_range(self):
+        names = [row.group_label for row in BY_ID["jct_salt_cap_2019"].rows]
+        assert names[0] == "Under $50,000"
+        assert names[3] == "$100,000 to $200,000"
+        assert names[-1] == "$1,000,000 and over"
+        assert RESCUE_PLAN.rows[-1].group_label == "Highest fifth"
 
 
-# ---------------------------------------------------------------------------
-# Comparison engine
-# ---------------------------------------------------------------------------
+class TestWithdrawn:
+    """The seven tables this module held until December 2026."""
+
+    def test_the_record_is_kept_and_none_of_them_is_still_compared(self):
+        withdrawn = {benchmark.policy_id for benchmark in WITHDRAWN_BENCHMARKS}
+        assert withdrawn == {
+            "cbo_tcja_2018",
+            "jct_tcja_2019",
+            "cbo_arp_2021",
+            "jct_salt_repeal_2024",
+            "jct_corporate_28_2022",
+            "cbo_tcja_extension_2026",
+            "cbo_pl119_21_2026",
+        }
+        assert not withdrawn & set(BY_ID)
+
+    def test_each_says_what_the_cited_document_really_is(self):
+        for benchmark in WITHDRAWN_BENCHMARKS:
+            assert benchmark.cited.startswith(("CBO ", "JCX-"))
+            assert benchmark.document
+            assert benchmark.reported_gap_pp >= 0
 
 
-def _fake_model_result_matching(benchmark: CBODistributionalBenchmark):
-    """Build a model-result stand-in whose shares exactly match the benchmark."""
-    rows = []
-    for bench in benchmark.rows:
-        rows.append(
-            SimpleNamespace(
-                income_group=SimpleNamespace(name=bench.group_label),
-                tax_change_avg=bench.avg_tax_change_dollars,
-                share_of_total_change=bench.share_of_total,
-            )
-        )
-    return SimpleNamespace(results=rows)
-
-
-def _fake_model_result_biased(benchmark: CBODistributionalBenchmark, bias_pp: float):
-    """Build a model-result with a constant share-bias in percentage points."""
-    rows = []
-    for bench in benchmark.rows:
-        rows.append(
-            SimpleNamespace(
-                income_group=SimpleNamespace(name=bench.group_label),
-                tax_change_avg=bench.avg_tax_change_dollars,
-                share_of_total_change=bench.share_of_total + bias_pp / 100.0,
-            )
-        )
-    return SimpleNamespace(results=rows)
-
-
-class TestCompareDistribution:
-    def test_exact_match_scores_excellent(self):
-        result = _fake_model_result_matching(JCT_TCJA_2019)
-        comparison = compare_distribution(result, JCT_TCJA_2019)
+class TestComparison:
+    def test_the_published_shares_match_themselves(self):
+        comparison = compare_distribution(_published(RESCUE_PLAN), RESCUE_PLAN)
+        assert comparison.mean_absolute_share_error_pp == 0
+        assert comparison.share_to_move_pp == 0
         assert comparison.overall_rating == "excellent"
-        assert comparison.mean_absolute_share_error_pp == pytest.approx(0.0)
-        assert len(comparison.per_group) == len(JCT_TCJA_2019.rows)
 
-    def test_small_bias_scores_good_or_acceptable(self):
-        result = _fake_model_result_biased(JCT_TCJA_2019, bias_pp=3.0)
-        comparison = compare_distribution(result, JCT_TCJA_2019)
-        # 3pp bias translated through absolute-share comparison lands in
-        # the "good" / "acceptable" range. The exact mean is slightly
-        # below 3pp because some benchmark rows have |share| < 3pp, so
-        # adding 3pp flips their sign and the absolute gap is smaller.
-        assert comparison.overall_rating in {"acceptable", "good"}
-        assert comparison.mean_absolute_share_error_pp is not None
-        assert 2.0 <= comparison.mean_absolute_share_error_pp <= 3.0
+    def test_the_three_ways_a_gap_is_measured(self):
+        comparison = compare_distribution(_moved(RESCUE_PLAN, 6.0), RESCUE_PLAN)
+        # Two of five groups are 6 points off, and 6% of the change is misplaced.
+        assert comparison.mean_absolute_share_error_pp == pytest.approx(12 / 5)
+        assert comparison.share_to_move_pp == pytest.approx(6.0)
+        assert abs(comparison.largest_gap.gap_pp) == pytest.approx(6.0)
+        assert comparison.per_group[0].gap_pp == pytest.approx(6.0)
+        assert comparison.per_group[-1].gap_pp == pytest.approx(-6.0)
 
-    def test_large_bias_flags_improvement(self):
-        # Need a large bias to cross the 10pp rating threshold after
-        # sign-flip cancellation. 25pp is clearly above the threshold
-        # for every benchmark row.
-        result = _fake_model_result_biased(CBO_TCJA_2018, bias_pp=25.0)
-        comparison = compare_distribution(result, CBO_TCJA_2018)
-        assert comparison.overall_rating == "needs_improvement"
+    @pytest.mark.parametrize(
+        ("moved", "rating"),
+        [
+            (4.9, "excellent"),
+            (5.1, "good"),
+            (12.4, "good"),
+            (12.6, "acceptable"),
+            (24.9, "acceptable"),
+            (25.1, "needs_improvement"),
+        ],
+    )
+    def test_ratings_change_at_averages_of_2_5_and_10_points(self, moved, rating):
+        # With five groups the average gap is two fifths of the points moved.
+        comparison = compare_distribution(_moved(RESCUE_PLAN, moved), RESCUE_PLAN)
+        assert comparison.overall_rating == rating
 
-    def test_no_overlap_reports_cleanly(self):
-        """When group labels don't match, the comparison degrades gracefully."""
-        mismatched = SimpleNamespace(
-            results=[
-                SimpleNamespace(
-                    income_group=SimpleNamespace(name="<$5k"),
-                    tax_change_avg=-10,
-                    share_of_total_change=-0.01,
-                )
-            ]
-        )
-        comparison = compare_distribution(mismatched, JCT_TCJA_2019)
-        assert comparison.overall_rating == "no_overlap"
-        assert comparison.mean_absolute_share_error_pp is None
+    def test_a_split_with_the_wrong_number_of_groups_is_refused(self):
+        with pytest.raises(ValueError):
+            compare_distribution([0.5, 0.5], RESCUE_PLAN)
 
-    def test_format_comparison_includes_source(self):
-        result = _fake_model_result_matching(CBO_TCJA_2018)
-        rendered = format_comparison(compare_distribution(result, CBO_TCJA_2018))
-        assert "CBO" in rendered or "Congressional Budget" in rendered
-        assert "Decile 1 (lowest)" in rendered
+    def test_the_summary_can_be_written_as_json(self):
+        comparison = compare_distribution(_moved(RESCUE_PLAN, 6.0), RESCUE_PLAN)
+        summary = json.loads(json.dumps(comparison.summary()))
+        assert summary["policy_id"] == "tpc_rescue_plan_2021"
+        assert summary["source"] == "Urban-Brookings Tax Policy Center"
+        assert summary["source_document"].endswith("Table T21-0039")
+        assert summary["source_url"] == RESCUE_PLAN.source.url
+        assert summary["mean_absolute_share_error_pp"] == pytest.approx(2.4)
+        assert [group["group"] for group in summary["groups"]] == [
+            row.group_label for row in RESCUE_PLAN.rows
+        ]
+        assert sum(group["model_share"] for group in summary["groups"]) == pytest.approx(1.0)
 
+    def test_the_printed_comparison_names_its_source_and_every_group(self):
+        text = format_comparison(compare_distribution(_moved(RESCUE_PLAN, 6.0), RESCUE_PLAN))
+        assert "Urban-Brookings Tax Policy Center" in text
+        assert "Average gap 2.40 pp (good)" in text
+        assert all(row.group_label in text for row in RESCUE_PLAN.rows)
 
-class TestFullValidationRunner:
-    def test_runs_every_benchmark_with_matching_runner(self):
-        comparisons = run_full_cbo_jct_validation(_fake_model_result_matching)
-        assert len(comparisons) == len(CBO_JCT_BENCHMARKS)
-        assert all(isinstance(c, BenchmarkComparison) for c in comparisons)
-        assert all(c.overall_rating == "excellent" for c in comparisons)
-
-    def test_runner_skips_benchmarks_when_model_returns_none(self):
-        def only_tcja(benchmark):
-            return _fake_model_result_matching(benchmark) if "tcja" in benchmark.policy_id else None
-
-        comparisons = run_full_cbo_jct_validation(only_tcja)
-        # Three TCJA-named benchmarks: 2018, 2019, and the 2026 extension.
-        assert len(comparisons) == 3
-
-    def test_source_enum_roundtrip(self):
-        """DistributionSource must be round-trippable through its value."""
-        for benchmark in CBO_JCT_BENCHMARKS:
-            assert DistributionSource(benchmark.source.value) is benchmark.source
+    def test_every_table_is_run(self):
+        found = run_distributional_benchmarks(_published)
+        assert [comparison.benchmark for comparison in found] == list(DISTRIBUTIONAL_BENCHMARKS)
+        assert all(c.mean_absolute_share_error_pp == 0 for c in found)

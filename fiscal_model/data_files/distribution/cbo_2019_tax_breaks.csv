@@ -1,0 +1,10 @@
+# Who benefits from two whole tax breaks, percent of the benefit by household income group, 2019.
+# Congressional Budget Office, "The Distribution of Major Tax Expenditures in 2019" (publication 57413),
+# October 2021, Table 2, p. 14.
+# https://www.cbo.gov/system/files/2021-10/57413-TaxExpenditures.pdf
+# Households ranked by income before transfers and taxes, adjusted for household size. The last four columns are
+# inside the highest fifth.
+# Read twice, last on December 23, 2026.
+tax_break,lowest,second,middle,fourth,highest,p81_90,p91_95,p96_99,top_1
+employer_health_income_tax,1.9,9.4,16,29,44,20,11,11,2.9
+gains_at_death,1.0,7.5,16,19,56,15,9.4,13,18

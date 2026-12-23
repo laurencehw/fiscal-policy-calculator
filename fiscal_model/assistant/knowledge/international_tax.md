@@ -138,10 +138,8 @@ Two things to say alongside those numbers rather than after them:
   jurisdictions to US rate changes (Pillar Two race-to-the-top
   dynamics). For that question, PWBM and the Tax Foundation publish
   open-economy GE analyses.
-- The app does NOT distinguish the **incidence** between US workers
-  and US capital — JCT and CBO use a 25/75 split (see
-  jct_distributional_methodology.md); the app's distributional engine
-  applies the same default.
+- The app does NOT say who bears an international tax. These proposals have
+  no "Who pays" table.
 
 > Cite JCT (JCX-22-23 for Pillar Two scenarios) for revenue numbers;
 > OECD for Pillar Two structure; the Treasury FY2025 Green Book's Table

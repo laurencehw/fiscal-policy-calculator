@@ -3,6 +3,18 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-23 — Every "Who pays" split has a source
+
+Record: [`planning/lanes/REVIEW_distribution_sources.md`](../planning/lanes/REVIEW_distribution_sources.md). Erratum `ERR-2026-012`. No score, comparison or list price moved.
+
+- **The error.** The site, the README and the API said the "Who pays" method was checked against seven published CBO and JCT tables. Of the documents cited, four are about something else, one cannot be found and one has different figures. Five of the seven checks also tested shares typed into the code, and two of those read back the shares they were compared with. Those accuracy figures (0.00 to 5.65 points) are withdrawn.
+- **Seven pages** showed a split with no source. The 2017-law extension, with and without the SALT cap, now shows the Treasury's published table. The corporate rate at 28% and at 15% shows the Joint Committee on Taxation's, as does any corporate rate on Tailor. The 28% limit on charitable deductions is computed from what each IRS income class deducts. The $50,000 health insurance cap and the taxing of gains at death have no table, because no one has published one for those designs, and their pages quote CBO's split of the whole tax break.
+- **Largest moves.** Full extension, top tenth's share: 46.2% → **59.5%**. Corporate rate, returns above $1 million: 34.2% → **23.1%**. Charitable limit, the same returns: 49% → **91%**.
+- **Four real tests.** The household calculation is compared with four published tables it had never been compared with. Average gaps: 0.9 share points for the 2017 law's rates, 1.7 for its child credit, 3.3 for the 2021 payments and credits, and **6.9** for ending the SALT cap. In the last one it gives returns of $1 million and over 29% of the tax cut, where the Joint Committee gives them 52%. The Methods page shows all four, and both SALT pages carry a warning.
+- **Site:** a published table appears only in its source's own income groups, with a link to the document.
+- **API:** in `GET /benchmarks` and `GET /summary`, each benchmark gains `source_url`, `groups`, `largest_gap_group`, `largest_gap_pp` and `share_to_move_pp`, and loses `matched_rows`, `benchmark_rows`, `scored_universe` and `universe_fell_back`. In `site_data/views/`, a published table has `engine: "published"`, a `reading` note and `sources`, and `groupings` holds only the groups its source prints. Income shares and tax rates are null where the source has none.
+- **Removed:** `fiscal_model/validation/distributional_validation.py`, which held a "Tax Policy Center 2018 table" whose shares are not the center's. `scripts/distribution_tests.py` takes its place.
+
 ## 2026-12-23 — The 2017-law extension carries the amounts CBO and JCT published
 
 Record: [`planning/lanes/REVIEW_tcja_extension_scope.md`](../planning/lanes/REVIEW_tcja_extension_scope.md). Erratum `ERR-2026-011`.

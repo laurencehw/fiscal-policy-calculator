@@ -10,8 +10,8 @@ figure. A typed figure is a claim nothing checks.
 
 So the figures are generated: ``scripts/build_current_evidence.py`` runs the
 same computations the validation reports run — ``cold_holdout.build_report()``,
-the dashboard's calibrated tiers, the leave-one-out suite and the health
-snapshot — and writes ``data_files/validation/current_evidence.json``. The
+the dashboard's calibrated tiers, the leave-one-out suite, the "Who pays" tests
+and the health snapshot — and writes ``data_files/validation/current_evidence.json``. The
 surfaces read that file; ``tests/test_current_evidence.py`` recomputes it and
 fails if it has drifted, and pins the live headline sentences in the README,
 ``CLAUDE.md`` and ``docs/`` to it.
@@ -32,7 +32,7 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -131,7 +131,31 @@ def reform_design(policy_id: str) -> str:
 
 
 def _round1(value: float) -> float:
-    return round(float(value), 1)
+    return round(float(value), 1) + 0.0  # so that -0.04 is written as 0.0
+
+
+def _distribution_test(comparison: Mapping[str, Any]) -> dict[str, Any]:
+    """One published "Who pays" table beside the calculation. Shares are percentages."""
+    return {
+        "policy_id": comparison["policy_id"],
+        "policy_name": comparison["policy_name"],
+        "source": comparison["source"],
+        "source_document": comparison["source_document"],
+        "source_url": comparison["source_url"],
+        "analysis_year": comparison["analysis_year"],
+        "average_gap_pp": _round1(comparison["mean_absolute_share_error_pp"]),
+        "largest_gap_group": comparison["largest_gap_group"],
+        "largest_gap_pp": _round1(comparison["largest_gap_pp"]),
+        "in_another_group_pct": _round1(comparison["share_to_move_pp"]),
+        "groups": [
+            {
+                "group": row["group"],
+                "published_pct": _round1(row["published_share"] * 100),
+                "calculated_pct": _round1(row["model_share"] * 100),
+            }
+            for row in comparison["groups"]
+        ],
+    }
 
 
 def build_payload(
@@ -139,13 +163,15 @@ def build_payload(
     holdout_report: Mapping[str, Any],
     calibrated_tiers: Mapping[str, Any],
     loo_suite: Mapping[str, Any],
+    distribution_tests: Sequence[Mapping[str, Any]],
     health: Mapping[str, Any],
 ) -> dict[str, Any]:
     """Assemble the report from the computations the generator ran.
 
     ``holdout_report`` is ``scripts/cold_holdout.build_report()``,
     ``calibrated_tiers`` the dashboard's ``collect_calibrated_tiers()``,
-    ``loo_suite`` ``run_leave_one_out().to_dict()`` and ``health``
+    ``loo_suite`` ``run_leave_one_out().to_dict()``, ``distribution_tests`` the
+    summaries of ``run_distributional_benchmarks()`` and ``health``
     ``fiscal_model.health.check_health()``. Every figure is copied, never
     recomputed, so this file cannot disagree with the report it came from.
     """
@@ -274,6 +300,7 @@ def build_payload(
             "median_abs_error": _round1(loo_suite["median_abs_percent_error"]),
             "within_15pct": int(loo_suite["within_15pct"]),
         },
+        "distribution_tests": [_distribution_test(row) for row in distribution_tests],
         "quoted_rows": quoted_rows,
         "slices": {
             "note": (
@@ -366,6 +393,11 @@ def leave_one_out() -> dict[str, Any] | None:
     return _section("leave_one_out")
 
 
+def distribution_tests() -> list[dict[str, Any]]:
+    """The published "Who pays" tables beside the calculation; empty if unreadable."""
+    return list((load_evidence() or {}).get("distribution_tests", []))
+
+
 def quoted_row(policy_id: str) -> dict[str, Any] | None:
     """A row a surface quotes by id; see :data:`QUOTED_ROW_IDS`."""
     return _section("quoted_rows", policy_id)
@@ -383,6 +415,7 @@ __all__ = [
     "calibrated",
     "class_mean_range",
     "data_vintages",
+    "distribution_tests",
     "leave_one_out",
     "load_evidence",
     "out_of_sample",

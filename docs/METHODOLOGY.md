@@ -970,17 +970,27 @@ The `DistributionalEngine` splits a tax change across income groups. The site's
 ### How a "Who pays" Table Is Made
 
 The rules were fixed in advance in
-[`planning/lanes/REVIEW_who_pays_tables.md`](../planning/lanes/REVIEW_who_pays_tables.md).
+[`planning/lanes/REVIEW_who_pays_tables.md`](../planning/lanes/REVIEW_who_pays_tables.md)
+and [`planning/lanes/REVIEW_distribution_sources.md`](../planning/lanes/REVIEW_distribution_sources.md).
 
 1. **Two laws.** A table is the tax bill under the proposal less the bill under
    the law its score starts from. `fiscal_model/distribution_laws.py` names both.
    Repealing the SALT cap, for example, compares no cap with the cap in law that
    year ($40,400 in 2026).
-2. **One split.** Income tax rates, surtaxes, capital gains rates, the child
-   credit, the EITC and SALT run return by return on the household file (Census
-   CPS records adjusted to IRS totals for 2023). Corporate and payroll taxes, the
-   full 2017 law and most tax breaks use the bracket method, which shares a total
-   across the IRS income classes for 2022.
+2. **One split, with a source.** Every split is one of three kinds. A proposal
+   that fits none of them has no table, and its page says why.
+   - *Published.* Extending the whole 2017 law uses the Treasury's table. The
+     version without the SALT cap adds the Joint Committee on Taxation's table for
+     ending that cap. A corporate rate change uses the Joint Committee's. These
+     pages keep the source's own income groups and link to it. The figures are in
+     `fiscal_model/data_files/distribution/` and are read by
+     `fiscal_model/published_distributions.py`.
+   - *Calculated return by return* on the household file (Census CPS records
+     adjusted to IRS totals for 2023): income tax rates, surtaxes, capital gains
+     rates, the child credit, the EITC and SALT.
+   - *Shared out by IRS income class* for 2022: payroll taxes, the investment tax
+     on business income, the four temporary deductions and the 28 percent limit on
+     charitable deductions.
 3. **The score's dollars.** One factor multiplies every group so that the table
    adds up to the score's effect in one fiscal year, before any behavioral
    response. Shares do not change. No factor is applied when some groups gain
@@ -995,7 +1005,9 @@ The rules were fixed in advance in
    by one. They never appear for the SALT cap, because the household file has far
    too many itemizers.
 
-What the published tables check (see [VALIDATION.md](VALIDATION.md)) is the split.
+Four published tables test the calculated split
+([VALIDATION.md](VALIDATION.md#distributional-validation)). The dollars are the
+score's, and the revenue comparisons test those.
 
 ### Income Group Definitions
 
@@ -1022,23 +1034,21 @@ For each income group:
 | `TaxPolicy` | Household file: the added rate on ordinary income, or on all taxable income or AGI where the score uses that base |
 | `CapitalGainsPolicy` | Household file: the added rate on gains and dividends stacked above the threshold |
 | `TaxCreditPolicy` | Household file: credit phase-in and phase-out, return by return |
-| `TCJAExtensionPolicy` | Fixed shares for the two whole-law proposals, with no published source behind them; rates only runs on the household file |
-| `TaxExpenditurePolicy` | SALT on the household file; other tax breaks by who uses them |
-| `CorporateTaxPolicy` | 75/25 capital/labor incidence |
+| `TCJAExtensionPolicy` | Whole law: the Treasury's table of January 2025, plus the Joint Committee's of June 2019 where the SALT cap ends. Rates only runs on the household file |
+| `TaxExpenditurePolicy` | SALT on the household file. A limit on the rate a deduction is worth: what each IRS income class deducts, times how far its tax rate is above the limit. No table for any other tax break |
+| `CorporateTaxPolicy` | The Joint Committee's table of August 2021 for a 28 percent rate, effect in 2031 |
 | `PayrollTaxPolicy` | Wages by income class, taken as 70% of AGI |
 
 ### Corporate Tax Incidence
 
-Following CBO/TPC assumptions:
-- **75%** borne by capital owners (concentrated in top quintile)
-- **25%** borne by workers (distributed with wage income)
-
-Capital income shares by quintile (SCF data):
-- Top quintile: 80%
-- Fourth: 12%
-- Middle: 5%
-- Second: 2%
-- Bottom: 1%
+The calculator has no incidence assumption of its own. A corporate rate change is
+split with the shares the Joint Committee on Taxation published for a 28 percent
+rate ([memorandum of August 3, 2021](https://www.finance.senate.gov/imo/media/doc/jct_analysis_on_corporate_tax_increase.pdf),
+Table 4). The shares are for 2031, when part of the tax falls on workers. For 2022
+the Joint Committee puts all of it on owners of capital, because pay has not had
+time to change. Returns above $1 million bear 23.1% of the tax in 2031 and 31.6%
+in 2022. The Joint Committee has no table for a rate cut, so a cut uses the same
+shares.
 
 ---
 
@@ -2228,35 +2238,24 @@ JCT is the official congressional scorer for tax legislation, using IRS SOI micr
 
 | Feature | TPC | This Model |
 |---------|-----|------------|
-| Microsimulation | ✅ | Bracket-level + synthetic |
+| Microsimulation | ✅ | Census household file, for income tax changes |
 | Distributional tables (quintile/decile) | ✅ | ✅ |
 | Winners/losers | ✅ | ✅ |
 | TCJA component breakdown | ✅ | ✅ |
 | Public methodology | ✅ | ✅ |
 
-**Distributional validation** is benchmarked against **seven published CBO/JCT
-tables**, not against TPC alone. Mean absolute share errors span **0.00pp to
-5.65pp** (`python scripts/run_validation_dashboard.py`; full table in
-[VALIDATION.md](VALIDATION.md)). Two of the seven are **circular** and must not be
-counted as skill: `distribution_effects.calculate_tcja_effect` builds its decile
-tiers *out of* CBO 54796 and CBO 60007, so the 0.00pp against the first and the
-0.74pp against the second are bookkeeping — and since Wave 4 the suite also
-records that those two rows are scored on a population CBO does not use, because
-`TCJAExtensionPolicy` has no microsim path and falls back `household→tax_unit`.
-The five non-circular tables run 2.10pp (JCT JCX-68-17) to 5.65pp (JCT JCX-4-24,
-SALT-cap repeal). **The ARP row rose 4.76pp → 7.77pp in Wave 3 and then fell to
-3.72pp in Wave 4, and both moves are the honest number.** Wave 3 put the
-Recovery Rebate on return-level data alongside the CTC and EITC, and the old
-4.76 had been ranking one of the three components by IRS return counts and the
-other two by CPS tax units, so two universes were partly cancelling; scored
-consistently, the gap showed its real size. **Wave 4 then closed it by scoring
-the row on the universe its source ranks.** `DistributionalEngine` gained CBO's
-own household universe — size-adjusted household income before transfers and
-taxes, quintiles containing equal numbers of *people* — and each benchmark is now
-registered on the universe its source uses, with the surfaces reporting the
-universe **scored** rather than the one registered. The bottom quintile's share
-goes 53.4% → **28.6%** against CBO's 34.0%. The tax-unit-versus-household
-universe is the open item.
+**The household calculation is tested against four published tables**, three from
+the Joint Committee on Taxation and one from the Tax Policy Center. The average
+gap is 0.9 share points for the 2017 law's rates, 1.7 for its child credit, 3.3
+for the 2021 payments and credits, and **6.9 for ending the SALT cap**. In the last
+one the calculator gives returns of $1 million and over 28.8% of the tax cut, and
+the Joint Committee gives them 52.2%. The full tables are in
+[VALIDATION.md](VALIDATION.md#distributional-validation), and
+`python scripts/distribution_tests.py` prints them.
+
+Until 2026-12-23 this section reported seven tables with gaps of 0.00 to 5.65
+points. Six of the seven were not what they cited, so those figures are withdrawn
+(`ERR-2026-012`).
 
 ### vs. Penn Wharton Budget Model (PWBM)
 
@@ -2952,11 +2951,9 @@ suite exists to catch, and `not cross-validatable` is the honest outcome.
 module now has two published benchmarks and one fitted constant and still nothing
 cross-validating either — a smaller hole, honestly stated, not a closed one.
 
-Distributional accuracy is a fifth, separate number: **seven published CBO/JCT
-tables at 0.00–5.65pp** mean absolute share error, **two of which are circular**
-(see [above](#vs-tpc-tax-policy-center)) — and since Wave 4 the suite also reports
-the universe each row was **scored** on, so those two circular rows are visibly
-scored on a population CBO does not use. There is no single “validated within X%”
+Distributional accuracy is separate from all of these: **four published tables,
+with average gaps of 0.9 to 6.9 share points** (see
+[above](#vs-tpc-tax-policy-center)). There is no single “validated within X%”
 figure for this model, and any document that states one is wrong.
 
 ---
@@ -3029,8 +3026,7 @@ figure for this model, and any document that states one is wrong.
 | Labor supply elasticity | 0.15 | CBO |
 | Capital elasticity | 0.25 | Literature |
 | Marginal revenue rate | 0.25 | CBO |
-| Corporate tax incidence (capital) | 75% | CBO/TPC |
-| Corporate tax incidence (labor) | 25% | CBO/TPC |
+| Corporate tax, who bears it | Published shares by income class, 2031 | JCT memorandum, August 3, 2021, Table 4 |
 | Capital gains elasticity (short-run) | 0.8 | CBO (2012) |
 | Capital gains elasticity (long-run) | 0.4 | Dowd et al. (2015) |
 

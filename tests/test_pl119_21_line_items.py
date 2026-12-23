@@ -22,7 +22,6 @@ silently trade JCT's zero-effect 2025 column for a tenth year of effect in 2035.
 import pytest
 
 from fiscal_model.tcja import TCJAExtensionPolicy
-from fiscal_model.validation.cbo_distributions import CBO_PL119_21_2026
 from fiscal_model.validation.provenance import LINE_ITEM
 from fiscal_model.validation.specialized_pl119_21 import (
     PL119_21_LINE_ITEMS,
@@ -238,46 +237,3 @@ def test_senior_deduction_has_no_separate_jct_row():
     """Recorded so nobody goes looking for a line item JCT never printed."""
     note = _by_id()["pl119_21_personal_exemption_termination"].note
     assert "senior deduction" in note
-
-
-# ── The distributional table ───────────────────────────────────────────────
-
-
-def test_pl119_21_distributional_benchmark_is_registered():
-    from fiscal_model.validation.cbo_distributions import CBO_JCT_BENCHMARKS
-
-    assert CBO_PL119_21_2026 in CBO_JCT_BENCHMARKS
-    assert len(CBO_JCT_BENCHMARKS) == 7
-
-
-def test_pl119_21_distributional_shares_sum_to_minus_one():
-    total = sum(row.share_of_total for row in CBO_PL119_21_2026.rows)
-    assert total == pytest.approx(-1.0, abs=0.01)
-
-
-def test_pl119_21_distributional_benchmark_states_its_scope():
-    """The benchmark must say it is NOT the law's net distributional effect."""
-    notes = CBO_PL119_21_2026.notes
-    assert "in-kind" in notes
-    assert "-$1,214" in notes or "1,214" in notes
-
-
-def test_pl119_21_distributional_benchmark_is_mapped():
-    from fiscal_model.validation.benchmark_runners import default_model_runner
-
-    result = default_model_runner(CBO_PL119_21_2026)
-    assert result is not None, "benchmark is registered but produces no model output"
-
-
-def test_pl119_21_distributional_comparison_runs():
-    from fiscal_model.validation.benchmark_runners import default_model_runner
-    from fiscal_model.validation.cbo_distributions import compare_distribution
-
-    comparison = compare_distribution(
-        default_model_runner(CBO_PL119_21_2026), CBO_PL119_21_2026
-    )
-    assert len(comparison.per_group) == 10
-    assert comparison.mean_absolute_share_error_pp is not None
-    # Observed 3.96pp at the time of writing; the ceiling is deliberately loose
-    # because this is a held-out table, not one the engine's shares came from.
-    assert comparison.mean_absolute_share_error_pp < 8.0

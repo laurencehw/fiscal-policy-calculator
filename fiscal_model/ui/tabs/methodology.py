@@ -6,11 +6,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from fiscal_model.ui.helpers import TEXTBOOK_LINKS
+from fiscal_model.ui.helpers import TEXTBOOK_LINKS, escape_markdown_dollars
 from fiscal_model.validation import current_evidence
-
-#: Plain-English names for the two distributional universes.
-_UNIVERSE_LABELS = {"household": "households", "tax_unit": "tax units"}
 
 #: The validation tables' rows: (policy id, label, source). The figures in each
 #: row come from the generated evidence report, never from this file — they
@@ -109,23 +106,20 @@ def _out_of_sample_note() -> str:
     )
 
 
-def _universe_cell(registered: str, scored: str | None) -> str:
-    """Render one benchmark's universe: what was ranked, and whether it was asked for.
-
-    ``registered`` is ``CBODistributionalBenchmark.ranking_universe`` — the
-    universe the *source* ranks, and the one the runner requests. ``scored`` is
-    ``DistributionalAnalysis.unit`` — the universe actually ranked. They differ
-    whenever a household request lands on the synthetic bracket path, which has
-    no household layer, so the cell shows ``households->tax units`` rather than
-    letting the registration stand in for the run.
-    """
-    registered_label = _UNIVERSE_LABELS.get(registered, registered)
-    if scored is None:
-        return f"{registered_label} (requested; not reported)"
-    scored_label = _UNIVERSE_LABELS.get(scored, scored)
-    if scored == registered:
-        return scored_label
-    return f"{registered_label}→{scored_label}"
+def _distribution_test_table() -> str:
+    """Published "Who pays" tables beside the calculation, from the evidence report."""
+    return "\n".join(
+        [
+            "| Tax change | Published by | Average gap | Largest gap |",
+            "|---|---|---:|---|",
+            *(
+                f"| {test['policy_name']} | [{test['source']}]({test['source_url']}) | "
+                f"{test['average_gap_pp']:.1f} | "
+                f"{test['largest_gap_pp']:+.1f}, {test['largest_gap_group']} |"
+                for test in current_evidence.distribution_tests()
+            ),
+        ]
+    )
 
 
 def render_methodology_tab(st_module: Any) -> None:
@@ -247,7 +241,7 @@ def render_methodology_tab(st_module: Any) -> None:
 | Marginal revenue rate | 0.25 | CBO | Revenue feedback from GDP growth |
 | Crowding out rate | 15% | Estimated from literature | Interest rate offset of deficits |
 | Labor share of output | 0.65 | BLS | Long-run production function |
-| Corporate tax incidence | 75/25 capital/labor | CBO/TPC | Distributional analysis |
+| Corporate tax, who bears it | Published shares for 2031 | JCT, August 3, 2021 | Distributional analysis |
 | Step-up lock-in multiplier | 2.0 | Calibrated to PWBM | Capital gains deferral incentive |
 """)
 
@@ -662,10 +656,11 @@ def render_methodology_tab(st_module: Any) -> None:
             "- Share of total revenue change\n"
             "- Winners/losers (%)\n"
             "- Effective tax rate change (ppts)\n\n"
-            "**Corporate tax incidence** follows CBO/TPC: 75% borne by capital "
-            "owners, 25% by workers.\n\n"
-            "**Validation:** Distributional shares match TPC TCJA analysis "
-            "within 5 percentage points for all quintiles."
+            "**Published tables:** extending the 2017 tax law uses the "
+            "Treasury's table, and a corporate rate change uses the Joint "
+            "Committee on Taxation's.\n\n"
+            "**Validation:** the household calculation is compared with four "
+            "published tables further down this page."
         )
 
     # ── Uncertainty ──────────────────────────────────────────────────────
@@ -716,19 +711,12 @@ def render_methodology_tab(st_module: Any) -> None:
         _evidence_table("Policy (calibrated)", _CALIBRATED_SAMPLE_ROWS)
     )
     st_module.markdown(r"""
-*The SS donut row left this table on 2026-09-11, and where it went is the
-point.* It used to read `-\$2,700B | -\$2,700B | 0.0% | Trustees`, and every
-cell of that was wrong. SSA's Office of the Chief Actuary does score the design
-— option **E2.5**, 12.4% above \$250,000 with no benefit credit — but publishes
-it **only** as a change in the long-range actuarial balance in percent of
-taxable payroll (+2.50%), with no dollar column at any horizon; the \$2,700B
-traces to a Peter G. Peterson Foundation explainer, and the conversion to
-dollars is one no cited source performed. The target is now CBO's own
-— *Options for Reducing the Deficit: 2025 to 2034*, Option 62 alternative 2,
-report p. 73: **-\$1,426.8B** over FY2025-2034 — the model still returns
-**-\$2,700B**, and the row therefore reports **89.2%**. That is not a
-calibrated reference model any more, which is why it is listed below rather
-than above.
+*The SS donut row left this table on 2026-09-11.* Its target, -\$2,700B, came
+from a Peter G. Peterson Foundation explainer and not from the Trustees. The
+target is now CBO's own, **-\$1,426.8B** over FY2025-2034 (*Options for Reducing
+the Deficit: 2025 to 2034*, Option 62 alternative 2, report p. 73), and the
+model works the figure out from Social Security's wage statistics, so the row is
+listed below as a reconstruction.
 """)
 
     st_module.markdown(
@@ -743,88 +731,26 @@ than above.
         )
     )
 
-    # ── Live distributional benchmark accuracy ────────────────────────────
-    st_module.markdown("#### Live distributional accuracy (CBO/JCT)")
+    # ── The "Who pays" calculation ────────────────────────────────────────
+    st_module.markdown('#### The "Who pays" calculation against published tables')
     st_module.caption(
-        "Computed at render time against the current distributional engine. "
-        "Each row is *requested* on the universe its own source ranks: CBO's "
-        "tables on **households**, ranked by income before transfers and taxes "
-        "divided by the square root of household size into groups holding equal "
-        "numbers of people; JCT's on **tax filing units**, by income class. "
-        "The **Universe** column reports what was actually ranked, and marks "
-        "`registered→scored` where the two differ. Three rows do differ "
-        "today — the 2018 TCJA, the 2026 TCJA extension and P.L. 119-21 "
-        "are registered on households but scored on tax units, because a "
-        "TCJA-extension policy takes the synthetic bracket path, which "
-        "aggregates IRS return counts and has no household layer to rank. "
-        "Their errors are a comparison against a population CBO does not use. "
-        "Also exposed via the `GET /benchmarks` API endpoint and "
-        "`scripts/run_validation_dashboard.py`."
+        "Each row runs the two laws a published table compares over the household "
+        "file, and compares the shares of the change group by group. Gaps are in "
+        "points of the whole change, and a plus gives the group too much. Groups "
+        "are matched by counting down from the highest incomes. Extending the "
+        "2017 tax law and changing the corporate rate show a published table as "
+        "it stands, so there is nothing of the calculator's in them to test."
     )
-    try:
-        from fiscal_model.validation.benchmark_runners import default_model_runner
-        from fiscal_model.validation.cbo_distributions import (
-            CBO_JCT_BENCHMARKS,
-            compare_distribution,
-        )
-
-        rows = []
-        fell_back = []
-        for benchmark in CBO_JCT_BENCHMARKS:
-            model_result = default_model_runner(benchmark)
-            if model_result is None:
-                continue
-            comparison = compare_distribution(model_result, benchmark)
-            if comparison.universe_fell_back:
-                fell_back.append(benchmark.policy_name)
-            err = comparison.mean_absolute_share_error_pp
-            # Report the universe actually ranked, not the one registered:
-            # a household request that cannot reach the return-level microsim
-            # is scored on tax units, and the row says so.
-            universe = _universe_cell(
-                benchmark.ranking_universe, comparison.scored_universe
-            )
-            err_cell = f"{err:.2f}" if err is not None else "—"
-            rows.append(
-                f"| {benchmark.source.value.split()[0]} | "
-                f"{benchmark.source_document} | "
-                f"{universe} | "
-                f"{comparison.overall_rating} | "
-                f"{err_cell} |"
-            )
-        if rows:
-            st_module.markdown(
-                "| Source | Document | Universe | Rating "
-                "| Mean abs. share error (pp) |\n"
-                "|--------|----------|----------|--------"
-                "|---------------------------:|\n" + "\n".join(rows)
-            )
-            if fell_back:
-                st_module.caption(
-                    f"→ marks a fallback: {len(fell_back)} of {len(rows)} "
-                    "rows were scored on a universe their source does not "
-                    "rank, because the policy has no return-level microsim "
-                    "path and the synthetic bracket path has no household "
-                    "layer — " + "; ".join(fell_back) + "."
-                )
-        else:
-            st_module.info(
-                "Benchmark runner produced no results — check "
-                "fiscal_model/validation/benchmark_runners.py mappings."
-            )
-    except Exception as exc:
-        st_module.caption(
-            f"Live accuracy table unavailable in this environment: {exc}"
-        )
+    st_module.markdown(escape_markdown_dollars(_distribution_test_table()))
 
     # ── Limitations ──────────────────────────────────────────────────────
     st_module.markdown("---")
     st_module.subheader("Known limitations")
 
     st_module.markdown(
-        "1. **No microsimulation** — Uses bracket-level IRS data, not "
-        "individual tax returns. This means complex interactions between "
-        "provisions (e.g., AMT + SALT + CTC phase-outs) are approximated.\n"
+        "1. **Scores use grouped IRS data**, not individual tax returns, so "
+        "interactions between provisions (e.g., AMT + SALT + CTC phase-outs) "
+        "are approximated. The \"Who pays\" tables do use a household file.\n"
         "2. **Simplified corporate model** — Pass-through income (S-corps, "
         "partnerships) not fully modeled.\n"
         "3. **State interactions are partial** — state modeling currently "

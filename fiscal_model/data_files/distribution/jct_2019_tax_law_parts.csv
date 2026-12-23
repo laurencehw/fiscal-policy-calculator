@@ -1,0 +1,22 @@
+# Two parts of the 2017 tax law by income class, calendar 2019, and the number of all tax returns in each class.
+# Staff of the Joint Committee on Taxation, "Distributional Effects of Public Law 115-97" (JCX-10-19), March 25, 2019.
+# https://www.jct.gov/CMSPages/GetFile.aspx?guid=b7441bb5-d3b6-40bb-be8e-46992abedfa8
+# units_thousands: Table 3. Includes people who do not file; leaves out dependents' returns and negative incomes.
+# rates_* and child_credit_*: Table 4, the tax increase from putting that one part of the law back to its
+# pre-2018 form and leaving the rest of the law in place.
+# Income is adjusted gross income plus items such as tax-exempt interest, employer-paid health insurance and
+# untaxed Social Security, at 2017 income levels. Blank where JCT prints "less than" a small amount.
+# Read twice on December 23, 2026.
+income_floor,income_ceiling,units_thousands,rates_returns_thousands,rates_change_millions,child_credit_returns_thousands,child_credit_change_millions
+0,10000,19260,,,1162,82
+10000,20000,20566,,,5024,1005
+20000,30000,21510,3122,250,5095,2435
+30000,40000,16011,6296,1327,4209,3521
+40000,50000,12841,7030,2706,3736,4285
+50000,75000,27393,19382,12325,7353,9796
+75000,100000,17835,14516,14748,5226,7703
+100000,200000,30667,30433,61148,12331,23943
+200000,500000,9152,10140,57803,4784,13543
+500000,1000000,1147,1293,18571,60,93
+1000000,,572,610,29540,,
+total,,176955,92824,198417,48981,66404

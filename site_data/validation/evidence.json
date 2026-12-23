@@ -67,6 +67,234 @@
     "microdata_calibration_year": 2023,
     "microdata_returns_coverage_pct": 100.0
   },
+  "distribution_tests": [
+    {
+      "analysis_year": 2019,
+      "average_gap_pp": 6.9,
+      "groups": [
+        {
+          "calculated_pct": 0.2,
+          "group": "Under $50,000",
+          "published_pct": 0.0
+        },
+        {
+          "calculated_pct": 0.4,
+          "group": "$50,000 to $75,000",
+          "published_pct": 0.1
+        },
+        {
+          "calculated_pct": 1.0,
+          "group": "$75,000 to $100,000",
+          "published_pct": 0.4
+        },
+        {
+          "calculated_pct": 16.6,
+          "group": "$100,000 to $200,000",
+          "published_pct": 5.2
+        },
+        {
+          "calculated_pct": 35.1,
+          "group": "$200,000 to $500,000",
+          "published_pct": 23.5
+        },
+        {
+          "calculated_pct": 17.9,
+          "group": "$500,000 to $1,000,000",
+          "published_pct": 18.6
+        },
+        {
+          "calculated_pct": 28.8,
+          "group": "$1,000,000 and over",
+          "published_pct": 52.2
+        }
+      ],
+      "in_another_group_pct": 24.1,
+      "largest_gap_group": "$1,000,000 and over",
+      "largest_gap_pp": -23.4,
+      "policy_id": "jct_salt_cap_2019",
+      "policy_name": "End the $10,000 SALT cap",
+      "source": "Joint Committee on Taxation",
+      "source_document": "Background on the Itemized Deduction for State and Local Taxes (JCX-35-19), Table 4",
+      "source_url": "https://www.jct.gov/getattachment/e1a1f68c-f946-4d17-bf02-156690094d9f/x-35-19-5206.pdf"
+    },
+    {
+      "analysis_year": 2019,
+      "average_gap_pp": 0.9,
+      "groups": [
+        {
+          "calculated_pct": 0.0,
+          "group": "Under $10,000",
+          "published_pct": 0.0
+        },
+        {
+          "calculated_pct": 0.0,
+          "group": "$10,000 to $20,000",
+          "published_pct": 0.0
+        },
+        {
+          "calculated_pct": 0.0,
+          "group": "$20,000 to $30,000",
+          "published_pct": 0.1
+        },
+        {
+          "calculated_pct": 0.6,
+          "group": "$30,000 to $40,000",
+          "published_pct": 0.7
+        },
+        {
+          "calculated_pct": 1.3,
+          "group": "$40,000 to $50,000",
+          "published_pct": 1.4
+        },
+        {
+          "calculated_pct": 6.6,
+          "group": "$50,000 to $75,000",
+          "published_pct": 6.2
+        },
+        {
+          "calculated_pct": 8.5,
+          "group": "$75,000 to $100,000",
+          "published_pct": 7.4
+        },
+        {
+          "calculated_pct": 32.7,
+          "group": "$100,000 to $200,000",
+          "published_pct": 30.8
+        },
+        {
+          "calculated_pct": 30.8,
+          "group": "$200,000 to $500,000",
+          "published_pct": 29.1
+        },
+        {
+          "calculated_pct": 9.3,
+          "group": "$500,000 to $1,000,000",
+          "published_pct": 9.4
+        },
+        {
+          "calculated_pct": 10.3,
+          "group": "$1,000,000 and over",
+          "published_pct": 14.9
+        }
+      ],
+      "in_another_group_pct": 5.0,
+      "largest_gap_group": "$1,000,000 and over",
+      "largest_gap_pp": -4.6,
+      "policy_id": "jct_2017_rates_2019",
+      "policy_name": "The 2017 law's tax rates",
+      "source": "Joint Committee on Taxation",
+      "source_document": "Distributional Effects of Public Law 115-97 (JCX-10-19), Tables 3 and 4",
+      "source_url": "https://www.jct.gov/CMSPages/GetFile.aspx?guid=b7441bb5-d3b6-40bb-be8e-46992abedfa8"
+    },
+    {
+      "analysis_year": 2019,
+      "average_gap_pp": 1.7,
+      "groups": [
+        {
+          "calculated_pct": 0.0,
+          "group": "Under $10,000",
+          "published_pct": 0.1
+        },
+        {
+          "calculated_pct": 0.1,
+          "group": "$10,000 to $20,000",
+          "published_pct": 1.5
+        },
+        {
+          "calculated_pct": 2.7,
+          "group": "$20,000 to $30,000",
+          "published_pct": 3.7
+        },
+        {
+          "calculated_pct": 5.3,
+          "group": "$30,000 to $40,000",
+          "published_pct": 5.3
+        },
+        {
+          "calculated_pct": 6.1,
+          "group": "$40,000 to $50,000",
+          "published_pct": 6.5
+        },
+        {
+          "calculated_pct": 14.7,
+          "group": "$50,000 to $75,000",
+          "published_pct": 14.8
+        },
+        {
+          "calculated_pct": 12.9,
+          "group": "$75,000 to $100,000",
+          "published_pct": 11.6
+        },
+        {
+          "calculated_pct": 43.9,
+          "group": "$100,000 to $200,000",
+          "published_pct": 36.1
+        },
+        {
+          "calculated_pct": 14.3,
+          "group": "$200,000 to $500,000",
+          "published_pct": 20.4
+        },
+        {
+          "calculated_pct": 0.0,
+          "group": "$500,000 to $1,000,000",
+          "published_pct": 0.1
+        },
+        {
+          "calculated_pct": 0.0,
+          "group": "$1,000,000 and over",
+          "published_pct": 0.0
+        }
+      ],
+      "in_another_group_pct": 9.2,
+      "largest_gap_group": "$100,000 to $200,000",
+      "largest_gap_pp": 7.8,
+      "policy_id": "jct_2017_child_credit_2019",
+      "policy_name": "The 2017 law's child tax credit",
+      "source": "Joint Committee on Taxation",
+      "source_document": "Distributional Effects of Public Law 115-97 (JCX-10-19), Tables 3 and 4",
+      "source_url": "https://www.jct.gov/CMSPages/GetFile.aspx?guid=b7441bb5-d3b6-40bb-be8e-46992abedfa8"
+    },
+    {
+      "analysis_year": 2021,
+      "average_gap_pp": 3.3,
+      "groups": [
+        {
+          "calculated_pct": 20.2,
+          "group": "Lowest fifth",
+          "published_pct": 23.6
+        },
+        {
+          "calculated_pct": 26.6,
+          "group": "Second fifth",
+          "published_pct": 23.7
+        },
+        {
+          "calculated_pct": 26.6,
+          "group": "Middle fifth",
+          "published_pct": 22.6
+        },
+        {
+          "calculated_pct": 22.5,
+          "group": "Fourth fifth",
+          "published_pct": 21.1
+        },
+        {
+          "calculated_pct": 4.1,
+          "group": "Highest fifth",
+          "published_pct": 8.9
+        }
+      ],
+      "in_another_group_pct": 8.2,
+      "largest_gap_group": "Highest fifth",
+      "largest_gap_pp": -4.8,
+      "policy_id": "tpc_rescue_plan_2021",
+      "policy_name": "The American Rescue Plan's payments and credits",
+      "source": "Urban-Brookings Tax Policy Center",
+      "source_document": "Major Individual Income Tax Provisions in H.R. 1319, The American Rescue Plan Act of 2021, As Passed by the Senate, Table T21-0039",
+      "source_url": "https://taxpolicycenter.org/model-estimates/american-rescue-plan-act-2021-senate-version-february-2021/t21-0039-major-individual"
+    }
+  ],
   "generated_by": "scripts/build_current_evidence.py",
   "leave_one_out": {
     "mean_abs_error": 32.2,

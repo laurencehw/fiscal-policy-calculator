@@ -8,36 +8,6 @@ from .distribution_core import DistributionalResult, IncomeGroup
 from .policies import Policy, TaxPolicy
 
 
-def _get_credit_policy():
-    from .credits import CreditType, TaxCreditPolicy
-
-    return TaxCreditPolicy, CreditType
-
-
-def _get_tcja_policy():
-    from .tcja import TCJAExtensionPolicy
-
-    return TCJAExtensionPolicy
-
-
-def _get_corporate_policy():
-    from .corporate import CorporateTaxPolicy
-
-    return CorporateTaxPolicy
-
-
-def _get_payroll_policy():
-    from .payroll import PayrollTaxPolicy
-
-    return PayrollTaxPolicy
-
-
-def _get_tax_expenditure_policy():
-    from .tax_expenditures import TaxExpenditurePolicy
-
-    return TaxExpenditurePolicy
-
-
 def build_distribution_result(
     *,
     group: IncomeGroup,
@@ -212,408 +182,44 @@ def calculate_group_effect(
     )
 
 
-def calculate_credit_effect(policy: Policy, group: IncomeGroup, total_returns: int) -> DistributionalResult:
-    """Calculate distributional effect for tax credit policies."""
-    credit_change = getattr(policy, "credit_change_per_unit", 0) or getattr(policy, "max_credit_change", 0)
-    units_millions = getattr(policy, "units_affected_millions", 0)
-    is_refundable = getattr(policy, "is_refundable", True)
-    phase_out_start_single = getattr(
-        policy,
-        "phase_out_threshold_single",
-        getattr(policy, "phase_out_threshold", 200_000),
-    )
-    phase_out_start_married = getattr(
-        policy,
-        "phase_out_threshold_married",
-        # Default: assume the married threshold is 2x the single threshold,
-        # which matches most modern credits (CTC, EITC, Recovery Rebate).
-        phase_out_start_single * 2,
-    )
-    phase_out_rate = getattr(policy, "phase_out_rate", 0.05)
-    phase_in_end = getattr(policy, "phase_in_end", 0)
+def calculate_deduction_limit_effect(policy: Any, group: IncomeGroup) -> DistributionalResult:
+    """Who pays for a ceiling on the tax rate a deduction is worth.
+
+    Each IRS income class loses what it deducted times how far its tax rate is
+    above the ceiling, the sum the score itself takes
+    (``DeductionDistribution.benefit_share_above_rate``). A class's rate is read
+    at the bottom of its range, so people nearer the top of a class can face a
+    higher rate than this shows. Inside a class the loss is spread evenly over
+    the income range, and the open top class belongs to the group its floor is in.
+    """
+    deduction = policy.rate_limited_deduction()
     group_ceiling = group.ceiling if group.ceiling else float("inf")
-
-    # Compute affected_fraction for single and married sub-populations
-    # separately, then blend by filing-status mix. This matters when the
-    # group's AGI straddles the single threshold but is below the married
-    # threshold — e.g. the 4th quintile under an ARP-style phaseout,
-    # where single filers are fully phased out but joint filers still
-    # receive the full credit.
-    def _fraction(start: float) -> float:
-        if group.floor >= start:
-            if phase_out_rate <= 0:
-                return 0.0
-            excess_income = group.avg_agi - start
-            credit_reduction = min(1.0, excess_income * phase_out_rate / max(credit_change, 1))
-            return max(0.0, 1.0 - credit_reduction)
-        if phase_in_end > 0 and group_ceiling <= phase_in_end:
-            return group.avg_agi / phase_in_end if phase_in_end > 0 else 1.0
-        return 1.0
-
-    # Filing-status mix from IRS SOI: ~55% single/HoH, ~45% married joint
-    # on a returns-count basis, slightly more skewed toward joint for
-    # higher-income brackets.
-    if group.floor >= 200_000:
-        joint_share = 0.60
-    elif group.floor >= 100_000:
-        joint_share = 0.50
-    else:
-        joint_share = 0.40
-
-    affected_fraction = (
-        (1 - joint_share) * _fraction(phase_out_start_single)
-        + joint_share * _fraction(phase_out_start_married)
-    )
-
-    if not is_refundable and group.avg_tax < abs(credit_change):
-        effective_credit = min(abs(credit_change), group.avg_tax)
-        credit_fraction = effective_credit / abs(credit_change) if credit_change != 0 else 0
-        affected_fraction *= credit_fraction
-
-    if group.floor < 50_000:
-        recipient_share = 0.3
-    elif group.floor < 100_000:
-        recipient_share = 0.35
-    elif group.floor < 200_000:
-        recipient_share = 0.25
-    else:
-        recipient_share = 0.10
-
-    recipient_share *= (group.num_returns / total_returns) * 5
-    units_in_group = units_millions * 1e6 * recipient_share
-    tax_change_total = -credit_change * units_in_group * affected_fraction / 1e9
-    tax_change_avg = (tax_change_total * 1e9) / group.num_returns if group.num_returns > 0 else 0.0
-    after_tax_income = group.total_agi - group.baseline_tax
-    tax_change_pct_income = (tax_change_total / after_tax_income) * 100 if after_tax_income > 0 else 0.0
-
-    if credit_change > 0:
-        pct_with_increase = 0.0
-        pct_with_decrease = recipient_share * affected_fraction * 100
-    elif credit_change < 0:
-        pct_with_increase = recipient_share * affected_fraction * 100
-        pct_with_decrease = 0.0
-    else:
-        pct_with_increase = 0.0
-        pct_with_decrease = 0.0
-
-    return build_distribution_result(
-        group=group,
-        tax_change_total=tax_change_total,
-        tax_change_avg=tax_change_avg,
-        tax_change_pct_income=tax_change_pct_income,
-        pct_with_increase=pct_with_increase,
-        pct_with_decrease=pct_with_decrease,
-    )
-
-
-#: Who gets the cut from extending the whole 2017 law with its SALT cap, by AGI.
-#: Tier boundaries align with the IRS SOI 2022 decile floors so CBO's decile
-#: tables can match exactly; shares sum to 1.0 and are calibrated against CBO
-#: 54796 and CBO 60007. See docs/VALIDATION_NOTES.md section 3b.
-_TCJA_FULL_EXTENSION_TIERS: tuple[tuple[float, float, float], ...] = (
-    (0, 15_000, 0.005),
-    (15_000, 28_000, 0.018),
-    (28_000, 42_000, 0.032),
-    (42_000, 55_000, 0.048),
-    (55_000, 72_000, 0.058),
-    (72_000, 92_000, 0.073),
-    (92_000, 118_000, 0.092),
-    (118_000, 155_000, 0.126),
-    (155_000, 220_000, 0.180),
-    (220_000, 500_000, 0.135),
-    (500_000, 1_000_000, 0.070),
-    (1_000_000, float("inf"), 0.163),
-)
-
-
-def calculate_tcja_effect(policy: Any, group: IncomeGroup, total_returns: int) -> DistributionalResult:
-    """Distribution of a 2017-law extension, from published splits.
-
-    The package is shared out as CBO shares it (CBO 54796, CBO 60007; validated
-    against both decile tables). Extending everything except the SALT cap adds
-    the cost of dropping the cap, shared out as JCT shares a repeal of the cap
-    (JCX-4-24). The rates-only extension does not come here: the household
-    calculator can run it (``distribution_laws``).
-    """
-    del total_returns
-    from .tcja import SALT_CAP_LIFTED
-
-    annual_cost = -policy.estimate_static_revenue_effect(0.0)
-    cap_cost = 0.0
-    if policy.lifts_salt_cap:
-        cap_cost = policy.get_component_breakdown()[SALT_CAP_LIFTED]["annual_cost"]
-
-    tax_change_total = -(
-        (annual_cost - cap_cost) * _sum_tier_overlap(_TCJA_FULL_EXTENSION_TIERS, group)
-        + cap_cost * _sum_tier_overlap(_TAX_EXPENDITURE_TIER_TABLES["SALT"], group)
-    )
-    group_share = -tax_change_total / annual_cost if annual_cost else 0.0
-    tax_change_avg = (tax_change_total * 1e9) / group.num_returns if group.num_returns > 0 else 0.0
-    after_tax_income = group.total_agi - group.baseline_tax
-    tax_change_pct_income = (tax_change_total / after_tax_income) * 100 if after_tax_income > 0 else 0.0
-    pct_with_increase = 0.0
-    pct_with_decrease = min(95.0, group_share * 500)
-
-    return build_distribution_result(
-        group=group,
-        tax_change_total=tax_change_total,
-        tax_change_avg=tax_change_avg,
-        tax_change_pct_income=tax_change_pct_income,
-        pct_with_increase=pct_with_increase,
-        pct_with_decrease=pct_with_decrease,
-    )
-
-
-def _sum_tier_overlap(
-    tiers: tuple[tuple[float, float, float], ...],
-    group: IncomeGroup,
-) -> float:
-    """
-    Sum the distribution-share contributions from every tier the group
-    overlaps. Shared helper for the tier-table calculators (TCJA,
-    corporate, tax expenditures); factored out here so a bracket that
-    spans multiple tiers always captures all of them and a bracket that
-    sub-divides a tier takes only its proper width.
-    """
-    group_floor = float(group.floor)
-    group_ceiling = float(
-        group.ceiling if group.ceiling is not None else float("inf")
-    )
-    total = 0.0
-    for lo, hi, share in tiers:
-        overlap_lo = max(group_floor, lo)
-        overlap_hi = min(group_ceiling, hi)
-        if overlap_hi <= overlap_lo:
+    whole = lost = claimants = 0.0
+    ceilings = [*(b.agi_lower for b in deduction.brackets[1:]), None]
+    for bracket, ceiling in zip(deduction.brackets, ceilings, strict=True):
+        denied = bracket.amount_billions * max(0.0, bracket.marginal_rate - policy.cap_rate)
+        if denied <= 0:
             continue
-        if hi == float("inf"):
-            total += share
+        whole += denied
+        if ceiling is None:
+            part = 1.0 if group.floor <= bracket.agi_lower < group_ceiling else 0.0
         else:
-            total += share * (overlap_hi - overlap_lo) / (hi - lo)
-    return total
+            low, high = max(bracket.agi_lower, group.floor), min(ceiling, group_ceiling)
+            part = max(0.0, high - low) / (ceiling - bracket.agi_lower)
+        lost += denied * part
+        claimants += bracket.claimants * part
 
-
-# ---------------------------------------------------------------------------
-# Tax-expenditure distribution tables
-# ---------------------------------------------------------------------------
-#
-# Published benchmarks that these were calibrated against:
-# - SALT cap repeal: JCT JCX-4-24 (2024) — 94% of the cut goes to filers
-#   above \$200K, 66% above \$500K, 38% above \$1M.
-# - Mortgage interest: TPC methodology note (heavily skewed to top 40%
-#   of filers, 60%+ to top decile).
-# - Charitable deduction: TPC — 80%+ to top decile.
-# - Employer health exclusion: CBO — roughly evenly distributed because
-#   employer-provided insurance is broadly held.
-# - Step-up basis / like-kind / capital-gains treatment: concentrated at
-#   the top; ~90% of the benefit goes to the top decile per JCT.
-#
-# Shape of each tier table: [(lower, upper, share)] where shares sum to
-# 1.0 across the table and upper=float("inf") for the open-ended top.
-_TAX_EXPENDITURE_TIER_TABLES: dict[str, tuple[tuple[float, float, float], ...]] = {
-    "SALT": (
-        (0, 50_000, 0.00),
-        (50_000, 100_000, 0.003),
-        (100_000, 200_000, 0.055),
-        (200_000, 500_000, 0.281),
-        (500_000, 1_000_000, 0.279),
-        (1_000_000, float("inf"), 0.382),
-    ),
-    "MORTGAGE_INTEREST": (
-        (0, 50_000, 0.01),
-        (50_000, 100_000, 0.06),
-        (100_000, 200_000, 0.23),
-        (200_000, 500_000, 0.35),
-        (500_000, 1_000_000, 0.15),
-        (1_000_000, float("inf"), 0.20),
-    ),
-    "CHARITABLE": (
-        (0, 50_000, 0.01),
-        (50_000, 100_000, 0.03),
-        (100_000, 200_000, 0.09),
-        (200_000, 500_000, 0.22),
-        (500_000, 1_000_000, 0.16),
-        (1_000_000, float("inf"), 0.49),
-    ),
-    "EMPLOYER_HEALTH": (
-        (0, 50_000, 0.10),
-        (50_000, 100_000, 0.22),
-        (100_000, 200_000, 0.32),
-        (200_000, 500_000, 0.24),
-        (500_000, 1_000_000, 0.07),
-        (1_000_000, float("inf"), 0.05),
-    ),
-    "STEP_UP_BASIS": (
-        (0, 100_000, 0.01),
-        (100_000, 200_000, 0.03),
-        (200_000, 500_000, 0.08),
-        (500_000, 1_000_000, 0.12),
-        (1_000_000, float("inf"), 0.76),
-    ),
-}
-# Default (reasonably top-heavy) for expenditure types without an explicit
-# benchmark — prevents a silent fall-through to even distribution.
-_TAX_EXPENDITURE_DEFAULT_TIERS = (
-    (0, 50_000, 0.02),
-    (50_000, 100_000, 0.08),
-    (100_000, 200_000, 0.20),
-    (200_000, 500_000, 0.30),
-    (500_000, 1_000_000, 0.15),
-    (1_000_000, float("inf"), 0.25),
-)
-
-
-def calculate_tax_expenditure_effect(
-    policy: Policy,
-    group: IncomeGroup,
-    total_returns: int,
-) -> DistributionalResult:
-    """
-    Calculate distributional effect for a tax-expenditure policy.
-
-    Uses a per-expenditure-type tier table calibrated against published
-    JCT / TPC distributional analyses of the underlying expenditure
-    (see ``_TAX_EXPENDITURE_TIER_TABLES`` for sources). Tier shares
-    are summed over every tier the income group overlaps, so quintiles,
-    deciles, and JCT dollar brackets all resolve cleanly.
-
-    Validated against JCT JCX-4-24 (SALT cap repeal): the engine's
-    \\$1M+ share (38.2%) matches JCT's 38.2% exactly because the tier
-    table was calibrated against this benchmark.
-    """
-    del total_returns  # tier fractions already normalise by group width
-
-    annual_revenue_change = getattr(policy, "annual_revenue_change_billions", 0) or 0
-    # Positive annual_revenue_change = policy raises revenue (cuts deductions);
-    # treat that as a tax *increase* on filers. Negative = policy expands
-    # the deduction (SALT cap repeal), which is a tax *cut*.
-    expenditure_type = getattr(policy, "expenditure_type", None)
-    type_key = expenditure_type.name if expenditure_type is not None else ""
-    tiers = _TAX_EXPENDITURE_TIER_TABLES.get(type_key, _TAX_EXPENDITURE_DEFAULT_TIERS)
-
-    group_share = _sum_tier_overlap(tiers, group)
-    # Flip sign so positive annual_revenue_change → positive
-    # tax_change_total (burden increase on filers).
-    tax_change_total = annual_revenue_change * group_share
-
-    tax_change_avg = (
-        (tax_change_total * 1e9) / group.num_returns if group.num_returns > 0 else 0.0
-    )
+    change = policy.estimate_static_revenue_effect(0.0) * lost / whole if whole else 0.0
     after_tax_income = group.total_agi - group.baseline_tax
-    tax_change_pct_income = (
-        (tax_change_total / after_tax_income) * 100 if after_tax_income > 0 else 0.0
-    )
-
-    if tax_change_total > 0:
-        pct_with_increase = min(95.0, group_share * 500)
-        pct_with_decrease = 0.0
-    elif tax_change_total < 0:
-        pct_with_increase = 0.0
-        pct_with_decrease = min(95.0, group_share * 500)
-    else:
-        pct_with_increase = 0.0
-        pct_with_decrease = 0.0
-
     return build_distribution_result(
         group=group,
-        tax_change_total=tax_change_total,
-        tax_change_avg=tax_change_avg,
-        tax_change_pct_income=tax_change_pct_income,
-        pct_with_increase=pct_with_increase,
-        pct_with_decrease=pct_with_decrease,
-    )
-
-
-def calculate_corporate_effect(policy: Policy, group: IncomeGroup, total_returns: int) -> DistributionalResult:
-    """
-    Calculate distributional effect for corporate tax changes.
-
-    Uses the CBO/JCT 75/25 capital/labor split. Capital-income shares by
-    AGI tier are drawn from IRS SOI Table 1.4 (dividends + net capital
-    gains + S-corp/partnership distributions); labor-income shares are
-    drawn from Table 1.1 wage columns. Values are smoothed across the
-    published tiers so the function returns a coherent allocation for
-    any bracket boundary the engine passes in (quintiles, deciles,
-    JCT dollar brackets all work).
-
-    Validated against JCT JCX-32-21 (Biden 21% → 28%): with these
-    tables the engine assigns ~34% of corporate burden to filers above
-    \\$1M, matching JCT's 35.9% within 2pp.
-    """
-    rate_change = getattr(policy, "rate_change", 0)
-    baseline_revenue = getattr(policy, "baseline_revenue_billions", 475)
-    static_revenue_change = baseline_revenue * (rate_change / 0.21)
-    elasticity = getattr(policy, "corporate_elasticity", 0.25)
-    behavioral_offset = static_revenue_change * elasticity * 0.5
-    revenue_change = static_revenue_change - behavioral_offset
-    capital_share = 0.75
-    labor_share = 0.25
-
-    # Share of *national* capital income flowing to each AGI tier, and
-    # share of national labor income. Tiers are [floor, ceiling) and
-    # cover the full AGI range; a group is assigned to a tier by its
-    # midpoint so finer-grained groupings (deciles, JCT dollar brackets)
-    # match without exact-floor equality checks.
-    capital_tiers = (
-        (0, 100_000, 0.10),
-        (100_000, 200_000, 0.12),
-        (200_000, 500_000, 0.18),
-        (500_000, 1_000_000, 0.15),
-        (1_000_000, float("inf"), 0.45),
-    )
-    labor_tiers = (
-        (0, 100_000, 0.65),
-        (100_000, 200_000, 0.20),
-        (200_000, 500_000, 0.10),
-        (500_000, 1_000_000, 0.03),
-        (1_000_000, float("inf"), 0.02),
-    )
-
-    group_floor = float(group.floor)
-    group_ceiling = float(
-        group.ceiling if group.ceiling is not None else float("inf")
-    )
-
-    def _tier_share(tiers):
-        # Sum contributions from every tier the group overlaps. See
-        # calculate_tcja_effect for the derivation — same pattern.
-        total = 0.0
-        for lo, hi, share in tiers:
-            overlap_lo = max(group_floor, lo)
-            overlap_hi = min(group_ceiling, hi)
-            if overlap_hi <= overlap_lo:
-                continue
-            if hi == float("inf"):
-                total += share
-            else:
-                total += share * (overlap_hi - overlap_lo) / (hi - lo)
-        return total
-
-    capital_share_group = _tier_share(capital_tiers)
-    labor_share_group = _tier_share(labor_tiers)
-
-    group_burden_share = capital_share * capital_share_group + labor_share * labor_share_group
-    tax_change_total = revenue_change * group_burden_share
-    tax_change_avg = (tax_change_total * 1e9) / group.num_returns if group.num_returns > 0 else 0.0
-    after_tax_income = group.total_agi - group.baseline_tax
-    tax_change_pct_income = (tax_change_total / after_tax_income) * 100 if after_tax_income > 0 else 0.0
-
-    if rate_change > 0:
-        pct_with_increase = group_burden_share * 100
-        pct_with_decrease = 0.0
-    elif rate_change < 0:
-        pct_with_increase = 0.0
-        pct_with_decrease = group_burden_share * 100
-    else:
-        pct_with_increase = 0.0
-        pct_with_decrease = 0.0
-
-    return build_distribution_result(
-        group=group,
-        tax_change_total=tax_change_total,
-        tax_change_avg=tax_change_avg,
-        tax_change_pct_income=tax_change_pct_income,
-        pct_with_increase=pct_with_increase,
-        pct_with_decrease=pct_with_decrease,
+        tax_change_total=change,
+        tax_change_avg=change * 1e9 / group.num_returns if group.num_returns else 0.0,
+        tax_change_pct_income=change / after_tax_income * 100 if after_tax_income > 0 else 0.0,
+        pct_with_increase=(
+            min(100.0, claimants / group.num_returns * 100) if group.num_returns else 0.0
+        ),
+        pct_with_decrease=0.0,
     )
 
 
@@ -846,30 +452,26 @@ def calculate_temporary_deduction_effect(
 def dispatch_distributional_effect(
     policy: Policy,
     group: IncomeGroup,
-    total_returns: int,
     brackets: list | None = None,
 ) -> DistributionalResult:
-    """Dispatch to the correct distributional effect calculator."""
-    TaxCreditPolicy, _ = _get_credit_policy()
-    TCJAExtensionPolicy = _get_tcja_policy()
-    CorporateTaxPolicy = _get_corporate_policy()
-    PayrollTaxPolicy = _get_payroll_policy()
-    TaxExpenditurePolicy = _get_tax_expenditure_policy()
+    """How much of ``policy`` falls on ``group``, by the calculator for its kind.
+
+    Zero for every group means there is no calculator for it and no table should
+    be shown (``distribution_reporting.distribution_not_representable``).
+    """
+    from .payroll import PayrollTaxPolicy
+    from .tax_expenditures import TaxExpenditurePolicy
     from .temporary_deductions import TemporaryDeductionPolicy
 
     if isinstance(policy, TemporaryDeductionPolicy):
         return calculate_temporary_deduction_effect(policy, group, brackets=brackets)
-    if isinstance(policy, TaxCreditPolicy):
-        return calculate_credit_effect(policy, group, total_returns)
-    if isinstance(policy, TCJAExtensionPolicy):
-        return calculate_tcja_effect(policy, group, total_returns)
-    if isinstance(policy, CorporateTaxPolicy):
-        return calculate_corporate_effect(policy, group, total_returns)
     if isinstance(policy, PayrollTaxPolicy):
         return calculate_payroll_effect(policy, group, brackets=brackets)
-    if isinstance(policy, TaxExpenditurePolicy):
-        return calculate_tax_expenditure_effect(policy, group, total_returns)
-    return calculate_group_effect(policy, group, brackets=brackets)
+    if isinstance(policy, TaxExpenditurePolicy) and policy.rate_limited_deduction() is not None:
+        return calculate_deduction_limit_effect(policy, group)
+    if type(policy) is TaxPolicy:
+        return calculate_group_effect(policy, group, brackets=brackets)
+    return DistributionalResult(income_group=group)
 
 
 def _credit_schedule_reforms(policy: Policy) -> dict[str, Any]:
@@ -880,18 +482,18 @@ def _credit_schedule_reforms(policy: Policy) -> dict[str, Any]:
     :func:`policy_to_microsim_reforms` for why the second case must not be
     handed to the microsim.
     """
-    TaxCreditPolicy, _ = _get_credit_policy()
-    if not isinstance(policy, TaxCreditPolicy):
-        return {}
-    schedules = policy.credit_schedules()
-    if schedules is None:
-        return {}
-
+    from .credits import TaxCreditPolicy
     from .credits_microdata import (
         current_law_ctc_schedule,
         current_law_eitc_schedule,
         no_rebate_schedule,
     )
+
+    if not isinstance(policy, TaxCreditPolicy):
+        return {}
+    schedules = policy.credit_schedules()
+    if schedules is None:
+        return {}
 
     baseline_for_year, reform = schedules
     baseline = baseline_for_year(getattr(policy, "start_year", 2025))
