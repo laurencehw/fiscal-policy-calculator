@@ -24,6 +24,7 @@ from fiscal_model.data.cps_asec import DEPENDENT_COLUMNS
 from fiscal_model.microsim.population import load_default_population
 from fiscal_model.policies import PolicyType
 from fiscal_model.scoring import FiscalPolicyScorer
+from fiscal_model.validation.public_limitations import PUBLIC_LIMITATIONS
 
 
 def _score(policy: TaxCreditPolicy):
@@ -185,8 +186,11 @@ def test_the_childless_page_matches_the_pre_registration():
 
 
 def test_the_childless_comparison_matches_the_pre_registration():
-    policy = create_restore_2021_childless_credit(start_year=2027)
-    assert _score(policy).total_10_year_cost == pytest.approx(146.8, abs=0.1)
+    cost = _score(create_restore_2021_childless_credit(start_year=2027)).total_10_year_cost
+    assert cost == pytest.approx(146.8, abs=0.1)
+    # Tax Foundation, December 2026, has $143.2 billion for the same years.
+    limits = " ".join(PUBLIC_LIMITATIONS["eitc-childless-expansion"])
+    assert f"gives ${cost:.0f} billion, about {cost / 143.2 - 1:.0%} above" in limits
 
 
 #: The most a worker can get, and the income where the credit starts to shrink.

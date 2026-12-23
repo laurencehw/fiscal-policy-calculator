@@ -9,8 +9,13 @@ from __future__ import annotations
 
 import pytest
 
+from fiscal_model.app_data import PRESET_POLICIES
 from fiscal_model.policies import CapitalGainsPolicy, PolicyType, create_gains_at_death_tax
+from fiscal_model.preset_ids import resolve_preset
 from fiscal_model.scoring import FiscalPolicyScorer
+from fiscal_model.validation.cbo_scores import KNOWN_SCORES
+from fiscal_model.validation.core import validate_policy
+from fiscal_model.validation.public_limitations import PUBLIC_LIMITATIONS
 
 
 def _score(policy: CapitalGainsPolicy, *, use_real_data: bool = False):
@@ -36,6 +41,36 @@ def test_the_page_matches_the_pre_registration():
 def test_the_other_registered_designs(design, total):
     policy = create_gains_at_death_tax(**design)
     assert _score(policy).total_10_year_cost == pytest.approx(total, abs=0.1)
+
+
+def _tax_at_todays_rates(year: int) -> float:
+    """Income tax on all gains held at death in one year, before anything is left out."""
+    source = create_gains_at_death_tax()._baseline_source()
+    return sum(
+        gain * people.decedents_per_year * source.statutory_rate_on_gain(gain) / 1e9
+        for people in source.decedent_classes(year)
+        if (gain := people.gains_per_decedent_dollars) > 0
+    )
+
+
+def test_the_figures_the_page_quotes_beside_the_score():
+    limits = " ".join(PUBLIC_LIMITATIONS["step-up-basis-eliminate"])
+    assert f"The calculator has ${_tax_at_todays_rates(2026):.1f} billion" in limits
+    # CBO's figure for the same years.
+    ours = _score(create_gains_at_death_tax(start_year=2027)).total_10_year_cost
+    assert -757.5 / ours == pytest.approx(1.93, abs=0.01)
+    assert "almost twice the calculator's on the same years" in limits
+
+    description = PRESET_POLICIES[resolve_preset("step-up-basis-eliminate")]["description"]
+    exempt = _score(create_gains_at_death_tax(exemption=1_000_000.0)).total_10_year_cost
+    assert f"the calculator's figure would be about \\${-exempt:.0f}B" in description
+
+
+def test_the_option_check_on_the_same_design_did_not_move():
+    """December 2024's Option 51 runs the same engine, on its own years and baseline."""
+    row = validate_policy(KNOWN_SCORES["cbo_opt51_gains_at_death"])
+    assert row is not None
+    assert row.model_10yr == pytest.approx(-345.93, abs=0.01)
 
 
 def test_nothing_realized_in_life_is_priced():
