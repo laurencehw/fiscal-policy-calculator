@@ -398,6 +398,9 @@ def test_no_other_row_left_the_fitted_tier():
     Lane REVIEW-todays-law took the constant off `biden_estate_reform`, which now
     prices the 2021 bill JCT scored, and registered two rows that never had one,
     `ctc_2021_current_law` and `amt_repeal_current_law`. Counts 18/45.
+
+    Lane REVIEW-foreign-income registered two more that never had one,
+    `foreign_profits_full_rate` and `export_deduction_repeal`. Counts 18/47.
     """
     from fiscal_model.validation import GENERIC_CATEGORY, compute_scorecard
 
@@ -416,8 +419,9 @@ def test_no_other_row_left_the_fitted_tier():
     # Lane BL1's four temporary deductions and lane BL2's two Social Security
     # options arrived after that count was 41, and lane REVIEW-SS-cap's two
     # Social Security cap rows after it was 47. Lane REVIEW-TCJA-scope took
-    # seven back out of the 49, and lane REVIEW-todays-law added three.
-    assert len(reconstructions) == 45, len(reconstructions)
+    # seven back out of the 49, lane REVIEW-todays-law added three and lane
+    # REVIEW-foreign-income two.
+    assert len(reconstructions) == 47, len(reconstructions)
     # And every row that left is named, so "the tier shrank" can never be a diff
     # nobody had to explain. H9 moved a fifth, ``tcja_rates_only``, which is
     # back among the fitted rows because it repeats its published figure.
@@ -436,6 +440,10 @@ def test_no_other_row_left_the_fitted_tier():
         "amt_repeal_current_law",
         "biden_estate_reform",
         "ctc_2021_current_law",
+    } <= reconstruction_ids
+    assert {
+        "export_deduction_repeal",
+        "foreign_profits_full_rate",
     } <= reconstruction_ids
     assert not (moved_by_h9 & {e.policy_id for e in fitted})
     assert {e.policy_id for e in fitted if e.carried_from_published} == {
