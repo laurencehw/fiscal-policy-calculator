@@ -464,12 +464,15 @@ class ResultCredibilityModel(BaseModel):
     own_row_abs_pct_error: float | None = None
     own_row_official_billions: float | None = None
     own_row_caption: str = ""
-    #: The model's figure on the published estimate's own window and terms,
-    #: which ``own_row_abs_pct_error`` is measured against.
+    #: The model's figure for the comparison, set up to answer the published
+    #: estimate's question. ``own_row_abs_pct_error`` is measured against it.
     own_row_model_billions: float | None = None
     #: The window the published figure covers (e.g. Treasury's FY2025-2034),
     #: which can differ from the window this response is scored on.
     own_row_window: str | None = None
+    #: The window ``own_row_model_billions`` was run on, which can differ from
+    #: both.
+    own_row_scored_window: str | None = None
     holdout_status: str
     limitations: list[str] = Field(default_factory=list)
     caption: str
@@ -775,6 +778,9 @@ class ScorecardEntryModel(BaseModel):
     direction_match: bool
     known_limitations: list[str] = Field(default_factory=list)
     notes: str = ""
+    # The ten fiscal years the calculator was run on for this row, such as
+    # "FY2025-2034". The published figure can cover other years.
+    scored_window: str | None = None
     # Where the *target* came from: line_item | line_item_differs | secondhand |
     # model_estimate | unclassified. Orthogonal to accuracy — see
     # fiscal_model/validation/provenance.py.

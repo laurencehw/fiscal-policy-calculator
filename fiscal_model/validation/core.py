@@ -1268,6 +1268,11 @@ class ValidationResult:
     benchmark_date: str | None = None
     benchmark_url: str | None = None
     known_limitations: list[str] = field(default_factory=list)
+    #: First and last fiscal year of the run behind :attr:`model_10yr`. The
+    #: published estimate has years of its own
+    #: (``benchmark_sources.BenchmarkSource.window``), and the two do not always
+    #: match, so a page can say so only if the run records its years.
+    scored_years: tuple[int, int] | None = None
 
     @property
     def is_accurate(self) -> bool:
@@ -1357,6 +1362,11 @@ def direction_matches(model_10yr: float, official_10yr: float) -> bool:
     )
 
 
+def run_years(result: ScoringResult) -> tuple[int, int]:
+    """The first and last fiscal year a run covers."""
+    return int(result.years[0]), int(result.years[-1])
+
+
 def build_validation_result(
     *,
     policy_id: str,
@@ -1372,6 +1382,7 @@ def build_validation_result(
     benchmark_date: str | None = None,
     benchmark_url: str | None = None,
     known_limitations: list[str] | None = None,
+    scored_years: tuple[int, int] | None = None,
 ) -> ValidationResult:
     """Construct a ValidationResult from shared metrics."""
     difference = model_10yr - official_10yr
@@ -1401,6 +1412,7 @@ def build_validation_result(
         benchmark_date=benchmark_date,
         benchmark_url=benchmark_url,
         known_limitations=merged_limitations,
+        scored_years=scored_years,
     )
 
 
@@ -1956,6 +1968,7 @@ def validate_policy(
         official_source=score.source.value,
         model_10yr=result.total_10_year_cost,
         model_first_year=result.final_deficit_effect[0],
+        scored_years=run_years(result),
         model_parameters=_model_parameters_for(policy),
         notes=score.notes or "",
         benchmark_date=score.source_date,
@@ -2086,6 +2099,7 @@ def quick_validate(
         official_source="User-provided",
         model_10yr=result.total_10_year_cost,
         model_first_year=result.final_deficit_effect[0],
+        scored_years=run_years(result),
         model_parameters={
             "rate_change": rate_change,
             "threshold": income_threshold,

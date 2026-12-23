@@ -5,7 +5,7 @@ Business-side validation runners for corporate and tax expenditure policies.
 from ..corporate import CORPORATE_APP_MODE, CORPORATE_MODES
 from ..scoring import FiscalPolicyScorer
 from .cbo_scores import KNOWN_SCORES
-from .core import ValidationResult, build_validation_result
+from .core import ValidationResult, build_validation_result, run_years
 from .scenarios import (
     CORPORATE_VALIDATION_SCENARIOS,
     TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE,
@@ -67,6 +67,7 @@ def validate_corporate_policy(
         official_source=official_source,
         model_10yr=result.total_10_year_cost,
         model_first_year=result.final_deficit_effect[0],
+        scored_years=run_years(result),
         model_parameters={
             "rate_change": policy.rate_change,
             "baseline_rate": policy.baseline_rate,
@@ -177,6 +178,7 @@ def validate_expenditure_policy(
         official_source=official_source,
         model_10yr=result.total_10_year_cost,
         model_first_year=result.final_deficit_effect[0],
+        scored_years=run_years(result),
         model_parameters={
             "expenditure_type": (
                 str(policy.expenditure_type.value)

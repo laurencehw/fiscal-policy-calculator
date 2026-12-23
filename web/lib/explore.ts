@@ -1,5 +1,6 @@
 // Explore's list as plain data, so the page can filter and sort it in the browser.
-import type { LawStatus } from "./types";
+import { comparisonYears, sameYears, yearsSentence } from "./comparisonYears";
+import type { Credibility, LawStatus } from "./types";
 
 export type ExploreTier = "out_of_sample" | "reconstruction" | "fitted";
 
@@ -14,11 +15,38 @@ export type ExploreRow = {
   currentLaw?: number | null;
   tier?: ExploreTier | null;
   gapPct?: number | null;
-  /** True when gapPct is measured on the published estimate's own window or baseline, not this row's figures. */
-  gapMatched?: boolean;
+  /** What the gap measures, in a few words after the percentage, and the tooltip that explains it (gapWords). */
+  gapWords?: GapWords;
   /** True for a preset in the illustrative (unfitted reconstruction) group, shown even when sorting drops the group heading. */
   illustrative?: boolean;
 };
+
+export type GapWords = { label: "gap" | "on matched terms" | "in its check"; title: string | null };
+
+/**
+ * How a row words its audited gap. The gap comes from the check behind the
+ * proposal, whose run can differ from the row's own figure, so the words say
+ * which of the two it measures and the tooltip names the years where they differ.
+ */
+export function gapWords(cred: Credibility, figure: number | null, window: string): GapWords {
+  const years = comparisonYears(cred);
+  if (years.same && !sameYears(years.published, window)) {
+    return {
+      label: "on matched terms",
+      title: "Measured with the calculator run on the published estimate's own years and baseline, not between the two figures on this row.",
+    };
+  }
+  const published = cred.own_row_official_billions;
+  const shown = figure === null || !published ? null : (Math.abs(figure - published) / Math.abs(published)) * 100;
+  const otherRun = shown !== null && Math.abs(shown - (cred.own_row_abs_pct_error ?? shown)) > 0.5;
+  if (!otherRun) return { label: "gap", title: yearsSentence(years) || null };
+  return {
+    label: "in its check",
+    title: ["Measured with the calculator run on the published estimate's terms, not between the two figures on this row.", yearsSentence(years)]
+      .filter(Boolean)
+      .join(" "),
+  };
+}
 
 export type ExploreSort = "topic" | "size" | "gap";
 

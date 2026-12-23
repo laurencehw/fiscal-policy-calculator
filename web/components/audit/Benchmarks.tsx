@@ -1,4 +1,5 @@
 import { TIER_NAME, TIER_NOTE, dollarGapText, missFor } from "@/lib/audit";
+import { comparisonYears } from "@/lib/comparisonYears";
 import type { Tier } from "@/lib/data";
 import { money } from "@/lib/format";
 import type { MissExplanations, ScorecardEntry } from "@/lib/types";
@@ -6,6 +7,17 @@ import { MissDisclosure } from "./MissDisclosure";
 import { workedHrefForRow } from "@/lib/workedComparison";
 
 export { TIER_NAME, TIER_NOTE };
+
+/** The years the published figure covers, and the calculator's own years where its run used others. */
+function Years({ row }: { row: ScorecardEntry }) {
+  const years = comparisonYears({ own_row_window: row.budget_window, own_row_scored_window: row.scored_window });
+  return (
+    <>
+      {row.budget_window ?? "Not stated"}
+      {years.run && !years.same ? <span className="cite">Calculator: {years.run}</span> : null}
+    </>
+  );
+}
 
 export function Benchmarks({
   tier,
@@ -55,7 +67,9 @@ export function Benchmarks({
                     </span>
                   ) : null}
                 </td>
-                <td>{e.budget_window ?? "Not stated"}</td>
+                <td>
+                  <Years row={e} />
+                </td>
                 <td>
                   {e.published_range_low_billions !== null && e.published_range_high_billions !== null
                     ? `${money(e.published_range_low_billions)} to ${money(e.published_range_high_billions)}`

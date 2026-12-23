@@ -2,6 +2,43 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-017",
+      "date_logged": "2026-12-23",
+      "severity": "methodological",
+      "affected_surfaces": [
+        "/explore",
+        "/compare",
+        "/audit",
+        "/budget",
+        "/classroom"
+      ],
+      "affected_presets": [
+        "aca-ptc-repeal",
+        "amt-extend-tcja-relief",
+        "carbon-tax-50",
+        "charitable-deduction-cap",
+        "drug-negotiation-expand",
+        "drug-reference-pricing",
+        "estate-exemption-3-5m",
+        "insulin-cap-universal",
+        "irs-enforcement-double",
+        "irs-enforcement-ira",
+        "pillar-two-adoption",
+        "salt-cap-repeal",
+        "tariff-auto-25pct",
+        "tariff-china-60pct"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Fourteen proposal pages said the calculator had been compared with a published score \"on that score's own terms\". For twelve of them the two totals cover different years. The page on ending the SALT cap, for example, set the calculator's total for 2026-2035 beside a Penn Wharton estimate for 2025-2034. The other two pages quote a figure that does not say which years it covers. Each page now gives the years on both sides. No score changed, and neither did any gap from a published score.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_typed_in_pages.md",
+      "support": {
+        "path": "tests/test_comparison_years.py",
+        "quote": "A page may say a comparison covers the published estimate's years only if it does."
+      }
+    },
+    {
       "id": "ERR-2026-016",
       "date_logged": "2026-12-23",
       "severity": "substantive",

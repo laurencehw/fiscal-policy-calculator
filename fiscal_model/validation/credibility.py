@@ -940,14 +940,18 @@ class OwnRow:
     abs_pct_error: float
     official_billions: float
     caption: str
-    #: The model's figure on the scorecard row, which is scored on the
-    #: published estimate's own window and terms. It can differ from the
-    #: figure a page shows (e.g. FY2025-2034 vs the page's FY2026-2035), and
+    #: The model's figure on the scorecard row, which is set up to answer the
+    #: published estimate's question. It can differ from the figure a page
+    #: shows (e.g. FY2025-2034 vs the page's FY2026-2035), and
     #: ``abs_pct_error`` is measured against this one, not the page's.
     model_billions: float | None = None
     #: The budget window the published figure covers, as transcribed in
     #: ``benchmark_sources``; ``None`` where no transcription records one.
     window: str | None = None
+    #: The ten years ``model_billions`` was run on. Most rows run on the
+    #: published figure's own years and some do not, so a surface compares this
+    #: with ``window`` before it says the two match.
+    scored_window: str | None = None
 
 
 def _published_window(policy_id: str) -> str | None:
@@ -991,6 +995,7 @@ def own_row_for(policy_name: str | None) -> OwnRow | None:
         caption=caption,
         model_billions=None if badge.get("model") is None else float(badge["model"]),
         window=_published_window(str(badge.get("policy_id", ""))),
+        scored_window=badge.get("scored_window"),
     )
 
 
@@ -1029,6 +1034,9 @@ class ResultCredibility:
     #: The window of the published figure in ``own_row_official_billions``,
     #: which can differ from the window the page's own figure is on.
     own_row_window: str | None
+    #: The window ``own_row_model_billions`` was run on, which can differ from
+    #: both.
+    own_row_scored_window: str | None
     holdout_status: str
     limitations: list[str]
     caption: str
@@ -1142,6 +1150,7 @@ def get_credibility_for_result(
         own_row_caption="" if own is None else own.caption,
         own_row_model_billions=None if own is None else own.model_billions,
         own_row_window=None if own is None else own.window,
+        own_row_scored_window=None if own is None else own.scored_window,
         holdout_status=_category_holdout_status(category),
         limitations=limitations,
         caption=format_band_caption(

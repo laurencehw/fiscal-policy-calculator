@@ -471,6 +471,7 @@ def _scorecard_index() -> dict[str, dict]:
             "policy_name": e.policy_name,
             "official": e.official_10yr_billions,
             "model": e.model_10yr_billions,
+            "scored_window": e.scored_window,
             "source": e.official_source,
             "url": e.benchmark_url,
             "category": e.category,

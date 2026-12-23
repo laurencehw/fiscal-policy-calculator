@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CopyButton, DownloadText } from "@/components/CopyBrief";
 import { WhyDiffer } from "@/components/WhyDiffer";
+import { publishedWindow, termsOfRun } from "@/lib/comparisonYears";
 import { manifest, missExplanations, preset, presets, snapshotFile, snapshotIndex } from "@/lib/data";
 import { SOURCES, explainDisagreement, type Source } from "@/lib/disagreement";
 import { money, presetDisplayName, shortLabel } from "@/lib/format";
@@ -47,7 +48,8 @@ function load(id: string) {
     pageWindow: c.budget_window,
     pageBaseline,
     producer: pub.source,
-    matchedTerms: c.credibility?.own_row_window ?? "its own years and baseline",
+    publishedTerms: publishedWindow(c.credibility) || "its own years and baseline",
+    matchedTerms: termsOfRun(c.credibility) || "its own terms",
   });
   if (!w) return null;
   const history = presetHistory(
@@ -102,7 +104,7 @@ export default async function WorkedComparisonPage({ params }: { params: Promise
             <span className={`v ${w.pageValue > 0 ? "adds" : "reduces"}`}>{money(w.pageValue)}</span>
           </div>
           <div className="stage">
-            <span className="q">{pub.source}, {w.matchedTerms}</span>
+            <span className="q">{pub.source}, {w.publishedTerms}</span>
             <span className={`v ${w.published > 0 ? "adds" : "reduces"}`}>{money(w.published)}</span>
           </div>
         </div>

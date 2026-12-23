@@ -1,14 +1,16 @@
 // Server-only: the Compare cards for a list of ids, read from the nightly export.
 // The Compare page and the home page's live compare both build from this.
 import type { CompareCard } from "@/components/Compare";
+import { comparisonYears, publishedWindow, sameYears } from "./comparisonYears";
 import { baseline, buildCatalog, isIllustrative, missExplanations, preset, presets } from "./data";
 import { benchHref } from "./tiers";
 import { gapKindsLabel } from "./auditPlain";
 import type { CardGap } from "@/components/Compare";
 import { shareOfGdp } from "./baseline";
 import { fromQuery } from "./package";
-import { presetDisplayName, shortLabel } from "./format";
+import { money, presetDisplayName, shortLabel } from "./format";
 import { estimateIdentity, onItsBaseline } from "./identity";
+import type { Credibility } from "./types";
 
 export function compareCards(ids: string[]): CompareCard[] {
   const index = presets();
@@ -63,28 +65,34 @@ export function buildPackageHref(ids: readonly string[]): string | null {
 /**
  * The approved explanation of why a card's own benchmark row misses, or null.
  * Only owner-approved explanations (site_data/validation/miss_explanations.json)
- * are used; nothing here writes a cause of its own. When the row is scored on a
- * different window from the card, the row's own figure and gap come with it,
- * because the card's two headline figures are then on different decades.
+ * are used; nothing here writes a cause of its own. When the published figure or
+ * the check behind the row covers other years or terms than the card, the check's
+ * own figure and gap come with it, because the card's two headline figures then
+ * answer different questions.
  */
-export function cardGap(
-  cred: { own_row_policy_id?: string | null; own_row_model_billions?: number | null; own_row_window?: string | null; own_row_abs_pct_error: number | null } | null | undefined,
-  cardWindow: string,
-): CardGap | null {
+export function cardGap(cred: Credibility | null | undefined, cardWindow: string): CardGap | null {
   const id = cred?.own_row_policy_id;
   if (!id) return null;
   const miss = missExplanations()?.rows[id];
   if (!miss || miss.causes.length === 0) return null;
-  const rowWindow = cred.own_row_window ?? null;
-  const sameWindow = !rowWindow || rowWindow.replace("\u2013", "-") === cardWindow.replace("\u2013", "-");
   return {
     drivers: [...new Set(miss.causes.map((cause) => cause.label))],
     kinds: gapKindsLabel(miss.gap_kinds),
     miss,
     href: benchHref(id),
-    ownWindow:
-      sameWindow || cred.own_row_model_billions == null || cred.own_row_abs_pct_error == null
-        ? null
-        : { window: rowWindow, model: cred.own_row_model_billions, pct: cred.own_row_abs_pct_error },
+    check: checkSentence(cred, cardWindow),
   };
+}
+
+/** What the check behind a card found, or "" when it covers the card's own years on the card's own terms. */
+function checkSentence(cred: Credibility, cardWindow: string): string {
+  if (cred.own_row_model_billions == null || cred.own_row_abs_pct_error == null) return "";
+  const window = publishedWindow(cred);
+  const years = comparisonYears(cred);
+  const cardTerms = window === years.published && [years.published, years.run].every((w) => w === "" || sameYears(w, cardWindow));
+  if (cardTerms) return "";
+  const found = `the calculator scores ${money(cred.own_row_model_billions)}, ${cred.own_row_abs_pct_error.toFixed(1)}% from it.`;
+  if (years.same) return `On the published figure's own terms (${window}) ${found}`;
+  if (years.same === false) return `The published figure covers ${window}. In its check, run on ${years.run}, ${found}`;
+  return `In its check ${found}`;
 }

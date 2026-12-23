@@ -1,0 +1,126 @@
+"""A page may say a comparison covers the published estimate's years only if it does.
+
+Each scorecard row records the ten fiscal years its run covered, and a
+proposal's page carries them beside the years of the published figure. Until
+December 2026 the site said every comparison was made "on that score's own
+terms", which was wrong wherever the published estimate is older than the ten
+years the row runs on.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+
+import pytest
+
+from api import _benchmark_window
+from fiscal_model.assistant.knowledge_search import _preset_json_to_doc
+from fiscal_model.preset_ids import label_for_preset_id
+from fiscal_model.ui.preset_validation import PRESET_ID_TO_SCORECARD_ID
+from fiscal_model.validation.credibility import own_row_for
+from fiscal_model.validation.scorecard import cached_default_scorecard
+
+#: Rows still run on ten years other than the ones their published figure
+#: covers. A row added to the scorecard should run on its target's own years, and
+#: a row that starts to do so should leave this list.
+RUN_ON_OTHER_YEARS = {
+    "auto_tariff_25",
+    "biden_corporate_28_fy2022",
+    "biden_ctc_2021",
+    "biden_estate_reform",
+    "cap_charitable",
+    "cap_employer_health",
+    "carbon_tax_50",
+    "ctc_extension",
+    "double_enforcement",
+    "eliminate_mortgage",
+    "eliminate_salt",
+    "eliminate_step_up",
+    "extend_tcja_amt",
+    "fra_2023_discretionary_caps",
+    "illustrative_1pp_all",
+    "ira_enforcement",
+    "pillar_two_adoption",
+    "repeal_corporate_amt",
+    "repeal_ptc",
+    "repeal_salt_cap",
+    "ssfa_wep_gpo_repeal_outlays",
+    "trump_china_60",
+    "universal_insulin_cap",
+}
+
+
+@pytest.fixture(scope="module")
+def rows():
+    return {entry.policy_id: entry for entry in cached_default_scorecard().entries}
+
+
+def _years(window: str) -> list[str]:
+    return re.findall(r"(?:19|20)\d{2}", window)[:2]
+
+
+def test_every_row_records_the_ten_years_it_was_run_on(rows):
+    for policy_id, entry in rows.items():
+        match = re.fullmatch(r"FY(\d{4})-(\d{4})", entry.scored_window or "")
+        assert match, f"{policy_id}: {entry.scored_window!r}"
+        assert int(match[2]) - int(match[1]) == 9, policy_id
+
+
+def test_a_row_moved_to_its_target_s_decade_records_that_decade(rows):
+    assert rows["iija_2021_discretionary"].scored_window == "FY2022-2031"
+    assert rows["corporate_28_current_law"].scored_window == "FY2027-2036"
+    assert rows["biden_high_income_tax"].scored_window == "FY2025-2034"
+
+
+def test_the_rows_run_on_other_years_are_the_ones_listed(rows):
+    published = {policy_id: _benchmark_window(policy_id) for policy_id in rows}
+    other = {
+        policy_id
+        for policy_id, window in published.items()
+        if window and _years(window) != _years(rows[policy_id].scored_window)
+    }
+    assert other == RUN_ON_OTHER_YEARS
+
+
+def test_a_proposal_page_carries_both_sets_of_years(rows):
+    for preset_id, policy_id in PRESET_ID_TO_SCORECARD_ID.items():
+        own = own_row_for(label_for_preset_id(preset_id))
+        assert own is not None, preset_id
+        assert own.scored_window == rows[policy_id].scored_window, preset_id
+    salt = own_row_for(label_for_preset_id("salt-cap-repeal"))
+    assert (salt.window or "").startswith("FY2025-2034")
+    assert salt.scored_window == "FY2026-2035"
+
+
+@pytest.mark.parametrize(
+    ("published", "run", "said"),
+    [
+        ("FY2025-2034, against an extended-TCJA baseline", "FY2026-2035", True),
+        ("10 years from FY2022", "FY2025-2034", True),
+        ("CY2027-2036", "FY2027-2036", False),
+        ("FY2025-2034", None, False),
+        (None, "FY2025-2034", False),
+    ],
+)
+def test_the_assistant_names_the_run_s_years_only_where_they_differ(tmp_path, published, run, said):
+    path = tmp_path / "example.json"
+    credibility = {
+        "own_row_official_billions": 1169.0,
+        "own_row_tier_label": "Real-policy check",
+        "own_row_abs_pct_error": 1.1,
+        "own_row_window": published,
+        "own_row_scored_window": run,
+    }
+    conventional = {
+        "policy_name": "Example",
+        "ten_year_deficit_impact": 740.3,
+        "budget_window": "FY2026-2035",
+        "baseline_vintage": "February 2026",
+        "credibility": credibility,
+    }
+    path.write_text(json.dumps({"id": "example", "conventional": conventional}), encoding="utf-8")
+    body = _preset_json_to_doc(path, {}).body
+    assert ("That comparison ran the calculator on" in body) is said
+    if said:
+        assert f"on {run} rather than on the published figure's years" in body

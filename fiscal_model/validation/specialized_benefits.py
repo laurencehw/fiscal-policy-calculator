@@ -4,7 +4,7 @@ Benefit-side validation runners for AMT and premium tax credits.
 
 from ..amt import AMT_MODES, AMT_SCORECARD_MODE
 from ..scoring import FiscalPolicyScorer
-from .core import ValidationResult, build_validation_result
+from .core import ValidationResult, build_validation_result, run_years
 from .scenarios import (
     AMT_VALIDATION_SCENARIOS_COMPARE,
     PTC_VALIDATION_SCENARIOS_COMPARE,
@@ -58,6 +58,7 @@ def validate_amt_policy(
         official_source=official_source,
         model_10yr=result.total_10_year_cost,
         model_first_year=result.final_deficit_effect[0],
+        scored_years=run_years(result),
         model_parameters={
             "amt_type": str(policy.amt_type.value) if hasattr(policy, "amt_type") else "unknown",
             "mode": resolved_mode,
@@ -161,6 +162,7 @@ def validate_ptc_policy(
         official_source=official_source,
         model_10yr=result.total_10_year_cost,
         model_first_year=result.final_deficit_effect[0],
+        scored_years=run_years(result),
         model_parameters={
             "scenario": (
                 str(policy.scenario.value) if hasattr(policy, "scenario") else "unknown"

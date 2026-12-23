@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { missExplanations, preset, presets } from "./data";
-import { CAUSE_SOURCE, SOURCES, explainDisagreement } from "./disagreement";
+import { CAUSE_SOURCE, SOURCES, disagreementLead, explainDisagreement } from "./disagreement";
 import { publishedScore } from "./scoreparts";
 
 function forPreset(id: string, withNote = true) {
@@ -31,6 +31,15 @@ test("SALT repeal: current law, matched reconstruction and Penn Wharton, with 1.
   // The step from current law to the published question is a judgment, not an error.
   assert.deepEqual(d.steps[1].sources, ["values"]);
   assert.ok(Math.abs(d.steps[1].change! - 415.25) < 0.01);
+  // Penn Wharton scored FY2025-2034 and the check ran on FY2026-2035, so the years are still apart.
+  assert.equal(d.steps[1].label, "Calculator on the published estimate's terms except its years: FY2026-2035, against an extended-TCJA baseline");
+  assert.match(d.steps[1].why, /The published figure covers FY2025-2034, and the calculator was run on FY2026-2035\./);
+  assert.deepEqual(d.steps[2].sources, ["modeling", "values", "data"]);
+  assert.equal(
+    d.steps[2].why,
+    "What is left: 1.1%. The published figure covers FY2025-2034, and the calculator was run on FY2026-2035. " +
+      "Gaps this small have no separate note; they come from the different years, how each model is built and the data each reads.",
+  );
   // Arithmetic on full precision: the steps add up to the published figure.
   const end = d.steps[0].value + d.steps.slice(1).reduce((s, x) => s + (x.change ?? 0), 0);
   assert.ok(Math.abs(end - d.steps[2].value) < 1e-9);
@@ -85,6 +94,29 @@ test("a matched run that lands on the page figure adds no step, and mixed causes
   const corp = forPreset("corporate-15pct")!;
   assert.equal(corp.kind, "Comparison");
   assert.ok(corp.steps[corp.steps.length - 1].sources.includes("modeling"));
+});
+
+test("the opening sentence claims matched years only where the check ran on them", () => {
+  // Penn Wharton scored other years than the check, Treasury's and Tax Foundation's designs the same ones.
+  assert.match(
+    disagreementLead(forPreset("salt-cap-repeal")!, "Penn Wharton"),
+    /Asked the same question for FY2026-2035 rather than FY2025-2034, the calculator is 1\.1% from Penn Wharton\.$/,
+  );
+  assert.match(disagreementLead(forPreset("corporate-15pct")!, "Tax Foundation"), /Asked the same question, the calculator is/);
+  assert.match(
+    disagreementLead(forPreset("aca-ptc-repeal")!, "CBO"),
+    /^The calculator is \d+\.\d% from CBO\. The published figure covers FY2025-2034, and the calculator was run on FY2026-2035\.$/,
+  );
+  assert.match(
+    disagreementLead(forPreset("tariff-auto-25pct")!, "Tax Foundation"),
+    /not a check: the two cover different policies as well as different years, and the calculator is/,
+  );
+});
+
+test("an approved note that already explains the years is not repeated", () => {
+  const note = forPreset("tariff-china-60pct")!.steps.at(-1)!;
+  assert.doesNotMatch(note.why, /the calculator was run on/);
+  assert.ok(note.sources.includes("values"));
 });
 
 test("baseline law reads as values and baseline vintage as data (owner, 12 Dec 2026)", () => {

@@ -136,6 +136,11 @@ def _format_signed_billions(value: float | None) -> str:
     return f"{sign}${mag:,.1f}B"
 
 
+def _years_named(window: str) -> list[str]:
+    """First and last year in a window's text: FY2027-2036 and CY2027-2036 name the same years."""
+    return re.findall(r"(?:19|20)\d{2}", window)[:2]
+
+
 def _discover_presets_dir(knowledge_dir: Path) -> Path | None:
     """Auto-discover ``site_data/presets`` when using the repo's own knowledge dir."""
     resolved = knowledge_dir.resolve()
@@ -178,6 +183,7 @@ def _preset_json_to_doc(
     official_b = cred.get("own_row_official_billions")
     tier_label = str(cred.get("own_row_tier_label") or "").strip()
     own_window = str(cred.get("own_row_window") or "").strip()
+    scored_window = str(cred.get("own_row_scored_window") or "").strip()
     abs_err = cred.get("own_row_abs_pct_error")
     status = index_meta.get("status") or {}
     # An archived or tariff score is not a change from the CBO baseline, so it
@@ -223,6 +229,11 @@ def _preset_json_to_doc(
         if tier_label and isinstance(abs_err, (int, float)):
             bench_parts.append(f"[{tier_label}, {abs_err:.1f}% gap]")
         lines.append(" ".join(bench_parts) + ".")
+        # Not every comparison is run on the published figure's own years.
+        if own_window and scored_window and _years_named(own_window) != _years_named(scored_window):
+            lines.append(
+                f"That comparison ran the calculator on {scored_window} rather than on the published figure's years."
+            )
     if status.get("note"):
         lines.append(
             f"Legal status as of {status.get('as_of')}: {status.get('label')}. {status['note']}"

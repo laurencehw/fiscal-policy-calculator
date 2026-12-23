@@ -120,7 +120,7 @@ test("the experts' spread flags scores on a different window and says where my e
       { estimate_id: "x__b", estimator: "b", estimator_label: "House B", publisher_label: null, document_title: "B", published_date: "2025-01", window: { label: "FY2026-2035", start_year: 2026, end_year: 2035, fiscal_years: true }, scoring_basis: "conventional", deficit_effect_billions: -1400 },
     ],
   } as unknown as PresetEstimates;
-  const cred = { own_row_window: "FY2025-2034", own_row_model_billions: -1500, own_row_tier: "reconstruction" } as Credibility;
+  const cred = { own_row_window: "FY2025-2034", own_row_scored_window: "FY2025-2034", own_row_model_billions: -1500, own_row_tier: "reconstruction" } as Credibility;
   const spread = expertSpread("x", estimates, cred);
   assert.ok(spread);
   assert.equal(spread.low.who, "House A");
@@ -129,7 +129,12 @@ test("the experts' spread flags scores on a different window and says where my e
   assert.equal(spread.tierBadge, FIGURE_TIERS.reconstruction.badge);
   const sentence = spreadSentence(spread);
   assert.match(sentence, /House B, FY2026-2035 window/);
-  assert.match(sentence, /inside that range/);
+  assert.match(sentence, /My estimate on FY2025-2034 is -\$1,500\.0B, inside that range/);
+  // The flag follows the years the calculator ran on, not the years of the figure it is compared with.
+  const later = expertSpread("x", estimates, { ...cred, own_row_scored_window: "FY2026-2035" })!;
+  assert.deepEqual([later.low.offWindow, later.high.offWindow], [true, false]);
+  assert.match(spreadSentence(later), /My estimate on FY2026-2035 is/);
+  assert.match(spreadSentence(expertSpread("x", estimates, { ...cred, own_row_scored_window: null })!), /My estimate in its check is/);
   assert.equal(expertSpread("x", { estimates: [estimates.estimates[0]] } as PresetEstimates, cred), null);
 });
 

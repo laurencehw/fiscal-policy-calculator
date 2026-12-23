@@ -58,7 +58,7 @@ export default function ClassroomPage() {
         <p>
           <Link href="/explore/salt-cap-repeal/worked">Repeal the SALT cap: why two careful estimates differ</Link>. Students
           predict whether a 37% gap between the calculator and Penn Wharton comes from modeling, values or data, then
-          see it shrink to about 1% once both answer the same question.
+          see it shrink to about 1% once both start from the same law.
         </p>
       </section>
       <SyllabusMap rows={syllabus} />

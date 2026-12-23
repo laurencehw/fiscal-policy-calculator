@@ -4,6 +4,7 @@
 // typed here: every number comes from evidence, sealed, miss notes or the
 // published estimates ledger, and no two groups are ever averaged together.
 import { gapPct } from "./audit";
+import { sameYears, termsOfRun } from "./comparisonYears";
 import { money } from "./format";
 import { plottedRecords } from "./houses";
 import type { PublishedScore } from "./scoreparts";
@@ -208,9 +209,9 @@ export type ExpertSpread = {
   low: SpreadRecord;
   high: SpreadRecord;
   records: SpreadRecord[];
-  /** The calculator's figure on the published row's own window, when exported. */
+  /** The calculator's figure in its benchmark row, when exported. */
   calculator: number | null;
-  /** The window the calculator's own benchmark row is scored on. */
+  /** The years and terms that figure was scored on, when recorded. */
   rowWindow: string | null;
   /** True when the calculator's figure sits inside the outside scores' own range. */
   inside: boolean | null;
@@ -234,14 +235,14 @@ export function expertSpread(
   comparison: PublishedScore | null = null,
 ): ExpertSpread | null {
   if (!estimates) return null;
-  const rowWindow = cred?.own_row_window?.trim() || null;
+  const rowWindow = termsOfRun(cred) || null;
   const records: SpreadRecord[] = plottedRecords(estimates.estimates)
     .filter((rec: PublishedEstimate) => typeof rec.deficit_effect_billions === "number")
     .map((rec) => ({
       who: rec.publisher_label?.trim() || rec.estimator_label,
       figure: rec.deficit_effect_billions as number,
       window: rec.window.label,
-      offWindow: rowWindow !== null && normalizeWindow(rec.window.label) !== normalizeWindow(rowWindow),
+      offWindow: rowWindow !== null && !sameYears(rec.window.label, rowWindow),
     }));
   if (records.length < 2) return null;
   const sorted = [...records].sort((a, b) => a.figure - b.figure);
@@ -256,10 +257,6 @@ export function expertSpread(
   return { presetId, low, high, records: sorted, calculator, rowWindow, inside, leftOut, tierBadge };
 }
 
-function normalizeWindow(label: string): string {
-  return label.replace(/^FY/i, "").trim();
-}
-
 /** "Outside scores range from -$1,800.0B to -$1,400.0B (CRFB to Yale), ..." */
 export function spreadSentence(spread: ExpertSpread): string {
   const flag = (r: SpreadRecord) => (r.offWindow ? `, ${r.window} window` : "");
@@ -272,5 +269,5 @@ export function spreadSentence(spread: ExpertSpread): string {
     : "";
   if (spread.calculator === null || spread.inside === null) return `${base}${offNote}${leftOut}`;
   const where = spread.inside ? "inside" : "outside";
-  return `${base}${offNote} My estimate on ${spread.rowWindow ?? "the published row's window"} is ${money(spread.calculator)}, ${where} that range.${leftOut}`;
+  return `${base}${offNote} My estimate ${spread.rowWindow ? `on ${spread.rowWindow}` : "in its check"} is ${money(spread.calculator)}, ${where} that range.${leftOut}`;
 }

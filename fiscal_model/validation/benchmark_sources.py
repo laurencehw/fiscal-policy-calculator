@@ -1344,6 +1344,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         ),
         row="60% Import Tariff on Chinese Goods",
         page="the post's only revenue table",
+        window="FY2026-2035",
         published_10yr_billions=-650.0,
         note=(
             "Target revised 2026-09-09 (target_revisions.trump_china_60.v2) "
@@ -1695,6 +1696,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "deficits by $851 billion over the next decade (2025-2034).'"
         ),
         page="testimony body",
+        window="2025-2034",
         published_10yr_billions=-851.0,
         note=(
             "Target revised 2026-09-09 "
