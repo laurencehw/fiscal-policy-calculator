@@ -204,6 +204,17 @@ TODAYS_LAW_ENTERED_DATE = "2026-12-23"
 #: Commit in which the estate bill's row was first actually scored.
 TODAYS_LAW_FIRST_SCORED_COMMIT = "ca247078c3836ef541be0a1fc97c3687dbe1c2f7"
 
+#: Commit that entered the investment income tax and carbon tax rows — lane
+#: ``planning/lanes/REVIEW_typed_in_pages.md``. Both supersessions move a
+#: figure the runners read, so the two-commit split applies: the ledger rows
+#: land here and the commit that follows writes the figures into
+#: ``scenarios.py`` and ``CBO_SCORE_MAP``.
+TYPED_IN_ENTERED_COMMIT = "pending (stamped in the following commit)"
+TYPED_IN_ENTERED_DATE = "2026-12-23"
+
+#: Commit in which the two rows were first actually scored.
+TYPED_IN_FIRST_SCORED_COMMIT = "pending (stamped in the following commit)"
+
 #: Commit of owner decision (4) — ``planning/HIGH_STAKES_ACCURACY.md`` §4 —
 #: which withdraws the two pharma targets H9 searched and recommended
 #: retiring. These are the ledger's **first two retirements**.
@@ -408,10 +419,12 @@ _GREEN_BOOK_TABLE = "Table of Revenue Estimates (the volume's only table)"
 _CBO_60557 = "CBO, Options for Reducing the Deficit: 2025 to 2034"
 _CBO_60557_URL = "https://www.cbo.gov/publication/60557"
 
-#: Published 10 December 2026. The volume's options are web pages; this is the
-#: one that scores ending the taxable maximum.
+#: Published 10 December 2026. The volume's options are web pages; these are
+#: the ones that score ending the taxable maximum (Option 49) and charging the
+#: net investment income tax on active owners' profits (Option 56).
 _CBO_62259 = "CBO, Options for Reducing the Deficit: 2027 to 2036"
 _CBO_62259_OPTION_49_URL = "https://www.cbo.gov/budget-options/62996"
+_CBO_62259_OPTION_56_URL = "https://www.cbo.gov/budget-options/63003"
 
 _CBO_58390 = (
     "CBO, letter to Rep. Kevin Brady and Rep. Jason Smith, 'Additional "
@@ -508,6 +521,13 @@ _TF_OPTIONS_3 = (
 _TF_OPTIONS_3_URL = (
     "https://taxfoundation.org/wp-content/uploads/2026/07/Options3_book_7-22.pdf"
 )
+
+_TF_CARBON_2019 = (
+    "Kyle Pomerleau and Elke Asen, 'Carbon Tax and Revenue Recycling: "
+    "Revenue, Economic, and Distributional Implications', Tax Foundation "
+    "(6 November 2019)"
+)
+_TF_CARBON_2019_URL = "https://taxfoundation.org/carbon-tax/"
 
 _CRS_IF13190 = (
     "Congressional Research Service, IF13190, 'The Mortgage Interest "
@@ -2188,6 +2208,133 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
         ),
     ),
     # ------------------------------------------------------------------
+    # REVIEW-typed-in-pages — the net investment income tax on active owners'
+    # profits: CBO's December 2026 estimate, on today's law
+    # ------------------------------------------------------------------
+    CalibratedTarget(
+        revision_id="expand_niit.v1",
+        policy_id="expand_niit",
+        official_10yr_billions=-250.0,
+        source_name="Joint Committee on Taxation, rounded by the record",
+        source_date="2024",
+        window="stated as 10-year; the document covers FY2022-2031",
+        entered_commit="unknown (predates the validation manifest)",
+        entered_date="2025-12-08",
+        first_scoring_run_commit="unknown (predates the validation manifest)",
+        superseded_by="expand_niit.v2",
+        reason=(
+            "A rounding of the $252.2B JCT estimated in November 2021 for the "
+            "House-passed Build Back Better bill (JCX-46-21), on the years "
+            "2022 to 2031 and on the law before July 2025. The module's annual "
+            "amount was that figure over ten, so the 0.0% this row reported "
+            "was arithmetic, and the page called a five-year-old figure a 2024 "
+            "one."
+        ),
+    ),
+    CalibratedTarget(
+        revision_id="expand_niit.v2",
+        policy_id="expand_niit",
+        official_10yr_billions=-342.2,
+        source_name=(
+            "Congressional Budget Office (data source: staff of the Joint "
+            "Committee on Taxation)"
+        ),
+        source_document=_CBO_62259,
+        source_url=_CBO_62259_OPTION_56_URL,
+        source_date="2026-12",
+        source_table=(
+            "Option 56, 'Expand the Base of the NIIT to Include the Income of "
+            "Active Participants in S Corporations and Limited Partnerships', "
+            "column 2027-2036"
+        ),
+        source_row="Decrease (-) in the deficit",
+        source_page="option page 63003",
+        window="FY2027-2036",
+        entered_commit=TYPED_IN_ENTERED_COMMIT,
+        entered_date=TYPED_IN_ENTERED_DATE,
+        first_scoring_run_commit=TYPED_IN_FIRST_SCORED_COMMIT,
+        reason=(
+            "The newest published estimate of the design, on today's law and "
+            "from the official scorekeeper: the 3.8 percent tax on the profits "
+            "of people who work in the S corporation or limited partnership "
+            "they own, from January 2027. No source in this repository gives "
+            "those profits by size of income, so the payroll module now "
+            "repeats CBO's yearly path instead of a flat amount. A repeated "
+            "score is not a test, so the row stays with the tuned ones."
+        ),
+        note=(
+            "CBO's path is 17.9, 33.7, 33.5, 33.6, 33.5, 34.6, 36.0, 37.8, "
+            "39.7 and 41.9. Tax Foundation's Options 3.0 scores a similar "
+            "design, all active pass-through income, at $469.6B over calendar "
+            "years 2027-2036 (Option 12). Treasury's fiscal 2025 budget had "
+            "$393.2B over FY2025-2034 for a version limited to incomes above "
+            "$400,000, on the law before July 2025."
+        ),
+    ),
+    # ------------------------------------------------------------------
+    # REVIEW-typed-in-pages — the $50 carbon tax: a published estimate the
+    # September search had missed, in place of the module's own calibration
+    # ------------------------------------------------------------------
+    CalibratedTarget(
+        revision_id="carbon_tax_50.v1",
+        policy_id="carbon_tax_50",
+        official_10yr_billions=-1_700.0,
+        source_name="none (the climate module's own calibration)",
+        source_date="2024",
+        window="stated as 10-year; no document",
+        entered_commit="unknown (predates the validation manifest)",
+        entered_date="2025-12-08",
+        first_scoring_run_commit="unknown (predates the validation manifest)",
+        superseded_by="carbon_tax_50.v2",
+        reason=(
+            "The figure was the climate module's own calibration target, by "
+            "the module's admission, so comparing the score with it measured "
+            "nothing. Lane H9 searched on 2026-09-09, recorded that no "
+            "published ten-year estimate of a $50 tax rising 5 percent a year "
+            "exists, and left the figure as a candidate for withdrawal. That "
+            "search missed one: Tax Foundation's of November 2019. What else "
+            "the search found still holds. Treasury's Working Paper 115 has "
+            "$2,221B over 2019-2028 for a $49 tax rising 2 percent a year "
+            "after inflation, and the Rhodium Group's $1,682B to $1,781B for "
+            "2020-2029 is in 2016 dollars, also for a 2 percent rise."
+        ),
+    ),
+    CalibratedTarget(
+        revision_id="carbon_tax_50.v2",
+        policy_id="carbon_tax_50",
+        official_10yr_billions=-1_877.0,
+        source_name="Tax Foundation",
+        source_document=_TF_CARBON_2019,
+        source_url=_TF_CARBON_2019_URL,
+        source_date="2019-11",
+        source_table=(
+            "Revenue Effect of a $50 per Metric Ton Carbon Tax, Escalating at "
+            "5 Percent Per Year, 2020-2029 (billions of dollars)"
+        ),
+        source_row="Net Revenue (After Excise Tax Offset)",
+        source_page="web page; the table has no number",
+        window="2020-2029",
+        entered_commit=TYPED_IN_ENTERED_COMMIT,
+        entered_date=TYPED_IN_ENTERED_DATE,
+        first_scoring_run_commit=TYPED_IN_FIRST_SCORED_COMMIT,
+        reason=(
+            "The one published ten-year estimate of the design this row "
+            "scores: $50 a metric ton, rising 5 percent a year. The net row is "
+            "taken because it is a change in the deficit, after the income and "
+            "payroll taxes a carbon tax lowers; the gross row is $2,607B. No "
+            "constant of the climate module was set from it, so the row leaves "
+            "the tuned ones."
+        ),
+        note=(
+            "THE YEARS DIFFER: the estimate covers 2020 to 2029 and the row is "
+            "scored over FY2025-2034. The estimate also takes off the income "
+            "and payroll taxes a carbon tax lowers, and the calculator does "
+            "not. So a small gap here is not evidence of accuracy. Tax "
+            "Foundation's years: 181, 180, 180, 179, 178, 184, 190, 195, 202 "
+            "and 209, which add to 1,878 because each is rounded."
+        ),
+    ),
+    # ------------------------------------------------------------------
     # H9 — IRA credit repeal: a repeal score, not a cost projection
     # ------------------------------------------------------------------
     CalibratedTarget(
@@ -2805,39 +2952,6 @@ EXAMINED_NOT_REVISED: dict[str, str] = {
         "The row is also a locked id in `holdout.py`'s "
         "revenue-scorecard-post-lock-2026-05-02 protocol, which has no "
         "re-registration path."
-    ),
-    "carbon_tax_50": (
-        "Searched on 2026-09-09. NO published ten-year estimate of a carbon "
-        "tax starting at $50 per metric ton with a 5% annual escalator "
-        "exists, and the carried -$1,700B is `climate.py`'s own calibration "
-        "target by the module's own admission ('Calibrated so $50/ton yields "
-        "~$170B/yr avg -> ~$1.7T/10yr'). Two published totals sit near the "
-        "design and both use a 2% REAL escalator, not 5%. Treasury's Office "
-        "of Tax Analysis Working Paper 115 (January 2017), 'Methodology for "
-        "Analyzing a Carbon Tax', p. 10: a tax starting at '$49 per metric "
-        "ton CO2-e on January 1, 2019 and rising at roughly a 2 percent real "
-        "rate' raises '$2,221 billion in net revenue over the 10-year window "
-        "from 2019 through 2028' ($1,846B if confined to energy-related CO2; "
-        "gross $2,962B before the 25% excise offset). And Rhodium Group for "
-        "Columbia SIPA's Center on Global Energy Policy (July 2018), Table 2, "
-        "report p. 50: a '$50/ton' scenario 'rises at an approximately 2 "
-        "percent real rate annually' raising $1,682-1,781 billion of 2016 "
-        "dollars over 2020-2029. THE CARRIED FIGURE FALLS INSIDE THAT RANGE, "
-        "AND THAT IS NOT EVIDENCE: the window is six years earlier, the units "
-        "are 2016 dollars, and the escalator is not the module's, so the "
-        "coincidence is two offsetting differences rather than agreement -- "
-        "which is exactly why it is not adopted as a range revision. CRS "
-        "R45625 Table 1 (report p. 23) reports annual 2020 figures only and "
-        "its one $50/5% line is a single-year 2040 range ('approximately $250 "
-        "billion to $475 billion'). No JCT score of any carbon-fee bill "
-        "exists -- congress.gov records zero CBO cost estimates for S.1128 "
-        "(116th) -- and the '$2.1 / $2.3 trillion' figures in Whitehouse "
-        "press releases carry no window and no JCX number. CBO's own Option "
-        "73 alternative 1 is the one figure on this repository's window with "
-        "the module's exact escalator, $919.3B FY2025-2034 for $25/ton rising "
-        "5% -- and doubling it would be constructing a target. Left in place "
-        "and named in `HSB_h9_provenance.md` as a retirement candidate: a "
-        "target that restates the model's own calibration is not a benchmark."
     ),
 }
 
