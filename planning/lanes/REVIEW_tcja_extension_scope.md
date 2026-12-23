@@ -259,3 +259,94 @@ The six carried rows become tests again when the calculator prices them itself:
 The stand-alone "AMT: Extend TCJA Relief" proposal still scores $450B, tuned to
 a superseded figure, beside the $1,567.4B this lane carries for the same
 provision. It belongs to the AMT module and is not touched here.
+
+## Outturn
+
+*Appended 2026-12-23. The targets were entered in `b2f91db8` and first scored in
+`15a78df8`.*
+
+### 1. What was registered, and what came out
+
+Every figure in §4.1 to §4.4 came out as printed there, to the last decimal
+shown.
+
+| | registered | measured |
+|---|--:|--:|
+| Extend everything, FY2026–2035 | +$3,893.4B | **+$3,893.4B** |
+| Extend everything except the SALT cap | +$5,049.0B | **+$5,049.0B** |
+| Extend the rate cuts only | +$2,453.6B | **+$2,453.6B** |
+| The eleven comparison rows | §4.3 | equal to one decimal |
+| Tuned | 19 @ 3.5% | **19 @ 3.5%** |
+| ... held in place | 28 @ 8.1% | 28 @ 8.1% |
+| Real-policy checks | 40 @ 35.7% | **40 @ 35.7%** |
+| ... the seven rows put back | 47 @ 34.8% | 47 @ 34.8% |
+| ... retired held in | 42 @ 52.9% | 42 @ 52.9% |
+| Published targets | 102 of 105 | 102 of 105 |
+
+### 2. The falsification list
+
+1. No proposal and no row is more than $0.1B from §4.
+2. The 44 option checks have the same scores and errors as before, so every class
+   and every ceiling does too. `run_loo.py --donor-matrix` prints the same bytes.
+   Among the exported proposals only these three moved.
+3. The seven distribution tables read what they read before, 0.00 to 5.65
+   points. §4 says why that is worth less than it sounds.
+4. The parts add to CBO's printed path in every year, and each comes back to
+   both totals CRS prints. `tests/test_tcja_published_amounts.py` holds both.
+
+### 3. The AMT gap
+
+The AMT row is the largest gap left (49.0% under JCT), so I looked for its cause
+with the household file. The order in which JCT adds the provisions probably
+explains it. If all of the 2017 law had ended, the older AMT would raise $12.0B
+a year on 3.0 million returns, and the enacted relief is worth $11.3B. With the
+2017 rates already in place the older AMT raises $85.2B on 9.7 million returns,
+and the same relief is worth $82.8B. The order is worth about $71B a year. The
+gap to JCT is $74B a year.
+
+This is a check of direction and rough size only. The file's own figure for the
+older AMT with everything expired is about a sixth of the Tax Policy Center's
+($71.6B on 7.6 million returns in 2026), so its levels are too low. The public
+note says "probably" for that reason and gives no figures.
+
+### 4. The split under two "Who pays" tables has no source
+
+The tables for the full extension and the no-SALT-cap version split the total
+with fixed shares. Their code comment credits CBO publications 54796 and 60007,
+and from it I wrote a note under the tables in PR #399 that credited CBO's
+published table. I have now looked both up. The number 54796 belongs to a 2018
+budget option about taxing veterans' disability payments, and 60007 is a cost
+estimate for a land exchange. The tables now say that I could not trace the
+shares to a published table.
+
+The same file backs the "seven published distribution tables" that this
+repository checks itself against. I then opened every source it cites. Four are
+documents about something else, one cannot be found, and one is the right
+document with different figures. The seventh, CBO's table for the July 2025 law,
+is real, and its figures still need checking against CBO's workbook. That is why
+item 3 above is weak evidence. The next lane withdraws the tables that cannot be
+traced and enters published ones.
+
+### 5. Changed beyond the scores
+
+* **Gap notes.** Five approved notes explained rows that no longer test
+  anything, so they are gone. The AMT, SALT and estate notes are rewritten and
+  wait for the owner's approval.
+* **Outside estimates.** Penn Wharton's $3,388B covers what the calculator now
+  covers, so its scope difference is gone and CBO's $4,600B has gained one. CBO's
+  $3,423B, Treasury's $4,154B and CRFB's $3.9 and $5.1 trillion are entered as
+  `pending_check`, so they stay off the site until the owner has read them.
+* **Ask's notes.** Ten used the old figures or described the 2017 provisions as
+  due to expire. `tests/test_knowledge_figures.py` now ties the calculator
+  figures in the notes to the engine.
+* **Classroom.** The 2017-law assignment asked students to match $4.6 trillion.
+  It now asks them to take interest and the business provisions out of it.
+* **Source names.** The two proposals compared with CRS report R48286 name the
+  Congressional Research Service. The table number and what CRS repeats moved to
+  the note.
+
+### 6. Left for later
+
+* **Calculating the parts**, as §6 of the pre-registration says.
+* **The bill tracker** would score a bill read as extending the 2017 law against
+  the law before July 2025. No tracked bill is read that way today.

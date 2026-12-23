@@ -28,7 +28,7 @@ estimates:
     policy_step: null
     scope: null
     scope_notes: >-
-      CBO's round total for the whole table. It counts $605B of interest on the
+      A round total for the whole table. It counts $605B of interest on the
       added debt and $550B of business provisions, which the calculator leaves
       out. Without them the total is $3,423B.
     is_scorecard_target: false
@@ -79,15 +79,10 @@ estimates:
     policy_step: null
     scope: null
     scope_notes: >-
-      Individual and estate provisions only; PWBM's $4,011B total adds $623B of
-      business provisions the module does not extend.
+      Individual and estate provisions, the same ones the calculator extends.
+      PWBM's $4,011B total adds $623B of business provisions.
     is_scorecard_target: false
-    divergence_reasons:
-      - code: scope_bundling
-        summary: "Covers individual and estate provisions only, excluding $623B of business provisions."
-        detail: >-
-          Individual and estate provisions only; PWBM's $4,011B total adds
-          $623B of business provisions the module does not extend.
+    divergence_reasons: []
     provenance:
       url: "https://budgetmodel.wharton.upenn.edu/p/2024-05-22-tcja-extenders/"
       archive_url: null

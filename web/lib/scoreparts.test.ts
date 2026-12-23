@@ -63,6 +63,20 @@ test("when the page figure is the scorecard figure, the short sentence stands", 
   assert.equal(checkedSentence(none, -95, "FY2026-2035"), "No published score for this exact policy is on file.");
 });
 
+test("a tuned row's gap sentence does not put parentheses inside parentheses", () => {
+  const cred = {
+    own_row_official_billions: 5100,
+    own_row_model_billions: 5049,
+    own_row_abs_pct_error: 1,
+    own_row_tier: "fitted",
+    own_row_tier_label: "Fitted",
+  } as Credibility;
+  assert.equal(
+    checkedSentence(cred, 5049, "FY2026-2035"),
+    "Published score +$5,100.0B; this estimate is 1.0% away (tuned to match, not a test).",
+  );
+});
+
 test("checkedExtraNote keeps only the non-redundant qualifier after the em-dash", () => {
   const cred = {
     own_row_official_billions: -2171.1,

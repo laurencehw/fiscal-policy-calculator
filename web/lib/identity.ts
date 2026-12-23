@@ -341,6 +341,7 @@ export function shortProducer(identity: EstimateIdentity): string {
   if (/tax foundation/i.test(name)) return "Tax Foundation";
   if (/^cbo\b/i.test(name)) return "CBO";
   if (/congressional research|^crs\b/i.test(name)) return "CRS";
+  if (/responsible federal budget|^crfb\b/i.test(name)) return "CRFB";
   const brief = name.split(/[/;(]/)[0].trim();
   return brief.length > 22 ? `${brief.slice(0, 20)}…` : brief;
 }

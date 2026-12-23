@@ -67,6 +67,11 @@ export function displayedGapPct(point: number, published: number): number {
   return (Math.abs(point - published) / Math.abs(published)) * 100;
 }
 
+/** "tuned to match (not a test)" as "tuned to match, not a test", to go inside parentheses. */
+function withoutInnerParens(text: string): string {
+  return text.replace(/\s*\(([^()]*)\)/g, ", $1");
+}
+
 /**
  * The "Checked against" sentence. The scorecard's error is measured on the
  * published estimate's own window and terms, which can differ from the page's
@@ -78,7 +83,7 @@ export function checkedSentence(cred: Credibility, point: number, window: string
   const published = cred.own_row_official_billions;
   if (published === null) return "No published score for this exact policy is on file.";
   const tierText = tierSingular(cred.own_row_tier) || cred.own_row_tier_label;
-  const tier = tierText ? ` (${tierText.toLowerCase()})` : "";
+  const tier = tierText ? ` (${withoutInnerParens(tierText.toLowerCase())})` : "";
   const err = cred.own_row_abs_pct_error;
   if (err === null) return `Published score ${money(published)}${tier}.`;
   const shown = displayedGapPct(point, published);

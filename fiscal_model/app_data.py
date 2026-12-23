@@ -47,13 +47,16 @@ CBO_SCORE_MAP = {
     },
     "🏛️ TCJA Rates Only": {
         "official_score": 2158.7,
-        "source": "CRS R48286 Table 1 (transcribing CBO 60114/60271, JCT)",
+        "source": "Congressional Research Service",
         "source_date": "2024-11",
         "source_url": (
             "https://www.congress.gov/crs_external_products/R/HTML/"
             "R48286.web.html"
         ),
-        "notes": "Extend only individual rate bracket cuts, FY2025-2034",
+        "notes": (
+            "The rate cuts alone, FY2025-2034, from Table 1 of CRS report R48286, which "
+            "repeats the estimates of CBO and the Joint Committee on Taxation"
+        ),
     },
     # Corporate
     "🏢 Biden Corporate 28% (Treasury: -$1.35T)": {
@@ -223,13 +226,16 @@ CBO_SCORE_MAP = {
         # *five*-year column; the ten-year column reads \\$1,357.1B and JCT's
         # own JCX-35-25 row for the same provision reads \\$1,362.8B.
         "official_score": 1357.1,
-        "source": "CRS R48286 Table 1 (transcribing CBO 60114/60271)",
+        "source": "Congressional Research Service",
         "source_date": "November 2024",
         "source_url": (
             "https://www.congress.gov/crs_external_products/R/HTML/"
             "R48286.web.html"
         ),
-        "notes": "Maintain high AMT exemption beyond 2025",
+        "notes": (
+            "Keep the higher AMT exemption after 2025, FY2025-2034, from Table 1 of CRS "
+            "report R48286, which repeats CBO's estimate"
+        ),
     },
     "⚖️ Repeal Individual AMT ($450B)": {
         "official_score": 450.0,

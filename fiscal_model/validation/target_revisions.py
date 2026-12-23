@@ -191,7 +191,7 @@ TCJA_SCOPE_ENTERED_COMMIT = "b2f91db89a6bca7ca2fa05bbc87ce6624eb1f8ec"
 TCJA_SCOPE_ENTERED_DATE = "2026-12-23"
 
 #: Commit in which the two extension rows were first actually scored.
-TCJA_SCOPE_FIRST_SCORED_COMMIT = "pending (stamped in the following commit)"
+TCJA_SCOPE_FIRST_SCORED_COMMIT = "15a78df8769062b33e2658b2ba0b80a41562991c"
 
 #: Commit of owner decision (4) — ``planning/HIGH_STAKES_ACCURACY.md`` §4 —
 #: which withdraws the two pharma targets H9 searched and recommended

@@ -143,7 +143,7 @@ def _bracket_split_note(policy: Any) -> str:
     if isinstance(policy, TCJAExtensionPolicy):
         note = (
             "The split across income groups uses fixed shares that I could not trace to a "
-            "published table, so read it only for the pattern."
+            "published table."
         )
         if policy.lifts_salt_cap:
             note += " The cost of dropping the SALT cap uses fixed shares too."
