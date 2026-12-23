@@ -5,6 +5,7 @@
     "reason": null,
     "notes": [
       "This compares a 2030 cap of $42,040 that shrinks to $10,000 at high incomes with a 2030 cap of $10,000.",
+      "I checked this calculation against the Joint Committee on Taxation's table for ending a $10,000 cap. It gives 53% of that tax cut to returns with income below $500,000, and the Joint Committee gives them 29%. So the shares here for groups below $500,000 are probably too high.",
       "I do not show how many returns pay less. That depends on who itemizes, and the file has too many itemizers."
     ],
     "groupings": {
@@ -41,7 +42,7 @@
             "ceiling": 38600.0,
             "returns_millions": 34.01638059198543,
             "avg_tax_change": -1.1789613811510533,
-            "pct_of_income": -0.0030966799792689005,
+            "pct_of_income": -0.0030966799792689,
             "share_of_total": 0.002328718307250825,
             "pct_with_increase": null,
             "pct_with_decrease": null,
@@ -54,7 +55,7 @@
             "ceiling": 66750.0,
             "returns_millions": 34.0077259143898,
             "avg_tax_change": -3.489995446629306,
-            "pct_of_income": -0.005363717261590523,
+            "pct_of_income": -0.005363717261590524,
             "share_of_total": 0.006891785188210072,
             "pct_with_increase": null,
             "pct_with_decrease": null,
@@ -67,7 +68,7 @@
             "ceiling": 120000.0,
             "returns_millions": 33.87718928961749,
             "avg_tax_change": -17.453273522315886,
-            "pct_of_income": -0.016046690575969566,
+            "pct_of_income": -0.016046690575969563,
             "share_of_total": 0.03433314107639001,
             "pct_with_increase": null,
             "pct_with_decrease": null,
@@ -135,7 +136,7 @@
             "ceiling": 28205.0,
             "returns_millions": 17.027756449908928,
             "avg_tax_change": -0.5088860470112994,
-            "pct_of_income": -0.0016098450210344126,
+            "pct_of_income": -0.0016098450210344129,
             "share_of_total": 0.0005031613353079944,
             "pct_with_increase": null,
             "pct_with_decrease": null,
@@ -187,7 +188,7 @@
             "ceiling": 88005.0,
             "returns_millions": 16.99047191256831,
             "avg_tax_change": -13.628313636216918,
-            "pct_of_income": -0.01447126368930737,
+            "pct_of_income": -0.014471263689307368,
             "share_of_total": 0.013445496141452747,
             "pct_with_increase": null,
             "pct_with_decrease": null,
@@ -281,7 +282,7 @@
             "ceiling": 30000.0,
             "returns_millions": 16.4247916867031,
             "avg_tax_change": -0.7087721309498515,
-            "pct_of_income": -0.0020875234603525234,
+            "pct_of_income": -0.002087523460352524,
             "share_of_total": 0.0006759829951579734,
             "pct_with_increase": null,
             "pct_with_decrease": null,
@@ -320,7 +321,7 @@
             "ceiling": 75000.0,
             "returns_millions": 25.542711482695815,
             "avg_tax_change": -5.7247599406965755,
-            "pct_of_income": -0.0074251510182904825,
+            "pct_of_income": -0.007425151018290483,
             "share_of_total": 0.008490896478005475,
             "pct_with_increase": null,
             "pct_with_decrease": null,
@@ -359,7 +360,7 @@
             "ceiling": 500000.0,
             "returns_millions": 11.594408484517306,
             "avg_tax_change": -906.6839767332484,
-            "pct_of_income": -0.28353680570773887,
+            "pct_of_income": -0.2835368057077388,
             "share_of_total": 0.6104271003506091,
             "pct_with_increase": null,
             "pct_with_decrease": null,
@@ -399,10 +400,10 @@
   "economic": {
     "available": true,
     "model": "FRB/US-Lite (Federal Reserve calibrated)",
-    "conventional_billions": 119.32767522046848,
+    "conventional_billions": 119.32767522046846,
     "revenue_feedback_billions": 2.8112232222047617,
     "debt_service_billions": 16.185398649714486,
-    "dynamic_total_billions": 132.7018506479782,
+    "dynamic_total_billions": 132.70185064797818,
     "gdp_percent_years": 0.04016033174578231,
     "years": [
       2026,
@@ -425,7 +426,7 @@
       0.009324595990191259,
       0.008172895005595844,
       0.006421497516532969,
-      0.004768167074210495,
+      0.004768167074210496,
       0.0034254369961027728
     ],
     "employment_millions": [
@@ -437,7 +438,7 @@
       0.0059677414337224064,
       0.00523065280358134,
       0.0041097584105811,
-      0.0030516269274947164,
+      0.0030516269274947177,
       0.0021922796775057747
     ],
     "unemployment_rate_ppts": [
@@ -449,7 +450,7 @@
       -0.004662297995095629,
       -0.004086447502797922,
       -0.0032107487582664846,
-      -0.0023840835371052474,
+      -0.002384083537105248,
       -0.0017127184980513864
     ],
     "long_rate_ppts": [
@@ -473,7 +474,7 @@
       0.6527217193133881,
       0.572102650391709,
       0.44950482615730786,
-      0.33377169519473465,
+      0.3337716951947347,
       0.23978058972719413
     ],
     "debt_service_by_year": [
@@ -503,8 +504,8 @@
           18.762450712370285,
           19.47268988417173,
           20.21810472715163,
-          20.990384905368057,
-          21.80148015926155
+          20.99038490536806,
+          21.801480159261548
         ],
         "methodology": "Static + ETI behavioral response + optional FRB/US dynamic feedback",
         "confidence": null,
