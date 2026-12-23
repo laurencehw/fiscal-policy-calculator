@@ -71,11 +71,11 @@ export function WhoPays({ dist }: { dist: Distribution }) {
         {counted ? (
           <>
             <div className="stage">
-              <span className="q">Tax returns paying more</span>
+              <span className="q">{many} paying more</span>
               <span className="v">{pct(g.pct_with_increase ?? 0)}</span>
             </div>
             <div className="stage">
-              <span className="q">Tax returns paying less</span>
+              <span className="q">{many} paying less</span>
               <span className="v">{pct(g.pct_with_decrease ?? 0)}</span>
             </div>
           </>

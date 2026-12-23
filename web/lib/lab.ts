@@ -454,6 +454,7 @@ export function isCloseMatchATest(tierKey: FigureTierKey): TierTestAnswer {
 export function whoPaysCaveat({ engine, publishedBy }: Pick<LabWhoPays, "engine" | "publishedBy">): string {
   const split = {
     microsim: "The split comes from a separate calculation on a file of tax returns.",
+    score: "The split is the score's own, added up family by family.",
     synthetic: "The split is approximate, so read it for the pattern.",
     published: `The split is from ${publishedBy}.`,
   }[engine];

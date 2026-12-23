@@ -28,8 +28,9 @@ export function sizeClause(c: Pick<ScoreResult, "ten_year_deficit_impact" | "yea
   return total < 0 ? `Cuts the deficit by about ${each} a year` : `Adds about ${each} a year to the deficit`;
 }
 
-/** "tax filers" or "households": who the "Who pays" table groups. */
+/** "tax filers", "families" or "households": who the "Who pays" table groups. */
 export function unitWord(unit: string | undefined): string {
+  if (unit === "family") return "families";
   return unit === "household" ? "households" : "tax filers";
 }
 
@@ -83,6 +84,7 @@ export function whoClause(dist: Pick<Distribution, "groupings" | "sources"> | un
   const dollars = table.income_year ? ` (in ${table.income_year} dollars)` : "";
   const split = {
     microsim: "",
+    score: "",
     synthetic: " The split is approximate.",
     published: ` The split is from ${publishers(dist?.sources)}.`,
   }[table.engine];

@@ -77,6 +77,9 @@ export function totalCaption(g: DistGrouping): string {
 export function methodText(g: DistGrouping, notes: readonly string[] = []): string {
   // The notes on a published table say whose it is and what was done to it.
   if (g.engine === "published") return notes.join(" ");
+  if (g.engine === "score") {
+    return ["The score adds up families one by one, so this table is the score itself, split by income.", ...notes].join(" ");
+  }
   const microsim = g.engine === "microsim";
   const parts = [
     microsim
@@ -98,9 +101,10 @@ export function methodText(g: DistGrouping, notes: readonly string[] = []): stri
 
 /** The income boundaries between groups, as "$18K, $39K, $70K and $120K". */
 export function cutoffs(g: Pick<DistGrouping, "groups">): string {
-  const cuts = g.groups.slice(1).map(({ floor }) =>
-    floor >= 1_000_000 ? `$${(floor / 1_000_000).toFixed(1)}M` : `$${Math.round(floor / 1000)}K`,
-  );
+  const cuts = g.groups.slice(1).map(({ floor }) => {
+    if (floor >= 1_000_000) return `$${(floor / 1_000_000).toFixed(1)}M`;
+    return floor >= 1000 ? `$${Math.round(floor / 1000)}K` : `$${Math.round(floor)}`;
+  });
   return cuts.length < 2 ? cuts.join("") : `${cuts.slice(0, -1).join(", ")} and ${cuts[cuts.length - 1]}`;
 }
 
@@ -108,13 +112,17 @@ export function cutoffs(g: Pick<DistGrouping, "groups">): string {
 export function readingText(g: DistGrouping, key: GroupingKey): string {
   if (g.reading) return `${g.reading} A plus sign means the group pays more tax.`;
   const dollars = `in ${incomeYear(g)} dollars`;
+  const { one, many } = unitWords(g);
   const groups =
     key !== "jct_dollar" && g.equal_count
-      ? `Each group holds ${key === "decile" ? "a tenth" : "a fifth"} of tax returns, ranked by adjusted gross income, with cutoffs at ${cutoffs(g)} ${dollars}.`
-      : `Groups are fixed ranges of adjusted gross income ${dollars}, so they hold different numbers of returns.`;
+      ? `Each group holds ${key === "decile" ? "a tenth" : "a fifth"} of ${many.toLowerCase()}, ranked by adjusted gross income, with cutoffs at ${cutoffs(g)} ${dollars}.`
+      : `Groups are fixed ranges of adjusted gross income ${dollars}, so they hold different numbers of ${many.toLowerCase()}.`;
+  const rates = g.groups.some((row) => row.baseline_etr !== null && row.new_etr !== null);
   return (
-    `${groups} The average counts every return in the group, including those whose tax does not change. ` +
-    "A plus sign means the group pays more tax. Tax rates are income tax as a share of adjusted gross income, " +
-    "with this change added in the last column."
+    `${groups} The average counts every ${one} in the group, including those whose tax does not change. ` +
+    "A plus sign means the group pays more tax." +
+    (rates
+      ? " Tax rates are income tax as a share of adjusted gross income, with this change added in the last column."
+      : "")
   );
 }

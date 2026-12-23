@@ -18,6 +18,7 @@ import pandas as pd
 import pytest
 
 import api
+from fiscal_model.credits_current_law import changes_by_family
 from fiscal_model.distribution import DistributionalEngine, IncomeGroup, IncomeGroupType
 from fiscal_model.distribution_core import DistributionalAnalysis, DistributionalResult
 from fiscal_model.distribution_laws import (
@@ -37,7 +38,6 @@ from fiscal_model.tax_expenditures_core import raised_cap_schedule, salt_cap_sch
 #: for one year, in billions. None of these moves with a new CBO baseline.
 HOUSEHOLD_PAGES = {
     "across-the-board-rate-cut-5pp": -516.4,
-    "ctc-expansion-2021": -154.5,
     "ctc-extension": -76.2,
     "eitc-childless-expansion": -15.4,
     "medicare-surcharge-2pp": 49.8,
@@ -50,6 +50,8 @@ HOUSEHOLD_PAGES = {
     "top-rate-45": 64.0,
     "ultra-millionaire-surtax-3pp": 38.4,
 }
+#: Pages whose score adds up families, so the table is the score itself.
+SCORED_FAMILY_PAGES = {"ctc-expansion-2021"}
 #: Pages whose split comes from IRS income classes.
 BRACKET_PAGES = {
     "car-loan-interest-deduction-permanent",
@@ -70,7 +72,7 @@ PUBLISHED_PAGES = {
     "tcja-extension-no-salt-cap": -485.7,
     "tcja-full-extension": -382.1,
 }
-PAGES = sorted({*HOUSEHOLD_PAGES, *BRACKET_PAGES, *PUBLISHED_PAGES})
+PAGES = sorted({*HOUSEHOLD_PAGES, *SCORED_FAMILY_PAGES, *BRACKET_PAGES, *PUBLISHED_PAGES})
 #: Pages of proposals that reach part of a tax break. Only the split of the whole
 #: break is published, so they quote it and show no table.
 WHOLE_BREAK_PAGES = {"cap-employer-health-exclusion", "step-up-basis-eliminate"}
@@ -174,6 +176,34 @@ class TestSiteTables:
         assert table["income_year"] == 2023
         assert table["own_total_billions"] == pytest.approx(HOUSEHOLD_PAGES[preset_id], abs=0.1)
 
+    @pytest.mark.parametrize("preset_id", sorted(SCORED_FAMILY_PAGES))
+    def test_a_score_built_from_families_is_its_own_table(self, preset_id):
+        policy, _, view = _page(preset_id)
+        # The lowest tenth would hold only families with no income, and more of
+        # those than a tenth. The page shows fifths and income ranges.
+        assert set(view["groupings"]) == {"quintile", "jct_dollar"}
+        families = changes_by_family(policy, 2026)
+        for table in view["groupings"].values():
+            assert (table["engine"], table["unit"]) == ("score", "family")
+            assert table["year"] == table["income_year"] == 2026
+            assert table["own_total_billions"] is None
+            assert table["counts_measured"] is True
+            assert sum(g["returns_millions"] for g in table["groups"]) == pytest.approx(
+                families["weight"].sum() / 1e6, abs=1e-4
+            )
+            for g in table["groups"]:
+                assert g["pct_of_income"] is g["baseline_etr"] is g["new_etr"] is None
+            # Nothing is scaled: the table's own total is the score's.
+            raw = DistributionalEngine().analyze_policy(policy, year=2026)
+            assert table["total_tax_change_billions"] == pytest.approx(raw.total_tax_change)
+        shares = [g["share_of_total"] for g in view["groupings"]["quintile"]["groups"]]
+        assert shares == pytest.approx([0.226, 0.193, 0.209, 0.219, 0.154], abs=0.001)
+        assert "$2,200 a child in 2026" in view["notes"][0]
+        assert "do not file a tax return" in view["notes"][1]
+        nothing_taxed = families["weight"][families["agi"] == 0].sum() / 1e6
+        assert f"About {nothing_taxed:.0f} million of the families" in view["notes"][1]
+        assert nothing_taxed > 0.9 * view["groupings"]["quintile"]["groups"][0]["returns_millions"]
+
     @pytest.mark.parametrize("preset_id", sorted(BRACKET_PAGES))
     def test_the_bracket_method_counts_nobody(self, preset_id):
         table = _fifths(preset_id)
@@ -205,7 +235,7 @@ class TestSiteTables:
                 assert (g["pct_of_income"] is None) is corporate
 
     def test_only_a_published_table_names_a_source_and_explains_its_groups(self):
-        for preset_id in {*HOUSEHOLD_PAGES, *BRACKET_PAGES}:
+        for preset_id in {*HOUSEHOLD_PAGES, *SCORED_FAMILY_PAGES, *BRACKET_PAGES}:
             view = _page(preset_id)[2]
             assert "sources" not in view
             assert all("reading" not in table for table in view["groupings"].values())
@@ -313,11 +343,20 @@ class TestTwoLaws:
         assert after.baseline == {}
         assert after.reform == {"salt_cap": raised_cap_schedule(2030)}
 
-    @pytest.mark.parametrize("preset_id", ["ctc-expansion-2021", "ctc-extension"])
-    def test_child_credits_start_from_the_credit_their_score_starts_from(self, preset_id):
-        law = policy_to_microsim_law(_page(preset_id)[0])
-        assert law.baseline["ctc_amount"] == 1_000
-        assert law.reform["ctc_amount"] > 1_000
+    @pytest.mark.parametrize(
+        ("preset_id", "year", "amount"),
+        [
+            ("ctc-extension", 2026, 1_000),
+            ("ctc-expansion-2021", 2026, 2_200),
+            ("ctc-expansion-2021", 2035, 2_700),
+        ],
+    )
+    def test_child_credits_start_from_the_credit_their_score_starts_from(
+        self, preset_id, year, amount
+    ):
+        law = policy_to_microsim_law(_page(preset_id)[0], year)
+        assert law.baseline["ctc_amount"] == amount
+        assert law.reform["ctc_amount"] > amount
 
     def test_the_rates_only_extension_starts_from_the_expired_schedule(self):
         law = policy_to_microsim_law(_page("tcja-rates-only")[0])

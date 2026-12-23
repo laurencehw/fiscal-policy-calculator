@@ -5,9 +5,9 @@ A distribution table is a difference between two tax bills: the one under the
 law the score starts from, and the one under the proposal. The household
 calculator's own defaults are 2025 rules with the old $10,000 SALT cap, which
 is the right starting law for most proposals and the wrong one for a few. The
-SALT presets start from the raised cap now in law, the child-credit presets
-from the smaller credit that applied before the 2017 tax law, and the
-rates-only extension from the pre-2018 brackets.
+SALT presets start from the raised cap now in law, the 2021 child credit from
+today's, the child-credit extension from the smaller credit that applied before
+the 2017 tax law, and the rates-only extension from the pre-2018 brackets.
 :func:`policy_to_microsim_law` names both sides.
 
 :func:`fiscal_model.distribution_effects.policy_to_microsim_reforms` states one
@@ -134,7 +134,26 @@ def extends_only_the_rates(policy: Any) -> bool:
     }
 
 
-def _credit_law(policy: Any) -> MicrosimLaw | None:
+def scored_by_family(policy: Any) -> bool:
+    """Whether the score adds up families, so that its own results are the split."""
+    from .credits import TaxCreditPolicy
+
+    return isinstance(policy, TaxCreditPolicy) and policy.scores_by_year()
+
+
+def _credit_law(policy: Any, year: int) -> MicrosimLaw | None:
+    if scored_by_family(policy):
+        from .credits_current_law import schedules as schedules_in
+
+        today, proposal = schedules_in(policy, year)
+        return MicrosimLaw(
+            baseline=today,
+            reform=proposal,
+            note=(
+                "This compares the proposal with today's child credit, which is "
+                f"${today['ctc_amount']:,.0f} a child in {year}."
+            ),
+        )
     schedules = policy.credit_schedules()
     if schedules is None:
         return None
@@ -200,7 +219,7 @@ def policy_to_microsim_law(policy: Any, year: int = 2025) -> MicrosimLaw | None:
     if type(policy) is TaxPolicy:
         return _rate_change_law(policy)
     if isinstance(policy, TaxCreditPolicy):
-        return _credit_law(policy)
+        return _credit_law(policy, year)
     if isinstance(policy, TaxExpenditurePolicy) and (
         policy.expenditure_type is TaxExpenditureType.SALT
     ):
@@ -247,4 +266,5 @@ __all__ = [
     "extends_only_the_rates",
     "first_year_in_force",
     "policy_to_microsim_law",
+    "scored_by_family",
 ]
