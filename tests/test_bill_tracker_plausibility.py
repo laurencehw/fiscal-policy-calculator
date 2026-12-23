@@ -53,6 +53,17 @@ CAMT_REPEAL = {
     "confidence": "high",
     "provision_text": "This bill repeals the corporate alternative minimum tax (CAMT).",
 }
+#: H.R. 1700 and S. 770 as stored: a tax on earnings above $250,000, read as a
+#: taxable maximum raised by $73,900 (the distance from $176,100).
+DONUT_AS_CAP = {
+    "policy_type": "payroll",
+    "parameters": {"rate_change": 0.0, "cap_change": 73900},
+    "confidence": "high",
+    "provision_text": (
+        "The bill extends payroll taxes on wages, salaries, and self-employment earnings to income above "
+        "$250,000. (In 2025, the maximum amount subject to Social Security payroll tax is $176,100.)"
+    ),
+}
 CLEAN_RATE_RISE = {
     "policy_type": "corporate",
     "parameters": {"rate_change": 0.07},
@@ -134,6 +145,37 @@ def test_auto_scorer_downgrades_an_implausible_total():
     score = AutoScorer(scorer=scorer).score(mapping)
     assert score is not None and score.confidence == "low"
     assert "above the $500B" in score.notes
+
+
+@pytest.mark.parametrize("cap_change", [73900, 73.9, "73900"])
+def test_a_change_in_the_taxable_maximum_is_withheld(cap_change):
+    """The prompt has one field for two different taxes, so a person checks it."""
+    reading = {**DONUT_AS_CAP, "parameters": {"rate_change": 0.0, "cap_change": cap_change}}
+    problems = provision_problems(reading)
+    assert len(problems) == 1
+    assert "taxable maximum" in problems[0] and "a person has to check it" in problems[0]
+
+
+@pytest.mark.parametrize("cap_change", [0, 0.0, None])
+def test_a_payroll_reading_without_a_cap_change_is_not_withheld_for_one(cap_change):
+    reading = {**DONUT_AS_CAP, "parameters": {"rate_change": 0.0, "cap_change": cap_change}}
+    assert not any("taxable maximum" in p for p in provision_problems(reading))
+
+
+def test_auto_scorer_withholds_a_cap_reading_whose_total_looks_ordinary():
+    """The calculator scores a cap change now, so the $500B ceiling is not enough."""
+    from bill_tracker.auto_scorer import AutoScorer
+    from bill_tracker.provision_mapper import MappingResult
+
+    reading = {**DONUT_AS_CAP, "parameters": {"rate_change": 0.0, "cap_change": 30000}}
+    mapping = MappingResult(
+        bill_id="s-1-119", policies=[reading], confidence="high", confidence_reason="", extraction_method="llm"
+    )
+    score = AutoScorer().score(mapping)
+    assert score is not None
+    assert -MAX_LLM_TEN_YEAR_BILLIONS < score.ten_year_cost_billions < -100.0
+    assert score.confidence == "low"
+    assert "taxable maximum" in score.notes
 
 
 def test_looks_fiscal_gates_the_extractor():

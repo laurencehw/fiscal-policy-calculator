@@ -160,11 +160,17 @@ CBO_SCORE_MAP = {
         ),
     },
     # Payroll Tax
-    "💰 SS Cap to 90% (CBO: -$800B)": {
-        "official_score": -800.0,
-        "source": "CBO",
-        "source_date": "2024",
-        "notes": "Raise SS wage cap from \\$168K to ~\\$305K",
+    "💰 SS Cap to 90% (CBO: -$728B)": {
+        # Target revision ss_cap_90_pct.v2: the carried -\\$800B was CBO's 2018
+        # figure (\\$804.9B of revenue over FY2019-2028), rounded.
+        "official_score": -727.6,
+        "source": "CBO, Options 2025-2034, Option 62 alternative 1",
+        "source_date": "2024-12",
+        "source_url": "https://www.cbo.gov/budget-options/60955",
+        "notes": (
+            "Raise the taxable maximum to cover 90% of earnings (\\$305,100 in "
+            "2024), FY2025-2034"
+        ),
     },
     "💰 SS Donut Hole $250K (-$1.43T)": {
         # H9 target revision (ss_donut_250k.v2). The credited source publishes
@@ -186,11 +192,16 @@ CBO_SCORE_MAP = {
         "source_url": "https://www.cbo.gov/publication/60557",
         "notes": "Apply payroll tax above \\$250K (donut hole), FY2025-2034",
     },
-    "💰 Eliminate SS Cap (-$3.2T)": {
-        "official_score": -3200.0,
-        "source": "SS Trustees",
-        "source_date": "2024",
-        "notes": "Apply SS tax to all wages (no cap)",
+    "💰 Eliminate SS Cap (-$1.89T)": {
+        # Target revision ss_eliminate_cap.v2. The carried -\\$3,200B was
+        # credited to the Trustees, who publish this provision only in percent
+        # of taxable payroll. CBO scored it for the first time in December
+        # 2026, on the stub with no added benefits.
+        "official_score": -1893.3,
+        "source": "CBO, Options 2027-2036, Option 49 (no additional benefits)",
+        "source_date": "2026-12",
+        "source_url": "https://www.cbo.gov/budget-options/62996",
+        "notes": "Apply the tax to all wages, with no added benefits, FY2027-2036",
     },
     "💰 Social Security COLA on the Chained CPI (-$204B)": {
         "official_score": -204.2,
@@ -900,10 +911,12 @@ PRESET_POLICIES = {
         "is_estate": True,
         "estate_type": "eliminate",
     },
-    "💰 SS Cap to 90% (CBO: -$800B)": {
+    "💰 SS Cap to 90% (CBO: -$728B)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Raise Social Security cap to cover 90% of wages (~\\$305K). Raises ~\\$800B.",
+        "description": (
+            "Raise the cap on wages subject to the Social Security payroll tax until it covers 90% of all earnings: about \\$334K in 2026, up from \\$184,500. Published estimate: \\$728B over FY2025-2034 (CBO, Options for Reducing the Deficit: 2025 to 2034, Option 62 alternative 1). This calculator prices it from Social Security wage statistics against each year's taxable maximum. On CBO's own window and baseline, it comes out about 11% higher."
+        ),
         "is_tcja": False,
         "is_corporate": False,
         "is_payroll": True,
@@ -920,10 +933,12 @@ PRESET_POLICIES = {
         "is_payroll": True,
         "payroll_type": "donut_250k",
     },
-    "💰 Eliminate SS Cap (-$3.2T)": {
+    "💰 Eliminate SS Cap (-$1.89T)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Eliminate Social Security wage cap entirely. Raises ~\\$3.2T over 10 years.",
+        "description": (
+            "Apply the Social Security payroll tax to all wages by removing the cap, with no added benefits for the newly taxed pay. Published estimate: \\$1,893B over FY2027-2036 (CBO, Options for Reducing the Deficit: 2027 to 2036, Option 49). This calculator prices it from Social Security wage statistics against each year's taxable maximum. On CBO's own window and baseline, it comes out about 11% higher."
+        ),
         "is_tcja": False,
         "is_corporate": False,
         "is_payroll": True,

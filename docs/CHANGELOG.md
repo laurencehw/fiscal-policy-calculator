@@ -3,6 +3,26 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-23 — The three Social Security cap designs share one sourced method
+
+Record: [`planning/lanes/REVIEW_social_security_cap.md`](../planning/lanes/REVIEW_social_security_cap.md). Erratum `ERR-2026-010`.
+
+- **The error.** Removing the taxable maximum was scored at −$3,200.0B because a yearly amount had been typed in to produce that figure, and the page credited it to the Social Security Trustees. No Trustees report prints a ten-year dollar score. The 90 percent maximum was typed in the same way from CBO's 2018 volume, rounded, and dated 2024.
+- **The fix.** Both designs now read the wages that would become taxable from the Social Security Administration's wage distribution, on CBO's path for the maximum, as the $250,000 design has since lane B3. No constant is fitted to a target.
+- **Proposals:** no maximum −$3,200.0B → **−$2,023.2B**, 90 percent maximum −$800.0B → **−$835.8B**.
+- **Comparisons:** both rows moved to CBO's own tables, entered before the new method was run. No maximum: −$2,100.1B against CBO's −$1,893.3B (December 2026, Option 49), **10.9%** over. 90 percent maximum: −$804.1B against −$727.6B (December 2024, Option 62), **10.5%** over. Both had read 0.0%, which was arithmetic. The tuned tier goes from 14 rows to 12.
+- **Build:** the published prices are now −$1,893.3B and −$727.6B, so four of the five starting packages save less.
+- **Bill tracker:** a bill read as changing the maximum is held for a person to check, because the reader cannot tell that from a tax on earnings above a threshold.
+- **Ask:** its Social Security note is rewritten on the 2026 Trustees Report. It had the 2025 dates and shortfall.
+- **Package builder library:** `compose_and_score`, which no page calls, could fall short of a revenue floor and could hold two designs of one reform, such as two versions of the Social Security cap. It now does neither.
+
+## 2026-12-23 — Tariff pages name the law they start from (PR #400)
+
+Erratum `ERR-2026-009`. No score moved.
+
+- Every tariff score is a change from 2024's tariffs, and the pages had named the February 2026 baseline as the starting point. They now name both, and say which tariffs have since been imposed, struck down or refunded.
+- No starting package holds a tariff any more.
+
 ## 2026-12-23 — Each "Who pays" table adds up to its page's score
 
 Record: [`planning/lanes/REVIEW_who_pays_tables.md`](../planning/lanes/REVIEW_who_pays_tables.md). Erratum `ERR-2026-008`. No score, validation row or published-table check moved.

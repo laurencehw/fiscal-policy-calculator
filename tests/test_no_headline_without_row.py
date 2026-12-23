@@ -124,7 +124,7 @@ def test_every_badge_names_its_tier():
 
 
 def test_the_tier_composition_is_what_the_lane_registered():
-    """14 fitted / 33 unfitted reconstructions / 1 out-of-sample. If this moves,
+    """12 fitted / 35 unfitted reconstructions / 1 out-of-sample. If this moves,
     a benchmark changed tier and the docs quoting it are stale.
 
     H6 registered 20 / 21 / 3; H9's provenance pass then moved five fitted
@@ -150,12 +150,16 @@ def test_the_tier_composition_is_what_the_lane_registered():
 
     Lane BL1 added the four temporary deductions as reconstructions,
     and lane BL2 two Social Security options.
+
+    Lane REVIEW-SS-cap took the constants off ``ss-cap-90pct`` and
+    ``ss-cap-eliminate``. Both are priced from SSA's wage distribution now, so
+    both moved from fitted to reconstruction: 14 / 33 became 12 / 35.
     """
     counts: dict[str, int] = {}
     for preset_id in PRESET_ID_TO_SCORECARD_ID:
         tier = get_validation_badge(preset_id)["tier"]
         counts[tier] = counts.get(tier, 0) + 1
-    assert counts == {"fitted": 14, "reconstruction": 33, "out_of_sample": 1}
+    assert counts == {"fitted": 12, "reconstruction": 35, "out_of_sample": 1}
 
 
 def test_the_three_tiers_are_never_collapsed_into_one_claim():
@@ -302,7 +306,8 @@ def _context(preset_id: str) -> str:
 
 
 def test_confidence_is_keyed_to_the_tier_not_to_score_map_membership():
-    fitted = _context("ss-cap-eliminate")
+    # Cap elimination until lane REVIEW-SS-cap took its constant away.
+    fitted = _context("amt-repeal-corporate")
     reconstruction = _context("drug-reference-pricing")
     # Lane R2 retired medicare-surcharge-2pp's row, so the out-of-sample
     # exemplar is now the one Tier 1 preset whose target is a printed document

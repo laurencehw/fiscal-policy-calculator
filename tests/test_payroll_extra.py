@@ -10,7 +10,7 @@ from fiscal_model.payroll import (
     CBO_PAYROLL_ESTIMATES,
     SOCIAL_SECURITY_PARAMS,
     PayrollTaxPolicy,
-    covered_wages_above,
+    covered_wages_above_level,
     create_biden_payroll_proposal,
     create_expand_niit,
     create_medicare_rate_increase,
@@ -19,6 +19,8 @@ from fiscal_model.payroll import (
     create_ss_eliminate_cap,
     create_ss_rate_increase,
     estimate_payroll_revenue,
+    ssa_wages_above,
+    taxable_maximum,
 )
 from fiscal_model.policies import PolicyType
 from fiscal_model.scoring import FiscalPolicyScorer
@@ -50,25 +52,33 @@ def test_get_effective_ss_cap_branches():
         ss_cap_change=10_000,
     )
 
+    # Every branch but ``ss_new_cap`` moves with CBO's published maximum:
+    # $176,100 in 2025 and $184,500 in 2026.
     assert eliminate_cap.get_effective_ss_cap(2026) is None
     assert new_cap.get_effective_ss_cap(2026) == 250_000
-    assert cover_90.get_effective_ss_cap(2025) == pytest.approx(305_000 * 1.044)
-    assert shifted_cap.get_effective_ss_cap(2026) == pytest.approx((176_100 + 10_000) * 1.044)
+    assert cover_90.get_effective_ss_cap(2026) == pytest.approx(184_500 * 305_100 / 168_600)
+    assert shifted_cap.get_effective_ss_cap(2025) == pytest.approx(186_100)
+    assert shifted_cap.get_effective_ss_cap(2026) == pytest.approx(184_500 * 186_100 / 176_100)
+    # A policy that leaves the cap alone reads the current-law one.
+    assert create_ss_donut_hole().get_effective_ss_cap(2026) == taxable_maximum(2026) == 184_500
 
 
-def test_covered_wages_above_anchors_and_interpolates():
-    rate = SOCIAL_SECURITY_PARAMS["rate_combined"]
-    assert covered_wages_above(250_000) * rate == pytest.approx(270.0, rel=1e-3)
-    assert covered_wages_above(176_100) * rate == pytest.approx(320.0, rel=1e-3)
-    # Higher thresholds must have strictly less covered wages (Pareto tail).
-    assert covered_wages_above(400_000) < covered_wages_above(250_000)
-    assert covered_wages_above(500_000) < covered_wages_above(400_000)
-    # Interpolation is between tabulated anchors, not linear ACS scaling.
-    mid = covered_wages_above(375_000)
-    assert covered_wages_above(400_000) < mid < covered_wages_above(305_000)
+def test_covered_wages_above_a_level():
+    # The anchor year is SSA's own table, unscaled.
+    assert covered_wages_above_level(2025, 250_000) == pytest.approx(ssa_wages_above(250_000))
+    # Higher levels leave strictly less above them.
+    above = [
+        covered_wages_above_level(2030, level)
+        for level in (176_100, 250_000, 305_000, 375_000, 400_000, 500_000, 2_000_000)
+    ]
+    assert above == sorted(above, reverse=True)
+    assert min(above) > 0
+    # And a fixed level holds more wages every year.
+    path = [covered_wages_above_level(year, 250_000) for year in range(2025, 2037)]
+    assert path == sorted(path)
 
 
-def test_estimate_static_revenue_effect_uses_ssa_bands():
+def test_a_donut_in_a_combined_policy_reads_the_wage_distribution():
     policy = PayrollTaxPolicy(
         name="Combined",
         description="Combined",
@@ -80,7 +90,10 @@ def test_estimate_static_revenue_effect_uses_ssa_bands():
     )
 
     effect = policy.estimate_static_revenue_effect(0)
-    expected_donut = covered_wages_above(500_000) * SOCIAL_SECURITY_PARAMS["rate_combined"]
+    expected_donut = (
+        covered_wages_above_level(policy.start_year, 500_000)
+        * SOCIAL_SECURITY_PARAMS["rate_combined"]
+    )
     expected_total = expected_donut + 90.0 + 70.0 + CBO_PAYROLL_ESTIMATES["expand_niit_annual"]
 
     assert effect == pytest.approx(expected_total)
@@ -99,14 +112,15 @@ def test_estimate_static_revenue_effect_prefers_calibrated_value():
 
 
 def test_estimate_behavioral_offset_sign_and_avoidance_branches():
-    # Lane B3 moved a *pure* donut onto the income-and-payroll offset rule
-    # (tests/test_ss_donut_mechanism.py); eliminating the cap takes this
-    # high-avoidance branch the same way the donut used to.
+    # A donut or a cap change on its own takes the income-and-payroll offset
+    # rule (tests/test_ss_donut_mechanism.py, tests/test_ss_cap_mechanism.py).
+    # One combined with a rate change still takes this high-avoidance branch.
     high_avoidance = PayrollTaxPolicy(
-        name="Uncapped",
-        description="Uncapped",
+        name="Uncapped with a higher rate",
+        description="Uncapped with a higher rate",
         policy_type=PolicyType.PAYROLL_TAX,
         ss_eliminate_cap=True,
+        ss_rate_change=0.01,
         labor_supply_elasticity=0.1,
         tax_avoidance_elasticity=0.15,
     )
@@ -130,11 +144,16 @@ def test_estimate_behavioral_offset_sign_and_avoidance_branches():
 
 
 def test_factory_helpers_use_window_average_annuals():
-    assert create_ss_cap_90_percent().annual_revenue_change_billions == pytest.approx(80.0)
-    # Lane B3: the donut carries no annual; it is priced from SSA's wage
-    # distribution year by year (tests/test_ss_donut_mechanism.py).
-    assert create_ss_donut_hole().annual_revenue_change_billions is None
-    assert create_ss_eliminate_cap().annual_revenue_change_billions == pytest.approx(320.0)
+    # Lanes B3 and REVIEW-SS-cap: the donuts and the cap changes carry no
+    # annual. They are priced from SSA's wage distribution year by year.
+    for policy in (
+        create_ss_cap_90_percent(),
+        create_ss_donut_hole(),
+        create_ss_eliminate_cap(),
+        create_biden_payroll_proposal(),
+    ):
+        assert policy.annual_revenue_change_billions is None, policy.name
+        assert policy.uses_wage_distribution(), policy.name
     assert create_expand_niit().annual_revenue_change_billions == pytest.approx(25.0)
 
     ss_rate = create_ss_rate_increase(0.01)
@@ -145,21 +164,22 @@ def test_factory_helpers_use_window_average_annuals():
     assert ss_rate.annual_revenue_change_billions == pytest.approx(90.0)
     assert medicare_rate.payroll_tax_type.name == "MEDICARE"
     assert medicare_rate.annual_revenue_change_billions == pytest.approx(70.0)
+    assert biden.name == "Biden SS Tax Above $400K"
     assert biden.ss_donut_hole_start == 400_000
-    assert biden.annual_revenue_change_billions == pytest.approx(
-        covered_wages_above(400_000) * SOCIAL_SECURITY_PARAMS["rate_combined"],
-        rel=1e-3,
-    )
 
 
-def test_reference_payroll_policies_match_official_10yr_totals():
+def test_reference_payroll_policies_reproduce_their_recorded_10yr_totals():
+    """FY2025-2034 totals. Only NIIT expansion is set to its published target.
+
+    The other three are the wage-distribution figures: the donut and the 90
+    percent cap on CBO Option 62's own baseline, where the targets are -1,426.8
+    and -727.6. Elimination's CBO window is FY2027-2036, so its row is pinned in
+    tests/test_ss_cap_mechanism.py.
+    """
     scorer = FiscalPolicyScorer(use_real_data=False)
     cases = [
-        # Lane B3: CBO Option 62 alt 2's own window and baseline; the target is
-        # -1,426.8, and this is the mechanism's figure, 17.1% over it.
         (create_ss_donut_hole(cap_schedule_vintage="cbo_feb_2024"), -1670.4756),
-        (create_ss_eliminate_cap(), -3200.0),
-        (create_ss_cap_90_percent(), -800.0),
+        (create_ss_cap_90_percent(cap_schedule_vintage="cbo_feb_2024"), -804.1347),
         (create_expand_niit(), -250.0),
     ]
     for policy, expected in cases:

@@ -47,10 +47,10 @@ the user's question hinges on a definitional confusion.
 
 A frequent and politically charged confusion:
 
-- **Depletion** (currently projected 2033 for OASI): trust fund
-  reserves reach zero.
+- **Depletion** (late 2032 for OASI in the 2026 Trustees Report): trust
+  fund reserves reach zero.
 - **Continuing income**: payroll tax continues to flow in, covering
-  about **77% of scheduled benefits** indefinitely.
+  about **78% of scheduled benefits** at first and 62% by 2100.
 - The legal default is automatic benefit cuts to match incoming
   revenue, **not** zero payments.
 - Congress can — and historically always has — restored solvency

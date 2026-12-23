@@ -58,9 +58,9 @@ PRESET_ID_TO_SCORECARD_ID: dict[str, str] = {
     "estate-extend-tcja": "extend_tcja_exemption",  # fitted, 0.0%
     "estate-exemption-3-5m": "biden_estate_reform",  # fitted, 0.0%
     "estate-repeal": "eliminate_estate_tax",  # fitted, 0.0%
-    "ss-cap-90pct": "ss_cap_90_pct",  # fitted, 0.0%
-    "ss-donut-250k": "ss_donut_250k",  # fitted, 0.0%
-    "ss-cap-eliminate": "ss_eliminate_cap",  # fitted, 0.0%
+    "ss-cap-90pct": "ss_cap_90_pct",  # reconstruction, 10.5%
+    "ss-donut-250k": "ss_donut_250k",  # reconstruction, 17.1%
+    "ss-cap-eliminate": "ss_eliminate_cap",  # reconstruction, 10.9%
     "niit-expand": "expand_niit",  # fitted, 0.0%
     "amt-extend-tcja-relief": "extend_tcja_amt",  # reconstruction, 66.8%
     "amt-repeal-individual": "repeal_individual_amt",  # fitted, 0.1%
@@ -271,6 +271,22 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
         "path and the app scores FY2026-2035 on February 2026's. The window is "
         "-119.5 of it (a ramping path one year later) and the cap path -4.7. "
         "See planning/lanes/B3_ss_donut_mechanism.md.",
+    ),
+    "ss-cap-90pct": (
+        "runner_shape",
+        "app -835.8 vs row -804.1 (3.9%), measured 2026-12-23 when lane "
+        "REVIEW-SS-cap priced the cap from SSA's wage distribution: the row "
+        "scores CBO Option 62's own FY2025-2034 window on February 2024's "
+        "taxable-maximum path and the app scores FY2026-2035 on February "
+        "2026's. See planning/lanes/REVIEW_social_security_cap.md.",
+    ),
+    "ss-cap-eliminate": (
+        "runner_shape",
+        "app -2,023.2 vs row -2,100.1 (3.7%), measured 2026-12-23: the row "
+        "scores CBO Option 49's own FY2027-2036 window and the app scores "
+        "FY2026-2035. Both read February 2026's taxable-maximum path, so all "
+        "of it is one year of a growing path. See "
+        "planning/lanes/REVIEW_social_security_cap.md.",
     ),
     "salt-cap-repeal": (
         "baseline",

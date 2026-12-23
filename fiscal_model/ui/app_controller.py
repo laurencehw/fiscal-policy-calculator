@@ -545,13 +545,13 @@ _QUICK_START_CARDS: tuple[dict[str, Any], ...] = (
         "key": "ssc",
         "question": "Would lifting the SS payroll cap fix Social Security?",
         "context": "Eliminate the wage cap so all earnings are subject to OASDI tax",
-        "headline": "▼ −$3.2T from deficit",
+        "headline": "▼ −$1.9T from deficit",
         "headline_color": "#5cb85c",
         "source": "10-yr, CBO",
         "preset": {
             "sidebar_analysis_mode": "📋 Tax proposal (preset)",
             "sidebar_policy_area": "Payroll / SS",
-            "sidebar_preset_choice": "Eliminate SS Cap (-$3.2T)",
+            "sidebar_preset_choice": "Eliminate SS Cap (-$1.89T)",
         },
     },
     {

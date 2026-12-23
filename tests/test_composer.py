@@ -33,6 +33,7 @@ from fiscal_model.composer.progressivity import (
     INCIDENCE_FALLBACKS,
     incidence_family,
 )
+from fiscal_model.preset_ids import conflicting_selections, subsumed_selections
 
 # A spec with real spending on both sides of the budget, reused so the
 # philosophy comparisons all size against the same target.
@@ -192,10 +193,37 @@ def test_reduce_stance_raises_more_than_it_spends():
         assert net_reduction >= MIN_DEFICIT_REDUCTION_BILLIONS
 
 
-def test_user_revenue_floor_is_a_floor():
-    spec = _spec("progressive", "neutral", min_revenue_10yr_billions=4_000.0)
-    for scored in compose_and_score(spec, n_mixes=3):
-        assert abs(scored.revenue_10yr_billions) >= 4_000.0
+@pytest.mark.parametrize("floor", [4_000.0, 6_000.0])
+@pytest.mark.parametrize("philosophy", ["progressive", "broad_base", "corporate", "mixed"])
+def test_user_revenue_floor_is_a_floor(philosophy, floor):
+    spec = _spec(philosophy, "neutral", min_revenue_10yr_billions=floor)
+    mixes = compose_and_score(spec, n_mixes=4)
+    assert len(mixes) >= 2
+    for scored in mixes:
+        assert abs(scored.revenue_10yr_billions) >= floor, scored.mix.name
+        assert len(_revenue_components(scored)) <= MAX_REVENUE_COMPONENTS
+
+
+def test_a_floor_out_of_reach_gets_the_largest_package_and_says_so():
+    spec = _spec("mixed", "neutral", min_revenue_10yr_billions=50_000.0)
+    mixes = compose_and_score(spec, n_mixes=4)
+    assert len(mixes) == 1, "every strategy should land on the same largest package"
+    scored = mixes[0]
+    assert len(_revenue_components(scored)) == MAX_REVENUE_COMPONENTS
+    assert abs(scored.revenue_10yr_billions) > 6_000.0
+    assert any("against a target of" in caveat for caveat in scored.caveats)
+
+
+@pytest.mark.parametrize("floor", [None, 4_000.0, 6_000.0])
+@pytest.mark.parametrize("philosophy", ["progressive", "broad_base", "corporate", "mixed"])
+def test_no_mix_counts_one_reform_twice(philosophy, floor):
+    """Two designs for the Social Security cap, or a package beside its own parts."""
+    for stance in ("neutral", "reduce"):
+        spec = _spec(philosophy, stance, min_revenue_10yr_billions=floor)
+        for scored in compose_and_score(spec, n_mixes=4):
+            names = [c.preset_name for c in _revenue_components(scored)]
+            assert conflicting_selections(names) == [], scored.mix.name
+            assert subsumed_selections(names) == [], scored.mix.name
 
 
 def test_invest_stance_leaves_part_of_the_spending_unfunded():

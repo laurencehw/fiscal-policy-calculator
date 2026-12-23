@@ -42,10 +42,10 @@ GDP** — comparable to the entire defense budget.
 ## Trust fund vs general fund
 
 - **Medicare Part A** (Hospital Insurance) is financed by the **HI
-  payroll tax** and has a **trust fund**. 2025 Trustees: depletion in
-  **2036**, three years later than the prior report (improvement from
-  slower spending growth). Post-depletion, HI revenues cover ~89% of
-  scheduled benefits absent legislation.
+  payroll tax** and has a **trust fund**. 2026 Trustees Report:
+  depletion in the second quarter of **2033**, one quarter earlier than
+  the prior report. Income then covers **89%** of scheduled benefits
+  absent legislation.
 - **Medicare Parts B (physician), D (drugs), and Advantage** are
   funded primarily by **general revenues** + beneficiary premiums.
   No trust-fund constraint; these expand with no automatic forcing

@@ -370,11 +370,11 @@
   },
   {
     "build_id": "ss-cap-90pct",
-    "label": "💰 SS Cap to 90% (CBO: -$800B)",
-    "score": -800.0,
+    "label": "💰 SS Cap to 90% (CBO: -$728B)",
+    "score": -727.6,
     "area": "Payroll / Social Security",
-    "source": "CBO",
-    "source_date": "2024",
+    "source": "CBO, Options 2025-2034, Option 62 alternative 1",
+    "source_date": "2024-12",
     "exclusive_groups": [
       "ss-wage-cap"
     ],
@@ -430,11 +430,11 @@
   },
   {
     "build_id": "ss-cap-eliminate",
-    "label": "💰 Eliminate SS Cap (-$3.2T)",
-    "score": -3200.0,
+    "label": "💰 Eliminate SS Cap (-$1.89T)",
+    "score": -1893.3,
     "area": "Payroll / Social Security",
-    "source": "SS Trustees",
-    "source_date": "2024",
+    "source": "CBO, Options 2027-2036, Option 49 (no additional benefits)",
+    "source_date": "2026-12",
     "exclusive_groups": [
       "ss-wage-cap"
     ],

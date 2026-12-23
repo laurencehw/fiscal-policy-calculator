@@ -172,6 +172,8 @@ class TestSiteTables:
         [
             ("top-rate-39-6", 2026, "first_year"),
             ("ss-donut-250k", 2027, "first_full_year"),
+            ("ss-cap-90pct", 2027, "first_full_year"),
+            ("ss-cap-eliminate", 2027, "first_full_year"),
             ("corporate-28pct", 2027, "first_full_year"),
             ("salt-cap-40k-permanent", 2030, "first_year"),
             ("tips-deduction-permanent", 2030, "first_full_year"),
@@ -217,6 +219,13 @@ class TestSiteTables:
             "ss-donut-250k",
             "ss-payroll-rate-13-4",
         }
+
+    def test_the_social_security_cap_tables_say_they_lean_to_the_top(self):
+        """One average earner per class misses the two-earner and just-above-cap returns."""
+        leaning = {
+            p for p in PAGES if any("one earner" in n for n in _page(p)[2]["notes"])
+        }
+        assert leaning == {"ss-cap-90pct", "ss-cap-eliminate", "ss-donut-250k"}
 
 
 class TestTwoLaws:

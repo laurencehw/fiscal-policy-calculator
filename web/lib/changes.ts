@@ -185,6 +185,12 @@ for (const id of ["top-rate-39-6", "medicare-surcharge-2pp", "top-rate-45"]) {
     href: `${REPO}/397`,
   };
 }
+for (const id of ["ss-cap-eliminate", "ss-cap-90pct"]) {
+  CHANGE_REASONS[`2026-12-23:${id}`] = {
+    text: "The score had been set to match a figure from an older source. It now comes from the wages that would become taxable, read from the Social Security Administration's wage statistics",
+    href: `${REPO}/401`,
+  };
+}
 
 export function changeReason(item: ChangeItem): { text: string; href: string } | null {
   return CHANGE_REASONS[`${item.date}:${item.id}`] ?? null;

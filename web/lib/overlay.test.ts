@@ -178,9 +178,10 @@ test("multi-preset Sankey overlay sums hand-made inputs, stacks same-node bands,
       evidence_type: "no_out_of_sample_benchmark",
     },
   };
+  // The id decides the budget line; the tuned label is invented for the test.
   const payrollCalibrated: PresetOverlayInput = {
     id: "ss-cap-90pct",
-    name: "SS Cap 90%",
+    name: "Tuned payroll example",
     years: [{ year: 2026, effect: -80 }],
     credibility: {
       own_row_tier: "fitted",

@@ -468,15 +468,16 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "The current credit module extrapolates from bracket-level aggregates rather than return-level household data.",
     ],
     "ss_cap_90_pct": [
-        "Covered-wage bands are SSA-aligned aggregates, not worker-level SSA earnings records.",
+        "Wages come from SSA's published distribution by earnings band, not from "
+        "worker-level earnings records.",
     ],
     "ss_donut_250k": [
-        "Covered-wage bands are SSA-aligned aggregates, not worker-level SSA earnings records.",
-        "Benefit-offset and taxable-benefit interactions are simplified relative to Trustees methodology.",
+        "Wages come from SSA's published distribution by earnings band, not from "
+        "worker-level earnings records.",
     ],
     "ss_eliminate_cap": [
-        "Covered-wage bands are SSA-aligned aggregates, not worker-level SSA earnings records.",
-        "Benefit-offset and taxable-benefit interactions are simplified relative to Trustees methodology.",
+        "Wages come from SSA's published distribution by earnings band, not from "
+        "worker-level earnings records.",
     ],
     "expand_niit": [
         "Pass-through income exposure is modeled with simplified aggregate distributions rather than return-level business-owner data.",

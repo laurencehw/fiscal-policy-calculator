@@ -340,9 +340,9 @@ def validate_all_payroll(verbose: bool = True) -> list[ValidationResult]:
         print("Medicare: 2.9% on all wages (no cap)")
         print("")
         print("Key reform options:")
-        print("  - Raise cap to 90% coverage: ~$800B/10yr (CBO)")
-        print("  - Donut hole above $250K: ~$2.7T/10yr (Trustees)")
-        print("  - Eliminate cap: ~$3.2T/10yr (Trustees)")
+        print("  - Raise cap to 90% coverage: ~$728B/10yr (CBO, 2024)")
+        print("  - Donut hole above $250K: ~$1.43T/10yr (CBO, 2024)")
+        print("  - Eliminate cap: ~$1.89T/10yr (CBO, 2026)")
         print("  - Expand NIIT: ~$250B/10yr (JCT)")
 
     return results

@@ -169,10 +169,17 @@ def _bracket_split_note(policy: Any) -> str:
                 "The IRS income classes do not show business profits separately, so I take them "
                 f"to be {other} of income above the threshold."
             )
-        return (
+        note = (
             f"I take wages to be {wages} of income in every IRS income class, which overstates "
             "wages at the top."
         )
+        if policy.uses_wage_distribution():
+            note += (
+                " I also treat each return as one earner with the average pay of its class. That "
+                "misses many people whose pay is just high enough to be taxed, so the table puts "
+                "too much of the tax on the highest incomes."
+            )
+        return note
     return ""
 
 

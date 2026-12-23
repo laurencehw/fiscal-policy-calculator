@@ -254,7 +254,7 @@ class TestTools:
             {"query": "social security trust fund depletion", "k": 2},
         )
         files = [hit["file"] for hit in result["hits"]]
-        assert "ssa_trustees_2025.md" in files
+        assert "ssa_trustees_2026.md" in files
 
     def test_fetch_url_rejects_non_allowlisted(self, tools: AssistantTools) -> None:
         result = tools.dispatch("fetch_url", {"url": "https://example.com/x"})

@@ -192,9 +192,9 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         "proposed", "Senate proposal; not enacted."
     ),
     # ── Social Security solvency options ─────────────────────────────────
-    "💰 SS Cap to 90% (CBO: -$800B)": PolicyStatus("proposed", _SS_OPTION_NOTE),
+    "💰 SS Cap to 90% (CBO: -$728B)": PolicyStatus("proposed", _SS_OPTION_NOTE),
     "💰 SS Donut Hole $250K (-$1.43T)": PolicyStatus("proposed", _SS_OPTION_NOTE),
-    "💰 Eliminate SS Cap (-$3.2T)": PolicyStatus("proposed", _SS_OPTION_NOTE),
+    "💰 Eliminate SS Cap (-$1.89T)": PolicyStatus("proposed", _SS_OPTION_NOTE),
     "💰 Social Security COLA on the Chained CPI (-$204B)": PolicyStatus("proposed", _SS_OPTION_NOTE),
     "💰 Cover New State and Local Workers (-$149B)": PolicyStatus("proposed", _SS_OPTION_NOTE),
     "💰 Raise the Payroll Tax Rate to 13.4% by 2037": PolicyStatus("proposed", _SS_OPTION_NOTE),

@@ -34,9 +34,11 @@ Derivation kinds
 ----------------
 ``structural`` (kind a)
     A shared mechanism can produce the held-out case from base data plus the
-    other cases' calibration: SSA covered-wage bands (payroll), the
-    exemption/rate machinery (estate), the AMT taxpayer-count x average-
-    liability identity, the CTC/EITC per-unit credit formula.
+    other cases' calibration: the exemption/rate machinery (estate), the AMT
+    taxpayer-count x average-liability identity, the CTC/EITC per-unit credit
+    formula. The Social Security cap rows (payroll) use SSA's wage
+    distribution and no fitted constant, so nothing is held out there and the
+    held-out score is the scored one.
 
 ``bottom_up`` (kind b)
     The annuals are independent free parameters (most of
@@ -78,8 +80,6 @@ combined (see ``CLAUDE.md`` "Target Validation").
 
 from __future__ import annotations
 
-import itertools
-import math
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -94,7 +94,6 @@ from ..estate import (
     soi_estate_anchor,
     soi_tax_base_pareto_alpha,
 )
-from ..payroll import SOCIAL_SECURITY_PARAMS, SSA_COVERED_WAGES_ABOVE_BILLIONS
 from ..tax_expenditures_core import (
     EXPENDITURE_HELD_OUT_MODE,
     ExpenditureDistributionMissing,
@@ -465,102 +464,34 @@ def _restates_target(derived_annual: float, official_10yr: float) -> bool:
 
 
 # ---------------------------------------------------------------------------
-# Payroll — kind (a): SSA covered-wage bands
+# Payroll — kind (a): SSA's wage distribution, nothing fitted
 # ---------------------------------------------------------------------------
-
-#: The three payroll benchmarks that anchor ``SSA_COVERED_WAGES_ABOVE_BILLIONS``.
-#: The 400K/500K/1M rows of that table are documented as interpolated from
-#: these anchors, so they are *excluded* from every LOO calibration set — using
-#: them would smuggle the held-out anchor back in.
-PAYROLL_BAND_ANCHORS: dict[str, float] = {
-    "ss_eliminate_cap": 176_100.0,
-    "ss_donut_250k": 250_000.0,
-    "ss_cap_90_pct": 305_000.0,
-}
-
-SS_COVER_90_CAP = 305_000.0
-
-
-def _anchor_bands() -> dict[str, tuple[float, float]]:
-    """Map each anchoring case to its ``(threshold, covered wages $B)`` row."""
-    table = dict(SSA_COVERED_WAGES_ABOVE_BILLIONS)
-    return {
-        case_id: (threshold, table[threshold])
-        for case_id, threshold in PAYROLL_BAND_ANCHORS.items()
-        if threshold in table
-    }
-
-
-def _pareto_wages_above(bands: list[tuple[float, float]], threshold: float) -> float:
-    """
-    Covered wages above ``threshold`` from ``bands``, same rule as the module.
-
-    Piecewise log-linear in (threshold, wages) space — a locally constant
-    Pareto alpha — extrapolating with the nearest segment's slope, mirroring
-    ``payroll.covered_wages_above``.
-    """
-    ordered = sorted(bands)
-    if len(ordered) < 2:
-        raise ValueError("need at least two anchors to fit a Pareto segment")
-
-    if threshold <= ordered[0][0]:
-        (t0, w0), (t1, w1) = ordered[0], ordered[1]
-    elif threshold >= ordered[-1][0]:
-        (t0, w0), (t1, w1) = ordered[-2], ordered[-1]
-    else:
-        segment = next(
-            (a, b) for a, b in itertools.pairwise(ordered) if threshold <= b[0]
-        )
-        (t0, w0), (t1, w1) = segment
-
-    alpha = math.log(w0 / w1) / math.log(t1 / t0)
-    return float(w0 * (t0 / threshold) ** alpha)
-
-
-def derive_payroll_annual(case_id: str) -> float | None:
-    """
-    Re-derive a payroll benchmark's annual from the *other* anchors' bands.
-
-    Never reads the held-out target: the only held-out quantity is the covered
-    wage level at the case's own threshold, which is refitted from the two
-    retained anchors' Pareto slope. Returns ``None`` for NIIT expansion, which
-    is a different mechanism (3.8% on pass-through income) with no second
-    benchmark to calibrate against.
-    """
-    anchors = _anchor_bands()
-    if case_id not in anchors:
-        return None
-
-    retained = [band for cid, band in anchors.items() if cid != case_id]
-    rate = SOCIAL_SECURITY_PARAMS["rate_combined"]
-    current_cap = SOCIAL_SECURITY_PARAMS["cap_2025"]
-
-    if case_id == "ss_eliminate_cap":
-        base = _pareto_wages_above(retained, current_cap)
-    elif case_id == "ss_donut_250k":
-        base = _pareto_wages_above(retained, PAYROLL_BAND_ANCHORS["ss_donut_250k"])
-    else:  # ss_cap_90_pct — tax the band between the current cap and the 90% cap
-        base = _pareto_wages_above(retained, current_cap) - _pareto_wages_above(
-            retained, SS_COVER_90_CAP
-        )
-    return rate * base
 
 
 def run_payroll_loo() -> LOOReport:
-    """Leave-one-out over the four payroll benchmarks."""
-    anchors = _anchor_bands()
+    """
+    Report the four payroll benchmarks.
+
+    The three Social Security cap rows carry no fitted constant since lane
+    REVIEW-SS-cap: each is priced from SSA's wage distribution against CBO's
+    taxable maximum, so there is no annual to delete and re-derive and the
+    held-out score is the scored one. They used to be refitted from one
+    another through a three-point wage table whose points had been anchored to
+    these same three targets. NIIT expansion still carries a fitted annual and
+    has no second benchmark, so it stays excluded.
+    """
     report = LOOReport(
         module="Payroll",
         mechanism=(
-            "SSA covered-wage bands (SSA_COVERED_WAGES_ABOVE_BILLIONS) x the 12.4% "
-            "OASDI rate. Each held-out anchor's wage level is refitted from the two "
-            "retained anchors' Pareto slope; the interpolated 400K/500K/1M rows are "
-            "excluded from every calibration set."
+            "SSA's 2025 distribution of net compensation, scaled on CBO's wage "
+            "path and read against CBO's taxable maximum for each year, x the "
+            "12.4% OASDI rate, net of the module's income-and-payroll offset "
+            "rule. No constant is fitted to any payroll target, so nothing is "
+            "held out: the held-out score is the scored one."
         ),
     )
     for case_id in PAYROLL_TAX_VALIDATION_SCENARIOS:
-        derived = derive_payroll_annual(case_id)
-        if derived is None:
+        if case_id == "expand_niit":
             report.cases.append(
                 _build_case(
                     module="Payroll",
@@ -572,26 +503,32 @@ def run_payroll_loo() -> LOOReport:
                     calibration_set=(),
                     notes=(
                         "NIIT expansion is a separate mechanism (3.8% on pass-through "
-                        "income), not the OASDI wage bands; it is the module's only "
-                        "NIIT benchmark, so there is nothing to hold out against."
+                        "income), not the OASDI wage distribution; it is the module's "
+                        "only NIIT benchmark, so there is nothing to hold out against."
                     ),
                     exclusion_reason="mechanism has no second benchmark to calibrate on",
                 )
             )
             continue
-        retained = tuple(cid for cid in anchors if cid != case_id)
+        # Built directly, as the capital-gains cases are: with no fitted annual
+        # there is no derived annual for the leakage guard to test.
+        result = _calibrated_result(validate_payroll_policy, case_id)
         report.cases.append(
-            _build_case(
+            LOOCase(
                 module="Payroll",
                 case_id=case_id,
-                registry=PAYROLL_TAX_VALIDATION_SCENARIOS,
-                runner=validate_payroll_policy,
-                derived_annual=derived,
+                policy_name=PAYROLL_TAX_VALIDATION_SCENARIOS[case_id]["description"],
+                official_10yr=official_target("Payroll", case_id),
+                official_source=result.official_source,
                 derivation=DERIVATION_STRUCTURAL,
-                calibration_set=retained,
+                calibration_set=(),
+                loo_10yr=result.model_10yr,
+                calibrated_10yr=result.model_10yr,
+                percent_error=result.percent_difference,
+                included=True,
                 notes=(
-                    "Covered wages above the case threshold refitted from the retained "
-                    "anchors' Pareto slope, then multiplied by the 12.4% OASDI rate."
+                    "Newly taxed wages come from SSA's 2025 wage distribution and "
+                    "CBO's cap path; no payroll target enters the calculation."
                 ),
             )
         )

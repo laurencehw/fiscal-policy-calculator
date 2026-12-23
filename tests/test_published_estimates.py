@@ -6,6 +6,7 @@ import ast
 import copy
 import csv
 import json
+from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -31,7 +32,8 @@ from fiscal_model.published_estimates import (
     published_estimates_payload,
 )
 
-EXPECTED_PRESET_FILES = {
+#: Files whose figures were in the repository before the ledger existed.
+CARRIED_OVER_PRESET_FILES = {
     "corporate-15pct",
     "corporate-28pct",
     "pillar-two-adoption",
@@ -39,6 +41,15 @@ EXPECTED_PRESET_FILES = {
     "tariff-universal-10pct",
     "tcja-full-extension",
 }
+
+#: Files whose figures are new to the repository and wait for the owner to read
+#: the source. Nothing in them reaches the site.
+PENDING_PRESET_FILES = {
+    "ss-cap-90pct",
+    "ss-cap-eliminate",
+}
+
+EXPECTED_PRESET_FILES = CARRIED_OVER_PRESET_FILES | PENDING_PRESET_FILES
 
 CORPORATE_CSV = (
     REPO_ROOT / "fiscal_model" / "data_files" / "validation" / "corporate_rate_scores.csv"
@@ -109,7 +120,7 @@ def _valid_record(
 # ---------------------------------------------------------------------------
 
 
-def test_committed_ledger_has_no_problems_and_six_carried_over_files() -> None:
+def test_committed_ledger_has_no_problems_and_every_file_has_one_status() -> None:
     assert ledger_problems() == []
     assert carried_over_problems() == []
 
@@ -118,16 +129,32 @@ def test_committed_ledger_has_no_problems_and_six_carried_over_files() -> None:
 
     ledger = load_ledger()
     assert set(ledger) == EXPECTED_PRESET_FILES
-    total = 0
     for preset_id, records in ledger.items():
-        assert records, f"expected carried-over records for {preset_id}"
+        assert records, f"expected records for {preset_id}"
         for record in records:
-            total += 1
-            assert record["provenance"]["verification_status"] == "carried_over"
-            assert record["provenance"]["carried_from"] is not None
-    assert total == sum(len(records) for records in ledger.values())
+            provenance = record["provenance"]
+            if preset_id in PENDING_PRESET_FILES:
+                assert provenance["verification_status"] == "pending_check"
+                assert provenance["carried_from"] is None
+                assert provenance["url"]
+            else:
+                assert provenance["verification_status"] == "carried_over"
+                assert provenance["carried_from"] is not None
     assert estimates_for("corporate-28pct") == ledger["corporate-28pct"]
     assert estimates_for("no-such-preset") == []
+
+
+def test_a_pending_scorecard_target_is_the_target_the_scorecard_uses() -> None:
+    """A figure marked as the scorecard's target must be the live target."""
+    from fiscal_model.validation.target_revisions import live_target_for
+
+    policy_ids = {"ss-cap-90pct": "ss_cap_90_pct", "ss-cap-eliminate": "ss_eliminate_cap"}
+    assert set(policy_ids) == PENDING_PRESET_FILES
+    for preset_id, policy_id in policy_ids.items():
+        (target,) = [r for r in load_ledger()[preset_id] if r["is_scorecard_target"]]
+        live = live_target_for(policy_id)
+        assert target["deficit_effect_billions"] == live.official_10yr_billions
+        assert target["window"]["label"] == live.window
 
 
 # ---------------------------------------------------------------------------
@@ -509,7 +536,7 @@ def test_payload_filters_statuses_sorts_and_matches_manifest_convention() -> Non
 
 def test_committed_payload_contains_unrounded_treasury_fy2025_2034_and_sorts() -> None:
     payload = published_estimates_payload()
-    assert set(payload["presets"]) == EXPECTED_PRESET_FILES
+    assert set(payload["presets"]) == CARRIED_OVER_PRESET_FILES
 
     csv_rows = _read_commented_csv(CORPORATE_CSV)
     treasury_csv = next(
@@ -617,5 +644,11 @@ def test_check_script_exits_zero_on_committed_ledger(
     assert main([]) == 0
     captured = capsys.readouterr()
     assert "ERROR:" not in captured.out
-    total = sum(len(records) for records in load_ledger().values())
-    assert f"carried_over={total}" in captured.out
+    counts = Counter(
+        record["provenance"]["verification_status"]
+        for records in load_ledger().values()
+        for record in records
+    )
+    assert f"{sum(counts.values())} total" in captured.out
+    assert f"carried_over={counts['carried_over']}" in captured.out
+    assert f"pending_check={counts['pending_check']}" in captured.out

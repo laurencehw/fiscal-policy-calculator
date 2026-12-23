@@ -226,7 +226,7 @@ class AutoScorer:
             )
 
         if policy_type == "payroll":
-            from fiscal_model.payroll import PayrollTaxPolicy
+            from fiscal_model.payroll import OASDI_EMPLOYER_SHARE, PayrollTaxPolicy
             rate = float(params.get("rate_change") or 0.0)
             cap_change = float(params.get("cap_change") or 0.0)
             return PayrollTaxPolicy(
@@ -235,6 +235,7 @@ class AutoScorer:
                 policy_type=PolicyType.PAYROLL_TAX,
                 ss_rate_change=rate,
                 ss_cap_change=cap_change,
+                employer_share=OASDI_EMPLOYER_SHARE,
             )
 
         if policy_type == "estate":

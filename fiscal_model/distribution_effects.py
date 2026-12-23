@@ -631,27 +631,33 @@ def _payroll_exposure_per_return(policy: Any, avg_wages: float, year: int) -> fl
     read ``current_ss_cap`` / ``new_ss_cap``, which no policy carries, so every
     cap preset (donut, eliminate, 90% coverage) scored an all-zero table and
     the tab printed "not available".
+
+    A change to the taxable maximum is measured from CBO's own maximum for the
+    year, the one the score reads, so a policy that lowers it comes out as a
+    tax cut.
     """
-    from .payroll import MEDICARE_PARAMS, NIIT_PARAMS, SOCIAL_SECURITY_PARAMS
+    from .payroll import (
+        MEDICARE_PARAMS,
+        NIIT_PARAMS,
+        SOCIAL_SECURITY_PARAMS,
+        taxable_maximum,
+    )
 
     ss_rate = SOCIAL_SECURITY_PARAMS["rate_combined"]
     growth = SOCIAL_SECURITY_PARAMS["cap_growth_rate"]
     current_cap = SOCIAL_SECURITY_PARAMS["cap_2025"] * (1 + growth) ** (year - 2025)
 
     tax = 0.0
+    taxed_up_to = current_cap
+    if policy.changes_taxable_maximum():
+        law_cap = taxable_maximum(year, policy.cap_schedule_vintage)
+        new_cap = policy.get_effective_ss_cap(year)
+        taxed_up_to = float("inf") if new_cap is None else float(new_cap)
+        tax += (min(avg_wages, taxed_up_to) - min(avg_wages, law_cap)) * ss_rate
     donut_start = getattr(policy, "ss_donut_hole_start", None)
     if donut_start:
         # Wages above the donut threshold become taxable; the gap stays exempt.
-        tax += max(0.0, avg_wages - max(float(donut_start), current_cap)) * ss_rate
-    elif (
-        getattr(policy, "ss_eliminate_cap", False)
-        or getattr(policy, "ss_new_cap", None) is not None
-        or getattr(policy, "ss_cover_90_pct", False)
-        or getattr(policy, "ss_cap_change", 0.0)
-    ):
-        new_cap = policy.get_effective_ss_cap(year)
-        upper = float("inf") if new_cap is None else float(new_cap)
-        tax += max(0.0, min(avg_wages, upper) - current_cap) * ss_rate
+        tax += max(0.0, avg_wages - max(float(donut_start), taxed_up_to)) * ss_rate
 
     ss_rate_change = getattr(policy, "ss_rate_change", 0.0) or 0.0
     if ss_rate_change:

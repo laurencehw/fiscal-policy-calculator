@@ -229,6 +229,9 @@ R_NEW_TAX = (
     "emissions, financial transactions, derivatives, large financial "
     "institutions)."
 )
+# Kept as lane R3 recorded it in September 2026. The constants it names left
+# the module on 2026-12-23 (planning/lanes/REVIEW_social_security_cap.md), so a
+# later lane may register these rows.
 R_SS_BASE = (
     "Social Security taxable-maximum or coverage change; the payroll module's "
     "cap constants are fitted to ss_donut_250k and ss_cap_elimination, so "

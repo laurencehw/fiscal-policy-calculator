@@ -9,9 +9,9 @@ Models Social Security and Medicare payroll tax policy changes including:
 - Net Investment Income Tax (NIIT) expansion
 
 Key data sources:
-- CBO: Options to Improve Social Security Solvency
-- JCT: Revenue estimates for payroll tax changes
-- Social Security Trustees Report
+- SSA: wage earners by level of net compensation (netcomp.cgi)
+- CBO: the taxable-maximum path, baseline wages, and the Options volumes
+- JCT: revenue estimates for payroll tax changes
 
 Current Law (2025):
 - Social Security: 12.4% (6.2% + 6.2%) on wages up to $176,100
@@ -89,87 +89,6 @@ NIIT_PARAMS = {
     "threshold_married": 250_000,
     "annual_revenue_billions": 60.0,  # ~$60B/year (2021 data)
 }
-
-# Baseline wage data (ACS-era aggregates; prefer SSA_COVERED_WAGES_ABOVE for
-# OASDI base calculations). Kept for Medicare / worker-count helpers.
-BASELINE_WAGE_DATA = {
-    # Total wages subject to payroll tax
-    "total_wages_billions": 11_000.0,  # ~$11T in wages
-    # SSA-aligned: wages above the taxable maximum that reproduce Trustees
-    # eliminate-cap window-average revenue ($320B × 10 ≈ $3.2T).
-    "wages_above_cap_billions": 2_581.0,  # 320 / 0.124
-    # Wages above $250K that reproduce the donut window-average the
-    # repository carried until 2026-09-09 ($270B × 10 ≈ $2.7T). That target is
-    # SUPERSEDED -- CBO 60557 Option 62 alternative 2 scores the same design at
-    # -$1,426.8B -- and the band is deliberately not refitted to it, so the
-    # scorecard reported the 89.2% gap instead of absorbing it. Since lane B3
-    # (2026-11-19) no score reads it: the donut is priced from SSA's wage
-    # distribution (``donut_covered_wages``).
-    "wages_250k_plus_billions": 2_177.0,  # 270 / 0.124
-
-    # Number of workers
-    "total_workers_millions": 165.0,
-    "workers_above_cap_millions": 12.0,  # ~12M earn above cap
-    "workers_above_250k_millions": 8.0,
-
-    # Baseline payroll tax revenue (annual)
-    "ss_revenue_billions": 1_100.0,  # ~$1.1T/year
-    "medicare_revenue_billions": 400.0,  # ~$400B/year
-    "additional_medicare_billions": 15.0,  # ~$15B/year
-}
-
-# SSA-aligned covered earnings above selected thresholds (billions of dollars).
-# Anchored so rate × base matches Trustees/CBO *window-average* annuals for the
-# reference reforms (eliminate cap, $250K donut, 90% coverage). Intermediate
-# thresholds use log-linear interpolation — a Pareto-like right tail — instead
-# of the old ACS linear scale (VALIDATION_NOTES §1).
-#
-# Sources: Social Security Trustees Report (taxable maximum / solvency options);
-# CBO payroll options. Not a literal reprint of Table 4.B1 micro bands, but
-# scaled to the same covered-payroll concept the Trustees use.
-SSA_COVERED_WAGES_ABOVE_BILLIONS: tuple[tuple[float, float], ...] = (
-    (176_100.0, 2_581.0),  # current-law taxable maximum → eliminate-cap base
-    (250_000.0, 2_177.0),  # $250K donut; since lane B3 read only by LOO and by thresholds between the two neighbours
-    (305_000.0, 1_936.0),  # ~90% coverage cap (W_cap - W_305k ≈ $645B → $80B)
-    (400_000.0, 1_613.0),  # Biden-style donut (interpolated / scaled)
-    (500_000.0, 1_350.0),
-    (1_000_000.0, 850.0),
-)
-
-
-def covered_wages_above(threshold: float) -> float:
-    """
-    Covered OASDI earnings ($B) above ``threshold``, SSA-aligned.
-
-    Uses piecewise log-linear interpolation across
-    ``SSA_COVERED_WAGES_ABOVE_BILLIONS`` (Pareto-like tail). Extrapolates
-    outside the table with the slope of the nearest segment.
-    """
-    if threshold <= 0:
-        return SSA_COVERED_WAGES_ABOVE_BILLIONS[0][1]
-
-    bands = SSA_COVERED_WAGES_ABOVE_BILLIONS
-    if threshold <= bands[0][0]:
-        # Below the taxable maximum: scale from the eliminate-cap anchor.
-        t0, w0 = bands[0]
-        return w0 * (t0 / threshold) ** 0.55
-
-    for (t0, w0), (t1, w1) in itertools.pairwise(bands):
-        if threshold <= t1:
-            # Log-linear in threshold space ≈ constant Pareto α on the segment.
-            log_t = np.log(threshold)
-            log_t0 = np.log(t0)
-            log_t1 = np.log(t1)
-            weight = (log_t - log_t0) / (log_t1 - log_t0)
-            log_w = (1 - weight) * np.log(w0) + weight * np.log(w1)
-            return float(np.exp(log_w))
-
-    # Above the top tabulated threshold: continue last segment's Pareto slope.
-    t0, w0 = bands[-2]
-    t1, w1 = bands[-1]
-    alpha = np.log(w0 / w1) / np.log(t1 / t0)
-    return float(w1 * (t1 / threshold) ** alpha)
-
 
 # =============================================================================
 # COVERED EARNINGS — the Medicare / HI base a flat payroll tax applies to
@@ -336,9 +255,8 @@ def ssa_wages_above(threshold: float, year: int = SSA_DISTRIBUTION_ANCHOR_YEAR) 
     ``A(t) - t * N(t)``: the aggregate net compensation of earners at or above
     ``t`` less ``t`` for each of them. Exact at a table boundary. Between
     boundaries ``N`` and ``A`` are interpolated log-linearly in ``log t`` (a
-    locally constant Pareto slope, the rule ``covered_wages_above`` uses); in
-    the open top bracket the Pareto index is the bracket's own mean,
-    ``alpha = m / (m - lo)``.
+    locally constant Pareto slope); in the open top bracket the Pareto index is
+    the bracket's own mean, ``alpha = m / (m - lo)``.
     """
     rows = ssa_net_compensation(year)
     lowers = [r[0] for r in rows]
@@ -390,54 +308,38 @@ def taxable_maximum(year: int, vintage: str | None = None) -> float:
     return cap(year)
 
 
-def donut_covered_wages(
-    year: int, threshold: float, vintage: str | None = None
+def covered_wages_above_level(
+    year: int, level: float, vintage: str | None = None
 ) -> float:
-    """Wages a payroll tax above ``threshold`` reaches in fiscal ``year``, $B.
+    """Wages above ``level`` dollars in fiscal ``year``, $B.
 
-    ``E * a * W_2025(T / a)``, where ``W_2025`` is :func:`ssa_wages_above` on
-    SSA's anchor year, ``a = cap(y + 2) / cap(2027)`` is CBO's projected
+    ``E * a * W_2025(level / a)``, where ``W_2025`` is :func:`ssa_wages_above`
+    on SSA's anchor year, ``a = cap(y + 2) / cap(2027)`` is CBO's projected
     average-wage-index growth since 2025 (the statute indexes the year-``y``
-    maximum to the AWI of ``y - 2``), ``E = G / a`` is the rest of the growth
-    in the module's covered-earnings path ``G``, read as more earners at the
-    same distribution of ``wage / AWI``, and ``T = max(threshold, cap(y))``:
-    once the maximum passes the threshold the donut has closed and the tax
-    reaches wages above the cap. The threshold itself is not indexed.
+    maximum to the AWI of ``y - 2``) and ``E = G / a`` is the rest of the
+    growth in the module's covered-earnings path ``G``, read as more earners at
+    the same distribution of ``wage / AWI``.
     """
     anchor = SSA_DISTRIBUTION_ANCHOR_YEAR
     awi_growth = taxable_maximum(year + 2, vintage) / taxable_maximum(anchor + 2, vintage)
     earnings_growth = covered_earnings(year) / covered_earnings(anchor)
     other_growth = earnings_growth / awi_growth
-    start = max(float(threshold), taxable_maximum(year, vintage))
-    return other_growth * awi_growth * ssa_wages_above(start / awi_growth, anchor)
+    return other_growth * awi_growth * ssa_wages_above(level / awi_growth, anchor)
 
 
-# CBO official estimates
+#: The maximum that covers 90 percent of earnings, over the current-law one.
+#: CBO's option states both for 2024: the staff of the Joint Committee on
+#: Taxation put the level at $305,100, and the maximum was $168,600. The option
+#: indexes the new maximum to average wages as current law does, so the ratio
+#: holds in every year. CBO, *Options for Reducing the Deficit: 2025 to 2034*
+#: (pub. 60557), Option 62, https://www.cbo.gov/budget-options/60955.
+CAP_90_PCT_COVERAGE_RATIO = 305_100 / 168_600
+
+
+# Published ten-year estimates the two remaining window-average legs divide by
+# ten. The cap changes left this table on 2026-12-23 (lane REVIEW-SS-cap): they
+# are priced from SSA's wage distribution and carry no annual.
 CBO_PAYROLL_ESTIMATES = {
-    # Raise SS cap to cover 90% of earnings (~$305K in 2024)
-    "cap_90_pct_10yr": 800.0,  # $800B over 10 years
-    "cap_90_pct_annual": 80.0,
-
-    # Apply SS tax to earnings above $250K (donut hole)
-    # 2026-09-11: the target is CBO's, not the Trustees'. OCACT scores this
-    # provision (E2.5) only in percent of taxable payroll and publishes no
-    # dollars at any horizon. CBO, Options for Reducing the Deficit: 2025 to
-    # 2034 (pub. 60557), Option 62 alternative 2, report p. 73: -$1,426.8B
-    # over FY2025-2034.  The `_annual` below is NOT that figure over ten: it
-    # is the SUPERSEDED $2.7T over ten, and it stays, because
-    # validation/scenarios.py records that retuning the covered-wage band to
-    # the new target "would convert a finding back into bookkeeping". The row
-    # reports 89.2% and that 89.2% is the size of the old target's error.
-    "donut_250k_10yr": 1_426.8,  # CBO 60557 Option 62 alt 2, FY2025-2034
-    "donut_250k_annual": 270.0,  # superseded $2,700B / 10; unused since lane B3
-
-    # Eliminate SS cap entirely. The FIGURE is live (ss_eliminate_cap was not
-    # revised); the ATTRIBUTION was wrong the same way. OCACT's E2.1 is also
-    # percent-of-payroll only, so benchmark_sources records this target
-    # `secondhand` with published_10yr_billions=None.
-    "eliminate_cap_10yr": 3_200.0,  # $3.2T over 10 years (untraced)
-    "eliminate_cap_annual": 320.0,
-
     # Expand NIIT to pass-through income
     "expand_niit_10yr": 250.0,  # $250B over 10 years (JCT)
     "expand_niit_annual": 25.0,
@@ -462,9 +364,10 @@ class PayrollTaxPolicy(TaxPolicy):
 
     Key parameters:
         payroll_tax_type: Type of payroll tax being modified
-        ss_cap_change: Change Social Security wage cap
-        ss_new_cap: Set specific cap (None = current law)
-        ss_eliminate_cap: Eliminate cap entirely
+        ss_cap_change: Change the taxable maximum by this many 2025 dollars
+        ss_new_cap: Set the taxable maximum at this level, not indexed
+        ss_cover_90_pct: Raise it to the level that covers 90% of earnings
+        ss_eliminate_cap: Remove it
         ss_donut_hole_start: Apply tax above this threshold (donut hole)
         ss_rate_change: Change Social Security rate
         medicare_rate_change: Change Medicare rate
@@ -474,8 +377,8 @@ class PayrollTaxPolicy(TaxPolicy):
     payroll_tax_type: PayrollTaxType = PayrollTaxType.SOCIAL_SECURITY
 
     # Social Security cap changes
-    ss_cap_change: float = 0.0  # Dollar change in cap
-    ss_new_cap: float | None = None  # Set specific cap
+    ss_cap_change: float = 0.0  # Dollar change in the 2025 cap, indexed after
+    ss_new_cap: float | None = None  # Set specific cap, not indexed
     ss_eliminate_cap: bool = False  # Eliminate cap entirely
     ss_donut_hole_start: float | None = None  # Donut hole threshold (e.g., $250K)
     ss_cover_90_pct: bool = False  # Raise cap to cover 90% of wages
@@ -504,7 +407,7 @@ class PayrollTaxPolicy(TaxPolicy):
     employer_share: float = 0.0
     #: Calendar month the tax takes effect, used only for the first fiscal year.
     effective_month: int = 1
-    #: Which CBO vintage's taxable-maximum path a donut reads
+    #: Which CBO vintage's taxable-maximum path a donut or a cap change reads
     #: (``"cbo_feb_2024"``, ``"cbo_jan_2025"``, ``"cbo_feb_2026"``). ``None``
     #: takes ``cbo_tax_parameters.DEFAULT_BASELINE_VINTAGE``, as
     #: ``threshold_schedule_vintage`` does, so a preset reads the cap path of
@@ -530,25 +433,33 @@ class PayrollTaxPolicy(TaxPolicy):
         super().__post_init__()
 
     def get_effective_ss_cap(self, year: int) -> float | None:
-        """Get the effective Social Security wage cap for a given year."""
-        if self.ss_eliminate_cap:
-            return None  # No cap
+        """The taxable maximum this policy sets for ``year``; ``None`` if removed.
 
+        Every branch but ``ss_new_cap`` moves with CBO's published maximum on
+        ``cap_schedule_vintage``, the path the score reads.
+        """
+        if self.ss_eliminate_cap:
+            return None
         if self.ss_new_cap is not None:
             return self.ss_new_cap
 
+        vintage = self.cap_schedule_vintage
+        current = taxable_maximum(year, vintage)
         if self.ss_cover_90_pct:
-            # Cap that covers 90% of wages (~$305K in 2024)
-            base_90_pct_cap = 305_000
-            years_from_2024 = year - 2024
-            growth = SOCIAL_SECURITY_PARAMS["cap_growth_rate"]
-            return base_90_pct_cap * ((1 + growth) ** years_from_2024)
+            return CAP_90_PCT_COVERAGE_RATIO * current
+        if self.ss_cap_change:
+            cap_2025 = taxable_maximum(SSA_DISTRIBUTION_ANCHOR_YEAR, vintage)
+            return max(0.0, 1.0 + self.ss_cap_change / cap_2025) * current
+        return current
 
-        # Current law cap with growth
-        base_cap = SOCIAL_SECURITY_PARAMS["cap_2025"]
-        years_from_2025 = year - 2025
-        growth = SOCIAL_SECURITY_PARAMS["cap_growth_rate"]
-        return (base_cap + self.ss_cap_change) * ((1 + growth) ** years_from_2025)
+    def changes_taxable_maximum(self) -> bool:
+        """True when the policy raises, lowers, sets or removes the maximum."""
+        return (
+            self.ss_eliminate_cap
+            or self.ss_cover_90_pct
+            or self.ss_new_cap is not None
+            or self.ss_cap_change != 0.0
+        )
 
     def uses_covered_earnings_base(self) -> bool:
         """True when this policy is scored off a year-indexed earnings base.
@@ -556,32 +467,29 @@ class PayrollTaxPolicy(TaxPolicy):
         The scoring engine asks this before deciding whether to pass a year and
         whether to apply its own growth rate: the covered-earnings path already
         carries CBO's wage growth, so growing it again would double-count.
-        Three branches have one: a new flat tax on covered earnings, since
-        lane B3 a pure donut (:meth:`uses_donut_path`), and since lane BL2 a
-        policy priced on an OCACT provision's path.
+        Three branches have one: a new flat tax on covered earnings, a donut or
+        a cap change priced from SSA's wage distribution
+        (:meth:`uses_wage_distribution`), and since lane BL2 a policy priced on
+        an OCACT provision's path.
         """
         return self.ocact_provision is not None or (
             self.new_payroll_tax_rate != 0.0
             and self.annual_revenue_change_billions is None
-        ) or self.uses_donut_path()
+        ) or self.uses_wage_distribution()
 
-    def uses_donut_path(self) -> bool:
-        """True for a donut priced from SSA's wage distribution (lane B3).
+    def uses_wage_distribution(self) -> bool:
+        """True for a donut or a cap change priced year by year (lane B3).
 
-        Only a donut with no explicit annual and no other component: a policy
-        that also changes a rate, the cap or the NIIT keeps the old
-        window-average table, because those legs carry no year path and
-        mixing them into a per-year branch would stop the engine growing them.
+        Only a policy with no explicit annual and no other component: one that
+        also changes a rate or the NIIT reads the distribution once, in its
+        first year, because those legs carry no year path and mixing them into
+        a per-year branch would stop the engine growing them.
         """
         return (
-            self.ss_donut_hole_start is not None
+            (self.ss_donut_hole_start is not None or self.changes_taxable_maximum())
             and self.ocact_provision is None
             and self.annual_revenue_change_billions is None
             and self.new_payroll_tax_rate == 0.0
-            and not self.ss_eliminate_cap
-            and not self.ss_cover_90_pct
-            and self.ss_new_cap is None
-            and self.ss_cap_change == 0.0
             and self.ss_rate_change == 0.0
             and self.medicare_rate_change == 0.0
             and self.additional_medicare_rate_change == 0.0
@@ -602,10 +510,9 @@ class PayrollTaxPolicy(TaxPolicy):
         Args:
             baseline_revenue: Baseline payroll tax revenue (billions)
             use_real_data: Whether to use detailed calculations
-            year: Fiscal year being scored. Read only by the new-flat-tax
-                branch, whose base is a year-indexed path rather than one
-                annual grown by the engine. Defaults to ``start_year``, so
-                every pre-existing caller is unchanged.
+            year: Fiscal year being scored. Read by the branches whose base
+                is a year-indexed path rather than one annual grown by the
+                engine. Defaults to ``start_year``.
 
         Returns:
             Revenue change in billions (negative = revenue loss)
@@ -626,31 +533,19 @@ class PayrollTaxPolicy(TaxPolicy):
         if self.new_payroll_tax_rate != 0.0:
             return self._new_earnings_tax_revenue(year if year is not None else self.start_year)
 
-        if self.uses_donut_path():
-            return self._donut_revenue(year if year is not None else self.start_year)
+        if self.uses_wage_distribution():
+            return self._wage_distribution_revenue(
+                year if year is not None else self.start_year
+            )
 
+        # What is left combines payroll changes, or changes only a rate or the
+        # NIIT. A cap change or a donut in such a policy is read off SSA's
+        # distribution in the first year and grown by the engine after it.
         total_revenue = 0.0
-        rate = SOCIAL_SECURITY_PARAMS["rate_combined"]
-
-        # Social Security cap changes — bottom-up from SSA-aligned covered wages
-        # when no explicit window-average annual is set on the policy.
-        if self.ss_eliminate_cap:
-            total_revenue += covered_wages_above(
-                SOCIAL_SECURITY_PARAMS["cap_2025"]
-            ) * rate
-
-        elif self.ss_cover_90_pct:
-            # Raise taxable maximum to the ~90% coverage level: tax the band
-            # between the current cap and the 90% cap.
-            current_cap = SOCIAL_SECURITY_PARAMS["cap_2025"]
-            cap_90 = 305_000.0
-            newly_taxed = covered_wages_above(current_cap) - covered_wages_above(cap_90)
-            total_revenue += max(0.0, newly_taxed) * rate
-
-        elif self.ss_donut_hole_start is not None:
-            # Donut combined with another component: the old window-average
-            # table. A pure donut never reaches here (``uses_donut_path``).
-            total_revenue += covered_wages_above(float(self.ss_donut_hole_start)) * rate
+        if self.ss_donut_hole_start is not None or self.changes_taxable_maximum():
+            total_revenue += self.newly_taxed_wages(
+                year if year is not None else self.start_year
+            ) * SOCIAL_SECURITY_PARAMS["rate_combined"]
 
         # Social Security rate changes
         if self.ss_rate_change != 0:
@@ -688,17 +583,35 @@ class PayrollTaxPolicy(TaxPolicy):
         )
         return self.new_payroll_tax_rate * base * share
 
-    def _donut_revenue(self, year: int) -> float:
-        """Gross OASDI receipts from a donut in fiscal ``year`` (lane B3).
+    def newly_taxed_wages(self, year: int) -> float:
+        """Wages the policy adds to the OASDI base in fiscal ``year``, $B.
 
-        ``12.4% x donut_covered_wages``, scaled in the first fiscal year by the
+        A new maximum adds the wages between the current one and itself, so a
+        lower maximum takes wages out and the result is negative. A donut adds
+        the wages above its threshold, which is not indexed, or above the
+        policy's own maximum once that is higher: the donut has closed by then.
+        """
+        vintage = self.cap_schedule_vintage
+        new_cap = self.get_effective_ss_cap(year)
+        added = 0.0
+        if self.changes_taxable_maximum():
+            added = covered_wages_above_level(year, taxable_maximum(year, vintage), vintage)
+            if new_cap is not None:
+                added -= covered_wages_above_level(year, new_cap, vintage)
+        if self.ss_donut_hole_start is not None and new_cap is not None:
+            start = max(float(self.ss_donut_hole_start), new_cap)
+            added += covered_wages_above_level(year, start, vintage)
+        return added
+
+    def _wage_distribution_revenue(self, year: int) -> float:
+        """Gross OASDI receipts from a donut or a cap change in fiscal ``year``.
+
+        ``12.4% x newly_taxed_wages``, scaled in the first fiscal year by the
         share of it the stated effective month covers, as the new-tax branch
         is. Gross of the offset, which :meth:`estimate_behavioral_offset`
         takes off.
         """
-        base = donut_covered_wages(
-            year, float(self.ss_donut_hole_start), self.cap_schedule_vintage
-        )
+        base = self.newly_taxed_wages(year)
         share = (
             first_fiscal_year_share(self.effective_month)
             if year == self.start_year
@@ -713,7 +626,7 @@ class PayrollTaxPolicy(TaxPolicy):
             return abs(self.ss_rate_change) or SOCIAL_SECURITY_PARAMS["rate_combined"]
         if self.new_payroll_tax_rate != 0.0:
             return abs(self.new_payroll_tax_rate)
-        if self.uses_donut_path():
+        if self.uses_wage_distribution():
             return SOCIAL_SECURITY_PARAMS["rate_combined"]
         return 0.0
 
@@ -748,10 +661,10 @@ class PayrollTaxPolicy(TaxPolicy):
         a payroll tax paid entirely by employees" — and why this term is zero
         for CBO's own alternatives.
 
-        Since lane B3 the same rule prices a pure donut, at the 12.4% OASDI
-        rate and the statutory 50% employer share: CBO's Option 62 table note
-        reads "An offset to reflect reduced income and payroll taxes has been
-        applied to the estimates in this table". Share 0.3122 at ETI 0.25.
+        The same rule prices a donut (lane B3) and a cap change, at the 12.4%
+        OASDI rate and the statutory 50% employer share: CBO's Option 62 table
+        note reads "An offset to reflect reduced income and payroll taxes has
+        been applied to the estimates in this table". Share 0.3122 at ETI 0.25.
         """
         rate = self._offset_rate()
         tau = LABOR_INCOME_MARGINAL_TAX_RATE
@@ -777,17 +690,14 @@ class PayrollTaxPolicy(TaxPolicy):
         module returned the opposite sign until 2026-09-05, which made a
         payroll tax increase raise 17.5% *more* than its own static effect
         because workers were assumed to work less and shift income — the same
-        defect ``trade.py``'s L8 lane found in the tariff offset. Every
-        calibrated payroll factory sets both elasticities below to 0.0, so the
-        correction multiplies a zero on all four fitted benchmarks and on all
-        four shipped presets.
+        defect ``trade.py``'s L8 lane found in the tariff offset.
 
         Returns:
             Behavioral offset in billions
         """
         if (
             self.new_payroll_tax_rate != 0.0
-            or self.uses_donut_path()
+            or self.uses_wage_distribution()
             or self.ocact_provision is not None
         ):
             return static_effect * self.new_earnings_tax_offset_share()
@@ -814,23 +724,38 @@ class PayrollTaxPolicy(TaxPolicy):
 def create_ss_cap_90_percent(
     start_year: int = 2025,
     duration_years: int = 10,
+    cap_schedule_vintage: str | None = None,
 ) -> PayrollTaxPolicy:
     """
-    Create policy to raise Social Security cap to cover 90% of wages.
+    Create policy to raise the taxable maximum to cover 90% of earnings.
 
-    Raises cap from ~$176K to ~$305K (in 2024 dollars).
-    CBO estimate: ~$800B over 10 years
+    The new maximum is the one CBO's option states: $305,100 in 2024, indexed
+    to average wages afterwards (:data:`CAP_90_PCT_COVERAGE_RATIO`).
+
+    Target: CBO, Options for Reducing the Deficit: 2025 to 2034 (pub. 60557),
+    Option 62 alternative 1, report p. 73 -- -$727.6B over FY2025-2034.
+
+    Priced since 2026-12-23 (planning/lanes/REVIEW_social_security_cap.md) as
+    :func:`create_ss_donut_hole` is, on the wages between the two maximums.
+    Nothing is fitted to the target. Until then this factory carried
+    ``annual_revenue_change_billions=80.0``, CBO's 2018 figure rounded and
+    divided by ten.
     """
     return PayrollTaxPolicy(
         name="SS Cap to 90% of Wages",
-        description="Raise Social Security wage cap to cover 90% of earnings (~$305K)",
+        description=(
+            "Raise the Social Security wage cap to cover 90% of earnings "
+            "($305,100 in 2024)"
+        ),
         policy_type=PolicyType.PAYROLL_TAX,
         payroll_tax_type=PayrollTaxType.SOCIAL_SECURITY,
         ss_cover_90_pct=True,
-        labor_supply_elasticity=0.0,  # Behavioral already in calibration
+        # The offset is the income-and-payroll rule, not these two channels.
+        labor_supply_elasticity=0.0,
         tax_avoidance_elasticity=0.0,
-        # Window-average of CBO $800B / 10yr (do not grow again in the scorer)
-        annual_revenue_change_billions=80.0,
+        employer_share=OASDI_EMPLOYER_SHARE,
+        effective_month=1,  # CBO: takes effect in January
+        cap_schedule_vintage=cap_schedule_vintage,
         start_year=start_year,
         duration_years=duration_years,
     )
@@ -856,9 +781,9 @@ def create_ss_donut_hole(
 
     Priced since lane B3 (planning/lanes/B3_ss_donut_mechanism.md) from SSA's
     2025 wage distribution against each year's taxable maximum
-    (:func:`donut_covered_wages`), net of the module's income-and-payroll
-    offset rule at the statutory employer share. Nothing is fitted to the
-    target. Until 2026-11-19 this factory carried
+    (:meth:`PayrollTaxPolicy.newly_taxed_wages`), net of the module's
+    income-and-payroll offset rule at the statutory employer share. Nothing is
+    fitted to the target. Until 2026-11-19 this factory carried
     ``annual_revenue_change_billions=270.0``, the superseded -$2,700B over ten,
     and scored 89.2% from CBO's figure; that reading stays on the record in
     validation/scenarios.py.
@@ -883,17 +808,23 @@ def create_ss_donut_hole(
 def create_ss_eliminate_cap(
     start_year: int = 2025,
     duration_years: int = 10,
+    cap_schedule_vintage: str | None = None,
 ) -> PayrollTaxPolicy:
     """
     Create policy to eliminate the Social Security wage cap entirely.
 
-    Tax all wages at 12.4% (6.2% employee + 6.2% employer).
+    Tax all wages at 12.4% (6.2% employee + 6.2% employer), with no benefit
+    credit for the newly taxed earnings.
 
-    Carried target: -$3,200B over ten years. The FIGURE is live; the
-    attribution this docstring used to carry is not. OCACT scores the design
-    (provision E2.1, no benefit credit) only in percent of taxable payroll and
-    publishes no dollar column, so benchmark_sources records the target
-    `secondhand` with published_10yr_billions=None and the search written out.
+    Target: CBO, Options for Reducing the Deficit: 2027 to 2036 (pub. 62259),
+    Option 49, no additional benefits -- -$1,893.3B over FY2027-2036
+    (https://www.cbo.gov/budget-options/62996).
+
+    Priced since 2026-12-23 (planning/lanes/REVIEW_social_security_cap.md) as
+    :func:`create_ss_donut_hole` is, on all wages above the maximum. Nothing is
+    fitted to the target. Until then this factory carried
+    ``annual_revenue_change_billions=320.0``, a tenth of a -$3,200B target that
+    appears in no Trustees Report.
     """
     return PayrollTaxPolicy(
         name="Eliminate SS Cap",
@@ -901,10 +832,12 @@ def create_ss_eliminate_cap(
         policy_type=PolicyType.PAYROLL_TAX,
         payroll_tax_type=PayrollTaxType.SOCIAL_SECURITY,
         ss_eliminate_cap=True,
-        labor_supply_elasticity=0.0,  # Behavioral already in calibration
+        # The offset is the income-and-payroll rule, not these two channels.
+        labor_supply_elasticity=0.0,
         tax_avoidance_elasticity=0.0,
-        # Window-average of Trustees $3.2T / 10yr (do not grow again in the scorer)
-        annual_revenue_change_billions=320.0,
+        employer_share=OASDI_EMPLOYER_SHARE,
+        effective_month=1,  # CBO: takes effect in January
+        cap_schedule_vintage=cap_schedule_vintage,
         start_year=start_year,
         duration_years=duration_years,
     )
@@ -1057,24 +990,12 @@ def create_biden_payroll_proposal() -> PayrollTaxPolicy:
     - Current cap (~$176K) + above $400K taxed
     - Gap between ~$176K and $400K exempt
 
-    Estimated revenue: ~$1.4T over 10 years
+    Priced as any other donut is (:func:`create_ss_donut_hole`).
     """
-    return PayrollTaxPolicy(
-        name="Biden SS Tax Above $400K",
-        description="Apply Social Security tax to wages above $400K (donut hole)",
-        policy_type=PolicyType.PAYROLL_TAX,
-        payroll_tax_type=PayrollTaxType.SOCIAL_SECURITY,
-        ss_donut_hole_start=400_000,
-        labor_supply_elasticity=0.0,
-        tax_avoidance_elasticity=0.0,
-        # Window-average from SSA-aligned covered wages above $400K
-        annual_revenue_change_billions=round(
-            covered_wages_above(400_000) * SOCIAL_SECURITY_PARAMS["rate_combined"],
-            1,
-        ),
-        start_year=2025,
-        duration_years=10,
-    )
+    policy = create_ss_donut_hole(threshold=400_000)
+    policy.name = "Biden SS Tax Above $400K"
+    policy.description = "Apply Social Security tax to wages above $400K (donut hole)"
+    return policy
 
 
 # =============================================================================
@@ -1091,16 +1012,13 @@ PAYROLL_VALIDATION_SCENARIOS = {
     "ss_cap_90_pct": {
         "description": "SS cap to cover 90% of wages",
         "policy_factory": "create_ss_cap_90_percent",
-        "expected_10yr": -800.0,  # Revenue gain (negative = deficit reduction)
-        "source": "CBO",
-        "notes": "Raise cap from ~$176K to ~$305K",
+        "expected_10yr": -727.6,  # Revenue gain (negative = deficit reduction)
+        "source": "CBO, Options 2025-2034, Option 62 alternative 1",
+        "notes": "Raise cap to the level that covers 90% of earnings ($305,100 in 2024)",
     },
     "ss_donut_250k": {
         "description": "SS tax on wages above $250K",
         "policy_factory": "create_ss_donut_hole",
-        # Revised 2026-09-11 to match target_revisions.ss_donut_250k.v2. The
-        # model returns -$2,700B against this, an 89.2% miss that is the size
-        # of the superseded target's own error; no constant was retuned.
         "expected_10yr": -1426.8,  # CBO 60557 Option 62 alt 2, FY2025-2034
         "source": "CBO, Options 2025-2034, Option 62 alternative 2",
         "notes": "Donut hole: tax current cap + above $250K",
@@ -1108,10 +1026,8 @@ PAYROLL_VALIDATION_SCENARIOS = {
     "ss_eliminate_cap": {
         "description": "Eliminate SS wage cap",
         "policy_factory": "create_ss_eliminate_cap",
-        "expected_10yr": -3200.0,  # $3.2T revenue gain; not revised
-        # Re-attributed 2026-09-11: OCACT scores E2.1 in percent of taxable
-        # payroll only. -$3,200B is carried untraced (`secondhand`).
-        "source": "Untraced (OCACT publishes no dollars for E2.1)",
+        "expected_10yr": -1893.3,  # CBO 62259 Option 49, FY2027-2036
+        "source": "CBO, Options 2027-2036, Option 49 (no additional benefits)",
         "notes": "Tax all wages at 12.4%",
     },
     "expand_niit": {

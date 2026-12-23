@@ -122,7 +122,8 @@ test("every home candidate has its own published score that no constant is fitte
   // Unknown, unpublished, calibrated and archived ids all fall back to DEFAULT_PAIR; a live candidate is taken.
   assert.deepEqual(homePair("nope"), [...DEFAULT_PAIR]);
   assert.deepEqual(homePair("medicare-surcharge-2pp"), [...DEFAULT_PAIR]);
-  assert.deepEqual(homePair("ss-cap-90pct"), [...DEFAULT_PAIR]);
+  assert.deepEqual(homePair("niit-expand"), [...DEFAULT_PAIR]);
+  assert.deepEqual(homePair("ss-cap-90pct"), [DEFAULT_PAIR[0], "ss-cap-90pct"]);
   assert.deepEqual(homePair("tcja-rates-only"), [...DEFAULT_PAIR]);
   assert.deepEqual(homePair("aca-ptc-repeal"), [DEFAULT_PAIR[0], "aca-ptc-repeal"]);
 });
