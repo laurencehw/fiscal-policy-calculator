@@ -1264,10 +1264,11 @@ right one, is that a module far from its published figure gets reported as
 finding into a fabrication, and the gap is often in the *target* rather than
 the model.
 
-**Targets are read, never restated.** Each scenario names a preset key and the
-runner reads `CBO_SCORE_MAP[preset]["official_score"]`, so the validation layer
-and the app cannot drift apart; a test enforces that no sectoral scenario
-carries its own `expected_10yr`.
+**Targets are read, never restated.** Each scenario for a proposal on the site
+names its preset key and the runner reads
+`CBO_SCORE_MAP[preset]["official_score"]`, so the validation layer and the app
+cannot drift apart. A row that no page shows carries its own `expected_10yr`
+instead, and a test enforces that no scenario has both.
 
 ### 7.1 International tax (4 cases, mean 34.0%, 0 fitted) — reworked in Wave 3 (L9), re-targeted in Wave 4 (PR #107)
 
@@ -1277,6 +1278,13 @@ carries its own `expected_10yr`.
 | Repeal FDII | **-$158.0B** *(was -$200B)* | -$170.00B | **-$110.70B** | 15.00% → **29.94%** |
 | Pillar Two adoption | -$80B *(range [-$102.6B, +$56.5B])* | -$61.20B | -$61.20B | 23.50% → **23.50%** |
 | Biden international package | **-$632.2B** *(was -$700B)* | -$413.00B | **-$353.71B** | 41.00% → **44.05%** |
+
+*On 2026-12-23 the site's two live proposals moved to
+`fiscal_model/foreign_income.py`, which starts from today's law, and to two rows of
+their own: `foreign_profits_full_rate`, 36.1% under CBO's Option 52, and
+`export_deduction_repeal`, 33.6% over Tax Foundation. The family is now six rows at
+34.3%. The four rows above keep their scores and targets, and no page shows the
+first two (`planning/lanes/REVIEW_foreign_income.md`).*
 
 **Three of the four targets moved in Wave 4 and no model figure did.** The
 family mean goes 33.9% → **34.0%** for that reason alone: FDII improved
@@ -1999,6 +2007,9 @@ Five of the historical entries are worth more than a row:
    for research and development expenditures" (-$157,993M), printing an explicit
    subtotal of $0 — in FY2022, FY2024 and FY2025 alike. The module scores repeal
    *without* the offset, i.e. the gross row, so -$200B matches neither.
+   *(On 2026-12-23 the site's proposal to end this deduction moved to today's law and
+   to a row of its own, `export_deduction_repeal`, compared with Tax Foundation's
+   $166.6B. This row stays as it was.)*
 4. **Pillar Two's sign depends on a condition nobody states.** JCT's
    revenue-raising scenarios assume the **rest of the world does not enact**.
    Under the scenario that actually obtains — everyone enacts — JCT scores US

@@ -1192,33 +1192,90 @@ sets `gilti_rate_change=0.0`.
 
 ## International Tax
 
-The `InternationalTaxPolicy` module (`fiscal_model/international.py`) models GILTI, FDII, Pillar Two, and profit-shifting provisions.
+`fiscal_model/foreign_income.py` scores the two live proposals about what American
+companies earn from the rest of the world. Both start from today's law, which P.L.
+119-21 rewrote from 2026. The record, with the versions that were tried and not used, is
+[`planning/lanes/REVIEW_foreign_income.md`](../planning/lanes/REVIEW_foreign_income.md).
 
-### GILTI (Global Intangible Low-Taxed Income)
+### Today's rules
 
-Under current post-TCJA law, GILTI is taxed at a 10.5% effective rate (50% deduction on the 21% statutory rate). Biden's proposal raises the GILTI rate to 21% and eliminates the per-country blending that allows cross-crediting of foreign taxes.
+| | through 2025 | since 2026 |
+|---|--:|--:|
+| Rate on the profits of foreign subsidiaries, before credits (GILTI) | 10.5% | 12.6% |
+| Share of the foreign tax on them that can be credited | 80% | 90% |
+| Return on tangible assets left out | 10% | none |
+| Rate on export income that qualifies for the deduction (FDII) | 13.125% | 14% |
 
-Key modeling parameters:
-- Gross GILTI base: ~$250B/year
-- Current GILTI revenue (after FTCs): ~$25B/year
-- Country-by-country revenue multiplier: 1.20 (eliminates cross-crediting)
-- FTC offset rate: ~40% of incremental revenue is offset by foreign tax credits
-- Calibration: Treasury FY2025 Green Book, ~$280B/10yr
+The 12.6% is the 21% corporate rate after a 40% deduction, and the 14% is the same rate
+after a 33.34% deduction (IRC section 250).
 
-### FDII (Foreign-Derived Intangible Income)
+### The starting point: what the two deductions cost
 
-FDII provides a 37.5% deduction on export-related intangible income, yielding a 13.125% effective rate. Repeal raises the effective rate to 21%, estimated at ~$200B/10yr (exact match to JCT estimate).
+[JCT](https://www.jct.gov/publications/2026/jcx-56-26/) (JCX-56-26, December 2026)
+prices both on CBO's February 2026 baseline, with behavior held fixed:
 
-### Pillar Two Global Minimum Tax
+| $ billions, fiscal years | 2026 | 2027 | 2028 | 2029 | 2030 |
+|---|--:|--:|--:|--:|--:|
+| Deduction for the profits of foreign subsidiaries | 33.5 | 32.5 | 33.1 | 33.6 | 34.1 |
+| Deduction for export income | 23.3 | 24.2 | 24.5 | 24.9 | 25.2 |
 
-The OECD Pillar Two framework imposes a 15% global minimum on large multinationals (>€750M revenue). The model uses:
-- Carve-out fraction: ~60% of profits after substance carve-outs (OECD guidance)
-- UTPR capture rate: ~50% of undertaxed profits
-- Behavioral offset: 0.30 (lower than domestic, due to anti-avoidance rules)
+After 2030 both grow with CBO's corporate income tax receipts.
+[Treasury](https://home.treasury.gov/system/files/131/Tax-Expenditures-FY2028.pdf) puts
+them at $355.1B and $372.3B over FY2027–2036, against $361.6B and $267.5B here. The two
+agree about the first and are 39% apart on the second.
 
-### Profit Shifting
+### Foreign profits at the full corporate rate
 
-Following Clausing (2020), the model estimates ~$300B in shifted profits taxed at ~5% in havens. Anti-avoidance provisions recapture a fraction of this base.
+The proposal ends the 40% deduction and credits all foreign tax instead of 90%, which is
+[CBO's Option 52](https://www.cbo.gov/budget-options/62999). With foreign profits `Y`,
+foreign tax `T`, a rate `r` and a credited share `c`:
+
+```
+due(r, c) = max(0, r × Y − c × T)
+effect    = cost × [due(21%, 100%) − due(12.6%, 90%)] / [due(21%, 90%) − due(12.6%, 90%)]
+```
+
+`Y` and `T` come from the IRS's country-by-country reports for 2023 ($1,275.4B and
+$166.1B), and only their ratio matters. The multiple is **0.845**. Worked out for each
+country and added up, as the Biden budgets and H.R. 995 would do it, it is **1.222**, and
+the change raises $422.4B over FY2026–2035 instead of $292.0B.
+
+No behavioral response is taken off. At the full rate, profit earned abroad and profit
+earned at home pay about the same tax, so moving it saves little.
+
+### Ending the export deduction
+
+The effect is the deduction's cost less **16.8%**: companies report 0.8% less profit here
+for each point of tax, and the rate becomes 21%. The 0.8 is the average of 27 studies
+([Heckemeyer and Overesch, 2017](https://ideas.repec.org/a/wly/canjec/v50y2017i4p965-994.html)).
+The corporate module uses it in the same way.
+
+### How far from the published figures
+
+| Proposal | Calculator | Published | Gap |
+|---|--:|--:|--:|
+| Foreign profits at the full rate, FY2027–2036 | −$298.7B | −$467.6B (CBO Option 52, estimated by JCT) | 36.1% under |
+| End the export deduction, calendar 2027–2036 | −$222.6B | −$166.6B (Tax Foundation, Options 3.0, Option 64) | 33.6% over |
+
+No constant is fitted to either figure. From its second year, JCT's estimate of the CBO
+option is about 1.4 times JCT's own estimate of what the deduction costs, although the
+option also gives credits back. CBO's page does not say why.
+
+### What is left out
+
+- The corporate minimum tax (CAMT), the BEAT and the exception for highly taxed foreign
+  income.
+- Differences between companies. One worldwide pool lets every company share every credit.
+- The overlap between the two proposals. Ending one deduction makes the other worth more.
+  Beside a corporate rate change, Build works each of them out again at the new rate.
+
+### The older module
+
+`fiscal_model/international.py` holds the rules before July 2025: a 10.5% GILTI rate, an
+80% credit, a 13.125% FDII rate and a Pillar Two top-up. The pages for adopting Pillar Two
+and for the Biden international package still show its scores. Both are archived, because
+the calculator does not score them on today's law. Four scorecard rows use the module too,
+and they miss figures published on the older law by 23.5% to 44.1%.
 
 ---
 
@@ -2710,11 +2767,11 @@ membership of both tiers and is the only place it should be read from.
 
 ### Tier 2b — Unfitted module reconstructions (target never fitted to)
 
-**43 policies, mean absolute error 35.3%, median 28.4%; 13 of 43 within 15%, 20 of
-43 within 25%** (2026-12-23; with the two withdrawn targets held in at the error they
-carried, 45 at 51.3%). Seven rows for parts of the 2017 tax law left the tier that day,
+**45 policies, mean absolute error 35.2%, median 29.1%; 13 of 45 within 15%, 20 of
+45 within 25%** (2026-12-23; with the two withdrawn targets held in at the error they
+carried, 47 at 50.6%). Seven rows for parts of the 2017 tax law left the tier that day,
 because the calculator now carries published amounts for them. With the seven put back
-at the error they last had, the tier reads 50 at 34.4%, so their leaving did not make
+at the error they last had, the tier reads 52 at 34.5%, so their leaving did not make
 it look better. The paragraphs below describe earlier states of the tier, when
 it held 34 rows at 57.9%. **Wave 7's PR #131 moved this tier on accuracy and not on
 composition** — the same 34 rows sit in it either side, so 57.6% → 57.9% is
@@ -2941,7 +2998,7 @@ is one model change and one provenance fix pulling against each other, and Wave
 |---|---|--:|--:|--:|
 | 1 — out-of-sample, pre-registered | prediction | 44 | **11.5%** | 9.1% |
 | 2a — calibrated, fitted | bookkeeping (low by construction) | 18 | **3.7%** | 0.5% |
-| 2b — unfitted module reconstructions | modules against targets they never saw | 43 | **35.3%** | 28.4% |
+| 2b — unfitted module reconstructions | modules against targets they never saw | 45 | **35.2%** | 29.1% |
 | 2c — calibrated, leave-one-out | how much of the calibration is structure | 19 | **32.5%** | 24.2% |
 
 *The table is as of 2026-12-23. The rest of this section describes the tiers as they

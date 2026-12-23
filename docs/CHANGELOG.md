@@ -3,6 +3,19 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-23 — The foreign-income proposals are scored against today's law
+
+Record: [`planning/lanes/REVIEW_foreign_income.md`](../planning/lanes/REVIEW_foreign_income.md). Erratum `ERR-2026-014`.
+
+- **The error.** Four proposals about the foreign income of American companies said their scores were changes from CBO's February 2026 baseline. They were scored on the tax rules that the July 2025 law replaced. Two of the numbers behind the GILTI score had been set to reach a $280 billion figure that nobody published.
+- **Proposals, FY2026–2035:** foreign profits at the full rate −$230.3B → **−$292.0B**, and the end of the export deduction (FDII) −$110.7B → **−$211.8B**. The first page also changes its design, from the Biden budget's country-by-country tax to the option CBO published in December 2026. Country by country it would raise $422.4B.
+- **Archived:** adopting Pillar Two, and the Biden international package. The calculator does not score either on today's law.
+- **How.** Both scores start from what JCT says today's two deductions cost. For foreign profits the calculator works out the foreign tax that companies could credit. For export income it takes off 17% for profit that companies would report in other countries.
+- **Comparisons:** **36.1%** under CBO's Option 52 and **33.6%** over Tax Foundation's Option 64. Real-policy checks go from 43 to 45, mean 35.3% → **35.2%**. The tuned rows and the 44 option checks do not move.
+- **List prices on Build:** −$373.9B → **−$467.6B** and −$158.0B → **−$166.6B**. The two proposals can now be picked together, and either one replaces the archived package. Beside a corporate rate change, both are worked out again at the new rate.
+- **Starting packages on Build:** deficit hawk −$7,410.0B → **−$7,332.0B**, egalitarian −$6,132.6B → **−$6,054.6B**, generational steward −$7,439.8B → **−$7,275.2B**.
+- **Ask:** the note on foreign income gave the rates before 2026 as current and listed comparison figures that this repository had replaced in September. It is rewritten from documents that were opened, and a test compares its figures with the live scores.
+
 ## 2026-12-23 — The household proposals are scored against today's law
 
 Record: [`planning/lanes/REVIEW_todays_law.md`](../planning/lanes/REVIEW_todays_law.md). Erratum `ERR-2026-013`.

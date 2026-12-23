@@ -85,10 +85,10 @@ SECTORAL_BENCHMARK_KIND = "Calibrated reconstruction"
 #: The scorer's own window is not what moves these rows;
 #: ``test_sectoral_scores_do_not_depend_on_the_scorer_start_year`` shows a
 #: 2025 policy scores identically on a 2026 window. What moves them is the
-#: *gap* between the two: all five modules contribute a flat annual for each
-#: year the policy is active inside the window, so a policy that opens a year
-#: after the window is credited with nine of its ten years and the row loses
-#: ~10% for a reason that is nothing to do with the module.
+#: *gap* between the two: most of these modules contribute a flat annual for
+#: each year the policy is active inside the window, so a policy that opens a
+#: year after the window is credited with nine of its ten years and the row
+#: loses ~10% for a reason that is nothing to do with the module.
 _SCORER_START_YEAR = 2025
 
 
