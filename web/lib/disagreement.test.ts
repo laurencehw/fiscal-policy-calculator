@@ -37,8 +37,8 @@ test("SALT repeal: current law, matched reconstruction and Penn Wharton, with 1.
   assert.deepEqual(d.steps[2].sources, ["modeling", "values", "data"]);
   assert.equal(
     d.steps[2].why,
-    "What is left: 1.1%. The published figure covers FY2025-2034, and the calculator was run on FY2026-2035. " +
-      "Gaps this small have no separate note; they come from the different years, how each model is built and the data each reads.",
+    "What is left: 1.1%. Gaps this small have no separate note; " +
+      "they come from the different years, how each model is built and the data each reads.",
   );
   // Arithmetic on full precision: the steps add up to the published figure.
   const end = d.steps[0].value + d.steps.slice(1).reduce((s, x) => s + (x.change ?? 0), 0);
@@ -113,10 +113,15 @@ test("the opening sentence claims matched years only where the check ran on them
   );
 });
 
-test("an approved note that already explains the years is not repeated", () => {
-  const note = forPreset("tariff-china-60pct")!.steps.at(-1)!;
-  assert.doesNotMatch(note.why, /the calculator was run on/);
-  assert.ok(note.sources.includes("values"));
+test("the last row does not repeat the years a note or the row above already gave", () => {
+  // An approved note on the window, one that names both windows in passing, and a row for the check's run.
+  for (const id of ["tariff-china-60pct", "aca-ptc-repeal", "salt-cap-repeal"]) {
+    const last = forPreset(id)!.steps.at(-1)!;
+    assert.doesNotMatch(last.why, /the calculator was run on/, id);
+    assert.ok(last.sources.includes("values"), id);
+  }
+  // Nothing else on this page's table says it.
+  assert.match(forPreset("carbon-tax-50")!.steps.at(-1)!.why, /The published figure covers 2020-2029, and the calculator was run on FY2025-2034\./);
 });
 
 test("baseline law reads as values and baseline vintage as data (owner, 12 Dec 2026)", () => {

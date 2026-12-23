@@ -141,8 +141,11 @@ export function explainDisagreement(args: {
       ? `Gaps this small have no separate note; they come from ${years.same === false ? "the different years, " : ""}how each model is built and the data each reads.`
       : "No approved note explains this gap yet; the benchmark row lists the known limits.";
   const left = `${years.same ? "What is left once the question matches" : "What is left"}: ${matchedPct === null ? "a dollar gap" : `${matchedPct.toFixed(1)}%`}.`;
-  // An approved note that already explains the years needs no second sentence on them.
-  const apart = causes.some((c) => c.code === "window_shift") ? "" : yearsSentence(years);
+  // Name the two sets of years once: the row above or an approved note may already have done it.
+  const told =
+    steps.length > 1 ||
+    causes.some((c) => c.code === "window_shift" || [years.published, years.run].every((w) => c.summary.includes(w)));
+  const apart = told ? "" : yearsSentence(years);
   const why = (causes.length ? [...causes.map((c) => c.summary), apart] : [left, apart, unexplained]).filter(Boolean).join(" ");
   steps.push({ label: `Published: ${args.producer}`, value: published, change: residual, sources: residualSources, why });
   const scope = causes.some((c) => c.code === "scope_mismatch");

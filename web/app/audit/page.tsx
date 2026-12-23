@@ -451,9 +451,9 @@ export default function AuditPage() {
             rows tested only increases.
           </li>
           <li>
-            <b>The who-pays check is narrow.</b> I check the who-pays tables against a small set of published CBO and
-            JCT tables. Most of those comparisons use a simpler bracket method instead of the household microsimulation
-            (see <Link href="/methods">Methods</Link>).
+            <b>The who-pays check is narrow.</b> I compare my own split of a tax change with a few published tables (see{" "}
+            <Link href="/methods">Methods</Link>). The tables for payroll taxes, investment income and single deductions
+            share out the total by IRS income class, and no published table checks those.
           </li>
         </ul>
       </section>
