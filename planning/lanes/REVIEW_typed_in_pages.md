@@ -277,3 +277,111 @@ than adjusting anything:
 * **Self-employment income** in the Census file. Without it the calculator misses some
   people who would gain from the childless credit and gives some too much.
 * **The two tuned rows that no page shows any more**, for the owner.
+
+## 7. Outturn
+
+*Written 2026-12-23, after the figures were exported. Nothing in the scoring was
+changed after a result was seen.*
+
+### 7.1 Registered against measured
+
+FY2026–2035, $B, minus lowers the deficit.
+
+| page | registered | measured | before | with feedback and interest: registered | measured |
+|---|--:|--:|--:|--:|--:|
+| Employer health limit | −524.9 | **−524.8** | −449.5 | −578.6 | **−578.4** |
+| Gains at death | −368.0 | **−368.0** | −523.5 | −412.0 | **−411.9** |
+| Childless EITC | +145.9 | **+145.9** | +178.0 | +164.2 | **+164.3** |
+| NIIT | −300.3 | **−300.3** | −250.0 | −338.8 | **−338.8** |
+
+No year of any page is more than $0.1B from §4.1. "Who pays" covers fiscal 2026 and
+$14.1B for the childless credit, and fiscal 2028 and $33.7B for the NIIT, as registered.
+
+| row | registered | measured | published | gap |
+|---|--:|--:|--:|--:|
+| `employer_health_limit_median` | −656.1 | −656.0 | −825.7 | 20.6% under |
+| `gains_at_death_no_exemption` | −391.6 | −391.6 | −757.5 | 48.3% under |
+| `eitc_childless_2021_indexed` | +146.8 | +146.8 | +143.2 | 2.5% over |
+| `expand_niit` | −342.2 | −342.2 | −342.2 | 0.0%, repeated |
+| `carbon_tax_50` | −1,714.8 | −1,714.8 | −1,877.0 | 8.6% under |
+
+| tier reading | registered | measured |
+|---|---|---|
+| Real-policy checks | 51 @ 33.6%, median 28.4%, 15 and 24 | 51 @ 33.6%, median 28.4%, 15 and 24 |
+| ... retired held in | 53 @ 47.3%, median 29.1% | 53 @ 47.3%, median 29.1% |
+| ... carried put back | 58 @ 33.1%, median 26.9% or 27.0% | 58 @ 33.1%, median 27.0% |
+| Tuned | 17 @ 3.8%, median 0.2%, 16 within 15 | 17 @ 3.8%, median 0.2%, 16 within 15 |
+| ... held in place | 26 @ 8.5%, median 4.6% | 26 @ 8.5%, median 4.6% |
+| Published targets | 112 of 114 | 112 of 114 |
+| Preset badges | 7, 40, 1 | 7, 40, 1 |
+
+The five starting packages came out as registered, to the tenth of a billion.
+
+### 7.2 What differs from the plan
+
+* **Chained prices come from CBO's own series.** The predictions used one of the credit's
+  dollar amounts as a stand-in for it, which is why the first table is off by up to $0.2B.
+* **The Treasury's figure for gains at death is $40.3B**, from its FY2027 list of tax
+  breaks. §4.2 had $41.1B, from an older one. The FY2028 list came out this month, and I
+  could not read the page that has this figure.
+* **Tax Foundation does not say whether its ten years for the childless credit are fiscal
+  or calendar.** §3 called them calendar years. The page prints 2027–2036 and no more.
+* **The five-year rule for starting packages needed a second version.** The first also
+  read the years of a record that holds no published figure, and it dropped the limit on
+  the charitable deduction from three packages. It now reads only records with a
+  published figure.
+* **A fourth pair has no overlap by law**: the childless credit beside the expanded child
+  credit. §2.3 named three.
+* **Tax Foundation's $25 carbon tax is a different design.** It rises with prices plus one
+  percent and covers more gases. Its record says so.
+
+### 7.3 Falsification
+
+| condition | result |
+|---|---|
+| 1. A page, row or starting package more than $1B from §4 | none |
+| 2. An option check, class ceiling or leave-one-out figure moves, or a row not named in §3 | none. The 44 option checks are identical row by row, and leave-one-out has only the three new rows and the new `expand_niit` target, none of them in its average |
+| 3. A proposal outside the four pages moves | none. The other 57 score the same, conventional and dynamic |
+| 4. A Tailor score or a tracked bill moves | none. 74 Tailor requests and 14 bill provisions give the same answers as the base commit |
+| 5. An error band or its explanation changes on another page | none |
+
+### 7.4 What else had to change
+
+* **Pages claimed matching years they did not have.** Reading the rebuilt pages showed
+  that the site said a comparison was made on the published score's own terms wherever the
+  calculator could match the design. For twelve pages the calculator had been run on other
+  years than the published figure, and for two no years are on record. Every row now
+  records the ten years its run covered, and the pages, Ask and the downloads say so. No
+  score or gap moved. It is logged as ERR-2026-017.
+* **Two of Ask's notes are rewritten**, the ones on capital gains and on tax breaks. The
+  first cited two papers on other subjects and described settings the calculator does not
+  have.
+* The Methods page has an entry for the employer health limit. The audit page no longer
+  says that payroll is refit for the stress test, or that most "Who pays" checks use income
+  classes.
+* The two corporate gap notes the owner approved with PR #406 go public with this lane.
+
+### 7.5 What these scores do not settle
+
+* **How much gain there is to tax at death.** For fiscal 2026 JCT puts the income tax lost
+  at $77.6B, the Treasury at $40.3B and this calculator at $38.4B. That difference is as
+  large as the whole 48% gap.
+* **The health limit is short by a fifth.** CBO counts contributions to health savings and
+  similar accounts, and pay that moves into wages would owe payroll tax. The calculator has
+  neither.
+* **The childless credit's 2.5% rests on one estimate.** The survey behind the score has no
+  self-employment income, and that error can go either way.
+* **The NIIT page is a copy.** Tax Foundation's figure for a similar change, −$469.6B, is
+  37% larger than CBO's.
+* **The carbon tax score is still one amount repeated ten times**, and it comes from a
+  factor once set to reach $1.7 trillion. The 8.6% says little until the score is built
+  from emissions.
+* **Twenty-three rows run on other years than their published figure.** Running each on the
+  published years would move several of them, so it needs its own registered lane.
+* **The "Small government" starting package promises "no new taxes" and raises some.** It
+  already ended the cap on wages that owe Social Security tax, and it now also takes the
+  employer health limit. Nothing in the selector enforces the promise. The next change to
+  the packages has to.
+* **Two tuned rows have no page now**, `cap_employer_health` and `eliminate_step_up`.
+  Withdrawing them is the owner's decision.
+* **Two gap notes are drafts** and stay off the site until the owner approves them.
