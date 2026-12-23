@@ -1,6 +1,6 @@
 # Lane `REVIEW_who_pays_tables`: make each "Who pays" table match its page's score
 
-**Status:** pre-registered. Sections 1 to 7 are committed before any code and stay as they are. The outturn is added at the end.
+**Status:** built. Sections 1 to 7 were committed before any code (`b2c9946f`) and are unchanged since. The outturn is at the end.
 **Opened:** 2026-12-22, on Laurence's go-ahead to fix the two errors found in the project review of the same day. The first was `REVIEW_income_class_split.md`. This is the second.
 **Found by:** reading all 29 tables beside their pages. No scorecard row was read to find or design the change.
 **Touches:** `fiscal_model/distribution_*.py`, a new `fiscal_model/distribution_laws.py`, `fiscal_model/microsim/engine.py`, `fiscal_model/result_views.py`, the household pilot in `fiscal_model/models/`, the "Who pays" section of the site, one classroom exercise, and their tests.
@@ -142,3 +142,50 @@ Its other five results do not change. It still declines SALT, because its file c
 - **Payroll by income class.** The method compares 2022 incomes with a 2026 wage cap. That only affects how dollars split by income class.
 - **Build's overlap measurement** still reads both SALT proposals as repeal and prices surtaxes on ordinary income only. It stacks several proposals on one starting law, so it cannot take two laws each without a design of its own.
 - **`policy_tags_generated.py`** was already out of date on `main` before this lane. It labels the insulin cap a spending cut, though the cap adds to the deficit. Regenerating it here would mix an unrelated change into this one.
+
+---
+
+## Outturn
+
+2026-12-23, on the final code. Tables are in billions for one fiscal year, and positive means people pay more.
+
+### 1. What was registered, and what came out
+
+| Registered | Found |
+|---|---|
+| 29 tables (4.1), read from the site's own files | 28 match in every fifth: year, total, method's own total, averages and shares. One differs, explained in 2. |
+| Shares move on six pages (4.2) | They move on those six as registered, and on the page in 2. |
+| Six pilot figures (4.3) | All six as registered. The other pages' figures are unchanged. |
+| Counts removed on nine pages (4.4) | Removed on those nine. |
+| Table equals the score's own year on every page | True for all 29, in fifths, tenths and dollar classes. A site test now checks it on every build. |
+
+### 2. The one table that differs: the 13.4% payroll rate
+
+The bracket method takes 70% of a class's AGI as wages. The IRS class for returns with no income has negative AGI, so the registered run gave it negative wages and a payroll tax cut. The code now counts that class's wages as zero.
+
+| | Registered | Found |
+|---|--:|--:|
+| Table total | 120.5 | 120.5 |
+| Method's own total | 79.6 | 80.8 |
+| Averages by fifth, lowest to highest | $25, $251, $472, $835, $1,770 | $72, $247, $465, $823, $1,745 |
+| Shares by fifth | 0.7, 7.5, 14.1, 24.9, 52.8 | 2.2, 7.4, 13.9, 24.6, 52.0 |
+
+No other payroll page changes, because the others start far above that class.
+
+### 3. What did not move
+
+- `cold_holdout.py --json`, `run_loo.py --donor-matrix`, `run_validation_dashboard.py` and `sealed_battery.py` were run on `main` and on this branch side by side. All four outputs are byte-identical, so no score, scorecard row, published distribution check or sealed reading moved.
+- The export writes a new snapshot because the snapshot carries the corrections list, which gained one entry. Every other figure in it is the same as in the last one (`2026-12-22-64f8dd555431`).
+- Build's overlaps and values packages are unchanged.
+
+### 4. Changed beyond the tables
+
+- **The pilot's reason on the $40,000 SALT page** now says that the proposal changes nothing in 2026, the one year the pilot runs. Before, it said the household file has no itemized deductions, which is true of repeal.
+- **The opening line of a proposal page** quotes the table's own year, names the income group in the dollars it is measured in, and speaks of tax filers, because the table counts returns and not households.
+- **The classroom exercise** on how progressive three proposals are asked students to rank them on "Average change". It now uses the change as a share of after-tax income, since an average in dollars is largest at the top for almost any tax.
+- **`docs/METHODOLOGY.md`** gives the rules in section 2. The fixed 2024 income cutoffs it printed are used only by the archived Streamlit app.
+
+### 5. For the sweep of all 61 proposals
+
+- The two SALT questions and the published split of the 2017 law from section 7.
+- Who itemizes in the household file, which is the largest known error left in these tables.
