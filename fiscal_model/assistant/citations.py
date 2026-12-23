@@ -35,6 +35,22 @@ def _domain(url: str) -> str:
     return netloc[4:] if netloc.startswith("www.") else netloc
 
 
+def _page(url: str) -> str:
+    """An address without what two links to one page may differ in.
+
+    That is the scheme, ``www.``, a fragment, a closing slash, and the full stop
+    or comma of the sentence around it.
+    """
+    parts = urlparse(url.strip().rstrip(".,;:"))
+    query = f"?{parts.query}" if parts.query else ""
+    return _domain(url) + parts.path.rstrip("/") + query
+
+
+def links_in(text: str) -> list[str]:
+    """Every web address printed in a text, in order and without repeats."""
+    return list(dict.fromkeys(url.rstrip(".,;:") for url in _URL_RE.findall(text)))
+
+
 def _parse_sources(sources: str | None) -> dict[int, str]:
     """Map each ``[^N]: ...`` Sources line to its raw text."""
     if not sources:
@@ -60,6 +76,11 @@ def _grounded_domains(
         domains.add(_domain(url))
     domains.discard("")
     return domains
+
+
+def _printed_pages(provenance: list[dict[str, Any]]) -> set[str]:
+    """Pages linked inside the passages the model read this turn."""
+    return {_page(url) for p in provenance for url in p.get("pages") or []}
 
 
 def extract_citation_markers(text: str) -> list[int]:
@@ -90,8 +111,11 @@ def annotate_unsupported(
     * If the Sources section maps ``N`` to an **external URL**, the marker is
       kept only when that URL's domain is in the grounded set (a ``fetch_url``
       target, a ``web_search`` citation, or a ``url``/``source_url`` surfaced
-      by ``search_knowledge``/``query_fred``). A URL the model never received
-      is treated as fabricated and stripped — even when other tools ran.
+      by ``search_knowledge``/``query_fred``), or when the URL is a page linked
+      inside a passage ``search_knowledge`` returned. For those links the page
+      has to match, because one note cites many sites and a match on the domain
+      would let any page of theirs through. A URL the model never received is
+      treated as fabricated and stripped — even when other tools ran.
     * If the Sources entry carries **no URL** (an app-internal claim — scoring
       engine, baseline, validation scorecard), the marker is kept when at
       least one internal tool ran this turn, since those have no URL to match.
@@ -122,6 +146,7 @@ def annotate_unsupported(
     _, sources = split_body_and_sources(text)
     sources_map = _parse_sources(sources)
     grounded = _grounded_domains(provenance, web_search_citations)
+    printed = _printed_pages(provenance)
 
     def _marker_supported(n: int) -> bool:
         entry = sources_map.get(n)
@@ -129,7 +154,7 @@ def annotate_unsupported(
             urls = _URL_RE.findall(entry)
             if urls:
                 # Cites an external source: it must be one we actually fetched.
-                return any(_domain(u) in grounded for u in urls)
+                return any(_domain(u) in grounded or _page(u) in printed for u in urls)
             # Sources entry with no URL → internal/app claim.
             return has_internal_tool
         # No Sources entry for this marker → only trust if an internal tool ran.

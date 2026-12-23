@@ -417,6 +417,29 @@
         "scoring_rules"
       ]
     },
+    "employer_health_limit_median": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-23",
+      "causes": [
+        {
+          "code": "base_definition_gap",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
+          "summary": "CBO counts contributions to health savings, flexible spending and health reimbursement accounts toward the limits. This calculator counts premiums only, so it finds less pay above them.",
+          "share_note": null
+        },
+        {
+          "code": "interaction_omitted",
+          "label": "Interaction left out",
+          "gap_kind": "calculator_limit",
+          "summary": "Employers would shift some pay from health coverage into wages, and those wages would owe payroll tax. This calculator leaves that revenue out.",
+          "share_note": null
+        }
+      ],
+      "gap_kinds": [
+        "calculator_limit"
+      ]
+    },
     "expand_drug_negotiation": {
       "tier": "retired",
       "approved_at": "2026-12-07",
@@ -519,6 +542,30 @@
       ],
       "gap_kinds": [
         "calculator_limit"
+      ]
+    },
+    "gains_at_death_no_exemption": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-23",
+      "causes": [
+        {
+          "code": "base_definition_gap",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
+          "summary": "Estimates of how much gain there is to tax at death are far apart. For fiscal 2026 the Joint Committee on Taxation, which estimated this option, puts the income tax lost on those gains at $77.6B. This calculator has $38.4B, worked out from the wealth of people who die.",
+          "share_note": "Treasury puts the same loss at $40.3B, close to this calculator's."
+        },
+        {
+          "code": "behavioral_response",
+          "label": "Different behavioral response",
+          "gap_kind": "economics",
+          "summary": "People would sell more during their lives if waiting until death no longer avoided the tax. This calculator adds nothing for that.",
+          "share_note": null
+        }
+      ],
+      "gap_kinds": [
+        "calculator_limit",
+        "economics"
       ]
     },
     "illustrative_1pp_all": {

@@ -817,9 +817,10 @@ fiscal_model/assistant/
 │                           #   knowledge:    search_knowledge
 │                           #   live:         query_fred, web_search,
 │                           #                 fetch_url (with pdfplumber)
-├── knowledge_search.py     # tiny BM25 over assistant/knowledge/*.md
-├── knowledge/              # 23 hand-curated Markdown files with
-│                           # frontmatter source URLs
+├── knowledge_search.py     # BM25 over the sections of the notes and
+│                           # the published proposals
+├── knowledge/              # 22 hand-written notes, a link beside each
+│                           # outside figure, and the rules in README.md
 ├── assistant.py            # FiscalAssistant — Anthropic streaming +
 │                           # tool-use loop (max 4 iterations + forced
 │                           # final answer fallback), prompt caching,
@@ -865,32 +866,41 @@ prompt requires `[^N]` markers on every numerical claim, and
 against the per-turn provenance log. A marker is supported when
 either:
 
-- Any app-internal tool was called this turn (whose result the model
-  used to write the claim), OR
-- The marker corresponds to a URL emitted by `web_search` or
-  `fetch_url` provenance.
+- The footnote gives no link and an app-internal tool was called this
+  turn (whose result the model used to write the claim), OR
+- The footnote gives a link the model received this turn. For a fetched
+  page, a web-search result or a note's main source, any page on the
+  same site passes. For a link printed inside a note's text, the page
+  itself has to match, because one note links to many sites.
 
 Unsupported markers are replaced with `[citation needed]` and the
 count is reported back to the user as a defect signal.
 
-### Knowledge corpus
+### The notes
 
-The 23 files in `assistant/knowledge/*.md` are hand-curated, with
-frontmatter providing `source:` URL, `org:`, `year:`, and a
-`keywords:` line that BM25 indexes alongside the body for synonym
-recall (e.g., "tax expenditures" surfaces for a query about "revenue
-forgone"). Refreshes happen via:
+The 22 notes in `assistant/knowledge/*.md` are written by hand from the
+sources they link to. The lines at the top give the main `source:`, its
+`org:` and `year:`, and `keywords:` with other names for the subject, so
+that a question about "revenue forgone" finds "tax expenditures". The
+search scores each section with BM25, picks the notes with the best
+sections, and returns up to four whole sections from the best note, two
+from the second and one from each of the others.
+
+`data_files/assistant/note_links.csv` lists every outside link with the
+day it was last opened. `tests/test_knowledge_search.py` compares the list
+with the notes and asks about fifty questions of the search.
+`tests/test_knowledge_figures.py` pins the figures that come from this
+calculator. The folder's `README.md` has the rules for writing a note, and
+a script starts one:
 
 ```bash
 python scripts/refresh_knowledge.py --url <authoritative-url> --slug <stem> ...
 ```
 
-which fetches through the runtime `fetch_url` pipeline (allowlisted
-domains, `pdfplumber` for PDFs) and dumps a frontmatter'd stub for
-hand-summarization. CBO and SSA hard-block bots regardless of UA;
-the script tells the user when to fall back to manual paste or trust
-the runtime `web_search` (which uses Anthropic's server-side
-infrastructure).
+It fetches the page as the `fetch_url` tool does (allowlisted domains,
+`pdfplumber` for PDFs) and writes a file with the page's text to read and
+replace. cbo.gov and ssa.gov often answer a script with 403, and those
+pages have to be read in a browser.
 
 ### Cost control + telemetry
 

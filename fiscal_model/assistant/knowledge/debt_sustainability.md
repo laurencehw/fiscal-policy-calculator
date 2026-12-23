@@ -1,101 +1,87 @@
 ---
-source: https://www.imf.org/external/np/seminars/eng/2019/blanchard/
-title: Debt sustainability — Blanchard r vs g, fiscal space, and the "is this safe" question
-org: Blanchard 2019 AEA + IMF/CBO framings (synthesized)
-year: 2025
-keywords: [debt sustainability, fiscal sustainability, r vs g, r-g, blanchard, primary deficit, primary balance, fiscal space, debt to gdp, stabilizing primary balance, debt limit, fiscal crisis, interest rate, growth rate, snowball, debt dynamics, secular stagnation, neutral rate, r star, fiscal consolidation]
+source: https://www.brookings.edu/wp-content/uploads/2026/03/20260311_TPC_GaleAuerbach_FiscalOutlook_FINAL1.pdf
+title: Is the federal debt sustainable? Interest rates, growth and the fiscal gap
+org: Auerbach and Gale, Brookings Institution and Tax Policy Center
+year: 2026
+keywords: [debt sustainability, sustainable debt, fiscal sustainability, r vs g, r-g, interest rate growth rate, blanchard, primary deficit, primary balance, fiscal space, debt to gdp, stabilize debt, stabilizing primary balance, fiscal gap, fiscal crisis, tipping point, dangerous debt level, interest rate, growth rate, snowball, debt dynamics, fiscal consolidation]
 ---
 
-# Debt sustainability — the framework
+# Is the federal debt sustainable?
 
-When someone asks "is this debt path sustainable?", the conventional
-answer is the **Blanchard 2019** framing built around the gap between
-the interest rate on government debt (**r**) and the GDP growth rate
-(**g**).
+## The arithmetic
 
-## The mechanical identity
-
-Annual change in debt-to-GDP:
+Each year, debt as a share of GDP changes by about this much:
 
 ```
-Δ(debt/GDP) = primary_deficit/GDP + (r - g) × (debt/GDP)
+primary deficit / GDP + (r − g) × debt / GDP
 ```
 
-Two terms:
+The primary deficit is the deficit before interest. The letter r is the average
+interest rate on the debt and g is the growth rate of GDP, both before inflation
+is taken out.
 
-1. **Primary deficit** — outlays excluding interest minus revenues. A
-   policy choice; closing it is what "fiscal consolidation" means.
-2. **(r − g) × debt/GDP** — the "snowball." When r > g, debt-to-GDP
-   rises mechanically even with a balanced primary budget.
+- If r is below g, a country can run small primary deficits and still hold its
+  debt share steady.
+- If r is above g, holding it steady takes a primary surplus of (r − g) × debt /
+  GDP. With debt equal to one year's GDP and a gap of one point, that is 1% of
+  GDP every year.
 
-## When r < g
+## Interest rates and growth in the United States
 
-Historically common in advanced economies post-WWII. With r < g:
+- Under current law the average interest rate on the debt stays below growth for
+  about five years and is above it from 2031. By 2056 the gap is 0.63 points
+  ([Auerbach and Gale, March 2026](https://www.brookings.edu/wp-content/uploads/2026/03/20260311_TPC_GaleAuerbach_FiscalOutlook_FINAL1.pdf)).
+- In CBO's February 2026 projections, which this site uses, interest payments
+  divided by the debt a year earlier go from 3.5% in FY2027 to 4.0% in FY2035.
+  Growth in GDP goes from 4.4% to 3.8%. The two cross in FY2031.
+- Primary deficits average 2.1% of GDP over FY2026-2035 in the same projections.
 
-- A **constant primary deficit** can be sustained indefinitely; debt-
-  to-GDP stabilizes at `−primary_deficit/(r-g)`.
-- Blanchard's 2019 AEA address argued the welfare cost of public debt
-  in an r < g world is **lower than textbook treatments suggest** —
-  because debt service shrinks relative to GDP automatically.
+So both parts of the arithmetic push the debt share up after 2031.
 
-For the US, r < g was the operative regime from roughly **2000 to
-2022**. CBO's pre-2022 baselines implicitly assumed this would continue.
+## Blanchard's argument about low interest rates
 
-## When r > g
+In 2019 Olivier Blanchard argued that interest rates below growth have been the
+usual case in the United States. If that lasts, the government may be able to
+roll its debt over without raising taxes later, and the cost of debt to people's
+well-being may be smaller than commonly thought. He also wrote that his purpose
+was not to argue for more debt
+([NBER working paper 25621](https://www.nber.org/papers/w25621)). The argument
+depends on rates staying below growth, and current projections have them above it
+from 2031.
 
-The picture flips:
+## What it would take to hold the debt steady
 
-- **Stabilizing primary balance** required: `(r-g) × debt/GDP`. With
-  US debt/GDP at 100% and (r−g) of +1 pp, the country needs a 1-of-GDP
-  primary **surplus** every year just to hold debt steady.
-- The current US primary deficit runs about **3–4% of GDP**, so the
-  gap to stabilization is 4–5% of GDP per year — a politically vast
-  consolidation.
+- To keep debt at its 2026 share of GDP through 2056, primary deficits would have
+  to average 0.2% of GDP. That is 1.9 points less than CBO projects
+  ([CBO, September 2026](https://www.cbo.gov/publication/62758)).
+- The fiscal gap is the permanent increase in taxes or cut in spending other than
+  interest that reaches a chosen debt share. To bring debt back to 99% of GDP in
+  about 30 years, Auerbach and Gale put it at 2.33% of GDP a year starting in
+  2027, or 2.82% if it starts in 2032. If temporary tax cuts become permanent
+  and the spending Congress approves each year keeps its 2025 buying power, the
+  figures are 3.43% and 4.14%
+  ([March 2026](https://www.brookings.edu/wp-content/uploads/2026/03/20260311_TPC_GaleAuerbach_FiscalOutlook_FINAL1.pdf)).
 
-CBO's 2024–2025 baselines move r above g for the first sustained period
-in decades, primarily because the 10-year Treasury rate is projected
-near **4.0%** while real GDP growth converges to **1.8%** plus 2.0%
-inflation — barely 0.2 pp of slack.
+## Is there a dangerous level of debt?
 
-## Fiscal space
+CBO says it can't reliably estimate the chance of a fiscal crisis, that no
+particular debt level marks a tipping point, and that the risk in the near term
+is low. The costs it describes build up slowly: less private investment, slower
+growth, more interest paid to lenders abroad, and less room to respond to
+unexpected events
+([CBO, March 2025](https://www.cbo.gov/system/files/2025-03/61187-Long-Term-Outlook-2025.pdf)).
 
-"Fiscal space" is the residual borrowing capacity before markets
-balk at further debt issuance. Empirically:
+## Where federal debt is heading
 
-- No advanced economy has hit a hard ceiling at any specific debt-
-  to-GDP ratio. Japan has run debt/GDP near **250%** for two decades.
-- What triggers crisis is typically a **rapid loss of confidence** —
-  often tied to currency, banking, or political crises — rather than
-  a particular debt level.
-- "Fiscal space" is therefore best read as **conditional on credibility**:
-  a country with a credible long-run fiscal plan has more space than
-  one without, at the same debt level.
+Under current law, debt held by the public rises from 99% of GDP at the end of
+FY2025 to 120% at the end of FY2036, and interest on it from 3.2% of GDP to 4.6%
+([CBO, February 2026](https://www.cbo.gov/system/files/2026-02/61882-By-the-Numbers.pdf)).
+It reaches 175% of GDP in 2056
+([Committee for a Responsible Federal Budget](https://www.crfb.org/blogs/debt-rises-175-gdp-under-cbos-long-term-outlook)).
 
-## How this maps to the app
+## What this calculator shows
 
-- The app reports `debt_held_by_public` and `nominal_gdp` per year,
-  so debt/GDP paths under any scored policy are computable.
-- The app's dynamic view runs FRB/US-Lite (`FRBUSAdapterLite`) by
-  default, and the API and this assistant report the same model. It
-  uses a **15% crowding-out coefficient** on cumulative deficits —
-  implicitly assuming a modest r-response to debt issuance.
-- The app does NOT directly model the snowball / r-g dynamic in the
-  10-year baseline window (rates are taken as exogenous from CBO).
-  For r-g sensitivity analysis, prefer CBO's **long-term outlook** or
-  PWBM's debt-sensitivity scenarios.
-
-## Why this matters for reading scores
-
-A 10-year deficit number doesn't capture sustainability — it tells
-you the *direct* effect of a policy. To assess sustainability impact
-you need:
-
-1. Permanent (post-window) revenue/spending shift implied by the
-   policy.
-2. Effect on the primary-balance/GDP ratio.
-3. r-g assumption.
-
-> Cite Blanchard (2019) for the r-g framing; cite CBO long-term
-> outlook for US-specific r-g and stabilizing-balance numbers; cite
-> Reinhart & Rogoff or IMF World Economic Outlook for cross-country
-> evidence on debt levels and crises.
+A proposal page gives the ten-year change in deficits, and an optional scenario
+adds economic effects and interest on the added debt. Neither says whether a
+policy makes the debt sustainable. For that, look at how the proposal changes the
+primary deficit after the tenth year, which this calculator does not project.

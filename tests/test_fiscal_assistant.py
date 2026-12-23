@@ -382,6 +382,44 @@ class TestCitations:
         assert stripped == []
         assert "[citation needed]" not in cleaned
 
+    @pytest.mark.parametrize(
+        ("cited", "kept"),
+        [
+            ("https://www.nber.org/papers/w7512", True),
+            # The same page, written the way people copy it.
+            ("http://nber.org/papers/w7512/", True),
+            # Another page on that site was never in front of the model.
+            ("https://www.nber.org/papers/w12345", False),
+        ],
+    )
+    def test_a_link_inside_a_passage_counts_for_that_page_only(
+        self, cited: str, kept: bool
+    ) -> None:
+        text = f"It is 0.4[^1].\n\n## Sources\n[^1]: Gruber and Saez (2000), {cited}\n"
+        _, stripped = annotate_unsupported(
+            text,
+            provenance=[
+                {
+                    "tool": "search_knowledge",
+                    "args": {"query": "eti"},
+                    "urls": ["https://eml.berkeley.edu/~saez/x.pdf"],
+                    "pages": ["https://www.nber.org/papers/w7512"],
+                }
+            ],
+        )
+        assert stripped == ([] if kept else [1])
+
+    def test_a_search_records_the_links_in_its_passages(self, tools: AssistantTools) -> None:
+        tools.dispatch("search_knowledge", {"query": "what did Gruber and Saez find?"})
+        tools.dispatch("get_cbo_baseline", {})
+        search, baseline = tools.provenance[-2:]
+        assert "https://www.nber.org/papers/w7512" in search["pages"]
+        # Readers still see one source for each note, not every link inside it.
+        assert "https://www.nber.org/papers/w7512" not in {
+            source.get("url") for source in search["sources"]
+        }
+        assert baseline["pages"] == []
+
 
 # ---------------------------------------------------------------------------
 # Cost meter

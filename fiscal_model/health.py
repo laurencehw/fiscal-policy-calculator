@@ -434,13 +434,12 @@ def _check_assistant() -> dict[str, Any]:
     from pathlib import Path
 
     try:
+        from fiscal_model.assistant.knowledge_search import note_files
+
         api_key_set = bool(os.environ.get("ANTHROPIC_API_KEY"))
 
-        knowledge_dir = (
-            Path(__file__).resolve().parent / "assistant" / "knowledge"
-        )
-        knowledge_count = (
-            sum(1 for _ in knowledge_dir.glob("*.md")) if knowledge_dir.exists() else 0
+        knowledge_count = len(
+            note_files(Path(__file__).resolve().parent / "assistant" / "knowledge")
         )
 
         # Verify the usage db can be initialized (creates schema, writes nothing).

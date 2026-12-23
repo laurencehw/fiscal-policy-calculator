@@ -1,103 +1,117 @@
 ---
-source: https://www.cbo.gov/topics/health-care
-title: Medicare and Medicaid — long-run drivers
-org: CBO / CMS Office of the Actuary (synthesized)
-year: 2025
-keywords: [medicare, medicaid, healthcare, health care, mandatory spending, hi trust fund, hospital insurance, supplementary medical insurance, smi, part a, part b, part c, part d, advantage, dual eligible, aging, demographics, excess cost growth, per capita health spending, cms, actuary, gdp share, long term outlook]
+source: https://www.cbo.gov/system/files/2026-05/62380-Federal-Health-Subsidies.pdf
+title: Medicare and Medicaid, what they cost and why they grow
+org: CBO
+year: 2026
+keywords: [medicare, medicaid, healthcare, health care, health spending, mandatory spending, hi trust fund, hospital insurance, supplementary medical insurance, part a, part b, part c, part d, medicare advantage, premium, eligibility age, aging, demographics, cost growth, fmap, matching rate, medicaid expansion, per-capita cap, block grant, drug prices, drug price negotiation, medicare negotiation, insulin, long-term outlook]
 ---
 
-# Medicare and Medicaid — the long-run debt drivers
+# Medicare and Medicaid, what they cost and why they grow
 
-Federal health spending — primarily Medicare and Medicaid — is the
-**single largest source** of projected debt growth in the CBO long-term
-outlook. Understanding why matters for any fiscal-reform conversation.
+## How much they cost
 
-## Headline numbers
+CBO's projections for fiscal years 2026 and 2036
+([February 2026](https://www.cbo.gov/system/files/2026-02/61882-By-the-Numbers.pdf)):
 
-- **Medicare** total federal cost: roughly **\$1.0 trillion** in FY2024
-  (~3.5% of GDP). Projected to rise to **5–6% of GDP** by 2055.
-- **Medicaid** federal cost: roughly **\$0.6 trillion** in FY2024
-  (~2.2% of GDP). Projected to rise to **3–3.5% of GDP** by 2055.
-- **Combined federal health** spending (Medicare + Medicaid + CHIP +
-  ACA subsidies): roughly **6.5% of GDP** in FY2024; projected to
-  cross **9% of GDP** by mid-2050s.
+| | 2026 | 2036 |
+|---|---:|---:|
+| Medicare, after premiums | \$1,063 billion, 3.3% of GDP | \$1,970 billion, 4.2% |
+| Medicaid, children's health insurance and marketplace subsidies | \$845 billion, 2.6% | \$1,145 billion, 2.5% |
+| Social Security, for comparison | \$1,666 billion, 5.2% | \$2,747 billion, 5.9% |
 
-## Why it grows faster than GDP
+Before premiums, Medicare goes from \$1,287 billion to \$2,421 billion. Medicaid
+alone goes from \$708 billion to \$981 billion
+([CBO, May 2026](https://www.cbo.gov/system/files/2026-05/62380-Federal-Health-Subsidies.pdf)).
 
-Two drivers, in roughly equal magnitude:
+## Why Medicare and Medicaid spending is growing
 
-1. **Demographics (aging).** The over-65 share of the population is
-   projected to rise from about 17% in 2024 to **23%** by 2055.
-   Medicare per-capita cost is roughly 3× the working-age average,
-   so a larger 65+ share mechanically grows the program.
-2. **Excess cost growth (ECG).** Per-capita health spending has
-   historically grown about **1.0–1.5 percentage points faster** than
-   per-capita GDP. ECG has slowed substantially since the early 2010s
-   (the "great slowdown") but CBO assumes a non-zero spread continues.
+- Over the next 30 years, about half of the growth in the major health programs, as
+  a share of GDP, comes from an older population. The other half comes from health
+  costs per person rising faster than the economy. Medicare after premiums goes from
+  3.1% of GDP in 2025 to 5.2% in 2055, and Medicaid, children's insurance and
+  marketplace subsidies from 2.7% to 2.9%
+  ([CBO, March 2025](https://www.cbo.gov/system/files/2025-03/61187-Long-Term-Outlook-2025.pdf)).
+- From 2000 to 2024, Medicare grew from \$220 billion to more than \$1 trillion. More
+  enrollees explain 37% of that, higher prices 33%, and more care per person 30%
+  ([CBO, June 2026](https://www.cbo.gov/system/files/2026-06/62516-Medicare.pdf)).
+- For each person aged 65 or older there are 2.7 people aged 25 to 64 today, and 2.2
+  by 2056
+  ([CBO, January 2026](https://www.cbo.gov/system/files/2026-01/61879-Demographic-Outlook.pdf)).
 
-CBO's long-term projections are highly sensitive to ECG assumptions:
-a +0.5 pp ECG raises 2055 federal health spending by roughly **2% of
-GDP** — comparable to the entire defense budget.
+## Who pays for Medicare, and the trust fund
 
-## Trust fund vs general fund
+- Part A, hospital care, is paid from a trust fund that collects the Medicare payroll
+  tax. The 2026 Trustees Report has the fund depleted in the second quarter of 2033.
+  Income then covers 89% of scheduled benefits
+  ([Trustees, 2026](https://www.ssa.gov/oact/TRSUM/)).
+- Parts B and D, doctors and drugs, are paid from general revenues and premiums. The
+  standard Part B premium covers about 25% of costs per person
+  ([CBO, December 2026](https://www.cbo.gov/budget-options/62957)). These parts can't
+  run out of money the way Part A can, because general revenues fill the gap by law.
 
-- **Medicare Part A** (Hospital Insurance) is financed by the **HI
-  payroll tax** and has a **trust fund**. 2026 Trustees Report:
-  depletion in the second quarter of **2033**, one quarter earlier than
-  the prior report. Income then covers **89%** of scheduled benefits
-  absent legislation.
-- **Medicare Parts B (physician), D (drugs), and Advantage** are
-  funded primarily by **general revenues** + beneficiary premiums.
-  No trust-fund constraint; these expand with no automatic forcing
-  mechanism.
-- **Medicaid** has no trust fund — it is a federal-state matched
-  general-revenue program (federal share averages ~64%, higher in
-  poorer states via the FMAP formula).
+## Who pays for Medicaid
 
-## Policy levers commonly modeled
+- States run Medicaid and the federal government pays a share of the cost. By law the
+  regular share is between 50% and 83%
+  ([CBO, December 2026](https://www.cbo.gov/budget-options/62954)). For fiscal year
+  2027 it goes from 50% in ten states to 77.32% in Mississippi
+  ([Federal Register, November 2025](https://www.govinfo.gov/content/pkg/FR-2025-11-28/html/2025-21332.htm)).
+- For adults covered by the Affordable Care Act's expansion the federal share is 90%
+  ([CBO, December 2026](https://www.cbo.gov/budget-options/62954)). Counting
+  Washington, D.C., 41 states have expanded and 10 have not
+  ([KFF, November 2026](https://www.kff.org/medicaid/status-of-state-medicaid-expansion-decisions/)).
 
-- **Drug price negotiation (IRA expansion)** — separate CBO's three
-  figures, which are routinely conflated. The **negotiation program
-  alone** is about **\$98.5 billion** over FY2022–2031 (HHS, quoting
-  CBO, put it at "about \$100 billion over 10 years, and a \$3.7
-  billion savings in the first year"); the **inflation rebates** add
-  about **\$63.2 billion**; the IRA's **entire drug-pricing title** is
-  about **\$237 billion**. A "\$160B for negotiation" figure is the
-  first two added together.
-  Broader negotiation does **not** scale linearly. CMS selects in
-  descending order of Medicare spending and has published all three
-  cycles: 10 drugs at \$56.2B of gross Part D spending, the next 15 at
-  \$41B, the next 15 at \$27B — \$5.62B, \$2.73B and \$1.80B per
-  molecule. The set is also already cumulative under current law (10
-  for 2026, +15, +15, then up to 20 a year), reaching 160 molecules by
-  2034, so an expansion is measured against that and adds the tail of
-  a steep curve.
-- **Medicare eligibility age** raised to 67 (matching Social
-  Security) — saves roughly **\$70–100 billion** over 10 years per CBO,
-  but shifts costs to other payers and is regressive.
-- **Premium support / vouchers** — restructures Medicare as a
-  defined-contribution program; scoring varies dramatically by design.
-- **Medicaid block grants / per-capita caps** — federal savings come
-  from shifting risk to states; net national health spending often
-  rises modestly because states compensate with provider cuts.
+## Medicare drug price negotiation
 
-## How this maps to the app
+- The 2022 law's drug provisions were expected to save \$237 billion over 2022-2031.
+  Negotiated prices account for \$98.5 billion of that and rebates when prices rise
+  faster than inflation for \$63.2 billion
+  ([KFF, January 2023, from CBO](https://www.kff.org/medicare/explaining-the-prescription-drug-provisions-in-the-inflation-reduction-act/)).
+  These three figures are often mixed up.
+- The most expensive drugs come first, so each round covers less spending. The first
+  ten drugs cost \$56.2 billion in 2023, about 20% of Part D, and the new prices would
+  have saved about \$6 billion, or 22%
+  ([CMS, August 2024](https://www.cms.gov/newsroom/press-releases/negotiating-lower-drug-prices-works-saves-billions)).
+  The next 15 cost about \$41 billion
+  ([CMS, January 2025](https://www.cms.gov/newsroom/press-releases/hhs-announces-15-additional-drugs-selected-medicare-drug-price-negotiations-continued-effort-lower)),
+  and the 15 after that about \$27 billion
+  ([CMS, January 2026](https://www.cms.gov/newsroom/press-releases/cms-announces-selection-drugs-third-cycle-medicare-drug-price-negotiation-program-including-first)).
 
-- The app's `MedicareReformPolicy` (in fiscal_model/) handles
-  eligibility-age and premium changes.
-- For Medicare price-negotiation scoring, see the app's `pharma.py`
-  module. Nothing in it is calibrated to a validation target: the
-  negotiated set comes from the IRA's own selection schedule, the
-  spending ladder from CMS's three published cycles, the saving rate
-  from CMS's own \$6B-on-\$56.2B first-cycle figure, and the federal
-  share from MedPAC's Part D channels re-weighted to the 2025 benefit
-  redesign. Its drug-pricing presets are **unfitted reconstructions**
-  scored against targets no constant reproduces — report their errors
-  as findings, never as accuracy.
-- Generational distribution of Medicare reforms is computable via
-  the OLG model (`fiscal_model/models/olg/`).
+## Options to lower Medicare spending
 
-> Cite this file for the qualitative drivers and rough magnitudes;
-> for exact CBO scores on a specific Medicare proposal, prefer
-> `web_search` against `cbo.gov` or `get_validation_scorecard` for
-> the app's calibrated estimate.
+CBO's December 2026 estimates of savings over 2027-2036:
+
+- Raising the standard Part B premium from about 25% to 35% of costs, phased in from
+  2028 to 2032: \$575 billion ([Option 10](https://www.cbo.gov/budget-options/62957)).
+- Paying Medicare Advantage plans less by setting their benchmarks 10% lower from
+  2029: \$524 billion. A larger cut for how plans code their patients' health, 8%
+  instead of 5.9%: \$136 billion
+  ([Option 15](https://www.cbo.gov/budget-options/62962)).
+
+Raising the eligibility age to 67 saves less than people expect, because Medicaid and
+marketplace subsidies would cost more. In December 2018 CBO put two versions at \$15
+billion and \$22 billion over 2019-2028
+([CBO](https://www.cbo.gov/budget-options/54733)).
+
+## Options to lower federal Medicaid spending
+
+CBO's December 2026 estimates of savings over 2027-2036:
+
+- A cap on federal spending per enrollee from October 2029, growing with prices: \$729
+  billion. If it grows one point faster than prices, \$324 billion. A cap on the total,
+  growing with prices, \$289 billion
+  ([Option 6](https://www.cbo.gov/budget-options/62953)).
+- Ending the rule that the federal share can't fall below 50%: \$651 billion. Paying the
+  regular share for the expansion group: \$643 billion
+  ([Option 7](https://www.cbo.gov/budget-options/62954)).
+
+CBO expects states to respond to the caps by paying providers less, covering fewer
+optional services and enrolling fewer people.
+
+## What this site covers
+
+No page scores Medicare's eligibility age or premiums, Medicare Advantage, or Medicaid.
+For those, use CBO's options above. The site has four drug-price pages, for wider
+negotiation, prices tied to other countries, an insulin cap and the three together. They
+are marked illustrative because the calculator's figures for them are rough. The site's
+long-run model covers Social Security and does not cover Medicare.

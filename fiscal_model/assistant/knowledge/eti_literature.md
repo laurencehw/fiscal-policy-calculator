@@ -1,132 +1,120 @@
 ---
-source: https://www.nber.org/papers/w19075
-title: Elasticity of Taxable Income (ETI) — what the literature says
-org: NBER / academic literature (synthesized)
-year: 2024
-keywords: [eti, elasticity of taxable income, saez slemrod giertz, gruber saez, kleven schultz, behavioral response, behavioral offset, tax rate, marginal rate, income shifting, real response, top income, top marginal rate, income shifting margin, deduction margin, intensive margin, extensive margin, labor supply, lindsey, feldstein]
+source: https://eml.berkeley.edu/~saez/saez-slemrod-giertzJEL12.pdf
+title: How much taxable income responds to tax rates (the elasticity of taxable income)
+org: Saez, Slemrod and Giertz, Journal of Economic Literature
+year: 2012
+keywords: [eti, elasticity of taxable income, saez slemrod giertz, gruber saez, kleven schultz, diamond saez, feldstein, lindsey, weber, behavioral response, behavioral offset, net-of-tax rate, tax rate, marginal rate, top marginal rate, top income, high earners, income shifting, retiming, labor supply, laffer curve, revenue-maximizing rate, optimal top tax rate]
 ---
 
-# Elasticity of Taxable Income (ETI)
+# How much taxable income responds to tax rates
 
-The **Elasticity of Taxable Income** is the most-used summary
-statistic for behavioral response to income tax rates. Definition:
+When a tax rate rises, people report somewhat less taxable income. The
+elasticity of taxable income (ETI) says how much less. It is the percentage
+change in taxable income divided by the percentage change in the share of an
+extra dollar that people keep after tax.
+
+If a rate rises from 30% to 40%, people keep 60 cents of an extra dollar instead
+of 70, which is 14% less. With an ETI of 0.25, taxable income falls by about
+3.6%.
+
+The ETI counts every kind of response together: working less, taking pay in
+another form, moving income to another year, claiming more deductions, and
+reporting less.
+
+## What studies find for the elasticity of taxable income
+
+- The standard review puts the best long-run estimates between 0.12 and 0.40, and
+  uses 0.25, about the middle, in its examples
+  ([Saez, Slemrod and Giertz, 2012](https://eml.berkeley.edu/~saez/saez-slemrod-giertzJEL12.pdf)).
+- Gruber and Saez found 0.4 overall and 0.57 for people with incomes above
+  \$100,000, with less than a third of that for everyone else
+  ([NBER working paper, 2000](https://www.nber.org/papers/w7512)).
+- Most studies that compare groups before and after a tax change find between 0.1
+  and 0.4. Feldstein's figure, above 1.0, and Weber's, 0.86, are well outside
+  that range
+  ([Joint Committee on Taxation, January 2017](https://www.jct.gov/getattachment/a551a96e-ff70-41d2-b583-23217d5ac433/x-2-17-4967.pdf)).
+- Kleven and Schultz used tax records for the whole Danish population, which
+  avoids two problems of earlier studies: inequality that changes for other
+  reasons, and incomes that drift back toward their usual level. The abstract
+  gives no single figure
+  ([American Economic Journal: Economic Policy, 2014](https://researchonline.lse.ac.uk/id/eprint/66122)).
+
+## High incomes respond more, and much of it is timing
+
+- The top federal rates rose in 2013. The response measured right away was 1.16,
+  mostly because people had moved income into 2012. By 2015 it was about 0.26,
+  and at most 20% of the projected revenue was lost
+  ([Saez, 2017](https://eml.berkeley.edu/~saez/saezTPE17.pdf)).
+- The Joint Committee on Taxation's staff looked for people keeping their income
+  just below the point where a higher bracket starts. At most of the high-income
+  points they found close to none
+  ([January 2017](https://www.jct.gov/getattachment/a551a96e-ff70-41d2-b583-23217d5ac433/x-2-17-4967.pdf)).
+
+## What the official scorekeepers assume
+
+The Joint Committee on Taxation's staff use elasticities that rise with income,
+and their report does not list the values. Their conventional estimates let
+people change how much income they report but hold the size of the economy fixed
+([January 2017](https://www.jct.gov/getattachment/a551a96e-ff70-41d2-b583-23217d5ac433/x-2-17-4967.pdf)).
+These notes have no published figure for the elasticity that CBO or the Treasury
+uses, so an answer should not give one.
+
+## The top rate that would raise the most money
+
+Above some rate, the income people stop reporting costs more than the higher
+rate brings in. The usual formula for that point is 1 ÷ (1 + a × ETI). The
+number a says how thick the top of the income distribution is, and is about 1.5
+in the United States.
+
+- With an ETI of 0.25 the answer is 72.7%
+  ([Saez, Slemrod and Giertz, 2012](https://eml.berkeley.edu/~saez/saez-slemrod-giertzJEL12.pdf)).
+- With an ETI of 0.57 it is about 54%
+  ([Diamond and Saez, 2011](https://eml.berkeley.edu/~saez/diamond-saezJEP11full.pdf)).
+
+These rates count every tax on the income together. Diamond and Saez compare
+their 73% with a combined rate of 42.5% at the time, made up of the top federal
+income tax rate, the Medicare tax and average state income and sales taxes. So
+73% is not a proposal for the federal income tax rate alone.
+
+## How this calculator applies it
+
+For an ordinary income-tax rate change, this calculator uses an ETI of 0.25 and
+the formula in Saez, Slemrod and Giertz's review (equation 3):
 
 ```
-ETI = (% change in taxable income) / (% change in net-of-tax rate)
+w = τ / (1 − τ) × a
+final = static × (1 − 0.25 × w)
 ```
 
-A net-of-tax rate of (1 − τ): if τ rises from 30% to 40%, (1 − τ)
-falls from 70% to 60%, a **14% reduction**. An ETI of 0.25 implies a
-**3.5% reduction in taxable income** in response.
+- **τ** is the federal rate the affected income already faces, by filing status,
+  from CBO's table of tax parameters.
+- **a** is the average income of the people affected divided by the average
+  amount they have above the floor, from IRS tables. With no floor, a is 1.
 
-## Headline estimates
+The weight w is small for a change to every bracket (about 0.35) and larger at
+the top (about 0.9-1.0 from \$200K up). Capital gains, corporate, payroll and
+credit proposals use their own responses.
 
-| Source | Estimate | Sample |
-|---|---|---|
-| **Saez, Slemrod, Giertz (2012)** | **0.12–0.40** | Comprehensive review |
-| Gruber & Saez (2002) | 0.40 | 1979-1990 NBER panel |
-| Kleven & Schultz (2014) | 0.10 | Danish 1980-2005 |
-| Feldstein (1995) | 1.04+ | TRA86 episodes (high-end outlier) |
-| Lindsey (1987) | 1.05–2.75 | ERTA episodes (high-end outlier) |
-| CBO working assumption (current) | **0.25** | App default |
-| JCT working assumption | 0.25–0.30 | Various |
-| Treasury OTA | 0.25 | Distributional tables |
+## A worked example: 2.6 points more on income above \$400,000
 
-**Consensus midpoint**: roughly **0.25**, with substantial uncertainty.
-The 1980s episodes (Feldstein, Lindsey) yielded much higher
-estimates that aren't replicated in better-identified later work —
-they conflated real labor-supply responses with one-time accounting
-choices around major tax-reform transitions.
+With one floor for every filing status, over FY2026-2035 (a minus sign means a
+smaller deficit):
 
-## What ETI captures and what it doesn't
-
-ETI is a **reduced-form summary** of all margins of response:
-
-1. **Labor supply** — work fewer hours, retire earlier (intensive +
-   extensive margins).
-2. **Compensation form** — shift from wages to deferred comp, fringe
-   benefits, capital-gains-eligible income.
-3. **Deductions and shelters** — claim more deductions, use tax
-   shelters more aggressively.
-4. **Tax avoidance and evasion** — offshore accounts, misreporting.
-5. **Spousal income shifting** — change which spouse earns more.
-
-The **biggest margin is typically income shifting** (#2-#5), not
-labor supply (#1). That matters because:
-
-- A purely **labor-supply** elasticity is welfare-relevant for
-  efficiency analysis (Harberger triangle).
-- A pure **income-shifting** elasticity is partially a transfer to
-  Treasury via the alternative form's tax base — not a welfare loss.
-
-## ETI varies by income
-
-- **Top 1%**: estimates cluster around **0.4–0.6**. More margins
-  available (carried interest, capital gains realization timing,
-  pass-through structure choices).
-- **Middle income**: estimates cluster around **0.1–0.2**. Fewer
-  margins; mostly labor supply and minor deductions.
-- **Bottom quintile**: hard to estimate cleanly because of large
-  transfer-program EITC margins. The "ETI" framing breaks down because
-  changes in net-of-tax rate include the EITC clawback.
-
-## How the app applies ETI
-
-Since November 2026 the app applies Saez, Slemrod and Giertz's (2012,
-eq. 3) erosion share to an ordinary income-tax rate change:
-
-```
-behavioral_offset = ETI × w × static_effect
-w = τ / (1 − τ) × a,   a = z_m / (z_m − z*)
-final = static × (1 − ETI × w)
-```
-
-- **τ** is the federal statutory marginal rate the affected income
-  already faces, read from CBO's tax-parameter schedule (publication
-  53724) for each filing status.
-- **a** is the Pareto-style ratio of mean income above the floor `z*`
-  to the income above it, from IRS SOI Table 1.1. A $0 floor gives
-  `a = 1`.
-
-So the weight is small for a rate change on every bracket (w ≈ 0.35)
-and larger at the top (w ≈ 0.9-1.0 from $200K up). Before this, every
-rate change used a flat w = 0.5. Capital gains, corporate, payroll,
-credits and the specialized modules keep their own responses.
-
-For a +2.6pp marginal-rate increase above \$400K (one floor for every
-filing status, FY2026-2035):
 - Static effect: about **-\$550B** over 10 years.
 - Weight w = 0.962, so the offset is about 24% of the static effect.
 - Final: about **-\$418B**.
 
-These figures were corrected in December 2026. Before that the app
-undercounted incomes above \$400K and scored this change at -\$231B.
+Treasury's **-\$245.9B** over FY2025-2034
+([FY2025 Green Book, March 2024](https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf))
+is not a score of the same change. Treasury measured it against early-2024 law,
+under which the top rate was going back to 39.6% in 2026 by itself. From then on
+the proposal reached only income between its own floors (\$400,000 single,
+\$450,000 joint) and the scheduled top bracket. Asked that question,
+the model gives **-\$150.6B**, 39% below Treasury.
 
-Treasury's **-\$245.9B** for the FY2025 Green Book version
-(FY2025-2034) is not a score of the same change. Treasury measured it
-against early-2024 law, under which the top rate returned to 39.6% in
-2026 by itself. From then on the proposal only reached income between
-its own floors (\$400K single, \$450K joint) and the scheduled top
-bracket. Asked that question, the model gives **-\$150.6B**, 39% below
-Treasury.
+## Why the assumption matters
 
-## Why ETI uncertainty matters for policy
-
-A doubling of the assumed ETI (from 0.25 → 0.50) roughly **doubles
-the revenue reduction** from a high-rate tax increase. So:
-
-- "Tax the rich at 70%" proposals score very differently depending
-  on whether you use ETI = 0.25 (CBO-style) or ETI = 0.6+
-  (Diamond-Saez-style optimal-tax literature).
-- The **Laffer-curve peak** on income tax depends on ETI:
-  - ETI = 0.25 → peak around 73%.
-  - ETI = 0.40 → peak around 63%.
-  - ETI = 0.60 → peak around 53%.
-
-The app's `Laffer curve` classroom assignment lets students vary ETI
-and observe this.
-
-> Cite Saez-Slemrod-Giertz (2012) for the canonical literature review;
-> Gruber-Saez (2002) for the foundational US estimate; Kleven-Schultz
-> (2014) for the most rigorous identification (Danish administrative
-> data); CBO methodology docs for working assumptions.
+Doubling the ETI from 0.25 to 0.50 doubles the revenue lost to the response. In
+the example above it would go from 24% of the static estimate to 48%. The site's
+[Laffer curve exercise](https://fiscal.lwilsesamson.com/classroom/laffer_curve)
+lets students change the elasticity and see the result.

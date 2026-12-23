@@ -1,111 +1,110 @@
 ---
-source: https://www.cbo.gov/about/glossary
-title: Common public-finance confusions — terms readers conflate
-org: app authors (synthesized from CBO and Treasury usage)
+source: https://www.cbo.gov/publication/57660
+title: Budget and tax terms that readers often mix up
+org: CBO, with examples from IRS, Tax Foundation and the Social Security Trustees
 year: 2026
-keywords: [faq, confusion, deficit, debt, primary deficit, total deficit, net interest, gross debt, debt held by public, intragovernmental, trust fund, depletion, bankruptcy, insolvency, static, dynamic, conventional, scoring, baseline, current law, current policy, tax cut, expiration, sunset, marginal rate, effective rate, average rate, progressive, proportional, regressive, tax expenditure, transfer, glossary]
+keywords: [faq, confusion, difference between, deficit, debt, primary deficit, total deficit, net interest, gross debt, debt held by public, debt limit, debt ceiling, intragovernmental, trust fund, depletion, bankruptcy, bankrupt, insolvency, run out, static, dynamic, conventional, scoring, baseline, current law, current policy, tax cut, expiration, sunset, marginal rate, effective rate, average rate, tax bracket, tax expenditure, tax break, transfer, mandatory spending, discretionary spending, budget authority, outlays, glossary]
 ---
 
-# Common public-finance confusions
+# Budget and tax terms that readers often mix up
 
-This file exists to give the assistant ready answers to the
-terminology traps that confuse most readers. Cite this file when
-the user's question hinges on a definitional confusion.
+## Deficit and debt
 
-## Deficit vs. debt
+- The deficit is one year's gap: what the government spends minus what it collects.
+- The debt is the total it owes from past deficits. A smaller deficit still adds to
+  the debt. The debt only falls in dollars when the budget is in surplus, but it can
+  fall as a share of GDP if the economy grows fast enough.
 
-- **Deficit** = annual flow. Outlays minus revenues in a single year.
-- **Debt** = stock. Cumulative deficits accumulated, minus repayments.
-- A *smaller deficit* still grows debt (the deficit is positive).
-- The deficit must reach **zero or surplus** for debt to fall in
-  nominal terms; debt-to-GDP can fall with a small deficit if GDP
-  grows fast enough.
+CBO projects a deficit of \$1.9 trillion in fiscal year 2026, 5.8% of GDP, and debt
+held by the public of \$32.1 trillion, 101% of GDP, at the end of that year
+([CBO, February 2026](https://www.cbo.gov/system/files/2026-02/61882-By-the-Numbers.pdf)).
 
-## Debt held by the public vs. gross federal debt
+## Debt held by the public and gross debt
 
-- **Debt held by the public**: ~\$28 trillion (FY2024). Bonds in
-  private, foreign, and state-government hands. This is the operative
-  measure for fiscal sustainability and r-g analysis.
-- **Gross federal debt**: ~\$34 trillion. Adds **intragovernmental
-  holdings** — bonds the Social Security and other federal trust funds
-  hold against the general fund. These are accounting entries within
-  the federal government, not market liabilities.
-- The "debt ceiling" (statutory limit) applies to **gross** debt.
-- For CBO-style sustainability analysis, **always use debt held by
-  the public**.
+- Debt held by the public is what the government owes to everyone outside it:
+  investors, banks, foreign governments, state governments and the Federal Reserve.
+  CBO and most economists use this one. It is projected at \$32.1 trillion at the
+  end of fiscal year 2026
+  ([CBO, February 2026](https://www.cbo.gov/system/files/2026-02/61882-By-the-Numbers.pdf)).
+- Gross debt adds what the government owes to its own accounts, such as the Social
+  Security trust funds. Nearly all of it counts toward the debt limit
+  ([CBO, December 2021](https://www.cbo.gov/publication/57660)).
 
-## Primary deficit vs. total deficit
+Two debt figures that differ by several trillion dollars are usually these two
+measures.
 
-- **Total deficit** = outlays − revenues (includes net interest).
-- **Primary deficit** = total deficit − net interest.
-- The primary deficit is the **policy-controllable** part; net
-  interest reflects past debt and current rates. For the question "is
-  this fiscal policy sustainable", the primary balance matters more
-  than the total.
+## Total deficit and primary deficit
 
-## Social Security "trust fund depletion" ≠ bankruptcy
+The primary deficit leaves out interest on the debt. It shows whether today's taxes
+cover today's programs. For fiscal year 2026 CBO projects a total deficit of
+\$1,853 billion, of which \$1,039 billion is interest, so the primary deficit is
+\$814 billion
+([CBO, February 2026](https://www.cbo.gov/system/files/2026-02/61882-By-the-Numbers.pdf)).
 
-A frequent and politically charged confusion:
+## Social Security running out is not bankruptcy
 
-- **Depletion** (late 2032 for OASI in the 2026 Trustees Report): trust
-  fund reserves reach zero.
-- **Continuing income**: payroll tax continues to flow in, covering
-  about **78% of scheduled benefits** at first and 62% by 2100.
-- The legal default is automatic benefit cuts to match incoming
-  revenue, **not** zero payments.
-- Congress can — and historically always has — restored solvency
-  before this trigger fires.
+When a trust fund is depleted, payroll taxes keep coming in and pay part of the
+scheduled benefits. In the 2026 Trustees Report the retirement fund is depleted in
+late 2032. Income then covers about 78% of scheduled benefits, and 62% by 2100
+([Social Security Trustees, 2026](https://www.ssa.gov/oact/TRSUM/)). Unless Congress
+acts, benefits would be cut to match the income. They would not stop.
 
-## Static vs. dynamic scoring
+## Conventional and dynamic scores
 
-- **Static (conventional)** = mechanical revenue effect + behavioral
-  offset (taxpayers respond to rates), but holds GDP/employment/prices
-  fixed. CBO's default and the app's default.
-- **Dynamic** = adds macro feedback: GDP responds to fiscal stance,
-  generating revenue feedback. CBO uses dynamic scoring only for
-  legislation expected to have material macro impact (e.g., TCJA).
-- "Dynamic scoring" is **not** automatically pro-tax-cut. For tax cuts
-  paid for by borrowing, higher interest rates can cancel the extra
-  revenue from growth. CBO found that for extending the 2017 law's
-  individual provisions.
+A conventional score counts how people respond to a proposal but holds the size of
+the economy fixed
+([Joint Committee on Taxation](https://jct.gov/operations/revenue-estimating/)). A
+dynamic score also counts changes in output and interest rates. Dynamic scores don't
+always make a tax cut look cheaper: CBO found in December 2024 that for the 2017
+law's individual provisions, higher interest costs would cancel the extra revenue
+from growth
+([Committee for a Responsible Federal Budget](https://www.crfb.org/blogs/tcja-extension-might-not-pay-any-itself)).
 
-## Current law vs. current policy baseline
+## Current law and current policy
 
-- **Current law**: scheduled events happen on schedule. In 2024 the 2017
-  tax law's individual provisions were due to end after 2025, so
-  extending them cost about **\$3.4 trillion** over FY2025-2034 before
-  interest (CBO, May 2024).
-- **Current policy**: assumes expiring provisions continue. Against that
-  baseline the same extension cost **\$0**.
-- The July 2025 law (Public Law 119-21) made those provisions permanent,
-  so extending them now costs \$0 against current law as well. The choice
-  still matters for provisions that end after 2028, such as the
-  deductions for tips, overtime, people over 65 and car loan interest.
-  Making that law's temporary provisions permanent would add about
-  \$0.8 trillion to primary deficits through FY2034
-  (<https://www.cbo.gov/publication/61466>).
-- CBO's official baseline is **current law**. Treasury sometimes
-  reports against **current policy**.
+- Current law lets every scheduled change happen. CBO's baseline works this way.
+- Current policy assumes that provisions due to expire continue.
 
-## Marginal vs. effective tax rate
+In 2024 the 2017 tax law's individual provisions were due to end after 2025.
+Against current law, extending them cost about \$3.4 trillion over 2025-2034 before
+interest ([CBO, May 2024](https://www.cbo.gov/system/files/2024-05/60114-Budgetary-Outcomes.pdf)).
+Against current policy, it cost nothing.
 
-- **Marginal rate** = rate on the next dollar of income. The "top
-  marginal rate" is 37% for individuals in 2024.
-- **Effective rate** = total tax / total income. The top 1%'s
-  effective federal individual income rate runs about 26%.
-- The "37% rate" doesn't mean the top earner pays 37% on all income —
-  it applies only to income above the top bracket threshold.
+The July 2025 law (Public Law 119-21) made those provisions permanent, so extending
+them now costs nothing on either basis. The choice still matters for provisions that
+end after 2028, such as the deductions for tips and overtime. Making that law's
+temporary provisions permanent would add about \$0.8 trillion to primary deficits
+through 2034 ([CBO, August 2025](https://www.cbo.gov/publication/61466)).
 
-## Tax expenditure vs. spending
+## Marginal and average tax rates, and moving up a bracket
 
-- **Tax expenditure** = revenue forgone from a preference (deduction,
-  exclusion, credit, preferential rate).
-- A tax expenditure can be **economically equivalent** to a spending
-  program — but Congress accounts for the two differently. The
-  employer-health-insurance exclusion is a \$2T tax expenditure over
-  5 years, larger than nearly any direct spending program.
+- The marginal rate is the rate on the next dollar. In 2027 the top federal rate is
+  37%, on taxable income above \$661,375 for a single person and \$793,650 for a
+  married couple
+  ([IRS, November 2026](https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2027-taxpayers-continue-to-benefit-from-the-working-families-tax-cuts)).
+- The average rate is total tax divided by total income. The top 1% of taxpayers paid
+  an average federal income tax rate of 26.3% in 2023, and the bottom half 3.7%
+  ([Tax Foundation, April 2026](https://taxfoundation.org/data/all/federal/who-pays-federal-income-taxes-tax-year-2023/)).
 
-## Why this file exists
+A person in the 37% bracket doesn't pay 37% on all their income. Moving up a bracket
+changes the rate only on the income above its threshold.
 
-Definitional confusion is the #1 source of bad public-finance
-arguments. Catching it early lets the rest of the answer be useful.
+## Tax breaks and spending
+
+A tax expenditure is revenue given up through a deduction, exclusion, credit or
+special rate. It can do the same job as a spending program, but it doesn't appear as
+spending in the budget. CBO puts tax expenditures at about \$2.6 trillion in 2026,
+8.0% of GDP
+([CBO, December 2026](https://www.cbo.gov/system/files/2026-12/62916-federal-fiscal-policy.pdf)).
+The largest is employer health coverage: leaving it out of taxable income costs \$1,444
+billion in income tax over fiscal years 2026-2030
+([Joint Committee on Taxation, December 2026](https://www.jct.gov/publications/2026/jcx-56-26/)).
+
+## Mandatory and discretionary spending, authority and outlays
+
+- Discretionary spending is what Congress approves each year. Mandatory spending,
+  such as Social Security and Medicare, follows from laws already in place.
+- Budget authority is permission to commit money. Outlays are the money actually paid,
+  often years later for construction and equipment.
+
+Source: [CBO, December 2021](https://www.cbo.gov/publication/57660).

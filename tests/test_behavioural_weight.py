@@ -187,4 +187,4 @@ def test_asks_reference_notes_quote_the_live_score():
     ]
     assert all(weight is not None and 0.85 <= weight <= 1.05 for weight in weights), weights
     for text in (note, definitions):
-        assert "0.9-1.0 from $200K up" in text
+        assert "0.9-1.0 from \\$200K up" in text

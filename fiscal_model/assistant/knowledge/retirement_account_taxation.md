@@ -1,110 +1,79 @@
 ---
-source: https://www.jct.gov/publications/2024/jcx-48-24/
-title: Retirement account tax treatment — 401(k), IRA, Roth, SEP
-org: JCT / Treasury / CBO (synthesized)
-year: 2024
-keywords: [retirement, 401k, ira, roth, sep, simple ira, secure act, secure 2.0, traditional, deductible, contribution limit, rmd, required minimum distribution, employer match, vesting, pension, defined benefit, defined contribution, dc plan, db plan, taxes deferred, exclusion, deferred, joulfaian, retirement tax expenditure, eet, ttt, ete, mega backdoor roth, backdoor roth, megabackdoor]
+source: https://www.jct.gov/publications/2026/jcx-56-26/
+title: Retirement accounts, how they are taxed, what the tax breaks cost and who benefits
+org: Joint Committee on Taxation
+year: 2026
+keywords: [retirement, retirement savings, 401k, 401(k), 403b, ira, individual retirement account, roth, traditional, sep, simple ira, contribution limit, catch-up contribution, 2027 limits, pension, defined benefit, defined contribution, employer match, tax-deferred, tax expenditure, secure 2.0, savers credit, required minimum distribution, backdoor roth, mega roth, large balances]
 ---
 
-# Retirement account taxation
+# Retirement accounts and the tax breaks for them
 
-Retirement-account tax preferences are the **third-largest tax
-expenditure** in the federal code (after the employer-health exclusion
-and the capital-gains preferential rate). They cost the Treasury more
-than the mortgage interest deduction and the charitable deduction
-combined.
+## The kinds of account
 
-## The four major account types
+- Traditional 401(k)s and IRAs: what people put in is left out of taxable income, growth
+  is not taxed each year, and withdrawals are taxed like wages.
+- Roth accounts: people pay tax on the money before they put it in. Growth, and
+  withdrawals in retirement, are not taxed.
+- Pensions: the employer's contributions are not taxed until benefits are paid.
 
-| Account | Contribution treatment | Earnings | Withdrawal | Limit (2024) |
-|---|---|---|---|---|
-| Traditional 401(k) | **Deductible** | Tax-deferred | **Taxable** | \$23,000 (\$30,500 if 50+) |
-| Roth 401(k) | After-tax | Tax-free | **Tax-free** | \$23,000 (\$30,500 if 50+) |
-| Traditional IRA | Deductible (with income phase-out) | Tax-deferred | **Taxable** | \$7,000 (\$8,000 if 50+) |
-| Roth IRA | After-tax (with income phase-out) | Tax-free | **Tax-free** | \$7,000 (\$8,000 if 50+) |
+If someone's tax rate is the same while working and in retirement, the traditional and
+Roth versions leave them with the same amount. Either way the return on their savings is
+not taxed.
 
-Plus: **SEP-IRA** and **Solo 401(k)** for self-employed (limits up to
-~\$70K total); **SIMPLE IRA** for small employers (lower limits); and
-**Defined Benefit plans** (pensions, largely employer-funded).
+## Contribution limits for 2027
 
-## The tax-expenditure framing
+- 401(k)-type plans: \$25,500, up from \$24,500 in 2026. People aged 50 or older can add
+  \$8,500, and people aged 60 to 63 can add \$11,750.
+- IRAs, traditional and Roth together: \$7,500, plus \$1,100 at 50 or older.
+- SIMPLE plans at small employers: \$17,500, plus \$4,000 at 50 or older.
+- Who can put money in a Roth IRA phases out between \$158,000 and \$173,000 of income for a
+  single person, and between \$250,000 and \$260,000 for a married couple.
 
-JCT classifies retirement preferences as a tax expenditure under the
-"normal" income-tax baseline (which would tax earnings annually).
-The deferral structure is "EET":
+Source: [IRS, November 2026](https://irs.gov/newsroom/401k-limit-increases-to-25500-for-2027-ira-limit-remains-7500).
 
-- **E**xempt contributions (deductible going in)
-- **E**xempt earnings (no annual tax on returns)
-- **T**axable withdrawals (ordinary income at retirement)
+## What the tax breaks cost
 
-The **present-value** revenue loss to Treasury is roughly **40–60%**
-of the contribution amount, depending on the gap between current
-marginal rate and retirement marginal rate.
+The Joint Committee on Taxation's estimates for fiscal years 2026-2030 together
+([JCX-56-26, December 2026](https://www.jct.gov/publications/2026/jcx-56-26/)):
 
-**JCT 5-year estimates (2024–2028)**:
+| | Billions |
+|---|---:|
+| 401(k)-type plans | \$1,220 |
+| Traditional pensions | \$932 |
+| Traditional IRAs | \$104 |
+| Plans for partners and sole proprietors | \$95 |
+| Roth IRAs | \$90 |
+| Credit for low-income savers | \$2 |
 
-- Employer DC plans (401(k), etc.): roughly **\$1.3 trillion**.
-- Employer DB pensions: roughly **\$0.4 trillion**.
-- Self-employed IRA/SEP: roughly **\$0.2 trillion**.
-- **Combined**: roughly **\$1.9 trillion** over 5 years.
+The committee warns that lines like these can't simply be added up, because the breaks
+affect one another.
 
-That makes retirement-account preferences the largest *deferral*-based
-tax expenditure (the employer-health exclusion is larger but is an
-exclusion, not a deferral).
+## Who benefits
 
-## Who benefits — distribution
+Share of the income-tax benefit from retirement accounts in 2019, by income
+([CBO, October 2021](https://www.cbo.gov/system/files/2021-10/57413-TaxExpenditures.pdf)):
 
-The retirement tax preference is **strongly tilted to high earners**:
+- Lowest fifth of households: 0.7%
+- Second fifth: 3.8%
+- Middle fifth: 8.9%
+- Fourth fifth: 24%
+- Highest fifth: 63%, including 5.3% for the top 1%
 
-- Top quintile gets roughly **65–70%** of the dollar benefit.
-- Top 1% gets roughly **15–20%** of the dollar benefit.
-- Bottom two quintiles get under **3%** combined.
+People with higher incomes save more, and leaving a dollar out of taxable income is worth
+more at a higher tax rate. The whole tax break was worth \$276 billion in 2019, counting
+\$74 billion of payroll tax. Only employer health coverage cost more.
 
-Two mechanisms drive the skew:
-1. **Higher contribution amounts**: limits are flat in dollars but
-   high earners can fill them; lower earners cannot.
-2. **Higher marginal rate**: a \$1 deduction is worth 37 cents to a
-   top-bracket filer, ~12 cents to a low earner.
+## Options CBO has scored
 
-Roth treatment is somewhat less skewed (no immediate deduction value),
-but most contributions are still traditional.
+CBO's December 2026 estimates over 2027-2036:
 
-## SECURE / SECURE 2.0 expansions
+- Lower limits: \$21,000 for 401(k)-type plans and \$6,000 for IRAs, no extra amounts for
+  older workers, and no Roth conversions above the income limits. Raises \$203.2 billion
+  ([Option 43](https://www.cbo.gov/budget-options/62990)).
+- A yearly 2% surtax on retirement balances above \$10 million. Raises \$71.2 billion
+  ([Option 44](https://www.cbo.gov/budget-options/62991)).
 
-- **SECURE Act (2019)**: raised RMD age from 70.5 to 72, mandated
-  multi-employer 401(k) options.
-- **SECURE 2.0 (2022)**:
-  - RMD age to **73** (2023), eventually **75** (2033).
-  - Catch-up contributions for ages 60-63 raised to **\$11,250**.
-  - Mandatory auto-enrollment for new 401(k) plans.
-  - SIMPLE IRA limit increases.
-  - **Cost**: scored at roughly **\$50 billion** over 10 years.
+## What this site covers
 
-## Reform options commonly modeled
-
-- **Cap total tax preference** (lifetime cap, "mega-Roth ceiling"):
-  Wyden 2021 proposal capped at \$10M aggregate; scored at
-  **\$0.05–0.10 trillion** over 10 years depending on cap.
-- **Eliminate "backdoor Roth"** loophole: closes a high-income
-  conversion strategy; modest revenue.
-- **Lower contribution limits**: each \$1,000 reduction in 401(k) limit
-  scores at roughly **\$5–8 billion** over 10 years per JCT.
-- **Universal Savings Account proposal** (R-side, 2017–2019):
-  consolidates and simplifies but with similar EET structure;
-  revenue-neutral by design.
-
-## What the app reproduces
-
-- The app's `tax_expenditures.py` module includes a calibrated entry
-  for the retirement-account exclusion, but it is **not currently a
-  primary scoring category** — most retirement-related reforms are
-  scored via the static-revenue path with no behavioral elasticity.
-- The OLG model (`fiscal_model/models/olg/`) is the more rigorous tool
-  for retirement-related questions because it captures cohort-specific
-  savings response.
-- For specific JCT-style scoring of contribution-limit changes, the
-  assistant should `web_search` JCT directly.
-
-> Cite JCT tax-expenditure tables for the aggregate dollar values;
-> Treasury OTA for distributional analysis; the SECURE 2.0
-> conference report for the most recent policy parameters.
+No proposal page scores a change to retirement accounts. Use CBO's options above, or the
+Joint Committee on Taxation's estimate of a specific bill.

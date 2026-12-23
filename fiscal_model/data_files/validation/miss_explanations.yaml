@@ -368,8 +368,8 @@ entries:
 
   employer_health_limit_median:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-23"
     # This calculator also leaves out the workers who would lose job-based
     # coverage and get subsidized insurance instead. That works against the
     # direction of the gap, so it is not listed as a cause.
@@ -473,8 +473,8 @@ entries:
 
   gains_at_death_no_exemption:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-23"
     # This calculator leaves out what goes to a spouse or a charity, and most
     # gains on homes and personal belongings. CBO's page mentions no exemption
     # and does not say what the Joint Committee did about them, so that is not

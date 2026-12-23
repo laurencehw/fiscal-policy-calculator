@@ -1,80 +1,100 @@
+# The Ask assistant's notes
+
+Each Markdown file here is a short note on one subject, such as CBO's baseline, the
+2017 tax law or the Social Security trustees' report. The assistant searches the
+notes before it searches the web, and it repeats to visitors what they say, with
+their links as its sources. The search code is
+`fiscal_model/assistant/knowledge_search.py`. This guide is not searched.
+
+## What a note looks like
+
+```markdown
 ---
-source: https://www.cbo.gov/
-title: Curated knowledge corpus (internal)
-org: app authors
+source: https://www.cbo.gov/publication/61882
+title: The Budget and Economic Outlook 2026 to 2036 (CBO, February 2026)
+org: CBO
 year: 2026
-keywords: [readme, knowledge, corpus, how to add a snapshot]
+keywords: [cbo, baseline, primary deficit, primary balance, debt to gdp]
 ---
 
-# Knowledge corpus
+# CBO's February 2026 baseline
 
-This directory holds hand-maintained Markdown snapshots of authoritative
-public-finance material. The assistant searches it via BM25 before
-falling back to live web search.
+## Projected deficits, debt and interest, FY2027-2036
 
-## Adding a new snapshot
+- Deficits add up to **\$24.4 trillion**
+  ([Congressional Budget Office, February 2026](https://www.cbo.gov/publication/61882)).
+```
 
-### Option A — `scripts/refresh_knowledge.py` (recommended)
+`source` is the document the note relies on most, and `year` is when it came out. The
+assistant uses the year to say how old a figure is.
 
-For fetch-friendly sources (TPC, PWBM, Yale Budget Lab, JCT, BEA, BLS,
-FRED), let the helper script seed a stub:
+## Rules for the text
+
+1. Open the source and read the figure there. Don't take a figure from memory, from a
+   search engine's summary or from another note.
+2. Put the link right after the figure, in the same section, as
+   `([Organization, month and year](address))`. The search returns single sections, so
+   a link at the top of the note doesn't travel with a figure further down. The
+   assistant may cite any link printed in a section it was given.
+3. Give each section a heading that says, in a reader's words, which question it
+   answers. People who asked which tax breaks cost the most didn't get a section
+   called "The largest lines". They do now that it is called "The tax breaks that cost
+   the most".
+4. Keep a section under 1,800 characters. The search returns whole sections, and it
+   cuts a longer one.
+5. List other names for the subject in `keywords`, such as "primary balance" beside
+   "primary deficit", abbreviations and the names of bills. Keywords help to find the
+   note. They don't help to choose a section inside it.
+6. Leave out opinions that the source doesn't hold.
+7. Describe this calculator only after reading its code or running it. Pin a figure
+   that comes from it in `tests/test_knowledge_figures.py`, so that the test fails
+   when the score moves.
+8. Write a dollar sign as `\$`. The older Streamlit app reads two plain ones as the
+   ends of a formula.
+
+## The list of links
+
+Every outside link in the notes is listed in
+`fiscal_model/data_files/assistant/note_links.csv`, with the page's title, publisher and
+date, and the day somebody last opened it. Add a line when you add a link, in
+alphabetical order, and take the line out when the last note stops using it.
+`tests/test_knowledge_search.py` compares the two.
+
+## Starting a note
+
+`scripts/refresh_knowledge.py` fetches a page the way the assistant does. It writes a
+file with the lines at the top filled in and the page's text below, for you to read and
+replace:
 
 ```bash
 python scripts/refresh_knowledge.py \
-    --url https://www.taxpolicycenter.org/publications/<slug> \
-    --slug tpc_<topic>_<year> \
-    --title "Full title from the page" \
-    --org TPC \
-    --year 2026 \
-    --keywords "tpc, distribution, tcja, decile, after-tax-income"
+    --url https://taxfoundation.org/carbon-tax/ --slug carbon_tax \
+    --title "What the page is called" --org "Tax Foundation" --year 2019 \
+    --keywords "carbon tax, emissions, climate"
 ```
 
-The script fetches the page (using the same allowlist-enforced pipeline
-the assistant uses at runtime), dumps the extracted text into a stub
-file, and tells you what to edit. **You must replace the raw extraction
-with a faithful summary** — the script's output is a starting point,
-not a final snapshot.
+It only reaches the sites listed in `fiscal_model/assistant/sources.py`.
 
-For CBO and SSA, the script will fail with a `403 Forbidden` because
-those sites hard-block bots. Two workarounds:
+cbo.gov and ssa.gov often answer a script with 403. Open those pages in a browser and
+write the note by hand.
 
-- Open the page in a browser, copy text, write the snapshot by hand.
-- Trust the assistant's `web_search` tool at runtime — Anthropic's
-  server-side fetch is not bot-blocked, so a local snapshot is not
-  strictly required.
+To see what a question brings back:
 
-### Option B — by hand
-
-Create a file `<short_slug>.md` with the following frontmatter:
-
-```yaml
----
-source: https://www.cbo.gov/publication/12345
-title: An Update to the Budget and Economic Outlook: 2026 to 2036
-org: CBO
-year: 2026
-keywords: [deficit, baseline, primary deficit, projections, debt, gdp]
----
+```bash
+python -c "
+from fiscal_model.assistant.knowledge_search import KnowledgeSearcher
+for hit in KnowledgeSearcher('fiscal_model/assistant/knowledge').search('your question'):
+    print(hit['title'], hit['excerpt'], sep='\n', end='\n\n')
+"
 ```
 
-The `source:` URL is what the assistant will cite. The `keywords:` line
-is critical for recall — list synonyms (e.g., "primary deficit", "primary
-balance", "fiscal balance" all in one entry). Add five to fifteen keywords
-per file.
+## When to update
 
-The body should be a faithful prose summary of the source, with key
-numbers preserved exactly as published. Do **not** add commentary the
-source does not contain. If you must editorialize, do it under a
-`## Editor's note` heading so the model can distinguish.
-
-## Refresh cadence
-
-Snapshots have an implicit shelf life. Re-run them whenever:
-
-- A new CBO Budget and Economic Outlook is released (twice a year).
-- A new SS Trustees Report drops (typically spring).
-- A major fiscal bill is scored by CBO/JCT.
-- Penn Wharton or Yale Budget Lab publish a relevant analysis.
-
-The assistant does not know how stale a snapshot is — keep the `year:`
-field accurate so it can flag age when citing.
+- CBO publishes a new budget outlook. `docs/BASELINE_ROLLOVER.md` lists everything else
+  that changes on that day.
+- CBO publishes a long-term outlook, or the Social Security and Medicare trustees
+  report.
+- The Joint Committee on Taxation publishes its yearly list of tax expenditures, or the
+  IRS its brackets and contribution limits for the next year.
+- A large tax or spending law passes, or tariffs change.
+- This calculator's scores or methods change.

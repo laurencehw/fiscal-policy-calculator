@@ -156,8 +156,8 @@ Every legacy URL (`?analysis=preset&preset=<emoji label>&run=1`, `/ask`,
 | `fiscal_model/published_distributions.py` | Published "Who pays" tables as data (`data_files/distribution/`), which proposals each one fits (`published_split_for`), and CBO's split of a whole tax break for the two pages that have no table |
 | `fiscal_model/validation/cbo_distributions.py`, `benchmark_runners.py` | The four published tables the household calculation is tested against, the two laws each one compares, and the record of the seven withdrawn tables (`WITHDRAWN_BENCHMARKS`) |
 | `fiscal_model/validation/current_evidence.py` | Reader for the one generated report of current validation figures (`data_files/validation/current_evidence.json`, built by `scripts/build_current_evidence.py`). The About and Methodology pages and the Ask assistant read it instead of typing figures, and `tests/test_current_evidence.py` recomputes it and pins the docs' live headline sentences to it. Counts-only claims stay in `ui/validation_headline.py`'s artifact, which by rule never moves when a model number does |
-| `fiscal_model/assistant/` | Ask assistant — `FiscalAssistant` orchestrator, `AssistantTools` dispatcher, BM25 knowledge search, citation post-processor, cost meter, sqlite rate limiter, admin queries, share-link encoding |
-| `fiscal_model/assistant/knowledge/` | 23 hand-curated Markdown files — 22 topic snapshots plus the corpus README, all of them BM25-indexed, which is the count `check_readiness.py` reports. Topics: CBO baseline, CBO long-term outlook, SSA Trustees, TCJA overview, PWBM TCJA dynamic, TPC TCJA distribution, capital gains, international tax, retirement accounts, IRA clean energy, tariff scoring, Yale Budget Lab tariffs, JCT tax expenditures, JCT distributional methodology, fiscal multipliers, dynamic-scoring concepts, ETI literature, debt sustainability, state/local, Medicare/Medicaid drivers, key definitions, common-confusion FAQ. Frontmatter carries the canonical source URL for citations |
+| `fiscal_model/assistant/` | Ask assistant — `FiscalAssistant` orchestrator, `AssistantTools` dispatcher, a BM25 search over the notes' sections, citation post-processor, cost meter, sqlite rate limiter, admin queries, share-link encoding |
+| `fiscal_model/assistant/knowledge/` | 22 hand-written notes, which is the count `check_readiness.py` reports, and a `README.md` with the rules for writing one (it is not searched). A search returns whole sections. Every outside figure has its link beside it, `data_files/assistant/note_links.csv` lists the links with the day each was opened, and `tests/test_knowledge_figures.py` pins the figures that come from this calculator. Topics: CBO baseline, CBO long-term outlook, SSA Trustees, TCJA overview, PWBM TCJA dynamic, TPC TCJA distribution, capital gains, international tax, retirement accounts, IRA clean energy, tariff scoring, Yale Budget Lab tariffs, JCT tax expenditures, JCT distributional methodology, fiscal multipliers, dynamic-scoring concepts, ETI literature, debt sustainability, state/local, Medicare/Medicaid drivers, key definitions, common-confusion FAQ. Frontmatter carries the canonical source URL for citations |
 | `fiscal_model/ui/tabs/ask_assistant.py` | Streamlit chat UI — streaming, dollar-sign safety, follow-up chips, share button, rate-limit and unavailable-key UX |
 | `fiscal_model/ui/tabs/assistant_admin.py` | Token-gated admin dashboard (visible only when URL `?admin=<token>` matches `ASSISTANT_ADMIN_TOKEN`) |
 
@@ -327,7 +327,7 @@ AssistantTools.dispatch()            # 9 tools, allowlist-enforced
     ├── App-internal: get_app_scoring_context, get_cbo_baseline,
     │   get_validation_scorecard, list_presets, get_preset,
     │   score_hypothetical_policy
-    ├── Knowledge: search_knowledge   # BM25 over assistant/knowledge/*.md
+    ├── Knowledge: search_knowledge   # BM25 over the sections of assistant/knowledge/*.md
     └── Live: query_fred, web_search (domain-restricted),
         fetch_url (allowlisted + pdfplumber fallback)
     ↓
@@ -399,7 +399,7 @@ Completed:
 9. ✅ Multi-model pilot platform (CBO-style, TPC-microsim, PWBM-OLG) wired into the Scoring Models tab
 10. ✅ API hardening (X-API-Key auth, rate limiting, structured logging)
 11. ✅ `GET /summary`, `GET /benchmarks` API endpoints + `scripts/run_validation_dashboard.py` CI gate
-12. ✅ **Ask assistant** — citation-grounded Q&A, 23 curated authoritative knowledge files, streaming tool-use loop, `/ask` + `/ask/stream` (SSE) endpoints, token-gated admin dashboard, share-link encoding, hard daily cost cap, /health + /readiness integration. 105 tests across the assistant stack.
+12. ✅ **Ask assistant** — citation-grounded Q&A, 22 hand-written notes with a link beside every outside figure, streaming tool-use loop, `/ask` + `/ask/stream` (SSE) endpoints, token-gated admin dashboard, share-link encoding, hard daily cost cap, /health + /readiness integration. 105 tests across the assistant stack.
 
 **Wave 1 of `planning/MODELING_IMPROVEMENT.md` is done** (2026-09-01/02, PRs #83, #85, #86, #87, #88): L2 budget-authority→outlay spend-out, L5 AMT live exemption branch + published year-indexed path, L7 pharma federal incidence, plus IIJA's superseding authorization-path row and spend-out for the app's spending presets.
 
