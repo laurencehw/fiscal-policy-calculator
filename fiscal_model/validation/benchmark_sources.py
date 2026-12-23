@@ -638,18 +638,27 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         page="letter p. 5",
         window="FY2021-2031",
         published_10yr_billions=-429.6,
+        scope_differs=(
+            "JCT's total covers the whole bill. The bill also ends the step-up "
+            "for assets in some trusts, limits valuation discounts, sets a "
+            "ten-year minimum term for grantor-retained annuity trusts and "
+            "changes the gift and generation-skipping taxes. The calculator "
+            "scores the exemption and the rates only, and JCT prints no line "
+            "for those alone."
+        ),
         note=(
-            "The $3.5M exemption / 45% rate design is **not a Treasury "
-            "proposal**: no Biden Green Book (FY2022, FY2024 or FY2025) "
-            "contains it, and the FY2025 'Subtotal, Modify Estate and Gift "
-            "Taxation' is $97,221M of administrative and anti-abuse changes "
-            "only. The record's 'Treasury estimate' attribution was wrong and "
-            "is corrected here to JCT's score of the bill that does contain "
-            "it. Caveat that matters more than the 4.7% gap: the $429.6B "
-            "scores the whole ten-section bill (graduated 50/55/65% brackets "
-            "above $10M/$50M/$1B, grantor-trust step-up denial, valuation "
-            "discounts, 10-year minimum GRATs, GST changes), so it is an "
-            "upper bound on the exemption-and-rate change the module models."
+            "Target revised 2026-12-23 (target_revisions.biden_estate_reform.v2) "
+            "from -$450B, which was this total rounded. The row builds the "
+            "bill's $3.5M exemption and its four rates (45%, 50% above $10M, "
+            "55% above $50M, 65% above $1B) on the law in force in 2021 and "
+            "scores the ten fiscal years from its effective date, FY2022-2031. "
+            "JCT's table starts a year earlier and prints $0.2B for FY2021. "
+            "The design is not a Treasury proposal: no Biden Green Book "
+            "(FY2022, FY2024 or FY2025) contains it, and the FY2025 'Subtotal, "
+            "Modify Estate and Gift Taxation' is $97,221M of administrative and "
+            "anti-abuse changes. No ten-year score of a $3.5M exemption and a "
+            "45% rate on the law since July 2025 was found, so the proposal's "
+            "own page has no published figure to compare with."
         ),
     ),
     # ------------------------------------------------------------------
@@ -855,18 +864,39 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "split is described for the $3.0T headline rather than for the "
             "individual rows."
         ),
-        searched=(
-            "The document that states this figure is identified but could not "
-            "be read: cbo.gov returns HTTP 403 to every non-browser client "
-            "(bot challenge), on every path and user-agent, and "
-            "web.archive.org was unreachable. Two independent published "
-            "transcriptions both give $1.6 trillion for making the ARP child "
-            "tax credit permanent over FY2022-2031 — the requesting "
-            "committee's own release ('the latest CBO score says the Child Tax "
-            "Credit will cost $1.6 trillion') and CRFB's table 'Cost of "
-            "Permanent Build Back Better Act, Based on CBO Analysis' ('Expand "
-            "the CTC ... $1.60 trillion'). Corroborated but not transcribed, "
-            "so it stays secondhand."
+    ),
+    BenchmarkSource(
+        policy_id="ctc_2021_current_law",
+        provenance=LINE_ITEM,
+        document=(
+            "Andrew Lautz, 'Restoring the 2021 Child Tax Credit Expansion Could "
+            "Cost Hundreds of Billions', Tax Foundation, 4 December 2026"
+        ),
+        publisher="Tax Foundation",
+        url="https://taxfoundation.org/blog/child-tax-credit-expansion-cost/",
+        date="2026-12",
+        table=(
+            "Table 1, 'Conventional Revenue Effects of Various Child Tax Credit "
+            "(CTC) Expansion Options, 2027-2036 (Billions of Dollars)'"
+        ),
+        row=(
+            "ARPA CTC: $3,000 per child ($3,600 under age 6), fully refundable, "
+            "not indexed"
+        ),
+        page="web page, Table 1",
+        window="2027-2036",
+        published_10yr_billions=553.2,
+        note=(
+            "Read 2026-12-23. The table prints revenue, so -$553.2B there is "
+            "+$553.2B here. Each option starts on 1 January 2027 and is "
+            "measured on the law since P.L. 119-21, where the credit is $2,200 "
+            "and rises with prices. The page does not say whether 2027-2036 are "
+            "fiscal or calendar years. It leaves out the 2021 law's extension to "
+            "17-year-olds and says the full cost would be higher, so the row "
+            "leaves them out too; the proposal's own page includes them."
+        ),
+        alternatives=(
+            "The same row indexed to prices after 2027: +$706.6B.",
         ),
     ),
     BenchmarkSource(
@@ -1045,16 +1075,50 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "adopting it would score one policy against another's figure. "
             "JCT's standalone line is where Phase E left it (JCX-46-17 p. 3 "
             "row G and JCX-54-17 p. 3 row H, -$695.5B over FY2018-2027, a "
-            "pre-TCJA baseline). One observation for the owner, which is a "
-            "modeling question rather than a provenance one: P.L. 119-21 "
-            "made the enlarged exemption permanent, so the lapsed-exemption "
-            "baseline this benchmark is DEFINED on is now a counterfactual "
-            "rather than current law."
+            "pre-TCJA baseline). P.L. 119-21 made the enlarged exemption "
+            "permanent, so the lapsed-exemption baseline this benchmark is "
+            "DEFINED on is now a counterfactual. Since 2026-12-23 the "
+            "proposal's page is scored on today's law and compared with Tax "
+            "Foundation's figure through a row of its own, "
+            "`amt_repeal_current_law`. This row stays on the older law."
         ),
         alternatives=(
             "Tax Foundation *Options 3.0* Option 38: +$271.1B conventional "
             "over 2027-2036, on a post-P.L. 119-21 baseline -- the opposite "
             "baseline to this benchmark's design.",
+        ),
+    ),
+    BenchmarkSource(
+        policy_id="amt_repeal_current_law",
+        provenance=LINE_ITEM,
+        document=(
+            "Tax Foundation, 'Options for Reforming America's Tax Code 3.0: "
+            "A Policymaker's Guide to Tax Reform Trade-Offs' (July 2026), "
+            "Option 38, 'Eliminate the Individual Alternative Minimum Tax'"
+        ),
+        publisher="Tax Foundation",
+        url=(
+            "https://taxfoundation.org/tax-reform-guide/option/"
+            "eliminate-the-individual-alternative-minimum-tax/"
+        ),
+        date="2026-07",
+        table="Option 38, 'Topline Estimates'",
+        row="Conventional Primary Deficit Change (10-Yr)",
+        page="printed p. 52",
+        window="2027-2036",
+        published_10yr_billions=271.1,
+        note=(
+            "Read 2026-12-23. Measured on the law since P.L. 119-21, which kept "
+            "the higher exemptions. CBO's February 2026 projection has the tax "
+            "collecting $74.6B over calendar 2027-2036, so the published figure "
+            "is 3.6 times what CBO expects repeal could give up. The option's "
+            "page does not compare the two and gives no reason. The projection "
+            "is the calculator's input and was never a candidate target. "
+            "`repeal_individual_amt` is the same reform on the law before July "
+            "2025, where the exemptions lapse."
+        ),
+        alternatives=(
+            "The same option's dynamic figures: +$268.9B primary, +$324.7B total.",
         ),
     ),
     # ------------------------------------------------------------------
@@ -2574,16 +2638,15 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "estimate'. 'This option repeals the estate and gift taxes', "
             "scored on the post-P.L. 119-21 baseline ($15M individual / $30M "
             "joint exemption, 40% top rate): +$407.2B conventional primary "
-            "deficit, +$489.4B total. SCOPE: the option repeals the gift tax "
-            "too, where `create_eliminate_estate_tax` constructs estate "
-            "repeal; CRS R48183 p. 16 puts the estate share at about 90% of "
-            "the two, so the published figure is the broader. WINDOW stated "
-            "rather than adjusted, on biden_corporate_28_fy2022's precedent. "
-            "NOT a target and refused for the reason repeal_ptc refuses "
-            "publication 51298: CBO's February 2026 baseline (pub. 61882) "
-            "Table 4-1 projects estate and gift receipts of $403B over "
-            "FY2027-2036, which is a projection of what the tax raises, not "
-            "a score of repealing it."
+            "deficit, +$489.4B total. SCOPE matches since 2026-12-23: the "
+            "calculator gives up CBO's projected receipts, which cover both "
+            "taxes. WINDOW: the row scores FY2027-2036. NOT a target, for the "
+            "reason repeal_ptc refuses publication 51298: CBO's February 2026 "
+            "baseline (pub. 61882) Table 4-1 projects estate and gift receipts "
+            "of $403B over FY2027-2036, which is a projection of what the taxes "
+            "raise and not a score of repealing them. It is the calculator's "
+            "input, so this row mostly compares CBO's projection with Tax "
+            "Foundation's estimate."
         ),
         alternatives=(
             "CBO/JCT cost estimate for H.R. 1105, Death Tax Repeal Act of "

@@ -52,18 +52,18 @@ PRESET_ID_TO_SCORECARD_ID: dict[str, str] = {
     "tcja-rates-only": "tcja_rates_only",  # repeats published amounts
     "corporate-28pct": "biden_corporate_28",  # reconstruction, 29.1% (derived)
     "corporate-15pct": "trump_corporate_15",  # reconstruction, 121.6% (range)
-    "ctc-expansion-2021": "biden_ctc_2021",  # fitted, 0.0%
+    "ctc-expansion-2021": "ctc_2021_current_law",  # reconstruction, 5.0%
     "ctc-extension": "ctc_extension",  # fitted, 0.0%
     "eitc-childless-expansion": "biden_eitc_childless",  # reconstruction, 9.5%
     "estate-extend-tcja": "extend_tcja_exemption",  # fitted, 0.0%
-    "estate-exemption-3-5m": "biden_estate_reform",  # fitted, 0.0%
-    "estate-repeal": "eliminate_estate_tax",  # fitted, 0.0%
+    "estate-exemption-3-5m": "biden_estate_reform",  # reconstruction, 22.9%
+    "estate-repeal": "eliminate_estate_tax",  # reconstruction, 1.1%
     "ss-cap-90pct": "ss_cap_90_pct",  # reconstruction, 10.5%
     "ss-donut-250k": "ss_donut_250k",  # reconstruction, 17.1%
     "ss-cap-eliminate": "ss_eliminate_cap",  # reconstruction, 10.9%
     "niit-expand": "expand_niit",  # fitted, 0.0%
     "amt-extend-tcja-relief": "extend_tcja_amt",  # reconstruction, 66.8%
-    "amt-repeal-individual": "repeal_individual_amt",  # fitted, 0.1%
+    "amt-repeal-individual": "amt_repeal_current_law",  # reconstruction, 72.5%
     "amt-repeal-corporate": "repeal_corporate_amt",  # fitted, 0.0%
     "aca-ptc-extend-enhanced": "extend_enhanced_ptc",  # reconstruction, 4.6%
     "aca-ptc-repeal": "repeal_ptc",  # reconstruction, 29.6%
@@ -167,9 +167,9 @@ LEGACY_CALIBRATED_PRESET_IDS: frozenset[str] = frozenset(
 #:
 #: ``baseline`` is the third kind and the sharpest, because here the divergence
 #: is the *point* rather than a residue: the app scores **current law** and the
-#: benchmark scores **its own document's** counterfactual. Two presets carry it,
-#: ``top-rate-39-6`` and ``salt-cap-repeal``. For SALT the two are worth a
-#: factor of six to each other
+#: benchmark scores **its own document's** counterfactual. Three presets carry
+#: it, ``top-rate-39-6``, ``salt-cap-repeal`` and ``estate-exemption-3-5m``. For
+#: SALT the two are worth a factor of six to each other
 #: (Penn Wharton prices repealing the cap at $1,169B against a permanent
 #: $10,000 cap and at $197B against a world where it lapses, in the same
 #: paper). A benchmark that moved onto current law would stop checking its
@@ -314,6 +314,34 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
         "BASELINES) because that is what a benchmark is for; the app scores "
         "the law. `results_summary.salt_current_law_caption` says so beside "
         "the headline. See planning/lanes/SALT_current_law_baseline.md.",
+    ),
+    "ctc-expansion-2021": (
+        "runner_shape",
+        "app +700.4 vs row +580.8 (20.6%), measured 2026-12-23: the page scores "
+        "FY2026-2035 and pays the credit for 17-year-olds, as the 2021 law did. "
+        "The row scores FY2027-2036 without them, as Tax Foundation's estimate "
+        "does. See planning/lanes/REVIEW_todays_law.md.",
+    ),
+    "amt-repeal-individual": (
+        "runner_shape",
+        "app +73.1 vs row +74.6 (2.0%), measured 2026-12-23: only the window "
+        "differs, FY2026-2035 for the page and FY2027-2036 for the row. See "
+        "planning/lanes/REVIEW_todays_law.md.",
+    ),
+    "estate-repeal": (
+        "runner_shape",
+        "app +352.0 vs row +402.7 (12.6%), measured 2026-12-23: the page's first "
+        "year has no loss, because the tax arrives a year after the death, and "
+        "the row covers FY2027-2036. See planning/lanes/REVIEW_todays_law.md.",
+    ),
+    "estate-exemption-3-5m": (
+        "baseline",
+        "app -431.7 vs row -331.0 (30.4%), measured 2026-12-23: the page scores "
+        "a $3.5M exemption and a flat 45% rate on today's law over FY2026-2035. "
+        "The row scores the 2021 bill, whose rates go up to 65%, on the law of "
+        "2021 over FY2022-2031, because that is what the Joint Committee on "
+        "Taxation scored. That the page's figure is close to JCT's -429.6 is a "
+        "coincidence. See planning/lanes/REVIEW_todays_law.md.",
     ),
 }
 

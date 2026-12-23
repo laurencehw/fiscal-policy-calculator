@@ -82,11 +82,22 @@ CBO_SCORE_MAP = {
         ),
     },
     # Tax Credits
-    "👶 Biden CTC Expansion (JCT: $1.6T)": {
-        "official_score": 1600.0,
-        "source": "JCT",
-        "source_date": "2021",
-        "notes": "\\$3,600/\\$3,000 per child, fully refundable, monthly payments",
+    "👶 Restore the 2021 Child Tax Credit ($553B)": {
+        # Lane REVIEW-todays-law (2026-12-23). The list price was \\$1.6T, a
+        # 2021 figure (CBO publication 57673, \\$1,597B) measured on the law in
+        # which the credit fell to \\$1,000 in 2026. P.L. 119-21 made a larger
+        # credit permanent instead. Tax Foundation priced the same amounts
+        # against that law on 4 December 2026: \\$553.2B over 2027-2036, not
+        # indexed, children under 17 (\\$706.6B if indexed).
+        "official_score": 553.2,
+        "source": "Tax Foundation",
+        "source_date": "2026-12",
+        "source_url": "https://taxfoundation.org/blog/child-tax-credit-expansion-cost/",
+        "notes": (
+            "Make the 2021 credit permanent: \\$3,600 a year for a child under 6 and "
+            "\\$3,000 for an older child, fully refundable and not indexed to prices. "
+            "Tax Foundation's figure covers 2027-2036 and leaves out 17-year-olds"
+        ),
     },
     "👶 CTC Extension (CBO: $600B)": {
         "official_score": 600.0,
@@ -113,17 +124,24 @@ CBO_SCORE_MAP = {
         "source_date": "2024",
         "notes": "Maintain doubled exemption (\\$13.6M) beyond 2025",
     },
-    "🏠 Biden Estate Reform (-$450B)": {
-        "official_score": -450.0,
-        # Re-attributed in the Phase E provenance pass. No Biden Green Book
-        # (FY2022, FY2024, FY2025) proposes a \\$3.5M exemption or a 45% rate —
-        # the FY2025 volume's whole estate section is administrative. The design
-        # is the "For the 99.5 Percent Act", which JCT scored at \\$429.6B over
-        # FY2021-2031 (for the entire ten-section bill, not the rate alone).
+    "🏠 Lower the Estate Exemption to $3.5M (-$430B)": {
+        # Lane REVIEW-todays-law (2026-12-23) moved this from a rounded
+        # -\\$450B onto the total JCT printed (target_revisions
+        # biden_estate_reform.v2). It is the nearest published score rather
+        # than a score of this proposal: the For the 99.5 Percent Act has ten
+        # sections and rates up to 65%, and JCT measured it on the law in
+        # which the exemption was due to halve in 2026. No agency has scored a
+        # \\$3.5M exemption against today's \\$15M one. No Biden Green Book
+        # proposed it, which is why the preset no longer carries that name.
+        "official_score": -429.6,
         "source": "JCT (For the 99.5 Percent Act)",
         "source_date": "March 2021",
         "source_url": "https://www.sanders.senate.gov/wp-content/uploads/For-the-99.5-Act-JCT-Score.pdf",
-        "notes": "Return to 2009 parameters: \\$3.5M exemption, 45% rate",
+        "notes": (
+            "Return to the 2009 estate tax: a \\$3.5M exemption and a 45% rate. JCT's "
+            "figure is for a broader 2021 bill with rates up to 65%, over FY2021-2031, "
+            "on a law in which the exemption was due to halve in 2026"
+        ),
     },
     "🏠 Eliminate Estate Tax ($407B)": {
         # H9 target revision (eliminate_estate_tax.v2). The carried \\$350B was
@@ -143,10 +161,7 @@ CBO_SCORE_MAP = {
             "https://taxfoundation.org/tax-reform-guide/option/"
             "eliminate-the-estate-and-gift-tax/"
         ),
-        "notes": (
-            "Repeal federal estate tax entirely. The published row repeals "
-            "the estate **and gift** taxes over CY2027-2036."
-        ),
+        "notes": "End the federal estate and gift taxes. The published row covers 2027-2036",
     },
     # Payroll Tax
     "💰 SS Cap to 90% (CBO: -$728B)": {
@@ -237,11 +252,21 @@ CBO_SCORE_MAP = {
             "report R48286, which repeats CBO's estimate"
         ),
     },
-    "⚖️ Repeal Individual AMT ($450B)": {
-        "official_score": 450.0,
-        "source": "CBO",
-        "source_date": "2024",
-        "notes": "Eliminate individual AMT (post-TCJA sunset baseline)",
+    "⚖️ Repeal Individual AMT ($271B)": {
+        # Lane REVIEW-todays-law (2026-12-23). The list price was \\$450B,
+        # credited to CBO with no document behind it, for the law in which the
+        # 2017 exemptions lapsed after 2025. P.L. 119-21 made them permanent.
+        # Tax Foundation, *Options for Reforming America's Tax Code 3.0* (July
+        # 2026), Option 38: +\\$271.1B conventional primary deficit over
+        # 2027-2036, printed p. 52.
+        "official_score": 271.1,
+        "source": "Tax Foundation (Options 3.0, Option 38)",
+        "source_date": "2026-07",
+        "source_url": (
+            "https://taxfoundation.org/tax-reform-guide/option/"
+            "eliminate-the-individual-alternative-minimum-tax/"
+        ),
+        "notes": "End the individual alternative minimum tax. The published row covers 2027-2036",
     },
     "⚖️ Repeal Corporate AMT (+$220B)": {
         # Sign corrected 2026-09-09. This figure read -220.0, where the
@@ -355,29 +380,34 @@ CBO_SCORE_MAP = {
             "cap to \\$40,400 through 2029"
         ),
     },
-    "📋 Eliminate SALT Deduction (-$1.62T)": {
-        # Wave 4 target revision (eliminate_salt.v2): CBO, Options for
-        # Reducing the Deficit: 2025 to 2034 (pub. 60557), Option 49, row
-        # "Eliminate state and local tax deductions", \\$1,621.0B over
-        # FY2025-2034 — the same option the SALT expenditure record's
-        # `limitation` block already cites for its lapse date.
-        "official_score": -1621.0,
-        "source": "CBO (pub. 60557, Option 49)",
-        "source_date": "2024-12",
+    "📋 Eliminate SALT Deduction (-$207B)": {
         # A SCORE-ONLY entry: there is no PRESET_POLICIES row, so Build quotes
-        # this figure as a list price and the engine never runs it. What the
-        # note has to carry, therefore, is the baseline -- CBO measures Option
-        # 49 on a February 2024 baseline where IRC 164(b)(6)'s cap lapsed
-        # after 2025, and P.L. 119-21 sec. 70120 has since replaced that world
-        # with a \\$40,400 cap through 2029 reverting to \\$10,000. On current
-        # law the module scores the same repeal at about +\\$338B over
-        # FY2026-2035, roughly a fifth of the quoted figure, because most of
-        # the deduction CBO's baseline allows is already denied.
+        # this figure as a list price and the engine never runs it. The figure
+        # therefore has to be on today's law by itself. Until 2026-12-23 it was
+        # CBO's -\\$1,621.0B (pub. 60557, Option 49, December 2024), which
+        # measures the repeal on a baseline where IRC 164(b)(6)'s cap lapsed
+        # after 2025. P.L. 119-21 sec. 70120 replaced that law with a \\$40,400
+        # cap in 2026, rising 1% a year through 2029 and \\$10,000 from 2030, so
+        # most of what CBO's baseline deducts is already denied. Tax Foundation,
+        # *Options for Reforming America's Tax Code 3.0* (July 2026), Option 27,
+        # prices the repeal on that law: -\\$207.2B conventional primary deficit
+        # over 2027-2036, printed p. 40.
+        #
+        # CBO's figure stays the target of the scorecard row `eliminate_salt`,
+        # which is scored on CBO's own baseline. On today's law the module puts
+        # the same repeal at -\\$337.6B over FY2026-2035.
+        "official_score": -207.2,
+        "source": "Tax Foundation (Options 3.0, Option 27)",
+        "source_date": "2026-07",
+        "source_url": (
+            "https://taxfoundation.org/tax-reform-guide/option/"
+            "eliminate-the-state-and-local-tax-deduction/"
+        ),
         "notes": (
-            "Repeal state/local tax deduction entirely. CBO's \\$1.62T is "
-            "measured on a baseline where the \\$10K cap lapsed after 2025; "
-            "under current law (P.L. 119-21) the deduction is capped "
-            "throughout, so a repeal is worth far less"
+            "End the state and local tax deduction, measured against today's law, "
+            "which already caps it (\\$40,400 in 2026 and \\$10,000 from 2030). CBO's "
+            "\\$1.62T for the same step (December 2024) is measured on the law before "
+            "that, in which the cap lapsed after 2025"
         ),
     },
     # Bet 3b (planning/lanes/BET3b_deduction_list_prices.md): the four
@@ -847,10 +877,12 @@ PRESET_POLICIES = {
         "is_corporate": True,
         "corporate_type": "trump_15",
     },
-    "👶 Biden CTC Expansion (JCT: $1.6T)": {
+    "👶 Restore the 2021 Child Tax Credit ($553B)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Expand CTC to \\$3,600/\\$3,000 per child, fully refundable. Based on 2021 ARP expansion.",
+        "description": (
+            "Bring back the 2021 child tax credit for good: \\$3,600 a year for each child under 6 and \\$3,000 for each child aged 6 to 17, paid in full to families that owe little or no tax, and not indexed to prices. The score is the change from today's credit, which is \\$2,200 a child in 2026 and rises with prices. Published estimate: \\$553B over 2027-2036 (Tax Foundation, December 2026), which leaves out 17-year-olds."
+        ),
         "is_tcja": False,
         "is_corporate": False,
         "is_credit": True,
@@ -884,10 +916,12 @@ PRESET_POLICIES = {
         "is_estate": True,
         "estate_type": "extend_tcja",
     },
-    "🏠 Biden Estate Reform (-$450B)": {
+    "🏠 Lower the Estate Exemption to $3.5M (-$430B)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Lower exemption to \\$3.5M, raise rate to 45%. Raises ~\\$450B over 10 years.",
+        "description": (
+            "Lower the estate tax exemption to \\$3.5M a person, from \\$15M in 2026, and raise the tax rate from 40% to 45%, starting with deaths in 2026. The closest published score is JCT's estimate that a broader 2021 bill, called \"For the 99.5 Percent Act,\" would raise \\$430B over FY2021-2031. That bill had rates up to 65%, and it was measured against a law in which the exemption was due to halve in 2026."
+        ),
         "is_tcja": False,
         "is_corporate": False,
         "is_credit": False,
@@ -898,7 +932,7 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Repeal the federal estate tax. Published estimate: about \\$407B over CY2027-2036 (Tax Foundation, Options 3.0, Option 83). That estimate repeals the gift tax too, so it is broader."
+            "End the federal estate and gift taxes, starting with deaths and gifts in 2026. Published estimate: \\$407B over 2027-2036 (Tax Foundation, Options 3.0, Option 83)."
         ),
         "is_tcja": False,
         "is_corporate": False,
@@ -1001,10 +1035,12 @@ PRESET_POLICIES = {
         "is_amt": True,
         "amt_type": "extend_tcja",
     },
-    "⚖️ Repeal Individual AMT ($450B)": {
+    "⚖️ Repeal Individual AMT ($271B)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Fully repeal individual AMT. After TCJA expires, would cost ~\\$450B over 10 years.",
+        "description": (
+            "End the individual alternative minimum tax from 2026. The July 2025 law kept the tax and made its higher exemptions permanent, so CBO projects that it will bring in only \\$7B to \\$8B a year. Published estimate: \\$271B over 2027-2036 (Tax Foundation, Options 3.0, Option 38)."
+        ),
         "is_tcja": False,
         "is_corporate": False,
         "is_amt": True,

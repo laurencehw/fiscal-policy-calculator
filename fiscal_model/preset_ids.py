@@ -56,12 +56,12 @@ PRESET_ID_BY_LABEL: dict[str, str] = {
     "🏢 Biden Corporate 28% (Treasury: -$1.35T)": "corporate-28pct",
     "🏢 Trump Corporate 15%": "corporate-15pct",
     # Credits
-    "👶 Biden CTC Expansion (JCT: $1.6T)": "ctc-expansion-2021",
+    "👶 Restore the 2021 Child Tax Credit ($553B)": "ctc-expansion-2021",
     "👶 CTC Extension (CBO: $600B)": "ctc-extension",
     "💼 EITC Childless Expansion (Treasury: $163B)": "eitc-childless-expansion",
     # Estate
     "🏠 Estate Tax: Extend TCJA (CBO: $167B)": "estate-extend-tcja",
-    "🏠 Biden Estate Reform (-$450B)": "estate-exemption-3-5m",
+    "🏠 Lower the Estate Exemption to $3.5M (-$430B)": "estate-exemption-3-5m",
     "🏠 Eliminate Estate Tax ($407B)": "estate-repeal",
     # Payroll / SS
     "💰 SS Cap to 90% (CBO: -$728B)": "ss-cap-90pct",
@@ -74,7 +74,7 @@ PRESET_ID_BY_LABEL: dict[str, str] = {
     "💰 Expand NIIT (JCT: -$250B)": "niit-expand",
     # AMT
     "⚖️ AMT: Extend TCJA Relief ($1.36T)": "amt-extend-tcja-relief",
-    "⚖️ Repeal Individual AMT ($450B)": "amt-repeal-individual",
+    "⚖️ Repeal Individual AMT ($271B)": "amt-repeal-individual",
     "⚖️ Repeal Corporate AMT (+$220B)": "amt-repeal-corporate",
     # ACA premium tax credits
     "🏥 Restore ACA Enhanced PTCs ($350B)": "aca-ptc-extend-enhanced",
@@ -139,7 +139,7 @@ from fiscal_model.spending_options import SPENDING_OPTIONS as _SPENDING_OPTIONS 
 
 SCORE_ONLY_ID_BY_LABEL: dict[str, str] = {
     "📋 Eliminate Mortgage Deduction (-$368B)": "mortgage-deduction-eliminate",
-    "📋 Eliminate SALT Deduction (-$1.62T)": "salt-deduction-eliminate",
+    "📋 Eliminate SALT Deduction (-$207B)": "salt-deduction-eliminate",
     # Ten CBO spending options (pub. 60557), score-only list prices on Build.
     **{option.label: option.build_id for option in _SPENDING_OPTIONS},
 }
@@ -171,6 +171,9 @@ SCORE_ONLY_ALIAS_ID_BY_LABEL: dict[str, str] = {
     # Tax Foundation's -$367.9B (target_revisions.eliminate_mortgage.v2), and
     # the label followed the figure. The slug does not change.
     "📋 Eliminate Mortgage Deduction (-$300B)": "mortgage-deduction-eliminate",
+    # 2026-12-23, lane REVIEW-todays-law: the list price moved from CBO's figure
+    # on the law before P.L. 119-21 to Tax Foundation's on today's law.
+    "📋 Eliminate SALT Deduction (-$1.62T)": "salt-deduction-eliminate",
 }
 
 #: Labels a preset used to carry, mapped to the label it carries now.
@@ -238,6 +241,14 @@ LEGACY_LABEL_ALIASES: dict[str, str] = {
     # 2026-12-23, lane REVIEW-TCJA-scope: the $4.6 trillion counted interest and
     # business provisions that the calculator leaves out.
     "🏛️ TCJA Full Extension (CBO: $4.6T)": "🏛️ TCJA Full Extension (CBO: $3.42T)",
+    # 2026-12-23, lane REVIEW-todays-law: three proposals that are still open
+    # moved onto today's law, and the names say what each one does. The $3.5M
+    # exemption was never a Biden proposal.
+    "👶 Biden CTC Expansion (JCT: $1.6T)": "👶 Restore the 2021 Child Tax Credit ($553B)",
+    "🏠 Biden Estate Reform (-$450B)": (
+        "🏠 Lower the Estate Exemption to $3.5M (-$430B)"
+    ),
+    "⚖️ Repeal Individual AMT ($450B)": "⚖️ Repeal Individual AMT ($271B)",
 }
 
 #: Scorable presets first, then the Build-local score-only ids.

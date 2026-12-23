@@ -124,7 +124,7 @@ def test_every_badge_names_its_tier():
 
 
 def test_the_tier_composition_is_what_the_lane_registered():
-    """13 fitted / 34 unfitted reconstructions / 1 out-of-sample. If this moves,
+    """10 fitted / 37 unfitted reconstructions / 1 out-of-sample. If this moves,
     a benchmark changed tier and the docs quoting it are stale.
 
     H6 registered 20 / 21 / 3; H9's provenance pass then moved five fitted
@@ -158,12 +158,16 @@ def test_the_tier_composition_is_what_the_lane_registered():
     Lane REVIEW-TCJA-scope put the amounts CBO and JCT published into the 2017
     law's extension, so ``tcja-rates-only`` repeats its target and came back to
     fitted: 12 / 35 became 13 / 34.
+
+    Lane REVIEW-todays-law scored the 2021 child credit, the $3.5M estate
+    exemption and the AMT repeal with no fitted constant, against figures none of
+    them was tuned to: 13 / 34 became 10 / 37.
     """
     counts: dict[str, int] = {}
     for preset_id in PRESET_ID_TO_SCORECARD_ID:
         tier = get_validation_badge(preset_id)["tier"]
         counts[tier] = counts.get(tier, 0) + 1
-    assert counts == {"fitted": 13, "reconstruction": 34, "out_of_sample": 1}
+    assert counts == {"fitted": 10, "reconstruction": 37, "out_of_sample": 1}
 
 
 def test_the_three_tiers_are_never_collapsed_into_one_claim():
@@ -237,7 +241,7 @@ def test_the_score_figure_pattern_reads_a_score_and_not_a_parameter():
     assert _SCORE_FIGURE_RE.search("🌱 Carbon Tax \\$25/ton") is None
     assert _SCORE_FIGURE_RE.search("Top Rate to 45%") is None
     assert _SCORE_FIGURE_RE.search("🏛️ TCJA Full Extension (CBO: $4.6T)")
-    assert _SCORE_FIGURE_RE.search("🏠 Biden Estate Reform (-$450B)")
+    assert _SCORE_FIGURE_RE.search("🏠 Lower the Estate Exemption to $3.5M (-$430B)")
     assert _SCORE_FIGURE_RE.search("🌱 Extend IRA Credits Beyond 2032 ($400B)")
 
 

@@ -22,13 +22,13 @@ _OUT_OF_SAMPLE_SAMPLE_ROWS: tuple[tuple[str, str, str], ...] = (
 _CALIBRATED_SAMPLE_ROWS: tuple[tuple[str, str, str], ...] = (
     ("tcja_full_extension", "TCJA Full Extension", "CBO"),
     ("biden_corporate_28", "Biden Corporate 28%", "Treasury"),
-    ("biden_ctc_2021", "Biden CTC 2021", "JCT"),
-    ("biden_estate_reform", "Estate: Biden Reform", "Treasury"),
+    ("biden_ctc_2021", "Biden CTC 2021", "CBO (pub. 57673)"),
     ("repeal_corporate_amt", "Repeal Corporate AMT", "JCT (JCX-18-22)"),
     ("cap_employer_health", "Cap Employer Health", "JCT"),
 )
 _RECONSTRUCTION_SAMPLE_ROWS: tuple[tuple[str, str, str], ...] = (
     ("ss_donut_250k", "SS Donut Hole \\$250K", "CBO (Option 62 alt 2)"),
+    ("biden_estate_reform", "For the 99.5 Percent Act (2021 estate bill)", "JCT"),
 )
 
 
@@ -720,10 +720,11 @@ listed below as a reconstruction.
 """)
 
     st_module.markdown(
-        "**2b. One row that left the table above.** A calibrated reference "
-        "stops being one the moment its target moves and its constant does "
-        "not follow — which is the *correct* outcome, because retuning the "
-        "constant would convert a finding back into bookkeeping."
+        "**2b. Two rows that left the table above.** A calibrated reference "
+        "stops being one when its target moves and its constant does not "
+        "follow. The Social Security row moved that way. The estate row now "
+        "prices the 2021 bill that JCT scored, on that bill's own years, with "
+        "no constant fitted to JCT's figure."
     )
     st_module.markdown(
         _evidence_table(

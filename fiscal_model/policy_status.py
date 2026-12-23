@@ -44,6 +44,10 @@ What the tariff notes say was read on 23 December 2026 in:
 - Wiley's tariff tracker (25 November 2026) and Holland & Knight on the 8 June
   2026 metals schedule: dates and rates of the Section 232 and Section 301
   tariffs in force.
+
+The child credit, estate tax and AMT entries were checked the same day against the
+text of the bills they name: H.R. 2763 (9 April 2025), H.R. 1301 (13 February
+2025) and S. 4196 (March 2026).
 """
 
 from __future__ import annotations
@@ -54,6 +58,9 @@ STATUS_AS_OF = "2026-11-17"
 
 #: When the tariff entries were last checked against the sources above.
 TARIFF_STATUS_AS_OF = "2026-12-23"
+
+#: When the child credit, estate tax and AMT entries were last checked.
+TODAYS_LAW_STATUS_AS_OF = "2026-12-23"
 
 #: What the five tariff scores are changes from, as a phrase that completes
 #: "measured against ...".
@@ -154,17 +161,44 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
     ),
     # ── Biden-administration FY2025 Green Book proposals ─────────────────
     "🏢 Biden Corporate 28% (Treasury: -$1.35T)": PolicyStatus("proposed", _GREEN_BOOK_NOTE),
-    "👶 Biden CTC Expansion (JCT: $1.6T)": PolicyStatus(
+    "👶 Restore the 2021 Child Tax Credit ($553B)": PolicyStatus(
         "proposed",
-        "Proposal to make the temporary 2021 ARP expansion permanent; "
-        "not enacted.",
+        "Not enacted. The July 2025 law (P.L. 119-21) raised today's credit to "
+        "\\$2,200 a child, made it permanent and indexed it to prices, and the score "
+        "is measured against that. The closest bill, the American Family Act (H.R. "
+        "2763, April 2025), would pay more: \\$4,320 for a child under 6 and \\$3,600 "
+        "for an older one, rising with prices.",
+        as_of=TODAYS_LAW_STATUS_AS_OF,
     ),
     "💼 EITC Childless Expansion (Treasury: $163B)": PolicyStatus(
         "proposed",
         "Proposal to make the temporary 2021 ARP expansion permanent; "
         "not enacted.",
     ),
-    "🏠 Biden Estate Reform (-$450B)": PolicyStatus("proposed", _GREEN_BOOK_NOTE),
+    "🏠 Lower the Estate Exemption to $3.5M (-$430B)": PolicyStatus(
+        "proposed",
+        "Not enacted. The July 2025 law (P.L. 119-21) went the other way: the exemption "
+        "is \\$15M a person in 2026 and rises with prices, and the score is measured "
+        "against that. The closest bill, S. 4196 (March 2026), has the same exemption and "
+        "rate, a \\$1M gift-tax exemption, and would start with deaths and gifts after "
+        "2026.",
+        as_of=TODAYS_LAW_STATUS_AS_OF,
+    ),
+    "🏠 Eliminate Estate Tax ($407B)": PolicyStatus(
+        "proposed",
+        "Not enacted. The July 2025 law (P.L. 119-21) kept the estate tax and raised its "
+        "exemption to \\$15M a person from 2026, and the score is measured against that. "
+        "The closest bill, the Death Tax Repeal Act (H.R. 1301, February 2025), would end "
+        "the estate tax but keep a gift tax with a top rate of 35%.",
+        as_of=TODAYS_LAW_STATUS_AS_OF,
+    ),
+    "⚖️ Repeal Individual AMT ($271B)": PolicyStatus(
+        "proposed",
+        "Not enacted. The July 2025 law (P.L. 119-21) kept this tax and made its higher "
+        "exemptions permanent, so few people pay it. The score is measured against that "
+        "law.",
+        as_of=TODAYS_LAW_STATUS_AS_OF,
+    ),
     "📋 Eliminate Step-Up Basis (-$500B)": PolicyStatus("proposed", _GREEN_BOOK_NOTE),
     "💰 Expand NIIT (JCT: -$250B)": PolicyStatus("proposed", _GREEN_BOOK_NOTE),
     "🌍 Biden GILTI Reform (-$374B)": PolicyStatus("proposed", _GREEN_BOOK_NOTE),
@@ -301,6 +335,7 @@ __all__ = [
     "STATUS_AS_OF",
     "TARIFF_LEVEL_SCORED_AGAINST",
     "TARIFF_STATUS_AS_OF",
+    "TODAYS_LAW_STATUS_AS_OF",
     "PolicyStatus",
     "get_policy_status",
 ]

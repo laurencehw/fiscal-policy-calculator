@@ -49,6 +49,7 @@ def validate_credit_policy(
             ),
             "max_credit_per_unit": getattr(policy, "max_credit_per_unit", 0),
             "units_affected_millions": getattr(policy, "units_affected_millions", 0),
+            "calibrated_to_target": bool(scenario.get("calibrated_to_target", True)),
         },
         notes=scenario.get("notes", ""),
         direction_match=True,
@@ -112,13 +113,12 @@ def validate_all_credits(verbose: bool = True) -> list[ValidationResult]:
         print("Tax credits are scored as COSTS (increase deficit).")
         print("Refundable credits are paid out even with no tax liability.")
         print("")
-        print("Baseline costs (annual):")
-        print("  - CTC total: ~$120B")
-        print("  - EITC total: ~$70B")
+        print("Baseline costs in 2026 (CBO, February 2026):")
+        print("  - Child credit, with the $500 credit for other dependents: ~$126B")
+        print("  - EITC: ~$72B")
         print("")
-        print("Major expansion proposals:")
-        print("  - Biden CTC (ARP-style, permanent): ~$160B/year")
-        print("  - Biden EITC childless: ~$18B/year")
+        print("Restoring the 2021 child credit costs less now than it did in 2021,")
+        print("because the credit it replaces is $2,200 and rises with prices.")
 
     return results
 
@@ -135,12 +135,18 @@ def validate_estate_policy(
         scenario_id: Key in ``ESTATE_TAX_VALIDATION_SCENARIOS``.
         verbose: Print the year-by-year breakdown.
         mode: ``fiscal_model.estate``'s ``ESTATE_MODE_REPORTED`` (the fitted
-            annual) or ``ESTATE_MODE_DERIVED`` (the SOI-fitted size
-            distribution, year-indexed). ``None`` uses
-            :data:`~fiscal_model.estate.ESTATE_SCORECARD_MODE`, which is what
-            the by-construction scorecard scores; ``run_estate_loo`` passes
-            :data:`~fiscal_model.estate.ESTATE_HELD_OUT_MODE` instead, so the
-            leave-one-out number is the derived one.
+            annual), ``ESTATE_MODE_DERIVED`` (the SOI-fitted size distribution,
+            year-indexed) or ``ESTATE_MODE_RECEIPTS`` (CBO's receipts plus the
+            Tax Policy Center's counts of taxable estates). ``None`` uses the
+            scenario's own ``"mode"``, or
+            :data:`~fiscal_model.estate.ESTATE_SCORECARD_MODE` where it names
+            none; ``run_estate_loo`` passes
+            :data:`~fiscal_model.estate.ESTATE_HELD_OUT_MODE` for the one row
+            with a fitted annual, so its leave-one-out number is the derived
+            one.
+
+    A scenario may also name a ``"window_start"``, for a published figure whose
+    ten years do not begin with the policy.
     """
     if scenario_id not in ESTATE_TAX_VALIDATION_SCENARIOS:
         raise ValueError(
@@ -148,17 +154,19 @@ def validate_estate_policy(
             f"Available: {list(ESTATE_TAX_VALIDATION_SCENARIOS.keys())}"
         )
 
-    resolved_mode = mode or ESTATE_SCORECARD_MODE
+    scenario = ESTATE_TAX_VALIDATION_SCENARIOS[scenario_id]
+    resolved_mode = mode or scenario.get("mode") or ESTATE_SCORECARD_MODE
     if resolved_mode not in ESTATE_MODES:
         raise ValueError(f"mode must be one of {ESTATE_MODES}, got {resolved_mode!r}")
 
-    scenario = ESTATE_TAX_VALIDATION_SCENARIOS[scenario_id]
     policy = scenario["policy_factory"]()
     if hasattr(policy, "mode"):
         policy.mode = resolved_mode
     expected_10yr = scenario["expected_10yr"]
     official_source = scenario.get("source", "CBO")
-    result = FiscalPolicyScorer(start_year=policy.start_year, use_real_data=False).score_policy(
+    result = FiscalPolicyScorer(
+        start_year=scenario.get("window_start", policy.start_year), use_real_data=False
+    ).score_policy(
         policy,
         dynamic=False,
     )
@@ -170,10 +178,12 @@ def validate_estate_policy(
         model_10yr=result.total_10_year_cost,
         model_first_year=result.final_deficit_effect[0],
         model_parameters={
+            "mode": resolved_mode,
             "exemption_change": getattr(policy, "exemption_change", 0),
             "new_exemption": getattr(policy, "new_exemption", None),
             "extend_tcja": getattr(policy, "extend_tcja_exemption", False),
             "rate_change": getattr(policy, "rate_change", 0),
+            "calibrated_to_target": bool(scenario.get("calibrated_to_target", True)),
         },
         notes=scenario.get("notes", ""),
         benchmark_date=scenario.get("benchmark_date"),
@@ -233,16 +243,14 @@ def validate_all_estate(verbose: bool = True) -> list[ValidationResult]:
         print("-" * 70)
         print("Estate tax applies to wealth transfers at death above exemption.")
         print("")
-        print("Current law (TCJA through 2025):")
-        print("  - Exemption: ~$14M per person")
+        print("Current law (P.L. 119-21):")
+        print("  - Exemption: $15M per person in 2026, rising with prices")
         print("  - Rate: 40%")
-        print("  - Taxable estates: ~7,000/year")
-        print("  - Revenue: ~$32B/year")
+        print("  - Taxable estates: ~3,900 for deaths in 2026 (Tax Policy Center)")
+        print("  - Estate and gift receipts: ~$35B in FY2027 (CBO, February 2026)")
         print("")
-        print("After TCJA sunset (2026+):")
-        print("  - Exemption drops to ~$6.4M")
-        print("  - Taxable estates: ~19,000/year")
-        print("  - Revenue projected: ~$50B/year")
+        print("Two rows start from the law before July 2025, under which the")
+        print("exemption was due to halve in 2026.")
 
     return results
 

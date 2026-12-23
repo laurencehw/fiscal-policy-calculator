@@ -8,6 +8,7 @@ from fiscal_model.policy_status import (
     STATUS_AS_OF,
     TARIFF_LEVEL_SCORED_AGAINST,
     TARIFF_STATUS_AS_OF,
+    TODAYS_LAW_STATUS_AS_OF,
     PolicyStatus,
     get_policy_status,
 )
@@ -39,11 +40,27 @@ def test_tcja_extension_is_superseded():
 def test_green_book_proposals_marked_proposed():
     for name in (
         "🏢 Biden Corporate 28% (Treasury: -$1.35T)",
-        "🏠 Biden Estate Reform (-$450B)",
         "🌍 Biden International Package (-$632B)",
     ):
         status = get_policy_status(name)
         assert status is not None and status.status == "proposed", name
+
+
+def test_the_open_household_proposals_say_which_law_they_are_scored_on():
+    """Each was scored on the law before July 2025 until lane REVIEW-todays-law."""
+    for name in (
+        "👶 Restore the 2021 Child Tax Credit ($553B)",
+        "🏠 Lower the Estate Exemption to $3.5M (-$430B)",
+        "🏠 Eliminate Estate Tax ($407B)",
+        "⚖️ Repeal Individual AMT ($271B)",
+    ):
+        status = get_policy_status(name)
+        assert status is not None and status.status == "proposed", name
+        assert not status.pre_2025_law and not status.scored_against, name
+        assert "P.L. 119-21" in status.note and "measured against that" in status.note, name
+        # The $3.5M exemption is in no Treasury budget, although its note said so.
+        assert "Green Book" not in status.note, name
+        assert status.as_of == TODAYS_LAW_STATUS_AS_OF > STATUS_AS_OF, name
 
 
 def test_unknown_preset_returns_none():

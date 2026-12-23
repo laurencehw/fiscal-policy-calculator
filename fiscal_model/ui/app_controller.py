@@ -558,13 +558,13 @@ _QUICK_START_CARDS: tuple[dict[str, Any], ...] = (
         "key": "ctc",
         "question": "How expensive is a permanent expanded CTC?",
         "context": "Make the 2021 ARP-style \\$3,600/\\$3,000 child tax credit permanent",
-        "headline": "▲ +$1.6T to deficit",
+        "headline": "▲ +$553B to deficit",
         "headline_color": "#d9534f",
-        "source": "10-yr, CBO",
+        "source": "10-yr, Tax Foundation",
         "preset": {
             "sidebar_analysis_mode": "📋 Tax proposal (preset)",
             "sidebar_policy_area": "Tax Credits",
-            "sidebar_preset_choice": "Biden CTC Expansion",
+            "sidebar_preset_choice": "Restore the 2021 Child Tax Credit ($553B)",
         },
     },
 )

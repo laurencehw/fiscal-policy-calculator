@@ -22,12 +22,14 @@ def validate_amt_policy(
     Args:
         scenario_id: Key in ``AMT_VALIDATION_SCENARIOS_COMPARE``.
         verbose: Print the year-by-year breakdown.
-        mode: ``fiscal_model.amt``'s ``AMT_MODE_REPORTED`` (the fitted annual)
-            or ``AMT_MODE_DERIVED`` (the published year-indexed path).
-            ``None`` uses :data:`~fiscal_model.amt.AMT_SCORECARD_MODE`, which
-            is what the by-construction scorecard scores; ``run_amt_loo``
-            passes :data:`~fiscal_model.amt.AMT_HELD_OUT_MODE` instead, so the
-            leave-one-out number is the derived one.
+        mode: ``fiscal_model.amt``'s ``AMT_MODE_REPORTED`` (the fitted annual),
+            ``AMT_MODE_DERIVED`` (the published year-indexed path on the law
+            before July 2025) or ``AMT_MODE_CURRENT_LAW`` (CBO's projection of
+            the tax on today's law). ``None`` uses the scenario's own
+            ``"mode"``, or :data:`~fiscal_model.amt.AMT_SCORECARD_MODE` where
+            it names none; ``run_amt_loo`` passes
+            :data:`~fiscal_model.amt.AMT_HELD_OUT_MODE` for the rows with a
+            fitted annual, so their leave-one-out number is the derived one.
     """
     if scenario_id not in AMT_VALIDATION_SCENARIOS_COMPARE:
         raise ValueError(
@@ -35,11 +37,11 @@ def validate_amt_policy(
             f"Available: {list(AMT_VALIDATION_SCENARIOS_COMPARE.keys())}"
         )
 
-    resolved_mode = mode or AMT_SCORECARD_MODE
+    scenario = AMT_VALIDATION_SCENARIOS_COMPARE[scenario_id]
+    resolved_mode = mode or scenario.get("mode") or AMT_SCORECARD_MODE
     if resolved_mode not in AMT_MODES:
         raise ValueError(f"mode must be one of {AMT_MODES}, got {resolved_mode!r}")
 
-    scenario = AMT_VALIDATION_SCENARIOS_COMPARE[scenario_id]
     policy = scenario["policy_factory"](**scenario.get("kwargs", {}))
     if hasattr(policy, "mode"):
         policy.mode = resolved_mode
@@ -62,6 +64,7 @@ def validate_amt_policy(
             "extend_tcja_relief": getattr(policy, "extend_tcja_relief", False),
             "repeal_individual_amt": getattr(policy, "repeal_individual_amt", False),
             "repeal_corporate_amt": getattr(policy, "repeal_corporate_amt", False),
+            "calibrated_to_target": bool(scenario.get("calibrated_to_target", True)),
         },
         notes=scenario.get("notes", ""),
         benchmark_date=scenario.get("benchmark_date"),
@@ -119,14 +122,11 @@ def validate_all_amt(verbose: bool = True) -> list[ValidationResult]:
         print("\n" + "-" * 70)
         print("KEY CONTEXT: AMT Scoring")
         print("-" * 70)
-        print("Individual AMT exemptions (under TCJA, through 2025):")
-        print("  - Single: $88,100 | MFJ: $137,000")
-        print("  - ~200,000 taxpayers affected, ~$5B/year revenue")
+        print("Today's law (P.L. 119-21 kept the higher exemptions):")
+        print("  - ~0.6M returns pay it, ~$7B/year (CBO, February 2026)")
         print("")
-        print("After TCJA sunset (2026+):")
-        print("  - Single: ~$60,000 | MFJ: ~$93,000")
-        print("  - ~7.3M taxpayers affected")
-        print("  - Revenue: ~$60-75B/year by 2030")
+        print("The law before July 2025, which two of the rows start from:")
+        print("  - $76B in 2026, rising to $108B in 2035 (CBO, January 2025)")
         print("")
         print("Corporate AMT (CAMT from IRA 2022):")
         print("  - 15% book minimum tax on $1B+ corporations")

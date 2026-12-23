@@ -198,7 +198,7 @@ TCJA_SCOPE_FIRST_SCORED_COMMIT = "15a78df8769062b33e2658b2ba0b80a41562991c"
 #: runner reads, so the two-commit split applies: the ledger row lands here and
 #: the commit that follows writes the figure into ``scenarios.py`` and
 #: ``CBO_SCORE_MAP``.
-TODAYS_LAW_ENTERED_COMMIT = "pending (stamped in the following commit)"
+TODAYS_LAW_ENTERED_COMMIT = "c2cf74836bb4bfb19e56ff51b081e7cc3c7e2531"
 TODAYS_LAW_ENTERED_DATE = "2026-12-23"
 
 #: Commit in which the estate bill's row was first actually scored.
@@ -2108,20 +2108,16 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
             "standalone option with its own printed table."
         ),
         note=(
-            "SCOPE: the option repeals the estate tax AND the gift tax, where "
-            "`create_eliminate_estate_tax` constructs estate repeal; CRS "
-            "R48183 (p. 16) puts the estate share at about 90% of estate and "
-            "gift receipts, so the published figure is the broader of the "
-            "two and this row's error is a slight over-statement. WINDOW is "
-            "stated rather than adjusted, on `biden_corporate_28_fy2022`'s "
-            "precedent: CY2027-2036 against the runner's FY2025-2034. NOT a "
-            "target, and refused for the same reason `repeal_ptc` refuses "
-            "publication 51298: CBO's February 2026 baseline (pub. 61882) "
-            "Table 4-1 projects estate and gift receipts of $403B over "
-            "FY2027-2036, which is a projection of what the tax raises, not "
-            "a score of repealing it -- its closeness to $407.2B is not "
-            "corroboration, it is what a repeal score of a small tax with "
-            "little behavior looks like."
+            "SCOPE: the option and the calculator both end the estate and gift "
+            "taxes, since 2026-12-23, when the calculator began to read CBO's "
+            "receipts, which cover the two together. WINDOW: 2027-2036 against "
+            "the row's FY2027-2036. NOT a target, and refused for the same "
+            "reason `repeal_ptc` refuses publication 51298: CBO's February 2026 "
+            "baseline (pub. 61882) Table 4-1 projects estate and gift receipts "
+            "of $403B over FY2027-2036, which is a projection of what the taxes "
+            "raise and not a score of repealing them. That projection is now "
+            "the calculator's input, so the row mostly compares CBO's "
+            "projection with Tax Foundation's estimate."
         ),
     ),
     # ------------------------------------------------------------------

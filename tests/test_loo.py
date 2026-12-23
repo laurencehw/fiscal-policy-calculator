@@ -51,6 +51,7 @@ from fiscal_model.validation.scenarios import (
 )
 from fiscal_model.validation.specialized_household import (
     validate_credit_policy,
+    validate_estate_policy,
     validate_payroll_policy,
 )
 from fiscal_model.validation.target_revisions import target_was_revised
@@ -142,8 +143,9 @@ def test_derivations_never_read_the_held_out_target(monkeypatch):
         derived.append(derive_expenditure_annual(case_id))
 
     # At least one real derivation came out of each module, so the test is
-    # not vacuously passing on a wall of Nones.
-    assert sum(1 for d in derived if d is not None) >= 13
+    # not vacuously passing on a wall of Nones. It was 13 until lane
+    # REVIEW-todays-law took the constant off two estate rows.
+    assert sum(1 for d in derived if d is not None) >= 11
 
 
 def test_derived_annuals_are_independent_of_the_target(monkeypatch):
@@ -223,6 +225,36 @@ def test_the_social_security_cap_rows_have_nothing_to_hold_out(suite):
         assert case.loo_10yr == pytest.approx(
             validate_payroll_policy(case_id, verbose=False).model_10yr
         ), case_id
+
+
+def test_the_receipts_estate_rows_have_nothing_to_hold_out(suite):
+    """The 2021 bill and the repeal are scored from receipts and published counts.
+
+    Both had an annual amount fitted to their target until lane
+    REVIEW-todays-law. The held-out score is now the scored one.
+    """
+    report = next(r for r in suite.reports if r.module == "Estate")
+    cases = {c.case_id: c for c in report.included_cases}
+    for case_id in ("biden_estate_reform", "eliminate_estate_tax"):
+        case = cases[case_id]
+        assert case.derivation == DERIVATION_STRUCTURAL, case_id
+        assert case.calibration_set == (), case_id
+        assert case.derived_annual is None, case_id
+        assert case.loo_10yr == case.calibrated_10yr, case_id
+        assert case.loo_10yr == pytest.approx(
+            validate_estate_policy(case_id, verbose=False).model_10yr
+        ), case_id
+
+
+def test_rows_that_never_had_a_constant_stay_out_of_the_held_out_mean(suite):
+    """A row with no constant to leave out would lower the mean and test nothing."""
+    cases = {c.case_id: c for c in suite.cases}
+    included = {c.case_id for c in suite.included_cases}
+    assert loo.NEVER_FITTED_CASES == {"amt_repeal_current_law", "ctc_2021_current_law"}
+    for case_id in loo.NEVER_FITTED_CASES:
+        assert case_id not in included, case_id
+        assert cases[case_id].derivation == DERIVATION_NONE, case_id
+        assert "nothing to hold out" in cases[case_id].exclusion_reason, case_id
 
 
 def test_calibration_set_excludes_the_held_out_case(suite):
@@ -376,9 +408,10 @@ def test_loo_is_materially_worse_than_by_construction(suite):
         and not target_was_revised(c.case_id)
         and c.case_id not in unfitted
     ]
-    # Six since lane REVIEW-SS-cap took the constants off the two Social
-    # Security cap rows that were still fitted; it was eight before.
-    assert len(fitted) >= 6, [c.case_id for c in included]
+    # Eight until lane REVIEW-SS-cap took the constants off two Social
+    # Security cap rows, and six until lane REVIEW-todays-law took the one
+    # off the $3.5M estate exemption.
+    assert len(fitted) >= 5, [c.case_id for c in included]
     assert sum(fitted) / len(fitted) < 1.0
 
     # And the leakage guard the reclassification is worth nothing without: undo

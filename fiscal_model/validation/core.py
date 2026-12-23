@@ -465,13 +465,6 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "top-four row: CBO's 2020 edition sits on a pandemic-depressed "
         "baseline the model's base cannot reproduce.",
     ],
-    "biden_ctc_2021": [
-        "Credit eligibility and refundability are modeled with synthetic tax units rather than CPS ASEC microdata.",
-        "Interactions with SALT, AMT, and filing-status heterogeneity remain approximated in the current household tax module.",
-    ],
-    "ctc_extension": [
-        "The current credit module extrapolates from bracket-level aggregates rather than return-level household data.",
-    ],
     "ss_cap_90_pct": [
         "Wages come from SSA's published distribution by earnings band, not from "
         "worker-level earnings records.",

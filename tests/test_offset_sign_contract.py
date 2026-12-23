@@ -394,6 +394,10 @@ def test_no_other_row_left_the_fitted_tier():
     repeats the amounts CBO and JCT published, so `tcja_rates_only` and six of
     the eight July 2025 rows stopped being tests and report with the fitted
     ones. Counts 19/42.
+
+    Lane REVIEW-todays-law took the constant off `biden_estate_reform`, which now
+    prices the 2021 bill JCT scored, and registered two rows that never had one,
+    `ctc_2021_current_law` and `amt_repeal_current_law`. Counts 18/45.
     """
     from fiscal_model.validation import GENERIC_CATEGORY, compute_scorecard
 
@@ -403,7 +407,7 @@ def test_no_other_row_left_the_fitted_tier():
     specialized = [e for e in summary.entries if e.category != GENERIC_CATEGORY]
     fitted = [e for e in specialized if e.calibrated_to_target]
     reconstructions = [e for e in specialized if not e.calibrated_to_target]
-    assert len(fitted) == 19, [e.policy_id for e in fitted]
+    assert len(fitted) == 18, [e.policy_id for e in fitted]
     # 41 since the credit-factor lane. It was 40 from 2026-09-11 (H7
     # ``cap_charitable``), 34 from 2026-09-05 when the corporate/PTC
     # provenance lane registered the FY2022 Green Book's rate-only row as a
@@ -412,8 +416,8 @@ def test_no_other_row_left_the_fitted_tier():
     # Lane BL1's four temporary deductions and lane BL2's two Social Security
     # options arrived after that count was 41, and lane REVIEW-SS-cap's two
     # Social Security cap rows after it was 47. Lane REVIEW-TCJA-scope took
-    # seven back out of the 49.
-    assert len(reconstructions) == 42, len(reconstructions)
+    # seven back out of the 49, and lane REVIEW-todays-law added three.
+    assert len(reconstructions) == 45, len(reconstructions)
     # And every row that left is named, so "the tier shrank" can never be a diff
     # nobody had to explain. H9 moved a fifth, ``tcja_rates_only``, which is
     # back among the fitted rows because it repeats its published figure.
@@ -428,6 +432,11 @@ def test_no_other_row_left_the_fitted_tier():
     assert "cap_charitable" in reconstruction_ids
     assert "biden_corporate_28" in reconstruction_ids
     assert {"ss_cap_90_pct", "ss_eliminate_cap"} <= reconstruction_ids
+    assert {
+        "amt_repeal_current_law",
+        "biden_estate_reform",
+        "ctc_2021_current_law",
+    } <= reconstruction_ids
     assert not (moved_by_h9 & {e.policy_id for e in fitted})
     assert {e.policy_id for e in fitted if e.carried_from_published} == {
         "tcja_full_extension",
