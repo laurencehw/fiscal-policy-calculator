@@ -26,23 +26,23 @@
       "tcja_rates_only"
     ],
     "reconstruction": {
-      "mean_abs_error": 35.3,
-      "median_abs_error": 28.4,
-      "n": 43,
+      "mean_abs_error": 35.2,
+      "median_abs_error": 29.1,
+      "n": 45,
       "within_15pct": 13,
       "within_25pct": 20
     },
     "reconstruction_carried_put_back": {
-      "mean_abs_error": 34.4,
-      "median_abs_error": 27.0,
-      "n": 50,
+      "mean_abs_error": 34.5,
+      "median_abs_error": 28.7,
+      "n": 52,
       "within_15pct": 15,
       "within_25pct": 23
     },
     "reconstruction_retired_held_in_place": {
-      "mean_abs_error": 51.3,
-      "median_abs_error": 29.1,
-      "n": 45,
+      "mean_abs_error": 50.6,
+      "median_abs_error": 29.9,
+      "n": 47,
       "within_15pct": 13,
       "within_25pct": 20
     },
@@ -943,13 +943,13 @@
       "reconstruction": {
         "by_direction": [
           {
-            "design_weighted_mean_abs_error": 36.0,
-            "designs": 28,
+            "design_weighted_mean_abs_error": 35.9,
+            "designs": 30,
             "key": "reduces_deficit",
             "label": "Reduces the deficit",
-            "mean_abs_error": 36.0,
-            "median_abs_error": 23.6,
-            "n": 28,
+            "mean_abs_error": 35.9,
+            "median_abs_error": 24.5,
+            "n": 30,
             "within_15pct": 8,
             "worst_abs_error": 258.1,
             "worst_policy_id": "steel_tariff_25"
@@ -969,25 +969,25 @@
         ],
         "by_size": [
           {
-            "design_weighted_mean_abs_error": 47.9,
-            "designs": 15,
+            "design_weighted_mean_abs_error": 47.0,
+            "designs": 16,
             "key": "under_200",
             "label": "Under $200B",
-            "mean_abs_error": 47.9,
-            "median_abs_error": 29.9,
-            "n": 15,
+            "mean_abs_error": 47.0,
+            "median_abs_error": 30.0,
+            "n": 16,
             "within_15pct": 3,
             "worst_abs_error": 258.1,
             "worst_policy_id": "steel_tariff_25"
           },
           {
-            "design_weighted_mean_abs_error": 29.5,
-            "designs": 18,
+            "design_weighted_mean_abs_error": 29.9,
+            "designs": 19,
             "key": "200_to_1000",
             "label": "$200B to $1,000B",
-            "mean_abs_error": 29.5,
-            "median_abs_error": 26.5,
-            "n": 18,
+            "mean_abs_error": 29.9,
+            "median_abs_error": 30.2,
+            "n": 19,
             "within_15pct": 7,
             "worst_abs_error": 82.3,
             "worst_policy_id": "double_enforcement"
@@ -1007,13 +1007,13 @@
         ],
         "by_source": [
           {
-            "design_weighted_mean_abs_error": 27.3,
-            "designs": 16,
+            "design_weighted_mean_abs_error": 27.9,
+            "designs": 17,
             "key": "cbo",
             "label": "CBO",
-            "mean_abs_error": 27.3,
-            "median_abs_error": 21.2,
-            "n": 16,
+            "mean_abs_error": 27.9,
+            "median_abs_error": 22.3,
+            "n": 17,
             "within_15pct": 5,
             "worst_abs_error": 80.8,
             "worst_policy_id": "keep_car_loan_deduction"
@@ -1043,19 +1043,19 @@
             "worst_policy_id": "double_enforcement"
           },
           {
-            "design_weighted_mean_abs_error": 47.7,
-            "designs": 14,
+            "design_weighted_mean_abs_error": 46.8,
+            "designs": 15,
             "key": "other",
             "label": "Other publishers",
-            "mean_abs_error": 47.7,
-            "median_abs_error": 33.3,
-            "n": 14,
+            "mean_abs_error": 46.8,
+            "median_abs_error": 33.6,
+            "n": 15,
             "within_15pct": 5,
             "worst_abs_error": 258.1,
             "worst_policy_id": "steel_tariff_25"
           }
         ],
-        "n": 43,
+        "n": 45,
         "n_unsigned": 0
       }
     }

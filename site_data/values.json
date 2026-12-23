@@ -14,9 +14,9 @@
         "Middle-class rates",
         "Safety-net transfers"
       ],
-      "summary": "12 policies, 64% of target",
+      "summary": "12 policies, 63% of target",
       "gap_billions": 11666.692000000001,
-      "total_billions": -7409.999999999999,
+      "total_billions": -7332.0,
       "picks": [
         {
           "policy_id": "ss-cap-eliminate",
@@ -123,19 +123,6 @@
           }
         },
         {
-          "policy_id": "international-package",
-          "label": "Biden International Package",
-          "score": -632.2,
-          "why": "Biden International Package closes 5% of the gap on its own — its burden lands where you weighted it.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "progressive",
-            "govt_size": "grow",
-            "base": "corporate",
-            "generational": "mixed"
-          }
-        },
-        {
           "policy_id": "defense-budget-cut",
           "label": "Reduce the Defense Department's Annual Budget",
           "score": -959.0,
@@ -149,6 +136,32 @@
           }
         },
         {
+          "policy_id": "gilti-reform",
+          "label": "Tax Foreign Profits at the Full Rate",
+          "score": -467.6,
+          "why": "Tax Foreign Profits at the Full Rate closes 4% of the gap on its own — its burden lands where you weighted it.",
+          "tags": {
+            "direction": "raise_revenue",
+            "progressivity": "progressive",
+            "govt_size": "grow",
+            "base": "corporate",
+            "generational": "mixed"
+          }
+        },
+        {
+          "policy_id": "fdii-repeal",
+          "label": "End the FDII Export Deduction",
+          "score": -166.6,
+          "why": "End the FDII Export Deduction closes 1% of the gap on its own — its burden lands where you weighted it.",
+          "tags": {
+            "direction": "raise_revenue",
+            "progressivity": "progressive",
+            "govt_size": "grow",
+            "base": "corporate",
+            "generational": "mixed"
+          }
+        },
+        {
           "policy_id": "medicare-advantage-benchmarks",
           "label": "Reduce Medicare Advantage Benchmarks",
           "score": -489.0,
@@ -159,19 +172,6 @@
             "govt_size": "shrink",
             "base": "transfer",
             "generational": "current"
-          }
-        },
-        {
-          "policy_id": "pillar-two-adoption",
-          "label": "Pillar Two Adoption",
-          "score": -80.0,
-          "why": "Pillar Two Adoption closes <1% of the gap on its own — its burden lands where you weighted it.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "progressive",
-            "govt_size": "grow",
-            "base": "corporate",
-            "generational": "mixed"
           }
         }
       ]
@@ -541,9 +541,9 @@
         "Medicare and health coverage",
         "Safety-net transfers"
       ],
-      "summary": "12 policies, 103% of target",
+      "summary": "12 policies, 102% of target",
       "gap_billions": 5928.386499999999,
-      "total_billions": -6132.6,
+      "total_billions": -6054.600000000001,
       "picks": [
         {
           "policy_id": "ctc-expansion-2021",
@@ -650,10 +650,10 @@
           }
         },
         {
-          "policy_id": "international-package",
-          "label": "Biden International Package",
-          "score": -632.2,
-          "why": "Biden International Package moves 11% of the gap and lands where you said it should land — it moves the size of the state in the direction you asked for.",
+          "policy_id": "gilti-reform",
+          "label": "Tax Foreign Profits at the Full Rate",
+          "score": -467.6,
+          "why": "Tax Foreign Profits at the Full Rate moves 8% of the gap and lands where you said it should land — it moves the size of the state in the direction you asked for.",
           "tags": {
             "direction": "raise_revenue",
             "progressivity": "progressive",
@@ -663,10 +663,10 @@
           }
         },
         {
-          "policy_id": "pillar-two-adoption",
-          "label": "Pillar Two Adoption",
-          "score": -80.0,
-          "why": "Pillar Two Adoption moves 1% of the gap and lands where you said it should land — it moves the size of the state in the direction you asked for.",
+          "policy_id": "fdii-repeal",
+          "label": "End the FDII Export Deduction",
+          "score": -166.6,
+          "why": "End the FDII Export Deduction moves 3% of the gap and lands where you said it should land — it moves the size of the state in the direction you asked for.",
           "tags": {
             "direction": "raise_revenue",
             "progressivity": "progressive",
@@ -716,9 +716,9 @@
       "protected": [
         "Clean-energy incentives"
       ],
-      "summary": "12 policies, 64% of target",
+      "summary": "12 policies, 62% of target",
       "gap_billions": 11666.692000000001,
-      "total_billions": -7439.799999999999,
+      "total_billions": -7275.2,
       "picks": [
         {
           "policy_id": "ss-cap-eliminate",
@@ -799,19 +799,6 @@
           }
         },
         {
-          "policy_id": "international-package",
-          "label": "Biden International Package",
-          "score": -632.2,
-          "why": "Biden International Package carries 5% of the gap over the window — it moves the number more than most of what is available.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "progressive",
-            "govt_size": "grow",
-            "base": "corporate",
-            "generational": "mixed"
-          }
-        },
-        {
           "policy_id": "defense-budget-cut",
           "label": "Reduce the Defense Department's Annual Budget",
           "score": -959.0,
@@ -822,6 +809,19 @@
             "govt_size": "shrink",
             "base": "defense",
             "generational": "current"
+          }
+        },
+        {
+          "policy_id": "gilti-reform",
+          "label": "Tax Foreign Profits at the Full Rate",
+          "score": -467.6,
+          "why": "Tax Foreign Profits at the Full Rate carries 4% of the gap over the window — it moves the number more than most of what is available.",
+          "tags": {
+            "direction": "raise_revenue",
+            "progressivity": "progressive",
+            "govt_size": "grow",
+            "base": "corporate",
+            "generational": "mixed"
           }
         },
         {
