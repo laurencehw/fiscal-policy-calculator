@@ -1,11 +1,11 @@
 {
-  "total_entries": 109,
+  "total_entries": 111,
   "within_5pct": 30,
   "within_10pct": 46,
   "within_15pct": 63,
-  "within_20pct": 68,
-  "direction_match": 109,
-  "poor": 41,
+  "within_20pct": 69,
+  "direction_match": 111,
+  "poor": 42,
   "by_tier": {
     "out_of_sample": {
       "n": 44,
@@ -20,8 +20,8 @@
       "within_15pct": 17
     },
     "reconstruction": {
-      "n": 45,
-      "mean_abs_percent_difference": 35.245634207981155,
+      "n": 47,
+      "mean_abs_percent_difference": 34.757708214477084,
       "median_abs_percent_difference": 29.08017934245497,
       "within_15pct": 13
     },
@@ -32,35 +32,35 @@
       "within_15pct": 0
     }
   },
-  "calibrated_entries": 65,
+  "calibrated_entries": 67,
   "generic_entries": 44,
   "holdout_entries": 10,
   "validation_note": "Scorecard entries are published-score benchmark comparisons. The post-lock holdout protocol revenue-scorecard-post-lock-2026-05-02 was locked on 2026-05-02; holdout labels are future regression checkpoints, not retroactive historical out-of-sample claims.",
   "ratings_breakdown": {
     "Excellent": 30,
-    "Poor": 41,
-    "Acceptable": 22,
+    "Poor": 42,
+    "Acceptable": 23,
     "Good": 16
   },
   "provenance_breakdown": {
-    "line_item": 92,
+    "line_item": 94,
     "line_item_differs": 8,
     "secondhand": 6,
     "model_estimate": 3,
     "unclassified": 0
   },
   "calibrated_provenance_breakdown": {
-    "line_item": 48,
+    "line_item": 50,
     "line_item_differs": 8,
     "secondhand": 6,
     "model_estimate": 3,
     "unclassified": 0
   },
-  "calibrated_published_entries": 62,
+  "calibrated_published_entries": 64,
   "calibrated_model_estimate_entries": 3,
-  "published_entries": 106,
+  "published_entries": 108,
   "model_estimate_entries": 3,
-  "transcribed_entries": 57,
+  "transcribed_entries": 59,
   "line_item_differs_entries": 8,
   "revised_target_entries": 27,
   "retired_target_entries": 2,
@@ -74,12 +74,12 @@
       }
     },
     "Corporate": {
-      "n": 3,
-      "mean_abs_percent_difference": 26.13262247349924,
+      "n": 5,
+      "mean_abs_percent_difference": 25.191322828353755,
       "within_15pct": 1,
       "ratings": {
-        "Poor": 2,
-        "Acceptable": 1
+        "Poor": 3,
+        "Acceptable": 2
       }
     },
     "Credits": {
@@ -391,7 +391,7 @@
       "distance_to_published_range_billions": null,
       "benchmark_table": "Table of Revenue Estimates (the volume's only table) — Raise the corporate income tax rate to 28 percent (report p. 239; PDF p. 247; chapter report p. 2)",
       "official_10yr_billions_line_item": -1349.9,
-      "sourcing_note": "Published $1,349,941 million of revenue over FY2025-2034; the repository's -$1,347B is that figure rounded (0.2%), so the FIGURE agrees and the REFORM does not — see `scope_differs`, and `planning/memos/CORPORATE_PER_POINT_YIELD.md`, which established this. The GILTI leg's size is never printed and cannot be recovered by differencing editions: FY2022 excludes it (the global minimum tax is a separate $533,503M row), FY2023 is on a Build Back Better baseline with a 20% GILTI rate, and FY2024/FY2025 route 21% -> 14% through the corporate row while a separate $373,919M international row takes 14% -> 21%. So the error this row reports is measuring a scope mismatch as well as a fit, and it cannot be split. The row is also an outlier in its own literature: on its own window Tax Foundation scores the rate increase alone at -$935.8B, 31% less revenue than Treasury, and PWBM at -$1,093.0B, 19% less (data_files/validation/corporate_rate_scores.csv), and the memo's normalized metric puts Treasury's implied marginal base at 79.5% of the average base against JCT's 55.9%.",
+      "sourcing_note": "Published $1,349,941 million of revenue over FY2025-2034; the repository's -$1,347B is that figure rounded (0.2%), so the FIGURE agrees and the REFORM does not — see `scope_differs`, and `planning/memos/CORPORATE_PER_POINT_YIELD.md`, which established this. The GILTI leg's size is never printed and cannot be recovered by differencing editions: FY2022 excludes it (the global minimum tax is a separate $533,503M row), FY2023 is on a Build Back Better baseline with a 20% GILTI rate, and FY2024/FY2025 route 21% -> 14% through the corporate row while a separate $373,919M international row takes 14% -> 21%. So the error this row reports is measuring a scope mismatch as well as a fit, and it cannot be split. The row is also an outlier in its own literature: on its own window Tax Foundation scores the rate increase alone at -$935.8B, 31% less revenue than Treasury, and PWBM at -$1,093.0B, 19% less (data_files/validation/corporate_rate_scores.csv), and the memo's normalized metric puts Treasury's implied marginal base at 79.5% of the average base against JCT's 55.9%. Since 2026-12-23 the 28% page is compared with `corporate_28_current_law` instead.",
       "budget_window": "FY2025-2034",
       "transcribed": true,
       "evidence_type": "specialized_benchmark_comparison",
@@ -478,8 +478,92 @@
       "distance_to_published_range_billions": 255.4587475842509,
       "benchmark_table": "Table 2, 'Revenue Effects of Reducing the Corporate Rate to 15 Percent (Billions)' — Conventional revenue effect, 2025-2034 (Table 2 (the post's only revenue table))",
       "official_10yr_billions_line_item": 595.0,
-      "sourcing_note": "Scope now matches: until 2026-12-12 `create_republican_corporate_cut` also extended 100% bonus depreciation, which neither published estimate includes and which P.L. 119-21 had already made permanent, so the row carried a `scope_differs`. The factory is rate-only since the 12 Dec 2026 outside review (planning/lanes/REVIEW_corporate_15_bonus_depreciation.md); the remaining gap is a figure gap, not a scope one. Until 2026-09-05 this row's target was +$1,920B, provenance `model_estimate` — this repository's own output, by the scenario's own admission. The ledger (`target_revisions.trump_corporate_15.v1` -> `.v2`) superseded it with the PUBLISHED RANGE [+$595.0B, +$673.1B], the two conventional estimates of 21% -> 15% for all corporations on this repository's own window, printed side by side in CRFB's 6 September 2024 post. The carried anchor is Tax Foundation's +$673.1B (this row's `table`), chosen because it is a standalone analysis of this one reform where PWBM's is a stacked row inside a whole-campaign package; the figure transcribed here is PWBM's +$595.0B, the range's other bound, so the spread stays visible. The module's constant was NOT retuned to the new figure and the row stays `calibrated_to_target=False`, where PR #119 put it.",
+      "sourcing_note": "Scope now matches: until 2026-12-12 `create_republican_corporate_cut` also extended 100% bonus depreciation, which neither published estimate includes and which P.L. 119-21 had already made permanent, so the row carried a `scope_differs`. The factory is rate-only since the 12 Dec 2026 outside review (planning/lanes/REVIEW_corporate_15_bonus_depreciation.md); the remaining gap is a figure gap, not a scope one. Until 2026-09-05 this row's target was +$1,920B, provenance `model_estimate` — this repository's own output, by the scenario's own admission. The ledger (`target_revisions.trump_corporate_15.v1` -> `.v2`) superseded it with the PUBLISHED RANGE [+$595.0B, +$673.1B], the two conventional estimates of 21% -> 15% for all corporations on this repository's own window, printed side by side in CRFB's 6 September 2024 post. The carried anchor is Tax Foundation's +$673.1B (this row's `table`), chosen because it is a standalone analysis of this one reform where PWBM's is a stacked row inside a whole-campaign package; the figure transcribed here is PWBM's +$595.0B, the range's other bound, so the spread stays visible. The module's constant was NOT retuned to the new figure and the row stays `calibrated_to_target=False`, where PR #119 put it. Since 2026-12-23 the 15% page is compared with `corporate_15_current_law` instead.",
       "budget_window": "FY2025-2034",
+      "transcribed": true,
+      "evidence_type": "specialized_benchmark_comparison",
+      "holdout_status": "calibration_reference"
+    },
+    {
+      "category": "Corporate",
+      "policy_id": "corporate_28_current_law",
+      "policy_name": "Raise the corporate rate to 28%",
+      "official_10yr_billions": -1410.0,
+      "official_source": "Tax Foundation, Options 3.0, Option 49",
+      "benchmark_kind": "Published benchmark",
+      "benchmark_date": "2026-07",
+      "benchmark_url": "https://taxfoundation.org/tax-reform-guide/option/raise-the-corporate-income-tax-rate-to-28/",
+      "model_10yr_billions": -959.2372389255472,
+      "difference_billions": 450.7627610744528,
+      "percent_difference": 31.96899014712431,
+      "abs_percent_difference": 31.96899014712431,
+      "rating": "Poor",
+      "direction_match": true,
+      "known_limitations": [
+        "How much a point of corporate rate raises is set from two 2024 estimates of a 28% rate, Tax Foundation's and the Penn Wharton Budget Model's, so this comparison is not independent of Tax Foundation's model.",
+        "Tax Foundation's own estimate of a 28% rate rose from $935.8B over 2025-2034 (June 2024) to $1,410.0B over 2027-2036 (July 2026). Its guide does not say why, and CBO's projected corporate receipts fell by 6.3% over 2027-2034, the years both estimates cover.",
+        "The corporate minimum tax is left out. Fewer companies would owe it at a 28% rate, which would lower the revenue."
+      ],
+      "notes": "The federal corporate rate rises from 21% to 28% in 2027, with no other change.",
+      "provenance": "line_item",
+      "calibrated_to_target": false,
+      "declared_calibrated_to_target": false,
+      "carried_from_published": false,
+      "target_revision_id": null,
+      "superseded_10yr_billions": null,
+      "target_revision_reason": "",
+      "target_retired": false,
+      "target_retirement_reason": "",
+      "published_range_low_billions": null,
+      "published_range_high_billions": null,
+      "within_published_range": null,
+      "distance_to_published_range_billions": null,
+      "benchmark_table": "Option 49, 'Topline Estimates' — Conventional Primary Deficit Change (10-Yr) (printed p. 66)",
+      "official_10yr_billions_line_item": null,
+      "sourcing_note": "Read 2026-12-23. Measured on the law since P.L. 119-21, which left the rate at 21 percent. The guide's 'How to use' page says its ten years are calendar years and its baseline is built from CBO's projections. `biden_corporate_28` is Treasury's 2024 score of the same rate together with a change to the tax on foreign profits.",
+      "budget_window": "CY2027-2036",
+      "transcribed": true,
+      "evidence_type": "specialized_benchmark_comparison",
+      "holdout_status": "calibration_reference"
+    },
+    {
+      "category": "Corporate",
+      "policy_id": "corporate_15_current_law",
+      "policy_name": "Cut the corporate rate to 15%",
+      "official_10yr_billions": 1104.6,
+      "official_source": "Tax Foundation, Options 3.0, Option 48",
+      "benchmark_kind": "Published benchmark",
+      "benchmark_date": "2026-07",
+      "benchmark_url": "https://taxfoundation.org/tax-reform-guide/option/lower-the-corporate-income-tax-rate-to-15/",
+      "model_10yr_billions": 932.3955488819748,
+      "difference_billions": -172.20445111802508,
+      "percent_difference": -15.589756574146756,
+      "abs_percent_difference": 15.589756574146756,
+      "rating": "Acceptable",
+      "direction_match": true,
+      "known_limitations": [
+        "How much a point of corporate rate is worth is set from two 2024 estimates of a 28% rate, Tax Foundation's and the Penn Wharton Budget Model's, and a cut uses the same amount per point as a rise.",
+        "Tax Foundation's own estimate of a 15% rate rose from $673.1B over 2025-2034 (July 2024) to $1,104.6B over 2027-2036 (July 2026). Its guide does not say why, and CBO's projected corporate receipts fell by 6.3% over 2027-2034, the years both estimates cover.",
+        "The corporate minimum tax is left out. More companies would owe it at a 15% rate, which would take back part of the cut."
+      ],
+      "notes": "The federal corporate rate falls from 21% to 15% in 2027, with no other change.",
+      "provenance": "line_item",
+      "calibrated_to_target": false,
+      "declared_calibrated_to_target": false,
+      "carried_from_published": false,
+      "target_revision_id": null,
+      "superseded_10yr_billions": null,
+      "target_revision_reason": "",
+      "target_retired": false,
+      "target_retirement_reason": "",
+      "published_range_low_billions": null,
+      "published_range_high_billions": null,
+      "within_published_range": null,
+      "distance_to_published_range_billions": null,
+      "benchmark_table": "Option 48, 'Topline Estimates' — Conventional Primary Deficit Change (10-Yr) (printed p. 65)",
+      "official_10yr_billions_line_item": null,
+      "sourcing_note": "Read 2026-12-23. Measured on the law since P.L. 119-21, which left the rate at 21 percent. The guide's 'How to use' page says its ten years are calendar years and its baseline is built from CBO's projections. `trump_corporate_15` compares the same rate with two estimates from 2024.",
+      "budget_window": "CY2027-2036",
       "transcribed": true,
       "evidence_type": "specialized_benchmark_comparison",
       "holdout_status": "calibration_reference"
@@ -4787,6 +4871,25 @@
           "The target is no longer this model's own output. The 2026-09-05 provenance pass superseded +$1,920B - provenance model_estimate, 'no official score' by the scenario's own admission - with the PUBLISHED RANGE [+$595.0B, +$673.1B]: PWBM's 'Lower the corporate income tax rate to 15%' (Table 1, 26 August 2024) and Tax Foundation's Table 2 conventional estimate (17 July 2024), the two conventional scores of the same reform on this repository's own FY2025-2034 window, printed side by side in CRFB's 6 September 2024 post. The anchor is Tax Foundation's, because theirs is a standalone analysis of this one reform where PWBM's is a stacked row inside a whole-campaign package. No constant was retuned to the new figure, so the row moved 22.3% -> 121.6% against a published document instead of 22.3% against the model's own answer.",
           "SCOPE now matches: until 2026-12-12 this scenario also extended 100% bonus depreciation, which neither published figure includes and which P.L. 119-21 had already made permanent. Dropping it took the row 80.9% -> 38.0% (planning/lanes/REVIEW_corporate_15_bonus_depreciation.md). That is a scope correction, not an accuracy gain.",
           "DIRECTION: Tax Foundation's Options 2.0 is the only document pricing both directions in one edition and one model, and a point of CUT costs 29% more than a point of increase yields ($163.2B against $126.6B). `corporate.py` prices both at the same per-point rate, which is why this row misses further than `biden_corporate_28` does. See `planning/memos/CORPORATE_PER_POINT_YIELD.md` sections 4b and 5b."
+        ],
+        "holdout_status": "calibration_reference"
+      }
+    },
+    {
+      "surface": "revenue_scorecard",
+      "severity": "warn",
+      "policy_id": "corporate_28_current_law",
+      "category": "Corporate",
+      "rating": "Poor",
+      "message": "corporate_28_current_law has a Poor revenue scorecard rating.",
+      "details": {
+        "reason": "documented_or_generic_poor",
+        "direction_match": true,
+        "abs_percent_difference": 31.96899014712431,
+        "known_limitations": [
+          "How much a point of corporate rate raises is set from two 2024 estimates of a 28% rate, Tax Foundation's and the Penn Wharton Budget Model's, so this comparison is not independent of Tax Foundation's model.",
+          "Tax Foundation's own estimate of a 28% rate rose from $935.8B over 2025-2034 (June 2024) to $1,410.0B over 2027-2036 (July 2026). Its guide does not say why, and CBO's projected corporate receipts fell by 6.3% over 2027-2034, the years both estimates cover.",
+          "The corporate minimum tax is left out. Fewer companies would owe it at a 28% rate, which would lower the revenue."
         ],
         "holdout_status": "calibration_reference"
       }

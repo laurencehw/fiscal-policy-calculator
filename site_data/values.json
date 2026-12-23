@@ -16,7 +16,7 @@
       ],
       "summary": "12 policies, 63% of target",
       "gap_billions": 11666.692000000001,
-      "total_billions": -7332.0,
+      "total_billions": -7395.0,
       "picks": [
         {
           "policy_id": "ss-cap-eliminate",
@@ -58,6 +58,19 @@
           }
         },
         {
+          "policy_id": "corporate-28pct",
+          "label": "Raise the Corporate Rate to 28%",
+          "score": -1410.0,
+          "why": "Raise the Corporate Rate to 28% closes 12% of the gap on its own — it moves the number more than most of what is available.",
+          "tags": {
+            "direction": "raise_revenue",
+            "progressivity": "progressive",
+            "govt_size": "grow",
+            "base": "corporate",
+            "generational": "mixed"
+          }
+        },
+        {
           "policy_id": "step-up-basis-eliminate",
           "label": "Eliminate Step-Up Basis",
           "score": -500.0,
@@ -68,19 +81,6 @@
             "govt_size": "grow",
             "base": "individual",
             "generational": "current"
-          }
-        },
-        {
-          "policy_id": "corporate-28pct",
-          "label": "Biden Corporate 28%",
-          "score": -1347.0,
-          "why": "Biden Corporate 28% closes 12% of the gap on its own — it moves the number more than most of what is available.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "progressive",
-            "govt_size": "grow",
-            "base": "corporate",
-            "generational": "mixed"
           }
         },
         {
@@ -364,15 +364,15 @@
       "protected": [
         "Investment incentives"
       ],
-      "summary": "12 policies, 48% of target",
+      "summary": "12 policies, 42% of target",
       "gap_billions": 7841.154999999999,
-      "total_billions": -3744.7,
+      "total_billions": -3313.1,
       "picks": [
         {
           "policy_id": "corporate-15pct",
-          "label": "Trump Corporate 15%",
-          "score": 673.0,
-          "why": "Trump Corporate 15% raises 9% of the gap at a low growth cost, rather than Biden Corporate 28%, which is off the table because you protected investment incentives — it is one of the cheaper instruments in growth terms.",
+          "label": "Cut the Corporate Rate to 15%",
+          "score": 1104.6,
+          "why": "Cut the Corporate Rate to 15% raises 14% of the gap at a low growth cost, rather than Raise the Corporate Rate to 28%, which is off the table because you protected investment incentives — it is one of the cheaper instruments in growth terms.",
           "tags": {
             "direction": "cut_revenue",
             "progressivity": "regressive",
@@ -541,9 +541,9 @@
         "Medicare and health coverage",
         "Safety-net transfers"
       ],
-      "summary": "12 policies, 102% of target",
+      "summary": "12 policies, 103% of target",
       "gap_billions": 5928.386499999999,
-      "total_billions": -6054.600000000001,
+      "total_billions": -6117.600000000001,
       "picks": [
         {
           "policy_id": "ctc-expansion-2021",
@@ -638,9 +638,9 @@
         },
         {
           "policy_id": "corporate-28pct",
-          "label": "Biden Corporate 28%",
-          "score": -1347.0,
-          "why": "Biden Corporate 28% moves 23% of the gap and lands where you said it should land — it moves the size of the state in the direction you asked for.",
+          "label": "Raise the Corporate Rate to 28%",
+          "score": -1410.0,
+          "why": "Raise the Corporate Rate to 28% moves 24% of the gap and lands where you said it should land — it moves the size of the state in the direction you asked for.",
           "tags": {
             "direction": "raise_revenue",
             "progressivity": "progressive",
@@ -716,9 +716,9 @@
       "protected": [
         "Clean-energy incentives"
       ],
-      "summary": "12 policies, 62% of target",
+      "summary": "12 policies, 63% of target",
       "gap_billions": 11666.692000000001,
-      "total_billions": -7275.2,
+      "total_billions": -7338.2,
       "picks": [
         {
           "policy_id": "ss-cap-eliminate",
@@ -748,9 +748,9 @@
         },
         {
           "policy_id": "corporate-28pct",
-          "label": "Biden Corporate 28%",
-          "score": -1347.0,
-          "why": "Biden Corporate 28% carries 12% of the gap over the window — it moves the number more than most of what is available.",
+          "label": "Raise the Corporate Rate to 28%",
+          "score": -1410.0,
+          "why": "Raise the Corporate Rate to 28% carries 12% of the gap over the window — it moves the number more than most of what is available.",
           "tags": {
             "direction": "raise_revenue",
             "progressivity": "progressive",

@@ -2,6 +2,34 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-015",
+      "date_logged": "2026-12-23",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/build",
+        "/tailor",
+        "/ask",
+        "/audit",
+        "/budget",
+        "/methods",
+        "/classroom"
+      ],
+      "affected_presets": [
+        "corporate-15pct",
+        "corporate-28pct"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The two corporate tax pages said that their scores were changes from CBO's February 2026 baseline, but I had worked them out from the corporate taxes CBO projected in February 2024. The newer projection is 7.0% lower over FY2026-2035. Raising the rate to 28% goes from -$968.8B to -$899.6B over those years, and cutting it to 15% goes from +$941.7B to +$874.4B. Corporate rate changes in Tailor and Ask used the same old projection. Over the same ten years they fall by about 7% too, and a change that ends sooner falls by more. Each page now compares its score with the figure Tax Foundation published for the same change in July 2026. The 28% page had used a Treasury figure from March 2024 that also counts a higher tax on foreign profits. A classroom exercise quoted the old score of the 28% rate and now quotes the new one.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_corporate_receipts.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_corporate_receipts.md",
+        "quote": "The newer projection is 7.0% lower over the ten years"
+      }
+    },
+    {
       "id": "ERR-2026-014",
       "date_logged": "2026-12-23",
       "severity": "substantive",
