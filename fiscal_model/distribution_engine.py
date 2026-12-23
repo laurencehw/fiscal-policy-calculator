@@ -11,6 +11,7 @@ from .data.irs_soi import IRSSOIData, TaxBracketData
 from .distribution_core import (
     DistributionalAnalysis,
     DistributionalResult,
+    IncomeGroup,
     IncomeGroupType,
 )
 from .distribution_effects import dispatch_distributional_effect
@@ -34,8 +35,44 @@ from .distribution_households import (
 )
 from .distribution_laws import MicrosimLaw, first_year_in_force, policy_to_microsim_law
 from .policies import Policy
+from .published_distributions import PublishedSplit, published_split_for
 
 logger = logging.getLogger(__name__)
+
+
+def tax_changes_by_record(
+    policy: Policy, year: int | None = None, microdata: pd.DataFrame | None = None
+) -> pd.DataFrame:
+    """Every tax unit's income tax under the two laws ``policy`` compares.
+
+    The household file with ``final_tax`` under the law the policy's score
+    starts from, ``reform_tax`` under the proposal, and ``tax_change`` between
+    them. The starting law is not always the calculator's own default law.
+    """
+    from fiscal_model.microsim.engine import MicroTaxCalculator
+
+    # The CPS file lacks deduction detail; impute SALT + itemized so the
+    # engine can model SALT-cap policies (no-op if already present).
+    from fiscal_model.microsim.salt_imputation import impute_salt_and_itemized
+
+    if year is None:
+        year = first_year_in_force(policy)
+    if microdata is None:
+        # The SOI-calibrated default population (R6c), the one every
+        # microsim surface reads.
+        from fiscal_model.microsim.population import load_default_population
+
+        microdata = load_default_population()
+
+    pop = impute_salt_and_itemized(microdata).copy()
+    law = policy_to_microsim_law(policy, year) or MicrosimLaw()
+    baseline = MicroTaxCalculator(year=year).apply_reform(pop, law.baseline)
+    reform = MicroTaxCalculator(year=year).apply_reform(pop, law.reform)
+
+    merged = baseline.copy()
+    merged.loc[:, "reform_tax"] = reform["final_tax"].values
+    merged.loc[:, "tax_change"] = merged["reform_tax"] - merged["final_tax"]
+    return merged
 
 
 class DistributionalEngine:
@@ -123,12 +160,16 @@ class DistributionalEngine:
         """Analyze distributional effects of a tax policy.
 
         ``equal_count`` cuts quintiles and deciles at the population's own AGI
-        quantiles, so each holds an equal count of units, instead of at the
-        fixed dollar thresholds the gated benchmarks were registered on. It
-        changes nothing for the dollar groupings or the household universe,
-        which already ranks people into equal groups.
+        quantiles, so each holds an equal count of units, instead of at fixed
+        dollar thresholds. It changes nothing for the dollar groupings or the
+        household universe, which already ranks people into equal groups.
 
         ``year`` defaults to the first year the proposal changes a tax bill.
+
+        A proposal whose split somebody has published gets that table
+        (:mod:`fiscal_model.published_distributions`), whatever the other
+        arguments say, on the source's own year and units. It has no results
+        for a grouping the source does not print.
 
         When ``prefer_microsim`` is True (default) and the policy can be
         represented as a microsimulation reform, the analysis runs through the
@@ -148,6 +189,10 @@ class DistributionalEngine:
         if year is None:
             year = first_year_in_force(policy)
         unit = self._resolve_unit(unit)
+
+        split = published_split_for(policy, year)
+        if split is not None:
+            return self._analyze_published(policy, split, group_type)
 
         if prefer_microsim:
             try:
@@ -175,6 +220,49 @@ class DistributionalEngine:
                 getattr(policy, "name", type(policy).__name__),
             )
         return self._analyze_policy_synthetic(policy, group_type, year, equal_count=equal_count)
+
+    def _analyze_published(
+        self, policy: Policy, split: PublishedSplit, group_type: IncomeGroupType
+    ) -> DistributionalAnalysis:
+        """A published table in the form the engine's own tables take."""
+        published = split.groupings.get(group_type, ())
+        units = sum(group.units for group in published)
+        results = [
+            DistributionalResult(
+                income_group=IncomeGroup(
+                    name=group.name,
+                    floor=group.floor,
+                    ceiling=group.ceiling,
+                    num_returns=int(round(group.units)),
+                    population_share=group.units / units,
+                ),
+                tax_change_total=group.tax_change_billions,
+                tax_change_avg=group.average_change,
+                tax_change_pct_income=group.pct_of_after_tax_income,
+                share_of_total_change=group.tax_change_billions / split.total_billions,
+                pct_with_increase=None,
+                pct_with_decrease=None,
+                pct_unchanged=None,
+                baseline_etr=group.tax_rate_before,
+                new_etr=group.tax_rate_after,
+                etr_change=(
+                    group.tax_rate_after - group.tax_rate_before
+                    if group.tax_rate_after is not None and group.tax_rate_before is not None
+                    else None
+                ),
+            )
+            for group in published
+        ]
+        return DistributionalAnalysis(
+            policy=policy,
+            year=split.year,
+            group_type=group_type,
+            results=results,
+            total_tax_change=split.total_billions,
+            engine="published",
+            unit=split.unit,
+            published=split,
+        )
 
     def _resolve_unit(self, unit: str | None) -> str:
         """Validate a per-call universe override, defaulting to the engine's."""
@@ -211,9 +299,7 @@ class DistributionalEngine:
         total_affected = 0
 
         for group in groups:
-            result = dispatch_distributional_effect(
-                policy, group, self.total_returns, brackets=self.brackets
-            )
+            result = dispatch_distributional_effect(policy, group, brackets=self.brackets)
             results.append(result)
             total_tax_change += result.tax_change_total
             if result.pct_with_increase > 0 or result.pct_with_decrease > 0:
@@ -254,31 +340,10 @@ class DistributionalEngine:
         law its score starts from, which is not always the calculator's own
         default law.
         """
-        from fiscal_model.microsim.engine import MicroTaxCalculator
-
         if year is None:
             year = first_year_in_force(policy)
         unit = self._resolve_unit(unit)
-
-        if microdata is None:
-            # The SOI-calibrated default population (R6c), the one every
-            # microsim surface reads.
-            from fiscal_model.microsim.population import load_default_population
-
-            microdata = load_default_population()
-
-        # The CPS file lacks deduction detail; impute SALT + itemized so the
-        # engine can model SALT-cap policies (no-op if already present).
-        from fiscal_model.microsim.salt_imputation import impute_salt_and_itemized
-
-        pop = impute_salt_and_itemized(microdata).copy()
-        law = policy_to_microsim_law(policy, year) or MicrosimLaw()
-        baseline = MicroTaxCalculator(year=year).apply_reform(pop, law.baseline)
-        reform = MicroTaxCalculator(year=year).apply_reform(pop, law.reform)
-
-        merged = baseline.copy()
-        merged.loc[:, "reform_tax"] = reform["final_tax"].values
-        merged.loc[:, "tax_change"] = merged["reform_tax"] - merged["final_tax"]
+        merged = tax_changes_by_record(policy, year, microdata)
 
         if unit == HOUSEHOLD:
             return self._analyze_households(policy, merged, group_type, year)
@@ -525,9 +590,7 @@ class DistributionalEngine:
         total_tax_change = 0.0
 
         for group in groups:
-            result = dispatch_distributional_effect(
-                policy, group, self.total_returns, brackets=self.brackets
-            )
+            result = dispatch_distributional_effect(policy, group, brackets=self.brackets)
             results.append(result)
             total_tax_change += result.tax_change_total
 

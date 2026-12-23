@@ -10,10 +10,12 @@ Distribution tab uses, run at ``IncomeGroupType.QUINTILE``.
 Not every preset is representable there. The engine returns an all-zero
 table for payroll, estate, international, tariff, carbon, drug-pricing,
 IRS-enforcement and premium-credit policies — their bases live outside
-the return-level AGI tables it works from. Rather than reading those
-zeros as "nobody pays", each unrepresentable preset falls back to a
-documented *incidence family* whose indicative top-quintile share is
-declared in :data:`INCIDENCE_FALLBACKS` below.
+the return-level AGI tables it works from. It has no fifths at all for a
+corporate rate, whose published table is by income range, and no table
+for two tax breaks nobody has published a matching split of. Rather than
+reading those gaps as "nobody pays", each unrepresentable preset falls
+back to a documented *incidence family* whose indicative top-quintile
+share is declared in :data:`INCIDENCE_FALLBACKS` below.
 
 **The fallback shares are ranking inputs, not scored results.** They
 order presets for selection and summarize a composed mix; they never
@@ -75,12 +77,24 @@ INCIDENCE_FALLBACKS: dict[str, IncidenceFallback] = {
         "the whole base is top-quintile (in fact top-1%).",
     ),
     "corporate": IncidenceFallback(
-        0.66,
-        "Corporate-side raiser. Under the CBO/JCT 75/25 capital/labor split "
-        "the engine's own corporate calculator puts about two thirds of the "
-        "burden on top-quintile filers; the share is carried as a flag "
-        "rather than a scored household distribution.",
+        0.71,
+        "Corporate-side raiser. Counting down from the highest incomes in the "
+        "Joint Committee on Taxation's 2031 table for a 28% rate (August 2021), "
+        "the top fifth of returns bears 71% of the tax; the share is carried as "
+        "a flag rather than a scored household distribution.",
         is_corporate=True,
+    ),
+    "employer_health": IncidenceFallback(
+        0.44,
+        "CBO gives the highest-income fifth of households 44% of the income tax "
+        "saved by the whole health insurance exclusion in 2019 (publication "
+        "57413). No split of a cap on it is published.",
+    ),
+    "gains_at_death": IncidenceFallback(
+        0.56,
+        "CBO gives the highest-income fifth of households 56% of the benefit of "
+        "leaving gains at death untaxed in 2019 (publication 57413). No split "
+        "of a design with an exemption is published.",
     ),
     "consumption": IncidenceFallback(
         0.40,
@@ -119,6 +133,13 @@ INCIDENCE_FALLBACKS: dict[str, IncidenceFallback] = {
 }
 
 
+#: Tax breaks with a documented family, by the preset's ``expenditure_type``.
+_TAX_BREAK_FAMILIES = {
+    "cap_employer_health": "employer_health",
+    "eliminate_step_up": "gains_at_death",
+}
+
+
 @dataclass(frozen=True)
 class PresetIncidence:
     """Where one revenue preset's burden lands, and how we know."""
@@ -126,7 +147,7 @@ class PresetIncidence:
     preset_name: str
     top_quintile_share: float
     representable: bool          # True when the engine produced a real table
-    source: str                  # "microsim" | "synthetic" | "fallback:<family>"
+    source: str                  # "microsim" | "synthetic" | "published" | "fallback:<family>"
     family: str                  # incidence family, always classified
     is_corporate: bool = False
     is_household_tax: bool = True
@@ -173,6 +194,8 @@ def incidence_family(preset_data: dict[str, Any]) -> str:
         return "outlay_side"
     if preset_data.get("is_ptc"):
         return "subsidy_repeal"
+    if preset_data.get("is_expenditure"):
+        return _TAX_BREAK_FAMILIES.get(str(preset_data.get("expenditure_type")), "unclassified")
     return "unclassified"
 
 

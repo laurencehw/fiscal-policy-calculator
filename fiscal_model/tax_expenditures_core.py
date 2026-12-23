@@ -131,6 +131,7 @@ import numpy as np
 from .policies import PolicyType, TaxPolicy
 from .tax_expenditure_distributions import (
     CAP_INDEXATION_SERIES_NOTE,
+    DeductionDistribution,
     load_capped_deduction_distribution,
     load_deduction_distribution,
     load_premium_distribution,
@@ -1162,6 +1163,15 @@ class TaxExpenditurePolicy(TaxPolicy):
             if unlimited is not None:
                 return unlimited
         return data.get("base_distribution")
+
+    def rate_limited_deduction(self) -> DeductionDistribution | None:
+        """IRS claims by income class, when the reform limits a deduction's tax rate."""
+        if self.action != "cap" or self.cap_rate is None:
+            return None
+        spec = self._base_distribution_spec(self.get_expenditure_data())
+        if spec is None or spec["kind"] != "deduction":
+            return None
+        return load_deduction_distribution(spec["column"])
 
     def cap_index_factor(self, data: dict, year: int) -> float:
         """

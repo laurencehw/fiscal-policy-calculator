@@ -10,10 +10,11 @@ Nothing here imports Streamlit or Plotly; the engine bundle can import it.
 
 from __future__ import annotations
 
+from dataclasses import asdict
 from typing import Any
 
 from fiscal_model.distribution import DistributionalEngine, IncomeGroupType
-from fiscal_model.distribution_core import DistributionalAnalysis
+from fiscal_model.distribution_core import DistributionalAnalysis, DistributionalResult
 from fiscal_model.distribution_reporting import (
     distribution_not_representable,
     generate_winners_losers_summary,
@@ -29,6 +30,7 @@ from fiscal_model.distribution_table import (
 )
 from fiscal_model.dynamic_view import run_dynamic_view
 from fiscal_model.microsim.population import DEFAULT_CALIBRATION_YEAR
+from fiscal_model.published_distributions import published_split_for, whole_tax_break_for
 
 GROUPINGS: dict[str, IncomeGroupType] = {
     "quintile": IncomeGroupType.QUINTILE,
@@ -45,6 +47,19 @@ def _num(value: Any) -> float:
     return float(value or 0.0)
 
 
+def _scaled(value: float | None, factor: float) -> float | None:
+    """``value`` times ``factor``; a figure the source does not print stays ``None``."""
+    return None if value is None else _num(value) * factor
+
+
+def _rate_after(result: DistributionalResult, factor: float) -> float | None:
+    """The tax rate with the change added at ``factor`` times its own size."""
+    if result.baseline_etr is None or result.new_etr is None:
+        return None
+    before = _num(result.baseline_etr)
+    return before + (_num(result.new_etr) - before) * factor
+
+
 def _grouping_view(
     policy: Any,
     analysis: DistributionalAnalysis,
@@ -57,8 +72,8 @@ def _grouping_view(
     counted = counts_measured(policy, analysis)
     summary = generate_winners_losers_summary(analysis) if counted else {}
     own = own_total(policy, analysis)
-    return {
-        "engine": "microsim" if analysis.engine == "microsim" else "synthetic",
+    view: dict[str, Any] = {
+        "engine": analysis.engine,
         "unit": analysis.unit,
         "year": target.year if target else int(analysis.year),
         "year_basis": target.basis if target else None,
@@ -76,17 +91,19 @@ def _grouping_view(
                 "ceiling": None if r.income_group.ceiling is None else _num(r.income_group.ceiling),
                 "returns_millions": _num(r.income_group.num_returns) / 1e6 * by.returns,
                 "avg_tax_change": _num(r.tax_change_avg) * by.dollars / by.returns,
-                "pct_of_income": _num(r.tax_change_pct_income) * by.dollars / by.incomes,
+                "pct_of_income": _scaled(r.tax_change_pct_income, by.dollars / by.incomes),
                 "share_of_total": _num(r.share_of_total_change),
                 "pct_with_increase": _num(r.pct_with_increase) if counted else None,
                 "pct_with_decrease": _num(r.pct_with_decrease) if counted else None,
-                "baseline_etr": _num(r.baseline_etr),
-                "new_etr": _num(r.baseline_etr)
-                + (_num(r.new_etr) - _num(r.baseline_etr)) * by.dollars / by.incomes,
+                "baseline_etr": _scaled(r.baseline_etr, 1.0),
+                "new_etr": _rate_after(r, by.dollars / by.incomes),
             }
             for r in analysis.results
         ],
     }
+    if analysis.published is not None:
+        view["reading"] = analysis.published.readings[analysis.group_type]
+    return view
 
 
 def distribution_view(
@@ -94,38 +111,71 @@ def distribution_view(
 ) -> dict[str, Any]:
     """Who pays, by income group, in one year of ``result``, the policy's score.
 
-    The dollars are the score's own, before any behavioral response, and the
-    engine supplies the split (:mod:`fiscal_model.distribution_table`). Income
-    cutoffs stay in ``income_year`` dollars.
+    The dollars are the score's own, before any behavioral response. The split
+    is a published table where there is one, and the engine's otherwise
+    (:mod:`fiscal_model.distribution_table`). Income cutoffs stay in
+    ``income_year`` dollars, and ``sources`` names a published table's document.
 
     ``available`` is False when the engine cannot represent the policy at the
     household level; an all-zero table would read as "flat" and be wrong, so
     no table is given then (the app's rule, ``distribution_not_representable``).
+    It is also False for a proposal that reaches part of a tax break when only
+    the whole break's split is published. The note quotes that one.
     """
     if not hasattr(policy, "rate_change"):
         return {"available": False, "reason": "not_a_tax_policy", "notes": [], "groupings": {}}
+    whole_break = whole_tax_break_for(policy)
+    if whole_break is not None:
+        return {
+            "available": False,
+            "reason": "no_published_split",
+            "notes": [whole_break.note],
+            "sources": [asdict(whole_break.source)],
+            "groupings": {},
+        }
     engine = engine or DistributionalEngine(data_year=2022)
     target = score_year(result)
+    # A published split can depend on the year the page shows. The engine's own
+    # tables are for the first year the proposal applies.
+    published = target is not None and published_split_for(policy, target.year) is not None
+    split_year = target.year if target is not None and published else None
     notes: list[str] = []
     groupings: dict[str, Any] = {}
+    sources: list[dict[str, str]] = []
     for key, group_type in GROUPINGS.items():
         # Quintiles and deciles hold equal counts of units, cut at the
         # population's own AGI quantiles (6 Dec 2026 review, finding 2.2: the
         # fixed-dollar "quintiles" put 35-39% of returns in the lowest group).
         equal_count = key in EQUAL_COUNT_KEYS
         analysis = engine.analyze_policy(
-            policy, group_type=group_type, prefer_microsim=True, equal_count=equal_count
+            policy,
+            group_type=group_type,
+            year=split_year,
+            prefer_microsim=True,
+            equal_count=equal_count,
         )
+        split = analysis.published
+        if split is not None and not analysis.results:
+            continue  # The source has no table in these groups.
         if distribution_not_representable(policy, analysis):
             return {"available": False, "reason": "not_representable", "notes": [], "groupings": {}}
-        income_year = DEFAULT_CALIBRATION_YEAR if analysis.engine == "microsim" else engine.data_year
-        scale = table_scale(analysis, target, result, income_year)
+        if split is not None:
+            income_year, table_year = split.income_year, split.year
+            sources = [asdict(source) for source in split.sources]
+        else:
+            income_year = table_year = (
+                DEFAULT_CALIBRATION_YEAR if analysis.engine == "microsim" else engine.data_year
+            )
+        scale = table_scale(analysis, target, result, table_year)
         groupings[key] = {
             "equal_count": equal_count,
             **_grouping_view(policy, analysis, target, scale, income_year),
         }
-        notes = table_notes(policy, analysis.engine)
-    return {"available": True, "reason": None, "notes": notes, "groupings": groupings}
+        notes = table_notes(policy, analysis)
+    view = {"available": True, "reason": None, "notes": notes, "groupings": groupings}
+    if sources:
+        view["sources"] = sources
+    return view
 
 
 def economic_view(policy: Any, result: Any) -> dict[str, Any]:

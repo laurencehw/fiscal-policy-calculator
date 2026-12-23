@@ -20,6 +20,7 @@ def format_distribution_table(
         cols = [
             "Income Group",
             "Returns (M)",
+            "Families (M)",
             "Avg Tax Change ($)",
             "% of Income",
             "Share of Total",
@@ -32,6 +33,7 @@ def format_distribution_table(
             "Income Group",
             "AGI Range",
             "Returns (M)",
+            "Families (M)",
             "Tax Change ($B)",
             "Avg Tax Change ($)",
             "% Tax Increase",
@@ -45,8 +47,12 @@ def format_distribution_table(
 
 
 def generate_winners_losers_summary(analysis: DistributionalAnalysis) -> dict:
-    """Generate summary of winners and losers from policy change."""
+    """Generate summary of winners and losers from policy change.
+
+    The two percentages are ``None`` for a table that does not count returns.
+    """
     total_returns = sum(result.income_group.num_returns for result in analysis.results)
+    counted = analysis.published is None
     total_with_increase = 0
     total_with_decrease = 0
     increase_amount = 0.0
@@ -54,8 +60,8 @@ def generate_winners_losers_summary(analysis: DistributionalAnalysis) -> dict:
 
     for result in analysis.results:
         num_returns = result.income_group.num_returns
-        total_with_increase += num_returns * result.pct_with_increase / 100
-        total_with_decrease += num_returns * result.pct_with_decrease / 100
+        total_with_increase += num_returns * (result.pct_with_increase or 0.0) / 100
+        total_with_decrease += num_returns * (result.pct_with_decrease or 0.0) / 100
 
         if result.tax_change_avg > 0:
             increase_amount += result.tax_change_total
@@ -66,10 +72,15 @@ def generate_winners_losers_summary(analysis: DistributionalAnalysis) -> dict:
     biggest_winners = sorted_by_avg[:3]
     biggest_losers = sorted_by_avg[-3:][::-1]
 
+    def percent(part: float) -> float | None:
+        if not counted:
+            return None
+        return part / total_returns * 100 if total_returns > 0 else 0
+
     return {
         "total_returns": total_returns,
-        "pct_with_increase": (total_with_increase / total_returns * 100) if total_returns > 0 else 0,
-        "pct_with_decrease": (total_with_decrease / total_returns * 100) if total_returns > 0 else 0,
+        "pct_with_increase": percent(total_with_increase),
+        "pct_with_decrease": percent(total_with_decrease),
         "total_increase_billions": increase_amount,
         "total_decrease_billions": decrease_amount,
         "biggest_winners": [
