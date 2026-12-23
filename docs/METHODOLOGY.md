@@ -1033,7 +1033,7 @@ For each income group:
 |-------------|-------------------|
 | `TaxPolicy` | Household file: the added rate on ordinary income, or on all taxable income or AGI where the score uses that base |
 | `CapitalGainsPolicy` | Household file: the added rate on gains and dividends stacked above the threshold |
-| `TaxCreditPolicy` | Household file: credit phase-in and phase-out, return by return |
+| `TaxCreditPolicy` | Household file: credit phase-in and phase-out, return by return. The 2021 child credit uses its score's own families, counted as families, with no tax rates |
 | `TCJAExtensionPolicy` | Whole law: the Treasury's table of January 2025, plus the Joint Committee's of June 2019 where the SALT cap ends. Rates only runs on the household file |
 | `TaxExpenditurePolicy` | SALT on the household file. A limit on the rate a deduction is worth: what each IRS income class deducts, times how far its tax rate is above the limit. No table for any other tax break |
 | `CorporateTaxPolicy` | The Joint Committee's table of August 2021 for a 28 percent rate, effect in 2031 |
@@ -1224,27 +1224,37 @@ Following Clausing (2020), the model estimates ~$300B in shifted profits taxed a
 
 ## Estate Tax
 
-The `EstateTaxPolicy` module models changes to the estate tax exemption, marginal rate, and step-up basis.
+The `EstateTaxPolicy` module (`fiscal_model/estate.py`) scores changes to the exemption and the rate. Each policy names a `mode`.
 
-### Static Revenue Calculation
+### The proposals on today's law (`receipts` mode)
+
+CBO projects what the estate and gift taxes collect on the law in force, and the score starts there (`fiscal_model/estate_receipts.py`). Let `R` be CBO's receipts in a fiscal year, `E0` the exemption in force, `X(E)` the total by which estates exceed an exemption `E`, and `f` = 0.9267 the share of the top-rate tax the IRS collected in the anchor year. The amount taxed above `E` is
 
 ```
-ΔRevenue = ΔRate × Taxable_Estates × Num_Taxable_Estates_per_Year
-         - ΔExemption × Marginal_Rate × New_Taxable_Estates_Brought_In
+R / (0.40 f) × X(E) / X(E0)        when E is at or above E0
+R / (0.40 f) + X(E) − X(E0)        when E is below E0
 ```
 
-### Exemption-Based Modeling
+A proposal collects `f` times its rate times that amount, summed over its rate steps. Receipts arrive one fiscal year after the death. Ending the tax collects nothing, so it loses exactly `R`.
 
-When the exemption changes (e.g., TCJA doubled it to ~$13M per person), the model estimates:
-1. Estates previously above the old exemption that fall below the new one (freed)
-2. The average taxable estate value for the marginal group
-3. Behavioral response (portfolio reallocation, charitable giving)
+- **Receipts**: CBO's revenue projections by category, February 2026 edition, \$35.2B in FY2027 and \$47.2B in FY2035 (`fiscal_model/data_files/cbo_revenue_detail/`). They include the gift tax.
+- **Estates between the two exemptions**: the Tax Policy Center's [counts of taxable estates](https://taxpolicycenter.org/taxvox/who-would-be-affected-decrease-estate-tax-exemption) for 2026, 3,900 at \$15M, 12,300 at \$5.17M and almost 100,000 at \$1.19M. Straight lines in logs join the points, and the distribution grows 3.82% a year.
+- **The exemption in force**: \$15M for deaths in 2026, \$15.48M in 2027, then CBO's chained CPI. The proposal's \$3.5M is not indexed.
+- **Response**: a higher rate shrinks reported estates (elasticity 0.16), and 10% moves into lifetime gifts, a share with no source. Together they take 11.4% off the \$3.5M proposal. Ending the tax has no response.
+- **Left out**: portability between spouses, state death taxes, trusts and valuation rules.
 
-### Behavioral Response
+On FY2026–2035, a \$3.5M exemption with a 45% rate scores **−\$431.7B** and ending the tax **+\$352.0B**. The first may be too small. On the counts alone, the July 2025 law's higher exemption costs less than CBO and JCT say it does, so there is probably more wealth between \$7M and \$15M than the counts show.
 
-Estate planning elasticity varies with exemption level. At higher exemptions, fewer estates are affected and avoidance is less prevalent. The model uses a conservative offset (20% behavioral reduction) consistent with CBO estimates.
+| Check | Calculator | Published | Gap |
+|---|--:|--:|--:|
+| The 2021 "For the 99.5 Percent Act", on the law of that time | −\$331.0B, FY2022–2031 | −\$429.6B ([JCT](https://www.sanders.senate.gov/wp-content/uploads/For-the-99.5-Act-JCT-Score.pdf), FY2021–2031) | 22.9% under |
+| Ending the estate and gift tax | +\$402.7B, FY2027–2036 | +\$407.2B ([Tax Foundation](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-estate-and-gift-tax/), 2027–2036) | 1.1% under |
 
-**Calibration**: Biden estate reform (Treasury ~−$450B/10yr) scores −$450B (~0% — window-average annuals, no growth/behavioral double-count; two-regime taxable-amount blend for bottom-up path).
+JCT's total also covers limits on valuation discounts and tighter rules for trusts and gifts, which the calculator does not score. The second row compares CBO's projection with Tax Foundation's and says little about the calculator.
+
+### The older modes
+
+`reported` repeats a fitted annual and is the default for a policy built without a mode. The extension of the 2017 exemption uses it. `derived` prices an exemption from a size distribution fitted to IRS *Estate Tax Statistics*, on the law before July 2025, and is what leave-one-out runs for that extension.
 
 ---
 
@@ -1306,9 +1316,18 @@ AMT_Liability = max(Regular_Tax, AMT_Rate × (AMTI - Exemption))
 ΔRevenue_AMT = ΔExemption_or_Rate × (AMTI > Threshold) × Filers
 ```
 
-TCJA dramatically reduced AMT exposure by doubling the exemption and adding a phaseout. Extending TCJA AMT relief versus reverting to pre-TCJA rules is calibrated to JCT estimates.
+The 2017 law cut AMT exposure sharply by raising the exemption and the income at which it phases out, and the July 2025 law made most of that permanent.
 
-**Two modes.** `AMTPolicy.mode` selects between `reported` — the fitted annual,
+**Repealing the tax on today's law (`current_law` mode).** The site's repeal
+proposal costs what CBO's February 2026 projection says the individual AMT will
+raise: \$7.0B in 2026, \$8.2B in 2035, **+\$73.1B** over the window, with no
+behavioral response. Tax Foundation puts a repeal over 2027–2036 at
+[+\$271.1B](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-individual-alternative-minimum-tax/),
+where CBO expects the tax to raise \$74.6B. Its page does not explain the
+difference, and I have not found a third projection on today's law.
+
+**The two older modes** measure from the law before July 2025, under which the
+exemption would have fallen in 2026. `AMTPolicy.mode` selects between `reported` — the fitted annual,
 which reproduces the carried benchmark by construction — and `derived`, a
 year-indexed affected-payer and average-liability path read from **TPC Table
 T25-0049** ("Aggregate Alternative Minimum Tax Projections, 2024–2035", April
@@ -1327,8 +1346,8 @@ $124.2B in 2035**. The derived ten-year cost of extending TCJA AMT relief is
 therefore **$855.3B**, above the flat identity's ~$73B/yr, and full repeal from
 2026 is **$948.9B**.
 
-**`reported` is the app default, and stayed there when the targets were
-corrected.** Owner Decision 1's rule is that a module keeps its fitted mode
+**`reported` is the default for a policy built without a mode, and stayed there
+when the targets were corrected.** Owner Decision 1's rule is that a module keeps its fitted mode
 until its derived error beats its fitted error, and across the three AMT
 benchmarks it does not: **22.3% reported against 54.2% derived**.
 
@@ -1370,17 +1389,28 @@ CTC = min(credit_per_child × children, eligible_amount)
 CTC_phaseout = max(0, CTC - phaseout_rate × max(0, AGI - phaseout_threshold))
 ```
 
-**Key parameters (2025)**:
-- $2,000 per child
+**Key parameters (2026)**:
+- $2,200 per child, rising with prices after that
 - Phaseout: 5 cents per dollar above $200K (single) / $400K (MFJ)
-- Refundable up to 15% of earnings above $2,500 (Additional CTC)
+- Refundable up to $1,700 per child, at 15% of earnings above $2,500 (Additional CTC)
 
-**Biden 2021 expansion** raised the credit to $3,000–$3,600 and made it fully refundable, calibrated to CBO's $1,600B/10yr estimate (model matches when the explicit annual is treated as a window average).
+### Restoring the 2021 credit, against today's (`current_law` mode)
+
+The 2021 law raised the credit to \$3,000 a child, \$3,600 under six, for one year. The site's proposal restores that for good. `fiscal_model/credits_current_law.py` works out each family's credit under both laws in each year and adds up the differences.
+
+- **Today's credit** comes from CBO's February 2026 tax parameters: \$2,200 a child in 2026 rising to \$2,700 in 2035, the refundable part, the 15% phase-in above \$2,500, and phase-outs from \$200,000 for a single parent and \$400,000 for a couple.
+- **The 2021 credit** is fully refundable and covers 17-year-olds, and the extra amount phases out from \$112,500 for a single parent and \$150,000 for a couple. Its amounts are not indexed, as in the 2021 law. Where today's credit is larger, the family keeps today's.
+- **The families** are those in the Census Bureau's survey (CPS ASEC 2024) at its own weights, with incomes grown by CBO's wages per return. The rest of the site uses a copy adjusted to IRS totals. That copy has lost most of the families who file no return, and this credit reaches them. Published estimates put 28% of children in families that earn too little for the full credit. The survey file has 27% to 28%, the adjusted copy 17%.
+- **Left out**: any change in work, families who do not claim, and self-employment, farm, rental and pension income, which the file lacks. Adding that income back would lower the score by about 8%.
+
+It scores **+\$700.4B** over FY2026–2035, falling from \$83.1B in 2026 to \$58.4B in 2035, because today's credit rises with prices and the 2021 amounts do not. Without 17-year-olds it comes to \$580.8B over 2027–2036. [Tax Foundation](https://taxfoundation.org/blog/child-tax-credit-expansion-cost/) has \$553.2B for the same design, so the calculator reads **5.0% over**.
+
+An older row, `biden_ctc_2021`, still repeats the \$1,600B estimate from 2021, when the credit was due to fall to \$1,000. No page uses it.
 
 ### The derived path — per-unit over CPS ASEC tax units (Wave 3, lane L3)
 
-`TaxCreditPolicy` carries a module-local `mode`. In `reported` mode — the app
-default, unchanged — it returns the fitted annual. In `derived` mode it builds
+`TaxCreditPolicy` carries a module-local `mode`. In `reported` mode — the
+default for a policy built without one — it returns the fitted annual. In `derived` mode it builds
 **two** parameter sets, the counterfactual schedule and the reform schedule, runs
 `MicroTaxCalculator` over the CPS ASEC tax units under each, and takes the
 **weighted difference in final tax liability**. That is the right quantity rather
@@ -2591,15 +2621,15 @@ uncalibrated custom rate policies as directional, ±15–25%.
 
 Specialized modules parameterized to reproduce the published decomposition, or that
 carry published amounts. Useful as auditable, source-linked reconstructions of
-official scores, *not* as independent confirmation. **19 fitted benchmarks, mean
-absolute error 3.5%, 18 of 19 within 15%** (2026-12-23). Nine of the 19 carry
+official scores, *not* as independent confirmation. **18 fitted benchmarks, mean
+absolute error 3.7%, 17 of 18 within 15%** (2026-12-23). Nine of the 18 carry
 published amounts for the 2017 tax law: the full extension, the extension without the
 SALT cap, the tax rates alone, and six of JCT's rows for the July 2025 law. Seven of
 those nine were in Tier 2b until that date
-([lane record](../planning/lanes/REVIEW_tcja_extension_scope.md)). One of the 19, the
+([lane record](../planning/lanes/REVIEW_tcja_extension_scope.md)). One of the 18, the
 $50 carbon tax, is fitted to a target that is itself a model estimate, so it measures
-internal consistency only. The two Social Security cap rows left the same day, and now
-report in Tier 2b. The paragraphs below describe earlier states of the tier. (Earlier
+internal consistency only. The two Social Security cap rows left the same day, as did
+the 2021 estate bill, and now report in Tier 2b. The paragraphs below describe earlier states of the tier. (Earlier
 revisions of this file quoted “≈ 5% across 29 benchmarks”, then 2.7% over 34,
 then 2.8% over 33, then 2.2% over 30, then 1.6% over 23;
 `scripts/cold_holdout.py` is now the only place this figure should be read from.)
@@ -2646,8 +2676,10 @@ mean only by virtue of the bug. Composition, not accuracy.
 |--------|----------------|-------------|-------|--------|
 | **2017 law, full extension** | **$3,423B** | **$3,416B** | **0.2%** | carries published amounts (was $4,582B against $4,600B until 2026-12-23) |
 | **Biden Corporate 28%** | **−$1,347B** | **−$955B** | **29.1%** | reconstruction (credit-factor lane) |
-| **Biden CTC 2021** | **$1,600B** | **$1,600B** | **0.0%** | calibrated |
-| **Estate: Biden Reform** | **−$450B** | **−$450B** | **0.0%** | calibrated |
+| **2021 child credit, on 2021 law** | **$1,600B** | **$1,600B** | **0.0%** | calibrated (no page uses it) |
+| **2021 child credit, on today's law** | **$553B** | **$581B** | **5.0%** | reconstruction, family by family |
+| **Estate: the 2021 bill** | **−$430B** | **−$331B** | **22.9%** | reconstruction from CBO's receipts since 2026-12-23 (was −$450B, 0.0%) |
+| **Repeal individual AMT, on today's law** | **$271B** | **$75B** | **72.5%** | reconstruction from CBO's projection |
 | **SS Donut Hole $250K** | **−$1,427B** | **−$1,671B** | **17.1%** | reconstruction (SSA wage distribution since B3; was −$2,700B, 89.2%) |
 | **Eliminate SS Cap** | **−$1,893B** | **−$2,100B** | **10.9%** | reconstruction (SSA wage distribution since 2026-12-23; was −$3,200B, 0.0%) |
 | **SS Cap to 90%** | **−$728B** | **−$804B** | **10.5%** | reconstruction (SSA wage distribution since 2026-12-23; was −$800B, 0.0%) |
@@ -2678,11 +2710,11 @@ membership of both tiers and is the only place it should be read from.
 
 ### Tier 2b — Unfitted module reconstructions (target never fitted to)
 
-**40 policies, mean absolute error 35.7%, median 28.7%; 12 of 40 within 15%, 18 of
-40 within 25%** (2026-12-23; with the two withdrawn targets held in at the error they
-carried, 42 at 52.9%). Seven rows for parts of the 2017 tax law left the tier that day,
+**43 policies, mean absolute error 35.3%, median 28.4%; 13 of 43 within 15%, 20 of
+43 within 25%** (2026-12-23; with the two withdrawn targets held in at the error they
+carried, 45 at 51.3%). Seven rows for parts of the 2017 tax law left the tier that day,
 because the calculator now carries published amounts for them. With the seven put back
-at the error they last had, the tier reads 47 at 34.8%, so their leaving did not make
+at the error they last had, the tier reads 50 at 34.4%, so their leaving did not make
 it look better. The paragraphs below describe earlier states of the tier, when
 it held 34 rows at 57.9%. **Wave 7's PR #131 moved this tier on accuracy and not on
 composition** — the same 34 rows sit in it either side, so 57.6% → 57.9% is
@@ -2809,21 +2841,22 @@ the three corporate/PTC arrivals was either, and every row carries a
 
 `python scripts/run_loo.py` refits each calibrated module's mechanism on the
 *other* benchmarks in its module and asks it to rebuild the held-out one.
-**19 derivable cases, mean absolute error 32.2%, median 24.2%, 6 of 19 within
-15%** (2026-12-23), plus **3 cases declared not cross-validatable** — no second benchmark to
-calibrate on, or a base constant that is the published target restated — which are
+**19 derivable cases, mean absolute error 32.5%, median 24.2%, 6 of 19 within
+15%** (2026-12-23), plus **5 cases declared not cross-validatable** — no second benchmark to
+calibrate on, a base constant that is the published target restated, or nothing ever
+fitted that could be held out — which are
 reported and never folded into the aggregate.
 
 | Module | Kind | n | Not x-val | LOO mean abs error |
 |---|---|--:|--:|--:|
 | Payroll | structural (nothing fitted) | 3 | 1 | 12.8% |
-| Estate | structural | 3 | 0 | 12.2% |
-| Credits | structural (CPS ASEC per-unit) | 3 | 0 | 17.3% |
+| Estate | structural | 3 | 0 | 14.4% |
+| Credits | structural (CPS ASEC per-unit) | 3 | 1 | 17.3% |
 | Expenditures | bottom-up | 5 | 1 | 43.6% |
 | CapitalGains | structural | 3 | 0 | 39.6% |
-| AMT | structural | 2 | 1 | 73.9% |
+| AMT | structural | 2 | 2 | 73.9% |
 
-Compare against the 1.7% in Tier 2a: that number measures bookkeeping, this one
+Compare against the 3.7% in Tier 2a: that number measures bookkeeping, this one
 measures whether the machinery predicts.
 
 **Wave 7 moved this suite 29.6% → 30.1%, and it is the first move here that is a
@@ -2907,9 +2940,9 @@ is one model change and one provenance fix pulling against each other, and Wave
 | Tier | What it measures | n | Mean | Median |
 |---|---|--:|--:|--:|
 | 1 — out-of-sample, pre-registered | prediction | 44 | **11.5%** | 9.1% |
-| 2a — calibrated, fitted | bookkeeping (low by construction) | 12 | **1.7%** | 0.2% |
-| 2b — unfitted module reconstructions | modules against targets they never saw | 47 | **35.7%** | 28.4% |
-| 2c — calibrated, leave-one-out | how much of the calibration is structure | 19 | **32.2%** | 24.2% |
+| 2a — calibrated, fitted | bookkeeping (low by construction) | 18 | **3.7%** | 0.5% |
+| 2b — unfitted module reconstructions | modules against targets they never saw | 43 | **35.3%** | 28.4% |
+| 2c — calibrated, leave-one-out | how much of the calibration is structure | 19 | **32.5%** | 24.2% |
 
 *The table is as of 2026-12-23. The rest of this section describes the tiers as they
 stood in September 2026.* Two of the four changed population in Wave 4 and again in PRs #119 and #122, so the
