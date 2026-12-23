@@ -134,7 +134,7 @@
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
-        "Claims of the uncapped credits are projected from CBO's own uptake path, which has moved a great deal since 2022."
+        "The calculator spreads one rough figure, $400 billion, evenly over the ten years. An extension past 2032 would cost nothing before then, and part of its cost would come after 2035."
       ],
       "caption": "No error band: no pre-registered row scores a carbon price or an energy credit. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
       "band_eligible": false,
@@ -280,7 +280,7 @@
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
-        "Claims of the uncapped credits are projected from CBO's own uptake path, which has moved a great deal since 2022."
+        "The calculator spreads one rough figure, $400 billion, evenly over the ten years. An extension past 2032 would cost nothing before then, and part of its cost would come after 2035."
       ],
       "caption": "No error band: no pre-registered row scores a carbon price or an energy credit. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
       "band_eligible": false,

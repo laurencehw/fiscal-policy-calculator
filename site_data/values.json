@@ -16,7 +16,7 @@
       ],
       "summary": "12 policies, 64% of target",
       "gap_billions": 11666.692000000001,
-      "total_billions": -7430.4,
+      "total_billions": -7409.999999999999,
       "picks": [
         {
           "policy_id": "ss-cap-eliminate",
@@ -46,9 +46,9 @@
         },
         {
           "policy_id": "estate-exemption-3-5m",
-          "label": "Biden Estate Reform",
-          "score": -450.0,
-          "why": "Biden Estate Reform closes 4% of the gap on its own — its burden lands where you weighted it.",
+          "label": "Lower the Estate Exemption to $3.5M",
+          "score": -429.6,
+          "why": "Lower the Estate Exemption to $3.5M closes 4% of the gap on its own — its burden lands where you weighted it.",
           "tags": {
             "direction": "raise_revenue",
             "progressivity": "strong_progressive",
@@ -541,15 +541,15 @@
         "Medicare and health coverage",
         "Safety-net transfers"
       ],
-      "summary": "12 policies, 86% of target",
+      "summary": "12 policies, 103% of target",
       "gap_billions": 5928.386499999999,
-      "total_billions": -5106.2,
+      "total_billions": -6132.6,
       "picks": [
         {
           "policy_id": "ctc-expansion-2021",
-          "label": "Biden CTC Expansion",
-          "score": 1600.0,
-          "why": "Biden CTC Expansion moves 27% of the gap and lands where you said it should land, rather than Repeal ACA Premium Credits, which is off the table because you protected health coverage — its burden lands where you weighted it.",
+          "label": "Restore the 2021 Child Tax Credit",
+          "score": 553.2,
+          "why": "Restore the 2021 Child Tax Credit moves 9% of the gap and lands where you said it should land, rather than Repeal ACA Premium Credits, which is off the table because you protected health coverage — its burden lands where you weighted it.",
           "tags": {
             "direction": "add_spending",
             "progressivity": "strong_progressive",
@@ -586,9 +586,9 @@
         },
         {
           "policy_id": "estate-exemption-3-5m",
-          "label": "Biden Estate Reform",
-          "score": -450.0,
-          "why": "Biden Estate Reform moves 8% of the gap and lands where you said it should land — its burden lands where you weighted it.",
+          "label": "Lower the Estate Exemption to $3.5M",
+          "score": -429.6,
+          "why": "Lower the Estate Exemption to $3.5M moves 7% of the gap and lands where you said it should land — its burden lands where you weighted it.",
           "tags": {
             "direction": "raise_revenue",
             "progressivity": "strong_progressive",
@@ -718,7 +718,7 @@
       ],
       "summary": "12 policies, 64% of target",
       "gap_billions": 11666.692000000001,
-      "total_billions": -7460.2,
+      "total_billions": -7439.799999999999,
       "picks": [
         {
           "policy_id": "ss-cap-eliminate",
@@ -761,9 +761,9 @@
         },
         {
           "policy_id": "estate-exemption-3-5m",
-          "label": "Biden Estate Reform",
-          "score": -450.0,
-          "why": "Biden Estate Reform carries 4% of the gap over the window — its burden lands where you weighted it.",
+          "label": "Lower the Estate Exemption to $3.5M",
+          "score": -429.6,
+          "why": "Lower the Estate Exemption to $3.5M carries 4% of the gap over the window — its burden lands where you weighted it.",
           "tags": {
             "direction": "raise_revenue",
             "progressivity": "strong_progressive",

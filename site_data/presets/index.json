@@ -121,20 +121,20 @@
     },
     {
       "id": "ctc-expansion-2021",
-      "name": "👶 Biden CTC Expansion (JCT: $1.6T)",
-      "display_name": "Biden CTC Expansion",
-      "description": "Expand CTC to \\$3,600/\\$3,000 per child, fully refundable. Based on 2021 ARP expansion.",
-      "cbo_score": 1600.0,
-      "cbo_source": "JCT",
-      "cbo_date": "2021",
+      "name": "👶 Restore the 2021 Child Tax Credit ($553B)",
+      "display_name": "Restore the 2021 Child Tax Credit",
+      "description": "Bring back the 2021 child tax credit for good: \\$3,600 a year for each child under 6 and \\$3,000 for each child aged 6 to 17, paid in full to families that owe little or no tax, and not indexed to prices. The score is the change from today's credit, which is \\$2,200 a child in 2026 and rises with prices. Published estimate: \\$553B over 2027-2036 (Tax Foundation, December 2026), which leaves out 17-year-olds.",
+      "cbo_score": 553.2,
+      "cbo_source": "Tax Foundation",
+      "cbo_date": "2026-12",
       "cbo_published": true,
       "status": {
         "status": "proposed",
         "label": "Proposed — not enacted",
-        "note": "Proposal to make the temporary 2021 ARP expansion permanent; not enacted.",
+        "note": "Not enacted. The July 2025 law (P.L. 119-21) raised today's credit to $2,200 a child, made it permanent and indexed it to prices, and the score is measured against that. The closest bill, the American Family Act (H.R. 2763, April 2025), would pay more: $4,320 for a child under 6 and $3,600 for an older one, rising with prices.",
         "pre_2025_law": false,
         "scored_against": null,
-        "as_of": "2026-11-17",
+        "as_of": "2026-12-23",
         "current_law": null
       }
     },
@@ -213,20 +213,20 @@
     },
     {
       "id": "estate-exemption-3-5m",
-      "name": "🏠 Biden Estate Reform (-$450B)",
-      "display_name": "Biden Estate Reform",
-      "description": "Lower exemption to \\$3.5M, raise rate to 45%. Raises ~\\$450B over 10 years.",
-      "cbo_score": -450.0,
+      "name": "🏠 Lower the Estate Exemption to $3.5M (-$430B)",
+      "display_name": "Lower the Estate Exemption to $3.5M",
+      "description": "Lower the estate tax exemption to \\$3.5M a person, from \\$15M in 2026, and raise the tax rate from 40% to 45%, starting with deaths in 2026. The closest published score is JCT's estimate that a broader 2021 bill, called \"For the 99.5 Percent Act,\" would raise \\$430B over FY2021-2031. That bill had rates up to 65%, and it was measured against a law in which the exemption was due to halve in 2026.",
+      "cbo_score": -429.6,
       "cbo_source": "JCT (For the 99.5 Percent Act)",
       "cbo_date": "March 2021",
       "cbo_published": true,
       "status": {
         "status": "proposed",
         "label": "Proposed — not enacted",
-        "note": "FY2025 Treasury Green Book proposal (Biden administration); not enacted.",
+        "note": "Not enacted. The July 2025 law (P.L. 119-21) went the other way: the exemption is $15M a person in 2026 and rises with prices, and the score is measured against that. The closest bill, S. 4196 (March 2026), has the same exemption and rate, a $1M gift-tax exemption, and would start with deaths and gifts after 2026.",
         "pre_2025_law": false,
         "scored_against": null,
-        "as_of": "2026-11-17",
+        "as_of": "2026-12-23",
         "current_law": null
       }
     },
@@ -234,12 +234,20 @@
       "id": "estate-repeal",
       "name": "🏠 Eliminate Estate Tax ($407B)",
       "display_name": "Eliminate Estate Tax",
-      "description": "Repeal the federal estate tax. Published estimate: about \\$407B over CY2027-2036 (Tax Foundation, Options 3.0, Option 83). That estimate repeals the gift tax too, so it is broader.",
+      "description": "End the federal estate and gift taxes, starting with deaths and gifts in 2026. Published estimate: \\$407B over 2027-2036 (Tax Foundation, Options 3.0, Option 83).",
       "cbo_score": 407.2,
       "cbo_source": "Tax Foundation (Options 3.0, Option 83)",
       "cbo_date": "2026-07",
       "cbo_published": true,
-      "status": null
+      "status": {
+        "status": "proposed",
+        "label": "Proposed — not enacted",
+        "note": "Not enacted. The July 2025 law (P.L. 119-21) kept the estate tax and raised its exemption to $15M a person from 2026, and the score is measured against that. The closest bill, the Death Tax Repeal Act (H.R. 1301, February 2025), would end the estate tax but keep a gift tax with a top rate of 35%.",
+        "pre_2025_law": false,
+        "scored_against": null,
+        "as_of": "2026-12-23",
+        "current_law": null
+      }
     },
     {
       "id": "ss-cap-90pct",
@@ -422,14 +430,22 @@
     },
     {
       "id": "amt-repeal-individual",
-      "name": "⚖️ Repeal Individual AMT ($450B)",
+      "name": "⚖️ Repeal Individual AMT ($271B)",
       "display_name": "Repeal Individual AMT",
-      "description": "Fully repeal individual AMT. After TCJA expires, would cost ~\\$450B over 10 years.",
-      "cbo_score": 450.0,
-      "cbo_source": "CBO",
-      "cbo_date": "2024",
+      "description": "End the individual alternative minimum tax from 2026. The July 2025 law kept the tax and made its higher exemptions permanent, so CBO projects that it will bring in only \\$7B to \\$8B a year. Published estimate: \\$271B over 2027-2036 (Tax Foundation, Options 3.0, Option 38).",
+      "cbo_score": 271.1,
+      "cbo_source": "Tax Foundation (Options 3.0, Option 38)",
+      "cbo_date": "2026-07",
       "cbo_published": true,
-      "status": null
+      "status": {
+        "status": "proposed",
+        "label": "Proposed — not enacted",
+        "note": "Not enacted. The July 2025 law (P.L. 119-21) kept this tax and made its higher exemptions permanent, so few people pay it. The score is measured against that law.",
+        "pre_2025_law": false,
+        "scored_against": null,
+        "as_of": "2026-12-23",
+        "current_law": null
+      }
     },
     {
       "id": "amt-repeal-corporate",
@@ -774,13 +790,21 @@
       "cbo_date": "2022-08",
       "cbo_published": true,
       "status": {
-        "status": "enacted",
-        "label": "Enacted",
-        "note": "Enacted in the Inflation Reduction Act (2022); later laws rescinded part of the funding. This preset reconstructs CBO's 2022 score of the provision as enacted, so it is not new revenue on top of current law.",
-        "pre_2025_law": false,
-        "scored_against": null,
-        "as_of": "2026-11-17",
-        "current_law": null
+        "status": "partially",
+        "label": "Partly overtaken since proposed",
+        "note": "Enacted in the Inflation Reduction Act of August 2022, and later laws took most of the money back. This preset reconstructs CBO's 2022 score of the provision as enacted, so it is not new revenue on top of today's law.",
+        "pre_2025_law": true,
+        "scored_against": "the law before the 2022 Inflation Reduction Act",
+        "as_of": "2026-12-23",
+        "current_law": {
+          "kind": "not_computed",
+          "billions": null,
+          "same_as": null,
+          "already_ended_billions": null,
+          "reason": "The 2022 law gave the IRS $79.4 billion. Four later laws took back $53.5 billion, including $41.8 billion meant for enforcement. On March 31, 2026, the IRS had $85 million of enforcement money left to spend. Restoring the money would be a new proposal, which the calculator has not scored.",
+          "source": "TIGTA report 2026-IE-R014 (1 September 2026)",
+          "url": "https://www.tigta.gov/sites/default/files/reports/2026-09/2026ieR014fr.pdf"
+        }
       }
     },
     {
@@ -1046,13 +1070,21 @@
       "cbo_date": null,
       "cbo_published": false,
       "status": {
-        "status": "proposed",
-        "label": "Proposed — not enacted",
-        "note": "Extension proposal; not enacted.",
-        "pre_2025_law": false,
+        "status": "partially",
+        "label": "Partly overtaken since proposed",
+        "note": "Not enacted. The July 2025 law (P.L. 119-21) went the other way and ended or cut back most of these credits. This preset extends them as the 2022 law wrote them.",
+        "pre_2025_law": true,
         "scored_against": null,
-        "as_of": "2026-11-17",
-        "current_law": null
+        "as_of": "2026-12-23",
+        "current_law": {
+          "kind": "not_computed",
+          "billions": null,
+          "same_as": null,
+          "already_ended_billions": null,
+          "reason": "P.L. 119-21 ended the credits for vehicles and homes in 2025 and 2026, and cut back the ones for electricity and manufacturing (JCX-35-25 chapter 5, subchapter A). Keeping them past 2032 would first mean bringing them back, and the calculator has not scored that.",
+          "source": "JCT JCX-35-25 (1 July 2025)",
+          "url": "https://www.jct.gov/publications/2025/jcx-35-25/"
+        }
       }
     }
   ],

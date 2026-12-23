@@ -3,18 +3,18 @@
   "calibrated": {
     "carried_from_published": 9,
     "fitted": {
-      "mean_abs_error": 3.5,
-      "median_abs_error": 0.2,
-      "n": 19,
-      "within_15pct": 18,
-      "within_25pct": 19
+      "mean_abs_error": 3.7,
+      "median_abs_error": 0.5,
+      "n": 18,
+      "within_15pct": 17,
+      "within_25pct": 18
     },
     "fitted_held_in_place": {
-      "mean_abs_error": 8.1,
+      "mean_abs_error": 8.2,
       "median_abs_error": 3.1,
-      "n": 28,
-      "within_15pct": 24,
-      "within_25pct": 26
+      "n": 26,
+      "within_15pct": 22,
+      "within_25pct": 24
     },
     "no_longer_tested_ids": [
       "pl119_21_child_tax_credit",
@@ -26,25 +26,25 @@
       "tcja_rates_only"
     ],
     "reconstruction": {
-      "mean_abs_error": 35.7,
-      "median_abs_error": 28.7,
-      "n": 40,
-      "within_15pct": 12,
-      "within_25pct": 18
+      "mean_abs_error": 35.3,
+      "median_abs_error": 28.4,
+      "n": 43,
+      "within_15pct": 13,
+      "within_25pct": 20
     },
     "reconstruction_carried_put_back": {
-      "mean_abs_error": 34.8,
-      "median_abs_error": 28.4,
-      "n": 47,
-      "within_15pct": 14,
-      "within_25pct": 21
+      "mean_abs_error": 34.4,
+      "median_abs_error": 27.0,
+      "n": 50,
+      "within_15pct": 15,
+      "within_25pct": 23
     },
     "reconstruction_retired_held_in_place": {
-      "mean_abs_error": 52.9,
-      "median_abs_error": 29.5,
-      "n": 42,
-      "within_15pct": 12,
-      "within_25pct": 18
+      "mean_abs_error": 51.3,
+      "median_abs_error": 29.1,
+      "n": 45,
+      "within_15pct": 13,
+      "within_25pct": 20
     },
     "retired_targets": {
       "n": 2,
@@ -297,10 +297,10 @@
   ],
   "generated_by": "scripts/build_current_evidence.py",
   "leave_one_out": {
-    "mean_abs_error": 32.2,
+    "mean_abs_error": 32.5,
     "median_abs_error": 24.2,
     "n": 19,
-    "not_cross_validatable": 3,
+    "not_cross_validatable": 5,
     "within_15pct": 6
   },
   "out_of_sample": {
@@ -764,10 +764,10 @@
       "tier": "fitted"
     },
     "biden_estate_reform": {
-      "abs_percent_error": 0.0,
-      "model_10yr_billions": -450.0,
-      "official_10yr_billions": -450.0,
-      "tier": "fitted"
+      "abs_percent_error": 22.9,
+      "model_10yr_billions": -331.0,
+      "official_10yr_billions": -429.6,
+      "tier": "reconstruction"
     },
     "biden_high_income_tax": {
       "abs_percent_error": 38.8,
@@ -943,26 +943,26 @@
       "reconstruction": {
         "by_direction": [
           {
-            "design_weighted_mean_abs_error": 36.5,
-            "designs": 27,
+            "design_weighted_mean_abs_error": 36.0,
+            "designs": 28,
             "key": "reduces_deficit",
             "label": "Reduces the deficit",
-            "mean_abs_error": 36.5,
+            "mean_abs_error": 36.0,
             "median_abs_error": 23.6,
-            "n": 27,
+            "n": 28,
             "within_15pct": 8,
             "worst_abs_error": 258.1,
             "worst_policy_id": "steel_tariff_25"
           },
           {
-            "design_weighted_mean_abs_error": 34.1,
-            "designs": 13,
+            "design_weighted_mean_abs_error": 33.9,
+            "designs": 15,
             "key": "adds_to_deficit",
             "label": "Adds to the deficit",
-            "mean_abs_error": 34.1,
+            "mean_abs_error": 33.9,
             "median_abs_error": 38.0,
-            "n": 13,
-            "within_15pct": 4,
+            "n": 15,
+            "within_15pct": 5,
             "worst_abs_error": 80.8,
             "worst_policy_id": "keep_car_loan_deduction"
           }
@@ -981,14 +981,14 @@
             "worst_policy_id": "steel_tariff_25"
           },
           {
-            "design_weighted_mean_abs_error": 29.6,
-            "designs": 15,
+            "design_weighted_mean_abs_error": 29.5,
+            "designs": 18,
             "key": "200_to_1000",
             "label": "$200B to $1,000B",
-            "mean_abs_error": 29.6,
-            "median_abs_error": 30.2,
-            "n": 15,
-            "within_15pct": 6,
+            "mean_abs_error": 29.5,
+            "median_abs_error": 26.5,
+            "n": 18,
+            "within_15pct": 7,
             "worst_abs_error": 82.3,
             "worst_policy_id": "double_enforcement"
           },
@@ -1019,13 +1019,13 @@
             "worst_policy_id": "keep_car_loan_deduction"
           },
           {
-            "design_weighted_mean_abs_error": 28.7,
-            "designs": 5,
+            "design_weighted_mean_abs_error": 27.8,
+            "designs": 6,
             "key": "jct",
             "label": "JCT",
-            "mean_abs_error": 28.7,
-            "median_abs_error": 25.3,
-            "n": 5,
+            "mean_abs_error": 27.8,
+            "median_abs_error": 24.4,
+            "n": 6,
             "within_15pct": 1,
             "worst_abs_error": 49.0,
             "worst_policy_id": "pl119_21_amt_exemption"
@@ -1043,19 +1043,19 @@
             "worst_policy_id": "double_enforcement"
           },
           {
-            "design_weighted_mean_abs_error": 50.3,
-            "designs": 12,
+            "design_weighted_mean_abs_error": 47.7,
+            "designs": 14,
             "key": "other",
             "label": "Other publishers",
-            "mean_abs_error": 50.3,
+            "mean_abs_error": 47.7,
             "median_abs_error": 33.3,
-            "n": 12,
-            "within_15pct": 4,
+            "n": 14,
+            "within_15pct": 5,
             "worst_abs_error": 258.1,
             "worst_policy_id": "steel_tariff_25"
           }
         ],
-        "n": 40,
+        "n": 43,
         "n_unsigned": 0
       }
     }

@@ -37,8 +37,9 @@ Derivation kinds
     other cases' calibration: the exemption/rate machinery (estate), the AMT
     taxpayer-count x average-liability identity, the CTC/EITC per-unit credit
     formula. The Social Security cap rows (payroll) use SSA's wage
-    distribution and no fitted constant, so nothing is held out there and the
-    held-out score is the scored one.
+    distribution, and two of the estate rows CBO's receipts, with no fitted
+    constant, so nothing is held out there and the held-out score is the
+    scored one.
 
 ``bottom_up`` (kind b)
     The annuals are independent free parameters (most of
@@ -49,10 +50,11 @@ Derivation kinds
     reform-action rules.
 
 ``not_cross_validatable``
-    Either the base constant the derivation would use **is** the official
-    target restated (so "deriving" it would just read the answer key), or the
-    target is not a published official score at all. These cases are reported
-    with a reason and are **never folded into the aggregate**.
+    The base constant the derivation would use **is** the official target
+    restated (so "deriving" it would just read the answer key), or the target
+    is not a published official score at all, or the row was added with a method
+    that never had a fitted constant (:data:`NEVER_FITTED_CASES`). These cases
+    are reported with a reason and are **never folded into the aggregate**.
 
 Leakage guard
 -------------
@@ -90,6 +92,7 @@ from ..credits_core import CREDIT_HELD_OUT_MODE
 from ..credits_microdata import CreditMicrodataUnavailable
 from ..estate import (
     ESTATE_HELD_OUT_MODE,
+    ESTATE_MODE_RECEIPTS,
     ESTATE_MODE_REPORTED,
     soi_estate_anchor,
     soi_tax_base_pareto_alpha,
@@ -135,6 +138,20 @@ WITHIN_TOLERANCE_PCT = 15.0
 
 #: Nominal scoring window for the window-average annuals.
 HORIZON_YEARS = 10
+
+#: Rows added with a method that never had a constant fitted to a target (lane
+#: REVIEW-todays-law). Leave-one-out asks what is left of a score once its
+#: fitted constant goes, and these have none to take away, so counting them here
+#: would report the same gap twice: the scorecard's Real-policy checks already
+#: do. The rows that *lost* a fitted constant (Social Security, estate) stay in,
+#: because they were in this average before and dropping them would move it.
+NEVER_FITTED_CASES: frozenset[str] = frozenset(
+    {"amt_repeal_current_law", "ctc_2021_current_law"}
+)
+
+_NEVER_FITTED_REASON = (
+    "no constant was ever fitted to a target, so there is nothing to hold out"
+)
 
 
 # ---------------------------------------------------------------------------
@@ -569,9 +586,11 @@ def derive_estate_annual(case_id: str) -> float | None:
     divided by ten, i.e. the answer key — is gone from
     ``estimate_static_revenue_effect`` outright, so there is nothing left to
     bypass. Nothing here touches :func:`official_target`.
+
+    ``None`` for a row scored from CBO's receipts: it has no fitted annual.
     """
     scenario = ESTATE_TAX_VALIDATION_SCENARIOS.get(case_id)
-    if scenario is None:
+    if scenario is None or scenario.get("mode") == ESTATE_MODE_RECEIPTS:
         return None
     if case_id in ESTATE_UNPUBLISHED_TARGET_CASES:
         return None
@@ -581,7 +600,15 @@ def derive_estate_annual(case_id: str) -> float | None:
 
 
 def run_estate_loo() -> LOOReport:
-    """Leave-one-out over the three estate benchmarks."""
+    """
+    Report the three estate benchmarks.
+
+    Only the exemption extension still carries a fitted annual, and it is held
+    out here through the SOI size distribution. Since lane REVIEW-todays-law
+    the other two are priced from CBO's receipts and the Tax Policy Center's
+    counts of taxable estates, so, as with the Social Security cap rows, the
+    held-out score is the scored one.
+    """
     alpha = soi_tax_base_pareto_alpha()
     anchor = soi_estate_anchor()
     report = LOOReport(
@@ -596,11 +623,38 @@ def run_estate_loo() -> LOOReport:
             f"${anchor.exemption/1e6:.2f}M exemption). Evaluated on the baseline and "
             "reform exemption paths year by year, one year behind the fiscal year "
             "because Form 706 is filed the year after death. Shared base data, not "
-            "per-benchmark constants."
+            "per-benchmark constants. That prices the exemption extension. The 2021 "
+            "bill and repeal are priced from CBO's receipts and Tax Policy Center "
+            "counts of taxable estates; no constant is fitted there, so nothing is "
+            "held out."
         ),
     )
     all_ids = tuple(ESTATE_TAX_VALIDATION_SCENARIOS)
     for case_id in all_ids:
+        scenario = ESTATE_TAX_VALIDATION_SCENARIOS[case_id]
+        if scenario.get("mode") == ESTATE_MODE_RECEIPTS:
+            result = _calibrated_result(validate_estate_policy, case_id)
+            report.cases.append(
+                LOOCase(
+                    module="Estate",
+                    case_id=case_id,
+                    policy_name=scenario["description"],
+                    official_10yr=official_target("Estate", case_id),
+                    official_source=result.official_source,
+                    derivation=DERIVATION_STRUCTURAL,
+                    calibration_set=(),
+                    loo_10yr=result.model_10yr,
+                    calibrated_10yr=result.model_10yr,
+                    percent_error=result.percent_difference,
+                    included=True,
+                    notes=(
+                        "CBO's receipts above the exemption in force and Tax Policy "
+                        "Center counts of taxable estates below it; no estate target "
+                        "enters the calculation."
+                    ),
+                )
+            )
+            continue
         derived = derive_estate_annual(case_id)
         retained = tuple(cid for cid in all_ids if cid != case_id)
         if derived is None:
@@ -693,7 +747,13 @@ def derive_amt_annual(case_id: str) -> float | None:
 
 
 def run_amt_loo() -> LOOReport:
-    """Leave-one-out over the three AMT benchmarks."""
+    """
+    Leave-one-out over the AMT benchmarks.
+
+    The two individual rows on the law before July 2025 are derivable. The
+    corporate row's base constant is its target restated, and the repeal row on
+    today's law never had a fitted constant; both are listed with that reason.
+    """
     report = LOOReport(
         module="AMT",
         mechanism=(
@@ -710,8 +770,28 @@ def run_amt_loo() -> LOOReport:
     )
     all_ids = tuple(AMT_VALIDATION_SCENARIOS_COMPARE)
     for case_id in all_ids:
+        if case_id in NEVER_FITTED_CASES:
+            report.cases.append(
+                _build_case(
+                    module="AMT",
+                    case_id=case_id,
+                    registry=AMT_VALIDATION_SCENARIOS_COMPARE,
+                    runner=validate_amt_policy,
+                    derived_annual=None,
+                    derivation=DERIVATION_NONE,
+                    calibration_set=(),
+                    notes=(
+                        "The score is CBO's own projection of the tax on today's "
+                        "law, read year by year."
+                    ),
+                    exclusion_reason=_NEVER_FITTED_REASON,
+                )
+            )
+            continue
         derived = derive_amt_annual(case_id)
-        retained = tuple(cid for cid in all_ids if cid != case_id)
+        retained = tuple(
+            cid for cid in all_ids if cid != case_id and cid not in NEVER_FITTED_CASES
+        )
         if derived is None:
             report.cases.append(
                 _build_case(
@@ -783,11 +863,12 @@ def derive_credit_annual(case_id: str) -> float | None:
     refundability, an eligibility expansion and a phase-out threshold are all
     invisible to it.
 
-    Returns ``None`` when the policy has no CTC or EITC schedule to move, or
-    when the microdata file carries no dependent ages.
+    Returns ``None`` when the policy has no CTC or EITC schedule to move, when
+    the microdata file carries no dependent ages, or for a row that never had a
+    fitted annual (:data:`NEVER_FITTED_CASES`).
     """
     scenario = TAX_CREDIT_VALIDATION_SCENARIOS.get(case_id)
-    if scenario is None:
+    if scenario is None or case_id in NEVER_FITTED_CASES:
         return None
     policy = scenario["policy_factory"](**scenario.get("kwargs", {}))
     policy.mode = CREDIT_HELD_OUT_MODE
@@ -798,7 +879,12 @@ def derive_credit_annual(case_id: str) -> float | None:
 
 
 def run_credits_loo() -> LOOReport:
-    """Leave-one-out over the three tax-credit benchmarks."""
+    """
+    Leave-one-out over the tax-credit benchmarks.
+
+    Three carry a fitted annual and are re-derived per family. The 2021 child
+    credit on today's law never had one, and is listed with that reason.
+    """
     report = LOOReport(
         module="Credits",
         mechanism=(
@@ -813,8 +899,28 @@ def run_credits_loo() -> LOOReport:
     )
     all_ids = tuple(TAX_CREDIT_VALIDATION_SCENARIOS)
     for case_id in all_ids:
+        if case_id in NEVER_FITTED_CASES:
+            report.cases.append(
+                _build_case(
+                    module="Credits",
+                    case_id=case_id,
+                    registry=TAX_CREDIT_VALIDATION_SCENARIOS,
+                    runner=validate_credit_policy,
+                    derived_annual=None,
+                    derivation=DERIVATION_NONE,
+                    calibration_set=(),
+                    notes=(
+                        "Worked out family by family over the Census survey file "
+                        "against today's credit, year by year."
+                    ),
+                    exclusion_reason=_NEVER_FITTED_REASON,
+                )
+            )
+            continue
         derived = derive_credit_annual(case_id)
-        retained = tuple(cid for cid in all_ids if cid != case_id)
+        retained = tuple(
+            cid for cid in all_ids if cid != case_id and cid not in NEVER_FITTED_CASES
+        )
         report.cases.append(
             _build_case(
                 module="Credits",

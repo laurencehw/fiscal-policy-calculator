@@ -1,14 +1,14 @@
 """
 Core tax credit types, constants, and helper functions.
 
-Two scoring modes (owner Decision 1)
-------------------------------------
+Three scoring modes
+-------------------
 ``TaxCreditPolicy.mode`` selects between:
 
 ``reported``
     Return the calibrated ``annual_revenue_change_billions`` — the window
-    average fitted to an official score. This is the app default, and it is
-    what every shipped preset uses.
+    average fitted to an official score. This is the default (owner
+    Decision 1).
 
 ``derived``
     Build the counterfactual and reform credit schedules from the policy's own
@@ -17,7 +17,13 @@ Two scoring modes (owner Decision 1)
     held-out validation path, where reading a constant fitted to the target
     would be reading the answer key.
 
-The distinction matters more here than in any other calibrated module: all
+``current_law``
+    Child credit only: compare the proposal with today's credit, family by
+    family in each year (:mod:`fiscal_model.credits_current_law`). The site's
+    proposal to restore the 2021 credit uses it. The other two modes start from
+    the law before July 2025.
+
+The distinction between the first two matters more here than in any other calibrated module: all
 three credit benchmarks carry an annual that is exactly the published target
 divided by ten, so their by-construction error is arithmetic rather than
 evidence (owner Decision 5).
@@ -42,9 +48,13 @@ CREDIT_MODE_REPORTED = "reported"
 #: Score per unit over the CPS microdata.
 CREDIT_MODE_DERIVED = "derived"
 
-CREDIT_MODES = (CREDIT_MODE_REPORTED, CREDIT_MODE_DERIVED)
+#: Score a child credit against today's credit, year by year
+#: (planning/lanes/REVIEW_todays_law.md).
+CREDIT_MODE_CURRENT_LAW = "current_law"
 
-#: What the app and every shipped preset use. Stays ``reported`` until the
+CREDIT_MODES = (CREDIT_MODE_REPORTED, CREDIT_MODE_DERIVED, CREDIT_MODE_CURRENT_LAW)
+
+#: The default mode. Stays ``reported`` until the
 #: derived path beats the fitted one on this module's benchmarks — Decision 1's
 #: own rule. Read ``planning/lanes/L3_credits.md`` §4 before flipping it: with
 #: Decision 5 the fitted rows are the target restated, so "beats fitted" is not
@@ -202,7 +212,7 @@ class TaxCreditPolicy(TaxPolicy):
     #: its start, which is a band rather than a rate.
     phase_out_end_single: float = 0.0
     phase_out_end_married: float = 0.0
-    #: ``reported`` or ``derived`` — see the module docstring.
+    #: ``reported``, ``derived`` or ``current_law`` — see the module docstring.
     mode: str = CREDIT_APP_MODE
 
     def __post_init__(self):
@@ -211,6 +221,11 @@ class TaxCreditPolicy(TaxPolicy):
             self.policy_type = PolicyType.TAX_CREDIT
         if self.mode not in CREDIT_MODES:
             raise ValueError(f"mode must be one of {CREDIT_MODES}, got {self.mode!r}")
+        if (
+            self.mode == CREDIT_MODE_CURRENT_LAW
+            and self.credit_type != CreditType.CHILD_TAX_CREDIT
+        ):
+            raise ValueError("current_law mode scores a child tax credit only")
         super().__post_init__()
 
     # ------------------------------------------------------------------
@@ -247,9 +262,8 @@ class TaxCreditPolicy(TaxPolicy):
         the difference between the two regimes, which is the largest single
         term in a permanent-CTC score.
 
-        Everything else is read off the policy's own fields, including the
-        levers that had no reader — ``expand_qualifying_age``,
-        ``make_fully_refundable`` and ``remove_phase_out``.
+        Everything else is read off the policy's own fields
+        (:meth:`child_credit_parameters`).
         """
         from .credits_microdata import (
             CreditSchedule,
@@ -264,6 +278,14 @@ class TaxCreditPolicy(TaxPolicy):
                 else current_law_ctc_schedule()
             )
 
+        return baseline_for_year, CreditSchedule(params=self.child_credit_parameters())
+
+    def child_credit_parameters(self) -> dict[str, float | bool | int]:
+        """The proposal's child credit, as household-calculator settings.
+
+        Reads the levers that had no reader before — ``expand_qualifying_age``,
+        ``make_fully_refundable`` and ``remove_phase_out``.
+        """
         credit = self.max_credit_per_unit or CTC_CURRENT_LAW["credit_per_child"]
         params: dict[str, float | bool | int] = {
             "ctc_amount": credit,
@@ -315,7 +337,7 @@ class TaxCreditPolicy(TaxPolicy):
             params["ctc_phaseout_start_low_single"] = high_single
             params["ctc_phaseout_start_low_married"] = high_married
 
-        return baseline_for_year, CreditSchedule(params=params)
+        return params
 
     def _eitc_schedules(self):
         """Counterfactual and reform EITC schedules, or ``None``.
@@ -395,8 +417,11 @@ class TaxCreditPolicy(TaxPolicy):
 
         ``None`` for a credit with no statutory schedule for the per-unit path
         to move — an ``OTHER``-type policy that is neither a CTC or EITC reform
-        nor a per-person rebate.
+        nor a per-person rebate. ``None`` also in ``current_law`` mode, where
+        both sides change every year (:mod:`fiscal_model.credits_current_law`).
         """
+        if self.mode == CREDIT_MODE_CURRENT_LAW:
+            return None
         if self.credit_type == CreditType.CHILD_TAX_CREDIT:
             return self._ctc_schedules()
         if self.credit_type == CreditType.EARNED_INCOME_CREDIT:
@@ -483,9 +508,13 @@ class TaxCreditPolicy(TaxPolicy):
         CPS path is the fallback for the policies the identity cannot express
         — a pure refundability or phase-out change, which used to return the
         flat -50.0 / -5.0 constants no code path could reach with a real
-        number behind them.
+        number behind them. In ``current_law`` mode it is the average over the
+        policy's window.
         """
         del baseline_revenue, use_real_data
+
+        if self.mode == CREDIT_MODE_CURRENT_LAW:
+            return float(np.mean([effect for _, effect in self.current_law_path()]))
 
         if self.mode == CREDIT_MODE_DERIVED:
             derived = self.derived_window_average()
@@ -512,17 +541,41 @@ class TaxCreditPolicy(TaxPolicy):
 
         return 0.0
 
+    def scores_by_year(self) -> bool:
+        return self.mode == CREDIT_MODE_CURRENT_LAW or super().scores_by_year()
+
+    def current_law_path(self) -> list[tuple[int, float]]:
+        """Revenue against today's credit in each year of the window, $B."""
+        from .credits_current_law import annual_effect
+
+        years = range(self.start_year, self.start_year + self.duration_years)
+        return [(year, annual_effect(self, year)) for year in years]
+
+    def estimate_static_revenue_effect_for_year(
+        self,
+        baseline_revenue: float,
+        *,
+        use_real_data: bool = True,
+        year: int | None = None,
+        threshold_deflator: float = 1.0,
+    ) -> float:
+        if year is None or self.mode != CREDIT_MODE_CURRENT_LAW:
+            return self.estimate_static_revenue_effect(baseline_revenue, use_real_data)
+        from .credits_current_law import annual_effect
+
+        return annual_effect(self, int(year))
+
     def uses_window_average_annual(self) -> bool:
         """Whether this policy's annual is already a window average.
 
-        True for a fitted ``annual_revenue_change_billions`` and true in
-        ``derived`` mode, where the CPS path averages over the window itself.
+        True for a fitted ``annual_revenue_change_billions`` and true in the
+        other two modes, where the survey file is averaged over the window.
         Growing either again would double-count the window's own growth — the
         residual ``docs/VALIDATION_NOTES.md`` §2 records for the Biden CTC.
         """
         return (
             self.annual_revenue_change_billions is not None
-            or self.mode == CREDIT_MODE_DERIVED
+            or self.mode in (CREDIT_MODE_DERIVED, CREDIT_MODE_CURRENT_LAW)
         )
 
     def estimate_behavioral_offset(self, static_effect: float) -> float:
@@ -532,6 +585,8 @@ class TaxCreditPolicy(TaxPolicy):
         When ``annual_revenue_change_billions`` is an explicit window-average
         calibration to an official score, skip additional behavioral haircuts
         so we do not erode a figure that already embeds official assumptions.
+        ``current_law`` mode has no response either: the flat 5% below has no
+        source, and conventional estimates hold work and total income fixed.
 
         All three live branches carry the **same sign as** ``static_effect``,
         the convention
@@ -546,7 +601,10 @@ class TaxCreditPolicy(TaxPolicy):
         EITC, so no benchmark and no preset reaches the fallback; Tailor and
         the composer do.
         """
-        if self.annual_revenue_change_billions is not None:
+        if (
+            self.annual_revenue_change_billions is not None
+            or self.mode == CREDIT_MODE_CURRENT_LAW
+        ):
             return 0.0
 
         if self.credit_type == CreditType.EARNED_INCOME_CREDIT:

@@ -109,6 +109,11 @@ export function buildCatalog(): BuildRow[] {
   );
 }
 
+/** Every topic in the Build catalog, in its order, including one whose rows are all archived. */
+export function catalogAreas(): string[] {
+  return [...new Set(read<BuildRow[]>("build-catalog.json").map((row) => row.area))];
+}
+
 /** Build's interaction channels and the microsim's measured overlaps (bet 4). */
 export function packageJoint(): PackageJoint {
   return read<PackageJoint>("package-joint.json");
@@ -259,9 +264,8 @@ export function presetsByArea(): { area: string; presets: PresetInfo[] }[] {
   }
   // The illustrative group (unfitted reconstructions) comes after the live areas, as in
   // the app, and the archived pre-2025-law group comes last of all.
-  const catalog = buildCatalog();
-  const illustrative = new Set(catalog.filter((row) => row.illustrative).map((row) => row.area));
-  const areas = [...new Set(catalog.map((row) => row.area))].filter((a) => a !== ARCHIVED_AREA);
+  const illustrative = new Set(buildCatalog().filter((row) => row.illustrative).map((row) => row.area));
+  const areas = catalogAreas();
   const order = [
     ...areas.filter((a) => !illustrative.has(a)),
     "Other",

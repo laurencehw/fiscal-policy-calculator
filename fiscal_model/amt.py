@@ -12,7 +12,7 @@ Key data sources:
 - JCT: TCJA scores, revenue estimates
 - Tax Policy Center: AMT taxpayer estimates
 
-Current Law (TCJA, through 2025):
+2025 law (TCJA):
 - Single exemption: $88,100 (2025), phased out above $626,350
 - MFJ exemption: $137,000 (2025), phased out above $1,218,700
 - Rates: 26% on first $232,600 (MFJ), 28% above
@@ -29,10 +29,13 @@ benchmarks describe, and what TPC T25-0049 projects):
 
 Enacted current law from 2026 (P.L. 119-21 sec. 70107) -- expressible as a
 reform via ``create_pl119_21_amt`` but NOT the derived path's baseline, because
-no TPC vintage projects a post-OBBBA AMT path:
+no TPC vintage projects a post-OBBBA AMT path. CBO's February 2026 projection
+does, and ``current_law`` mode reads it:
 - TCJA exemption made permanent ($140,200 MFJ in 2026)
 - Phase-out thresholds reset DOWN to $500,000 / $1,000,000
 - Claw-back rate raised from 25% to 50%
+- Taxpayers affected: 0.6M in 2026, 0.4M in 2035
+- Revenue: $7.0B in 2026, $8.2B in 2035
 
 Corporate AMT (IRA 2022, permanent):
 - 15% on adjusted financial statement income
@@ -42,11 +45,12 @@ Corporate AMT (IRA 2022, permanent):
 Scoring modes
 -------------
 Every policy in this module carries a ``mode``. ``reported`` scores the fitted
-``annual_revenue_change_billions`` constant and is what the shipped app uses;
-``derived`` ignores it and prices the policy from the published year-indexed
-AMT path in ``data_files/amt/tpc_t25_0049_aggregate_amt.csv`` through the
-module's own exemption machinery. See the SCORING MODES block below for which
-path each caller takes and why.
+``annual_revenue_change_billions`` constant and is the default; ``derived``
+ignores it and prices the policy from the published year-indexed AMT path in
+``data_files/amt/tpc_t25_0049_aggregate_amt.csv`` through the module's own
+exemption machinery; ``current_law`` scores a full repeal as the tax CBO
+projects under today's law. See the SCORING MODES block below for which path
+each caller takes and why.
 """
 
 import csv
@@ -58,6 +62,7 @@ from pathlib import Path
 
 import numpy as np
 
+from . import cbo_income_detail
 from .policies import PolicyType, TaxPolicy
 
 
@@ -81,9 +86,19 @@ AMT_MODE_REPORTED = "reported"
 #: path (TPC T25-0049) through this module's own exemption machinery.
 AMT_MODE_DERIVED = "derived"
 
-AMT_MODES = (AMT_MODE_REPORTED, AMT_MODE_DERIVED)
+#: Score a full individual repeal as the AMT CBO projects under today's law,
+#: year by year (planning/lanes/REVIEW_todays_law.md).
+AMT_MODE_CURRENT_LAW = "current_law"
 
-#: What the shipped app scores. Decision 1 keeps a module on ``reported``
+AMT_MODES = (AMT_MODE_REPORTED, AMT_MODE_DERIVED, AMT_MODE_CURRENT_LAW)
+
+#: The CBO projection ``current_law`` mode reads: individual AMT liability by
+#: calendar year.
+AMT_PROJECTION_VINTAGE = "cbo_feb_2026"
+AMT_PROJECTION_SERIES = "rev_iit_tax_amt"
+
+#: The default. The site's individual repeal names ``current_law`` instead.
+#: Decision 1 keeps a module on ``reported``
 #: until its derived error beats its fitted error, and it still does not —
 #: re-run against the corrected targets on 2026-09-02
 #: (``planning/lanes/PROVENANCE_amt_insulin.md``), derived wins one of the
@@ -97,8 +112,7 @@ AMT_MODES = (AMT_MODE_REPORTED, AMT_MODE_DERIVED)
 #: ``repeal_corporate_amt``     $220B        +0.05%      +14.6%     reported
 #: ===========================  ===========  ==========  =========  ==========
 #:
-#: Mean 22.3% reported against 54.2% derived, so every preset stays on
-#: ``reported`` and no shipped number changes. Read the two losing rows before
+#: Mean 22.3% reported against 54.2% derived. Read the two losing rows before
 #: treating that as evidence for the fitted path: both targets are reproduced
 #: by a constant fitted to them, so their ~0% is bookkeeping. The one row with
 #: a target no constant was fitted to is the row derived wins.
@@ -886,8 +900,8 @@ class AMTPolicy(TaxPolicy):
 
     Scoring modes
     -------------
-    ``reported`` (the app default) returns ``annual_revenue_change_billions``
-    when it is set, which is what every shipped preset does today.
+    ``reported`` (the default) returns ``annual_revenue_change_billions``
+    when it is set.
 
     ``derived`` ignores that constant and prices each year as
     ``payers(exemption, year) x average liability(exemption, year)``, netted
@@ -895,12 +909,16 @@ class AMTPolicy(TaxPolicy):
     both legs anchored on TPC T25-0049. The result is a year path rather than a
     level, and it reaches the scoring engine through
     :meth:`get_phase_in_factor` — see that method for why.
+
+    ``current_law`` prices a full individual repeal and nothing else: the loss
+    in each year is what CBO projects the tax to collect.
     """
 
     # AMT type
     amt_type: AMTType = field(default=AMTType.INDIVIDUAL)
 
-    # Scoring mode: "reported" (fitted annual) or "derived" (structural path)
+    # Scoring mode: "reported" (fitted annual), "derived" (structural path) or
+    # "current_law" (a full repeal, from CBO's projection)
     mode: str = AMT_APP_MODE
 
     # TCJA extension
@@ -951,6 +969,10 @@ class AMTPolicy(TaxPolicy):
             raise ValueError(
                 f"mode must be one of {AMT_MODES}, got {self.mode!r}"
             )
+        if self.mode == AMT_MODE_CURRENT_LAW and not (
+            self.amt_type == AMTType.INDIVIDUAL and self.repeal_individual_amt
+        ):
+            raise ValueError("current_law mode prices a full individual AMT repeal only")
         super().__post_init__()
 
     def get_exemption_for_year(
@@ -1122,6 +1144,33 @@ class AMTPolicy(TaxPolicy):
             )
         return 0.0
 
+    def scores_by_year(self) -> bool:
+        return self.mode == AMT_MODE_CURRENT_LAW or super().scores_by_year()
+
+    def current_law_effect(self, year: int) -> float:
+        """Revenue lost by repeal in ``year``: all the AMT CBO projects, $B."""
+        projected = cbo_income_detail.series(AMT_PROJECTION_VINTAGE, AMT_PROJECTION_SERIES)
+        if year not in projected:
+            raise ValueError(f"CBO's AMT projection does not cover {year}")
+        return -projected[year]
+
+    def current_law_path(self) -> list[tuple[int, float]]:
+        """The ``current_law`` effects across the policy's own window."""
+        years = range(self.start_year, self.start_year + self.duration_years)
+        return [(year, self.current_law_effect(year)) for year in years]
+
+    def estimate_static_revenue_effect_for_year(
+        self,
+        baseline_revenue: float,
+        *,
+        use_real_data: bool = True,
+        year: int | None = None,
+        threshold_deflator: float = 1.0,
+    ) -> float:
+        if year is None or self.mode != AMT_MODE_CURRENT_LAW:
+            return self.estimate_static_revenue_effect(baseline_revenue, use_real_data)
+        return self.current_law_effect(int(year))
+
     def derived_annual_effect(self, year: int) -> float:
         """
         Structural individual-AMT revenue effect in ``year``, in billions.
@@ -1206,7 +1255,9 @@ class AMTPolicy(TaxPolicy):
         set. In ``derived`` mode the constant is ignored and the answer is
         :meth:`derived_anchor_effect` -- the first non-zero year of the
         structural path; every year, including the anchor's own, then arrives
-        through :meth:`get_phase_in_factor`.
+        through :meth:`get_phase_in_factor`. In ``current_law`` mode it is the
+        average year of the policy's window, and the engine asks
+        :meth:`estimate_static_revenue_effect_for_year` for each year instead.
 
         Args:
             baseline_revenue: Baseline revenue (unused; AMT is scored from its
@@ -1216,6 +1267,10 @@ class AMTPolicy(TaxPolicy):
         Returns:
             Revenue change in billions (negative = revenue loss)
         """
+        if self.mode == AMT_MODE_CURRENT_LAW:
+            path = self.current_law_path()
+            return sum(effect for _year, effect in path) / len(path)
+
         if self.mode == AMT_MODE_REPORTED and self.annual_revenue_change_billions is not None:
             return self.annual_revenue_change_billions
 
@@ -1307,14 +1362,17 @@ def create_repeal_individual_amt(
     """
     Create policy to fully repeal the individual AMT.
 
-    This eliminates all individual AMT revenue.
-    Under TCJA, this is ~$5B/year, growing to ~$75B/year after sunset.
+    The site asks for ``mode="current_law"``: the loss is the $7B to $8B a year
+    CBO projects the tax to collect on today's law.
 
-    If starting post-2025 (after sunset), the 10-year cost is ~$450B.
-    If starting in 2025 (before sunset), cost is lower (~$50B over 10 years).
+    The default mode keeps the older comparison, on the law before July 2025.
+    There the AMT raised about $5B a year through 2025 and was due to raise far
+    more after that, so a repeal from 2026 costs about $450B over ten years.
     """
-    # Cost depends on whether TCJA is still in effect
-    if start_year <= 2025:
+    annual_cost: float | None
+    if mode == AMT_MODE_CURRENT_LAW:
+        annual_cost = None  # CBO's projection, year by year
+    elif start_year <= 2025:
         # TCJA still in effect - lower revenue to lose
         annual_cost = -5.0  # ~$5B/year under TCJA
     else:
@@ -1561,7 +1619,9 @@ def estimate_amt_revenue(policy: AMTPolicy) -> dict:
     """
     annual_static = policy.estimate_static_revenue_effect(0)
 
-    if policy.mode == AMT_MODE_DERIVED and policy.amt_type == AMTType.INDIVIDUAL:
+    if policy.mode == AMT_MODE_CURRENT_LAW:
+        annual_effects = np.array([effect for _, effect in policy.current_law_path()])
+    elif policy.mode == AMT_MODE_DERIVED and policy.amt_type == AMTType.INDIVIDUAL:
         # Derived mode already knows every year; do not re-grow it.
         annual_effects = np.array(
             [effect for _, effect in policy.derived_revenue_path()],
@@ -1584,5 +1644,6 @@ def estimate_amt_revenue(policy: AMTPolicy) -> dict:
         "annual_static": annual_static,
         "ten_year_static": ten_year_static,
         "behavioral_offset": ten_year_behavioral,
-        "net_effect": ten_year_static + ten_year_behavioral,
+        # Same-signed with the static effect, so it is taken off.
+        "net_effect": ten_year_static - ten_year_behavioral,
     }

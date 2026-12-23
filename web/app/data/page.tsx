@@ -180,9 +180,10 @@ years <- one$conventional$year_by_year`}</code>
           there is not a test. <Link href="/methods">Methods</Link> explains each tier. Snapshots written from December 2026 also
           carry the sealed checks and every benchmark row with its tier. Presets scored against law from before July
           2025 say so in their <code>law_status</code> field. The five tariff presets are measured against the
-          tariffs in place in 2024, and since December 2026 their <code>scored_against</code> field says so. Build&apos;s list prices are standalone scores that the
-          site adds up. Build&apos;s calculator total, shown beside that sum, is built from the presets&apos; own
-          figures.
+          tariffs in place in 2024, and the IRS funding preset against the law before the 2022 act that provided
+          the money. Since December 2026 their <code>scored_against</code> field says so. Build&apos;s list prices
+          are standalone scores that the site adds up. Build&apos;s calculator total, shown beside that sum, is
+          built from the presets&apos; own figures.
         </p>
         <p>
           The fingerprint covers everything in the snapshot apart from its id, dates, notes, commit and chain fields.

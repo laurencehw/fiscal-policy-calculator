@@ -1020,7 +1020,7 @@ def starting_package_eligible(option: Any) -> bool:
     A starting package adds list prices, so every figure in it should be a
     published score of the policy as it stands under current law. Left out:
     illustrative rows, figures that are this repository's own estimate or a
-    retired target, presets whose score answers the pre-2025 question
+    retired target, presets scored against an older law
     (``PolicyStatus.pre_2025_law``), the tariffs, whose scores are changes from
     2024's tariffs while the baseline already counts the ones imposed since
     (``PolicyStatus.scored_against``), and provisions already enacted, which are

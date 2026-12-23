@@ -133,7 +133,7 @@ _SCORE_ONLY_ENTRIES: dict[str, dict[str, Any]] = {
         "build_id": "mortgage-deduction-eliminate",
         "area": "Tax Expenditures",
     },
-    "📋 Eliminate SALT Deduction (-$1.62T)": {
+    "📋 Eliminate SALT Deduction (-$207B)": {
         "build_id": "salt-deduction-eliminate",
         "area": "Tax Expenditures",
     },

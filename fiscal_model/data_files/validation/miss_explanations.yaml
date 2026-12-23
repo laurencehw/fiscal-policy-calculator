@@ -21,9 +21,25 @@
 # pl119_21_personal_exemption_termination and tcja_rates_only. The AMT and SALT
 # rows are scored by their own modules now and have new drafts, and the estate
 # row's gap is past 15 percent for the first time.
+# 2026-12-23, lane REVIEW-todays-law: two rows qualify for the first time and
+# arrive as drafts. amt_repeal_current_law is a new row, and biden_estate_reform
+# stopped repeating its own target.
 
 schema_version: 1
 entries:
+  amt_repeal_current_law:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    needs: null
+    causes:
+      - code: baseline_vintage
+        summary: "Repealing a tax costs about what the tax would have raised. CBO expects the AMT to raise $74.6 billion over 2027-2036, and this calculator uses that. Tax Foundation's estimate is 3.6 times as large, and its page does not explain the difference."
+        share_note: null
+        drawn_from:
+          - known_limitations
+          - notes
+
   auto_tariff_25:
     tier: reconstruction
     status: approved
@@ -66,6 +82,23 @@ entries:
           - known_limitations
           - notes
           - source_note
+
+  biden_estate_reform:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    # Two other limits on file are not listed as causes. Leaving out the unused
+    # exemption a widow or widower can take over raises this estimate, which works
+    # against the direction of the gap, and nothing on file says which way the
+    # newer receipts or the 2026 counts move it.
+    needs: null
+    causes:
+      - code: scope_mismatch
+        summary: "JCT's total covers the whole 2021 bill, which also limits valuation discounts and tightens the rules for trusts and gifts. This calculator scores the $3.5M exemption and the higher rates alone, and JCT prints no line for those two."
+        share_note: "For scale, Treasury put its own package of trust rules at $83.8B and its valuation rules at $12.2B over FY2025-2034."
+        drawn_from:
+          - known_limitations
+          - notes
 
   biden_full_international:
     tier: reconstruction

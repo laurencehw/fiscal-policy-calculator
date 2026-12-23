@@ -182,7 +182,9 @@ def _preset_json_to_doc(
     status = index_meta.get("status") or {}
     # An archived or tariff score is not a change from the CBO baseline, so it
     # must not carry that baseline's name (web/lib/lawStatus.ts does the same).
-    measured = "pre-2025 law" if status.get("pre_2025_law") else status.get("scored_against")
+    measured = status.get("scored_against") or (
+        "pre-2025 law" if status.get("pre_2025_law") else None
+    )
     basis = f"measured against {measured}" if measured else f"{vintage} CBO baseline"
 
     direction = (

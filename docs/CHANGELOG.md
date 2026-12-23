@@ -3,6 +3,19 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-23 — The household proposals are scored against today's law
+
+Record: [`planning/lanes/REVIEW_todays_law.md`](../planning/lanes/REVIEW_todays_law.md). Erratum `ERR-2026-013`.
+
+- **The error.** Every proposal page names CBO's February 2026 baseline, which contains the July 2025 tax law. Four proposals were scored from older law anyway, because each repeated a typed-in yearly amount: the 2021 child credit, a $3.5 million estate exemption with a 45% rate, ending the estate tax, and repealing the individual AMT. The SALT deduction's list price was a December 2024 estimate on a law where the cap had lapsed. IRS funding was marked as law in force after Congress had taken back $53.5B of it, and the clean-energy extension assumed credits that no longer run to 2032.
+- **Proposals, FY2026–2035:** child credit +$1,600.0B → **+$700.4B**, estate exemption and rate −$450.0B → **−$431.7B**, estate repeal +$350.0B → **+$352.0B**, AMT repeal +$450.9B → **+$73.1B**. The two estate totals barely move, but the old ones were a rounded 2021 score of a broader bill and a guess.
+- **How.** The child credit compares the two credits family by family in each year, on the Census Bureau's survey at its own weights. The estate proposals start from what CBO projects the tax to collect and add Tax Policy Center counts of estates below today's exemption. An AMT repeal costs what CBO projects the AMT to collect.
+- **Comparisons:** the child credit is compared with Tax Foundation's December 2026 estimate for the same design (**5.0%** over), the AMT repeal with Tax Foundation's (**72.5%** under, and its page does not explain the difference), and the estate cut with JCT's 2021 score of a broader bill, on the law and years JCT scored (**22.9%** under). Estate repeal reads 1.1% under Tax Foundation, which compares two projections and says little about the calculator.
+- **What counts as a test:** the estate row had repeated its own target, so it leaves the tuned rows, which go from 19 to 18, mean 3.5% → **3.7%**. Real-policy checks go from 40 to 43, mean 35.7% → **35.3%**. The 44 option checks do not move.
+- **List prices on Build:** child credit $1,600B → **$553.2B**, estate −$450B → **−$429.6B**, AMT $450B → **$271.1B**, SALT elimination −$1,621.0B → **−$207.2B**. IRS funding and the clean-energy extension move to the archived group and leave a package on today's law.
+- **"Who pays" for the child credit** splits the total with the score's own families, one fifth of families at a time. The lowest fifth gets 22.6% of it. The old table said 5.6%, because the household file it used has lost most families that file no return.
+- **API:** in `site_data/views/`, a table built from a score's own families has `engine: "score"`, counts families instead of returns, and has no tax rates and no deciles.
+
 ## 2026-12-23 — Every "Who pays" split has a source
 
 Record: [`planning/lanes/REVIEW_distribution_sources.md`](../planning/lanes/REVIEW_distribution_sources.md). Erratum `ERR-2026-012`. No score, comparison or list price moved.

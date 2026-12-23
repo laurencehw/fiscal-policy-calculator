@@ -115,7 +115,7 @@ export function explainDisagreement(args: {
       value: matched,
       change,
       sources: ["values"],
-      why: "Same model, asked the published estimate's question: its years and the law it starts from. Choosing the starting point is a judgment, not an error.",
+      why: "Same model, set to the published estimate's terms: its years, the law it starts from and, where the calculator can, the same people and provisions. Choosing those terms is a judgment, not an error.",
     });
   }
   const residual = published - matched;

@@ -14,6 +14,7 @@ import plotly.graph_objects as go
 from fiscal_model.distribution_reporting import (
     distribution_not_representable as _distribution_not_representable,
 )
+from fiscal_model.distribution_table import table_notes
 from fiscal_model.published_distributions import whole_tax_break_for
 from fiscal_model.ui.a11y import ChartDescription, render_accessible_chart
 from fiscal_model.ui.charts import apply_base_layout
@@ -86,7 +87,9 @@ def _render_calibration_warning(st_module: Any, policy: Any) -> None:
     )
 
 
-def _render_table_source(st_module: Any, dist_analysis: Any, use_microsim: bool) -> None:
+def _render_table_source(
+    st_module: Any, policy: Any, dist_analysis: Any, use_microsim: bool
+) -> None:
     """Say where the table under this comes from."""
     published = getattr(dist_analysis, "published", None)
     if published is not None:
@@ -102,6 +105,15 @@ def _render_table_source(st_module: Any, dist_analysis: Any, use_microsim: bool)
     engine_label = getattr(dist_analysis, "engine", None) or (
         "microsim" if use_microsim else "synthetic"
     )
+    if engine_label == "score":
+        st_module.info(
+            escape_markdown_dollars(
+                "This table is the score itself, which adds up families one by one.\n\n"
+                + "\n\n".join(table_notes(policy, dist_analysis))
+            )
+        )
+        st_module.caption("Groups are ranked by adjusted gross income (AGI) per family.")
+        return
     if str(engine_label).lower().startswith("micro"):
         st_module.info(
             "🟢 Return-level microsimulation "
@@ -200,7 +212,7 @@ def render_distribution_tab(
 
         # Rendered on every run, including a cached rerun, so the table never
         # appears without the sentence saying which engine made it.
-        _render_table_source(st_module, dist_analysis, use_microsim)
+        _render_table_source(st_module, policy, dist_analysis, use_microsim)
 
         if _distribution_not_representable(policy, dist_analysis):
             st_module.info(

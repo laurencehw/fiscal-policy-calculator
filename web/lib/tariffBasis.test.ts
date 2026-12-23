@@ -15,6 +15,7 @@ import {
   baselineTariffNote,
   chipText,
   chipWorthy,
+  isArchived,
   scoredAgainst,
 } from "./lawStatus";
 import { ogCard } from "./ogcard";
@@ -203,7 +204,8 @@ test("the API's summary carries the starting point, and an older snapshot reads 
 });
 
 test("in the export, the five tariffs and nothing else are measured against 2024's tariffs", () => {
-  const named = presets().filter((info) => info.status?.scored_against);
+  // One archived proposal also names its own starting point (lawStatus.test.ts).
+  const named = presets().filter((info) => info.status?.scored_against && !isArchived(info.status));
   assert.deepEqual(named.map((info) => info.id).sort(), TARIFF_IDS);
   for (const info of named) {
     assert.equal(info.status!.scored_against, IN_2024, info.id);
@@ -212,7 +214,7 @@ test("in the export, the five tariffs and nothing else are measured against 2024
     assert.ok(info.status!.as_of > "2026-02-20", info.id);
     assert.doesNotMatch(baselineEyebrow("FY2026-2035", manifest().baseline_vintages[0], info.status), /· CBO/, info.id);
   }
-  const byBuild = buildCatalog().filter((row) => row.status?.scored_against);
+  const byBuild = buildCatalog().filter((row) => row.status?.scored_against && !isArchived(row.status));
   assert.deepEqual(byBuild.map((row) => row.build_id).sort(), TARIFF_IDS);
 });
 

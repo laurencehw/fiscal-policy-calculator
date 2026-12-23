@@ -116,8 +116,9 @@ export type LawStatus = {
   /** The score is measured against law before P.L. 119-21, not the current baseline. */
   pre_2025_law: boolean;
   /**
-   * What a tariff score is a change from, "the tariffs in place in 2024", since the
-   * CBO baseline already counts the tariffs imposed later. Null on every other score.
+   * What the score is a change from, when the status names it: "the tariffs in place in
+   * 2024" for a tariff, since the CBO baseline already counts the tariffs imposed later,
+   * and the law before the 2022 act for the IRS funding. Null on every other score.
    */
   scored_against?: string | null;
   as_of: string;
@@ -127,7 +128,8 @@ export type LawStatus = {
 
 /**
  * One pre-2025-law preset on the current-law baseline. "already_law" is $0;
- * "same_as" is another preset's stored score; "not_computed" has no figure.
+ * "same_as" is another preset's stored score; "not_computed" has no figure, and
+ * `already_ended_billions` is set when part of the proposal is already law.
  */
 export type CurrentLaw = {
   kind: "already_law" | "same_as" | "not_computed";
@@ -428,7 +430,7 @@ export type DistGroup = {
   ceiling: number | null;
   returns_millions: number;
   avg_tax_change: number;
-  /** Null, like the two tax rates below, when a published table does not give it. */
+  /** Null, like the two tax rates below, when the table does not have it. */
   pct_of_income: number | null;
   share_of_total: number;
   /** Null when the method has no count of who pays more (counts_measured false). */
@@ -439,8 +441,11 @@ export type DistGroup = {
 };
 
 export type DistGrouping = {
-  /** "published" is another organization's table, which the calculator only scales to the score. */
-  engine: "microsim" | "synthetic" | "published";
+  /**
+   * "published" is another organization's table, which the calculator only scales to the score.
+   * "score" is a score that adds up families, so the table is the score itself.
+   */
+  engine: "microsim" | "synthetic" | "published" | "score";
   unit: string;
   /** The fiscal year of the score that the table describes. */
   year: number;
@@ -450,7 +455,7 @@ export type DistGrouping = {
   income_year?: number;
   /** True when one factor puts every group on the score's own effect in `year`, before any behavioral response. */
   scaled_to_score?: boolean;
-  /** The method's total before scaling; null when it only shares out a given total. */
+  /** The method's total before scaling; null when it has none apart from the score's. */
   own_total_billions?: number | null;
   total_tax_change_billions: number;
   pct_with_increase: number | null;

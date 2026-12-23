@@ -133,7 +133,7 @@
       "own_row_window": "FY2022-2031",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "Revenue is one return-per-dollar figure with a ramp. CBO's estimate separates enforcement from taxpayer services and systems, only part of which raises revenue, and the calculator assumes more enforcement funding than CBO scored."
+        "Revenue is one return-per-dollar figure, the same in all ten years. CBO's estimate separates enforcement from taxpayer services and systems, only part of which raises revenue, and the calculator assumes more enforcement funding than CBO scored."
       ],
       "caption": "No error band: no pre-registered row scores an enforcement appropriation. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
       "band_eligible": false,
@@ -278,7 +278,7 @@
       "own_row_window": "FY2022-2031",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "Revenue is one return-per-dollar figure with a ramp. CBO's estimate separates enforcement from taxpayer services and systems, only part of which raises revenue, and the calculator assumes more enforcement funding than CBO scored."
+        "Revenue is one return-per-dollar figure, the same in all ten years. CBO's estimate separates enforcement from taxpayer services and systems, only part of which raises revenue, and the calculator assumes more enforcement funding than CBO scored."
       ],
       "caption": "No error band: no pre-registered row scores an enforcement appropriation. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
       "band_eligible": false,

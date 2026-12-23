@@ -1420,6 +1420,7 @@ def estimate_ptc_cost(policy: PremiumTaxCreditPolicy) -> dict:
         "annual_static": annual_static,
         "ten_year_static": ten_year_static,
         "behavioral_offset": ten_year_behavioral,
-        "net_effect": ten_year_static + ten_year_behavioral,
+        # Same-signed with the static effect, so it is taken off.
+        "net_effect": ten_year_static - ten_year_behavioral,
         "coverage_change_millions": coverage["coverage_change_millions"],
     }

@@ -2,6 +2,7 @@
 // win 6). Every number in it is already on the page: the ten-year headline,
 // the "Who pays" table and the "Checked against" box. Nothing here is scored.
 import { money } from "./format";
+import { scoredAgainst } from "./lawStatus";
 import type { Credibility, DistGrouping, Distribution, LawStatus, ScoreResult } from "./types";
 import { publishers } from "./whoPays";
 
@@ -28,8 +29,9 @@ export function sizeClause(c: Pick<ScoreResult, "ten_year_deficit_impact" | "yea
   return total < 0 ? `Cuts the deficit by about ${each} a year` : `Adds about ${each} a year to the deficit`;
 }
 
-/** "tax filers" or "households": who the "Who pays" table groups. */
+/** "tax filers", "families" or "households": who the "Who pays" table groups. */
 export function unitWord(unit: string | undefined): string {
+  if (unit === "family") return "families";
   return unit === "household" ? "households" : "tax filers";
 }
 
@@ -83,6 +85,7 @@ export function whoClause(dist: Pick<Distribution, "groupings" | "sources"> | un
   const dollars = table.income_year ? ` (in ${table.income_year} dollars)` : "";
   const split = {
     microsim: "",
+    score: "",
     synthetic: " The split is approximate.",
     published: ` The split is from ${publishers(dist?.sources)}.`,
   }[table.engine];
@@ -98,11 +101,11 @@ export function whoClause(dist: Pick<Distribution, "groupings" | "sources"> | un
  */
 export function leadClause(
   c: Pick<ScoreResult, "ten_year_deficit_impact" | "budget_window">,
-  scoredAgainst: string | null = null,
+  measured: string | null = null,
 ): string {
   const total = c.ten_year_deficit_impact;
   const window = c.budget_window.trim().replace(/[\u2013\u2014]/g, "-");
-  const against = scoredAgainst ? `, measured against ${scoredAgainst}` : "";
+  const against = measured ? `, measured against ${measured}` : "";
   if (!Number.isFinite(total) || Math.abs(total) < 0.05) {
     return `The calculator estimates that it leaves federal deficits about where they are over ${window}${against}.`;
   }
@@ -141,10 +144,11 @@ export function checkClause(
     if (otherWindow) {
       const pageOff = Math.round((Math.abs(page.point - published) / Math.abs(published)) * 100);
       if (pageOff !== off) {
-        const own = off < 1 ? "within 1%" : `about ${off}%`;
+        const own = off < 1 ? "within 1% of" : `about ${off}% from`;
+        const below = pageOff < 1 ? "within 1% of it" : `${pageOff}% from it`;
         return (
-          `On its own terms (${(cred.own_row_window ?? "").split(",")[0]}) the calculator is ${own} from the published ${money(published)}; ` +
-          `the figure below, on ${page.window}, is ${pageOff}% from it.`
+          `On its own terms (${(cred.own_row_window ?? "").split(",")[0]}) the calculator is ${own} the published ${money(published)}; ` +
+          `the figure below, on ${page.window}, is ${below}.`
         );
       }
     }
@@ -185,7 +189,11 @@ export function currentLawClause(status: LawStatus | null | undefined, figure: n
   const answer = status?.current_law;
   if (!status?.pre_2025_law || !answer) return "";
   if (answer.kind === "already_law") return "This is already law under P.L. 119-21, so against today's baseline it changes nothing.";
-  if (figure === null) return "Part of this is already law under P.L. 119-21, and the rest is not scored against today's baseline.";
+  if (figure === null) {
+    return answer.already_ended_billions === null
+      ? "The calculator does not score this against today's law."
+      : "Part of this is already law under P.L. 119-21, and the rest is not scored against today's baseline.";
+  }
   return `Against today's baseline, which includes P.L. 119-21, it ${figure < 0 ? "cuts the deficit by" : "adds"} about ${roughMoney(figure)} over ten years${figure < 0 ? "" : " to the deficit"}.`;
 }
 
@@ -205,7 +213,7 @@ export function takeaway({
   currentLaw?: number | null;
 }): string {
   const law = currentLawClause(status, currentLaw ?? null);
-  if (law) return `${law} The figures below answer the pre-2025 question.`;
+  if (law) return `${law} The figures below measure it against ${scoredAgainst(status)}.`;
   // The ten-year figure first, in the words and precision the copyable sentence uses;
   // the incidence illustration second, on its own denominator; the check last.
   const who = whoClause(dist);

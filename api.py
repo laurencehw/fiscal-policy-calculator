@@ -820,9 +820,10 @@ class ScorecardEntryModel(BaseModel):
     distance_to_published_range_billions: float | None = None
     # Table/row/page reference for a target transcribed from a primary document.
     benchmark_table: str | None = None
-    # The figure the primary document actually prints, when it disagrees with
-    # official_10yr_billions. Set only for provenance == "line_item_differs":
-    # a sourcing pass records the gap, it never moves a calibrated target.
+    # The figure the primary document prints. Set only for provenance ==
+    # "line_item_differs". It usually disagrees with official_10yr_billions,
+    # because a sourcing pass records a gap and never moves a calibrated target.
+    # The two agree when the disagreement is about scope.
     official_10yr_billions_line_item: float | None = None
     # One line on what the transcription established, or what was searched.
     sourcing_note: str = ""

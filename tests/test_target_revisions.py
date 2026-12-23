@@ -26,7 +26,7 @@ from fiscal_model.validation.benchmark_sources import (
     source_for,
 )
 from fiscal_model.validation.preregistered import PREREGISTERED_CASES
-from fiscal_model.validation.provenance import LINE_ITEM
+from fiscal_model.validation.provenance import LINE_ITEM, LINE_ITEM_DIFFERS
 from fiscal_model.validation.scorecard import (
     GENERIC_CATEGORY,
     cached_default_scorecard,
@@ -133,16 +133,26 @@ _RANGE_REVISIONS = sorted(
 )
 
 
+#: Revised onto the figure the document prints, although the document scores a
+#: broader reform than the calculator builds. The source record says how.
+_REVISED_WITH_A_SCOPE_VERDICT = frozenset({"biden_estate_reform"})
+
+
 @pytest.mark.parametrize("policy_id", _POINT_REVISIONS)
 def test_a_revised_row_now_confirms_its_transcription(policy_id, scorecard):
     """A revision resolves a ``line_item_differs``: the carried target *is* the
     published figure now, so the entry must read as a confirmation and must not
-    still advertise a gap."""
+    still advertise a gap. A document with a wider scope is the exception, and
+    its record has to say what the calculator leaves out."""
     entry = next(e for e in scorecard.entries if e.policy_id == policy_id)
     source = source_for(policy_id)
     assert source is not None
-    assert entry.provenance == LINE_ITEM
-    assert entry.official_10yr_billions_line_item is None
+    if policy_id in _REVISED_WITH_A_SCOPE_VERDICT:
+        assert entry.provenance == LINE_ITEM_DIFFERS
+        assert source.scope_differs
+    else:
+        assert entry.provenance == LINE_ITEM
+        assert entry.official_10yr_billions_line_item is None
     published = source.published_10yr_billions
     assert published is not None
     gap = abs(published - entry.official_10yr_billions) / abs(published) * 100
@@ -248,6 +258,9 @@ _LEDGER: dict[str, tuple[float, float | None]] = {
     # calculator extends: before interest, without the business provisions.
     "tcja_full_extension": (4_600.0, 3_423.0),
     "tcja_no_salt_cap": (5_700.0, 5_100.0),
+    # REVIEW-todays-law -- the 2021 estate bill, from a rounded total onto the
+    # one JCT printed.
+    "biden_estate_reform": (-450.0, -429.6),
 }
 
 #: The label each revised benchmark is shown under, since a label embeds the
@@ -258,7 +271,7 @@ _REVISED_LABELS: dict[str, str] = {
     "biden_eitc_childless": "\U0001f4bc EITC Childless Expansion (Treasury: $163B)",
     "biden_full_international": "\U0001f30d Biden International Package (-$632B)",
     "biden_gilti_reform": "\U0001f30d Biden GILTI Reform (-$374B)",
-    "eliminate_salt": "\U0001f4cb Eliminate SALT Deduction (-$1.62T)",
+    "eliminate_salt": "\U0001f4cb Eliminate SALT Deduction (-$207B)",
     "extend_enhanced_ptc": "\U0001f3e5 Restore ACA Enhanced PTCs ($350B)",
     "extend_tcja_amt": "⚖️ AMT: Extend TCJA Relief ($1.36T)",
     "fdii_repeal": "\U0001f30d Repeal FDII (-$158B)",
@@ -289,6 +302,19 @@ _REVISED_LABELS: dict[str, str] = {
     # carried a figure.
     "tcja_full_extension": "\U0001f3db\ufe0f TCJA Full Extension (CBO: $3.42T)",
     "tcja_no_salt_cap": "\U0001f3db\ufe0f TCJA Extension (No SALT Cap)",
+    # REVIEW-todays-law: the name moved with the figure, because no Biden
+    # budget proposed this exemption.
+    "biden_estate_reform": (
+        "\U0001f3e0 Lower the Estate Exemption to $3.5M (-$430B)"
+    ),
+}
+
+#: List prices that quote another publisher on today's law while the scorecard
+#: row keeps the figure for the law its own document measured. Build shows
+#: ``eliminate_salt`` at Tax Foundation's figure; the row scores CBO's Option
+#: 49 on CBO's baseline, in which the cap lapsed after 2025.
+_LIST_PRICES_ON_TODAYS_LAW: dict[str, tuple[float, str]] = {
+    "eliminate_salt": (-207.2, "Tax Foundation"),
 }
 
 #: Labels that quote a figure their target no longer carries, with the reason
@@ -344,6 +370,7 @@ _STABLE_IDS_FOR_REVISED: dict[str, str] = {
     "ss_eliminate_cap": "ss-cap-eliminate",
     "tcja_full_extension": "tcja-full-extension",
     "tcja_no_salt_cap": "tcja-extension-no-salt-cap",
+    "biden_estate_reform": "estate-exemption-3-5m",
 }
 
 #: Policies revised more than once: (policy, revision ids oldest first).
@@ -357,14 +384,14 @@ SECOND_REVISIONS = {
 
 
 def test_the_ledger_holds_exactly_the_revisions_these_passes_made():
-    """Pin the ledger's contents. A twenty-seventh revision appearing without a
+    """Pin the ledger's contents. A twenty-eighth revision appearing without a
     test change means a target moved without anyone deciding to move it."""
     assert sorted(REVISED_POLICY_IDS) == sorted(_LEDGER)
     # Two rows per revision: a superseded one and its live replacement, plus
     # one standalone row per **retirement** — a withdrawal has no replacement
     # and no predecessor, which is what distinguishes it from a supersession.
     # Owner decision (4) added the first two; see tests/test_target_retirement.
-    assert len(REVISED_POLICY_IDS) == len(_LEDGER) == 26
+    assert len(REVISED_POLICY_IDS) == len(_LEDGER) == 27
     assert len(RETIRED_POLICY_IDS) == 2
     # Plus one row per *second* revision of a policy already in the ledger:
     # bet 3b moved ``extend_enhanced_ptc`` again (.v2 -> .v3), which adds a
@@ -373,7 +400,7 @@ def test_the_ledger_holds_exactly_the_revisions_these_passes_made():
     assert (
         len(CALIBRATED_TARGETS)
         == 2 * len(_LEDGER) + len(RETIRED_POLICY_IDS) + len(SECOND_REVISIONS)
-        == 55
+        == 57
     )
     for policy_id, chain in SECOND_REVISIONS.items():
         rows = [t for t in CALIBRATED_TARGETS if t.policy_id == policy_id]
@@ -465,7 +492,12 @@ def test_the_app_labels_carry_the_revised_figures():
 
         live = live_target_for(policy_id)
         carried = CBO_SCORE_MAP[label]["official_score"]
-        if live.is_range:
+        if policy_id in _LIST_PRICES_ON_TODAYS_LAW:
+            figure, publisher = _LIST_PRICES_ON_TODAYS_LAW[policy_id]
+            assert carried == pytest.approx(figure), label
+            assert publisher in CBO_SCORE_MAP[label]["source"], label
+            assert CBO_SCORE_MAP[label]["source_url"], label
+        elif live.is_range:
             # A range row carries an in-range anchor rather than a transcribed
             # point, so the assertion is containment, not equality.
             assert live.contains(carried), (label, carried)
@@ -505,6 +537,9 @@ def test_the_app_labels_carry_the_revised_figures():
         "\U0001f4b0 Eliminate SS Cap (-$3.2T)",
         # REVIEW-TCJA-scope.
         "\U0001f3db\ufe0f TCJA Full Extension (CBO: $4.6T)",
+        # REVIEW-todays-law.
+        "\U0001f3e0 Biden Estate Reform (-$450B)",
+        "\U0001f4cb Eliminate SALT Deduction (-$1.62T)",
     ):
         assert stale not in CBO_SCORE_MAP
         assert stale not in PRESET_POLICIES
@@ -606,6 +641,22 @@ def test_the_2017_law_label_moved_with_its_target():
     assert "$" not in _REVISED_LABELS["tcja_no_salt_cap"]
 
 
+def test_the_todays_law_labels_moved_and_the_old_spellings_still_resolve():
+    """Lane REVIEW-todays-law renamed two proposals that carry a revised row."""
+    _assert_renamed(
+        {
+            "biden_estate_reform": (
+                "\U0001f3e0 Biden Estate Reform (-$450B)",
+                "\U0001f3e0 Lower the Estate Exemption to $3.5M (-$430B)",
+            ),
+            "eliminate_salt": (
+                "\U0001f4cb Eliminate SALT Deduction (-$1.62T)",
+                "\U0001f4cb Eliminate SALT Deduction (-$207B)",
+            ),
+        }
+    )
+
+
 def _assert_renamed(renamed: dict[str, tuple[str, str]]) -> None:
     """The new label is live, and the old one is gone but still resolves."""
     for policy_id, (old, new) in sorted(renamed.items()):
@@ -635,12 +686,14 @@ def test_the_preset_ids_themselves_never_move():
 def test_repeal_individual_amt_was_left_alone_with_the_search_recorded():
     """The third target this pass looked at, and the one it could not correct.
 
-    No published score of a post-2025 individual-AMT repeal exists; the only
-    published quantity that fits is TPC T25-0049's revenue column, which is the
-    file the AMT module's derived path reads. Adopting it would manufacture a
-    0% row out of leakage, so the target stays and the search is written down
-    instead. This test pins the *absence* of a revision, because "we chose not
-    to move it" and "we forgot" look identical in a diff.
+    The row prices a repeal on the law in which the 2017 exemptions lapsed after
+    2025, and no one has published a score of that. The only published quantity
+    that fits is TPC T25-0049's revenue column, which is the file the AMT
+    module's derived path reads. Adopting it would manufacture a 0% row out of
+    leakage, so the target stays and the search is written down instead. Tax
+    Foundation's score of the repeal on today's law has its own row,
+    ``amt_repeal_current_law``. This test pins the *absence* of a revision,
+    because "we chose not to move it" and "we forgot" look identical in a diff.
     """
     assert not target_was_revised("repeal_individual_amt")
     source = source_for("repeal_individual_amt")
@@ -688,25 +741,41 @@ def test_a_half_stated_range_is_rejected(monkeypatch):
     assert any("needs both bounds" in p for p in problems)
 
 
-def test_the_estate_target_is_recorded_as_examined_and_not_moved():
+def test_an_examined_target_that_stayed_says_why():
     """A "checked this and decided against" verdict has to be stated, not prose.
 
     Without the registry, a benchmark whose published figure disagrees with the
     carried one is indistinguishable from one nobody has opened, and the
-    question gets re-opened every pass. The estate row is the case: JCT's
-    $429.6B scores a ten-section bill whose other eight sections `estate.py`
-    does not construct, so the figure is an upper bound on a superset and
-    adopting it as a point target would measure the missing sections.
+    question gets re-opened every pass. The child-credit extension is the case:
+    CRS's $735.3B includes the credit for other dependents, which the module
+    does not score, so the target stayed where it was.
     """
-    assert "biden_estate_reform" in EXAMINED_NOT_REVISED
-    reason = EXAMINED_NOT_REVISED["biden_estate_reform"]
-    assert "429.6" in reason
-    assert "ten-section" in reason
+    assert "ctc_extension" in EXAMINED_NOT_REVISED
+    reason = EXAMINED_NOT_REVISED["ctc_extension"]
+    assert "735.3" in reason
+    assert "Credit for other dependents" in reason
     # Examined-and-left is the opposite of revised, and the ledger says so.
-    assert not target_was_revised("biden_estate_reform")
+    assert not target_was_revised("ctc_extension")
+
+
+def test_the_estate_row_moved_onto_the_bill_it_now_builds(scorecard):
+    """Wave 4 left this target; lane REVIEW-todays-law moved it, and this is why.
+
+    The module used to build one rate and one exemption against a ten-section
+    bill. The row now builds the bill's exemption and all four of its rates, on
+    the law and the years JCT scored, so the total JCT printed is the figure to
+    measure it by. What JCT's total still counts and the module does not is on
+    the source record.
+    """
+    assert "biden_estate_reform" not in EXAMINED_NOT_REVISED
+    live = live_target_for("biden_estate_reform")
+    assert live.official_10yr_billions == pytest.approx(-429.6)
     source = source_for("biden_estate_reform")
     assert source is not None
     assert source.published_10yr_billions == pytest.approx(-429.6)
+    assert "valuation discounts" in source.scope_differs
+    entry = next(e for e in scorecard.entries if e.policy_id == "biden_estate_reform")
+    assert not entry.calibrated_to_target
 
 
 def test_examined_and_revised_are_mutually_exclusive(monkeypatch):

@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { test } from "node:test";
 import { manifest, preset, presets, snapshotFile, snapshotIndex, views } from "./data";
 import { presetDisplayName, shortLabel } from "./format";
-import { againstPre2025Law, estimateIdentity } from "./identity";
+import { estimateIdentity, onItsBaseline } from "./identity";
 import {
   buildLabPreset,
   buildLabPresetFromSnapshot,
@@ -59,8 +59,7 @@ test("each LAB_PRESET_ID loads from site_data and builds a lab view matching Pre
     const v = item.view;
     const c = item.file.conventional;
     const status = item.info?.status ?? null;
-    const baseIdentity = estimateIdentity(c, "model");
-    const modelIdentity = status?.pre_2025_law ? againstPre2025Law(baseIdentity) : baseIdentity;
+    const modelIdentity = onItsBaseline(estimateIdentity(c, "model"), status);
     const expectedName = item.info ? presetDisplayName(item.info) : shortLabel(c.policy_name);
     const expectedCite = citation({
       title: expectedName,
@@ -79,6 +78,7 @@ test("each LAB_PRESET_ID loads from site_data and builds a lab view matching Pre
       tierKey: expectedChk.tierKey,
       published: expectedPub,
       pre2025Law: Boolean(status?.pre_2025_law),
+      scoredAgainst: status?.scored_against,
       url: expectedCite.url,
     });
 

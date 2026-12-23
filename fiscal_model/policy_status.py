@@ -30,7 +30,8 @@ other scores are changes from CBO's February 2026 baseline. A tariff score is a
 change from the duties collected in 2024, and that baseline already counts
 the tariffs imposed since then, so a tariff score is not new revenue on top of
 today's tariffs. Surfaces print ``scored_against`` in place of the baseline's
-name.
+name. The IRS funding preset carries it too, because its score starts from the
+law before the 2022 act that provided the money.
 
 What the tariff notes say was read on 23 December 2026 in:
 
@@ -44,6 +45,12 @@ What the tariff notes say was read on 23 December 2026 in:
 - Wiley's tariff tracker (25 November 2026) and Holland & Knight on the 8 June
   2026 metals schedule: dates and rates of the Section 232 and Section 301
   tariffs in force.
+
+The child credit, estate tax and AMT entries were checked the same day against the
+text of the bills they name: H.R. 2763 (9 April 2025), H.R. 1301 (13 February
+2025) and S. 4196 (March 2026). The IRS funding entry rests on the Treasury
+Inspector General for Tax Administration's report 2026-IE-R014 (1 September
+2026), and the clean-energy extension on JCT JCX-35-25, chapter 5, subchapter A.
 """
 
 from __future__ import annotations
@@ -55,9 +62,16 @@ STATUS_AS_OF = "2026-11-17"
 #: When the tariff entries were last checked against the sources above.
 TARIFF_STATUS_AS_OF = "2026-12-23"
 
+#: When the child credit, estate tax, AMT, IRS funding and clean-energy extension
+#: entries were last checked.
+TODAYS_LAW_STATUS_AS_OF = "2026-12-23"
+
 #: What the five tariff scores are changes from, as a phrase that completes
 #: "measured against ...".
 TARIFF_LEVEL_SCORED_AGAINST = "the tariffs in place in 2024"
+
+#: The same for the IRS funding score, which the July 2025 law did not change.
+LAW_BEFORE_2022_ACT = "the law before the 2022 Inflation Reduction Act"
 
 _OBBBA_NOTE = (
     "Individual TCJA provisions were extended by the July 2025 "
@@ -88,7 +102,8 @@ class PolicyStatus:
     pre_2025_law: bool = False
     #: What the score is a change from, when that is not the CBO baseline the
     #: site names: a phrase that completes "measured against ...". Empty for a
-    #: score on the site's own baseline and for a ``pre_2025_law`` one.
+    #: score on the site's own baseline. A ``pre_2025_law`` entry fills it only
+    #: when its score starts from a law older than the one before July 2025.
     scored_against: str = ""
     #: When this entry was last checked, if later than ``STATUS_AS_OF``.
     as_of: str = ""
@@ -154,17 +169,44 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
     ),
     # ── Biden-administration FY2025 Green Book proposals ─────────────────
     "🏢 Biden Corporate 28% (Treasury: -$1.35T)": PolicyStatus("proposed", _GREEN_BOOK_NOTE),
-    "👶 Biden CTC Expansion (JCT: $1.6T)": PolicyStatus(
+    "👶 Restore the 2021 Child Tax Credit ($553B)": PolicyStatus(
         "proposed",
-        "Proposal to make the temporary 2021 ARP expansion permanent; "
-        "not enacted.",
+        "Not enacted. The July 2025 law (P.L. 119-21) raised today's credit to "
+        "\\$2,200 a child, made it permanent and indexed it to prices, and the score "
+        "is measured against that. The closest bill, the American Family Act (H.R. "
+        "2763, April 2025), would pay more: \\$4,320 for a child under 6 and \\$3,600 "
+        "for an older one, rising with prices.",
+        as_of=TODAYS_LAW_STATUS_AS_OF,
     ),
     "💼 EITC Childless Expansion (Treasury: $163B)": PolicyStatus(
         "proposed",
         "Proposal to make the temporary 2021 ARP expansion permanent; "
         "not enacted.",
     ),
-    "🏠 Biden Estate Reform (-$450B)": PolicyStatus("proposed", _GREEN_BOOK_NOTE),
+    "🏠 Lower the Estate Exemption to $3.5M (-$430B)": PolicyStatus(
+        "proposed",
+        "Not enacted. The July 2025 law (P.L. 119-21) went the other way: the exemption "
+        "is \\$15M a person in 2026 and rises with prices, and the score is measured "
+        "against that. The closest bill, S. 4196 (March 2026), has the same exemption and "
+        "rate, a \\$1M gift-tax exemption, and would start with deaths and gifts after "
+        "2026.",
+        as_of=TODAYS_LAW_STATUS_AS_OF,
+    ),
+    "🏠 Eliminate Estate Tax ($407B)": PolicyStatus(
+        "proposed",
+        "Not enacted. The July 2025 law (P.L. 119-21) kept the estate tax and raised its "
+        "exemption to \\$15M a person from 2026, and the score is measured against that. "
+        "The closest bill, the Death Tax Repeal Act (H.R. 1301, February 2025), would end "
+        "the estate tax but keep a gift tax with a top rate of 35%.",
+        as_of=TODAYS_LAW_STATUS_AS_OF,
+    ),
+    "⚖️ Repeal Individual AMT ($271B)": PolicyStatus(
+        "proposed",
+        "Not enacted. The July 2025 law (P.L. 119-21) kept this tax and made its higher "
+        "exemptions permanent, so few people pay it. The score is measured against that "
+        "law.",
+        as_of=TODAYS_LAW_STATUS_AS_OF,
+    ),
     "📋 Eliminate Step-Up Basis (-$500B)": PolicyStatus("proposed", _GREEN_BOOK_NOTE),
     "💰 Expand NIIT (JCT: -$250B)": PolicyStatus("proposed", _GREEN_BOOK_NOTE),
     "🌍 Biden GILTI Reform (-$374B)": PolicyStatus("proposed", _GREEN_BOOK_NOTE),
@@ -175,12 +217,15 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         f"{_GREEN_BOOK_NOTE} The July 2025 law (P.L. 119-21) made the 37% top "
         "rate permanent instead.",
     ),
-    # ── Already law ─────────────────────────────────────────────────────
+    # ── Enacted, then mostly taken back ──────────────────────────────────
     "🔍 IRA Enforcement Funding (-$180B)": PolicyStatus(
-        "enacted",
-        "Enacted in the Inflation Reduction Act (2022); later laws rescinded "
-        "part of the funding. This preset reconstructs CBO's 2022 score of the "
-        "provision as enacted, so it is not new revenue on top of current law.",
+        "partially",
+        "Enacted in the Inflation Reduction Act of August 2022, and later laws took "
+        "most of the money back. This preset reconstructs CBO's 2022 score of the "
+        "provision as enacted, so it is not new revenue on top of today's law.",
+        pre_2025_law=True,
+        scored_against=LAW_BEFORE_2022_ACT,
+        as_of=TODAYS_LAW_STATUS_AS_OF,
     ),
     # ── Campaign / legislative proposals ─────────────────────────────────
     "🏢 Trump Corporate 15%": PolicyStatus(
@@ -269,7 +314,12 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         pre_2025_law=True,
     ),
     "🌱 Extend IRA Credits Beyond 2032": PolicyStatus(
-        "proposed", "Extension proposal; not enacted."
+        "partially",
+        "Not enacted. The July 2025 law (P.L. 119-21) went the other way and ended or "
+        "cut back most of these credits. This preset extends them as the 2022 law "
+        "wrote them.",
+        pre_2025_law=True,
+        as_of=TODAYS_LAW_STATUS_AS_OF,
     ),
     "🌱 Carbon Tax \\$50/ton (-$1.7T)": PolicyStatus(
         "proposed", "Analytic option scored by CBO; never enacted."
@@ -297,10 +347,12 @@ def get_policy_status(preset_name: str | None) -> PolicyStatus | None:
 
 
 __all__ = [
+    "LAW_BEFORE_2022_ACT",
     "POLICY_STATUS_MAP",
     "STATUS_AS_OF",
     "TARIFF_LEVEL_SCORED_AGAINST",
     "TARIFF_STATUS_AS_OF",
+    "TODAYS_LAW_STATUS_AS_OF",
     "PolicyStatus",
     "get_policy_status",
 ]

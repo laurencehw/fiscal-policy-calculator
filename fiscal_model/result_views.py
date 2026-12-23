@@ -15,6 +15,7 @@ from typing import Any
 
 from fiscal_model.distribution import DistributionalEngine, IncomeGroupType
 from fiscal_model.distribution_core import DistributionalAnalysis, DistributionalResult
+from fiscal_model.distribution_laws import scored_by_family
 from fiscal_model.distribution_reporting import (
     distribution_not_representable,
     generate_winners_losers_summary,
@@ -48,7 +49,7 @@ def _num(value: Any) -> float:
 
 
 def _scaled(value: float | None, factor: float) -> float | None:
-    """``value`` times ``factor``; a figure the source does not print stays ``None``."""
+    """``value`` times ``factor``; a figure the table does not have stays ``None``."""
     return None if value is None else _num(value) * factor
 
 
@@ -112,7 +113,8 @@ def distribution_view(
     """Who pays, by income group, in one year of ``result``, the policy's score.
 
     The dollars are the score's own, before any behavioral response. The split
-    is a published table where there is one, and the engine's otherwise
+    is a published table where there is one, the score's own families where it
+    adds up families, and the engine's otherwise
     (:mod:`fiscal_model.distribution_table`). Income cutoffs stay in
     ``income_year`` dollars, and ``sources`` names a published table's document.
 
@@ -135,10 +137,13 @@ def distribution_view(
         }
     engine = engine or DistributionalEngine(data_year=2022)
     target = score_year(result)
-    # A published split can depend on the year the page shows. The engine's own
-    # tables are for the first year the proposal applies.
-    published = target is not None and published_split_for(policy, target.year) is not None
-    split_year = target.year if target is not None and published else None
+    # A published split and the score's own families depend on the year the page
+    # shows. The engine's own tables are for the first year the proposal applies.
+    split_year = None
+    if target is not None and (
+        scored_by_family(policy) or published_split_for(policy, target.year) is not None
+    ):
+        split_year = target.year
     notes: list[str] = []
     groupings: dict[str, Any] = {}
     sources: list[dict[str, str]] = []
@@ -155,13 +160,15 @@ def distribution_view(
             equal_count=equal_count,
         )
         split = analysis.published
-        if split is not None and not analysis.results:
-            continue  # The source has no table in these groups.
+        if not analysis.results:
+            continue  # There is no table in these groups.
         if distribution_not_representable(policy, analysis):
             return {"available": False, "reason": "not_representable", "notes": [], "groupings": {}}
         if split is not None:
             income_year, table_year = split.income_year, split.year
             sources = [asdict(source) for source in split.sources]
+        elif analysis.engine == "score":
+            income_year = table_year = analysis.year
         else:
             income_year = table_year = (
                 DEFAULT_CALIBRATION_YEAR if analysis.engine == "microsim" else engine.data_year

@@ -5,6 +5,7 @@ Scenario registries for specialized validation suites.
 import functools
 
 from ..amt import (
+    AMT_MODE_CURRENT_LAW,
     create_extend_tcja_amt_relief,
     create_repeal_corporate_amt,
     create_repeal_individual_amt,
@@ -22,11 +23,13 @@ from ..credits import (
     create_biden_ctc_2021,
     create_biden_eitc_childless,
     create_ctc_permanent_extension,
+    create_restore_2021_child_credit,
 )
 from ..enforcement import create_double_enforcement, create_ira_enforcement
 from ..estate import (
-    create_biden_estate_proposal,
+    ESTATE_MODE_RECEIPTS,
     create_eliminate_estate_tax,
+    create_for_the_99_5_percent_act,
     create_tcja_estate_extension,
 )
 from ..international import (
@@ -400,7 +403,7 @@ CORPORATE_VALIDATION_SCENARIOS = {
 }
 
 
-# Owner Decision 5 (plan §6, accepted 2026-09-01): all three of these
+# Owner Decision 5 (plan §6, accepted 2026-09-01): the first three of these
 # benchmarks are **tautological in the fitted tier**. Each carries an
 # ``annual_revenue_change_billions`` that is the published target divided by
 # exactly ten — -160.0 against $1,600B, -60.0 against $600B, -17.8 against
@@ -418,6 +421,10 @@ CORPORATE_VALIDATION_SCENARIOS = {
 # The leave-one-out row is what carries the honesty, and after Wave 3's L3 it
 # has something to say: the derivation is per-unit over the CPS microdata and
 # reads no annual at all.
+#
+# ``ctc_2021_current_law`` (lane REVIEW-todays-law) is the exception. It has no
+# annual amount at all: the change is worked out family by family against today's
+# credit, so its gap to the published figure is a finding.
 TAX_CREDIT_VALIDATION_SCENARIOS = {
     "biden_ctc_2021": {
         "description": "Biden 2021 ARP-style CTC (permanent)",
@@ -434,9 +441,10 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
             "annual. The row is kept rather than deleted so the tautology stays "
             "visible - deleting a benchmark to improve a tier mean is the failure "
             "mode pre-registration exists to forbid.",
-            "The $1,600B is a rounded secondhand figure attributed to 'CBO/JCT "
-            "2021' with no transcribed table row behind it, so the residual on "
-            "the derived side is measured against a target of unknown precision.",
+            "The $1,600B is CBO's $1,597B (publication 57673, Table 1), rounded. It "
+            "measures the credit on the law before P.L. 119-21, in which the 2017 "
+            "credit lapsed after 2025, so it is no longer the figure beside the "
+            "preset: ctc_2021_current_law is.",
         ],
     },
     "ctc_extension": {
@@ -496,6 +504,39 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
             "from 25 to 19 is about.",
         ],
     },
+    "ctc_2021_current_law": {
+        "description": "Restore the 2021 child credit, against today's law",
+        # 17-year-olds are left out because the published estimate leaves them
+        # out. The proposal's own page includes them.
+        "policy_factory": functools.partial(
+            create_restore_2021_child_credit, start_year=2027, include_age_17=False
+        ),
+        "expected_10yr": 553.2,
+        "source": "Tax Foundation (4 December 2026), Table 1",
+        "benchmark_date": "2026-12",
+        "benchmark_url": "https://taxfoundation.org/blog/child-tax-credit-expansion-cost/",
+        # Lane REVIEW-todays-law: worked out family by family, nothing fitted.
+        "calibrated_to_target": False,
+        "notes": (
+            "$3,000 a child and $3,600 under six, paid in full and not indexed, "
+            "against today's credit, which is $2,300 in 2027 and rises with "
+            "prices. Worked out family by family and year by year; nothing "
+            "fitted."
+        ),
+        "limitations": [
+            "The survey file counts only wages as earnings. Adding back the "
+            "self-employment, farm, rental and pension income it leaves out "
+            "lowers this row to $524.8B, 5.1% under the estimate.",
+            "Nobody changes how much they work because of the credit, and "
+            "everyone who qualifies claims it.",
+            "Four smaller options in the same table agree less well: $276.5B "
+            "against $205.5B for paying today's credit in full to every family, "
+            "$9.1B against $14.8B for paying it from the first dollar of "
+            "earnings, $7.5B against $22.7B for removing the limit on the "
+            "refundable part, and $18.2B against $42.7B for the last two "
+            "together.",
+        ],
+    },
 }
 
 
@@ -508,52 +549,93 @@ ESTATE_TAX_VALIDATION_SCENARIOS = {
         "notes": "Keep $14M+ exemption instead of reversion to $6.4M in 2026",
     },
     "biden_estate_reform": {
-        "description": "Estate reform ($3.5M exemption, 45% rate)",
-        "policy_factory": create_biden_estate_proposal,
-        "expected_10yr": -450.0,
-        # Re-attributed in Phase E. No Biden Green Book (FY2022, FY2024 or
-        # FY2025) proposes a $3.5M exemption or a 45% rate; the FY2025 volume's
-        # entire estate section is administrative. The design is the "For the
-        # 99.5 Percent Act", which JCT did score.
+        "description": "2021 estate tax bill ($3.5M exemption, rates of 45% to 65%)",
+        # The id is older than the finding that this is no Biden proposal: no
+        # Green Book (FY2022, FY2024 or FY2025) proposes a $3.5M exemption or a
+        # 45% rate. The design is the "For the 99.5 Percent Act", and JCT
+        # scored that bill.
+        "policy_factory": create_for_the_99_5_percent_act,
+        # The law of 2021, CBO's receipts under it, and the ten fiscal years
+        # from the bill's effective date.
+        "mode": ESTATE_MODE_RECEIPTS,
+        # Target revision biden_estate_reform.v1 -> .v2: JCT's printed total in
+        # place of the round number made from it.
+        "expected_10yr": -429.6,
         "source": "JCT letter on the 'For the 99.5 Percent Act' (24 March 2021)",
         "benchmark_date": "2021-03",
         "benchmark_url": (
             "https://www.sanders.senate.gov/wp-content/uploads/"
             "For-the-99.5-Act-JCT-Score.pdf"
         ),
+        # Lane REVIEW-todays-law: nothing in this path is fitted to a target.
+        "calibrated_to_target": False,
         "notes": (
-            "Lower exemption to $3.5M + raise rate to 45%. JCT scores the bill "
-            "containing that design at $429.6B over FY2021-2031, but for the "
-            "whole ten-section bill, not the exemption and rate alone."
-        ),
-    },
-    "eliminate_estate_tax": {
-        "description": "Eliminate estate tax",
-        "policy_factory": create_eliminate_estate_tax,
-        # H9 target revision (eliminate_estate_tax.v1 -> .v2). "Model
-        # estimate" was the scenario's own admission. Tax Foundation,
-        # *Options for Reforming America's Tax Code 3.0* (July 2026), Option
-        # 83 "Eliminate the Estate and Gift Tax", printed p. 105:
-        # +$407.2B conventional primary deficit over CY2027-2036, on the
-        # post-P.L. 119-21 baseline ($15M/$30M exemption).
-        "expected_10yr": 407.2,
-        "source": "Tax Foundation, Options 3.0, Option 83",
-        "notes": (
-            "Repeal federal estate tax entirely. The published row repeals "
-            "the estate and gift taxes; CRS R48183 p. 16 puts the estate "
-            "share at about 90% of the two."
+            "The bill's $3.5M exemption and its rates of 45%, 50% above $10M, "
+            "55% above $50M and 65% above $1B, for deaths from 2022, on the law "
+            "in force in 2021 and CBO's receipts under it. Scored over "
+            "FY2022-2031; nothing fitted."
         ),
         "limitations": [
-            "Target revised (target_revisions.eliminate_estate_tax.v2) from "
-            "a model estimate to a published figure; no constant moved. The "
-            "two agency figures were examined and not adopted: JCT's 2017 "
-            "rows bundle repeal with the exemption doubling and the 35% gift "
-            "rate (-$171.5B / -$150.7B), and CBO/JCT's 2015 Death Tax Repeal "
-            "Act score ($269B) prices repeal of a tax with a $5.43M "
-            "exemption.",
-            "Window stated rather than adjusted: CY2027-2036 against the "
-            "runner's FY2025-2034, on `biden_corporate_28_fy2022`'s "
-            "precedent.",
+            "On the record: until 2026-12-23 this row scored -$450.0B against a "
+            "-$450B target, because the module's annual amount was that target "
+            "over ten. Both went in one lane (planning/lanes/"
+            "REVIEW_todays_law.md); the row is a reconstruction scored for the "
+            "first time, not a retuning.",
+            "JCT's total covers the whole bill, which also ends the step-up for "
+            "assets in some trusts, limits valuation discounts, sets a ten-year "
+            "minimum term for grantor-retained annuity trusts and changes the "
+            "gift and generation-skipping taxes. The calculator scores none of "
+            "that, and JCT prints no line for the exemption and the rates "
+            "alone. For scale, Treasury put its own package of trust rules at "
+            "$83.8B and its valuation rules at $12.2B over FY2025-2034 (CRS "
+            "R48183).",
+            "The wealth between the two exemptions comes from the Tax Policy "
+            "Center's counts of taxable estates for deaths in 2026, scaled back "
+            "to each year. The unused exemption a widow or widower can take "
+            "over from a spouse is left out.",
+            "CBO's receipts are the January 2025 edition's, and June 2024's for "
+            "FY2023. JCT used a 2021 baseline.",
+        ],
+    },
+    "eliminate_estate_tax": {
+        "description": "Eliminate the estate and gift taxes",
+        "policy_factory": create_eliminate_estate_tax,
+        "mode": ESTATE_MODE_RECEIPTS,
+        # Repeal starts with deaths in 2026 and the tax arrives a year after
+        # the death. The row covers the ten years the published figure does.
+        "window_start": 2027,
+        # H9 target revision (eliminate_estate_tax.v1 -> .v2). Tax Foundation,
+        # *Options for Reforming America's Tax Code 3.0* (July 2026), Option
+        # 83 "Eliminate the Estate and Gift Tax", printed p. 105: +$407.2B
+        # conventional primary deficit over 2027-2036, on the law since
+        # P.L. 119-21 ($15M/$30M exemption).
+        "expected_10yr": 407.2,
+        "source": "Tax Foundation, Options 3.0, Option 83",
+        # Lane REVIEW-todays-law: the loss is what CBO projects the taxes will
+        # bring in, which is an input and not a score of repeal.
+        "calibrated_to_target": False,
+        "notes": (
+            "The federal government loses what CBO's February 2026 projection "
+            "says the estate and gift taxes will bring in, except from people "
+            "who died before the repeal."
+        ),
+        "limitations": [
+            "On the record: until 2026-12-23 the module's annual amount was its "
+            "own guess, $35.0B a year, and this row read 14.0% under. CBO's "
+            "receipts by source replaced it in one lane (planning/lanes/"
+            "REVIEW_todays_law.md).",
+            "The row mostly compares CBO's projection of the two taxes with Tax "
+            "Foundation's estimate, so a small gap says little about the "
+            "calculator.",
+            "Repeal starts with deaths in 2026 here and in 2027 in the "
+            "published estimate. Moving the calculator to 2027 gives $367.5B, "
+            "9.7% under.",
+            "Ending the gift tax would let families move assets to relatives in "
+            "lower income-tax brackets. That loss is left out.",
+            "Two agency figures were examined and not adopted: JCT's 2017 rows "
+            "bundle repeal with the exemption doubling and the 35% gift rate "
+            "(-$171.5B / -$150.7B), and CBO and JCT's 2015 score of repeal "
+            "($269B) prices a tax with a $5.43M exemption.",
         ],
     },
 }
@@ -772,6 +854,34 @@ AMT_VALIDATION_SCENARIOS_COMPARE = {
         "expected_10yr": 220.0,
         "source": "CBO",
         "notes": "Repeal 15% book minimum tax from IRA 2022",
+    },
+    "amt_repeal_current_law": {
+        "description": "Repeal the individual AMT, against today's law",
+        "policy_factory": create_repeal_individual_amt,
+        "kwargs": {"start_year": 2027},
+        "mode": AMT_MODE_CURRENT_LAW,
+        "expected_10yr": 271.1,
+        "source": "Tax Foundation, Options 3.0, Option 38",
+        "benchmark_date": "2026-07",
+        "benchmark_url": (
+            "https://taxfoundation.org/tax-reform-guide/option/"
+            "eliminate-the-individual-alternative-minimum-tax/"
+        ),
+        # Lane REVIEW-todays-law: the loss is what CBO projects the tax will
+        # bring in, which is an input and not a score of repeal.
+        "calibrated_to_target": False,
+        "notes": (
+            "The federal government loses what CBO's February 2026 projection "
+            "says the tax will collect, $7.0B in 2027 rising to $8.5B in 2036. "
+            "Nothing fitted."
+        ),
+        "limitations": [
+            "The published figure is 3.6 times what CBO expects the tax to "
+            "collect over the same ten years ($74.6B). The option's page does "
+            "not explain the difference, and no third projection on the law "
+            "since July 2025 was found.",
+            "Credits and other rules that depend on the AMT are left out.",
+        ],
     },
 }
 

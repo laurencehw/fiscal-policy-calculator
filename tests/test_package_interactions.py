@@ -204,7 +204,7 @@ def test_inconsistent_list_price_flag_fires_for_tcja_plus_amt_repeal(catalog):
     (flag,) = report.inconsistent
     assert (flag.a, flag.b) == ("amt-repeal-individual", "tcja-full-extension")
     assert "describes no single law" in flag.reason
-    assert "+1,357B" in flag.reason and "+450B" in flag.reason
+    assert "+1,357B" in flag.reason and "+271B" in flag.reason
     assert report.status == "additive_only_unmodelled"
     assert "not mutually consistent" in report.label
 

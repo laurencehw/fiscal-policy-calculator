@@ -114,7 +114,7 @@ class IncomeGroup:
 class DistributionalResult:
     """Result of distributional analysis for one income group.
 
-    ``None`` is for a figure that a published table does not print.
+    ``None`` is for a figure the table does not have.
     """
 
     income_group: IncomeGroup
@@ -140,11 +140,13 @@ class DistributionalAnalysis:
     results: list[DistributionalResult] = field(default_factory=list)
     total_tax_change: float = 0.0
     total_affected_returns: int = 0
-    # Which path produced this analysis: "microsim", "synthetic", or
-    # "published" for a table from someone else.
+    # Which path produced this analysis: "microsim", "synthetic", "published"
+    # for a table from someone else, or "score" for a proposal scored family by
+    # family, whose split is the score's own.
     engine: str = "synthetic"
     # Which universe was *actually* ranked: "tax_unit" or "household", or
-    # "family" for the Treasury's table. This is the produced value, not the
+    # "family" for the Treasury's table and for a proposal scored family by
+    # family. This is the produced value, not the
     # requested one — a household request that falls back to the synthetic
     # bracket path reports ``tax_unit``, because that is what it ranked.
     unit: str = "tax_unit"
@@ -162,8 +164,8 @@ class DistributionalAnalysis:
     def to_dataframe(self) -> pd.DataFrame:
         """Convert results to a pandas DataFrame for display.
 
-        For a published table, the columns its source says nothing about are
-        left out, and so are the AGI columns, because it does not rank by AGI.
+        Columns the table has no figures for are left out, and so are a
+        published table's AGI columns, because it does not rank by AGI.
         """
 
         def in_percent(share: float | None) -> float | None:
@@ -194,9 +196,8 @@ class DistributionalAnalysis:
                 }
             )
         frame = pd.DataFrame(rows)
-        if self.published is None:
-            return frame
-        frame = frame.drop(columns=["AGI Range", "Avg AGI"], errors="ignore")
+        if self.published is not None:
+            frame = frame.drop(columns=["AGI Range", "Avg AGI"], errors="ignore")
         if self.unit == "family":
             frame = frame.rename(columns={"Returns (M)": "Families (M)"})
         return frame.dropna(axis="columns", how="all")

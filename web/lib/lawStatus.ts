@@ -7,7 +7,7 @@ export const ARCHIVED_AREA = "Archived: scored against pre-2025 law";
 
 /** One line under that group's heading. */
 export const ARCHIVED_NOTE =
-  "These were 2024-25 proposals to extend or repeal parts of the 2017 and 2022 laws. The July 2025 law (P.L. 119-21) has since enacted or ended them, so these scores measure them against pre-2025 law. Each page also shows what the policy scores on current law.";
+  "Most of these were 2024-25 proposals to extend or repeal parts of the 2017 and 2022 laws, which the July 2025 law (P.L. 119-21) has since enacted or ended. Their scores start from an older law. Each page also says what the proposal scores on current law, or that it is not scored there.";
 
 /** True for a preset scored against pre-2025 law, which Explore and Build archive. */
 export function isArchived(status: LawStatus | null | undefined): boolean {
@@ -31,10 +31,12 @@ export function chipText(status: LawStatus): string {
 
 type Basis = Pick<LawStatus, "pre_2025_law" | "scored_against">;
 
-/** What a score is a change from when that is not the CBO baseline the site names, else null. */
+/**
+ * What a score is a change from when that is not the CBO baseline the site names, else null.
+ * An archived score that starts from an even older law names it in `scored_against`.
+ */
 export function scoredAgainst(status: Basis | null | undefined): string | null {
-  if (status?.pre_2025_law) return "pre-2025 law";
-  return status?.scored_against || null;
+  return status?.scored_against || (status?.pre_2025_law ? "pre-2025 law" : null);
 }
 
 /** " against pre-2025 law" or " against the tariffs in place in 2024", to end a phrase; empty on the CBO baseline. */
@@ -65,6 +67,9 @@ export function baselineTariffNote(vintage: string): string | null {
  * score is a change from something older; null when the two match.
  */
 export function baselineGapNote(status: Basis | null | undefined): string | null {
+  if (status?.pre_2025_law && status.scored_against) {
+    return `This score is measured against ${status.scored_against}. The baseline already includes the laws passed since then, so the gap between the lines is not what this proposal would change today.`;
+  }
   if (status?.pre_2025_law) {
     return "This score is measured against pre-2025 law. The baseline already includes the July 2025 law (P.L. 119-21), so the gap between the lines is not what this proposal would change today.";
   }

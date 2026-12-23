@@ -135,7 +135,12 @@ test("every preset gets a takeaway built only from figures on its page", () => {
     // A share in the lead always names its own year, never the ten-year figure.
     if (/of the added tax|of the tax cut/.test(text)) assert.match(text, /In FY\d{4},( its first full year,)? tax filers with/, info.id);
     assert.doesNotMatch(text, /undefined|NaN|null/, info.id);
-    if (info.status?.pre_2025_law && info.status.current_law) assert.match(text, /P\.L\. 119-21/, info.id);
+    const today = info.status?.pre_2025_law ? info.status.current_law : null;
+    if (today?.kind === "not_computed" && today.already_ended_billions === null) {
+      assert.match(text, /^The calculator does not score this against today's law\. The figures below measure it against /, info.id);
+    } else if (today) {
+      assert.match(text, /P\.L\. 119-21/, info.id);
+    }
     // An unpublished reference figure is never called a published score.
     if (info.cbo_published === false) assert.doesNotMatch(text, /off the published score|calibrated to a published/, info.id);
   }
@@ -156,6 +161,14 @@ test("a check on another window names both gaps (6 Dec 2026 review)", () => {
   );
   assert.match(text, /own terms \(FY2025-2034\) the calculator is about 1% from the published -\$245\.9B/);
   assert.match(text, /on FY2026-2035, is 6% from it/);
+});
+
+test("a gap under 1% on either window reads as within 1%, never as 0%", () => {
+  const row = { own_row_tier: "reconstruction" as const, own_row_official_billions: -429.6, own_row_window: "FY2022-2031" };
+  const page = checkClause(cred({ ...row, own_row_abs_pct_error: 22.9 }), true, { point: -431.7, window: "FY2026-2035" });
+  assert.match(page, /is about 23% from the published -\$429\.6B; the figure below, on FY2026-2035, is within 1% of it\.$/);
+  const matched = checkClause(cred({ ...row, own_row_abs_pct_error: 0.4 }), true, { point: -400, window: "FY2026-2035" });
+  assert.match(matched, /the calculator is within 1% of the published -\$429\.6B; the figure below, on FY2026-2035, is 7% from it\.$/);
 });
 
 // Outside review, 12 Dec 2026, task 05: five cases, and the body, social description

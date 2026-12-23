@@ -209,7 +209,7 @@ def _build_row(row: dict[str, Any]) -> dict[str, Any]:
 
 
 def _scored_against(status: Any) -> str | None:
-    """What the score is a change from when that is not the CBO baseline: 2024's tariffs, for a tariff."""
+    """What the score is a change from when that is not the CBO baseline, such as 2024's tariffs."""
     return (status.get("scored_against") or None) if isinstance(status, dict) else None
 
 

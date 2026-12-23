@@ -33,7 +33,12 @@ from .distribution_households import (
     assign_people_weighted_groups,
     build_household_groups,
 )
-from .distribution_laws import MicrosimLaw, first_year_in_force, policy_to_microsim_law
+from .distribution_laws import (
+    MicrosimLaw,
+    first_year_in_force,
+    policy_to_microsim_law,
+    scored_by_family,
+)
 from .policies import Policy
 from .published_distributions import PublishedSplit, published_split_for
 
@@ -171,6 +176,9 @@ class DistributionalEngine:
         arguments say, on the source's own year and units. It has no results
         for a grouping the source does not print.
 
+        A proposal scored family by family gets the score's own families, again
+        whatever the other arguments say.
+
         When ``prefer_microsim`` is True (default) and the policy can be
         represented as a microsimulation reform, the analysis runs through the
         return-level microsim engine (correct ordinary/preferential rate
@@ -193,6 +201,8 @@ class DistributionalEngine:
         split = published_split_for(policy, year)
         if split is not None:
             return self._analyze_published(policy, split, group_type)
+        if scored_by_family(policy):
+            return self._analyze_scored_families(policy, group_type, year, equal_count)
 
         if prefer_microsim:
             try:
@@ -262,6 +272,65 @@ class DistributionalEngine:
             engine="published",
             unit=split.unit,
             published=split,
+        )
+
+    def _analyze_scored_families(
+        self, policy: Policy, group_type: IncomeGroupType, year: int, equal_count: bool
+    ) -> DistributionalAnalysis:
+        """The families the score adds up, grouped by their income in ``year``.
+
+        There are no results for equal groups whose first cut is zero. More
+        families have no income than that group can hold.
+        """
+        from .credits_current_law import changes_by_family
+
+        families = changes_by_family(policy, year)
+        thresholds = (
+            equal_count_thresholds_from_microdata(families, group_type)
+            if equal_count and group_type in EQUAL_COUNT_GROUPS
+            else get_group_thresholds(group_type)
+        )
+        first_cut = thresholds[0][2]
+        groups = (
+            create_groups_from_microdata(families, group_type, thresholds) if first_cut else []
+        )
+        income, weight, change = (
+            families[column].to_numpy(dtype=float) for column in ("agi", "weight", "tax_change")
+        )
+        total = float((change * weight).sum()) / 1e9
+        results = []
+        for group in groups:
+            inside = income >= group.floor
+            if group.ceiling:
+                inside &= income < group.ceiling
+            count = float(weight[inside].sum())
+            dollars = float((change * weight)[inside].sum())
+            more = float(weight[inside & (change > 0.01)].sum()) / count * 100 if count else 0.0
+            less = float(weight[inside & (change < -0.01)].sum()) / count * 100 if count else 0.0
+            results.append(
+                DistributionalResult(
+                    income_group=group,
+                    tax_change_total=dollars / 1e9,
+                    tax_change_avg=dollars / count if count else 0.0,
+                    tax_change_pct_income=None,
+                    share_of_total_change=dollars / 1e9 / total if total else 0.0,
+                    pct_with_increase=more,
+                    pct_with_decrease=less,
+                    pct_unchanged=100.0 - more - less,
+                    baseline_etr=None,
+                    new_etr=None,
+                    etr_change=None,
+                )
+            )
+        return DistributionalAnalysis(
+            policy=policy,
+            year=year,
+            group_type=group_type,
+            results=results,
+            total_tax_change=total,
+            total_affected_returns=int(weight[np.abs(change) > 0.01].sum()),
+            engine="score",
+            unit="family",
         )
 
     def _resolve_unit(self, unit: str | None) -> str:

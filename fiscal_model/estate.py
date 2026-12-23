@@ -15,14 +15,14 @@ Key data sources:
 - CBO: Understanding Federal Estate and Gift Taxes (2021)
 - JCT: Revenue estimates for TCJA estate provisions
 
-Current Law (TCJA, through 2025):
-- Exemption: $13.99M per person (2025), indexed to inflation
+Current law (P.L. 119-21, July 2025):
+- Exemption: $15M per person for deaths in 2026, indexed to inflation after that
 - Top rate: 40%
-- Revenue: ~$32B/year
+- Revenue: $35B to $47B a year over FY2027-2035 (CBO, February 2026)
 
-Scheduled 2026 (post-TCJA sunset):
-- Exemption: ~$6.4M per person (inflation-adjusted)
-- Revenue projected to increase to ~$50B/year
+The law before it had the exemption falling to about $7M after 2025. The
+``reported`` and ``derived`` modes below still measure from that law, because
+the published scores they are compared with do.
 
 How the exemption is priced
 ---------------------------
@@ -49,7 +49,9 @@ Scoring modes
 -------------
 Every policy in this module carries a ``mode``. ``reported`` scores the fitted
 ``annual_revenue_change_billions`` when one is set; ``derived`` ignores it and
-scores the year-indexed structural path. See the SCORING MODES block below.
+scores the year-indexed structural path. ``receipts`` starts from what CBO
+projects the tax to collect (:mod:`fiscal_model.estate_receipts`), and the
+proposals on the site use it. See the SCORING MODES block below.
 """
 
 from __future__ import annotations
@@ -90,12 +92,22 @@ ESTATE_MODE_REPORTED = "reported"
 #: Ignore the fitted annual and score the structural year path.
 ESTATE_MODE_DERIVED = "derived"
 
-ESTATE_MODES = (ESTATE_MODE_REPORTED, ESTATE_MODE_DERIVED)
+#: Start from CBO's own receipts on the law named in ``starting_law``, year by
+#: year. See :mod:`fiscal_model.estate_receipts`.
+ESTATE_MODE_RECEIPTS = "receipts"
 
-#: What the app and every shipped preset use. Decision 1's rule is that a
-#: module flips to ``derived`` only once derived beats fitted on that module's
-#: own carried benchmarks. It does not: derived scores +19% / +2% against
-#: +0.0% / +0.0% fitted, so nothing a user sees changes.
+ESTATE_MODES = (ESTATE_MODE_REPORTED, ESTATE_MODE_DERIVED, ESTATE_MODE_RECEIPTS)
+
+#: The two laws a ``receipts`` policy can start from: today's, and the one in
+#: force until P.L. 119-21, under which the exemption halved after 2025.
+ESTATE_LAW_CURRENT = "current_law"
+ESTATE_LAW_BEFORE_2025_ACT = "before_2025_act"
+
+ESTATE_STARTING_LAWS = (ESTATE_LAW_CURRENT, ESTATE_LAW_BEFORE_2025_ACT)
+
+#: What a policy built without a mode uses, Tailor's and the bill tracker's
+#: included. The two estate proposals that change today's law name ``receipts``
+#: themselves (planning/lanes/REVIEW_todays_law.md).
 ESTATE_APP_MODE = ESTATE_MODE_REPORTED
 
 #: What ``validation/loo.run_estate_loo`` uses. Derived is the default in the
@@ -123,10 +135,12 @@ ESTATE_RECEIPTS_LAG_YEARS = 1
 
 
 # =============================================================================
-# CURRENT LAW PARAMETERS
+# LAW PARAMETERS
 # =============================================================================
 
-# Current law exemption levels (indexed to inflation)
+# Exemptions by year of death under the law before P.L. 119-21, which the
+# ``reported`` and ``derived`` modes measure from. ``estate_receipts`` holds
+# today's.
 ESTATE_TAX_EXEMPTIONS = {
     2024: 13_610_000,  # Per person
     2025: 13_990_000,  # Per person (estimated)
@@ -460,7 +474,8 @@ class EstateTaxPolicy(TaxPolicy):
         ``annual_revenue_change_billions`` when one is set. ``derived``
         ignores it and scores the year-indexed structural path built from the
         SOI size distribution; :meth:`get_phase_in_factor` carries that path
-        into the engine.
+        into the engine. ``receipts`` answers year by year from CBO's
+        receipts on ``starting_law``.
     """
 
     # Exemption changes
@@ -490,8 +505,17 @@ class EstateTaxPolicy(TaxPolicy):
     # Calibration
     annual_revenue_change_billions: float | None = None
 
-    # Scoring mode: "reported" (fitted annual) or "derived" (structural path)
+    # Scoring mode: "reported" (fitted annual), "derived" (structural path) or
+    # "receipts" (CBO's receipts, year by year)
     mode: str = ESTATE_APP_MODE
+
+    #: The law the change is measured from. Only ``receipts`` mode reads it.
+    starting_law: str = ESTATE_LAW_CURRENT
+
+    #: Several rates at once, as ``(estate size in dollars, rate above it)``
+    #: with the exemption first. ``receipts`` mode only; it replaces
+    #: ``new_exemption`` and ``new_rate``.
+    rate_schedule: tuple[tuple[float, float], ...] | None = None
 
     def __post_init__(self):
         """Set default policy type."""
@@ -499,6 +523,16 @@ class EstateTaxPolicy(TaxPolicy):
             self.policy_type = PolicyType.ESTATE_TAX
         if self.mode not in ESTATE_MODES:
             raise ValueError(f"mode must be one of {ESTATE_MODES}, got {self.mode!r}")
+        if self.starting_law not in ESTATE_STARTING_LAWS:
+            raise ValueError(
+                f"starting_law must be one of {ESTATE_STARTING_LAWS}, got {self.starting_law!r}"
+            )
+        if self.mode == ESTATE_MODE_RECEIPTS and self.extend_tcja_exemption:
+            raise ValueError(
+                "extend_tcja_exemption is not priced in receipts mode; set new_exemption"
+            )
+        if self.mode != ESTATE_MODE_RECEIPTS and self.rate_schedule is not None:
+            raise ValueError("rate_schedule is priced in receipts mode only")
         super().__post_init__()
 
     def get_exemption_for_year(self, year: int, policy_active: bool = True) -> float:
@@ -514,7 +548,7 @@ class EstateTaxPolicy(TaxPolicy):
         """
         if not policy_active:
             # Return baseline (current law)
-            return _lookup_exemption(ESTATE_TAX_EXEMPTIONS, year)
+            return self._starting_exemption(year)
 
         if self.new_exemption is not None:
             # Specific exemption set
@@ -525,11 +559,22 @@ class EstateTaxPolicy(TaxPolicy):
             return _lookup_exemption(TCJA_EXTENDED_EXEMPTIONS, year)
 
         # Apply exemption change to baseline
-        return _lookup_exemption(ESTATE_TAX_EXEMPTIONS, year) + self.exemption_change
+        return self._starting_exemption(year) + self.exemption_change
+
+    def _starting_exemption(self, year: int) -> float:
+        """The exemption before the policy, for deaths in ``year``."""
+        if self.mode == ESTATE_MODE_RECEIPTS:
+            from .estate_receipts import STARTING_LAWS
+
+            return STARTING_LAWS[self.starting_law].exemption(year)
+        return _lookup_exemption(ESTATE_TAX_EXEMPTIONS, year)
 
     def get_rate_for_year(self, year: int) -> float:
-        """Get the effective estate tax rate."""
-        del year
+        """The estate tax rate, or a schedule's average rate for deaths in ``year``."""
+        if self.rate_schedule is not None:
+            from .estate_receipts import average_rate
+
+            return average_rate(self.rate_schedule, year)
         if self.new_rate is not None:
             return self.new_rate
         return CURRENT_ESTATE_TAX_RATE + self.rate_change
@@ -568,6 +613,44 @@ class EstateTaxPolicy(TaxPolicy):
             return 0, 0.0
         average = exemption * soi_estate_anchor().mean_excess_ratio
         return int(round(base_billions * 1e9 / average)), float(average)
+
+    # -- receipts path --------------------------------------------------------
+
+    def scores_by_year(self) -> bool:
+        return self.mode == ESTATE_MODE_RECEIPTS or super().scores_by_year()
+
+    def receipts_effect(self, fiscal_year: int) -> float:
+        """Change in receipts in one fiscal year from CBO's own, $B (negative = loss).
+
+        Zero in the first year: the tax on a death in ``start_year`` arrives in
+        the fiscal year after it.
+        """
+        from .estate_receipts import receipts_change
+
+        death_year = fiscal_year - ESTATE_RECEIPTS_LAG_YEARS
+        if death_year < self.start_year:
+            return 0.0
+        schedule = self.rate_schedule or (
+            (self.get_exemption_for_year(death_year), self.get_rate_for_year(death_year)),
+        )
+        return receipts_change(self.starting_law, schedule, fiscal_year)
+
+    def receipts_path(self) -> list[tuple[int, float]]:
+        """The ``receipts`` effects across the policy's own window."""
+        years = range(self.start_year, self.start_year + self.duration_years)
+        return [(year, self.receipts_effect(year)) for year in years]
+
+    def estimate_static_revenue_effect_for_year(
+        self,
+        baseline_revenue: float,
+        *,
+        use_real_data: bool = True,
+        year: int | None = None,
+        threshold_deflator: float = 1.0,
+    ) -> float:
+        if year is None or self.mode != ESTATE_MODE_RECEIPTS:
+            return self.estimate_static_revenue_effect(baseline_revenue, use_real_data)
+        return self.receipts_effect(int(year))
 
     # -- derived (structural) path -------------------------------------------
 
@@ -667,7 +750,9 @@ class EstateTaxPolicy(TaxPolicy):
         set. Otherwise the constant is ignored and the answer is
         :meth:`derived_anchor_effect` -- the first non-zero year of the
         structural path; every year, including the anchor's own, then arrives
-        through :meth:`get_phase_in_factor`.
+        through :meth:`get_phase_in_factor`. In ``receipts`` mode it is the
+        average year of the policy's window, and the engine asks
+        :meth:`estimate_static_revenue_effect_for_year` for each year instead.
 
         Args:
             baseline_revenue: Baseline estate tax revenue (unused; the estate
@@ -678,6 +763,9 @@ class EstateTaxPolicy(TaxPolicy):
             Revenue change in billions (negative = revenue loss)
         """
         del baseline_revenue, use_real_data
+        if self.mode == ESTATE_MODE_RECEIPTS:
+            path = self.receipts_path()
+            return sum(effect for _year, effect in path) / len(path)
         if self.mode == ESTATE_MODE_REPORTED and self.annual_revenue_change_billions is not None:
             return self.annual_revenue_change_billions
         return self.derived_anchor_effect()
@@ -708,11 +796,10 @@ class EstateTaxPolicy(TaxPolicy):
         rate change booked about 11% *more* than its own static effect in both
         directions. `amt.py` and `ptc.py` carried the same comment above the
         same inversion; all three were one misreading of ``behavioral`` as a
-        quantity the engine subtracts. Every calibrated estate factory zeroes
-        both elasticities, so no benchmark and no preset moves; what the
-        correction reaches is ``create_estate_rate_change``,
-        ``create_estate_exemption_change``, Tailor and
-        ``bill_tracker/auto_scorer.py``'s raw ``EstateTaxPolicy``.
+        quantity the engine subtracts. The calibrated factories of the time
+        zeroed both elasticities, so no benchmark and no preset moved. The lower
+        exemption scored from CBO's receipts keeps both, and the offset takes 11%
+        off its static effect.
 
         Returns:
             Behavioral offset in billions, signed with ``static_effect``
@@ -768,36 +855,53 @@ def create_tcja_estate_extension(
 def create_biden_estate_proposal(
     exemption: float = 3_500_000,
     rate: float = 0.45,
-    start_year: int = 2025,
+    start_year: int = 2026,
     duration_years: int = 10,
-    mode: str = ESTATE_APP_MODE,
 ) -> EstateTaxPolicy:
     """
-    Create Biden-style estate tax reform.
+    A $3.5M exemption and a 45% rate, measured from today's law.
 
-    Key features:
-    - Lower exemption to $3.5M (from $14M)
-    - Increase rate to 45% (from 40%)
-
-    This would dramatically increase taxable estates and revenue.
-    Carried benchmark: $450B over 10 years. ``benchmark_sources.py`` records
-    the published line item as JCT's $429.6B score of "For the 99.5 Percent
-    Act", which covers ten sections this module does not implement, so the
-    target is an upper bound on the exemption-and-rate change alone.
+    The exemption is a fixed dollar amount, as in S. 4196 (Van Hollen, March
+    2026), which has the same two numbers. That bill also caps lifetime gifts
+    at $1M, which is not scored here.
     """
     return EstateTaxPolicy(
-        name="Biden Estate Tax Reform",
+        name=f"Estate Exemption of ${exemption/1e6:.1f}M, {rate*100:.0f}% Rate",
         description=f"Lower exemption to ${exemption/1e6:.1f}M, raise rate to {rate*100:.0f}%",
         policy_type=PolicyType.ESTATE_TAX,
         new_exemption=exemption,
         new_rate=rate,
-        planning_elasticity=0.0,  # Behavioral response in calibration
-        gift_shifting_elasticity=0.0,
-        # Window-average of the $450B / 10yr target (do not grow again)
-        annual_revenue_change_billions=45.0,
         start_year=start_year,
         duration_years=duration_years,
-        mode=mode,
+        mode=ESTATE_MODE_RECEIPTS,
+    )
+
+
+def create_for_the_99_5_percent_act(
+    start_year: int = 2022,
+    duration_years: int = 10,
+) -> EstateTaxPolicy:
+    """
+    The rates and exemption of the 2021 "For the 99.5 Percent Act".
+
+    Measured from the law of that time, for comparison with JCT's letter of 24
+    March 2021. The bill also rewrote trust, gift and valuation rules, which
+    are not scored here.
+    """
+    return EstateTaxPolicy(
+        name="For the 99.5 Percent Act (2021)",
+        description="$3.5M exemption with rates of 45%, 50%, 55% and 65%",
+        policy_type=PolicyType.ESTATE_TAX,
+        rate_schedule=(
+            (3_500_000, 0.45),
+            (10_000_000, 0.50),
+            (50_000_000, 0.55),
+            (1_000_000_000, 0.65),
+        ),
+        start_year=start_year,
+        duration_years=duration_years,
+        mode=ESTATE_MODE_RECEIPTS,
+        starting_law=ESTATE_LAW_BEFORE_2025_ACT,
     )
 
 
@@ -914,93 +1018,59 @@ def create_estate_exemption_change(
 
 
 def create_eliminate_estate_tax(
-    start_year: int = 2025,
+    start_year: int = 2026,
     duration_years: int = 10,
-    mode: str = ESTATE_APP_MODE,
 ) -> EstateTaxPolicy:
     """
-    Create policy to eliminate the estate tax entirely.
+    End the estate and gift taxes.
 
-    Estimated cost: ~$350B over 10 years (foregone revenue)
+    The loss is everything CBO projects the two taxes to collect.
     """
     return EstateTaxPolicy(
         name="Eliminate Estate Tax",
-        description="Repeal the federal estate tax entirely",
+        description="Repeal the federal estate and gift taxes entirely",
         policy_type=PolicyType.ESTATE_TAX,
-        new_exemption=float('inf'),  # Effectively no tax
+        new_exemption=float('inf'),
         new_rate=0.0,
-        planning_elasticity=0.0,  # No behavioral offset needed
+        planning_elasticity=0.0,  # There is no tax left to plan around
         gift_shifting_elasticity=0.0,
-        # Window-average of ~$350B / 10yr foregone revenue
-        annual_revenue_change_billions=-35.0,
         start_year=start_year,
         duration_years=duration_years,
-        mode=mode,
+        mode=ESTATE_MODE_RECEIPTS,
     )
-
-
-# =============================================================================
-# VALIDATION SCENARIOS
-# =============================================================================
-
-ESTATE_VALIDATION_SCENARIOS = {
-    "extend_tcja_exemption": {
-        "description": "Extend TCJA estate exemption",
-        "policy_factory": "create_tcja_estate_extension",
-        "expected_10yr": 167.0,  # CBO estimate (cost = positive)
-        "source": "CBO",
-        "notes": "Keep $14M+ exemption instead of reversion to $6.4M",
-    },
-    "biden_estate_reform": {
-        "description": "Biden estate tax reform ($3.5M, 45%)",
-        "policy_factory": "create_biden_estate_proposal",
-        "expected_10yr": -450.0,  # Revenue gain (negative = deficit reduction)
-        "source": "Treasury estimate",
-        "notes": "Lower exemption + higher rate raises significant revenue",
-    },
-}
 
 
 def estimate_estate_revenue(policy: EstateTaxPolicy) -> dict:
     """
     Estimate total revenue effect of an estate tax policy.
 
-    In ``derived`` mode the year path is the module's own, so it is summed
-    directly rather than grown off a single annual -- growing it again would
-    apply the base's growth twice.
+    The ``derived`` and ``receipts`` modes have a year path of their own, so it
+    is summed directly rather than grown off a single annual -- growing it again
+    would apply the base's growth twice.
 
     Returns dict with:
         - annual_static: Average annual static effect
         - ten_year_static: Total 10-year static effect
-        - behavioral_offset: Total behavioral offset
-        - net_effect: Final effect after behavioral response
+        - behavioral_offset: Total behavioral offset, signed with the static effect
+        - net_effect: Static effect less the offset
     """
-    if policy.mode == ESTATE_MODE_DERIVED:
-        path = np.array([effect for _year, effect in policy.derived_revenue_path()])
-        annual_static = float(path.mean()) if path.size else 0.0
-        behavioral = policy.estimate_behavioral_offset(annual_static)
-        share = behavioral / annual_static if annual_static else 0.0
-        return {
-            "annual_static": annual_static,
-            "ten_year_static": float(path.sum()),
-            "behavioral_offset": float(path.sum()) * share,
-            "net_effect": float(path.sum()) * (1.0 + share),
-        }
+    if policy.mode == ESTATE_MODE_REPORTED:
+        annual_static = policy.estimate_static_revenue_effect(0)
+        # Apply growth (~3%/year for wealth growth)
+        ten_year_static = annual_static * float(np.sum(1.03 ** np.arange(10)))
+    else:
+        path = (
+            policy.receipts_path()
+            if policy.mode == ESTATE_MODE_RECEIPTS
+            else policy.derived_revenue_path()
+        )
+        ten_year_static = sum(effect for _year, effect in path)
+        annual_static = ten_year_static / len(path)
 
-    annual_static = policy.estimate_static_revenue_effect(0)
-    behavioral = policy.estimate_behavioral_offset(annual_static)
-
-    # Apply growth (~3%/year for wealth growth)
-    years = np.arange(10)
-    annual_effects = annual_static * (1.03 ** years)
-    behavioral_effects = behavioral * (1.03 ** years)
-
-    ten_year_static = np.sum(annual_effects)
-    ten_year_behavioral = np.sum(behavioral_effects)
-
+    behavioral = policy.estimate_behavioral_offset(ten_year_static)
     return {
         "annual_static": annual_static,
         "ten_year_static": ten_year_static,
-        "behavioral_offset": ten_year_behavioral,
-        "net_effect": ten_year_static + ten_year_behavioral,
+        "behavioral_offset": behavioral,
+        "net_effect": ten_year_static - behavioral,
     }

@@ -92,8 +92,8 @@ test("carbon tax plus 28%: the unpublished input is never called published", () 
   assert.match(csv, /carbon-tax-50,[^\n]*,unpublished,/);
 });
 
-test("estate reform plus AMT repeal: a zero list total gets dollars, never a percentage", () => {
-  const e = est(["estate-exemption-3-5m", "amt-repeal-individual"]);
+test("estate repeal, SALT repeal and a charitable cap: a zero list total gets dollars, never a percentage", () => {
+  const e = est(["estate-repeal", "salt-deduction-eliminate", "charitable-deduction-cap"]);
   const list = e.basis === "list" ? e.value : e.other!.value;
   assert.equal(r1(list), 0);
   assert.doesNotMatch(estimateNotes(e).join(" "), /%|Infinity|NaN/);

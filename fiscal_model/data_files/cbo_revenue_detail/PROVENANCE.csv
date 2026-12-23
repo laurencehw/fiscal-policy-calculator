@@ -1,0 +1,7 @@
+# One row per vintage: which CBO edition was read, and whether it is
+# that vintage's own edition or the nearest published one.
+# Written by scripts/fetch_cbo_revenue_detail.py; pins fetched 2026-12-23.
+vintage,edition,match,repository,file_path,commit_sha,sha256,fetch_date,rows,variables,first_year,last_year,publication,note
+cbo_feb_2024,2024-06,nearest_vintage,https://github.com/US-CBO/cbo-data,data/budget/revenue_detail/annual_fy_2024-06.csv,284a95665f9f2f74ed1f482feb629b43fce323da,91220072c17f7353918fc5ade6aa9e7d180a5262887fb8e8efcff0c06e679c95,2026-12-23,1705,164,1982,2034,"CBO, Revenue Projections, by Category, June 2024 edition","cbo-data/data/budget/revenue_detail carries 2024-06, 2025-01 and 2026-02 only; there is no February 2024 edition. June 2024 is read instead, as cbo_income_detail and cbo_tax_parameters do."
+cbo_jan_2025,2025-01,exact,https://github.com/US-CBO/cbo-data,data/budget/revenue_detail/annual_fy_2025-01.csv,284a95665f9f2f74ed1f482feb629b43fce323da,433daa8ff071d9484e7ae506918b9bce7d89cb0405029685f452c5e3b544785f,2026-12-23,1677,164,1982,2035,"CBO, Revenue Projections, by Category, January 2025 edition",
+cbo_feb_2026,2026-02,exact,https://github.com/US-CBO/cbo-data,data/budget/revenue_detail/annual_fy_2026-02.csv,284a95665f9f2f74ed1f482feb629b43fce323da,86b5f5ec7142533875b2d69b69dfa5b259cb2b477c37c403a3414012fd04b241,2026-12-23,1700,166,1982,2036,"CBO, Revenue Projections, by Category, February 2026 edition",

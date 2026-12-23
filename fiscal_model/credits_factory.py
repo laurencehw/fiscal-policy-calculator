@@ -3,6 +3,7 @@ Factory functions for common tax credit policies.
 """
 
 from .credits_core import (
+    CREDIT_MODE_CURRENT_LAW,
     CREDIT_RECIPIENT_COUNTS,
     CTC_CURRENT_LAW,
     CreditType,
@@ -89,6 +90,44 @@ def create_biden_ctc_2021() -> TaxCreditPolicy:
         annual_revenue_change_billions=-160.0,
         start_year=2025,
         duration_years=10,
+    )
+
+
+def create_restore_2021_child_credit(
+    start_year: int = 2026, duration_years: int = 10, include_age_17: bool = True
+) -> TaxCreditPolicy:
+    """The 2021 child credit again, scored against today's credit.
+
+    ARPA sec. 9611: $3,600 for a child under 6 and $3,000 for an older one, up
+    to age 17, paid in full to families that owe little or no tax. The part above
+    the older $2,000 shrinks from $112,500 for an unmarried parent and $150,000
+    for a couple. The amounts are not indexed, as in that law.
+
+    ``include_age_17=False`` leaves 17-year-olds on today's $500 credit, the
+    design Tax Foundation scored in December 2026.
+    """
+    return TaxCreditPolicy(
+        name="Restore the 2021 Child Tax Credit",
+        description=(
+            f"$3,600 for a child under 6 and $3,000 up to age {17 if include_age_17 else 16}, "
+            "fully refundable, against today's credit"
+        ),
+        policy_type=PolicyType.TAX_CREDIT,
+        credit_type=CreditType.CHILD_TAX_CREDIT,
+        mode=CREDIT_MODE_CURRENT_LAW,
+        is_refundable=True,
+        make_fully_refundable=True,
+        max_credit_per_unit=3000.0,
+        max_credit_under_6=3600.0,
+        protected_credit_per_unit=2000.0,
+        expand_qualifying_age=18 if include_age_17 else 17,
+        phase_out_threshold_single=112_500.0,
+        phase_out_threshold_married=150_000.0,
+        phase_out_rate=0.05,
+        taxable_income_elasticity=0.0,
+        labor_supply_elasticity=0.0,
+        start_year=start_year,
+        duration_years=duration_years,
     )
 
 

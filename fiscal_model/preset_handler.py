@@ -9,7 +9,6 @@ from typing import Any
 # Import policy factory functions
 from fiscal_model import (
     create_biden_corporate_rate_only,
-    create_biden_ctc_2021,
     create_biden_eitc_childless,
     create_biden_estate_proposal,
     create_cap_charitable_deduction,
@@ -32,6 +31,7 @@ from fiscal_model import (
     create_tcja_extension,
     create_tcja_repeal_salt_cap,
 )
+from fiscal_model.amt import AMT_MODE_CURRENT_LAW
 from fiscal_model.baseline import APP_DEFAULT_START_YEAR
 from fiscal_model.climate import (
     create_carbon_tax_25,
@@ -40,6 +40,7 @@ from fiscal_model.climate import (
     create_repeal_ev_credits,
     create_repeal_ira_credits,
 )
+from fiscal_model.credits import create_restore_2021_child_credit
 from fiscal_model.enforcement import (
     create_double_enforcement,
     create_high_income_enforcement,
@@ -201,14 +202,12 @@ def _create_credit_policy(preset_data: dict):
     """Create tax credit policy based on type."""
     credit_type = preset_data.get("credit_type", "biden_ctc_2021")
 
-    if credit_type == "biden_ctc_2021":
-        return create_biden_ctc_2021()
-    elif credit_type == "ctc_extension":
+    if credit_type == "ctc_extension":
         return create_ctc_permanent_extension()
     elif credit_type == "biden_eitc_childless":
         return create_biden_eitc_childless()
     else:
-        return create_biden_ctc_2021()
+        return create_restore_2021_child_credit()
 
 
 def _create_estate_policy(preset_data: dict):
@@ -258,8 +257,7 @@ def _create_amt_policy(preset_data: dict):
     if amt_type == "extend_tcja":
         return create_extend_tcja_amt_relief()
     elif amt_type == "repeal_individual":
-        # Use start_year=2026 to match CBO $450B estimate (post-TCJA sunset)
-        return create_repeal_individual_amt(start_year=2026)
+        return create_repeal_individual_amt(start_year=2026, mode=AMT_MODE_CURRENT_LAW)
     elif amt_type == "repeal_corporate":
         return create_repeal_corporate_amt()
     else:

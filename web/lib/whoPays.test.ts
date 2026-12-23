@@ -29,9 +29,11 @@ test("every table adds up to its own page's score in the year it names", () => {
     if (!dist.available) continue;
     for (const key of KEYS) {
       const g = dist.groupings[key];
-      // A published table is shown only in the groups its source prints.
+      // A published table is shown only in the groups its source prints, and a split
+      // from the score's own families is not cut into tenths.
       if (!g) {
-        assert.ok(dist.sources, `${info.id}: ${key}`);
+        const own = Object.values(dist.groupings).some((shown) => shown?.engine === "score");
+        assert.ok(dist.sources || (own && key === "decile"), `${info.id}: ${key}`);
         continue;
       }
       tables += 1;
@@ -133,6 +135,25 @@ test("a published table says whose it is, what its groups are, and links to it",
     publishers(views("tcja-extension-no-salt-cap")!.distribution.sources),
     "the U.S. Treasury and the Joint Committee on Taxation",
   );
+});
+
+test("a score that adds up families is its own table", () => {
+  const { g, notes } = table("ctc-expansion-2021");
+  assert.equal(g.engine, "score");
+  assert.equal(unitWords(g).many, "Families");
+  assert.equal(countsShown(g), true);
+  const method = methodText(g, notes);
+  assert.match(method, /^The score adds up families one by one, so this table is the score itself, split by income\. /);
+  assert.match(method, /today's child credit, which is \$2,200 a child in 2026\./);
+  assert.doesNotMatch(method, /approximate|I scale|tax returns, built/);
+  assert.equal(
+    readingText(g, "quintile"),
+    `Each group holds a fifth of families, ranked by adjusted gross income, with cutoffs at ${cutoffs(g)} in 2026 dollars. ` +
+      "The average counts every family in the group, including those whose tax does not change. " +
+      "A plus sign means the group pays more tax.",
+  );
+  // The first cutoff is a few dollars. Rounded to thousands it would read $0K.
+  assert.match(cutoffs(g), /^\$\d{1,3}, \$\d+K, \$\d+K and \$\d+K$/);
 });
 
 test("the full extension's top tenth gets the Treasury's share of the tax cut", () => {

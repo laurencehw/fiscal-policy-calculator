@@ -76,6 +76,8 @@ These are second-order relative to the closed growth/wage-base residual.
 
 ## 2. Biden CTC 2021 (permanent) — revenue residual (mostly closed)
 
+> **Superseded on 2026-12-23; kept as the record.** The page is now scored against today's credit, family by family, and reads +$700.4B over FY2026–2035. The comparison is Tax Foundation's $553.2B for 2027–2036. On that window and without 17-year-olds, as Tax Foundation has it, the calculator reads $580.8B, 5.0% over (`planning/lanes/REVIEW_todays_law.md`). The row below stays on the scorecard and no page uses it.
+
 **Policy**: Make the American Rescue Plan CTC permanent — $3,000 per
 child ages 6–17, $3,600 per child under 6, fully refundable, no
 earnings requirement.
@@ -232,6 +234,8 @@ EITC/CTC phase-outs still matter:
 ---
 
 ## 3. Biden Estate Tax Reform ($3.5M exemption, 45% rate) — closed (was 10.1%)
+
+> **Superseded on 2026-12-23; kept as the record.** The 0% below was the target written into the module, and the target was not Treasury's: it is JCT's 2021 total for a broader bill, rounded. The page is now scored on today's law from CBO's receipts, −$431.7B over FY2026–2035. The row scores the 2021 bill on the law of that time and reads −$331.0B, 22.9% under JCT's −$429.6B (`planning/lanes/REVIEW_todays_law.md`).
 
 **Policy**: Reduce estate tax exemption from TCJA's $14M (2024) to
 $3.5M per person and raise top rate from 40% to 45%.
@@ -766,7 +770,11 @@ case from base data plus the other cases' calibration.
   the log-linear tail assumption in §1 is doing real work — this is the one
   module where the calibrated constants are close to redundant with the
   structure.
-- **Estate (2 of 3, mean 10.4%).** Rebuilt by Wave 2's L4 lane (PR #93).
+- **Estate (3 of 3, mean 14.4% since 2026-12-23).** The 2021 bill and repeal are
+  priced from CBO's receipts, so nothing is held out for them and the held-out
+  score is the scored one (+22.9%, −1.1%). The extension of the 2017 exemption
+  still runs the mechanism below (+19.2%). *What follows describes the suite before
+  that.* Rebuilt by Wave 2's L4 lane (PR #93).
   The module now distributes the **estate tax base** `B = taxable estate +
   adjusted taxable gifts` as a Pareto, `N(B > E) ∝ E^−α`, with α = **1.73843**
   pooled from seven local estimates inside IRS SOI *Estate Tax Statistics*
@@ -1157,8 +1165,11 @@ reform-action rules against its published base table.
   would move `eliminate_mortgage` from −5.1% to about +244% on an unsourced
   constant. The declaration mechanism is built and waiting for a source.
 
-**Not cross-validatable (4 cases).** Reported with a reason; never folded into
-the aggregate.
+**Not cross-validatable (5 cases today; 4 when this table was written).** Reported
+with a reason; never folded into the aggregate. `eliminate_estate_tax` left the list
+when its target became a published one, and `ctc_2021_current_law` and
+`amt_repeal_current_law` joined it on 2026-12-23, because no constant was ever
+fitted to a target there and there is nothing to hold out.
 
 | Case | Why |
 |---|---|
@@ -1980,7 +1991,9 @@ Five of the historical entries are worth more than a row:
    with the transcribed $1,357.1B — a full repeal cannot cost less than
    extending the exemption on the same baseline — and closing it needs a
    published score or an owner decision to re-register `holdout.py`'s locked
-   protocol.
+   protocol. *(On 2026-12-23 the site's repeal proposal moved to today's law and to a
+   row of its own, `amt_repeal_current_law`, compared with Tax Foundation's $271.1B.
+   This row stays as it was.)*
 3. **Repeal FDII nets to zero as Treasury scores it.** Gross repeal raises
    $157,993M, and Treasury pairs it one-for-one with "Provide additional support
    for research and development expenditures" (-$157,993M), printing an explicit
@@ -2085,7 +2098,8 @@ says which rows those are — including, per entry, `target_revision_id`,
 `revised_target_entries` on the summary — rather than leaving a reader to assume
 every row is equally solid. A fourth state is now recordable and used:
 `EXAMINED_NOT_REVISED`, "somebody opened the document and decided against", whose
-first entry is `biden_estate_reform`.
+first entry was `biden_estate_reform` (it left on 2026-12-23, when the row began to
+score the bill that document is about).
 
 The headline counts moved too: `published_entries` replaces `total_entries`
 everywhere a sentence ends "validated against CBO/JCT", because the seven

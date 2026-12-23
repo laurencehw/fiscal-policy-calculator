@@ -709,11 +709,27 @@ def test_target_values_were_not_moved_to_match_a_transcription(scorecard):
     fitted to the superseded number. What this test forbids is the other
     route: quietly setting ``official_10yr`` to a transcribed figure while the
     entry still advertises a ``line_item_differs`` gap, which would leave the
-    scorecard claiming a disagreement it had already resolved."""
+    scorecard claiming a disagreement it had already resolved.
+
+    So a row may carry the printed figure as its target and still read
+    ``line_item_differs`` only when the ledger moved it there and its source
+    names a difference in scope, which moving the figure does not settle."""
     for entry in scorecard.entries:
         if entry.official_10yr_billions_line_item is None:
             continue
-        assert entry.official_10yr_billions != entry.official_10yr_billions_line_item
+        if entry.official_10yr_billions != entry.official_10yr_billions_line_item:
+            continue
+        source = source_for(entry.policy_id)
+        assert entry.target_revision_id, (
+            f"{entry.policy_id}: the target equals the printed figure and no "
+            "ledger row moved it there"
+        )
+        assert entry.superseded_10yr_billions != entry.official_10yr_billions
+        assert not entry.calibrated_to_target
+        assert source is not None and source.scope_differs.strip(), (
+            f"{entry.policy_id}: the figures agree and no scope difference is "
+            "named, so nothing is left to disagree about"
+        )
 
 
 def test_secondhand_rows_record_what_was_searched():

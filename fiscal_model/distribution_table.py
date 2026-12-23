@@ -7,6 +7,8 @@ happens. The two used to be printed side by side, with totals that could differ
 several times over. Here one factor puts every group on the score's own effect in
 one fiscal year, before any behavioral response. Shares do not change, and the
 table adds up to the page. See ``planning/lanes/REVIEW_who_pays_tables.md``.
+
+A proposal scored family by family needs none of that. Its table is the score.
 """
 
 from __future__ import annotations
@@ -46,6 +48,17 @@ SALT_TEST_NOTE = (
 SALT_COUNT_NOTE = (
     "I do not show how many returns pay less. That depends on who itemizes, and the file has too "
     "many itemizers."
+)
+
+
+#: The count of families is checked in ``tests/test_who_pays_tables.py``.
+SCORED_FAMILIES_NOTE = (
+    "The families come from the Census Bureau's survey of 2023 incomes, which I raise to {year} "
+    "with the Congressional Budget Office's wage forecast. They include people who do not file a "
+    "tax return today, because those people can claim this credit too. About 34 million of the "
+    "families have no income that counts for tax, many of them living on Social Security, and "
+    "they fill most of the lowest fifth. The survey file has no income from self-employment, "
+    "farming, rent or pensions, so some families look poorer than they are."
 )
 
 
@@ -125,7 +138,9 @@ def table_scale(
 
 
 def own_total(policy: Any, analysis: DistributionalAnalysis) -> float | None:
-    """The method's own total, or ``None`` when it only shares out a given one."""
+    """The method's own total, or ``None`` when it has none apart from the score's."""
+    if analysis.engine == "score":
+        return None
     if analysis.engine != "microsim" and isinstance(policy, _SHARES_OUT_A_TOTAL):
         return None
     return float(analysis.total_tax_change)
@@ -138,9 +153,12 @@ def _changes_salt(law: MicrosimLaw) -> bool:
 def counts_measured(policy: Any, analysis: DistributionalAnalysis) -> bool:
     """Whether the table can say how many returns pay more or less.
 
-    Only the household file counts returns one by one. For the SALT cap the
-    count depends on who itemizes, and the file has far too many itemizers.
+    Only the household file and a score built from families count them one by
+    one. For the SALT cap the count depends on who itemizes, and the file has
+    far too many itemizers.
     """
+    if analysis.engine == "score":
+        return True
     if analysis.engine != "microsim":
         return False
     law = policy_to_microsim_law(policy, analysis.year)
@@ -210,10 +228,13 @@ def table_notes(policy: Any, analysis: DistributionalAnalysis) -> list[str]:
     if analysis.published is not None:
         return list(analysis.published.notes)
     notes: list[str] = []
-    if analysis.engine == "microsim":
-        law = policy_to_microsim_law(policy, first_year_in_force(policy))
+    if analysis.engine in ("microsim", "score"):
+        year = analysis.year if analysis.engine == "score" else first_year_in_force(policy)
+        law = policy_to_microsim_law(policy, year)
         if law is not None:
             notes.append(law.note)
+            if analysis.engine == "score":
+                notes.append(SCORED_FAMILIES_NOTE.format(year=year))
             if _changes_salt(law):
                 notes += [SALT_TEST_NOTE, SALT_COUNT_NOTE]
     else:

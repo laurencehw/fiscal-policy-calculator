@@ -5,12 +5,14 @@ The implementation now lives in focused modules:
 - `credits_core.py` for types, constants, and calculator helpers
 - `credits_factory.py` for common policy constructors
 - `credits_microdata.py` for the per-unit CPS scoring path (`derived` mode)
+- `credits_current_law.py` for the child credit against today's (`current_law` mode)
 """
 
 from .credits_core import (
     BASELINE_CREDIT_COSTS,
     CREDIT_APP_MODE,
     CREDIT_HELD_OUT_MODE,
+    CREDIT_MODE_CURRENT_LAW,
     CREDIT_MODE_DERIVED,
     CREDIT_MODE_REPORTED,
     CREDIT_MODES,
@@ -31,6 +33,7 @@ from .credits_factory import (
     create_ctc_expansion,
     create_ctc_permanent_extension,
     create_eitc_expansion,
+    create_restore_2021_child_credit,
 )
 
 __all__ = [
@@ -38,6 +41,7 @@ __all__ = [
     "CREDIT_APP_MODE",
     "CREDIT_HELD_OUT_MODE",
     "CREDIT_MODES",
+    "CREDIT_MODE_CURRENT_LAW",
     "CREDIT_MODE_DERIVED",
     "CREDIT_MODE_REPORTED",
     "CREDIT_RECIPIENT_COUNTS",
@@ -54,5 +58,6 @@ __all__ = [
     "create_ctc_expansion",
     "create_ctc_permanent_extension",
     "create_eitc_expansion",
+    "create_restore_2021_child_credit",
     "estimate_credit_cost",
 ]

@@ -28,7 +28,6 @@ from fiscal_model.estate import (
     SOI_ESTATE_TABLE1_PATH,
     EstateTaxPolicy,
     annual_estate_tax,
-    create_biden_estate_proposal,
     create_estate_exemption_change,
     create_estate_rate_change,
     create_tcja_estate_extension,
@@ -223,8 +222,22 @@ def test_extension_is_a_no_op_until_the_sunset_reaches_receipts():
     assert sum(1 for effect in path.values() if effect != 0.0) == 8
 
 
-def test_biden_reform_is_a_no_op_only_in_its_first_fiscal_year():
-    path = dict(create_biden_estate_proposal(mode=ESTATE_MODE_DERIVED).derived_revenue_path())
+def _lower_exemption(**kwargs) -> EstateTaxPolicy:
+    """A $3.5M exemption and a 45% rate, on the derived path unless told otherwise."""
+    return _probe(
+        **{
+            "new_exemption": 3_500_000,
+            "new_rate": 0.45,
+            "planning_elasticity": 0.0,
+            "gift_shifting_elasticity": 0.0,
+            "mode": ESTATE_MODE_DERIVED,
+            **kwargs,
+        }
+    )
+
+
+def test_a_lower_exemption_is_a_no_op_only_in_its_first_fiscal_year():
+    path = dict(_lower_exemption().derived_revenue_path())
     assert path[2025] == 0.0
     assert path[2026] > 0.0
     assert sum(1 for effect in path.values() if effect != 0.0) == 9
@@ -243,20 +256,16 @@ def test_app_and_scorecard_stay_on_reported():
     assert ESTATE_APP_MODE == ESTATE_MODE_REPORTED
     assert ESTATE_SCORECARD_MODE == ESTATE_MODE_REPORTED
     assert create_tcja_estate_extension().mode == ESTATE_MODE_REPORTED
-    assert create_biden_estate_proposal().mode == ESTATE_MODE_REPORTED
 
 
-def test_reported_mode_still_scores_the_fitted_annuals():
+def test_reported_mode_still_scores_the_fitted_annual():
     scorer = FiscalPolicyScorer(use_real_data=False)
     assert scorer.score_policy(
         create_tcja_estate_extension()
     ).total_10_year_cost == pytest.approx(167.0, rel=1e-6)
-    assert scorer.score_policy(
-        create_biden_estate_proposal()
-    ).total_10_year_cost == pytest.approx(-450.0, rel=1e-6)
 
 
-@pytest.mark.parametrize("factory", [create_tcja_estate_extension, create_biden_estate_proposal])
+@pytest.mark.parametrize("factory", [create_tcja_estate_extension, _lower_exemption])
 def test_derived_path_reaches_the_engine_unchanged(factory):
     """
     The engine multiplies a flat annual by its own growth factor, so the
@@ -277,15 +286,14 @@ def test_derived_path_survives_both_engine_growth_branches():
     at 0. The phase factor has to cancel whichever applies.
     """
     scorer = FiscalPolicyScorer(start_year=2025, use_real_data=False)
-    with_annual = create_biden_estate_proposal(mode=ESTATE_MODE_DERIVED)
-    without_annual = create_biden_estate_proposal(mode=ESTATE_MODE_DERIVED)
-    without_annual.annual_revenue_change_billions = None
+    with_annual = _lower_exemption(annual_revenue_change_billions=45.0)
+    without_annual = _lower_exemption()
     a = scorer.score_policy(with_annual, dynamic=False).total_10_year_cost
     b = scorer.score_policy(without_annual, dynamic=False).total_10_year_cost
     assert a == pytest.approx(b, rel=1e-6)
 
 
-def test_mode_must_be_one_of_the_two():
+def test_an_unknown_mode_is_refused():
     with pytest.raises(ValueError, match="mode must be one of"):
         _probe(mode="fitted")
 

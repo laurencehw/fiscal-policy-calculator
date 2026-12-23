@@ -4,10 +4,12 @@ from __future__ import annotations
 
 from fiscal_model.app_data import PRESET_POLICIES
 from fiscal_model.policy_status import (
+    LAW_BEFORE_2022_ACT,
     POLICY_STATUS_MAP,
     STATUS_AS_OF,
     TARIFF_LEVEL_SCORED_AGAINST,
     TARIFF_STATUS_AS_OF,
+    TODAYS_LAW_STATUS_AS_OF,
     PolicyStatus,
     get_policy_status,
 )
@@ -39,11 +41,27 @@ def test_tcja_extension_is_superseded():
 def test_green_book_proposals_marked_proposed():
     for name in (
         "🏢 Biden Corporate 28% (Treasury: -$1.35T)",
-        "🏠 Biden Estate Reform (-$450B)",
         "🌍 Biden International Package (-$632B)",
     ):
         status = get_policy_status(name)
         assert status is not None and status.status == "proposed", name
+
+
+def test_the_open_household_proposals_say_which_law_they_are_scored_on():
+    """Each was scored on the law before July 2025 until lane REVIEW-todays-law."""
+    for name in (
+        "👶 Restore the 2021 Child Tax Credit ($553B)",
+        "🏠 Lower the Estate Exemption to $3.5M (-$430B)",
+        "🏠 Eliminate Estate Tax ($407B)",
+        "⚖️ Repeal Individual AMT ($271B)",
+    ):
+        status = get_policy_status(name)
+        assert status is not None and status.status == "proposed", name
+        assert not status.pre_2025_law and not status.scored_against, name
+        assert "P.L. 119-21" in status.note and "measured against that" in status.note, name
+        # The $3.5M exemption is in no Treasury budget, although its note said so.
+        assert "Green Book" not in status.note, name
+        assert status.as_of == TODAYS_LAW_STATUS_AS_OF > STATUS_AS_OF, name
 
 
 def test_unknown_preset_returns_none():
@@ -68,10 +86,17 @@ def test_pre_2025_law_scores_are_flagged():
     assert "🏛️ TCJA Full Extension (CBO: $3.42T)" in flagged
     assert "🌱 Repeal EV Credits (-$182B)" in flagged
     assert "🌱 Repeal IRA Clean Energy Credits (-$851B)" in flagged
+    assert "🌱 Extend IRA Credits Beyond 2032" in flagged
+    assert "🔍 IRA Enforcement Funding (-$180B)" in flagged
     # Scored against the current-law cap path since PR #161, so not pre-2025.
     assert "📋 Repeal SALT Cap ($1.17T)" not in flagged
     for name in flagged:
         assert POLICY_STATUS_MAP[name].status in {"superseded", "partially"}, name
+    # The IRS funding is the one score that starts from a law older than that, so it
+    # names the law.
+    older = {name for name in flagged if POLICY_STATUS_MAP[name].scored_against}
+    assert older == {"🔍 IRA Enforcement Funding (-$180B)"}
+    assert {POLICY_STATUS_MAP[name].scored_against for name in older} == {LAW_BEFORE_2022_ACT}
 
 
 def test_every_tariff_says_what_it_is_measured_against():
@@ -86,7 +111,12 @@ def test_every_tariff_says_what_it_is_measured_against():
         assert not status.pre_2025_law, name
         assert "in place in 2024" in status.note or "collected in 2024" in status.note, name
     # Only tariffs are measured that way.
-    assert {name for name, s in POLICY_STATUS_MAP.items() if s.scored_against} == tariffs
+    measured = {
+        name
+        for name, status in POLICY_STATUS_MAP.items()
+        if status.scored_against == TARIFF_LEVEL_SCORED_AGAINST
+    }
+    assert measured == tariffs
 
 
 def test_the_supreme_court_ruling_is_on_the_pages_it_changed():

@@ -147,7 +147,8 @@ class PresetIncidence:
     preset_name: str
     top_quintile_share: float
     representable: bool          # True when the engine produced a real table
-    source: str                  # "microsim" | "synthetic" | "published" | "fallback:<family>"
+    # "microsim" | "synthetic" | "published" | "score" | "fallback:<family>"
+    source: str
     family: str                  # incidence family, always classified
     is_corporate: bool = False
     is_household_tax: bool = True

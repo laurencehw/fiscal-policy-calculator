@@ -1,0 +1,16 @@
+# Taxable estates at different exemptions, for people who die in 2026.
+#
+# Source: Tax Policy Center, "Who Would Be Affected by a Decrease in the
+# Estate Tax Exemption?", 10 August 2026,
+# https://taxpolicycenter.org/taxvox/who-would-be-affected-decrease-estate-tax-exemption
+# Read 2026-12-23. Transcribed by hand.
+#
+# `use` is `point` for a count the size distribution runs through and `check`
+# for a statement it is only compared with. The article gives the lowest
+# exemption's count as "almost 100,000".
+exemption_usd,taxable_estates,use,as_stated
+1190000,100000,point,"almost 100,000"
+5170000,12300,point,"12,300"
+7500000,10000,check,"not above 10,000"
+10000000,10000,check,"not above 10,000"
+15000000,3900,point,"3,900"
