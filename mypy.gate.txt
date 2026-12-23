@@ -29,6 +29,7 @@ fiscal_model/validation/benchmark_runners.py
 fiscal_model/validation/cbo_distributions.py
 fiscal_model/validation/current_evidence.py
 fiscal_model/dynamic_view.py
+fiscal_model/employer_health_limit.py
 fiscal_model/distribution_laws.py
 fiscal_model/distribution_table.py
 fiscal_model/published_distributions.py
