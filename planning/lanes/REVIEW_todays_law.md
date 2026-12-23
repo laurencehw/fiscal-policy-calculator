@@ -286,3 +286,106 @@ rather than adjusting anything:
 * Why Tax Foundation's AMT figure is almost four times what CBO projects the tax
   to collect. I looked for a third projection on the law after July 2025 and found
   none.
+
+## Outturn
+
+*Written 2026-12-23, after the figures were exported. Nothing in the scoring was
+changed after a result was seen, apart from the $500 credit in §7.2, whose rule is
+the tax form's and which moved the score by $0.2B.*
+
+### 7.1 Registered against measured
+
+FY2026–2035, $B, plus adds to the deficit.
+
+| | registered | measured | before |
+|---|--:|--:|--:|
+| Child credit | +700.6 | **+700.4** | +1,600.0 |
+| Estate, $3.5M and 45% | −431.7 | **−431.7** | −450.0 |
+| End the estate tax | +352.0 | **+352.0** | +350.0 |
+| Repeal the AMT | +73.1 | **+73.1** | +450.9 |
+
+No year of any of the four is more than $0.1B from §4.1.
+
+| row | registered | measured | published | gap |
+|---|--:|--:|--:|--:|
+| `ctc_2021_current_law` | +580.8 | +580.8 | +553.2 | 5.0% over |
+| `amt_repeal_current_law` | +74.6 | +74.6 | +271.1 | 72.5% under |
+| `biden_estate_reform` | −331.0 | −331.0 | −429.6 | 22.9% under |
+| `eliminate_estate_tax` | +402.7 | +402.7 | +407.2 | 1.1% under |
+
+Every tier reading in §4.3 came out as registered (real-policy checks with the
+retired rows held in: 51.3%), and so did the five starting packages in §4.5, to
+the tenth of a billion.
+
+Child credit by fifths of families in 2026: 22.6%, 19.3%, 20.8%, 21.9%, 15.4%,
+against 22.9%, 19.3%, 20.6%, 21.9%, 15.3% registered. Many families have exactly the
+same income at the cut points, so the fifths hold between 37.1 and 38.9 million
+families. The table this replaces gave the lowest fifth of returns 5.6%.
+
+Tax Foundation prints its own yearly path for the child credit: 68.1, 67.1, 61.6,
+59.9, 55.6, 54.1, 50.2, 48.5, 44.9, 43.3 over 2027–2036. It falls in the same steps
+as this one, because today's credit rises by $100 about every second year.
+
+### 7.2 What differs from the plan
+
+* **The child credit is $0.2B lower.** A 17-year-old who gets the larger credit
+  gives up the $500 one. The tax form (Schedule 8812) phases the two credits out
+  together and can refund part of the $500 one. My trial calculation did neither,
+  and the module does both.
+* **IRS funding and the clean-energy extension** carry the status "Scored against
+  pre-2025 law", which §2.5 called "partly overtaken". That status is the one that
+  prints "not scored against today's law" and keeps a proposal out of a package on
+  today's law. Both pages moved to the archived group.
+* **§1 has a wrong date.** It says the typed-in amounts were set before July 2025.
+  The history shows they were typed in on 31 December 2025 (`d11bf2ca`), from older
+  estimates or as a guess. The erratum says it correctly.
+
+### 7.3 Falsification
+
+| condition | result |
+|---|---|
+| 1. A proposal or row more than $1B from §4 | none |
+| 2. An option check, a class ceiling or another proposal moves | none. The 44 rows are identical to the base commit, all 57 other proposals score the same, conventional and dynamic, and both gates pass |
+| 3. A tracked bill or a Tailor score moves | none. I sent 74 Tailor requests and 14 bill provisions, four of them estate and two credit, through this tree and the base commit, and every answer is the same |
+| 4. The estate repeal differs from CBO's receipts in a year | no difference in any year |
+| 5. The four published "Who pays" tests move | none: 6.9, 0.9, 1.7 and 3.3 points |
+
+### 7.4 What else had to change
+
+* `estimate_estate_revenue`, `estimate_amt_revenue` and `estimate_ptc_cost` added a
+  behavioral offset that has the sign of the revenue change, so their printed
+  summaries made a proposal's effect larger where the score makes it smaller. No page
+  uses them.
+* Tax Foundation's ten years are calendar years, which it says on
+  [its page about the guide](https://taxfoundation.org/tax-reform-guide/how-to-use/).
+  The new source records and two older ones for the Social Security cap now say so.
+* Archiving the IRS page left its topic with no row in Build, and Explore takes its
+  topics from Build's list. The High-Income Enforcement page would have dropped out
+  of Explore without a word. A website test caught it.
+* The "Who pays" bars did not start at zero when every group's change was negative.
+  On the child credit page that made a $334 gain look like nothing beside $506. Both
+  bar charts on a proposal page now start at zero.
+* The two new rows stay out of leave-one-out, because nothing in them is fitted.
+
+### 7.5 What these scores do not settle
+
+* **The AMT.** Tax Foundation's figure is 3.6 times what CBO expects the tax to
+  collect, and its page does not say why. The row stays at 72.5%, and the page says that
+  the source gives no reason.
+* **The estate cut** may be low, because the counts put less wealth between $7M and
+  $15M than CBO and JCT do (§4.4). Tax Foundation's Option 85, a $675,000 exemption and
+  a 55% rate, would have been one more check. The counts start at $1.19M, and the module
+  refuses to go below them, so I did not score it.
+* **The estate repeal's 1.1%** compares two projections. It should never be quoted as
+  this calculator's accuracy.
+* **The child credit's 5.0%** hides larger misses on the smaller options in the same
+  table (§4.4), and it would be 5.1% under with the missing income added back.
+* The estate cut's list price in Build is still JCT's from 2021, because nobody has
+  published a newer one. A few other list prices are on older law too. They are on the
+  list for the wording lane.
+
+### 7.6 Two gap notes waiting for the owner
+
+`amt_repeal_current_law` and `biden_estate_reform` miss by more than 15%, so each
+needs a note. Both are drafts in `miss_explanations.yaml` and stay off the site until
+the owner approves them. The pull request quotes them in full.
