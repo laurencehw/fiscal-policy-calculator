@@ -85,7 +85,7 @@ _UNNAMED = [pid for pid, vintage in CONTEMPORANEOUS_VINTAGE.items() if not vinta
 if _UNNAMED:
     raise SystemExit(
         "These corporate rows name no receipts vintage, so they are scored on "
-        f"the module default rather than their own Outlook: {_UNNAMED}"
+        f"February 2024's receipts rather than their own Outlook: {_UNNAMED}"
     )
 
 #: What every window read before ``CORP_outlook_vintages.md`` wired the three

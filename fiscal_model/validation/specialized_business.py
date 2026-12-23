@@ -45,7 +45,9 @@ def validate_corporate_policy(
     policy = scenario["policy_factory"]()
     policy.mode = resolved_mode
     expected_10yr = scenario["expected_10yr"]
-    scorer = FiscalPolicyScorer(start_year=2025, use_real_data=False)
+    scorer = FiscalPolicyScorer(
+        start_year=int(scenario.get("window_first_year", 2025)), use_real_data=False
+    )
     result = scorer.score_policy(policy, dynamic=False)
     # "CBO/Treasury" was right when both corporate benchmarks were Treasury
     # rows. Two of the three are not: `trump_corporate_15`'s target is Tax

@@ -103,12 +103,16 @@ def test_only_a_corporate_rate_change_gets_a_supply_path(baseline):
     assert supply_channel.corporate_supply_path(income, baseline) is None
 
 
-#: Section 3 predictions: (conventional, feedback, dynamic total), $B.
+#: (conventional, feedback, dynamic total), $B, as pre-registered in
+#: ``planning/lanes/REVIEW_corporate_receipts.md`` section 4.1 on CBO's February
+#: 2026 receipts. This lane's own section 3 figures were on February 2024's:
+#: (-968.8, -248.8, -923.7) and (941.7, 215.2, 924.4). The supply part does not
+#: read receipts and did not move.
 PREDICTED = {
-    "Biden Corporate 28%": (-968.8, -248.8, -923.7),
+    "Biden Corporate 28%": (-899.6, -237.2, -845.9),
     # Rate-only since 2026-12-12 (bonus depreciation is already law under
-    # P.L. 119-21): was (1230.2, 235.5, 1251.3) with the extension bundled.
-    "Trump Corporate 15%": (941.7, 215.2, 924.4),
+    # P.L. 119-21).
+    "Trump Corporate 15%": (874.4, 205.7, 847.1),
 }
 
 
@@ -178,10 +182,11 @@ def test_the_caption_computes_the_old_feedback_from_the_run():
     _, macro = run_dynamic_view(policy, result)
     caption = supply_channel.supply_feedback_caption(macro)
     assert caption is not None
-    # Supply part, demand-only feedback and the total, as pre-registered.
+    # Supply part as this lane pre-registered it, then the demand part and the
+    # total on CBO's February 2026 receipts (-86.6 and -248.8 before).
     assert "-$162.2B" in caption
-    assert "-$86.6B" in caption
-    assert "-$248.8B" in caption
+    assert "-$75.1B" in caption
+    assert "-$237.2B" in caption
 
 
 def test_no_caption_without_a_supply_channel():

@@ -6,6 +6,9 @@ the preset's own factory twice, identical except for
 ``extend_bonus_depreciation``, through the scorer the site export uses, and
 prints each leg year by year beside what current law already contains.
 
+Those two figures are on CBO's February 2024 receipts. Since 2026-12-23 a
+current score reads February 2026's, and so does a rerun of this script.
+
 Nothing here changes a score. It prints:
 
 1. the static rate leg, the depreciation leg, the behavioral offset and the

@@ -183,28 +183,30 @@ BASELINES: dict[str, dict] = {
         ),
     },
     "cbo_feb_2026": {
-        "document": "CBO, The Budget and Economic Outlook: 2027 to 2036 (February 2026), pub. 61882",
+        "document": "CBO, The Budget and Economic Outlook: 2026 to 2036 (February 2026), pub. 61882",
         "window": "FY2027-2036",
         "start_year": 2027,
         "statutory_rate": 0.21,
         "receipts_10yr": 4976.7,
+        # Scored. Filled from CBO's revenue table below.
         "annual": None,
         "note": (
-            "Proxy baseline for Tax Foundation's Options 3.0, which runs on its "
-            "own post-OBBBA projection rather than CBO's. A weak proxy: the two "
-            "baselines are not the same law and not the same forecaster."
+            "What a current score reads. Proxy baseline for Tax Foundation's "
+            "Options 3.0, whose guide says it builds its baseline from CBO's "
+            "projections and converts them to calendar years."
         ),
     },
 }
 
 
 def _fill_scored_annual_paths() -> None:
-    """Take the four scored blocks' annuals from the data file, not from here.
+    """Take the scored blocks' annuals from the paths a score reads, not from here.
 
-    ``fiscal_model/data_files/corporate/cbo_corporate_receipts.csv`` is the
-    transcription a **score** reads, and this table is the analysis beside it.
-    Two copies of one CBO table is how a transcription drifts, so the four
-    blocks that file carries are filled from it and the ones it does not are
+    ``fiscal_model.corporate.cbo_receipts_by_fiscal_year`` returns what a
+    **score** reads: ``data_files/corporate/cbo_corporate_receipts.csv`` for four
+    editions and CBO's revenue table for February 2026. This table is the
+    analysis beside it. Two copies of one CBO table is how a transcription
+    drifts, so the blocks a score reads are filled from there and the others are
     left as literals here with their own reason.
 
     ``cbo_mar_2016`` and ``cbo_jun_2017`` keep their literals **deliberately**:
@@ -212,22 +214,23 @@ def _fill_scored_annual_paths() -> None:
     ``BASE_PER_DOLLAR_OF_RECEIPTS`` is ``1.0083 / tau`` measured at 21 percent,
     so multiplying either path by it would price a base that does not exist.
     The data file is the set of blocks a score may read and those two may not.
-    ``cbo_jul_2021``, ``cbo_feb_2023``, ``cbo_jan_2025`` and ``cbo_feb_2026``
-    have a published ten-year total here and no annual path anywhere, which is
-    why they are ``None`` in both places.
+    ``cbo_jul_2021``, ``cbo_feb_2023`` and ``cbo_jan_2025`` have a published
+    ten-year total here and no annual path a score reads, which is why they stay
+    ``None``.
     """
     from fiscal_model.corporate import cbo_receipts_by_fiscal_year
 
     for key, block in BASELINES.items():
         try:
-            table = cbo_receipts_by_fiscal_year(key)
+            path = dict(cbo_receipts_by_fiscal_year(key))
         except KeyError:
             continue
-        assert table[0][0] == block["start_year"], (
-            f"{key}: data file starts at FY{table[0][0]}, BASELINES says "
-            f"FY{block['start_year']}"
-        )
-        block["annual"] = [value for _, value in table]
+        # February 2026's path opens with fiscal 2025, an actual, so the block
+        # takes the ten years of its own window.
+        window = range(block["start_year"], block["start_year"] + 10)
+        missing = [year for year in window if year not in path]
+        assert not missing, f"{key}: the path a score reads has no figure for {missing}"
+        block["annual"] = [path[year] for year in window]
 
 
 _fill_scored_annual_paths()
@@ -282,9 +285,10 @@ LABELS = (
 # ---------------------------------------------------------------------------
 # The model, on the same metric
 # ---------------------------------------------------------------------------
-#: What ``fiscal_model/corporate.py`` scores today, FY2025-2034, from
-#: ``scripts/cold_holdout.py`` and ``validate_all_corporate``. ``reported`` is
-#: exactly linear in the base; ``derived`` is mildly concave in the step.
+#: What ``fiscal_model/corporate.py`` scores over FY2025-2034 on the February
+#: 2024 receipts, from ``scripts/cold_holdout.py`` and
+#: ``validate_all_corporate``. ``reported`` is exactly linear in the base;
+#: ``derived`` is mildly concave in the step.
 #:
 #: The ``derived`` rows moved in lane W6
 #: (``planning/lanes/W6_corporate_base_projection.md``), which built §5's

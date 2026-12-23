@@ -221,11 +221,16 @@ TCJA_VALIDATION_SCENARIOS = {
 }
 
 
+# The first three rows are compared with estimates published before the July 2025
+# tax law, so they name the CBO receipts edition they have always been scored on,
+# February 2024. The two current-law rows read the module's default edition.
 CORPORATE_VALIDATION_SCENARIOS = {
     "biden_corporate_28": {
         "description": "Biden Corporate Rate to 28%",
         "score_id": "biden_corporate_28",
-        "policy_factory": create_biden_corporate_rate_only,
+        "policy_factory": functools.partial(
+            create_biden_corporate_rate_only, receipts_vintage="cbo_feb_2024"
+        ),
         "expected_10yr": -1347.0,
         # ``BASELINE_TAXABLE_PROFITS_BILLIONS`` is still fitted so *reported*
         # hits this target. The scorecard and the app score ``derived``. A
@@ -269,7 +274,9 @@ CORPORATE_VALIDATION_SCENARIOS = {
     "biden_corporate_28_fy2022": {
         "description": "Biden Corporate Rate to 28% (FY2022 Green Book)",
         "score_id": None,
-        "policy_factory": create_biden_corporate_rate_only,
+        "policy_factory": functools.partial(
+            create_biden_corporate_rate_only, receipts_vintage="cbo_feb_2024"
+        ),
         "expected_10yr": -857.8,
         "official_source": "U.S. Treasury, Office of Tax Analysis",
         "benchmark_date": "2021-05",
@@ -326,7 +333,9 @@ CORPORATE_VALIDATION_SCENARIOS = {
     "trump_corporate_15": {
         "description": "Trump Corporate Rate to 15%",
         "score_id": None,
-        "policy_factory": create_republican_corporate_cut,
+        "policy_factory": functools.partial(
+            create_republican_corporate_cut, receipts_vintage="cbo_feb_2024"
+        ),
         # Superseded 2026-09-05 by the corporate/PTC provenance lane
         # (``target_revisions.trump_corporate_15.v1`` -> ``.v2``): +$1,920B was
         # this model's own output, and two houses have scored 21% -> 15% for

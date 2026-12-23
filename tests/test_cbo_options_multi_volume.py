@@ -341,7 +341,7 @@ def test_the_back_projected_receipts_path_is_no_longer_what_a_corporate_row_read
     that behaviour is the module's documented rule and is unchanged, and the
     ordering says so. What has changed is that **no corporate row reaches it**:
     each of the four names its own block, and the base each one prices against
-    is that block's, not the default's.
+    is that block's, not February 2024's.
     """
     from fiscal_model.corporate import (
         actual_corporate_receipts,
@@ -352,7 +352,7 @@ def test_the_back_projected_receipts_path_is_no_longer_what_a_corporate_row_read
 
     ratios = {}
     for year in (2019, 2021, 2023):
-        projected = cbo_corporate_receipts(year)
+        projected = cbo_corporate_receipts(year, "cbo_feb_2024")
         actual = actual_corporate_receipts(year)
         ratios[year] = projected / actual
 
@@ -378,11 +378,11 @@ def test_the_back_projected_receipts_path_is_no_longer_what_a_corporate_row_read
         table = cbo_receipts_by_fiscal_year(vintage)
         assert table[0][0] == first_year
         assert table[-1][0] == first_year + 9
-        # And the base it prices against is that block's, not the default's.
+        # And the base it prices against is that block's, not February 2024's.
         own = projected_statutory_base(first_year, vintage)
-        default = projected_statutory_base(first_year)
+        february_2024 = projected_statutory_base(first_year, "cbo_feb_2024")
         if vintage != "cbo_feb_2024":
-            assert own < default
+            assert own < february_2024
 
 
 def test_the_2020_volume_prices_five_repeated_reforms_below_the_2018_volume():
