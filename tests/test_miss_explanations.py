@@ -82,12 +82,16 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 #: Entries the owner has not approved. Only the owner moves a row out of this
 #: set, so a change here needs the owner's word, not a reviewer's.
 #: A new qualifying row arrives as a draft and must be added here until the owner
-#: approves it. The two below came with the corporate pages' new comparison
-#: (planning/lanes/REVIEW_corporate_receipts.md).
+#: approves it. The two corporate rows came with those pages' new comparison
+#: (planning/lanes/REVIEW_corporate_receipts.md), the other two with the pages on
+#: employer health insurance and gains at death
+#: (planning/lanes/REVIEW_typed_in_pages.md).
 STILL_DRAFT: frozenset[str] = frozenset(
     {
         "corporate_15_current_law",
         "corporate_28_current_law",
+        "employer_health_limit_median",
+        "gains_at_death_no_exemption",
     }
 )
 

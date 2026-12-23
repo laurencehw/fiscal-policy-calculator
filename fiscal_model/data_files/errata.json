@@ -2,6 +2,36 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-016",
+      "date_logged": "2026-12-23",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/build",
+        "/audit",
+        "/methods",
+        "/ask",
+        "/budget"
+      ],
+      "affected_presets": [
+        "amt-repeal-corporate",
+        "cap-employer-health-exclusion",
+        "carbon-tax-50",
+        "eitc-childless-expansion",
+        "niit-expand",
+        "step-up-basis-eliminate"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Four pages showed scores the calculator had not worked out. Each repeated a yearly amount I had typed in to match an older total. Over FY2026-2035, the limit on tax-free employer health insurance goes from -$449.5B to -$524.8B. The page had described a $50,000 limit, but the total behind its score was for a much lower one. It now scores the limits CBO published in December 2026, $12,000 for one person and $29,100 for a family from 2030. The tax on gains at death goes from -$523.5B to -$368.0B. The page had described a $1 million exemption, and the calculator's own method gives only -$132.6B for that. I can find no document with the old total. The page now scores CBO's version, which has no exemption. The larger credit for workers without children goes from +$178.0B to +$145.9B. The old score spread an older Treasury total evenly over ten years, and the new one compares each family's credit with today's law. The net investment income tax on active business owners goes from -$250.0B to -$300.3B. The old score was an estimate from November 2021 that the page dated 2024, and the new one repeats CBO's from December 2026. The $50 carbon tax page said that no published score of its design exists, but Tax Foundation published one in 2019. The page on ending the corporate minimum tax said that the calculator projects companies' book income, which it does not. Build's list prices for the first five proposals changed too, and with them the totals of four of its five starting packages.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_typed_in_pages.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_typed_in_pages.md",
+        "quote": "Four live pages show a score nobody worked out."
+      }
+    },
+    {
       "id": "ERR-2026-015",
       "date_logged": "2026-12-23",
       "severity": "substantive",

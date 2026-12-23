@@ -31,6 +31,8 @@
 # merging pull requests 402, 404 and 405, whose texts quoted them in full.
 # 2026-12-23, lane REVIEW-corporate-receipts: two new rows arrive as drafts,
 # corporate_15_current_law and corporate_28_current_law.
+# 2026-12-23, lane REVIEW-typed-in-pages: two more new rows arrive as drafts,
+# employer_health_limit_median and gains_at_death_no_exemption.
 
 schema_version: 1
 entries:
@@ -364,6 +366,26 @@ entries:
           - source_note
           - target_note
 
+  employer_health_limit_median:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    # This calculator also leaves out the workers who would lose job-based
+    # coverage and get subsidized insurance instead. That works against the
+    # direction of the gap, so it is not listed as a cause.
+    needs: null
+    causes:
+      - code: base_definition_gap
+        summary: "CBO counts contributions to health savings, flexible spending and health reimbursement accounts toward the limits. This calculator counts premiums only, so it finds less pay above them."
+        share_note: null
+        drawn_from:
+          - known_limitations
+      - code: interaction_omitted
+        summary: "Employers would shift some pay from health coverage into wages, and those wages would owe payroll tax. This calculator leaves that revenue out."
+        share_note: null
+        drawn_from:
+          - known_limitations
+
   expand_drug_negotiation:
     tier: retired
     status: approved
@@ -446,6 +468,28 @@ entries:
       - code: base_definition_gap
         summary: "This calculator treats American companies as one, so one company's unused foreign tax credits cover another's tax, which holds its estimate down. It also starts from what the Joint Committee on Taxation says the deduction costs, $33.1B in 2028."
         share_note: "The committee puts this option at $45.5B in 2028, more than the deduction it ends, although companies could also credit more foreign tax. CBO's page does not say why."
+        drawn_from:
+          - known_limitations
+
+  gains_at_death_no_exemption:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    # This calculator leaves out what goes to a spouse or a charity, and most
+    # gains on homes and personal belongings. CBO's page mentions no exemption
+    # and does not say what the Joint Committee did about them, so that is not
+    # listed as a cause. The older row on this design, cbo_opt51_gains_at_death,
+    # keeps its own note.
+    needs: null
+    causes:
+      - code: base_definition_gap
+        summary: "Estimates of how much gain there is to tax at death are far apart. For fiscal 2026 the Joint Committee on Taxation, which estimated this option, puts the income tax lost on those gains at $77.6B. This calculator has $38.4B, worked out from the wealth of people who die."
+        share_note: "Treasury puts the same loss at $40.3B, close to this calculator's."
+        drawn_from:
+          - known_limitations
+      - code: behavioral_response
+        summary: "People would sell more during their lives if waiting until death no longer avoided the tax. This calculator adds nothing for that."
+        share_note: null
         drawn_from:
           - known_limitations
 
