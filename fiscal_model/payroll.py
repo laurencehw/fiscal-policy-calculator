@@ -11,7 +11,8 @@ Models Social Security and Medicare payroll tax policy changes including:
 Key data sources:
 - SSA: wage earners by level of net compensation (netcomp.cgi)
 - CBO: the taxable-maximum path, baseline wages, and the Options volumes
-- JCT: revenue estimates for payroll tax changes
+- CBO, December 2026, Option 56: the NIIT on active owners' profits, repeated
+  year by year (:func:`niit_on_active_owners`)
 
 Current Law (2025):
 - Social Security: 12.4% (6.2% + 6.2%) on wages up to $176,100
@@ -336,18 +337,51 @@ def covered_wages_above_level(
 CAP_90_PCT_COVERAGE_RATIO = 305_100 / 168_600
 
 
-# Published ten-year estimates the two remaining window-average legs divide by
-# ten. The cap changes left this table on 2026-12-23 (lane REVIEW-SS-cap): they
-# are priced from SSA's wage distribution and carry no annual.
+# Published ten-year estimate the remaining window-average leg divides by ten.
+# The cap changes and the NIIT left this table on 2026-12-23 (lanes REVIEW-SS-cap
+# and REVIEW-typed-in-pages): each now has a path by year.
 CBO_PAYROLL_ESTIMATES = {
-    # Expand NIIT to pass-through income
-    "expand_niit_10yr": 250.0,  # $250B over 10 years (JCT)
-    "expand_niit_annual": 25.0,
-
     # Increase SS rate by 1pp (0.5% each side)
     "rate_1pp_10yr": 900.0,  # ~$900B over 10 years
     "rate_1pp_annual": 90.0,
 }
+
+
+# =============================================================================
+# THE NIIT ON ACTIVE OWNERS' PROFITS
+# =============================================================================
+#
+# Owners who work in an S corporation, and some limited partners, pay neither the
+# NIIT nor the Additional Medicare Tax on their share of its profits. The
+# calculator has no data on those profits by size of income, so it repeats CBO's
+# estimate of taxing them and cannot check it.
+
+NIIT_ACTIVE_OWNERS_FILE = (
+    Path(__file__).resolve().parent / "data_files" / "payroll" / "cbo_62259_option56.csv"
+)
+
+#: After CBO's last year the revenue grows at its average rate over these years.
+NIIT_GROWTH_YEARS = 5
+
+
+@cache
+def published_niit_on_active_owners() -> dict[int, float]:
+    """CBO's estimate by fiscal year, $ billions."""
+    with NIIT_ACTIVE_OWNERS_FILE.open(encoding="utf-8") as fh:
+        rows = csv.DictReader(line for line in fh if not line.startswith("#"))
+        return {int(row["fiscal_year"]): float(row["billions"]) for row in rows}
+
+
+def niit_on_active_owners(fiscal_year: int) -> float:
+    """What the NIIT on active owners' profits raises in one fiscal year, $ billions."""
+    path = published_niit_on_active_owners()
+    if fiscal_year < min(path):
+        return 0.0
+    last = max(path)
+    if fiscal_year <= last:
+        return path[fiscal_year]
+    growth = (path[last] / path[last - NIIT_GROWTH_YEARS]) ** (1.0 / NIIT_GROWTH_YEARS)
+    return path[last] * growth ** (fiscal_year - last)
 
 
 @dataclass
@@ -371,7 +405,7 @@ class PayrollTaxPolicy(TaxPolicy):
         ss_donut_hole_start: Apply tax above this threshold (donut hole)
         ss_rate_change: Change Social Security rate
         medicare_rate_change: Change Medicare rate
-        expand_niit: Expand NIIT to pass-through income
+        expand_niit_to_passthrough: Charge the NIIT on active owners' profits
     """
 
     payroll_tax_type: PayrollTaxType = PayrollTaxType.SOCIAL_SECURITY
@@ -467,15 +501,29 @@ class PayrollTaxPolicy(TaxPolicy):
         The scoring engine asks this before deciding whether to pass a year and
         whether to apply its own growth rate: the covered-earnings path already
         carries CBO's wage growth, so growing it again would double-count.
-        Three branches have one: a new flat tax on covered earnings, a donut or
-        a cap change priced from SSA's wage distribution
-        (:meth:`uses_wage_distribution`), and since lane BL2 a policy priced on
-        an OCACT provision's path.
+        Four branches have a path of their own: a new flat tax on covered
+        earnings, a donut or a cap change priced from SSA's wage distribution
+        (:meth:`uses_wage_distribution`), since lane BL2 a policy priced on an
+        OCACT provision's path, and the NIIT on active owners' profits, which
+        repeats CBO's (:meth:`repeats_cbo_niit_estimate`).
         """
         return self.ocact_provision is not None or (
             self.new_payroll_tax_rate != 0.0
             and self.annual_revenue_change_billions is None
-        ) or self.uses_wage_distribution()
+        ) or self.uses_wage_distribution() or self.repeats_cbo_niit_estimate()
+
+    def _changes_a_rate(self) -> bool:
+        """True when a payroll tax or NIIT rate, or a Medicare threshold, moves."""
+        return any(
+            (
+                self.new_payroll_tax_rate,
+                self.ss_rate_change,
+                self.medicare_rate_change,
+                self.additional_medicare_rate_change,
+                self.additional_medicare_threshold_change,
+                self.niit_rate_change,
+            )
+        )
 
     def uses_wage_distribution(self) -> bool:
         """True for a donut or a cap change priced year by year (lane B3).
@@ -489,13 +537,23 @@ class PayrollTaxPolicy(TaxPolicy):
             (self.ss_donut_hole_start is not None or self.changes_taxable_maximum())
             and self.ocact_provision is None
             and self.annual_revenue_change_billions is None
-            and self.new_payroll_tax_rate == 0.0
-            and self.ss_rate_change == 0.0
-            and self.medicare_rate_change == 0.0
-            and self.additional_medicare_rate_change == 0.0
-            and self.additional_medicare_threshold_change == 0.0
+            and not self._changes_a_rate()
             and not self.expand_niit_to_passthrough
-            and self.niit_rate_change == 0.0
+        )
+
+    def repeats_cbo_niit_estimate(self) -> bool:
+        """True for the NIIT on active owners' profits and nothing else.
+
+        Combined with another change it is one average annual instead, for the
+        reason :meth:`uses_wage_distribution` gives.
+        """
+        return (
+            self.expand_niit_to_passthrough
+            and self.ocact_provision is None
+            and self.annual_revenue_change_billions is None
+            and not self._changes_a_rate()
+            and self.ss_donut_hole_start is None
+            and not self.changes_taxable_maximum()
         )
 
     def estimate_static_revenue_effect(
@@ -538,9 +596,15 @@ class PayrollTaxPolicy(TaxPolicy):
                 year if year is not None else self.start_year
             )
 
-        # What is left combines payroll changes, or changes only a rate or the
-        # NIIT. A cap change or a donut in such a policy is read off SSA's
-        # distribution in the first year and grown by the engine after it.
+        if self.repeats_cbo_niit_estimate():
+            # With no year given, the last one scored: the tax starts in 2027.
+            return niit_on_active_owners(
+                year if year is not None else self.start_year + self.duration_years - 1
+            )
+
+        # What is left combines payroll changes, or changes only a rate. A cap
+        # change or a donut in such a policy is read off SSA's distribution in
+        # the first year and grown by the engine after it.
         total_revenue = 0.0
         if self.ss_donut_hole_start is not None or self.changes_taxable_maximum():
             total_revenue += self.newly_taxed_wages(
@@ -560,9 +624,10 @@ class PayrollTaxPolicy(TaxPolicy):
             # Medicare revenue is ~$400B at 2.9%, so 1pp ≈ $140B window-average
             total_revenue += rate_change_pp * 140.0
 
-        # NIIT expansion
+        # The NIIT on active owners' profits, CBO's average year
         if self.expand_niit_to_passthrough:
-            total_revenue += CBO_PAYROLL_ESTIMATES["expand_niit_annual"]
+            path = published_niit_on_active_owners()
+            total_revenue += sum(path.values()) / len(path)
 
         return total_revenue
 
@@ -701,6 +766,10 @@ class PayrollTaxPolicy(TaxPolicy):
             or self.ocact_provision is not None
         ):
             return static_effect * self.new_earnings_tax_offset_share()
+
+        if self.repeats_cbo_niit_estimate():
+            # CBO's figure is the whole estimate. There is nothing to take off it.
+            return 0.0
 
         # Labor supply effect
         labor_offset = abs(static_effect) * self.labor_supply_elasticity
@@ -885,23 +954,25 @@ def create_expand_niit(
     duration_years: int = 10,
 ) -> PayrollTaxPolicy:
     """
-    Create policy to expand NIIT to pass-through business income.
+    Charge the 3.8% NIIT on the profits of owners who work in their business.
 
-    Closes loophole where S-corp and partnership income avoids both
-    Additional Medicare Tax and NIIT.
+    High earners who take an active part in an S corporation, and some limited
+    partners, pay neither the NIIT nor the Additional Medicare Tax on their share
+    of its profits. This is CBO's December 2026 Option 56, from January 2027, and
+    it repeats CBO's estimate for each year (:func:`niit_on_active_owners`).
 
-    JCT estimate (Build Back Better): ~$250B over 10 years
+    Until 2026-12-23 it carried ``annual_revenue_change_billions=25.0``, a tenth
+    of JCT's November 2021 estimate for the Build Back Better bill, rounded.
     """
     return PayrollTaxPolicy(
         name="Expand NIIT to Pass-Through",
-        description="Apply 3.8% NIIT to S-corp and partnership income of high earners",
+        description=(
+            "From 2027, charge the 3.8% NIIT on high earners' profits from S corporations "
+            "and limited partnerships they work in"
+        ),
         policy_type=PolicyType.PAYROLL_TAX,
         payroll_tax_type=PayrollTaxType.NIIT,
         expand_niit_to_passthrough=True,
-        labor_supply_elasticity=0.0,  # Behavioral already in calibration
-        tax_avoidance_elasticity=0.0,
-        # Window-average of JCT $250B / 10yr (do not grow again in the scorer)
-        annual_revenue_change_billions=25.0,
         start_year=start_year,
         duration_years=duration_years,
     )
@@ -1033,9 +1104,9 @@ PAYROLL_VALIDATION_SCENARIOS = {
     "expand_niit": {
         "description": "Expand NIIT to pass-through income",
         "policy_factory": "create_expand_niit",
-        "expected_10yr": -250.0,  # $250B revenue gain
-        "source": "JCT (Build Back Better)",
-        "notes": "Close S-corp/partnership loophole",
+        "expected_10yr": -342.2,  # CBO 62259 Option 56, FY2027-2036
+        "source": "CBO, Options 2027-2036, Option 56",
+        "notes": "Tax active owners' profits from S corporations and limited partnerships",
     },
 }
 

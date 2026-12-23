@@ -131,6 +131,7 @@
       "own_row_caption": "Unfitted reconstruction, 15.6% from $1.10T (Tax Foundation) — no constant is fitted to this figure.",
       "own_row_model_billions": 932.3955488819748,
       "own_row_window": "CY2027-2036",
+      "own_row_scored_window": "FY2027-2036",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "How much a point of corporate rate is worth is set from two 2024 estimates of a rise to 28%, and a cut uses the same amount. Tax Foundation's estimate of a 15% rate rose by almost two-thirds between July 2024 and July 2026, and its guide does not say why. This page sits about a sixth below the newer one.",
@@ -278,6 +279,7 @@
       "own_row_caption": "Unfitted reconstruction, 15.6% from $1.10T (Tax Foundation) — no constant is fitted to this figure.",
       "own_row_model_billions": 932.3955488819748,
       "own_row_window": "CY2027-2036",
+      "own_row_scored_window": "FY2027-2036",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "How much a point of corporate rate is worth is set from two 2024 estimates of a rise to 28%, and a cut uses the same amount. Tax Foundation's estimate of a 15% rate rose by almost two-thirds between July 2024 and July 2026, and its guide does not say why. This page sits about a sixth below the newer one.",

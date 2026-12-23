@@ -131,6 +131,7 @@
       "own_row_caption": "Unfitted reconstruction, 4.5% from $350B (CBO/JCT pub. 61734 (September 2025)) — no constant is fitted to this figure.",
       "own_row_model_billions": 365.7415788978747,
       "own_row_window": "FY2026-2035",
+      "own_row_scored_window": "FY2026-2035",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The calculator's annual credit cost was set near the published figure before the target was revised, so a close fit here says less than it seems."
@@ -276,6 +277,7 @@
       "own_row_caption": "Unfitted reconstruction, 4.5% from $350B (CBO/JCT pub. 61734 (September 2025)) — no constant is fitted to this figure.",
       "own_row_model_billions": 365.7415788978747,
       "own_row_window": "FY2026-2035",
+      "own_row_scored_window": "FY2026-2035",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The calculator's annual credit cost was set near the published figure before the target was revised, so a close fit here says less than it seems."

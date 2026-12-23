@@ -21,8 +21,8 @@ export type CardGap = {
   miss: MissExplanationRow;
   /** The row on Audit. */
   href: string;
-  /** The row's own figure when it is scored on a different window from the card. */
-  ownWindow: { window: string; model: number; pct: number } | null;
+  /** The check's own figure, as a sentence, when it covers other years or terms than the card; "" otherwise. */
+  check: string;
 };
 import { LawChip } from "@/components/LawStatus";
 
@@ -112,9 +112,7 @@ export function Compare({ cards, buildHref = null }: { cards: CompareCard[]; bui
                   <dd>
                     {gap.kinds ? `${gap.kinds}: ` : ""}
                     {gap.drivers.join("; ")}.
-                    {gap.ownWindow
-                      ? ` On the published figure's own window (${gap.ownWindow.window}) the calculator scores ${money(gap.ownWindow.model)}, ${gap.ownWindow.pct.toFixed(1)}% from it.`
-                      : ""}{" "}
+                    {gap.check ? ` ${gap.check}` : ""}{" "}
                     <Link href={gap.href}>See the row on Audit</Link>
                     <MissDisclosure miss={gap.miss} inCard />
                   </dd>

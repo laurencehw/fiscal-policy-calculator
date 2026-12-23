@@ -34,8 +34,8 @@ PRESET_POLICY_PACKAGES = {
         "description": "President Biden's proposed tax changes for high earners and corporations",
         "policies": [
             "🏢 Raise the Corporate Rate to 28% (-$1.41T)",
-            "💰 Expand NIIT (JCT: -$250B)",
-            "📋 Eliminate Step-Up Basis (-$500B)",
+            "💰 Expand NIIT (-$342B)",
+            "📋 Tax Gains at Death (-$758B)",
         ],
         "official_total": -2100,
         "source": "Treasury FY2025 Budget",
@@ -45,7 +45,7 @@ PRESET_POLICY_PACKAGES = {
         "policies": [
             "🏢 Raise the Corporate Rate to 28% (-$1.41T)",
             "💰 SS Donut Hole $250K (-$1.43T)",
-            "📋 Eliminate Step-Up Basis (-$500B)",
+            "📋 Tax Gains at Death (-$758B)",
             "📋 Cap Charitable Deduction (-$200B)",
         ],
         "official_total": -4750,
@@ -63,9 +63,9 @@ PRESET_POLICY_PACKAGES = {
     "Tax Expenditure Reform": {
         "description": "Limit major tax expenditures",
         "policies": [
-            "📋 Cap Employer Health Exclusion (-$450B)",
+            "📋 Limit the Employer Health Exclusion (-$826B)",
             "📋 Cap Charitable Deduction (-$200B)",
-            "📋 Eliminate Step-Up Basis (-$500B)",
+            "📋 Tax Gains at Death (-$758B)",
         ],
         "official_total": -1150,
         "source": "JCT estimates",
@@ -100,7 +100,7 @@ PRESET_POLICY_PACKAGES = {
         ),
         "policies": [
             "💰 SS Donut Hole $250K (-$1.43T)",
-            "💰 Expand NIIT (JCT: -$250B)",
+            "💰 Expand NIIT (-$342B)",
         ],
         "official_total": -2950,
         "source": "CBO/JCT estimates",
@@ -151,7 +151,7 @@ PRESET_POLICY_PACKAGES = {
             "more economically efficient according to most economists."
         ),
         "policies": [
-            "🌱 Carbon Tax \\$50/ton (-$1.7T)",
+            "🌱 Carbon Tax \\$50/ton (-$1.88T)",
             "🌱 Repeal IRA Clean Energy Credits (-$851B)",
         ],
         "official_total": -917,

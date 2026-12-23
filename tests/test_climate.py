@@ -109,7 +109,7 @@ class TestCarbonTax50:
         )
 
     def test_carbon_tax_50_magnitude(self):
-        """$50/ton tax should raise ~$1.7T/10yr (CBO-style estimate)."""
+        """$50/ton raises ~$1.7T/10yr, the total its behavioral factor was set to."""
         policy = create_carbon_tax_50()
 
         # Calculate annual average
@@ -118,7 +118,7 @@ class TestCarbonTax50:
             total_revenue += policy.estimate_carbon_tax_revenue(year_offset=yr)
         avg_annual = total_revenue / 10.0
 
-        # CBO expects ~$170B/year average for $50/ton
+        # climate.py's behavioral factor was set to give ~$170B a year at $50/ton
         expected = 170.0
         assert abs(avg_annual - expected) < expected * 0.3, (
             f"$50/ton should raise ~${expected:.1f}B/year, got ${avg_annual:.1f}B"

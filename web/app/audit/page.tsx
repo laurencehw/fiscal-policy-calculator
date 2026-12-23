@@ -405,7 +405,7 @@ export default function AuditPage() {
         <p>
           For {cal.fitted.n} policies, I set the calculator&apos;s number from a published score.{" "}
           {cal.carried_from_published
-            ? `For ${cal.fitted.n - cal.carried_from_published} of them I chose a constant in the module that reproduces the score. For the other ${cal.carried_from_published}, all on extending the 2017 tax law, I add up the amounts CBO and JCT published for each part.`
+            ? `For ${cal.fitted.n - cal.carried_from_published} of them I chose a constant in the module that reproduces the score. For the other ${cal.carried_from_published}, most of them on extending the 2017 tax law, I use the amounts CBO and JCT published.`
             : "I chose a constant in each module that reproduces the score."}{" "}
           Their average gap of {cal.fitted.mean_abs_error}% is therefore not a test. If I hold in place the rows whose
           published target was later corrected, the same group reads {cal.fitted_held_in_place.mean_abs_error}% over{" "}
@@ -420,9 +420,9 @@ export default function AuditPage() {
         </p>
         <p>
           The {TUNING_STRESS_TEST.name.toLowerCase()} ({TUNING_STRESS_TEST.technical.toLowerCase()}) drops each fitted constant in turn and tests whether the module can recover its target without
-          it. For payroll, I refit the module on its remaining targets. For the other modules, I rebuild the constant
-          from shared base data, using none of the targets. Across {loo.n} cases, the average gap is{" "}
-          {loo.mean_abs_error}%. Another {loo.not_cross_validatable} cannot be tested this way.
+          it. I rebuild the constant from shared base data, using none of the targets. Where I have since replaced the
+          constant, as for Social Security, the row counts at its ordinary score. Across {loo.n} cases, the average gap
+          is {loo.mean_abs_error}%. Another {loo.not_cross_validatable} cannot be tested this way.
         </p>
       </section>
 
@@ -451,9 +451,9 @@ export default function AuditPage() {
             rows tested only increases.
           </li>
           <li>
-            <b>The who-pays check is narrow.</b> I check the who-pays tables against a small set of published CBO and
-            JCT tables. Most of those comparisons use a simpler bracket method instead of the household microsimulation
-            (see <Link href="/methods">Methods</Link>).
+            <b>The who-pays check is narrow.</b> I compare my own split of a tax change with a few published tables (see{" "}
+            <Link href="/methods">Methods</Link>). The tables for payroll taxes, investment income and single deductions
+            share out the total by IRS income class, and no published table checks those.
           </li>
         </ul>
       </section>

@@ -46,15 +46,22 @@ CARRIED_OVER_PRESET_FILES = {
 #: Files whose figures are all new to the repository and wait for the owner to
 #: read the source. Nothing in them reaches the site.
 PENDING_PRESET_FILES = {
+    "amt-repeal-corporate",
     "amt-repeal-individual",
+    "cap-employer-health-exclusion",
+    "carbon-tax-25",
+    "carbon-tax-50",
     "ctc-expansion-2021",
+    "eitc-childless-expansion",
     "estate-exemption-3-5m",
     "estate-repeal",
     "fdii-repeal",
     "gilti-reform",
+    "niit-expand",
     "salt-deduction-eliminate",
     "ss-cap-90pct",
     "ss-cap-eliminate",
+    "step-up-basis-eliminate",
     "tcja-extension-no-salt-cap",
 }
 
@@ -177,14 +184,19 @@ def test_a_pending_scorecard_target_is_the_target_the_scorecard_uses() -> None:
 
     policy_ids = {
         "amt-repeal-individual": "amt_repeal_current_law",
+        "cap-employer-health-exclusion": "employer_health_limit_median",
+        "carbon-tax-50": "carbon_tax_50",
         "corporate-15pct": "corporate_15_current_law",
         "ctc-expansion-2021": "ctc_2021_current_law",
+        "eitc-childless-expansion": "eitc_childless_2021_indexed",
         "estate-exemption-3-5m": "biden_estate_reform",
         "estate-repeal": "eliminate_estate_tax",
         "fdii-repeal": "export_deduction_repeal",
         "gilti-reform": "foreign_profits_full_rate",
+        "niit-expand": "expand_niit",
         "ss-cap-90pct": "ss_cap_90_pct",
         "ss-cap-eliminate": "ss_eliminate_cap",
+        "step-up-basis-eliminate": "gains_at_death_no_exemption",
         "tcja-extension-no-salt-cap": "tcja_no_salt_cap",
         "tcja-full-extension": "tcja_full_extension",
     }

@@ -65,6 +65,7 @@ from .core import (
     build_scorer_for_vintage,
     build_validation_result,
     calculate_percent_difference,
+    run_years,
 )
 
 logger = logging.getLogger(__name__)
@@ -368,6 +369,7 @@ def validate_pl119_21_provision(
         official_source="Joint Committee on Taxation",
         model_10yr=result.total_10_year_cost,
         model_first_year=result.final_deficit_effect[0],
+        scored_years=run_years(result),
         model_parameters={
             # Provenance is not restated here. ``benchmark_sources.py`` is the
             # single authority on where a target came from, and it carries a

@@ -185,12 +185,15 @@ def _parameters_for_policy(
                 if behavior["weight_param"] is not None:
                     ids.append(behavior["weight_param"])
         elif module == "capital_gains":
-            if getattr(policy, "use_time_varying_elasticity", False):
-                ids.append("cg_elasticity_persistent")
-                transitory = _finite_float(getattr(policy, "transitory_elasticity", 0.0))
-                if transitory is not None and transitory > 0.0:
-                    ids.append("cg_elasticity_transitory")
-            ids.append("cg_reference_rate")
+            # A tax on gains at death by itself changes no rate, so nobody's
+            # sales respond and none of these is read.
+            if not policy.leaves_rates_alone:
+                if getattr(policy, "use_time_varying_elasticity", False):
+                    ids.append("cg_elasticity_persistent")
+                    transitory = _finite_float(getattr(policy, "transitory_elasticity", 0.0))
+                    if transitory is not None and transitory > 0.0:
+                        ids.append("cg_elasticity_transitory")
+                ids.append("cg_reference_rate")
         elif module == "corporate":
             from fiscal_model.corporate import CORPORATE_MODE_DERIVED
 

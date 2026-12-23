@@ -388,7 +388,7 @@ export const PRESET_NODE_MAP: Record<string, PresetTarget> = {
   "amt-repeal-individual": "rev_individual_income",
   "niit-expand": "rev_individual_income",
   "medicare-surcharge-2pp": "several", // applies to both wages (payroll) and investment income (individual income)
-  "cap-employer-health-exclusion": "several", // raises both individual income tax and payroll tax receipts
+  "cap-employer-health-exclusion": "rev_individual_income", // the limit applies to the income tax only
 
   // Refundable child and earned income credits
   "ctc-expansion-2021": "several", // splits between individual income tax receipts and refundable income security outlays

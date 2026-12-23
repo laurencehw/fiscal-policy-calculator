@@ -6,12 +6,14 @@ import {
   byBench,
   byDirection,
   filterRows,
+  gapWords,
   queryFromView,
   scaleOf,
   viewFromQuery,
   type ExploreRow,
   type ExploreView,
 } from "./explore";
+import type { Credibility } from "./types";
 
 const rows: ExploreRow[] = [
   { id: "a", name: "TCJA Full Extension", area: "TCJA / Individual", conventional: 4581.9, published: 4600, tier: "fitted", gapPct: 0.4 },
@@ -53,6 +55,25 @@ test("the benchmark filter keeps the chosen published status or tier", () => {
   assert.deepEqual(byBench(rows, "unfitted").map((r) => r.id), ["b"]);
   assert.deepEqual(byBench(rows, "calibrated").map((r) => r.id), ["a"]);
   assert.deepEqual(byBench(rows, "none").map((r) => r.id), ["c"]);
+});
+
+test("a row's gap says which run it measures, and names the years when they differ", () => {
+  const cred = (own: Partial<Credibility>) => ({ own_row_official_billions: 1000, own_row_abs_pct_error: 10, ...own }) as Credibility;
+  const same = cred({ own_row_window: "FY2025-2034", own_row_scored_window: "FY2025-2034" });
+  assert.equal(gapWords(same, 1300, "FY2026-2035").label, "on matched terms");
+  // The same years as the row, and the same figure: the gap needs no explanation.
+  const plain = cred({ own_row_window: "FY2026-2035", own_row_scored_window: "FY2026-2035" });
+  assert.deepEqual(gapWords(plain, 1100, "FY2026-2035"), { label: "gap", title: null });
+  // The figure is the row's own, but the published score covers other years.
+  const apart = cred({ own_row_window: "FY2025-2034", own_row_scored_window: "FY2026-2035" });
+  assert.deepEqual(gapWords(apart, 1100, "FY2026-2035"), {
+    label: "gap",
+    title: "The published figure covers FY2025-2034, and the calculator was run on FY2026-2035.",
+  });
+  // The check ran on other terms than the row, and on other years than the published score.
+  const both = gapWords(apart, 700, "FY2026-2035");
+  assert.equal(both.label, "in its check");
+  assert.match(both.title ?? "", /^Measured with the calculator run on the published estimate's terms.+ The published figure covers FY2025-2034/);
 });
 
 test("bars share one scale, the largest figure of either kind", () => {

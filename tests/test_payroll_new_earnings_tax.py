@@ -203,34 +203,19 @@ def test_engine_does_not_grow_the_year_indexed_base_again():
 
 def test_uses_covered_earnings_base_is_false_for_the_flat_annual_policies():
     """The engine branch is a no-op for the payroll changes with a flat annual."""
+    medicare = PayrollTaxPolicy(
+        name="Medicare",
+        description="Medicare",
+        policy_type=PolicyType.PAYROLL_TAX,
+        medicare_rate_change=0.01,
+    )
+    assert medicare.uses_covered_earnings_base() is False
+    # Lane B3 put the donut on the year-indexed branch on purpose, lane
+    # REVIEW-SS-cap the two cap changes and lane REVIEW-typed-in-pages the NIIT.
     for policy in (
         create_expand_niit(),
-        PayrollTaxPolicy(
-            name="Medicare",
-            description="Medicare",
-            policy_type=PolicyType.PAYROLL_TAX,
-            medicare_rate_change=0.01,
-        ),
-    ):
-        assert policy.uses_covered_earnings_base() is False
-    # Lane B3 put the donut on the year-indexed branch on purpose, and lane
-    # REVIEW-SS-cap the two cap changes.
-    for policy in (
         create_ss_donut_hole(),
         create_ss_cap_90_percent(),
         create_ss_eliminate_cap(),
     ):
         assert policy.uses_covered_earnings_base() is True
-
-
-def test_the_fitted_payroll_benchmark_is_untouched():
-    """NIIT expansion still lands on its target exactly.
-
-    The donut left this test in lane B3 and the two cap changes in lane
-    REVIEW-SS-cap. All three are priced from SSA's wage distribution and pinned
-    in tests/test_ss_donut_mechanism.py and tests/test_ss_cap_mechanism.py.
-    """
-    scorer = build_scorer_for_vintage(BaselineVintage.CBO_FEB_2024)
-    assert scorer.score_policy(create_expand_niit()).total_10_year_cost == pytest.approx(
-        -250.0, rel=1e-6
-    )

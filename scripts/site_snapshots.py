@@ -144,6 +144,7 @@ CREDIBILITY_KEYS = (
     "own_row_official_billions",
     "own_row_model_billions",
     "own_row_window",
+    "own_row_scored_window",
 )
 
 
@@ -291,6 +292,7 @@ def _scorecard_row(entry: dict[str, Any]) -> dict[str, Any]:
         "tier": row_tier(entry),
         "category": entry.get("category"),
         "budget_window": entry.get("budget_window"),
+        "scored_window": entry.get("scored_window"),
         "published_billions": _num(entry.get("official_10yr_billions")),
         "published_range_low_billions": _num(entry.get("published_range_low_billions")),
         "published_range_high_billions": _num(entry.get("published_range_high_billions")),

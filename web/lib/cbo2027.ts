@@ -36,8 +36,9 @@ export const BLIND_OPEN_QUESTIONS: { question: string; waitsOn: string }[] = [
     waitsOn: "A sourced estimate of that response before the bracket-income base (lane BT5) can become the default.",
   },
   {
-    question: "What year is the published level for employer health premiums stated in, and how large is the health-account base?",
-    waitsOn: "A dated published level (JCT tables) and a health-account base before lane BT6's reading can become the default.",
+    question: "How much do health savings and similar accounts add to employer coverage above a limit, and what year is the level behind the option checks stated in?",
+    waitsOn:
+      "A published base for those accounts (lane BT6). Since 23 December 2026 the proposal page starts from JCT's cost for each fiscal year, and the option checks still use the older, undated level.",
   },
   {
     question: "How much unrealized gain passes at death? The two inputs the calculator could use disagree.",

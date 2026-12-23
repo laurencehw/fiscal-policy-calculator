@@ -7,7 +7,6 @@ from __future__ import annotations
 import pytest
 
 from fiscal_model.payroll import (
-    CBO_PAYROLL_ESTIMATES,
     SOCIAL_SECURITY_PARAMS,
     PayrollTaxPolicy,
     covered_wages_above_level,
@@ -94,7 +93,7 @@ def test_a_donut_in_a_combined_policy_reads_the_wage_distribution():
         covered_wages_above_level(policy.start_year, 500_000)
         * SOCIAL_SECURITY_PARAMS["rate_combined"]
     )
-    expected_total = expected_donut + 90.0 + 70.0 + CBO_PAYROLL_ESTIMATES["expand_niit_annual"]
+    expected_total = expected_donut + 90.0 + 70.0 + 34.22
 
     assert effect == pytest.approx(expected_total)
 
@@ -144,8 +143,9 @@ def test_estimate_behavioral_offset_sign_and_avoidance_branches():
 
 
 def test_factory_helpers_use_window_average_annuals():
-    # Lanes B3 and REVIEW-SS-cap: the donuts and the cap changes carry no
-    # annual. They are priced from SSA's wage distribution year by year.
+    # Lanes B3, REVIEW-SS-cap and REVIEW-typed-in-pages: the donuts, the cap
+    # changes and the NIIT carry no annual. The first two are priced from SSA's
+    # wage distribution year by year, and the NIIT repeats CBO's path.
     for policy in (
         create_ss_cap_90_percent(),
         create_ss_donut_hole(),
@@ -154,7 +154,7 @@ def test_factory_helpers_use_window_average_annuals():
     ):
         assert policy.annual_revenue_change_billions is None, policy.name
         assert policy.uses_wage_distribution(), policy.name
-    assert create_expand_niit().annual_revenue_change_billions == pytest.approx(25.0)
+    assert create_expand_niit().annual_revenue_change_billions is None
 
     ss_rate = create_ss_rate_increase(0.01)
     medicare_rate = create_medicare_rate_increase(0.005)
@@ -169,18 +169,17 @@ def test_factory_helpers_use_window_average_annuals():
 
 
 def test_reference_payroll_policies_reproduce_their_recorded_10yr_totals():
-    """FY2025-2034 totals. Only NIIT expansion is set to its published target.
+    """FY2025-2034 totals for the donut and the 90 percent cap.
 
-    The other three are the wage-distribution figures: the donut and the 90
-    percent cap on CBO Option 62's own baseline, where the targets are -1,426.8
-    and -727.6. Elimination's CBO window is FY2027-2036, so its row is pinned in
-    tests/test_ss_cap_mechanism.py.
+    Both are the wage-distribution figures on CBO Option 62's own baseline, where
+    the targets are -1,426.8 and -727.6. CBO's window for elimination and for the
+    NIIT is FY2027-2036, so those rows are pinned in tests/test_ss_cap_mechanism.py
+    and tests/test_niit_active_owners.py.
     """
     scorer = FiscalPolicyScorer(use_real_data=False)
     cases = [
         (create_ss_donut_hole(cap_schedule_vintage="cbo_feb_2024"), -1670.4756),
         (create_ss_cap_90_percent(cap_schedule_vintage="cbo_feb_2024"), -804.1347),
-        (create_expand_niit(), -250.0),
     ]
     for policy, expected in cases:
         result = scorer.score_policy(policy)

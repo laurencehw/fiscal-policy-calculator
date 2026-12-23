@@ -9,7 +9,9 @@ Models revenue and spending effects from climate/energy policy changes including
 
 Key estimates:
 - IRA clean energy credits total: ~$783B/10yr (CBO March 2024, revised up from $369B)
-- Carbon tax $50/ton: raises ~$1.5-2.0T/10yr (CBO-style estimate)
+- Carbon tax $50/ton: raises ~$1.7T/10yr. The behavioral factor below was set
+  to give that round total, which no publication has. Tax Foundation's 2019
+  estimate of the same tax is $1,877B over 2020-2029.
 - EV credit repeal: saves ~$200B/10yr
 - IRA extension beyond 2032: costs ~$400B additional
 
@@ -61,7 +63,8 @@ CLIMATE_BASELINE = {
     "carbon_tax_emissions_elasticity": -0.3,    # 30% reduction per doubling of price
     "carbon_tax_reference_price": 50.0,         # Reference price for elasticity calibration
     # Behavioral reduction factor: fraction of gross revenue lost to emissions decline
-    # Calibrated so $50/ton yields ~$170B/yr avg → ~$1.7T/10yr (CBO-style)
+    # Set by hand so that $50/ton yields ~$170B/yr, or ~$1.7T/10yr. No
+    # publication has that total.
     "carbon_tax_behavioral_factor": 0.50,       # 50% revenue erosion from behavioral response
 
     # EV credits
@@ -72,34 +75,6 @@ CLIMATE_BASELINE = {
     # Clean energy standard
     "electricity_sector_emissions_gt": 1.6,   # Electricity sector CO2 (GT/year)
     "ces_compliance_cost_per_ton": 30.0,      # Avg compliance cost under CES
-}
-
-CBO_CLIMATE_ESTIMATES = {
-    "repeal_ira_credits": {
-        "10yr_score": 783.0,
-        "source": "CBO (2024)",
-        "description": "Repeal all IRA clean energy tax credits (saves $783B/10yr)",
-    },
-    "carbon_tax_50": {
-        "10yr_score": -1700.0,
-        "source": "CBO-style estimate",
-        "description": "Carbon tax at $50/ton with 5% annual escalator",
-    },
-    "carbon_tax_25": {
-        "10yr_score": -1000.0,
-        "source": "CBO-style estimate",
-        "description": "Carbon tax at $25/ton with 5% annual escalator",
-    },
-    "ev_credit_repeal": {
-        "10yr_score": 200.0,
-        "source": "CBO (2024)",
-        "description": "Repeal EV tax credits only (30D, 45W)",
-    },
-    "extend_ira_credits": {
-        "10yr_score": -400.0,
-        "source": "CBO-style estimate",
-        "description": "Extend IRA clean energy credits 5 years beyond 2032",
-    },
 }
 
 
@@ -199,7 +174,8 @@ class ClimateEnergyPolicy(Policy):
         - Behavioral reduction grows over time as emissions respond
         - Net revenue = gross * (1 - behavioral_factor * cumulative_price_pressure)
 
-        Calibrated so $50/ton yields ~$170B/yr average (~$1.7T/10yr).
+        The behavioral factor was set by hand so that $50/ton yields ~$170B/yr
+        on average (~$1.7T/10yr).
 
         Args:
             year_offset: Years since policy start (0 = first year)
@@ -438,12 +414,12 @@ CLIMATE_VALIDATION_SCENARIOS = {
     "carbon_tax_50": {
         "description": "Carbon tax at $50/ton with 5% escalator",
         "expected_10yr": -1700.0,
-        "source": "CBO-style estimate",
+        "source": "the total the behavioral factor was set to; unpublished",
     },
     "carbon_tax_25": {
         "description": "Carbon tax at $25/ton with 5% escalator",
         "expected_10yr": -1000.0,
-        "source": "CBO-style estimate",
+        "source": "round total, unpublished",
     },
     "ev_credit_repeal": {
         "description": "Repeal EV credits only",

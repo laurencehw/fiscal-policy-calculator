@@ -1,6 +1,7 @@
 // The one plain-language sentence that opens an Explore page (site review quick
 // win 6). Every number in it is already on the page: the ten-year headline,
 // the "Who pays" table and the "Checked against" box. Nothing here is scored.
+import { comparisonYears, sameYears } from "./comparisonYears";
 import { money } from "./format";
 import { scoredAgainst } from "./lawStatus";
 import type { Credibility, DistGrouping, Distribution, LawStatus, ScoreResult } from "./types";
@@ -115,10 +116,6 @@ export function leadClause(
     : `The calculator estimates that it adds ${size} to federal deficits over ${window}${against}.`;
 }
 
-function norm(window: string): string {
-  return window.replace(/\s+/g, "").replace(/[–—]/g, "-").toUpperCase().replace(/^FY/, "");
-}
-
 /** How well this calculator does on policies like this one, in words. */
 export function checkClause(
   cred: Credibility | null,
@@ -136,20 +133,23 @@ export function checkClause(
   }
   if (err !== null && published !== null && cred.own_row_tier) {
     const off = Math.round(err);
-    // The row is scored on the published estimate's own window; the page's headline may be on
-    // another one. Say both, so the reader is not left dividing two headline numbers that
-    // disagree with the sentence above them (6 Dec 2026 review, finding 1.2).
-    const otherWindow =
-      page && cred.own_row_window && norm(cred.own_row_window) !== norm(page.window) && published !== 0;
-    if (otherWindow) {
+    // The check's run and the headline can differ in their years or terms, and then the two figures
+    // a reader can divide disagree with the checked gap. Say both (6 Dec 2026 review, finding 1.2),
+    // and name the run's years where the published estimate covers others.
+    if (page && published !== 0) {
+      const years = comparisonYears(cred);
       const pageOff = Math.round((Math.abs(page.point - published) / Math.abs(published)) * 100);
-      if (pageOff !== off) {
+      const elsewhere = [years.published, years.run].some((w) => w !== "" && !sameYears(w, page.window));
+      if (elsewhere && pageOff !== off) {
         const own = off < 1 ? "within 1% of" : `about ${off}% from`;
         const below = pageOff < 1 ? "within 1% of it" : `${pageOff}% from it`;
-        return (
-          `On its own terms (${(cred.own_row_window ?? "").split(",")[0]}) the calculator is ${own} the published ${money(published)}; ` +
-          `the figure below, on ${page.window}, is ${below}.`
-        );
+        const here = years.same === false && sameYears(years.run, page.window) ? "on this page's own terms" : `on ${page.window}`;
+        const check =
+          years.same === null
+            ? `In its check the calculator is ${own} the published ${money(published)}`
+            : `Run on the published estimate's terms${years.same ? ` (${years.published})` : `, but for ${years.run} rather than ${years.published}`}, ` +
+              `the calculator is ${own} its ${money(published)}`;
+        return `${check}; the figure below, ${here}, is ${below}.`;
       }
     }
     if (off < 1) return `This calculator's figure is within 1% of the published score of ${money(published)}.`;

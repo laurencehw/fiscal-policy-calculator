@@ -230,6 +230,18 @@
           "default": null,
           "title": "Own Row Window"
         },
+        "own_row_scored_window": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Own Row Scored Window"
+        },
         "holdout_status": {
           "title": "Holdout Status",
           "type": "string"

@@ -1,7 +1,7 @@
 // Text and numbers for the shared score-page pieces (ScoreParts.tsx), kept out
 // of the component so the sign conventions and the gap sentence can be tested.
+import { comparisonYears, publishedWindow, yearsSentence } from "./comparisonYears";
 import { money, pct } from "./format";
-import { publishedWindow } from "./identity";
 import { pluralClass } from "./takeaway";
 import { CLASS_BAND_HREF, FIGURE_TIERS, benchHref, isFigureTierKey, tierSingular, type FigureTierKey } from "./tiers";
 import type { Credibility, PresetInfo, ScoreResult } from "./types";
@@ -73,11 +73,12 @@ function withoutInnerParens(text: string): string {
 }
 
 /**
- * The "Checked against" sentence. The scorecard's error is measured on the
- * published estimate's own window and terms, which can differ from the page's
- * figure (the corporate-28% row is scored on FY2025-2034, the page on
- * FY2026-2035). When the two gaps disagree by more than half a point, say which
- * figure the error belongs to rather than attach it to "this estimate".
+ * The "Checked against" sentence. The scorecard's error belongs to the check's
+ * own run, which can differ from the page's figure (the 28% corporate row is
+ * scored on FY2027-2036, the page on FY2026-2035). When the two gaps disagree by
+ * more than half a point, say which figure the error belongs to rather than
+ * attach it to "this estimate". Not every check runs on the published
+ * estimate's years, so the sentence names both windows where they differ.
  */
 export function checkedSentence(cred: Credibility, point: number, window: string): string {
   const published = cred.own_row_official_billions;
@@ -90,12 +91,16 @@ export function checkedSentence(cred: Credibility, point: number, window: string
   if (Math.abs(shown - err) <= 0.5) {
     return `Published score ${money(published)}; this estimate is ${pct(err)} away${tier}.`;
   }
-  const model = cred.own_row_model_billions;
-  const ownWindow = publishedWindow(cred);
-  const terms = ownWindow ? `own window (${ownWindow}) and terms` : "own window and terms";
-  const run = model == null ? `The model run on the published estimate's ${terms}` : `The model run on the published estimate's ${terms}, ${money(model)},`;
+  const figure = cred.own_row_model_billions == null ? "" : `, ${money(cred.own_row_model_billions)},`;
+  const years = comparisonYears(cred);
+  let check = `The model run behind the check${figure} is ${pct(err)} away from it.`;
+  if (years.same) {
+    check = `The model run on the published estimate's own window (${publishedWindow(cred)}) and terms${figure} is ${pct(err)} away from it.`;
+  } else if (years.same === false) {
+    check = `It covers ${publishedWindow(cred)}. The model run on its other terms for ${years.run}${figure} is ${pct(err)} away from it.`;
+  }
   return (
-    `Published score ${money(published)}${tier}. ${run} is ${pct(err)} away from it. ` +
+    `Published score ${money(published)}${tier}. ${check} ` +
     `The figure above is scored on ${window} against this site's baseline, so it sits ${pct(shown)} from the published number.`
   );
 }
@@ -220,6 +225,8 @@ export type OwnRowCredibility = {
   own_row_tier: string | null;
   own_row_tier_label?: string | null;
   own_row_abs_pct_error: number | null;
+  own_row_window?: string | null;
+  own_row_scored_window?: string | null;
   evidence_type?: string | null;
 };
 
@@ -233,18 +240,20 @@ export function resolveOwnRowTier(
 
 /**
  * The row's own error line, worded as on the preset page's "How it was checked" stage.
+ * It says "on that score's own terms" only where the check ran on the published
+ * figure's years, and names both sets of years where it did not.
  * Returns null when the row has no own benchmark error to state.
  */
-export function ownRowErrorLine(
-  cred: Pick<OwnRowCredibility, "own_row_tier" | "own_row_abs_pct_error"> | null | undefined,
-): string | null {
+export function ownRowErrorLine(cred: OwnRowCredibility | null | undefined): string | null {
   if (!cred) return null;
   const tierKey = resolveOwnRowTier(cred);
   if (
     (tierKey === "out_of_sample" || tierKey === "reconstruction") &&
     typeof cred.own_row_abs_pct_error === "number"
   ) {
-    return `${pct(cred.own_row_abs_pct_error)} from the published score, on that score's own terms.`;
+    const off = `${pct(cred.own_row_abs_pct_error)} from the published score`;
+    const years = comparisonYears(cred);
+    return years.same ? `${off}, on that score's own terms.` : [`${off}.`, yearsSentence(years)].filter(Boolean).join(" ");
   }
   if (tierKey === "fitted") {
     return "Its number is set from a published score.";

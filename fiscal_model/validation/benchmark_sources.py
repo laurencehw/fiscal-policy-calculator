@@ -905,6 +905,42 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         ),
     ),
     BenchmarkSource(
+        policy_id="eitc_childless_2021_indexed",
+        provenance=LINE_ITEM,
+        document=(
+            "Andrew Lautz and Garrett Watson, 'Restoring the 2021 Earned Income "
+            "Tax Credit Expansion Could Cost $80 to $140 Billion', Tax "
+            "Foundation, 15 December 2026"
+        ),
+        publisher="Tax Foundation",
+        url="https://taxfoundation.org/blog/arpa-eitc-expansion-cost-analysis/",
+        date="2026-12",
+        table=(
+            "Table 1, 'Conventional Revenue Effects of Various EITC Expansion "
+            "Options, 2027-2036 (Billions of Dollars)'"
+        ),
+        row="ARPA childless EITC, amounts indexed from 2021",
+        page="web page, Table 1",
+        window="2027-2036",
+        published_10yr_billions=143.2,
+        note=(
+            "Read 2026-12-23. The table prints revenue, so -$143.2B there is "
+            "+$143.2B here. By year, 2027-2036: 13.2, 13.6, 13.9, 14.2, 14.3, "
+            "14.6, 14.6, 14.8, 14.9, 15.1. The credit starts on 1 January 2027 "
+            "and is measured on the law since P.L. 119-21. Table 4 has the "
+            "amounts for 2027: at most $1,883, reached at $12,310 of earnings, "
+            "falling from $14,560 of income ($22,020 for a couple), at 15.3 "
+            "percent both ways. The page does not state the ages or say whether "
+            "2027-2036 are fiscal or calendar years."
+        ),
+        alternatives=(
+            "The same table with the 2021 dollar amounts kept until 2027 and "
+            "indexed afterward: +$80.1B.",
+            "Treasury, FY2025 Green Book: +$162.6B over FY2025-2034, on the law "
+            "before P.L. 119-21. `biden_eitc_childless` keeps it.",
+        ),
+    ),
+    BenchmarkSource(
         policy_id="extend_enhanced_ptc",
         provenance=LINE_ITEM,
         document=(
@@ -1308,6 +1344,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         ),
         row="60% Import Tariff on Chinese Goods",
         page="the post's only revenue table",
+        window="FY2026-2035",
         published_10yr_billions=-650.0,
         note=(
             "Target revised 2026-09-09 (target_revisions.trump_china_60.v2) "
@@ -1659,6 +1696,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "deficits by $851 billion over the next decade (2025-2034).'"
         ),
         page="testimony body",
+        window="2025-2034",
         published_10yr_billions=-851.0,
         note=(
             "Target revised 2026-09-09 "
@@ -2138,34 +2176,38 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         policy_id="expand_niit",
         provenance=LINE_ITEM,
         document=(
-            "Joint Committee on Taxation, JCX-46-21, 'Estimated Budget Effects "
-            "of the Revenue Provisions of Title XIII - Committee on Ways and "
-            "Means, of H.R. 5376, the \"Build Back Better Act,\" as Passed by "
-            "the House of Representatives'"
+            "CBO, Options for Reducing the Deficit: 2027 to 2036, "
+            "publication 62259, Option 56, 'Expand the Base of the NIIT to "
+            "Include the Income of Active Participants in S Corporations and "
+            "Limited Partnerships'"
         ),
-        publisher="Joint Committee on Taxation",
-        url=(
-            "https://www.jct.gov/getattachment/"
-            "c18fa669-9b7f-479b-931e-a735e77bce95/x-46-21.pdf"
-        ),
-        date="2021-11",
-        table="Fiscal Years 2022 - 2031 [Millions of Dollars]",
-        row=(
-            "Subtitle H, Part 2, item 1: Application of net investment income "
-            "tax to trade or business income of certain high income "
-            "individuals (tyba 12/31/21)"
-        ),
-        page="p. 6",
-        window="FY2022-2031",
-        published_10yr_billions=-252.2,
+        publisher="Congressional Budget Office",
+        url="https://www.cbo.gov/budget-options/63003",
+        date="2026-12",
+        table="Option 56 table, change in the deficit, column 2027-2036",
+        row="Decrease (-) in the deficit",
+        page="option page 63003",
+        window="FY2027-2036",
+        published_10yr_billions=-342.2,
         note=(
-            "$252,163 million; the repository's -$250B is that rounded, 0.9% "
-            "away, and the record's 'JCT (Build Back Better)' attribution is "
-            "exactly right. Two later estimates of a similar base expansion "
-            "are much larger and are *not* this benchmark: the FY2025 Green "
-            "Book's 'Apply the net investment income tax to pass-through "
-            "business income of high-income taxpayers' ($393,221M, "
-            "FY2025-2034) and CBO's 2024 Option 53 ($420.0B, FY2025-2034)."
+            "Target revised 2026-12-23 (target_revisions.expand_niit.v2) from "
+            "-$250B, a rounding of JCT's November 2021 estimate. JCT made this "
+            "one too, on the law since P.L. 119-21, with the tax starting in "
+            "January 2027. By year, FY2027-2036: 17.9, 33.7, 33.5, 33.6, 33.5, "
+            "34.6, 36.0, 37.8, 39.7, 41.9. The payroll module repeats that "
+            "path, so the row reports with the tuned ones."
+        ),
+        alternatives=(
+            "JCT, JCX-46-21 (November 2021), p. 6, Subtitle H, Part 2, item 1 "
+            "of the House-passed Build Back Better bill: -$252.2B over "
+            "FY2022-2031. The old target was this figure, rounded.",
+            "CBO, December 2024 volume, Option 53: -$420.0B over FY2025-2034, "
+            "on the law before P.L. 119-21.",
+            "Treasury, FY2025 Green Book, 'Apply the net investment income tax "
+            "to pass-through business income of high-income taxpayers': "
+            "-$393.2B over FY2025-2034, limited to incomes above $400,000.",
+            "Tax Foundation, Options 3.0 (July 2026), Option 12, all active "
+            "pass-through income: -$469.6B over calendar years 2027-2036.",
         ),
     ),
     # ------------------------------------------------------------------
@@ -2261,6 +2303,45 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "Nearest single figure: CBO Options 2017-2026, 50th-percentile "
             "cap, -$429B deficit effect (4.7% from the carried target, but a "
             "different cap design and an eight-year-older window).",
+        ),
+    ),
+    BenchmarkSource(
+        policy_id="employer_health_limit_median",
+        provenance=LINE_ITEM,
+        document=(
+            "CBO, Options for Reducing the Deficit: 2027 to 2036, "
+            "publication 62259, Option 41, 'Limit the Tax Exclusion for "
+            "Employment-Based Health Benefits'"
+        ),
+        publisher="Congressional Budget Office",
+        url="https://www.cbo.gov/budget-options/62988",
+        date="2026-12",
+        table=(
+            "Option 41 table, 'Limit only the income tax exclusion for "
+            "employment-based health insurance to the 50th percentile of "
+            "premiums', column 2027-2036"
+        ),
+        row="Decrease (-) in the deficit",
+        page="option page 62988",
+        window="FY2027-2036",
+        published_10yr_billions=-825.7,
+        note=(
+            "Read 2026-12-23. CBO and JCT made the estimate. By year, "
+            "FY2027-2036: 0, 0, 0, 64.5, 96.5, 107.0, 118.9, 132.0, 145.8, "
+            "161.0. The limits start in January 2030 at $12,000 for one person "
+            "and $29,100 for a family, the median premiums of 2028 carried "
+            "forward with chained CPI, and rise with it afterward. Contributions "
+            "to health savings, flexible spending and health reimbursement "
+            "accounts count toward them. What an employer pays above them still "
+            "escapes payroll tax."
+        ),
+        alternatives=(
+            "The same option limiting the income and payroll tax exclusions: "
+            "-$1,206.4B at the 50th percentile and -$677.1B at the 75th.",
+            "CBO, December 2024 volume, Option 56, the same design with limits "
+            "that start in 2028: -$697.0B over FY2025-2034.",
+            "Tax Foundation, Options 3.0 (July 2026), Option 30, a limit at the "
+            "80th percentile: -$318.5B over 2027-2036.",
         ),
     ),
     BenchmarkSource(
@@ -2508,6 +2589,40 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "carryover basis.",
             "Tax Foundation *Options 3.0* Option 15: -$206.4B over "
             "2027-2036, carryover basis, no exclusion.",
+        ),
+    ),
+    BenchmarkSource(
+        policy_id="gains_at_death_no_exemption",
+        provenance=LINE_ITEM,
+        document=(
+            "CBO, Options for Reducing the Deficit: 2027 to 2036, "
+            "publication 62259, Option 47, 'Change the Taxation of Assets "
+            "Transferred at Death'"
+        ),
+        publisher="Congressional Budget Office",
+        url="https://www.cbo.gov/budget-options/62994",
+        date="2026-12",
+        table=(
+            "Option 47 table, 'Include accrued capital gains in the last income "
+            "tax return of decedents', column 2027-2036"
+        ),
+        row="Decrease (-) in the deficit",
+        page="option page 62994",
+        window="FY2027-2036",
+        published_10yr_billions=-757.5,
+        note=(
+            "Read 2026-12-23. JCT made the estimate. By year, FY2027-2036: 12.4, "
+            "63.9, 65.3, 68.3, 72.8, 78.5, 85.3, 93.4, 103.3, 114.5. It starts "
+            "in January 2027 and has no exemption. The tax can be deducted from "
+            "the estate, and heirs still take the assets at their value on the "
+            "date of death. JCT also puts the income tax lost on gains at death "
+            "at $77.6B for FY2026 (JCX-56-26, p. 27)."
+        ),
+        alternatives=(
+            "CBO, December 2024 volume, Option 51, the same design: -$536.1B "
+            "over FY2025-2034. The option checks already use it.",
+            "Tax Foundation, Options 3.0 (July 2026), Option 15, which taxes the "
+            "gain when the heir sells: -$206.4B over 2027-2036.",
         ),
     ),
     BenchmarkSource(
@@ -2886,46 +3001,48 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
     ),
     BenchmarkSource(
         policy_id="carbon_tax_50",
-        provenance=MODEL_ESTIMATE,
-        publisher="none",
-        note=(
-            "climate.py documents carbon_tax_behavioral_factor as calibrated "
-            "so that $50/ton yields ~$1.7T, and the target restates that. "
-            "Scoring against it measures internal consistency only."
+        provenance=LINE_ITEM,
+        document=(
+            "Kyle Pomerleau and Elke Asen, 'Carbon Tax and Revenue Recycling: "
+            "Revenue, Economic, and Distributional Implications', Tax "
+            "Foundation (6 November 2019)"
         ),
-        searched=(
-            "Searched 2026-09-09 (lane H9). NO published ten-year estimate of "
-            "a carbon tax starting at $50 per metric ton with a 5% annual "
-            "escalator exists. Two totals sit near the design and both use a "
-            "2% REAL escalator: Treasury's Office of Tax Analysis Working "
-            "Paper 115 (January 2017), 'Methodology for Analyzing a Carbon "
-            "Tax', p. 10 -- a tax starting at '$49 per metric ton CO2-e on "
-            "January 1, 2019 and rising at roughly a 2 percent real rate' "
-            "raises '$2,221 billion in net revenue over the 10-year window "
-            "from 2019 through 2028' ($1,846B energy-CO2 only; gross $2,962B "
-            "before the standard 25% excise offset); and Rhodium Group for "
-            "Columbia SIPA's Center on Global Energy Policy (July 2018), "
-            "Table 2, report p. 50 -- a '$50/ton' scenario rising 'at an "
-            "approximately 2 percent real rate annually' raising "
-            "$1,682-1,781 billion of 2016 dollars over 2020-2029. THE "
-            "CARRIED -$1,700B FALLS INSIDE THAT RANGE AND THAT IS NOT "
-            "EVIDENCE: the window is six years earlier, the units are 2016 "
-            "dollars and the escalator is not the module's, so the "
-            "coincidence is two offsetting differences rather than "
-            "agreement -- which is why it is not adopted even as a range. CRS "
-            "R45625 Table 1 (report p. 23) reports annual 2020 figures only, "
-            "and its one $50/5% line is a single-year 2040 range "
-            "('approximately $250 billion to $475 billion'). No JCT score of "
-            "any carbon-fee bill exists: congress.gov records zero CBO cost "
-            "estimates for S.1128 (116th), and the '$2.1 / $2.3 trillion' "
-            "figures in sponsor press releases carry no window and no JCX "
-            "number. CBO's own Option 73 alternative 1 is the one figure on "
-            "this repository's window with the module's exact escalator -- "
-            "$919.3B over FY2025-2034 for $25/ton rising 5% -- and doubling "
-            "it would be constructing a target. Named in "
-            "target_revisions.EXAMINED_NOT_REVISED as a retirement candidate: "
-            "a target that restates the model's own calibration is not a "
-            "benchmark."
+        publisher="Tax Foundation",
+        url="https://taxfoundation.org/carbon-tax/",
+        date="2019-11",
+        table=(
+            "Revenue Effect of a $50 per Metric Ton Carbon Tax, Escalating at "
+            "5 Percent Per Year, 2020-2029 (Billions of Dollars)"
+        ),
+        row="Net Revenue (After Excise Tax Offset)",
+        page="web page; the table has no number",
+        window="2020-2029",
+        published_10yr_billions=-1_877.0,
+        note=(
+            "Target revised 2026-12-23 (target_revisions.carbon_tax_50.v2) "
+            "from -$1,700B, which was the climate module's own calibration. "
+            "Lane H9 searched on 2026-09-09, recorded that no published "
+            "ten-year estimate of this design existed, and missed this one. "
+            "It is the same design, $50 a metric ton rising 5 percent a year, "
+            "on energy-related emissions, with a border adjustment. By year, "
+            "2020-2029: 181, 180, 180, 179, 178, 184, 190, 195, 202, 209, each "
+            "rounded, so they add to 1,878. The gross row is $2,607B. The "
+            "window is five years earlier than the row's, and the figure is "
+            "net of the income and payroll taxes the tax lowers where the "
+            "calculator's is not."
+        ),
+        alternatives=(
+            "Treasury, Office of Tax Analysis Working Paper 115 (January "
+            "2017), p. 10: $49 a ton rising about 2 percent a year after "
+            "inflation raises $2,221B net over 2019-2028.",
+            "Rhodium Group for Columbia SIPA's Center on Global Energy Policy "
+            "(July 2018), Table 2, report p. 50: $50 a ton rising about 2 "
+            "percent a year after inflation raises $1,682B to $1,781B in 2016 "
+            "dollars over 2020-2029.",
+            "CBO, December 2026 volume, Option 61, alternative 1: $25 a ton "
+            "rising 5 percent a year plus inflation, -$980.6B over "
+            "FY2027-2036. The December 2024 volume's Option 73 has -$919.3B "
+            "for $25 a ton over FY2025-2034.",
         ),
     ),
     # ------------------------------------------------------------------

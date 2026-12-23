@@ -1,0 +1,39 @@
+# What it costs to leave employer health coverage out of taxable income,
+# $ billions by fiscal year.
+#
+# Sources, transcribed by hand on 2026-12-23:
+#
+# income_tax              Joint Committee on Taxation, "Estimates of Federal Tax
+#                         Expenditures for Fiscal Years 2026-2030" (JCX-56-26),
+#                         8 December 2026, Table 1, Health, p. 31, individuals,
+#                         "Exclusion of employer contributions for health care,
+#                         health insurance premiums, and long-term care insurance
+#                         premiums". Baseline: CBO, February 2026. Behavior is
+#                         held fixed. Footnote 13: includes coverage bought
+#                         through cafeteria plans.
+#                         https://www.jct.gov/publications/2026/jcx-56-26/
+# income_and_payroll_tax  Congressional Budget Office, publication 62539, July
+#                         2026, Table A-1, p. 20, "Tax exclusion for
+#                         employment-based coverage", CBO and JCT's February 2026
+#                         projections. Includes employers' penalty payments.
+#                         https://www.cbo.gov/publication/62539
+#
+# fiscal_model/employer_health_limit.py starts from the first and uses only the
+# growth of the second, after JCT's last year.
+tax,fiscal_year,billions
+income_tax,2026,255.1
+income_tax,2027,272.0
+income_tax,2028,287.0
+income_tax,2029,302.9
+income_tax,2030,327.3
+income_and_payroll_tax,2026,471
+income_and_payroll_tax,2027,508
+income_and_payroll_tax,2028,540
+income_and_payroll_tax,2029,572
+income_and_payroll_tax,2030,603
+income_and_payroll_tax,2031,636
+income_and_payroll_tax,2032,670
+income_and_payroll_tax,2033,705
+income_and_payroll_tax,2034,743
+income_and_payroll_tax,2035,784
+income_and_payroll_tax,2036,827

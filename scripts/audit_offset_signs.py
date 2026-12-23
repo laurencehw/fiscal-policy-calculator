@@ -61,6 +61,7 @@ from fiscal_model.corporate import (
     create_corporate_rate_change,
 )
 from fiscal_model.credits_core import CreditType, TaxCreditPolicy
+from fiscal_model.employer_health_limit import create_employer_health_limit
 from fiscal_model.enforcement import IRSEnforcementPolicy
 from fiscal_model.estate import EstateTaxPolicy
 from fiscal_model.foreign_income import EXPORT_INCOME, ForeignIncomePolicy
@@ -386,6 +387,13 @@ def build_cases() -> list[Case]:
                 start_year=2026,
             ),
             note="export income only; foreign profits book no response",
+        ),
+        Case(
+            "EmployerHealthLimitPolicy",
+            "employer_health_limit.py",
+            create_employer_health_limit,
+            None,
+            note="returns 0.0: total pay is held fixed; a limit can only raise revenue",
         ),
         Case(
             "PayrollTaxPolicy",

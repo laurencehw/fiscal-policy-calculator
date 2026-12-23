@@ -83,7 +83,7 @@ export const TIER_NOTE: Record<Tier, string> = {
   out_of_sample:
     "These are built bottom-up from IRS filer counts, the CBO baseline and each module's revenue arithmetic. No constant is fitted to these targets, and I registered each one before it was first scored. The four corporate rows are an exception. Their credit factor is calibrated to Tax Foundation and Penn Wharton estimates of other corporate rate changes (see above).",
   fitted:
-    "I set the calculator's number from a published score, so a small error here says little about accuracy. For some rows I chose a constant in the module that reproduces the score. For rows on extending the 2017 tax law I add up the amounts CBO and JCT published for each part, so the rows on the July 2025 law compare those amounts with the ones JCT published for the law that passed. A target marked below as not published tests only that the module reproduces its own calibration.",
+    "I set the calculator's number from a published score, so a small error here says little about accuracy. For some rows I chose a constant in the module that reproduces the score. For rows on extending the 2017 tax law I add up the amounts CBO and JCT published for each part, so the rows on the July 2025 law compare those amounts with the ones JCT published for the law that passed. For the investment tax on business owners I repeat CBO's estimate for each year. A target marked below as not published tests only that the module reproduces its own calibration.",
   reconstruction:
     "These are scored against a published figure that no constant is fitted to, so a miss here tells us something about the model.",
   retired:
@@ -248,7 +248,7 @@ export function tierCards(ev: Evidence, sealed: SealedBattery | null): TierCard[
     within_15pct: fit.within_15pct,
     within_25pct: fit.within_25pct ?? null,
     reading:
-      "I set each number from a published score, either by choosing a constant in the module that reproduces it or, for the 2017 tax law, by adding up published amounts. Small gaps here say little about independent accuracy.",
+      "I set each number from a published score, either by choosing a constant in the module that reproduces it or by using the published amounts themselves. Small gaps here say little about independent accuracy.",
     notes: [
       `Holding in place the rows whose published target was later corrected: ${gapPct(fitHeld.mean_abs_error)} over ${fitHeld.n}.`,
     ],

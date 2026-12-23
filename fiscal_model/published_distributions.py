@@ -36,7 +36,8 @@ import numpy as np
 from .corporate import CorporateTaxPolicy
 from .distribution_core import IncomeGroupType
 from .distribution_grouping import get_group_thresholds
-from .tax_expenditures import TaxExpenditurePolicy, TaxExpenditureType
+from .employer_health_limit import EmployerHealthLimitPolicy
+from .policies import CapitalGainsPolicy
 from .tcja import TCJA_PARTS, TCJAExtensionPolicy, salt_cap_lift_cost
 
 DATA_DIR = Path(__file__).parent / "data_files" / "distribution"
@@ -465,31 +466,32 @@ def published_split_for(policy: Any, year: int) -> PublishedSplit | None:
 
 def whole_tax_break_for(policy: Any) -> WholeTaxBreak | None:
     """CBO's split of the whole tax break, for a proposal that reaches only part of it."""
-    if not isinstance(policy, TaxExpenditurePolicy) or not policy.cap_amount:
-        return None
     shares = {row["tax_break"]: row for row in read_table("cbo_2019_tax_breaks.csv")}
 
     def percent(tax_break: str, group: str) -> str:
         return f"{number(shares[tax_break][group]):.0f}%"
 
-    if policy.expenditure_type is TaxExpenditureType.EMPLOYER_HEALTH and policy.action == "cap":
+    if isinstance(policy, EmployerHealthLimitPolicy):
         break_ = "employer_health_income_tax"
         note = (
-            "I found no published split for a cap at a dollar amount, so there is no table here. For "
-            "the whole tax break, the Congressional Budget Office found that the highest-income fifth "
-            f"of households got {percent(break_, 'highest')} of the income tax savings in 2019 and the "
-            f"lowest fifth got {percent(break_, 'lowest')}. This cap reaches only the most expensive "
-            "plans, so its own split would be different."
+            "I found no published split for this limit, so there is no table here. For the whole tax "
+            "break, the Congressional Budget Office found that the highest-income fifth of households "
+            f"got {percent(break_, 'highest')} of the income tax savings in 2019 and the lowest fifth "
+            f"got {percent(break_, 'lowest')}. This limit reaches only plans that cost more than the "
+            "median, so its own split would be different."
         )
-    elif policy.expenditure_type is TaxExpenditureType.STEP_UP_BASIS and policy.action == "eliminate":
+    elif (
+        isinstance(policy, CapitalGainsPolicy)
+        and policy.eliminate_step_up
+        and policy.leaves_rates_alone
+    ):
         break_ = "gains_at_death"
         note = (
-            "I found no published split for taxing gains at death with a "
-            f"${policy.cap_amount / 1e6:,.0f} million exemption, so there is no table here. For the "
-            "whole tax break, the Congressional Budget Office found that the highest-income fifth of "
-            f"households got {percent(break_, 'highest')} of the savings in 2019 and the top 1% "
-            f"got {percent(break_, 'top_1')}. The exemption leaves out smaller gains, so this "
-            "proposal's own split would be different."
+            "I found no published split for this tax on gains at death, so there is no table here. For "
+            "the tax break it would end, the Congressional Budget Office found that the highest-income "
+            f"fifth of households got {percent(break_, 'highest')} of the savings in 2019 and the top 1% "
+            f"got {percent(break_, 'top_1')}. The score here leaves out what goes to a spouse or a "
+            "charity, so the proposal's own split could be different."
         )
     else:
         return None

@@ -128,9 +128,10 @@
       "own_row_tier_label": "Calibrated reference",
       "own_row_abs_pct_error": 1.0008325784966992,
       "own_row_official_billions": 5100.0,
-      "own_row_caption": "Repeats published amounts for the 2017 tax law, so matching $5.10T (Committee for a Responsible Federal Budget) is not a test of the calculator.",
+      "own_row_caption": "Repeats published amounts, so matching $5.10T (Committee for a Responsible Federal Budget) is not a test of the calculator.",
       "own_row_model_billions": 5048.957538496668,
       "own_row_window": "FY2026-2035",
+      "own_row_scored_window": "FY2026-2035",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The calculator repeats what CBO and the Joint Committee on Taxation published in May 2024 for each part of the law, so a match with their figures is not a test. For 2035, the year after their figures end, it keeps the growth rate of 2031 to 2034.",
@@ -274,9 +275,10 @@
       "own_row_tier_label": "Calibrated reference",
       "own_row_abs_pct_error": 1.0008325784966992,
       "own_row_official_billions": 5100.0,
-      "own_row_caption": "Repeats published amounts for the 2017 tax law, so matching $5.10T (Committee for a Responsible Federal Budget) is not a test of the calculator.",
+      "own_row_caption": "Repeats published amounts, so matching $5.10T (Committee for a Responsible Federal Budget) is not a test of the calculator.",
       "own_row_model_billions": 5048.957538496668,
       "own_row_window": "FY2026-2035",
+      "own_row_scored_window": "FY2026-2035",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The calculator repeats what CBO and the Joint Committee on Taxation published in May 2024 for each part of the law, so a match with their figures is not a test. For 2035, the year after their figures end, it keeps the growth rate of 2031 to 2034.",

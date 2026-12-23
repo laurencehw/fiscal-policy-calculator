@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ExploreList } from "@/components/ExploreList";
 import { manifest, preset, presetsByArea } from "@/lib/data";
-import type { ExploreRow, ExploreTier } from "@/lib/explore";
+import { gapWords, type ExploreRow, type ExploreTier } from "@/lib/explore";
 import { presetDisplayName } from "@/lib/format";
 import { estimateIdentity } from "@/lib/identity";
 import { currentLawFigure } from "@/lib/lawStatus";
@@ -12,8 +12,6 @@ export const metadata: Metadata = pageMeta({
   description: "Every preset proposal, with its ten-year deficit effect.",
   path: "/explore",
 });
-
-const norm = (w: string) => w.replace(/\s+/g, "").replace(/[–—]/g, "-").toUpperCase().replace(/^FY/, "");
 
 function rowTier(raw: string | null | undefined): ExploreTier | null {
   return raw === "out_of_sample" || raw === "reconstruction" || raw === "fitted" ? raw : null;
@@ -42,8 +40,7 @@ export default function Explore() {
         currentLaw: currentLawFigure(info.status, (id) => preset(id)?.conventional.ten_year_deficit_impact ?? null),
         tier,
         gapPct,
-        // The audited gap is measured on the published estimate's own terms; say so when those differ from this row's.
-        gapMatched: gapPct !== null && Boolean(cred?.own_row_window) && norm(cred!.own_row_window!.split(",")[0]) !== norm(m.budget_windows[0] ?? ""),
+        gapWords: cred && gapPct !== null ? gapWords(cred, scored?.conventional.ten_year_deficit_impact ?? null, m.budget_windows[0] ?? "") : undefined,
         illustrative: group.area.startsWith("Illustrative"),
       };
     }),

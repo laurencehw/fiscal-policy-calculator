@@ -61,8 +61,8 @@ Leakage guard
 :data:`LEAKAGE_TOLERANCE` — if a derived annual matches ``official / 10`` to
 within 0.5%, the base constant is the target restated and the case is
 downgraded to ``not_cross_validatable`` automatically. That single mechanical
-rule catches ``expand_niit`` (payroll), ``repeal_corporate_amt`` (AMT) and
-``eliminate_step_up`` (tax expenditures) without any hand-maintained list.
+rule catches ``repeal_corporate_amt`` (AMT) and ``eliminate_step_up`` (tax
+expenditures) without any hand-maintained list.
 
 It does **not** catch the three credit benchmarks, and that is worth stating
 because their fitted annuals *are* the target over ten. The guard tests the
@@ -139,14 +139,20 @@ WITHIN_TOLERANCE_PCT = 15.0
 #: Nominal scoring window for the window-average annuals.
 HORIZON_YEARS = 10
 
-#: Rows added with a method that never had a constant fitted to a target (lane
-#: REVIEW-todays-law). Leave-one-out asks what is left of a score once its
+#: Rows added with a method that never had a constant fitted to a target (lanes
+#: REVIEW-todays-law and REVIEW-typed-in-pages). Leave-one-out asks what is left of a score once its
 #: fitted constant goes, and these have none to take away, so counting them here
 #: would report the same gap twice: the scorecard's Real-policy checks already
 #: do. The rows that *lost* a fitted constant (Social Security, estate) stay in,
 #: because they were in this average before and dropping them would move it.
 NEVER_FITTED_CASES: frozenset[str] = frozenset(
-    {"amt_repeal_current_law", "ctc_2021_current_law"}
+    {
+        "amt_repeal_current_law",
+        "ctc_2021_current_law",
+        "eitc_childless_2021_indexed",
+        "employer_health_limit_median",
+        "gains_at_death_no_exemption",
+    }
 )
 
 _NEVER_FITTED_REASON = (
@@ -494,8 +500,8 @@ def run_payroll_loo() -> LOOReport:
     taxable maximum, so there is no annual to delete and re-derive and the
     held-out score is the scored one. They used to be refitted from one
     another through a three-point wage table whose points had been anchored to
-    these same three targets. NIIT expansion still carries a fitted annual and
-    has no second benchmark, so it stays excluded.
+    these same three targets. The NIIT row repeats the CBO estimate it is
+    compared with, so it stays excluded.
     """
     report = LOOReport(
         module="Payroll",
@@ -519,11 +525,10 @@ def run_payroll_loo() -> LOOReport:
                     derivation=DERIVATION_NONE,
                     calibration_set=(),
                     notes=(
-                        "NIIT expansion is a separate mechanism (3.8% on pass-through "
-                        "income), not the OASDI wage distribution; it is the module's "
-                        "only NIIT benchmark, so there is nothing to hold out against."
+                        "The calculator has no data on active owners' profits, so this "
+                        "score is CBO's own estimate for each year."
                     ),
-                    exclusion_reason="mechanism has no second benchmark to calibrate on",
+                    exclusion_reason="the score repeats the published estimate",
                 )
             )
             continue
@@ -882,8 +887,8 @@ def run_credits_loo() -> LOOReport:
     """
     Leave-one-out over the tax-credit benchmarks.
 
-    Three carry a fitted annual and are re-derived per family. The 2021 child
-    credit on today's law never had one, and is listed with that reason.
+    Three carry a fitted annual and are re-derived per family. The two 2021
+    credits on today's law never had one, and are listed with that reason.
     """
     report = LOOReport(
         module="Credits",
@@ -974,16 +979,17 @@ def derive_expenditure_annual(case_id: str) -> float | None:
     sourced to JCT's *Estimates of Federal Tax Expenditures* (JCX-48-24; the
     curated snapshot lives in ``assistant/knowledge/jct_tax_expenditures.md``).
 
-    Returns ``None`` when the expenditure type has **no base-table entry** at
-    all — there is then nothing to rebuild from — or when a cap is asked for
-    on an expenditure whose base has no transcribed distribution, since the
-    rule then cannot see the quantity it is capping. A rule that runs and
+    Returns ``None`` for a row that never had a fitted annual
+    (:data:`NEVER_FITTED_CASES`), when the expenditure type has **no base-table
+    entry** at all — there is then nothing to rebuild from — or when a cap is
+    asked for on an expenditure whose base has no transcribed distribution, since
+    the rule then cannot see the quantity it is capping. A rule that runs and
     returns ``0.0`` is a real (and very wrong) derivation, and is reported as
     a ~100% error rather than quietly dropped: silently excluding it would hide
     exactly the misconfiguration this suite exists to surface.
     """
     scenario = TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE.get(case_id)
-    if scenario is None:
+    if scenario is None or case_id in NEVER_FITTED_CASES:
         return None
     policy = scenario["policy_factory"](**scenario.get("kwargs", {}))
     if not policy.get_expenditure_data():
@@ -997,7 +1003,13 @@ def derive_expenditure_annual(case_id: str) -> float | None:
 
 
 def run_tax_expenditure_loo() -> LOOReport:
-    """Leave-one-out over the six tax-expenditure benchmarks."""
+    """
+    Leave-one-out over the tax-expenditure benchmarks.
+
+    Six carry a fitted annual. The employer health limit and the tax on gains at
+    death that CBO scored in December 2026 never had one, and are listed with
+    that reason.
+    """
     report = LOOReport(
         module="Expenditures",
         mechanism=(
@@ -1009,8 +1021,28 @@ def run_tax_expenditure_loo() -> LOOReport:
     )
     all_ids = tuple(TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE)
     for case_id in all_ids:
+        if case_id in NEVER_FITTED_CASES:
+            report.cases.append(
+                _build_case(
+                    module="Expenditures",
+                    case_id=case_id,
+                    registry=TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE,
+                    runner=validate_expenditure_policy,
+                    derived_annual=None,
+                    derivation=DERIVATION_NONE,
+                    calibration_set=(),
+                    notes=(
+                        "Worked out year by year from published data in its own "
+                        "module."
+                    ),
+                    exclusion_reason=_NEVER_FITTED_REASON,
+                )
+            )
+            continue
         derived = derive_expenditure_annual(case_id)
-        retained = tuple(cid for cid in all_ids if cid != case_id)
+        retained = tuple(
+            cid for cid in all_ids if cid != case_id and cid not in NEVER_FITTED_CASES
+        )
         report.cases.append(
             _build_case(
                 module="Expenditures",

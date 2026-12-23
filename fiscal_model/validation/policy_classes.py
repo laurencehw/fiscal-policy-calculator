@@ -60,6 +60,7 @@ from typing import Any
 __all__ = [
     "NO_TIER1_CLASS",
     "POLICY_CLASS_LABELS",
+    "ROWS_BY_OLDER_METHOD",
     "UNCLASSIFIED_CLASS",
     "classify_policy",
     "classify_policy_object",
@@ -172,6 +173,9 @@ NO_TIER1_CLASS: dict[str, str] = {
     "AMTPolicy": "no pre-registered row scores an AMT reform",
     "ClimateEnergyPolicy": "no pre-registered row scores a carbon price or an energy credit",
     "DrugPricingPolicy": "no pre-registered row scores a drug-pricing reform",
+    "EmployerHealthLimitPolicy": (
+        "the pre-registered rows on this exclusion are worked out with an older method"
+    ),
     "EstateTaxPolicy": "no pre-registered row scores an estate-tax reform",
     "ForeignIncomePolicy": (
         "no pre-registered row scores a change in the tax on foreign income"
@@ -196,6 +200,13 @@ NO_TIER1_CLASS: dict[str, str] = {
         "no pre-registered row scores a change in Social Security benefits"
     ),
     "TransferPolicy": "no pre-registered row scores a transfer-payment change",
+}
+
+#: Classes above whose kind of reform the rows do score, by an older method,
+#: with the Tier 1 class those rows are in. A page sends its reader to the rows
+#: and draws no range from them.
+ROWS_BY_OLDER_METHOD: dict[str, str] = {
+    "EmployerHealthLimitPolicy": "tax_expenditure",
 }
 
 

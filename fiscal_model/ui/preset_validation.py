@@ -54,22 +54,22 @@ PRESET_ID_TO_SCORECARD_ID: dict[str, str] = {
     "corporate-15pct": "corporate_15_current_law",  # reconstruction, 15.6%
     "ctc-expansion-2021": "ctc_2021_current_law",  # reconstruction, 5.0%
     "ctc-extension": "ctc_extension",  # fitted, 0.0%
-    "eitc-childless-expansion": "biden_eitc_childless",  # reconstruction, 9.5%
+    "eitc-childless-expansion": "eitc_childless_2021_indexed",  # reconstr., 2.5%
     "estate-extend-tcja": "extend_tcja_exemption",  # fitted, 0.0%
     "estate-exemption-3-5m": "biden_estate_reform",  # reconstruction, 22.9%
     "estate-repeal": "eliminate_estate_tax",  # reconstruction, 1.1%
     "ss-cap-90pct": "ss_cap_90_pct",  # reconstruction, 10.5%
     "ss-donut-250k": "ss_donut_250k",  # reconstruction, 17.1%
     "ss-cap-eliminate": "ss_eliminate_cap",  # reconstruction, 10.9%
-    "niit-expand": "expand_niit",  # fitted, 0.0%
+    "niit-expand": "expand_niit",  # repeats published amounts
     "amt-extend-tcja-relief": "extend_tcja_amt",  # reconstruction, 66.8%
     "amt-repeal-individual": "amt_repeal_current_law",  # reconstruction, 72.5%
     "amt-repeal-corporate": "repeal_corporate_amt",  # fitted, 0.0%
     "aca-ptc-extend-enhanced": "extend_enhanced_ptc",  # reconstruction, 4.6%
     "aca-ptc-repeal": "repeal_ptc",  # reconstruction, 29.6%
-    "cap-employer-health-exclusion": "cap_employer_health",  # fitted, 0.1%
+    "cap-employer-health-exclusion": "employer_health_limit_median",  # rec., 20.6%
     "salt-cap-repeal": "repeal_salt_cap",  # reconstruction, 1.1%
-    "step-up-basis-eliminate": "eliminate_step_up",  # fitted, 4.7%
+    "step-up-basis-eliminate": "gains_at_death_no_exemption",  # reconstr., 48.3%
     "charitable-deduction-cap": "cap_charitable",  # reconstruction, 12.5%
     # Lane BL2: OCACT's paths in dollars, unfitted reconstructions.
     "ss-chained-cpi-cola": "ss_chained_cpi_cola",
@@ -102,7 +102,7 @@ PRESET_ID_TO_SCORECARD_ID: dict[str, str] = {
     "tariff-steel-aluminum-25pct": "steel_tariff_25",  # reconstruction, 11.9%
     "tariff-reciprocal": "reciprocal_tariffs",  # reconstruction, 6.9% (range)
     "ira-clean-energy-repeal": "repeal_ira_credits",  # fitted, 0.0%
-    "carbon-tax-50": "carbon_tax_50",  # fitted, 0.9%
+    "carbon-tax-50": "carbon_tax_50",  # reconstruction, 8.6%
     "ev-credit-repeal": "repeal_ev_credits",  # reconstruction, 25.3%
 }
 
@@ -335,6 +335,26 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
         "Taxation scored. That the page's figure is close to JCT's -429.6 is a "
         "coincidence. See planning/lanes/REVIEW_todays_law.md.",
     ),
+    "cap-employer-health-exclusion": (
+        "runner_shape",
+        "app -524.8 vs row -656.0 (20.0%), measured 2026-12-23: the limit starts "
+        "in 2030, so the page's FY2026-2035 holds six years of it and the row's "
+        "FY2027-2036 seven, as CBO's estimate does. See "
+        "planning/lanes/REVIEW_typed_in_pages.md.",
+    ),
+    "step-up-basis-eliminate": (
+        "runner_shape",
+        "app -368.0 vs row -391.6 (6.0%), measured 2026-12-23: only the window "
+        "differs, FY2026-2035 for the page and FY2027-2036 for the row. See "
+        "planning/lanes/REVIEW_typed_in_pages.md.",
+    ),
+    "niit-expand": (
+        "runner_shape",
+        "app -300.3 vs row -342.2 (12.2%), measured 2026-12-23: the change starts "
+        "in 2027, so the page's FY2026-2035 has no revenue in its first year. The "
+        "row covers CBO's FY2027-2036. See "
+        "planning/lanes/REVIEW_typed_in_pages.md.",
+    ),
     "gilti-reform": (
         "runner_shape",
         "app -292.0 vs row -298.7 (2.2%), measured 2026-12-23: only the window "
@@ -451,6 +471,7 @@ def _scorecard_index() -> dict[str, dict]:
             "policy_name": e.policy_name,
             "official": e.official_10yr_billions,
             "model": e.model_10yr_billions,
+            "scored_window": e.scored_window,
             "source": e.official_source,
             "url": e.benchmark_url,
             "category": e.category,
@@ -566,8 +587,8 @@ def _caption(entry: dict, tier: str) -> str:
     official = _money(entry["official"])
     if entry.get("carried_from_published"):
         head = (
-            f"Repeats published amounts for the 2017 tax law, so matching {official} "
-            f"({source}) is not a test of the calculator."
+            f"Repeats published amounts, so matching {official} ({source}) is not a "
+            "test of the calculator."
         )
     elif tier == TIER_FITTED:
         head = (

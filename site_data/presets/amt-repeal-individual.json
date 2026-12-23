@@ -131,6 +131,7 @@
       "own_row_caption": "Unfitted reconstruction, 72.5% from $271B (Tax Foundation) — no constant is fitted to this figure.",
       "own_row_model_billions": 74.6,
       "own_row_window": "CY2027-2036",
+      "own_row_scored_window": "FY2027-2036",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The cost is what CBO projects the AMT will collect in each year. Tax Foundation's estimate of the same repeal is more than three times as large, and its page does not say why.",
@@ -277,6 +278,7 @@
       "own_row_caption": "Unfitted reconstruction, 72.5% from $271B (Tax Foundation) — no constant is fitted to this figure.",
       "own_row_model_billions": 74.6,
       "own_row_window": "CY2027-2036",
+      "own_row_scored_window": "FY2027-2036",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The cost is what CBO projects the AMT will collect in each year. Tax Foundation's estimate of the same repeal is more than three times as large, and its page does not say why.",

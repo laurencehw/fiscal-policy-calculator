@@ -1,0 +1,71 @@
+// Which ten years a published figure covers, and which ten the check behind it
+// ran the calculator on. Many published estimates are older than the ten years
+// the calculator scores, so a page says that the two were compared on the same
+// years only where the export shows that they were. No React or Node imports,
+// so node:test can exercise it directly.
+
+type WithYears = {
+  /** The years the published figure covers, sometimes with a note on its baseline after a comma. */
+  own_row_window?: string | null;
+  /** The years the check ran the calculator on; absent in exports before 23 Dec 2026. */
+  own_row_scored_window?: string | null;
+};
+
+export type ComparisonYears = {
+  /** The published figure's years, without the note on its baseline; "" when not recorded. */
+  published: string;
+  /** The years the check ran the calculator on; "" when not recorded. */
+  run: string;
+  /** Whether both cover the same years; null when either is not recorded. */
+  same: boolean | null;
+};
+
+/**
+ * The window of the published figure, from the scorecard's transcription, so a
+ * Treasury FY2025-2034 figure is not read as being on the page's FY2026-2035.
+ * Empty when nothing usable is recorded ("unstated" says nothing a reader can use).
+ */
+export function publishedWindow(cred: WithYears | null | undefined): string {
+  const text = cred?.own_row_window?.trim() ?? "";
+  if (!text || /^unstated$/i.test(text)) return "";
+  return text;
+}
+
+/** "FY2027–2036" and "CY2027-2036" both read "2027-2036": fiscal and calendar years of one span count as the same. */
+function span(window: string): string {
+  return window
+    .split(",")[0]
+    .replace(/\s+/g, "")
+    .replace(/[–—]/g, "-")
+    .toUpperCase()
+    .replace(/^(FY|CY)/, "");
+}
+
+/** Whether two windows cover the same years, whatever each says about its baseline. */
+export function sameYears(a: string, b: string): boolean {
+  return span(a) === span(b);
+}
+
+export function comparisonYears(cred: WithYears | null | undefined): ComparisonYears {
+  const published = publishedWindow(cred).split(",")[0].trim();
+  const run = cred?.own_row_scored_window?.trim() ?? "";
+  return { published, run, same: published && run ? sameYears(published, run) : null };
+}
+
+/** The sentence that names both sets of years, or "" when they match or are not both recorded. */
+export function yearsSentence(years: ComparisonYears): string {
+  return years.same === false
+    ? `The published figure covers ${years.published}, and the calculator was run on ${years.run}.`
+    : "";
+}
+
+/**
+ * The terms the check ran the calculator on: the published estimate's own, with
+ * the run's years in place of the published ones where the two differ
+ * ("FY2026-2035, against an extended-TCJA baseline"). Empty when not recorded.
+ */
+export function termsOfRun(cred: WithYears | null | undefined): string {
+  const { published, run, same } = comparisonYears(cred);
+  if (same) return publishedWindow(cred);
+  return run ? `${run}${publishedWindow(cred).slice(published.length)}` : "";
+}

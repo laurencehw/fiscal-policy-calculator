@@ -1449,6 +1449,11 @@ class CapitalGainsPolicy(TaxPolicy):
                 floor_rate = statutory_rate
         return floor_rate
 
+    @property
+    def leaves_rates_alone(self) -> bool:
+        """Whether gains realized in life are taxed as they are today."""
+        return self.rate_change == 0 and self.new_rate is None
+
     def get_brackets(self, use_real_data: bool = True) -> list:
         """Realizations facing this policy, grouped by the rate they face.
 
@@ -1456,6 +1461,10 @@ class CapitalGainsPolicy(TaxPolicy):
         calibrated validation scenario does - gets that single aggregate priced
         at ``baseline_capital_gains_rate``, so those cases are unaffected by
         the SOI bracket table.
+
+        A design that changes no rate, such as a tax on gains at death by
+        itself, taxes nothing realized in life differently. With no base to
+        read it gets an empty list, which prices that part at zero.
         """
         from fiscal_model.data.capital_gains import GainsBracket
 
@@ -1465,6 +1474,8 @@ class CapitalGainsPolicy(TaxPolicy):
         if float(self.baseline_realizations_billions) > 0 or not use_real_data:
             realized = float(self.baseline_realizations_billions)
             if realized <= 0:
+                if self.leaves_rates_alone:
+                    return []
                 raise ValueError(
                     "baseline_realizations_billions must be > 0 for CapitalGainsPolicy "
                     "(set it manually or enable real-data auto-population)."

@@ -18,10 +18,10 @@ Three scoring modes
     would be reading the answer key.
 
 ``current_law``
-    Child credit only: compare the proposal with today's credit, family by
-    family in each year (:mod:`fiscal_model.credits_current_law`). The site's
-    proposal to restore the 2021 credit uses it. The other two modes start from
-    the law before July 2025.
+    Compare a child credit, or the earned income credit for workers without
+    children, with today's, family by family in each year
+    (:mod:`fiscal_model.credits_current_law`). The site's two proposals to
+    restore the 2021 credits use it. The other two modes start from older law.
 
 The distinction between the first two matters more here than in any other calibrated module: all
 three credit benchmarks carry an annual that is exactly the published target
@@ -48,8 +48,8 @@ CREDIT_MODE_REPORTED = "reported"
 #: Score per unit over the CPS microdata.
 CREDIT_MODE_DERIVED = "derived"
 
-#: Score a child credit against today's credit, year by year
-#: (planning/lanes/REVIEW_todays_law.md).
+#: Score a credit against today's, year by year
+#: (planning/lanes/REVIEW_todays_law.md, REVIEW_typed_in_pages.md).
 CREDIT_MODE_CURRENT_LAW = "current_law"
 
 CREDIT_MODES = (CREDIT_MODE_REPORTED, CREDIT_MODE_DERIVED, CREDIT_MODE_CURRENT_LAW)
@@ -203,6 +203,10 @@ class TaxCreditPolicy(TaxPolicy):
     #: Upper age bound (exclusive). The ARP removed it entirely, which is what
     #: a very large number expresses.
     childless_max_age: int = 200
+    #: The year this policy's earned income credit amounts are stated for.
+    #: ``current_law`` mode raises them from there with chained CPI, as the tax
+    #: code does. ``None`` leaves them fixed in dollars.
+    amounts_stated_for: int | None = None
     #: Per-*person* credit amount for a recovery-rebate-shaped policy (filer,
     #: spouse and every dependent), as against the per-child credits above.
     #: ``None`` for everything that is not one.
@@ -221,11 +225,11 @@ class TaxCreditPolicy(TaxPolicy):
             self.policy_type = PolicyType.TAX_CREDIT
         if self.mode not in CREDIT_MODES:
             raise ValueError(f"mode must be one of {CREDIT_MODES}, got {self.mode!r}")
-        if (
-            self.mode == CREDIT_MODE_CURRENT_LAW
-            and self.credit_type != CreditType.CHILD_TAX_CREDIT
+        if self.mode == CREDIT_MODE_CURRENT_LAW and self.credit_type not in (
+            CreditType.CHILD_TAX_CREDIT,
+            CreditType.EARNED_INCOME_CREDIT,
         ):
-            raise ValueError("current_law mode scores a child tax credit only")
+            raise ValueError("current_law mode scores a child or earned income credit only")
         super().__post_init__()
 
     # ------------------------------------------------------------------
@@ -340,13 +344,7 @@ class TaxCreditPolicy(TaxPolicy):
         return params
 
     def _eitc_schedules(self):
-        """Counterfactual and reform EITC schedules, or ``None``.
-
-        Only the childless schedule moves. That is not a simplification for
-        its own sake: the benchmark this exists for is a *childless* expansion,
-        and the bridge's old single multiplier could not express one — it
-        scaled all four child counts at once.
-        """
+        """Counterfactual and reform EITC schedules, or ``None``."""
         from .credits_microdata import CreditSchedule, current_law_eitc_schedule
 
         def baseline_for_year(year: int):
@@ -354,6 +352,16 @@ class TaxCreditPolicy(TaxPolicy):
             del year
             return current_law_eitc_schedule()
 
+        return baseline_for_year, CreditSchedule(params=self.childless_credit_parameters())
+
+    def childless_credit_parameters(self) -> dict[str, float | bool | int]:
+        """The proposal's credit for workers without children, as calculator settings.
+
+        Only the childless schedule moves. That is not a simplification for
+        its own sake: the benchmark this exists for is a *childless* expansion,
+        and the bridge's old single multiplier could not express one — it
+        scaled all four child counts at once.
+        """
         childless = EITC_CURRENT_LAW[0]
         params: dict[str, float | bool | int] = {
             "eitc_childless_max_credit": (
@@ -378,7 +386,7 @@ class TaxCreditPolicy(TaxPolicy):
         else:
             params["eitc_childless_min_age"] = 25
             params["eitc_childless_max_age"] = 65
-        return baseline_for_year, CreditSchedule(params=params)
+        return params
 
     def _rebate_schedules(self):
         """Counterfactual and reform schedules for a per-person rebate.

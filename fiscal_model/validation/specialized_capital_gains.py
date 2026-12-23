@@ -8,6 +8,7 @@ from .core import (
     ValidationResult,
     build_validation_result,
     create_capital_gains_policy_from_score,
+    run_years,
 )
 from .scenarios import CAPITAL_GAINS_VALIDATION_SCENARIOS
 
@@ -54,6 +55,7 @@ def validate_capital_gains_policy(
         official_source=score.source.value,
         model_10yr=result.total_10_year_cost,
         model_first_year=result.final_deficit_effect[0],
+        scored_years=run_years(result),
         model_parameters={
             "rate_change": policy.rate_change,
             "threshold": policy.affected_income_threshold,

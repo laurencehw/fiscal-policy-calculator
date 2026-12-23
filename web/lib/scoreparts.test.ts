@@ -63,6 +63,28 @@ test("when the page figure is the scorecard figure, the short sentence stands", 
   assert.equal(checkedSentence(none, -95, "FY2026-2035"), "No published score for this exact policy is on file.");
 });
 
+test("the gap sentence names both sets of years when the check ran on others than the published score", () => {
+  const cred = {
+    own_row_official_billions: 1169,
+    own_row_model_billions: 1155.6,
+    own_row_abs_pct_error: 1.1,
+    own_row_tier: "reconstruction",
+    own_row_window: "FY2025-2034, against an extended-TCJA baseline",
+    own_row_scored_window: "FY2026-2035",
+  } as Credibility;
+  assert.equal(
+    checkedSentence(cred, 740.3, "FY2026-2035"),
+    "Published score +$1,169.0B (real-policy check). It covers FY2025-2034, against an extended-TCJA baseline. " +
+      "The model run on its other terms for FY2026-2035, +$1,155.6B, is 1.1% away from it. " +
+      "The figure above is scored on FY2026-2035 against this site's baseline, so it sits 36.7% from the published number.",
+  );
+  // An export from before the years were recorded claims nothing about them.
+  assert.match(
+    checkedSentence({ ...cred, own_row_scored_window: undefined }, 740.3, "FY2026-2035"),
+    /\. The model run behind the check, \+\$1,155\.6B, is 1\.1% away from it\. The figure above/,
+  );
+});
+
 test("a tuned row's gap sentence does not put parentheses inside parentheses", () => {
   const cred = {
     own_row_official_billions: 5100,
@@ -160,6 +182,8 @@ test("checkStage formats each benchmark tier and never exposes raw internal tier
     own_row_tier: "out_of_sample",
     own_row_abs_pct_error: 1.3024,
     own_row_policy_id: "biden_high_income_tax",
+    own_row_window: "FY2025-2034",
+    own_row_scored_window: "FY2025-2034",
   } as Credibility);
   assert.deepEqual(preReg, {
     tierKey: "out_of_sample",
@@ -178,7 +202,7 @@ test("checkStage formats each benchmark tier and never exposes raw internal tier
     tierKey: "reconstruction",
     badge: "Real-policy check",
     singular: "Real-policy check",
-    line: "29.1% from the published score, on that score's own terms.",
+    line: "29.1% from the published score.",
     benchHref: "/audit#bench-biden_corporate_28",
   });
 

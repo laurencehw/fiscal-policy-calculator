@@ -77,7 +77,7 @@
     {
       "id": "capital_gains",
       "title": "Capital gains",
-      "summary": "I score capital gains rate changes bracket by bracket against projected realizations from IRS Statistics of Income tables, applying a semi-log realizations response with separate first-year transitory and ongoing persistent elasticities. Realizations that do not occur stay in the accrued-gains stock, which affects later realizations and gains transferred at death. When a proposal eliminates step-up in basis at death, a lock-in wedge scales down the realizations response because holding until death no longer escapes the tax.",
+      "summary": "I score capital gains rate changes bracket by bracket against projected realizations from IRS Statistics of Income tables, applying a semi-log realizations response with separate first-year transitory and ongoing persistent elasticities. Realizations that do not occur stay in the accrued-gains stock, which affects later realizations and gains transferred at death. A proposal to tax gains at death is priced on the gains that people who die in a year leave to someone other than a spouse or a charity. When it also changes the rate, a lock-in wedge scales down the realizations response because holding until death no longer escapes the tax.",
       "equations": [
         {
           "text": "R1 = R0 * exp(-b * (tau1 - tau0)), b = elasticity / reference_rate",
@@ -88,6 +88,11 @@
           "text": "offset = sum((tau1 - tau0) * r0 - (tau1 * r1 - tau0 * r0)) * phase",
           "where": "r0 and r1 are projected baseline and reform realizations per bracket including the accrued-gains stock ratio, and phase is the policy phase-in factor.",
           "source_symbol": "estimate_behavioral_offset"
+        },
+        {
+          "text": "at_death = sum(decedents * max(0, taxable_gain - exemption) * rate)",
+          "where": "The sum runs over estates of every size. decedents is how many people leave an estate that size in the year, taxable_gain is what each of them holds in gains after gifts to charity and the home sale exclusion, exemption is the amount left untaxed per person, and rate is the capital gains rate on a gain that large.",
+          "source_symbol": "estimate_step_up_elimination_revenue"
         },
         {
           "text": "wedge = (1 - (1 - escape_share) * discount) / (1 - discount)",
@@ -105,6 +110,7 @@
       "worked_example": "step-up-basis-eliminate",
       "shortcuts": [
         "A thresholded capital gains policy uses the slice's share of national realizations to stand in for its share of the accrued-gains stock, which IRS SOI does not report.",
+        "A proposal that only taxes gains at death adds nothing for the assets people would sell sooner once waiting no longer avoids the tax.",
         "When accrued-gains baseline data are unavailable, the lock-in wedge and stock ratio degrade to unity rather than failing."
       ],
       "drawn_from": [
@@ -293,7 +299,7 @@
     {
       "id": "payroll",
       "title": "Payroll taxes",
-      "summary": "I score Social Security and Medicare payroll tax proposals, including changes to the taxable maximum, a payroll tax above an earnings threshold, and new flat taxes on covered earnings. For a change to the maximum, or a tax above a threshold, I project the wages that become taxable in each year from the Social Security Administration's distribution of wages and CBO's path for the taxable maximum. I then take off the revenue lost because employers cover their half of the tax with lower wages and because some pay moves into benefits that are not taxed.",
+      "summary": "I score Social Security and Medicare payroll tax proposals, including changes to the taxable maximum, a payroll tax above an earnings threshold, and new flat taxes on covered earnings. For a change to the maximum, or a tax above a threshold, I project the wages that become taxable in each year from the Social Security Administration's distribution of wages and CBO's path for the taxable maximum. I then take off the revenue lost because employers cover their half of the tax with lower wages and because some pay moves into benefits that are not taxed. I have no data by size of income on the profits that business owners would pay the net investment income tax on, so for that proposal I repeat CBO's yearly estimate.",
       "equations": [
         {
           "text": "revenue = new_payroll_tax_rate * covered_earnings(year) * first_year_share",
@@ -323,7 +329,8 @@
       ],
       "worked_example": "ss-donut-250k",
       "shortcuts": [
-        "The hours-worked response belongs to economic effects, not to the conventional score, so it is left out here."
+        "The hours-worked response belongs to economic effects, not to the conventional score, so it is left out here.",
+        "The score of the net investment income tax on business owners is CBO's own, so agreement with CBO there is not a test."
       ],
       "drawn_from": [
         "fiscal_model/payroll.py",
@@ -343,7 +350,7 @@
     {
       "id": "credits",
       "title": "Tax credits",
-      "summary": "I score the Child Tax Credit and the Earned Income Tax Credit in two ways. To restore the expanded child credit, I work out each family's taxes under today's credit and under the proposal, in every year, for the families in the Census CPS household survey. The other two credit presets repeat an annual average fitted to a published score. I test those by pricing the same credits over the survey without the fitted amount.",
+      "summary": "I score the Child Tax Credit and the Earned Income Tax Credit family by family. For the expanded child credit and the larger credit for workers without children, I work out each family's taxes under today's credit and under the proposal, in every year, for the families in the Census CPS household survey. The older proposal to extend the child credit of the last tax law repeats an annual average fitted to a published score. I test that one by pricing the same credit over the survey without the fitted amount.",
       "equations": [
         {
           "text": "net_credit = max(0, gross_credit - (agi - threshold) * phase_out_rate)",
@@ -366,9 +373,10 @@
       "validation_classes": [],
       "worked_example": "ctc-expansion-2021",
       "shortcuts": [
-        "The extension of the older child credit and the childless earned income credit use fitted averages, so their agreement with published scores is not a test.",
-        "The restored child credit counts families at the Census Bureau's own weights. The copy of the survey adjusted to IRS totals, which the who-pays tables use, has too few of the families that file no return.",
-        "The survey file has no self-employment, farm, rental or pension income, so some working families look poorer than they are."
+        "The extension of the older child credit uses a fitted average, so its agreement with a published score is not a test.",
+        "Both restored credits count families at the Census Bureau's own weights. The copy of the survey adjusted to IRS totals, which the who-pays tables for rate changes and the SALT cap use, has too few of the families that file no return.",
+        "Everyone who qualifies is assumed to claim the credit, and nobody works more or less because of it.",
+        "The survey file has no self-employment, farm, rental or pension income, so some working families look poorer than they are. It does not say who is a student, so students who live on their own count as workers."
       ],
       "drawn_from": [
         "fiscal_model/credits_core.py",
@@ -486,6 +494,43 @@
         "fiscal_model/ptc.py",
         "fiscal_model/pharma.py",
         "web/app/methods/page.tsx"
+      ],
+      "parameters": [],
+      "validation": []
+    },
+    {
+      "id": "employer_health",
+      "title": "Limit on the employer health exclusion",
+      "summary": "Employers' payments for workers' health coverage are left out of taxable income. I score a dollar limit on that by starting from the income tax the Joint Committee on Taxation says the whole exclusion costs in each year. I then multiply it by the share of all premium dollars above the limit. CBO publishes the middle premium and a higher one for each kind of plan, and a curve through the two gives that share. Premiums are projected to grow faster than the limit, so the share rises every year.",
+      "equations": [
+        {
+          "text": "revenue(year) = exclusion_cost(year) * share_above_limit(year)",
+          "where": "exclusion_cost is the income tax lost to the whole exclusion, and share_above_limit is the share of premium dollars above the limit in the months the fiscal year covers.",
+          "source_symbol": "fiscal_year_effect"
+        },
+        {
+          "text": "exclusion_cost(year) = jct_cost(last_year) * cbo_cost(year) / cbo_cost(last_year)",
+          "where": "This applies after last_year, the final year of the Joint Committee's estimate, jct_cost. cbo_cost is CBO's projection of what the exclusion costs in income and payroll tax together, and only its growth is used.",
+          "source_symbol": "exclusion_cost"
+        },
+        {
+          "text": "share_above_limit = sum(max(0, premium - limit(year))) / sum(premium)",
+          "where": "The sums run over workers with coverage for one person and with family coverage. Each kind of plan has its own curve of premiums and its own limit, and limit(year) rises with the chained consumer price index.",
+          "source_symbol": "share_above"
+        }
+      ],
+      "source_file": "fiscal_model/employer_health_limit.py",
+      "parameter_modules": [],
+      "validation_classes": [],
+      "worked_example": "cap-employer-health-exclusion",
+      "shortcuts": [
+        "Payments into health savings and flexible spending accounts are left out, though CBO counts them toward the limit.",
+        "Total pay is held fixed, so what an employer saves on a cheaper plan is taxed as wages. The payroll tax on those wages is left out.",
+        "Workers who would lose job-based coverage and buy subsidized insurance instead are left out too."
+      ],
+      "drawn_from": [
+        "fiscal_model/employer_health_limit.py",
+        "fiscal_model/tax_expenditure_distributions.py"
       ],
       "parameters": [],
       "validation": []

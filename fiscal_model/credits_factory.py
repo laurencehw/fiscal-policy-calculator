@@ -265,6 +265,43 @@ def create_eitc_expansion(
     )
 
 
+def create_restore_2021_childless_credit(
+    start_year: int = 2026, duration_years: int = 10
+) -> TaxCreditPolicy:
+    """The 2021 earned income credit for workers without children, against today's.
+
+    ARPA sec. 9621 paid 15.3 cents a dollar up to $9,820 of earnings in 2021 and
+    took the credit back at the same rate from $11,610 of income ($17,550 for a
+    couple). It covered ages 19 and up. These are those amounts after six years
+    of indexing, as Tax Foundation states them for 2027 in its December 2026
+    estimate. In that year today's credit is at most $681.
+    """
+    return TaxCreditPolicy(
+        name="Expand the Childless EITC",
+        description=(
+            "Up to $1,883 in 2027 for workers without children, from age 19 and with "
+            "no upper age limit, against today's credit"
+        ),
+        policy_type=PolicyType.TAX_CREDIT,
+        credit_type=CreditType.EARNED_INCOME_CREDIT,
+        mode=CREDIT_MODE_CURRENT_LAW,
+        is_refundable=True,
+        include_childless_adults=True,
+        amounts_stated_for=2027,
+        max_credit_per_unit=1_883.0,
+        has_phase_in=True,
+        phase_in_rate=0.153,
+        phase_in_end=12_310.0,
+        phase_out_rate=0.153,
+        phase_out_threshold_single=14_560.0,
+        phase_out_threshold_married=22_020.0,
+        taxable_income_elasticity=0.0,
+        labor_supply_elasticity=0.0,
+        start_year=start_year,
+        duration_years=duration_years,
+    )
+
+
 def create_biden_eitc_childless() -> TaxCreditPolicy:
     """Create Biden proposal to expand EITC for childless workers.
 

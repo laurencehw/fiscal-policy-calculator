@@ -82,6 +82,8 @@ test("ownRowEvidenceSentence reuses scoreparts wording without raw internal tier
     own_row_tier: "out_of_sample",
     own_row_tier_label: "Out-of-sample prediction",
     own_row_abs_pct_error: 12.34,
+    own_row_window: "FY2025-2034",
+    own_row_scored_window: "FY2025-2034",
     evidence_type: "out_of_sample_class_distribution",
   });
   assert.equal(
@@ -105,11 +107,13 @@ test("ownRowEvidenceSentence reuses scoreparts wording without raw internal tier
     own_row_tier: "reconstruction",
     own_row_tier_label: "Unfitted reconstruction",
     own_row_abs_pct_error: 29.08,
+    own_row_window: "FY2022-2031",
+    own_row_scored_window: "FY2025-2034",
     evidence_type: "no_out_of_sample_benchmark",
   });
   assert.equal(
     recon,
-    "Real-policy check: 29.1% from the published score, on that score's own terms.",
+    "Real-policy check: 29.1% from the published score. The published figure covers FY2022-2031, and the calculator was run on FY2025-2034.",
   );
 
   const calibrated = ownRowEvidenceSentence({
@@ -311,6 +315,8 @@ test("committed corporate-28pct + top-rate-39-6 overlay and waterfall match exac
             own_row_tier: cred.own_row_tier,
             own_row_tier_label: cred.own_row_tier_label,
             own_row_abs_pct_error: cred.own_row_abs_pct_error,
+            own_row_window: cred.own_row_window,
+            own_row_scored_window: cred.own_row_scored_window,
             evidence_type: cred.evidence_type,
           }
         : null,

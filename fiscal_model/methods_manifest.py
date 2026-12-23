@@ -33,6 +33,7 @@ MODULE_ORDER: tuple[str, ...] = (
     "credits",
     "tariffs",
     "health",
+    "employer_health",
     "enforcement",
     "macro_feedback",
 )

@@ -5,6 +5,7 @@
 // take away. Every number comes from the same exported data as the proposal page
 // (lib/disagreement.ts), so the brief cannot drift from the page it explains.
 // No React or Node imports, so node:test can exercise it directly.
+import { sameYears } from "./comparisonYears";
 import { SOURCES, type Disagreement, type Source } from "./disagreement";
 import { longDate } from "./share";
 import { money } from "./format";
@@ -49,7 +50,10 @@ export type Worked = {
   pageTerms: string;
   published: number;
   producer: string;
+  /** The years and baseline the published figure covers. */
+  publishedTerms: string;
   matched: number | null;
+  /** The years and baseline the calculator was run on to answer the published question. */
   matchedTerms: string;
   visiblePct: number | null;
   matchedPct: number | null;
@@ -80,9 +84,11 @@ export function workedComparison(args: {
   pageWindow: string;
   pageBaseline: string;
   producer: string;
+  publishedTerms: string;
   matchedTerms: string;
 }): Worked | null {
   const { d } = args;
+  const { published: theirs, run, same } = d.years;
   const first = d.steps[0];
   const last = d.steps[d.steps.length - 1];
   if (!first || !last || d.steps.length < 2) return null;
@@ -94,11 +100,18 @@ export function workedComparison(args: {
   const gapDollars = last.value - first.value;
   const pageTerms = `${args.pageWindow}, ${args.pageBaseline}`;
   const question = `The calculator puts ${args.name} at ${money(first.value)} (${pageTerms}). ${args.producer} puts it at ${money(last.value)}, ${pct(d.visiblePct)} apart. Before you open the answer, which do you think explains most of that ${abs(gapDollars)}: ${SOURCES.modeling.label.toLowerCase()}, ${SOURCES.values.label.toLowerCase()}, or ${SOURCES.data.label.toLowerCase()}?`;
+  // The check can run on other years than the published figure covers, and the brief says so.
+  const asked = same === false ? `Asked ${args.producer}'s question for ${run} rather than ${theirs}` : `Asked ${args.producer}'s own question (${args.matchedTerms})`;
+  const remains = same === false ? "with the years still different" : "on matched terms";
+  const once = same === false ? "once the calculator takes on the published estimate's terms, all but its years" : "once both estimates answer the same question";
+  const askedToo = same === false ? `asked that question for ${run}` : "asked that question";
+  // The first step moves the years as well as the law only when that run left the page's own years.
+  const starting = sameYears(run || args.matchedTerms, args.pageWindow) ? "starting law" : "starting law and years";
   const reveal = middle
-    ? `${SOURCES[answer].label}. Asked ${args.producer}'s own question (${args.matchedTerms}), the same calculator gives ${money(middle.value)}: that step alone is ${abs(middle.change ?? 0)} of the ${abs(gapDollars)}. What is left is ${abs(last.change ?? 0)}, ${pct(d.matchedPct)} on matched terms. So ${pct(d.visiblePct)} becomes ${pct(d.matchedPct)} once both estimates answer the same question.`
+    ? `${SOURCES[answer].label}. ${asked}, the same calculator gives ${money(middle.value)}: that step alone is ${abs(middle.change ?? 0)} of the ${abs(gapDollars)}. What is left is ${abs(last.change ?? 0)}, ${pct(d.matchedPct)} ${remains}. So ${pct(d.visiblePct)} becomes ${pct(d.matchedPct)} ${once}.`
     : `${SOURCES[answer].label}. ${biggest.why}`;
   const reporterSentence = middle
-    ? `The Fiscal Policy Calculator estimates that ${args.subject} would ${first.value >= 0 ? "add" : "cut"} ${abs(first.value)} ${first.value >= 0 ? "to" : "from"} deficits over ${args.pageWindow} under current law. ${args.producer}'s ${money(last.value)} answers a different question (${args.matchedTerms}); asked that question, the calculator gives ${money(middle.value)}, ${pct(d.matchedPct)} apart, so most of the gap is the choice of ${answer === "values" ? "starting law and years" : SOURCES[answer].label.toLowerCase()}, not a modeling error.`
+    ? `The Fiscal Policy Calculator estimates that ${args.subject} would ${first.value >= 0 ? "add" : "cut"} ${abs(first.value)} ${first.value >= 0 ? "to" : "from"} deficits over ${args.pageWindow} under current law. ${args.producer}'s ${money(last.value)} answers a different question (${args.publishedTerms}); ${askedToo}, the calculator gives ${money(middle.value)}, ${pct(d.matchedPct)} apart, so most of the gap is the choice of ${answer === "values" ? starting : SOURCES[answer].label.toLowerCase()}, not a modeling error.`
     : `The Fiscal Policy Calculator puts ${args.subject} at ${money(first.value)} over ${args.pageWindow}; ${args.producer} estimates ${money(last.value)}, ${pct(d.visiblePct)} apart.`;
   return {
     name: args.name,
@@ -106,6 +119,7 @@ export function workedComparison(args: {
     pageTerms,
     published: last.value,
     producer: args.producer,
+    publishedTerms: args.publishedTerms,
     matched: middle ? middle.value : null,
     matchedTerms: args.matchedTerms,
     visiblePct: d.visiblePct,
@@ -128,9 +142,9 @@ export function workedExport(w: Worked, d: Disagreement, opts: { link: string; s
     "",
     "Figures (billions of dollars over ten years; a positive figure adds to the deficit)",
     `- Calculator, ${w.pageTerms}: ${money(w.pageValue)}`,
-    ...(w.matched !== null ? [`- Calculator on ${w.producer}'s terms (${w.matchedTerms}): ${money(w.matched)}`] : []),
-    `- ${w.producer}: ${money(w.published)}`,
-    `- Apart as shown: ${pct(w.visiblePct)}; apart on matched terms: ${pct(w.matchedPct)}`,
+    ...(w.matched !== null ? [`- Calculator on ${w.producer}'s terms${d.years.same === false ? " except its years" : ""} (${w.matchedTerms}): ${money(w.matched)}`] : []),
+    `- ${w.producer} (${w.publishedTerms}): ${money(w.published)}`,
+    `- Apart as shown: ${pct(w.visiblePct)}; apart on ${d.years.same === false ? "those terms" : "matched terms"}: ${pct(w.matchedPct)}`,
     "",
     "Where the gap comes from",
     ...d.steps.slice(1).map((s) => `- ${s.label}: ${money(s.change ?? 0)} (${s.sources.map((x) => SOURCES[x].label).join(" and ")}). ${s.why}`),

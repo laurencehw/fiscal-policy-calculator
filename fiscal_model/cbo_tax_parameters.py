@@ -16,11 +16,11 @@ three vintages, in four filing statuses, out to CY2036.
 variables per vintage, covering brackets, rates, AMT exemptions and phase-outs,
 sixteen EITC parameters, five CTC parameters, SALT limits, standard deductions,
 the Social Security taxable maximum, both price indices and CBO's own effective
-marginal tax rates. **Only the ordinary-income bracket floors and rates are read
-by anything today.** The rest is reachable and deliberately unused: each one
-belongs to a module (``amt.py``, ``credits.py``, ``tax_expenditures_core.py``,
-``payroll.py``) whose benchmarks sit in the calibrated tier, and wiring any of
-them is a lane of its own - see ``planning/lanes/R4_parameter_schedule.md`` §5.
+marginal tax rates. Rate changes read the brackets and rates. The proposals scored
+against today's law read the child credit, the earned income credit for workers
+without children, standard deductions, the taxable maximum and chained CPI. The
+rest is reachable and deliberately unused, and wiring any of it is a lane of its
+own - see ``planning/lanes/R4_parameter_schedule.md`` §5.
 
 **The rule about what this may be used for.** A rate schedule is *law*, so
 reading it introduces no fitted quantity and no leakage on the statutory side.
@@ -64,6 +64,10 @@ FILING_STATUS_SUFFIX: dict[str, str] = {
 #: ``baseline.py`` has no reason to know about tax parameters, and a mismatch
 #: would be caught by :func:`schedule_vintages` returning a key nothing serves.
 DEFAULT_BASELINE_VINTAGE = "cbo_feb_2026"
+
+#: Chained CPI, the index the statute raises dollar amounts by. The value for a
+#: year is the one that sets that year's amounts, so it needs no lag.
+CHAINED_CPI = "tp_c_cpi_u"
 
 
 class TaxParameterError(LookupError):
@@ -136,6 +140,11 @@ def parameter(vintage: str, variable: str, year: int) -> float:
             f"no {variable!r} for vintage {vintage!r} in CY{year}; "
             f"this edition covers {years_available(vintage) or '(nothing)'}"
         ) from exc
+
+
+def price_factor(vintage: str, from_year: int, to_year: int) -> float:
+    """What an indexed dollar amount set for one year is multiplied by in another."""
+    return parameter(vintage, CHAINED_CPI, to_year) / parameter(vintage, CHAINED_CPI, from_year)
 
 
 def bracket_floor(vintage: str, index: int, filing_status: str, year: int) -> float:

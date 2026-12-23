@@ -143,6 +143,11 @@ class ScorecardEntry:
     direction_match: bool
     known_limitations: list[str]
     notes: str
+    #: The ten fiscal years the calculator was run on for this row, such as
+    #: ``"FY2025-2034"``. The published figure's own years are in
+    #: ``benchmark_sources`` and are not always the same ones; ``None`` when the
+    #: run failed.
+    scored_window: str | None = None
     #: Where the *target* came from: ``line_item`` / ``line_item_differs`` /
     #: ``secondhand`` / ``model_estimate`` / ``unclassified``. See
     #: :mod:`.provenance`.
@@ -268,6 +273,9 @@ class ScorecardEntry:
             direction_match=bool(r.direction_match),
             known_limitations=list(r.known_limitations),
             notes=r.notes or "",
+            scored_window=(
+                f"FY{r.scored_years[0]}-{r.scored_years[1]}" if r.scored_years else None
+            ),
             provenance=classify_provenance(
                 policy_id=r.policy_id,
                 official_source=r.official_source,

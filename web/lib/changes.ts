@@ -225,6 +225,20 @@ for (const id of ["corporate-28pct", "corporate-15pct"]) {
   };
 }
 
+const TYPED_IN_REASONS: Record<string, string> = {
+  "cap-employer-health-exclusion":
+    "The old figure was set to match a total for a much lower limit than the page described. The score is now for the limits CBO published in December 2026, and it starts from what the Joint Committee on Taxation says the exclusion costs",
+  "step-up-basis-eliminate":
+    "The old figure was about four times what the calculator's own method gives for the design the page described. The score now comes from that method, for CBO's version, which has no exemption",
+  "eitc-childless-expansion":
+    "The old figure spread an older Treasury total evenly over ten years. The score now compares each family's credit with today's law",
+  "niit-expand":
+    "The old figure was an estimate from November 2021. The score now repeats CBO's yearly estimate from December 2026",
+};
+for (const [id, text] of Object.entries(TYPED_IN_REASONS)) {
+  CHANGE_REASONS[`2026-12-23:${id}`] = { text, href: `${REPO}/407` };
+}
+
 export function changeReason(item: ChangeItem): { text: string; href: string } | null {
   return CHANGE_REASONS[`${item.date}:${item.id}`] ?? null;
 }

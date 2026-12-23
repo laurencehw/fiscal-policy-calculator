@@ -406,6 +406,10 @@ def test_no_other_row_left_the_fitted_tier():
     Lane REVIEW-corporate-receipts registered two more beside the three older
     corporate rows, `corporate_28_current_law` and `corporate_15_current_law`.
     Counts 18/49.
+
+    Lane REVIEW-typed-in-pages registered three more that never had one, and the
+    ledger moved `carbon_tax_50` onto a published figure. `expand_niit` moved
+    too, and stays because its module now repeats the estimate. Counts 17/53.
     """
     from fiscal_model.validation import GENERIC_CATEGORY, compute_scorecard
 
@@ -415,7 +419,7 @@ def test_no_other_row_left_the_fitted_tier():
     specialized = [e for e in summary.entries if e.category != GENERIC_CATEGORY]
     fitted = [e for e in specialized if e.calibrated_to_target]
     reconstructions = [e for e in specialized if not e.calibrated_to_target]
-    assert len(fitted) == 18, [e.policy_id for e in fitted]
+    assert len(fitted) == 17, [e.policy_id for e in fitted]
     # 41 since the credit-factor lane. It was 40 from 2026-09-11 (H7
     # ``cap_charitable``), 34 from 2026-09-05 when the corporate/PTC
     # provenance lane registered the FY2022 Green Book's rate-only row as a
@@ -425,8 +429,9 @@ def test_no_other_row_left_the_fitted_tier():
     # options arrived after that count was 41, and lane REVIEW-SS-cap's two
     # Social Security cap rows after it was 47. Lane REVIEW-TCJA-scope took
     # seven back out of the 49, lane REVIEW-todays-law added three, lane
-    # REVIEW-foreign-income two and lane REVIEW-corporate-receipts two.
-    assert len(reconstructions) == 49, len(reconstructions)
+    # REVIEW-foreign-income two, lane REVIEW-corporate-receipts two and lane
+    # REVIEW-typed-in-pages four.
+    assert len(reconstructions) == 53, len(reconstructions)
     # And every row that left is named, so "the tier shrank" can never be a diff
     # nobody had to explain. H9 moved a fifth, ``tcja_rates_only``, which is
     # back among the fitted rows because it repeats its published figure.
@@ -454,8 +459,15 @@ def test_no_other_row_left_the_fitted_tier():
         "corporate_15_current_law",
         "corporate_28_current_law",
     } <= reconstruction_ids
+    assert {
+        "carbon_tax_50",
+        "eitc_childless_2021_indexed",
+        "employer_health_limit_median",
+        "gains_at_death_no_exemption",
+    } <= reconstruction_ids
     assert not (moved_by_h9 & {e.policy_id for e in fitted})
     assert {e.policy_id for e in fitted if e.carried_from_published} == {
+        "expand_niit",
         "tcja_full_extension",
         "tcja_no_salt_cap",
         "tcja_rates_only",

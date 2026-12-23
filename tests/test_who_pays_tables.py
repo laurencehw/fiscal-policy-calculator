@@ -39,7 +39,6 @@ from fiscal_model.tax_expenditures_core import raised_cap_schedule, salt_cap_sch
 HOUSEHOLD_PAGES = {
     "across-the-board-rate-cut-5pp": -516.4,
     "ctc-extension": -76.2,
-    "eitc-childless-expansion": -15.4,
     "medicare-surcharge-2pp": 49.8,
     "middle-class-rate-cut-2pp": -118.0,
     "millionaire-surtax-5pp": 80.4,
@@ -51,7 +50,12 @@ HOUSEHOLD_PAGES = {
     "ultra-millionaire-surtax-3pp": 38.4,
 }
 #: Pages whose score adds up families, so the table is the score itself.
-SCORED_FAMILY_PAGES = {"ctc-expansion-2021"}
+#: For each: how the change divides among the five income groups, and the credit
+#: in law its first note names.
+SCORED_FAMILY_PAGES = {
+    "ctc-expansion-2021": ([0.226, 0.193, 0.209, 0.219, 0.154], "$2,200 a child in 2026"),
+    "eitc-childless-expansion": ([0.0, 0.845, 0.155, 0.0, 0.0], "at most $664 in 2026"),
+}
 #: Pages whose split comes from IRS income classes.
 BRACKET_PAGES = {
     "car-loan-interest-deduction-permanent",
@@ -196,13 +200,14 @@ class TestSiteTables:
             # Nothing is scaled: the table's own total is the score's.
             raw = DistributionalEngine().analyze_policy(policy, year=2026)
             assert table["total_tax_change_billions"] == pytest.approx(raw.total_tax_change)
-        shares = [g["share_of_total"] for g in view["groupings"]["quintile"]["groups"]]
-        assert shares == pytest.approx([0.226, 0.193, 0.209, 0.219, 0.154], abs=0.001)
-        assert "$2,200 a child in 2026" in view["notes"][0]
+        shares, credit_in_law = SCORED_FAMILY_PAGES[preset_id]
+        fifths = view["groupings"]["quintile"]["groups"]
+        assert [g["share_of_total"] for g in fifths] == pytest.approx(shares, abs=0.001)
+        assert credit_in_law in view["notes"][0]
         assert "do not file a tax return" in view["notes"][1]
         nothing_taxed = families["weight"][families["agi"] == 0].sum() / 1e6
         assert f"About {nothing_taxed:.0f} million of the families" in view["notes"][1]
-        assert nothing_taxed > 0.9 * view["groupings"]["quintile"]["groups"][0]["returns_millions"]
+        assert nothing_taxed > 0.9 * fifths[0]["returns_millions"]
 
     @pytest.mark.parametrize("preset_id", sorted(BRACKET_PAGES))
     def test_the_bracket_method_counts_nobody(self, preset_id):
@@ -261,6 +266,8 @@ class TestSiteTables:
         ("preset_id", "year", "basis"),
         [
             ("top-rate-39-6", 2026, "first_year"),
+            ("eitc-childless-expansion", 2026, "first_year"),
+            ("niit-expand", 2028, "first_full_year"),
             ("ss-donut-250k", 2027, "first_full_year"),
             ("ss-cap-90pct", 2027, "first_full_year"),
             ("ss-cap-eliminate", 2027, "first_full_year"),
@@ -289,7 +296,6 @@ class TestSiteTables:
     def test_every_page_says_which_laws_or_which_source(self):
         plain = {
             "across-the-board-rate-cut-5pp",
-            "eitc-childless-expansion",
             "middle-class-rate-cut-2pp",
             "top-rate-39-6",
             "top-rate-45",
@@ -357,6 +363,15 @@ class TestTwoLaws:
         law = policy_to_microsim_law(_page(preset_id)[0], year)
         assert law.baseline["ctc_amount"] == amount
         assert law.reform["ctc_amount"] > amount
+
+    def test_the_childless_credit_starts_from_the_credit_in_law(self):
+        law = policy_to_microsim_law(_page("eitc-childless-expansion")[0], 2027)
+        assert law.baseline["eitc_childless_max_credit"] == 681
+        assert law.reform["eitc_childless_max_credit"] == 1_883
+        assert (law.baseline["eitc_childless_min_age"], law.reform["eitc_childless_min_age"]) == (
+            25,
+            19,
+        )
 
     def test_the_rates_only_extension_starts_from_the_expired_schedule(self):
         law = policy_to_microsim_law(_page("tcja-rates-only")[0])

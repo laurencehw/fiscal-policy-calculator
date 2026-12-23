@@ -193,7 +193,11 @@ test("a page with no table says why", () => {
   for (const id of ["cap-employer-health-exclusion", "step-up-basis-eliminate"]) {
     const dist = views(id)!.distribution;
     assert.equal(dist.available, false, id);
-    assert.match(noTableReason(dist), /^I found no published split for .*so there is no table here\. For the whole tax break,/, id);
+    assert.match(
+      noTableReason(dist),
+      /^I found no published split for .*so there is no table here\. For the (whole tax break|tax break it would end), the Congressional Budget Office found/,
+      id,
+    );
     assert.equal(dist.sources!.length, 1, id);
   }
 });

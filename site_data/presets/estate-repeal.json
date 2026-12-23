@@ -131,6 +131,7 @@
       "own_row_caption": "Unfitted reconstruction, 1.1% from $407B (Tax Foundation) — no constant is fitted to this figure.",
       "own_row_model_billions": 402.719,
       "own_row_window": "CY2027-2036",
+      "own_row_scored_window": "FY2027-2036",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The cost is what CBO projects the estate and gift taxes will collect in each year, so a close match with Tax Foundation's estimate compares two projections and says little about the calculator.",
@@ -278,6 +279,7 @@
       "own_row_caption": "Unfitted reconstruction, 1.1% from $407B (Tax Foundation) — no constant is fitted to this figure.",
       "own_row_model_billions": 402.719,
       "own_row_window": "CY2027-2036",
+      "own_row_scored_window": "FY2027-2036",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The cost is what CBO projects the estate and gift taxes will collect in each year, so a close match with Tax Foundation's estimate compares two projections and says little about the calculator.",

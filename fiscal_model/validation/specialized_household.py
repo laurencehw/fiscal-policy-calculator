@@ -4,7 +4,7 @@ Household-side validation runners for credits, estate, and payroll policies.
 
 from ..estate import ESTATE_MODES, ESTATE_SCORECARD_MODE
 from ..scoring import FiscalPolicyScorer
-from .core import ValidationResult, _rate_accuracy, build_validation_result
+from .core import ValidationResult, _rate_accuracy, build_validation_result, run_years
 from .scenarios import (
     ESTATE_TAX_VALIDATION_SCENARIOS,
     PAYROLL_TAX_VALIDATION_SCENARIOS,
@@ -43,6 +43,7 @@ def validate_credit_policy(
         official_source=official_source,
         model_10yr=model_10yr,
         model_first_year=abs(result.final_deficit_effect[0]),
+        scored_years=run_years(result),
         model_parameters={
             "credit_type": (
                 str(policy.credit_type.value) if hasattr(policy, "credit_type") else "unknown"
@@ -177,6 +178,7 @@ def validate_estate_policy(
         official_source=official_source,
         model_10yr=result.total_10_year_cost,
         model_first_year=result.final_deficit_effect[0],
+        scored_years=run_years(result),
         model_parameters={
             "mode": resolved_mode,
             "exemption_change": getattr(policy, "exemption_change", 0),
@@ -281,12 +283,15 @@ def validate_payroll_policy(
         official_source=official_source,
         model_10yr=result.total_10_year_cost,
         model_first_year=result.final_deficit_effect[0],
+        scored_years=run_years(result),
         model_parameters={
             "ss_eliminate_cap": getattr(policy, "ss_eliminate_cap", False),
             "ss_cover_90_pct": getattr(policy, "ss_cover_90_pct", False),
             "ss_donut_hole_start": getattr(policy, "ss_donut_hole_start", None),
             "expand_niit": getattr(policy, "expand_niit_to_passthrough", False),
             "calibrated_to_target": bool(scenario.get("calibrated_to_target", True)),
+            # A score that repeats the published one is no test of the module.
+            "carried_from_published": policy.repeats_cbo_niit_estimate(),
         },
         notes=scenario.get("notes", ""),
         benchmark_date=scenario.get("benchmark_date"),
@@ -351,6 +356,6 @@ def validate_all_payroll(verbose: bool = True) -> list[ValidationResult]:
         print("  - Raise cap to 90% coverage: ~$728B/10yr (CBO, 2024)")
         print("  - Donut hole above $250K: ~$1.43T/10yr (CBO, 2024)")
         print("  - Eliminate cap: ~$1.89T/10yr (CBO, 2026)")
-        print("  - Expand NIIT: ~$250B/10yr (JCT)")
+        print("  - Expand NIIT: ~$342B/10yr (CBO, 2026)")
 
     return results

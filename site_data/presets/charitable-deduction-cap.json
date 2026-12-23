@@ -131,6 +131,7 @@
       "own_row_caption": "Unfitted reconstruction, 12.5% from -$200B (Obama/Biden proposal) — no constant is fitted to this figure.",
       "own_row_model_billions": -174.93591398631614,
       "own_row_window": "FY2017-2026",
+      "own_row_scored_window": "FY2026-2035",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The reference figure is a secondhand number. Treasury's published 28% limit applies to all itemized deductions, not charitable gifts alone, so it is not a score of this policy.",
@@ -277,6 +278,7 @@
       "own_row_caption": "Unfitted reconstruction, 12.5% from -$200B (Obama/Biden proposal) — no constant is fitted to this figure.",
       "own_row_model_billions": -174.93591398631614,
       "own_row_window": "FY2017-2026",
+      "own_row_scored_window": "FY2026-2035",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
         "The reference figure is a secondhand number. Treasury's published 28% limit applies to all itemized deductions, not charitable gifts alone, so it is not a score of this policy.",

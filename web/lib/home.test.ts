@@ -91,11 +91,7 @@ test("Explore labels a figure published only when the export says it is", () => 
     .filter((row) => row.cbo_score !== null && !row.cbo_published)
     .map((row) => row.id)
     .sort();
-  assert.deepEqual(unpublished, [
-    "carbon-tax-50",
-    "drug-negotiation-expand",
-    "drug-reference-pricing",
-  ]);
+  assert.deepEqual(unpublished, ["drug-negotiation-expand", "drug-reference-pricing"]);
   const source = fs.readFileSync(new URL("../app/explore/page.tsx", import.meta.url), "utf8");
   assert.match(source, /cbo_published/);
 });

@@ -14,9 +14,9 @@
         "Middle-class rates",
         "Safety-net transfers"
       ],
-      "summary": "12 policies, 63% of target",
+      "summary": "12 policies, 66% of target",
       "gap_billions": 11666.692000000001,
-      "total_billions": -7395.0,
+      "total_billions": -7744.700000000001,
       "picks": [
         {
           "policy_id": "ss-cap-eliminate",
@@ -34,14 +34,27 @@
         {
           "policy_id": "niit-expand",
           "label": "Expand NIIT",
-          "score": -250.0,
-          "why": "Expand NIIT closes 2% of the gap on its own — its burden lands where you weighted it.",
+          "score": -342.2,
+          "why": "Expand NIIT closes 3% of the gap on its own — its burden lands where you weighted it.",
           "tags": {
             "direction": "raise_revenue",
             "progressivity": "strong_progressive",
             "govt_size": "grow",
             "base": "payroll",
             "generational": "future"
+          }
+        },
+        {
+          "policy_id": "step-up-basis-eliminate",
+          "label": "Tax Gains at Death",
+          "score": -757.5,
+          "why": "Tax Gains at Death closes 6% of the gap on its own — its burden lands where you weighted it.",
+          "tags": {
+            "direction": "raise_revenue",
+            "progressivity": "strong_progressive",
+            "govt_size": "grow",
+            "base": "individual",
+            "generational": "current"
           }
         },
         {
@@ -68,19 +81,6 @@
             "govt_size": "grow",
             "base": "corporate",
             "generational": "mixed"
-          }
-        },
-        {
-          "policy_id": "step-up-basis-eliminate",
-          "label": "Eliminate Step-Up Basis",
-          "score": -500.0,
-          "why": "Eliminate Step-Up Basis closes 4% of the gap on its own — its burden lands where you weighted it.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "strong_progressive",
-            "govt_size": "grow",
-            "base": "individual",
-            "generational": "current"
           }
         },
         {
@@ -189,9 +189,9 @@
       "protected": [
         "Defense spending"
       ],
-      "summary": "12 policies, 47% of target",
+      "summary": "12 policies, 53% of target",
       "gap_billions": 11666.692000000001,
-      "total_billions": -5500.8,
+      "total_billions": -6177.7,
       "picks": [
         {
           "policy_id": "aca-ptc-repeal",
@@ -337,16 +337,16 @@
           }
         },
         {
-          "policy_id": "ss-cover-state-local",
-          "label": "Cover New State and Local Workers",
-          "score": -148.8,
-          "why": "Cover New State and Local Workers (-$149B) is here for the arithmetic, not for your values: nothing you weighted argues for it, and 1% of the gap had to come from somewhere.",
+          "policy_id": "cap-employer-health-exclusion",
+          "label": "Limit the Employer Health Exclusion",
+          "score": -825.7,
+          "why": "Limit the Employer Health Exclusion (-$826B) is here for the arithmetic, not for your values: nothing you weighted argues for it, and 7% of the gap had to come from somewhere.",
           "tags": {
             "direction": "raise_revenue",
-            "progressivity": "regressive",
+            "progressivity": "neutral",
             "govt_size": "grow",
-            "base": "payroll",
-            "generational": "future"
+            "base": "individual",
+            "generational": "current"
           }
         }
       ]
@@ -541,9 +541,9 @@
         "Medicare and health coverage",
         "Safety-net transfers"
       ],
-      "summary": "12 policies, 103% of target",
+      "summary": "12 policies, 109% of target",
       "gap_billions": 5928.386499999999,
-      "total_billions": -6117.600000000001,
+      "total_billions": -6467.300000000001,
       "picks": [
         {
           "policy_id": "ctc-expansion-2021",
@@ -574,14 +574,27 @@
         {
           "policy_id": "niit-expand",
           "label": "Expand NIIT",
-          "score": -250.0,
-          "why": "Expand NIIT moves 4% of the gap and lands where you said it should land — its burden lands where you weighted it.",
+          "score": -342.2,
+          "why": "Expand NIIT moves 6% of the gap and lands where you said it should land — its burden lands where you weighted it.",
           "tags": {
             "direction": "raise_revenue",
             "progressivity": "strong_progressive",
             "govt_size": "grow",
             "base": "payroll",
             "generational": "future"
+          }
+        },
+        {
+          "policy_id": "step-up-basis-eliminate",
+          "label": "Tax Gains at Death",
+          "score": -757.5,
+          "why": "Tax Gains at Death moves 13% of the gap and lands where you said it should land — its burden lands where you weighted it.",
+          "tags": {
+            "direction": "raise_revenue",
+            "progressivity": "strong_progressive",
+            "govt_size": "grow",
+            "base": "individual",
+            "generational": "current"
           }
         },
         {
@@ -595,19 +608,6 @@
             "govt_size": "grow",
             "base": "estate",
             "generational": "mixed"
-          }
-        },
-        {
-          "policy_id": "step-up-basis-eliminate",
-          "label": "Eliminate Step-Up Basis",
-          "score": -500.0,
-          "why": "Eliminate Step-Up Basis moves 8% of the gap and lands where you said it should land — its burden lands where you weighted it.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "strong_progressive",
-            "govt_size": "grow",
-            "base": "individual",
-            "generational": "current"
           }
         },
         {
@@ -716,9 +716,9 @@
       "protected": [
         "Clean-energy incentives"
       ],
-      "summary": "12 policies, 63% of target",
+      "summary": "12 policies, 69% of target",
       "gap_billions": 11666.692000000001,
-      "total_billions": -7338.2,
+      "total_billions": -8063.6,
       "picks": [
         {
           "policy_id": "ss-cap-eliminate",
@@ -736,8 +736,8 @@
         {
           "policy_id": "niit-expand",
           "label": "Expand NIIT",
-          "score": -250.0,
-          "why": "Expand NIIT carries 2% of the gap over the window — it is scored on the future side of the ledger.",
+          "score": -342.2,
+          "why": "Expand NIIT carries 3% of the gap over the window — it is scored on the future side of the ledger.",
           "tags": {
             "direction": "raise_revenue",
             "progressivity": "strong_progressive",
@@ -760,6 +760,19 @@
           }
         },
         {
+          "policy_id": "step-up-basis-eliminate",
+          "label": "Tax Gains at Death",
+          "score": -757.5,
+          "why": "Tax Gains at Death carries 6% of the gap over the window — it moves the number more than most of what is available.",
+          "tags": {
+            "direction": "raise_revenue",
+            "progressivity": "strong_progressive",
+            "govt_size": "grow",
+            "base": "individual",
+            "generational": "current"
+          }
+        },
+        {
           "policy_id": "estate-exemption-3-5m",
           "label": "Lower the Estate Exemption to $3.5M",
           "score": -429.6,
@@ -773,10 +786,10 @@
           }
         },
         {
-          "policy_id": "step-up-basis-eliminate",
-          "label": "Eliminate Step-Up Basis",
-          "score": -500.0,
-          "why": "Eliminate Step-Up Basis carries 4% of the gap over the window — its burden lands where you weighted it.",
+          "policy_id": "charitable-deduction-cap",
+          "label": "Cap Charitable Deduction",
+          "score": -200.0,
+          "why": "Cap Charitable Deduction carries 2% of the gap over the window — its burden lands where you weighted it.",
           "tags": {
             "direction": "raise_revenue",
             "progressivity": "strong_progressive",
@@ -786,13 +799,13 @@
           }
         },
         {
-          "policy_id": "charitable-deduction-cap",
-          "label": "Cap Charitable Deduction",
-          "score": -200.0,
-          "why": "Cap Charitable Deduction carries 2% of the gap over the window — its burden lands where you weighted it.",
+          "policy_id": "cap-employer-health-exclusion",
+          "label": "Limit the Employer Health Exclusion",
+          "score": -825.7,
+          "why": "Limit the Employer Health Exclusion carries 7% of the gap over the window — it moves the number more than most of what is available.",
           "tags": {
             "direction": "raise_revenue",
-            "progressivity": "strong_progressive",
+            "progressivity": "neutral",
             "govt_size": "grow",
             "base": "individual",
             "generational": "current"
@@ -858,19 +871,6 @@
           "tags": {
             "direction": "raise_revenue",
             "progressivity": "strong_progressive",
-            "govt_size": "grow",
-            "base": "individual",
-            "generational": "current"
-          }
-        },
-        {
-          "policy_id": "cap-employer-health-exclusion",
-          "label": "Cap Employer Health Exclusion",
-          "score": -450.0,
-          "why": "Cap Employer Health Exclusion carries 4% of the gap over the window — it moves the number more than most of what is available.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "neutral",
             "govt_size": "grow",
             "base": "individual",
             "generational": "current"

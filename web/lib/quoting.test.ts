@@ -62,18 +62,18 @@ test("unfitted with a published score on a different window", () => {
 test("calibrated (fitted) tier with a published score", () => {
   const guide = quoteGuide({
     name: "Expand NIIT",
-    modelBillions: -250,
+    modelBillions: -300.3,
     budgetWindow: "FY2026-2035",
     baseline: "CBO Feb 2026 baseline",
     tierKey: "fitted",
-    published: { source: "JCT", billions: -250, window: "FY2022-2031" },
+    published: { source: "CBO", billions: -342.2, window: "FY2027-2036" },
     pre2025Law: false,
     url: SAMPLE_URL,
   });
 
   assert.equal(
     guide.sentence,
-    'The Fiscal Policy Calculator estimates that the proposal "Expand NIIT" would reduce federal deficits by $250.0B over FY2026-2035, on the CBO Feb 2026 baseline. The calculator\'s figure here is set from published scores, so quote JCT\'s published score of -$250.0B over FY2022-2031 as the estimate. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
+    'The Fiscal Policy Calculator estimates that the proposal "Expand NIIT" would reduce federal deficits by $300.3B over FY2026-2035, on the CBO Feb 2026 baseline. The calculator\'s figure here is set from published scores, so quote CBO\'s published score of -$342.2B over FY2027-2036 as the estimate. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
   );
   assert.deepEqual(guide.donts, [OFFICIAL_DONT, CALIBRATED_DONT, WINDOW_DONT, CONVENTIONAL_DONT]);
 });

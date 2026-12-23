@@ -128,9 +128,10 @@
       "own_row_tier_label": "Calibrated reference",
       "own_row_abs_pct_error": 0.18419278496376143,
       "own_row_official_billions": 2158.7,
-      "own_row_caption": "Repeats published amounts for the 2017 tax law, so matching $2.16T (CBO) is not a test of the calculator.",
+      "own_row_caption": "Repeats published amounts, so matching $2.16T (CBO) is not a test of the calculator.",
       "own_row_model_billions": 2154.723830350987,
       "own_row_window": "FY2025-2034",
+      "own_row_scored_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The calculator repeats what CBO and the Joint Committee on Taxation published in May 2024 for each part of the law, so a match with their figures is not a test. For 2035, the year after their figures end, it keeps the growth rate of 2031 to 2034.",
@@ -274,9 +275,10 @@
       "own_row_tier_label": "Calibrated reference",
       "own_row_abs_pct_error": 0.18419278496376143,
       "own_row_official_billions": 2158.7,
-      "own_row_caption": "Repeats published amounts for the 2017 tax law, so matching $2.16T (CBO) is not a test of the calculator.",
+      "own_row_caption": "Repeats published amounts, so matching $2.16T (CBO) is not a test of the calculator.",
       "own_row_model_billions": 2154.723830350987,
       "own_row_window": "FY2025-2034",
+      "own_row_scored_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The calculator repeats what CBO and the Joint Committee on Taxation published in May 2024 for each part of the law, so a match with their figures is not a test. For 2035, the year after their figures end, it keeps the growth rate of 2031 to 2034.",

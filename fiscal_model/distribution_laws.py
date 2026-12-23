@@ -146,13 +146,17 @@ def _credit_law(policy: Any, year: int) -> MicrosimLaw | None:
         from .credits_current_law import schedules as schedules_in
 
         today, proposal = schedules_in(policy, year)
+        if "ctc_amount" in today:
+            credit = f"child credit, which is ${today['ctc_amount']:,.0f} a child"
+        else:
+            credit = (
+                "credit for workers without children, which is at most "
+                f"${today['eitc_childless_max_credit']:,.0f}"
+            )
         return MicrosimLaw(
             baseline=today,
             reform=proposal,
-            note=(
-                "This compares the proposal with today's child credit, which is "
-                f"${today['ctc_amount']:,.0f} a child in {year}."
-            ),
+            note=f"This compares the proposal with today's {credit} in {year}.",
         )
     schedules = policy.credit_schedules()
     if schedules is None:

@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { classBandSentence, estimateIdentity, identityLine, publishedWindow, shortProducer, tierBadge, withoutTier } from "./identity";
+import { classBandSentence, estimateIdentity, identityLine, shortProducer, tierBadge, withoutTier } from "./identity";
+import { publishedWindow } from "./comparisonYears";
 import type { Credibility, PresetFile } from "./types";
 
 const corp = JSON.parse(readFileSync(new URL("../../site_data/presets/corporate-28pct.json", import.meta.url), "utf8")) as PresetFile;

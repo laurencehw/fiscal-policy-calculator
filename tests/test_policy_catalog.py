@@ -221,10 +221,12 @@ class TestResolvePreset:
 
     def test_backslash_escaped_dollar_label(self) -> None:
         """app_data bakes `\\$` into two carbon-tax labels; both spellings work."""
-        canonical = "🌱 Carbon Tax \\$50/ton (-$1.7T)"
+        canonical = "🌱 Carbon Tax \\$50/ton (-$1.88T)"
         assert canonical in PRESET_POLICIES
         assert pid.resolve_preset(canonical) == canonical
-        assert pid.resolve_preset("Carbon Tax $50/ton (-$1.7T)") == canonical
+        assert pid.resolve_preset("Carbon Tax $50/ton (-$1.88T)") == canonical
+        # The name it had until December 2026, in a link somebody saved.
+        assert pid.resolve_preset("🌱 Carbon Tax \\$50/ton (-$1.7T)") == canonical
         assert pid.resolve_preset("carbon-tax-50") == canonical
 
     def test_every_short_display_name_resolves(self) -> None:
@@ -541,7 +543,7 @@ class TestDisplayName:
             pid.display_name("🏢 Raise the Corporate Rate to 28% (-$1.41T)")
             == "Raise the Corporate Rate to 28%"
         )
-        assert pid.display_name("🌱 Carbon Tax \\$50/ton (-$1.7T)") == "Carbon Tax $50/ton"
+        assert pid.display_name("🌱 Carbon Tax \\$50/ton (-$1.88T)") == "Carbon Tax $50/ton"
         assert pid.display_name("🌱 Carbon Tax \\$25/ton") == "Carbon Tax $25/ton"
         assert pid.display_name("🏭 25% Auto Tariff (-$386B)") == "25% Auto Tariff"
         assert (

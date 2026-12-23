@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildCatalog, cbo2027Blind, missExplanations, packageJoint, preset, presets } from "./data";
 import { blindLog, BLIND_OPEN_QUESTIONS } from "./cbo2027";
+import { publishedWindow, termsOfRun } from "./comparisonYears";
 import { explainDisagreement } from "./disagreement";
 import { presetDisplayName } from "./format";
 import { currentLawNotes, currentLawPackage, fromQuery } from "./package";
@@ -32,7 +33,8 @@ function salt() {
     pageWindow: c.budget_window,
     pageBaseline,
     producer: pub.source,
-    matchedTerms: c.credibility!.own_row_window!,
+    publishedTerms: publishedWindow(c.credibility),
+    matchedTerms: termsOfRun(c.credibility),
   })!;
   return { c, d, w, pub };
 }
@@ -58,7 +60,9 @@ test("the prediction's answer is the step that moves the most dollars, and the r
   assert.match(w.question, /^The calculator puts Repeal SALT Cap at \+\$740\.3B/);
   assert.match(w.question, /36\.7% apart/);
   assert.match(w.reveal, /^Values and judgment\./);
-  assert.match(w.reveal, /36\.7% becomes 1\.1% once both estimates answer the same question/);
+  // Penn Wharton scored FY2025-2034 and the check ran on FY2026-2035, so the question is not quite the same.
+  assert.match(w.reveal, /Asked .+'s question for FY2026-2035 rather than FY2025-2034, the same calculator gives \+\$1,155\.6B/);
+  assert.match(w.reveal, /36\.7% becomes 1\.1% once the calculator takes on the published estimate's terms, all but its years\.$/);
 });
 
 test("the reporter sentence names producer, years, both figures and the matched reading", () => {
@@ -66,8 +70,8 @@ test("the reporter sentence names producer, years, both figures and the matched 
   const s = w.reporterSentence;
   assert.match(s, /^The Fiscal Policy Calculator estimates that repealing the cap on the state and local tax \(SALT\) deduction would add \$740\.3B to deficits over FY2026-2035/);
   assert.ok(s.includes(`${pub.source}'s +$1,169.0B`));
-  assert.match(s, /\+\$1,155\.6B, 1\.1% apart/);
-  assert.match(s, /not a modeling error/);
+  assert.match(s, /\(FY2025-2034, against an extended-TCJA baseline\); asked that question for FY2026-2035, the calculator gives \+\$1,155\.6B, 1\.1% apart/);
+  assert.match(s, /the choice of starting law, not a modeling error/);
   assert.doesNotMatch(s, /saves|would cut/);
 });
 
@@ -78,7 +82,7 @@ test("the reporter export carries every figure, the steps, the sentence and the 
     { date: "2026-12-07", ref: "2026-12-07-bc62d88445e8", value: 740.3 },
   ];
   const text = workedExport(w, d, { link: "https://x.test/explore/salt-cap-repeal/worked", snapshot: "2026-12-12-c788c515eace", history, site: "https://x.test", presetId: "salt-cap-repeal" });
-  for (const piece of ["+$740.3B", "+$1,155.6B", "+$1,169.0B", "36.7%", "1.1%", w.reporterSentence, "https://x.test/explore/salt-cap-repeal?v=2026-12-07-bc62d88445e8", "not an official score"]) {
+  for (const piece of ["+$740.3B", "+$1,155.6B", "+$1,169.0B", "36.7%", "1.1%", "terms except its years (FY2026-2035, against an extended-TCJA baseline)", "(FY2025-2034, against an extended-TCJA baseline): +$1,169.0B", w.reporterSentence, "https://x.test/explore/salt-cap-repeal?v=2026-12-07-bc62d88445e8", "not an official score"]) {
     assert.ok(text.includes(piece), piece);
   }
 });

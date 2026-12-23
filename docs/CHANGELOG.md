@@ -3,6 +3,24 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-23 — Four typed-in scores are replaced
+
+Record: [`planning/lanes/REVIEW_typed_in_pages.md`](../planning/lanes/REVIEW_typed_in_pages.md). Errata `ERR-2026-016` and `ERR-2026-017`.
+
+- **The error.** Four live pages showed a score nobody had worked out. Each repeated a yearly amount typed into the code so that ten years added up to a figure on file. The $50,000 cap on the employer health exclusion was set to reach a 2008 CBO score of a much lower cap. The page on gains at death exempted $1 million a person, but its total was four times what the calculator gets for that tax. The other two repeated estimates made on older law.
+- **Proposals, FY2026–2035:** employer health limit −$449.5B → **−$524.8B**, gains at death −$523.5B → **−$368.0B**, childless EITC +$178.0B → **+$145.9B**, net investment income tax −$250.0B → **−$300.3B**. With economic feedback and interest, −$503.7B → **−$578.4B**, −$586.4B → **−$411.9B**, +$200.4B → **+$164.3B** and −$280.9B → **−$338.8B**.
+- **Designs.** Each page now takes a design that was scored in December 2026: CBO's Option 41 (income tax on employer health contributions above the median premium, from 2030), Option 47 (gains taxed at death, no exemption) and Option 56 (the investment tax on active owners' profits, from 2027), and Tax Foundation's 2021 childless credit with its amounts raised for prices.
+- **How.** The health limit starts from what JCT says the exclusion costs and works out the share of premiums above the limits (`fiscal_model/employer_health_limit.py`). Gains at death come from the wealth of people who die, as in the CBO option check that already used that method. The childless credit is compared with today's, family by family, on the Census Bureau's survey. The calculator has no data on active owners' profits, so the investment tax repeats CBO's yearly estimate and the page says so.
+- **Comparisons:** the health limit reads **20.6%** under CBO, gains at death **48.3%** under CBO, and the childless credit **2.5%** over Tax Foundation. The gap on gains at death is mostly about how much gain there is to tax: JCT, which estimated CBO's option, puts it at about twice the calculator's level and the Treasury close to it.
+- **Three other pages named the wrong comparison.** The $50 carbon tax said no published score of the design existed. Tax Foundation published one in 2019, and the calculator reads **8.6%** under it. The $25 carbon tax quoted a 2022 CBO figure and now quotes December 2026's. The repeal of the corporate minimum tax now gives Tax Foundation's 2026 estimate beside JCT's. Those three scores do not move.
+- **What counts as a test:** real-policy checks go from 47 to 51, mean 34.8% → **33.6%**, because three of the four rows that join sit below the mean. The $50 carbon tax leaves the tuned rows, which go from 18 to 17, mean 3.7% → **3.8%**. The 44 option checks do not move.
+- **List prices on Build:** health limit −$450.0B → **−$825.7B**, gains at death −$500.0B → **−$757.5B**, childless EITC +$162.6B → **+$143.2B**, investment tax −$250.0B → **−$342.2B**, $50 carbon tax −$1,700.0B → **−$1,877.0B**.
+- **Starting packages on Build:** deficit hawk −$7,395.0B → **−$7,744.7B**, small government −$5,500.8B → **−$6,177.7B**, egalitarian −$6,117.6B → **−$6,467.3B**, generational steward −$7,338.2B → **−$8,063.6B**. A published estimate that covers fewer than five of a package's ten years now stays out, which keeps out the 2019 carbon tax figure.
+- **Error ranges:** a design that changes no tax rate shows a range only if the option checks test at least three such designs. The gains-at-death page therefore shows none.
+- **Years compared.** Fourteen proposal pages said the calculator had been compared with the published score "on that score's own terms". Twelve of those comparisons cover other years: the page on the SALT cap, for one, sets a run on FY2026–2035 beside a Penn Wharton figure for FY2025–2034. The other two quote a figure whose years are not recorded. These pages, Explore, Compare, the audit table, the worked example and Ask now say which years each side covers. No score and no gap moves.
+- **API and site data:** every scorecard row records the years its run covered (`scored_window`), and a proposal carries them as `own_row_scored_window`.
+- **Names:** "Cap Employer Health Exclusion", "Eliminate Step-Up Basis" and "EITC Childless Expansion" are now "Limit the Employer Health Exclusion", "Tax Gains at Death" and "Expand the Childless EITC". Old links still work.
+
 ## 2026-12-23 — Corporate rate changes start from CBO's newest receipts
 
 Record: [`planning/lanes/REVIEW_corporate_receipts.md`](../planning/lanes/REVIEW_corporate_receipts.md). Erratum `ERR-2026-015`.

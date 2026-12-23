@@ -99,10 +99,11 @@ def test_tier_1_is_untouched_by_this_pass(scorecard):
 
 
 #: Revised rows whose module now repeats the published amounts themselves
-#: (``planning/lanes/REVIEW_tcja_extension_scope.md``). They report with the
-#: fitted rows, because a gap against a figure you copied tests nothing.
+#: (``planning/lanes/REVIEW_tcja_extension_scope.md`` and
+#: ``REVIEW_typed_in_pages.md``). They report with the fitted rows, because a
+#: gap against a figure you copied tests nothing.
 _CARRIED_REVISIONS = frozenset(
-    {"tcja_full_extension", "tcja_no_salt_cap", "tcja_rates_only"}
+    {"expand_niit", "tcja_full_extension", "tcja_no_salt_cap", "tcja_rates_only"}
 )
 
 
@@ -261,6 +262,11 @@ _LEDGER: dict[str, tuple[float, float | None]] = {
     # REVIEW-todays-law -- the 2021 estate bill, from a rounded total onto the
     # one JCT printed.
     "biden_estate_reform": (-450.0, -429.6),
+    # REVIEW-typed-in-pages -- a five-year-old JCT figure, rounded, onto CBO's
+    # newest; and the climate module's own calibration onto the one published
+    # estimate of the same tax.
+    "expand_niit": (-250.0, -342.2),
+    "carbon_tax_50": (-1_700.0, -1_877.0),
 }
 
 #: The label each revised benchmark is shown under, since a label embeds the
@@ -268,7 +274,6 @@ _LEDGER: dict[str, tuple[float, float | None]] = {
 #: score-only entry: it has an official score and a Build id but no preset row.
 _REVISED_LABELS: dict[str, str] = {
     "auto_tariff_25": "\U0001f3ed 25% Auto Tariff (-$386B)",
-    "biden_eitc_childless": "\U0001f4bc EITC Childless Expansion (Treasury: $163B)",
     "biden_full_international": "\U0001f30d Biden International Package (-$632B)",
     "eliminate_salt": "\U0001f4cb Eliminate SALT Deduction (-$207B)",
     "extend_enhanced_ptc": "\U0001f3e5 Restore ACA Enhanced PTCs ($350B)",
@@ -301,14 +306,18 @@ _REVISED_LABELS: dict[str, str] = {
     "biden_estate_reform": (
         "\U0001f3e0 Lower the Estate Exemption to $3.5M (-$430B)"
     ),
+    # REVIEW-typed-in-pages moved both targets and both labels together.
+    "expand_niit": "\U0001f4b0 Expand NIIT (-$342B)",
+    "carbon_tax_50": "\U0001f331 Carbon Tax \\$50/ton (-$1.88T)",
 }
 
 #: Revised rows no page shows any more, so no label carries their figure. Each
 #: page moved to a comparison on today's law with a row of its own (lanes
-#: REVIEW-foreign-income and REVIEW-corporate-receipts), and the row keeps the
-#: figure for the law its document measured, in the scenario itself.
+#: REVIEW-foreign-income, REVIEW-corporate-receipts and REVIEW-typed-in-pages),
+#: and the row keeps the figure for the law its document measured, in the
+#: scenario itself.
 _REVISED_WITHOUT_A_PAGE = frozenset(
-    {"biden_gilti_reform", "fdii_repeal", "trump_corporate_15"}
+    {"biden_eitc_childless", "biden_gilti_reform", "fdii_repeal", "trump_corporate_15"}
 )
 
 #: List prices that quote another publisher on today's law while the scorecard
@@ -347,7 +356,6 @@ _SCORE_ONLY_REVISIONS = frozenset({"eliminate_salt", "eliminate_mortgage"})
 #: cannot notice the catalog renaming it.
 _STABLE_IDS_FOR_REVISED: dict[str, str] = {
     "auto_tariff_25": "tariff-auto-25pct",
-    "biden_eitc_childless": "eitc-childless-expansion",
     "biden_full_international": "international-package",
     "eliminate_salt": "salt-deduction-eliminate",
     "extend_enhanced_ptc": "aca-ptc-extend-enhanced",
@@ -370,6 +378,8 @@ _STABLE_IDS_FOR_REVISED: dict[str, str] = {
     "tcja_full_extension": "tcja-full-extension",
     "tcja_no_salt_cap": "tcja-extension-no-salt-cap",
     "biden_estate_reform": "estate-exemption-3-5m",
+    "expand_niit": "niit-expand",
+    "carbon_tax_50": "carbon-tax-50",
 }
 
 #: Policies revised more than once: (policy, revision ids oldest first).
@@ -383,14 +393,14 @@ SECOND_REVISIONS = {
 
 
 def test_the_ledger_holds_exactly_the_revisions_these_passes_made():
-    """Pin the ledger's contents. A twenty-eighth revision appearing without a
+    """Pin the ledger's contents. A thirtieth revision appearing without a
     test change means a target moved without anyone deciding to move it."""
     assert sorted(REVISED_POLICY_IDS) == sorted(_LEDGER)
     # Two rows per revision: a superseded one and its live replacement, plus
     # one standalone row per **retirement** — a withdrawal has no replacement
     # and no predecessor, which is what distinguishes it from a supersession.
     # Owner decision (4) added the first two; see tests/test_target_retirement.
-    assert len(REVISED_POLICY_IDS) == len(_LEDGER) == 27
+    assert len(REVISED_POLICY_IDS) == len(_LEDGER) == 29
     assert len(RETIRED_POLICY_IDS) == 2
     # Plus one row per *second* revision of a policy already in the ledger:
     # bet 3b moved ``extend_enhanced_ptc`` again (.v2 -> .v3), which adds a
@@ -399,7 +409,7 @@ def test_the_ledger_holds_exactly_the_revisions_these_passes_made():
     assert (
         len(CALIBRATED_TARGETS)
         == 2 * len(_LEDGER) + len(RETIRED_POLICY_IDS) + len(SECOND_REVISIONS)
-        == 57
+        == 61
     )
     for policy_id, chain in SECOND_REVISIONS.items():
         rows = [t for t in CALIBRATED_TARGETS if t.policy_id == policy_id]
@@ -546,6 +556,12 @@ def test_the_app_labels_carry_the_revised_figures():
         # REVIEW-corporate-receipts.
         "\U0001f3e2 Biden Corporate 28% (Treasury: -$1.35T)",
         "\U0001f3e2 Trump Corporate 15%",
+        # REVIEW-typed-in-pages.
+        "\U0001f4bc EITC Childless Expansion (Treasury: $163B)",
+        "\U0001f4cb Cap Employer Health Exclusion (-$450B)",
+        "\U0001f4cb Eliminate Step-Up Basis (-$500B)",
+        "\U0001f4b0 Expand NIIT (JCT: -$250B)",
+        "\U0001f331 Carbon Tax \\$50/ton (-$1.7T)",
     ):
         assert stale not in CBO_SCORE_MAP
         assert stale not in PRESET_POLICIES
@@ -554,15 +570,17 @@ def test_the_app_labels_carry_the_revised_figures():
 
 
 def test_the_rows_without_a_page_still_carry_the_live_figure():
-    """No label can hold these three to the ledger, so this does."""
+    """No label can hold these rows to the ledger, so this does."""
     from fiscal_model.validation.scenarios import (
         CORPORATE_VALIDATION_SCENARIOS,
         INTERNATIONAL_VALIDATION_SCENARIOS_COMPARE,
+        TAX_CREDIT_VALIDATION_SCENARIOS,
     )
 
     scenarios = {
         **INTERNATIONAL_VALIDATION_SCENARIOS_COMPARE,
         **CORPORATE_VALIDATION_SCENARIOS,
+        **TAX_CREDIT_VALIDATION_SCENARIOS,
     }
     for policy_id in _REVISED_WITHOUT_A_PAGE:
         scenario = scenarios[policy_id]
@@ -598,6 +616,31 @@ def test_the_old_corporate_names_still_open_their_pages():
         ("Biden Corporate 28%", "corporate-28pct"),
         ("\U0001f3e2 Trump Corporate 15%", "corporate-15pct"),
         ("Trump Corporate 15%", "corporate-15pct"),
+    ):
+        assert preset_id_for_token(old) == preset_id, old
+
+
+def test_the_old_typed_in_names_still_open_their_pages():
+    """In a link somebody saved, with the old figure or without it."""
+    from fiscal_model.preset_ids import preset_id_for_token
+
+    for old, preset_id in (
+        ("\U0001f4bc EITC Childless Expansion (CBO: $178B)", "eitc-childless-expansion"),
+        (
+            "\U0001f4bc EITC Childless Expansion (Treasury: $163B)",
+            "eitc-childless-expansion",
+        ),
+        ("EITC Childless Expansion", "eitc-childless-expansion"),
+        (
+            "\U0001f4cb Cap Employer Health Exclusion (-$450B)",
+            "cap-employer-health-exclusion",
+        ),
+        ("Cap Employer Health Exclusion", "cap-employer-health-exclusion"),
+        ("\U0001f4cb Eliminate Step-Up Basis (-$500B)", "step-up-basis-eliminate"),
+        ("Eliminate Step-Up Basis", "step-up-basis-eliminate"),
+        ("\U0001f4b0 Expand NIIT (JCT: -$250B)", "niit-expand"),
+        ("Expand NIIT", "niit-expand"),
+        ("\U0001f331 Carbon Tax \\$50/ton (-$1.7T)", "carbon-tax-50"),
     ):
         assert preset_id_for_token(old) == preset_id, old
 

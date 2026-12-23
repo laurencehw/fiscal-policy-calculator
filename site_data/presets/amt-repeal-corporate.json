@@ -2,7 +2,7 @@
   "id": "amt-repeal-corporate",
   "conventional": {
     "policy_name": "⚖️ Repeal Corporate AMT (+$220B)",
-    "policy_description": "Repeal the 15% corporate book minimum tax (CAMT) enacted in the IRA in 2022. Published estimate: JCT scored enacting the CAMT as raising \\$222.2B (JCX-18-22), so repeal costs about that much over ten years.",
+    "policy_description": "Repeal the 15% minimum tax on large companies' book income, enacted in 2022. Published estimate: the Joint Committee on Taxation (JCT) scored it as raising \\$222.2B over FY2022-2031 when it was enacted (JCX-18-22), and this page uses that, turned around, as the cost of repeal. Tax Foundation's newer estimate of repeal is \\$361B over 2027-2036 (July 2026, Option 74).",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": 217.04664190332898,
@@ -131,9 +131,12 @@
       "own_row_caption": "Calibrated to reproduce $220B (CBO) — agreement is by construction, not an independent test.",
       "own_row_model_billions": 219.53268678516207,
       "own_row_window": "FY2022-2031",
+      "own_row_scored_window": "FY2025-2034",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "The calculator is calibrated to CBO's figure for the corporate minimum tax, so agreement here is by construction. Book income is an aggregate projection, not firm-level data."
+        "The score is set so that its ten years add up to about what the Joint Committee on Taxation expected the tax to raise when it was enacted in 2022, so a close match with that estimate says little. The yearly amounts grow with CBO's projection of the economy, and no company accounts are used.",
+        "Tax Foundation's July 2026 estimate of repeal is almost two thirds larger.",
+        "Treasury guidance issued since 2022 has eased the tax for some companies, and the score does not count that."
       ],
       "caption": "No error band: no pre-registered row scores an AMT reform. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
       "band_eligible": false,
@@ -147,7 +150,7 @@
   },
   "dynamic": {
     "policy_name": "⚖️ Repeal Corporate AMT (+$220B)",
-    "policy_description": "Repeal the 15% corporate book minimum tax (CAMT) enacted in the IRA in 2022. Published estimate: JCT scored enacting the CAMT as raising \\$222.2B (JCX-18-22), so repeal costs about that much over ten years.",
+    "policy_description": "Repeal the 15% minimum tax on large companies' book income, enacted in 2022. Published estimate: the Joint Committee on Taxation (JCT) scored it as raising \\$222.2B over FY2022-2031 when it was enacted (JCX-18-22), and this page uses that, turned around, as the cost of repeal. Tax Foundation's newer estimate of repeal is \\$361B over 2027-2036 (July 2026, Option 74).",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": 217.04664190332898,
@@ -276,9 +279,12 @@
       "own_row_caption": "Calibrated to reproduce $220B (CBO) — agreement is by construction, not an independent test.",
       "own_row_model_billions": 219.53268678516207,
       "own_row_window": "FY2022-2031",
+      "own_row_scored_window": "FY2025-2034",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "The calculator is calibrated to CBO's figure for the corporate minimum tax, so agreement here is by construction. Book income is an aggregate projection, not firm-level data."
+        "The score is set so that its ten years add up to about what the Joint Committee on Taxation expected the tax to raise when it was enacted in 2022, so a close match with that estimate says little. The yearly amounts grow with CBO's projection of the economy, and no company accounts are used.",
+        "Tax Foundation's July 2026 estimate of repeal is almost two thirds larger.",
+        "Treasury guidance issued since 2022 has eased the tax for some companies, and the score does not count that."
       ],
       "caption": "No error band: no pre-registered row scores an AMT reform. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
       "band_eligible": false,

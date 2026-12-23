@@ -2,7 +2,7 @@
   "id": "carbon-tax-25",
   "conventional": {
     "policy_name": "🌱 Carbon Tax \\$25/ton",
-    "policy_description": "A \\$25 per ton CO2 tax rising 5% a year. No official score of this design covers this window. CBO and JCT's Options for Reducing the Deficit: 2023 to 2032 scores a \\$25 per tonne tax rising 5% plus inflation at -\\$865B over FY2023-2032. Because that covers a different decade, the figure shown is this calculator's own estimate.",
+    "policy_description": "A tax of \\$25 per metric ton of carbon dioxide, rising 5% a year. The figure shown is this calculator's own estimate. The closest published estimate is CBO's Option 61 (December 2026): it raises \\$981B over 2027-2036, for a \\$25 tax that rises 5% a year plus inflation.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -1066.7636078092605,
@@ -131,10 +131,13 @@
       "own_row_caption": "",
       "own_row_model_billions": null,
       "own_row_window": null,
+      "own_row_scored_window": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
-        "The model leaves out the fall in income and payroll taxes as a carbon tax raises prices, as well as any rebate or use of the revenue."
+        "How far the tax cuts emissions is one rough assumption, set from a $50 tax.",
+        "CBO's option raises the tax by 5% a year plus inflation. This page raises it by 5% a year in all, so the two taxes are the same only in the first year.",
+        "The calculator leaves out the fall in income and payroll taxes as a carbon tax raises prices, which CBO takes off, as well as any rebate or other use of the revenue."
       ],
       "caption": "No error band: no pre-registered row scores a carbon price or an energy credit. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
       "band_eligible": false,
@@ -148,7 +151,7 @@
   },
   "dynamic": {
     "policy_name": "🌱 Carbon Tax \\$25/ton",
-    "policy_description": "A \\$25 per ton CO2 tax rising 5% a year. No official score of this design covers this window. CBO and JCT's Options for Reducing the Deficit: 2023 to 2032 scores a \\$25 per tonne tax rising 5% plus inflation at -\\$865B over FY2023-2032. Because that covers a different decade, the figure shown is this calculator's own estimate.",
+    "policy_description": "A tax of \\$25 per metric ton of carbon dioxide, rising 5% a year. The figure shown is this calculator's own estimate. The closest published estimate is CBO's Option 61 (December 2026): it raises \\$981B over 2027-2036, for a \\$25 tax that rises 5% a year plus inflation.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -1066.7636078092605,
@@ -277,10 +280,13 @@
       "own_row_caption": "",
       "own_row_model_billions": null,
       "own_row_window": null,
+      "own_row_scored_window": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
-        "The model leaves out the fall in income and payroll taxes as a carbon tax raises prices, as well as any rebate or use of the revenue."
+        "How far the tax cuts emissions is one rough assumption, set from a $50 tax.",
+        "CBO's option raises the tax by 5% a year plus inflation. This page raises it by 5% a year in all, so the two taxes are the same only in the first year.",
+        "The calculator leaves out the fall in income and payroll taxes as a carbon tax raises prices, which CBO takes off, as well as any rebate or other use of the revenue."
       ],
       "caption": "No error band: no pre-registered row scores a carbon price or an energy credit. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
       "band_eligible": false,

@@ -135,8 +135,13 @@ test("a card's gap drivers come only from approved explanations", async () => {
   const row = approved!.rows.foreign_profits_full_rate;
   assert.deepEqual(gap.drivers, [...new Set(row.causes.map((cause) => cause.label))]);
   assert.equal(gap.href, "/audit#bench-foreign_profits_full_rate");
-  // The card is FY2026-2035 and CBO's row FY2027-2036, so the row's own figure is given.
-  assert.equal(gap.ownWindow?.window, "FY2027-2036");
+  // The card is FY2026-2035 and CBO's row FY2027-2036, so the check's own figure is given.
+  assert.match(gap.check, /^On the published figure's own terms \(FY2027-2036\) the calculator scores -\$[\d,.]+B, 36\.1% from it\.$/);
+  // This check ran on the card's years, but the published figure covers others.
+  assert.match(
+    compareCards(["aca-ptc-repeal"])[0].gap!.check,
+    /^The published figure covers FY2025-2034\. In its check, run on FY2026-2035, the calculator scores -\$[\d,.]+B, \d+\.\d% from it\.$/,
+  );
   // Every card with drivers maps to an approved row and only approved labels.
   for (const card of compareCards(Object.keys(approved!.rows).length ? ["salt-cap-repeal", "tariff-universal-10pct", "aca-ptc-repeal"] : [])) {
     for (const label of card.gap?.drivers ?? []) assert.ok(Object.values(approved!.cause_labels).includes(label), label);

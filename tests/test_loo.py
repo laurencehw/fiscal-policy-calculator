@@ -195,9 +195,9 @@ def test_leakage_guard_excludes_target_restating_constants(suite):
     """
     Cases whose 'base data' is the published target restated are excluded.
 
-    ``expand_niit`` ($25B/yr vs a $250B/10yr target), ``repeal_corporate_amt``
-    ($22B/yr vs $220B) and ``eliminate_step_up`` ($50B/yr vs $500B) all fail
-    this check by construction.
+    ``repeal_corporate_amt`` ($22B/yr vs $220B) and ``eliminate_step_up``
+    ($50B/yr vs $500B) both fail this check by construction. ``expand_niit``
+    is excluded by hand: it repeats the CBO estimate it is compared with.
     """
     excluded_ids = {c.case_id for c in suite.excluded_cases}
     assert {"expand_niit", "repeal_corporate_amt", "eliminate_step_up"} <= excluded_ids
@@ -250,7 +250,13 @@ def test_rows_that_never_had_a_constant_stay_out_of_the_held_out_mean(suite):
     """A row with no constant to leave out would lower the mean and test nothing."""
     cases = {c.case_id: c for c in suite.cases}
     included = {c.case_id for c in suite.included_cases}
-    assert loo.NEVER_FITTED_CASES == {"amt_repeal_current_law", "ctc_2021_current_law"}
+    assert loo.NEVER_FITTED_CASES == {
+        "amt_repeal_current_law",
+        "ctc_2021_current_law",
+        "eitc_childless_2021_indexed",
+        "employer_health_limit_median",
+        "gains_at_death_no_exemption",
+    }
     for case_id in loo.NEVER_FITTED_CASES:
         assert case_id not in included, case_id
         assert cases[case_id].derivation == DERIVATION_NONE, case_id
@@ -442,7 +448,6 @@ def test_harness_reproduces_the_by_construction_score():
     the scorecard path in exactly one input.
     """
     for registry, runner, case_id in (
-        (PAYROLL_TAX_VALIDATION_SCENARIOS, validate_payroll_policy, "expand_niit"),
         (TAX_CREDIT_VALIDATION_SCENARIOS, validate_credit_policy, "biden_ctc_2021"),
         (TAX_CREDIT_VALIDATION_SCENARIOS, validate_credit_policy, "ctc_extension"),
     ):

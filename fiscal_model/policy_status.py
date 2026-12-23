@@ -56,6 +56,15 @@ The foreign-income entries were checked against H.R. 995 and S. 409 (February
 2026 (EY Tax News 2026-0115). The corporate-rate entries rest on Treasury's revenue
 proposals for fiscal 2025 (March 2024) and on NY1's report of the speech of
 5 September 2024 to the Economic Club of New York.
+
+The entry for the childless earned income credit was checked against the text of
+S. 1372 and H.R. 2764 (9 April 2025); the entries for gains at death and the net
+investment income tax against Treasury's revenue proposals for fiscal 2025 and
+JCT JCX-46-21; and the employer health and $25 carbon tax entries against CBO's
+*Options for Reducing the Deficit: 2027 to 2036* (10 December 2026). The tax on
+high-cost employer plans was repealed by the Further Consolidated Appropriations
+Act, 2020 (20 December 2019). The $50 carbon tax entry rests on Tax Foundation's
+report of 6 November 2019.
 """
 
 from __future__ import annotations
@@ -68,7 +77,9 @@ STATUS_AS_OF = "2026-11-17"
 TARIFF_STATUS_AS_OF = "2026-12-23"
 
 #: When the child credit, estate tax, AMT, foreign-income, corporate-rate, IRS
-#: funding and clean-energy extension entries were last checked.
+#: funding, clean-energy extension, childless earned income credit, employer
+#: health, gains-at-death, investment income tax and carbon tax entries were last
+#: checked.
 TODAYS_LAW_STATUS_AS_OF = "2026-12-23"
 
 #: What the five tariff scores are changes from, as a phrase that completes
@@ -189,10 +200,13 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         "for an older one, rising with prices.",
         as_of=TODAYS_LAW_STATUS_AS_OF,
     ),
-    "💼 EITC Childless Expansion (Treasury: $163B)": PolicyStatus(
+    "💼 Expand the Childless EITC ($143B)": PolicyStatus(
         "proposed",
-        "Proposal to make the temporary 2021 ARP expansion permanent; "
-        "not enacted.",
+        "The American Rescue Plan Act expanded the credit this way for 2021 only. The "
+        "score is measured against today's credit. A bill in Congress, the Tax Cut for "
+        "Workers Act (S. 1372 and H.R. 2764, April 2025), would bring back the 2021 "
+        "dollar amounts without the price increases since then.",
+        as_of=TODAYS_LAW_STATUS_AS_OF,
     ),
     "🏠 Lower the Estate Exemption to $3.5M (-$430B)": PolicyStatus(
         "proposed",
@@ -218,8 +232,20 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         "law.",
         as_of=TODAYS_LAW_STATUS_AS_OF,
     ),
-    "📋 Eliminate Step-Up Basis (-$500B)": PolicyStatus("proposed", _GREEN_BOOK_NOTE),
-    "💰 Expand NIIT (JCT: -$250B)": PolicyStatus("proposed", _GREEN_BOOK_NOTE),
+    "📋 Tax Gains at Death (-$758B)": PolicyStatus(
+        "proposed",
+        "President Biden's budget for fiscal 2025 proposed taxing gains at death with "
+        "an exemption of \\$5 million a person. This score has no exemption, as in "
+        "CBO's option of December 2026.",
+        as_of=TODAYS_LAW_STATUS_AS_OF,
+    ),
+    "💰 Expand NIIT (-$342B)": PolicyStatus(
+        "proposed",
+        "President Biden's budget for fiscal 2025 proposed a similar change for people "
+        "with income above \\$400,000, and the House passed one in November 2021 as "
+        "part of the Build Back Better bill (H.R. 5376).",
+        as_of=TODAYS_LAW_STATUS_AS_OF,
+    ),
     "🌍 Tax Foreign Profits at the Full Rate (-$468B)": PolicyStatus(
         "proposed",
         "Not enacted. The July 2025 law (P.L. 119-21) set this deduction at 40% from "
@@ -269,6 +295,25 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         "provision as enacted, so it is not new revenue on top of today's law.",
         pre_2025_law=True,
         scored_against=LAW_BEFORE_2022_ACT,
+        as_of=TODAYS_LAW_STATUS_AS_OF,
+    ),
+    # ── Deficit options and analytic designs ─────────────────────────────
+    "📋 Limit the Employer Health Exclusion (-$826B)": PolicyStatus(
+        "proposed",
+        "CBO analyzes this limit in its December 2026 volume of options for reducing "
+        "the deficit. The Affordable Care Act included a 40% tax on high-cost employer "
+        "plans, which Congress repealed in December 2019 before it took effect.",
+        as_of=TODAYS_LAW_STATUS_AS_OF,
+    ),
+    "🌱 Carbon Tax \\$50/ton (-$1.88T)": PolicyStatus(
+        "proposed",
+        "A design that Tax Foundation analyzed in November 2019.",
+        as_of=TODAYS_LAW_STATUS_AS_OF,
+    ),
+    "🌱 Carbon Tax \\$25/ton": PolicyStatus(
+        "proposed",
+        "CBO has included a \\$25 carbon tax in its options for reducing the "
+        "deficit, most recently in December 2026.",
         as_of=TODAYS_LAW_STATUS_AS_OF,
     ),
     # ── Campaign / legislative proposals ─────────────────────────────────
@@ -367,12 +412,6 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         "wrote them.",
         pre_2025_law=True,
         as_of=TODAYS_LAW_STATUS_AS_OF,
-    ),
-    "🌱 Carbon Tax \\$50/ton (-$1.7T)": PolicyStatus(
-        "proposed", "Analytic option scored by CBO; never enacted."
-    ),
-    "🌱 Carbon Tax \\$25/ton": PolicyStatus(
-        "proposed", "Analytic option scored by CBO; never enacted."
     ),
     # ── ACA premium credits ──────────────────────────────────────────────
     "🏥 Restore ACA Enhanced PTCs ($350B)": PolicyStatus(

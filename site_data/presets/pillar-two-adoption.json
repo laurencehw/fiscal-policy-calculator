@@ -131,6 +131,7 @@
       "own_row_caption": "Unfitted reconstruction, 23.5% from -$80B (Joint Committee on Taxation) — no constant is fitted to this figure. Published range [-$103B, $56B]: the model's -$61B is inside it, so the % is a distance from an anchor, not a measure of accuracy.",
       "own_row_model_billions": -61.19999999999999,
       "own_row_window": "FY2023-2033",
+      "own_row_scored_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The published estimates depend on what other countries enact. JCT's scenarios range from a revenue gain to a revenue loss, and the calculator models one of them.",
@@ -277,6 +278,7 @@
       "own_row_caption": "Unfitted reconstruction, 23.5% from -$80B (Joint Committee on Taxation) — no constant is fitted to this figure. Published range [-$103B, $56B]: the model's -$61B is inside it, so the % is a distance from an anchor, not a measure of accuracy.",
       "own_row_model_billions": -61.19999999999999,
       "own_row_window": "FY2023-2033",
+      "own_row_scored_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The published estimates depend on what other countries enact. JCT's scenarios range from a revenue gain to a revenue loss, and the calculator models one of them.",

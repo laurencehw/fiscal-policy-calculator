@@ -1,15 +1,20 @@
 """
-A child credit proposal against today's credit, family by family and year by year.
+A credit proposal against today's credit, family by family and year by year.
 
 ``TaxCreditPolicy`` scores from here in ``current_law`` mode. Its other two modes
-start from older law: ``reported`` repeats an amount fitted to a 2021 estimate,
-and ``derived`` compares a proposal with the $1,000 credit that was due back in
-2026.
+start from older law: ``reported`` repeats an amount fitted to an older estimate,
+and ``derived`` compares a child credit with the $1,000 one that was due back in
+2026 and an earned income credit with 2024's.
 
-**What is compared.** Today's credit comes from CBO's February 2026 tax
-parameters, so it rises with prices: $2,200 a child in 2026, $2,700 in 2035. The
-proposal's amounts are the policy's own and stay fixed in dollars. Where today's
-amount is larger, the family keeps today's.
+**What is compared.** Today's credits come from CBO's February 2026 tax
+parameters, so they rise with prices.
+
+- The child credit is $2,200 a child in 2026 and $2,700 in 2035. A proposal's
+  amounts are the policy's own and stay fixed in dollars. Where today's amount is
+  larger, the family keeps today's.
+- The earned income credit for a worker without children is at most $664 in 2026
+  and $800 in 2035. A proposal's amounts rise with prices too, from the year the
+  policy states them for.
 
 **Who is counted.** Families in the Census Bureau's survey (CPS ASEC 2024) at the
 Census Bureau's weights, with their 2023 incomes grown by CBO's wages per return.
@@ -21,7 +26,9 @@ for the full credit. This file has 27% to 28% and the adjusted copy 17%
 
 **What is left out.** Nobody works more or less because of the credit, and
 everyone who qualifies claims it. The file has no self-employment, farm, rental
-or pension income, so some working families look poorer than they are.
+or pension income, so some working families look poorer than they are, and people
+who only work for themselves get no earned income credit. The file does not say
+who is a student, so students who live on their own count as workers.
 """
 
 from __future__ import annotations
@@ -33,9 +40,16 @@ import numpy as np
 import pandas as pd
 
 from . import cbo_income_detail
-from .cbo_tax_parameters import BRACKET_COUNT, bracket_floor, ordinary_rate, parameter
-from .credits_core import CTC_CURRENT_LAW
-from .credits_microdata import INCOME_COLUMNS, credit_columns
+from .cbo_tax_parameters import (
+    BRACKET_COUNT,
+    bracket_floor,
+    ordinary_rate,
+    parameter,
+    price_factor,
+    years_available,
+)
+from .credits_core import CTC_CURRENT_LAW, CreditType
+from .credits_microdata import INCOME_COLUMNS, CreditSchedule, credit_columns
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from .credits_core import TaxCreditPolicy
@@ -49,12 +63,11 @@ SURVEY_INCOME_YEAR = 2023
 _CHILD_BANDS = ["dependents_under_6", "dependents_6_to_16", "dependents_age_17"]
 
 
-#: A child credit as ``MicroTaxCalculator`` settings.
+#: A credit as ``MicroTaxCalculator`` settings.
 Settings = dict[str, float]
 
 
-def _today(year: int) -> Settings:
-    """Today's child credit in ``year``."""
+def _child_credit_today(year: int) -> Settings:
     return {
         "ctc_amount": parameter(VINTAGE, "tp_ctc_per_child", year),
         "ctc_qualifying_age": int(CTC_CURRENT_LAW["qualifying_age"]),
@@ -76,9 +89,32 @@ def _at_least(proposal: Settings, today: Settings) -> Settings:
     return kept
 
 
+def _childless_credit_today(year: int) -> Settings:
+    def amount(name: str) -> float:
+        return parameter(VINTAGE, f"tp_eitc_{name}_0", year)
+
+    return {
+        "eitc_childless_max_credit": amount("max_credit"),
+        "eitc_childless_phasein_rate": amount("phasein_rate") / 100.0,
+        "eitc_childless_phaseout_rate": amount("phaseout_rate") / 100.0,
+        "eitc_childless_phaseout_start_single": amount("phaseout_single"),
+        "eitc_childless_phaseout_start_married": amount("phaseout_mfj"),
+        # The head of the family is at least 25 and under 65.
+        "eitc_childless_min_age": 25,
+        "eitc_childless_max_age": 65,
+    }
+
+
 def schedules(policy: TaxCreditPolicy, year: int) -> tuple[Settings, Settings]:
-    """Today's child credit in ``year`` and the proposal's."""
-    today = _today(year)
+    """Today's credit in ``year`` and the proposal's."""
+    if year not in years_available(VINTAGE):
+        raise ValueError(f"CBO's tax parameters do not cover {year}")
+    if policy.credit_type is CreditType.EARNED_INCOME_CREDIT:
+        stated_for = policy.amounts_stated_for or year
+        proposal = CreditSchedule(policy.childless_credit_parameters())
+        prices = price_factor(VINTAGE, stated_for, year)
+        return _childless_credit_today(year), proposal.grown(prices).params
+    today = _child_credit_today(year)
     return today, _at_least(policy.child_credit_parameters(), today)
 
 
@@ -104,8 +140,10 @@ def _families() -> pd.DataFrame:
 def _calculator(year: int) -> MicroTaxCalculator:
     """The household calculator on ``year``'s brackets and standard deductions.
 
-    The file only separates married filers from the rest. The rest here are all
-    parents, so they get the head-of-household schedule.
+    The file only separates married filers from the rest. The child credit
+    depends on the tax a family owes, and there the rest are all parents, so
+    they get the head-of-household schedule. The earned income credit is paid
+    whatever tax is owed.
     """
     from .microsim.engine import MicroTaxCalculator
 
@@ -154,44 +192,47 @@ def _credit_for_17_year_olds(before: pd.DataFrame, law: Settings, year: int) -> 
     return usable((both - phased_out).clip(lower=0)) - usable(before["ctc_value"])
 
 
-def _changes(proposal: Settings, year: int) -> pd.DataFrame:
+def _changes(today: Settings, proposal: Settings, year: int) -> pd.DataFrame:
     growth = _income_growth(year)
     families = _families()
     families = families.assign(**{name: families[name] * growth for name in INCOME_COLUMNS})
-    parents = families[families[_CHILD_BANDS].sum(axis=1) > 0]
+    child_credit = "ctc_amount" in proposal
+    affected = families[families[_CHILD_BANDS].sum(axis=1) > 0] if child_credit else families
 
-    today = _today(year)
-    proposal = _at_least(proposal, today)
     calculator = _calculator(year)
-    before = calculator.apply_reform(parents, today)
-    after = calculator.apply_reform(parents, proposal)
+    before = calculator.apply_reform(affected, today)
+    after = calculator.apply_reform(affected, proposal)
     change = after["final_tax"] - before["final_tax"]
-    if proposal["ctc_qualifying_age"] > today["ctc_qualifying_age"]:
+    if child_credit and proposal["ctc_qualifying_age"] > today["ctc_qualifying_age"]:
         change = change + _credit_for_17_year_olds(before, today, year)
     return families[["agi", "weight"]].assign(
         tax_change=change.reindex(families.index, fill_value=0.0)
     )
 
 
+_FrozenSettings = tuple[tuple[str, float], ...]
+
+
 @cache
-def _annual_effect(proposal: tuple[tuple[str, float], ...], year: int) -> float:
-    families = _changes(dict(proposal), year)
+def _annual_effect(today: _FrozenSettings, proposal: _FrozenSettings, year: int) -> float:
+    families = _changes(dict(today), dict(proposal), year)
     return float((families["tax_change"] * families["weight"]).sum() / 1e9)
 
 
 def annual_effect(policy: TaxCreditPolicy, year: int) -> float:
     """Revenue against today's credit in ``year``, $B. Negative when it costs money."""
-    proposal = tuple(sorted(policy.child_credit_parameters().items()))
-    return _annual_effect(proposal, year) * policy.effective_take_up_rate()
+    today, proposal = (tuple(sorted(law.items())) for law in schedules(policy, year))
+    return _annual_effect(today, proposal, year) * policy.effective_take_up_rate()
 
 
 def changes_by_family(policy: TaxCreditPolicy, year: int) -> pd.DataFrame:
     """Each family's income, weight and change in tax in ``year``.
 
-    Every family on the file is here, with a change of zero for those without a
-    child. ``agi`` is in ``year``'s dollars. A negative ``tax_change`` is a gain.
+    Every family on the file is here, with a change of zero for those the
+    proposal leaves alone. ``agi`` is in ``year``'s dollars. A negative
+    ``tax_change`` is a gain.
     """
-    families = _changes(policy.child_credit_parameters(), year)
+    families = _changes(*schedules(policy, year), year)
     return families.assign(tax_change=families["tax_change"] * policy.effective_take_up_rate())
 
 

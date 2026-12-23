@@ -31,10 +31,12 @@ export type Credibility = {
   own_row_abs_pct_error: number | null;
   own_row_official_billions: number | null;
   own_row_caption: string;
-  /** The model's figure on the published estimate's own window; absent in exports before Nov 2026. */
+  /** The model's figure in the check behind the row; absent in exports before Nov 2026. */
   own_row_model_billions?: number | null;
   /** The window the published figure covers, as transcribed; absent in exports before U1b. */
   own_row_window?: string | null;
+  /** The window that check ran the model on, which can differ from the published one (lib/comparisonYears.ts); absent in exports before 23 Dec 2026. */
+  own_row_scored_window?: string | null;
   limitations: string[];
   caption: string;
   /** True when the policy's class passes the band gate (3+ distinct designs of the same sign, in tested range). */
@@ -371,6 +373,8 @@ export type ScorecardEntry = {
   provenance?: string;
   /** The window the published figure covers, where a record states one. */
   budget_window?: string | null;
+  /** The window the calculator was run on for this row; absent in exports before 23 Dec 2026. */
+  scored_window?: string | null;
 };
 
 /** site_data/validation/sealed.json: the sealed battery, never pooled with the 44 rows. */

@@ -88,13 +88,13 @@ INCIDENCE_FALLBACKS: dict[str, IncidenceFallback] = {
         0.44,
         "CBO gives the highest-income fifth of households 44% of the income tax "
         "saved by the whole health insurance exclusion in 2019 (publication "
-        "57413). No split of a cap on it is published.",
+        "57413). No split of a limit on it is published.",
     ),
     "gains_at_death": IncidenceFallback(
         0.56,
         "CBO gives the highest-income fifth of households 56% of the benefit of "
         "leaving gains at death untaxed in 2019 (publication 57413). No split "
-        "of a design with an exemption is published.",
+        "of a tax on them is published.",
     ),
     "consumption": IncidenceFallback(
         0.40,
@@ -135,8 +135,8 @@ INCIDENCE_FALLBACKS: dict[str, IncidenceFallback] = {
 
 #: Tax breaks with a documented family, by the preset's ``expenditure_type``.
 _TAX_BREAK_FAMILIES = {
-    "cap_employer_health": "employer_health",
-    "eliminate_step_up": "gains_at_death",
+    "employer_health_limit": "employer_health",
+    "gains_at_death": "gains_at_death",
 }
 
 

@@ -155,20 +155,36 @@ test("the top-rate page opens the way the review asked", () => {
 
 test("a check on another window names both gaps (6 Dec 2026 review)", () => {
   const text = checkClause(
-    cred({ own_row_tier: "out_of_sample", own_row_official_billions: -245.9, own_row_abs_pct_error: 1.3, own_row_window: "FY2025-2034" }),
+    cred({ own_row_tier: "out_of_sample", own_row_official_billions: -245.9, own_row_abs_pct_error: 1.3, own_row_window: "FY2025-2034", own_row_scored_window: "FY2025-2034" }),
     true,
     { point: -231.4, window: "FY2026-2035" },
   );
-  assert.match(text, /own terms \(FY2025-2034\) the calculator is about 1% from the published -\$245\.9B/);
-  assert.match(text, /on FY2026-2035, is 6% from it/);
+  assert.equal(
+    text,
+    "Run on the published estimate's terms (FY2025-2034), the calculator is about 1% from its -$245.9B; the figure below, on FY2026-2035, is 6% from it.",
+  );
+});
+
+test("a check on the page's years but not the published ones says so", () => {
+  const row = { own_row_tier: "reconstruction" as const, own_row_official_billions: 1169, own_row_abs_pct_error: 1.1, own_row_window: "FY2025-2034, against an extended-TCJA baseline" };
+  const page = { point: 740.3, window: "FY2026-2035" };
+  assert.equal(
+    checkClause(cred({ ...row, own_row_scored_window: "FY2026-2035" }), true, page),
+    "Run on the published estimate's terms, but for FY2026-2035 rather than FY2025-2034, the calculator is about 1% from its +$1,169.0B; the figure below, on this page's own terms, is 37% from it.",
+  );
+  // A dated export that does not record the check's years makes no claim about them.
+  assert.equal(
+    checkClause(cred(row), true, page),
+    "In its check the calculator is about 1% from the published +$1,169.0B; the figure below, on FY2026-2035, is 37% from it.",
+  );
 });
 
 test("a gap under 1% on either window reads as within 1%, never as 0%", () => {
-  const row = { own_row_tier: "reconstruction" as const, own_row_official_billions: -429.6, own_row_window: "FY2022-2031" };
+  const row = { own_row_tier: "reconstruction" as const, own_row_official_billions: -429.6, own_row_window: "FY2022-2031", own_row_scored_window: "FY2022-2031" };
   const page = checkClause(cred({ ...row, own_row_abs_pct_error: 22.9 }), true, { point: -431.7, window: "FY2026-2035" });
-  assert.match(page, /is about 23% from the published -\$429\.6B; the figure below, on FY2026-2035, is within 1% of it\.$/);
+  assert.match(page, /is about 23% from its -\$429\.6B; the figure below, on FY2026-2035, is within 1% of it\.$/);
   const matched = checkClause(cred({ ...row, own_row_abs_pct_error: 0.4 }), true, { point: -400, window: "FY2026-2035" });
-  assert.match(matched, /the calculator is within 1% of the published -\$429\.6B; the figure below, on FY2026-2035, is 7% from it\.$/);
+  assert.match(matched, /the calculator is within 1% of its -\$429\.6B; the figure below, on FY2026-2035, is 7% from it\.$/);
 });
 
 // Outside review, 12 Dec 2026, task 05: five cases, and the body, social description

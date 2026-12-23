@@ -131,6 +131,7 @@
       "own_row_caption": "Unfitted reconstruction, 93.3% from -$500B (CBO (IRA baseline) extended by model estima…) — no constant is fitted to this figure. The target itself is this model's own estimate, not a published score.",
       "own_row_model_billions": -33.49735208902993,
       "own_row_window": null,
+      "own_row_scored_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The drug-pricing module is an unfitted reconstruction. It misses the published scores it can be checked against by wide margins, so read its figures as illustrative.",
@@ -277,6 +278,7 @@
       "own_row_caption": "Unfitted reconstruction, 93.3% from -$500B (CBO (IRA baseline) extended by model estima…) — no constant is fitted to this figure. The target itself is this model's own estimate, not a published score.",
       "own_row_model_billions": -33.49735208902993,
       "own_row_window": null,
+      "own_row_scored_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The drug-pricing module is an unfitted reconstruction. It misses the published scores it can be checked against by wide margins, so read its figures as illustrative.",

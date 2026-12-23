@@ -1,6 +1,8 @@
-"""The 2021 child credit against today's (lane REVIEW-todays-law)."""
+"""The 2021 credits against today's (lanes REVIEW-todays-law, REVIEW-typed-in-pages)."""
 
 from __future__ import annotations
+
+from dataclasses import replace
 
 import pandas as pd
 import pytest
@@ -11,7 +13,9 @@ from fiscal_model.credits import (
     CreditType,
     TaxCreditPolicy,
     create_biden_ctc_2021,
+    create_biden_eitc_childless,
     create_restore_2021_child_credit,
+    create_restore_2021_childless_credit,
     estimate_credit_cost,
 )
 from fiscal_model.credits_current_law import annual_effect, changes_by_family, schedules
@@ -20,6 +24,7 @@ from fiscal_model.data.cps_asec import DEPENDENT_COLUMNS
 from fiscal_model.microsim.population import load_default_population
 from fiscal_model.policies import PolicyType
 from fiscal_model.scoring import FiscalPolicyScorer
+from fiscal_model.validation.public_limitations import PUBLIC_LIMITATIONS
 
 
 def _score(policy: TaxCreditPolicy):
@@ -116,7 +121,7 @@ def _share_short_of_the_full_credit(population: pd.DataFrame, year: int) -> floa
     growth = credits_current_law._income_growth(year)
     families = credit_columns(population)
     families = families.assign(**{name: families[name] * growth for name in INCOME_COLUMNS})
-    today = credits_current_law._today(year)
+    today = credits_current_law._child_credit_today(year)
     calculator = credits_current_law._calculator(year)
     with_credit = calculator.apply_reform(families, today)
     without = calculator.apply_reform(families, {**today, "ctc_amount": 0.0})
@@ -146,17 +151,18 @@ def test_the_summary_helper_agrees_with_the_engine():
 
 
 def test_years_cbo_does_not_project_are_refused():
-    with pytest.raises(ValueError, match="does not cover 2040"):
-        annual_effect(create_restore_2021_child_credit(), 2040)
+    for policy in (create_restore_2021_child_credit(), create_restore_2021_childless_credit()):
+        with pytest.raises(ValueError, match="do not cover 2040"):
+            annual_effect(policy, 2040)
 
 
-def test_only_a_child_credit_can_use_the_mode():
-    with pytest.raises(ValueError, match="child tax credit only"):
+def test_only_a_child_or_earned_income_credit_can_use_the_mode():
+    with pytest.raises(ValueError, match="child or earned income credit only"):
         TaxCreditPolicy(
             name="probe",
             description="probe",
             policy_type=PolicyType.TAX_CREDIT,
-            credit_type=CreditType.EARNED_INCOME_CREDIT,
+            credit_type=CreditType.EDUCATION_CREDIT,
             mode=CREDIT_MODE_CURRENT_LAW,
         )
 
@@ -166,3 +172,124 @@ def test_the_older_proposal_is_unchanged():
     older = create_biden_ctc_2021()
     assert not older.scores_by_year()
     assert _score(older).total_10_year_cost == pytest.approx(1600.0, abs=0.1)
+
+
+# The 2021 credit for workers without children.
+
+
+def test_the_childless_page_matches_the_pre_registration():
+    result = _score(create_restore_2021_childless_credit())
+    expected = [14.05, 14.26, 14.42, 14.49, 14.59, 14.69, 14.75, 14.84, 14.88, 14.94]
+    assert list(result.final_deficit_effect) == pytest.approx(expected, abs=0.03)
+    assert result.total_10_year_cost == pytest.approx(145.9, abs=0.1)
+    assert float(result.behavioral_offset.sum()) == 0.0
+
+
+def test_the_childless_comparison_matches_the_pre_registration():
+    cost = _score(create_restore_2021_childless_credit(start_year=2027)).total_10_year_cost
+    assert cost == pytest.approx(146.8, abs=0.1)
+    # Tax Foundation, December 2026, has $143.2 billion for the same years.
+    limits = " ".join(PUBLIC_LIMITATIONS["eitc-childless-expansion"])
+    assert f"gives ${cost:.0f} billion, about {cost / 143.2 - 1:.0%} above" in limits
+
+
+#: The most a worker can get, and the income where the credit starts to shrink.
+CHILDLESS_AMOUNTS = ("max_credit", "phaseout_start_single", "phaseout_start_married")
+
+
+def _childless_amounts(settings: dict[str, float]) -> tuple[float, ...]:
+    return tuple(settings[f"eitc_childless_{name}"] for name in CHILDLESS_AMOUNTS)
+
+
+def _with_the_2021_amounts_in_2027() -> TaxCreditPolicy:
+    """Tax Foundation's cheaper version: the 2021 dollar amounts, indexed from 2027."""
+    return replace(
+        create_restore_2021_childless_credit(start_year=2027),
+        max_credit_per_unit=1_502.0,
+        phase_in_end=9_820.0,
+        phase_out_threshold_single=11_610.0,
+        phase_out_threshold_married=19_070.0,
+    )
+
+
+def test_both_childless_credits_rise_with_prices():
+    policy = create_restore_2021_childless_credit()
+    today, proposed = schedules(policy, 2027)
+    assert _childless_amounts(today) == (681, 11_140, 18_600)
+    # Tax Foundation's 2027 amounts, December 2026.
+    assert _childless_amounts(proposed) == pytest.approx((1_883, 14_560, 22_020))
+    later, proposed_later = schedules(policy, 2035)
+    for now, then in ((today, later), (proposed, proposed_later)):
+        for before, after in zip(_childless_amounts(now), _childless_amounts(then), strict=True):
+            assert after / before == pytest.approx(1.175, abs=0.003)
+
+
+def test_the_2036_amounts_match_the_published_ones():
+    """Table 4 of the same Tax Foundation estimate prints both versions for 2036."""
+    _, larger = schedules(create_restore_2021_childless_credit(), 2036)
+    assert _childless_amounts(larger) == pytest.approx((2_257, 17_450, 26_390), abs=4)
+    _, cheaper = schedules(_with_the_2021_amounts_in_2027(), 2036)
+    assert _childless_amounts(cheaper) == pytest.approx((1_801, 13_910, 22_850), abs=4)
+
+
+def test_the_cheaper_version_costs_what_was_registered():
+    """The scorecard row quotes this figure beside Tax Foundation's $80.1 billion."""
+    score = _score(_with_the_2021_amounts_in_2027())
+    assert score.total_10_year_cost == pytest.approx(81.6, abs=0.05)
+
+
+#: 2027 law, worked by hand: married, age, wages, children under 17, and the
+#: change in tax. The phase-out starts at $14,560 ($22,020 for a couple) and
+#: today's at $11,140 ($18,600).
+WORKERS = {
+    "single, 30, earning $5,000": (0, 30, 5_000, 0, -382.5),
+    "single, 30, earning $13,000": (0, 30, 13_000, 0, -(1_883 - (681 - 0.0765 * 1_860))),
+    "single, 22, earning $5,000": (0, 22, 5_000, 0, -765.0),
+    "single, 70, earning $20,000": (0, 70, 20_000, 0, -(1_883 - 0.153 * 5_440)),
+    "couple, 40, earning $20,000": (1, 40, 20_000, 0, -(1_883 - (681 - 0.0765 * 1_400))),
+    "single, 30, earning $27,000": (0, 30, 27_000, 0, 0.0),
+    "single, 18, earning $5,000": (0, 18, 5_000, 0, 0.0),
+    "single, 30, with no earnings": (0, 30, 0, 0, 0.0),
+    "single parent, 30, earning $13,000": (0, 30, 13_000, 1, 0.0),
+}
+
+
+def test_workers_worked_by_hand(monkeypatch):
+    rows = []
+    for married, age, wages, children, _ in WORKERS.values():
+        row = dict.fromkeys((*INCOME_COLUMNS, *DEPENDENT_COLUMNS), 0)
+        row |= {
+            "weight": 1.0,
+            "married": married,
+            "age_head": age,
+            "children": children,
+            "dependent_count": children,
+            "dependents_6_to_16": children,
+            "wages": float(wages),
+            "agi": float(wages),
+        }
+        rows.append(row)
+    workers = pd.DataFrame(rows, index=list(WORKERS))
+    monkeypatch.setattr(credits_current_law, "_families", lambda: workers)
+    monkeypatch.setattr(credits_current_law, "_income_growth", lambda year: 1.0)
+
+    changes = changes_by_family(create_restore_2021_childless_credit(), 2027)["tax_change"]
+    expected = {name: worker[-1] for name, worker in WORKERS.items()}
+    assert changes.to_dict() == pytest.approx(expected, abs=0.6)
+
+
+@pytest.mark.parametrize(("year", "gain_millions"), [(2026, 16.0), (2036, 14.3)])
+def test_no_worker_loses_and_the_families_add_up(year, gain_millions):
+    policy = create_restore_2021_childless_credit()
+    families = changes_by_family(policy, year)
+    assert families["tax_change"].max() <= 1e-6
+    gaining = families.loc[families["tax_change"] < -0.5, "weight"].sum() / 1e6
+    assert gaining == pytest.approx(gain_millions, abs=0.1)
+    total = (families["tax_change"] * families["weight"]).sum() / 1e9
+    assert total == pytest.approx(annual_effect(policy, year))
+
+
+def test_the_older_childless_proposal_is_unchanged():
+    older = create_biden_eitc_childless()
+    assert not older.scores_by_year()
+    assert _score(older).total_10_year_cost == pytest.approx(178.0, abs=0.1)

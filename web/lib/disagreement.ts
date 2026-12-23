@@ -10,6 +10,7 @@
 // Different economics, Different data) are kept as the finer label. Baseline
 // law (a choice of question) and baseline vintage (data) are separate codes
 // since 12 Dec 2026, at the owner's request.
+import { comparisonYears, termsOfRun, yearsSentence, type ComparisonYears } from "./comparisonYears";
 import { money } from "./format";
 import type { Credibility, MissExplanationRow } from "./types";
 
@@ -59,11 +60,13 @@ export type Step = {
 
 export type Disagreement = {
   steps: Step[];
-  /** The share apart on matched terms, from the two matched figures only. */
+  /** The share apart in the check: the calculator's run on the published estimate's terms against the published figure. */
   matchedPct: number | null;
+  /** The years the published figure covers and the years of that run, which are not always the same. */
+  years: ComparisonYears;
   /** The share apart a reader would compute from the page figure and the published one. */
   visiblePct: number | null;
-  /** "Comparison" when the terms are matched, "Related estimate" when the scope still differs. */
+  /** "Comparison" when both cover the same policy, "Related estimate" when the scope still differs. */
   kind: "Comparison" | "Related estimate";
 };
 
@@ -77,9 +80,11 @@ const NOTE_THRESHOLD_PCT = 15;
 
 /**
  * The steps from this page's figure to a published one: first the calculator on
- * the published estimate's own terms (a different question, so values), then the
+ * the published estimate's terms (a different question, so values), then the
  * published figure (what is left, sorted by the approved causes, or by default
  * modeling and data together when the gap is too small to have an approved note).
+ * Where the check ran on other years than the published figure covers, the steps
+ * say so, and what is left includes a judgment about years as well.
  * Null when there is no published row or no matched run to compare.
  */
 export function explainDisagreement(args: {
@@ -97,7 +102,8 @@ export function explainDisagreement(args: {
   const published = cred.own_row_official_billions;
   const matched = cred.own_row_model_billions;
   if (typeof published !== "number" || typeof matched !== "number") return null;
-  const ownWindow = cred.own_row_window?.trim() ?? "";
+  const years = comparisonYears(cred);
+  const terms = termsOfRun(cred);
   const steps: Step[] = [
     {
       label: `This page: ${args.pageWindow}, ${args.pageBaseline}`,
@@ -110,33 +116,43 @@ export function explainDisagreement(args: {
   // A matched run that lands on the page's own figure adds a row of nothing; leave it out.
   if (Math.abs(matched - args.pageValue) >= 0.05) {
     const change = matched - args.pageValue;
+    const set = years.same
+      ? "its years, the law it starts from and, where the calculator can, the same people and provisions."
+      : `the law it starts from and, where the calculator can, the same people and provisions. ${yearsSentence(years)}`.trim();
     steps.push({
-      label: `Calculator on the published estimate's terms${ownWindow ? `: ${ownWindow}` : ""}`,
+      label: `Calculator on the published estimate's terms${years.same === false ? " except its years" : ""}${terms ? `: ${terms}` : ""}`,
       value: matched,
       change,
       sources: ["values"],
-      why: "Same model, set to the published estimate's terms: its years, the law it starts from and, where the calculator can, the same people and provisions. Choosing those terms is a judgment, not an error.",
+      why: `Same model, set to the published estimate's terms: ${set} Choosing those terms is a judgment, not an error.`,
     });
   }
   const residual = published - matched;
   const causes = (args.miss?.causes ?? []).filter((c) => c.code in CAUSE_SOURCE);
   const order: Source[] = ["modeling", "values", "data"];
-  const found = new Set(causes.map((c) => CAUSE_SOURCE[c.code]));
   // With no approved note the residual is how each model is built and what it reads.
-  const residualSources: Source[] = causes.length ? order.filter((x) => found.has(x)) : ["modeling", "data"];
+  const found = new Set<Source>(causes.length ? causes.map((c) => CAUSE_SOURCE[c.code]) : ["modeling", "data"]);
+  // Which years to compare is a choice, so years that still differ belong under values.
+  if (years.same === false) found.add("values");
+  const residualSources = order.filter((x) => found.has(x));
   const matchedPct = pctApart(matched, published);
   const unexplained =
     matchedPct !== null && matchedPct <= NOTE_THRESHOLD_PCT
-      ? "Gaps this small have no separate note; they come from how each model is built and the data each reads."
+      ? `Gaps this small have no separate note; they come from ${years.same === false ? "the different years, " : ""}how each model is built and the data each reads.`
       : "No approved note explains this gap yet; the benchmark row lists the known limits.";
-  const why = causes.length
-    ? causes.map((c) => c.summary).join(" ")
-    : `What is left once the question matches: ${matchedPct === null ? "a dollar gap" : `${matchedPct.toFixed(1)}%`}. ${unexplained}`;
+  const left = `${years.same ? "What is left once the question matches" : "What is left"}: ${matchedPct === null ? "a dollar gap" : `${matchedPct.toFixed(1)}%`}.`;
+  // Name the two sets of years once: the row above or an approved note may already have done it.
+  const told =
+    steps.length > 1 ||
+    causes.some((c) => c.code === "window_shift" || [years.published, years.run].every((w) => c.summary.includes(w)));
+  const apart = told ? "" : yearsSentence(years);
+  const why = (causes.length ? [...causes.map((c) => c.summary), apart] : [left, apart, unexplained]).filter(Boolean).join(" ");
   steps.push({ label: `Published: ${args.producer}`, value: published, change: residual, sources: residualSources, why });
   const scope = causes.some((c) => c.code === "scope_mismatch");
   return {
     steps,
     matchedPct,
+    years,
     visiblePct: pctApart(args.pageValue, published),
     kind: scope ? "Related estimate" : "Comparison",
   };
@@ -145,4 +161,27 @@ export function explainDisagreement(args: {
 /** "+$415.3B" for a step's change, or "starting point". */
 export function changeText(step: Step): string {
   return step.change === null ? "starting point" : money(step.change);
+}
+
+/**
+ * The sentence that opens "Why the estimates differ": the printed gap, the gap in
+ * the check, and whether the policies or the years still differ there.
+ */
+export function disagreementLead(d: Disagreement, producer: string): string {
+  const pct = (x: number) => `${x.toFixed(1)}%`;
+  const { published, run, same } = d.years;
+  if (d.matchedPct === null) return `The two figures are ${money(Math.abs(d.steps[d.steps.length - 1].change ?? 0)).replace("+", "")} apart.`;
+  if (d.kind === "Related estimate") {
+    const how = same
+      ? "even on its own years the two cover different policies"
+      : `the two cover different policies${same === false ? " as well as different years" : ""}`;
+    return `${producer} is a related estimate, not a check: ${how}, and the calculator is ${pct(d.matchedPct)} from it. The last row says what the published figure includes that this one does not.`;
+  }
+  if (d.steps.length === 3 && d.visiblePct !== null) {
+    const asked =
+      same === false ? `Asked the same question for ${run} rather than ${published}` : same ? "Asked the same question" : "In its check";
+    return `This page and ${producer} are ${pct(d.visiblePct)} apart as printed, but they answer different questions. ${asked}, the calculator is ${pct(d.matchedPct)} from ${producer}.`;
+  }
+  if (same) return `On matched terms the calculator is ${pct(d.matchedPct)} from ${producer}.`;
+  return [`The calculator is ${pct(d.matchedPct)} from ${producer}.`, yearsSentence(d.years)].filter(Boolean).join(" ");
 }

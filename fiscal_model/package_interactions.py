@@ -197,7 +197,7 @@ INTERACTION_CHANNELS: dict[str, frozenset[str]] = {
 #: Static so ``classify_package`` stays cheap; a test pins it to what the
 #: function actually returns, so it cannot drift from the code it describes.
 MICROSIM_MEASURABLE_IDS: frozenset[str] = frozenset(
-    {"top-rate-39-6", "salt-cap-repeal", "eitc-childless-expansion", "charitable-deduction-cap"}
+    {"top-rate-39-6", "salt-cap-repeal", "charitable-deduction-cap"}
 )
 
 #: Reforms built here because ``policy_to_microsim_reforms`` leaves them out: it
@@ -212,13 +212,20 @@ _OVERLAP_ONLY_REFORMS: dict[str, dict[str, Any]] = {
 _CORPORATE_RATES: dict[str, float] = {"corporate-28pct": 0.28, "corporate-15pct": 0.15}
 _FOREIGN_INCOME_IDS: frozenset[str] = frozenset({"gilti-reform", "fdii-repeal"})
 
-#: Pairs the law keeps apart: the senior and car-loan deductions phase out
+#: Pairs the law keeps apart. The senior and car-loan deductions phase out
 #: completely by $250,000 of income (IRC 151(d)(5)(C), 163(h)(4)), and the
-#: top-rate option starts at $400,000 of taxable income.
+#: top-rate option starts at $400,000 of taxable income. The credit for workers
+#: without children depends on earnings and adjusted gross income (IRC 32), which
+#: a tax rate, the SALT cap and a limit on charitable deductions leave alone.
+#: Nobody with a child can claim it, and the child credit needs one.
 _NO_OVERLAP_BY_LAW: frozenset[frozenset[str]] = frozenset(
     {
         frozenset({"senior-deduction-permanent", "top-rate-39-6"}),
         frozenset({"car-loan-interest-deduction-permanent", "top-rate-39-6"}),
+        frozenset({"eitc-childless-expansion", "top-rate-39-6"}),
+        frozenset({"eitc-childless-expansion", "salt-cap-repeal"}),
+        frozenset({"eitc-childless-expansion", "charitable-deduction-cap"}),
+        frozenset({"eitc-childless-expansion", "ctc-expansion-2021"}),
     }
 )
 

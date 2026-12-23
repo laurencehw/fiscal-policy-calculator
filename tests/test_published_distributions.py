@@ -16,6 +16,8 @@ from fiscal_model.composer.progressivity import INCIDENCE_FALLBACKS
 from fiscal_model.corporate import CorporateTaxPolicy
 from fiscal_model.distribution import DistributionalEngine, IncomeGroupType
 from fiscal_model.distribution_core import JCT_DOLLAR_BRACKETS
+from fiscal_model.employer_health_limit import create_employer_health_limit
+from fiscal_model.policies import CapitalGainsPolicy, PolicyType, create_gains_at_death_tax
 from fiscal_model.published_distributions import (
     CBO_TAX_BREAKS_2019,
     DATA_DIR,
@@ -34,8 +36,6 @@ from fiscal_model.published_distributions import (
 )
 from fiscal_model.tax_expenditures import (
     create_cap_charitable_deduction,
-    create_cap_employer_health_exclusion,
-    create_eliminate_step_up_basis,
     create_repeal_salt_cap,
 )
 from fiscal_model.tcja import create_tcja_extension
@@ -296,17 +296,39 @@ class TestCorporateRate:
 
 
 class TestWholeTaxBreaks:
-    def test_a_cap_on_employer_health_quotes_cbos_split_of_the_whole_exclusion(self):
-        found = whole_tax_break_for(create_cap_employer_health_exclusion())
+    def test_the_employer_health_limit_quotes_cbos_split_of_the_whole_exclusion(self):
+        found = whole_tax_break_for(create_employer_health_limit())
         assert found.source == CBO_TAX_BREAKS_2019
         assert "got 44% of the income tax savings in 2019" in found.note
         assert "lowest fifth got 2%" in found.note
+        assert "more than the median" in found.note
 
     def test_gains_at_death_quote_cbos_split_of_the_whole_break(self):
-        found = whole_tax_break_for(create_eliminate_step_up_basis())
+        found = whole_tax_break_for(create_gains_at_death_tax())
         assert found.source == CBO_TAX_BREAKS_2019
-        assert "$1 million exemption" in found.note
         assert "got 56% of the savings in 2019 and the top 1% got 18%" in found.note
+        assert "leaves out what goes to a spouse or a charity" in found.note
+
+    def test_neither_page_shows_a_table(self):
+        """A split of zero for every group is how a page is told there is none."""
+        from fiscal_model.distribution_reporting import distribution_not_representable
+
+        for policy in (create_employer_health_limit(), create_gains_at_death_tax()):
+            analysis = DistributionalEngine(data_year=2022).analyze_policy(policy)
+            assert all(r.tax_change_total == 0 for r in analysis.results), policy.name
+            assert distribution_not_representable(policy, analysis), policy.name
+
+    def test_a_rise_in_the_gains_rate_is_split_by_income_class_instead(self):
+        """The Biden design taxes gains at death and raises a rate, so it has a table."""
+        both = CapitalGainsPolicy(
+            name="rate and death",
+            description="",
+            policy_type=PolicyType.CAPITAL_GAINS_TAX,
+            rate_change=0.05,
+            affected_income_threshold=1_000_000,
+            eliminate_step_up=True,
+        )
+        assert whole_tax_break_for(both) is None
 
     def test_a_proposal_with_a_split_of_its_own_quotes_nothing(self):
         for policy in (
