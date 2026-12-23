@@ -240,7 +240,7 @@ The archived CBO 2027 result was not recomputed. Its current, not-blind readings
 - Ask scaled Treasury's -$245.9 billion to answer questions about other high-income rate changes. That figure was measured against a law that has since been replaced, so Ask no longer scales it.
 - Three classroom exercises quoted the old scores. A new test ties their figures to the model.
 - The table of other models said the household pilot "runs larger than the headline on tax rises". That held on the 39.6% page alone, because its headline was too low. The sentence now reads the two figures.
-- The gap note on `cbo2019_opt1_top2_brackets_1pp` blamed the bracket floors. The split closed that gap (17.7% to 0.7%), so the note is gone. Two rows now need notes, `biden_high_income_tax` and `cbo2021_opt1_top4_brackets_1pp`. Both are drafts until Laurence approves the wording.
+- The gap note on `cbo2019_opt1_top2_brackets_1pp` blamed the bracket floors. The split closed that gap (17.7% to 0.7%), so the note is gone. Two rows now need notes, `biden_high_income_tax` and `cbo2021_opt1_top4_brackets_1pp`. Laurence approved the wording of both on 2026-12-22, and they were published right after this lane merged.
 
 ### 6. Left alone, with sizes (adds to section 8)
 

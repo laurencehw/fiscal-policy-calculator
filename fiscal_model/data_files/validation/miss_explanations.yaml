@@ -99,13 +99,14 @@ entries:
 
   biden_high_income_tax:
     tier: out_of_sample
-    status: draft
-    approved_at: null
-    needs: "Owner approval of the wording. The yearly figures are from Table S-6 of the FY2025 Budget."
+    status: approved
+    approved_at: "2026-12-22"
+    # Treasury's yearly figures are from Table S-6 of the FY2025 Budget.
+    needs: null
     causes:
       - code: timing_or_phase_in
         summary: "Treasury's proposal reached back to the start of tax year 2024, so Treasury books $106.6B in FY2025-2026. I count nothing from 2024 and book $50.2B in those two years."
-        share_note: "More than half of the gap falls in those two years."
+        share_note: null
         drawn_from:
           - known_limitations
       - code: behavioral_response
@@ -193,13 +194,13 @@ entries:
 
   cbo2021_opt1_top4_brackets_1pp:
     tier: out_of_sample
-    status: draft
-    approved_at: null
-    needs: "Owner approval of the wording."
+    status: approved
+    approved_at: "2026-12-22"
+    needs: null
     causes:
       - code: baseline_vintage
         summary: "CBO priced this option on its pandemic-depressed September 2020 baseline, which this calculator does not carry. The row uses CBO's June 2024 income projection, the nearest edition on hand."
-        share_note: "CBO's own 2020 edition prices this reform below its 2018 edition, $203.3B against $222.9B."
+        share_note: null
         drawn_from:
           - known_limitations
 

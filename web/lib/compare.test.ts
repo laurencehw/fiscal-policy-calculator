@@ -116,9 +116,20 @@ test("a card's gap drivers come only from approved explanations", async () => {
   const { missExplanations } = await import("./data");
   const approved = missExplanations();
   assert.ok(approved, "miss_explanations.json is exported");
-  const [top, corp] = compareCards(["top-rate-39-6", "corporate-28pct"]);
-  // biden_high_income_tax has no approved explanation, so its card names no driver.
-  assert.equal(top.gap ?? null, null);
+  // A proposal with its own published row and no approved explanation names no driver.
+  const index = JSON.parse(
+    fs.readFileSync(new URL("../../site_data/presets/index.json", import.meta.url), "utf8"),
+  ) as { presets: { id: string }[] };
+  const unexplained = index.presets
+    .map((row) => row.id)
+    .filter((id) => {
+      const file = new URL(`../../site_data/presets/${id}.json`, import.meta.url);
+      const own = JSON.parse(fs.readFileSync(file, "utf8")).conventional.credibility.own_row_policy_id;
+      return own && !approved!.rows[own];
+    });
+  assert.ok(unexplained.length > 0, "at least one published row has no approved explanation");
+  for (const id of unexplained) assert.equal(compareCards([id])[0].gap ?? null, null, id);
+  const [corp] = compareCards(["corporate-28pct"]);
   const gap = corp.gap!;
   assert.ok(gap, "corporate 28% has an approved explanation");
   const row = approved!.rows.biden_corporate_28;
