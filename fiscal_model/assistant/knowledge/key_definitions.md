@@ -61,9 +61,11 @@ docs/METHODOLOGY.md.
 - **Tax expenditure**: revenue lost from a deduction, exclusion, credit,
   or preferential rate relative to a "normal" baseline. JCT publishes
   annual estimates.
-- **SALT cap**: State and Local Tax deduction cap of \$10K enacted in
-  TCJA; repeal scored at roughly +\$1.9T over 10 years (in addition to
-  TCJA extension).
+- **SALT cap**: the limit on deducting state and local taxes. The 2017
+  tax law set it at \$10,000. The July 2025 law raised it to \$40,000 for
+  2025, rising 1% a year through 2029, and returns it to \$10,000 from
+  2030. It shrinks for incomes above \$500,000. Ending the cap on today's
+  law costs about \$916 billion over 2027-2036 (Tax Foundation, July 2026).
 - **GILTI**: Global Intangible Low-Taxed Income — tax on foreign-source
   earnings of US multinationals.
 - **FDII**: Foreign-Derived Intangible Income — preferential rate on
@@ -74,14 +76,19 @@ docs/METHODOLOGY.md.
   neutralized by TCJA; Corporate AMT (CAMT) was introduced by the IRA.
 - **CTC / EITC**: Child Tax Credit / Earned Income Tax Credit.
 
-## TCJA reference points
+## The 2017 tax law (TCJA) in brief
 
-- TCJA Full Extension scored by CBO (May 2024) at **\$4,600 billion**
-  over 10 years. The app's TCJA module reproduces this within **0.4%**.
-- Repeal of the SALT cap adds **\$1.9 trillion** beyond TCJA extension
-  (JCT 2024).
-- Individual TCJA provisions sunset at end of 2025; corporate provisions
-  (e.g., 21% rate) are permanent.
+- The July 2025 law (Public Law 119-21) made nearly all of the 2017 law's
+  individual provisions permanent, so extending them adds nothing to
+  current-law deficits. The 21% corporate rate was permanent from the
+  start.
+- Before that, CBO (May 2024) put extending the individual and estate
+  provisions at about **\$3.4 trillion** over FY2025-2034, before interest.
+  The \$4.6 trillion often quoted adds \$550 billion for business
+  provisions and \$605 billion of interest.
+- Letting the \$10,000 SALT cap end as well would have added about
+  **\$1.2 trillion** over FY2026-2035 (Committee for a Responsible
+  Federal Budget, August 2024).
 
 ## OLG and long-run
 

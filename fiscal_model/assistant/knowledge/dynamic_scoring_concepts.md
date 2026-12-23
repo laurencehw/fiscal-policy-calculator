@@ -37,8 +37,9 @@ CBO uses three tools, picking among them by policy size and horizon:
   (CBO/FRB-US range); tax-rebate multiplier closer to 0.4–0.9.
 - **Supply-side** (neoclassical, long-run): lower marginal rates raise
   labor and capital supply; raise GDP and revenue. Effects are slow and
-  modest — for TCJA, dynamic feedback typically offsets **5–15%** of
-  static cost.
+  modest. For the 2017 law's individual provisions, CBO found in December
+  2024 that higher interest costs canceled the extra revenue from growth
+  (<https://www.crfb.org/blogs/tcja-extension-might-not-pay-any-itself>).
 - **Crowding out**: higher federal borrowing raises interest rates and
   reduces private investment. The app applies **15%** crowding out to
   cumulative deficits in `FRBUSAdapterLite`.

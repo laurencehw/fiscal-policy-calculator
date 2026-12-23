@@ -29,16 +29,19 @@ through five channels.
 
 ## 2. SALT cap interaction
 
-The **\$10,000 SALT cap** (TCJA) caps the federal deduction for state-
-and-local taxes paid. Two effects:
+The **SALT cap** limits the federal deduction for state and local taxes.
+The 2017 tax law set it at \$10,000. The July 2025 law raised it to
+\$40,000 for 2025, rising 1% a year through 2029, and returns it to
+\$10,000 from 2030. It shrinks for incomes above \$500,000.
 
-- **Federal revenue gain**: ~**\$1.9 trillion** over a decade (JCT).
+- **Federal cost of ending the cap**: about **\$916 billion** over
+  2027-2036 on today's law (Tax Foundation, July 2026,
+  <https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction-cap/>).
 - **Distributional**: bites hardest in high-tax states (CA, NY, NJ, CT,
   MA, MD, IL) — concentrated among top decile filers.
 - **State response**: many high-tax states enacted **pass-through entity
   (PTE) taxes** that effectively let business owners deduct SALT at the
-  entity level, partially circumventing the cap. JCT now scores SALT
-  cap repeal at the lower end (~\$1.5–1.9T range) because of this leak.
+  entity level, partially circumventing the cap.
 
 ## 3. State conformity to federal tax law
 
@@ -80,11 +83,9 @@ starting point for state income tax. So federal changes propagate:
 
 - The app's `state_analysis.py` tab handles the top 10 states' tax
   systems with explicit SALT-cap interaction.
-- The federal `SALT` policy in `tax_expenditures.py` is calibrated
-  against JCT's cap-repeal scoring.
-- The app does NOT directly model the PTE workaround leakage; this
-  is part of why SALT repeal scores are slightly above JCT's most
-  recent updates.
+- The SALT scores in `tax_expenditures.py` start from the returns that
+  itemize in IRS data and from the cap in today's law, year by year.
+- The app does not model the PTE workaround.
 
 > Cite NCSL or Tax Foundation for state-by-state details; CBO for
 > aggregate federal-aid numbers; JCT for SALT-cap revenue effects;

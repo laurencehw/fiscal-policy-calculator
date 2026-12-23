@@ -64,19 +64,26 @@ A frequent and politically charged confusion:
 - **Dynamic** = adds macro feedback: GDP responds to fiscal stance,
   generating revenue feedback. CBO uses dynamic scoring only for
   legislation expected to have material macro impact (e.g., TCJA).
-- "Dynamic scoring" is **not** automatically pro-tax-cut. Tax-cut
-  dynamic effects are typically modest (5–15% offset of static cost);
-  for deficit-financed cuts, the long-run effect can *raise* the cost
-  via interest-rate feedback.
+- "Dynamic scoring" is **not** automatically pro-tax-cut. For tax cuts
+  paid for by borrowing, higher interest rates can cancel the extra
+  revenue from growth. CBO found that for extending the 2017 law's
+  individual provisions.
 
 ## Current law vs. current policy baseline
 
-- **Current law**: scheduled events happen on schedule. TCJA expires
-  end of 2025. The TCJA-extension cost is roughly **\$4.6 trillion**
-  vs. this baseline.
-- **Current policy**: assumes expiring provisions are extended (the
-  political default). The TCJA-extension cost is roughly **\$0** vs.
-  this baseline.
+- **Current law**: scheduled events happen on schedule. In 2024 the 2017
+  tax law's individual provisions were due to end after 2025, so
+  extending them cost about **\$3.4 trillion** over FY2025-2034 before
+  interest (CBO, May 2024).
+- **Current policy**: assumes expiring provisions continue. Against that
+  baseline the same extension cost **\$0**.
+- The July 2025 law (Public Law 119-21) made those provisions permanent,
+  so extending them now costs \$0 against current law as well. The choice
+  still matters for provisions that end after 2028, such as the
+  deductions for tips, overtime, people over 65 and car loan interest.
+  Making that law's temporary provisions permanent would add about
+  \$0.8 trillion to primary deficits through FY2034
+  (<https://www.cbo.gov/publication/61466>).
 - CBO's official baseline is **current law**. Treasury sometimes
   reports against **current policy**.
 
