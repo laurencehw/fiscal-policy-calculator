@@ -16,11 +16,13 @@ import pytest
 
 import api as api_module
 from fiscal_model.corporate import CorporateTaxPolicy
+from fiscal_model.employer_health_limit import create_employer_health_limit
 from fiscal_model.policies import (
     CapitalGainsPolicy,
     PolicyType,
     SpendingPolicy,
     TaxPolicy,
+    create_gains_at_death_tax,
 )
 from fiscal_model.preset_ids import resolve_preset
 from fiscal_model.validation import credibility as cred_mod
@@ -260,6 +262,56 @@ def test_exactly_one_exported_preset_carries_a_band_and_ineligible_presets_have_
             assert cred.n_tier1_rows == 0, info.id
 
     assert eligible_ids == ["top-rate-39-6"]
+
+
+def test_a_design_that_changes_no_rate_needs_three_like_it():
+    """planning/lanes/REVIEW_typed_in_pages.md section 2.5.
+
+    Three of the four capital gains designs change the rate, and one taxes gains
+    at death. A page for the second kind shows no range until three rows test it.
+    """
+    at_death = create_gains_at_death_tax()
+    rate_change = _probe_policy("capital_gains")
+    assert tier1_class_bands()["capital_gains"].designs_without_rate_change == 1
+    assert band_decision(rate_change, -100.0).band is not None
+
+    withheld = band_decision(at_death, -368.0)
+    assert withheld.band is None
+    assert withheld.reason_code == "too_few_designs"
+    assert withheld.reason == (
+        "the 7 pre-registered capital gains rows test 1 design that, like this one, "
+        "changes no tax rate, and I show a range only when there are at least 3"
+    )
+    assert (withheld.class_rows, withheld.class_designs) == (7, 1)
+
+    both = create_gains_at_death_tax()
+    both.rate_change = 0.02
+    assert band_decision(both, -400.0).band is not None
+
+
+def test_the_rule_reads_the_same_for_a_class_with_no_such_row():
+    policy = _probe_policy("ordinary_rate_change")
+    policy.rate_change = 0.0
+    assert band_decision(policy, -100.0).reason.startswith(
+        "the 11 pre-registered ordinary rate change rows test no design that, like "
+        "this one, changes no tax rate"
+    )
+
+
+def test_rows_by_an_older_method_are_named_and_give_no_range():
+    """The two rows on the employer health exclusion are scored by another module."""
+    decision = band_decision(create_employer_health_limit(), -524.9)
+    assert decision.band is None
+    assert decision.reason_code == "too_few_designs"
+    assert decision.reason == (
+        "the 2 pre-registered tax expenditure rows are worked out with an older "
+        "method than this page"
+    )
+    assert (decision.policy_class, decision.class_rows, decision.class_designs) == (
+        "tax_expenditure",
+        2,
+        0,
+    )
 
 
 def test_no_eligible_class_mixes_fiscal_signs():

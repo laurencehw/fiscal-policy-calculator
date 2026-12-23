@@ -59,6 +59,7 @@ from typing import Any
 
 from fiscal_model.validation.policy_classes import (
     POLICY_CLASS_LABELS,
+    ROWS_BY_OLDER_METHOD,
     classify_policy,
     classify_policy_object,
     no_tier1_class_reason,
@@ -194,6 +195,10 @@ class EmpiricalBand:
     #: or increases (> 0) the deficit. Used by :func:`band_decision`.
     designs_deficit_reducing: int = 0
     designs_deficit_increasing: int = 0
+    #: Distinct designs among the rows that change no tax rate. In a class that
+    #: is mostly rate changes, these are the only rows that speak for a reform
+    #: that leaves the rates alone.
+    designs_without_rate_change: int = 0
 
     @property
     def is_single_row(self) -> bool:
@@ -292,6 +297,11 @@ def tier1_class_bands() -> dict[str, EmpiricalBand]:
         design_info = class_design_summary(
             [(policy_id, official) for _, policy_id, official in rows]
         )
+        no_rate_change = class_design_summary(
+            (policy_id, official)
+            for _, policy_id, official in rows
+            if not _rate_change(policy_id, KNOWN_SCORES)
+        )
         out[slug] = EmpiricalBand(
             policy_class=slug,
             class_label=POLICY_CLASS_LABELS[slug],
@@ -307,17 +317,18 @@ def tier1_class_bands() -> dict[str, EmpiricalBand]:
             ),
             designs_deficit_reducing=design_info["designs_deficit_reducing"],
             designs_deficit_increasing=design_info["designs_deficit_increasing"],
+            designs_without_rate_change=no_rate_change["distinct_designs"],
         )
     return out
 
 
+def _rate_change(policy_id: str, scores: Any) -> float:
+    """The rate change one benchmark row scores, zero when it scores none."""
+    return float(getattr(scores.get(policy_id), "rate_change", None) or 0.0)
+
+
 def _tested_rate_changes(policy_ids: list[str], scores: Any) -> tuple[float, ...]:
-    rates = set()
-    for policy_id in policy_ids:
-        rate = getattr(scores.get(policy_id), "rate_change", None)
-        if rate:
-            rates.add(float(rate))
-    return tuple(sorted(rates))
+    return tuple(sorted({_rate_change(pid, scores) for pid in policy_ids} - {0.0}))
 
 
 def reset_confidence_cache() -> None:
@@ -440,10 +451,45 @@ def _design_count_for_sign(
     return band.designs_deficit_increasing
 
 
+def _too_few_without_a_rate_change(policy: Any, band: EmpiricalBand) -> str | None:
+    """Why a class of rate changes gives no range to a reform that makes none.
+
+    The capital gains rows are mostly rate changes, and one taxes gains at death.
+    Their average miss says little about a tax on gains at death.
+    """
+    if getattr(policy, "rate_change", None) or getattr(policy, "new_rate", None) is not None:
+        return None
+    count = band.designs_without_rate_change
+    if not band.tested_rate_changes or count >= MIN_DISTINCT_DESIGNS:
+        return None
+    designs = f"{count or 'no'} design that, like this one, changes"
+    if count > 1:
+        designs = f"{count} designs that, like this one, change"
+    return (
+        f"the {band.n} pre-registered {band.class_label} rows test {designs} no tax "
+        f"rate, and I show a range only when there are at least {MIN_DISTINCT_DESIGNS}"
+    )
+
+
 def band_decision(
     policy: Any, point_estimate: float | None = None
 ) -> BandDecision:
     """Single gate deciding whether ``policy`` may show a class error band."""
+    older = band_for_policy_class(ROWS_BY_OLDER_METHOD.get(type(policy).__name__))
+    if older is not None:
+        return BandDecision(
+            band=None,
+            reason_code="too_few_designs",
+            reason=(
+                f"the {older.n} pre-registered {older.class_label} rows are worked "
+                "out with an older method than this page"
+            ),
+            policy_class=older.policy_class,
+            class_label=older.class_label,
+            class_rows=older.n,
+            class_designs=0,
+        )
+
     slug = classify_policy_object(policy)
     band = band_for_policy_class(slug)
     if slug is None or band is None:
@@ -508,6 +554,18 @@ def band_decision(
             class_label=band.class_label,
             class_rows=band.n,
             class_designs=design_count,
+        )
+
+    too_few = _too_few_without_a_rate_change(policy, band)
+    if too_few is not None:
+        return BandDecision(
+            band=None,
+            reason_code="too_few_designs",
+            reason=too_few,
+            policy_class=band.policy_class,
+            class_label=band.class_label,
+            class_rows=band.n,
+            class_designs=band.designs_without_rate_change,
         )
 
     return BandDecision(
@@ -675,6 +733,7 @@ _POLICY_CLASS_NAME_TO_CATEGORY: dict[str, str] = {
     "AMTPolicy": "AMT",
     "PremiumTaxCreditPolicy": "PTC",
     "TaxExpenditurePolicy": "Expenditures",
+    "EmployerHealthLimitPolicy": "Expenditures",
     "TemporaryDeductionPolicy": "Deductions",
     "SocialSecurityBenefitPolicy": "Social Security",
     "CapitalGainsPolicy": "CapitalGains",
