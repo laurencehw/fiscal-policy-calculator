@@ -81,7 +81,7 @@ REQUIRED_DEPENDENT_COLUMNS = (
 )
 
 #: Incomes that grow with the nominal path.
-_INCOME_COLUMNS = (
+INCOME_COLUMNS = (
     "wages",
     "interest_income",
     "dividend_income",
@@ -204,13 +204,10 @@ def no_rebate_schedule() -> CreditSchedule:
     return CreditSchedule(params={"rebate_per_person": 0.0})
 
 
-@lru_cache(maxsize=1)
-def _base_population() -> pd.DataFrame:
-    """Load the default (SOI-calibrated) tax-unit population once per process."""
+def credit_columns(df: pd.DataFrame) -> pd.DataFrame:
+    """The columns a credit computation reads, from either copy of the survey file."""
     from .data.cps_asec import DEPENDENT_COLUMNS
-    from .microsim.population import load_default_population
 
-    df = load_default_population()
     if not all(column in df.columns for column in DEPENDENT_COLUMNS):
         raise CreditMicrodataUnavailable(
             "The bundled microdata carries no dependent age bands. Rebuild it with "
@@ -223,9 +220,17 @@ def _base_population() -> pd.DataFrame:
         "dependent_count",
         "age_head",
         *REQUIRED_DEPENDENT_COLUMNS,
-        *(column for column in _INCOME_COLUMNS),
+        *(column for column in INCOME_COLUMNS),
     ]
     return df[[column for column in keep if column in df.columns]].copy()
+
+
+@lru_cache(maxsize=1)
+def _base_population() -> pd.DataFrame:
+    """Load the default (SOI-calibrated) tax-unit population once per process."""
+    from .microsim.population import load_default_population
+
+    return credit_columns(load_default_population())
 
 
 def _grown_population(factor: float) -> pd.DataFrame:
@@ -234,7 +239,7 @@ def _grown_population(factor: float) -> pd.DataFrame:
     if factor == 1.0:
         return pop
     grown = pop.copy()
-    for column in _INCOME_COLUMNS:
+    for column in INCOME_COLUMNS:
         if column in grown.columns:
             grown.loc[:, column] = grown[column] * factor
     return grown
@@ -320,11 +325,13 @@ def derived_annual_for_policy(policy: TaxCreditPolicy) -> float | None:
 
 
 __all__ = [
+    "INCOME_COLUMNS",
     "NOMINAL_GROWTH",
     "REQUIRED_DEPENDENT_COLUMNS",
     "WINDOW_YEARS",
     "CreditMicrodataUnavailable",
     "CreditSchedule",
+    "credit_columns",
     "current_law_ctc_schedule",
     "current_law_eitc_schedule",
     "derived_annual_for_policy",
