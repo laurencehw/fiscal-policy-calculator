@@ -1830,7 +1830,8 @@ def _offset_sign_changed(policy: Any, behavioural: float) -> bool:
     if behavioural == 0.0:
         return False
     if isinstance(policy, _OFFSET_SIGN_INVERTED):
-        return True
+        # The year-by-year modes came after the sweep.
+        return not policy.scores_by_year()
     if isinstance(policy, CorporateTaxPolicy):
         return policy.mode == CORPORATE_MODE_REPORTED and behavioural < 0.0
     if isinstance(policy, TaxCreditPolicy):

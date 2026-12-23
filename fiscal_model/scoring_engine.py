@@ -549,6 +549,11 @@ class FiscalPolicyScorer:
         baseline_index: int,
         phase: float,
     ) -> tuple[float, float] | None:
+        if policy.scores_by_year():
+            # The policy has its own figure for each year, so growing one
+            # annual would be wrong. The caller asks it for the year.
+            return None
+
         years_since_start = year - policy.start_year
 
         for policy_cls, growth_rate, use_corporate_base in self._growth_tax_policy_handlers:
