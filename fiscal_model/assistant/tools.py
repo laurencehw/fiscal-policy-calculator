@@ -107,6 +107,31 @@ def _tier_contrast() -> str:
     )
 
 
+#: How many presets one ``get_validation_scorecard`` answer carries.
+_MAX_SCORECARD_ROWS = 50
+
+
+def _no_published_score(preset_name: str) -> dict[str, Any] | None:
+    """Why nobody's figure can be quoted as this preset's score, and the closest ones.
+
+    ``None`` when the preset has a published score. The comparison figure the
+    app keeps for an unscored preset is never handed to the model, which would
+    have to credit it to somebody.
+    """
+    from ..validation.credibility import no_published_score
+
+    unscored = no_published_score(preset_name)
+    if unscored is None:
+        return None
+    return {
+        "no_published_score": unscored.reason,
+        "closest_published_figures": [
+            {"source": figure.source, "figure": figure.text, "source_url": figure.url}
+            for figure in unscored.closest
+        ],
+    }
+
+
 #: Years in the scoring window; a hypothetical shorter than this sunsets.
 SCORING_WINDOW_YEARS = 10
 
@@ -200,10 +225,12 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
     {
         "name": "get_validation_scorecard",
         "description": (
-            "Return the table of this app's preset policies vs. their official "
-            "CBO/JCT scores, with error percentages. Use this when asked how "
-            "accurate the model is, or for the official CBO score of a "
-            "specific preset."
+            "Return the published ten-year score of each of this app's preset "
+            "policies, with who published it (CBO, JCT, Treasury, Tax Foundation "
+            "and others) and where. A row with `no_published_score` has none: say "
+            "so, and give its `closest_published_figures` only as figures for "
+            "other policies, with what sets each apart. Use this for the "
+            "published score of a specific preset."
         ),
         "input_schema": {
             "type": "object",
@@ -233,8 +260,10 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
         "name": "get_preset",
         "description": (
             "Return the full configuration of a single preset policy by name, "
-            "with its published score and its legal status (proposed, already "
-            "law, in effect, or struck down by a court) where one is recorded."
+            "with its published score, or `no_published_score` and the closest "
+            "published figures when nobody has scored it, and its legal status "
+            "(proposed, already law, in effect, or struck down by a court) where "
+            "one is recorded."
         ),
         "input_schema": {
             "type": "object",
@@ -621,14 +650,25 @@ class AssistantTools:
             rows.append(
                 {
                     "preset_name": name,
-                    "official_score_billions": info.get("official_score"),
-                    "source": info.get("source"),
-                    "source_date": info.get("source_date"),
-                    "source_url": info.get("source_url"),
-                    "notes": info.get("notes"),
+                    **(
+                        _no_published_score(name)
+                        or {
+                            "official_score_billions": info.get("official_score"),
+                            "source": info.get("source"),
+                            "source_date": info.get("source_date"),
+                            "source_url": info.get("source_url"),
+                            "notes": info.get("notes"),
+                        }
+                    ),
                 }
             )
-        return {"n_rows": len(rows), "rows": rows[:50]}
+        answer: dict[str, Any] = {"n_rows": len(rows), "rows": rows[:_MAX_SCORECARD_ROWS]}
+        if len(rows) > _MAX_SCORECARD_ROWS:
+            answer["note"] = (
+                f"{len(rows) - _MAX_SCORECARD_ROWS} more rows are not shown. "
+                "Pass a filter to find one by name."
+            )
+        return answer
 
     def tool_list_presets(self) -> dict[str, Any]:
         names = list(self._presets.keys())
@@ -660,7 +700,7 @@ class AssistantTools:
                         break
         if spec is None:
             return {"error": f"preset {name!r} not found"}
-        score = self._cbo_score_map.get(resolved_name, {})
+        score = _no_published_score(resolved_name) or self._cbo_score_map.get(resolved_name, {})
         answer = {"name": resolved_name, "config": spec, "official_score": score}
         status = get_policy_status(resolved_name)
         if status is not None:
@@ -1206,6 +1246,12 @@ def collect_source_records(
                 url=official.get("source_url"),
             )
         else:
+            for figure in official.get("closest_published_figures") or []:
+                _add(
+                    f"Closest published figure to {result.get('name')}",
+                    publisher=figure.get("source"),
+                    url=figure.get("source_url"),
+                )
             _add(_INTERNAL_SOURCE_TITLES.get(tool_name))
     elif tool_name == "score_hypothetical_policy":
         for anchor in [

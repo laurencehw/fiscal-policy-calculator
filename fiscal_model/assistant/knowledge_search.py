@@ -303,11 +303,14 @@ def _preset_json_to_doc(
             f"Dynamic score with demand feedback and debt service ({dyn_model}{supply}): "
             f"{_format_signed_billions(dyn_10yr)}."
         )
+    if cred.get("no_score_reason"):
+        lines.append(cred["no_score_reason"])
+        lines.extend(
+            f"Closest published figure, from {figure['source']}: {figure['text']} ({figure['url']})"
+            for figure in cred.get("closest_published") or []
+        )
     if official_b is not None:
-        # Some reference figures are this repository's own, not a published score.
-        published = index_meta.get("cbo_published") is not False
-        name = "Published benchmark" if published else "Reference figure, not a published estimate"
-        bench_parts = [f"{name}: {_format_signed_billions(official_b)}"]
+        bench_parts = [f"Published benchmark: {_format_signed_billions(official_b)}"]
         if cbo_source:
             bench_parts.append(f"({cbo_source})")
         if own_window:

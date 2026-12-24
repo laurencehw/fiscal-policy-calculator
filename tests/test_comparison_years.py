@@ -127,3 +127,32 @@ def test_the_assistant_names_the_run_s_years_only_where_they_differ(tmp_path, pu
     assert ("That comparison ran the calculator on" in body) is said
     if said:
         assert f"on {run} rather than on the published figure's years" in body
+
+
+def test_the_assistant_s_page_text_says_when_nobody_has_scored_the_policy(tmp_path):
+    path = tmp_path / "example.json"
+    closest = {
+        "source": "CBO, December 2026",
+        "url": "https://www.cbo.gov/budget-options/62988",
+        "text": "A lower limit would raise $825.7B over FY2027-2036.",
+    }
+    conventional = {
+        "policy_name": "Example",
+        "ten_year_deficit_impact": -174.9,
+        "budget_window": "FY2026-2035",
+        "baseline_vintage": "February 2026",
+        "credibility": {
+            "own_row_official_billions": None,
+            "no_score_reason": "Nobody has published a score of this limit.",
+            "closest_published": [closest],
+        },
+    }
+    path.write_text(json.dumps({"id": "example", "conventional": conventional}), encoding="utf-8")
+    index_meta = {"cbo_score": -200.0, "cbo_published": False, "cbo_source": "Reference figure, no published score"}
+    lines = _preset_json_to_doc(path, index_meta).body.split("\n")
+    assert "Nobody has published a score of this limit." in lines
+    assert (
+        "Closest published figure, from CBO, December 2026: A lower limit would raise $825.7B "
+        "over FY2027-2036. (https://www.cbo.gov/budget-options/62988)"
+    ) in lines
+    assert not any("benchmark" in line or "200" in line for line in lines)
