@@ -781,8 +781,9 @@ export type PublishedEstimate = {
   published_date: string | null;
   window: {
     label: string;
-    start_year: number;
-    end_year: number;
+    /** Both years are null when the document does not name them. */
+    start_year: number | null;
+    end_year: number | null;
     fiscal_years: boolean | null;
   };
   baseline_vintage: string | null;

@@ -193,15 +193,30 @@
           "minLength": 1
         },
         "start_year": {
-          "type": "integer"
+          "description": "First year, or null together with end_year when the document does not name its years.",
+          "type": ["integer", "null"]
         },
         "end_year": {
-          "type": "integer"
+          "type": ["integer", "null"]
         },
         "fiscal_years": {
           "type": ["boolean", "null"]
         }
-      }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "start_year": { "type": "integer" },
+            "end_year": { "type": "integer" }
+          }
+        },
+        {
+          "properties": {
+            "start_year": { "type": "null" },
+            "end_year": { "type": "null" }
+          }
+        }
+      ]
     },
     "DeficitRange": {
       "type": "object",

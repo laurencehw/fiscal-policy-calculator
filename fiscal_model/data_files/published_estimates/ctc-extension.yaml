@@ -1,0 +1,40 @@
+# Published fiscal estimates for preset ctc-extension (keeping the $2,000 child tax credit after 2025).
+# Figures are as published, in billions of nominal dollars; positive adds to the deficit.
+# Every record here awaits the owner's check against the source, so none is exported.
+
+preset_id: ctc-extension
+estimates:
+  - estimate_id: ctc-extension__tpc_2025_05
+    estimator: tpc
+    estimator_label: Tax Policy Center
+    publisher_label: null
+    document_title: "Margot Crandall-Hollick, Elaine Maag and Muskan Jha, 'Options to Reform the Child Tax Credit in the 2025 Tax Debate', Tax Policy Center (May 2025)"
+    published_date: "2025-05"
+    window:
+      label: FY2025-2034
+      start_year: 2025
+      end_year: 2034
+      fiscal_years: true
+    baseline_vintage: null
+    law_vintage: pre_pl119_21
+    scoring_basis: conventional
+    deficit_effect_billions: 692.8
+    deficit_range_billions: null
+    signed_convention: positive_increases_deficit
+    includes_debt_service: null
+    policy_step: null
+    scope: null
+    scope_notes: "The credit alone, with the rule that a child needs a Social Security number. The $500 credit for other dependents is not in it. The table credits a Joint Committee on Taxation letter of 3 April 2025 and Tax Policy Center Table T25-0134 together, and does not say which of them this row comes from."
+    is_scorecard_target: true
+    divergence_reasons: []
+    provenance:
+      url: "https://taxpolicycenter.org/sites/default/files/2025-05/Options-to-Reform-the-Child-Tax-Credit-in-the-2025-Tax-Debate.pdf"
+      archive_url: null
+      page_or_table: "Table 1, p. 5, 'TCJA CTC changes only', FY2025-34"
+      verbatim_figure_text: null
+      verification_status: pending_check
+      verified_at: null
+      verified_by: null
+      carried_from: null
+      repository_verified: null
+      supersedes: null
