@@ -2523,6 +2523,41 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         ),
     ),
     BenchmarkSource(
+        policy_id="salt_cap_repeal_current_law",
+        provenance=LINE_ITEM,
+        document=(
+            "Tax Foundation, 'Options for Reforming America's Tax Code 3.0: "
+            "A Policymaker's Guide to Tax Reform Trade-Offs' (July 2026), "
+            "Option 28, 'Eliminate the State and Local Tax Deduction Cap'"
+        ),
+        publisher="Tax Foundation",
+        url=(
+            "https://taxfoundation.org/tax-reform-guide/option/"
+            "eliminate-the-state-and-local-tax-deduction-cap/"
+        ),
+        date="2026-07",
+        table="Option 28, 'Topline Estimates'",
+        row="Conventional Primary Deficit Change (10-Yr)",
+        page="printed p. 41",
+        window="CY2027-2036",
+        published_10yr_billions=916.3,
+        note=(
+            "Read 2026-12-24. Measured against the cap in force since P.L. "
+            "119-21, which the option's page describes: $40,400 in 2026, up 1 "
+            "percent a year through 2029, phased down to $10,000 above $505,000 "
+            "of income, and $10,000 for everyone from 2030. The guide's 'How to "
+            "use' page says its ten years are calendar years and its baseline is "
+            "built from CBO's projections. `repeal_salt_cap` is the same change "
+            "against a $10,000 cap that never expires."
+        ),
+        alternatives=(
+            "The same option's dynamic figures: +$264.0B primary, +$335.9B total.",
+            "JCT, JCX-35-25, chapter 1, item 20: the cap that the July 2025 law "
+            "set raises $946.2B over FY2025-2034 against no cap at all. "
+            "`pl119_21_salt_cap_40k` is compared with that figure.",
+        ),
+    ),
+    BenchmarkSource(
         policy_id="repeal_salt_cap",
         provenance=LINE_ITEM,
         document=(
