@@ -21,6 +21,7 @@ Record: [`planning/lanes/REVIEW_irs_funding.md`](../planning/lanes/REVIEW_irs_fu
 - **A wrong citation.** The page on audits credited CBO's results for $20B and $40B to publication 59972 and FY2024–2034. They are in publication 56422, from July 2020, for 2021–2030.
 - **Names:** "IRA Enforcement Funding (-$180B)" is now "IRS Funding in the 2022 Law (-$101B)", "Double IRS Enforcement" is "Restore IRS Funding", and "High-Income Enforcement" is "Add $5B a Year for IRS Audits". Old links still work.
 - **API and site data:** `outlays` in the `derivation` block of `site_data/presets/<id>.json` is filled for these three, and `final_effect` is outlays less revenue. Where a source prints only a range, both ends are in `cbo_range` (the API's list of proposals and `site_data/build-catalog.json`), in `own_row_range_billions` in the credibility block, and in new snapshots. New files are `fiscal_model/data_files/irs_funding/`, with CBO's projections, its estimates and the bill's amounts, and `scripts/fetch_irs_outlays.py`, which rebuilds the projections from CBO's own data.
+- **Explore's list** fits the window on tablets and small laptops again. It had run up to 60 pixels past the edge since December 23.
 
 ## 2026-12-24 — A comparison figure counts as published only when a document prints it
 

@@ -176,3 +176,123 @@ seen the answers, and the outturn will say so.
 4. The pages, their names and texts, the closest-figure records, the outside estimates
    (waiting for the owner's check) and draft gap notes.
 5. Erratum, changelog, docs, Ask, export, website, outturn.
+
+## 9. Outturn
+
+*Written 2026-12-24, in this lane's last commit.*
+
+### 9.1 The method
+
+**The choice.** Of the eight combinations, one comes closest to the three cases in the
+report's Table 2, with an average gap of 4.7%: −11.2%, +0.3% and −2.8%. In it the bases rise
+with the ordinary appropriations, the fall in the return compounds on the last level reached,
+and a cut goes through rule 6. The other seven are 9.6% to 37.6% away.
+
+**The six tests.** The average gap is 12.9% and none is above 27.4%, so the module is adopted.
+
+| CBO estimate | CBO's revenue, $B | calculator | gap |
+|---|--:|--:|--:|
+| July 2020, option 1 | +60.6 | +71.9 | 18.6% over |
+| July 2020, option 2 | +103.1 | +131.4 | 27.4% over |
+| September 2022, the 2022 law | +180.4 | +187.1 | 3.7% over |
+| January 2023, H.R. 23 | −185.8 | −196.5 | 5.7% over |
+| October 2023, S.A. 1226 | −48.8 | −52.1 | 6.7% over |
+| November 2023, H.R. 6126 | −26.8 | −30.9 | 15.5% over |
+
+* Two other combinations do better on the six tests, 7.1% and 9.2%, and one a little better,
+  11.9%. I kept the one that the rule in §2 picked.
+* **A slip before the tests.** The first runs of the choice picked another combination, at about
+  10.5%. Money taken back in full left a rounding crumb of 2e-15, and the calculator read that as
+  the money still being there. I fixed it before I ran any of the six tests.
+
+### 9.2 Against the predictions
+
+| | predicted | result |
+|---|---|---|
+| average gap on the six tests | 10% to 25% | 12.9% |
+| `ira_enforcement` | −100 to −150 | −107.5, 6.7% over CBO |
+| `double_enforcement` | −30 to −115 | **−165.5, outside**, 30.1% under the budget |
+| `irs_money_restored` | −105 to −155 | **−103.7, just outside**, inside the committee's range |
+| the $5B page | −50 to −140 | −84.8 |
+| the Real-policy average | 0.5 to 2 points higher | **1.5 points lower**, 29.7% to 28.2% |
+| everything else | does not move | does not move |
+
+* **Why the budget row missed.** My hand estimate left out two things. The plan carries on from
+  the 2022 law's money, so the work already begun is collected in full, where without the plan
+  half of the rest is lost. And the money for services before FY2030 raises the return on the
+  2022 law's own enforcement money.
+* **Why the average fell.** The two old IRS rows were 43.5% away on average and the three new
+  ones are 13.5%. The other 50 rows stay at 29.1%. Without the new row the average would be 28.7%.
+
+### 9.3 Where the plan is wrong
+
+* **§1's table swaps two scores.** The live `irs-enforcement-double`, $16B a year, showed −60.3,
+  and `irs-enforcement-high-income`, $5B a year, showed −236.1. The erratum and the changelog
+  have them the right way round.
+* **§4 and §7 say that CBO leaves out what people pay because others are audited.** That is true
+  of its December 2018 option and its July 2020 report. The February 2024 method includes a modest
+  amount of it in the $6.40 (Box 1, on voluntary compliance), and gives no size. I had written the
+  wrong sentence in nine places and corrected all of them. No score moved. It is one reason why
+  the calculator is well over the two cases from July 2020.
+* **§4 says that Yale multiplies audit revenue by 2.5.** That is its March 2025 method. Its letter
+  on this bill names deterrence as one of four mechanisms and gives no multiplier.
+* **§7 dates the last appropriations to January 2026.** Public Law 119-75 was signed on February 3,
+  and CBO's February projection counts laws passed by January 14.
+* **§1 says the texts describe a start-up period.** `docs/METHODOLOGY.md` and the exported notes
+  did. No proposal page said it.
+
+### 9.4 What I built differently from the plan
+
+* **A published range is shown as a range.** The committee gives no single figure for the bill. The
+  plan carried −100 as the figure to compare with, and the page then read "about 4% off the
+  published score of −$100.0B". A source record can now say that its document prints only a range,
+  and every page shows both ends and says that the calculator's figure is inside. The Audit table
+  keeps the 3.7%, because the row is in the average, and says which end it is measured from.
+* **The tax policy that also spends.** The year-by-year working and the economic feedback had no
+  place for outlays in a tax policy. They have one now.
+* **Explore's list.** Since pull request 407 changed the wording in its gap column, the list had
+  been up to 60 pixels wider than the window at widths between a phone and a desktop. The column
+  is wider now, its text wraps on tablets, and the layout check looks at two more widths.
+
+### 9.5 How much these scores can carry
+
+* **Two of the three comparisons rest on CBO.** The module follows CBO's method, the 2022 row is
+  set beside CBO's estimate, and the committee took its range from CBO's estimates of earlier
+  bills. The small gaps show that the rules are applied much as CBO applies them. The Treasury,
+  which uses its own method, expected 43% more.
+* **The 3.7% is a distance to the edge of a rough range.** I registered that edge in advance,
+  because it is the amount the committee calls likely. From the middle of the range it would be
+  30.9%.
+* **The Treasury's return is higher on the same money.** The FY2025 budget has taking back $20.2B
+  lose $126.6B through 2034 (Analytical Perspectives, Table 18-2). CBO's February 2024 report has
+  $20B lose $43.6B.
+* **The last take-back.** All $11.7B came out of operations support. With it, the Senate bill would
+  read −$103B to −$130B and the $5B page −$91B to −$101B, depending on which years lose the money.
+  Both pages say so. The calculator has that take-back lose $50B to $75B of revenue. CBO's estimate
+  of January 2026, one of the three I recorded and did not test, is $38.6B.
+* **Yale's figure for the bill is almost ten times the calculator's.** Its letter says "raise",
+  and gives a net return that fits a figure after the cost. The page names it.
+* **Not used.** CBO's December 2018 volume has an option that spends $20B on enforcement and brings
+  in $55.3B over 2019–2028.
+
+### 9.6 What waits for the owner
+
+* **The "Double IRS Enforcement" page now scores another proposal**, the Senate bill. Old links
+  still open it. If the owner prefers the old design, it can come back on this method.
+* **One draft note** on a gap over 15%, for the budget row. It is not on the site until approved:
+  "The Treasury expected more tax from each dollar for the IRS than CBO does, and this calculator
+  follows CBO. The same budget has taking back $20.2B of the 2022 law's money lose $126.6B of tax
+  through 2034. CBO had $20B lose $43.6B."
+* **Three records in the published-estimates ledger**, marked `pending_check`: CBO's figure for the
+  2022 law, the committee's range and Yale's figure.
+
+### 9.7 Checks
+
+* The full Python suite ran on the commit with the export: 6,657 tests passed, 7 were skipped and
+  3 failed. A stand-in for a score lacked the outlay path that every real score has, and two tests
+  held the old list of proposals without a published score. All three pass now.
+* All 545 website tests, the type checks, the build, `ruff` and the three accuracy limits that CI
+  applies pass. The layout check is clean on 82 page views.
+* I compared all 61 proposals with the version on `main`. Only the three IRS proposals moved.
+* I read the three pages, Compare, Budget, the share card, Explore's list and the Audit table as a
+  visitor sees them, on a desktop and a phone.
