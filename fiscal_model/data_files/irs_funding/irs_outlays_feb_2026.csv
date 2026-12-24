@@ -8,7 +8,7 @@
 # discretionary  the yearly appropriations, which CBO projects with inflation
 # mandatory      what is left of the 2022 law's money
 #
-# The baseline came before the January 2026 appropriations (P.L. 119-75), which
+# The baseline came before the appropriations of 3 February 2026 (P.L. 119-75), which
 # gave the IRS less for fiscal 2026 and took back another $11.7 billion.
 account,kind,fiscal_year,millions
 taxpayer_services,discretionary,2026,2766

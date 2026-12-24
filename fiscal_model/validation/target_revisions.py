@@ -235,7 +235,7 @@ IRS_FUNDING_ENTERED_COMMIT = "6e84cc24dd85e787ee9111a2dd8a9501ed680427"
 IRS_FUNDING_ENTERED_DATE = "2026-12-24"
 
 #: Commit in which the three rows were first actually scored.
-IRS_FUNDING_FIRST_SCORED_COMMIT = "pending (stamped in the following commit)"
+IRS_FUNDING_FIRST_SCORED_COMMIT = "e66c94ae7a73afa0ca09f3917ef2e58aa1e16420"
 
 #: Commit of owner decision (4) — ``planning/HIGH_STAKES_ACCURACY.md`` §4 —
 #: which withdraws the two pharma targets H9 searched and recommended

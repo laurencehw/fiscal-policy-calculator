@@ -82,14 +82,15 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 #: Entries the owner has not approved. Only the owner moves a row out of this
 #: set, so a change here needs the owner's word, not a reviewer's.
 #: A new qualifying row arrives as a draft and must be added here until the owner
-#: approves it. ``steel_tariff_25`` was approved on 2026-12-07 and rewritten on
-#: 2026-12-24, when its target moved (planning/lanes/REVIEW_source_labels.md).
-STILL_DRAFT: frozenset[str] = frozenset({"steel_tariff_25"})
+#: approves it. ``double_enforcement`` was approved on 2026-12-07 and rewritten on
+#: 2026-12-24, when its method and its target changed
+#: (planning/lanes/REVIEW_irs_funding.md).
+STILL_DRAFT: frozenset[str] = frozenset({"double_enforcement"})
 
 #: Everything else was approved on 2026-12-07. The first six are lane BL1's four
 #: rows and lane BL2's two. The next two passed 15% when the income-class fix
-#: landed (planning/lanes/REVIEW_income_class_split.md). The last eleven were
-#: quoted in pull requests 402, 404, 405, 406 and 407, and the owner's merge
+#: landed (planning/lanes/REVIEW_income_class_split.md). The last twelve were
+#: quoted in pull requests 402, 404, 405, 406, 407 and 410, and the owner's merge
 #: approved them.
 APPROVED_LATER = {
     "keep_car_loan_deduction": "2026-12-21",
@@ -111,6 +112,7 @@ APPROVED_LATER = {
     "pl119_21_amt_exemption": "2026-12-23",
     "pl119_21_estate_gift_exemption": "2026-12-23",
     "pl119_21_salt_cap_40k": "2026-12-23",
+    "steel_tariff_25": "2026-12-24",
 }
 
 
@@ -615,6 +617,7 @@ def test_baseline_law_and_vintage_are_separate_kinds() -> None:
     # Ten until 2026-12-23, when the notes on amt_repeal_current_law and
     # pl119_21_estate_gift_exemption were approved with five others.
     assert codes.count("baseline_vintage") == 12
-    # Five until 2026-12-24, when the steel tariff's note was rewritten.
-    assert codes.count("baseline_law") == 4
+    # Five until 2026-12-24, when the notes on the steel tariff and on the 2025
+    # budget's money for the IRS were rewritten.
+    assert codes.count("baseline_law") == 3
     assert codes.count("window_shift") == 6

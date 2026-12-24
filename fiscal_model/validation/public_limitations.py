@@ -38,6 +38,18 @@ _NO_ROW = (
     "published figure cannot be measured. How this kind of policy fares against "
     "published scores is on the Methods page."
 )
+_IRS_OPEN_POINTS = (
+    "CBO's report leaves three points of its method open, and I settled them with "
+    "the report's three worked examples."
+)
+_IRS_OTHERS_LEFT_OUT = (
+    "What people pay because others are audited is left out, as CBO leaves it out."
+)
+_IRS_LATER_LAW = (
+    "The score starts from CBO's February 2026 projection of what the IRS will "
+    "spend, which counts laws passed by January 14, 2026. On February 3 Congress "
+    "took back another $11.7B of the 2022 law's money."
+)
 _SURTAX_THRESHOLD = (
     "It reads the threshold in 2023 dollars and lets it rise with incomes. A "
     "threshold fixed in dollars would reach more people each year, and the "
@@ -464,28 +476,46 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     # --- Enforcement --------------------------------------------------------
     "irs-enforcement-ira": (
-        "Revenue is one return-per-dollar figure, the same in all ten years. CBO's estimate "
-        "separates enforcement from taxpayer services and systems, only part of "
-        "which raises revenue, and the calculator assumes more enforcement "
-        "funding than CBO scored.",
+        "The calculator follows the method CBO described in February 2024. On the years "
+        "of CBO's own estimate, FY2022-2031, it has the law bring in $187.1B of extra tax "
+        "where CBO expected $180.4B.",
+        f"{_IRS_OPEN_POINTS} The other choices would put this score between $118B and "
+        "$128B.",
+        _IRS_OTHERS_LEFT_OUT,
+        "CBO shows the law's money by year and not by purpose. The calculator counts nine "
+        "tenths of each year's money as enforcement and its support, which is their share "
+        "of the whole.",
     ),
     "irs-enforcement-double": (
-        "The score is what is left after paying for the enforcement. The "
-        "calculator has the extra money bring in about $22B a year in taxes and "
-        "cost $16B, then takes off 5% for people who find new ways to avoid tax.",
-        "The closest published score is much higher. The President's FY2025 budget "
-        "expected $236.7B, after the cost, from about two thirds as much money. This "
-        "score is about a quarter of that.",
-        "Each extra $1B a year brings in 20% less than the one before it: $4.6B "
-        "for the first, and less than $1B from the eighth on. So more than half "
-        "of the $16B costs more than it raises.",
-        "The money is assumed to come on top of the 2022 law's enforcement "
-        "funding, most of which later laws have taken back.",
+        "The score rests on one figure from CBO: a dollar for enforcement brings in $6.40 "
+        "of tax over several years, and less as the amounts grow. CBO based it on the "
+        "IRS's own projections.",
+        f"{_IRS_OPEN_POINTS} The other choices would put this score between $87B and "
+        "$97B.",
+        "On six earlier CBO estimates, the calculator's extra tax is 13% away on average "
+        "and 27% at most.",
+        f"{_IRS_OTHERS_LEFT_OUT} The Budget Lab at Yale counts it, and has the bill lower "
+        "the deficit by about $998B over 2026-2035.",
+        f"{_IRS_LATER_LAW} Counting that would put this score between about $103B and "
+        "$130B, depending on which years lose the money.",
+        "The money ends in FY2032, so the extra tax falls from $51.5B that year to $13.8B "
+        "the next.",
     ),
     "irs-enforcement-high-income": (
         _NO_ROW,
-        "Revenue is a return-per-dollar figure with diminishing returns, not a "
-        "model of audits.",
+        "The closest published figures are CBO's from July 2020, when $20B over ten years "
+        "would bring in $60.6B of tax and $40B would bring in $103.1B. The calculator's "
+        "extra tax for those two is 19% and 27% higher.",
+        f"{_IRS_OPEN_POINTS} The other choices would put this score between $65B and "
+        "$80B.",
+        "Some of the extra tax comes from work already begun. In CBO's projection the last "
+        "of the 2022 law's money is spent in FY2031, and about half of what its earlier "
+        "work would still bring in is then lost. The $5B a year keeps that work going, "
+        "which is most of the reason why the extra tax rises from $14.4B in FY2031 to "
+        "$21.4B in FY2032.",
+        f"{_IRS_LATER_LAW} Counting that would put this score between about $91B and "
+        "$101B, depending on which years lose the money.",
+        _IRS_OTHERS_LEFT_OUT,
     ),
     # --- Drug pricing -------------------------------------------------------
     "drug-negotiation-expand": (

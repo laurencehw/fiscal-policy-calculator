@@ -35,6 +35,7 @@ from fiscal_model.enforcement import (
 )
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.validation.irs_funding_cases import (
+    ALL_READINGS,
     SETTLING_CASES,
     TEST_CASES,
     average_gap,
@@ -42,6 +43,7 @@ from fiscal_model.validation.irs_funding_cases import (
     gap,
     passes,
 )
+from fiscal_model.validation.public_limitations import public_limitations_for
 
 
 def _policy(**kwargs) -> IRSEnforcementPolicy:
@@ -274,3 +276,106 @@ class TestScores:
         other = dataclasses.replace(policy, reading=Reading(bases_rise=False))
         years = range(2026, 2036)
         assert sum(_revenue(other, years)) < sum(_revenue(policy, years))
+
+
+PAGES = {
+    "irs-enforcement-ira": create_ira_enforcement,
+    "irs-enforcement-double": create_irs_funding_restored,
+    "irs-enforcement-high-income": create_high_income_enforcement,
+}
+
+
+def _lowers_the_deficit_by(policy: IRSEnforcementPolicy, **changes) -> float:
+    """Over the pages' ten years, $ billions."""
+    policy = dataclasses.replace(policy, **changes)
+    return sum(
+        policy.revenue_in(year) - policy.outlay_effect_for_year(year)
+        for year in range(2026, 2036)
+    )
+
+
+def _left_after_the_february_2026_law() -> list[dict[str, dict[int, float]]]:
+    """The money in law less the $11.661B taken back on 3 February 2026.
+
+    All of it was money for operations support (TIGTA 2026-IE-R014). Which years lose it
+    depends on what the IRS would have spent, so there are three cases: the last years
+    first, the first years first, and the same share of every year.
+    """
+    law = lasting_money(CBO_FEB_2026)
+    years = [year for year in law[SUPPORT] if year >= 2026]
+    cases = []
+    for order in (sorted(years, reverse=True), sorted(years)):
+        support, to_take = dict(law[SUPPORT]), 11.661
+        for year in order:
+            taken = min(to_take, support[year])
+            support[year] -= taken
+            to_take -= taken
+        assert to_take == pytest.approx(0.0)
+        cases.append({**law, SUPPORT: support})
+    share = 11.661 / sum(law[SUPPORT][year] for year in years)
+    even = {
+        year: amount * (1.0 - share if year >= 2026 else 1.0)
+        for year, amount in law[SUPPORT].items()
+    }
+    return [*cases, {**law, SUPPORT: even}]
+
+
+class TestPageTexts:
+    """The figures the three pages quote about themselves are the module's."""
+
+    @pytest.fixture(params=PAGES, name="page")
+    def _page(self, request):
+        return PAGES[request.param](), " ".join(public_limitations_for(request.param))
+
+    def test_the_range_of_the_other_choices(self, page):
+        policy, text = page
+        chosen = _lowers_the_deficit_by(policy)
+        every = [_lowers_the_deficit_by(policy, reading=reading) for reading in ALL_READINGS]
+        others = [score for score in every if abs(score - chosen) > 0.05]
+        assert f"between ${min(others):.0f}B and ${max(others):.0f}B." in text
+
+    @pytest.mark.parametrize(
+        "preset_id", ["irs-enforcement-double", "irs-enforcement-high-income"]
+    )
+    def test_what_the_february_2026_law_would_change(self, preset_id):
+        scores = [
+            _lowers_the_deficit_by(PAGES[preset_id](), already_in_law=left)
+            for left in _left_after_the_february_2026_law()
+        ]
+        assert (
+            f"between about ${min(scores):.0f}B and ${max(scores):.0f}B, depending on "
+            "which years lose the money"
+        ) in " ".join(public_limitations_for(preset_id))
+
+    def test_the_gaps_against_cbo(self):
+        gaps = {case.estimate: gap(case, Reading()) for case in TEST_CASES}
+        restore, five_billion = (
+            " ".join(public_limitations_for(preset_id))
+            for preset_id in ("irs-enforcement-double", "irs-enforcement-high-income")
+        )
+        average = average_gap(TEST_CASES, Reading())
+        assert f"{average:.0%} away on average and {max(gaps.values()):.0%} at most" in restore
+        assert f"{gaps['add_20b']:.0%} and {gaps['add_40b']:.0%} higher" in five_billion
+
+    def test_the_2022_law_on_cbos_years(self):
+        row = create_ira_enforcement(edition=CBO_FEB_2024, start_year=2022)
+        revenue = sum(row.revenue_in(year) for year in range(2022, 2032))
+        text = " ".join(public_limitations_for("irs-enforcement-ira"))
+        assert f"bring in ${revenue:.1f}B of extra tax where CBO expected $180.4B" in text
+
+    def test_the_yearly_figures(self):
+        restored, five_billion = (
+            create_irs_funding_restored(),
+            create_high_income_enforcement(),
+        )
+        text = " ".join(public_limitations_for("irs-enforcement-double"))
+        assert (
+            f"falls from ${restored.revenue_in(2032):.1f}B that year to "
+            f"${restored.revenue_in(2033):.1f}B the next"
+        ) in text
+        text = " ".join(public_limitations_for("irs-enforcement-high-income"))
+        assert (
+            f"rises from ${five_billion.revenue_in(2031):.1f}B in FY2031 to "
+            f"${five_billion.revenue_in(2032):.1f}B in FY2032"
+        ) in text
+        assert max(year for path in lasting_money(CBO_FEB_2026).values() for year in path) == 2031

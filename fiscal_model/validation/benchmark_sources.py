@@ -1698,6 +1698,12 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         alternatives=(
             "The IRS's own FY2025 budget request (pp. IRS-2 and IRS-4) describes the "
             "same plan as $104B of money that brings in $341B.",
+            "The same budget's Analytical Perspectives, Table 18-2 (p. 200, "
+            "https://www.govinfo.gov/content/pkg/BUDGET-2025-PER/pdf/"
+            "BUDGET-2025-PER-5-3.pdf): taking back $20.2B of the 2022 law's money loses "
+            "$126.6B of receipts over FY2025-2034. CBO's February 2024 report has $20B "
+            "lose $43.6B through 2034, so the Treasury's return on the same money is "
+            "almost three times CBO's.",
             "U.S. Treasury, The American Families Plan Tax Compliance Agenda (May 2021, "
             "p. 18): about $320B of revenue for $80B of money, before the 2022 law and "
             "before the cost.",

@@ -2156,9 +2156,11 @@ ENFORCEMENT_VALIDATION_SCENARIOS_COMPARE = {
         "calibrated_to_target": False,
         "notes": "$104.3B over FY2025-2034, to carry on from the 2022 law's money.",
         "limitations": [
-            "The Treasury made this estimate, and the calculator follows CBO. On the "
-            "same money the budget expects $3.27 of tax for each dollar and the "
-            "calculator $2.59.",
+            "The Treasury made this estimate and the calculator follows CBO, which "
+            "expects less tax from each dollar. The same budget has taking back $20.2B "
+            "of the 2022 law's money lose $126.6B of tax through 2034, where CBO had "
+            "$20B lose $43.6B. On the plan's own $104.3B the budget expects $3.27 of "
+            "tax for each dollar and the calculator $2.59.",
             "The budget does not say here what the money is for. The calculator counts "
             "it as taxpayer services and modernization until FY2030, because it brings "
             "in no tax before FY2029, and nine tenths of it as enforcement and support "
@@ -2188,9 +2190,10 @@ ENFORCEMENT_VALIDATION_SCENARIOS_COMPARE = {
             "The Yale Budget Lab puts the same bill at about $998B after its cost. It "
             "counts what people pay because others are audited, which CBO and the "
             "calculator leave out.",
-            "The score starts from CBO's February 2026 projection of IRS money. The "
-            "appropriations of January 2026 came later, with less money for the IRS "
-            "than that.",
+            "The score starts from CBO's February 2026 projection of IRS money, which "
+            "counts laws passed by 14 January 2026. The appropriations of 3 February "
+            "2026 took back another $11.7B. Counting that would put the score between "
+            "about -$103B and -$130B, depending on which years lose the money.",
         ],
     },
 }

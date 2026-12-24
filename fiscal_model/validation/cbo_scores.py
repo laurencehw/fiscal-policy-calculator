@@ -913,7 +913,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         policy_type="other",
         baseline_year=2022,
         budget_window="FY2022-2031",
-        notes="Excludes ~$200B from IRS enforcement (not scored under budget rules).",
+        notes="Leaves out the $180.4B of tax CBO expected from the IRS money, under scorekeeping rules.",
         runnable=False,
         not_runnable_reason="Comprehensive package (energy credits, drug pricing, ACA subsidies, corporate minimum); no single shape.",
     ),
@@ -2507,7 +2507,7 @@ CBO_METHODOLOGY_NOTES = {
     },
     "irs_enforcement": {
         "description": "IRS enforcement revenue not scored under budget rules",
-        "example": "IRA: ~$200B expected from enforcement but not in CBO score",
+        "example": "2022 law: CBO expected $180.4B of tax from the IRS money and left it out of the score",
         "implication": "Some revenue sources excluded from official scores"
     },
 }
