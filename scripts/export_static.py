@@ -19,11 +19,10 @@ once a night, and written as JSON under ``site_data/``:
   and the scores fingerprint.
 - ``schema/score-result.v1.json``: the JSON Schema of one score, the API's own
   ``ScorePolicyResponse``. The site generates its TypeScript types from it.
-- ``presets/index.json``: the API's ``/presets`` answer, plus ``cbo_published``
-  per preset: whether its ``cbo_score`` is a published figure. It is false when
-  the scorecard row behind it is this repository's own estimate
-  (``model_estimate`` provenance) or a retired target, so the site never labels
-  either one "published"; and ``status``, the preset's curated legal status
+- ``presets/index.json``: the API's ``/presets`` answer, whose ``cbo_published``
+  says whether a document prints the preset's ``cbo_score``
+  (``fiscal_model.validation.published_figures``), plus ``status``, the
+  preset's curated legal status
   (``fiscal_model.policy_status``) or null, with ``pre_2025_law`` true when the
   score is measured against law before P.L. 119-21. Such a status also carries
   ``current_law`` (``fiscal_model.current_law_view``): what the preset scores on
@@ -39,7 +38,8 @@ once a night, and written as JSON under ``site_data/``:
   measured overlap shares, for the one-window calculator total (bet 4).
 - ``build-catalog.json``: the Build page's checkable rows, in catalog order,
   each with the same ``cbo_published`` and ``status`` fields. ``source_url`` is
-  the page that prints the list price, where the row records one.
+  the page that prints the list price, where the row records one. A policy with
+  no published score on file is listed at the calculator's own figure, unlinked.
 - ``validation/scorecard.json``: the API's ``/validation/scorecard`` answer.
 - ``validation/cbo2027_blind.json``: the CBO 2027 blind test, read from its
   archived result; never recomputed and never pooled.
@@ -122,6 +122,10 @@ if str(ROOT) not in sys.path:
 SCHEMA_VERSION = 1
 DEFAULT_OUT = ROOT / "site_data"
 BILLS_DB = ROOT / "fiscal_model" / "data_files" / "bills.db"
+
+#: What a Build row prints as its source when no document scores the policy and
+#: the list price is the calculator's own figure.
+OWN_LIST_PRICE_SOURCE = "This calculator (no published score)"
 
 
 def _write(path: Path, payload: Any, *, compact: bool = False) -> None:
@@ -390,11 +394,9 @@ def law_status_payload(label: str) -> dict[str, Any] | None:
 
 def preset_index_payload() -> dict[str, Any]:
     import api
-    from fiscal_model.ui.preset_validation import is_published_figure
 
     payload = api.list_presets().model_dump(mode="json")
     for info in payload["presets"]:
-        info["cbo_published"] = is_published_figure(info["id"], info["cbo_score"])
         info["status"] = law_status_payload(info["name"])
     return payload
 
@@ -402,30 +404,27 @@ def preset_index_payload() -> dict[str, Any]:
 def build_catalog_payload(calculator: dict[str, float] | None = None) -> list[dict[str, Any]]:
     """Build's rows. ``calculator`` maps preset id to its conventional ten-year figure.
 
-    A row whose target the validation ledger has *withdrawn* (it turned out not
-    to be a published score of the policy) does not keep that figure as its
-    list price: Build carries the calculator's own score in its place, flagged
-    unpublished (6 Dec 2026 review, finding 2.4: the -$500B and -$100B drug
-    figures were still selectable on Build after Methods withdrew them).
+    A list price is a published estimate. Where no document prints one for the
+    policy, the row carries the calculator's own score, says so in ``source``
+    and is flagged unpublished, so a package never adds up a figure nobody
+    stands behind (``planning/lanes/REVIEW_source_labels.md``).
     """
     from fiscal_model.app_data import CBO_SCORE_MAP
-    from fiscal_model.ui.preset_validation import PRESET_ID_TO_SCORECARD_ID, is_published_figure
+    from fiscal_model.ui.preset_validation import is_published_figure
     from fiscal_model.ui.tabs.deficit_target import build_catalog
-    from fiscal_model.validation.target_revisions import RETIRED_POLICY_IDS
 
     rows = []
     for option in build_catalog(CBO_SCORE_MAP).values():
         row = asdict(option)
-        withdrawn = PRESET_ID_TO_SCORECARD_ID.get(option.build_id) in RETIRED_POLICY_IDS
-        if withdrawn and calculator and option.build_id in calculator:
-            row["withdrawn_target_billions"] = row["score"]
+        published = is_published_figure(option.build_id, option.score)
+        if not published and calculator and option.build_id in calculator:
             row["score"] = round(float(calculator[option.build_id]), 1)
-            row["source"] = "This calculator (the earlier reference figure was withdrawn)"
+            row["source"] = OWN_LIST_PRICE_SOURCE
             row["source_date"] = row["source_url"] = ""
         row["exclusive_groups"] = list(option.exclusive_groups)
         row["subsumes"] = list(option.subsumes)
         row["tags"] = dict(option.tags)
-        row["cbo_published"] = False if withdrawn else is_published_figure(option.build_id, option.score)
+        row["cbo_published"] = published
         row["status"] = law_status_payload(option.label)
         rows.append(row)
     return rows

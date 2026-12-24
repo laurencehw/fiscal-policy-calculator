@@ -3,7 +3,7 @@
 // node:test can check every sentence against the data it reads. No figure is
 // typed here: every number comes from evidence, sealed, miss notes or the
 // published estimates ledger, and no two groups are ever averaged together.
-import { gapPct } from "./audit";
+import { gapPct, publishedOnlyNote } from "./audit";
 import { sameYears, termsOfRun } from "./comparisonYears";
 import { money } from "./format";
 import { plottedRecords } from "./houses";
@@ -52,6 +52,7 @@ export function blindTestLabel(name: string): string {
 export function plainCards(ev: Evidence, sealed: SealedBattery | null): PlainCard[] {
   const oos = ev.out_of_sample;
   const rec = ev.calibrated.reconstruction;
+  const recPublished = publishedOnlyNote(rec, ev.calibrated.reconstruction_published_targets);
   const designs = oos.distinct_designs;
   const cards: PlainCard[] = [
     {
@@ -72,6 +73,7 @@ export function plainCards(ev: Evidence, sealed: SealedBattery | null): PlainCar
       lines: [
         `Average gap over ${rec.n} real proposals, tariffs and enacted laws, never tuned to their answers.`,
         `${realPolicyTaxCutSentence(ev)}More varied than the options, so the gaps are wider.`,
+        ...(recPublished ? [recPublished] : []),
       ],
       href: FIGURE_TIERS.reconstruction.href,
     },
@@ -112,7 +114,7 @@ function carriedSentence(ev: Evidence): string {
 export function tunedLine(ev: Evidence): string {
   const fit = ev.calibrated.fitted;
   const loo = ev.leave_one_out;
-  return `${FIGURE_TIERS.fitted.name} (${fit.n} rows) is not a test: I set each number from a published score.${carriedSentence(ev)} The ${TUNING_STRESS_TEST.name.toLowerCase()} turns each tuned number off in turn; across ${loo.n} cases a module then misses its own target by ${gapPct(loo.mean_abs_error)} on average.`;
+  return `${FIGURE_TIERS.fitted.name} (${fit.n} rows) is not a test: I set each number from an existing score.${carriedSentence(ev)} The ${TUNING_STRESS_TEST.name.toLowerCase()} turns each tuned number off in turn; across ${loo.n} cases a module then misses its own target by ${gapPct(loo.mean_abs_error)} on average.`;
 }
 
 /** The note under the blind-test card about who published those scores. */
@@ -174,7 +176,7 @@ export function historyItems(ev: Evidence, sealed: SealedBattery | null): { lead
   const items = [
     {
       lead: "Tuning first.",
-      body: `I built the early modules to reproduce official CBO and JCT scores, so a close match on those rows tests nothing. ${fit.n} rows are marked that way today. To see how much they lean on that tuning, I turn each tuned number off in turn; without it, a module misses its own target by ${gapPct(loo.mean_abs_error)} on average (${loo.n} cases).`,
+      body: `I built the early modules to reproduce existing scores, most of them from CBO and JCT, so a close match on those rows tests nothing. ${fit.n} rows are marked that way today. To see how much they lean on that tuning, I turn each tuned number off in turn; without it, a module misses its own target by ${gapPct(loo.mean_abs_error)} on average (${loo.n} cases).`,
     },
     {
       lead: "A practice set.",
@@ -239,12 +241,13 @@ export function expertSpread(
   const records: SpreadRecord[] = plottedRecords(estimates.estimates)
     .filter((rec: PublishedEstimate) => typeof rec.deficit_effect_billions === "number")
     .map((rec) => ({
-      who: rec.publisher_label?.trim() || rec.estimator_label,
+      who: rec.estimator_label,
       figure: rec.deficit_effect_billions as number,
       window: rec.window.label,
       offWindow: rowWindow !== null && !sameYears(rec.window.label, rowWindow),
     }));
-  if (records.length < 2) return null;
+  // One scorer's own scenarios are not a disagreement between scorers.
+  if (new Set(records.map((r) => r.who)).size < 2) return null;
   const sorted = [...records].sort((a, b) => a.figure - b.figure);
   const low = sorted[0];
   const high = sorted[sorted.length - 1];

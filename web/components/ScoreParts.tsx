@@ -3,7 +3,16 @@ import Link from "next/link";
 import { EstimateTag } from "@/components/EstimateTag";
 import { money } from "@/lib/format";
 import type { EstimateIdentity } from "@/lib/identity";
-import { bandLine, checkedExtraNote, checkedSentence, hasOther, yearRows, type YearRow } from "@/lib/scoreparts";
+import {
+  bandLine,
+  checkedExtraNote,
+  checkedSentence,
+  closestFigures,
+  closestLabel,
+  hasOther,
+  yearRows,
+  type YearRow,
+} from "@/lib/scoreparts";
 import type { Credibility, ScoreResult } from "@/lib/types";
 
 export function Checked({
@@ -22,6 +31,7 @@ export function Checked({
   if (!cred) return null;
   const extra = checkedExtraNote(cred);
   const band = bandLine(cred);
+  const closest = closestFigures(cred);
   return (
     <section className="checked" id={id} aria-label="Checked against">
       <span className="tag">Checked against</span>
@@ -30,6 +40,18 @@ export function Checked({
         {checkedSentence(cred, point, window)}
         {extra ? ` ${extra}` : ""}
       </p>
+      {closest.length ? (
+        <div className="closest">
+          <p>{closestLabel(closest)}:</p>
+          <ul>
+            {closest.map((figure) => (
+              <li key={figure.url}>
+                <a href={figure.url}>{figure.source}</a>. {figure.text}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       {band?.kind === "range" ? <p>{band.text}</p> : null}
       {band?.kind === "withheld" ? (
         <p>

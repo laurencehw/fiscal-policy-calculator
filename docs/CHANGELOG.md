@@ -3,6 +3,24 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-24 — A comparison figure counts as published only when a document prints it
+
+Record: [`planning/lanes/REVIEW_source_labels.md`](../planning/lanes/REVIEW_source_labels.md). Erratum `ERR-2026-019`. No calculator score moved.
+
+- **The error.** For eleven of the 114 comparisons, no document prints the figure the calculator was compared with. Nine of them counted as published, and six proposal pages named an agency, a think tank or a budget proposal as the source. The page on ending the ACA premium credits offered "CBO's published score is -$1,100.0B" as a sentence to quote.
+- **Two do have a published score.** The 25% steel and aluminum tariff moves from −$60B to Tax Foundation's **−$123.9B** (March 2025), and the calculator reads **73.4%** over it, where the page had said 258.1%. The child credit extension moves from +$600B to the Tax Policy Center's **+$692.8B** (May 2025), and the calculator reads **13.4%** under it, where the page had said 0.0%.
+- **A caution about the tariff figure.** It comes from a copy of a page that Tax Foundation has since rewritten, and it may be a misprint. About $143B would fit the rest of its list, and the gap would then be 50%. The page says so.
+- **Six pages give no gap.** Ending the ACA premium credits, the 28% limit on charitable deductions, Pillar Two, doubling IRS enforcement, expanding drug price negotiation and international drug prices now say what I looked for and did not find, and link the closest published figures. On two of them the calculator is far from the closest one, and the page says how far.
+- **List prices on Build:** ACA premium credits −$1,100.0B → **−$840.8B**, charitable limit −$200.0B → **−$174.9B**, IRS enforcement −$340.0B → **−$60.3B**, steel and aluminum tariff −$60.0B → **−$123.9B**, and, for links to archived proposals, Pillar Two −$80.0B → **−$61.2B** and the child credit +$600.0B → **+$692.8B**. A policy without a published score is listed at the calculator's own figure and says so. No starting package changes.
+- **What counts.** Published comparisons go from 112 to **105 of 114**. The other nine rows stay on the Audit page and in the averages, and a second average without them is printed beside the first.
+- **Averages.** Real-policy checks go from 51 at 33.6% to **52 at 29.7%**. Almost all of that fall, 3.6 of 3.9 points, is the new comparison figure for steel, so it says nothing about the calculator. Over the 48 rows with a published figure the average is **29.2%**. Tuned rows go from 17 at 3.8% to **16 at 4.1%**, because the child credit row left them, and read **4.6%** over the 13 with a published figure. The leave-one-out test goes from 32.5% to **31.6%**. The 44 option checks do not move.
+- **Pages that described their score wrongly.** The child credit extension said its score came from families in the Census survey, and it repeats $60B a year. The page on drug price negotiation said 50 drugs, and the design is 50 a year. The page on doubling IRS enforcement now says that its score is what is left after the money is paid for.
+- **Where outside scorers disagree,** on the Audit page, names who made each estimate and lists a policy only when two different scorers have published a figure for it. It had credited Yale's estimate of the reciprocal tariffs to CRFB, which reprinted it, and had shown JCT's two Pillar Two scenarios as if two scorers disagreed.
+- **Two lines that were not so.** On the five tariff pages, "Why the estimates differ" said that the check answers a different question, because it starts a year before the page does. That moves the figure by less than a tenth of a percent, so the row is gone. Nine archived pages said what the policy counts at in Build's sum of list prices, and Build leaves archived policies out of its totals, so that line is gone too.
+- **Ask** passes on the reason and the closest published figures where a policy has no published score.
+- **Names:** eight proposals no longer carry a dollar figure in their name in the API, in Ask and in the older app. Old links still work.
+- **API and site data:** new fields are `target_is_published` on every scorecard row, `unpublished_entries` beside `published_entries`, `cbo_published` in the API's list of proposals, and `no_score_reason` and `closest_published` in the credibility block. `published_entries`, and `is_published_score` in new snapshots, follow the new rule. `withdrawn_target_billions` is gone from `site_data/build-catalog.json`.
+
 ## 2026-12-23 — Build's starting packages do what their cards say
 
 Record: [`planning/lanes/REVIEW_starting_packages.md`](../planning/lanes/REVIEW_starting_packages.md). Erratum `ERR-2026-018`. No calculator score, comparison or accuracy figure moved.

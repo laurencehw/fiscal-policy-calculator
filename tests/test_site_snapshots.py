@@ -342,10 +342,9 @@ def test_snapshot_validation_carries_evidence_sealed_and_rows(tmp_path: Path):
         "reconstruction": evidence["calibrated"]["reconstruction"]["n"],
         "retired": evidence["calibrated"]["retired_targets"]["n"],
     }
-    model_estimates = [r for r in rows if r["provenance"] == "model_estimate"]
-    assert model_estimates
-    assert all(r["is_published_score"] is False for r in model_estimates)
-    assert all(r["is_published_score"] is True for r in rows if r["provenance"] != "model_estimate")
+    published = {e["policy_id"]: e["target_is_published"] for e in scorecard["entries"]}
+    assert set(published.values()) == {True, False}
+    assert all(r["is_published_score"] is published[r["policy_id"]] for r in rows)
 
     # Old exports without sealed.json or scorecard.json omit those keys and still build.
     (site / "validation" / "sealed.json").unlink()

@@ -415,9 +415,10 @@ def test_loo_is_materially_worse_than_by_construction(suite):
         and c.case_id not in unfitted
     ]
     # Eight until lane REVIEW-SS-cap took the constants off two Social
-    # Security cap rows, and six until lane REVIEW-todays-law took the one
-    # off the $3.5M estate exemption.
-    assert len(fitted) >= 5, [c.case_id for c in included]
+    # Security cap rows, six until lane REVIEW-todays-law took the one off
+    # the $3.5M estate exemption, and five until lane REVIEW-source-labels
+    # moved the child credit extension onto a published score.
+    assert len(fitted) >= 4, [c.case_id for c in included]
     assert sum(fitted) / len(fitted) < 1.0
 
     # And the leakage guard the reclassification is worth nothing without: undo

@@ -359,8 +359,13 @@ def _validate_record(
             problems.append(f"{prefix}: window.label must be a non-empty string")
         start_year = window.get("start_year")
         end_year = window.get("end_year")
-        if not _is_int(start_year) or not _is_int(end_year):
-            problems.append(f"{prefix}: window start_year and end_year must be integers")
+        if start_year is None and end_year is None:
+            pass  # The document does not name its years, and window.label says so.
+        elif not _is_int(start_year) or not _is_int(end_year):
+            problems.append(
+                f"{prefix}: window start_year and end_year must both be integers, or both "
+                "null when the document does not name its years"
+            )
         elif start_year > end_year:
             problems.append(
                 f"{prefix}: window start_year ({start_year}) exceeds end_year ({end_year})"

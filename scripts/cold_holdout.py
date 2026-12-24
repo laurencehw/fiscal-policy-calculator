@@ -110,6 +110,7 @@ def build_report() -> dict:
             "official_source": e.official_source,
             "benchmark_date": e.benchmark_date,
             "provenance": getattr(e, "provenance", "unclassified"),
+            "target_is_published": e.target_is_published,
             "calibrated_to_target": getattr(e, "calibrated_to_target", True),
             "carried_from_published": getattr(e, "carried_from_published", False),
             "target_retired": getattr(e, "target_retired", False),
@@ -190,6 +191,13 @@ def build_report() -> dict:
                 for e in entries
                 if getattr(e, "provenance", "unclassified") == "model_estimate"
             ),
+        }
+
+    def _published_targets(entries) -> dict:
+        """The same tier over the rows whose comparison figure a document prints."""
+        return {
+            "summary": _agg([e for e in entries if e.target_is_published]),
+            "left_out": sorted(e.policy_id for e in entries if not e.target_is_published),
         }
 
     def _classes(entries) -> dict:
@@ -330,6 +338,11 @@ def build_report() -> dict:
             "summary": _agg(recon + last_tested),
             "policy_ids": sorted(e.policy_id for e in last_tested),
         },
+        # Some rows compare with a figure no document prints for the policy.
+        # They stay in the two tiers above, which is what every record quotes;
+        # these read each tier without them.
+        "calibrated_reference_published_targets": _published_targets(cal),
+        "uncalibrated_reconstruction_published_targets": _published_targets(recon),
     }
 
 
@@ -486,6 +499,8 @@ def _print_human(report: dict) -> None:
             " consistency only."
         )
 
+    _print_published_targets(report["calibrated_reference_published_targets"])
+
     reconstruction = report.get("uncalibrated_reconstruction")
     if reconstruction and reconstruction["summary"]["n"]:
         r = reconstruction["summary"]
@@ -518,6 +533,7 @@ def _print_human(report: dict) -> None:
                 " module began to repeat published\n  amounts. With them put back at"
                 f" the error each had then: {p['n']} @ {p['mean_abs_error']}%."
             )
+        _print_published_targets(report["uncalibrated_reconstruction_published_targets"])
 
     retired = report.get("retired_targets")
     if retired and retired["summary"]["n"]:
@@ -551,6 +567,18 @@ def _print_human(report: dict) -> None:
             " held in place. A tier that improved because a row was\n  withdrawn"
             " is not a tier that improved."
         )
+
+
+def _print_published_targets(block: dict) -> None:
+    """The tier just printed, without the rows no document gives a figure for."""
+    if not block["left_out"]:
+        return
+    p = block["summary"]
+    print(
+        f"  {len(block['left_out'])} compare with a reference figure that no document"
+        f" prints. Without them:\n  {p['n']} @ {p['mean_abs_error']}%, within 15%:"
+        f" {p['within_15pct']}/{p['n']}."
+    )
 
 
 def _print_correction(corr: dict) -> None:

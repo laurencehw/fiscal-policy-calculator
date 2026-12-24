@@ -1,8 +1,8 @@
 {
   "id": "drug-reference-pricing",
   "conventional": {
-    "policy_name": "💊 International Reference Pricing (-$100B)",
-    "policy_description": "Cap Medicare drug prices at 120% of the OECD average. No published budget score of this design exists. The earlier comparison figure came from a price index, not a cost estimate. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it.",
+    "policy_name": "💊 International Reference Pricing",
+    "policy_description": "Cap Medicare drug prices at 120% of the OECD average. No published budget score of this design is on file. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -801.0472891255658,
@@ -123,19 +123,20 @@
       "outer_low": null,
       "outer_high": null,
       "no_band_reason": "no pre-registered row scores a drug-pricing reform",
-      "own_row_policy_id": "international_reference_pricing",
-      "own_row_tier": "reconstruction",
-      "own_row_tier_label": "Unfitted reconstruction",
-      "own_row_abs_pct_error": 701.0472891255658,
-      "own_row_official_billions": -100.0,
-      "own_row_caption": "Unfitted reconstruction, 701.0% from -$100B (RAND price-comparison study) — no constant is fitted to this figure. The target itself is this model's own estimate, not a published score.",
-      "own_row_model_billions": -801.0472891255658,
+      "own_row_policy_id": null,
+      "own_row_tier": null,
+      "own_row_tier_label": null,
+      "own_row_abs_pct_error": null,
+      "own_row_official_billions": null,
+      "own_row_caption": "",
+      "own_row_model_billions": null,
       "own_row_window": null,
-      "own_row_scored_window": "FY2025-2034",
+      "own_row_scored_window": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "The drug-pricing module is an unfitted reconstruction. It misses the published scores it can be checked against by wide margins, so read its figures as illustrative.",
-        "The -$100B figure once shown as this policy's benchmark was withdrawn: it came from a RAND price index, not a budget score. Higher use of drugs whose prices fall is not modeled."
+        "The drug-pricing module is an unfitted reconstruction. One of its designs, the insulin cap, has a published score, and the calculator misses that one by more than a third. Read its figures as illustrative.",
+        "The cap is applied to every brand-name drug in Medicare that is also sold abroad. The bill CBO scored in 2019 covered selected drugs only.",
+        "Higher use of drugs whose prices fall is not modeled."
       ],
       "caption": "No error band: no pre-registered row scores a drug-pricing reform. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
       "band_eligible": false,
@@ -143,13 +144,21 @@
       "withheld_class": null,
       "withheld_class_label": null,
       "withheld_class_rows": 0,
-      "withheld_class_designs": 0
+      "withheld_class_designs": 0,
+      "no_score_reason": "I found no published score of capping every Medicare drug price at 120% of prices abroad.",
+      "closest_published": [
+        {
+          "source": "CBO, December 2019",
+          "url": "https://www.cbo.gov/publication/55936",
+          "text": "Before the 2022 law, a cap on selected drugs at 120% of the average price in six countries would have saved about $456B over 2020-2029."
+        }
+      ]
     },
     "error_message": null
   },
   "dynamic": {
-    "policy_name": "💊 International Reference Pricing (-$100B)",
-    "policy_description": "Cap Medicare drug prices at 120% of the OECD average. No published budget score of this design exists. The earlier comparison figure came from a price index, not a cost estimate. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it.",
+    "policy_name": "💊 International Reference Pricing",
+    "policy_description": "Cap Medicare drug prices at 120% of the OECD average. No published budget score of this design is on file. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -801.0472891255658,
@@ -270,19 +279,20 @@
       "outer_low": null,
       "outer_high": null,
       "no_band_reason": "no pre-registered row scores a drug-pricing reform",
-      "own_row_policy_id": "international_reference_pricing",
-      "own_row_tier": "reconstruction",
-      "own_row_tier_label": "Unfitted reconstruction",
-      "own_row_abs_pct_error": 701.0472891255658,
-      "own_row_official_billions": -100.0,
-      "own_row_caption": "Unfitted reconstruction, 701.0% from -$100B (RAND price-comparison study) — no constant is fitted to this figure. The target itself is this model's own estimate, not a published score.",
-      "own_row_model_billions": -801.0472891255658,
+      "own_row_policy_id": null,
+      "own_row_tier": null,
+      "own_row_tier_label": null,
+      "own_row_abs_pct_error": null,
+      "own_row_official_billions": null,
+      "own_row_caption": "",
+      "own_row_model_billions": null,
       "own_row_window": null,
-      "own_row_scored_window": "FY2025-2034",
+      "own_row_scored_window": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "The drug-pricing module is an unfitted reconstruction. It misses the published scores it can be checked against by wide margins, so read its figures as illustrative.",
-        "The -$100B figure once shown as this policy's benchmark was withdrawn: it came from a RAND price index, not a budget score. Higher use of drugs whose prices fall is not modeled."
+        "The drug-pricing module is an unfitted reconstruction. One of its designs, the insulin cap, has a published score, and the calculator misses that one by more than a third. Read its figures as illustrative.",
+        "The cap is applied to every brand-name drug in Medicare that is also sold abroad. The bill CBO scored in 2019 covered selected drugs only.",
+        "Higher use of drugs whose prices fall is not modeled."
       ],
       "caption": "No error band: no pre-registered row scores a drug-pricing reform. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
       "band_eligible": false,
@@ -290,7 +300,15 @@
       "withheld_class": null,
       "withheld_class_label": null,
       "withheld_class_rows": 0,
-      "withheld_class_designs": 0
+      "withheld_class_designs": 0,
+      "no_score_reason": "I found no published score of capping every Medicare drug price at 120% of prices abroad.",
+      "closest_published": [
+        {
+          "source": "CBO, December 2019",
+          "url": "https://www.cbo.gov/publication/55936",
+          "text": "Before the 2022 law, a cap on selected drugs at 120% of the average price in six countries would have saved about $456B over 2020-2029."
+        }
+      ]
     },
     "error_message": null
   },

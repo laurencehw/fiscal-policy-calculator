@@ -385,6 +385,16 @@ _CALIBRATED_SENTENCES: tuple[tuple[str, str, str], ...] = (
         "reconstruction_retired_held_in_place",
     ),
     (
+        "README.md",
+        r"prints; \*\*(?P<mean>[\d.]+)% over the (?P<n>\d+)\*\* whose figure a document prints\)",
+        "fitted_published_targets",
+    ),
+    (
+        "README.md",
+        r"mean\*\* \(\*\*(?P<mean>[\d.]+)% over the (?P<n>\d+)\*\* whose figure a document prints\)",
+        "reconstruction_published_targets",
+    ),
+    (
         "CLAUDE.md",
         r"fitted calibrated reference models \(\*\*(?P<mean>[\d.]+)% over (?P<n>\d+)\*\* benchmarks",
         "fitted",
@@ -403,6 +413,16 @@ _CALIBRATED_SENTENCES: tuple[tuple[str, str, str], ...] = (
         "CLAUDE.md",
         r"the day they were withdrawn is (?P<mean>[\d.]+)% over (?P<n>\d+)\*\*",
         "reconstruction_retired_held_in_place",
+    ),
+    (
+        "CLAUDE.md",
+        r"prints; \*\*(?P<mean>[\d.]+)% over the (?P<n>\d+)\*\* whose figure a document prints; the",
+        "fitted_published_targets",
+    ),
+    (
+        "CLAUDE.md",
+        r"scored\*\*, \*\*(?P<mean>[\d.]+)% over the (?P<n>\d+)\*\* whose figure a document prints",
+        "reconstruction_published_targets",
     ),
 )
 

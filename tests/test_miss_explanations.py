@@ -82,8 +82,9 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 #: Entries the owner has not approved. Only the owner moves a row out of this
 #: set, so a change here needs the owner's word, not a reviewer's.
 #: A new qualifying row arrives as a draft and must be added here until the owner
-#: approves it. None is waiting now.
-STILL_DRAFT: frozenset[str] = frozenset()
+#: approves it. ``steel_tariff_25`` was approved on 2026-12-07 and rewritten on
+#: 2026-12-24, when its target moved (planning/lanes/REVIEW_source_labels.md).
+STILL_DRAFT: frozenset[str] = frozenset({"steel_tariff_25"})
 
 #: Everything else was approved on 2026-12-07. The first six are lane BL1's four
 #: rows and lane BL2's two. The next two passed 15% when the income-class fix
@@ -614,5 +615,6 @@ def test_baseline_law_and_vintage_are_separate_kinds() -> None:
     # Ten until 2026-12-23, when the notes on amt_repeal_current_law and
     # pl119_21_estate_gift_exemption were approved with five others.
     assert codes.count("baseline_vintage") == 12
-    assert codes.count("baseline_law") == 5
+    # Five until 2026-12-24, when the steel tariff's note was rewritten.
+    assert codes.count("baseline_law") == 4
     assert codes.count("window_shift") == 6

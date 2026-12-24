@@ -6,6 +6,7 @@ import { FIGURE_TIERS, LEDGER_TIER_NAMES, TUNING_STRESS_TEST } from "./tiers";
 import type {
   ClassEvidenceSummary,
   Evidence,
+  EvidenceSummary,
   MissExplanationRow,
   MissExplanations,
   ScorecardEntry,
@@ -83,9 +84,9 @@ export const TIER_NOTE: Record<Tier, string> = {
   out_of_sample:
     "These are built bottom-up from IRS filer counts, the CBO baseline and each module's revenue arithmetic. No constant is fitted to these targets, and I registered each one before it was first scored. The four corporate rows are an exception. Their credit factor is calibrated to Tax Foundation and Penn Wharton estimates of other corporate rate changes (see above).",
   fitted:
-    "I set the calculator's number from a published score, so a small error here says little about accuracy. For some rows I chose a constant in the module that reproduces the score. For rows on extending the 2017 tax law I add up the amounts CBO and JCT published for each part, so the rows on the July 2025 law compare those amounts with the ones JCT published for the law that passed. For the investment tax on business owners I repeat CBO's estimate for each year. A target marked below as not published tests only that the module reproduces its own calibration.",
+    "I set the calculator's number from an existing score, so a small error here says little about accuracy. For some rows I chose a constant in the module that reproduces the score. For rows on extending the 2017 tax law I add up the amounts CBO and JCT published for each part, so the rows on the July 2025 law compare those amounts with the ones JCT published for the law that passed. For the investment tax on business owners I repeat CBO's estimate for each year. A row marked as not a published score tests only that the module reproduces its own calibration.",
   reconstruction:
-    "These are scored against a published figure that no constant is fitted to, so a miss here tells us something about the model.",
+    "No constant is fitted to the figures these rows are compared with, so a miss here tells us something about the model.",
   retired:
     "On closer reading, the target turned out not to be a published score of this policy. I keep the row on the record, with the error it carried when I withdrew it.",
 };
@@ -135,6 +136,16 @@ export function putBackNote(ev: Evidence): string[] {
   return [
     `${left.length} rows on the 2017 tax law are no longer tests, because the calculator now adds up published amounts for that law. With them put back at the gaps they last had: ${gapPct(back.mean_abs_error)} over ${back.n}.`,
   ];
+}
+
+/**
+ * How a group reads over the rows that have a published score, said beside the average over all
+ * of them and never in its place. Null when every row has one, or when an export does not say.
+ */
+export function publishedOnlyNote(all: EvidenceSummary, published: EvidenceSummary | undefined): string | null {
+  if (!published || published.n >= all.n || published.n === 0) return null;
+  const without = all.n - published.n;
+  return `${without} of the ${all.n} ${without === 1 ? "has" : "have"} no published score, only an older reference figure. Over the other ${published.n}, the average gap is ${gapPct(published.mean_abs_error)}.`;
 }
 
 /**
@@ -216,6 +227,7 @@ export function tierCards(ev: Evidence, sealed: SealedBattery | null): TierCard[
   });
 
   const rec = ev.calibrated.reconstruction;
+  const recPublished = publishedOnlyNote(rec, ev.calibrated.reconstruction_published_targets);
   const recHeld = ev.calibrated.reconstruction_retired_held_in_place;
   const retired = ev.calibrated.retired_targets;
   cards.push({
@@ -227,8 +239,9 @@ export function tierCards(ev: Evidence, sealed: SealedBattery | null): TierCard[
     within_15pct: rec.within_15pct,
     within_25pct: rec.within_25pct ?? null,
     reading:
-      "Scored against published figures that no constant is fitted to, so a miss here tells us something about the model. This is the fairer guide for policies unlike the standard rate and spending options above.",
+      "Compared with figures that no constant is fitted to, so a miss here tells us something about the model. This is the fairer guide for policies unlike the standard rate and spending options above.",
     notes: [
+      ...(recPublished ? [recPublished] : []),
       `With the ${retired.n} withdrawn ${retired.n === 1 ? "target" : "targets"} held in place at the error carried when withdrawn: ${gapPct(recHeld.mean_abs_error)} over ${recHeld.n}.`,
       ...putBackNote(ev),
     ],
@@ -238,6 +251,7 @@ export function tierCards(ev: Evidence, sealed: SealedBattery | null): TierCard[
   });
 
   const fit = ev.calibrated.fitted;
+  const fitPublished = publishedOnlyNote(fit, ev.calibrated.fitted_published_targets);
   const fitHeld = ev.calibrated.fitted_held_in_place;
   cards.push({
     id: "fitted",
@@ -248,9 +262,10 @@ export function tierCards(ev: Evidence, sealed: SealedBattery | null): TierCard[
     within_15pct: fit.within_15pct,
     within_25pct: fit.within_25pct ?? null,
     reading:
-      "I set each number from a published score, either by choosing a constant in the module that reproduces it or by using the published amounts themselves. Small gaps here say little about independent accuracy.",
+      "I set each number from an existing score, either by choosing a constant in the module that reproduces it or by using the published amounts themselves. Small gaps here say little about independent accuracy.",
     notes: [
-      `Holding in place the rows whose published target was later corrected: ${gapPct(fitHeld.mean_abs_error)} over ${fitHeld.n}.`,
+      ...(fitPublished ? [fitPublished] : []),
+      `Holding in place the rows whose target was later corrected: ${gapPct(fitHeld.mean_abs_error)} over ${fitHeld.n}.`,
     ],
     held_in_place_n: fitHeld.n,
     held_in_place_mean_abs_error: fitHeld.mean_abs_error,
@@ -280,7 +295,7 @@ export function tierCards(ev: Evidence, sealed: SealedBattery | null): TierCard[
  * Explicit map from scorecard `official_source` and sealed `source` strings to short
  * publishing-house names. Built from every distinct published source in
  * site_data/validation/scorecard.json and site_data/validation/sealed.json.
- * Anything unrecognized (e.g. "Biden proposal", "Obama/Biden proposal") is omitted.
+ * Anything unrecognized is omitted.
  */
 const BENCH_SOURCE_RULES: readonly [RegExp, string][] = [
   [/\bCBO\b|Congressional Budget Office/i, "CBO"],
@@ -294,15 +309,15 @@ const BENCH_SOURCE_RULES: readonly [RegExp, string][] = [
 
 /**
  * Distinct publishing houses behind the published benchmark rows.
- * Rows with provenance "model_estimate" are not published scores and contribute nothing.
+ * A row whose figure no document prints is not a published score and contributes nothing.
  */
 export function benchSources(
-  entries: Pick<ScorecardEntry, "official_source" | "provenance">[],
+  entries: Pick<ScorecardEntry, "official_source" | "provenance" | "target_is_published">[],
   sealed: SealedBattery | null,
 ): string[] {
   const texts: string[] = [];
   for (const entry of entries) {
-    if (entry.provenance === "model_estimate") continue;
+    if (notPublishedNote(entry) !== null) continue;
     if (entry.official_source) texts.push(entry.official_source);
   }
   if (sealed) {
@@ -317,6 +332,23 @@ export function benchSources(
     }
   }
   return BENCH_SOURCE_RULES.map(([, name]) => name).filter((name) => found.has(name));
+}
+
+/** What the ledger prints in place of a source when no document prints a row's figure, else null. */
+export function notPublishedNote(
+  entry: Pick<ScorecardEntry, "provenance" | "target_is_published">,
+): string | null {
+  if (entry.provenance === "model_estimate") return "Not a published score: this repository's own estimate";
+  return entry.target_is_published === false ? "Not a published score" : null;
+}
+
+/** The heading over a ledger group's comparison figures: "Published" only where every row's figure is. */
+export function comparisonHeading(
+  tier: Tier,
+  rows: readonly Pick<ScorecardEntry, "provenance" | "target_is_published">[],
+): "Target" | "Published" | "Compared with" {
+  if (tier === "fitted") return "Target";
+  return rows.every((row) => notPublishedNote(row) === null) ? "Published" : "Compared with";
 }
 
 /** Join names in house prose style: "A, B and C". */

@@ -17,7 +17,7 @@ const ENDPOINTS: { path: string; returns: string }[] = [
   {
     path: "/presets",
     returns:
-      "Every Explore preset with its ten-year conventional and dynamic figures and the published score it is checked against.",
+      "Every Explore preset with its ten-year conventional and dynamic figures and, where there is one, the published score it is checked against.",
   },
   {
     path: "/presets/{id}",
@@ -176,14 +176,16 @@ years <- one$conventional$year_by_year`}</code>
         <p>
           A snapshot carries the same caveats as the pages. Report the validation tiers separately. I registered the
           pre-registered rows before scoring them, though I later studied their misses to fix the model. I never used
-          the sealed checks to fix the model. I set the calibrated presets from published scores, so a close match
+          the sealed checks to fix the model. I set the calibrated presets from existing scores, so a close match
           there is not a test. <Link href="/methods">Methods</Link> explains each tier. Snapshots written from December 2026 also
           carry the sealed checks and every benchmark row with its tier. Presets scored against law from before July
           2025 say so in their <code>law_status</code> field. The five tariff presets are measured against the
           tariffs in place in 2024, and the IRS funding preset against the law before the 2022 act that provided
-          the money. Since December 2026 their <code>scored_against</code> field says so. Build&apos;s list prices
-          are standalone scores that the site adds up. Build&apos;s calculator total, shown beside that sum, is
-          built from the presets&apos; own figures.
+          the money. Since December 2026 their <code>scored_against</code> field says so. Where a preset&apos;s{" "}
+          <code>is_published_score</code> is false, no published score of that exact policy is on file. Since 24
+          December 2026 some of those records also say why, and name the closest published figures. Build&apos;s list
+          prices are standalone scores that the site adds up, the calculator&apos;s own where no published one is on
+          file. Build&apos;s calculator total, shown beside that sum, is built from the presets&apos; own figures.
         </p>
         <p>
           The fingerprint covers everything in the snapshot apart from its id, dates, notes, commit and chain fields.

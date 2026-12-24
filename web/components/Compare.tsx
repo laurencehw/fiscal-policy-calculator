@@ -99,7 +99,7 @@ export function Compare({ cards, buildHref = null }: { cards: CompareCard[]; bui
                     <span className="tag"> · {direction(published.value)}</span>
                   </>
                 ) : (
-                  "I have no published score for this proposal."
+                  "I have no published score to set beside it."
                 )}
               </dd>
               <dt>Checked as</dt>

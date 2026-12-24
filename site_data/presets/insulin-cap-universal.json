@@ -134,7 +134,7 @@
       "own_row_scored_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "The drug-pricing module is an unfitted reconstruction. It misses the published scores it can be checked against by wide margins, so read its figures as illustrative.",
+        "The drug-pricing module is an unfitted reconstruction. One of its designs, the insulin cap, has a published score, and the calculator misses that one by more than a third. Read its figures as illustrative.",
         "A cap on what patients pay moves cost to insurers and, through subsidies, to the government; CBO scores it as adding about $11B to the deficit. Extra insulin use and growth in insulin spending over the decade are not modeled."
       ],
       "caption": "No error band: no pre-registered row scores a drug-pricing reform. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
@@ -143,7 +143,9 @@
       "withheld_class": null,
       "withheld_class_label": null,
       "withheld_class_rows": 0,
-      "withheld_class_designs": 0
+      "withheld_class_designs": 0,
+      "no_score_reason": null,
+      "closest_published": []
     },
     "error_message": null
   },
@@ -281,7 +283,7 @@
       "own_row_scored_window": "FY2025-2034",
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "The drug-pricing module is an unfitted reconstruction. It misses the published scores it can be checked against by wide margins, so read its figures as illustrative.",
+        "The drug-pricing module is an unfitted reconstruction. One of its designs, the insulin cap, has a published score, and the calculator misses that one by more than a third. Read its figures as illustrative.",
         "A cap on what patients pay moves cost to insurers and, through subsidies, to the government; CBO scores it as adding about $11B to the deficit. Extra insulin use and growth in insulin spending over the decade are not modeled."
       ],
       "caption": "No error band: no pre-registered row scores a drug-pricing reform. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
@@ -290,7 +292,9 @@
       "withheld_class": null,
       "withheld_class_label": null,
       "withheld_class_rows": 0,
-      "withheld_class_designs": 0
+      "withheld_class_designs": 0,
+      "no_score_reason": null,
+      "closest_published": []
     },
     "error_message": null
   },

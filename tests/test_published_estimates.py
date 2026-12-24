@@ -52,6 +52,7 @@ PENDING_PRESET_FILES = {
     "carbon-tax-25",
     "carbon-tax-50",
     "ctc-expansion-2021",
+    "ctc-extension",
     "eitc-childless-expansion",
     "estate-exemption-3-5m",
     "estate-repeal",
@@ -62,6 +63,7 @@ PENDING_PRESET_FILES = {
     "ss-cap-90pct",
     "ss-cap-eliminate",
     "step-up-basis-eliminate",
+    "tariff-steel-aluminum-25pct",
     "tcja-extension-no-salt-cap",
 }
 
@@ -188,6 +190,7 @@ def test_a_pending_scorecard_target_is_the_target_the_scorecard_uses() -> None:
         "carbon-tax-50": "carbon_tax_50",
         "corporate-15pct": "corporate_15_current_law",
         "ctc-expansion-2021": "ctc_2021_current_law",
+        "ctc-extension": "ctc_extension",
         "eitc-childless-expansion": "eitc_childless_2021_indexed",
         "estate-exemption-3-5m": "biden_estate_reform",
         "estate-repeal": "eliminate_estate_tax",
@@ -197,6 +200,7 @@ def test_a_pending_scorecard_target_is_the_target_the_scorecard_uses() -> None:
         "ss-cap-90pct": "ss_cap_90_pct",
         "ss-cap-eliminate": "ss_eliminate_cap",
         "step-up-basis-eliminate": "gains_at_death_no_exemption",
+        "tariff-steel-aluminum-25pct": "steel_tariff_25",
         "tcja-extension-no-salt-cap": "tcja_no_salt_cap",
         "tcja-full-extension": "tcja_full_extension",
     }
@@ -337,6 +341,10 @@ def _mutate_window_start_after_end(ledger: dict[str, list[dict[str, Any]]]) -> N
     ledger["corporate-28pct"][0]["window"]["end_year"] = 2025
 
 
+def _mutate_window_with_one_year(ledger: dict[str, list[dict[str, Any]]]) -> None:
+    ledger["corporate-28pct"][0]["window"]["end_year"] = None
+
+
 def _mutate_supersedes_unknown(ledger: dict[str, list[dict[str, Any]]]) -> None:
     ledger["corporate-28pct"][0]["provenance"]["supersedes"] = (
         "corporate-28pct__does_not_exist"
@@ -389,6 +397,7 @@ def _mutate_variant_label_duplicate_on_sibling(ledger: dict[str, list[dict[str, 
         (_mutate_unknown_reason_code, "unknown code"),
         (_mutate_unknown_key, "unknown keys"),
         (_mutate_window_start_after_end, "exceeds end_year"),
+        (_mutate_window_with_one_year, "must both be integers, or both null"),
         (_mutate_supersedes_unknown, "unknown estimate_id"),
         (_mutate_unknown_preset_id, "unknown preset_id"),
         (_mutate_variant_label_too_long, "variant_label must be null or a 1 to 60"),
@@ -409,6 +418,28 @@ def test_ledger_problems_catches_each_violation(
     problems = ledger_problems(mutated)
     assert problems, f"expected a problem containing {expected_fragment!r}"
     assert any(expected_fragment in msg for msg in problems), problems
+
+
+def test_a_window_may_leave_out_the_years_its_document_does_not_name() -> None:
+    """The label then says so. The schema and the ledger check agree on the rule."""
+    jsonschema = pytest.importorskip("jsonschema")
+    validator = jsonschema.Draft202012Validator(
+        json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+    )
+
+    def verdicts(start_year: int | None, end_year: int | None) -> tuple[bool, bool]:
+        record = _valid_record()
+        record["window"].update(start_year=start_year, end_year=end_year)
+        document = {"preset_id": "corporate-28pct", "estimates": [record]}
+        return validator.is_valid(document), ledger_problems({"corporate-28pct": [record]}) == []
+
+    assert verdicts(2025, 2034) == (True, True)
+    assert verdicts(None, None) == (True, True)
+    assert verdicts(2025, None) == (False, False)
+    assert verdicts(None, 2034) == (False, False)
+    (steel,) = load_ledger()["tariff-steel-aluminum-25pct"]
+    assert (steel["window"]["start_year"], steel["window"]["end_year"]) == (None, None)
+    assert "does not say which" in steel["window"]["label"]
 
 
 def test_verified_primary_accepts_verbatim_figure_with_commas_or_rounding() -> None:

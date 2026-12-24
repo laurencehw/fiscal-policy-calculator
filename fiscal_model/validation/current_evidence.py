@@ -288,6 +288,16 @@ def build_payload(
             ),
             "carried_from_published": int(calibrated_tiers["carried_from_published"]),
             "no_longer_tested_ids": list(calibrated_tiers["no_longer_tested_ids"]),
+            # The two tiers again, over the rows whose comparison figure a
+            # document prints, and the rows that leaves out.
+            "fitted_published_targets": _summary(calibrated_tiers["fitted_published_targets"]),
+            "reconstruction_published_targets": _summary(
+                calibrated_tiers["reconstruction_published_targets"]
+            ),
+            "unpublished_target_ids": {
+                key: list(ids)
+                for key, ids in calibrated_tiers["unpublished_target_ids"].items()
+            },
             "retired_targets": {
                 "n": retired["summary"]["n"],
                 "policy_ids": sorted(entry["policy_id"] for entry in retired["entries"]),
@@ -308,7 +318,7 @@ def build_payload(
                 "Tiers are never combined."
             ),
             "size_basis": (
-                "Absolute published ten-year figure, billions of nominal dollars."
+                "Absolute ten-year comparison figure, billions of nominal dollars."
             ),
             "tiers": {
                 "out_of_sample": slice_tier(oos_entries),

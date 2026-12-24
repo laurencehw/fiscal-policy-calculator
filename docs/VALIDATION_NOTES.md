@@ -1513,9 +1513,10 @@ these rows as accuracy statements:
   that had been papering over the share-link half of the problem are gone, and
   `tests/test_validation_runners.py` pins the join — plus the general form of
   the rule, that no `CBO_SCORE_MAP` label may resolve to a preset id under a
-  different spelling. **Which figure is right remains unknown**: no Tax
-  Foundation or TPC publication states a 25%-rate steel-and-aluminium ten-year
-  estimate, and -$15B is annual-scale. See §8.3.
+  different spelling. **Neither figure was right.** Tax Foundation's list of 3
+  March 2025 puts the 25% tariff at -$123.9B over ten years, and the target moved
+  there on 2026-12-24 (`planning/lanes/REVIEW_source_labels.md`). This note had
+  said that no such estimate was published. See §8.3.
 
 ### 7.3 Drug pricing (3 cases, mean 277.8%, 0 fitted) — repaired in Wave 1 (L7), rebuilt in Wave 4 (PR #109)
 
@@ -1940,16 +1941,17 @@ receipts, their targets and their gaps.*
 
 The Generic tier
 has none at all, `biden_high_income_tax` having gone through the Tier-1 manifest
-as `.v2` at -$245.9B. `EXAMINED_NOT_REVISED` now holds **six** verdicts, adding
+as `.v2` at -$245.9B. `EXAMINED_NOT_REVISED` held **six** verdicts then, adding
 `steel_tariff_25` and `eliminate_mortgage` to the three above and, in PR #122,
 **`repeal_ptc`** — whose −$1,100B is no longer untraceable and whose trace is the
-reason not to adopt it. CBO/JCT pub. 51298 (June 2024) Table 2 prints $966B of
+reason not to adopt it. (It holds six today as well, but not the same six: read them
+from `target_revisions.py`.) CBO/JCT pub. 51298 (June 2024) Table 2 prints $966B of
 premium-tax-credit outlays plus $176B of revenue reductions over FY2025-2034,
 **$1,142B, 3.8% from the carried figure** — a *baseline projection sitting in a
 repeal-score column*, carrying no coverage response and no interaction with
 Medicaid, employer coverage or taxable wages. Adopting it would have made the row
-worse (18.5% → 21.5% then; 29.6% → 32.2% now), and no scored repeal exists to
-move to: CBO/JCT pub. 61734 (Sept 2025), the most recent marketplace menu,
+worse (18.5% → 21.5% then; 29.6% → 32.2% now), and no score of ending the credits
+on their own has been found to move to: CBO/JCT pub. 61734 (Sept 2025), the most recent marketplace menu,
 contains no option eliminating the credit at all, and the 2018/2020/2022/2025
 Options volumes carry none either. The mismatch was in the **shape** as much as
 the target — and **Wave 7's PR #131 closed the shape half, which turned the

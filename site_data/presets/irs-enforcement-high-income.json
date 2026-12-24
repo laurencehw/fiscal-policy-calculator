@@ -2,7 +2,7 @@
   "id": "irs-enforcement-high-income",
   "conventional": {
     "policy_name": "🔍 High-Income Enforcement",
-    "policy_description": "Targeted enforcement on returns above \\$400K and large partnerships, at \\$5B a year. No official score: nothing published scores a targeted increase. CBO scores untargeted funding only: \\$20B of funding for a -\\$41B deficit effect and \\$40B for -\\$63B (publication 59972, FY2024-2034). The figure shown is this calculator's own estimate.",
+    "policy_description": "Targeted enforcement on returns above \\$400K and large partnerships, at \\$5B a year. No official score of a targeted increase was found. CBO has scored untargeted funding: \\$20B of funding for a -\\$41B deficit effect and \\$40B for -\\$63B (publication 59972, FY2024-2034). The figure shown is this calculator's own estimate.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -236.11757484374996,
@@ -143,13 +143,15 @@
       "withheld_class": null,
       "withheld_class_label": null,
       "withheld_class_rows": 0,
-      "withheld_class_designs": 0
+      "withheld_class_designs": 0,
+      "no_score_reason": null,
+      "closest_published": []
     },
     "error_message": null
   },
   "dynamic": {
     "policy_name": "🔍 High-Income Enforcement",
-    "policy_description": "Targeted enforcement on returns above \\$400K and large partnerships, at \\$5B a year. No official score: nothing published scores a targeted increase. CBO scores untargeted funding only: \\$20B of funding for a -\\$41B deficit effect and \\$40B for -\\$63B (publication 59972, FY2024-2034). The figure shown is this calculator's own estimate.",
+    "policy_description": "Targeted enforcement on returns above \\$400K and large partnerships, at \\$5B a year. No official score of a targeted increase was found. CBO has scored untargeted funding: \\$20B of funding for a -\\$41B deficit effect and \\$40B for -\\$63B (publication 59972, FY2024-2034). The figure shown is this calculator's own estimate.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -236.11757484374996,
@@ -290,7 +292,9 @@
       "withheld_class": null,
       "withheld_class_label": null,
       "withheld_class_rows": 0,
-      "withheld_class_designs": 0
+      "withheld_class_designs": 0,
+      "no_score_reason": null,
+      "closest_published": []
     },
     "error_message": null
   },

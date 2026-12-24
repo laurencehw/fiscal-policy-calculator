@@ -27,9 +27,9 @@ from .provenance import (
     LINE_ITEM_DIFFERS,
     MODEL_ESTIMATE,
     PROVENANCE_LEVELS,
-    UNCLASSIFIED,
     classify_provenance,
 )
+from .published_figures import target_is_published
 from .specialized import (
     validate_all_amt,
     validate_all_capital_gains,
@@ -152,6 +152,10 @@ class ScorecardEntry:
     #: ``secondhand`` / ``model_estimate`` / ``unclassified``. See
     #: :mod:`.provenance`.
     provenance: str = "unclassified"
+    #: Whether a document outside this repository prints the target for this
+    #: policy (:mod:`.published_figures`). Where it is ``False`` the error is a
+    #: distance from a figure nobody published.
+    target_is_published: bool = False
     #: Whether the module carries a constant fitted to reproduce this target.
     #: True for the nine original specialized suites (a Poor there is a genuine
     #: calibration regression); False for module reconstructions that have
@@ -256,6 +260,18 @@ class ScorecardEntry:
         # the row into a test.
         carried = bool(params.get("carried_from_published", False))
         declared = bool(params.get("calibrated_to_target", True))
+        provenance = classify_provenance(
+            policy_id=r.policy_id,
+            official_source=r.official_source,
+            benchmark_url=r.benchmark_url,
+            official_10yr=float(r.official_10yr),
+            benchmark_kind=r.benchmark_kind,
+            declared=(
+                source.provenance if source is not None
+                else params.get("provenance")
+            ),
+        )
+        published = target_is_published(r.policy_id, float(r.official_10yr), provenance)
         return cls(
             category=category,
             policy_id=r.policy_id,
@@ -263,8 +279,16 @@ class ScorecardEntry:
             official_10yr_billions=float(r.official_10yr),
             official_source=r.official_source,
             benchmark_kind=r.benchmark_kind,
-            benchmark_date=(source.date if source and source.date else r.benchmark_date),
-            benchmark_url=(source.url if source and source.url else r.benchmark_url),
+            benchmark_date=(
+                (source.date if source and source.date else r.benchmark_date)
+                if published
+                else None
+            ),
+            benchmark_url=(
+                (source.url if source and source.url else r.benchmark_url)
+                if published
+                else None
+            ),
             model_10yr_billions=float(r.model_10yr),
             difference_billions=float(r.difference),
             percent_difference=float(r.percent_difference),
@@ -276,17 +300,8 @@ class ScorecardEntry:
             scored_window=(
                 f"FY{r.scored_years[0]}-{r.scored_years[1]}" if r.scored_years else None
             ),
-            provenance=classify_provenance(
-                policy_id=r.policy_id,
-                official_source=r.official_source,
-                benchmark_url=r.benchmark_url,
-                official_10yr=float(r.official_10yr),
-                benchmark_kind=r.benchmark_kind,
-                declared=(
-                    source.provenance if source is not None
-                    else params.get("provenance")
-                ),
-            ),
+            provenance=provenance,
+            target_is_published=published,
             calibrated_to_target=(
                 (carried or (declared and not superseded))
                 and retired_revision is None
@@ -363,25 +378,23 @@ class ScorecardSummary:
     calibrated_provenance_breakdown: dict[str, int] = field(default_factory=dict)
     #: Calibrated-tier size, including the illustrative entries.
     calibrated_entries: int = 0
-    #: Calibrated entries whose target is a published figure — the honest
-    #: headline count. Excludes ``model_estimate`` entries (plan §5.2) *and*
-    #: ``unclassified`` ones: "no published score exists" and "nobody has
-    #: established whether one exists" are different states, and neither
-    #: belongs in a count captioned "against a published figure".
+    #: Calibrated entries whose target a document prints for the policy
+    #: (:mod:`.published_figures`).
     calibrated_published_entries: int = 0
     #: Calibrated entries scored against a model estimate rather than a
     #: published score. Kept as labelled illustrations, reported separately.
     calibrated_model_estimate_entries: int = 0
-    #: **The headline count.** Entries across both tiers whose target is a
-    #: published figure. This is what the footer and the README quote:
-    #: ``total_entries`` includes the illustrations, which are not benchmarks
-    #: and must never be counted as "policies validated against CBO/JCT".
-    #: ``unclassified`` entries are excluded too — the sourcing pass left that
-    #: bucket empty, and if a future benchmark lands in it the headline should
-    #: shrink until someone establishes where its target came from.
+    #: **The headline count.** Entries across both tiers whose target a document
+    #: prints for the policy (:mod:`.published_figures`). This is what the footer
+    #: and the README quote. ``total_entries`` also includes the rows below, which
+    #: must never be counted as "policies validated against CBO/JCT".
     published_entries: int = 0
-    #: Entries across both tiers scored against a model estimate. Reported as
-    #: "illustrations (no official score)", never folded into the headline.
+    #: Entries across both tiers whose target nobody published for the policy: a
+    #: figure known only secondhand, one its source does not print, a withdrawn
+    #: one, or this repository's own estimate. The rest of ``total_entries``.
+    unpublished_entries: int = 0
+    #: Entries across both tiers scored against a model estimate, which are some
+    #: of :attr:`unpublished_entries`.
     model_estimate_entries: int = 0
     #: Entries whose target was actually read out of the primary document.
     #: Strictly smaller than ``line_item + line_item_differs``: a few entries
@@ -549,13 +562,10 @@ def compute_scorecard(
         provenance_breakdown=provenance_breakdown,
         calibrated_provenance_breakdown=calibrated_provenance,
         calibrated_entries=len(calibrated),
-        calibrated_published_entries=len(calibrated)
-        - calibrated_provenance[MODEL_ESTIMATE]
-        - calibrated_provenance[UNCLASSIFIED],
+        calibrated_published_entries=sum(1 for e in calibrated if e.target_is_published),
         calibrated_model_estimate_entries=calibrated_provenance[MODEL_ESTIMATE],
-        published_entries=len(entries)
-        - provenance_breakdown[MODEL_ESTIMATE]
-        - provenance_breakdown[UNCLASSIFIED],
+        published_entries=sum(1 for e in entries if e.target_is_published),
+        unpublished_entries=sum(1 for e in entries if not e.target_is_published),
         model_estimate_entries=provenance_breakdown[MODEL_ESTIMATE],
         transcribed_entries=sum(1 for e in entries if e.transcribed),
         line_item_differs_entries=provenance_breakdown[LINE_ITEM_DIFFERS],

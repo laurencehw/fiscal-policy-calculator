@@ -144,7 +144,9 @@
       "withheld_class": "agi_inclusive_surtax",
       "withheld_class_label": "AGI-inclusive surtax",
       "withheld_class_rows": 4,
-      "withheld_class_designs": 2
+      "withheld_class_designs": 2,
+      "no_score_reason": null,
+      "closest_published": []
     },
     "error_message": null
   },
@@ -292,7 +294,9 @@
       "withheld_class": "agi_inclusive_surtax",
       "withheld_class_label": "AGI-inclusive surtax",
       "withheld_class_rows": 4,
-      "withheld_class_designs": 2
+      "withheld_class_designs": 2,
+      "no_score_reason": null,
+      "closest_published": []
     },
     "error_message": null
   },

@@ -19,7 +19,7 @@ SIZE_BUCKETS: tuple[tuple[str, str, float, float | None], ...] = (
     ("over_1000", "Over $1,000B", 1000.0, None),
 )
 
-#: Direction is the fiscal sign of the published score and nothing else. The
+#: Direction is the fiscal sign of the comparison figure and nothing else. The
 #: rows outside the pre-registered classes carry no reliable tax-or-spending
 #: label (a premium credit, an enforcement budget and a drug-price rule are
 #: none of them plainly one or the other), so the split does not claim one.
@@ -33,6 +33,8 @@ SOURCES: tuple[tuple[str, str], ...] = (
     ("jct", "JCT"),
     ("treasury", "Treasury"),
     ("other", "Other publishers"),
+    # A row whose comparison figure no document prints has no publisher.
+    ("unpublished", "No published score"),
 )
 
 _CBO_RE = re.compile(
@@ -46,9 +48,9 @@ _JCT_RE = re.compile(
 
 
 def direction_of(published_10yr_billions: float) -> str:
-    """Return the fiscal direction of one non-zero published score.
+    """Return the fiscal direction of one non-zero comparison figure.
 
-    Positive published ten-year figures add to the deficit; negative figures
+    Positive ten-year figures add to the deficit; negative figures
     reduce it (the scorecard's sign convention, which the band gate also reads).
     """
     value = float(published_10yr_billions)
@@ -183,7 +185,12 @@ def slice_tier(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
             continue
         direction_buckets[direction_of(published)].append(row)
         size_buckets[size_bucket_of(published)].append(row)
-        source_buckets[source_of(str(row.get("official_source") or ""))].append(row)
+        source = (
+            source_of(str(row.get("official_source") or ""))
+            if row.get("target_is_published", True)
+            else "unpublished"
+        )
+        source_buckets[source].append(row)
 
     return {
         "n": len(rows),

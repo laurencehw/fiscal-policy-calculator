@@ -53,7 +53,7 @@ PRESET_ID_TO_SCORECARD_ID: dict[str, str] = {
     "corporate-28pct": "corporate_28_current_law",  # reconstruction, 32.0%
     "corporate-15pct": "corporate_15_current_law",  # reconstruction, 15.6%
     "ctc-expansion-2021": "ctc_2021_current_law",  # reconstruction, 5.0%
-    "ctc-extension": "ctc_extension",  # fitted, 0.0%
+    "ctc-extension": "ctc_extension",  # reconstruction, 13.4%
     "eitc-childless-expansion": "eitc_childless_2021_indexed",  # reconstr., 2.5%
     "estate-extend-tcja": "extend_tcja_exemption",  # fitted, 0.0%
     "estate-exemption-3-5m": "biden_estate_reform",  # reconstruction, 22.9%
@@ -99,7 +99,7 @@ PRESET_ID_TO_SCORECARD_ID: dict[str, str] = {
     "tariff-universal-10pct": "trump_universal_10",  # reconstruction, 42.0%
     "tariff-china-60pct": "trump_china_60",  # reconstruction, 44.3%
     "tariff-auto-25pct": "auto_tariff_25",  # reconstruction, 52.8%
-    "tariff-steel-aluminum-25pct": "steel_tariff_25",  # reconstruction, 11.9%
+    "tariff-steel-aluminum-25pct": "steel_tariff_25",  # reconstruction, 73.4%
     "tariff-reciprocal": "reciprocal_tariffs",  # reconstruction, 6.9% (range)
     "ira-clean-energy-repeal": "repeal_ira_credits",  # fitted, 0.0%
     "carbon-tax-50": "carbon_tax_50",  # reconstruction, 8.6%
@@ -476,6 +476,7 @@ def _scorecard_index() -> dict[str, dict]:
             "url": e.benchmark_url,
             "category": e.category,
             "provenance": e.provenance,
+            "target_is_published": e.target_is_published,
             "calibrated_to_target": e.calibrated_to_target,
             "declared_calibrated_to_target": e.declared_calibrated_to_target,
             "carried_from_published": e.carried_from_published,
@@ -575,10 +576,12 @@ def _range_clause(entry: dict) -> str:
 
 
 def _provenance_clause(entry: dict) -> str:
-    """Name a target that is not a published figure. Six rows still are not."""
+    """Say so when nobody published the figure the row compares with."""
+    if entry["target_is_published"]:
+        return ""
     if str(entry.get("provenance", "")) == "model_estimate":
         return " The target itself is this model's own estimate, not a published score."
-    return ""
+    return " That figure is not a published score of this policy."
 
 
 def _caption(entry: dict, tier: str) -> str:
@@ -668,8 +671,7 @@ def get_validation_badge(preset_name: str) -> dict | None:
 #: ``get_validation_badge`` for its badge caption, prints the figure itself.
 ILLUSTRATIVE_ROW_NOTE_NO_FIGURE = (
     "↳ Illustrative — an unfitted reconstruction, not a validated score. "
-    "Its distance from the published figure is on Explore and in the "
-    "validation scorecard."
+    "What it can be compared with is on its Explore page."
 )
 
 
@@ -712,20 +714,21 @@ def presets_without_a_row() -> tuple[str, ...]:
 def is_published_figure(preset_id: str, score: float | None) -> bool:
     """Whether ``score`` (a preset's or Build row's figure) is a published estimate.
 
-    False when there is no figure, when the scorecard row behind it is a retired
-    target, or when its provenance is this repository's own estimate
-    (``model_estimate``). Surfaces use this so a figure is never labelled
-    "published" unless someone outside this repository published it.
+    False when there is no figure, and when the source behind the preset's
+    scorecard row does not print it. A figure with no scorecard row is a Build
+    list price that names its own page. Reads the source records, so it never
+    materializes the scorecard.
     """
     if score is None:
         return False
-    from fiscal_model.validation.provenance import MODEL_ESTIMATE
-    from fiscal_model.validation.target_revisions import RETIRED_POLICY_IDS
+    row_id = PRESET_ID_TO_SCORECARD_ID.get(preset_id)
+    if row_id is None:
+        return True
+    from fiscal_model.validation.benchmark_sources import source_for
+    from fiscal_model.validation.published_figures import target_is_published
 
-    if PRESET_ID_TO_SCORECARD_ID.get(preset_id) in RETIRED_POLICY_IDS:
-        return False
-    badge = get_validation_badge(preset_id)
-    return not (badge is not None and badge.get("provenance") == MODEL_ESTIMATE)
+    source = source_for(row_id)
+    return source is not None and target_is_published(row_id, score, source.provenance)
 
 
 __all__ = [

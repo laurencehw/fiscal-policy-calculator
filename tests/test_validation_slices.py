@@ -196,6 +196,18 @@ def test_slice_tier_synthetic() -> None:
         assert empty_cell["worst_policy_id"] is None
 
 
+def test_a_row_whose_figure_nobody_published_has_no_publisher() -> None:
+    row = {
+        "policy_id": "repeal_ptc",
+        "official_10yr_billions": -1100.0,
+        "abs_percent_error": 29.6,
+        "official_source": "Reference figure, no published score",
+        "target_is_published": False,
+    }
+    by_source = slice_tier([row])["by_source"]
+    assert [cell["key"] for cell in by_source if cell["n"]] == ["unpublished"]
+
+
 def _all_dict_keys(node: Any) -> list[str]:
     keys: list[str] = []
     if isinstance(node, dict):

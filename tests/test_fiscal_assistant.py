@@ -188,6 +188,52 @@ class TestTools:
         undated = next(name for name in PRESET_POLICIES if name not in POLICY_STATUS_MAP)
         assert "legal_status" not in tools.dispatch("get_preset", {"name": undated})
 
+    @pytest.mark.parametrize(
+        "preset_id",
+        [
+            "aca-ptc-repeal",
+            "charitable-deduction-cap",
+            "pillar-two-adoption",
+            "irs-enforcement-double",
+            "drug-negotiation-expand",
+            "drug-reference-pricing",
+        ],
+    )
+    def test_a_preset_without_a_published_score_offers_no_figure_as_its_score(
+        self, tools: AssistantTools, preset_id: str
+    ) -> None:
+        """Quoting the app's own reference figure would credit it to somebody."""
+        from fiscal_model.preset_ids import label_for_preset_id
+        from fiscal_model.validation.credibility import no_published_score
+
+        label = label_for_preset_id(preset_id)
+        unscored = no_published_score(label)
+        assert unscored is not None
+        rows = tools.dispatch("get_validation_scorecard", {"filter": label})["rows"]
+        assert [row["preset_name"] for row in rows] == [label]
+        for answer in (rows[0], tools.dispatch("get_preset", {"name": label})["official_score"]):
+            assert "official_score" not in answer and "official_score_billions" not in answer
+            assert "source" not in answer
+            assert answer["no_published_score"] == unscored.reason
+            assert [f["source_url"] for f in answer["closest_published_figures"]] == [
+                figure.url for figure in unscored.closest
+            ]
+        record = tools.provenance[-1]
+        assert {figure.url for figure in unscored.closest} <= set(record["urls"])
+        assert all(
+            source["title"].startswith("Closest published figure to")
+            for source in record["sources"]
+            if source["url"]
+        )
+
+    def test_the_scorecard_answer_says_when_rows_are_left_out(self, tools: AssistantTools) -> None:
+        full = tools.dispatch("get_validation_scorecard", {})
+        assert full["n_rows"] == len(CBO_SCORE_MAP)
+        left_out = full["n_rows"] - len(full["rows"])
+        assert left_out > 0
+        assert full["note"].startswith(f"{left_out} more rows are not shown.")
+        assert "note" not in tools.dispatch("get_validation_scorecard", {"filter": "tariff"})
+
     def test_get_preset_unknown(self, tools: AssistantTools) -> None:
         result = tools.dispatch("get_preset", {"name": "nope"})
         assert "error" in result

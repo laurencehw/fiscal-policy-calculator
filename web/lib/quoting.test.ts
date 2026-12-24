@@ -15,7 +15,7 @@ const PRE_2025_DONT =
   "Do not quote this as the cost of enacting the proposal today. It is measured against the tax law in force before July 2025.";
 const WINDOW_DONT =
   "Do not quote the gap between the two figures without saying they cover different ten-year windows.";
-const NO_PUBLISHED_DONT = "Do not describe this figure as checked against a published score. None is on file.";
+const NO_PUBLISHED_DONT = "Do not describe this figure as checked against a published score. It has not been.";
 const CONVENTIONAL_DONT =
   "This is a conventional score, which leaves out the proposal's effect on the size of the economy. Do not set it beside a dynamic score without saying so.";
 
@@ -92,7 +92,7 @@ test("no published score", () => {
 
   assert.equal(
     guide.sentence,
-    'The Fiscal Policy Calculator estimates that the proposal "Top Rate to 45%" would reduce federal deficits by $881.9B over FY2026-2035, on the CBO Feb 2026 baseline. No published score is on file for this exact proposal. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
+    'The Fiscal Policy Calculator estimates that the proposal "Top Rate to 45%" would reduce federal deficits by $881.9B over FY2026-2035, on the CBO Feb 2026 baseline. This figure has not been checked against a published score. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
   );
   assert.deepEqual(guide.donts, [OFFICIAL_DONT, NO_PUBLISHED_DONT, CONVENTIONAL_DONT]);
 });
@@ -129,7 +129,7 @@ test("positive figure and zero figure openings, with and without a baseline", ()
   });
   assert.equal(
     positive.sentence,
-    'The Fiscal Policy Calculator estimates that the proposal "Eliminate Estate Tax" would add $412.5B to federal deficits over FY2026-2035, on the CBO Feb 2026 baseline. No published score is on file for this exact proposal. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
+    'The Fiscal Policy Calculator estimates that the proposal "Eliminate Estate Tax" would add $412.5B to federal deficits over FY2026-2035, on the CBO Feb 2026 baseline. This figure has not been checked against a published score. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
   );
 
   const zero = quoteGuide({
@@ -144,7 +144,7 @@ test("positive figure and zero figure openings, with and without a baseline", ()
   });
   assert.equal(
     zero.sentence,
-    'The Fiscal Policy Calculator estimates that the proposal "Revenue-Neutral Reform" would not change federal deficits over FY2026-2035, on the CBO Feb 2026 baseline. No published score is on file for this exact proposal. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
+    'The Fiscal Policy Calculator estimates that the proposal "Revenue-Neutral Reform" would not change federal deficits over FY2026-2035, on the CBO Feb 2026 baseline. This figure has not been checked against a published score. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
   );
 
   const zeroNoBaseline = quoteGuide({
@@ -159,7 +159,7 @@ test("positive figure and zero figure openings, with and without a baseline", ()
   });
   assert.equal(
     zeroNoBaseline.sentence,
-    'The Fiscal Policy Calculator estimates that the proposal "Revenue-Neutral Reform" would not change federal deficits over FY2026-2035. No published score is on file for this exact proposal. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
+    'The Fiscal Policy Calculator estimates that the proposal "Revenue-Neutral Reform" would not change federal deficits over FY2026-2035. This figure has not been checked against a published score. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
   );
 });
 

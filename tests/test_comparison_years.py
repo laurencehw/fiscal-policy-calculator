@@ -86,6 +86,9 @@ def test_the_rows_run_on_other_years_are_the_ones_listed(rows):
 def test_a_proposal_page_carries_both_sets_of_years(rows):
     for preset_id, policy_id in PRESET_ID_TO_SCORECARD_ID.items():
         own = own_row_for(label_for_preset_id(preset_id))
+        if not rows[policy_id].target_is_published:
+            assert own is None, preset_id
+            continue
         assert own is not None, preset_id
         assert own.scored_window == rows[policy_id].scored_window, preset_id
     salt = own_row_for(label_for_preset_id("salt-cap-repeal"))
@@ -124,3 +127,32 @@ def test_the_assistant_names_the_run_s_years_only_where_they_differ(tmp_path, pu
     assert ("That comparison ran the calculator on" in body) is said
     if said:
         assert f"on {run} rather than on the published figure's years" in body
+
+
+def test_the_assistant_s_page_text_says_when_nobody_has_scored_the_policy(tmp_path):
+    path = tmp_path / "example.json"
+    closest = {
+        "source": "CBO, December 2026",
+        "url": "https://www.cbo.gov/budget-options/62988",
+        "text": "A lower limit would raise $825.7B over FY2027-2036.",
+    }
+    conventional = {
+        "policy_name": "Example",
+        "ten_year_deficit_impact": -174.9,
+        "budget_window": "FY2026-2035",
+        "baseline_vintage": "February 2026",
+        "credibility": {
+            "own_row_official_billions": None,
+            "no_score_reason": "I found no published score of this limit.",
+            "closest_published": [closest],
+        },
+    }
+    path.write_text(json.dumps({"id": "example", "conventional": conventional}), encoding="utf-8")
+    index_meta = {"cbo_score": -200.0, "cbo_published": False, "cbo_source": "Reference figure, no published score"}
+    lines = _preset_json_to_doc(path, index_meta).body.split("\n")
+    assert "I found no published score of this limit." in lines
+    assert (
+        "Closest published figure, from CBO, December 2026: A lower limit would raise $825.7B "
+        "over FY2027-2036. (https://www.cbo.gov/budget-options/62988)"
+    ) in lines
+    assert not any("benchmark" in line or "200" in line for line in lines)

@@ -1,8 +1,8 @@
 {
   "id": "ctc-extension",
   "conventional": {
-    "policy_name": "👶 CTC Extension (CBO: $600B)",
-    "policy_description": "Extend current \\$2,000 CTC beyond 2025 sunset. Without extension, reverts to \\$1,000.",
+    "policy_name": "👶 CTC Extension",
+    "policy_description": "Keep the 2017 law's child tax credit of up to \\$2,000 a child after 2025, when it was due to fall to \\$1,000. Published estimate: \\$693B over FY2025-2034 (Tax Policy Center, May 2025). Neither figure includes the \\$500 credit for other dependents.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": 600.0,
@@ -124,18 +124,18 @@
       "outer_high": null,
       "no_band_reason": "no pre-registered row scores a refundable credit",
       "own_row_policy_id": "ctc_extension",
-      "own_row_tier": "fitted",
-      "own_row_tier_label": "Calibrated reference",
-      "own_row_abs_pct_error": 0.0,
-      "own_row_official_billions": 600.0,
-      "own_row_caption": "Calibrated to reproduce $600B (CBO 2024) — agreement is by construction, not an independent test.",
+      "own_row_tier": "reconstruction",
+      "own_row_tier_label": "Unfitted reconstruction",
+      "own_row_abs_pct_error": 13.394919168591219,
+      "own_row_official_billions": 692.8,
+      "own_row_caption": "Unfitted reconstruction, 13.4% from $693B (Tax Policy Center) — no constant is fitted to this figure.",
       "own_row_model_billions": 600.0,
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2026-2035",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "The model computes eligibility on tax units built from the Census CPS survey. That survey carries no self-employment earnings and groups some young adults with their parents, so the eligible population is approximate.",
-        "CBO's closest published figure also covers the credit for other dependents, which this preset does not score."
+        "The yearly cost is a fixed $60B. It was set to match a $600B reference figure that I could not trace to any document, so this score is not built up from families' tax returns.",
+        "The Tax Policy Center's figure covers FY2025-2034, and the extension costs nothing in the first of those years. Over them this calculator would give $540B, 22% less than the published $692.8B."
       ],
       "caption": "No error band: no pre-registered row scores a refundable credit. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
       "band_eligible": false,
@@ -143,13 +143,15 @@
       "withheld_class": null,
       "withheld_class_label": null,
       "withheld_class_rows": 0,
-      "withheld_class_designs": 0
+      "withheld_class_designs": 0,
+      "no_score_reason": null,
+      "closest_published": []
     },
     "error_message": null
   },
   "dynamic": {
-    "policy_name": "👶 CTC Extension (CBO: $600B)",
-    "policy_description": "Extend current \\$2,000 CTC beyond 2025 sunset. Without extension, reverts to \\$1,000.",
+    "policy_name": "👶 CTC Extension",
+    "policy_description": "Keep the 2017 law's child tax credit of up to \\$2,000 a child after 2025, when it was due to fall to \\$1,000. Published estimate: \\$693B over FY2025-2034 (Tax Policy Center, May 2025). Neither figure includes the \\$500 credit for other dependents.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": 600.0,
@@ -271,18 +273,18 @@
       "outer_high": null,
       "no_band_reason": "no pre-registered row scores a refundable credit",
       "own_row_policy_id": "ctc_extension",
-      "own_row_tier": "fitted",
-      "own_row_tier_label": "Calibrated reference",
-      "own_row_abs_pct_error": 0.0,
-      "own_row_official_billions": 600.0,
-      "own_row_caption": "Calibrated to reproduce $600B (CBO 2024) — agreement is by construction, not an independent test.",
+      "own_row_tier": "reconstruction",
+      "own_row_tier_label": "Unfitted reconstruction",
+      "own_row_abs_pct_error": 13.394919168591219,
+      "own_row_official_billions": 692.8,
+      "own_row_caption": "Unfitted reconstruction, 13.4% from $693B (Tax Policy Center) — no constant is fitted to this figure.",
       "own_row_model_billions": 600.0,
       "own_row_window": "FY2025-2034",
       "own_row_scored_window": "FY2026-2035",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "The model computes eligibility on tax units built from the Census CPS survey. That survey carries no self-employment earnings and groups some young adults with their parents, so the eligible population is approximate.",
-        "CBO's closest published figure also covers the credit for other dependents, which this preset does not score."
+        "The yearly cost is a fixed $60B. It was set to match a $600B reference figure that I could not trace to any document, so this score is not built up from families' tax returns.",
+        "The Tax Policy Center's figure covers FY2025-2034, and the extension costs nothing in the first of those years. Over them this calculator would give $540B, 22% less than the published $692.8B."
       ],
       "caption": "No error band: no pre-registered row scores a refundable credit. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
       "band_eligible": false,
@@ -290,7 +292,9 @@
       "withheld_class": null,
       "withheld_class_label": null,
       "withheld_class_rows": 0,
-      "withheld_class_designs": 0
+      "withheld_class_designs": 0,
+      "no_score_reason": null,
+      "closest_published": []
     },
     "error_message": null
   },

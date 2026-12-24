@@ -1,0 +1,40 @@
+# Published fiscal estimates for preset tariff-steel-aluminum-25pct (a 25% tariff on steel and aluminum from every country).
+# Figures are as published, in billions of nominal dollars; positive adds to the deficit.
+# Every record here awaits the owner's check against the source, so none is exported.
+
+preset_id: tariff-steel-aluminum-25pct
+estimates:
+  - estimate_id: tariff-steel-aluminum-25pct__tax_foundation_2025_03
+    estimator: tax_foundation
+    estimator_label: Tax Foundation
+    publisher_label: null
+    document_title: "Erica York, 'Trump Tariffs: Tracking the Economic Impact of the Trump Trade War', Tax Foundation (3 March 2025), in the copy kept by the Washington International Trade Association"
+    published_date: "2025-03-03"
+    window:
+      label: "ten years; the list does not say which"
+      start_year: null
+      end_year: null
+      fiscal_years: null
+    baseline_vintage: null
+    law_vintage: pre_pl119_21
+    scoring_basis: conventional
+    deficit_effect_billions: -123.9
+    deficit_range_billions: null
+    signed_convention: positive_increases_deficit
+    includes_debt_service: null
+    policy_step: null
+    scope: null
+    scope_notes: "The 25% tariff of 12 March 2025, measured from the tariffs before it and before other countries respond. The same list gives $123.5B after effects on the economy. The figure may be a misprint: about $143B would fit the relation between the two columns on the list's other lines. Check it against Tax Foundation's own page of that date, which has since been rewritten."
+    is_scorecard_target: true
+    divergence_reasons: []
+    provenance:
+      url: "https://www.wita.org/?p=52233"
+      archive_url: null
+      page_or_table: "List of 10-year conventional and dynamic revenue effects, 'Expanded Steel and Aluminum Tariffs'"
+      verbatim_figure_text: null
+      verification_status: pending_check
+      verified_at: null
+      verified_by: null
+      carried_from: null
+      repository_verified: null
+      supersedes: null

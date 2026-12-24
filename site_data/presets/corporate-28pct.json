@@ -144,7 +144,9 @@
       "withheld_class": "corporate",
       "withheld_class_label": "corporate",
       "withheld_class_rows": 4,
-      "withheld_class_designs": 1
+      "withheld_class_designs": 1,
+      "no_score_reason": null,
+      "closest_published": []
     },
     "error_message": null
   },
@@ -292,7 +294,9 @@
       "withheld_class": "corporate",
       "withheld_class_label": "corporate",
       "withheld_class_rows": 4,
-      "withheld_class_designs": 1
+      "withheld_class_designs": 1,
+      "no_score_reason": null,
+      "closest_published": []
     },
     "error_message": null
   },

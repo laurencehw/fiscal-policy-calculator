@@ -117,7 +117,7 @@ CURRENT_LAW_VIEW: dict[str, CurrentLawAnswer] = {
         "than the TCJA exemption this preset extends; going back to the "
         "preset's level would raise revenue, which is not scored here."
     ),
-    "👶 CTC Extension (CBO: $600B)": _already(
+    "👶 CTC Extension": _already(
         "P.L. 119-21 made the child tax credit permanent at $2,200, indexed "
         "(JCX-35-25 chapter 1, item 4). That is more generous than the $2,000 "
         "this preset extends; cutting back to $2,000 would raise revenue, "
@@ -184,9 +184,9 @@ CURRENT_LAW_VIEW: dict[str, CurrentLawAnswer] = {
         GREEN_BOOK_FY2025,
         GREEN_BOOK_FY2025_URL,
     ),
-    "🌍 Pillar Two Adoption (-$80B)": CurrentLawAnswer(
+    "🌍 Pillar Two Adoption": CurrentLawAnswer(
         "not_computed",
-        "The published estimates behind this page are from June 2023. Since then "
+        "The published estimates beside this score are from June 2023. Since then "
         "P.L. 119-21 has rewritten the U.S. tax on foreign profits, and in January "
         "2026 the countries in the agreement exempted American groups from its two "
         "cross-border taxes. The calculator has not scored what adopting the rules "

@@ -109,6 +109,9 @@ class BenchmarkSource:
         window: The budget window the published figure covers.
         published_10yr_billions: The figure as transcribed, in the repository's
             sign convention. ``None`` when nothing was locatable.
+        also_printed_10yr_billions: Other amounts the same source prints for
+            the same policy, such as other organizations' estimates in one
+            table. A comparison may use any of them.
         note: What the transcription established, including any difference
             between the source's policy definition and the module's.
         searched: For ``secondhand`` rows, what was searched and not found.
@@ -131,6 +134,7 @@ class BenchmarkSource:
     page: str | None = None
     window: str | None = None
     published_10yr_billions: float | None = None
+    also_printed_10yr_billions: tuple[float, ...] = ()
     note: str = ""
     searched: str = ""
     scope_differs: str = ""
@@ -719,31 +723,46 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
     ),
     BenchmarkSource(
         policy_id="ctc_extension",
-        provenance=LINE_ITEM_DIFFERS,
-        document=_CRS_TCJA_EXTENSION,
-        publisher="Congressional Research Service (transcribing CBO)",
-        url=_CRS_TCJA_EXTENSION_URL,
-        date="2024-11",
-        table=_CRS_TCJA_TABLE,
-        row="Increase and Modification of Child and Dependent Credit",
-        page="Table 1",
+        provenance=LINE_ITEM,
+        document=(
+            "Margot Crandall-Hollick, Elaine Maag and Muskan Jha, 'Options to "
+            "Reform the Child Tax Credit in the 2025 Tax Debate'"
+        ),
+        publisher="Tax Policy Center",
+        url=(
+            "https://taxpolicycenter.org/sites/default/files/2025-05/"
+            "Options-to-Reform-the-Child-Tax-Credit-in-the-2025-Tax-Debate.pdf"
+        ),
+        date="2025-05",
+        table=(
+            "Table 1, Additional Budgetary Costs of Different Options to "
+            "Modify the Child Tax Credit in the Context of Extending the TCJA, "
+            "FY2025-34 (billions)"
+        ),
+        row="TCJA CTC changes only",
+        page="p. 5",
         window="FY2025-2034",
-        published_10yr_billions=735.3,
+        published_10yr_billions=692.8,
         note=(
-            "$735.3B over FY2025-2034 against the repository's $600B (18.4%). "
-            "Part of the gap is definitional and does not favor either "
-            "number: CRS notes the published figure 'include[s] the budgetary "
-            "impact of the Credit for other dependents', which the credits "
-            "module does not score. The 5-year figure is $297.2B. "
-            "EXAMINED AND NOT REVISED 2026-09-02 (Wave 4; the reason is in "
-            "``target_revisions.EXAMINED_NOT_REVISED``). This row is one of "
-            "two published figures for a child-credit extension and both sit "
-            "*above* the module's $2,000 flat design rather than bracketing "
-            "it: this one adds the other-dependents credit, and JCT's "
-            "JCX-35-25 row scores P.L. 119-21's $2,200 indexed credit at "
-            "+$816.846B — a figure this repository already carries separately "
-            "as the ``pl119_21_child_tax_credit`` benchmark, so adopting it "
-            "here would score one JCT row as two benchmarks."
+            "The $2,000 credit extended on its own, with the rule that a child "
+            "needs a Social Security number. The $500 credit for other "
+            "dependents is a separate item in the table's notes and is not in "
+            "this row, which is what the module scores too. The table credits a "
+            "Joint Committee on Taxation letter of 3 April 2025 and Tax Policy "
+            "Center Table T25-0134 together, and does not say which of them "
+            "this row comes from. Adopted on 24 December 2026 "
+            "(``ctc_extension.v1`` -> ``.v2``) in place of a $600B credited to "
+            "CBO, which published no such figure."
+        ),
+        alternatives=(
+            "CBO, May 2024 (CRS R48286, Table 1): $735.3B over FY2025-2034, "
+            "with the $500 credit for other dependents included.",
+            "Tax Foundation, May 2024 (Options for Navigating the 2025 Tax Cuts "
+            "and Jobs Act Expirations, Appendix Table 1): $831.4B, also with it.",
+            "Penn Wharton Budget Model, May 2024: $770B, also with it.",
+            "The Budget Lab at Yale, April 2024: about $780B, also with it.",
+            "JCT, JCX-35-25: +$816.8B over FY2025-2034 for P.L. 119-21's $2,200 "
+            "credit, which rises with prices.",
         ),
     ),
     BenchmarkSource(
@@ -1048,7 +1067,14 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "16 December 2025, is association health plans and PBM standards "
             "at -$35.6B); no 2025 or 2026 JCX scores repeal of section 36B; "
             "and the phrase 'premium tax credit' does not appear anywhere in "
-            "Tax Foundation's 86-option *Options 3.0*."
+            "Tax Foundation's 86-option *Options 3.0*. "
+            "SEARCHED AGAIN 2026-12-24 (`planning/lanes/REVIEW_source_labels.md`). "
+            "One of the 2017 estimates named above does print the credits on lines "
+            "of their own: CBO's of the Obamacare Repeal Reconciliation Act, "
+            "$530B over FY2017-2026 (see the alternatives). It is not this row's "
+            "target. The credits end only in 2020, the same bill ends the "
+            "Medicaid expansion and the mandate penalties, which changes how many "
+            "people claim a credit, and it rests on a 2017 forecast."
         ),
         alternatives=(
             "CBO/JCT, publication 51298 (June 2024) Table 2: premium tax "
@@ -1057,6 +1083,14 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "spending' subtotal, which adds 1332 waivers, the Basic Health "
             "Program and risk adjustment, is $1,316B. Baseline projections, "
             "not repeal scores.",
+            "CBO/JCT, publication 51298 (February 2026), the same table: $852B + "
+            "$107B = $959B over FY2026-2035, after the larger credits lapsed. "
+            "Also a projection.",
+            "CBO, publication 52939 (19 July 2017), the Obamacare Repeal "
+            "Reconciliation Act as an amendment to H.R. 1628, Table 3: the "
+            "premium tax credits' lines fall by $449B of outlays and $81B of "
+            "revenue, $530B together, over FY2017-2026. The credits end in 2020. "
+            "The same bill cuts Medicaid spending by $842B.",
         ),
     ),
     BenchmarkSource(
@@ -1121,9 +1155,19 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "DEFINED on is now a counterfactual. Since 2026-12-23 the "
             "proposal's page is scored on today's law and compared with Tax "
             "Foundation's figure through a row of its own, "
-            "`amt_repeal_current_law`. This row stays on the older law."
+            "`amt_repeal_current_law`. This row stays on the older law. "
+            "SEARCHED AGAIN 2026-12-24 (`planning/lanes/REVIEW_source_labels.md`): "
+            "two more published scores of repeal were read, and both are in the "
+            "alternatives. Neither covers this row's years, and only the first is "
+            "on its law."
         ),
         alternatives=(
+            "Tax Foundation (8 June 2021), Option 60 of *Options for Reforming "
+            "America's Tax Code 2.0*: $395.1B conventional over 2022-2031, on the "
+            "law of that time, in which the larger exemption ends after 2025.",
+            "JCT, JCX-52-17 (9 November 2017) p. 2, item I.F, 'Repeal of "
+            "Alternative Minimum Tax on Individuals', from 2018: $706.7B over "
+            "FY2018-2027, one part of the Senate's tax bill.",
             "Tax Foundation *Options 3.0* Option 38: +$271.1B conventional "
             "over 2027-2036, on a post-P.L. 119-21 baseline -- the opposite "
             "baseline to this benchmark's design.",
@@ -1438,48 +1482,42 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
     ),
     BenchmarkSource(
         policy_id="steel_tariff_25",
-        provenance=SECONDHAND,
-        document="",
+        provenance=LINE_ITEM,
+        document=(
+            "Erica York, 'Trump Tariffs: Tracking the Economic Impact of the "
+            "Trump Trade War' (3 March 2025), in the copy kept by the "
+            "Washington International Trade Association"
+        ),
         publisher="Tax Foundation",
-        date="2024",
-        window="FY2025-2034",
-        searched=(
-            "Neither of the repository's two figures is traceable. No Tax "
-            "Foundation or TPC publication with a **25%**-rate steel-and-"
-            "aluminum 10-year estimate was located; Tax Foundation's tariff "
-            "tracker carries only the post-June-2025 **50%** rates and bundles "
-            "copper in ('Section 232 Steel, Aluminum, and Copper | $341.4 "
-            "conventional | $235.9 dynamic', 2026-2035), and CRFB's "
-            "steel/aluminum posts score derivative-product adjustments, not a "
-            "base 25% tariff. Of the repository's own two numbers, -$15B is "
-            "annual-scale (the module's static is ~$11B/yr) and -$60B is "
-            "neither an annual nor a decade figure from any located document. "
-            "The key mismatch is fixed (both dictionaries now say -$60B) so "
-            "the app shows *a* score, but the score itself remains unsourced. "
-            "SEARCHED AGAIN 2026-09-02 (Wave 4), and the negative result now "
-            "has a cause rather than only a record: the 25% Section 232 rate "
-            "was in force from 12 March 2025 only until 3 June 2025, when it "
-            "doubled to 50%, and no scorekeeper published a ten-year estimate "
-            "for the ten-week regime. CRS IN12519, the one congressional "
-            "product on the tariff, carries no revenue estimate at all (full "
-            "text extracted to confirm it). CRFB's two steel/aluminum posts "
-            "score *derivative-rule* changes rather than a base tariff (+$70B "
-            "through FY2036 in April 2026, revised to -$90B once the "
-            "proclamation landed), so their proximity to -$60B is coincidence. "
-            "On the derivatives question this pass set out to answer: every "
-            "published figure includes derivative products and none separates "
-            "with from without, so the distinction cannot be sourced either. "
-            "Left in place and left unsourced rather than retired — see "
-            "``target_revisions.EXAMINED_NOT_REVISED``. "
-            "RE-SEARCHED 2026-09-09 (lane H9): still nothing. Tax "
-            "Foundation's *Options 3.0* (July 2026) adds 86 modeled options "
-            "and none is a Section 232 steel rate, so the ten-week 25% regime "
-            "remains the one tariff in this repository that no scorekeeper "
-            "ever priced."
+        url="https://www.wita.org/?p=52233",
+        date="2025-03",
+        table="List of 10-year conventional and dynamic revenue effects",
+        row="Expanded Steel and Aluminum Tariffs",
+        page="web page; the list has no number",
+        published_10yr_billions=-123.9,
+        note=(
+            "$123.9B conventional and $123.5B dynamic, before other countries "
+            "respond. The policy is the 25% tariff on every country that began "
+            "on 12 March 2025, measured from the tariffs before it: the "
+            "country exemptions end, aluminum goes from 10% to 25%, and "
+            "products made from the metals are added. No ``window`` is "
+            "recorded because the list does not say which ten years it covers; "
+            "the page's other ten-year figure, for the campaign's tariffs, is "
+            "for 2025 through 2034. THE FIGURE MAY BE MISPRINTED: the reason "
+            "is in ``target_revisions`` (``steel_tariff_25.v2``), with the "
+            "imports each estimate counts. Adopted on 24 December 2026 in "
+            "place of $60B, which no document prints. Two searches in "
+            "September 2026 had missed it because the tracker was rewritten "
+            "when the rate doubled to 50% on 4 June 2025. The Commerce "
+            "Department's 407 added product categories are in its release of "
+            "19 August 2025 (https://www.bis.gov/press-release/department-"
+            "commerce-adds-407-product-categories-steel-aluminum-tariffs)."
         ),
         alternatives=(
-            "Tax Foundation tariff tracker, Section 232 steel + aluminum + "
-            "copper at 50%: $341.4B conventional / $235.9B dynamic, 2026-2035.",
+            "Tax Foundation tariff tracker (updated 23 November 2026), Table 5, "
+            "Section 232 steel, aluminum and copper, mostly at 50%: $311.0B "
+            "conventional / $213.4B dynamic, 2026-2035. The row read $341.4B / "
+            "$235.9B when this record was written.",
             "CRFB (1 April 2026), cutting the derivative rate 50%->25% while "
             "applying it to full product value: +$70B through FY2036, revised "
             "to -$90B once the proclamation landed.",
@@ -1507,6 +1545,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         page="the post's only table",
         window="FY2025-2034",
         published_10yr_billions=-1_800.0,
+        also_printed_10yr_billions=(-1_500.0, -1_400.0),
         note=(
             "Superseded by a published *range* in Wave 4 "
             "(`reciprocal_tariffs.v1` -> `.v2`, [-$1,800B, -$1,400B]) rather "
@@ -1670,7 +1709,22 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "only mismatch — Treasury scored its $80B on a **pre-IRA** "
             "baseline in 2021, while this preset scores its increment on top "
             "of the IRA's $80B, so a 6% agreement between the two would "
-            "measure nothing."
+            "measure nothing. SEARCHED AGAIN 2026-12-24 "
+            "(`planning/lanes/REVIEW_source_labels.md`): the FY2025 Budget scores "
+            "the nearest amount of money on top of the 2022 law (see the "
+            "alternatives). Its $341B may be where the -$340B came from, but it "
+            "is for $104B of money and before the cost, where this row has about "
+            "$160B and the module's score is after the cost. A later lane rebuilds "
+            "the comparison on the budget's own amount."
+        ),
+        alternatives=(
+            "President's FY2025 Budget (March 2024), Table S-6, 'Extend investments "
+            "in IRS': -$236.7B over FY2025-2034, after the cost. The IRS's FY2025 "
+            "budget request (pp. IRS-2 and IRS-4) describes the same proposal as "
+            "$104B of new money that raises $341B of revenue.",
+            "CBO, publication 58390 (August 2022): the 2022 law's $79B of IRS "
+            "money raises revenue by $180.4B over FY2022-2031, before the cost "
+            "of the money.",
         ),
     ),
     # ------------------------------------------------------------------
@@ -2303,6 +2357,10 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "Nearest single figure: CBO Options 2017-2026, 50th-percentile "
             "cap, -$429B deficit effect (4.7% from the carried target, but a "
             "different cap design and an eight-year-older window).",
+            "Newest: CBO Options 2027-2036, Option 41 alternative 3, limits of "
+            "$12,000 for one person and $29,100 for a family from 2030: "
+            "-$825.7B over FY2027-2036. Carried as "
+            "`employer_health_limit_median`.",
         ),
     ),
     BenchmarkSource(
@@ -2576,7 +2634,12 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "in one line; PWBM's American Families Plan row, $376B "
             "FY2022-2031, is three provisions in one line. See "
             "target_revisions.EXAMINED_NOT_REVISED, which also names this row "
-            "as a retirement candidate for the owner."
+            "as a retirement candidate for the owner. SEARCHED AGAIN 2026-12-24 "
+            "with the same answer: Tax Foundation's February 2020 figure ($116B "
+            "over 2020-2029) states no exemption, its May 2021 figure ($213B) "
+            "includes a rate increase, and the Penn Wharton Budget Model's March "
+            "2022 figures with a $1 million exclusion ($185.3B to $354.5B) include "
+            "a new rate schedule."
         ),
         alternatives=(
             "CBO Option 51 alternative 1, carryover basis instead of deemed "
@@ -2589,6 +2652,9 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "carryover basis.",
             "Tax Foundation *Options 3.0* Option 15: -$206.4B over "
             "2027-2036, carryover basis, no exclusion.",
+            "CBO Options 2027-2036, Option 47 alternative 2, gains taxed at "
+            "death with no exemption: -$757.5B over FY2027-2036. Carried as "
+            "`gains_at_death_no_exemption`.",
         ),
     ),
     BenchmarkSource(
@@ -2930,11 +2996,17 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "extrapolation, and -$500B is not a CBO score of anything."
         ),
         searched=(
-            "Searched 2026-09-09 (lane H9). No published score of EXPANDING "
-            "the negotiation program exists. CBO's December 2024 Options "
-            "volume contains no drug-negotiation option at all (searched in "
-            "full for 'negotiat', 'drug price', 'prescription drug'). The two "
-            "nearest published quantities are neither this policy: CBO's "
+            "Searched 2026-09-09 (lane H9) and again 2026-12-24 "
+            "(`planning/lanes/REVIEW_source_labels.md`). No published score of an "
+            "expansion to 50 drugs a year was found. The first search missed one "
+            "of an expansion: the President's FY2024 Budget, Table S-6, has "
+            "'Expand Medicare prescription drug price negotiation' on a line of "
+            "its own, at -$160B over FY2024-2033. The budget does not say how many "
+            "drugs, so the line cannot be matched to this design. CBO's December "
+            "2024 Options volume contains no drug-negotiation option at all "
+            "(searched in full for 'negotiat', 'drug price', 'prescription "
+            "drug'). Two other published quantities are further from this "
+            "policy: CBO's "
             "score of the IRA's EXISTING program -- publication PL117-169 "
             "(7 September 2022), Table 1 p. 5, sec. 11001, 'Providing for "
             "Lower Prices for Certain High-Priced Single Source Drugs', "
@@ -2951,9 +3023,18 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "50, have no CBO estimate. So -$500B is an extrapolation from "
             "$237B, which W4_pharma_part_d.md finding 2 established was never "
             "a negotiation score but CBO's total for the whole drug-pricing "
-            "title. RETIREMENT IS RECOMMENDED AND NOT APPLIED: owner decision "
-            "(4) of planning/HIGH_STAKES_ACCURACY.md is open and "
-            "planning/lanes/HSB_h9_provenance.md carries the one-commit edit."
+            "title. The owner withdrew it on 2026-09-11 "
+            "(`target_revisions.expand_drug_negotiation.v1`)."
+        ),
+        alternatives=(
+            "President's FY2024 Budget (March 2023), Table S-6, p. 140, 'Expand "
+            "Medicare prescription drug price negotiation': -$160B over "
+            "FY2024-2033. The number of drugs is not given.",
+            "FY2025 Budget (March 2024), Table S-6: -$200B over FY2025-2034 for "
+            "expanded negotiation together with rebates and out-of-pocket caps "
+            "in the commercial market.",
+            "CBO, publication PL117-169 (7 September 2022), Table 1, sec. 11001: "
+            "-$98.5B over FY2022-2031 for the 2022 law's own program.",
         ),
     ),
     BenchmarkSource(
@@ -2993,10 +3074,13 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "federal-scoped figure is $36.6B of Medicaid savings). So -$100B "
             "is contradicted in both directions: a fifth of CBO's figure for "
             "a NARROWER policy and an eighth of the module's own answer. "
-            "RETIREMENT IS RECOMMENDED AND NOT APPLIED: owner decision (4) is "
-            "open, and this is the reconstruction tier's single largest "
-            "error, so withdrawing it is exactly the move that needs the "
-            "owner's signature rather than a lane's."
+            "The owner withdrew it on 2026-09-11 "
+            "(`target_revisions.international_reference_pricing.v1`)."
+        ),
+        alternatives=(
+            "CBO, publication 55936 (10 December 2019), H.R. 3 title I, selected "
+            "drugs at no more than 120% of the average price in six countries: "
+            "about $456B over 2020-2029, against the law before 2022.",
         ),
     ),
     BenchmarkSource(

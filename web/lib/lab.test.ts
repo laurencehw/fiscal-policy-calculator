@@ -143,7 +143,7 @@ test("millionaire-surtax-5pp matches PresetBody: no published score, no benchmar
   assert.equal(v.tierKey, "none");
   assert.equal(isCloseMatchATest(v.tierKey).isTest, false);
   assert.ok(v.firstYear);
-  assert.ok(v.quoteGuide.sentence.includes(NO_PUBLISHED_SCORE_LINE));
+  assert.match(v.quoteGuide.sentence, /This figure has not been checked against a published score\./);
 });
 
 test("unknown ids or missing preset files return null", () => {

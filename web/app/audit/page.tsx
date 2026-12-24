@@ -5,7 +5,17 @@ import OutOfSampleScatter from "@/components/OutOfSampleScatter";
 import { Benchmarks } from "@/components/audit/Benchmarks";
 import { Cbo2027Card, Cbo2027Section } from "@/components/audit/Cbo2027Blind";
 import { SealedChecks } from "@/components/audit/SealedChecks";
-import { benchSources, byClassTable, gapPct, joinList, missFor, putBackNote, tierCards } from "@/lib/audit";
+import {
+  benchSources,
+  byClassTable,
+  gapPct,
+  joinList,
+  missFor,
+  notPublishedNote,
+  publishedOnlyNote,
+  putBackNote,
+  tierCards,
+} from "@/lib/audit";
 import {
   blindPublisherNote,
   bothTrueSentence,
@@ -59,6 +69,7 @@ export default function AuditPage() {
     (sealed?.rows ?? []).some((r) => missFor(misses, r.case_id) !== null);
   const cards = tierCards(ev, sealed);
   const sources = benchSources(entries, sealed);
+  const unpublished = entries.filter((e) => notPublishedNote(e) !== null).length;
   const classes = Object.values(ev.out_of_sample_classes).sort((a, b) => a.mean_abs_error - b.mean_abs_error);
   const byClass = byClassTable(ev.out_of_sample_classes);
   const slices = sliceTables(ev, sealed);
@@ -67,6 +78,8 @@ export default function AuditPage() {
   const oos = ev.out_of_sample;
   const cal = ev.calibrated;
   const [putBack] = putBackNote(ev);
+  const tunedPublished = publishedOnlyNote(cal.fitted, cal.fitted_published_targets);
+  const realPublished = publishedOnlyNote(cal.reconstruction, cal.reconstruction_published_targets);
   const loo = ev.leave_one_out;
   const sealedGaps = (sealed?.rows ?? []).flatMap((r) => (r.abs_percent_error === undefined ? [] : [r.abs_percent_error]));
   const tiers: Tier[] = ["out_of_sample", "fitted", "reconstruction", "retired"];
@@ -97,8 +110,11 @@ export default function AuditPage() {
         <span className="eyebrow">Audit</span>
         <h1>How close the calculator sits to published scores</h1>
         <p className="sentence">
-          I compare every estimate with scores that {sources.length ? joinList(sources) : "agencies and research groups"}{" "}
+          I compare my estimates with scores that {sources.length ? joinList(sources) : "agencies and research groups"}{" "}
           published. I keep three kinds of check apart, because each answers a different question.
+          {unpublished
+            ? ` For ${unpublished} of the ${entries.length} rows I found no published score, and each of them says so.`
+            : ""}
         </p>
         <p className="note">
           {m.scores_date ? `Figures dated ${longDate(m.scores_date)}, ` : ""}
@@ -171,7 +187,7 @@ export default function AuditPage() {
           </dl>
           {gapKindSentence(kindCounts) ? <p>{gapKindSentence(kindCounts)}</p> : null}
           <p className="note">
-            Which rows get a note is fixed by rule: every untuned row that misses its published score by 15% or more,
+            Which rows get a note is fixed by rule: every untuned row whose gap is 15% or more,
             every blind test, and every withdrawn target.
             {kindCounts.withdrawn
               ? ` The ${kindCounts.withdrawn} withdrawn ${kindCounts.withdrawn === 1 ? "target is" : "targets are"} counted apart, since a bad benchmark is not a calculator gap.`
@@ -359,8 +375,8 @@ export default function AuditPage() {
           ))}
           <p className="note">
             {directionNote(ev)} A design is one reform, however many times it was priced. The same CBO option in three
-            editions counts as one design. The mean by design gives each design one vote. Size is the published
-            ten-year figure in absolute terms. Blind tests are listed one by one and never averaged.
+            editions counts as one design. The mean by design gives each design one vote. Size is the ten-year
+            comparison figure in absolute terms. Blind tests are listed one by one and never averaged.
           </p>
         </section>
       ) : null}
@@ -389,8 +405,11 @@ export default function AuditPage() {
       <section id="ledger">
         <h2>Every benchmark</h2>
         <p className="note">
-          Each row shows its gap as a percentage of the published figure and in dollars. A percentage runs large where
-          the published figure is small, so read the two together.
+          Each row shows its gap as a percentage of the figure it is compared with, and in dollars. A percentage runs
+          large where that figure is small, so read the two together.
+          {unpublished
+            ? " A row marked as not a published score is compared with an older reference figure that I could find in no document."
+            : ""}
           {hasMissNote
             ? ' Where I have written down why a row misses, the row has a "Why the gap?" note. Each note tags the gap as a calculator limit, different scoring rules, different economics or different data, names causes from a fixed list of nine, and uses only what the benchmark record already says.'
             : ""}
@@ -403,18 +422,18 @@ export default function AuditPage() {
       <section id="other-checks" className="reading">
         <h2>The tuned rows and the stress test</h2>
         <p>
-          For {cal.fitted.n} policies, I set the calculator&apos;s number from a published score.{" "}
+          For {cal.fitted.n} policies, I set the calculator&apos;s number from an existing score.{" "}
           {cal.carried_from_published
             ? `For ${cal.fitted.n - cal.carried_from_published} of them I chose a constant in the module that reproduces the score. For the other ${cal.carried_from_published}, most of them on extending the 2017 tax law, I use the amounts CBO and JCT published.`
             : "I chose a constant in each module that reproduces the score."}{" "}
           Their average gap of {cal.fitted.mean_abs_error}% is therefore not a test. If I hold in place the rows whose
-          published target was later corrected, the same group reads {cal.fitted_held_in_place.mean_abs_error}% over{" "}
-          {cal.fitted_held_in_place.n}.
+          target was later corrected, the same group reads {cal.fitted_held_in_place.mean_abs_error}% over{" "}
+          {cal.fitted_held_in_place.n}.{tunedPublished ? ` ${tunedPublished}` : ""}
         </p>
         <p>
-          Another {cal.reconstruction.n} policies are scored against a published figure with no fitted constant. Their
+          Another {cal.reconstruction.n} policies are compared with a figure that no constant is fitted to. Their
           average gap is {cal.reconstruction.mean_abs_error}% ({cal.reconstruction.median_abs_error}% for the median
-          case). With the {cal.retired_targets.n} withdrawn targets held in place at the error they carried, it is{" "}
+          case).{realPublished ? ` ${realPublished}` : ""} With the {cal.retired_targets.n} withdrawn targets held in place at the error they carried, it is{" "}
           {cal.reconstruction_retired_held_in_place.mean_abs_error}% over{" "}
           {cal.reconstruction_retired_held_in_place.n}.{putBack ? ` ${putBack}` : ""}
         </p>
@@ -430,9 +449,9 @@ export default function AuditPage() {
         <h2>What these checks cannot tell you</h2>
         <ul>
           <li>
-            <b>Not an official score.</b> Every figure here is my own estimate, checked against scores that agencies
-            and research groups published. I would treat each one as an estimate with a stated source rather than as
-            an official score.
+            <b>Not an official score.</b> Every estimate here is my own, and most are checked against scores that
+            agencies and research groups published. I would treat each one as an estimate with a stated source rather
+            than as an official score.
           </li>
           <li>
             <b>Conventional ten-year scores only.</b> Every tier checks the conventional ten-year estimate. The view

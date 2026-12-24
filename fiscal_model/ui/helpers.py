@@ -80,10 +80,10 @@ def validated_policy_count(*, allow_compute: bool = True) -> int:
     computed source the Validation Scorecard tab reports.
 
     Phase E §5.2: this reads ``published_entries``, not ``total_entries``.
-    The scorecard also carries *illustrations* — policy shapes for which no
-    official score exists at all, compared against a model estimate — and
-    counting those inside a sentence ending "validated against CBO/JCT"
-    would make a claim about exactly the rows that have no CBO/JCT number.
+    The scorecard also carries rows whose figure nobody published for the
+    policy, and counting those inside a sentence ending "validated against
+    CBO/JCT" would make a claim about exactly the rows that have no CBO/JCT
+    number.
 
     Three sources, in order, and the first two are free:
 

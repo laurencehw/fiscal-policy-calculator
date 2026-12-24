@@ -8,9 +8,12 @@ import {
   auditHashTarget,
   benchSources,
   byClassTable,
+  comparisonHeading,
   dollarGap,
   dollarGapText,
   missFor,
+  notPublishedNote,
+  publishedOnlyNote,
   putBackNote,
   rangeShownLabel,
   tierCards,
@@ -133,8 +136,52 @@ test("benchSources returns only houses from published rows and ignores model_est
     ["CBO"],
   );
 
+  // Neither does a row whose figure no document prints, whatever its source line says.
+  assert.deepEqual(benchSources([{ official_source: "CBO", provenance: "line_item", target_is_published: false }], null), []);
+
   // Unrecognized sources are omitted rather than guessed.
   assert.deepEqual(benchSources([{ official_source: "Biden proposal", provenance: "secondhand" }], null), []);
+});
+
+test("a group with rows nobody has scored prints its average over the others beside the full one", () => {
+  const ev = evidence();
+  const { fitted, reconstruction, fitted_published_targets: fitPub, reconstruction_published_targets: recPub } = ev.calibrated;
+  const cards = tierCards(ev, null);
+  for (const [id, all, published] of [["fitted", fitted, fitPub!], ["reconstruction", reconstruction, recPub!]] as const) {
+    const note = publishedOnlyNote(all, published)!;
+    const without = all.n - published.n;
+    assert.equal(
+      note,
+      `${without} of the ${all.n} have no published score, only an older reference figure. ` +
+        `Over the other ${published.n}, the average gap is ${published.mean_abs_error.toFixed(1)}%.`,
+    );
+    const card = cards.find((c) => c.id === id)!;
+    assert.equal(card.mean_abs_error, all.mean_abs_error, "the headline stays the average over every row");
+    assert.equal(card.notes[0], note, `${id}: said first`);
+  }
+  // Nothing to say when every row has a published score, or when an older export does not tell.
+  assert.equal(publishedOnlyNote(reconstruction, reconstruction), null);
+  assert.equal(publishedOnlyNote(reconstruction, undefined), null);
+  assert.match(publishedOnlyNote({ ...recPub!, n: recPub!.n + 1 }, recPub)!, /^1 of the \d+ has no published score/);
+});
+
+test("the ledger marks every row whose figure no document prints, and heads no such group Published", () => {
+  const entries = scorecardEntries();
+  const marked = entries.filter((e) => notPublishedNote(e) !== null);
+  assert.deepEqual(marked.map((e) => e.policy_id).sort(), entries.filter((e) => e.target_is_published === false).map((e) => e.policy_id).sort());
+  assert.ok(marked.length > 0);
+  for (const e of marked) {
+    assert.match(notPublishedNote(e)!, /^Not a published score/, e.policy_id);
+    assert.equal(e.benchmark_url, null, `${e.policy_id} links a document that does not print its figure`);
+    assert.equal(e.benchmark_date, null, e.policy_id);
+  }
+  const published = entries.filter((e) => notPublishedNote(e) === null);
+  assert.equal(comparisonHeading("out_of_sample", published), "Published");
+  assert.equal(comparisonHeading("reconstruction", [...published, marked[0]]), "Compared with");
+  assert.equal(comparisonHeading("fitted", marked), "Target");
+  // An export from before the flag still marks this repository's own estimates and nothing else.
+  assert.equal(notPublishedNote({ provenance: "line_item" }), null);
+  assert.match(notPublishedNote({ provenance: "model_estimate" })!, /this repository's own estimate$/);
 });
 
 test("auditHashTarget redirects only #sealed and #bench-<id>", () => {

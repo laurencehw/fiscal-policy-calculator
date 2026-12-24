@@ -11,6 +11,7 @@
 import { listOf, money, shortLabel } from "./format";
 import type { EstimateIdentity } from "./identity";
 import type { LawResolution } from "./lawStatus";
+import { listPriceStatus, type ListPriceStatus } from "./package";
 import { calculatorTotal, type Overlap, type PackageJoint } from "./packageJoint";
 import type { BuildRow } from "./types";
 
@@ -30,8 +31,7 @@ export type Component = {
   amount: number;
   /** Who produced this component's figure. */
   producer: string;
-  /** "published", "unpublished" (this repository's own or a retired target), or "calculator". */
-  sourceStatus: "published" | "unpublished" | "calculator";
+  sourceStatus: ListPriceStatus;
 };
 
 export type PackageEstimate = {
@@ -39,7 +39,7 @@ export type PackageEstimate = {
   /** Unrounded billions, deficit convention. Rounded only for display. */
   value: number;
   unit: "billions of dollars";
-  /** "This calculator", "Published estimates" or "Mixed reference prices". */
+  /** "This calculator", or who stands behind a sum of list prices (`listProducer`). */
   producer: string;
   /** The calculator's window, or "each source's own window". */
   window: string;
@@ -78,7 +78,7 @@ export type PackageEstimate = {
   oppositeByCoverage: boolean;
   /** The policy whose two figures differ by the most dollars, when both bases exist. */
   driver: { id: string; label: string; calculator: number; list: number; difference: number } | null;
-  /** Labels a list-price figure would carry that would be wrong if the basis changed. */
+  /** Which list prices no document prints, and what stands in their place. */
   sourceTerms: string[];
 };
 
@@ -97,9 +97,23 @@ export type EstimateInputs = {
   snapshot: string;
 };
 
+const PUBLISHED_LIST = "Published estimates";
+const PART_OWN_LIST = "Published estimates and this calculator";
+const MIXED_LIST = "Mixed reference prices";
+
+/** Who stands behind a sum of list prices. */
 function listProducer(list: BuildRow[]): string {
-  return list.some((r) => r.cbo_published === false) ? "Mixed reference prices" : "Published estimates";
+  const from = new Set(list.map(listPriceStatus));
+  if (from.has("unpublished")) return MIXED_LIST;
+  return from.has("calculator") ? PART_OWN_LIST : PUBLISHED_LIST;
 }
+
+/** The name a sum of list prices carries, by who stands behind it. */
+const LIST_SUM_NAME: Record<string, string> = {
+  [PUBLISHED_LIST]: "Sum of published list prices",
+  [PART_OWN_LIST]: "Sum of published and calculated list prices",
+  [MIXED_LIST]: "Sum of mixed reference prices",
+};
 
 /**
  * The default basis: the calculator whenever it scores at least one counted row,
@@ -146,6 +160,23 @@ export function onPackageBaseline(identity: EstimateIdentity, e: Pick<PackageEst
   return { ...identity, baseline: older.all || !identity.baseline ? `against ${older.phrase}` : `${identity.baseline}, and ${older.phrase}` };
 }
 
+/** The list-price sum's tag and citation, naming the calculator where some of the prices are its own. */
+export function onListPrices(identity: EstimateIdentity, e: Pick<PackageEstimate, "basis" | "producer" | "other">): EstimateIdentity {
+  const producer = e.basis === "list" ? e.producer : e.other?.producer;
+  return producer ? { ...identity, producer } : identity;
+}
+
+/** What a reader should know about list prices that no document prints. */
+function listPriceTerms(list: BuildRow[]): string[] {
+  const own = list.filter((r) => listPriceStatus(r) === "calculator").map((r) => shortLabel(r.label));
+  const unpublished = list.filter((r) => listPriceStatus(r) === "unpublished").map((r) => `${shortLabel(r.label)} (${r.source})`);
+  const terms: string[] = [];
+  if (own.length === 1) terms.push(`${own[0]} has no published score on file, so its list price is the calculator's own score.`);
+  if (own.length > 1) terms.push(`${listOf(own)} have no published scores on file, so their list prices are the calculator's own scores.`);
+  if (unpublished.length) terms.push(`Not every list price is a published estimate: ${unpublished.join(", ")}.`);
+  return terms;
+}
+
 export function packageEstimate(inp: EstimateInputs): PackageEstimate {
   const { rows, law, calculator } = inp;
   const counted = law.ids;
@@ -153,7 +184,10 @@ export function packageEstimate(inp: EstimateInputs): PackageEstimate {
   const list = rows.filter((r) => ids.has(r.build_id));
   const scoredRows = list.filter((r) => typeof calculator[r.build_id] === "number");
   const canCalc = scoredRows.length > 0;
-  const basis: Basis = inp.basis === "calculator" && !canCalc ? "list" : (inp.basis ?? defaultBasis(counted, calculator));
+  // Where every list price is the calculator's own score, their sum would only repeat the calculator's total.
+  const ownPricesOnly = canCalc && list.every((r) => listPriceStatus(r) === "calculator");
+  const wanted = inp.basis ?? defaultBasis(counted, calculator);
+  const basis: Basis = ownPricesOnly ? "calculator" : canCalc ? wanted : "list";
   const calc = canCalc && inp.joint ? calculatorTotal(rows, counted, calculator, inp.joint, inp.tiers ?? {}, 1) : null;
   // Without the joint file, the calculator total is the plain sum of its scored rows.
   const calcValue = calc ? calc.value : scoredRows.reduce((s, r) => s + calculator[r.build_id], 0);
@@ -187,13 +221,13 @@ export function packageEstimate(inp: EstimateInputs): PackageEstimate {
       label: shortLabel(r.label),
       amount: r.score,
       producer: r.source,
-      sourceStatus: r.cbo_published === false ? "unpublished" : "published",
+      sourceStatus: listPriceStatus(r),
     }));
   }
   const value = basis === "calculator" ? calcValue : listValue;
   const other =
     basis === "calculator"
-      ? list.length
+      ? list.length && !ownPricesOnly
         ? { basis: "list" as Basis, value: listValue, producer: listProducer(list), window: listWindow, subtotal: lawSubtotal }
         : null
       : canCalc
@@ -213,11 +247,6 @@ export function packageEstimate(inp: EstimateInputs): PackageEstimate {
     if (!driver || Math.abs(difference) > Math.abs(driver.difference)) {
       driver = { id: r.build_id, label: shortLabel(r.label), calculator: calculator[r.build_id], list: r.score, difference };
     }
-  }
-  const sourceTerms: string[] = [];
-  if (list.some((r) => r.cbo_published === false)) {
-    const names = list.filter((r) => r.cbo_published === false).map((r) => `${shortLabel(r.label)} (${r.source})`);
-    sourceTerms.push(`Not every list price is a published estimate: ${names.join(", ")}.`);
   }
   return {
     basis,
@@ -243,7 +272,7 @@ export function packageEstimate(inp: EstimateInputs): PackageEstimate {
     oppositeSign,
     oppositeByCoverage: oppositeSign && scoredRows.length < list.length && calcValue * scoredListValue >= 0,
     driver: other && driver ? driver : null,
-    sourceTerms,
+    sourceTerms: listPriceTerms(list),
   };
 }
 
@@ -271,7 +300,7 @@ export function basisEyebrow(e: PackageEstimate): string {
 export function basisName(e: Pick<PackageEstimate, "basis" | "producer" | "window" | "subtotal">): string {
   const sub = e.subtotal ? " (subtotal)" : "";
   if (e.basis === "calculator") return `Calculator total${e.window ? `, ${e.window}` : ""}${sub}`;
-  return `${e.producer === "Mixed reference prices" ? "Sum of mixed reference prices" : "Sum of published list prices"}${sub}`;
+  return `${LIST_SUM_NAME[e.producer] ?? "Sum of list prices"}${sub}`;
 }
 
 /**
@@ -297,7 +326,7 @@ export function estimateNotes(e: PackageEstimate): string[] {
   notes.push(...e.lawNotes);
   notes.push(...e.sourceTerms);
   if (e.other && e.oppositeSign) {
-    const otherName = e.other.basis === "calculator" ? "The calculator's own scores" : e.other.producer === "Mixed reference prices" ? "The list prices" : "The published figures";
+    const otherName = e.other.basis === "calculator" ? "The calculator's own scores" : e.other.producer === PUBLISHED_LIST ? "The published figures" : "The list prices";
     const { scored, of } = e.calculatorCoverage;
     if (e.oppositeByCoverage && e.other.basis === "calculator") {
       const those = scored === 1 ? `That one alone would ${directionPhrase(e.other.value)}.` : `Together those ${scored} ${directionPhrase(e.other.value)}.`;

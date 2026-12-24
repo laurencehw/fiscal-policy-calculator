@@ -4,7 +4,7 @@ import { comparisonYears, publishedWindow, yearsSentence } from "./comparisonYea
 import { money, pct } from "./format";
 import { pluralClass } from "./takeaway";
 import { CLASS_BAND_HREF, FIGURE_TIERS, benchHref, isFigureTierKey, tierSingular, type FigureTierKey } from "./tiers";
-import type { Credibility, PresetInfo, ScoreResult } from "./types";
+import type { ClosestFigure, Credibility, PresetInfo, ScoreResult } from "./types";
 
 /**
  * One row of the year table, every column in the deficit convention
@@ -72,6 +72,21 @@ function withoutInnerParens(text: string): string {
   return text.replace(/\s*\(([^()]*)\)/g, ", $1");
 }
 
+/** The reason nobody's score checks a policy, ready to take the rest of a sentence, or "" when there is none. */
+function noScoreReason(cred: Pick<Credibility, "no_score_reason"> | null | undefined): string {
+  return cred?.no_score_reason?.trim().replace(/\.$/, "") ?? "";
+}
+
+/** The published figures nearest a policy that has no score of its own, in the order the export gives them. */
+export function closestFigures(cred: Pick<Credibility, "closest_published"> | null | undefined): ClosestFigure[] {
+  return cred?.closest_published ?? [];
+}
+
+/** "Closest published figure", or the plural, for the heading and the link above it. */
+export function closestLabel(figures: readonly ClosestFigure[]): string {
+  return `Closest published ${figures.length === 1 ? "figure" : "figures"}`;
+}
+
 /**
  * The "Checked against" sentence. The scorecard's error belongs to the check's
  * own run, which can differ from the page's figure (the 28% corporate row is
@@ -82,7 +97,10 @@ function withoutInnerParens(text: string): string {
  */
 export function checkedSentence(cred: Credibility, point: number, window: string): string {
   const published = cred.own_row_official_billions;
-  if (published === null) return "No published score for this exact policy is on file.";
+  if (published === null) {
+    const reason = noScoreReason(cred);
+    return reason ? `${reason}, so this page shows no gap.` : "No published score for this exact policy is on file.";
+  }
   const tierText = tierSingular(cred.own_row_tier) || cred.own_row_tier_label;
   const tier = tierText ? ` (${withoutInnerParens(tierText.toLowerCase())})` : "";
   const err = cred.own_row_abs_pct_error;
@@ -210,9 +228,10 @@ export function publishedStage(
     };
   }
   if (info && typeof info.cbo_score === "number" && !info.cbo_published) {
+    const reason = noScoreReason(cred);
     return {
       kind: "unpublished",
-      line: "None. The comparison figure on file is not a published estimate.",
+      line: reason ? `${reason}.` : "None. The comparison figure on file is not a published estimate.",
     };
   }
   return {

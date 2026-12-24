@@ -18,7 +18,7 @@ import { ResultSections } from "@/components/ResultSections";
 import { EstimateTag } from "@/components/EstimateTag";
 import { Checked, YearTable } from "@/components/ScoreParts";
 import { Working } from "@/components/Working";
-import { checkStage, jumpLinks, publishedScore, publishedStage } from "@/lib/scoreparts";
+import { checkStage, closestFigures, closestLabel, jumpLinks, publishedScore, publishedStage } from "@/lib/scoreparts";
 import { FIGURE_TIERS } from "@/lib/tiers";
 import { direction, money, plainDescription, presetDisplayName, shortLabel } from "@/lib/format";
 import { adjustable, tailorHref } from "@/lib/adjust";
@@ -85,6 +85,7 @@ export async function PresetBody({ id }: { id: string }) {
   const pubScore = publishedScore(info, c.credibility);
   const published = pubScore ? estimateIdentity({ ...c, cbo_source: pubScore.source }, "published") : null;
   const pubStage = publishedStage(info, c.credibility, c.budget_window);
+  const closest = closestFigures(c.credibility);
   const chkStage = checkStage(c.credibility);
   const guide = quoteGuide({
     name,
@@ -158,7 +159,14 @@ export async function PresetBody({ id }: { id: string }) {
               {pubStage.windowLine ? <span className="q">{pubStage.windowLine}</span> : null}
             </>
           ) : (
-            <span className="q">{pubStage.line}</span>
+            <>
+              <span className="q">{pubStage.line}</span>
+              {closest.length ? (
+                <span className="stagelinks">
+                  <a href="#checked">{closestLabel(closest)}</a>
+                </span>
+              ) : null}
+            </>
           )}
         </div>
         <div className="stage">
@@ -242,8 +250,7 @@ export async function PresetBody({ id }: { id: string }) {
       {packageNote ? <p className="note">{packageNote}</p> : null}
       {buildRow ? null : (
         <p className="note">
-          Build does not list this proposal, because no published ten-year score exists to add to a package. Its
-          calculator score is above.
+          This proposal is not in Build&apos;s list, so it cannot be added to a package there.
         </p>
       )}
       {descriptionRest ? <p className="sentence">{descriptionRest}</p> : null}

@@ -247,6 +247,8 @@ pre.codeblock code { font-size: 13px; white-space: pre; }
 .reading ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
 .checked { border-left: 2px solid var(--rule); padding-left: 12px; display: grid; gap: 6px; max-width: 70ch; }
 .checked p { margin: 0; }
+.closest { display: grid; gap: 4px; }
+.closest ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
 .workinglist { margin: 0; padding-left: 1.4em; display: grid; gap: 14px; max-width: 70ch; min-width: 0; }
 .workinglist > li { min-width: 0; }
 .workingstep { display: grid; gap: 4px; min-width: 0; }

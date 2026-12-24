@@ -220,12 +220,12 @@
   },
   {
     "build_id": "ctc-extension",
-    "label": "👶 CTC Extension (CBO: $600B)",
-    "score": 600.0,
+    "label": "👶 CTC Extension",
+    "score": 692.8,
     "area": "Tax credits",
-    "source": "CBO",
-    "source_date": "2024",
-    "source_url": "",
+    "source": "Tax Policy Center",
+    "source_date": "2025-05",
+    "source_url": "https://taxpolicycenter.org/sites/default/files/2025-05/Options-to-Reform-the-Child-Tax-Credit-in-the-2025-Tax-Debate.pdf",
     "exclusive_groups": [
       "child-tax-credit"
     ],
@@ -693,11 +693,11 @@
   },
   {
     "build_id": "aca-ptc-repeal",
-    "label": "🏥 Repeal ACA Premium Credits (-$1.1T)",
-    "score": -1100.0,
+    "label": "🏥 Repeal ACA Premium Credits",
+    "score": -840.8,
     "area": "Healthcare",
-    "source": "CBO",
-    "source_date": "2024",
+    "source": "This calculator (no published score)",
+    "source_date": "",
     "source_url": "",
     "exclusive_groups": [
       "aca-premium-credits"
@@ -711,7 +711,7 @@
       "generational": "current"
     },
     "illustrative": false,
-    "cbo_published": true,
+    "cbo_published": false,
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
@@ -912,11 +912,11 @@
   },
   {
     "build_id": "charitable-deduction-cap",
-    "label": "📋 Cap Charitable Deduction (-$200B)",
-    "score": -200.0,
+    "label": "📋 Cap Charitable Deduction",
+    "score": -174.9,
     "area": "Tax expenditures",
-    "source": "Obama/Biden proposal",
-    "source_date": "2016-02",
+    "source": "This calculator (no published score)",
+    "source_date": "",
     "source_url": "",
     "exclusive_groups": [],
     "subsumes": [],
@@ -928,7 +928,7 @@
       "generational": "current"
     },
     "illustrative": false,
-    "cbo_published": true,
+    "cbo_published": false,
     "status": null
   },
   {
@@ -1055,11 +1055,11 @@
   },
   {
     "build_id": "pillar-two-adoption",
-    "label": "🌍 Pillar Two Adoption (-$80B)",
-    "score": -80.0,
+    "label": "🌍 Pillar Two Adoption",
+    "score": -61.2,
     "area": "International",
-    "source": "JCT",
-    "source_date": "2023",
+    "source": "This calculator (no published score)",
+    "source_date": "",
     "source_url": "",
     "exclusive_groups": [],
     "subsumes": [],
@@ -1071,7 +1071,7 @@
       "generational": "mixed"
     },
     "illustrative": false,
-    "cbo_published": true,
+    "cbo_published": false,
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
@@ -1084,7 +1084,7 @@
         "billions": null,
         "same_as": null,
         "already_ended_billions": null,
-        "reason": "The published estimates behind this page are from June 2023. Since then P.L. 119-21 has rewritten the U.S. tax on foreign profits, and in January 2026 the countries in the agreement exempted American groups from its two cross-border taxes. The calculator has not scored what adopting the rules would add today.",
+        "reason": "The published estimates beside this score are from June 2023. Since then P.L. 119-21 has rewritten the U.S. tax on foreign profits, and in January 2026 the countries in the agreement exempted American groups from its two cross-border taxes. The calculator has not scored what adopting the rules would add today.",
         "source": "EY Tax News 2026-0115 (5 January 2026)",
         "url": "https://taxnews.ey.com/news/2026-0115-breaking-tax-news-oecd-releases-side-by-side-arrangement-exempting-us-multinationals-from-most-pillar-two-global-minimum-tax-rules"
       }
@@ -1171,11 +1171,11 @@
   },
   {
     "build_id": "irs-enforcement-double",
-    "label": "🔍 Double IRS Enforcement (-$340B)",
-    "score": -340.0,
+    "label": "🔍 Double IRS Enforcement",
+    "score": -60.3,
     "area": "Illustrative - unfitted reconstructions",
-    "source": "Treasury/Sarin-Summers",
-    "source_date": "2021",
+    "source": "This calculator (no published score)",
+    "source_date": "",
     "source_url": "",
     "exclusive_groups": [
       "irs-enforcement"
@@ -1189,15 +1189,15 @@
       "generational": "current"
     },
     "illustrative": true,
-    "cbo_published": true,
+    "cbo_published": false,
     "status": null
   },
   {
     "build_id": "drug-negotiation-expand",
-    "label": "💊 Expand Drug Negotiation (-$500B)",
+    "label": "💊 Expand Drug Negotiation",
     "score": -41.8,
     "area": "Illustrative - unfitted reconstructions",
-    "source": "This calculator (the earlier reference figure was withdrawn)",
+    "source": "This calculator (no published score)",
     "source_date": "",
     "source_url": "",
     "exclusive_groups": [
@@ -1212,7 +1212,6 @@
       "generational": "current"
     },
     "illustrative": true,
-    "withdrawn_target_billions": -500.0,
     "cbo_published": false,
     "status": null
   },
@@ -1239,10 +1238,10 @@
   },
   {
     "build_id": "drug-reference-pricing",
-    "label": "💊 International Reference Pricing (-$100B)",
+    "label": "💊 International Reference Pricing",
     "score": -801.0,
     "area": "Illustrative - unfitted reconstructions",
-    "source": "This calculator (the earlier reference figure was withdrawn)",
+    "source": "This calculator (no published score)",
     "source_date": "",
     "source_url": "",
     "exclusive_groups": [
@@ -1257,7 +1256,6 @@
       "generational": "current"
     },
     "illustrative": true,
-    "withdrawn_target_billions": -100.0,
     "cbo_published": false,
     "status": null
   },
@@ -1352,12 +1350,12 @@
   },
   {
     "build_id": "tariff-steel-aluminum-25pct",
-    "label": "🏭 25% Steel/Aluminum Tariff (-$60B)",
-    "score": -60.0,
+    "label": "🏭 25% Steel/Aluminum Tariff",
+    "score": -123.9,
     "area": "Trade / tariffs",
     "source": "Tax Foundation",
-    "source_date": "2024",
-    "source_url": "",
+    "source_date": "2025-03",
+    "source_url": "https://www.wita.org/?p=52233",
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {

@@ -526,8 +526,8 @@ function Result({
       )}
       {match ? (
         <p className="note">
-          This is the same policy as the <a href={`/explore/${match.id}`}>{match.name}</a> preset, so its published score
-          applies.
+          This is the same policy as the <a href={`/explore/${match.id}`}>{match.name}</a> preset
+          {match.published ? ", so its published score applies" : ""}.
         </p>
       ) : null}
       <Checked

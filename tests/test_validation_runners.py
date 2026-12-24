@@ -25,6 +25,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from fiscal_model.app_data import CBO_SCORE_MAP  # noqa: E402
+from fiscal_model.constants import UNPUBLISHED_FIGURE_SOURCE  # noqa: E402
 from fiscal_model.validation.benchmark_sources import (  # noqa: E402
     BENCHMARK_SOURCES,
     CONFIRMATION_TOLERANCE_PCT,
@@ -198,15 +199,17 @@ def test_no_sectoral_row_disagrees_with_its_target_on_sign(sectoral_results):
 
 @pytest.mark.parametrize("category", SECTORAL_CATEGORIES)
 def test_every_result_carries_source_date_and_provenance(category, sectoral_results):
-    """Source, date and provenance are mandatory. A document URL is *not*:
-    supplying one implies the number can be found in that document, and for
-    these rounded headline targets it usually cannot. The next test makes that
-    obligation explicit for the one label that does require a document."""
+    """Source and provenance are mandatory, and so is a date unless nobody published
+    the figure. A document URL is *not*: supplying one implies the number can be
+    found in that document, and for these rounded headline targets it usually
+    cannot. The next test makes that obligation explicit for the one label that
+    does require a document."""
     registry = SECTORAL_SCENARIO_REGISTRIES[category]
     for result in sectoral_results[category]:
         scenario = registry[result.policy_id]
         assert result.official_source.strip()
-        assert result.benchmark_date, f"{result.policy_id} has no benchmark date"
+        unpublished = result.official_source == UNPUBLISHED_FIGURE_SOURCE
+        assert bool(result.benchmark_date) is not unpublished, result.policy_id
         assert "provenance" not in scenario, (
             f"{result.policy_id} restates its provenance in the scenario "
             "registry; provenance lives only in benchmark_sources.py"
@@ -401,11 +404,10 @@ def test_provenance_counts_sum_to_the_calibrated_total(scorecard):
     )
 
 
-def test_published_and_model_estimate_counts_partition_the_tier(scorecard):
-    assert (
-        scorecard.calibrated_published_entries
-        + scorecard.calibrated_model_estimate_entries
-        == scorecard.calibrated_entries
+def test_the_tier_counts_published_figures_and_model_estimates_apart(scorecard):
+    calibrated = [e for e in scorecard.entries if e.category != GENERIC_CATEGORY]
+    assert scorecard.calibrated_published_entries == sum(
+        1 for e in calibrated if e.target_is_published
     )
     assert (
         scorecard.calibrated_model_estimate_entries
@@ -625,13 +627,18 @@ def test_pl119_21_sources_match_the_transcribed_csv():
 def test_transcribed_entries_cite_a_document(scorecard):
     """A transcription is a claim that somebody opened a document and read a
     row. Without a URL, a date and a table reference it is unverifiable, and no
-    better than the rounded headline it replaced."""
+    better than the rounded headline it replaced. Where the document does not
+    print the row's figure, only the source record names it."""
     for entry in scorecard.entries:
         if not entry.transcribed:
             continue
-        assert entry.benchmark_url, f"{entry.policy_id}: transcribed with no URL"
-        assert entry.benchmark_url.startswith("https://")
-        assert entry.benchmark_date, f"{entry.policy_id}: transcribed with no date"
+        source = source_for(entry.policy_id)
+        url, date = source.url, source.date
+        if entry.target_is_published:
+            assert (entry.benchmark_url, entry.benchmark_date) == (url, date)
+        assert url, f"{entry.policy_id}: transcribed with no URL"
+        assert url.startswith("https://")
+        assert date, f"{entry.policy_id}: transcribed with no date"
         assert entry.benchmark_table, (
             f"{entry.policy_id}: transcribed with no table/row reference"
         )
@@ -781,28 +788,27 @@ def test_registry_covers_every_calibrated_benchmark(scorecard):
     assert uncovered == set(), f"not sourced: {sorted(uncovered)}"
 
 
-def test_headline_counts_exclude_the_illustrations(scorecard):
+def test_headline_counts_exclude_the_figures_nobody_published(scorecard):
     """``published_entries`` is what the footer, the README and the docs quote;
-    ``total_entries`` additionally includes rows with no official score.
+    ``total_entries`` additionally includes rows compared with a figure that no
+    document prints for the policy.
 
-    ``unclassified`` is excluded too. "No published score exists" and "nobody
-    has established whether one exists" are different states, and neither
-    belongs in a count captioned "against a published figure" — so if a future
-    benchmark lands unclassified, the headline shrinks until someone sources
-    it. The bucket is empty today, which is what the partition below asserts.
+    A figure known only secondhand is one of those, and so is a row nobody has
+    looked into: if a future benchmark lands ``unclassified``, the headline
+    shrinks until someone sources it.
     """
     assert (
-        scorecard.published_entries
-        + scorecard.model_estimate_entries
-        + scorecard.provenance_breakdown[UNCLASSIFIED]
+        scorecard.published_entries + scorecard.unpublished_entries
         == scorecard.total_entries
     )
-    assert scorecard.model_estimate_entries > 0
+    assert scorecard.unpublished_entries > 0
     assert scorecard.published_entries == sum(
-        1
-        for e in scorecard.entries
-        if e.provenance not in (MODEL_ESTIMATE, UNCLASSIFIED)
+        1 for e in scorecard.entries if e.target_is_published
     )
+    for entry in scorecard.entries:
+        if entry.target_is_published:
+            assert entry.provenance in (LINE_ITEM, LINE_ITEM_DIFFERS), entry.policy_id
+            assert not entry.target_retired, entry.policy_id
     for policy_id in NON_PUBLISHED_BENCHMARK_IDS:
         entry = next(e for e in scorecard.entries if e.policy_id == policy_id)
         assert entry.provenance == MODEL_ESTIMATE
@@ -831,7 +837,10 @@ def test_ui_tables_partition_the_scorecard_the_same_way_the_counts_do(scorecard)
     }
 
     assert len(buckets["published"]) == scorecard.published_entries
-    assert len(buckets["illustrations"]) == scorecard.model_estimate_entries
+    assert (
+        len(buckets["illustrations"]) + len(buckets["unsourced"])
+        == scorecard.unpublished_entries
+    )
     assert len(buckets["unsourced"]) == scorecard.provenance_breakdown[UNCLASSIFIED]
     assert sum(len(g) for g in buckets.values()) == scorecard.total_entries
 
@@ -843,10 +852,10 @@ def test_ui_tables_partition_the_scorecard_the_same_way_the_counts_do(scorecard)
         ]
         assert hits == [
             "published"
-            if entry.provenance not in (MODEL_ESTIMATE, UNCLASSIFIED)
-            else "illustrations"
-            if entry.provenance == MODEL_ESTIMATE
+            if entry.target_is_published
             else "unsourced"
+            if entry.provenance == UNCLASSIFIED
+            else "illustrations"
         ], f"{entry.policy_id} ({entry.provenance}) landed in {hits}"
 
 
@@ -886,7 +895,7 @@ def test_tariff_presets_join_their_official_score():
     from fiscal_model.preset_ids import PRESET_ID_BY_LABEL
 
     for label in (
-        "\U0001f3ed 25% Steel/Aluminum Tariff (-$60B)",
+        "\U0001f3ed 25% Steel/Aluminum Tariff",
         "\U0001f3ed Reciprocal Tariffs (-$1.5T)",
     ):
         assert label in CBO_SCORE_MAP, f"{label} lost its official score"

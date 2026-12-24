@@ -145,6 +145,8 @@ CREDIBILITY_KEYS = (
     "own_row_model_billions",
     "own_row_window",
     "own_row_scored_window",
+    "no_score_reason",
+    "closest_published",
 )
 
 
@@ -302,7 +304,7 @@ def _scorecard_row(entry: dict[str, Any]) -> dict[str, Any]:
         "source_date": entry.get("benchmark_date"),
         "source_url": entry.get("benchmark_url"),
         "provenance": provenance,
-        "is_published_score": provenance != "model_estimate",
+        "is_published_score": bool(entry.get("target_is_published")),
     }
 
 

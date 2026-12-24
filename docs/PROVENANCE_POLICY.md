@@ -17,7 +17,7 @@ Only I (the site owner) may set `verified_primary` or `verified_secondary`, and 
 
 ## Figures and sign convention
 
-Every figure in the ledger is stored exactly as published, in billions of nominal dollars. Nothing is rescaled across budget windows or converted per percentage point. All amounts follow the repository sign convention: positive increases the deficit, and negative reduces it.
+Every figure in the ledger is stored exactly as published, in billions of nominal dollars. Nothing is rescaled across budget windows or converted per percentage point. All amounts follow the repository sign convention: positive increases the deficit, and negative reduces it. When a document gives a ten-year figure without naming the years, the record leaves both years empty and its window label says so.
 
 ## One record per organization
 

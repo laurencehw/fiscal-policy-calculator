@@ -147,6 +147,15 @@ test("published rule separates published scores, unpublished references and miss
   assert.equal(unpubView.published.kind, "unpublished");
   if (unpubView.published.kind === "unpublished") {
     assert.match(unpubView.published.line, /not a published estimate/);
+    // A snapshot that recorded the reason gives it instead.
+    const told = makeSnapshot([
+      makePreset({
+        id: "unpub",
+        published: { billions: -500, source: "Reference figure, no published score", date: null, is_published_score: false },
+        error_band: { own_row_tier: null, no_score_reason: "I found no published score of this." },
+      }),
+    ]);
+    assert.deepEqual(frozenView(told, "unpub")!.published, { kind: "unpublished", line: "I found no published score of this." });
   }
 
   const noneView = frozenView(snap, "none")!;

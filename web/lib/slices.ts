@@ -62,7 +62,7 @@ function sealedSizeBucket(published: number): "under_200" | "200_to_1000" | "ove
   return "over_1000";
 }
 
-/** The fiscal sign of the published figure, as the Python report reads it: positive adds to the deficit. */
+/** The fiscal sign of the comparison figure, as the Python report reads it: positive adds to the deficit. */
 function sealedDirectionBucket(published: number): "reduces_deficit" | "adds_to_deficit" | null {
   if (!Number.isFinite(published) || published === 0) return null;
   return published < 0 ? "reduces_deficit" : "adds_to_deficit";
@@ -166,7 +166,7 @@ export function sliceTables(ev: Evidence, sealed: SealedBattery | null): SliceTa
  * The second sentence is printed only when the report counts no tax cut in that tier.
  */
 export function directionNote(ev: Evidence): string {
-  const base = "Direction is the sign of the published ten-year figure.";
+  const base = "Direction is the sign of the ten-year figure a row is compared with.";
   if (ev.out_of_sample.tax_cuts !== 0) return base;
   const adds = ev.slices?.tiers.out_of_sample.by_direction.find((cell) => cell.key === "adds_to_deficit")?.n ?? 0;
   return adds > 0

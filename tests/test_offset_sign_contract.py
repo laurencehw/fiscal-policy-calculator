@@ -410,6 +410,10 @@ def test_no_other_row_left_the_fitted_tier():
     Lane REVIEW-typed-in-pages registered three more that never had one, and the
     ledger moved `carbon_tax_50` onto a published figure. `expand_niit` moved
     too, and stays because its module now repeats the estimate. Counts 17/53.
+
+    Lane REVIEW-source-labels found a published score of the child credit
+    extension, so the ledger moved `ctc_extension` off the $600B its constant was
+    set to. Counts 16/54.
     """
     from fiscal_model.validation import GENERIC_CATEGORY, compute_scorecard
 
@@ -419,7 +423,7 @@ def test_no_other_row_left_the_fitted_tier():
     specialized = [e for e in summary.entries if e.category != GENERIC_CATEGORY]
     fitted = [e for e in specialized if e.calibrated_to_target]
     reconstructions = [e for e in specialized if not e.calibrated_to_target]
-    assert len(fitted) == 17, [e.policy_id for e in fitted]
+    assert len(fitted) == 16, [e.policy_id for e in fitted]
     # 41 since the credit-factor lane. It was 40 from 2026-09-11 (H7
     # ``cap_charitable``), 34 from 2026-09-05 when the corporate/PTC
     # provenance lane registered the FY2022 Green Book's rate-only row as a
@@ -429,9 +433,9 @@ def test_no_other_row_left_the_fitted_tier():
     # options arrived after that count was 41, and lane REVIEW-SS-cap's two
     # Social Security cap rows after it was 47. Lane REVIEW-TCJA-scope took
     # seven back out of the 49, lane REVIEW-todays-law added three, lane
-    # REVIEW-foreign-income two, lane REVIEW-corporate-receipts two and lane
-    # REVIEW-typed-in-pages four.
-    assert len(reconstructions) == 53, len(reconstructions)
+    # REVIEW-foreign-income two, lane REVIEW-corporate-receipts two, lane
+    # REVIEW-typed-in-pages four and lane REVIEW-source-labels one.
+    assert len(reconstructions) == 54, len(reconstructions)
     # And every row that left is named, so "the tier shrank" can never be a diff
     # nobody had to explain. H9 moved a fifth, ``tcja_rates_only``, which is
     # back among the fitted rows because it repeats its published figure.
@@ -465,6 +469,7 @@ def test_no_other_row_left_the_fitted_tier():
         "employer_health_limit_median",
         "gains_at_death_no_exemption",
     } <= reconstruction_ids
+    assert "ctc_extension" in reconstruction_ids
     assert not (moved_by_h9 & {e.policy_id for e in fitted})
     assert {e.policy_id for e in fitted if e.carried_from_published} == {
         "expand_niit",

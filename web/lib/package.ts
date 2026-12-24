@@ -5,6 +5,18 @@ import { listOf, money, shortLabel } from "./format";
 import { resolveCurrentLaw, type LawResolution } from "./lawStatus";
 import type { BuildRow, ValuesArchetype } from "./types";
 
+/**
+ * Where a row's list price comes from: a published score of the policy, this
+ * calculator's own score where no published one is on file, or, on older
+ * snapshots only, a reference figure that no document prints.
+ */
+export type ListPriceStatus = "published" | "calculator" | "unpublished";
+
+export function listPriceStatus(row: Pick<BuildRow, "source" | "cbo_published">): ListPriceStatus {
+  if (row.cbo_published !== false) return "published";
+  return row.source.startsWith("This calculator") ? "calculator" : "unpublished";
+}
+
 /** Add ``id``, and name anything the exclusive-group rules dropped. */
 export function addToPackage(
   rows: BuildRow[],

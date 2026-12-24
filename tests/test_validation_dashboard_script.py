@@ -404,6 +404,12 @@ def test_calibrated_tiers_match_cold_holdout(dashboard_module):
 
     assert tiers["fitted"] == report["calibrated_reference"]["summary"]
     assert tiers["reconstruction"] == report["uncalibrated_reconstruction"]["summary"]
+    for key, block in (
+        ("fitted", report["calibrated_reference_published_targets"]),
+        ("reconstruction", report["uncalibrated_reconstruction_published_targets"]),
+    ):
+        assert tiers[f"{key}_published_targets"] == block["summary"]
+        assert tiers["unpublished_target_ids"][key] == block["left_out"]
 
 
 def test_held_in_place_puts_back_only_the_revised_fitted_rows(dashboard_module):
@@ -464,6 +470,11 @@ def test_print_calibrated_tiers_prints_every_reading(dashboard_module, capsys):
     assert f"mean {tiers['fitted']['mean_abs_error']}%" in out
     assert f"n={tiers['fitted_held_in_place']['n']}" in out
     assert f"mean {tiers['reconstruction']['mean_abs_error']}%" in out
+    for key in ("fitted", "reconstruction"):
+        block = tiers[f"{key}_published_targets"]
+        assert f"... published only:  n={block['n']}  mean {block['mean_abs_error']}%" in out
+        for policy_id in tiers["unpublished_target_ids"][key]:
+            assert policy_id in out
     assert f"revised targets:     {tiers['revised_target_entries']}" in out
     assert "Reconstruction sub-populations" in out
     for category in tiers["reconstruction_sub_populations"]:

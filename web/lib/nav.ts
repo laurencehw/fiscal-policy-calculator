@@ -10,7 +10,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     name: "Explore",
     items: [
-      { href: "/explore", label: "Explore", blurb: "Every preset proposal, with its ten-year score beside the published score it is checked against." },
+      { href: "/explore", label: "Explore", blurb: "Every preset proposal, with its ten-year score beside a published one where it exists." },
       { href: "/budget", label: "Budget anatomy", blurb: "One fiscal year of federal revenues, borrowing, and outlays from CBO data." },
     ],
   },

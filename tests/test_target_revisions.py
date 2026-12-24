@@ -267,6 +267,10 @@ _LEDGER: dict[str, tuple[float, float | None]] = {
     # estimate of the same tax.
     "expand_niit": (-250.0, -342.2),
     "carbon_tax_50": (-1_700.0, -1_877.0),
+    # REVIEW-source-labels -- two figures no document prints, moved onto published
+    # scores of the same policies.
+    "steel_tariff_25": (-60.0, -123.9),
+    "ctc_extension": (600.0, 692.8),
 }
 
 #: The label each revised benchmark is shown under, since a label embeds the
@@ -279,7 +283,7 @@ _REVISED_LABELS: dict[str, str] = {
     "extend_enhanced_ptc": "\U0001f3e5 Restore ACA Enhanced PTCs ($350B)",
     "extend_tcja_amt": "⚖️ AMT: Extend TCJA Relief ($1.36T)",
     "ira_enforcement": "\U0001f50d IRA Enforcement Funding (-$180B)",
-    "pillar_two_adoption": "\U0001f30d Pillar Two Adoption (-$80B)",
+    "pillar_two_adoption": "\U0001f30d Pillar Two Adoption",
     "reciprocal_tariffs": "\U0001f3ed Reciprocal Tariffs (-$1.5T)",
     "repeal_ev_credits": "\U0001f331 Repeal EV Credits (-$182B)",
     "repeal_salt_cap": "\U0001f4cb Repeal SALT Cap ($1.17T)",
@@ -309,6 +313,10 @@ _REVISED_LABELS: dict[str, str] = {
     # REVIEW-typed-in-pages moved both targets and both labels together.
     "expand_niit": "\U0001f4b0 Expand NIIT (-$342B)",
     "carbon_tax_50": "\U0001f331 Carbon Tax \\$50/ton (-$1.88T)",
+    # REVIEW-source-labels took the figures out of both labels before it moved
+    # the targets, and put none back.
+    "steel_tariff_25": "\U0001f3ed 25% Steel/Aluminum Tariff",
+    "ctc_extension": "\U0001f476 CTC Extension",
 }
 
 #: Revised rows no page shows any more, so no label carries their figure. Each
@@ -380,6 +388,8 @@ _STABLE_IDS_FOR_REVISED: dict[str, str] = {
     "biden_estate_reform": "estate-exemption-3-5m",
     "expand_niit": "niit-expand",
     "carbon_tax_50": "carbon-tax-50",
+    "steel_tariff_25": "tariff-steel-aluminum-25pct",
+    "ctc_extension": "ctc-extension",
 }
 
 #: Policies revised more than once: (policy, revision ids oldest first).
@@ -393,14 +403,14 @@ SECOND_REVISIONS = {
 
 
 def test_the_ledger_holds_exactly_the_revisions_these_passes_made():
-    """Pin the ledger's contents. A thirtieth revision appearing without a
-    test change means a target moved without anyone deciding to move it."""
+    """Pin the ledger's contents. Another revision appearing without a test
+    change means a target moved without anyone deciding to move it."""
     assert sorted(REVISED_POLICY_IDS) == sorted(_LEDGER)
     # Two rows per revision: a superseded one and its live replacement, plus
     # one standalone row per **retirement** — a withdrawal has no replacement
     # and no predecessor, which is what distinguishes it from a supersession.
     # Owner decision (4) added the first two; see tests/test_target_retirement.
-    assert len(REVISED_POLICY_IDS) == len(_LEDGER) == 29
+    assert len(REVISED_POLICY_IDS) == len(_LEDGER) == 31
     assert len(RETIRED_POLICY_IDS) == 2
     # Plus one row per *second* revision of a policy already in the ledger:
     # bet 3b moved ``extend_enhanced_ptc`` again (.v2 -> .v3), which adds a
@@ -409,7 +419,7 @@ def test_the_ledger_holds_exactly_the_revisions_these_passes_made():
     assert (
         len(CALIBRATED_TARGETS)
         == 2 * len(_LEDGER) + len(RETIRED_POLICY_IDS) + len(SECOND_REVISIONS)
-        == 61
+        == 65
     )
     for policy_id, chain in SECOND_REVISIONS.items():
         rows = [t for t in CALIBRATED_TARGETS if t.policy_id == policy_id]
@@ -562,6 +572,9 @@ def test_the_app_labels_carry_the_revised_figures():
         "\U0001f4cb Eliminate Step-Up Basis (-$500B)",
         "\U0001f4b0 Expand NIIT (JCT: -$250B)",
         "\U0001f331 Carbon Tax \\$50/ton (-$1.7T)",
+        # REVIEW-source-labels.
+        "\U0001f3ed 25% Steel/Aluminum Tariff (-$60B)",
+        "\U0001f476 CTC Extension (CBO: $600B)",
     ):
         assert stale not in CBO_SCORE_MAP
         assert stale not in PRESET_POLICIES
@@ -843,16 +856,39 @@ def test_an_examined_target_that_stayed_says_why():
 
     Without the registry, a benchmark whose published figure disagrees with the
     carried one is indistinguishable from one nobody has opened, and the
-    question gets re-opened every pass. The child-credit extension is the case:
-    CRS's $735.3B includes the credit for other dependents, which the module
-    does not score, so the target stayed where it was.
+    question gets re-opened every pass. The enforcement row is the case:
+    Treasury's $320B is for half the money, on the law before the 2022 act, so
+    the target stayed where it was.
     """
-    assert "ctc_extension" in EXAMINED_NOT_REVISED
-    reason = EXAMINED_NOT_REVISED["ctc_extension"]
-    assert "735.3" in reason
-    assert "Credit for other dependents" in reason
+    assert "double_enforcement" in EXAMINED_NOT_REVISED
+    reason = EXAMINED_NOT_REVISED["double_enforcement"]
+    assert "$320" in reason
+    assert "twice the dose" in reason
     # Examined-and-left is the opposite of revised, and the ledger says so.
-    assert not target_was_revised("ctc_extension")
+    assert not target_was_revised("double_enforcement")
+
+
+@pytest.mark.parametrize(
+    ("policy_id", "published", "document", "left_behind"),
+    [
+        ("ctc_extension", 692.8, "Options to Reform the Child Tax Credit", 600.0),
+        ("steel_tariff_25", -123.9, "Tracking the Economic Impact", -60.0),
+    ],
+)
+def test_two_rows_left_in_place_moved_when_a_score_of_the_policy_was_found(
+    scorecard, policy_id, published, document, left_behind
+):
+    """Lane REVIEW-source-labels. Wave 4 left both because no document it had
+    opened scored the policy. Neither module constant moved with the target."""
+    assert policy_id not in EXAMINED_NOT_REVISED
+    live = live_target_for(policy_id)
+    assert live.official_10yr_billions == pytest.approx(published)
+    assert document in live.source_document
+    assert [t.official_10yr_billions for t in superseded_targets_for(policy_id)] == [left_behind]
+    assert source_for(policy_id).published_10yr_billions == pytest.approx(published)
+    entry = next(e for e in scorecard.entries if e.policy_id == policy_id)
+    assert entry.official_10yr_billions == pytest.approx(published)
+    assert entry.target_is_published and not entry.calibrated_to_target
 
 
 def test_the_estate_row_moved_onto_the_bill_it_now_builds(scorecard):

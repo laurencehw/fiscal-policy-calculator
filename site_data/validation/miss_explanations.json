@@ -888,29 +888,6 @@
         "economics"
       ]
     },
-    "steel_tariff_25": {
-      "tier": "reconstruction",
-      "approved_at": "2026-12-07",
-      "causes": [
-        {
-          "code": "scope_mismatch",
-          "label": "Different policy scope",
-          "gap_kind": "scoring_rules",
-          "summary": "No scorekeeper published a ten-year estimate for the ten-week 25 percent Section 232 steel and aluminum regime, so the -$60 billion target is unsourced, while I score CBO's primary and derivative Section 232 article lists ($219.4 billion base).",
-          "share_note": "Tax Foundation scores the post-June 2025 50 percent regime including copper at $341.4 billion conventional over 2026-2035."
-        },
-        {
-          "code": "baseline_law",
-          "label": "Different law in the baseline",
-          "gap_kind": "scoring_rules",
-          "summary": "CBO's article lists reflect Section 232 scope as of 15 November 2025, while this preset models the 25 percent Proclamation 10896 rate in force from 12 March to 3 June 2025.",
-          "share_note": null
-        }
-      ],
-      "gap_kinds": [
-        "scoring_rules"
-      ]
-    },
     "tf3_opt1_top_rate_35": {
       "tier": "sealed",
       "approved_at": "2026-12-07",

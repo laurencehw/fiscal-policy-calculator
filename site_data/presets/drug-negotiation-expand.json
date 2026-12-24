@@ -1,8 +1,8 @@
 {
   "id": "drug-negotiation-expand",
   "conventional": {
-    "policy_name": "💊 Expand Drug Negotiation (-$500B)",
-    "policy_description": "Negotiate prices for 50 Medicare drugs (compared with 20 under the IRA) and remove exclusivity delays. No published score of this design exists. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it.",
+    "policy_name": "💊 Expand Drug Negotiation",
+    "policy_description": "Let Medicare choose 50 drugs a year for price negotiation instead of 20, and drop the waiting period for newer drugs. No published score of this design is on file. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -41.80680570708753,
@@ -123,19 +123,21 @@
       "outer_low": null,
       "outer_high": null,
       "no_band_reason": "no pre-registered row scores a drug-pricing reform",
-      "own_row_policy_id": "expand_drug_negotiation",
-      "own_row_tier": "reconstruction",
-      "own_row_tier_label": "Unfitted reconstruction",
-      "own_row_abs_pct_error": 93.300529582194,
-      "own_row_official_billions": -500.0,
-      "own_row_caption": "Unfitted reconstruction, 93.3% from -$500B (CBO (IRA baseline) extended by model estima…) — no constant is fitted to this figure. The target itself is this model's own estimate, not a published score.",
-      "own_row_model_billions": -33.49735208902993,
+      "own_row_policy_id": null,
+      "own_row_tier": null,
+      "own_row_tier_label": null,
+      "own_row_abs_pct_error": null,
+      "own_row_official_billions": null,
+      "own_row_caption": "",
+      "own_row_model_billions": null,
       "own_row_window": null,
-      "own_row_scored_window": "FY2025-2034",
+      "own_row_scored_window": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "The drug-pricing module is an unfitted reconstruction. It misses the published scores it can be checked against by wide margins, so read its figures as illustrative.",
-        "The -$500B figure once shown as this policy's benchmark was withdrawn: no publication scores it. The calculator measures an expansion against current law's own negotiation schedule, which already reaches about 160 drugs by 2034."
+        "The drug-pricing module is an unfitted reconstruction. One of its designs, the insulin cap, has a published score, and the calculator misses that one by more than a third. Read its figures as illustrative.",
+        "The calculator measures the expansion against the law's own schedule, which reaches about 160 drugs by 2034. Medicare negotiates the drugs it spends the most on first, so each drug an expansion adds saves less.",
+        "Priced the same way, the law's own negotiation program comes to about $74B through 2031, a quarter below CBO's $98.5B.",
+        "The President's FY2024 budget put an expansion of the negotiation at $160B over FY2024-2033, without saying how many drugs it covered. This score is about a quarter of that."
       ],
       "caption": "No error band: no pre-registered row scores a drug-pricing reform. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
       "band_eligible": false,
@@ -143,13 +145,31 @@
       "withheld_class": null,
       "withheld_class_label": null,
       "withheld_class_rows": 0,
-      "withheld_class_designs": 0
+      "withheld_class_designs": 0,
+      "no_score_reason": "I found no published score of expanding Medicare's negotiation to 50 drugs a year.",
+      "closest_published": [
+        {
+          "source": "President's FY2024 budget, March 2023",
+          "url": "https://www.govinfo.gov/content/pkg/BUDGET-2024-BUD/pdf/BUDGET-2024-BUD-26.pdf",
+          "text": "Expanding the negotiation would save $160B over FY2024-2033. The budget does not say how many drugs that covers."
+        },
+        {
+          "source": "President's FY2025 budget, March 2024",
+          "url": "https://www.govinfo.gov/content/pkg/BUDGET-2025-BUD/pdf/BUDGET-2025-BUD-26.pdf",
+          "text": "Expanding it together with rebates and cost caps for private insurance would save $200B over FY2025-2034."
+        },
+        {
+          "source": "CBO, September 2022",
+          "url": "https://www.cbo.gov/system/files/2022-09/PL117-169_9-7-22.pdf",
+          "text": "The 2022 law's own negotiation program would save $98.5B over FY2022-2031."
+        }
+      ]
     },
     "error_message": null
   },
   "dynamic": {
-    "policy_name": "💊 Expand Drug Negotiation (-$500B)",
-    "policy_description": "Negotiate prices for 50 Medicare drugs (compared with 20 under the IRA) and remove exclusivity delays. No published score of this design exists. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it.",
+    "policy_name": "💊 Expand Drug Negotiation",
+    "policy_description": "Let Medicare choose 50 drugs a year for price negotiation instead of 20, and drop the waiting period for newer drugs. No published score of this design is on file. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -41.80680570708753,
@@ -270,19 +290,21 @@
       "outer_low": null,
       "outer_high": null,
       "no_band_reason": "no pre-registered row scores a drug-pricing reform",
-      "own_row_policy_id": "expand_drug_negotiation",
-      "own_row_tier": "reconstruction",
-      "own_row_tier_label": "Unfitted reconstruction",
-      "own_row_abs_pct_error": 93.300529582194,
-      "own_row_official_billions": -500.0,
-      "own_row_caption": "Unfitted reconstruction, 93.3% from -$500B (CBO (IRA baseline) extended by model estima…) — no constant is fitted to this figure. The target itself is this model's own estimate, not a published score.",
-      "own_row_model_billions": -33.49735208902993,
+      "own_row_policy_id": null,
+      "own_row_tier": null,
+      "own_row_tier_label": null,
+      "own_row_abs_pct_error": null,
+      "own_row_official_billions": null,
+      "own_row_caption": "",
+      "own_row_model_billions": null,
       "own_row_window": null,
-      "own_row_scored_window": "FY2025-2034",
+      "own_row_scored_window": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "The drug-pricing module is an unfitted reconstruction. It misses the published scores it can be checked against by wide margins, so read its figures as illustrative.",
-        "The -$500B figure once shown as this policy's benchmark was withdrawn: no publication scores it. The calculator measures an expansion against current law's own negotiation schedule, which already reaches about 160 drugs by 2034."
+        "The drug-pricing module is an unfitted reconstruction. One of its designs, the insulin cap, has a published score, and the calculator misses that one by more than a third. Read its figures as illustrative.",
+        "The calculator measures the expansion against the law's own schedule, which reaches about 160 drugs by 2034. Medicare negotiates the drugs it spends the most on first, so each drug an expansion adds saves less.",
+        "Priced the same way, the law's own negotiation program comes to about $74B through 2031, a quarter below CBO's $98.5B.",
+        "The President's FY2024 budget put an expansion of the negotiation at $160B over FY2024-2033, without saying how many drugs it covered. This score is about a quarter of that."
       ],
       "caption": "No error band: no pre-registered row scores a drug-pricing reform. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
       "band_eligible": false,
@@ -290,7 +312,25 @@
       "withheld_class": null,
       "withheld_class_label": null,
       "withheld_class_rows": 0,
-      "withheld_class_designs": 0
+      "withheld_class_designs": 0,
+      "no_score_reason": "I found no published score of expanding Medicare's negotiation to 50 drugs a year.",
+      "closest_published": [
+        {
+          "source": "President's FY2024 budget, March 2023",
+          "url": "https://www.govinfo.gov/content/pkg/BUDGET-2024-BUD/pdf/BUDGET-2024-BUD-26.pdf",
+          "text": "Expanding the negotiation would save $160B over FY2024-2033. The budget does not say how many drugs that covers."
+        },
+        {
+          "source": "President's FY2025 budget, March 2024",
+          "url": "https://www.govinfo.gov/content/pkg/BUDGET-2025-BUD/pdf/BUDGET-2025-BUD-26.pdf",
+          "text": "Expanding it together with rebates and cost caps for private insurance would save $200B over FY2025-2034."
+        },
+        {
+          "source": "CBO, September 2022",
+          "url": "https://www.cbo.gov/system/files/2022-09/PL117-169_9-7-22.pdf",
+          "text": "The 2022 law's own negotiation program would save $98.5B over FY2022-2031."
+        }
+      ]
     },
     "error_message": null
   },

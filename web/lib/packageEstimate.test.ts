@@ -83,19 +83,51 @@ test("top rate plus mortgage repeal: one of two scored, and the unscored row is 
   assert.match(basisName(e), /\(subtotal\)/);
 });
 
-test("drug negotiation plus 28%: the unpublished input is never called published", () => {
+test("drug negotiation plus 28%: the calculator's own price is never called published", () => {
   const e = est(["drug-negotiation-expand", "corporate-28pct"], "list");
-  assert.equal(e.producer, "Mixed reference prices");
-  assert.equal(basisName(e), "Sum of mixed reference prices");
-  assert.match(estimateNotes(e).join(" "), /Not every list price is a published estimate/);
-  const { csv } = exported(e);
-  assert.match(csv, /drug-negotiation-expand,[^\n]*,unpublished,/);
+  assert.equal(e.producer, "Published estimates and this calculator");
+  assert.equal(basisName(e), "Sum of published and calculated list prices");
+  assert.equal(r1(e.value), r1(calculator["drug-negotiation-expand"] - 1410.0));
+  const notes = estimateNotes(e).join(" ");
+  assert.match(notes, /Expand Drug Negotiation has no published score on file, so its list price is the calculator's own score\./);
+  assert.doesNotMatch(notes, /published figures|published estimate:/);
+  const { csv, svg } = exported(e);
+  assert.match(csv, /drug-negotiation-expand,[^\n]*,This calculator \(no published score\),,calculator,/);
+  assert.match(csv, /corporate-28pct,[^\n]*,published,/);
+  assert.ok(svg.includes("Sum of published and calculated list prices"));
+  // The paragraph a reader copies says who stands behind which part.
+  assert.match(
+    packageBrief(e, { link: "x", dated: "today" }),
+    /the sum of standalone published estimates from Tax Foundation, plus the calculator's own score of 1 policy that has no published one, added up by the Fiscal Policy Calculator\./,
+  );
 });
 
-test("estate repeal, SALT repeal and a charitable cap: a zero list total gets dollars, never a percentage", () => {
-  const e = est(["estate-repeal", "salt-deduction-eliminate", "charitable-deduction-cap"]);
+test("a package nobody has scored any part of has one total, the calculator's", () => {
+  const ids = ["aca-ptc-repeal", "charitable-deduction-cap"];
+  for (const basis of [null, "calculator", "list"] as (Basis | null)[]) {
+    const e = est(ids, basis);
+    assert.equal(e.basis, "calculator", `${basis}`);
+    assert.equal(e.other, null, `${basis}`);
+    assert.equal(r1(e.value), r1(calculator[ids[0]] + calculator[ids[1]]));
+    assert.doesNotMatch(exported(e).csv, /other_total/);
+  }
+  // One published price among them brings the second total back.
+  assert.equal(est([...ids, "corporate-28pct"]).other?.basis, "list");
+});
+
+test("two policies nobody has scored are named together beside a published one", () => {
+  const e = est(["aca-ptc-repeal", "charitable-deduction-cap", "corporate-28pct"], "list");
+  assert.match(
+    estimateNotes(e).join(" "),
+    /Repeal ACA Premium Credits and Cap Charitable Deduction have no published scores on file, so their list prices are the calculator's own scores\./,
+  );
+  assert.match(packageBrief(e, { link: "x", dated: "today" }), /plus the calculator's own scores of 2 policies that have no published one, added up/);
+});
+
+test("estate repeal paid for by chained CPI and less foreign aid: a zero list total gets dollars, never a percentage", () => {
+  const e = est(["estate-repeal", "chained-cpi-mandatory", "international-affairs-funding"]);
   const list = e.basis === "list" ? e.value : e.other!.value;
-  assert.equal(r1(list), 0);
+  assert.equal(Math.abs(r1(list)), 0);
   assert.doesNotMatch(estimateNotes(e).join(" "), /%|Infinity|NaN/);
 });
 

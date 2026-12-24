@@ -164,15 +164,16 @@ export function homeKicker(): string {
 }
 
 /**
- * The one-line trust strip under the example: one count of every untuned check,
- * no tier names, and an accuracy sentence generated from the by-kind table so it
- * cannot go stale. The count is never an accuracy figure, and the groups are
- * never pooled into one.
+ * The one-line trust strip under the example: one count of every untuned check
+ * that has a published score, no tier names, and an accuracy sentence generated
+ * from the by-kind table so it cannot go stale. The count is never an accuracy
+ * figure, and the groups are never pooled into one.
  */
 export function trustStrip(): { count: number; sealed: number; text: string } {
   const ev = evidence();
   const sealed = sealedBattery()?.rows.length ?? 0;
-  const count = ev.out_of_sample.n + ev.calibrated.reconstruction.n + sealed;
+  const real = ev.calibrated.reconstruction_published_targets ?? ev.calibrated.reconstruction;
+  const count = ev.out_of_sample.n + real.n + sealed;
   const lead = `Checked against ${count} published scores from CBO, JCT, Treasury and independent scorers, in groups I keep apart.`;
   return { count, sealed, text: `${lead} ${accuracySentence()}` };
 }
@@ -189,7 +190,11 @@ export function accuracySentence(): string {
       `closest on ${pluralClass(classes[0].label)} and widest on ${pluralClass(classes[classes.length - 1].label)}`,
     );
   }
-  return `${parts.join(", ")}; on real proposals, including tariffs and tax cuts, it is ${ev.calibrated.reconstruction.mean_abs_error.toFixed(1)}%.`;
+  const real = ev.calibrated.reconstruction;
+  const scored = ev.calibrated.reconstruction_published_targets;
+  // The full average keeps the rows that no published score covers, so both readings are given.
+  const over = scored && scored.n < real.n ? `, or ${scored.mean_abs_error.toFixed(1)}% over those with a published score` : "";
+  return `${parts.join(", ")}; on real proposals, including tariffs and tax cuts, it is ${real.mean_abs_error.toFixed(1)}%${over}.`;
 }
 
 const TIER_ARTICLE: Record<HomeCandidateTier, "a" | "an"> = {

@@ -82,8 +82,8 @@ test("every preset with a matched run produces steps that reconcile", () => {
 });
 
 test("a matched run that lands on the page figure adds no step, and mixed causes keep every source", () => {
-  const aca = forPreset("aca-ptc-repeal")!;
-  assert.equal(aca.steps.length, 2);
+  const amt = forPreset("amt-extend-tcja-relief")!;
+  assert.equal(amt.steps.length, 2);
   // The 2024 international package: a simplified base (modeling) and a wider published scope (values).
   const intl = forPreset("international-package")!;
   assert.equal(intl.kind, "Related estimate");
@@ -104,8 +104,8 @@ test("the opening sentence claims matched years only where the check ran on them
   );
   assert.match(disagreementLead(forPreset("corporate-15pct")!, "Tax Foundation"), /Asked the same question, the calculator is/);
   assert.match(
-    disagreementLead(forPreset("aca-ptc-repeal")!, "CBO"),
-    /^The calculator is \d+\.\d% from CBO\. The published figure covers FY2025-2034, and the calculator was run on FY2026-2035\.$/,
+    disagreementLead(forPreset("amt-extend-tcja-relief")!, "CRS"),
+    /^The calculator is \d+\.\d% from CRS\. The published figure covers FY2025-2034, and the calculator was run on FY2026-2035\.$/,
   );
   assert.match(
     disagreementLead(forPreset("tariff-auto-25pct")!, "Tax Foundation"),
@@ -114,14 +114,56 @@ test("the opening sentence claims matched years only where the check ran on them
 });
 
 test("the last row does not repeat the years a note or the row above already gave", () => {
-  // An approved note on the window, one that names both windows in passing, and a row for the check's run.
-  for (const id of ["tariff-china-60pct", "aca-ptc-repeal", "salt-cap-repeal"]) {
+  // An approved note on the window alone, one on the window and the method, and a row for the check's run.
+  for (const id of ["tariff-china-60pct", "amt-extend-tcja-relief", "salt-cap-repeal"]) {
     const last = forPreset(id)!.steps.at(-1)!;
     assert.doesNotMatch(last.why, /the calculator was run on/, id);
     assert.ok(last.sources.includes("values"), id);
   }
+  // A note about something else that names both windows in passing has said it too.
+  const cred = { own_row_tier: "reconstruction", own_row_official_billions: -1100, own_row_model_billions: -900, own_row_window: "FY2025-2034", own_row_scored_window: "FY2026-2035" };
+  const why = (summary: string) =>
+    explainDisagreement({
+      pageValue: -900,
+      pageWindow: "FY2026-2035",
+      pageBaseline: "CBO February 2026 baseline",
+      cred: cred as never,
+      producer: "CBO",
+      miss: { tier: "reconstruction", approved_at: "2026-12-07", gap_kinds: ["data"], causes: [{ code: "baseline_vintage", label: "Older or newer baseline data", gap_kind: "data", summary, share_note: null }] } as never,
+    })!.steps.at(-1)!.why;
+  assert.doesNotMatch(why("I start from CBO's cost for FY2026-2035, and the published one was for FY2025-2034."), /the calculator was run on/);
+  assert.match(why("I start from a newer projection."), /^I start from a newer projection\. The published figure covers FY2025-2034, and the calculator was run on FY2026-2035\.$/);
   // Nothing else on this page's table says it.
   assert.match(forPreset("carbon-tax-50")!.steps.at(-1)!.why, /The published figure covers 2020-2029, and the calculator was run on FY2025-2034\./);
+});
+
+test("a check whose run lands on the page's figure is not called a different question", () => {
+  // The five tariff checks start a year earlier, which moves them by less than a tenth of a percent.
+  for (const info of presets().filter((p) => p.id.startsWith("tariff-"))) {
+    const d = forPreset(info.id)!;
+    assert.equal(d.steps.length, 2, info.id);
+    assert.doesNotMatch(disagreementLead(d, "the publisher"), /different questions/, info.id);
+    const end = d.steps[0].value + d.steps[1].change!;
+    assert.ok(Math.abs(end - d.steps[1].value) < 1e-9, info.id);
+  }
+  // A real difference in years keeps its row, however small.
+  assert.equal(forPreset("eitc-childless-expansion")!.steps.length, 3);
+});
+
+test("the run claims the published figure's years only where both are on record", () => {
+  const cred = { own_row_tier: "reconstruction", own_row_official_billions: -100, own_row_model_billions: -90, own_row_scored_window: "FY2025-2034" };
+  const label = (own_row_window?: string) =>
+    explainDisagreement({
+      pageValue: -120,
+      pageWindow: "FY2026-2035",
+      pageBaseline: "CBO February 2026 baseline",
+      cred: { ...cred, own_row_window } as never,
+      producer: "Tax Foundation",
+      miss: null,
+    })!.steps[1].label;
+  assert.equal(label("FY2025-2034"), "Calculator on the published estimate's terms: FY2025-2034");
+  assert.equal(label("FY2027-2036"), "Calculator on the published estimate's terms except its years: FY2025-2034");
+  assert.equal(label(), "Calculator on the published estimate's terms except its years: FY2025-2034");
 });
 
 test("baseline law reads as values and baseline vintage as data (owner, 12 Dec 2026)", () => {

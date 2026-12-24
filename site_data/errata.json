@@ -2,6 +2,37 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-019",
+      "date_logged": "2026-12-24",
+      "severity": "provenance",
+      "affected_surfaces": [
+        "/explore",
+        "/compare",
+        "/build",
+        "/audit",
+        "/ask"
+      ],
+      "affected_presets": [
+        "aca-ptc-repeal",
+        "charitable-deduction-cap",
+        "ctc-extension",
+        "drug-negotiation-expand",
+        "drug-reference-pricing",
+        "irs-enforcement-double",
+        "pillar-two-adoption",
+        "tariff-steel-aluminum-25pct"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Six proposal pages compared the calculator with a \"published\" score that no document prints, and credited it to an agency, a think tank or a budget proposal. The page on ending the ACA premium credits, for example, gave CBO a score of -$1,100B. Two of the six policies do have a published score, and their pages now use it. The 25% steel and aluminum tariff stands beside Tax Foundation's -$123.9B, where the page had -$60B, and extending the 2017 child credit beside the Tax Policy Center's +$692.8B, where it had +$600B. The other four pages say that I found no published score, and they link the closest published figures. So do the two pages on drug prices, which still gave a gap from figures I had withdrawn. Build's list prices for the first six changed. The site had said that 112 of its 114 comparisons used a published score, and the count is 105. Two pages also described their own score wrongly. The child credit page said it came from families in the Census survey, although it repeats one amount every year, and the page on drug price negotiation said 50 drugs where the design is 50 a year. No score that the calculator works out changed.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_source_labels.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_source_labels.md",
+        "quote": "For eleven of the 114 comparison rows, no document prints the figure it compares with."
+      }
+    },
+    {
       "id": "ERR-2026-018",
       "date_logged": "2026-12-23",
       "severity": "substantive",

@@ -1,4 +1,4 @@
-import { TIER_NAME, TIER_NOTE, dollarGapText, missFor } from "@/lib/audit";
+import { TIER_NAME, TIER_NOTE, comparisonHeading, dollarGapText, missFor, notPublishedNote } from "@/lib/audit";
 import { comparisonYears } from "@/lib/comparisonYears";
 import type { Tier } from "@/lib/data";
 import { money } from "@/lib/format";
@@ -7,6 +7,18 @@ import { MissDisclosure } from "./MissDisclosure";
 import { workedHrefForRow } from "@/lib/workedComparison";
 
 export { TIER_NAME, TIER_NOTE };
+
+/** Where a row's comparison figure was published, or that it was not. */
+function Source({ row }: { row: ScorecardEntry }) {
+  const unpublished = notPublishedNote(row);
+  if (unpublished) return <span className="cite">{unpublished}</span>;
+  return (
+    <span className="cite">
+      {row.benchmark_url ? <a href={row.benchmark_url}>{row.official_source}</a> : row.official_source}
+      {row.benchmark_date ? `, ${row.benchmark_date}` : ""}
+    </span>
+  );
+}
 
 /** The years the published figure covers, and the calculator's own years where its run used others. */
 function Years({ row }: { row: ScorecardEntry }) {
@@ -41,7 +53,7 @@ export function Benchmarks({
             <tr>
               <th scope="col">Policy</th>
               <th scope="col">Window</th>
-              <th scope="col">{tier === "fitted" ? "Target" : "Published"}</th>
+              <th scope="col">{comparisonHeading(tier, rows)}</th>
               <th scope="col">Calculator</th>
               <th scope="col">Gap</th>
               <th scope="col">Gap in dollars</th>
@@ -52,14 +64,7 @@ export function Benchmarks({
               <tr key={e.policy_id} id={`bench-${e.policy_id}`}>
                 <td>
                   {e.policy_name}
-                  <span className="cite">
-                    {e.provenance === "model_estimate"
-                      ? "Not a published score: this repository's own estimate"
-                      : e.benchmark_url
-                        ? <a href={e.benchmark_url}>{e.official_source}</a>
-                        : e.official_source}
-                    {e.benchmark_date && e.provenance !== "model_estimate" ? `, ${e.benchmark_date}` : ""}
-                  </span>
+                  <Source row={e} />
                   <MissDisclosure miss={missFor(misses, e.policy_id)} />
                   {workedHrefForRow(e.policy_id) ? (
                     <span className="cite">

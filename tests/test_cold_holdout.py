@@ -35,6 +35,45 @@ def test_out_of_sample_tier_is_genuinely_uncalibrated():
     assert oos["mean_abs_error"] > cal["mean_abs_error"]
 
 
+def test_each_tier_is_also_read_without_the_unpublished_comparison_figures():
+    """Nine rows compare with a figure no document prints for the policy.
+
+    They stay in the tier that every record quotes, so the second reading has
+    to name them, and it may leave out nothing else.
+    """
+    report = build_report()
+    left_out = {}
+    for tier, reading in (
+        ("calibrated_reference", "calibrated_reference_published_targets"),
+        ("uncalibrated_reconstruction", "uncalibrated_reconstruction_published_targets"),
+    ):
+        entries = report[tier]["entries"]
+        kept = [e["abs_percent_error"] for e in entries if e["target_is_published"]]
+        block = report[reading]
+        left_out[tier] = block["left_out"]
+        assert block["left_out"] == sorted(
+            e["policy_id"] for e in entries if not e["target_is_published"]
+        )
+        assert block["summary"]["n"] == len(kept) == report[tier]["summary"]["n"] - len(
+            block["left_out"]
+        )
+        assert abs(block["summary"]["mean_abs_error"] - sum(kept) / len(kept)) < 0.1
+    assert left_out == {
+        "calibrated_reference": [
+            "cap_employer_health",
+            "eliminate_step_up",
+            "repeal_individual_amt",
+        ],
+        "uncalibrated_reconstruction": [
+            "cap_charitable",
+            "double_enforcement",
+            "pillar_two_adoption",
+            "repeal_ptc",
+        ],
+    }
+    assert all(e["target_is_published"] for e in report["out_of_sample"]["entries"])
+
+
 def test_entries_carry_provenance():
     report = build_report()
     for e in report["out_of_sample"]["entries"]:

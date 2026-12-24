@@ -79,6 +79,12 @@ function pctApart(a: number, b: number): number | null {
 const NOTE_THRESHOLD_PCT = 15;
 
 /**
+ * A check's run within this share of the page's figure is the same figure: the
+ * percentages printed for the two differ by rounding only.
+ */
+const SAME_FIGURE_PCT = 0.1;
+
+/**
  * The steps from this page's figure to a published one: first the calculator on
  * the published estimate's terms (a different question, so values), then the
  * published figure (what is left, sorted by the approved causes, or by default
@@ -113,21 +119,24 @@ export function explainDisagreement(args: {
       why: `The calculator's conventional score against ${args.scoredAgainst || "current law"}.`,
     },
   ];
+  const change = matched - args.pageValue;
   // A matched run that lands on the page's own figure adds a row of nothing; leave it out.
-  if (Math.abs(matched - args.pageValue) >= 0.05) {
-    const change = matched - args.pageValue;
+  if (Math.abs(change) >= Math.max(0.05, (Math.abs(args.pageValue) * SAME_FIGURE_PCT) / 100)) {
+    // Only where both sets of years are on record and agree can the run claim the published ones.
+    const except = terms && !years.same ? " except its years" : "";
     const set = years.same
       ? "its years, the law it starts from and, where the calculator can, the same people and provisions."
       : `the law it starts from and, where the calculator can, the same people and provisions. ${yearsSentence(years)}`.trim();
     steps.push({
-      label: `Calculator on the published estimate's terms${years.same === false ? " except its years" : ""}${terms ? `: ${terms}` : ""}`,
+      label: `Calculator on the published estimate's terms${except}${terms ? `: ${terms}` : ""}`,
       value: matched,
       change,
       sources: ["values"],
       why: `Same model, set to the published estimate's terms: ${set} Choosing those terms is a judgment, not an error.`,
     });
   }
-  const residual = published - matched;
+  // From the row above, so the changes add up to the published figure.
+  const residual = published - steps[steps.length - 1].value;
   const causes = (args.miss?.causes ?? []).filter((c) => c.code in CAUSE_SOURCE);
   const order: Source[] = ["modeling", "values", "data"];
   // With no approved note the residual is how each model is built and what it reads.

@@ -57,6 +57,11 @@ from dataclasses import asdict, dataclass
 from functools import lru_cache
 from typing import Any
 
+from fiscal_model.validation.closest_published import (
+    ClosestFigure,
+    NoPublishedScore,
+    no_published_score_for,
+)
 from fiscal_model.validation.policy_classes import (
     POLICY_CLASS_LABELS,
     ROWS_BY_OLDER_METHOD,
@@ -968,7 +973,12 @@ def _published_window(policy_id: str) -> str | None:
 
 
 def own_row_for(policy_name: str | None) -> OwnRow | None:
-    """The scorecard row this preset prints against, or ``None``."""
+    """The scorecard row this preset prints against, or ``None``.
+
+    ``None`` as well when nobody published the figure the row compares with. The
+    page then gives the reason and the closest published figures instead
+    (:func:`no_published_score`), and the row stays on ``/audit``.
+    """
     if not policy_name:
         return None
     try:
@@ -977,7 +987,7 @@ def own_row_for(policy_name: str | None) -> OwnRow | None:
         badge = get_validation_badge(policy_name)
     except Exception:  # pragma: no cover — defensive
         return None
-    if not badge:
+    if not badge or not badge["target_is_published"]:
         return None
     tier = str(badge.get("tier", ""))
     tier_label = str(badge.get("tier_label", ""))
@@ -997,6 +1007,15 @@ def own_row_for(policy_name: str | None) -> OwnRow | None:
         window=_published_window(str(badge.get("policy_id", ""))),
         scored_window=badge.get("scored_window"),
     )
+
+
+def no_published_score(policy_name: str | None) -> NoPublishedScore | None:
+    """Why this preset has no published score, when its row's figure is not one."""
+    from fiscal_model.preset_ids import preset_id_for_token
+    from fiscal_model.ui.preset_validation import PRESET_ID_TO_SCORECARD_ID
+
+    row_id = PRESET_ID_TO_SCORECARD_ID.get(preset_id_for_token(policy_name) or "")
+    return None if row_id is None else no_published_score_for(row_id)
 
 
 # ---------------------------------------------------------------------------
@@ -1046,6 +1065,10 @@ class ResultCredibility:
     withheld_class_label: str | None = None
     withheld_class_rows: int = 0
     withheld_class_designs: int = 0
+    #: Set only where the preset's row has a figure that nobody published: one
+    #: sentence on why, and the published figures closest to it.
+    no_score_reason: str | None = None
+    closest_published: tuple[ClosestFigure, ...] = ()
 
 
 def _curated_limitations(policy_name: str | None) -> list[str] | None:
@@ -1083,6 +1106,7 @@ def get_credibility_for_result(
     outside_range = reason_code in ("untested_sign", "step_size_out_of_range")
     category = category_for_result(policy_name=policy_name, policy=policy)
     own = own_row_for(policy_name)
+    unscored = no_published_score(policy_name)
 
     curated = _curated_limitations(policy_name)
     limitations = list(_ALL_RESULTS_LIMITATIONS)
@@ -1166,6 +1190,8 @@ def get_credibility_for_result(
         withheld_class_label=decision.class_label if withheld else None,
         withheld_class_rows=decision.class_rows if withheld else 0,
         withheld_class_designs=decision.class_designs if withheld else 0,
+        no_score_reason=None if unscored is None else unscored.reason,
+        closest_published=() if unscored is None else unscored.closest,
     )
 
 
@@ -1195,6 +1221,7 @@ __all__ = [
     "credibility_to_dict",
     "format_band_caption",
     "get_credibility_for_result",
+    "no_published_score",
     "outside_tested_range_reason",
     "own_row_for",
     "reset_confidence_cache",
