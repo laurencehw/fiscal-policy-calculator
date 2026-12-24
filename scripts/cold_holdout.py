@@ -110,6 +110,7 @@ def build_report() -> dict:
             "official_source": e.official_source,
             "benchmark_date": e.benchmark_date,
             "provenance": getattr(e, "provenance", "unclassified"),
+            "target_is_published": e.target_is_published,
             "calibrated_to_target": getattr(e, "calibrated_to_target", True),
             "carried_from_published": getattr(e, "carried_from_published", False),
             "target_retired": getattr(e, "target_retired", False),

@@ -308,7 +308,7 @@ def build_payload(
                 "Tiers are never combined."
             ),
             "size_basis": (
-                "Absolute published ten-year figure, billions of nominal dollars."
+                "Absolute ten-year comparison figure, billions of nominal dollars."
             ),
             "tiers": {
                 "out_of_sample": slice_tier(oos_entries),

@@ -25,6 +25,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from fiscal_model.app_data import CBO_SCORE_MAP  # noqa: E402
+from fiscal_model.constants import UNPUBLISHED_FIGURE_SOURCE  # noqa: E402
 from fiscal_model.validation.benchmark_sources import (  # noqa: E402
     BENCHMARK_SOURCES,
     CONFIRMATION_TOLERANCE_PCT,
@@ -198,15 +199,17 @@ def test_no_sectoral_row_disagrees_with_its_target_on_sign(sectoral_results):
 
 @pytest.mark.parametrize("category", SECTORAL_CATEGORIES)
 def test_every_result_carries_source_date_and_provenance(category, sectoral_results):
-    """Source, date and provenance are mandatory. A document URL is *not*:
-    supplying one implies the number can be found in that document, and for
-    these rounded headline targets it usually cannot. The next test makes that
-    obligation explicit for the one label that does require a document."""
+    """Source and provenance are mandatory, and so is a date unless nobody published
+    the figure. A document URL is *not*: supplying one implies the number can be
+    found in that document, and for these rounded headline targets it usually
+    cannot. The next test makes that obligation explicit for the one label that
+    does require a document."""
     registry = SECTORAL_SCENARIO_REGISTRIES[category]
     for result in sectoral_results[category]:
         scenario = registry[result.policy_id]
         assert result.official_source.strip()
-        assert result.benchmark_date, f"{result.policy_id} has no benchmark date"
+        unpublished = result.official_source == UNPUBLISHED_FIGURE_SOURCE
+        assert bool(result.benchmark_date) is not unpublished, result.policy_id
         assert "provenance" not in scenario, (
             f"{result.policy_id} restates its provenance in the scenario "
             "registry; provenance lives only in benchmark_sources.py"
@@ -624,13 +627,18 @@ def test_pl119_21_sources_match_the_transcribed_csv():
 def test_transcribed_entries_cite_a_document(scorecard):
     """A transcription is a claim that somebody opened a document and read a
     row. Without a URL, a date and a table reference it is unverifiable, and no
-    better than the rounded headline it replaced."""
+    better than the rounded headline it replaced. Where the document does not
+    print the row's figure, only the source record names it."""
     for entry in scorecard.entries:
         if not entry.transcribed:
             continue
-        assert entry.benchmark_url, f"{entry.policy_id}: transcribed with no URL"
-        assert entry.benchmark_url.startswith("https://")
-        assert entry.benchmark_date, f"{entry.policy_id}: transcribed with no date"
+        source = source_for(entry.policy_id)
+        url, date = source.url, source.date
+        if entry.target_is_published:
+            assert (entry.benchmark_url, entry.benchmark_date) == (url, date)
+        assert url, f"{entry.policy_id}: transcribed with no URL"
+        assert url.startswith("https://")
+        assert date, f"{entry.policy_id}: transcribed with no date"
         assert entry.benchmark_table, (
             f"{entry.policy_id}: transcribed with no table/row reference"
         )
@@ -887,7 +895,7 @@ def test_tariff_presets_join_their_official_score():
     from fiscal_model.preset_ids import PRESET_ID_BY_LABEL
 
     for label in (
-        "\U0001f3ed 25% Steel/Aluminum Tariff (-$60B)",
+        "\U0001f3ed 25% Steel/Aluminum Tariff",
         "\U0001f3ed Reciprocal Tariffs (-$1.5T)",
     ):
         assert label in CBO_SCORE_MAP, f"{label} lost its official score"

@@ -271,6 +271,7 @@ class ScorecardEntry:
                 else params.get("provenance")
             ),
         )
+        published = target_is_published(r.policy_id, float(r.official_10yr), provenance)
         return cls(
             category=category,
             policy_id=r.policy_id,
@@ -278,8 +279,16 @@ class ScorecardEntry:
             official_10yr_billions=float(r.official_10yr),
             official_source=r.official_source,
             benchmark_kind=r.benchmark_kind,
-            benchmark_date=(source.date if source and source.date else r.benchmark_date),
-            benchmark_url=(source.url if source and source.url else r.benchmark_url),
+            benchmark_date=(
+                (source.date if source and source.date else r.benchmark_date)
+                if published
+                else None
+            ),
+            benchmark_url=(
+                (source.url if source and source.url else r.benchmark_url)
+                if published
+                else None
+            ),
             model_10yr_billions=float(r.model_10yr),
             difference_billions=float(r.difference),
             percent_difference=float(r.percent_difference),
@@ -292,9 +301,7 @@ class ScorecardEntry:
                 f"FY{r.scored_years[0]}-{r.scored_years[1]}" if r.scored_years else None
             ),
             provenance=provenance,
-            target_is_published=target_is_published(
-                r.policy_id, float(r.official_10yr), provenance
-            ),
+            target_is_published=published,
             calibrated_to_target=(
                 (carried or (declared and not superseded))
                 and retired_revision is None

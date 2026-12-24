@@ -57,7 +57,7 @@ PRESET_ID_BY_LABEL: dict[str, str] = {
     "🏢 Cut the Corporate Rate to 15% ($1.10T)": "corporate-15pct",
     # Credits
     "👶 Restore the 2021 Child Tax Credit ($553B)": "ctc-expansion-2021",
-    "👶 CTC Extension (CBO: $600B)": "ctc-extension",
+    "👶 CTC Extension": "ctc-extension",
     "💼 Expand the Childless EITC ($143B)": "eitc-childless-expansion",
     # Estate
     "🏠 Estate Tax: Extend TCJA (CBO: $167B)": "estate-extend-tcja",
@@ -78,13 +78,13 @@ PRESET_ID_BY_LABEL: dict[str, str] = {
     "⚖️ Repeal Corporate AMT (+$220B)": "amt-repeal-corporate",
     # ACA premium tax credits
     "🏥 Restore ACA Enhanced PTCs ($350B)": "aca-ptc-extend-enhanced",
-    "🏥 Repeal ACA Premium Credits (-$1.1T)": "aca-ptc-repeal",
+    "🏥 Repeal ACA Premium Credits": "aca-ptc-repeal",
     # Tax expenditures
     "📋 Limit the Employer Health Exclusion (-$826B)": "cap-employer-health-exclusion",
     "📋 Repeal SALT Cap ($1.17T)": "salt-cap-repeal",
     "📋 Keep the $40K SALT Cap After 2029": "salt-cap-40k-permanent",
     "📋 Tax Gains at Death (-$758B)": "step-up-basis-eliminate",
-    "📋 Cap Charitable Deduction (-$200B)": "charitable-deduction-cap",
+    "📋 Cap Charitable Deduction": "charitable-deduction-cap",
     # Bet 3b: P.L. 119-21's temporary deductions kept past 2028 (CBO 61466);
     # score-only until lane BL1 gave them a mechanism.
     "📋 Keep No Tax on Tips After 2028 ($52B)": "tips-deduction-permanent",
@@ -104,22 +104,22 @@ PRESET_ID_BY_LABEL: dict[str, str] = {
     # International
     "🌍 Tax Foreign Profits at the Full Rate (-$468B)": "gilti-reform",
     "🌍 End the FDII Export Deduction (-$167B)": "fdii-repeal",
-    "🌍 Pillar Two Adoption (-$80B)": "pillar-two-adoption",
+    "🌍 Pillar Two Adoption": "pillar-two-adoption",
     "🌍 Biden International Package (-$632B)": "international-package",
     # IRS enforcement
     "🔍 IRA Enforcement Funding (-$180B)": "irs-enforcement-ira",
-    "🔍 Double IRS Enforcement (-$340B)": "irs-enforcement-double",
+    "🔍 Double IRS Enforcement": "irs-enforcement-double",
     "🔍 High-Income Enforcement": "irs-enforcement-high-income",
     # Drug pricing
-    "💊 Expand Drug Negotiation (-$500B)": "drug-negotiation-expand",
+    "💊 Expand Drug Negotiation": "drug-negotiation-expand",
     "💊 Universal Insulin Cap ($11B)": "insulin-cap-universal",
-    "💊 International Reference Pricing (-$100B)": "drug-reference-pricing",
+    "💊 International Reference Pricing": "drug-reference-pricing",
     "💊 Comprehensive Drug Reform": "drug-reform-comprehensive",
     # Trade / tariffs
     "🏭 Trump Universal 10% Tariff (-$2.17T)": "tariff-universal-10pct",
     "🏭 Trump 60% China Tariff (-$650B)": "tariff-china-60pct",
     "🏭 25% Auto Tariff (-$386B)": "tariff-auto-25pct",
-    "🏭 25% Steel/Aluminum Tariff (-$60B)": "tariff-steel-aluminum-25pct",
+    "🏭 25% Steel/Aluminum Tariff": "tariff-steel-aluminum-25pct",
     "🏭 Reciprocal Tariffs (-$1.5T)": "tariff-reciprocal",
     # Climate / energy
     "🌱 Repeal IRA Clean Energy Credits (-$851B)": "ira-clean-energy-repeal",
@@ -292,6 +292,16 @@ LEGACY_LABEL_ALIASES: dict[str, str] = {
     "📋 Eliminate Step-Up Basis (-$500B)": "📋 Tax Gains at Death (-$758B)",
     "💰 Expand NIIT (JCT: -$250B)": "💰 Expand NIIT (-$342B)",
     "🌱 Carbon Tax \\$50/ton (-$1.7T)": "🌱 Carbon Tax \\$50/ton (-$1.88T)",
+    # 2026-12-24, lane REVIEW-source-labels: no document prints any of these
+    # figures as a score of the policy, so the names stopped quoting them.
+    "👶 CTC Extension (CBO: $600B)": "👶 CTC Extension",
+    "🏥 Repeal ACA Premium Credits (-$1.1T)": "🏥 Repeal ACA Premium Credits",
+    "📋 Cap Charitable Deduction (-$200B)": "📋 Cap Charitable Deduction",
+    "🌍 Pillar Two Adoption (-$80B)": "🌍 Pillar Two Adoption",
+    "🔍 Double IRS Enforcement (-$340B)": "🔍 Double IRS Enforcement",
+    "💊 Expand Drug Negotiation (-$500B)": "💊 Expand Drug Negotiation",
+    "💊 International Reference Pricing (-$100B)": "💊 International Reference Pricing",
+    "🏭 25% Steel/Aluminum Tariff (-$60B)": "🏭 25% Steel/Aluminum Tariff",
 }
 
 #: Scorable presets first, then the Build-local score-only ids.

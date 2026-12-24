@@ -671,8 +671,7 @@ def get_validation_badge(preset_name: str) -> dict | None:
 #: ``get_validation_badge`` for its badge caption, prints the figure itself.
 ILLUSTRATIVE_ROW_NOTE_NO_FIGURE = (
     "↳ Illustrative — an unfitted reconstruction, not a validated score. "
-    "Its distance from the published figure is on Explore and in the "
-    "validation scorecard."
+    "What it can be compared with is on its Explore page."
 )
 
 

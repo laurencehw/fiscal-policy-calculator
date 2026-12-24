@@ -94,7 +94,7 @@ def test_pre_2025_law_scores_are_flagged():
     # Later law changed what these two start from, but nothing like them was enacted.
     still_proposed = {
         "🌍 Biden International Package (-$632B)",
-        "🌍 Pillar Two Adoption (-$80B)",
+        "🌍 Pillar Two Adoption",
     }
     assert still_proposed < flagged
     for name in flagged:

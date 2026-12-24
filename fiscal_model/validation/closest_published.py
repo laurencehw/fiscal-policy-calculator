@@ -150,7 +150,10 @@ _ENTRIES: dict[str, NoPublishedScore] = {
         ),
     ),
     "expand_drug_negotiation": NoPublishedScore(
-        reason="Nobody has published a score of expanding Medicare's negotiation to 50 drugs.",
+        reason=(
+            "Nobody has published a score of expanding Medicare's negotiation to 50 drugs "
+            "a year."
+        ),
         closest=(
             ClosestFigure(
                 source="President's FY2025 budget, March 2024",

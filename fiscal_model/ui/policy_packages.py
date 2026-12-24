@@ -46,7 +46,7 @@ PRESET_POLICY_PACKAGES = {
             "🏢 Raise the Corporate Rate to 28% (-$1.41T)",
             "💰 SS Donut Hole $250K (-$1.43T)",
             "📋 Tax Gains at Death (-$758B)",
-            "📋 Cap Charitable Deduction (-$200B)",
+            "📋 Cap Charitable Deduction",
         ],
         "official_total": -4750,
         "source": "Combined estimates",
@@ -64,7 +64,7 @@ PRESET_POLICY_PACKAGES = {
         "description": "Limit major tax expenditures",
         "policies": [
             "📋 Limit the Employer Health Exclusion (-$826B)",
-            "📋 Cap Charitable Deduction (-$200B)",
+            "📋 Cap Charitable Deduction",
             "📋 Tax Gains at Death (-$758B)",
         ],
         "official_total": -1150,
@@ -166,11 +166,11 @@ PRESET_POLICY_PACKAGES = {
         "description": (
             "Expand Medicare negotiation and boost IRS enforcement. "
             "Contains one **illustrative** policy (Expand Drug Negotiation): "
-            "an unfitted reconstruction a long way from its published figure, "
-            "so this package's total is not a validated score."
+            "an unfitted reconstruction with no published score, so this "
+            "package's total is not a validated score."
         ),
         "policies": [
-            "💊 Expand Drug Negotiation (-$500B)",
+            "💊 Expand Drug Negotiation",
             "🔍 IRA Enforcement Funding (-$180B)",
         ],
         "official_total": -700,

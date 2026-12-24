@@ -168,7 +168,7 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
     ),
     "🏛️ TCJA Rates Only": PolicyStatus("superseded", _OBBBA_NOTE, pre_2025_law=True),
     "🏠 Estate Tax: Extend TCJA (CBO: $167B)": PolicyStatus("superseded", _OBBBA_NOTE, pre_2025_law=True),
-    "👶 CTC Extension (CBO: $600B)": PolicyStatus("superseded", _OBBBA_NOTE, pre_2025_law=True),
+    "👶 CTC Extension": PolicyStatus("superseded", _OBBBA_NOTE, pre_2025_law=True),
     "⚖️ AMT: Extend TCJA Relief ($1.36T)": PolicyStatus("superseded", _OBBBA_NOTE, pre_2025_law=True),
     "📋 Repeal SALT Cap ($1.17T)": PolicyStatus(
         "partially",
@@ -272,7 +272,7 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         pre_2025_law=True,
         as_of=TODAYS_LAW_STATUS_AS_OF,
     ),
-    "🌍 Pillar Two Adoption (-$80B)": PolicyStatus(
+    "🌍 Pillar Two Adoption": PolicyStatus(
         "proposed",
         "Not enacted. The score is measured against the law before July 2025, and the "
         "published estimates beside it are from June 2023. Since then the July 2025 "
@@ -377,7 +377,7 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         "the tariffs in place in 2024, so much of this revenue is already being "
         "collected and is already in CBO's February 2026 baseline.",
     ),
-    "🏭 25% Steel/Aluminum Tariff (-$60B)": _tariff(
+    "🏭 25% Steel/Aluminum Tariff": _tariff(
         "in_effect",
         "A 25% rate with no country exemptions applied to steel and aluminum "
         "from March 12, 2025, and most products went to 50% in June 2025. The "
@@ -419,7 +419,7 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         "The enhanced credits from the 2021 and 2022 laws lapsed at the end "
         "of 2025. This preset scores restoring them from 2026; not enacted.",
     ),
-    "🏥 Repeal ACA Premium Credits (-$1.1T)": PolicyStatus(
+    "🏥 Repeal ACA Premium Credits": PolicyStatus(
         "proposed", "Legislative proposal; not enacted."
     ),
 }

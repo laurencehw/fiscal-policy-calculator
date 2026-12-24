@@ -15,6 +15,7 @@ from ..climate import (
     create_repeal_ev_credits,
     create_repeal_ira_credits,
 )
+from ..constants import UNPUBLISHED_FIGURE_SOURCE
 from ..corporate import (
     create_biden_corporate_rate_only,
     create_republican_corporate_cut,
@@ -509,7 +510,7 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
         "description": "Extend current CTC beyond 2025",
         "policy_factory": create_ctc_permanent_extension,
         "expected_10yr": 600.0,
-        "source": "CBO 2024",
+        "source": UNPUBLISHED_FIGURE_SOURCE,
         "notes": "Part of TCJA extension cost. Without extension, CTC reverts to $1,000.",
         "limitations": [
             "TAUTOLOGICAL FITTED ROW (owner Decision 5). The module's annual for "
@@ -954,7 +955,7 @@ AMT_VALIDATION_SCENARIOS_COMPARE = {
         "policy_factory": create_repeal_individual_amt,
         "kwargs": {"start_year": 2026},
         "expected_10yr": 450.0,
-        "source": "CBO baseline",
+        "source": UNPUBLISHED_FIGURE_SOURCE,
         "notes": "Eliminate all individual AMT after TCJA expires",
     },
     "repeal_corporate_amt": {
@@ -1019,7 +1020,7 @@ PTC_VALIDATION_SCENARIOS_COMPARE = {
         "description": "Repeal premium tax credits",
         "policy_factory": create_repeal_ptc,
         "expected_10yr": -1100.0,
-        "source": "CBO estimate",
+        "source": UNPUBLISHED_FIGURE_SOURCE,
         # Reclassified 2026-09-05 by the offset-sign sweep
         # (``planning/lanes/SWEEP_offset_sign.md``), for the same reason and on
         # the same precedent as ``trump_corporate_15`` above.
@@ -1037,8 +1038,8 @@ PTC_VALIDATION_SCENARIOS_COMPARE = {
         # fitted tier is a *hard* readiness failure rather than a warning. The
         # classification follows the finding, not the rating.
         #
-        # The -$1,100B target is untraceable ``secondhand`` ("CBO estimate", no
-        # publication) and is one of the twelve rows on
+        # The -$1,100B target is untraceable ``secondhand`` (it read "CBO
+        # estimate" until 2026-12-24, with no publication) and is one of the twelve rows on
         # ``MODELING_IMPROVEMENT.md`` section 6.2 item 5. PR #122 identified its
         # most likely origin - CBO/JCT pub. 51298's June 2024 baseline
         # projection of the credit - and declined to adopt it, because a
@@ -1192,7 +1193,7 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         "description": "Cap employer health exclusion at $50K",
         "policy_factory": create_cap_employer_health_exclusion,
         "expected_10yr": -450.0,
-        "source": "CBO Budget Options (2008), nearest match",
+        "source": UNPUBLISHED_FIGURE_SOURCE,
         "notes": (
             "Third-largest tax expenditure. No agency has scored a $50,000 cap; "
             "the figure matches JCT's $452.1B for CBO's December 2008 Option 9, "
@@ -1313,7 +1314,7 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         "description": "Cap charitable deduction at 28%",
         "policy_factory": create_cap_charitable_deduction,
         "expected_10yr": -200.0,
-        "source": "Obama/Biden proposal",
+        "source": UNPUBLISHED_FIGURE_SOURCE,
         # Reclassified by lane H7 (2026-09-11) on PR #119's rule, and not
         # retuned. ``create_cap_charitable_deduction``'s annual of 12.5 was
         # chosen so that ``static x (1 + 0.40)`` lands on -$200.0B -- lane W7's
@@ -1359,7 +1360,7 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         "description": "Eliminate step-up in basis",
         "policy_factory": create_eliminate_step_up_basis,
         "expected_10yr": -500.0,
-        "source": "Biden proposal",
+        "source": UNPUBLISHED_FIGURE_SOURCE,
         "notes": "Tax gains at death with $1M exemption",
     },
     # Lane REVIEW-typed-in-pages: two designs CBO scored in December 2026, each
@@ -1602,10 +1603,10 @@ INTERNATIONAL_VALIDATION_SCENARIOS_COMPARE = {
     },
     "pillar_two_adoption": {
         "description": "Adopt OECD Pillar Two (15% global minimum)",
-        "preset": "\U0001f30d Pillar Two Adoption (-$80B)",
+        "preset": "\U0001f30d Pillar Two Adoption",
         "policy_factory": create_pillar_two_adoption,
-        "official_source": "Joint Committee on Taxation",
-        "benchmark_date": "2023",
+        "official_source": UNPUBLISHED_FIGURE_SOURCE,
+        "benchmark_date": None,
         "benchmark_url": None,
         "calibrated_to_target": False,
         "notes": "Qualified domestic minimum top-up tax at 15%.",
@@ -1826,10 +1827,10 @@ TRADE_VALIDATION_SCENARIOS_COMPARE = {
     },
     "steel_tariff_25": {
         "description": "25% tariff on steel and aluminum",
-        "preset": "\U0001f3ed 25% Steel/Aluminum Tariff (-$60B)",
+        "preset": "\U0001f3ed 25% Steel/Aluminum Tariff",
         "policy_factory": create_steel_tariff_25,
-        "official_source": "Tax Foundation",
-        "benchmark_date": "2024",
+        "official_source": UNPUBLISHED_FIGURE_SOURCE,
+        "benchmark_date": None,
         "benchmark_url": None,
         "calibrated_to_target": False,
         "notes": (
@@ -1966,16 +1967,16 @@ TRADE_VALIDATION_SCENARIOS_COMPARE = {
 PHARMA_VALIDATION_SCENARIOS_COMPARE = {
     "expand_drug_negotiation": {
         "description": "Expand Medicare drug negotiation to 50 drugs",
-        "preset": "\U0001f48a Expand Drug Negotiation (-$500B)",
+        "preset": "\U0001f48a Expand Drug Negotiation",
         "policy_factory": create_expand_drug_negotiation,
-        "official_source": "CBO (IRA baseline) extended by model estimate",
-        "benchmark_date": "2023",
+        "official_source": UNPUBLISHED_FIGURE_SOURCE,
+        "benchmark_date": None,
         "benchmark_url": None,
         "calibrated_to_target": False,
         "notes": "50 negotiated drugs plus removal of the exclusivity delay.",
         "limitations": [
-            "The -$500B target is not a CBO score of this policy — the record's own "
-            "source string reads 'CBO/Estimate'. The published CBO figure for the "
+            "The -$500B target is not a CBO score of this policy: the record's own "
+            "source string read 'CBO/Estimate' until December 2026. The published CBO figure for the "
             "negotiation program itself is about -$98.5B over FY2022-2031; the -$237B "
             "the module used to divide by a drug count is CBO's score of the IRA's "
             "ENTIRE drug-pricing title, negotiation plus inflation rebates plus the "
@@ -2047,16 +2048,17 @@ PHARMA_VALIDATION_SCENARIOS_COMPARE = {
     },
     "international_reference_pricing": {
         "description": "International reference pricing for Medicare drugs",
-        "preset": "\U0001f48a International Reference Pricing (-$100B)",
+        "preset": "\U0001f48a International Reference Pricing",
         "policy_factory": create_reference_pricing,
-        "official_source": "RAND price-comparison study, extended by model estimate",
-        "benchmark_date": "2021",
+        "official_source": UNPUBLISHED_FIGURE_SOURCE,
+        "benchmark_date": None,
         "benchmark_url": None,
         "calibrated_to_target": False,
         "notes": "Cap Medicare drug prices at 120% of the OECD average.",
         "limitations": [
             "The -$100B target is a RAND-derived illustrative figure "
-            "('RAND/Estimate' in the record), not a scored legislative proposal, "
+            "('RAND/Estimate' in the record until December 2026), not a scored "
+            "legislative proposal, "
             "and it is far below what any published score of a policy like this "
             "carries: CBO scored H.R. 3's cap at 120% of the average "
             "international market price — which reached a limited set of drugs, "
@@ -2136,13 +2138,10 @@ ENFORCEMENT_VALIDATION_SCENARIOS_COMPARE = {
     },
     "double_enforcement": {
         "description": "Double IRS enforcement beyond IRA levels",
-        "preset": "\U0001f50d Double IRS Enforcement (-$340B)",
+        "preset": "\U0001f50d Double IRS Enforcement",
         "policy_factory": create_double_enforcement,
-        "official_source": (
-            "U.S. Treasury, 'The Case for a Robust Attack on the Tax Gap' (2021); "
-            "Sarin & Summers enforcement estimates"
-        ),
-        "benchmark_date": "2021",
+        "official_source": UNPUBLISHED_FIGURE_SOURCE,
+        "benchmark_date": None,
         "benchmark_url": None,
         "calibrated_to_target": False,
         "notes": "$16B/year of additional enforcement above the IRA baseline.",
@@ -2151,8 +2150,9 @@ ENFORCEMENT_VALIDATION_SCENARIOS_COMPARE = {
             "diminishing-returns factor (0.80) to a $16B/yr increment, which compounds "
             "to far less yield than the estimate the target comes from. Neither "
             "constant was ever fit to this benchmark.",
-            "The target is an administration/academic estimate rather than a CBO or "
-            "JCT score, and it assumes sustained funding whose revenue arrives partly "
+            "The target was credited to the U.S. Treasury's 'The Case for a Robust "
+            "Attack on the Tax Gap' (2021) and to Sarin and Summers, and neither "
+            "scores this much money on top of the 2022 law. It assumes sustained funding whose revenue arrives partly "
             "outside the module's 4-year ramp and 10-year window.",
             "Examined and deliberately not moved in Wave 4 "
             "(target_revisions.EXAMINED_NOT_REVISED). Treasury's American "

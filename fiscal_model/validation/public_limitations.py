@@ -77,11 +77,6 @@ _SS_OPTION_BASE = (
     "Dollars are the Social Security actuaries' 2026 rates times the Trustees' "
     "taxable payroll, with scheduled benefits paid in full."
 )
-_CREDITS = (
-    "The model computes eligibility on tax units built from the Census CPS "
-    "survey. That survey carries no self-employment earnings and groups some "
-    "young adults with their parents, so the eligible population is approximate."
-)
 _PUBLISHED_TCJA_AMOUNTS = (
     "The calculator repeats what CBO and the Joint Committee on Taxation "
     "published in May 2024 for each part of the law, so a match with their "
@@ -105,9 +100,9 @@ _CORPORATE = (
     "form are left out."
 )
 _PHARMA = (
-    "The drug-pricing module is an unfitted reconstruction. It misses the "
-    "published scores it can be checked against by wide margins, so read its "
-    "figures as illustrative."
+    "The drug-pricing module is an unfitted reconstruction. One of its "
+    "designs, the insulin cap, has a published score, and the calculator misses "
+    "that one by more than a third. Read its figures as illustrative."
 )
 
 PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
@@ -327,8 +322,9 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "billion, 5% above it.",
     ),
     "ctc-extension": (
-        _CREDITS,
-        "CBO's closest published figure also covers the credit for other "
+        "The yearly cost was set to match a $600B reference figure that nobody "
+        "published, so this score is not built up from families' tax returns.",
+        "The closest published figure also covers the credit for other "
         "dependents, which this preset does not score.",
     ),
     "eitc-childless-expansion": (
@@ -351,9 +347,9 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "seems.",
     ),
     "aca-ptc-repeal": (
-        "The published target is a secondhand figure without a publication "
-        "behind it, and most of the gap reflects the baseline year and window "
-        "rather than the model.",
+        "The calculator starts from CBO's projection of what the credits cost, "
+        "$959B over FY2026-2035, and takes off about 12% for people who would "
+        "move to other subsidized coverage.",
         "The model prices coverage effects (people moving to employer coverage, "
         "Medicaid or no coverage) per person using CBO and JCT's estimates of "
         "the enhanced credits. Those estimates may not carry over to a full repeal.",
@@ -429,9 +425,11 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "hold six years of them. CBO's figure counts seven.",
     ),
     "charitable-deduction-cap": (
-        "The reference figure is a secondhand number. Treasury's published "
-        "28% limit applies to all itemized deductions, not charitable gifts "
-        "alone, so it is not a score of this policy.",
+        "The yearly amount was set to match a $200B reference figure that nobody "
+        "published, so this score is not built up from tax returns. It is "
+        "probably too high: Tax Foundation ($169.0B over 2027-2036) and CBO "
+        "($171.5B over FY2017-2026) each put a 28% limit on every itemized "
+        "deduction below this page's figure for charitable gifts alone.",
         "Giving responds to the cap through one price elasticity (0.5, from "
         "CRS).",
     ),
@@ -470,10 +468,15 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "funding than CBO scored.",
     ),
     "irs-enforcement-double": (
-        "The calculator's returns to extra enforcement spending fall faster than "
-        "those behind the reference figure, and that figure was scored before "
-        "the Inflation Reduction Act's funding. The two are not estimates of "
-        "the same reform.",
+        "The score is what is left after paying for the enforcement. The "
+        "calculator has the extra money bring in about $22B a year in taxes and "
+        "cost $16B, then takes off 5% for people who find new ways to avoid tax. "
+        "The published figures for other amounts leave the cost out.",
+        "Each extra $1B a year brings in 20% less than the one before it: $4.6B "
+        "for the first, and less than $1B from the eighth on. So more than half "
+        "of the $16B costs more than it raises.",
+        "The money is assumed to come on top of the 2022 law's enforcement "
+        "funding, most of which later laws have taken back.",
     ),
     "irs-enforcement-high-income": (
         _NO_ROW,
@@ -483,16 +486,17 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     # --- Drug pricing -------------------------------------------------------
     "drug-negotiation-expand": (
         _PHARMA,
-        "The -$500B figure once shown as this policy's benchmark was withdrawn: "
-        "no publication scores it. The calculator measures an expansion against "
-        "current law's own negotiation schedule, which already reaches about 160 "
-        "drugs by 2034.",
+        "The calculator measures the expansion against the law's own schedule, "
+        "which reaches about 160 drugs by 2034. Medicare negotiates the drugs it "
+        "spends the most on first, so each drug an expansion adds saves less.",
+        "Priced the same way, the law's own negotiation program comes to about "
+        "$74B through 2031, a quarter below CBO's $98.5B.",
     ),
     "drug-reference-pricing": (
         _PHARMA,
-        "The -$100B figure once shown as this policy's benchmark was withdrawn: it "
-        "came from a RAND price index, not a budget score. Higher use of drugs "
-        "whose prices fall is not modeled.",
+        "The cap is applied to every brand-name drug in Medicare that is also sold "
+        "abroad. The bill CBO scored in 2019 covered selected drugs only.",
+        "Higher use of drugs whose prices fall is not modeled.",
     ),
     "insulin-cap-universal": (
         _PHARMA,
@@ -576,9 +580,8 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     "tariff-steel-aluminum-25pct": (
         _TARIFF_CONVENTIONAL,
-        "The reference figure could not be traced to a publication, so the gap "
-        "measures nothing about accuracy. The import base is CBO's own list of "
-        "the steel and aluminum articles the proclamations cover.",
+        "The import base is CBO's own list of the steel and aluminum articles the "
+        "proclamations cover.",
         "The steel and aluminum articles already paid about 4.6% in duty in "
         "2024, and the metal in products made from them about 3.9%, because of "
         "country exemptions and quotas. The score raises both to 25%.",

@@ -67,7 +67,7 @@ def test_four_proposals_are_not_scored_against_todays_law():
     funding = current_law_answer("🔍 IRA Enforcement Funding (-$180B)")
     extension = current_law_answer("🌱 Extend IRA Credits Beyond 2032")
     package = current_law_answer("🌍 Biden International Package (-$632B)")
-    pillar_two = current_law_answer("🌍 Pillar Two Adoption (-$80B)")
+    pillar_two = current_law_answer("🌍 Pillar Two Adoption")
     for answer in (funding, extension, package, pillar_two):
         assert answer is not None and answer.kind == "not_computed"
         assert answer.already_ended_billions is None

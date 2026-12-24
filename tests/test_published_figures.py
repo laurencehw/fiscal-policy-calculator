@@ -6,6 +6,8 @@ import pytest
 
 from fiscal_model.app_data import CBO_SCORE_MAP
 from fiscal_model.composer.composer import starting_package_eligible
+from fiscal_model.constants import UNPUBLISHED_FIGURE_SOURCE
+from fiscal_model.preset_ids import ALL_ID_BY_LABEL
 from fiscal_model.ui.preset_validation import PRESET_ID_TO_SCORECARD_ID, is_published_figure
 from fiscal_model.ui.tabs.deficit_target import build_catalog
 from fiscal_model.validation.benchmark_sources import source_for
@@ -67,6 +69,17 @@ def test_a_page_and_its_row_say_the_same():
     for preset_id, row_id in PRESET_ID_TO_SCORECARD_ID.items():
         row = rows[row_id]
         assert is_published_figure(preset_id, row.official_10yr_billions) is row.target_is_published
+
+
+def test_an_unpublished_figure_names_no_organization_date_or_document():
+    for label, entry in CBO_SCORE_MAP.items():
+        published = is_published_figure(ALL_ID_BY_LABEL[label], entry["official_score"])
+        assert (entry["source"] != UNPUBLISHED_FIGURE_SOURCE) is published, label
+        assert published or not {"source_date", "source_url"} & set(entry), label
+    for row in cached_default_scorecard().entries:
+        published = row.target_is_published
+        assert (row.official_source != UNPUBLISHED_FIGURE_SOURCE) is published, row.policy_id
+        assert published or (row.benchmark_date, row.benchmark_url) == (None, None), row.policy_id
 
 
 def test_a_starting_package_can_hold_only_figures_a_source_prints():

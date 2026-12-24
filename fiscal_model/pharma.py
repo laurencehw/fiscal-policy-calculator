@@ -951,7 +951,7 @@ def create_expand_drug_negotiation() -> DrugPricingPolicy:
         description=(
             "Select 50 molecules a year for Medicare price negotiation instead of "
             "the IRA's 20, and lift the 7/11-year eligibility bar so that many are "
-            "eligible. Estimated: -\\$500B/10yr."
+            "eligible."
         ),
         policy_type=PolicyType.MANDATORY_SPENDING,
         reform_type=DrugPricingReformType.MEDICARE_NEGOTIATION,
@@ -982,7 +982,7 @@ def create_reference_pricing() -> DrugPricingPolicy:
     """International reference pricing for Medicare drugs."""
     return DrugPricingPolicy(
         name="International Reference Pricing",
-        description="Cap Medicare drug prices at 120% of international average (OECD). Estimated: -\\$100B/10yr.",
+        description="Cap Medicare drug prices at 120% of international average (OECD).",
         policy_type=PolicyType.MANDATORY_SPENDING,
         reform_type=DrugPricingReformType.REFERENCE_PRICING,
         reference_pricing=True,
@@ -993,7 +993,7 @@ def create_comprehensive_pharma_reform() -> DrugPricingPolicy:
     """Comprehensive drug pricing reform package."""
     return DrugPricingPolicy(
         name="Comprehensive Drug Pricing Reform",
-        description="Expanded negotiation + insulin cap + manufacturer discounts. Estimated: -\\$600B/10yr.",
+        description="Expanded negotiation + insulin cap + manufacturer discounts.",
         policy_type=PolicyType.MANDATORY_SPENDING,
         reform_type=DrugPricingReformType.COMPREHENSIVE,
         expand_negotiation=True,

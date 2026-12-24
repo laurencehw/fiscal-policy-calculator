@@ -15,8 +15,13 @@ at the bottom of this module from :mod:`fiscal_model.preset_ids`. Nothing
 about the labels or their order changes.
 """
 
+from fiscal_model.constants import UNPUBLISHED_FIGURE_SOURCE
+
 # =============================================================================
 # CBO SCORE MAPPING - Maps preset policy names to official CBO/JCT scores
+#
+# An entry whose source is UNPUBLISHED_FIGURE_SOURCE holds a reference figure that
+# no document prints as a score of the policy. It has no date and no link.
 # =============================================================================
 CBO_SCORE_MAP = {
     # TCJA Extension
@@ -110,10 +115,9 @@ CBO_SCORE_MAP = {
             "Tax Foundation's figure covers 2027-2036 and leaves out 17-year-olds"
         ),
     },
-    "👶 CTC Extension (CBO: $600B)": {
+    "👶 CTC Extension": {
         "official_score": 600.0,
-        "source": "CBO",
-        "source_date": "2024",
+        "source": UNPUBLISHED_FIGURE_SOURCE,
         "notes": "Extend current \\$2,000 CTC beyond 2025",
     },
     "💼 Expand the Childless EITC ($143B)": {
@@ -328,10 +332,9 @@ CBO_SCORE_MAP = {
         "source_url": "https://www.cbo.gov/system/files/2025-09/61734-Health.pdf",
         "notes": "Restore the ACA enhanced premium subsidies, which lapsed after 2025",
     },
-    "🏥 Repeal ACA Premium Credits (-$1.1T)": {
+    "🏥 Repeal ACA Premium Credits": {
         "official_score": -1100.0,
-        "source": "CBO",
-        "source_date": "2024",
+        "source": UNPUBLISHED_FIGURE_SOURCE,
         "notes": "Eliminate all ACA premium tax credits",
     },
     # Tax Expenditures
@@ -484,19 +487,15 @@ CBO_SCORE_MAP = {
             "cars (P.L. 119-21 sec. 70203) beyond 2028, FY2025-2034"
         ),
     },
-    "📋 Cap Charitable Deduction (-$200B)": {
+    "📋 Cap Charitable Deduction": {
         "official_score": -200.0,
-        # The FY2017 Green Book's 28% limitation, which reaches all itemized
-        # deductions and five exclusions, not charitable giving alone; no
-        # charitable-only rate cap has an official score
-        # (target_revisions.EXAMINED_NOT_REVISED["cap_charitable"]). Dated to
-        # that document, as the benchmark record and the Methods page are.
-        "source": "Obama/Biden proposal",
-        "source_date": "2016-02",
+        # Until 2026-12-24 this was credited to the Obama and Biden budgets,
+        # whose 28% limit reached every itemized deduction and several
+        # exclusions (target_revisions.EXAMINED_NOT_REVISED["cap_charitable"]).
+        "source": UNPUBLISHED_FIGURE_SOURCE,
         "notes": (
-            "Limit charitable deduction to 28% rate. The 28% limitation it "
-            "traces to covers all itemized deductions; no charitable-only "
-            "official score exists"
+            "Limit the charitable deduction to 28 cents on the dollar, for "
+            "charitable gifts alone"
         ),
     },
     "📋 Tax Gains at Death (-$758B)": {
@@ -598,10 +597,9 @@ CBO_SCORE_MAP = {
             "customers, calendar years 2027-2036 (Options 3.0, Option 64)"
         ),
     },
-    "🌍 Pillar Two Adoption (-$80B)": {
+    "🌍 Pillar Two Adoption": {
         "official_score": -80.0,
-        "source": "JCT",
-        "source_date": "2023",
+        "source": UNPUBLISHED_FIGURE_SOURCE,
         "notes": "Adopt OECD Pillar Two 15% global minimum tax",
     },
     "🌍 Biden International Package (-$632B)": {
@@ -626,18 +624,19 @@ CBO_SCORE_MAP = {
         "source_date": "2022-08",
         "notes": "IRA IRS enforcement funding, ~\\$180B of added revenue",
     },
-    "🔍 Double IRS Enforcement (-$340B)": {
+    "🔍 Double IRS Enforcement": {
         "official_score": -340.0,
-        "source": "Treasury/Sarin-Summers",
-        "source_date": "2021",
+        "source": UNPUBLISHED_FIGURE_SOURCE,
         "notes": "Double enforcement budget beyond IRA levels",
     },
     # Pharmaceutical
-    "💊 Expand Drug Negotiation (-$500B)": {
+    "💊 Expand Drug Negotiation": {
         "official_score": -500.0,
-        "source": "CBO/Estimate",
-        "source_date": "2023",
-        "notes": "Negotiate 50 drugs, remove exclusivity delays",
+        "source": UNPUBLISHED_FIGURE_SOURCE,
+        "notes": (
+            "Negotiate 50 drugs a year instead of 20, without the waiting period "
+            "for newer drugs"
+        ),
     },
     "💊 Universal Insulin Cap ($11B)": {
         # Target revised 2026-09-02 (validation/target_revisions.py,
@@ -653,10 +652,9 @@ CBO_SCORE_MAP = {
         "source_url": "https://www.cbo.gov/publication/57957",
         "notes": "\\$35/month insulin cap for Medicare and private insurance",
     },
-    "💊 International Reference Pricing (-$100B)": {
+    "💊 International Reference Pricing": {
         "official_score": -100.0,
-        "source": "RAND/Estimate",
-        "source_date": "2021",
+        "source": UNPUBLISHED_FIGURE_SOURCE,
         "notes": "Cap Medicare drug prices at 120% of international average",
     },
     # Trade / Tariffs
@@ -704,10 +702,9 @@ CBO_SCORE_MAP = {
         "source_date": "2026-08",
         "notes": "25% tariff on imported cars, light trucks and parts",
     },
-    "🏭 25% Steel/Aluminum Tariff (-$60B)": {
+    "🏭 25% Steel/Aluminum Tariff": {
         "official_score": -60.0,
-        "source": "Tax Foundation",
-        "source_date": "2024",
+        "source": UNPUBLISHED_FIGURE_SOURCE,
         "notes": "25% tariff on steel, aluminum and the metal content of products made from them",
     },
     "🏭 Reciprocal Tariffs (-$1.5T)": {
@@ -797,8 +794,8 @@ CBO_SCORE_MAP.update(_spending_score_map_entries())
 # resolves from a share link, and still keeps every scorecard row it has --
 # nothing is removed to make a number look better. What the flag changes is
 # where a *surface* puts it: Explore and Build render the flagged presets in
-# their own, last, explicitly labelled group, with each one's distance from its
-# published figure printed beside it.
+# their own, last, explicitly labelled group. Lane REVIEW-source-labels
+# (2026-12-24) then found that only the insulin cap has a published score.
 #
 # Why these five. Measured on 2026-09-11 from the live scorecard: drug
 # negotiation 93.3% from its target, international reference pricing 701.0%,
@@ -821,10 +818,10 @@ ILLUSTRATIVE_GROUP_LABEL = "Illustrative - unfitted reconstructions"
 #: The one-sentence note a surface prints above the group.
 ILLUSTRATIVE_GROUP_NOTE = (
     "**Illustrative - unfitted reconstructions, not validated scores.** No "
-    "constant in the model is fitted to these published figures, and the "
-    "distances from them are large. They are here to show the shape of a "
-    "policy, not to be quoted as an estimate of it. Each one's distance from "
-    "its published figure is printed below it."
+    "constant in the model is fitted to a published score of these policies. "
+    "Only the insulin cap has one, and the calculator misses it by a wide "
+    "margin. They are here to show the shape of a policy, not to be quoted as "
+    "an estimate of it."
 )
 
 #: Line for a flagged preset that has no scorecard row of any tier, so no
@@ -931,7 +928,7 @@ PRESET_POLICIES = {
         "is_credit": True,
         "credit_type": "biden_ctc_2021",
     },
-    "👶 CTC Extension (CBO: $600B)": {
+    "👶 CTC Extension": {
         "rate_change": 0.0,
         "threshold": 0,
         "description": "Extend current \\$2,000 CTC beyond 2025 sunset. Without extension, reverts to \\$1,000.",
@@ -1113,10 +1110,10 @@ PRESET_POLICIES = {
         "is_ptc": True,
         "ptc_type": "extend_enhanced",
     },
-    "🏥 Repeal ACA Premium Credits (-$1.1T)": {
+    "🏥 Repeal ACA Premium Credits": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Repeal all ACA premium tax credits. Published estimate: saves about \\$1.1T over ten years (CBO, 2024). CBO's February 2026 baseline projects 13.4 million people with subsidized marketplace coverage in 2026.",
+        "description": "Repeal all ACA premium tax credits. CBO's February 2026 baseline projects 13.4 million people with subsidized marketplace coverage in 2026.",
         "is_tcja": False,
         "is_corporate": False,
         "is_ptc": True,
@@ -1162,10 +1159,10 @@ PRESET_POLICIES = {
         "is_expenditure": True,
         "expenditure_type": "gains_at_death",
     },
-    "📋 Cap Charitable Deduction (-$200B)": {
+    "📋 Cap Charitable Deduction": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Limit charitable deduction value to 28% rate. Raises ~\\$200B over 10 years.",
+        "description": "Limit the value of the charitable deduction to 28 cents on the dollar, even for people in higher tax brackets.",
         "is_tcja": False,
         "is_corporate": False,
         "is_expenditure": True,
@@ -1327,10 +1324,10 @@ PRESET_POLICIES = {
         "is_international": True,
         "international_type": "export_deduction_repeal",
     },
-    "🌍 Pillar Two Adoption (-$80B)": {
+    "🌍 Pillar Two Adoption": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Adopt the OECD Pillar Two 15% global minimum tax. Published estimate: raises about \\$80B (JCT).",
+        "description": "Adopt the OECD Pillar Two 15% global minimum tax.",
         "is_tcja": False,
         "is_international": True,
         "international_type": "pillar_two",
@@ -1352,11 +1349,11 @@ PRESET_POLICIES = {
         "is_enforcement": True,
         "enforcement_type": "ira",
     },
-    "🔍 Double IRS Enforcement (-$340B)": {
+    "🔍 Double IRS Enforcement": {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Double IRS enforcement funding beyond IRA levels (about \\$16B a year). Published estimate: about \\$340B over ten years (Treasury and Sarin-Summers, 2021), with diminishing returns. Illustrative: an unfitted reconstruction a long way from that figure, shown for the shape of the policy rather than as an estimate of it."
+            "Double IRS enforcement funding beyond IRA levels (about \\$16B a year). The score is what is left after paying for it. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it."
         ),
         "is_tcja": False,
         "is_enforcement": True,
@@ -1374,11 +1371,11 @@ PRESET_POLICIES = {
         "enforcement_type": "high_income",
     },
     # Pharmaceutical Presets
-    "💊 Expand Drug Negotiation (-$500B)": {
+    "💊 Expand Drug Negotiation": {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Negotiate prices for 50 Medicare drugs (compared with 20 under the IRA) and remove exclusivity delays. No published score of this design exists. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it."
+            "Let Medicare choose 50 drugs a year for price negotiation instead of 20, and drop the waiting period for newer drugs. No published score of this design exists. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it."
         ),
         "is_tcja": False,
         "is_pharma": True,
@@ -1396,11 +1393,11 @@ PRESET_POLICIES = {
         "pharma_type": "insulin_cap",
         "headline_surface": HEADLINE_SURFACE_ILLUSTRATIVE,
     },
-    "💊 International Reference Pricing (-$100B)": {
+    "💊 International Reference Pricing": {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Cap Medicare drug prices at 120% of the OECD average. No published budget score of this design exists. The earlier comparison figure came from a price index, not a cost estimate. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it."
+            "Cap Medicare drug prices at 120% of the OECD average. No published budget score of this design exists. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it."
         ),
         "is_tcja": False,
         "is_pharma": True,
@@ -1461,14 +1458,13 @@ PRESET_POLICIES = {
         "is_trade": True,
         "trade_type": "auto_25",
     },
-    "🏭 25% Steel/Aluminum Tariff (-$60B)": {
+    "🏭 25% Steel/Aluminum Tariff": {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
             "A 25% tariff on steel, aluminum and the metal content of products "
             "made from them, about \\$219B of 2024 imports, up from an average "
-            "duty of about 4%. The comparison figure on file could not be traced "
-            "to a publication."
+            "duty of about 4%."
         ),
         "is_tcja": False,
         "is_trade": True,

@@ -279,7 +279,7 @@ _REVISED_LABELS: dict[str, str] = {
     "extend_enhanced_ptc": "\U0001f3e5 Restore ACA Enhanced PTCs ($350B)",
     "extend_tcja_amt": "⚖️ AMT: Extend TCJA Relief ($1.36T)",
     "ira_enforcement": "\U0001f50d IRA Enforcement Funding (-$180B)",
-    "pillar_two_adoption": "\U0001f30d Pillar Two Adoption (-$80B)",
+    "pillar_two_adoption": "\U0001f30d Pillar Two Adoption",
     "reciprocal_tariffs": "\U0001f3ed Reciprocal Tariffs (-$1.5T)",
     "repeal_ev_credits": "\U0001f331 Repeal EV Credits (-$182B)",
     "repeal_salt_cap": "\U0001f4cb Repeal SALT Cap ($1.17T)",

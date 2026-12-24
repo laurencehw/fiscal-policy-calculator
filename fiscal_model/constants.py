@@ -167,3 +167,12 @@ AFFECTED_SHARE_BY_THRESHOLD = [
     (0, 0.90),         # All income
 ]
 AVG_EFFECTIVE_INCOME_TAX_RATE = 0.18  # Average effective rate — IRS SOI
+
+# =============================================================================
+# Comparison Figures
+# =============================================================================
+# Source text for a comparison figure that no document prints as a score of the
+# policy (validation/published_figures.py). Naming an organization here would
+# credit it with an estimate it never made. Why there is no published score, and
+# the closest ones there are, is in validation/closest_published.py.
+UNPUBLISHED_FIGURE_SOURCE = "Reference figure, no published score"

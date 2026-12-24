@@ -31,6 +31,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 
 from fiscal_model.amt import AMTPolicy
+from fiscal_model.constants import UNPUBLISHED_FIGURE_SOURCE
 from fiscal_model.corporate import CORPORATE_MODE_REPORTED, CorporateTaxPolicy
 from fiscal_model.credits_core import CreditType, TaxCreditPolicy
 from fiscal_model.dynamic_view import (
@@ -127,6 +128,10 @@ def _resolve_tier(policy_name: str | None, cbo_score_map: dict | None) -> tuple[
     return "generic", "Generic · uncalibrated"
 
 
+def _is_published(benchmark: dict) -> bool:
+    return benchmark.get("source") != UNPUBLISHED_FIGURE_SOURCE
+
+
 def _nearest_benchmark(
     headline: float,
     policy_name: str | None,
@@ -138,8 +143,13 @@ def _nearest_benchmark(
     deficit-reducing custom policy is anchored against deficit-reducing
     benchmarks, never against a $4.6T tax cut that happens to be numerically
     close in absolute distance.
+
+    A reference figure that nobody published is never a benchmark. The accuracy
+    block says why such a policy has no score and names the closest published ones.
     """
     if not cbo_score_map:
+        return None
+    if policy_name in cbo_score_map and not _is_published(cbo_score_map[policy_name]):
         return None
 
     def _entry(name: str, data: dict, *, exact: bool) -> dict[str, Any]:
@@ -161,7 +171,7 @@ def _nearest_benchmark(
     same_sign = [
         (name, data)
         for name, data in cbo_score_map.items()
-        if float(data.get("official_score", 0.0)) * headline > 0
+        if float(data.get("official_score", 0.0)) * headline > 0 and _is_published(data)
     ]
     if not same_sign:
         return None

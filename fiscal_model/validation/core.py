@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from ..baseline import BaselineVintage, CBOBaseline
+from ..constants import UNPUBLISHED_FIGURE_SOURCE
 from ..policies import (
     DEFAULT_THRESHOLD_INDEXATION,
     INCOME_MEASURE_AGI,
@@ -1315,6 +1316,8 @@ def _rate_accuracy(percent_diff: float) -> str:
 
 def _infer_benchmark_kind(official_source: str) -> str:
     """Infer the benchmark type from the source label."""
+    if official_source == UNPUBLISHED_FIGURE_SOURCE:
+        return "Reference figure"
     source = official_source.lower()
 
     if "user-provided" in source:
