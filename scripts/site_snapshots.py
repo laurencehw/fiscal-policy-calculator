@@ -302,7 +302,7 @@ def _scorecard_row(entry: dict[str, Any]) -> dict[str, Any]:
         "source_date": entry.get("benchmark_date"),
         "source_url": entry.get("benchmark_url"),
         "provenance": provenance,
-        "is_published_score": provenance != "model_estimate",
+        "is_published_score": bool(entry.get("target_is_published")),
     }
 
 

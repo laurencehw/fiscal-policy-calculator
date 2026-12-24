@@ -44,7 +44,7 @@ def _read(path: Path):
 def test_every_preset_equals_the_api_in_both_modes(exported: Path, client: TestClient):
     presets = client.get("/presets").json()["presets"]
     index = _read(exported / "presets" / "index.json")["presets"]
-    assert [{k: v for k, v in p.items() if k not in ("cbo_published", "status")} for p in index] == presets
+    assert [{k: v for k, v in p.items() if k != "status"} for p in index] == presets
     for preset in presets:
         data = _read(exported / "presets" / f"{preset['id']}.json")
         for mode, dynamic in (("conventional", False), ("dynamic", True)):
@@ -82,17 +82,20 @@ def test_the_export_is_deterministic(exported: Path, tmp_path: Path):
 def test_only_published_scores_are_flagged_published(exported: Path):
     """The site prints a ``cbo_score`` as "published" only when the flag is set.
 
-    The two below carry a figure in ``CBO_SCORE_MAP`` that is not a published
-    score: both are retired targets. The 2017-law extension without the SALT cap
-    left when its figure became the one the Committee for a Responsible Federal
-    Budget printed, and the $50 carbon tax when its figure became Tax
-    Foundation's.
+    The eight below carry a figure in ``CBO_SCORE_MAP`` that no document prints
+    for the policy: two are withdrawn targets and six are reference amounts.
     """
     index = _read(exported / "presets" / "index.json")["presets"]
     unpublished = {p["id"] for p in index if p["cbo_score"] is not None and not p["cbo_published"]}
     assert unpublished == {
+        "aca-ptc-repeal",
+        "charitable-deduction-cap",
+        "ctc-extension",
         "drug-negotiation-expand",
         "drug-reference-pricing",
+        "irs-enforcement-double",
+        "pillar-two-adoption",
+        "tariff-steel-aluminum-25pct",
     }
     assert all(not p["cbo_published"] for p in index if p["cbo_score"] is None)
 

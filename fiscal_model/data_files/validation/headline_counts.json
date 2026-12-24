@@ -3,7 +3,7 @@
   "generated_by": "scripts/build_validation_headline.py",
   "model_estimate_entries": 2,
   "out_of_sample_entries": 44,
-  "published_entries": 112,
+  "published_entries": 103,
   "total_entries": 114,
   "unclassified_entries": 0
 }

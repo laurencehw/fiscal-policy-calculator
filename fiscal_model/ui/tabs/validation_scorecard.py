@@ -12,7 +12,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from fiscal_model.validation.provenance import MODEL_ESTIMATE, UNCLASSIFIED
+from fiscal_model.validation.provenance import UNCLASSIFIED
 from fiscal_model.validation.scorecard import (
     ScorecardEntry,
     ScorecardSummary,
@@ -79,21 +79,18 @@ def published_entries(summary: ScorecardSummary) -> list[ScorecardEntry]:
 
     Must stay row-for-row consistent with
     :attr:`ScorecardSummary.published_entries`, which is the number the footer
-    and the README quote: both exclude ``model_estimate`` (no published score
-    exists) *and* ``unclassified`` (nobody has established whether one does).
-    If this filter kept the unclassified rows, the tab's headline metrics would
-    be computed over a wider set than the count printed beside them.
+    and the README quote. Both read ``target_is_published``.
     """
-    return [
-        e
-        for e in summary.entries
-        if e.provenance not in (MODEL_ESTIMATE, UNCLASSIFIED)
-    ]
+    return [e for e in summary.entries if e.target_is_published]
 
 
 def illustration_entries(summary: ScorecardSummary) -> list[ScorecardEntry]:
-    """Entries scored against a model estimate rather than a published score."""
-    return [e for e in summary.entries if e.provenance == MODEL_ESTIMATE]
+    """Entries compared with a figure that nobody published for the policy."""
+    return [
+        e
+        for e in summary.entries
+        if not e.target_is_published and e.provenance != UNCLASSIFIED
+    ]
 
 
 def unsourced_entries(summary: ScorecardSummary) -> list[ScorecardEntry]:
@@ -118,8 +115,8 @@ def _median(values: list[float]) -> float:
 
 def _render_summary(st_module: Any, summary: ScorecardSummary) -> None:
     # Every headline statistic is computed over the *published* benchmarks
-    # only. Folding the illustrations in would let rows with no official
-    # score move a number captioned "against published estimates".
+    # only. The other rows would move a number captioned "against published
+    # estimates" with a distance from a figure nobody published.
     entries = published_entries(summary)
     n = len(entries)
     within_15 = sum(1 for e in entries if e.abs_percent_difference <= 15.0)
@@ -140,7 +137,7 @@ def _render_summary(st_module: Any, summary: ScorecardSummary) -> None:
         "Median |Δ%|",
         f"{_median([e.abs_percent_difference for e in entries]):.1f}%",
     )
-    illustrations = summary.model_estimate_entries
+    unpublished = summary.unpublished_entries
     transcribed = summary.transcribed_entries
     revised = summary.revised_target_entries
     st_module.caption(
@@ -149,8 +146,8 @@ def _render_summary(st_module: Any, summary: ScorecardSummary) -> None:
         f"{summary.line_item_differs_entries} of those disagreeing with the "
         f"target this app carries, {revised} where the target has since been "
         "moved to the published figure and the module was deliberately not "
-        f"retuned) · {illustrations} illustrations with no "
-        "official score are listed separately below and are excluded from "
+        f"retuned) · {unpublished} rows compared with a figure nobody "
+        "published are listed separately below and are excluded from "
         "every number above."
     )
 
@@ -200,34 +197,33 @@ def _render_entry_table(st_module: Any, summary: ScorecardSummary) -> None:
 
 
 def _render_illustrations_table(st_module: Any, summary: ScorecardSummary) -> None:
-    """Rows with no official score, kept visible but never counted.
+    """Rows whose figure nobody published, kept visible but never counted.
 
     Plan §5.2. Deleting them would hide model behaviour a user can still
     trigger from the app; counting them as "validated" would claim agreement
     with an agency that never scored the policy. So they are shown here,
-    under their own heading, with the Δ% column deliberately labelled as
-    self-comparison.
+    under their own heading.
     """
     rows = illustration_entries(summary)
     if not rows:
         return
-    st_module.subheader("Illustrations (no official score)")
+    st_module.subheader("No published score")
     st_module.caption(
-        "No agency has published a score for these policy shapes, so the "
-        "\"official\" column is a model or illustrative estimate and the Δ% "
-        "measures internal consistency, not accuracy. They are excluded from "
-        "every count and every accuracy statistic on this page."
+        "Nobody has published a score of these policies. The reference figure "
+        "is an estimate or a secondhand number, and the Δ% is the distance "
+        "from it. They are excluded from every count and every accuracy "
+        "statistic on this page."
     )
     st_module.dataframe(
         [
             {
                 "Category": e.category,
                 "Policy": e.policy_name,
-                "Illustrative ($B)": _format_signed_billions(
+                "Reference figure ($B)": _format_signed_billions(
                     e.official_10yr_billions
                 ),
                 "Model ($B)": _format_signed_billions(e.model_10yr_billions),
-                "Δ% (self-comparison)": _format_pct(e.percent_difference),
+                "Δ% from it": _format_pct(e.percent_difference),
                 "Stated source": e.official_source,
             }
             for e in sorted(rows, key=lambda e: (e.category, e.policy_name))

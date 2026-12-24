@@ -109,6 +109,9 @@ class BenchmarkSource:
         window: The budget window the published figure covers.
         published_10yr_billions: The figure as transcribed, in the repository's
             sign convention. ``None`` when nothing was locatable.
+        also_printed_10yr_billions: Other amounts the same source prints for
+            the same policy, such as other organizations' estimates in one
+            table. A comparison may use any of them.
         note: What the transcription established, including any difference
             between the source's policy definition and the module's.
         searched: For ``secondhand`` rows, what was searched and not found.
@@ -131,6 +134,7 @@ class BenchmarkSource:
     page: str | None = None
     window: str | None = None
     published_10yr_billions: float | None = None
+    also_printed_10yr_billions: tuple[float, ...] = ()
     note: str = ""
     searched: str = ""
     scope_differs: str = ""
@@ -1507,6 +1511,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         page="the post's only table",
         window="FY2025-2034",
         published_10yr_billions=-1_800.0,
+        also_printed_10yr_billions=(-1_500.0, -1_400.0),
         note=(
             "Superseded by a published *range* in Wave 4 "
             "(`reciprocal_tariffs.v1` -> `.v2`, [-$1,800B, -$1,400B]) rather "

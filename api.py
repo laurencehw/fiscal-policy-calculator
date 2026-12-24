@@ -548,6 +548,9 @@ class PresetPolicyInfo(BaseModel):
     display_name: str
     description: str
     cbo_score: float | None = None  # Billions (if available)
+    # Whether a document prints cbo_score for this policy. Where it is False, the
+    # figure is a reference amount that nobody published.
+    cbo_published: bool = False
     cbo_source: str | None = None
     cbo_date: str | None = None
 
@@ -785,6 +788,9 @@ class ScorecardEntryModel(BaseModel):
     # model_estimate | unclassified. Orthogonal to accuracy — see
     # fiscal_model/validation/provenance.py.
     provenance: str = "unclassified"
+    # Whether a document prints official_10yr_billions for this policy. Where it
+    # is False, the percentages are distances from a figure nobody published.
+    target_is_published: bool = False
     # Whether the module carries a constant fitted to reproduce this target.
     # False once a target has been revised: the constant is fitted to the
     # superseded figure, never to the replacement.
@@ -906,9 +912,10 @@ class ScorecardResponse(BaseModel):
     calibrated_published_entries: int = 0
     calibrated_model_estimate_entries: int = 0
     # Headline counts across both tiers. ``published_entries`` is what the app
-    # footer and the README quote; ``total_entries`` additionally includes the
-    # illustrations, which have no official score to be validated against.
+    # footer and the README quote. ``unpublished_entries`` are the rows whose
+    # figure nobody published for the policy; the two add up to total_entries.
     published_entries: int = 0
+    unpublished_entries: int = 0
     model_estimate_entries: int = 0
     transcribed_entries: int = 0
     line_item_differs_entries: int = 0
@@ -1463,7 +1470,8 @@ def validation_scorecard():
         generic_entries=sum(1 for entry in summary.entries if entry.category == "Generic"),
         holdout_entries=len(holdouts),
         validation_note=(
-            "Scorecard entries are published-score benchmark comparisons. "
+            "Scorecard entries compare the calculator with a figure on file, "
+            "published except where target_is_published is false. "
             f"The post-lock holdout protocol {DEFAULT_HOLDOUT_PROTOCOL.protocol_id} "
             f"was locked on {DEFAULT_HOLDOUT_PROTOCOL.locked_at}; holdout labels are "
             "future regression checkpoints, not retroactive historical out-of-sample claims."
@@ -1474,6 +1482,7 @@ def validation_scorecard():
         calibrated_published_entries=summary.calibrated_published_entries,
         calibrated_model_estimate_entries=summary.calibrated_model_estimate_entries,
         published_entries=summary.published_entries,
+        unpublished_entries=summary.unpublished_entries,
         model_estimate_entries=summary.model_estimate_entries,
         transcribed_entries=summary.transcribed_entries,
         line_item_differs_entries=summary.line_item_differs_entries,
@@ -1493,8 +1502,10 @@ def list_presets():
     List all available preset policies with CBO scores.
 
     Returns all preset policies including descriptions and official CBO estimates
-    where available.
+    where available. ``cbo_published`` says whether a document prints the figure.
     """
+    from fiscal_model.ui.preset_validation import is_published_figure
+
     presets = []
 
     for preset_name, preset_data in PRESET_POLICIES.items():
@@ -1506,12 +1517,15 @@ def list_presets():
         # Look up CBO score if available
         cbo_info = CBO_SCORE_MAP.get(preset_name, {})
 
+        preset_id = PRESET_ID_BY_LABEL[preset_name]
+        score = cbo_info.get("official_score")
         preset_info = PresetPolicyInfo(
-            id=PRESET_ID_BY_LABEL[preset_name],
+            id=preset_id,
             name=preset_name,
             display_name=display_name(preset_name),
             description=preset_data.get("description", ""),
-            cbo_score=cbo_info.get("official_score"),
+            cbo_score=score,
+            cbo_published=is_published_figure(preset_id, score),
             cbo_source=cbo_info.get("source"),
             cbo_date=cbo_info.get("source_date"),
         )

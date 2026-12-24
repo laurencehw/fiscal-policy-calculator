@@ -712,20 +712,21 @@ def presets_without_a_row() -> tuple[str, ...]:
 def is_published_figure(preset_id: str, score: float | None) -> bool:
     """Whether ``score`` (a preset's or Build row's figure) is a published estimate.
 
-    False when there is no figure, when the scorecard row behind it is a retired
-    target, or when its provenance is this repository's own estimate
-    (``model_estimate``). Surfaces use this so a figure is never labelled
-    "published" unless someone outside this repository published it.
+    False when there is no figure, and when the source behind the preset's
+    scorecard row does not print it. A figure with no scorecard row is a Build
+    list price that names its own page. Reads the source records, so it never
+    materializes the scorecard.
     """
     if score is None:
         return False
-    from fiscal_model.validation.provenance import MODEL_ESTIMATE
-    from fiscal_model.validation.target_revisions import RETIRED_POLICY_IDS
+    row_id = PRESET_ID_TO_SCORECARD_ID.get(preset_id)
+    if row_id is None:
+        return True
+    from fiscal_model.validation.benchmark_sources import source_for
+    from fiscal_model.validation.published_figures import target_is_published
 
-    if PRESET_ID_TO_SCORECARD_ID.get(preset_id) in RETIRED_POLICY_IDS:
-        return False
-    badge = get_validation_badge(preset_id)
-    return not (badge is not None and badge.get("provenance") == MODEL_ESTIMATE)
+    source = source_for(row_id)
+    return source is not None and target_is_published(row_id, score, source.provenance)
 
 
 __all__ = [

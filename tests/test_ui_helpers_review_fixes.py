@@ -29,21 +29,16 @@ class TestValidatedPolicyCount:
         """The footer says "benchmarked against published scores", so it must
         count only rows that have a published figure behind them.
 
-        Phase E §5.2: ``total_entries`` also includes the illustrations —
-        policy shapes with no official score at all — so quoting it made a
-        claim about exactly the rows that cannot support one.
+        Phase E §5.2: ``total_entries`` also includes rows whose figure nobody
+        published for the policy, so quoting it made a claim about exactly the
+        rows that cannot support one.
         """
         from fiscal_model.validation.scorecard import cached_default_scorecard
 
         summary = cached_default_scorecard()
         assert validated_policy_count() == summary.published_entries
         assert summary.published_entries < summary.total_entries
-        assert (
-            summary.published_entries
-            + summary.model_estimate_entries
-            + summary.provenance_breakdown["unclassified"]
-            == summary.total_entries
-        )
+        assert summary.published_entries + summary.unpublished_entries == summary.total_entries
 
     def test_falls_back_to_zero_rather_than_inventing_a_number(
         self, monkeypatch

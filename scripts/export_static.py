@@ -19,11 +19,10 @@ once a night, and written as JSON under ``site_data/``:
   and the scores fingerprint.
 - ``schema/score-result.v1.json``: the JSON Schema of one score, the API's own
   ``ScorePolicyResponse``. The site generates its TypeScript types from it.
-- ``presets/index.json``: the API's ``/presets`` answer, plus ``cbo_published``
-  per preset: whether its ``cbo_score`` is a published figure. It is false when
-  the scorecard row behind it is this repository's own estimate
-  (``model_estimate`` provenance) or a retired target, so the site never labels
-  either one "published"; and ``status``, the preset's curated legal status
+- ``presets/index.json``: the API's ``/presets`` answer, whose ``cbo_published``
+  says whether a document prints the preset's ``cbo_score``
+  (``fiscal_model.validation.published_figures``), plus ``status``, the
+  preset's curated legal status
   (``fiscal_model.policy_status``) or null, with ``pre_2025_law`` true when the
   score is measured against law before P.L. 119-21. Such a status also carries
   ``current_law`` (``fiscal_model.current_law_view``): what the preset scores on
@@ -390,11 +389,9 @@ def law_status_payload(label: str) -> dict[str, Any] | None:
 
 def preset_index_payload() -> dict[str, Any]:
     import api
-    from fiscal_model.ui.preset_validation import is_published_figure
 
     payload = api.list_presets().model_dump(mode="json")
     for info in payload["presets"]:
-        info["cbo_published"] = is_published_figure(info["id"], info["cbo_score"])
         info["status"] = law_status_payload(info["name"])
     return payload
 

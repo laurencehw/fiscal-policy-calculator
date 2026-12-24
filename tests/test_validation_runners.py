@@ -401,11 +401,10 @@ def test_provenance_counts_sum_to_the_calibrated_total(scorecard):
     )
 
 
-def test_published_and_model_estimate_counts_partition_the_tier(scorecard):
-    assert (
-        scorecard.calibrated_published_entries
-        + scorecard.calibrated_model_estimate_entries
-        == scorecard.calibrated_entries
+def test_the_tier_counts_published_figures_and_model_estimates_apart(scorecard):
+    calibrated = [e for e in scorecard.entries if e.category != GENERIC_CATEGORY]
+    assert scorecard.calibrated_published_entries == sum(
+        1 for e in calibrated if e.target_is_published
     )
     assert (
         scorecard.calibrated_model_estimate_entries
@@ -781,28 +780,27 @@ def test_registry_covers_every_calibrated_benchmark(scorecard):
     assert uncovered == set(), f"not sourced: {sorted(uncovered)}"
 
 
-def test_headline_counts_exclude_the_illustrations(scorecard):
+def test_headline_counts_exclude_the_figures_nobody_published(scorecard):
     """``published_entries`` is what the footer, the README and the docs quote;
-    ``total_entries`` additionally includes rows with no official score.
+    ``total_entries`` additionally includes rows compared with a figure that no
+    document prints for the policy.
 
-    ``unclassified`` is excluded too. "No published score exists" and "nobody
-    has established whether one exists" are different states, and neither
-    belongs in a count captioned "against a published figure" — so if a future
-    benchmark lands unclassified, the headline shrinks until someone sources
-    it. The bucket is empty today, which is what the partition below asserts.
+    A figure known only secondhand is one of those, and so is a row nobody has
+    looked into: if a future benchmark lands ``unclassified``, the headline
+    shrinks until someone sources it.
     """
     assert (
-        scorecard.published_entries
-        + scorecard.model_estimate_entries
-        + scorecard.provenance_breakdown[UNCLASSIFIED]
+        scorecard.published_entries + scorecard.unpublished_entries
         == scorecard.total_entries
     )
-    assert scorecard.model_estimate_entries > 0
+    assert scorecard.unpublished_entries > 0
     assert scorecard.published_entries == sum(
-        1
-        for e in scorecard.entries
-        if e.provenance not in (MODEL_ESTIMATE, UNCLASSIFIED)
+        1 for e in scorecard.entries if e.target_is_published
     )
+    for entry in scorecard.entries:
+        if entry.target_is_published:
+            assert entry.provenance in (LINE_ITEM, LINE_ITEM_DIFFERS), entry.policy_id
+            assert not entry.target_retired, entry.policy_id
     for policy_id in NON_PUBLISHED_BENCHMARK_IDS:
         entry = next(e for e in scorecard.entries if e.policy_id == policy_id)
         assert entry.provenance == MODEL_ESTIMATE
@@ -831,7 +829,10 @@ def test_ui_tables_partition_the_scorecard_the_same_way_the_counts_do(scorecard)
     }
 
     assert len(buckets["published"]) == scorecard.published_entries
-    assert len(buckets["illustrations"]) == scorecard.model_estimate_entries
+    assert (
+        len(buckets["illustrations"]) + len(buckets["unsourced"])
+        == scorecard.unpublished_entries
+    )
     assert len(buckets["unsourced"]) == scorecard.provenance_breakdown[UNCLASSIFIED]
     assert sum(len(g) for g in buckets.values()) == scorecard.total_entries
 
@@ -843,10 +844,10 @@ def test_ui_tables_partition_the_scorecard_the_same_way_the_counts_do(scorecard)
         ]
         assert hits == [
             "published"
-            if entry.provenance not in (MODEL_ESTIMATE, UNCLASSIFIED)
-            else "illustrations"
-            if entry.provenance == MODEL_ESTIMATE
+            if entry.target_is_published
             else "unsourced"
+            if entry.provenance == UNCLASSIFIED
+            else "illustrations"
         ], f"{entry.policy_id} ({entry.provenance}) landed in {hits}"
 
 
