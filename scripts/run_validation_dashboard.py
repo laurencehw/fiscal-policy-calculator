@@ -553,6 +553,19 @@ def collect_calibrated_tiers(report: dict[str, Any] | None = None) -> dict[str, 
         "no_longer_tested_ids": report[
             "uncalibrated_reconstruction_carried_put_back"
         ]["policy_ids"],
+        # And each tier over the rows whose comparison figure a document prints.
+        "fitted_published_targets": report["calibrated_reference_published_targets"][
+            "summary"
+        ],
+        "reconstruction_published_targets": report[
+            "uncalibrated_reconstruction_published_targets"
+        ]["summary"],
+        "unpublished_target_ids": {
+            "fitted": report["calibrated_reference_published_targets"]["left_out"],
+            "reconstruction": report["uncalibrated_reconstruction_published_targets"][
+                "left_out"
+            ],
+        },
         "carried_from_published": sum(1 for e in fitted if e.carried_from_published),
         "retired_target_ids": sorted(e.policy_id for e in retired),
         "revised_target_entries": summary.revised_target_entries,
@@ -582,12 +595,24 @@ def print_calibrated_tiers(tiers: dict[str, Any]) -> None:
     fitted = tiers["fitted"]
     held = tiers["fitted_held_in_place"]
     recon = tiers["reconstruction"]
+    left_out = tiers.get("unpublished_target_ids") or {}
+
+    def print_published_targets(key: str) -> None:
+        if not left_out.get(key):
+            return
+        block = tiers[f"{key}_published_targets"]
+        print(
+            f"  ... published only:  n={block['n']:<3} mean {block['mean_abs_error']}% | "
+            f"median {block['median_abs_error']}% | "
+            f"within 15%: {block['within_15pct']}/{block['n']}"
+        )
 
     print(
         f"  fitted:              n={fitted['n']:<3} mean {fitted['mean_abs_error']}% | "
         f"median {fitted['median_abs_error']}% | "
         f"within 15%: {fitted['within_15pct']}/{fitted['n']}"
     )
+    print_published_targets("fitted")
     print(
         f"  ... held in place:   n={held['n']:<3} mean {held['mean_abs_error']}% | "
         f"median {held['median_abs_error']}% | "
@@ -598,6 +623,7 @@ def print_calibrated_tiers(tiers: dict[str, Any]) -> None:
         f"median {recon['median_abs_error']}% | "
         f"within 15%: {recon['within_15pct']}/{recon['n']}"
     )
+    print_published_targets("reconstruction")
     retired = tiers.get("retired", {"n": 0})
     if retired["n"]:
         held_recon = tiers["reconstruction_retired_held_in_place"]
@@ -645,6 +671,16 @@ def print_calibrated_tiers(tiers: dict[str, Any]) -> None:
             "the error they carried on the day they were\n  withdrawn — a tier "
             "that improved because a row was withdrawn is not a tier\n  that "
             "improved."
+        )
+    unpublished = [policy_id for ids in left_out.values() for policy_id in ids]
+    if unpublished:
+        print(
+            f"  {len(unpublished)} rows compare with a reference figure no document "
+            "prints for the policy.\n  They count in both tiers; '... published "
+            "only' leaves them out:\n  " + ",\n  ".join(
+                ", ".join(unpublished[i : i + 3]) for i in range(0, len(unpublished), 3)
+            )
+            + "."
         )
 
     subs = tiers["reconstruction_sub_populations"]

@@ -16,6 +16,13 @@
       "within_15pct": 22,
       "within_25pct": 24
     },
+    "fitted_published_targets": {
+      "mean_abs_error": 4.6,
+      "median_abs_error": 1.0,
+      "n": 13,
+      "within_15pct": 12,
+      "within_25pct": 13
+    },
     "no_longer_tested_ids": [
       "pl119_21_child_tax_credit",
       "pl119_21_estate_gift_exemption",
@@ -39,6 +46,13 @@
       "within_15pct": 17,
       "within_25pct": 27
     },
+    "reconstruction_published_targets": {
+      "mean_abs_error": 28.6,
+      "median_abs_error": 28.7,
+      "n": 46,
+      "within_15pct": 14,
+      "within_25pct": 21
+    },
     "reconstruction_retired_held_in_place": {
       "mean_abs_error": 47.3,
       "median_abs_error": 29.1,
@@ -51,6 +65,21 @@
       "policy_ids": [
         "expand_drug_negotiation",
         "international_reference_pricing"
+      ]
+    },
+    "unpublished_target_ids": {
+      "fitted": [
+        "cap_employer_health",
+        "ctc_extension",
+        "eliminate_step_up",
+        "repeal_individual_amt"
+      ],
+      "reconstruction": [
+        "cap_charitable",
+        "double_enforcement",
+        "pillar_two_adoption",
+        "repeal_ptc",
+        "steel_tariff_25"
       ]
     }
   },
@@ -820,7 +849,7 @@
   },
   "slices": {
     "note": "Each tier's rows grouped by direction, ten-year size and publisher. Tiers are never combined.",
-    "size_basis": "Absolute published ten-year figure, billions of nominal dollars.",
+    "size_basis": "Absolute ten-year comparison figure, billions of nominal dollars.",
     "tiers": {
       "out_of_sample": {
         "by_direction": [
@@ -935,6 +964,18 @@
             "within_15pct": 0,
             "worst_abs_error": null,
             "worst_policy_id": null
+          },
+          {
+            "design_weighted_mean_abs_error": null,
+            "designs": 0,
+            "key": "unpublished",
+            "label": "No published score",
+            "mean_abs_error": null,
+            "median_abs_error": null,
+            "n": 0,
+            "within_15pct": 0,
+            "worst_abs_error": null,
+            "worst_policy_id": null
           }
         ],
         "n": 44,
@@ -1007,50 +1048,62 @@
         ],
         "by_source": [
           {
-            "design_weighted_mean_abs_error": 28.5,
-            "designs": 19,
+            "design_weighted_mean_abs_error": 28.8,
+            "designs": 18,
             "key": "cbo",
             "label": "CBO",
-            "mean_abs_error": 28.5,
-            "median_abs_error": 22.3,
-            "n": 19,
+            "mean_abs_error": 28.8,
+            "median_abs_error": 21.5,
+            "n": 18,
             "within_15pct": 5,
             "worst_abs_error": 80.8,
             "worst_policy_id": "keep_car_loan_deduction"
           },
           {
-            "design_weighted_mean_abs_error": 27.8,
-            "designs": 6,
+            "design_weighted_mean_abs_error": 28.6,
+            "designs": 5,
             "key": "jct",
             "label": "JCT",
-            "mean_abs_error": 27.8,
-            "median_abs_error": 24.4,
-            "n": 6,
+            "mean_abs_error": 28.6,
+            "median_abs_error": 25.3,
+            "n": 5,
             "within_15pct": 1,
             "worst_abs_error": 49.0,
             "worst_policy_id": "pl119_21_amt_exemption"
           },
           {
-            "design_weighted_mean_abs_error": 35.0,
-            "designs": 7,
+            "design_weighted_mean_abs_error": 27.1,
+            "designs": 6,
             "key": "treasury",
             "label": "Treasury",
-            "mean_abs_error": 35.0,
-            "median_abs_error": 29.9,
-            "n": 7,
+            "mean_abs_error": 27.1,
+            "median_abs_error": 29.5,
+            "n": 6,
             "within_15pct": 2,
-            "worst_abs_error": 82.3,
-            "worst_policy_id": "double_enforcement"
+            "worst_abs_error": 44.1,
+            "worst_policy_id": "biden_full_international"
           },
           {
-            "design_weighted_mean_abs_error": 40.0,
-            "designs": 19,
+            "design_weighted_mean_abs_error": 28.8,
+            "designs": 17,
             "key": "other",
             "label": "Other publishers",
-            "mean_abs_error": 40.0,
+            "mean_abs_error": 28.8,
             "median_abs_error": 30.2,
-            "n": 19,
-            "within_15pct": 7,
+            "n": 17,
+            "within_15pct": 6,
+            "worst_abs_error": 76.5,
+            "worst_policy_id": "pwbm_39_no_stepup"
+          },
+          {
+            "design_weighted_mean_abs_error": 80.0,
+            "designs": 5,
+            "key": "unpublished",
+            "label": "No published score",
+            "mean_abs_error": 80.0,
+            "median_abs_error": 23.6,
+            "n": 5,
+            "within_15pct": 1,
             "worst_abs_error": 258.1,
             "worst_policy_id": "steel_tariff_25"
           }
