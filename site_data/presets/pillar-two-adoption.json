@@ -1,8 +1,8 @@
 {
   "id": "pillar-two-adoption",
   "conventional": {
-    "policy_name": "🌍 Pillar Two Adoption (-$80B)",
-    "policy_description": "Adopt the OECD Pillar Two 15% global minimum tax. Published estimate: raises about \\$80B (JCT).",
+    "policy_name": "🌍 Pillar Two Adoption",
+    "policy_description": "Adopt the OECD Pillar Two 15% global minimum tax.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -61.19999999999999,
@@ -123,15 +123,15 @@
       "outer_low": null,
       "outer_high": null,
       "no_band_reason": "the one pre-registered corporate row is a statutory rate change, not a GILTI, FDII or Pillar Two reform",
-      "own_row_policy_id": "pillar_two_adoption",
-      "own_row_tier": "reconstruction",
-      "own_row_tier_label": "Unfitted reconstruction",
-      "own_row_abs_pct_error": 23.500000000000014,
-      "own_row_official_billions": -80.0,
-      "own_row_caption": "Unfitted reconstruction, 23.5% from -$80B (Joint Committee on Taxation) — no constant is fitted to this figure. Published range [-$103B, $56B]: the model's -$61B is inside it, so the % is a distance from an anchor, not a measure of accuracy.",
-      "own_row_model_billions": -61.19999999999999,
-      "own_row_window": "FY2023-2033",
-      "own_row_scored_window": "FY2025-2034",
+      "own_row_policy_id": null,
+      "own_row_tier": null,
+      "own_row_tier_label": null,
+      "own_row_abs_pct_error": null,
+      "own_row_official_billions": null,
+      "own_row_caption": "",
+      "own_row_model_billions": null,
+      "own_row_window": null,
+      "own_row_scored_window": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The published estimates depend on what other countries enact. JCT's scenarios range from a revenue gain to a revenue loss, and the calculator models one of them.",
@@ -143,13 +143,21 @@
       "withheld_class": null,
       "withheld_class_label": null,
       "withheld_class_rows": 0,
-      "withheld_class_designs": 0
+      "withheld_class_designs": 0,
+      "no_score_reason": "JCT published several estimates, and whether they raise or lose revenue depends on what other countries do.",
+      "closest_published": [
+        {
+          "source": "JCT, June 2023",
+          "url": "https://www.jct.gov/getattachment/07a143e4-277b-4344-b230-c499a9c16be3/OECD-Pillar-Two-Report-June-2023.pdf",
+          "text": "Adopting the tax would raise $102.6B over FY2023-2033 if other countries do not adopt it, and lose $56.5B if they do."
+        }
+      ]
     },
     "error_message": null
   },
   "dynamic": {
-    "policy_name": "🌍 Pillar Two Adoption (-$80B)",
-    "policy_description": "Adopt the OECD Pillar Two 15% global minimum tax. Published estimate: raises about \\$80B (JCT).",
+    "policy_name": "🌍 Pillar Two Adoption",
+    "policy_description": "Adopt the OECD Pillar Two 15% global minimum tax.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -61.19999999999999,
@@ -270,15 +278,15 @@
       "outer_low": null,
       "outer_high": null,
       "no_band_reason": "the one pre-registered corporate row is a statutory rate change, not a GILTI, FDII or Pillar Two reform",
-      "own_row_policy_id": "pillar_two_adoption",
-      "own_row_tier": "reconstruction",
-      "own_row_tier_label": "Unfitted reconstruction",
-      "own_row_abs_pct_error": 23.500000000000014,
-      "own_row_official_billions": -80.0,
-      "own_row_caption": "Unfitted reconstruction, 23.5% from -$80B (Joint Committee on Taxation) — no constant is fitted to this figure. Published range [-$103B, $56B]: the model's -$61B is inside it, so the % is a distance from an anchor, not a measure of accuracy.",
-      "own_row_model_billions": -61.19999999999999,
-      "own_row_window": "FY2023-2033",
-      "own_row_scored_window": "FY2025-2034",
+      "own_row_policy_id": null,
+      "own_row_tier": null,
+      "own_row_tier_label": null,
+      "own_row_abs_pct_error": null,
+      "own_row_official_billions": null,
+      "own_row_caption": "",
+      "own_row_model_billions": null,
+      "own_row_window": null,
+      "own_row_scored_window": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The published estimates depend on what other countries enact. JCT's scenarios range from a revenue gain to a revenue loss, and the calculator models one of them.",
@@ -290,7 +298,15 @@
       "withheld_class": null,
       "withheld_class_label": null,
       "withheld_class_rows": 0,
-      "withheld_class_designs": 0
+      "withheld_class_designs": 0,
+      "no_score_reason": "JCT published several estimates, and whether they raise or lose revenue depends on what other countries do.",
+      "closest_published": [
+        {
+          "source": "JCT, June 2023",
+          "url": "https://www.jct.gov/getattachment/07a143e4-277b-4344-b230-c499a9c16be3/OECD-Pillar-Two-Report-June-2023.pdf",
+          "text": "Adopting the tax would raise $102.6B over FY2023-2033 if other countries do not adopt it, and lose $56.5B if they do."
+        }
+      ]
     },
     "error_message": null
   },

@@ -1,8 +1,8 @@
 {
   "id": "aca-ptc-repeal",
   "conventional": {
-    "policy_name": "🏥 Repeal ACA Premium Credits (-$1.1T)",
-    "policy_description": "Repeal all ACA premium tax credits. Published estimate: saves about \\$1.1T over ten years (CBO, 2024). CBO's February 2026 baseline projects 13.4 million people with subsidized marketplace coverage in 2026.",
+    "policy_name": "🏥 Repeal ACA Premium Credits",
+    "policy_description": "Repeal all ACA premium tax credits. CBO's February 2026 baseline projects 13.4 million people with subsidized marketplace coverage in 2026.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -840.840383862123,
@@ -123,18 +123,18 @@
       "outer_low": null,
       "outer_high": null,
       "no_band_reason": "no pre-registered row scores a premium-tax-credit reform",
-      "own_row_policy_id": "repeal_ptc",
-      "own_row_tier": "reconstruction",
-      "own_row_tier_label": "Unfitted reconstruction",
-      "own_row_abs_pct_error": 23.559965103443368,
-      "own_row_official_billions": -1100.0,
-      "own_row_caption": "Unfitted reconstruction, 23.6% from -$1.10T (CBO estimate) — no constant is fitted to this figure.",
-      "own_row_model_billions": -840.840383862123,
-      "own_row_window": "FY2025-2034",
-      "own_row_scored_window": "FY2026-2035",
+      "own_row_policy_id": null,
+      "own_row_tier": null,
+      "own_row_tier_label": null,
+      "own_row_abs_pct_error": null,
+      "own_row_official_billions": null,
+      "own_row_caption": "",
+      "own_row_model_billions": null,
+      "own_row_window": null,
+      "own_row_scored_window": null,
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "The published target is a secondhand figure without a publication behind it, and most of the gap reflects the baseline year and window rather than the model.",
+        "The calculator starts from CBO's projection of what the credits cost, $959B over FY2026-2035, and takes off about 12% for people who would move to other subsidized coverage.",
         "The model prices coverage effects (people moving to employer coverage, Medicaid or no coverage) per person using CBO and JCT's estimates of the enhanced credits. Those estimates may not carry over to a full repeal."
       ],
       "caption": "No error band: no pre-registered row scores a premium-tax-credit reform. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
@@ -143,13 +143,26 @@
       "withheld_class": null,
       "withheld_class_label": null,
       "withheld_class_rows": 0,
-      "withheld_class_designs": 0
+      "withheld_class_designs": 0,
+      "no_score_reason": "I found no published score of ending the premium tax credits on their own.",
+      "closest_published": [
+        {
+          "source": "CBO and JCT, February 2026",
+          "url": "https://www.cbo.gov/system/files/2026-02/51298-2026-02-healthinsurance.pdf",
+          "text": "The credits are projected to cost $959B over FY2026-2035. A score of ending them would also count the people who move to other subsidized coverage."
+        },
+        {
+          "source": "CBO, July 2017",
+          "url": "https://www.cbo.gov/system/files/115th-congress-2017-2018/costestimate/52939-hr1628amendment.pdf",
+          "text": "A Senate bill that ended the credits from 2020, along with the Medicaid expansion, would have cut their cost by $530B over FY2017-2026."
+        }
+      ]
     },
     "error_message": null
   },
   "dynamic": {
-    "policy_name": "🏥 Repeal ACA Premium Credits (-$1.1T)",
-    "policy_description": "Repeal all ACA premium tax credits. Published estimate: saves about \\$1.1T over ten years (CBO, 2024). CBO's February 2026 baseline projects 13.4 million people with subsidized marketplace coverage in 2026.",
+    "policy_name": "🏥 Repeal ACA Premium Credits",
+    "policy_description": "Repeal all ACA premium tax credits. CBO's February 2026 baseline projects 13.4 million people with subsidized marketplace coverage in 2026.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -840.840383862123,
@@ -270,18 +283,18 @@
       "outer_low": null,
       "outer_high": null,
       "no_band_reason": "no pre-registered row scores a premium-tax-credit reform",
-      "own_row_policy_id": "repeal_ptc",
-      "own_row_tier": "reconstruction",
-      "own_row_tier_label": "Unfitted reconstruction",
-      "own_row_abs_pct_error": 23.559965103443368,
-      "own_row_official_billions": -1100.0,
-      "own_row_caption": "Unfitted reconstruction, 23.6% from -$1.10T (CBO estimate) — no constant is fitted to this figure.",
-      "own_row_model_billions": -840.840383862123,
-      "own_row_window": "FY2025-2034",
-      "own_row_scored_window": "FY2026-2035",
+      "own_row_policy_id": null,
+      "own_row_tier": null,
+      "own_row_tier_label": null,
+      "own_row_abs_pct_error": null,
+      "own_row_official_billions": null,
+      "own_row_caption": "",
+      "own_row_model_billions": null,
+      "own_row_window": null,
+      "own_row_scored_window": null,
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "The published target is a secondhand figure without a publication behind it, and most of the gap reflects the baseline year and window rather than the model.",
+        "The calculator starts from CBO's projection of what the credits cost, $959B over FY2026-2035, and takes off about 12% for people who would move to other subsidized coverage.",
         "The model prices coverage effects (people moving to employer coverage, Medicaid or no coverage) per person using CBO and JCT's estimates of the enhanced credits. Those estimates may not carry over to a full repeal."
       ],
       "caption": "No error band: no pre-registered row scores a premium-tax-credit reform. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
@@ -290,7 +303,20 @@
       "withheld_class": null,
       "withheld_class_label": null,
       "withheld_class_rows": 0,
-      "withheld_class_designs": 0
+      "withheld_class_designs": 0,
+      "no_score_reason": "I found no published score of ending the premium tax credits on their own.",
+      "closest_published": [
+        {
+          "source": "CBO and JCT, February 2026",
+          "url": "https://www.cbo.gov/system/files/2026-02/51298-2026-02-healthinsurance.pdf",
+          "text": "The credits are projected to cost $959B over FY2026-2035. A score of ending them would also count the people who move to other subsidized coverage."
+        },
+        {
+          "source": "CBO, July 2017",
+          "url": "https://www.cbo.gov/system/files/115th-congress-2017-2018/costestimate/52939-hr1628amendment.pdf",
+          "text": "A Senate bill that ended the credits from 2020, along with the Medicaid expansion, would have cut their cost by $530B over FY2017-2026."
+        }
+      ]
     },
     "error_message": null
   },

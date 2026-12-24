@@ -2,7 +2,7 @@
   "id": "top-rate-45",
   "conventional": {
     "policy_name": "Top Rate to 45%",
-    "policy_description": "Raise the top marginal rate from 37% to 45% on income above the 37% bracket floor (\\$609,350 for single filers in 2024). It sits at the upper end of progressive proposals. No official score exists for it, so the figure shown is this calculator's own estimate.",
+    "policy_description": "Raise the top marginal rate from 37% to 45% on income above the 37% bracket floor (\\$609,350 for single filers in 2024). It sits at the upper end of progressive proposals. No official score of it was found, so the figure shown is this calculator's own estimate.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -979.6879601650099,
@@ -144,13 +144,15 @@
       "withheld_class": "ordinary_rate_change",
       "withheld_class_label": "ordinary rate change",
       "withheld_class_rows": 11,
-      "withheld_class_designs": 4
+      "withheld_class_designs": 4,
+      "no_score_reason": null,
+      "closest_published": []
     },
     "error_message": null
   },
   "dynamic": {
     "policy_name": "Top Rate to 45%",
-    "policy_description": "Raise the top marginal rate from 37% to 45% on income above the 37% bracket floor (\\$609,350 for single filers in 2024). It sits at the upper end of progressive proposals. No official score exists for it, so the figure shown is this calculator's own estimate.",
+    "policy_description": "Raise the top marginal rate from 37% to 45% on income above the 37% bracket floor (\\$609,350 for single filers in 2024). It sits at the upper end of progressive proposals. No official score of it was found, so the figure shown is this calculator's own estimate.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -979.6879601650099,
@@ -292,7 +294,9 @@
       "withheld_class": "ordinary_rate_change",
       "withheld_class_label": "ordinary rate change",
       "withheld_class_rows": 11,
-      "withheld_class_designs": 4
+      "withheld_class_designs": 4,
+      "no_score_reason": null,
+      "closest_published": []
     },
     "error_message": null
   },

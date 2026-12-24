@@ -1,5 +1,29 @@
 {
   "$defs": {
+    "ClosestFigureModel": {
+      "description": "A published figure for a policy near one with no published score on file.",
+      "properties": {
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "url",
+        "text"
+      ],
+      "title": "ClosestFigureModel",
+      "type": "object"
+    },
     "ResultCredibilityModel": {
       "description": "Accuracy context attached to one score.\n\nSince Wave C's H4 the accuracy figures are the observed error distribution\nof the policy's own **out-of-sample class** — the 44 pre-registered Tier 1\nrows, bucketed by the same routing the CI per-class gate uses — and not a\nmean over a scorecard category that blended fitted bookkeeping with unfitted\nreconstructions. Every band field is optional, because two thirds of the\nshipped catalog prices a reform the pre-registered battery does not score;\n``no_band_reason`` says which, and the ``own_row_*`` fields carry this\npolicy's own scorecard row and the tier it sits in. The two are separate on\npurpose: collapsing them is the \"validated within X%\" claim this repository\ndoes not make.",
       "properties": {
@@ -307,6 +331,25 @@
           "default": 0,
           "title": "Withheld Class Designs",
           "type": "integer"
+        },
+        "no_score_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "No Score Reason"
+        },
+        "closest_published": {
+          "items": {
+            "$ref": "#/$defs/ClosestFigureModel"
+          },
+          "title": "Closest Published",
+          "type": "array"
         }
       },
       "required": [

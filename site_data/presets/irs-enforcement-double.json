@@ -1,8 +1,8 @@
 {
   "id": "irs-enforcement-double",
   "conventional": {
-    "policy_name": "🔍 Double IRS Enforcement (-$340B)",
-    "policy_description": "Double IRS enforcement funding beyond IRA levels (about \\$16B a year). Published estimate: about \\$340B over ten years (Treasury and Sarin-Summers, 2021), with diminishing returns. Illustrative: an unfitted reconstruction a long way from that figure, shown for the shape of the policy rather than as an estimate of it.",
+    "policy_name": "🔍 Double IRS Enforcement",
+    "policy_description": "Double IRS enforcement funding beyond IRA levels (about \\$16B a year). The score is what is left after paying for it. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -60.34977175887216,
@@ -123,18 +123,21 @@
       "outer_low": null,
       "outer_high": null,
       "no_band_reason": "no pre-registered row scores an enforcement appropriation",
-      "own_row_policy_id": "double_enforcement",
-      "own_row_tier": "reconstruction",
-      "own_row_tier_label": "Unfitted reconstruction",
-      "own_row_abs_pct_error": 82.25006712974347,
-      "own_row_official_billions": -340.0,
-      "own_row_caption": "Unfitted reconstruction, 82.3% from -$340B (U.S. Treasury) — no constant is fitted to this figure.",
-      "own_row_model_billions": -60.34977175887216,
-      "own_row_window": "10 years from FY2022",
-      "own_row_scored_window": "FY2025-2034",
+      "own_row_policy_id": null,
+      "own_row_tier": null,
+      "own_row_tier_label": null,
+      "own_row_abs_pct_error": null,
+      "own_row_official_billions": null,
+      "own_row_caption": "",
+      "own_row_model_billions": null,
+      "own_row_window": null,
+      "own_row_scored_window": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "The calculator's returns to extra enforcement spending fall faster than those behind the reference figure, and that figure was scored before the Inflation Reduction Act's funding. The two are not estimates of the same reform."
+        "The score is what is left after paying for the enforcement. The calculator has the extra money bring in about $22B a year in taxes and cost $16B, then takes off 5% for people who find new ways to avoid tax.",
+        "The closest published score is much higher. The President's FY2025 budget expected $236.7B, after the cost, from about two thirds as much money. This score is about a quarter of that.",
+        "Each extra $1B a year brings in 20% less than the one before it: $4.6B for the first, and less than $1B from the eighth on. So more than half of the $16B costs more than it raises.",
+        "The money is assumed to come on top of the 2022 law's enforcement funding, most of which later laws have taken back."
       ],
       "caption": "No error band: no pre-registered row scores an enforcement appropriation. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
       "band_eligible": false,
@@ -142,13 +145,31 @@
       "withheld_class": null,
       "withheld_class_label": null,
       "withheld_class_rows": 0,
-      "withheld_class_designs": 0
+      "withheld_class_designs": 0,
+      "no_score_reason": "I found no published score of this much extra enforcement money on top of the 2022 law.",
+      "closest_published": [
+        {
+          "source": "President's FY2025 budget, March 2024",
+          "url": "https://www.govinfo.gov/content/pkg/BUDGET-2025-BUD/pdf/BUDGET-2025-BUD-26.pdf",
+          "text": "More money for the IRS through 2034 would lower the deficit by $236.7B over FY2025-2034, after the cost of the money."
+        },
+        {
+          "source": "IRS budget request, March 2024",
+          "url": "https://home.treasury.gov/system/files/266/02.-IRS-FY2025-CJ.pdf",
+          "text": "The same plan is $104B of new money that would bring in $341B."
+        },
+        {
+          "source": "CBO, August 2022",
+          "url": "https://www.cbo.gov/publication/58390",
+          "text": "The $79B in the 2022 law would bring in $180.4B of revenue over FY2022-2031, before the cost of the money."
+        }
+      ]
     },
     "error_message": null
   },
   "dynamic": {
-    "policy_name": "🔍 Double IRS Enforcement (-$340B)",
-    "policy_description": "Double IRS enforcement funding beyond IRA levels (about \\$16B a year). Published estimate: about \\$340B over ten years (Treasury and Sarin-Summers, 2021), with diminishing returns. Illustrative: an unfitted reconstruction a long way from that figure, shown for the shape of the policy rather than as an estimate of it.",
+    "policy_name": "🔍 Double IRS Enforcement",
+    "policy_description": "Double IRS enforcement funding beyond IRA levels (about \\$16B a year). The score is what is left after paying for it. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -60.34977175887216,
@@ -269,18 +290,21 @@
       "outer_low": null,
       "outer_high": null,
       "no_band_reason": "no pre-registered row scores an enforcement appropriation",
-      "own_row_policy_id": "double_enforcement",
-      "own_row_tier": "reconstruction",
-      "own_row_tier_label": "Unfitted reconstruction",
-      "own_row_abs_pct_error": 82.25006712974347,
-      "own_row_official_billions": -340.0,
-      "own_row_caption": "Unfitted reconstruction, 82.3% from -$340B (U.S. Treasury) — no constant is fitted to this figure.",
-      "own_row_model_billions": -60.34977175887216,
-      "own_row_window": "10 years from FY2022",
-      "own_row_scored_window": "FY2025-2034",
+      "own_row_policy_id": null,
+      "own_row_tier": null,
+      "own_row_tier_label": null,
+      "own_row_abs_pct_error": null,
+      "own_row_official_billions": null,
+      "own_row_caption": "",
+      "own_row_model_billions": null,
+      "own_row_window": null,
+      "own_row_scored_window": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "The calculator's returns to extra enforcement spending fall faster than those behind the reference figure, and that figure was scored before the Inflation Reduction Act's funding. The two are not estimates of the same reform."
+        "The score is what is left after paying for the enforcement. The calculator has the extra money bring in about $22B a year in taxes and cost $16B, then takes off 5% for people who find new ways to avoid tax.",
+        "The closest published score is much higher. The President's FY2025 budget expected $236.7B, after the cost, from about two thirds as much money. This score is about a quarter of that.",
+        "Each extra $1B a year brings in 20% less than the one before it: $4.6B for the first, and less than $1B from the eighth on. So more than half of the $16B costs more than it raises.",
+        "The money is assumed to come on top of the 2022 law's enforcement funding, most of which later laws have taken back."
       ],
       "caption": "No error band: no pre-registered row scores an enforcement appropriation. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
       "band_eligible": false,
@@ -288,7 +312,25 @@
       "withheld_class": null,
       "withheld_class_label": null,
       "withheld_class_rows": 0,
-      "withheld_class_designs": 0
+      "withheld_class_designs": 0,
+      "no_score_reason": "I found no published score of this much extra enforcement money on top of the 2022 law.",
+      "closest_published": [
+        {
+          "source": "President's FY2025 budget, March 2024",
+          "url": "https://www.govinfo.gov/content/pkg/BUDGET-2025-BUD/pdf/BUDGET-2025-BUD-26.pdf",
+          "text": "More money for the IRS through 2034 would lower the deficit by $236.7B over FY2025-2034, after the cost of the money."
+        },
+        {
+          "source": "IRS budget request, March 2024",
+          "url": "https://home.treasury.gov/system/files/266/02.-IRS-FY2025-CJ.pdf",
+          "text": "The same plan is $104B of new money that would bring in $341B."
+        },
+        {
+          "source": "CBO, August 2022",
+          "url": "https://www.cbo.gov/publication/58390",
+          "text": "The $79B in the 2022 law would bring in $180.4B of revenue over FY2022-2031, before the cost of the money."
+        }
+      ]
     },
     "error_message": null
   },

@@ -144,7 +144,9 @@
       "withheld_class": "ordinary_rate_change",
       "withheld_class_label": "ordinary rate change",
       "withheld_class_rows": 11,
-      "withheld_class_designs": 0
+      "withheld_class_designs": 0,
+      "no_score_reason": null,
+      "closest_published": []
     },
     "error_message": null
   },
@@ -292,7 +294,9 @@
       "withheld_class": "ordinary_rate_change",
       "withheld_class_label": "ordinary rate change",
       "withheld_class_rows": 11,
-      "withheld_class_designs": 0
+      "withheld_class_designs": 0,
+      "no_score_reason": null,
+      "closest_published": []
     },
     "error_message": null
   },

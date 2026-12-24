@@ -134,7 +134,7 @@
       "own_row_scored_window": "FY2022-2031",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "The published figure is JCT's estimate of a 2021 bill that also raised the top rate to 65% and tightened rules on trusts and valuations, on a law whose exemption was due to fall by half in 2026. No one has published an estimate against today's law. This page's total is close to JCT's by coincidence. When I score the 2021 bill the way JCT did, without the rules on trusts and valuations, the calculator gives $331 billion, 23% below.",
+        "The published figure is JCT's estimate of a 2021 bill that also raised the top rate to 65% and tightened rules on trusts and valuations, on a law whose exemption was due to fall by half in 2026. I found no published estimate against today's law. This page's total is close to JCT's by coincidence. When I score the 2021 bill the way JCT did, without the rules on trusts and valuations, the calculator gives $331 billion, 23% below.",
         "The estates above today's exemption come from CBO's projection of estate-tax receipts. The ones between $3.5 million and today's exemption come from Tax Policy Center counts, which probably miss some wealth between about $7 million and $15 million, so the estimate may be low.",
         "The calculator takes 11% off for estate planning and for gifts made during life, and most of that is a share I assumed. It leaves out the exemption a widow or widower can carry over from a spouse, and any change to the gift tax."
       ],
@@ -144,7 +144,9 @@
       "withheld_class": null,
       "withheld_class_label": null,
       "withheld_class_rows": 0,
-      "withheld_class_designs": 0
+      "withheld_class_designs": 0,
+      "no_score_reason": null,
+      "closest_published": []
     },
     "error_message": null
   },
@@ -282,7 +284,7 @@
       "own_row_scored_window": "FY2022-2031",
       "holdout_status": "post_lock_holdout_available",
       "limitations": [
-        "The published figure is JCT's estimate of a 2021 bill that also raised the top rate to 65% and tightened rules on trusts and valuations, on a law whose exemption was due to fall by half in 2026. No one has published an estimate against today's law. This page's total is close to JCT's by coincidence. When I score the 2021 bill the way JCT did, without the rules on trusts and valuations, the calculator gives $331 billion, 23% below.",
+        "The published figure is JCT's estimate of a 2021 bill that also raised the top rate to 65% and tightened rules on trusts and valuations, on a law whose exemption was due to fall by half in 2026. I found no published estimate against today's law. This page's total is close to JCT's by coincidence. When I score the 2021 bill the way JCT did, without the rules on trusts and valuations, the calculator gives $331 billion, 23% below.",
         "The estates above today's exemption come from CBO's projection of estate-tax receipts. The ones between $3.5 million and today's exemption come from Tax Policy Center counts, which probably miss some wealth between about $7 million and $15 million, so the estimate may be low.",
         "The calculator takes 11% off for estate planning and for gifts made during life, and most of that is a share I assumed. It leaves out the exemption a widow or widower can carry over from a spouse, and any change to the gift tax."
       ],
@@ -292,7 +294,9 @@
       "withheld_class": null,
       "withheld_class_label": null,
       "withheld_class_rows": 0,
-      "withheld_class_designs": 0
+      "withheld_class_designs": 0,
+      "no_score_reason": null,
+      "closest_published": []
     },
     "error_message": null
   },
