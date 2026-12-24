@@ -2,6 +2,7 @@ import { TIER_NAME, TIER_NOTE, comparisonHeading, dollarGapText, missFor, notPub
 import { comparisonYears } from "@/lib/comparisonYears";
 import type { Tier } from "@/lib/data";
 import { money } from "@/lib/format";
+import { publishedText, smallerFirst } from "@/lib/publishedRange";
 import type { MissExplanations, ScorecardEntry } from "@/lib/types";
 import { MissDisclosure } from "./MissDisclosure";
 import { workedHrefForRow } from "@/lib/workedComparison";
@@ -27,6 +28,18 @@ function Years({ row }: { row: ScorecardEntry }) {
     <>
       {row.budget_window ?? "Not stated"}
       {years.run && !years.same ? <span className="cite">Calculator: {years.run}</span> : null}
+    </>
+  );
+}
+
+/** The published figure, or both ends of a range and the one amount the row's gap is measured from. */
+function Published({ row }: { row: ScorecardEntry }) {
+  const { published_range_low_billions: low, published_range_high_billions: high } = row;
+  if (low === null || high === null) return <>{money(row.official_10yr_billions)}</>;
+  return (
+    <>
+      {publishedText(row.official_10yr_billions, smallerFirst(low, high))}
+      <span className="cite">Gap measured from {money(row.official_10yr_billions)}</span>
     </>
   );
 }
@@ -76,9 +89,7 @@ export function Benchmarks({
                   <Years row={e} />
                 </td>
                 <td>
-                  {e.published_range_low_billions !== null && e.published_range_high_billions !== null
-                    ? `${money(e.published_range_low_billions)} to ${money(e.published_range_high_billions)}`
-                    : money(e.official_10yr_billions)}
+                  <Published row={e} />
                 </td>
                 <td>{money(e.model_10yr_billions)}</td>
                 <td>{e.abs_percent_difference.toFixed(1)}%</td>

@@ -150,7 +150,7 @@ export async function PresetBody({ id }: { id: string }) {
           </span>
         </div>
         <div className="stage">
-          <span className="q">Published score</span>
+          <span className="q">{pubStage.kind === "published" ? pubStage.heading : "Published score"}</span>
           {pubStage.kind === "published" ? (
             <>
               <span className="pv">{pubStage.figure}</span>

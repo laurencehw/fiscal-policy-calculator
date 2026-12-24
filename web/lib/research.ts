@@ -63,7 +63,14 @@ export type SnapshotPreset = {
   law_status: string | null;
   /** What a tariff score is a change from (from December 2026); null on a score against CBO's baseline. */
   scored_against?: string | null;
-  published: { billions: Num; source: string | null; date: string | null; is_published_score: boolean | null };
+  published: {
+    billions: Num;
+    source: string | null;
+    date: string | null;
+    is_published_score: boolean | null;
+    /** Both ends where the source prints a range and no single figure (since 24 Dec 2026); `billions` is then one end. */
+    range_billions?: [number, number] | null;
+  };
   conventional: {
     budget_window: string | null;
     baseline_vintage: string | null;
@@ -154,6 +161,8 @@ export type SnapshotBuildRow = {
   source: string | null;
   source_date: string | null;
   is_published_score: boolean | null;
+  /** Both ends where the source prints a range and no single figure (since 24 Dec 2026). */
+  published_range_billions?: [number, number] | null;
   illustrative: boolean | null;
   law_status: string | null;
   exclusive_groups?: string[];
@@ -213,6 +222,8 @@ export function presetSummaries(snapshot: Snapshot, site: string) {
     // Only a score someone published. The repository's own estimates sit in the preset
     // file for reference, but a field named published_billions must not carry one.
     published_billions: item.published.is_published_score === false ? null : item.published.billions,
+    // Both ends where the source prints a range; published_billions is then the end nearer zero.
+    published_range_billions: item.published.range_billions ?? null,
     published_source: item.published.is_published_score === false ? null : item.published.source,
     api_url: `${site}${API_BASE}/presets/${item.id}`,
     page_url: `${site}/explore/${item.id}?v=${snapshot.id}`,

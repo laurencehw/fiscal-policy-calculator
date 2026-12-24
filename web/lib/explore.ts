@@ -1,5 +1,6 @@
 // Explore's list as plain data, so the page can filter and sort it in the browser.
 import { comparisonYears, sameYears, yearsSentence } from "./comparisonYears";
+import { publishedText, type PublishedRange } from "./publishedRange";
 import type { Credibility, LawStatus } from "./types";
 
 export type ExploreTier = "out_of_sample" | "reconstruction" | "fitted";
@@ -10,6 +11,9 @@ export type ExploreRow = {
   area: string;
   conventional: number | null;
   published: number | null;
+  /** Both ends where the source prints a range, and where the calculator's figure sits ("inside the range"). */
+  publishedRange?: PublishedRange | null;
+  rangePlace?: string;
   status?: LawStatus | null;
   /** For a pre-2025-law row: its figure on the current-law baseline (see lawStatus.currentLawFigure). */
   currentLaw?: number | null;
@@ -149,7 +153,7 @@ export function arrange(rows: ExploreRow[], sort: ExploreSort): { area: string |
 
 /** The largest absolute figure on the page, so every bar shares one scale. */
 export function scaleOf(rows: ExploreRow[]): number {
-  return Math.max(1, ...rows.flatMap((row) => [row.conventional, row.published]).map((v) => Math.abs(v ?? 0)));
+  return Math.max(1, ...rows.flatMap((row) => [row.conventional, row.published, ...(row.publishedRange ?? [])]).map((v) => Math.abs(v ?? 0)));
 }
 
 /**
@@ -163,7 +167,13 @@ export function scaleOf(rows: ExploreRow[]): number {
  */
 export function buildPriceNote(
   row:
-    | { score: number; source: string; cbo_published?: boolean; status?: { pre_2025_law?: boolean } | null }
+    | {
+        score: number;
+        source: string;
+        cbo_published?: boolean;
+        cbo_range?: PublishedRange | null;
+        status?: { pre_2025_law?: boolean } | null;
+      }
     | null
     | undefined,
   calculator: number,
@@ -172,5 +182,8 @@ export function buildPriceNote(
   if (!row || row.status?.pre_2025_law || row.cbo_published === false) return "";
   if (!Number.isFinite(row.score) || !Number.isFinite(calculator)) return "";
   if (Math.abs(row.score - calculator) < 0.05) return "";
-  return `In Build's sum of list prices this policy counts at ${money(row.score)}, ${row.source}'s published score, not the calculator's ${money(calculator)}. Build leads with the calculator's own total and shows that sum beside it.`;
+  const whose = row.cbo_range
+    ? `the smaller end of ${row.source}'s published range (${publishedText(row.score, row.cbo_range)})`
+    : `${row.source}'s published score`;
+  return `In Build's sum of list prices this policy counts at ${money(row.score)}, ${whose}, not the calculator's ${money(calculator)}. Build leads with the calculator's own total and shows that sum beside it.`;
 }

@@ -3,6 +3,7 @@
 // out of the image route so the choices can be tested.
 import { direction, money, presetDisplayName } from "./format";
 import { scoredAgainst } from "./lawStatus";
+import { publishedHeading, publishedText } from "./publishedRange";
 import type { LawStatus, PresetInfo, ScoreResult } from "./types";
 
 export type OgCard = {
@@ -23,7 +24,7 @@ const tone = (value: number): OgCard["tone"] => (value > 0 ? "adds" : value < 0 
 
 export function ogCard(
   c: ScoreResult,
-  info: Pick<PresetInfo, "cbo_score" | "cbo_source" | "cbo_published"> & {
+  info: Pick<PresetInfo, "cbo_score" | "cbo_source" | "cbo_published" | "cbo_range"> & {
     name?: string;
     display_name?: string | null;
     status?: LawStatus | null;
@@ -52,7 +53,7 @@ export function ogCard(
   const measured = scoredAgainst(status);
   const published =
     info.cbo_published && info.cbo_score !== null && info.cbo_source
-      ? `Published score: ${money(info.cbo_score)} (${info.cbo_source})`
+      ? `${publishedHeading(info.cbo_range)}: ${publishedText(info.cbo_score, info.cbo_range)} (${info.cbo_source})`
       : "No published score on file";
   return {
     name,

@@ -18,6 +18,7 @@ import { packageCsv, packageSvg } from "@/lib/packageExport";
 import { packageBrief } from "@/lib/packageBrief";
 import { basisName, estimateNotes, oldConventionDiffers, onListPrices, onPackageBaseline, packageEstimate, parseBasis, type Basis, type PackageEstimate } from "@/lib/packageEstimate";
 import { calculatorTotal, interactionNotes, tierSentence, type PackageJoint } from "@/lib/packageJoint";
+import { publishedText, rangePlace, type PublishedRange } from "@/lib/publishedRange";
 import { copyText, renderPng, saveBlob } from "@/lib/pngdraw";
 import { packageSolvency, type SSData } from "@/lib/socialSecurity";
 import { citation, longDate, withVersion } from "@/lib/share";
@@ -313,6 +314,7 @@ export function PackageBuilder({
                           <>
                             {r.source_url && !(r.build_id in calculator) ? <a href={r.source_url}>{r.source}</a> : r.source}
                             {r.source_date ? `, ${r.source_date}` : ""}
+                            {r.cbo_range ? `, the smaller end of a range, ${publishedText(r.score, r.cbo_range)}` : ""}
                           </>
                         )}
                         {by ? ` · included in ${label(by)}` : ""}
@@ -320,6 +322,7 @@ export function PackageBuilder({
                           <CalculatorNote
                             id={r.build_id}
                             published={r.score}
+                            range={r.cbo_range ?? null}
                             calc={calculator[r.build_id]}
                             model={identities[r.build_id]?.model ?? null}
                             publishedIdentity={identities[r.build_id]?.listed ?? null}
@@ -499,12 +502,14 @@ function writeStored(value: string): void {
 function CalculatorNote({
   id,
   published,
+  range,
   calc,
   model,
   publishedIdentity = null,
 }: {
   id: string;
   published: number;
+  range: PublishedRange | null;
   calc: number;
   model: EstimateIdentity | null;
   publishedIdentity?: EstimateIdentity | null;
@@ -513,9 +518,10 @@ function CalculatorNote({
   // A percentage gap means something only when both figures cover the same years under the same law.
   // When the published score is for another decade or baseline, say so instead of printing a gap.
   // A published score with no recorded window is not known to match, so no gap either.
+  // Against a published range, a percentage from one end is no gap either: say where the figure sits.
   const windowKnown = !publishedIdentity || Boolean(publishedIdentity.window);
   const comparable = windowKnown && sameBasis(publishedIdentity, model);
-  const differs = apart && comparable;
+  const differs = apart && comparable && !range;
   return (
     <>
       {" · "}
@@ -528,7 +534,8 @@ function CalculatorNote({
           <EstimateTag identity={model} short />
         </>
       ) : null}
-      {!comparable && apart ? (
+      {range ? <span>, {rangePlace(calc, range, "that range")}</span> : null}
+      {!range && !comparable && apart ? (
         <span>
           ;{" "}
           {publishedIdentity?.window

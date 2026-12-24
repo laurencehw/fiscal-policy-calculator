@@ -113,7 +113,6 @@ test("Explore labels a figure published only when the export says it is", () => 
     "charitable-deduction-cap",
     "drug-negotiation-expand",
     "drug-reference-pricing",
-    "irs-enforcement-double",
     "pillar-two-adoption",
   ]);
   const source = fs.readFileSync(new URL("../app/explore/page.tsx", import.meta.url), "utf8");

@@ -1,6 +1,7 @@
 // Pure display and layout helpers for the published-estimates ledger
 // (site_data/estimates.json). Nothing here rescales or converts a published figure.
 import { money } from "./format";
+import { publishedText } from "./publishedRange";
 import type { PublishedScore } from "./scoreparts";
 import type { DivergenceReasonCode, LawStatus, PublishedEstimate } from "./types";
 
@@ -312,11 +313,11 @@ export function estimatesSummary(records: readonly Pick<PublishedEstimate, "esti
  */
 export function missingComparisonNote(
   records: readonly Pick<PublishedEstimate, "is_scorecard_target">[],
-  comparison: Pick<PublishedScore, "source" | "billions" | "window"> | null | undefined,
+  comparison: (Pick<PublishedScore, "source" | "billions" | "window"> & Partial<Pick<PublishedScore, "range">>) | null | undefined,
 ): string {
   if (!comparison || records.some((rec) => rec.is_scorecard_target)) return "";
   const span = comparison.window ? ` for ${comparison.window}` : "";
-  return `This page is compared with ${money(comparison.billions)}${span} (${comparison.source}). That figure is not in this table because I have not yet checked it against its source.`;
+  return `This page is compared with ${publishedText(comparison.billions, comparison.range)}${span} (${comparison.source}). That ${comparison.range ? "range" : "figure"} is not in this table because I have not yet checked it against its source.`;
 }
 
 export function statusNote(records: readonly Pick<PublishedEstimate, "provenance">[]): string {

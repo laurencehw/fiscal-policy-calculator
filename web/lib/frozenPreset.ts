@@ -2,14 +2,15 @@
 // No React or Node imports so node:test can import and exercise it directly.
 import { estimateIdentity, type EstimateIdentity, type IdentityResult } from "./identity";
 import { shortLabel } from "./format";
+import { rangeOrNull } from "./publishedRange";
 import type { Snapshot, SnapshotPreset } from "./research";
-import { checkStage, publishedStage, yearRows, type YearRow } from "./scoreparts";
+import { checkStage, publishedStage, yearRows, type PublishedInfo, type YearRow } from "./scoreparts";
 import { longDate } from "./share";
 import type { FigureTierKey } from "./tiers";
-import type { Credibility, PresetInfo, YearlyEffect } from "./types";
+import type { Credibility, YearlyEffect } from "./types";
 
 export type FrozenPublished =
-  | { kind: "published"; figure: string; source: string; date: string | null; windowLine: string | null }
+  | { kind: "published"; heading: string; figure: string; source: string; date: string | null; windowLine: string | null }
   | { kind: "unpublished"; line: string }
   | { kind: "none"; line: string };
 
@@ -103,6 +104,7 @@ export function credibilityFromBand(band: Record<string, unknown> | null | undef
     own_row_window: strOrNull(band.own_row_window),
     own_row_scored_window: strOrNull(band.own_row_scored_window),
     no_score_reason: strOrNull(band.no_score_reason),
+    own_row_range_billions: rangeOrNull(band.own_row_range_billions),
     limitations: [],
     caption: "",
     withheld_class: strOrNull(band.withheld_class),
@@ -148,9 +150,10 @@ export function frozenView(snapshot: Snapshot, presetId: string): FrozenView | n
 
   const cred = credibilityFromBand(record.error_band);
 
-  const pubInfo: Pick<PresetInfo, "cbo_published" | "cbo_score" | "cbo_source" | "cbo_date"> = {
+  const pubInfo: PublishedInfo = {
     cbo_published: record.published?.is_published_score === true,
     cbo_score: numOrNull(record.published?.billions),
+    cbo_range: rangeOrNull(record.published?.range_billions),
     cbo_source: strOrNull(record.published?.source),
     cbo_date: strOrNull(record.published?.date),
   };
@@ -159,6 +162,7 @@ export function frozenView(snapshot: Snapshot, presetId: string): FrozenView | n
     pubStage.kind === "published"
       ? {
           kind: "published",
+          heading: pubStage.heading,
           figure: pubStage.figure,
           source: pubInfo.cbo_source?.trim() || "",
           date: pubStage.date,

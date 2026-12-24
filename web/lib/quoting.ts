@@ -2,12 +2,15 @@
 // and a short list of guardrails built solely from the proposal's own fields.
 import { money } from "./format";
 import { PRE_2025_BASELINE } from "./identity";
+import { publishedText, type PublishedRange } from "./publishedRange";
 import { normalizeWindow } from "./scoreparts";
 import type { FigureTierKey } from "./tiers";
 
 export type QuotePublished = {
   source: string;
   billions: number;
+  /** Both ends where the source prints a range and no single figure. */
+  range?: PublishedRange | null;
   window: string | null;
 };
 
@@ -66,12 +69,15 @@ export function quoteGuide(args: {
 
   if (args.published !== null) {
     const sourcePos = possessive(args.published.source);
-    const signedFigure = money(args.published.billions);
+    const { range } = args.published;
+    const signedFigure = publishedText(args.published.billions, range);
     const windowPart = pubWindow ? ` over ${pubWindow}` : "";
     if (args.tierKey === "fitted") {
       parts.push(
         `The calculator's figure here is set from published scores, so quote ${sourcePos} published score of ${signedFigure}${windowPart} as the estimate.`,
       );
+    } else if (range) {
+      parts.push(`${sourcePos} published estimate is a range, ${signedFigure}${windowPart}.`);
     } else {
       parts.push(`${sourcePos} published score is ${signedFigure}${windowPart}.`);
     }
@@ -101,6 +107,9 @@ export function quoteGuide(args: {
     normalizeWindow(pubWindow) !== normalizeWindow(windowText)
   ) {
     donts.push("Do not quote the gap between the two figures without saying they cover different ten-year windows.");
+  }
+  if (args.published?.range) {
+    donts.push("Do not quote one end of the published range on its own. Its source gives no single figure.");
   }
   if (args.published === null) {
     donts.push("Do not describe this figure as checked against a published score. It has not been.");

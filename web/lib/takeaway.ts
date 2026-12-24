@@ -4,6 +4,7 @@
 import { comparisonYears, sameYears } from "./comparisonYears";
 import { money } from "./format";
 import { scoredAgainst } from "./lawStatus";
+import { publishedText, rangePlace } from "./publishedRange";
 import type { Credibility, DistGrouping, Distribution, LawStatus, ScoreResult } from "./types";
 import { publishers } from "./whoPays";
 
@@ -128,6 +129,13 @@ export function checkClause(
   const published = isPublished ? cred.own_row_official_billions : null;
   if (cred.own_row_tier === "fitted" && published !== null) {
     return `The calculator is calibrated to a published score of ${money(published)}, so the two agree by design.`;
+  }
+  if (published !== null && cred.own_row_range_billions) {
+    const range = cred.own_row_range_billions;
+    const run = cred.own_row_model_billions ?? page?.point ?? published;
+    const apart = page !== undefined && Math.abs(page.point - run) > 0.005 * Math.abs(run);
+    const which = apart ? `In its check the calculator's figure, ${money(run)},` : "This calculator's figure";
+    return `${which} is ${rangePlace(run, range, `the published range of ${publishedText(published, range)}`)}.`;
   }
   if (err !== null && published !== null && cred.own_row_tier) {
     const off = Math.round(err);

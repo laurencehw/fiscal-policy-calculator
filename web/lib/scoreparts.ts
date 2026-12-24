@@ -2,6 +2,7 @@
 // of the component so the sign conventions and the gap sentence can be tested.
 import { comparisonYears, publishedWindow, yearsSentence } from "./comparisonYears";
 import { money, pct } from "./format";
+import { publishedHeading, publishedText, rangePlace, type PublishedRange } from "./publishedRange";
 import { pluralClass } from "./takeaway";
 import { CLASS_BAND_HREF, FIGURE_TIERS, benchHref, isFigureTierKey, tierSingular, type FigureTierKey } from "./tiers";
 import type { ClosestFigure, Credibility, PresetInfo, ScoreResult } from "./types";
@@ -103,6 +104,12 @@ export function checkedSentence(cred: Credibility, point: number, window: string
   }
   const tierText = tierSingular(cred.own_row_tier) || cred.own_row_tier_label;
   const tier = tierText ? ` (${withoutInnerParens(tierText.toLowerCase())})` : "";
+  const range = cred.own_row_range_billions;
+  if (range) {
+    const run = cred.own_row_model_billions ?? point;
+    const which = displayedGapPct(point, run) <= 0.5 ? "this estimate" : `the model run behind the check, ${money(run)},`;
+    return `Published range ${publishedText(published, range)}; ${which} is ${rangePlace(run, range, "it")}${tier}. A range is a weaker test than a single figure.`;
+  }
   const err = cred.own_row_abs_pct_error;
   if (err === null) return `Published score ${money(published)}${tier}.`;
   const shown = displayedGapPct(point, published);
@@ -136,7 +143,9 @@ export function checkedExtraNote(cred: Credibility): string {
   if (cred.own_row_official_billions === null || !cred.own_row_caption) return "";
   const raw = cred.own_row_caption.trim();
   const dash = raw.indexOf("—");
-  const tail = dash >= 0 ? raw.slice(dash + 1).trim() : "";
+  const after = dash >= 0 ? raw.slice(dash + 1).trim() : "";
+  // Where the source prints only a range, checkedSentence has already given it.
+  const tail = cred.own_row_range_billions ? after.split("Published range")[0].trim() : after;
   if (!tail) return "";
   return tail[0].toUpperCase() + tail.slice(1);
 }
@@ -178,12 +187,17 @@ export function bandLine(cred: Credibility): BandLine {
 export type PublishedScore = {
   source: string;
   billions: number;
+  /** Both ends where the source prints a range; `billions` is then the end the check compares with. */
+  range: PublishedRange | null;
   window: string | null;
   date: string | null;
 };
 
+/** The index fields a published figure is read from. */
+export type PublishedInfo = Pick<PresetInfo, "cbo_published" | "cbo_score" | "cbo_range" | "cbo_source" | "cbo_date">;
+
 export type PublishedStage =
-  | { kind: "published"; figure: string; date: string | null; windowLine: string | null }
+  | { kind: "published"; heading: string; figure: string; date: string | null; windowLine: string | null }
   | { kind: "unpublished"; line: string }
   | { kind: "none"; line: string };
 
@@ -193,7 +207,7 @@ export function normalizeWindow(window: string): string {
 
 /** Named published score on file for a preset, or null when absent or unpublished. */
 export function publishedScore(
-  info: Pick<PresetInfo, "cbo_published" | "cbo_score" | "cbo_source" | "cbo_date"> | null | undefined,
+  info: PublishedInfo | null | undefined,
   cred: Credibility | null | undefined,
 ): PublishedScore | null {
   if (!info || !info.cbo_published || typeof info.cbo_score !== "number") return null;
@@ -203,6 +217,7 @@ export function publishedScore(
   return {
     source,
     billions: info.cbo_score,
+    range: info.cbo_range ?? null,
     window: pubWin || null,
     date: info.cbo_date?.trim() || null,
   };
@@ -210,7 +225,7 @@ export function publishedScore(
 
 /** Content for the "Published score" stage on a preset page. */
 export function publishedStage(
-  info: Pick<PresetInfo, "cbo_published" | "cbo_score" | "cbo_source" | "cbo_date"> | null | undefined,
+  info: PublishedInfo | null | undefined,
   cred: Credibility | null | undefined,
   budgetWindow: string,
 ): PublishedStage {
@@ -222,7 +237,8 @@ export function publishedStage(
         : null;
     return {
       kind: "published",
-      figure: money(pub.billions),
+      heading: publishedHeading(pub.range),
+      figure: publishedText(pub.billions, pub.range),
       date: pub.date,
       windowLine,
     };
@@ -244,6 +260,8 @@ export type OwnRowCredibility = {
   own_row_tier: string | null;
   own_row_tier_label?: string | null;
   own_row_abs_pct_error: number | null;
+  own_row_model_billions?: number | null;
+  own_row_range_billions?: PublishedRange | null;
   own_row_window?: string | null;
   own_row_scored_window?: string | null;
   evidence_type?: string | null;
@@ -260,7 +278,8 @@ export function resolveOwnRowTier(
 /**
  * The row's own error line, worded as on the preset page's "How it was checked" stage.
  * It says "on that score's own terms" only where the check ran on the published
- * figure's years, and names both sets of years where it did not.
+ * figure's years, and names both sets of years where it did not. Against a
+ * published range it says whether the figure is inside, with no percentage.
  * Returns null when the row has no own benchmark error to state.
  */
 export function ownRowErrorLine(cred: OwnRowCredibility | null | undefined): string | null {
@@ -270,8 +289,13 @@ export function ownRowErrorLine(cred: OwnRowCredibility | null | undefined): str
     (tierKey === "out_of_sample" || tierKey === "reconstruction") &&
     typeof cred.own_row_abs_pct_error === "number"
   ) {
-    const off = `${pct(cred.own_row_abs_pct_error)} from the published score`;
+    const range = cred.own_row_range_billions;
     const years = comparisonYears(cred);
+    if (range && typeof cred.own_row_model_billions === "number") {
+      const place = rangePlace(cred.own_row_model_billions, range);
+      return [`${place[0].toUpperCase()}${place.slice(1)}.`, yearsSentence(years)].filter(Boolean).join(" ");
+    }
+    const off = `${pct(cred.own_row_abs_pct_error)} from the published score`;
     return years.same ? `${off}, on that score's own terms.` : [`${off}.`, yearsSentence(years)].filter(Boolean).join(" ");
   }
   if (tierKey === "fitted") {

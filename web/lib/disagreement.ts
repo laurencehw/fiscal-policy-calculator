@@ -91,7 +91,8 @@ const SAME_FIGURE_PCT = 0.1;
  * modeling and data together when the gap is too small to have an approved note).
  * Where the check ran on other years than the published figure covers, the steps
  * say so, and what is left includes a judgment about years as well.
- * Null when there is no published row or no matched run to compare.
+ * Null when there is no published row or no matched run to compare, and when the
+ * source prints a range, since no steps can lead to a figure it does not give.
  */
 export function explainDisagreement(args: {
   pageValue: number;
@@ -104,7 +105,7 @@ export function explainDisagreement(args: {
   miss: MissExplanationRow | null | undefined;
 }): Disagreement | null {
   const { cred } = args;
-  if (!cred || cred.own_row_tier === "fitted") return null;
+  if (!cred || cred.own_row_tier === "fitted" || cred.own_row_range_billions) return null;
   const published = cred.own_row_official_billions;
   const matched = cred.own_row_model_billions;
   if (typeof published !== "number" || typeof matched !== "number") return null;

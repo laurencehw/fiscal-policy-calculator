@@ -160,7 +160,8 @@ function limitationForTier(tier: string, cred: Credibility, publisher?: string |
   }
   if (tier === "reconstruction") {
     const who = publisher?.trim();
-    const against = who ? `${who}'s published score` : "a published score";
+    const what = cred.own_row_range_billions ? "published range" : "published score";
+    const against = who ? `${who}'s ${what}` : `a ${what}`;
     return `Checked against ${against} for a real proposal, tariff or enacted law, not tuned to match. Part of a more varied set than the option checks, one that includes most of the tax cuts.`;
   }
   if (tier === "fitted") return "Set from a published score, so a close match says nothing about accuracy.";

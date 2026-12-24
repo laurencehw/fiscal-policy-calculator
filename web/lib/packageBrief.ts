@@ -5,6 +5,7 @@
 // score: a list-price sum names every source and says nobody scored the package.
 import { listOf, money } from "./format";
 import type { PackageEstimate } from "./packageEstimate";
+import { publishedText } from "./publishedRange";
 
 function amount(billions: number): string {
   return money(Math.round(billions * 10) / 10).replace(/^[+-]/, "");
@@ -33,7 +34,11 @@ export function briefSource(e: PackageEstimate): string {
   const producers = [...new Set(others.map((c) => organization(c.producer)).filter(Boolean))];
   const unpublished = e.components.some((c) => c.sourceStatus === "unpublished");
   const what = unpublished ? "reference prices, not all of them published estimates" : "published estimates";
-  if (e.components.length === 1) {
+  const only = e.components.length === 1 ? e.components[0] : null;
+  if (only?.range) {
+    return `Source: the smaller end of ${producers[0]}'s published range for this one policy, ${publishedText(only.amount, only.range)}, as listed in the Fiscal Policy Calculator.`;
+  }
+  if (only) {
     return `Source: ${producers[0] ?? "a published estimate"}'s standalone estimate of this one policy, as listed in the Fiscal Policy Calculator.`;
   }
   const ownPart = own

@@ -482,6 +482,9 @@ table.sheet th.text, table.sheet td.text { text-align: left; }
 /* The published cell: tier badge and audited gap to the left of the figure, on one line. The bar keeps the calculator column's width so both bars share a scale. */
 .figcell .figline { display: flex; align-items: baseline; justify-content: flex-end; gap: 4px 12px; max-width: 100%; }
 .figcell .rowbench { display: inline-flex; align-items: baseline; gap: 6px; font-family: var(--label); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* A published range is twice as long: it takes its own line above the badge, and wraps where the column is narrow. */
+.figcell .figline.ranged { flex-direction: column-reverse; align-items: flex-end; gap: 2px; }
+.figcell .fig.range { white-space: normal; text-align: right; }
 .explorelist .figcell .bartrack { max-width: 150px; }
 .exploretools .benchfilter { display: inline-flex; align-items: center; gap: 8px; }
 .exploretools .benchfilter > span { font-family: var(--label); font-size: 14px; letter-spacing: 0.05em; font-variant-caps: all-small-caps; color: var(--muted); }
@@ -496,6 +499,7 @@ table.sheet th.text, table.sheet td.text { text-align: left; }
 .bar.adds { background: var(--adds); }
 .bar.reduces { background: var(--reduces); }
 .bar.published { background: var(--muted); opacity: 0.55; }
+.bar.published.beyond { opacity: 0.3; }
 /* On a phone the name takes the full width and the two figures sit under it, so long
    names, law-status chips and the current-law line never run into the figure columns. */
 @media (max-width: 560px) {

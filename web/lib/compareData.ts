@@ -10,6 +10,7 @@ import { shareOfGdp } from "./baseline";
 import { fromQuery } from "./package";
 import { money, presetDisplayName, shortLabel } from "./format";
 import { estimateIdentity, onItsBaseline } from "./identity";
+import { rangePlace } from "./publishedRange";
 import type { Credibility } from "./types";
 
 export function compareCards(ids: string[]): CompareCard[] {
@@ -23,6 +24,7 @@ export function compareCards(ids: string[]): CompareCard[] {
       info && info.cbo_published && info.cbo_score !== null && info.cbo_source
         ? {
             value: info.cbo_score,
+            range: info.cbo_range ?? null,
             identity: estimateIdentity({ ...c, cbo_source: info.cbo_source }, "published"),
             date: info.cbo_date,
           }
@@ -91,7 +93,10 @@ function checkSentence(cred: Credibility, cardWindow: string): string {
   const years = comparisonYears(cred);
   const cardTerms = window === years.published && [years.published, years.run].every((w) => w === "" || sameYears(w, cardWindow));
   if (cardTerms) return "";
-  const found = `the calculator scores ${money(cred.own_row_model_billions)}, ${cred.own_row_abs_pct_error.toFixed(1)}% from it.`;
+  const off = cred.own_row_range_billions
+    ? rangePlace(cred.own_row_model_billions, cred.own_row_range_billions)
+    : `${cred.own_row_abs_pct_error.toFixed(1)}% from it`;
+  const found = `the calculator scores ${money(cred.own_row_model_billions)}, ${off}.`;
   if (years.same) return `On the published figure's own terms (${window}) ${found}`;
   if (years.same === false) return `The published figure covers ${window}. In its check, run on ${years.run}, ${found}`;
   return `In its check ${found}`;
