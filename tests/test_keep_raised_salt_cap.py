@@ -30,7 +30,7 @@ LABEL = "📋 Keep the $40K SALT Cap After 2029"
 def scores():
     scorer = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR)
     out = {}
-    for label in (LABEL, "📋 Repeal SALT Cap ($1.17T)"):
+    for label in (LABEL, "📋 Repeal SALT Cap ($916B)"):
         policy = create_policy_from_preset(PRESET_POLICIES[label], start_year=APP_DEFAULT_START_YEAR)
         out[label] = scorer.score_policy(policy)
     return out
@@ -73,13 +73,13 @@ def test_it_costs_nothing_until_2030_and_lands_in_its_pre_registered_band(scores
 
 def test_a_cap_is_still_a_cap(scores):
     keep = float(scores[LABEL].final_deficit_effect.sum())
-    repeal = scores["📋 Repeal SALT Cap ($1.17T)"].final_deficit_effect
+    repeal = scores["📋 Repeal SALT Cap ($916B)"].final_deficit_effect
     assert keep < float(repeal[4:].sum()) < float(repeal.sum())
 
 
 def test_cap_repeal_is_untouched(scores):
     assert create_repeal_salt_cap().salt_reform_path is None
-    assert float(scores["📋 Repeal SALT Cap ($1.17T)"].final_deficit_effect.sum()) == pytest.approx(740.31, abs=0.01)
+    assert float(scores["📋 Repeal SALT Cap ($916B)"].final_deficit_effect.sum()) == pytest.approx(740.31, abs=0.01)
 
 
 def test_the_preset_is_wired_and_carries_no_published_score():

@@ -421,7 +421,9 @@ def test_no_other_row_left_the_fitted_tier():
     Lane REVIEW-older-figures changed the rule. A moved target no longer takes a
     row out of the fitted tier, because the amount still came from an answer, so
     six rows whose amount was set by hand came back. Six more had their amounts
-    replaced by the module's own method and stayed where they were. Counts 22/49.
+    replaced by the module's own method and stayed where they were. It also
+    registered one that never had a constant, `salt_cap_repeal_current_law`.
+    Counts 22/50.
     """
     from fiscal_model.validation import GENERIC_CATEGORY, cached_default_scorecard
 
@@ -443,8 +445,9 @@ def test_no_other_row_left_the_fitted_tier():
     # seven back out of the 49, lane REVIEW-todays-law added three, lane
     # REVIEW-foreign-income two, lane REVIEW-corporate-receipts two, lane
     # REVIEW-typed-in-pages four, lane REVIEW-source-labels one and lane
-    # REVIEW-irs-funding one. Lane REVIEW-older-figures took six out of the 55.
-    assert len(reconstructions) == 49, len(reconstructions)
+    # REVIEW-irs-funding one. Lane REVIEW-older-figures took six out of the 55
+    # and added one.
+    assert len(reconstructions) == 50, len(reconstructions)
     # And every row that left is named, so "the tier shrank" can never be a diff
     # nobody had to explain. H9 moved two more that are back among the fitted
     # rows: ``tcja_rates_only`` repeats its published figure, and
@@ -476,7 +479,7 @@ def test_no_other_row_left_the_fitted_tier():
         "employer_health_limit_median",
         "gains_at_death_no_exemption",
     } <= reconstruction_ids
-    assert "ctc_extension" in reconstruction_ids
+    assert {"ctc_extension", "salt_cap_repeal_current_law"} <= reconstruction_ids
     assert not (moved_by_h9 & {e.policy_id for e in fitted})
     assert {
         "biden_full_international",

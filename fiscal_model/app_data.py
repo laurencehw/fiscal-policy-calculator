@@ -394,28 +394,24 @@ CBO_SCORE_MAP = {
             "[-\\$495B, -\\$367.9B]; no score of repeal by CBO or JCT was found."
         ),
     },
-    "📋 Repeal SALT Cap ($1.17T)": {
-        # Wave 4 target revision (repeal_salt_cap.v2): Penn Wharton Budget
-        # Model, "Lifting the SALT Cap", Table 3, row "Repeal SALT Cap",
-        # -\\$1,169B over FY2025-2034 **against an extended-TCJA baseline**.
-        # The same paper scores the same repeal at -\\$197B against current
-        # law, so the baseline is part of the target. JCT, the superseded
-        # attribution, has never scored a standalone repeal of the cap.
-        "official_score": 1169.0,
-        "source": "Penn Wharton Budget Model",
-        "source_date": "2024-02",
-        # The app now scores this against CURRENT LAW (P.L. 119-21 sec. 70120:
-        # \\$40,400 in 2026 rising 1%/yr through 2029, phased down above
-        # \\$500,000 of MAGI, \\$10,000 from 2030), where PWBM's figure prices
-        # the same repeal against a permanent \\$10,000 cap. The target has not
-        # moved -- this is a baseline difference, and the score below it is
-        # about a third smaller for that reason rather than a model error.
-        # See planning/lanes/SALT_current_law_baseline.md.
+    "📋 Repeal SALT Cap ($916B)": {
+        # Tax Foundation, *Options for Reforming America's Tax Code 3.0* (July
+        # 2026), Option 28: conventional primary deficit over 2027-2036, measured
+        # against the cap in force today, as the calculator's score is. Until
+        # 2026-12-24 this was Penn Wharton's \\$1,169B for ending a \\$10,000 cap
+        # that never expires. That figure keeps its row, ``repeal_salt_cap``
+        # (planning/lanes/REVIEW_older_figures.md).
+        "official_score": 916.3,
+        "source": "Tax Foundation (Options 3.0, Option 28)",
+        "source_date": "2026-07",
+        "source_url": (
+            "https://taxfoundation.org/tax-reform-guide/option/"
+            "eliminate-the-state-and-local-tax-deduction-cap/"
+        ),
         "notes": (
-            "Remove the cap on the state/local tax deduction. The \\$1.17T is "
-            "scored against a permanent-\\$10K-cap (extended TCJA) baseline; "
-            "the app scores current law, where P.L. 119-21 already raised the "
-            "cap to \\$40,400 through 2029"
+            "End the cap on the state and local tax deduction. Measured against "
+            "today's law: a cap of \\$40,400 in 2026 that rises 1% a year through "
+            "2029 and is \\$10,000 from 2030"
         ),
     },
     "📋 Eliminate SALT Deduction (-$207B)": {
@@ -1165,10 +1161,12 @@ PRESET_POLICIES = {
         "is_expenditure": True,
         "expenditure_type": "employer_health_limit",
     },
-    "📋 Repeal SALT Cap ($1.17T)": {
+    "📋 Repeal SALT Cap ($916B)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Remove the cap on the state and local tax deduction, scored against current law. Under P.L. 119-21 sec. 70120, the cap is \\$40,400 in 2026, rises 1% a year through 2029, phases down above \\$500K of income, and reverts to \\$10K in 2030. Penn Wharton's ~\\$1.17T prices the same repeal against a permanent \\$10K cap, and its ~\\$197B prices repeal against a baseline where the cap expires.",
+        "description": (
+            "End the cap on the state and local tax deduction. Today's law sets it at \\$40,400 for 2026, with less for incomes above \\$505,000, raises it 1% a year through 2029 and returns it to \\$10,000 in 2030. The score is measured against that law. Published estimate: costs \\$916B over 2027-2036 (Tax Foundation, July 2026)."
+        ),
         "is_tcja": False,
         "is_corporate": False,
         "is_expenditure": True,

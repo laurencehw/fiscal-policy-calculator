@@ -134,3 +134,14 @@ def test_the_surtax_sentences_name_the_income_column_the_model_reads():
         text = " ".join(PUBLIC_LIMITATIONS[preset_id])
         assert ("adjusted gross income above the threshold" in text) is on_agi, preset_id
         assert ("all taxable income above the threshold" in text) is not on_agi, preset_id
+
+
+def test_the_salt_page_quotes_the_second_check_of_its_method():
+    """The Joint Committee's score of the $40,000 cap and the calculator's own."""
+    from fiscal_model.validation.scorecard import cached_default_scorecard
+
+    rows = {entry.policy_id: entry for entry in cached_default_scorecard().entries}
+    row = rows["pl119_21_salt_cap_40k"]
+    text = " ".join(PUBLIC_LIMITATIONS["salt-cap-repeal"])
+    assert f"raises ${-row.official_10yr_billions:,.0f}B over fiscal 2025 to 2034" in text
+    assert f"The calculator gives ${-row.model_10yr_billions:,.0f}B" in text

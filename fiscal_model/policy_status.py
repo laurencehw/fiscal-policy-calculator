@@ -177,13 +177,12 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
     "🏠 Estate Tax: Extend TCJA (CBO: $167B)": PolicyStatus("superseded", _OBBBA_NOTE, pre_2025_law=True),
     "👶 CTC Extension": PolicyStatus("superseded", _OBBBA_NOTE, pre_2025_law=True),
     "⚖️ AMT: Extend TCJA Relief ($1.36T)": PolicyStatus("superseded", _OBBBA_NOTE, pre_2025_law=True),
-    "📋 Repeal SALT Cap ($1.17T)": PolicyStatus(
+    "📋 Repeal SALT Cap ($916B)": PolicyStatus(
         "partially",
-        "The July 2025 reconciliation law (P.L. 119-21) raised the SALT cap "
-        "to \\$40,000 in 2025, rising 1% a year through 2029 and reverting to "
-        "\\$10,000 in 2030. This "
-        "preset scores full repeal against that current-law path; the "
-        "published figure in its label prices repeal of a permanent \\$10K cap.",
+        "The July 2025 law (P.L. 119-21) raised the cap to \\$40,000 for 2025, "
+        "with 1% more each year through 2029, and returns it to \\$10,000 in "
+        "2030. The score ends the cap against that law.",
+        as_of=TODAYS_LAW_STATUS_AS_OF,
     ),
     "📋 Keep the $40K SALT Cap After 2029": PolicyStatus(
         "proposed",

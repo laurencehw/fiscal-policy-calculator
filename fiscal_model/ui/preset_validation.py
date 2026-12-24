@@ -68,7 +68,7 @@ PRESET_ID_TO_SCORECARD_ID: dict[str, str] = {
     "aca-ptc-extend-enhanced": "extend_enhanced_ptc",  # reconstruction, 4.6%
     "aca-ptc-repeal": "repeal_ptc",  # reconstruction, 29.6%
     "cap-employer-health-exclusion": "employer_health_limit_median",  # rec., 20.6%
-    "salt-cap-repeal": "repeal_salt_cap",  # reconstruction, 1.1%
+    "salt-cap-repeal": "salt_cap_repeal_current_law",  # reconstruction, 14.2%
     "step-up-basis-eliminate": "gains_at_death_no_exemption",  # reconstr., 48.3%
     "charitable-deduction-cap": "cap_charitable",  # reconstruction, 12.5%
     # Lane BL2: OCACT's paths in dollars, unfitted reconstructions.
@@ -165,19 +165,19 @@ LEGACY_CALIBRATED_PRESET_IDS: frozenset[str] = frozenset(
 #: asserts they *still* diverge, and the registry cannot rot into a blanket
 #: exemption.
 #:
-#: ``baseline`` is the third kind and the sharpest, because here the divergence
-#: is the *point* rather than a residue: the app scores **current law** and the
-#: benchmark scores **its own document's** counterfactual. Three presets carry
-#: it, ``top-rate-39-6``, ``salt-cap-repeal`` and ``estate-exemption-3-5m``. For
-#: SALT the two are worth a factor of six to each other
-#: (Penn Wharton prices repealing the cap at $1,169B against a permanent
-#: $10,000 cap and at $197B against a world where it lapses, in the same
-#: paper). A benchmark that moved onto current law would stop checking its
-#: document, and an app that stayed on the document's baseline would print a
-#: number for a reform that does not exist until 2030. So both are right and
-#: the badge is the thing that cannot say it — which is why
-#: ``results_summary.salt_current_law_caption`` carries the sentence and this
-#: entry carries the measurement. Asserted to persist, like ``runner_shape``.
+#: ``baseline`` is the third kind: the app scores **today's law** and the row
+#: scores the law **its own document** was measured against. Two presets carry it,
+#: ``top-rate-39-6`` and ``estate-exemption-3-5m``. A row moved onto today's law
+#: would stop checking its document, and a page left on the document's law would
+#: print a number for a change that no longer exists, so both are right and the
+#: entry says how far apart they are. Asserted to persist, like ``runner_shape``.
+#:
+#: ``salt-cap-repeal`` was the third until 2026-12-24. Its row priced ending a
+#: permanent $10,000 cap with a typed-in amount, so the check beside the page's
+#: headline ran neither the page's law nor its method
+#: (``planning/lanes/REVIEW_older_figures.md``). The page is now compared with a
+#: score on today's law. ``tests/test_tuned_rows.py`` compares every row's policy
+#: with its page's, field by field.
 HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     "tcja-full-extension": (
         "runner_shape",
@@ -302,18 +302,12 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
         "planning/lanes/REVIEW_social_security_cap.md.",
     ),
     "salt-cap-repeal": (
-        "baseline",
-        "app +740.3 vs row +1,155.6 (35.9%): the app scores current law and "
-        "the row scores PWBM's own baseline. P.L. 119-21 sec. 70120 sets the "
-        "SALT cap at $40,400 in 2026 rising 1%/yr through 2029 and $10,000 "
-        "from 2030, while PWBM's Table 3 prices repeal against a permanent "
-        "$10,000 cap -- and the same paper prices it at $197B against a "
-        "baseline where the cap lapses, so the counterfactual is worth a "
-        "factor of six here and cannot be left implicit. The benchmark stays "
-        "on its document's baseline (validation/scenarios.SALT_SCORING_"
-        "BASELINES) because that is what a benchmark is for; the app scores "
-        "the law. `results_summary.salt_current_law_caption` says so beside "
-        "the headline. See planning/lanes/SALT_current_law_baseline.md.",
+        "runner_shape",
+        "app +740.3 vs row +786.5 (5.9%), measured 2026-12-24: the same repeal on "
+        "the law in force, FY2026-2035 for the page and FY2027-2036 for the row, "
+        "as in Tax Foundation's estimate. The cap is $40,400 in 2026 and $10,000 "
+        "from 2030, so the later window has one more year of the larger cost. See "
+        "planning/lanes/REVIEW_older_figures.md.",
     ),
     "ctc-expansion-2021": (
         "runner_shape",

@@ -157,6 +157,7 @@ NEVER_FITTED_CASES: frozenset[str] = frozenset(
         "eitc_childless_2021_indexed",
         "employer_health_limit_median",
         "gains_at_death_no_exemption",
+        "salt_cap_repeal_current_law",
     }
 )
 

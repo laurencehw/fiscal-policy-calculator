@@ -1174,6 +1174,16 @@ SALT_SCORING_BASELINES: dict[str, dict[str, str]] = {
             "the ten years scored."
         ),
     },
+    "salt_cap_repeal_current_law": {
+        "baseline": "current_law",
+        "document": (
+            "Tax Foundation, Options for Reforming America's Tax Code 3.0 (July "
+            "2026), Option 28. The option page describes the cap being repealed as "
+            "today's: $40,400 in 2026, reduced to $10,000 above $505,000 of income, "
+            "rising 1 percent a year through 2029 and $10,000 for everyone from "
+            "2030."
+        ),
+    },
 }
 
 
@@ -1409,6 +1419,45 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "exemption.",
             "The calculator scored the same option in the blind test of 11 "
             "December 2026, at the same -$391.6B, so this row is a repeat.",
+        ],
+    },
+    # Lane REVIEW-older-figures: the comparison for the SALT page, whose score is
+    # the cost of ending today's cap. ``repeal_salt_cap`` prices ending a
+    # permanent $10,000 cap, which has not been the law since July 2025.
+    "salt_cap_repeal_current_law": {
+        "description": "Repeal the SALT cap in force today",
+        "policy_factory": create_repeal_salt_cap,
+        "kwargs": {
+            "salt_baseline": SaltCapBaseline(
+                SALT_SCORING_BASELINES["salt_cap_repeal_current_law"]["baseline"]
+            )
+        },
+        # The page's own repeal, which starts in 2026, on the published years.
+        "window_first_year": 2027,
+        "expected_10yr": 916.3,
+        "source": "Tax Foundation, Options 3.0, Option 28",
+        "benchmark_date": "2026-07",
+        "benchmark_url": (
+            "https://taxfoundation.org/tax-reform-guide/option/"
+            "eliminate-the-state-and-local-tax-deduction-cap/"
+        ),
+        "calibrated_to_target": False,
+        "notes": (
+            "Against the law in force: a $40,400 cap in 2026 that rises 1% a year "
+            "through 2029, then $10,000. Worked out from tax returns by income "
+            "class; nothing fitted."
+        ),
+        "limitations": [
+            "Two things make the figure too small. The state and local taxes "
+            "people could deduct come from 2023 tax returns and are not raised "
+            "to the first year scored, and people who would start itemizing "
+            "once the cap is gone are left out.",
+            "One thing makes it larger: 5% is added because people respond to "
+            "the change. CBO and the Yale Budget Lab support the direction, and "
+            "no source gives the size.",
+            "The Joint Committee on Taxation's July 2025 estimate of the $40,000 "
+            "cap, +$946.2B over FY2025-2034 against a law without a cap, tests "
+            "the same method. It is the row `pl119_21_salt_cap_40k`.",
         ],
     },
 }

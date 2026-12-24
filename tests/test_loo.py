@@ -304,6 +304,7 @@ def test_rows_that_never_had_a_constant_stay_out_of_the_held_out_mean(suite):
         "eitc_childless_2021_indexed",
         "employer_health_limit_median",
         "gains_at_death_no_exemption",
+        "salt_cap_repeal_current_law",
     }
     for case_id in loo.NEVER_FITTED_CASES:
         assert case_id not in included, case_id

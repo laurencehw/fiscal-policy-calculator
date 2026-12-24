@@ -71,8 +71,6 @@ DESIGN_DIFFERS = {
         "rate_schedule",
         "starting_law",
     },
-    # Penn Wharton's figure repeals a $10,000 cap that never expires.
-    "salt-cap-repeal": {"salt_baseline"},
 }
 
 

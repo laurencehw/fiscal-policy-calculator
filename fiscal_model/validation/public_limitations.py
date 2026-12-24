@@ -416,12 +416,20 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     # --- Tax expenditures ---------------------------------------------------
     "salt-cap-repeal": (
-        "Penn Wharton's published figure repeals a permanent $10,000 cap. Under "
-        "current law the cap is $40,000 until 2029, so this page's figure, "
-        "which repeals current law's cap, is smaller.",
-        "New itemizers who return once the cap is lifted are not observed in "
-        "the IRS data from the $10,000-cap years, so the response is "
-        "understated.",
+        "The state and local taxes people could deduct come from 2023 tax returns "
+        "and are not raised to today's level, so the score is too low.",
+        "People who would start to itemize once the cap is gone are left out, "
+        "which also makes the score too low.",
+        "The score includes 5% for responses to the change, such as states that "
+        "raise taxes once people can deduct them again. CBO and the Yale Budget "
+        "Lab support the direction. I found no source for the size.",
+        "The same method falls short of a second published figure by more. The "
+        "Joint Committee on Taxation estimated in July 2025 that today's cap "
+        "raises $946B over fiscal 2025 to 2034, compared with letting the cap "
+        "expire. The calculator gives $646B on the same terms.",
+        "Older estimates start from other laws. In 2024 Penn Wharton put the cost "
+        "of ending the cap at $1,169B if a $10,000 cap were permanent, and at "
+        "$197B if it expired after 2025.",
     ),
     "salt-cap-40k-permanent": (
         _NO_ROW,

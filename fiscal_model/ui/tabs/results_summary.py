@@ -1008,35 +1008,24 @@ def ptc_repeal_baseline_caption(policy: Any, result: Any) -> str:
     )
 
 
-#: The published figure each SALT reform used to report, and the baseline it
-#: was measured on. Keyed by the reform's action, because the two reforms are
-#: scored by different houses against different counterfactuals and a caption
-#: that named only one of them would be wrong for the other half the time.
+#: What the published scores of each SALT reform are measured against, keyed by
+#: the reform's action.
 _SALT_BASELINE_CONTRAST = {
     "expand": (
-        r"Penn Wharton's \$1,169B, which this preset used to report, prices "
-        r"the same repeal against a baseline where the \$10,000 cap is "
-        r"permanent; the same paper prices it at \$197B against a baseline "
+        r"The published score this is compared with, Tax Foundation's \$916B "
+        r"for 2027-2036, is measured against the same law. Penn Wharton's "
+        r"\$1,169B prices the same repeal against a baseline where the "
+        r"\$10,000 cap is permanent, and the same paper's \$197B against one "
         r"where the cap lapses."
     ),
     "eliminate": (
         r"CBO's \$1,621B (Option 49) prices the same repeal against its "
         r"February 2024 baseline, in which the \$10,000 cap lapsed after 2025 "
-        r"and the deduction is uncapped for nine of the ten years scored."
+        r"and the deduction is uncapped for nine of the ten years scored. The "
+        r"check against that score runs on CBO's baseline, so its percentage "
+        r"says nothing about the figure above."
     ),
 }
-
-#: The sentence that stops a validation badge from being read as a check on
-#: the figure above it. A benchmark is scored on **its own document's**
-#: baseline, which for both SALT rows is not current law, so the scorecard's
-#: percentage answers a different question from the headline — and a green
-#: badge beside a number a third smaller than the published one would
-#: otherwise read as a contradiction rather than as two baselines.
-_SALT_BENCHMARK_DISCLAIMER = (
-    "This model's validation row is scored on that published baseline rather "
-    "than on this one, so the percentage it reports is a check on the "
-    "benchmark and not on the figure above."
-)
 
 
 def salt_current_law_caption(policy: Any, result: Any) -> str:
@@ -1045,11 +1034,7 @@ def salt_current_law_caption(policy: Any, result: Any) -> str:
     Every SALT score is a difference between two worlds, and the number a user
     reads is meaningless without the second one: Penn Wharton prices repealing
     the cap at $1,169B against a permanent $10,000 cap and at $197B against a
-    world where it lapses, in the same paper. Until 2026-09-11 this module
-    scored a fitted $96B/yr, which is the permanent-$10,000-cap answer, on a
-    window in which the cap is $40,400 — so the shipped preset fell by about a
-    third when the baseline became current law, and Decision 6 says a moved
-    number ships with its explanation rather than in silence.
+    world where it lapses, in the same paper.
 
     Computed from the scored result and from ``salt_cap_schedule`` rather than
     from a stored figure, so the caption cannot drift from the number above it
@@ -1092,15 +1077,12 @@ def salt_current_law_caption(policy: Any, result: Any) -> str:
     )
 
     return (
-        f"Measured against **current law**, not against the baseline this "
-        f"reform's published score uses. P.L. 119-21 sec. 70120 sets the "
+        f"Measured against **current law**. P.L. 119-21 sec. 70120 sets the "
         rf"limitation at \${opening.limitation_amount:,.0f} in {first}, rising "
         f"1% a year through 2029 and phasing down by 30 cents per dollar of "
         rf"modified AGI above \${opening.threshold_amount:,.0f}"
         f"{reversion_clause} — so over FY{first}-FY{last} this scores "
-        rf"\${abs(total):,.0f}B. {_SALT_BASELINE_CONTRAST[policy.action]} The "
-        f"target has not moved — the baseline the app scores on has. "
-        f"{_SALT_BENCHMARK_DISCLAIMER}"
+        rf"\${abs(total):,.0f}B. {_SALT_BASELINE_CONTRAST[policy.action]}"
     )
 
 
