@@ -8,7 +8,9 @@ Models revenue and spending effects from climate/energy policy changes including
 4. Clean energy standards
 
 Key estimates:
-- IRA clean energy credits total: ~$783B/10yr (CBO March 2024, revised up from $369B)
+- IRA clean energy credits total: $783B over ten years, typed in. No CBO or JCT
+  document prints it. Tax Foundation's May 2025 estimate of full repeal is $851B
+  over 2025-2034.
 - Carbon tax $50/ton: raises ~$1.7T/10yr. The behavioral factor below was set
   to give that round total, which no publication has. Tax Foundation's 2019
   estimate of the same tax is $1,877B over 2020-2029.
@@ -16,7 +18,6 @@ Key estimates:
 - IRA extension beyond 2032: costs ~$400B additional
 
 References:
-- CBO (2024): Budgetary Effects of IRA Energy-Related Tax Provisions
 - EPA (2023): Social Cost of Carbon — $51/ton (Biden administration)
 - CBO (2023): Effects of a Carbon Tax on the U.S. Economy
 - EIA (2024): Annual Energy Outlook — U.S. CO2 emissions baseline
@@ -40,7 +41,8 @@ class ClimatePolicyType(Enum):
 
 # Baseline data calibrated to CBO/JCT and EPA estimates
 CLIMATE_BASELINE = {
-    # IRA clean energy credits (CBO March 2024 revised estimate)
+    # IRA clean energy credits. Typed in; no document prints the total
+    # (`repeal_ira_credits` in validation/benchmark_sources.py records the search).
     "ira_total_10yr_billions": 783.0,       # Total IRA clean energy credits over 10 years
     "ira_ev_credits_10yr_billions": 200.0,  # EV tax credits (30D, 45W)
     "ira_renewable_10yr_billions": 250.0,   # Renewable energy PTC/ITC (45, 48)
@@ -409,7 +411,7 @@ CLIMATE_VALIDATION_SCENARIOS = {
     "repeal_ira_credits": {
         "description": "Full repeal of IRA clean energy credits",
         "expected_10yr": 783.0,
-        "source": "CBO (2024)",
+        "source": "the typed-in total above; unpublished",
     },
     "carbon_tax_50": {
         "description": "Carbon tax at $50/ton with 5% escalator",

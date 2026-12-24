@@ -1233,7 +1233,7 @@ class TaxExpenditurePolicy(TaxPolicy):
             # the baseline that contains it. That is deliberately not
             # year-indexed the way `eliminate` is, and the asymmetry is real:
             # `eliminate_salt` is scored by CBO on a 2026+ window where the
-            # $10,000 cap has lapsed, while the $1,100B repeal figure
+            # $10,000 cap has lapsed, while Penn Wharton's repeal estimate
             # presupposes it binds. The contradiction is in the two sources,
             # not in this rule; see `planning/lanes/L6_tax_expenditures.md`.
             limitation = data.get("limitation")

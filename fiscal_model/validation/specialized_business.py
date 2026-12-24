@@ -262,7 +262,7 @@ def validate_all_expenditures(verbose: bool = True) -> list[ValidationResult]:
         print("")
         print("Base broadening options:")
         print("  - Limit the employer health exclusion (CBO, 2026): ~$826B revenue gain")
-        print("  - Repeal SALT cap: ~$1.1T cost")
+        print("  - Repeal the SALT cap (Tax Foundation, 2026): ~$916B cost")
         print("  - Tax gains at death, no exemption (CBO, 2026): ~$758B revenue gain")
 
     return results

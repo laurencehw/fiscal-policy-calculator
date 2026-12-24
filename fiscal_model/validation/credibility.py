@@ -681,8 +681,8 @@ def format_band_caption(
             head += "."
 
     return head + (
-        " Read off the pre-registered tier only — not the calibrated tiers, "
-        "whose agreement is by construction. It is the observed spread of this "
+        " Read off the pre-registered tier only, because the calibrated rows "
+        "were set from existing figures. It is the observed spread of this "
         "model against published scores for this class of policy, not a "
         "confidence interval."
     )

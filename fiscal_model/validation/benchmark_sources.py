@@ -243,8 +243,8 @@ _TREASURY = "U.S. Treasury, Office of Tax Analysis"
 # note. Those rows say so in their ``note``; the citation is to what was
 # actually read, never to a PDF nobody opened.
 _CRS_TCJA_EXTENSION = (
-    "Congressional Research Service, R48286, 'Reference Table: Expiring "
-    "Provisions in the Tax Cuts and Jobs Act (TCJA, P.L. 115-97)'"
+    "Congressional Research Service, R48286, 'Expiring Provisions of "
+    "P.L. 115-97 (the Tax Cuts and Jobs Act): Economic Issues'"
 )
 _CRS_TCJA_EXTENSION_URL = (
     "https://www.congress.gov/crs_external_products/R/HTML/R48286.web.html"
@@ -404,10 +404,10 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "effect of the refundable portion). The repository carried $178B, "
             "9.5% higher, from no stated table; the Wave 4 provenance lane "
             "adopted this figure through the ledger "
-            "(`biden_eitc_childless.v1` -> `.v2`). The credits module's "
-            "per-unit constant is still fitted to the superseded $178B and was "
-            "deliberately not retuned, which is exactly why the row now "
-            "reports a real 9.5% instead of a bookkeeping 0.0%."
+            "(`biden_eitc_childless.v1` -> `.v2`). The calculator's amount had "
+            "been set to the superseded $178B. Since 2026-12-24 it is worked "
+            "out worker by worker on the household file "
+            "(planning/lanes/REVIEW_older_figures.md)."
         ),
     ),
     BenchmarkSource(
@@ -434,7 +434,10 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "rate to 21%, jurisdiction-by-jurisdiction calculation. The row "
             "title also bundles 'limit inversions, and make related reforms', "
             "which the module does not implement and Treasury does not split, "
-            "so the residual is an upper bound on the module's own miss. No page "
+            "so the residual is an upper bound on the module's own miss. The "
+            "module's settings were chosen to come to the superseded $280B, so "
+            "the row is grouped with the tuned ones "
+            "(planning/lanes/REVIEW_older_figures.md). No page "
             "shows this row since 2026-12-23. The page scores today's law, "
             "through `foreign_profits_full_rate`."
         ),
@@ -505,7 +508,10 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "target is still provisions it does not carry. The 'BEAT "
             "replacement' named in the repository's old description is not in "
             "the FY2025 volume at all — SHIELD was an FY2022 row ($390,051M) "
-            "that the UTPR replaced."
+            "that the UTPR replaced. About two thirds of the module's amount "
+            "comes from the settings chosen for `biden_gilti_reform`, so this "
+            "row is grouped with the tuned ones too "
+            "(planning/lanes/REVIEW_older_figures.md)."
         ),
     ),
     BenchmarkSource(
@@ -811,10 +817,10 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "3.5% from the five-year figure and 66.8% from the ten-year one, "
             "i.e. a five-year cost sitting in a ten-year column. CRS R47846 "
             "states the same 10-year figure as '-$1.4 trillion "
-            "(FY2025-FY2034)'. The AMT module's annual constant is still "
-            "fitted to the superseded $450B and was deliberately not retuned, "
-            "which is why the entry now reports in the unfitted-reconstruction "
-            "tier at -66.8%."
+            "(FY2025-FY2034)'. The AMT module's annual amount had been set to "
+            "the superseded $450B. Since 2026-12-24 the row is worked out from "
+            "TPC's projection of who would have paid the tax and how much "
+            "(planning/lanes/REVIEW_older_figures.md)."
         ),
         alternatives=(
             "JCT, JCX-35-25 (1 July 2025), AMT-exemption row of P.L. 119-21: "
@@ -1010,7 +1016,9 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "document; bet 3b (`extend_enhanced_ptc.v2` -> `.v3`) keeps that "
             "lane's rule, a figure on its own window from a named document, "
             "and applies it to the window the runner actually uses. The PTC "
-            "module's annual was not retuned."
+            "module's annual amount was set in December 2025 to come to about "
+            "$350B, this letter's figure, so the row is grouped with the tuned "
+            "ones (planning/lanes/REVIEW_older_figures.md)."
         ),
         alternatives=(
             "CBO/JCT, publication 60437 (June 2024): $335B over FY2025-2034, "
@@ -1812,7 +1820,9 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "'Presently Unavailable', so all three clean-vehicle credits are "
             "outside the total. An acknowledged-incomplete total is a lower "
             "bound, and adopting a lower bound as a point target would "
-            "measure the missing lines."
+            "measure the missing lines. The climate module still carries the "
+            "superseded $783B as its typed-in total, so the row is grouped with "
+            "the tuned ones (planning/lanes/REVIEW_older_figures.md)."
         ),
         alternatives=(
             "JCT JCX-7-23, H.R. 2811 Title III NET TOTAL: $515.078B over "
@@ -2331,15 +2341,16 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "JCT's nearest figure, JCX-46-17 item I.D.1, is $1,253.4B over "
             "FY2018-2027 but repeals most itemized deductions while *keeping* "
             "$10,000 of real property tax, so it is both broader and narrower "
-            "than this policy. Baseline caveat recorded rather than corrected: "
-            "CBO measures the option on a baseline where the cap lapses after "
-            "2025, and P.L. 119-21 has since replaced that world with a "
-            "$40,000 cap through 2029 reverting to $10,000 in 2030 — a model "
-            "gap needing a baseline-vintage concept the module does not have. "
-            "Not leakage: PR #100 replaced the leaked `annual_cost_no_cap = "
-            "120.0` (the superseded target over ten) with $89.55B computed "
-            "from IRS SOI Table 2.1, so this revision retires the last echo of "
-            "that constant rather than creating a new one."
+            "than this policy. CBO measures the option on a baseline where the "
+            "cap lapses after 2025, and P.L. 119-21 has since replaced that "
+            "world with a $40,000 cap through 2029 reverting to $10,000 in "
+            "2030. The row is priced on CBO's lapsed cap "
+            "(`scenarios.SALT_SCORING_BASELINES`). Not leakage: PR #100 "
+            "replaced the leaked `annual_cost_no_cap = 120.0` (the superseded "
+            "target over ten) with $89.55B computed from IRS SOI Table 2.1. The "
+            "factory kept an amount set to the superseded target until "
+            "2026-12-24, when planning/lanes/REVIEW_older_figures.md took it "
+            "out."
         ),
         alternatives=(
             "JCT JCX-46-17 (2 November 2017) item I.D.1, a broader itemized-"
@@ -2613,8 +2624,8 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "JCT JCX-35-25's row for P.L. 119-21's actual SALT provision (a "
             "$40,000 cap through 2029 reverting to $10,000 in 2030): +$946.2B "
             "over FY2025-2034 — carried separately here as "
-            "`pl119_21_salt_cap_40k`, and the nearest current-law anchor now "
-            "that 'repeal the $10,000 cap' describes no live reform.",
+            "`pl119_21_salt_cap_40k`. Ending the cap on today's law is "
+            "`salt_cap_repeal_current_law`.",
             "JCT JCX-67-17 item I.D.1, the cost of *imposing* the cap bundled "
             "with several other itemized-deduction repeals: $668.4B over "
             "FY2018-2027.",
@@ -3180,7 +3191,10 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         published_10yr_billions=-1_877.0,
         note=(
             "Target revised 2026-12-23 (target_revisions.carbon_tax_50.v2) "
-            "from -$1,700B, which was the climate module's own calibration. "
+            "from -$1,700B, which was the climate module's own calibration. The "
+            "module's response factor was set by hand to come to that total, so "
+            "the row is grouped with the tuned ones "
+            "(planning/lanes/REVIEW_older_figures.md). "
             "Lane H9 searched on 2026-09-09, recorded that no published "
             "ten-year estimate of this design existed, and missed this one. "
             "It is the same design, $50 a metric ton rising 5 percent a year, "
