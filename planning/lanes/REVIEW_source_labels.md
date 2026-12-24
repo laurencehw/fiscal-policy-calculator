@@ -254,3 +254,87 @@ No starting package changes. The packages leave out every tariff and every archi
   the first year and half as much in the second. On those years the calculator's amount would
   come to 540, which is 22% under. A later change will run every row on the years of its
   published figure.
+
+## 7. Outturn
+
+*Written 2026-12-24, in this lane's last commit.*
+
+### 7.1 Against §3 and §6.3
+
+* **No calculator score moved.** I compared the export with `main` for all 61 proposals: the
+  ten-year score, the score with economic feedback and every yearly figure are the same.
+* **Every reading in the table in §6.3 came out as written there**, from 105 of 114 to the
+  held-out test at 31.6%.
+* **Build.** The list prices moved as §2.5 and §6.2 say. The five starting packages hold the
+  same policies in the same order.
+
+### 7.2 What I built differently from the plan
+
+* **Build's archived rows.** §2.5 says that Build does not offer them. It does not add them up,
+  but it still lists them and still opens old links to them, so their prices had to be right
+  as well.
+* **The audit page** has a table by publisher. It gives rows without a published score a line
+  of their own. Before, they were counted under the organization that their source text
+  named.
+* **"Where outside scorers disagree"** on the same page credited Yale's estimate of the
+  reciprocal tariffs to CRFB, which had reprinted it, and showed JCT's two Pillar Two
+  scenarios as two scorers who disagree. It now names who made each estimate and lists a
+  policy only when two different scorers have a figure for it.
+* **Home** counts only the proposals with a published score and gives both averages.
+* **Three pages described their own score wrongly.** The child credit extension said that its
+  score is built from families, and it repeats $60B a year. The page on drug negotiation said
+  50 drugs, and the design is 50 a year. The page on double enforcement now gives what the
+  money brings in and what it costs.
+* **Two lines went that were not so.** On the five tariff pages, "Why the estimates differ"
+  said that the check answers a different question, over a difference of 0.04%. On nine
+  archived pages, a line gave the policy's price in a sum on Build that leaves archived
+  policies out.
+* **The tests.** One reads every reason and rejects a sentence that says nobody has scored a
+  policy. Two of mine had said so and were wrong (§6.1).
+
+### 7.3 Findings kept for later
+
+* **Ten rows in the real-policy group were once tuned to an older figure for the same
+  policy**, and their pages say that they were not tuned to match. $B over ten years:
+
+  | row | compared with | calculator | gap | was set to |
+  |---|--:|--:|--:|--:|
+  | `extend_enhanced_ptc` | 350.0 | 365.7 | 4.5% | 350.0 |
+  | `repeal_salt_cap` | 1,169.0 | 1,155.6 | 1.1% | 1,100.0 |
+  | `ira_enforcement` | −180.4 | −188.9 | 4.7% | −200.0 |
+  | `repeal_ira_credits` | −851.0 | −783.0 | 8.0% | −783.0 |
+  | `carbon_tax_50` | −1,877.0 | −1,714.8 | 8.6% | −1,700.0 |
+  | `biden_eitc_childless` | 162.6 | 178.0 | 9.5% | 178.0 |
+  | `ctc_extension` | 692.8 | 600.0 | 13.4% | 600.0 |
+  | `eliminate_salt` | −1,621.0 | −1,260.3 | 22.3% | −1,200.0 |
+  | `eliminate_mortgage` | −367.9 | −256.8 | 30.2% | −300.0 |
+  | `extend_tcja_amt` | 1,357.1 | 450.9 | 66.8% | 450.0 |
+
+  The first is a plain mistake. Its constant was set to about $350B, which is the figure it is
+  compared with now, so it belongs with the tuned rows. The others need a sentence on their
+  pages. This is the next change.
+* **`ira_enforcement` compares two different things.** The calculator's 188.9 is after the
+  money is paid for, and CBO's 180.4 is before. That is also in the next change.
+* **The withdrawn negotiation row could come back.** The ledger says it returns when somebody
+  publishes a ten-year score of expanding the program after the 2022 law. The FY2024 budget
+  prints one: −160 over FY2024–2033. The calculator gives −25.8 for those years, 84% less. I
+  left the row withdrawn, because the budget does not say how many drugs it would add. Bringing
+  it back would raise the average for real proposals, and that decision is the owner's, like
+  withdrawing any of the other nine.
+
+### 7.4 What waits for the owner
+
+* **One draft note** on a gap over 15%, for the steel tariff. It is not on the site until
+  approved: "This calculator taxes more imports: $219.4B a year, from CBO's list of steel and
+  aluminum products as of 15 November 2025. Tax Foundation counted about $97B in March 2025,
+  before the Commerce Department added 407 product categories in August."
+* **Two records in the published-estimates ledger**, marked `pending_check`: Tax Foundation's
+  123.9 and the Tax Policy Center's 692.8. The first comes from a copy of a page that has been
+  rewritten and may be misprinted (§6.4), so it needs a second pair of eyes.
+
+### 7.5 Checks
+
+The full Python suite ran on the commit with the export: 6,606 tests passed, 7 were skipped and
+one failed. That one counts the rows that ever left the tuned group. It names the child credit
+row now and passes. All 532 website tests pass, and so do the type checks, the build, the layout
+check over 74 page views, `ruff` and the two accuracy limits that CI applies.
