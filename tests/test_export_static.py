@@ -79,29 +79,30 @@ def test_the_export_is_deterministic(exported: Path, tmp_path: Path):
     assert first == second
 
 
-def test_only_published_scores_are_flagged_published(exported: Path):
-    """The site prints a ``cbo_score`` as "published" only when the flag is set.
+#: The proposals nobody has scored: ``CBO_SCORE_MAP`` keeps a reference figure
+#: for each that no document prints.
+NO_PUBLISHED_SCORE = {
+    "aca-ptc-repeal",
+    "charitable-deduction-cap",
+    "ctc-extension",
+    "drug-negotiation-expand",
+    "drug-reference-pricing",
+    "irs-enforcement-double",
+    "pillar-two-adoption",
+    "tariff-steel-aluminum-25pct",
+}
 
-    The eight below carry a figure in ``CBO_SCORE_MAP`` that no document prints
-    for the policy: two are withdrawn targets and six are reference amounts.
-    """
+
+def test_only_published_scores_are_flagged_published(exported: Path):
+    """The site prints a ``cbo_score`` as "published" only when the flag is set."""
     index = _read(exported / "presets" / "index.json")["presets"]
     unpublished = {p["id"] for p in index if p["cbo_score"] is not None and not p["cbo_published"]}
-    assert unpublished == {
-        "aca-ptc-repeal",
-        "charitable-deduction-cap",
-        "ctc-extension",
-        "drug-negotiation-expand",
-        "drug-reference-pricing",
-        "irs-enforcement-double",
-        "pillar-two-adoption",
-        "tariff-steel-aluminum-25pct",
-    }
+    assert unpublished == NO_PUBLISHED_SCORE
     assert all(not p["cbo_published"] for p in index if p["cbo_score"] is None)
 
 
 def test_a_build_row_links_the_page_that_prints_its_figure(exported: Path):
-    """Each CBO spending option opens its own page; a withdrawn figure links nothing."""
+    """Each CBO spending option opens its own page, and the calculator's own figure links nothing."""
     from fiscal_model.app_data import CBO_SCORE_MAP
     from fiscal_model.preset_ids import label_for_preset_id
     from fiscal_model.spending_options import SPENDING_OPTIONS
@@ -111,7 +112,21 @@ def test_a_build_row_links_the_page_that_prints_its_figure(exported: Path):
         assert rows[option.build_id]["source_url"].startswith("https://www.cbo.gov/"), option.build_id
     for build_id, row in rows.items():
         entry = CBO_SCORE_MAP[label_for_preset_id(build_id)]
-        assert row["source_url"] == ("" if "withdrawn_target_billions" in row else entry.get("source_url") or "")
+        assert row["source_url"] == ((entry.get("source_url") or "") if row["cbo_published"] else ""), build_id
+
+
+def test_build_lists_an_unscored_policy_at_the_calculators_own_figure(exported: Path):
+    """A list price is a published estimate, or this calculator's score and labeled so."""
+    rows = {row["build_id"]: row for row in _read(exported / "build-catalog.json")}
+    assert {build_id for build_id, row in rows.items() if not row["cbo_published"]} == NO_PUBLISHED_SCORE
+    for build_id in NO_PUBLISHED_SCORE:
+        own = _read(exported / "presets" / f"{build_id}.json")["conventional"]["ten_year_deficit_impact"]
+        row = rows[build_id]
+        assert row["score"] == round(own, 1), build_id
+        assert row["source"] == export_static.OWN_LIST_PRICE_SOURCE
+        assert row["source_date"] == row["source_url"] == ""
+    published = [row for row in rows.values() if row["cbo_published"]]
+    assert all("calculator" not in row["source"].lower() for row in published)
 
 
 def test_law_status_reaches_the_site(exported: Path):
