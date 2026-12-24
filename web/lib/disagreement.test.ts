@@ -137,6 +137,35 @@ test("the last row does not repeat the years a note or the row above already gav
   assert.match(forPreset("carbon-tax-50")!.steps.at(-1)!.why, /The published figure covers 2020-2029, and the calculator was run on FY2025-2034\./);
 });
 
+test("a check whose run lands on the page's figure is not called a different question", () => {
+  // The five tariff checks start a year earlier, which moves them by less than a tenth of a percent.
+  for (const info of presets().filter((p) => p.id.startsWith("tariff-"))) {
+    const d = forPreset(info.id)!;
+    assert.equal(d.steps.length, 2, info.id);
+    assert.doesNotMatch(disagreementLead(d, "the publisher"), /different questions/, info.id);
+    const end = d.steps[0].value + d.steps[1].change!;
+    assert.ok(Math.abs(end - d.steps[1].value) < 1e-9, info.id);
+  }
+  // A real difference in years keeps its row, however small.
+  assert.equal(forPreset("eitc-childless-expansion")!.steps.length, 3);
+});
+
+test("the run claims the published figure's years only where both are on record", () => {
+  const cred = { own_row_tier: "reconstruction", own_row_official_billions: -100, own_row_model_billions: -90, own_row_scored_window: "FY2025-2034" };
+  const label = (own_row_window?: string) =>
+    explainDisagreement({
+      pageValue: -120,
+      pageWindow: "FY2026-2035",
+      pageBaseline: "CBO February 2026 baseline",
+      cred: { ...cred, own_row_window } as never,
+      producer: "Tax Foundation",
+      miss: null,
+    })!.steps[1].label;
+  assert.equal(label("FY2025-2034"), "Calculator on the published estimate's terms: FY2025-2034");
+  assert.equal(label("FY2027-2036"), "Calculator on the published estimate's terms except its years: FY2025-2034");
+  assert.equal(label(), "Calculator on the published estimate's terms except its years: FY2025-2034");
+});
+
 test("baseline law reads as values and baseline vintage as data (owner, 12 Dec 2026)", () => {
   assert.equal(CAUSE_SOURCE.baseline_law, "values");
   assert.equal(CAUSE_SOURCE.window_shift, "values");

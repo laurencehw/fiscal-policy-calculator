@@ -119,4 +119,7 @@ test("Explore warns when Build will list the policy at another figure (second re
   assert.equal(buildPriceNote(null, -309.76, money), "");
   // Without a published score, Build lists the calculator's own figure, so there is nothing to explain.
   assert.equal(buildPriceNote({ score: -100, source: "This calculator (no published score)", cbo_published: false }, -50, money), "");
+  // Build never adds up a score measured against the law before July 2025.
+  const archived = { score: 692.8, source: "Tax Policy Center", cbo_published: true, status: { pre_2025_law: true } };
+  assert.equal(buildPriceNote(archived, 600, money), "");
 });

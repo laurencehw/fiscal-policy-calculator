@@ -157,15 +157,20 @@ export function scaleOf(rows: ExploreRow[]): number {
  * the policy at a different figure. Explore leads with this calculator's
  * score; Build sums list prices, so a reader who clicks through otherwise
  * meets a second number with no warning (second external review, 2026-11-17).
- * Empty when the figures agree to the tenth of a billion, when Build has no row,
+ * Empty when the figures agree to the tenth of a billion, when Build has no row
+ * or leaves the policy out of its totals (a score against the law before July 2025),
  * or when Build lists this calculator's own score because no published one is on file.
  */
 export function buildPriceNote(
-  row: { score: number; source: string; cbo_published?: boolean } | null | undefined,
+  row:
+    | { score: number; source: string; cbo_published?: boolean; status?: { pre_2025_law?: boolean } | null }
+    | null
+    | undefined,
   calculator: number,
   money: (value: number) => string,
 ): string {
-  if (!row || row.cbo_published === false || !Number.isFinite(row.score) || !Number.isFinite(calculator)) return "";
+  if (!row || row.status?.pre_2025_law || row.cbo_published === false) return "";
+  if (!Number.isFinite(row.score) || !Number.isFinite(calculator)) return "";
   if (Math.abs(row.score - calculator) < 0.05) return "";
   return `In Build's sum of list prices this policy counts at ${money(row.score)}, ${row.source}'s published score, not the calculator's ${money(calculator)}. Build leads with the calculator's own total and shows that sum beside it.`;
 }
