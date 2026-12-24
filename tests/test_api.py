@@ -31,6 +31,7 @@ class _DummyScoringResult:
     def __init__(self) -> None:
         self.years = np.arange(2026, 2036)
         self.static_revenue_effect = np.full(10, 5.0)
+        self.static_spending_effect = np.zeros(10)
         self.static_deficit_effect = np.full(10, -5.0)
         self.behavioral_offset = np.full(10, 1.0)
         self.final_deficit_effect = np.full(10, -4.0)
