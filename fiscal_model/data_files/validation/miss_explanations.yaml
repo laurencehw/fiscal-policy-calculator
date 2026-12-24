@@ -38,9 +38,16 @@
 # March 2025, so the approved words, which said nobody had published one, no
 # longer hold. The owner approved the new words by merging pull request 410, whose
 # text quoted them.
-# 2026-12-24, lane REVIEW-irs-funding: double_enforcement is a draft again. The row
+# 2026-12-24, lane REVIEW-irs-funding: double_enforcement was a draft again. The row
 # now scores the IRS plan in the 2025 budget by CBO's method, so the approved words,
 # which described a start-up period and two constants of the old one, no longer hold.
+# The owner approved the new words by merging pull request 412, whose text quoted them.
+# 2026-12-24, lane REVIEW-older-figures: extend_tcja_amt and eliminate_salt are drafts
+# again. Both rows are worked out now, on the law their published figure starts from,
+# so a cause the owner had approved for each of them is gone. ctc_extension and
+# repeal_salt_cap pass 15 percent for the first time, for the same reason, and arrive
+# as drafts. biden_full_international and biden_gilti_reform keep their words and
+# moved to the tuned group.
 
 schema_version: 1
 entries:
@@ -118,7 +125,7 @@ entries:
           - notes
 
   biden_full_international:
-    tier: reconstruction
+    tier: fitted
     status: approved
     approved_at: "2026-12-07"
     # Open note when the owner approved this as drafted: Confirm ordering between the undertaxed profits rule base gap and the package scope mismatch.
@@ -138,7 +145,7 @@ entries:
           - target_note
 
   biden_gilti_reform:
-    tier: reconstruction
+    tier: fitted
     status: approved
     approved_at: "2026-12-07"
     # Open note when the owner approved this as drafted: The row's notes name both the single-pool GILTI approximation and bundled inversion rules without saying which accounts for more of the gap.
@@ -325,10 +332,22 @@ entries:
         drawn_from:
           - known_limitations
 
-  double_enforcement:
+  ctc_extension:
     tier: reconstruction
     status: draft
     approved_at: null
+    needs: null
+    causes:
+      - code: window_shift
+        summary: "This row counts ten full years, FY2026-2035, at one average of $80.0B. The published figure covers FY2025-2034, with nothing in the first year and $38.8B in the second."
+        share_note: "The published figure's other eight years average $81.8B, so the two are close on what a full year costs."
+        drawn_from:
+          - known_limitations
+
+  double_enforcement:
+    tier: reconstruction
+    status: approved
+    approved_at: "2026-12-24"
     # Approved on 2026-12-07 and replaced on 2026-12-24: "The nearest published figure, Treasury's $320 billion, is the yield on an $80 billion increase in IRS funding on a pre-IRA baseline..." and "This calculator applies a 4-year ramp, a base return on investment of 4.0, and a 0.80 diminishing-returns factor over 10 years..."
     needs: null
     causes:
@@ -355,18 +374,16 @@ entries:
 
   eliminate_salt:
     tier: reconstruction
-    status: approved
-    approved_at: "2026-12-07"
-    # Open note when the owner approved this as drafted: The row's notes document the lapsed-cap versus P.L. 119-21 baseline gap and note that the no-cap base comes from IRS SOI Table 2.1 ($89.55 billion), but do not state why the SOI-derived figure sits below CBO's $1,621.0 billion on the same lapsed-cap baseline.
+    status: draft
+    approved_at: null
+    # Approved on 2026-12-07 and replaced on 2026-12-24: "CBO scores eliminating the SALT deduction on a baseline where the $10,000 cap lapses after 2025, before P.L. 119-21 set a $40,000 cap through 2029 reverting to $10,000 in 2030, and this calculator has no baseline-vintage setting for tax expenditures." The row is priced on CBO's lapsed cap now.
     needs: null
     causes:
-      - code: baseline_law
-        summary: "CBO scores eliminating the SALT deduction on a baseline where the $10,000 cap lapses after 2025, before P.L. 119-21 set a $40,000 cap through 2029 reverting to $10,000 in 2030, and this calculator has no baseline-vintage setting for tax expenditures."
+      - code: base_definition_gap
+        summary: "This calculator takes state and local taxes from 2023 tax returns and does not raise them to the first year scored. In CBO's estimate the $10,000 cap also ends after 2025, which brings in people who did not itemize in 2023, and the calculator leaves them out. Both make its figure too small."
         share_note: null
         drawn_from:
           - known_limitations
-          - source_note
-          - target_note
 
   employer_health_limit_median:
     tier: reconstruction
@@ -421,23 +438,16 @@ entries:
 
   extend_tcja_amt:
     tier: reconstruction
-    status: approved
-    approved_at: "2026-12-07"
-    # Open note when the owner approved this as drafted: Confirm whether the unretuned $450 billion annual constant belongs under Different window or baseline or Tax base measured differently.
+    status: draft
+    approved_at: null
+    # Approved on 2026-12-07 and replaced on 2026-12-24: "My figure for this provision is still tied to an earlier $450 billion target, which was a five-year cost in a ten-year column..." and "CRS and CBO also score the AMT extension inside a full TCJA package, where extended rate cuts push more filers into the AMT than a standalone extension would." The first is no longer so.
     needs: null
     causes:
-      - code: window_shift
-        summary: "My figure for this provision is still tied to an earlier $450 billion target, which was a five-year cost in a ten-year column. The published costs are $466.2 billion over FY2025-2029 and $1,357.1 billion over FY2025-2034."
-        share_note: null
-        drawn_from:
-          - source_note
-          - target_reason
       - code: interaction_omitted
-        summary: "CRS and CBO also score the AMT extension inside a full TCJA package, where extended rate cuts push more filers into the AMT than a standalone extension would."
-        share_note: "TPC's T25-0049 standalone counterfactual implies roughly $855 billion against the $1,357.1 billion package score."
+        summary: "CBO scores the higher exemptions inside a full extension of the 2017 law, where lower regular tax rates push more filers into the AMT. This calculator scores the exemptions on their own."
+        share_note: "On the Tax Policy Center's projection the AMT collects $948.9B over these ten years without the extension, so extending the relief alone cannot cost $1,357.1B."
         drawn_from:
           - known_limitations
-          - target_note
 
   fdii_repeal:
     tier: reconstruction
@@ -696,6 +706,18 @@ entries:
         drawn_from:
           - known_limitations
           - source_note
+
+  repeal_salt_cap:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    needs: null
+    causes:
+      - code: base_definition_gap
+        summary: "This calculator takes state and local taxes from 2023 tax returns and does not raise them to the first year scored. It also leaves out people who would start itemizing once the cap is gone. Both make its figure too small."
+        share_note: null
+        drawn_from:
+          - known_limitations
 
   ss_chained_cpi_cola:
     tier: reconstruction
