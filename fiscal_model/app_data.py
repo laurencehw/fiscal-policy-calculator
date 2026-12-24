@@ -391,7 +391,7 @@ CBO_SCORE_MAP = {
         ),
         "notes": (
             "Repeal mortgage interest deduction. Published range "
-            "[-\\$495B, -\\$367.9B]; no agency has scored repeal."
+            "[-\\$495B, -\\$367.9B]; no score of repeal by CBO or JCT was found."
         ),
     },
     "📋 Repeal SALT Cap ($1.17T)": {
@@ -1259,7 +1259,7 @@ PRESET_POLICIES = {
         # is not left to assume it was read off a source.
         "agi_inclusive_base": True,
         "description": (
-            "A 5pp surtax on income above \\$1M, scored on the AGI-inclusive base, with capital gains and qualified dividends included. No official score: nothing published scores this reform, so the figure shown is this calculator's own estimate. The AGI-inclusive base is a design choice, by analogy with the Warren and Medicare surtaxes, not something read from a source."
+            "A 5pp surtax on income above \\$1M, scored on the AGI-inclusive base, with capital gains and qualified dividends included. No official score of it was found, so the figure shown is this calculator's own estimate. The AGI-inclusive base is a design choice, by analogy with the Warren and Medicare surtaxes, not something read from a source."
         ),
         "is_tcja": False,
     },
@@ -1305,7 +1305,7 @@ PRESET_POLICIES = {
         "rate_change": 8.0,
         "threshold": 609_350,
         "description": (
-            "Raise the top marginal rate from 37% to 45% on income above the 37% bracket floor (\\$609,350 for single filers in 2024). It sits at the upper end of progressive proposals. No official score exists for it, so the figure shown is this calculator's own estimate."
+            "Raise the top marginal rate from 37% to 45% on income above the 37% bracket floor (\\$609,350 for single filers in 2024). It sits at the upper end of progressive proposals. No official score of it was found, so the figure shown is this calculator's own estimate."
         ),
         "is_tcja": False,
         "ui_category": "Income Tax",
@@ -1388,7 +1388,7 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Targeted enforcement on returns above \\$400K and large partnerships, at \\$5B a year. No official score: nothing published scores a targeted increase. CBO scores untargeted funding only: \\$20B of funding for a -\\$41B deficit effect and \\$40B for -\\$63B (publication 59972, FY2024-2034). The figure shown is this calculator's own estimate."
+            "Targeted enforcement on returns above \\$400K and large partnerships, at \\$5B a year. No official score of a targeted increase was found. CBO has scored untargeted funding: \\$20B of funding for a -\\$41B deficit effect and \\$40B for -\\$63B (publication 59972, FY2024-2034). The figure shown is this calculator's own estimate."
         ),
         "is_tcja": False,
         "is_enforcement": True,
@@ -1399,7 +1399,7 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Let Medicare choose 50 drugs a year for price negotiation instead of 20, and drop the waiting period for newer drugs. No published score of this design exists. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it."
+            "Let Medicare choose 50 drugs a year for price negotiation instead of 20, and drop the waiting period for newer drugs. No published score of this design is on file. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it."
         ),
         "is_tcja": False,
         "is_pharma": True,
@@ -1421,7 +1421,7 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Cap Medicare drug prices at 120% of the OECD average. No published budget score of this design exists. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it."
+            "Cap Medicare drug prices at 120% of the OECD average. No published budget score of this design is on file. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it."
         ),
         "is_tcja": False,
         "is_pharma": True,
@@ -1432,7 +1432,7 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Expanded negotiation, a universal insulin cap and manufacturer discounts together. No official score: nothing published scores the three combined. The nearest published figures are much smaller components (CBO put the IRA's own negotiation at \\$98.5B over FY2022-2031). The figure shown is this calculator's own estimate. Illustrative: shown for the shape of the policy rather than as an estimate of it."
+            "Expanded negotiation, a universal insulin cap and manufacturer discounts together. No official score of the three combined was found. The nearest published figures are much smaller components (CBO put the IRA's own negotiation at \\$98.5B over FY2022-2031). The figure shown is this calculator's own estimate. Illustrative: shown for the shape of the policy rather than as an estimate of it."
         ),
         "is_tcja": False,
         "is_pharma": True,
@@ -1556,7 +1556,7 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Extend the IRA clean energy credits five years beyond the 2032 sunset. No official score: published figures cover the credits as enacted or their repeal, never a five-year extension. The figure shown is this calculator's own estimate."
+            "Extend the IRA clean energy credits five years beyond the 2032 sunset. No official score was found. The published figures cover the credits as enacted or their repeal, not a five-year extension. The figure shown is this calculator's own estimate."
         ),
         "is_tcja": False,
         "is_climate": True,

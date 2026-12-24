@@ -143,14 +143,14 @@ def test_the_assistant_s_page_text_says_when_nobody_has_scored_the_policy(tmp_pa
         "baseline_vintage": "February 2026",
         "credibility": {
             "own_row_official_billions": None,
-            "no_score_reason": "Nobody has published a score of this limit.",
+            "no_score_reason": "I found no published score of this limit.",
             "closest_published": [closest],
         },
     }
     path.write_text(json.dumps({"id": "example", "conventional": conventional}), encoding="utf-8")
     index_meta = {"cbo_score": -200.0, "cbo_published": False, "cbo_source": "Reference figure, no published score"}
     lines = _preset_json_to_doc(path, index_meta).body.split("\n")
-    assert "Nobody has published a score of this limit." in lines
+    assert "I found no published score of this limit." in lines
     assert (
         "Closest published figure, from CBO, December 2026: A lower limit would raise $825.7B "
         "over FY2027-2036. (https://www.cbo.gov/budget-options/62988)"

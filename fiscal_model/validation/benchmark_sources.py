@@ -1067,7 +1067,14 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "16 December 2025, is association health plans and PBM standards "
             "at -$35.6B); no 2025 or 2026 JCX scores repeal of section 36B; "
             "and the phrase 'premium tax credit' does not appear anywhere in "
-            "Tax Foundation's 86-option *Options 3.0*."
+            "Tax Foundation's 86-option *Options 3.0*. "
+            "SEARCHED AGAIN 2026-12-24 (`planning/lanes/REVIEW_source_labels.md`). "
+            "One of the 2017 estimates named above does print the credits on lines "
+            "of their own: CBO's of the Obamacare Repeal Reconciliation Act, "
+            "$530B over FY2017-2026 (see the alternatives). It is not this row's "
+            "target. The credits end only in 2020, the same bill ends the "
+            "Medicaid expansion and the mandate penalties, which changes how many "
+            "people claim a credit, and it rests on a 2017 forecast."
         ),
         alternatives=(
             "CBO/JCT, publication 51298 (June 2024) Table 2: premium tax "
@@ -1079,6 +1086,11 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "CBO/JCT, publication 51298 (February 2026), the same table: $852B + "
             "$107B = $959B over FY2026-2035, after the larger credits lapsed. "
             "Also a projection.",
+            "CBO, publication 52939 (19 July 2017), the Obamacare Repeal "
+            "Reconciliation Act as an amendment to H.R. 1628, Table 3: the "
+            "premium tax credits' lines fall by $449B of outlays and $81B of "
+            "revenue, $530B together, over FY2017-2026. The credits end in 2020. "
+            "The same bill cuts Medicaid spending by $842B.",
         ),
     ),
     BenchmarkSource(
@@ -1143,9 +1155,19 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "DEFINED on is now a counterfactual. Since 2026-12-23 the "
             "proposal's page is scored on today's law and compared with Tax "
             "Foundation's figure through a row of its own, "
-            "`amt_repeal_current_law`. This row stays on the older law."
+            "`amt_repeal_current_law`. This row stays on the older law. "
+            "SEARCHED AGAIN 2026-12-24 (`planning/lanes/REVIEW_source_labels.md`): "
+            "two more published scores of repeal were read, and both are in the "
+            "alternatives. Neither covers this row's years, and only the first is "
+            "on its law."
         ),
         alternatives=(
+            "Tax Foundation (8 June 2021), Option 60 of *Options for Reforming "
+            "America's Tax Code 2.0*: $395.1B conventional over 2022-2031, on the "
+            "law of that time, in which the larger exemption ends after 2025.",
+            "JCT, JCX-52-17 (9 November 2017) p. 2, item I.F, 'Repeal of "
+            "Alternative Minimum Tax on Individuals', from 2018: $706.7B over "
+            "FY2018-2027, one part of the Senate's tax bill.",
             "Tax Foundation *Options 3.0* Option 38: +$271.1B conventional "
             "over 2027-2036, on a post-P.L. 119-21 baseline -- the opposite "
             "baseline to this benchmark's design.",
@@ -1687,9 +1709,19 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "only mismatch — Treasury scored its $80B on a **pre-IRA** "
             "baseline in 2021, while this preset scores its increment on top "
             "of the IRA's $80B, so a 6% agreement between the two would "
-            "measure nothing."
+            "measure nothing. SEARCHED AGAIN 2026-12-24 "
+            "(`planning/lanes/REVIEW_source_labels.md`): the FY2025 Budget scores "
+            "the nearest amount of money on top of the 2022 law (see the "
+            "alternatives). Its $341B may be where the -$340B came from, but it "
+            "is for $104B of money and before the cost, where this row has about "
+            "$160B and the module's score is after the cost. A later lane rebuilds "
+            "the comparison on the budget's own amount."
         ),
         alternatives=(
+            "President's FY2025 Budget (March 2024), Table S-6, 'Extend investments "
+            "in IRS': -$236.7B over FY2025-2034, after the cost. The IRS's FY2025 "
+            "budget request (pp. IRS-2 and IRS-4) describes the same proposal as "
+            "$104B of new money that raises $341B of revenue.",
             "CBO, publication 58390 (August 2022): the 2022 law's $79B of IRS "
             "money raises revenue by $180.4B over FY2022-2031, before the cost "
             "of the money.",
@@ -2602,7 +2634,12 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "in one line; PWBM's American Families Plan row, $376B "
             "FY2022-2031, is three provisions in one line. See "
             "target_revisions.EXAMINED_NOT_REVISED, which also names this row "
-            "as a retirement candidate for the owner."
+            "as a retirement candidate for the owner. SEARCHED AGAIN 2026-12-24 "
+            "with the same answer: Tax Foundation's February 2020 figure ($116B "
+            "over 2020-2029) states no exemption, its May 2021 figure ($213B) "
+            "includes a rate increase, and the Penn Wharton Budget Model's March "
+            "2022 figures with a $1 million exclusion ($185.3B to $354.5B) include "
+            "a new rate schedule."
         ),
         alternatives=(
             "CBO Option 51 alternative 1, carryover basis instead of deemed "
@@ -2959,11 +2996,17 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "extrapolation, and -$500B is not a CBO score of anything."
         ),
         searched=(
-            "Searched 2026-09-09 (lane H9). No published score of EXPANDING "
-            "the negotiation program exists. CBO's December 2024 Options "
-            "volume contains no drug-negotiation option at all (searched in "
-            "full for 'negotiat', 'drug price', 'prescription drug'). The two "
-            "nearest published quantities are neither this policy: CBO's "
+            "Searched 2026-09-09 (lane H9) and again 2026-12-24 "
+            "(`planning/lanes/REVIEW_source_labels.md`). No published score of an "
+            "expansion to 50 drugs a year was found. The first search missed one "
+            "of an expansion: the President's FY2024 Budget, Table S-6, has "
+            "'Expand Medicare prescription drug price negotiation' on a line of "
+            "its own, at -$160B over FY2024-2033. The budget does not say how many "
+            "drugs, so the line cannot be matched to this design. CBO's December "
+            "2024 Options volume contains no drug-negotiation option at all "
+            "(searched in full for 'negotiat', 'drug price', 'prescription "
+            "drug'). Two other published quantities are further from this "
+            "policy: CBO's "
             "score of the IRA's EXISTING program -- publication PL117-169 "
             "(7 September 2022), Table 1 p. 5, sec. 11001, 'Providing for "
             "Lower Prices for Certain High-Priced Single Source Drugs', "
@@ -2980,11 +3023,13 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "50, have no CBO estimate. So -$500B is an extrapolation from "
             "$237B, which W4_pharma_part_d.md finding 2 established was never "
             "a negotiation score but CBO's total for the whole drug-pricing "
-            "title. RETIREMENT IS RECOMMENDED AND NOT APPLIED: owner decision "
-            "(4) of planning/HIGH_STAKES_ACCURACY.md is open and "
-            "planning/lanes/HSB_h9_provenance.md carries the one-commit edit."
+            "title. The owner withdrew it on 2026-09-11 "
+            "(`target_revisions.expand_drug_negotiation.v1`)."
         ),
         alternatives=(
+            "President's FY2024 Budget (March 2023), Table S-6, p. 140, 'Expand "
+            "Medicare prescription drug price negotiation': -$160B over "
+            "FY2024-2033. The number of drugs is not given.",
             "FY2025 Budget (March 2024), Table S-6: -$200B over FY2025-2034 for "
             "expanded negotiation together with rebates and out-of-pocket caps "
             "in the commercial market.",
@@ -3029,10 +3074,8 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "federal-scoped figure is $36.6B of Medicaid savings). So -$100B "
             "is contradicted in both directions: a fifth of CBO's figure for "
             "a NARROWER policy and an eighth of the module's own answer. "
-            "RETIREMENT IS RECOMMENDED AND NOT APPLIED: owner decision (4) is "
-            "open, and this is the reconstruction tier's single largest "
-            "error, so withdrawing it is exactly the move that needs the "
-            "owner's signature rather than a lane's."
+            "The owner withdrew it on 2026-09-11 "
+            "(`target_revisions.international_reference_pricing.v1`)."
         ),
         alternatives=(
             "CBO, publication 55936 (10 December 2019), H.R. 3 title I, selected "

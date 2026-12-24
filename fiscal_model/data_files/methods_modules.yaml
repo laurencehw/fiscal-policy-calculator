@@ -332,8 +332,9 @@ modules:
       under the proposal, in every year, for the families in the Census CPS
       household survey. The older proposal to extend the child credit of the
       last tax law repeats a yearly amount that was set to match a reference
-      figure nobody published. A stress test prices the same credit over the
-      survey without that amount.
+      figure I could not trace to any document. Its page compares that amount
+      with a score the Tax Policy Center published. A stress test prices the
+      same credit over the survey without that amount.
     equations:
       - text: "net_credit = max(0, gross_credit - (agi - threshold) * phase_out_rate)"
         where: >-
@@ -360,8 +361,9 @@ modules:
     worked_example: ctc-expansion-2021
     shortcuts:
       - >-
-        The extension of the older child credit repeats a yearly amount set to
-        match a reference figure, so agreement with that figure is not a test.
+        The extension of the older child credit repeats one amount every year,
+        so its score is not built up from families. The published score it is
+        compared with was not used to set that amount.
       - >-
         Both restored credits count families at the Census Bureau's own weights.
         The copy of the survey adjusted to IRS totals, which the who-pays tables
@@ -460,9 +462,9 @@ modules:
     worked_example: aca-ptc-repeal
     shortcuts:
       - >-
-        No published CBO or JCT score of a full ACA credit repeal exists, so the
-        coverage destination split is transferred from CBO's published score of
-        extending enhanced credits.
+        I found no CBO or JCT score of ending the credits on their own, so the
+        split of where people go for coverage is transferred from CBO's
+        published score of extending the enhanced credits.
       - >-
         The yearly cost of extending the enhanced credits was set from CBO's
         published estimate, so a close match there is not much of a test.

@@ -112,7 +112,7 @@ _MAX_SCORECARD_ROWS = 50
 
 
 def _no_published_score(preset_name: str) -> dict[str, Any] | None:
-    """Why nobody's figure can be quoted as this preset's score, and the closest ones.
+    """Why no figure can be quoted as this preset's published score, and the closest ones.
 
     ``None`` when the preset has a published score. The comparison figure the
     app keeps for an unscored preset is never handed to the model, which would
@@ -261,7 +261,7 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
         "description": (
             "Return the full configuration of a single preset policy by name, "
             "with its published score, or `no_published_score` and the closest "
-            "published figures when nobody has scored it, and its legal status "
+            "published figures when none was found, and its legal status "
             "(proposed, already law, in effect, or struck down by a court) where "
             "one is recorded."
         ),

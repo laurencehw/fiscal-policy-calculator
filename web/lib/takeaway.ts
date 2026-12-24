@@ -122,7 +122,7 @@ export function checkClause(
   isPublished = true,
   page?: { point: number; window: string },
 ): string {
-  if (!cred) return "There is no published score to check it against.";
+  if (!cred) return "There is no published score on file to check it against.";
   const err = cred.own_row_abs_pct_error;
   // A gap against a figure nobody published says nothing, so an unpublished one counts as no score.
   const published = isPublished ? cred.own_row_official_billions : null;
@@ -160,7 +160,7 @@ export function checkClause(
       `by about ${Math.round(cred.mean_abs_pct_error)}% on average.`
     );
   }
-  return "There is no published score to check it against.";
+  return "There is no published score on file to check it against.";
 }
 
 /** The pre-registered class label as a plural a reader would use. */

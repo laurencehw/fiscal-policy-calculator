@@ -1197,9 +1197,9 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         "expected_10yr": -450.0,
         "source": UNPUBLISHED_FIGURE_SOURCE,
         "notes": (
-            "Third-largest tax expenditure. No agency has scored a $50,000 cap; "
-            "the figure matches JCT's $452.1B for CBO's December 2008 Option 9, "
-            "a $17,280 family cap on FY2009-2018."
+            "Third-largest tax expenditure. No published score of a $50,000 cap "
+            "was found; the figure matches JCT's $452.1B for CBO's December 2008 "
+            "Option 9, a $17,280 family cap on FY2009-2018."
         ),
     },
     "eliminate_mortgage": {
@@ -1224,10 +1224,10 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "-$367.9B as the carried anchor. The percentage this row reports "
             "is a distance from one modeler's point, not a measurement of "
             "accuracy; read `within_published_range` and "
-            "`distance_to_published_range_billions` instead. No agency has "
-            "scored repeal: CBO has published no post-TCJA option, JCT "
-            "publishes the tax expenditure, and there is no FY2027 Green "
-            "Book.",
+            "`distance_to_published_range_billions` instead. No score of "
+            "repeal by CBO or JCT was found: CBO has published no post-TCJA "
+            "option, JCT publishes the tax expenditure, and there is no FY2027 "
+            "Green Book.",
             "Yale's own 'close to $1.2 trillion' is not a bound: it is "
             "scored against pre-P.L. 119-21 current law, where TCJA's larger "
             "standard deduction lapses and the itemizing population roughly "

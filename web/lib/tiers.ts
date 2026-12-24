@@ -68,7 +68,7 @@ export const FIGURE_TIERS: Record<FigureTierKey, TierInfo> = {
     badge: "No benchmark",
     singular: "no published benchmark",
     name: "No published benchmark",
-    description: "No published score exists for this exact policy.",
+    description: "No published score is on file for this exact policy.",
     href: "/audit#limits",
     technical: "No benchmark",
   },

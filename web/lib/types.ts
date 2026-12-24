@@ -54,7 +54,7 @@ export type Credibility = {
   withheld_class_designs?: number;
 };
 
-/** One published figure near a policy that nobody has scored, with what it measures. */
+/** One published figure near a policy with no published score on file, with what it measures. */
 export type ClosestFigure = { source: string; url: string; text: string };
 
 export type ScoreResult = {

@@ -145,7 +145,7 @@ export function classBandSentence(
     typeof meanAbsPctError === "number" && Number.isFinite(meanAbsPctError)
       ? ` came within ${Math.round(meanAbsPctError)}% of the published score on average`
       : " set the range shown";
-  return `No published score exists for this exact setting. On ${n} ${similar}CBO, JCT and Treasury ${options}${kind}, my estimates${mean}. I studied those misses to improve the model, so treat this as a practice-set figure.`;
+  return `I have no published score for this exact setting. On ${n} ${similar}CBO, JCT and Treasury ${options}${kind}, my estimates${mean}. I studied those misses to improve the model, so treat this as a practice-set figure.`;
 }
 
 /**

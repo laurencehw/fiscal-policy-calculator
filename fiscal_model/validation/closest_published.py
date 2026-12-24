@@ -1,9 +1,12 @@
-"""Why a policy has no published score, and the published figures closest to it.
+"""What the site says where a row has no published score: why, and the closest figures.
 
-One entry for every comparison row whose figure nobody published
+One entry for every comparison row whose figure no document prints
 (:mod:`.published_figures`). The policy's page prints these sentences and links where
 other pages print a published score. Each amount is also in the row's source record
 (:mod:`.benchmark_sources`), and ``tests/test_closest_published.py`` checks that.
+
+A reason says what a search did not find. It never says that nobody has scored the
+policy, because no search can show that.
 """
 
 from __future__ import annotations
@@ -32,7 +35,7 @@ class NoPublishedScore:
 
 _ENTRIES: dict[str, NoPublishedScore] = {
     "repeal_ptc": NoPublishedScore(
-        reason="Nobody has published a score of ending the premium tax credits.",
+        reason="I found no published score of ending the premium tax credits on their own.",
         closest=(
             ClosestFigure(
                 source="CBO and JCT, February 2026",
@@ -43,13 +46,21 @@ _ENTRIES: dict[str, NoPublishedScore] = {
                     "coverage."
                 ),
             ),
+            ClosestFigure(
+                source="CBO, July 2017",
+                url=(
+                    "https://www.cbo.gov/system/files/115th-congress-2017-2018/costestimate/"
+                    "52939-hr1628amendment.pdf"
+                ),
+                text=(
+                    "A Senate bill that ended the credits from 2020, along with the Medicaid "
+                    "expansion, would have cut their cost by $530B over FY2017-2026."
+                ),
+            ),
         ),
     ),
     "cap_charitable": NoPublishedScore(
-        reason=(
-            "Nobody has published an official score of a 28% limit on the charitable "
-            "deduction alone."
-        ),
+        reason="I found no official score of a 28% limit on the charitable deduction alone.",
         closest=(
             ClosestFigure(
                 source="Committee for a Responsible Federal Budget, December 2013",
@@ -76,27 +87,29 @@ _ENTRIES: dict[str, NoPublishedScore] = {
     ),
     "double_enforcement": NoPublishedScore(
         reason=(
-            "Nobody has published a score of this much extra enforcement money on top of the "
+            "I found no published score of this much extra enforcement money on top of the "
             "2022 law."
         ),
         closest=(
             ClosestFigure(
-                source="Treasury, May 2021",
-                url=(
-                    "https://home.treasury.gov/system/files/136/"
-                    "The-American-Families-Plan-Tax-Compliance-Agenda.pdf"
-                ),
+                source="President's FY2025 budget, March 2024",
+                url="https://www.govinfo.gov/content/pkg/BUDGET-2025-BUD/pdf/BUDGET-2025-BUD-26.pdf",
                 text=(
-                    "Before the 2022 law, an extra $80B over ten years would have brought in "
-                    "about $320B of revenue. That is before the cost of the money."
+                    "More money for the IRS through 2034 would lower the deficit by $236.7B over "
+                    "FY2025-2034, after the cost of the money."
                 ),
+            ),
+            ClosestFigure(
+                source="IRS budget request, March 2024",
+                url="https://home.treasury.gov/system/files/266/02.-IRS-FY2025-CJ.pdf",
+                text="The same plan is $104B of new money that would bring in $341B.",
             ),
             ClosestFigure(
                 source="CBO, August 2022",
                 url="https://www.cbo.gov/publication/58390",
                 text=(
                     "The $79B in the 2022 law would bring in $180.4B of revenue over "
-                    "FY2022-2031. That is also before the cost of the money."
+                    "FY2022-2031, before the cost of the money."
                 ),
             ),
         ),
@@ -122,13 +135,20 @@ _ENTRIES: dict[str, NoPublishedScore] = {
     ),
     "expand_drug_negotiation": NoPublishedScore(
         reason=(
-            "Nobody has published a score of expanding Medicare's negotiation to 50 drugs "
-            "a year."
+            "I found no published score of expanding Medicare's negotiation to 50 drugs a year."
         ),
         closest=(
             ClosestFigure(
+                source="President's FY2024 budget, March 2023",
+                url="https://www.govinfo.gov/content/pkg/BUDGET-2024-BUD/pdf/BUDGET-2024-BUD-26.pdf",
+                text=(
+                    "Expanding the negotiation would save $160B over FY2024-2033. The budget does "
+                    "not say how many drugs that covers."
+                ),
+            ),
+            ClosestFigure(
                 source="President's FY2025 budget, March 2024",
-                url="https://govinfo.gov/content/pkg/BUDGET-2025-BUD/pdf/BUDGET-2025-BUD-26.pdf",
+                url="https://www.govinfo.gov/content/pkg/BUDGET-2025-BUD/pdf/BUDGET-2025-BUD-26.pdf",
                 text=(
                     "Expanding it together with rebates and cost caps for private insurance "
                     "would save $200B over FY2025-2034."
@@ -143,7 +163,7 @@ _ENTRIES: dict[str, NoPublishedScore] = {
     ),
     "international_reference_pricing": NoPublishedScore(
         reason=(
-            "Nobody has published a score of capping every Medicare drug price at 120% of "
+            "I found no published score of capping every Medicare drug price at 120% of "
             "prices abroad."
         ),
         closest=(
@@ -158,8 +178,24 @@ _ENTRIES: dict[str, NoPublishedScore] = {
         ),
     ),
     "repeal_individual_amt": NoPublishedScore(
-        reason="Nobody has published a score of repeal against the law before July 2025.",
+        reason=(
+            "I found no published score of repeal over FY2026-2035 on the law before July 2025, "
+            "when the larger exemption was due to end."
+        ),
         closest=(
+            ClosestFigure(
+                source="Tax Foundation, June 2021",
+                url="https://taxfoundation.org/eliminating-the-alternative-minimum-tax/",
+                text="On that law, repeal would have cost $395.1B over 2022-2031.",
+            ),
+            ClosestFigure(
+                source="JCT, November 2017",
+                url="https://www.finance.senate.gov/imo/media/doc/11.9.17%20JCT.pdf",
+                text=(
+                    "On the law before the 2017 act, repeal as one part of a larger tax bill would "
+                    "have cost $706.7B over FY2018-2027."
+                ),
+            ),
             ClosestFigure(
                 source="Tax Foundation, July 2026",
                 url=(
@@ -171,7 +207,7 @@ _ENTRIES: dict[str, NoPublishedScore] = {
         ),
     ),
     "cap_employer_health": NoPublishedScore(
-        reason="Nobody has published a score of a $50,000 limit.",
+        reason="I found no published score of a $50,000 limit.",
         closest=(
             ClosestFigure(
                 source="CBO, December 2026",
@@ -185,8 +221,7 @@ _ENTRIES: dict[str, NoPublishedScore] = {
     ),
     "eliminate_step_up": NoPublishedScore(
         reason=(
-            "Nobody has published a separate score of taxing gains at death with a "
-            "$1 million exemption."
+            "I found no separate score of taxing gains at death with a $1 million exemption."
         ),
         closest=(
             ClosestFigure(

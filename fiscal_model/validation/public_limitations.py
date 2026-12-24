@@ -323,8 +323,8 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     "ctc-extension": (
         "The yearly cost is a fixed $60B. It was set to match a $600B reference "
-        "figure that no document prints, so this score is not built up from "
-        "families' tax returns.",
+        "figure that I could not trace to any document, so this score is not built "
+        "up from families' tax returns.",
         "The Tax Policy Center's figure covers FY2025-2034, and the extension "
         "costs nothing in the first of those years. Over them this calculator "
         "would give $540B, 22% less than the published $692.8B.",
@@ -374,7 +374,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     "estate-exemption-3-5m": (
         "The published figure is JCT's estimate of a 2021 bill that also raised the "
         "top rate to 65% and tightened rules on trusts and valuations, on a law "
-        "whose exemption was due to fall by half in 2026. No one has published an "
+        "whose exemption was due to fall by half in 2026. I found no published "
         "estimate against today's law. This page's total is close to JCT's by "
         "coincidence. When I score the 2021 bill the way JCT did, without the rules "
         "on trusts and valuations, the calculator gives $331 billion, 23% below.",
@@ -427,10 +427,10 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "hold six years of them. CBO's figure counts seven.",
     ),
     "charitable-deduction-cap": (
-        "The yearly amount was set to match a $200B reference figure that nobody "
-        "published, so this score is not built up from tax returns. It is "
-        "probably too high: Tax Foundation ($169.0B over 2027-2036) and CBO "
-        "($171.5B over FY2017-2026) each put a 28% limit on every itemized "
+        "The yearly amount was set to match a $200B reference figure that I could "
+        "not trace to any document, so this score is not built up from tax "
+        "returns. It is probably too high: Tax Foundation ($169.0B over 2027-2036) "
+        "and CBO ($171.5B over FY2017-2026) each put a 28% limit on every itemized "
         "deduction below this page's figure for charitable gifts alone.",
         "Giving responds to the cap through one price elasticity (0.5, from "
         "CRS).",
@@ -472,8 +472,10 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     "irs-enforcement-double": (
         "The score is what is left after paying for the enforcement. The "
         "calculator has the extra money bring in about $22B a year in taxes and "
-        "cost $16B, then takes off 5% for people who find new ways to avoid tax. "
-        "The published figures for other amounts leave the cost out.",
+        "cost $16B, then takes off 5% for people who find new ways to avoid tax.",
+        "The closest published score is much higher. The President's FY2025 budget "
+        "expected $236.7B, after the cost, from about two thirds as much money. This "
+        "score is about a quarter of that.",
         "Each extra $1B a year brings in 20% less than the one before it: $4.6B "
         "for the first, and less than $1B from the eighth on. So more than half "
         "of the $16B costs more than it raises.",
@@ -493,6 +495,9 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "spends the most on first, so each drug an expansion adds saves less.",
         "Priced the same way, the law's own negotiation program comes to about "
         "$74B through 2031, a quarter below CBO's $98.5B.",
+        "The President's FY2024 budget put an expansion of the negotiation at $160B "
+        "over FY2024-2033, without saying how many drugs it covered. This score is "
+        "about a quarter of that.",
     ),
     "drug-reference-pricing": (
         _PHARMA,

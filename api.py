@@ -427,7 +427,7 @@ class YearlyEffect(BaseModel):
 
 
 class ClosestFigureModel(BaseModel):
-    """A published figure for a policy near one that nobody has scored."""
+    """A published figure for a policy near one with no published score on file."""
 
     source: str
     url: str

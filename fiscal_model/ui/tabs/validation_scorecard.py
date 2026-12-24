@@ -209,7 +209,7 @@ def _render_illustrations_table(st_module: Any, summary: ScorecardSummary) -> No
         return
     st_module.subheader("No published score")
     st_module.caption(
-        "Nobody has published a score of these policies. The reference figure "
+        "No published score of these policies was found. The reference figure "
         "is an estimate or a secondhand number, and the Δ% is the distance "
         "from it. They are excluded from every count and every accuracy "
         "statistic on this page."

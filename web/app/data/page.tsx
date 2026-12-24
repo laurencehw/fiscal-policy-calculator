@@ -184,8 +184,8 @@ years <- one$conventional$year_by_year`}</code>
           the money. Since December 2026 their <code>scored_against</code> field says so. Where a preset&apos;s{" "}
           <code>is_published_score</code> is false, no published score of that exact policy is on file. Since 24
           December 2026 some of those records also say why, and name the closest published figures. Build&apos;s list
-          prices are standalone scores that the site adds up, the calculator&apos;s own where nobody has published
-          one. Build&apos;s calculator total, shown beside that sum, is built from the presets&apos; own figures.
+          prices are standalone scores that the site adds up, the calculator&apos;s own where no published one is on
+          file. Build&apos;s calculator total, shown beside that sum, is built from the presets&apos; own figures.
         </p>
         <p>
           The fingerprint covers everything in the snapshot apart from its id, dates, notes, commit and chain fields.

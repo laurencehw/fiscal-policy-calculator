@@ -300,10 +300,10 @@ test("publishedStage distinguishes published windows, unpublished references and
   assert.deepEqual(
     publishedStage(
       { cbo_published: false, cbo_score: -500, cbo_source: "Reference figure, no published score", cbo_date: null },
-      { no_score_reason: "Nobody has published a score of this." } as Credibility,
+      { no_score_reason: "I found no published score of this." } as Credibility,
       "FY2026-2035",
     ),
-    { kind: "unpublished", line: "Nobody has published a score of this." },
+    { kind: "unpublished", line: "I found no published score of this." },
   );
   assert.deepEqual(
     publishedStage(

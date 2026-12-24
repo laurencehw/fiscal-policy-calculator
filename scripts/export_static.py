@@ -38,8 +38,8 @@ once a night, and written as JSON under ``site_data/``:
   measured overlap shares, for the one-window calculator total (bet 4).
 - ``build-catalog.json``: the Build page's checkable rows, in catalog order,
   each with the same ``cbo_published`` and ``status`` fields. ``source_url`` is
-  the page that prints the list price, where the row records one. A policy
-  nobody has scored is listed at the calculator's own figure, unlinked.
+  the page that prints the list price, where the row records one. A policy with
+  no published score on file is listed at the calculator's own figure, unlinked.
 - ``validation/scorecard.json``: the API's ``/validation/scorecard`` answer.
 - ``validation/cbo2027_blind.json``: the CBO 2027 blind test, read from its
   archived result; never recomputed and never pooled.

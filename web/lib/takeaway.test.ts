@@ -110,7 +110,7 @@ test("the check clause is honest about fitted, unpublished and class-only figure
   );
   // A gap against a figure nobody published says nothing, so only the class can speak for it.
   const unpublished = { own_row_tier: "reconstruction" as const, own_row_official_billions: -500, own_row_abs_pct_error: 93 };
-  assert.equal(checkClause(cred(unpublished), false), "There is no published score to check it against.");
+  assert.equal(checkClause(cred(unpublished), false), "There is no published score on file to check it against.");
   assert.match(
     checkClause(cred({ ...unpublished, class_label: "ordinary rate change", n_tier1_rows: 11, mean_abs_pct_error: 15 }), false),
     /this calculator has missed published scores by about 15% on average/,
@@ -119,7 +119,7 @@ test("the check clause is honest about fitted, unpublished and class-only figure
     checkClause(cred({ class_label: "ordinary rate change", n_tier1_rows: 11, mean_abs_pct_error: 15 })),
     /income tax rate changes\), this calculator has missed published scores by about 15% on average/,
   );
-  assert.equal(checkClause(null), "There is no published score to check it against.");
+  assert.equal(checkClause(null), "There is no published score on file to check it against.");
 });
 
 test("every preset gets a takeaway built only from figures on its page", () => {

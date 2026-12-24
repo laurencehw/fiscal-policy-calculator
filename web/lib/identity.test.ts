@@ -104,7 +104,7 @@ test("the class band is said in reader prose, with the same count (second review
     "model",
   );
   assert.doesNotMatch(band.limitation, /row of its own/);
-  assert.match(band.limitation, /No published score exists for this exact setting/);
+  assert.match(band.limitation, /I have no published score for this exact setting/);
   assert.match(band.limitation, /On 11 CBO, JCT and Treasury options of this kind \(income tax rate changes\)/);
   assert.match(band.limitation, /studied those misses/);
   assert.equal(classBandSentence(1, null).includes("On 1 similar CBO, JCT and Treasury option,"), true);

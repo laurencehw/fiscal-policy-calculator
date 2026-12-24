@@ -224,7 +224,7 @@ SOURCE_LABELS_ENTERED_COMMIT = "e6f37277b91761e72c50b303a3de1ec05994fc46"
 SOURCE_LABELS_ENTERED_DATE = "2026-12-24"
 
 #: Commit in which the two rows were first actually scored.
-SOURCE_LABELS_FIRST_SCORED_COMMIT = "pending (stamped in the following commit)"
+SOURCE_LABELS_FIRST_SCORED_COMMIT = "f451db9f81bbfbaf4bb3d623a7bc4ee549505c82"
 
 #: Commit of owner decision (4) — ``planning/HIGH_STAKES_ACCURACY.md`` §4 —
 #: which withdraws the two pharma targets H9 searched and recommended
@@ -2821,7 +2821,14 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
             "a drug-negotiation option in a future Options volume. A separable "
             "negotiation leg of the FY2025 Budget's bundle would also do it. "
             "Until then the benchmark keeps its scorecard row and its model "
-            "figure and is reported as retired, never deleted."
+            "figure and is reported as retired, never deleted. CORRECTED "
+            "2026-12-24: that search missed one. The President's FY2024 Budget "
+            "(March 2023), Table S-6 p. 140, prints 'Expand Medicare "
+            "prescription drug price negotiation' at -$160B over FY2024-2033, on "
+            "a line of its own and on the law since 2022. It does not say how "
+            "many drugs, so it cannot be matched to 50 a year, and the module "
+            "gives about a sixth of it over the same years (-$25.8B). Whether it "
+            "brings the row back is the owner's decision."
         ),
     ),
     CalibratedTarget(
@@ -2902,7 +2909,13 @@ EXAMINED_NOT_REVISED: dict[str, str] = {
         "it), which the module does not implement at all, so it is not a "
         "candidate either. Recorded in `benchmark_sources.py` as "
         "`line_item_differs`, which is where a disagreement lives when it is "
-        "not moved."
+        "not moved. SEARCHED AGAIN 2026-12-24: the President's FY2025 Budget "
+        "has 'Extend investments in IRS' at -$236.7B over FY2025-2034 (Table "
+        "S-6), which is $341B of revenue less $104B of new money. That is the "
+        "nearest published score, on top of the 2022 law and after the cost, "
+        "but for about two thirds of this row's money. The row is to be rebuilt "
+        "on the budget's amount in its own lane rather than compared across the "
+        "two."
     ),
     "repeal_ptc": (
         "Searched on 2026-09-05 and the carried -$1,100B now has a most "
@@ -2951,7 +2964,12 @@ EXAMINED_NOT_REVISED: dict[str, str] = {
         "2025, is association health plans and PBM standards at -$35.6B); no "
         "2025 or 2026 JCX scores repeal of section 36B; and the phrase "
         "'premium tax credit' does not appear anywhere in Tax Foundation's "
-        "86-option *Options 3.0* guide."
+        "86-option *Options 3.0* guide. SEARCHED AGAIN 2026-12-24: CBO's July "
+        "2017 estimate of the Obamacare Repeal Reconciliation Act (publication "
+        "52939, Table 3) prints the credits' own lines, $530B over FY2017-2026. "
+        "It is not adopted: the credits end only in 2020, the same bill ends the "
+        "Medicaid expansion and the mandate penalties, and it rests on a 2017 "
+        "forecast."
     ),
     # ----- H9 (2026-09-09) -------------------------------------------------
     "cap_charitable": (
@@ -3066,7 +3084,11 @@ EXAMINED_NOT_REVISED: dict[str, str] = {
         "which is a modeling question for `amt.py`, not a provenance one. "
         "The row is also a locked id in `holdout.py`'s "
         "revenue-scorecard-post-lock-2026-05-02 protocol, which has no "
-        "re-registration path."
+        "re-registration path. SEARCHED AGAIN 2026-12-24: Tax Foundation's "
+        "*Options 2.0* (June 2021), Option 60, scores repeal on the law in which "
+        "the larger exemption ends after 2025, $395.1B over 2022-2031, and JCT's "
+        "JCX-52-17 has $706.7B over FY2018-2027. Both cover other years, and the "
+        "row is locked."
     ),
 }
 

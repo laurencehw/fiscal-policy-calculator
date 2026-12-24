@@ -1,4 +1,4 @@
-"""What the site says where nobody has published a score (planning/lanes/REVIEW_source_labels.md)."""
+"""What the site says where it has no published score (planning/lanes/REVIEW_source_labels.md)."""
 
 from __future__ import annotations
 
@@ -9,8 +9,10 @@ import pytest
 
 from api import ResultCredibilityModel, _build_preset_policy
 from fiscal_model import pharma
+from fiscal_model.app_data import CBO_SCORE_MAP, PRESET_POLICIES
 from fiscal_model.baseline import APP_DEFAULT_START_YEAR
 from fiscal_model.enforcement import create_double_enforcement
+from fiscal_model.methods_manifest import DEFAULT_METHODS_MODULES_PATH
 from fiscal_model.preset_ids import label_for_preset_id
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.ui.preset_validation import PRESET_ID_TO_SCORECARD_ID
@@ -26,6 +28,33 @@ SOURCE = re.compile(
     r"^[A-Z].+, (January|February|March|April|May|June|July|August|September|October"
     r"|November|December) 20\d\d$"
 )
+
+
+#: What a search cannot show. "I found no published score" is what it can.
+CLAIMS_NOBODY_SCORED_IT = re.compile(
+    r"\b(nobody|no one|no agency|nothing published)\b[^.]*\b(scored?s?|published|estimated?)\b"
+    r"|no (published|official)[^.]* score[^.]* exists",
+    re.IGNORECASE,
+)
+
+
+@pytest.mark.parametrize(
+    "texts",
+    [
+        [entry.reason for entry in _ENTRIES.values()],
+        [figure.text for entry in _ENTRIES.values() for figure in entry.closest],
+        [line for lines in PUBLIC_LIMITATIONS.values() for line in lines],
+        [str(preset.get("description", "")) for preset in PRESET_POLICIES.values()],
+        [str(score.get("notes", "")) for score in CBO_SCORE_MAP.values()],
+        [" ".join(DEFAULT_METHODS_MODULES_PATH.read_text(encoding="utf-8").split())],
+    ],
+    ids=["reasons", "closest figures", "limitations", "descriptions", "score notes", "methods"],
+)
+def test_no_text_claims_that_nobody_has_scored_a_policy(texts):
+    """Two of the first nine reasons said so, and a published score turned up for both."""
+    for text in texts:
+        claim = CLAIMS_NOBODY_SCORED_IT.search(text)
+        assert claim is None, claim.group(0)
 
 
 def test_every_row_without_a_published_figure_has_an_entry_and_no_other_does():
@@ -82,8 +111,13 @@ def test_the_api_passes_on_the_reason_and_the_closest_figures():
     )
     assert set(ResultCredibilityModel.model_fields) == set(page)
     model = ResultCredibilityModel(**page)
-    assert model.no_score_reason == "Nobody has published a score of ending the premium tax credits."
-    assert "$959B" in model.closest_published[0].text
+    assert model.no_score_reason == (
+        "I found no published score of ending the premium tax credits on their own."
+    )
+    assert ["$959B" in model.closest_published[0].text, "$530B" in model.closest_published[1].text] == [
+        True,
+        True,
+    ]
 
 
 # --- The figures those pages give under "Limitations" ---------------------------
@@ -108,6 +142,12 @@ def test_the_enforcement_page_describes_the_modules_arithmetic():
     text = _limitations("irs-enforcement-double")
     for figure in ("$22B", "$16B", "5%", "20% less", "$4.6B", "the eighth", "more than half"):
         assert figure in text
+    # The FY2025 budget: $341B of revenue for $104B of new money.
+    assert 341 - 104 == round(236.7)
+    assert "$236.7B, after the cost, from about two thirds as much money" in text
+    assert 0.6 < 104 / (10 * cost) < 0.7
+    ten_years = 10 * 0.95 * left
+    assert 0.24 < ten_years / 236.7 < 0.27
 
 
 def test_the_negotiation_page_checks_the_method_on_the_law_cbo_scored():
@@ -126,6 +166,11 @@ def test_the_negotiation_page_checks_the_method_on_the_law_cbo_scored():
     text = _limitations("drug-negotiation-expand")
     for figure in ("$74B through 2031", "a quarter below CBO's $98.5B", "160 drugs by 2034"):
         assert figure in text
+    # The page's own score beside the FY2024 budget's $160B.
+    policy, use_real_data = _build_preset_policy(label_for_preset_id("drug-negotiation-expand"))
+    scorer = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR, use_real_data=use_real_data)
+    assert 0.24 < -sum(scorer.score_policy(policy).final_deficit_effect) / 160 < 0.27
+    assert "$160B over FY2024-2033" in text and "about a quarter of that" in text
 
 
 @pytest.mark.parametrize(

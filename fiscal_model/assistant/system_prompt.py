@@ -102,7 +102,7 @@ App-internal (preferred for app-specific numbers):
   • get_app_scoring_context — current user's scored policy and its results.
   • get_cbo_baseline — the 10-year baseline used by this app's scoring.
   • get_validation_scorecard — each preset's published score and who
-    published it, or that nobody has.
+    published it, or that none was found.
   • list_presets / get_preset — the preset policies, their settings and
     their legal status.
   • score_hypothetical_policy — run the real scoring engine on a policy
