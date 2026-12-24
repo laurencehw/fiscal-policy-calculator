@@ -1769,10 +1769,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2026-12",
       "benchmark_url": "https://www.cbo.gov/budget-options/62988",
-      "model_10yr_billions": -655.9930568005308,
-      "difference_billions": 169.70694319946926,
-      "percent_difference": 20.553099576052954,
-      "abs_percent_difference": 20.553099576052954,
+      "model_10yr_billions": -655.9930568005307,
+      "difference_billions": 169.70694319946938,
+      "percent_difference": 20.55309957605297,
+      "abs_percent_difference": 20.55309957605297,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
@@ -3272,10 +3272,10 @@
       "benchmark_kind": "Sourced line item (JCX-35-25)",
       "benchmark_date": "2025-07",
       "benchmark_url": "https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf",
-      "model_10yr_billions": -645.5717855209233,
-      "difference_billions": 300.63721447907665,
-      "percent_difference": 31.772812822439512,
-      "abs_percent_difference": 31.772812822439512,
+      "model_10yr_billions": -645.5717855209234,
+      "difference_billions": 300.63721447907653,
+      "percent_difference": 31.7728128224395,
+      "abs_percent_difference": 31.7728128224395,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
@@ -5418,7 +5418,7 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 20.553099576052954,
+        "abs_percent_difference": 20.55309957605297,
         "known_limitations": [
           "CBO counts contributions to health savings, flexible spending and health reimbursement accounts toward the limits. The calculator counts premiums only.",
           "Employers would shift some pay from health coverage into wages, and those wages would owe payroll tax. The calculator leaves that out.",
@@ -5885,7 +5885,7 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 31.772812822439512,
+        "abs_percent_difference": 31.7728128224395,
         "known_limitations": [
           "The calculator counts the state and local taxes of returns that itemized in 2023, when the cap was $10,000. More people itemize when the cap is higher or gone, and those returns are missing.",
           "It uses 2023 amounts for 2026 and grows them 3 percent a year from there."

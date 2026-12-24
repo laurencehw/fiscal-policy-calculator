@@ -11,7 +11,8 @@ import type { Credibility, PresetInfo } from "./types";
  * that home.test.ts enforces: one within 5% of its published score, the
  * ordinary-rate row nearest that class's mean gap, and the largest miss of all
  * the held-out rows. Dollars are read from the nightly scorecard. None of the
- * three has a preset page, so each links to its row on Audit.
+ * three has a preset page, so each links to its row on Audit. They are shown in
+ * the figure guide on Audit; the home page links there.
  * The middle and last rows were re-picked in December 2026, when dividing an
  * income class by dollars as well as by filers moved the class mean to 12.6%
  * and Treasury's 39.6% proposal, priced on the law it was written against,
@@ -63,8 +64,22 @@ export function workedRows(): WorkedRow[] {
   });
 }
 
-/** Prose under the title. The two figures on a row are different quantities. */
+/**
+ * The short guide on the home page: the units and sign, then one sentence on what
+ * the two figures on a card are. The long version, with three worked rows, is on
+ * Audit (figureGuideParagraphs), where a reader who wants the detail looks for it.
+ */
 export function homeSectionParagraphs(): string[] {
+  const m = manifest();
+  const window = m.budget_windows.join(", ");
+  const vintage = m.baseline_vintages.join(" and ");
+  return [
+    `Figures are billions of dollars over ${window}, against CBO's ${vintage} baseline; positive adds to the deficit and negative reduces it. Where a card shows two figures, the first is this calculator's estimate and the second is the published score for the same policy, and I do not retune the calculator to close the gap.`,
+  ];
+}
+
+/** Prose for the full figure guide on Audit. The two figures on a row are different quantities. */
+export function figureGuideParagraphs(): string[] {
   const m = manifest();
   return [
     m.sign_convention,
@@ -77,9 +92,15 @@ export function homeRowLine(row: WorkedRow): string {
   return `${row.name}: calculator ${money(row.conventional)}; published ${money(row.published)} (${row.source}). ${tierPhrase(row.tier, row.gapPct)}`;
 }
 
+/** The home page's short guide as plain text. */
 export function homeSectionText(): string {
+  return ["How to read a figure", ...homeSectionParagraphs()].join(" ");
+}
+
+/** The full figure guide on Audit as plain text, worked rows included. */
+export function figureGuideText(): string {
   const rows = workedRows().map(homeRowLine);
-  return ["How to read a figure", ...homeSectionParagraphs(), ...rows].join(" ");
+  return ["How to read a figure", ...figureGuideParagraphs(), ...rows].join(" ");
 }
 
 export type HomeCandidateTier = "out_of_sample" | "reconstruction";
