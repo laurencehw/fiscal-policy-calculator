@@ -94,12 +94,10 @@ test("Explore labels a figure published only when the export says it is", () => 
   assert.deepEqual(unpublished, [
     "aca-ptc-repeal",
     "charitable-deduction-cap",
-    "ctc-extension",
     "drug-negotiation-expand",
     "drug-reference-pricing",
     "irs-enforcement-double",
     "pillar-two-adoption",
-    "tariff-steel-aluminum-25pct",
   ]);
   const source = fs.readFileSync(new URL("../app/explore/page.tsx", import.meta.url), "utf8");
   assert.match(source, /cbo_published/);

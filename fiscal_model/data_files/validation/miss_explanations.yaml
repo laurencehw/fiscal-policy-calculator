@@ -33,6 +33,10 @@
 # corporate_15_current_law and corporate_28_current_law.
 # 2026-12-23, lane REVIEW-typed-in-pages: two more new rows arrive as drafts,
 # employer_health_limit_median and gains_at_death_no_exemption.
+# 2026-12-24, lane REVIEW-source-labels: steel_tariff_25 is a draft again. Its
+# target moved from a figure no document prints to Tax Foundation's estimate of
+# March 2025, so the approved words, which said nobody had published one, no
+# longer hold.
 
 schema_version: 1
 entries:
@@ -745,22 +749,18 @@ entries:
 
   steel_tariff_25:
     tier: reconstruction
-    status: approved
-    approved_at: "2026-12-07"
-    # Open note when the owner approved this as drafted: The -$60 billion target is unsourced rather than formally withdrawn; confirm whether to keep Different policy scope or retire the target.
+    status: draft
+    approved_at: null
+    # Approved on 2026-12-07 and replaced on 2026-12-24: "No scorekeeper published a ten-year estimate for the ten-week 25 percent Section 232 steel and aluminum regime, so the -$60 billion target is unsourced..."
     needs: null
     causes:
       - code: scope_mismatch
-        summary: "No scorekeeper published a ten-year estimate for the ten-week 25 percent Section 232 steel and aluminum regime, so the -$60 billion target is unsourced, while I score CBO's primary and derivative Section 232 article lists ($219.4 billion base)."
-        share_note: "Tax Foundation scores the post-June 2025 50 percent regime including copper at $341.4 billion conventional over 2026-2035."
+        summary: "This calculator taxes more imports: $219.4B a year, from CBO's list of steel and aluminum products as of 15 November 2025. Tax Foundation counted about $97B in March 2025, before the Commerce Department added 407 product categories in August."
+        share_note: "Tax Foundation's figure comes from a copy of a page that has since been rewritten, and it may be a misprint. About $143B instead of $123.9B would fit the rest of its list."
         drawn_from:
           - known_limitations
           - source_note
-      - code: baseline_law
-        summary: "CBO's article lists reflect Section 232 scope as of 15 November 2025, while this preset models the 25 percent Proclamation 10896 rate in force from 12 March to 3 June 2025."
-        share_note: null
-        drawn_from:
-          - known_limitations
+          - target_note
 
   tf3_opt1_top_rate_35:
     tier: sealed

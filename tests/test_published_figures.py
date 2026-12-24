@@ -14,12 +14,11 @@ from fiscal_model.validation.benchmark_sources import source_for
 from fiscal_model.validation.published_figures import figure_is_published, target_is_published
 from fiscal_model.validation.scorecard import cached_default_scorecard
 
-#: Rows whose figure nobody published for the policy. A row leaves this set by
-#: finding a document that prints a score of it.
+#: Rows whose figure is in no document on file. A row leaves this set when a
+#: document that prints a score of its policy is found.
 NO_PUBLISHED_FIGURE = {
     "cap_charitable",
     "cap_employer_health",
-    "ctc_extension",
     "double_enforcement",
     "eliminate_step_up",
     "expand_drug_negotiation",
@@ -27,7 +26,6 @@ NO_PUBLISHED_FIGURE = {
     "pillar_two_adoption",
     "repeal_individual_amt",
     "repeal_ptc",
-    "steel_tariff_25",
 }
 
 
@@ -42,7 +40,10 @@ NO_PUBLISHED_FIGURE = {
         ("eliminate_mortgage", -430.0, False),
         ("reciprocal_tariffs", -1_500.0, True),  # a second organization's figure
         ("reciprocal_tariffs", -1_200.0, False),
-        ("ctc_extension", 600.0, False),  # CRS prints 735.3
+        ("ctc_extension", 692.8, True),
+        ("ctc_extension", 600.0, False),  # the figure it replaced
+        ("steel_tariff_25", -123.9, True),
+        ("steel_tariff_25", -60.0, False),  # the figure it replaced
         ("repeal_ptc", -1_100.0, False),  # known only secondhand
         ("expand_drug_negotiation", -500.0, False),  # withdrawn
         ("no-such-row", -100.0, False),
@@ -59,7 +60,7 @@ def test_a_row_without_a_source_record_counts_on_its_own_document():
     assert not target_is_published("ss_eliminate_cap", -1_893.3, "model_estimate")
 
 
-def test_the_rows_nobody_published_a_figure_for_are_these():
+def test_the_rows_without_a_published_figure_are_these():
     entries = cached_default_scorecard().entries
     assert {e.policy_id for e in entries if not e.target_is_published} == NO_PUBLISHED_FIGURE
 

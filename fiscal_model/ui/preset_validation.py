@@ -53,7 +53,7 @@ PRESET_ID_TO_SCORECARD_ID: dict[str, str] = {
     "corporate-28pct": "corporate_28_current_law",  # reconstruction, 32.0%
     "corporate-15pct": "corporate_15_current_law",  # reconstruction, 15.6%
     "ctc-expansion-2021": "ctc_2021_current_law",  # reconstruction, 5.0%
-    "ctc-extension": "ctc_extension",  # fitted, 0.0%
+    "ctc-extension": "ctc_extension",  # reconstruction, 13.4%
     "eitc-childless-expansion": "eitc_childless_2021_indexed",  # reconstr., 2.5%
     "estate-extend-tcja": "extend_tcja_exemption",  # fitted, 0.0%
     "estate-exemption-3-5m": "biden_estate_reform",  # reconstruction, 22.9%
@@ -99,7 +99,7 @@ PRESET_ID_TO_SCORECARD_ID: dict[str, str] = {
     "tariff-universal-10pct": "trump_universal_10",  # reconstruction, 42.0%
     "tariff-china-60pct": "trump_china_60",  # reconstruction, 44.3%
     "tariff-auto-25pct": "auto_tariff_25",  # reconstruction, 52.8%
-    "tariff-steel-aluminum-25pct": "steel_tariff_25",  # reconstruction, 11.9%
+    "tariff-steel-aluminum-25pct": "steel_tariff_25",  # reconstruction, 73.4%
     "tariff-reciprocal": "reciprocal_tariffs",  # reconstruction, 6.9% (range)
     "ira-clean-energy-repeal": "repeal_ira_credits",  # fitted, 0.0%
     "carbon-tax-50": "carbon_tax_50",  # reconstruction, 8.6%

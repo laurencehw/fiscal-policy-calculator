@@ -191,17 +191,15 @@ class TestTools:
     @pytest.mark.parametrize(
         "preset_id",
         [
-            "ctc-extension",
             "aca-ptc-repeal",
             "charitable-deduction-cap",
             "pillar-two-adoption",
             "irs-enforcement-double",
             "drug-negotiation-expand",
             "drug-reference-pricing",
-            "tariff-steel-aluminum-25pct",
         ],
     )
-    def test_a_preset_nobody_has_scored_offers_no_figure_as_its_score(
+    def test_a_preset_without_a_published_score_offers_no_figure_as_its_score(
         self, tools: AssistantTools, preset_id: str
     ) -> None:
         """Quoting the app's own reference figure would credit it to somebody."""

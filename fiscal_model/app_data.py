@@ -116,9 +116,21 @@ CBO_SCORE_MAP = {
         ),
     },
     "👶 CTC Extension": {
-        "official_score": 600.0,
-        "source": UNPUBLISHED_FIGURE_SOURCE,
-        "notes": "Extend current \\$2,000 CTC beyond 2025",
+        # Lane REVIEW-source-labels target revision (ctc_extension.v2). The list
+        # price was $600B, credited to CBO, which published no such figure. The
+        # Tax Policy Center's Table 1 has "TCJA CTC changes only" at $692.8B
+        # over FY2025-2034, without the $500 credit for other dependents.
+        "official_score": 692.8,
+        "source": "Tax Policy Center",
+        "source_date": "2025-05",
+        "source_url": (
+            "https://taxpolicycenter.org/sites/default/files/2025-05/"
+            "Options-to-Reform-the-Child-Tax-Credit-in-the-2025-Tax-Debate.pdf"
+        ),
+        "notes": (
+            "Keep the 2017 law's \\$2,000 child credit after 2025, when it was due "
+            "to fall to \\$1,000"
+        ),
     },
     "💼 Expand the Childless EITC ($143B)": {
         # Lane REVIEW-typed-in-pages (2026-12-23). The list price was Treasury's
@@ -703,8 +715,15 @@ CBO_SCORE_MAP = {
         "notes": "25% tariff on imported cars, light trucks and parts",
     },
     "🏭 25% Steel/Aluminum Tariff": {
-        "official_score": -60.0,
-        "source": UNPUBLISHED_FIGURE_SOURCE,
+        # Lane REVIEW-source-labels target revision (steel_tariff_25.v2). The
+        # list price was -$60B, which no document prints. Tax Foundation's
+        # tracker of 3 March 2025 had "Expanded Steel and Aluminum Tariffs" at
+        # $123.9B conventional. The link is to a copy, because the tracker has
+        # since been rewritten for the 50% rate.
+        "official_score": -123.9,
+        "source": "Tax Foundation",
+        "source_date": "2025-03",
+        "source_url": "https://www.wita.org/?p=52233",
         "notes": "25% tariff on steel, aluminum and the metal content of products made from them",
     },
     "🏭 Reciprocal Tariffs (-$1.5T)": {
@@ -931,7 +950,12 @@ PRESET_POLICIES = {
     "👶 CTC Extension": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Extend current \\$2,000 CTC beyond 2025 sunset. Without extension, reverts to \\$1,000.",
+        "description": (
+            "Keep the 2017 law's child tax credit of up to \\$2,000 a child after "
+            "2025, when it was due to fall to \\$1,000. Published estimate: \\$693B "
+            "over FY2025-2034 (Tax Policy Center, May 2025). Neither figure includes "
+            "the \\$500 credit for other dependents."
+        ),
         "is_tcja": False,
         "is_corporate": False,
         "is_credit": True,
@@ -1464,7 +1488,9 @@ PRESET_POLICIES = {
         "description": (
             "A 25% tariff on steel, aluminum and the metal content of products "
             "made from them, about \\$219B of 2024 imports, up from an average "
-            "duty of about 4%."
+            "duty of about 4%. Published estimate: raises about \\$124B over ten "
+            "years, conventional (Tax Foundation, March 2025), counting about "
+            "\\$97B of imports."
         ),
         "is_tcja": False,
         "is_trade": True,

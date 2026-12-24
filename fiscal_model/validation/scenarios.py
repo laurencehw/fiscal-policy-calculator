@@ -461,20 +461,23 @@ CORPORATE_VALIDATION_SCENARIOS = {
 }
 
 
-# Owner Decision 5 (plan §6, accepted 2026-09-01): the first three of these
-# benchmarks are **tautological in the fitted tier**. Each carries an
-# ``annual_revenue_change_billions`` that is the published target divided by
-# exactly ten — -160.0 against $1,600B, -60.0 against $600B, -17.8 against
-# $178B — so the by-construction scorecard reproduces them because it was told
-# the answer, exactly as it does for ``repeal_corporate_amt``.
+# Owner Decision 5 (plan §6, accepted 2026-09-01) was about the first three of
+# these benchmarks. Each carried an ``annual_revenue_change_billions`` that was
+# its target divided by exactly ten — -160.0 against $1,600B, -60.0 against
+# $600B, -17.8 against $178B — so the by-construction scorecard reproduced them
+# because it was told the answer, exactly as it does for
+# ``repeal_corporate_amt``. ``biden_eitc_childless`` and ``ctc_extension`` have
+# since moved onto published scores. Their annuals did not move with them, so
+# their errors are findings now, and ``biden_ctc_2021`` is the only one of the
+# three that is still **tautological in the fitted tier**.
 #
-# The decision is to declare that per case rather than delete a case, which is
+# The decision was to declare that per case rather than delete a case, which is
 # what the ``limitations`` block below does: the declaration travels with the
 # benchmark into ``ScorecardEntry.known_limitations``, the API payload and the
 # validation tab, so a reader who sees the 0.0% also sees why it is not
-# evidence. ``calibrated_to_target`` stays True because it is true — the module
-# *is* fitted to these targets, and moving them into the unfitted-reconstruction
-# tier would say the opposite.
+# evidence. ``calibrated_to_target`` stays True there because it is true — the
+# module *is* fitted to that target, and moving it into the
+# unfitted-reconstruction tier would say the opposite.
 #
 # The leave-one-out row is what carries the honesty, and after Wave 3's L3 it
 # has something to say: the derivation is per-unit over the CPS microdata and
@@ -509,31 +512,30 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
     "ctc_extension": {
         "description": "Extend current CTC beyond 2025",
         "policy_factory": create_ctc_permanent_extension,
-        "expected_10yr": 600.0,
-        "source": UNPUBLISHED_FIGURE_SOURCE,
+        # Lane REVIEW-source-labels target revision (ctc_extension.v2). Tax
+        # Policy Center, "Options to Reform the Child Tax Credit in the 2025
+        # Tax Debate" (May 2025), Table 1, "TCJA CTC changes only", $692.8B
+        # over FY2025-2034.
+        "expected_10yr": 692.8,
+        "source": "Tax Policy Center",
         "notes": "Part of TCJA extension cost. Without extension, CTC reverts to $1,000.",
         "limitations": [
-            "TAUTOLOGICAL FITTED ROW (owner Decision 5). The module's annual for "
-            "this benchmark is -$60.0B, the carried $600B target divided by "
-            "exactly ten, so the by-construction error tests x/10 x 10 == x and "
-            "nothing else. Read the leave-one-out row instead: run_loo.py derives "
-            "this case per unit from the CPS microdata and never touches the "
-            "annual. The row is kept rather than deleted so the tautology stays "
-            "visible - deleting a benchmark to improve a tier mean is the failure "
-            "mode pre-registration exists to forbid.",
-            "Examined and deliberately not moved in Wave 4 "
-            "(target_revisions.EXAMINED_NOT_REVISED). Two published figures "
-            "score a child-credit extension and neither replaces $600B. JCT's "
-            "JCX-35-25 scores P.L. 119-21's child credit at +$816.8B over "
-            "FY2025-2034, but that is a $2,200 indexed credit against this "
-            "benchmark's $2,000 flat one and it is already carried here as the "
-            "`pl119_21_child_tax_credit` benchmark, so adopting it would score "
-            "one JCT row as two benchmarks. CRS R48286 Table 1, transcribing "
-            "CBO, prints $735.3B for 'Increase and Modification of Child and "
-            "Dependent Credit', which CRS itself says includes the credit for "
-            "other dependents that this module does not score. Both sit *above* "
-            "the module's design rather than bracketing it, so a range would "
-            "assert a containment neither publisher supports.",
+            "NO LONGER A TAUTOLOGICAL FITTED ROW. The module's annual for this "
+            "benchmark is -$60.0B, which is the superseded $600B target "
+            "divided by exactly ten. No document prints that $600B. The "
+            "target is now the Tax Policy Center's published $692.8B, so the "
+            "reported error is a real 13.4% rather than the by-construction "
+            "0.0% it used to be, and no constant was retuned to close it. The "
+            "leave-one-out row is the better read: run_loo.py derives this "
+            "case per unit from the CPS microdata and never touches the "
+            "annual.",
+            "THE YEARS DIFFER. The row is run over FY2026-2035, ten full years "
+            "at $60.0B. The published figure covers FY2025-2034, with nothing "
+            "in the first year and $38.8B in the second. Over those years the "
+            "module would give $540B, 22% under.",
+            "The $500 credit for other dependents is in neither figure. The "
+            "published estimates that include it are higher, such as CBO's "
+            "$735.3B (CRS R48286, Table 1).",
         ],
     },
     "biden_eitc_childless": {
@@ -1829,9 +1831,13 @@ TRADE_VALIDATION_SCENARIOS_COMPARE = {
         "description": "25% tariff on steel and aluminum",
         "preset": "\U0001f3ed 25% Steel/Aluminum Tariff",
         "policy_factory": create_steel_tariff_25,
-        "official_source": UNPUBLISHED_FIGURE_SOURCE,
-        "benchmark_date": None,
-        "benchmark_url": None,
+        # Lane REVIEW-source-labels target revision (steel_tariff_25.v2). Tax
+        # Foundation's tariff tracker of 3 March 2025, "Expanded Steel and
+        # Aluminum Tariffs", $123.9B conventional over ten years, read from a
+        # copy because the tracker has since been rewritten.
+        "official_source": "Tax Foundation",
+        "benchmark_date": "2025-03",
+        "benchmark_url": "https://www.wita.org/?p=52233",
         "calibrated_to_target": False,
         "notes": (
             "25pp on a $219.4B base - CBO's own Section 232 article list at "
@@ -1844,14 +1850,14 @@ TRADE_VALIDATION_SCENARIOS_COMPARE = {
             "below the 25%/10% statutory rates because Canada, Mexico and Australia were "
             "exempted and the EU, UK, Japan, Brazil and South Korea traded under quotas "
             "or product exclusions. The proposed 25% is incremental to that 4.64%.",
-            "READ THIS ROW'S MOVEMENT AS PROVENANCE, NOT ACCURACY. Lane R8 "
-            "replaced the HS-chapter base with CBO's own HS-10 Section 232 "
-            "article lists and the row went 75.3% -> 258.1%, pre-registered "
-            "to the decimal. That is a movement against a target that is "
-            "UNTRACEABLE and has been examined-and-left twice (see below), so "
-            "it measures nothing about the score. What it does measure is "
-            "whether the base is the one the statute reaches, and it now is: "
-            "$219.4B against a chapter bracket of $58.2B to $107.6B.",
+            "THE BASES DIFFER, and that is the main reason this row is over. "
+            "The module taxes $219.4B of imports a year, from CBO's own HS-10 "
+            "Section 232 article lists. Tax Foundation's estimate of 3 March "
+            "2025 counts about $97B: $34.6B of steel and $18.5B of aluminum "
+            "once the country exemptions end, and $38.1B and $6.2B of products "
+            "made from them. CBO's lists are the later and wider ones. The "
+            "Commerce Department added 407 product categories in August 2025, "
+            "after the 25% rate had ended.",
             "Lane H8's bracket was wrong at BOTH ends and lane R8 found out "
             "why. H8 put whole-chapter HS-73 in as a declared UPPER BOUND on "
             "the derivative base, $58.9B -> $108.4B. CBO's alum_steel.csv "
@@ -1867,17 +1873,16 @@ TRADE_VALIDATION_SCENARIOS_COMPARE = {
             "Proclamation 10896 taxes and the module previously could not "
             "express). See data_files/trade/section232_hts_bases.csv, pinned "
             "to CTAM commit 59ea68fd.",
-            "The one external control that exists says the base moved the "
-            "right way and is still short. Tax Foundation's tracker scores "
-            "the 50% Section 232 regime with copper folded in at -$341.4B "
-            "conventional over 2026-2035; run at 50% the module returns "
-            "-$190.95B on this base against -$94.32B on the chapter proxies, "
-            "so the gap halves and does not close. Copper cannot explain the "
-            "rest - CBO's copper list is $15.3B of imports - and what is left "
-            "is the unsourced high-rate elasticity device at trade.py's "
-            "high_tariff_threshold / _multiplier / min_volume_factor, which "
-            "at a 46pp increment leaves a volume factor of 0.379, i.e. a 62% "
-            "year-one import collapse. That is a carry-over, not this row's.",
+            "At a higher rate the module is under. Tax Foundation's tracker "
+            "scored the 50% Section 232 regime with copper folded in at "
+            "-$341.4B conventional over 2026-2035 (-$311.0B in its 23 November "
+            "2026 update); run at 50% the module returns -$190.95B. Copper "
+            "cannot explain the difference - CBO's copper list is $15.3B of "
+            "imports - and what is left is the unsourced high-rate elasticity "
+            "device at trade.py's high_tariff_threshold / _multiplier / "
+            "min_volume_factor, which at a 46pp increment leaves a volume "
+            "factor of 0.379, i.e. a 62% year-one import collapse. That is a "
+            "carry-over, not this row's.",
             "Declared vintage mismatch: CBO's article lists are the Section "
             "232 scope as of 15 November 2025 and this preset models the 25% "
             "Proclamation 10896 rate, in force 12 March to 3 June 2025. The "
@@ -1887,20 +1892,15 @@ TRADE_VALIDATION_SCENARIOS_COMPARE = {
             "include_derivatives=False) returns the primary article list "
             "alone - but it is now a genuine floor rather than one end of a "
             "bracket built from the wrong chapters.",
-            "The target is unsourced and, after a second search, stays that "
-            "way — recorded in target_revisions.EXAMINED_NOT_REVISED rather "
-            "than moved. CBO_SCORE_MAP and PRESET_POLICIES used to spell this "
-            "preset differently (-$60B under '25% Steel & Aluminum Tariff' "
-            "against -$15B under '25% Steel/Aluminum Tariff'), so the two "
-            "dictionaries never joined and the app showed no official score "
-            "at all; Phase E reconciled the labels on -$60B. Wave 4 searched "
-            "again and found why nothing exists: the 25% Section 232 rate was "
-            "in force only from 12 March to 3 June 2025, when it doubled to "
-            "50%, and no scorekeeper published a ten-year estimate for the "
-            "ten-week regime. Tax Foundation's tracker carries only the 50% "
-            "rate with copper folded in ($341.4B conventional, 2026-2035), "
-            "CRFB's steel posts score derivative-rule changes rather than a "
-            "base tariff, and CRS IN12519 carries no revenue estimate at all.",
+            "THE TARGET MAY BE MISPRINTED. It is one line of a list in Tax "
+            "Foundation's tariff tracker, read from a copy because the tracker "
+            "has since been rewritten for the 50% rate. The line gives $123.9B "
+            "conventional and $123.5B dynamic, and in the list's other five "
+            "lines the dynamic figure is 86% of the conventional one. If "
+            "$123.5B is the right dynamic figure, the conventional one would "
+            "be about $143B and this row about 50% over. The list does not say "
+            "which ten years it covers. Until 24 December 2026 the row was "
+            "compared with $60B, a figure that no document prints.",
         ],
     },
     "reciprocal_tariffs": {

@@ -322,10 +322,12 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "billion, 5% above it.",
     ),
     "ctc-extension": (
-        "The yearly cost was set to match a $600B reference figure that nobody "
-        "published, so this score is not built up from families' tax returns.",
-        "The closest published figure also covers the credit for other "
-        "dependents, which this preset does not score.",
+        "The yearly cost is a fixed $60B. It was set to match a $600B reference "
+        "figure that no document prints, so this score is not built up from "
+        "families' tax returns.",
+        "The Tax Policy Center's figure covers FY2025-2034, and the extension "
+        "costs nothing in the first of those years. Over them this calculator "
+        "would give $540B, 22% less than the published $692.8B.",
     ),
     "eitc-childless-expansion": (
         "I work the credit out for each family in the Census Bureau's survey, on "
@@ -581,10 +583,17 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     "tariff-steel-aluminum-25pct": (
         _TARIFF_CONVENTIONAL,
         "The import base is CBO's own list of the steel and aluminum articles the "
-        "proclamations cover.",
+        "proclamations cover, with the metal in products made from them. It comes "
+        "to $219B a year and includes products added in August 2025. Tax "
+        "Foundation's estimate of March 2025 counts about $97B, which is the main "
+        "reason this score is higher.",
         "The steel and aluminum articles already paid about 4.6% in duty in "
         "2024, and the metal in products made from them about 3.9%, because of "
         "country exemptions and quotas. The score raises both to 25%.",
+        "Tax Foundation's $123.9B comes from a copy of a page that has since been "
+        "rewritten, and it may be a misprint. It does not fit the pattern of the "
+        "other five tariffs in the same list, where about $143B would. The list "
+        "does not say which ten years it covers.",
     ),
 }
 

@@ -74,22 +74,6 @@ _ENTRIES: dict[str, NoPublishedScore] = {
             ),
         ),
     ),
-    "steel_tariff_25": NoPublishedScore(
-        reason=(
-            "The 25% rate on every country applied for less than three months in 2025, and "
-            "nobody published a ten-year score of it."
-        ),
-        closest=(
-            ClosestFigure(
-                source="Tax Foundation, November 2026",
-                url="https://taxfoundation.org/research/all/federal/trump-tariffs-trade-war/",
-                text=(
-                    "Today's metal tariffs, which are mostly 50% and include copper, would "
-                    "raise $311.0B over 2026-2035."
-                ),
-            ),
-        ),
-    ),
     "double_enforcement": NoPublishedScore(
         reason=(
             "Nobody has published a score of this much extra enforcement money on top of the "
@@ -113,19 +97,6 @@ _ENTRIES: dict[str, NoPublishedScore] = {
                 text=(
                     "The $79B in the 2022 law would bring in $180.4B of revenue over "
                     "FY2022-2031. That is also before the cost of the money."
-                ),
-            ),
-        ),
-    ),
-    "ctc_extension": NoPublishedScore(
-        reason="Nobody has published a score of extending the $2,000 child credit alone.",
-        closest=(
-            ClosestFigure(
-                source="Congressional Research Service, November 2024",
-                url="https://www.congress.gov/crs_external_products/R/HTML/R48286.web.html",
-                text=(
-                    "Extending it together with the $500 credit for other dependents would "
-                    "cost $735.3B over FY2025-2034."
                 ),
             ),
         ),

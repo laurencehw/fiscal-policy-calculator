@@ -220,7 +220,7 @@ TYPED_IN_FIRST_SCORED_COMMIT = "049273c160b7059b1f20b286ae7f20fc2fc6a860"
 #: figure the runners read, so the two-commit split applies: the ledger rows
 #: land here and the commit that follows writes the figures into
 #: ``scenarios.py`` and ``CBO_SCORE_MAP``.
-SOURCE_LABELS_ENTERED_COMMIT = "pending (stamped in the following commit)"
+SOURCE_LABELS_ENTERED_COMMIT = "e6f37277b91761e72c50b303a3de1ec05994fc46"
 SOURCE_LABELS_ENTERED_DATE = "2026-12-24"
 
 #: Commit in which the two rows were first actually scored.

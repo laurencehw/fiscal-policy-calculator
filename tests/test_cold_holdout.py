@@ -61,7 +61,6 @@ def test_each_tier_is_also_read_without_the_unpublished_comparison_figures():
     assert left_out == {
         "calibrated_reference": [
             "cap_employer_health",
-            "ctc_extension",
             "eliminate_step_up",
             "repeal_individual_amt",
         ],
@@ -70,7 +69,6 @@ def test_each_tier_is_also_read_without_the_unpublished_comparison_figures():
             "double_enforcement",
             "pillar_two_adoption",
             "repeal_ptc",
-            "steel_tariff_25",
         ],
     }
     assert all(e["target_is_published"] for e in report["out_of_sample"]["entries"])

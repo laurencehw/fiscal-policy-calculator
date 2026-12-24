@@ -79,17 +79,15 @@ def test_the_export_is_deterministic(exported: Path, tmp_path: Path):
     assert first == second
 
 
-#: The proposals nobody has scored: ``CBO_SCORE_MAP`` keeps a reference figure
-#: for each that no document prints.
+#: The proposals without a published score on file: ``CBO_SCORE_MAP`` keeps a
+#: reference figure for each that no document prints.
 NO_PUBLISHED_SCORE = {
     "aca-ptc-repeal",
     "charitable-deduction-cap",
-    "ctc-extension",
     "drug-negotiation-expand",
     "drug-reference-pricing",
     "irs-enforcement-double",
     "pillar-two-adoption",
-    "tariff-steel-aluminum-25pct",
 }
 
 

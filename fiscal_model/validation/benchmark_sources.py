@@ -723,33 +723,44 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
     ),
     BenchmarkSource(
         policy_id="ctc_extension",
-        provenance=LINE_ITEM_DIFFERS,
-        document=_CRS_TCJA_EXTENSION,
-        publisher="Congressional Research Service (transcribing CBO)",
-        url=_CRS_TCJA_EXTENSION_URL,
-        date="2024-11",
-        table=_CRS_TCJA_TABLE,
-        row="Increase and Modification of Child and Dependent Credit",
-        page="Table 1",
+        provenance=LINE_ITEM,
+        document=(
+            "Margot Crandall-Hollick, Elaine Maag and Muskan Jha, 'Options to "
+            "Reform the Child Tax Credit in the 2025 Tax Debate'"
+        ),
+        publisher="Tax Policy Center",
+        url=(
+            "https://taxpolicycenter.org/sites/default/files/2025-05/"
+            "Options-to-Reform-the-Child-Tax-Credit-in-the-2025-Tax-Debate.pdf"
+        ),
+        date="2025-05",
+        table=(
+            "Table 1, Additional Budgetary Costs of Different Options to "
+            "Modify the Child Tax Credit in the Context of Extending the TCJA, "
+            "FY2025-34 (billions)"
+        ),
+        row="TCJA CTC changes only",
+        page="p. 5",
         window="FY2025-2034",
-        published_10yr_billions=735.3,
+        published_10yr_billions=692.8,
         note=(
-            "$735.3B over FY2025-2034 against the repository's $600B (18.4%). "
-            "Part of the gap is definitional and does not favor either "
-            "number: CRS notes the published figure 'include[s] the budgetary "
-            "impact of the Credit for other dependents', which the credits "
-            "module does not score. The 5-year figure is $297.2B. "
-            "EXAMINED AND NOT REVISED 2026-09-02 (Wave 4; the reason is in "
-            "``target_revisions.EXAMINED_NOT_REVISED``). This row is one of "
-            "two published figures for a child-credit extension and both sit "
-            "*above* the module's $2,000 flat design rather than bracketing "
-            "it: this one adds the other-dependents credit, and JCT's "
-            "JCX-35-25 row scores P.L. 119-21's $2,200 indexed credit at "
-            "+$816.846B — a figure this repository already carries separately "
-            "as the ``pl119_21_child_tax_credit`` benchmark, so adopting it "
-            "here would score one JCT row as two benchmarks."
+            "The $2,000 credit extended on its own, with the rule that a child "
+            "needs a Social Security number. The $500 credit for other "
+            "dependents is a separate item in the table's notes and is not in "
+            "this row, which is what the module scores too. The table credits a "
+            "Joint Committee on Taxation letter of 3 April 2025 and Tax Policy "
+            "Center Table T25-0134 together, and does not say which of them "
+            "this row comes from. Adopted on 24 December 2026 "
+            "(``ctc_extension.v1`` -> ``.v2``) in place of a $600B credited to "
+            "CBO, which published no such figure."
         ),
         alternatives=(
+            "CBO, May 2024 (CRS R48286, Table 1): $735.3B over FY2025-2034, "
+            "with the $500 credit for other dependents included.",
+            "Tax Foundation, May 2024 (Options for Navigating the 2025 Tax Cuts "
+            "and Jobs Act Expirations, Appendix Table 1): $831.4B, also with it.",
+            "Penn Wharton Budget Model, May 2024: $770B, also with it.",
+            "The Budget Lab at Yale, April 2024: about $780B, also with it.",
             "JCT, JCX-35-25: +$816.8B over FY2025-2034 for P.L. 119-21's $2,200 "
             "credit, which rises with prices.",
         ),
@@ -1449,44 +1460,36 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
     ),
     BenchmarkSource(
         policy_id="steel_tariff_25",
-        provenance=SECONDHAND,
-        document="",
+        provenance=LINE_ITEM,
+        document=(
+            "Erica York, 'Trump Tariffs: Tracking the Economic Impact of the "
+            "Trump Trade War' (3 March 2025), in the copy kept by the "
+            "Washington International Trade Association"
+        ),
         publisher="Tax Foundation",
-        date="2024",
-        window="FY2025-2034",
-        searched=(
-            "Neither of the repository's two figures is traceable. No Tax "
-            "Foundation or TPC publication with a **25%**-rate steel-and-"
-            "aluminum 10-year estimate was located; Tax Foundation's tariff "
-            "tracker carries only the post-June-2025 **50%** rates and bundles "
-            "copper in ('Section 232 Steel, Aluminum, and Copper | $341.4 "
-            "conventional | $235.9 dynamic', 2026-2035), and CRFB's "
-            "steel/aluminum posts score derivative-product adjustments, not a "
-            "base 25% tariff. Of the repository's own two numbers, -$15B is "
-            "annual-scale (the module's static is ~$11B/yr) and -$60B is "
-            "neither an annual nor a decade figure from any located document. "
-            "The key mismatch is fixed (both dictionaries now say -$60B) so "
-            "the app shows *a* score, but the score itself remains unsourced. "
-            "SEARCHED AGAIN 2026-09-02 (Wave 4), and the negative result now "
-            "has a cause rather than only a record: the 25% Section 232 rate "
-            "was in force from 12 March 2025 only until 3 June 2025, when it "
-            "doubled to 50%, and no scorekeeper published a ten-year estimate "
-            "for the ten-week regime. CRS IN12519, the one congressional "
-            "product on the tariff, carries no revenue estimate at all (full "
-            "text extracted to confirm it). CRFB's two steel/aluminum posts "
-            "score *derivative-rule* changes rather than a base tariff (+$70B "
-            "through FY2036 in April 2026, revised to -$90B once the "
-            "proclamation landed), so their proximity to -$60B is coincidence. "
-            "On the derivatives question this pass set out to answer: every "
-            "published figure includes derivative products and none separates "
-            "with from without, so the distinction cannot be sourced either. "
-            "Left in place and left unsourced rather than retired — see "
-            "``target_revisions.EXAMINED_NOT_REVISED``. "
-            "RE-SEARCHED 2026-09-09 (lane H9): still nothing. Tax "
-            "Foundation's *Options 3.0* (July 2026) adds 86 modeled options "
-            "and none is a Section 232 steel rate, so the ten-week 25% regime "
-            "remains the one tariff in this repository that no scorekeeper "
-            "ever priced."
+        url="https://www.wita.org/?p=52233",
+        date="2025-03",
+        table="List of 10-year conventional and dynamic revenue effects",
+        row="Expanded Steel and Aluminum Tariffs",
+        page="web page; the list has no number",
+        published_10yr_billions=-123.9,
+        note=(
+            "$123.9B conventional and $123.5B dynamic, before other countries "
+            "respond. The policy is the 25% tariff on every country that began "
+            "on 12 March 2025, measured from the tariffs before it: the "
+            "country exemptions end, aluminum goes from 10% to 25%, and "
+            "products made from the metals are added. No ``window`` is "
+            "recorded because the list does not say which ten years it covers; "
+            "the page's other ten-year figure, for the campaign's tariffs, is "
+            "for 2025 through 2034. THE FIGURE MAY BE MISPRINTED: the reason "
+            "is in ``target_revisions`` (``steel_tariff_25.v2``), with the "
+            "imports each estimate counts. Adopted on 24 December 2026 in "
+            "place of $60B, which no document prints. Two searches in "
+            "September 2026 had missed it because the tracker was rewritten "
+            "when the rate doubled to 50% on 4 June 2025. The Commerce "
+            "Department's 407 added product categories are in its release of "
+            "19 August 2025 (https://www.bis.gov/press-release/department-"
+            "commerce-adds-407-product-categories-steel-aluminum-tariffs)."
         ),
         alternatives=(
             "Tax Foundation tariff tracker (updated 23 November 2026), Table 5, "
