@@ -135,7 +135,7 @@ def render_input_guardrails(st_module: Any, tax_inputs: dict[str, Any]) -> None:
 #: reconstruction are both "in the score map" and mean opposite things
 #: (``planning/HIGH_STAKES_ACCURACY.md`` §1.3(d)).
 _CONFIDENCE_BY_TIER: dict[str, str] = {
-    "fitted": "Calibrated — agreement by construction",
+    "fitted": "Calibrated — set from an existing figure, so not a test",
     "reconstruction": "Unfitted reconstruction — read the error, not the tier",
     "out_of_sample": "Out-of-sample prediction",
     "no_row": "Exploratory — not validated",

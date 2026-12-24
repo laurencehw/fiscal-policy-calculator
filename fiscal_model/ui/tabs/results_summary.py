@@ -110,16 +110,17 @@ def _window_label(result: Any) -> tuple[int, int, str]:
 def _resolve_tier(policy_name: str | None, cbo_score_map: dict | None) -> tuple[str, str]:
     """Classify a run into the maturity tier the app promises to report.
 
-    ``calibrated`` — a preset whose specialized validator was tuned to
-    reproduce the official decomposition (agreement is by construction).
-    ``benchmarked`` — an official score exists but no calibrated validator.
+    ``calibrated`` — the amount was set from an existing figure for the policy
+    or repeats published amounts, so how close it comes is not a test.
+    ``benchmarked`` — the calculator works the policy out, and a published
+    figure exists to compare it with.
     ``generic`` — bottom-up from SOI with no official counterpart; the
     genuinely out-of-sample tier.
     """
     try:
-        from fiscal_model.ui.preset_validation import PRESET_TO_SCORECARD_ID
+        from fiscal_model.ui.preset_validation import is_calibrated_reference
 
-        if policy_name and policy_name in PRESET_TO_SCORECARD_ID:
+        if policy_name and is_calibrated_reference(policy_name):
             return "calibrated", "Calibrated reference"
     except Exception:
         pass
@@ -2867,9 +2868,9 @@ def render_context_block(
             st_module.caption(benchmark.get("notes", ""))
             if getattr(scored, "tier", "") == "calibrated":
                 st_module.caption(
-                    "ℹ️ Calibrated to reproduce this benchmark — agreement is "
-                    "by construction, not an independent test. See the "
-                    "Validation tab for the out-of-sample tier."
+                    "ℹ️ The amount was set from an existing figure for this "
+                    "policy, so how close it comes is not an independent test. "
+                    "The Methodology page has the out-of-sample tier."
                 )
             st_module.caption(
                 "Compared against the conventional score, so the comparison is "

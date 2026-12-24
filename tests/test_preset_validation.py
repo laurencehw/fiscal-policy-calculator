@@ -49,9 +49,9 @@ def test_every_mapped_preset_exists_in_the_catalog():
 
 def test_every_mapped_score_id_appears_in_scorecard():
     """The mapping cannot reference scorecard ids that no longer get computed."""
-    from fiscal_model.validation import compute_scorecard
+    from fiscal_model.validation import cached_default_scorecard
 
-    summary = compute_scorecard()
+    summary = cached_default_scorecard()
     seen = {e.policy_id for e in summary.entries}
     missing = [sid for sid in PRESET_ID_TO_SCORECARD_ID.values() if sid not in seen]
     assert not missing, f"Mapped score ids missing from scorecard: {missing}"
@@ -73,18 +73,18 @@ def test_the_label_views_are_derived_from_the_id_map():
     }
 
 
-def test_the_legacy_map_keeps_the_members_two_other_modules_read():
-    """``composer._tier_for`` and ``results_summary._resolve_tier`` read this
-    map's *membership* as "calibrated reference". Widening it would relabel
-    every tariff, pharma and enforcement preset on a user-visible surface, so
-    the new coverage lives in the id map instead. Pinned so that a later widening
-    is a deliberate act with those two call sites moved in the same commit."""
+def test_the_legacy_map_keeps_the_members_the_old_package_code_reads():
+    """``composer._tier_for`` reads this map's *membership* as "calibrated".
+    Widening it would extend that claim to every tariff, pharma and enforcement
+    preset, so the new coverage lives in the id map instead. Pinned so that a
+    later widening is a deliberate act with that call site moved in the same
+    commit. The result page asks ``is_calibrated_reference`` instead."""
     assert len(PRESET_TO_SCORECARD_ID) == 24
     # 44 until lane R2 retired the Warren surtax's and the Medicare
     # surcharge's Tier 1 rows and removed their CBO_SCORE_MAP official scores
     # with them. The legacy map is untouched at 24, which is the invariant this
     # test is really guarding: the id map may shrink or grow, the membership
-    # two other modules read as "calibrated reference" may not drift with it.
+    # read as "calibrated" may not drift with it.
     assert len(PRESET_ID_TO_SCORECARD_ID) == 48
     assert LEGACY_CALIBRATED_PRESET_IDS <= set(PRESET_ID_TO_SCORECARD_ID)
 
@@ -121,6 +121,43 @@ def test_a_fitted_badge_says_calibrated_rather_than_excellent():
     assert "Excellent" not in badge["caption"]
     assert "by construction" in badge["caption"]
     assert is_calibrated_reference("amt-repeal-corporate")
+
+
+@pytest.mark.parametrize(
+    ("preset_id", "gap"),
+    [
+        ("aca-ptc-extend-enhanced", "4.5%"),
+        ("carbon-tax-50", "8.6%"),
+        ("charitable-deduction-cap", "12.5%"),
+        ("international-package", "44.1%"),
+    ],
+)
+def test_a_calibrated_badge_with_a_gap_prints_it(preset_id, gap):
+    """"Calibrated to reproduce $632B" is false of a page 44% away from it. Its
+    amount was set to an older figure, so the caption gives the gap and says why
+    that is not a test."""
+    badge = get_validation_badge(preset_id)
+    assert badge["tier"] == TIER_FITTED
+    assert badge["rating_label"] == "Calibrated"
+    assert f"Calibrated, {gap} from" in badge["caption"]
+    assert "to reproduce" not in badge["caption"]
+    assert "is not a test of the calculator" in badge["caption"]
+
+
+def test_the_result_page_calls_only_set_amounts_calibrated():
+    """The old app labeled every page of the legacy map "Calibrated reference",
+    most of which are worked out from data now."""
+    from fiscal_model.app_data import CBO_SCORE_MAP
+    from fiscal_model.ui.tabs.results_summary import _resolve_tier
+
+    def tier(preset_id: str) -> str:
+        return _resolve_tier(label_for_preset_id(preset_id), CBO_SCORE_MAP)[0]
+
+    assert tier("tcja-full-extension") == "calibrated"
+    assert tier("carbon-tax-50") == "calibrated"
+    assert tier("corporate-28pct") == "benchmarked"
+    assert tier("salt-cap-repeal") == "benchmarked"
+    assert tier("middle-class-rate-cut-2pp") == "generic"
 
 
 def test_a_reconstruction_badge_says_it_is_unfitted_and_prints_its_error():

@@ -90,20 +90,24 @@ def _corporate_path_note() -> str:
 
 
 def _tier_contrast() -> str:
-    """The two tiers the assistant must not collapse, with their live figures."""
+    """The tiers the assistant must not collapse, with their live figures."""
     fitted = current_evidence.calibrated("fitted")
+    worked_out = current_evidence.calibrated("reconstruction")
     oos = current_evidence.out_of_sample()
-    if fitted and oos:
+    if fitted and worked_out and oos:
         return (
-            f"Calibrated reference models ({fitted['mean_abs_error']}% mean over "
-            f"{fitted['n']} fitted benchmarks) and uncalibrated pre-registered "
-            f"paths ({oos['mean_abs_error']}% mean over {oos['n']} cases, varying "
-            "by policy class) are different accuracy tiers — state which one "
-            "this run used."
+            "Three accuracy tiers to keep apart: calibrated rows, whose amount was "
+            "set from an existing figure for the policy, so their "
+            f"{fitted['mean_abs_error']}% mean over {fitted['n']} benchmarks is not a "
+            "test; rows worked out from data and compared with a published score "
+            f"({worked_out['mean_abs_error']}% mean over {worked_out['n']}); and "
+            f"uncalibrated pre-registered paths ({oos['mean_abs_error']}% mean over "
+            f"{oos['n']} cases, varying by policy class). State which one this run "
+            "used."
         )
     return (
-        "Calibrated reference models and uncalibrated pre-registered paths are "
-        "different accuracy tiers — state which one this run used."
+        "Calibrated rows, rows worked out from data and pre-registered paths are "
+        "different accuracy tiers. State which one this run used."
     )
 
 

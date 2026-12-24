@@ -69,7 +69,7 @@ QUOTED_ROW_IDS: tuple[str, ...] = (
     "biden_ctc_2021",
     "biden_estate_reform",  # reconstruction since lane REVIEW-todays-law
     "repeal_corporate_amt",
-    "cap_employer_health",
+    "extend_enhanced_ptc",
     # The reconstruction row the Methodology page explains.
     "ss_donut_250k",
 )

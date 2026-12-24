@@ -612,9 +612,10 @@ def _render_empty_state(st_module: Any, score_label: str) -> None:
     # band for the class actually scored (`validation/credibility.py`).
     st_module.caption(
         "Scores use CBO methodology with IRS Statistics of Income data. "
-        "Calibrated presets reproduce official scores by construction; custom "
-        "policies are genuine out-of-sample predictions, and each result "
-        "carries the measured accuracy of its own policy class."
+        "Some presets were set from an existing score, so their agreement with "
+        "it is not a test. Custom policies are genuine out-of-sample "
+        "predictions, and each result carries the measured accuracy of its own "
+        "policy class."
     )
 
 
