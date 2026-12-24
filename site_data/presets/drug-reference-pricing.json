@@ -152,7 +152,8 @@
           "url": "https://www.cbo.gov/publication/55936",
           "text": "Before the 2022 law, a cap on selected drugs at 120% of the average price in six countries would have saved about $456B over 2020-2029."
         }
-      ]
+      ],
+      "own_row_range_billions": null
     },
     "error_message": null
   },
@@ -308,7 +309,8 @@
           "url": "https://www.cbo.gov/publication/55936",
           "text": "Before the 2022 law, a cap on selected drugs at 120% of the average price in six countries would have saved about $456B over 2020-2029."
         }
-      ]
+      ],
+      "own_row_range_billions": null
     },
     "error_message": null
   },

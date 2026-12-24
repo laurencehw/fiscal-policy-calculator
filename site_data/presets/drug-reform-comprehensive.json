@@ -145,7 +145,8 @@
       "withheld_class_rows": 0,
       "withheld_class_designs": 0,
       "no_score_reason": null,
-      "closest_published": []
+      "closest_published": [],
+      "own_row_range_billions": null
     },
     "error_message": null
   },
@@ -294,7 +295,8 @@
       "withheld_class_rows": 0,
       "withheld_class_designs": 0,
       "no_score_reason": null,
-      "closest_published": []
+      "closest_published": [],
+      "own_row_range_billions": null
     },
     "error_message": null
   },

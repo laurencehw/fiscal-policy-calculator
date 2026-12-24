@@ -24,6 +24,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "superseded",
       "label": "Superseded by later law",
@@ -68,6 +69,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "superseded",
       "label": "Superseded by later law",
@@ -107,6 +109,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "superseded",
       "label": "Superseded by later law",
@@ -146,6 +149,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
@@ -177,6 +181,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
@@ -208,6 +213,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
@@ -239,6 +245,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "superseded",
       "label": "Superseded by later law",
@@ -276,6 +283,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
@@ -307,6 +315,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "superseded",
       "label": "Superseded by later law",
@@ -346,6 +355,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
@@ -377,6 +387,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
@@ -408,6 +419,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
@@ -439,6 +451,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
@@ -470,6 +483,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
@@ -501,6 +515,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
@@ -530,6 +545,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
@@ -559,6 +575,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
@@ -590,6 +607,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "superseded",
       "label": "Superseded by later law",
@@ -629,6 +647,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
@@ -658,6 +677,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": null
   },
   {
@@ -681,6 +701,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
@@ -712,6 +733,7 @@
     },
     "illustrative": false,
     "cbo_published": false,
+    "cbo_range": null,
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
@@ -741,6 +763,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
@@ -770,6 +793,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": null
   },
   {
@@ -793,6 +817,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "partially",
       "label": "Partly overtaken since proposed",
@@ -824,6 +849,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": null
   },
   {
@@ -845,6 +871,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": null
   },
   {
@@ -866,6 +893,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": null
   },
   {
@@ -887,6 +915,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": null
   },
   {
@@ -908,6 +937,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": null
   },
   {
@@ -929,6 +959,7 @@
     },
     "illustrative": false,
     "cbo_published": false,
+    "cbo_range": null,
     "status": null
   },
   {
@@ -950,6 +981,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
@@ -981,6 +1013,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
@@ -1012,6 +1045,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
@@ -1043,6 +1077,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
@@ -1072,6 +1107,7 @@
     },
     "illustrative": false,
     "cbo_published": false,
+    "cbo_range": null,
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
@@ -1112,6 +1148,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
@@ -1132,12 +1169,12 @@
   },
   {
     "build_id": "irs-enforcement-ira",
-    "label": "🔍 IRA Enforcement Funding (-$180B)",
-    "score": -180.4,
+    "label": "🔍 IRS Funding in the 2022 Law (-$101B)",
+    "score": -100.8,
     "area": "IRS enforcement",
-    "source": "CBO (pub. 58390)",
-    "source_date": "2022-08",
-    "source_url": "",
+    "source": "CBO",
+    "source_date": "2022-09",
+    "source_url": "https://www.cbo.gov/system/files/2022-09/PL117-169_9-7-22.pdf",
     "exclusive_groups": [
       "irs-enforcement"
     ],
@@ -1151,10 +1188,11 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "partially",
       "label": "Partly overtaken since proposed",
-      "note": "Enacted in the Inflation Reduction Act of August 2022, and later laws took most of the money back. This preset reconstructs CBO's 2022 score of the provision as enacted, so it is not new revenue on top of today's law.",
+      "note": "Enacted in the Inflation Reduction Act of August 2022, and later laws took most of the money back. This score starts from the law before that act, so it is not new revenue on top of today's law.",
       "pre_2025_law": true,
       "scored_against": "the law before the 2022 Inflation Reduction Act",
       "as_of": "2026-12-23",
@@ -1163,7 +1201,7 @@
         "billions": null,
         "same_as": null,
         "already_ended_billions": null,
-        "reason": "The 2022 law gave the IRS $79.4 billion. Four later laws took back $53.5 billion, including $41.8 billion meant for enforcement. On March 31, 2026, the IRS had $85 million of enforcement money left to spend. Restoring the money would be a new proposal, which the calculator has not scored.",
+        "reason": "The 2022 law gave the IRS $79.4 billion. Four later laws took back $53.5 billion, including $41.8 billion meant for enforcement. On March 31, 2026, the IRS had $85 million of enforcement money left to spend. A bill in the Senate would give the IRS $83.7 billion again, and Restore IRS Funding scores it.",
         "source": "TIGTA report 2026-IE-R014 (1 September 2026)",
         "url": "https://www.tigta.gov/sites/default/files/reports/2026-09/2026ieR014fr.pdf"
       }
@@ -1171,12 +1209,12 @@
   },
   {
     "build_id": "irs-enforcement-double",
-    "label": "🔍 Double IRS Enforcement",
-    "score": -60.3,
+    "label": "🔍 Restore IRS Funding",
+    "score": -100.0,
     "area": "Illustrative - unfitted reconstructions",
-    "source": "This calculator (no published score)",
-    "source_date": "",
-    "source_url": "",
+    "source": "Committee for a Responsible Federal Budget",
+    "source_date": "2026-05",
+    "source_url": "https://www.crfb.org/blogs/bill-would-raise-revenue-improving-tax-compliance",
     "exclusive_groups": [
       "irs-enforcement"
     ],
@@ -1189,8 +1227,20 @@
       "generational": "current"
     },
     "illustrative": true,
-    "cbo_published": false,
-    "status": null
+    "cbo_published": true,
+    "cbo_range": [
+      -100.0,
+      -200.0
+    ],
+    "status": {
+      "status": "proposed",
+      "label": "Proposed — not enacted",
+      "note": "Not enacted. The Stop CHEATERS Act (S. 4298, April 2026) would give the IRS these amounts, starting a year earlier. The House version is H.R. 9736.",
+      "pre_2025_law": false,
+      "scored_against": null,
+      "as_of": "2026-12-24",
+      "current_law": null
+    }
   },
   {
     "build_id": "drug-negotiation-expand",
@@ -1213,6 +1263,7 @@
     },
     "illustrative": true,
     "cbo_published": false,
+    "cbo_range": null,
     "status": null
   },
   {
@@ -1234,6 +1285,7 @@
     },
     "illustrative": true,
     "cbo_published": true,
+    "cbo_range": null,
     "status": null
   },
   {
@@ -1257,6 +1309,7 @@
     },
     "illustrative": true,
     "cbo_published": false,
+    "cbo_range": null,
     "status": null
   },
   {
@@ -1280,6 +1333,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "partially",
       "label": "Partly overtaken since proposed",
@@ -1309,6 +1363,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "partially",
       "label": "Partly overtaken since proposed",
@@ -1338,6 +1393,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "in_effect",
       "label": "A version is already in effect",
@@ -1367,6 +1423,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "in_effect",
       "label": "A version is already in effect",
@@ -1398,6 +1455,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "struck_down",
       "label": "Struck down by the Supreme Court",
@@ -1431,6 +1489,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "partially",
       "label": "Partly overtaken since proposed",
@@ -1470,6 +1529,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
@@ -1499,6 +1559,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": {
       "status": "superseded",
       "label": "Superseded by later law",
@@ -1536,6 +1597,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": null
   },
   {
@@ -1557,6 +1619,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": null
   },
   {
@@ -1578,6 +1641,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": null
   },
   {
@@ -1599,6 +1663,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": null
   },
   {
@@ -1620,6 +1685,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": null
   },
   {
@@ -1643,6 +1709,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": null
   },
   {
@@ -1666,6 +1733,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": null
   },
   {
@@ -1689,6 +1757,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": null
   },
   {
@@ -1712,6 +1781,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": null
   },
   {
@@ -1735,6 +1805,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": null
   },
   {
@@ -1758,6 +1829,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": null
   },
   {
@@ -1779,6 +1851,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": null
   },
   {
@@ -1800,6 +1873,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": null
   },
   {
@@ -1821,6 +1895,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": null
   },
   {
@@ -1842,6 +1917,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": null
   },
   {
@@ -1863,6 +1939,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": null
   },
   {
@@ -1884,6 +1961,7 @@
     },
     "illustrative": false,
     "cbo_published": true,
+    "cbo_range": null,
     "status": null
   }
 ]
