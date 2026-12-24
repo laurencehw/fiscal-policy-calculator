@@ -223,6 +223,53 @@ def test_readiness_fails_undocumented_calibrated_revenue_poor_rating():
     assert scorecard.status == "fail"
 
 
+def _scorecard_with_tuned_row(*, set_from_older_figure: bool):
+    """Healthy set plus one Poor row whose amount was set from an existing figure."""
+    base = _scorecard()
+    tuned = SimpleNamespace(
+        category="International",
+        rating="Poor",
+        policy_id="biden_gilti_reform",
+        known_limitations=["The amount was set to reach the figure this one replaced."],
+        direction_match=True,
+        calibrated_to_target=True,
+        carried_from_published=False,
+        target_retired=False,
+        set_from_older_figure=set_from_older_figure,
+    )
+    return SimpleNamespace(
+        entries=[*base.entries, tuned],
+        within_15pct=base.within_15pct,
+        median_abs_percent_difference=base.median_abs_percent_difference,
+    )
+
+
+def test_a_row_set_from_an_older_figure_is_listed_and_does_not_block():
+    """Its gap is the distance between two outside figures. Blocking on it would
+    make setting the amount again, to the new figure, the cheapest way through."""
+    report = build_readiness_report(
+        health=_healthy_payload(),
+        distribution_comparisons=[_comparison()],
+        scorecard=_scorecard_with_tuned_row(set_from_older_figure=True),
+    )
+
+    scorecard = next(check for check in report.checks if check.name == "revenue_scorecard")
+    assert scorecard.status == "warn"
+    assert scorecard.details["documented_older_figure_policy_ids"] == ["biden_gilti_reform"]
+    assert strict_readiness_issues(report) == []
+
+
+def test_a_poor_row_tuned_to_the_figure_in_use_still_blocks():
+    """The amount was set to reach this figure and no longer does."""
+    report = build_readiness_report(
+        health=_healthy_payload(),
+        distribution_comparisons=[_comparison()],
+        scorecard=_scorecard_with_tuned_row(set_from_older_figure=False),
+    )
+
+    assert [issue.name for issue in strict_readiness_issues(report)] == ["revenue_scorecard"]
+
+
 def _scorecard_with_generic(*, rating: str, known_limitations: list[str] | None = None):
     """Healthy calibrated set plus one Generic (out-of-sample) entry."""
     base = _scorecard()

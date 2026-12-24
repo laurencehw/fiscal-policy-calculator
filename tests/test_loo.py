@@ -49,6 +49,7 @@ from fiscal_model.validation.scenarios import (
     TAX_CREDIT_VALIDATION_SCENARIOS,
     TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE,
 )
+from fiscal_model.validation.specialized_business import validate_expenditure_policy
 from fiscal_model.validation.specialized_household import (
     validate_credit_policy,
     validate_estate_policy,
@@ -66,6 +67,17 @@ MODULES_WITH_THREE_PLUS = {
 }
 
 VALID_DERIVATIONS = {DERIVATION_STRUCTURAL, DERIVATION_BOTTOM_UP, DERIVATION_NONE}
+
+#: The rows whose amount is still typed in, so the only ones with something to
+#: take away. A row that loses its amount leaves this set and keeps its place in
+#: the average.
+ROWS_WITH_A_TYPED_IN_AMOUNT = {
+    "biden_ctc_2021",
+    "cap_charitable",
+    "cap_employer_health",
+    "extend_tcja_exemption",
+    "repeal_individual_amt",
+}
 
 
 @pytest.fixture(scope="module")
@@ -246,6 +258,42 @@ def test_the_receipts_estate_rows_have_nothing_to_hold_out(suite):
         ), case_id
 
 
+def test_only_a_row_with_a_typed_in_amount_has_something_held_out(suite):
+    """Everywhere else the held-out score is the scored one, and the report says so.
+
+    Lane REVIEW-older-figures took the amount off six rows that each had been set
+    to reach a figure since replaced: the extension of the AMT relief, two
+    credits, the mortgage deduction and the two older SALT rows.
+    """
+    held_out = {c.case_id: c for c in suite.held_out_cases}
+    assert set(held_out) == ROWS_WITH_A_TYPED_IN_AMOUNT
+    for case in suite.included_cases:
+        if case.case_id in held_out:
+            continue
+        assert case.derived_annual is None, case.case_id
+        # The capital-gains rows share one published set of elasticities, and
+        # each names the other two as the rows that share it.
+        if case.module != "CapitalGains":
+            assert case.calibration_set == (), case.case_id
+        assert case.loo_10yr == pytest.approx(case.calibrated_10yr), case.case_id
+
+    # The policy itself says whether an amount is typed in, so one that comes back
+    # sends its row through the derived path again.
+    for module, registry in MODULES_WITH_THREE_PLUS.items():
+        if module == "CapitalGains":
+            continue
+        for case_id in registry:
+            if case_id in {c.case_id for c in suite.included_cases}:
+                typed_in = loo._calibrated_annual(registry, case_id) is not None
+                assert typed_in == (case_id in held_out), case_id
+
+    payload = suite.to_dict()
+    assert payload["n_held_out"] == len(held_out)
+    assert payload["held_out_mean_abs_percent_error"] == pytest.approx(
+        sum(c.abs_percent_error for c in held_out.values()) / len(held_out)
+    )
+
+
 def test_rows_that_never_had_a_constant_stay_out_of_the_held_out_mean(suite):
     """A row with no constant to leave out would lower the mean and test nothing."""
     cases = {c.case_id: c for c in suite.cases}
@@ -340,22 +388,6 @@ def test_aggregate_payload_reports_both_counts(suite):
     assert payload["n_not_cross_validatable"] == len(suite.excluded_cases)
 
 
-def _unfitted_case_ids() -> set[str]:
-    """Case ids whose own runner declares no constant fitted to the target.
-
-    Read off the scenario registries the LOO suite itself scores against — the
-    same dicts ``scorecard.py`` turns into ``calibrated_to_target`` — so a row
-    a lane reclassifies is picked up here without a second edit, and a row
-    nobody reclassified cannot be waved through by editing this test.
-    """
-    return {
-        case_id
-        for registry in loo._REGISTRIES.values()
-        for case_id, scenario in registry.items()
-        if not scenario.get("calibrated_to_target", True)
-    }
-
-
 def test_loo_is_materially_worse_than_by_construction(suite):
     """
     The whole point: the held-out error must exceed the by-construction one.
@@ -371,68 +403,28 @@ def test_loo_is_materially_worse_than_by_construction(suite):
     mean_by_construction = sum(by_construction) / len(by_construction)
     assert suite.mean_abs_percent_error > mean_by_construction
 
-    # The by-construction number measures bookkeeping only where a constant is
-    # actually fitted TO THE FIGURE THE SUITE SCORES AGAINST. Two exclusions,
-    # both of them the repository's own concepts rather than a tolerance:
-    #
-    # * Wave 2's L1 deleted the capital-gains tuples, so those three cases have
-    #   nothing held out and their "by-construction" score IS their
-    #   out-of-sample score.
-    # * A case whose target the ledger has revised is fitted to the SUPERSEDED
-    #   figure, which is exactly what ``calibrated_to_target=False`` asserts
-    #   about it on the scorecard. `extend_tcja_amt` has sat inside this mean
-    #   at 66.8% since its target moved, and H9's `ss_donut_250k` at 89.2%
-    #   is what finally made that visible: the mean went 8.45% -> 14.40% and
-    #   the assertion caught it. Excluding revised rows measures what the
-    #   sentence above says, and it is far sharper -- 9 cases at 0.06%, not
-    #   15 at 8.45%.
-    #
-    # * A case whose constant was fitted through a **behavioural magnitude a
-    #   later lane sourced**, which the runner now records the same way it
-    #   records the first two: `calibrated_to_target=False`.
-    #   `cap_charitable`'s annual was chosen so that `static x (1 + 0.40)` lands
-    #   on -$200.0B (`W7_expenditure_offset_convention.md` finding 3 is the
-    #   census of which of this module's six constants were fitted which way),
-    #   and lane H7 replaced that unsourced 0.40 with a sourced 0.220780. The
-    #   constant is fitted to a quantity the module no longer computes, so it is
-    #   reclassified on PR #119's rule and not retuned.
-    #
-    # This reads the scorecard's own flag rather than enumerating the three
-    # mechanisms, because `CLAUDE.md` counts *five* live ways a row leaves the
-    # fitted tier and `target_was_revised` is one of them. The CapitalGains
-    # clause stays for the one mechanism the flag cannot see: those three cases
-    # have nothing held out at all, so their by-construction score IS their
-    # out-of-sample score.
-    #
-    # No exclusion removes a case from any reported error: the LOO aggregate
-    # above still includes all 18.
-    unfitted = _unfitted_case_ids()
+    # Where an amount was typed in to reach the figure its row is compared with,
+    # the scored gap is bookkeeping. Two kinds of row are left out here and stay
+    # in the average above: one whose target has moved since, and
+    # ``cap_charitable``, whose score moved when lane H7 sourced the size of the
+    # response to it.
     fitted = [
         abs((c.calibrated_10yr - c.official_10yr) / c.official_10yr) * 100
-        for c in included
-        if c.module != "CapitalGains"
-        and not target_was_revised(c.case_id)
-        and c.case_id not in unfitted
+        for c in suite.held_out_cases
+        if not target_was_revised(c.case_id) and c.case_id != "cap_charitable"
     ]
-    # Eight until lane REVIEW-SS-cap took the constants off two Social
-    # Security cap rows, six until lane REVIEW-todays-law took the one off
-    # the $3.5M estate exemption, and five until lane REVIEW-source-labels
-    # moved the child credit extension onto a published score.
-    assert len(fitted) >= 4, [c.case_id for c in included]
+    assert len(fitted) == 4, [c.case_id for c in suite.held_out_cases]
     assert sum(fitted) / len(fitted) < 1.0
 
-    # And the leakage guard the reclassification is worth nothing without: undo
-    # the magnitude H7 sourced and `cap_charitable`'s constant reproduces its
-    # target to bookkeeping precision, which is what "reclassified, not retuned"
-    # means. A later lane that retunes the constant to close the 12.5% fails
-    # here — reclassifying a row must not become a licence to move it.
+    # Undo the magnitude H7 sourced and `cap_charitable`'s constant reproduces its
+    # target to bookkeeping precision, so the 12.5% is that magnitude and nothing
+    # else. A later lane that retunes the constant to close it fails here.
     from fiscal_model.tax_expenditures_factory import create_cap_charitable_deduction
 
     share = create_cap_charitable_deduction().resolved_offset_magnitude()
     charitable = [c for c in included if c.case_id == "cap_charitable"]
     assert charitable, [c.case_id for c in included]
     for case in charitable:
-        assert case.case_id in unfitted
         as_fitted = case.calibrated_10yr * (1.0 + 0.40) / (1.0 + share)
         assert abs((as_fitted - case.official_10yr) / case.official_10yr) * 100 < 1.0
 
@@ -450,7 +442,11 @@ def test_harness_reproduces_the_by_construction_score():
     """
     for registry, runner, case_id in (
         (TAX_CREDIT_VALIDATION_SCENARIOS, validate_credit_policy, "biden_ctc_2021"),
-        (TAX_CREDIT_VALIDATION_SCENARIOS, validate_credit_policy, "ctc_extension"),
+        (
+            TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE,
+            validate_expenditure_policy,
+            "cap_employer_health",
+        ),
     ):
         calibrated_annual = loo._calibrated_annual(registry, case_id)
         assert calibrated_annual is not None, case_id
@@ -470,14 +466,14 @@ def test_zero_derivation_is_reported_not_silently_dropped(monkeypatch):
     """
     monkeypatch.setitem(
         JCT_TAX_EXPENDITURES,
-        "mortgage_interest",
-        {**JCT_TAX_EXPENDITURES["mortgage_interest"], "annual_cost": 0.0},
+        "charitable",
+        {**JCT_TAX_EXPENDITURES["charitable"], "annual_cost": 0.0},
     )
-    derived = derive_expenditure_annual("eliminate_mortgage")
+    derived = derive_expenditure_annual("cap_charitable")
     assert derived == 0.0, "a rule that ran and produced 0.0 must not return None"
 
     report = loo.run_tax_expenditure_loo()
-    case = next(c for c in report.cases if c.case_id == "eliminate_mortgage")
+    case = next(c for c in report.cases if c.case_id == "cap_charitable")
     assert case.included is True
     assert case.abs_percent_error == pytest.approx(100.0)
 
@@ -486,15 +482,13 @@ def test_missing_base_table_entry_is_not_cross_validatable(monkeypatch):
     """No base-table entry at all is the only non-derivable expenditure case."""
     # Drop the type -> key mapping so get_expenditure_data() falls through to
     # its "charitable" default, then drop that too, leaving an empty base.
-    monkeypatch.delitem(
-        TAX_EXPENDITURE_DATA_KEYS, TaxExpenditureType.MORTGAGE_INTEREST
-    )
+    monkeypatch.delitem(TAX_EXPENDITURE_DATA_KEYS, TaxExpenditureType.CHARITABLE)
     monkeypatch.delitem(JCT_TAX_EXPENDITURES, "charitable")
 
-    assert derive_expenditure_annual("eliminate_mortgage") is None
+    assert derive_expenditure_annual("cap_charitable") is None
 
     report = loo.run_tax_expenditure_loo()
-    case = next(c for c in report.cases if c.case_id == "eliminate_mortgage")
+    case = next(c for c in report.cases if c.case_id == "cap_charitable")
     assert case.included is False
     assert case.derivation == DERIVATION_NONE
     assert "base-table" in case.exclusion_reason

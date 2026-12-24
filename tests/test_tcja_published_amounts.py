@@ -271,13 +271,33 @@ def test_the_flag_is_on_exactly_the_rows_that_repeat_a_published_amount(rows: di
     assert carried == the_2017_law | OTHER_REPEATED_ROWS
 
 
+#: Rows whose amount was set by hand to reach a figure for the policy and that
+#: were reported as tests until lane REVIEW-older-figures.
+SET_BY_HAND_AND_ONCE_REPORTED_AS_TESTS = {
+    "biden_full_international",
+    "biden_gilti_reform",
+    "cap_charitable",
+    "carbon_tax_50",
+    "extend_enhanced_ptc",
+    "repeal_ira_credits",
+}
+
+
 def test_every_row_that_stopped_being_a_test_keeps_its_last_gap_on_record(rows: dict):
     """The real-policy average is also printed with these rows put back."""
     carried = {policy_id for policy_id, entry in rows.items() if entry.carried_from_published}
     # The two whole-law rows and the NIIT row had been tuned, so they never were tests.
     never_tests = {"tcja_full_extension", "tcja_no_salt_cap"} | OTHER_REPEATED_ROWS
-    assert set(ERROR_WHEN_LAST_TESTED) == carried - never_tests
-    assert all(gap > 0 for gap in ERROR_WHEN_LAST_TESTED.values())
+    assert set(ERROR_WHEN_LAST_TESTED) == (
+        (carried - never_tests) | SET_BY_HAND_AND_ONCE_REPORTED_AS_TESTS
+    )
+    for policy_id, gap in ERROR_WHEN_LAST_TESTED.items():
+        assert gap > 0 and rows[policy_id].calibrated_to_target, policy_id
+    # Their amounts did not move with the grouping, so neither did their gaps.
+    for policy_id in SET_BY_HAND_AND_ONCE_REPORTED_AS_TESTS:
+        assert rows[policy_id].abs_percent_difference == pytest.approx(
+            ERROR_WHEN_LAST_TESTED[policy_id], abs=0.001
+        ), policy_id
 
 
 def test_a_wide_gap_on_a_repeated_amount_is_listed_and_does_not_block_a_release():

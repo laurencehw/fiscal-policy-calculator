@@ -107,15 +107,31 @@ _CARRIED_REVISIONS = frozenset(
 )
 
 
+#: Revised rows whose amount was set by hand to reach the figure that has since
+#: been replaced, and still is (``planning/lanes/REVIEW_older_figures.md``).
+_SET_FROM_AN_OLDER_FIGURE = frozenset(
+    {
+        "biden_full_international",
+        "biden_gilti_reform",
+        "carbon_tax_50",
+        "extend_enhanced_ptc",
+        "repeal_ira_credits",
+    }
+)
+
+
 @pytest.mark.parametrize("policy_id", sorted(REVISED_POLICY_IDS))
-def test_a_revised_row_leaves_the_fitted_tier(policy_id, scorecard):
-    """The module constant reproduces the *superseded* figure, so the entry is
-    no longer fitted to the target it is scored against. Reporting it in the
-    fitted tier would claim a calibration that does not exist. The exception is
-    a module rebuilt on the published amounts, which says so on the entry."""
+def test_a_moved_target_does_not_make_a_tuned_row_a_test(policy_id, scorecard):
+    """The tier says where the calculator's amount came from, and a target can
+    move without it. A row whose amount was set to reach the old figure stays
+    with the tuned rows and says so. So does a module that repeats published
+    amounts. Every other revised row is worked out."""
     entry = next(e for e in scorecard.entries if e.policy_id == policy_id)
     assert entry.carried_from_published is (policy_id in _CARRIED_REVISIONS)
-    assert entry.calibrated_to_target is entry.carried_from_published
+    assert entry.set_from_older_figure is (policy_id in _SET_FROM_AN_OLDER_FIGURE)
+    assert entry.calibrated_to_target is (
+        entry.carried_from_published or entry.set_from_older_figure
+    )
     assert entry.target_revision_id == live_target_for(policy_id).revision_id
     assert entry.superseded_10yr_billions == (
         superseded_targets_for(policy_id)[-1].official_10yr_billions

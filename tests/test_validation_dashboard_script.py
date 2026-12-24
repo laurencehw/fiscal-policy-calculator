@@ -412,29 +412,25 @@ def test_calibrated_tiers_match_cold_holdout(dashboard_module):
         assert tiers["unpublished_target_ids"][key] == block["left_out"]
 
 
-def test_held_in_place_puts_back_only_the_revised_fitted_rows(dashboard_module):
-    """Held in place is the fitted tier plus the rows a revision moved out.
+def test_the_rows_that_stopped_being_tests_are_printed_beside_the_tier(
+    dashboard_module,
+):
+    """The reconstruction tier is also read with them put back, at their last gap.
 
-    Not plus every ``revised_target_entries`` row: most of them are sectoral
-    benchmarks the runners never declared fitted, so folding those in would
-    report a tier that never existed.
+    A row leaves that tier when its amount turns out to come from an existing
+    figure for the policy, and the average then moves without any score moving.
     """
     from fiscal_model.validation import cached_default_scorecard
+    from fiscal_model.validation.scorecard import ERROR_WHEN_LAST_TESTED
 
     tiers = dashboard_module.collect_calibrated_tiers()
-    summary = cached_default_scorecard()
-
-    put_back = set(tiers["revised_from_fitted_tier"])
-    assert put_back, "expected at least one revised row that had been fitted"
-    assert len(put_back) <= tiers["revised_target_entries"]
-    assert tiers["fitted_held_in_place"]["n"] == tiers["fitted"]["n"] + len(put_back)
-
-    by_id = {e.policy_id: e for e in summary.entries}
-    for policy_id in put_back:
-        entry = by_id[policy_id]
-        assert entry.target_revision_id is not None
-        assert entry.declared_calibrated_to_target is True
-        assert entry.calibrated_to_target is False
+    left = tiers["no_longer_tested_ids"]
+    assert left == sorted(ERROR_WHEN_LAST_TESTED)
+    assert tiers["reconstruction_carried_put_back"]["n"] == (
+        tiers["reconstruction"]["n"] + len(left)
+    )
+    by_id = {e.policy_id: e for e in cached_default_scorecard().entries}
+    assert all(by_id[policy_id].calibrated_to_target for policy_id in left)
 
 
 def test_reconstruction_sub_populations_partition_the_tier(dashboard_module):
@@ -468,7 +464,7 @@ def test_print_calibrated_tiers_prints_every_reading(dashboard_module, capsys):
     assert "Calibrated tiers" in out
     assert f"n={tiers['fitted']['n']}" in out
     assert f"mean {tiers['fitted']['mean_abs_error']}%" in out
-    assert f"n={tiers['fitted_held_in_place']['n']}" in out
+    assert f"... carried put back: n={tiers['reconstruction_carried_put_back']['n']}" in out
     assert f"mean {tiers['reconstruction']['mean_abs_error']}%" in out
     for key in ("fitted", "reconstruction"):
         block = tiers[f"{key}_published_targets"]
@@ -504,7 +500,7 @@ def test_dashboard_json_includes_the_calibrated_tiers(
     tiers = payload["calibrated_tiers"]
     assert tiers["fitted"]["n"] > 0
     assert tiers["reconstruction"]["n"] > 0
-    assert "fitted_held_in_place" in tiers
+    assert "reconstruction_carried_put_back" in tiers
     assert "reconstruction_sub_populations" in tiers
     assert "provenance_breakdown" in tiers
     # Informational: it gates nothing.

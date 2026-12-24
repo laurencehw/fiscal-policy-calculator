@@ -124,7 +124,7 @@ def test_every_badge_names_its_tier():
 
 
 def test_the_tier_composition_is_what_the_lane_registered():
-    """6 fitted / 41 unfitted reconstructions / 1 out-of-sample. If this moves,
+    """11 fitted / 36 unfitted reconstructions / 1 out-of-sample. If this moves,
     a benchmark changed tier and the docs quoting it are stale.
 
     H6 registered 20 / 21 / 3; H9's provenance pass then moved five fitted
@@ -170,12 +170,18 @@ def test_the_tier_composition_is_what_the_lane_registered():
     Lane REVIEW-source-labels moved the child credit extension onto a published
     score, and its yearly amount had been set to the figure it replaced:
     7 / 40 became 6 / 41.
+
+    Lane REVIEW-older-figures stopped treating a moved target as a reason to call
+    a row a test. Five pages went back to the rows whose amount was set from an
+    existing figure: the premium-credit extension, the $50 carbon tax, the
+    clean-energy repeal, the charitable limit and the international package.
+    6 / 41 became 11 / 36.
     """
     counts: dict[str, int] = {}
     for preset_id in PRESET_ID_TO_SCORECARD_ID:
         tier = get_validation_badge(preset_id)["tier"]
         counts[tier] = counts.get(tier, 0) + 1
-    assert counts == {"fitted": 6, "reconstruction": 41, "out_of_sample": 1}
+    assert counts == {"fitted": 11, "reconstruction": 36, "out_of_sample": 1}
 
 
 def test_the_three_tiers_are_never_collapsed_into_one_claim():

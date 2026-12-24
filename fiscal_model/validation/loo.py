@@ -1,15 +1,15 @@
 """
-Leave-one-out cross-validation for the calibrated (Tier 2) modules.
+Leave-one-out cross-validation for the modules with fitted amounts.
 
 Why this exists
 ---------------
-Tier 2's headline ~5% mean error is **true by construction**. Every calibrated
-module carries one hard-coded ``annual_revenue_change_billions`` per benchmark
-(``payroll.py``, ``estate.py``, ``amt.py``, ``credits_factory.py``,
-``tax_expenditures_factory.py``), so the module reproduces its own targets
-because it was told the answer. That number measures bookkeeping, not skill.
+A row whose amount was typed in to reach a figure for the policy agrees with
+that figure because the module was told the answer. Its error measures
+bookkeeping, not skill. The typed-in amounts are the
+``annual_revenue_change_billions`` some factories still set (``estate.py``,
+``amt.py``, ``credits_factory.py``, ``tax_expenditures_factory.py``).
 
-Leave-one-out asks the question the by-construction number cannot:
+Leave-one-out asks the question such an error cannot:
 
     Holding out one benchmark, can the module's structural machinery —
     calibrated on the *other* benchmarks — reproduce it?
@@ -30,21 +30,26 @@ For each case in a module with >= 3 benchmarks:
    result construction are identical. Only the one constant differs.
 4. Report the error against the published target.
 
+Most rows have no typed-in amount any more: the module works them out. There is
+nothing to delete on such a row, so its held-out score is the scored one
+(:func:`_scored_case`). It stays in the average because it was in it while it
+still had an amount, and dropping it would move the average for no other reason.
+:func:`_calibrated_annual` asks the policy itself, so an amount that is typed in
+again sends the row back through the steps above.
+:attr:`LOOSuite.held_out_cases` lists the rows that still go through them.
+
 Derivation kinds
 ----------------
 ``structural`` (kind a)
-    A shared mechanism can produce the held-out case from base data plus the
-    other cases' calibration: the exemption/rate machinery (estate), the AMT
-    taxpayer-count x average-liability identity, the CTC/EITC per-unit credit
-    formula. The Social Security cap rows (payroll) use SSA's wage
-    distribution, and two of the estate rows CBO's receipts, with no fitted
-    constant, so nothing is held out there and the held-out score is the
-    scored one.
+    A shared mechanism can produce the case from base data plus the other
+    cases' calibration: the exemption/rate machinery and CBO's receipts
+    (estate), the AMT taxpayer-count x average-liability identity, the CTC/EITC
+    per-unit credit formula, and SSA's wage distribution (the Social Security
+    cap rows).
 
 ``bottom_up`` (kind b)
-    The annuals are independent free parameters (most of
-    ``tax_expenditures_factory.py``), so there is nothing to "hold out" in the
-    calibration. LOO instead rebuilds the held-out case from the module's
+    No mechanism links one tax expenditure to another, so there is nothing to
+    "hold out" in the calibration. The case is built from the module's
     published base table (``JCT_TAX_EXPENDITURES``, sourced to JCT's annual
     *Estimates of Federal Tax Expenditures*, JCX-48-24) plus the module's own
     reform-action rules.
@@ -64,13 +69,12 @@ downgraded to ``not_cross_validatable`` automatically. That single mechanical
 rule catches ``repeal_corporate_amt`` (AMT) and ``eliminate_step_up`` (tax
 expenditures) without any hand-maintained list.
 
-It does **not** catch the three credit benchmarks, and that is worth stating
-because their fitted annuals *are* the target over ten. The guard tests the
-**derived** annual, not the fitted one, and the credits module derives from the
-CPS microdata rather than from its own constant — so the derivation is genuinely
-held out even though the constant it replaces is the answer key. The tautology
-on the fitted side is declared per case in ``scenarios.py`` under owner
-Decision 5 instead of being deleted.
+It does **not** catch ``biden_ctc_2021``, whose fitted annual *is* the target
+over ten. The guard tests the **derived** annual, not the fitted one, and the
+credits module derives from the CPS microdata rather than from its own constant,
+so the derivation is genuinely held out even though the constant it replaces is
+the answer key. The row's ``limitations`` in ``scenarios.py`` say so (owner
+Decision 5).
 
 Aggregation
 -----------
@@ -140,11 +144,12 @@ WITHIN_TOLERANCE_PCT = 15.0
 HORIZON_YEARS = 10
 
 #: Rows added with a method that never had a constant fitted to a target (lanes
-#: REVIEW-todays-law and REVIEW-typed-in-pages). Leave-one-out asks what is left of a score once its
-#: fitted constant goes, and these have none to take away, so counting them here
-#: would report the same gap twice: the scorecard's Real-policy checks already
-#: do. The rows that *lost* a fitted constant (Social Security, estate) stay in,
-#: because they were in this average before and dropping them would move it.
+#: REVIEW-todays-law and REVIEW-typed-in-pages). Leave-one-out asks what is left
+#: of a score once its fitted constant goes, and these have none to take away, so
+#: counting them here would report the same gap twice: the scorecard's Real-policy
+#: checks already do. The rows that *lost* a fitted constant (Social Security,
+#: estate, the relief from the AMT, two credits, mortgage interest and SALT) stay
+#: in, because they were in this average before and dropping them would move it.
 NEVER_FITTED_CASES: frozenset[str] = frozenset(
     {
         "amt_repeal_current_law",
@@ -284,8 +289,17 @@ class LOOSuite:
         return [c for c in self.cases if not c.included]
 
     @property
+    def held_out_cases(self) -> list[LOOCase]:
+        """The included rows that still had a typed-in amount to take away."""
+        return [c for c in self.included_cases if c.derived_annual is not None]
+
+    @property
     def mean_abs_percent_error(self) -> float | None:
         return _mean([c.abs_percent_error for c in self.included_cases])
+
+    @property
+    def held_out_mean_abs_percent_error(self) -> float | None:
+        return _mean([c.abs_percent_error for c in self.held_out_cases])
 
     @property
     def median_abs_percent_error(self) -> float | None:
@@ -300,6 +314,8 @@ class LOOSuite:
             "tier": "Tier 2 (leave-one-out)",
             "n_included": len(self.included_cases),
             "n_not_cross_validatable": len(self.excluded_cases),
+            "n_held_out": len(self.held_out_cases),
+            "held_out_mean_abs_percent_error": self.held_out_mean_abs_percent_error,
             "mean_abs_percent_error": self.mean_abs_percent_error,
             "median_abs_percent_error": self.median_abs_percent_error,
             "within_15pct": self.within_15pct,
@@ -406,9 +422,53 @@ def _calibrated_result(
 
 
 def _calibrated_annual(registry: dict[str, dict], case_id: str) -> float | None:
+    """The amount typed in for this row, or ``None`` when the module works it out."""
     scenario = registry[case_id]
     policy = scenario["policy_factory"](**scenario.get("kwargs", {}))
     return getattr(policy, "annual_revenue_change_billions", None)
+
+
+def _other_fitted_cases(module: str, case_id: str) -> tuple[str, ...]:
+    """The module's other rows that still carry a typed-in amount."""
+    registry = _REGISTRIES[module]
+    return tuple(
+        other
+        for other in registry
+        if other != case_id
+        and other not in NEVER_FITTED_CASES
+        and _calibrated_annual(registry, other) is not None
+    )
+
+
+def _scored_case(
+    *,
+    module: str,
+    case_id: str,
+    runner: Callable[..., ValidationResult],
+    derivation: str,
+    notes: str,
+) -> LOOCase:
+    """
+    A row with no typed-in amount: the held-out score is the scored one.
+
+    Built without :func:`_build_case` because there is no derived annual for the
+    leakage guard to test.
+    """
+    result = _calibrated_result(runner, case_id)
+    return LOOCase(
+        module=module,
+        case_id=case_id,
+        policy_name=_REGISTRIES[module][case_id].get("description", case_id),
+        official_10yr=official_target(module, case_id),
+        official_source=result.official_source,
+        derivation=derivation,
+        calibration_set=(),
+        loo_10yr=result.model_10yr,
+        calibrated_10yr=result.model_10yr,
+        percent_error=result.percent_difference,
+        included=True,
+        notes=notes,
+    )
 
 
 def _build_case(
@@ -532,22 +592,12 @@ def run_payroll_loo() -> LOOReport:
                 )
             )
             continue
-        # Built directly, as the capital-gains cases are: with no fitted annual
-        # there is no derived annual for the leakage guard to test.
-        result = _calibrated_result(validate_payroll_policy, case_id)
         report.cases.append(
-            LOOCase(
+            _scored_case(
                 module="Payroll",
                 case_id=case_id,
-                policy_name=PAYROLL_TAX_VALIDATION_SCENARIOS[case_id]["description"],
-                official_10yr=official_target("Payroll", case_id),
-                official_source=result.official_source,
+                runner=validate_payroll_policy,
                 derivation=DERIVATION_STRUCTURAL,
-                calibration_set=(),
-                loo_10yr=result.model_10yr,
-                calibrated_10yr=result.model_10yr,
-                percent_error=result.percent_difference,
-                included=True,
                 notes=(
                     "Newly taxed wages come from SSA's 2025 wage distribution and "
                     "CBO's cap path; no payroll target enters the calculation."
@@ -634,24 +684,14 @@ def run_estate_loo() -> LOOReport:
             "held out."
         ),
     )
-    all_ids = tuple(ESTATE_TAX_VALIDATION_SCENARIOS)
-    for case_id in all_ids:
-        scenario = ESTATE_TAX_VALIDATION_SCENARIOS[case_id]
-        if scenario.get("mode") == ESTATE_MODE_RECEIPTS:
-            result = _calibrated_result(validate_estate_policy, case_id)
+    for case_id in ESTATE_TAX_VALIDATION_SCENARIOS:
+        if _calibrated_annual(ESTATE_TAX_VALIDATION_SCENARIOS, case_id) is None:
             report.cases.append(
-                LOOCase(
+                _scored_case(
                     module="Estate",
                     case_id=case_id,
-                    policy_name=scenario["description"],
-                    official_10yr=official_target("Estate", case_id),
-                    official_source=result.official_source,
+                    runner=validate_estate_policy,
                     derivation=DERIVATION_STRUCTURAL,
-                    calibration_set=(),
-                    loo_10yr=result.model_10yr,
-                    calibrated_10yr=result.model_10yr,
-                    percent_error=result.percent_difference,
-                    included=True,
                     notes=(
                         "CBO's receipts above the exemption in force and Tax Policy "
                         "Center counts of taxable estates below it; no estate target "
@@ -661,7 +701,6 @@ def run_estate_loo() -> LOOReport:
             )
             continue
         derived = derive_estate_annual(case_id)
-        retained = tuple(cid for cid in all_ids if cid != case_id)
         if derived is None:
             report.cases.append(
                 _build_case(
@@ -690,7 +729,7 @@ def run_estate_loo() -> LOOReport:
                 calibrated_runner=_estate_reported_runner,
                 derived_annual=derived,
                 derivation=DERIVATION_STRUCTURAL,
-                calibration_set=retained,
+                calibration_set=_other_fitted_cases("Estate", case_id),
                 notes=(
                     "Derived from the SOI-fitted tax-base distribution; the fitted annual "
                     "is ignored in derived mode and the extend_tcja_annual short-circuit "
@@ -727,8 +766,7 @@ def derive_amt_annual(case_id: str) -> float | None:
     claw-back (``AMTPolicy.derived_annual_effect``). Both benchmarks sit exactly
     on a published regime anchor, so adding the phase-out left both derivations
     unchanged to the cent; what it changed is the set of reforms the module can
-    express at all. The
-    calibration constants in ``CBO_AMT_ESTIMATES`` are bypassed, and so is the
+    express at all. No calibration constant is read, and neither is the
     single-point ``BASELINE_AMT_DATA`` summary the earlier derivation used.
 
     The value returned is the first **non-zero** year of that path, which is
@@ -755,9 +793,11 @@ def run_amt_loo() -> LOOReport:
     """
     Leave-one-out over the AMT benchmarks.
 
-    The two individual rows on the law before July 2025 are derivable. The
-    corporate row's base constant is its target restated, and the repeal row on
-    today's law never had a fitted constant; both are listed with that reason.
+    Repeal on the law before July 2025 still carries a fitted annual and is
+    re-derived. The extension of the 2017 relief is scored from the same path, so
+    its held-out score is the scored one. The corporate row's base constant is
+    its target restated, and the repeal row on today's law never had a fitted
+    constant; both are listed with that reason.
     """
     report = LOOReport(
         module="AMT",
@@ -773,8 +813,7 @@ def run_amt_loo() -> LOOReport:
             "the whole post-sunset path."
         ),
     )
-    all_ids = tuple(AMT_VALIDATION_SCENARIOS_COMPARE)
-    for case_id in all_ids:
+    for case_id in AMT_VALIDATION_SCENARIOS_COMPARE:
         if case_id in NEVER_FITTED_CASES:
             report.cases.append(
                 _build_case(
@@ -793,10 +832,22 @@ def run_amt_loo() -> LOOReport:
                 )
             )
             continue
+        if _calibrated_annual(AMT_VALIDATION_SCENARIOS_COMPARE, case_id) is None:
+            report.cases.append(
+                _scored_case(
+                    module="AMT",
+                    case_id=case_id,
+                    runner=validate_amt_policy,
+                    derivation=DERIVATION_STRUCTURAL,
+                    notes=(
+                        "Read year by year off TPC T25-0049, with the 2017 law's "
+                        "exemptions against the ones that would have returned in "
+                        "2026; no AMT target enters the calculation."
+                    ),
+                )
+            )
+            continue
         derived = derive_amt_annual(case_id)
-        retained = tuple(
-            cid for cid in all_ids if cid != case_id and cid not in NEVER_FITTED_CASES
-        )
         if derived is None:
             report.cases.append(
                 _build_case(
@@ -827,17 +878,14 @@ def run_amt_loo() -> LOOReport:
                 calibrated_runner=_amt_reported_runner,
                 derived_annual=derived,
                 derivation=DERIVATION_STRUCTURAL,
-                calibration_set=retained,
+                calibration_set=_other_fitted_cases("AMT", case_id),
                 notes=(
                     "Scored through AMTPolicy's derived mode, so the fitted annual is "
-                    "not read at all rather than replaced by a scalar. Both cases come "
-                    "out further above the carried $450B than the old flat derivation "
-                    "did, and that is the finding: TPC shows the 2026 sunset as a cliff "
-                    "(0.2M payers to 7.6M) with the path then *growing* to $124.2B by "
-                    "2035, so the flat ~$73B/yr was the window's early-year level, not "
-                    "its average. The residual is a target problem this lane may not "
-                    "touch — benchmark_sources.py records the published line item at "
-                    "$1,357.1B and the five-year figure at $466.2B."
+                    "not read at all rather than replaced by a scalar. TPC shows the "
+                    "2026 sunset as a cliff (0.2M payers to 7.6M) with the path then "
+                    "*growing* to $124.2B by 2035. No document prints the $450B this "
+                    "row is compared with, so the error says as much about that figure "
+                    "as about the path."
                 ),
             )
         )
@@ -857,9 +905,9 @@ def derive_credit_annual(case_id: str) -> float | None:
     average of its structural path: the counterfactual and reform statutory
     schedules evaluated tax unit by tax unit over CPS ASEC 2024, differenced on
     final tax liability. Nothing here reads
-    ``annual_revenue_change_billions`` — which matters more for this module
-    than any other, because all three of its annuals are the published target
-    divided by exactly ten.
+    ``annual_revenue_change_billions`` — which matters, because the one the
+    module still carries, ``biden_ctc_2021``'s, is the published target divided
+    by exactly ten.
 
     This replaced the per-unit *cost identity*
     (``credit_change x units x participation``), which understated all three
@@ -887,8 +935,10 @@ def run_credits_loo() -> LOOReport:
     """
     Leave-one-out over the tax-credit benchmarks.
 
-    Three carry a fitted annual and are re-derived per family. The two 2021
-    credits on today's law never had one, and are listed with that reason.
+    One still carries a fitted annual and is re-derived per family. Two more are
+    scored per family since theirs went, so their held-out score is the scored
+    one. The two 2021 credits on today's law never had one, and are listed with
+    that reason.
     """
     report = LOOReport(
         module="Credits",
@@ -902,8 +952,7 @@ def run_credits_loo() -> LOOReport:
             "per-benchmark constant."
         ),
     )
-    all_ids = tuple(TAX_CREDIT_VALIDATION_SCENARIOS)
-    for case_id in all_ids:
+    for case_id in TAX_CREDIT_VALIDATION_SCENARIOS:
         if case_id in NEVER_FITTED_CASES:
             report.cases.append(
                 _build_case(
@@ -922,10 +971,22 @@ def run_credits_loo() -> LOOReport:
                 )
             )
             continue
+        if _calibrated_annual(TAX_CREDIT_VALIDATION_SCENARIOS, case_id) is None:
+            report.cases.append(
+                _scored_case(
+                    module="Credits",
+                    case_id=case_id,
+                    runner=validate_credit_policy,
+                    derivation=DERIVATION_STRUCTURAL,
+                    notes=(
+                        "Worked out family by family over the Census survey file "
+                        "against the credit that would have applied without the "
+                        "change; no credit target enters the calculation."
+                    ),
+                )
+            )
+            continue
         derived = derive_credit_annual(case_id)
-        retained = tuple(
-            cid for cid in all_ids if cid != case_id and cid not in NEVER_FITTED_CASES
-        )
         report.cases.append(
             _build_case(
                 module="Credits",
@@ -936,19 +997,15 @@ def run_credits_loo() -> LOOReport:
                 derivation=(
                     DERIVATION_STRUCTURAL if derived is not None else DERIVATION_NONE
                 ),
-                calibration_set=retained if derived is not None else (),
+                calibration_set=(
+                    _other_fitted_cases("Credits", case_id) if derived is not None else ()
+                ),
                 notes=(
-                    "Read the By-constr column here as arithmetic, not evidence: each "
-                    "of these three annuals is the published target divided by exactly "
-                    "ten, so a 0.0% fitted error tests x/10 x 10 == x (owner "
-                    "Decision 5; scenarios.py carries the per-case declaration). The "
-                    "LOO column is the only one that measures anything, and the "
-                    "residual it leaves is a coverage gap in the survey file rather "
-                    "than a missing rule: CPS ASEC records no self-employment "
-                    "earnings, which the EITC counts, and its dependency rule folds "
-                    "19-to-23-year-olds with a parent pointer into the parent's tax "
-                    "unit - the population a childless-EITC age expansion is mostly "
-                    "about."
+                    "Read the By-constr column here as arithmetic, not evidence: the "
+                    "annual is the published target divided by exactly ten, so a 0.0% "
+                    "fitted error tests x/10 x 10 == x (owner Decision 5; the row's "
+                    "limitations say so). The LOO column is the only one that measures "
+                    "anything."
                 ),
                 exclusion_reason=(
                     None
@@ -972,9 +1029,9 @@ def derive_expenditure_annual(case_id: str) -> float | None:
     """
     Rebuild a tax-expenditure benchmark from its published base.
 
-    These annuals are independent free parameters — there is no shared
-    mechanism linking, say, the SALT cap repeal to the charitable cap — so LOO
-    can only mean: drop the calibrated constant and let the module's own
+    The typed-in annuals are independent free parameters — there is no shared
+    mechanism linking, say, the employer health cap to the charitable one — so
+    LOO can only mean: drop the calibrated constant and let the module's own
     reform-action rules run against ``JCT_TAX_EXPENDITURES``, the base table
     sourced to JCT's *Estimates of Federal Tax Expenditures* (JCX-48-24; the
     curated snapshot lives in ``assistant/knowledge/jct_tax_expenditures.md``).
@@ -1006,21 +1063,23 @@ def run_tax_expenditure_loo() -> LOOReport:
     """
     Leave-one-out over the tax-expenditure benchmarks.
 
-    Six carry a fitted annual. The employer health limit and the tax on gains at
-    death that CBO scored in December 2026 never had one, and are listed with
-    that reason.
+    Three still carry a fitted annual and are rebuilt from the published base.
+    The mortgage row and the two older SALT rows are scored from it since theirs
+    went, so their held-out score is the scored one. The employer health limit
+    and the tax on gains at death that CBO scored in December 2026 never had one,
+    and are listed with that reason.
     """
     report = LOOReport(
         module="Expenditures",
         mechanism=(
             "Bottom-up from JCT_TAX_EXPENDITURES (JCX-48-24 base table) through the "
-            "module's own eliminate/cap/expand action rules. The calibrated annuals are "
-            "independent constants, so nothing is 'held out' from a shared fit — the "
-            "test is whether the published base plus the reform rule reaches the score."
+            "module's own eliminate/cap/expand action rules. The annuals that are still "
+            "typed in are independent constants, so nothing is 'held out' from a shared "
+            "fit — the test is whether the published base plus the reform rule reaches "
+            "the score."
         ),
     )
-    all_ids = tuple(TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE)
-    for case_id in all_ids:
+    for case_id in TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE:
         if case_id in NEVER_FITTED_CASES:
             report.cases.append(
                 _build_case(
@@ -1039,10 +1098,22 @@ def run_tax_expenditure_loo() -> LOOReport:
                 )
             )
             continue
+        if _calibrated_annual(TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE, case_id) is None:
+            report.cases.append(
+                _scored_case(
+                    module="Expenditures",
+                    case_id=case_id,
+                    runner=validate_expenditure_policy,
+                    derivation=DERIVATION_BOTTOM_UP,
+                    notes=(
+                        "Base table entry plus the module's action rule, on the law the "
+                        "published figure is measured against; no expenditure target "
+                        "enters the calculation."
+                    ),
+                )
+            )
+            continue
         derived = derive_expenditure_annual(case_id)
-        retained = tuple(
-            cid for cid in all_ids if cid != case_id and cid not in NEVER_FITTED_CASES
-        )
         report.cases.append(
             _build_case(
                 module="Expenditures",
@@ -1053,7 +1124,11 @@ def run_tax_expenditure_loo() -> LOOReport:
                 derivation=(
                     DERIVATION_BOTTOM_UP if derived is not None else DERIVATION_NONE
                 ),
-                calibration_set=retained if derived is not None else (),
+                calibration_set=(
+                    _other_fitted_cases("Expenditures", case_id)
+                    if derived is not None
+                    else ()
+                ),
                 notes=(
                     "Base table entry plus the module's action rule; no per-benchmark "
                     "calibration is retained because none exists to retain."

@@ -126,8 +126,7 @@ def test_exactly_the_two_targets_the_owner_withdrew_are_retired():
     assert {e.policy_id for e in withdrawn} == RETIRED_POLICY_IDS
     for entry in withdrawn:
         # Kept, not deleted: the row still prints its model figure and the
-        # figure that was withdrawn, and it leaves the fitted tier the way a
-        # revision does.
+        # figure that was withdrawn, and it is in neither tier.
         assert entry.model_10yr_billions != 0.0
         assert entry.calibrated_to_target is False
         assert entry.target_retirement_reason
@@ -269,8 +268,8 @@ def _entry(policy_id: str, *, official: float, model: float, category: str = "Ph
     )
 
 
-def test_a_retired_target_leaves_the_fitted_tier_the_way_a_revision_does(monkeypatch):
-    """A constant fitted to a withdrawn figure is not fitted to anything live."""
+def test_a_withdrawn_target_takes_its_row_out_of_the_fitted_tier(monkeypatch):
+    """With nothing left to compare, a tuned row is not in the tuned average either."""
     from fiscal_model.validation import scorecard as sc
     from fiscal_model.validation.core import ValidationResult
 
@@ -320,7 +319,7 @@ def test_a_retired_row_leaves_the_reconstruction_mean_and_is_printed_beside_it(
     class _Summary:
         entries = [keep, withdrawn, generic]
 
-    monkeypatch.setattr(ch, "compute_scorecard", lambda: _Summary())
+    monkeypatch.setattr(ch, "cached_default_scorecard", lambda: _Summary())
     report = ch.build_report()
 
     recon = report["uncalibrated_reconstruction"]["summary"]
@@ -357,7 +356,7 @@ def test_the_human_report_prints_both_readings(monkeypatch, capsys):
     class _Summary:
         entries = [keep, withdrawn, generic]
 
-    monkeypatch.setattr(ch, "compute_scorecard", lambda: _Summary())
+    monkeypatch.setattr(ch, "cached_default_scorecard", lambda: _Summary())
     ch._print_human(ch.build_report())
     out = capsys.readouterr().out
     assert "RETIRED TARGETS" in out
@@ -375,9 +374,6 @@ def test_the_dashboard_prints_the_retired_block(monkeypatch, capsys):
     tiers = {
         "fitted": {"n": 2, "mean_abs_error": 1.7, "median_abs_error": 0.0,
                    "within_15pct": 2, "within_25pct": 2},
-        "fitted_held_in_place": {"n": 3, "mean_abs_error": 5.6,
-                                 "median_abs_error": 0.3, "within_15pct": 3,
-                                 "within_25pct": 3},
         "reconstruction": {"n": 32, "mean_abs_error": 36.7,
                            "median_abs_error": 30.0, "within_15pct": 9,
                            "within_25pct": 12},
@@ -389,7 +385,6 @@ def test_the_dashboard_prints_the_retired_block(monkeypatch, capsys):
         },
         "retired_target_ids": ["expand_drug_negotiation", "international_reference_pricing"],
         "revised_target_entries": 16,
-        "revised_from_fitted_tier": [],
         "reconstruction_sub_populations": {},
         "provenance_breakdown": {},
         "calibrated_provenance_breakdown": {},

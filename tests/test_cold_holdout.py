@@ -7,6 +7,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from fiscal_model.validation import cached_default_scorecard  # noqa: E402
 from scripts.cold_holdout import build_report, main  # noqa: E402
 
 
@@ -21,22 +22,34 @@ def test_report_has_two_tiers():
 
 def test_out_of_sample_tier_is_genuinely_uncalibrated():
     """The out-of-sample tier must be non-empty and clearly less accurate than
-    the calibrated tier — otherwise we have lost the prediction/calibration
-    distinction the whole report exists to preserve."""
+    the rows tuned to the figure they are compared with — otherwise we have lost
+    the prediction/calibration distinction the whole report exists to preserve."""
     report = build_report()
     oos = report["out_of_sample"]["summary"]
     cal = report["calibrated_reference"]["summary"]
 
     assert oos["n"] >= 3, "expected several genuine out-of-sample predictions"
     assert cal["n"] >= 10, "expected a substantial calibrated reference set"
-    # Calibrated error is low by construction; out-of-sample error is materially
-    # higher. If they ever converge, the 'calibrated' set has leaked into the
-    # holdout (or vice versa) and the framing is no longer honest.
-    assert oos["mean_abs_error"] > cal["mean_abs_error"]
+    # A row tuned to its own target agrees by construction. One tuned to a figure
+    # that has since been replaced shows the distance between two outside figures,
+    # so it is left out here. If the rest ever converge with the holdout, one set
+    # has leaked into the other and the framing is no longer honest.
+    older_figure = {
+        e.policy_id
+        for e in cached_default_scorecard().entries
+        if e.set_from_older_figure
+    }
+    still_tuned = [
+        e["abs_percent_error"]
+        for e in report["calibrated_reference"]["entries"]
+        if e["policy_id"] not in older_figure
+    ]
+    assert len(still_tuned) >= 10
+    assert oos["mean_abs_error"] > 2 * sum(still_tuned) / len(still_tuned)
 
 
 def test_each_tier_is_also_read_without_the_unpublished_comparison_figures():
-    """Nine rows compare with a figure no document prints for the policy.
+    """Some rows compare with a figure no document prints for the policy.
 
     They stay in the tier that every record quotes, so the second reading has
     to name them, and it may leave out nothing else.
@@ -60,12 +73,12 @@ def test_each_tier_is_also_read_without_the_unpublished_comparison_figures():
         assert abs(block["summary"]["mean_abs_error"] - sum(kept) / len(kept)) < 0.1
     assert left_out == {
         "calibrated_reference": [
+            "cap_charitable",
             "cap_employer_health",
             "eliminate_step_up",
             "repeal_individual_amt",
         ],
         "uncalibrated_reconstruction": [
-            "cap_charitable",
             "pillar_two_adoption",
             "repeal_ptc",
         ],

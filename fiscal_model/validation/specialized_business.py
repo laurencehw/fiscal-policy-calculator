@@ -72,11 +72,9 @@ def validate_corporate_policy(
             "rate_change": policy.rate_change,
             "baseline_rate": policy.baseline_rate,
             "corporate_elasticity": policy.corporate_elasticity,
-            # Defaults True, so only a scenario that says otherwise moves out
-            # of the fitted tier. ``trump_corporate_15`` says otherwise: its
-            # fitted annual reproduced +$1,920B only through the ``abs()``
-            # offset the sweep corrected, and a constant fitted through a
-            # defect is not a calibration to the target.
+            # Defaults True, so a scenario that says nothing is never reported as
+            # a test. Every corporate row says ``False``: the rate change is priced
+            # from CBO's receipts.
             "calibrated_to_target": bool(
                 scenario.get("calibrated_to_target", True)
             ),
@@ -167,7 +165,10 @@ def validate_expenditure_policy(
     policy = scenario["policy_factory"](**scenario.get("kwargs", {}))
     expected_10yr = scenario["expected_10yr"]
     official_source = scenario.get("source", "CBO/JCT")
-    result = FiscalPolicyScorer(start_year=policy.start_year, use_real_data=False).score_policy(
+    # The policy's own first year, unless the published figure starts later than
+    # the policy the page scores.
+    first_year = int(scenario.get("window_first_year", policy.start_year))
+    result = FiscalPolicyScorer(start_year=first_year, use_real_data=False).score_policy(
         policy,
         dynamic=False,
     )
@@ -186,13 +187,10 @@ def validate_expenditure_policy(
                 else "unknown"
             ),
             "action": getattr(policy, "action", "unknown"),
-            # Defaults True, so only a scenario that says otherwise moves out
-            # of the fitted tier -- the same wiring the corporate runner above
-            # carries and for the same rule. ``cap_charitable`` says otherwise:
-            # its fitted annual reproduced -$200.0B only through an unsourced
-            # 0.40 behavioural magnitude, and lane H7 sourced that magnitude at
-            # 0.220780, so the constant is fitted to a quantity the module no
-            # longer computes. Reclassify, do not retune.
+            # True when the factory's amount was typed in to reach a figure for
+            # the policy. A scenario whose policy is worked out from data says
+            # ``False`` (``tests/test_tuned_rows.py`` checks the two against each
+            # other).
             "calibrated_to_target": bool(
                 scenario.get("calibrated_to_target", True)
             ),

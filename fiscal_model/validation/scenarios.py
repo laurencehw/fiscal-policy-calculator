@@ -6,6 +6,7 @@ import functools
 
 from ..amt import (
     AMT_MODE_CURRENT_LAW,
+    AMT_MODE_DERIVED,
     create_extend_tcja_amt_relief,
     create_repeal_corporate_amt,
     create_repeal_individual_amt,
@@ -466,32 +467,18 @@ CORPORATE_VALIDATION_SCENARIOS = {
 }
 
 
-# Owner Decision 5 (plan §6, accepted 2026-09-01) was about the first three of
-# these benchmarks. Each carried an ``annual_revenue_change_billions`` that was
-# its target divided by exactly ten — -160.0 against $1,600B, -60.0 against
-# $600B, -17.8 against $178B — so the by-construction scorecard reproduced them
-# because it was told the answer, exactly as it does for
-# ``repeal_corporate_amt``. ``biden_eitc_childless`` and ``ctc_extension`` have
-# since moved onto published scores. Their annuals did not move with them, so
-# their errors are findings now, and ``biden_ctc_2021`` is the only one of the
-# three that is still **tautological in the fitted tier**.
+# ``biden_ctc_2021`` is the only one of these whose amount is typed in. Its -160.0
+# a year is the $1,600B target divided by ten, so the row agrees because it was
+# told the answer. Owner Decision 5 (plan §6, accepted 2026-09-01) was to say so
+# in ``limitations`` rather than delete the row: the note travels with the
+# benchmark into ``ScorecardEntry.known_limitations`` and the API payload, so a
+# reader who sees the 0.0% also sees why it is not evidence. The leave-one-out
+# suite works the same reform out family by family and reads no annual.
 #
-# The decision was to declare that per case rather than delete a case, which is
-# what the ``limitations`` block below does: the declaration travels with the
-# benchmark into ``ScorecardEntry.known_limitations``, the API payload and the
-# validation tab, so a reader who sees the 0.0% also sees why it is not
-# evidence. ``calibrated_to_target`` stays True there because it is true — the
-# module *is* fitted to that target, and moving it into the
-# unfitted-reconstruction tier would say the opposite.
-#
-# The leave-one-out row is what carries the honesty, and after Wave 3's L3 it
-# has something to say: the derivation is per-unit over the CPS microdata and
-# reads no annual at all.
-#
-# ``ctc_2021_current_law`` (lane REVIEW-todays-law) and
-# ``eitc_childless_2021_indexed`` (lane REVIEW-typed-in-pages) are the exceptions.
-# They have no annual amount at all: the change is worked out family by family
-# against today's credit, so the gap to the published figure is a finding.
+# The other four are worked out family by family on the survey file, so the gap
+# to the published figure is a finding. ``ctc_extension`` and
+# ``biden_eitc_childless`` carried their first targets divided by ten until
+# 2026-12-24 (``planning/lanes/REVIEW_older_figures.md``).
 TAX_CREDIT_VALIDATION_SCENARIOS = {
     "biden_ctc_2021": {
         "description": "Biden 2021 ARP-style CTC (permanent)",
@@ -523,21 +510,20 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
         # over FY2025-2034.
         "expected_10yr": 692.8,
         "source": "Tax Policy Center",
+        # Lane REVIEW-older-figures: worked out family by family, no typed-in
+        # amount.
+        "calibrated_to_target": False,
         "notes": "Part of TCJA extension cost. Without extension, CTC reverts to $1,000.",
         "limitations": [
-            "NO LONGER A TAUTOLOGICAL FITTED ROW. The module's annual for this "
-            "benchmark is -$60.0B, which is the superseded $600B target "
-            "divided by exactly ten. No document prints that $600B. The "
-            "target is now the Tax Policy Center's published $692.8B, so the "
-            "reported error is a real 13.4% rather than the by-construction "
-            "0.0% it used to be, and no constant was retuned to close it. The "
-            "leave-one-out row is the better read: run_loo.py derives this "
-            "case per unit from the CPS microdata and never touches the "
-            "annual.",
-            "THE YEARS DIFFER. The row is run over FY2026-2035, ten full years "
-            "at $60.0B. The published figure covers FY2025-2034, with nothing "
-            "in the first year and $38.8B in the second. Over those years the "
-            "module would give $540B, 22% under.",
+            "THE YEARS DIFFER. The row counts ten full years, FY2026-2035, at "
+            "one average of $80.0B. The published figure covers FY2025-2034, "
+            "with nothing in the first year and $38.8B in the second. Its "
+            "other eight years average $81.8B.",
+            "The survey file is matched to tax returns, and that choice moves "
+            "the row more than the gap does. On the file as the Census Bureau "
+            "publishes it the same method gives $714.2B.",
+            "Everyone who qualifies is counted as claiming the credit, and "
+            "nobody changes how much they work because of it.",
             "The $500 credit for other dependents is in neither figure. The "
             "published estimates that include it are higher, such as CBO's "
             "$735.3B (CRS R48286, Table 1).",
@@ -552,22 +538,22 @@ TAX_CREDIT_VALIDATION_SCENARIOS = {
         # qualifying children", $162,553M over FY2025-2034 (report p. 242).
         "expected_10yr": 162.6,
         "source": "Treasury FY2025 Green Book (report p. 242)",
+        # Lane REVIEW-older-figures: worked out worker by worker, no typed-in
+        # amount.
+        "calibrated_to_target": False,
         "notes": "Triple max credit to ~$1,500, expand age range 19-65+.",
         "limitations": [
-            "NO LONGER A TAUTOLOGICAL FITTED ROW. The module's annual for this "
-            "benchmark is -$17.8B, which is the *superseded* $178B target "
-            "divided by exactly ten; the target is now Treasury's published "
-            "$162.6B, so the reported error is a real 9.5% rather than the "
-            "by-construction 0.0% it used to be, and no constant was retuned "
-            "to close it. The leave-one-out row is still the better read: "
-            "run_loo.py derives this case per unit from the CPS microdata and "
-            "never touches the annual.",
-            "The derived side under-predicts this row for two reasons in the "
-            "survey file rather than the rules: CPS ASEC carries no "
-            "self-employment earnings, which the EITC counts, and the tax-unit "
-            "builder folds 19-to-23-year-olds with a parent pointer into the "
-            "parent's unit - which is most of the population an age expansion "
-            "from 25 to 19 is about.",
+            "The survey file is matched to tax returns, and that choice moves "
+            "the row far more than the gap does. On the file as the Census "
+            "Bureau publishes it the same method gives $110.4B, 32% under.",
+            "Two groups the credit would reach are mostly missing, which makes "
+            "the figure smaller. The file counts only wages as earnings, so it "
+            "leaves out the self-employed. It also puts 19-to-23-year-olds who "
+            "live with a parent on the parent's return, and lowering the "
+            "minimum age from 25 to 19 is largely about them.",
+            "Everyone who qualifies is counted as claiming the credit, which "
+            "makes the figure larger, and nobody changes how much they work "
+            "because of it.",
         ],
     },
     "ctc_2021_current_law": {
@@ -934,27 +920,23 @@ AMT_VALIDATION_SCENARIOS_COMPARE = {
             "https://www.congress.gov/crs_external_products/R/HTML/"
             "R48286.web.html"
         ),
-        # No `calibrated_to_target` key here on purpose: `scorecard.py`
-        # derives it from the ledger, because "the module carries a constant
-        # fitted to THIS target" stops being true for every revised row at
-        # once, and a hand-set flag per scenario would drift.
+        # Lane REVIEW-older-figures: the module's yearly path on the law before
+        # July 2025. Until 2026-12-24 the row ran the $45B a year that had been
+        # typed in to reach the $450B it was first compared with.
+        "mode": AMT_MODE_DERIVED,
+        "calibrated_to_target": False,
         "notes": "Keep higher exemptions instead of sunset to pre-TCJA levels",
         "limitations": [
-            "Poor against the corrected target by construction, and the gap is "
-            "the point of correcting it: the fitted annual scores $450.5B "
-            "against a published $1,357.1B (-66.8%). Retuning the constant to "
-            "close that is forbidden — it would re-fit the module to the "
-            "number it is being tested on.",
-            "The module's structural (derived) path scores $855.3B, -37.0% "
-            "against the same row, so the unfitted machinery is about 1.8x "
-            "closer to the document than the fitted constant. See "
-            "planning/lanes/PROVENANCE_amt_insulin.md.",
-            "Definitional gap, not split: CRS/CBO score the AMT provision "
-            "inside a full TCJA-extension package, where extended rate cuts "
-            "push more filers into AMT than a standalone AMT extension would. "
-            "TPC's T25-0049 reconstructs the standalone counterfactual and "
-            "implies roughly $855B; both are published and they answer "
-            "different questions.",
+            "Worked out from the Tax Policy Center's projection of who would "
+            "have paid the AMT, and how much, without the extension (T25-0049). "
+            "On that projection the tax collects $948.9B over these ten years, "
+            "so extending the relief on its own cannot cost the published "
+            "$1,357.1B.",
+            "CBO scores the provision inside a full extension of the 2017 law, "
+            "where lower regular tax rates push more filers into the AMT. The "
+            "calculator scores the higher exemptions on their own. The two "
+            "answer different questions, and the row does not split the gap "
+            "between them.",
         ],
     },
     "repeal_individual_amt": {
@@ -975,7 +957,7 @@ AMT_VALIDATION_SCENARIOS_COMPARE = {
     "amt_repeal_current_law": {
         "description": "Repeal the individual AMT, against today's law",
         "policy_factory": create_repeal_individual_amt,
-        "kwargs": {"start_year": 2027},
+        "kwargs": {"start_year": 2027, "mode": AMT_MODE_CURRENT_LAW},
         "mode": AMT_MODE_CURRENT_LAW,
         "expected_10yr": 271.1,
         "source": "Tax Foundation, Options 3.0, Option 38",
@@ -1016,11 +998,11 @@ PTC_VALIDATION_SCENARIOS_COMPARE = {
         "source": "CBO/JCT pub. 61734 (September 2025)",
         "notes": "Restore the enhanced subsidies, which lapsed after 2025",
         "limitations": [
-            "The module's annual (-$30.5B/yr) was tuned toward about $350B "
-            "before the target ledger existed, and the ledger has since moved "
-            "the target away and back. The row stays an unfitted "
-            "reconstruction: a fit this close is partly that constant's "
-            "history, not evidence about the credit. Nothing was retuned.",
+            "The calculator does not work this out. Its $30.5B a year was set "
+            "by hand in 2025 so that ten years of 4% growth reach about $350B, "
+            "the figure the row was first compared with. CBO and JCT's "
+            "September 2025 estimate is $350B too, so the small gap says "
+            "nothing about the method.",
         ],
     },
     "repeal_ptc": {
@@ -1222,7 +1204,11 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         # not official.
         "expected_10yr": -367.9,
         "source": "Tax Foundation, Options 3.0, Option 25 (range anchor)",
-        "notes": "From current TCJA levels (~$25B/year)",
+        # Lane REVIEW-older-figures: JCT's cost of the deduction less Poterba
+        # and Sinai's 14.5%. Until 2026-12-24 the factory carried $26.2B a year,
+        # set to reach the $300B this row was first compared with.
+        "calibrated_to_target": False,
+        "notes": "From JCT's cost of the deduction before July 2025, $25.0B a year",
         "limitations": [
             "Target revised (target_revisions.eliminate_mortgage.v2) to a "
             "published RANGE [-$495.0B, -$367.9B] with Tax Foundation's "
@@ -1237,7 +1223,7 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "scored against pre-P.L. 119-21 current law, where TCJA's larger "
             "standard deduction lapses and the itemizing population roughly "
             "doubles.",
-            "The record's annual_cost = 25.0 is a pre-P.L.119-21 level. JCT's "
+            "The $25.0B a year the row starts from is a pre-P.L.119-21 level. JCT's "
             "JCX-45-25 puts the capped expenditure at $45.5B in FY2025 rising "
             "to $54.9B in FY2029, because raising the SALT cap to $40,000 took "
             "itemizing claimants from 11.8M to 17.8M returns; Treasury's FY2027 "
@@ -1254,12 +1240,9 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         # -$1,169B over FY2025-2034 against an *extended-TCJA* baseline. The
         # superseded $1,100B was PWBM's FY2024-2033 figure rounded, and the
         # rounding hid the baseline the whole magnitude depends on.
-        # The baseline is now a scoring input rather than an assumption buried
-        # in a fitted constant: `salt_baseline` is declared in
-        # SALT_SCORING_BASELINES above (inert in the commit before this one)
-        # and `tests/test_salt_cap_path.py` asserts the two agree. The target
-        # does not move and neither does the score -- -96.0/yr is the answer to
-        # *this* baseline's question, so the factory still hands it over.
+        # The baseline is a scoring input: `salt_baseline` is declared in
+        # SALT_SCORING_BASELINES above and `tests/test_salt_cap_path.py` asserts
+        # the two agree.
         "kwargs": {
             "salt_baseline": SaltCapBaseline(
                 SALT_SCORING_BASELINES["repeal_salt_cap"]["baseline"]
@@ -1267,6 +1250,11 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         },
         "expected_10yr": 1169.0,
         "source": "Penn Wharton Budget Model, Table 3 (Feb 2024)",
+        # Lane REVIEW-older-figures: worked out from tax returns by income class,
+        # as the page's own score is. Until 2026-12-24 the factory carried $96.0B
+        # a year on this baseline, set to reach the $1,100B this row was first
+        # compared with.
+        "calibrated_to_target": False,
         "notes": (
             "Bipartisan proposal, benefits high-tax states. Scored against a "
             "permanent-cap (extended TCJA) baseline; against a baseline where "
@@ -1274,12 +1262,13 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "repeal at $197B."
         ),
         "limitations": [
-            "The target and this benchmark's twin `eliminate_salt` state "
-            "opposite baselines: repeal is priced against a permanent $10,000 "
-            "cap and elimination against CBO's world where the cap has "
-            "lapsed. Both are now stated rather than hidden; reconciling them "
-            "needs a baseline-vintage concept the expenditure module does not "
-            "have.",
+            "Two things make the figure too small. The state and local taxes "
+            "people could deduct come from 2023 tax returns and are not raised "
+            "to the first year scored, and people who would start itemizing "
+            "once the cap is gone are left out.",
+            "One thing makes it larger: 5% is added because people respond to "
+            "the change. CBO and the Yale Budget Lab support the direction, and "
+            "no source gives the size.",
             "P.L. 119-21 sec. 70120 replaced the $10,000 cap with $40,000 for "
             "2025-2029 (indexed 1%/yr, phased down above $500,000 of MAGI, "
             "never below $10,000) reverting permanently to $10,000 in 2030, "
@@ -1296,10 +1285,8 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         # "Eliminate state and local tax deductions", $1,621.0B over
         # FY2025-2034 -- the same option this module's SALT `limitation`
         # block already cites for the cap's lapse date.
-        # As on the twin above: CBO's lapsed-cap baseline is now the declared
-        # scoring input rather than a side effect of the module's `limitation`
-        # block expiring in 2025. 104.7/yr is the uncapped answer, so the
-        # factory still hands it over and the row does not move.
+        # As on the twin above, the baseline is declared: CBO's cap lapses after
+        # 2025.
         "kwargs": {
             "salt_baseline": SaltCapBaseline(
                 SALT_SCORING_BASELINES["eliminate_salt"]["baseline"]
@@ -1307,14 +1294,22 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         },
         "expected_10yr": -1621.0,
         "source": "CBO pub. 60557, Option 49 (report p. 59)",
+        # Lane REVIEW-older-figures: worked out from tax returns by income class.
+        # Until 2026-12-24 the factory carried $104.7B a year on this baseline,
+        # set to reach the $1,200B this row was first compared with.
+        "calibrated_to_target": False,
         "notes": "Very controversial",
         "limitations": [
-            "CBO measures the option on a baseline where the $10,000 cap "
-            "lapses after 2025. P.L. 119-21 has since replaced that world "
-            "with a $40,000 cap through 2029 reverting to $10,000 in 2030, so "
-            "the target's baseline is no longer current law -- a model gap, "
-            "not a target one, and one that needs a baseline-vintage concept "
-            "the module does not have.",
+            "CBO measures the option on the law as it stood in 2024, when the "
+            "$10,000 cap ended after 2025, and the row runs the calculator on "
+            "the same law. P.L. 119-21 has since set the cap at $40,000 through "
+            "2029 and $10,000 from 2030, so neither figure prices the change on "
+            "today's law.",
+            "Two things make the figure too small. The state and local taxes "
+            "people deduct come from 2023 tax returns and are not raised to the "
+            "first year scored, and people who would itemize once the cap ended "
+            "are left out. One thing makes it larger: 5% is added because people "
+            "respond to the change, and no source gives that size.",
         ],
     },
     "cap_charitable": {
@@ -1322,38 +1317,24 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         "policy_factory": create_cap_charitable_deduction,
         "expected_10yr": -200.0,
         "source": UNPUBLISHED_FIGURE_SOURCE,
-        # Reclassified by lane H7 (2026-09-11) on PR #119's rule, and not
-        # retuned. ``create_cap_charitable_deduction``'s annual of 12.5 was
-        # chosen so that ``static x (1 + 0.40)`` lands on -$200.0B -- lane W7's
-        # finding 3 is the census of which of this module's six constants were
-        # fitted to a static path and which to a magnified score, and this is
-        # one of the three magnified ones. The 0.40 was unsourced; H7 replaced
-        # it with 0.220780, derived from CRS R40518's central price elasticity
-        # of giving (0.5, Appendix A report p. 27) through the module's own SOI
-        # charitable distribution. So the constant is now fitted to a quantity
-        # the module no longer computes, and the row moved 0.3% -> 12.5% with
-        # nothing retuned.
+        # Set by hand (``planning/lanes/REVIEW_older_figures.md``):
+        # ``create_cap_charitable_deduction``'s 12.5 a year was chosen so that
+        # adding the 40% response the module used then lands on -$200.0B. Lane H7
+        # (2026-09-11) replaced that response, which had no source, with the
+        # 0.220780 that CRS R40518's central price elasticity of giving (0.5,
+        # Appendix A report p. 27) implies on the module's own SOI charitable
+        # distribution. The 12.5 stayed, so the row moved 0.3% -> 12.5%.
         #
-        # That is the same shape PR #119 found on ``trump_corporate_15`` and
-        # ``repeal_ptc``: a constant that reproduced its target only through an
-        # unsourced or defective magnitude is not a calibration to that target.
-        # It rates Acceptable rather than Poor, so it is not what trips strict
-        # readiness -- the classification follows the finding, not the rating,
-        # exactly as ``repeal_ptc``'s note above says.
-        #
-        # The proof that it was not retuned is a test rather than a claim:
-        # ``tests/test_loo.py`` undoes the magnitude -- -174.9 x 1.40 / 1.220780
+        # ``tests/test_loo.py`` undoes the response -- -174.9 x 1.40 / 1.220780
         # = -200.6 -- and requires that within 1% of the target.
-        "calibrated_to_target": False,
+        "calibrated_to_target": True,
         "notes": "Pease-style limitation",
         "limitations": [
-            "Reclassified rather than retuned: the module's behavioral "
-            "magnitude for a charitable benefit-rate ceiling was an unsourced "
-            "0.40, and this annual had been chosen so that static x 1.40 lands "
-            "on -$200.0B. Lane H7 derived the magnitude from CRS R40518's "
-            "central price elasticity of giving (0.5) through the deduction's "
-            "own SOI distribution, giving 0.220780, and the row moved 0.3% -> "
-            "12.5%; no constant was moved to close it.",
+            "The calculator does not work this out. Its $12.5B a year was set "
+            "by hand so that, with the 40% response the calculator used then, "
+            "the score landed on $200B. The response is now 22%, from the "
+            "Congressional Research Service's review of studies of giving "
+            "(R40518), and that change is what opened the gap.",
             "The -$200B target is itself `secondhand` and sits in "
             "EXAMINED_NOT_REVISED: the 28% limitation it points at is a real "
             "Green Book proposal with a real score, but that proposal limits "
@@ -1449,11 +1430,12 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
 #    from what the app shows a user. The rows no page shows any more carry
 #    their figure under ``expected_10yr`` instead.
 # 2. **These are reconstructions, not confirmations.** ``calibrated_to_target``
-#    records whether the module actually carries a constant fitted to reproduce
-#    its benchmark. Where it is ``False`` the module was built from literature
-#    and agency aggregates and has simply never been compared to this number —
-#    which is why several of them miss badly. Nothing here was retuned to close
-#    a gap; a miss is reported with a ``limitations`` note explaining it.
+#    records whether the module's amount was typed in or set by hand to reach
+#    this benchmark or an earlier figure for the same policy. Where it is
+#    ``False`` the module was built from literature and agency aggregates and
+#    has simply never been compared to this number, which is why several of them
+#    miss badly. Nothing here was retuned to close a gap; a miss is reported
+#    with a ``limitations`` note explaining it.
 # 3. **Provenance is not restated here.** A target's pedigree — whether anyone
 #    has opened the document it supposedly comes from — lives in
 #    ``benchmark_sources.py``, which is the single place the transcription was
@@ -1538,7 +1520,10 @@ INTERNATIONAL_VALIDATION_SCENARIOS_COMPARE = {
             "https://home.treasury.gov/system/files/131/"
             "General-Explanations-FY2025.pdf"
         ),
-        "calibrated_to_target": False,
+        # Commit f3d491cb (31 March 2026) cut one constant and added another so
+        # that the row reads $278B against the $280B it was first compared with
+        # (planning/lanes/REVIEW_older_figures.md).
+        "calibrated_to_target": True,
         "notes": "Country-by-country GILTI at 21% with QBAI eliminated.",
         "limitations": [
             "GILTI is modeled as an aggregate rate change on a single CFC income "
@@ -1648,9 +1633,13 @@ INTERNATIONAL_VALIDATION_SCENARIOS_COMPARE = {
             "https://home.treasury.gov/system/files/131/"
             "General-Explanations-FY2025.pdf"
         ),
-        "calibrated_to_target": False,
+        # 65% of the amount is the GILTI row above, which was set by hand.
+        "calibrated_to_target": True,
         "notes": "Full package target; the module implements three of its provisions.",
         "limitations": [
+            "About two thirds of the calculator's amount is its GILTI score, "
+            "which was set by hand to reach an earlier $280B figure (see "
+            "biden_gilti_reform). So most of this row is not a test.",
             "Poor: the package covers GILTI + FDII + UTPR plus anti-inversion "
             "rules and several base-protection provisions the module does not "
             "implement. It scores only the three provisions it has. The target "
@@ -2313,21 +2302,22 @@ CLIMATE_VALIDATION_SCENARIOS_COMPARE = {
         "description": "Repeal IRA clean-energy tax credits",
         "preset": "\U0001f331 Repeal IRA Clean Energy Credits (-$851B)",
         "policy_factory": create_repeal_ira_credits,
-        "official_source": (
-            "CBO, budgetary effects of the energy-related tax provisions of "
-            "P.L. 117-169 (upward revision)"
+        "official_source": "Tax Foundation (May 2025 testimony)",
+        "benchmark_date": "2025-05",
+        "benchmark_url": (
+            "https://taxfoundation.org/testimony/"
+            "inflation-reduction-act-ira-green-energy-tax-credits/"
         ),
-        "benchmark_date": "2024-03",
-        "benchmark_url": None,
         "calibrated_to_target": True,
         "notes": "Full repeal of the IRA clean-energy credit suite.",
         "limitations": [
-            "The module's annual constant is this target restated over ten years, so "
-            "the 0.0% error demonstrates plumbing, not predictive content — the same "
-            "leakage pattern loo.py flags for repeal_corporate_amt.",
-            "CBO's 2024 figure is a projection of uncapped-credit uptake that has "
-            "already moved by roughly a factor of two since 2022; treating it as a "
-            "fixed benchmark understates its own uncertainty.",
+            "The calculator does not work this out. It has $783B typed in, the "
+            "figure this row was first compared with, which no CBO or JCT "
+            "document prints. So the 8.0% gap is the distance between two "
+            "outside figures.",
+            "What the credits cost has been revised a great deal. The same "
+            "testimony puts it at about $1.2 trillion over FY2025-2034, on "
+            "Treasury's and JCT's newest estimates then.",
         ],
     },
     "carbon_tax_50": {
@@ -2337,11 +2327,9 @@ CLIMATE_VALIDATION_SCENARIOS_COMPARE = {
         "official_source": "Tax Foundation (November 2019)",
         "benchmark_date": "2019-11",
         "benchmark_url": "https://taxfoundation.org/carbon-tax/",
-        # Declared for the superseded target: climate.py's behavioral factor was
-        # set so that $50 yields about $1.7T, and that figure was the target
-        # until target revision carbon_tax_50.v1 -> .v2. The ledger takes the
-        # row out of the tuned tier, so the flag records what the constant was
-        # fitted to and nothing about the published figure.
+        # climate.py's behavioral factor was set by hand so that $50 yields about
+        # $1.7T, the figure this row was compared with until target revision
+        # carbon_tax_50.v1 -> .v2.
         "calibrated_to_target": True,
         "notes": "Economy-wide CO2 tax starting at $50/ton.",
         "limitations": [

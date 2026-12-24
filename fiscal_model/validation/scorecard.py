@@ -59,11 +59,16 @@ from .target_revisions import (
 #: tier — the split the readiness gate and the API summary both key on.
 GENERIC_CATEGORY = "Generic"
 
-#: What each row missed by, in percent, on the day its module began to repeat a
-#: published amount and the row stopped being a test: 23 December 2026, see
-#: ``planning/lanes/REVIEW_tcja_extension_scope.md`` section 3.3. The reports
-#: print the real-policy tier a second time with these rows put back at these
-#: errors, so a reader can see how much of a change is rows leaving the tier.
+#: What each row missed by, in percent, on the day it stopped counting as a test.
+#: The reports print the real-policy tier a second time with these rows put back at
+#: these errors, so a reader can see how much of a change is rows leaving the tier.
+#:
+#: * 23 December 2026: seven rows on the 2017 tax law, when their module began to
+#:   repeat published amounts (``planning/lanes/REVIEW_tcja_extension_scope.md``
+#:   section 3.3).
+#: * 24 December 2026: six rows whose amount had been set by hand to reach an
+#:   existing figure for the policy, five of them a figure since replaced
+#:   (``planning/lanes/REVIEW_older_figures.md``).
 ERROR_WHEN_LAST_TESTED: dict[str, float] = {
     "tcja_rates_only": 44.285,
     "pl119_21_rate_extension": 25.507,
@@ -72,6 +77,12 @@ ERROR_WHEN_LAST_TESTED: dict[str, float] = {
     "pl119_21_child_tax_credit": 5.685,
     "pl119_21_qbi_199a": 52.591,
     "pl119_21_estate_gift_exemption": 7.819,
+    "extend_enhanced_ptc": 4.498,
+    "carbon_tax_50": 8.643,
+    "repeal_ira_credits": 7.991,
+    "cap_charitable": 12.532,
+    "biden_gilti_reform": 38.415,
+    "biden_full_international": 44.051,
 }
 
 # Order matters — specialized runners first (they produce calibrated results
@@ -156,25 +167,21 @@ class ScorecardEntry:
     #: policy (:mod:`.published_figures`). Where it is ``False`` the error is a
     #: distance from a figure nobody published.
     target_is_published: bool = False
-    #: Whether the module carries a constant fitted to reproduce this target.
-    #: True for the nine original specialized suites (a Poor there is a genuine
-    #: calibration regression); False for module reconstructions that have
-    #: simply never been compared to the published figure.
+    #: Whether the module's amount was set from an existing figure for the policy:
+    #: typed in or tuned by hand to reach one, or copied from a document
+    #: (:attr:`carried_from_published`). It does not matter whether that figure is
+    #: the target in use today or one it replaced, so a target revision never
+    #: moves a row out of the fitted tier. False for a row whose amount is worked
+    #: out from data or from published inputs, where a miss is a finding, and for
+    #: a withdrawn target.
     calibrated_to_target: bool = True
-    #: What the *runner* declared, before a target revision was applied.
-    #:
-    #: :attr:`calibrated_to_target` is this ``and not superseded``, so the two
-    #: differ on exactly the rows a revision moved out of the fitted tier - and
-    #: that difference is what makes the "held in place" reading computable.
-    #: Without it, folding every ``revised_target_entries`` row back into the
-    #: fitted tier would also fold in the sectoral rows that were **never**
-    #: fitted, which reads 37 entries at 15.5% where the honest answer is 27 at
-    #: 5.6%. A reading that wrong is worse than none.
+    #: What the *runner* declared. The same as :attr:`calibrated_to_target`
+    #: except on a withdrawn target, which belongs to neither tier, and on a row
+    #: that is only fitted because it repeats published amounts.
     declared_calibrated_to_target: bool = True
     #: True when the module repeats an amount an agency published instead of
-    #: calculating one. Such a row counts as fitted whatever has happened to its
-    #: target, because the amount came from a document and a close match says
-    #: nothing about the calculator.
+    #: calculating one. Such a row is fitted, because the amount came from a
+    #: document and a close match says nothing about the calculator.
     carried_from_published: bool = False
     #: Table/row reference for a transcribed benchmark, e.g.
     #: ``"Option 62, alternative 1 (report p. 73; PDF p. 79)"``.
@@ -230,6 +237,22 @@ class ScorecardEntry:
     #: transcribed. The distinction is the whole subject of plan §5.1.
     transcribed: bool = False
 
+    @property
+    def set_from_older_figure(self) -> bool:
+        """Whether the amount was set by hand to reach a target since replaced.
+
+        Such a row is fitted, but its error is the distance between two outside
+        figures. So a large one is not the fault it would be on a row whose
+        constant was fitted to the target in use, and strict readiness lists
+        these rows instead of failing on them.
+        """
+        return (
+            self.declared_calibrated_to_target
+            and self.target_revision_id is not None
+            and not self.carried_from_published
+            and not self.target_retired
+        )
+
     @classmethod
     def from_result(cls, category: str, r: ValidationResult) -> ScorecardEntry:
         params = r.model_parameters or {}
@@ -237,27 +260,13 @@ class ScorecardEntry:
         # only place a human actually opened the document. A runner's declared
         # label is the fallback for records nobody has sourced yet.
         source = source_for(r.policy_id)
-        # A target the ledger has moved is, by construction, not the target the
-        # module's constant was fitted to — the constant reproduces the
-        # *superseded* figure. So a revision turns ``calibrated_to_target``
-        # off, and the entry reports in the unfitted-reconstruction tier where
-        # a miss is a finding about the module rather than a calibration
-        # regression. The alternative reading — keeping the row in the fitted
-        # tier — is not hidden: both are reported in
-        # ``planning/lanes/PROVENANCE_amt_insulin.md``, and the summary counts
-        # the revised rows so the move is never silent.
         superseded = superseded_targets_for(r.policy_id)
         live_target = live_target_for(r.policy_id)
-        # A withdrawn target is the third state (see ``target_revisions``): the
-        # figure the entry carries is not a benchmark, so the constant cannot
-        # be fitted to it either. Same consequence as a revision for
-        # ``calibrated_to_target``; a different consequence for the tier means,
-        # which is why the flag is separate.
+        # A withdrawn target is no benchmark, so the row belongs to neither tier
+        # (see ``target_revisions``). A *replaced* one changes nothing here: an
+        # amount set by hand to reach a figure for the policy is no test of the
+        # calculator, whichever figure the row is compared with today.
         retired_revision = retired_target_for(r.policy_id)
-        # The rule above assumes a constant fitted to the old target. A module
-        # that repeats published amounts has no such constant: it agrees with
-        # the new document because it copies one, so a revision does not turn
-        # the row into a test.
         carried = bool(params.get("carried_from_published", False))
         declared = bool(params.get("calibrated_to_target", True))
         provenance = classify_provenance(
@@ -303,8 +312,7 @@ class ScorecardEntry:
             provenance=provenance,
             target_is_published=published,
             calibrated_to_target=(
-                (carried or (declared and not superseded))
-                and retired_revision is None
+                (carried or declared) and retired_revision is None
             ),
             declared_calibrated_to_target=declared,
             carried_from_published=carried,
@@ -405,11 +413,8 @@ class ScorecardSummary:
     #: Each is an open owner decision; see ``docs/VALIDATION.md``.
     line_item_differs_entries: int = 0
     #: Entries whose target has been **moved** to a published figure through
-    #: :mod:`.target_revisions`. Counted separately because a revision has a
-    #: consequence for every number below it: the module constant is still
-    #: fitted to the superseded figure, so the row leaves the fitted tier for
-    #: the reconstruction tier and the fitted mean is computed over a smaller
-    #: set. Quoting the fitted mean without this count hides that.
+    #: :mod:`.target_revisions`. A move changes the row's error and nothing
+    #: else: which tier it reports in depends on how its amount was made.
     revised_target_entries: int = 0
     #: Entries whose target this repository has **withdrawn** through
     #: :mod:`.target_revisions` — the figure is not a score of anything and no
@@ -417,9 +422,7 @@ class ScorecardSummary:
     #: dropped: the rows leave the reconstruction tier's mean because an error
     #: against a withdrawn figure measures nothing, and the dashboard prints
     #: that tier *with them folded back* on the adjacent line. Quoting the
-    #: smaller mean alone is then a visible omission. Retiring the two pharma
-    #: illustrations, for instance, would take 93.3% and 701.0% out of a
-    #: 34-row tier averaging 57.9% and leave 32 rows at about 36.7%.
+    #: smaller mean alone is then a visible omission.
     retired_target_entries: int = 0
     entries: list[ScorecardEntry] = field(default_factory=list)
 
@@ -486,9 +489,8 @@ def tier_of(entry: ScorecardEntry) -> str:
 
     The same partition ``scripts/cold_holdout.build_report`` prints: the
     Generic runner's rows are out-of-sample predictions; a specialized row is
-    fitted when its module carries a constant fitted to the target or repeats a
-    published amount, retired when the target was withdrawn, and a
-    reconstruction otherwise.
+    fitted when its amount was set from an existing figure for the policy,
+    retired when the target was withdrawn, and a reconstruction otherwise.
     """
     if entry.category == GENERIC_CATEGORY:
         return TIER_OUT_OF_SAMPLE

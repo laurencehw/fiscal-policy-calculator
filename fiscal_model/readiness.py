@@ -368,11 +368,12 @@ def _scorecard_checks(scorecard: Any) -> list[ReadinessCheck]:
             },
         )
     elif documented_poor:
-        # Split three ways, because "calibrated" covers two different things:
+        # Split by how the row's amount was made, because a miss means something
+        # different each time:
         #
-        # 1. A *fitted* calibrated benchmark drifting to Poor is a real
-        #    regression — its parameters exist to reproduce that target, so a
-        #    miss means something broke. Strict-blocking.
+        # 1. A benchmark *fitted* to the target it is compared with drifting to
+        #    Poor is a real regression — its parameters exist to reproduce that
+        #    target, so a miss means something broke. Strict-blocking.
         # 2. A calibrated-tier *reconstruction* the module was never fitted to
         #    (``calibrated_to_target=False``) is a finding about the module, not
         #    a regression: the Phase E sectoral runners score modules against
@@ -384,15 +385,23 @@ def _scorecard_checks(scorecard: Any) -> list[ReadinessCheck]:
         # 4. A row whose module *repeats a published amount* counts as fitted,
         #    but no parameter of the calculator can drift there: the gap is
         #    between two published documents. Listed, and exempt.
+        # 5. A row fitted to a figure that has since been *replaced* counts as
+        #    fitted too. Its gap is the distance between two outside figures, so
+        #    it is not the fault that (1) is. Listed, and exempt.
         documented_carried = [
             entry for entry in documented_poor
             if getattr(entry, "carried_from_published", False)
+        ]
+        documented_older_figure = [
+            entry for entry in documented_poor
+            if getattr(entry, "set_from_older_figure", False)
         ]
         documented_calibrated = [
             entry for entry in documented_poor
             if getattr(entry, "category", None) != GENERIC_CATEGORY
             and getattr(entry, "calibrated_to_target", True)
             and not getattr(entry, "carried_from_published", False)
+            and not getattr(entry, "set_from_older_figure", False)
         ]
         documented_reconstruction = [
             entry for entry in documented_poor
@@ -426,6 +435,10 @@ def _scorecard_checks(scorecard: Any) -> list[ReadinessCheck]:
                 "documented_carried_policy_ids": [
                     getattr(entry, "policy_id", "unknown")
                     for entry in documented_carried
+                ],
+                "documented_older_figure_policy_ids": [
+                    getattr(entry, "policy_id", "unknown")
+                    for entry in documented_older_figure
                 ],
                 "documented_generic_policy_ids": [
                     getattr(entry, "policy_id", "unknown")
@@ -618,12 +631,15 @@ def _is_documented_benchmark_warning(issue: ReadinessIssue) -> bool:
     to delete the miss or tune it away, which the pre-registration manifest
     exists to forbid.
 
-    A row whose module repeats a published amount (``carried_from_published``)
-    is exempt too: its gap is between two documents.
+    Two kinds of fitted row are exempt too, because neither gap is about a
+    parameter that drifted. A row whose module repeats a published amount
+    (``carried_from_published``) shows the distance between two documents, and a
+    row fitted to a figure that has since been replaced
+    (``set_from_older_figure``) the distance between that figure and the new one.
 
-    A documented Poor entry on a benchmark the module *is* fitted to is **not**
-    exempted: those parameters exist to reproduce that target, so drifting to
-    Poor is a genuine regression. ``Error`` and undocumented ``Poor`` in either
+    A documented Poor entry on a benchmark the module is fitted to *today* is
+    **not** exempted: those parameters exist to reproduce that target, so drifting
+    to Poor is a genuine regression. ``Error`` and undocumented ``Poor`` in either
     tier are already hard ``fail``s (see ``_scorecard_checks``) and reach this
     function with severity ``fail``.
     """
@@ -637,6 +653,7 @@ def _is_documented_benchmark_warning(issue: ReadinessIssue) -> bool:
             details.get("documented_generic_policy_ids")
             or details.get("documented_reconstruction_policy_ids")
             or details.get("documented_carried_policy_ids")
+            or details.get("documented_older_figure_policy_ids")
         )
     if issue.name == "holdout_protocol":
         # A locked holdout entry can stop being a fitted benchmark: Wave 2's L1

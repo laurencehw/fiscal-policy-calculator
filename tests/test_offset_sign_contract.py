@@ -347,9 +347,9 @@ def test_the_two_moved_rows_report_as_unfitted_reconstructions():
     ``known_limitations`` note saying so. Readiness requires the note: a Poor
     row *without* one is a hard failure rather than a warning.
     """
-    from fiscal_model.validation import compute_scorecard
+    from fiscal_model.validation import cached_default_scorecard
 
-    entries = {e.policy_id: e for e in compute_scorecard().entries}
+    entries = {e.policy_id: e for e in cached_default_scorecard().entries}
     for policy_id in RECLASSIFIED_BY_THE_SWEEP:
         entry = entries[policy_id]
         assert entry.calibrated_to_target is False, policy_id
@@ -417,16 +417,21 @@ def test_no_other_row_left_the_fitted_tier():
 
     Lane REVIEW-irs-funding registered one more that never had a constant,
     `irs_money_restored`. Counts 16/55.
-    """
-    from fiscal_model.validation import GENERIC_CATEGORY, compute_scorecard
 
-    summary = compute_scorecard()
+    Lane REVIEW-older-figures changed the rule. A moved target no longer takes a
+    row out of the fitted tier, because the amount still came from an answer, so
+    six rows whose amount was set by hand came back. Six more had their amounts
+    replaced by the module's own method and stayed where they were. Counts 22/49.
+    """
+    from fiscal_model.validation import GENERIC_CATEGORY, cached_default_scorecard
+
+    summary = cached_default_scorecard()
     # The same split ``scripts/cold_holdout.py`` makes: the Generic category is
     # the out-of-sample tier and is neither of these two.
     specialized = [e for e in summary.entries if e.category != GENERIC_CATEGORY]
     fitted = [e for e in specialized if e.calibrated_to_target]
     reconstructions = [e for e in specialized if not e.calibrated_to_target]
-    assert len(fitted) == 16, [e.policy_id for e in fitted]
+    assert len(fitted) == 22, [e.policy_id for e in fitted]
     # 41 since the credit-factor lane. It was 40 from 2026-09-11 (H7
     # ``cap_charitable``), 34 from 2026-09-05 when the corporate/PTC
     # provenance lane registered the FY2022 Green Book's rate-only row as a
@@ -438,20 +443,19 @@ def test_no_other_row_left_the_fitted_tier():
     # seven back out of the 49, lane REVIEW-todays-law added three, lane
     # REVIEW-foreign-income two, lane REVIEW-corporate-receipts two, lane
     # REVIEW-typed-in-pages four, lane REVIEW-source-labels one and lane
-    # REVIEW-irs-funding one.
-    assert len(reconstructions) == 55, len(reconstructions)
+    # REVIEW-irs-funding one. Lane REVIEW-older-figures took six out of the 55.
+    assert len(reconstructions) == 49, len(reconstructions)
     # And every row that left is named, so "the tier shrank" can never be a diff
-    # nobody had to explain. H9 moved a fifth, ``tcja_rates_only``, which is
-    # back among the fitted rows because it repeats its published figure.
+    # nobody had to explain. H9 moved two more that are back among the fitted
+    # rows: ``tcja_rates_only`` repeats its published figure, and
+    # ``repeal_ira_credits`` still carries the amount set from the old one.
     moved_by_h9 = {
         "eliminate_estate_tax",
         "eliminate_mortgage",
-        "repeal_ira_credits",
         "ss_donut_250k",
     }
     reconstruction_ids = {e.policy_id for e in reconstructions}
     assert moved_by_h9 <= reconstruction_ids
-    assert "cap_charitable" in reconstruction_ids
     assert "biden_corporate_28" in reconstruction_ids
     assert {"ss_cap_90_pct", "ss_eliminate_cap"} <= reconstruction_ids
     assert {
@@ -468,13 +472,20 @@ def test_no_other_row_left_the_fitted_tier():
         "corporate_28_current_law",
     } <= reconstruction_ids
     assert {
-        "carbon_tax_50",
         "eitc_childless_2021_indexed",
         "employer_health_limit_median",
         "gains_at_death_no_exemption",
     } <= reconstruction_ids
     assert "ctc_extension" in reconstruction_ids
     assert not (moved_by_h9 & {e.policy_id for e in fitted})
+    assert {
+        "biden_full_international",
+        "biden_gilti_reform",
+        "cap_charitable",
+        "carbon_tax_50",
+        "extend_enhanced_ptc",
+        "repeal_ira_credits",
+    } <= {e.policy_id for e in fitted if not e.carried_from_published}
     assert {e.policy_id for e in fitted if e.carried_from_published} == {
         "expand_niit",
         "tcja_full_extension",
