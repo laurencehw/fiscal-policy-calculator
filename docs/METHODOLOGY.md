@@ -568,7 +568,7 @@ is missing from the case list — because "a module nobody swept" is how all fou
 previously-found defects got in. Note that `CapitalGainsPolicy` has no
 function-level sign rule to probe: it ignores `static_effect` and rebuilds the
 response bracket by bracket, so it is classified from the window instead, where it
-erodes in both directions. And `IRSEnforcementPolicy` returns a static of exactly
+erodes in both directions. And the `IRSEnforcementPolicy` of that time returned a static of exactly
 0.0 for a funding cut, so its `abs()` was unreachable through its own constructor —
 which is why the sign must be probed at the function and not only at the score. A
 clamp is not a contract.
@@ -2092,36 +2092,84 @@ Section 232 derivative annex at HS-10 and the steel-content share.)
 
 ## IRS Enforcement
 
-The `IRSEnforcementPolicy` module (`fiscal_model/enforcement.py`) models the revenue return from increased IRS enforcement investment.
+Money for the IRS costs something and brings in more than it costs. A score has both
+sides: the money as spending and the extra tax as revenue (`IRSEnforcementPolicy`,
+`fiscal_model/enforcement.py`).
 
-### Revenue Multiplier Model
+### CBO's method
 
-Unlike tax rate changes, enforcement spending yields a multiplied return by closing the tax gap rather than changing statutory rates.
+CBO described how it estimates the extra tax in February 2024 ([*How Changes in Funding for
+the IRS Affect Revenues*](https://www.cbo.gov/publication/60037), Box 1). The module uses the
+box's numbers as they stand:
+
+| Rule | Amount |
+|---|---|
+| Total return on a dollar for enforcement, or for the operations that support it | $6.40, over several years. It includes what audited people pay in later years and a modest amount from people who are not audited |
+| For every 10% that this spending rises above a base of about $10 billion | the return falls 10% |
+| Each year after 2026, as taxpayers adapt | it falls 3% |
+| For every 8% that spending on services and modernization rises above a base of about $3 billion | it rises 5% |
+| New staff | 25% of the full return in the first year, 75% in the second, all of it from the third |
+| Once the money has run out | about half of what earlier work would still have brought in is collected |
+
+The return depends on the level of spending, so each layer of money has its own, and the
+calculator adds the layers up:
 
 ```
-Annual_Revenue = Enforcement_Spending × base_roi
-               × diminishing_returns_factor^(n_years)
-               × (1 + voluntary_compliance_boost)
-               × phase_in_factor(t)
+work(y)    = 6.40 × 0.97^(y − 2026) × 1.05^(ln(H/H₀) / ln 1.08) × layers(y) × trained(y)
+layers(y)  = ∫ min(1, (a/A₀)^(ln 0.9 / ln 1.1)) da, from A to A + the extra money
+revenue(t) = Σ over y ≤ t of collected(t − y) × work(y)
+score(t)   = money(t) − [revenue(t) with the change − revenue(t) without it]
 ```
 
-**Key parameters:**
-- Base ROI: $5 revenue per $1 spent (first-dollar yield)
-- Diminishing returns: 85% — each additional $1B yields 85% of the prior dollar
-- Voluntary compliance boost: 15% (deterrence effect)
-- Ramp-up: 3 years to reach full audit capacity (hiring and training)
+`A` is what the yearly appropriations pay for enforcement and its support, `H` is all the
+money for services and modernization, and `A₀` and `H₀` are the bases. The decline starts
+after 2026, and the services term counts only above its base. `collected(n)` is the share of
+a year's work that is collected `n` years later. It is read off the report's Table 2:
+35.8%, 18.3%, 10.7% and 8.0% in the first four years and 27.2% after them. What the IRS
+will spend under current law comes from CBO's baseline, by account
+(`fiscal_model/data_files/irs_funding/`).
 
-### Tax Gap Context
+### Three points the report leaves open
 
-- Annual gross tax gap: ~$600B (IRS 2022)
-- Net tax gap (after enforcement and late payments): ~$440B
-- Audit rate for returns >$1M: 2% in 2022 (vs. 16% in 2010)
-- High-income and large partnership audits yield the highest per-return revenue
+The report does not say whether the two bases rise with the yearly appropriations, whether
+the 10% compounds, or whether money taken back was paying for trained staff. That makes
+eight combinations. The module uses the one closest to the report's own three examples,
+which it misses by 4.7% on average. The other seven miss by 9.6% to 37.6%. Each IRS page
+gives the range that all eight would produce.
 
-### Calibration
+### How it compares
 
-- IRA 2022 enforcement funding ($80B/10yr): ~$200B net revenue (CBO 2022) — model matches
-- Doubling enforcement beyond IRA: compared with $340B, which no document prints. The closest published figure is the President's FY2025 budget: about $104B of extra money, for $236.7B after its cost over FY2025–2034
+Six other CBO estimates print the money and the extra tax year by year. The module's extra
+tax is 12.9% away from them on average and 27.4% at most
+(`python scripts/irs_funding_tests.py`). The two largest gaps are with CBO's July 2020
+estimates, which left out what people pay because others are audited. The method is CBO's,
+so this shows that its rules are applied the way CBO applies them. It says nothing about
+whether they are right.
+
+| Scorecard row | Years | Money | Extra tax | After the cost | Published |
+|---|---|--:|--:|--:|---|
+| `ira_enforcement`, the 2022 law's money | FY2022–2031 | $79.6B | $187.1B | −$107.5B | CBO, −$100.8B |
+| `double_enforcement`, the President's 2025 plan | FY2025–2034 | $104.3B | $269.8B | −$165.5B | the FY2025 budget, −$236.7B |
+| `irs_money_restored`, a Senate bill (S. 4298) | FY2026–2035 | $83.7B | $187.4B | −$103.7B | Committee for a Responsible Federal Budget, −$200B to −$100B |
+
+The budget's figure is higher because the Treasury expected more tax from a dollar for the
+IRS. [Its own table](https://www.govinfo.gov/content/pkg/BUDGET-2025-PER/pdf/BUDGET-2025-PER-5-3.pdf)
+has taking back $20.2 billion of the 2022 law's money lose $126.6 billion through 2034,
+where CBO's report has $20 billion lose $43.6 billion.
+
+### What is left out
+
+- A larger effect on people who are not audited. The Budget Lab at Yale gives it much
+  more weight than CBO does. In 2025 it
+  [multiplied the tax from audits by 2.5](https://budgetlab.yale.edu/research/revenue-and-distributional-effects-irs-funding)
+  to count it, and it puts the Senate bill at
+  [about $998 billion](https://budgetlab.yale.edu/research/budgetary-effects-increased-irs-funding)
+  over 2026–2035 after its cost.
+- Changes in how many people the IRS employs that do not come from its funding.
+- Laws passed after CBO's projection. The pages start from its February 2026 projection,
+  and Congress took back another $11.7 billion of the 2022 law's money on February 3, 2026.
+
+The plan and its outturn are in `planning/lanes/REVIEW_irs_funding.md`.
 
 ---
 
@@ -2869,15 +2917,16 @@ membership of both tiers and is the only place it should be read from.
 
 ### Tier 2b — Unfitted module reconstructions (target never fitted to)
 
-**52 policies, mean absolute error 29.7%, median 26.8%; 16 of 52 within 15%, 25 of
-52 within 25%** (2026-12-24; with the two withdrawn targets held in at the error they
-carried, 54 at 43.3%). It read 51 at 33.6% the day before, and 3.6 of the 3.9 points come
+**53 policies, mean absolute error 28.2%, median 25.3%; 17 of 53 within 15%, 26 of
+53 within 25%** (2026-12-24; with the two withdrawn targets held in at the error they
+carried, 55 at 41.6%). It read 51 at 33.6% on 2026-12-23. Most of the fall, 3.6 points, came
 from one comparison figure: the steel and aluminum tariff had been set beside $60B, which
-no document prints, and Tax Foundation's $123.9B took that row from 258.1% to 73.4%.
-Nothing in the calculator changed. Four of the 52 rows still have a figure no document
-prints, and the other 48 read 29.2%. Seven rows for parts of the 2017 tax law left the
+no document prints, and Tax Foundation's $123.9B took that row from 258.1% to 73.4% with no
+change in the calculator. About 1.4 points came from IRS money, which is now scored with
+CBO's published method. Three of the 53 rows still have a figure no document prints, and the
+other 50 read 28.7%. Seven rows for parts of the 2017 tax law left the
 tier on 2026-12-23, because the calculator now carries published amounts for them. With
-the seven put back at the error they last had, the tier reads 59 at 29.6%, so their
+the seven put back at the error they last had, the tier reads 60 at 28.4%, so their
 leaving did not make it look better. The paragraphs below describe earlier states of the tier, when
 it held 34 rows at 57.9%. **Wave 7's PR #131 moved this tier on accuracy and not on
 composition** — the same 34 rows sit in it either side, so 57.6% → 57.9% is
@@ -3105,7 +3154,7 @@ is one model change and one provenance fix pulling against each other, and Wave
 |---|---|--:|--:|--:|
 | 1 — out-of-sample, pre-registered | prediction | 44 | **11.5%** | 9.1% |
 | 2a — calibrated, fitted | bookkeeping (low by construction) | 16 | **4.1%** | 0.6% |
-| 2b — unfitted module reconstructions | modules against targets they never saw | 52 | **29.7%** | 26.8% |
+| 2b — unfitted module reconstructions | modules against targets they never saw | 53 | **28.2%** | 25.3% |
 | 2c — calibrated, leave-one-out | how much of the calibration is structure | 19 | **31.6%** | 22.9% |
 
 *The table is as of 2026-12-24. The rest of this section describes the tiers as they
