@@ -11,18 +11,15 @@ import {
   AUDIENCE_DOORS,
   homeCandidates,
   homeKicker,
-  homeRowLine,
   homeSectionParagraphs,
   homeTierNote,
   STARTING_POINTS,
   trustStrip,
-  workedRows,
 } from "@/lib/home";
 import { HOME_HEADLINE } from "@/lib/site";
 import { FIGURE_TIERS } from "@/lib/tiers";
 
 export function HomeView({ pair }: { pair: [string, string] }) {
-  const rows = workedRows();
   const proposalCount = presets().length;
   const candidates = homeCandidates();
   const swapOptions = candidates.map((c) => ({
@@ -110,14 +107,9 @@ export function HomeView({ pair }: { pair: [string, string] }) {
         {homeSectionParagraphs().map((text) => (
           <p key={text}>{text}</p>
         ))}
-        <ul>
-          {rows.map((row) => (
-            <li key={row.id}>
-              <Link href={row.href}>{row.name}</Link>
-              {homeRowLine(row).slice(row.name.length)}
-            </li>
-          ))}
-        </ul>
+        <p className="note">
+          <Link href="/audit#read-a-figure">Three worked examples and how the gaps are read</Link>
+        </p>
       </section>
     </>
   );

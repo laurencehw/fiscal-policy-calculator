@@ -28,6 +28,7 @@ import {
   spreadSentence,
   tunedLine,
 } from "@/lib/auditPlain";
+import { figureGuideParagraphs, homeRowLine, workedRows } from "@/lib/home";
 import {
   cbo2027Blind,
   evidence,
@@ -88,6 +89,7 @@ export default function AuditPage() {
   const bothTrue = bothTrueSentence(ev, sealed);
   const kindCounts = gapKindCounts(misses);
   const history = historyItems(ev, sealed);
+  const worked = workedRows();
   const spreads = presets().flatMap((info) => {
     const cred = preset(info.id)?.conventional.credibility;
     const comparison = info.status?.pre_2025_law ? null : publishedScore(info, cred);
@@ -166,6 +168,21 @@ export default function AuditPage() {
             <Cbo2027Card blind={cbo2027} />
           </div>
         ) : null}
+      </section>
+
+      <section id="read-a-figure" className="reading">
+        <h2>How to read a figure</h2>
+        {figureGuideParagraphs().map((text) => (
+          <p key={text}>{text}</p>
+        ))}
+        <ul>
+          {worked.map((row) => (
+            <li key={row.id}>
+              <Link href={row.href}>{row.name}</Link>
+              {homeRowLine(row).slice(row.name.length)}
+            </li>
+          ))}
+        </ul>
       </section>
 
       {misses ? (

@@ -7,6 +7,7 @@ import {
   homeCandidates,
   homeKicker,
   homePair,
+  figureGuideText,
   homeRowLine,
   homeSectionText,
   homeTierNote,
@@ -25,12 +26,28 @@ import { contactText, privacyText } from "./legal";
 import { POSITIONING_ONE_SENTENCE, SITE_DESCRIPTION } from "./site";
 import type { Credibility } from "./types";
 
-test("the homepage section names both figures and reads them from the export", () => {
+test("the homepage guide is short, names both figures, and reads its window from the export", () => {
   const text = homeSectionText();
-  assert.ok(text.length >= 500, `section is ${text.length} characters`);
+  assert.ok(text.length <= 400, `home guide is ${text.length} characters`);
+  const m = manifest();
+  for (const window of m.budget_windows) assert.ok(text.includes(window), window);
+  for (const vintage of m.baseline_vintages) assert.ok(text.includes(vintage), vintage);
+  assert.match(text, /published score/);
+  assert.match(text, /do not retune/);
+  // The worked rows live on Audit, not on the home page.
+  for (const row of workedRows()) assert.ok(!text.includes(row.name), row.id);
+  const view = fs.readFileSync(new URL("../components/HomeView.tsx", import.meta.url), "utf8");
+  assert.match(view, /\/audit#read-a-figure/);
+});
+
+test("the figure guide on Audit names both figures and reads them from the export", () => {
+  const text = figureGuideText();
+  assert.ok(text.length >= 500, `guide is ${text.length} characters`);
   assert.match(text, /conventional ten-year estimate/);
   // How Build totals a package is explained on Build, beside its own totals, not here.
   assert.doesNotMatch(text, /published list price/);
+  const audit = fs.readFileSync(new URL("../app/audit/page.tsx", import.meta.url), "utf8");
+  assert.match(audit, /id="read-a-figure"/);
   const rows = workedRows();
   assert.deepEqual(rows.map((row) => row.id), [...WORKED_POLICY_IDS]);
   for (const row of rows) {
