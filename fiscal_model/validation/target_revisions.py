@@ -215,6 +215,17 @@ TYPED_IN_ENTERED_DATE = "2026-12-23"
 #: Commit in which the two rows were first actually scored.
 TYPED_IN_FIRST_SCORED_COMMIT = "049273c160b7059b1f20b286ae7f20fc2fc6a860"
 
+#: Commit that entered the steel tariff and child credit extension rows — lane
+#: ``planning/lanes/REVIEW_source_labels.md`` §6. Both supersessions move a
+#: figure the runners read, so the two-commit split applies: the ledger rows
+#: land here and the commit that follows writes the figures into
+#: ``scenarios.py`` and ``CBO_SCORE_MAP``.
+SOURCE_LABELS_ENTERED_COMMIT = "pending (stamped in the following commit)"
+SOURCE_LABELS_ENTERED_DATE = "2026-12-24"
+
+#: Commit in which the two rows were first actually scored.
+SOURCE_LABELS_FIRST_SCORED_COMMIT = "pending (stamped in the following commit)"
+
 #: Commit of owner decision (4) — ``planning/HIGH_STAKES_ACCURACY.md`` §4 —
 #: which withdraws the two pharma targets H9 searched and recommended
 #: retiring. These are the ledger's **first two retirements**.
@@ -528,6 +539,24 @@ _TF_CARBON_2019 = (
     "(6 November 2019)"
 )
 _TF_CARBON_2019_URL = "https://taxfoundation.org/carbon-tax/"
+
+_TF_TRACKER_MARCH_2025 = (
+    "Erica York, 'Trump Tariffs: Tracking the Economic Impact of the Trump "
+    "Trade War', Tax Foundation (3 March 2025), in the copy kept by the "
+    "Washington International Trade Association. The tracker is a living page, "
+    "and its current version covers only the later 50% rate."
+)
+_TF_TRACKER_MARCH_2025_URL = "https://www.wita.org/?p=52233"
+
+_TPC_CHILD_CREDIT_2025 = (
+    "Margot Crandall-Hollick, Elaine Maag and Muskan Jha, 'Options to Reform "
+    "the Child Tax Credit in the 2025 Tax Debate', Tax Policy Center "
+    "(May 2025)"
+)
+_TPC_CHILD_CREDIT_2025_URL = (
+    "https://taxpolicycenter.org/sites/default/files/2025-05/"
+    "Options-to-Reform-the-Child-Tax-Credit-in-the-2025-Tax-Debate.pdf"
+)
 
 _CRS_IF13190 = (
     "Congressional Research Service, IF13190, 'The Mortgage Interest "
@@ -2335,6 +2364,143 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
         ),
     ),
     # ------------------------------------------------------------------
+    # REVIEW-source-labels — the 25% steel and aluminum tariff: a published
+    # estimate that two searches had missed, in place of a figure no document
+    # prints
+    # ------------------------------------------------------------------
+    CalibratedTarget(
+        revision_id="steel_tariff_25.v1",
+        policy_id="steel_tariff_25",
+        official_10yr_billions=-60.0,
+        source_name="Tax Foundation (as credited by the record)",
+        source_date="2024",
+        window="stated as 10-year; no document",
+        entered_commit="unknown (predates the validation manifest)",
+        entered_date="2025-12-08",
+        first_scoring_run_commit="unknown (predates the validation manifest)",
+        superseded_by="steel_tariff_25.v2",
+        reason=(
+            "No document prints -$60B for this tariff. The searches of 2 and "
+            "9 September 2026 recorded that no scorekeeper had priced the 25% "
+            "rate, which was in force from 12 March to 3 June 2025 before it "
+            "doubled, and left the figure in place unsourced. They missed "
+            "Tax Foundation's list of 3 March 2025, because the tracker it "
+            "appeared in has since been rewritten for the 50% rate. What else "
+            "they found still holds, and none of it is this policy: the "
+            "tracker's Table 5 has $341.4B conventional over 2026-2035 at 50% "
+            "with copper included; the Committee for a Responsible Federal "
+            "Budget's two posts of 2026 score changes to the derivative "
+            "rules; and CRS IN12519 gives no revenue estimate."
+        ),
+    ),
+    CalibratedTarget(
+        revision_id="steel_tariff_25.v2",
+        policy_id="steel_tariff_25",
+        official_10yr_billions=-123.9,
+        source_name="Tax Foundation",
+        source_document=_TF_TRACKER_MARCH_2025,
+        source_url=_TF_TRACKER_MARCH_2025_URL,
+        source_date="2025-03",
+        source_table="List of 10-year conventional and dynamic revenue effects",
+        source_row="Expanded Steel and Aluminum Tariffs",
+        source_page="web page; the list has no number",
+        window="ten years; the list does not say which",
+        entered_commit=SOURCE_LABELS_ENTERED_COMMIT,
+        entered_date=SOURCE_LABELS_ENTERED_DATE,
+        first_scoring_run_commit=SOURCE_LABELS_FIRST_SCORED_COMMIT,
+        reason=(
+            "The one published ten-year estimate of the policy this row "
+            "scores: 25% on steel, aluminum and the products made from them, "
+            "from every country, measured from the tariffs in force before "
+            "12 March 2025. The conventional figure is taken because the "
+            "calculator's score is conventional, and both leave out other "
+            "countries' retaliation. No constant of the trade module was set "
+            "from it, or from the figure it replaces."
+        ),
+        note=(
+            "THE FIGURE MAY BE MISPRINTED, and it comes from a copy. The list "
+            "gives $123.9B conventional and $123.5B dynamic. In its other "
+            "five lines the dynamic figure is 86% of the conventional one: "
+            "China 373.8 and 323.1, Canada 470.6 and 406.6, Mexico 662.6 and "
+            "572.4, the European Union 786.3 and 679.2, motor vehicles 404.7 "
+            "and 349.8. If 123.5 is the right dynamic figure, the "
+            "conventional one would be about $143B. No second copy was found "
+            "to check it against. THE BASES DIFFER: Tax Foundation counts "
+            "about $97B of imports a year (steel $34.6B and aluminum $18.5B "
+            "once the country exemptions end, and products made from them "
+            "$38.1B and $6.2B), and the calculator counts $219.4B from the "
+            "article lists CBO uses."
+        ),
+    ),
+    # ------------------------------------------------------------------
+    # REVIEW-source-labels — extending the 2017 law's child credit: a score of
+    # the $2,000 credit without the $500 credit for other dependents
+    # ------------------------------------------------------------------
+    CalibratedTarget(
+        revision_id="ctc_extension.v1",
+        policy_id="ctc_extension",
+        official_10yr_billions=600.0,
+        source_name="CBO (as credited by the record)",
+        source_date="2024",
+        window="stated as 10-year; no document",
+        entered_commit="unknown (predates the validation manifest)",
+        entered_date="2025-12-08",
+        first_scoring_run_commit="unknown (predates the validation manifest)",
+        superseded_by="ctc_extension.v2",
+        reason=(
+            "CBO published no such figure. Its May 2024 estimate of the "
+            "provision is $735.3B over FY2025-2034 (CRS R48286, Table 1), and "
+            "that includes the $500 credit for other dependents, which this "
+            "row does not score. The module's $60B a year was this figure "
+            "divided by ten, so the row's 0.0% error was arithmetic. The "
+            "review of 2 September 2026 left the target in place and wrote "
+            "down what would move it: a published score of a $2,000 extension "
+            "without the credit for other dependents. It said that none "
+            "existed. The Tax Policy Center had printed one in May 2025."
+        ),
+    ),
+    CalibratedTarget(
+        revision_id="ctc_extension.v2",
+        policy_id="ctc_extension",
+        official_10yr_billions=692.8,
+        source_name="Tax Policy Center",
+        source_document=_TPC_CHILD_CREDIT_2025,
+        source_url=_TPC_CHILD_CREDIT_2025_URL,
+        source_date="2025-05",
+        source_table=(
+            "Table 1, Additional Budgetary Costs of Different Options to "
+            "Modify the Child Tax Credit in the Context of Extending the "
+            "TCJA, FY2025-34 (billions)"
+        ),
+        source_row="TCJA CTC changes only",
+        source_page="p. 5",
+        window="FY2025-2034",
+        entered_commit=SOURCE_LABELS_ENTERED_COMMIT,
+        entered_date=SOURCE_LABELS_ENTERED_DATE,
+        first_scoring_run_commit=SOURCE_LABELS_FIRST_SCORED_COMMIT,
+        reason=(
+            "The $2,000 credit extended on its own, without the $500 credit "
+            "for other dependents, which is the policy this row scores and "
+            "the condition set in September for moving it. The module's $60B "
+            "a year was set from the old figure and does not change, so the "
+            "gap to this one is a finding and the row leaves the tuned ones."
+        ),
+        note=(
+            "The table's years are 0.0, 38.8, 81.0, 81.6, 81.6, 82.1, 82.0, "
+            "81.9, 82.0 and 81.8, printed as costs. Its sources are a Joint "
+            "Committee on Taxation letter of 3 April 2025 and Tax Policy "
+            "Center Table T25-0134; it does not say which of them the row "
+            "comes from. THE YEARS DIFFER: the row is run over FY2026-2035, "
+            "ten full years at $60B. Over FY2025-2034, with nothing in the "
+            "first year, the module would give $540B, 22% under. Figures that "
+            "include the $500 credit are higher: CBO $735.3B, Penn Wharton "
+            "$770B and Tax Foundation $831.4B, all of May 2024, and Yale's "
+            "Budget Lab about $780B, of April 2024. JCT's $816.8B is the "
+            "$2,200 indexed credit of P.L. 119-21, which has its own row, "
+            "``pl119_21_child_tax_credit``."
+        ),
+    ),
+    # ------------------------------------------------------------------
     # H9 — IRA credit repeal: a repeal score, not a cost projection
     # ------------------------------------------------------------------
     CalibratedTarget(
@@ -2720,30 +2886,6 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
 #: target is either moved or left, never both — and ``target_revision_problems``
 #: enforces that.
 EXAMINED_NOT_REVISED: dict[str, str] = {
-    "ctc_extension": (
-        "Two published figures score a child-credit extension and neither is "
-        "a replacement for this benchmark's $600B. (1) CRS R48286 Table 1, "
-        "transcribing CBO's May 2024 pub. 60114/60271, prints $735.3B over "
-        "FY2025-2034 for 'Increase and Modification of Child and Dependent "
-        "Credit' -- but CRS states the figure 'include[s] the budgetary "
-        "impact of the Credit for other dependents', which `credits.py` does "
-        "not score, so it is a superset. (2) JCT's JCX-35-25 scores "
-        "P.L. 119-21's child credit at +$816.846B over the same window -- a "
-        "$2,200 indexed credit against this benchmark's $2,000 flat one, and "
-        "already carried in this repository as the `pl119_21_child_tax_credit` "
-        "benchmark. Adopting it here would score one JCT row as two "
-        "benchmarks and count one document twice. Both published figures sit "
-        "*above* the module's design rather than bracketing it, so a range "
-        "row would assert a containment neither publisher supports. Reported "
-        "both ways for the record (2026-09-02): the fitted $600.0B is 0.00% "
-        "against $600B, -18.4% against CRS and -26.5% against JCT; the "
-        "held-out structural path's $714.2B is +19.0%, -2.9% and -12.6%. The "
-        "structural path is twice as close to JCT's row as the fitted "
-        "constant while scoring worse against the carried target, which is "
-        "the finding -- and it is only visible because the two disagree. What "
-        "would move this target is a published score of a $2,000 flat "
-        "extension without the other-dependents credit; none exists."
-    ),
     "double_enforcement": (
         "Treasury's American Families Plan Tax Compliance Agenda (report "
         "p. 18) says '$320 billion', 6% from the carried -$340B, so the gap "
@@ -2761,33 +2903,6 @@ EXAMINED_NOT_REVISED: dict[str, str] = {
         "candidate either. Recorded in `benchmark_sources.py` as "
         "`line_item_differs`, which is where a disagreement lives when it is "
         "not moved."
-    ),
-    "steel_tariff_25": (
-        "Searched again on 2026-09-02 and the answer is still that nobody "
-        "scored this. A 25% Section 232 rate on steel and aluminum was in "
-        "force only from 12 March 2025 to 3 June 2025, when it doubled to "
-        "50%, and no scorekeeper published a ten-year estimate for the "
-        "ten-week regime. The nearest published figures score different "
-        "policies: Tax Foundation's tariff tracker Table 5 gives 'Section 232 "
-        "Steel, Aluminum, and Copper' at $341.4B conventional / $235.9B "
-        "dynamic over 2026-2035, but at **50%**, with copper folded in and "
-        "derivatives included; CRFB's two steel/aluminum posts score "
-        "*derivative-rule* changes (+$70B through FY2036 in April 2026, "
-        "revised to -$90B once the proclamation landed), not a base tariff; "
-        "and CRS IN12519, the one congressional product on the tariff, "
-        "carries no revenue estimate at all -- its full text was extracted to "
-        "confirm that. On the derivatives question the sourcing pass asked: "
-        "every published figure includes them and none separates with from "
-        "without, so the distinction cannot be sourced either. The carried "
-        "-$60B is therefore left in place and left unsourced rather than "
-        "replaced by a 50%-plus-copper figure, and it is not retired, because "
-        "retiring a case to avoid reporting an unsourced target is the "
-        "failure mode this ledger exists to prevent. `searched` on the "
-        "`benchmark_sources` row carries the full negative result. "
-        "RE-SEARCHED 2026-09-09 by lane H9: still nothing. Tax Foundation's "
-        "*Options 3.0* (July 2026) adds 86 modeled options and none of them "
-        "is a Section 232 steel rate; the ten-week 25% regime remains the one "
-        "tariff in this repository that no scorekeeper ever priced."
     ),
     "repeal_ptc": (
         "Searched on 2026-09-05 and the carried -$1,100B now has a most "
