@@ -1,0 +1,57 @@
+# IRS outlays by account in CBO's February 2026 baseline, $ millions by fiscal year.
+#
+# Source: Congressional Budget Office, US-CBO/cbo-data, data/budget/spending_detail/annual_fy_2026-02.csv
+#         commit 284a95665f9f2f74ed1f482feb629b43fce323da
+#         sha256 161e2432d955fe37815a761454299a0b61de06298aff9bf4fcd89bb88939e1db
+#         Written by scripts/fetch_irs_outlays.py. A zero is left out.
+#
+# discretionary  the yearly appropriations, which CBO projects with inflation
+# mandatory      what is left of the 2022 law's money
+#
+# The baseline came before the January 2026 appropriations (P.L. 119-75), which
+# gave the IRS less for fiscal 2026 and took back another $11.7 billion.
+account,kind,fiscal_year,millions
+taxpayer_services,discretionary,2026,2766
+taxpayer_services,mandatory,2026,640
+enforcement,discretionary,2026,4686
+enforcement,mandatory,2026,305
+operations_support,discretionary,2026,4060
+operations_support,mandatory,2026,3500
+modernization,mandatory,2026,1000
+taxpayer_services,discretionary,2027,2865
+enforcement,discretionary,2027,4862
+operations_support,discretionary,2027,4149
+operations_support,mandatory,2027,3500
+modernization,mandatory,2027,1000
+taxpayer_services,discretionary,2028,2968
+enforcement,discretionary,2028,5035
+operations_support,discretionary,2028,4258
+operations_support,mandatory,2028,4000
+modernization,mandatory,2028,100
+taxpayer_services,discretionary,2029,3069
+enforcement,discretionary,2029,5206
+operations_support,discretionary,2029,4367
+operations_support,mandatory,2029,3500
+taxpayer_services,discretionary,2030,3173
+enforcement,discretionary,2030,5379
+operations_support,discretionary,2030,4473
+operations_support,mandatory,2030,3000
+taxpayer_services,discretionary,2031,3280
+enforcement,discretionary,2031,5560
+operations_support,discretionary,2031,4583
+operations_support,mandatory,2031,1900
+taxpayer_services,discretionary,2032,3391
+enforcement,discretionary,2032,5745
+operations_support,discretionary,2032,4695
+taxpayer_services,discretionary,2033,3504
+enforcement,discretionary,2033,5934
+operations_support,discretionary,2033,4808
+taxpayer_services,discretionary,2034,3619
+enforcement,discretionary,2034,6128
+operations_support,discretionary,2034,4924
+taxpayer_services,discretionary,2035,3739
+enforcement,discretionary,2035,6329
+operations_support,discretionary,2035,5043
+taxpayer_services,discretionary,2036,3865
+enforcement,discretionary,2036,6539
+operations_support,discretionary,2036,5166
