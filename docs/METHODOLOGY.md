@@ -2121,7 +2121,7 @@ Annual_Revenue = Enforcement_Spending × base_roi
 ### Calibration
 
 - IRA 2022 enforcement funding ($80B/10yr): ~$200B net revenue (CBO 2022) — model matches
-- Doubling enforcement beyond IRA: ~$340B (Treasury 2021/Sarin-Summers, diminishing returns)
+- Doubling enforcement beyond IRA: compared with $340B, which no document prints. The closest published figure is the President's FY2025 budget: about $104B of extra money, for $236.7B after its cost over FY2025–2034
 
 ---
 
@@ -2768,11 +2768,15 @@ uncalibrated custom rate policies as directional, ±15–25%.
 
 Specialized modules parameterized to reproduce the published decomposition, or that
 carry published amounts. Useful as auditable, source-linked reconstructions of
-official scores, *not* as independent confirmation. **17 fitted benchmarks, mean
-absolute error 3.8%, 16 of 17 within 15%** (2026-12-23). Ten of the 17 carry published
-amounts. Nine are for the 2017 tax law: the full extension, the extension without the
+official scores, *not* as independent confirmation. **16 fitted benchmarks, mean
+absolute error 4.1%, 15 of 16 within 15%** (2026-12-24). The child credit extension left
+that day. It repeats $60B a year, an amount chosen to give a $600B that no document
+prints, and it is now compared with the Tax Policy Center's $692.8B
+([lane record](../planning/lanes/REVIEW_source_labels.md)). Three of the 16 are still
+fitted to a figure no document prints, and the other 13 read 4.6%. Ten of the 16 carry
+published amounts. Nine are for the 2017 tax law: the full extension, the extension without the
 SALT cap, the tax rates alone, and six of JCT's rows for the July 2025 law. Seven of
-those nine were in Tier 2b until that date
+those nine were in Tier 2b until 2026-12-23
 ([lane record](../planning/lanes/REVIEW_tcja_extension_scope.md)). The tenth is CBO's
 estimate of the investment tax on active owners' profits. Four rows left the same day and
 now report in Tier 2b: the two Social Security cap rows, the 2021 estate bill and the $50
@@ -2785,7 +2789,7 @@ then 2.8% over 33, then 2.2% over 30, then 1.6% over 23;
 
 **Quote the count with the rows that left it — there are four different reasons and
 all are live.** First, `ScorecardSummary.revised_target_entries` was **16** when this
-was written and is 29 today: those
+was written and is 31 today: those
 calibrated targets have been corrected through the Tier-2 revision ledger
 (`fiscal_model/validation/target_revisions.py`), and a constant fitted to a
 superseded figure is not fitted to its replacement — so the revised rows report
@@ -2865,12 +2869,16 @@ membership of both tiers and is the only place it should be read from.
 
 ### Tier 2b — Unfitted module reconstructions (target never fitted to)
 
-**51 policies, mean absolute error 33.6%, median 28.4%; 15 of 51 within 15%, 24 of
-51 within 25%** (2026-12-23; with the two withdrawn targets held in at the error they
-carried, 53 at 47.3%). Seven rows for parts of the 2017 tax law left the tier that day,
-because the calculator now carries published amounts for them. With the seven put back
-at the error they last had, the tier reads 58 at 33.1%, so their leaving did not make
-it look better. The paragraphs below describe earlier states of the tier, when
+**52 policies, mean absolute error 29.7%, median 26.8%; 16 of 52 within 15%, 25 of
+52 within 25%** (2026-12-24; with the two withdrawn targets held in at the error they
+carried, 54 at 43.3%). It read 51 at 33.6% the day before, and 3.6 of the 3.9 points come
+from one comparison figure: the steel and aluminum tariff had been set beside $60B, which
+no document prints, and Tax Foundation's $123.9B took that row from 258.1% to 73.4%.
+Nothing in the calculator changed. Four of the 52 rows still have a figure no document
+prints, and the other 48 read 29.2%. Seven rows for parts of the 2017 tax law left the
+tier on 2026-12-23, because the calculator now carries published amounts for them. With
+the seven put back at the error they last had, the tier reads 59 at 29.6%, so their
+leaving did not make it look better. The paragraphs below describe earlier states of the tier, when
 it held 34 rows at 57.9%. **Wave 7's PR #131 moved this tier on accuracy and not on
 composition** — the same 34 rows sit in it either side, so 57.6% → 57.9% is
 like-for-like and the whole 0.33pp is `repeal_ptc` going **18.5% → 29.6%** when
@@ -2996,8 +3004,8 @@ the three corporate/PTC arrivals was either, and every row carries a
 
 `python scripts/run_loo.py` refits each calibrated module's mechanism on the
 *other* benchmarks in its module and asks it to rebuild the held-out one.
-**19 derivable cases, mean absolute error 32.5%, median 24.2%, 6 of 19 within
-15%** (2026-12-23), plus **8 cases declared not cross-validatable**. In three of them the
+**19 derivable cases, mean absolute error 31.6%, median 22.9%, 6 of 19 within
+15%** (2026-12-24), plus **8 cases declared not cross-validatable**. In three of them the
 score restates a published figure. In the other five nothing was ever fitted, so there is
 nothing to hold out. All eight are reported and never folded into the aggregate.
 
@@ -3005,12 +3013,14 @@ nothing to hold out. All eight are reported and never folded into the aggregate.
 |---|---|--:|--:|--:|
 | Payroll | structural (nothing fitted) | 3 | 1 | 12.8% |
 | Estate | structural | 3 | 0 | 14.4% |
-| Credits | structural (CPS ASEC per-unit) | 3 | 2 | 17.3% |
+| Credits | structural (CPS ASEC per-unit) | 3 | 2 | 11.4% |
 | Expenditures | bottom-up | 5 | 3 | 43.6% |
 | CapitalGains | structural | 3 | 0 | 39.6% |
 | AMT | structural | 2 | 2 | 73.9% |
 
-Compare against the 3.8% in Tier 2a: that number measures bookkeeping, this one
+Credits read 17.3% until 2026-12-24, when the child credit extension's target moved.
+
+Compare against the 4.1% in Tier 2a: that number measures bookkeeping, this one
 measures whether the machinery predicts.
 
 **Wave 7 moved this suite 29.6% → 30.1%, and it is the first move here that is a
@@ -3094,11 +3104,11 @@ is one model change and one provenance fix pulling against each other, and Wave
 | Tier | What it measures | n | Mean | Median |
 |---|---|--:|--:|--:|
 | 1 — out-of-sample, pre-registered | prediction | 44 | **11.5%** | 9.1% |
-| 2a — calibrated, fitted | bookkeeping (low by construction) | 17 | **3.8%** | 0.2% |
-| 2b — unfitted module reconstructions | modules against targets they never saw | 51 | **33.6%** | 28.4% |
-| 2c — calibrated, leave-one-out | how much of the calibration is structure | 19 | **32.5%** | 24.2% |
+| 2a — calibrated, fitted | bookkeeping (low by construction) | 16 | **4.1%** | 0.6% |
+| 2b — unfitted module reconstructions | modules against targets they never saw | 52 | **29.7%** | 26.8% |
+| 2c — calibrated, leave-one-out | how much of the calibration is structure | 19 | **31.6%** | 22.9% |
 
-*The table is as of 2026-12-23. The rest of this section describes the tiers as they
+*The table is as of 2026-12-24. The rest of this section describes the tiers as they
 stood in September 2026.* Two of the four changed population in Wave 4 and again in PRs #119 and #122, so the
 constant-population readings belong next to them: **Tier 2a is 23 at 7.7%, 21/23
 within 15%** with the sweep's two reclassified rows held in place (28 at 8.0% with
