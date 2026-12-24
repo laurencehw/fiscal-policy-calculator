@@ -80,7 +80,7 @@
             "ceiling": null,
             "returns_millions": 34.16776382889027,
             "avg_tax_change": 6000.799530620113,
-            "pct_of_income": 2.024376401177122,
+            "pct_of_income": 2.0243764011771224,
             "share_of_total": 1.0,
             "pct_with_increase": null,
             "pct_with_decrease": null,
@@ -114,7 +114,7 @@
             "pct_with_increase": null,
             "pct_with_decrease": null,
             "baseline_etr": -0.0015499989186615708,
-            "new_etr": -0.0006113509137896435
+            "new_etr": -0.0006113509137896434
           },
           {
             "name": "2nd Decile",
@@ -226,7 +226,7 @@
             "ceiling": null,
             "returns_millions": 17.083881914445136,
             "avg_tax_change": 12001.599061240226,
-            "pct_of_income": 2.7233544740613427,
+            "pct_of_income": 2.723354474061343,
             "share_of_total": 1.0,
             "pct_with_increase": null,
             "pct_with_decrease": null,
@@ -260,7 +260,7 @@
             "pct_with_increase": null,
             "pct_with_decrease": null,
             "baseline_etr": -0.0024006928726349537,
-            "new_etr": -0.0009468818098795821
+            "new_etr": -0.0009468818098795819
           },
           {
             "name": "$10K-$20K",
@@ -372,7 +372,7 @@
             "ceiling": 1000000.0,
             "returns_millions": 1.7732364934903906,
             "avg_tax_change": 20529.525657913196,
-            "pct_of_income": 3.2014026173070733,
+            "pct_of_income": 3.2014026173070738,
             "share_of_total": 0.1775496826966421,
             "pct_with_increase": null,
             "pct_with_decrease": null,
@@ -385,7 +385,7 @@
             "ceiling": null,
             "returns_millions": 0.8522327017978921,
             "avg_tax_change": 197868.7237656311,
-            "pct_of_income": 6.395915768461154,
+            "pct_of_income": 6.395915768461155,
             "share_of_total": 0.8224503173033579,
             "pct_with_increase": null,
             "pct_with_decrease": null,
