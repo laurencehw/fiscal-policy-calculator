@@ -37,6 +37,10 @@ export type Credibility = {
   own_row_window?: string | null;
   /** The window that check ran the model on, which can differ from the published one (lib/comparisonYears.ts); absent in exports before 23 Dec 2026. */
   own_row_scored_window?: string | null;
+  /** Why no published score checks this policy, in one sentence. Null where one does; absent in exports before 24 Dec 2026. */
+  no_score_reason?: string | null;
+  /** The nearest published figures for a policy with no score of its own. None of them scores this policy. */
+  closest_published?: ClosestFigure[];
   limitations: string[];
   caption: string;
   /** True when the policy's class passes the band gate (3+ distinct designs of the same sign, in tested range). */
@@ -49,6 +53,9 @@ export type Credibility = {
   withheld_class_rows?: number;
   withheld_class_designs?: number;
 };
+
+/** One published figure near a policy that nobody has scored, with what it measures. */
+export type ClosestFigure = { source: string; url: string; text: string };
 
 export type ScoreResult = {
   policy_name: string;
@@ -151,7 +158,7 @@ export type PresetInfo = {
   cbo_score: number | null;
   cbo_source: string | null;
   cbo_date: string | null;
-  /** False when cbo_score is this repository's own estimate or a retired target. */
+  /** False when no document prints cbo_score for this policy. The figure is then only a reference on file. */
   cbo_published: boolean;
   status?: LawStatus | null;
 };
@@ -168,7 +175,10 @@ export type BuildRow = {
   exclusive_groups: string[];
   subsumes: string[];
   illustrative: boolean;
-  /** False when score is this repository's own estimate or a retired target. Older exports lack it. */
+  /**
+   * False when no published estimate prints score for this policy. Since 24 Dec 2026 such a row
+   * carries the calculator's own score; older exports hold a reference figure there, or lack the field.
+   */
   cbo_published?: boolean;
   status?: LawStatus | null;
 };
@@ -339,6 +349,11 @@ export type Evidence = {
     no_longer_tested_ids?: string[];
     /** `reconstruction` with those rows put back at the gap they last had. */
     reconstruction_carried_put_back?: EvidenceSummary;
+    /** The two groups over the rows whose comparison figure a document prints. Absent in exports before 24 Dec 2026. */
+    fitted_published_targets?: EvidenceSummary;
+    reconstruction_published_targets?: EvidenceSummary;
+    /** The rows those two leave out: nobody published the figure they are compared with. */
+    unpublished_target_ids?: { fitted: string[]; reconstruction: string[] };
   };
   leave_one_out: EvidenceSummary & { not_cross_validatable: number };
   /** The "Who pays" calculation beside published tables. Absent in older exports. */
@@ -375,6 +390,8 @@ export type ScorecardEntry = {
   within_published_range: boolean | null;
   /** Provenance of the target: line_item, secondhand, model_estimate, ... */
   provenance?: string;
+  /** False when no document prints official_10yr_billions for this policy. Absent in exports before 24 Dec 2026. */
+  target_is_published?: boolean;
   /** The window the published figure covers, where a record states one. */
   budget_window?: string | null;
   /** The window the calculator was run on for this row; absent in exports before 23 Dec 2026. */

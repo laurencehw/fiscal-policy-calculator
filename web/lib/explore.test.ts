@@ -113,7 +113,10 @@ test("Explore warns when Build will list the policy at another figure (second re
   const money = (v: number) => `${v < 0 ? "-" : "+"}$${Math.abs(v).toFixed(1)}B`;
   const note = buildPriceNote({ score: -245.9, source: "Treasury", cbo_published: true }, -309.76, money);
   assert.match(note, /-\$245\.9B, Treasury's published score, not the calculator's -\$309\.8B/);
+  // Build opens on the calculator's total even where it scores only part of a package.
+  assert.match(note, /Build leads with the calculator's own total and shows that sum beside it\.$/);
   assert.equal(buildPriceNote({ score: -309.8, source: "Treasury" }, -309.76, money), "");
   assert.equal(buildPriceNote(null, -309.76, money), "");
-  assert.match(buildPriceNote({ score: -100, source: "x", cbo_published: false }, -50, money), /an unpublished figure/);
+  // Without a published score, Build lists the calculator's own figure, so there is nothing to explain.
+  assert.equal(buildPriceNote({ score: -100, source: "This calculator (no published score)", cbo_published: false }, -50, money), "");
 });

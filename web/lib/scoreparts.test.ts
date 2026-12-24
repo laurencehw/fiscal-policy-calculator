@@ -296,6 +296,15 @@ test("publishedStage distinguishes published windows, unpublished references and
       line: "None. The comparison figure on file is not a published estimate.",
     },
   );
+  // An export since 24 December 2026 says why nobody's score checks it.
+  assert.deepEqual(
+    publishedStage(
+      { cbo_published: false, cbo_score: -500, cbo_source: "Reference figure, no published score", cbo_date: null },
+      { no_score_reason: "Nobody has published a score of this." } as Credibility,
+      "FY2026-2035",
+    ),
+    { kind: "unpublished", line: "Nobody has published a score of this." },
+  );
   assert.deepEqual(
     publishedStage(
       { cbo_published: false, cbo_score: null, cbo_source: null, cbo_date: null },

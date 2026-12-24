@@ -4,12 +4,9 @@
 // (outside review, 12 Dec 2026, task 02). A total copied into a memo travels
 // without the page around it.
 import { money, shortLabel } from "./format";
+import { listPriceStatus } from "./package";
 import { basisName, estimateNotes, type PackageEstimate } from "./packageEstimate";
 import type { BuildRow } from "./types";
-
-/** The sentence a list-price export opens with. */
-export const PACKAGE_EXCLUSION =
-  "Sum of standalone published scores, each on its source's own window. The sum does not adjust for interactions between the policies.";
 
 function cell(value: string | number | null | undefined): string {
   if (value === null || value === undefined) return "";
@@ -48,7 +45,6 @@ export function packageCsv(
   ];
   for (const r of list) {
     const calc = calculator[r.build_id];
-    const status = r.cbo_published === false ? "unpublished" : "published";
     lines.push(
       [
         r.build_id,
@@ -56,7 +52,7 @@ export function packageCsv(
         r.score,
         r.source,
         r.source_date,
-        status,
+        listPriceStatus(r),
         typeof calc === "number" ? r1(calc) : null,
         inTotal.has(r.build_id) ? "yes" : "no",
       ]

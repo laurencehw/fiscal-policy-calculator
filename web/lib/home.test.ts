@@ -91,7 +91,16 @@ test("Explore labels a figure published only when the export says it is", () => 
     .filter((row) => row.cbo_score !== null && !row.cbo_published)
     .map((row) => row.id)
     .sort();
-  assert.deepEqual(unpublished, ["drug-negotiation-expand", "drug-reference-pricing"]);
+  assert.deepEqual(unpublished, [
+    "aca-ptc-repeal",
+    "charitable-deduction-cap",
+    "ctc-extension",
+    "drug-negotiation-expand",
+    "drug-reference-pricing",
+    "irs-enforcement-double",
+    "pillar-two-adoption",
+    "tariff-steel-aluminum-25pct",
+  ]);
   const source = fs.readFileSync(new URL("../app/explore/page.tsx", import.meta.url), "utf8");
   assert.match(source, /cbo_published/);
 });
@@ -120,7 +129,8 @@ test("every home candidate has its own published score that no constant is fitte
   assert.deepEqual(homePair("niit-expand"), [...DEFAULT_PAIR]);
   assert.deepEqual(homePair("ss-cap-90pct"), [DEFAULT_PAIR[0], "ss-cap-90pct"]);
   assert.deepEqual(homePair("tcja-rates-only"), [...DEFAULT_PAIR]);
-  assert.deepEqual(homePair("aca-ptc-repeal"), [DEFAULT_PAIR[0], "aca-ptc-repeal"]);
+  assert.deepEqual(homePair("aca-ptc-repeal"), [...DEFAULT_PAIR]);
+  assert.deepEqual(homePair("salt-cap-repeal"), [DEFAULT_PAIR[0], "salt-cap-repeal"]);
 });
 
 test("the trust strip is one count of untuned checks, no tier names, accuracy read from the export", () => {
@@ -128,11 +138,16 @@ test("the trust strip is one count of untuned checks, no tier names, accuracy re
   const strip = trustStrip();
   const sealed = sealedBattery()?.rows.length ?? 0;
   assert.equal(strip.sealed, sealed);
-  assert.equal(strip.count, ev.out_of_sample.n + ev.calibrated.reconstruction.n + sealed);
+  // The count says "published scores", so real proposals without one are left out of it.
+  const real = ev.calibrated.reconstruction_published_targets!;
+  assert.ok(real.n < ev.calibrated.reconstruction.n);
+  assert.equal(strip.count, ev.out_of_sample.n + real.n + sealed);
   assert.ok(strip.text.startsWith(`Checked against ${strip.count} published scores`));
   assert.doesNotMatch(strip.text, /pre-registered|unfitted|calibrated|sealed|leave-one-out/i);
   assert.ok(strip.text.includes(`${ev.out_of_sample.mean_abs_error.toFixed(1)}%`));
-  assert.ok(strip.text.includes(`${ev.calibrated.reconstruction.mean_abs_error.toFixed(1)}%`));
+  // The average over every real proposal comes first, then the one over the rows with a published score.
+  const both = `it is ${ev.calibrated.reconstruction.mean_abs_error.toFixed(1)}%, or ${real.mean_abs_error.toFixed(1)}% over those with a published score.`;
+  assert.ok(strip.text.endsWith(both), strip.text);
 });
 
 test("homeTierNote describes each tier in the pair accurately", () => {

@@ -34,6 +34,7 @@ test("the first-screen cards read every figure from the export and never pool gr
   assert.ok(option.lines.some((l) => /practice set, not a blind test/.test(l)));
   assert.equal(real.headline, `${ev.calibrated.reconstruction.mean_abs_error.toFixed(1)}%`);
   assert.ok(real.lines[0].includes(`${ev.calibrated.reconstruction.n} real proposals`));
+  assert.ok(real.lines.some((l) => /have no published score, only an older reference figure\./.test(l)));
   for (const card of cards) {
     for (const line of card.lines) assert.doesNotMatch(line, FIRST_LAYER_BANNED, line);
   }
@@ -162,4 +163,12 @@ test("the reciprocal tariff preset carries a live experts' spread", () => {
   assert.ok(spread);
   assert.ok(spread.records.length >= 2);
   assert.ok(spread.low.figure <= spread.high.figure);
+  // CRFB printed all three estimates; each is named by who made it.
+  assert.match(spreadSentence(spread), /\(Committee for a Responsible Federal Budget to Budget Lab at Yale\)/);
+});
+
+test("one scorer's scenarios are not a disagreement between scorers", () => {
+  const jct = publishedEstimates("pillar-two-adoption");
+  assert.ok(jct && jct.estimates.length >= 2);
+  assert.equal(expertSpread("pillar-two-adoption", jct, null), null);
 });

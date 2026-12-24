@@ -14,6 +14,7 @@ const rows = [
   row("b", "Repeal SALT cap", 740.3),
   row("c", "Unpicked", 1),
   row("d", "Own estimate", 50, { cbo_published: false, source: "This repository" }),
+  row("e", "Never scored", -30.2, { cbo_published: false, source: "This calculator (no published score)", source_date: "" }),
 ];
 const colors = { ink: "#000", muted: "#555", rule: "#ccc", adds: "#b14c28", reduces: "#1f5e7a", paper: "#fff" };
 
@@ -50,6 +51,14 @@ test("a calculator total that leaves policies out is labeled a subtotal beside t
   const csv = packageCsv(rows, e, { a: -174.9 }, { link: "x", dated: "" });
   assert.match(csv, /other_total,"Calculator total, FY2026-2035 \(subtotal\) \(not the selected total\)",,,,calculator,-174\.9,/);
   assert.match(packageSvg(e, 640, colors).svg, /Not the total above: calculator total, FY2026-2035 \(subtotal\) -\$174\.9B/);
+});
+
+test("a list-price CSV marks a price that is the calculator's own score", () => {
+  const e = est(["b", "e"], { e: -30.2 }, "list");
+  const csv = packageCsv(rows, e, { e: -30.2 }, { link: "x", dated: "" });
+  assert.match(csv, /^# Sum of published and calculated list prices: \+\$710\.1B\. Basis: list\./);
+  assert.match(csv, /e,Never scored,-30\.2,This calculator \(no published score\),,calculator,-30\.2,yes/);
+  assert.match(csv, /Never scored has no published score on file, so its list price is the calculator's own score\./);
 });
 
 test("a list-price CSV names unpublished rows and calls the sum mixed", () => {

@@ -5,6 +5,7 @@ import { budgetAnatomy, buildCatalog, manifest, packageJoint, preset, socialSecu
 import { extractScaleCheckReference } from "@/lib/scaleCheck";
 import { ARCHIVED_AREA } from "@/lib/lawStatus";
 import { estimateIdentity, onItsBaseline, type EstimateIdentity } from "@/lib/identity";
+import { listPriceStatus } from "@/lib/package";
 import { solvencySlice } from "@/lib/socialSecurity";
 import { siteUrl } from "@/lib/site";
 import { StaleLink } from "@/components/StaleLink";
@@ -31,7 +32,7 @@ export default function Build() {
   const budgetOverlayIds: string[] = [];
   // Each scored row's validation tier, so the calculator total can say which tiers it mixes.
   const tiers: Record<string, string> = {};
-  const identities: Record<string, { published: EstimateIdentity; model: EstimateIdentity | null }> = {};
+  const identities: Record<string, { listed: EstimateIdentity; model: EstimateIdentity | null }> = {};
   const frame = manifest();
   const scaleCheckRef = extractScaleCheckReference(budgetAnatomy(), []);
   const site = {
@@ -47,13 +48,14 @@ export default function Build() {
         budgetOverlayIds.push(row.build_id);
       }
     }
-    // "Published" only when someone outside this repository published the figure.
-    const kind = row.cbo_published === false ? "unpublished" : "published";
-    const model = scored ? estimateIdentity(scored, "model") : null;
-    identities[row.build_id] = {
-      published: estimateIdentity(scored ? { ...scored, cbo_source: row.source } : { ...site, credibility: null, cbo_source: row.source }, kind),
-      model: model && onItsBaseline(model, row.status),
-    };
+    const model = scored ? onItsBaseline(estimateIdentity(scored, "model"), row.status) : null;
+    // "Published" only when a document prints the figure. A row listed at the calculator's own
+    // score carries the calculator's tag.
+    const priced = listPriceStatus(row);
+    const source = scored ? { ...scored, cbo_source: row.source } : { ...site, credibility: null, cbo_source: row.source };
+    const listed =
+      priced === "calculator" && model ? model : estimateIdentity(source, priced === "published" ? "published" : "unpublished");
+    identities[row.build_id] = { listed, model };
   }
   return (
     <div className="work">
@@ -61,11 +63,12 @@ export default function Build() {
         <span className="eyebrow">Tools</span>
         <h1>Build a package</h1>
         <p className="sentence">
-          Each row shows a ten-year list price, published unless tagged otherwise. Where I also score the policy, I
-          show that conventional estimate under its name. Your package leads with the calculator&apos;s own total
-          whenever it scores a policy you tick, and says how many it scored. A starting philosophy&apos;s package
-          leads with the list prices, because it was chosen on them. The other total sits beside it, and you can lead
-          with that instead. Every download, link and citation carries the total you lead with.
+          Each row shows a ten-year list price: a published estimate, or my own score where I found no published
+          one. Where I score a policy that also has a published estimate, I show my figure under its name. Your
+          package leads with the calculator&apos;s own total whenever it scores a policy you tick, and says how many
+          it scored. A starting philosophy&apos;s package leads with the list prices, because it was chosen on them.
+          The other total sits beside it, and you can lead with that instead. Every download, link and citation
+          carries the total you lead with.
         </p>
         <p className="note">
           If you tick a policy that conflicts with one already chosen, the new one replaces it. A positive figure adds

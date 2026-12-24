@@ -19,7 +19,7 @@ export function briefDirection(billions: number): string {
 
 /** "CBO" for "CBO, Options 2027-2036, Option 10": the link opens each figure's full source. */
 function organization(source: string): string {
-  return source.split(/[,(]/)[0].trim().replace(/^This calculator$/, "this calculator");
+  return source.split(/[,(]/)[0].trim();
 }
 
 /** Who produced the figure, in words that never credit one agency with a sum. */
@@ -28,13 +28,18 @@ export function briefSource(e: PackageEstimate): string {
   if (e.basis === "calculator") {
     return `Source: the Fiscal Policy Calculator's own conventional estimates, added up for this package (${e.coverage.scored} of ${n} ${n === 1 ? "policy" : "policies"} scored). This is not an official score from any agency.`;
   }
-  const producers = [...new Set(e.components.map((c) => organization(c.producer)).filter(Boolean))];
+  const own = e.components.filter((c) => c.sourceStatus === "calculator").length;
+  const others = e.components.filter((c) => c.sourceStatus !== "calculator");
+  const producers = [...new Set(others.map((c) => organization(c.producer)).filter(Boolean))];
   const unpublished = e.components.some((c) => c.sourceStatus === "unpublished");
   const what = unpublished ? "reference prices, not all of them published estimates" : "published estimates";
   if (e.components.length === 1) {
     return `Source: ${producers[0] ?? "a published estimate"}'s standalone estimate of this one policy, as listed in the Fiscal Policy Calculator.`;
   }
-  return `Source: the sum of standalone ${what} from ${listOf(producers)}, added up by the Fiscal Policy Calculator. No agency scored this package as a whole.`;
+  const ownPart = own
+    ? `, plus the calculator's own ${own === 1 ? "score of 1 policy that has" : `scores of ${own} policies that have`} no published one`
+    : "";
+  return `Source: the sum of standalone ${what} from ${listOf(producers)}${ownPart}, added up by the Fiscal Policy Calculator. No agency scored this package as a whole.`;
 }
 
 /** The one caveat a reader most needs, chosen in order of how much it changes the reading. */

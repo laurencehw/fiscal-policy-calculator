@@ -108,9 +108,12 @@ test("the check clause is honest about fitted, unpublished and class-only figure
     checkClause(cred({ own_row_tier: "reconstruction", own_row_official_billions: -60, own_row_abs_pct_error: 258 })),
     /a large miss/,
   );
+  // A gap against a figure nobody published says nothing, so only the class can speak for it.
+  const unpublished = { own_row_tier: "reconstruction" as const, own_row_official_billions: -500, own_row_abs_pct_error: 93 };
+  assert.equal(checkClause(cred(unpublished), false), "There is no published score to check it against.");
   assert.match(
-    checkClause(cred({ own_row_tier: "reconstruction", own_row_official_billions: -500, own_row_abs_pct_error: 93 }), false),
-    /not a published estimate/,
+    checkClause(cred({ ...unpublished, class_label: "ordinary rate change", n_tier1_rows: 11, mean_abs_pct_error: 15 }), false),
+    /this calculator has missed published scores by about 15% on average/,
   );
   assert.match(
     checkClause(cred({ class_label: "ordinary rate change", n_tier1_rows: 11, mean_abs_pct_error: 15 })),
@@ -141,8 +144,10 @@ test("every preset gets a takeaway built only from figures on its page", () => {
     } else if (today) {
       assert.match(text, /P\.L\. 119-21/, info.id);
     }
-    // An unpublished reference figure is never called a published score.
-    if (info.cbo_published === false) assert.doesNotMatch(text, /off the published score|calibrated to a published/, info.id);
+    // An unpublished reference figure is never called a published score, or quoted at all.
+    if (info.cbo_published === false) {
+      assert.doesNotMatch(text, /off the published score|calibrated to a published|reference figure/, info.id);
+    }
   }
 });
 

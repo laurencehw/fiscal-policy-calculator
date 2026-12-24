@@ -49,7 +49,7 @@ export const FIGURE_TIERS: Record<FigureTierKey, TierInfo> = {
     singular: "Real-policy check",
     name: "Real-policy checks",
     description:
-      "Published scores of real proposals, tariffs and enacted laws, never tuned to their answers. This set is more varied than the option checks and includes most of the tax cuts.",
+      "Real proposals, tariffs and enacted laws, never tuned to their answers. This set is more varied than the option checks and includes most of the tax cuts. A few of its rows have no published score, and they say so.",
     href: "/audit#tier-reconstruction",
     technical: "Unfitted reconstructions",
   },
@@ -59,7 +59,7 @@ export const FIGURE_TIERS: Record<FigureTierKey, TierInfo> = {
     singular: "Tuned to match (not a test)",
     name: "Tuned to match",
     description:
-      "I set the calculator's number from a published score, so a close match says nothing about accuracy.",
+      "I set the calculator's number from an existing score, so a close match says nothing about accuracy.",
     href: "/audit#tier-fitted",
     technical: "Calibrated references",
   },
@@ -94,13 +94,13 @@ export const TIER_GLOSSARY: readonly { plain: string; technical: string; descrip
   {
     plain: "Real-policy checks",
     technical: "Unfitted reconstructions",
-    description: "Scored against a published figure that no constant is fitted to.",
+    description: "Compared with a figure that no constant is fitted to, in nearly every case a published score.",
   },
   {
     plain: "Tuned to match",
     technical: "Calibrated references (fitted)",
     description:
-      "The calculator's number is set from a published score, either by choosing a constant that reproduces it or by using the published amounts themselves, so the match is not a test.",
+      "The calculator's number is set from an existing score, either by choosing a constant that reproduces it or by using the published amounts themselves, so the match is not a test.",
   },
   {
     plain: "Tuning stress test",

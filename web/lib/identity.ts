@@ -30,6 +30,8 @@ export type EstimateIdentity = {
   classBand?: boolean;
   /** True when the figure has no row of its own and its class's error band was withheld by the gate. */
   withheldClass?: boolean;
+  /** True when `limitation` opens with the reason this proposal has no published score. */
+  noScoreReason?: boolean;
 };
 
 export type TierBadge = {
@@ -67,7 +69,7 @@ const KIND_WORD: Record<IdentityKind, string> = {
   "model-dynamic": "with demand-side feedback, supply side for corporate rates only",
   published: "published",
   unpublished: "unpublished estimate",
-  "package-sum": "sum of standalone published scores",
+  "package-sum": "added up without interactions",
   audit: "benchmark audit",
 };
 
@@ -88,6 +90,7 @@ function resolveTier(cred: Credibility | null | undefined, publisher?: string | 
   benchId?: string;
   classBand?: boolean;
   withheldClass?: boolean;
+  noScoreReason?: boolean;
 } {
   if (!cred) {
     return { tier: "none", tierLabel: "", limitation: "The tier is named on each proposal." };
@@ -108,8 +111,9 @@ function resolveTier(cred: Credibility | null | undefined, publisher?: string | 
     };
   }
   const withheldClass = Boolean(cred.withheld_class);
+  const noScore = cred.no_score_reason?.trim() ?? "";
   const rawReason = cred.no_band_reason?.trim() ?? "";
-  const limitation = rawReason
+  const bandReason = rawReason
     ? withheldClass
       ? `${rawReason[0].toUpperCase()}${rawReason.slice(1).replace(/\.+$/, "")}.`
       : rawReason
@@ -117,8 +121,9 @@ function resolveTier(cred: Credibility | null | undefined, publisher?: string | 
   return {
     tier: "none",
     tierLabel: FIGURE_TIERS.none.singular,
-    limitation,
+    limitation: noScore ? [noScore, withheldClass ? bandReason : ""].filter(Boolean).join(" ") : bandReason,
     ...(withheldClass ? { withheldClass: true } : {}),
+    ...(noScore ? { noScoreReason: true } : {}),
   };
 }
 
@@ -171,13 +176,13 @@ function limitationForTier(tier: string, cred: Credibility, publisher?: string |
 export function estimateIdentity(result: IdentityResult, kind: IdentityKind): EstimateIdentity {
   if (kind === "package-sum") {
     return {
-      producer: "Published scores",
+      producer: "Published estimates",
       kind,
       window: "",
       baseline: "",
       tier: "none",
       tierLabel: "",
-      limitation: "Sum of standalone published scores, each on its source's own window. The sum does not adjust for interactions between the policies.",
+      limitation: "Sum of standalone list prices, each on its source's own window. The sum does not adjust for interactions between the policies.",
     };
   }
   if (kind === "audit") {
@@ -191,13 +196,13 @@ export function estimateIdentity(result: IdentityResult, kind: IdentityKind): Es
       limitation: "Benchmark checks are reported in separate tiers. Tiers are never pooled into one accuracy figure.",
     };
   }
-  const { tier, tierLabel, limitation, benchId, classBand, withheldClass } = resolveTier(
+  const { tier, tierLabel, limitation, benchId, classBand, withheldClass, noScoreReason } = resolveTier(
     result.credibility,
     result.cbo_source,
   );
   if (kind === "unpublished") {
-    // A list price nobody outside this repository published (its own estimate,
-    // a retired target, or an illustrative figure). Never tagged "published".
+    // A reference figure that no document prints, on an older snapshot. Never
+    // tagged "published".
     return {
       producer: result.cbo_source?.trim() || "Estimate",
       kind,
@@ -249,6 +254,7 @@ export function estimateIdentity(result: IdentityResult, kind: IdentityKind): Es
     ...(benchId ? { benchId } : {}),
     ...(classBand ? { classBand } : {}),
     ...(withheldClass ? { withheldClass } : {}),
+    ...(noScoreReason ? { noScoreReason } : {}),
   };
 }
 
@@ -271,9 +277,11 @@ export function tierBadge(identity: EstimateIdentity): TierBadge | null {
     if (!identity.tierLabel) return null;
     if (identity.withheldClass) {
       const reason = identity.limitation.trim();
-      const title = reason
-        ? `No published benchmark for this exact figure; ${reason[0].toLowerCase()}${reason.slice(1)}`
-        : WITHHELD_CLASS_BADGE_TITLE;
+      const title = !reason
+        ? WITHHELD_CLASS_BADGE_TITLE
+        : identity.noScoreReason
+          ? reason
+          : `No published benchmark for this exact figure; ${reason[0].toLowerCase()}${reason.slice(1)}`;
       return {
         key: "none",
         label: FIGURE_TIERS.none.badge,
@@ -284,7 +292,7 @@ export function tierBadge(identity: EstimateIdentity): TierBadge | null {
     return {
       key: "none",
       label: FIGURE_TIERS.none.badge,
-      title: FIGURE_TIERS.none.description,
+      title: identity.noScoreReason ? identity.limitation : FIGURE_TIERS.none.description,
       href: FIGURE_TIERS.none.href,
     };
   }

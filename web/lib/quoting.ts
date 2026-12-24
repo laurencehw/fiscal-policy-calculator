@@ -77,7 +77,7 @@ export function quoteGuide(args: {
     }
     parts.push("Negative figures reduce the deficit and positive figures add to it.");
   } else {
-    parts.push("No published score is on file for this exact proposal.");
+    parts.push("This figure has not been checked against a published score.");
   }
 
   parts.push(`Source: ${args.url}`);
@@ -103,7 +103,7 @@ export function quoteGuide(args: {
     donts.push("Do not quote the gap between the two figures without saying they cover different ten-year windows.");
   }
   if (args.published === null) {
-    donts.push("Do not describe this figure as checked against a published score. None is on file.");
+    donts.push("Do not describe this figure as checked against a published score. It has not been.");
   }
   donts.push(
     "This is a conventional score, which leaves out the proposal's effect on the size of the economy. Do not set it beside a dynamic score without saying so.",

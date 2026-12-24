@@ -124,10 +124,8 @@ export function checkClause(
 ): string {
   if (!cred) return "There is no published score to check it against.";
   const err = cred.own_row_abs_pct_error;
-  const published = cred.own_row_official_billions;
-  if (!isPublished && published !== null) {
-    return `No published score checks it: the reference figure on file, ${money(published)}, is not a published estimate.`;
-  }
+  // A gap against a figure nobody published says nothing, so an unpublished one counts as no score.
+  const published = isPublished ? cred.own_row_official_billions : null;
   if (cred.own_row_tier === "fitted" && published !== null) {
     return `The calculator is calibrated to a published score of ${money(published)}, so the two agree by design.`;
   }
@@ -206,7 +204,7 @@ export function takeaway({
   isPublished = true,
 }: {
   c: ScoreResult;
-  /** False when the preset's reference figure is this repository's own or a withdrawn target (index cbo_published). */
+  /** False when no document prints the preset's comparison figure (index cbo_published). */
   isPublished?: boolean;
   dist?: Distribution;
   status?: LawStatus | null;

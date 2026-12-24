@@ -118,7 +118,7 @@ test("a spending row links the page that prints its figure", () => {
   const spending = buildCatalog().filter((r) => /^CBO, Options 2027-2036/.test(r.source) && !preset(r.build_id));
   assert.ok(spending.length >= 16, `${spending.length}`);
   for (const r of spending) assert.match(r.source_url ?? "", /^https:\/\/www\.cbo\.gov\/budget-options\/\d+$/, r.build_id);
-  // A row whose published figure was withdrawn shows the calculator's own, so it links nothing.
+  // A row nobody has scored shows the calculator's own figure, so it links nothing.
   for (const r of buildCatalog()) if (r.cbo_published === false) assert.equal(r.source_url, "", r.build_id);
 });
 

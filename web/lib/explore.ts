@@ -157,15 +157,15 @@ export function scaleOf(rows: ExploreRow[]): number {
  * the policy at a different figure. Explore leads with this calculator's
  * score; Build sums list prices, so a reader who clicks through otherwise
  * meets a second number with no warning (second external review, 2026-11-17).
- * Empty when the figures agree to the tenth of a billion or Build has no row.
+ * Empty when the figures agree to the tenth of a billion, when Build has no row,
+ * or when Build lists this calculator's own score because no published one is on file.
  */
 export function buildPriceNote(
   row: { score: number; source: string; cbo_published?: boolean } | null | undefined,
   calculator: number,
   money: (value: number) => string,
 ): string {
-  if (!row || !Number.isFinite(row.score) || !Number.isFinite(calculator)) return "";
+  if (!row || row.cbo_published === false || !Number.isFinite(row.score) || !Number.isFinite(calculator)) return "";
   if (Math.abs(row.score - calculator) < 0.05) return "";
-  const who = row.cbo_published === false ? "an unpublished figure" : `${row.source}'s published score`;
-  return `In Build's sum of list prices this policy counts at ${money(row.score)}, ${who}, not the calculator's ${money(calculator)}. Build also shows the calculator's own total, and leads with it when the calculator scores every policy you tick.`;
+  return `In Build's sum of list prices this policy counts at ${money(row.score)}, ${row.source}'s published score, not the calculator's ${money(calculator)}. Build leads with the calculator's own total and shows that sum beside it.`;
 }

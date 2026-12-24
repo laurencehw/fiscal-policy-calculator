@@ -34,7 +34,7 @@ test("the citation says what the tag says, and links with v=", () => {
   assert.match(cite.text, /Figures dated 5 November 2026\./);
   assert.ok(cite.text.endsWith("https://fiscal.lwilsesamson.com/explore/top-rate-39-6?v=2026-11-05"));
   const pkg = citation({ title: "A package", identity: estimateIdentity({}, "package-sum"), path: "/build?policies=a,b", scoresDate: "2026-11-05", site: "https://x.org" });
-  assert.match(pkg.text, /sum of standalone published scores/);
+  assert.match(pkg.text, /Published estimates · added up without interactions/);
 });
 
 test("BibTeX and RIS carry the same title, link, date and tag as the one-line citation", () => {

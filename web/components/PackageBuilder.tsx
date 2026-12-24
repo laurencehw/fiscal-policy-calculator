@@ -8,7 +8,7 @@ import { cleanLabel, money, shortLabel } from "@/lib/format";
 import { ARCHIVED_AREA, ARCHIVED_NOTE, chipWorthy } from "@/lib/lawStatus";
 import { LawChip } from "@/components/LawStatus";
 import type { EstimateIdentity } from "@/lib/identity";
-import { addToPackage, calculatorGap, covered, currentLawNotes, currentLawPackage, fromQuery, philosophyResult, philosophyTotal, sameBasis, undoReplacement, type Replacement } from "@/lib/package";
+import { addToPackage, calculatorGap, covered, currentLawNotes, currentLawPackage, fromQuery, listPriceStatus, philosophyResult, philosophyTotal, sameBasis, undoReplacement, type Replacement } from "@/lib/package";
 import type { BuildRow, ValuesArchetype } from "@/lib/types";
 import { CiteBlock } from "@/components/CiteBlock";
 import { useFlash } from "@/components/ChartActions";
@@ -16,7 +16,7 @@ import { pngText } from "@/lib/chartpng";
 import { identityLine } from "@/lib/identity";
 import { packageCsv, packageSvg } from "@/lib/packageExport";
 import { packageBrief } from "@/lib/packageBrief";
-import { basisName, estimateNotes, oldConventionDiffers, onPackageBaseline, packageEstimate, parseBasis, type Basis, type PackageEstimate } from "@/lib/packageEstimate";
+import { basisName, estimateNotes, oldConventionDiffers, onListPrices, onPackageBaseline, packageEstimate, parseBasis, type Basis, type PackageEstimate } from "@/lib/packageEstimate";
 import { calculatorTotal, interactionNotes, tierSentence, type PackageJoint } from "@/lib/packageJoint";
 import { copyText, renderPng, saveBlob } from "@/lib/pngdraw";
 import { packageSolvency, type SSData } from "@/lib/socialSecurity";
@@ -43,7 +43,9 @@ export function PackageBuilder({
   rows: BuildRow[];
   /** The calculator's ten-year conventional score by build id, where it scores the policy. */
   calculator: Record<string, number>;
-  identities: Record<string, { published: EstimateIdentity; model: EstimateIdentity | null }>;
+  /** Each row's tags: for its list price, and for the calculator's own score where there is one. */
+  identities: Record<string, { listed: EstimateIdentity; model: EstimateIdentity | null }>;
+  /** The tag for the sum of list prices. */
   packageIdentity: EstimateIdentity;
   /** The tag for the calculator's own total. */
   calculatorIdentity?: EstimateIdentity | null;
@@ -157,6 +159,7 @@ export function PackageBuilder({
     snapshot: scoresDate,
   });
   const calculatorTag = calculatorIdentity && onPackageBaseline(calculatorIdentity, estimate);
+  const listTag = onListPrices(packageIdentity, estimate);
   useEffect(() => {
     if (!ready) return;
     writeStored(selected.join(","));
@@ -258,7 +261,7 @@ export function PackageBuilder({
                       {identities[p.policy_id] ? (
                         <>
                           {" "}
-                          <EstimateTag identity={identities[p.policy_id].published} short />
+                          <EstimateTag identity={identities[p.policy_id].listed} short />
                         </>
                       ) : null}
                     </span>
@@ -284,6 +287,7 @@ export function PackageBuilder({
               .filter((r) => r.area === area)
               .map((r) => {
                 const by = inside.get(r.build_id);
+                const ownPrice = listPriceStatus(r) === "calculator";
                 return (
                   <label key={r.build_id} className={by ? "covered" : undefined}>
                     <input
@@ -301,23 +305,31 @@ export function PackageBuilder({
                         </>
                       ) : null}
                       <small>
-                        {r.source_url && !(r.build_id in calculator) ? <a href={r.source_url}>{r.source}</a> : r.source}
-                        {r.source_date ? `, ${r.source_date}` : ""}
+                        {ownPrice ? (
+                          <>
+                            <a href={`/explore/${r.build_id}`}>My own score</a>, because I found no published one
+                          </>
+                        ) : (
+                          <>
+                            {r.source_url && !(r.build_id in calculator) ? <a href={r.source_url}>{r.source}</a> : r.source}
+                            {r.source_date ? `, ${r.source_date}` : ""}
+                          </>
+                        )}
                         {by ? ` · included in ${label(by)}` : ""}
-                        {r.build_id in calculator ? (
+                        {r.build_id in calculator && !ownPrice ? (
                           <CalculatorNote
                             id={r.build_id}
                             published={r.score}
                             calc={calculator[r.build_id]}
                             model={identities[r.build_id]?.model ?? null}
-                            publishedIdentity={identities[r.build_id]?.published ?? null}
+                            publishedIdentity={identities[r.build_id]?.listed ?? null}
                           />
                         ) : null}
                       </small>
                     </span>
                     <span className="buildfig">
                       <span className={`fig ${r.score > 0 ? "adds" : "reduces"}`}>{money(r.score)}</span>
-                      {identities[r.build_id] ? <EstimateTag identity={identities[r.build_id].published} short /> : null}
+                      {identities[r.build_id] ? <EstimateTag identity={identities[r.build_id].listed} short /> : null}
                     </span>
                   </label>
                 );
@@ -328,7 +340,7 @@ export function PackageBuilder({
       <PackageSummary
         ref={noticeRef}
         estimate={estimate}
-        packageIdentity={packageIdentity}
+        packageIdentity={listTag}
         calculatorIdentity={calculatorTag}
         onBasis={(b) => {
           setBasis(b);
@@ -356,7 +368,7 @@ export function PackageBuilder({
         rows={rows}
         estimate={estimate}
         calculator={calculator}
-        identity={(estimate.basis === "calculator" ? calculatorTag : null) ?? packageIdentity}
+        identity={(estimate.basis === "calculator" ? calculatorTag : null) ?? listTag}
         notes={notes}
         scoresDate={scoresDate}
         site={site}
@@ -437,7 +449,8 @@ function PackageExports({
       <h2 id="exports-head">Take the package with you</h2>
       <p className="note">
         The CSV, the picture, the link and the citation all carry the total this page leads with ({basisName(estimate).charAt(0).toLowerCase() + basisName(estimate).slice(1)}),
-        under that name, with the same notes. The CSV also lists the other total, labeled as not the selected one.
+        under that name, with the same notes.
+        {estimate.other ? " The CSV also lists the other total, labeled as not the selected one." : null}{" "}
         &ldquo;Copy brief&rdquo; gives a paragraph to paste: the signed total, what it does to the deficit, its years and
         baseline, who produced it, the key caveat and a link that reopens these exact figures.
       </p>
