@@ -11,9 +11,9 @@ Three things are pinned here:
    ``include_childless_adults`` and ``take_up_rate_change`` were declared
    fields no code path read; ``make_fully_refundable`` and ``remove_phase_out``
    reached only unreachable flat constants.
-3. **The derived path never reads a fitted annual.** All three credit
-   benchmarks carry an annual that is the published target divided by exactly
-   ten, so a derivation that touched it would be reading the answer key.
+3. **The derived path never reads a typed-in annual and applies no response.**
+   ``biden_ctc_2021`` carries an annual that is the published target divided by
+   exactly ten, so a derivation that touched it would be reading the answer key.
 """
 
 from __future__ import annotations
@@ -323,6 +323,27 @@ class TestModes:
         # And it stays put when the fitted annual is removed entirely.
         policy.annual_revenue_change_billions = None
         assert policy.estimate_static_revenue_effect(0) == pytest.approx(derived)
+
+    def test_two_of_the_three_comparisons_are_worked_out_and_not_typed_in(self):
+        """Lane REVIEW-older-figures removed the other two annuals."""
+        assert create_biden_ctc_2021().annual_revenue_change_billions == -160.0
+        for factory in (create_ctc_permanent_extension, create_biden_eitc_childless):
+            policy = factory()
+            assert policy.annual_revenue_change_billions is None
+            assert policy.mode == CREDIT_MODE_DERIVED
+
+    def test_no_response_is_taken_off_a_credit_worked_out_family_by_family(self):
+        """The flat 12% and 5% have no source, so only ``reported`` still uses them."""
+        for factory in (create_ctc_permanent_extension, create_biden_eitc_childless):
+            assert factory().estimate_behavioral_offset(-50.0) == 0.0
+        unsourced = TaxCreditPolicy(
+            name="Tailor's credit",
+            description="",
+            policy_type=PolicyType.TAX_CREDIT,
+            credit_type=CreditType.CHILD_TAX_CREDIT,
+        )
+        assert unsourced.mode == CREDIT_MODE_REPORTED
+        assert unsourced.estimate_behavioral_offset(-50.0) == pytest.approx(-2.5)
 
     def test_derived_annuals_are_window_averages_and_not_regrown(self):
         for factory in (

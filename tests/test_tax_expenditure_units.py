@@ -7,8 +7,7 @@ These tests pin the three things that were wrong before
 1. a cap parameter's **unit** -- a premium cap compared with a tax benefit;
 2. the **level in force** an `eliminate` rule prices, when a statutory
    limitation has lapsed over the policy's window;
-3. that the fitted constants still short-circuit everything in `reported`
-   mode, so nothing a user sees moves.
+3. which reforms carry a typed-in amount, and that `reported` returns it.
 
 They also re-add the transcribed SOI columns against the totals the published
 table prints, so a bad transcription cannot pass silently.
@@ -41,8 +40,10 @@ from fiscal_model.tax_expenditures import (
     create_cap_charitable_deduction,
     create_cap_employer_health_exclusion,
     create_cap_retirement_contributions,
+    create_eliminate_like_kind_exchange,
     create_eliminate_mortgage_deduction,
     create_eliminate_salt_deduction,
+    create_eliminate_step_up_basis,
     create_repeal_salt_cap,
     uncapped_salt_expenditure_billions,
 )
@@ -261,7 +262,6 @@ def test_eliminate_prices_the_level_in_force_over_the_window():
         mode=EXPENDITURE_MODE_DERIVED,
         salt_baseline=SaltCapBaseline.LAPSED_CAP,
     )
-    uncapped_window.annual_revenue_change_billions = None
     assert uncapped_window.estimate_static_revenue_effect(0.0) == pytest.approx(
         record["annual_cost_no_cap"]
     )
@@ -272,7 +272,6 @@ def test_eliminate_prices_the_level_in_force_over_the_window():
         mode=EXPENDITURE_MODE_DERIVED,
         salt_baseline=SaltCapBaseline.LAPSED_CAP,
     )
-    capped_window.annual_revenue_change_billions = None
     assert capped_window.estimate_static_revenue_effect(0.0) == pytest.approx(
         record["annual_cost"], rel=2e-3
     )
@@ -307,7 +306,6 @@ def test_eliminate_without_a_limitation_is_unchanged():
     move this row by a factor of four on an unsourced constant.
     """
     policy = create_eliminate_mortgage_deduction(mode=EXPENDITURE_MODE_DERIVED)
-    policy.annual_revenue_change_billions = None
     record = JCT_TAX_EXPENDITURES["mortgage_interest"]
     assert policy.estimate_static_revenue_effect(0.0) == pytest.approx(
         record["annual_cost"]
@@ -323,7 +321,6 @@ def test_repealing_a_limitation_costs_the_limitations_own_value():
     policy = create_repeal_salt_cap(
         mode=EXPENDITURE_MODE_DERIVED, salt_baseline=SaltCapBaseline.PERMANENT_10K
     )
-    policy.annual_revenue_change_billions = None
     record = JCT_TAX_EXPENDITURES["salt"]
     # The capped leg is now the SOI column the record's own constant agrees
     # with to 0.1% rather than the constant itself, so the tolerance is that
@@ -355,34 +352,44 @@ def test_app_mode_is_reported_so_no_shipped_number_moves():
 
 
 @pytest.mark.parametrize(
-    ("factory", "fitted", "kwargs"),
+    ("factory", "typed_in"),
     [
-        (create_cap_employer_health_exclusion, 31.2, {}),
-        (create_eliminate_mortgage_deduction, 26.2, {}),
-        (
-            create_repeal_salt_cap,
-            -96.0,
-            {"salt_baseline": SaltCapBaseline.PERMANENT_10K},
-        ),
-        (
-            create_eliminate_salt_deduction,
-            104.7,
-            {"salt_baseline": SaltCapBaseline.LAPSED_CAP},
-        ),
-        (create_cap_charitable_deduction, 12.5, {}),
-        (create_cap_retirement_contributions, 13.1, {}),
+        (create_cap_employer_health_exclusion, 31.2),
+        (create_cap_charitable_deduction, 12.5),
+        (create_cap_retirement_contributions, 13.1),
+        (create_eliminate_step_up_basis, 43.6),
+        (create_eliminate_like_kind_exchange, 7.0),
     ],
 )
-def test_reported_mode_returns_the_fitted_constant(factory, fitted, kwargs):
-    """A fitted constant short-circuits `reported` -- on the baseline it fits.
+def test_reported_mode_returns_the_typed_in_amount(factory, typed_in):
+    """An amount somebody typed in short-circuits ``reported``."""
+    assert factory().estimate_static_revenue_effect(0.0) == pytest.approx(typed_in)
 
-    The two SALT factories carry the baseline explicitly, because -96.0/yr is
-    the cost of repealing a *permanent* $10,000 cap and 104.7/yr the value of
-    an *uncapped* deduction. Asking either of them the current-law question
-    returns the structural path instead, which is the next test.
+
+@pytest.mark.parametrize(
+    ("factory", "kwargs"),
+    [
+        (create_eliminate_mortgage_deduction, {}),
+        *(
+            (factory, {"salt_baseline": baseline})
+            for factory in (create_repeal_salt_cap, create_eliminate_salt_deduction)
+            for baseline in SaltCapBaseline
+        ),
+    ],
+)
+def test_the_salt_and_mortgage_reforms_carry_no_typed_in_amount(factory, kwargs):
+    """Lane REVIEW-older-figures removed theirs, so both modes work them out.
+
+    Each had been set by hand to reach an outside figure that was later replaced,
+    and the row was then read as a test of the calculator.
     """
-    policy = factory(**kwargs)
-    assert policy.estimate_static_revenue_effect(0.0) == pytest.approx(fitted)
+    reported = factory(mode=EXPENDITURE_MODE_REPORTED, **kwargs)
+    derived = factory(mode=EXPENDITURE_MODE_DERIVED, **kwargs)
+    assert reported.annual_revenue_change_billions is None
+    for year in (2026, 2029, 2030, 2035):
+        assert reported.estimate_static_revenue_effect(0.0, year=year) == pytest.approx(
+            derived.estimate_static_revenue_effect(0.0, year=year)
+        )
 
 
 def test_derived_mode_ignores_the_fitted_constant():

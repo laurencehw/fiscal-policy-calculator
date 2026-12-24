@@ -97,25 +97,19 @@ AMT_MODES = (AMT_MODE_REPORTED, AMT_MODE_DERIVED, AMT_MODE_CURRENT_LAW)
 AMT_PROJECTION_VINTAGE = "cbo_feb_2026"
 AMT_PROJECTION_SERIES = "rev_iit_tax_amt"
 
-#: The default. The site's individual repeal names ``current_law`` instead.
-#: Decision 1 keeps a module on ``reported``
-#: until its derived error beats its fitted error, and it still does not —
-#: re-run against the corrected targets on 2026-09-02
-#: (``planning/lanes/PROVENANCE_amt_insulin.md``), derived wins one of the
-#: three AMT benchmarks and loses the other two:
+#: The default (Decision 1). It decides the score of the two repeals that still
+#: carry a typed-in amount, and both amounts reproduce the figure they are
+#: compared with, so how close they come is bookkeeping:
 #:
-#: ===========================  ===========  ==========  =========  ==========
-#: Benchmark                    Target       Reported    Derived    Winner
-#: ===========================  ===========  ==========  =========  ==========
-#: ``extend_tcja_amt``          $1,357.1B    -66.8%      -37.0%     derived
-#: ``repeal_individual_amt``    $450B        +0.1%       +110.9%    reported
-#: ``repeal_corporate_amt``     $220B        +0.05%      +14.6%     reported
-#: ===========================  ===========  ==========  =========  ==========
+#: ===========================  ===========  ==========  =========
+#: Benchmark                    Target       Reported    Derived
+#: ===========================  ===========  ==========  =========
+#: ``repeal_individual_amt``    $450B        +0.2%       +110.9%
+#: ``repeal_corporate_amt``     $220B        -0.2%       +21.3%
+#: ===========================  ===========  ==========  =========
 #:
-#: Mean 22.3% reported against 54.2% derived. Read the two losing rows before
-#: treating that as evidence for the fitted path: both targets are reproduced
-#: by a constant fitted to them, so their ~0% is bookkeeping. The one row with
-#: a target no constant was fitted to is the row derived wins.
+#: The site's individual repeal asks for ``current_law``, and the extension of
+#: the 2017 relief defaults to ``derived``.
 AMT_APP_MODE = AMT_MODE_REPORTED
 
 #: What the *held-out* validation path scores. ``validation/loo.py``'s
@@ -124,24 +118,13 @@ AMT_APP_MODE = AMT_MODE_REPORTED
 #: re-derivation of the fitted constant.
 AMT_HELD_OUT_MODE = AMT_MODE_DERIVED
 
-#: What the by-construction scorecard scores. Decision 1 asks for ``derived``
-#: here too, and this constant is the single line that would flip it. The
-#: 2026-09-02 provenance pass corrected ``extend_tcja_amt``'s target to the
-#: published $1,357.1B, which removes half the reason this was blocked — but
-#: not the other half, and the remaining half is still a gate rather than the
-#: model. ``repeal_individual_amt`` is a locked id in
-#: ``validation/holdout.py``'s ``revenue-scorecard-post-lock-2026-05-02``
-#: protocol, ``fiscal_model/readiness.py`` hard-*fails* strict readiness on any
-#: holdout entry rated Poor, and derived scores that case at +110.9%. Its $450B
-#: target could not be corrected: the search recorded in
-#: ``validation/benchmark_sources.py`` found no published score of a
-#: post-sunset individual-AMT repeal anywhere, and the one published quantity
-#: that fits (TPC T25-0049's revenue column, $948.9B) is the file the derived
-#: path *reads*, so adopting it would manufacture a 0% row out of leakage.
-#: Flipping this constant would therefore fail a release gate on a target no
-#: document states, and loosening the gate to get green is what
-#: ``MODELING_IMPROVEMENT.md`` §4 forbids. Still an owner call, now blocked on
-#: a target that does not exist rather than one nobody had checked.
+#: What the scorecard scores unless a scenario names its own mode. Flipping it
+#: would reach only the two repeals above. ``repeal_individual_amt`` is a locked
+#: id in ``validation/holdout.py`` and derived scores it at +110.9%, which fails
+#: strict readiness. Its $450B has no document behind it: the search recorded in
+#: ``validation/benchmark_sources.py`` found no published score of a repeal on
+#: the law before July 2025, and the one published quantity that fits (TPC
+#: T25-0049's revenue column, $948.9B) is the file the derived path *reads*.
 AMT_SCORECARD_MODE = AMT_MODE_REPORTED
 
 #: Growth rate ``ScoringEngine`` applies to an individual ``AMTPolicy``'s
@@ -200,32 +183,6 @@ BASELINE_AMT_DATA = {
     # Behavioral parameters
     "timing_elasticity": 0.15,  # Income timing response
     "avoidance_elasticity": 0.10,  # Tax planning response
-}
-
-# CBO/JCT official estimates.
-#
-# Reference only since lane L5: the two individual-AMT annuals here are
-# window-average calibrations fitted to the $450B benchmarks, and neither the
-# reported nor the derived scoring path reads them any more. Reported mode
-# reads the policy's own ``annual_revenue_change_billions``; derived mode reads
-# nothing but the published path and the exemption schedules.
-CBO_AMT_ESTIMATES = {
-    # Cost of extending TCJA AMT relief
-    "extend_tcja_10yr": 450.0,  # ~$450B over 10 years (from TCJA component)
-    "extend_tcja_annual": 37.6,  # First-year level on CBO's GDP path (lane REVIEW-5; 39.3 at a flat 3%)
-
-    # Revenue from letting TCJA expire (baseline)
-    "tcja_expiration_10yr": 450.0,  # Revenue GAIN if TCJA expires
-
-    # Current individual AMT revenue
-    "current_individual_annual": 5.0,  # ~$5B/year under TCJA
-
-    # Corporate AMT (permanent, not affected by TCJA sunset)
-    "camt_annual": 22.0,  # ~$22B/year from IRA 2022
-    "camt_10yr": 220.0,
-
-    # Repeal individual AMT entirely
-    "repeal_individual_10yr": 450.0,  # Cost if repealed (loses $450B revenue)
 }
 
 
@@ -1328,15 +1285,17 @@ class AMTPolicy(TaxPolicy):
 def create_extend_tcja_amt_relief(
     start_year: int = 2026,
     duration_years: int = 10,
-    mode: str = AMT_APP_MODE,
+    mode: str = AMT_MODE_DERIVED,
 ) -> AMTPolicy:
     """
     Create policy to extend TCJA AMT relief beyond 2025.
 
-    Keeps the higher exemptions ($88K single, $137K MFJ) instead of
-    reverting to pre-TCJA levels (~$60K single, ~$93K MFJ).
+    Keeps the 2017 law's higher exemptions and phase-out thresholds instead of
+    letting them fall back in 2026.
 
-    CBO/JCT estimate: ~$450B cost over 10 years
+    Worked out year by year from TPC's projection of AMT payers and their
+    average bill (T25-0049), on the law before July 2025. The July 2025 tax law
+    has since kept most of the relief.
     """
     return AMTPolicy(
         name="Extend TCJA AMT Relief",
@@ -1344,10 +1303,8 @@ def create_extend_tcja_amt_relief(
         policy_type=PolicyType.INCOME_TAX,
         amt_type=AMTType.INDIVIDUAL,
         extend_tcja_relief=True,
-        timing_elasticity=0.0,  # Behavioral already in calibration
+        timing_elasticity=0.0,
         avoidance_elasticity=0.0,
-        # Calibrated to ~$450B over 10 years (with 3% annual growth)
-        annual_revenue_change_billions=-37.6,  # lane REVIEW-5 refit (39.3 at a flat 3%)
         start_year=start_year,
         duration_years=duration_years,
         mode=mode,
@@ -1575,36 +1532,6 @@ def create_amt_rate_change(
         duration_years=duration_years,
         mode=mode,
     )
-
-
-# =============================================================================
-# VALIDATION SCENARIOS
-# =============================================================================
-
-AMT_VALIDATION_SCENARIOS = {
-    "extend_tcja_amt": {
-        "description": "Extend TCJA AMT relief",
-        "policy_factory": "create_extend_tcja_amt_relief",
-        "expected_10yr": 450.0,  # Cost (increases deficit)
-        "source": "JCT/CBO",
-        "notes": "Keep higher exemptions instead of sunset to pre-TCJA levels",
-    },
-    "repeal_individual_amt": {
-        "description": "Repeal individual AMT (post-2025)",
-        "policy_factory": "create_repeal_individual_amt",
-        "kwargs": {"start_year": 2026},
-        "expected_10yr": 450.0,  # Cost (lost revenue)
-        "source": "CBO baseline",
-        "notes": "Eliminate all individual AMT after TCJA expires",
-    },
-    "repeal_corporate_amt": {
-        "description": "Repeal corporate AMT (CAMT)",
-        "policy_factory": "create_repeal_corporate_amt",
-        "expected_10yr": 220.0,  # Cost
-        "source": "CBO",
-        "notes": "Repeal 15% book minimum tax from IRA 2022",
-    },
-}
 
 
 def estimate_amt_revenue(policy: AMTPolicy) -> dict:

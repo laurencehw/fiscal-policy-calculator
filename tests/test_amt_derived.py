@@ -14,8 +14,8 @@ What these lock down:
   the engine applies.
 - **The dead exemption branch is alive.** Raising the exemption must lose
   revenue and lower it must raise revenue; both used to score exactly zero.
-- **Reported mode did not move.** Every shipped preset scores what it scored
-  before the lane.
+- **Which policies carry a typed-in amount.** The two repeals do, for the
+  comparison rows. The extension of the 2017 relief does not.
 """
 
 from __future__ import annotations
@@ -259,7 +259,7 @@ def test_derived_ten_year_total_equals_the_paths_own_sum():
 
 
 def test_derived_mode_ignores_the_fitted_annual():
-    policy = create_extend_tcja_amt_relief(mode=AMT_MODE_DERIVED)
+    policy = create_repeal_individual_amt(start_year=2026, mode=AMT_MODE_DERIVED)
     # -37.6 since lane REVIEW-5 refit it to CBO's GDP path (-39.3 at a flat 3%).
     assert policy.annual_revenue_change_billions == -37.6
     before = _score(policy).total_10_year_cost
@@ -267,20 +267,16 @@ def test_derived_mode_ignores_the_fitted_annual():
     assert _score(policy).total_10_year_cost == pytest.approx(before)
 
 
-def test_derived_extend_lands_closer_to_the_published_line_item():
+def test_extending_the_2017_relief_is_worked_out_and_not_typed_in():
+    """It carried -37.6 a year, set to reach a $450B figure that CRS has replaced.
+
+    CRS's row (R48286 Table 1, transcribing CBO publication 60114) is $1,357.1B.
+    Lane REVIEW-older-figures removed the amount, so the row is a test again.
     """
-    The lane's actual claim. The carried benchmark is $450B; the sourced
-    line item (CRS R48286 Table 1, transcribing CBO pub. 60114, recorded in
-    ``validation/benchmark_sources.py``) is $1,357.1B, with a five-year figure
-    of $466.2B. The structural path must land nearer the document than the
-    fitted constant does.
-    """
-    line_item = 1_357.1
-    fitted = _score(create_extend_tcja_amt_relief(mode=AMT_MODE_REPORTED))
-    derived = _score(create_extend_tcja_amt_relief(mode=AMT_MODE_DERIVED))
-    assert abs(derived.total_10_year_cost - line_item) < abs(
-        fitted.total_10_year_cost - line_item
-    )
+    policy = create_extend_tcja_amt_relief()
+    assert policy.mode == AMT_MODE_DERIVED
+    assert policy.annual_revenue_change_billions is None
+    assert _score(policy).total_10_year_cost == pytest.approx(855.3, abs=0.1)
 
 
 # ---------------------------------------------------------------------------
@@ -293,7 +289,6 @@ def test_app_default_is_reported():
     assert AMT_SCORECARD_MODE == AMT_MODE_REPORTED
     assert AMT_HELD_OUT_MODE == AMT_MODE_DERIVED
     for factory in (
-        create_extend_tcja_amt_relief,
         create_repeal_individual_amt,
         create_repeal_corporate_amt,
         create_increase_amt_exemption,
@@ -304,8 +299,7 @@ def test_app_default_is_reported():
 @pytest.mark.parametrize(
     ("factory", "kwargs", "expected"),
     [
-        # Lane REVIEW-5 refit the two constants to CBO's GDP path.
-        (create_extend_tcja_amt_relief, {}, 450.9),
+        # Lane REVIEW-5 refit the constant to CBO's GDP path.
         (create_repeal_individual_amt, {"start_year": 2026}, 450.9),
         (create_repeal_corporate_amt, {}, 219.5),
     ],

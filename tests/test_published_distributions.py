@@ -212,8 +212,8 @@ class TestExtendingThe2017Law:
         assert sum(added) == pytest.approx(-382.1 * ratio)
         assert added == sorted(added, reverse=True)
         assert added[-1] / sum(added) == pytest.approx(0.955, abs=5e-4)
-        assert _shares(law, QUINTILE) == [1.0, 3.3, 5.1, 12.5, 78.0]
-        assert _shares(law, DECILE)[-1] == 67.2
+        assert _shares(law, QUINTILE) == [1.0, 3.3, 5.1, 12.4, 78.1]
+        assert _shares(law, DECILE)[-1] == 67.4
 
     def test_a_group_whose_change_grows_has_every_figure_grow_with_it(self):
         kept = published_split_for(create_tcja_extension(extend_all=True), 2027)

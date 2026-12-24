@@ -4,7 +4,8 @@
 predictions before the module was rewritten. These tests hold both: the parts add
 up to CBO's path, the printed totals come back, the three proposals and eleven
 comparison rows score what the lane predicted, and the rows that stopped being
-tests are counted as such.
+tests are counted as such. The cost of dropping the SALT cap has been Penn
+Wharton's since ``planning/lanes/REVIEW_older_figures.md``.
 """
 
 from __future__ import annotations
@@ -15,8 +16,6 @@ from types import SimpleNamespace
 import pytest
 
 from fiscal_model.scoring import FiscalPolicyScorer
-from fiscal_model.tax_expenditures import create_repeal_salt_cap
-from fiscal_model.tax_expenditures_core import SaltCapBaseline
 from fiscal_model.tcja import (
     DATA_DIR,
     ESTATE_PART,
@@ -147,14 +146,29 @@ def test_after_the_table_ends_a_path_keeps_its_recent_growth():
     assert part_cost("rate_cuts", 2024) == 0.0
 
 
-def test_lifting_the_salt_cap_costs_what_the_calculators_own_repeal_scores():
-    repeal = create_repeal_salt_cap(start_year=2026, salt_baseline=SaltCapBaseline.PERMANENT_10K)
-    result = FiscalPolicyScorer(start_year=2026, use_real_data=False).score_policy(
-        repeal, dynamic=False
-    )
-    for year, scored in zip(result.years, result.final_deficit_effect, strict=True):
-        assert salt_cap_lift_cost(int(year)) == pytest.approx(float(scored)), int(year)
+def _salt_row(baseline: str) -> dict[str, str]:
+    (row,) = [r for r in _table("pwbm_salt_cap_2024.csv") if r["baseline"] == baseline]
+    return row
+
+
+def test_penn_whartons_yearly_amounts_add_to_its_printed_totals():
+    """The later table prints 1,169 where its rounded years add up to 1,170."""
+    for baseline, drift in (("expiring_law", 0.0), ("extended_law", 1.0)):
+        row = _salt_row(baseline)
+        years = sum(float(value) for key, value in row.items() if key.startswith("fy") and value)
+        assert years == pytest.approx(float(row["printed_total"]), abs=drift), baseline
+
+
+def test_lifting_the_salt_cap_costs_what_penn_wharton_published():
+    published = _salt_row("extended_law")
+    for year in range(2027, 2035):
+        assert salt_cap_lift_cost(year) == float(published[f"fy{year}"]), year
     assert salt_cap_lift_cost(2025) == 0.0
+    # Its repeal reaches 2025 incomes and this one starts with 2026's, so the first
+    # year leaves out what the cap on 2025 incomes raises.
+    assert salt_cap_lift_cost(2026) == 102.0 - float(_salt_row("expiring_law")["fy2026"]) == 51.0
+    # After the table ends it grows as the module's other published paths do.
+    assert salt_cap_lift_cost(2035) == pytest.approx(149.0 * (149.0 / 130.0) ** (1 / 3))
 
 
 # --------------------------------------------------------------------------
@@ -166,7 +180,7 @@ def test_lifting_the_salt_cap_costs_what_the_calculators_own_repeal_scores():
     ("build", "predicted"),
     [
         (create_tcja_extension, 3893.4),
-        (create_tcja_repeal_salt_cap, 5049.0),
+        (create_tcja_repeal_salt_cap, 5119.3),
         (_rates_only, 2453.6),
     ],
     ids=["full extension", "without the SALT cap", "rate cuts only"],
@@ -213,11 +227,12 @@ def test_a_partial_extension_switches_whole_published_rows():
 # The comparison rows
 # --------------------------------------------------------------------------
 
-#: ``planning/lanes/REVIEW_tcja_extension_scope.md`` section 4.3: the score, the
-#: published figure and whether the row still tests the calculator.
+#: The score, the published figure and whether the row still tests the calculator:
+#: ``planning/lanes/REVIEW_tcja_extension_scope.md`` section 4.3, and for the row
+#: without the SALT cap ``planning/lanes/REVIEW_older_figures.md`` section 3.4.
 PREDICTED_ROWS = {
     "tcja_full_extension": (3416.0, 3423.0, False),
-    "tcja_no_salt_cap": (5049.0, 5100.0, False),
+    "tcja_no_salt_cap": (5119.3, 5100.0, False),
     "tcja_rates_only": (2154.7, 2158.7, False),
     "pl119_21_rate_extension": (2154.7, 2193.4, False),
     "pl119_21_standard_deduction": (1248.7, 1424.7, False),

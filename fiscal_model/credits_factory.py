@@ -4,6 +4,7 @@ Factory functions for common tax credit policies.
 
 from .credits_core import (
     CREDIT_MODE_CURRENT_LAW,
+    CREDIT_MODE_DERIVED,
     CREDIT_RECIPIENT_COUNTS,
     CTC_CURRENT_LAW,
     CreditType,
@@ -182,7 +183,11 @@ def create_arp_recovery_rebate() -> TaxCreditPolicy:
 
 
 def create_ctc_permanent_extension() -> TaxCreditPolicy:
-    """Extend current CTC provisions beyond the 2025 sunset."""
+    """Extend the 2017 law's child credit past 2025, when it was due to end.
+
+    Worked out family by family on the CPS file, against the $1,000 credit that
+    would have come back in 2026. The July 2025 tax law has since kept the credit.
+    """
     return TaxCreditPolicy(
         name="CTC Permanent Extension",
         description="Extend current $2,000 CTC beyond 2025 sunset",
@@ -204,7 +209,7 @@ def create_ctc_permanent_extension() -> TaxCreditPolicy:
         participation_rate=0.90,
         taxable_income_elasticity=0.0,
         labor_supply_elasticity=0.0,
-        annual_revenue_change_billions=-60.0,
+        mode=CREDIT_MODE_DERIVED,
         start_year=2026,
         duration_years=10,
     )
@@ -310,7 +315,9 @@ def create_biden_eitc_childless() -> TaxCreditPolicy:
     the description always claimed and the code never expressed — drop the
     minimum age from 25 to 19 and remove the 65 ceiling
     (ARPA sec. 9621, amending IRC sec. 32(c)(1)(A)(ii)). ``include_childless_adults``
-    is the field that says so, and until this lane nothing read it.
+    is the field that says so.
+
+    Worked out worker by worker on the CPS file, against the 2024 credit.
     """
     return TaxCreditPolicy(
         name="Biden EITC Childless Expansion",
@@ -334,7 +341,7 @@ def create_biden_eitc_childless() -> TaxCreditPolicy:
         childless_max_age=200,
         participation_rate=0.75,
         labor_supply_elasticity=0.30,
-        annual_revenue_change_billions=-17.8,
+        mode=CREDIT_MODE_DERIVED,
         start_year=2025,
         duration_years=10,
     )

@@ -439,8 +439,8 @@ def test_the_derived_benchmarks_did_not_move(factory, kwargs, expected):
 
 
 def test_reported_mode_still_ignores_every_phase_out_parameter():
-    """The app default reads its fitted annual, so no shipped preset moved."""
-    policy = create_extend_tcja_amt_relief(start_year=2026, mode=AMT_MODE_REPORTED)
+    """A typed-in amount is returned whatever the phase-out says."""
+    policy = create_repeal_individual_amt(start_year=2026, mode=AMT_MODE_REPORTED)
     policy.phase_out_threshold_change = -500_000
     policy.new_phase_out_rate = 0.9
     assert policy.estimate_static_revenue_effect(0.0) == -37.6  # lane REVIEW-5 refit
