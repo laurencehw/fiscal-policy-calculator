@@ -140,7 +140,7 @@ from fiscal_model.spending_options import SPENDING_OPTIONS as _SPENDING_OPTIONS 
 SCORE_ONLY_ID_BY_LABEL: dict[str, str] = {
     "📋 Eliminate Mortgage Deduction (-$368B)": "mortgage-deduction-eliminate",
     "📋 Eliminate SALT Deduction (-$207B)": "salt-deduction-eliminate",
-    # Ten CBO spending options (pub. 60557), score-only list prices on Build.
+    # CBO's spending options, score-only list prices on Build.
     **{option.label: option.build_id for option in _SPENDING_OPTIONS},
 }
 
@@ -174,6 +174,24 @@ SCORE_ONLY_ALIAS_ID_BY_LABEL: dict[str, str] = {
     # 2026-12-23, lane REVIEW-todays-law: the list price moved from CBO's figure
     # on the law before P.L. 119-21 to Tax Foundation's on today's law.
     "📋 Eliminate SALT Deduction (-$1.62T)": "salt-deduction-eliminate",
+    # 2026-12-23, lane REVIEW-starting-packages: the spending options moved onto
+    # CBO's December 2026 volume and their labels stopped carrying a figure.
+    "✂️ Raise Medicare Part B Premiums (-$510B)": "medicare-part-b-premiums",
+    "✂️ Reduce Medicare Advantage Benchmarks (-$489B)": "medicare-advantage-benchmarks",
+    "✂️ Raise the Full Retirement Age for Social Security (-$95B)": (
+        "social-security-retirement-age"
+    ),
+    "✂️ Index Social Security and Other Benefits to Chained CPI (-$278B)": (
+        "chained-cpi-mandatory"
+    ),
+    "✂️ Means-Test VA Disability Compensation (-$384B)": "va-disability-means-test",
+    "✂️ Reduce the Defense Department's Annual Budget (-$959B)": "defense-budget-cut",
+    "✂️ Reduce International Affairs Funding (-$187B)": "international-affairs-funding",
+    "✂️ End Funding for National Community Service (-$10B)": "national-service-funding",
+    "✂️ Reduce Selected Nondefense Discretionary Spending (-$339B)": (
+        "nondefense-discretionary-cut"
+    ),
+    "✂️ Reduce Certain Grants to State and Local Governments (-$67B)": "state-local-grants",
 }
 
 #: Labels a preset used to carry, mapped to the label it carries now.
@@ -346,6 +364,14 @@ EXCLUSIVE_GROUPS: dict[str, tuple[str, ...]] = {
     # its retirement-age option goes on from 68 to 70.
     "ss-cola": ("ss-chained-cpi-cola", "chained-cpi-mandatory"),
     "ss-retirement-age": ("ss-retirement-age-68", "social-security-retirement-age"),
+    # Lane REVIEW-starting-packages. Each pair is two ways to change one thing: the
+    # benefit formula for new beneficiaries, and what the federal government pays
+    # each state for Medicaid. CBO prices them one at a time.
+    "ss-benefit-formula": (
+        "social-security-uniform-benefit",
+        "social-security-high-earner-benefits",
+    ),
+    "medicaid-financing": ("medicaid-per-enrollee-caps", "medicaid-matching-floor"),
     "individual-amt": ("amt-extend-tcja-relief", "amt-repeal-individual"),
     "aca-premium-credits": ("aca-ptc-extend-enhanced", "aca-ptc-repeal"),
     # Alternative increases in the top ordinary-income rate; their bases

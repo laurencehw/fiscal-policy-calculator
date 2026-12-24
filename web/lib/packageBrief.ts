@@ -17,13 +17,18 @@ export function briefDirection(billions: number): string {
   return "would leave federal deficits unchanged";
 }
 
+/** "CBO" for "CBO, Options 2027-2036, Option 10": the link opens each figure's full source. */
+function organization(source: string): string {
+  return source.split(/[,(]/)[0].trim().replace(/^This calculator$/, "this calculator");
+}
+
 /** Who produced the figure, in words that never credit one agency with a sum. */
 export function briefSource(e: PackageEstimate): string {
   const n = e.coverage.of;
   if (e.basis === "calculator") {
     return `Source: the Fiscal Policy Calculator's own conventional estimates, added up for this package (${e.coverage.scored} of ${n} ${n === 1 ? "policy" : "policies"} scored). This is not an official score from any agency.`;
   }
-  const producers = [...new Set(e.components.map((c) => c.producer).filter(Boolean))];
+  const producers = [...new Set(e.components.map((c) => organization(c.producer)).filter(Boolean))];
   const unpublished = e.components.some((c) => c.sourceStatus === "unpublished");
   const what = unpublished ? "reference prices, not all of them published estimates" : "published estimates";
   if (e.components.length === 1) {
@@ -39,7 +44,7 @@ export function briefCaveat(e: PackageEstimate, extra: string[] = []): string {
     return `It leaves out ${listOf(e.excluded.map((x) => x.label))}, which the calculator does not score, so it is a subtotal.`;
   }
   if (e.lawNotes.length) return e.lawNotes[0];
-  if (e.other && e.oppositeSign) {
+  if (e.other && e.oppositeSign && !e.oppositeByCoverage) {
     return `The other way of adding it up points the other way: ${e.other.basis === "list" ? "the sum of list prices" : "the calculator's own scores"} ${briefDirection(e.other.value).replace("would ", "would instead ")}.`;
   }
   if (e.basis === "calculator") {

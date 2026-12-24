@@ -38,7 +38,8 @@ once a night, and written as JSON under ``site_data/``:
 - ``package-joint.json``: Build's interaction channels and the microsim's
   measured overlap shares, for the one-window calculator total (bet 4).
 - ``build-catalog.json``: the Build page's checkable rows, in catalog order,
-  each with the same ``cbo_published`` and ``status`` fields.
+  each with the same ``cbo_published`` and ``status`` fields. ``source_url`` is
+  the page that prints the list price, where the row records one.
 - ``validation/scorecard.json``: the API's ``/validation/scorecard`` answer.
 - ``validation/cbo2027_blind.json``: the CBO 2027 blind test, read from its
   archived result; never recomputed and never pooled.
@@ -55,6 +56,8 @@ once a night, and written as JSON under ``site_data/``:
   summary, CRS subjects, and the CBO estimate (including its annual path).
 - ``values.json``: Build's five starting philosophies and the package the
   deterministic composer picks for each, with the "why" line for every pick.
+  ``off_limits`` lists what the position rules out, and ``off_the_table`` names
+  the largest option that kept out.
 - ``classroom/index.json``, ``classroom/<id>.json`` and ``classroom/rubrics.json``:
   the Classroom assignments as a student sees them (without instructor notes or
   the numbers an answer is checked against; the engine's ``/classroom/check``
@@ -418,7 +421,7 @@ def build_catalog_payload(calculator: dict[str, float] | None = None) -> list[di
             row["withdrawn_target_billions"] = row["score"]
             row["score"] = round(float(calculator[option.build_id]), 1)
             row["source"] = "This calculator (the earlier reference figure was withdrawn)"
-            row["source_date"] = ""
+            row["source_date"] = row["source_url"] = ""
         row["exclusive_groups"] = list(option.exclusive_groups)
         row["subsumes"] = list(option.subsumes)
         row["tags"] = dict(option.tags)
@@ -642,15 +645,13 @@ def tracker_payloads(db_path: Path = BILLS_DB) -> tuple[dict[str, Any], dict[str
 
 def values_payload() -> dict[str, Any]:
     """Build's "Start from your values": each archetype and its composed package."""
-    from fiscal_model.composer.archetypes import load_archetypes, rationale_template_for
+    from fiscal_model.composer.archetypes import load_archetypes
     from fiscal_model.composer.composer import compose_values_package
-    from fiscal_model.composer.values_schema import PROTECTED_LABELS
+    from fiscal_model.composer.values_schema import off_limits
 
     archetypes = []
     for archetype in load_archetypes().values():
-        package = compose_values_package(
-            archetype.vector, rationale_template=rationale_template_for(archetype.id)
-        )
+        package = compose_values_package(archetype.vector)
         vector = package.vector
         archetypes.append(
             {
@@ -659,8 +660,8 @@ def values_payload() -> dict[str, Any]:
                 "one_line": archetype.one_line,
                 "chips": list(archetype.chips),
                 "target_pct_gdp": float(vector.target_pct_gdp),
-                "protected": [PROTECTED_LABELS[key] for key in vector.protected],
-                "summary": package.summary(),
+                "off_limits": off_limits(vector),
+                "off_the_table": package.off_the_table,
                 "gap_billions": package.gap_billions,
                 "total_billions": package.total_billions,
                 "picks": [
@@ -713,7 +714,7 @@ def social_security_payload() -> dict[str, Any]:
         "baseline": [asdict(row) for row in tf.load_baseline() if row.year >= tf.FIRST_YEAR - 1],
         "categories": tf.CATEGORY_LABELS,
         "build_provisions": BUILD_ID_TO_PROVISION,
-        "build_not_counted": list(UNMAPPED_BUILD_IDS),
+        "build_not_counted": UNMAPPED_BUILD_IDS,
         "provisions": [
             {**asdict(p), "source_url": p.source_url,
              "change_cost_rate": [paths[p.provision_id].change_cost_rate[y] for y in years],

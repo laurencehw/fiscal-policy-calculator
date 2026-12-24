@@ -437,6 +437,7 @@ __all__ = [
 
 from .values_schema import (  # noqa: E402  (section-local, mirrors composer.py)
     PROTECTED_KEYS,
+    PROTECTED_RULES,
     TARGET_PCT_GDP_BOUNDS,
     ValuesVector,
 )
@@ -477,8 +478,9 @@ VALUES_SYSTEM_PROMPT = (
     "- growth_priority: how much they weigh the growth cost of an instrument.\n"
     "- generational_weight: how much weight they put on future cohorts.\n"
     "- protected: only commitments they actually stated or clearly implied "
-    "(for example: leave Social Security benefits alone; the middle class has "
-    "paid enough). An empty list is the right answer when they named none.\n"
+    "(for example: leave Social Security benefits alone; no new taxes; the "
+    "middle class has paid enough). An empty list is the right answer when they "
+    "named none.\n"
     "- target_pct_gdp: only when they named a deficit target in percent of "
     "GDP; null otherwise.\n"
     "- reading: one sentence, in your own words, describing what you took "
@@ -519,7 +521,9 @@ VALUES_VECTOR_TOOL: dict[str, Any] = {
             ),
             "protected": {
                 "type": "array",
-                "description": "Commitments they stated; empty if none.",
+                "description": "Commitments they stated; empty if none. "
+                + "; ".join(f"{rule.key} rules out {rule.rules_out}" for rule in PROTECTED_RULES)
+                + ".",
                 "items": {"type": "string", "enum": list(PROTECTED_KEYS)},
             },
             "target_pct_gdp": {

@@ -63,8 +63,9 @@ export default function Build() {
         <p className="sentence">
           Each row shows a ten-year list price, published unless tagged otherwise. Where I also score the policy, I
           show that conventional estimate under its name. Your package leads with the calculator&apos;s own total
-          whenever it scores a policy you tick, and says how many it scored. The sum of list prices sits beside it,
-          and you can lead with that instead. Every download, link and citation carries the total you lead with.
+          whenever it scores a policy you tick, and says how many it scored. A starting philosophy&apos;s package
+          leads with the list prices, because it was chosen on them. The other total sits beside it, and you can lead
+          with that instead. Every download, link and citation carries the total you lead with.
         </p>
         <p className="note">
           If you tick a policy that conflicts with one already chosen, the new one replaces it. A positive figure adds

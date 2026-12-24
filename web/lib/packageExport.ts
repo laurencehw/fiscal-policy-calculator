@@ -69,7 +69,7 @@ export function packageCsv(
   }
   lines.push(["selected_total", basisName(e), "", "", "", e.basis, r1(e.value), ""].map(cell).join(","));
   if (e.other) {
-    lines.push(["other_total", `${basisName({ ...e, ...e.other, subtotal: false })} (not the selected total)`, "", "", "", e.other.basis, r1(e.other.value), ""].map(cell).join(","));
+    lines.push(["other_total", `${basisName({ ...e, ...e.other })} (not the selected total)`, "", "", "", e.other.basis, r1(e.other.value), ""].map(cell).join(","));
   }
   return lines.join("\n") + "\n";
 }
@@ -125,7 +125,7 @@ export function packageSvg(
   if (estimate.other) {
     const y = totalY + 20;
     parts.push(
-      `<text x="${pad}" y="${y}" font-family="sans-serif" font-size="12" fill="${colors.muted}">${esc(`Not the total above: ${lowerFirst(basisName({ ...estimate, ...estimate.other, subtotal: false }))} ${money(estimate.other.value)}`)}</text>`,
+      `<text x="${pad}" y="${y}" font-family="sans-serif" font-size="12" fill="${colors.muted}">${esc(`Not the total above: ${lowerFirst(basisName({ ...estimate, ...estimate.other }))} ${money(estimate.other.value)}`)}</text>`,
     );
     height = y + pad;
   }

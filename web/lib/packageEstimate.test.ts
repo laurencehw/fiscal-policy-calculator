@@ -1,7 +1,7 @@
 // Review task 02 (12 Dec 2026): one selected estimate drives every output.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildCatalog, packageJoint, preset } from "./data";
+import { buildCatalog, packageJoint, preset, valuesArchetypes } from "./data";
 import { currentLawNotes, currentLawPackage, fromQuery } from "./package";
 import { estimateIdentity } from "./identity";
 import { packageBrief } from "./packageBrief";
@@ -164,4 +164,38 @@ test("a total with a tariff in it is never said to rest on one baseline", () => 
   assert.equal(onPackageBaseline(tag, none), tag);
 
   assert.equal(est(["corporate-28pct", "tariff-reciprocal"], "list").baseline, "each source's own baseline");
+});
+
+test("when the calculator covers part of a package, the opposite direction is put down to coverage", () => {
+  const growth = valuesArchetypes().find((a) => a.id === "growth-first")!.picks.map((p) => p.policy_id);
+  const list = est(growth, "list");
+  assert.ok(list.value < 0 && list.other!.value > 0);
+  assert.ok(list.oppositeSign && list.oppositeByCoverage);
+  assert.equal(basisName({ ...list, ...list.other! }), "Calculator total, FY2026-2035 (subtotal)");
+  const { scored, of } = list.calculatorCoverage;
+  assert.ok(scored < of && of === growth.length);
+  assert.equal(
+    estimateNotes(list).at(-1),
+    `The calculator's own scores point the other way, but they cover only ${scored} of these ${of} policies. Together those ${scored} add $${r1(list.other!.value).toFixed(1)}B to the deficit.`,
+  );
+  assert.doesNotMatch(packageBrief(list, { link: "x", dated: "today" }), /points the other way/);
+
+  const calc = est(growth, "calculator");
+  assert.ok(calc.oppositeByCoverage);
+  assert.equal(basisName({ ...calc, ...calc.other! }), "Sum of published list prices");
+  assert.ok(
+    estimateNotes(calc)
+      .at(-1)!
+      .startsWith(`The published figures point the other way, because they include the ${of - scored} policies the calculator does not score. Together they reduce the deficit by $`),
+  );
+
+  // One scored policy that costs money beside one unscored policy that saves more.
+  const pair = ["eitc-childless-expansion", "defense-budget-cut"];
+  assert.match(estimateNotes(est(pair, "list")).at(-1)!, /they cover only 1 of these 2 policies\. That one alone would add \$[\d.]+B to the deficit\.$/);
+  assert.match(estimateNotes(est(pair)).at(-1)!, /because they include the policy the calculator does not score\./);
+
+  // Both policies scored, so the two methods disagree and the largest difference is named.
+  const both = est(["estate-repeal", "gilti-reform"]);
+  assert.ok(both.oppositeSign && !both.oppositeByCoverage);
+  assert.match(estimateNotes(both).at(-1)!, /The largest difference is/);
 });

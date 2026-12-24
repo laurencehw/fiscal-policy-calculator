@@ -23,10 +23,6 @@ from .values_schema import PROTECTED_RULE_BY_KEY, ValuesVector
 
 ARCHETYPES_PATH = Path(__file__).with_name("archetypes.yaml")
 
-#: The sentence frame used when a vector has no archetype behind it — free
-#: text, a share link, or a hand-edited reflection panel.
-DEFAULT_RATIONALE_TEMPLATE = "{policy} covers {share} of the gap{contrast} — {driver}."
-
 
 @dataclass(frozen=True)
 class Archetype:
@@ -36,7 +32,6 @@ class Archetype:
     name: str
     one_line: str
     vector: ValuesVector
-    rationale_template: str = DEFAULT_RATIONALE_TEMPLATE
     #: Three short value-language chips, shown on the card (wireframe ⑫).
     chips: tuple[str, ...] = ()
 
@@ -48,10 +43,6 @@ class Archetype:
             problems.append(f"archetype {self.id!r} has no name")
         if not self.one_line:
             problems.append(f"archetype {self.id!r} has no one_line")
-        if "{policy}" not in self.rationale_template:
-            problems.append(
-                f"archetype {self.id!r} rationale_template must reference {{policy}}"
-            )
         problems.extend(
             f"archetype {self.id!r}: {problem}" for problem in self.vector.validate()
         )
@@ -82,9 +73,6 @@ def _load() -> tuple[dict[str, Archetype], dict[str, str]]:
             name=str(entry.get("name") or "").strip(),
             one_line=" ".join(str(entry.get("one_line") or "").split()),
             vector=_coerce_vector(entry.get("vector")),
-            rationale_template=" ".join(
-                str(entry.get("rationale_template") or DEFAULT_RATIONALE_TEMPLATE).split()
-            ),
             chips=tuple(str(chip) for chip in (entry.get("chips") or ())),
         )
         problems = archetype.validate()
@@ -129,19 +117,11 @@ def package_studio_migrations() -> dict[str, str]:
     return dict(_MIGRATION_CACHE or {})
 
 
-def rationale_template_for(archetype_id: Any) -> str:
-    """Sentence frame for a given archetype, or the neutral default."""
-    archetype = get_archetype(archetype_id)
-    return archetype.rationale_template if archetype else DEFAULT_RATIONALE_TEMPLATE
-
-
 __all__ = [
     "ARCHETYPES_PATH",
-    "DEFAULT_RATIONALE_TEMPLATE",
     "Archetype",
     "archetype_ids",
     "get_archetype",
     "load_archetypes",
     "package_studio_migrations",
-    "rationale_template_for",
 ]

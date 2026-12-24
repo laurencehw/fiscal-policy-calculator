@@ -889,6 +889,9 @@ MAX_VALUES_POLICIES = 12
 #: …and never fewer than this, so no archetype can be a strawman by running out
 #: of aligned candidates after two picks.
 MIN_VALUES_POLICIES = 4
+#: Once a package closes this share of the gap, it stops at the first option the
+#: values do not favor. Closing the last few percent is no reason to add one.
+NEARLY_COVERED = 0.95
 #: A deficit-*increasing* policy (a credit expansion, a rate cut) may be
 #: included as a "commitment" — something the values positively want to buy —
 #: but only one, and only when the vector endorses it this strongly …
@@ -1046,17 +1049,21 @@ def years_covered(build_id: str) -> int | None:
 def starting_package_eligible(option: Any) -> bool:
     """Whether a Build row may be picked into a composed starting package.
 
-    A starting package adds list prices, so every figure in it should be a
-    published score of the policy as it stands under current law. Left out:
-    illustrative rows, figures that are this repository's own estimate or a
-    retired target, presets scored against an older law
-    (``PolicyStatus.pre_2025_law``), the tariffs, whose scores are changes from
-    2024's tariffs while the baseline already counts the ones imposed since
-    (``PolicyStatus.scored_against``), provisions already enacted, which are in
-    the baseline, and estimates that cover fewer than ``MIN_YEARS_COVERED`` of the
-    package's ten years. They stay on the checklist.
+    A starting package adds list prices, so a document has to print each one for
+    the policy. Left out: illustrative rows, figures no document on file prints
+    (:func:`~fiscal_model.validation.published_figures.figure_is_published`),
+    proposals overtaken by the 2025 law (``PolicyStatus.pre_2025_law``), the
+    tariffs, whose scores are changes from 2024's tariffs while the baseline
+    already counts the ones imposed since (``PolicyStatus.scored_against``),
+    provisions already enacted, which are in the baseline, and estimates that
+    cover fewer than ``MIN_YEARS_COVERED`` of the package's ten years. They stay
+    on the checklist.
+
+    Two that pass were scored on an older law, because I know of no newer score:
+    the 39.6% top rate (Treasury, 2024) and the $3.5 million estate exemption
+    (JCT, 2021).
     """
-    from fiscal_model.ui.preset_validation import is_published_figure
+    from fiscal_model.validation.published_figures import figure_is_published
 
     if getattr(option, "illustrative", False):
         return False
@@ -1068,7 +1075,10 @@ def starting_package_eligible(option: Any) -> bool:
     covered = years_covered(option.build_id)
     if covered is not None and covered < MIN_YEARS_COVERED:
         return False
-    return is_published_figure(option.build_id, float(option.score))
+    # A row with no scorecard entry is a cited list price: CBO's spending options
+    # and the two deduction repeals.
+    row_id = PRESET_ID_TO_SCORECARD_ID.get(option.build_id)
+    return row_id is None or figure_is_published(row_id, float(option.score))
 
 
 def values_catalog(
@@ -1077,11 +1087,12 @@ def values_catalog(
     """The Build checklist, projected onto :class:`CatalogPolicy`. Memoized.
 
     Deliberately the *same* catalog builder the checklist uses, so a package
-    the panel previews and a package the reader then edits by hand are the
-    same 47 options with the same scores and the same overlap structure.
+    the panel previews and a package the reader then edits by hand hold the
+    same options with the same scores and the same overlap structure.
     """
     global _VALUES_CATALOG_CACHE
-    if cbo_score_map is None and _VALUES_CATALOG_CACHE is not None:
+    memoize = cbo_score_map is None
+    if memoize and _VALUES_CATALOG_CACHE is not None:
         return dict(_VALUES_CATALOG_CACHE)
 
     from fiscal_model.ui.tabs.deficit_target import build_catalog
@@ -1091,7 +1102,6 @@ def values_catalog(
 
         cbo_score_map = CBO_SCORE_MAP
 
-    memoize = cbo_score_map is None
     catalog = {
         build_id: CatalogPolicy(
             policy_id=build_id,
@@ -1113,12 +1123,10 @@ def values_catalog(
 def _baseline_snapshot() -> tuple[float, float, int]:
     """``(avg annual deficit $B, avg annual nominal GDP $B, years)``. Memoized.
 
-    ``use_real_data=True`` deliberately, because that is what
-    ``app_pages/build.py`` hands the checklist: the real-data baseline runs
-    ~$3.0T/yr against ~$40T of GDP where the synthetic one runs $1.6T against
-    $37.7T, and a panel quoting "62% of target" off a different baseline from
-    the scoreboard beside it would be quietly wrong. Costs ~1s once per
-    process; the checklist pays the same cost on its own first render.
+    ``use_real_data=True`` deliberately, because that is what the checklist
+    uses: a panel quoting "62% of target" off a different baseline from the
+    scoreboard beside it would be quietly wrong. Costs ~1s once per process; the
+    checklist pays the same cost on its own first render.
     """
     global _BASELINE_SNAPSHOT_CACHE
     if _BASELINE_SNAPSHOT_CACHE is None:
@@ -1225,6 +1233,9 @@ class ValuesPackage:
     total_billions: float           # 10-year deficit effect of the picks (signed)
     #: ``(policy_id, protected_key)`` for every option a commitment ruled out.
     vetoed: tuple[tuple[str, str], ...] = ()
+    #: A sentence naming the largest deficit reducer among them. Empty when the
+    #: commitments ruled out none.
+    off_the_table: str = ""
 
     @property
     def coverage(self) -> float:
@@ -1246,104 +1257,90 @@ class ValuesPackage:
         )
 
 
-_DRIVER_PHRASES: dict[str, tuple[str, str]] = {
-    # dimension -> (phrase when the contribution is positive-and-dominant,
-    #               phrase for the negative side, currently unused but kept so
-    #               the table reads as a complete mapping)
-    "redistribution": (
-        "its burden lands where you weighted it",
-        "it spreads the burden rather than concentrating it",
-    ),
-    "govt_size": (
-        "it moves the size of the state in the direction you asked for",
-        "it moves the size of the state against you",
-    ),
-    "growth_priority": (
-        "it is one of the cheaper instruments in growth terms",
-        "it carries a real growth cost",
-    ),
-    "generational_weight": (
-        "it is scored on the future side of the ledger",
-        "its effects fall on today's cohorts",
-    ),
-    "deficit_concern": (
-        "it moves the number more than most of what is available",
-        "it barely moves the number",
-    ),
-}
-
-#: When a pick's total alignment is not positive, the archetype's own sentence
-#: frame would put a reason on it that the numbers do not support. These two
-#: frames replace it outright and say what actually happened. Both keep
-#: ``{policy}``/``{amount}``/``{share}``/``{contrast}`` so the row still reads
-#: like its neighbours.
-AGAINST_THE_GRAIN_TEMPLATE = (
-    "{policy} ({amount}) is here for the arithmetic, not for your values: "
-    "nothing you weighted argues for it, and {share} of the gap had to come "
-    "from somewhere{contrast}."
-)
-NO_TAG_TEMPLATE = (
-    "{policy} ({amount}) carries no distributional tag in this catalog, so it "
-    "was held back until nothing else could close the gap; it covers "
-    "{share} of it{contrast}."
-)
-
-
-def _driver_phrase(terms: Mapping[str, float]) -> str:
-    """Name the dimension that did the most work. ``""`` when none did."""
-    dimension = max(terms, key=lambda name: (round(terms[name], ALIGNMENT_PRECISION), name))
-    return _DRIVER_PHRASES[dimension][0] if terms[dimension] > 0 else ""
-
-
 def _format_share(score: float, gap: float) -> str:
-    """This policy's own share of the gap, or a share-free phrase when the
-    target is already met at baseline and there is no gap to divide by."""
-    if gap <= 0:
-        return "its share"
+    """A policy's own share of the gap: "18%", or "less than 1%"."""
     share = abs(float(score)) / gap * 100
-    # The cutoff is 1, not 0.5: ``f"{0.5:.0f}"`` is ``"0"`` (banker's
-    # rounding), so a policy covering half a percent of the gap read
-    # "covers 0% of the gap" — a sentence that says the pick does nothing.
-    return "<1%" if 0 < share < 1 else f"{share:.0f}%"
+    # The cutoff is 1: ``f"{0.5:.0f}"`` is ``"0"``, and "closes 0% of the gap"
+    # would say the pick does nothing.
+    return "less than 1%" if share < 1 else f"{share:.0f}%"
 
 
-def _format_amount(score: float) -> str:
-    return f"{'+' if score >= 0 else '-'}${abs(float(score)):,.0f}B"
+def _driver_phrase(policy: CatalogPolicy, vector: ValuesVector) -> str:
+    """Why the policy fits, to follow "It was picked because".
 
-
-class _SafeFields(dict):
-    """``format_map`` helper: an unknown ``{field}`` renders as nothing."""
-
-    def __missing__(self, key: str) -> str:  # pragma: no cover - template typo guard
+    Names the setting that added the most to its fit, in words that hold for the
+    policy's own tags. ``""`` when no setting favors it.
+    """
+    terms = alignment_terms(policy, vector)
+    dimension = max(terms, key=lambda name: (round(terms[name], ALIGNMENT_PRECISION), name))
+    if terms[dimension] <= 0:
         return ""
+
+    direction = policy.tags.get("direction")
+    if dimension == "redistribution":
+        if vector.redistribution > 0:
+            return (
+                "most of its cost falls on higher-income households"
+                if policy.reduces_deficit
+                else "most of its gain goes to low- and middle-income households"
+            )
+        return (
+            "its cost is not concentrated on higher-income households, as you asked"
+            if policy.reduces_deficit
+            else "it lightens the load on higher-income households, as you asked"
+        )
+    if dimension == "govt_size":
+        if vector.govt_size > 0:
+            return (
+                "it expands what government does, as you asked"
+                if direction == "add_spending"
+                else "it raises revenue for the larger government you asked for"
+            )
+        return (
+            "it lowers taxes, which fits the smaller government you asked for"
+            if direction == "cut_revenue"
+            else "it makes government smaller, as you asked"
+        )
+    if dimension == "growth_priority":
+        if direction == "cut_spending":
+            return "I rate spending cuts as less costly to growth than tax increases"
+        if direction == "cut_revenue":
+            return "it lowers a tax that weighs on growth"
+        return "it collects taxes that are already owed"
+    if dimension == "generational_weight":
+        return "I rate it as helping later generations more than most options"
+    return f"it lowers the deficit by ${policy.magnitude:,.0f}B over ten years"
 
 
 def _why_sentence(
-    policy: CatalogPolicy,
-    vector: ValuesVector,
-    *,
-    template: str,
-    gap: float,
-    contrast: str,
-    conservative: bool,
+    policy: CatalogPolicy, vector: ValuesVector, *, gap: float, conservative: bool
 ) -> str:
-    terms = alignment_terms(policy, vector)
-    total = round(sum(terms.values()), ALIGNMENT_PRECISION)
-    driver = _driver_phrase(terms)
-    if conservative:
-        template = NO_TAG_TEMPLATE
-    elif total <= 0 or not driver:
-        template = AGAINST_THE_GRAIN_TEMPLATE
-    sentence = template.format_map(
-        _SafeFields(
-            policy=_short_label(policy.label),
-            driver=driver,
-            amount=_format_amount(policy.score),
-            share=_format_share(policy.score, gap),
-            contrast=contrast,
+    """What the pick does to the gap, then what put it in the package.
+
+    One frame for every position. Each card used to have its own, and the frame
+    itself gave a reason: a tax cut that adds $1.1 trillion to the deficit read
+    "raises 14% of the gap at a low growth cost".
+    """
+    if not policy.reduces_deficit:
+        effect = (
+            f"This adds ${policy.magnitude:,.0f}B to the deficit over ten years, "
+            "which the rest of the package has to cover."
         )
-    )
-    return " ".join(sentence.split())
+    elif gap > 0:
+        effect = f"This closes {_format_share(policy.score, gap)} of the gap."
+    else:
+        effect = f"This lowers the deficit by ${policy.magnitude:,.0f}B over ten years."
+
+    if conservative:
+        reason = (
+            "I have no estimate of who would bear its cost, so it was added only "
+            "after everything else."
+        )
+    elif alignment(policy, vector) > 0:
+        reason = f"It was picked because {_driver_phrase(policy, vector)}."
+    else:
+        reason = "On balance your settings do not favor it, so it is here only to close the gap."
+    return f"{effect} {reason}"
 
 
 def _blocks(policy: CatalogPolicy, chosen: Mapping[str, CatalogPolicy]) -> bool:
@@ -1380,7 +1377,6 @@ def compose_values_package(
     vector: ValuesVector,
     catalog: Mapping[str, CatalogPolicy] | None = None,
     *,
-    rationale_template: str | None = None,
     gap_billions: float | None = None,
 ) -> ValuesPackage:
     """Deterministically pick a package for a values vector.
@@ -1398,7 +1394,9 @@ def compose_values_package(
     3. **Fill.** Walk the deficit-reducing options in alignment order, skipping
        anything that would double-count an earlier pick, until the target is
        covered or :data:`MAX_VALUES_POLICIES` is reached — and never stopping
-       below :data:`MIN_VALUES_POLICIES` while candidates remain.
+       below :data:`MIN_VALUES_POLICIES` while candidates remain. Past
+       :data:`NEARLY_COVERED` of the target, stop at the first option the vector
+       does not favor.
     4. **Reserve.** Only if the tagged candidates ran out with the target still
        unmet: the ``not_modeled`` options, each flagged as such in its "why".
 
@@ -1410,10 +1408,6 @@ def compose_values_package(
     if gap_billions is None:
         gap_billions = gap_to_target_billions(vector.target_pct_gdp)
     gap = max(0.0, float(gap_billions))
-
-    from .archetypes import DEFAULT_RATIONALE_TEMPLATE
-
-    template = rationale_template or DEFAULT_RATIONALE_TEMPLATE
 
     # ---- 1. vetoes ------------------------------------------------------
     allowed: list[CatalogPolicy] = []
@@ -1431,10 +1425,6 @@ def compose_values_package(
             vetoed.append((policy.policy_id, "untagged"))
             continue
         allowed.append(policy)
-
-    # The one contrast the panel draws, attached to the leading pick: the
-    # biggest thing the reader's own commitments took off the table.
-    contrast = _protected_contrast(catalog, vetoed)
 
     tagged = [p for p in allowed if p.is_tagged and not p.is_not_modeled]
     reserve = [p for p in allowed if not p.is_tagged or p.is_not_modeled]
@@ -1458,12 +1448,7 @@ def compose_values_package(
                 score=float(policy.score),
                 area=policy.area,
                 why=_why_sentence(
-                    policy,
-                    vector,
-                    template=template,
-                    gap=gap,
-                    contrast=contrast if not picks else "",
-                    conservative=bool(kwargs.get("conservative")),
+                    policy, vector, gap=gap, conservative=bool(kwargs.get("conservative"))
                 ),
                 alignment=score,
                 conservative=bool(kwargs.get("conservative")),
@@ -1490,8 +1475,10 @@ def compose_values_package(
         ):
             if len(picks) >= MAX_VALUES_POLICIES:
                 return
-            covered = -total >= required
-            if covered and len(picks) >= MIN_VALUES_POLICIES:
+            enough_picks = len(picks) >= MIN_VALUES_POLICIES
+            if enough_picks and -total >= required:
+                return
+            if enough_picks and score <= 0 and -total >= NEARLY_COVERED * required:
                 return
             if _blocks(policy, chosen):
                 continue
@@ -1509,42 +1496,31 @@ def compose_values_package(
         gap_billions=gap,
         total_billions=total,
         vetoed=tuple(vetoed),
+        off_the_table=_off_the_table(catalog, vetoed),
     )
 
 
-def _protected_contrast(
+def _off_the_table(
     catalog: Mapping[str, CatalogPolicy],
     vetoed: Sequence[tuple[str, str]],
 ) -> str:
-    """", rather than X, which is off the table because you protected Y".
+    """The largest deficit reducer the reader's own commitments ruled out.
 
-    Empty when nothing was vetoed. Picks the largest deficit-reducing option
-    the reader's own commitments took off the table, so the sentence names a
-    real trade-off rather than a token one. Ties break on id, so the clause is
-    stable.
-
-    The frame used to be ``", rather than {X}, which {clause}"``, which glued a
-    relative pronoun onto a clause whose subject is *you*: "…, rather than
-    Trump Universal 10% Tariff, which you protected middle-class rates —". The
-    ``ProtectedRule.clause`` strings are second-person statements, not relative
-    clauses, so the connective has to supply the join (external UI review,
-    2026-09-01).
+    ``""`` when they ruled out none. Ties break on id, so the sentence is stable.
     """
     from .values_schema import PROTECTED_RULE_BY_KEY
 
     candidates = [
         (catalog[policy_id], key)
         for policy_id, key in vetoed
-        if policy_id in catalog
-        and key in PROTECTED_RULE_BY_KEY
-        and catalog[policy_id].reduces_deficit
+        if key in PROTECTED_RULE_BY_KEY and catalog[policy_id].reduces_deficit
     ]
     if not candidates:
         return ""
     policy, key = max(candidates, key=lambda pair: (pair[0].magnitude, pair[0].policy_id))
     return (
-        f", rather than {_short_label(policy.label)}, which is off the table "
-        f"because {PROTECTED_RULE_BY_KEY[key].clause}"
+        f"The largest option off the table is {_short_label(policy.label)}, "
+        f"because you ruled out {PROTECTED_RULE_BY_KEY[key].rules_out}."
     )
 
 
@@ -1552,7 +1528,6 @@ def select_package(
     vector: ValuesVector,
     catalog: Mapping[str, CatalogPolicy] | None = None,
     *,
-    rationale_template: str | None = None,
     gap_billions: float | None = None,
 ) -> list[tuple[str, str]]:
     """``[(policy_id, why_sentence)]`` for a values vector — the plan's §5b.4 API.
@@ -1560,17 +1535,11 @@ def select_package(
     Thin projection of :func:`compose_values_package`, which carries the same
     picks plus the coverage arithmetic the panel renders.
     """
-    package = compose_values_package(
-        vector,
-        catalog,
-        rationale_template=rationale_template,
-        gap_billions=gap_billions,
-    )
+    package = compose_values_package(vector, catalog, gap_billions=gap_billions)
     return [(pick.policy_id, pick.why) for pick in package.picks]
 
 
 __all__ = [
-    "AGAINST_THE_GRAIN_TEMPLATE",
     "ALIGNMENT_PRECISION",
     "COMMITMENT_ALIGNMENT_FLOOR",
     "COMMITMENT_DEFICIT_CONCERN_CEILING",
@@ -1581,7 +1550,7 @@ __all__ = [
     "MAX_VALUES_POLICIES",
     "MIN_DEFICIT_REDUCTION_BILLIONS",
     "MIN_VALUES_POLICIES",
-    "NO_TAG_TEMPLATE",
+    "NEARLY_COVERED",
     "OVERSHOOT_ALLOWANCE",
     "SCALE_REFERENCE_BILLIONS",
     "CatalogPolicy",

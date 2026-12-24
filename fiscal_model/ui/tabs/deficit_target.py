@@ -116,7 +116,7 @@ SIGN_CONVENTION = (
 )
 
 # ── Catalog assembly ─────────────────────────────────────────────────────
-# Six ``CBO_SCORE_MAP`` entries are score-only: they carry an official number
+# Some ``CBO_SCORE_MAP`` entries are score-only: they carry an official number
 # but have no ``PRESET_POLICIES`` row, so ``preset_ids`` has no slug for them,
 # and they get a Build-local id here. Build-local ids are still stable — they
 # ship in share URLs — they just are not in the registry because the registry
@@ -128,18 +128,35 @@ SIGN_CONVENTION = (
 # look score-only (and, more damagingly, left both presets showing no official
 # score in the app). The labels were reconciled in the Phase E provenance
 # pass, so those two now resolve through the normal catalog path.
+
+#: Values tags for ending an itemized deduction, which the engine does not run, so
+#: they are asserted from the Joint Committee's table of who claims each one
+#: (JCX-56-26, Table 3, 2026 rates and income): filers above $200,000 have 79.6%
+#: of the mortgage interest deduction's benefit and 79.8% of the state and local
+#: tax deduction's. By the bands in ``scripts/derive_policy_tags.py`` that is
+#: strongly progressive.
+_DEDUCTION_REPEAL_TAGS: dict[str, str] = {
+    "direction": "raise_revenue",
+    "progressivity": "strong_progressive",
+    "govt_size": "grow",
+    "base": "individual",
+    "generational": "current",
+}
+
 _SCORE_ONLY_ENTRIES: dict[str, dict[str, Any]] = {
     "📋 Eliminate Mortgage Deduction (-$368B)": {
         "build_id": "mortgage-deduction-eliminate",
         "area": "Tax Expenditures",
+        "tags": _DEDUCTION_REPEAL_TAGS,
     },
     "📋 Eliminate SALT Deduction (-$207B)": {
         "build_id": "salt-deduction-eliminate",
         "area": "Tax Expenditures",
+        "tags": _DEDUCTION_REPEAL_TAGS,
     },
-    # Ten CBO spending options (pub. 60557). Score-only, with values tags
-    # asserted in fiscal_model/spending_options.py because the distribution
-    # engine has no outlay side.
+    # CBO's spending options, with values tags asserted in
+    # fiscal_model/spending_options.py because the distribution engine has no
+    # outlay side.
     **{
         option.label: {"build_id": option.build_id, "area": _spending.AREA, "tags": option.tags}
         for option in _spending.SPENDING_OPTIONS
@@ -192,7 +209,13 @@ _GROUP_LABELS: dict[str, str] = {
     "corporate-rate": "corporate rate",
     "child-tax-credit": "CTC option",
     "estate-regime": "estate regime",
+    "foreign-profits": "foreign-profits option",
+    "export-deduction": "export-deduction option",
     "ss-wage-cap": "cap option",
+    "ss-cola": "Social Security COLA option",
+    "ss-retirement-age": "retirement-age option",
+    "ss-benefit-formula": "Social Security benefit formula",
+    "medicaid-financing": "Medicaid funding option",
     "individual-amt": "individual AMT option",
     "aca-premium-credits": "ACA credit option",
     "top-marginal-rate": "top-rate option",
@@ -221,6 +244,8 @@ class BuildOption:
     area: str
     source: str
     source_date: str = ""
+    #: The page or document that prints the figure.
+    source_url: str = ""
     exclusive_groups: tuple[str, ...] = ()
     subsumes: tuple[str, ...] = ()
     tags: Mapping[str, str] = field(default_factory=dict)
@@ -283,6 +308,7 @@ def build_catalog(cbo_score_map: Mapping[str, Mapping[str, Any]]) -> dict[str, B
             area=_AREA_LABELS.get(area, area),
             source=str(data.get("source", "") or ""),
             source_date=str(data.get("source_date", "") or ""),
+            source_url=str(data.get("source_url", "") or ""),
             exclusive_groups=tuple(
                 entry.get("exclusive_groups") or exclusive_groups_of(build_id)
             ),

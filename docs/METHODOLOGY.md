@@ -1888,7 +1888,9 @@ duties of $418B in FY2026 and about $404B a year over FY2026-2035. A tariff scor
 is therefore not new revenue on top of today's tariffs, and adding one to that
 baseline counts some revenue twice. `fiscal_model/policy_status.py` carries the
 phrase in `scored_against`, and the pages print it in place of the baseline's name.
-Build's starting packages leave the tariffs out for the same reason.
+Build's starting packages leave the tariffs out for the same reason. They also leave
+out a list price that no document gives for the policy, and one whose published
+estimate covers fewer than five of the package's ten years.
 
 On February 20, 2026 the Supreme Court struck down the tariffs that rested on
 emergency powers. The reciprocal schedule was one of them. The Section 232

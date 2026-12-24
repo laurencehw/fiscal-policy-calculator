@@ -211,6 +211,10 @@ test("a list-price sum is never labeled as one agency's score", () => {
   const source = briefSource(e);
   assert.match(source, /sum of standalone published estimates from CBO/);
   assert.match(source, /No agency scored this package as a whole/);
+  // Options from one volume name CBO once; the link opens each option's own source.
+  const sources = ["CBO, Options 2027-2036, Option 10", "CBO, Options 2027-2036, Option 15", "JCT (JCX-18-22)"];
+  const options = { ...e, components: sources.map((producer, i) => ({ ...e.components[0], id: `${i}`, producer })) };
+  assert.match(briefSource(options), /published estimates from CBO and JCT, added up by/);
   const text = packageBrief(e, { link: "L", dated: "D" });
   assert.doesNotMatch(text, /CBO (estimates|scores) (that|the package)/);
   assert.match(text, /each figure on its own source's budget window and baseline/);

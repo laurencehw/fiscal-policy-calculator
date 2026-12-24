@@ -97,6 +97,20 @@ def test_only_published_scores_are_flagged_published(exported: Path):
     assert all(not p["cbo_published"] for p in index if p["cbo_score"] is None)
 
 
+def test_a_build_row_links_the_page_that_prints_its_figure(exported: Path):
+    """Each CBO spending option opens its own page; a withdrawn figure links nothing."""
+    from fiscal_model.app_data import CBO_SCORE_MAP
+    from fiscal_model.preset_ids import label_for_preset_id
+    from fiscal_model.spending_options import SPENDING_OPTIONS
+
+    rows = {row["build_id"]: row for row in _read(exported / "build-catalog.json")}
+    for option in SPENDING_OPTIONS:
+        assert rows[option.build_id]["source_url"].startswith("https://www.cbo.gov/"), option.build_id
+    for build_id, row in rows.items():
+        entry = CBO_SCORE_MAP[label_for_preset_id(build_id)]
+        assert row["source_url"] == ("" if "withdrawn_target_billions" in row else entry.get("source_url") or "")
+
+
 def test_law_status_reaches_the_site(exported: Path):
     """Presets scored against pre-2025 law say so, in the index and in Build."""
     index = {p["id"]: p for p in _read(exported / "presets" / "index.json")["presets"]}
@@ -341,8 +355,9 @@ def test_the_miss_explanations_export_matches_approved_entries(exported: Path):
 
 
 def test_the_values_export_is_the_composer(exported: Path):
-    from fiscal_model.composer.archetypes import load_archetypes, rationale_template_for
+    from fiscal_model.composer.archetypes import load_archetypes
     from fiscal_model.composer.composer import compose_values_package
+    from fiscal_model.composer.values_schema import off_limits
 
     written = _read(exported / "values.json")["archetypes"]
     archetypes = load_archetypes()
@@ -350,11 +365,11 @@ def test_the_values_export_is_the_composer(exported: Path):
     assert _read(exported / "manifest.json")["values_archetypes"] == len(written)
     catalog = {row["build_id"] for row in _read(exported / "build-catalog.json")}
     for entry in written:
-        package = compose_values_package(
-            archetypes[entry["id"]].vector, rationale_template=rationale_template_for(entry["id"])
-        )
+        package = compose_values_package(archetypes[entry["id"]].vector)
         assert [p["policy_id"] for p in entry["picks"]] == [p.policy_id for p in package.picks]
         assert entry["total_billions"] == pytest.approx(package.total_billions)
+        assert entry["off_limits"] == off_limits(package.vector) != []
+        assert entry["off_the_table"] == package.off_the_table != ""
         assert {p["policy_id"] for p in entry["picks"]} <= catalog
 
 

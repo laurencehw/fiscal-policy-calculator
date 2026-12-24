@@ -77,6 +77,25 @@ test("unsupported set: two tariffs are summed and the shared base is named", () 
   assert.match(text, /no joint model/);
 });
 
+test("options in one program are named once, together", () => {
+  const medicare = ["medicare-part-b-premiums", "medicare-advantage-benchmarks", "medicare-hospital-outpatient", "medicare-graduate-education"];
+  const [note, rest] = interactionNotes(rows, [...medicare, "defense-budget-cut"], joint);
+  assert.equal(
+    note,
+    "These act on the same tax or program and have no joint model, so their sum is not a joint score: Raise Medicare Part B Premiums, Reduce Medicare Advantage Benchmarks, Cut Medicare Payments to Hospital Outpatient Departments and Limit Medicare's Payments for Graduate Medical Education (Medicare).",
+  );
+  assert.equal(rest, "Other interactions are not modeled.");
+  // With one of the pairs measured, the others are listed one by one.
+  const [a, b] = [medicare[0], medicare[1]].sort();
+  const measured: PackageJoint = { ...joint, pairs: [...joint.pairs, { a, b, kind: "interacting", share: 0.1, reference: a }] };
+  const text = interactionNotes(rows, medicare.slice(0, 3), measured).join(" ");
+  assert.match(text, /^Raise Medicare Part B Premiums and Reduce Medicare Advantage Benchmarks overlap\./);
+  assert.match(
+    text,
+    /joint score: Raise Medicare Part B Premiums and Cut Medicare Payments to Hospital Outpatient Departments \(Medicare\); Reduce Medicare Advantage Benchmarks and Cut Medicare Payments to Hospital Outpatient Departments \(Medicare\)\./,
+  );
+});
+
 test("a corporate rate changes what the foreign-income proposals raise", () => {
   const overlap = (s: string[]) => calculatorTotal(rows, s, calculator, joint, tiers)!.overlaps.map((o) => Math.round(o.billions * 10) / 10);
   // Pre-registered in planning/lanes/REVIEW_foreign_income.md, section 4.

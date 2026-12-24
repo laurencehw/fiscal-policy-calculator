@@ -109,7 +109,17 @@ test("every philosophy's package loads whole into the Build list", async () => {
     const ids = a.picks.map((p) => p.policy_id);
     assert.ok(ids.length > 0, a.id);
     assert.deepEqual([...fromQuery(rows, ids.join(","))].sort(), [...ids].sort(), a.id);
+    assert.ok(a.off_limits.length > 0, a.id);
+    assert.match(a.off_the_table, /^The largest option off the table is .+, because you ruled out .+\.$/, a.id);
   }
+});
+
+test("a spending row links the page that prints its figure", () => {
+  const spending = buildCatalog().filter((r) => /^CBO, Options 2027-2036/.test(r.source) && !preset(r.build_id));
+  assert.ok(spending.length >= 16, `${spending.length}`);
+  for (const r of spending) assert.match(r.source_url ?? "", /^https:\/\/www\.cbo\.gov\/budget-options\/\d+$/, r.build_id);
+  // A row whose published figure was withdrawn shows the calculator's own, so it links nothing.
+  for (const r of buildCatalog()) if (r.cbo_published === false) assert.equal(r.source_url, "", r.build_id);
 });
 
 test("every preset has who-pays and economic views", () => {

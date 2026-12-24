@@ -93,13 +93,11 @@ def _translate_values_text(text: str, *, default_target_pct_gdp: float = 3.0) ->
     return translate_values_text(text, default_target_pct_gdp=default_target_pct_gdp)
 
 
-def _select_package(vector: Any, *, rationale_template: str | None = None) -> Any:
+def _select_package(vector: Any) -> Any:
     """Values vector -> a scored, explained package. No LLM, no network."""
     from fiscal_model.composer.composer import compose_values_package, values_catalog
 
-    return compose_values_package(
-        vector, values_catalog(), rationale_template=rationale_template
-    )
+    return compose_values_package(vector, values_catalog())
 
 
 def _anthropic_key_available(st_module: Any) -> bool:
@@ -261,11 +259,7 @@ def restore_values_from_query(
     )
 
     if request["load"]:
-        package = _select_package(
-            vector,
-            rationale_template=archetype.rationale_template if archetype else None,
-        )
-        session[KEY_VALUES_PENDING_LOAD] = list(package.policy_ids)
+        session[KEY_VALUES_PENDING_LOAD] = list(_select_package(vector).policy_ids)
     return request
 
 
@@ -485,7 +479,7 @@ def _push_target_to_build(st_module: Any) -> None:
 
 def _render_package_preview(st_module: Any, package: Any, *, reading: str) -> None:
     """Coverage line, then one row per pick: policy · why · $ (⑭)."""
-    from fiscal_model.composer.values_schema import PROTECTED_LABELS
+    from fiscal_model.composer.values_schema import off_limits
     from fiscal_model.ui.helpers import escape_markdown_dollars
 
     vector = package.vector
@@ -501,8 +495,9 @@ def _render_package_preview(st_module: Any, package: Any, *, reading: str) -> No
         st_module.caption(escape_markdown_dollars(reading))
     if vector.protected:
         st_module.caption(
-            "Protected: "
-            + ", ".join(PROTECTED_LABELS[key].lower() for key in vector.protected)
+            escape_markdown_dollars(
+                f"Off limits: {', '.join(off_limits(vector))}. {package.off_the_table}"
+            )
         )
 
     if not package.picks:
@@ -558,7 +553,6 @@ def render_values_panel(deps: Any, on_load_selection: Any, *, st_module: Any = N
 
     del deps
 
-    from fiscal_model.composer.archetypes import rationale_template_for
     from fiscal_model.ui.session_state import (
         KEY_VALUES_ARCHETYPE,
         KEY_VALUES_PENDING_LOAD,
@@ -581,10 +575,7 @@ def render_values_panel(deps: Any, on_load_selection: Any, *, st_module: Any = N
         _render_dials(st_module)
 
         vector = _vector_from_session(st_module)
-        package = _select_package(
-            vector,
-            rationale_template=rationale_template_for(session.get(KEY_VALUES_ARCHETYPE)),
-        )
+        package = _select_package(vector)
         _render_package_preview(
             st_module, package, reading=str(session.get(KEY_VALUES_READING) or "")
         )
@@ -710,7 +701,7 @@ def _compose_frozen_values_package(st_module: Any, query_params: Any) -> list[st
     The dials are written too, so a student who is shown the panel sees the
     philosophy the package came from rather than an unrelated default.
     """
-    from fiscal_model.composer.archetypes import get_archetype, rationale_template_for
+    from fiscal_model.composer.archetypes import get_archetype
     from fiscal_model.ui.share_links import decode_values_share
 
     request = decode_values_share(query_params)
@@ -722,10 +713,7 @@ def _compose_frozen_values_package(st_module: Any, query_params: Any) -> list[st
         return []
 
     _write_vector(st_module, vector, archetype_id=archetype.id if archetype else None)
-    package = _select_package(
-        vector, rationale_template=rationale_template_for(request["archetype_id"])
-    )
-    return [str(policy_id) for policy_id in package.policy_ids]
+    return [str(policy_id) for policy_id in _select_package(vector).policy_ids]
 
 
 def _apply_frozen_package(

@@ -6,6 +6,7 @@
     "area": "TCJA / Individual",
     "source": "CBO",
     "source_date": "May 2024",
+    "source_url": "https://www.cbo.gov/publication/60271",
     "exclusive_groups": [
       "tcja-extension"
     ],
@@ -48,6 +49,7 @@
     "area": "TCJA / Individual",
     "source": "Committee for a Responsible Federal Budget",
     "source_date": "August 2024",
+    "source_url": "https://www.crfb.org/blogs/salt-cap-expiration-could-be-costly-mistake",
     "exclusive_groups": [
       "tcja-extension",
       "salt-cap"
@@ -91,6 +93,7 @@
     "area": "TCJA / Individual",
     "source": "Congressional Research Service",
     "source_date": "2024-11",
+    "source_url": "https://www.congress.gov/crs_external_products/R/HTML/R48286.web.html",
     "exclusive_groups": [
       "tcja-extension"
     ],
@@ -129,6 +132,7 @@
     "area": "Corporate",
     "source": "Tax Foundation",
     "source_date": "2026-07",
+    "source_url": "https://taxfoundation.org/tax-reform-guide/option/raise-the-corporate-income-tax-rate-to-28/",
     "exclusive_groups": [
       "corporate-rate"
     ],
@@ -159,6 +163,7 @@
     "area": "Corporate",
     "source": "Tax Foundation",
     "source_date": "2026-07",
+    "source_url": "https://taxfoundation.org/tax-reform-guide/option/lower-the-corporate-income-tax-rate-to-15/",
     "exclusive_groups": [
       "corporate-rate"
     ],
@@ -189,6 +194,7 @@
     "area": "Tax credits",
     "source": "Tax Foundation",
     "source_date": "2026-12",
+    "source_url": "https://taxfoundation.org/blog/child-tax-credit-expansion-cost/",
     "exclusive_groups": [
       "child-tax-credit"
     ],
@@ -219,6 +225,7 @@
     "area": "Tax credits",
     "source": "CBO",
     "source_date": "2024",
+    "source_url": "",
     "exclusive_groups": [
       "child-tax-credit"
     ],
@@ -257,6 +264,7 @@
     "area": "Tax credits",
     "source": "Tax Foundation",
     "source_date": "2026-12",
+    "source_url": "https://taxfoundation.org/blog/arpa-eitc-expansion-cost-analysis/",
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {
@@ -285,6 +293,7 @@
     "area": "Estate",
     "source": "CBO",
     "source_date": "2024",
+    "source_url": "",
     "exclusive_groups": [
       "estate-regime"
     ],
@@ -323,6 +332,7 @@
     "area": "Estate",
     "source": "JCT (For the 99.5 Percent Act)",
     "source_date": "March 2021",
+    "source_url": "https://www.sanders.senate.gov/wp-content/uploads/For-the-99.5-Act-JCT-Score.pdf",
     "exclusive_groups": [
       "estate-regime"
     ],
@@ -353,6 +363,7 @@
     "area": "Estate",
     "source": "Tax Foundation (Options 3.0, Option 83)",
     "source_date": "2026-07",
+    "source_url": "https://taxfoundation.org/tax-reform-guide/option/eliminate-the-estate-and-gift-tax/",
     "exclusive_groups": [
       "estate-regime"
     ],
@@ -383,6 +394,7 @@
     "area": "Payroll / Social Security",
     "source": "CBO, Options 2025-2034, Option 62 alternative 1",
     "source_date": "2024-12",
+    "source_url": "https://www.cbo.gov/budget-options/60955",
     "exclusive_groups": [
       "ss-wage-cap"
     ],
@@ -413,6 +425,7 @@
     "area": "Payroll / Social Security",
     "source": "CBO, Options 2025-2034, Option 62 alternative 2",
     "source_date": "2024-12",
+    "source_url": "https://www.cbo.gov/publication/60557",
     "exclusive_groups": [
       "ss-wage-cap"
     ],
@@ -443,6 +456,7 @@
     "area": "Payroll / Social Security",
     "source": "CBO, Options 2027-2036, Option 49 (no additional benefits)",
     "source_date": "2026-12",
+    "source_url": "https://www.cbo.gov/budget-options/62996",
     "exclusive_groups": [
       "ss-wage-cap"
     ],
@@ -473,6 +487,7 @@
     "area": "Payroll / Social Security",
     "source": "CBO (pub. 60557), Option 27",
     "source_date": "2024-12",
+    "source_url": "https://www.cbo.gov/budget-options/60919",
     "exclusive_groups": [
       "ss-cola"
     ],
@@ -503,6 +518,7 @@
     "area": "Payroll / Social Security",
     "source": "CBO/JCT (pub. 60557), Option 63",
     "source_date": "2024-12",
+    "source_url": "https://www.cbo.gov/budget-options/60952",
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {
@@ -531,6 +547,7 @@
     "area": "Payroll / Social Security",
     "source": "CBO",
     "source_date": "2026-12",
+    "source_url": "https://www.cbo.gov/budget-options/63003",
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {
@@ -559,6 +576,7 @@
     "area": "AMT",
     "source": "Congressional Research Service",
     "source_date": "November 2024",
+    "source_url": "https://www.congress.gov/crs_external_products/R/HTML/R48286.web.html",
     "exclusive_groups": [
       "individual-amt"
     ],
@@ -597,6 +615,7 @@
     "area": "AMT",
     "source": "Tax Foundation (Options 3.0, Option 38)",
     "source_date": "2026-07",
+    "source_url": "https://taxfoundation.org/tax-reform-guide/option/eliminate-the-individual-alternative-minimum-tax/",
     "exclusive_groups": [
       "individual-amt"
     ],
@@ -627,6 +646,7 @@
     "area": "AMT",
     "source": "JCT (JCX-18-22)",
     "source_date": "August 2022",
+    "source_url": "https://www.jct.gov/getattachment/efcca154-9fc1-4e72-83c0-d78b9e7372eb/x-18-22.pdf",
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {
@@ -647,6 +667,7 @@
     "area": "Healthcare",
     "source": "CBO/JCT (pub. 61734)",
     "source_date": "2025-09",
+    "source_url": "https://www.cbo.gov/system/files/2025-09/61734-Health.pdf",
     "exclusive_groups": [
       "aca-premium-credits"
     ],
@@ -677,6 +698,7 @@
     "area": "Healthcare",
     "source": "CBO",
     "source_date": "2024",
+    "source_url": "",
     "exclusive_groups": [
       "aca-premium-credits"
     ],
@@ -707,6 +729,7 @@
     "area": "Tax expenditures",
     "source": "CBO",
     "source_date": "2026-12",
+    "source_url": "https://www.cbo.gov/budget-options/62988",
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {
@@ -735,9 +758,16 @@
     "area": "Tax expenditures",
     "source": "Tax Foundation (Options 3.0, Option 25)",
     "source_date": "2026-07",
+    "source_url": "https://taxfoundation.org/tax-reform-guide/option/eliminate-the-home-mortgage-interest-deduction/",
     "exclusive_groups": [],
     "subsumes": [],
-    "tags": {},
+    "tags": {
+      "direction": "raise_revenue",
+      "progressivity": "strong_progressive",
+      "govt_size": "grow",
+      "base": "individual",
+      "generational": "current"
+    },
     "illustrative": false,
     "cbo_published": true,
     "status": null
@@ -749,6 +779,7 @@
     "area": "Tax expenditures",
     "source": "Penn Wharton Budget Model",
     "source_date": "2024-02",
+    "source_url": "",
     "exclusive_groups": [
       "salt-cap"
     ],
@@ -779,11 +810,18 @@
     "area": "Tax expenditures",
     "source": "Tax Foundation (Options 3.0, Option 27)",
     "source_date": "2026-07",
+    "source_url": "https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction/",
     "exclusive_groups": [
       "salt-cap"
     ],
     "subsumes": [],
-    "tags": {},
+    "tags": {
+      "direction": "raise_revenue",
+      "progressivity": "strong_progressive",
+      "govt_size": "grow",
+      "base": "individual",
+      "generational": "current"
+    },
     "illustrative": false,
     "cbo_published": true,
     "status": null
@@ -795,6 +833,7 @@
     "area": "Tax expenditures",
     "source": "CBO/JCT (pub. 61466)",
     "source_date": "2025-08",
+    "source_url": "https://www.cbo.gov/publication/61466",
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {
@@ -815,6 +854,7 @@
     "area": "Tax expenditures",
     "source": "CBO/JCT (pub. 61466)",
     "source_date": "2025-08",
+    "source_url": "https://www.cbo.gov/publication/61466",
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {
@@ -835,6 +875,7 @@
     "area": "Tax expenditures",
     "source": "CBO/JCT (pub. 61466)",
     "source_date": "2025-08",
+    "source_url": "https://www.cbo.gov/publication/61466",
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {
@@ -855,6 +896,7 @@
     "area": "Tax expenditures",
     "source": "CBO/JCT (pub. 61466)",
     "source_date": "2025-08",
+    "source_url": "https://www.cbo.gov/publication/61466",
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {
@@ -875,6 +917,7 @@
     "area": "Tax expenditures",
     "source": "Obama/Biden proposal",
     "source_date": "2016-02",
+    "source_url": "",
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {
@@ -895,6 +938,7 @@
     "area": "Tax expenditures",
     "source": "CBO",
     "source_date": "2026-12",
+    "source_url": "https://www.cbo.gov/budget-options/62994",
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {
@@ -923,6 +967,7 @@
     "area": "Individual rates",
     "source": "Treasury",
     "source_date": "March 2024",
+    "source_url": "https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf",
     "exclusive_groups": [
       "top-marginal-rate"
     ],
@@ -953,6 +998,7 @@
     "area": "International",
     "source": "CBO, Options 2027-2036, Option 52",
     "source_date": "2026-12",
+    "source_url": "https://www.cbo.gov/budget-options/62999",
     "exclusive_groups": [
       "foreign-profits"
     ],
@@ -983,6 +1029,7 @@
     "area": "International",
     "source": "Tax Foundation",
     "source_date": "2026-07",
+    "source_url": "https://taxfoundation.org/tax-reform-guide/option/eliminate-the-foreign-derived-deduction-eligible-income/",
     "exclusive_groups": [
       "export-deduction"
     ],
@@ -1013,6 +1060,7 @@
     "area": "International",
     "source": "JCT",
     "source_date": "2023",
+    "source_url": "",
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {
@@ -1049,6 +1097,7 @@
     "area": "International",
     "source": "Treasury (FY2025 Green Book)",
     "source_date": "2024-03",
+    "source_url": "",
     "exclusive_groups": [
       "foreign-profits",
       "export-deduction"
@@ -1088,6 +1137,7 @@
     "area": "IRS enforcement",
     "source": "CBO (pub. 58390)",
     "source_date": "2022-08",
+    "source_url": "",
     "exclusive_groups": [
       "irs-enforcement"
     ],
@@ -1126,6 +1176,7 @@
     "area": "Illustrative - unfitted reconstructions",
     "source": "Treasury/Sarin-Summers",
     "source_date": "2021",
+    "source_url": "",
     "exclusive_groups": [
       "irs-enforcement"
     ],
@@ -1148,6 +1199,7 @@
     "area": "Illustrative - unfitted reconstructions",
     "source": "This calculator (the earlier reference figure was withdrawn)",
     "source_date": "",
+    "source_url": "",
     "exclusive_groups": [
       "drug-pricing"
     ],
@@ -1171,6 +1223,7 @@
     "area": "Illustrative - unfitted reconstructions",
     "source": "CBO (publication 57957, H.R. 6833)",
     "source_date": "March 2022",
+    "source_url": "https://www.cbo.gov/publication/57957",
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {
@@ -1191,6 +1244,7 @@
     "area": "Illustrative - unfitted reconstructions",
     "source": "This calculator (the earlier reference figure was withdrawn)",
     "source_date": "",
+    "source_url": "",
     "exclusive_groups": [
       "drug-pricing"
     ],
@@ -1214,6 +1268,7 @@
     "area": "Trade / tariffs",
     "source": "Tax Foundation (FF861)",
     "source_date": "2025-04",
+    "source_url": "",
     "exclusive_groups": [
       "tariff-regime"
     ],
@@ -1244,6 +1299,7 @@
     "area": "Trade / tariffs",
     "source": "CRFB (Options to Raise Tariff Revenue)",
     "source_date": "2024-12",
+    "source_url": "https://www.crfb.org/blogs/options-raise-tariff-revenue",
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {
@@ -1272,6 +1328,7 @@
     "area": "Trade / tariffs",
     "source": "Tax Foundation (tariff tracker)",
     "source_date": "2026-08",
+    "source_url": "",
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {
@@ -1300,6 +1357,7 @@
     "area": "Trade / tariffs",
     "source": "Tax Foundation",
     "source_date": "2024",
+    "source_url": "",
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {
@@ -1328,6 +1386,7 @@
     "area": "Trade / tariffs",
     "source": "CRFB / Tax Foundation / Yale Budget Lab",
     "source_date": "2025-04",
+    "source_url": "",
     "exclusive_groups": [
       "tariff-regime"
     ],
@@ -1358,6 +1417,7 @@
     "area": "Climate / energy",
     "source": "Tax Foundation (McBride, House Oversight testimony)",
     "source_date": "2025-05",
+    "source_url": "https://taxfoundation.org/testimony/inflation-reduction-act-ira-green-energy-tax-credits/",
     "exclusive_groups": [
       "ira-clean-energy"
     ],
@@ -1398,6 +1458,7 @@
     "area": "Climate / energy",
     "source": "Tax Foundation",
     "source_date": "2019-11",
+    "source_url": "https://taxfoundation.org/carbon-tax/",
     "exclusive_groups": [
       "carbon-tax"
     ],
@@ -1428,6 +1489,7 @@
     "area": "Climate / energy",
     "source": "JCT (JCX-35-25)",
     "source_date": "July 2025",
+    "source_url": "https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf",
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {
@@ -1459,11 +1521,12 @@
   },
   {
     "build_id": "medicare-part-b-premiums",
-    "label": "✂️ Raise Medicare Part B Premiums (-$510B)",
-    "score": -510.0,
+    "label": "✂️ Raise Medicare Part B Premiums",
+    "score": -575.0,
     "area": "Spending (CBO options)",
-    "source": "CBO (pub. 60557), Option 7",
-    "source_date": "2024-12",
+    "source": "CBO, Options 2027-2036, Option 10",
+    "source_date": "2026-12",
+    "source_url": "https://www.cbo.gov/budget-options/62957",
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {
@@ -1479,11 +1542,12 @@
   },
   {
     "build_id": "medicare-advantage-benchmarks",
-    "label": "✂️ Reduce Medicare Advantage Benchmarks (-$489B)",
-    "score": -489.0,
+    "label": "✂️ Reduce Medicare Advantage Benchmarks",
+    "score": -524.0,
     "area": "Spending (CBO options)",
-    "source": "CBO (pub. 60557), Option 8",
-    "source_date": "2024-12",
+    "source": "CBO, Options 2027-2036, Option 15",
+    "source_date": "2026-12",
+    "source_url": "https://www.cbo.gov/budget-options/62962",
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {
@@ -1498,12 +1562,168 @@
     "status": null
   },
   {
-    "build_id": "social-security-retirement-age",
-    "label": "✂️ Raise the Full Retirement Age for Social Security (-$95B)",
-    "score": -94.7,
+    "build_id": "medicare-hospital-outpatient",
+    "label": "✂️ Cut Medicare Payments to Hospital Outpatient Departments",
+    "score": -183.0,
     "area": "Spending (CBO options)",
-    "source": "CBO (pub. 60557), Option 21",
-    "source_date": "2024-12",
+    "source": "CBO, Options 2027-2036, Option 14",
+    "source_date": "2026-12",
+    "source_url": "https://www.cbo.gov/budget-options/62961",
+    "exclusive_groups": [],
+    "subsumes": [],
+    "tags": {
+      "direction": "cut_spending",
+      "progressivity": "neutral",
+      "govt_size": "shrink",
+      "base": "transfer",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "status": null
+  },
+  {
+    "build_id": "medicare-graduate-education",
+    "label": "✂️ Limit Medicare's Payments for Graduate Medical Education",
+    "score": -140.0,
+    "area": "Spending (CBO options)",
+    "source": "CBO, Options 2027-2036, Option 9",
+    "source_date": "2026-12",
+    "source_url": "https://www.cbo.gov/budget-options/62956",
+    "exclusive_groups": [],
+    "subsumes": [],
+    "tags": {
+      "direction": "cut_spending",
+      "progressivity": "neutral",
+      "govt_size": "shrink",
+      "base": "transfer",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "status": null
+  },
+  {
+    "build_id": "medicare-340b-drugs",
+    "label": "✂️ Cut Medicare Payments for 340B Hospital Drugs",
+    "score": -101.0,
+    "area": "Spending (CBO options)",
+    "source": "CBO, Options 2027-2036, Option 12",
+    "source_date": "2026-12",
+    "source_url": "https://www.cbo.gov/budget-options/62959",
+    "exclusive_groups": [],
+    "subsumes": [],
+    "tags": {
+      "direction": "cut_spending",
+      "progressivity": "neutral",
+      "govt_size": "shrink",
+      "base": "transfer",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "status": null
+  },
+  {
+    "build_id": "medicaid-per-enrollee-caps",
+    "label": "✂️ Cap Federal Medicaid Spending per Enrollee",
+    "score": -728.6,
+    "area": "Spending (CBO options)",
+    "source": "CBO, Options 2027-2036, Option 6",
+    "source_date": "2026-12",
+    "source_url": "https://www.cbo.gov/budget-options/62953",
+    "exclusive_groups": [
+      "medicaid-financing"
+    ],
+    "subsumes": [],
+    "tags": {
+      "direction": "cut_spending",
+      "progressivity": "regressive",
+      "govt_size": "shrink",
+      "base": "transfer",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "status": null
+  },
+  {
+    "build_id": "medicaid-matching-floor",
+    "label": "✂️ Remove Medicaid's 50% Floor on Federal Matching",
+    "score": -650.5,
+    "area": "Spending (CBO options)",
+    "source": "CBO, Options 2027-2036, Option 7",
+    "source_date": "2026-12",
+    "source_url": "https://www.cbo.gov/budget-options/62954",
+    "exclusive_groups": [
+      "medicaid-financing"
+    ],
+    "subsumes": [],
+    "tags": {
+      "direction": "cut_spending",
+      "progressivity": "regressive",
+      "govt_size": "shrink",
+      "base": "transfer",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "status": null
+  },
+  {
+    "build_id": "social-security-uniform-benefit",
+    "label": "✂️ Set a Uniform Social Security Benefit for New Beneficiaries",
+    "score": -664.0,
+    "area": "Spending (CBO options)",
+    "source": "CBO, Options 2027-2036, Option 18",
+    "source_date": "2026-12",
+    "source_url": "https://www.cbo.gov/budget-options/62965",
+    "exclusive_groups": [
+      "ss-benefit-formula"
+    ],
+    "subsumes": [],
+    "tags": {
+      "direction": "cut_spending",
+      "progressivity": "progressive",
+      "govt_size": "shrink",
+      "base": "payroll",
+      "generational": "mixed"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "status": null
+  },
+  {
+    "build_id": "social-security-high-earner-benefits",
+    "label": "✂️ Reduce Social Security Benefits for High Earners",
+    "score": -212.0,
+    "area": "Spending (CBO options)",
+    "source": "CBO, Options 2027-2036, Option 17",
+    "source_date": "2026-12",
+    "source_url": "https://www.cbo.gov/budget-options/62964",
+    "exclusive_groups": [
+      "ss-benefit-formula"
+    ],
+    "subsumes": [],
+    "tags": {
+      "direction": "cut_spending",
+      "progressivity": "progressive",
+      "govt_size": "shrink",
+      "base": "payroll",
+      "generational": "mixed"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "status": null
+  },
+  {
+    "build_id": "social-security-retirement-age",
+    "label": "✂️ Raise the Full Retirement Age for Social Security",
+    "score": -127.1,
+    "area": "Spending (CBO options)",
+    "source": "CBO, Options 2027-2036, Option 19",
+    "source_date": "2026-12",
+    "source_url": "https://www.cbo.gov/budget-options/62966",
     "exclusive_groups": [
       "ss-retirement-age"
     ],
@@ -1513,7 +1733,7 @@
       "progressivity": "regressive",
       "govt_size": "shrink",
       "base": "payroll",
-      "generational": "current"
+      "generational": "mixed"
     },
     "illustrative": false,
     "cbo_published": true,
@@ -1521,11 +1741,12 @@
   },
   {
     "build_id": "chained-cpi-mandatory",
-    "label": "✂️ Index Social Security and Other Benefits to Chained CPI (-$278B)",
-    "score": -278.0,
+    "label": "✂️ Index Social Security and Other Benefits to Chained CPI",
+    "score": -301.2,
     "area": "Spending (CBO options)",
-    "source": "CBO (pub. 60557), Option 27",
-    "source_date": "2024-12",
+    "source": "CBO, Options 2027-2036, Option 22",
+    "source_date": "2026-12",
+    "source_url": "https://www.cbo.gov/budget-options/62969",
     "exclusive_groups": [
       "ss-cola"
     ],
@@ -1535,7 +1756,7 @@
       "progressivity": "regressive",
       "govt_size": "shrink",
       "base": "payroll",
-      "generational": "current"
+      "generational": "mixed"
     },
     "illustrative": false,
     "cbo_published": true,
@@ -1543,11 +1764,12 @@
   },
   {
     "build_id": "va-disability-means-test",
-    "label": "✂️ Means-Test VA Disability Compensation (-$384B)",
-    "score": -384.0,
+    "label": "✂️ Means-Test VA Disability Compensation",
+    "score": -511.0,
     "area": "Spending (CBO options)",
-    "source": "CBO (pub. 60557), Option 23",
-    "source_date": "2024-12",
+    "source": "CBO, Options 2027-2036, Option 21",
+    "source_date": "2026-12",
+    "source_url": "https://www.cbo.gov/budget-options/62968",
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {
@@ -1563,11 +1785,12 @@
   },
   {
     "build_id": "defense-budget-cut",
-    "label": "✂️ Reduce the Defense Department's Annual Budget (-$959B)",
-    "score": -959.0,
+    "label": "✂️ Reduce the Defense Department's Annual Budget",
+    "score": -1751.0,
     "area": "Spending (CBO options)",
-    "source": "CBO (pub. 60557), Option 28",
-    "source_date": "2024-12",
+    "source": "CBO, Options 2027-2036, Option 23",
+    "source_date": "2026-12",
+    "source_url": "https://www.cbo.gov/budget-options/62970",
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {
@@ -1582,52 +1805,13 @@
     "status": null
   },
   {
-    "build_id": "international-affairs-funding",
-    "label": "✂️ Reduce International Affairs Funding (-$187B)",
-    "score": -187.0,
-    "area": "Spending (CBO options)",
-    "source": "CBO (pub. 60557), Option 37",
-    "source_date": "2024-12",
-    "exclusive_groups": [],
-    "subsumes": [],
-    "tags": {
-      "direction": "cut_spending",
-      "progressivity": "neutral",
-      "govt_size": "shrink",
-      "base": "discretionary",
-      "generational": "current"
-    },
-    "illustrative": false,
-    "cbo_published": true,
-    "status": null
-  },
-  {
-    "build_id": "national-service-funding",
-    "label": "✂️ End Funding for National Community Service (-$10B)",
-    "score": -10.3,
-    "area": "Spending (CBO options)",
-    "source": "CBO (pub. 60557), Option 38",
-    "source_date": "2024-12",
-    "exclusive_groups": [],
-    "subsumes": [],
-    "tags": {
-      "direction": "cut_spending",
-      "progressivity": "neutral",
-      "govt_size": "shrink",
-      "base": "discretionary",
-      "generational": "current"
-    },
-    "illustrative": false,
-    "cbo_published": true,
-    "status": null
-  },
-  {
     "build_id": "nondefense-discretionary-cut",
-    "label": "✂️ Reduce Selected Nondefense Discretionary Spending (-$339B)",
-    "score": -339.0,
+    "label": "✂️ Cut Education and Transportation Grants to States by a Third",
+    "score": -353.0,
     "area": "Spending (CBO options)",
-    "source": "CBO (pub. 60557), Option 42",
-    "source_date": "2024-12",
+    "source": "CBO, Options 2027-2036, Option 36",
+    "source_date": "2026-12",
+    "source_url": "https://www.cbo.gov/budget-options/62983",
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {
@@ -1643,11 +1827,54 @@
   },
   {
     "build_id": "state-local-grants",
-    "label": "✂️ Reduce Certain Grants to State and Local Governments (-$67B)",
+    "label": "✂️ Reduce Certain Grants to State and Local Governments",
     "score": -66.7,
     "area": "Spending (CBO options)",
     "source": "CBO (pub. 60557), Option 43",
     "source_date": "2024-12",
+    "source_url": "https://www.cbo.gov/publication/60557",
+    "exclusive_groups": [],
+    "subsumes": [],
+    "tags": {
+      "direction": "cut_spending",
+      "progressivity": "neutral",
+      "govt_size": "shrink",
+      "base": "discretionary",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "status": null
+  },
+  {
+    "build_id": "international-affairs-funding",
+    "label": "✂️ Reduce International Affairs Funding",
+    "score": -106.0,
+    "area": "Spending (CBO options)",
+    "source": "CBO, Options 2027-2036, Option 32",
+    "source_date": "2026-12",
+    "source_url": "https://www.cbo.gov/budget-options/62979",
+    "exclusive_groups": [],
+    "subsumes": [],
+    "tags": {
+      "direction": "cut_spending",
+      "progressivity": "neutral",
+      "govt_size": "shrink",
+      "base": "discretionary",
+      "generational": "current"
+    },
+    "illustrative": false,
+    "cbo_published": true,
+    "status": null
+  },
+  {
+    "build_id": "national-service-funding",
+    "label": "✂️ End Funding for National Community Service",
+    "score": -10.4,
+    "area": "Spending (CBO options)",
+    "source": "CBO, Options 2027-2036, Option 33",
+    "source_date": "2026-12",
+    "source_url": "https://www.cbo.gov/budget-options/62980",
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {

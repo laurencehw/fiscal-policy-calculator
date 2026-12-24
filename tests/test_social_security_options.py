@@ -96,6 +96,14 @@ def test_the_map_points_at_real_ids_and_real_provisions():
     assert set(BUILD_ID_TO_PROVISION.values()) <= set(provisions_by_id())
 
 
+def test_every_benefit_cut_in_build_is_counted_or_named_as_left_out():
+    """The trust-fund line may be silent about a Social Security row only by mistake."""
+    benefits = {i for i, channels in INTERACTION_CHANNELS.items() if "social_security_benefits" in channels}
+    assert benefits <= set(BUILD_ID_TO_PROVISION) | set(UNMAPPED_BUILD_IDS)
+    assert not set(BUILD_ID_TO_PROVISION) & set(UNMAPPED_BUILD_IDS)
+    assert set(UNMAPPED_BUILD_IDS) <= benefits
+
+
 def test_the_trust_fund_line_is_the_ledgers_answer():
     donut = package_solvency(["ss-donut-250k", "corporate-28pct"])
     assert donut.depletion_year == project(["E2.5"]).depletion_year == 2057

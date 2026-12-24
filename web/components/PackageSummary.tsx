@@ -118,7 +118,7 @@ export const PackageSummary = forwardRef<HTMLParagraphElement, Props>(function P
         {e.other ? (
           <div className="secondtotal">
             <p>
-              <span className="eyebrow">{basisName({ ...e, ...e.other, subtotal: false })}</span>{" "}
+              <span className="eyebrow">{basisName({ ...e, ...e.other })}</span>{" "}
               <span className={`fig ${signClass(e.other.value)}`}>{money(e.other.value)}</span>
             </p>
             {otherTag ? <EstimateTag identity={otherTag} /> : null}
