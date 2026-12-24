@@ -246,9 +246,9 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
     {
         "name": "list_presets",
         "description": (
-            "List the names of all preset policies available in this app, "
-            "with a one-line description of each. Use this when the user "
-            "asks 'what can I score' or 'show me available policies'."
+            "List the names of all preset policies available in this app. "
+            "Call get_preset for what one of them does. Use this when the "
+            "user asks 'what can I score' or 'show me available policies'."
         ),
         "input_schema": {
             "type": "object",
