@@ -21,9 +21,9 @@ moved on to another design carries its own ``expected_10yr`` instead, which
 **Nothing was retuned to close a gap.** Several of these reconstructions miss
 badly. Every one of those is reported as ``Poor`` with a ``known_limitations``
 note naming the structural cause. Where the module *does* carry a constant
-fitted to its benchmark (the IRA-enforcement ROI multiplier, the IRA-repeal
-annual), the scenario records ``calibrated_to_target=True`` so a near-zero
-error is read as bookkeeping rather than skill. **The two tariff entries that
+fitted to its benchmark (the IRA-repeal annual), the scenario records
+``calibrated_to_target=True`` so a near-zero error is read as bookkeeping rather
+than skill. **The two tariff entries that
 used to carry that flag no longer do**: lane L8 replaced the 70% universal
 coverage rate with a Census-derived figure and deleted the 50% China coverage
 rate outright, so no ``TRADE_BASELINE`` constant is fitted to any target and

@@ -55,7 +55,7 @@ PRESET_POLICY_PACKAGES = {
         "description": "GILTI reform + FDII repeal + IRS enforcement",
         "policies": [
             "🌍 Biden International Package (-$632B)",
-            "🔍 IRA Enforcement Funding (-$180B)",
+            "🔍 IRS Funding in the 2022 Law (-$101B)",
         ],
         "official_total": -900,
         "source": "Treasury FY2025",
@@ -171,7 +171,7 @@ PRESET_POLICY_PACKAGES = {
         ),
         "policies": [
             "💊 Expand Drug Negotiation",
-            "🔍 IRA Enforcement Funding (-$180B)",
+            "🔍 IRS Funding in the 2022 Law (-$101B)",
         ],
         "official_total": -700,
         "source": "CBO estimates",

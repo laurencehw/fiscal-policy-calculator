@@ -106,10 +106,10 @@ def test_offset_carries_the_static_effect_sign(case, direction, probe):
     only with the sign its own configuration produces. That is the whole point:
     an ``abs()`` the module's factories only ever feed positive statics is still
     an ``abs()``, and Tailor, the composer and ``bill_tracker/auto_scorer.py``
-    are not bound by the factories. ``IRSEnforcementPolicy`` is exactly that
-    case — it clamps a funding cut's static to ``0.0``, so its ``abs()`` was
-    unreachable through its own constructor and a check that probed only the
-    reachable direction passed while the rule was wrong.
+    are not bound by the factories. ``IRSEnforcementPolicy`` was exactly that
+    case until 2026-12-24 — it clamped a funding cut's static to ``0.0``, so its
+    ``abs()`` was unreachable through its own constructor and a check that probed
+    only the reachable direction passed while the rule was wrong.
     """
     builder = case.build_increase if direction == "increase" else case.build_cut
     policy = builder()
@@ -414,6 +414,9 @@ def test_no_other_row_left_the_fitted_tier():
     Lane REVIEW-source-labels found a published score of the child credit
     extension, so the ledger moved `ctc_extension` off the $600B its constant was
     set to. Counts 16/54.
+
+    Lane REVIEW-irs-funding registered one more that never had a constant,
+    `irs_money_restored`. Counts 16/55.
     """
     from fiscal_model.validation import GENERIC_CATEGORY, compute_scorecard
 
@@ -434,8 +437,9 @@ def test_no_other_row_left_the_fitted_tier():
     # Social Security cap rows after it was 47. Lane REVIEW-TCJA-scope took
     # seven back out of the 49, lane REVIEW-todays-law added three, lane
     # REVIEW-foreign-income two, lane REVIEW-corporate-receipts two, lane
-    # REVIEW-typed-in-pages four and lane REVIEW-source-labels one.
-    assert len(reconstructions) == 54, len(reconstructions)
+    # REVIEW-typed-in-pages four, lane REVIEW-source-labels one and lane
+    # REVIEW-irs-funding one.
+    assert len(reconstructions) == 55, len(reconstructions)
     # And every row that left is named, so "the tier shrank" can never be a diff
     # nobody had to explain. H9 moved a fifth, ``tcja_rates_only``, which is
     # back among the fitted rows because it repeats its published figure.

@@ -91,8 +91,8 @@ PRESET_ID_TO_SCORECARD_ID: dict[str, str] = {
     "fdii-repeal": "export_deduction_repeal",  # reconstruction, 33.6%
     "pillar-two-adoption": "pillar_two_adoption",  # reconstruction, 23.5% (range)
     "international-package": "biden_full_international",  # reconstruction, 44.1%
-    "irs-enforcement-ira": "ira_enforcement",  # reconstruction, 4.7%
-    "irs-enforcement-double": "double_enforcement",  # reconstruction, 82.3%
+    "irs-enforcement-ira": "ira_enforcement",  # reconstruction, 6.7%
+    "irs-enforcement-double": "irs_money_restored",  # reconstruction, 3.7% (range)
     "drug-negotiation-expand": "expand_drug_negotiation",  # reconstruction, 93.3%
     "insulin-cap-universal": "universal_insulin_cap",  # reconstruction, 39.0%
     "drug-reference-pricing": "international_reference_pricing",  # reconstr., 701.0%
@@ -236,6 +236,14 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
         "from 2026. A flat rate sums alike from any start, which is why the two "
         "agreed before. All of it is the window; none of it is the policy "
         "build.",
+    ),
+    "irs-enforcement-ira": (
+        "runner_shape",
+        "app -133.4 vs row -107.5 (24.1%), measured 2026-12-24: the page scores "
+        "FY2026-2035, when the staff are trained and their earlier work is still "
+        "being collected. The row scores CBO's own FY2022-2031, with the IRS "
+        "appropriations CBO projected in February 2024. See "
+        "planning/lanes/REVIEW_irs_funding.md.",
     ),
     "drug-negotiation-expand": (
         "runner_shape",

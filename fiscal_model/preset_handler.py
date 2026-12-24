@@ -43,9 +43,9 @@ from fiscal_model.credits import (
 )
 from fiscal_model.employer_health_limit import create_employer_health_limit
 from fiscal_model.enforcement import (
-    create_double_enforcement,
     create_high_income_enforcement,
     create_ira_enforcement,
+    create_irs_funding_restored,
 )
 from fiscal_model.foreign_income import (
     create_export_deduction_repeal,
@@ -324,8 +324,8 @@ def _create_enforcement_policy(preset_data: dict):
 
     if enforcement_type == "ira":
         return create_ira_enforcement()
-    elif enforcement_type == "double":
-        return create_double_enforcement()
+    elif enforcement_type == "restored":
+        return create_irs_funding_restored()
     elif enforcement_type == "high_income":
         return create_high_income_enforcement()
     else:

@@ -1,204 +1,471 @@
 """
-IRS Enforcement Revenue Module
+Extra money for the IRS, scored the way CBO said in 2024 that it does it.
 
-Models the revenue return from increased IRS enforcement funding.
-CBO and Treasury estimate significant ROI from enforcement spending:
-- Audit coverage for high-income returns has dropped from 16% (2010) to 2% (2019)
-- IRA 2022 provided $80B in additional IRS funding over 10 years
-- CBO estimates: $1 enforcement → $5-10 in revenue (diminishing marginal return)
-- Treasury estimates IRA funding raises ~$200B net over 10 years
+The rules are in Box 1 of "How Changes in Funding for the IRS Affect Revenues"
+(CBO, February 2024, publication 59972, https://www.cbo.gov/publication/60037):
 
-Key assumptions:
-- Revenue yield diminishes with scale (first dollars more productive)
-- Takes 2-3 years to hire/train agents and build cases
-- Compliance effect: some voluntary compliance improves with visible enforcement
-- Revenue concentrated from high-income, corporate, partnership audits
+* A dollar for enforcement, or for the operations that support it, brings in $6.40
+  in total, over several years.
+* The return falls 10% for every 10% that this spending rises above a base of about
+  $10 billion, and 3% a year after 2026.
+* It rises 5% for every 8% that spending on taxpayer services and modernization
+  rises above a base of about $3 billion.
+* New staff bring in 25% of the full return in their first year, 75% in the second
+  and all of it from the third.
+* Once the money has run out, about half of what earlier work would still have
+  brought in is collected.
 
-References:
-- CBO (2022): "Estimated Budgetary Effects of H.R. 5376" (IRA scoring)
-- Treasury (2021): "The Case for a Robust Attack on the Tax Gap"
-- IRS (2022): Tax gap estimate ~$600B/year (gross), ~$440B net
-- Natasha Sarin & Larry Summers (2019): Enforcement revenue estimates
+The return depends on the level of spending, so each layer of money has its own, and
+the revenue from a sum of money adds the layers up.
+
+The report does not say when the $6.40 arrives. Its Table 2 shows what taking back $5
+billion in 2031 loses in each later year, and ``share_collected`` reads the timing off
+that. ``Reading`` holds three more points the report leaves open. They are settled on
+the three cases in Table 2, and ``scripts/irs_funding_tests.py`` compares the result
+with six other CBO estimates.
+
+What people pay because others are audited is left out, as CBO leaves it out. See
+``planning/lanes/REVIEW_irs_funding.md``.
 """
 
+from __future__ import annotations
+
+import csv
 import math
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from functools import cache, cached_property
+from pathlib import Path
 
 from .policies import PolicyType, TaxPolicy
 
-# Baseline data
-ENFORCEMENT_BASELINE = {
-    "current_irs_budget_billions": 14.0,  # FY2024 IRS budget ~$14B
-    "ira_additional_billions": 80.0,  # IRA provided $80B over 10 years
-    "tax_gap_gross_billions": 600.0,  # Annual gross tax gap
-    "tax_gap_net_billions": 440.0,  # After enforcement + late payments
-    "current_audit_rate_high_income": 0.02,  # 2% for >$1M (was 16% in 2010)
-    "current_audit_rate_corporate": 0.01,  # ~1% for large corps
-    "revenue_per_dollar_marginal": 5.0,  # First-dollar ROI (diminishes)
-    "avoidance_response_rate": 0.05,  # 5% behavioral offset from increased avoidance
-}
+DATA_DIR = Path(__file__).resolve().parent / "data_files" / "irs_funding"
 
-CBO_ENFORCEMENT_ESTIMATES = {
-    "ira_enforcement": {
-        "10yr_score": -200.0,  # Raises ~$200B net
-        "source": "CBO (2022)",
-        "description": "IRA $80B enforcement funding over 10 years",
-    },
-    "double_enforcement": {
-        "10yr_score": -340.0,  # Diminishing returns
-        "source": "Treasury (2021) / Sarin-Summers",
-        "description": "Double IRS enforcement budget beyond IRA",
-    },
+ENFORCEMENT = "enforcement"
+SUPPORT = "operations_support"
+SERVICES = "taxpayer_services"
+MODERNIZATION = "modernization"
+
+#: The return applies to money for enforcement and for its support together.
+AUDIT_ACCOUNTS = (ENFORCEMENT, SUPPORT)
+#: Money for these two raises the return on the first two.
+HELPING_ACCOUNTS = (SERVICES, MODERNIZATION)
+
+BENCHMARK_RETURN = 6.40
+AUDIT_BASE_OVER_2024 = 1.10
+HELPING_BASE_OVER_2024 = 1.08
+YEARLY_DECLINE = 0.03
+DECLINE_AFTER = 2026
+FIRST_YEAR_SHARE = 0.25
+SECOND_YEAR_SHARE = 0.75
+COLLECTED_AFTER_MONEY_ENDS = 0.50
+#: "Nearly 20 percent" of the revenue lost in the $5 billion case is lost after 2034.
+LOST_AFTER_TABLE = 0.20
+
+#: The 2022 law gave $45.6 billion for enforcement and $25.3 billion for operations
+#: support, out of $78.9 billion for the IRS's four accounts.
+AUDIT_SHARE_OF_2022_LAW = 0.90
+
+CBO_FEB_2024 = "cbo_feb_2024"
+CBO_FEB_2026 = "cbo_feb_2026"
+OUTLAY_FILES = {
+    CBO_FEB_2024: "irs_outlays_2024_report.csv",
+    CBO_FEB_2026: "irs_outlays_feb_2026.csv",
 }
+DISCRETIONARY = "discretionary"
+MANDATORY = "mandatory"
+
+#: $ billions by fiscal year.
+Yearly = Mapping[int, float]
+#: $ billions by account and fiscal year.
+Money = Mapping[str, Yearly]
+
+
+@dataclass(frozen=True)
+class Reading:
+    """Three points CBO's report leaves open.
+
+    ``bases_rise``: the two bases rise with the yearly appropriations. Otherwise they
+    stay at their 2024 amounts.
+
+    ``by_steps``: a 10% rise is a tenth of the base each time. Otherwise it is a tenth
+    of the level already reached.
+
+    ``cuts_spare_new_staff``: money taken back was paying for trained staff. Otherwise
+    it was paying for the mix of new and trained staff the IRS would have had.
+
+    The defaults are the combination that comes closest to Table 2 of the report.
+    """
+
+    bases_rise: bool = True
+    by_steps: bool = False
+    cuts_spare_new_staff: bool = False
+
+
+def _rows(filename: str) -> list[dict[str, str]]:
+    with (DATA_DIR / filename).open(encoding="utf-8", newline="") as fh:
+        return list(csv.DictReader(line for line in fh if not line.startswith("#")))
+
+
+@cache
+def irs_outlays(edition: str) -> dict[tuple[str, str], dict[int, float]]:
+    """``{(account, kind): {fiscal year: $ billions}}`` in one CBO baseline."""
+    outlays: dict[tuple[str, str], dict[int, float]] = {}
+    for row in _rows(OUTLAY_FILES[edition]):
+        path = outlays.setdefault((row["account"], row["kind"]), {})
+        path[int(row["fiscal_year"])] = float(row["millions"]) / 1000.0
+    return outlays
+
+
+@cache
+def cbo_estimate(name: str) -> dict[str, dict[int, float]]:
+    """``{"money" or "revenue": {fiscal year: $ billions}}`` from one CBO estimate."""
+    estimate: dict[str, dict[int, float]] = {}
+    for row in _rows("cbo_estimates.csv"):
+        if row["estimate"] == name:
+            path = estimate.setdefault(row["item"], {})
+            path[int(row["fiscal_year"])] = float(row["millions"]) / 1000.0
+    return estimate
+
+
+@cache
+def proposal(name: str) -> dict[str, dict[int, float]]:
+    """``{item: {fiscal year: $ billions}}`` for a plan in ``proposals.csv``."""
+    items: dict[str, dict[int, float]] = {}
+    for row in _rows("proposals.csv"):
+        if row["proposal"] == name:
+            path = items.setdefault(row["item"], {})
+            path[int(row["fiscal_year"])] = float(row["millions"]) / 1000.0
+    return items
+
+
+def _total(money: Money, accounts: tuple[str, ...], year: int) -> float:
+    return sum(money.get(account, {}).get(year, 0.0) for account in accounts)
+
+
+def last_year(edition: str) -> int:
+    """The last fiscal year of CBO's projection in ``edition``."""
+    return max(year for path in irs_outlays(edition).values() for year in path)
+
+
+def appropriations(edition: str, accounts: tuple[str, ...], year: int) -> float:
+    """The yearly appropriations for these accounts, $ billions.
+
+    The first year of the projection stands for the years before it.
+    """
+    outlays = irs_outlays(edition)
+    paths = [outlays.get((account, DISCRETIONARY), {}) for account in accounts]
+    first = min(year for path in paths for year in path)
+    return sum(path.get(max(year, first), 0.0) for path in paths)
+
+
+def lasting_money(edition: str) -> dict[str, dict[int, float]]:
+    """What is left of the 2022 law's money by account and year, $ billions.
+
+    The two years before the projection are given its first amount, because the staff
+    that money paid for were already trained.
+    """
+    money = {
+        account: dict(path)
+        for (account, kind), path in irs_outlays(edition).items()
+        if kind == MANDATORY
+    }
+    for path in money.values():
+        first = min(path)
+        path.update({year: path[first] for year in (first - 2, first - 1)})
+    return money
+
+
+@cache
+def share_collected(years_later: int) -> float:
+    """Share of a year's work collected in that year (0) or in a later one.
+
+    From the $5 billion case: the revenue lost after 2031 is half of what the work of
+    2031 would have brought in, because the money would have ended that year. What is
+    lost after 2034 is spread with a constant rate of decay.
+    """
+    lost = [-value for _, value in sorted(cbo_estimate("rescind_5b")["revenue"].items())]
+    lost_later = sum(lost) * LOST_AFTER_TABLE / (1.0 - LOST_AFTER_TABLE)
+    in_table = [lost[0], *(value / COLLECTED_AFTER_MONEY_ENDS for value in lost[1:])]
+    after_table = lost_later / COLLECTED_AFTER_MONEY_ENDS
+    total = sum(in_table) + after_table
+    if years_later < len(in_table):
+        return in_table[years_later] / total
+    decay = after_table / (after_table + in_table[-1])
+    return in_table[-1] / total * decay ** (years_later - len(in_table) + 1)
+
+
+def _change_with_level(
+    per_step: float, step: float, level: float, base: float, by_steps: bool
+) -> float:
+    """``per_step`` compounded for each ``step`` that ``level`` is above ``base``."""
+    if level <= base:
+        return 1.0
+    ratio = level / base
+    steps = (ratio - 1.0) / step if by_steps else math.log(ratio) / math.log(1.0 + step)
+    return per_step**steps
+
+
+def _weighted_layers(bottom: float, top: float, base: float, by_steps: bool) -> float:
+    """Dollars between two levels of spending, each weighted by its own return.
+
+    A dollar at or below ``base`` counts in full. The return falls 10% for every 10%
+    above it, and this is the integral of that curve.
+    """
+    if top <= bottom:
+        return 0.0
+    in_full = max(0.0, min(top, base) - bottom)
+    low, high = max(bottom, base) / base, max(top, base) / base
+    if by_steps:
+        rate = -math.log(0.9) / 0.1
+        above = (math.exp(-rate * (low - 1.0)) - math.exp(-rate * (high - 1.0))) / rate
+    else:
+        power = 1.0 + math.log(0.9) / math.log(1.1)
+        above = (high**power - low**power) / power
+    return in_full + base * above
+
+
+def _trained_share(money: Yearly, year: int) -> float:
+    """Share of the full return that the staff this money pays for can bring in."""
+    now = money.get(year, 0.0)
+    if now <= 0.0:
+        return 1.0
+    before = money.get(year - 1, 0.0)
+    first_year = max(0.0, now - before)
+    second_year = min(max(0.0, before - money.get(year - 2, 0.0)), now - first_year)
+    missing = (1.0 - FIRST_YEAR_SHARE) * first_year + (1.0 - SECOND_YEAR_SHARE) * second_year
+    return 1.0 - missing / now
+
+
+def revenue_path(
+    audit_money: Yearly,
+    helping_money: Yearly,
+    years: range,
+    *,
+    edition: str,
+    reading: Reading,
+    all_trained: bool,
+) -> dict[int, float]:
+    """Revenue by fiscal year from money above the yearly appropriations, $ billions."""
+    audit_base = AUDIT_BASE_OVER_2024 * appropriations(CBO_FEB_2024, AUDIT_ACCOUNTS, 2024)
+    helping_base = HELPING_BASE_OVER_2024 * appropriations(
+        CBO_FEB_2024, HELPING_ACCOUNTS, 2024
+    )
+    work: dict[int, float] = {}
+    revenue: dict[int, float] = {}
+    for year in years:
+        audits = appropriations(edition, AUDIT_ACCOUNTS, year)
+        helping = appropriations(edition, HELPING_ACCOUNTS, year)
+        if reading.bases_rise:
+            audit_base = AUDIT_BASE_OVER_2024 * audits
+            helping_base = HELPING_BASE_OVER_2024 * helping
+        work[year] = (
+            BENCHMARK_RETURN
+            * (1.0 - YEARLY_DECLINE) ** max(0, year - DECLINE_AFTER)
+            * _change_with_level(
+                1.05, 0.08, helping + helping_money[year], helping_base, reading.by_steps
+            )
+            * _weighted_layers(
+                audits, audits + audit_money[year], audit_base, reading.by_steps
+            )
+            * (1.0 if all_trained else _trained_share(audit_money, year))
+        )
+        earlier = sum(
+            share_collected(year - done) * value for done, value in work.items() if done < year
+        )
+        if audit_money[year] <= 0.0:
+            earlier *= COLLECTED_AFTER_MONEY_ENDS
+        revenue[year] = share_collected(0) * work[year] + earlier
+    return revenue
 
 
 @dataclass
 class IRSEnforcementPolicy(TaxPolicy):
+    """More or less money for the IRS than it has in law.
+
+    ``money`` is the change in what the IRS spends. The score has two sides: that
+    money, which is spending, and the revenue it brings in.
+
+    ``already_in_law`` is the lasting money the change is measured against, on top of
+    the yearly appropriations. Left out, it is what ``edition`` of CBO's baseline has.
     """
-    IRS enforcement funding policy.
 
-    Models the revenue return from investing in IRS enforcement capacity.
-    Unlike tax rate changes, enforcement spending has a multiplied return
-    because it closes the tax gap rather than changing tax law.
-    """
-    # Spending parameters
-    annual_enforcement_spending_billions: float = 0.0  # Additional annual spending
-    total_10yr_spending_billions: float = 0.0  # Alternative: total over window
+    policy_type: PolicyType = PolicyType.INCOME_TAX
+    money: Money = field(default_factory=dict)
+    already_in_law: Money | None = None
+    edition: str = CBO_FEB_2026
+    reading: Reading = field(default_factory=Reading)
+    #: Money for the IRS does not change a tax rate.
+    taxable_income_elasticity: float = 0.0
 
-    # ROI parameters
-    base_roi_multiplier: float = 5.0  # Revenue per dollar (high-income audits)
-    diminishing_returns_factor: float = 0.85  # Each additional $1B yields 85% of prior
-
-    # Phase-in (hiring/training delay)
-    ramp_up_years: int = 3  # Years to reach full capacity
-
-    # Compliance multiplier (deterrence effect)
-    voluntary_compliance_boost: float = 0.15  # 15% additional from deterrence
-
-    # Focus areas
-    focus_high_income: bool = True  # Priority: >$400K returns
-    focus_partnerships: bool = True  # Large partnership audits
-    focus_corporate: bool = True  # Large corporate audits
-    focus_crypto: bool = False  # Cryptocurrency compliance
-
-    def __post_init__(self):
-        self.policy_type = PolicyType.INCOME_TAX
+    def __post_init__(self) -> None:
+        unknown = set(self.money) - {*AUDIT_ACCOUNTS, *HELPING_ACCOUNTS}
+        if unknown:
+            raise ValueError(f"Unknown IRS accounts: {', '.join(sorted(unknown))}")
         super().__post_init__()
-        # Calculate annual from total if only total provided
-        if self.annual_enforcement_spending_billions == 0 and self.total_10yr_spending_billions > 0:
-            self.annual_enforcement_spending_billions = self.total_10yr_spending_billions / self.duration_years
 
-    def estimate_static_revenue_effect(self, baseline_revenue: float,
-                                       use_real_data: bool = True) -> float:
-        """
-        Estimate revenue from enforcement spending.
+    @cached_property
+    def _revenue(self) -> dict[int, float]:
+        """Extra revenue by fiscal year, $ billions."""
+        in_law = (
+            lasting_money(self.edition) if self.already_in_law is None else self.already_in_law
+        )
+        starts = [min(path) for plan in (self.money, in_law) for path in plan.values() if path]
+        if not starts:
+            return {}
+        years = range(min(starts), last_year(self.edition) + 1)
+        before, after = (
+            [
+                # Rounded, so that money taken back in full leaves exactly nothing.
+                {
+                    year: max(
+                        0.0,
+                        round(_total(in_law, accounts, year) + _total(change, accounts, year), 6),
+                    )
+                    for year in years
+                }
+                for accounts in (AUDIT_ACCOUNTS, HELPING_ACCOUNTS)
+            ]
+            for change in ({}, self.money)
+        )
+        only_cuts = all(
+            amount <= 0.0 for path in self.money.values() for amount in path.values()
+        )
+        without, with_change = (
+            revenue_path(
+                audits,
+                helping,
+                years,
+                edition=self.edition,
+                reading=self.reading,
+                all_trained=only_cuts and self.reading.cuts_spare_new_staff,
+            )
+            for audits, helping in (before, after)
+        )
+        return {year: with_change[year] - without[year] for year in years}
 
-        Revenue = Spending × ROI × Ramp-up × (1 + compliance_boost)
+    def revenue_in(self, year: int) -> float:
+        """Extra revenue in one fiscal year, before the cost of the money, $ billions."""
+        if year > last_year(self.edition):
+            raise ValueError(f"CBO's projection of IRS money stops in {last_year(self.edition)}")
+        return self._revenue.get(year, 0.0)
 
-        ROI diminishes with scale: each additional $1B yields diminishing_returns_factor
-        of the prior billion's return.
-        """
-        annual_spending = self.annual_enforcement_spending_billions
-        if annual_spending <= 0:
-            return 0.0
+    def scores_by_year(self) -> bool:
+        return True
 
-        # Calculate diminishing ROI
-        # First $1B at base ROI, each subsequent billion at factor^n of base
-        total_revenue = 0.0
-        remaining = annual_spending
-        increment = 1.0  # Process in $1B chunks
-        chunk_idx = 0
+    def estimate_static_revenue_effect(
+        self,
+        baseline_revenue: float,
+        use_real_data: bool = True,
+    ) -> float:
+        """The first year. The engine asks for each year separately."""
+        return self.revenue_in(self.start_year)
 
-        while remaining > 0:
-            chunk = min(increment, remaining)
-            roi = self.base_roi_multiplier * (self.diminishing_returns_factor ** chunk_idx)
-            total_revenue += chunk * roi
-            remaining -= chunk
-            chunk_idx += 1
+    def estimate_static_revenue_effect_for_year(
+        self,
+        baseline_revenue: float,
+        *,
+        use_real_data: bool = True,
+        year: int | None = None,
+        threshold_deflator: float = 1.0,
+    ) -> float:
+        if year is None:
+            return self.estimate_static_revenue_effect(baseline_revenue, use_real_data)
+        return self.revenue_in(int(year))
 
-        # Add voluntary compliance boost (deterrence effect)
-        total_revenue *= (1 + self.voluntary_compliance_boost)
-
-        # Return steady-state net revenue (ramp-up handled by scorer's phase_in_factor)
-        net_revenue = total_revenue - annual_spending
-        return net_revenue  # Positive = net revenue gain
+    def outlay_effect_for_year(self, year: int) -> float:
+        """The money itself, $ billions."""
+        return sum(path.get(year, 0.0) for path in self.money.values())
 
     def estimate_behavioral_offset(self, static_effect: float) -> float:
-        """Enforcement has minimal behavioral offset — it's not changing rates.
-
-        Signed with ``static_effect``, the convention
-        :meth:`fiscal_model.policies_core.TaxPolicy.estimate_behavioral_offset`
-        documents: the engine computes ``deficit = -revenue + behavioural``, so
-        a same-signed offset erodes and an opposite-signed one magnifies. This
-        returned ``abs(...)`` until 2026-09-05, which is right for the only
-        direction the module can currently express and wrong for the other.
-
-        The clamp is why nothing moved. ``estimate_static_revenue_effect``
-        returns exactly ``0.0`` for a negative
-        ``annual_enforcement_spending_billions``, so a funding *cut* scores
-        nothing at all and the unsigned offset was never reached with a negative
-        static. A clamp is not a contract, and the next caller to lift it would
-        have inherited an offset that made a rescission raise money.
-        """
-        # Small offset for increased avoidance in response to higher audit rates
-        offset = abs(static_effect) * ENFORCEMENT_BASELINE["avoidance_response_rate"]
-        return math.copysign(offset, static_effect) if static_effect else 0.0
-
-    def get_roi_summary(self) -> dict:
-        """Summary of enforcement ROI."""
-        gross_revenue = self.estimate_static_revenue_effect(0) + self.annual_enforcement_spending_billions
-        return {
-            "annual_spending": self.annual_enforcement_spending_billions,
-            "gross_annual_revenue": gross_revenue,
-            "net_annual_revenue": gross_revenue - self.annual_enforcement_spending_billions,
-            "effective_roi": gross_revenue / self.annual_enforcement_spending_billions if self.annual_enforcement_spending_billions > 0 else 0,
-        }
+        """CBO's return on a dollar already allows for how taxpayers respond."""
+        return 0.0
 
 
-# Factory functions
+def split_like_2022_law(total: Yearly) -> dict[str, dict[int, float]]:
+    """Nine tenths for enforcement and its support, one tenth for the rest."""
+    return {
+        ENFORCEMENT: {
+            year: AUDIT_SHARE_OF_2022_LAW * amount for year, amount in total.items()
+        },
+        SERVICES: {
+            year: (1.0 - AUDIT_SHARE_OF_2022_LAW) * amount for year, amount in total.items()
+        },
+    }
 
-def create_ira_enforcement() -> IRSEnforcementPolicy:
-    """IRA enforcement funding ($80B/10yr)."""
+
+def create_ira_enforcement(
+    *, edition: str = CBO_FEB_2026, start_year: int = 2026
+) -> IRSEnforcementPolicy:
+    """The 2022 law's money, in the years CBO expected it to be spent."""
     return IRSEnforcementPolicy(
-        name="IRA Enforcement Funding",
-        description="\\$80B additional IRS enforcement over 10 years (IRA 2022). CBO estimate: raises ~\\$200B net.",
-        policy_type=PolicyType.INCOME_TAX,
-        total_10yr_spending_billions=80.0,
-        base_roi_multiplier=5.0,
-        ramp_up_years=3,
-    )
-
-def create_double_enforcement() -> IRSEnforcementPolicy:
-    """Double IRS enforcement beyond IRA."""
-    return IRSEnforcementPolicy(
-        name="Double IRS Enforcement",
-        description="Double enforcement funding beyond IRA levels (~\\$16B/year additional). Higher diminishing returns.",
-        policy_type=PolicyType.INCOME_TAX,
-        annual_enforcement_spending_billions=16.0,
-        base_roi_multiplier=4.0,  # Lower base ROI at scale
-        diminishing_returns_factor=0.80,  # Faster diminishing
-        ramp_up_years=4,
-    )
-
-def create_high_income_enforcement() -> IRSEnforcementPolicy:
-    """Targeted high-income and partnership enforcement."""
-    return IRSEnforcementPolicy(
-        name="High-Income Enforcement",
-        description="Targeted enforcement for >\\$400K returns and large partnerships. \\$5B/year additional.",
-        policy_type=PolicyType.INCOME_TAX,
-        annual_enforcement_spending_billions=5.0,
-        base_roi_multiplier=7.0,  # Higher ROI for targeted high-income
-        focus_high_income=True,
-        focus_partnerships=True,
-        focus_corporate=False,
-        focus_crypto=False,
+        name="IRS Funding in the 2022 Law",
+        description=(
+            "The $80 billion the Inflation Reduction Act of 2022 gave the IRS, spent in "
+            "the years CBO expected in September 2022"
+        ),
+        money=split_like_2022_law(cbo_estimate("law_2022")["money"]),
+        already_in_law={},
+        edition=edition,
+        start_year=start_year,
     )
 
 
-ENFORCEMENT_VALIDATION_SCENARIOS = {
-    "ira_enforcement": {
-        "factory": "create_ira_enforcement",
-        "expected_10yr": -200.0,
-        "source": "CBO (2022)",
-    },
-}
+def create_budget_2025_irs_funding() -> IRSEnforcementPolicy:
+    """The plan in President Biden's 2025 budget to carry on the 2022 law's money.
+
+    The budget prints the net effect and the receipts, so the money is their
+    difference. It brings in nothing before 2029, so the money before 2030 is counted
+    as services and modernization. From 2030 it takes over from the 2022 law's money.
+    """
+    plan = proposal("budget_fy2025")
+    money = {
+        year: net - plan["receipts"].get(year, 0.0)
+        for year, net in plan["net_deficit"].items()
+    }
+    split = split_like_2022_law({year: total for year, total in money.items() if year >= 2030})
+    split[SERVICES].update({year: total for year, total in money.items() if year < 2030})
+    return IRSEnforcementPolicy(
+        name="2025 Budget IRS Funding",
+        description=(
+            "Add $104.3 billion for the IRS over 2025-2034, as President Biden's 2025 "
+            "budget proposed"
+        ),
+        money=split,
+        already_in_law={
+            account: {year: amount for year, amount in path.items() if year < 2030}
+            for account, path in lasting_money(CBO_FEB_2024).items()
+        },
+        edition=CBO_FEB_2024,
+        start_year=2025,
+    )
+
+
+def create_irs_funding_restored(*, start_year: int = 2026) -> IRSEnforcementPolicy:
+    """The Stop CHEATERS Act (S. 4298), one year later than written.
+
+    The bill's first amounts are for fiscal 2026, which is over.
+    """
+    return IRSEnforcementPolicy(
+        name="Restore IRS Funding",
+        description=(
+            "Give the IRS $83.7 billion over 2027-2032: $45.6 billion for enforcement, "
+            "$25.4 billion for technology and operations, $9.6 billion for taxpayer "
+            "services and $3.1 billion for modernization"
+        ),
+        money={
+            account: {year + 1: amount for year, amount in path.items()}
+            for account, path in proposal("s_4298").items()
+        },
+        start_year=start_year,
+    )
+
+
+def create_high_income_enforcement(*, start_year: int = 2026) -> IRSEnforcementPolicy:
+    """Five billion dollars a year for enforcement, from fiscal 2027."""
+    return IRSEnforcementPolicy(
+        name="Add $5B a Year for IRS Audits",
+        description="Give the IRS $5 billion more a year for enforcement from 2027",
+        money={ENFORCEMENT: dict.fromkeys(range(2027, last_year(CBO_FEB_2026) + 1), 5.0)},
+        start_year=start_year,
+    )

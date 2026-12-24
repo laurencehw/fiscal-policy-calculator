@@ -158,7 +158,11 @@ class FiscalPolicyScorer:
         if not isinstance(tax_policy, TaxPolicy):
             raise TypeError(f"Expected TaxPolicy, got {type(policy).__name__}")
         static_revenue, behavioral = self._score_tax_policy(tax_policy)
-        return static_revenue, np.zeros(n_years), behavioral
+        spending = np.zeros(n_years)
+        for idx, year in enumerate(self.baseline.years):
+            if tax_policy.is_active(year):
+                spending[idx] = tax_policy.outlay_effect_for_year(int(year))
+        return static_revenue, spending, behavioral
 
     def _score_spending_policy_branch(
         self,

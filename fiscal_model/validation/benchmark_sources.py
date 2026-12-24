@@ -1633,98 +1633,109 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         ),
     ),
     # ------------------------------------------------------------------
-    # IRS enforcement
+    # Money for the IRS, after its cost
     # ------------------------------------------------------------------
     BenchmarkSource(
         policy_id="ira_enforcement",
         provenance=LINE_ITEM,
         document=(
-            "CBO, letter to Rep. Kevin Brady and Rep. Jason Smith, 'Additional "
-            "Information About Increased Enforcement by the Internal Revenue "
-            "Service', publication 58390"
+            "CBO, 'Estimated Budgetary Effects of Public Law 117-169, to Provide for "
+            "Reconciliation Pursuant to Title II of S. Con. Res. 14'"
         ),
         publisher="Congressional Budget Office",
-        url="https://www.cbo.gov/publication/58390",
-        date="2022-08",
-        table="Letter text",
-        row=(
-            "revenues will increase by $180.4 billion over the 2022-2031 "
-            "period"
+        url="https://www.cbo.gov/system/files/2022-09/PL117-169_9-7-22.pdf",
+        date="2022-09",
+        table=(
+            "Estimated budgetary effects, title I (outlays), and the memorandum on "
+            "nonscorable revenue"
         ),
-        page="letter p. 1",
+        row=(
+            "Sec. 10301 Resources, estimated outlays 79,600; memorandum, Enhancement "
+            "of Internal Revenue Service Resources, revenue 180,388"
+        ),
+        page="pp. 5 and 3",
         window="FY2022-2031",
-        published_10yr_billions=-180.4,
+        published_10yr_billions=-100.8,
         note=(
-            "CBO's August 2022 figure is $180.4B of additional revenue, "
-            "explicitly revising its earlier $203.7B, and the Wave 4 "
-            "provenance lane adopted it through the ledger "
-            "(`ira_enforcement.v1` -> `.v2`). The old -$200B was 11% above the "
-            "current figure and 2% below the *withdrawn* one — carrying a "
-            "superseded estimate is worse than carrying a round one. Two "
-            "mismatches this does not close, both model findings rather than "
-            "target ones: the *net* deficit effect is roughly $101B once the "
-            "$79B of IRS funding is counted (this benchmark scores the revenue "
-            "side by construction), and CBO says the act provides $79B of "
-            "total IRS funding of which $46B is enforcement, where the module "
-            "assumes $80B of enforcement funding. The module's ROI multiplier "
-            "is fitted to the superseded figure and was not retuned."
+            "Two printed lines from one estimate: $180,388M of extra revenue less "
+            "$79,600M of outlays. The row's target was the revenue alone until "
+            "2026-12-24 (`ira_enforcement.v2` -> `.v3`), beside a score that is after "
+            "the cost. CBO leaves the revenue out of its official score of the law "
+            "under the budget scorekeeping guidelines and prints it as a memorandum."
         ),
         alternatives=(
-            "CBO's superseded estimate of the same provision: $203.7B.",
-            "Net of the $79B appropriation: roughly $101B.",
+            "The revenue alone: $180.4B over the same years (also CBO, publication "
+            "58390, August 2022).",
+            "CBO's estimate from before August 2022: $203.7B of revenue.",
         ),
     ),
     BenchmarkSource(
         policy_id="double_enforcement",
-        provenance=LINE_ITEM_DIFFERS,
+        provenance=LINE_ITEM,
         document=(
-            "U.S. Treasury, The American Families Plan Tax Compliance Agenda"
+            "Office of Management and Budget, Budget of the U.S. Government, Fiscal "
+            "Year 2025, summary tables"
         ),
-        publisher="U.S. Treasury",
+        publisher="Office of Management and Budget",
         url=(
-            "https://home.treasury.gov/system/files/136/"
-            "The-American-Families-Plan-Tax-Compliance-Agenda.pdf"
+            "https://www.govinfo.gov/content/pkg/BUDGET-2025-BUD/pdf/"
+            "BUDGET-2025-BUD-26.pdf"
         ),
-        date="2021-05",
-        table="Narrative, 'Revenue Estimates' discussion",
-        row=(
-            "Total additional revenue generated from the $80 billion increase "
-            "in the IRS budget over 10 years is estimated to be around $320 "
-            "billion during this horizon, which suggests roughly a 4-to-1 ROI"
-        ),
-        page="report p. 18",
-        window="10 years from FY2022",
-        published_10yr_billions=-320.0,
+        date="2024-03",
+        table="Table S-6, Mandatory and Receipt Proposals",
+        row="Extend investments in Internal Revenue Service (IRS)",
+        page="p. 155",
+        window="FY2025-2034",
+        published_10yr_billions=-236.7,
         note=(
-            "Treasury's $320B is 6% from the repository's -$340B, so the "
-            "target is essentially this sentence. The problem is what it is "
-            "attached to: $320B is the yield on **$80 billion** of additional "
-            "funding, while the module scores **$16B/year (~$160B)** on top of "
-            "the IRA baseline — twice the dose against the single-dose "
-            "revenue figure. Treasury's $700B headline is the full package "
-            "including bank information reporting ($460B of it), which the "
-            "module does not implement at all. EXAMINED AND NOT REVISED "
-            "2026-09-02 (Wave 4; the reason is in "
-            "``target_revisions.EXAMINED_NOT_REVISED``): the dose is not the "
-            "only mismatch — Treasury scored its $80B on a **pre-IRA** "
-            "baseline in 2021, while this preset scores its increment on top "
-            "of the IRA's $80B, so a 6% agreement between the two would "
-            "measure nothing. SEARCHED AGAIN 2026-12-24 "
-            "(`planning/lanes/REVIEW_source_labels.md`): the FY2025 Budget scores "
-            "the nearest amount of money on top of the 2022 law (see the "
-            "alternatives). Its $341B may be where the -$340B came from, but it "
-            "is for $104B of money and before the cost, where this row has about "
-            "$160B and the module's score is after the cost. A later lane rebuilds "
-            "the comparison on the budget's own amount."
+            "$236,710M after the cost of the money. The table's list of receipt "
+            "effects has $341.0B for the same line, so the money is $104.3B. Until "
+            "2026-12-24 this row compared $16B a year of money with a figure of -$340B "
+            "that no document prints for it "
+            "(`double_enforcement.v1` -> `.v2`). A footnote on p. 165 says that a "
+            "fuller approach could add $353B to the savings."
         ),
         alternatives=(
-            "President's FY2025 Budget (March 2024), Table S-6, 'Extend investments "
-            "in IRS': -$236.7B over FY2025-2034, after the cost. The IRS's FY2025 "
-            "budget request (pp. IRS-2 and IRS-4) describes the same proposal as "
-            "$104B of new money that raises $341B of revenue.",
-            "CBO, publication 58390 (August 2022): the 2022 law's $79B of IRS "
-            "money raises revenue by $180.4B over FY2022-2031, before the cost "
-            "of the money.",
+            "The IRS's own FY2025 budget request (pp. IRS-2 and IRS-4) describes the "
+            "same plan as $104B of money that brings in $341B.",
+            "U.S. Treasury, The American Families Plan Tax Compliance Agenda (May 2021, "
+            "p. 18): about $320B of revenue for $80B of money, before the 2022 law and "
+            "before the cost.",
+        ),
+    ),
+    BenchmarkSource(
+        policy_id="irs_money_restored",
+        provenance=LINE_ITEM,
+        document=(
+            "Committee for a Responsible Federal Budget, 'Bill Would Raise Revenue by "
+            "Improving Tax Compliance'"
+        ),
+        publisher="Committee for a Responsible Federal Budget",
+        url=(
+            "https://www.crfb.org/blogs/"
+            "bill-would-raise-revenue-improving-tax-compliance"
+        ),
+        date="2026-05",
+        table="Text",
+        row=(
+            "The bill would likely reduce deficits by $100 billion or more over a "
+            "decade, and estimates of past bills suggest $100 billion to $200 billion"
+        ),
+        page="web page",
+        published_10yr_billions=-100.0,
+        also_printed_10yr_billions=(-200.0,),
+        note=(
+            "A rough range taken from CBO's estimates of earlier bills, for S. 4298 as "
+            "written, which starts in fiscal 2026. The page does not say in so many "
+            "words that the range is after the cost of the money. The lower end is the "
+            "amount it calls likely. No ``window`` is recorded because the page says "
+            "only \"over the next decade\". The row spends each of the bill's amounts a "
+            "year later, because fiscal 2026 is over."
+        ),
+        alternatives=(
+            "The Budget Lab at Yale, letter to Senator Warren (dated 24 March 2026): "
+            "about -$998B over 2026-2035, after the cost. It counts what people pay "
+            "because others are audited, which CBO leaves out.",
         ),
     ),
     # ------------------------------------------------------------------

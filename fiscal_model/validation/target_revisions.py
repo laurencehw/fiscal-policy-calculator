@@ -231,7 +231,7 @@ SOURCE_LABELS_FIRST_SCORED_COMMIT = "f451db9f81bbfbaf4bb3d623a7bc4ee549505c82"
 #: target for a row that had none. The two-commit split applies: the ledger rows
 #: land here and the commit that follows writes the figures into ``scenarios.py``
 #: and ``CBO_SCORE_MAP``.
-IRS_FUNDING_ENTERED_COMMIT = "pending (stamped in the following commit)"
+IRS_FUNDING_ENTERED_COMMIT = "6e84cc24dd85e787ee9111a2dd8a9501ed680427"
 IRS_FUNDING_ENTERED_DATE = "2026-12-24"
 
 #: Commit in which the three rows were first actually scored.

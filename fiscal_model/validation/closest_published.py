@@ -85,35 +85,6 @@ _ENTRIES: dict[str, NoPublishedScore] = {
             ),
         ),
     ),
-    "double_enforcement": NoPublishedScore(
-        reason=(
-            "I found no published score of this much extra enforcement money on top of the "
-            "2022 law."
-        ),
-        closest=(
-            ClosestFigure(
-                source="President's FY2025 budget, March 2024",
-                url="https://www.govinfo.gov/content/pkg/BUDGET-2025-BUD/pdf/BUDGET-2025-BUD-26.pdf",
-                text=(
-                    "More money for the IRS through 2034 would lower the deficit by $236.7B over "
-                    "FY2025-2034, after the cost of the money."
-                ),
-            ),
-            ClosestFigure(
-                source="IRS budget request, March 2024",
-                url="https://home.treasury.gov/system/files/266/02.-IRS-FY2025-CJ.pdf",
-                text="The same plan is $104B of new money that would bring in $341B.",
-            ),
-            ClosestFigure(
-                source="CBO, August 2022",
-                url="https://www.cbo.gov/publication/58390",
-                text=(
-                    "The $79B in the 2022 law would bring in $180.4B of revenue over "
-                    "FY2022-2031, before the cost of the money."
-                ),
-            ),
-        ),
-    ),
     "pillar_two_adoption": NoPublishedScore(
         reason=(
             "JCT published several estimates, and whether they raise or lose revenue depends "

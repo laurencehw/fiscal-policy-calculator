@@ -122,8 +122,11 @@ def build_macro_scenario(
 ) -> Any:
     """Build a MacroScenario from a scored policy result.
 
-    Spending policy impacts map to outlays, while tax policies map to receipts.
+    Spending policy impacts map to outlays, while tax policies map to receipts. A
+    tax policy that also spends money, such as more staff for the IRS, has both.
     """
+    from fiscal_model.policies_core import TaxPolicy
+
     if macro_scenario_cls is None:
         from fiscal_model.models.macro_adapter import MacroScenario
 
@@ -143,6 +146,9 @@ def build_macro_scenario(
     if is_spending_policy:
         receipts_change = np.zeros(horizon)
         outlays_change = np.array(net_deficit)
+    elif isinstance(policy, TaxPolicy) and np.any(result.static_spending_effect):
+        outlays_change = np.array(result.static_spending_effect)
+        receipts_change = outlays_change - net_deficit
     else:
         receipts_change = np.array(-net_deficit)
         outlays_change = np.zeros(horizon)

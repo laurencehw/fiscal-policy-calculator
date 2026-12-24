@@ -107,9 +107,9 @@ PRESET_ID_BY_LABEL: dict[str, str] = {
     "🌍 Pillar Two Adoption": "pillar-two-adoption",
     "🌍 Biden International Package (-$632B)": "international-package",
     # IRS enforcement
-    "🔍 IRA Enforcement Funding (-$180B)": "irs-enforcement-ira",
-    "🔍 Double IRS Enforcement": "irs-enforcement-double",
-    "🔍 High-Income Enforcement": "irs-enforcement-high-income",
+    "🔍 IRS Funding in the 2022 Law (-$101B)": "irs-enforcement-ira",
+    "🔍 Restore IRS Funding": "irs-enforcement-double",
+    "🔍 Add $5B a Year for IRS Audits": "irs-enforcement-high-income",
     # Drug pricing
     "💊 Expand Drug Negotiation": "drug-negotiation-expand",
     "💊 Universal Insulin Cap ($11B)": "insulin-cap-universal",
@@ -228,7 +228,7 @@ SCORE_ONLY_ALIAS_ID_BY_LABEL: dict[str, str] = {
 #: target of −851.0. A score-only label cannot live here; see
 #: :data:`SCORE_ONLY_ALIAS_ID_BY_LABEL`.
 LEGACY_LABEL_ALIASES: dict[str, str] = {
-    "🔍 High-Income Enforcement (-$250B)": "🔍 High-Income Enforcement",
+    "🔍 High-Income Enforcement (-$250B)": "🔍 Add $5B a Year for IRS Audits",
     "💊 Comprehensive Drug Reform (-$600B)": "💊 Comprehensive Drug Reform",
     "🌱 Carbon Tax \\$25/ton (-$1.0T)": "🌱 Carbon Tax \\$25/ton",
     "🌱 Extend IRA Credits Beyond 2032 ($400B)": "🌱 Extend IRA Credits Beyond 2032",
@@ -298,10 +298,16 @@ LEGACY_LABEL_ALIASES: dict[str, str] = {
     "🏥 Repeal ACA Premium Credits (-$1.1T)": "🏥 Repeal ACA Premium Credits",
     "📋 Cap Charitable Deduction (-$200B)": "📋 Cap Charitable Deduction",
     "🌍 Pillar Two Adoption (-$80B)": "🌍 Pillar Two Adoption",
-    "🔍 Double IRS Enforcement (-$340B)": "🔍 Double IRS Enforcement",
+    "🔍 Double IRS Enforcement (-$340B)": "🔍 Restore IRS Funding",
     "💊 Expand Drug Negotiation (-$500B)": "💊 Expand Drug Negotiation",
     "💊 International Reference Pricing (-$100B)": "💊 International Reference Pricing",
     "🏭 25% Steel/Aluminum Tariff (-$60B)": "🏭 25% Steel/Aluminum Tariff",
+    # 2026-12-24, lane REVIEW-irs-funding: the first figure was the revenue before the
+    # cost of the money, the second page moved to a bill in the Senate, and the third
+    # never priced audits of high-income people apart from others.
+    "🔍 IRA Enforcement Funding (-$180B)": "🔍 IRS Funding in the 2022 Law (-$101B)",
+    "🔍 Double IRS Enforcement": "🔍 Restore IRS Funding",
+    "🔍 High-Income Enforcement": "🔍 Add $5B a Year for IRS Audits",
 }
 
 #: Scorable presets first, then the Build-local score-only ids.

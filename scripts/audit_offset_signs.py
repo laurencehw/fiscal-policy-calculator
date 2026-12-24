@@ -18,8 +18,8 @@ offset it builds a synthetic revenue **increase** and a synthetic revenue
 * **Probe A — the function.**  ``estimate_behavioral_offset(+100)`` *and*
   ``(-100)`` on each instance.  This is the sign rule the class implements,
   independent of whether its own factories ever produce a negative static —
-  which matters, because ``IRSEnforcementPolicy`` cannot express a revenue
-  loss at all and its ``abs()`` would otherwise read as compliance.
+  which matters, because an ``abs()`` in a class whose factories only raise
+  revenue would otherwise read as compliance.
 * **Probe B — the score.**  ``FiscalPolicyScorer.score_policy(dynamic=False)``
   on both, comparing ``|final_deficit|`` with ``|static_deficit|`` over the
   window.
@@ -324,13 +324,16 @@ def build_cases() -> list[Case]:
             "IRSEnforcementPolicy",
             "enforcement.py",
             lambda: IRSEnforcementPolicy(
-                name="Enforcement +$16B/yr",
+                name="IRS enforcement +$2B/yr",
                 description="synthetic increase",
-                policy_type=PolicyType.INCOME_TAX,
-                annual_enforcement_spending_billions=16.0,
+                money={"enforcement": dict.fromkeys(range(2025, 2035), 2.0)},
             ),
-            None,
-            note="no cut direction: negative funding clamps the static to 0",
+            lambda: IRSEnforcementPolicy(
+                name="IRS enforcement -$2B/yr",
+                description="synthetic cut",
+                money={"enforcement": dict.fromkeys(range(2025, 2035), -2.0)},
+            ),
+            note="CBO's return already allows for how taxpayers adapt",
         ),
         Case(
             "EstateTaxPolicy",

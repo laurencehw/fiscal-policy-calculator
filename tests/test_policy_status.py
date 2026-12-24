@@ -88,7 +88,8 @@ def test_pre_2025_law_scores_are_flagged():
     assert "🌱 Repeal EV Credits (-$182B)" in flagged
     assert "🌱 Repeal IRA Clean Energy Credits (-$851B)" in flagged
     assert "🌱 Extend IRA Credits Beyond 2032" in flagged
-    assert "🔍 IRA Enforcement Funding (-$180B)" in flagged
+    assert "🔍 IRS Funding in the 2022 Law (-$101B)" in flagged
+    assert "🔍 Restore IRS Funding" not in flagged
     # Scored against the current-law cap path since PR #161, so not pre-2025.
     assert "📋 Repeal SALT Cap ($1.17T)" not in flagged
     # Later law changed what these two start from, but nothing like them was enacted.
@@ -107,7 +108,7 @@ def test_pre_2025_law_scores_are_flagged():
     # The IRS funding is the one score that starts from a law older than that, so it
     # names the law.
     older = {name for name in flagged if POLICY_STATUS_MAP[name].scored_against}
-    assert older == {"🔍 IRA Enforcement Funding (-$180B)"}
+    assert older == {"🔍 IRS Funding in the 2022 Law (-$101B)"}
     assert {POLICY_STATUS_MAP[name].scored_against for name in older} == {LAW_BEFORE_2022_ACT}
 
 

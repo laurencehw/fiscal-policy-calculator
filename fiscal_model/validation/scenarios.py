@@ -28,7 +28,12 @@ from ..credits import (
     create_restore_2021_childless_credit,
 )
 from ..employer_health_limit import create_employer_health_limit
-from ..enforcement import create_double_enforcement, create_ira_enforcement
+from ..enforcement import (
+    CBO_FEB_2024,
+    create_budget_2025_irs_funding,
+    create_ira_enforcement,
+    create_irs_funding_restored,
+)
 from ..estate import (
     ESTATE_MODE_RECEIPTS,
     create_eliminate_estate_tax,
@@ -1441,7 +1446,7 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
 #
 # 1. **A target a page shows is read from ``fiscal_model.app_data.CBO_SCORE_MAP``**,
 #    keyed by the ``preset`` field below, so these registries cannot drift away
-#    from what the app shows a user. The two rows no page shows any more carry
+#    from what the app shows a user. The rows no page shows any more carry
 #    their figure under ``expected_10yr`` instead.
 # 2. **These are reconstructions, not confirmations.** ``calibrated_to_target``
 #    records whether the module actually carries a constant fitted to reproduce
@@ -2107,61 +2112,85 @@ PHARMA_VALIDATION_SCENARIOS_COMPARE = {
 }
 
 
+# Money for the IRS, after its cost (planning/lanes/REVIEW_irs_funding.md). The
+# calculator follows the method CBO described in 2024, so a small gap to CBO says that
+# the method was applied as CBO applies it, and says little about whether CBO is right.
 ENFORCEMENT_VALIDATION_SCENARIOS_COMPARE = {
     "ira_enforcement": {
-        "description": "IRA IRS enforcement funding ($80B/10yr)",
-        "preset": "\U0001f50d IRA Enforcement Funding (-$180B)",
-        "policy_factory": create_ira_enforcement,
-        "official_source": (
-            "Congressional Budget Office, publication 58390 (August 2022)"
+        "description": "The 2022 law's $80B for the IRS",
+        "preset": "\U0001f50d IRS Funding in the 2022 Law (-$101B)",
+        "policy_factory": functools.partial(
+            create_ira_enforcement, edition=CBO_FEB_2024, start_year=2022
         ),
-        "benchmark_date": "2022-08",
-        "benchmark_url": "https://www.cbo.gov/publication/58390",
-        "calibrated_to_target": True,
-        "notes": "$80B of enforcement funding with a 3-year ramp.",
+        "window_first_year": 2022,
+        "official_source": "CBO, estimate of Public Law 117-169 (September 2022)",
+        "benchmark_date": "2022-09",
+        "benchmark_url": (
+            "https://www.cbo.gov/system/files/2022-09/PL117-169_9-7-22.pdf"
+        ),
+        "calibrated_to_target": False,
+        "notes": (
+            "The $79.6B CBO expected the IRS to spend over FY2022-2031, and the tax "
+            "it would collect."
+        ),
         "limitations": [
-            "The ROI path is a single marginal revenue-per-dollar multiplier (5.0, "
-            "chosen to land on the *superseded* target) with a ramp. CBO's estimate "
-            "separates enforcement, operations support, taxpayer services and systems "
-            "modernization, only part of which yields revenue.",
-            "The target moved in Wave 4 (ira_enforcement.v1 -> .v2) to CBO's "
-            "own current figure — 'revenues will increase by $180.4 billion "
-            "over the 2022-2031 period' — which explicitly revises the $203.7B "
-            "the superseded -$200B sat 2% below.",
-            "Both the target and the model score the *revenue* side. CBO's net "
-            "deficit effect is roughly $101B once the $79B appropriation is "
-            "counted, and CBO says the act provides $79B of total IRS funding "
-            "of which $46B is enforcement, where this module assumes $80B of "
-            "enforcement funding — so the module prices a larger dose than the "
-            "one CBO scored.",
+            "The calculator follows CBO's account of its method from February 2024. CBO "
+            "made this estimate 17 months earlier, with an older version.",
+            "Nine tenths of the money counts as enforcement and operations support in "
+            "every year, which is their share of the law's total. CBO's table gives one "
+            "amount a year for all of the IRS.",
+            "What people pay because others are audited is left out, as CBO leaves it "
+            "out.",
         ],
     },
     "double_enforcement": {
-        "description": "Double IRS enforcement beyond IRA levels",
-        "preset": "\U0001f50d Double IRS Enforcement",
-        "policy_factory": create_double_enforcement,
-        "official_source": UNPUBLISHED_FIGURE_SOURCE,
-        "benchmark_date": None,
-        "benchmark_url": None,
+        "description": "The 2025 budget's extra money for the IRS",
+        "policy_factory": create_budget_2025_irs_funding,
+        "expected_10yr": -236.7,
+        "official_source": "President's budget for fiscal 2025, Table S-6",
+        "benchmark_date": "2024-03",
+        "benchmark_url": (
+            "https://www.govinfo.gov/content/pkg/BUDGET-2025-BUD/pdf/"
+            "BUDGET-2025-BUD-26.pdf"
+        ),
         "calibrated_to_target": False,
-        "notes": "$16B/year of additional enforcement above the IRA baseline.",
+        "notes": "$104.3B over FY2025-2034, to carry on from the 2022 law's money.",
         "limitations": [
-            "Poor: the module applies a lower base ROI (4.0) and a faster "
-            "diminishing-returns factor (0.80) to a $16B/yr increment, which compounds "
-            "to far less yield than the estimate the target comes from. Neither "
-            "constant was ever fit to this benchmark.",
-            "The target was credited to the U.S. Treasury's 'The Case for a Robust "
-            "Attack on the Tax Gap' (2021) and to Sarin and Summers, and neither "
-            "scores this much money on top of the 2022 law. It assumes sustained funding whose revenue arrives partly "
-            "outside the module's 4-year ramp and 10-year window.",
-            "Examined and deliberately not moved in Wave 4 "
-            "(target_revisions.EXAMINED_NOT_REVISED). Treasury's American "
-            "Families Plan Tax Compliance Agenda prints '$320 billion', 6% "
-            "from the carried -$340B — but that is the yield on an $80B "
-            "increase in the IRS budget scored on a *pre-IRA* baseline, where "
-            "this preset scores ~$160B stacked on top of the IRA's $80B. "
-            "Adopting it would produce a 6% agreement between two figures that "
-            "are not estimates of the same reform.",
+            "The Treasury made this estimate, and the calculator follows CBO. On the "
+            "same money the budget expects $3.27 of tax for each dollar and the "
+            "calculator $2.59.",
+            "The budget does not say here what the money is for. The calculator counts "
+            "it as taxpayer services and modernization until FY2030, because it brings "
+            "in no tax before FY2029, and nine tenths of it as enforcement and support "
+            "after that.",
+        ],
+    },
+    "irs_money_restored": {
+        "description": "Give the IRS $83.7B again, over FY2027-2032",
+        "preset": "\U0001f50d Restore IRS Funding",
+        "policy_factory": create_irs_funding_restored,
+        "window_first_year": 2026,
+        "official_source": "Committee for a Responsible Federal Budget",
+        "benchmark_date": "2026-05",
+        "benchmark_url": (
+            "https://www.crfb.org/blogs/bill-would-raise-revenue-improving-tax-"
+            "compliance"
+        ),
+        "calibrated_to_target": False,
+        "notes": (
+            "The amounts in the Stop CHEATERS Act (S. 4298), each spent a year later "
+            "than the bill says."
+        ),
+        "limitations": [
+            "The committee says the bill would likely lower deficits by $100B or more, "
+            "and that past estimates suggest $100B to $200B. Those estimates are CBO's, "
+            "and the calculator uses CBO's method, so the two are not independent.",
+            "The Yale Budget Lab puts the same bill at about $998B after its cost. It "
+            "counts what people pay because others are audited, which CBO and the "
+            "calculator leave out.",
+            "The score starts from CBO's February 2026 projection of IRS money. The "
+            "appropriations of January 2026 came later, with less money for the IRS "
+            "than that.",
         ],
     },
 }

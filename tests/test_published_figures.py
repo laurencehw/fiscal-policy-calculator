@@ -19,7 +19,6 @@ from fiscal_model.validation.scorecard import cached_default_scorecard
 NO_PUBLISHED_FIGURE = {
     "cap_charitable",
     "cap_employer_health",
-    "double_enforcement",
     "eliminate_step_up",
     "expand_drug_negotiation",
     "international_reference_pricing",

@@ -11,7 +11,6 @@ from api import ResultCredibilityModel, _build_preset_policy
 from fiscal_model import pharma
 from fiscal_model.app_data import CBO_SCORE_MAP, PRESET_POLICIES
 from fiscal_model.baseline import APP_DEFAULT_START_YEAR
-from fiscal_model.enforcement import create_double_enforcement
 from fiscal_model.methods_manifest import DEFAULT_METHODS_MODULES_PATH
 from fiscal_model.preset_ids import label_for_preset_id
 from fiscal_model.scoring import FiscalPolicyScorer
@@ -125,29 +124,6 @@ def test_the_api_passes_on_the_reason_and_the_closest_figures():
 
 def _limitations(preset_id: str) -> str:
     return " ".join(PUBLIC_LIMITATIONS[preset_id])
-
-
-def test_the_enforcement_page_describes_the_modules_arithmetic():
-    policy = create_double_enforcement()
-    cost = policy.annual_enforcement_spending_billions
-    first = policy.base_roi_multiplier * (1 + policy.voluntary_compliance_boost)
-    each_billion = [first * policy.diminishing_returns_factor**k for k in range(int(cost))]
-    left = policy.estimate_static_revenue_effect(0)
-    assert left == pytest.approx(sum(each_billion) - cost)
-    assert (cost, round(left + cost)) == (16.0, 22)
-    assert policy.diminishing_returns_factor == 0.8
-    assert round(first, 1) == 4.6
-    assert [round(x, 2) >= 1.0 for x in each_billion] == [True] * 7 + [False] * 9
-    assert policy.estimate_behavioral_offset(left) == pytest.approx(0.05 * left)
-    text = _limitations("irs-enforcement-double")
-    for figure in ("$22B", "$16B", "5%", "20% less", "$4.6B", "the eighth", "more than half"):
-        assert figure in text
-    # The FY2025 budget: $341B of revenue for $104B of new money.
-    assert 341 - 104 == round(236.7)
-    assert "$236.7B, after the cost, from about two thirds as much money" in text
-    assert 0.6 < 104 / (10 * cost) < 0.7
-    ten_years = 10 * 0.95 * left
-    assert 0.24 < ten_years / 236.7 < 0.27
 
 
 def test_the_negotiation_page_checks_the_method_on_the_law_cbo_scored():

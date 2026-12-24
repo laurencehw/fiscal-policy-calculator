@@ -65,6 +65,10 @@ JCT JCX-46-21; and the employer health and $25 carbon tax entries against CBO's
 high-cost employer plans was repealed by the Further Consolidated Appropriations
 Act, 2020 (20 December 2019). The $50 carbon tax entry rests on Tax Foundation's
 report of 6 November 2019.
+
+The entry for the IRS funding bill was checked against the text of S. 4298 (Stop
+CHEATERS Act, 15 April 2026) and Senator Warren's one-page summary of it. A bill that
+has not passed lapses when the 119th Congress ends on 3 January 2027.
 """
 
 from __future__ import annotations
@@ -81,6 +85,9 @@ TARIFF_STATUS_AS_OF = "2026-12-23"
 #: health, gains-at-death, investment income tax and carbon tax entries were last
 #: checked.
 TODAYS_LAW_STATUS_AS_OF = "2026-12-23"
+
+#: When the entry for the IRS funding bill was last checked.
+IRS_FUNDING_STATUS_AS_OF = "2026-12-24"
 
 #: What the five tariff scores are changes from, as a phrase that completes
 #: "measured against ...".
@@ -288,14 +295,20 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         "rate permanent instead.",
     ),
     # ── Enacted, then mostly taken back ──────────────────────────────────
-    "🔍 IRA Enforcement Funding (-$180B)": PolicyStatus(
+    "🔍 IRS Funding in the 2022 Law (-$101B)": PolicyStatus(
         "partially",
         "Enacted in the Inflation Reduction Act of August 2022, and later laws took "
-        "most of the money back. This preset reconstructs CBO's 2022 score of the "
-        "provision as enacted, so it is not new revenue on top of today's law.",
+        "most of the money back. This score starts from the law before that act, so it "
+        "is not new revenue on top of today's law.",
         pre_2025_law=True,
         scored_against=LAW_BEFORE_2022_ACT,
         as_of=TODAYS_LAW_STATUS_AS_OF,
+    ),
+    "🔍 Restore IRS Funding": PolicyStatus(
+        "proposed",
+        "Not enacted. The Stop CHEATERS Act (S. 4298, April 2026) would give the IRS "
+        "these amounts, starting a year earlier. The House version is H.R. 9736.",
+        as_of=IRS_FUNDING_STATUS_AS_OF,
     ),
     # ── Deficit options and analytic designs ─────────────────────────────
     "📋 Limit the Employer Health Exclusion (-$826B)": PolicyStatus(
@@ -433,6 +446,7 @@ def get_policy_status(preset_name: str | None) -> PolicyStatus | None:
 
 
 __all__ = [
+    "IRS_FUNDING_STATUS_AS_OF",
     "LAW_BEFORE_2022_ACT",
     "POLICY_STATUS_MAP",
     "STATUS_AS_OF",
