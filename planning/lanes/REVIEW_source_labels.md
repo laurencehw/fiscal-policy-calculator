@@ -162,3 +162,95 @@ not, they pass on the reason and the closest published figures in its place.
   get their own change.
 * It does not add closest figures for the thirteen proposals that never had a comparison
   figure.
+
+## 6. Amendment, 2026-12-24, before either comparison moved
+
+*Written after the pages in §2 were built, with no pull request open, and committed before the
+code it describes.*
+
+### 6.1 Two of the eleven do have a published score
+
+For most rows §2.3 says that nobody has published a score. That is a claim about everything
+ever published, so I searched again for all eleven before letting the site make it. Two of
+them do have a published score of the same policy. $B over ten years:
+
+| row | compared with today | published score | calculator | gap today | gap after |
+|---|--:|--:|--:|--:|--:|
+| `steel_tariff_25` | −60 | **−123.9** | −214.9 | 258.1% | **73.4%** |
+| `ctc_extension` | 600 | **692.8** | 600.0 | 0.0% | **13.4%** |
+
+* **Steel and aluminum.** [Tax Foundation's tariff tracker of 3 March
+  2025](https://www.wita.org/?p=52233), in the copy kept by the Washington International Trade
+  Association, lists "Expanded Steel and Aluminum Tariffs" at $123.9B conventional and
+  $123.5B dynamic, before other countries respond. It is the 25% tariff on every country,
+  measured from the tariffs in force before it. The tracker itself now shows only today's
+  50% version.
+* **The child credit.** The [Tax Policy Center, May
+  2025](https://taxpolicycenter.org/sites/default/files/2025-05/Options-to-Reform-the-Child-Tax-Credit-in-the-2025-Tax-Debate.pdf),
+  Table 1 on page 5, puts "TCJA CTC changes only" at $692.8B over FY2025–2034. That is the
+  $2,000 credit without the $500 credit for other dependents, which is the policy in this row.
+
+I know of no score of the policy in the other nine rows.
+
+### 6.2 What changes in the plan
+
+1. **Both comparisons move onto the published score.** The rule is that a row is compared
+   with a published score of its policy where there is one, whichever way its gap goes. One
+   of these gaps falls and the other rises. Each new figure enters the target ledger in one
+   commit and is first scored in the next.
+2. **The child credit row leaves the tuned group.** Its yearly amount was set to give 600,
+   and that amount does not change. Its gap to 692.8 is therefore a finding.
+3. **Six pages, not eight, say that there is no published score.** The other two go back to
+   showing a comparison.
+4. **The sentences claim less.** They say "I found no published score of …" where §2.3 says
+   that nobody has published one.
+5. **Four rows get a closer figure than the one in §2.3**, printed first:
+
+   | row | added |
+   |---|---|
+   | `repeal_ptc` | [CBO, July 2017](https://www.cbo.gov/system/files/115th-congress-2017-2018/costestimate/52939-hr1628amendment.pdf), Table 3: a bill that ended the credits in 2020 would have cut their cost by 530 over FY2017–2026. |
+   | `double_enforcement` | [President's FY2025 budget, March 2024](https://www.govinfo.gov/content/pkg/BUDGET-2025-BUD/pdf/BUDGET-2025-BUD-26.pdf), Table S-6: about 104 of extra money would have brought in about 341, or 236.7 after its cost, over FY2025–2034. |
+   | `expand_drug_negotiation` | [President's FY2024 budget, March 2023](https://www.govinfo.gov/content/pkg/BUDGET-2024-BUD/pdf/BUDGET-2024-BUD-26.pdf), Table S-6: expanding the negotiation would have saved 160 over FY2024–2033. It does not say how many drugs. |
+   | `repeal_individual_amt` | [JCT, November 2017](https://www.finance.senate.gov/imo/media/doc/11.9.17%20JCT.pdf), page 2: repeal from 2018 would have cost 706.7 over FY2018–2027, on the law before the 2017 act. [Tax Foundation, June 2021](https://taxfoundation.org/eliminating-the-alternative-minimum-tax/): repeal from 2022 would have cost 395.1 over ten years, on the law before July 2025. |
+
+6. **Build** lists the steel tariff at −123.9, not at −214.9, and the archived child credit
+   extension at 692.8.
+
+The 341 in the FY2025 budget is within 1.5% of the 340 that `double_enforcement` compares
+with. It is not a score of that row's policy. It is for about two thirds of the money, and it
+is before the money is paid for, while the calculator's figure is after.
+
+### 6.3 What I expect now
+
+I worked these out with a script that writes nothing before writing this section. No
+calculator score moves.
+
+| reading | on the branch today | after |
+|---|--:|--:|
+| Published comparisons | 103 of 114 | **105 of 114** |
+| of those that are not option checks | 59 of 70 | **61 of 70** |
+| Real proposals | 33.6% over 51 | **29.7% over 52** |
+| with a published figure only | 28.6% over 46 | **29.2% over 48** |
+| Tuned rows | 3.8% over 17 | **4.1% over 16** |
+| with a published figure only | 4.6% over 13 | **4.6% over 13** |
+| Real proposals, withdrawn rows put back | 47.3% over 53 | **43.3% over 54** |
+| Held-out test, child credit row | 33.3% | **15.4%** |
+| Held-out test, all 19 rows | 32.5% | **31.6%** |
+
+**The average for real proposals falls by four points because a comparison figure changed.
+The calculator did not get closer to anything.** The average over the rows with a published
+figure rises, and it is printed beside the other one.
+
+No starting package changes. The packages leave out every tariff and every archived row.
+
+### 6.4 Two weak points in the new figures
+
+* **The steel figure may be misprinted.** In the other five lines of the same list the dynamic
+  figure is 86% of the conventional one. In this line it is 99.7%. If the $123.5B is right, the
+  conventional figure would be about $143B and the gap 50%. I found no second copy to check it
+  against.
+* **The child credit row runs on other years than its figure.** The calculator's run covers
+  FY2026–2035, ten full years at 60. The Tax Policy Center's covers FY2025–2034, with nothing in
+  the first year and half as much in the second. On those years the calculator's amount would
+  come to 540, which is 22% under. A later change will run every row on the years of its
+  published figure.
