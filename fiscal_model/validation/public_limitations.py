@@ -494,8 +494,8 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "$97B.",
         "On six earlier CBO estimates, the calculator's extra tax is 13% away on average "
         "and 27% at most.",
-        f"{_IRS_OTHERS_LEFT_OUT} The Budget Lab at Yale counts it, and has the bill lower "
-        "the deficit by about $998B over 2026-2035.",
+        f"{_IRS_OTHERS_LEFT_OUT} The Budget Lab at Yale counts it, and has the bill raise "
+        "about $998B over 2026-2035 after its cost.",
         f"{_IRS_LATER_LAW} Counting that would put this score between about $103B and "
         "$130B, depending on which years lose the money.",
         "The money ends in FY2032, so the extra tax falls from $51.5B that year to $13.8B "

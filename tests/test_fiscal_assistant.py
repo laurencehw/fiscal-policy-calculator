@@ -194,7 +194,6 @@ class TestTools:
             "aca-ptc-repeal",
             "charitable-deduction-cap",
             "pillar-two-adoption",
-            "irs-enforcement-double",
             "drug-negotiation-expand",
             "drug-reference-pricing",
         ],

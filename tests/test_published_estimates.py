@@ -58,6 +58,8 @@ PENDING_PRESET_FILES = {
     "estate-repeal",
     "fdii-repeal",
     "gilti-reform",
+    "irs-enforcement-double",
+    "irs-enforcement-ira",
     "niit-expand",
     "salt-deduction-eliminate",
     "ss-cap-90pct",
@@ -196,6 +198,8 @@ def test_a_pending_scorecard_target_is_the_target_the_scorecard_uses() -> None:
         "estate-repeal": "eliminate_estate_tax",
         "fdii-repeal": "export_deduction_repeal",
         "gilti-reform": "foreign_profits_full_rate",
+        "irs-enforcement-double": "irs_money_restored",
+        "irs-enforcement-ira": "ira_enforcement",
         "niit-expand": "expand_niit",
         "ss-cap-90pct": "ss_cap_90_pct",
         "ss-cap-eliminate": "ss_eliminate_cap",
@@ -215,6 +219,13 @@ def test_a_pending_scorecard_target_is_the_target_the_scorecard_uses() -> None:
         (target,) = [r for r in load_ledger()[preset_id] if r["is_scorecard_target"]]
         live = live_target_for(policy_id)
         source = source_for(policy_id)
+        if live is not None and live.is_range:
+            assert target["deficit_range_billions"] == {
+                "low": live.published_low_10yr_billions,
+                "high": live.published_high_10yr_billions,
+            }
+            assert target["window"]["label"].startswith("ten years; the page")
+            continue
         if live is None:
             figure, window = source.published_10yr_billions, source.window
         else:
@@ -515,8 +526,11 @@ def test_a_spread_across_organizations_is_one_record_per_organization() -> None:
         for record in records:
             if record["deficit_range_billions"] is None:
                 continue
-            match = record["provenance"]["carried_from"]["match"]
-            assert match.get("bound") == "range", record["estimate_id"]
+            carried = record["provenance"]["carried_from"]
+            if carried is None:  # Not from the repository's files: its own range.
+                assert record["publisher_label"] is None, record["estimate_id"]
+                continue
+            assert carried["match"].get("bound") == "range", record["estimate_id"]
     tariff = {r["estimator"]: r for r in load_ledger()["tariff-reciprocal"]}
     assert set(tariff) == {"crfb", "tax_foundation", "yale_budget_lab"}
     assert tariff["crfb"]["publisher_label"] is None
