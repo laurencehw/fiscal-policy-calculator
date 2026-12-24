@@ -107,6 +107,15 @@ _CLAIMS = (
     "counted returns through the April 2026 deadline. Treasury prints those "
     "counts as minimums, so late-filed returns are missing."
 )
+_SALT_2023 = (
+    "The state and local taxes people could deduct come from 2023 tax returns "
+    "and are not raised to today's level, so the score is too low."
+)
+_SALT_RESPONSE = (
+    "The score includes 5% for responses to the change, such as states that "
+    "raise taxes once people can deduct more of them. CBO and the Yale Budget "
+    "Lab support the direction. I found no source for the size."
+)
 _CORPORATE = (
     "The score starts from the corporate taxes CBO projected in February 2026. "
     "The only response it counts is companies reporting more or less profit in "
@@ -179,9 +188,10 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     "tcja-extension-no-salt-cap": (
         _PUBLISHED_TCJA_AMOUNTS,
-        "The cost of dropping the SALT cap is the calculator's own estimate. "
-        "CBO prints one net figure for all the law's changes to itemized "
-        "deductions, so there is no published cost for the cap alone.",
+        "The cost of dropping the SALT cap comes from the Penn Wharton Budget "
+        "Model's 2024 estimates, year by year through 2034. For 2035 it keeps "
+        "growing at the rate of 2031 to 2034. CBO prints only one net figure for "
+        "all the law's changes to itemized deductions.",
     ),
     "tcja-rates-only": (
         _PUBLISHED_TCJA_AMOUNTS,
@@ -240,6 +250,10 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "abroad (BEAT).",
     ),
     "international-package": (
+        "Most of this score is the tax on foreign subsidiaries' profits, and its "
+        "settings were chosen so that this part came to about $280B, a rounded "
+        "figure from before I had the Treasury's own table, which has $374B. So "
+        "this page is not a test of the calculator.",
         "The calculator scores three of the package's provisions (GILTI, FDII "
         "and the undertaxed-profits rule) and none of its anti-inversion and "
         "base-protection rules.",
@@ -256,9 +270,15 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     # --- AMT ---------------------------------------------------------------
     "amt-extend-tcja-relief": (
-        "The calculator misses the published score by about two thirds. CBO "
-        "scored the AMT inside a full TCJA extension, where lower regular rates "
-        "push more filers into the AMT than a standalone extension would.",
+        "The calculator comes out more than a third below the published score. "
+        "CBO counted the relief as part of extending the whole 2017 law, and that "
+        "law's lower regular rates push more people into the AMT, so the relief is "
+        "worth more there than on its own.",
+        "The calculator starts from the Tax Policy Center's April 2025 projection "
+        "of how many people would have paid the AMT, and how much, once the relief "
+        "ended.",
+        "CBO's figure covers FY2025-2034, and the relief costs next to nothing in "
+        "the first of those years. Over them the calculator would give $742B.",
     ),
     "amt-repeal-individual": (
         "The cost is what CBO projects the AMT will collect in each year. Tax "
@@ -336,12 +356,15 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "billion, 5% above it.",
     ),
     "ctc-extension": (
-        "The yearly cost is a fixed $60B. It was set to match a $600B reference "
-        "figure that I could not trace to any document, so this score is not built "
-        "up from families' tax returns.",
+        "I work the credit out for each family in the Census Bureau's survey, "
+        "weighted to match IRS counts of 2023 tax returns. The survey file has "
+        "wages but no self-employment income, so it gets some families' credits "
+        "wrong.",
+        "The page shows the average of the ten years in every year, and the "
+        "calculator assumes that nobody works more or less because of the credit.",
         "The Tax Policy Center's figure covers FY2025-2034, and the extension "
         "costs nothing in the first of those years. Over them this calculator "
-        "would give $540B, 22% less than the published $692.8B.",
+        "would give $720B, 4% more than the published $692.8B.",
     ),
     "eitc-childless-expansion": (
         "I work the credit out for each family in the Census Bureau's survey, on "
@@ -358,9 +381,11 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "it.",
     ),
     "aca-ptc-extend-enhanced": (
-        "The calculator's annual credit cost was set near the published figure "
-        "before the target was revised, so a close fit here says less than it "
-        "seems.",
+        "The yearly cost was set so that the ten years come to about $350B, the "
+        "figure CBO and the Joint Committee on Taxation published in September "
+        "2025. A close match with it is therefore not a test.",
+        "The calculator does not work the cost out from enrollment or premiums. "
+        "The yearly amounts grow with CBO's projection of the economy.",
     ),
     "aca-ptc-repeal": (
         "The calculator starts from CBO's projection of what the credits cost, "
@@ -416,13 +441,10 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     # --- Tax expenditures ---------------------------------------------------
     "salt-cap-repeal": (
-        "The state and local taxes people could deduct come from 2023 tax returns "
-        "and are not raised to today's level, so the score is too low.",
+        _SALT_2023,
         "People who would start to itemize once the cap is gone are left out, "
         "which also makes the score too low.",
-        "The score includes 5% for responses to the change, such as states that "
-        "raise taxes once people can deduct them again. CBO and the Yale Budget "
-        "Lab support the direction. I found no source for the size.",
+        _SALT_RESPONSE,
         "The same method falls short of a second published figure by more. The "
         "Joint Committee on Taxation estimated in July 2025 that today's cap "
         "raises $946B over fiscal 2025 to 2034, compared with letting the cap "
@@ -433,8 +455,10 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     "salt-cap-40k-permanent": (
         _NO_ROW,
-        "Households that start itemizing under a $40,000 cap are not observed in "
-        "IRS data from the $10,000-cap years, so the cost is likely understated.",
+        _SALT_2023,
+        "IRS data from the $10,000-cap years do not show who would start to "
+        "itemize under a $40,000 cap, which also makes the score too low.",
+        _SALT_RESPONSE,
     ),
     "cap-employer-health-exclusion": (
         "The score counts health insurance premiums. CBO also counts what goes "
@@ -581,9 +605,13 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "other use of the revenue.",
     ),
     "ira-clean-energy-repeal": (
-        "CBO's figure is a projection of how many firms and households will "
-        "claim uncapped credits, and such projections have roughly doubled since "
-        "2022, so the target itself is uncertain.",
+        "The calculator does not work this score out. It spreads one typed-in "
+        "total, $783B, evenly over the ten years. That is an older reference "
+        "figure that I could not find in any CBO or Joint Committee on Taxation "
+        "document. So the distance from Tax Foundation's $851B is not a test.",
+        "What the credits cost has been revised a great deal. The same Tax "
+        "Foundation testimony puts it at about $1.2 trillion over the same years, "
+        "on the Treasury's and the Joint Committee's newest estimates then.",
     ),
     "ira-clean-energy-extend": (
         _NO_ROW,

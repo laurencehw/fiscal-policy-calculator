@@ -136,6 +136,40 @@ def test_the_surtax_sentences_name_the_income_column_the_model_reads():
         assert ("all taxable income above the threshold" in text) is not on_agi, preset_id
 
 
+@pytest.mark.parametrize(
+    ("preset_id", "sentence"),
+    [
+        ("ctc-extension", "this calculator would give ${total:.0f}B, {above:.0f}% more"),
+        ("amt-extend-tcja-relief", "the calculator would give ${total:.0f}B"),
+    ],
+)
+def test_a_page_quotes_its_own_score_on_the_published_years(preset_id, sentence):
+    """Both published figures cover FY2025-2034, a year earlier than the page."""
+    from api import _build_preset_policy
+
+    policy, use_real_data = _build_preset_policy(resolve_preset(preset_id))
+    scorer = FiscalPolicyScorer(start_year=2025, use_real_data=use_real_data)
+    total = sum(scorer.score_policy(policy).final_deficit_effect)
+    # The Tax Policy Center's figure for the credit, which its sentence names.
+    text = sentence.format(total=total, above=100 * (total / 692.8 - 1))
+    assert text in " ".join(PUBLIC_LIMITATIONS[preset_id])
+
+
+def test_the_pages_with_a_set_amount_name_that_amount():
+    """Each says where its amount came from, so the amount must be the module's."""
+    from fiscal_model.climate import CLIMATE_BASELINE
+    from fiscal_model.tax_expenditures import TaxExpenditureType, create_repeal_salt_cap
+    from fiscal_model.tax_expenditures_core import BEHAVIORAL_ELASTICITIES
+
+    assert f"${CLIMATE_BASELINE['ira_total_10yr_billions']:.0f}B, evenly" in " ".join(
+        PUBLIC_LIMITATIONS["ira-clean-energy-repeal"]
+    )
+    assert create_repeal_salt_cap().expenditure_type is TaxExpenditureType.SALT
+    share = BEHAVIORAL_ELASTICITIES[TaxExpenditureType.SALT]
+    for preset_id in ("salt-cap-repeal", "salt-cap-40k-permanent"):
+        assert f"includes {share:.0%} for responses" in " ".join(PUBLIC_LIMITATIONS[preset_id])
+
+
 def test_the_salt_page_quotes_the_second_check_of_its_method():
     """The Joint Committee's score of the $40,000 cap and the calculator's own."""
     from fiscal_model.validation.scorecard import cached_default_scorecard
