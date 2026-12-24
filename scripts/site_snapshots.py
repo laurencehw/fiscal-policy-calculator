@@ -145,6 +145,8 @@ CREDIBILITY_KEYS = (
     "own_row_model_billions",
     "own_row_window",
     "own_row_scored_window",
+    "no_score_reason",
+    "closest_published",
 )
 
 

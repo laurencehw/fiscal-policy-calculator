@@ -476,6 +476,7 @@ def _scorecard_index() -> dict[str, dict]:
             "url": e.benchmark_url,
             "category": e.category,
             "provenance": e.provenance,
+            "target_is_published": e.target_is_published,
             "calibrated_to_target": e.calibrated_to_target,
             "declared_calibrated_to_target": e.declared_calibrated_to_target,
             "carried_from_published": e.carried_from_published,
@@ -575,10 +576,12 @@ def _range_clause(entry: dict) -> str:
 
 
 def _provenance_clause(entry: dict) -> str:
-    """Name a target that is not a published figure. Six rows still are not."""
+    """Say so when nobody published the figure the row compares with."""
+    if entry["target_is_published"]:
+        return ""
     if str(entry.get("provenance", "")) == "model_estimate":
         return " The target itself is this model's own estimate, not a published score."
-    return ""
+    return " That figure is not a published score of this policy."
 
 
 def _caption(entry: dict, tier: str) -> str:

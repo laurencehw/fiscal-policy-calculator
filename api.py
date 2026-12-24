@@ -426,6 +426,14 @@ class YearlyEffect(BaseModel):
     dynamic_effect: float | None = None  # Billions; dynamic scoring only
 
 
+class ClosestFigureModel(BaseModel):
+    """A published figure for a policy near one that nobody has scored."""
+
+    source: str
+    url: str
+    text: str
+
+
 class ResultCredibilityModel(BaseModel):
     """Accuracy context attached to one score.
 
@@ -482,6 +490,10 @@ class ResultCredibilityModel(BaseModel):
     withheld_class_label: str | None = None
     withheld_class_rows: int = 0
     withheld_class_designs: int = 0
+    #: Set only where the comparison figure on file is not a published score. The
+    #: ``own_row_*`` fields are then empty.
+    no_score_reason: str | None = None
+    closest_published: list[ClosestFigureModel] = Field(default_factory=list)
 
 
 class ScorePolicyResponse(BaseModel):

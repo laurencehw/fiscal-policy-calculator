@@ -86,6 +86,9 @@ def test_the_rows_run_on_other_years_are_the_ones_listed(rows):
 def test_a_proposal_page_carries_both_sets_of_years(rows):
     for preset_id, policy_id in PRESET_ID_TO_SCORECARD_ID.items():
         own = own_row_for(label_for_preset_id(preset_id))
+        if not rows[policy_id].target_is_published:
+            assert own is None, preset_id
+            continue
         assert own is not None, preset_id
         assert own.scored_window == rows[policy_id].scored_window, preset_id
     salt = own_row_for(label_for_preset_id("salt-cap-repeal"))

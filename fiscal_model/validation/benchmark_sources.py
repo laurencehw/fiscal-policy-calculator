@@ -749,6 +749,10 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "as the ``pl119_21_child_tax_credit`` benchmark, so adopting it "
             "here would score one JCT row as two benchmarks."
         ),
+        alternatives=(
+            "JCT, JCX-35-25: +$816.8B over FY2025-2034 for P.L. 119-21's $2,200 "
+            "credit, which rises with prices.",
+        ),
     ),
     BenchmarkSource(
         policy_id="extend_tcja_amt",
@@ -1061,6 +1065,9 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "spending' subtotal, which adds 1332 waivers, the Basic Health "
             "Program and risk adjustment, is $1,316B. Baseline projections, "
             "not repeal scores.",
+            "CBO/JCT, publication 51298 (February 2026), the same table: $852B + "
+            "$107B = $959B over FY2026-2035, after the larger credits lapsed. "
+            "Also a projection.",
         ),
     ),
     BenchmarkSource(
@@ -1482,8 +1489,10 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "ever priced."
         ),
         alternatives=(
-            "Tax Foundation tariff tracker, Section 232 steel + aluminum + "
-            "copper at 50%: $341.4B conventional / $235.9B dynamic, 2026-2035.",
+            "Tax Foundation tariff tracker (updated 23 November 2026), Table 5, "
+            "Section 232 steel, aluminum and copper, mostly at 50%: $311.0B "
+            "conventional / $213.4B dynamic, 2026-2035. The row read $341.4B / "
+            "$235.9B when this record was written.",
             "CRFB (1 April 2026), cutting the derivative rate 50%->25% while "
             "applying it to full product value: +$70B through FY2036, revised "
             "to -$90B once the proclamation landed.",
@@ -1676,6 +1685,11 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "baseline in 2021, while this preset scores its increment on top "
             "of the IRA's $80B, so a 6% agreement between the two would "
             "measure nothing."
+        ),
+        alternatives=(
+            "CBO, publication 58390 (August 2022): the 2022 law's $79B of IRS "
+            "money raises revenue by $180.4B over FY2022-2031, before the cost "
+            "of the money.",
         ),
     ),
     # ------------------------------------------------------------------
@@ -2308,6 +2322,10 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "Nearest single figure: CBO Options 2017-2026, 50th-percentile "
             "cap, -$429B deficit effect (4.7% from the carried target, but a "
             "different cap design and an eight-year-older window).",
+            "Newest: CBO Options 2027-2036, Option 41 alternative 3, limits of "
+            "$12,000 for one person and $29,100 for a family from 2030: "
+            "-$825.7B over FY2027-2036. Carried as "
+            "`employer_health_limit_median`.",
         ),
     ),
     BenchmarkSource(
@@ -2594,6 +2612,9 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "carryover basis.",
             "Tax Foundation *Options 3.0* Option 15: -$206.4B over "
             "2027-2036, carryover basis, no exclusion.",
+            "CBO Options 2027-2036, Option 47 alternative 2, gains taxed at "
+            "death with no exemption: -$757.5B over FY2027-2036. Carried as "
+            "`gains_at_death_no_exemption`.",
         ),
     ),
     BenchmarkSource(
@@ -2960,6 +2981,13 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "(4) of planning/HIGH_STAKES_ACCURACY.md is open and "
             "planning/lanes/HSB_h9_provenance.md carries the one-commit edit."
         ),
+        alternatives=(
+            "FY2025 Budget (March 2024), Table S-6: -$200B over FY2025-2034 for "
+            "expanded negotiation together with rebates and out-of-pocket caps "
+            "in the commercial market.",
+            "CBO, publication PL117-169 (7 September 2022), Table 1, sec. 11001: "
+            "-$98.5B over FY2022-2031 for the 2022 law's own program.",
+        ),
     ),
     BenchmarkSource(
         policy_id="international_reference_pricing",
@@ -3002,6 +3030,11 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "open, and this is the reconstruction tier's single largest "
             "error, so withdrawing it is exactly the move that needs the "
             "owner's signature rather than a lane's."
+        ),
+        alternatives=(
+            "CBO, publication 55936 (10 December 2019), H.R. 3 title I, selected "
+            "drugs at no more than 120% of the average price in six countries: "
+            "about $456B over 2020-2029, against the law before 2022.",
         ),
     ),
     BenchmarkSource(

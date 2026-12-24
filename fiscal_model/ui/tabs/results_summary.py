@@ -494,9 +494,10 @@ def _build_credibility_html(credibility: Any) -> str:
             f"({escape(str(row_tier_label))}): {escape(row_caption)}</p>"
         )
     else:
+        reason = getattr(credibility, "no_score_reason", None)
         row_html = (
             '<p style="margin:0.35rem 0 0 0; color:#526071;">'
-            "No scorecard row scores this exact policy.</p>"
+            f"{escape(reason or 'No scorecard row scores this exact policy.')}</p>"
         )
 
     caption = escape(str(getattr(credibility, "caption", "")))
