@@ -2139,8 +2139,8 @@ ENFORCEMENT_VALIDATION_SCENARIOS_COMPARE = {
             "Nine tenths of the money counts as enforcement and operations support in "
             "every year, which is their share of the law's total. CBO's table gives one "
             "amount a year for all of the IRS.",
-            "What people pay because others are audited is left out, as CBO leaves it "
-            "out.",
+            "The return on a dollar includes only a modest amount that people pay "
+            "because others are audited, as in CBO's 2024 report.",
         ],
     },
     "double_enforcement": {
@@ -2187,9 +2187,9 @@ ENFORCEMENT_VALIDATION_SCENARIOS_COMPARE = {
             "The committee says the bill would likely lower deficits by $100B or more, "
             "and that past estimates suggest $100B to $200B. Those estimates are CBO's, "
             "and the calculator uses CBO's method, so the two are not independent.",
-            "The Yale Budget Lab puts the same bill at about $998B after its cost. It "
-            "counts what people pay because others are audited, which CBO and the "
-            "calculator leave out.",
+            "The Budget Lab at Yale puts the same bill at about $998B after its cost. It "
+            "gives much more weight than CBO to what people pay because others are "
+            "audited.",
             "The score starts from CBO's February 2026 projection of IRS money, which "
             "counts laws passed by 14 January 2026. The appropriations of 3 February "
             "2026 took back another $11.7B. Counting that would put the score between "

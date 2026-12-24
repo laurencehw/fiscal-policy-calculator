@@ -42,8 +42,10 @@ _IRS_OPEN_POINTS = (
     "CBO's report leaves three points of its method open, and I settled them with "
     "the report's three worked examples."
 )
-_IRS_OTHERS_LEFT_OUT = (
-    "What people pay because others are audited is left out, as CBO leaves it out."
+_IRS_OTHERS_A_LITTLE = (
+    "The return on a dollar is CBO's, and it includes only a modest amount that "
+    "people pay because others are audited. Some studies put that effect much "
+    "higher."
 )
 _IRS_LATER_LAW = (
     "The score starts from CBO's February 2026 projection of what the IRS will "
@@ -481,7 +483,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "where CBO expected $180.4B.",
         f"{_IRS_OPEN_POINTS} The other choices would put this score between $118B and "
         "$128B.",
-        _IRS_OTHERS_LEFT_OUT,
+        _IRS_OTHERS_A_LITTLE,
         "CBO shows the law's money by year and not by purpose. The calculator counts nine "
         "tenths of each year's money as enforcement and its support, which is their share "
         "of the whole.",
@@ -494,8 +496,9 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "$97B.",
         "On six earlier CBO estimates, the calculator's extra tax is 13% away on average "
         "and 27% at most.",
-        f"{_IRS_OTHERS_LEFT_OUT} The Budget Lab at Yale counts it, and has the bill raise "
-        "about $998B over 2026-2035 after its cost.",
+        "The $6.40 includes a modest amount that people pay because others are audited. "
+        "The Budget Lab at Yale gives that effect much more weight, and has the bill "
+        "raise about $998B over 2026-2035 after its cost.",
         f"{_IRS_LATER_LAW} Counting that would put this score between about $103B and "
         "$130B, depending on which years lose the money.",
         "The money ends in FY2032, so the extra tax falls from $51.5B that year to $13.8B "
@@ -505,7 +508,9 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         _NO_ROW,
         "The closest published figures are CBO's from July 2020, when $20B over ten years "
         "would bring in $60.6B of tax and $40B would bring in $103.1B. The calculator's "
-        "extra tax for those two is 19% and 27% higher.",
+        "extra tax for those two is 19% and 27% higher. One reason is that CBO then left "
+        "out what people pay because others are audited. The method it described in 2024 "
+        "includes a modest amount.",
         f"{_IRS_OPEN_POINTS} The other choices would put this score between $65B and "
         "$80B.",
         "Some of the extra tax comes from work already begun. In CBO's projection the last "
@@ -515,7 +520,8 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "$21.4B in FY2032.",
         f"{_IRS_LATER_LAW} Counting that would put this score between about $91B and "
         "$101B, depending on which years lose the money.",
-        _IRS_OTHERS_LEFT_OUT,
+        "Some studies put what people pay because others are audited much higher than CBO "
+        "does.",
     ),
     # --- Drug pricing -------------------------------------------------------
     "drug-negotiation-expand": (

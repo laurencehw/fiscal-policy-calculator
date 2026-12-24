@@ -24,7 +24,8 @@ that. ``Reading`` holds three more points the report leaves open. They are settl
 the three cases in Table 2, and ``scripts/irs_funding_tests.py`` compares the result
 with six other CBO estimates.
 
-What people pay because others are audited is left out, as CBO leaves it out. See
+CBO's $6.40 includes what audited people pay in later years and a modest amount from
+people who are not audited. Some studies put the second effect much higher. See
 ``planning/lanes/REVIEW_irs_funding.md``.
 """
 

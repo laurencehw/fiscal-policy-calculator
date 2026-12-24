@@ -61,7 +61,7 @@ estimates:
     includes_debt_service: null
     policy_step: null
     scope: null
-    scope_notes: "Counts what people pay because others are audited, which CBO and the calculator leave out. The letter says the bill would raise about $998B and calls that a net return; the sponsors' summary calls it net revenue. The cells of the letter's Table 2 could not be read from the PDF's text."
+    scope_notes: "Gives much more weight than CBO to what people pay because others are audited. The letter says the bill would raise about $998B and calls that a net return; the sponsors' summary calls it net revenue. The cells of the letter's Table 2 could not be read from the PDF's text."
     is_scorecard_target: false
     divergence_reasons: []
     provenance:

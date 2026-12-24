@@ -1740,8 +1740,8 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         ),
         alternatives=(
             "The Budget Lab at Yale, letter to Senator Warren (dated 24 March 2026): "
-            "about -$998B over 2026-2035, after the cost. It counts what people pay "
-            "because others are audited, which CBO leaves out.",
+            "about -$998B over 2026-2035, after the cost. It gives much more weight "
+            "than CBO to what people pay because others are audited.",
         ),
     ),
     # ------------------------------------------------------------------

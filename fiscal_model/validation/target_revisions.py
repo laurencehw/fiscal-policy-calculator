@@ -1371,9 +1371,8 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
         note=(
             "THE OTHER PUBLISHED FIGURE. The Budget Lab at Yale put the bill "
             "at about $998B over 2026-2035, after the cost, in a letter to "
-            "Senator Warren. It counts what people pay because others are "
-            "audited, which CBO leaves out and this calculator does too, so "
-            "it is an estimate of something wider. ONE YEAR LATER. The row "
+            "Senator Warren. It gives much more weight than CBO to what "
+            "people pay because others are audited. ONE YEAR LATER. The row "
             "spends each of the bill's amounts a year later than written, "
             "because its first year, fiscal 2026, is over."
         ),
