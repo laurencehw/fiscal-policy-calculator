@@ -225,6 +225,18 @@ class TestTools:
             if source["url"]
         )
 
+    def test_a_published_range_comes_with_both_ends(self, tools: AssistantTools) -> None:
+        """The figure on file for a range is one end of it, which nobody published as a score."""
+        from fiscal_model.preset_ids import label_for_preset_id
+
+        label = label_for_preset_id("irs-enforcement-double")
+        rows = tools.dispatch("get_validation_scorecard", {"filter": label})["rows"]
+        assert [row["published_range_billions"] for row in rows] == [[-100.0, -200.0]]
+        score = tools.dispatch("get_preset", {"name": label})["official_score"]
+        assert (score["official_score"], score["published_range_billions"]) == (-100.0, [-100.0, -200.0])
+        other = label_for_preset_id("salt-cap-repeal")
+        assert "published_range_billions" not in tools.dispatch("get_preset", {"name": other})["official_score"]
+
     def test_the_scorecard_answer_says_when_rows_are_left_out(self, tools: AssistantTools) -> None:
         full = tools.dispatch("get_validation_scorecard", {})
         assert full["n_rows"] == len(CBO_SCORE_MAP)

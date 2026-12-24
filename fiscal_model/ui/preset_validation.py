@@ -739,6 +739,19 @@ def is_published_figure(preset_id: str, score: float | None) -> bool:
     return source is not None and target_is_published(row_id, score, source.provenance)
 
 
+def published_range_for(preset_id: str) -> tuple[float, float] | None:
+    """Both ends of the published figure, where its source prints a range and no single one.
+
+    The preset's comparison figure is then one end of it, so a surface shows the
+    range instead. Reads the source records, like :func:`is_published_figure`.
+    """
+    from fiscal_model.validation.benchmark_sources import source_for
+
+    row_id = PRESET_ID_TO_SCORECARD_ID.get(preset_id)
+    source = source_for(row_id) if row_id else None
+    return source.published_range if source else None
+
+
 __all__ = [
     "BADGE_SCORECARD_ID_BY_LABEL",
     "HEADLINE_ROW_DIVERGENCE",

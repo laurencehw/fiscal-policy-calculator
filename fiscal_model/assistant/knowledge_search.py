@@ -310,12 +310,16 @@ def _preset_json_to_doc(
             for figure in cred.get("closest_published") or []
         )
     if official_b is not None:
-        bench_parts = [f"Published benchmark: {_format_signed_billions(official_b)}"]
+        ends = cred.get("own_row_range_billions")
+        figure = " to ".join(_format_signed_billions(end) for end in ends or [official_b])
+        bench_parts = [f"Published {'range' if ends else 'benchmark'}: {figure}"]
         if cbo_source:
             bench_parts.append(f"({cbo_source})")
         if own_window:
             bench_parts.append(f"over {own_window}")
-        if tier_label and isinstance(abs_err, (int, float)):
+        if tier_label and ends:
+            bench_parts.append(f"[{tier_label}; compared with the smaller figure]")
+        elif tier_label and isinstance(abs_err, (int, float)):
             bench_parts.append(f"[{tier_label}, {abs_err:.1f}% gap]")
         lines.append(" ".join(bench_parts) + ".")
         # Not every comparison is run on the published figure's own years.

@@ -957,19 +957,25 @@ class OwnRow:
     #: published figure's own years and some do not, so a surface compares this
     #: with ``window`` before it says the two match.
     scored_window: str | None = None
+    #: Both ends of the published figure, smaller effect first, where its source
+    #: prints a range and no single one. ``official_billions`` is then one end.
+    range_billions: tuple[float, float] | None = None
 
 
-def _published_window(policy_id: str) -> str | None:
-    """The window of the published figure this row is scored against, if transcribed."""
+def _published_terms(policy_id: str) -> tuple[str | None, tuple[float, float] | None]:
+    """The window and the range of the published figure a row is scored against.
+
+    Each is ``None`` where the source record does not give one.
+    """
     try:
         from fiscal_model.validation.benchmark_sources import source_for
 
         source = source_for(policy_id)
     except Exception:  # pragma: no cover — defensive
-        return None
-    if source is None or not source.window:
-        return None
-    return source.window.strip() or None
+        return None, None
+    if source is None:
+        return None, None
+    return (source.window or "").strip() or None, source.published_range
 
 
 def own_row_for(policy_name: str | None) -> OwnRow | None:
@@ -996,16 +1002,19 @@ def own_row_for(policy_name: str | None) -> OwnRow | None:
         tier_label = "Pre-registered prediction"
         if caption.startswith("Out-of-sample prediction"):
             caption = "Pre-registered prediction" + caption[len("Out-of-sample prediction"):]
+    policy_id = str(badge.get("policy_id", ""))
+    window, range_billions = _published_terms(policy_id)
     return OwnRow(
-        policy_id=str(badge.get("policy_id", "")),
+        policy_id=policy_id,
         tier=tier,
         tier_label=tier_label,
         abs_pct_error=float(badge.get("abs_pct", 0.0) or 0.0),
         official_billions=float(badge.get("official", 0.0) or 0.0),
         caption=caption,
         model_billions=None if badge.get("model") is None else float(badge["model"]),
-        window=_published_window(str(badge.get("policy_id", ""))),
+        window=window,
         scored_window=badge.get("scored_window"),
+        range_billions=range_billions,
     )
 
 
@@ -1069,6 +1078,9 @@ class ResultCredibility:
     #: sentence on why, and the published figures closest to it.
     no_score_reason: str | None = None
     closest_published: tuple[ClosestFigure, ...] = ()
+    #: Set only where the published figure is a range: both ends, smaller effect
+    #: first. ``own_row_official_billions`` is then the end the row compares with.
+    own_row_range_billions: tuple[float, float] | None = None
 
 
 def _curated_limitations(policy_name: str | None) -> list[str] | None:
@@ -1192,6 +1204,7 @@ def get_credibility_for_result(
         withheld_class_designs=decision.class_designs if withheld else 0,
         no_score_reason=None if unscored is None else unscored.reason,
         closest_published=() if unscored is None else unscored.closest,
+        own_row_range_billions=None if own is None else own.range_billions,
     )
 
 

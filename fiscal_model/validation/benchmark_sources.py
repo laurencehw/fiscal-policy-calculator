@@ -112,6 +112,10 @@ class BenchmarkSource:
         also_printed_10yr_billions: Other amounts the same source prints for
             the same policy, such as other organizations' estimates in one
             table. A comparison may use any of them.
+        prints_only_a_range: True when the document gives a range for the
+            policy and no single figure. ``published_10yr_billions`` is then
+            the smaller end, which the comparison uses, and
+            ``also_printed_10yr_billions`` holds the larger one.
         note: What the transcription established, including any difference
             between the source's policy definition and the module's.
         searched: For ``secondhand`` rows, what was searched and not found.
@@ -135,6 +139,7 @@ class BenchmarkSource:
     window: str | None = None
     published_10yr_billions: float | None = None
     also_printed_10yr_billions: tuple[float, ...] = ()
+    prints_only_a_range: bool = False
     note: str = ""
     searched: str = ""
     scope_differs: str = ""
@@ -166,6 +171,13 @@ class BenchmarkSource:
                     f"{self.policy_id}: a transcribed benchmark must record the "
                     "figure it read"
                 )
+        if self.prints_only_a_range:
+            near, others = self.published_10yr_billions, self.also_printed_10yr_billions
+            if near is None or len(others) != 1 or abs(near) >= abs(others[0]):
+                raise ValueError(
+                    f"{self.policy_id}: a source that prints only a range must record "
+                    "both ends of it, the smaller effect as the published figure"
+                )
         if self.provenance == SECONDHAND and not self.searched:
             raise ValueError(
                 f"{self.policy_id}: a target left secondhand after the Phase E "
@@ -179,6 +191,17 @@ class BenchmarkSource:
                 f"{self.policy_id}: scope_differs is only meaningful on a "
                 f"{LINE_ITEM_DIFFERS} row, not on {self.provenance!r}"
             )
+
+    @property
+    def published_range(self) -> tuple[float, float] | None:
+        """Both ends, smaller effect first, where a range is all the document prints.
+
+        A surface that prints ``published_10yr_billions`` alone would show one end
+        of the range as if it were somebody's score.
+        """
+        if not self.prints_only_a_range or self.published_10yr_billions is None:
+            return None
+        return self.published_10yr_billions, self.also_printed_10yr_billions[0]
 
 
 def _index(sources: tuple[BenchmarkSource, ...]) -> dict[str, BenchmarkSource]:
@@ -1730,6 +1753,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         page="web page",
         published_10yr_billions=-100.0,
         also_printed_10yr_billions=(-200.0,),
+        prints_only_a_range=True,
         note=(
             "A rough range taken from CBO's estimates of earlier bills, for S. 4298 as "
             "written, which starts in fiscal 2026. The page does not say in so many "

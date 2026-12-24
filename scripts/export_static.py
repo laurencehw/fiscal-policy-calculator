@@ -410,7 +410,7 @@ def build_catalog_payload(calculator: dict[str, float] | None = None) -> list[di
     stands behind (``planning/lanes/REVIEW_source_labels.md``).
     """
     from fiscal_model.app_data import CBO_SCORE_MAP
-    from fiscal_model.ui.preset_validation import is_published_figure
+    from fiscal_model.ui.preset_validation import is_published_figure, published_range_for
     from fiscal_model.ui.tabs.deficit_target import build_catalog
 
     rows = []
@@ -425,6 +425,8 @@ def build_catalog_payload(calculator: dict[str, float] | None = None) -> list[di
         row["subsumes"] = list(option.subsumes)
         row["tags"] = dict(option.tags)
         row["cbo_published"] = published
+        ends = published_range_for(option.build_id)
+        row["cbo_range"] = list(ends) if ends else None
         row["status"] = law_status_payload(option.label)
         rows.append(row)
     return rows

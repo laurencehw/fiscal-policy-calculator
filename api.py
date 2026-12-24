@@ -494,6 +494,10 @@ class ResultCredibilityModel(BaseModel):
     #: ``own_row_*`` fields are then empty.
     no_score_reason: str | None = None
     closest_published: list[ClosestFigureModel] = Field(default_factory=list)
+    #: Set only where the source prints a range and no single figure: both ends,
+    #: smaller effect first. ``own_row_official_billions`` is then the end the
+    #: comparison uses.
+    own_row_range_billions: tuple[float, float] | None = None
 
 
 class ScorePolicyResponse(BaseModel):
@@ -563,6 +567,9 @@ class PresetPolicyInfo(BaseModel):
     # Whether a document prints cbo_score for this policy. Where it is False, the
     # figure is a reference amount that nobody published.
     cbo_published: bool = False
+    # Both ends, smaller effect first, where the source prints a range and no single
+    # figure. cbo_score is then the end the calculator is compared with.
+    cbo_range: tuple[float, float] | None = None
     cbo_source: str | None = None
     cbo_date: str | None = None
 
@@ -1516,7 +1523,7 @@ def list_presets():
     Returns all preset policies including descriptions and official CBO estimates
     where available. ``cbo_published`` says whether a document prints the figure.
     """
-    from fiscal_model.ui.preset_validation import is_published_figure
+    from fiscal_model.ui.preset_validation import is_published_figure, published_range_for
 
     presets = []
 
@@ -1538,6 +1545,7 @@ def list_presets():
             description=preset_data.get("description", ""),
             cbo_score=score,
             cbo_published=is_published_figure(preset_id, score),
+            cbo_range=published_range_for(preset_id),
             cbo_source=cbo_info.get("source"),
             cbo_date=cbo_info.get("source_date"),
         )
