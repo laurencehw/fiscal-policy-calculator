@@ -1,0 +1,72 @@
+# IRS outlays by account in CBO's February 2024 baseline, $ millions by fiscal year.
+#
+# Source: Congressional Budget Office, "How Changes in Funding for the IRS Affect
+#         Revenues", publication 59972, February 2024, Table 1, p. 2.
+#         https://www.cbo.gov/system/files/2024-02/59972-IRS-Rescissions.pdf
+#         Transcribed by hand on 2026-12-24.
+#
+# discretionary  the yearly appropriations, which CBO projects with inflation
+# mandatory      the 2022 law's money (P.L. 117-169, section 10301)
+#
+# CBO's enforcement line here leaves out criminal investigation. A year that the
+# table shows as zero is left out.
+account,kind,fiscal_year,millions
+taxpayer_services,discretionary,2024,2766
+taxpayer_services,discretionary,2025,2888
+taxpayer_services,discretionary,2026,2999
+taxpayer_services,discretionary,2027,3107
+taxpayer_services,discretionary,2028,3216
+taxpayer_services,discretionary,2029,3326
+taxpayer_services,discretionary,2030,3439
+taxpayer_services,discretionary,2031,3557
+taxpayer_services,discretionary,2032,3677
+taxpayer_services,discretionary,2033,3802
+taxpayer_services,discretionary,2034,3935
+enforcement,discretionary,2024,4757
+enforcement,discretionary,2025,4983
+enforcement,discretionary,2026,5176
+enforcement,discretionary,2027,5366
+enforcement,discretionary,2028,5555
+enforcement,discretionary,2029,5747
+enforcement,discretionary,2030,5945
+enforcement,discretionary,2031,6150
+enforcement,discretionary,2032,6361
+enforcement,discretionary,2033,6581
+enforcement,discretionary,2034,6812
+operations_support,discretionary,2024,4060
+operations_support,discretionary,2025,4163
+operations_support,discretionary,2026,4280
+operations_support,discretionary,2027,4397
+operations_support,discretionary,2028,4514
+operations_support,discretionary,2029,4634
+operations_support,discretionary,2030,4755
+operations_support,discretionary,2031,4882
+operations_support,discretionary,2032,5011
+operations_support,discretionary,2033,5145
+operations_support,discretionary,2034,5283
+modernization,discretionary,2024,52
+modernization,discretionary,2025,14
+taxpayer_services,mandatory,2024,777
+taxpayer_services,mandatory,2025,784
+taxpayer_services,mandatory,2026,671
+enforcement,mandatory,2024,711
+enforcement,mandatory,2025,1624
+enforcement,mandatory,2026,3043
+enforcement,mandatory,2027,4196
+enforcement,mandatory,2028,5580
+enforcement,mandatory,2029,7545
+enforcement,mandatory,2030,9594
+enforcement,mandatory,2031,11851
+operations_support,mandatory,2024,2381
+operations_support,mandatory,2025,2802
+operations_support,mandatory,2026,3277
+operations_support,mandatory,2027,3564
+operations_support,mandatory,2028,3783
+operations_support,mandatory,2029,3313
+operations_support,mandatory,2030,2671
+operations_support,mandatory,2031,2374
+modernization,mandatory,2024,1094
+modernization,mandatory,2025,1024
+modernization,mandatory,2026,1025
+modernization,mandatory,2027,926
+modernization,mandatory,2028,177

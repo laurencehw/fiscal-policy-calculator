@@ -163,7 +163,8 @@
           "url": "https://www.cbo.gov/system/files/2022-09/PL117-169_9-7-22.pdf",
           "text": "The 2022 law's own negotiation program would save $98.5B over FY2022-2031."
         }
-      ]
+      ],
+      "own_row_range_billions": null
     },
     "error_message": null
   },
@@ -330,7 +331,8 @@
           "url": "https://www.cbo.gov/system/files/2022-09/PL117-169_9-7-22.pdf",
           "text": "The 2022 law's own negotiation program would save $98.5B over FY2022-2031."
         }
-      ]
+      ],
+      "own_row_range_billions": null
     },
     "error_message": null
   },

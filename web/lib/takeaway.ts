@@ -2,8 +2,9 @@
 // win 6). Every number in it is already on the page: the ten-year headline,
 // the "Who pays" table and the "Checked against" box. Nothing here is scored.
 import { comparisonYears, sameYears } from "./comparisonYears";
-import { money } from "./format";
+import { money, withArticle } from "./format";
 import { scoredAgainst } from "./lawStatus";
+import { publishedText, rangePlace } from "./publishedRange";
 import type { Credibility, DistGrouping, Distribution, LawStatus, ScoreResult } from "./types";
 import { publishers } from "./whoPays";
 
@@ -97,7 +98,7 @@ export function whoClause(dist: Pick<Distribution, "groupings" | "sources"> | un
 }
 
 /**
- * "The calculator estimates a $899.6B reduction in federal deficits over FY2026-2035."
+ * "The calculator estimates an $899.6B reduction in federal deficits over FY2026-2035."
  * A tariff score ends with what it is measured against, since that is not the CBO baseline.
  */
 export function leadClause(
@@ -112,7 +113,7 @@ export function leadClause(
   }
   const size = money(total).replace(/^[+-]/, "");
   return total < 0
-    ? `The calculator estimates a ${size} reduction in federal deficits over ${window}${against}.`
+    ? `The calculator estimates ${withArticle(size)} reduction in federal deficits over ${window}${against}.`
     : `The calculator estimates that it adds ${size} to federal deficits over ${window}${against}.`;
 }
 
@@ -128,6 +129,13 @@ export function checkClause(
   const published = isPublished ? cred.own_row_official_billions : null;
   if (cred.own_row_tier === "fitted" && published !== null) {
     return `The calculator is calibrated to a published score of ${money(published)}, so the two agree by design.`;
+  }
+  if (published !== null && cred.own_row_range_billions) {
+    const range = cred.own_row_range_billions;
+    const run = cred.own_row_model_billions ?? page?.point ?? published;
+    const apart = page !== undefined && Math.abs(page.point - run) > 0.005 * Math.abs(run);
+    const which = apart ? `In its check the calculator's figure, ${money(run)},` : "This calculator's figure";
+    return `${which} is ${rangePlace(run, range, `the published range of ${publishedText(published, range)}`)}.`;
   }
   if (err !== null && published !== null && cred.own_row_tier) {
     const off = Math.round(err);

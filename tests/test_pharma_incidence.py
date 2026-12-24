@@ -37,7 +37,6 @@ from pathlib import Path
 import pytest
 
 from fiscal_model import pharma
-from fiscal_model.enforcement import ENFORCEMENT_BASELINE
 from fiscal_model.pharma import (
     IRA_SELECTION_SCHEDULE,
     PHARMA_BASELINE,
@@ -591,11 +590,6 @@ def test_every_transcribed_row_declares_a_role_and_a_page():
     for row in _transcribed_rows():
         assert row["role"] in {"model_input", "external_check", "context"}, row["key"]
         assert row["page"].strip(), row["key"]
-
-
-def test_enforcement_baseline_no_longer_carries_a_pharma_key():
-    """``medicare_insulin_share`` was copy-pasted into ENFORCEMENT_BASELINE."""
-    assert "medicare_insulin_share" not in ENFORCEMENT_BASELINE
 
 
 def test_superseded_incidence_constants_are_gone():

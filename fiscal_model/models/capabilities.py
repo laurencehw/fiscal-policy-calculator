@@ -50,7 +50,7 @@ def policy_family(policy: Any) -> str:
         "ForeignIncomePolicy": "international",
         "TradePolicy": "trade",
         "ClimatePolicy": "climate",
-        "EnforcementPolicy": "enforcement",
+        "IRSEnforcementPolicy": "enforcement",
         "PharmaPolicy": "pharma",
         "CapitalGainsPolicy": "capital_gains",
         "TaxPolicy": "income_tax",
@@ -91,7 +91,10 @@ def _tpc_unsupported_reason(policy: Any) -> str:
         ),
         "trade": "Tariffs are scored outside the income-tax microsim.",
         "climate": "IRA / carbon policies are not mapped to microsim reforms yet.",
-        "enforcement": "IRS enforcement ROI is aggregate, not return-level.",
+        "enforcement": (
+            "Money for the IRS is scored in total. There is no estimate for each tax "
+            "return, which this pilot needs."
+        ),
         "pharma": "Drug pricing is outside the income-tax microsim.",
         "capital_gains": (
             "A capital-gains rate change depends mostly on how many gains people "

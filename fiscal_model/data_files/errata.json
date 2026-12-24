@@ -2,6 +2,34 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-020",
+      "date_logged": "2026-12-24",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/compare",
+        "/build",
+        "/budget",
+        "/audit",
+        "/methods",
+        "/ask"
+      ],
+      "affected_presets": [
+        "irs-enforcement-double",
+        "irs-enforcement-high-income",
+        "irs-enforcement-ira"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The three pages on money for the IRS worked out the extra tax from returns on a dollar that had no source. On those returns, $5B a year for audits lowered the deficit almost four times as much as $16B a year for enforcement in general. The page on the 2022 law also compared two different things. The calculator's figure was what is left after the $80B is paid for, and CBO's -$180.4B was the extra tax before that. The page gave a gap of 4.7%. With both figures after the cost, the gap was 87%. The three pages now follow the method that CBO described in February 2024, and they count the money as spending and the extra tax as revenue. Over FY2026-2035, the 2022 law's money goes from -$188.9B to -$133.4B, and $5B a year for audits from -$236.1B to -$84.8B. The page \"Double IRS Enforcement\" showed -$60.3B for a design without a published score. It is now \"Restore IRS Funding\" and scores a Senate bill (S. 4298) that would give back money later laws took from the IRS, at -$103.7B. The page on audits had also credited two CBO results to the wrong report and the wrong years.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_irs_funding.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_irs_funding.md",
+        "quote": "The −188.9 is after the $80B cost. CBO's −180.4 is the revenue alone."
+      }
+    },
+    {
       "id": "ERR-2026-019",
       "date_logged": "2026-12-24",
       "severity": "provenance",

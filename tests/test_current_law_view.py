@@ -64,16 +64,19 @@ def test_the_ira_already_ended_figure_is_jcts_subchapter_a_row():
 
 def test_four_proposals_are_not_scored_against_todays_law():
     """None has a figure for today, so each answer says what changed and where to read it."""
-    funding = current_law_answer("🔍 IRA Enforcement Funding (-$180B)")
+    funding = current_law_answer("🔍 IRS Funding in the 2022 Law (-$101B)")
     extension = current_law_answer("🌱 Extend IRA Credits Beyond 2032")
     package = current_law_answer("🌍 Biden International Package (-$632B)")
     pillar_two = current_law_answer("🌍 Pillar Two Adoption")
     for answer in (funding, extension, package, pillar_two):
         assert answer is not None and answer.kind == "not_computed"
         assert answer.already_ended_billions is None
+    for answer in (extension, package, pillar_two):
         assert "not scored" in answer.reason
     # TIGTA 2026-IE-R014, page 1: $79.4B appropriated, $53.5B rescinded by four laws.
     assert "$79.4 billion" in funding.reason and "$53.5 billion" in funding.reason
+    # Giving the money back is a proposal of its own, with a page.
+    assert "Restore IRS Funding scores it" in funding.reason
     assert funding.url.startswith("https://www.tigta.gov/")
     assert "P.L. 119-21" in extension.reason and extension.source == JCX_35_25
     assert "P.L. 119-21" in pillar_two.reason and "January 2026" in pillar_two.reason

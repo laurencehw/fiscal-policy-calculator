@@ -2,6 +2,42 @@
   "threshold": 0.005,
   "items": [
     {
+      "date": "2026-12-24",
+      "category": "score",
+      "kind": "preset",
+      "id": "irs-enforcement-double",
+      "title": "🔍 Restore IRS Funding",
+      "old": -60.3,
+      "new": -103.7,
+      "old_dynamic": -67.9,
+      "new_dynamic": -124.1,
+      "href": "/explore/irs-enforcement-double"
+    },
+    {
+      "date": "2026-12-24",
+      "category": "score",
+      "kind": "preset",
+      "id": "irs-enforcement-high-income",
+      "title": "🔍 Add $5B a Year for IRS Audits",
+      "old": -236.1,
+      "new": -84.8,
+      "old_dynamic": -265.4,
+      "new_dynamic": -97.0,
+      "href": "/explore/irs-enforcement-high-income"
+    },
+    {
+      "date": "2026-12-24",
+      "category": "score",
+      "kind": "preset",
+      "id": "irs-enforcement-ira",
+      "title": "🔍 IRS Funding in the 2022 Law (-$101B)",
+      "old": -188.9,
+      "new": -133.4,
+      "old_dynamic": -212.4,
+      "new_dynamic": -160.8,
+      "href": "/explore/irs-enforcement-ira"
+    },
+    {
       "date": "2026-12-23",
       "category": "score",
       "kind": "preset",

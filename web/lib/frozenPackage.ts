@@ -9,6 +9,7 @@ import { money, shortLabel } from "./format";
 import { currentLawNotes, currentLawPackage, fromQuery } from "./package";
 import { estimateNotes, packageEstimate, parseBasis, type PackageEstimate } from "./packageEstimate";
 import type { PackageJoint } from "./packageJoint";
+import { rangeOrNull } from "./publishedRange";
 import type { Snapshot, SnapshotBuildRow, SnapshotIndex } from "./research";
 import { longDate } from "./share";
 import type { BuildRow, LawStatus } from "./types";
@@ -63,6 +64,7 @@ export function snapshotPackageData(snapshot: Snapshot): ReplayData {
     subsumes: r.subsumes ?? [],
     illustrative: Boolean(r.illustrative),
     cbo_published: r.is_published_score === null ? undefined : r.is_published_score,
+    cbo_range: rangeOrNull(r.published_range_billions),
     status: lawStatusOf(r, snapshot.scores_date),
   }));
   const ids = new Set(rows.map((r) => r.build_id));

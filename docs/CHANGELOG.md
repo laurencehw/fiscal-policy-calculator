@@ -3,6 +3,26 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-24 — Money for the IRS is scored with CBO's published method
+
+Record: [`planning/lanes/REVIEW_irs_funding.md`](../planning/lanes/REVIEW_irs_funding.md). Erratum `ERR-2026-020`.
+
+- **The error.** Three pages multiplied money for the IRS by six numbers that have no source, and $5B a year for audits came out at almost four times the score of $16B a year for enforcement in general. The page on the 2022 law set its own figure, which is after the $80B cost, beside CBO's −$180.4B, which is before it, and gave a gap of 4.7%. With both after the cost, the gap was 87%.
+- **Proposals, FY2026–2035:** the 2022 law's money −$188.9B → **−$133.4B** (archived), $5B a year for audits −$236.1B → **−$84.8B**, and the page on doubling enforcement, −$60.3B, which now restores the IRS's money, **−$103.7B**. With economic feedback and interest, −$212.4B → **−$160.8B**, −$265.4B → **−$97.0B** and −$67.9B → **−$124.1B**.
+- **Designs.** "Double IRS Enforcement" was $16B a year on top of the 2022 law's money, most of which later laws have taken back. The page now scores the Stop CHEATERS Act (S. 4298, April 2026): $83.7B over six years, each amount a year later than in the bill because fiscal 2026 is over. The page on audits keeps $5B a year and starts in FY2027. It no longer gives audits of high-income people a higher return, because CBO's return already assumes that the IRS looks mainly at them and at corporations.
+- **How.** `fiscal_model/enforcement.py` follows Box 1 of [CBO's February 2024 report](https://www.cbo.gov/system/files/2024-02/59972-IRS-Rescissions.pdf). A dollar for enforcement brings in $6.40 of tax over several years, less as the money grows and as taxpayers adapt, and new staff bring in a quarter of the full return in their first year. The report leaves three points open. Its own three examples settle them, and each page gives the range of the other choices.
+- **Tests:** on six other CBO estimates the calculator's extra tax is **12.9%** away on average and 27.4% at most (`scripts/irs_funding_tests.py`). CBO made those estimates with earlier versions of its method, so they show that the calculator applies the rules much as CBO does. They say nothing about whether the rules are right.
+- **Comparisons,** all after the cost of the money: the 2022 law reads **6.7%** over CBO's −$100.8B. The plan in the President's 2025 budget, which has no page, reads **30.1%** under its −$236.7B, because the Treasury expects more tax from each dollar than CBO does. The Senate bill, at −$103.7B, is inside the −$100B to −$200B that the Committee for a Responsible Federal Budget gives. In the averages it counts as **3.7%** from the smaller end. The range is rough, so neither is a sign of accuracy.
+- **A published range is shown as a range.** The committee gives no single figure for the bill. Its page, the sentence to quote, Build, Compare and Ask print both ends and say that the calculator's figure is inside, with no percentage. It is the only proposal whose source prints a range and nothing else.
+- **What counts.** Published comparisons go from 105 of 114 to **107 of 115**.
+- **Averages.** Real-policy checks go from 52 at 29.7% to **53 at 28.2%**, and over the 50 with a published figure from 29.2% to **28.7%**. All of the change comes from the IRS rows, which were two at 43.5% and are three at 13.5%. Tuned rows, the 44 option checks and the leave-one-out test do not move.
+- **List prices on Build:** the IRS page −$60.3B → **−$100.0B**, now with a published source, and, for links to the archived 2022 law, −$180.4B → **−$100.8B**. No starting package changes.
+- **A later law.** The scores start from CBO's February 2026 projection of what the IRS will spend, which counts laws passed by January 14, 2026. Congress took back another $11.7B on February 3. The two live pages say how far that could move them.
+- **A wrong citation.** The page on audits credited CBO's results for $20B and $40B to publication 59972 and FY2024–2034. They are in publication 56422, from July 2020, for 2021–2030.
+- **Names:** "IRA Enforcement Funding (-$180B)" is now "IRS Funding in the 2022 Law (-$101B)", "Double IRS Enforcement" is "Restore IRS Funding", and "High-Income Enforcement" is "Add $5B a Year for IRS Audits". Old links still work.
+- **API and site data:** `outlays` in the `derivation` block of `site_data/presets/<id>.json` is filled for these three, and `final_effect` is outlays less revenue. Where a source prints only a range, both ends are in `cbo_range` (the API's list of proposals and `site_data/build-catalog.json`), in `own_row_range_billions` in the credibility block, and in new snapshots. New files are `fiscal_model/data_files/irs_funding/`, with CBO's projections, its estimates and the bill's amounts, and `scripts/fetch_irs_outlays.py`, which rebuilds the projections from CBO's own data.
+- **Explore's list** fits the window on tablets and small laptops again. It had run up to 60 pixels past the edge since December 23.
+
 ## 2026-12-24 — A comparison figure counts as published only when a document prints it
 
 Record: [`planning/lanes/REVIEW_source_labels.md`](../planning/lanes/REVIEW_source_labels.md). Erratum `ERR-2026-019`. No calculator score moved.

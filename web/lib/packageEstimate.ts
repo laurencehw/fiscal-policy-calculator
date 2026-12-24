@@ -13,6 +13,7 @@ import type { EstimateIdentity } from "./identity";
 import type { LawResolution } from "./lawStatus";
 import { listPriceStatus, type ListPriceStatus } from "./package";
 import { calculatorTotal, type Overlap, type PackageJoint } from "./packageJoint";
+import { publishedText, type PublishedRange } from "./publishedRange";
 import type { BuildRow } from "./types";
 
 export type Basis = "calculator" | "list";
@@ -32,6 +33,8 @@ export type Component = {
   /** Who produced this component's figure. */
   producer: string;
   sourceStatus: ListPriceStatus;
+  /** Both ends where a list price is the smaller end of a published range. */
+  range?: PublishedRange | null;
 };
 
 export type PackageEstimate = {
@@ -78,7 +81,7 @@ export type PackageEstimate = {
   oppositeByCoverage: boolean;
   /** The policy whose two figures differ by the most dollars, when both bases exist. */
   driver: { id: string; label: string; calculator: number; list: number; difference: number } | null;
-  /** Which list prices no document prints, and what stands in their place. */
+  /** Which list prices no document prints or are one end of a range, and what stands in their place. */
   sourceTerms: string[];
 };
 
@@ -166,7 +169,7 @@ export function onListPrices(identity: EstimateIdentity, e: Pick<PackageEstimate
   return producer ? { ...identity, producer } : identity;
 }
 
-/** What a reader should know about list prices that no document prints. */
+/** What a reader should know about list prices that no document prints, or that are one end of a range. */
 function listPriceTerms(list: BuildRow[]): string[] {
   const own = list.filter((r) => listPriceStatus(r) === "calculator").map((r) => shortLabel(r.label));
   const unpublished = list.filter((r) => listPriceStatus(r) === "unpublished").map((r) => `${shortLabel(r.label)} (${r.source})`);
@@ -174,6 +177,9 @@ function listPriceTerms(list: BuildRow[]): string[] {
   if (own.length === 1) terms.push(`${own[0]} has no published score on file, so its list price is the calculator's own score.`);
   if (own.length > 1) terms.push(`${listOf(own)} have no published scores on file, so their list prices are the calculator's own scores.`);
   if (unpublished.length) terms.push(`Not every list price is a published estimate: ${unpublished.join(", ")}.`);
+  for (const r of list) {
+    if (r.cbo_range) terms.push(`${shortLabel(r.label)} has a published range, ${publishedText(r.score, r.cbo_range)}, and its list price is the smaller end.`);
+  }
   return terms;
 }
 
@@ -222,6 +228,7 @@ export function packageEstimate(inp: EstimateInputs): PackageEstimate {
       amount: r.score,
       producer: r.source,
       sourceStatus: listPriceStatus(r),
+      range: r.cbo_range ?? null,
     }));
   }
   const value = basis === "calculator" ? calcValue : listValue;

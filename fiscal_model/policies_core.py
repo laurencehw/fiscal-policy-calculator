@@ -620,6 +620,14 @@ class TaxPolicy(Policy):
             threshold_deflator=threshold_deflator,
         )
 
+    def outlay_effect_for_year(self, year: int) -> float:
+        """Money the policy spends in one fiscal year, $ billions.
+
+        Zero for a change in tax law. ``IRSEnforcementPolicy`` spends money to
+        collect more.
+        """
+        return 0.0
+
     def _estimate_static(
         self,
         baseline_revenue: float,

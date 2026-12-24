@@ -41,6 +41,11 @@ export type Credibility = {
   no_score_reason?: string | null;
   /** The nearest published figures for a policy with no score of its own. None of them scores this policy. */
   closest_published?: ClosestFigure[];
+  /**
+   * Both ends of the published figure, smaller effect first, where the source prints a range and no
+   * single figure. own_row_official_billions is then the end the check compares with.
+   */
+  own_row_range_billions?: [number, number] | null;
   limitations: string[];
   caption: string;
   /** True when the policy's class passes the band gate (3+ distinct designs of the same sign, in tested range). */
@@ -160,6 +165,8 @@ export type PresetInfo = {
   cbo_date: string | null;
   /** False when no document prints cbo_score for this policy. The figure is then only a reference on file. */
   cbo_published: boolean;
+  /** Both ends, smaller effect first, where the source prints a range and no single figure. cbo_score is then one end. */
+  cbo_range?: [number, number] | null;
   status?: LawStatus | null;
 };
 
@@ -180,6 +187,8 @@ export type BuildRow = {
    * carries the calculator's own score; older exports hold a reference figure there, or lack the field.
    */
   cbo_published?: boolean;
+  /** Both ends, smaller effect first, where the source prints a range and no single figure. score is then the smaller end. */
+  cbo_range?: [number, number] | null;
   status?: LawStatus | null;
 };
 

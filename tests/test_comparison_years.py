@@ -33,14 +33,12 @@ RUN_ON_OTHER_YEARS = {
     "cap_employer_health",
     "carbon_tax_50",
     "ctc_extension",
-    "double_enforcement",
     "eliminate_mortgage",
     "eliminate_salt",
     "eliminate_step_up",
     "extend_tcja_amt",
     "fra_2023_discretionary_caps",
     "illustrative_1pp_all",
-    "ira_enforcement",
     "pillar_two_adoption",
     "repeal_corporate_amt",
     "repeal_ptc",
@@ -156,3 +154,26 @@ def test_the_assistant_s_page_text_says_when_nobody_has_scored_the_policy(tmp_pa
         "over FY2027-2036. (https://www.cbo.gov/budget-options/62988)"
     ) in lines
     assert not any("benchmark" in line or "200" in line for line in lines)
+
+
+def test_the_assistant_s_page_text_gives_a_published_range_as_a_range(tmp_path):
+    path = tmp_path / "example.json"
+    conventional = {
+        "policy_name": "Example",
+        "ten_year_deficit_impact": -103.7,
+        "budget_window": "FY2026-2035",
+        "baseline_vintage": "February 2026",
+        "credibility": {
+            "own_row_tier_label": "Real-policy check",
+            "own_row_official_billions": -100.0,
+            "own_row_abs_pct_error": 3.7,
+            "own_row_range_billions": [-100.0, -200.0],
+        },
+    }
+    path.write_text(json.dumps({"id": "example", "conventional": conventional}), encoding="utf-8")
+    body = _preset_json_to_doc(path, {"cbo_source": "Example source"}).body
+    assert (
+        "Published range: -$100.0B to -$200.0B (Example source) "
+        "[Real-policy check; compared with the smaller figure]."
+    ) in body.split("\n")
+    assert "% gap" not in body

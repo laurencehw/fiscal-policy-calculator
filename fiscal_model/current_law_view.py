@@ -164,13 +164,13 @@ CURRENT_LAW_VIEW: dict[str, CurrentLawAnswer] = {
         JCX_35_25,
         JCX_35_25_URL,
     ),
-    "🔍 IRA Enforcement Funding (-$180B)": CurrentLawAnswer(
+    "🔍 IRS Funding in the 2022 Law (-$101B)": CurrentLawAnswer(
         "not_computed",
         "The 2022 law gave the IRS $79.4 billion. Four later laws took back "
         "$53.5 billion, including $41.8 billion meant for enforcement. On March "
         "31, 2026, the IRS had $85 million of enforcement money left to spend. "
-        "Restoring the money would be a new proposal, which the calculator has "
-        "not scored.",
+        "A bill in the Senate would give the IRS $83.7 billion again, and "
+        "Restore IRS Funding scores it.",
         TIGTA_2026,
         TIGTA_2026_URL,
     ),

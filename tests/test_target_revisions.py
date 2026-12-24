@@ -235,7 +235,6 @@ _LEDGER: dict[str, tuple[float, float | None]] = {
     "eliminate_salt": (-1_200.0, -1_621.0),
     "extend_enhanced_ptc": (335.0, 350.0),
     "fdii_repeal": (-200.0, -158.0),
-    "ira_enforcement": (-200.0, -180.4),
     "reciprocal_tariffs": (-1_200.0, None),
     "repeal_ev_credits": (-200.0, -182.3),
     "repeal_salt_cap": (1_100.0, 1_169.0),
@@ -271,6 +270,10 @@ _LEDGER: dict[str, tuple[float, float | None]] = {
     # scores of the same policies.
     "steel_tariff_25": (-60.0, -123.9),
     "ctc_extension": (600.0, 692.8),
+    # REVIEW-irs-funding -- the 2022 law's revenue less the money that brings it in,
+    # and a figure no document prints onto the 2025 budget's own line.
+    "ira_enforcement": (-180.4, -100.8),
+    "double_enforcement": (-340.0, -236.7),
 }
 
 #: The label each revised benchmark is shown under, since a label embeds the
@@ -282,7 +285,6 @@ _REVISED_LABELS: dict[str, str] = {
     "eliminate_salt": "\U0001f4cb Eliminate SALT Deduction (-$207B)",
     "extend_enhanced_ptc": "\U0001f3e5 Restore ACA Enhanced PTCs ($350B)",
     "extend_tcja_amt": "⚖️ AMT: Extend TCJA Relief ($1.36T)",
-    "ira_enforcement": "\U0001f50d IRA Enforcement Funding (-$180B)",
     "pillar_two_adoption": "\U0001f30d Pillar Two Adoption",
     "reciprocal_tariffs": "\U0001f3ed Reciprocal Tariffs (-$1.5T)",
     "repeal_ev_credits": "\U0001f331 Repeal EV Credits (-$182B)",
@@ -317,15 +319,23 @@ _REVISED_LABELS: dict[str, str] = {
     # the targets, and put none back.
     "steel_tariff_25": "\U0001f3ed 25% Steel/Aluminum Tariff",
     "ctc_extension": "\U0001f476 CTC Extension",
+    # REVIEW-irs-funding moved the figure and the label together.
+    "ira_enforcement": "\U0001f50d IRS Funding in the 2022 Law (-$101B)",
 }
 
 #: Revised rows no page shows any more, so no label carries their figure. Each
 #: page moved to a comparison on today's law with a row of its own (lanes
-#: REVIEW-foreign-income, REVIEW-corporate-receipts and REVIEW-typed-in-pages),
-#: and the row keeps the figure for the law its document measured, in the
-#: scenario itself.
+#: REVIEW-foreign-income, REVIEW-corporate-receipts, REVIEW-typed-in-pages and
+#: REVIEW-irs-funding), and the row keeps the figure for the law its document
+#: measured, in the scenario itself.
 _REVISED_WITHOUT_A_PAGE = frozenset(
-    {"biden_eitc_childless", "biden_gilti_reform", "fdii_repeal", "trump_corporate_15"}
+    {
+        "biden_eitc_childless",
+        "biden_gilti_reform",
+        "double_enforcement",
+        "fdii_repeal",
+        "trump_corporate_15",
+    }
 )
 
 #: List prices that quote another publisher on today's law while the scorecard
@@ -399,7 +409,16 @@ SECOND_REVISIONS = {
         "extend_enhanced_ptc.v2",
         "extend_enhanced_ptc.v3",
     ),
+    "ira_enforcement": (
+        "ira_enforcement.v1",
+        "ira_enforcement.v2",
+        "ira_enforcement.v3",
+    ),
 }
+
+#: Live rows that replaced nothing. A range can only be stated in the ledger, so a
+#: comparison that starts as a range has a row here from its first day.
+FIRST_ROWS = frozenset({"irs_money_restored"})
 
 
 def test_the_ledger_holds_exactly_the_revisions_these_passes_made():
@@ -410,17 +429,23 @@ def test_the_ledger_holds_exactly_the_revisions_these_passes_made():
     # one standalone row per **retirement** — a withdrawal has no replacement
     # and no predecessor, which is what distinguishes it from a supersession.
     # Owner decision (4) added the first two; see tests/test_target_retirement.
-    assert len(REVISED_POLICY_IDS) == len(_LEDGER) == 31
+    assert len(REVISED_POLICY_IDS) == len(_LEDGER) == 32
     assert len(RETIRED_POLICY_IDS) == 2
-    # Plus one row per *second* revision of a policy already in the ledger:
-    # bet 3b moved ``extend_enhanced_ptc`` again (.v2 -> .v3), which adds a
-    # live row without adding a policy.
-    assert len(SECOND_REVISIONS) == 1
+    # Plus one row per *second* revision of a policy already in the ledger, which
+    # adds a live row without adding a policy, and one per row that replaced
+    # nothing.
+    assert len(SECOND_REVISIONS) == 2
     assert (
         len(CALIBRATED_TARGETS)
-        == 2 * len(_LEDGER) + len(RETIRED_POLICY_IDS) + len(SECOND_REVISIONS)
-        == 65
+        == 2 * len(_LEDGER)
+        + len(RETIRED_POLICY_IDS)
+        + len(SECOND_REVISIONS)
+        + len(FIRST_ROWS)
+        == 69
     )
+    for policy_id in FIRST_ROWS:
+        assert live_target_for(policy_id).is_range, policy_id
+        assert not superseded_targets_for(policy_id), policy_id
     for policy_id, chain in SECOND_REVISIONS.items():
         rows = [t for t in CALIBRATED_TARGETS if t.policy_id == policy_id]
         assert [t.revision_id for t in rows] == list(chain), policy_id
@@ -482,6 +507,13 @@ def test_the_range_revisions_state_the_bounds_they_were_read_from():
     ) == (-495.0, -367.9)
     assert not mortgage.contains(-300.0)
     assert mortgage.contains(-367.9)
+    # REVIEW-irs-funding: the committee gives a range for the Senate's IRS bill, and
+    # calls its low end likely.
+    irs_money = live_target_for("irs_money_restored")
+    assert (
+        irs_money.published_low_10yr_billions,
+        irs_money.published_high_10yr_billions,
+    ) == (-200.0, -100.0)
 
 
 def test_every_range_revision_is_pinned_here():
@@ -493,6 +525,17 @@ def test_every_range_revision_is_pinned_here():
         "trump_corporate_15",
         "eliminate_mortgage",
     }
+
+
+def test_a_first_row_can_carry_a_range_too():
+    """`irs_money_restored` never had an older target, so it is no revision, but
+    its bounds are pinned above like the others'."""
+    first_ranges = {
+        row.policy_id
+        for row in CALIBRATED_TARGETS
+        if row.is_range and row.policy_id not in REVISED_POLICY_IDS
+    }
+    assert first_ranges == {"irs_money_restored"} <= FIRST_ROWS
 
 
 def test_the_app_labels_carry_the_revised_figures():
@@ -575,6 +618,10 @@ def test_the_app_labels_carry_the_revised_figures():
         # REVIEW-source-labels.
         "\U0001f3ed 25% Steel/Aluminum Tariff (-$60B)",
         "\U0001f476 CTC Extension (CBO: $600B)",
+        # REVIEW-irs-funding.
+        "\U0001f50d IRA Enforcement Funding (-$180B)",
+        "\U0001f50d Double IRS Enforcement",
+        "\U0001f50d High-Income Enforcement",
     ):
         assert stale not in CBO_SCORE_MAP
         assert stale not in PRESET_POLICIES
@@ -586,11 +633,13 @@ def test_the_rows_without_a_page_still_carry_the_live_figure():
     """No label can hold these rows to the ledger, so this does."""
     from fiscal_model.validation.scenarios import (
         CORPORATE_VALIDATION_SCENARIOS,
+        ENFORCEMENT_VALIDATION_SCENARIOS_COMPARE,
         INTERNATIONAL_VALIDATION_SCENARIOS_COMPARE,
         TAX_CREDIT_VALIDATION_SCENARIOS,
     )
 
     scenarios = {
+        **ENFORCEMENT_VALIDATION_SCENARIOS_COMPARE,
         **INTERNATIONAL_VALIDATION_SCENARIOS_COMPARE,
         **CORPORATE_VALIDATION_SCENARIOS,
         **TAX_CREDIT_VALIDATION_SCENARIOS,
@@ -654,6 +703,23 @@ def test_the_old_typed_in_names_still_open_their_pages():
         ("\U0001f4b0 Expand NIIT (JCT: -$250B)", "niit-expand"),
         ("Expand NIIT", "niit-expand"),
         ("\U0001f331 Carbon Tax \\$50/ton (-$1.7T)", "carbon-tax-50"),
+    ):
+        assert preset_id_for_token(old) == preset_id, old
+
+
+def test_the_old_irs_names_still_open_their_pages():
+    """In a link somebody saved, with the old figure or without it."""
+    from fiscal_model.preset_ids import preset_id_for_token
+
+    for old, preset_id in (
+        ("\U0001f50d IRA Enforcement Funding (-$180B)", "irs-enforcement-ira"),
+        ("IRA Enforcement Funding", "irs-enforcement-ira"),
+        ("\U0001f50d Double IRS Enforcement (-$340B)", "irs-enforcement-double"),
+        ("\U0001f50d Double IRS Enforcement", "irs-enforcement-double"),
+        ("Double IRS Enforcement", "irs-enforcement-double"),
+        ("\U0001f50d High-Income Enforcement (-$250B)", "irs-enforcement-high-income"),
+        ("\U0001f50d High-Income Enforcement", "irs-enforcement-high-income"),
+        ("High-Income Enforcement", "irs-enforcement-high-income"),
     ):
         assert preset_id_for_token(old) == preset_id, old
 
@@ -856,16 +922,43 @@ def test_an_examined_target_that_stayed_says_why():
 
     Without the registry, a benchmark whose published figure disagrees with the
     carried one is indistinguishable from one nobody has opened, and the
-    question gets re-opened every pass. The enforcement row is the case:
-    Treasury's $320B is for half the money, on the law before the 2022 act, so
-    the target stayed where it was.
+    question gets re-opened every pass. The premium tax credits are the case: the
+    published total is a projection of what they cost, and no document scores
+    ending them on their own, so the target stayed where it was.
     """
-    assert "double_enforcement" in EXAMINED_NOT_REVISED
-    reason = EXAMINED_NOT_REVISED["double_enforcement"]
-    assert "$320" in reason
-    assert "twice the dose" in reason
+    assert "repeal_ptc" in EXAMINED_NOT_REVISED
+    reason = EXAMINED_NOT_REVISED["repeal_ptc"]
+    assert "$1,142B" in reason
+    assert "BASELINE PROJECTION" in reason
     # Examined-and-left is the opposite of revised, and the ledger says so.
-    assert not target_was_revised("double_enforcement")
+    assert not target_was_revised("repeal_ptc")
+
+
+def test_the_two_irs_rows_compare_net_with_net(scorecard):
+    """Lane REVIEW-irs-funding. One target was revenue before the cost of the money,
+    and the other was a figure no document prints. Both now come after the cost, as
+    the calculator's score does.
+    """
+    assert "double_enforcement" not in EXAMINED_NOT_REVISED
+    entries = {e.policy_id: e for e in scorecard.entries}
+    for policy_id, net in (("ira_enforcement", 79.6 - 180.388), ("double_enforcement", 104.3 - 341.0)):
+        live = live_target_for(policy_id)
+        assert live.official_10yr_billions == pytest.approx(net, abs=0.05), policy_id
+        entry = entries[policy_id]
+        assert entry.target_is_published and not entry.calibrated_to_target, policy_id
+
+
+def test_a_comparison_that_starts_as_a_range_reports_the_range(scorecard):
+    """The scorecard used to read the ledger only for rows whose target had moved."""
+    entry = next(e for e in scorecard.entries if e.policy_id == "irs_money_restored")
+    assert (entry.published_range_low_billions, entry.published_range_high_billions) == (
+        -200.0,
+        -100.0,
+    )
+    assert entry.within_published_range
+    assert entry.distance_to_published_range_billions == 0.0
+    # It replaced nothing, so it is not a revision.
+    assert entry.target_revision_id is None and entry.superseded_10yr_billions is None
 
 
 @pytest.mark.parametrize(

@@ -1,0 +1,162 @@
+# CBO's estimates of what changes in IRS money do to revenue, $ millions by fiscal
+# year. money is the change in outlays and revenue the change in tax collections,
+# before the cost of the money. Transcribed by hand on 2026-12-24.
+#
+# rescind_5b, rescind_20b, rescind_35b
+#     Publication 59972, February 2024, Table 2, pp. 7-8. Money taken back from the
+#     last years first. CBO adds that nearly 20%, 15% and 15% of the revenue would
+#     be lost after 2034.
+#     https://www.cbo.gov/system/files/2024-02/59972-IRS-Rescissions.pdf
+# add_20b, add_40b
+#     "Trends in the Internal Revenue Service's Funding and Enforcement",
+#     publication 56422, July 2020, Table 1 (printed in $ billions). The yearly
+#     revenue of add_40b adds to 103.5 where CBO prints a total of 103.1.
+#     https://www.cbo.gov/system/files/2020-07/56422-CBO-IRS-enforcement.pdf
+# law_2022
+#     Estimated Budgetary Effects of P.L. 117-169, 7 September 2022, p. 5, section
+#     10301 (outlays) and the memorandum on p. 3 (revenue).
+#     https://www.cbo.gov/system/files/2022-09/PL117-169_9-7-22.pdf
+# hr_23
+#     H.R. 23, Family and Small Business Taxpayer Protection Act, 9 January 2023.
+#     https://www.cbo.gov/system/files/2023-01/hr23_IRS.pdf
+# sa_1226
+#     Letter on Senate Amendment 1226, 16 October 2023.
+#     https://www.cbo.gov/system/files/2023-10/Whitehouse_letter-SA1226_10-16-2023_1.pdf
+# hr_6126
+#     H.R. 6126, Israel Security Supplemental Appropriations Act, 1 November 2023.
+#     https://www.cbo.gov/system/files/2023-11/CBO_Estimate_for_the_Israel_Security_Supp_Approp_Act_2024.pdf
+estimate,item,fiscal_year,millions
+rescind_5b,money,2031,-5000
+rescind_5b,revenue,2031,-3415
+rescind_5b,revenue,2032,-874
+rescind_5b,revenue,2033,-510
+rescind_5b,revenue,2034,-384
+rescind_20b,money,2030,-5775
+rescind_20b,money,2031,-14225
+rescind_20b,revenue,2030,-5232
+rescind_20b,revenue,2031,-27530
+rescind_20b,revenue,2032,-5174
+rescind_20b,revenue,2033,-3203
+rescind_20b,revenue,2034,-2470
+rescind_35b,money,2029,-8510
+rescind_35b,money,2030,-12265
+rescind_35b,money,2031,-14225
+rescind_35b,revenue,2029,-10837
+rescind_35b,revenue,2030,-27576
+rescind_35b,revenue,2031,-32055
+rescind_35b,revenue,2032,-8251
+rescind_35b,revenue,2033,-5798
+rescind_35b,revenue,2034,-4696
+add_20b,money,2021,500
+add_20b,money,2022,1000
+add_20b,money,2023,1500
+add_20b,money,2024,2000
+add_20b,money,2025,2500
+add_20b,money,2026,2500
+add_20b,money,2027,2500
+add_20b,money,2028,2500
+add_20b,money,2029,2500
+add_20b,money,2030,2500
+add_20b,revenue,2021,300
+add_20b,revenue,2022,1500
+add_20b,revenue,2023,3300
+add_20b,revenue,2024,5100
+add_20b,revenue,2025,6800
+add_20b,revenue,2026,8100
+add_20b,revenue,2027,8800
+add_20b,revenue,2028,9000
+add_20b,revenue,2029,8900
+add_20b,revenue,2030,8800
+add_40b,money,2021,1000
+add_40b,money,2022,2000
+add_40b,money,2023,3000
+add_40b,money,2024,4000
+add_40b,money,2025,5000
+add_40b,money,2026,5000
+add_40b,money,2027,5000
+add_40b,money,2028,5000
+add_40b,money,2029,5000
+add_40b,money,2030,5000
+add_40b,revenue,2021,700
+add_40b,revenue,2022,3000
+add_40b,revenue,2023,6300
+add_40b,revenue,2024,9400
+add_40b,revenue,2025,11900
+add_40b,revenue,2026,13700
+add_40b,revenue,2027,14600
+add_40b,revenue,2028,14800
+add_40b,revenue,2029,14700
+add_40b,revenue,2030,14400
+law_2022,money,2023,3823
+law_2022,money,2024,3380
+law_2022,money,2025,4970
+law_2022,money,2026,6248
+law_2022,money,2027,7996
+law_2022,money,2028,10106
+law_2022,money,2029,12617
+law_2022,money,2030,15072
+law_2022,money,2031,15388
+law_2022,revenue,2023,2012
+law_2022,revenue,2024,5106
+law_2022,revenue,2025,11125
+law_2022,revenue,2026,16116
+law_2022,revenue,2027,21716
+law_2022,revenue,2028,26314
+law_2022,revenue,2029,31218
+law_2022,revenue,2030,34877
+law_2022,revenue,2031,31904
+hr_23,money,2023,-2359
+hr_23,money,2024,-2835
+hr_23,money,2025,-4124
+hr_23,money,2026,-5589
+hr_23,money,2027,-7252
+hr_23,money,2028,-9249
+hr_23,money,2029,-11423
+hr_23,money,2030,-14027
+hr_23,money,2031,-14605
+hr_23,revenue,2023,-1645
+hr_23,revenue,2024,-6186
+hr_23,revenue,2025,-12506
+hr_23,revenue,2026,-17394
+hr_23,revenue,2027,-21574
+hr_23,revenue,2028,-25416
+hr_23,revenue,2029,-28983
+hr_23,revenue,2030,-31441
+hr_23,revenue,2031,-31879
+hr_23,revenue,2032,-8814
+sa_1226,money,2024,-814
+sa_1226,money,2025,-1268
+sa_1226,money,2026,-1830
+sa_1226,money,2027,-2497
+sa_1226,money,2028,-3337
+sa_1226,money,2029,-4266
+sa_1226,money,2030,-5420
+sa_1226,money,2031,-5603
+sa_1226,revenue,2024,-1578
+sa_1226,revenue,2025,-3368
+sa_1226,revenue,2026,-4718
+sa_1226,revenue,2027,-5855
+sa_1226,revenue,2028,-6802
+sa_1226,revenue,2029,-7527
+sa_1226,revenue,2030,-7823
+sa_1226,revenue,2031,-7676
+sa_1226,revenue,2032,-2143
+sa_1226,revenue,2033,-1307
+hr_6126,money,2024,-596
+hr_6126,money,2025,-857
+hr_6126,money,2026,-1157
+hr_6126,money,2027,-1500
+hr_6126,money,2028,-1911
+hr_6126,money,2029,-2359
+hr_6126,money,2030,-2894
+hr_6126,money,2031,-3014
+hr_6126,revenue,2024,-1131
+hr_6126,revenue,2025,-2230
+hr_6126,revenue,2026,-2931
+hr_6126,revenue,2027,-3446
+hr_6126,revenue,2028,-3772
+hr_6126,revenue,2029,-3958
+hr_6126,revenue,2030,-3892
+hr_6126,revenue,2031,-3727
+hr_6126,revenue,2032,-1053
+hr_6126,revenue,2033,-646

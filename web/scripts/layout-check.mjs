@@ -59,6 +59,14 @@ const VIEWPORTS = [
   { name: "phone", width: 390, height: 844 },
 ];
 
+// Pages with columns set in pixels, at two widths in between. Explore's list was
+// wider than a laptop window for a day while both widths above were clean.
+const COLUMN_PAGES = ["/explore", "/build", "/audit", "/compare?ids=corporate-28pct,corporate-15pct"];
+const BETWEEN = [
+  { name: "laptop", width: 1100, height: 800 },
+  { name: "tablet", width: 768, height: 1024 },
+];
+
 // The scoring engine is a separate service. Without it, client calls to /api/*
 // fail; that is the engine's health, which public-app-health.yml watches.
 const ENGINE_PATH = /\/api\//;
@@ -268,21 +276,23 @@ async function main() {
     process.env.PLAYWRIGHT_CHROMIUM_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH } : {},
   );
   let failed = 0;
-  for (const route of PAGES) {
-    for (const viewport of VIEWPORTS) {
-      const problems = await checkPage(browser, route, viewport);
-      const label = `${route} @ ${viewport.name}`;
-      if (problems.length) {
-        failed += 1;
-        console.log(`FAIL ${label}`);
-        for (const p of problems) console.log(`     ${p}`);
-      } else {
-        console.log(`ok   ${label}`);
-      }
+  const views = [
+    ...PAGES.flatMap((route) => VIEWPORTS.map((viewport) => [route, viewport])),
+    ...COLUMN_PAGES.flatMap((route) => BETWEEN.map((viewport) => [route, viewport])),
+  ];
+  for (const [route, viewport] of views) {
+    const problems = await checkPage(browser, route, viewport);
+    const label = `${route} @ ${viewport.name}`;
+    if (problems.length) {
+      failed += 1;
+      console.log(`FAIL ${label}`);
+      for (const p of problems) console.log(`     ${p}`);
+    } else {
+      console.log(`ok   ${label}`);
     }
   }
   await browser.close();
-  console.log(`\n${PAGES.length * VIEWPORTS.length - failed} of ${PAGES.length * VIEWPORTS.length} page views clean; screenshots in ${OUT}/`);
+  console.log(`\n${views.length - failed} of ${views.length} page views clean; screenshots in ${OUT}/`);
   if (failed) process.exit(1);
 }
 

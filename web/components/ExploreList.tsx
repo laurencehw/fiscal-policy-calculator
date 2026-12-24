@@ -20,6 +20,7 @@ import {
 import { money } from "@/lib/format";
 import type { EstimateIdentity } from "@/lib/identity";
 import { ARCHIVED_AREA, ARCHIVED_NOTE, chipWorthy, currentLawLine } from "@/lib/lawStatus";
+import { publishedText } from "@/lib/publishedRange";
 import { FIGURE_TIERS } from "@/lib/tiers";
 import { LawChip } from "@/components/LawStatus";
 
@@ -34,11 +35,15 @@ const BENCH_CLAUSE: Record<Exclude<ExploreBench, "all">, string> = {
   none: "Only those with no published score.",
 };
 
-function Bar({ value, scale, published }: { value: number; scale: number; published?: boolean }) {
+/** One bar on the shared scale. `to` is the far end of a published range, drawn fainter beyond the near one. */
+function Bar({ value, to, scale, published }: { value: number; to?: number; scale: number; published?: boolean }) {
   const width = `${Math.max(1, (Math.abs(value) / scale) * 100)}%`;
   const tone = published ? "published" : value > 0 ? "adds" : "reduces";
   return (
     <span className="bartrack" aria-hidden="true">
+      {to === undefined ? null : (
+        <span className={`bar ${tone} beyond`} style={{ width: `${((Math.abs(to) - Math.abs(value)) / scale) * 100}%` }} />
+      )}
       <span className={`bar ${tone}`} style={{ width }} />
     </span>
   );
@@ -219,25 +224,29 @@ export function ExploreList({
                   <span className="fig published none">none</span>
                 ) : (
                   <>
-                    <span className="figline">
+                    <span className={row.publishedRange ? "figline ranged" : "figline"}>
                       {row.tier ? (
                         <span className="rowbench">
                           <span className="tierbadge" data-tier={row.tier} title={FIGURE_TIERS[row.tier].description}>
                             {FIGURE_TIERS[row.tier].badge}
                           </span>
-                          {row.gapPct != null ? (
+                          {row.rangePlace ? (
+                            <span className="rowgap" title="The source gives a range and no single figure.">
+                              {row.rangePlace}
+                            </span>
+                          ) : row.gapPct != null ? (
                             <span className="rowgap" title={row.gapWords?.title ?? undefined}>
                               {row.gapPct.toFixed(1)}% {row.gapWords?.label ?? "gap"}
                             </span>
                           ) : null}
                         </span>
                       ) : null}
-                      <span className="fig published">
+                      <span className={row.publishedRange ? "fig published range" : "fig published"}>
                         <span className="sr-only">Published: </span>
-                        {money(row.published)}
+                        {publishedText(row.published, row.publishedRange)}
                       </span>
                     </span>
-                    <Bar value={row.published} scale={scale} published />
+                    <Bar value={row.published} to={row.publishedRange?.[1]} scale={scale} published />
                   </>
                 )}
               </span>

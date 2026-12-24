@@ -247,7 +247,7 @@ class ScorecardEntry:
         # ``planning/lanes/PROVENANCE_amt_insulin.md``, and the summary counts
         # the revised rows so the move is never silent.
         superseded = superseded_targets_for(r.policy_id)
-        live_revision = live_target_for(r.policy_id) if superseded else None
+        live_target = live_target_for(r.policy_id)
         # A withdrawn target is the third state (see ``target_revisions``): the
         # figure the entry carries is not a benchmark, so the constant cannot
         # be fitted to it either. Same consequence as a revision for
@@ -309,7 +309,7 @@ class ScorecardEntry:
             declared_calibrated_to_target=declared,
             carried_from_published=carried,
             target_revision_id=(
-                live_revision.revision_id if live_revision is not None else None
+                live_target.revision_id if live_target is not None and superseded else None
             ),
             superseded_10yr_billions=(
                 superseded[-1].official_10yr_billions if superseded else None
@@ -324,23 +324,23 @@ class ScorecardEntry:
                 else ""
             ),
             published_range_low_billions=(
-                live_revision.published_low_10yr_billions
-                if live_revision is not None
+                live_target.published_low_10yr_billions
+                if live_target is not None
                 else None
             ),
             published_range_high_billions=(
-                live_revision.published_high_10yr_billions
-                if live_revision is not None
+                live_target.published_high_10yr_billions
+                if live_target is not None
                 else None
             ),
             within_published_range=(
-                live_revision.contains(float(r.model_10yr))
-                if live_revision is not None and live_revision.is_range
+                live_target.contains(float(r.model_10yr))
+                if live_target is not None and live_target.is_range
                 else None
             ),
             distance_to_published_range_billions=(
-                live_revision.distance_to_range(float(r.model_10yr))
-                if live_revision is not None and live_revision.is_range
+                live_target.distance_to_range(float(r.model_10yr))
+                if live_target is not None and live_target.is_range
                 else None
             ),
             benchmark_table=_table_reference(source),

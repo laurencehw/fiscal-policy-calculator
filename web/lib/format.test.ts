@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanLabel, direction, dollars, listOf, money, plainDescription, presetDisplayName, shortLabel } from "./format";
+import { cleanLabel, direction, dollars, listOf, money, plainDescription, presetDisplayName, shortLabel, withArticle } from "./format";
 
 test("money carries a sign and one decimal", () => {
   assert.equal(money(4581.937589), "+$4,581.9B");
@@ -8,6 +8,15 @@ test("money carries a sign and one decimal", () => {
   assert.equal(money(0), "$0.0B");
   assert.equal(money(4581.9, { trillions: true }), "+$4.58T");
   assert.equal(money(-850, { trillions: true }), "-$850.0B");
+});
+
+test("an amount takes the article it has when read aloud", () => {
+  for (const amount of ["$8.0B", "$84.8B", "$899.6B", "$8,100.0B", "$11.7B", "$18.2B", "$11,500.0B"]) {
+    assert.equal(withArticle(amount), `an ${amount}`);
+  }
+  for (const amount of ["$103.7B", "$1.0B", "$110.4B", "$180.4B", "$1,180.0B", "$75.0B"]) {
+    assert.equal(withArticle(amount), `a ${amount}`);
+  }
 });
 
 test("a list of names reads as a sentence does", () => {

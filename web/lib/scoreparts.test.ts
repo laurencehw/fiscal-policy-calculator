@@ -262,6 +262,7 @@ test("publishedStage distinguishes published windows, unpublished references and
     publishedStage(pubInfo, { own_row_window: "FY2025-2034" } as Credibility, "FY2026-2035"),
     {
       kind: "published",
+      heading: "Published score",
       figure: "-$1,347.0B",
       date: "March 2024",
       windowLine: "Published for FY2025-2034. The calculator's figure is for FY2026-2035.",
@@ -271,6 +272,7 @@ test("publishedStage distinguishes published windows, unpublished references and
     publishedStage(pubInfo, { own_row_window: "FY2026-2035" } as Credibility, "FY2026-2035"),
     {
       kind: "published",
+      heading: "Published score",
       figure: "-$1,347.0B",
       date: "March 2024",
       windowLine: null,
@@ -280,6 +282,7 @@ test("publishedStage distinguishes published windows, unpublished references and
     publishedStage(pubInfo, { own_row_window: "unstated" } as Credibility, "FY2026-2035"),
     {
       kind: "published",
+      heading: "Published score",
       figure: "-$1,347.0B",
       date: "March 2024",
       windowLine: null,

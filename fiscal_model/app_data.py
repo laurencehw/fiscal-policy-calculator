@@ -625,21 +625,30 @@ CBO_SCORE_MAP = {
         "source_date": "2024-03",
         "notes": "Full package: GILTI reform + FDII repeal + UTPR",
     },
-    # IRS Enforcement
-    "🔍 IRA Enforcement Funding (-$180B)": {
-        # Wave 4 target revision (ira_enforcement.v2): CBO pub. 58390 (Aug
-        # 2022) — "revenues will increase by \\$180.4 billion over the
-        # 2022-2031 period", explicitly revising CBO's earlier \\$203.7B. The
-        # superseded -\\$200B sat 2% below the withdrawn estimate.
-        "official_score": -180.4,
-        "source": "CBO (pub. 58390)",
-        "source_date": "2022-08",
-        "notes": "IRA IRS enforcement funding, ~\\$180B of added revenue",
+    # Money for the IRS. The published figures are after its cost, as the scores
+    # are (planning/lanes/REVIEW_irs_funding.md).
+    "🔍 IRS Funding in the 2022 Law (-$101B)": {
+        "official_score": -100.8,
+        "source": "CBO",
+        "source_date": "2022-09",
+        "source_url": "https://www.cbo.gov/system/files/2022-09/PL117-169_9-7-22.pdf",
+        "notes": (
+            "\\$180.4B of extra revenue less the \\$79.6B the IRS would spend, "
+            "FY2022-2031"
+        ),
     },
-    "🔍 Double IRS Enforcement": {
-        "official_score": -340.0,
-        "source": UNPUBLISHED_FIGURE_SOURCE,
-        "notes": "Double enforcement budget beyond IRA levels",
+    "🔍 Restore IRS Funding": {
+        "official_score": -100.0,
+        "source": "Committee for a Responsible Federal Budget",
+        "source_date": "2026-05",
+        "source_url": (
+            "https://www.crfb.org/blogs/"
+            "bill-would-raise-revenue-improving-tax-compliance"
+        ),
+        "notes": (
+            "The low end of the committee's \\$100B to \\$200B over ten years for the "
+            "Stop CHEATERS Act (S. 4298)"
+        ),
     },
     # Pharmaceutical
     "💊 Expand Drug Negotiation": {
@@ -814,7 +823,9 @@ CBO_SCORE_MAP.update(_spending_score_map_entries())
 # nothing is removed to make a number look better. What the flag changes is
 # where a *surface* puts it: Explore and Build render the flagged presets in
 # their own, last, explicitly labelled group. Lane REVIEW-source-labels
-# (2026-12-24) then found that only the insulin cap has a published score.
+# (2026-12-24) then found that only the insulin cap had a published score. The IRS
+# page has one too since lane REVIEW-irs-funding changed its design to a bill, and
+# stays in the group.
 #
 # Why these five. Measured on 2026-09-11 from the live scorecard: drug
 # negotiation 93.3% from its target, international reference pricing 701.0%,
@@ -838,9 +849,9 @@ ILLUSTRATIVE_GROUP_LABEL = "Illustrative - unfitted reconstructions"
 ILLUSTRATIVE_GROUP_NOTE = (
     "**Illustrative - unfitted reconstructions, not validated scores.** No "
     "constant in the model is fitted to a published score of these policies. "
-    "Only the insulin cap has one, and the calculator misses it by a wide "
-    "margin. They are here to show the shape of a policy, not to be quoted as "
-    "an estimate of it."
+    "Only two have one: the calculator misses the insulin cap's by a wide "
+    "margin, and the one for IRS funding is a rough range. They are here to "
+    "show the shape of a policy, not to be quoted as an estimate of it."
 )
 
 #: Line for a flagged preset that has no scorecard row of any tier, so no
@@ -1365,30 +1376,32 @@ PRESET_POLICIES = {
         "international_type": "biden_full",
     },
     # IRS Enforcement Presets
-    "🔍 IRA Enforcement Funding (-$180B)": {
+    "🔍 IRS Funding in the 2022 Law (-$101B)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "IRA IRS enforcement funding. CBO: raises ~\\$180B of revenue over FY2022-2031 (pub. 58390), about \\$101B net of the \\$79B appropriation.",
+        "description": (
+            "The \\$80B that the Inflation Reduction Act of 2022 gave the IRS, in the years CBO expected it to be spent. The score is the extra tax collected, less the money. Published estimate: lowers the deficit by about \\$101B over FY2022-2031, from \\$180B of extra tax and \\$80B of spending (CBO, September 2022)."
+        ),
         "is_tcja": False,
         "is_enforcement": True,
         "enforcement_type": "ira",
     },
-    "🔍 Double IRS Enforcement": {
+    "🔍 Restore IRS Funding": {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Double IRS enforcement funding beyond IRA levels (about \\$16B a year). The score is what is left after paying for it. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it."
+            "Give the IRS \\$83.7B over FY2027-2032: \\$45.6B for enforcement, \\$25.4B for technology and operations, \\$9.6B for taxpayer services and \\$3.1B for modernization. These are the amounts in the Stop CHEATERS Act (S. 4298). The bill starts in fiscal 2026, which is over, so each amount is spent a year later here. The score is the extra tax collected, less the money. Published estimate: lowers the deficit by \\$100B to \\$200B over ten years (Committee for a Responsible Federal Budget, May 2026). Illustrative: that range is rough, and it rests on CBO's estimates of earlier bills, as this score rests on CBO's method."
         ),
         "is_tcja": False,
         "is_enforcement": True,
-        "enforcement_type": "double",
+        "enforcement_type": "restored",
         "headline_surface": HEADLINE_SURFACE_ILLUSTRATIVE,
     },
-    "🔍 High-Income Enforcement": {
+    "🔍 Add $5B a Year for IRS Audits": {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Targeted enforcement on returns above \\$400K and large partnerships, at \\$5B a year. No official score of a targeted increase was found. CBO has scored untargeted funding: \\$20B of funding for a -\\$41B deficit effect and \\$40B for -\\$63B (publication 59972, FY2024-2034). The figure shown is this calculator's own estimate."
+            "Give the IRS \\$5B more a year for enforcement from FY2027, on top of what CBO projects it will have. The score is the extra tax collected, less the money. It uses CBO's method, which assumes the IRS looks mainly at people with high incomes and at corporations. The figure shown is this calculator's own estimate. The closest published ones are CBO's from July 2020: \\$20B more over 2021-2030 would lower the deficit by \\$41B, and \\$40B more by \\$63B."
         ),
         "is_tcja": False,
         "is_enforcement": True,

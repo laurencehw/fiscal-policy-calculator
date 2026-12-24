@@ -147,6 +147,7 @@ CREDIBILITY_KEYS = (
     "own_row_scored_window",
     "no_score_reason",
     "closest_published",
+    "own_row_range_billions",
 )
 
 
@@ -167,6 +168,7 @@ def _preset(info: dict[str, Any], data: dict[str, Any]) -> dict[str, Any]:
             "source": info.get("cbo_source"),
             "date": info.get("cbo_date"),
             "is_published_score": info.get("cbo_published"),
+            "range_billions": info.get("cbo_range"),
         },
         "conventional": {
             "budget_window": conventional.get("budget_window"),
@@ -199,6 +201,7 @@ def _build_row(row: dict[str, Any]) -> dict[str, Any]:
         "source": row.get("source"),
         "source_date": row.get("source_date"),
         "is_published_score": row.get("cbo_published"),
+        "published_range_billions": row.get("cbo_range"),
         "illustrative": row.get("illustrative"),
         "law_status": status.get("status") if isinstance(status, dict) else None,
         # What Build needs to replay a cited package exactly (outside review, task 07):

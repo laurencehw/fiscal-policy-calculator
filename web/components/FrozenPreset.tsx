@@ -80,7 +80,7 @@ export function FrozenPreset({
         </div>
 
         <div className="stage">
-          <span className="q">Published score</span>
+          <span className="q">{view.published.kind === "published" ? view.published.heading : "Published score"}</span>
           {view.published.kind === "published" ? (
             <>
               <span className="pv">{view.published.figure}</span>

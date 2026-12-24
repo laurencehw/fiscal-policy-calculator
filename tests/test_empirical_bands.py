@@ -242,7 +242,7 @@ def test_a_policy_type_alone_never_decides_the_class():
         name="probe",
         description="probe",
         policy_type=PolicyType.INCOME_TAX,
-        annual_enforcement_spending_billions=10.0,
+        money={"enforcement": {2027: 10.0}},
     )
     assert enforcement.policy_type.value == "income_tax"
     assert band_for_policy(enforcement) is None

@@ -36,7 +36,11 @@
 # 2026-12-24, lane REVIEW-source-labels: steel_tariff_25 is a draft again. Its
 # target moved from a figure no document prints to Tax Foundation's estimate of
 # March 2025, so the approved words, which said nobody had published one, no
-# longer hold.
+# longer hold. The owner approved the new words by merging pull request 410, whose
+# text quoted them.
+# 2026-12-24, lane REVIEW-irs-funding: double_enforcement is a draft again. The row
+# now scores the IRS plan in the 2025 budget by CBO's method, so the approved words,
+# which described a start-up period and two constants of the old one, no longer hold.
 
 schema_version: 1
 entries:
@@ -323,20 +327,14 @@ entries:
 
   double_enforcement:
     tier: reconstruction
-    status: approved
-    approved_at: "2026-12-07"
-    # Open note when the owner approved this as drafted: Confirm whether the ROI and diminishing-returns gap belongs under Timing or phase-in or Different behavioral response, and whether to split the $80 billion versus $160 billion funding dose into Different policy scope.
+    status: draft
+    approved_at: null
+    # Approved on 2026-12-07 and replaced on 2026-12-24: "The nearest published figure, Treasury's $320 billion, is the yield on an $80 billion increase in IRS funding on a pre-IRA baseline..." and "This calculator applies a 4-year ramp, a base return on investment of 4.0, and a 0.80 diminishing-returns factor over 10 years..."
     needs: null
     causes:
-      - code: baseline_law
-        summary: "The nearest published figure, Treasury's $320 billion, is the yield on an $80 billion increase in IRS funding on a pre-IRA baseline, while I score about $160 billion of additional enforcement on top of the IRA's $80 billion."
-        share_note: null
-        drawn_from:
-          - known_limitations
-          - source_note
-      - code: timing_or_phase_in
-        summary: "This calculator applies a 4-year ramp, a base return on investment of 4.0, and a 0.80 diminishing-returns factor over 10 years, while the published estimate assumes sustained funding whose revenue arrives partly outside that ramp and window."
-        share_note: null
+      - code: behavioral_response
+        summary: "The Treasury expected more tax from each dollar for the IRS than CBO does, and this calculator follows CBO. The same budget has taking back $20.2B of the 2022 law's money lose $126.6B of tax through 2034. CBO had $20B lose $43.6B."
+        share_note: "On the budget's $104.3B of new money, it expects $3.27 of tax for each dollar where this calculator has $2.59."
         drawn_from:
           - known_limitations
 
@@ -749,8 +747,8 @@ entries:
 
   steel_tariff_25:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-24"
     # Approved on 2026-12-07 and replaced on 2026-12-24: "No scorekeeper published a ten-year estimate for the ten-week 25 percent Section 232 steel and aluminum regime, so the -$60 billion target is unsourced..."
     needs: null
     causes:

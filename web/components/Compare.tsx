@@ -9,6 +9,7 @@ import { gdpShareLine } from "@/lib/baseline";
 import { direction, money } from "@/lib/format";
 import type { EstimateIdentity } from "@/lib/identity";
 import { chipWorthy } from "@/lib/lawStatus";
+import { publishedText, type PublishedRange } from "@/lib/publishedRange";
 import type { LawStatus, MissExplanationRow } from "@/lib/types";
 import { MissDisclosure } from "@/components/audit/MissDisclosure";
 
@@ -33,7 +34,7 @@ export type CompareCard = {
   /** True for an illustrative, unfitted reconstruction (model readiness, apart from the benchmark tier). */
   illustrative?: boolean;
   calculator: EstimateIdentity;
-  published: { value: number; identity: EstimateIdentity; date: string | null } | null;
+  published: { value: number; range: PublishedRange | null; identity: EstimateIdentity; date: string | null } | null;
   /** The ten-year figure as a percent of GDP over the same years; null when the windows differ. */
   gdpShare?: number | null;
   gap?: CardGap | null;
@@ -94,7 +95,7 @@ export function Compare({ cards, buildHref = null }: { cards: CompareCard[]; bui
               <dd>
                 {published ? (
                   <>
-                    <span className="fig">{money(published.value)}</span> <EstimateTag identity={published.identity} />
+                    <span className="fig">{publishedText(published.value, published.range)}</span> <EstimateTag identity={published.identity} />
                     {published.date ? <span className="tag"> {published.date}</span> : null}
                     <span className="tag"> · {direction(published.value)}</span>
                   </>

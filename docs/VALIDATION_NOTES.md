@@ -1643,39 +1643,39 @@ Pricing -$1,387.9B → **-$746.2B**; 💊 Comprehensive Drug Reform -$1,025.8B �
 `CBO_SCORE_MAP` entry changed — those carry the official score, not the
 model's.
 
-### 7.4 IRS enforcement (2 cases, mean 43.5%, 0 fitted)
+### 7.4 IRS enforcement (3 cases, mean 13.5%, 0 fitted)
 
-| Case | Official (live) | Model | Error |
+| Case | Published, after the cost | Calculator | Gap |
 |---|---:|---:|---:|
-| IRA enforcement funding | **-$180.4B** *(was -$200B)* | -$189B | **4.7%** |
-| Double IRS enforcement | -$340B | -$60B | 82.3% |
+| The 2022 law's money, FY2022–2031 | **-$100.8B** (CBO, September 2022) | -$107.5B | **6.7%** |
+| The President's 2025 plan, FY2025–2034 | **-$236.7B** (FY2025 budget, Table S-6) | -$165.5B | **30.1%** |
+| A Senate bill to restore the money (S. 4298), FY2026–2035 | **-$200B to -$100B** (Committee for a Responsible Federal Budget, May 2026) | -$103.7B | inside the range, **3.7%** from its low end |
 
-**Wave 4 unfitted the first row by moving its target.** The carried -$200B sat
-2% below CBO's $203.7B — a figure CBO had **withdrawn**; the live target is CBO
-pub. 58390's own sentence, *"revenues will increase by $180.4 billion over the
-2022-2031 period"* (letter p. 1). `base_roi_multiplier = 5.0` is still fitted to
-the superseded figure, so the row now reports as a reconstruction, and its 4.7%
-is a reconstruction error rather than bookkeeping. **The second row was examined
-and deliberately left** (`EXAMINED_NOT_REVISED`): Treasury's *American Families
-Plan Tax Compliance Agenda* p. 18 prints $320B, 6% from the carried -$340B, so
-the *gap* argues for moving it — but that $320B is the yield on an **$80B**
-increase in the IRS budget scored in 2021 on a **pre-IRA** baseline, where this
-preset scores ~$160B of funding stacked *on top of* the IRA's $80B. Twice the
-dose, on a baseline that already contains the dose Treasury scored. Treasury's
-$700B headline is not a candidate either: $460B of it is bank information
-reporting the module does not implement.
+**Rebuilt on 2026-12-24** (`planning/lanes/REVIEW_irs_funding.md`). The section used to read
+2 cases at 43.5%, and two things were wrong with it. The comparisons were not like for like:
+the calculator's figure is after the cost of the money, and both comparison figures were
+before it. The 4.7% on the 2022 law should have read 87%. And the score came from six
+constants with no source, a return of 4 to 7 dollars on a dollar among them, while the
+"4-year ramp" the text described was stored in the code and never used.
 
-The IRA case matches because `base_roi_multiplier = 5.0` was chosen to land on
-it. The doubling case applies both a lower base ROI (4.0) *and* a faster
-diminishing-returns factor (0.80) to a $16B/yr increment, and neither constant
-was ever fit to the -$340B figure; the compounding of the two produces less than
-a fifth of it. The target is also not an official score — it comes from
-Treasury's 2021 tax-gap paper and the Sarin–Summers estimates — and assumes
-sustained funding whose revenue partly lands outside the module's 4-year ramp.
+The module now follows the method CBO published in February 2024. What to know before
+reading the three gaps:
 
-Unrelated, spotted while reading: `ENFORCEMENT_BASELINE` in
-`fiscal_model/enforcement.py` contains a stray `"medicare_insulin_share": 0.4`
-key copy-pasted from `PHARMA_BASELINE`. It is dead, but it should go.
+- **Two of the three follow CBO.** The first is CBO's own estimate, and the committee worked
+  its range out from CBO's estimates of earlier bills. A small gap shows that the rules are
+  applied the way CBO applies them.
+- **The third is compared with the low end of its range**, the amount the committee calls
+  likely. That was fixed before the bill was scored. From the middle of the range the gap
+  would be 31%.
+- **The second is a difference of view.** The Treasury expected more tax from a dollar for
+  the IRS than CBO does. The same budget has taking back $20.2B of the 2022 law's money lose
+  $126.6B through 2034, and CBO's report has $20B lose $43.6B.
+- **I had put the second row at -$30B to -$115B before scoring it, and it reads -$165.5B.**
+  My estimate by hand had left out that the plan keeps the 2022 law's staff at work and that
+  its services money raises the return on enforcement.
+
+`scripts/irs_funding_tests.py` prints the method beside nine CBO estimates, three that
+settle what the report leaves open and six that test it. The six are 12.9% away on average.
 
 ### 7.5 Climate / energy (3 cases, mean 8.7%, 2 fitted)
 

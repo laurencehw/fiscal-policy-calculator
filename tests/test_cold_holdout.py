@@ -66,7 +66,6 @@ def test_each_tier_is_also_read_without_the_unpublished_comparison_figures():
         ],
         "uncalibrated_reconstruction": [
             "cap_charitable",
-            "double_enforcement",
             "pillar_two_adoption",
             "repeal_ptc",
         ],

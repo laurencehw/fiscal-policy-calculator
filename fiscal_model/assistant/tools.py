@@ -132,6 +132,19 @@ def _no_published_score(preset_name: str) -> dict[str, Any] | None:
     }
 
 
+def _published_range(preset_name: str) -> dict[str, Any]:
+    """Both ends of a preset's published figure where its source prints only a range.
+
+    Empty for every other preset. The figure the app keeps for a range is one
+    end of it, and quoted alone it would read as somebody's score.
+    """
+    from ..preset_ids import ALL_ID_BY_LABEL
+    from ..ui.preset_validation import published_range_for
+
+    ends = published_range_for(ALL_ID_BY_LABEL.get(preset_name, ""))
+    return {"published_range_billions": list(ends)} if ends else {}
+
+
 #: Years in the scoring window; a hypothetical shorter than this sunsets.
 SCORING_WINDOW_YEARS = 10
 
@@ -658,6 +671,7 @@ class AssistantTools:
                             "source_date": info.get("source_date"),
                             "source_url": info.get("source_url"),
                             "notes": info.get("notes"),
+                            **_published_range(name),
                         }
                     ),
                 }
@@ -700,7 +714,10 @@ class AssistantTools:
                         break
         if spec is None:
             return {"error": f"preset {name!r} not found"}
-        score = _no_published_score(resolved_name) or self._cbo_score_map.get(resolved_name, {})
+        score = _no_published_score(resolved_name) or {
+            **self._cbo_score_map.get(resolved_name, {}),
+            **_published_range(resolved_name),
+        }
         answer = {"name": resolved_name, "config": spec, "official_score": score}
         status = get_policy_status(resolved_name)
         if status is not None:

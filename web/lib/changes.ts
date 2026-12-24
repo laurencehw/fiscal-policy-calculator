@@ -239,6 +239,18 @@ for (const [id, text] of Object.entries(TYPED_IN_REASONS)) {
   CHANGE_REASONS[`2026-12-23:${id}`] = { text, href: `${REPO}/407` };
 }
 
+const IRS_REASONS: Record<string, string> = {
+  "irs-enforcement-ira":
+    "The old figure used a return on each dollar that had no source. The score now follows the method CBO described in February 2024, with the money in the years CBO expected it to be spent",
+  "irs-enforcement-double":
+    "The old figure was for $16B a year on top of the 2022 law, with a return on each dollar that had no source. The score is now for a Senate bill that would restore the IRS's money, on the method CBO described in February 2024",
+  "irs-enforcement-high-income":
+    "The old figure used a return on each dollar that had no source. The score now follows the method CBO described in February 2024, and the money starts in FY2027",
+};
+for (const [id, text] of Object.entries(IRS_REASONS)) {
+  CHANGE_REASONS[`2026-12-24:${id}`] = { text, href: `${REPO}/412` };
+}
+
 export function changeReason(item: ChangeItem): { text: string; href: string } | null {
   return CHANGE_REASONS[`${item.date}:${item.id}`] ?? null;
 }

@@ -226,6 +226,17 @@ SOURCE_LABELS_ENTERED_DATE = "2026-12-24"
 #: Commit in which the two rows were first actually scored.
 SOURCE_LABELS_FIRST_SCORED_COMMIT = "f451db9f81bbfbaf4bb3d623a7bc4ee549505c82"
 
+#: Commit that entered the three IRS rows — lane
+#: ``planning/lanes/REVIEW_irs_funding.md`` §4: two targets that move, and a first
+#: target for a row that had none. The two-commit split applies: the ledger rows
+#: land here and the commit that follows writes the figures into ``scenarios.py``
+#: and ``CBO_SCORE_MAP``.
+IRS_FUNDING_ENTERED_COMMIT = "6e84cc24dd85e787ee9111a2dd8a9501ed680427"
+IRS_FUNDING_ENTERED_DATE = "2026-12-24"
+
+#: Commit in which the three rows were first actually scored.
+IRS_FUNDING_FIRST_SCORED_COMMIT = "e66c94ae7a73afa0ca09f3917ef2e58aa1e16420"
+
 #: Commit of owner decision (4) — ``planning/HIGH_STAKES_ACCURACY.md`` §4 —
 #: which withdraws the two pharma targets H9 searched and recommended
 #: retiring. These are the ledger's **first two retirements**.
@@ -443,6 +454,32 @@ _CBO_58390 = (
     "Service', publication 58390"
 )
 _CBO_58390_URL = "https://www.cbo.gov/publication/58390"
+
+_CBO_PL117_169 = (
+    "CBO, 'Estimated Budgetary Effects of Public Law 117-169, to Provide for "
+    "Reconciliation Pursuant to Title II of S. Con. Res. 14' (7 September 2022)"
+)
+_CBO_PL117_169_URL = (
+    "https://www.cbo.gov/system/files/2022-09/PL117-169_9-7-22.pdf"
+)
+
+_BUDGET_FY2025 = (
+    "Office of Management and Budget, Budget of the U.S. Government, Fiscal "
+    "Year 2025, summary tables (March 2024)"
+)
+_BUDGET_FY2025_URL = (
+    "https://www.govinfo.gov/content/pkg/BUDGET-2025-BUD/pdf/"
+    "BUDGET-2025-BUD-26.pdf"
+)
+
+_CRFB_IRS_2026 = (
+    "Committee for a Responsible Federal Budget, 'Bill Would Raise Revenue by "
+    "Improving Tax Compliance' (20 May 2026)"
+)
+_CRFB_IRS_2026_URL = (
+    "https://www.crfb.org/blogs/"
+    "bill-would-raise-revenue-improving-tax-compliance"
+)
 
 _CBO_60437 = (
     "CBO, letter to Chairman Jodey Arrington and Chairman Jason Smith, 'The "
@@ -1188,6 +1225,7 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
         entered_commit=WAVE4_PROVENANCE_ENTERED_COMMIT,
         entered_date=WAVE4_PROVENANCE_ENTERED_DATE,
         first_scoring_run_commit=WAVE4_PROVENANCE_FIRST_SCORED_COMMIT,
+        superseded_by="ira_enforcement.v3",
         reason=(
             "CBO's own current estimate of the revenue effect of the "
             "Inflation Reduction Act's IRS enforcement funding, which is the "
@@ -1205,6 +1243,138 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
             "prices a larger dose than the one CBO scored. The enforcement "
             "module's ROI multiplier was fitted to the superseded -$200B, so "
             "this row leaves the fitted tier."
+        ),
+    ),
+    CalibratedTarget(
+        revision_id="ira_enforcement.v3",
+        policy_id="ira_enforcement",
+        official_10yr_billions=-100.8,
+        source_name="Congressional Budget Office",
+        source_document=_CBO_PL117_169,
+        source_url=_CBO_PL117_169_URL,
+        source_date="2022-09",
+        source_table=(
+            "Estimated budgetary effects, title I (outlays), and the "
+            "memorandum on nonscorable revenue"
+        ),
+        source_row=(
+            "Sec. 10301 Resources, estimated outlays 79,600; memorandum, "
+            "Enhancement of Internal Revenue Service Resources, revenue "
+            "180,388"
+        ),
+        source_page="pp. 5 and 3",
+        window="FY2022-2031",
+        entered_commit=IRS_FUNDING_ENTERED_COMMIT,
+        entered_date=IRS_FUNDING_ENTERED_DATE,
+        first_scoring_run_commit=IRS_FUNDING_FIRST_SCORED_COMMIT,
+        reason=(
+            "The same CBO estimate after the cost of the money: $180,388M of "
+            "revenue less $79,600M of outlays. The calculator's score of this "
+            "money has always been after the cost. ``.v2`` took the revenue "
+            "alone, and its note said that the row scored the revenue side, "
+            "which was wrong. The 4.7% gap it gave compared two different "
+            "quantities. Like for like it was 87%."
+        ),
+        note=(
+            "CBO leaves the revenue out of its official score of the law, "
+            "because budget rules do not credit money for enforcement with "
+            "what it collects, and prints it as a memorandum. The two lines "
+            "are from one document and cover the same years."
+        ),
+    ),
+    # ------------------------------------------------------------------
+    # REVIEW-irs-funding — more money after the 2022 law: the plan in the
+    # FY2025 budget, in place of a figure no document prints
+    # ------------------------------------------------------------------
+    CalibratedTarget(
+        revision_id="double_enforcement.v1",
+        policy_id="double_enforcement",
+        official_10yr_billions=-340.0,
+        source_name="U.S. Treasury (as credited by the record)",
+        source_date="2021",
+        window="stated as 10-year; no document",
+        entered_commit="unknown (predates the validation manifest)",
+        entered_date="2025-12-08",
+        first_scoring_run_commit="unknown (predates the validation manifest)",
+        superseded_by="double_enforcement.v2",
+        reason=(
+            "No document prints -$340B for this policy, which was $16B a year "
+            "on top of the 2022 law. Treasury's American Families Plan Tax "
+            "Compliance Agenda (May 2021, p. 18) has about $320B of revenue "
+            "for $80B of money, before the 2022 law and before the cost. The "
+            "review of 2 September 2026 left the figure in place because "
+            "Treasury's was for half the money on another baseline. The row "
+            "now builds a plan that has a published score, so the policy "
+            "changes with the figure."
+        ),
+    ),
+    CalibratedTarget(
+        revision_id="double_enforcement.v2",
+        policy_id="double_enforcement",
+        official_10yr_billions=-236.7,
+        source_name="U.S. Treasury and Office of Management and Budget",
+        source_document=_BUDGET_FY2025,
+        source_url=_BUDGET_FY2025_URL,
+        source_date="2024-03",
+        source_table="Table S-6, Mandatory and Receipt Proposals",
+        source_row="Extend investments in Internal Revenue Service (IRS)",
+        source_page="p. 155",
+        window="FY2025-2034",
+        entered_commit=IRS_FUNDING_ENTERED_COMMIT,
+        entered_date=IRS_FUNDING_ENTERED_DATE,
+        first_scoring_run_commit=IRS_FUNDING_FIRST_SCORED_COMMIT,
+        reason=(
+            "The nearest published score of more IRS money on top of the 2022 "
+            "law. It is after the cost, as the calculator's is: $341.0B of "
+            "receipts, listed in the same table, less $104.3B of money. The "
+            "row takes the plan's yearly money from the table, so the amounts "
+            "are the budget's and the revenue is the calculator's."
+        ),
+        note=(
+            "THE METHODS DIFFER. The estimate is the Treasury's, whose return "
+            "on a dollar is higher than CBO's, and the calculator follows CBO. "
+            "A gap here is mostly the distance between the two. A footnote to "
+            "the table says that a fuller approach could add $353B to the "
+            "savings, which is not in the figure."
+        ),
+    ),
+    # ------------------------------------------------------------------
+    # REVIEW-irs-funding — S. 4298, a first target rather than a moved one
+    # ------------------------------------------------------------------
+    CalibratedTarget(
+        revision_id="irs_money_restored.v1",
+        policy_id="irs_money_restored",
+        official_10yr_billions=None,
+        published_low_10yr_billions=-200.0,
+        published_high_10yr_billions=-100.0,
+        source_name="Committee for a Responsible Federal Budget",
+        source_document=_CRFB_IRS_2026,
+        source_url=_CRFB_IRS_2026_URL,
+        source_date="2026-05",
+        source_table="Text",
+        source_row=(
+            "The bill would likely reduce deficits by $100 billion or more "
+            "over a decade, and estimates of past bills suggest $100 billion "
+            "to $200 billion"
+        ),
+        source_page="web page",
+        window="ten years; the page does not say which",
+        entered_commit=IRS_FUNDING_ENTERED_COMMIT,
+        entered_date=IRS_FUNDING_ENTERED_DATE,
+        first_scoring_run_commit=IRS_FUNDING_FIRST_SCORED_COMMIT,
+        reason=(
+            "The committee gives a range for S. 4298, the Stop CHEATERS Act, "
+            "from CBO's estimates of earlier changes in IRS money. The row "
+            "carries the lower end, -$100B, because that is the amount the "
+            "committee calls likely."
+        ),
+        note=(
+            "THE OTHER PUBLISHED FIGURE. The Budget Lab at Yale put the bill "
+            "at about $998B over 2026-2035, after the cost, in a letter to "
+            "Senator Warren. It gives much more weight than CBO to what "
+            "people pay because others are audited. ONE YEAR LATER. The row "
+            "spends each of the bill's amounts a year later than written, "
+            "because its first year, fiscal 2026, is over."
         ),
     ),
     # ------------------------------------------------------------------
@@ -2893,30 +3063,6 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
 #: target is either moved or left, never both — and ``target_revision_problems``
 #: enforces that.
 EXAMINED_NOT_REVISED: dict[str, str] = {
-    "double_enforcement": (
-        "Treasury's American Families Plan Tax Compliance Agenda (report "
-        "p. 18) says '$320 billion', 6% from the carried -$340B, so the gap "
-        "alone would argue for moving it. The dose does not. That $320B is "
-        "the yield on an **$80 billion** increase in the IRS budget, scored "
-        "in 2021 on a **pre-IRA** baseline. This preset's own description is "
-        "'Double IRS enforcement beyond IRA levels (~$16B/year)', i.e. about "
-        "$160B of additional funding stacked *on top of* the IRA's $80B -- "
-        "twice the dose, on a baseline that already contains the dose "
-        "Treasury scored. Adopting $320B would convert a bookkeeping number "
-        "into a 6% agreement that measures nothing, because the two figures "
-        "are not estimates of the same reform. Treasury's $700B headline is "
-        "the full package including bank information reporting ($460B of "
-        "it), which the module does not implement at all, so it is not a "
-        "candidate either. Recorded in `benchmark_sources.py` as "
-        "`line_item_differs`, which is where a disagreement lives when it is "
-        "not moved. SEARCHED AGAIN 2026-12-24: the President's FY2025 Budget "
-        "has 'Extend investments in IRS' at -$236.7B over FY2025-2034 (Table "
-        "S-6), which is $341B of revenue less $104B of new money. That is the "
-        "nearest published score, on top of the 2022 law and after the cost, "
-        "but for about two thirds of this row's money. The row is to be rebuilt "
-        "on the budget's amount in its own lane rather than compared across the "
-        "two."
-    ),
     "repeal_ptc": (
         "Searched on 2026-09-05 and the carried -$1,100B now has a most "
         "likely origin, which is exactly why it is not adopted. CBO and JCT's "

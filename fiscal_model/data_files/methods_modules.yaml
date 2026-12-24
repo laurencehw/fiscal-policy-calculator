@@ -523,43 +523,55 @@ modules:
   - id: enforcement
     title: IRS enforcement
     summary: >-
-      I model additional IRS enforcement funding by summing gross revenue across
-      successive spending increments that earn a diminishing marginal return on
-      investment as funding scales up. A voluntary compliance multiplier adds
-      indirect deterrence revenue before subtracting the direct enforcement
-      appropriation to obtain steady-state net revenue. A small avoidance offset
-      erodes part of the static gain to reflect increased avoidance under higher
-      audit rates.
+      I score money for the IRS with the method CBO described in its report on how
+      changes in IRS funding affect revenues. A dollar for enforcement, or for the
+      operations that support it, brings in a set amount of tax over several years.
+      The amount falls as that spending grows and as taxpayers adapt, and it rises
+      with spending on taxpayer services and modernization. New staff take a few
+      years to reach full speed. The score counts the money as spending and the
+      extra tax as revenue.
     equations:
-      - text: "net_revenue = sum_k(chunk_k * base_roi_multiplier * diminishing_returns_factor^k) * (1 + voluntary_compliance_boost) - annual_spending"
+      - text: "work(t) = benchmark_return * decline(t) * services_effect(t) * layers(audit_money(t)) * trained_share(t)"
         where: >-
-          chunk_k is each successive billion of annual enforcement spending,
-          base_roi_multiplier is first-dollar audit yield,
-          diminishing_returns_factor reduces yield on each additional increment,
-          and voluntary_compliance_boost captures deterrence revenue.
-        source_symbol: estimate_static_revenue_effect
-      - text: "offset = static_effect * avoidance_response_rate"
+          work(t) is the tax that the enforcement of year t will bring in over time,
+          benchmark_return is CBO's return on a dollar, decline(t) is its yearly fall
+          as taxpayers adapt, services_effect(t) is its rise with spending on services
+          and modernization, layers() counts each dollar at the return for the level
+          of spending it is added to, and trained_share(t) is lower while staff are
+          new.
+        source_symbol: revenue_path
+      - text: "revenue(t) = sum over s of share_collected(t - s) * work(s)"
         where: >-
-          static_effect is net annual enforcement revenue and
-          avoidance_response_rate is the behavioral offset share from increased
-          taxpayer avoidance.
-        source_symbol: estimate_behavioral_offset
+          share_collected(n) is the share of a year's work that is collected n years
+          later. Once the money has run out, about half of what earlier work would
+          still bring in is collected.
+        source_symbol: share_collected
+      - text: "score(t) = money(t) - (revenue_with_change(t) - revenue_in_law(t))"
+        where: >-
+          money(t) is the change in what the IRS spends, and the two revenue paths are
+          worked out with and without it.
+        source_symbol: outlay_effect_for_year
     source_file: fiscal_model/enforcement.py
     parameter_modules: []
     validation_classes: []
-    worked_example: irs-enforcement-ira
+    worked_example: irs-enforcement-double
     shortcuts:
       - >-
-        Negative enforcement funding changes are clamped to zero static revenue,
-        so this module currently scores funding increases rather than
-        rescissions.
+        CBO's report leaves a few points of its method open. I settle them with the
+        report's own worked examples, and each page gives the range that the other
+        choices would produce.
       - >-
-        Like the other policy-area modules, I tuned most of its presets to
-        reproduce published scores, so agreement there follows from that tuning
-        and is not an independent test.
+        CBO's return on a dollar includes only a modest amount that people pay because
+        others are audited. Some studies put that effect much higher.
+      - >-
+        The scores start from CBO's projection of what the IRS will spend. Money that
+        Congress gives or takes back after that projection is not in them.
+      - >-
+        The method is CBO's, so close agreement with a CBO estimate shows that I apply
+        its rules as it does. It does not show that the rules are right.
     drawn_from:
       - fiscal_model/enforcement.py
-      - web/app/methods/page.tsx
+      - fiscal_model/validation/irs_funding_cases.py
 
   - id: macro_feedback
     title: Macroeconomic feedback

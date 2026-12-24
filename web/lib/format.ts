@@ -10,6 +10,12 @@ export function money(billions: number, opts: { trillions?: boolean } = {}): str
   return `${sign}$${abs.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}B`;
 }
 
+/** "a $103.7B", "an $84.8B": the amount with the article it takes when read aloud. */
+export function withArticle(amount: string): string {
+  const first = amount.replace(/^[+-]?\$/, "").match(/^\d+/)?.[0] ?? "";
+  return `${first.startsWith("8") || first === "11" || first === "18" ? "an" : "a"} ${amount}`;
+}
+
 /** What a deficit-convention figure means, in words. */
 export function direction(billions: number): string {
   if (billions > 0) return "adds to the deficit";

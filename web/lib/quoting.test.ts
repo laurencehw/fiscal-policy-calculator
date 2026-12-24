@@ -180,18 +180,18 @@ test("possessive for a source ending in s takes an apostrophe only", () => {
   );
 
   const unfitted = quoteGuide({
-    name: "Double IRS Enforcement",
+    name: "Another Example Proposal",
     modelBillions: -200,
     budgetWindow: "FY2026-2035",
     baseline: "CBO Feb 2026 baseline",
     tierKey: "reconstruction",
-    published: { source: "Treasury/Sarin-Summers", billions: -340, window: null },
+    published: { source: "Example Economists/Jones-Summers", billions: -340, window: null },
     pre2025Law: false,
     url: SAMPLE_URL,
   });
   assert.equal(
     unfitted.sentence,
-    'The Fiscal Policy Calculator estimates that the proposal "Double IRS Enforcement" would reduce federal deficits by $200.0B over FY2026-2035, on the CBO Feb 2026 baseline. Treasury/Sarin-Summers\' published score is -$340.0B. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
+    'The Fiscal Policy Calculator estimates that the proposal "Another Example Proposal" would reduce federal deficits by $200.0B over FY2026-2035, on the CBO Feb 2026 baseline. Example Economists/Jones-Summers\' published score is -$340.0B. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
   );
 });
 

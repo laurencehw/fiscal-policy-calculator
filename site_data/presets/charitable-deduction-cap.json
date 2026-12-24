@@ -161,7 +161,8 @@
           "url": "https://www.cbo.gov/budget-options/2016/52254",
           "text": "A 28% limit on all itemized deductions would raise $171.5B over FY2017-2026."
         }
-      ]
+      ],
+      "own_row_range_billions": null
     },
     "error_message": null
   },
@@ -326,7 +327,8 @@
           "url": "https://www.cbo.gov/budget-options/2016/52254",
           "text": "A 28% limit on all itemized deductions would raise $171.5B over FY2017-2026."
         }
-      ]
+      ],
+      "own_row_range_billions": null
     },
     "error_message": null
   },

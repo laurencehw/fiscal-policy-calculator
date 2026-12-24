@@ -3,7 +3,8 @@
 Read-only over a policy object and the JSON-ready ``conventional`` and
 ``dynamic`` scoring dicts that ``scripts/export_static.py`` already writes.
 Every figure in the output comes from those exported dicts; nothing is
-recomputed or moved.
+recomputed or moved. The one exception is the money an IRS proposal spends,
+which those dicts do not list and which is read from the policy.
 """
 
 from __future__ import annotations
@@ -72,6 +73,18 @@ def _is_spending_or_transfer_policy(policy: Any) -> bool:
     except Exception:
         return False
     return False
+
+
+def _spends_and_collects(policy: Any, rows: list[Any]) -> bool:
+    """Whether this is a tax policy that also spends money, as IRS funding does."""
+    try:
+        from fiscal_model.policies_core import TaxPolicy
+
+        return isinstance(policy, TaxPolicy) and any(
+            policy.outlay_effect_for_year(int(row["year"])) for row in rows
+        )
+    except Exception:
+        return False
 
 
 def _module_for_policy(policy: Any) -> str:
@@ -343,6 +356,7 @@ def derivation_payload(
                         dyn_by_year[yr] = entry
 
         is_spending = _is_spending_or_transfer_policy(policy)
+        spends_and_collects = _spends_and_collects(policy, raw_conv_years)
         years: list[dict[str, Any]] = []
         malformed = False
         conv_ok = True
@@ -360,10 +374,11 @@ def derivation_payload(
                 malformed = True
                 continue
 
+            outlays: float | None = None
             if is_spending and abs(static_rev) <= _ZERO_TOL and abs(behav) <= _ZERO_TOL:
-                outlays: float | None = conv_def
-            else:
-                outlays = None
+                outlays = conv_def
+            elif spends_and_collects:
+                outlays = float(policy.outlay_effect_for_year(year))
 
             expected_conv = -(static_rev - behav) + (outlays if outlays is not None else 0.0)
             if abs(expected_conv - conv_def) > IDENTITY_TOLERANCE:

@@ -86,7 +86,6 @@ NO_PUBLISHED_SCORE = {
     "charitable-deduction-cap",
     "drug-negotiation-expand",
     "drug-reference-pricing",
-    "irs-enforcement-double",
     "pillar-two-adoption",
 }
 

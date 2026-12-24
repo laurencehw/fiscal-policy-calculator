@@ -6,6 +6,7 @@ import { presetDisplayName } from "@/lib/format";
 import { estimateIdentity } from "@/lib/identity";
 import { currentLawFigure } from "@/lib/lawStatus";
 import { pageMeta } from "@/lib/meta";
+import { rangePlace } from "@/lib/publishedRange";
 
 export const metadata: Metadata = pageMeta({
   title: "Explore",
@@ -26,21 +27,27 @@ export default function Explore() {
       const published = info.cbo_score !== null && info.cbo_published ? info.cbo_score : null;
       const cred = published !== null ? scored?.conventional.credibility : null;
       const tier = cred ? rowTier(cred.own_row_tier) : null;
+      const figure = scored?.conventional.ten_year_deficit_impact ?? null;
+      const range = published !== null ? (info.cbo_range ?? null) : null;
+      // A distance from one end of a range is not a gap, so the row says where the figure sits instead.
+      const run = cred?.own_row_model_billions ?? figure;
       const gapPct =
-        cred && tier !== null && tier !== "fitted" && typeof cred.own_row_abs_pct_error === "number" && Number.isFinite(cred.own_row_abs_pct_error)
+        cred && !range && tier !== null && tier !== "fitted" && typeof cred.own_row_abs_pct_error === "number" && Number.isFinite(cred.own_row_abs_pct_error)
           ? cred.own_row_abs_pct_error
           : null;
       return {
         id: info.id,
         name: presetDisplayName(info),
         area: group.area,
-        conventional: scored?.conventional.ten_year_deficit_impact ?? null,
+        conventional: figure,
         published,
+        publishedRange: range,
+        rangePlace: range && run !== null ? rangePlace(run, range, "the range") : undefined,
         status: info.status ?? null,
         currentLaw: currentLawFigure(info.status, (id) => preset(id)?.conventional.ten_year_deficit_impact ?? null),
         tier,
         gapPct,
-        gapWords: cred && gapPct !== null ? gapWords(cred, scored?.conventional.ten_year_deficit_impact ?? null, m.budget_windows[0] ?? "") : undefined,
+        gapWords: cred && gapPct !== null ? gapWords(cred, figure, m.budget_windows[0] ?? "") : undefined,
         illustrative: group.area.startsWith("Illustrative"),
       };
     }),

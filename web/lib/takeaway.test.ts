@@ -216,7 +216,7 @@ test("task 05 case 2, a corporate allocation: the share names its own year and s
   const text = opener("corporate-28pct");
   assert.match(
     text,
-    /^The calculator estimates a \$899\.6B reduction in federal deficits over FY2026-2035\. In FY2027, its first full year, tax filers with income of at least \$100K \(in 2021 dollars\) would pay about 84% of the added tax\. The split is from the Joint Committee on Taxation\./,
+    /^The calculator estimates an \$899\.6B reduction in federal deficits over FY2026-2035\. In FY2027, its first full year, tax filers with income of at least \$100K \(in 2021 dollars\) would pay about 84% of the added tax\. The split is from the Joint Committee on Taxation\./,
   );
   assert.doesNotMatch(text, /84% of it/);
 });

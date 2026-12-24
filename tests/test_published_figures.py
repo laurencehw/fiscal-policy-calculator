@@ -7,19 +7,29 @@ import pytest
 from fiscal_model.app_data import CBO_SCORE_MAP
 from fiscal_model.composer.composer import starting_package_eligible
 from fiscal_model.constants import UNPUBLISHED_FIGURE_SOURCE
-from fiscal_model.preset_ids import ALL_ID_BY_LABEL
-from fiscal_model.ui.preset_validation import PRESET_ID_TO_SCORECARD_ID, is_published_figure
+from fiscal_model.preset_ids import ALL_ID_BY_LABEL, label_for_preset_id
+from fiscal_model.ui.preset_validation import (
+    PRESET_ID_TO_SCORECARD_ID,
+    is_published_figure,
+    published_range_for,
+)
 from fiscal_model.ui.tabs.deficit_target import build_catalog
-from fiscal_model.validation.benchmark_sources import source_for
+from fiscal_model.validation.benchmark_sources import (
+    BENCHMARK_SOURCES,
+    BenchmarkSource,
+    source_for,
+)
+from fiscal_model.validation.credibility import own_row_for
+from fiscal_model.validation.provenance import MODEL_ESTIMATE
 from fiscal_model.validation.published_figures import figure_is_published, target_is_published
 from fiscal_model.validation.scorecard import cached_default_scorecard
+from fiscal_model.validation.target_revisions import live_target_for
 
 #: Rows whose figure is in no document on file. A row leaves this set when a
 #: document that prints a score of its policy is found.
 NO_PUBLISHED_FIGURE = {
     "cap_charitable",
     "cap_employer_health",
-    "double_enforcement",
     "eliminate_step_up",
     "expand_drug_negotiation",
     "international_reference_pricing",
@@ -93,3 +103,61 @@ def test_a_starting_package_can_hold_only_figures_a_source_prints():
             assert CBO_SCORE_MAP[option.label]["source_url"], policy_id
         else:
             assert source_for(row_id).published_10yr_billions is not None, policy_id
+
+
+#: Pages whose source prints a range and no single figure, smaller effect first.
+RANGE_PAGES = {"irs-enforcement-double": (-100.0, -200.0)}
+
+
+def test_the_sources_that_print_only_a_range_are_these():
+    flagged = {s.policy_id: s.published_range for s in BENCHMARK_SOURCES if s.prints_only_a_range}
+    assert flagged == {PRESET_ID_TO_SCORECARD_ID[page]: ends for page, ends in RANGE_PAGES.items()}
+    for row_id, ends in flagged.items():
+        target = live_target_for(row_id)
+        assert {target.published_low_10yr_billions, target.published_high_10yr_billions} == set(ends)
+
+
+@pytest.mark.parametrize(
+    ("near", "others"),
+    [(None, (-200.0,)), (-100.0, ()), (-100.0, (-150.0, -200.0)), (-200.0, (-100.0,))],
+)
+def test_a_range_is_recorded_with_both_ends_and_the_smaller_effect_first(near, others):
+    with pytest.raises(ValueError, match="both ends"):
+        BenchmarkSource(
+            policy_id="example",
+            provenance=MODEL_ESTIMATE,
+            published_10yr_billions=near,
+            also_printed_10yr_billions=others,
+            prints_only_a_range=True,
+        )
+
+
+def test_a_page_carries_both_ends_where_its_source_prints_only_a_range():
+    """One end alone would read as a published score of the proposal."""
+    from api import list_presets
+    from scripts.export_static import build_catalog_payload
+
+    listed = {info.id: info for info in list_presets().presets}
+    assert {page: info.cbo_range for page, info in listed.items() if info.cbo_range} == RANGE_PAGES
+    build = {row["build_id"]: row for row in build_catalog_payload()}
+    assert {page: tuple(row["cbo_range"]) for page, row in build.items() if row["cbo_range"]} == RANGE_PAGES
+    for page, ends in RANGE_PAGES.items():
+        assert published_range_for(page) == ends
+        assert (listed[page].cbo_score, build[page]["score"]) == (ends[0], ends[0])
+        own = own_row_for(label_for_preset_id(page))
+        assert (own.official_billions, own.range_billions) == (ends[0], ends)
+    assert published_range_for("salt-cap-repeal") is None
+    assert published_range_for("no-such-page") is None
+
+
+def test_a_snapshot_keeps_both_ends():
+    from scripts.site_snapshots import _build_row, _preset
+
+    ends = [-100.0, -200.0]
+    record = _preset(
+        {"id": "example", "cbo_score": -100.0, "cbo_range": ends},
+        {"conventional": {"credibility": {"own_row_range_billions": ends}}},
+    )
+    assert record["published"]["range_billions"] == ends
+    assert record["error_band"]["own_row_range_billions"] == ends
+    assert _build_row({"build_id": "example", "cbo_range": ends})["published_range_billions"] == ends

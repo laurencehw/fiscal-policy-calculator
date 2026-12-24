@@ -362,29 +362,6 @@
         "calculator_limit"
       ]
     },
-    "double_enforcement": {
-      "tier": "reconstruction",
-      "approved_at": "2026-12-07",
-      "causes": [
-        {
-          "code": "baseline_law",
-          "label": "Different law in the baseline",
-          "gap_kind": "scoring_rules",
-          "summary": "The nearest published figure, Treasury's $320 billion, is the yield on an $80 billion increase in IRS funding on a pre-IRA baseline, while I score about $160 billion of additional enforcement on top of the IRA's $80 billion.",
-          "share_note": null
-        },
-        {
-          "code": "timing_or_phase_in",
-          "label": "Timing or phase-in",
-          "gap_kind": "scoring_rules",
-          "summary": "This calculator applies a 4-year ramp, a base return on investment of 4.0, and a 0.80 diminishing-returns factor over 10 years, while the published estimate assumes sustained funding whose revenue arrives partly outside that ramp and window.",
-          "share_note": null
-        }
-      ],
-      "gap_kinds": [
-        "scoring_rules"
-      ]
-    },
     "eliminate_mortgage": {
       "tier": "reconstruction",
       "approved_at": "2026-12-07",
@@ -886,6 +863,22 @@
         "calculator_limit",
         "scoring_rules",
         "economics"
+      ]
+    },
+    "steel_tariff_25": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-24",
+      "causes": [
+        {
+          "code": "scope_mismatch",
+          "label": "Different policy scope",
+          "gap_kind": "scoring_rules",
+          "summary": "This calculator taxes more imports: $219.4B a year, from CBO's list of steel and aluminum products as of 15 November 2025. Tax Foundation counted about $97B in March 2025, before the Commerce Department added 407 product categories in August.",
+          "share_note": "Tax Foundation's figure comes from a copy of a page that has since been rewritten, and it may be a misprint. About $143B instead of $123.9B would fit the rest of its list."
+        }
+      ],
+      "gap_kinds": [
+        "scoring_rules"
       ]
     },
     "tf3_opt1_top_rate_35": {
