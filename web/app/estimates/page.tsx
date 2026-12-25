@@ -66,8 +66,9 @@ export default function EstimatesPage() {
         <span className="eyebrow">Audit &amp; Data</span>
         <h1>What other organizations scored</h1>
         <p className="sentence">
-          Agencies and think tanks often score the same proposal and land far apart. This page lists every proposal
-          where I hold a published figure from another organization, beside this calculator&apos;s own estimate.
+          Agencies and think tanks often score the same proposal and land far apart. For {counts.proposals} proposals
+          I have collected several published figures, and this page sets them beside this calculator&apos;s own
+          estimate. The other proposal pages show the one published score I compare them with, where I found one.
         </p>
         <p className="sentence">
           Every figure is shown as its organization published it, with the ten-year window it covers. Nothing is

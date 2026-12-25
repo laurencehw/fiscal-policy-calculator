@@ -86,9 +86,10 @@ export default function ForJournalistsPage() {
         <div className="checkstep">
           <h3>4. Published estimates</h3>
           <p>
-            Where outside organizations scored a proposal, the strip on its page shows each figure as published, with
-            its ten-year window. Nothing is rescaled, averaged or ranked.{" "}
-            <Link href="/estimates">Published estimates</Link> lists them all.
+            A proposal page shows the published score I compare it with, its ten-year window and a link to the
+            document, or says that I found none. Where I have collected several published figures, a strip on the page
+            shows each of them. Nothing is rescaled, averaged or ranked.{" "}
+            <Link href="/estimates">Published estimates</Link> puts the strips in one list.
           </p>
         </div>
       </section>
