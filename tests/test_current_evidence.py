@@ -371,11 +371,6 @@ _CALIBRATED_SENTENCES: tuple[tuple[str, str, str], ...] = (
     ("README.md", r"\(\*\*(?P<mean>[\d.]+)% over (?P<n>\d+) benchmarks\*\*", "fitted"),
     (
         "README.md",
-        r"benchmarks\*\*, or \*\*(?P<mean>[\d.]+)% over (?P<n>\d+)\*\* with the",
-        "fitted_held_in_place",
-    ),
-    (
-        "README.md",
         r"\*\*(?P<n>\d+) \*unfitted\* module reconstructions miss by (?P<mean>[\d.]+)% mean\*\*",
         "reconstruction",
     ),
@@ -386,7 +381,7 @@ _CALIBRATED_SENTENCES: tuple[tuple[str, str, str], ...] = (
     ),
     (
         "README.md",
-        r"prints; \*\*(?P<mean>[\d.]+)% over the (?P<n>\d+)\*\* whose figure a document prints\)",
+        r"benchmarks\*\*; \*\*(?P<mean>[\d.]+)% over the (?P<n>\d+)\*\* whose figure a document prints\)",
         "fitted_published_targets",
     ),
     (
@@ -401,11 +396,6 @@ _CALIBRATED_SENTENCES: tuple[tuple[str, str, str], ...] = (
     ),
     (
         "CLAUDE.md",
-        r"`cap_charitable`, or \*\*(?P<mean>[\d.]+)% over (?P<n>\d+)\*\* with the rows",
-        "fitted_held_in_place",
-    ),
-    (
-        "CLAUDE.md",
         r"unfitted module reconstructions \(\*\*(?P<mean>[\d.]+)% over (?P<n>\d+) scored\*\*",
         "reconstruction",
     ),
@@ -416,7 +406,7 @@ _CALIBRATED_SENTENCES: tuple[tuple[str, str, str], ...] = (
     ),
     (
         "CLAUDE.md",
-        r"prints; \*\*(?P<mean>[\d.]+)% over the (?P<n>\d+)\*\* whose figure a document prints; the",
+        r"for the policy; \*\*(?P<mean>[\d.]+)% over the (?P<n>\d+)\*\* whose figure a document prints; the",
         "fitted_published_targets",
     ),
     (
@@ -445,6 +435,191 @@ def _plain(relative: str) -> str:
     """A document as one line, without Markdown bold or dollar escapes."""
     text = (PROJECT_ROOT / relative).read_text(encoding="utf-8")
     return " ".join(text.replace("**", "").replace("\\$", "$").split())
+
+
+_BLOCK_FIELDS = {
+    "mean": "mean_abs_error",
+    "median": "median_abs_error",
+    "n": "n",
+    "n15": "n",
+    "n25": "n",
+    "w15": "within_15pct",
+    "w25": "within_25pct",
+}
+
+# The longer sentences about the named-policy comparisons: (file, pattern, report block).
+# Matched against the document as one line without Markdown bold, so a rewrapped
+# paragraph still fits.
+_DETAILED_SENTENCES: tuple[tuple[str, str, str], ...] = (
+    (
+        "README.md",
+        r"There are (?P<n>\d+) of them\. They sit (?P<mean>[\d.]+)% from the figures they are "
+        r"compared with on average, (?P<w15>\d+) of (?P<n15>\d+) within 15%",
+        "fitted",
+    ),
+    (
+        "README.md",
+        r"Together they miss by (?P<mean>[\d.]+)% mean / (?P<median>[\d.]+)% median, "
+        r"(?P<w15>\d+) of (?P<n15>\d+) within 15%",
+        "reconstruction",
+    ),
+    (
+        "README.md",
+        r"on the day they were withdrawn — (?P<mean>[\d.]+)% over (?P<n>\d+) — on the line beneath",
+        "reconstruction_retired_held_in_place",
+    ),
+    (
+        "README.md",
+        r"put back at the error they last had, it reads (?P<n>\d+) at (?P<mean>[\d.]+)%",
+        "reconstruction_carried_put_back",
+    ),
+    (
+        "CLAUDE.md",
+        r"(?P<n>\d+) fitted references at (?P<mean>[\d.]+)% mean \(median (?P<median>[\d.]+)%, "
+        r"(?P<w15>\d+)/(?P<n15>\d+) within 15%",
+        "fitted",
+    ),
+    (
+        "CLAUDE.md",
+        r"against a figure a document prints — at (?P<mean>[\d.]+)% mean / (?P<median>[\d.]+)% median, "
+        r"(?P<w15>\d+)/(?P<n15>\d+) within 15%",
+        "reconstruction",
+    ),
+    (
+        "CLAUDE.md",
+        r"on the day they were withdrawn — (?P<mean>[\d.]+)% over (?P<n>\d+), "
+        r"median (?P<median>[\d.]+)%, (?P<w15>\d+)/(?P<n15>\d+) within 15%",
+        "reconstruction_retired_held_in_place",
+    ),
+    (
+        "CLAUDE.md",
+        r"at the error they last had: (?P<mean>[\d.]+)% over (?P<n>\d+)",
+        "reconstruction_carried_put_back",
+    ),
+    (
+        "docs/VALIDATION.md",
+        r"it reads (?P<mean>[\d.]+)%, median (?P<median>[\d.]+)%, (?P<w15>\d+)/(?P<n15>\d+) within 15%",
+        "reconstruction_retired_held_in_place",
+    ),
+    (
+        "docs/VALIDATION.md",
+        r"it is (?P<n>\d+) at (?P<mean>[\d.]+)%",
+        "reconstruction_carried_put_back",
+    ),
+    (
+        "docs/METHODOLOGY.md",
+        r"(?P<n>\d+) fitted benchmarks, mean absolute error (?P<mean>[\d.]+)%, "
+        r"(?P<w15>\d+) of (?P<n15>\d+) within 15%",
+        "fitted",
+    ),
+    (
+        "docs/METHODOLOGY.md",
+        r"compared with a figure no document prints, and the other (?P<n>\d+) read (?P<mean>[\d.]+)%",
+        "fitted_published_targets",
+    ),
+    (
+        "docs/METHODOLOGY.md",
+        r"(?P<n>\d+) policies, mean absolute error (?P<mean>[\d.]+)%, median (?P<median>[\d.]+)%; "
+        r"(?P<w15>\d+) of (?P<n15>\d+) within 15%, (?P<w25>\d+) of (?P<n25>\d+) within 25%",
+        "reconstruction",
+    ),
+    (
+        "docs/METHODOLOGY.md",
+        r"held in at the error they carried, (?P<n>\d+) at (?P<mean>[\d.]+)%",
+        "reconstruction_retired_held_in_place",
+    ),
+    (
+        "docs/METHODOLOGY.md",
+        r"have a figure no document prints, and the other (?P<n>\d+) read (?P<mean>[\d.]+)%",
+        "reconstruction_published_targets",
+    ),
+    (
+        "docs/METHODOLOGY.md",
+        r"put back at the error they last had as tests, the tier reads (?P<n>\d+) at (?P<mean>[\d.]+)%",
+        "reconstruction_carried_put_back",
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    "relative,pattern,block",
+    _DETAILED_SENTENCES,
+    ids=[f"{path}:{block}" for path, _, block in _DETAILED_SENTENCES],
+)
+def test_the_docs_longer_sentences_match_the_report(report, relative, pattern, block) -> None:
+    found = re.search(pattern, _plain(relative))
+    assert found, (
+        f"{relative}: no sentence matches {pattern!r}. If the sentence was rephrased, "
+        "update the pattern here too."
+    )
+    for group, value in found.groupdict().items():
+        expected = report["calibrated"][block][_BLOCK_FIELDS[group]]
+        assert value == str(expected), (relative, group, found.group(0))
+
+
+def test_validation_mds_table_of_named_policies_matches_the_report(report) -> None:
+    text = _plain("docs/VALIDATION.md")
+    calibrated = report["calibrated"]
+    fitted, tested = calibrated["fitted"], calibrated["reconstruction"]
+    withdrawn = calibrated["retired_targets"]["n"]
+    published_fitted = calibrated["fitted_published_targets"]
+    published_tested = calibrated["reconstruction_published_targets"]
+    assert f"| Benchmarks | {fitted['n']} | {tested['n']} | {withdrawn} |" in text
+    for label, field in (
+        ("Mean absolute error", "mean_abs_error"),
+        ("Median absolute error", "median_abs_error"),
+    ):
+        assert f"| {label} | {fitted[field]}% | {tested[field]}% |" in text, label
+    for label, field in (
+        ("Within 15% of official", "within_15pct"),
+        ("Within 25% of official", "within_25pct"),
+    ):
+        assert (
+            f"| {label} | {fitted[field]}/{fitted['n']} | {tested[field]}/{tested['n']} |" in text
+        ), label
+    assert (
+        "| Mean over the rows whose figure a document prints "
+        f"| {published_fitted['mean_abs_error']}% over {published_fitted['n']} "
+        f"| {published_tested['mean_abs_error']}% over {published_tested['n']} |"
+    ) in text
+
+
+def test_the_docs_leave_one_out_figures_match_the_report(report) -> None:
+    """Most cases have no typed-in amount left to take away, so the few that do are quoted beside the suite."""
+    suite = report["leave_one_out"]
+    claude = _plain("CLAUDE.md")
+    assert (
+        f"{suite['mean_abs_error']}% mean / {suite['median_abs_error']}% median over "
+        f"{suite['n']} leave-one-out cases, {suite['within_15pct']}/{suite['n']} within 15% "
+        f"({suite['not_cross_validatable']} more declared not cross-validatable"
+    ) in claude
+    assert f"those average {suite['held_out_mean_abs_error']}%" in claude
+
+    validation = _plain("docs/VALIDATION.md")
+    assert f"| Cases in aggregate | {suite['n']} |" in validation
+    assert f"| Not cross-validatable | {suite['not_cross_validatable']} (" in validation
+    assert f"| Mean absolute error | {suite['mean_abs_error']}% |" in validation
+    assert f"| Median absolute error | {suite['median_abs_error']}% |" in validation
+    assert f"| Within 15% of official | {suite['within_15pct']}/{suite['n']} (" in validation
+    assert (
+        "cases that still have an amount to take away "
+        f"| {suite['held_out_mean_abs_error']}% |"
+    ) in validation
+
+    assert (
+        f"{suite['n']} derivable cases, mean absolute error {suite['mean_abs_error']}%, "
+        f"median {suite['median_abs_error']}%, {suite['within_15pct']} of {suite['n']} within 15%"
+    ) in _plain("docs/METHODOLOGY.md")
+
+
+@pytest.mark.parametrize("relative", ["README.md", "CLAUDE.md", "docs/VALIDATION.md"])
+def test_the_docs_count_of_published_figures_is_the_site_footers(relative) -> None:
+    counts = json.loads(
+        (PROJECT_ROOT / "fiscal_model/data_files/validation/headline_counts.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert f"{counts['published_entries']} of {counts['total_entries']}" in _plain(relative)
 
 
 @pytest.mark.parametrize("relative", ["README.md", "docs/VALIDATION.md"])
