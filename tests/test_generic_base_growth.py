@@ -394,7 +394,7 @@ def test_the_two_captions_are_a_2x2_and_it_closes():
     box, and it must close from the shipped number times two quantities the two
     lanes own separately: the preferential share and the window-mean index.
 
-    Pinned on Warren Ultra-Millionaire Surtax, the preset both captions fire on.
+    Pinned on 3-Point Surtax on Income Above $2M, the preset both captions fire on.
     Since H2b that preset is read from SOI's **AGI** column, a third axis with
     its own caption. The base caption reports on the taxable column it was made
     on, the projection caption on the AGI column the score is made on, and the
@@ -410,7 +410,7 @@ def test_the_two_captions_are_a_2x2_and_it_closes():
         income_base_projection_caption,
     )
 
-    label = "Warren Ultra-Millionaire Surtax"
+    label = "3-Point Surtax on Income Above $2M"
     policy, use_real = _build_preset_policy(label, PRESET_POLICIES[label])
     scorer = _scorer_for(policy, use_real)
     result = scorer.score_policy(policy, dynamic=False)

@@ -96,9 +96,9 @@ PRESET_ID_BY_LABEL: dict[str, str] = {
     # Generic individual rate presets (no is_* flag; scored as plain TaxPolicy)
     "Top Rate to 39.6% (Biden FY2025)": "top-rate-39-6",
     "Progressive Millionaire Tax": "millionaire-surtax-5pp",
-    "Middle Class Tax Cut": "middle-class-rate-cut-2pp",
+    "2-Point Rate Cut on Income Above $50K": "middle-class-rate-cut-2pp",
     "Across-the-Board Rate Cut (5pp)": "across-the-board-rate-cut-5pp",
-    "Warren Ultra-Millionaire Surtax": "ultra-millionaire-surtax-3pp",
+    "3-Point Surtax on Income Above $2M": "ultra-millionaire-surtax-3pp",
     "Top Rate to 45%": "top-rate-45",
     "High-Earner Medicare Surcharge 2pp": "medicare-surcharge-2pp",
     # International
@@ -312,6 +312,11 @@ LEGACY_LABEL_ALIASES: dict[str, str] = {
     # against today's cap. Both older figures repealed a $10,000 cap.
     "📋 Repeal SALT Cap ($1.1T)": "📋 Repeal SALT Cap ($916B)",
     "📋 Repeal SALT Cap ($1.17T)": "📋 Repeal SALT Cap ($916B)",
+    # 2026-12-25, wording review: Senator Warren's bill taxes net worth, so no one
+    # proposed the first of these as a surtax on income, and most of the second one's
+    # tax cut goes to the highest-income fifth. The new names say what is scored.
+    "Warren Ultra-Millionaire Surtax": "3-Point Surtax on Income Above $2M",
+    "Middle Class Tax Cut": "2-Point Rate Cut on Income Above $50K",
 }
 
 #: Scorable presets first, then the Build-local score-only ids.

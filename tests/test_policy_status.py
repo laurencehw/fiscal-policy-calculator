@@ -62,10 +62,10 @@ def test_a_design_made_for_the_calculator_says_so():
         assert "for the calculator" in status.note, name
         assert status.as_of == COMPLETE_LIST_STATUS_AS_OF > STATUS_AS_OF, name
     # Senator Warren's bill is a tax on net worth, not a surtax on income.
-    surtax = PRESET_POLICIES["Warren Ultra-Millionaire Surtax"]
+    surtax = PRESET_POLICIES["3-Point Surtax on Income Above $2M"]
     assert surtax["rate_change"] == 3.0
-    assert "Warren Ultra-Millionaire Surtax" in made
-    assert "net worth" in POLICY_STATUS_MAP["Warren Ultra-Millionaire Surtax"].note
+    assert "3-Point Surtax on Income Above $2M" in made
+    assert "net worth" in POLICY_STATUS_MAP["3-Point Surtax on Income Above $2M"].note
 
 
 def test_medicares_part_is_most_of_the_insulin_score():

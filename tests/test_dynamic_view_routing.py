@@ -541,7 +541,7 @@ def test_captions_under_the_headline_quote_the_conventional_score_on_a_dynamic_r
     salt_policy = create_policy_from_preset(PRESET_POLICIES[SALT_PRESET])
     salt_scorer = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR, use_real_data=False)
     warren, use_real = _build_preset_policy(
-        "Warren Ultra-Millionaire Surtax", PRESET_POLICIES["Warren Ultra-Millionaire Surtax"]
+        "3-Point Surtax on Income Above $2M", PRESET_POLICIES["3-Point Surtax on Income Above $2M"]
     )
     cases = (
         (salt_current_law_caption, salt_policy, salt_scorer),

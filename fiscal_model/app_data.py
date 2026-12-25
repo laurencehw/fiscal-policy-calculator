@@ -535,17 +535,17 @@ CBO_SCORE_MAP = {
             "under which the top rate was already due to return to 39.6% in 2026"
         ),
     },
-    # "Warren Ultra-Millionaire Surtax" used to sit here with an
-    # "official_score" of -$350B attributed to TPC. Lane R2 read TPC's *AGI
-    # Surtax Options* simulation in full: thirteen tables, every one of them a
-    # 10 percent surtax, and one revenue table (T19-0037, 23 September 2019)
-    # whose three options price 10pp above $2M at $585.325B, above $2.5M at
-    # $500.635B, and above $2M married / $1M other at $633.897B. There is no
-    # 3pp figure at TPC or anywhere, and Warren's own Ultra-Millionaire Tax Act
-    # is a *wealth* tax on net worth rather than an income surtax, so this
-    # preset's shape matches no proposal anybody scored. An official score
-    # nobody published should not be quoted in the app, so the entry was
-    # removed; the preset is unchanged and still scoreable, it simply shows the
+    # "3-Point Surtax on Income Above $2M" used to sit here, under its older name
+    # "Warren Ultra-Millionaire Surtax", with an "official_score" of -$350B
+    # attributed to TPC. Lane R2 read TPC's *AGI Surtax Options* simulation in
+    # full: thirteen tables, every one of them a 10 percent surtax, and one
+    # revenue table (T19-0037, 23 September 2019) whose three options price 10pp
+    # above $2M at $585.325B, above $2.5M at $500.635B, and above $2M married /
+    # $1M other at $633.897B. No 3pp figure was found at TPC or anywhere else, and
+    # Warren's own Ultra-Millionaire Tax Act is a *wealth* tax on net worth rather
+    # than an income surtax, so no scored proposal has this preset's shape. An
+    # official score nobody published should not be quoted in the app, so the entry
+    # was removed; the preset is unchanged and still scoreable, it simply shows the
     # model's own estimate with no official comparison. See
     # fiscal_model/validation/preregistered.py
     # (warren_ultramillionaire_surtax_3pp.v1, retired).
@@ -1245,11 +1245,12 @@ PRESET_POLICIES = {
         "rate_change": 2.6,
         "threshold": 400000,
         "description": (
-            "+2.6pp on income above \\$400K, restoring the pre-TCJA 39.6% top rate. "
-            "Treasury's FY2025 Green Book put the proposal at ~\\$246B over 2025-2034, "
-            "measured against a law that already returned the top rate to 39.6% in "
-            "2026. The July 2025 law made 37% permanent, so the same change raises "
-            "more today."
+            "Raise the tax rate on taxable income above \\$400,000 by 2.6 points, which "
+            "brings the top rate back to the 39.6% in force before the 2017 tax law. "
+            "Treasury's budget proposals for fiscal 2025 put this at about \\$246B over "
+            "2025-2034, measured against a law under which the top rate was due to "
+            "return to 39.6% in 2026 anyway. The July 2025 law made 37% permanent, so "
+            "the same change raises more today."
         ),
         "is_tcja": False,
         "is_corporate": False,
@@ -1259,53 +1260,65 @@ PRESET_POLICIES = {
         "rate_change": 5.0,
         "threshold": 1000000,
         # No source document exists for this preset: it has no CBO_SCORE_MAP
-        # entry, no scorecard row of any tier, and nothing published scores the
-        # reform. The AGI-inclusive base is therefore a **design choice of the
-        # preset**, by analogy with the two surtaxes that do carry documents —
-        # TPC's Warren surtax on AGI and Treasury's Medicare surcharge on wage
-        # and investment income, both stated on total income above a threshold
-        # with no bracket schedule named. The description says so, so a reader
-        # is not left to assume it was read off a source.
+        # entry, no scorecard row of any tier, and no published score of the
+        # reform was found. The AGI-inclusive base is therefore a **design choice
+        # of the preset**, by analogy with two published kinds of surtax that state
+        # their base as total income above a threshold with no bracket schedule
+        # named: TPC's surtax options on AGI and Treasury's Medicare surcharge on
+        # wage and investment income. The description says so, so a reader is not
+        # left to assume it was read off a source.
         "agi_inclusive_base": True,
         "description": (
-            "A 5pp surtax on income above \\$1M, scored on the AGI-inclusive base, with capital gains and qualified dividends included. No official score of it was found, so the figure shown is this calculator's own estimate. The AGI-inclusive base is a design choice, by analogy with the Warren and Medicare surtaxes, not something read from a source."
+            "A 5-point surtax on taxable income above \\$1 million, with capital gains "
+            "and qualified dividends included. No official score of it was found, so "
+            "the figure shown is this calculator's own estimate. Counting gains and "
+            "dividends is a design choice made here, as in the two other surtaxes on "
+            "this site."
         ),
         "is_tcja": False,
     },
-    "Middle Class Tax Cut": {
+    "2-Point Rate Cut on Income Above $50K": {
         "rate_change": -2.0,
         "threshold": 50000,
-        "description": "2pp cut for households earning \\$50K+",
+        "description": (
+            "Take 2 points off the income tax rate on taxable income above \\$50,000. "
+            "Higher earners have more income above that line, so most of the cut goes "
+            "to them."
+        ),
         "is_tcja": False,
     },
     "Across-the-Board Rate Cut (5pp)": {
         "rate_change": -5.0,
         "threshold": 0,
-        "description": "Lower all rates by 5pp (illustrative)",
+        "description": (
+            "Lower every ordinary income tax rate by 5 points, so that the 10% bracket "
+            "becomes 5% and the top bracket 32%. The rates on long-term capital gains "
+            "and qualified dividends stay as they are."
+        ),
         "is_tcja": False,
     },
-    "Warren Ultra-Millionaire Surtax": {
+    "3-Point Surtax on Income Above $2M": {
         "rate_change": 3.0,
         "threshold": 2_000_000,
-        # AGI-inclusive on its own source: the TPC table this preset's
-        # CBO_SCORE_MAP row cites scores "3pp surtax on AGI >$2M", and AGI
-        # includes realized capital gains and qualified dividends. Scored on
-        # the ordinary base until 2026-09-09, which put the app's -$134.6B
-        # beside a label quoting TPC's -$350B (61.5%) while the scorecard's own
-        # AGI-inclusive row reported 19.0%. A transcription, not a rule.
+        # The design was made for the calculator, and no score of it was found. The
+        # base follows TPC's *AGI Surtax Options* (T19-0037), whose surtaxes, each
+        # of them 10 percent, are stated on AGI, and AGI includes realized capital
+        # gains and qualified dividends. Scored on the ordinary base until
+        # 2026-09-09.
         "agi_inclusive_base": True,
-        # And the base is AGI itself, not taxable income: the same TPC row says
-        # "surtax on AGI >$2M", and IRS SOI Table 1.1 publishes both columns by
-        # AGI size class. Until 2026-09-10 this preset subtracted a $2,000,000
-        # AGI floor from an average of TAXABLE income, a unit mismatch worth
-        # 18.6% of the base here. The other two presets declaring an
-        # AGI-inclusive base deliberately do NOT declare a measure: Treasury's
-        # Medicare surcharge reaches "investment + wage income", which is
-        # neither SOI column, and the millionaire surtax has no source document
-        # to read one off. See planning/lanes/HSB_h2b_agi_column.md.
+        # And the base is AGI itself, not taxable income. IRS SOI Table 1.1
+        # publishes both columns by AGI size class, and until 2026-09-10 this
+        # preset subtracted a $2,000,000 AGI floor from an average of TAXABLE
+        # income, a unit mismatch worth 18.6% of the base here. The other two
+        # presets declaring an AGI-inclusive base deliberately do NOT declare a
+        # measure: Treasury's Medicare surcharge reaches "investment + wage
+        # income", which is neither SOI column, and the millionaire surtax has no
+        # source document to read one off. See planning/lanes/HSB_h2b_agi_column.md.
         "income_measure": "agi",
         "description": (
-            "A 3pp surtax on AGI above \\$2M, Warren-style, scored on the AGI-inclusive base, with realized capital gains and qualified dividends included."
+            "A 3-point surtax on adjusted gross income above \\$2 million, with capital "
+            "gains and qualified dividends included. No official score of it was found, "
+            "so the figure shown is this calculator's own estimate."
         ),
         "is_tcja": False,
         "ui_category": "Income Tax",
@@ -1314,7 +1327,11 @@ PRESET_POLICIES = {
         "rate_change": 8.0,
         "threshold": 609_350,
         "description": (
-            "Raise the top marginal rate from 37% to 45% on income above the 37% bracket floor (\\$609,350 for single filers in 2024). It sits at the upper end of progressive proposals. No official score of it was found, so the figure shown is this calculator's own estimate."
+            "Raise the tax rate on taxable income above \\$609,350 by 8 points, from "
+            "37% to 45%. That is where the 37% bracket started for a single person in "
+            "2024, and the calculator uses the same line for couples, whose bracket "
+            "starts higher. No official score of it was found, so the figure shown is "
+            "this calculator's own estimate."
         ),
         "is_tcja": False,
         "ui_category": "Income Tax",
@@ -1322,16 +1339,16 @@ PRESET_POLICIES = {
     "High-Earner Medicare Surcharge 2pp": {
         "rate_change": 2.0,
         "threshold": 400_000,
-        # AGI-inclusive on its own source: the Treasury FY2025 Green Book row
-        # this preset's CBO_SCORE_MAP entry cites applies the surcharge to
-        # "investment + wage income" above $400K, so it reaches the
-        # preferentially taxed income an ordinary-bracket rate does not.
-        # Scored on the ordinary base until 2026-09-09, which put the app's
-        # -$166.5B beside Treasury's -$310B (46.3%) while the scorecard's own
-        # AGI-inclusive row reported 1.5%. A transcription, not a rule.
+        # Treasury's FY2025 Green Book applies its own, smaller surcharge to
+        # "investment + wage income" above $400K, so the base here reaches the
+        # preferentially taxed income an ordinary-bracket rate does not. Scored on
+        # the ordinary base until 2026-09-09.
         "agi_inclusive_base": True,
         "description": (
-            "A 2pp Medicare surcharge on wage and investment income above \\$400K, scored on the AGI-inclusive base Treasury's FY2025 Green Book row uses. It extends the logic of the NIIT's 3.8% surtax to a broader base, and is similar in structure to the Biden 2025 Medicare surtax proposal."
+            "A 2-point Medicare surcharge on wage and investment income above "
+            "\\$400,000, with capital gains and qualified dividends included. President "
+            "Biden's budget for fiscal 2025 proposed a smaller increase of the same "
+            "kind, 1.2 points."
         ),
         "is_tcja": False,
         "ui_category": "Income Tax",

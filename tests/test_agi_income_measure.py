@@ -351,9 +351,9 @@ def test_a_preset_typo_is_refused_where_the_catalog_entry_is_still_in_hand():
     with no clue which preset carried it, and only on the surfaces that build a
     policy - the catalog itself would import clean.
     """
-    with pytest.raises(ValueError, match="Warren Ultra-Millionaire Surtax"):
+    with pytest.raises(ValueError, match="3-Point Surtax"):
         income_measure_for_preset(
-            {"income_measure": "AGI"}, preset_name="Warren Ultra-Millionaire Surtax"
+            {"income_measure": "AGI"}, preset_name="3-Point Surtax on Income Above $2M"
         )
     with pytest.raises(ValueError, match="expected one of"):
         income_measure_for_preset({"income_measure": "adjusted_gross_income"})
@@ -380,7 +380,7 @@ def test_only_the_warren_preset_declares_an_agi_column():
         for name, entry in PRESET_POLICIES.items()
         if entry.get("income_measure") == "agi"
     }
-    assert declaring == {"Warren Ultra-Millionaire Surtax"}
+    assert declaring == {"3-Point Surtax on Income Above $2M"}
 
     # And the two other AGI-inclusive presets are deliberately not among them.
     for name in ("High-Earner Medicare Surcharge 2pp", "Progressive Millionaire Tax"):
@@ -414,8 +414,8 @@ def test_the_warren_preset_is_scored_on_the_agi_column():
     from fiscal_model.composer.composer import _build_preset_policy
 
     policy, _ = _build_preset_policy(
-        "Warren Ultra-Millionaire Surtax",
-        PRESET_POLICIES["Warren Ultra-Millionaire Surtax"],
+        "3-Point Surtax on Income Above $2M",
+        PRESET_POLICIES["3-Point Surtax on Income Above $2M"],
     )
     assert policy.income_measure == INCOME_MEASURE_AGI
     assert policy.ordinary_income_base is False
@@ -429,7 +429,7 @@ def test_the_caption_fires_only_where_the_column_moved_the_number():
     from fiscal_model.composer.composer import _build_preset_policy, _scorer_for
     from fiscal_model.ui.tabs.results_summary import agi_income_column_caption
 
-    moved_name = "Warren Ultra-Millionaire Surtax"
+    moved_name = "3-Point Surtax on Income Above $2M"
     policy, use_real = _build_preset_policy(moved_name, PRESET_POLICIES[moved_name])
     result = _scorer_for(policy, use_real).score_policy(policy, dynamic=False)
     caption = agi_income_column_caption(policy, result)
@@ -452,7 +452,7 @@ def test_the_caption_reconstructs_the_taxable_column_figure():
     from fiscal_model.composer.composer import _build_preset_policy, _scorer_for
     from fiscal_model.ui.tabs.results_summary import agi_income_column_caption
 
-    name = "Warren Ultra-Millionaire Surtax"
+    name = "3-Point Surtax on Income Above $2M"
     entry = dict(PRESET_POLICIES[name])
     agi_policy, use_real = _build_preset_policy(name, entry)
     agi_total = sum(

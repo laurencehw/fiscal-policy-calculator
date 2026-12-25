@@ -383,10 +383,11 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         "score is measured against that.",
         as_of=TODAYS_LAW_STATUS_AS_OF,
     ),
-    "Warren Ultra-Millionaire Surtax": _complete_list(
+    "3-Point Surtax on Income Above $2M": _complete_list(
         "hypothetical",
-        f"{_MADE_FOR_THE_CALCULATOR} Senator Warren's Ultra-Millionaire Tax Act (S. "
-        "4246, March 2026) is a yearly tax on net worth above \\$50 million.",
+        f"{_MADE_FOR_THE_CALCULATOR} Until December 2026 this page carried Senator "
+        "Warren's name, but the senator's Ultra-Millionaire Tax Act (S. 4246, March "
+        "2026) is a yearly tax on net worth above \\$50 million.",
     ),
     # ── Social Security solvency options ─────────────────────────────────
     "💰 SS Cap to 90% (CBO: -$728B)": _complete_list("proposed", _SS_CBO_OPTION_NOTE),
@@ -559,7 +560,9 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         "Cut Act (S. 4083, March 2026): 5% above \\$1M, 10% above \\$2M and 12% above "
         "\\$5M, with higher limits for couples.",
     ),
-    "Middle Class Tax Cut": _complete_list("hypothetical", _MADE_FOR_THE_CALCULATOR),
+    "2-Point Rate Cut on Income Above $50K": _complete_list(
+        "hypothetical", _MADE_FOR_THE_CALCULATOR
+    ),
     "Across-the-Board Rate Cut (5pp)": _complete_list(
         "hypothetical",
         f"{_MADE_FOR_THE_CALCULATOR} It shows what a cut in every rate costs.",

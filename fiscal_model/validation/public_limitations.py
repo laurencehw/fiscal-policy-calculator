@@ -158,8 +158,8 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     "millionaire-surtax-5pp": (_NO_ROW, _SURTAX, _ETI),
     "ultra-millionaire-surtax-3pp": (
         _NO_ROW,
-        "This is an income surtax. Senator Warren's Ultra-Millionaire Tax Act is "
-        "a tax on net worth, which this calculator does not model.",
+        "This is a surtax on income. The calculator has no model of a tax on net "
+        "worth, which is what Senator Warren's Ultra-Millionaire Tax Act proposes.",
         _SURTAX_ON_AGI,
     ),
     "medicare-surcharge-2pp": (

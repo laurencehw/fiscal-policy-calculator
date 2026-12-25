@@ -118,7 +118,7 @@ def test_the_offset_is_linear_in_the_weight():
 #: from -309.8 with its static score (REVIEW_income_class_split.md).
 MOVED = {
     "Top Rate to 39.6% (Biden FY2025)": -481.6,
-    "Middle Class Tax Cut": 1473.2,
+    "2-Point Rate Cut on Income Above $50K": 1473.2,
 }
 
 

@@ -308,7 +308,7 @@ def test_the_base_flag_is_in_the_ask_tool_schema():
 # ------------------------------------------------- the three declaring presets
 
 DECLARING_PRESETS = (
-    "Warren Ultra-Millionaire Surtax",
+    "3-Point Surtax on Income Above $2M",
     "High-Earner Medicare Surcharge 2pp",
     "Progressive Millionaire Tax",
 )
@@ -316,11 +316,11 @@ DECLARING_PRESETS = (
 
 @pytest.mark.parametrize("label", DECLARING_PRESETS)
 def test_the_surtax_presets_declare_an_agi_inclusive_base(label):
-    """Stated by their own sources, and the descriptions have to say which."""
+    """The descriptions have to say that gains and dividends are counted."""
     entry = PRESET_POLICIES[label]
     assert entry["agi_inclusive_base"] is True
     assert ordinary_income_base_for_preset(entry) is False
-    assert "AGI-inclusive" in entry["description"]
+    assert "capital gains and qualified dividends included" in entry["description"]
 
 
 def test_the_millionaire_surtax_says_its_base_is_a_design_choice():
@@ -363,7 +363,7 @@ def test_the_millionaire_surtax_says_its_base_is_a_design_choice():
 #: change the ratio between the halves, because the income above $400,000 grew
 #: and the capital gains above it did not.
 CAPTION_MOVES = {
-    "Warren Ultra-Millionaire Surtax": (-174.450809, -367.361568),
+    "3-Point Surtax on Income Above $2M": (-174.450809, -367.361568),
     "High-Earner Medicare Surcharge 2pp": (-321.610674, -505.630170),
     "Progressive Millionaire Tax": (-448.910772, -820.380553),
 }
@@ -380,7 +380,7 @@ CAPTION_MOVES = {
 #: total this tree produces. The alternative, each caption claiming the whole
 #: gap, would print two different "used to print" numbers for one preset.
 SCORED_TOTALS = {
-    "Warren Ultra-Millionaire Surtax": -435.827127,
+    "3-Point Surtax on Income Above $2M": -435.827127,
     "High-Earner Medicare Surcharge 2pp": -505.630170,
     "Progressive Millionaire Tax": -820.380553,
 }
@@ -451,7 +451,7 @@ def test_the_caption_is_silent_on_every_preset_that_did_not_move():
     from fiscal_model.composer.composer import _build_preset_policy, _scorer_for
     from fiscal_model.ui.tabs.results_summary import agi_inclusive_base_caption
 
-    for label in ("Top Rate to 39.6% (Biden FY2025)", "Across-the-Board Rate Cut (5pp)", "Middle Class Tax Cut"):
+    for label in ("Top Rate to 39.6% (Biden FY2025)", "Across-the-Board Rate Cut (5pp)", "2-Point Rate Cut on Income Above $50K"):
         policy, use_real = _build_preset_policy(label, PRESET_POLICIES[label])
         result = _scorer_for(policy, use_real).score_policy(policy, dynamic=False)
         assert agi_inclusive_base_caption(policy, result) == "", label
@@ -503,7 +503,7 @@ def test_the_caption_does_not_claim_a_source_the_preset_does_not_have(monkeypatc
         "_cbo_score_map",
         lambda: {label: {"official_score": -1.0} for label in declaring},
     )
-    sourced_caption = _caption("Warren Ultra-Millionaire Surtax")
+    sourced_caption = _caption("3-Point Surtax on Income Above $2M")
     assert "its own source uses" in sourced_caption
     assert "design choice" not in sourced_caption
 
