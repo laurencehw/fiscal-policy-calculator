@@ -144,3 +144,72 @@ section is the reason. The other stop conditions stand. With 56% as the line for
 of tax returns, a higher payroll tax rate would have become neutral and the overtime
 deduction progressive. I chose each table's own share because both shares then count the same
 people.
+
+## 6. Outturn
+
+*Written 2026-12-25, in this lane's last commit.*
+
+### 6.1 What changed
+
+**No score moved**, and no comparison, accuracy figure, limit, list price or error band. The
+export changes two files. `build-catalog.json` has the labels, and `values.json` the order and
+the reasons in the starting packages. The other files of `site_data` are the ones PR #413 left.
+
+**Six labels change**, the five of §3 and the one of §5:
+
+| proposal | was | is | why |
+|---|---|---|---|
+| Tax gains at death | strongly progressive | progressive | the top fifth bears 56%, against a line of 48% |
+| Extend the car-loan interest deduction | strongly progressive | progressive | it gets 44%, against 61% |
+| Cap insulin costs | cuts spending, shrinks government | adds spending, grows government | it now costs $7.0B |
+| Repeal clean-energy credits (archived) | progressive | neutral | it bears 60%, against 56% |
+| Repeal electric-vehicle credits (archived) | progressive | neutral | the same |
+| Extend clean-energy credits (archived) | regressive | neutral | it gets 60%, against 56% |
+
+**Twelve others change only where the label comes from.** The three pages on the 2017 law, the
+2021 child credit and the credit for workers without children have better tables than they had on
+December 21. The two corporate pages take the Joint Committee's share. The three Social Security
+designs above the cap and the investment tax are now read from the calculator's own tables, and
+the employer health limit takes CBO's share.
+
+**The five starting packages hold the same policies and close the same share of the gap.** Taxing
+gains at death moves from 3rd to 9th in Deficit hawk, from 4th to 9th in Egalitarian and from 4th
+to 6th in Generational steward. In the first two the reason beside it changes with that. It now
+says what the proposal does to the deficit or to revenue, where it had said that most of the cost
+falls on higher-income households.
+
+### 6.2 Against the plan
+
+* Each expectation in §3 held, with the sixth label that §5 had announced.
+* "Progressive" now means that the top fifth bears at least 53% of a cost measured on households,
+  61% of one measured on families and about 65% in the calculator's own tables. So the reason "most
+  of its cost falls on higher-income households" is true wherever a measured label gives it.
+
+### 6.3 Where the work differs from it
+
+* **The sentence for the page** is under "Why these choices?" and not in the note above the five
+  positions (§2.4), because the reasons that it explains are there. It gives all three figures. It
+  also says that the five points are my choice.
+* **Four Social Security options had the wrong typed share.** The chained price index, coverage of
+  state and local workers, the higher tax rate and the later retirement age do not fall on wages
+  above the cap, but the code gave them that share, 98%. They now count as proportional when no
+  table is at hand. Each has its label from a table or by hand, so none changed.
+* **The older package builder,** which no page uses, now compares each proposal with its own line
+  too.
+
+### 6.4 No erratum
+
+No page prints a label or one of these shares. The two reasons that changed had been true: CBO
+gives the highest-income fifth 56% of the benefit of leaving gains at death untaxed.
+
+### 6.5 Checks
+
+The full test suite, the type check, the linter, the website's 552 tests and its layout check pass.
+The new test file derives all 61 proposals' labels and takes about ten seconds.
+
+### 6.6 For later
+
+* A label for the individual AMT, once I find a published table of who pays it.
+* The share for the premium credits is from 2019. Congress had not yet raised the credits, and
+  people with higher incomes gained from that. The label is safe as long as the top fifth's
+  share is under 23%.
