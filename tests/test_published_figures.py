@@ -84,11 +84,12 @@ def test_a_page_and_its_row_say_the_same():
         assert is_published_figure(preset_id, row.official_10yr_billions) is row.target_is_published
 
 
-def test_an_unpublished_figure_names_no_organization_date_or_document():
+def test_a_figure_names_its_organization_date_and_document_only_when_published():
     for label, entry in CBO_SCORE_MAP.items():
         published = is_published_figure(ALL_ID_BY_LABEL[label], entry["official_score"])
         assert (entry["source"] != UNPUBLISHED_FIGURE_SOURCE) is published, label
-        assert published or not {"source_date", "source_url"} & set(entry), label
+        assert len({"source_date", "source_url"} & set(entry)) == (2 if published else 0), label
+        assert not published or entry["source_url"].startswith("https://"), label
     for row in cached_default_scorecard().entries:
         published = row.target_is_published
         assert (row.official_source != UNPUBLISHED_FIGURE_SOURCE) is published, row.policy_id

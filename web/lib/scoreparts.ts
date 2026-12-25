@@ -1,7 +1,7 @@
 // Text and numbers for the shared score-page pieces (ScoreParts.tsx), kept out
 // of the component so the sign conventions and the gap sentence can be tested.
 import { comparisonYears, publishedWindow, yearsSentence } from "./comparisonYears";
-import { money, pct } from "./format";
+import { money, organization, pct } from "./format";
 import { publishedHeading, publishedText, rangePlace, type PublishedRange } from "./publishedRange";
 import { monthYear } from "./share";
 import { pluralClass } from "./takeaway";
@@ -229,6 +229,18 @@ export function publishedScore(
     window: pubWin || null,
     date: monthYear(info.cbo_date) || null,
   };
+}
+
+/** Pages their publisher keeps updating, so a reader who follows the link may find a newer figure. */
+const UPDATED_PAGES: readonly string[] = [
+  "https://taxfoundation.org/research/all/federal/trump-tariffs-trade-war/",
+];
+
+/** The line beside a link to a source that changes; null for a document that stays as it was. */
+export function updatedPageNote(url: string, source: string, date: string | null): string | null {
+  if (!UPDATED_PAGES.includes(url)) return null;
+  const when = date ? ` from ${date}` : "";
+  return `${organization(source)} keeps updating that page, so it may now show a newer figure than this one${when}.`;
 }
 
 /** Content for the "Published score" stage on a preset page. */

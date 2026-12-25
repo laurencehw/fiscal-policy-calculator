@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { preset, presets } from "./data";
+import { buildCatalog, preset, presets } from "./data";
 import {
   bandLine,
   checkStage,
@@ -13,6 +13,7 @@ import {
   hasOther,
   jumpLinks,
   publishedStage,
+  updatedPageNote,
   yearRows,
 } from "./scoreparts";
 import type { Credibility, PresetFile, PresetInfo } from "./types";
@@ -414,4 +415,24 @@ test("real exported presets produce the expected check and published stages", ()
     assert.equal(check.badge, "Real-policy check", id);
     assert.match(check.line ?? "", /\d+\.\d% from the published score/, id);
   }
+});
+
+test("every page with a published score links the document that prints it", () => {
+  const rows = new Map(buildCatalog().map((row) => [row.build_id, row]));
+  for (const info of presets()) {
+    if (info.cbo_published) assert.match(rows.get(info.id)?.source_url ?? "", /^https:\/\//, info.id);
+  }
+});
+
+test("a source its publisher keeps rewriting says the figure there may be newer", () => {
+  const tracker = "https://taxfoundation.org/research/all/federal/trump-tariffs-trade-war/";
+  assert.equal(
+    updatedPageNote(tracker, "Tax Foundation (tariff tracker)", "August 2026"),
+    "Tax Foundation keeps updating that page, so it may now show a newer figure than this one from August 2026.",
+  );
+  assert.equal(
+    updatedPageNote(tracker, "Tax Foundation", null),
+    "Tax Foundation keeps updating that page, so it may now show a newer figure than this one.",
+  );
+  assert.equal(updatedPageNote("https://www.cbo.gov/budget-options/62994", "CBO", "December 2026"), null);
 });

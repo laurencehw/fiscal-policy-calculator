@@ -18,7 +18,15 @@ import { ResultSections } from "@/components/ResultSections";
 import { EstimateTag } from "@/components/EstimateTag";
 import { Checked, YearTable } from "@/components/ScoreParts";
 import { Working } from "@/components/Working";
-import { checkStage, closestFigures, closestLabel, jumpLinks, publishedScore, publishedStage } from "@/lib/scoreparts";
+import {
+  checkStage,
+  closestFigures,
+  closestLabel,
+  jumpLinks,
+  publishedScore,
+  publishedStage,
+  updatedPageNote,
+} from "@/lib/scoreparts";
 import { FIGURE_TIERS } from "@/lib/tiers";
 import { direction, money, plainDescription, presetDisplayName, shortLabel } from "@/lib/format";
 import { adjustable, tailorHref } from "@/lib/adjust";
@@ -86,6 +94,8 @@ export async function PresetBody({ id }: { id: string }) {
   const pubScore = publishedScore(info, c.credibility);
   const published = pubScore ? estimateIdentity({ ...c, cbo_source: pubScore.source }, "published") : null;
   const pubStage = publishedStage(info, c.credibility, c.budget_window);
+  const sourceNote =
+    pubScore && buildRow?.source_url ? updatedPageNote(buildRow.source_url, pubScore.source, pubScore.date) : null;
   const closest = closestFigures(c.credibility);
   const chkStage = checkStage(c.credibility);
   const guide = quoteGuide({
@@ -158,6 +168,12 @@ export async function PresetBody({ id }: { id: string }) {
               {published ? <EstimateTag identity={published} /> : null}
               {pubStage.date ? <span className="q">{pubStage.date}</span> : null}
               {pubStage.windowLine ? <span className="q">{pubStage.windowLine}</span> : null}
+              {buildRow?.source_url ? (
+                <span className="stagelinks">
+                  <a href={buildRow.source_url}>Read the source</a>
+                </span>
+              ) : null}
+              {sourceNote ? <span className="q">{sourceNote}</span> : null}
             </>
           ) : (
             <>

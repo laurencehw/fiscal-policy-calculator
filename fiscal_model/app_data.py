@@ -32,7 +32,9 @@ CBO_SCORE_MAP = {
         "official_score": 3423.0,
         "source": "CBO",
         "source_date": "May 2024",
-        "source_url": "https://www.cbo.gov/publication/60271",
+        "source_url": (
+            "https://www.cbo.gov/system/files/2024-05/60114-Budgetary-Outcomes.pdf"
+        ),
         "notes": (
             "Extend the individual and estate TCJA provisions beyond the 2025 sunset, "
             "FY2025-2034, before interest"
@@ -150,7 +152,10 @@ CBO_SCORE_MAP = {
     "🏠 Estate Tax: Extend TCJA (CBO: $167B)": {
         "official_score": 167.0,
         "source": "CBO",
-        "source_date": "2024",
+        "source_date": "May 2024",
+        "source_url": (
+            "https://www.cbo.gov/system/files/2024-05/60114-Budgetary-Outcomes.pdf"
+        ),
         "notes": "Maintain doubled exemption (\\$13.6M) beyond 2025",
     },
     "🏠 Lower the Estate Exemption to $3.5M (-$430B)": {
@@ -619,7 +624,12 @@ CBO_SCORE_MAP = {
         "official_score": -632.2,
         "source": "Treasury (FY2025 Green Book)",
         "source_date": "2024-03",
-        "notes": "Full package: GILTI reform + FDII repeal + UTPR",
+        "source_url": "https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf",
+        "notes": (
+            "The foreign-profit proposals in the President's 2025 budget: a higher minimum "
+            "tax on foreign profits, the end of the deduction for export income (FDII), a "
+            "top-up tax on undertaxed profits, and smaller provisions"
+        ),
     },
     # Money for the IRS. The published figures are after its cost, as the scores
     # are (planning/lanes/REVIEW_irs_funding.md).
@@ -684,6 +694,7 @@ CBO_SCORE_MAP = {
         "official_score": -2171.1,
         "source": "Tax Foundation (FF861)",
         "source_date": "2025-04",
+        "source_url": "https://taxfoundation.org/wp-content/uploads/2025/04/FF861.pdf",
         "notes": (
             "10% tariff on goods imports except those from Canada and Mexico "
             "(72% of 2024 goods imports). The published figure leaves no country out."
@@ -717,6 +728,9 @@ CBO_SCORE_MAP = {
         "official_score": -386.2,
         "source": "Tax Foundation (tariff tracker)",
         "source_date": "2026-08",
+        "source_url": (
+            "https://taxfoundation.org/research/all/federal/trump-tariffs-trade-war/"
+        ),
         "notes": "25% tariff on imported cars, light trucks and parts",
     },
     "🏭 25% Steel/Aluminum Tariff": {
@@ -743,6 +757,7 @@ CBO_SCORE_MAP = {
         "official_score": -1500.0,
         "source": "CRFB / Tax Foundation / Yale Budget Lab",
         "source_date": "2025-04",
+        "source_url": "https://www.crfb.org/blogs/how-much-will-trumps-new-tariffs-raise",
         "notes": "The country-by-country tariffs announced on 2 April 2025",
     },
     # Climate / Energy
