@@ -3,6 +3,25 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-25 — The notebook, the README and the method notes describe the calculator as it is
+
+Erratum `ERR-2026-025`. No score, list price, comparison or average moved. The notes were checked against the code and against the documents they cite, and most now have a test that recomputes their figures.
+
+- **Example notebook** (`notebooks/example_usage.ipynb`). Written again. One cell raised an error, a tax cut had the wrong sign, and several published figures were out of date or credited to the wrong agency. `tests/test_example_notebook.py` runs every cell and checks its scores against the proposal pages.
+- **README.** Its descriptions of tariffs, the state and generational models, the API and the data files were months old, its table of sensitivities had no source, and its list of Ask's limits was incomplete. `tests/test_readme.py` runs its code and recomputes the table.
+- **`docs/METHODOLOGY.md`**, which the Methods page links to, still described methods the calculator had stopped using. The sections on the income base, dynamic scoring, credits, tax breaks, premium credits, drugs, states and the generational model now say what the code does. Claims about other models link to a page that makes them.
+- **`docs/VALIDATION.md` and the records behind it.** Six records that no check uses did not match their documents. S. 4638 authorizes $923.0B and has $13.2B of direct spending ([CBO 60830](https://www.cbo.gov/publication/60830)), and the July 2025 law adds $3,394.4B ([CBO 61570](https://www.cbo.gov/publication/61570)). Six unscored tariff records are gone. The yearly amounts in the tax expenditure table were credited to the Joint Committee on Taxation, whose own list has other figures for most of them. The document prints both.
+- **Notes stored with 23 comparisons** (`site_data/validation/scorecard.json`, the API's `/validation/scorecard` and the older app). They described older rules for the income base, the brackets and corporate receipts. The file and the API also called 26 rows a "Calibrated reconstruction", although 20 of them are tests. A row's `benchmark_kind` now describes only the outside document.
+- **A check that explained itself wrongly.** `python scripts/cold_holdout.py --ordinary-base` scored every row on one CBO edition and one decade. On each row's own, the averages are 25.8% with capital gains in the base, 20.7% without and 11.0% as compared.
+- **The validation appendix for papers** averaged 38 rows, about a third of them tuned to the figure they are compared with. It now covers all 116 comparisons, with one average for each kind of check.
+- **`docs/ARCHITECTURE.md`** left out the website, the engine and the static export, and printed API answers from before a year of changes. `tests/test_architecture_doc.py` sends its two example requests and compares every number.
+- **The older Streamlit app.** Its methods page is a short outline now. "CBO uses 0.25" had no source, two notes described rules the dynamic engines do not have, and a chart of tariff costs by income group showed the same typed-in figures for every tariff.
+- **Low and high estimates.** The library's text report called them a 90% confidence interval. They add and subtract a set share of each year's effect, and no source gives that share.
+- **Removed, because nothing used them:** sixteen constants, `EconomicModel.get_long_run_effects`, the premium credit module's household calculator, two wrong AMT breakpoints, `CBO_METHODOLOGY_NOTES` and `scripts/compile_requirements_lock.py`.
+- **Four gap notes** quoted in pull request 413 are published: the 2017 child credit, the end of the SALT deduction, the AMT relief and the SALT cap.
+
+Found and left for a change of their own: the dynamic view's crowding-out term works the wrong way for a proposal that lowers the deficit (up to about 10% of its revenue feedback); the generational model starts from a baseline that misses its own targets, and its payroll-tax control changes nothing; the two Penn Wharton capital gains rows run on a typed-in $100B of gains a year; and two option checks on the employer health exclusion start from a typed-in $250B.
+
 ## 2026-12-25 — Ask scores a reader's own tax change on the right base and leads with the calculator's figure
 
 Erratum `ERR-2026-024`. No proposal's score, list price, comparison or average moved. What changes is the answer when a reader asks for the score of a tax change of their own. The calculator's figures below are for FY2026–2035.

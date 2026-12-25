@@ -2,7 +2,7 @@
 Hard usage caps for the Ask assistant.
 
 Protects the deployer's Anthropic credit card from runaway costs by
-enforcing four limits on every turn:
+enforcing five limits on every turn:
 
 1. **Daily spend cap** — total dollar cost across all users today.
    Backed by sqlite so it survives Streamlit reruns and per-user

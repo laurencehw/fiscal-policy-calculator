@@ -845,6 +845,8 @@ fiscal_model/assistant/
 │                           #   knowledge:    search_knowledge
 │                           #   live:         query_fred, web_search,
 │                           #                 fetch_url (with pdfplumber)
+├── benchmarks.py           # published scores set beside a reader's own
+│                           # tax change, and which figure leads
 ├── knowledge_search.py     # BM25 over the sections of the notes and
 │                           # the published proposals
 ├── knowledge/              # 22 hand-written notes, a link beside each
@@ -853,12 +855,16 @@ fiscal_model/assistant/
 │                           # tool-use loop (max 4 iterations + forced
 │                           # final answer fallback), prompt caching,
 │                           # follow-up generation, prewarm
+├── scoring_context.py      # the bounded facts the older app may attach
+│                           # about the result on screen
 ├── citations.py            # [^N] marker post-processor; strips
 │                           # markers without tool-call provenance
 ├── cost.py                 # token + dollar accounting with cache-hit
 │                           # awareness (5-min Anthropic TTL)
 ├── rate_limit.py           # sqlite-backed daily cost cap, per-session
-│                           # cap, cool-down, kill switch + events log
+│                           # caps, cool-down, kill switch + events log
+├── shared_ledger.py        # today's spending in a Redis store that
+│                           # every copy of the server reads, if one is set
 ├── admin.py                # read-only queries powering 💼 Admin tab
 └── share.py                # gzip+base64 URL-encoded Q+A payloads
 
@@ -885,6 +891,15 @@ guards:
    user — readers see only the answer and `[^N]` footnotes. Deployers
    debugging tool use can set `ASSISTANT_SHOW_TOOLS=1` for a developer
    expander.
+
+### A reader's own tax change
+
+`score_hypothetical_policy` prices each tax with the module for what it
+falls on, and declines what the calculator cannot price, with the reason.
+`benchmarks.py` then looks for published scores of the same kind of change
+to today's law and puts the closest on the size of the reader's change. The
+answer leads with the calculator's figure. A published score leads only
+when the calculator is more than a factor of two from every one of them.
 
 ### Citation enforcement
 
@@ -945,8 +960,8 @@ count, and any error. Before each new turn:
 The Streamlit page and the FastAPI endpoints use the same limiter. Where
 they run on one machine they also share the sqlite file, and with it one
 daily cap. On Vercel each running copy of the engine keeps its own file
-under `/tmp`, so the cap holds per copy and is not a hard ceiling for the
-site (`engine/README.md`). The admin page (`💼 Admin`, gated by
+under `/tmp`, so the cap holds per copy unless a shared store is set
+(`shared_ledger.py`, `engine/README.md`). The admin page (`💼 Admin`, gated by
 `ASSISTANT_ADMIN_TOKEN` matching `?admin=<token>`) reads the same
 table for KPIs, charts, and the recent-turn list.
 

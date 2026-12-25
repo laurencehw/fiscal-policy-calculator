@@ -14,6 +14,7 @@ from fastapi.testclient import TestClient
 import api as api_module
 from fiscal_model import api_security
 from fiscal_model.app_data import PRESET_POLICIES
+from fiscal_model.assistant.rate_limit import _ENV_NAMES, RateLimitConfig
 from fiscal_model.baseline import APP_DEFAULT_START_YEAR
 from fiscal_model.preset_handler import create_policy_from_preset
 from fiscal_model.preset_ids import label_for_preset_id
@@ -38,9 +39,9 @@ CATALOG_SCORES = {
 SCORE = re.compile(r"(?P<sign>[+-])\$(?P<amount>[\d,.]+)(?P<unit>[BT])\b")
 
 
-def _rows(header: str) -> list[list[str]]:
-    """The body of the README table whose header row starts with ``header``."""
-    table = README[README.index(header) :].split("\n\n", 1)[0]
+def _rows(header: str, text: str = README) -> list[list[str]]:
+    """The body of the table whose header row starts with ``header``."""
+    table = text[text.index(header) :].split("\n\n", 1)[0]
     return [[cell.strip() for cell in line.strip("|").split("|")] for line in table.splitlines()[2:]]
 
 
@@ -84,6 +85,20 @@ def test_the_catalog_table_is_the_catalog():
         assert len(printed) == len(pages), name
         for page, (score, rounding) in zip(pages, printed, strict=True):
             assert score == pytest.approx(_page_score(page), abs=rounding), page
+
+
+@pytest.mark.parametrize(
+    ("path", "header"),
+    [("README.md", "| Variable | Default | What it does |"), ("docs/DEPLOYMENT.md", "| Variable | Default | Purpose |")],
+)
+def test_the_limits_on_ask_are_the_codes_own(path, header):
+    text = (ROOT / path).read_text(encoding="utf-8")
+    printed = {row[0].strip("`"): row[1].strip("`") for row in _rows(header, text)}
+    assert set(_ENV_NAMES.values()) <= set(printed)
+    for field, name in _ENV_NAMES.items():
+        default = getattr(RateLimitConfig(), field)
+        if isinstance(default, (int, float)) and not isinstance(default, bool):
+            assert float(printed[name]) == default, name
 
 
 @pytest.fixture(scope="module")

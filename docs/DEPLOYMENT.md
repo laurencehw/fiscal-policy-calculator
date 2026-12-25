@@ -139,11 +139,15 @@ The tab promotes `st.secrets["ANTHROPIC_API_KEY"]` to `os.environ` on first rend
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `ASSISTANT_DAILY_COST_CAP_USD` | `5.00` | Hard daily cap across all visitors. Past this, new requests get a friendly "budget exhausted" message until UTC midnight. |
+| `ASSISTANT_DAILY_COST_CAP_USD` | `5.00` | Daily cap on spending across all visitors. Past this, new requests get a friendly "budget exhausted" message until UTC midnight. |
 | `ASSISTANT_SESSION_MESSAGE_CAP` | `20` | Per-session turn cap. |
+| `ASSISTANT_SESSION_DAILY_CAP` | `30` | Answers to one session per UTC day. |
 | `ASSISTANT_COOLDOWN_SECONDS` | `3` | Minimum spacing between turns from the same session. |
+| `ASSISTANT_TURN_RESERVATION_USD` | `0.10` | Booked against the daily cap before a turn starts, then replaced by what the turn cost. |
 | `ASSISTANT_DISABLED` | unset | Set to `1` to disable the assistant entirely (kill switch). |
 | `ASSISTANT_USAGE_DB` | (auto) | Sqlite path for the `assistant_events` ledger; falls back to `:memory:` on read-only filesystems. |
+
+The caps are counted in that sqlite file. A host that runs several copies of the server, such as Vercel, gives each copy its own file, so the daily cap holds per copy. To make one count for all of them, set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`, or the names Vercel sets, `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
 
 ### Admin dashboard
 
