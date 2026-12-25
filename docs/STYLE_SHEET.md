@@ -23,14 +23,16 @@ Rules for reader-facing copy on the site and in exported strings.
 - Write percentage points as "pp" (for example, rate changes and unemployment changes).
 - Write percent gaps and percent changes as "%".
 
-## Validation tiers
+## Groups of checks
 
-Use the tier vocabulary defined in `web/lib/tiers.ts`. Never pool tiers together.
+The site sorts its comparisons with published scores into groups. Take the names from `web/lib/tiers.ts`, and never
+average the groups together. On a page, write "group" or "kind of check". "Tier" is the word in the code and in the
+exported data.
 
-- **Sealed** (`Sealed checks`): Published scores locked before the model was run against them, never used to fix the model, and never pooled with the other tiers.
-- **Pre-registered** (`Pre-registered predictions`): Registered before first scored with no constant fitted to its target, though later fixes studied where these rows missed, making this tier closer to a development set than to a sealed test.
-- **Unfitted** (`Unfitted reconstructions`): Scored against a published figure that no constant is fitted to, so a miss tells us something about the model.
-- **Calibrated** (`Calibrated references`): A constant in the module is chosen to reproduce the target score, so closeness here follows by construction and is not an independent test.
-- **No benchmark** (`No published benchmark`): No published benchmark is scored against this exact figure.
+- **Blind tests** (`sealed`): Published scores locked before the model was run against them and never used to fix the model.
+- **Option checks** (`out_of_sample`): Registered before they were first scored, with no constant fitted to their targets. Later fixes studied where they missed, so they are a practice set and not a blind test.
+- **Real-policy checks** (`reconstruction`): Real proposals and laws compared with a figure that no constant is fitted to, so a miss tells us something about the model.
+- **Tuned to match** (`fitted`): The calculator's amount is set from an existing figure for the policy, so closeness says nothing about accuracy.
+- **No published benchmark** (`none`): No published score is on file for the exact policy.
 
-Reserve the phrase "out-of-sample" for sealed checks. Do not use it to describe pre-registered development rows, unfitted reconstructions, or calibrated references.
+Reserve the phrase "out-of-sample" for blind tests. Do not use it on a page for option checks, real-policy checks or tuned rows.

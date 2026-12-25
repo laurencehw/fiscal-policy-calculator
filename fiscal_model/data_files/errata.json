@@ -31,18 +31,20 @@
         "/explore",
         "/compare",
         "/tailor",
-        "/estimates"
+        "/estimates",
+        "/audit"
       ],
       "affected_presets": [
+        "car-loan-interest-deduction-permanent",
         "carbon-tax-25",
         "carbon-tax-50",
-        "car-loan-interest-deduction-permanent",
         "charitable-deduction-cap",
         "estate-extend-tcja",
         "ev-credit-repeal",
         "insulin-cap-universal",
         "ira-clean-energy-extend",
         "ira-clean-energy-repeal",
+        "irs-enforcement-ira",
         "middle-class-rate-cut-2pp",
         "niit-expand",
         "overtime-deduction-permanent",
@@ -53,12 +55,14 @@
         "ss-donut-250k",
         "ss-payroll-rate-13-4",
         "ss-retirement-age-68",
+        "tcja-full-extension",
+        "tcja-rates-only",
         "tips-deduction-permanent",
         "ultra-millionaire-surtax-3pp"
       ],
       "snapshot_before": null,
       "snapshot_after": null,
-      "summary": "Some sentences on the site were wrong, although the scores beside them were right. \"Warren Ultra-Millionaire Surtax\" was marked as a Senate proposal. Senator Warren's bill is a yearly tax on net worth, and the page scores a 3-point surtax on income. \"Middle Class Tax Cut\" is a 2-point cut on taxable income above $50,000, and by the page's own table 92.5% of the money goes to the highest-income fifth of tax returns. Both pages have new names. The page on a $35 monthly cap for insulin did not say that Medicare's part of the cap has been law since January 2023, or that most of its +$7.0B is that part. The page on extending the 2017 estate exemption described a method its score does not use. Two pages on Social Security benefits said that no check covers a change in benefits, and one does. The archived clean-energy pages called tax credits a change in spending, and the carbon tax pages listed the tax under \"Outlays and other\". Tailor gave a tenth of a one-year change as its size \"a year\". Ten tables of who pays gave a tax rate for a group whose combined income is below zero. The page of published estimates said that it lists every proposal with a published figure. It lists six, and 43 proposal pages have one. No score, published figure or comparison changes.",
+      "summary": "Some sentences on the site were wrong, although the scores beside them were right. \"Warren Ultra-Millionaire Surtax\" was marked as a Senate proposal. Senator Warren's bill is a yearly tax on net worth, and the page scores a 3-point surtax on income. \"Middle Class Tax Cut\" is a 2-point cut on taxable income above $50,000, and by the page's own table 92.5% of the money goes to the highest-income fifth of tax returns. Both pages have new names. The page on a $35 monthly cap for insulin did not say that Medicare's part of the cap has been law since January 2023, or that most of its +$7.0B is that part. The page on extending the 2017 estate exemption described a method its score does not use. Two pages on Social Security benefits said that no check covers a change in benefits, and one does. The archived clean-energy pages called tax credits a change in spending, and the carbon tax pages listed the tax under \"Outlays and other\". Tailor gave a tenth of a one-year change as its size \"a year\". Ten tables of who pays gave a tax rate for a group whose combined income is below zero. The page of published estimates said that it lists every proposal with a published figure. It lists six, and 43 proposal pages have one. Three archived pages said that their score is measured against this site's baseline, and it is measured against older law. Audit's log of CBO's December 2026 test said that the revenue from a point of corporate rate did not change with CBO's newer receipts, and it fell by 7.1%. No score, published figure or comparison changes.",
       "reported_by": "self-audit",
       "reference": "docs/CHANGELOG.md",
       "support": {
