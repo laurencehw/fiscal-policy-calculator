@@ -57,7 +57,7 @@ export default function OutOfSampleScatter({ ev, names }: { ev: Evidence; names:
           Size of the published score, ten years
         </text>
         <text
-          transform={`translate(14 ${(FRAME.top + bottom) / 2}) rotate(-90)`}
+          transform={`translate(12 ${(FRAME.top + bottom) / 2}) rotate(-90)`}
           textAnchor="middle"
           fontSize={12}
           fill="var(--muted)"
