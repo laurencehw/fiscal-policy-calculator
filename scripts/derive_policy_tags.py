@@ -32,10 +32,10 @@ confers the benefit:
 with ``direction_sign = +1`` when the policy reduces the deficit (it takes)
 and ``-1`` when it increases it (it gives). A proportional tax takes the same
 percentage of everyone's after-tax income, so ``proportional_share`` is the top
-fifth's share of that income: 48% of households', by CBO's count, or 56% of
-families', by the Treasury's, whichever matches the people the burden was measured
-on. See ``planning/lanes/REVIEW_values_labels.md``. The bands are a choice and are
-not fitted to anything:
+fifth's share of that income among the people the burden was measured on: about 60%
+in the calculator's own tables of tax returns, 56% of families' by the Treasury's
+count, and 48% of households' by CBO's. See ``planning/lanes/REVIEW_values_labels.md``.
+The bands are a choice and are not fitted to anything:
 
     score >= +0.25  strong_progressive
     score >= +0.05  progressive

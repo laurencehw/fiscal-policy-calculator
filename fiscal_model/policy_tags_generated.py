@@ -247,7 +247,7 @@ POLICY_TAGS: dict[str, dict[str, str]] = {
     },
     'car-loan-interest-deduction-permanent': {
         'direction': 'cut_revenue',
-        'progressivity': 'strong_progressive',
+        'progressivity': 'progressive',
         'govt_size': 'shrink',
         'base': 'individual',
         'generational': 'current',

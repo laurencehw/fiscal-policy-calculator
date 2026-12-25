@@ -10,11 +10,12 @@ ten merges old. These tests derive every tag again and compare.
 from __future__ import annotations
 
 import math
+from pathlib import Path
 
 import pytest
 
 from fiscal_model.app_data import PRESET_POLICIES
-from fiscal_model.composer.composer import _build_preset_policy
+from fiscal_model.composer.composer import _build_preset_policy, _scorer_for
 from fiscal_model.composer.progressivity import (
     INCIDENCE_FALLBACKS,
     PROPORTIONAL_TOP_QUINTILE_SHARE,
@@ -22,10 +23,10 @@ from fiscal_model.composer.progressivity import (
     TOP_QUINTILE_GROUP,
     incidence_family,
 )
-from fiscal_model.distribution import DistributionalEngine, IncomeGroupType
 from fiscal_model.policy_tags_generated import POLICY_TAGS, TAG_SOURCES
 from fiscal_model.preset_ids import resolve_preset
 from fiscal_model.published_distributions import number, read_table
+from fiscal_model.result_views import distribution_view
 from fiscal_model.ui.tabs.deficit_target import _DEDUCTION_REPEAL_TAGS
 from scripts import derive_policy_tags as script
 
@@ -38,18 +39,6 @@ WRITE_THEM_AGAIN = (
 @pytest.fixture(scope="module")
 def derived():
     return script.derive_all()
-
-
-def _own_line(preset_id: str) -> float:
-    """The top group's share of income after income tax, in the proposal's own table."""
-    label = resolve_preset(preset_id)
-    policy, _ = _build_preset_policy(label, PRESET_POLICIES[label])
-    table = DistributionalEngine().analyze_policy(policy, group_type=IncomeGroupType.QUINTILE)
-    left = {
-        row.income_group.name: row.income_group.total_agi - row.income_group.baseline_tax
-        for row in table.results
-    }
-    return left[TOP_QUINTILE_GROUP] / math.fsum(left.values())
 
 
 class TestTheCommittedTags:
@@ -76,13 +65,53 @@ class TestTheLine:
         top_fifth = math.fsum(after_tax[-2:]) / math.fsum(after_tax)
         assert pytest.approx(top_fifth, abs=0.005) == PROPORTIONAL_TOP_QUINTILE_SHARE_FAMILIES
 
+    def test_builds_page_states_the_three_figures(self):
+        """The sentence under "Why these choices?" gives the figures as text."""
+        page = Path(__file__).parents[1] / "web" / "components" / "PackageBuilder.tsx"
+        text = page.read_text(encoding="utf-8")
+        assert f"{PROPORTIONAL_TOP_QUINTILE_SHARE:.0%} among households" in text
+        assert f"{PROPORTIONAL_TOP_QUINTILE_SHARE_FAMILIES:.0%} among families" in text
+        assert "about 60% among the tax returns in my own tables" in text
+        assert script.NEUTRAL_BAND == 0.05 and "at least five points" in text
+
+    def test_the_calculators_tables_give_their_own(self, derived):
+        _, _, rows = derived
+        lines = {
+            row["preset_id"]: row["proportional_share"]
+            for row in rows
+            if row["incidence_source"] in ("microsim", "synthetic")
+        }
+        assert len(lines) >= 20
+        for preset_id, line in lines.items():
+            assert line == pytest.approx(0.60, abs=0.01), preset_id
+
+    @pytest.mark.parametrize(
+        "preset_id",
+        ["tcja-rates-only", "ss-payroll-rate-13-4", "car-loan-interest-deduction-permanent"],
+    )
+    def test_the_burden_is_the_one_on_the_proposals_page(self, derived, preset_id):
+        """The tags read the same equal fifths as the "Who pays" tables."""
+        label = resolve_preset(preset_id)
+        policy, use_real_data = _build_preset_policy(label, PRESET_POLICIES[label])
+        score = _scorer_for(policy, use_real_data).score_policy(policy, dynamic=False)
+        fifths = distribution_view(policy, score)["groupings"]["quintile"]["groups"]
+        top = fifths[-1]
+        assert top["name"] == TOP_QUINTILE_GROUP
+        returns = math.fsum(fifth["returns_millions"] for fifth in fifths)
+        assert top["returns_millions"] / returns == pytest.approx(0.20, abs=0.005)
+        _, _, rows = derived
+        row = next(row for row in rows if row["preset_id"] == preset_id)
+        assert row["top_quintile_share"] == pytest.approx(top["share_of_total"])
+
     def test_each_share_is_held_to_the_people_it_counts(self, derived):
         _, _, rows = derived
         line = {row["preset_id"]: row["proportional_share"] for row in rows}
         # Published by the Treasury, the Joint Committee, the Tax Policy Center and
-        # Borenstein and Davis, who rank families or tax returns.
+        # Borenstein and Davis, who rank families or tax returns, or added up family
+        # by family with no taxes in the table.
         for preset_id in (
             "tcja-full-extension",
+            "ctc-expansion-2021",
             "corporate-28pct",
             "gilti-reform",
             "estate-repeal",
@@ -97,27 +126,6 @@ class TestTheLine:
             "tariff-universal-10pct",
         ):
             assert line[preset_id] == PROPORTIONAL_TOP_QUINTILE_SHARE, preset_id
-
-    def test_no_tag_depends_on_using_cbos_share_for_the_calculators_tables(self, derived):
-        """Their top group is not a fifth of households, so its own share differs a little."""
-        _, _, rows = derived
-        own = {
-            "microsim": _own_line("top-rate-39-6"),
-            "synthetic": _own_line("ss-payroll-rate-13-4"),
-        }
-        assert own["microsim"] == pytest.approx(0.46, abs=0.01)
-        assert own["synthetic"] == pytest.approx(0.49, abs=0.01)
-        checked = 0
-        for row in rows:
-            if row["incidence_source"] not in own:
-                continue
-            by_line = {
-                script.progressivity_tag(row["top_quintile_share"], line, row["ten_year"])
-                for line in (row["proportional_share"], own[row["incidence_source"]])
-            }
-            assert len(by_line) == 1, f"{row['preset_id']}: {by_line}"
-            checked += 1
-        assert checked >= 20
 
     def test_ending_the_two_deductions_is_tagged_by_the_same_rule(self):
         """The engine does not run them, so Build sets their tags by hand."""
