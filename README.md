@@ -389,7 +389,7 @@ Policy Definition → Static Scoring → Behavioral Offset (ETI) → Dynamic Fee
 ### Data sources
 
 - **IRS Statistics of Income** — Taxpayer counts and income by bracket (Tables 1.1, 3.3)
-- **FRED** — GDP and macroeconomic indicators (St. Louis Fed)
+- **FRED** — Holders of the federal debt for the site's Budget page, and look-ups by the Ask assistant (St. Louis Fed). No score uses it: GDP comes from CBO's tables
 - **CBO Baseline** — 10-year revenue, spending, and deficit projections, **transcribed from CBO's own tables** in the [`US-CBO/cbo-data`](https://github.com/US-CBO/cbo-data) repository, pinned by commit and verified by SHA-256 per file. The default February 2026 vintage is [publication 61882](https://www.cbo.gov/publication/61882), *The Budget and Economic Outlook: 2026 to 2036*, through CBO's 51118 data release; it reproduces that report's own headlines (FY2026 -\$1,852.7B, FY2027-2036 -\$24,406.0B, FY2036 -\$3,115.4B). The app quotes **-\$23,143.3B** because it sums the same table over its own **FY2026-2035** window — CBO's headline ten-year window is FY2027-2036, so the two are different decades of one table rather than a disagreement. `VINTAGE_SOURCING` grades every vintage **per line**: February 2024's economic path is transcribed but CBO publishes no `ten_year_budget` file for that edition, so its budget levels remain a reconstruction and **its debt/GDP ratio is a mixture that should not be quoted**.
 - **congress.gov API** — Active bill text and status (Bill Tracker)
 - **Anthropic Claude API** — Powers the Ask assistant (Sonnet 4.6 for answers, Haiku for follow-up suggestions). Optional — the rest of the app works without it.

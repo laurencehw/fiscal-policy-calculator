@@ -1005,7 +1005,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         window="FY2026-2035",
         published_10yr_billions=350.0,
         note=(
-            "Read on Laurence's machine on 2026-11-18 (cbo.gov is refused from "
+            "Read on the owner's machine on 2026-11-18 (cbo.gov is refused from "
             "the cloud); the letter also puts 3.8M more people insured in "
             "2035. The enhanced credits lapsed at the end of 2025 and no law "
             "through P.L. 119-142 restored them, so on the app's FY2026-2035 "

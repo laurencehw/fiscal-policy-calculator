@@ -54,9 +54,9 @@ entries:
       The direct change in federal revenue from a policy, holding taxpayer
       behavior and the broader economy fixed.
     plain_explanation: >-
-      For an income tax rate change, this is the rate change times the income
-      above the threshold times the number of filers it reaches. Only income
-      above the threshold counts.
+      For an income tax rate change, this is the rate change times the average
+      income above the threshold times the number of filers it reaches. Only
+      income above the threshold counts.
     related:
       - /methods
       - /explore

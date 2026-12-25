@@ -293,7 +293,8 @@ export default function Methods() {
             few families that file no return.
           </li>
           <li>
-            <b>FRED.</b> Macroeconomic series from the St. Louis Fed.
+            <b>FRED.</b> Series from the St. Louis Fed on who holds the federal debt, used beside Treasury&apos;s own
+            data <Link href="/budget#holders">on Budget</Link>. No score uses them.
           </li>
         </ul>
       </section>

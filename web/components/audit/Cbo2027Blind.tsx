@@ -66,7 +66,7 @@ export function Cbo2027Section({ blind }: { blind: Cbo2027Blind }) {
             {(
               [
                 ["As entered (the blind result)", before],
-                ["After correcting our entry", after],
+                ["After correcting the entry", after],
               ] as const
             ).map(([name, s]) => (
               <tr key={name}>
@@ -125,7 +125,7 @@ export function Cbo2027Section({ blind }: { blind: Cbo2027Blind }) {
               <th scope="col">Published</th>
               <th scope="col">Calculator, as entered</th>
               <th scope="col">Gap</th>
-              <th scope="col">After correcting our entry</th>
+              <th scope="col">After correcting the entry</th>
             </tr>
           </thead>
           <tbody>
@@ -177,7 +177,7 @@ export function Cbo2027Section({ blind }: { blind: Cbo2027Blind }) {
       <p>
         Nothing here changes the frozen result: {blind.repeat_designs.mean_abs_error.toFixed(1)}% as entered stays the
         headline for the {blind.repeat_designs.scored} repeat designs, with{" "}
-        {blind.repeat_designs_corrected.mean_abs_error.toFixed(1)}% after correcting our entry beside it; the{" "}
+        {blind.repeat_designs_corrected.mean_abs_error.toFixed(1)}% after correcting the entry beside it; the{" "}
         {blind.rows.length} rows include one new design. A row stops counting as blind on the day its gap is studied for a
         fix, even when no code changes. Its reading stays published above.
       </p>

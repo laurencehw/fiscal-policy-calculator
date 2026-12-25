@@ -1529,9 +1529,11 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
             "so its total is +$366.2B on either window and only the target "
             "moves. The module's annual was originally tuned toward about "
             "$350B, so the closer fit is partly that constant's history; the "
-            "row stays in the unfitted-reconstruction tier. Read on "
-            "Laurence's machine on 2026-11-18 because cbo.gov is refused from "
-            "the cloud. No law through P.L. 119-142 restored the credits."
+            "row stayed in the unfitted-reconstruction tier until 2026-12-24, "
+            "when it moved to the tuned group "
+            "(`planning/lanes/REVIEW_older_figures.md`). Read on the owner's "
+            "machine on 2026-11-18 because cbo.gov is refused from the cloud. "
+            "No law through P.L. 119-142 restored the credits."
         ),
     ),
     # ------------------------------------------------------------------
