@@ -26,6 +26,7 @@ export function chipText(status: LawStatus): string {
   if (status.status === "enacted") return "Already law";
   if (status.status === "in_effect") return "A version is already in effect";
   if (status.status === "struck_down") return "Struck down by the Supreme Court";
+  if (status.status === "hypothetical") return "Hypothetical";
   return "Proposed, not enacted";
 }
 

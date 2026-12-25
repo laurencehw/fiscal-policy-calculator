@@ -124,7 +124,7 @@ export type PresetFile = { id: string; conventional: ScoreResult; dynamic: Score
 
 /** A preset's curated legal status (fiscal_model/policy_status.py). */
 export type LawStatus = {
-  status: "proposed" | "enacted" | "superseded" | "partially" | "in_effect" | "struck_down";
+  status: "proposed" | "enacted" | "superseded" | "partially" | "in_effect" | "struck_down" | "hypothetical";
   label: string;
   note: string;
   /** The score is measured against law before P.L. 119-21, not the current baseline. */

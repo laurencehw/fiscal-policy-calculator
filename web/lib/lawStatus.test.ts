@@ -47,6 +47,18 @@ test("lists chip every status but proposed", () => {
   assert.equal(chipText(superseded), "Superseded by P.L. 119-21");
   assert.equal(chipText({ ...superseded, status: "partially" }), "Scored against pre-2025 law");
   assert.equal(chipText({ ...superseded, status: "enacted", pre_2025_law: false }), "Already law");
+  const made: LawStatus = { ...proposed, status: "hypothetical", label: "Hypothetical" };
+  assert.equal(chipWorthy(made), true);
+  assert.equal(chipText(made), "Hypothetical");
+});
+
+test("every proposal says where it stands, and a note does not repeat its chip", () => {
+  for (const info of presets()) {
+    assert.ok(info.status?.note, info.id);
+    const chip = chipText(info.status!);
+    assert.notEqual(chip, info.status!.status, info.id);
+    if (chip === "Proposed, not enacted") assert.doesNotMatch(info.status!.note, /not enacted/i, info.id);
+  }
 });
 
 test("a partial status not tied to the 2025 law does not name it", () => {
