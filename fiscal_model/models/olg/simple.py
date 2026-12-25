@@ -21,7 +21,8 @@ Theory:
 
 References:
 - Diamond (1965): National debt in a neoclassical growth model, AER
-- Auerbach, Gokhale & Kotlikoff (1991): Generational accounts, BPEA
+- Auerbach, Gokhale & Kotlikoff (1991): Generational accounts, in D. Bradford
+  (ed.), Tax Policy and the Economy, vol. 5, NBER / MIT Press
 - CBO (2023): Long-term budget outlook
 """
 

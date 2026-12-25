@@ -959,6 +959,13 @@ Federal Reserve leaning against the change and for output returning to its poten
 The multipliers, the 0.75 and the 0.65 are calibrated to FRB/US. The 0.15 is an assumption
 with no source.
 
+**For a proposal that lowers the deficit, the crowding-out term works the wrong way.** `D` is
+negative there, so each \$1 trillion of deficit reduction adds 15% to the loss of output, although
+less government borrowing leaves more room for private investment. On the largest tax increase on
+the site, ending the Social Security cap, it makes the revenue lost to lower output about 10%
+larger. Only the dynamic estimates are affected. The term will be corrected in a change of its
+own.
+
 Together they make demand effects temporary. One dollar of extra spending in the first year
 alone adds \$1.40, \$0.68, \$0.33 and \$0.16 to output in years one to four. One extra
 dollar in every year adds \$1.40, \$1.59, \$1.37, \$1.05 and \$0.76 in years one to five,

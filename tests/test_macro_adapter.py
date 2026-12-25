@@ -558,3 +558,55 @@ def test_permanent_tax_cut_feedback_moderate_and_debt_service_nets():
 
     assert 0 < feedback < 0.15 * conventional_cost
     assert debt_service > feedback
+
+
+def _demand_series(outlays, *, crowding_out: float = 0.15) -> list[float]:
+    """Dollars of output per dollar of outlays, by year, in the site's dynamic view."""
+    adapter = FRBUSAdapterLite(crowding_out=crowding_out)
+    path = np.array(outlays, dtype=float)
+    result = adapter.run(
+        MacroScenario(name="x", description="x", horizon_years=len(path), outlays_change=path)
+    )
+    return list(result.gdp_level_pct / 100 * adapter.baseline_gdp / path[0])
+
+
+def test_the_fading_series_methodology_prints():
+    """METHODOLOGY.md says what one dollar of spending adds to output, by year."""
+    text = " ".join(
+        (Path(__file__).parent.parent / "docs/METHODOLOGY.md")
+        .read_text(encoding="utf-8")
+        .replace("\\$", "$")
+        .split()
+    )
+    tiny = 1e-6  # so small that crowding out plays no part
+    once = [round(value, 2) for value in _demand_series([tiny] + [0.0] * 9)]
+    always = [round(value, 2) for value in _demand_series([tiny] * 10)]
+
+    first = "${:.2f}, ${:.2f}, ${:.2f} and ${:.2f} to output in years one to four".format(*once[:4])
+    assert first in text
+    every = "${:.2f}, ${:.2f}, ${:.2f}, ${:.2f} and ${:.2f} in years one to five".format(*always[:5])
+    assert every in text
+    assert f"and ${always[9]:.2f} in year ten" in text
+
+
+def test_methodology_says_what_crowding_out_does_to_a_deficit_reduction():
+    """The term enlarges the drag of a tax increase, and the text says so.
+
+    When the term is corrected this test fails, and the paragraph has to go.
+    """
+    import json
+
+    root = Path(__file__).parent.parent
+    page = json.loads((root / "site_data/presets/ss-cap-eliminate.json").read_text(encoding="utf-8"))
+    raised = np.array([-row["final_effect"] for row in page["conventional"]["year_by_year"]])
+    assert (raised > 0).all()
+
+    def feedback(crowding_out: float) -> float:
+        scenario = MacroScenario(
+            name="x", description="x", horizon_years=len(raised), receipts_change=raised
+        )
+        return float(FRBUSAdapterLite(crowding_out=crowding_out).run(scenario).revenue_feedback_billions.sum())
+
+    larger = 100 * (feedback(0.15) / feedback(0.0) - 1)
+    text = " ".join((root / "docs/METHODOLOGY.md").read_text(encoding="utf-8").split())
+    assert f"makes the revenue lost to lower output about {larger:.0f}% larger" in text
