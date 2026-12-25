@@ -469,32 +469,22 @@ class FiscalPolicyScorer:
     def _income_base_projection_factor(self, policy: TaxPolicy, year: int) -> float:
         """Growth of the generic income-tax base from its SOI year to ``year``.
 
-        IRS SOI Table 1.1 reports filer counts and average taxable income for a
-        **tax year**; a ten-year score prices ten later years. Held flat, the
-        generic path returned one annual ten times - ``yr1 == yr10`` to the cent
-        on every shape - which answers a FY2026-2035 question with a TY2023
-        base, 35.6% below what this vintage's own nominal path projects across
-        that window on average.
+        IRS SOI Table 1.1 reports filer counts and incomes for a **tax year**, and
+        a ten-year score prices ten later years. Until September 2026 the generic
+        path returned the same amount ten times.
 
-        The factor is the ratio of the **scored baseline's own** nominal income
-        index between the two years
-        (:meth:`fiscal_model.baseline.BaselineProjection.nominal_income_index`),
-        so it is the vintage's, not a constant: the CBO Options battery scores
-        on February 2024 and takes 1.3118 on FY2025-2034, the app scores on
-        February 2026 and takes 1.3560 on FY2026-2035. Nothing fitted is read
-        and no new figure enters - the index is each vintage's own transcribed
-        ``real_gdp_growth + inflation``, and only ratios of it are used, so its
-        level cancels.
+        The factor is CBO's own projection of the base on the edition the run is
+        scored on: taxable income, or AGI for a policy whose ``income_measure``
+        is AGI. For taxable income it averages 1.431 over FY2026-2035 on the
+        February 2026 edition, which the app uses, and 1.230 over FY2025-2034 on
+        February 2024, which the CBO Options battery uses. The second is lower
+        because most of the 2017 law ended after 2025 under that baseline, which
+        took taxable income from 78% of AGI in 2025 to 74% in 2026. Only ratios
+        of the projection are used, so its level cancels.
+        :meth:`_nominal_income_ratio` has the fallback for a baseline without one.
 
-        Nominal GDP rather than CBO's wages-and-salaries path for two reasons,
-        both in ``planning/lanes/HSB_h2_base_growth.md`` section 1.3: only GDP
-        is transcribed for all three vintages, and the base being projected is
-        taxable income, of which wages are a shrinking share as the threshold
-        rises. Measured on the one vintage where both exist the choice is worth
-        **0.35%** on the window mean, so the mechanism does not turn on it.
-
-        Returns ``1.0`` - no projection - for every base this policy did not
-        read from SOI, and for a baseline carrying no GDP path at all.
+        Returns ``1.0``, which is no projection, for every base this policy did
+        not read from SOI.
         """
         soi_year = getattr(policy, "soi_base_tax_year", None)
         if soi_year is None:

@@ -503,11 +503,10 @@ KNOWN_SCORES: dict[str, CBOScore] = {
               "**taxable** income over $1M (FY2022 said AGI) and a **$5M per-donor** "
               "exclusion for gains at death (FY2022 said $1M per person). Nothing was "
               "tuned; only the published definition was copied in. "
-              "Scored on the uncalibrated Generic capital-gains path: SOI auto-populated "
-              "realizations and baseline rate above the $1M threshold, the frozen module-"
-              "default elasticities (0.8 short-run / 0.4 long-run) and step-up elimination. "
-              "It is NOT one of the three calibrated CapitalGains scenarios, which carry "
-              "hand-set per-case elasticity and lock-in tuples.",
+              "Gains above $1M and the rate they pay today come from IRS data, and the "
+              "response is the module's default, the same for every row. The three "
+              "CapitalGains scenarios are separate rows: they use the same response on "
+              "amounts of gains typed in by hand.",
         eliminate_step_up=True,  # "realization events" at gift/death is half the proposal
         step_up_exemption=5_000_000.0,  # FY2025 Green Book, report p. 89
     ),
@@ -1277,7 +1276,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
               "Bracket floors from IRS Rev. Proc. 2024-40 section 2.01. The "
               "option's own text states that 'the scheduled changes to the "
               "underlying tax brackets and rates would still take effect in "
-              "2026', which the model's single fixed threshold cannot express.",
+              "2026'. The floors applied each year are CBO's own for that year.",
     ),
 
     "cbo_opt46_agi_surtax_1pp_20k": CBOScore(
@@ -1304,8 +1303,8 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         scoring_vintage="cbo_feb_2024",
         agi_inclusive_base=True,
         notes="CBO Options 2025-2034, option 46, alternative 1 (report p. 56). "
-              "Thresholds are the option's own; the base is still taxable "
-              "income rather than AGI and is not grown across the window.",
+              "Thresholds are the option's own and the base is AGI by filing "
+              "status.",
     ),
 
     "cbo_opt46_agi_surtax_2pp_100k": CBOScore(
@@ -1638,8 +1637,8 @@ KNOWN_SCORES: dict[str, CBOScore] = {
     # schedule, which covers CY2021-CY2034 on this vintage, so the 2018 volume's
     # two bracket rows have CY2019 and CY2020 clamped to CY2021. That is said out
     # loud by the loader, recorded in each row's known_limitations, and is why
-    # their written fallback amounts are CBO's own CY2021 figures - the amount
-    # written is the amount actually applied in every year of the window.
+    # their written fallback amounts are CBO's own CY2021 figures. The run applies
+    # those in 2019 to 2021; every later year has its own floors.
 
     "cbo2019_opt1_all_rates_1pp": CBOScore(
         policy_id="cbo2019_opt1_all_rates_1pp",
@@ -1685,7 +1684,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         # schedule (publication 53724, cbo_feb_2024 vintage). CY2021 rather than
         # the option's CY2019 because the schedule this repository carries begins
         # in CY2021 and the loader clamps earlier years to it - so these are the
-        # amounts the run actually applies, in every year of the window.
+        # amounts the run applies in 2019 to 2021. Later years have their own.
         income_threshold=86_375.0,
         # Only the two statuses whose amount differs from the single
         # floor above; separate and single take it under
@@ -1742,9 +1741,9 @@ KNOWN_SCORES: dict[str, CBOScore] = {
               "alternative (report p. 204): 'Raise all tax rates on ordinary "
               "income in the top two brackets (35 percent and over) by 1 "
               "percentage point', +$123.4B over FY2019-2028. 'The two highest "
-              "brackets' of seven is the floor of bracket 6; the amounts are "
-              "CBO's own CY2021 figures, which the schedule clamp makes the "
-              "amounts actually applied.",
+              "brackets' of seven is the floor of bracket 6; the amounts written "
+              "are CBO's CY2021 figures, which the row applies in 2019 to 2021. "
+              "Later years have their own floors.",
     ),
 
     "cbo2019_opt2_ltcg_qdiv_2pp": CBOScore(
@@ -1962,8 +1961,8 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         assistant_anchor_eligible=False,
         notes="CBO Options 2021-2030 (pub. 56783), revenue option 1, third "
               "alternative (report p. 204): +$113.8B over FY2021-2030. The "
-              "smallest target in the battery, and the only row that prices "
-              "the top two brackets alone.",
+              "same reform is cbo2019_opt1_top2_brackets_1pp in the 2018 "
+              "volume.",
     ),
 
     "cbo2021_opt2_ltcg_qdiv_2pp": CBOScore(

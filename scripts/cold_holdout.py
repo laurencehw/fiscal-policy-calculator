@@ -353,64 +353,63 @@ def build_report() -> dict:
     }
 
 
-def corrected_out_of_sample() -> dict:
-    """Compare legacy whole-base scoring vs ordinary-income-base for OOS cases.
+def income_rows_on_both_bases() -> dict:
+    """Each income tax rate row, with gains and dividends in its base and without them.
 
-    Production Generic scoring now defaults to ``ordinary_income_base=True``.
-    This report still contrasts the old whole-base path (explicit False) against
-    the current default so the structural correction remains auditable.
+    A change in the ordinary rates does not reach long-term gains and qualified
+    dividends, and a surtax on all income does. Every row is compared on the
+    base its own source implies (``CBOScore.agi_inclusive_base``); this report
+    prices both, so a reader can see what the choice is worth. Both runs use
+    the CBO edition and the ten years the row itself is scored on, so the
+    column a row is compared on repeats its figure in the battery.
     """
-    from fiscal_model.scoring import FiscalPolicyScorer
     from fiscal_model.validation.cbo_scores import KNOWN_SCORES, validation_shape
     from fiscal_model.validation.core import (
+        _resolve_vintage,
+        _resolve_window_start,
+        build_scorer_for_vintage,
         create_policy_from_score,
         score_built_policy,
     )
 
-    base = build_report()["out_of_sample"]["entries"]
-    scorer = FiscalPolicyScorer(start_year=2025, use_real_data=True)
-
+    scorers: dict = {}
     rows = []
-    for e in base:
+    for e in build_report()["out_of_sample"]["entries"]:
         score = KNOWN_SCORES.get(e["policy_id"])
-        if score is None:
+        # Only the income tax rate shapes have two bases to choose between.
+        if score is None or validation_shape(score) not in ("ordinary_rate", "rate_level"):
             continue
-        # The ordinary-income-base flag only exists on the income-tax rate
-        # shapes; capital-gains and spending shapes have no such switch.
-        if validation_shape(score) not in ("ordinary_rate", "rate_level"):
+        with_gains = create_policy_from_score(score, ordinary_income_base=False)
+        without_gains = create_policy_from_score(score, ordinary_income_base=True)
+        if with_gains is None or without_gains is None:
             continue
-        legacy_policy = create_policy_from_score(score, ordinary_income_base=False)
-        corrected_policy = create_policy_from_score(score, ordinary_income_base=True)
-        if legacy_policy is None or corrected_policy is None:
-            continue
-        model_legacy = score_built_policy(scorer, legacy_policy).total_10_year_cost
-        model_corrected = score_built_policy(scorer, corrected_policy).total_10_year_cost
-        official = e["official_10yr_billions"]
-        err_legacy = (
-            abs((model_legacy - official) / official * 100) if official else 0.0
-        )
-        err_corrected = (
-            abs((model_corrected - official) / official * 100) if official else 0.0
-        )
-        rows.append(
-            {
-                "policy_name": e["policy_name"],
-                "official_10yr_billions": official,
-                "model_legacy": round(model_legacy, 1),
-                "err_legacy": round(err_legacy, 1),
-                "model_corrected": round(model_corrected, 1),
-                "err_corrected": round(err_corrected, 1),
-            }
-        )
+        key = (_resolve_vintage(score), _resolve_window_start(score))
+        if key not in scorers:
+            scorers[key] = build_scorer_for_vintage(key[0], start_year=key[1])
 
-    def _mean(key):
-        vals = [r[key] for r in rows]
-        return round(sum(vals) / len(vals), 1) if vals else 0.0
+        official = e["official_10yr_billions"]
+        row = {
+            "policy_id": e["policy_id"],
+            "policy_name": e["policy_name"],
+            "official_10yr_billions": official,
+            "compared_on": "with_gains" if score.agi_inclusive_base else "without_gains",
+        }
+        for column, policy in (("with_gains", with_gains), ("without_gains", without_gains)):
+            model = score_built_policy(scorers[key], policy).total_10_year_cost
+            row[f"model_{column}"] = round(model, 1)
+            row[f"err_{column}"] = (
+                round(abs((model - official) / official * 100), 1) if official else 0.0
+            )
+        rows.append(row)
+
+    def _mean(errors: list[float]) -> float:
+        return round(math.fsum(errors) / len(errors), 1) if errors else 0.0
 
     return {
         "entries": rows,
-        "mean_err_legacy": _mean("err_legacy"),
-        "mean_err_corrected": _mean("err_corrected"),
+        "mean_err_with_gains": _mean([r["err_with_gains"] for r in rows]),
+        "mean_err_without_gains": _mean([r["err_without_gains"] for r in rows]),
+        "mean_err_as_compared": _mean([r[f"err_{r['compared_on']}"] for r in rows]),
     }
 
 
@@ -588,31 +587,30 @@ def _print_published_targets(block: dict) -> None:
     )
 
 
-def _print_correction(corr: dict) -> None:
+def _print_both_bases(both: dict) -> None:
     print()
     print("-" * 72)
-    print("WITH ordinary-income-base correction (exclude preferential cap gains)")
+    print("INCOME TAX ROWS with capital gains and dividends in the base, and without")
     print("-" * 72)
-    print(f"  {'Policy':<34}{'Official':>10}{'Legacy':>9}{'Corr.':>9}  Err legacy->corr")
+    print(f"  {'Policy':<34}{'Official':>10}{'With':>9}{'Without':>9}   Error with / without")
     print("  " + "-" * 70)
-    for r in corr["entries"]:
+    for r in both["entries"]:
+        used = {c: "*" if r["compared_on"] == c else " " for c in ("with_gains", "without_gains")}
         print(
             f"  {r['policy_name'][:33]:<34}"
             f"{r['official_10yr_billions']:>+10.0f}"
-            f"{r['model_legacy']:>+9.0f}"
-            f"{r['model_corrected']:>+9.0f}"
-            f"  {r['err_legacy']:>5.0f}% -> {r['err_corrected']:>3.0f}%"
+            f"{r['model_with_gains']:>+9.0f}"
+            f"{r['model_without_gains']:>+9.0f}"
+            f"   {r['err_with_gains']:>5.1f}%{used['with_gains']}"
+            f" /{r['err_without_gains']:>5.1f}%{used['without_gains']}"
         )
     print()
     print(
-        f"  Mean abs error: {corr['mean_err_legacy']}% (legacy)  ->  "
-        f"{corr['mean_err_corrected']}% (corrected)"
-    )
-    print(
-        "  Note: the correction is uniform (not per-case tuned). It improves the\n"
-        "  two large over-predictions and reveals that the two previously-'good'\n"
-        "  cases were accurate via offsetting errors. AGI-inclusive surtaxes\n"
-        "  should NOT use it (cap gains are in their base)."
+        "  * is the base the row is compared on, which follows its source: a change in the\n"
+        "  ordinary rates leaves gains and dividends out, a surtax on all income keeps them.\n"
+        f"  Mean abs error: {both['mean_err_with_gains']}% with, "
+        f"{both['mean_err_without_gains']}% without, "
+        f"{both['mean_err_as_compared']}% as compared."
     )
 
 
@@ -622,8 +620,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--ordinary-base",
         action="store_true",
-        help="Also show the out-of-sample error with the ordinary-income-base "
-        "correction applied (excludes preferential capital gains).",
+        help="Also price every income tax rate row twice, with capital gains and "
+        "dividends in its base and without them.",
     )
     parser.add_argument(
         "--max-mean-error",
@@ -663,14 +661,14 @@ def main(argv: list[str] | None = None) -> int:
 
     report = build_report()
     if args.ordinary_base:
-        report["ordinary_base_correction"] = corrected_out_of_sample()
+        report["income_rows_on_both_bases"] = income_rows_on_both_bases()
 
     if args.json:
         print(json.dumps(report, indent=2))
     else:
         _print_human(report)
         if args.ordinary_base:
-            _print_correction(report["ordinary_base_correction"])
+            _print_both_bases(report["income_rows_on_both_bases"])
 
     summary = report["out_of_sample"]["summary"]
     failed = False

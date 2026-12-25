@@ -131,7 +131,7 @@ def parameter(vintage: str, variable: str, year: int) -> float:
     by compounding a price index would be a projection wearing a statute's
     clothes. Callers that need a year outside the range clamp to the nearest
     published one themselves, visibly - see
-    :func:`fiscal_model.policies_core.TaxPolicy.statutory_threshold_for_year`.
+    :meth:`fiscal_model.policies_core.TaxPolicy.statutory_thresholds_for_year`.
     """
     try:
         return _table()[(vintage, variable, int(year))]

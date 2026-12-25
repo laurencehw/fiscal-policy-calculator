@@ -102,9 +102,9 @@ FILING_STATUS_THRESHOLD_RULE = (
 #: records may read it, and the answer is not "whichever ones have a threshold
 #: that looks statutory". This rule was fixed **before** any record was edited
 #: (``planning/lanes/R4_parameter_schedule.md`` section 1.3, committed ahead of
-#: the code) and it is deliberately narrow: exactly three of the eleven generic
-#: records qualify, and the two that are bracket 1 must score to the cent what
-#: they scored before.
+#: the code) and it is deliberately narrow. Three of the eleven generic records
+#: of that time qualified, and the two on bracket 1 had to score to the cent what
+#: they scored before. Records entered since then follow the same rule.
 #:
 #: The trap it exists to avoid is in the data. ``$20,000`` **is**
 #: ``tp_bracket_2_hoh`` in CY2033 on the February 2024 vintage, so a rule that
@@ -125,8 +125,8 @@ STATUTORY_BRACKET_SCHEDULE_RULE = (
 #: Which IRS SOI income column a record's base is read from.
 #:
 #: ``CBOScore.agi_inclusive_base`` answers a different question - *is the
-#: preferential (LTCG/QDIV) share removed?* - and is ``True`` on six records
-#: that do **not** agree about the column. SOI Table 1.1 publishes both AGI and
+#: preferential (LTCG/QDIV) share removed?* - and the records where it is
+#: ``True`` do **not** agree about the column. SOI Table 1.1 publishes both AGI and
 #: taxable income by AGI size class, so a surtax stated on AGI was being priced
 #: by subtracting an AGI threshold from an average of taxable income: at Option
 #: 46's \$20,000 floor that is 40% of the base.
@@ -134,12 +134,13 @@ STATUTORY_BRACKET_SCHEDULE_RULE = (
 #: This rule was fixed **before** any record was scored on the AGI column
 #: (``planning/lanes/HSB_h2b_agi_column.md`` section 1.2, committed ahead of the
 #: code) so the reading is a stated convention rather than a per-row choice. It
-#: is not the flattering one: it takes ``warren_ultramillionaire_surtax_3pp``
-#: from 5.2% to 24.8%, and the three AGI-inclusive rows it leaves alone would
-#: all score *worse* if it moved them (68.4%, 41.6% and 39.2% against 31.8%,
-#: 20.2% and 18.3%). Each is left because of what its own source says, and the
-#: lane doc publishes those would-be figures so the choice can be overturned by
-#: a document rather than by a preference.
+#: was not the flattering one: it took ``warren_ultramillionaire_surtax_3pp``
+#: from 5.2% to 24.8%, and the three AGI-inclusive rows it left alone would
+#: all have scored *worse* if it had moved them (68.4%, 41.6% and 39.2% against
+#: 31.8%, 20.2% and 18.3%). Each was left because of what its own source says,
+#: and the lane doc publishes those would-be figures so the choice can be
+#: overturned by a document. Those four rows have since been withdrawn, because
+#: no published score of them was found.
 AGI_BASE_RULE = (
     "A record's base is read from IRS SOI's AGI column only where its own "
     "source states the reform on AGI in as many words. A source that states "
@@ -153,7 +154,7 @@ AGI_BASE_RULE = (
 #: The honest home for this is a field on ``CBOScore`` beside
 #: ``agi_inclusive_base``; ``cbo_scores.py`` belonged to a concurrent lane when
 #: this was written, so the mapping lives here and the migration is an owner
-#: item. The three ids would be identical either way.
+#: item. The ids would be identical either way.
 _AGI_BASE_POLICY_IDS: dict[str, str] = {
     # CBO, Options for Reducing the Deficit: 2025-2034 (pub. 60557), option 46,
     # alternative 1, report p. 56.
@@ -388,17 +389,13 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         *_CORPORATE_MARGINAL_SHARE_LEVEL,
     ],
     "cbo2019_opt1_top4_brackets_1pp": [
-        "CBO's statutory parameter schedule (publication 53724) covers "
-        "CY2021-CY2034 on this record's vintage, so the option's CY2019 and "
-        "CY2020 bracket floors are clamped to CY2021 and the loader says so. "
-        "The record's written amounts are CBO's CY2021 figures for the same "
-        "reason: the amount written is the amount actually applied in every "
-        "year of the window.",
+        "CBO's parameter schedule on file (publication 53724) starts in CY2021, "
+        "so the row applies CBO's CY2021 bracket floors in 2019 and 2020. From "
+        "2021 on, each year and filing status has its own floor.",
     ],
     "cbo2019_opt1_top2_brackets_1pp": [
-        "As the four-bracket alternative: CY2019 and CY2020 are clamped to "
-        "CY2021, the first year CBO's transcribed schedule covers on this "
-        "vintage.",
+        "As the four-bracket alternative: the floors for 2019 and 2020 are "
+        "CBO's CY2021 ones, the first year the schedule on file covers.",
     ],
     "cbo2019_opt18_hi_payroll_1pp": [
         "CBO's 2018 option raises the *basic HI rate* and says the increase "
@@ -421,13 +418,10 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "February 2024 vintage.",
     ],
     "cbo2023_opt13_top4_brackets_2pp": [
-        "The same reform as cbo_opt45_top4_brackets_2pp on the previous "
-        "decade, and it carries that row's limitation: the option's own text "
-        "says 'the scheduled changes to the underlying tax brackets and rates "
-        "would still take effect in 2026', which a single statutory bracket "
-        "index cannot express. The pair is a measurement of the model's "
-        "sensitivity to the decade (23.8% on FY2023-2032 against 17.9% on "
-        "FY2025-2034), not two independent predictions.",
+        "The same reform as cbo_opt45_top4_brackets_2pp, priced two years "
+        "earlier, so the two rows are not independent predictions. The bracket "
+        "floors are CBO's own for each year, including the change that the 2017 "
+        "law's expiry would have made in 2026.",
     ],
     "cbo2021_opt15_hi_payroll_1pp": [
         "The 2020 volume is scored on CBO's September 2020 baseline, whose "
@@ -446,25 +440,20 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "that.",
     ],
     "cbo2021_opt1_top4_brackets_1pp": [
-        "Two causes, both stated. CBO's 2020 edition prices this reform "
-        "*below* its 2018 edition ($203.3B against $222.9B) on the "
-        "pandemic-depressed September 2020 baseline, which a base aged on "
-        "CBO's June 2024 income projection (the nearest edition to February "
-        "2024; lane B2a) cannot reproduce. And the boundary is read from CBO's own statutory "
-        "schedule, which begins in CY2021 on this vintage, so the option's own "
-        "CY2021 floors are applied for the whole window rather than the "
-        "schedule's later re-indexation being anticipated.",
+        "CBO's 2020 edition prices this reform below its 2018 edition ($203.3B "
+        "against $222.9B), on the pandemic-depressed September 2020 baseline. "
+        "The row's incomes follow CBO's June 2024 income projection, the nearest "
+        "edition on file to the February 2024 baseline it is scored on, and "
+        "cannot reproduce that.",
     ],
     "cbo2021_opt1_top2_brackets_1pp": [
-        "Scored on CBO's February 2024 vintage and, since lane B2a, aged on "
-        "CBO's June 2024 taxable-income projection (graded nearest_vintage): "
-        "the 2020 volume's own September 2020 baseline income detail (CBO "
-        "publication 51138 archives) is not transcribed. The window straddles "
-        "the SOI anchor year, and on the top two brackets the re-indexed "
-        "threshold moves against the base factor, so B2a took this row 19.9% "
-        "-> 21.2%, outside its registered band (a recorded miss). As the "
-        "top-four row: CBO's 2020 edition sits on a pandemic-depressed "
-        "baseline the model's base cannot reproduce.",
+        "CBO priced this option on its September 2020 baseline, which the "
+        "pandemic had lowered and which is not on file here. The row uses the "
+        "February 2024 baseline, and its incomes follow CBO's June 2024 "
+        "projection, the nearest edition on file.",
+        "The window opens in FY2021, two years before the tax year of the IRS "
+        "returns the base is read from (2023), so for those years the base is "
+        "carried backwards.",
     ],
     "ss_cap_90_pct": [
         "Wages come from SSA's published distribution by earnings band, not from "
@@ -490,12 +479,10 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "measures a scope mismatch as well as a fit.",
     ],
     "biden_corporate_28_fy2022": [
-        "Scored across a window offset: the target is Treasury's FY2022-2031 "
-        "row on a 2021 baseline and this repository carries no 2021 vintage, "
-        "so the corporate runner's own FY2025-2034 window is used. In reported "
-        "mode the rate channel is a flat annual, so the model returns the same "
-        "figure for either decade - which is the residual this benchmark "
-        "exists to show, not an artifact of the offset.",
+        "The target covers FY2022-2031 and comes from a 2021 baseline, which is "
+        "not on file here. The row is scored on FY2025-2034, on CBO's February "
+        "2024 projection of corporate receipts, so part of the gap is the decade "
+        "and the forecast.",
     ],
     "trump_corporate_15": [
         "The target is a published range rather than a point: PWBM's +$595B "
@@ -546,40 +533,30 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "too small above $400,000 was offsetting a rate change applied in all "
         "ten years.",
     ],
-    # -- The base-growth lane's four registered regressions on rule-of-thumb
-    # targets. Each of these rows under-predicted by LESS than a decade of the
-    # baseline's own nominal growth is worth, so projecting the base onto the
-    # years being scored carried it across its target. None was tuned back and
-    # no target was touched; see planning/lanes/HSB_h2_base_growth.md section
-    # 3.2, and section 3.3 for what these four targets actually are.
+    # -- Four rows that crossed their targets when the base was first grown onto
+    # the years being scored (planning/lanes/HSB_h2_base_growth.md sections 3.2
+    # and 3.3). Lane R2 then found a document for the first target and withdrew
+    # the other three, whose notes are kept as they were.
     "illustrative_1pp_all": [
-        "Lane R2 moved this target onto the document its own record already "
-        "described. -$960.0B was a rule of thumb ('1pp ~ $85-100B/year') in no "
-        "JCT publication; the figure is now CBO publication 58164, Options for "
-        "Reducing the Deficit: 2023 to 2032, Volume I, Option 13 alternative 1, "
-        "'Raise all tax rates on ordinary income by 1 percentage point', "
-        "-$1,081.3B over FY2023-2032 (report p. 72), 'Data source: Staff of the "
-        "Joint Committee on Taxation'. The prediction did not move - the model "
-        "scores the same -$1,195.3B it did - so 24.5% to 10.5% is the target "
-        "finding its document and nothing else.",
-        "MOST OF WHAT IS LEFT IS THE WINDOW, and the size is published rather "
-        "than argued. The target covers FY2023-2032 and the runner opens its "
-        "window in FY2025; CBO's own 2022 and 2024 editions price the identical "
-        "reform at -$1,081.3B and -$1,185.3B, $104.0B apart (9.6%) for nothing "
-        "but two years of base. FY2022_TARGET_WINDOW_RULE would close it with "
-        "scoring_window_first_year=2023, which moves a model output and is "
-        "therefore a .v3 the owner registers, not a provenance lane's to take.",
-        "Read this row beside cbo_opt45_all_rates_1pp rather than as an "
-        "independent observation. They are the same reform in two Options "
-        "volumes, scored on one window with one shape, so the pair measures the "
-        "model's insensitivity to the decade (-$1,195.3B here against "
-        "-$1,207.3B there, 1.0% apart, where CBO's two figures are 9.6% apart) "
-        "rather than two separate predictions. A third edition exists and gives "
-        "a third figure: CBO 2020 (pub. 56783) Option 1 alternative 1 prices it "
-        "at -$884.0B over FY2021-2030.",
-        "Real bracket creep is still not modeled and pushes the other way, so "
-        "part of the over-prediction against this target is a term the model is "
-        "missing rather than one it added.",
+        "The target is CBO publication 58164, Options for Reducing the Deficit: "
+        "2023 to 2032, Volume I, Option 13 alternative 1, 'Raise all tax rates "
+        "on ordinary income by 1 percentage point', -$1,081.3B over FY2023-2032 "
+        "(report p. 72), 'Data source: Staff of the Joint Committee on "
+        "Taxation'. In September 2026 it replaced a rule of thumb of -$960.0B "
+        "that is in no JCT publication.",
+        "Two things account for nearly all of the gap. One is the decade: the "
+        "target covers FY2023-2032 and the runner opens its window in FY2025. "
+        "CBO's own 2022 and 2024 editions price the identical reform at "
+        "-$1,081.3B and -$1,185.3B, $104.0B apart (9.6%).",
+        "The other is the CBO edition. This record names none, so its incomes "
+        "grow on the February 2026 projection, while cbo_opt45_all_rates_1pp "
+        "scores the same reform over the same ten years on the June 2024 one. "
+        "Most of the 2017 law ended after 2025 under that older projection, "
+        "which lowers taxable income from 2026 on and with it that row's score.",
+        "The same reform is in four Options volumes, each with a row of its own "
+        "here: -$905.4B over FY2019-2028, -$884.0B over FY2021-2030, -$1,081.3B "
+        "over FY2023-2032 and -$1,185.3B over FY2025-2034. They are not four "
+        "independent predictions.",
     ],
     "illustrative_top_rate_5pp": [
         "RETIRED in lane R2 (no publication prices a +5pp top rate above "
@@ -693,103 +670,47 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "source (+5pp above $1M = -$700B), so part of this error is target error.",
     ],
     "biden_capital_gains_39": [
-        "The target is Treasury's single combined row - the rate change and the "
-        "realization-at-death change together - and the model's two channels "
-        "split it $359.0B of rate against $7.4B of death. The rate channel "
-        "alone therefore exceeds the whole published figure by 24.4%, which is "
-        "where this row's residual now lives and is a floor no change to the "
-        "death channel can get under. It over-predicts by 27%; before Wave 5 "
-        "projected the realizations base it under-predicted by 17%, on a base "
-        "two years stale and never grown.",
-        "The death channel is integrated over a fitted size distribution of "
-        "estates at death rather than five class means (Wave 7), which moved it "
-        "$20.2B to $24.2B: with dispersion the top of the 99th-99.9th percentile "
-        "band clears the $5,000,000 per-donor exclusion that its class average "
-        "of $1.9M after reliefs never did. Wave C then took it $24.2B -> $7.4B "
-        "by counting decedents at an NCHS life-table rate instead of at a flow "
-        "of estate dollars, 3.38 million a year against 408,532: the same flow "
-        "over 8.3 times as many decedents leaves far less of each gain above a "
-        "$5,000,000 exclusion. That improved this row 32.8% -> 27.0% and "
-        "worsened cbo_opt51_gains_at_death, which is the trade a level change "
-        "to this channel makes. Neither move is where the residual lives.",
-        "At +19.6pp the semi-log response is evaluated well up its own curve: "
-        "eliminating step-up divides the coefficient by the lock-in wedge, so "
-        "b = 2.27 and the revenue-maximizing rate is 44.1% against a reform rate "
-        "of 43.4%. Treasury's own estimate implies a much stronger response than "
-        "the frozen literature value gives at that rate, and owner Decision 3 "
-        "freezes the value.",
-        "The $1,000,000 threshold is not indexed, so the projected base is the "
-        "above-$1M slice measured in tax-year-2023 AGI. Real bracket creep would "
-        "push more gains across a fixed nominal threshold, which understates the "
-        "base growth on a row that already over-predicts.",
+        "The target is Treasury's single row for two changes made together, the "
+        "higher rate and the tax on gains at death, so the comparison cannot "
+        "show which of the two is off. Nearly all of the model's score comes "
+        "from the rate change, because few gains at death exceed the $5,000,000 "
+        "that each donor may exclude.",
+        "At +19.6 points the response of gains to the rate is evaluated far "
+        "along its curve. Taxing gains at death makes waiting less attractive, "
+        "which divides the coefficient by the lock-in wedge, so b = 2.27 and the "
+        "revenue-maximizing rate is 44.1% against a reform rate of 43.4%. "
+        "Treasury's estimate is lower, which points to a stronger response or a "
+        "smaller base than the model's. The elasticity is the same published one "
+        "for every row and was not set from this target.",
+        "The projected base is the gains and dividends above $1,000,000 in tax "
+        "year 2023, carried forward. Incomes that grow faster than the threshold "
+        "would bring more gains above it, and the base leaves that out.",
     ],
     "treasury_capgains_39_plus_stepup_elim": [
-        "The same shape as biden_capital_gains_39 - +19.6pp above $1M plus "
-        "realization at death - against a COMBINED FY2022 Green Book row, and "
-        "since PR #126 scored on the ten fiscal years that document covers "
-        "(scoring_window_first_year=2022, the "
-        "treasury_capgains_39_plus_stepup_elim.v2 manifest row; the target is "
-        "unchanged at -$322.0B and only the shape input moved). On FY2022-2031 "
-        "the rate channel is $303.1B and the death channel $13.0B under this "
-        "design's $1M per-donor exclusion. The row read 0.2% before Wave 5 "
-        "projected the realizations base, and that agreement was already "
-        "documented as two errors canceling "
-        "(planning/lanes/W4_gains_at_death.md section 8.4); one of the two was a "
-        "tax-year-2023 base priced unchanged in every year of the window.",
-        "The window is worth 14.9 points, not the 'about 17' an early version of "
-        "this note claimed and not the 27.0 the version before Wave C did - the "
-        "offset shrank with the death channel, because the channel it discounts "
-        "is smaller once the decedent count is a life-table rate. Re-scoring the "
-        "same shape on the default FY2025-2034 decade returns -$375.8B and "
-        "16.7%, against -$316.1B and 1.8% on FY2022-2031; "
-        "scripts/window_offset_capgains.py prints both. "
-        "The old figure discounted the RATE channel only "
-        "(359.02 x 0.844354 + 102.45 = 405.6) and missed that the death channel "
-        "grows with the same 5.80% net-worth CAGR and that it does not grow "
-        "proportionally, because a fixed nominal per-donor exclusion is a step "
-        "function whose bite moves faster than the stock it is subtracted from. "
-        "PR #126 measured the offset at 28.7 of 43.3 points and PR #132's "
-        "decedent ladder took the merged figure to 27.0 of 45.4; Wave C's "
-        "headcount took it to 14.9 of 16.7. The control is "
-        "biden_capital_gains_39 - same module, same frozen elasticities, an "
-        "FY2025 target on the FY2025 window - whose offset is exactly zero to "
-        "the cent. See planning/memos/FY2022_TARGET_WINDOW.md.",
-        "1.8% is not accuracy, and the cancellation is larger than it was. On "
-        "its own decade the row is a net: the model books $0.0B of revenue "
-        "across FY2022-2024 where Treasury books $66.0B - the model's enactment "
-        "year is a $61.4B transitory revenue LOSS against Treasury's $7.7B "
-        "gain, because the module has no receipts lag - against $316.2B across "
-        "FY2025-2031 where Treasury books $256.5B. A 23% over-prediction on the "
-        "later seven years and a $66B hole in the first three net to 1.8%; read "
-        "the annual path, not the total. Treasury's own answer for this row is "
-        "not "
-        "stable either: $322,485M, $174,488M, $213,855M and $288,583M across "
-        "four consecutive Green Books, spanning 85%.",
-        "The gap between this row and biden_capital_gains_39 is the per-donor "
-        "exclusion alone - $1M against $5M - and the model's price for that step "
-        "on the common FY2025-2034 decade has now crossed the published one. "
-        "Wave 4 blamed the five-class ladder for an $82.3B step against the two "
-        "published rows' $33.4B; Wave 7 replaced the ladder with a fitted size "
-        "distribution and the step went to $85.0B, the wrong way, so dispersion "
-        "was not the cause (planning/lanes/W7_decedent_ladder.md section 8). "
-        "Wave C corrected the headcount, which W7 named as the real lever, and "
-        "the step is now $9.4B - through $33.4B and out the other side, a third "
-        "of it rather than two and a half times it. The two published rows are "
-        "also on different windows, which makes $33.4B an understatement of the "
-        "step Treasury itself paid, so the overshoot is larger than $9.4B "
-        "against $33.4B makes it look. See "
-        "planning/lanes/HSC_h5_decedent_headcount.md section 8.",
-        "The earlier note here cited a -$456B companion target that Phase E "
-        "retired; it appears in no Treasury volume, so there is no "
-        "published-disagreement floor under this row.",
+        "The same two changes as biden_capital_gains_39, with a $1,000,000 "
+        "exclusion per donor instead of $5,000,000, against Treasury's FY2022 "
+        "row. It is scored on the ten fiscal years that document covers, "
+        "FY2022-2031 (planning/memos/FY2022_TARGET_WINDOW.md).",
+        "The ten-year total hides a difference in timing. Treasury books $66.0B "
+        "in FY2022-2024 and $256.5B in FY2025-2031. The model books slightly "
+        "less than nothing in the first three years, because it takes a large "
+        "one-time drop in gains in the first year and has no lag between a gain "
+        "and the tax payment, and it books more than Treasury in the other "
+        "seven. Read the yearly path, not only the total.",
+        "Treasury's own answer for this row is not stable: $322,485M, $174,488M, "
+        "$213,855M and $288,583M in four consecutive Green Books.",
+        "The main difference between this row and biden_capital_gains_39 is the "
+        "exclusion. The model prices that step at less than a third of the "
+        "$33.4B between the two published rows, which also cover different "
+        "decades (planning/lanes/HSC_h5_decedent_headcount.md section 8).",
     ],
     "cbo_opt56_employer_health_income_only": [
-        "The excess share is now year-indexed (Wave 4 lane 3a), which is what CBO's "
-        "own text specifies: the limit grows with a price index while premiums grow "
-        "with health costs, so a widening slice of every premium sits above it. That "
-        "took the row from 24.0% to 13.1% and the model's revenue growth from 4.0%/yr "
-        "to 8.3%/yr against CBO's 14.4%/yr. The remaining shape gap is the two items "
-        "below; neither is a parameter.",
+        "The limit rises with prices while premiums grow with health costs, as "
+        "CBO's text specifies, so a growing part of every premium sits above it. "
+        "From the second year on the calculator's path grows about as fast as "
+        "CBO's and stays below it, which the two items below help explain. The "
+        "first year is above CBO's, because the calculator counts a full year "
+        "although the limit starts in January 2028.",
         "The base is premiums only. CBO caps 'the total amount of contributions for a "
         "worker's premiums and health spending accounts' (pub. 60557, report p. 66), "
         "and the repository's premium distribution has no flexible-spending, health "
@@ -800,9 +721,9 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "into taxable wages; the module carries only a flat 0.2 elasticity. The "
         "option states the direction and publishes no magnitude, so a value for it "
         "would have to be fitted to this row.",
-        "The limit's indexation uses the baseline's own price path in place of the "
-        "chained CPI-U the option names, because the repository carries no "
-        "chained-CPI-U series. CBO projects both near 2.0% over 2028-2034.",
+        "The limit follows CBO's projection of consumer prices (the PCE index) in "
+        "place of the chained CPI-U the option names. CBO's own projections of the "
+        "two grow at nearly the same rate.",
     ],
     # -- Phase D: enacted-law component replications -------------------------
     # Each row states whether its miss is attributable to the missing
@@ -886,126 +807,43 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
     # Out-of-sample battery. Every miss below is kept and explained; none of
     # these cases had a parameter moved to close its gap.
     "cbo_opt45_all_rates_1pp": [
-        "Scored on the SOI ordinary-income base with a single ETI (0.25). The base "
-        "is now projected from its SOI tax year onto each year being scored, on the "
-        "February 2024 vintage's own nominal path (1.0962x in FY2025 to 1.5438x in "
-        "FY2034, 1.3118x on the window average), which took this row from 22.4% "
-        "under to 1.9% over. This is the control for the base-growth lane: it is "
-        "the row whose target is CBO's own published option on the very window "
-        "being scored, and the growth term alone closes it.",
-        "What is left is real bracket creep, which pushes the other way and is not "
-        "modeled: JCT's estimate rises through the window partly because rising "
-        "income moves into higher rates, and a uniform index cannot reproduce that. "
-        "Note also that illustrative_1pp_all scores the SAME reform against a "
-        "different published figure, -$960.0B against -$1,185.3B, 23.5% apart; the "
-        "model cannot agree with both.",
-        "This row declares bracket 1 of the statutory schedule and scores to the "
-        "cent what it scored before, because bracket 1's floor is $0 in every year "
-        "of every vintage. That is not filler: the declaration takes the whole "
-        "schedule path end to end - four per-status floors read per year, deflated "
-        "onto the SOI base year, scored through the filing-status split - and a $0 "
-        "floor must come back out the other side unchanged. If this row ever moves "
-        "by a cent, the schedule is perturbing something nobody asked it to touch.",
+        "The base is ordinary income on IRS returns for tax year 2023, carried "
+        "forward with CBO's June 2024 projection of taxable income, with one "
+        "elasticity (0.25) for every taxpayer.",
+        "illustrative_1pp_all scores the same reform against CBO's 2022 volume, "
+        "which covers FY2023-2032. CBO's two figures are -$1,185.3B here and "
+        "-$1,081.3B there, so the two rows are one reform priced twice.",
+        "This row declares bracket 1 of the statutory schedule, whose floor is $0 "
+        "in every year. Reading the schedule must therefore leave its score "
+        "unchanged, which makes the row a check on the schedule's own arithmetic.",
     ],
     "cbo_opt45_top4_brackets_2pp": [
-        "The filing-status boundary is now the option's own: joint returns and "
-        "surviving spouses face the 2025 24%-bracket floor of $206,700 and every "
-        "other status $103,350 (IRS Rev. Proc. 2024-40 section 2.01, tables 1-4). "
-        "That took the row from a 17.9% OVER-prediction to a 12.4% under-prediction "
-        "- it removed 25.7% of the base, which was more than the gap.",
-        "The threshold now moves in 2026, which the option says it should. CBO's "
-        "own text: 'Under both alternatives, the scheduled changes to the underlying "
-        "tax brackets and rates would still take effect in 2026', after which the "
-        "four highest brackets are 28/33/35/39.6 percent and the boundary is the 28% "
-        "floor. The boundary is read per year and per filing status from CBO's own "
-        "published schedule (publication 53724, June 2024 edition on this record's "
-        "February 2024 vintage) - the table this note used to say does not exist. "
-        "The reversion is not a uniform shift: bracket 4's joint floor falls 3.5% "
-        "in CY2026 while its head-of-household floor rises 65.5% and its single "
-        "floor 15.9%, so a scalar threshold could not have expressed it and neither "
-        "could a scalar plus one joint amount.",
-        "The floors are statutory boundaries on TAXABLE income and SOI's size "
-        "classes are by AGI, so the base is 'returns whose AGI clears the bracket "
-        "floor' rather than 'taxable income above it'. That predates the "
-        "filing-status lane and is unchanged by it.",
-        "The base is now projected onto the years being scored rather than held at "
-        "its SOI tax year, which took the row from 12.4% under to 14.9% over - a "
-        "registered regression, because it was under-predicting by less than a "
-        "decade of nominal growth is worth.",
-        "Reading the schedule was a second registered regression and the plan's "
-        "stated direction for it was backwards: the row over-predicts, so it went "
-        "FURTHER OVER rather than further under. It decomposes into two terms "
-        "pointing opposite ways, both of which the base projection created and "
-        "neither of which it could resolve. Deflating the boundary into the SOI "
-        "base year's dollars - the unit conversion that projection implies, since "
-        "scaling the base by g is the same as indexing the threshold by g - is "
-        "worth -$68.4B, because the statute indexes on chained CPI and the base "
-        "grows on nominal GDP. The 2026 reversion is worth +$48.1B. The net is "
-        "-$20.2B, 3.6 points of error. Applying the year's nominal boundary to a "
-        "TY2023 income instead - comparing a 2031 threshold to a 2023 return - "
-        "would score this row at 3.6%, and that figure is recorded here because "
-        "it is what two errors canceling looks like, not because it is available.",
+        "Each year and filing status has CBO's own bracket floor (publication "
+        "53724, June 2024 edition), including the change in 2026 that the option "
+        "keeps: 'Under both alternatives, the scheduled changes to the underlying "
+        "tax brackets and rates would still take effect in 2026'. The change is "
+        "not uniform: bracket 4's joint floor falls 3.5% in 2026, its single "
+        "floor rises 15.9% and its head-of-household floor rises 65.5%.",
+        "The floors are boundaries on taxable income and the IRS income classes "
+        "are by adjusted gross income, so the base counts the returns whose AGI "
+        "clears the floor and their taxable income above it.",
     ],
     "cbo_opt46_agi_surtax_1pp_20k": [
-        "The $20,000 single / $40,000 joint threshold is now the option's own, "
-        "applied per filing status against an SOI base split the same four ways "
-        "(Table 1.2, TY2023). It removed the 46.1M joint returns' $20,000 of "
-        "wrongly-taxed income - $839.8B, 9.2% of the base - and the row got WORSE, "
-        "44.7% to 49.8%, because that error was canceling two larger ones. It is "
-        "kept at the honest number rather than reverted.",
-        "The base is now projected from its SOI tax year onto each year being "
-        "scored, on the February 2024 vintage's own nominal path (1.3118x on the "
-        "window average), which took the row 49.8% to 34.1%. It is the largest "
-        "single move this row has had and it is not enough on its own.",
-        "The base is now AGI, which is what the option says: 'a surtax of 1 "
-        "percentage point would be imposed on AGI above $20,000 for single "
-        "filers and $40,000 for joint filers'. SOI Table 1.1's rows are AGI size "
-        "classes and it publishes both columns, so this branch had been "
-        "subtracting an AGI threshold from an average of TAXABLE income - "
-        "$92,658 minus $20,000, where the single-filer AGI average above that "
-        "floor is $120,414. Reading the column the option states took the row "
-        "34.1% to 7.4% (AGI_BASE_RULE). It is applied INSIDE the filing-status "
-        "split rather than to the pooled aggregate: the split ratio here is "
-        "1.4052 where the pooled one is 1.3820, and on the 2pp alternative the "
-        "two move opposite ways.",
-        "That was the third of the three terms W7 finding 1 measured, and the "
-        "three together land at 7.4% rather than the '9.1%' "
-        "planning/HIGH_STAKES_ACCURACY.md section 1.3(c) quotes. W7 computed its "
-        "endpoints by hand on a pre-projection tree; both the growth term and "
-        "the AGI term were rebuilt as mechanisms afterwards, and a mechanism "
-        "does not have to reproduce a hand calculation to be right.",
-        "The projection indexes the threshold with the base. Scaling the aggregate "
-        "above a fixed nominal floor by a factor f is arithmetically the same as "
-        "indexing that floor by f, so the term is a lower bound on the growth of an "
-        "unindexed-threshold base and this row stays under for that reason too.",
-        "No behavioral distinction between a broad low-threshold surtax and a "
-        "narrow high-income one: both erode by ETI x 0.5.",
+        "The base is adjusted gross income, which is what the option taxes: 'a "
+        "surtax of 1 percentage point would be imposed on AGI above $20,000 for "
+        "single filers and $40,000 for joint filers'. It comes from IRS SOI "
+        "Tables 1.1 and 1.2, by filing status, and grows with CBO's June 2024 "
+        "projection of AGI.",
+        "After 2025 the option raises its thresholds with inflation. The model "
+        "reads them in 2023 dollars and raises them with incomes, which grow "
+        "faster, so it leaves out some of the income the option would tax.",
     ],
     "cbo_opt46_agi_surtax_2pp_100k": [
-        "Same three residuals as the 1pp alternative, and this row is where they are "
-        "visible: its 16.1% before the filing-status split was TWO ERRORS CANCELING "
-        "A THIRD. Starting 11.1M joint returns $100,000 below their own floor added "
-        "34% of base; a taxable-income base rather than AGI and a decade of no "
-        "growth each removed about 22%. Splitting the floors alone therefore takes "
-        "the row 16.1% to 37.4%, and the old number measured the cancellation rather "
-        "than the fit - the same finding fra_2023_discretionary_caps produced when "
-        "spend-out landed.",
-        "Both remaining terms are now in. The base is projected from its SOI tax "
-        "year onto each scored year at 1.3118x on the window average (37.4% to "
-        "17.9%), and it is then read from SOI's AGI column, which is what the "
-        "option says (17.9% to 2.9% OVER, crossing the target). All three terms "
-        "were measured before any of them was built and each landed where it was "
-        "pre-registered, so the 16.1% this row showed before the filing-status "
-        "split is now decomposed rather than argued about.",
-        "At 2.9% this row is the closest non-spending case in the out-of-sample "
-        "tier, and that is not evidence the AGI-inclusive family is solved: three "
-        "of the six rows carrying agi_inclusive_base keep the taxable-income "
-        "column because their own sources state it, or state a base that is "
-        "neither SOI column, and they sit at 31.8%, 20.2% and 18.3%.",
-        "The thresholds are indexed after 2025 by the option's own text and the "
-        "model's are not. The projection indexes them implicitly, at its own rate "
-        "rather than the option's, which is a lower bound on the base of an "
-        "unindexed floor and not a match for an indexed one.",
+        "The base is adjusted gross income by filing status, as for the 1-point "
+        "alternative.",
+        "After 2025 the option raises its thresholds with inflation. The model "
+        "reads them in 2023 dollars and raises them with incomes, which grow "
+        "faster, so it leaves out some of the income the option would tax.",
     ],
     "cbo_opt47_ltcg_qdiv_2pp": [
         "The realizations base is projected across the window from its IRS SOI "

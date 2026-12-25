@@ -59,11 +59,11 @@ schedule and IRS data. Other kinds of policy have response rules of their own (s
 
 ### Key Principles
 
-1. **Current Law Baseline**: All estimates are relative to current law (not current policy)
+1. **Current Law Baseline**: an estimate is a change from current law, as CBO's February 2026 projection has it. Two groups of proposals are exceptions, and each page names the law it starts from: the five tariff proposals are a change from the tariffs of 2024, and the archived proposals start from the law they were written against
 2. **10-Year Budget Window**: the app scores **FY2026–FY2035**, the window the CBO February 2026 baseline projects — `fiscal_model.baseline.APP_DEFAULT_START_YEAR`, which every app surface and the public API route through. The **validation suite keeps its own window**, `DEFAULT_VALIDATION_START_YEAR = 2025`, because most published estimates it is compared with cover FY2025–FY2034, JCT's window for the P.L. 119-21 line items among them (see [VALIDATION.md](VALIDATION.md), “Scoring window”). A row whose document covers other years should be run on those years, and most are. Twenty-one still are not, so every row records the ten years it was run on (`ScorecardEntry.scored_window`) and the pages name both sets of years where they differ. The library defaults (`FiscalPolicyScorer`, `Policy.start_year`) stay at 2025 for the same reason. Inputs are **tax-year** (calendar-year) SOI aggregates; outputs are fiscal-year totals, and the model carries the former into the latter without a calendar-to-fiscal conversion
 3. **Conventional Scoring**: Behavioral but not macroeconomic by default
 4. **Dynamic Scoring**: Optional macroeconomic feedback via FRB/US-calibrated adapter
-5. **Tiered validation**: the calibrated modules *reconstruct* official CBO/JCT/Treasury estimates; a separate pre-registered battery *predicts* them cold. The tiers are reported separately and never averaged into one tolerance — see [Validation Results](#validation-results)
+5. **Three kinds of check, never averaged together**: comparisons where the calculator's amount was set from an existing figure for the policy, which test nothing; comparisons where it was worked out from data; and 44 option checks, each registered before it was first scored. The blind tests are reported apart from all three. See [Validation Results](#validation-results)
 
 The [README](../README.md) lists the proposals on the website by policy area.
 
@@ -163,94 +163,88 @@ Until December 2026 the model gave the part above the threshold the same share o
 
 ### The generic income-tax base, in three parts
 
-Every generic income-tax score is one base times one rate change, and the base is
-settled by three independent questions that Waves A and B of the high-stakes plan
-answered one at a time. They are independent, so the answers compose, and the
-repository had a different defect in each.
+Every generic income tax score is one base times one rate change. Three separate
+questions settle the base: which kind of income the IRS data should supply, whether
+gains and dividends are in it, and which year it stands for.
 
-**(1) Which SOI column — AGI or taxable income? (`income_measure`)**
+**(1) Adjusted gross income or taxable income? (`income_measure`)**
 
-SOI Table 1.1's rows are **AGI size classes** and its columns include **both**
-total AGI and total taxable income. The generic path selects returns by the class
-boundary — an **AGI** boundary — and then prices the reform as
-`Σ max(0, avg_income(above the floor) − T) × N`. Until Wave B the `avg_income` in
-that expression was always **taxable income**, so a threshold stated on AGI was
-subtracted from an average of a different quantity. On CBO Option 46 alternative
-1 that is `$92,658 − $20,000` where the option says *"a surtax of 1 percentage
-point would be imposed on **AGI** above $20,000 for single filers and $40,000 for
-joint filers"* (publication 60557, report p. 56); the single-filer **AGI** average
-above that floor is `$120,414`. Same returns, same floor, a base **1.4052×**
-larger.
+SOI Table 1.1 sorts returns into classes of adjusted gross income (AGI) and prints
+both total AGI and total taxable income for each class. The generic path selects
+returns by class and prices a change as
+`Σ max(0, average income above the floor − T) × N`, so the average has to be the same
+kind of income as the threshold `T`. `TaxPolicy.income_measure` says which:
+`"taxable_income"`, the default, or `"agi"`.
 
-**The defect is a unit mismatch rather than a level**, and naming it that way is
-what made it tractable: read as "the base is a bit low" it invites a fudge factor;
-read as "these are two different quantities" it has exactly one fix, and the fix
-is **per source**. `TaxPolicy.income_measure` is `"taxable"` or `"agi"`, and which
-one a validation row reads is transcribed from that row's own sentence rather than
-chosen. Of the six records carrying `agi_inclusive_base`, **three say AGI** (both
-CBO Option 46 alternatives and the Warren surtax), **two say taxable income** in as
-many words (both TPC illustrative rows), and one —
-`medicare_surcharge_2pp`, whose statutory base is wages plus net investment income —
-states a base that is **neither SOI column**, since AGI also carries proprietors'
-income, pensions and IRA distributions less above-the-line deductions, while
-taxable income is net of the standard or itemized deduction and of the QBI
-deduction. Where a source is ambiguous the row **stays on the taxable column and
-the ambiguity is recorded**; it is not resolved with the nearer-looking column.
+A comparison reads the kind its source names, under one rule (`AGI_BASE_RULE` in
+`fiscal_model/validation/core.py`). Four option checks read AGI because CBO's text
+does: both alternatives of Option 46 (publication 60557, report p. 56) and
+alternatives 3 and 4 of Option 13 (publication 58164, report p. 72). The others read
+taxable income, and a source that leaves the question open keeps taxable income, with
+the doubt recorded on the row. On the website the 3-point surtax above $2 million
+reads AGI, and the other two surtaxes read taxable income. For the Medicare surcharge
+that is an approximation, because the tax it is modeled on falls on wages and net
+investment income. AGI would add business profits, pensions and retirement
+withdrawals to those, and taxable income subtracts deductions from them.
 
-**(2) Ordinary or AGI-inclusive? (`ordinary_income_base`)**
+The choice matters most at low thresholds. The 125.3 million returns above $20,000
+in 2023 average $92,658 of taxable income and $120,414 of AGI. With Option 46's
+separate floors for joint and other returns, the AGI base is 1.41 times the taxable
+one. Until September 2026 an AGI threshold was subtracted from an average of taxable
+income.
 
-An *ordinary*-bracket rate change (e.g. restoring the 39.6% top rate) does **not**
-apply to long-term capital gains or qualified dividends, which are taxed at
-preferential rates, so the preferentially-taxed share (sourced from
-`CapitalGainsBaseline`) comes out of the base. An **AGI-inclusive surtax** reaches
-that income and the share stays in.
+**(2) With or without gains and dividends? (`ordinary_income_base`)**
 
-**There is now one default and it is shared.** `DEFAULT_ORDINARY_INCOME_BASE`
-(`fiscal_model/policies_core.py`) is what the `TaxPolicy` dataclass, Tailor's
-checkbox, the composer's preset path, the API's `ScoreRequest` and Ask's
-`score_hypothetical_policy` all read; a test greps every constructor in the tree
-and fails if any of them re-acquires a literal of its own. Before Wave A there
-were **three** different defaults across those four surfaces, and the same policy
-specification scored **−$166.5B on Tailor and −$314.6B on Ask** on the same
-commit — 1.89× apart, with the scorecard validating only the second. Set the flag
-`False` (UI: uncheck "Ordinary-income base"; or `CBOScore.agi_inclusive_base=True`)
-for AGI-inclusive surtaxes. Reproduce the legacy-vs-corrected comparison with
-`python scripts/cold_holdout.py --ordinary-base`.
+Long-term capital gains and qualified dividends have tax rates of their own. A change
+in the ordinary rates does not reach them, so their share comes out of the base
+(`CapitalGainsBaseline`, from SOI Table 3.5). A surtax on all income does reach them,
+and the share stays in.
 
-The two flags are **not** the same question and the invariant says so: an
-`income_measure="agi"` base already contains preferential income, so combining it
-with `ordinary_income_base=True` would remove that income from a total defined to
-include it. The constructor **refuses** the combination rather than silently
-normalizing it — a refusal, because a silent normalization would have hidden the
-one caller that comes close (`cold_holdout.py --ordinary-base`, which forces the
-flag on every generic row in both directions as a diagnostic).
+The default is shared. `DEFAULT_ORDINARY_INCOME_BASE` in
+`fiscal_model/policies_core.py` is `True`, and the `TaxPolicy` class, the older app's
+Tailor, the API (and through it the website's Tailor), Build and Ask all read it. A
+test fails if one of them types its own. For a surtax on all income, set
+`ordinary_income_base=False`; a comparison row says `CBOScore.agi_inclusive_base=True`,
+the older app has a checkbox, and the website's Tailor has no such switch. Until
+September 2026 each surface set its own default, and a 2-point surtax above $400,000
+read −$166.5B in Tailor and −$314.6B in Ask.
+`python scripts/cold_holdout.py --ordinary-base` prices every income tax row both ways.
 
-**(3) Which year is the base? (the vintage's own nominal path)**
+The two settings answer different questions. An AGI base already contains gains and
+dividends, so taking them out of it would subtract income from a total that is defined
+to include it. The constructor therefore refuses `income_measure="agi"` together with
+`ordinary_income_base=True`.
 
-SOI publishes a **tax year**; the app scores a **ten-fiscal-year window**. Until
-Wave B the generic path returned the same tax-year-2023 annual ten times — `yr1 ==
-yr10` to the cent on every shape — across a decade in which the scored baseline's
-own nominal GDP grows **28.8%** (3.878%/yr on CBO's February 2024 vintage). The
-base is now indexed to **the nominal-GDP path of the vintage the run is scored
-on**, so a score on the February 2024 baseline and a score on a later one do not
-silently share a 2023 level. On the app's default FY2026–2035 window the window
-mean of that index is **1.355952**, which is exactly the factor every generic
-shipped preset moved by.
+**(3) Which year is the base? (CBO's own projection of it)**
 
-Three things about this are worth stating rather than leaving implied. **Nominal
-GDP, not the wage path**, and the choice does not turn on fit: on the one vintage
-where both are transcribed the two window means are 1.30719 and 1.31182, a **0.35%**
-difference, so availability and base definition decide it. **The projection
-implicitly indexes the threshold**, because scaling an aggregate above a fixed
-nominal floor by `f` is identical to indexing that floor by `f`; the real base of
-an unindexed-threshold reform grows faster, so the projection is a **lower bound**
-and the two Option 46 rows stay under. And **a caller-supplied base is never
-projected** — if the caller states the base, the model uses the base it was given.
+SOI publishes a tax year and the app scores ten fiscal years, so the 2023 base is
+carried to each scored year. It grows with CBO's own projection of the same quantity,
+on the CBO edition the run is scored on: taxable income for a change stated on taxable
+income, and AGI for one stated on AGI (`fiscal_model/cbo_income_detail.py`, read
+through `income_base_ratio` in `fiscal_model/scoring_engine.py`). Over fiscal 2026 to
+2035, on the February 2026 edition, the base averages 1.431 times its 2023 level on
+taxable income and 1.438 times on AGI. A year the edition does not publish is linked to
+the nearest published one with that edition's nominal GDP, and a baseline that carries
+no such projection uses nominal GDP throughout.
 
-**What the three steps are worth, measured.** On CBO Option 46 alternative 1 the
-chain runs 49.8% → 34.1% (growth) → **7.4%** (AGI column); on alternative 2, 37.4%
-→ 17.9% → **−2.9%**. They compose in either order, and neither step alone reaches
-either figure.
+Two things follow. Growing the whole amount above a threshold is the same as letting
+the threshold rise with incomes, so a tax whose threshold stays fixed in dollars would
+raise more than its score says. And a base that the caller supplies is never projected:
+the model uses it as given.
+
+Until September 2026 the generic path returned the same 2023 amount ten times. PR #144
+then indexed it to nominal GDP, and in November 2026 PR #246 put CBO's projection of the
+base in place of GDP. The two part ways where the law changes the base. On the February
+2024 baseline, under which most of the 2017 law ends after 2025, taxable income averages
+1.230 times its 2023 level over fiscal 2025 to 2034 and nominal GDP averages 1.305. On
+the February 2026 baseline nominal GDP averages 1.396 over fiscal 2026 to 2035, below
+taxable income's 1.431.
+
+**What the steps were worth when they were added.** Option 46's first alternative went
+from 49.8% under CBO to 34.1% with the growth and to 7.4% with the AGI average. The
+second went from 37.4% under to 17.9% under, and then to 2.9% over. Later changes to the
+growth path and to the behavioral response have moved the two rows to 7.0% and 8.5%
+under.
 
 #### Filing-status thresholds (`threshold_by_filing_status`)
 
@@ -258,7 +252,7 @@ Statutory income-tax boundaries are stated **per filing status**. CBO's Option
 46 surtax applies "on AGI above **$20,000 for single filers and $40,000 for
 joint filers**"; the 2025 24% bracket starts at **$206,700** for joint returns
 and **$103,350** for everyone else; the FY2025 Green Book's top-rate proposal
-prints **four** amounts. Until Wave 7, `TaxPolicy.affected_income_threshold` was
+prints **four** amounts. Until September 2026, `TaxPolicy.affected_income_threshold` was
 a scalar and `IRSSOIData` read only Table 1.1, which carries no filing-status
 dimension at all — so one status's floor was applied to all four populations.
 At Option 46 alternative 1 that taxed 46.1M joint returns from $20,000 up where
@@ -334,9 +328,9 @@ assumption:
 
 | value | meaning | who gets it |
 |---|---|---|
-| `"income"` | the threshold rides the nominal-income index — **today's arithmetic, exactly** | **default**: every preset, every Tailor row, every unmoved validation row is byte-identical |
+| `"income"` | the threshold rises with the same projection of incomes as the base | **the default**: every proposal on the website, every Tailor run, and every comparison whose source states a dollar amount of its own |
 | `"statutory"` | the boundary is read from CBO's schedule per year per filing status | the rows whose own sources describe a statutory ordinary-income bracket |
-| `"nominal"` | the amount is fixed in year-`t` dollars, i.e. deflated by the index | nobody today; built, measured and reachable |
+| `"nominal"` | the amount is fixed in year-`t` dollars, i.e. deflated by the index | nothing today; it can be set from Python |
 
 **The unit conversion is not a choice.** The base projection already scales
 aggregate marginal income above a fixed nominal threshold by an index `g(t)`,
@@ -348,15 +342,15 @@ measured in SOI tax-year dollars:
 base(t) = g(t) · Σ_status Σ_returns max(0, y_i − T_status(t) / g(t)) · n_i
 ```
 
-with `g(t) = nominal_income_index(t) / nominal_income_index(SOI tax year)`, read
-from the **scored vintage's own** transcribed path and applied exactly once.
+where `g(t)` is the growth of the base from the SOI year to year `t`, described in part
+(3) above. It is read from the scored edition's own projection and applied once.
 
-**The arithmetically wrong variant scores four times better and is recorded rather
-than taken.** Applying `T(t)` directly to SOI-year incomes — a 2031 threshold
-against a 2023 income — takes CBO Option 45's top-four-brackets row to **3.61%**;
-the correct conversion takes it to **17.86%**, worse than the 14.31% a fixed
-threshold gave. A repository that keeps finding two errors canceling should
-record the one it declined to introduce.
+**The arithmetically wrong variant scored four times better and was not taken.** When
+the schedule was added, applying `T(t)` directly to SOI-year incomes, a 2031 threshold
+against a 2023 income, would have put CBO Option 45's top-four-brackets row at 3.61%.
+The correct conversion put it at 17.86%, worse than the 14.31% a fixed threshold gave.
+Later changes to the growth path and to the behavioral response have moved the row to
+0.7%.
 
 **Which rows get a schedule is fixed by rule, not by proximity.**
 `STATUTORY_BRACKET_SCHEDULE_RULE` (`fiscal_model/validation/core.py`): a record's
@@ -373,9 +367,9 @@ Schedule vintage is matched to the scored baseline vintage, the same discipline
 `build_scorer_for_vintage()` already imposes — `exact` for January 2025 and
 February 2026, **`nearest_vintage`** for the February 2024 Options battery, since
 `cbo-data`'s oldest `tax_parameters` edition is June 2024. That substitution is
-graded in the data rather than hidden, and it was **sized**: re-scoring the one
-moving row with CY2025 forced to Rev. Proc. 2024-40's actual floors gives −671.20
-against −671.21, **one cent**.
+graded in the data. Its size was measured when the schedule was added: scoring that
+row with the actual 2025 floors of Rev. Proc. 2024-40 gave −$671.20B against −$671.21B,
+a difference of $0.01B.
 
 ### Data Source: IRS SOI
 
@@ -405,15 +399,9 @@ SOI runs roughly two years behind the current tax year.
 
 ### Credits and Deductions
 
-For tax credits:
-```
-ΔRevenue = -Credit_Amount × Num_Beneficiaries × (1 if refundable else avg_liability_rate)
-```
-
-For deductions:
-```
-ΔRevenue = -Deduction_Amount × Marginal_Rate × Num_Beneficiaries
-```
+Credits, deductions and exclusions do not use the generic base. Each has a method of its
+own: see [Tax Credits](#tax-credits), [Tax Expenditures](#tax-expenditures) and
+[Premium Tax Credits](#premium-tax-credits-aca).
 
 ---
 
@@ -2126,7 +2114,7 @@ Foundation's model output for this window and adopting it would move a parameter
 toward a benchmark; JCT's path is neither.
 
 **Why a year path can be read exactly through a year-blind call.**
-`scoring_engine.py:341` calls `estimate_behavioral_offset(revenue[idx])` with no
+The scoring engine calls `estimate_behavioral_offset(revenue[idx])` with no
 year, and `TariffPolicy` is in no growth handler and has no `soi_base_tax_year`,
 so **the tariff gross is flat across the window** — and for a flat gross the
 window mean is not an approximation but an identity,
@@ -2163,16 +2151,25 @@ work than it used to.
 
 ### Consumer Price Pass-Through (display, not score)
 
-The **retail** pass-through is a different object from the border pass-through
-above, and a lower number. The household-cost display uses 60% (Cavallo et al.
-2021); the score's import-demand response uses the near-complete border
-pass-through of 1.00.
+How much of a tariff reaches store prices is a different question from the border
+pass-through above, and no score depends on it. The household cost that the API and the
+older app show uses 60%:
 
 ```
 Household_Cost = Tariff_Rate × Import_Base × pass_through_rate / us_households
 ```
 
-The model reports per-household consumer cost by income quintile (lower-income households spend a larger share of income on imported goods).
+The result is one average per household. It is not split by income.
+
+The 60% is this calculator's own assumption. The paper once cited for it gives no such
+share: Cavallo, Gopinath, Neiman and Tang (2021) find that ten points of tariff raised
+prices at two large retailers by about 0.4% within a year
+([working paper](https://www.nber.org/papers/w26396.pdf), Table 4). A later paper puts the
+share for the 2025 tariffs at 20% after about six months ([Cavallo, Llamas and Vazquez
+2025](https://www.nber.org/system/files/working_papers/w34496/w34496.pdf)). CBO expects
+more. In its [February 2026 Outlook](https://www.cbo.gov/publication/62105) (Box 2-1,
+p. 30), importers pass on 70% of the rise in import prices in the near term, and consumer
+prices rise by 95% of the tariffs' cost once domestic competitors raise theirs too.
 
 ### Country-Specific Modeling
 

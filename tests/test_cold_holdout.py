@@ -3,6 +3,8 @@
 import sys
 from pathlib import Path
 
+import pytest
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
@@ -225,18 +227,22 @@ def test_all_brackets_uses_soi_not_effective_rate_heuristic():
     assert abs(soi - heuristic) / heuristic > 0.2
 
 
-def test_correction_report_runs():
-    from scripts.cold_holdout import corrected_out_of_sample
+def test_the_two_base_report_repeats_the_battery_on_each_rows_own_base():
+    """Until December 2026 it scored every row on one CBO edition and one decade."""
+    from scripts.cold_holdout import build_report, income_rows_on_both_bases
 
-    corr = corrected_out_of_sample()
-    rows = {r["policy_name"]: r for r in corr["entries"]}
-    # Every rate row is in the report, including the one that sets a level.
-    assert "Treasury: Top Rate to 39.6% (on 2024 Law)" in rows
-    # Leaving capital gains out of the base must bring the rows closer on
-    # average. The average is the claim: one row can sit nearer its target on
-    # the wrong base, and since planning/lanes/REVIEW_income_class_split.md the
-    # Treasury row does, because its score on the right base is too low.
-    assert corr["mean_err_corrected"] < corr["mean_err_legacy"]
+    both = income_rows_on_both_bases()
+    battery = {e["policy_id"]: e for e in build_report()["out_of_sample"]["entries"]}
+    rows = {r["policy_id"]: r for r in both["entries"]}
+    # Every income tax rate row is in it, including the one that sets a level.
+    assert len(rows) == 15 and "biden_high_income_tax" in rows
+    for policy_id, row in rows.items():
+        model = row[f"model_{row['compared_on']}"]
+        assert model == pytest.approx(battery[policy_id]["model_10yr_billions"], abs=0.051), policy_id
+    # Following the source's own base beats using either base for every row. One
+    # row can still sit nearer its target on the other base, as Treasury's does.
+    assert both["mean_err_as_compared"] < both["mean_err_without_gains"]
+    assert both["mean_err_as_compared"] < both["mean_err_with_gains"]
 
 
 # ---------------------------------------------------------------------------

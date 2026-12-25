@@ -197,9 +197,8 @@ RUNNABLE_OPTIONS: tuple[RunnableOption, ...] = (
         "$206,700 for joint returns and surviving spouses (section 1(j)(2)(A)), "
         "$103,350 for heads of households, unmarried individuals and married "
         "filing separately (1(j)(2)(B)-(D)). The option's own text says the "
-        "pre-2018 schedule still returns in 2026, which the model's single "
-        "fixed threshold cannot express; that is a stated limitation, not a "
-        "choice of boundary.",
+        "pre-2018 schedule still returns in 2026. The row reads CBO's own "
+        "floors for each year, so that change is in it.",
     ),
     RunnableOption(
         46, "46.1", "cbo_opt46_agi_surtax_1pp_20k", "ordinary_rate",

@@ -758,6 +758,69 @@ def test_methodologys_count_of_the_years_the_cases_run_on(report) -> None:
     ) in text
 
 
+def test_methodologys_income_base_quotes_todays_growth() -> None:
+    """How far each CBO edition carries the 2023 income base, as an average of ten years."""
+    from fiscal_model.baseline import APP_DEFAULT_START_YEAR, BaselineVintage
+    from fiscal_model.scoring import FiscalPolicyScorer
+    from fiscal_model.scoring_engine import income_base_ratio, nominal_gdp_ratio
+    from fiscal_model.validation.core import build_scorer_for_vintage
+
+    def average(baseline, ratio, *measure) -> str:
+        years = [int(year) for year in baseline.years]
+        return f"{sum(ratio(baseline, 2023, year, *measure) for year in years) / len(years):.3f}"
+
+    app = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR).baseline
+    older = build_scorer_for_vintage(BaselineVintage.CBO_FEB_2024).baseline
+    text = _plain("docs/METHODOLOGY.md")
+    taxable = average(app, income_base_ratio)
+    assert (
+        f"the base averages {taxable} times its 2023 level on taxable income and "
+        f"{average(app, income_base_ratio, 'agi')} times on AGI."
+    ) in text
+    assert (
+        f"taxable income averages {average(older, income_base_ratio)} times its 2023 level over "
+        f"fiscal 2025 to 2034 and nominal GDP averages {average(older, nominal_gdp_ratio)}."
+    ) in text
+    assert (
+        f"nominal GDP averages {average(app, nominal_gdp_ratio)} over fiscal 2026 to 2035, below "
+        f"taxable income's {taxable}."
+    ) in text
+
+
+def test_methodologys_income_base_quotes_todays_averages_and_rows(report) -> None:
+    """The averages behind the AGI base, and the rows whose current gap the section gives."""
+    from fiscal_model.data.irs_soi import IRSSOIData
+
+    data = IRSSOIData()
+    above = [row for row in data.get_bracket_distribution(2023) if row.agi_floor >= 20_000]
+    returns = sum(row.num_returns for row in above)
+    taxable = sum(row.taxable_income for row in above) * 1e9 / returns
+    agi = sum(row.total_agi for row in above) * 1e9 / returns
+
+    base = {"total_agi": 0.0, "taxable_income": 0.0}
+    for status, rows in data.get_bracket_distribution_by_status(2023).items():
+        floor = 40_000 if status == "joint" else 20_000
+        for row in rows:
+            if row.agi_floor >= floor:
+                for column in base:
+                    base[column] += getattr(row, column) * 1e9 - floor * row.num_returns
+
+    text = _plain("docs/METHODOLOGY.md")
+    assert (
+        f"The {returns / 1e6:.1f} million returns above $20,000 in 2023 average ${taxable:,.0f} of "
+        f"taxable income and ${agi:,.0f} of AGI."
+    ) in text
+    ratio = base["total_agi"] / base["taxable_income"]
+    assert f"the AGI base is {ratio:.2f} times the taxable one." in text
+
+    gap = {row["policy_id"]: row["error"] for row in report["out_of_sample_rows"]}
+    assert (
+        f"have moved the two rows to {gap['cbo_opt46_agi_surtax_1pp_20k']}% and "
+        f"{gap['cbo_opt46_agi_surtax_2pp_100k']}% under."
+    ) in text
+    assert f"have moved the row to {gap['cbo_opt45_top4_brackets_2pp']}%." in text
+
+
 def test_the_documented_ci_gate_commands_are_the_workflows() -> None:
     """``CLAUDE.md``'s Commands block and ``docs/VALIDATION.md`` quote the gates
     CI actually runs; a lane that re-derives them changes all three together."""

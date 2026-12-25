@@ -370,8 +370,8 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "the same factory, a scope that matches the module's shape, and a "
             "per-point yield 36% lower ($122.55B against $192.85B). The "
             "module cannot reproduce that difference and is not fitted to "
-            "this row, which is the point — see the scenario's own "
-            "`limitations` for the window offset it is scored across."
+            "this row, which is the point. The row's limitations give the "
+            "years it is scored on."
         ),
         alternatives=(
             "Tax Foundation, Evaluating Proposals to Increase the Corporate "
@@ -1353,7 +1353,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "US UTPR — and they bracket the answer at -$102.6B and +$56.5B of "
             "deficit effect, a range containing zero. This row stays "
             "``line_item_differs`` rather than becoming a confirmation, which "
-            "is the point: the carried -$80B is an editorial midpoint, the "
+            "is the point: the carried -$80B is a round editorial figure, the "
             "gap to the nearest published scenario is real, and a range "
             "revision does not close it — it says no point closes it."
         ),
@@ -1450,16 +1450,15 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "is China-only.",
         ),
         searched=(
-            "No standalone published 10-year figure for a 60% China tariff was "
-            "located. Tax Foundation scores it only bundled ('Universal 20% "
-            "Tariff on All Imports Plus Additional 50% Tariff on Imports from "
-            "China', $3,823.9B conventional over 2025-2034), and its "
-            "standalone China blog gives '$200 billion' as an *annual* static "
-            "figure with no budget window. CRFB's 10-year estimate is a range "
-            "spanning zero: 'as much as $300 billion in net revenue over a "
-            "decade or lose as much as $50 billion'. -$500B exceeds CRFB's "
-            "upper bound by two-thirds and is only obtainable as a residual "
-            "from Tax Foundation's bundle."
+            "Before the table above was found, the search had turned up bundles, "
+            "annual figures and a range. Tax Foundation scores a 60% China tariff "
+            "only bundled ('Universal 20% Tariff on All Imports Plus Additional "
+            "50% Tariff on Imports from China', $3,823.9B conventional over "
+            "2025-2034), and its standalone China blog gives '$200 billion' as an "
+            "*annual* static figure with no budget window. Another CRFB estimate "
+            "is a range spanning zero: 'as much as $300 billion in net revenue "
+            "over a decade or lose as much as $50 billion'. The old -$500B target "
+            "was only a residual from Tax Foundation's bundle."
         ),
     ),
     BenchmarkSource(
@@ -1889,8 +1888,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "$189.8B, and the module does not score it. The record's 'CBO' "
             "attribution was wrong: this is a JCT estimate. For scale on how "
             "much this number has moved, JCX-18-22 scored the same credits at "
-            "$14.2B over FY2022-2031, and the repository's own knowledge base "
-            "still carries a $30-60B range."
+            "$14.2B over FY2022-2031."
         ),
         alternatives=(
             "Including sec. 25E (previously-owned clean vehicle credit): "

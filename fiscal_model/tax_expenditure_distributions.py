@@ -116,17 +116,16 @@ CAP_INDEXATION_VINTAGE = BaselineVintage.CBO_FEB_2024
 
 #: What the price leg of an indexed limit is, and what it is *not*.
 #:
-#: CBO indexes Option 56's limits with the chained CPI-U. The repository
-#: carries no chained-CPI-U series -- ``baseline.py``'s price variable is the
-#: PCE price index and ``data/fred_data.py`` fetches only GDP, unemployment and
-#: the 10-year yield -- so the baseline's own inflation path stands in for it.
-#: Over 2028-2034 CBO projects both near 2.0% (the CPI-U runs about 0.3pp above
-#: each), so the substitution is worth a few basis points a year on the limit.
-#: It is recorded here rather than buried because it is the one input in the
-#: indexation path that is not the series the source names.
+#: CBO indexes Option 56's limits with the chained CPI-U. The baseline object
+#: this reads carries one price variable, the PCE price index, and that stands in
+#: for it. CBO's own chained CPI-U is on file as well, in the parameter schedule
+#: (``cbo_tax_parameters.py``, variable ``tp_c_cpi_u``), and the two grow almost
+#: alike: by 16.7% and 16.9% from 2026 to 2034 in the June 2024 edition. So the
+#: substitution is worth very little. It is recorded here because it is the one
+#: input in the indexation path that is not the series the source names.
 CAP_INDEXATION_SERIES_NOTE = (
     "baseline price inflation (PCE), standing in for the chained CPI-U the "
-    "source names; the repository carries no chained-CPI-U series"
+    "source names; CBO's projections of the two grow almost alike"
 )
 
 
