@@ -7,7 +7,7 @@
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": 740.3092628941015,
     "static_revenue_effect": -705.0564408515253,
-    "behavioral_offset": 35.25282204257627,
+    "behavioral_offset": 35.25282204257626,
     "final_static_effect": -740.3092628941015,
     "gdp_effect": null,
     "employment_effect": null,
@@ -18,10 +18,10 @@
     "year_by_year": [
       {
         "year": 2026,
-        "revenue_effect": -49.629267952151054,
-        "behavioral_offset": 2.481463397607553,
+        "revenue_effect": -49.62926795215105,
+        "behavioral_offset": 2.4814633976075524,
         "dynamic_feedback": 0.0,
-        "final_effect": 52.11073134975861,
+        "final_effect": 52.1107313497586,
         "debt_service": null,
         "dynamic_effect": null
       },
@@ -122,7 +122,7 @@
       "uncertainty_high": null,
       "outer_low": null,
       "outer_high": null,
-      "no_band_reason": "the 2 pre-registered tax expenditure rows all reduce the deficit; no row tests a reform that increases it, so the class's error does not carry over to this one",
+      "no_band_reason": "the 2 option checks on changes to deductions and exclusions include no policy that increases the deficit, and this one does",
       "own_row_policy_id": "salt_cap_repeal_current_law",
       "own_row_tier": "reconstruction",
       "own_row_tier_label": "Unfitted reconstruction",
@@ -140,7 +140,7 @@
         "The same method falls short of a second published figure by more. The Joint Committee on Taxation estimated in July 2025 that today's cap raises $946B over fiscal 2025 to 2034, compared with letting the cap expire. The calculator gives $646B on the same terms.",
         "Older estimates start from other laws. In 2024 Penn Wharton put the cost of ending the cap at $1,169B if a $10,000 cap were permanent, and at $197B if it expired after 2025."
       ],
-      "caption": "No error band: the 2 pre-registered tax expenditure rows all reduce the deficit; no row tests a reform that increases it, so the class's error does not carry over to this one. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction.",
+      "caption": "No error range: the 2 option checks on changes to deductions and exclusions include no policy that increases the deficit, and this one does. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "untested_sign",
       "withheld_class": "tax_expenditure",
@@ -160,7 +160,7 @@
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": 740.3092628941015,
     "static_revenue_effect": -705.0564408515253,
-    "behavioral_offset": 35.25282204257627,
+    "behavioral_offset": 35.25282204257626,
     "final_static_effect": -740.3092628941015,
     "gdp_effect": 0.7669661345897812,
     "employment_effect": 49.08583261374599,
@@ -171,12 +171,12 @@
     "year_by_year": [
       {
         "year": 2026,
-        "revenue_effect": -49.629267952151054,
-        "behavioral_offset": 2.481463397607553,
+        "revenue_effect": -49.62926795215105,
+        "behavioral_offset": 2.4814633976075524,
         "dynamic_feedback": 9.048095367760329,
-        "final_effect": 52.11073134975861,
-        "debt_service": 2.0844292539903444,
-        "dynamic_effect": 45.14706523598863
+        "final_effect": 52.1107313497586,
+        "debt_service": 2.084429253990344,
+        "dynamic_effect": 45.14706523598861
       },
       {
         "year": 2027,
@@ -184,7 +184,7 @@
         "behavioral_offset": 2.5783508904552033,
         "dynamic_feedback": 10.435709830895496,
         "final_effect": 54.14536869955927,
-        "debt_service": 4.250244001972716,
+        "debt_service": 4.250244001972715,
         "dynamic_effect": 47.95990287063649
       },
       {
@@ -275,7 +275,7 @@
       "uncertainty_high": null,
       "outer_low": null,
       "outer_high": null,
-      "no_band_reason": "the 2 pre-registered tax expenditure rows all reduce the deficit; no row tests a reform that increases it, so the class's error does not carry over to this one",
+      "no_band_reason": "the 2 option checks on changes to deductions and exclusions include no policy that increases the deficit, and this one does",
       "own_row_policy_id": "salt_cap_repeal_current_law",
       "own_row_tier": "reconstruction",
       "own_row_tier_label": "Unfitted reconstruction",
@@ -293,7 +293,7 @@
         "The same method falls short of a second published figure by more. The Joint Committee on Taxation estimated in July 2025 that today's cap raises $946B over fiscal 2025 to 2034, compared with letting the cap expire. The calculator gives $646B on the same terms.",
         "Older estimates start from other laws. In 2024 Penn Wharton put the cost of ending the cap at $1,169B if a $10,000 cap were permanent, and at $197B if it expired after 2025."
       ],
-      "caption": "No error band: the 2 pre-registered tax expenditure rows all reduce the deficit; no row tests a reform that increases it, so the class's error does not carry over to this one. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction.",
+      "caption": "No error range: the 2 option checks on changes to deductions and exclusions include no policy that increases the deficit, and this one does. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "untested_sign",
       "withheld_class": "tax_expenditure",
@@ -312,13 +312,13 @@
     "years": [
       {
         "year": 2026,
-        "static_revenue": -49.629267952151054,
-        "behavioral_offset": 2.481463397607553,
+        "static_revenue": -49.62926795215105,
+        "behavioral_offset": 2.4814633976075524,
         "outlays": null,
-        "conventional_deficit": 52.11073134975861,
+        "conventional_deficit": 52.1107313497586,
         "revenue_feedback": 9.048095367760329,
-        "debt_service": 2.0844292539903444,
-        "dynamic_deficit": 45.14706523598863
+        "debt_service": 2.084429253990344,
+        "dynamic_deficit": 45.14706523598861
       },
       {
         "year": 2027,
@@ -327,7 +327,7 @@
         "outlays": null,
         "conventional_deficit": 54.14536869955927,
         "revenue_feedback": 10.435709830895496,
-        "debt_service": 4.250244001972716,
+        "debt_service": 4.250244001972715,
         "dynamic_deficit": 47.95990287063649
       },
       {

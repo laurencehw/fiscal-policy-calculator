@@ -2,7 +2,7 @@
   "id": "millionaire-surtax-5pp",
   "conventional": {
     "policy_name": "Progressive Millionaire Tax",
-    "policy_description": "A 5pp surtax on income above \\$1M, scored on the AGI-inclusive base, with capital gains and qualified dividends included. No official score of it was found, so the figure shown is this calculator's own estimate. The AGI-inclusive base is a design choice, by analogy with the Warren and Medicare surtaxes, not something read from a source.",
+    "policy_description": "A 5-point surtax on taxable income above \\$1 million, with capital gains and qualified dividends included. No official score of it was found, so the figure shown is this calculator's own estimate. Counting gains and dividends is a design choice made here, as in the two other surtaxes on this site.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -820.3805528619423,
@@ -122,7 +122,7 @@
       "uncertainty_high": null,
       "outer_low": null,
       "outer_high": null,
-      "no_band_reason": "the 4 pre-registered AGI-inclusive surtax rows test changes of up to 2 points; this one is 5 points, outside the range their error describes",
+      "no_band_reason": "the 4 option checks on income surtaxes test changes of up to 2 points, and this one is 5 points",
       "own_row_policy_id": null,
       "own_row_tier": null,
       "own_row_tier_label": null,
@@ -134,11 +134,11 @@
       "own_row_scored_window": null,
       "holdout_status": "not_applicable_generic",
       "limitations": [
-        "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
+        "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How the calculator does on other policies with published scores is on the Audit page.",
         "The model applies the surtax to all taxable income above the threshold, capital gains and dividends included, using IRS Statistics of Income classes. It reads the threshold in 2023 dollars and lets it rise with incomes. A threshold fixed in dollars would reach more people each year, and the estimate would be larger.",
         "People's response to the rate change is a single elasticity of taxable income (0.25), weighted by how far up the income distribution the change reaches. The model leaves out income shifting between individual and corporate taxes, as well as responses that take several years to appear."
       ],
-      "caption": "No error band: the 4 pre-registered AGI-inclusive surtax rows test changes of up to 2 points; this one is 5 points, outside the range their error describes. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction.",
+      "caption": "No error range: the 4 option checks on income surtaxes test changes of up to 2 points, and this one is 5 points. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "step_size_out_of_range",
       "withheld_class": "agi_inclusive_surtax",
@@ -153,7 +153,7 @@
   },
   "dynamic": {
     "policy_name": "Progressive Millionaire Tax",
-    "policy_description": "A 5pp surtax on income above \\$1M, scored on the AGI-inclusive base, with capital gains and qualified dividends included. No official score of it was found, so the figure shown is this calculator's own estimate. The AGI-inclusive base is a design choice, by analogy with the Warren and Medicare surtaxes, not something read from a source.",
+    "policy_description": "A 5-point surtax on taxable income above \\$1 million, with capital gains and qualified dividends included. No official score of it was found, so the figure shown is this calculator's own estimate. Counting gains and dividends is a design choice made here, as in the two other surtaxes on this site.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -820.3805528619423,
@@ -273,7 +273,7 @@
       "uncertainty_high": null,
       "outer_low": null,
       "outer_high": null,
-      "no_band_reason": "the 4 pre-registered AGI-inclusive surtax rows test changes of up to 2 points; this one is 5 points, outside the range their error describes",
+      "no_band_reason": "the 4 option checks on income surtaxes test changes of up to 2 points, and this one is 5 points",
       "own_row_policy_id": null,
       "own_row_tier": null,
       "own_row_tier_label": null,
@@ -285,11 +285,11 @@
       "own_row_scored_window": null,
       "holdout_status": "not_applicable_generic",
       "limitations": [
-        "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
+        "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How the calculator does on other policies with published scores is on the Audit page.",
         "The model applies the surtax to all taxable income above the threshold, capital gains and dividends included, using IRS Statistics of Income classes. It reads the threshold in 2023 dollars and lets it rise with incomes. A threshold fixed in dollars would reach more people each year, and the estimate would be larger.",
         "People's response to the rate change is a single elasticity of taxable income (0.25), weighted by how far up the income distribution the change reaches. The model leaves out income shifting between individual and corporate taxes, as well as responses that take several years to appear."
       ],
-      "caption": "No error band: the 4 pre-registered AGI-inclusive surtax rows test changes of up to 2 points; this one is 5 points, outside the range their error describes. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction.",
+      "caption": "No error range: the 4 option checks on income surtaxes test changes of up to 2 points, and this one is 5 points. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "step_size_out_of_range",
       "withheld_class": "agi_inclusive_surtax",

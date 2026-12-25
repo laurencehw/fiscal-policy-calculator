@@ -290,7 +290,7 @@
           100.38015704358935,
           102.79986737907574
         ],
-        "methodology": "Static + ETI behavioral response + optional FRB/US dynamic feedback",
+        "methodology": "The calculator's own method for this kind of policy, with a behavioral response where that method has one.",
         "confidence": null,
         "notes": []
       }
@@ -299,12 +299,10 @@
       {
         "model": "TPC-Microsim Pilot",
         "kind": "not_representable",
-        "reason": "Corporate rate / international base changes are firm-level; the return-level microsim pilot has no corporate tax module."
+        "reason": "Corporations pay this tax, and the pilot works out only the income tax that households pay."
       }
     ],
     "blockers": [],
-    "warnings": [
-      "No pilot model returned distributional output; the comparison is aggregate-only."
-    ]
+    "warnings": []
   }
 }

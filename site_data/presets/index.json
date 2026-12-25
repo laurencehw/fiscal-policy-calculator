@@ -4,7 +4,7 @@
       "id": "tcja-full-extension",
       "name": "🏛️ TCJA Full Extension (CBO: $3.42T)",
       "display_name": "TCJA Full Extension",
-      "description": "Extend the 2017 tax law's individual and estate provisions beyond the 2025 sunset. Includes the rate cuts, the doubled standard deduction, the \\$10K SALT cap, the 20 percent business income deduction and the larger child tax credit. Business provisions and interest on the added debt are left out.",
+      "description": "Keep the 2017 tax law's individual and estate provisions after 2025, when they were due to expire. They include the rate cuts, the doubled standard deduction, the \\$10,000 cap on the deduction for state and local taxes, the 20% deduction for business income and the larger child tax credit. Business provisions and interest on the added debt are left out.",
       "cbo_score": 3423.0,
       "cbo_published": true,
       "cbo_range": null,
@@ -13,7 +13,7 @@
       "status": {
         "status": "superseded",
         "label": "Superseded by later law",
-        "note": "Individual TCJA provisions were extended by the July 2025 reconciliation law (H.R. 1, P.L. 119-21). This preset scores the extension against the law as it stood before that.",
+        "note": "The July 2025 law (H.R. 1, P.L. 119-21) extended what the 2017 tax law did for individuals and estates. This score is the extension measured against the law as it stood before that.",
         "pre_2025_law": true,
         "scored_against": null,
         "as_of": "2026-11-17",
@@ -22,7 +22,7 @@
           "billions": 0.0,
           "same_as": null,
           "already_ended_billions": null,
-          "reason": "P.L. 119-21 made the individual TCJA provisions permanent (JCX-35-25 chapter 1, items 1-7), so they are in the baseline already. Current law is more generous than this preset on two pieces: the child tax credit is $2,200 and indexed, and the SALT cap is $40,000 through 2029 before returning to $10,000. The preset's tighter versions would raise revenue against current law; that is not scored here.",
+          "reason": "P.L. 119-21 made the individual TCJA provisions permanent (JCX-35-25 chapter 1, items 1-7), so they are in the baseline already. Current law is more generous than this proposal on two pieces: the child tax credit is $2,200 and indexed, and the SALT cap is $40,000 through 2029 before returning to $10,000. The proposal's tighter versions would raise revenue against current law; that is not scored here.",
           "source": "JCT JCX-35-25 (1 July 2025)",
           "url": "https://www.jct.gov/publications/2025/jcx-35-25/"
         }
@@ -32,7 +32,7 @@
       "id": "tcja-extension-no-salt-cap",
       "name": "🏛️ TCJA Extension (No SALT Cap)",
       "display_name": "TCJA Extension (No SALT Cap)",
-      "description": "Extend the 2017 tax law's individual and estate provisions, without the \\$10K cap on the deduction for state and local taxes. Dropping the cap adds about \\$1.2T.",
+      "description": "Keep the 2017 tax law's individual and estate provisions after 2025, but without its \\$10,000 cap on the deduction for state and local taxes. Dropping the cap adds about \\$1.2T.",
       "cbo_score": 5100.0,
       "cbo_published": true,
       "cbo_range": null,
@@ -41,7 +41,7 @@
       "status": {
         "status": "superseded",
         "label": "Superseded by later law",
-        "note": "Individual TCJA provisions were extended by the July 2025 reconciliation law (H.R. 1, P.L. 119-21). This preset scores the extension against the law as it stood before that. The July 2025 law also modified the SALT cap, so the no-cap variant modeled here differs from what was enacted.",
+        "note": "The July 2025 law (H.R. 1, P.L. 119-21) extended what the 2017 tax law did for individuals and estates. This score is the extension measured against the law as it stood before that. The law kept a cap on the deduction for state and local taxes (SALT), which this version lets lapse.",
         "pre_2025_law": true,
         "scored_against": null,
         "as_of": "2026-11-17",
@@ -50,7 +50,7 @@
           "billions": null,
           "same_as": "salt-cap-repeal",
           "already_ended_billions": null,
-          "reason": "TCJA is already permanent, so on current law this proposal is a repeal of the SALT cap. That is the Repeal SALT Cap preset, which is scored against the current-law cap path: $40,000 rising 1% a year through 2029, then $10,000 (P.L. 119-21 sec. 70120). The figure is that preset's score.",
+          "reason": "TCJA is already permanent, so on current law this proposal is a repeal of the SALT cap. Another page, Repeal SALT Cap, scores that against the current-law cap path: $40,000 rising 1% a year through 2029, then $10,000 (P.L. 119-21 sec. 70120). The figure is that page's score.",
           "source": "This model, on CBO's February 2026 baseline",
           "url": "/explore/salt-cap-repeal"
         }
@@ -60,7 +60,7 @@
       "id": "tcja-rates-only",
       "name": "🏛️ TCJA Rates Only",
       "display_name": "TCJA Rates Only",
-      "description": "Extend only the individual rate cuts, and no other part of the 2017 tax law. CRS R48286 Table 1, \"Reduced Individual Tax Rates\": \\$2,159B over FY2025-2034.",
+      "description": "Keep only the 2017 tax law's cuts in individual tax rates after 2025, and let its other individual provisions expire. Published estimate: costs \\$2,159B over FY2025-2034 (CBO and the Joint Committee on Taxation, as printed in CRS report R48286).",
       "cbo_score": 2158.7,
       "cbo_published": true,
       "cbo_range": null,
@@ -69,7 +69,7 @@
       "status": {
         "status": "superseded",
         "label": "Superseded by later law",
-        "note": "Individual TCJA provisions were extended by the July 2025 reconciliation law (H.R. 1, P.L. 119-21). This preset scores the extension against the law as it stood before that.",
+        "note": "The July 2025 law (H.R. 1, P.L. 119-21) extended what the 2017 tax law did for individuals and estates. This score is the extension measured against the law as it stood before that.",
         "pre_2025_law": true,
         "scored_against": null,
         "as_of": "2026-11-17",
@@ -137,7 +137,7 @@
       "status": {
         "status": "proposed",
         "label": "Proposed — not enacted",
-        "note": "Not enacted. The July 2025 law (P.L. 119-21) raised today's credit to $2,200 a child, made it permanent and indexed it to prices, and the score is measured against that. The closest bill, the American Family Act (H.R. 2763, April 2025), would pay more: $4,320 for a child under 6 and $3,600 for an older one, rising with prices.",
+        "note": "The July 2025 law (P.L. 119-21) raised today's credit to $2,200 a child, made it permanent and indexed it to prices, and the score is measured against that. The closest bill, the American Family Act (H.R. 2763, April 2025), would pay more: $4,320 for a child under 6 and $3,600 for an older one, rising with prices.",
         "pre_2025_law": false,
         "scored_against": null,
         "as_of": "2026-12-23",
@@ -157,7 +157,7 @@
       "status": {
         "status": "superseded",
         "label": "Superseded by later law",
-        "note": "Individual TCJA provisions were extended by the July 2025 reconciliation law (H.R. 1, P.L. 119-21). This preset scores the extension against the law as it stood before that.",
+        "note": "The July 2025 law (H.R. 1, P.L. 119-21) extended what the 2017 tax law did for individuals and estates. This score is the extension measured against the law as it stood before that.",
         "pre_2025_law": true,
         "scored_against": null,
         "as_of": "2026-11-17",
@@ -166,7 +166,7 @@
           "billions": 0.0,
           "same_as": null,
           "already_ended_billions": null,
-          "reason": "P.L. 119-21 made the child tax credit permanent at $2,200, indexed (JCX-35-25 chapter 1, item 4). That is more generous than the $2,000 this preset extends; cutting back to $2,000 would raise revenue, which is not scored here.",
+          "reason": "P.L. 119-21 made the child tax credit permanent at $2,200, indexed (JCX-35-25 chapter 1, item 4). That is more generous than the $2,000 this proposal extends; cutting back to $2,000 would raise revenue, which is not scored here.",
           "source": "JCT JCX-35-25 (1 July 2025)",
           "url": "https://www.jct.gov/publications/2025/jcx-35-25/"
         }
@@ -196,16 +196,16 @@
       "id": "estate-extend-tcja",
       "name": "🏠 Estate Tax: Extend TCJA (CBO: $167B)",
       "display_name": "Estate Tax: Extend TCJA",
-      "description": "Keep ~\\$14M exemption (vs \\$6.4M if TCJA expires). Costs ~\\$167B over 10 years.",
+      "description": "Keep the 2017 tax law's higher estate tax exemption, about \\$14 million a person, after 2025, when it was due to fall by about half. Published estimate: costs \\$167B over FY2025-2034 (CBO, as printed in CRS report R48286).",
       "cbo_score": 167.0,
       "cbo_published": true,
       "cbo_range": null,
       "cbo_source": "CBO",
-      "cbo_date": "2024",
+      "cbo_date": "May 2024",
       "status": {
         "status": "superseded",
         "label": "Superseded by later law",
-        "note": "Individual TCJA provisions were extended by the July 2025 reconciliation law (H.R. 1, P.L. 119-21). This preset scores the extension against the law as it stood before that.",
+        "note": "The July 2025 law (H.R. 1, P.L. 119-21) extended what the 2017 tax law did for individuals and estates. This score is the extension measured against the law as it stood before that.",
         "pre_2025_law": true,
         "scored_against": null,
         "as_of": "2026-11-17",
@@ -214,7 +214,7 @@
           "billions": 0.0,
           "same_as": null,
           "already_ended_billions": null,
-          "reason": "P.L. 119-21 set the estate and gift exemption at $15 million from 2026, indexed (JCX-35-25 chapter 1, item 6). That is more generous than the TCJA exemption this preset extends; going back to the preset's level would raise revenue, which is not scored here.",
+          "reason": "P.L. 119-21 set the estate and gift exemption at $15 million from 2026, indexed (JCX-35-25 chapter 1, item 6). That is more generous than the TCJA exemption this proposal extends; going back to that level would raise revenue, which is not scored here.",
           "source": "JCT JCX-35-25 (1 July 2025)",
           "url": "https://www.jct.gov/publications/2025/jcx-35-25/"
         }
@@ -233,7 +233,7 @@
       "status": {
         "status": "proposed",
         "label": "Proposed — not enacted",
-        "note": "Not enacted. The July 2025 law (P.L. 119-21) went the other way: the exemption is $15M a person in 2026 and rises with prices, and the score is measured against that. The closest bill, S. 4196 (March 2026), has the same exemption and rate, a $1M gift-tax exemption, and would start with deaths and gifts after 2026.",
+        "note": "The July 2025 law (P.L. 119-21) went the other way: the exemption is $15M a person in 2026 and rises with prices, and the score is measured against that. The closest bill, S. 4196 (March 2026), has the same exemption and rate, a $1M gift-tax exemption, and would start with deaths and gifts after 2026.",
         "pre_2025_law": false,
         "scored_against": null,
         "as_of": "2026-12-23",
@@ -253,7 +253,7 @@
       "status": {
         "status": "proposed",
         "label": "Proposed — not enacted",
-        "note": "Not enacted. The July 2025 law (P.L. 119-21) kept the estate tax and raised its exemption to $15M a person from 2026, and the score is measured against that. The closest bill, the Death Tax Repeal Act (H.R. 1301, February 2025), would end the estate tax but keep a gift tax with a top rate of 35%.",
+        "note": "The July 2025 law (P.L. 119-21) kept the estate tax and raised its exemption to $15M a person from 2026, and the score is measured against that. The closest bill, the Death Tax Repeal Act (H.R. 1301, February 2025), would end the estate tax but keep a gift tax with a top rate of 35%.",
         "pre_2025_law": false,
         "scored_against": null,
         "as_of": "2026-12-23",
@@ -273,10 +273,10 @@
       "status": {
         "status": "proposed",
         "label": "Proposed — not enacted",
-        "note": "Social Security solvency option from SSA/CBO options analyses; not enacted.",
+        "note": "CBO has analyzed this change in its options for reducing the deficit, and Social Security's actuaries in theirs for the program's finances.",
         "pre_2025_law": false,
         "scored_against": null,
-        "as_of": "2026-11-17",
+        "as_of": "2026-12-25",
         "current_law": null
       }
     },
@@ -293,10 +293,10 @@
       "status": {
         "status": "proposed",
         "label": "Proposed — not enacted",
-        "note": "Social Security solvency option from SSA/CBO options analyses; not enacted.",
+        "note": "CBO has analyzed this change in its options for reducing the deficit, and Social Security's actuaries in theirs for the program's finances.",
         "pre_2025_law": false,
         "scored_against": null,
-        "as_of": "2026-11-17",
+        "as_of": "2026-12-25",
         "current_law": null
       }
     },
@@ -313,10 +313,10 @@
       "status": {
         "status": "proposed",
         "label": "Proposed — not enacted",
-        "note": "Social Security solvency option from SSA/CBO options analyses; not enacted.",
+        "note": "CBO has analyzed this change in its options for reducing the deficit, and Social Security's actuaries in theirs for the program's finances.",
         "pre_2025_law": false,
         "scored_against": null,
-        "as_of": "2026-11-17",
+        "as_of": "2026-12-25",
         "current_law": null
       }
     },
@@ -333,10 +333,10 @@
       "status": {
         "status": "proposed",
         "label": "Proposed — not enacted",
-        "note": "Social Security solvency option from SSA/CBO options analyses; not enacted.",
+        "note": "CBO has analyzed this change in its options for reducing the deficit, and Social Security's actuaries in theirs for the program's finances.",
         "pre_2025_law": false,
         "scored_against": null,
-        "as_of": "2026-11-17",
+        "as_of": "2026-12-25",
         "current_law": null
       }
     },
@@ -353,10 +353,10 @@
       "status": {
         "status": "proposed",
         "label": "Proposed — not enacted",
-        "note": "Social Security solvency option from SSA/CBO options analyses; not enacted.",
+        "note": "CBO has analyzed this change in its options for reducing the deficit, and Social Security's actuaries in theirs for the program's finances.",
         "pre_2025_law": false,
         "scored_against": null,
-        "as_of": "2026-11-17",
+        "as_of": "2026-12-25",
         "current_law": null
       }
     },
@@ -373,10 +373,10 @@
       "status": {
         "status": "proposed",
         "label": "Proposed — not enacted",
-        "note": "Social Security solvency option from SSA/CBO options analyses; not enacted.",
+        "note": "Social Security's actuaries analyze this change among their options for the program's finances.",
         "pre_2025_law": false,
         "scored_against": null,
-        "as_of": "2026-11-17",
+        "as_of": "2026-12-25",
         "current_law": null
       }
     },
@@ -393,10 +393,10 @@
       "status": {
         "status": "proposed",
         "label": "Proposed — not enacted",
-        "note": "Social Security solvency option from SSA/CBO options analyses; not enacted.",
+        "note": "Social Security's actuaries analyze this change among their options for the program's finances.",
         "pre_2025_law": false,
         "scored_against": null,
-        "as_of": "2026-11-17",
+        "as_of": "2026-12-25",
         "current_law": null
       }
     },
@@ -424,7 +424,7 @@
       "id": "amt-extend-tcja-relief",
       "name": "⚖️ AMT: Extend TCJA Relief ($1.36T)",
       "display_name": "AMT: Extend TCJA Relief",
-      "description": "Extend TCJA's higher AMT exemptions (\\$88K single, \\$137K married filing jointly) past 2025. Published estimate: about \\$1.36T over ten years (CRS R48286 Table 1, transcribing CBO).",
+      "description": "Keep the 2017 tax law's higher exemptions from the alternative minimum tax after 2025, when they were due to fall. In 2025 they were \\$88,100 for a single person and \\$137,000 for a couple. Published estimate: costs about \\$1.36T over FY2025-2034 (CBO, as printed in CRS report R48286).",
       "cbo_score": 1357.1,
       "cbo_published": true,
       "cbo_range": null,
@@ -433,7 +433,7 @@
       "status": {
         "status": "superseded",
         "label": "Superseded by later law",
-        "note": "Individual TCJA provisions were extended by the July 2025 reconciliation law (H.R. 1, P.L. 119-21). This preset scores the extension against the law as it stood before that.",
+        "note": "The July 2025 law (H.R. 1, P.L. 119-21) extended what the 2017 tax law did for individuals and estates. This score is the extension measured against the law as it stood before that.",
         "pre_2025_law": true,
         "scored_against": null,
         "as_of": "2026-11-17",
@@ -461,7 +461,7 @@
       "status": {
         "status": "proposed",
         "label": "Proposed — not enacted",
-        "note": "Not enacted. The July 2025 law (P.L. 119-21) kept this tax and made its higher exemptions permanent, so few people pay it. The score is measured against that law.",
+        "note": "The July 2025 law (P.L. 119-21) kept this tax and made its higher exemptions permanent, so few people pay it. The score is measured against that law.",
         "pre_2025_law": false,
         "scored_against": null,
         "as_of": "2026-12-23",
@@ -478,13 +478,21 @@
       "cbo_range": null,
       "cbo_source": "JCT (JCX-18-22)",
       "cbo_date": "August 2022",
-      "status": null
+      "status": {
+        "status": "proposed",
+        "label": "Proposed — not enacted",
+        "note": "The Book Minimum Tax Repeal Act (S. 796, February 2025) would end this tax, which the Inflation Reduction Act of 2022 created.",
+        "pre_2025_law": false,
+        "scored_against": null,
+        "as_of": "2026-12-25",
+        "current_law": null
+      }
     },
     {
       "id": "aca-ptc-extend-enhanced",
       "name": "🏥 Restore ACA Enhanced PTCs ($350B)",
       "display_name": "Restore ACA Enhanced PTCs",
-      "description": "Bring back the enhanced premium tax credits from ARPA and the IRA, which lapsed at the end of 2025. CBO and JCT put restoring them permanently at \\$350B over FY2026-2035 (pub. 61734, September 2025).",
+      "description": "Bring back the larger premium tax credits that were in force from 2021 through 2025 for people who buy health insurance on the Affordable Care Act marketplaces. CBO and JCT put restoring them for good at \\$350B over FY2026-2035 (pub. 61734, September 2025).",
       "cbo_score": 350.0,
       "cbo_published": true,
       "cbo_range": null,
@@ -493,10 +501,10 @@
       "status": {
         "status": "proposed",
         "label": "Proposed — not enacted",
-        "note": "The enhanced credits from the 2021 and 2022 laws lapsed at the end of 2025. This preset scores restoring them from 2026; not enacted.",
+        "note": "The enhanced credits of the 2021 and 2022 laws ended after 2025. In January 2026 the House passed a bill to bring them back for three years (H.R. 1834), which has not become law. This page scores bringing them back for good, from 2026.",
         "pre_2025_law": false,
         "scored_against": null,
-        "as_of": "2026-11-17",
+        "as_of": "2026-12-25",
         "current_law": null
       }
     },
@@ -504,7 +512,7 @@
       "id": "aca-ptc-repeal",
       "name": "🏥 Repeal ACA Premium Credits",
       "display_name": "Repeal ACA Premium Credits",
-      "description": "Repeal all ACA premium tax credits. CBO's February 2026 baseline projects 13.4 million people with subsidized marketplace coverage in 2026.",
+      "description": "End the tax credits that lower the price of health insurance on the Affordable Care Act marketplaces. CBO's February 2026 baseline projects 13.4 million people with subsidized marketplace coverage in 2026.",
       "cbo_score": -1100.0,
       "cbo_published": false,
       "cbo_range": null,
@@ -513,10 +521,10 @@
       "status": {
         "status": "proposed",
         "label": "Proposed — not enacted",
-        "note": "Legislative proposal; not enacted.",
+        "note": "In July 2017 the Senate voted down, 45 to 55, a delayed repeal of the Affordable Care Act, the law that created these credits.",
         "pre_2025_law": false,
         "scored_against": null,
-        "as_of": "2026-11-17",
+        "as_of": "2026-12-25",
         "current_law": null
       }
     },
@@ -564,7 +572,7 @@
       "id": "salt-cap-40k-permanent",
       "name": "📋 Keep the $40K SALT Cap After 2029",
       "display_name": "Keep the $40K SALT Cap After 2029",
-      "description": "The July 2025 law raised the cap on the state and local tax deduction to \\$40,000, rising 1% a year through 2029 and phased down above \\$500K of income. The cap then drops back to \\$10,000 in 2030. This keeps the higher cap and its phasedown going after 2029 at the same 1% a year. It costs nothing until 2030. No published score is on file.",
+      "description": "Keep the higher cap on the state and local tax deduction after 2029, when it is due to drop back to \\$10,000. The July 2025 law raised the cap to \\$40,000 for 2025, rising 1% a year through 2029 and phased down above \\$500K of income. This keeps the cap, its phasedown and the 1% yearly rise. It costs nothing until 2030. No published score is on file.",
       "cbo_score": null,
       "cbo_published": false,
       "cbo_range": null,
@@ -573,10 +581,10 @@
       "status": {
         "status": "proposed",
         "label": "Proposed — not enacted",
-        "note": "Under P.L. 119-21 the raised cap reverts to $10,000 in 2030. Keeping it is a proposal; not enacted.",
+        "note": "The July 2025 law (P.L. 119-21) returns the cap to $10,000 in 2030, so keeping the higher one would take another law.",
         "pre_2025_law": false,
         "scored_against": null,
-        "as_of": "2026-11-17",
+        "as_of": "2026-12-25",
         "current_law": null
       }
     },
@@ -610,61 +618,101 @@
       "cbo_range": null,
       "cbo_source": "Reference figure, no published score",
       "cbo_date": null,
-      "status": null
+      "status": {
+        "status": "partially",
+        "label": "Partly overtaken since proposed",
+        "note": "President Obama's budgets, the last of them for fiscal 2017, proposed a 28% limit on all itemized deductions. From 2026 the July 2025 law (P.L. 119-21) limits what those deductions save people in the top bracket to 35 cents on the dollar, and this score does not count that.",
+        "pre_2025_law": false,
+        "scored_against": null,
+        "as_of": "2026-12-25",
+        "current_law": null
+      }
     },
     {
       "id": "tips-deduction-permanent",
       "name": "📋 Keep No Tax on Tips After 2028 ($52B)",
       "display_name": "Keep No Tax on Tips After 2028",
-      "description": "The July 2025 law lets workers deduct up to \\$25,000 of qualified tips a year for 2025 through 2028. This keeps the deduction after 2028. CBO and JCT put the cost at \\$52B over FY2025-2034 (pub. 61466). This calculator prices it from what filers claimed for 2025 (Treasury: more than 7.5 million returns, averaging more than \\$7,000).",
+      "description": "Keep the deduction for up to \\$25,000 of qualified tips a year after 2028, when it is due to end. The July 2025 law created it for 2025 through 2028. CBO and JCT put the cost at \\$52B over FY2025-2034 (pub. 61466). This calculator prices it from what filers claimed for 2025 (Treasury: more than 7.5 million returns, averaging more than \\$7,000).",
       "cbo_score": 52.0,
       "cbo_published": true,
       "cbo_range": null,
       "cbo_source": "CBO/JCT (pub. 61466)",
       "cbo_date": "2025-08",
-      "status": null
+      "status": {
+        "status": "proposed",
+        "label": "Proposed — not enacted",
+        "note": "The July 2025 law (P.L. 119-21) gives this deduction for 2025 through 2028, so keeping it would take another law. The TIP Improvement Act (H.R. 7577, February 2026) would remove the end date and double the limit for couples.",
+        "pre_2025_law": false,
+        "scored_against": null,
+        "as_of": "2026-12-25",
+        "current_law": null
+      }
     },
     {
       "id": "overtime-deduction-permanent",
       "name": "📋 Keep No Tax on Overtime After 2028 ($137B)",
       "display_name": "Keep No Tax on Overtime After 2028",
-      "description": "The July 2025 law lets workers deduct the premium part of overtime pay, up to \\$12,500 a year (\\$25,000 for couples), for 2025 through 2028. This keeps the deduction after 2028. CBO and JCT put the cost at \\$137B over FY2025-2034 (pub. 61466). This calculator prices it from what filers claimed for 2025 (Treasury: more than 29 million returns, averaging more than \\$3,100).",
+      "description": "Keep the deduction for the premium part of overtime pay, up to \\$12,500 a year (\\$25,000 for couples), after 2028, when it is due to end. The July 2025 law created it for 2025 through 2028. CBO and JCT put the cost at \\$137B over FY2025-2034 (pub. 61466). This calculator prices it from what filers claimed for 2025 (Treasury: more than 29 million returns, averaging more than \\$3,100).",
       "cbo_score": 137.0,
       "cbo_published": true,
       "cbo_range": null,
       "cbo_source": "CBO/JCT (pub. 61466)",
       "cbo_date": "2025-08",
-      "status": null
+      "status": {
+        "status": "proposed",
+        "label": "Proposed — not enacted",
+        "note": "The July 2025 law (P.L. 119-21) gives this deduction for 2025 through 2028, so keeping it would take another law. CBO estimated the cost of that in August 2025.",
+        "pre_2025_law": false,
+        "scored_against": null,
+        "as_of": "2026-12-25",
+        "current_law": null
+      }
     },
     {
       "id": "senior-deduction-permanent",
       "name": "📋 Keep the Senior Deduction After 2028 ($129B)",
       "display_name": "Keep the Senior Deduction After 2028",
-      "description": "The July 2025 law gives people 65 and over an extra \\$6,000 deduction for 2025 through 2028, phased out above \\$75,000 of income (\\$150,000 for couples). This keeps it after 2028. CBO and JCT put the cost at \\$129B over FY2025-2034 (pub. 61466). This calculator prices it from what filers claimed for 2025 (Treasury: more than 35 million returns, averaging more than \\$7,500).",
+      "description": "Keep the extra \\$6,000 deduction for people 65 and over after 2028, when it is due to end. The July 2025 law created it for 2025 through 2028, and it phases out above \\$75,000 of income (\\$150,000 for couples). CBO and JCT put the cost at \\$129B over FY2025-2034 (pub. 61466). This calculator prices it from what filers claimed for 2025 (Treasury: more than 35 million returns, averaging more than \\$7,500).",
       "cbo_score": 129.0,
       "cbo_published": true,
       "cbo_range": null,
       "cbo_source": "CBO/JCT (pub. 61466)",
       "cbo_date": "2025-08",
-      "status": null
+      "status": {
+        "status": "proposed",
+        "label": "Proposed — not enacted",
+        "note": "The July 2025 law (P.L. 119-21) gives this deduction for 2025 through 2028, so keeping it would take another law. The Permanent Tax Relief for Seniors Act (H.R. 7550, February 2026) would do that.",
+        "pre_2025_law": false,
+        "scored_against": null,
+        "as_of": "2026-12-25",
+        "current_law": null
+      }
     },
     {
       "id": "car-loan-interest-deduction-permanent",
       "name": "📋 Keep the Car-Loan Interest Deduction After 2028 ($66B)",
       "display_name": "Keep the Car-Loan Interest Deduction After 2028",
-      "description": "The July 2025 law lets buyers of new US-assembled cars deduct up to \\$10,000 of loan interest a year for 2025 through 2028, on loans made after 2024. This keeps the deduction after 2028. CBO and JCT put the cost at \\$66B over FY2025-2034 (pub. 61466). This calculator prices it from what filers claimed for 2025 (Treasury: more than 1.4 million returns, averaging more than \\$1,800).",
+      "description": "Keep the deduction for up to \\$10,000 a year of interest on loans for new US-assembled cars after 2028, when it is due to end. The July 2025 law created it for 2025 through 2028, for loans made after 2024. CBO and JCT put the cost at \\$66B over FY2025-2034 (pub. 61466). This calculator prices it from what filers claimed for 2025 (Treasury: more than 1.4 million returns, averaging more than \\$1,800).",
       "cbo_score": 66.0,
       "cbo_published": true,
       "cbo_range": null,
       "cbo_source": "CBO/JCT (pub. 61466)",
       "cbo_date": "2025-08",
-      "status": null
+      "status": {
+        "status": "proposed",
+        "label": "Proposed — not enacted",
+        "note": "The July 2025 law (P.L. 119-21) gives this deduction for 2025 through 2028, so keeping it would take another law. CBO estimated the cost of that in August 2025.",
+        "pre_2025_law": false,
+        "scored_against": null,
+        "as_of": "2026-12-25",
+        "current_law": null
+      }
     },
     {
       "id": "top-rate-39-6",
       "name": "Top Rate to 39.6% (Biden FY2025)",
       "display_name": "Top Rate to 39.6% (Biden FY2025)",
-      "description": "+2.6pp on income above \\$400K, restoring the pre-TCJA 39.6% top rate. Treasury's FY2025 Green Book put the proposal at ~\\$246B over 2025-2034, measured against a law that already returned the top rate to 39.6% in 2026. The July 2025 law made 37% permanent, so the same change raises more today.",
+      "description": "Raise the tax rate on taxable income above \\$400,000 by 2.6 points, which brings the top rate back to the 39.6% in force before the 2017 tax law. Treasury's budget proposals for fiscal 2025 put this at about \\$246B over 2025-2034, measured against a law under which the top rate was due to return to 39.6% in 2026 anyway. The July 2025 law made 37% permanent, so the same change raises more today.",
       "cbo_score": -245.9,
       "cbo_published": true,
       "cbo_range": null,
@@ -673,10 +721,10 @@
       "status": {
         "status": "proposed",
         "label": "Proposed — not enacted",
-        "note": "FY2025 Treasury Green Book proposal (Biden administration); not enacted. The July 2025 law (P.L. 119-21) made the 37% top rate permanent instead.",
+        "note": "Proposed in President Biden's budget for fiscal 2025. The July 2025 law (P.L. 119-21) made the 37% top rate permanent instead, and the score is measured against that.",
         "pre_2025_law": false,
         "scored_against": null,
-        "as_of": "2026-11-17",
+        "as_of": "2026-12-25",
         "current_law": null
       }
     },
@@ -684,55 +732,79 @@
       "id": "millionaire-surtax-5pp",
       "name": "Progressive Millionaire Tax",
       "display_name": "Progressive Millionaire Tax",
-      "description": "A 5pp surtax on income above \\$1M, scored on the AGI-inclusive base, with capital gains and qualified dividends included. No official score of it was found, so the figure shown is this calculator's own estimate. The AGI-inclusive base is a design choice, by analogy with the Warren and Medicare surtaxes, not something read from a source.",
-      "cbo_score": null,
-      "cbo_published": false,
-      "cbo_range": null,
-      "cbo_source": null,
-      "cbo_date": null,
-      "status": null
-    },
-    {
-      "id": "middle-class-rate-cut-2pp",
-      "name": "Middle Class Tax Cut",
-      "display_name": "Middle Class Tax Cut",
-      "description": "2pp cut for households earning \\$50K+",
-      "cbo_score": null,
-      "cbo_published": false,
-      "cbo_range": null,
-      "cbo_source": null,
-      "cbo_date": null,
-      "status": null
-    },
-    {
-      "id": "across-the-board-rate-cut-5pp",
-      "name": "Across-the-Board Rate Cut (5pp)",
-      "display_name": "Across-the-Board Rate Cut (5pp)",
-      "description": "Lower all rates by 5pp (illustrative)",
-      "cbo_score": null,
-      "cbo_published": false,
-      "cbo_range": null,
-      "cbo_source": null,
-      "cbo_date": null,
-      "status": null
-    },
-    {
-      "id": "ultra-millionaire-surtax-3pp",
-      "name": "Warren Ultra-Millionaire Surtax",
-      "display_name": "Warren Ultra-Millionaire Surtax",
-      "description": "A 3pp surtax on AGI above \\$2M, Warren-style, scored on the AGI-inclusive base, with realized capital gains and qualified dividends included.",
+      "description": "A 5-point surtax on taxable income above \\$1 million, with capital gains and qualified dividends included. No official score of it was found, so the figure shown is this calculator's own estimate. Counting gains and dividends is a design choice made here, as in the two other surtaxes on this site.",
       "cbo_score": null,
       "cbo_published": false,
       "cbo_range": null,
       "cbo_source": null,
       "cbo_date": null,
       "status": {
-        "status": "proposed",
-        "label": "Proposed — not enacted",
-        "note": "Senate proposal; not enacted.",
+        "status": "hypothetical",
+        "label": "Hypothetical",
+        "note": "This design was made for the calculator. A similar surtax is in the Working Americans' Tax Cut Act (S. 4083, March 2026): 5% above $1M, 10% above $2M and 12% above $5M, with higher limits for couples.",
         "pre_2025_law": false,
         "scored_against": null,
-        "as_of": "2026-11-17",
+        "as_of": "2026-12-25",
+        "current_law": null
+      }
+    },
+    {
+      "id": "middle-class-rate-cut-2pp",
+      "name": "2-Point Rate Cut on Income Above $50K",
+      "display_name": "2-Point Rate Cut on Income Above $50K",
+      "description": "Take 2 points off the income tax rate on taxable income above \\$50,000. Higher earners have more income above that line, so most of the cut goes to them.",
+      "cbo_score": null,
+      "cbo_published": false,
+      "cbo_range": null,
+      "cbo_source": null,
+      "cbo_date": null,
+      "status": {
+        "status": "hypothetical",
+        "label": "Hypothetical",
+        "note": "This design was made for the calculator.",
+        "pre_2025_law": false,
+        "scored_against": null,
+        "as_of": "2026-12-25",
+        "current_law": null
+      }
+    },
+    {
+      "id": "across-the-board-rate-cut-5pp",
+      "name": "Across-the-Board Rate Cut (5pp)",
+      "display_name": "Across-the-Board Rate Cut (5pp)",
+      "description": "Lower every ordinary income tax rate by 5 points, so that the 10% bracket becomes 5% and the top bracket 32%. The rates on long-term capital gains and qualified dividends stay as they are.",
+      "cbo_score": null,
+      "cbo_published": false,
+      "cbo_range": null,
+      "cbo_source": null,
+      "cbo_date": null,
+      "status": {
+        "status": "hypothetical",
+        "label": "Hypothetical",
+        "note": "This design was made for the calculator. It shows what a cut in every rate costs.",
+        "pre_2025_law": false,
+        "scored_against": null,
+        "as_of": "2026-12-25",
+        "current_law": null
+      }
+    },
+    {
+      "id": "ultra-millionaire-surtax-3pp",
+      "name": "3-Point Surtax on Income Above $2M",
+      "display_name": "3-Point Surtax on Income Above $2M",
+      "description": "A 3-point surtax on adjusted gross income above \\$2 million, with capital gains and qualified dividends included. No official score of it was found, so the figure shown is this calculator's own estimate.",
+      "cbo_score": null,
+      "cbo_published": false,
+      "cbo_range": null,
+      "cbo_source": null,
+      "cbo_date": null,
+      "status": {
+        "status": "hypothetical",
+        "label": "Hypothetical",
+        "note": "This design was made for the calculator. Until December 2026 this page carried Senator Warren's name, but the senator's Ultra-Millionaire Tax Act (S. 4246, March 2026) is a yearly tax on net worth above $50 million.",
+        "pre_2025_law": false,
+        "scored_against": null,
+        "as_of": "2026-12-25",
         "current_law": null
       }
     },
@@ -740,25 +812,41 @@
       "id": "top-rate-45",
       "name": "Top Rate to 45%",
       "display_name": "Top Rate to 45%",
-      "description": "Raise the top marginal rate from 37% to 45% on income above the 37% bracket floor (\\$609,350 for single filers in 2024). It sits at the upper end of progressive proposals. No official score of it was found, so the figure shown is this calculator's own estimate.",
+      "description": "Raise the tax rate on taxable income above \\$609,350 by 8 points, from 37% to 45%. That is where the 37% bracket started for a single person in 2024, and the calculator uses the same line for couples, whose bracket starts higher. No official score of it was found, so the figure shown is this calculator's own estimate.",
       "cbo_score": null,
       "cbo_published": false,
       "cbo_range": null,
       "cbo_source": null,
       "cbo_date": null,
-      "status": null
+      "status": {
+        "status": "hypothetical",
+        "label": "Hypothetical",
+        "note": "This design was made for the calculator. The July 2025 law (P.L. 119-21) made the 37% top rate permanent, and the score is measured against that.",
+        "pre_2025_law": false,
+        "scored_against": null,
+        "as_of": "2026-12-25",
+        "current_law": null
+      }
     },
     {
       "id": "medicare-surcharge-2pp",
       "name": "High-Earner Medicare Surcharge 2pp",
       "display_name": "High-Earner Medicare Surcharge 2pp",
-      "description": "A 2pp Medicare surcharge on wage and investment income above \\$400K, scored on the AGI-inclusive base Treasury's FY2025 Green Book row uses. It extends the logic of the NIIT's 3.8% surtax to a broader base, and is similar in structure to the Biden 2025 Medicare surtax proposal.",
+      "description": "A 2-point Medicare surcharge on wage and investment income above \\$400,000, with capital gains and qualified dividends included. President Biden's budget for fiscal 2025 proposed a smaller increase of the same kind, 1.2 points.",
       "cbo_score": null,
       "cbo_published": false,
       "cbo_range": null,
       "cbo_source": null,
       "cbo_date": null,
-      "status": null
+      "status": {
+        "status": "hypothetical",
+        "label": "Hypothetical",
+        "note": "This design was made for the calculator. President Biden's budget for fiscal 2025 proposed a smaller increase of the same kind, 1.2 points above $400,000.",
+        "pre_2025_law": false,
+        "scored_against": null,
+        "as_of": "2026-12-25",
+        "current_law": null
+      }
     },
     {
       "id": "gilti-reform",
@@ -773,7 +861,7 @@
       "status": {
         "status": "proposed",
         "label": "Proposed — not enacted",
-        "note": "Not enacted. The July 2025 law (P.L. 119-21) set this deduction at 40% from 2026, where the earlier law would have cut it from 50% to 37.5%, and raised the share of foreign tax that can be credited from 80% to 90%. The score is measured against that. The closest bill, the No Tax Breaks for Outsourcing Act (H.R. 995 and S. 409, February 2025), would also end the deduction and credit all foreign tax, but it works out the tax country by country.",
+        "note": "The July 2025 law (P.L. 119-21) set this deduction at 40% from 2026, where the earlier law would have cut it from 50% to 37.5%, and raised the share of foreign tax that can be credited from 80% to 90%. The score is measured against that. The closest bill, the No Tax Breaks for Outsourcing Act (H.R. 995 and S. 409, February 2025), would also end the deduction and credit all foreign tax, but it works out the tax country by country.",
         "pre_2025_law": false,
         "scored_against": null,
         "as_of": "2026-12-23",
@@ -793,7 +881,7 @@
       "status": {
         "status": "proposed",
         "label": "Proposed — not enacted",
-        "note": "Not enacted. The July 2025 law (P.L. 119-21) set this deduction at 33.34% from 2026, where the earlier law would have cut it to 21.875%, and the score is measured against that. The No Tax Breaks for Outsourcing Act (H.R. 995 and S. 409, February 2025) would end it.",
+        "note": "The July 2025 law (P.L. 119-21) set this deduction at 33.34% from 2026, where the earlier law would have cut it to 21.875%, and the score is measured against that. The No Tax Breaks for Outsourcing Act (H.R. 995 and S. 409, February 2025) would end it.",
         "pre_2025_law": false,
         "scored_against": null,
         "as_of": "2026-12-23",
@@ -804,7 +892,7 @@
       "id": "pillar-two-adoption",
       "name": "🌍 Pillar Two Adoption",
       "display_name": "Pillar Two Adoption",
-      "description": "Adopt the OECD Pillar Two 15% global minimum tax.",
+      "description": "Adopt the 15% global minimum tax on large multinational companies that the OECD calls Pillar Two.",
       "cbo_score": -80.0,
       "cbo_published": false,
       "cbo_range": null,
@@ -813,7 +901,7 @@
       "status": {
         "status": "proposed",
         "label": "Proposed — not enacted",
-        "note": "Not enacted. The score is measured against the law before July 2025, and the published estimates beside it are from June 2023. Since then the July 2025 law (P.L. 119-21) has rewritten the U.S. tax on foreign profits, and in January 2026 the countries in the agreement exempted American groups from its two cross-border taxes.",
+        "note": "The score is measured against the law before July 2025, and the published estimates beside it are from June 2023. Since then the July 2025 law (P.L. 119-21) has rewritten the U.S. tax on foreign profits, and in January 2026 the countries in the agreement exempted American groups from its two cross-border taxes.",
         "pre_2025_law": true,
         "scored_against": null,
         "as_of": "2026-12-23",
@@ -832,7 +920,7 @@
       "id": "international-package",
       "name": "🌍 Biden International Package (-$632B)",
       "display_name": "Biden International Package",
-      "description": "The full Biden international package: per-country GILTI at 21%, FDII repeal and the UTPR. Published estimate: raises about \\$632B over ten years (Treasury, FY2025 Green Book subtotal).",
+      "description": "The foreign-income proposals in President Biden's budget for fiscal 2025, together: a 21% minimum tax on the profits of foreign subsidiaries, worked out country by country; the end of the export deduction (FDII); and the undertaxed profits rule, which takes deductions away from companies whose group pays less than 15% in some country. Published estimate: raises about \\$632B over ten years (Treasury, FY2025 Green Book subtotal).",
       "cbo_score": -632.2,
       "cbo_published": true,
       "cbo_range": null,
@@ -841,7 +929,7 @@
       "status": {
         "status": "proposed",
         "label": "Proposed — not enacted",
-        "note": "FY2025 Treasury Green Book proposal (Biden administration); not enacted. The July 2025 law (P.L. 119-21) has since changed the two deductions the package starts from, and the score is measured against the rules before it.",
+        "note": "Proposed in President Biden's budget for fiscal 2025. The July 2025 law (P.L. 119-21) has since changed the two deductions the package starts from, and the score is measured against the rules before it.",
         "pre_2025_law": true,
         "scored_against": null,
         "as_of": "2026-12-23",
@@ -850,7 +938,7 @@
           "billions": null,
           "same_as": null,
           "already_ended_billions": null,
-          "reason": "Two parts of the package have their own pages, scored against today's law: taxing foreign profits at the full rate and ending the FDII export deduction. The third part is a top-up tax on groups whose profits are taxed below 15% somewhere, called the undertaxed profits rule. It is not scored, so the package has no total.",
+          "reason": "Two parts of the package have their own pages, scored against today's law: taxing foreign profits at the full rate and ending the FDII export deduction. The third part is a top-up tax on groups whose profits are taxed below 15% somewhere, called the undertaxed profits rule. It is not scored against today's law, so the package has no total here.",
           "source": "Treasury, FY2025 Green Book (March 2024)",
           "url": "https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf"
         }
@@ -900,7 +988,7 @@
       "status": {
         "status": "proposed",
         "label": "Proposed — not enacted",
-        "note": "Not enacted. The Stop CHEATERS Act (S. 4298, April 2026) would give the IRS these amounts, starting a year earlier. The House version is H.R. 9736.",
+        "note": "The Stop CHEATERS Act (S. 4298, April 2026) would give the IRS these amounts, starting a year earlier. The House version is H.R. 9736.",
         "pre_2025_law": false,
         "scored_against": null,
         "as_of": "2026-12-24",
@@ -917,55 +1005,95 @@
       "cbo_range": null,
       "cbo_source": null,
       "cbo_date": null,
-      "status": null
+      "status": {
+        "status": "hypothetical",
+        "label": "Hypothetical",
+        "note": "This amount was chosen for the calculator. A bill to restore the IRS's money is scored on the Restore IRS Funding page.",
+        "pre_2025_law": false,
+        "scored_against": null,
+        "as_of": "2026-12-25",
+        "current_law": null
+      }
     },
     {
       "id": "drug-negotiation-expand",
       "name": "💊 Expand Drug Negotiation",
       "display_name": "Expand Drug Negotiation",
-      "description": "Let Medicare choose 50 drugs a year for price negotiation instead of 20, and drop the waiting period for newer drugs. No published score of this design is on file. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it.",
+      "description": "Let Medicare choose 50 drugs a year for price negotiation instead of 20, and drop the waiting period for newer drugs. No published score of this design is on file, so nothing here checks the calculator's figure. Illustrative: read it as a sketch, and don't quote it as an estimate.",
       "cbo_score": -500.0,
       "cbo_published": false,
       "cbo_range": null,
       "cbo_source": "Reference figure, no published score",
       "cbo_date": null,
-      "status": null
+      "status": {
+        "status": "proposed",
+        "label": "Proposed — not enacted",
+        "note": "The SMART Prices Act (S. 1836, May 2025) would have Medicare negotiate 50 drugs a year from 2028 and shorten the wait for newer drugs to three years. This page drops the wait altogether.",
+        "pre_2025_law": false,
+        "scored_against": null,
+        "as_of": "2026-12-25",
+        "current_law": null
+      }
     },
     {
       "id": "insulin-cap-universal",
       "name": "💊 Universal Insulin Cap ($11B)",
       "display_name": "Universal Insulin Cap",
-      "description": "A \\$35 a month insulin cap for Medicare and private insurance. A cost-sharing cap shifts costs onto plans, so CBO scores it as adding about \\$11B to the deficit over ten years. Illustrative: an unfitted reconstruction a long way from that published figure, shown for the shape of the policy rather than as an estimate of it.",
+      "description": "A \\$35 a month cap on what people with Medicare or private insurance pay for insulin. A cap on what patients pay moves the cost to their plans, so CBO scores it as adding about \\$11B to the deficit over ten years. Illustrative: the calculator's figure is a long way from CBO's, so read it as a sketch, and don't quote it as an estimate.",
       "cbo_score": 11.4,
       "cbo_published": true,
       "cbo_range": null,
       "cbo_source": "CBO (publication 57957, H.R. 6833)",
       "cbo_date": "March 2022",
-      "status": null
+      "status": {
+        "status": "partially",
+        "label": "Partly overtaken since proposed",
+        "note": "Medicare's part of this cap has been law since January 2023 (the Inflation Reduction Act of 2022), and most of this score is that part. The part for private insurance is in the INSULIN Act of 2026 (S. 4189), which the Senate health committee approved in July 2026. It would start in 2028.",
+        "pre_2025_law": false,
+        "scored_against": null,
+        "as_of": "2026-12-25",
+        "current_law": null
+      }
     },
     {
       "id": "drug-reference-pricing",
       "name": "💊 International Reference Pricing",
       "display_name": "International Reference Pricing",
-      "description": "Cap Medicare drug prices at 120% of the OECD average. No published budget score of this design is on file. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it.",
+      "description": "Cap what Medicare pays for brand-name drugs at 120% of the average price in other OECD countries. No published budget score of this design is on file, so nothing here checks the calculator's figure. Illustrative: read it as a sketch, and don't quote it as an estimate.",
       "cbo_score": -100.0,
       "cbo_published": false,
       "cbo_range": null,
       "cbo_source": "Reference figure, no published score",
       "cbo_date": null,
-      "status": null
+      "status": {
+        "status": "partially",
+        "label": "Partly overtaken since proposed",
+        "note": "No limit like this is law. From January 2027 Medicare's GLOBE model ties rebates on some drugs given in doctors' offices to prices abroad, for about a quarter of the people in traditional Medicare. H.R. 3, which passed the House in December 2019, set the same 120% limit for selected drugs only.",
+        "pre_2025_law": false,
+        "scored_against": null,
+        "as_of": "2026-12-25",
+        "current_law": null
+      }
     },
     {
       "id": "drug-reform-comprehensive",
       "name": "💊 Comprehensive Drug Reform",
       "display_name": "Comprehensive Drug Reform",
-      "description": "Expanded negotiation, a universal insulin cap and manufacturer discounts together. No official score of the three combined was found. The nearest published figures are much smaller components (CBO put the IRA's own negotiation at \\$98.5B over FY2022-2031). The figure shown is this calculator's own estimate. Illustrative: shown for the shape of the policy rather than as an estimate of it.",
+      "description": "Expanded negotiation, a universal insulin cap and manufacturer discounts together. No official score of the three combined was found. The nearest published figures are for single parts: CBO put the 2022 law's own negotiation at \\$98.5B over FY2022-2031. Illustrative: read the calculator's figure as a sketch, and don't quote it as an estimate.",
       "cbo_score": null,
       "cbo_published": false,
       "cbo_range": null,
       "cbo_source": null,
       "cbo_date": null,
-      "status": null
+      "status": {
+        "status": "hypothetical",
+        "label": "Hypothetical",
+        "note": "This package was put together for the calculator. Medicare's part of the insulin cap has been law since January 2023.",
+        "pre_2025_law": false,
+        "scored_against": null,
+        "as_of": "2026-12-25",
+        "current_law": null
+      }
     },
     {
       "id": "tariff-universal-10pct",
@@ -1071,7 +1199,7 @@
       "id": "ira-clean-energy-repeal",
       "name": "🌱 Repeal IRA Clean Energy Credits (-$851B)",
       "display_name": "Repeal IRA Clean Energy Credits",
-      "description": "Full repeal of the IRA clean energy tax credits. Published estimate: about \\$851B over FY2025-2034 (Tax Foundation, McBride, House Oversight testimony, May 2025).",
+      "description": "End all of the clean-energy tax credits in the Inflation Reduction Act of 2022. Published estimate: raises about \\$851B over FY2025-2034 (Tax Foundation, House Oversight testimony, May 2025).",
       "cbo_score": -851.0,
       "cbo_published": true,
       "cbo_range": null,
@@ -1080,7 +1208,7 @@
       "status": {
         "status": "partially",
         "label": "Partly overtaken since proposed",
-        "note": "The July 2025 reconciliation law curtailed several IRA clean-energy credits. This preset models full repeal as scored before that law.",
+        "note": "The July 2025 law (P.L. 119-21) ended or cut back most of the clean-energy credits in the Inflation Reduction Act of 2022. This score is a full repeal, measured against the law before July 2025.",
         "pre_2025_law": true,
         "scored_against": null,
         "as_of": "2026-11-17",
@@ -1139,7 +1267,7 @@
       "id": "ev-credit-repeal",
       "name": "🌱 Repeal EV Credits (-$182B)",
       "display_name": "Repeal EV Credits",
-      "description": "Repeal the \\$7,500 clean-vehicle credit (sec. 30D) and the commercial clean-vehicle credit (sec. 45W). Published estimate: JCT put ending these credits at about \\$182B over FY2025-2034 (JCX-35-25), in its score of P.L. 119-21.",
+      "description": "Repeal the \\$7,500 clean-vehicle credit (sec. 30D) and the commercial clean-vehicle credit (sec. 45W). Published estimate: JCT put ending these credits at about \\$182B over FY2025-2034 (JCX-35-25), in its score of the July 2025 law.",
       "cbo_score": -182.3,
       "cbo_published": true,
       "cbo_range": null,
@@ -1148,7 +1276,7 @@
       "status": {
         "status": "superseded",
         "label": "Superseded by later law",
-        "note": "The July 2025 reconciliation law (P.L. 119-21) ended the clean-vehicle credits (secs. 30D and 45W) for vehicles acquired after 30 September 2025; JCT's estimate of that law (JCX-35-25) is the published figure in this preset's label. This preset scores repeal against pre-2025 law, where the credits continue.",
+        "note": "The July 2025 law (P.L. 119-21) ended the credits for new and commercial clean vehicles acquired after September 30, 2025. The figure in this proposal's name is what the Joint Committee on Taxation estimated for that (JCX-35-25). This score measures the repeal against the law before July 2025, under which the credits continue.",
         "pre_2025_law": true,
         "scored_against": null,
         "as_of": "2026-11-17",
@@ -1157,7 +1285,7 @@
           "billions": 0.0,
           "same_as": null,
           "already_ended_billions": null,
-          "reason": "P.L. 119-21 ended the clean-vehicle credits (secs. 30D and 45W) for vehicles acquired after 30 September 2025 (JCX-35-25 chapter 5, items A.2 and A.3). There is nothing left to repeal.",
+          "reason": "P.L. 119-21 ended the clean-vehicle credits (secs. 30D and 45W) for vehicles acquired after September 30, 2025 (JCX-35-25 chapter 5, items A.2 and A.3). There is nothing left to repeal.",
           "source": "JCT JCX-35-25 (1 July 2025)",
           "url": "https://www.jct.gov/publications/2025/jcx-35-25/"
         }
@@ -1167,7 +1295,7 @@
       "id": "ira-clean-energy-extend",
       "name": "🌱 Extend IRA Credits Beyond 2032",
       "display_name": "Extend IRA Credits Beyond 2032",
-      "description": "Extend the IRA clean energy credits five years beyond the 2032 sunset. No official score was found. The published figures cover the credits as enacted or their repeal, not a five-year extension. The figure shown is this calculator's own estimate.",
+      "description": "Keep the clean-energy tax credits in the Inflation Reduction Act of 2022 for five more years after 2032. No official score was found: the published figures cover the credits as enacted, or their repeal. The figure shown is this calculator's own estimate.",
       "cbo_score": null,
       "cbo_published": false,
       "cbo_range": null,
@@ -1176,7 +1304,7 @@
       "status": {
         "status": "partially",
         "label": "Partly overtaken since proposed",
-        "note": "Not enacted. The July 2025 law (P.L. 119-21) went the other way and ended or cut back most of these credits. This preset extends them as the 2022 law wrote them.",
+        "note": "Not enacted. The July 2025 law (P.L. 119-21) went the other way and ended or cut back most of these credits. This score extends them as the 2022 law wrote them.",
         "pre_2025_law": true,
         "scored_against": null,
         "as_of": "2026-12-23",

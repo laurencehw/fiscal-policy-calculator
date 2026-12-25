@@ -1,8 +1,8 @@
 {
   "id": "ultra-millionaire-surtax-3pp",
   "conventional": {
-    "policy_name": "Warren Ultra-Millionaire Surtax",
-    "policy_description": "A 3pp surtax on AGI above \\$2M, Warren-style, scored on the AGI-inclusive base, with realized capital gains and qualified dividends included.",
+    "policy_name": "3-Point Surtax on Income Above $2M",
+    "policy_description": "A 3-point surtax on adjusted gross income above \\$2 million, with capital gains and qualified dividends included. No official score of it was found, so the figure shown is this calculator's own estimate.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -435.8271272806384,
@@ -122,7 +122,7 @@
       "uncertainty_high": null,
       "outer_low": null,
       "outer_high": null,
-      "no_band_reason": "the 4 pre-registered AGI-inclusive surtax rows test changes of up to 2 points; this one is 3 points, outside the range their error describes",
+      "no_band_reason": "the 4 option checks on income surtaxes test changes of up to 2 points, and this one is 3 points",
       "own_row_policy_id": null,
       "own_row_tier": null,
       "own_row_tier_label": null,
@@ -134,11 +134,11 @@
       "own_row_scored_window": null,
       "holdout_status": "not_applicable_generic",
       "limitations": [
-        "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
-        "This is an income surtax. Senator Warren's Ultra-Millionaire Tax Act is a tax on net worth, which this calculator does not model.",
+        "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How the calculator does on other policies with published scores is on the Audit page.",
+        "This is a surtax on income. The calculator has no model of a tax on net worth, which is what Senator Warren's Ultra-Millionaire Tax Act proposes.",
         "The model applies the surtax to adjusted gross income above the threshold, using IRS Statistics of Income classes. It reads the threshold in 2023 dollars and lets it rise with incomes. A threshold fixed in dollars would reach more people each year, and the estimate would be larger."
       ],
-      "caption": "No error band: the 4 pre-registered AGI-inclusive surtax rows test changes of up to 2 points; this one is 3 points, outside the range their error describes. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction.",
+      "caption": "No error range: the 4 option checks on income surtaxes test changes of up to 2 points, and this one is 3 points. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "step_size_out_of_range",
       "withheld_class": "agi_inclusive_surtax",
@@ -152,8 +152,8 @@
     "error_message": null
   },
   "dynamic": {
-    "policy_name": "Warren Ultra-Millionaire Surtax",
-    "policy_description": "A 3pp surtax on AGI above \\$2M, Warren-style, scored on the AGI-inclusive base, with realized capital gains and qualified dividends included.",
+    "policy_name": "3-Point Surtax on Income Above $2M",
+    "policy_description": "A 3-point surtax on adjusted gross income above \\$2 million, with capital gains and qualified dividends included. No official score of it was found, so the figure shown is this calculator's own estimate.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -435.8271272806384,
@@ -273,7 +273,7 @@
       "uncertainty_high": null,
       "outer_low": null,
       "outer_high": null,
-      "no_band_reason": "the 4 pre-registered AGI-inclusive surtax rows test changes of up to 2 points; this one is 3 points, outside the range their error describes",
+      "no_band_reason": "the 4 option checks on income surtaxes test changes of up to 2 points, and this one is 3 points",
       "own_row_policy_id": null,
       "own_row_tier": null,
       "own_row_tier_label": null,
@@ -285,11 +285,11 @@
       "own_row_scored_window": null,
       "holdout_status": "not_applicable_generic",
       "limitations": [
-        "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
-        "This is an income surtax. Senator Warren's Ultra-Millionaire Tax Act is a tax on net worth, which this calculator does not model.",
+        "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How the calculator does on other policies with published scores is on the Audit page.",
+        "This is a surtax on income. The calculator has no model of a tax on net worth, which is what Senator Warren's Ultra-Millionaire Tax Act proposes.",
         "The model applies the surtax to adjusted gross income above the threshold, using IRS Statistics of Income classes. It reads the threshold in 2023 dollars and lets it rise with incomes. A threshold fixed in dollars would reach more people each year, and the estimate would be larger."
       ],
-      "caption": "No error band: the 4 pre-registered AGI-inclusive surtax rows test changes of up to 2 points; this one is 3 points, outside the range their error describes. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction.",
+      "caption": "No error range: the 4 option checks on income surtaxes test changes of up to 2 points, and this one is 3 points. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "step_size_out_of_range",
       "withheld_class": "agi_inclusive_surtax",

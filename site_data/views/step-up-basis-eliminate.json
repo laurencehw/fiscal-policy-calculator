@@ -127,7 +127,7 @@
           -44.9247146974353,
           -47.84396580959595
         ],
-        "methodology": "Static + ETI behavioral response + optional FRB/US dynamic feedback",
+        "methodology": "The calculator's own method for this kind of policy, with a behavioral response where that method has one.",
         "confidence": null,
         "notes": []
       }
@@ -136,12 +136,10 @@
       {
         "model": "TPC-Microsim Pilot",
         "kind": "not_representable",
-        "reason": "A capital-gains rate change depends mostly on how many gains people then choose to sell, and this pilot has no behavioral response."
+        "reason": "The household data does not record gains that people still hold when they die."
       }
     ],
     "blockers": [],
-    "warnings": [
-      "No pilot model returned distributional output; the comparison is aggregate-only."
-    ]
+    "warnings": []
   }
 }

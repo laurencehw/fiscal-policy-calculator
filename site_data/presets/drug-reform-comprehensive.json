@@ -2,7 +2,7 @@
   "id": "drug-reform-comprehensive",
   "conventional": {
     "policy_name": "💊 Comprehensive Drug Reform",
-    "policy_description": "Expanded negotiation, a universal insulin cap and manufacturer discounts together. No official score of the three combined was found. The nearest published figures are much smaller components (CBO put the IRA's own negotiation at \\$98.5B over FY2022-2031). The figure shown is this calculator's own estimate. Illustrative: shown for the shape of the policy rather than as an estimate of it.",
+    "policy_description": "Expanded negotiation, a universal insulin cap and manufacturer discounts together. No official score of the three combined was found. The nearest published figures are for single parts: CBO put the 2022 law's own negotiation at \\$98.5B over FY2022-2031. Illustrative: read the calculator's figure as a sketch, and don't quote it as an estimate.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -158.85779626897514,
@@ -122,7 +122,7 @@
       "uncertainty_high": null,
       "outer_low": null,
       "outer_high": null,
-      "no_band_reason": "no pre-registered row scores a drug-pricing reform",
+      "no_band_reason": "none of the option checks is on drug prices",
       "own_row_policy_id": null,
       "own_row_tier": null,
       "own_row_tier_label": null,
@@ -134,10 +134,10 @@
       "own_row_scored_window": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
-        "The drug-pricing module is an unfitted reconstruction. One of its designs, the insulin cap, has a published score, and the calculator misses that one by more than a third. Read its figures as illustrative."
+        "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How the calculator does on other policies with published scores is on the Audit page.",
+        "None of the calculator's drug-pricing figures is set to match a published score. One of the designs, the insulin cap, has a published score, and the calculator misses it by more than a third. Read these figures as sketches."
       ],
-      "caption": "No error band: no pre-registered row scores a drug-pricing reform. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "caption": "No error range: none of the option checks is on drug prices. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,
@@ -152,7 +152,7 @@
   },
   "dynamic": {
     "policy_name": "💊 Comprehensive Drug Reform",
-    "policy_description": "Expanded negotiation, a universal insulin cap and manufacturer discounts together. No official score of the three combined was found. The nearest published figures are much smaller components (CBO put the IRA's own negotiation at \\$98.5B over FY2022-2031). The figure shown is this calculator's own estimate. Illustrative: shown for the shape of the policy rather than as an estimate of it.",
+    "policy_description": "Expanded negotiation, a universal insulin cap and manufacturer discounts together. No official score of the three combined was found. The nearest published figures are for single parts: CBO put the 2022 law's own negotiation at \\$98.5B over FY2022-2031. Illustrative: read the calculator's figure as a sketch, and don't quote it as an estimate.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -158.85779626897514,
@@ -272,7 +272,7 @@
       "uncertainty_high": null,
       "outer_low": null,
       "outer_high": null,
-      "no_band_reason": "no pre-registered row scores a drug-pricing reform",
+      "no_band_reason": "none of the option checks is on drug prices",
       "own_row_policy_id": null,
       "own_row_tier": null,
       "own_row_tier_label": null,
@@ -284,10 +284,10 @@
       "own_row_scored_window": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
-        "The drug-pricing module is an unfitted reconstruction. One of its designs, the insulin cap, has a published score, and the calculator misses that one by more than a third. Read its figures as illustrative."
+        "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How the calculator does on other policies with published scores is on the Audit page.",
+        "None of the calculator's drug-pricing figures is set to match a published score. One of the designs, the insulin cap, has a published score, and the calculator misses it by more than a third. Read these figures as sketches."
       ],
-      "caption": "No error band: no pre-registered row scores a drug-pricing reform. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "caption": "No error range: none of the option checks is on drug prices. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,

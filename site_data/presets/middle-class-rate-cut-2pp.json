@@ -1,8 +1,8 @@
 {
   "id": "middle-class-rate-cut-2pp",
   "conventional": {
-    "policy_name": "Middle Class Tax Cut",
-    "policy_description": "2pp cut for households earning \\$50K+",
+    "policy_name": "2-Point Rate Cut on Income Above $50K",
+    "policy_description": "Take 2 points off the income tax rate on taxable income above \\$50,000. Higher earners have more income above that line, so most of the cut goes to them.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": 1401.624065286027,
@@ -122,7 +122,7 @@
       "uncertainty_high": null,
       "outer_low": null,
       "outer_high": null,
-      "no_band_reason": "the 11 pre-registered ordinary rate change rows are all rate increases; no row tests a rate cut, so the class's error does not carry over to this one",
+      "no_band_reason": "the 11 option checks on income tax rate changes include no rate cut, and this one is a cut",
       "own_row_policy_id": null,
       "own_row_tier": null,
       "own_row_tier_label": null,
@@ -134,11 +134,11 @@
       "own_row_scored_window": null,
       "holdout_status": "not_applicable_generic",
       "limitations": [
-        "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
+        "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How the calculator does on other policies with published scores is on the Audit page.",
         "The model sets thresholds on taxable income and applies them to IRS income classes, which use adjusted gross income. It reads the threshold in 2023 dollars and lets it rise with incomes, so the change reaches about the same share of people every year. A threshold fixed in dollars would reach more people each year, and the estimate would be larger.",
         "People's response to the rate change is a single elasticity of taxable income (0.25), weighted by how far up the income distribution the change reaches. The model leaves out income shifting between individual and corporate taxes, as well as responses that take several years to appear."
       ],
-      "caption": "No error band: the 11 pre-registered ordinary rate change rows are all rate increases; no row tests a rate cut, so the class's error does not carry over to this one. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction.",
+      "caption": "No error range: the 11 option checks on income tax rate changes include no rate cut, and this one is a cut. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "untested_sign",
       "withheld_class": "ordinary_rate_change",
@@ -152,8 +152,8 @@
     "error_message": null
   },
   "dynamic": {
-    "policy_name": "Middle Class Tax Cut",
-    "policy_description": "2pp cut for households earning \\$50K+",
+    "policy_name": "2-Point Rate Cut on Income Above $50K",
+    "policy_description": "Take 2 points off the income tax rate on taxable income above \\$50,000. Higher earners have more income above that line, so most of the cut goes to them.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": 1401.624065286027,
@@ -273,7 +273,7 @@
       "uncertainty_high": null,
       "outer_low": null,
       "outer_high": null,
-      "no_band_reason": "the 11 pre-registered ordinary rate change rows are all rate increases; no row tests a rate cut, so the class's error does not carry over to this one",
+      "no_band_reason": "the 11 option checks on income tax rate changes include no rate cut, and this one is a cut",
       "own_row_policy_id": null,
       "own_row_tier": null,
       "own_row_tier_label": null,
@@ -285,11 +285,11 @@
       "own_row_scored_window": null,
       "holdout_status": "not_applicable_generic",
       "limitations": [
-        "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
+        "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How the calculator does on other policies with published scores is on the Audit page.",
         "The model sets thresholds on taxable income and applies them to IRS income classes, which use adjusted gross income. It reads the threshold in 2023 dollars and lets it rise with incomes, so the change reaches about the same share of people every year. A threshold fixed in dollars would reach more people each year, and the estimate would be larger.",
         "People's response to the rate change is a single elasticity of taxable income (0.25), weighted by how far up the income distribution the change reaches. The model leaves out income shifting between individual and corporate taxes, as well as responses that take several years to appear."
       ],
-      "caption": "No error band: the 11 pre-registered ordinary rate change rows are all rate increases; no row tests a rate cut, so the class's error does not carry over to this one. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a reform of this size and direction.",
+      "caption": "No error range: the 11 option checks on income tax rate changes include no rate cut, and this one is a cut. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "untested_sign",
       "withheld_class": "ordinary_rate_change",

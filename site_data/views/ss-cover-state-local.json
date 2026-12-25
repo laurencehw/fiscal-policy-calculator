@@ -116,7 +116,7 @@
           -20.22826114673913,
           -23.03281725905797
         ],
-        "methodology": "Static + ETI behavioral response + optional FRB/US dynamic feedback",
+        "methodology": "The calculator's own method for this kind of policy, with a behavioral response where that method has one.",
         "confidence": null,
         "notes": []
       }
@@ -125,12 +125,10 @@
       {
         "model": "TPC-Microsim Pilot",
         "kind": "not_representable",
-        "reason": "OASDI wage-cap / donut-hole reforms are not in the microsim tax calculator (NIIT-only payroll edges may map in a later sprint)."
+        "reason": "This is a payroll tax, and the pilot works out only the income tax that households pay."
       }
     ],
     "blockers": [],
-    "warnings": [
-      "No pilot model returned distributional output; the comparison is aggregate-only."
-    ]
+    "warnings": []
   }
 }

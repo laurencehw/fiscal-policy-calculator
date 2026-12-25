@@ -2,7 +2,7 @@
   "id": "aca-ptc-repeal",
   "conventional": {
     "policy_name": "🏥 Repeal ACA Premium Credits",
-    "policy_description": "Repeal all ACA premium tax credits. CBO's February 2026 baseline projects 13.4 million people with subsidized marketplace coverage in 2026.",
+    "policy_description": "End the tax credits that lower the price of health insurance on the Affordable Care Act marketplaces. CBO's February 2026 baseline projects 13.4 million people with subsidized marketplace coverage in 2026.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -840.840383862123,
@@ -122,7 +122,7 @@
       "uncertainty_high": null,
       "outer_low": null,
       "outer_high": null,
-      "no_band_reason": "no pre-registered row scores a premium-tax-credit reform",
+      "no_band_reason": "none of the option checks is on the ACA premium credits",
       "own_row_policy_id": null,
       "own_row_tier": null,
       "own_row_tier_label": null,
@@ -137,7 +137,7 @@
         "The calculator starts from CBO's projection of what the credits cost, $959B over FY2026-2035, and takes off about 12% for people who would move to other subsidized coverage.",
         "The model prices coverage effects (people moving to employer coverage, Medicaid or no coverage) per person using CBO and JCT's estimates of the enhanced credits. Those estimates may not carry over to a full repeal."
       ],
-      "caption": "No error band: no pre-registered row scores a premium-tax-credit reform. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "caption": "No error range: none of the option checks is on the ACA premium credits. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,
@@ -163,7 +163,7 @@
   },
   "dynamic": {
     "policy_name": "🏥 Repeal ACA Premium Credits",
-    "policy_description": "Repeal all ACA premium tax credits. CBO's February 2026 baseline projects 13.4 million people with subsidized marketplace coverage in 2026.",
+    "policy_description": "End the tax credits that lower the price of health insurance on the Affordable Care Act marketplaces. CBO's February 2026 baseline projects 13.4 million people with subsidized marketplace coverage in 2026.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -840.840383862123,
@@ -283,7 +283,7 @@
       "uncertainty_high": null,
       "outer_low": null,
       "outer_high": null,
-      "no_band_reason": "no pre-registered row scores a premium-tax-credit reform",
+      "no_band_reason": "none of the option checks is on the ACA premium credits",
       "own_row_policy_id": null,
       "own_row_tier": null,
       "own_row_tier_label": null,
@@ -298,7 +298,7 @@
         "The calculator starts from CBO's projection of what the credits cost, $959B over FY2026-2035, and takes off about 12% for people who would move to other subsidized coverage.",
         "The model prices coverage effects (people moving to employer coverage, Medicaid or no coverage) per person using CBO and JCT's estimates of the enhanced credits. Those estimates may not carry over to a full repeal."
       ],
-      "caption": "No error band: no pre-registered row scores a premium-tax-credit reform. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "caption": "No error range: none of the option checks is on the ACA premium credits. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,

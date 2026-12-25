@@ -2,7 +2,7 @@
   "id": "pillar-two-adoption",
   "conventional": {
     "policy_name": "🌍 Pillar Two Adoption",
-    "policy_description": "Adopt the OECD Pillar Two 15% global minimum tax.",
+    "policy_description": "Adopt the 15% global minimum tax on large multinational companies that the OECD calls Pillar Two.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -61.19999999999999,
@@ -122,7 +122,7 @@
       "uncertainty_high": null,
       "outer_low": null,
       "outer_high": null,
-      "no_band_reason": "the one pre-registered corporate row is a statutory rate change, not a GILTI, FDII or Pillar Two reform",
+      "no_band_reason": "none of the option checks is on the tax on foreign income",
       "own_row_policy_id": null,
       "own_row_tier": null,
       "own_row_tier_label": null,
@@ -135,9 +135,9 @@
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The published estimates depend on what other countries enact. JCT's scenarios range from a revenue gain to a revenue loss, and the calculator models one of them.",
-        "The pool of undertaxed profit and the substance carve-out are single aggregate figures."
+        "The calculator uses one total for all the profit taxed below 15%, and one share for the part the rules leave out because a company has workers and buildings in the country."
       ],
-      "caption": "No error band: the one pre-registered corporate row is a statutory rate change, not a GILTI, FDII or Pillar Two reform. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "caption": "No error range: none of the option checks is on the tax on foreign income. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,
@@ -158,7 +158,7 @@
   },
   "dynamic": {
     "policy_name": "🌍 Pillar Two Adoption",
-    "policy_description": "Adopt the OECD Pillar Two 15% global minimum tax.",
+    "policy_description": "Adopt the 15% global minimum tax on large multinational companies that the OECD calls Pillar Two.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -61.19999999999999,
@@ -278,7 +278,7 @@
       "uncertainty_high": null,
       "outer_low": null,
       "outer_high": null,
-      "no_band_reason": "the one pre-registered corporate row is a statutory rate change, not a GILTI, FDII or Pillar Two reform",
+      "no_band_reason": "none of the option checks is on the tax on foreign income",
       "own_row_policy_id": null,
       "own_row_tier": null,
       "own_row_tier_label": null,
@@ -291,9 +291,9 @@
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The published estimates depend on what other countries enact. JCT's scenarios range from a revenue gain to a revenue loss, and the calculator models one of them.",
-        "The pool of undertaxed profit and the substance carve-out are single aggregate figures."
+        "The calculator uses one total for all the profit taxed below 15%, and one share for the part the rules leave out because a company has workers and buildings in the country."
       ],
-      "caption": "No error band: the one pre-registered corporate row is a statutory rate change, not a GILTI, FDII or Pillar Two reform. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "caption": "No error range: none of the option checks is on the tax on foreign income. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,

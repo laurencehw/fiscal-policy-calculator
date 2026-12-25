@@ -149,7 +149,7 @@
     {
       "id": "corporate",
       "title": "Corporate income tax",
-      "summary": "I model corporate rate changes in two modes: a reported mode using a fitted profits base and a derived mode that builds the statutory base from IRS SOI Table eleven, Treasury corporate receipts, and CBO's projected corporate receipts path. In derived mode, the behavioral offset captures multinational profit shifting scaled to the reform statutory rate, and estimated-payment timing splits each tax year's liability across consecutive fiscal years. International, research expensing, bonus depreciation, and book minimum channels are added as separate annual components.",
+      "summary": "I start from CBO's projection of corporate tax receipts. IRS figures on taxable profits and Treasury figures on receipts, both for one year, tell me how much profit stands behind each dollar of receipts. I multiply the projected profits by the change in the rate, and by a factor for tax credits that I set from two published estimates. Companies would then move some profits to or from other countries, and an offset for that makes the change smaller. They pay most of a year's tax in the same fiscal year and the rest in the next, so I split each year's change between the two.",
       "equations": [
         {
           "text": "static = delta * projected_statutory_base(year) * marginal_credit_factor",
@@ -176,7 +176,7 @@
       ],
       "worked_example": "corporate-28pct",
       "shortcuts": [
-        "The international, research expensing, bonus depreciation, and book minimum provisions use fixed annual base constants rather than a firm-level corporate microsimulation.",
+        "Changes to bonus depreciation, research costs, foreign income or the corporate minimum tax can be added to a rate change. Each uses one rough yearly amount instead of company data.",
         "Published estimators disagree about how much a point of corporate rate raises. I set it from two estimates, and Tax Foundation's newest one is far higher than the one I used.",
         "I leave out the corporate minimum tax, and businesses that would change to or from the corporate form."
       ],
