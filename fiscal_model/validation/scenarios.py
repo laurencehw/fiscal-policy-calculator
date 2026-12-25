@@ -274,13 +274,10 @@ CORPORATE_VALIDATION_SCENARIOS = {
         ],
     },
     # The FY2022 Green Book's corporate row, registered 2026-09-05 as the
-    # module's second published corporate benchmark. It is NOT in
-    # ``KNOWN_SCORES`` deliberately: ``assistant/benchmarks.py`` turns every
-    # corporate record there with a rate change into an interpolation anchor
-    # for the shipped Ask assistant, and a 2021-vintage figure has no business
-    # anchoring a 2026 answer. The scenario registry is where a benchmark that
-    # is a validation target and nothing else belongs — ``trump_corporate_15``
-    # sits here on the same footing.
+    # module's second published corporate benchmark. It was kept out of
+    # ``KNOWN_SCORES`` because the Ask assistant answered from every corporate
+    # record there with a rate change. Since 2026-12-25 it answers from its own
+    # list of scores of today's law (``assistant/benchmarks.py``).
     "biden_corporate_28_fy2022": {
         "description": "Biden Corporate Rate to 28% (FY2022 Green Book)",
         "score_id": None,
