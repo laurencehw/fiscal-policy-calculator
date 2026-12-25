@@ -38,8 +38,8 @@ economics: the official scores from CBO, JCT and Treasury are the gold
 standard, but they arrive as finished verdicts, and the machinery behind them
 stays out of view. This tool opens the machinery. Every number links back to
 the data vintage, the method and the nearest official benchmark, and every
-result says plainly which tier it belongs to — a calibrated reconstruction of
-a published score, or a genuine out-of-sample prediction. It is also a
+result says plainly which tier it belongs to: calibrated to an existing score,
+worked out and then compared with one, or a genuine out-of-sample prediction. It is also a
 companion to the *Public Economics* textbook, and, through
 **Build → Start from your values**, an attempt at a bridge between public
 finance as practised and everyone who arrives thinking in commitments rather
@@ -68,28 +68,34 @@ def _how_to_read() -> str:
     """
     oos = current_evidence.out_of_sample()
     fitted = current_evidence.calibrated("fitted")
+    worked_out = current_evidence.calibrated("reconstruction")
     span = current_evidence.class_mean_range()
-    if oos and fitted and span:
+    if oos and fitted and worked_out and span:
         lowest, highest = span
         fitted_clause = (
-            f"({fitted['mean_abs_error']}% mean over {fitted['n']} fitted "
-            "benchmarks, low by construction)"
+            f" ({fitted['mean_abs_error']}% mean over {fitted['n']} fitted benchmarks)"
+        )
+        worked_out_clause = (
+            f" ({worked_out['mean_abs_error']}% mean over {worked_out['n']} benchmarks)"
         )
         oos_clause = (
-            f"({oos['mean_abs_error']}% mean / {oos['median_abs_error']}% median "
+            f" ({oos['mean_abs_error']}% mean / {oos['median_abs_error']}% median "
             f"over {oos['n']} cases; {oos['within_15pct']}/{oos['n']} within 15%, "
             f"{oos['within_25pct']}/{oos['n']} within 25%; and by policy class "
             f"from {lowest['mean_abs_error']}% for {lowest['label']} to "
             f"{highest['mean_abs_error']}% for {highest['label']})"
         )
     else:
-        fitted_clause = "(low by construction)"
-        oos_clause = "(its error varies by policy class; the Methodology page lists it)"
+        fitted_clause = worked_out_clause = ""
+        oos_clause = " (its error varies by policy class; the Methodology page lists it)"
     return f"""### How to read the numbers
 
-Two tiers, never collapsed into one accuracy claim: *calibrated reference
-models* reproduce official decompositions {fitted_clause} and *out-of-sample
-predictions* are the honest test {oos_clause}. The **Methodology** page
+Three tiers, never collapsed into one accuracy claim. *Calibrated reference
+models* take their amount from an existing figure for the policy, so how close
+they come is not a test{fitted_clause}. *Reconstructions* are worked out from
+data and published inputs and then compared with a published
+score{worked_out_clause}. *Out-of-sample predictions* were entered before they
+were scored and are the honest test{oos_clause}. The **Methodology** page
 documents parameters, elasticities and validation; the data-status pill at the
 top of every page shows the CBO and IRS vintages behind the current session.
 Treat every figure as an estimate with a stated source, not a score."""

@@ -299,7 +299,7 @@ export function ownRowErrorLine(cred: OwnRowCredibility | null | undefined): str
     return years.same ? `${off}, on that score's own terms.` : [`${off}.`, yearsSentence(years)].filter(Boolean).join(" ");
   }
   if (tierKey === "fitted") {
-    return "Its number is set from a published score.";
+    return "Its number is set from an existing figure.";
   }
   return null;
 }

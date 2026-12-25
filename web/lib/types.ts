@@ -347,14 +347,14 @@ export type Evidence = {
   /** One point per pre-registered row: signed model and published ten-year totals, $B. */
   out_of_sample_rows: OutOfSampleRow[];
   calibrated: {
+    /** Rows whose amount was set from an existing figure for the policy, one still in use or an older one. */
     fitted: EvidenceSummary;
-    fitted_held_in_place: EvidenceSummary;
     reconstruction: EvidenceSummary;
     reconstruction_retired_held_in_place: EvidenceSummary;
     retired_targets: { n: number; policy_ids: string[] };
     /** Rows in `fitted` whose figure is a sum of published amounts, with no constant chosen. */
     carried_from_published?: number;
-    /** Rows that were tested in `reconstruction` until the calculator began using published amounts. */
+    /** Rows that left `reconstruction` because their amount is published, or had been set from an existing figure. */
     no_longer_tested_ids?: string[];
     /** `reconstruction` with those rows put back at the gap they last had. */
     reconstruction_carried_put_back?: EvidenceSummary;
@@ -364,7 +364,12 @@ export type Evidence = {
     /** The rows those two leave out: nobody published the figure they are compared with. */
     unpublished_target_ids?: { fitted: string[]; reconstruction: string[] };
   };
-  leave_one_out: EvidenceSummary & { not_cross_validatable: number };
+  leave_one_out: EvidenceSummary & {
+    not_cross_validatable: number;
+    /** The rows that still have a tuned amount to take away. Absent in exports before 25 Dec 2026. */
+    held_out_n?: number;
+    held_out_mean_abs_error?: number;
+  };
   /** The "Who pays" calculation beside published tables. Absent in older exports. */
   distribution_tests?: DistributionTest[];
   slices?: EvidenceSlices;

@@ -59,7 +59,7 @@ export const FIGURE_TIERS: Record<FigureTierKey, TierInfo> = {
     singular: "Tuned to match (not a test)",
     name: "Tuned to match",
     description:
-      "I set the calculator's number from an existing score, so a close match says nothing about accuracy.",
+      "I set the calculator's number from an existing figure for the policy, so how close it comes says nothing about accuracy.",
     href: "/audit#tier-fitted",
     technical: "Calibrated references",
   },
@@ -79,7 +79,7 @@ export const TUNING_STRESS_TEST = {
   name: "Tuning stress test",
   technical: "Leave-one-out",
   description:
-    "Turns each tuned number off in turn to show how far the model drifts from its own target without it.",
+    "Takes a tuned number away and lets the calculator work it out from data, to show how much of the match comes from the tuning.",
   href: "/audit#tier-leave-one-out",
 };
 
@@ -100,12 +100,12 @@ export const TIER_GLOSSARY: readonly { plain: string; technical: string; descrip
     plain: "Tuned to match",
     technical: "Calibrated references (fitted)",
     description:
-      "The calculator's number is set from an existing score, either by choosing a constant that reproduces it or by using the published amounts themselves, so the match is not a test.",
+      "The calculator's number is set from an existing figure for the policy, either by choosing an amount to reach it or by using the published amounts themselves. Some of those figures have since been replaced, so a gap can be wide, and it is still not a test.",
   },
   {
     plain: "Tuning stress test",
     technical: "Leave-one-out",
-    description: "Each fitted constant is re-derived without its own target and scored against it.",
+    description: "Each number that is still tuned is worked out again from shared data, without its own target, and compared with that target.",
   },
 ];
 

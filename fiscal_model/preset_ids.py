@@ -81,7 +81,7 @@ PRESET_ID_BY_LABEL: dict[str, str] = {
     "🏥 Repeal ACA Premium Credits": "aca-ptc-repeal",
     # Tax expenditures
     "📋 Limit the Employer Health Exclusion (-$826B)": "cap-employer-health-exclusion",
-    "📋 Repeal SALT Cap ($1.17T)": "salt-cap-repeal",
+    "📋 Repeal SALT Cap ($916B)": "salt-cap-repeal",
     "📋 Keep the $40K SALT Cap After 2029": "salt-cap-40k-permanent",
     "📋 Tax Gains at Death (-$758B)": "step-up-basis-eliminate",
     "📋 Cap Charitable Deduction": "charitable-deduction-cap",
@@ -308,6 +308,10 @@ LEGACY_LABEL_ALIASES: dict[str, str] = {
     "🔍 IRA Enforcement Funding (-$180B)": "🔍 IRS Funding in the 2022 Law (-$101B)",
     "🔍 Double IRS Enforcement": "🔍 Restore IRS Funding",
     "🔍 High-Income Enforcement": "🔍 Add $5B a Year for IRS Audits",
+    # 2026-12-24, lane REVIEW-older-figures: the page moved onto a published score
+    # against today's cap. Both older figures repealed a $10,000 cap.
+    "📋 Repeal SALT Cap ($1.1T)": "📋 Repeal SALT Cap ($916B)",
+    "📋 Repeal SALT Cap ($1.17T)": "📋 Repeal SALT Cap ($916B)",
 }
 
 #: Scorable presets first, then the Build-local score-only ids.

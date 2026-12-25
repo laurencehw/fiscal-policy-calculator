@@ -22,16 +22,47 @@ function forPreset(id: string, withNote = true) {
 
 const r1 = (x: number) => Math.round(x * 10) / 10;
 
-test("SALT repeal: current law, matched reconstruction and Penn Wharton, with 1.1% bound to the matched pair", () => {
+/** A check on the published estimate's law but on other years, as the SALT page's was until 25 December 2026. */
+const OTHER_YEARS = explainDisagreement({
+  pageValue: 740.3,
+  pageWindow: "FY2026-2035",
+  pageBaseline: "CBO February 2026 baseline",
+  cred: {
+    own_row_tier: "reconstruction",
+    own_row_official_billions: 1169,
+    own_row_model_billions: 1155.6,
+    own_row_window: "FY2025-2034, against an extended-TCJA baseline",
+    own_row_scored_window: "FY2026-2035",
+  } as never,
+  producer: "Penn Wharton",
+  miss: null,
+})!;
+
+test("SALT repeal: this page, the same years as Tax Foundation, and Tax Foundation, with 14.2% bound to the matched pair", () => {
   const d = forPreset("salt-cap-repeal")!;
   assert.ok(d);
-  assert.deepEqual(d.steps.map((s) => r1(s.value)), [740.3, 1155.6, 1169.0]);
-  assert.equal(d.matchedPct!.toFixed(1), "1.1");
-  assert.equal(d.visiblePct!.toFixed(1), "36.7");
-  // The step from current law to the published question is a judgment, not an error.
+  assert.deepEqual(d.steps.map((s) => r1(s.value)), [740.3, 786.5, 916.3]);
+  assert.equal(d.matchedPct!.toFixed(1), "14.2");
+  assert.equal(d.visiblePct!.toFixed(1), "19.2");
+  // The step to the published years is a judgment, not an error.
   assert.deepEqual(d.steps[1].sources, ["values"]);
-  assert.ok(Math.abs(d.steps[1].change! - 415.25) < 0.01);
-  // Penn Wharton scored FY2025-2034 and the check ran on FY2026-2035, so the years are still apart.
+  assert.ok(Math.abs(d.steps[1].change! - 46.13) < 0.05, `${d.steps[1].change}`);
+  assert.equal(d.steps[1].label, "Calculator on the published estimate's terms: CY2027-2036");
+  assert.match(d.steps[1].why, /its years, the law it starts from/);
+  assert.deepEqual(d.steps[2].sources, ["modeling", "data"]);
+  assert.equal(
+    d.steps[2].why,
+    "What is left once the question matches: 14.2%. Gaps this small have no separate note; " +
+      "they come from how each model is built and the data each reads.",
+  );
+  // Arithmetic on full precision: the steps add up to the published figure.
+  const end = d.steps[0].value + d.steps.slice(1).reduce((s, x) => s + (x.change ?? 0), 0);
+  assert.ok(Math.abs(end - d.steps[2].value) < 1e-9);
+});
+
+test("a check on the published law but other years says so, and keeps the years under values", () => {
+  const d = OTHER_YEARS;
+  assert.deepEqual(d.steps.map((s) => r1(s.value)), [740.3, 1155.6, 1169]);
   assert.equal(d.steps[1].label, "Calculator on the published estimate's terms except its years: FY2026-2035, against an extended-TCJA baseline");
   assert.match(d.steps[1].why, /The published figure covers FY2025-2034, and the calculator was run on FY2026-2035\./);
   assert.deepEqual(d.steps[2].sources, ["modeling", "values", "data"]);
@@ -40,9 +71,6 @@ test("SALT repeal: current law, matched reconstruction and Penn Wharton, with 1.
     "What is left: 1.1%. Gaps this small have no separate note; " +
       "they come from the different years, how each model is built and the data each reads.",
   );
-  // Arithmetic on full precision: the steps add up to the published figure.
-  const end = d.steps[0].value + d.steps.slice(1).reduce((s, x) => s + (x.change ?? 0), 0);
-  assert.ok(Math.abs(end - d.steps[2].value) < 1e-9);
 });
 
 test("every approved cause code has a source, and every source is defined", () => {
@@ -84,11 +112,12 @@ test("every preset with a matched run produces steps that reconcile", () => {
 test("a matched run that lands on the page figure adds no step, and mixed causes keep every source", () => {
   const amt = forPreset("amt-extend-tcja-relief")!;
   assert.equal(amt.steps.length, 2);
-  // The 2024 international package: a simplified base (modeling) and a wider published scope (values).
-  const intl = forPreset("international-package")!;
-  assert.equal(intl.kind, "Related estimate");
-  const last = intl.steps[intl.steps.length - 1];
+  // The export deduction: taxes left out (modeling) and a judgment about how much profit moves (values).
+  const fdii = forPreset("fdii-repeal")!;
+  const last = fdii.steps[fdii.steps.length - 1];
   assert.ok(last.sources.includes("modeling") && last.sources.includes("values"), last.sources.join());
+  // JCT scored a whole bill of which this page has two provisions, so its figure is only related.
+  assert.equal(forPreset("estate-exemption-3-5m")!.kind, "Related estimate");
   // The 15% corporate proposal changes only the rate, as Tax Foundation's option
   // does, so the two figures answer the same question.
   const corp = forPreset("corporate-15pct")!;
@@ -97,9 +126,9 @@ test("a matched run that lands on the page figure adds no step, and mixed causes
 });
 
 test("the opening sentence claims matched years only where the check ran on them", () => {
-  // Penn Wharton scored other years than the check, Treasury's and Tax Foundation's designs the same ones.
+  // Penn Wharton scored other years than this check ran on, and Tax Foundation the same ones.
   assert.match(
-    disagreementLead(forPreset("salt-cap-repeal")!, "Penn Wharton"),
+    disagreementLead(OTHER_YEARS, "Penn Wharton"),
     /Asked the same question for FY2026-2035 rather than FY2025-2034, the calculator is 1\.1% from Penn Wharton\.$/,
   );
   assert.match(disagreementLead(forPreset("corporate-15pct")!, "Tax Foundation"), /Asked the same question, the calculator is/);
@@ -114,8 +143,8 @@ test("the opening sentence claims matched years only where the check ran on them
 });
 
 test("the last row does not repeat the years a note or the row above already gave", () => {
-  // An approved note on the window alone, one on the window and the method, and a row for the check's run.
-  for (const id of ["tariff-china-60pct", "amt-extend-tcja-relief", "salt-cap-repeal"]) {
+  // An approved note that covers the window, and a row for the check's run.
+  for (const id of ["tariff-china-60pct", "estate-exemption-3-5m"]) {
     const last = forPreset(id)!.steps.at(-1)!;
     assert.doesNotMatch(last.why, /the calculator was run on/, id);
     assert.ok(last.sources.includes("values"), id);
@@ -134,7 +163,7 @@ test("the last row does not repeat the years a note or the row above already gav
   assert.doesNotMatch(why("I start from CBO's cost for FY2026-2035, and the published one was for FY2025-2034."), /the calculator was run on/);
   assert.match(why("I start from a newer projection."), /^I start from a newer projection\. The published figure covers FY2025-2034, and the calculator was run on FY2026-2035\.$/);
   // Nothing else on this page's table says it.
-  assert.match(forPreset("carbon-tax-50")!.steps.at(-1)!.why, /The published figure covers 2020-2029, and the calculator was run on FY2025-2034\./);
+  assert.match(forPreset("insulin-cap-universal")!.steps.at(-1)!.why, /The published figure covers FY2022-2031, and the calculator was run on FY2025-2034\./);
 });
 
 test("a check whose run lands on the page's figure is not called a different question", () => {

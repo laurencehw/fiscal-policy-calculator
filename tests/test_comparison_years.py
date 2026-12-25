@@ -89,9 +89,13 @@ def test_a_proposal_page_carries_both_sets_of_years(rows):
             continue
         assert own is not None, preset_id
         assert own.scored_window == rows[policy_id].scored_window, preset_id
-    salt = own_row_for(label_for_preset_id("salt-cap-repeal"))
-    assert (salt.window or "").startswith("FY2025-2034")
-    assert salt.scored_window == "FY2026-2035"
+    other_years = own_row_for(label_for_preset_id("amt-repeal-corporate"))
+    assert (other_years.window or "").startswith("FY2022-2031")
+    assert other_years.scored_window == "FY2025-2034"
+    # The SALT page's comparison was on other years until 2026-12-24.
+    same_years = own_row_for(label_for_preset_id("salt-cap-repeal"))
+    assert (same_years.window or "").startswith("CY2027-2036")
+    assert same_years.scored_window == "FY2027-2036"
 
 
 @pytest.mark.parametrize(

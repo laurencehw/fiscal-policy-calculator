@@ -288,8 +288,9 @@ def render_result_tabs(
             st_module.markdown("---")
             st_module.caption(
                 "This calculator uses CBO methodology with IRS Statistics of Income data. "
-                f"{_benchmark_count_clause()}calibrated "
-                "models reproduce official scores; uncalibrated predictions are directional (\\~±20%)."
+                f"{_benchmark_count_clause()}some presets were set from an existing "
+                "score, so their agreement with it is not a test, and every result "
+                "says which kind it is."
             )
         with tabs["tab_distribution"]:
             st_module.info(

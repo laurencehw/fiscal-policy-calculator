@@ -1,9 +1,11 @@
 """
 The 2017-law extension beside the published estimates.
 
-The module repeats amounts CBO and JCT published
-(``planning/lanes/REVIEW_tcja_extension_scope.md``), so none of these rows is a
-test of the calculator. They stay on the scorecard because the comparison is
+The module repeats amounts CBO and JCT published for each part of the law, and the
+Penn Wharton Budget Model's for ending the SALT cap
+(``planning/lanes/REVIEW_tcja_extension_scope.md`` and
+``planning/lanes/REVIEW_older_figures.md``), so none of these rows is a test of the
+calculator. They stay on the scorecard because the comparison is
 still worth reading, and they report in the fitted tier through
 ``carried_from_published``.
 
@@ -130,8 +132,8 @@ def validate_all_tcja(verbose: bool = True) -> list[ValidationResult]:
         print("\n" + "-" * 70)
         print(f"Scenarios: {len(results)}")
         print(
-            "The calculator repeats what CBO and JCT published for each part of the "
-            "law, so a\nclose match here is not evidence that it is accurate."
+            "The calculator repeats published amounts for each part of the law, so a "
+            "close match\nhere is not evidence that it is accurate."
         )
 
     return results

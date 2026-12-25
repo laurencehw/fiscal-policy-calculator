@@ -212,7 +212,7 @@ export default function Methods() {
           </table>
         </div>
         <p>
-          Read each group with its caveats. I set the rows tuned to match from existing scores, so they are not a
+          Read each group with its caveats. I set the rows tuned to match from existing figures, so they are not a
           test. I studied misses in the option checks to fix the model, so they are a practice set rather than
           a blind test. <Link href="/audit">The full audit</Link> says what each tier does and does not show, and lists
           every benchmark row.

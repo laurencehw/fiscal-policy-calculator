@@ -3,6 +3,28 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-24 — A score set from an existing figure no longer counts as a test
+
+Record: [`planning/lanes/REVIEW_older_figures.md`](../planning/lanes/REVIEW_older_figures.md). Erratum `ERR-2026-021`. No live proposal's score moved.
+
+- **The error.** The page on repealing the SALT cap said that the calculator was 1.1% from Penn Wharton's $1,169.0B. That check ran an amount typed in to match another of Penn Wharton's figures, while the page's score comes from tax returns. With the page's method the gap is **31.0%**. The worked comparison told reporters that most of the gap was the choice of starting law, which explains $66B of the $429B.
+- **The SALT page** is now compared with [Tax Foundation's July 2026 estimate](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction-cap/), which starts from today's law: +$916.3B, and the calculator reads **14.2%** under it. The page's score stays at +$740.3B. The method has two known faults that push it down. It uses the state and local taxes of 2023 as they were, and it leaves out people who would start to itemize without the cap.
+- **Eleven more comparisons** were called "never tuned to their answers", although their amounts had been set by hand to reach an existing figure for the policy. Most of those figures had since been replaced by better ones, so the gap printed was the distance between two outside figures.
+- **Worked out now:** the SALT cap on the older law, 1.1% → **31.0%** under Penn Wharton; ending the SALT deduction, 22.3% → **33.5%** under CBO; ending the mortgage deduction, 30.2% → **33.4%** under Tax Foundation; the childless credit, 9.5% → **8.7%** over the Treasury; extending the 2017 child credit, 13.4% under → **15.4%** over the Tax Policy Center; extending the 2017 AMT relief, 66.8% → **37.0%** under CRS.
+- **Counted with the tuned rows now,** at the gaps they had: the ACA premium credits (4.5%), the $50 carbon tax (8.6%), repealing the clean-energy credits (8.0%), the charitable limit (12.5%), and the 2025 budget's foreign minimum tax (38.4%) and whole foreign-income package (44.1%). Their pages say that the amount was set from an existing figure.
+- **Proposals, FY2026–2035,** all three archived: the child credit extension +$600.0B → **+$799.6B**, the AMT relief +$450.9B → **+$855.3B**, and the 2017 law without its SALT cap +$5,049.0B → **+$5,119.3B**. With economic feedback and interest, +$676.9B → **+$902.8B**, +$507.1B → **+$961.1B** and +$5,781.9B → **+$5,861.1B**.
+- **How.** The two credits are worked out family by family on the Census Bureau's survey, matched to tax returns. The AMT relief comes from the Tax Policy Center's projection of who would have paid the tax and how much. The two SALT rows use state and local taxes from tax returns, each on the law its published figure starts from. The 2017 law without its SALT cap adds Penn Wharton's yearly cost of ending the cap to the published amounts for the other parts.
+- **Averages.** Real-policy checks go from 53 at 28.2% to **48 at 29.4%**, and over the 46 with a published figure from 28.7% to **29.6%**. Tuned rows go from 16 at 4.1% to **22 at 8.2%**, and over the 18 with a published figure from 4.6% to **9.1%**. The 44 option checks do not move. The second tuned average, which put back the rows whose target had changed, is gone, because those rows now stay in the group.
+- **Tuning stress test:** 31.6% → **31.5%** over 19 rows. Only five of them still have an amount to take away, and those five average **51.5%**. The Audit page now gives both.
+- **What counts.** Published comparisons go from 107 of 115 to **108 of 116**.
+- **List prices on Build:** repealing the SALT cap +$1,169.0B → **+$916.3B**. No starting package changes.
+- **An assumption without a source.** The two live SALT pages say that 5% of their score is an allowance for how people and states respond, and that I found no source for its size.
+- **The older app** had called most proposals with a comparison a "calibrated reference", and it credited JCT with a figure for the employer health cap that I found in no JCT document. Both are corrected.
+- **Shared images:** the image of a shared page shows the calculator's figure beside the published one. Where the amount was set from an existing figure, the image now says that this is no test.
+- **Methods page:** the section on the ACA premium credits described a comparison of each household's premium with its income, which no score uses. It now says how the two scores are made: ending the credits starts from CBO's projection of their cost, and bringing back the enhanced credits repeats a yearly amount set by hand. The section on tax credits and the glossary's entry on the stress test are brought up to date too.
+- **Names:** "Repeal SALT Cap ($1.17T)" is now "Repeal SALT Cap ($916B)". Old links still work.
+- **API and site data:** in `site_data/validation/evidence.json`, `fitted_held_in_place` is gone, and `leave_one_out` gains `held_out_n` and `held_out_mean_abs_error`. In the scorecard, `calibrated_to_target` stays true for a row whose target has changed since its amount was set. The scorecard gains the row `salt_cap_repeal_current_law`.
+
 ## 2026-12-24 — Money for the IRS is scored with CBO's published method
 
 Record: [`planning/lanes/REVIEW_irs_funding.md`](../planning/lanes/REVIEW_irs_funding.md). Erratum `ERR-2026-020`.

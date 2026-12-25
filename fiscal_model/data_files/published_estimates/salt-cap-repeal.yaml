@@ -1,0 +1,75 @@
+# Published fiscal estimates for preset salt-cap-repeal (ending the cap on the state and local tax deduction).
+# Figures are as published, in billions of nominal dollars; positive adds to the deficit.
+# Every record here awaits the owner's check against the source, so none is exported.
+
+preset_id: salt-cap-repeal
+estimates:
+  - estimate_id: salt-cap-repeal__tax_foundation_2026_07_conventional
+    estimator: tax_foundation
+    estimator_label: Tax Foundation
+    publisher_label: null
+    document_title: "Tax Foundation, 'Options for Reforming America's Tax Code 3.0' (July 2026), Option 28, 'Eliminate the State and Local Tax Deduction Cap'"
+    published_date: "2026-07"
+    window:
+      label: "CY2027-2036"
+      start_year: 2027
+      end_year: 2036
+      fiscal_years: false
+    baseline_vintage: null
+    law_vintage: current_law_pl119_21
+    scoring_basis: conventional
+    deficit_effect_billions: 916.3
+    deficit_range_billions: null
+    signed_convention: positive_increases_deficit
+    includes_debt_service: false
+    policy_step: null
+    scope: null
+    scope_notes: "Ends the cap in the law since July 2025: $40,400 in 2026, less above $505,000 of income, and $10,000 for everyone from 2030."
+    is_scorecard_target: true
+    divergence_reasons: []
+    provenance:
+      url: "https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction-cap/"
+      archive_url: null
+      page_or_table: "Option 28, conventional, primary deficit"
+      verbatim_figure_text: null
+      verification_status: pending_check
+      verified_at: null
+      verified_by: null
+      carried_from: null
+      repository_verified: null
+      supersedes: null
+
+  - estimate_id: salt-cap-repeal__tax_foundation_2026_07_dynamic
+    estimator: tax_foundation
+    estimator_label: Tax Foundation
+    publisher_label: null
+    document_title: "Tax Foundation, 'Options for Reforming America's Tax Code 3.0' (July 2026), Option 28, 'Eliminate the State and Local Tax Deduction Cap'"
+    published_date: "2026-07"
+    window:
+      label: "CY2027-2036"
+      start_year: 2027
+      end_year: 2036
+      fiscal_years: false
+    baseline_vintage: null
+    law_vintage: current_law_pl119_21
+    scoring_basis: dynamic
+    deficit_effect_billions: 264.0
+    deficit_range_billions: null
+    signed_convention: positive_increases_deficit
+    includes_debt_service: false
+    policy_step: null
+    scope: null
+    scope_notes: "The same option after the effects on the economy that Tax Foundation estimates, before interest."
+    is_scorecard_target: false
+    divergence_reasons: []
+    provenance:
+      url: "https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction-cap/"
+      archive_url: null
+      page_or_table: "Option 28, dynamic, primary deficit"
+      verbatim_figure_text: null
+      verification_status: pending_check
+      verified_at: null
+      verified_by: null
+      carried_from: null
+      repository_verified: null
+      supersedes: null

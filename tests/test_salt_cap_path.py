@@ -15,8 +15,8 @@ Lane ``planning/lanes/SALT_current_law_baseline.md``. What these pin:
 3. **That each benchmark scores its own document's baseline**, and that the
    declaration in ``scenarios.SALT_SCORING_BASELINES`` and the scenario kwarg
    cannot drift apart.
-4. **That no constant was fitted**: the two annuals are the values they were,
-   and each travels only with the baseline it answers.
+4. **That no amount is typed in**: repealing the cap and ending the deduction
+   are worked out from the tax returns on every baseline.
 """
 
 from __future__ import annotations
@@ -31,7 +31,6 @@ from fiscal_model.tax_expenditure_distributions import (
     load_capped_deduction_distribution,
 )
 from fiscal_model.tax_expenditures import (
-    EXPENDITURE_MODE_DERIVED,
     JCT_TAX_EXPENDITURES,
     SaltCapBaseline,
     create_eliminate_salt_deduction,
@@ -46,7 +45,6 @@ from fiscal_model.tax_expenditures_core import (
     SALT_CAP_INDEXATION,
     SALT_PHASEDOWN_RATE,
 )
-from fiscal_model.tax_expenditures_factory import SALT_FITTED_BASELINES
 from fiscal_model.validation.scenarios import (
     SALT_SCORING_BASELINES,
     TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE,
@@ -292,30 +290,18 @@ def test_the_declared_baseline_is_the_one_the_scenario_scores(benchmark_id):
     declared = SaltCapBaseline(SALT_SCORING_BASELINES[benchmark_id]["baseline"])
     scenario = TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE[benchmark_id]
     assert scenario["kwargs"]["salt_baseline"] is declared
-    assert SALT_FITTED_BASELINES[benchmark_id] is declared
     assert SALT_SCORING_BASELINES[benchmark_id]["document"].strip()
 
 
-@pytest.mark.parametrize(
-    ("factory", "fitted"),
-    [(create_repeal_salt_cap, -96.0), (create_eliminate_salt_deduction, 104.7)],
-)
-def test_a_fitted_annual_travels_only_with_the_baseline_it_answers(factory, fitted):
-    """No constant was retuned, and none is reused on a baseline it did not fit.
+@pytest.mark.parametrize("baseline", list(SaltCapBaseline))
+@pytest.mark.parametrize("factory", [create_repeal_salt_cap, create_eliminate_salt_deduction])
+def test_no_amount_is_typed_in_on_any_baseline(factory, baseline):
+    """The -96.0 and 104.7 a year that two of these used to carry are gone.
 
-    -96.0/yr is the cost of repealing a permanent $10,000 cap and 104.7/yr the
-    value of an uncapped deduction. Asked the current-law question, the factory
-    hands over ``None`` and `reported` falls through to the cap path -- which
-    is how one preset moves while neither benchmark does.
+    They had been set to reach $1,100B and -$1,200B, figures that better ones have
+    since replaced (lane REVIEW-older-figures).
     """
-    name = "repeal_salt_cap" if factory is create_repeal_salt_cap else "eliminate_salt"
-    on_its_own = factory(salt_baseline=SALT_FITTED_BASELINES[name])
-    assert on_its_own.annual_revenue_change_billions == pytest.approx(fitted)
-
-    for other in SaltCapBaseline:
-        if other is SALT_FITTED_BASELINES[name]:
-            continue
-        assert factory(salt_baseline=other).annual_revenue_change_billions is None
+    assert factory(salt_baseline=baseline).annual_revenue_change_billions is None
 
 
 def test_the_app_default_is_current_law():
@@ -323,13 +309,11 @@ def test_the_app_default_is_current_law():
         assert factory().salt_baseline is SaltCapBaseline.CURRENT_LAW
 
 
-def test_repealing_the_cap_costs_less_under_current_law_than_under_a_permanent_one():
-    """The whole point of the lane, as a single inequality.
+def test_repealing_the_cap_costs_less_only_while_the_raised_cap_lasts():
+    """Current law differs from a permanent $10,000 cap in 2026-2029 and nowhere else.
 
-    Current law already gives most of the cap relief through 2029, so repeal is
-    worth far less than PWBM's permanent-$10,000-cap figure -- and a
-    current-law score that landed near $1,169B would mean the baseline was not
-    reaching the result.
+    The raised cap already gives part of the relief in those four years. From 2030
+    the cap is $10,000 again, so the two repeals are the same reform.
     """
     scorer = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR)
     current = scorer.score_policy(create_repeal_salt_cap(), dynamic=False)
@@ -337,10 +321,15 @@ def test_repealing_the_cap_costs_less_under_current_law_than_under_a_permanent_o
         create_repeal_salt_cap(salt_baseline=SaltCapBaseline.PERMANENT_10K),
         dynamic=False,
     )
-    assert current.total_10_year_cost < permanent.total_10_year_cost
-    assert current.total_10_year_cost / permanent.total_10_year_cost < 0.75
-    # And the first four years, where the raised cap binds, fall furthest.
-    assert current.final_deficit_effect[0] < 0.60 * permanent.final_deficit_effect[0]
+    for year, today, always in zip(
+        current.years, current.final_deficit_effect, permanent.final_deficit_effect, strict=True
+    ):
+        if year < 2030:
+            assert today < 0.85 * always, int(year)
+        else:
+            assert today == pytest.approx(always), int(year)
+    assert current.total_10_year_cost == pytest.approx(740.3, abs=0.1)
+    assert permanent.total_10_year_cost == pytest.approx(806.4, abs=0.1)
 
 
 def test_the_current_law_path_is_not_a_flat_annual():
@@ -371,12 +360,3 @@ def test_the_module_reproduces_jcts_own_score_of_section_70120_within_a_quarter(
     )
     error = abs(scored.total_10_year_cost - 946.209) / 946.209
     assert 0.15 < error < 0.35, scored.total_10_year_cost
-
-
-def test_derived_mode_still_ignores_the_annual_on_the_fitted_baseline():
-    """Derived must not fall back to the answer it was handed."""
-    policy = create_repeal_salt_cap(
-        mode=EXPENDITURE_MODE_DERIVED, salt_baseline=SaltCapBaseline.PERMANENT_10K
-    )
-    assert policy.annual_revenue_change_billions == pytest.approx(-96.0)
-    assert policy.estimate_static_revenue_effect(0.0) != pytest.approx(-96.0)

@@ -17,6 +17,10 @@ fiscal year::
 * After 2034 both paths go on growing at their 2031-2034 average rate, and each
   share stays where it was in 2034.
 
+Extending the law without its SALT cap adds the Penn Wharton Budget Model's
+yearly cost of ending the cap (:func:`salt_cap_lift_cost`), because CBO and CRS
+print only one net figure for all the changes to itemized deductions.
+
 Two things the $4.6 trillion usually quoted for this law includes are left out:
 $605 billion of interest on the added debt, which no other score here counts,
 and $550 billion of business provisions, which the calculator does not extend.
@@ -24,7 +28,8 @@ and $550 billion of business provisions, which the calculator does not extend.
 People's responses are already in the published amounts, so there is no separate
 behavioral offset. Comparing these scores with a published estimate says nothing
 about the calculator's accuracy, and the validation rows are labeled that way.
-See ``planning/lanes/REVIEW_tcja_extension_scope.md``.
+See ``planning/lanes/REVIEW_tcja_extension_scope.md`` and, for the SALT cap,
+``planning/lanes/REVIEW_older_figures.md``.
 """
 
 from __future__ import annotations
@@ -149,8 +154,21 @@ def _published_totals() -> dict[str, tuple[float, float]]:
     }
 
 
-def _path(provision: str, year: int) -> float:
-    path = _published_path(provision)
+@cache
+def _salt_cap_path(baseline: str) -> dict[int, float]:
+    """Penn Wharton's cost of ending the SALT cap by fiscal year, on one starting law."""
+    for row in _rows("pwbm_salt_cap_2024.csv"):
+        if row["baseline"] == baseline:
+            return {
+                int(column.removeprefix("fy")): float(value)
+                for column, value in row.items()
+                if column.startswith("fy") and value
+            }
+    raise KeyError(baseline)
+
+
+def _extended(path: dict[int, float], year: int) -> float:
+    """``path`` in ``year``, growing after 2034 at its 2031-2034 average rate."""
     if year < FIRST_PUBLISHED_YEAR:
         return 0.0
     if year <= LAST_PUBLISHED_YEAR:
@@ -158,6 +176,10 @@ def _path(provision: str, year: int) -> float:
     span = LAST_PUBLISHED_YEAR - GROWTH_MEASURED_FROM
     growth = (path[LAST_PUBLISHED_YEAR] / path[GROWTH_MEASURED_FROM]) ** (1 / span)
     return path[LAST_PUBLISHED_YEAR] * growth ** (year - LAST_PUBLISHED_YEAR)
+
+
+def _path(provision: str, year: int) -> float:
+    return _extended(_published_path(provision), year)
 
 
 @cache
@@ -199,23 +221,17 @@ def part_cost(part: str, year: int) -> float:
 def salt_cap_lift_cost(year: int) -> float:
     """What dropping a permanent $10,000 SALT cap adds to the deficit, $ billions.
 
-    CBO and CRS print one net figure for all the law's changes to itemized
-    deductions, so the cap's own cost is the calculator's, from the same policy
-    that is checked against the Penn Wharton Budget Model's estimate.
+    Penn Wharton's estimate against an extended 2017 law. Its repeal starts with
+    2025 incomes and the extension here with 2026 incomes, so the first year
+    leaves out what the cap on 2025 incomes would still have raised, which its
+    other table prints.
     """
     if year < FIRST_EXPIRED_YEAR:
         return 0.0
-    from .tax_expenditures import create_repeal_salt_cap
-    from .tax_expenditures_core import SaltCapBaseline
-
-    repeal = create_repeal_salt_cap(
-        start_year=FIRST_EXPIRED_YEAR, salt_baseline=SaltCapBaseline.PERMANENT_10K
-    )
-    growth = 1.0 + float(repeal.get_expenditure_data()["growth_rate"])
-    revenue = repeal.estimate_static_revenue_effect(0.0, year=year) * growth ** (
-        year - FIRST_EXPIRED_YEAR
-    )
-    return -revenue + repeal.estimate_behavioral_offset(revenue)
+    cost = _extended(_salt_cap_path("extended_law"), year)
+    if year == FIRST_EXPIRED_YEAR:
+        cost -= _salt_cap_path("expiring_law")[year]
+    return cost
 
 
 @dataclass

@@ -6,16 +6,16 @@ Three scoring modes
 ``TaxCreditPolicy.mode`` selects between:
 
 ``reported``
-    Return the calibrated ``annual_revenue_change_billions`` — the window
-    average fitted to an official score. This is the default (owner
-    Decision 1).
+    Return ``annual_revenue_change_billions`` where a policy carries one, and
+    otherwise the credit change times the number of recipients. This is the
+    default (owner Decision 1).
 
 ``derived``
     Build the counterfactual and reform credit schedules from the policy's own
     fields and score them per unit over the CPS microdata
-    (:mod:`fiscal_model.credits_microdata`). This is the default in the
-    held-out validation path, where reading a constant fitted to the target
-    would be reading the answer key.
+    (:mod:`fiscal_model.credits_microdata`). The extension of the 2017 child
+    credit and the FY2025 budget's childless credit use it, and so does the
+    held-out validation path.
 
 ``current_law``
     Compare a child credit, or the earned income credit for workers without
@@ -23,10 +23,9 @@ Three scoring modes
     (:mod:`fiscal_model.credits_current_law`). The site's two proposals to
     restore the 2021 credits use it. The other two modes start from older law.
 
-The distinction between the first two matters more here than in any other calibrated module: all
-three credit benchmarks carry an annual that is exactly the published target
-divided by ten, so their by-construction error is arithmetic rather than
-evidence (owner Decision 5).
+One comparison still runs on a typed-in amount: ``biden_ctc_2021`` carries its
+published target divided by ten, so its error is arithmetic and not evidence
+(owner Decision 5).
 
 The statutory schedules below are the single source both this module and
 :class:`fiscal_model.microsim.engine.MicroTaxCalculator` read. EITC amounts are
@@ -54,11 +53,9 @@ CREDIT_MODE_CURRENT_LAW = "current_law"
 
 CREDIT_MODES = (CREDIT_MODE_REPORTED, CREDIT_MODE_DERIVED, CREDIT_MODE_CURRENT_LAW)
 
-#: The default mode. Stays ``reported`` until the
-#: derived path beats the fitted one on this module's benchmarks — Decision 1's
-#: own rule. Read ``planning/lanes/L3_credits.md`` §4 before flipping it: with
-#: Decision 5 the fitted rows are the target restated, so "beats fitted" is not
-#: a contest the derived path can win on the carried targets.
+#: The default mode, for Tailor, tracked bills and any raw construction. Lane
+#: REVIEW-todays-law left it as it was so that they keep their behavior; a
+#: factory whose policy is worked out over the microdata names its mode.
 CREDIT_APP_MODE = CREDIT_MODE_REPORTED
 
 #: What ``validation/loo.py`` scores the held-out leg in.
@@ -593,8 +590,9 @@ class TaxCreditPolicy(TaxPolicy):
         When ``annual_revenue_change_billions`` is an explicit window-average
         calibration to an official score, skip additional behavioral haircuts
         so we do not erode a figure that already embeds official assumptions.
-        ``current_law`` mode has no response either: the flat 5% below has no
-        source, and conventional estimates hold work and total income fixed.
+        The two modes that work a credit out over the microdata have no response
+        either: the flat 12% and 5% below have no source, and conventional
+        estimates hold work and total income fixed.
 
         All three live branches carry the **same sign as** ``static_effect``,
         the convention
@@ -609,9 +607,9 @@ class TaxCreditPolicy(TaxPolicy):
         EITC, so no benchmark and no preset reaches the fallback; Tailor and
         the composer do.
         """
-        if (
-            self.annual_revenue_change_billions is not None
-            or self.mode == CREDIT_MODE_CURRENT_LAW
+        if self.annual_revenue_change_billions is not None or self.mode in (
+            CREDIT_MODE_DERIVED,
+            CREDIT_MODE_CURRENT_LAW,
         ):
             return 0.0
 
@@ -623,35 +621,6 @@ class TaxCreditPolicy(TaxPolicy):
 
         # Same sign as the static effect, so the offset erodes it.
         return static_effect * self.labor_supply_elasticity * 0.3
-
-
-CREDIT_VALIDATION_SCENARIOS = {
-    "biden_ctc_2021": {
-        "description": "Biden 2021 ARP-style CTC (permanent)",
-        "policy_factory": "create_biden_ctc_2021",
-        "expected_10yr": -1600.0,
-        "source": "CBO/JCT 2021",
-        "notes": "Actual ARP was 1-year, cost ~$110B",
-    },
-    "ctc_extension": {
-        "description": "Extend current CTC beyond 2025",
-        "policy_factory": "create_ctc_permanent_extension",
-        "expected_10yr": -600.0,
-        "source": "CBO 2024",
-        "notes": "Part of TCJA extension cost",
-    },
-    "biden_eitc_childless": {
-        "description": "Biden childless EITC expansion",
-        "policy_factory": "create_biden_eitc_childless",
-        # Wave 4 target revision (biden_eitc_childless.v2): Treasury FY2025
-        # Green Book prints $162,553M for this row (report p. 242). The live
-        # registry the runners read is validation/scenarios.py; this copy is a
-        # legacy export kept in step with it.
-        "expected_10yr": -162.6,
-        "source": "Treasury FY2025 Green Book (report p. 242)",
-        "notes": "Expand age range and nearly triple credit",
-    },
-}
 
 
 def estimate_credit_cost(policy: TaxCreditPolicy) -> dict:

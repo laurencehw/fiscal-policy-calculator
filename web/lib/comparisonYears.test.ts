@@ -71,8 +71,8 @@ test("no proposal page claims the published figure's own years unless the check 
     assert.doesNotMatch(said, /(score|estimate|figure)'s own|on matched terms|its years, the law|own years|once the question matches/i, info.id);
     if (years.same === false) assert.ok(said.includes(yearsSentence(years)), `${info.id}: ${said}`);
   }
-  assert.ok(apart.includes("salt-cap-repeal") && apart.includes("amt-extend-tcja-relief"), apart.join());
-  assert.ok(!apart.includes("corporate-28pct"));
+  assert.ok(apart.includes("ctc-extension") && apart.includes("amt-extend-tcja-relief"), apart.join());
+  assert.ok(!apart.includes("corporate-28pct") && !apart.includes("salt-cap-repeal"));
 });
 
 test("every benchmark row records the calculator's years", () => {

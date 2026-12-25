@@ -330,11 +330,10 @@ modules:
       family. For the expanded child credit and the larger credit for workers
       without children, I work out each family's taxes under today's credit and
       under the proposal, in every year, for the families in the Census CPS
-      household survey. The older proposal to extend the child credit of the
-      last tax law repeats a yearly amount that was set to match a reference
-      figure I could not trace to any document. Its page compares that amount
-      with a score the Tax Policy Center published. A stress test prices the
-      same credit over the survey without that amount.
+      household survey. An older, archived proposal keeps the child credit from
+      falling back to its earlier, smaller size. For that one I use a copy of the
+      survey adjusted to IRS totals, compare each family's taxes with and without
+      the extension, and show the average of the ten years in every year.
     equations:
       - text: "net_credit = max(0, gross_credit - (agi - threshold) * phase_out_rate)"
         where: >-
@@ -352,8 +351,8 @@ modules:
         where: >-
           credit_change_per_unit is the dollar change per eligible unit,
           units_affected_millions is the affected population in millions, and
-          participation_rate is the take-up share when no fitted annual or CPS
-          derivation is used.
+          participation_rate is the take-up share. This shortcut is for custom
+          credits, where no family-by-family score is used.
         source_symbol: estimate_static_revenue_effect
     source_file: fiscal_model/credits_core.py
     parameter_modules: []
@@ -361,14 +360,11 @@ modules:
     worked_example: ctc-expansion-2021
     shortcuts:
       - >-
-        The extension of the older child credit repeats one amount every year,
-        so its score is not built up from families. The published score it is
-        compared with was not used to set that amount.
-      - >-
         Both restored credits count families at the Census Bureau's own weights.
         The copy of the survey adjusted to IRS totals, which the who-pays tables
         for rate changes and the SALT cap use, has too few of the families that
-        file no return.
+        file no return. The archived extension of the older child credit still
+        uses that copy.
       - >-
         Everyone who qualifies is assumed to claim the credit, and nobody works
         more or less because of it.
@@ -379,6 +375,7 @@ modules:
     drawn_from:
       - fiscal_model/credits_core.py
       - fiscal_model/credits_current_law.py
+      - fiscal_model/credits_microdata.py
       - web/app/methods/page.tsx
 
   - id: tariffs
@@ -431,19 +428,20 @@ modules:
   - id: health
     title: Health and ACA premium credits
     summary: >-
-      I model Affordable Care Act premium tax credits by comparing each
-      household's benchmark silver-plan premium against an income-based premium
-      cap set by federal poverty level brackets. To score a full repeal or
-      extension, I combine CBO's baseline marketplace credit projections with
-      offsetting coverage effects across employer-sponsored insurance, Medicaid
-      and CHIP, and adjacent marketplace lines.
+      To score ending the Affordable Care Act's premium tax credits, I start
+      from CBO's projection of what they cost in each year. I then take off what
+      the government would spend, or lose in tax, on people who move to coverage
+      through a job, to Medicaid or CHIP, or to other subsidized plans. The
+      proposal to bring back the enhanced credits works differently. Its yearly
+      cost was set so that the ten years come to about CBO's own estimate, so
+      that score is not a test of the calculator.
     equations:
-      - text: "subsidy = max(0, benchmark_premium - income * premium_cap)"
+      - text: "score(year) = -credit_cost(year) * (1 - offset_share)"
         where: >-
-          benchmark_premium is the second-lowest silver plan premium, income is
-          household income, and premium_cap is the applicable share of income for
-          the household's federal poverty level bracket.
-        source_symbol: calculate_subsidy
+          This is for ending the credits. credit_cost(year) is CBO's projection
+          of what they cost in the fiscal year, and offset_share is worked out
+          below. A negative score lowers the deficit.
+        source_symbol: baseline_credit_cost
       - text: "offset = (employment_based * rate_esi + medicaid_chip * rate_medicaid + marketplace_net * rate_adjacent) * years / 1e3"
         where: >-
           employment_based, medicaid_chip, and marketplace_net are millions of
@@ -466,8 +464,9 @@ modules:
         split of where people go for coverage is transferred from CBO's
         published score of extending the enhanced credits.
       - >-
-        The yearly cost of extending the enhanced credits was set from CBO's
-        published estimate, so a close match there is not much of a test.
+        The yearly cost of bringing back the enhanced credits was set by hand
+        and grows with CBO's projection of the economy. It is not worked out
+        from enrollment or premiums.
     drawn_from:
       - fiscal_model/ptc.py
       - fiscal_model/pharma.py

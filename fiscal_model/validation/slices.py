@@ -125,6 +125,10 @@ def _summarize_cell(
             "within_15pct": 0,
         }
 
+    # The gaps arrive rounded to one decimal, so an average can fall exactly on a
+    # rounding edge (575.1 over 18 rows is 31.95). There the last bit of the sum
+    # decides the printed figure, and Python 3.12 changed how `sum` adds floats.
+    # `math.fsum` gives every supported version the same total.
     pairs: list[tuple[float, str]] = [
         (float(row["abs_percent_error"]), str(row["policy_id"])) for row in bucket
     ]
@@ -137,7 +141,7 @@ def _summarize_cell(
     by_design: dict[str, list[float]] = {}
     for err, pid in pairs:
         by_design.setdefault(reform_design(pid), []).append(err)
-    design_means = [sum(vals) / len(vals) for vals in by_design.values()]
+    design_means = [math.fsum(vals) / len(vals) for vals in by_design.values()]
 
     median: float | None
     if n < 3:
@@ -154,9 +158,9 @@ def _summarize_cell(
         "label": label,
         "n": n,
         "designs": len(by_design),
-        "mean_abs_error": round(sum(errs) / n, 1),
+        "mean_abs_error": round(math.fsum(errs) / n, 1),
         "design_weighted_mean_abs_error": round(
-            sum(design_means) / len(design_means), 1
+            math.fsum(design_means) / len(design_means), 1
         ),
         "median_abs_error": median,
         "worst_abs_error": round(worst_err, 1),

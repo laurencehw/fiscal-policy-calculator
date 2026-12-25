@@ -366,7 +366,7 @@ test("recordTag, statusNote, estimatesSummary, recordLabel, figureText and basis
   const ids = ["a__tf_2024", "a__pwbm_2024"];
   assert.equal(
     recordTag({ estimate_id: "a__cbo", is_scorecard_target: true }, { tierKey: "fitted", calibratedIds: [] }),
-    "fitted target",
+    "compared here, not a test",
   );
   assert.equal(
     recordTag({ estimate_id: "a__ota", is_scorecard_target: true }, { tierKey: "reconstruction", calibratedIds: [] }),

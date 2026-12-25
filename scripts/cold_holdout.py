@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -59,7 +60,7 @@ from fiscal_model.validation.preregistered import live_cases  # noqa: E402
 from fiscal_model.validation.scorecard import (  # noqa: E402
     ERROR_WHEN_LAST_TESTED,
     GENERIC_CATEGORY,
-    compute_scorecard,
+    cached_default_scorecard,
 )
 
 #: The scorecard's own name for the out-of-sample tier. Aliased rather than
@@ -94,8 +95,12 @@ __all_class_names__ = ("POLICY_CLASS_LABELS", "UNCLASSIFIED_CLASS", "classify_po
 
 
 def build_report() -> dict:
-    """Partition the live scorecard into uncalibrated vs calibrated tiers."""
-    summary = compute_scorecard()
+    """Partition the live scorecard into uncalibrated vs calibrated tiers.
+
+    The scorecard is the process's cached one, because the dashboard and the tests
+    build this report many times and each fresh scorecard takes about 25 seconds.
+    """
+    summary = cached_default_scorecard()
 
     registered = live_cases()
 
@@ -129,13 +134,11 @@ def build_report() -> dict:
 
     uncal = [e for e in summary.entries if e.category == UNCALIBRATED_CATEGORY]
     specialized = [e for e in summary.entries if e.category != UNCALIBRATED_CATEGORY]
-    # Phase E split the specialized tier in two. Entries whose module carries a
-    # constant *fitted* to the benchmark are the calibrated reference set, whose
-    # low error is expected by construction. Entries added by the sectoral
-    # runners (international, trade, pharma, enforcement, climate) and by the
-    # Phase D P.L. 119-21 line-item runner are scored against figures their
-    # modules were never fitted to, so folding them into the calibrated mean
-    # would misdescribe both tiers.
+    # The specialized rows are two tiers. A row whose amount was set from an
+    # existing figure for the policy belongs to the calibrated reference set: it
+    # agrees, or misses, because of that figure. Every other row's amount is
+    # worked out from data or published inputs, so folding the two together would
+    # misdescribe both.
     cal = [e for e in specialized if getattr(e, "calibrated_to_target", True)]
     # A row whose target the ledger has *withdrawn* is neither fitted nor a
     # reconstruction: there is no published figure it reconstructs, so its
@@ -152,8 +155,9 @@ def build_report() -> dict:
         and not getattr(e, "target_retired", False)
     ]
 
-    # Rows that left the reconstruction tier because their module began to
-    # repeat a published amount, at the error each had when it was last a test.
+    # Rows that left the reconstruction tier because their amount came from an
+    # existing figure for the policy, at the error each had when it was last
+    # counted there.
     last_tested = [
         SimpleNamespace(
             policy_id=e.policy_id,
@@ -216,7 +220,9 @@ def build_report() -> dict:
             # decimal, the figure ``entries`` above carries and the figure every
             # lane doc and CLAUDE.md quotes. Summing the unrounded errors instead
             # would put this block a tenth of a point away from the published
-            # record on every class, for no gain in accuracy.
+            # record on every class, for no gain in accuracy. Averages of rounded
+            # figures can fall on a rounding edge, so they are added with ``fsum``,
+            # which gives the same total on every Python version.
             errs = sorted(round(e.abs_percent_difference, 1) for e in rows)
             mid = len(errs) // 2
             median = errs[mid] if len(errs) % 2 else (errs[mid - 1] + errs[mid]) / 2
@@ -226,9 +232,9 @@ def build_report() -> dict:
             out[slug] = {
                 "label": POLICY_CLASS_LABELS.get(slug, slug),
                 "n": len(errs),
-                "mean_abs_error": round(sum(errs) / len(errs), 1),
+                "mean_abs_error": round(math.fsum(errs) / len(errs), 1),
                 "median_abs_error": round(median, 1),
-                "error_mass": round(sum(errs), 1),
+                "error_mass": round(math.fsum(errs), 1),
                 "within_15pct": sum(1 for e in errs if e <= 15.0),
                 "within_25pct": sum(1 for e in errs if e <= 25.0),
                 "policy_ids": sorted(e.policy_id for e in rows),
@@ -251,7 +257,7 @@ def build_report() -> dict:
                 round(entry.abs_percent_difference, 1)
             )
         per_design = {
-            design: sum(errs) / len(errs) for design, errs in buckets.items()
+            design: math.fsum(errs) / len(errs) for design, errs in buckets.items()
         }
         errs = sorted(per_design.values())
         if not errs:
@@ -261,7 +267,7 @@ def build_report() -> dict:
         median = errs[mid] if len(errs) % 2 else (errs[mid - 1] + errs[mid]) / 2
         return {
             "n": len(errs),
-            "mean_abs_error": round(sum(errs) / len(errs), 1),
+            "mean_abs_error": round(math.fsum(errs) / len(errs), 1),
             "median_abs_error": round(median, 1),
             "within_15pct": sum(1 for e in errs if e <= 15.0),
             "within_25pct": sum(1 for e in errs if e <= 25.0),
@@ -332,8 +338,9 @@ def build_report() -> dict:
         "uncalibrated_reconstruction_retired_held_in_place": {
             "summary": _agg(recon + retired),
         },
-        # The same courtesy for rows that stopped being tests because their
-        # module now repeats a published amount.
+        # The same courtesy for rows that stopped counting as tests: their
+        # module repeats a published amount, or their amount was set by hand to
+        # reach a figure for the policy.
         "uncalibrated_reconstruction_carried_put_back": {
             "summary": _agg(recon + last_tested),
             "policy_ids": sorted(e.policy_id for e in last_tested),
@@ -471,7 +478,7 @@ def _print_human(report: dict) -> None:
 
     print()
     print("-" * 72)
-    print("CALIBRATED REFERENCE MODELS (low error expected by construction)")
+    print("CALIBRATED REFERENCE MODELS (amount set from an existing figure)")
     print("-" * 72)
     c = cal["summary"]
     print(
@@ -480,8 +487,9 @@ def _print_human(report: dict) -> None:
         f"within 25%: {c['within_25pct']}/{c['n']}"
     )
     print(
-        "  These are tuned to reproduce their targets, or repeat an amount an\n"
-        "  agency published; they are not evidence of predictive accuracy."
+        "  These repeat an amount an agency published, or were set by hand to reach\n"
+        "  an existing figure for the policy, today's or an older one; they are not\n"
+        "  evidence of predictive accuracy."
     )
     repeated = sum(1 for e in cal["entries"] if e.get("carried_from_published"))
     if repeated:
@@ -514,10 +522,9 @@ def _print_human(report: dict) -> None:
             f"within 25%: {r['within_25pct']}/{r['n']}"
         )
         print(
-            "  Sectoral modules (international, trade, pharma, enforcement,"
-            " climate)\n  scored against targets they were never fitted to."
-            " Large misses here are\n  findings about those modules; each"
-            " carries a known-limitations note and\n  none was retuned."
+            "  Modules that work the amount out from data or published inputs."
+            " Large\n  misses here are findings about those modules; each"
+            " carries a\n  known-limitations note and none was retuned."
         )
         r_model_est = r.get("model_estimate_targets", 0)
         if r_model_est:
@@ -529,9 +536,9 @@ def _print_human(report: dict) -> None:
         if put_back and put_back["policy_ids"]:
             p = put_back["summary"]
             print(
-                f"  {len(put_back['policy_ids'])} rows left this tier when their"
-                " module began to repeat published\n  amounts. With them put back at"
-                f" the error each had then: {p['n']} @ {p['mean_abs_error']}%."
+                f"  {len(put_back['policy_ids'])} rows left this tier because their"
+                " amount came from an existing figure\n  for the policy. With them put"
+                f" back at the error each had then: {p['n']} @ {p['mean_abs_error']}%."
             )
         _print_published_targets(report["uncalibrated_reconstruction_published_targets"])
 

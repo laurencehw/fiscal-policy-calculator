@@ -94,7 +94,7 @@ test("journalistExamples builds three distinct quoting guides from live site_dat
   const [strictest, fitted, pre2025] = examples;
   assert.equal(strictest.pre2025Law, false);
   assert.equal(fitted.tierKey, "fitted");
-  assert.ok(fitted.guide.sentence.includes("set from published scores"));
+  assert.ok(fitted.guide.sentence.includes("was set from an existing figure"));
   assert.equal(pre2025.pre2025Law, true);
   assert.ok(pre2025.guide.sentence.includes("before July 2025"));
 

@@ -13,7 +13,7 @@ export function GET() {
   const site = siteUrl();
   return json({
     ...provenance(data, site),
-    note: "Report the tiers separately. The pre-registered rows were registered before they were first scored, but later fixes studied where they missed, so that tier is closer to a development set than to a sealed test. Calibrated rows are set from existing scores, so their gaps are not a test. When present, the sealed checks are a separate tier and are never pooled with the others.",
+    note: "Report the tiers separately. The pre-registered rows were registered before they were first scored, but later fixes studied where they missed, so that tier is closer to a development set than to a sealed test. Calibrated rows are set from existing figures for the policy, so their gaps are not a test. When present, the sealed checks are a separate tier and are never pooled with the others.",
     links: { rows: `${site}${API_BASE}/validation/rows` },
     validation: validationSummary(data),
   });

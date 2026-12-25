@@ -20,10 +20,12 @@ moved on to another design carries its own ``expected_10yr`` instead, which
 
 **Nothing was retuned to close a gap.** Several of these reconstructions miss
 badly. Every one of those is reported as ``Poor`` with a ``known_limitations``
-note naming the structural cause. Where the module *does* carry a constant
-fitted to its benchmark (the IRA-repeal annual), the scenario records
-``calibrated_to_target=True`` so a near-zero error is read as bookkeeping rather
-than skill. **The two tariff entries that
+note naming the structural cause. Where the module's amount *was* set by hand
+to reach a figure for the policy (the IRA-repeal annual, the carbon tax's
+effectiveness factor and the GILTI adjustments), the scenario records
+``calibrated_to_target=True``, so the row is not read as a test. Each of those
+figures has since been replaced, and the gap is the distance between the old one
+and the new. **The two tariff entries that
 used to carry that flag no longer do**: lane L8 replaced the 70% universal
 coverage rate with a Census-derived figure and deleted the 50% China coverage
 rate outright, so no ``TRADE_BASELINE`` constant is fitted to any target and

@@ -176,8 +176,10 @@ years <- one$conventional$year_by_year`}</code>
         <p>
           A snapshot carries the same caveats as the pages. Report the validation tiers separately. I registered the
           pre-registered rows before scoring them, though I later studied their misses to fix the model. I never used
-          the sealed checks to fix the model. I set the calibrated presets from existing scores, so a close match
-          there is not a test. <Link href="/methods">Methods</Link> explains each tier. Snapshots written from December 2026 also
+          the sealed checks to fix the model. I set the calibrated presets from existing figures, so how close they
+          come is not a test. Since 25 December 2026 that group holds every row whose amount was ever set that way,
+          also where the figure has since been replaced, and the field <code>fitted_held_in_place</code> is gone.{" "}
+          <Link href="/methods">Methods</Link> explains each tier. Snapshots written from December 2026 also
           carry the sealed checks and every benchmark row with its tier. Presets scored against law from before July
           2025 say so in their <code>law_status</code> field. The five tariff presets are measured against the
           tariffs in place in 2024, and the IRS funding preset against the law before the 2022 act that provided

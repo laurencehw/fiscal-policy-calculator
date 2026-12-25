@@ -137,13 +137,13 @@ test("a card's gap drivers come only from approved explanations", async () => {
   assert.equal(gap.href, "/audit#bench-foreign_profits_full_rate");
   // The card is FY2026-2035 and CBO's row FY2027-2036, so the check's own figure is given.
   assert.match(gap.check, /^On the published figure's own terms \(FY2027-2036\) the calculator scores -\$[\d,.]+B, 36\.1% from it\.$/);
-  // This check ran on the card's years, but the published figure covers others.
+  // The published figure covers the card's years, but this check ran on others.
   assert.match(
-    compareCards(["amt-extend-tcja-relief"])[0].gap!.check,
-    /^The published figure covers FY2025-2034\. In its check, run on FY2026-2035, the calculator scores \+\$[\d,.]+B, \d+\.\d% from it\.$/,
+    compareCards(["tariff-china-60pct"])[0].gap!.check,
+    /^The published figure covers FY2026-2035\. In its check, run on FY2025-2034, the calculator scores -\$[\d,.]+B, \d+\.\d% from it\.$/,
   );
   // Every card with drivers maps to an approved row and only approved labels.
-  for (const card of compareCards(Object.keys(approved!.rows).length ? ["salt-cap-repeal", "tariff-universal-10pct", "amt-extend-tcja-relief"] : [])) {
+  for (const card of compareCards(Object.keys(approved!.rows).length ? ["corporate-15pct", "tariff-universal-10pct", "tariff-china-60pct"] : [])) {
     for (const label of card.gap?.drivers ?? []) assert.ok(Object.values(approved!.cause_labels).includes(label), label);
   }
 });

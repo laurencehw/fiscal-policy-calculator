@@ -6,15 +6,17 @@ a badge that says what kind of row it is. The three tiers mean different things
 and must never be collapsed into one "validated within X%" claim (CLAUDE.md,
 "Model maturity"):
 
-* **fitted** — a module constant was set to reproduce this target. Agreement is
-  bookkeeping: 20 rows at a 1.3% mean. The badge says *calibrated*, not
-  "Excellent"; the rating there is measuring arithmetic.
-* **reconstruction** — a published figure no constant is fitted to. 21 rows at a
-  **70.4%** mean, from 1.1% to **701.0%**. This is where the tariff, pharma,
-  international, enforcement and climate presets sit, and until H6 none of them
-  carried a badge at all.
+* **fitted** — the row's amount was typed in or set by hand to reach an existing
+  figure for the policy, the one it is compared with or an older one, or it
+  repeats published amounts. How close it comes is not a test, so the badge says
+  *calibrated* and never "Excellent".
+* **reconstruction** — worked out from data and published inputs, so the gap to
+  the published figure is a finding.
 * **out-of-sample** — a pre-registered Tier 1 row, entered before it was ever
-  scored. 3 rows at a 9.9% mean. The only genuine skill claim in the set.
+  scored. The only genuine skill claim in the set.
+
+How many rows sit in each tier and how far off they are is in the generated
+report, ``fiscal_model/data_files/validation/current_evidence.json``.
 
 Keyed by **stable preset id**, never by the display label. Labels embed the
 score and are rewritten whenever a target moves (``target_revisions.py`` has
@@ -45,79 +47,79 @@ from fiscal_model.preset_ids import (
 #: pinned equal to the set of presets carrying a ``CBO_SCORE_MAP``
 #: ``official_score`` by ``tests/test_no_headline_without_row.py``: a preset
 #: that prints an official figure without a row, or a badge for a preset with no
-#: official figure, are both failures.
+#: official figure, are both failures. A row's tier and gap are in the scorecard.
+#: They were copied beside each line here once, and went stale.
 PRESET_ID_TO_SCORECARD_ID: dict[str, str] = {
-    "tcja-full-extension": "tcja_full_extension",  # repeats published amounts
-    "tcja-extension-no-salt-cap": "tcja_no_salt_cap",  # repeats published amounts
-    "tcja-rates-only": "tcja_rates_only",  # repeats published amounts
-    "corporate-28pct": "corporate_28_current_law",  # reconstruction, 32.0%
-    "corporate-15pct": "corporate_15_current_law",  # reconstruction, 15.6%
-    "ctc-expansion-2021": "ctc_2021_current_law",  # reconstruction, 5.0%
-    "ctc-extension": "ctc_extension",  # reconstruction, 13.4%
-    "eitc-childless-expansion": "eitc_childless_2021_indexed",  # reconstr., 2.5%
-    "estate-extend-tcja": "extend_tcja_exemption",  # fitted, 0.0%
-    "estate-exemption-3-5m": "biden_estate_reform",  # reconstruction, 22.9%
-    "estate-repeal": "eliminate_estate_tax",  # reconstruction, 1.1%
-    "ss-cap-90pct": "ss_cap_90_pct",  # reconstruction, 10.5%
-    "ss-donut-250k": "ss_donut_250k",  # reconstruction, 17.1%
-    "ss-cap-eliminate": "ss_eliminate_cap",  # reconstruction, 10.9%
-    "niit-expand": "expand_niit",  # repeats published amounts
-    "amt-extend-tcja-relief": "extend_tcja_amt",  # reconstruction, 66.8%
-    "amt-repeal-individual": "amt_repeal_current_law",  # reconstruction, 72.5%
-    "amt-repeal-corporate": "repeal_corporate_amt",  # fitted, 0.0%
-    "aca-ptc-extend-enhanced": "extend_enhanced_ptc",  # reconstruction, 4.6%
-    "aca-ptc-repeal": "repeal_ptc",  # reconstruction, 29.6%
-    "cap-employer-health-exclusion": "employer_health_limit_median",  # rec., 20.6%
-    "salt-cap-repeal": "repeal_salt_cap",  # reconstruction, 1.1%
-    "step-up-basis-eliminate": "gains_at_death_no_exemption",  # reconstr., 48.3%
-    "charitable-deduction-cap": "cap_charitable",  # reconstruction, 12.5%
-    # Lane BL2: OCACT's paths in dollars, unfitted reconstructions.
+    "tcja-full-extension": "tcja_full_extension",
+    "tcja-extension-no-salt-cap": "tcja_no_salt_cap",
+    "tcja-rates-only": "tcja_rates_only",
+    "corporate-28pct": "corporate_28_current_law",
+    "corporate-15pct": "corporate_15_current_law",
+    "ctc-expansion-2021": "ctc_2021_current_law",
+    "ctc-extension": "ctc_extension",
+    "eitc-childless-expansion": "eitc_childless_2021_indexed",
+    "estate-extend-tcja": "extend_tcja_exemption",
+    "estate-exemption-3-5m": "biden_estate_reform",
+    "estate-repeal": "eliminate_estate_tax",
+    "ss-cap-90pct": "ss_cap_90_pct",
+    "ss-donut-250k": "ss_donut_250k",
+    "ss-cap-eliminate": "ss_eliminate_cap",
+    "niit-expand": "expand_niit",
+    "amt-extend-tcja-relief": "extend_tcja_amt",
+    "amt-repeal-individual": "amt_repeal_current_law",
+    "amt-repeal-corporate": "repeal_corporate_amt",
+    "aca-ptc-extend-enhanced": "extend_enhanced_ptc",
+    "aca-ptc-repeal": "repeal_ptc",
+    "cap-employer-health-exclusion": "employer_health_limit_median",
+    "salt-cap-repeal": "salt_cap_repeal_current_law",
+    "step-up-basis-eliminate": "gains_at_death_no_exemption",
+    "charitable-deduction-cap": "cap_charitable",
+    # Lane BL2: OCACT's paths in dollars.
     "ss-chained-cpi-cola": "ss_chained_cpi_cola",
     "ss-cover-state-local": "ss_cover_state_local",
-    # Lane BL1: priced from tax year 2025 claims, unfitted reconstructions.
+    # Lane BL1: priced from tax year 2025 claims.
     "tips-deduction-permanent": "keep_tips_deduction",
     "overtime-deduction-permanent": "keep_overtime_deduction",
     "senior-deduction-permanent": "keep_senior_deduction",
     "car-loan-interest-deduction-permanent": "keep_car_loan_deduction",
     # ── added by H6: a row existed for every one of these; no badge did ──
-    "top-rate-39-6": "biden_high_income_tax",  # out-of-sample, 38.8%
+    "top-rate-39-6": "biden_high_income_tax",
     # ultra-millionaire-surtax-3pp and medicare-surcharge-2pp sat here
     # until lane R2 retired both scorecard rows: neither target could be
     # traced to any published document, so both presets lost their
     # CBO_SCORE_MAP official_score and a badge with no row would be a
     # claim with nothing behind it. Both presets still score and still
     # show the model's own estimate.
-    "gilti-reform": "foreign_profits_full_rate",  # reconstruction, 36.1%
-    "fdii-repeal": "export_deduction_repeal",  # reconstruction, 33.6%
-    "pillar-two-adoption": "pillar_two_adoption",  # reconstruction, 23.5% (range)
-    "international-package": "biden_full_international",  # reconstruction, 44.1%
-    "irs-enforcement-ira": "ira_enforcement",  # reconstruction, 6.7%
-    "irs-enforcement-double": "irs_money_restored",  # reconstruction, 3.7% (range)
-    "drug-negotiation-expand": "expand_drug_negotiation",  # reconstruction, 93.3%
-    "insulin-cap-universal": "universal_insulin_cap",  # reconstruction, 39.0%
-    "drug-reference-pricing": "international_reference_pricing",  # reconstr., 701.0%
-    "tariff-universal-10pct": "trump_universal_10",  # reconstruction, 42.0%
-    "tariff-china-60pct": "trump_china_60",  # reconstruction, 44.3%
-    "tariff-auto-25pct": "auto_tariff_25",  # reconstruction, 52.8%
-    "tariff-steel-aluminum-25pct": "steel_tariff_25",  # reconstruction, 73.4%
-    "tariff-reciprocal": "reciprocal_tariffs",  # reconstruction, 6.9% (range)
-    "ira-clean-energy-repeal": "repeal_ira_credits",  # fitted, 0.0%
-    "carbon-tax-50": "carbon_tax_50",  # reconstruction, 8.6%
-    "ev-credit-repeal": "repeal_ev_credits",  # reconstruction, 25.3%
+    "gilti-reform": "foreign_profits_full_rate",
+    "fdii-repeal": "export_deduction_repeal",
+    "pillar-two-adoption": "pillar_two_adoption",
+    "international-package": "biden_full_international",
+    "irs-enforcement-ira": "ira_enforcement",
+    "irs-enforcement-double": "irs_money_restored",
+    "drug-negotiation-expand": "expand_drug_negotiation",
+    "insulin-cap-universal": "universal_insulin_cap",
+    "drug-reference-pricing": "international_reference_pricing",
+    "tariff-universal-10pct": "trump_universal_10",
+    "tariff-china-60pct": "trump_china_60",
+    "tariff-auto-25pct": "auto_tariff_25",
+    "tariff-steel-aluminum-25pct": "steel_tariff_25",
+    "tariff-reciprocal": "reciprocal_tariffs",
+    "ira-clean-energy-repeal": "repeal_ira_credits",
+    "carbon-tax-50": "carbon_tax_50",
+    "ev-credit-repeal": "repeal_ev_credits",
 }
 
 #: The 24 presets :data:`PRESET_TO_SCORECARD_ID` carried before H6, kept as its
 #: membership **unchanged and on purpose**.
 #:
-#: Two modules outside this one read that map's membership as a *claim*:
-#: ``composer._tier_for`` returns ``"calibrated"`` on it, and
-#: ``ui/tabs/results_summary._resolve_tier`` renders "Calibrated reference" on
-#: it and "Benchmarked preset" otherwise. Widening it would relabel every
-#: tariff, pharma and enforcement preset "Calibrated reference" on a surface a
-#: user reads — a false claim, and a worse one than a missing badge. So the new
+#: ``composer._tier_for``, part of the old package code, reads that map's
+#: membership as a *claim* and returns ``"calibrated"`` on it. Widening it would
+#: extend the claim to every tariff, pharma and enforcement preset, so the new
 #: coverage lands in :data:`PRESET_ID_TO_SCORECARD_ID`, which
-#: :func:`get_validation_badge` reads, and those two call sites are left for
-#: their own owners to route through :func:`badge_tier`.
+#: :func:`get_validation_badge` reads. The membership is not the calibrated tier
+#: today: most of the 24 are worked out from data now. Ask
+#: :func:`is_calibrated_reference`, as the result page has done since
+#: 2026-12-24.
 LEGACY_CALIBRATED_PRESET_IDS: frozenset[str] = frozenset(
     {
         "tcja-full-extension",
@@ -165,19 +167,19 @@ LEGACY_CALIBRATED_PRESET_IDS: frozenset[str] = frozenset(
 #: asserts they *still* diverge, and the registry cannot rot into a blanket
 #: exemption.
 #:
-#: ``baseline`` is the third kind and the sharpest, because here the divergence
-#: is the *point* rather than a residue: the app scores **current law** and the
-#: benchmark scores **its own document's** counterfactual. Three presets carry
-#: it, ``top-rate-39-6``, ``salt-cap-repeal`` and ``estate-exemption-3-5m``. For
-#: SALT the two are worth a factor of six to each other
-#: (Penn Wharton prices repealing the cap at $1,169B against a permanent
-#: $10,000 cap and at $197B against a world where it lapses, in the same
-#: paper). A benchmark that moved onto current law would stop checking its
-#: document, and an app that stayed on the document's baseline would print a
-#: number for a reform that does not exist until 2030. So both are right and
-#: the badge is the thing that cannot say it — which is why
-#: ``results_summary.salt_current_law_caption`` carries the sentence and this
-#: entry carries the measurement. Asserted to persist, like ``runner_shape``.
+#: ``baseline`` is the third kind: the app scores **today's law** and the row
+#: scores the law **its own document** was measured against. Two presets carry it,
+#: ``top-rate-39-6`` and ``estate-exemption-3-5m``. A row moved onto today's law
+#: would stop checking its document, and a page left on the document's law would
+#: print a number for a change that no longer exists, so both are right and the
+#: entry says how far apart they are. Asserted to persist, like ``runner_shape``.
+#:
+#: ``salt-cap-repeal`` was the third until 2026-12-24. Its row priced ending a
+#: permanent $10,000 cap with a typed-in amount, so the check beside the page's
+#: headline ran neither the page's law nor its method
+#: (``planning/lanes/REVIEW_older_figures.md``). The page is now compared with a
+#: score on today's law. ``tests/test_tuned_rows.py`` compares every row's policy
+#: with its page's, field by field.
 HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     "tcja-full-extension": (
         "runner_shape",
@@ -302,18 +304,12 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
         "planning/lanes/REVIEW_social_security_cap.md.",
     ),
     "salt-cap-repeal": (
-        "baseline",
-        "app +740.3 vs row +1,155.6 (35.9%): the app scores current law and "
-        "the row scores PWBM's own baseline. P.L. 119-21 sec. 70120 sets the "
-        "SALT cap at $40,400 in 2026 rising 1%/yr through 2029 and $10,000 "
-        "from 2030, while PWBM's Table 3 prices repeal against a permanent "
-        "$10,000 cap -- and the same paper prices it at $197B against a "
-        "baseline where the cap lapses, so the counterfactual is worth a "
-        "factor of six here and cannot be left implicit. The benchmark stays "
-        "on its document's baseline (validation/scenarios.SALT_SCORING_"
-        "BASELINES) because that is what a benchmark is for; the app scores "
-        "the law. `results_summary.salt_current_law_caption` says so beside "
-        "the headline. See planning/lanes/SALT_current_law_baseline.md.",
+        "runner_shape",
+        "app +740.3 vs row +786.5 (5.9%), measured 2026-12-24: the same repeal on "
+        "the law in force, FY2026-2035 for the page and FY2027-2036 for the row, "
+        "as in Tax Foundation's estimate. The cap is $40,400 in 2026 and $10,000 "
+        "from 2030, so the later window has one more year of the larger cost. See "
+        "planning/lanes/REVIEW_older_figures.md.",
     ),
     "ctc-expansion-2021": (
         "runner_shape",
@@ -400,8 +396,8 @@ TIER_LABELS: dict[str, str] = {
 #: One sentence per tier, with no figure in it. The figures go in the caption.
 TIER_NOTES: dict[str, str] = {
     TIER_FITTED: (
-        "reproduces its published target by construction (calibrated) — "
-        "agreement here is bookkeeping, not an independent test"
+        "its amount was set from an existing figure for this policy "
+        "(calibrated), so how close it comes is not an independent test"
     ),
     TIER_RECONSTRUCTION: (
         "an unfitted reconstruction: no constant in the model is fitted to this "
@@ -592,6 +588,12 @@ def _provenance_clause(entry: dict) -> str:
     return " That figure is not a published score of this policy."
 
 
+#: A calibrated row this close to its figure reproduces it. A wider gap has some
+#: other cause, most often an amount that was set to an older figure, and the
+#: caption prints the gap.
+_REPRODUCES_WITHIN_PCT = 1.0
+
+
 def _caption(entry: dict, tier: str) -> str:
     """One short, tier-correct sentence. Never a "validated within X%" claim."""
     source = _source(entry)
@@ -601,10 +603,16 @@ def _caption(entry: dict, tier: str) -> str:
             f"Repeats published amounts, so matching {official} ({source}) is not a "
             "test of the calculator."
         )
-    elif tier == TIER_FITTED:
+    elif tier == TIER_FITTED and entry["abs_pct"] <= _REPRODUCES_WITHIN_PCT:
         head = (
             f"Calibrated to reproduce {official} ({source}) — agreement is by "
             "construction, not an independent test."
+        )
+    elif tier == TIER_FITTED:
+        head = (
+            f"Calibrated, {entry['abs_pct']:.1f}% from {official} ({source}) — the "
+            "amount was set from an existing figure for this policy, so the gap is "
+            "not a test of the calculator."
         )
     elif tier == TIER_OUT_OF_SAMPLE:
         head = (

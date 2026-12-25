@@ -69,7 +69,7 @@ QUOTED_ROW_IDS: tuple[str, ...] = (
     "biden_ctc_2021",
     "biden_estate_reform",  # reconstruction since lane REVIEW-todays-law
     "repeal_corporate_amt",
-    "cap_employer_health",
+    "extend_enhanced_ptc",
     # The reconstruction row the Methodology page explains.
     "ss_donut_250k",
 )
@@ -278,7 +278,6 @@ def build_payload(
         "out_of_sample_rows": out_of_sample_rows,
         "calibrated": {
             "fitted": _summary(calibrated_tiers["fitted"]),
-            "fitted_held_in_place": _summary(calibrated_tiers["fitted_held_in_place"]),
             "reconstruction": _summary(calibrated_tiers["reconstruction"]),
             "reconstruction_retired_held_in_place": _summary(
                 calibrated_tiers["reconstruction_retired_held_in_place"]
@@ -309,6 +308,12 @@ def build_payload(
             "mean_abs_error": _round1(loo_suite["mean_abs_percent_error"]),
             "median_abs_error": _round1(loo_suite["median_abs_percent_error"]),
             "within_15pct": int(loo_suite["within_15pct"]),
+            # The rows that still had a typed-in amount to take away. The others
+            # are worked out for the scorecard too, so there they repeat its gap.
+            "held_out_n": int(loo_suite["n_held_out"]),
+            "held_out_mean_abs_error": _round1(
+                loo_suite["held_out_mean_abs_percent_error"]
+            ),
         },
         "distribution_tests": [_distribution_test(row) for row in distribution_tests],
         "quoted_rows": quoted_rows,
@@ -394,8 +399,8 @@ def class_mean_range() -> tuple[dict[str, Any], dict[str, Any]] | None:
 
 
 def calibrated(tier: str) -> dict[str, Any] | None:
-    """``fitted``, ``fitted_held_in_place``, ``reconstruction`` or
-    ``reconstruction_retired_held_in_place``."""
+    """``fitted``, ``reconstruction`` or one of the second readings beside them,
+    such as ``reconstruction_retired_held_in_place``."""
     return _section("calibrated", tier)
 
 

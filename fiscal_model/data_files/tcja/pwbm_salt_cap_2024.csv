@@ -1,0 +1,18 @@
+# What ending the $10,000 cap on the state and local tax deduction adds to the deficit.
+# Source: Penn Wharton Budget Model, "Lifting the SALT Cap: Estimated Budgetary
+#   Effects, 2024 and Beyond", 8 February 2024, with an addendum of 17 September
+#   2024,
+#   https://budgetmodel.wharton.upenn.edu/issues/2024/2/8/lifting-the-salt-cap-budget-effect
+#   (read 2026-12-24), the "Repeal SALT Cap" row of Tables 1 and 3.
+# Billions of dollars, fiscal years. The tables print revenue losses; they are
+#   costs here, so the signs are turned around.
+# expiring_law: Table 1, "Policy Options for the SALT Cap Against Current Law
+#   Baseline FY24-33". The cap ends for incomes of 2024 and 2025, after which the
+#   2017 law's cap would have expired.
+# extended_law: Table 3, "Against Extended TCJA FY25-34". The cap ends for incomes
+#   of 2025 and after, under a 2017 law made permanent.
+# printed_total is the source's own. The extended_law years add up to 1,170.
+# An empty cell is a year the table does not cover.
+baseline,fy2024,fy2025,fy2026,fy2027,fy2028,fy2029,fy2030,fy2031,fy2032,fy2033,fy2034,printed_total
+expiring_law,48,98,51,0,0,0,0,0,0,0,,197
+extended_law,,49,102,107,112,118,124,130,136,143,149,1169

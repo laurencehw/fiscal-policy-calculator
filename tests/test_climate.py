@@ -6,7 +6,6 @@ climate-related fiscal policies. Validates against CBO estimates
 and tests revenue, emissions, and behavioral effects.
 
 References:
-- CBO (2024): Budgetary Effects of IRA Energy-Related Tax Provisions
 - EPA (2023): Social Cost of Carbon — $51/ton (Biden administration)
 - EIA (2024): U.S. emissions baseline and energy outlook
 """

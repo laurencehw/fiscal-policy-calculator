@@ -36,19 +36,16 @@ The three consequences a revision has, all of them deliberate
 1. **The transcription stops disagreeing.** ``benchmark_sources`` flips from
    ``line_item_differs`` to ``line_item`` once the carried target *is* the
    published figure. The gap does not vanish, it moves onto this ledger.
-2. **A fitted row becomes an unfitted one.** A module constant fitted to the
-   superseded figure is, by definition, not fitted to the live one.
-   :func:`target_was_revised` is what ``scorecard.py`` reads to turn
-   ``calibrated_to_target`` off, so the entry is reported in the
-   *reconstruction* tier where a miss is a finding rather than in the fitted
-   tier where a miss is a regression. This is a correction to a claim the flag
-   makes about provenance, not a relaxation of a gate: retuning the constant to
-   the new target would be the relaxation, and is forbidden.
-3. **The headline moves, and it should.** Correcting a target the constants
-   were fitted to converts a 0% row into a real miss. Both readings — the
-   fitted tier with the row held in it, and the fitted tier with the row moved
-   out — are reported in ``planning/lanes/PROVENANCE_amt_insulin.md``. Neither
-   is quoted without the other.
+2. **The row keeps its tier.** An amount set to reach the superseded figure
+   still came from an answer, so its row stays with the tuned rows, where an
+   error is not read as accuracy, and ``ScorecardEntry.set_from_older_figure``
+   says which rows those are: their error is the distance between two outside
+   figures. Until lane REVIEW-older-figures a revision moved such a row into the
+   *reconstruction* tier, whose rows are described as never tuned to their
+   answers. Retuning the constant to the new target is forbidden, now as then.
+3. **The headline moves, and it should.** Correcting a target that an amount was
+   set to reach turns a 0% row into a visible gap, and the tuned tier's average
+   moves with it.
 
 The third state: retirement
 ---------------------------
@@ -3290,9 +3287,8 @@ def retired_targets() -> tuple[CalibratedTarget, ...]:
 def target_was_revised(policy_id: str) -> bool:
     """Whether this benchmark's target has been moved by this ledger.
 
-    ``scorecard.py`` reads this to turn ``calibrated_to_target`` off: a module
-    constant fitted to the superseded figure is not fitted to the live one, and
-    the flag asserts precisely that relationship.
+    That says nothing about the row's tier, which depends on where the
+    calculator's amount came from and not on what it is compared with.
     """
     return bool(superseded_targets_for(policy_id))
 
@@ -3300,14 +3296,11 @@ def target_was_revised(policy_id: str) -> bool:
 def target_was_retired(policy_id: str) -> bool:
     """Whether this benchmark's target has been **withdrawn** by this ledger.
 
-    Read by ``scorecard.py`` for the same reason ``target_was_revised`` is: a
-    constant fitted to a figure the ledger has withdrawn is not fitted to
-    anything live, so the row leaves the fitted tier. It leaves the
-    *reconstruction* tier's mean too — there is no target to be measured
-    against — which is why the scorecard counts retired rows separately and the
-    dashboard prints the reading with them folded back in. Dropping a row from
-    a mean without printing the mean it was in is how a withdrawal becomes an
-    improvement.
+    With its target withdrawn a row has nothing to be compared with, so it
+    leaves the mean of whichever tier it was in. That is why the scorecard counts
+    retired rows separately and the dashboard prints the reading with them folded
+    back in. Dropping a row from a mean without printing the mean it was in is how
+    a withdrawal becomes an improvement.
     """
     return bool(retired_target_for(policy_id))
 

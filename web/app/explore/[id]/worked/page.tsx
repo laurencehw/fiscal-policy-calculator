@@ -6,7 +6,7 @@ import { WhyDiffer } from "@/components/WhyDiffer";
 import { publishedWindow, termsOfRun } from "@/lib/comparisonYears";
 import { manifest, missExplanations, preset, presets, snapshotFile, snapshotIndex } from "@/lib/data";
 import { SOURCES, explainDisagreement, type Source } from "@/lib/disagreement";
-import { money, presetDisplayName, shortLabel } from "@/lib/format";
+import { money, organization, pct, presetDisplayName, shortLabel } from "@/lib/format";
 import { pageMeta } from "@/lib/meta";
 import { publishedScore } from "@/lib/scoreparts";
 import { longDate, versionRef } from "@/lib/share";
@@ -43,7 +43,7 @@ function load(id: string) {
   if (!d) return null;
   const w = workedComparison({
     name,
-    subject: spec.subject,
+    spec,
     d,
     pageWindow: c.budget_window,
     pageBaseline,
@@ -59,7 +59,7 @@ function load(id: string) {
       value: snapshotFile(entry).data.presets.find((p) => p.id === id)?.conventional.ten_year_deficit_impact ?? null,
     })),
   );
-  return { c, d, w, name, pub, history, limitations: c.credibility?.limitations ?? [] };
+  return { c, d, w, name, pub, who: organization(pub.source), spec, history, limitations: c.credibility?.limitations ?? [] };
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -68,7 +68,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!data) return {};
   return pageMeta({
     title: `${data.name}: a worked comparison`,
-    description: `Why the calculator's ${money(data.w.pageValue)} and ${data.pub.source}'s ${money(data.w.published)} differ, step by step.`,
+    description: `Why the calculator's ${money(data.w.pageValue)} and ${data.who}'s ${money(data.w.published)} differ, step by step.`,
     path: `/explore/${id}/worked`,
   });
 }
@@ -77,7 +77,7 @@ export default async function WorkedComparisonPage({ params }: { params: Promise
   const { id } = await params;
   const data = load(id);
   if (!data) notFound();
-  const { d, w, name, pub, history, limitations } = data;
+  const { d, w, name, pub, who, spec, history, limitations } = data;
   const m = manifest();
   const ref = versionRef(m.scores_date, m.scores_fingerprint);
   const site = siteUrl();
@@ -88,10 +88,11 @@ export default async function WorkedComparisonPage({ params }: { params: Promise
     <article className="reading worked">
       <header>
         <span className="eyebrow">Worked comparison · figures of {longDate(m.scores_date ?? "")}</span>
-        <h1>{name}: why two careful estimates differ</h1>
+        <h1>{name}: why two estimates differ</h1>
         <p className="sentence">
-          The calculator and {pub.source} have both estimated this reform, and their figures look far apart. This page
-          takes the gap apart one step at a time, from the same figures the <Link href={`/explore/${id}`}>proposal page</Link>{" "}
+          The calculator and {who} have both estimated this reform, and their figures are{" "}
+          {w.visiblePct === null ? "" : `${pct(w.visiblePct)} `}apart. This page takes the gap apart one step at a time,
+          from the same figures the <Link href={`/explore/${id}`}>proposal page</Link>{" "}
           shows. Positive figures add to the deficit.
         </p>
       </header>
@@ -126,7 +127,7 @@ export default async function WorkedComparisonPage({ params }: { params: Promise
           <WhyDiffer id="worked-steps" d={d} producer={pub.source} />
           {limitations.length ? (
             <>
-              <h3>What the published figure assumes that this page does not</h3>
+              <h3>What to know about the calculator&apos;s figure</h3>
               <ul>
                 {limitations.map((l) => (
                   <li key={l}>{l}</li>
@@ -141,11 +142,11 @@ export default async function WorkedComparisonPage({ params }: { params: Promise
         <h2 id="worked-quote">3. Quote it</h2>
         <p className="quotetext">{w.reporterSentence}</p>
         <p className="foot">
-          <CopyButton text={w.reporterSentence} label="Copy sentence" />
+          <CopyButton text={w.reporterSentence} label="Copy text" />
           <DownloadText text={text} file={`${id}-worked-comparison.txt`} label="Download the brief for reporters" />
         </p>
         <p className="note">
-          The file carries every figure with its producer, years and baseline, the steps above, this sentence, the
+          The file carries every figure with its producer, years and baseline, the steps above, this text, the
           proposal&apos;s history and a link to each dated version.
         </p>
       </section>
@@ -168,13 +169,13 @@ export default async function WorkedComparisonPage({ params }: { params: Promise
         ) : null}
         <p className="note">
           Each date opens the proposal page as it stood. <Link href="/changes">Everything that changed</Link> lists the
-          reasons, and the <Link href={`/audit#bench-${WORKED[id].row}`}>audit row</Link> holds the published source.
+          reasons, and the <Link href={`/audit#bench-${spec.row}`}>audit row</Link> holds the published source.
         </p>
       </section>
 
       <p className="note">
         For a class: <Link href="/classroom">Classroom</Link> lists this comparison with the problem sets. Ask students to
-        commit to a prediction in step 2 before anyone opens the answer.
+        commit to a prediction in step 2 before anyone opens the answer. {spec.forClass}
       </p>
     </article>
   );

@@ -289,7 +289,9 @@ def test_no_worker_loses_and_the_families_add_up(year, gain_millions):
     assert total == pytest.approx(annual_effect(policy, year))
 
 
-def test_the_older_childless_proposal_is_unchanged():
+def test_the_budgets_childless_proposal_stays_on_the_2024_credit():
+    """It is worked out on the 2024 law and repeats one average year."""
     older = create_biden_eitc_childless()
     assert not older.scores_by_year()
-    assert _score(older).total_10_year_cost == pytest.approx(178.0, abs=0.1)
+    assert older.annual_revenue_change_billions is None
+    assert _score(older).total_10_year_cost == pytest.approx(176.8, abs=0.1)

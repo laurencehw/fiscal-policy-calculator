@@ -128,7 +128,7 @@ export function checkClause(
   // A gap against a figure nobody published says nothing, so an unpublished one counts as no score.
   const published = isPublished ? cred.own_row_official_billions : null;
   if (cred.own_row_tier === "fitted" && published !== null) {
-    return `The calculator is calibrated to a published score of ${money(published)}, so the two agree by design.`;
+    return `The calculator's amount here was set from an existing figure, so how close it comes to the published score of ${money(published)} says nothing about accuracy.`;
   }
   if (published !== null && cred.own_row_range_billions) {
     const range = cred.own_row_range_billions;

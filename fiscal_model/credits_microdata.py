@@ -245,6 +245,29 @@ def _grown_population(factor: float) -> pd.DataFrame:
     return grown
 
 
+#: A schedule's parameters in a form a cache can look up.
+_FrozenParams = tuple[tuple[str, float], ...]
+
+
+@lru_cache(maxsize=512)
+def _liability_change(
+    baseline: _FrozenParams, reform: _FrozenParams, growth_factor: float, year: int
+) -> float:
+    """:func:`weighted_liability_change`, remembered.
+
+    The scorer asks for the same ten-year average once for every year it
+    scores, and each average prices ten years over the whole population.
+    """
+    from .microsim.engine import MicroTaxCalculator
+
+    pop = _grown_population(growth_factor)
+    calc = MicroTaxCalculator(year=year)
+    baseline_result = calc.apply_reform(pop, dict(baseline))
+    reform_result = calc.apply_reform(pop, dict(reform))
+    delta = reform_result["final_tax"].values - baseline_result["final_tax"].values
+    return float((delta * pop["weight"].values).sum() / 1e9)
+
+
 def weighted_liability_change(
     baseline: CreditSchedule,
     reform: CreditSchedule,
@@ -258,14 +281,12 @@ def weighted_liability_change(
     expansion therefore returns a negative number, matching the sign convention
     ``estimate_static_revenue_effect`` uses.
     """
-    from .microsim.engine import MicroTaxCalculator
-
-    pop = _grown_population(growth_factor)
-    calc = MicroTaxCalculator(year=year)
-    baseline_result = calc.apply_reform(pop, dict(baseline.params))
-    reform_result = calc.apply_reform(pop, dict(reform.params))
-    delta = reform_result["final_tax"].values - baseline_result["final_tax"].values
-    return float((delta * pop["weight"].values).sum() / 1e9)
+    return _liability_change(
+        tuple(sorted(baseline.params.items())),
+        tuple(sorted(reform.params.items())),
+        growth_factor,
+        year,
+    )
 
 
 def window_average_change(

@@ -23,7 +23,7 @@ _CALIBRATED_SAMPLE_ROWS: tuple[tuple[str, str, str], ...] = (
     ("tcja_full_extension", "TCJA Full Extension", "CBO"),
     ("biden_ctc_2021", "Biden CTC 2021", "CBO (pub. 57673)"),
     ("repeal_corporate_amt", "Repeal Corporate AMT", "JCT (JCX-18-22)"),
-    ("cap_employer_health", "Cap Employer Health", "JCT"),
+    ("extend_enhanced_ptc", "Restore ACA Enhanced PTCs", "CBO and JCT (pub. 61734)"),
 )
 _RECONSTRUCTION_SAMPLE_ROWS: tuple[tuple[str, str, str], ...] = (
     ("ss_donut_250k", "SS Donut Hole \\$250K", "CBO (Option 62 alt 2)"),
@@ -704,9 +704,9 @@ def render_methodology_tab(st_module: Any) -> None:
         + _out_of_sample_note()
     )
 
-    st_module.markdown("**2. Calibrated reference models** — parameters tuned to reproduce "
-                       "the published decomposition. Low error is *expected by construction*; "
-                       "these are transparent reconstructions, not independent confirmations.")
+    st_module.markdown("**2. Calibrated reference models** — the amount was set from an "
+                       "existing figure for the policy, or repeats published amounts. How "
+                       "close these come *says nothing about accuracy*.")
     st_module.markdown(
         _evidence_table("Policy (calibrated)", _CALIBRATED_SAMPLE_ROWS)
     )
@@ -720,11 +720,11 @@ listed below as a reconstruction.
 """)
 
     st_module.markdown(
-        "**2b. Two rows that left the table above.** A calibrated reference "
-        "stops being one when its target moves and its constant does not "
-        "follow. The Social Security row moved that way. The estate row now "
-        "prices the 2021 bill that JCT scored, on that bill's own years, with "
-        "no constant fitted to JCT's figure."
+        "**2b. Reconstructions** — worked out from data and published inputs "
+        "and then compared with a published score, so the gap is a finding. Two "
+        "of these rows used to be calibrated: the Social Security row, and the "
+        "estate row, which now prices the 2021 bill that JCT scored, on that "
+        "bill's own years, with no constant fitted to JCT's figure."
     )
     st_module.markdown(
         _evidence_table(

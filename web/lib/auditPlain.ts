@@ -108,14 +108,25 @@ function realPolicyTaxCutSentence(ev: Evidence): string {
 /** How many tuned rows repeat a published estimate, when the export counts them. */
 function carriedSentence(ev: Evidence): string {
   const n = ev.calibrated.carried_from_published;
-  return n ? ` ${n} of them use amounts that CBO and JCT published, with no calculation of mine.` : "";
+  return n ? ` ${n} of them use published amounts, nearly all from CBO and JCT, with no calculation of mine.` : "";
+}
+
+/**
+ * What the stress test finds, over the rows that still have a tuned number to take away.
+ * An export that does not count them gets the average over every row in the test.
+ */
+function stressTestSentence(ev: Evidence): string {
+  const loo = ev.leave_one_out;
+  const [rows, gap] =
+    loo.held_out_n !== undefined && loo.held_out_mean_abs_error !== undefined
+      ? [`${loo.held_out_n} of these rows`, loo.held_out_mean_abs_error]
+      : [`${loo.n} rows`, loo.mean_abs_error];
+  return `The ${TUNING_STRESS_TEST.name.toLowerCase()} works a tuned number out from data instead. It covers ${rows}, which then miss their targets by ${gapPct(gap)} on average.`;
 }
 
 /** The one line under "Tuned to match" on the first screen. */
 export function tunedLine(ev: Evidence): string {
-  const fit = ev.calibrated.fitted;
-  const loo = ev.leave_one_out;
-  return `${FIGURE_TIERS.fitted.name} (${fit.n} rows) is not a test: I set each number from an existing score.${carriedSentence(ev)} The ${TUNING_STRESS_TEST.name.toLowerCase()} turns each tuned number off in turn; across ${loo.n} cases a module then misses its own target by ${gapPct(loo.mean_abs_error)} on average.`;
+  return `${FIGURE_TIERS.fitted.name} (${ev.calibrated.fitted.n} rows) is not a test: I set each number from an existing figure for the policy.${carriedSentence(ev)} ${stressTestSentence(ev)}`;
 }
 
 /** The note under the blind-test card about who published those scores. */
@@ -171,13 +182,12 @@ export function gapKindSentence(counts: GapKindCounts): string {
 /** The short history of how the checks shaped the tool, read from the export. */
 export function historyItems(ev: Evidence, sealed: SealedBattery | null): { lead: string; body: string }[] {
   const fit = ev.calibrated.fitted;
-  const loo = ev.leave_one_out;
   const oos = ev.out_of_sample;
   const rec = ev.calibrated.reconstruction;
   const items = [
     {
       lead: "Tuning first.",
-      body: `I built the early modules to reproduce existing scores, most of them from CBO and JCT, so a close match on those rows tests nothing. ${fit.n} rows are marked that way today. To see how much they lean on that tuning, I turn each tuned number off in turn; without it, a module misses its own target by ${gapPct(loo.mean_abs_error)} on average (${loo.n} cases).`,
+      body: `I built the early modules to reproduce existing figures, most of them from CBO and JCT, so how close those rows come tests nothing. ${fit.n} rows are marked that way today. ${stressTestSentence(ev)}`,
     },
     {
       lead: "A practice set.",

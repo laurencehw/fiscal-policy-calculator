@@ -8,11 +8,29 @@
 import { sameYears } from "./comparisonYears";
 import { SOURCES, type Disagreement, type Source } from "./disagreement";
 import { longDate } from "./share";
-import { money } from "./format";
+import { listOf, money, organization } from "./format";
 
-/** Proposals with a worked comparison: the scorecard row each is checked against, and how a sentence names it. */
-export const WORKED: Record<string, { row: string; subject: string }> = {
-  "salt-cap-repeal": { row: "repeal_salt_cap", subject: "repealing the cap on the state and local tax (SALT) deduction" },
+export type WorkedSpec = {
+  /** The scorecard row the page is checked against. */
+  row: string;
+  /** How a sentence names the reform: "repealing the cap on …". */
+  subject: string;
+  /** Why a gap is left once both answer the same question, from the page's own limitations, for a reporter to quote. */
+  remainder: string;
+  /** A second question for a class. */
+  forClass: string;
+};
+
+/** Proposals with a worked comparison. */
+export const WORKED: Record<string, WorkedSpec> = {
+  "salt-cap-repeal": {
+    row: "salt_cap_repeal_current_law",
+    subject: "repealing the cap on the state and local tax (SALT) deduction",
+    remainder:
+      "The calculator's figure is likely too low, because it works from state and local taxes on 2023 tax returns without raising them to today's level, and it leaves out people who would start to itemize once the cap is gone.",
+    forClass:
+      "A second question to discuss: in 2024 Penn Wharton put the cost of this same repeal at $1,169B and at $197B. Why are the two so far apart? The first starts from a $10,000 cap made permanent and the second from a cap that expires after 2025, so almost all of the difference is the starting law.",
+  },
 };
 
 /** The worked comparison's address for a preset, or null when it has none. */
@@ -57,8 +75,8 @@ export type Worked = {
   matchedTerms: string;
   visiblePct: number | null;
   matchedPct: number | null;
-  /** The source behind the largest dollar step, which the prediction asks about. */
-  answer: Source;
+  /** The sources behind the largest dollar step, which the prediction asks about. */
+  answer: Source[];
   /** Dollars the answer's step accounts for, and the whole gap. */
   answerDollars: number;
   gapDollars: number;
@@ -75,11 +93,16 @@ function abs(billions: number): string {
   return money(Math.abs(billions)).replace("+", "");
 }
 
+/** "Modeling and data": the sources in one phrase, with a capital on the first. */
+function named(sources: Source[]): string {
+  const text = listOf(sources.map((s) => SOURCES[s].label.toLowerCase()));
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 /** The worked comparison for one proposal, or null when its page shows no disagreement to explain. */
 export function workedComparison(args: {
   name: string;
-  /** How a sentence names the reform: "repealing the cap on …". */
-  subject: string;
+  spec: Pick<WorkedSpec, "subject" | "remainder">;
   d: Disagreement;
   pageWindow: string;
   pageBaseline: string;
@@ -87,32 +110,44 @@ export function workedComparison(args: {
   publishedTerms: string;
   matchedTerms: string;
 }): Worked | null {
-  const { d } = args;
+  const { d, spec } = args;
   const { published: theirs, run, same } = d.years;
   const first = d.steps[0];
   const last = d.steps[d.steps.length - 1];
   if (!first || !last || d.steps.length < 2) return null;
   const middle = d.steps.length === 3 ? d.steps[1] : null;
-  // The step that moves the most dollars, and the source it is sorted under.
+  // The step that moves the most dollars, and the sources it is sorted under.
   const moves = d.steps.slice(1);
   const biggest = moves.reduce((a, b) => (Math.abs(b.change ?? 0) > Math.abs(a.change ?? 0) ? b : a));
-  const answer = biggest.sources[0] ?? "modeling";
+  const answer = biggest.sources;
   const gapDollars = last.value - first.value;
+  const who = organization(args.producer);
   const pageTerms = `${args.pageWindow}, ${args.pageBaseline}`;
-  const question = `The calculator puts ${args.name} at ${money(first.value)} (${pageTerms}). ${args.producer} puts it at ${money(last.value)}, ${pct(d.visiblePct)} apart. Before you open the answer, which do you think explains most of that ${abs(gapDollars)}: ${SOURCES.modeling.label.toLowerCase()}, ${SOURCES.values.label.toLowerCase()}, or ${SOURCES.data.label.toLowerCase()}?`;
+  const question = `The calculator puts ${args.name} at ${money(first.value)} (${pageTerms}). ${who} puts it at ${money(last.value)}, ${pct(d.visiblePct)} apart. Before you open the answer, which do you think explains most of that ${abs(gapDollars)}: ${SOURCES.modeling.label.toLowerCase()}, ${SOURCES.values.label.toLowerCase()}, ${SOURCES.data.label.toLowerCase()}, or more than one of them?`;
   // The check can run on other years than the published figure covers, and the brief says so.
-  const asked = same === false ? `Asked ${args.producer}'s question for ${run} rather than ${theirs}` : `Asked ${args.producer}'s own question (${args.matchedTerms})`;
+  const asked = same === false ? `Asked ${who}'s question for ${run} rather than ${theirs}` : `Asked ${who}'s own question (${args.matchedTerms})`;
   const remains = same === false ? "with the years still different" : "on matched terms";
   const once = same === false ? "once the calculator takes on the published estimate's terms, all but its years" : "once both estimates answer the same question";
   const askedToo = same === false ? `asked that question for ${run}` : "asked that question";
-  // The first step moves the years as well as the law only when that run left the page's own years.
-  const starting = sameYears(run || args.matchedTerms, args.pageWindow) ? "starting law" : "starting law and years";
-  const reveal = middle
-    ? `${SOURCES[answer].label}. ${asked}, the same calculator gives ${money(middle.value)}: that step alone is ${abs(middle.change ?? 0)} of the ${abs(gapDollars)}. What is left is ${abs(last.change ?? 0)}, ${pct(d.matchedPct)} ${remains}. So ${pct(d.visiblePct)} becomes ${pct(d.matchedPct)} ${once}.`
-    : `${SOURCES[answer].label}. ${biggest.why}`;
-  const reporterSentence = middle
-    ? `The Fiscal Policy Calculator estimates that ${args.subject} would ${first.value >= 0 ? "add" : "cut"} ${abs(first.value)} ${first.value >= 0 ? "to" : "from"} deficits over ${args.pageWindow} under current law. ${args.producer}'s ${money(last.value)} answers a different question (${args.publishedTerms}); ${askedToo}, the calculator gives ${money(middle.value)}, ${pct(d.matchedPct)} apart, so most of the gap is the choice of ${answer === "values" ? starting : SOURCES[answer].label.toLowerCase()}, not a modeling error.`
-    : `The Fiscal Policy Calculator puts ${args.subject} at ${money(first.value)} over ${args.pageWindow}; ${args.producer} estimates ${money(last.value)}, ${pct(d.visiblePct)} apart.`;
+  // What that question changes: the law after the years in the published terms, the years, or both.
+  const changed =
+    [
+      ...(args.matchedTerms.includes(",") ? ["starting law"] : []),
+      ...(sameYears(run || args.matchedTerms, args.pageWindow) ? [] : ["years"]),
+    ].join(" and ") || "terms";
+  const lead = `The Fiscal Policy Calculator estimates that ${spec.subject} would ${first.value >= 0 ? "add" : "cut"} ${abs(first.value)} ${first.value >= 0 ? "to" : "from"} deficits over ${args.pageWindow} under current law.`;
+  let reveal = `${named(answer)}. ${biggest.why}`;
+  let reporterSentence = `${lead} ${who} estimates ${money(last.value)}, ${pct(d.visiblePct)} apart. ${spec.remainder}`;
+  if (middle) {
+    const theirQuestion = `${lead} ${who}'s ${money(last.value)} answers a different question (${args.publishedTerms}); ${askedToo}, the calculator gives ${money(middle.value)}, ${pct(d.matchedPct)} apart`;
+    if (biggest === middle) {
+      reveal = `${named(answer)}. ${asked}, the same calculator gives ${money(middle.value)}: that step alone is ${abs(middle.change ?? 0)} of the ${abs(gapDollars)}. What is left is ${abs(last.change ?? 0)}, ${pct(d.matchedPct)} ${remains}. So ${pct(d.visiblePct)} becomes ${pct(d.matchedPct)} ${once}.`;
+      reporterSentence = `${theirQuestion}, so most of the gap is the choice of ${changed}, not a modeling error.`;
+    } else {
+      reveal = `${named(answer)}. ${asked}, the same calculator gives ${money(middle.value)}, so the choice of ${changed} explains ${abs(middle.change ?? 0)} of the ${abs(gapDollars)}. The other ${abs(last.change ?? 0)} is still there ${remains}, and ${pct(d.visiblePct)} becomes ${pct(d.matchedPct)}. ${spec.remainder}`;
+      reporterSentence = `${theirQuestion}. ${spec.remainder}`;
+    }
+  }
   return {
     name: args.name,
     pageValue: first.value,
@@ -149,7 +184,7 @@ export function workedExport(w: Worked, d: Disagreement, opts: { link: string; s
     "Where the gap comes from",
     ...d.steps.slice(1).map((s) => `- ${s.label}: ${money(s.change ?? 0)} (${s.sources.map((x) => SOURCES[x].label).join(" and ")}). ${s.why}`),
     "",
-    "One sentence to quote",
+    "To quote",
     w.reporterSentence,
     "",
     "What changed for this proposal on the calculator",

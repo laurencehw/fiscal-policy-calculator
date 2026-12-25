@@ -2,6 +2,42 @@
   "threshold": 0.005,
   "items": [
     {
+      "date": "2026-12-25",
+      "category": "score",
+      "kind": "preset",
+      "id": "amt-extend-tcja-relief",
+      "title": "⚖️ AMT: Extend TCJA Relief ($1.36T)",
+      "old": 450.9,
+      "new": 855.3,
+      "old_dynamic": 507.1,
+      "new_dynamic": 961.1,
+      "href": "/explore/amt-extend-tcja-relief"
+    },
+    {
+      "date": "2026-12-25",
+      "category": "score",
+      "kind": "preset",
+      "id": "ctc-extension",
+      "title": "👶 CTC Extension",
+      "old": 600.0,
+      "new": 799.6,
+      "old_dynamic": 676.9,
+      "new_dynamic": 902.8,
+      "href": "/explore/ctc-extension"
+    },
+    {
+      "date": "2026-12-25",
+      "category": "score",
+      "kind": "preset",
+      "id": "tcja-extension-no-salt-cap",
+      "title": "🏛️ TCJA Extension (No SALT Cap)",
+      "old": 5049.0,
+      "new": 5119.3,
+      "old_dynamic": 5781.9,
+      "new_dynamic": 5861.1,
+      "href": "/explore/tcja-extension-no-salt-cap"
+    },
+    {
       "date": "2026-12-24",
       "category": "score",
       "kind": "preset",

@@ -23,10 +23,11 @@ level in force rather than hard-coding one.
 
 Scoring modes
 -------------
-Every policy in this module carries a ``mode``. ``reported`` scores the fitted
-``annual_revenue_change_billions``; ``derived`` ignores it and scores from the
-base table plus the distributions. See the SCORING MODES block below for which
-path each caller takes.
+Every policy in this module carries a ``mode``. ``reported`` scores the typed-in
+``annual_revenue_change_billions`` where a policy has one; ``derived`` ignores it
+and scores from the base table plus the distributions. A policy without a
+typed-in amount scores the same in both. See the SCORING MODES block below for
+which path each caller takes.
 
 Indexed limits, and why the share is a function of the year
 -----------------------------------------------------------
@@ -198,28 +199,22 @@ EXPENDITURE_MODE_DERIVED = "derived"
 
 EXPENDITURE_MODES = (EXPENDITURE_MODE_REPORTED, EXPENDITURE_MODE_DERIVED)
 
-#: What the shipped app scores. Decision 1 keeps a module on ``reported``
-#: until its derived error beats its fitted error, and here it does not:
+#: The default (Decision 1). It matters only for a reform with a typed-in
+#: amount, and three of those are compared with an outside figure:
 #:
-#: ===========================  ===========  ==========  =========  ==========
-#: Benchmark                    Target       Reported    Derived    Winner
-#: ===========================  ===========  ==========  =========  ==========
-#: ``cap_employer_health``      -$450B       +0.1%       +93.2%     reported
-#: ``eliminate_mortgage``       -$300B       -10.1%      -5.1%      derived
-#: ``repeal_salt_cap``          $1,100B      +5.1%       +4.0%      derived
-#: ``eliminate_salt``           -$1,200B     -5.0%       -20.4%     reported
-#: ``cap_charitable``           -$200B       -0.3%       +13.1%     reported
-#: ``eliminate_step_up``        -$500B       -4.7%       -20.1%     reported
-#: ===========================  ===========  ==========  =========  ==========
+#: ===========================  ===========  ==========  =========
+#: Benchmark                    Target       Reported    Derived
+#: ===========================  ===========  ==========  =========
+#: ``cap_employer_health``      -$450B       +0.1%       +88.0%
+#: ``cap_charitable``           -$200B       +12.5%      +24.2%
+#: ``eliminate_step_up``        -$500B       -4.7%       -20.1%
+#: ===========================  ===========  ==========  =========
 #:
-#: Mean 4.2% reported against 26.0% derived, so every preset stays on
-#: ``reported`` and no shipped number changes. Read those rows with the same
-#: caution as AMT's: five of the six targets are reproduced by a constant
-#: fitted to them, so their near-zero errors measure bookkeeping. On the one
-#: benchmark whose published line item the repository actually carries --
-#: ``eliminate_salt``, $1,621.0B in CBO pub. 60557 Option 49 against the
-#: -$1,200B this scorecard uses -- derived is the closer of the two, 10.9%
-#: below the document against reported's 22.3%.
+#: No document prints any of the three targets, and each amount was set to reach
+#: its target, so the reported column says nothing about accuracy. (The
+#: charitable amount missed its target once lane H7 found a source for the
+#: response.) The SALT and mortgage reforms carry no amount and are worked out in
+#: either mode.
 EXPENDITURE_APP_MODE = EXPENDITURE_MODE_REPORTED
 
 #: What the *held-out* validation path scores. ``validation/loo.py``'s
@@ -302,7 +297,7 @@ SALT_STATED_THRESHOLD: dict[int, float] = {2025: 500_000.0, 2026: 505_000.0}
 #: Where the statute was read, and when.
 SALT_CAP_SOURCE = (
     "IRC 164(b)(6)-(7) as amended by P.L. 119-21 sec. 70120 (One Big "
-    "Beautiful Bill Act, enacted 2026-07-04), read 2026-09-11 at "
+    "Beautiful Bill Act, enacted 2025-07-04), read 2026-09-11 at "
     "https://www.law.cornell.edu/uscode/text/26/164. Paragraph (6) caps the "
     "aggregate of subsection (a)(1)-(3) and (b)(5) taxes at the applicable "
     "limitation amount, 'half the applicable limitation amount in the case of "
@@ -661,70 +656,6 @@ JCT_TAX_EXPENDITURES: dict[str, dict[str, Any]] = {
 }
 
 
-REFORM_ESTIMATES = {
-    "cap_employer_exclusion_50k": {
-        "revenue_10yr": 450.0,
-        "source": "CBO",
-        "notes": "Cap on excludable employer health contributions",
-    },
-    "eliminate_employer_exclusion": {
-        "revenue_10yr": 2500.0,
-        "source": "CBO estimate",
-        "notes": "Would be largest base broadener but disruptive",
-    },
-    "cap_retirement_contrib_20k": {
-        "revenue_10yr": 150.0,
-        "source": "CBO",
-        "notes": "Equalizes treatment across plan types",
-    },
-    "require_roth_high_income": {
-        "revenue_10yr": 100.0,
-        "source": "Biden proposal",
-        "notes": "Shifts timing of revenue",
-    },
-    "eliminate_mortgage_deduction": {
-        "revenue_10yr": 300.0,
-        "source": "CBO",
-        "notes": "Controversial - affects homeownership",
-    },
-    "cap_mortgage_500k": {
-        "revenue_10yr": 30.0,
-        "source": "CBO estimate",
-        "notes": "Moderate reform",
-    },
-    "repeal_salt_cap": {
-        "revenue_10yr": -1100.0,
-        "source": "JCT",
-        "notes": "Popular bipartisan proposal - costs money",
-    },
-    "eliminate_salt": {
-        "revenue_10yr": 1200.0,
-        "source": "JCT estimate",
-        "notes": "Very controversial - affects high-tax states",
-    },
-    "cap_charitable_deduction": {
-        "revenue_10yr": 200.0,
-        "source": "Obama proposal",
-        "notes": "Pease-style limit on high-income itemizers",
-    },
-    "eliminate_charitable_deduction": {
-        "revenue_10yr": 700.0,
-        "source": "Estimate",
-        "notes": "Would significantly affect nonprofit sector",
-    },
-    "eliminate_step_up": {
-        "revenue_10yr": 500.0,
-        "source": "Biden proposal",
-        "notes": "Tax gains at death (with $1M+ exemption)",
-    },
-    "eliminate_like_kind": {
-        "revenue_10yr": 80.0,
-        "source": "Biden proposal",
-        "notes": "End 1031 exchange deferral",
-    },
-}
-
-
 TAX_EXPENDITURE_DATA_KEYS = {
     TaxExpenditureType.EMPLOYER_HEALTH: "employer_health",
     TaxExpenditureType.RETIREMENT_CONTRIBUTIONS: "retirement_401k",
@@ -1045,7 +976,7 @@ class TaxExpenditurePolicy(TaxPolicy):
     Scoring modes
     -------------
     ``mode="reported"`` returns ``annual_revenue_change_billions`` when it is
-    set -- the fitted constant, and what every shipped preset scores.
+    set, an amount somebody typed in to reach an outside figure.
     ``mode="derived"`` ignores it and runs the reform rule against
     ``JCT_TAX_EXPENDITURES`` and the distributions. See the SCORING MODES block
     at the top of this module.
@@ -1302,7 +1233,7 @@ class TaxExpenditurePolicy(TaxPolicy):
             # the baseline that contains it. That is deliberately not
             # year-indexed the way `eliminate` is, and the asymmetry is real:
             # `eliminate_salt` is scored by CBO on a 2026+ window where the
-            # $10,000 cap has lapsed, while the $1,100B repeal figure
+            # $10,000 cap has lapsed, while Penn Wharton's repeal estimate
             # presupposes it binds. The contradiction is in the two sources,
             # not in this rule; see `planning/lanes/L6_tax_expenditures.md`.
             limitation = data.get("limitation")
@@ -1481,52 +1412,6 @@ class TaxExpenditurePolicy(TaxPolicy):
         if self.resolved_offset_direction() is OffsetDirection.MAGNIFY:
             return math.copysign(magnitude, -static_effect)
         return math.copysign(magnitude, static_effect)
-
-
-TAX_EXPENDITURE_VALIDATION_SCENARIOS = {
-    "cap_employer_health": {
-        "description": "Cap employer health exclusion at $50K",
-        "policy_factory": "create_cap_employer_health_exclusion",
-        "expected_10yr": -450.0,
-        "source": "CBO",
-        "notes": "Third-largest tax expenditure",
-    },
-    "eliminate_mortgage": {
-        "description": "Eliminate mortgage interest deduction",
-        "policy_factory": "create_eliminate_mortgage_deduction",
-        "expected_10yr": -300.0,
-        "source": "CBO",
-        "notes": "Controversial housing policy",
-    },
-    "repeal_salt_cap": {
-        "description": "Repeal SALT $10K cap",
-        "policy_factory": "create_repeal_salt_cap",
-        "expected_10yr": 1100.0,
-        "source": "JCT",
-        "notes": "Bipartisan proposal, benefits high-tax states",
-    },
-    "eliminate_salt": {
-        "description": "Eliminate SALT deduction entirely",
-        "policy_factory": "create_eliminate_salt_deduction",
-        "expected_10yr": -1200.0,
-        "source": "JCT estimate",
-        "notes": "Very controversial",
-    },
-    "cap_charitable": {
-        "description": "Cap charitable deduction at 28%",
-        "policy_factory": "create_cap_charitable_deduction",
-        "expected_10yr": -200.0,
-        "source": "Obama/Biden proposal",
-        "notes": "Pease-style limitation",
-    },
-    "eliminate_step_up": {
-        "description": "Eliminate step-up in basis",
-        "policy_factory": "create_eliminate_step_up_basis",
-        "expected_10yr": -500.0,
-        "source": "Biden proposal",
-        "notes": "Tax gains at death with $1M exemption",
-    },
-}
 
 
 def estimate_expenditure_revenue(policy: TaxExpenditurePolicy) -> dict:

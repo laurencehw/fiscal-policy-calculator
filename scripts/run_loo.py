@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Leave-one-out cross-validation for the calibrated (Tier 2) modules.
+Leave-one-out cross-validation for the modules with fitted amounts.
 
-Tier 2's headline ~5% mean error is true by construction: each module carries
-one hard-coded annual per benchmark, so it reproduces its own targets because
-it was told the answer. This script drops one benchmark's constant at a time
-and asks whether the module's structural machinery — calibrated on the others
-— can put it back.
+A row whose amount was typed in to reach a figure for the policy agrees with
+that figure because the module was told the answer. This script drops one
+benchmark's constant at a time and asks whether the module's structural
+machinery — calibrated on the others — can put it back. A row with nothing
+typed in has nothing to drop: its held-out score is the scored one.
 
 Examples
 --------
@@ -100,9 +100,15 @@ def print_report(suite: LOOSuite) -> None:
     print(f"  median abs percent error:  {_fmt(suite.median_abs_percent_error)}%")
     share = f" ({suite.within_15pct / included:.0%})" if included else ""
     print(f"  within 15%:                {suite.within_15pct}/{included}{share}")
+    held_out = len(suite.held_out_cases)
+    print(
+        f"  a typed-in amount held out: {held_out}, "
+        f"mean {_fmt(suite.held_out_mean_abs_percent_error)}%"
+    )
     print()
-    print("  Compare with the by-construction Tier 2 number (~5%): that one measures")
-    print("  bookkeeping, this one measures whether the machinery predicts.")
+    print("  The By-constr column of those rows measures bookkeeping; the LOO column")
+    print(f"  measures whether the machinery predicts. On the other {included - held_out} the module works")
+    print("  the amount out for the scorecard too, so the two columns are the same number.")
 
 
 def print_donor_matrix() -> None:

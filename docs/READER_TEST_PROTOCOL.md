@@ -2,6 +2,8 @@
 
 Outside review, 12 December 2026, task 08. This protocol tests whether new readers take the right figure from the site, name the right producer and horizon, and can explain the SALT difference. It is for finding problems, not for estimating a population rate. It records what people do, not how long they stay on the site. **No sessions have been run yet.** This file sets out the method and the release threshold before any data exists, so the threshold cannot be moved to fit the results.
 
+*Changed on 24 December 2026, before any session.* The second task asked about Penn Wharton's $1,169 billion. The page is now compared with Tax Foundation's July 2026 estimate, because the older comparison had used an amount set from an earlier Penn Wharton figure (`ERR-2026-021`). The threshold is the same.
+
 ## Who
 
 - Ten people new to the site: about three who report on policy, four who analyze it and three who teach it.
@@ -10,7 +12,7 @@ Outside review, 12 December 2026, task 08. This protocol tests whether new reade
 
 ## Materials
 
-Pin every session to one snapshot so all ten people see the same figures. Record its id, for example `2026-12-12-c788c515eace`. Open each page with `?v=<id>` where the page supports it.
+Pin every session to one snapshot so all ten people see the same figures. Use one from after the change above, and record its id, which looks like `2026-12-12-c788c515eace`. Open each page with `?v=<id>` where the page supports it.
 
 1. The SALT proposal page, `/explore/salt-cap-repeal`.
 2. The worked comparison, `/explore/salt-cap-repeal/worked`.
@@ -22,7 +24,7 @@ Pin every session to one snapshot so all ten people see the same figures. Record
 Give the tasks in this order, one at a time, without help. Start a stopwatch when the page has loaded and the task has been read out.
 
 1. **First reading** (page 1). "What does this page say repealing the SALT cap would do to the deficit? Tell me the number you would quote." Stop the watch when the person states a figure. Write down the figure, its sign or direction word, the producer they name, and the years they name.
-2. **The difference** (pages 1 and 2). "Penn Wharton says $1,169 billion. Why is this page's figure different?" Write down their explanation in their own words.
+2. **The difference** (pages 1 and 2). "Tax Foundation says $916 billion. Why is this page's figure different?" Write down their explanation in their own words.
 3. **Package** (page 3). "Quote the ten-year effect of this package for a story or a memo." Write down the figure and the direction, and whether they say who produced it.
 4. **Archived row** (page 4). "Does this package save money relative to current law? By how much?" Note whether they describe an archived (pre-2025-law) amount as a new saving.
 5. **Reproduce** (any page). Ask them to send a colleague, also new to the site, a link or a copied brief. Ask the colleague to reproduce the figure from what was sent. Record whether the colleague arrives at the same figure, producer and years.
@@ -33,10 +35,10 @@ A **correct first reading** (task 1) meets all four of these:
 
 - the figure is +$740.3B on the pinned snapshot, or whatever that snapshot's figure is;
 - the direction is right ("adds to the deficit" or "costs", never "saves");
-- the producer is the calculator (not Penn Wharton, CBO or JCT);
+- the producer is the calculator (not Tax Foundation, CBO or JCT);
 - the years are FY2026-2035, or "ten years" together with the current-law baseline.
 
-Two of the four is a partial reading, which counts as incorrect. Code task 2 as **values** (a different starting law or different years), **modeling**, **data** or **wrong**. The expected answer is values: Penn Wharton repeals a permanent $10,000 cap. Code task 4 as **archived amount described as a new saving: yes or no**.
+Two of the four is a partial reading, which counts as incorrect. Code task 2 as **values** (a different starting law or different years), **modeling**, **data** or **wrong**. The expected answer is modeling or data: the calculator uses the state and local taxes of 2023 as they were, and it leaves out people who would start to itemize without the cap. An answer that names only the different years is values, and explains about a quarter of the gap. Code task 4 as **archived amount described as a new saving: yes or no**.
 
 ## Release threshold (fixed in advance)
 

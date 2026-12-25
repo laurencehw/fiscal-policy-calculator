@@ -182,6 +182,7 @@ _LIMITATIONS: dict[str, list[str]] = {
         "when the cap was $10,000. More people itemize when the cap is higher or gone, and "
         "those returns are missing.",
         "It uses 2023 amounts for 2026 and grows them 3 percent a year from there.",
+        "It adds 5 percent because people respond to the change, and no source gives that size.",
     ],
 }
 

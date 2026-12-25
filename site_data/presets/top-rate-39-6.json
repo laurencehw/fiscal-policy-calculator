@@ -139,7 +139,7 @@
         "The model reads the $400,000 threshold in 2023 dollars and lets it rise with incomes. Holding it at $400,000 every year would raise the estimate by about a fifth.",
         "People's response to the rate change is a single elasticity of taxable income (0.25), weighted by how far up the income distribution the change reaches. The model leaves out income shifting between individual and corporate taxes, as well as responses that take several years to appear."
       ],
-      "caption": "Pre-registered accuracy, ordinary rate change: 11 pre-registered rows miss their published scores by 12.6% on average (median 7.3%), worst 38.8% — 6 of the 11 fall inside the average. On this figure that is -$470.8B to -$365.4B typical, -$580.3B to -$255.9B at the worst row. Read off the pre-registered tier only — not the calibrated tiers, whose agreement is by construction. It is the observed spread of this model against published scores for this class of policy, not a confidence interval.",
+      "caption": "Pre-registered accuracy, ordinary rate change: 11 pre-registered rows miss their published scores by 12.6% on average (median 7.3%), worst 38.8% — 6 of the 11 fall inside the average. On this figure that is -$470.8B to -$365.4B typical, -$580.3B to -$255.9B at the worst row. Read off the pre-registered tier only, because the calibrated rows were set from existing figures. It is the observed spread of this model against published scores for this class of policy, not a confidence interval.",
       "band_eligible": true,
       "no_band_reason_code": null,
       "withheld_class": null,
@@ -291,7 +291,7 @@
         "The model reads the $400,000 threshold in 2023 dollars and lets it rise with incomes. Holding it at $400,000 every year would raise the estimate by about a fifth.",
         "People's response to the rate change is a single elasticity of taxable income (0.25), weighted by how far up the income distribution the change reaches. The model leaves out income shifting between individual and corporate taxes, as well as responses that take several years to appear."
       ],
-      "caption": "Pre-registered accuracy, ordinary rate change: 11 pre-registered rows miss their published scores by 12.6% on average (median 7.3%), worst 38.8% — 6 of the 11 fall inside the average. On this figure that is -$470.8B to -$365.4B typical, -$580.3B to -$255.9B at the worst row. Read off the pre-registered tier only — not the calibrated tiers, whose agreement is by construction. It is the observed spread of this model against published scores for this class of policy, not a confidence interval.",
+      "caption": "Pre-registered accuracy, ordinary rate change: 11 pre-registered rows miss their published scores by 12.6% on average (median 7.3%), worst 38.8% — 6 of the 11 fall inside the average. On this figure that is -$470.8B to -$365.4B typical, -$580.3B to -$255.9B at the worst row. Read off the pre-registered tier only, because the calibrated rows were set from existing figures. It is the observed spread of this model against published scores for this class of policy, not a confidence interval.",
       "band_eligible": true,
       "no_band_reason_code": null,
       "withheld_class": null,

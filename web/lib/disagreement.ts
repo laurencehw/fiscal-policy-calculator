@@ -1,6 +1,6 @@
 // Where a disagreement between two estimates comes from (outside review,
 // 12 Dec 2026, task 04). A reader should leave a proposal page knowing why two
-// careful estimates of apparently the same reform differ, and which part of the
+// estimates of apparently the same reform differ, and which part of the
 // difference is a question of modeling, of values (assumptions and judgment),
 // or of data.
 //

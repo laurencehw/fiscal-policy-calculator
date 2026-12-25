@@ -107,15 +107,31 @@ _CARRIED_REVISIONS = frozenset(
 )
 
 
+#: Revised rows whose amount was set by hand to reach the figure that has since
+#: been replaced, and still is (``planning/lanes/REVIEW_older_figures.md``).
+_SET_FROM_AN_OLDER_FIGURE = frozenset(
+    {
+        "biden_full_international",
+        "biden_gilti_reform",
+        "carbon_tax_50",
+        "extend_enhanced_ptc",
+        "repeal_ira_credits",
+    }
+)
+
+
 @pytest.mark.parametrize("policy_id", sorted(REVISED_POLICY_IDS))
-def test_a_revised_row_leaves_the_fitted_tier(policy_id, scorecard):
-    """The module constant reproduces the *superseded* figure, so the entry is
-    no longer fitted to the target it is scored against. Reporting it in the
-    fitted tier would claim a calibration that does not exist. The exception is
-    a module rebuilt on the published amounts, which says so on the entry."""
+def test_a_moved_target_does_not_make_a_tuned_row_a_test(policy_id, scorecard):
+    """The tier says where the calculator's amount came from, and a target can
+    move without it. A row whose amount was set to reach the old figure stays
+    with the tuned rows and says so. So does a module that repeats published
+    amounts. Every other revised row is worked out."""
     entry = next(e for e in scorecard.entries if e.policy_id == policy_id)
     assert entry.carried_from_published is (policy_id in _CARRIED_REVISIONS)
-    assert entry.calibrated_to_target is entry.carried_from_published
+    assert entry.set_from_older_figure is (policy_id in _SET_FROM_AN_OLDER_FIGURE)
+    assert entry.calibrated_to_target is (
+        entry.carried_from_published or entry.set_from_older_figure
+    )
     assert entry.target_revision_id == live_target_for(policy_id).revision_id
     assert entry.superseded_10yr_billions == (
         superseded_targets_for(policy_id)[-1].official_10yr_billions
@@ -288,7 +304,6 @@ _REVISED_LABELS: dict[str, str] = {
     "pillar_two_adoption": "\U0001f30d Pillar Two Adoption",
     "reciprocal_tariffs": "\U0001f3ed Reciprocal Tariffs (-$1.5T)",
     "repeal_ev_credits": "\U0001f331 Repeal EV Credits (-$182B)",
-    "repeal_salt_cap": "\U0001f4cb Repeal SALT Cap ($1.17T)",
     "trump_universal_10": "\U0001f3ed Trump Universal 10% Tariff (-$2.17T)",
     "universal_insulin_cap": "\U0001f48a Universal Insulin Cap ($11B)",
     # H9 moved these six targets and renamed nothing; the 2026-09-11
@@ -325,15 +340,16 @@ _REVISED_LABELS: dict[str, str] = {
 
 #: Revised rows no page shows any more, so no label carries their figure. Each
 #: page moved to a comparison on today's law with a row of its own (lanes
-#: REVIEW-foreign-income, REVIEW-corporate-receipts, REVIEW-typed-in-pages and
-#: REVIEW-irs-funding), and the row keeps the figure for the law its document
-#: measured, in the scenario itself.
+#: REVIEW-foreign-income, REVIEW-corporate-receipts, REVIEW-typed-in-pages,
+#: REVIEW-irs-funding and REVIEW-older-figures), and the row keeps the figure for
+#: the law its document measured, in the scenario itself.
 _REVISED_WITHOUT_A_PAGE = frozenset(
     {
         "biden_eitc_childless",
         "biden_gilti_reform",
         "double_enforcement",
         "fdii_repeal",
+        "repeal_salt_cap",
         "trump_corporate_15",
     }
 )
@@ -382,7 +398,6 @@ _STABLE_IDS_FOR_REVISED: dict[str, str] = {
     "pillar_two_adoption": "pillar-two-adoption",
     "reciprocal_tariffs": "tariff-reciprocal",
     "repeal_ev_credits": "ev-credit-repeal",
-    "repeal_salt_cap": "salt-cap-repeal",
     "trump_universal_10": "tariff-universal-10pct",
     "universal_insulin_cap": "insulin-cap-universal",
     "eliminate_estate_tax": "estate-repeal",
@@ -622,6 +637,8 @@ def test_the_app_labels_carry_the_revised_figures():
         "\U0001f50d IRA Enforcement Funding (-$180B)",
         "\U0001f50d Double IRS Enforcement",
         "\U0001f50d High-Income Enforcement",
+        # REVIEW-older-figures.
+        "\U0001f4cb Repeal SALT Cap ($1.17T)",
     ):
         assert stale not in CBO_SCORE_MAP
         assert stale not in PRESET_POLICIES
@@ -636,6 +653,7 @@ def test_the_rows_without_a_page_still_carry_the_live_figure():
         ENFORCEMENT_VALIDATION_SCENARIOS_COMPARE,
         INTERNATIONAL_VALIDATION_SCENARIOS_COMPARE,
         TAX_CREDIT_VALIDATION_SCENARIOS,
+        TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE,
     )
 
     scenarios = {
@@ -643,6 +661,7 @@ def test_the_rows_without_a_page_still_carry_the_live_figure():
         **INTERNATIONAL_VALIDATION_SCENARIOS_COMPARE,
         **CORPORATE_VALIDATION_SCENARIOS,
         **TAX_CREDIT_VALIDATION_SCENARIOS,
+        **TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE,
     }
     for policy_id in _REVISED_WITHOUT_A_PAGE:
         scenario = scenarios[policy_id]

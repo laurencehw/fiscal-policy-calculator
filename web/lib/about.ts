@@ -27,7 +27,7 @@ export const ABOUT_AUTHOR_BIO =
   "an economist (PhD, Columbia) who teaches at NYU's Wagner School. This is a personal research project. The views and modeling choices are my own and do not represent any employer.";
 
 export const ABOUT_WEIGHT_INTRO =
-  "I check the calculator against scores that CBO, JCT, Treasury and independent scorers published, in three groups that are never averaged together: blind tests, option checks and real-policy checks. How close the calculator comes varies by kind of policy. Where I set the calculator's number from an existing score, the row is marked as not a test. Where I found no published score, the row says so.";
+  "I check the calculator against scores that CBO, JCT, Treasury and independent scorers published, in three groups that are never averaged together: blind tests, option checks and real-policy checks. How close the calculator comes varies by kind of policy. Where I set the calculator's number from an existing figure, the row is marked as not a test. Where I found no published score, the row says so.";
 
 export const ABOUT_LICENSE = "Code is under the MIT License and written content under CC BY 4.0.";
 

@@ -34,6 +34,11 @@ def raw() -> pd.DataFrame:
 
 
 class TestCreditsRows:
+    @pytest.fixture(autouse=True)
+    def _forget_what_the_raw_file_gave(self):
+        yield
+        credits_microdata._liability_change.cache_clear()
+
     @pytest.mark.parametrize(
         ("factory", "raw_10yr", "calibrated_10yr"),
         [
@@ -62,4 +67,5 @@ class TestCreditsRows:
 
         assert score() == pytest.approx(calibrated_10yr, abs=0.1)
         monkeypatch.setattr(credits_microdata, "_base_population", lambda: raw[keep].copy())
+        credits_microdata._liability_change.cache_clear()
         assert score() == pytest.approx(raw_10yr, abs=0.1)

@@ -36,11 +36,13 @@ _HOW_SCORED_MARKDOWN = (
     # measured errors (live figures: data_files/validation/current_evidence.json),
     # and every result now prints the band for the class it scored.
     "- **Core (green)** — revenue, distribution, and dynamic scoring. Calibrated "
-    "reference models reproduce official decompositions, so their agreement is "
-    "bookkeeping; the out-of-sample tier is the only skill claim, and it is "
-    "eight policy classes with different measured errors, not one number.\n"
-    "- **Specialized (yellow)** — TCJA, corporate, credits, payroll, etc. Tuned "
-    "reconstructions of published scores — transparent, not independent confirmation.\n"
+    "reference models take their amounts from an existing score, so their "
+    "agreement is bookkeeping; the out-of-sample tier is the only skill claim, "
+    "and it is eight policy classes with different measured errors, not one "
+    "number.\n"
+    "- **Specialized (yellow)** — TCJA, corporate, credits, payroll, etc. Most "
+    "are worked out from data and then compared with a published score. Some "
+    "were set from one or repeat it, and each result says which.\n"
     "- **Exploratory (blue)** — Ask, Bill Tracker, multi-model pilot. Useful UX; "
     "not validated estimates.\n\n"
     "Data: IRS Statistics of Income, FRED, CBO Baseline Projections. "

@@ -35,7 +35,6 @@ function sampleEvidenceWithSlices(): Evidence {
     out_of_sample_rows: [],
     calibrated: {
       fitted: summary,
-      fitted_held_in_place: summary,
       reconstruction: summary,
       reconstruction_retired_held_in_place: summary,
       retired_targets: { n: 0, policy_ids: [] },

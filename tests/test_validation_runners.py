@@ -46,7 +46,7 @@ from fiscal_model.validation.provenance import (  # noqa: E402
 from fiscal_model.validation.scorecard import (  # noqa: E402
     DEFAULT_RUNNERS,
     GENERIC_CATEGORY,
-    compute_scorecard,
+    cached_default_scorecard,
 )
 from fiscal_model.validation.specialized_sectoral import (  # noqa: E402
     SECTORAL_RUNNERS,
@@ -54,13 +54,14 @@ from fiscal_model.validation.specialized_sectoral import (  # noqa: E402
     official_target_for,
     validate_sectoral_policy,
 )
+from fiscal_model.validation.target_revisions import target_was_revised  # noqa: E402
 
 SECTORAL_CATEGORIES = tuple(SECTORAL_SCENARIO_REGISTRIES)
 
 
 @pytest.fixture(scope="module")
 def scorecard():
-    return compute_scorecard()
+    return cached_default_scorecard()
 
 
 @pytest.fixture(scope="module")
@@ -241,17 +242,19 @@ def test_poor_results_are_documented(category, sectoral_results):
 
 
 def test_unfitted_scenarios_are_the_ones_that_miss(sectoral_results):
-    """Sanity check on the honesty of the ``calibrated_to_target`` flag: every
-    Poor sectoral entry must be one the module was never fitted to. If a
-    *fitted* one drifts to Poor, that is a regression and the readiness gate
-    should be blocking on it."""
+    """Sanity check on the honesty of the ``calibrated_to_target`` flag: a Poor
+    sectoral entry is one the module was never fitted to, or one fitted to a
+    figure the revision ledger has since replaced. If a row fitted to its *live*
+    target drifts to Poor, that is a regression and the readiness gate should be
+    blocking on it."""
     for category, results in sectoral_results.items():
         registry = SECTORAL_SCENARIO_REGISTRIES[category]
         for result in results:
             if result.accuracy_rating == "Poor":
-                assert not registry[result.policy_id]["calibrated_to_target"], (
-                    f"{result.policy_id} is fitted to its target yet rates Poor"
-                )
+                assert (
+                    not registry[result.policy_id]["calibrated_to_target"]
+                    or target_was_revised(result.policy_id)
+                ), f"{result.policy_id} is fitted to its target yet rates Poor"
 
 
 def test_sectoral_scores_do_not_depend_on_the_scorer_start_year(sectoral_results):

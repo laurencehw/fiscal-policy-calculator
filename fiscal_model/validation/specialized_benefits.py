@@ -169,10 +169,9 @@ def validate_ptc_policy(
             ),
             "extend_enhanced": getattr(policy, "extend_enhanced", False),
             "repeal_ptc": getattr(policy, "repeal_ptc", False),
-            # Defaults True, so only a scenario that says otherwise moves out
-            # of the fitted tier. ``repeal_ptc`` says otherwise: its fitted
-            # annual reproduced -$1,100B only through the inverted offset the
-            # sweep corrected.
+            # True when the amount was typed in to reach a figure for the policy.
+            # ``repeal_ptc`` says ``False``: it reads CBO and JCT's own path for
+            # what the credit costs.
             "calibrated_to_target": bool(
                 scenario.get("calibrated_to_target", True)
             ),

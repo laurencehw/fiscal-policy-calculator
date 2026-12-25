@@ -810,18 +810,15 @@ class ScorecardEntryModel(BaseModel):
     # Whether a document prints official_10yr_billions for this policy. Where it
     # is False, the percentages are distances from a figure nobody published.
     target_is_published: bool = False
-    # Whether the module carries a constant fitted to reproduce this target.
-    # False once a target has been revised: the constant is fitted to the
-    # superseded figure, never to the replacement.
+    # Whether the calculator's amount was set from an existing figure for the
+    # policy, this target or one it replaced, instead of being worked out. The
+    # percentages on such a row say nothing about accuracy.
     calibrated_to_target: bool = True
-    # What the runner declared, before a revision was applied. The two differ
-    # on exactly the rows a target revision moved out of the fitted tier, which
-    # is what lets a client reconstruct the "held in place" reading without
-    # also folding in the sectoral rows that were never fitted.
+    # What the runner declared, before the revision ledger was read. The two
+    # differ only when a row's target has been withdrawn.
     declared_calibrated_to_target: bool = True
     # True when the module repeats an amount an agency published instead of
-    # calculating one. calibrated_to_target is then True whatever has happened
-    # to the target: a close match says nothing about the calculator.
+    # calculating one.
     carried_from_published: bool = False
     # Set when this benchmark's target has been *moved* to a published figure
     # through fiscal_model/validation/target_revisions.py. The three fields say

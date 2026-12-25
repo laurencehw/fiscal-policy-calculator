@@ -82,16 +82,19 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 #: Entries the owner has not approved. Only the owner moves a row out of this
 #: set, so a change here needs the owner's word, not a reviewer's.
 #: A new qualifying row arrives as a draft and must be added here until the owner
-#: approves it. ``double_enforcement`` was approved on 2026-12-07 and rewritten on
-#: 2026-12-24, when its method and its target changed
-#: (planning/lanes/REVIEW_irs_funding.md).
-STILL_DRAFT: frozenset[str] = frozenset({"double_enforcement"})
+#: approves it. ``eliminate_salt`` and ``extend_tcja_amt`` were approved on
+#: 2026-12-07 and rewritten on 2026-12-24, when both rows began to be worked out
+#: instead of typed in. The other two passed 15% the same day for the same reason
+#: (planning/lanes/REVIEW_older_figures.md).
+STILL_DRAFT: frozenset[str] = frozenset(
+    {"ctc_extension", "eliminate_salt", "extend_tcja_amt", "repeal_salt_cap"}
+)
 
 #: Everything else was approved on 2026-12-07. The first six are lane BL1's four
 #: rows and lane BL2's two. The next two passed 15% when the income-class fix
-#: landed (planning/lanes/REVIEW_income_class_split.md). The last twelve were
-#: quoted in pull requests 402, 404, 405, 406, 407 and 410, and the owner's merge
-#: approved them.
+#: landed (planning/lanes/REVIEW_income_class_split.md). The other thirteen were
+#: quoted in pull requests 402, 404, 405, 406, 407, 410 and 412, and the owner's
+#: merge approved them.
 APPROVED_LATER = {
     "keep_car_loan_deduction": "2026-12-21",
     "keep_overtime_deduction": "2026-12-21",
@@ -105,6 +108,7 @@ APPROVED_LATER = {
     "biden_estate_reform": "2026-12-23",
     "corporate_15_current_law": "2026-12-23",
     "corporate_28_current_law": "2026-12-23",
+    "double_enforcement": "2026-12-24",
     "employer_health_limit_median": "2026-12-23",
     "export_deduction_repeal": "2026-12-23",
     "foreign_profits_full_rate": "2026-12-23",
@@ -126,6 +130,26 @@ def test_only_the_entries_the_owner_approved_are_approved() -> None:
         else:
             assert entry["status"] == "approved", row_id
             assert entry["approved_at"] == APPROVED_LATER.get(row_id, "2026-12-07"), row_id
+
+
+def test_a_note_carries_the_group_its_row_is_in() -> None:
+    """A row that changes group takes its note along."""
+    rows = miss_mod._scorecard_entries_by_id()
+    checked = 0
+    for row_id, entry in load_miss_explanations()["entries"].items():
+        row = rows.get(row_id)
+        if row is None:
+            assert entry["tier"] == "sealed", row_id
+            continue
+        if row["target_retired"]:
+            group = "retired"
+        elif row["category"] == "Generic":
+            group = "out_of_sample"
+        else:
+            group = "fitted" if row["calibrated_to_target"] else "reconstruction"
+        assert entry["tier"] == group, row_id
+        checked += 1
+    assert checked > 40
 
 
 def _all_strings(obj: Any) -> list[str]:
@@ -617,7 +641,9 @@ def test_baseline_law_and_vintage_are_separate_kinds() -> None:
     # Ten until 2026-12-23, when the notes on amt_repeal_current_law and
     # pl119_21_estate_gift_exemption were approved with five others.
     assert codes.count("baseline_vintage") == 12
-    # Five until 2026-12-24, when the notes on the steel tariff and on the 2025
-    # budget's money for the IRS were rewritten.
-    assert codes.count("baseline_law") == 3
-    assert codes.count("window_shift") == 6
+    # Five until 2026-12-24, when the notes on the steel tariff, on the 2025
+    # budget's money for the IRS and on ending the SALT deduction were rewritten.
+    assert codes.count("baseline_law") == 2
+    # Six until 2026-12-24, when the note on extending the 2017 law's AMT relief was
+    # rewritten.
+    assert codes.count("window_shift") == 5

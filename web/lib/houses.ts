@@ -268,7 +268,7 @@ export function recordTag(
   opts: { tierKey: string; calibratedIds: readonly string[] },
 ): string {
   if (record.is_scorecard_target) {
-    return opts.tierKey === "fitted" ? "fitted target" : "this calculator's benchmark";
+    return opts.tierKey === "fitted" ? "compared here, not a test" : "this calculator's benchmark";
   }
   // The calibration is to particular published scores, so the tag goes on those
   // records only, never on every figure from the same organization.

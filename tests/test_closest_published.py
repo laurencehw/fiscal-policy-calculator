@@ -156,7 +156,8 @@ def test_the_negotiation_page_checks_the_method_on_the_law_cbo_scored():
         ("aca-ptc-repeal", 0.875 * -959, 0.885 * -959, ("$959B", "about 12%")),
         # More than either published score of a wider limit.
         ("charitable-deduction-cap", -200.0, -171.5, ("$169.0B", "$171.5B")),
-        ("ctc-extension", 599.9, 600.1, ("$600B",)),
+        # The other sentence of that page is checked in test_public_limitations.
+        ("ctc-extension", 799.5, 799.7, ("$720B", "$692.8B")),
     ],
 )
 def test_the_other_sentences_match_the_score(preset_id, low, high, figures):

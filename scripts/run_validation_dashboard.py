@@ -464,8 +464,8 @@ def print_out_of_sample_tier() -> None:
 #
 # Every number below is **read** from ``cold_holdout.py``'s ``build_report()``
 # and from the scorecard summary, never recomputed from model output. Only the
-# grouping - held-in-place, and the reconstruction tier's sub-populations - is
-# done here, and it is grouping of rows those objects already carry.
+# reconstruction tier's sub-populations are grouped here, and those are rows the
+# objects already carry.
 
 
 def collect_calibrated_tiers(report: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -490,17 +490,6 @@ def collect_calibrated_tiers(report: dict[str, Any] | None = None) -> dict[str, 
 
     specialized = [e for e in summary.entries if e.category != GENERIC_CATEGORY]
     fitted = [e for e in specialized if e.calibrated_to_target]
-    # A row the ledger revised left the fitted tier mechanically, because the
-    # constant reproduces the *superseded* figure. Held in place is that tier
-    # with those rows put back - and only those: a sectoral row the runner
-    # never declared fitted was not in the tier to be moved out of it.
-    revised_from_fitted = [
-        e
-        for e in specialized
-        if e.target_revision_id
-        and e.declared_calibrated_to_target
-        and not e.calibrated_to_target
-    ]
     # A withdrawn target is neither fitted nor a reconstruction; ``build_report``
     # splits it out for the same reason. Kept here only to compute the
     # sub-populations off the same population the tier mean uses.
@@ -538,15 +527,14 @@ def collect_calibrated_tiers(report: dict[str, Any] | None = None) -> dict[str, 
         # cannot disagree about the two headline tiers.
         "fitted": report["calibrated_reference"]["summary"],
         "reconstruction": report["uncalibrated_reconstruction"]["summary"],
-        "fitted_held_in_place": _agg(fitted + revised_from_fitted),
         # Straight from build_report() again, so a withdrawal cannot read one
         # way here and another way in cold_holdout.py.
         "retired": report["retired_targets"]["summary"],
         "reconstruction_retired_held_in_place": report[
             "uncalibrated_reconstruction_retired_held_in_place"
         ]["summary"],
-        # And the rows that stopped being tests because their module now repeats
-        # a published amount, put back at the error each had when it was one.
+        # And the rows that stopped counting as tests because their amount came
+        # from an existing figure, put back at the error each had when it was one.
         "reconstruction_carried_put_back": report[
             "uncalibrated_reconstruction_carried_put_back"
         ]["summary"],
@@ -569,9 +557,6 @@ def collect_calibrated_tiers(report: dict[str, Any] | None = None) -> dict[str, 
         "carried_from_published": sum(1 for e in fitted if e.carried_from_published),
         "retired_target_ids": sorted(e.policy_id for e in retired),
         "revised_target_entries": summary.revised_target_entries,
-        "revised_from_fitted_tier": sorted(
-            e.policy_id for e in revised_from_fitted
-        ),
         "reconstruction_sub_populations": sub_populations,
         "provenance_breakdown": dict(summary.provenance_breakdown),
         "calibrated_provenance_breakdown": dict(
@@ -587,13 +572,12 @@ def collect_calibrated_tiers(report: dict[str, Any] | None = None) -> dict[str, 
 
 def print_calibrated_tiers(tiers: dict[str, Any]) -> None:
     """Print the fitted and unfitted calibrated tiers. Never changes a gate."""
-    print_banner("Calibrated tiers (low error expected by construction)")
+    print_banner("Calibrated tiers (the fitted one is not a test)")
     if "error" in tiers:
         print(f"  [ERROR] {tiers['error']}")
         return
 
     fitted = tiers["fitted"]
-    held = tiers["fitted_held_in_place"]
     recon = tiers["reconstruction"]
     left_out = tiers.get("unpublished_target_ids") or {}
 
@@ -613,11 +597,6 @@ def print_calibrated_tiers(tiers: dict[str, Any]) -> None:
         f"within 15%: {fitted['within_15pct']}/{fitted['n']}"
     )
     print_published_targets("fitted")
-    print(
-        f"  ... held in place:   n={held['n']:<3} mean {held['mean_abs_error']}% | "
-        f"median {held['median_abs_error']}% | "
-        f"within 15%: {held['within_15pct']}/{held['n']}"
-    )
     print(
         f"  reconstructions:     n={recon['n']:<3} mean {recon['mean_abs_error']}% | "
         f"median {recon['median_abs_error']}% | "
@@ -649,19 +628,18 @@ def print_calibrated_tiers(tiers: dict[str, Any]) -> None:
         )
     print(f"  revised targets:     {tiers['revised_target_entries']}")
     print(
-        "  Fitted rows reproduce their own targets by construction, so their mean "
-        "is not\n  accuracy. A revised target leaves the fitted tier because the "
-        "constant is fitted\n  to the figure that was superseded; 'held in place' "
-        "puts back only those rows,\n  never a row the runner declared unfitted "
-        "in the first place."
+        "  A fitted row's amount was set from an existing figure for the policy, "
+        "so the mean\n  is not accuracy. Some of those figures have since been "
+        "replaced; there the error is\n  the distance between two outside figures."
     )
     if no_longer_tested:
         print(
-            f"  {tiers['carried_from_published']} fitted rows repeat amounts CBO and "
-            "JCT published, most of them for the 2017 tax\n  law's provisions. "
-            f"{len(no_longer_tested)} of them were reconstructions before they did; "
-            "'... carried\n  put back' is that tier with those rows put back at the "
-            "error each had when it\n  was last a test."
+            f"  {tiers['carried_from_published']} fitted rows repeat published "
+            "amounts, nearly all from CBO and JCT and most of them for the\n  2017 tax "
+            "law's provisions; the others were set by hand. "
+            f"{len(no_longer_tested)} of the {fitted['n']} counted as\n  "
+            "reconstructions once; '... carried put back' is that tier with those "
+            "rows put back\n  at the error each had then."
         )
     if retired["n"]:
         print(
