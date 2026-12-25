@@ -26,21 +26,28 @@ export type WorkingStep = {
   broken_down: boolean;
 };
 
-export const WORKING_INTRO =
-  "These steps trace the arithmetic from the static revenue change to the ten-year score.";
+const INTRO =
+  "These steps trace the arithmetic from the static revenue change to the ten-year score. The first two count revenue, where a plus sign means more of it. The ones after them count the deficit, where a plus sign adds to it.";
+
+const INTRO_ONE_FIGURE = "These steps start from the ten-year score. A plus sign adds to the deficit.";
+
+/** The sentence above the steps: what they trace, and which way each one counts. */
+export function workingIntro(steps: readonly WorkingStep[]): string {
+  return steps.some((step) => step.id === "static") ? INTRO : INTRO_ONE_FIGURE;
+}
 
 const STATIC_NOTE =
-  "The direct change in revenue with behavior held fixed. The inputs behind this step are not broken out here yet; Methods describes them.";
+  "The direct change in revenue with behavior held fixed. The inputs behind this step are not broken out here yet. Methods covers most kinds of proposal.";
 
 const NO_BEHAVIOR_NOTE = "No separate behavioral term is applied to this policy.";
 
 const UNBROKEN_BEHAVIOR_NOTE =
-  "This module prices its own behavioral response, which is not broken out here yet.";
+  "This kind of proposal has its own behavioral response, which is not broken out here yet.";
 
 const SPENDING_NOTE = "This policy changes spending, so there is no revenue or behavioral step.";
 
-const DIRECT_NOTE =
-  "This module reports the change in the deficit directly. It is not split into a static and a behavioral part here.";
+export const DIRECT_NOTE =
+  "The calculator reports this proposal's effect on the deficit as one figure. It is not split into a static and a behavioral part.";
 
 const ZERO_TOL = 1e-9;
 

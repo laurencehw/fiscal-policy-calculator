@@ -315,7 +315,6 @@ export function GuidedLab({
               <span className="tierbadge" data-tier={active.tierKey} title={tier.description}>
                 {tier.badge}
               </span>
-              <span>{tier.singular}</span>
             </span>
             <span className="q">{tier.description}</span>
             {active.ownRowErrorLine ? <span className="q">{active.ownRowErrorLine}</span> : null}

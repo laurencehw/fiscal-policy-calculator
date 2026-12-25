@@ -1,7 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { classBandSentence, estimateIdentity, identityLine, shortProducer, tierBadge, withoutTier } from "./identity";
+import {
+  classBandSentence,
+  estimateIdentity,
+  identityLine,
+  lineBesideBadge,
+  shortProducer,
+  tierBadge,
+  withoutTier,
+} from "./identity";
 import { publishedWindow } from "./comparisonYears";
 import type { Credibility, PresetFile } from "./types";
 
@@ -171,6 +179,20 @@ test("sections the tier does not grade carry the producer and window but no tier
   assert.doesNotMatch(identityLine(bare), /Tuned|Real-policy|Option check|pre-registered|out-of-sample|reconstruction/i);
   assert.match(identityLine(bare), /This calculator · conventional · FY2026-2035/);
   assert.equal(tierBadge(bare), null);
+});
+
+test("beside its badge a figure's line does not name the tier a second time", () => {
+  const model = estimateIdentity(corp.conventional, "model");
+  assert.equal(lineBesideBadge(model), "This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline");
+  // On its own, in a citation or a file name, the line still carries the tier.
+  assert.match(identityLine(model), / · Real-policy check$/);
+  assert.doesNotMatch(lineBesideBadge(estimateIdentity(corp.dynamic, "model-dynamic")), /not benchmarked/);
+  // The badge of a class of option checks says only "No benchmark", so the count stays.
+  const band = { ...model, tierLabel: "option checks, n=11", classBand: true };
+  assert.match(lineBesideBadge(band), /option checks, n=11$/);
+  // Without a badge nothing is left out.
+  const published = estimateIdentity({ ...corp.conventional, cbo_source: "Tax Foundation" }, "published");
+  assert.equal(lineBesideBadge(published), identityLine(published));
 });
 
 test("the published tag carries the published figure's own window, not the page's", () => {

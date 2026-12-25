@@ -29,8 +29,8 @@ export type YearRow = {
   behavioral: number;
   /**
    * Whatever the conventional deficit holds beyond the revenue columns, deficit
-   * convention: outlays for a spending policy, or a module that reports only its
-   * total. Zero for a tax policy.
+   * convention: spending beside the revenue it brings in (money for the IRS), or
+   * the whole effect where the calculator reports one figure. Zero for a tax policy.
    */
   other: number;
   conventional: number;
@@ -38,6 +38,9 @@ export type YearRow = {
   debtService: number | null;
   dynamic: number | null;
 };
+
+/** A yearly amount below this is rounding (a snapshot keeps four decimals) and would print as $0.0B. */
+const ROUNDING = 0.005;
 
 export function yearRows(c: Pick<ScoreResult, "year_by_year">, d: Pick<ScoreResult, "year_by_year">): YearRow[] {
   return c.year_by_year.map((row, i) => {
@@ -50,7 +53,7 @@ export function yearRows(c: Pick<ScoreResult, "year_by_year">, d: Pick<ScoreResu
       year: row.year,
       revenue: row.revenue_effect,
       behavioral,
-      other: Math.abs(other) < 1e-6 ? 0 : other,
+      other: Math.abs(other) < ROUNDING ? 0 : other,
       conventional: row.final_effect,
       macro: -(dyn?.dynamic_feedback ?? 0),
       debtService: dyn?.debt_service ?? null,
@@ -62,6 +65,15 @@ export function yearRows(c: Pick<ScoreResult, "year_by_year">, d: Pick<ScoreResu
 /** Whether any year has a conventional deficit beyond the revenue columns. */
 export function hasOther(rows: YearRow[]): boolean {
   return rows.some((row) => row.other !== 0);
+}
+
+/**
+ * Whether the revenue columns are empty although the deficit changes. The
+ * calculator scores Social Security benefits, drug prices, a carbon tax and the
+ * clean-energy credits this way, with one figure a year.
+ */
+export function singleFigure(rows: YearRow[]): boolean {
+  return hasOther(rows) && rows.every((row) => row.revenue === 0 && row.behavioral === 0);
 }
 
 /** Gap that a reader would compute from the two figures on the page. */
@@ -352,7 +364,6 @@ export function ownRowEvidenceSentence(
 export type CheckStage = {
   tierKey: FigureTierKey;
   badge: string | null;
-  singular: string | null;
   line: string | null;
   benchHref: string | null;
 };
@@ -363,7 +374,6 @@ export function checkStage(cred: Credibility | null | undefined): CheckStage {
     return {
       tierKey: "none",
       badge: null,
-      singular: null,
       line: "No benchmark record.",
       benchHref: null,
     };
@@ -375,7 +385,6 @@ export function checkStage(cred: Credibility | null | undefined): CheckStage {
   return {
     tierKey,
     badge: info.badge,
-    singular: info.singular,
     line,
     benchHref: policyId ? benchHref(policyId) : null,
   };

@@ -13,10 +13,11 @@ import {
   hasOther,
   jumpLinks,
   publishedStage,
+  singleFigure,
   updatedPageNote,
   yearRows,
 } from "./scoreparts";
-import type { Credibility, PresetFile, PresetInfo } from "./types";
+import type { Credibility, PresetFile, PresetInfo, ScoreResult } from "./types";
 
 const corp = JSON.parse(readFileSync(new URL("../../site_data/presets/corporate-28pct.json", import.meta.url), "utf8")) as PresetFile;
 
@@ -124,6 +125,32 @@ test("the conventional deficit is minus revenue and the behavioral response (rev
   assert.ok(first.revenue > 0 && first.behavioral < 0);
 });
 
+test("the year table has revenue columns only where there is revenue, and spending beside it only for the IRS", () => {
+  const rowsOf = (id: string) => {
+    const file = JSON.parse(readFileSync(new URL(`../../site_data/presets/${id}.json`, import.meta.url), "utf8")) as PresetFile;
+    return yearRows(file.conventional, file.dynamic);
+  };
+  for (const id of ["carbon-tax-50", "ira-clean-energy-extend", "insulin-cap-universal", "ss-chained-cpi-cola"]) {
+    assert.equal(singleFigure(rowsOf(id)), true, id);
+  }
+  const irs = rowsOf("irs-enforcement-double");
+  assert.equal(hasOther(irs), true);
+  assert.equal(singleFigure(irs), false);
+  assert.ok(irs.some((row) => row.other > 0 && row.revenue > 0));
+  assert.equal(singleFigure(rowsOf("corporate-28pct")), false);
+  // Nothing at all is not a single figure: a change that starts later keeps its columns.
+  assert.equal(singleFigure([]), false);
+});
+
+test("rounding in a stored snapshot does not add a column of zeros to the year table", () => {
+  const year = (revenue_effect: number, behavioral_offset: number, final_effect: number) =>
+    ({ year_by_year: [{ year: 2026, revenue_effect, behavioral_offset, final_effect }] }) as Pick<ScoreResult, "year_by_year">;
+  const rounded = year(152.4351, 15.4412, -136.994);
+  assert.equal(hasOther(yearRows(rounded, rounded)), false);
+  const spends = year(3.2, 0, -1.2);
+  assert.equal(yearRows(spends, spends)[0].other.toFixed(4), "2.0000");
+});
+
 test("bandLine gives the range and the misses behind it, or the reason there is none, or null", () => {
   const withBand = bandLine({
     uncertainty_low: -252.3,
@@ -196,7 +223,6 @@ test("checkStage formats each benchmark tier and never exposes raw internal tier
   assert.deepEqual(preReg, {
     tierKey: "out_of_sample",
     badge: "Option check",
-    singular: "Option check",
     line: "1.3% from the published score, on that score's own terms.",
     benchHref: "/audit#bench-biden_high_income_tax",
   });
@@ -209,7 +235,6 @@ test("checkStage formats each benchmark tier and never exposes raw internal tier
   assert.deepEqual(recon, {
     tierKey: "reconstruction",
     badge: "Real-policy check",
-    singular: "Real-policy check",
     line: "29.1% from the published score.",
     benchHref: "/audit#bench-biden_corporate_28",
   });
@@ -222,7 +247,6 @@ test("checkStage formats each benchmark tier and never exposes raw internal tier
   assert.deepEqual(calibrated, {
     tierKey: "fitted",
     badge: "Tuned (not a test)",
-    singular: "Tuned to match (not a test)",
     line: "Its number is set from an existing figure.",
     benchHref: "/audit#bench-expand_niit",
   });
@@ -238,7 +262,6 @@ test("checkStage formats each benchmark tier and never exposes raw internal tier
   assert.deepEqual(noRow, {
     tierKey: "none",
     badge: "No benchmark",
-    singular: "no published benchmark",
     line: null,
     benchHref: null,
   });
@@ -247,13 +270,12 @@ test("checkStage formats each benchmark tier and never exposes raw internal tier
   assert.deepEqual(none, {
     tierKey: "none",
     badge: null,
-    singular: null,
     line: "No benchmark record.",
     benchHref: null,
   });
 
   for (const stage of [preReg, recon, calibrated, noRow, none]) {
-    const shown = [stage.badge, stage.singular, stage.line].filter(Boolean).join(" ");
+    const shown = [stage.badge, stage.line].filter(Boolean).join(" ");
     assert.doesNotMatch(shown, /\bout[- ]of[- ]sample\b/i, shown);
     assert.doesNotMatch(shown, /\bfitted\b/i, shown);
   }

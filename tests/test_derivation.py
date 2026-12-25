@@ -343,17 +343,43 @@ def test_malformed_inputs_never_raise_and_serialize_cleanly(
     assert json.loads(encoded) == payload
 
 
+def _payload_for(preset_id: str) -> dict[str, Any]:
+    policy, _use_real_data = api._build_preset_policy(resolve_preset(preset_id) or preset_id)
+    conventional = export_static.score_preset_payload(preset_id, dynamic=False)
+    dynamic = export_static.score_preset_payload(preset_id, dynamic=True)
+    return derivation_payload(policy, conventional, dynamic)
+
+
+@pytest.mark.parametrize(
+    "preset_id", ["ev-credit-repeal", "ira-clean-energy-extend", "ira-clean-energy-repeal"]
+)
+def test_a_tax_credit_scored_with_one_figure_is_not_called_spending(preset_id):
+    """The climate module gives one deficit figure, which the engine books beside spending."""
+    payload = _payload_for(preset_id)
+    assert payload["totals"]["outlays"] is None
+    assert payload["totals"]["static_revenue"] == 0.0
+    assert payload["totals"]["conventional_deficit"] != 0.0
+    assert payload["checks"]["conventional_identity"] is False
+    assert payload["checks"]["dynamic_identity"] is True
+    assert "tax_multiplier_y1" in payload["parameters"]
+    assert "spending_multiplier_y1" not in payload["parameters"]
+
+
+@pytest.mark.parametrize("preset_id", ["irs-enforcement-double", "irs-enforcement-high-income"])
+def test_money_for_the_irs_lists_both_multipliers(preset_id):
+    """The extra tax goes through one multiplier and the money for the IRS through the other."""
+    payload = _payload_for(preset_id)
+    assert payload["checks"]["conventional_identity"] is True
+    assert {"tax_multiplier_y1", "spending_multiplier_y1"} <= set(payload["parameters"])
+
+
 def test_real_presets_derivation_identities_behavior_and_registry_ids():
     valid_ids = _valid_registry_ids()
     preset_ids = ("top-rate-39-6", "corporate-28pct", "insulin-cap-universal")
     results: dict[str, dict[str, Any]] = {}
 
     for preset_id in preset_ids:
-        label = resolve_preset(preset_id) or preset_id
-        policy, _use_real_data = api._build_preset_policy(label)
-        conventional = export_static.score_preset_payload(preset_id, dynamic=False)
-        dynamic = export_static.score_preset_payload(preset_id, dynamic=True)
-        payload = derivation_payload(policy, conventional, dynamic)
+        payload = _payload_for(preset_id)
         results[preset_id] = payload
 
         assert payload["schema"] == DERIVATION_SCHEMA, preset_id
@@ -376,6 +402,7 @@ def test_real_presets_derivation_identities_behavior_and_registry_ids():
     assert corporate["behavior"] is None
     assert "capital_share" in corporate["parameters"]
     assert "corporate_base_per_receipt_dollar" in corporate["parameters"]
+    assert "spending_multiplier_y1" not in corporate["parameters"]
 
     spending = results["insulin-cap-universal"]
     assert spending["module"] == "other"

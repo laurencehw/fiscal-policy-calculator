@@ -107,7 +107,6 @@ test("oldest snapshot check is recorded or { recorded: false } and no field is u
   if (view.check.recorded) {
     assert.ok(isFigureTierKey(view.check.tierKey));
     assert.ok(view.check.badge.length > 0);
-    assert.ok(view.check.singular.length > 0);
   } else {
     assert.deepEqual(view.check, { recorded: false });
   }

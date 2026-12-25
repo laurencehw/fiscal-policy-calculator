@@ -323,6 +323,14 @@ export function identityLine(identity: EstimateIdentity): string {
     .join(" · ");
 }
 
+/**
+ * The long form for a place that also shows the badge, without the tier the badge
+ * already names. A class of option checks stays: its badge says only "No benchmark".
+ */
+export function lineBesideBadge(identity: EstimateIdentity): string {
+  return identityLine(tierBadge(identity) && !identity.classBand ? { ...identity, tierLabel: "" } : identity);
+}
+
 /** The short form for a table cell: "calc.", "Treasury", "sum". */
 export function shortProducer(identity: EstimateIdentity): string {
   if (identity.kind === "model" || identity.kind === "model-dynamic") return "calc.";

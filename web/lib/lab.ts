@@ -10,7 +10,7 @@ import { citation, longDate, withVersion } from "./share";
 import { FIGURE_TIERS, type FigureTierKey } from "./tiers";
 import type { DistGrouping, PresetFile, PresetInfo, ResultViews } from "./types";
 import { noTableReason, publishers } from "./whoPays";
-import { workingSteps } from "./working";
+import { DIRECT_NOTE, workingSteps } from "./working";
 
 export const LAB_PRESET_IDS = [
   "top-rate-39-6",
@@ -163,9 +163,7 @@ export function buildLabPreset(args: {
   } else {
     const steps = workingSteps(deriv, {});
     const direct = steps.find((step) => step.id === "conventional" && step.note);
-    unbrokenNote =
-      direct?.note ??
-      "This module reports the change in the deficit directly. It is not split into a static and a behavioral part here.";
+    unbrokenNote = direct?.note ?? DIRECT_NOTE;
   }
 
   // Dynamic figure and its components in deficit convention (conventional + feedback + debt service = total).
@@ -345,8 +343,7 @@ export function buildLabPresetFromSnapshot(
       offsetSharePct: (Math.abs(y0Offset) / Math.abs(y0Static)) * 100,
     };
   } else {
-    unbrokenNote =
-      "This module reports the change in the deficit directly. It is not split into a static and a behavioral part here.";
+    unbrokenNote = DIRECT_NOTE;
   }
 
   // Dynamic figure and its components in deficit convention (conventional + feedback + debt service = total).

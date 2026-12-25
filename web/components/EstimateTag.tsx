@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { identityLine, shortProducer, tierBadge, type EstimateIdentity } from "@/lib/identity";
+import { lineBesideBadge, shortProducer, tierBadge, type EstimateIdentity } from "@/lib/identity";
 
 /** One line naming who produced a figure, with its tier badge. `short` is the table-cell form. */
 export function EstimateTag({
@@ -11,7 +11,7 @@ export function EstimateTag({
   short?: boolean;
   link?: boolean;
 }) {
-  const line = identityLine(identity);
+  const line = lineBesideBadge(identity);
   const badge = tierBadge(identity);
   if (!short) {
     return (

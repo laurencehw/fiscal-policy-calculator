@@ -194,7 +194,6 @@ export async function PresetBody({ id }: { id: string }) {
                 <span className="tierbadge" data-tier={chkStage.tierKey} title={FIGURE_TIERS[chkStage.tierKey].description}>
                   {chkStage.badge}
                 </span>
-                <span>{chkStage.singular}</span>
               </span>
               {chkStage.line ? <span className="q">{chkStage.line}</span> : null}
               <span className="stagelinks">
