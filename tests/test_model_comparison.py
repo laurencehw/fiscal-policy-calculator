@@ -74,7 +74,9 @@ def test_tpc_microsim_model_scores_supported_policy():
     assert result.metadata["annualization_assumption"] == "flat_by_year"
     assert result.metadata["reforms"]["income_rate_change"] == pytest.approx(0.02)
     assert result.metadata["reforms"]["income_rate_change_threshold"] == pytest.approx(500_000)
-    assert any("policy threshold" in note for note in result.metadata["notes"])
+    assert result.metadata["notes"] == [
+        "The rate change applies to ordinary taxable income above $500,000."
+    ]
 
 
 def test_tpc_microsim_model_can_apply_top_tail_augmentation():
@@ -356,7 +358,7 @@ def test_tpc_refuses_a_salt_reform_its_microdata_cannot_see():
 
     model = TPCMicrosimModel(population=_population_without_itemized_columns())
 
-    with pytest.raises(UnsupportedModelPolicyError, match="itemized"):
+    with pytest.raises(UnsupportedModelPolicyError, match="does not record state and local taxes"):
         model.score(create_repeal_salt_cap())
 
 
@@ -368,8 +370,8 @@ def _investor() -> pd.DataFrame:
 @pytest.mark.parametrize(
     ("ordinary_only", "taxed", "words"),
     [
-        (True, 1_500_000, "ordinary taxable income above"),
-        (False, 3_000_000, "including capital gains and dividends"),
+        (True, 1_500_000, "ordinary taxable income above $1,000,000."),
+        (False, 3_000_000, "including capital gains and dividends, above $1,000,000."),
     ],
 )
 def test_tpc_adds_a_rate_to_the_income_the_score_uses(ordinary_only, taxed, words):
@@ -409,6 +411,26 @@ def test_tpc_runs_a_credit_from_the_law_its_score_starts_from():
     assert any("$1,000 per child" in note for note in result.metadata["notes"])
 
 
+def test_a_credit_page_says_that_the_headline_uses_another_copy_of_the_survey():
+    """The childless credit reads +$256.5B here beside a +$145.9B headline."""
+    import api
+    from fiscal_model import preset_ids
+
+    pilot = TPCMicrosimModel()
+
+    def notes(preset_id: str) -> str:
+        policy, _ = api._build_preset_policy(preset_ids.resolve_preset(preset_id))
+        return " ".join(pilot.score(policy).metadata["notes"])
+
+    for preset_id in ("eitc-childless-expansion", "ctc-expansion-2021"):
+        assert "The headline uses the survey before that adjustment" in notes(preset_id)
+    # The older child-credit page is scored on the adjusted survey, as the pilot is.
+    assert "before that adjustment" not in notes("ctc-extension")
+    assert "adjusted to match the IRS's counts of returns and income for 2023" in notes(
+        "top-rate-39-6"
+    )
+
+
 def test_tpc_notes_describe_a_threshold_zero_rate_change_as_every_bracket():
     """A threshold-0 rate change maps to the every-bracket adder, not the top rate."""
     population = _population_without_itemized_columns()
@@ -426,4 +448,4 @@ def test_tpc_notes_describe_a_threshold_zero_rate_change_as_every_bracket():
     notes = " ".join(result.metadata["notes"])
     assert result.metadata["reforms"]["income_rate_change_threshold"] == 0.0
     assert "top-rate" not in notes
-    assert "every ordinary bracket" in notes
+    assert notes == "The rate change applies to all ordinary taxable income."

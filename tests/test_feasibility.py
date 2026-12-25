@@ -159,6 +159,9 @@ def test_single_engine_bundle_with_a_capability_skip_is_not_a_quality_blocker():
         for note in assessment.coverage_notes
     )
     assert not any("gap" in blocker.lower() for blocker in assessment.blockers)
+    # One figure is nothing to compare, so there is no split to miss either. 50
+    # proposal pages printed "No pilot model returned distributional output".
+    assert assessment.warnings == []
 
 
 def test_single_engine_bundle_with_a_hard_backend_failure_is_a_blocker_naming_it():

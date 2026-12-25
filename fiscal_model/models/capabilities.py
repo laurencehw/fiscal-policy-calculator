@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from fiscal_model.distribution_laws import policy_to_microsim_law
+from fiscal_model.distribution_laws import first_year_in_force, policy_to_microsim_law
 from fiscal_model.policies import CapitalGainsPolicy
 
 # Display names must match BaseScoringModel.name on the pilot adapters.
@@ -32,34 +32,38 @@ class EngineSupport:
     reason: str
 
 
+#: The family of each policy class. ``tests/test_model_capabilities.py`` walks
+#: every subclass of ``Policy``, so a new class must be added here.
+FAMILY_BY_CLASS = {
+    "AMTPolicy": "amt",
+    "CapitalGainsPolicy": "capital_gains",
+    "ClimateEnergyPolicy": "climate",
+    "CorporateTaxPolicy": "corporate",
+    "DrugPricingPolicy": "pharma",
+    "EmployerHealthLimitPolicy": "tax_expenditure",
+    "EstateTaxPolicy": "estate",
+    "ForeignIncomePolicy": "international",
+    "IRSEnforcementPolicy": "enforcement",
+    "InternationalTaxPolicy": "international",
+    "PayrollTaxPolicy": "payroll",
+    "PremiumTaxCreditPolicy": "ptc",
+    "SocialSecurityBenefitPolicy": "transfer",
+    "SpendingPolicy": "spending",
+    "TCJAExtensionPolicy": "tcja",
+    "TariffPolicy": "trade",
+    "TaxCreditPolicy": "credit",
+    "TaxExpenditurePolicy": "tax_expenditure",
+    "TaxPolicy": "income_tax",
+    "TemporaryDeductionPolicy": "tax_expenditure",
+    "TransferPolicy": "transfer",
+}
+
+
 def policy_family(policy: Any) -> str:
     """Short family label for UI captions (corporate, credit, payroll, …)."""
     type_name = type(policy).__name__
-    mapping = {
-        "CorporateTaxPolicy": "corporate",
-        "TaxCreditPolicy": "credit",
-        "PayrollTaxPolicy": "payroll",
-        "EstateTaxPolicy": "estate",
-        "AMTPolicy": "amt",
-        "PremiumTaxCreditPolicy": "ptc",
-        "TaxExpenditurePolicy": "tax_expenditure",
-        "TemporaryDeductionPolicy": "tax_expenditure",
-        "EmployerHealthLimitPolicy": "tax_expenditure",
-        "TCJAExtensionPolicy": "tcja",
-        "InternationalTaxPolicy": "international",
-        "ForeignIncomePolicy": "international",
-        "TradePolicy": "trade",
-        "ClimatePolicy": "climate",
-        "IRSEnforcementPolicy": "enforcement",
-        "PharmaPolicy": "pharma",
-        "CapitalGainsPolicy": "capital_gains",
-        "TaxPolicy": "income_tax",
-        "SpendingPolicy": "spending",
-        "TransferPolicy": "transfer",
-        "SocialSecurityBenefitPolicy": "transfer",
-    }
-    if type_name in mapping:
-        return mapping[type_name]
+    if type_name in FAMILY_BY_CLASS:
+        return FAMILY_BY_CLASS[type_name]
 
     policy_type = getattr(policy, "policy_type", None)
     policy_type_name = getattr(policy_type, "name", None) or getattr(policy_type, "value", None)
@@ -68,58 +72,105 @@ def policy_family(policy: Any) -> str:
     return "other"
 
 
+_INCOME_TAX_ONLY = "the pilot works out only the income tax that households pay"
+
+#: Why the pilot has no figure, one plain sentence for each family. Readers see
+#: it in the "Other scoring models" table beside "Cannot score this".
+_REASON_BY_FAMILY = {
+    "amt": "The pilot has not been set up for changes to the alternative minimum tax.",
+    "capital_gains": (
+        "What this raises depends mostly on how many gains people then choose to sell, "
+        "and the pilot assumes that nobody changes what they do."
+    ),
+    "climate": (
+        "These credits depend on energy projects, equipment and vehicles, which the "
+        "household data does not record."
+    ),
+    "corporate": f"Corporations pay this tax, and {_INCOME_TAX_ONLY}.",
+    "credit": "The pilot has not been set up for this credit.",
+    "enforcement": (
+        "Money for the IRS is scored in total. There is no estimate for each tax return, "
+        "which the pilot needs."
+    ),
+    "estate": f"This tax is paid when someone dies, and {_INCOME_TAX_ONLY} each year.",
+    "income_tax": "This proposal has no change in tax rates for the pilot to apply.",
+    "international": f"Corporations pay this tax, and {_INCOME_TAX_ONLY}.",
+    "payroll": f"This is a payroll tax, and {_INCOME_TAX_ONLY}.",
+    "pharma": (
+        "This changes what Medicare and private plans pay for drugs, and "
+        f"{_INCOME_TAX_ONLY}."
+    ),
+    "ptc": (
+        "These credits depend on who buys coverage in the health insurance marketplaces, "
+        "which the household data does not record."
+    ),
+    "spending": f"This changes what the government spends, and {_INCOME_TAX_ONLY}.",
+    "tax_expenditure": "The pilot has not been set up for this tax break.",
+    "tcja": (
+        "This extends many parts of the 2017 tax law at once, and the pilot covers only "
+        "some of them."
+    ),
+    "trade": f"Importers pay tariffs, and {_INCOME_TAX_ONLY}.",
+    "transfer": f"This changes benefits, and {_INCOME_TAX_ONLY}.",
+}
+
+#: What a tax break rests on that the household data lacks.
+_NOT_IN_THE_DATA = {
+    "CHARITABLE": "charitable gifts",
+    "EMPLOYER_HEALTH": "what employers pay toward health coverage",
+    "MORTGAGE_INTEREST": "mortgage interest",
+    "SALT": "state and local taxes",
+    "car_loan": "car-loan interest",
+    "overtime": "overtime pay",
+    "tips": "tips",
+}
+
+
+def missing_from_the_data(what: str) -> str:
+    """The reason for a proposal that rests on something the survey leaves out."""
+    return f"The household data does not record {what}."
+
+
 def _tpc_unsupported_reason(policy: Any) -> str:
+    """Why the pilot has no figure for ``policy``, in one plain sentence."""
     family = policy_family(policy)
-    reasons = {
-        "corporate": (
-            "Corporate rate / international base changes are firm-level; the "
-            "return-level microsim pilot has no corporate tax module."
-        ),
-        "payroll": (
-            "OASDI wage-cap / donut-hole reforms are not in the microsim tax "
-            "calculator (NIIT-only payroll edges may map in a later sprint)."
-        ),
-        "estate": (
-            "Estate and gift tax are outside the individual income microsim."
-        ),
-        "ptc": (
-            "ACA premium tax credits need marketplace enrollment data the "
-            "pilot microdata does not carry."
-        ),
-        "international": (
-            "GILTI / FDII / Pillar Two are firm-level international provisions."
-        ),
-        "trade": "Tariffs are scored outside the income-tax microsim.",
-        "climate": "IRA / carbon policies are not mapped to microsim reforms yet.",
-        "enforcement": (
-            "Money for the IRS is scored in total. There is no estimate for each tax "
-            "return, which this pilot needs."
-        ),
-        "pharma": "Drug pricing is outside the income-tax microsim.",
-        "capital_gains": (
-            "A capital-gains rate change depends mostly on how many gains people "
-            "then choose to sell, and this pilot has no behavioral response."
-        ),
-        "tcja": (
-            "Full TCJA packages are multi-provision; the pilot maps only "
-            "simple rate / credit / SALT reforms, not the full composite."
-        ),
-        "spending": "Spending outlays are not income-tax microsim reforms.",
-        "transfer": "Transfer programs are not income-tax microsim reforms.",
-    }
-    return reasons.get(
-        family,
-        (
-            f"{getattr(policy, 'name', 'Policy')} ({type(policy).__name__}) "
-            "does not map onto current microsim pilot reforms "
-            "(income-tax rates, CTC, EITC, SALT, std deduction, AMT exemption)."
-        ),
+    if family == "amt" and getattr(getattr(policy, "amt_type", None), "name", "") == "CORPORATE":
+        return _REASON_BY_FAMILY["corporate"]
+    if family == "capital_gains" and not getattr(policy, "rate_change", 0.0):
+        return missing_from_the_data("gains that people still hold when they die")
+    if family == "climate" and getattr(policy, "carbon_tax_per_ton", 0.0):
+        return f"Companies pay a carbon tax, and {_INCOME_TAX_ONLY}."
+    if family == "payroll" and getattr(policy, "expand_niit_to_passthrough", False):
+        return missing_from_the_data(
+            "profits from a business the owner works in, which are what this proposal taxes"
+        )
+    if family == "tax_expenditure":
+        if type(policy).__name__ == "EmployerHealthLimitPolicy":
+            kind = "EMPLOYER_HEALTH"
+        else:
+            kind = getattr(getattr(policy, "expenditure_type", None), "name", None) or getattr(
+                policy, "deduction", ""
+            )
+        if kind in _NOT_IN_THE_DATA:
+            return missing_from_the_data(_NOT_IN_THE_DATA[kind])
+    return _REASON_BY_FAMILY.get(
+        family, "The pilot has not been set up for this kind of proposal."
     )
 
 
 def tpc_support(policy: Any, *, year: int | None = None) -> EngineSupport:
     """Return TPC-Microsim support for ``policy``."""
     score_year = int(year if year is not None else getattr(policy, "start_year", 2025) or 2025)
+    first_year = first_year_in_force(policy)
+    if first_year > score_year:
+        return EngineSupport(
+            engine=TPC_ENGINE,
+            supported=False,
+            reason=(
+                f"This proposal changes nothing before {first_year}, and the pilot looks only at "
+                f"{score_year}."
+            ),
+        )
     law = None
     if not isinstance(policy, CapitalGainsPolicy):
         law = policy_to_microsim_law(policy, score_year)
@@ -149,7 +200,7 @@ def cbo_support(policy: Any) -> EngineSupport:
     return EngineSupport(
         engine=CBO_ENGINE,
         supported=True,
-        reason="Core FiscalPolicyScorer path (static + ETI).",
+        reason="The calculator's own method for this kind of policy.",
     )
 
 
@@ -210,12 +261,14 @@ def support_label(policy: Any) -> str:
 __all__ = [
     "CBO_ENGINE",
     "DEFAULT_UI_ENGINES",
+    "FAMILY_BY_CLASS",
     "PWBM_ENGINE",
     "TPC_ENGINE",
     "EngineSupport",
     "cbo_support",
     "comparable_across_default_pilots",
     "engine_support_matrix",
+    "missing_from_the_data",
     "policy_family",
     "pwbm_support",
     "support_label",

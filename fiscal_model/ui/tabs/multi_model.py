@@ -123,25 +123,6 @@ def _annual_effects_frame(bundle: ComparisonBundle) -> pd.DataFrame:
     return pd.concat(frames, ignore_index=True)
 
 
-def _classify_skip_reason(reason: str) -> str:
-    """Label hard failures vs explicit not-representable capability skips."""
-    soft_markers = (
-        "does not map",
-        "not in the microsim",
-        "outside the",
-        "firm-level",
-        "not yet mapped",
-        "not mapped",
-        "multi-provision",
-        "no corporate tax module",
-        "marketplace enrollment",
-    )
-    lowered = reason.lower()
-    if any(marker in lowered for marker in soft_markers):
-        return "Not representable in this pilot"
-    return "Backend error"
-
-
 def render_multi_model_tab(
     st_module: Any,
     *,
@@ -359,10 +340,11 @@ def render_multi_model_tab(
         st_module.subheader("Backends that did not run")
         error_kinds = getattr(bundle, "error_kinds", {}) or {}
         for model_name, reason in bundle.errors.items():
-            if error_kinds.get(model_name) == "not_representable":
-                kind = "Not representable in this pilot"
-            else:
-                kind = _classify_skip_reason(reason)
+            kind = (
+                "Not representable in this pilot"
+                if error_kinds.get(model_name) == "not_representable"
+                else "Backend error"
+            )
             st_module.markdown(f"- **{model_name}** ({kind}): {reason}")
 
     with st_module.expander("What am I looking at?"):
