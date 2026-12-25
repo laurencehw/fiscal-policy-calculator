@@ -1,6 +1,6 @@
 # Deployment and Operations
 
-This project now treats runtime selection as an explicit deployment concern rather than an implicit default.
+The live site, https://fiscal.lwilsesamson.com, is the Next.js app in `web/` on Vercel, with the scoring engine behind it ([engine/README.md](../engine/README.md)). This guide covers the Python runtime, the checks that run on GitHub, and the older Streamlit app, which still runs but is no longer updated.
 
 ## Supported Python Versions
 
@@ -42,12 +42,7 @@ docker compose up --build
 # API http://localhost:8000/docs
 ```
 
-Regenerate the lockfile after changing `requirements.txt` (Python 3.12 recommended):
-
-```bash
-pip install pip-tools
-python scripts/compile_requirements_lock.py
-```
+After changing `requirements.txt`, regenerate the lockfile with `uv` on Python 3.12. [CONTRIBUTING.md](../CONTRIBUTING.md#reproducible-installs-via-requirements-locktxt) has the commands.
 
 ## CI and Smoke Checks
 
@@ -107,7 +102,7 @@ Keep all three aligned when adding runtime dependencies.
 Important current examples:
 
 - `openpyxl` is required for Excel export paths exercised by the test suite
-- `requirements-lock.txt` must be regenerated with `pip-compile` from Python `3.12` when `requirements.txt` changes
+- `requirements-lock.txt` must be regenerated on Python `3.12` when `requirements.txt` changes
 
 ## Runtime Logging
 
@@ -168,7 +163,7 @@ Costs roughly $0.04 and verifies the streaming tool loop, citation discipline, t
 
 1. Verify `.python-version` is still aligned with the intended deploy target.
 2. Confirm Streamlit Cloud advanced settings are set to Python `3.12`.
-3. If dependencies changed, regenerate `requirements-lock.txt` with `pip-compile` on Python `3.12`.
+3. If dependencies changed, regenerate `requirements-lock.txt` on Python `3.12` ([steps](../CONTRIBUTING.md#reproducible-installs-via-requirements-locktxt)).
 4. Run `python scripts/run_validation_dashboard.py` in the deployment runtime; confirm the runtime line is `[ok]`.
 5. Run `python scripts/check_readiness.py --strict` or check `/readiness`. Production should ship with `verdict == "ready"`; live FRED or a warm cache is preferred, with a fresh bundled FRED seed as the deterministic offline path.
 6. Check `/health` after deploy and confirm `components.runtime.status == "ok"`. The `components.assistant` block reports `status: "ok"` when `ANTHROPIC_API_KEY` is configured and the knowledge corpus is present; "degraded" is non-blocking.

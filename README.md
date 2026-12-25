@@ -112,16 +112,16 @@ into values, and a link carries the values, never the text.
 ### Additional features
 
 - **💬 Ask assistant** — Citation-grounded Q&A about public finance and this model's outputs. Streams answers from Claude Sonnet 4.6 with tool access to the app's scoring engine, CBO baseline, validation scorecard, and 22 notes written from CBO, JCT, Treasury, SSA, Penn Wharton, Yale Budget Lab, Tax Policy Center and other sources. Every substantive claim carries a `[^N]` footnote cross-referenced against the tool-call provenance; unsupported markers are auto-stripped. Hard daily cost cap ($5/day default across all visitors), per-session message cap, cool-down, and kill-switch protect the deployer's API budget. Available as a Streamlit tab, a non-streaming `POST /ask` endpoint, and an SSE `POST /ask/stream` endpoint.
-- **Tariff scoring** — 5 presets (universal 10%, China 60%, autos 25%, steel and aluminum 25%, reciprocal), consumer price impact by income quintile. Each is a change from the tariffs in place in **2024**. CBO's February 2026 baseline already counts the ones imposed since, so these scores are not new revenue on top of today's tariffs. Since Wave 3 the headline is **net**, not gross customs duty: it subtracts duty avoidance and the income-and-payroll offset CBO, JCT and Treasury apply to any indirect tax, and since Wave C retaliation is reported beside the score rather than inside it, because every target it is measured against is a conventional estimate. Since Wave F that offset is **JCT's own published year path** — 0.244 in 2025 falling to 0.241 in 2035, from CBO's `conventional-tariff-analysis-model` — rather than a round 25% cited secondhand, and the two Section 232 bases are read at **HS-10 off CBO's own annex lists** rather than from whole HS chapters: steel \$108.4B → **\$219.4B**, autos \$198.5B → **\$555.0B**. The declared bracket around the old base was wrong at both ends — 558 of the 1,180 primary article lines sit in HS-73, which the "floor" excluded, while the derivative annex lives in chapters 82-95, which HS-73 does not contain at all — so the measured base is **2.04× what had been called a ceiling**. A caption computed from the scored result says so under the number.
-- **Behavioural-offset sign contract** — The scoring engine adds the behavioural offset to the static deficit effect, so an offset must carry the **same sign as the static revenue effect** to erode it. A 2026-09 sweep found 7 of the 15 implementations against that contract — three inverted (AMT, estate, PTC) and four `abs()`-ed (corporate in `reported` mode, the credits fallback, enforcement, international) — and signed six of them; `TaxExpenditurePolicy` is kept opposite-signed as a **sourced convention**, cited to CBO Option 56's own text, where both channels raise revenue. Two shipped presets moved by about 20% and each carries a caption computed from its own scored result: **Trump Corporate 15% +\$1,690.6B → +\$1,314.9B** and **Repeal ACA Premium Credits -\$966.2B → -\$790.5B**. Their validation badges dropped with them (Excellent → Poor and Excellent → Acceptable), which is the correct reading: those badges were partly bought by the defect. A follow-up provenance pass then re-sourced the corporate one to a published range and its badge is now a distance from a document rather than from the model's own answer (Poor, 121.6%); the PTC one is still measured against an untraceable secondhand figure.
+- **Tariff scoring** — 5 presets (universal 10%, China 60%, autos 25%, steel and aluminum 25%, reciprocal). Each is a change from the tariffs in place in **2024**. CBO's February 2026 baseline already counts the ones imposed since, so these scores are not new revenue on top of today's tariffs. The score is net of duties avoided and of the income and payroll taxes lost when a tariff lowers wages and profits, for which it uses the share JCT publishes for each year (24.4% in 2025, 24.1% in 2035). Foreign retaliation is reported beside the score. The steel and aluminum and the auto proposals are priced on the imports in the tariff lists CBO published (\$219.4B and \$555.0B in 2024).
+- **Behavioral offset sign check** — The scoring engine adds the behavioral offset to the static deficit effect, so an offset has to carry the same sign as the static revenue effect to shrink it. In September 2026 a sweep found 7 of 15 implementations that did not. `tests/test_offset_sign_contract.py` now checks every policy class. `TaxExpenditurePolicy` sets the direction reform by reform from published sources, because ending some tax breaks leads people to respond in ways that raise revenue.
 - **State-level modeling** — Combined federal + state effective rates for top 10 states, with SALT cap interaction
-- **OLG model** — 55-cohort Auerbach-Kotlikoff-style generational accounting for Social Security and Medicare reform
+- **OLG model** — 55 age groups in the style of Auerbach and Kotlikoff: what a capital tax, or a change in Social Security benefits, does to the economy in the long run and to each generation
 - **Classroom Mode** — 8 assignments on the site's `/classroom` (intro → advanced), Laffer curve explorer, PDF export; the Streamlit version runs with `streamlit run classroom_app.py`
 - **Real-Time Bill Tracker** — Pulls active bills from congress.gov, extracts fiscal provisions via LLM, stores in SQLite
-- **Shareable preset links** — Generate deep links for supported preset tax proposals and preset spending programs directly from the results tab; custom policies still fall back to export-only
+- **Shareable links** — Every proposal, custom change and package has its own address
 - **Shareable Ask answers** — Each assistant turn has a 🔗 Share button that generates a self-contained URL (gzip+base64 encoded payload, no backend state required) so recipients see the exact Q+A on open
 - **Admin dashboard for Ask usage** — Token-gated `💼 Admin` tab (URL `?admin=<token>` matching `ASSISTANT_ADMIN_TOKEN`) surfaces today's spend, 30-day cost/turn series, tool-usage frequency, cache-hit ratio, and recent-turns table read live from the `assistant_events` sqlite ledger
-- **Result-level validation evidence** — Each standard result summary surfaces the calibrated category, benchmark count, observed error band, holdout status, and known caveats before users interpret the headline score
+- **Evidence beside each result** — A result shows the published figure it is checked against, how far the calculator has missed on proposals of that kind, and the known limits
 
 ### Model maturity
 
@@ -129,8 +129,8 @@ This project is a **validated scoring core with experimental interfaces around i
 
 | Tier | What it covers | Trust level |
 |------|----------------|-------------|
-| **🟢 Core — validated** | Revenue scoring (static + behavioral), distributional analysis (return-level CPS microsim, or a published table where one fits the proposal), dynamic scoring (FRB/US-calibrated) | Benchmarked against published scores from CBO, JCT, Treasury and SSA, plus TPC, PWBM, the Tax Foundation, CRFB, Penn Wharton and RAND where no agency scored the policy. **Honest accuracy is published, not just the flattering cases:** fitted calibrated reference models use a published amount, or one that was set from an existing figure for the policy, so how close they come is not a test (**8.2% over 22 benchmarks**; **9.1% over the 18** whose figure a document prints) and the calculated "Who pays" split sits 0.9 to 6.9 share points from four published tables, worst for the SALT cap, while **48 *unfitted* module reconstructions miss by 29.4% mean** (**29.6% over the 46** whose figure a document prints) — **a figure that must never be quoted on its own line**, because two targets were *withdrawn* in Wave D and the same tier with them held in place at the error they carried on the day they were withdrawn is **44.1% over 50**, printed on the line beneath for exactly that reason; genuine *out-of-sample* predictions across **44** pre-registered cases run **11.5% mean error, 9.1% median, 33/44 within 15%, 40/44 within 25%** (`python scripts/cold_holdout.py`), and that tier is itself **eight policy classes running 4.6% to 18.6%**, each gated separately in CI. It read 10.5%, 34/44 and 41/44 until 2026-12-22, when incomes above \$400K were counted correctly and Treasury's 39.6% proposal was priced on the law Treasury used; that one row went from 1% to 39% off, because two errors had been cancelling (`planning/lanes/REVIEW_income_class_split.md`). The tier read 18.0% and 35/44 until PR #173 priced three corporate rows on the CBO Outlook their own *Options* editions name — the same 44 rows, so that step is a vintage correction and not a new battery. **Never quote the pre-R3 22 @ 11.8% line as current** — lane R3 added 22 rows from CBO's 2018/2020/2022 *Options* volumes; the mean rose because the yardstick grew, not because any prior score moved. The battery had earlier shrunk from 26 rows to 22 in Wave E because four targets turned out to be in no publication; a smaller battery is a weaker test, and a larger one is a harder test. |
-| **🟡 Specialized — calibrated, narrower** | The 14 policy-area modules (TCJA, corporate, international, estate, payroll, AMT, PTC, tax expenditures, enforcement, pharma, trade/tariff, climate), state-level modeling (top-10 states), OLG generational model | Most modules work a score out from tax data and published inputs. A few repeat a published score or use an amount that was set from one, and the proposal's page says so. Trustworthy as transparent reconstructions and for directional comparison; not independent confirmation. State and OLG use a representative taxpayer / reduced form. |
+| **🟢 Core — validated** | Revenue scoring (static + behavioral), distributional analysis (return-level CPS microsim, or a published table where one fits the proposal), dynamic scoring (calibrated to FRB/US, and not checked against any published dynamic score) | Benchmarked against published scores from CBO, JCT, Treasury and SSA, plus TPC, PWBM, the Tax Foundation, CRFB, Penn Wharton and RAND where no agency scored the policy. **Honest accuracy is published, not just the flattering cases:** fitted calibrated reference models use a published amount, or one that was set from an existing figure for the policy, so how close they come is not a test (**8.2% over 22 benchmarks**; **9.1% over the 18** whose figure a document prints) and the calculated "Who pays" split sits 0.9 to 6.9 share points from four published tables, worst for the SALT cap, while **48 *unfitted* module reconstructions miss by 29.4% mean** (**29.6% over the 46** whose figure a document prints) — **a figure that must never be quoted on its own line**, because two targets were *withdrawn* in Wave D and the same tier with them held in place at the error they carried on the day they were withdrawn is **44.1% over 50**, printed on the line beneath for exactly that reason; genuine *out-of-sample* predictions across **44** pre-registered cases run **11.5% mean error, 9.1% median, 33/44 within 15%, 40/44 within 25%** (`python scripts/cold_holdout.py`), and that tier is itself **eight policy classes running 4.6% to 18.6%**, each gated separately in CI. It read 10.5%, 34/44 and 41/44 until 2026-12-22, when incomes above \$400K were counted correctly and Treasury's 39.6% proposal was priced on the law Treasury used; that one row went from 1% to 39% off, because two errors had been cancelling (`planning/lanes/REVIEW_income_class_split.md`). The tier read 18.0% and 35/44 until PR #173 priced three corporate rows on the CBO Outlook their own *Options* editions name — the same 44 rows, so that step is a vintage correction and not a new battery. **Never quote the pre-R3 22 @ 11.8% line as current** — lane R3 added 22 rows from CBO's 2018/2020/2022 *Options* volumes; the mean rose because the yardstick grew, not because any prior score moved. The battery had earlier shrunk from 26 rows to 22 in Wave E because four targets turned out to be in no publication; a smaller battery is a weaker test, and a larger one is a harder test. |
+| **🟡 Specialized — calibrated, narrower** | The 14 policy-area modules (TCJA, corporate, international, estate, payroll, AMT, PTC, tax expenditures, enforcement, pharma, trade/tariff, climate), state-level modeling (top-10 states), OLG generational model | Most modules work a score out from tax data and published inputs. A few repeat a published score or use an amount that was set from one, and the proposal's page says so. Trustworthy as transparent reconstructions and for directional comparison; not independent confirmation. The state model leaves out local taxes and state credits. The OLG model is good for the direction of an effect and not for its size, because its starting point misses its own targets ([METHODOLOGY](docs/METHODOLOGY.md#overlapping-generations-model)). |
 | **🔵 Exploratory — interfaces & pipelines** | Ask assistant, Real-Time Bill Tracker, Classroom Mode, multi-model pilot platform, admin dashboard, share links | Reading, teaching, and data-plumbing layers *over* the model — useful and guard-railed (e.g. the assistant is citation-disciplined and cost-capped), but **not themselves validated estimates**. The bill tracker's LLM provision extraction in particular is demo-grade. |
 
 The dividing line is deliberate: investment goes into the green core's correctness and honest validation first; the blue tier exists to make the core usable and explorable, and is held to a UX/safety bar rather than an accuracy bar.
@@ -274,13 +274,13 @@ uvicorn api:app --reload
 
 Key routes:
 
-- `GET /presets` lists the full preset library with official-score metadata where available.
-- `POST /score` supports generic `income_tax` and `corporate_tax` custom policies; `corporate_tax` is scored by the corporate module (not the individual-income base) and rejects a non-zero `income_threshold`. `payroll_tax` returns 400 because it cannot be expressed as a rate and threshold — use `/score/preset`. `duration_years` below the 10-year window now takes effect. With `"dynamic": true` it and `/score/preset` add the app's dynamic view: `revenue_feedback`, `debt_service`, `dynamic_adjusted_impact` (conventional − feedback + debt service) and `dynamic_model`, plus per-year `debt_service` and `dynamic_effect`. `ten_year_deficit_impact` stays the conventional score either way.
+- `GET /presets` lists every preset, with its published score where one is on file.
+- `POST /score` takes custom `income_tax`, `capital_gains_tax` and `corporate_tax` policies. `capital_gains_tax` covers long-term gains and qualified dividends and accepts a `realization_elasticity`. `corporate_tax` is priced on corporate profits and rejects a non-zero `income_threshold`. `payroll_tax` returns 400, because a payroll change cannot be written as one rate and one threshold: use `/score/preset`. A `duration_years` below 10 ends the change early. With `"dynamic": true` it and `/score/preset` add the app's dynamic view: `revenue_feedback`, `debt_service`, `dynamic_adjusted_impact` (conventional − feedback + debt service) and `dynamic_model`, plus per-year `debt_service` and `dynamic_effect`. `ten_year_deficit_impact` stays the conventional score either way.
 - `POST /score/preset` routes preset scoring through the same preset factory used by the Streamlit UI, including specialized policy modules such as TCJA, credits, payroll, PTC, trade, and climate presets.
-- `POST /score/tariff` uses the tariff policy model instead of a standalone rough formula. `import_base_billions` is capped at 20,000, a non-null `target_country` is rejected (422; it was never used), and the response carries `headline_basis: "conventional"` — `include_retaliation` and `include_consumer_cost` change only what `trade_summary` reports, never the headline.
+- `POST /score/tariff` runs the tariff model on your rate and import base. `import_base_billions` is capped at 20,000, a non-null `target_country` is rejected (422; it was never used), and the response carries `headline_basis: "conventional"` — `include_retaliation` and `include_consumer_cost` change only what `trade_summary` reports, never the headline.
 - `POST /ask` poses a public-finance question to the Ask assistant and returns the full citation-grounded answer plus tool-call provenance, usage, and session id. Honors the same `X-API-Key` auth, daily-cost cap, and per-session limits as the Streamlit tab — they share one sqlite ledger.
 - `POST /ask/stream` streams the same response as Server-Sent Events: `event: token` frames carry the answer chunks and a terminal `event: done` frame carries the metadata payload.
-- Score responses include a `credibility` block with benchmark category, calibrated-vs-generic evidence type, implied uncertainty range, known limitations, and a `holdout_status` field backed by the locked post-change holdout protocol.
+- Score responses include a `credibility` block: the published figure the policy is compared with and the gap, how far the calculator has missed on policies of the same kind, an error range where there are enough tests to give one, the known limitations, and a `holdout_status` from the locked holdout list.
 - `GET /validation/scorecard` exposes the consolidated revenue benchmark table, calibrated/generic/holdout counts, and a flattened `issues` list for material revenue benchmark problems.
 - `GET /benchmarks` lists the four published "Who pays" tables with the published and calculated share of every group, and a flattened `issues` list if any needs improvement.
 - `GET /summary` combines health, distributional benchmarks, microdata coverage, auth status, and a flattened `issues` list for dashboards.
@@ -321,7 +321,7 @@ print(f"Revenue feedback: ${view.feedback:,.0f}B, debt service: ${view.debt_serv
 print(f"Dynamic total: ${view.dynamic_total:,.0f}B")
 ```
 
-`score_policy(dynamic=True)` still runs the library's `EconomicModel`, whose supply channel has been weighted by the SOI share of AGI the rate change reaches since R9 (it used to apply the change to all of GDP); no surface reports it (see [Dynamic Scoring](docs/METHODOLOGY.md#two-dynamic-engines-and-which-surface-reads-which)).
+`score_policy(dynamic=True)` runs an older engine, `EconomicModel`, which gives a different answer and which no surface reports ([how the two compare](docs/METHODOLOGY.md#two-dynamic-engines-and-which-surface-reads-which)).
 
 ```python
 # Score a pre-built proposal
@@ -362,9 +362,10 @@ Policy Definition → Static Scoring → Behavioral Offset (ETI) → Dynamic Fee
 | `scoring.py` | Public scoring facade re-exporting `scoring_engine.py` and `scoring_result.py` |
 | `policies.py` | Public policy facade re-exporting `policies_core.py` and `policies_factory.py` |
 | `baseline.py` | CBO 10-year budget projections |
-| `economics.py` | Dynamic effects, multipliers, GDP feedback |
+| `dynamic_view.py` | The dynamic view that the website, the API and Ask report |
+| `economics.py` | The library's older dynamic engine, which no surface reports |
 | `distribution.py` | Public distribution facade over core, grouping, effects, engine, and reporting modules |
-| `trade.py` | Tariff scoring, consumer price impact, retaliation |
+| `trade.py` | Tariff scoring, average cost per household, retaliation |
 | `foreign_income.py` | Foreign profits and export income of American companies, from what today's two deductions cost |
 | `international.py` | The rules before 2026 (GILTI, FDII, Pillar Two, UTPR), for two archived proposals and four older comparisons |
 | `enforcement.py` | Money for the IRS and the tax it brings in, with the method CBO published in February 2024 |
@@ -379,20 +380,24 @@ Policy Definition → Static Scoring → Behavioral Offset (ETI) → Dynamic Fee
 | `tax_expenditures.py` | Public tax-expenditure facade over core tables and policy factories |
 | `employer_health_limit.py` | A limit on the income tax exclusion for employer health insurance, from what the exclusion costs |
 | `models/macro_adapter.py` | Public macro adapter facade over FRB/US, simple multiplier, and scenario-conversion modules |
-| `models/olg.py` | Overlapping generations model (Auerbach-Kotlikoff) |
-| `microsim/` | Vectorized individual-level tax calculator |
-| `long_run/` | Solow growth model, generational accounting |
+| `models/olg/` | Overlapping generations model (Auerbach-Kotlikoff) and generational accounts |
+| `microsim/` | Household tax calculator, and the household file it runs on |
+| `long_run/` | Solow growth model |
 | `models/state/` | Combined federal + state tax calculator (top 10 states) |
 | `validation/compare.py` | Compatibility facade over the refactored validation core, scenarios, reporting, and specialized suites |
 | `ui/` | Controller-based Streamlit UI with decomposed input, settings, runtime logging, and share-link helpers |
-| `constants.py` | All parameters with source citations |
+| `constants.py` | Shared constants, each marked as published or as the module's own |
+| `parameter_registry.py` | The parameters on the website's Parameters page, each with its source or marked as an assumption |
 | `classroom/` | Assignment engine, feedback, PDF export |
 | `bill_tracker/` | congress.gov pipeline, LLM extraction, SQLite |
 | `assistant/` | Ask assistant — system prompt, tool schemas, BM25 search over the sections of `assistant/knowledge/*.md`, citation post-processor, cost meter, sqlite rate limiter, admin dashboard queries, share-link encoding |
 
 ### Data sources
 
-- **IRS Statistics of Income** — Taxpayer counts and income by bracket (Tables 1.1, 3.3)
+- **IRS Statistics of Income** — Returns and income by size of income and filing status (Tables 1.1, 1.2 and 3.3), itemized deductions (Table 2.1), capital gains by tax rate (Table 3.5), deductions by state (Historic Table 2), and the corporate and estate tax tables
+- **Census Bureau** — The household survey (CPS ASEC, March 2024) behind the "Who pays" tables and the credits, matched to IRS totals for 2023
+- **Social Security Administration** — Workers by wage level, for proposals on the taxable maximum
+- **JCT and Treasury** — Estimates of what tax breaks cost, where a proposal starts from one
 - **FRED** — Holders of the federal debt for the site's Budget page, and look-ups by the Ask assistant (St. Louis Fed). No score uses it: GDP comes from CBO's tables
 - **CBO Baseline** — 10-year revenue, spending, and deficit projections, **transcribed from CBO's own tables** in the [`US-CBO/cbo-data`](https://github.com/US-CBO/cbo-data) repository, pinned by commit and verified by SHA-256 per file. The default February 2026 vintage is [publication 61882](https://www.cbo.gov/publication/61882), *The Budget and Economic Outlook: 2026 to 2036*, through CBO's 51118 data release; it reproduces that report's own headlines (FY2026 -\$1,852.7B, FY2027-2036 -\$24,406.0B, FY2036 -\$3,115.4B). The app quotes **-\$23,143.3B** because it sums the same table over its own **FY2026-2035** window — CBO's headline ten-year window is FY2027-2036, so the two are different decades of one table rather than a disagreement. `VINTAGE_SOURCING` grades every vintage **per line**: February 2024's economic path is transcribed but CBO publishes no `ten_year_budget` file for that edition, so its budget levels remain a reconstruction and **its debt/GDP ratio is a mixture that should not be quoted**.
 - **congress.gov API** — Active bill text and status (Bill Tracker)
@@ -450,35 +455,33 @@ The `/health` response carries an `assistant` component reporting three sub-sign
 
 ## Methodology
 
-The full methodology is documented in the app's **Methodology** tab and in [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md). Key parameters:
+The website explains how each kind of proposal is scored ([Methods](https://fiscal.lwilsesamson.com/methods)) and lists the parameters, each with its source or marked as an assumption ([Parameters](https://fiscal.lwilsesamson.com/parameters)). [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) has the full detail. Key parameters:
 
 | Parameter | Default | Source |
 |-----------|---------|--------|
 | Elasticity of Taxable Income | 0.25 | Saez, Slemrod & Giertz (2012) |
 | Capital gains elasticity | 0.72 persistent / 1.20 transitory, semi-log on the tax rate at a 22% reference | Dowd, McClelland & Muthitacharoen (2015); CRS R48562 |
-| Dynamic view: spending / tax multiplier | 1.4 / 0.7 in year 1, decay 0.75/year | FRB/US simulations (`FRBUSAdapterLite`) |
-| Library `EconomicModel`: spending / tax multiplier (normal times) | 1.0 / 0.5 | CBO-conventional; Auerbach & Gorodnichenko (2012) |
-| Library `EconomicModel`: multiplier decay | 0.7/year | Multiplier-decay literature |
-| Okun's Law coefficient | 0.5 | Ball, Leigh & Loungani (2017) |
+| Profit shifting: corporate profits lost per point of tax rate | 0.8% | Heckemeyer & Overesch (2017) |
+| Dynamic view: spending / tax multiplier | 1.4 / 0.7 in year 1, decay 0.75/year | Calibrated to FRB/US (`FRBUSAdapterLite`) |
+| Dynamic view: unemployment | 0.5 points lower per 1% of added demand | A round figure. Ball, Leigh & Loungani (2017) find about 0.4 |
 | Marginal revenue rate | 0.25 | CBO |
 | Corporate tax, who bears it | Published shares by income class, 2031 | JCT memorandum, August 3, 2021 |
 
-The app's dynamic view runs the FRB/US-calibrated reduced-form model (`FRBUSAdapterLite`) by default, with a simple Keynesian multiplier as the ⚙ alternative, and nets the debt service on the changed deficit against revenue feedback. The headline stays the conventional score; the dynamic total is reported beside it. Since 2026-09-29 the API's and the Ask assistant's dynamic answers run the same code (`fiscal_model/dynamic_view.py`). The library's state-dependent `EconomicModel`, which `score_policy(dynamic=True)` runs, uses CBO-conventional normal-times multipliers and raises them in recessions / at the zero lower bound (see [Spending Multipliers](docs/METHODOLOGY.md#spending-multipliers)). Its supply channel applies a rate change to all of GDP and can disagree with the app's view by a factor of four, so no surface reports it until a pre-registered lane weights it.
+The dynamic view is a small set of formulas calibrated to the Federal Reserve's FRB/US model (`FRBUSAdapterLite`). It nets the interest on the changed debt against the revenue feedback and is reported beside the conventional score, which stays the headline. The website, the API and the Ask assistant run the same code (`fiscal_model/dynamic_view.py`). The Streamlit app also offers a simple Keynesian multiplier under ⚙. The library's older `EconomicModel` is a different model that no surface reports; [METHODOLOGY](docs/METHODOLOGY.md#two-dynamic-engines-and-which-surface-reads-which) compares the two.
 
 The **Multi-Model Comparison** pilot (Scoring Models tab) runs the same preset through **CBO-Style** and **TPC-Microsim** when the policy maps to microsim reforms (income-tax rates, CTC, EITC, SALT, AMT exemption). Specialized families such as corporate, OASDI payroll, and estate still score on CBO-Style; TPC reports **not representable** instead of inventing agreement. See `fiscal_model.models.capabilities`.
 
 ### Parameter sensitivity
 
-Revenue estimates are sensitive to key behavioral parameters. The table below shows how a ±50% change in each parameter shifts the 10-year estimate for a representative income tax reform:
+How people respond is the least certain part of a score. Each row changes one assumption and leaves the rest alone. The figures are ten-year effects on the deficit for fiscal 2026-2035, and the middle column is what the calculator uses.
 
-| Parameter | Range tested | Revenue impact |
-|-----------|-------------|----------------|
-| Elasticity of Taxable Income (ETI) | 0.12 – 0.40 | ±12% |
-| Capital gains elasticity (long-run) | 0.20 – 0.60 | ±18% |
-| Spending multiplier | 0.7 – 2.0 | ±8% (dynamic only) |
-| Corporate tax elasticity | 0.12 – 0.40 | ±10% |
+| Assumption | Proposal | Weaker response | Used | Stronger response |
+|---|---|---:|---:|---:|
+| Elasticity of taxable income: 0.12, 0.25, 0.40 | Top rate raised to 39.6% above \$400,000 | -\$487B | -\$418B | -\$339B |
+| Response of capital gains: 0.50, 0.72, 1.00 | 2 points more on all long-term gains and qualified dividends | -\$171B | -\$98B | -\$7B |
+| Profit shifting: 0.4, 0.8, 1.2 | Corporate rate raised to 28% | -\$1,029B | -\$900B | -\$770B |
 
-The app includes interactive sensitivity sliders to explore these ranges.
+The range for taxable income is the one in Saez, Slemrod and Giertz (2012). The other two ranges are illustrations. [Tailor](https://fiscal.lwilsesamson.com/tailor) lets you change the first two for a proposal of your own. `tests/test_readme.py` recomputes the table.
 
 ### When to use this model
 
@@ -490,26 +493,28 @@ The app includes interactive sensitivity sliders to explore these ranges.
 
 - **Official scoring** — Use CBO/JCT for legislative budget estimates
 - **Precise distributional analysis** — The default is a return-level CPS microsimulation whose top tail is synthetic: SOI-cell records drawn to match IRS SOI 2023 returns and AGI by class and filing status, which fixes coverage but not individual-level representation at the very top, and a policy with no microsim mapping falls back to IRS bracket aggregates with no household layer
-- **State-level precision** — Top 10 states only; representative taxpayer, not microsim
+- **State-level precision** — Ten states only, with local taxes, state credits and many state rules left out
 - **Complex dynamic effects** — Reduced-form FRB/US multipliers, not structural general equilibrium
 
 ### Known limitations
 
 1. **CPS-based microsim, with known top-income undercount** — Distributional analysis now defaults to a return-level CPS ASEC microsimulation (ordinary/preferential rates, real SALT modeling, refundable credits). CPS ASEC undercounts top incomes and capital gains, so since R6c the default population replaces the CPS top tail with SOI-cell records and rakes every weight to IRS SOI 2023 cells by AGI class and filing status. Against SOI 2023 it carries **100% of returns but 101% of AGI** (the extra point is the \$0-\$15K class, whose SOI target nets out negative AGI), where the raw CPS file carries 119% and 81%, 37% of the \$1M-\$10M class's AGI and none above \$10M (`python scripts/run_validation_dashboard.py --calibrate-cells` prints both). The synthetic top records carry SOI-aggregate income composition, so the very top of the distribution is still approximate; SALT and other itemized deductions are imputed from IRS SOI Table 2.1's ratios by AGI class, scaled by state, rather than reported
 2. **Simplified corporate pass-through** — Pass-through income not fully modeled
-3. **State modeling approximate** — Top 10 states only; uses representative taxpayer, not microsim
-4. **Reduced-form dynamic scoring** — Calibrated FRB/US multipliers, not structural GE model
-5. **Aging source data** — IRS SOI Tables 1.1 and 3.3 run through tax year 2023 (Table 1.2 by filing status is TY2023 only); updated annually following IRS release (typically Q3)
+3. **State modeling approximate** — Ten states only. The rate curves are for one single filer with wages, and local taxes and state credits are left out
+4. **Reduced-form dynamic scoring** — Multipliers calibrated to FRB/US. The dynamic view has not been checked against any published dynamic score
+5. **Aging source data** — Individual returns are for tax year 2023, corporate returns and deductions by state for 2022. Scores grow them with CBO's projections
 6. **Distributional tests are still narrow** — Four published tables, with average gaps of 0.9 to 6.9 share points. The SALT cap is the weak one: the household file has far too many itemizers. Payroll taxes, the investment tax on business income and single deductions are shared out by IRS income class and have not been compared with a published table
 
 ### Data freshness
 
 | Source | Vintage | Update cadence |
 |--------|---------|----------------|
-| IRS Statistics of Income | 2023 (Tables 1.1, 1.2, 3.3) | Annual (~Q3 following tax season) |
-| CBO Baseline | February 2026 (publication 61882, transcribed from `US-CBO/cbo-data`) | Quarterly with CBO publications |
+| IRS Statistics of Income | 2023 for individual returns, 2022 for corporate returns and for deductions by state | Once a year, after the IRS release |
+| Household survey (CPS ASEC) | March 2024, incomes of 2023 | By hand |
+| Social Security wage statistics | 2025 | Once a year |
+| CBO Baseline | February 2026 (publication 61882, transcribed from `US-CBO/cbo-data`) | When CBO publishes a new projection ([steps](docs/BASELINE_ROLLOVER.md)) |
 | FRED macro data | Live / cached / bundled seed | Daily when API key is set; bundled seed covers offline smoke/readiness paths and warns after 120 days |
-| congress.gov bills | Live | On-demand via `scripts/update_bills.py` |
+| congress.gov bills | Live | Every night (`.github/workflows/update-bills.yml`) |
 
 ### Manuscript readiness
 
@@ -532,8 +537,9 @@ For a citation-grade roadmap focused on manuscript quality rather than just app 
 
 ```bash
 pip install -r requirements.txt pytest pytest-cov
-python -m pytest tests/ -v
-python -m pytest tests/ --cov=fiscal_model
+# With the Anthropic key unset: some tests would otherwise call the live API
+ANTHROPIC_API_KEY= python -m pytest tests/ -q
+ANTHROPIC_API_KEY= python -m pytest tests/ --cov=fiscal_model
 ```
 
 ### Verify against CBO/JCT scores
@@ -583,22 +589,16 @@ For an artifact-friendly report, run `python scripts/check_public_app.py --json`
 ### Lint
 
 ```bash
-pip install ruff
-ruff check fiscal_model/ tests/
+pip install 'ruff==0.15.8'
+ruff check fiscal_model/ tests/ app.py api.py app_pages/ components/ classroom_app.py
 ```
 
 ### Reproducibility (dependency lock strategy)
 
-- `requirements-lock.txt` is the committed `pip-compile` lock for the Python `3.12` production/runtime path.
+- `requirements-lock.txt` pins every dependency for the Python `3.12` production/runtime path.
 - The `smoke` CI job installs from `requirements-lock.txt`, so lockfile breakage is exercised before the full matrix suite runs.
 - The broader `3.10`-`3.13` matrix still installs from `requirements.txt` to verify the supported version range.
-- Refresh the lock intentionally from Python `3.12`:
-
-```bash
-python3.12 -m venv .lockvenv
-.lockvenv/bin/pip install pip-tools
-.lockvenv/bin/pip-compile --strip-extras --output-file=requirements-lock.txt requirements.txt
-```
+- [`CONTRIBUTING.md`](CONTRIBUTING.md#reproducible-installs-via-requirements-locktxt) has the steps to refresh it with `uv`.
 
 ### Deployment smoke tests
 
@@ -612,24 +612,29 @@ python3.12 -m venv .lockvenv
 
 ```
 fiscal-policy-calculator/
-├── app.py                    # Router: st.navigation(position="top") + legacy-URL shim
-├── app_pages/                # One module per page (ask, build, tailor, explore, …)
-├── components/               # Shared frame: chrome.py, cards.py, results.py
-├── classroom_app.py          # Classroom mode Streamlit app
+├── web/                      # The live site (Next.js)
+├── engine/                   # Deploys api.py on Vercel for the live site
+├── site_data/                # Scores, checks and snapshots exported every night for the site
 ├── api.py                    # FastAPI endpoints
+├── app.py                    # The frozen Streamlit app: router + legacy-URL shim
+├── app_pages/                # Its pages (ask, build, tailor, explore, …)
+├── components/               # Its shared frame: chrome.py, cards.py, results.py
+├── classroom_app.py          # Classroom mode Streamlit app
 ├── fiscal_model/             # Core scoring engine
 │   ├── ui/                   # Streamlit UI components
 │   │   └── tabs/             # Page bodies + result sub-views
 │   ├── composer/             # Values vector, archetypes, deterministic selector
 │   ├── preset_ids.py         # Stable preset ids, exclusive groups, values tags
-│   ├── models/               # Macro adapters (FRB/US)
-│   ├── long_run/             # OLG model, Solow growth
-│   ├── state/                # State-level rate modeling
+│   ├── models/               # Dynamic models (FRB/US), OLG model, state taxes
+│   ├── microsim/             # Household tax calculator and household file
+│   ├── long_run/             # Solow growth model
 │   ├── data/                 # IRS SOI, FRED, capital gains loaders
 │   ├── validation/           # CBO score comparison framework
-│   └── constants.py          # All parameters with citations
+│   └── constants.py          # Shared constants
 ├── classroom/                # Assignment engine, feedback, PDF export
 ├── bill_tracker/             # congress.gov pipeline, LLM extraction
+├── notebooks/                # A worked example of the library
+├── scripts/                  # Data transcription, validation reports, the nightly export
 ├── tests/                    # Automated test suite
 ├── docs/                     # Methodology, architecture docs
 ├── planning/                 # Roadmap, session notes
@@ -668,12 +673,12 @@ For production deployments, set `FISCAL_API_KEYS=label1:secret1,label2:secret2` 
 
 Contributions welcome — see [`CONTRIBUTING.md`](CONTRIBUTING.md) for setup instructions and guidelines.
 
-The most impactful areas:
+The weakest parts of the calculator are where help would matter most:
 
-- **Multi-model comparison platform** — Planned CBO/TPC/PWBM-style side-by-side scoring
-- **CPS microsimulation upgrade** — Planned move from synthetic tax units to CPS ASEC-based microdata
-- **New policy modules** — Climate/energy, immigration, housing, wealth tax
-- **Data updates** — IRS SOI 2023, CBO auto-loader
+- **The household file** — it has about five times as many itemizers as CBO counts, and it leaves out business, rental and pension income
+- **The state and local tax deduction** — the method starts from 2023 returns and leaves out people who would start to itemize
+- **Tariffs** — the proposals are scored as changes from 2024's tariffs, and the tariffs in force have changed since
+- **Published figures for tax cuts** — none of the 44 option checks is a tax cut
 
 Please open an issue first to discuss significant changes.
 
