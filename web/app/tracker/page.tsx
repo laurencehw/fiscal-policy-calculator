@@ -3,6 +3,7 @@ import { trackerGroups, trackerIndex } from "@/lib/data";
 import { TrackerLists } from "@/components/TrackerLists";
 import type { TrackerRow } from "@/lib/types";
 import { pageMeta } from "@/lib/meta";
+import { longDate } from "@/lib/share";
 
 export const metadata: Metadata = pageMeta({
   title: "Bill tracker",
@@ -30,7 +31,7 @@ function slim(row: TrackerRow): TrackerRow {
 }
 
 function day(iso: string | null): string {
-  return iso ? iso.slice(0, 10) : "";
+  return iso ? longDate(iso.slice(0, 10)) : "";
 }
 
 export default function Tracker() {

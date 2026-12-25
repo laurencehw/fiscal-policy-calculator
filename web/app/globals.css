@@ -301,6 +301,7 @@ details > summary { cursor: pointer; margin-top: 16px; font-family: var(--label)
 .tailorform fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
 .tailorform legend, .tailorform .field span { font-family: var(--label); font-variant-caps: all-small-caps; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; padding: 0; margin-bottom: 4px; }
 .tailorform .field { display: grid; gap: 4px; }
+:where(.tailorform) label:has(> input[type="radio"]) { display: flex; align-items: baseline; gap: 6px; }
 .tailorform input[type="number"], .tailorform select { font: inherit; font-family: var(--data); padding: 6px 8px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); max-width: 16rem; }
 .tailorform button { justify-self: start; font: inherit; font-family: var(--label); padding: 8px 18px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; }
 .tailorform button:disabled { opacity: 0.6; cursor: default; }
@@ -1274,6 +1275,7 @@ table.sheet.debt-holders-table th:first-child { white-space: normal; min-width: 
 .quoteexample .quotetext { color: var(--ink); }
 @media (max-width: 720px) {
   .cite .quotemore a { display: inline-flex; align-items: center; min-height: 44px; }
+}
 /* Glossary: definition list anchors and metadata lines, reusing .scorers and .jumpnav. */
 .glossary-group, .glossary-list > div { scroll-margin-top: 64px; }
 .glossary-tech { font-weight: 400; color: var(--muted); }

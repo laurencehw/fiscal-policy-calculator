@@ -1,4 +1,5 @@
 import { chipText, listChipText } from "@/lib/lawStatus";
+import { longDate } from "@/lib/share";
 import type { LawStatus } from "@/lib/types";
 
 function Chip({ status, text }: { status: LawStatus; text: string }) {
@@ -18,7 +19,7 @@ export function LawChip({ status }: { status: LawStatus }) {
 export function LawStatusNote({ status }: { status: LawStatus }) {
   return (
     <p className="lawstatus" data-status={status.status}>
-      <Chip status={status} text={chipText(status)} /> {status.note} <span className="tag">Status as of {status.as_of}.</span>
+      <Chip status={status} text={chipText(status)} /> {status.note} <span className="tag">Status as of {longDate(status.as_of)}.</span>
     </p>
   );
 }

@@ -28,7 +28,7 @@ import {
 import { money } from "@/lib/format";
 import { budgetOverlapNote, type BudgetPairOverlap } from "@/lib/budgetLink";
 import { buildCompositionRibbons } from "@/lib/ribbons";
-import { buildDebtHoldersModel } from "@/lib/debtHolders";
+import { buildDebtHoldersModel, formatIsoDate } from "@/lib/debtHolders";
 import { buildTaxExpendituresModel } from "@/lib/taxExpenditures";
 import { buildTrustFundsSplitModel, resolveTrustFundsCoverage } from "@/lib/trustFunds";
 import { buildDebtWaterfall } from "@/lib/waterfall";
@@ -592,7 +592,7 @@ export function BudgetPageClient({
               {model.year} ({data.source.vintage_label}).
             </p>
             <p className="note">
-              Source: {activeActual.source.publisher} (record date {activeActual.source.record_date}). Baseline
+              Source: {activeActual.source.publisher} (record date {formatIsoDate(activeActual.source.record_date)}). Baseline
               comparison and GDP: {data.source.publisher} ({data.source.vintage_label}).
             </p>
           </div>

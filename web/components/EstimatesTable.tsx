@@ -81,7 +81,7 @@ export function EstimatesTable({
                     ))}
                   </ul>
                 ) : (
-                  "No difference on file."
+                  "No reason recorded yet."
                 )}
               </td>
               <td className="estsource">

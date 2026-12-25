@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { formatIsoDate } from "@/lib/debtHolders";
 import {
   formatTaxExpAxisTick,
   formatTaxExpBarDollars,
@@ -347,7 +348,7 @@ export function TaxExpendituresChart({ model }: { model: TaxExpendituresModel })
         <p className="note">
           Tax expenditures: {model.source.publisher}, {model.source.title}, {model.source.table}{" "}
           (FY{model.year} estimates, per year). Direct outlays: {model.outlaysSource.publisher}{" "}
-          (FY{model.outlaysYear} actuals, record date {model.outlaysSource.record_date}, per year).
+          (FY{model.outlaysYear} actuals, record date {formatIsoDate(model.outlaysSource.record_date)}, per year).
         </p>
         <p className="note">
           Footnote markers in parentheses match Treasury&apos;s Table 1 notes.

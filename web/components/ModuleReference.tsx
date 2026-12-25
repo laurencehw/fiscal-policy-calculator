@@ -5,6 +5,9 @@ import type { MethodModule } from "@/lib/types";
 
 const REPO_BLOB_BASE = "https://github.com/laurencehw/fiscal-policy-calculator/blob";
 
+/** What stands in for a source where a number is my own choice. The Parameters page, linked from its name, says more. */
+const ASSUMED = "My assumption";
+
 type Props = {
   modules: readonly MethodModule[];
   sourceCommit?: string | null;
@@ -65,7 +68,7 @@ export function ModuleReference({ modules, sourceCommit }: Props) {
                           <Link href={`/parameters#${param.id}`}>{param.name}</Link>
                         </td>
                         <td>{param.display}</td>
-                        <td>{param.source}</td>
+                        <td>{param.source || ASSUMED}</td>
                       </tr>
                     ))}
                   </tbody>
