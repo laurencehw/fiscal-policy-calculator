@@ -931,7 +931,7 @@ The repository ships **two** dynamic engines, and they give different answers fo
 
 **How far apart they are.** Take 2.6 points more on income above \$400,000, over the website's FY2026–2035 window. The conventional score is **-\$418.1B**. The dynamic view gives **-\$468.6B**: lower output costs \$36.0B of revenue, and the smaller debt saves \$86.5B of interest. `EconomicModel` gives **-\$312.4B**, because its revenue loss is \$105.6B and it counts no interest. Quote the view.
 
-`EconomicModel`'s labor effect is the rate change times 0.15 times the share of all adjusted gross income reported on returns above the threshold (IRS SOI Table 1.1, tax year 2023; 0.281 at \$400,000). That share overstates the share of wages at the top, so its revenue loss is an upper bound. The effect is computed as `-Δτ × ε` rather than `ε × Δln(1-τ)`. Corporate, capital gains and estate rates have no labor effect. Corporate and capital gains rates have a capital effect, which reaches output through the 0.35 capital share. Two corrections are behind this: the income share came in with [lane R9](../planning/lanes/R9_economic_model_supply_weighting.md) in October 2026, before which a rate change at the top was applied to every worker, and the capital effect has reached output only since November 2026. [`planning/ROUTE_TO_9.md`](../planning/ROUTE_TO_9.md) records what each engine returned at the time.
+`EconomicModel`'s labor effect is the rate change times 0.15 times the share of all adjusted gross income reported on returns above the threshold (IRS SOI Table 1.1, tax year 2023; 0.281 at \$400,000). That share overstates the share of wages at the top, so its revenue loss is an upper bound. The effect also reaches output whole, without labor's 0.65 share, which makes it about half as large again. The effect is computed as `-Δτ × ε` rather than `ε × Δln(1-τ)`. Corporate, capital gains and estate rates have no labor effect. Corporate and capital gains rates have a capital effect, which reaches output through the 0.35 capital share. Two corrections are behind this: the income share came in with [lane R9](../planning/lanes/R9_economic_model_supply_weighting.md) in October 2026, before which a rate change at the top was applied to every worker, and the capital effect has reached output only since November 2026. [`planning/ROUTE_TO_9.md`](../planning/ROUTE_TO_9.md) records what each engine returned at the time.
 
 The remainder of this section describes the FRB/US-Lite engine; `EconomicModel`'s parameters are detailed under [Spending Multipliers](#spending-multipliers).
 
@@ -2682,6 +2682,10 @@ for taxes and 0.8 for transfers, and adjusts them for the state of the economy:
 The table assumes debt at 100% of GDP, which lowers every multiplier by 8%. The deep
 recession assumes 80%, which lowers it by 4%. A `SpendingPolicy` uses its own
 `gdp_multiplier` without these adjustments.
+
+Higher interest rates on the added debt also lower investment when spending rises. The
+figure behind that is the module's own and very strong: for a program that lasts all ten
+years, output falls below the baseline from the sixth year.
 
 **Sources**: Auerbach & Gorodnichenko (2012) find larger multipliers in recessions,
 Christiano, Eichenbaum & Rebelo (2011) larger ones when interest rates are at zero, and

@@ -218,16 +218,14 @@ VINTAGE_SOURCING: dict[BaselineVintage, dict[str, str]] = {
 #: the two cannot disagree about what a vintage projects. Before this existed
 #: they disagreed by 8.6% on February 2026 and 35.5% on January 2025, because
 #: :meth:`CBOBaseline._load_from_data_sources` overrode every vintage's figure
-#: with ``individual income tax x GDP_RATIOS["corporate_tax_to_income_tax"]`` -
-#: 18% of the latest IRS SOI *tax year* on file, a quantity with no vintage in
-#: it. That override is why all three vintages returned one corporate base level
-#: to the cent (386.62) under the app's own default; see
-#: ``planning/lanes/FIX_baseline_corporate_path.md`` section 1.2 and
+#: with 18% of individual income tax on the latest IRS SOI *tax year* on file, a
+#: quantity with no vintage in it. That override is why all three vintages
+#: returned one corporate base level to the cent (386.62) under the app's own
+#: default; see ``planning/lanes/FIX_baseline_corporate_path.md`` section 1.2 and
 #: ``planning/MODELING_IMPROVEMENT.md`` section 6.2 item 30.
 #:
-#: :data:`CORPORATE_RECEIPTS_SOURCING` grades each entry. Two are transcribed
-#: from a CBO table and one is this module's own estimate, and the grade says
-#: which is which rather than leaving a reader to assume.
+#: No projection starts from these levels any more: all three vintages have CBO's
+#: own receipts for every year (:data:`CORPORATE_RECEIPTS_SOURCING`).
 _VINTAGE_CORPORATE_BASE_LEVELS: dict[BaselineVintage, float] = {
     # Base year 2024. Superseded for projection purposes by the published
     # annual path below, which starts at FY2025; kept because
@@ -237,7 +235,7 @@ _VINTAGE_CORPORATE_BASE_LEVELS: dict[BaselineVintage, float] = {
     # _CBO_JAN_2025_BASE_LEVELS carries, and pinned equal to it by a test.
     BaselineVintage.CBO_JAN_2025: 524.0,
     # This module's own base-year figure for the vintage, transcribed from no
-    # table. Graded ``vintage_estimate`` below for exactly that reason.
+    # table.
     BaselineVintage.CBO_FEB_2026: 420.0,
 }
 
@@ -817,12 +815,11 @@ class CBOBaseline:
 
         # Corporate tax: the vintage's own base-year receipts.
         #
-        # This used to be ``base_individual_income_tax x
-        # GDP_RATIOS["corporate_tax_to_income_tax"]`` - 18% of the latest IRS
-        # SOI tax year on file, a quantity with no vintage in it - which is why
-        # all three vintages returned the identical corporate base under the
-        # app's own default while the fallback path returned three different
-        # ones. The two paths now read one map. Note that the other base levels
+        # This used to be 18% of individual income tax on the latest IRS SOI tax
+        # year on file, a quantity with no vintage in it, which is why all three
+        # vintages returned the identical corporate base under the app's own
+        # default while the fallback path returned three different ones. The two
+        # paths now read one map. Note that the other base levels
         # below still carry the same defect for a vintage with no transcribed
         # budget table - February 2024 - and for the two that have one they are
         # overwritten a few lines down, because ``generate()`` never reads them:
@@ -1144,21 +1141,14 @@ class CBOBaseline:
     def _project_corporate_tax(self) -> np.ndarray:
         """Project corporate income tax revenues.
 
-        Where the repository carries CBO's own published receipts path for the
-        scored vintage, that path **is** the projection: no base level, no
-        growth rule, no premium. On February 2024 (publication 59710, Table
-        1-1) it grows at 1.21%/yr over FY2025-2034 and *falls* in FY2026 and
-        FY2027, against the 4.88%/yr the rule below produces on the same
-        vintage's assumptions - and a receipts line four times too steep is a
-        defect whether or not anything scored reads it.
+        CBO's own published receipts for the scored edition, year by year. All
+        three editions have them (:data:`CORPORATE_RECEIPTS_SOURCING`).
 
-        The rule below survives for the two vintages whose annual paths cannot
-        be obtained (see :data:`CORPORATE_RECEIPTS_SOURCING`). It starts from
-        that vintage's own base-year receipts and adds
-        ``BASELINE_GROWTH["corporate_profit_premium"]`` to nominal GDP growth -
-        a flat 1pp that is unsourced and that CBO's own February 2024 narrative
-        contradicts, and which is left at its value here because retuning a
-        constant is a different lane's work.
+        The rule below is a fallback for an edition with no receipts path on file.
+        It starts from that edition's base-year receipts and grows them one point
+        faster than nominal GDP (``BASELINE_GROWTH["corporate_profit_premium"]``).
+        The point has no source, and on February 2024's assumptions the rule gives
+        4.88% a year where CBO's own path grows 1.21%.
         """
         published = self._published_corporate_receipts()
         if published is not None:
