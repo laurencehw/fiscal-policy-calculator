@@ -1077,6 +1077,48 @@ time to change. Returns above $1 million bear 23.1% of the tax in 2031 and 31.6%
 in 2022. The Joint Committee has no table for a rate cut, so a cut uses the same
 shares.
 
+### Who-Pays Labels on Build
+
+A fixed rule picks Build's starting packages from labels on each proposal, and one of
+them says who pays. `scripts/derive_policy_tags.py` writes it by comparing two shares:
+
+- the highest-income fifth's share of the proposal's cost, or of its gain;
+- the same fifth's share of all income after taxes, which is what a proportional tax
+  would put on it.
+
+A cost is *progressive* when the first share is at least 5 points above the second,
+*strongly progressive* at 25 points, and *regressive* at 5 points below. For a gain the
+signs turn around. The 5 and the 25 are choices and have no source.
+
+Both shares have to count the same people, so the second depends on where the first
+comes from:
+
+| Source of the first share | The fifth's share of after-tax income |
+|---|---|
+| The calculator's own "Who pays" table, which counts tax returns | 59% to 61%, from the same table |
+| A table or study of families or tax returns | 56% ([Treasury, January 2025](https://home.treasury.gov/system/files/131/The-Cost-and-Distribution-of-Extending-Expiring-Provisions-of-TCJA-01102025.pdf), Table 2) |
+| Figures on households from CBO or the Bureau of Labor Statistics | 48% ([CBO, 2019](https://www.cbo.gov/publication/58353), Exhibit 21) |
+
+A proposal with no table by fifth takes a published share for its kind of tax:
+
+| Kind of tax | The top fifth's share | Source |
+|---|--:|---|
+| Corporate and foreign income | 71% | [Joint Committee on Taxation, August 2021](https://www.finance.senate.gov/imo/media/doc/jct_analysis_on_corporate_tax_increase.pdf) |
+| Estate | 90% | [Tax Policy Center](https://taxpolicycenter.org/briefing-book/who-pays-estate-tax), for the top tenth in 2023 |
+| Tariffs and carbon taxes | 38.6% | [Bureau of Labor Statistics](https://www.bls.gov/cex/tables/calendar-year/aggregate-group-share/cu-income-quintiles-before-taxes-2022.pdf), household spending in 2022 |
+| Clean-energy credits | 60% | [Borenstein and Davis](https://nber.org/system/files/working_papers/w32688/w32688.pdf), credits claimed by households from 2006 to 2021 |
+| Premium tax credits | 5.6% | [CBO](https://www.cbo.gov/system/files/2021-10/57413-TaxExpenditures.pdf), 2019 |
+| The limit on employer health insurance | 44% | The same CBO report |
+| Gains at death | 56% | The same CBO report |
+| Money for the IRS | 85% | An assumption |
+
+The individual AMT and drug prices carry no such label. The labels on CBO's spending
+options, and on ending the mortgage interest and SALT deductions, are set by hand, each
+with its reason in the code. `tests/test_policy_tags_current.py` derives every other
+label again on each run and fails when the committed file is out of date. The plan and
+its result are in
+[`planning/lanes/REVIEW_values_labels.md`](../planning/lanes/REVIEW_values_labels.md).
+
 ---
 
 ## Microsimulation Engine
