@@ -114,3 +114,33 @@ score moves.
   are my ratings, and the site words them that way ("I rate").
 * A who-pays label for the individual AMT, which stays "not modeled".
 * The labels on CBO's spending options, set in `REVIEW_starting_packages.md` §2.2.
+
+## 5. A change to §2.1, written on December 25 before its code
+
+Writing the sentence for the page showed a fault in the second row of §2.1's table. The page
+is to say "the highest-income fifth", and in the calculator's own tables the labels used
+something else: returns of $170,000 or more. That is 11% of returns in the household file and
+13% in the bracket tables. The "Who pays" tables on the site have cut equal fifths since
+December 6. So, for the calculator's own tables:
+
+* The label reads the same equal fifths as the proposal's page. The top one starts at about
+  $120,000.
+* The line is that fifth's share of after-tax income in the same table, which is 59% to 61%.
+  The label then agrees with the column on the page that gives each group's change as a share
+  of its income.
+* A table that carries no taxes takes the families' 56%. Those are the Treasury's table and
+  the two tables of families behind the 2021 child credit and the credit for workers without
+  children.
+
+The typed shares for wages above the Social Security cap, the investment tax and IRS
+enforcement describe tax returns too, so they move to the 56% line. No label changes with
+them.
+
+**Disclosure.** I computed every label both ways before writing this. One more label changes.
+Making the car-loan interest deduction permanent goes from strongly progressive to
+progressive, because the top fifth gets 44% of it, where the narrower group gets 20%. No
+starting package holds it. This meets the stop condition on "any other label" in §3, and this
+section is the reason. The other stop conditions stand. With 56% as the line for every table
+of tax returns, a higher payroll tax rate would have become neutral and the overtime
+deduction progressive. I chose each table's own share because both shares then count the same
+people.
