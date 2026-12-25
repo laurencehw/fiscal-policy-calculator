@@ -14,16 +14,18 @@ Key data sources:
 
 2025 law (TCJA):
 - Single exemption: $88,100 (2025), phased out above $626,350
-- MFJ exemption: $137,000 (2025), phased out above $1,218,700
-- Rates: 26% on first $232,600 (MFJ), 28% above
+- MFJ exemption: $137,000 (2025), phased out above $1,252,700
+- Rates: 26% on the first $239,100, 28% above (single and MFJ alike)
 - Taxpayers affected: ~200,000/year
 - Revenue: ~$5B/year
 
 Scheduled 2026 under the TCJA sunset (the counterfactual both individual-AMT
 benchmarks describe, and what TPC T25-0049 projects):
-- Single exemption: $72,000; MFJ $111,500 -- pre-TCJA law indexed forward
-- Phase-out thresholds drop by an order of magnitude, to ~$212,300 MFJ, and
-  the 25% claw-back above them is what makes high-income filers AMT payers
+- Single exemption: $72,000; MFJ $111,500 -- pre-TCJA law indexed forward by
+  this module. CBO's January 2025 projection has $70,600 and $109,800
+- Phase-out thresholds drop to about a sixth, ~$212,300 MFJ here and $209,200
+  in CBO's projection, and the 25% claw-back above them is what makes
+  high-income filers AMT payers
 - Taxpayers affected: 7.6M in 2026, rising to 10.3M by 2035 (TPC T25-0049)
 - Revenue: $71.6B in 2026, rising to $124.2B by 2035 (TPC T25-0049)
 
@@ -147,9 +149,7 @@ AMT_ENGINE_GROWTH_RATE = 0.03
 # AMT rates (unchanged by TCJA)
 AMT_RATES = {
     "first_tier": 0.26,  # 26% on AMTI up to threshold
-    "second_tier": 0.28,  # 28% above threshold
-    "tier_threshold_mfj": 232_600,  # 2025 MFJ
-    "tier_threshold_single": 116_300,  # 2025 single
+    "second_tier": 0.28,  # 28% above it
 }
 
 # Corporate AMT (CAMT) from Inflation Reduction Act 2022

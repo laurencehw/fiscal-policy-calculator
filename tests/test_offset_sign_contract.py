@@ -50,7 +50,7 @@ from scripts.audit_offset_signs import PROBE, build_cases  # noqa: E402
 #: offset for every expenditure and every reform. W7 settled
 #: ``planning/MODELING_IMPROVEMENT.md`` section 6.2 item 8 by reading the
 #: sources reform by reform and found the class holds **both** kinds: four of
-#: its nine reforms magnify on a document and five erode, so the class is no
+#: the eight it holds today magnify on a document and four erode, so the class is no
 #: longer exempt and its erode reforms are held to the contract like everything
 #: else. The documents are enumerated in
 #: ``fiscal_model/tax_expenditures_core.OFFSET_DIRECTIONS`` and in

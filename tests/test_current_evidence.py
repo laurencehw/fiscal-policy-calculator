@@ -891,3 +891,136 @@ def test_out_of_sample_carries_its_disclosures():
     assert reform_design("cbo2021_opt15_hi_payroll_2pp") == reform_design("cbo2019_opt18_hi_payroll_1pp")
     assert reform_design("cbo_opt61_new_payroll_tax_1pct") == reform_design("cbo2023_opt15_new_payroll_2pct")
     assert reform_design("biden_high_income_tax") == "biden_high_income_tax"
+
+
+# ---------------------------------------------------------------------------
+# docs/VALIDATION.md: figures about single rows
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def scorecard_rows() -> dict[str, dict]:
+    path = PROJECT_ROOT / "site_data" / "validation" / "scorecard.json"
+    entries = json.loads(path.read_text(encoding="utf-8"))["entries"]
+    return {entry["policy_id"]: entry for entry in entries}
+
+
+def _billions(text: str) -> float:
+    """``−$1,654.7B`` -> -1654.7"""
+    return float(re.sub(r"[$,B+]", "", text).replace("−", "-"))
+
+
+def test_the_open_verdicts_state_todays_model_figures(scorecard_rows) -> None:
+    """Each verdict quotes the calculator's figure. They had gone stale by December 2026."""
+    text = (PROJECT_ROOT / "docs" / "VALIDATION.md").read_text(encoding="utf-8")
+    table = text.split("| Row | Carried | Published | Verdict |", 1)[1].split("\n\n", 1)[0]
+    checked = []
+    for line in table.splitlines():
+        model = re.search(r"Model ([+−]\$[\d,.]+B)", line)
+        if model is None:
+            continue
+        row = scorecard_rows[re.match(r"\| `(\w+)`", line).group(1)]
+        checked.append(row["policy_id"])
+        assert _billions(model.group(1)) == pytest.approx(row["model_10yr_billions"], abs=0.051)
+        distance = re.search(r"\*\*inside\*\*, distance \$(0\.0)B|\*\*\$([\d.]+)B outside\*\*", line)
+        gap = re.search(r"([\d.]+)% (under|over)", line)
+        assert distance or gap, line
+        if distance:
+            assert row["within_published_range"] is (distance.group(1) is not None)
+            assert float(distance.group(1) or distance.group(2)) == pytest.approx(
+                row["distance_to_published_range_billions"], abs=0.051
+            )
+        else:
+            assert float(gap.group(1)) == pytest.approx(row["abs_percent_difference"], abs=0.051)
+            smaller = abs(row["model_10yr_billions"]) < abs(row["official_10yr_billions"])
+            assert (gap.group(2) == "under") is smaller
+    assert len(checked) == 6, checked
+
+
+def test_the_range_rules_quote_todays_gaps(scorecard_rows) -> None:
+    text = _plain("docs/VALIDATION.md")
+    inside = re.search(
+        r"`pillar_two_adoption` reports ([\d.]+)% and `reciprocal_tariffs` ([\d.]+)%, "
+        r"and both sit inside their bounds",
+        text,
+    )
+    outside = re.search(
+        r"`trump_corporate_15` sits \$([\d.]+)B outside its bounds and reports ([\d.]+)%", text
+    )
+    assert inside and outside
+    for policy_id, gap in zip(("pillar_two_adoption", "reciprocal_tariffs"), inside.groups(), strict=True):
+        assert scorecard_rows[policy_id]["within_published_range"] is True
+        assert float(gap) == pytest.approx(scorecard_rows[policy_id]["abs_percent_difference"], abs=0.051)
+    corporate = scorecard_rows["trump_corporate_15"]
+    assert [float(value) for value in outside.groups()] == pytest.approx(
+        [corporate["distance_to_published_range_billions"], corporate["abs_percent_difference"]], abs=0.051
+    )
+
+
+def test_the_use_cases_describe_the_scorecard(scorecard_rows, report) -> None:
+    text = _plain("docs/VALIDATION.md")
+    assert "Every row on the scorecard has the published sign" in text
+    assert "Nearly every tested row is within a factor of two of the published figure" in text
+    rows = scorecard_rows.values()
+    assert all(row["direction_match"] for row in rows)
+    tested = [
+        row
+        for row in rows
+        if row["category"] == "Generic" or not (row["calibrated_to_target"] or row["target_retired"])
+    ]
+    assert len(tested) == report["out_of_sample"]["n"] + report["calibrated"]["reconstruction"]["n"]
+    far = [
+        row["policy_id"]
+        for row in tested
+        if not 0.5 <= row["model_10yr_billions"] / row["official_10yr_billions"] <= 2.0
+    ]
+    assert len(far) <= 3, far
+
+
+def test_the_tax_expenditure_table_prints_the_modules_amounts() -> None:
+    from fiscal_model.tax_expenditures_core import JCT_TAX_EXPENDITURES
+
+    keys = {
+        "401(k) and other defined contribution plans": "retirement_401k",
+        "Employer health insurance": "employer_health",
+        "Lower rates on capital gains and dividends": "capital_gains_dividends",
+        "Defined benefit pensions": "retirement_db",
+        "Charitable contributions": "charitable",
+        "Gains untaxed at death": "step_up_basis",
+        "IRAs, traditional and Roth": "retirement_ira",
+        "Mortgage interest": "mortgage_interest",
+        "State and local taxes, with the $10,000 cap": "salt",
+        "Like-kind exchanges": "like_kind_exchange",
+    }
+    text = (PROJECT_ROOT / "docs" / "VALIDATION.md").read_text(encoding="utf-8")
+    table = text.split("| Expenditure | Module | JCT, fiscal 2024 |", 1)[1].split("\n\n", 1)[0]
+    printed = {
+        name: float(amount)
+        for name, amount in re.findall(r"^\| ([^|]+) \| \$([\d.]+)B \|", table, re.M)
+    }
+    assert printed == {name: JCT_TAX_EXPENDITURES[key]["annual_cost"] for name, key in keys.items()}
+    assert set(keys.values()) == set(JCT_TAX_EXPENDITURES)
+
+
+def test_the_premium_credit_paragraph_quotes_the_module() -> None:
+    from fiscal_model import ptc
+
+    text = _plain("docs/VALIDATION.md")
+    extension, share, this_year, last_year = re.search(
+        r"typed-in \$([\d.]+)B for fiscal 2026 .* less ([\d.]+)% for the employer plans and Medicaid "
+        r".* CBO projects ([\d.]+) million people with subsidized coverage in 2026, "
+        r"against ([\d.]+) million in 2025",
+        text,
+    ).groups()
+    assert float(extension) == -ptc.create_extend_enhanced_ptc().annual_revenue_change_billions
+    assert float(share) == round(ptc.repeal_offsetting_share(2026, 10, "cbo_feb_2026") * 100, 1)
+    assert float(this_year) == ptc.subsidized_enrollment(2026, "cbo_feb_2026")
+    assert float(last_year) == ptc.subsidized_enrollment(2025, "cbo_feb_2026")
+
+
+def test_the_custom_validation_sample_prints_what_the_document_says(capsys) -> None:
+    text = (PROJECT_ROOT / "docs" / "VALIDATION.md").read_text(encoding="utf-8")
+    sample = text.split("### Custom Policy Validation", 1)[1].split("```python\n", 1)[1].split("```", 1)[0]
+    code, printed = sample.split("print(result.get_summary())\n# ", 1)
+    exec(code + "print(result.get_summary())", {})
+    assert capsys.readouterr().out.strip() == printed.strip()

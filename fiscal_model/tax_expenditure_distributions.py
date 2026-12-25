@@ -38,14 +38,13 @@ from the repository's own baseline, so a caller can ask what a limit stated in
 one year is worth in another.
 
 Both return **shares of the expenditure's own benefit**, never dollar levels.
-The level always comes from the published expenditure total in
-``JCT_TAX_EXPENDITURES``; this module only supplies shape. That split is
-deliberate: the shape is the thing the module was missing, and reconstructing
-the level from SOI as well would silently replace published expenditure
-figures with a bottom-up estimate that disagrees with them (see the module's
-own ``salt`` check in ``tests/test_tax_expenditure_units.py``, where SOI times
-the statutory schedule reproduces the *capped* SALT expenditure to 0.1% but
-puts the *uncapped* one 25% below the published record).
+The level always comes from the yearly amount in ``JCT_TAX_EXPENDITURES``; this
+module only supplies shape. That split is deliberate: the shape is the thing the
+module was missing, and reconstructing the level from SOI as well would silently
+replace those amounts with a bottom-up estimate that disagrees with some of them
+(see the module's own ``salt`` check in ``tests/test_tax_expenditure_units.py``,
+where SOI times the statutory schedule reproduces the *capped* SALT expenditure
+to 0.1% but puts the *uncapped* one 25% below the amount once on record).
 
 Marginal rates
 --------------

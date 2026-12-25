@@ -49,10 +49,10 @@ Derivation kinds
 
 ``bottom_up`` (kind b)
     No mechanism links one tax expenditure to another, so there is nothing to
-    "hold out" in the calibration. The case is built from the module's
-    published base table (``JCT_TAX_EXPENDITURES``, sourced to JCT's annual
-    *Estimates of Federal Tax Expenditures*, JCX-48-24) plus the module's own
-    reform-action rules.
+    "hold out" in the calibration. The case is built from the module's own
+    table of yearly costs (``JCT_TAX_EXPENDITURES``, typed in and credited to
+    JCT's 2024 list, which most of them do not match) plus its reform-action
+    rules.
 
 ``not_cross_validatable``
     The base constant the derivation would use **is** the official target
@@ -1022,20 +1022,20 @@ def run_credits_loo() -> LOOReport:
 
 
 # ---------------------------------------------------------------------------
-# Tax expenditures — kind (b): bottom-up from the JCT base table
+# Tax expenditures — kind (b): bottom-up from the module's yearly costs
 # ---------------------------------------------------------------------------
 
 
 def derive_expenditure_annual(case_id: str) -> float | None:
     """
-    Rebuild a tax-expenditure benchmark from its published base.
+    Rebuild a tax-expenditure benchmark from the module's yearly costs.
 
     The typed-in annuals are independent free parameters — there is no shared
     mechanism linking, say, the employer health cap to the charitable one — so
     LOO can only mean: drop the calibrated constant and let the module's own
-    reform-action rules run against ``JCT_TAX_EXPENDITURES``, the base table
-    sourced to JCT's *Estimates of Federal Tax Expenditures* (JCX-48-24; the
-    curated snapshot lives in ``assistant/knowledge/jct_tax_expenditures.md``).
+    reform-action rules run against ``JCT_TAX_EXPENDITURES``, the module's table
+    of yearly costs. The amounts were typed in and credited to JCT's 2024 list,
+    which most of them do not match (docs/VALIDATION.md, section 9).
 
     Returns ``None`` for a row that never had a fitted annual
     (:data:`NEVER_FITTED_CASES`), when the expenditure type has **no base-table
@@ -1064,7 +1064,7 @@ def run_tax_expenditure_loo() -> LOOReport:
     """
     Leave-one-out over the tax-expenditure benchmarks.
 
-    Three still carry a fitted annual and are rebuilt from the published base.
+    Three still carry a fitted annual and are rebuilt from the yearly costs.
     The mortgage row and the two older SALT rows are scored from it since theirs
     went, so their held-out score is the scored one. The employer health limit
     and the tax on gains at death that CBO scored in December 2026 never had one,
@@ -1073,11 +1073,11 @@ def run_tax_expenditure_loo() -> LOOReport:
     report = LOOReport(
         module="Expenditures",
         mechanism=(
-            "Bottom-up from JCT_TAX_EXPENDITURES (JCX-48-24 base table) through the "
-            "module's own eliminate/cap/expand action rules. The annuals that are still "
-            "typed in are independent constants, so nothing is 'held out' from a shared "
-            "fit — the test is whether the published base plus the reform rule reaches "
-            "the score."
+            "Bottom-up from JCT_TAX_EXPENDITURES, the module's yearly costs (typed in, "
+            "credited to JCT's 2024 list), through its own eliminate/cap/expand action "
+            "rules. The annuals that are still typed in are independent constants, so "
+            "nothing is 'held out' from a shared fit — the test is whether the yearly "
+            "cost plus the reform rule reaches the score."
         ),
     )
     for case_id in TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE:

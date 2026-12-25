@@ -1040,11 +1040,12 @@ case from base data plus the other cases' calibration.
 
 **(b) Independent constants, rebuilt bottom-up** — the annuals are free
 parameters with no shared fit to hold out, so LOO instead runs the module's own
-reform-action rules against its published base table.
+reform-action rules against its base table.
 
 - **Tax expenditures (5 of 6, mean 37.5% since Wave 7's PR #128; 35.7% before it).** Base is `JCT_TAX_EXPENDITURES`,
-  sourced to JCT's *Estimates of Federal Tax Expenditures* (JCX-48-24; curated
-  snapshot at `fiscal_model/assistant/knowledge/jct_tax_expenditures.md`), now
+  credited here to JCT's *Estimates of Federal Tax Expenditures* (JCX-48-24) until
+  December 2026, when a check found that most of its amounts are not in that list
+  ([VALIDATION.md](VALIDATION.md#9-tax-expenditures) sets the two side by side), now
   with a **benefit distribution by AGI class** per expenditure, transcribed from
   IRS SOI Table 2.1 TY2023 (`jct.gov` returns HTTP 403 to this environment on
   every URL, and SOI Table 2.1 is the administrative source JCT's own
@@ -1360,13 +1361,13 @@ package benchmark*, so deriving the base from it would be circular. **This is
 the single largest remaining item in the module** and it is what a Wave 4 lane
 should open with.
 
-**Pillar Two, read against the range rather than the midpoint.** No target
+**Pillar Two, read against the range rather than the carried -$80B.** No target
 moved in this lane; PR #100 then superseded the target with the range.
 
 | Comparator | Figure | Model -$61.2B is |
 |---|---:|---|
-| Carried benchmark (midpoint) | -$80.0B | 23.5% low |
-| The module's own stated range | $50–120B | **inside it** |
+| Carried benchmark (a round figure nobody published) | -$80.0B | 23.5% low |
+| The range the module's header gave until December 2026, without a source | $50–120B | **inside it** |
 | JCT JCX-22-23 Scenario 4 — the scenario this factory models | +$102.6B | 40.4% low |
 | JCT Scenario 2 — rest of the world enacts too | **-$56.5B**, a revenue *loss* | opposite sign |
 
@@ -1702,6 +1703,9 @@ the repo's own knowledge base gives a **$30–60B range** for EV-credit
 elimination on the 2022 baseline against the $200B target used here, so the
 published figures for this policy span an order of magnitude.
 
+*(The $30–60B range had no source and was taken out of the note in December 2026. The row has
+been compared with JCT's $182.3B since Wave 4, and the calculator's -$228.4B is 25.3% over it.)*
+
 *On 2026-12-23 the carbon-tax row was found to have a published score after all.
 Tax Foundation priced a $50 tax that rises 5% a year at $1,877B over 2020–2029,
 after the income and payroll taxes it would displace
@@ -1709,7 +1713,9 @@ after the income and payroll taxes it would displace
 −$1,714.8B is 8.6% under it. The score did not move. The constant was set against
 the old $1,700B, so the row now reports with the real-policy checks, and the family
 reads three rows at 14.0% with none fitted
-(`planning/lanes/REVIEW_typed_in_pages.md`).*
+(`planning/lanes/REVIEW_typed_in_pages.md`). On 2026-12-24 the rule changed: a row whose amount
+was set from an existing figure stays with the tuned rows whatever happens to its target, so
+this row and the clean-energy repeal report there (`planning/lanes/REVIEW_older_figures.md`).*
 
 ### 7.6 What this changes about the headline
 

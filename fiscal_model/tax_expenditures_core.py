@@ -515,6 +515,14 @@ def uncapped_salt_expenditure_billions() -> float:
 # it binds. ``annual_cost`` is then the expenditure *with* the limit in force
 # and ``unlimited_cost_key`` points at the level without it.
 #
+# The yearly amounts were typed in and credited to JCT's 2024 list without a
+# table or a page, and most are not in it (JCX-48-24, Table 1; the two are set
+# side by side in docs/VALIDATION.md, section 9). ``employer_health`` is behind
+# CBO's two option checks, where it is applied in the option's own first year
+# although it has no year (planning/lanes/BT6_employer_health_level_dating.md),
+# and ``mortgage_interest`` is behind ``eliminate_mortgage``. Changing either
+# moves a score, so it needs a plan written first.
+#
 # Annotated because the records are now heterogeneous — floats alongside the
 # ``base_distribution`` and ``limitation`` objects — so an inferred value type
 # of ``object`` would make every ``record["annual_cost"]`` a type error.

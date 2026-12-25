@@ -1430,17 +1430,23 @@ def _benchmark_window(policy_id: str) -> str | None:
 @app.get("/validation/scorecard", response_model=ScorecardResponse)
 def validation_scorecard():
     """
-    Consolidated revenue-level scorecard: every published CBO/JCT/Treasury
-    score the model is calibrated against, plus what the model produces today.
+    Consolidated scorecard: every comparison of the calculator with an outside
+    score, and what the calculator produces for it today.
 
-    Each entry reports the official 10-year score, the model's score, the
-    signed % difference, and a rating (Excellent ≤5%, Good ≤10%, Acceptable
-    ≤20%, Poor >20%). Generic-category entries use raw rate/threshold
-    auto-population — drift there is expected and reflects the limits of
-    parameter-only scoring rather than a calibration regression.
+    Each entry reports the outside score, the calculator's score, the signed %
+    difference and a rating (Excellent ≤5%, Good ≤10%, Acceptable ≤20%, Poor
+    >20%).
 
-    Use the per-category breakdown to see where the calibrated specialized
-    paths stand vs. where the naive generic path lands.
+    The rows are of four kinds, and their averages should not be combined:
+
+    * the Generic category holds standard CBO, JCT and Treasury options and parts
+      of enacted laws, registered before they were first scored;
+    * ``calibrated_to_target`` marks rows that repeat a published amount or were
+      set from an existing figure for the policy, so a small difference there
+      says nothing about accuracy;
+    * ``target_retired`` marks rows whose outside figure was withdrawn;
+    * the others are proposals, tariffs and laws worked out from data or
+      published inputs.
     """
     from fiscal_model.validation.holdout import (
         DEFAULT_HOLDOUT_PROTOCOL,

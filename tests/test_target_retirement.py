@@ -14,9 +14,9 @@ recomputed as if it had stayed**. `planning/HIGH_STAKES_ACCURACY.md` §5's "no
 removing a case to go green" is the rule; these tests are what makes it
 checkable.
 
-Nothing is retired today — owner decision (4) on the two pharma illustrations is
-open — so the state is exercised on synthetic ledger rows. The first test pins
-that emptiness, so applying a retirement can never be an accident.
+Two drug targets have been withdrawn since PR #160. The first test pins exactly
+those two, so applying a retirement can never be an accident, and the rest of the
+state is exercised on synthetic ledger rows.
 """
 
 from __future__ import annotations

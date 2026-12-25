@@ -111,7 +111,7 @@ into values, and a link carries the values, never the text.
 
 ### Additional features
 
-- **💬 Ask assistant** — Citation-grounded Q&A about public finance and this model's outputs. Streams answers from Claude Sonnet 4.6 with tool access to the app's scoring engine, CBO baseline, validation scorecard, and 22 notes written from CBO, JCT, Treasury, SSA, Penn Wharton, Yale Budget Lab, Tax Policy Center and other sources. Every substantive claim carries a `[^N]` footnote cross-referenced against the tool-call provenance; unsupported markers are auto-stripped. Hard daily cost cap ($5/day default across all visitors), per-session message cap, cool-down, and kill-switch protect the deployer's API budget. Available as a Streamlit tab, a non-streaming `POST /ask` endpoint, and an SSE `POST /ask/stream` endpoint.
+- **💬 Ask assistant** — Citation-grounded Q&A about public finance and this model's outputs. Streams answers from Claude Sonnet 4.6 with tool access to the app's scoring engine, CBO baseline, validation scorecard, and 22 notes written from CBO, JCT, Treasury, SSA, Penn Wharton, Yale Budget Lab, Tax Policy Center and other sources. Every substantive claim carries a `[^N]` footnote cross-referenced against the tool-call provenance; unsupported markers are auto-stripped. Hard daily cost cap ($5/day default across all visitors), per-session message cap, cool-down, and kill-switch protect the deployer's API budget. Available on the site's Ask page, in the older Streamlit app, and through a non-streaming `POST /ask` endpoint and an SSE `POST /ask/stream` endpoint.
 - **Tariff scoring** — 5 presets (universal 10%, China 60%, autos 25%, steel and aluminum 25%, reciprocal). Each is a change from the tariffs in place in **2024**. CBO's February 2026 baseline already counts the ones imposed since, so these scores are not new revenue on top of today's tariffs. The score is net of duties avoided and of the income and payroll taxes lost when a tariff lowers wages and profits, for which it uses the share JCT publishes for each year (24.4% in 2025, 24.1% in 2035). Foreign retaliation is reported beside the score. The steel and aluminum and the auto proposals are priced on the imports in the tariff lists CBO published (\$219.4B and \$555.0B in 2024).
 - **Behavioral offset sign check** — The scoring engine adds the behavioral offset to the static deficit effect, so an offset has to carry the same sign as the static revenue effect to shrink it. In September 2026 a sweep found 7 of 15 implementations that did not. `tests/test_offset_sign_contract.py` now checks every policy class. `TaxExpenditurePolicy` sets the direction reform by reform from published sources, because ending some tax breaks leads people to respond in ways that raise revenue.
 - **State-level modeling** — Combined federal + state effective rates for top 10 states, with SALT cap interaction
@@ -119,8 +119,8 @@ into values, and a link carries the values, never the text.
 - **Classroom Mode** — 8 assignments on the site's `/classroom` (intro → advanced), Laffer curve explorer, PDF export; the Streamlit version runs with `streamlit run classroom_app.py`
 - **Real-Time Bill Tracker** — Pulls active bills from congress.gov, extracts fiscal provisions via LLM, stores in SQLite
 - **Shareable links** — Every proposal, custom change and package has its own address
-- **Shareable Ask answers** — Each assistant turn has a 🔗 Share button that generates a self-contained URL (gzip+base64 encoded payload, no backend state required) so recipients see the exact Q+A on open
-- **Admin dashboard for Ask usage** — Token-gated `💼 Admin` tab (URL `?admin=<token>` matching `ASSISTANT_ADMIN_TOKEN`) surfaces today's spend, 30-day cost/turn series, tool-usage frequency, cache-hit ratio, and recent-turns table read live from the `assistant_events` sqlite ledger
+- **Shareable Ask answers (older Streamlit app)** — Each assistant turn has a 🔗 Share button that generates a self-contained URL (gzip+base64 encoded payload, no backend state required) so recipients see the exact Q+A on open
+- **Admin dashboard for Ask usage (older Streamlit app)** — Token-gated `💼 Admin` tab (URL `?admin=<token>` matching `ASSISTANT_ADMIN_TOKEN`) surfaces today's spend, 30-day cost/turn series, tool-usage frequency, cache-hit ratio, and recent-turns table read live from the `assistant_events` sqlite ledger
 - **Evidence beside each result** — A result shows the published figure it is checked against, how far the calculator has missed on proposals of that kind, and the known limits
 
 ### Model maturity
@@ -143,7 +143,7 @@ Revenue validation comes in **two epistemically different kinds**, and we report
 
 These policies are scored **bottom-up from IRS SOI** filer counts and incomes via raw rate/threshold auto-population, with **no fitting to the official target**. This is the only tier that measures real predictive accuracy.
 
-Fifteen of the original 22 cases — now **44** after lane R3 added 22 rows from CBO's 2018, 2020 and 2022 *Options* volumes — are the [CBO *Options for Reducing the Deficit: 2025-2034*](https://www.cbo.gov/publication/60557) battery — **15 alternatives across 12 of that report's 76 options** are expressible by the uncalibrated path; the other **64 options** carry a one-line exclusion reason. Option 56 joined in Wave 3: it had been excluded for **leakage**, because the only path that could score a cap on the employer-health exclusion ran through a module annual fitted to that same reform, and lane L6 removed that dependency — a percentile cap is now the published expenditure level times a share read off a premium distribution. Two leakage exclusions remain (Options 53 and 62). Selected rows (full table and per-case error causes in [`docs/VALIDATION.md`](docs/VALIDATION.md)):
+Fifteen of the original 22 cases — now **44** after lane R3 added 22 rows from CBO's 2018, 2020 and 2022 *Options* volumes — are the [CBO *Options for Reducing the Deficit: 2025-2034*](https://www.cbo.gov/publication/60557) battery — **15 alternatives across 12 of that report's 76 options** are expressible by the uncalibrated path; the other **64 options** carry a one-line exclusion reason. Option 56 joined in Wave 3: it had been excluded for **leakage**, because the only path that could score a cap on the employer-health exclusion ran through a module annual fitted to that same reform, and lane L6 removed that dependency — a percentile cap is now the yearly cost of the exclusion times a share read off a premium distribution. Two leakage exclusions remain (Options 53 and 62). Selected rows (full table and per-case error causes in [`docs/VALIDATION.md`](docs/VALIDATION.md)):
 
 The original 22, sorted by error, with the figures as of 2026-12-22. The live battery is **44**; the 22 added rows are in [`docs/VALIDATION.md`](docs/VALIDATION.md). Nothing is omitted: a battery that showed only its good rows would not be a validation, and the four cases Wave E withdrew are named underneath rather than quietly dropped.
 
@@ -407,19 +407,19 @@ Policy Definition → Static Scoring → Behavioral Offset (ETI) → Dynamic Fee
 
 ## Ask assistant
 
-The 💬 Ask tab is a citation-disciplined Q&A interface over this model and 22 notes written from published sources. Tool-grounded; every numerical claim must trace to either an app tool call (scoring engine, baseline, validation scorecard, knowledge search, FRED query) or an authoritative URL from `web_search` / `fetch_url`. Unsupported `[^N]` markers are stripped automatically and surfaced as a defect.
+The Ask page is a citation-disciplined Q&A interface over this model and 22 notes written from published sources. Tool-grounded; every numerical claim must trace to either an app tool call (scoring engine, baseline, validation scorecard, knowledge search, FRED query) or an authoritative URL from `web_search` / `fetch_url`. Unsupported `[^N]` markers are stripped automatically and surfaced as a defect.
 
 ### Configuration (env vars or Streamlit secrets)
 
 | Variable | Default | What it does |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | — | Required to enable the Ask tab. Set via env var or Streamlit Cloud Secrets (the tab promotes `st.secrets["ANTHROPIC_API_KEY"]` to `os.environ` on first render). Without it, the tab shows a friendly "not configured" message with a typo-detecting diagnostic — no API-key input is ever shown to end users. |
+| `ANTHROPIC_API_KEY` | — | Required to enable Ask. Set via env var or, for the older app, Streamlit Cloud Secrets (the app promotes `st.secrets["ANTHROPIC_API_KEY"]` to `os.environ` on first render). Without it, the tab shows a friendly "not configured" message with a typo-detecting diagnostic — no API-key input is ever shown to end users. |
 | `ASSISTANT_DAILY_COST_CAP_USD` | `5.00` | Hard cap across all visitors per UTC day; new requests return a friendly "budget exhausted" message once exceeded. |
 | `ASSISTANT_SESSION_MESSAGE_CAP` | `20` | Per-session turn cap. |
 | `ASSISTANT_COOLDOWN_SECONDS` | `3` | Minimum spacing between turns from the same session. |
 | `ASSISTANT_DISABLED` | unset | Set to `1` to disable the assistant entirely (kill switch). |
 | `ASSISTANT_USAGE_DB` | (auto) | Path to the sqlite `assistant_events` ledger. Defaults to a writable location under the repo or the user home; falls back to `:memory:`. |
-| `ASSISTANT_ADMIN_TOKEN` | — | Optional. When set, visiting `?admin=<token>` reveals a 💼 Admin tab with usage analytics. |
+| `ASSISTANT_ADMIN_TOKEN` | — | Optional. When set, visiting the older Streamlit app with `?admin=<token>` reveals a 💼 Admin tab with usage analytics. |
 | `ASSISTANT_MODEL` | `claude-sonnet-4-6` | Override the Anthropic model id (e.g., for local Opus testing — not surfaced as a toggle in the UI to avoid runaway cost). |
 | `ASSISTANT_SHOW_TOOLS` | unset | Set to `1` to surface a developer expander listing every tool call per turn. Off by default — readers see only the answer and citation footnotes. |
 

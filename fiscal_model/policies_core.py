@@ -1322,9 +1322,9 @@ class CapitalGainsPolicy(TaxPolicy):
     five group means: :meth:`CapitalGainsBaseline.decedent_classes` integrates
     over a piecewise-Pareto size distribution of net worth at death, so a
     per-donor exclusion bites on a distribution instead of removing a whole
-    class at once.  The level is unchanged - it is still Poterba & Weisbenner's
-    flow - and so is the decedent headcount, which remains the coarsest thing
-    in the channel (``planning/lanes/W7_decedent_ladder.md`` §7).
+    class at once.  The level is still Poterba & Weisbenner's flow.  The number of
+    decedents has come from ``death_exit_rate()``, 2.647% of households a year,
+    since PR #151 (``planning/lanes/HSC_h5_decedent_headcount.md``).
     """
 
     baseline_capital_gains_rate: float = 0.20

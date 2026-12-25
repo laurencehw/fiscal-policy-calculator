@@ -894,8 +894,9 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         source_url="https://www.cbo.gov/publication/57406",
         policy_type="spending",
         baseline_year=2021,
-        budget_window="FY2022-2031",
-        notes="Gross spending ~$550B, partially offset by various provisions.",
+        budget_window="FY2021-2031",
+        notes="Over 2021-2031 CBO counts $415B more discretionary spending, $110B less "
+              "direct spending and $50B more revenue.",
         runnable=False,
         not_runnable_reason="Target is net of offsets; the source's $550B gross outlay is a different quantity, so no annual level can be read off it.",
     ),
@@ -912,7 +913,9 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         policy_type="other",
         baseline_year=2022,
         budget_window="FY2022-2031",
-        notes="Leaves out the $180.4B of tax CBO expected from the IRS money, under scorekeeping rules.",
+        notes="The bill as posted on July 27, 2022. CBO's estimate of the law as enacted "
+              "(September 7, 2022) is a net reduction of $58.1B. Both leave out the tax "
+              "CBO expected from the IRS money, $180.4B, under scorekeeping rules.",
         runnable=False,
         not_runnable_reason="Comprehensive package (energy credits, drug pricing, ACA subsidies, corporate minimum); no single shape.",
     ),
@@ -926,14 +929,18 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         name="Build Back Better Act (2021 House)",
         description="Predecessor to IRA with expanded social programs and climate provisions. "
                    "Temporary provisions (sunsets) significantly reduced the score.",
-        ten_year_cost=367.0,  # Net deficit increase
+        ten_year_cost=365.0,
         source=ScoreSource.CBO,
-        source_date="2021-11",
+        source_date="2021-12",
         source_url="https://www.cbo.gov/publication/57676",
         policy_type="other",
         baseline_year=2021,
         budget_window="FY2022-2031",
-        notes="Would be $3T+ if sunsets made permanent. Key methodological debate.",
+        notes="CBO's estimate of the bill as the House passed it (December 8, 2021). It "
+              "leaves out $207B of tax CBO expected from the IRS money. With the "
+              "temporary policies made permanent CBO put the bill at $3.0T (publication "
+              "57673), a figure that counts IRS enforcement and interest, so the two do "
+              "not compare directly.",
         runnable=False,
         not_runnable_reason="Comprehensive bill whose score is dominated by heterogeneous provision sunsets.",
     ),
@@ -1021,14 +1028,16 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         name="Biden FY2025 Budget Analysis",
         description="CBO re-score of Biden budget: higher spending offset by "
                    "tax increases on corporations and high earners.",
-        ten_year_cost=-1600.0,  # $1.6T smaller deficits vs baseline
+        ten_year_cost=-1400.0,
         source=ScoreSource.CBO,
-        source_date="2024-06",
+        source_date="2024-10",
         source_url="https://www.cbo.gov/publication/60438",
         policy_type="other",
         baseline_year=2024,
         budget_window="FY2025-2034",
-        notes="Tax increases on high earners more than offset spending increases.",
+        notes="CBO's 'An Analysis of the President's 2025 Budget'. The proposals it analyzed "
+              "raise revenues by $2.8T and mandatory spending by $2.3T and cut "
+              "discretionary spending by $0.9T. The figure leaves out net interest.",
         runnable=False,
         not_runnable_reason="Whole-budget re-score against the CBO baseline, not a single provision.",
     ),
@@ -1036,18 +1045,22 @@ KNOWN_SCORES: dict[str, CBOScore] = {
     "ndaa_2025": CBOScore(
         policy_id="ndaa_2025",
         name="NDAA FY2025 (S. 4638)",
-        description="Defense authorization: $895B authorized but only mandatory "
-                   "spending changes (retirement benefits) scored by CBO.",
-        ten_year_cost=0.178,  # $178M direct spending increase
+        description="The Senate's defense authorization bill. It authorizes $923.0B of "
+                   "appropriations for 2025; its direct spending comes mainly from a loan "
+                   "program, military housing and a multiyear helicopter contract.",
+        ten_year_cost=13.2,
         source=ScoreSource.CBO,
-        source_date="2024-07",
+        source_date="2024-10",
         source_url="https://www.cbo.gov/publication/60830",
         policy_type="spending",
         baseline_year=2024,
         budget_window="FY2025-2034",
-        notes="Authorization vs appropriation: CBO scores mandatory changes only.",
+        notes="Direct spending only, $0.2B of it in 2025. The amounts the bill authorizes "
+              "are spent only if Congress appropriates them. Until December 2026 this "
+              "record gave the 2025 amount, $178M, as the ten-year total and put it down "
+              "to retirement benefits.",
         runnable=False,
-        not_runnable_reason="Authorization bill; only $178M of mandatory retirement-benefit changes are scored, below model resolution.",
+        not_runnable_reason="Authorization bill; its direct spending comes from provisions the model has no module for.",
     ),
 
     # -------------------------------------------------------------------------
@@ -1056,153 +1069,34 @@ KNOWN_SCORES: dict[str, CBOScore] = {
 
     "reconciliation_2025": CBOScore(
         policy_id="reconciliation_2025",
-        name="2025 Reconciliation Act (as enacted)",
-        description="Combined tax and spending provisions of 2025 reconciliation",
-        ten_year_cost=4_800.0,  # CBO preliminary estimate ~$4.8T
+        name="2025 Reconciliation Act (P.L. 119-21, as enacted)",
+        description="The law of July 4, 2025: the 2017 tax law extended, new deductions "
+                   "and spending cuts.",
+        ten_year_cost=3_394.4,
         source=ScoreSource.CBO,
-        source_date="2025-08",
-        source_url="https://www.cbo.gov/publication/62105",
+        source_date="2025-07",
+        source_url="https://www.cbo.gov/publication/61570",
         policy_type="comprehensive",
         baseline_year=2025,
-        budget_window="2026-2035",
-        notes="Includes TCJA extension, new credits, spending cuts. Estimate may vary.",
+        budget_window="FY2025-2034",
+        notes="CBO's estimate of July 21, 2025, against its January 2025 baseline. "
+              "Revenues fall by $4.5 trillion and direct spending by $1.1 trillion.",
         runnable=False,
-        not_runnable_reason="Comprehensive enacted package; provision-level targets (JCX-35-25) are Phase D.",
+        not_runnable_reason="Comprehensive enacted package; eight of its tax provisions are compared one by one with JCT's table (specialized_pl119_21.py).",
     ),
 
-    "trump_tariffs_2025": CBOScore(
-        policy_id="trump_tariffs_2025",
-        name="2025 Tariff Actions (combined)",
-        description="Tariffs on China, steel/aluminum, autos, and reciprocal tariffs",
-        ten_year_cost=-2_700.0,  # Revenue raiser, ~$270B/yr
-        source=ScoreSource.CBO,
-        source_date="2025-04",
-        source_url="https://www.cbo.gov/publication/62105",
-        policy_type="tariff",
-        baseline_year=2025,
-        budget_window="2026-2035",
-        notes="Highly uncertain. Depends on trade volume response and retaliation. "
-              "CBO Feb 2026 baseline incorporates enacted tariffs.",
-        runnable=False,
-        not_runnable_reason="Requires the tariff module (import base x pass-through elasticity); not wired into the validation dispatch.",
-    ),
-
-    # -------------------------------------------------------------------------
-    # INDIVIDUAL TARIFF ESTIMATES (For Granular Validation)
-    # -------------------------------------------------------------------------
-
-    "trump_universal_tariff_10": CBOScore(
-        policy_id="trump_universal_tariff_10",
-        name="Universal 10% Tariff",
-        description="10% tariff on goods imports except those from Canada and Mexico. "
-                   "Raises ~$2T revenue.",
-        ten_year_cost=-2000.0,  # Revenue raiser
-        source=ScoreSource.TPC,
-        source_date="2024-10",
-        source_url="https://taxfoundation.org/research/all/federal/trump-tariffs-biden-tariffs/",
-        rate_change=0.10,
-        policy_type="tariff",
-        baseline_year=2025,
-        budget_window="2026-2035",
-        notes="Tax Foundation/Yale Budget Lab estimate. Revenue offset by consumer costs. "
-              "Highly uncertain - depends on trade volume response and pass-through elasticity.",
-        runnable=False,
-        not_runnable_reason="Requires the tariff module (import base x pass-through elasticity); not wired into the validation dispatch.",
-    ),
-
-    "trump_china_tariff_60": CBOScore(
-        policy_id="trump_china_tariff_60",
-        name="60% China Tariff",
-        description="60% tariff on Chinese imports above existing ~20% average tariff rate. "
-                   "Affects ~$215B of effective import base.",
-        ten_year_cost=-500.0,  # Revenue raiser
-        source=ScoreSource.TPC,
-        source_date="2024-10",
-        source_url="https://taxfoundation.org/research/all/federal/trump-tariffs-biden-tariffs/",
-        rate_change=0.60,
-        policy_type="tariff",
-        baseline_year=2025,
-        budget_window="2026-2035",
-        notes="Tax Foundation estimate. Import substitution reduces revenue significantly "
-              "at this rate. Elasticity effects more pronounced than for universal tariff.",
-        runnable=False,
-        not_runnable_reason="Requires the tariff module (import base x pass-through elasticity); not wired into the validation dispatch.",
-    ),
-
-    "auto_tariff_25": CBOScore(
-        policy_id="auto_tariff_25",
-        name="25% Auto Tariff",
-        description="25% tariff on imported vehicles and parts. "
-                   "Effective base ~$133B after USMCA exemptions (~65% of total auto imports).",
-        ten_year_cost=-100.0,  # Revenue raiser
-        source=ScoreSource.TPC,
-        source_date="2024-10",
-        rate_change=0.25,
-        policy_type="tariff",
-        baseline_year=2025,
-        budget_window="2026-2035",
-        notes="UNSOURCED (Phase E). Attributed to CRFB here and in CBO_SCORE_MAP, but "
-              "CRFB publishes no standalone 25% auto-tariff figure - four of its "
-              "tariff-revenue posts were checked and none itemizes autos. The two "
-              "primary estimates that do exist are 4-6.5x larger: Yale Budget Lab "
-              "$600-650B over 2026-35 and Tax Foundation $386.2B conventional over "
-              "2026-2035, neither of which applies this record's USMCA carve-out. "
-              "Retaliation risk from trading partners is high.",
-        runnable=False,
-        not_runnable_reason="Requires the tariff module (import base x pass-through elasticity); not wired into the validation dispatch.",
-    ),
-
-    "steel_aluminum_tariff_25": CBOScore(
-        policy_id="steel_aluminum_tariff_25",
-        name="25% Steel & Aluminum Tariff",
-        description="25% tariff on steel and aluminum imports (~$50B import base).",
-        ten_year_cost=-60.0,  # Revenue raiser
-        source=ScoreSource.TPC,
-        source_date="2024-10",
-        rate_change=0.25,
-        policy_type="tariff",
-        baseline_year=2025,
-        budget_window="2026-2035",
-        notes="UNSOURCED (Phase E). This record says TPC and CBO_SCORE_MAP said Tax "
-              "Foundation; neither publishes a 25%-rate steel-and-aluminum ten-year "
-              "estimate. Tax Foundation's only Section 232 metals figure is $341.4B "
-              "conventional over 2026-2035 at the post-2025 50% rates and includes "
-              "copper. The app also carried a second, four-times-smaller figure "
-              "(-$15B) on the preset label; the labels were reconciled on -$60B in "
-              "Phase E so the preset at least shows one number, but the number itself "
-              "has no document behind it. Narrow sectoral tariff with lower revenue "
-              "impact than broad tariffs; domestic producers benefit but consuming "
-              "industries face higher costs.",
-        runnable=False,
-        not_runnable_reason="Requires the tariff module (import base x pass-through elasticity); not wired into the validation dispatch.",
-    ),
-
-    "reciprocal_tariffs_20": CBOScore(
-        policy_id="reciprocal_tariffs_20",
-        name="Reciprocal Tariffs (~20pp average)",
-        description="Match trading partners' tariff rates, resulting in ~20pp average increase. "
-                   "Affects ~50% of import base (~$1,600B).",
-        ten_year_cost=-1200.0,  # Revenue raiser
-        source=ScoreSource.TPC,
-        source_date="2024-10",
-        rate_change=0.20,
-        policy_type="tariff",
-        baseline_year=2025,
-        budget_window="2026-2035",
-        notes="TPC/Yale Budget Lab estimate. Highly uncertain due to complexity of calculating "
-              "truly reciprocal rates and unpredictable negotiation outcomes.",
-        runnable=False,
-        not_runnable_reason="Requires the tariff module (import base x pass-through elasticity); not wired into the validation dispatch.",
-    ),
+    # Tariffs are not here. The calculator's tariff comparisons, with the
+    # document behind each published figure, are in
+    # ``scenarios.TRADE_VALIDATION_SCENARIOS_COMPARE`` and ``benchmark_sources``.
 
     # -------------------------------------------------------------------------
     # CBO, OPTIONS FOR REDUCING THE DEFICIT: 2025 TO 2034 (December 2024)
     # -------------------------------------------------------------------------
     # Publication 60557; https://www.cbo.gov/publication/60557
     #
-    # 76 independently scored single-provision options. The 14 alternatives the
-    # *uncalibrated* path can express - drawn from 11 of the options - are entered
-    # here as out-of-sample targets; the other 65 options carry a one-line
+    # 76 independently scored single-provision options. The 15 alternatives the
+    # *uncalibrated* path can express - drawn from 12 of the options - are entered
+    # here as out-of-sample targets; the other 64 options carry a one-line
     # exclusion reason in ``fiscal_model/validation/cbo_options.py``.
     #
     # Baselines (PDF p. 2, "Notes About This Report"): revenue options are
@@ -1557,7 +1451,7 @@ KNOWN_SCORES: dict[str, CBOScore] = {
     # Excluded from the Phase B battery as leakage — the only path that could
     # score it was the fitted ``cap_employer_health`` annual. Lane L6 built the
     # premium-distribution mechanism that scores a *percentile* cap from the
-    # published expenditure level and a distribution of the quantity the cap
+    # yearly cost of the exclusion and a distribution of the quantity the cap
     # actually caps, so the option is now expressible without reading any
     # constant fitted to a target.
     "cbo_opt56_employer_health_income_only": CBOScore(
@@ -2476,39 +2370,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
               "v2 scored the same schedule on the runner's FY2025-2034 decade "
               "and left $92.6B of its outlays outside the window.",
     ),
-}
-
-
-# =============================================================================
-# METHODOLOGICAL NOTES FROM CBO EXAMPLES
-# =============================================================================
-
-CBO_METHODOLOGY_NOTES = {
-    "sunsets_matter": {
-        "description": "Temporary provisions (sunsets) significantly reduce 10-year scores",
-        "example": "Build Back Better: $367B as scored vs $3T+ if permanent",
-        "implication": "Always check if provisions are temporary"
-    },
-    "timing_shifts": {
-        "description": "Tax payment timing can alter 10-year scores",
-        "example": "Build It in America Act: increases deficits early, decreases later",
-        "implication": "Revenue timing affects scores even if total unchanged"
-    },
-    "authorization_vs_appropriation": {
-        "description": "Authorization bills set policy but don't spend money",
-        "example": "NDAA authorizes $895B but CBO scores only $178M mandatory",
-        "implication": "Discretionary spending requires separate appropriations"
-    },
-    "pay_fors": {
-        "description": "Offsetting new spending with delayed/canceled provisions",
-        "example": "Medicare drug rebate delays used as 'pay-fors' in multiple bills",
-        "implication": "Watch for offsetting provisions that may not be permanent"
-    },
-    "irs_enforcement": {
-        "description": "IRS enforcement revenue not scored under budget rules",
-        "example": "2022 law: CBO expected $180.4B of tax from the IRS money and left it out of the score",
-        "implication": "Some revenue sources excluded from official scores"
-    },
 }
 
 

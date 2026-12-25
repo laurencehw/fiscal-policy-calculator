@@ -45,7 +45,7 @@ An option is runnable only if **all** of the following hold.
 
    A leakage exclusion is not permanent. Option 56 was excluded on that ground
    until the expenditure module stopped needing a fitted annual to express a
-   percentile cap: it now scores the published expenditure level times a share
+   percentile cap: it now scores the yearly cost of the exclusion times a share
    read off a premium distribution, so nothing calibrated to a target sits in
    the path and the option is runnable. Option 53 still is not. Option 62 lost
    its fitted constants too, and is left out because the payroll scenarios
@@ -262,7 +262,7 @@ RUNNABLE_OPTIONS: tuple[RunnableOption, ...] = (
         56, "56.9", "cbo_opt56_employer_health_income_only", "tax_expenditure",
         "Limit only the income-tax exclusion for employment-based health "
         "insurance to the 50th percentile of premiums. Scored in the "
-        "expenditure module's derived mode: the published expenditure level "
+        "expenditure module's derived mode: the yearly cost of the exclusion "
         "times the share of premium dollars above CBO's own stated 2028 "
         "limits ($10,000 individual, $24,400 family). No fitted annual is "
         "read. The option's other two alternatives limit the payroll-tax "
