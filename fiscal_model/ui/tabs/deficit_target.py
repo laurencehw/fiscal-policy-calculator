@@ -130,11 +130,12 @@ SIGN_CONVENTION = (
 # pass, so those two now resolve through the normal catalog path.
 
 #: Values tags for ending an itemized deduction, which the engine does not run, so
-#: they are asserted from the Joint Committee's table of who claims each one
-#: (JCX-56-26, Table 3, 2026 rates and income): filers above $200,000 have 79.6%
-#: of the mortgage interest deduction's benefit and 79.8% of the state and local
-#: tax deduction's. By the bands in ``scripts/derive_policy_tags.py`` that is
-#: strongly progressive.
+#: they are asserted from published tables of who claims each one. CBO gives the
+#: highest-income fifth of households 84% of the mortgage interest deduction's
+#: benefit in 2019 and 78% of the state and local tax deduction's (publication
+#: 57413, Table 2), which is strongly progressive by the bands in
+#: ``scripts/derive_policy_tags.py``. By the Joint Committee's newer count, filers
+#: above $200,000 have 79.6% and 79.8% (JCX-56-26, Table 3, 2026 rates and income).
 _DEDUCTION_REPEAL_TAGS: dict[str, str] = {
     "direction": "raise_revenue",
     "progressivity": "strong_progressive",

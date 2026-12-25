@@ -270,6 +270,16 @@ export function PackageBuilder({
                   </li>
                 ))}
               </ol>
+              <p className="note">
+                To judge who pays, I compare the highest-income fifth&apos;s share of a policy&apos;s cost with its share
+                of all income after taxes. The second share depends on who is counted. It is{" "}
+                <a href="https://www.cbo.gov/publication/58353">48% among households</a> (CBO, 2019),{" "}
+                <a href="https://home.treasury.gov/system/files/131/The-Cost-and-Distribution-of-Extending-Expiring-Provisions-of-TCJA-01102025.pdf">
+                  56% among families
+                </a>{" "}
+                (Treasury, 2025) and about 60% among the tax returns in my own tables. A cost falls on higher-income
+                households when the first share is at least five points larger. The five points are my own choice.
+              </p>
             </details>
           </div>
         ) : null}

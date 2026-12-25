@@ -3,6 +3,19 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-25 — The labels behind Build's starting packages have sources and stay current
+
+Record: [`planning/lanes/REVIEW_values_labels.md`](../planning/lanes/REVIEW_values_labels.md). No score, list price, comparison or starting package's total moved.
+
+- **What was wrong.** A fixed rule picks Build's starting packages from labels on each proposal, and one label says who pays. The labels were last written on December 21, before ten merges that changed scores or tables, and nothing checked them. The share that divides progressive from regressive, 45%, had no source, and neither did four of the typed shares behind the labels.
+- **The dividing line** is now the highest-income fifth's share of income after taxes among the people a cost was measured on: about **60%** of the income in the calculator's own tables of tax returns, **56%** of families' ([Treasury, January 2025](https://home.treasury.gov/system/files/131/The-Cost-and-Distribution-of-Extending-Expiring-Provisions-of-TCJA-01102025.pdf)) or **48%** of households' ([CBO, 2019](https://www.cbo.gov/publication/58353)).
+- **The same fifths as the proposal pages.** The labels had read the calculator's tables for returns of $170,000 or more, which is about an eighth of them.
+- **Proposals with no table by fifth:** tariffs and carbon taxes 40% → **38.6%**, the premium tax credits 5% → **5.6%**, the estate tax 100% → **90%**. The 85% for money for the IRS stays and is marked as an assumption.
+- **Labels that change.** Taxing gains at death goes from strongly progressive to **progressive**, and so does extending the car-loan interest deduction. The cap on insulin costs now adds spending, because it costs money. Three archived clean-energy proposals become **neutral**.
+- **Starting packages** hold the same policies. Taxing gains at death moves down the list in three of them.
+- **On Build,** "Why these choices?" now says how I judge who pays.
+- **Kept current.** A test derives every label on each run and fails when the committed file is out of date. `scripts/derive_policy_tags.py --report` prints without writing, as it had promised.
+
 ## 2026-12-24 — A score set from an existing figure no longer counts as a test
 
 Record: [`planning/lanes/REVIEW_older_figures.md`](../planning/lanes/REVIEW_older_figures.md). Erratum `ERR-2026-021`. No live proposal's score moved.

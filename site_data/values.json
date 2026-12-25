@@ -45,19 +45,6 @@
           }
         },
         {
-          "policy_id": "step-up-basis-eliminate",
-          "label": "Tax Gains at Death",
-          "score": -757.5,
-          "why": "This closes 6% of the gap. It was picked because most of its cost falls on higher-income households.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "strong_progressive",
-            "govt_size": "grow",
-            "base": "individual",
-            "generational": "current"
-          }
-        },
-        {
           "policy_id": "estate-exemption-3-5m",
           "label": "Lower the Estate Exemption to $3.5M",
           "score": -429.6,
@@ -130,6 +117,19 @@
           "tags": {
             "direction": "raise_revenue",
             "progressivity": "strong_progressive",
+            "govt_size": "grow",
+            "base": "individual",
+            "generational": "current"
+          }
+        },
+        {
+          "policy_id": "step-up-basis-eliminate",
+          "label": "Tax Gains at Death",
+          "score": -757.5,
+          "why": "This closes 6% of the gap. It was picked because it lowers the deficit by $758B over ten years.",
+          "tags": {
+            "direction": "raise_revenue",
+            "progressivity": "progressive",
             "govt_size": "grow",
             "base": "individual",
             "generational": "current"
@@ -587,19 +587,6 @@
           }
         },
         {
-          "policy_id": "step-up-basis-eliminate",
-          "label": "Tax Gains at Death",
-          "score": -757.5,
-          "why": "This closes 13% of the gap. It was picked because most of its cost falls on higher-income households.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "strong_progressive",
-            "govt_size": "grow",
-            "base": "individual",
-            "generational": "current"
-          }
-        },
-        {
           "policy_id": "estate-exemption-3-5m",
           "label": "Lower the Estate Exemption to $3.5M",
           "score": -429.6,
@@ -662,6 +649,19 @@
             "govt_size": "grow",
             "base": "corporate",
             "generational": "mixed"
+          }
+        },
+        {
+          "policy_id": "step-up-basis-eliminate",
+          "label": "Tax Gains at Death",
+          "score": -757.5,
+          "why": "This closes 13% of the gap. It was picked because it raises revenue for the larger government you asked for.",
+          "tags": {
+            "direction": "raise_revenue",
+            "progressivity": "progressive",
+            "govt_size": "grow",
+            "base": "individual",
+            "generational": "current"
           }
         },
         {
@@ -750,19 +750,6 @@
           }
         },
         {
-          "policy_id": "step-up-basis-eliminate",
-          "label": "Tax Gains at Death",
-          "score": -757.5,
-          "why": "This closes 6% of the gap. It was picked because it lowers the deficit by $758B over ten years.",
-          "tags": {
-            "direction": "raise_revenue",
-            "progressivity": "strong_progressive",
-            "govt_size": "grow",
-            "base": "individual",
-            "generational": "current"
-          }
-        },
-        {
           "policy_id": "defense-budget-cut",
           "label": "Reduce the Defense Department's Annual Budget",
           "score": -1751.0,
@@ -786,6 +773,19 @@
             "govt_size": "grow",
             "base": "estate",
             "generational": "mixed"
+          }
+        },
+        {
+          "policy_id": "step-up-basis-eliminate",
+          "label": "Tax Gains at Death",
+          "score": -757.5,
+          "why": "This closes 6% of the gap. It was picked because it lowers the deficit by $758B over ten years.",
+          "tags": {
+            "direction": "raise_revenue",
+            "progressivity": "progressive",
+            "govt_size": "grow",
+            "base": "individual",
+            "generational": "current"
           }
         },
         {

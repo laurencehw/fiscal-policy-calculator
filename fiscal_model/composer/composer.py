@@ -63,7 +63,6 @@ from fiscal_model.ui.preset_validation import (
 from .contracts import MixComponent, PolicyMix, ScoredMix
 from .goal_spec import GoalSpec, SpendingGoal
 from .progressivity import (
-    PROPORTIONAL_TOP_QUINTILE_SHARE,
     PresetIncidence,
     measure_incidence,
     weighted_top_quintile_share,
@@ -248,8 +247,8 @@ def _order_top_heavy(candidates: list[RevenueCandidate]) -> list[RevenueCandidat
 def _order_broad(candidates: list[RevenueCandidate]) -> list[RevenueCandidate]:
     """Closest-to-proportional raisers first.
 
-    Distance from the top quintile's own share of the tax base, so this
-    passes over both the ultra-concentrated raisers and the ones whose
+    Distance from what a proportional tax would put on the top fifth, so
+    this passes over both the ultra-concentrated raisers and the ones whose
     burden falls furthest below the top. Raisers that are not household
     taxes at all (outlay-side savings) go last: their placeholder share
     would otherwise read as "conveniently proportional".
@@ -258,7 +257,7 @@ def _order_broad(candidates: list[RevenueCandidate]) -> list[RevenueCandidate]:
         candidates,
         key=lambda c: (
             0 if c.incidence.is_household_tax else 1,
-            abs(c.top_quintile_share - PROPORTIONAL_TOP_QUINTILE_SHARE),
+            abs(c.top_quintile_share - c.incidence.proportional_share),
             -c.magnitude,
             c.preset_name,
         ),

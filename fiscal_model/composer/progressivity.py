@@ -1,32 +1,33 @@
 """
-Burden-concentration ranking for the preset revenue library.
+Who bears each proposal: the highest-income fifth's share of its cost or benefit.
 
-The composer needs one number per revenue preset — "how much of this
-raiser's burden lands in the top quintile?" — so it can tell a
-progressive package from a broad-base one. The number comes from the
-same :class:`~fiscal_model.distribution.DistributionalEngine` the
-Distribution tab uses, run at ``IncomeGroupType.QUINTILE``.
+``scripts/derive_policy_tags.py`` needs one number per proposal to label it
+progressive, neutral or regressive, and the older package variants in
+``composer.py`` rank revenue raisers by the same number. It comes from the
+:class:`~fiscal_model.distribution.DistributionalEngine` behind the "Who pays"
+tables, cut into the same equal fifths as the tables on the proposal pages.
 
-Not every preset is representable there. The engine returns an all-zero
-table for payroll, estate, international, tariff, carbon, drug-pricing,
-IRS-enforcement and premium-credit policies — their bases live outside
-the return-level AGI tables it works from. It has no fifths at all for a
-corporate rate, whose published table is by income range, and no table
-for two tax breaks nobody has published a matching split of. Rather than
-reading those gaps as "nobody pays", each unrepresentable preset falls
-back to a documented *incidence family* whose indicative top-quintile
-share is declared in :data:`INCIDENCE_FALLBACKS` below.
+Some proposals have no table by fifth there: estate taxes, foreign income,
+tariffs, carbon taxes, drug prices, IRS enforcement, premium credits, energy
+credits, the AMT, and three Social Security options. The published table for a
+corporate rate is by income range, and no published split fits the proposals on
+employer health insurance and gains at death. Rather than reading those gaps as
+"nobody pays", each such proposal takes the share for its kind of tax from
+:data:`INCIDENCE_FALLBACKS`, whose notes give the source.
 
-**The fallback shares are ranking inputs, not scored results.** They
-order presets for selection and summarize a composed mix; they never
-enter ``ScoredMix.revenue_distribution_rows``, which carries engine
-output only. The composer emits a caveat naming every component that
-took the fallback path.
+A share means something only beside what a proportional tax would put on the
+same people, which is the ``proportional_share`` each result carries.
+
+**The typed shares are ranking inputs, not scored results.** They order
+proposals for selection and summarize a composed mix; they never enter
+``ScoredMix.revenue_distribution_rows``, which carries engine output only. The
+composer emits a caveat naming every component that took one.
 """
 
 from __future__ import annotations
 
 import logging
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -35,15 +36,25 @@ logger = logging.getLogger(__name__)
 # Group name used by DistributionalEngine for the top quintile.
 TOP_QUINTILE_GROUP = "Top Quintile"
 
-# Roughly the top quintile's share of the national tax base. A raiser
-# whose burden share sits near this line is close to proportional, which
-# is what "broad base" means operationally in ``composer.py``.
-PROPORTIONAL_TOP_QUINTILE_SHARE = 0.45
+# A tax is proportional when it takes the same percentage of everyone's after-tax
+# income. Each group then bears its own share of that income, so the top fifth's
+# share of after-tax income is the line a burden is compared with. It depends on
+# who is ranked. The engine's own tables give theirs, about 60% of the income on
+# tax returns (:func:`_proportional_share`). These two serve the shares that come
+# without incomes.
+#
+# Households: 48% of income after transfers and taxes in 2019 (CBO, publication
+# 58353, Exhibit 21, report p. 29). The Bureau of Labor Statistics' spending survey
+# gives 47.3% for 2022 (Table 1101).
+PROPORTIONAL_TOP_QUINTILE_SHARE = 0.48
+# Families and tax returns: 56% of cash income after federal taxes in 2025
+# (Treasury, January 10, 2025, Table 2; ``treasury_2025_extension.csv``).
+PROPORTIONAL_TOP_QUINTILE_SHARE_FAMILIES = 0.56
 
 
 @dataclass(frozen=True)
 class IncidenceFallback:
-    """Indicative top-quintile share for a family the engine cannot score."""
+    """The top fifth's share for a kind of tax the engine has no table for."""
 
     share: float
     note: str
@@ -54,27 +65,34 @@ class IncidenceFallback:
     # False when the raiser is not a household tax at all, so its share is
     # a placeholder and must not be read as "roughly proportional".
     is_household_tax: bool = True
+    # What a proportional tax would put on the top fifth of the people
+    # ``share`` ranks.
+    proportional_share: float = PROPORTIONAL_TOP_QUINTILE_SHARE
 
 
-# Documented fallbacks, keyed by incidence family. Shares are indicative
-# and deliberately coarse — they express "who is in the base", not a
-# distributional estimate.
+# Keyed by kind of tax. Each share is a published one for that kind of tax, or
+# says that it is not. None is an estimate for a particular proposal.
 INCIDENCE_FALLBACKS: dict[str, IncidenceFallback] = {
     "payroll_above_cap": IncidenceFallback(
         0.98,
-        "Base is wages above the Social Security cap (~$168K), which sits "
-        "just below the top-quintile floor used by the distribution engine "
-        "($170K), so essentially the whole base is top-quintile.",
+        "The base is wages above the Social Security cap, $184,500 in 2026. The "
+        "top fifth of tax returns starts at about $120,000 of income, so nearly "
+        "all of the base is in it.",
+        proportional_share=PROPORTIONAL_TOP_QUINTILE_SHARE_FAMILIES,
     ),
     "niit": IncidenceFallback(
         0.99,
-        "NIIT applies above $200K/$250K MAGI — entirely above the "
-        "top-quintile floor.",
+        "The net investment income tax starts at $200,000 of income for a "
+        "single filer and $250,000 for a couple. The top fifth of tax returns "
+        "starts at about $120,000.",
+        proportional_share=PROPORTIONAL_TOP_QUINTILE_SHARE_FAMILIES,
     ),
     "estate": IncidenceFallback(
-        1.00,
-        "Estate tax reaches estates above a multi-million-dollar exemption; "
-        "the whole base is top-quintile (in fact top-1%).",
+        0.90,
+        "The tenth of earners with the highest incomes paid 90% of the estate "
+        "tax in 2023 (Tax Policy Center, January 2024), so the top fifth paid "
+        "at least that.",
+        proportional_share=PROPORTIONAL_TOP_QUINTILE_SHARE_FAMILIES,
     ),
     "corporate": IncidenceFallback(
         0.71,
@@ -83,6 +101,7 @@ INCIDENCE_FALLBACKS: dict[str, IncidenceFallback] = {
         "the top fifth of returns bears 71% of the tax; the share is carried as "
         "a flag rather than a scored household distribution.",
         is_corporate=True,
+        proportional_share=PROPORTIONAL_TOP_QUINTILE_SHARE_FAMILIES,
     ),
     "employer_health": IncidenceFallback(
         0.44,
@@ -97,21 +116,27 @@ INCIDENCE_FALLBACKS: dict[str, IncidenceFallback] = {
         "of a tax on them is published.",
     ),
     "consumption": IncidenceFallback(
-        0.40,
-        "Tariffs and carbon taxes are paid through prices, so the burden "
-        "tracks consumption rather than income and is far less concentrated "
-        "than an income-tax raiser.",
+        0.386,
+        "Tariffs and carbon taxes are paid through prices, so the burden follows "
+        "spending. The highest-income fifth of households did 38.6% of household "
+        "spending in 2022 (Bureau of Labor Statistics, Consumer Expenditure "
+        "Surveys, Table 1101).",
     ),
     "credit_repeal": IncidenceFallback(
         0.60,
-        "Repealing energy tax credits withdraws benefits claimed both by "
-        "firms and by the households that can afford the qualifying "
-        "purchases, so the burden skews upward without being top-only.",
+        "The highest-income fifth of tax returns got about 60% of the clean "
+        "energy credits that households claimed from 2006 to 2021 (Borenstein "
+        "and Davis, NBER working paper 32688). The figure leaves out the "
+        "credits that businesses claim.",
+        proportional_share=PROPORTIONAL_TOP_QUINTILE_SHARE_FAMILIES,
     ),
     "compliance": IncidenceFallback(
         0.85,
-        "Enforcement revenue comes from unreported income, which is "
-        "concentrated in high-income and pass-through returns.",
+        "This share is an assumption: no published split of what money for the "
+        "IRS would collect was found. It lies between the 71% of a corporate tax "
+        "and nearly all of a tax on high incomes, because CBO's method assumes "
+        "that the IRS looks mainly at those two.",
+        proportional_share=PROPORTIONAL_TOP_QUINTILE_SHARE_FAMILIES,
     ),
     "outlay_side": IncidenceFallback(
         0.50,
@@ -121,14 +146,14 @@ INCIDENCE_FALLBACKS: dict[str, IncidenceFallback] = {
         is_household_tax=False,
     ),
     "subsidy_repeal": IncidenceFallback(
-        0.05,
-        "Repealing premium credits withdraws subsidies concentrated well "
-        "below the top quintile, so the burden falls mostly on lower- and "
-        "middle-income households.",
+        0.056,
+        "The highest-income fifth of households got 5.6% of the premium tax "
+        "credit in 2019, before the 2021 increase (CBO, publication 57413, "
+        "Table 2).",
     ),
     "unclassified": IncidenceFallback(
         PROPORTIONAL_TOP_QUINTILE_SHARE,
-        "No incidence family matched this preset; ranked as proportional.",
+        "No kind of tax matched this proposal, so it is ranked as proportional.",
     ),
 }
 
@@ -138,6 +163,9 @@ _TAX_BREAK_FAMILIES = {
     "employer_health_limit": "employer_health",
     "gains_at_death": "gains_at_death",
 }
+
+#: The payroll proposals whose base is wages above the taxable maximum.
+_ABOVE_THE_CAP = frozenset({"cap_90", "donut_250k", "eliminate_cap"})
 
 
 @dataclass(frozen=True)
@@ -152,6 +180,8 @@ class PresetIncidence:
     family: str                  # incidence family, always classified
     is_corporate: bool = False
     is_household_tax: bool = True
+    # What a proportional tax would put on the top fifth of the same people.
+    proportional_share: float = PROPORTIONAL_TOP_QUINTILE_SHARE
     # Engine rows, signed $B by group name (positive = tax increase for
     # that group). Empty when not representable. Displayed tables must
     # keep the sign — a group that nets a cut under a raising preset is
@@ -176,7 +206,10 @@ def incidence_family(preset_data: dict[str, Any]) -> str:
     composer actually builds.
     """
     if preset_data.get("is_payroll"):
-        return "niit" if preset_data.get("payroll_type") == "expand_niit" else "payroll_above_cap"
+        payroll_type = preset_data.get("payroll_type")
+        if payroll_type == "expand_niit":
+            return "niit"
+        return "payroll_above_cap" if payroll_type in _ABOVE_THE_CAP else "unclassified"
     if preset_data.get("is_estate"):
         return "estate"
     if preset_data.get("is_corporate") or preset_data.get("is_international"):
@@ -200,6 +233,19 @@ def incidence_family(preset_data: dict[str, Any]) -> str:
     return "unclassified"
 
 
+def _proportional_share(groups: Sequence[Any]) -> float:
+    """What a proportional tax would put on the top fifth of the people in a table.
+
+    That is their share of the table's income after income tax. The published
+    tables, and the families behind two of the credit scores, carry no taxes.
+    Both count families, so they take the Treasury's share.
+    """
+    if not any(group.baseline_tax for group in groups):
+        return PROPORTIONAL_TOP_QUINTILE_SHARE_FAMILIES
+    after_tax = {group.name: group.total_agi - group.baseline_tax for group in groups}
+    return after_tax[TOP_QUINTILE_GROUP] / sum(after_tax.values())
+
+
 def measure_incidence(
     preset_name: str,
     preset_data: dict[str, Any],
@@ -211,15 +257,18 @@ def measure_incidence(
 
     ``engine`` is a :class:`DistributionalEngine` and ``group_type`` an
     ``IncomeGroupType`` — injected so the composer owns the (expensive)
-    engine instance and this module stays import-light.
+    engine instance and this module stays import-light. The groups hold equal
+    counts, as on the proposal pages (``result_views.distribution_view``).
     """
     family = incidence_family(preset_data)
     rows: tuple[tuple[str, float], ...] = ()
     engine_name = "synthetic"
+    groups: list[Any] = []
 
     try:
-        analysis = engine.analyze_policy(policy, group_type=group_type)
+        analysis = engine.analyze_policy(policy, group_type=group_type, equal_count=True)
         engine_name = getattr(analysis, "engine", "synthetic")
+        groups = [result.income_group for result in analysis.results]
         rows = tuple(
             (result.income_group.name, float(result.tax_change_total))
             for result in analysis.results
@@ -250,6 +299,7 @@ def measure_incidence(
             family=family,
             is_corporate=INCIDENCE_FALLBACKS[family].is_corporate,
             is_household_tax=INCIDENCE_FALLBACKS[family].is_household_tax,
+            proportional_share=_proportional_share(groups),
             quintile_billions=rows,
         )
 
@@ -262,6 +312,7 @@ def measure_incidence(
         family=family,
         is_corporate=fallback.is_corporate,
         is_household_tax=fallback.is_household_tax,
+        proportional_share=fallback.proportional_share,
     )
 
 
@@ -285,6 +336,7 @@ def weighted_top_quintile_share(
 __all__ = [
     "INCIDENCE_FALLBACKS",
     "PROPORTIONAL_TOP_QUINTILE_SHARE",
+    "PROPORTIONAL_TOP_QUINTILE_SHARE_FAMILIES",
     "TOP_QUINTILE_GROUP",
     "IncidenceFallback",
     "PresetIncidence",
