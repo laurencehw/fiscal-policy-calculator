@@ -249,9 +249,9 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "settings were chosen so that this part came to about $280B, a rounded "
         "figure from before I had the Treasury's own table, which has $374B. So "
         "this page is not a test of the calculator.",
-        "The calculator scores three of the package's provisions (GILTI, FDII "
-        "and the undertaxed-profits rule) and none of its anti-inversion and "
-        "base-protection rules.",
+        "Against the older law, the calculator scores three of the package's "
+        "provisions (GILTI, FDII and the undertaxed-profits rule) and none of "
+        "its anti-inversion and base-protection rules.",
         "Its undertaxed-profits rule raises far less than Treasury's and JCT's "
         "estimates, while its FDII repeal raises more than Treasury's net row, "
         "so the two errors partly offset.",
@@ -613,8 +613,8 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     "ira-clean-energy-extend": (
         _NO_ROW,
         "The calculator spreads one rough figure, $400 billion, evenly over the "
-        "ten years. An extension past 2032 would cost nothing before then, and "
-        "part of its cost would come after 2035.",
+        "ten years, although an extension past 2032 would cost nothing before "
+        "then and part of its cost would come after 2035.",
     ),
     "ev-credit-repeal": (
         "The model scores this as a $7,500 credit on a vehicle count growing 15% "

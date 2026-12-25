@@ -180,7 +180,7 @@ CURRENT_LAW_VIEW: dict[str, CurrentLawAnswer] = {
         "law: taxing foreign profits at the full rate and ending the FDII export "
         "deduction. The third part is a top-up tax on groups whose profits are "
         "taxed below 15% somewhere, called the undertaxed profits rule. It is "
-        "not scored, so the package has no total.",
+        "not scored against today's law, so the package has no total here.",
         GREEN_BOOK_FY2025,
         GREEN_BOOK_FY2025_URL,
     ),

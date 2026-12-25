@@ -35,7 +35,7 @@ export function ResultSections({
       <section className="chart" id="economy">
         <div className="head">
           <h2>Economic effects</h2>
-          <span className="tag">difference from the CBO baseline</span>
+          <span className="tag">difference the proposal makes</span>
           {dynamic ? <EstimateTag identity={withoutTier(dynamic)} /> : null}
         </div>
         <EconomicEffects econ={views.economic} derivation={derivation} />
