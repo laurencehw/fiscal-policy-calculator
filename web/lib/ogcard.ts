@@ -1,7 +1,7 @@
 // What a proposal's share card shows (site review quick win 8): the figure the
 // page leads with, what it measures, and the published score beside it. Kept
 // out of the image route so the choices can be tested.
-import { direction, money, presetDisplayName } from "./format";
+import { direction, money, organization, presetDisplayName } from "./format";
 import { scoredAgainst } from "./lawStatus";
 import { publishedHeading, publishedText } from "./publishedRange";
 import type { LawStatus, PresetInfo, ScoreResult } from "./types";
@@ -14,7 +14,7 @@ export type OgCard = {
   measures: string;
   /** "Reduces the deficit", or the current-law answer in words. */
   meaning: string;
-  /** One line under the figure: the published score, the pre-2025 score, or nothing. */
+  /** Under the figure: the published score, or the pre-2025 one. Says so where the amount was set from a figure. */
   aside: string;
   /** The conventional path, one bar per fiscal year, deficit convention. */
   bars: number[];
@@ -51,9 +51,14 @@ export function ogCard(
     };
   }
   const measured = scoredAgainst(status);
+  // A card travels without its page, so it has to say itself that two close figures are no test.
+  const tuned =
+    c.credibility?.own_row_tier === "fitted"
+      ? ". The amount above was set from an existing figure, so this is no test."
+      : "";
   const published =
     info.cbo_published && info.cbo_score !== null && info.cbo_source
-      ? `${publishedHeading(info.cbo_range)}: ${publishedText(info.cbo_score, info.cbo_range)} (${info.cbo_source})`
+      ? `${publishedHeading(info.cbo_range)}: ${publishedText(info.cbo_score, info.cbo_range)} (${organization(info.cbo_source)})${tuned}`
       : "No published score on file";
   return {
     name,

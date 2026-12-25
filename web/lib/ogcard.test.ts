@@ -40,3 +40,17 @@ test("a same-as proposal draws the other proposal's path, not its own pre-2025 o
   assert.equal(card.figure, money(other.ten_year_deficit_impact));
   assert.deepEqual(card.bars, other.year_by_year.map((row) => row.final_effect));
 });
+
+test("a card says when the calculator's amount was set from an existing figure, and only then", () => {
+  const says = /set from an existing figure, so this is no test\.$/;
+  let tuned = 0;
+  for (const info of presets()) {
+    const { file, card } = cardFor(info.id);
+    const comparesTuned = file.conventional.credibility?.own_row_tier === "fitted" && /^Published/.test(card.aside);
+    if (comparesTuned) tuned += 1;
+    assert.equal(says.test(card.aside), comparesTuned, info.id);
+    // The source is the organization alone, so no bracket sits inside another.
+    assert.doesNotMatch(card.aside, /\([^)]*\(/, info.id);
+  }
+  assert.ok(tuned > 0);
+});
