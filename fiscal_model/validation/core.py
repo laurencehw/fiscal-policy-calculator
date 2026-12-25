@@ -724,6 +724,14 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "The limit follows CBO's projection of consumer prices (the PCE index) in "
         "place of the chained CPI-U the option names. CBO's own projections of the "
         "two grow at nearly the same rate.",
+        "The yearly cost of the exclusion is a typed-in $250 billion with no source year, "
+        "applied in the option's first year. JCT's December 2024 list has $256.3 billion for "
+        "2028.",
+    ],
+    "cbo2023_opt6_employer_health_income_only": [
+        "The yearly cost of the exclusion is a typed-in $250 billion with no source year, "
+        "applied in the option's first year. JCT's December 2024 list has $237.7 billion for "
+        "2026.",
     ],
     # -- Phase D: enacted-law component replications -------------------------
     # Each row states whether its miss is attributable to the missing
@@ -1154,22 +1162,45 @@ def _rate_accuracy(percent_diff: float) -> str:
 
 
 def _infer_benchmark_kind(official_source: str) -> str:
-    """Infer the benchmark type from the source label."""
+    """What kind of figure the source label names.
+
+    This describes the outside document only. Whether the calculator's own amount
+    was set to reach the figure is ``calibrated_to_target``'s to say.
+    """
     if official_source == UNPUBLISHED_FIGURE_SOURCE:
         return "Reference figure"
     source = official_source.lower()
 
     if "user-provided" in source:
         return "User-supplied target"
-    if "congressional budget office" in source or source.startswith("cbo"):
+    if (
+        "congressional budget office" in source
+        or source.startswith("cbo")
+        or "transcribing cbo" in source
+    ):
         return "Official budget score"
     if "joint committee on taxation" in source or source.startswith("jct"):
         return "Official budget score"
-    if "treasury" in source or "office of management and budget" in source:
+    if (
+        "treasury" in source
+        or "office of management and budget" in source
+        or "president's budget" in source
+    ):
         return "Published administration estimate"
     if "trustees" in source or "social security" in source:
         return "Published actuarial estimate"
-    if "tax policy center" in source or "penn wharton" in source or "pwbm" in source:
+    if any(
+        name in source
+        for name in (
+            "tax policy center",
+            "penn wharton",
+            "pwbm",
+            "tax foundation",
+            "committee for a responsible federal budget",
+            "crfb",
+            "yale budget lab",
+        )
+    ):
         return "Published external estimate"
     if "model" in source or "estimated" in source:
         return "Illustrative target"
@@ -1380,8 +1411,8 @@ def create_policy_from_score(
         phase-in and one-time flag.
     ``tax_expenditure``
         :class:`TaxExpenditurePolicy` in the module's **derived** mode, so the
-        score is the published expenditure level times the share of it the
-        reform denies — never the per-benchmark annual a factory fits to a
+        score is the module's yearly cost of the expenditure times the share of
+        it the reform denies, never the per-benchmark annual a factory fits to a
         target. The cap is read in dollars of the excluded or deducted
         quantity, exactly as the source states it. Routing this shape through
         ``reported`` mode would be leakage, which is why the mode is pinned

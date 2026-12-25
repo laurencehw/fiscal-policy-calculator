@@ -32,6 +32,7 @@ from fiscal_model.validation.benchmark_sources import (  # noqa: E402
     provenance_for,
     source_for,
 )
+from fiscal_model.validation.core import _infer_benchmark_kind  # noqa: E402
 from fiscal_model.validation.provenance import (  # noqa: E402
     LINE_ITEM,
     LINE_ITEM_DIFFERS,
@@ -216,7 +217,9 @@ def test_every_result_carries_source_date_and_provenance(category, sectoral_resu
             "registry; provenance lives only in benchmark_sources.py"
         )
         assert provenance_for(result.policy_id) in PROVENANCE_LEVELS
-        assert result.benchmark_kind == "Calibrated reconstruction"
+        # The kind describes the outside document. Until December 2026 all 26 of
+        # these said "Calibrated reconstruction", though 20 are tests.
+        assert result.benchmark_kind == _infer_benchmark_kind(result.official_source)
         assert result.policy_name.strip()
 
 

@@ -48,6 +48,7 @@ from ..scoring import FiscalPolicyScorer
 from .benchmark_sources import provenance_for
 from .core import (
     ValidationResult,
+    _infer_benchmark_kind,
     build_validation_result,
     calculate_percent_difference,
     run_years,
@@ -75,11 +76,6 @@ SECTORAL_SCENARIO_REGISTRIES: dict[str, dict[str, dict]] = {
     "Deductions": DEDUCTION_VALIDATION_SCENARIOS_COMPARE,
     "Social Security": SOCIAL_SECURITY_VALIDATION_SCENARIOS_COMPARE,
 }
-
-#: Every sectoral entry is a reconstruction of a published figure, not an
-#: independent confirmation of it. Stated on the entry so report consumers do
-#: not have to infer it from the category name.
-SECTORAL_BENCHMARK_KIND = "Calibrated reconstruction"
 
 #: The FY2025-2034 window these targets are quoted for, unless a scenario names
 #: another under ``window_first_year``. Both the scorer *and* the policy open on
@@ -177,7 +173,6 @@ def validate_sectoral_policy(
         notes=scenario.get("notes", ""),
         benchmark_date=scenario.get("benchmark_date"),
         benchmark_url=scenario.get("benchmark_url"),
-        benchmark_kind=SECTORAL_BENCHMARK_KIND,
         known_limitations=scenario.get("limitations"),
     )
 
@@ -244,7 +239,7 @@ def _error_result(
             "error": f"{type(exc).__name__}: {exc}",
         },
         notes=f"Scoring raised {type(exc).__name__}: {exc}",
-        benchmark_kind=SECTORAL_BENCHMARK_KIND,
+        benchmark_kind=_infer_benchmark_kind(scenario.get("official_source", "unknown")),
         benchmark_date=scenario.get("benchmark_date"),
         benchmark_url=scenario.get("benchmark_url"),
         known_limitations=[
@@ -347,7 +342,6 @@ SECTORAL_RUNNERS: dict[str, Callable[..., list[ValidationResult]]] = {
 
 
 __all__ = [
-    "SECTORAL_BENCHMARK_KIND",
     "SECTORAL_RUNNERS",
     "SECTORAL_SCENARIO_REGISTRIES",
     "official_target_for",
