@@ -219,3 +219,112 @@ from 115 to 116, 108 of them with a published figure.
 6. Erratum, changelog, documents and the evidence report.
 7. Export, website text, tests, a look at the pages.
 8. The outturn, and a pull request.
+
+## 8. Outturn
+
+*Written 2026-12-24, in this lane's last commit.*
+
+### 8.1 Against the plan
+
+Every row landed where §3 put it: `repeal_salt_cap` 806.4, `eliminate_salt` −1,077.9,
+`eliminate_mortgage` −245.0, `biden_eitc_childless` 176.8, `ctc_extension` 799.6,
+`extend_tcja_amt` 855.3, the new row 786.5 and the 2017 law without its cap 5,119.3. The six
+rows of §3.2 kept their amounts and gaps.
+
+| average gap | planned | measured |
+|---|--:|--:|
+| Real-policy | 29.4% over 48 | 29.4% over 48 |
+| Real-policy, published figures only | 29.6% over 46 | 29.6% over 46 |
+| Tuned | 8.250% over 22 | **8.222% over 22** |
+| Tuned, published figures only | 9.1% over 18 | 9.1% over 18 |
+| Real-policy with the two withdrawn rows put back | 44.1% over 50 | 44.1% over 50 |
+| Real-policy with the rows that stopped being tests put back | 28.4% over 61 | 28.4% over 61 |
+| Tuning stress test | 31.5% over 19 | 31.5% over 19 |
+
+The Tuned figure is a little lower because I had left out a move that §3.4 itself describes:
+`tcja_no_salt_cap` goes from 1.0% to 0.4%.
+
+### 8.2 The stop conditions
+
+None of the five happened. I ran `main` and this branch side by side.
+
+* **Option checks and limits.** All 44 option checks score what they scored. Every accuracy
+  limit in CI passes and none was changed.
+* **Rows.** Exactly thirteen changed: the twelve of §1 and `tcja_no_salt_cap`. One was added.
+* **Proposals.** Exactly the three named changed.
+* **Custom scores, bills and packages.** 74 Tailor settings keep their scores. Of 14 kinds of bill
+  one moves, an extension of the 2017 law that drops the SALT cap (+5,049.0 to +5,119.3). That is
+  §3.4's change, and no bill on file is read that way: H.R. 1, the only one stored as an extension
+  of the 2017 law, keeps the cap. The five starting packages hold the same policies at the same
+  totals.
+* **"Who pays".** The four tests against published tables print the same output.
+
+### 8.3 Where the plan is wrong or incomplete
+
+* **The SALT method has a third fault, and I found it only after the plan was committed.** It adds
+  5% to a score for how people and states respond. [CBO's
+  option](https://www.cbo.gov/budget-options/58635) and the Yale Budget Lab support the direction,
+  and I found no source for the size. §3.1 says that an unsourced share is not applied. That is
+  true of the two credits. The SALT rows keep their 5%, because by rule 2 the check runs what the
+  page runs, and the page's score was not this lane's to change. Both SALT pages now say that the
+  share has no source. Without it:
+
+  | | with the 5% | without |
+  |---|--:|--:|
+  | the page | 740.3 | 705.1 |
+  | `salt_cap_repeal_current_law` | 786.5, 14.2% under | 749.0, 18.3% under |
+  | `repeal_salt_cap` | 806.4, 31.0% under | 768.0, 34.3% under |
+  | `eliminate_salt` | −1,077.9, 33.5% under | −1,026.6, 36.7% under |
+
+  So §6 is wrong that the method's known faults all push its figures down. This one pushes them up.
+* **§7 speaks of a ledger entry for the new row.** The ledger records targets that replace others,
+  and this one replaces none. It has a source record instead, committed before the commit that
+  first scores the row. That second commit also carries the page's label, list price and texts,
+  because the rule for what counts as published reads the page's figure and its row together.
+
+### 8.4 What the plan did not say
+
+* **Four of the six rows that are worked out now have a larger gap than before** and two a smaller
+  one. `planning/MODELING_IMPROVEMENT.md` keeps a module's typed-in default until the worked-out
+  method comes closer to the targets (its Decision 1). These six leave it anyway, as the Social
+  Security, estate, credit and corporate pages did earlier in this review: a typed-in amount that is
+  close to its figure has shown nothing. The pull request says so, and merging it settles the
+  matter for these six.
+* **The stress test has little left to test.** Of its 19 rows only 5 still have an amount to take
+  away, and those average 51.5%. The other 14 are worked out already, so it repeats the gaps shown
+  elsewhere. The site and the documents now give both figures. Whether to keep all 19 is a question
+  for later. For one of the five, `cap_employer_health`, the test grows only the first year's amount
+  and reads 93.2% where the engine's own ten years give 88.0%. I left that.
+* **The worked comparison teaches a different lesson.** The two starting laws are the same now, and
+  most of the gap is the calculator's. Penn Wharton's pair of figures stays as the question about
+  starting laws. The classroom card, and the question in the reader test, changed with it. No
+  reader session has been held yet.
+* **Shared images.** The image of a shared page puts the calculator's figure beside the published
+  one. Where the amount was set from an existing figure it now says so.
+* **One "Who pays" table moves with its page.** On the archived page for the 2017 law without the
+  cap, the top tenth's share goes from 67.2% to 67.4%.
+* **Texts that were wrong for other reasons,** found while rereading everything about these rows:
+  * The Methods page said that the premium credits are scored by comparing a household's premium
+    with a cap on its share of income. No score does that.
+  * The glossary said that the stress test fits payroll again on its other targets.
+  * The old app called most pages with a comparison a "Calibrated reference", and credited JCT with
+    −$450B for the employer health cap, a figure I found in no JCT document.
+  * The records gave CRS report R48286 the wrong title, and credited −$783B for the clean-energy
+    credits to a CBO publication that does not exist.
+  * `docs/METHODOLOGY.md` described a mortgage method that the module does not use, and
+    `docs/VALIDATION.md`, the README and CLAUDE.md held counts from before the last pull requests.
+    Sixteen of their longer sentences are now compared with the accuracy report by a test.
+* **The layout check** read only the first note under Build's total. It reads all of them now.
+* **A slow score.** The last full test run found that the child credit extension took nine seconds
+  the first time it was scored. Its method averages ten years, and the scorer asked for that
+  average in each year it scored. Each year's result is kept now and the score takes about one
+  second, with the same figure.
+
+### 8.5 For the next lanes
+
+* **SALT, registered first:** the 2023 amounts, the people who would start to itemize, a source for
+  the 5%, and a section on the Methods page, which has none for SALT, mortgage interest, the AMT
+  or the 2017 law.
+* A second worked comparison on the 2021 child credit, where matching the design takes the gap
+  from 26.6% to 5.0%.
+* The rest of §6.
