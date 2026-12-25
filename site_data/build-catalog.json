@@ -930,7 +930,7 @@
     "subsumes": [],
     "tags": {
       "direction": "cut_revenue",
-      "progressivity": "strong_progressive",
+      "progressivity": "progressive",
       "govt_size": "shrink",
       "base": "individual",
       "generational": "current"
@@ -974,7 +974,7 @@
     "subsumes": [],
     "tags": {
       "direction": "raise_revenue",
-      "progressivity": "strong_progressive",
+      "progressivity": "progressive",
       "govt_size": "grow",
       "base": "individual",
       "generational": "current"
@@ -1277,9 +1277,9 @@
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {
-      "direction": "cut_spending",
+      "direction": "add_spending",
       "progressivity": "not_modeled",
-      "govt_size": "shrink",
+      "govt_size": "grow",
       "base": "transfer",
       "generational": "current"
     },
@@ -1482,7 +1482,7 @@
     ],
     "tags": {
       "direction": "raise_revenue",
-      "progressivity": "progressive",
+      "progressivity": "neutral",
       "govt_size": "shrink",
       "base": "corporate",
       "generational": "future"
@@ -1552,7 +1552,7 @@
     "subsumes": [],
     "tags": {
       "direction": "raise_revenue",
-      "progressivity": "progressive",
+      "progressivity": "neutral",
       "govt_size": "shrink",
       "base": "individual",
       "generational": "future"
