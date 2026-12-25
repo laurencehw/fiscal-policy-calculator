@@ -469,8 +469,8 @@
       "id": "leave-one-out",
       "term": "Leave-one-out (tuning stress test)",
       "group": "Checking the numbers",
-      "short_def": "A stress test of tuned benchmark rows that drops each fitted constant in turn and checks how closely the module recovers its target without it.",
-      "plain_explanation": "For payroll, I refit on the remaining targets; for other modules, I rebuild the constant from shared base data alone. It measures how much of a tuned score rests on the fitted constant.",
+      "short_def": "A stress test of the calculator's tuning. Where a module's amount was set from an existing figure, the test takes it away and lets the module work the amount out from shared data, using none of the targets.",
+      "plain_explanation": "It shows how much of a tuned row's closeness comes from the tuning. Most rows in the test are worked out from data already, so I also give the average for the few that still have an amount to take away.",
       "parameter_ids": [],
       "related": [
         "/audit#tier-leave-one-out",

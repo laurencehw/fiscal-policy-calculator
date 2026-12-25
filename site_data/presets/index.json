@@ -542,21 +542,21 @@
     },
     {
       "id": "salt-cap-repeal",
-      "name": "📋 Repeal SALT Cap ($1.17T)",
+      "name": "📋 Repeal SALT Cap ($916B)",
       "display_name": "Repeal SALT Cap",
-      "description": "Remove the cap on the state and local tax deduction, scored against current law. Under P.L. 119-21 sec. 70120, the cap is \\$40,400 in 2026, rises 1% a year through 2029, phases down above \\$500K of income, and reverts to \\$10K in 2030. Penn Wharton's ~\\$1.17T prices the same repeal against a permanent \\$10K cap, and its ~\\$197B prices repeal against a baseline where the cap expires.",
-      "cbo_score": 1169.0,
+      "description": "End the cap on the state and local tax deduction. Today's law sets it at \\$40,400 for 2026, with less for incomes above \\$505,000, raises it 1% a year through 2029 and returns it to \\$10,000 in 2030. The score is measured against that law. Published estimate: costs \\$916B over 2027-2036 (Tax Foundation, July 2026).",
+      "cbo_score": 916.3,
       "cbo_published": true,
       "cbo_range": null,
-      "cbo_source": "Penn Wharton Budget Model",
-      "cbo_date": "2024-02",
+      "cbo_source": "Tax Foundation (Options 3.0, Option 28)",
+      "cbo_date": "2026-07",
       "status": {
         "status": "partially",
         "label": "Partly overtaken since proposed",
-        "note": "The July 2025 reconciliation law (P.L. 119-21) raised the SALT cap to $40,000 in 2025, rising 1% a year through 2029 and reverting to $10,000 in 2030. This preset scores full repeal against that current-law path; the published figure in its label prices repeal of a permanent $10K cap.",
+        "note": "The July 2025 law (P.L. 119-21) raised the cap to $40,000 for 2025, with 1% more each year through 2029, and returns it to $10,000 in 2030. The score ends the cap against that law.",
         "pre_2025_law": false,
         "scored_against": null,
-        "as_of": "2026-11-17",
+        "as_of": "2026-12-23",
         "current_law": null
       }
     },

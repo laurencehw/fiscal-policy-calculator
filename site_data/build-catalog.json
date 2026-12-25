@@ -798,12 +798,12 @@
   },
   {
     "build_id": "salt-cap-repeal",
-    "label": "📋 Repeal SALT Cap ($1.17T)",
-    "score": 1169.0,
+    "label": "📋 Repeal SALT Cap ($916B)",
+    "score": 916.3,
     "area": "Tax expenditures",
-    "source": "Penn Wharton Budget Model",
-    "source_date": "2024-02",
-    "source_url": "",
+    "source": "Tax Foundation (Options 3.0, Option 28)",
+    "source_date": "2026-07",
+    "source_url": "https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction-cap/",
     "exclusive_groups": [
       "salt-cap"
     ],
@@ -821,10 +821,10 @@
     "status": {
       "status": "partially",
       "label": "Partly overtaken since proposed",
-      "note": "The July 2025 reconciliation law (P.L. 119-21) raised the SALT cap to $40,000 in 2025, rising 1% a year through 2029 and reverting to $10,000 in 2030. This preset scores full repeal against that current-law path; the published figure in its label prices repeal of a permanent $10K cap.",
+      "note": "The July 2025 law (P.L. 119-21) raised the cap to $40,000 for 2025, with 1% more each year through 2029, and returns it to $10,000 in 2030. The score ends the cap against that law.",
       "pre_2025_law": false,
       "scored_against": null,
-      "as_of": "2026-11-17",
+      "as_of": "2026-12-23",
       "current_law": null
     }
   },

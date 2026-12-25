@@ -1,11 +1,11 @@
 {
-  "total_entries": 115,
-  "within_5pct": 29,
-  "within_10pct": 47,
-  "within_15pct": 65,
+  "total_entries": 116,
+  "within_5pct": 28,
+  "within_10pct": 46,
+  "within_15pct": 64,
   "within_20pct": 71,
-  "direction_match": 115,
-  "poor": 44,
+  "direction_match": 116,
+  "poor": 45,
   "by_tier": {
     "out_of_sample": {
       "n": 44,
@@ -14,16 +14,16 @@
       "within_15pct": 33
     },
     "fitted": {
-      "n": 16,
-      "mean_abs_percent_difference": 4.085687707695226,
-      "median_abs_percent_difference": 0.6066238380751517,
-      "within_15pct": 15
+      "n": 22,
+      "mean_abs_percent_difference": 8.221734693593255,
+      "median_abs_percent_difference": 4.595424041510173,
+      "within_15pct": 19
     },
     "reconstruction": {
-      "n": 53,
-      "mean_abs_percent_difference": 28.223649945428637,
-      "median_abs_percent_difference": 25.297218967686863,
-      "within_15pct": 17
+      "n": 48,
+      "mean_abs_percent_difference": 29.368383731268253,
+      "median_abs_percent_difference": 29.509868152240152,
+      "within_15pct": 12
     },
     "retired": {
       "n": 2,
@@ -32,43 +32,43 @@
       "within_15pct": 0
     }
   },
-  "calibrated_entries": 71,
+  "calibrated_entries": 72,
   "generic_entries": 44,
   "holdout_entries": 10,
   "validation_note": "Scorecard entries compare the calculator with a figure on file, published except where target_is_published is false. The post-lock holdout protocol revenue-scorecard-post-lock-2026-05-02 was locked on 2026-05-02; holdout labels are future regression checkpoints, not retroactive historical out-of-sample claims.",
   "ratings_breakdown": {
-    "Excellent": 29,
-    "Poor": 44,
-    "Acceptable": 24,
+    "Excellent": 28,
+    "Poor": 45,
+    "Acceptable": 25,
     "Good": 18
   },
   "provenance_breakdown": {
-    "line_item": 102,
+    "line_item": 103,
     "line_item_differs": 6,
     "secondhand": 5,
     "model_estimate": 2,
     "unclassified": 0
   },
   "calibrated_provenance_breakdown": {
-    "line_item": 58,
+    "line_item": 59,
     "line_item_differs": 6,
     "secondhand": 5,
     "model_estimate": 2,
     "unclassified": 0
   },
-  "calibrated_published_entries": 63,
+  "calibrated_published_entries": 64,
   "calibrated_model_estimate_entries": 2,
-  "published_entries": 107,
+  "published_entries": 108,
   "unpublished_entries": 8,
   "model_estimate_entries": 2,
-  "transcribed_entries": 65,
+  "transcribed_entries": 66,
   "line_item_differs_entries": 6,
   "revised_target_entries": 32,
   "retired_target_entries": 2,
   "by_category": {
     "TCJA": {
       "n": 3,
-      "mean_abs_percent_difference": 0.4631747803218577,
+      "mean_abs_percent_difference": 0.25590393401358175,
       "within_15pct": 3,
       "ratings": {
         "Excellent": 3
@@ -85,8 +85,8 @@
     },
     "Credits": {
       "n": 5,
-      "mean_abs_percent_difference": 6.081391571133092,
-      "within_15pct": 5,
+      "mean_abs_percent_difference": 6.336744822571772,
+      "within_15pct": 4,
       "ratings": {
         "Excellent": 3,
         "Acceptable": 1,
@@ -113,7 +113,7 @@
     },
     "AMT": {
       "n": 4,
-      "mean_abs_percent_difference": 34.916718656287394,
+      "mean_abs_percent_difference": 27.466164545772173,
       "within_15pct": 2,
       "ratings": {
         "Poor": 2,
@@ -139,13 +139,13 @@
       }
     },
     "Expenditures": {
-      "n": 8,
-      "mean_abs_percent_difference": 17.474924325363798,
+      "n": 9,
+      "mean_abs_percent_difference": 22.031421028420997,
       "within_15pct": 4,
       "ratings": {
-        "Excellent": 3,
-        "Poor": 4,
-        "Acceptable": 1
+        "Excellent": 2,
+        "Poor": 5,
+        "Acceptable": 2
       }
     },
     "International": {
@@ -284,15 +284,15 @@
       "benchmark_kind": "Published benchmark",
       "benchmark_date": "2024-08",
       "benchmark_url": "https://www.crfb.org/blogs/salt-cap-expiration-could-be-costly-mistake",
-      "model_10yr_billions": 5048.957538496668,
-      "difference_billions": -51.04246150333165,
-      "percent_difference": -1.0008325784966992,
-      "abs_percent_difference": 1.0008325784966992,
+      "model_10yr_billions": 5119.330022018165,
+      "difference_billions": 19.330022018165437,
+      "percent_difference": 0.3790200395718713,
+      "abs_percent_difference": 0.3790200395718713,
       "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
         "This is not a test. The calculator repeats the amounts CBO and JCT published in May 2024 for each part of the 2017 law.",
-        "The cost of dropping the SALT cap is the calculator's own estimate, because CBO prints one net figure for all the law's changes to itemized deductions."
+        "The cost of dropping the SALT cap repeats the Penn Wharton Budget Model's 2024 estimates, because CBO prints one net figure for all the law's changes to itemized deductions."
       ],
       "notes": "CRFB prints $5.1 trillion beside $3.9 trillion for the same extension with the cap.",
       "scored_window": "FY2026-2035",
@@ -638,15 +638,16 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2025-05",
       "benchmark_url": "https://taxpolicycenter.org/sites/default/files/2025-05/Options-to-Reform-the-Child-Tax-Credit-in-the-2025-Tax-Debate.pdf",
-      "model_10yr_billions": 600.0,
-      "difference_billions": -92.79999999999995,
-      "percent_difference": -13.394919168591219,
-      "abs_percent_difference": 13.394919168591219,
+      "model_10yr_billions": 799.6075800884419,
+      "difference_billions": 106.80758008844191,
+      "percent_difference": 15.416798511611132,
+      "abs_percent_difference": 15.416798511611132,
       "rating": "Acceptable",
       "direction_match": true,
       "known_limitations": [
-        "NO LONGER A TAUTOLOGICAL FITTED ROW. The module's annual for this benchmark is -$60.0B, which is the superseded $600B target divided by exactly ten. No document prints that $600B. The target is now the Tax Policy Center's published $692.8B, so the reported error is a real 13.4% rather than the by-construction 0.0% it used to be, and no constant was retuned to close it. The leave-one-out row is the better read: run_loo.py derives this case per unit from the CPS microdata and never touches the annual.",
-        "THE YEARS DIFFER. The row is run over FY2026-2035, ten full years at $60.0B. The published figure covers FY2025-2034, with nothing in the first year and $38.8B in the second. Over those years the module would give $540B, 22% under.",
+        "THE YEARS DIFFER. The row counts ten full years, FY2026-2035, at one average of $80.0B. The published figure covers FY2025-2034, with nothing in the first year and $38.8B in the second. Its other eight years average $81.8B.",
+        "The survey file is matched to tax returns, and that choice moves the row more than the gap does. On the file as the Census Bureau publishes it the same method gives $714.2B.",
+        "Everyone who qualifies is counted as claiming the credit, and nobody changes how much they work because of it.",
         "The $500 credit for other dependents is in neither figure. The published estimates that include it are higher, such as CBO's $735.3B (CRS R48286, Table 1)."
       ],
       "notes": "Part of TCJA extension cost. Without extension, CTC reverts to $1,000.",
@@ -654,7 +655,7 @@
       "provenance": "line_item",
       "target_is_published": true,
       "calibrated_to_target": false,
-      "declared_calibrated_to_target": true,
+      "declared_calibrated_to_target": false,
       "carried_from_published": false,
       "target_revision_id": "ctc_extension.v2",
       "superseded_10yr_billions": 600.0,
@@ -682,22 +683,23 @@
       "benchmark_kind": "Published administration estimate",
       "benchmark_date": "2024-03",
       "benchmark_url": "https://home.treasury.gov/system/files/131/General-Explanations-FY2025.pdf",
-      "model_10yr_billions": 178.00000000000003,
-      "difference_billions": 15.400000000000034,
-      "percent_difference": 9.471094710947131,
-      "abs_percent_difference": 9.471094710947131,
+      "model_10yr_billions": 176.78844612244612,
+      "difference_billions": 14.188446122446123,
+      "percent_difference": 8.725981625120617,
+      "abs_percent_difference": 8.725981625120617,
       "rating": "Good",
       "direction_match": true,
       "known_limitations": [
-        "NO LONGER A TAUTOLOGICAL FITTED ROW. The module's annual for this benchmark is -$17.8B, which is the *superseded* $178B target divided by exactly ten; the target is now Treasury's published $162.6B, so the reported error is a real 9.5% rather than the by-construction 0.0% it used to be, and no constant was retuned to close it. The leave-one-out row is still the better read: run_loo.py derives this case per unit from the CPS microdata and never touches the annual.",
-        "The derived side under-predicts this row for two reasons in the survey file rather than the rules: CPS ASEC carries no self-employment earnings, which the EITC counts, and the tax-unit builder folds 19-to-23-year-olds with a parent pointer into the parent's unit - which is most of the population an age expansion from 25 to 19 is about."
+        "The survey file is matched to tax returns, and that choice moves the row far more than the gap does. On the file as the Census Bureau publishes it the same method gives $110.4B, 32% under.",
+        "Two groups the credit would reach are mostly missing, which makes the figure smaller. The file counts only wages as earnings, so it leaves out the self-employed. It also puts 19-to-23-year-olds who live with a parent on the parent's return, and lowering the minimum age from 25 to 19 is largely about them.",
+        "Everyone who qualifies is counted as claiming the credit, which makes the figure larger, and nobody changes how much they work because of it."
       ],
       "notes": "Triple max credit to ~$1,500, expand age range 19-65+.",
       "scored_window": "FY2025-2034",
       "provenance": "line_item",
       "target_is_published": true,
       "calibrated_to_target": false,
-      "declared_calibrated_to_target": true,
+      "declared_calibrated_to_target": false,
       "carried_from_published": false,
       "target_revision_id": "biden_eitc_childless.v2",
       "superseded_10yr_billions": 178.0,
@@ -710,7 +712,7 @@
       "distance_to_published_range_billions": null,
       "benchmark_table": "Table of Revenue Estimates (the volume's only table) — Restore and make permanent the American Rescue Plan expansion of the earned income tax credit for workers without qualifying children (report p. 242; PDF p. 250)",
       "official_10yr_billions_line_item": null,
-      "sourcing_note": "Published cost $162,553 million (footnote /3: includes the outlay effect of the refundable portion). The repository carried $178B, 9.5% higher, from no stated table; the Wave 4 provenance lane adopted this figure through the ledger (`biden_eitc_childless.v1` -> `.v2`). The credits module's per-unit constant is still fitted to the superseded $178B and was deliberately not retuned, which is exactly why the row now reports a real 9.5% instead of a bookkeeping 0.0%.",
+      "sourcing_note": "Published cost $162,553 million (footnote /3: includes the outlay effect of the refundable portion). The repository carried $178B, 9.5% higher, from no stated table; the Wave 4 provenance lane adopted this figure through the ledger (`biden_eitc_childless.v1` -> `.v2`). The calculator's amount had been set to the superseded $178B. Since 2026-12-24 it is worked out worker by worker on the household file (planning/lanes/REVIEW_older_figures.md).",
       "budget_window": "FY2025-2034",
       "transcribed": true,
       "evidence_type": "locked_holdout_benchmark",
@@ -1132,23 +1134,22 @@
       "benchmark_kind": "Published benchmark",
       "benchmark_date": "2024-11",
       "benchmark_url": "https://www.congress.gov/crs_external_products/R/HTML/R48286.web.html",
-      "model_10yr_billions": 450.88142185442916,
-      "difference_billions": -906.2185781455707,
-      "percent_difference": -66.77610921417514,
-      "abs_percent_difference": 66.77610921417514,
+      "model_10yr_billions": 855.3273011896375,
+      "difference_billions": -501.7726988103624,
+      "percent_difference": -36.97389277211425,
+      "abs_percent_difference": 36.97389277211425,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
-        "Poor against the corrected target by construction, and the gap is the point of correcting it: the fitted annual scores $450.5B against a published $1,357.1B (-66.8%). Retuning the constant to close that is forbidden — it would re-fit the module to the number it is being tested on.",
-        "The module's structural (derived) path scores $855.3B, -37.0% against the same row, so the unfitted machinery is about 1.8x closer to the document than the fitted constant. See planning/lanes/PROVENANCE_amt_insulin.md.",
-        "Definitional gap, not split: CRS/CBO score the AMT provision inside a full TCJA-extension package, where extended rate cuts push more filers into AMT than a standalone AMT extension would. TPC's T25-0049 reconstructs the standalone counterfactual and implies roughly $855B; both are published and they answer different questions."
+        "Worked out from the Tax Policy Center's projection of who would have paid the AMT, and how much, without the extension (T25-0049). On that projection the tax collects $948.9B over these ten years, so extending the relief on its own cannot cost the published $1,357.1B.",
+        "CBO scores the provision inside a full extension of the 2017 law, where lower regular tax rates push more filers into the AMT. The calculator scores the higher exemptions on their own. The two answer different questions, and the row does not split the gap between them."
       ],
       "notes": "Keep higher exemptions instead of sunset to pre-TCJA levels",
       "scored_window": "FY2026-2035",
       "provenance": "line_item",
       "target_is_published": true,
       "calibrated_to_target": false,
-      "declared_calibrated_to_target": true,
+      "declared_calibrated_to_target": false,
       "carried_from_published": false,
       "target_revision_id": "extend_tcja_amt.v2",
       "superseded_10yr_billions": 450.0,
@@ -1161,7 +1162,7 @@
       "distance_to_published_range_billions": null,
       "benchmark_table": "Table 1, 'Revenue Costs of Extending the TCJA: Major Provisions (Billions of Dollars)', transcribing CBO, Budgetary Outcomes Under Alternative Assumptions About Spending and Revenues (8 May 2024, publication 60114/60271) — Increased Alternative Minimum Tax Exemption (Table 1 (FY2025-FY2034 column))",
       "official_10yr_billions_line_item": null,
-      "sourcing_note": "The largest disagreement the sourcing pass found, and the owner decision it left open is now taken: the target was **moved** to this figure through ``validation/target_revisions.py`` (extend_tcja_amt.v1 -> .v2), so the row is a confirmation rather than a disagreement. What the pass established: the published 10-year cost is $1,357.1B and the *five*-year cost in the adjacent column is $466.2B, against a carried target of $450B — 3.5% from the five-year figure and 66.8% from the ten-year one, i.e. a five-year cost sitting in a ten-year column. CRS R47846 states the same 10-year figure as '-$1.4 trillion (FY2025-FY2034)'. The AMT module's annual constant is still fitted to the superseded $450B and was deliberately not retuned, which is why the entry now reports in the unfitted-reconstruction tier at -66.8%.",
+      "sourcing_note": "The largest disagreement the sourcing pass found, and the owner decision it left open is now taken: the target was **moved** to this figure through ``validation/target_revisions.py`` (extend_tcja_amt.v1 -> .v2), so the row is a confirmation rather than a disagreement. What the pass established: the published 10-year cost is $1,357.1B and the *five*-year cost in the adjacent column is $466.2B, against a carried target of $450B — 3.5% from the five-year figure and 66.8% from the ten-year one, i.e. a five-year cost sitting in a ten-year column. CRS R47846 states the same 10-year figure as '-$1.4 trillion (FY2025-FY2034)'. The AMT module's annual amount had been set to the superseded $450B. Since 2026-12-24 the row is worked out from TPC's projection of who would have paid the tax and how much (planning/lanes/REVIEW_older_figures.md).",
       "budget_window": "FY2025-2034",
       "transcribed": true,
       "evidence_type": "specialized_benchmark_comparison",
@@ -1306,13 +1307,13 @@
       "rating": "Excellent",
       "direction_match": true,
       "known_limitations": [
-        "The module's annual (-$30.5B/yr) was tuned toward about $350B before the target ledger existed, and the ledger has since moved the target away and back. The row stays an unfitted reconstruction: a fit this close is partly that constant's history, not evidence about the credit. Nothing was retuned."
+        "The calculator does not work this out. Its $30.5B a year was set by hand in 2025 so that ten years of 4% growth reach about $350B, the figure the row was first compared with. CBO and JCT's September 2025 estimate is $350B too, so the small gap says nothing about the method."
       ],
       "notes": "Restore the enhanced subsidies, which lapsed after 2025",
       "scored_window": "FY2026-2035",
       "provenance": "line_item",
       "target_is_published": true,
-      "calibrated_to_target": false,
+      "calibrated_to_target": true,
       "declared_calibrated_to_target": true,
       "carried_from_published": false,
       "target_revision_id": "extend_enhanced_ptc.v3",
@@ -1326,7 +1327,7 @@
       "distance_to_published_range_billions": null,
       "benchmark_table": "Letter text — increasing the deficit by $350 billion from 2026 to 2035 (letter p. 1)",
       "official_10yr_billions_line_item": null,
-      "sourcing_note": "Read on Laurence's machine on 2026-11-18 (cbo.gov is refused from the cloud); the letter also puts 3.8M more people insured in 2035. The enhanced credits lapsed at the end of 2025 and no law through P.L. 119-142 restored them, so on the app's FY2026-2035 window the proposal is a restoration, and the runner scores it from 2026. The Wave 4 lane had moved this row to CBO's June 2024 figure, $335B over FY2025-2034 (publication 60437), because the old record carried $350B under a FY2025-2034 label with no document; bet 3b (`extend_enhanced_ptc.v2` -> `.v3`) keeps that lane's rule, a figure on its own window from a named document, and applies it to the window the runner actually uses. The PTC module's annual was not retuned.",
+      "sourcing_note": "Read on Laurence's machine on 2026-11-18 (cbo.gov is refused from the cloud); the letter also puts 3.8M more people insured in 2035. The enhanced credits lapsed at the end of 2025 and no law through P.L. 119-142 restored them, so on the app's FY2026-2035 window the proposal is a restoration, and the runner scores it from 2026. The Wave 4 lane had moved this row to CBO's June 2024 figure, $335B over FY2025-2034 (publication 60437), because the old record carried $350B under a FY2025-2034 label with no document; bet 3b (`extend_enhanced_ptc.v2` -> `.v3`) keeps that lane's rule, a figure on its own window from a named document, and applies it to the window the runner actually uses. The PTC module's annual amount was set in December 2025 to come to about $350B, this letter's figure, so the row is grouped with the tuned ones (planning/lanes/REVIEW_older_figures.md).",
       "budget_window": "FY2026-2035",
       "transcribed": true,
       "evidence_type": "specialized_benchmark_comparison",
@@ -1558,23 +1559,23 @@
       "benchmark_kind": "Published benchmark",
       "benchmark_date": "2026-07",
       "benchmark_url": "https://taxfoundation.org/tax-reform-guide/option/eliminate-the-home-mortgage-interest-deduction/",
-      "model_10yr_billions": -256.7940633944337,
-      "difference_billions": 111.10593660556628,
-      "percent_difference": 30.20003713116779,
-      "abs_percent_difference": 30.20003713116779,
+      "model_10yr_billions": -245.03250323896347,
+      "difference_billions": 122.8674967610365,
+      "percent_difference": 33.396981995389105,
+      "abs_percent_difference": 33.396981995389105,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
         "Target revised (target_revisions.eliminate_mortgage.v2) to a published RANGE [-$495.0B, -$367.9B] with Tax Foundation's -$367.9B as the carried anchor. The percentage this row reports is a distance from one modeler's point, not a measurement of accuracy; read `within_published_range` and `distance_to_published_range_billions` instead. No score of repeal by CBO or JCT was found: CBO has published no post-TCJA option, JCT publishes the tax expenditure, and there is no FY2027 Green Book.",
         "Yale's own 'close to $1.2 trillion' is not a bound: it is scored against pre-P.L. 119-21 current law, where TCJA's larger standard deduction lapses and the itemizing population roughly doubles.",
-        "The record's annual_cost = 25.0 is a pre-P.L.119-21 level. JCT's JCX-45-25 puts the capped expenditure at $45.5B in FY2025 rising to $54.9B in FY2029, because raising the SALT cap to $40,000 took itemizing claimants from 11.8M to 17.8M returns; Treasury's FY2027 edition gives $23.9B falling to $14.1B on the same statute. Choosing between them is an owner decision with a visible consequence for this row, not a provenance lane's."
+        "The $25.0B a year the row starts from is a pre-P.L.119-21 level. JCT's JCX-45-25 puts the capped expenditure at $45.5B in FY2025 rising to $54.9B in FY2029, because raising the SALT cap to $40,000 took itemizing claimants from 11.8M to 17.8M returns; Treasury's FY2027 edition gives $23.9B falling to $14.1B on the same statute. Choosing between them is an owner decision with a visible consequence for this row, not a provenance lane's."
       ],
-      "notes": "From current TCJA levels (~$25B/year)",
+      "notes": "From JCT's cost of the deduction before July 2025, $25.0B a year",
       "scored_window": "FY2026-2035",
       "provenance": "line_item_differs",
       "target_is_published": true,
       "calibrated_to_target": false,
-      "declared_calibrated_to_target": true,
+      "declared_calibrated_to_target": false,
       "carried_from_published": false,
       "target_revision_id": "eliminate_mortgage.v2",
       "superseded_10yr_billions": -300.0,
@@ -1584,7 +1585,7 @@
       "published_range_low_billions": -495.0,
       "published_range_high_billions": -367.9,
       "within_published_range": false,
-      "distance_to_published_range_billions": 111.10593660556628,
+      "distance_to_published_range_billions": 122.8674967610365,
       "benchmark_table": "Option 25, '10-Year Change in the Deficit, 2027-2036' — Conventional Primary Deficit Change (the option's topline table)",
       "official_10yr_billions_line_item": -495.0,
       "sourcing_note": "Target revised 2026-09-09 to a published RANGE (target_revisions.eliminate_mortgage.v2): [-$495.0B, -$367.9B], carried anchor -$367.9B, which is this record's `document` -- Tax Foundation's Option 25, 'On a conventional basis, this option would decrease the primary deficit by $367.9 billion over the budget window', scored on the post-OBBBA baseline it names ('The One Big Beautiful Bill Act made the temporary $750,000 cap permanent'). `published_10yr_billions` carries the OTHER bound, CRS IF13190 (23 March 2026) Table 2's 'Repeal MID $495' over FY2026-2035, so the 35% spread stays visible rather than an anchor looking like a consensus. Wave 4 left this row on the premise that the two figures then known 'come from the same simulator and differ by 2.4x'; the third, independent model resolves that as a BASELINE gap -- Yale's 'close to $1.2 trillion' is scored against pre-P.L. 119-21 current law, where TCJA's standard deduction lapses and the itemizing population roughly doubles. No agency has scored repeal: CBO has published no post-TCJA option, JCT publishes the tax expenditure (JCX-48-24 $382.2B FY2024-2028; JCX-45-25 $261.1B FY2025-2029), and Treasury published no FY2027 Green Book.",
@@ -1602,14 +1603,15 @@
       "benchmark_kind": "Published external estimate",
       "benchmark_date": "2024-02",
       "benchmark_url": "https://budgetmodel.wharton.upenn.edu/issues/2024/2/8/lifting-the-salt-cap-budget-effect",
-      "model_10yr_billions": 1155.5590345962498,
-      "difference_billions": -13.44096540375017,
-      "percent_difference": -1.149783182527816,
-      "abs_percent_difference": 1.149783182527816,
-      "rating": "Excellent",
+      "model_10yr_billions": 806.4167201744067,
+      "difference_billions": -362.5832798255933,
+      "percent_difference": -31.016533774644422,
+      "abs_percent_difference": 31.016533774644422,
+      "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
-        "The target and this benchmark's twin `eliminate_salt` state opposite baselines: repeal is priced against a permanent $10,000 cap and elimination against CBO's world where the cap has lapsed. Both are now stated rather than hidden; reconciling them needs a baseline-vintage concept the expenditure module does not have.",
+        "Two things make the figure too small. The state and local taxes people could deduct come from 2023 tax returns and are not raised to the first year scored, and people who would start itemizing once the cap is gone are left out.",
+        "One thing makes it larger: 5% is added because people respond to the change. CBO and the Yale Budget Lab support the direction, and no source gives the size.",
         "P.L. 119-21 sec. 70120 replaced the $10,000 cap with $40,000 for 2025-2029 (indexed 1%/yr, phased down above $500,000 of MAGI, never below $10,000) reverting permanently to $10,000 in 2030, so 'repeal the $10,000 cap' describes no live reform for most of the window. JCT's own row for that provision is +$946.2B over FY2025-2034 and is already carried as `pl119_21_salt_cap_40k`."
       ],
       "notes": "Bipartisan proposal, benefits high-tax states. Scored against a permanent-cap (extended TCJA) baseline; against a baseline where the cap expires after 2025, PWBM's Table 1 scores the same repeal at $197B.",
@@ -1617,7 +1619,7 @@
       "provenance": "line_item",
       "target_is_published": true,
       "calibrated_to_target": false,
-      "declared_calibrated_to_target": true,
+      "declared_calibrated_to_target": false,
       "carried_from_published": false,
       "target_revision_id": "repeal_salt_cap.v2",
       "superseded_10yr_billions": 1100.0,
@@ -1645,21 +1647,22 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2024-12",
       "benchmark_url": "https://www.cbo.gov/publication/60557",
-      "model_10yr_billions": -1260.2815721065351,
-      "difference_billions": 360.7184278934649,
-      "percent_difference": 22.25283330619771,
-      "abs_percent_difference": 22.25283330619771,
+      "model_10yr_billions": -1077.9168512926922,
+      "difference_billions": 543.0831487073078,
+      "percent_difference": 33.5029703089024,
+      "abs_percent_difference": 33.5029703089024,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
-        "CBO measures the option on a baseline where the $10,000 cap lapses after 2025. P.L. 119-21 has since replaced that world with a $40,000 cap through 2029 reverting to $10,000 in 2030, so the target's baseline is no longer current law -- a model gap, not a target one, and one that needs a baseline-vintage concept the module does not have."
+        "CBO measures the option on the law as it stood in 2024, when the $10,000 cap ended after 2025, and the row runs the calculator on the same law. P.L. 119-21 has since set the cap at $40,000 through 2029 and $10,000 from 2030, so neither figure prices the change on today's law.",
+        "Two things make the figure too small. The state and local taxes people deduct come from 2023 tax returns and are not raised to the first year scored, and people who would itemize once the cap ended are left out. One thing makes it larger: 5% is added because people respond to the change, and no source gives that size."
       ],
       "notes": "Very controversial",
       "scored_window": "FY2026-2035",
       "provenance": "line_item",
       "target_is_published": true,
       "calibrated_to_target": false,
-      "declared_calibrated_to_target": true,
+      "declared_calibrated_to_target": false,
       "carried_from_published": false,
       "target_revision_id": "eliminate_salt.v2",
       "superseded_10yr_billions": -1200.0,
@@ -1672,7 +1675,7 @@
       "distance_to_published_range_billions": null,
       "benchmark_table": "Option 49, 'Eliminate or Limit Itemized Deductions' — Eliminate state and local tax deductions (report p. 59; PDF p. 65)",
       "official_10yr_billions_line_item": null,
-      "sourcing_note": "$1,621.0B against the repository's old -$1,200B (35%), adopted through the ledger in Wave 4 (`eliminate_salt.v1` -> `.v2`). CBO's option is the clean match to the policy label — eliminate the SALT deduction, nothing else — on the same ten-year window, and it is the option the expenditure module's own SALT `limitation` block already cites for the cap's lapse date. The record's 'JCT estimate' attribution had no clean counterpart: JCT's nearest figure, JCX-46-17 item I.D.1, is $1,253.4B over FY2018-2027 but repeals most itemized deductions while *keeping* $10,000 of real property tax, so it is both broader and narrower than this policy. Baseline caveat recorded rather than corrected: CBO measures the option on a baseline where the cap lapses after 2025, and P.L. 119-21 has since replaced that world with a $40,000 cap through 2029 reverting to $10,000 in 2030 — a model gap needing a baseline-vintage concept the module does not have. Not leakage: PR #100 replaced the leaked `annual_cost_no_cap = 120.0` (the superseded target over ten) with $89.55B computed from IRS SOI Table 2.1, so this revision retires the last echo of that constant rather than creating a new one.",
+      "sourcing_note": "$1,621.0B against the repository's old -$1,200B (35%), adopted through the ledger in Wave 4 (`eliminate_salt.v1` -> `.v2`). CBO's option is the clean match to the policy label — eliminate the SALT deduction, nothing else — on the same ten-year window, and it is the option the expenditure module's own SALT `limitation` block already cites for the cap's lapse date. The record's 'JCT estimate' attribution had no clean counterpart: JCT's nearest figure, JCX-46-17 item I.D.1, is $1,253.4B over FY2018-2027 but repeals most itemized deductions while *keeping* $10,000 of real property tax, so it is both broader and narrower than this policy. CBO measures the option on a baseline where the cap lapses after 2025, and P.L. 119-21 has since replaced that world with a $40,000 cap through 2029 reverting to $10,000 in 2030. The row is priced on CBO's lapsed cap (`scenarios.SALT_SCORING_BASELINES`). Not leakage: PR #100 replaced the leaked `annual_cost_no_cap = 120.0` (the superseded target over ten) with $89.55B computed from IRS SOI Table 2.1. The factory kept an amount set to the superseded target until 2026-12-24, when planning/lanes/REVIEW_older_figures.md took it out.",
       "budget_window": "FY2025-2034",
       "transcribed": true,
       "evidence_type": "specialized_benchmark_comparison",
@@ -1694,15 +1697,15 @@
       "rating": "Acceptable",
       "direction_match": true,
       "known_limitations": [
-        "Reclassified rather than retuned: the module's behavioral magnitude for a charitable benefit-rate ceiling was an unsourced 0.40, and this annual had been chosen so that static x 1.40 lands on -$200.0B. Lane H7 derived the magnitude from CRS R40518's central price elasticity of giving (0.5) through the deduction's own SOI distribution, giving 0.220780, and the row moved 0.3% -> 12.5%; no constant was moved to close it.",
+        "The calculator does not work this out. Its $12.5B a year was set by hand so that, with the 40% response the calculator used then, the score landed on $200B. The response is now 22%, from the Congressional Research Service's review of studies of giving (R40518), and that change is what opened the gap.",
         "The -$200B target is itself `secondhand` and sits in EXAMINED_NOT_REVISED: the 28% limitation it points at is a real Green Book proposal with a real score, but that proposal limits the value of ALL itemized deductions plus several exclusions, so its $645,538M is not a charitable-only cap. The residual is therefore a distance from an unsourced figure rather than a measurement against a document."
       ],
       "notes": "Pease-style limitation",
       "scored_window": "FY2026-2035",
       "provenance": "secondhand",
       "target_is_published": false,
-      "calibrated_to_target": false,
-      "declared_calibrated_to_target": false,
+      "calibrated_to_target": true,
+      "declared_calibrated_to_target": true,
       "carried_from_published": false,
       "target_revision_id": null,
       "superseded_10yr_billions": null,
@@ -1852,6 +1855,50 @@
       "holdout_status": "calibration_reference"
     },
     {
+      "category": "Expenditures",
+      "policy_id": "salt_cap_repeal_current_law",
+      "policy_name": "Repeal the SALT cap in force today",
+      "official_10yr_billions": 916.3,
+      "official_source": "Tax Foundation, Options 3.0, Option 28",
+      "benchmark_kind": "Published benchmark",
+      "benchmark_date": "2026-07",
+      "benchmark_url": "https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction-cap/",
+      "model_10yr_billions": 786.4643016178808,
+      "difference_billions": -129.83569838211918,
+      "percent_difference": -14.169562193835992,
+      "abs_percent_difference": 14.169562193835992,
+      "rating": "Acceptable",
+      "direction_match": true,
+      "known_limitations": [
+        "Two things make the figure too small. The state and local taxes people could deduct come from 2023 tax returns and are not raised to the first year scored, and people who would start itemizing once the cap is gone are left out.",
+        "One thing makes it larger: 5% is added because people respond to the change. CBO and the Yale Budget Lab support the direction, and no source gives the size.",
+        "The Joint Committee on Taxation's July 2025 estimate of the $40,000 cap, +$946.2B over FY2025-2034 against a law without a cap, tests the same method. It is the row `pl119_21_salt_cap_40k`."
+      ],
+      "notes": "Against the law in force: a $40,400 cap in 2026 that rises 1% a year through 2029, then $10,000. Worked out from tax returns by income class; nothing fitted.",
+      "scored_window": "FY2027-2036",
+      "provenance": "line_item",
+      "target_is_published": true,
+      "calibrated_to_target": false,
+      "declared_calibrated_to_target": false,
+      "carried_from_published": false,
+      "target_revision_id": null,
+      "superseded_10yr_billions": null,
+      "target_revision_reason": "",
+      "target_retired": false,
+      "target_retirement_reason": "",
+      "published_range_low_billions": null,
+      "published_range_high_billions": null,
+      "within_published_range": null,
+      "distance_to_published_range_billions": null,
+      "benchmark_table": "Option 28, 'Topline Estimates' — Conventional Primary Deficit Change (10-Yr) (printed p. 41)",
+      "official_10yr_billions_line_item": null,
+      "sourcing_note": "Read 2026-12-24. Measured against the cap in force since P.L. 119-21, which the option's page describes: $40,400 in 2026, up 1 percent a year through 2029, phased down to $10,000 above $505,000 of income, and $10,000 for everyone from 2030. The guide's 'How to use' page says its ten years are calendar years and its baseline is built from CBO's projections. `repeal_salt_cap` is the same change against a $10,000 cap that never expires.",
+      "budget_window": "CY2027-2036",
+      "transcribed": true,
+      "evidence_type": "specialized_benchmark_comparison",
+      "holdout_status": "calibration_reference"
+    },
+    {
       "category": "International",
       "policy_id": "foreign_profits_full_rate",
       "policy_name": "Tax foreign profits at the full corporate rate",
@@ -1963,8 +2010,8 @@
       "scored_window": "FY2025-2034",
       "provenance": "line_item",
       "target_is_published": true,
-      "calibrated_to_target": false,
-      "declared_calibrated_to_target": false,
+      "calibrated_to_target": true,
+      "declared_calibrated_to_target": true,
       "carried_from_published": false,
       "target_revision_id": "biden_gilti_reform.v2",
       "superseded_10yr_billions": -280.0,
@@ -1977,7 +2024,7 @@
       "distance_to_published_range_billions": null,
       "benchmark_table": "Table of Revenue Estimates (the volume's only table) — Revise the global minimum tax regime, limit inversions, and make related reforms (report p. 239; PDF p. 247)",
       "official_10yr_billions_line_item": null,
-      "sourcing_note": "Published $373,919 million; the repository carried -$280B, 25% smaller, with no table behind it, and the Wave 4 provenance lane adopted this figure through the ledger (`biden_gilti_reform.v1` -> `.v2`). The proposal text (report p. 29) confirms the module's shape: QBAI exemption eliminated, rate to 21%, jurisdiction-by-jurisdiction calculation. The row title also bundles 'limit inversions, and make related reforms', which the module does not implement and Treasury does not split, so the residual is an upper bound on the module's own miss. No page shows this row since 2026-12-23. The page scores today's law, through `foreign_profits_full_rate`.",
+      "sourcing_note": "Published $373,919 million; the repository carried -$280B, 25% smaller, with no table behind it, and the Wave 4 provenance lane adopted this figure through the ledger (`biden_gilti_reform.v1` -> `.v2`). The proposal text (report p. 29) confirms the module's shape: QBAI exemption eliminated, rate to 21%, jurisdiction-by-jurisdiction calculation. The row title also bundles 'limit inversions, and make related reforms', which the module does not implement and Treasury does not split, so the residual is an upper bound on the module's own miss. The module's settings were chosen to come to the superseded $280B, so the row is grouped with the tuned ones (planning/lanes/REVIEW_older_figures.md). No page shows this row since 2026-12-23. The page scores today's law, through `foreign_profits_full_rate`.",
       "budget_window": "FY2025-2034",
       "transcribed": true,
       "evidence_type": "specialized_benchmark_comparison",
@@ -2088,6 +2135,7 @@
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
+        "About two thirds of the calculator's amount is its GILTI score, which was set by hand to reach an earlier $280B figure (see biden_gilti_reform). So most of this row is not a test.",
         "Poor: the package covers GILTI + FDII + UTPR plus anti-inversion rules and several base-protection provisions the module does not implement. It scores only the three provisions it has. The target moved in Wave 4 (biden_full_international.v1 -> .v2) from a rounded -$700B to Treasury's own 'Subtotal, Reform International Taxation' of $632,200M, of which those three provisions are $510,232M — so about a fifth of the target is still provisions the module does not carry. The 'BEAT replacement' the old record named is not in the FY2025 volume at all: SHIELD was an FY2022 row that the UTPR replaced.",
         "The residual is a level, not an interaction. The module now carries a base-overlap term, but it nets zero here: _estimate_utpr scores foreign-parented profits and _estimate_gilti_reform scores US-parented CFC income, so this package's two minimum-tax provisions do not share a base. The overlap fires only when a policy pulls the GILTI and Pillar Two levers together, which no shipped preset does.",
         "The UTPR is the package's dominant miss: the module returns $15B over ten years where Treasury's own row is $136,313M and JCT's Scenario 5 less Scenario 4 prices one at $133.9B. Closing it means re-basing the UTPR on JCT's Equation 2 — the group's global low-taxed profit allocated to the US by an employee-and-tangible-asset key rather than profits booked in the US — which needs OECD country-by-country aggregates by ultimate-parent jurisdiction.",
@@ -2097,8 +2145,8 @@
       "scored_window": "FY2025-2034",
       "provenance": "line_item",
       "target_is_published": true,
-      "calibrated_to_target": false,
-      "declared_calibrated_to_target": false,
+      "calibrated_to_target": true,
+      "declared_calibrated_to_target": true,
       "carried_from_published": false,
       "target_revision_id": "biden_full_international.v2",
       "superseded_10yr_billions": -700.0,
@@ -2111,7 +2159,7 @@
       "distance_to_published_range_billions": null,
       "benchmark_table": "Table of Revenue Estimates (the volume's only table) — Subtotal, Reform International Taxation (report p. 240; PDF p. 248)",
       "official_10yr_billions_line_item": null,
-      "sourcing_note": "Published subtotal $632,200 million against the repository's old -$700B (10.7%), adopted through the ledger in Wave 4 (`biden_full_international.v1` -> `.v2`). Unlike the estate row, where the module constructs a narrow reform and the document totals a whole bill, here the *benchmark's own design is the package* and Treasury prints the package's subtotal — so the document scores what the label names and the module is what falls short of it. The three provisions the module actually implements sum to $510,232M (global minimum tax $373,919M + undertaxed profits rule $136,313M + FDII net $0), so roughly a fifth of the target is still provisions it does not carry. The 'BEAT replacement' named in the repository's old description is not in the FY2025 volume at all — SHIELD was an FY2022 row ($390,051M) that the UTPR replaced.",
+      "sourcing_note": "Published subtotal $632,200 million against the repository's old -$700B (10.7%), adopted through the ledger in Wave 4 (`biden_full_international.v1` -> `.v2`). Unlike the estate row, where the module constructs a narrow reform and the document totals a whole bill, here the *benchmark's own design is the package* and Treasury prints the package's subtotal — so the document scores what the label names and the module is what falls short of it. The three provisions the module actually implements sum to $510,232M (global minimum tax $373,919M + undertaxed profits rule $136,313M + FDII net $0), so roughly a fifth of the target is still provisions it does not carry. The 'BEAT replacement' named in the repository's old description is not in the FY2025 volume at all — SHIELD was an FY2022 row ($390,051M) that the UTPR replaced. About two thirds of the module's amount comes from the settings chosen for `biden_gilti_reform`, so this row is grouped with the tuned ones too (planning/lanes/REVIEW_older_figures.md).",
       "budget_window": "FY2025-2034",
       "transcribed": true,
       "evidence_type": "specialized_benchmark_comparison",
@@ -2620,7 +2668,7 @@
       "policy_id": "repeal_ira_credits",
       "policy_name": "Repeal IRA clean-energy tax credits",
       "official_10yr_billions": -851.0,
-      "official_source": "CBO, budgetary effects of the energy-related tax provisions of P.L. 117-169 (upward revision)",
+      "official_source": "Tax Foundation (May 2025 testimony)",
       "benchmark_kind": "Calibrated reconstruction",
       "benchmark_date": "2025-05",
       "benchmark_url": "https://taxfoundation.org/testimony/inflation-reduction-act-ira-green-energy-tax-credits/",
@@ -2631,14 +2679,14 @@
       "rating": "Good",
       "direction_match": true,
       "known_limitations": [
-        "The module's annual constant is this target restated over ten years, so the 0.0% error demonstrates plumbing, not predictive content — the same leakage pattern loo.py flags for repeal_corporate_amt.",
-        "CBO's 2024 figure is a projection of uncapped-credit uptake that has already moved by roughly a factor of two since 2022; treating it as a fixed benchmark understates its own uncertainty."
+        "The calculator does not work this out. It has $783B typed in, the figure this row was first compared with, which no CBO or JCT document prints. So the 8.0% gap is the distance between two outside figures.",
+        "What the credits cost has been revised a great deal. The same testimony puts it at about $1.2 trillion over FY2025-2034, on Treasury's and JCT's newest estimates then."
       ],
       "notes": "Full repeal of the IRA clean-energy credit suite.",
       "scored_window": "FY2025-2034",
       "provenance": "line_item",
       "target_is_published": true,
-      "calibrated_to_target": false,
+      "calibrated_to_target": true,
       "declared_calibrated_to_target": true,
       "carried_from_published": false,
       "target_revision_id": "repeal_ira_credits.v2",
@@ -2652,7 +2700,7 @@
       "distance_to_published_range_billions": null,
       "benchmark_table": "Testimony text (the document states the figure in prose) — 'We have estimated that full repeal of the credits would reduce deficits by $851 billion over the next decade (2025-2034).' (testimony body)",
       "official_10yr_billions_line_item": null,
-      "sourcing_note": "Target revised 2026-09-09 (target_revisions.repeal_ira_credits.v2) from an untraceable -$783B. The document draws the line this benchmark had been on the wrong side of, in its own words: 'The latest tax expenditure estimates from the Treasury Department and JCT indicate the cost of the credits has grown to about $1.2 trillion over the next decade (2025-2034)' -- a cost, against $851B of deficit reduction from eliminating them. WHY NOT JCT: JCX-7-23 (26 April 2023) scores Title III of H.R. 2811, captioned 'REPEAL MARKET DISTORING GREEN TAX CREDITS' [sic], at a NET TOTAL of $515,078M over FY2023-2033 -- an actual scorekeeper on actual bill text, and the first instinct is to prefer it. Two things printed on the document stop that: footnote [1], 'Estimates of outlay effects presently unavailable', is attached to eleven of its lines, so the total is revenue-only; and items 11 and 12 read 'Presently Unavailable', so all three clean-vehicle credits are outside the total. An acknowledged-incomplete total is a lower bound, and adopting a lower bound as a point target would measure the missing lines.",
+      "sourcing_note": "Target revised 2026-09-09 (target_revisions.repeal_ira_credits.v2) from an untraceable -$783B. The document draws the line this benchmark had been on the wrong side of, in its own words: 'The latest tax expenditure estimates from the Treasury Department and JCT indicate the cost of the credits has grown to about $1.2 trillion over the next decade (2025-2034)' -- a cost, against $851B of deficit reduction from eliminating them. WHY NOT JCT: JCX-7-23 (26 April 2023) scores Title III of H.R. 2811, captioned 'REPEAL MARKET DISTORING GREEN TAX CREDITS' [sic], at a NET TOTAL of $515,078M over FY2023-2033 -- an actual scorekeeper on actual bill text, and the first instinct is to prefer it. Two things printed on the document stop that: footnote [1], 'Estimates of outlay effects presently unavailable', is attached to eleven of its lines, so the total is revenue-only; and items 11 and 12 read 'Presently Unavailable', so all three clean-vehicle credits are outside the total. An acknowledged-incomplete total is a lower bound, and adopting a lower bound as a point target would measure the missing lines. The climate module still carries the superseded $783B as its typed-in total, so the row is grouped with the tuned ones (planning/lanes/REVIEW_older_figures.md).",
       "budget_window": "2025-2034",
       "transcribed": true,
       "evidence_type": "specialized_benchmark_comparison",
@@ -2683,7 +2731,7 @@
       "scored_window": "FY2025-2034",
       "provenance": "line_item",
       "target_is_published": true,
-      "calibrated_to_target": false,
+      "calibrated_to_target": true,
       "declared_calibrated_to_target": true,
       "carried_from_published": false,
       "target_revision_id": "carbon_tax_50.v2",
@@ -2697,7 +2745,7 @@
       "distance_to_published_range_billions": null,
       "benchmark_table": "Revenue Effect of a $50 per Metric Ton Carbon Tax, Escalating at 5 Percent Per Year, 2020-2029 (Billions of Dollars) — Net Revenue (After Excise Tax Offset) (web page; the table has no number)",
       "official_10yr_billions_line_item": null,
-      "sourcing_note": "Target revised 2026-12-23 (target_revisions.carbon_tax_50.v2) from -$1,700B, which was the climate module's own calibration. Lane H9 searched on 2026-09-09, recorded that no published ten-year estimate of this design existed, and missed this one. It is the same design, $50 a metric ton rising 5 percent a year, on energy-related emissions, with a border adjustment. By year, 2020-2029: 181, 180, 180, 179, 178, 184, 190, 195, 202, 209, each rounded, so they add to 1,878. The gross row is $2,607B. The window is five years earlier than the row's, and the figure is net of the income and payroll taxes the tax lowers where the calculator's is not.",
+      "sourcing_note": "Target revised 2026-12-23 (target_revisions.carbon_tax_50.v2) from -$1,700B, which was the climate module's own calibration. The module's response factor was set by hand to come to that total, so the row is grouped with the tuned ones (planning/lanes/REVIEW_older_figures.md). Lane H9 searched on 2026-09-09, recorded that no published ten-year estimate of this design existed, and missed this one. It is the same design, $50 a metric ton rising 5 percent a year, on energy-related emissions, with a border adjustment. By year, 2020-2029: 181, 180, 180, 179, 178, 184, 190, 195, 202, 209, each rounded, so they add to 1,878. The gross row is $2,607B. The window is five years earlier than the row's, and the figure is net of the income and payroll taxes the tax lowers where the calculator's is not.",
       "budget_window": "2020-2029",
       "transcribed": true,
       "evidence_type": "specialized_benchmark_comparison",
@@ -3324,7 +3372,8 @@
       "direction_match": true,
       "known_limitations": [
         "The calculator counts the state and local taxes of returns that itemized in 2023, when the cap was $10,000. More people itemize when the cap is higher or gone, and those returns are missing.",
-        "It uses 2023 amounts for 2026 and grows them 3 percent a year from there."
+        "It uses 2023 amounts for 2026 and grows them 3 percent a year from there.",
+        "It adds 5 percent because people respond to the change, and no source gives that size."
       ],
       "notes": "$40,000 in 2025, rising 1 percent a year, with a phase-down above $500,000 of income, and $10,000 from 2030. Priced as enacted by the tax-expenditure module, against no cap at all.",
       "scored_window": "FY2025-2034",
@@ -5330,11 +5379,10 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 66.77610921417514,
+        "abs_percent_difference": 36.97389277211425,
         "known_limitations": [
-          "Poor against the corrected target by construction, and the gap is the point of correcting it: the fitted annual scores $450.5B against a published $1,357.1B (-66.8%). Retuning the constant to close that is forbidden — it would re-fit the module to the number it is being tested on.",
-          "The module's structural (derived) path scores $855.3B, -37.0% against the same row, so the unfitted machinery is about 1.8x closer to the document than the fitted constant. See planning/lanes/PROVENANCE_amt_insulin.md.",
-          "Definitional gap, not split: CRS/CBO score the AMT provision inside a full TCJA-extension package, where extended rate cuts push more filers into AMT than a standalone AMT extension would. TPC's T25-0049 reconstructs the standalone counterfactual and implies roughly $855B; both are published and they answer different questions."
+          "Worked out from the Tax Policy Center's projection of who would have paid the AMT, and how much, without the extension (T25-0049). On that projection the tax collects $948.9B over these ten years, so extending the relief on its own cannot cost the published $1,357.1B.",
+          "CBO scores the provision inside a full extension of the 2017 law, where lower regular tax rates push more filers into the AMT. The calculator scores the higher exemptions on their own. The two answer different questions, and the row does not split the gap between them."
         ],
         "holdout_status": "calibration_reference"
       }
@@ -5426,11 +5474,30 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 30.20003713116779,
+        "abs_percent_difference": 33.396981995389105,
         "known_limitations": [
           "Target revised (target_revisions.eliminate_mortgage.v2) to a published RANGE [-$495.0B, -$367.9B] with Tax Foundation's -$367.9B as the carried anchor. The percentage this row reports is a distance from one modeler's point, not a measurement of accuracy; read `within_published_range` and `distance_to_published_range_billions` instead. No score of repeal by CBO or JCT was found: CBO has published no post-TCJA option, JCT publishes the tax expenditure, and there is no FY2027 Green Book.",
           "Yale's own 'close to $1.2 trillion' is not a bound: it is scored against pre-P.L. 119-21 current law, where TCJA's larger standard deduction lapses and the itemizing population roughly doubles.",
-          "The record's annual_cost = 25.0 is a pre-P.L.119-21 level. JCT's JCX-45-25 puts the capped expenditure at $45.5B in FY2025 rising to $54.9B in FY2029, because raising the SALT cap to $40,000 took itemizing claimants from 11.8M to 17.8M returns; Treasury's FY2027 edition gives $23.9B falling to $14.1B on the same statute. Choosing between them is an owner decision with a visible consequence for this row, not a provenance lane's."
+          "The $25.0B a year the row starts from is a pre-P.L.119-21 level. JCT's JCX-45-25 puts the capped expenditure at $45.5B in FY2025 rising to $54.9B in FY2029, because raising the SALT cap to $40,000 took itemizing claimants from 11.8M to 17.8M returns; Treasury's FY2027 edition gives $23.9B falling to $14.1B on the same statute. Choosing between them is an owner decision with a visible consequence for this row, not a provenance lane's."
+        ],
+        "holdout_status": "post_lock_holdout"
+      }
+    },
+    {
+      "surface": "revenue_scorecard",
+      "severity": "warn",
+      "policy_id": "repeal_salt_cap",
+      "category": "Expenditures",
+      "rating": "Poor",
+      "message": "repeal_salt_cap has a Poor revenue scorecard rating.",
+      "details": {
+        "reason": "documented_or_generic_poor",
+        "direction_match": true,
+        "abs_percent_difference": 31.016533774644422,
+        "known_limitations": [
+          "Two things make the figure too small. The state and local taxes people could deduct come from 2023 tax returns and are not raised to the first year scored, and people who would start itemizing once the cap is gone are left out.",
+          "One thing makes it larger: 5% is added because people respond to the change. CBO and the Yale Budget Lab support the direction, and no source gives the size.",
+          "P.L. 119-21 sec. 70120 replaced the $10,000 cap with $40,000 for 2025-2029 (indexed 1%/yr, phased down above $500,000 of MAGI, never below $10,000) reverting permanently to $10,000 in 2030, so 'repeal the $10,000 cap' describes no live reform for most of the window. JCT's own row for that provision is +$946.2B over FY2025-2034 and is already carried as `pl119_21_salt_cap_40k`."
         ],
         "holdout_status": "post_lock_holdout"
       }
@@ -5445,9 +5512,10 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 22.25283330619771,
+        "abs_percent_difference": 33.5029703089024,
         "known_limitations": [
-          "CBO measures the option on a baseline where the $10,000 cap lapses after 2025. P.L. 119-21 has since replaced that world with a $40,000 cap through 2029 reverting to $10,000 in 2030, so the target's baseline is no longer current law -- a model gap, not a target one, and one that needs a baseline-vintage concept the module does not have."
+          "CBO measures the option on the law as it stood in 2024, when the $10,000 cap ended after 2025, and the row runs the calculator on the same law. P.L. 119-21 has since set the cap at $40,000 through 2029 and $10,000 from 2030, so neither figure prices the change on today's law.",
+          "Two things make the figure too small. The state and local taxes people deduct come from 2023 tax returns and are not raised to the first year scored, and people who would itemize once the cap ended are left out. One thing makes it larger: 5% is added because people respond to the change, and no source gives that size."
         ],
         "holdout_status": "calibration_reference"
       }
@@ -5600,6 +5668,7 @@
         "direction_match": true,
         "abs_percent_difference": 44.05085416007594,
         "known_limitations": [
+          "About two thirds of the calculator's amount is its GILTI score, which was set by hand to reach an earlier $280B figure (see biden_gilti_reform). So most of this row is not a test.",
           "Poor: the package covers GILTI + FDII + UTPR plus anti-inversion rules and several base-protection provisions the module does not implement. It scores only the three provisions it has. The target moved in Wave 4 (biden_full_international.v1 -> .v2) from a rounded -$700B to Treasury's own 'Subtotal, Reform International Taxation' of $632,200M, of which those three provisions are $510,232M — so about a fifth of the target is still provisions the module does not carry. The 'BEAT replacement' the old record named is not in the FY2025 volume at all: SHIELD was an FY2022 row that the UTPR replaced.",
           "The residual is a level, not an interaction. The module now carries a base-overlap term, but it nets zero here: _estimate_utpr scores foreign-parented profits and _estimate_gilti_reform scores US-parented CFC income, so this package's two minimum-tax provisions do not share a base. The overlap fires only when a policy pulls the GILTI and Pillar Two levers together, which no shipped preset does.",
           "The UTPR is the package's dominant miss: the module returns $15B over ten years where Treasury's own row is $136,313M and JCT's Scenario 5 less Scenario 4 prices one at $133.9B. Closing it means re-basing the UTPR on JCT's Equation 2 — the group's global low-taxed profit allocated to the US by an employee-and-tangible-asset key rather than profits booked in the US — which needs OECD country-by-country aggregates by ultimate-parent jurisdiction.",
@@ -5931,7 +6000,8 @@
         "abs_percent_difference": 31.772812822439512,
         "known_limitations": [
           "The calculator counts the state and local taxes of returns that itemized in 2023, when the cap was $10,000. More people itemize when the cap is higher or gone, and those returns are missing.",
-          "It uses 2023 amounts for 2026 and grows them 3 percent a year from there."
+          "It uses 2023 amounts for 2026 and grows them 3 percent a year from there.",
+          "It adds 5 percent because people respond to the change, and no source gives that size."
         ],
         "holdout_status": "calibration_reference"
       }

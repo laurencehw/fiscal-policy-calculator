@@ -107,7 +107,7 @@
       ]
     },
     "biden_full_international": {
-      "tier": "reconstruction",
+      "tier": "fitted",
       "approved_at": "2026-12-07",
       "causes": [
         {
@@ -131,7 +131,7 @@
       ]
     },
     "biden_gilti_reform": {
-      "tier": "reconstruction",
+      "tier": "fitted",
       "approved_at": "2026-12-07",
       "causes": [
         {
@@ -362,6 +362,22 @@
         "calculator_limit"
       ]
     },
+    "double_enforcement": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-24",
+      "causes": [
+        {
+          "code": "behavioral_response",
+          "label": "Different behavioral response",
+          "gap_kind": "economics",
+          "summary": "The Treasury expected more tax from each dollar for the IRS than CBO does, and this calculator follows CBO. The same budget has taking back $20.2B of the 2022 law's money lose $126.6B of tax through 2034. CBO had $20B lose $43.6B.",
+          "share_note": "On the budget's $104.3B of new money, it expects $3.27 of tax for each dollar where this calculator has $2.59."
+        }
+      ],
+      "gap_kinds": [
+        "economics"
+      ]
+    },
     "eliminate_mortgage": {
       "tier": "reconstruction",
       "approved_at": "2026-12-07",
@@ -372,22 +388,6 @@
           "gap_kind": "scoring_rules",
           "summary": "Tax Foundation and CRS both score repealing the mortgage interest deduction on a post-P.L. 119-21 baseline, while this calculator starts from a pre-P.L. 119-21 annual cost of $25.0 billion.",
           "share_note": "Published post-P.L. 119-21 repeal estimates span -$367.9 billion from Tax Foundation (CY2027-2036) to -$495 billion from CRS (FY2026-2035)."
-        }
-      ],
-      "gap_kinds": [
-        "scoring_rules"
-      ]
-    },
-    "eliminate_salt": {
-      "tier": "reconstruction",
-      "approved_at": "2026-12-07",
-      "causes": [
-        {
-          "code": "baseline_law",
-          "label": "Different law in the baseline",
-          "gap_kind": "scoring_rules",
-          "summary": "CBO scores eliminating the SALT deduction on a baseline where the $10,000 cap lapses after 2025, before P.L. 119-21 set a $40,000 cap through 2029 reverting to $10,000 in 2030, and this calculator has no baseline-vintage setting for tax expenditures.",
-          "share_note": null
         }
       ],
       "gap_kinds": [
@@ -455,30 +455,6 @@
       "gap_kinds": [
         "calculator_limit",
         "economics"
-      ]
-    },
-    "extend_tcja_amt": {
-      "tier": "reconstruction",
-      "approved_at": "2026-12-07",
-      "causes": [
-        {
-          "code": "interaction_omitted",
-          "label": "Interaction left out",
-          "gap_kind": "calculator_limit",
-          "summary": "CRS and CBO also score the AMT extension inside a full TCJA package, where extended rate cuts push more filers into the AMT than a standalone extension would.",
-          "share_note": "TPC's T25-0049 standalone counterfactual implies roughly $855 billion against the $1,357.1 billion package score."
-        },
-        {
-          "code": "window_shift",
-          "label": "Different budget window",
-          "gap_kind": "scoring_rules",
-          "summary": "My figure for this provision is still tied to an earlier $450 billion target, which was a five-year cost in a ten-year column. The published costs are $466.2 billion over FY2025-2029 and $1,357.1 billion over FY2025-2034.",
-          "share_note": null
-        }
-      ],
-      "gap_kinds": [
-        "calculator_limit",
-        "scoring_rules"
       ]
     },
     "fdii_repeal": {
