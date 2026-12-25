@@ -10,6 +10,7 @@ import {
   byClassTable,
   gapPct,
   joinList,
+  ledgerDivision,
   missFor,
   notPublishedNote,
   publishedOnlyNote,
@@ -117,9 +118,13 @@ export default function AuditPage() {
           I compare my estimates with scores that{" "}
           {sources.length ? joinList(sources.flatMap(spokenNames)) : "agencies and research groups"}{" "}
           published. I keep three kinds of check apart, because each answers a different question.
-          {unpublished
-            ? ` For ${unpublished} of the ${entries.length} rows I found no published score, and each of them says so.`
-            : ""}
+          {unpublished ? (
+            <>
+              {" "}
+              For {unpublished} of the <a href="#ledger">{entries.length} rows listed below</a> I found no published
+              score, and each of them says so.
+            </>
+          ) : null}
         </p>
         <p className="note">
           {m.scores_date ? `Figures dated ${longDate(m.scores_date)}, ` : ""}
@@ -425,8 +430,9 @@ export default function AuditPage() {
       <section id="ledger">
         <h2>Every benchmark</h2>
         <p className="note">
-          Each row shows its gap as a percentage of the figure it is compared with, and in dollars. A percentage runs
-          large where that figure is small, so read the two together.
+          {ledgerDivision(entries.map(tierOf), sealed?.rows.length ?? 0)} Each row shows its gap as a percentage of the
+          figure it is compared with, and in dollars. A percentage runs large where that figure is small, so read the
+          two together.
           {unpublished
             ? " A row marked as not a published score is compared with an older reference figure that I could find in no document."
             : ""}

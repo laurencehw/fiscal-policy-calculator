@@ -12,6 +12,7 @@ import {
   comparisonHeading,
   dollarGap,
   dollarGapText,
+  ledgerDivision,
   missFor,
   notPublishedNote,
   publishedOnlyNote,
@@ -20,7 +21,7 @@ import {
   stressTestNotes,
   tierCards,
 } from "./audit";
-import { evidence, scorecardEntries, sealedBattery } from "./data";
+import { evidence, scorecardEntries, sealedBattery, tierOf } from "./data";
 import type { ClassEvidenceSummary, MissExplanations } from "./types";
 
 function stripComments(source: string): string {
@@ -379,4 +380,26 @@ test("missFor returns approved causes for a known row and null when absent or mi
   assert.equal(missFor(sample, "empty_causes_row"), null);
   assert.equal(missFor(null, "biden_corporate_28"), null);
   assert.equal(missFor(undefined, "biden_corporate_28"), null);
+});
+
+test("the ledger says how its rows divide, and the parts add up to the whole", () => {
+  const tiers = scorecardEntries().map(tierOf);
+  const line = ledgerDivision(tiers, sealedBattery()!.rows.length);
+  const [rows, blind] = line.split(". ");
+  const [total, ...parts] = [...rows.matchAll(/\d+/g)].map((m) => Number(m[0]));
+  assert.equal(total, tiers.length);
+  assert.equal(parts.reduce((sum, n) => sum + n, 0), total);
+  assert.equal(parts.length, new Set(tiers).size);
+  assert.match(blind, /^The \d+ blind tests have their own section above\.$/);
+});
+
+test("the ledger's division handles one row of a kind, no blind tests and an absent group", () => {
+  assert.equal(
+    ledgerDivision(["out_of_sample", "out_of_sample", "fitted"], 0),
+    "The 3 rows are 2 option checks and 1 row tuned to match.",
+  );
+  assert.equal(
+    ledgerDivision(["reconstruction", "retired", "retired"], 1),
+    "The 3 rows are 1 real-policy check and 2 withdrawn targets. The blind test has its own section above.",
+  );
 });

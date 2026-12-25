@@ -1,7 +1,7 @@
 // Pure logic for the benchmark audit page (/audit) and the /methods summary.
 // No React or Node fs imports, so both node:test and client components can import it.
 import type { Tier } from "./data";
-import { capitalized } from "./format";
+import { capitalized, listOf } from "./format";
 import { longDate } from "./share";
 import { pluralClass } from "./takeaway";
 import { FIGURE_TIERS, LEDGER_TIER_NAMES, TUNING_STRESS_TEST } from "./tiers";
@@ -365,6 +365,28 @@ export function comparisonHeading(
 ): "Target" | "Published" | "Compared with" {
   if (tier === "fitted") return "Target";
   return rows.every((row) => notPublishedNote(row) === null) ? "Published" : "Compared with";
+}
+
+/**
+ * How the ledger's rows divide, so a reader can add up the counts the page gives elsewhere:
+ * "The 116 rows are 44 option checks, 48 real-policy checks, 22 rows tuned to match and
+ * 2 withdrawn targets." `tiers` holds each row's group.
+ */
+export function ledgerDivision(tiers: readonly Tier[], blindTests: number): string {
+  const counted = (tier: Tier, one: string, many: string): string[] => {
+    const n = tiers.filter((t) => t === tier).length;
+    return n ? [`${n} ${n === 1 ? one : many}`] : [];
+  };
+  const parts = [
+    ...counted("out_of_sample", "option check", "option checks"),
+    ...counted("reconstruction", "real-policy check", "real-policy checks"),
+    ...counted("fitted", "row tuned to match", "rows tuned to match"),
+    ...counted("retired", "withdrawn target", "withdrawn targets"),
+  ];
+  const blind = blindTests
+    ? ` The ${blindTests === 1 ? "blind test has its" : `${blindTests} blind tests have their`} own section above.`
+    : "";
+  return `The ${tiers.length} rows are ${listOf(parts)}.${blind}`;
 }
 
 /** Join names in house prose style: "A, B and C". */

@@ -19,10 +19,17 @@ export function chipWorthy(status: LawStatus | null | undefined): status is LawS
   return Boolean(status && status.status !== "proposed");
 }
 
-/** The short chip text. A pre-2025-law score says so, since that is what changes how to read it. */
+/**
+ * The short chip text. A score that starts from an older law says so, since that is what
+ * changes how to read it. One that starts from a law before the pre-2025 one says only
+ * "an older law" here; the page names it.
+ */
 export function chipText(status: LawStatus): string {
   if (status.status === "superseded") return "Superseded by P.L. 119-21";
-  if (status.status === "partially") return status.pre_2025_law ? "Scored against pre-2025 law" : "Partly overtaken since proposed";
+  if (status.status === "partially") {
+    if (!status.pre_2025_law) return "Partly overtaken since proposed";
+    return status.scored_against ? "Scored against an older law" : "Scored against pre-2025 law";
+  }
   if (status.status === "enacted") return "Already law";
   if (status.status === "in_effect") return "A version is already in effect";
   if (status.status === "struck_down") return "Struck down by the Supreme Court";
@@ -46,11 +53,12 @@ export function againstPhrase(status: Basis | null | undefined): string {
   return measured ? ` against ${measured}` : "";
 }
 
-/** The eyebrow over a proposal: its window and what it is measured against. */
+/** The eyebrow over a proposal: whether it is archived, its window and what it is measured against. */
 export function baselineEyebrow(window: string, vintage: string, status: LawStatus | null | undefined): string {
   const measured = scoredAgainst(status);
-  if (measured) return `${window} · scored against ${measured}, not the CBO ${vintage} baseline`;
-  return `${window} · CBO ${vintage} baseline`;
+  if (!measured) return `${window} · CBO ${vintage} baseline`;
+  const archived = isArchived(status) ? "Archived proposal · " : "";
+  return `${archived}${window} · scored against ${measured}, not the CBO ${vintage} baseline`;
 }
 
 /**

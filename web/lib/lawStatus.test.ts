@@ -19,6 +19,7 @@ const proposed: LawStatus = { status: "proposed", label: "Proposed — not enact
 
 test("a superseded preset is never labeled with the current baseline", () => {
   const line = baselineEyebrow("FY2026-2035", "February 2026", superseded);
+  assert.match(line, /^Archived proposal · FY2026-2035/);
   assert.match(line, /pre-2025 law/);
   assert.match(line, /not the CBO February 2026 baseline/);
   assert.equal(baselineEyebrow("FY2026-2035", "February 2026", proposed), "FY2026-2035 · CBO February 2026 baseline");
@@ -32,8 +33,9 @@ test("an archived score that starts from an older law names that law", () => {
   assert.equal(scoredAgainst(superseded), "pre-2025 law");
   assert.equal(
     baselineEyebrow("FY2026-2035", "February 2026", older),
-    `FY2026-2035 · scored against ${law}, not the CBO February 2026 baseline`,
+    `Archived proposal · FY2026-2035 · scored against ${law}, not the CBO February 2026 baseline`,
   );
+  assert.equal(chipText(older), "Scored against an older law");
   assert.match(baselineGapNote(older)!, /^This score is measured against the law before the 2022 Inflation Reduction Act\./);
   // The July 2025 law did not touch that funding, so the note cannot name it.
   assert.doesNotMatch(baselineGapNote(older)!, /119-21|tariffs/);
