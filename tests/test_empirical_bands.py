@@ -10,6 +10,9 @@ population all fail rather than pass quietly.
 
 from __future__ import annotations
 
+import re
+from pathlib import Path
+
 import pytest
 
 from fiscal_model.validation.credibility import (
@@ -26,10 +29,14 @@ from fiscal_model.validation.credibility import (
 from fiscal_model.validation.policy_classes import (
     NO_TIER1_CLASS,
     POLICY_CLASS_LABELS,
+    POLICY_CLASS_WORDS,
     classify_policy,
     classify_policy_object,
     no_tier1_class_reason,
 )
+from fiscal_model.validation.preregistered import live_cases
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.fixture(autouse=True)
@@ -432,17 +439,16 @@ def test_dollar_bands_are_symmetric_in_magnitude_for_either_sign():
 
 def test_the_caption_names_the_class_the_count_and_the_tier():
     caption = format_band_caption(_band(), point_estimate=-1000.0)
-    assert "ordinary rate change" in caption
-    assert "4 pre-registered rows" in caption
+    assert caption.startswith("The 4 option checks on income tax rate changes miss")
     assert "14.8%" in caption and "24.5%" in caption
-    assert "1 of the 4 falls inside" in caption
-    assert "pre-registered tier only" in caption
+    assert "1 of the 4 misses by no more than the average" in caption
+    assert "never tuned to" in caption
     assert "not a confidence interval" in caption
     # Never a single "validated within X%" claim.
     assert "validated within" not in caption.lower()
 
 
-def test_a_single_row_class_says_n_equals_one_and_does_not_print_two_ranges():
+def test_a_single_row_class_says_so_and_does_not_print_two_ranges():
     band = _band(
         policy_class="corporate",
         class_label="corporate",
@@ -456,16 +462,29 @@ def test_a_single_row_class_says_n_equals_one_and_does_not_print_two_ranges():
     )
     assert band.is_single_row
     caption = format_band_caption(band, point_estimate=-1397.2)
-    assert "n=1" in caption
-    assert "one observation, not a distribution" in caption
-    assert "at the worst row" not in caption
+    assert caption.startswith("The one option check on corporate rate changes misses its")
+    assert "a single check says little about others" in caption
+    assert "at the worst" not in caption
 
 
-def test_the_no_band_caption_says_which_tier_is_missing_and_why():
-    caption = format_band_caption(None, reason="no pre-registered row scores a tariff")
-    assert "No error band" in caption
-    assert "no pre-registered row scores a tariff" in caption
-    assert "44 pre-registered" in caption
+def test_the_no_band_caption_says_why_and_what_would_make_a_range():
+    caption = format_band_caption(None, reason="none of the option checks is on a tariff")
+    assert caption.startswith("No error range: none of the option checks is on a tariff. ")
+    assert f"missed on {len(live_cases())} option checks" in caption
+
+
+def test_the_website_and_the_model_use_the_same_words_for_each_kind_of_policy():
+    """The reasons here and the website's own sentences appear on one page."""
+    source = (ROOT / "web" / "lib" / "takeaway.ts").read_text(encoding="utf-8")
+    block = source.split("const CLASS_WORDS: Record<string, string> = {", 1)[1].split("};", 1)[0]
+    website = {
+        quoted or bare: words
+        for quoted, bare, words in re.findall(r'^ *(?:"([^"]+)"|(\w+)): "([^"]+)",$', block, re.M)
+    }
+    assert website == {
+        POLICY_CLASS_LABELS[slug]: words for slug, words in POLICY_CLASS_WORDS.items()
+    }
+    assert set(POLICY_CLASS_WORDS) == set(POLICY_CLASS_LABELS)
 
 
 # ---------------------------------------------------------------------------
@@ -536,11 +555,14 @@ def test_the_corporate_band_covers_the_size_its_rows_test_and_no_larger():
 
     assert band_for_policy(_corporate(0.07)) is None
     larger = outside_tested_range_reason(_corporate(0.07))
-    assert "up to 1 points" in larger and "7 points" in larger
+    assert larger == (
+        "the 4 option checks on corporate rate changes test changes of up to 1 point, and "
+        "this one is 7 points"
+    )
     assert band_decision(_corporate(0.07), -950.0).reason_code == "step_size_out_of_range"
 
     assert band_for_policy(_corporate(-0.06)) is None
-    assert "no row tests a rate cut" in outside_tested_range_reason(_corporate(-0.06))
+    assert "include no rate cut" in outside_tested_range_reason(_corporate(-0.06))
     assert band_decision(_corporate(-0.06), 800.0).reason_code == "untested_sign"
 
     ordinary_band = tier1_class_bands()["ordinary_rate_change"]
@@ -577,12 +599,11 @@ def test_a_reform_outside_the_tested_range_says_so_on_the_result():
     credibility = get_credibility_for_result(point_estimate=1200.0, policy=_corporate(-0.06))
     assert credibility.evidence_type == "no_out_of_sample_benchmark"
     assert credibility.uncertainty_low is None and credibility.outer_high is None
-    assert "no row tests a rate cut" in credibility.no_band_reason
-    assert "reform of this size and direction" in credibility.caption
-    assert "a policy of this kind" not in credibility.caption
+    assert "include no rate cut" in credibility.no_band_reason
+    assert credibility.no_band_reason in credibility.caption
     assert any("has not been measured" in text for text in credibility.limitations)
     assert not any(
-        "No pre-registered row scores a policy of this class" in text
+        "None of the option checks is on this kind of policy" in text
         for text in credibility.limitations
     )
 
@@ -627,7 +648,7 @@ def test_no_band_adds_a_limitation_rather_than_saying_nothing():
         point_estimate=-450.0, policy=create_biden_estate_proposal()
     )
     assert credibility is not None
-    assert any("pre-registered" in item for item in credibility.limitations)
+    assert any("None of the option checks" in item for item in credibility.limitations)
 
 
 def test_no_policy_and_no_name_returns_none():

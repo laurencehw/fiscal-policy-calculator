@@ -213,53 +213,40 @@ def _sensitivity_band(
 
     What is drawn instead is the **observed out-of-sample error distribution of
     the policy's own class** — the class's mean as the typical miss, its worst
-    row as the outer bound, both read off the 26 pre-registered Tier 1 rows and
+    row as the outer bound, both read off the 44 pre-registered Tier 1 rows and
     nothing else. ``fiscal_model/validation/credibility.py`` holds the band and
     ``validation/policy_classes.py`` the routing, which is the same routing the
     CI per-class gate uses.
 
-    Returns ``(None, reason)`` when the pre-registered battery contains no row
-    scoring a policy of this class — which is two thirds of the shipped catalog
-    — so the caller says why rather than drawing a width that measures nothing.
+    Returns ``(None, reason)`` when those rows cannot speak for the policy, which
+    is most of the shipped catalog, so the caller says why rather than drawing a
+    width that measures nothing.
 
     ``result``, ``static_total`` and ``is_spending`` are no longer read. They
     stay in the signature because ``summarize_result`` is the one caller and the
     engine's uncertainty arrays are exactly what this stopped reporting; keeping
     the shape makes that visible in the diff rather than hiding it in a rename.
     """
-    from fiscal_model.validation.credibility import band_for_policy
-    from fiscal_model.validation.policy_classes import no_tier1_class_reason
+    from fiscal_model.validation.credibility import band_decision, format_band_caption
+    from fiscal_model.validation.policy_classes import POLICY_CLASS_WORDS
 
     headline = static_total + behavioral_total
-    band = band_for_policy(policy)
+    decision = band_decision(policy, headline)
+    band = decision.band
     if band is None:
-        return None, (
-            f"No out-of-sample band: {no_tier1_class_reason(policy)}. The 44 "
-            "pre-registered rows are the only tier that measures this model's "
-            "accuracy against published scores."
-        )
+        return None, format_band_caption(None, reason=decision.reason)
 
     low, high = band.inner_dollars(headline)
     if abs(high - low) < _MIN_BAND_WIDTH_BILLIONS:
         # A near-zero headline, or a class with a 0.0% row. Either way a range
         # here would print the same number twice.
-        return None, (
-            f"No out-of-sample band: this figure is too small for the "
-            f"{band.class_label} class's ±{band.mean_abs_pct_error:.1f}% to "
-            "separate from it."
-        )
+        return None, "No error range: this figure is too close to zero to draw one."
 
-    if band.is_single_row:
-        note = (
-            f"{band.class_label} · the one pre-registered row misses by "
-            f"{band.mean_abs_pct_error:.1f}% (n=1)"
-        )
-    else:
-        note = (
-            f"{band.class_label} · {band.n} pre-registered rows, mean "
-            f"{band.mean_abs_pct_error:.1f}%, worst "
-            f"{band.max_abs_pct_error:.1f}%"
-        )
+    checks = "option check" if band.is_single_row else "option checks"
+    note = f"{band.n} {checks} on {POLICY_CLASS_WORDS[band.policy_class]}, average miss "
+    note += f"{band.mean_abs_pct_error:.1f}%"
+    if not band.is_single_row:
+        note += f", worst {band.max_abs_pct_error:.1f}%"
     return (min(low, high), max(low, high)), note
 
 
@@ -471,7 +458,7 @@ def _build_credibility_html(credibility: Any) -> str:
     if class_label and mean_error is not None:
         chips.append(f"Policy class: <strong>{escape(str(class_label))}</strong>")
         chips.append(
-            f"Out-of-sample rows: <strong>{n_rows}</strong>"
+            f"Option checks: <strong>{n_rows}</strong>"
             + (" (one observation, not a distribution)" if n_rows <= 1 else "")
         )
         chips.append(f"Mean error: <strong>±{float(mean_error):.1f}%</strong>")
@@ -494,7 +481,7 @@ def _build_credibility_html(credibility: Any) -> str:
         if inside is not None and n_rows > 1:
             chips.append(f"<strong>{inside} of {n_rows}</strong> inside the mean")
     else:
-        chips.append("<strong>No out-of-sample band</strong> for this policy class")
+        chips.append("<strong>No error range</strong> for this kind of policy")
 
     row_tier_label = getattr(credibility, "own_row_tier_label", None)
     row_caption = str(getattr(credibility, "own_row_caption", "") or "")
@@ -3201,7 +3188,7 @@ def build_text_summary(scored: Any, result_data: dict[str, Any], share_url: str 
             f"({scored.sensitivity_note})\n"
         )
     elif getattr(scored, "sensitivity_note", ""):
-        text += f"  Accuracy band: {scored.sensitivity_note}\n"
+        text += f"  {scored.sensitivity_note}\n"
 
     benchmark = getattr(scored, "benchmark", None)
     if benchmark:

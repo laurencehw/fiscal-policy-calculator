@@ -11,7 +11,7 @@ import {
   type FigureTierKey,
 } from "./tiers";
 import { publishedWindow } from "./comparisonYears";
-import { possessive, spokenSource } from "./format";
+import { capitalized, possessive, spokenSource } from "./format";
 import { pluralClass } from "./takeaway";
 import type { Credibility, LawStatus } from "./types";
 
@@ -115,9 +115,7 @@ function resolveTier(cred: Credibility | null | undefined, publisher?: string | 
   const noScore = cred.no_score_reason?.trim() ?? "";
   const rawReason = cred.no_band_reason?.trim() ?? "";
   const bandReason = rawReason
-    ? withheldClass
-      ? `${rawReason[0].toUpperCase()}${rawReason.slice(1).replace(/\.+$/, "")}.`
-      : rawReason
+    ? `${capitalized(rawReason.replace(/\.+$/, ""))}.`
     : "No published benchmark is scored against this policy.";
   return {
     tier: "none",

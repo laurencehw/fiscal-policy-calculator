@@ -1,7 +1,9 @@
 // Pure logic for the benchmark audit page (/audit) and the /methods summary.
 // No React or Node fs imports, so both node:test and client components can import it.
 import type { Tier } from "./data";
+import { capitalized } from "./format";
 import { longDate } from "./share";
+import { pluralClass } from "./takeaway";
 import { FIGURE_TIERS, LEDGER_TIER_NAMES, TUNING_STRESS_TEST } from "./tiers";
 import type {
   ClassEvidenceSummary,
@@ -13,7 +15,7 @@ import type {
   SealedBattery,
 } from "./types";
 
-/** Minimum distinct reform designs of the same fiscal sign needed to show a class error range. */
+/** How many distinct designs that move the deficit the same way an error range needs. */
 export const MIN_DISTINCT_DESIGNS = 3;
 
 export type ByClassRow = {
@@ -51,10 +53,10 @@ export function byClassTable(classes: Record<string, ClassEvidenceSummary>): {
   return {
     showDesignColumns,
     ruleSentence: showDesignColumns
-      ? `I show a class error range only when a kind of policy has at least ${MIN_DISTINCT_DESIGNS} distinct reform designs of the same fiscal sign in the pre-registered tier.`
+      ? `I show an error range for a kind of policy only when its checks cover at least ${MIN_DISTINCT_DESIGNS} distinct designs that move the deficit the same way.`
       : null,
     rows: sorted.map((c) => ({
-      label: c.label[0].toUpperCase() + c.label.slice(1),
+      label: capitalized(pluralClass(c.label)),
       n: c.n,
       mean_abs_error: c.mean_abs_error,
       within_15pct: c.within_15pct,

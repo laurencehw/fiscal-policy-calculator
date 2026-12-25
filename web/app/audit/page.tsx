@@ -50,6 +50,7 @@ import { API_BASE } from "@/lib/research";
 import { publishedScore } from "@/lib/scoreparts";
 import { citation, longDate, versionRef } from "@/lib/share";
 import { siteUrl } from "@/lib/site";
+import { pluralClass } from "@/lib/takeaway";
 import { directionNote, sealedCellText, sliceCellText, sliceTables } from "@/lib/slices";
 import { FIGURE_TIERS, TIER_GLOSSARY, TUNING_STRESS_TEST } from "@/lib/tiers";
 
@@ -478,13 +479,13 @@ export default function AuditPage() {
             <b>A small gap on one kind of policy does not carry over to another kind, to cuts, or to much larger
             changes.</b>{" "}
             {bestClass && worstClass
-              ? `Among the option checks the average gap runs from ${gapPct(bestClass.mean_abs_error)} (${bestClass.label}) to ${gapPct(worstClass.mean_abs_error)} (${worstClass.label})${oos.tax_cuts === 0 ? ", and none of those rows is a tax cut" : ""}. `
+              ? `Among the option checks the average gap runs from ${gapPct(bestClass.mean_abs_error)} (${pluralClass(bestClass.label)}) to ${gapPct(worstClass.mean_abs_error)} (${pluralClass(worstClass.label)})${oos.tax_cuts === 0 ? ", and none of those rows is a tax cut" : ""}. `
               : ""}
             {sealedGaps.length
               ? `On the ${sealedGaps.length} blind tests the gaps run from ${gapPct(Math.min(...sealedGaps))} to ${gapPct(Math.max(...sealedGaps))}. `
               : ""}
-            I draw no error band for a change larger than the rows of its kind tested, or for a rate cut where those
-            rows tested only increases.
+            I show no error range for a change larger than the ones checked, or for a rate cut where the checks of its
+            kind are all increases.
           </li>
           <li>
             <b>The who-pays check is narrow.</b> I compare my own split of a tax change with a few published tables (see{" "}

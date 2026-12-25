@@ -156,32 +156,39 @@ export type BandLine =
   | null;
 
 /**
- * The error-range line in the Checked box: either the class error range when
- * shown, or the withheld reason with a link to that class's rows on /audit.
- * Returns null when no range is shown and no class was withheld (including
- * exports predating withheld_class).
+ * The error-range line in the Checked box: the range and the misses it comes
+ * from, or why there is none, with a link to the option checks by kind of
+ * policy. Returns null when no range is shown and no class was withheld
+ * (including exports predating withheld_class); the caption then says why.
  */
 export function bandLine(cred: Credibility): BandLine {
   if (cred.uncertainty_low !== null && cred.uncertainty_high !== null) {
-    const source = cred.class_label ? `, from ${cred.n_tier1_rows} option checks on ${pluralClass(cred.class_label)}` : "";
-    return {
-      kind: "range",
-      text: `Typical error for this kind of policy: ${money(cred.uncertainty_low)} to ${money(cred.uncertainty_high)}${source}. This is how far the calculator has missed on similar policies, not a statistical interval.`,
-    };
+    return { kind: "range", text: rangeText(cred, cred.uncertainty_low, cred.uncertainty_high) };
   }
   if (cred.withheld_class && cred.no_band_reason) {
-    const raw = cred.no_band_reason.trim().replace(/\.+$/, "");
-    const rows = cred.withheld_class_rows ?? 0;
-    const label = cred.withheld_class_label ?? cred.withheld_class;
-    const rowWord = rows === 1 ? "row" : "rows";
     return {
       kind: "withheld",
-      text: `No error range: ${raw}.`,
-      linkText: `See the ${rows} ${label} ${rowWord}`,
+      text: `No error range: ${cred.no_band_reason.trim().replace(/\.+$/, "")}.`,
+      linkText: "See the option checks by kind of policy",
       href: CLASS_BAND_HREF,
     };
   }
   return null;
+}
+
+/** The range, the average miss it applies, and the same for the worst check. */
+function rangeText(cred: Credibility, low: number, high: number): string {
+  const checks = `${cred.n_tier1_rows} option checks${cred.class_label ? ` on ${pluralClass(cred.class_label)}` : ""}`;
+  const mean = cred.mean_abs_pct_error;
+  const average =
+    mean === null
+      ? `It comes from how far the ${checks} missed their published scores.`
+      : `The ${checks} missed their published scores by ${pct(mean)} on average, and the range applies that miss to the figure above.`;
+  const worst =
+    cred.max_abs_pct_error === null || cred.outer_low === null || cred.outer_high === null
+      ? ""
+      : ` The worst check missed by ${pct(cred.max_abs_pct_error)}, which would mean ${money(cred.outer_low)} to ${money(cred.outer_high)}.`;
+  return `Error range: ${money(low)} to ${money(high)}. ${average}${worst} This is not a statistical interval.`;
 }
 
 export type PublishedScore = {

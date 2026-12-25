@@ -58,8 +58,8 @@ export function Checked({
           {band.text} <Link href={band.href}>{band.linkText}</Link>.
         </p>
       ) : null}
-      {/* The withheld sentence above already carries the caption's reason. */}
-      {band?.kind === "withheld" ? null : <p className="note">{cred.caption}</p>}
+      {/* Either sentence above already says what the caption would. */}
+      {band === null && cred.caption ? <p>{cred.caption}</p> : null}
     </section>
   );
 }

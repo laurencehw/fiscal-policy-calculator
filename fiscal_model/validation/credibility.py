@@ -65,6 +65,7 @@ from fiscal_model.validation.closest_published import (
 )
 from fiscal_model.validation.policy_classes import (
     POLICY_CLASS_LABELS,
+    POLICY_CLASS_WORDS,
     ROWS_BY_OLDER_METHOD,
     classify_policy,
     classify_policy_object,
@@ -384,7 +385,20 @@ def band_for_bill_reading(policy_type: str | None) -> None:
 
 
 def _points(rate: float) -> str:
-    return f"{abs(rate) * 100:g}"
+    size = f"{abs(rate) * 100:g}"
+    return f"{size} point" if size == "1" else f"{size} points"
+
+
+def _checks_that(band: EmpiricalBand, verb: str) -> str:
+    """How a reason opens: "the 4 option checks on corporate rate changes test".
+
+    "Option checks" is the website's name for the pre-registered rows
+    (``web/lib/tiers.ts``), and ``verb`` is the plural form.
+    """
+    words = POLICY_CLASS_WORDS.get(band.policy_class, band.class_label)
+    if band.is_single_row:
+        return f"the one option check on {words} {verb}s"
+    return f"the {band.n} option checks on {words} {verb}"
 
 
 @dataclass(frozen=True)
@@ -412,21 +426,18 @@ def _outside_tested_range(
     if not isinstance(rate, (int, float)) or isinstance(rate, bool) or not rate:
         return None
     same_sign = [t for t in band.tested_rate_changes if (t > 0) == (rate > 0)]
-    rows = f"the {band.n} pre-registered {band.class_label} rows"
     if not same_sign:
-        direction = "cut" if rate < 0 else "increase"
-        tested = "increases" if rate < 0 else "cuts"
+        missing, this = ("cut", "a cut") if rate < 0 else ("increase", "an increase")
         return (
             "untested_sign",
-            f"{rows} are all rate {tested}; no row tests a rate {direction}, so "
-            "the class's error does not carry over to this one",
+            f"{_checks_that(band, 'include')} no rate {missing}, and this one is {this}",
         )
     limit = max(abs(t) for t in same_sign)
     if abs(rate) > limit + 1e-9:
         return (
             "step_size_out_of_range",
-            f"{rows} test changes of up to {_points(limit)} points; this one is "
-            f"{_points(rate)} points, outside the range their error describes",
+            f"{_checks_that(band, 'test')} changes of up to {_points(limit)}, and this "
+            f"one is {_points(rate)}",
         )
     return None
 
@@ -434,7 +445,7 @@ def _outside_tested_range(
 def outside_tested_range_reason(policy: Any) -> str | None:
     """Why a policy's class band does not apply to it, or ``None`` if it does.
 
-    A class band is the error on that class's pre-registered rows, and those
+    A class band is the error on that class's option checks, and those
     rows are small rate rises: the four corporate rows are each +1 point. A
     reform of the other sign, or larger than the largest row, is outside what
     the rows test. The corporate preset at 15% misses its published score by
@@ -474,8 +485,8 @@ def _too_few_without_a_rate_change(policy: Any, band: EmpiricalBand) -> str | No
     if count > 1:
         designs = f"{count} designs that, like this one, change"
     return (
-        f"the {band.n} pre-registered {band.class_label} rows test {designs} no tax "
-        f"rate, and I show a range only when there are at least {MIN_DISTINCT_DESIGNS}"
+        f"{_checks_that(band, 'include')} {designs} no tax rate, and I show a range "
+        f"only when there are at least {MIN_DISTINCT_DESIGNS}"
     )
 
 
@@ -488,10 +499,7 @@ def band_decision(
         return BandDecision(
             band=None,
             reason_code="too_few_designs",
-            reason=(
-                f"the {older.n} pre-registered {older.class_label} rows are worked "
-                "out with an older method than this page"
-            ),
+            reason=f"{_checks_that(older, 'use')} an older method than this score",
             policy_class=older.policy_class,
             class_label=older.class_label,
             class_rows=older.n,
@@ -527,16 +535,13 @@ def band_decision(
         )
 
     if point_estimate is not None and point_estimate != 0 and design_count == 0:
-        tested_verb = "reduce" if point_estimate > 0 else "increase"
-        reform_verb = "increases" if point_estimate > 0 else "reduces"
+        missing = "increases" if point_estimate > 0 else "reduces"
         return BandDecision(
             band=None,
             reason_code="untested_sign",
             reason=(
-                f"the {band.n} pre-registered {band.class_label} rows all "
-                f"{tested_verb} the deficit; no row tests a reform that "
-                f"{reform_verb} it, so the class's error does not carry over to "
-                "this one"
+                f"{_checks_that(band, 'include')} no policy that {missing} the deficit, "
+                "and this one does"
             ),
             policy_class=band.policy_class,
             class_label=band.class_label,
@@ -545,18 +550,13 @@ def band_decision(
         )
 
     if design_count < MIN_DISTINCT_DESIGNS:
-        design_word = (
-            "distinct reform design"
-            if design_count == 1
-            else "distinct reform designs"
-        )
+        designs = "distinct design" if design_count == 1 else "distinct designs"
         return BandDecision(
             band=None,
             reason_code="too_few_designs",
             reason=(
-                f"the {band.n} pre-registered {band.class_label} rows are "
-                f"{design_count} {design_word}, and I show a range only when a "
-                f"class has at least {MIN_DISTINCT_DESIGNS}"
+                f"{_checks_that(band, 'cover')} {design_count} {designs}, and I show a "
+                f"range only when there are at least {MIN_DISTINCT_DESIGNS}"
             ),
             policy_class=band.policy_class,
             class_label=band.class_label,
@@ -610,84 +610,65 @@ def _signed_billions(value: float) -> str:
     return f"{text[0]}${text[1:]}B"
 
 
+def _where_a_range_comes_from() -> str:
+    """The sentence under every "No error range" note: what would have made one."""
+    from fiscal_model.validation.preregistered import live_cases
+
+    return (
+        f"A range comes from how far the calculator has missed on {len(live_cases())} "
+        "option checks, which are standard CBO, JCT and Treasury options with published "
+        "scores that it was never tuned to."
+    )
+
+
 def format_band_caption(
     band: EmpiricalBand | None,
     *,
     point_estimate: float | None = None,
     reason: str = "",
-    outside_range: bool = False,
-    reason_code: str | None = None,
 ) -> str:
-    """One or two sentences: what the band is, and what it is not.
+    """What the error range is, or why there is none, for a reader.
 
-    Never a "validated within X%" claim — the number is always attached to its
-    class, its ``n`` and its tier.
+    Never a "validated within X%" claim: a miss is always attached to its kind of
+    policy, to how many checks it comes from, and to what those checks are.
     """
     if band is None:
-        base = "No error band"
-        if reason:
-            base += f": {reason}"
-        if reason_code == "too_few_designs":
-            return (
-                base
-                + ". The 44 pre-registered rows are the only tier that "
-                "measures this model's accuracy, and this class has too few "
-                "distinct designs to support a range."
-            )
-        if outside_range or reason_code in ("untested_sign", "step_size_out_of_range"):
-            return (
-                base
-                + ". The 44 pre-registered rows are the only tier that "
-                "measures this model's accuracy, and none of them scores a "
-                "reform of this size and direction."
-            )
-        return (
-            base
-            + ". The 44 pre-registered rows are the only tier that "
-            "measures this model's accuracy, and none of them scores a policy "
-            "of this kind."
-        )
+        return f"No error range: {reason}. {_where_a_range_comes_from()}"
 
+    words = POLICY_CLASS_WORDS.get(band.policy_class, band.class_label)
+    mean, worst = f"{band.mean_abs_pct_error:.1f}%", f"{band.max_abs_pct_error:.1f}%"
     if band.is_single_row:
         head = (
-            f"Pre-registered accuracy, {band.class_label}: the single "
-            f"pre-registered row of this class misses its published score by "
-            f"{band.mean_abs_pct_error:.1f}% (n=1 — one observation, not a "
-            f"distribution)."
+            f"The one option check on {words} misses its published score by {mean}, and "
+            "a single check says little about others."
         )
     else:
-        falls = "falls" if band.rows_inside_mean_band == 1 else "fall"
+        inside = band.rows_inside_mean_band
         head = (
-            f"Pre-registered accuracy, {band.class_label}: {band.n} "
-            f"pre-registered rows miss their published scores by "
-            f"{band.mean_abs_pct_error:.1f}% on average "
-            f"(median {band.median_abs_pct_error:.1f}%), worst "
-            f"{band.max_abs_pct_error:.1f}% — {band.rows_inside_mean_band} of "
-            f"the {band.n} {falls} inside the average."
+            f"The {band.n} option checks on {words} miss their published scores by {mean} "
+            f"on average (median {band.median_abs_pct_error:.1f}%) and by {worst} at worst; "
+            f"{inside} of the {band.n} {'misses' if inside == 1 else 'miss'} by no more than "
+            "the average."
         )
 
     if point_estimate is not None:
         low, high = band.inner_dollars(point_estimate)
         outer_low, outer_high = band.outer_dollars(point_estimate)
-        head += (
-            f" On this figure that is {_signed_billions(low)} to "
-            f"{_signed_billions(high)}"
-        )
+        head += f" On this figure that is {_signed_billions(low)} to {_signed_billions(high)}"
         if band.max_abs_pct_error > band.mean_abs_pct_error:
             head += (
-                f" typical, {_signed_billions(outer_low)} to "
-                f"{_signed_billions(outer_high)} at the worst row."
+                f" at the average miss, and {_signed_billions(outer_low)} to "
+                f"{_signed_billions(outer_high)} at the worst."
             )
         else:
-            # One row, or a class whose worst row *is* its mean. Printing the
+            # One check, or a class whose worst check is its mean. Printing the
             # same interval twice under two labels would read as two findings.
             head += "."
 
     return head + (
-        " Read off the pre-registered tier only, because the calibrated rows "
-        "were set from existing figures. It is the observed spread of this "
-        "model against published scores for this class of policy, not a "
-        "confidence interval."
+        " Option checks are standard CBO, JCT and Treasury options that the calculator "
+        "was never tuned to. The range shows how far it has missed on policies of this "
+        "kind, and it is not a confidence interval."
     )
 
 
@@ -1118,7 +1099,6 @@ def get_credibility_for_result(
     band = decision.band
     reason = decision.reason
     reason_code = decision.reason_code
-    outside_range = reason_code in ("untested_sign", "step_size_out_of_range")
     category = category_for_result(policy_name=policy_name, policy=policy)
     own = own_row_for(policy_name)
     unscored = no_published_score(policy_name)
@@ -1130,20 +1110,18 @@ def get_credibility_for_result(
         limitations.extend(curated)
     elif reason_code == "too_few_designs":
         limitations.append(
-            "The pre-registered rows of this class repeat too few distinct "
-            "designs to describe the class, so accuracy on this reform has "
-            "not been measured."
+            "The option checks on this kind of policy cover too few distinct designs to "
+            "describe it, so accuracy on this one has not been measured."
         )
-    elif outside_range:
+    elif reason_code in ("untested_sign", "step_size_out_of_range"):
         limitations.append(
-            "The pre-registered rows of this class test smaller "
-            "changes or changes of the other sign, so this model's accuracy on "
-            "a reform of this size has not been measured."
+            "The option checks on this kind of policy test smaller changes or changes in "
+            "the other direction, so accuracy on this one has not been measured."
         )
     elif band is None:
         limitations.append(
-            "No pre-registered row scores a policy of this class, "
-            "so this model's accuracy on one has not been measured."
+            "None of the option checks is on this kind of policy, so accuracy on this one "
+            "has not been measured."
         )
     if curated is None:
         for limitation in _category_entry_limitations(
@@ -1196,8 +1174,6 @@ def get_credibility_for_result(
             band,
             point_estimate=point_estimate,
             reason=reason,
-            outside_range=outside_range,
-            reason_code=reason_code,
         ),
         band_eligible=band is not None,
         no_band_reason_code=reason_code,

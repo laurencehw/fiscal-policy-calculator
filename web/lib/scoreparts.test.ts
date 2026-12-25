@@ -123,25 +123,32 @@ test("the conventional deficit is minus revenue and the behavioral response (rev
   assert.ok(first.revenue > 0 && first.behavioral < 0);
 });
 
-test("bandLine renders the range qualifier, withheld reason with link, or null", () => {
+test("bandLine gives the range and the misses behind it, or the reason there is none, or null", () => {
   const withBand = bandLine({
     uncertainty_low: -252.3,
     uncertainty_high: -210.6,
+    outer_low: -321.4,
+    outer_high: -141.5,
     n_tier1_rows: 11,
+    mean_abs_pct_error: 9,
+    max_abs_pct_error: 38.8,
     class_label: "ordinary rate change",
     no_band_reason: "",
   } as Credibility);
-  assert.ok(withBand && withBand.kind === "range");
-  assert.match(withBand.text, /^Typical error for this kind of policy: -\$252\.3B to -\$210\.6B, from 11 option checks on income tax rate changes\./);
-  assert.match(withBand.text, /This is how far the calculator has missed on similar policies, not a statistical interval\.$/);
-  assert.doesNotMatch(withBand.text, /confidence|margin of error/i);
+  assert.deepEqual(withBand, {
+    kind: "range",
+    text:
+      "Error range: -$252.3B to -$210.6B. The 11 option checks on income tax rate changes missed their published " +
+      "scores by 9.0% on average, and the range applies that miss to the figure above. The worst check missed by " +
+      "38.8%, which would mean -$321.4B to -$141.5B. This is not a statistical interval.",
+  });
 
   const withheld = bandLine({
     uncertainty_low: null,
     uncertainty_high: null,
     n_tier1_rows: 0,
     class_label: null,
-    no_band_reason: "the 4 pre-registered AGI-inclusive surtax rows are 2 distinct reform designs, and I show a range only when a class has at least 3",
+    no_band_reason: "the 4 option checks on income surtaxes cover 2 distinct designs, and I show a range only when there are at least 3",
     no_band_reason_code: "too_few_designs",
     withheld_class: "agi_inclusive_surtax",
     withheld_class_label: "AGI-inclusive surtax",
@@ -150,8 +157,8 @@ test("bandLine renders the range qualifier, withheld reason with link, or null",
   } as Credibility);
   assert.deepEqual(withheld, {
     kind: "withheld",
-    text: "No error range: the 4 pre-registered AGI-inclusive surtax rows are 2 distinct reform designs, and I show a range only when a class has at least 3.",
-    linkText: "See the 4 AGI-inclusive surtax rows",
+    text: "No error range: the 4 option checks on income surtaxes cover 2 distinct designs, and I show a range only when there are at least 3.",
+    linkText: "See the option checks by kind of policy",
     href: "/audit#by-class",
   });
 
@@ -160,7 +167,7 @@ test("bandLine renders the range qualifier, withheld reason with link, or null",
     uncertainty_high: null,
     n_tier1_rows: 0,
     class_label: null,
-    no_band_reason: "no pre-registered row scores a tariff",
+    no_band_reason: "none of the option checks is on a tariff",
     no_band_reason_code: "no_class_rows",
     withheld_class: null,
   } as Credibility);
@@ -172,7 +179,7 @@ test("bandLine renders the range qualifier, withheld reason with link, or null",
     uncertainty_high: null,
     n_tier1_rows: 0,
     class_label: null,
-    no_band_reason: "no pre-registered row scores an estate-tax reform",
+    no_band_reason: "none of the option checks is on the estate tax",
   } as Credibility);
   assert.equal(legacyNoBand, null);
 });

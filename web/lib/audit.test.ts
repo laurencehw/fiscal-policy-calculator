@@ -255,7 +255,8 @@ test("byClassTable shows design and range columns only when distinct_designs is 
   };
   const freshTable = byClassTable(fresh);
   assert.equal(freshTable.showDesignColumns, true);
-  assert.ok(freshTable.ruleSentence && freshTable.ruleSentence.includes(`${MIN_DISTINCT_DESIGNS} distinct reform designs`));
+  assert.ok(freshTable.ruleSentence && freshTable.ruleSentence.includes(`${MIN_DISTINCT_DESIGNS} distinct designs`));
+  assert.deepEqual(freshTable.rows.map((row) => row.label), ["Income tax rate changes", "Payroll tax changes"]);
   assert.equal(freshTable.rows[0].distinct_designs, 4);
   assert.equal(freshTable.rows[0].range_shown, "Yes, for deficit-reducing reforms");
   assert.equal(freshTable.rows[1].distinct_designs, 2);

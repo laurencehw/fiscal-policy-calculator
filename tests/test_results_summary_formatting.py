@@ -146,14 +146,14 @@ def test_build_credibility_html_keeps_the_band_and_the_row_apart():
             own_row_abs_pct_error=89.2,
             own_row_caption="Unfitted reconstruction, 89.2% from -$1.43T (CBO).",
             holdout_status="post_lock_holdout",
-            caption="Out-of-sample accuracy, payroll: 2 pre-registered rows.",
+            caption="The 2 option checks on payroll tax changes miss their published scores.",
             limitations=["Known limitation <must escape>"],
         )
     )
 
     assert "Accuracy evidence" in html
     assert "Policy class: <strong>payroll</strong>" in html
-    assert "Out-of-sample rows: <strong>2</strong>" in html
+    assert "Option checks: <strong>2</strong>" in html
     assert "Mean error: <strong>±7.8%</strong>" in html
     assert "Typical: <strong>-$1,040B to -$960B</strong>" in html
     assert "Worst row: <strong>-$1,200B to -$800B</strong>" in html
@@ -183,19 +183,19 @@ def test_build_credibility_html_says_when_there_is_no_band():
             median_abs_pct_error=None,
             max_abs_pct_error=None,
             rows_inside_mean_band=None,
-            no_band_reason="no pre-registered row scores a bundle",
+            no_band_reason="none of the option checks is on a bundle",
             own_row_policy_id="tcja_full_extension",
             own_row_tier="fitted",
             own_row_tier_label="Calibrated reference",
             own_row_abs_pct_error=0.4,
             own_row_caption="Calibrated to reproduce $4.60T (CBO).",
             holdout_status="not_applicable_calibrated",
-            caption="No out-of-sample band: no pre-registered row scores a bundle.",
+            caption="No error range: none of the option checks is on a bundle.",
             limitations=[],
         )
     )
 
-    assert "<strong>No out-of-sample band</strong> for this policy class" in html
+    assert "<strong>No error range</strong> for this kind of policy" in html
     assert "Calibrated reference" in html
     assert "Calibrated to reproduce $4.60T" in html
     assert "Mean error" not in html

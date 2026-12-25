@@ -523,16 +523,16 @@ entries:
       - web/lib/tiers.ts
 
   - id: error-band
-    term: Error band
+    term: Error range
     group: Checking the numbers
     short_def: >-
-      A range showing how far this calculator has missed published scores on
-      similar option checks, not a statistical interval.
+      A range around an estimate that shows how far this calculator has missed
+      published scores on similar policies. It is not a statistical interval.
     plain_explanation: >-
-      I show a class error range only when option checks cover enough distinct
-      reform designs of the same fiscal sign, and I withhold it for changes
-      larger than the rows tested or for rate cuts when only increases were
-      tested.
+      The range applies the average miss on the option checks of the same kind.
+      I show one only when those checks cover enough distinct designs that move
+      the deficit the same way. I leave it out for a change larger than the ones
+      checked, and for a rate cut where the checks are all increases.
     related:
       - /audit#by-class
       - /explore

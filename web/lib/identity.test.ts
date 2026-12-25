@@ -63,7 +63,7 @@ test("a policy with no own row takes the class band, withheld-class notice, or n
         n_tier1_rows: 0,
         own_row_tier: null,
         class_label: null,
-        no_band_reason: "the 4 pre-registered AGI-inclusive surtax rows are 2 distinct reform designs, and I show a range only when a class has at least 3",
+        no_band_reason: "the 4 option checks on income surtaxes cover 2 distinct designs, and I show a range only when there are at least 3",
         no_band_reason_code: "too_few_designs",
         withheld_class: "agi_inclusive_surtax",
         withheld_class_label: "AGI-inclusive surtax",
@@ -76,7 +76,26 @@ test("a policy with no own row takes the class band, withheld-class notice, or n
   );
   assert.equal(synthWithheld.tier, "none");
   assert.equal(synthWithheld.withheldClass, true);
-  assert.match(synthWithheld.limitation, /^The 4 pre-registered AGI-inclusive surtax rows are 2 distinct reform designs/);
+  assert.equal(
+    synthWithheld.limitation,
+    "The 4 option checks on income surtaxes cover 2 distinct designs, and I show a range only when there are at least 3.",
+  );
+
+  // A policy no option check is on: the same full sentence.
+  const noClass = estimateIdentity(
+    {
+      budget_window: "FY2026-2035",
+      baseline_vintage: "February 2026",
+      credibility: {
+        n_tier1_rows: 0,
+        own_row_tier: null,
+        no_band_reason: "none of the option checks is on a tariff",
+        no_band_reason_code: "no_class_rows",
+      } as Credibility,
+    },
+    "model",
+  );
+  assert.equal(noClass.limitation, "None of the option checks is on a tariff.");
 
   // Works against both committed site_data (class band) and freshly exported site_data (withheld_class).
   const live = estimateIdentity(noRow.conventional, "model");
@@ -242,7 +261,7 @@ test("tierBadge links own benchmark rows to #bench-<id>, falls back to tier card
           withheld_class_label: "payroll",
           withheld_class_rows: 8,
           withheld_class_designs: 2,
-          no_band_reason: "the 8 pre-registered payroll rows are 2 distinct reform designs, and I show a range only when a class has at least 3",
+          no_band_reason: "the 8 option checks on payroll tax changes cover 2 distinct designs, and I show a range only when there are at least 3",
           no_band_reason_code: "too_few_designs",
         } as Credibility,
       },
@@ -253,7 +272,7 @@ test("tierBadge links own benchmark rows to #bench-<id>, falls back to tier card
   assert.equal(withheldBadge.key, "none");
   assert.equal(withheldBadge.label, "No benchmark");
   assert.equal(withheldBadge.href, "/audit#by-class");
-  assert.match(withheldBadge.title, /8 pre-registered payroll rows/);
+  assert.match(withheldBadge.title, /8 option checks on payroll tax changes/);
 
   const noneBadge = tierBadge(
     estimateIdentity(
