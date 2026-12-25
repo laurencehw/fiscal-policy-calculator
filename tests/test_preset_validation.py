@@ -8,6 +8,8 @@ breaks on a rename that is not a defect.
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from fiscal_model.app_data import PRESET_POLICIES
@@ -187,7 +189,7 @@ def test_a_tier_1_row_is_reported_as_out_of_sample_not_as_fitted():
     assert badge["calibrated_to_target"] is True
     assert badge["tier"] == TIER_OUT_OF_SAMPLE
     assert "Out-of-sample prediction" in badge["caption"]
-    assert "pre-registered" in badge["caption"]
+    assert "recorded before the calculator was run on it" in badge["caption"]
 
 
 def test_a_range_target_reports_containment_rather_than_a_percentage(monkeypatch):
@@ -195,7 +197,7 @@ def test_a_range_target_reports_containment_rather_than_a_percentage(monkeypatch
     assert inside is not None
     assert inside["within_range"] is True
     assert inside["rating_label"] == "Within published range"
-    assert "not a measure of accuracy" in inside["caption"]
+    assert "inside it, so the percentage is only its distance" in inside["caption"]
 
     # No page is compared with a range it falls outside since the 15% corporate
     # page took a single July 2026 figure (2026-12-23), so the older row is
@@ -266,8 +268,29 @@ def test_the_reciprocal_tariff_is_inside_its_published_range():
     assert badge is not None
     assert badge["within_range"] is True
     assert badge["rating_label"] == "Within published range"
+    assert "Published range -$1.40T to -$1.80T" in badge["caption"], badge["caption"]
     assert "is inside it" in badge["caption"], badge["caption"]
-    assert "not a measure of accuracy" in badge["caption"], badge["caption"]
+
+
+def test_a_caption_names_the_organization_and_nothing_else():
+    """The source line is a citation. Quoted whole it gave captions two sets of
+    brackets, and cut to a length it stopped in the middle of a title."""
+    for preset_id in PRESET_ID_TO_SCORECARD_ID:
+        badge = get_validation_badge(preset_id)
+        assert "…" not in badge["caption"], badge["caption"]
+        assert re.search(r"\([^()]*\(", badge["caption"]) is None, badge["caption"]
+
+    def named(preset_id: str) -> str:
+        return re.search(r"\(([^)]*)\)", get_validation_badge(preset_id)["caption"]).group(1)
+
+    assert named("amt-repeal-corporate") == "Joint Committee on Taxation"
+    assert named("tariff-china-60pct") == "Committee for a Responsible Federal Budget"
+    assert named("amt-extend-tcja-relief") == "Congressional Research Service"
+    assert named("aca-ptc-extend-enhanced") == (
+        "Congressional Budget Office and Joint Committee on Taxation"
+    )
+    assert named("top-rate-39-6") == "U.S. Treasury"
+    assert named("pillar-two-adoption") == "reference figure"
 
 
 def test_a_model_estimate_target_says_so():

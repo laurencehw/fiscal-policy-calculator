@@ -168,6 +168,11 @@ test("benchSources returns only houses from published rows and ignores model_est
   // Neither does a row whose figure no document prints, whatever its source line says.
   assert.deepEqual(benchSources([{ official_source: "CBO", provenance: "line_item", target_is_published: false }], null), []);
 
+  // Every organization in the data is on the list.
+  for (const entry of entries.filter((e) => notPublishedNote(e) === null)) {
+    assert.ok(benchSources([entry], null).length > 0, `${entry.policy_id}: ${entry.official_source}`);
+  }
+
   // Unrecognized sources are omitted rather than guessed.
   assert.deepEqual(benchSources([{ official_source: "Biden proposal", provenance: "secondhand" }], null), []);
 });

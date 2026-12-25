@@ -26,6 +26,7 @@ const SPOKEN_NAMES: Record<string, string> = {
   CRFB: "the Committee for a Responsible Federal Budget",
   "Committee for a Responsible Federal Budget": "the Committee for a Responsible Federal Budget",
   "Congressional Research Service": "the Congressional Research Service",
+  "Penn Wharton Budget Model": "the Penn Wharton Budget Model",
   "Tax Policy Center": "the Tax Policy Center",
   "Yale Budget Lab": "the Yale Budget Lab",
 };

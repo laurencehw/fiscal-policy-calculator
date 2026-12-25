@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from fiscal_model.app_data import CBO_SCORE_MAP
@@ -91,6 +93,42 @@ def test_an_unpublished_figure_names_no_organization_date_or_document():
         published = row.target_is_published
         assert (row.official_source != UNPUBLISHED_FIGURE_SOURCE) is published, row.policy_id
         assert published or (row.benchmark_date, row.benchmark_url) == (None, None), row.policy_id
+
+
+#: How each organization's name is written in a source line or a source record.
+ORGANIZATIONS = {
+    "CBO": r"\bCBO\b|Congressional Budget Office",
+    "JCT": r"\bJCT\b|Joint Committee on Taxation",
+    "Treasury": r"Treasury",
+    "OMB": r"Office of Management and Budget|President's budget",
+    "CRS": r"\bCRS\b|Congressional Research Service",
+    "Tax Foundation": r"Tax Foundation",
+    "Tax Policy Center": r"\bTPC\b|Tax Policy Center",
+    "Penn Wharton": r"\bPWBM\b|Penn Wharton",
+    "CRFB": r"\bCRFB\b|Committee for a Responsible Federal Budget",
+}
+
+
+def test_a_figure_is_credited_to_the_organization_in_its_source_record():
+    """Two rows kept their old credit after their figure moved to another
+    organization's document. The link went to the right one."""
+
+    def named(text: str) -> set[str]:
+        return {name for name, pattern in ORGANIZATIONS.items() if re.search(pattern, text)}
+
+    credits = [(e.policy_id, e.official_source) for e in cached_default_scorecard().entries
+               # CBO's volumes print estimates by JCT, and the option checks credit JCT.
+               if e.target_is_published and e.category != "Generic"]
+    credits += [(PRESET_ID_TO_SCORECARD_ID[ALL_ID_BY_LABEL[label]], entry["source"])
+                for label, entry in CBO_SCORE_MAP.items()
+                if ALL_ID_BY_LABEL[label] in PRESET_ID_TO_SCORECARD_ID
+                and entry["source"] != UNPUBLISHED_FIGURE_SOURCE]
+    checked = 0
+    for row_id, credit in credits:
+        if (record := source_for(row_id)) is not None:
+            assert named(credit) & named(record.publisher), (row_id, credit, record.publisher)
+            checked += 1
+    assert checked > 80
 
 
 def test_a_starting_package_can_hold_only_figures_a_source_prints():

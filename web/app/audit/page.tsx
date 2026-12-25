@@ -43,7 +43,7 @@ import {
   tierOf,
   type Tier,
 } from "@/lib/data";
-import { presetDisplayName } from "@/lib/format";
+import { presetDisplayName, spokenNames } from "@/lib/format";
 import { estimateIdentity } from "@/lib/identity";
 import { pageMeta } from "@/lib/meta";
 import { API_BASE } from "@/lib/research";
@@ -113,7 +113,8 @@ export default function AuditPage() {
         <span className="eyebrow">Audit</span>
         <h1>How close the calculator sits to published scores</h1>
         <p className="sentence">
-          I compare my estimates with scores that {sources.length ? joinList(sources) : "agencies and research groups"}{" "}
+          I compare my estimates with scores that{" "}
+          {sources.length ? joinList(sources.flatMap(spokenNames)) : "agencies and research groups"}{" "}
           published. I keep three kinds of check apart, because each answers a different question.
           {unpublished
             ? ` For ${unpublished} of the ${entries.length} rows I found no published score, and each of them says so.`

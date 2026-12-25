@@ -32,6 +32,7 @@ route.
 
 from __future__ import annotations
 
+import re
 from functools import lru_cache
 
 from fiscal_model.preset_ids import (
@@ -465,6 +466,11 @@ def _scorecard_index() -> dict[str, dict]:
     Streamlit reruns or API hits never trigger a re-validation.
     """
     from fiscal_model.validation import cached_default_scorecard
+    from fiscal_model.validation.benchmark_sources import source_for
+
+    def publisher(policy_id: str) -> str:
+        record = source_for(policy_id)
+        return record.publisher if record is not None else ""
 
     summary = cached_default_scorecard()
     return {
@@ -477,6 +483,7 @@ def _scorecard_index() -> dict[str, dict]:
             "model": e.model_10yr_billions,
             "scored_window": e.scored_window,
             "source": e.official_source,
+            "publisher": publisher(e.policy_id),
             "url": e.benchmark_url,
             "category": e.category,
             "provenance": e.provenance,
@@ -542,24 +549,16 @@ def _money(billions: float) -> str:
     return f"{sign}${value:.0f}B"
 
 
-#: Longest source name a caption will carry. Several are a full citation with a
-#: title and a parenthetical; a badge has one line.
-_SOURCE_MAX_CHARS = 44
-
-
 def _source(entry: dict) -> str:
-    """Short estimator name: the first clause, capped."""
-    text = str(entry.get("source") or "").strip()
-    if not text:
-        return "the published estimate"
-    head = text.split(",")[0].strip()
-    # Several sources put a comma *inside* a parenthetical ("Tax Foundation
-    # (tracker, 2025)"); cutting there leaves an unclosed bracket.
-    if head.count("(") != head.count(")"):
-        head = text
-    if len(head) > _SOURCE_MAX_CHARS:
-        head = head[: _SOURCE_MAX_CHARS - 1].rstrip() + "…"
-    return head
+    """Who published the row's figure, and nothing about the document.
+
+    The scorecard's source line is a citation, with a title, a table or a date
+    in it. The source record behind the row gives the organization by itself.
+    """
+    if not entry["target_is_published"]:
+        return "reference figure"
+    name = str(entry.get("publisher") or entry.get("source") or "the published estimate")
+    return re.split(r",| \(", name, maxsplit=1)[0].strip().replace(" / ", " and ")
 
 
 def _range_clause(entry: dict) -> str:
@@ -567,16 +566,16 @@ def _range_clause(entry: dict) -> str:
     low, high = entry.get("range_low"), entry.get("range_high")
     if low is None or high is None:
         return ""
-    bounds = f"[{_money(low)}, {_money(high)}]"
-    model = _money(entry["model"])
+    near, far = sorted((low, high), key=abs)
+    lead = f" Published range {_money(near)} to {_money(far)}: the model's {_money(entry['model'])} is"
     if entry.get("within_range"):
         return (
-            f" Published range {bounds}: the model's {model} is inside it, so "
-            "the % is a distance from an anchor, not a measure of accuracy."
+            f"{lead} inside it, so the percentage is only its distance from one "
+            "published figure."
         )
     distance = entry.get("range_distance")
     gap = f" by {_money(distance)}" if distance else ""
-    return f" Published range {bounds}: the model's {model} is outside it{gap}."
+    return f"{lead} outside it{gap}."
 
 
 def _provenance_clause(entry: dict) -> str:
@@ -617,7 +616,7 @@ def _caption(entry: dict, tier: str) -> str:
     elif tier == TIER_OUT_OF_SAMPLE:
         head = (
             f"Out-of-sample prediction, {entry['abs_pct']:.1f}% from {official} "
-            f"({source}) — pre-registered before it was scored."
+            f"({source}) — recorded before the calculator was run on it."
         )
     else:
         head = (

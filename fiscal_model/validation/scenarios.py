@@ -951,7 +951,7 @@ AMT_VALIDATION_SCENARIOS_COMPARE = {
         "description": "Repeal corporate AMT (CAMT)",
         "policy_factory": create_repeal_corporate_amt,
         "expected_10yr": 220.0,
-        "source": "CBO",
+        "source": "Joint Committee on Taxation (JCX-18-22)",
         "notes": "Repeal 15% book minimum tax from IRA 2022",
     },
     "amt_repeal_current_law": {
@@ -1777,7 +1777,7 @@ TRADE_VALIDATION_SCENARIOS_COMPARE = {
         "description": "Trump 60% China tariff",
         "preset": "\U0001f3ed Trump 60% China Tariff (-$650B)",
         "policy_factory": create_trump_china_60,
-        "official_source": "Tax Foundation",
+        "official_source": "Committee for a Responsible Federal Budget",
         "benchmark_date": "2024",
         "benchmark_url": None,
         # Lane L8: the fitted 50% coverage constant is deleted. The rate is

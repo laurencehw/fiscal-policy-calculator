@@ -313,10 +313,12 @@ const BENCH_SOURCE_RULES: readonly [RegExp, string][] = [
   [/\bCBO\b|Congressional Budget Office/i, "CBO"],
   [/\bJCT\b|Joint Committee on Taxation/i, "JCT"],
   [/\bTreasury\b/i, "Treasury"],
+  [/President's budget/i, "OMB"],
   [/Penn Wharton Budget Model|\bPWBM\b/i, "Penn Wharton Budget Model"],
   [/Tax Foundation/i, "Tax Foundation"],
+  [/Tax Policy Center/i, "Tax Policy Center"],
   [/Social Security Trustees/i, "Social Security Trustees"],
-  [/\bCRFB\b/i, "CRFB"],
+  [/\bCRFB\b|Committee for a Responsible Federal Budget/i, "CRFB"],
 ];
 
 /**
