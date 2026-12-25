@@ -129,16 +129,20 @@ test("the opening sentence claims matched years only where the check ran on them
   // Penn Wharton scored other years than this check ran on, and Tax Foundation the same ones.
   assert.match(
     disagreementLead(OTHER_YEARS, "Penn Wharton"),
-    /Asked the same question for FY2026-2035 rather than FY2025-2034, the calculator is 1\.1% from Penn Wharton\.$/,
+    /Asked the same question for FY2026-2035 rather than FY2025-2034, the calculator is 1\.1% from Penn Wharton's figure\.$/,
   );
-  assert.match(disagreementLead(forPreset("corporate-15pct")!, "Tax Foundation"), /Asked the same question, the calculator is/);
+  // The document stays in the table's last row; the sentence names the organization.
+  assert.match(
+    disagreementLead(forPreset("corporate-15pct")!, "Tax Foundation (Options 3.0, Option 48)"),
+    /^This page and Tax Foundation are .* Asked the same question, the calculator is \d+\.\d% from Tax Foundation's figure\.$/,
+  );
   assert.match(
     disagreementLead(forPreset("amt-extend-tcja-relief")!, "CRS"),
-    /^The calculator is \d+\.\d% from CRS\. The published figure covers FY2025-2034, and the calculator was run on FY2026-2035\.$/,
+    /^The calculator is \d+\.\d% from CRS's figure\. The published figure covers FY2025-2034, and the calculator was run on FY2026-2035\.$/,
   );
   assert.match(
     disagreementLead(forPreset("tariff-auto-25pct")!, "Tax Foundation"),
-    /not a check: the two cover different policies as well as different years, and the calculator is/,
+    /^Tax Foundation's figure is a related estimate, not a check: the two cover different policies as well as different years, and the calculator is/,
   );
 });
 

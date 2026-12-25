@@ -115,6 +115,10 @@ test("Explore warns when Build will list the policy at another figure (second re
   assert.match(note, /-\$245\.9B, Treasury's published score, not the calculator's -\$309\.8B/);
   // Build opens on the calculator's total even where it scores only part of a package.
   assert.match(note, /Build leads with the calculator's own total and shows that sum beside it\.$/);
+  assert.match(
+    buildPriceNote({ score: -148.8, source: "CBO/JCT (pub. 60557), Option 63", cbo_published: true }, -110.2, money),
+    /-\$148\.8B, CBO and JCT's published score, not the calculator's/,
+  );
   assert.equal(buildPriceNote({ score: -309.8, source: "Treasury" }, -309.76, money), "");
   assert.equal(buildPriceNote(null, -309.76, money), "");
   // Without a published score, Build lists the calculator's own figure, so there is nothing to explain.

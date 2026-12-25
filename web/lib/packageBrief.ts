@@ -3,7 +3,7 @@
 // the direction in words, the baseline and years, who produced the figure, the
 // key caveat and a stable link. An aggregate is never labeled as one agency's
 // score: a list-price sum names every source and says nobody scored the package.
-import { listOf, money, organization } from "./format";
+import { listOf, money, possessive, spokenNames } from "./format";
 import type { PackageEstimate } from "./packageEstimate";
 import { publishedText } from "./publishedRange";
 
@@ -26,15 +26,16 @@ export function briefSource(e: PackageEstimate): string {
   }
   const own = e.components.filter((c) => c.sourceStatus === "calculator").length;
   const others = e.components.filter((c) => c.sourceStatus !== "calculator");
-  const producers = [...new Set(others.map((c) => organization(c.producer)).filter(Boolean))];
+  const producers = [...new Set(others.flatMap((c) => spokenNames(c.producer)))];
   const unpublished = e.components.some((c) => c.sourceStatus === "unpublished");
   const what = unpublished ? "reference prices, not all of them published estimates" : "published estimates";
   const only = e.components.length === 1 ? e.components[0] : null;
+  const theirs = possessive(producers.length ? listOf(producers) : "a published estimate");
   if (only?.range) {
-    return `Source: the smaller end of ${producers[0]}'s published range for this one policy, ${publishedText(only.amount, only.range)}, as listed in the Fiscal Policy Calculator.`;
+    return `Source: the smaller end of ${theirs} published range for this one policy, ${publishedText(only.amount, only.range)}, as listed in the Fiscal Policy Calculator.`;
   }
   if (only) {
-    return `Source: ${producers[0] ?? "a published estimate"}'s standalone estimate of this one policy, as listed in the Fiscal Policy Calculator.`;
+    return `Source: ${theirs} standalone estimate of this one policy, as listed in the Fiscal Policy Calculator.`;
   }
   const ownPart = own
     ? `, plus the calculator's own ${own === 1 ? "score of 1 policy that has" : `scores of ${own} policies that have`} no published one`

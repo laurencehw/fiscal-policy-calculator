@@ -11,6 +11,7 @@ import {
   type FigureTierKey,
 } from "./tiers";
 import { publishedWindow } from "./comparisonYears";
+import { possessive, spokenSource } from "./format";
 import { pluralClass } from "./takeaway";
 import type { Credibility, LawStatus } from "./types";
 
@@ -153,15 +154,13 @@ export function classBandSentence(
  * its publisher where known; every other tier uses its plain description.
  */
 function limitationForTier(tier: string, cred: Credibility, publisher?: string | null): string {
+  const who = publisher?.trim() ? possessive(spokenSource(publisher)) : "a";
   if (tier === "out_of_sample") {
-    const who = publisher?.trim();
-    const against = who ? `${who}'s published score for this option` : "a published score for this option";
+    const against = `${who} published score for this option`;
     return `Checked against ${against}, not tuned to match. Part of a set of standard options whose misses I studied to improve the model.`;
   }
   if (tier === "reconstruction") {
-    const who = publisher?.trim();
-    const what = cred.own_row_range_billions ? "published range" : "published score";
-    const against = who ? `${who}'s ${what}` : `a ${what}`;
+    const against = `${who} ${cred.own_row_range_billions ? "published range" : "published score"}`;
     return `Checked against ${against} for a real proposal, tariff or enacted law, not tuned to match. Part of a more varied set than the option checks, one that includes most of the tax cuts.`;
   }
   if (tier === "fitted") return "Set from an existing figure for the policy, so how close it comes says nothing about accuracy.";

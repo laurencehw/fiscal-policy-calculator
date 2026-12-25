@@ -21,6 +21,42 @@ export function organization(source: string): string {
   return source.split(/[,(]/)[0].trim();
 }
 
+/** Names a sentence spells out, or that take "the". A name that is not here reads as written. */
+const SPOKEN_NAMES: Record<string, string> = {
+  CRFB: "the Committee for a Responsible Federal Budget",
+  "Committee for a Responsible Federal Budget": "the Committee for a Responsible Federal Budget",
+  "Congressional Research Service": "the Congressional Research Service",
+  "Tax Policy Center": "the Tax Policy Center",
+  "Yale Budget Lab": "the Yale Budget Lab",
+};
+
+/** Each organization behind a source, as a sentence names it: "CBO" and "JCT" for "CBO/JCT (pub. 60557), Option 63". */
+export function spokenNames(source: string): string[] {
+  return organization(source)
+    .split("/")
+    .map((name) => name.trim())
+    .filter(Boolean)
+    .map((name) => SPOKEN_NAMES[name] ?? name);
+}
+
+/**
+ * Who published a figure, for use inside a sentence: "CBO and JCT", "the Tax Policy
+ * Center". The document is left out; tags, table rows and links carry it.
+ */
+export function spokenSource(source: string): string {
+  return listOf(spokenNames(source));
+}
+
+/** "CBO's", "the Tax Policy Center's". A word that ends in s takes the apostrophe alone; initials do not. */
+export function possessive(name: string): string {
+  return name.endsWith("s") ? `${name}'` : `${name}'s`;
+}
+
+/** The same words with a capital first letter, to start a sentence. */
+export function capitalized(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 /** What a deficit-convention figure means, in words. */
 export function direction(billions: number): string {
   if (billions > 0) return "adds to the deficit";

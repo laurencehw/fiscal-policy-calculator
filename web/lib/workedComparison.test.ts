@@ -146,7 +146,7 @@ test("the reporter export carries every figure, the steps, the text to quote and
     { date: "2026-12-07", ref: "2026-12-07-bc62d88445e8", value: 740.3 },
   ];
   const text = workedExport(w, d, { link: "https://x.test/explore/salt-cap-repeal/worked", snapshot: "2026-12-12-c788c515eace", history, site: "https://x.test", presetId: "salt-cap-repeal" });
-  for (const piece of ["+$740.3B", "+$786.5B", "19.2%", "14.2%", `- Calculator on ${pub.source}'s terms (CY2027-2036): +$786.5B`, `- ${pub.source} (CY2027-2036): +$916.3B`, w.reporterSentence, "https://x.test/explore/salt-cap-repeal?v=2026-12-07-bc62d88445e8", "not an official score"]) {
+  for (const piece of ["+$740.3B", "+$786.5B", "19.2%", "14.2%", "- Calculator on Tax Foundation's terms (CY2027-2036): +$786.5B", `- ${pub.source}, CY2027-2036: +$916.3B`, w.reporterSentence, "https://x.test/explore/salt-cap-repeal?v=2026-12-07-bc62d88445e8", "not an official score"]) {
     assert.ok(text.includes(piece), piece);
   }
 });

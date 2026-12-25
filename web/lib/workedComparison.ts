@@ -8,7 +8,7 @@
 import { sameYears } from "./comparisonYears";
 import { SOURCES, type Disagreement, type Source } from "./disagreement";
 import { longDate } from "./share";
-import { listOf, money, organization } from "./format";
+import { capitalized, listOf, money, possessive, spokenSource } from "./format";
 
 export type WorkedSpec = {
   /** The scorecard row the page is checked against. */
@@ -95,8 +95,7 @@ function abs(billions: number): string {
 
 /** "Modeling and data": the sources in one phrase, with a capital on the first. */
 function named(sources: Source[]): string {
-  const text = listOf(sources.map((s) => SOURCES[s].label.toLowerCase()));
-  return text.charAt(0).toUpperCase() + text.slice(1);
+  return capitalized(listOf(sources.map((s) => SOURCES[s].label.toLowerCase())));
 }
 
 /** The worked comparison for one proposal, or null when its page shows no disagreement to explain. */
@@ -111,7 +110,7 @@ export function workedComparison(args: {
   matchedTerms: string;
 }): Worked | null {
   const { d, spec } = args;
-  const { published: theirs, run, same } = d.years;
+  const { published: covered, run, same } = d.years;
   const first = d.steps[0];
   const last = d.steps[d.steps.length - 1];
   if (!first || !last || d.steps.length < 2) return null;
@@ -121,11 +120,12 @@ export function workedComparison(args: {
   const biggest = moves.reduce((a, b) => (Math.abs(b.change ?? 0) > Math.abs(a.change ?? 0) ? b : a));
   const answer = biggest.sources;
   const gapDollars = last.value - first.value;
-  const who = organization(args.producer);
+  const who = spokenSource(args.producer);
+  const theirs = possessive(who);
   const pageTerms = `${args.pageWindow}, ${args.pageBaseline}`;
-  const question = `The calculator puts ${args.name} at ${money(first.value)} (${pageTerms}). ${who} puts it at ${money(last.value)}, ${pct(d.visiblePct)} apart. Before you open the answer, which do you think explains most of that ${abs(gapDollars)}: ${SOURCES.modeling.label.toLowerCase()}, ${SOURCES.values.label.toLowerCase()}, ${SOURCES.data.label.toLowerCase()}, or more than one of them?`;
+  const question = `The calculator puts ${args.name} at ${money(first.value)} (${pageTerms}). ${capitalized(who)} puts it at ${money(last.value)}, ${pct(d.visiblePct)} apart. Before you open the answer, which do you think explains most of that ${abs(gapDollars)}: ${SOURCES.modeling.label.toLowerCase()}, ${SOURCES.values.label.toLowerCase()}, ${SOURCES.data.label.toLowerCase()}, or more than one of them?`;
   // The check can run on other years than the published figure covers, and the brief says so.
-  const asked = same === false ? `Asked ${who}'s question for ${run} rather than ${theirs}` : `Asked ${who}'s own question (${args.matchedTerms})`;
+  const asked = same === false ? `Asked ${theirs} question for ${run} rather than ${covered}` : `Asked ${theirs} own question (${args.matchedTerms})`;
   const remains = same === false ? "with the years still different" : "on matched terms";
   const once = same === false ? "once the calculator takes on the published estimate's terms, all but its years" : "once both estimates answer the same question";
   const askedToo = same === false ? `asked that question for ${run}` : "asked that question";
@@ -137,9 +137,9 @@ export function workedComparison(args: {
     ].join(" and ") || "terms";
   const lead = `The Fiscal Policy Calculator estimates that ${spec.subject} would ${first.value >= 0 ? "add" : "cut"} ${abs(first.value)} ${first.value >= 0 ? "to" : "from"} deficits over ${args.pageWindow} under current law.`;
   let reveal = `${named(answer)}. ${biggest.why}`;
-  let reporterSentence = `${lead} ${who} estimates ${money(last.value)}, ${pct(d.visiblePct)} apart. ${spec.remainder}`;
+  let reporterSentence = `${lead} ${capitalized(who)} estimates ${money(last.value)}, ${pct(d.visiblePct)} apart. ${spec.remainder}`;
   if (middle) {
-    const theirQuestion = `${lead} ${who}'s ${money(last.value)} answers a different question (${args.publishedTerms}); ${askedToo}, the calculator gives ${money(middle.value)}, ${pct(d.matchedPct)} apart`;
+    const theirQuestion = `${lead} ${capitalized(theirs)} ${money(last.value)} answers a different question (${args.publishedTerms}); ${askedToo}, the calculator gives ${money(middle.value)}, ${pct(d.matchedPct)} apart`;
     if (biggest === middle) {
       reveal = `${named(answer)}. ${asked}, the same calculator gives ${money(middle.value)}: that step alone is ${abs(middle.change ?? 0)} of the ${abs(gapDollars)}. What is left is ${abs(last.change ?? 0)}, ${pct(d.matchedPct)} ${remains}. So ${pct(d.visiblePct)} becomes ${pct(d.matchedPct)} ${once}.`;
       reporterSentence = `${theirQuestion}, so most of the gap is the choice of ${changed}, not a modeling error.`;
@@ -177,8 +177,8 @@ export function workedExport(w: Worked, d: Disagreement, opts: { link: string; s
     "",
     "Figures (billions of dollars over ten years; a positive figure adds to the deficit)",
     `- Calculator, ${w.pageTerms}: ${money(w.pageValue)}`,
-    ...(w.matched !== null ? [`- Calculator on ${w.producer}'s terms${d.years.same === false ? " except its years" : ""} (${w.matchedTerms}): ${money(w.matched)}`] : []),
-    `- ${w.producer} (${w.publishedTerms}): ${money(w.published)}`,
+    ...(w.matched !== null ? [`- Calculator on ${possessive(spokenSource(w.producer))} terms${d.years.same === false ? " except its years" : ""} (${w.matchedTerms}): ${money(w.matched)}`] : []),
+    `- ${w.producer}, ${w.publishedTerms}: ${money(w.published)}`,
     `- Apart as shown: ${pct(w.visiblePct)}; apart on ${d.years.same === false ? "those terms" : "matched terms"}: ${pct(w.matchedPct)}`,
     "",
     "Where the gap comes from",

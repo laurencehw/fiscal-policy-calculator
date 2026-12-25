@@ -1,6 +1,6 @@
 // Quoting guidance for a scored proposal: one sentence a reader can paste,
 // and a short list of guardrails built solely from the proposal's own fields.
-import { money } from "./format";
+import { capitalized, money, possessive, spokenSource } from "./format";
 import { PRE_2025_BASELINE } from "./identity";
 import { publishedText, type PublishedRange } from "./publishedRange";
 import { normalizeWindow } from "./scoreparts";
@@ -23,11 +23,6 @@ const PRE_2025_LAW_PHRASE = "the tax law in force before July 2025";
 
 function unsignedMoney(billions: number): string {
   return money(billions).replace(/^[+-]/, "");
-}
-
-function possessive(source: string): string {
-  const clean = source.trim();
-  return /s$/i.test(clean) ? `${clean}'` : `${clean}'s`;
 }
 
 function cleanWindow(window: string | null): string | null {
@@ -68,7 +63,7 @@ export function quoteGuide(args: {
   const pubWindow = args.published ? cleanWindow(args.published.window) : null;
 
   if (args.published !== null) {
-    const sourcePos = possessive(args.published.source);
+    const sourcePos = possessive(spokenSource(args.published.source));
     const { range } = args.published;
     const signedFigure = publishedText(args.published.billions, range);
     const windowPart = pubWindow ? ` over ${pubWindow}` : "";
@@ -77,9 +72,9 @@ export function quoteGuide(args: {
         `The calculator's number here was set from an existing figure, so quote ${sourcePos} published score of ${signedFigure}${windowPart} as the estimate.`,
       );
     } else if (range) {
-      parts.push(`${sourcePos} published estimate is a range, ${signedFigure}${windowPart}.`);
+      parts.push(`${capitalized(sourcePos)} published estimate is a range, ${signedFigure}${windowPart}.`);
     } else {
-      parts.push(`${sourcePos} published score is ${signedFigure}${windowPart}.`);
+      parts.push(`${capitalized(sourcePos)} published score is ${signedFigure}${windowPart}.`);
     }
     parts.push("Negative figures reduce the deficit and positive figures add to it.");
   } else {

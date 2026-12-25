@@ -1,6 +1,21 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanLabel, direction, dollars, listOf, money, plainDescription, presetDisplayName, shortLabel, withArticle } from "./format";
+import { buildCatalog, presets } from "./data";
+import {
+  capitalized,
+  cleanLabel,
+  direction,
+  dollars,
+  listOf,
+  money,
+  plainDescription,
+  possessive,
+  presetDisplayName,
+  shortLabel,
+  spokenNames,
+  spokenSource,
+  withArticle,
+} from "./format";
 
 test("money carries a sign and one decimal", () => {
   assert.equal(money(4581.937589), "+$4,581.9B");
@@ -24,6 +39,43 @@ test("a list of names reads as a sentence does", () => {
   assert.equal(listOf(["A"]), "A");
   assert.equal(listOf(["A", "B"]), "A and B");
   assert.equal(listOf(["A", "B", "C"]), "A, B and C");
+});
+
+test("a sentence names the organization with its article and leaves the document out", () => {
+  assert.equal(spokenSource("CBO/JCT (pub. 60557), Option 63"), "CBO and JCT");
+  assert.equal(spokenSource("CBO, Options 2025-2034, Option 62 alternative 1"), "CBO");
+  assert.equal(spokenSource("Tax Foundation (Options 3.0, Option 28)"), "Tax Foundation");
+  assert.equal(spokenSource("Tax Policy Center"), "the Tax Policy Center");
+  assert.equal(
+    spokenSource("CRFB / Tax Foundation / Yale Budget Lab"),
+    "the Committee for a Responsible Federal Budget, Tax Foundation and the Yale Budget Lab",
+  );
+  assert.equal(possessive(spokenSource("JCT (JCX-18-22)")), "JCT's");
+  assert.equal(possessive("Example Actuaries"), "Example Actuaries'");
+  assert.equal(capitalized(possessive(spokenSource("Tax Policy Center"))), "The Tax Policy Center's");
+});
+
+test("every organization behind a published figure has a name a sentence can use", () => {
+  // A new one fails here until someone decides whether it takes "the" (SPOKEN_NAMES in format.ts).
+  const decided = new Set([
+    "CBO",
+    "JCT",
+    "Treasury",
+    "Tax Foundation",
+    "the Committee for a Responsible Federal Budget",
+    "the Congressional Research Service",
+    "the Tax Policy Center",
+    "the Yale Budget Lab",
+  ]);
+  const sources = [
+    ...presets().filter((p) => p.cbo_published).map((p) => p.cbo_source ?? ""),
+    ...buildCatalog().filter((r) => r.cbo_published !== false).map((r) => r.source),
+  ];
+  assert.ok(sources.length > 60);
+  for (const source of sources) {
+    const names = spokenNames(source);
+    assert.ok(names.length > 0 && names.every((name) => decided.has(name)), source);
+  }
 });
 
 test("direction reads the deficit convention", () => {

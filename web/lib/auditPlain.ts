@@ -5,7 +5,7 @@
 // published estimates ledger, and no two groups are ever averaged together.
 import { gapPct, publishedOnlyNote } from "./audit";
 import { sameYears, termsOfRun } from "./comparisonYears";
-import { money } from "./format";
+import { money, possessive, spokenSource } from "./format";
 import { plottedRecords } from "./houses";
 import { publishedText } from "./publishedRange";
 import type { PublishedScore } from "./scoreparts";
@@ -279,7 +279,7 @@ export function spreadSentence(spread: ExpertSpread): string {
   const offNote = off ? ` ${off} other ${off === 1 ? "score uses" : "scores use"} a different window.` : "";
   const missing = spread.leftOut;
   const leftOut = missing
-    ? ` The range leaves out ${publishedText(missing.billions, missing.range)}${missing.window ? ` for ${missing.window}` : ""} (${missing.source}), the figure this proposal is compared with, because I have not yet checked it against its source.`
+    ? ` The range leaves out ${possessive(spokenSource(missing.source))} ${publishedText(missing.billions, missing.range)}${missing.window ? ` for ${missing.window}` : ""}, the figure this proposal is compared with, because I have not yet checked it against its source.`
     : "";
   if (spread.calculator === null || spread.inside === null) return `${base}${offNote}${leftOut}`;
   const where = spread.inside ? "inside" : "outside";

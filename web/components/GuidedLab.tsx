@@ -491,7 +491,7 @@ export function GuidedLab({
           <h3>3. Check it against a published score</h3>
           <p>
             {active.published
-              ? `Published score: ${money(active.published.figure)} (${active.published.source}${active.published.window ? `, ${active.published.window}` : ""})`
+              ? `Published score: ${money(active.published.figure)}, ${active.published.source}${active.published.window ? `, ${active.published.window}` : ""}`
               : active.noPublishedNote}{" "}
             · Tier: {tier.badge} · Close match is a test? Your answer:{" "}
             {progress.isTestAnswer === "yes" ? "Yes" : progress.isTestAnswer === "no" ? "No" : "Not answered"} · Key:{" "}

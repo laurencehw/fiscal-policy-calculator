@@ -164,7 +164,7 @@ test("positive figure and zero figure openings, with and without a baseline", ()
   );
 });
 
-test("possessive for a source ending in s takes an apostrophe only", () => {
+test("the sentence names each organization behind a source, and one ending in s takes an apostrophe only", () => {
   const fitted = quoteGuide({
     name: "Example Proposal",
     modelBillions: -3200,
@@ -186,13 +186,13 @@ test("possessive for a source ending in s takes an apostrophe only", () => {
     budgetWindow: "FY2026-2035",
     baseline: "CBO Feb 2026 baseline",
     tierKey: "reconstruction",
-    published: { source: "Example Economists/Jones-Summers", billions: -340, window: null },
+    published: { source: "Tax Policy Center/Jones-Summers (Table 3)", billions: -340, window: null },
     pre2025Law: false,
     url: SAMPLE_URL,
   });
   assert.equal(
     unfitted.sentence,
-    'The Fiscal Policy Calculator estimates that the proposal "Another Example Proposal" would reduce federal deficits by $200.0B over FY2026-2035, on the CBO Feb 2026 baseline. Example Economists/Jones-Summers\' published score is -$340.0B. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
+    'The Fiscal Policy Calculator estimates that the proposal "Another Example Proposal" would reduce federal deficits by $200.0B over FY2026-2035, on the CBO Feb 2026 baseline. The Tax Policy Center and Jones-Summers\' published score is -$340.0B. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
   );
 });
 

@@ -1,5 +1,6 @@
 // Explore's list as plain data, so the page can filter and sort it in the browser.
 import { comparisonYears, sameYears, yearsSentence } from "./comparisonYears";
+import { possessive, spokenSource } from "./format";
 import { publishedText, type PublishedRange } from "./publishedRange";
 import type { Credibility, LawStatus } from "./types";
 
@@ -182,8 +183,9 @@ export function buildPriceNote(
   if (!row || row.status?.pre_2025_law || row.cbo_published === false) return "";
   if (!Number.isFinite(row.score) || !Number.isFinite(calculator)) return "";
   if (Math.abs(row.score - calculator) < 0.05) return "";
+  const theirs = possessive(spokenSource(row.source));
   const whose = row.cbo_range
-    ? `the smaller end of ${row.source}'s published range (${publishedText(row.score, row.cbo_range)})`
-    : `${row.source}'s published score`;
+    ? `the smaller end of ${theirs} published range (${publishedText(row.score, row.cbo_range)})`
+    : `${theirs} published score`;
   return `In Build's sum of list prices this policy counts at ${money(row.score)}, ${whose}, not the calculator's ${money(calculator)}. Build leads with the calculator's own total and shows that sum beside it.`;
 }
