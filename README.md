@@ -291,6 +291,10 @@ Status-oriented endpoints use the same issue shape so dashboards can consume the
 
 ### Use as a Python library
 
+[`notebooks/example_usage.ipynb`](notebooks/example_usage.ipynb) goes through the library with tables and charts: a rate change of your own, the website's proposals and variations on them, who pays, the economy's response, two proposals together, and the comparisons with published scores. A test runs every cell and checks the scores against the website's.
+
+A bare `FiscalPolicyScorer()` scores fiscal 2025-2034. The website uses fiscal 2026-2035, which is `FiscalPolicyScorer(start_year=2026)` with a policy that starts in 2026.
+
 ```python
 from fiscal_model import FiscalPolicyScorer, TaxPolicy, PolicyType
 
