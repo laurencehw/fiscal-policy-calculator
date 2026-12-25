@@ -360,7 +360,7 @@
           14.8903987603934,
           14.938738335645569
         ],
-        "methodology": "Static + ETI behavioral response + optional FRB/US dynamic feedback",
+        "methodology": "The calculator's own method for this kind of policy, with a behavioral response where that method has one.",
         "confidence": null,
         "notes": []
       },
@@ -379,10 +379,11 @@
           25.645623446160535,
           25.645623446160535
         ],
-        "methodology": "Single-year CPS-style microsimulation with flat-horizon annualization and quintile distribution output.",
+        "methodology": "Works out one year's income tax for each household in the Census Bureau's survey under both laws, assumes that nobody changes what they do, and counts that year's difference for every year of the window.",
         "confidence": "pilot",
         "notes": [
-          "Default microdata is already SOI-calibrated (top tail included); no separate top-tail augmentation applied.",
+          "The survey is adjusted to match the IRS's counts of returns and income for 2023.",
+          "The headline uses the survey before that adjustment, because this credit also reaches people who file no tax return.",
           "This compares the proposal with today's credit for workers without children, which is at most $664 in 2026."
         ]
       }

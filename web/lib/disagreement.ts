@@ -11,7 +11,7 @@
 // law (a choice of question) and baseline vintage (data) are separate codes
 // since 12 Dec 2026, at the owner's request.
 import { comparisonYears, termsOfRun, yearsSentence, type ComparisonYears } from "./comparisonYears";
-import { money } from "./format";
+import { capitalized, money, possessive, spokenSource } from "./format";
 import type { Credibility, MissExplanationRow } from "./types";
 
 export type Source = "modeling" | "values" | "data";
@@ -179,19 +179,21 @@ export function changeText(step: Step): string {
  */
 export function disagreementLead(d: Disagreement, producer: string): string {
   const pct = (x: number) => `${x.toFixed(1)}%`;
+  const who = spokenSource(producer);
+  const theirs = `${possessive(who)} figure`;
   const { published, run, same } = d.years;
   if (d.matchedPct === null) return `The two figures are ${money(Math.abs(d.steps[d.steps.length - 1].change ?? 0)).replace("+", "")} apart.`;
   if (d.kind === "Related estimate") {
     const how = same
       ? "even on its own years the two cover different policies"
       : `the two cover different policies${same === false ? " as well as different years" : ""}`;
-    return `${producer} is a related estimate, not a check: ${how}, and the calculator is ${pct(d.matchedPct)} from it. The last row says what the published figure includes that this one does not.`;
+    return `${capitalized(theirs)} is a related estimate, not a check: ${how}, and the calculator is ${pct(d.matchedPct)} from it. The last row says what the published figure includes that this one does not.`;
   }
   if (d.steps.length === 3 && d.visiblePct !== null) {
     const asked =
       same === false ? `Asked the same question for ${run} rather than ${published}` : same ? "Asked the same question" : "In its check";
-    return `This page and ${producer} are ${pct(d.visiblePct)} apart as printed, but they answer different questions. ${asked}, the calculator is ${pct(d.matchedPct)} from ${producer}.`;
+    return `This page and ${who} are ${pct(d.visiblePct)} apart as printed, but they answer different questions. ${asked}, the calculator is ${pct(d.matchedPct)} from ${theirs}.`;
   }
-  if (same) return `On matched terms the calculator is ${pct(d.matchedPct)} from ${producer}.`;
-  return [`The calculator is ${pct(d.matchedPct)} from ${producer}.`, yearsSentence(d.years)].filter(Boolean).join(" ");
+  if (same) return `On matched terms the calculator is ${pct(d.matchedPct)} from ${theirs}.`;
+  return [`The calculator is ${pct(d.matchedPct)} from ${theirs}.`, yearsSentence(d.years)].filter(Boolean).join(" ");
 }

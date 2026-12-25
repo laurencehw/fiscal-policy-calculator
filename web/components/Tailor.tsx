@@ -31,6 +31,7 @@ import {
 } from "@/lib/tailor";
 import { TAILOR_NODE_MAP, type ScaleCheckReference } from "@/lib/scaleCheck";
 import type { Credibility, ScoreResult, Views } from "@/lib/types";
+import { activeYears, quietYears } from "@/lib/yearPath";
 
 /** A preset Tailor can reproduce, with its page's published-score record. */
 export type PresetMatch = {
@@ -47,7 +48,7 @@ const RATE_PICKS = [-2, -1, 1, 2, 5];
 /**
  * One-tap realization elasticities for capital gains. 0.72 is the module's frozen
  * persistent response; lower values are where most published scorers sit for large
- * increases at the top (the sealed Tax Foundation row on the Methods page), higher
+ * increases at the top (the sealed Tax Foundation row on the Audit page), higher
  * values put the revenue peak below today's rate.
  */
 const CGE_PICKS: { value: number; label: string }[] = [
@@ -487,7 +488,6 @@ function Result({
   const modelIdentity = estimateIdentity(modelResult, "model");
   const dyn = result.dynamic_adjusted_impact;
   const name = describe(input);
-  const years = result.year_by_year.length;
   return (
     <section className="tailorresult">
       <span className="eyebrow">
@@ -501,7 +501,7 @@ function Result({
           <EstimateTag identity={modelIdentity} />
           <span className="q">
             {direction(headline)}
-            {years > 1 ? `, about ${perYear(headline, years)} a year` : ""}
+            {yearlySize(result)}
           </span>
         </div>
         <div className="stage">
@@ -515,18 +515,19 @@ function Result({
         tenYearBillions={headline}
         reference={scaleCheckRef}
         target={TAILOR_NODE_MAP[input.kind]}
+        quiet={quietYears(result.year_by_year)}
         presetId={match?.id ?? null}
         linkLabel={match ? "See it in the budget" : "Explore the federal budget"}
       />
       {match ? null : (
         <p className="note">
-          The budget page draws preset proposals year by year. A custom run is not carried there, so that link opens the
-          budget without an overlay.
+          The budget page can draw a proposal from Explore year by year. A custom run is not carried there, so that link
+          opens the budget without an overlay.
         </p>
       )}
       {match ? (
         <p className="note">
-          This is the same policy as the <a href={`/explore/${match.id}`}>{match.name}</a> preset
+          This is the same policy as <a href={`/explore/${match.id}`}>{match.name}</a> on Explore
           {match.published ? ", so its published score applies" : ""}.
         </p>
       ) : null}
@@ -552,9 +553,17 @@ function Result({
   );
 }
 
-/** Average annual size of a ten-year total, unsigned: the headline already says which way it goes. */
-function perYear(total: number, years: number): string {
-  return money(Math.abs(total) / years).replace("+", "");
+/**
+ * ", about $27.7B a year from FY2026 to FY2028": the size of a year in which the
+ * change applies, unsigned because the headline already says which way it goes.
+ */
+function yearlySize(result: ScoreResult): string {
+  const active = activeYears(result.year_by_year);
+  if (!active) return "";
+  const years = active.last - active.first + 1;
+  if (years === 1) return `, all of it in FY${active.first}`;
+  const each = money(Math.abs(result.ten_year_deficit_impact) / years).replace("+", "");
+  return `, about ${each} a year${years < result.year_by_year.length ? ` from FY${active.first} to FY${active.last}` : ""}`;
 }
 
 function ShareLink({ query, scoresDate }: { query: string; scoresDate: string }) {

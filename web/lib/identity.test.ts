@@ -1,7 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { classBandSentence, estimateIdentity, identityLine, shortProducer, tierBadge, withoutTier } from "./identity";
+import {
+  classBandSentence,
+  estimateIdentity,
+  identityLine,
+  lineBesideBadge,
+  shortProducer,
+  tierBadge,
+  withoutTier,
+} from "./identity";
 import { publishedWindow } from "./comparisonYears";
 import type { Credibility, PresetFile } from "./types";
 
@@ -63,7 +71,7 @@ test("a policy with no own row takes the class band, withheld-class notice, or n
         n_tier1_rows: 0,
         own_row_tier: null,
         class_label: null,
-        no_band_reason: "the 4 pre-registered AGI-inclusive surtax rows are 2 distinct reform designs, and I show a range only when a class has at least 3",
+        no_band_reason: "the 4 option checks on income surtaxes cover 2 distinct designs, and I show a range only when there are at least 3",
         no_band_reason_code: "too_few_designs",
         withheld_class: "agi_inclusive_surtax",
         withheld_class_label: "AGI-inclusive surtax",
@@ -76,7 +84,26 @@ test("a policy with no own row takes the class band, withheld-class notice, or n
   );
   assert.equal(synthWithheld.tier, "none");
   assert.equal(synthWithheld.withheldClass, true);
-  assert.match(synthWithheld.limitation, /^The 4 pre-registered AGI-inclusive surtax rows are 2 distinct reform designs/);
+  assert.equal(
+    synthWithheld.limitation,
+    "The 4 option checks on income surtaxes cover 2 distinct designs, and I show a range only when there are at least 3.",
+  );
+
+  // A policy no option check is on: the same full sentence.
+  const noClass = estimateIdentity(
+    {
+      budget_window: "FY2026-2035",
+      baseline_vintage: "February 2026",
+      credibility: {
+        n_tier1_rows: 0,
+        own_row_tier: null,
+        no_band_reason: "none of the option checks is on a tariff",
+        no_band_reason_code: "no_class_rows",
+      } as Credibility,
+    },
+    "model",
+  );
+  assert.equal(noClass.limitation, "None of the option checks is on a tariff.");
 
   // Works against both committed site_data (class band) and freshly exported site_data (withheld_class).
   const live = estimateIdentity(noRow.conventional, "model");
@@ -154,20 +181,34 @@ test("sections the tier does not grade carry the producer and window but no tier
   assert.equal(tierBadge(bare), null);
 });
 
+test("beside its badge a figure's line does not name the tier a second time", () => {
+  const model = estimateIdentity(corp.conventional, "model");
+  assert.equal(lineBesideBadge(model), "This calculator · conventional · FY2026-2035 · CBO Feb 2026 baseline");
+  // On its own, in a citation or a file name, the line still carries the tier.
+  assert.match(identityLine(model), / · Real-policy check$/);
+  assert.doesNotMatch(lineBesideBadge(estimateIdentity(corp.dynamic, "model-dynamic")), /not benchmarked/);
+  // The badge of a class of option checks says only "No benchmark", so the count stays.
+  const band = { ...model, tierLabel: "option checks, n=11", classBand: true };
+  assert.match(lineBesideBadge(band), /option checks, n=11$/);
+  // Without a badge nothing is left out.
+  const published = estimateIdentity({ ...corp.conventional, cbo_source: "Tax Foundation" }, "published");
+  assert.equal(lineBesideBadge(published), identityLine(published));
+});
+
 test("the published tag carries the published figure's own window, not the page's", () => {
   const identity = estimateIdentity({ ...corp.conventional, cbo_source: "Tax Foundation" }, "published");
-  assert.equal(identity.window, "CY2027-2036");
-  assert.equal(identityLine(identity), "Tax Foundation · published · CY2027-2036");
+  assert.equal(identity.window, "calendar 2027-2036");
+  assert.equal(identityLine(identity), "Tax Foundation · published · calendar 2027-2036");
   const unstated = { ...corp.conventional.credibility!, own_row_window: "unstated" };
   assert.equal(publishedWindow(unstated), "");
   assert.equal(publishedWindow(null), "");
 });
 
-test("the audit identity names the baseline and keeps tiers separate", () => {
+test("the audit identity names the baseline and keeps the groups separate", () => {
   const identity = estimateIdentity({ baseline_vintage: "February 2026" }, "audit");
   assert.equal(identity.kind, "audit");
   assert.equal(identity.window, "");
-  assert.equal(identityLine(identity), "This calculator · benchmark audit · CBO Feb 2026 baseline · tiers kept separate");
+  assert.equal(identityLine(identity), "This calculator · benchmark audit · CBO Feb 2026 baseline · groups kept separate");
   assert.equal(shortProducer(identity), "audit");
   assert.equal(tierBadge(identity), null);
 });
@@ -242,7 +283,7 @@ test("tierBadge links own benchmark rows to #bench-<id>, falls back to tier card
           withheld_class_label: "payroll",
           withheld_class_rows: 8,
           withheld_class_designs: 2,
-          no_band_reason: "the 8 pre-registered payroll rows are 2 distinct reform designs, and I show a range only when a class has at least 3",
+          no_band_reason: "the 8 option checks on payroll tax changes cover 2 distinct designs, and I show a range only when there are at least 3",
           no_band_reason_code: "too_few_designs",
         } as Credibility,
       },
@@ -253,7 +294,7 @@ test("tierBadge links own benchmark rows to #bench-<id>, falls back to tier card
   assert.equal(withheldBadge.key, "none");
   assert.equal(withheldBadge.label, "No benchmark");
   assert.equal(withheldBadge.href, "/audit#by-class");
-  assert.match(withheldBadge.title, /8 pre-registered payroll rows/);
+  assert.match(withheldBadge.title, /8 option checks on payroll tax changes/);
 
   const noneBadge = tierBadge(
     estimateIdentity(

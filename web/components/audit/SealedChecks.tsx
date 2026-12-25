@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { dollarGapText, missFor } from "@/lib/audit";
+import { yearsText } from "@/lib/comparisonYears";
 import { money } from "@/lib/format";
+import { longDate } from "@/lib/share";
 import { FIGURE_TIERS } from "@/lib/tiers";
 import type { MissExplanations, SealedBattery } from "@/lib/types";
 import { MissDisclosure } from "./MissDisclosure";
@@ -18,10 +20,10 @@ export function SealedChecks({
       <h2 id="sealed">{FIGURE_TIERS.sealed.name}, including a tax cut</h2>
       <p>
         I studied the option checks above while fixing the model, so they are a practice set, not a blind test.
-        None of them is a tax cut. On {s.lock_date} I locked a second, smaller set of published scores that the model
-        had never been run against. I entered them before scoring and never used them to fix the model. Any row I use
-        for a fix leaves the set. They are Tax Foundation&apos;s <em>Options 3.0</em> rate options, scored on fiscal
-        2027-2036 against Tax Foundation&apos;s calendar 2027-2036. I never pool them with the rows above.
+        None of them is a tax cut. On {longDate(s.lock_date)} I locked a second, smaller set of published scores that
+        the model had never been run against. I entered them before scoring and never used them to fix the model. Any
+        row I use for a fix leaves the set. They are Tax Foundation&apos;s <em>Options 3.0</em> rate options, scored on
+        fiscal 2027-2036 against Tax Foundation&apos;s calendar 2027-2036. I never pool them with the rows above.
         {s.mean_abs_error !== null ? ` The average gap over the ${s.scored} rows is ${s.mean_abs_error}%.` : ""}
       </p>
       <div className="tablescroll">
@@ -42,7 +44,8 @@ export function SealedChecks({
                 <td>
                   {r.name.replace(/^Tax Foundation /, "")}
                   <span className="cite">
-                    {r.source_url ? <a href={r.source_url}>{r.source}</a> : r.source}, {r.window}
+                    {r.source_url ? <a href={r.source_url}>{r.source}</a> : r.source}
+                    {r.window ? `, ${yearsText(r.window)}` : ""}
                   </span>
                   <MissDisclosure miss={missFor(misses, r.case_id)} />
                 </td>
@@ -57,7 +60,7 @@ export function SealedChecks({
         </table>
       </div>
       <p>
-        These rows show two lessons. I have not fixed either one, because I never use a sealed row to fix the model.
+        These rows show two lessons. I have not fixed either one, because I never use a blind test to fix the model.
       </p>
       <ul>
         <li>

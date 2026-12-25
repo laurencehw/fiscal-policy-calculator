@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { cbo2027Blind } from "./data";
-import { gapPhrase, headlinePair, surtaxTable } from "./cbo2027";
+import { blindLog, gapPhrase, headlinePair, surtaxTable } from "./cbo2027";
 
 test("a gap says which side of the published score the calculator is on", () => {
   assert.equal(gapPhrase(32.8), "32.8% low");
@@ -41,4 +41,20 @@ test("six rows carry an approved note and the card text quotes both averages", (
   const text = blind.card.paragraphs.join(" ");
   assert.match(text, /16\.8%/);
   assert.match(text, /13\.1%/);
+});
+
+test("the log gives reasons a reader can follow, and the record of each study", () => {
+  const blind = cbo2027Blind();
+  assert.ok(blind);
+  const log = blindLog(blind);
+  assert.ok(log.studied.length > 0);
+  // Words and file names from the project's own planning notes, which mean nothing to a reader.
+  const internal = /\blanes?\b|\bBT\d\b|\.md\b|outturn/i;
+  for (const { why, record } of log.studied) {
+    // The page swaps this opening for "Their gaps were" when one study covers several rows.
+    assert.match(why, /^Its gap was /);
+    assert.doesNotMatch(why, internal);
+    assert.ok(record?.startsWith("planning/lanes/"), why);
+  }
+  for (const { question, waitsOn } of log.open) assert.doesNotMatch(`${question} ${waitsOn}`, internal);
 });

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { preset, presets } from "./data";
+import { buildCatalog, preset, presets } from "./data";
 import {
   bandLine,
   checkStage,
@@ -13,9 +13,11 @@ import {
   hasOther,
   jumpLinks,
   publishedStage,
+  singleFigure,
+  updatedPageNote,
   yearRows,
 } from "./scoreparts";
-import type { Credibility, PresetFile, PresetInfo } from "./types";
+import type { Credibility, PresetFile, PresetInfo, ScoreResult } from "./types";
 
 const corp = JSON.parse(readFileSync(new URL("../../site_data/presets/corporate-28pct.json", import.meta.url), "utf8")) as PresetFile;
 
@@ -34,7 +36,7 @@ test("the gap sentence names which figure the scorecard error belongs to", () =>
   assert.ok(Math.abs(displayedGapPct(point, -1410) - 36.2) < 0.05);
   const text = checkedSentence(cred, point, corp.conventional.budget_window);
   assert.doesNotMatch(text, /this estimate is 32\.0% away/);
-  assert.match(text, /own window \(CY2027-2036\) and terms/);
+  assert.match(text, /own window \(calendar 2027-2036\) and terms/);
   assert.match(text, /32\.0% away/);
   assert.match(text, /36\.2% from the published number/);
 });
@@ -77,6 +79,11 @@ test("the gap sentence names both sets of years when the check ran on others tha
     "Published score +$1,169.0B (real-policy check). It covers FY2025-2034, against an extended-TCJA baseline. " +
       "The model run on its other terms for FY2026-2035, +$1,155.6B, is 1.1% away from it. " +
       "The figure above is scored on FY2026-2035 against this site's baseline, so it sits 36.7% from the published number.",
+  );
+  // An archived proposal or a tariff is not measured against the CBO baseline.
+  assert.match(
+    checkedSentence(cred, 740.3, "FY2026-2035", "pre-2025 law"),
+    / The figure above is scored on FY2026-2035 against pre-2025 law, so it sits 36\.7% from the published number\.$/,
   );
   // An export from before the years were recorded claims nothing about them.
   assert.match(
@@ -123,25 +130,58 @@ test("the conventional deficit is minus revenue and the behavioral response (rev
   assert.ok(first.revenue > 0 && first.behavioral < 0);
 });
 
-test("bandLine renders the range qualifier, withheld reason with link, or null", () => {
+test("the year table has revenue columns only where there is revenue, and spending beside it only for the IRS", () => {
+  const rowsOf = (id: string) => {
+    const file = JSON.parse(readFileSync(new URL(`../../site_data/presets/${id}.json`, import.meta.url), "utf8")) as PresetFile;
+    return yearRows(file.conventional, file.dynamic);
+  };
+  for (const id of ["carbon-tax-50", "ira-clean-energy-extend", "insulin-cap-universal", "ss-chained-cpi-cola"]) {
+    assert.equal(singleFigure(rowsOf(id)), true, id);
+  }
+  const irs = rowsOf("irs-enforcement-double");
+  assert.equal(hasOther(irs), true);
+  assert.equal(singleFigure(irs), false);
+  assert.ok(irs.some((row) => row.other > 0 && row.revenue > 0));
+  assert.equal(singleFigure(rowsOf("corporate-28pct")), false);
+  // Nothing at all is not a single figure: a change that starts later keeps its columns.
+  assert.equal(singleFigure([]), false);
+});
+
+test("rounding in a stored snapshot does not add a column of zeros to the year table", () => {
+  const year = (revenue_effect: number, behavioral_offset: number, final_effect: number) =>
+    ({ year_by_year: [{ year: 2026, revenue_effect, behavioral_offset, final_effect }] }) as Pick<ScoreResult, "year_by_year">;
+  const rounded = year(152.4351, 15.4412, -136.994);
+  assert.equal(hasOther(yearRows(rounded, rounded)), false);
+  const spends = year(3.2, 0, -1.2);
+  assert.equal(yearRows(spends, spends)[0].other.toFixed(4), "2.0000");
+});
+
+test("bandLine gives the range and the misses behind it, or the reason there is none, or null", () => {
   const withBand = bandLine({
     uncertainty_low: -252.3,
     uncertainty_high: -210.6,
+    outer_low: -321.4,
+    outer_high: -141.5,
     n_tier1_rows: 11,
+    mean_abs_pct_error: 9,
+    max_abs_pct_error: 38.8,
     class_label: "ordinary rate change",
     no_band_reason: "",
   } as Credibility);
-  assert.ok(withBand && withBand.kind === "range");
-  assert.match(withBand.text, /^Typical error for this kind of policy: -\$252\.3B to -\$210\.6B, from 11 option checks on income tax rate changes\./);
-  assert.match(withBand.text, /This is how far the calculator has missed on similar policies, not a statistical interval\.$/);
-  assert.doesNotMatch(withBand.text, /confidence|margin of error/i);
+  assert.deepEqual(withBand, {
+    kind: "range",
+    text:
+      "Error range: -$252.3B to -$210.6B. The 11 option checks on income tax rate changes missed their published " +
+      "scores by 9.0% on average, and the range applies that miss to the figure above. The worst check missed by " +
+      "38.8%, which would mean -$321.4B to -$141.5B. This is not a statistical interval.",
+  });
 
   const withheld = bandLine({
     uncertainty_low: null,
     uncertainty_high: null,
     n_tier1_rows: 0,
     class_label: null,
-    no_band_reason: "the 4 pre-registered AGI-inclusive surtax rows are 2 distinct reform designs, and I show a range only when a class has at least 3",
+    no_band_reason: "the 4 option checks on income surtaxes cover 2 distinct designs, and I show a range only when there are at least 3",
     no_band_reason_code: "too_few_designs",
     withheld_class: "agi_inclusive_surtax",
     withheld_class_label: "AGI-inclusive surtax",
@@ -150,8 +190,8 @@ test("bandLine renders the range qualifier, withheld reason with link, or null",
   } as Credibility);
   assert.deepEqual(withheld, {
     kind: "withheld",
-    text: "No error range: the 4 pre-registered AGI-inclusive surtax rows are 2 distinct reform designs, and I show a range only when a class has at least 3.",
-    linkText: "See the 4 AGI-inclusive surtax rows",
+    text: "No error range: the 4 option checks on income surtaxes cover 2 distinct designs, and I show a range only when there are at least 3.",
+    linkText: "See the option checks by kind of policy",
     href: "/audit#by-class",
   });
 
@@ -160,7 +200,7 @@ test("bandLine renders the range qualifier, withheld reason with link, or null",
     uncertainty_high: null,
     n_tier1_rows: 0,
     class_label: null,
-    no_band_reason: "no pre-registered row scores a tariff",
+    no_band_reason: "none of the option checks is on a tariff",
     no_band_reason_code: "no_class_rows",
     withheld_class: null,
   } as Credibility);
@@ -172,7 +212,7 @@ test("bandLine renders the range qualifier, withheld reason with link, or null",
     uncertainty_high: null,
     n_tier1_rows: 0,
     class_label: null,
-    no_band_reason: "no pre-registered row scores an estate-tax reform",
+    no_band_reason: "none of the option checks is on the estate tax",
   } as Credibility);
   assert.equal(legacyNoBand, null);
 });
@@ -188,7 +228,6 @@ test("checkStage formats each benchmark tier and never exposes raw internal tier
   assert.deepEqual(preReg, {
     tierKey: "out_of_sample",
     badge: "Option check",
-    singular: "Option check",
     line: "1.3% from the published score, on that score's own terms.",
     benchHref: "/audit#bench-biden_high_income_tax",
   });
@@ -201,7 +240,6 @@ test("checkStage formats each benchmark tier and never exposes raw internal tier
   assert.deepEqual(recon, {
     tierKey: "reconstruction",
     badge: "Real-policy check",
-    singular: "Real-policy check",
     line: "29.1% from the published score.",
     benchHref: "/audit#bench-biden_corporate_28",
   });
@@ -214,7 +252,6 @@ test("checkStage formats each benchmark tier and never exposes raw internal tier
   assert.deepEqual(calibrated, {
     tierKey: "fitted",
     badge: "Tuned (not a test)",
-    singular: "Tuned to match (not a test)",
     line: "Its number is set from an existing figure.",
     benchHref: "/audit#bench-expand_niit",
   });
@@ -230,7 +267,6 @@ test("checkStage formats each benchmark tier and never exposes raw internal tier
   assert.deepEqual(noRow, {
     tierKey: "none",
     badge: "No benchmark",
-    singular: "no published benchmark",
     line: null,
     benchHref: null,
   });
@@ -239,13 +275,12 @@ test("checkStage formats each benchmark tier and never exposes raw internal tier
   assert.deepEqual(none, {
     tierKey: "none",
     badge: null,
-    singular: null,
     line: "No benchmark record.",
     benchHref: null,
   });
 
   for (const stage of [preReg, recon, calibrated, noRow, none]) {
-    const shown = [stage.badge, stage.singular, stage.line].filter(Boolean).join(" ");
+    const shown = [stage.badge, stage.line].filter(Boolean).join(" ");
     assert.doesNotMatch(shown, /\bout[- ]of[- ]sample\b/i, shown);
     assert.doesNotMatch(shown, /\bfitted\b/i, shown);
   }
@@ -389,7 +424,7 @@ test("real exported presets produce the expected check and published stages", ()
   assert.equal(corpCheck.badge, "Real-policy check");
   const corpPub = publishedStage(corpInfo, corpFile.conventional.credibility, corpFile.conventional.budget_window);
   assert.ok(corpPub.kind === "published");
-  assert.match(corpPub.windowLine ?? "", /CY2027-2036/);
+  assert.match(corpPub.windowLine ?? "", /calendar 2027-2036/);
 
   const niitFile = preset("niit-expand");
   assert.ok(niitFile);
@@ -407,4 +442,24 @@ test("real exported presets produce the expected check and published stages", ()
     assert.equal(check.badge, "Real-policy check", id);
     assert.match(check.line ?? "", /\d+\.\d% from the published score/, id);
   }
+});
+
+test("every page with a published score links the document that prints it", () => {
+  const rows = new Map(buildCatalog().map((row) => [row.build_id, row]));
+  for (const info of presets()) {
+    if (info.cbo_published) assert.match(rows.get(info.id)?.source_url ?? "", /^https:\/\//, info.id);
+  }
+});
+
+test("a source its publisher keeps rewriting says the figure there may be newer", () => {
+  const tracker = "https://taxfoundation.org/research/all/federal/trump-tariffs-trade-war/";
+  assert.equal(
+    updatedPageNote(tracker, "Tax Foundation (tariff tracker)", "August 2026"),
+    "Tax Foundation keeps updating that page, so it may now show a newer figure than this one from August 2026.",
+  );
+  assert.equal(
+    updatedPageNote(tracker, "Tax Foundation", null),
+    "Tax Foundation keeps updating that page, so it may now show a newer figure than this one.",
+  );
+  assert.equal(updatedPageNote("https://www.cbo.gov/budget-options/62994", "CBO", "December 2026"), null);
 });

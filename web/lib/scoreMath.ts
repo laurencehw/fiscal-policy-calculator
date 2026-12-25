@@ -16,9 +16,20 @@ export type MathRow = {
 
 const TOL = 0.05;
 
-/** The rows, or [] when the derivation is missing or its identities do not hold. */
+/** Whether the calculator scores the proposal with one deficit figure: no revenue, no response and no spending of its own. */
+function oneFigure({ years, totals: t }: Derivation): boolean {
+  return (
+    years.length > 0 &&
+    t.outlays === null &&
+    Math.abs(t.static_revenue) < TOL &&
+    Math.abs(t.behavioral_offset) < TOL &&
+    Math.abs(t.conventional_deficit) > TOL
+  );
+}
+
+/** The rows, or [] when the derivation is missing or its parts do not add up to the score. */
 export function scoreMathRows(derivation: Derivation | null | undefined): MathRow[] {
-  if (!derivation || !derivation.checks.conventional_identity) return [];
+  if (!derivation || !(derivation.checks.conventional_identity || oneFigure(derivation))) return [];
   const t = derivation.totals;
   const rows: MathRow[] = [];
   const direct = -t.static_revenue;
@@ -54,7 +65,7 @@ export function scoreMathRows(derivation: Derivation | null | undefined): MathRo
   rows.push({
     label: "Conventional estimate",
     value: t.conventional_deficit,
-    note: split ? "The main result." : "The main result. This module reports the deficit change directly.",
+    note: split ? "The main result." : "The main result. The calculator reports it as one figure.",
     kind: "total",
   });
   if (

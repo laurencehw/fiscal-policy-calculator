@@ -110,7 +110,10 @@ class CBOStyleModel(BaseScoringModel):
     """Wrapper around the existing FiscalPolicyScorer (CBO-style)."""
 
     name = "CBO-Style"
-    methodology = "Static + ETI behavioral response + optional FRB/US dynamic feedback"
+    methodology = (
+        "The calculator's own method for this kind of policy, with a behavioral response "
+        "where that method has one."
+    )
 
     def __init__(self, fiscal_policy_scorer_cls: Any, use_real_data: bool = True):
         self._scorer_cls = fiscal_policy_scorer_cls

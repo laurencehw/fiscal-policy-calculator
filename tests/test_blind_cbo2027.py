@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+import re
+from pathlib import Path
+
 from fiscal_model.validation.blind_cbo2027 import (
     BLIND_CASES,
     REPEAT_DESIGNS,
+    RETIRED_FROM_BLIND,
+    STUDY_RECORD,
     VINTAGE,
     WINDOW_FIRST_YEAR,
     design_group,
@@ -120,7 +125,7 @@ def test_spending_rows_build_with_the_class_they_declare():
 def test_the_original_result_is_archived_and_does_not_move():
     """The blind headline is read from the archive, never recomputed, so a
     model change or a retirement cannot change its 14 rows or its 16.8%."""
-    from fiscal_model.validation.blind_cbo2027 import RETIRED_FROM_BLIND, load_archive
+    from fiscal_model.validation.blind_cbo2027 import load_archive
 
     a = load_archive()
     assert a["engine_pin"].startswith("1b09693c")
@@ -136,10 +141,20 @@ def test_the_original_result_is_archived_and_does_not_move():
         assert row["published_10yr_billions"] == case.score.ten_year_cost
 
 
+def test_each_retired_row_has_a_plain_reason_and_the_record_of_its_study():
+    """Audit prints the reason as a sentence and links the file beside it."""
+    root = Path(__file__).resolve().parents[1]
+    assert set(STUDY_RECORD) == set(RETIRED_FROM_BLIND)
+    for case_id, (_, reason) in RETIRED_FROM_BLIND.items():
+        # The page swaps this opening for "Their gaps were" when one study covers several rows.
+        assert reason.startswith("Its gap was "), case_id
+        assert not re.search(r"\blanes?\b|\bBT\d\b|\.md\b|outturn", reason), case_id
+        assert (root / STUDY_RECORD[case_id]).is_file(), case_id
+
+
 def test_the_site_payload_is_the_archive_and_never_a_fresh_run(monkeypatch):
     """The audit page prints the frozen result: 14 repeat rows at 16.8%, 13.1% beside it."""
     import json
-    from pathlib import Path
 
     from fiscal_model.validation import compare
     from scripts import export_static

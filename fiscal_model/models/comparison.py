@@ -13,7 +13,11 @@ import numpy as np
 import pandas as pd
 
 from fiscal_model.distribution import DistributionalEngine, IncomeGroupType
-from fiscal_model.distribution_laws import MicrosimLaw, policy_to_microsim_law
+from fiscal_model.distribution_laws import (
+    MicrosimLaw,
+    policy_to_microsim_law,
+    scored_by_family,
+)
 from fiscal_model.feasibility import DEFAULT_MICRODATA_RELATIVE_PATH
 from fiscal_model.microsim.engine import MicroTaxCalculator
 from fiscal_model.microsim.top_tail import augment_top_tail
@@ -26,7 +30,7 @@ from .base import (
     build_scorer_for_start_year,
     policy_start_year,
 )
-from .capabilities import tpc_support
+from .capabilities import missing_from_the_data, tpc_support
 from .macro_adapter import policy_to_scenario
 
 
@@ -119,9 +123,19 @@ def _pad_or_trim(values: Any, length: int) -> np.ndarray:
 #: What each ``income_rate_change_base`` taxes, in words.
 _RATE_CHANGE_INCOME = {
     "ordinary": "ordinary taxable income",
-    "taxable": "taxable income, including capital gains and dividends,",
-    "agi": "adjusted gross income, including capital gains and dividends,",
+    "taxable": "taxable income, including capital gains and dividends",
+    "agi": "adjusted gross income, including capital gains and dividends",
 }
+
+
+def _rate_change_note(reform: dict[str, Any]) -> str:
+    """Which income the pilot applies a rate change to, in one sentence."""
+    income = _RATE_CHANGE_INCOME[reform.get("income_rate_change_base", "ordinary")]
+    threshold = float(reform.get("income_rate_change_threshold", 0.0) or 0.0)
+    if threshold <= 0:
+        return f"The rate change applies to all {income}."
+    comma = "," if "," in income else ""
+    return f"The rate change applies to {income}{comma} above ${threshold:,.0f}."
 
 
 class TPCMicrosimModel(BaseScoringModel):
@@ -133,8 +147,9 @@ class TPCMicrosimModel(BaseScoringModel):
 
     name = "TPC-Microsim Pilot"
     methodology = (
-        "Single-year CPS-style microsimulation with flat-horizon annualization and "
-        "quintile distribution output."
+        "Works out one year's income tax for each household in the Census Bureau's survey "
+        "under both laws, assumes that nobody changes what they do, and counts that year's "
+        "difference for every year of the window."
     )
 
     def __init__(
@@ -153,6 +168,11 @@ class TPCMicrosimModel(BaseScoringModel):
         self._augment_top_tail_enabled = augment_top_tail_enabled
         self._augmentation_year = augmentation_year
         self._top_tail_augmenter = top_tail_augmenter
+
+    @property
+    def _reads_the_default_population(self) -> bool:
+        """Whether the pilot runs on the bundled survey file, matched to IRS totals."""
+        return self._population is None and self._microdata_path == _default_microdata_path()
 
     @staticmethod
     def _report_to_dict(report: Any) -> dict[str, Any]:
@@ -175,11 +195,14 @@ class TPCMicrosimModel(BaseScoringModel):
             raise FileNotFoundError(
                 f"Microsim pilot requires built microdata at {self._microdata_path}."
             )
-        elif self._microdata_path == _default_microdata_path():
+        elif self._reads_the_default_population:
             # The bundled file: read the SOI-calibrated default population
             # every microsim surface reads (R6c). It already carries the SOI
             # top tail, so the pilot's own augmentation is not applied again.
-            from fiscal_model.microsim.population import load_default_population
+            from fiscal_model.microsim.population import (
+                DEFAULT_CALIBRATION_YEAR,
+                load_default_population,
+            )
 
             population = load_default_population()
             population_source = f"{self._microdata_path} (SOI-calibrated default)"
@@ -192,8 +215,8 @@ class TPCMicrosimModel(BaseScoringModel):
         notes: list[str] = []
         if soi_calibrated:
             notes.append(
-                "Default microdata is already SOI-calibrated (top tail included); "
-                "no separate top-tail augmentation applied."
+                "The survey is adjusted to match the IRS's counts of returns and income "
+                f"for {DEFAULT_CALIBRATION_YEAR}."
             )
         elif self._augment_top_tail_enabled:
             augmentation_year = self._augmentation_year or year
@@ -234,10 +257,7 @@ class TPCMicrosimModel(BaseScoringModel):
             # Without itemized deductions the microsim's SALT cap has nothing
             # to act on, so any SALT reform would score exactly $0 -- a fake
             # score that reads as total disagreement with CBO-Style.
-            raise UnsupportedModelPolicyError(
-                "SALT cap reforms need itemized-deduction / state-and-local-tax "
-                "columns that the pilot microdata does not carry."
-            )
+            raise UnsupportedModelPolicyError(missing_from_the_data("state and local taxes"))
         calc = MicroTaxCalculator(year=year)
         baseline = calc.apply_reform(population, law.baseline)
         reform = calc.apply_reform(population, law.reform)
@@ -248,19 +268,13 @@ class TPCMicrosimModel(BaseScoringModel):
         horizon = max(1, int(getattr(policy, "duration_years", 10) or 10))
         annual_effects = [annual_deficit_effect] * horizon
 
+        if self._reads_the_default_population and scored_by_family(policy):
+            notes.append(
+                "The headline uses the survey before that adjustment, because this credit "
+                "also reaches people who file no tax return."
+            )
         if "income_rate_change" in law.reform:
-            threshold = float(law.reform.get("income_rate_change_threshold", 0.0) or 0.0)
-            income = _RATE_CHANGE_INCOME[law.reform.get("income_rate_change_base", "ordinary")]
-            if threshold > 0 or not income.startswith("ordinary"):
-                notes.append(
-                    f"Income-tax rate changes are applied to {income} above the policy "
-                    f"threshold (${threshold:,.0f}) in the pilot microsim."
-                )
-            else:
-                notes.append(
-                    "Income-tax rate changes are applied to every ordinary "
-                    "bracket (threshold $0) in the pilot microsim."
-                )
+            notes.append(_rate_change_note(law.reform))
         elif law.note:
             notes.append(law.note)
         elif getattr(policy, "rate_change", 0.0) != 0:

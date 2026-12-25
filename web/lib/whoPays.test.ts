@@ -5,10 +5,12 @@ import type { DistGrouping } from "./types";
 import {
   countsShown,
   cutoffs,
+  hasTable,
   methodText,
   noTableReason,
   publishers,
   readingText,
+  shareOrNone,
   totalCaption,
   unitWords,
 } from "./whoPays";
@@ -185,14 +187,31 @@ test("the reading text gives the cutoffs with their dollar year and says who the
   assert.equal(cutoffs({ groups: [0, 20_000, 1_500_000].map((floor) => ({ ...g.groups[0], floor })) }), "$20K and $1.5M");
 });
 
+test("a group with no rate reads n/a, and the reading text says why", () => {
+  assert.equal(shareOrNone(null), "n/a");
+  assert.equal(shareOrNone(12.34), "12.3%");
+  assert.equal(shareOrNone(0.5, 2), "0.50%");
+  const { g } = table("top-rate-45");
+  const row = { ...g.groups[0], baseline_etr: 0.1, new_etr: 0.1 };
+  const rated: DistGrouping = { ...g, groups: [row, row] };
+  assert.doesNotMatch(readingText(rated, "decile"), /has no rate/);
+  const first = { ...row, pct_of_income: null, baseline_etr: null, new_etr: null };
+  assert.match(
+    readingText({ ...g, groups: [first, row] }, "decile"),
+    /added in the last column\. Business losses take the lowest group's combined income below zero, so it has no rate\.$/,
+  );
+  // A published table has no rates for anyone, which is not the same thing.
+  assert.doesNotMatch(readingText({ ...g, groups: [first, first] }, "decile"), /has no rate/);
+});
+
 test("a page with no table says why", () => {
   assert.match(noTableReason({ reason: "not_representable" }), /cannot yet split this kind of proposal by income/);
-  assert.match(noTableReason({ reason: "not_a_tax_policy" }), /spending or sector policy/);
+  assert.match(noTableReason({ reason: "not_a_tax_policy" }), /drug prices, carbon taxes and clean-energy credits/);
   assert.equal(noTableReason(undefined), "There is no table by income group for this policy.");
   // Two proposals have no published split, so their pages quote the whole tax break's and link to it.
   for (const id of ["cap-employer-health-exclusion", "step-up-basis-eliminate"]) {
     const dist = views(id)!.distribution;
-    assert.equal(dist.available, false, id);
+    assert.equal(hasTable(dist), false, id);
     assert.match(
       noTableReason(dist),
       /^I found no published split for .*so there is no table here\. For the (whole tax break|tax break it would end), the Congressional Budget Office found/,
@@ -200,4 +219,7 @@ test("a page with no table says why", () => {
     );
     assert.equal(dist.sources!.length, 1, id);
   }
+  // The heading's "one year, by income group" describes a table, so it goes when the table does.
+  assert.equal(hasTable(views("top-rate-39-6")!.distribution), true);
+  assert.equal(hasTable({ available: true, groupings: {} }), false);
 });

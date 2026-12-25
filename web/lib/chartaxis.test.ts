@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { zeroAxis } from "@/lib/chartaxis";
+import { axisMoney } from "@/lib/baseline";
+import { tickDigits, verticalAxis, zeroAxis } from "@/lib/chartaxis";
 
 test("the year chart's axis always reaches zero, on round steps", () => {
   const { ticks } = zeroAxis([-25.2, -26.3, -35.6]);
@@ -25,6 +26,29 @@ test("mixed and positive paths keep zero inside the axis", () => {
 test("a tax cut of similar size for every group is still drawn from zero", () => {
   const { ticks } = zeroAxis([-506, -414, -448, -476, -334]);
   assert.deepEqual(ticks, [-600, -400, -200, 0]);
+});
+
+// Two decimals for every axis gave 0.00% five times on the insulin cap's page, and
+// 0.00, 0.04, 0.09, 0.14 and 0.18 on the auto tariff's.
+test("an axis prints as many decimals as its steps need", () => {
+  const labels = (...args: Parameters<typeof verticalAxis>) => {
+    const { ticks, tickFormatter } = verticalAxis(...args);
+    return ticks.map(tickFormatter);
+  };
+  assert.deepEqual(labels([0.0017, 0.0019, 0.0002]), ["0.0000%", "0.0005%", "0.0010%", "0.0015%", "0.0020%"]);
+  assert.deepEqual(labels([-0.145, -0.167, -0.012]), ["-0.20%", "-0.15%", "-0.10%", "-0.05%", "0.00%"]);
+  assert.deepEqual(labels([5.8, 7.1]), ["0%", "2%", "4%", "6%", "8%"]);
+  assert.deepEqual(labels([-0.4, 0.3], (tick, digits) => `${tick.toFixed(digits)} pt`), ["-0.4 pt", "-0.2 pt", "0.0 pt", "0.2 pt", "0.4 pt"]);
+  assert.deepEqual(labels([1853, 3115], axisMoney), ["$0", "$1T", "$2T", "$3T", "$4T"]);
+  assert.equal(tickDigits([0, 0.25, 0.5]), 2);
+});
+
+test("the economy, baseline and generations charts take their labels from their own steps", () => {
+  for (const file of ["EconomicEffects", "BaselineChart", "Generations"]) {
+    const source = readFileSync(new URL(`../components/${file}.tsx`, import.meta.url), "utf8");
+    assert.match(source, /verticalAxis\(rows\./, file);
+    assert.doesNotMatch(source, /tickFormatter=\{/, file);
+  }
 });
 
 test("both bar charts on a proposal page take their axis from zeroAxis", () => {

@@ -503,7 +503,7 @@
           159.84652390965684,
           166.35171234831614
         ],
-        "methodology": "Static + ETI behavioral response + optional FRB/US dynamic feedback",
+        "methodology": "The calculator's own method for this kind of policy, with a behavioral response where that method has one.",
         "confidence": null,
         "notes": []
       },
@@ -522,11 +522,11 @@
           126.15602075322876,
           126.15602075322876
         ],
-        "methodology": "Single-year CPS-style microsimulation with flat-horizon annualization and quintile distribution output.",
+        "methodology": "Works out one year's income tax for each household in the Census Bureau's survey under both laws, assumes that nobody changes what they do, and counts that year's difference for every year of the window.",
         "confidence": "pilot",
         "notes": [
-          "Default microdata is already SOI-calibrated (top tail included); no separate top-tail augmentation applied.",
-          "Income-tax rate changes are applied to ordinary taxable income above the policy threshold ($50,000) in the pilot microsim."
+          "The survey is adjusted to match the IRS's counts of returns and income for 2023.",
+          "The rate change applies to ordinary taxable income above $50,000."
         ]
       }
     ],

@@ -11,6 +11,7 @@ import {
   type FigureTierKey,
 } from "./tiers";
 import { publishedWindow } from "./comparisonYears";
+import { capitalized, possessive, spokenSource } from "./format";
 import { pluralClass } from "./takeaway";
 import type { Credibility, LawStatus } from "./types";
 
@@ -93,7 +94,7 @@ function resolveTier(cred: Credibility | null | undefined, publisher?: string | 
   noScoreReason?: boolean;
 } {
   if (!cred) {
-    return { tier: "none", tierLabel: "", limitation: "The tier is named on each proposal." };
+    return { tier: "none", tierLabel: "", limitation: "Each proposal names the kind of check it had." };
   }
   const own = cred.own_row_tier?.trim();
   if (own) {
@@ -114,9 +115,7 @@ function resolveTier(cred: Credibility | null | undefined, publisher?: string | 
   const noScore = cred.no_score_reason?.trim() ?? "";
   const rawReason = cred.no_band_reason?.trim() ?? "";
   const bandReason = rawReason
-    ? withheldClass
-      ? `${rawReason[0].toUpperCase()}${rawReason.slice(1).replace(/\.+$/, "")}.`
-      : rawReason
+    ? `${capitalized(rawReason.replace(/\.+$/, ""))}.`
     : "No published benchmark is scored against this policy.";
   return {
     tier: "none",
@@ -153,15 +152,13 @@ export function classBandSentence(
  * its publisher where known; every other tier uses its plain description.
  */
 function limitationForTier(tier: string, cred: Credibility, publisher?: string | null): string {
+  const who = publisher?.trim() ? possessive(spokenSource(publisher)) : "a";
   if (tier === "out_of_sample") {
-    const who = publisher?.trim();
-    const against = who ? `${who}'s published score for this option` : "a published score for this option";
+    const against = `${who} published score for this option`;
     return `Checked against ${against}, not tuned to match. Part of a set of standard options whose misses I studied to improve the model.`;
   }
   if (tier === "reconstruction") {
-    const who = publisher?.trim();
-    const what = cred.own_row_range_billions ? "published range" : "published score";
-    const against = who ? `${who}'s ${what}` : `a ${what}`;
+    const against = `${who} ${cred.own_row_range_billions ? "published range" : "published score"}`;
     return `Checked against ${against} for a real proposal, tariff or enacted law, not tuned to match. Part of a more varied set than the option checks, one that includes most of the tax cuts.`;
   }
   if (tier === "fitted") return "Set from an existing figure for the policy, so how close it comes says nothing about accuracy.";
@@ -193,8 +190,8 @@ export function estimateIdentity(result: IdentityResult, kind: IdentityKind): Es
       window: "",
       baseline: baselinePhrase(result.baseline_vintage),
       tier: "none",
-      tierLabel: "tiers kept separate",
-      limitation: "Benchmark checks are reported in separate tiers. Tiers are never pooled into one accuracy figure.",
+      tierLabel: "groups kept separate",
+      limitation: "I report the checks in separate groups and never average the groups into one accuracy figure.",
     };
   }
   const { tier, tierLabel, limitation, benchId, classBand, withheldClass, noScoreReason } = resolveTier(
@@ -324,6 +321,14 @@ export function identityLine(identity: EstimateIdentity): string {
   return [identity.producer, kindPart, identity.window, identity.baseline, identity.tierLabel]
     .filter((part) => part.length > 0)
     .join(" · ");
+}
+
+/**
+ * The long form for a place that also shows the badge, without the tier the badge
+ * already names. A class of option checks stays: its badge says only "No benchmark".
+ */
+export function lineBesideBadge(identity: EstimateIdentity): string {
+  return identityLine(tierBadge(identity) && !identity.classBand ? { ...identity, tierLabel: "" } : identity);
 }
 
 /** The short form for a table cell: "calc.", "Treasury", "sum". */

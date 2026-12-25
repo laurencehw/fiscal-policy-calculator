@@ -2,7 +2,7 @@
   "id": "drug-reference-pricing",
   "conventional": {
     "policy_name": "💊 International Reference Pricing",
-    "policy_description": "Cap Medicare drug prices at 120% of the OECD average. No published budget score of this design is on file. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it.",
+    "policy_description": "Cap what Medicare pays for brand-name drugs at 120% of the average price in other OECD countries. No published budget score of this design is on file, so nothing here checks the calculator's figure. Illustrative: read it as a sketch, and don't quote it as an estimate.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -801.0472891255658,
@@ -122,7 +122,7 @@
       "uncertainty_high": null,
       "outer_low": null,
       "outer_high": null,
-      "no_band_reason": "no pre-registered row scores a drug-pricing reform",
+      "no_band_reason": "none of the option checks is on drug prices",
       "own_row_policy_id": null,
       "own_row_tier": null,
       "own_row_tier_label": null,
@@ -134,11 +134,11 @@
       "own_row_scored_window": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "The drug-pricing module is an unfitted reconstruction. One of its designs, the insulin cap, has a published score, and the calculator misses that one by more than a third. Read its figures as illustrative.",
+        "None of the calculator's drug-pricing figures is set to match a published score. One of the designs, the insulin cap, has a published score, and the calculator misses it by more than a third. Read these figures as sketches.",
         "The cap is applied to every brand-name drug in Medicare that is also sold abroad. The bill CBO scored in 2019 covered selected drugs only.",
         "Higher use of drugs whose prices fall is not modeled."
       ],
-      "caption": "No error band: no pre-registered row scores a drug-pricing reform. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "caption": "No error range: none of the option checks is on drug prices. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,
@@ -159,7 +159,7 @@
   },
   "dynamic": {
     "policy_name": "💊 International Reference Pricing",
-    "policy_description": "Cap Medicare drug prices at 120% of the OECD average. No published budget score of this design is on file. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it.",
+    "policy_description": "Cap what Medicare pays for brand-name drugs at 120% of the average price in other OECD countries. No published budget score of this design is on file, so nothing here checks the calculator's figure. Illustrative: read it as a sketch, and don't quote it as an estimate.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -801.0472891255658,
@@ -279,7 +279,7 @@
       "uncertainty_high": null,
       "outer_low": null,
       "outer_high": null,
-      "no_band_reason": "no pre-registered row scores a drug-pricing reform",
+      "no_band_reason": "none of the option checks is on drug prices",
       "own_row_policy_id": null,
       "own_row_tier": null,
       "own_row_tier_label": null,
@@ -291,11 +291,11 @@
       "own_row_scored_window": null,
       "holdout_status": "calibration_reference_only",
       "limitations": [
-        "The drug-pricing module is an unfitted reconstruction. One of its designs, the insulin cap, has a published score, and the calculator misses that one by more than a third. Read its figures as illustrative.",
+        "None of the calculator's drug-pricing figures is set to match a published score. One of the designs, the insulin cap, has a published score, and the calculator misses it by more than a third. Read these figures as sketches.",
         "The cap is applied to every brand-name drug in Medicare that is also sold abroad. The bill CBO scored in 2019 covered selected drugs only.",
         "Higher use of drugs whose prices fall is not modeled."
       ],
-      "caption": "No error band: no pre-registered row scores a drug-pricing reform. The 44 pre-registered rows are the only tier that measures this model's accuracy, and none of them scores a policy of this kind.",
+      "caption": "No error range: none of the option checks is on drug prices. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "no_class_rows",
       "withheld_class": null,

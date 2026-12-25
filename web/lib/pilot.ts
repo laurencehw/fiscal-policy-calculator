@@ -19,3 +19,21 @@ export function pilotComparison(results: ModelsView["results"]): string | null {
   if (Math.abs(Math.abs(p) - Math.abs(h)) < 0.05) return "Here it gives the same figure as the headline.";
   return `Here it gives a ${Math.abs(p) > Math.abs(h) ? "larger" : "smaller"} effect than the headline.`;
 }
+
+/**
+ * The note under the table. The pilot's own row says how it works when it has a figure. When it has none, that row
+ * holds the reason, so the note says what the pilot is.
+ */
+export function pilotNote(results: ModelsView["results"]): string {
+  const comparison = pilotComparison(results);
+  if (!comparison)
+    return (
+      "The static microsimulation is a pilot. It works out one year's income tax for households in the Census " +
+      "Bureau's survey, with no behavioral response. It is not the Tax Policy Center's model."
+    );
+  return (
+    "The first row is the headline above. The static microsimulation is a pilot, and it is not the Tax Policy " +
+    `Center's model. ${comparison} Where the two disagree, the gap gives a sense of how much the answer depends ` +
+    "on method, though it is not an official range."
+  );
+}

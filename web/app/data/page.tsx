@@ -22,11 +22,11 @@ const ENDPOINTS: { path: string; returns: string }[] = [
   {
     path: "/presets/{id}",
     returns:
-      "One preset in full: the static and behavioral components, year-by-year paths, published score, law status and error band.",
+      "One preset in full: the static and behavioral components, year-by-year paths, published score, law status and error range (error_band).",
   },
   { path: "/build", returns: "Build's list prices." },
-  { path: "/validation", returns: "The validation tiers Methods quotes, by policy class." },
-  { path: "/validation/rows", returns: "Every benchmark row with its tier, plus the sealed check rows when present." },
+  { path: "/validation", returns: "The averages on the Audit page for each group of checks, the blind tests (sealed) included, and by kind of policy." },
+  { path: "/validation/rows", returns: "Every comparison with its group (tier), plus the blind tests (sealed_rows)." },
   { path: "/parameters", returns: "The elasticities, multipliers, shares and rates the calculator runs on." },
   { path: "/errata", returns: "Permanent record of verified corrections and errata, newest first." },
   { path: "/snapshots", returns: "Every frozen snapshot, oldest first, with its sha256." },
@@ -55,7 +55,7 @@ export default function DataPage() {
         <p>
           I re-run every preset each night. The export writes a new snapshot whenever anything it tracks changes. That
           includes a scored figure, a year-by-year path, the published score a preset is checked against, an error
-          band, Build&apos;s list prices or a validation tier. I never rewrite a snapshot. Each one records the sha256
+          range, Build&apos;s list prices or a validation average. I never rewrite a snapshot. Each one records the sha256
           of the one before it, and each new one names the code commit that produced it. Anyone can later check a
           number you quote from it.
         </p>
@@ -174,13 +174,15 @@ years <- one$conventional$year_by_year`}</code>
       <section className="reading" aria-labelledby="read-head">
         <h2 id="read-head">Reading the figures</h2>
         <p>
-          A snapshot carries the same caveats as the pages. Report the validation tiers separately. I registered the
-          pre-registered rows before scoring them, though I later studied their misses to fix the model. I never used
-          the sealed checks to fix the model. I set the calibrated presets from existing figures, so how close they
-          come is not a test. Since 25 December 2026 that group holds every row whose amount was ever set that way,
-          also where the figure has since been replaced, and the field <code>fitted_held_in_place</code> is gone.{" "}
-          <Link href="/methods">Methods</Link> explains each tier. Snapshots written from December 2026 also
-          carry the sealed checks and every benchmark row with its tier. Presets scored against law from before July
+          A snapshot carries the same caveats as the pages. Report each group of checks separately. The files keep
+          older names for them: <code>out_of_sample</code> is the option checks, <code>reconstruction</code> the
+          real-policy checks, <code>fitted</code> the scores tuned to match and <code>sealed</code> the blind tests. I
+          registered the option checks before scoring them, though I later studied their misses to fix the model. I
+          never used the blind tests to fix it. I set the tuned scores from existing figures, so how close they come is
+          not a test. Since 25 December 2026 that group holds every row whose amount was ever set that way, also where
+          the figure has since been replaced, and the field <code>fitted_held_in_place</code> is gone.{" "}
+          <Link href="/audit">Audit</Link> explains each group. Snapshots written from December 2026 also
+          carry the blind tests and every comparison with its group. Presets scored against law from before July
           2025 say so in their <code>law_status</code> field. The five tariff presets are measured against the
           tariffs in place in 2024, and the IRS funding preset against the law before the 2022 act that provided
           the money. Since December 2026 their <code>scored_against</code> field says so. Where a preset&apos;s{" "}

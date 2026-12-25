@@ -19,7 +19,7 @@
         "scaled_to_score": true,
         "own_total_billions": -57.31664635058161,
         "counts_measured": false,
-        "total_tax_change_billions": -49.629267952151054,
+        "total_tax_change_billions": -49.62926795215105,
         "pct_with_increase": null,
         "pct_with_decrease": null,
         "groups": [
@@ -80,8 +80,8 @@
             "floor": 120000.0,
             "ceiling": null,
             "returns_millions": 33.16908142076503,
-            "avg_tax_change": -1496.2508726409442,
-            "pct_of_income": -0.5050765840885744,
+            "avg_tax_change": -1496.250872640944,
+            "pct_of_income": -0.5050765840885743,
             "share_of_total": 1.0,
             "pct_with_increase": null,
             "pct_with_decrease": null,
@@ -100,7 +100,7 @@
         "scaled_to_score": true,
         "own_total_billions": -57.31664635058162,
         "counts_measured": false,
-        "total_tax_change_billions": -49.629267952151054,
+        "total_tax_change_billions": -49.62926795215105,
         "pct_with_increase": null,
         "pct_with_decrease": null,
         "groups": [
@@ -226,8 +226,8 @@
             "floor": 181650.0,
             "ceiling": null,
             "returns_millions": 16.530151484517308,
-            "avg_tax_change": -3002.34794052827,
-            "pct_of_income": -0.688450540504825,
+            "avg_tax_change": -3002.3479405282696,
+            "pct_of_income": -0.6884505405048249,
             "share_of_total": 1.0,
             "pct_with_increase": null,
             "pct_with_decrease": null,
@@ -246,7 +246,7 @@
         "scaled_to_score": true,
         "own_total_billions": -57.31664635058162,
         "counts_measured": false,
-        "total_tax_change_billions": -49.629267952151054,
+        "total_tax_change_billions": -49.62926795215105,
         "pct_with_increase": null,
         "pct_with_decrease": null,
         "groups": [
@@ -359,8 +359,8 @@
             "floor": 200000.0,
             "ceiling": 500000.0,
             "returns_millions": 11.275113242258655,
-            "avg_tax_change": -75.70930853010972,
-            "pct_of_income": -0.026034508502283924,
+            "avg_tax_change": -75.70930853010971,
+            "pct_of_income": -0.02603450850228392,
             "share_of_total": 0.01720015351407258,
             "pct_with_increase": null,
             "pct_with_decrease": null,
@@ -372,8 +372,8 @@
             "floor": 500000.0,
             "ceiling": 1000000.0,
             "returns_millions": 1.8315879781420767,
-            "avg_tax_change": -9113.97385465271,
-            "pct_of_income": -1.4816000751479692,
+            "avg_tax_change": -9113.973854652708,
+            "pct_of_income": -1.481600075147969,
             "share_of_total": 0.3363548493480256,
             "pct_with_increase": null,
             "pct_with_decrease": null,
@@ -385,8 +385,8 @@
             "floor": 1000000.0,
             "ceiling": null,
             "returns_millions": 0.822382714025501,
-            "avg_tax_change": -39011.75381119242,
-            "pct_of_income": -1.4052747342246361,
+            "avg_tax_change": -39011.753811192415,
+            "pct_of_income": -1.405274734224636,
             "share_of_total": 0.6464449971379018,
             "pct_with_increase": null,
             "pct_with_decrease": null,
@@ -454,8 +454,8 @@
       -0.007371966269368351
     ],
     "long_rate_ppts": [
-      0.005583292644616994,
-      0.011384582148141201,
+      0.005583292644616993,
+      0.0113845821481412,
       0.01741144143238005,
       0.023670917644871774,
       0.03210779287976222,
@@ -478,8 +478,8 @@
       1.0320752777115692
     ],
     "debt_service_by_year": [
-      2.0844292539903444,
-      4.250244001972716,
+      2.084429253990344,
+      4.250244001972715,
       6.500271468088554,
       8.837142587418796,
       11.986909341777896,
@@ -496,7 +496,7 @@
         "model": "CBO-Style",
         "ten_year_billions": 740.3092628941015,
         "annual_billions": [
-          52.11073134975861,
+          52.1107313497586,
           54.14536869955927,
           56.25068665289597,
           58.42177798325605,
@@ -507,7 +507,7 @@
           91.3230504786444,
           94.73747737317825
         ],
-        "methodology": "Static + ETI behavioral response + optional FRB/US dynamic feedback",
+        "methodology": "The calculator's own method for this kind of policy, with a behavioral response where that method has one.",
         "confidence": null,
         "notes": []
       }
@@ -516,12 +516,10 @@
       {
         "model": "TPC-Microsim Pilot",
         "kind": "not_representable",
-        "reason": "SALT cap reforms need itemized-deduction / state-and-local-tax columns that the pilot microdata does not carry."
+        "reason": "The household data does not record state and local taxes."
       }
     ],
     "blockers": [],
-    "warnings": [
-      "No pilot model returned distributional output; the comparison is aggregate-only."
-    ]
+    "warnings": []
   }
 }

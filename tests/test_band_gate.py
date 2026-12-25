@@ -281,8 +281,8 @@ def test_a_design_that_changes_no_rate_needs_three_like_it():
     assert withheld.band is None
     assert withheld.reason_code == "too_few_designs"
     assert withheld.reason == (
-        "the 7 pre-registered capital gains rows test 1 design that, like this one, "
-        "changes no tax rate, and I show a range only when there are at least 3"
+        "the 7 option checks on capital gains changes include 1 design that, like this "
+        "one, changes no tax rate, and I show a range only when there are at least 3"
     )
     assert (withheld.class_rows, withheld.class_designs) == (7, 1)
 
@@ -295,7 +295,7 @@ def test_the_rule_reads_the_same_for_a_class_with_no_such_row():
     policy = _probe_policy("ordinary_rate_change")
     policy.rate_change = 0.0
     assert band_decision(policy, -100.0).reason.startswith(
-        "the 11 pre-registered ordinary rate change rows test no design that, like "
+        "the 11 option checks on income tax rate changes include no design that, like "
         "this one, changes no tax rate"
     )
 
@@ -306,8 +306,8 @@ def test_rows_by_an_older_method_are_named_and_give_no_range():
     assert decision.band is None
     assert decision.reason_code == "too_few_designs"
     assert decision.reason == (
-        "the 2 pre-registered tax expenditure rows are worked out with an older "
-        "method than this page"
+        "the 2 option checks on changes to deductions and exclusions use an older "
+        "method than this score"
     )
     assert (decision.policy_class, decision.class_rows, decision.class_designs) == (
         "tax_expenditure",

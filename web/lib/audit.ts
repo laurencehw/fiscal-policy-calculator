@@ -1,7 +1,9 @@
 // Pure logic for the benchmark audit page (/audit) and the /methods summary.
 // No React or Node fs imports, so both node:test and client components can import it.
 import type { Tier } from "./data";
+import { capitalized, listOf } from "./format";
 import { longDate } from "./share";
+import { pluralClass } from "./takeaway";
 import { FIGURE_TIERS, LEDGER_TIER_NAMES, TUNING_STRESS_TEST } from "./tiers";
 import type {
   ClassEvidenceSummary,
@@ -13,7 +15,7 @@ import type {
   SealedBattery,
 } from "./types";
 
-/** Minimum distinct reform designs of the same fiscal sign needed to show a class error range. */
+/** How many distinct designs that move the deficit the same way an error range needs. */
 export const MIN_DISTINCT_DESIGNS = 3;
 
 export type ByClassRow = {
@@ -51,10 +53,10 @@ export function byClassTable(classes: Record<string, ClassEvidenceSummary>): {
   return {
     showDesignColumns,
     ruleSentence: showDesignColumns
-      ? `I show a class error range only when a kind of policy has at least ${MIN_DISTINCT_DESIGNS} distinct reform designs of the same fiscal sign in the pre-registered tier.`
+      ? `I show an error range for a kind of policy only when its checks cover at least ${MIN_DISTINCT_DESIGNS} distinct designs that move the deficit the same way.`
       : null,
     rows: sorted.map((c) => ({
-      label: c.label[0].toUpperCase() + c.label.slice(1),
+      label: capitalized(pluralClass(c.label)),
       n: c.n,
       mean_abs_error: c.mean_abs_error,
       within_15pct: c.within_15pct,
@@ -187,7 +189,7 @@ export function tierCards(ev: Evidence, sealed: SealedBattery | null): TierCard[
       within_15pct: null,
       within_25pct: null,
       reading:
-        `Published scores locked on ${longDate(s.lock_date)} before the model was run against them, never used to fix the model, and never pooled with the other tiers. ` +
+        `Published scores locked on ${longDate(s.lock_date)} before the model was run against them, never used to fix the model, and never averaged with the other groups. ` +
         `They are few (${s.scored} scored of ${s.entered} entered, including ${s.tax_cuts_entered} ${cutWord}), and any row read for a fix leaves the set.`,
       notes: [],
       lock_date: s.lock_date,
@@ -204,7 +206,7 @@ export function tierCards(ev: Evidence, sealed: SealedBattery | null): TierCard[
     const factor = oos.corporate_credit_factor !== undefined ? ` (${oos.corporate_credit_factor.toFixed(3)})` : "";
     const within25 = wf.within_25pct !== undefined ? ` (${wf.within_25pct} of ${wf.n} within 25%)` : "";
     oosNotes.push(
-      `The corporate rows are not fully independent: their credit factor${factor} is calibrated to Tax Foundation and Penn Wharton estimates of other corporate rate changes. Without the factor, this tier averages ${gapPct(wf.mean_abs_error)}${within25}.`,
+      `The corporate rows are not fully independent: their credit factor${factor} is calibrated to Tax Foundation and Penn Wharton estimates of other corporate rate changes. Without the factor, this group averages ${gapPct(wf.mean_abs_error)}${within25}.`,
     );
   }
   if (oos.distinct_designs !== undefined) {
@@ -230,7 +232,7 @@ export function tierCards(ev: Evidence, sealed: SealedBattery | null): TierCard[
     within_15pct: oos.within_15pct,
     within_25pct: oos.within_25pct ?? null,
     reading:
-      "Each row is built bottom-up, with no constant fitted to its target, and I registered it before it was first scored. Later, I studied where these rows missed to fix the model. That makes this tier closer to a development set than to a sealed test.",
+      "Each row is built bottom-up, with no constant fitted to its target, and I registered it before it was first scored. Later, I studied where these rows missed to fix the model. That makes this group closer to a practice set than to a blind test.",
     notes: oosNotes,
     ...(oos.distinct_designs !== undefined ? { distinct_designs: oos.distinct_designs } : {}),
     ...(oos.by_design !== undefined ? { by_design_mean_abs_error: oos.by_design.mean_abs_error } : {}),
@@ -313,10 +315,12 @@ const BENCH_SOURCE_RULES: readonly [RegExp, string][] = [
   [/\bCBO\b|Congressional Budget Office/i, "CBO"],
   [/\bJCT\b|Joint Committee on Taxation/i, "JCT"],
   [/\bTreasury\b/i, "Treasury"],
+  [/President's budget/i, "OMB"],
   [/Penn Wharton Budget Model|\bPWBM\b/i, "Penn Wharton Budget Model"],
   [/Tax Foundation/i, "Tax Foundation"],
+  [/Tax Policy Center/i, "Tax Policy Center"],
   [/Social Security Trustees/i, "Social Security Trustees"],
-  [/\bCRFB\b/i, "CRFB"],
+  [/\bCRFB\b|Committee for a Responsible Federal Budget/i, "CRFB"],
 ];
 
 /**
@@ -361,6 +365,28 @@ export function comparisonHeading(
 ): "Target" | "Published" | "Compared with" {
   if (tier === "fitted") return "Target";
   return rows.every((row) => notPublishedNote(row) === null) ? "Published" : "Compared with";
+}
+
+/**
+ * How the ledger's rows divide, so a reader can add up the counts the page gives elsewhere:
+ * "The 116 rows are 44 option checks, 48 real-policy checks, 22 rows tuned to match and
+ * 2 withdrawn targets." `tiers` holds each row's group.
+ */
+export function ledgerDivision(tiers: readonly Tier[], blindTests: number): string {
+  const counted = (tier: Tier, one: string, many: string): string[] => {
+    const n = tiers.filter((t) => t === tier).length;
+    return n ? [`${n} ${n === 1 ? one : many}`] : [];
+  };
+  const parts = [
+    ...counted("out_of_sample", "option check", "option checks"),
+    ...counted("reconstruction", "real-policy check", "real-policy checks"),
+    ...counted("fitted", "row tuned to match", "rows tuned to match"),
+    ...counted("retired", "withdrawn target", "withdrawn targets"),
+  ];
+  const blind = blindTests
+    ? ` The ${blindTests === 1 ? "blind test has its" : `${blindTests} blind tests have their`} own section above.`
+    : "";
+  return `The ${tiers.length} rows are ${listOf(parts)}.${blind}`;
 }
 
 /** Join names in house prose style: "A, B and C". */

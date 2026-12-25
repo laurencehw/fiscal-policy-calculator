@@ -63,13 +63,12 @@ export function trillions(billions: number): string {
   return `${sign}$${(Math.abs(billions) / 1000).toFixed(1)}T`;
 }
 
-/** Short axis labels. A $32,095B tick does not fit a phone. */
+/** Short labels for the round ticks of an axis in billions. A $32,000B tick does not fit a phone. */
 export function axisMoney(billions: number): string {
+  if (!billions) return "$0";
   const sign = billions < 0 ? "-" : "";
   const abs = Math.abs(billions);
-  if (abs >= 10000) return `${sign}$${Math.round(abs / 1000)}T`;
-  if (abs >= 1000) return `${sign}$${(abs / 1000).toFixed(1)}T`;
-  return `${sign}$${Math.round(abs)}B`;
+  return abs >= 1000 ? `${sign}$${abs / 1000}T` : `${sign}$${abs}B`;
 }
 
 /**

@@ -18,7 +18,15 @@ import { ResultSections } from "@/components/ResultSections";
 import { EstimateTag } from "@/components/EstimateTag";
 import { Checked, YearTable } from "@/components/ScoreParts";
 import { Working } from "@/components/Working";
-import { checkStage, closestFigures, closestLabel, jumpLinks, publishedScore, publishedStage } from "@/lib/scoreparts";
+import {
+  checkStage,
+  closestFigures,
+  closestLabel,
+  jumpLinks,
+  publishedScore,
+  publishedStage,
+  updatedPageNote,
+} from "@/lib/scoreparts";
 import { FIGURE_TIERS } from "@/lib/tiers";
 import { direction, money, plainDescription, presetDisplayName, shortLabel } from "@/lib/format";
 import { adjustable, tailorHref } from "@/lib/adjust";
@@ -35,6 +43,7 @@ import { StaleLink } from "@/components/StaleLink";
 import { READING_AIDS } from "@/lib/readingAids";
 import { siteUrl } from "@/lib/site";
 import { takeaway } from "@/lib/takeaway";
+import { quietYears, SAME_EVERY_YEAR_NOTE, sameEveryYear } from "@/lib/yearPath";
 import { parametersLine, scoreMathRows } from "@/lib/scoreMath";
 
 export async function PresetBody({ id }: { id: string }) {
@@ -85,6 +94,8 @@ export async function PresetBody({ id }: { id: string }) {
   const pubScore = publishedScore(info, c.credibility);
   const published = pubScore ? estimateIdentity({ ...c, cbo_source: pubScore.source }, "published") : null;
   const pubStage = publishedStage(info, c.credibility, c.budget_window);
+  const sourceNote =
+    pubScore && buildRow?.source_url ? updatedPageNote(buildRow.source_url, pubScore.source, pubScore.date) : null;
   const closest = closestFigures(c.credibility);
   const chkStage = checkStage(c.credibility);
   const guide = quoteGuide({
@@ -157,6 +168,12 @@ export async function PresetBody({ id }: { id: string }) {
               {published ? <EstimateTag identity={published} /> : null}
               {pubStage.date ? <span className="q">{pubStage.date}</span> : null}
               {pubStage.windowLine ? <span className="q">{pubStage.windowLine}</span> : null}
+              {buildRow?.source_url ? (
+                <span className="stagelinks">
+                  <a href={buildRow.source_url}>Read the source</a>
+                </span>
+              ) : null}
+              {sourceNote ? <span className="q">{sourceNote}</span> : null}
             </>
           ) : (
             <>
@@ -177,7 +194,6 @@ export async function PresetBody({ id }: { id: string }) {
                 <span className="tierbadge" data-tier={chkStage.tierKey} title={FIGURE_TIERS[chkStage.tierKey].description}>
                   {chkStage.badge}
                 </span>
-                <span>{chkStage.singular}</span>
               </span>
               {chkStage.line ? <span className="q">{chkStage.line}</span> : null}
               <span className="stagelinks">
@@ -222,6 +238,15 @@ export async function PresetBody({ id }: { id: string }) {
         </details>
       ) : null}
 
+      <ScaleCheck
+        tenYearBillions={headline}
+        reference={scaleCheckRef}
+        target={scaleTarget}
+        quiet={quietYears(c.year_by_year)}
+        presetId={id}
+        showLink={false}
+      />
+
       <div className="dynline">
         <span className="q">
           Optional scenario, with demand feedback and debt service (supply side for corporate rates only):{" "}
@@ -230,14 +255,6 @@ export async function PresetBody({ id }: { id: string }) {
         </span>
         <EstimateTag identity={dynamicIdentity} />
       </div>
-
-      <ScaleCheck
-        tenYearBillions={headline}
-        reference={scaleCheckRef}
-        target={scaleTarget}
-        presetId={id}
-        showLink={false}
-      />
 
       <nav className="actions" aria-label="Proposal">
         {buildRow ? <a href={`/build?add=${id}`}>Add to package</a> : null}
@@ -255,7 +272,14 @@ export async function PresetBody({ id }: { id: string }) {
       )}
       {descriptionRest ? <p className="sentence">{descriptionRest}</p> : null}
 
-      <Checked id="checked" cred={c.credibility} point={headline} window={c.budget_window} published={published} />
+      <Checked
+        id="checked"
+        cred={c.credibility}
+        point={headline}
+        window={c.budget_window}
+        measured={measured}
+        published={published}
+      />
 
       <nav aria-label="On this page" className="jumpnav">
         {jumps.map((link) => (
@@ -275,6 +299,7 @@ export async function PresetBody({ id }: { id: string }) {
           rows={c.year_by_year.map((row) => ({ year: row.year, value: row.final_effect }))}
           label={`Annual deficit effect of ${name}, ${c.budget_window}`}
         />
+        {sameEveryYear(c.year_by_year) ? <p className="note">{SAME_EVERY_YEAR_NOTE}</p> : null}
         <YearTable c={c} d={d} />
         <p className="foot" id="exports">
           <a href={`/explore/${id}/csv`} download>

@@ -1,3 +1,4 @@
+import { yearsText } from "@/lib/comparisonYears";
 import {
   LAW_LABELS,
   REASONS,
@@ -66,7 +67,7 @@ export function EstimatesTable({
               </td>
               <td className="num">{figureText(record)}</td>
               <td>
-                <span>{record.window.label}</span>
+                <span>{yearsText(record.window.label)}</span>
                 <span className="estsub">{LAW_LABELS[record.law_vintage]}</span>
               </td>
               <td>{basisText(record)}</td>
@@ -80,7 +81,7 @@ export function EstimatesTable({
                     ))}
                   </ul>
                 ) : (
-                  "No difference on file."
+                  "No reason recorded yet."
                 )}
               </td>
               <td className="estsource">

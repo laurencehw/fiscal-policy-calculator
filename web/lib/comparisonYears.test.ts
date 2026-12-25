@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { comparisonYears, publishedWindow, sameYears, termsOfRun, yearsSentence } from "./comparisonYears";
+import { comparisonYears, publishedWindow, sameYears, termsOfRun, yearsSentence, yearsText } from "./comparisonYears";
 import { preset, presets, scorecardEntries } from "./data";
 import { explainDisagreement, disagreementLead } from "./disagreement";
 import { gapWords } from "./explore";
@@ -17,6 +17,14 @@ test("fiscal and calendar years of one span are the same years", () => {
   assert.ok(sameYears("2026-2035", "FY2026-2035"));
   assert.ok(sameYears("FY2026-2035, against an extended-TCJA baseline", "FY2026-2035"));
   assert.ok(!sameYears("FY2025-2034", "FY2026-2035"));
+});
+
+test("a calendar window is spelled out for a reader and still matches its fiscal years", () => {
+  assert.equal(yearsText("CY2027-2036"), "calendar 2027-2036");
+  assert.equal(yearsText("FY2025-2034, against an extended-TCJA baseline"), "FY2025-2034, against an extended-TCJA baseline");
+  assert.equal(yearsText(null), "");
+  assert.equal(publishedWindow({ own_row_window: "CY2027-2036" }), "calendar 2027-2036");
+  assert.ok(sameYears("calendar 2027-2036", "FY2027-2036"));
 });
 
 test("a comparison on other years names both, and one with unknown years claims nothing", () => {
@@ -36,7 +44,7 @@ test("a comparison on other years names both, and one with unknown years claims 
 
 test("the terms of the run keep the published baseline and swap in the run's own years", () => {
   assert.equal(termsOfRun(PWBM), "FY2026-2035, against an extended-TCJA baseline");
-  assert.equal(termsOfRun({ own_row_window: "CY2027-2036", own_row_scored_window: "FY2027-2036" }), "CY2027-2036");
+  assert.equal(termsOfRun({ own_row_window: "CY2027-2036", own_row_scored_window: "FY2027-2036" }), "calendar 2027-2036");
   assert.equal(termsOfRun({ own_row_window: null, own_row_scored_window: "FY2025-2034" }), "FY2025-2034");
   assert.equal(termsOfRun({ own_row_window: "FY2025-2034" }), "");
 });

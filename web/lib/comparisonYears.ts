@@ -21,6 +21,14 @@ export type ComparisonYears = {
 };
 
 /**
+ * Years as a reader sees them: "CY2027-2036" in the data reads "calendar 2027-2036".
+ * Fiscal years keep the "FY" that every page uses for the calculator's own years.
+ */
+export function yearsText(window: string | null | undefined): string {
+  return (window ?? "").replace(/\bCY(?=\d{4})/g, "calendar ");
+}
+
+/**
  * The window of the published figure, from the scorecard's transcription, so a
  * Treasury FY2025-2034 figure is not read as being on the page's FY2026-2035.
  * Empty when nothing usable is recorded ("unstated" says nothing a reader can use).
@@ -28,7 +36,7 @@ export type ComparisonYears = {
 export function publishedWindow(cred: WithYears | null | undefined): string {
   const text = cred?.own_row_window?.trim() ?? "";
   if (!text || /^unstated$/i.test(text)) return "";
-  return text;
+  return yearsText(text);
 }
 
 /** "FY2027–2036" and "CY2027-2036" both read "2027-2036": fiscal and calendar years of one span count as the same. */
@@ -38,7 +46,7 @@ function span(window: string): string {
     .replace(/\s+/g, "")
     .replace(/[–—]/g, "-")
     .toUpperCase()
-    .replace(/^(FY|CY)/, "");
+    .replace(/^(FY|CY|CALENDAR)/, "");
 }
 
 /** Whether two windows cover the same years, whatever each says about its baseline. */

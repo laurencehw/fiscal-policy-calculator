@@ -32,7 +32,7 @@ SOURCE_DATE = "2026-12"
 AREA = "Spending (CBO options)"
 
 #: The row that keeps CBO's December 2024 figure.
-SOURCE_2024 = "CBO (pub. 60557)"
+SOURCE_2024 = "CBO, Options 2025-2034"
 SOURCE_DATE_2024 = "2024-12"
 SOURCE_URL_2024 = "https://www.cbo.gov/publication/60557"
 BASELINE_NOTE_2024 = (

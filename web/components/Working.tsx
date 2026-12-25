@@ -1,6 +1,6 @@
 // "Show the working" panel for preset pages: ten-year arithmetic from static revenue to the final score.
 import Link from "next/link";
-import { indexParameters, WORKING_INTRO, workingSteps } from "@/lib/working";
+import { indexParameters, workingIntro, workingSteps } from "@/lib/working";
 import type { Derivation, Parameter } from "@/lib/types";
 
 export function Working({
@@ -17,7 +17,7 @@ export function Working({
   return (
     <section className="chart" id="working">
       <h2>Show the working</h2>
-      <p className="note">{WORKING_INTRO}</p>
+      <p className="note">{workingIntro(steps)}</p>
       <ol className="workinglist">
         {steps.map((step) => (
           <li key={step.id}>

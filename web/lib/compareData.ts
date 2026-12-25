@@ -11,6 +11,7 @@ import { fromQuery } from "./package";
 import { money, presetDisplayName, shortLabel } from "./format";
 import { estimateIdentity, onItsBaseline } from "./identity";
 import { rangePlace } from "./publishedRange";
+import { monthYear } from "./share";
 import type { Credibility } from "./types";
 
 export function compareCards(ids: string[]): CompareCard[] {
@@ -26,7 +27,7 @@ export function compareCards(ids: string[]): CompareCard[] {
             value: info.cbo_score,
             range: info.cbo_range ?? null,
             identity: estimateIdentity({ ...c, cbo_source: info.cbo_source }, "published"),
-            date: info.cbo_date,
+            date: monthYear(info.cbo_date) || null,
           }
         : null;
     const years = c.year_by_year.map((row) => ({ year: row.year, value: row.final_effect }));

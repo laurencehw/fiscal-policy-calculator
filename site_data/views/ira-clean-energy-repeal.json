@@ -116,7 +116,7 @@
           -78.3,
           -78.3
         ],
-        "methodology": "Static + ETI behavioral response + optional FRB/US dynamic feedback",
+        "methodology": "The calculator's own method for this kind of policy, with a behavioral response where that method has one.",
         "confidence": null,
         "notes": []
       }
@@ -125,12 +125,10 @@
       {
         "model": "TPC-Microsim Pilot",
         "kind": "not_representable",
-        "reason": "Repeal IRA Clean Energy Credits (ClimateEnergyPolicy) does not map onto current microsim pilot reforms (income-tax rates, CTC, EITC, SALT, std deduction, AMT exemption)."
+        "reason": "These credits depend on energy projects, equipment and vehicles, which the household data does not record."
       }
     ],
     "blockers": [],
-    "warnings": [
-      "No pilot model returned distributional output; the comparison is aggregate-only."
-    ]
+    "warnings": []
   }
 }

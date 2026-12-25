@@ -1,5 +1,5 @@
 """
-Tests for presets added in Apr 2026: Warren Ultra-Millionaire Surtax,
+Tests for presets added in Apr 2026: the 3-Point Surtax on Income Above $2M,
 Top Rate to 45%, High-Earner Medicare Surcharge, and the four new
 spending programs (Student Debt Forgiveness, Universal Childcare,
 Medicare Buy-in 55+, High-Speed Rail).
@@ -17,7 +17,7 @@ from fiscal_model.app_data import CBO_SCORE_MAP, PRESET_POLICIES
 from fiscal_model.ui.policy_input_spending import SPENDING_PRESETS
 
 NEW_TAX_PRESETS = [
-    "Warren Ultra-Millionaire Surtax",
+    "3-Point Surtax on Income Above $2M",
     "Top Rate to 45%",
     "High-Earner Medicare Surcharge 2pp",
 ]
@@ -42,9 +42,10 @@ def test_tax_preset_is_in_preset_policies(name):
 #: itself still ships and is still scoreable — it simply has no official
 #: comparison, which is the normal case for most of PRESET_POLICIES.
 #:
-#: Lane R2 added two more on the same rule. "Warren Ultra-Millionaire Surtax"
-#: quoted TPC's -$350B: TPC's *AGI Surtax Options* simulation is thirteen
-#: tables and every one of them is a 10 percent surtax, so no 3pp figure
+#: Lane R2 added two more on the same rule. "3-Point Surtax on Income Above $2M",
+#: called "Warren Ultra-Millionaire Surtax" until December 2026, quoted TPC's
+#: -$350B: TPC's *AGI Surtax Options* simulation is thirteen tables and every one
+#: of them is a 10 percent surtax, so no 3pp figure
 #: exists - and Warren's own Ultra-Millionaire Tax Act is a wealth tax on net
 #: worth, so the preset's shape matches no scored proposal. "High-Earner
 #: Medicare Surcharge 2pp" quoted Treasury's -$310B: the FY2025 Green Book's
@@ -54,7 +55,7 @@ def test_tax_preset_is_in_preset_policies(name):
 #: removed rather than replaced.
 PRESETS_WITHOUT_AN_OFFICIAL_SCORE = {
     "Top Rate to 45%",
-    "Warren Ultra-Millionaire Surtax",
+    "3-Point Surtax on Income Above $2M",
     "High-Earner Medicare Surcharge 2pp",
 }
 
@@ -102,11 +103,22 @@ def test_student_debt_is_one_time():
     assert preset["duration"] == 1
 
 
-def test_warren_surtax_threshold_is_above_biden_400k():
-    """Warren's proposal targets a much higher income threshold than Biden's."""
-    warren = PRESET_POLICIES["Warren Ultra-Millionaire Surtax"]
-    biden = PRESET_POLICIES["Top Rate to 39.6% (Biden FY2025)"]
-    assert warren["threshold"] > biden["threshold"]
+def test_the_two_million_surtax_starts_above_the_top_rate_page():
+    surtax = PRESET_POLICIES["3-Point Surtax on Income Above $2M"]
+    top_rate = PRESET_POLICIES["Top Rate to 39.6% (Biden FY2025)"]
+    assert surtax["threshold"] > top_rate["threshold"]
+
+
+def test_the_rate_cut_above_50k_says_who_gets_most_of_it():
+    """It was called "Middle Class Tax Cut" until December 2026.
+
+    By the page's own "Who pays" table, the highest-income fifth gets most of the
+    cut, which is also why its label for Build is "regressive".
+    """
+    cut = PRESET_POLICIES["2-Point Rate Cut on Income Above $50K"]
+    assert cut["rate_change"] == -2.0
+    assert "most of the cut goes to them" in cut["description"]
+    assert cut["tags"]["progressivity"] == "regressive"
 
 
 def test_total_tax_preset_count_grew():

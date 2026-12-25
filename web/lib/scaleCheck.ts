@@ -197,11 +197,14 @@ function formatComparisonList(clauses: string[]): string {
 /**
  * Build the inline scale check for a ten-year headline deficit score ($ billions).
  * Sign follows the site's deficit convention: positive adds to deficits, negative reduces deficits.
+ * `quiet` names the years the proposal leaves alone (quietYears in yearPath.ts), so that an
+ * average over all ten does not read as the amount of a year in which it applies.
  */
 export function buildScaleCheck(
   tenYearBillions: number,
   reference: ScaleCheckReference,
   target: PresetTarget | null = null,
+  quiet = "",
 ): ScaleCheckModel | null {
   if (!Number.isFinite(tenYearBillions)) return null;
 
@@ -264,12 +267,13 @@ export function buildScaleCheck(
     }
   }
 
-  const prefix =
+  const size =
     tone === "adds"
       ? `About ${averageYearText} a year in added deficits`
       : tone === "reduces"
         ? `About ${averageYearText} a year in deficit reduction`
         : `About ${averageYearText} a year in net deficit change`;
+  const prefix = quiet ? `${size}, averaged over all ten years although ${quiet}` : size;
 
   const clauses = comparisons.map((item, index) =>
     index === 0

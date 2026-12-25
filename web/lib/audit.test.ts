@@ -12,6 +12,7 @@ import {
   comparisonHeading,
   dollarGap,
   dollarGapText,
+  ledgerDivision,
   missFor,
   notPublishedNote,
   publishedOnlyNote,
@@ -20,7 +21,7 @@ import {
   stressTestNotes,
   tierCards,
 } from "./audit";
-import { evidence, scorecardEntries, sealedBattery } from "./data";
+import { evidence, scorecardEntries, sealedBattery, tierOf } from "./data";
 import type { ClassEvidenceSummary, MissExplanations } from "./types";
 
 function stripComments(source: string): string {
@@ -168,6 +169,11 @@ test("benchSources returns only houses from published rows and ignores model_est
   // Neither does a row whose figure no document prints, whatever its source line says.
   assert.deepEqual(benchSources([{ official_source: "CBO", provenance: "line_item", target_is_published: false }], null), []);
 
+  // Every organization in the data is on the list.
+  for (const entry of entries.filter((e) => notPublishedNote(e) === null)) {
+    assert.ok(benchSources([entry], null).length > 0, `${entry.policy_id}: ${entry.official_source}`);
+  }
+
   // Unrecognized sources are omitted rather than guessed.
   assert.deepEqual(benchSources([{ official_source: "Biden proposal", provenance: "secondhand" }], null), []);
 });
@@ -250,7 +256,8 @@ test("byClassTable shows design and range columns only when distinct_designs is 
   };
   const freshTable = byClassTable(fresh);
   assert.equal(freshTable.showDesignColumns, true);
-  assert.ok(freshTable.ruleSentence && freshTable.ruleSentence.includes(`${MIN_DISTINCT_DESIGNS} distinct reform designs`));
+  assert.ok(freshTable.ruleSentence && freshTable.ruleSentence.includes(`${MIN_DISTINCT_DESIGNS} distinct designs`));
+  assert.deepEqual(freshTable.rows.map((row) => row.label), ["Income tax rate changes", "Payroll tax changes"]);
   assert.equal(freshTable.rows[0].distinct_designs, 4);
   assert.equal(freshTable.rows[0].range_shown, "Yes, for deficit-reducing reforms");
   assert.equal(freshTable.rows[1].distinct_designs, 2);
@@ -373,4 +380,26 @@ test("missFor returns approved causes for a known row and null when absent or mi
   assert.equal(missFor(sample, "empty_causes_row"), null);
   assert.equal(missFor(null, "biden_corporate_28"), null);
   assert.equal(missFor(undefined, "biden_corporate_28"), null);
+});
+
+test("the ledger says how its rows divide, and the parts add up to the whole", () => {
+  const tiers = scorecardEntries().map(tierOf);
+  const line = ledgerDivision(tiers, sealedBattery()!.rows.length);
+  const [rows, blind] = line.split(". ");
+  const [total, ...parts] = [...rows.matchAll(/\d+/g)].map((m) => Number(m[0]));
+  assert.equal(total, tiers.length);
+  assert.equal(parts.reduce((sum, n) => sum + n, 0), total);
+  assert.equal(parts.length, new Set(tiers).size);
+  assert.match(blind, /^The \d+ blind tests have their own section above\.$/);
+});
+
+test("the ledger's division handles one row of a kind, no blind tests and an absent group", () => {
+  assert.equal(
+    ledgerDivision(["out_of_sample", "out_of_sample", "fitted"], 0),
+    "The 3 rows are 2 option checks and 1 row tuned to match.",
+  );
+  assert.equal(
+    ledgerDivision(["reconstruction", "retired", "retired"], 1),
+    "The 3 rows are 1 real-policy check and 2 withdrawn targets. The blind test has its own section above.",
+  );
 });

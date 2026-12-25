@@ -116,7 +116,7 @@
           -6.71405540636395,
           -5.179185767403535
         ],
-        "methodology": "Static + ETI behavioral response + optional FRB/US dynamic feedback",
+        "methodology": "The calculator's own method for this kind of policy, with a behavioral response where that method has one.",
         "confidence": null,
         "notes": []
       }
@@ -125,12 +125,10 @@
       {
         "model": "TPC-Microsim Pilot",
         "kind": "not_representable",
-        "reason": "Money for the IRS is scored in total. There is no estimate for each tax return, which this pilot needs."
+        "reason": "Money for the IRS is scored in total. There is no estimate for each tax return, which the pilot needs."
       }
     ],
     "blockers": [],
-    "warnings": [
-      "No pilot model returned distributional output; the comparison is aggregate-only."
-    ]
+    "warnings": []
   }
 }

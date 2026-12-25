@@ -2,10 +2,11 @@
 // The overlapping-generations explorer: three long-run levers, run on the engine.
 import { useEffect, useRef, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { verticalAxis } from "@/lib/chartaxis";
+import { signed } from "@/lib/format";
 import { OLG_SLIDERS, olgFromQuery, olgToQuery, type OlgKey } from "@/lib/olg";
 import type { OlgResult } from "@/lib/types";
 
-const signed = (v: number, digits: number) => `${v > 0 ? "+" : v < 0 ? "-" : ""}${Math.abs(v).toFixed(digits)}`;
 const BASE = Object.fromEntries(OLG_SLIDERS.map((s) => [s.key, s.base])) as Record<OlgKey, number>;
 
 const PATHS = [
@@ -164,7 +165,13 @@ function Result({ r }: { r: OlgResult }) {
             <LineChart accessibilityLayer={false} data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
               <CartesianGrid stroke="var(--grid)" vertical={false} />
               <XAxis dataKey="year" tick={{ fill: "var(--muted)", fontSize: 12 }} tickLine={false} axisLine={{ stroke: "var(--rule)" }} minTickGap={24} />
-              <YAxis tick={{ fill: "var(--muted)", fontSize: 12 }} tickLine={false} axisLine={false} width={56} tickFormatter={(v: number) => `${v.toFixed(1)}${meta[2]}`} />
+              <YAxis
+                tick={{ fill: "var(--muted)", fontSize: 12 }}
+                tickLine={false}
+                axisLine={false}
+                width={56}
+                {...verticalAxis(rows.flatMap((r) => r.value ?? []), (tick, digits) => `${tick.toFixed(digits)}${meta[2]}`)}
+              />
               <ReferenceLine y={0} stroke="var(--ink)" />
               <Tooltip
                 content={({ active, payload }) =>
@@ -239,7 +246,7 @@ function Welfare({ rows, start }: { rows: { born: number; pct: number }[]; start
           <BarChart accessibilityLayer={false} data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
             <CartesianGrid stroke="var(--grid)" vertical={false} />
             <XAxis dataKey="born" tick={{ fill: "var(--muted)", fontSize: 12 }} tickLine={false} axisLine={{ stroke: "var(--rule)" }} minTickGap={24} />
-            <YAxis tick={{ fill: "var(--muted)", fontSize: 12 }} tickLine={false} axisLine={false} width={56} tickFormatter={(v: number) => `${v.toFixed(1)}%`} />
+            <YAxis tick={{ fill: "var(--muted)", fontSize: 12 }} tickLine={false} axisLine={false} width={56} {...verticalAxis(rows.map((r) => r.pct))} />
             <ReferenceLine y={0} stroke="var(--ink)" />
             <ReferenceLine x={start - 21} stroke="var(--muted)" strokeDasharray="3 3" />
             <Tooltip
@@ -324,7 +331,7 @@ function Accounts({ a }: { a: NonNullable<OlgResult["accounts"]> }) {
               tickLine={false}
               axisLine={false}
               width={56}
-              tickFormatter={(v: number) => (usePct ? `${v.toFixed(1)}%` : v.toFixed(2))}
+              {...verticalAxis(rows.map((r) => r.value), usePct ? undefined : (tick, digits) => tick.toFixed(digits))}
             />
             <ReferenceLine y={0} stroke="var(--ink)" />
             <Tooltip

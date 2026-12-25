@@ -3,24 +3,31 @@
 import { useState } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { axisMoney, deficitPaths, pathGap, sum, trillions, type BaselineYear, type Effect } from "@/lib/baseline";
+import { verticalAxis } from "@/lib/chartaxis";
 import { money } from "@/lib/format";
 
 type Point = { year: number; law: number; plan: number };
 
-/** Whole billions with separators, for the table under the charts. */
+/** Whole billions with separators, for the table under the charts and the notes on them. */
 function billions(value: number): string {
   return `${value < 0 ? "-" : ""}$${Math.round(Math.abs(value)).toLocaleString("en-US")}B`;
 }
 
 function Chart({ rows, dollars, label }: { rows: Point[]; dollars: boolean; label: string }) {
-  const format = (value: number) => (dollars ? axisMoney(value) : `${value.toFixed(0)}%`);
+  const format = (value: number) => (dollars ? billions(value) : `${value.toFixed(1)}%`);
   return (
     <div className="plot" role="img" aria-label={label}>
       <ResponsiveContainer width="100%" height={240}>
         <LineChart accessibilityLayer={false} data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 4 }}>
           <CartesianGrid stroke="var(--grid)" vertical={false} />
           <XAxis dataKey="year" tick={{ fill: "var(--muted)", fontSize: 12 }} tickLine={false} axisLine={{ stroke: "var(--rule)" }} interval="preserveStartEnd" minTickGap={8} />
-          <YAxis tick={{ fill: "var(--muted)", fontSize: 12 }} tickLine={false} axisLine={false} width={52} tickFormatter={format} domain={[0, "auto"]} />
+          <YAxis
+            tick={{ fill: "var(--muted)", fontSize: 12 }}
+            tickLine={false}
+            axisLine={false}
+            width={52}
+            {...verticalAxis(rows.flatMap((row) => [row.law, row.plan]), dollars ? axisMoney : undefined)}
+          />
           <Tooltip
             content={({ active, payload }) =>
               active && payload?.length ? (
@@ -92,9 +99,9 @@ export function BaselineChart({
         <span style={{ ["--c" as string]: "var(--muted)" }}>Current law</span>
         <span style={{ ["--c" as string]: "var(--accent)" }}>This proposal</span>
       </div>
-      <p className="units">{share ? "Deficit, percent of GDP" : "Deficit, billions"}</p>
+      <p className="units">{share ? "Deficit, percent of GDP" : "Deficit"}</p>
       <Chart rows={deficit} dollars={!share} label="Deficit under current law and under this proposal" />
-      <p className="units">{share ? "Debt held by the public, percent of GDP" : "Debt held by the public, billions"}</p>
+      <p className="units">{share ? "Debt held by the public, percent of GDP" : "Debt held by the public"}</p>
       <Chart rows={debt} dollars={!share} label="Debt held by the public under current law and under this proposal" />
       <details className="numbers">
         <summary>The numbers in these charts</summary>

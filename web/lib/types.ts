@@ -124,7 +124,7 @@ export type PresetFile = { id: string; conventional: ScoreResult; dynamic: Score
 
 /** A preset's curated legal status (fiscal_model/policy_status.py). */
 export type LawStatus = {
-  status: "proposed" | "enacted" | "superseded" | "partially" | "in_effect" | "struck_down";
+  status: "proposed" | "enacted" | "superseded" | "partially" | "in_effect" | "struck_down" | "hypothetical";
   label: string;
   note: string;
   /** The score is measured against law before P.L. 119-21, not the current baseline. */
@@ -870,6 +870,8 @@ export type Cbo2027Row = {
   corrected_model_10yr_billions: number | null;
   corrected_percent_difference: number | null;
   retired_from_blind: [string, string] | null;
+  /** The repository file that records the study which retired the row; null while the row is blind. */
+  study_record: string | null;
   gap_note: string | null;
 };
 

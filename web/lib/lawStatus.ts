@@ -14,19 +14,40 @@ export function isArchived(status: LawStatus | null | undefined): boolean {
   return Boolean(status?.pre_2025_law);
 }
 
-/** Statuses worth a chip in a list. "Proposed" is the default reading, so lists leave it out. */
+/**
+ * Statuses worth a chip in a list. "Proposed" is the default reading, so lists leave it
+ * out, except on an archived proposal, whose score starts from an older law.
+ */
 export function chipWorthy(status: LawStatus | null | undefined): status is LawStatus {
-  return Boolean(status && status.status !== "proposed");
+  return Boolean(status && (status.status !== "proposed" || status.pre_2025_law));
 }
 
-/** The short chip text. A pre-2025-law score says so, since that is what changes how to read it. */
+/**
+ * The short chip text. A score that starts from an older law says so, since that is what
+ * changes how to read it. One that starts from a law before the pre-2025 one says only
+ * "an older law" here; the page names it.
+ */
 export function chipText(status: LawStatus): string {
   if (status.status === "superseded") return "Superseded by P.L. 119-21";
-  if (status.status === "partially") return status.pre_2025_law ? "Scored against pre-2025 law" : "Partly overtaken since proposed";
+  if (status.status === "partially") {
+    if (!status.pre_2025_law) return "Partly overtaken since proposed";
+    return status.scored_against ? "Scored against an older law" : "Scored against pre-2025 law";
+  }
   if (status.status === "enacted") return "Already law";
   if (status.status === "in_effect") return "A version is already in effect";
   if (status.status === "struck_down") return "Struck down by the Supreme Court";
+  if (status.status === "hypothetical") return "Hypothetical";
   return "Proposed, not enacted";
+}
+
+/**
+ * The chip in a list, where nothing else on the row says what the score starts from. On an
+ * archived proposal nobody enacted, that matters more than where the proposal stands; its
+ * own page says both.
+ */
+export function listChipText(status: LawStatus): string {
+  if (status.status === "proposed" && status.pre_2025_law) return `Scored${againstPhrase(status)}`;
+  return chipText(status);
 }
 
 type Basis = Pick<LawStatus, "pre_2025_law" | "scored_against">;
@@ -45,11 +66,12 @@ export function againstPhrase(status: Basis | null | undefined): string {
   return measured ? ` against ${measured}` : "";
 }
 
-/** The eyebrow over a proposal: its window and what it is measured against. */
+/** The eyebrow over a proposal: whether it is archived, its window and what it is measured against. */
 export function baselineEyebrow(window: string, vintage: string, status: LawStatus | null | undefined): string {
   const measured = scoredAgainst(status);
-  if (measured) return `${window} · scored against ${measured}, not the CBO ${vintage} baseline`;
-  return `${window} · CBO ${vintage} baseline`;
+  if (!measured) return `${window} · CBO ${vintage} baseline`;
+  const archived = isArchived(status) ? "Archived proposal · " : "";
+  return `${archived}${window} · scored against ${measured}, not the CBO ${vintage} baseline`;
 }
 
 /**

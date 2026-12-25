@@ -34,9 +34,9 @@ export default function ChangesPage() {
         <span className="eyebrow">What changed</span>
         <h1>Scores and data that moved</h1>
         <p className="sentence">
-          Each night I re-run every preset and pull new bills. This page lists what moved in the last {CHANGES_DAYS}{" "}
-          days, newest first. It includes any preset whose score (conventional or with macroeconomic feedback) moved by
-          more than {threshold}, any new CBO estimate in the tracker, and any new baseline.
+          Each night I score every proposal again and pull new bills. This page lists what moved in the last{" "}
+          {CHANGES_DAYS} days, newest first. It includes any proposal whose score (conventional or with macroeconomic
+          feedback) moved by more than {threshold}, any new CBO estimate in the tracker, and any new baseline.
         </p>
         <p className="note">
           A score change means the calculator&apos;s own figure moved. A data refresh means something it reads moved,

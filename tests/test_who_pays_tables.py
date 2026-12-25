@@ -565,6 +565,20 @@ class TestScaling:
         )
         assert [g["returns_millions"] for g in table["groups"]] == [1.0, 1.0]
 
+    def test_a_group_whose_combined_income_is_below_zero_has_no_rate(self):
+        """Business losses do this to the lowest tenth of the IRS tables. It paid tax all the same."""
+        analysis = self._analysis(1.0, 3.0)
+        analysis.results[0].income_group.total_agi = -100.0
+        analysis.results[1].income_group.total_agi = 500.0
+        policy, result, _ = _page("top-rate-39-6")
+        engine = SimpleNamespace(data_year=2022, analyze_policy=lambda *args, **kwargs: analysis)
+        first, second = distribution_view(policy, result, engine)["groupings"]["quintile"]["groups"]
+        assert (first["pct_of_income"], first["baseline_etr"], first["new_etr"]) == (None,) * 3
+        assert first["avg_tax_change"] > 0
+        assert first["share_of_total"] == pytest.approx(0.25)
+        assert second["baseline_etr"] == pytest.approx(0.1)
+        assert second["new_etr"] is not None
+
     def test_returns_and_incomes_grow_with_the_scores_own_projection(self):
         _, result, _ = _page("top-rate-39-6")
         scale = table_scale(self._analysis(1.0, 3.0), score_year(result), result, 2023)

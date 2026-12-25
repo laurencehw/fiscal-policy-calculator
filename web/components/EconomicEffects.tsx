@@ -2,10 +2,9 @@
 
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatMacroIdentity, formatSignedTerm, macroSteps } from "@/lib/arithmetic";
-import { money } from "@/lib/format";
+import { verticalAxis } from "@/lib/chartaxis";
+import { money, signed } from "@/lib/format";
 import type { Derivation, Economic } from "@/lib/types";
-
-const signed = (v: number, digits: number) => `${v > 0 ? "+" : v < 0 ? "-" : ""}${Math.abs(v).toFixed(digits)}`;
 
 /** The macro paths behind the dynamic score: GDP, jobs, interest rates, and the budget feedback they produce. */
 export function EconomicEffects({ econ, derivation }: { econ: Economic; derivation?: Derivation | null }) {
@@ -41,7 +40,7 @@ export function EconomicEffects({ econ, derivation }: { econ: Economic; derivati
           <LineChart accessibilityLayer={false} data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
             <CartesianGrid stroke="var(--grid)" vertical={false} />
             <XAxis dataKey="year" tick={{ fill: "var(--muted)", fontSize: 12 }} tickLine={false} axisLine={{ stroke: "var(--rule)" }} interval="preserveStartEnd" minTickGap={8} />
-            <YAxis tick={{ fill: "var(--muted)", fontSize: 12 }} tickLine={false} axisLine={false} width={56} tickFormatter={(v: number) => `${v.toFixed(2)}%`} />
+            <YAxis tick={{ fill: "var(--muted)", fontSize: 12 }} tickLine={false} axisLine={false} width={56} {...verticalAxis(rows.map((r) => r.gdp))} />
             <ReferenceLine y={0} stroke="var(--ink)" />
             <Tooltip
               content={({ active, payload }) =>

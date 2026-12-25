@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { DATA_DIR, methodsModules, preset } from "./data";
+import { DATA_DIR, methodsModules, parameters, preset } from "./data";
 
 const WEB_DIR = fileURLToPath(new URL("..", import.meta.url));
 
@@ -46,6 +46,13 @@ test("methods-modules.json ships every engine module in the required order", () 
     assert.ok(fs.existsSync(presetFile), `${mod.id}: missing preset file for ${mod.worked_example}`);
     assert.ok(preset(mod.worked_example), `${mod.id}: preset(${mod.worked_example}) returned null`);
   }
+});
+
+test("a number without a source is an assumption of mine, which is what the module tables call it", () => {
+  const provenance = new Map(parameters().map((param) => [param.id, param.provenance]));
+  const unsourced = methodsModules().modules.flatMap((mod) => mod.parameters).filter((param) => !param.source);
+  assert.ok(unsourced.length > 0, "expected at least one parameter without a source");
+  for (const param of unsourced) assert.equal(provenance.get(param.id), "assumption", param.id);
 });
 
 test("ModuleReference.tsx and methods/page.tsx contain no new hardcoded percentage or dollar figures", () => {

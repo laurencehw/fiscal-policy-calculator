@@ -261,7 +261,7 @@ test("sliceTables builds three ordered tables and formats cells without averagin
   const sizeRows = new Map(bySize.rows.map((r) => [r.key, r]));
   const sourceRows = new Map(bySource.rows.map((r) => [r.key, r]));
 
-  assert.equal(sliceCellText(dirRows.get("reduces_deficit")!.reconstruction), "n = 0");
+  assert.equal(sliceCellText(dirRows.get("reduces_deficit")!.reconstruction), "None");
   assert.equal(sliceCellText(dirRows.get("adds_to_deficit")!.out_of_sample), "1 row: 5.0%");
   assert.equal(
     sliceCellText(dirRows.get("reduces_deficit")!.out_of_sample),
@@ -290,7 +290,7 @@ test("sliceTables builds three ordered tables and formats cells without averagin
   assert.equal(sealedCutText, "1 row: 63.2%");
   assert.equal(sealedRiseText, "2 rows: 6.7%, 93.2%");
   assert.equal(sealedOtherText, "3 rows: 63.2%, 6.7%, 93.2%");
-  assert.equal(sealedEmptyText, "n = 0");
+  assert.equal(sealedEmptyText, "None");
   assert.doesNotMatch(sealedCutText, /mean/i);
   assert.doesNotMatch(sealedRiseText, /mean/i);
   assert.doesNotMatch(sealedOtherText, /mean/i);

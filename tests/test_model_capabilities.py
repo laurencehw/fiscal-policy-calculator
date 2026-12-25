@@ -4,16 +4,23 @@ Tests for multi-model pilot capability matrix and specialized preset wiring.
 
 from __future__ import annotations
 
+import importlib
+import pkgutil
+import re
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
 
+import api
+import fiscal_model
+from fiscal_model import preset_ids
 from fiscal_model.corporate import create_biden_corporate_rate_only
 from fiscal_model.credits import create_biden_ctc_2021, create_biden_eitc_childless
 from fiscal_model.distribution_effects import policy_to_microsim_reforms
 from fiscal_model.models.capabilities import (
     CBO_ENGINE,
+    FAMILY_BY_CLASS,
     TPC_ENGINE,
     comparable_across_default_pilots,
     engine_support_matrix,
@@ -26,7 +33,7 @@ from fiscal_model.models.comparison import (
     compare_policy_models,
 )
 from fiscal_model.payroll import create_ss_donut_hole
-from fiscal_model.policies import CapitalGainsPolicy, PolicyType, TaxPolicy
+from fiscal_model.policies import CapitalGainsPolicy, Policy, PolicyType, TaxPolicy
 from fiscal_model.preset_handler import create_policy_from_preset
 from fiscal_model.tax_expenditures import create_keep_raised_salt_cap, create_repeal_salt_cap
 from fiscal_model.ui.tabs import multi_model
@@ -51,7 +58,7 @@ def test_corporate_is_cbo_only_with_explicit_tpc_reason():
     assert support_label(policy) == "CBO only"
     support = tpc_support(policy)
     assert support.supported is False
-    assert "corporate" in support.reason.lower() or "firm-level" in support.reason.lower()
+    assert support.reason.startswith("Corporations pay this tax, and the pilot")
 
 
 def test_payroll_donut_is_cbo_only():
@@ -83,7 +90,56 @@ def test_a_capital_gains_rate_change_is_declined_for_want_of_a_response():
     )
     support = tpc_support(policy)
     assert support.supported is False
-    assert "no behavioral response" in support.reason
+    assert "how many gains people then choose to sell" in support.reason
+    assert "nobody changes what they do" in support.reason
+
+
+def test_ending_the_exemption_at_death_is_not_called_a_rate_change():
+    """It changes no rate; the page said "A capital-gains rate change depends mostly on..."."""
+    policy, _ = api._build_preset_policy(preset_ids.resolve_preset("step-up-basis-eliminate"))
+    reason = tpc_support(policy).reason
+    assert reason == "The household data does not record gains that people still hold when they die."
+
+
+#: What only a developer would write in the table a reader sees.
+JARGON = re.compile(r"\w+Policy\b|microsim|microdata|TCJA|OASDI|GILTI|FDII|NIIT|SALT|sprint|\(|/")
+
+
+def test_every_proposal_the_pilot_skips_says_why_in_one_plain_sentence():
+    """23 pages printed a class name: "25% Auto Tariff (TariffPolicy) does not map onto ..."."""
+    skipped = 0
+    for label, preset_id in preset_ids.PRESET_ID_BY_LABEL.items():
+        if preset_id == "custom-policy":
+            continue
+        policy, _ = api._build_preset_policy(label)
+        support = tpc_support(policy)
+        if support.supported:
+            continue
+        skipped += 1
+        assert support.reason.endswith("."), preset_id
+        assert not JARGON.search(support.reason), f"{preset_id}: {support.reason}"
+        assert "has not been set up for this" not in support.reason, preset_id
+    assert skipped >= 45
+
+
+def _policy_classes() -> set[type]:
+    for module in pkgutil.iter_modules(fiscal_model.__path__):
+        if not module.ispkg:
+            importlib.import_module(f"fiscal_model.{module.name}")
+    importlib.import_module("fiscal_model.social_security.options")
+    found: set[type] = set()
+    todo = [Policy]
+    while todo:
+        for cls in todo.pop().__subclasses__():
+            if cls.__module__.startswith("fiscal_model.") and cls not in found:
+                found.add(cls)
+                todo.append(cls)
+    return found
+
+
+def test_every_policy_class_has_a_family():
+    """Tariffs, climate and drug prices sat here under class names that do not exist."""
+    assert {cls.__name__ for cls in _policy_classes()} == set(FAMILY_BY_CLASS)
 
 
 def test_a_proposal_that_changes_nothing_in_the_pilots_year_is_declined():
@@ -91,7 +147,9 @@ def test_a_proposal_that_changes_nothing_in_the_pilots_year_is_declined():
     policy = create_keep_raised_salt_cap()
     support = tpc_support(policy, year=2026)
     assert support.supported is False
-    assert "changes nothing in 2026" in support.reason
+    assert support.reason == (
+        "This proposal changes nothing before 2030, and the pilot looks only at 2026."
+    )
     assert tpc_support(policy, year=2030).supported is True
     assert tpc_support(create_repeal_salt_cap(), year=2026).supported is True
 
@@ -130,9 +188,7 @@ def test_compare_corporate_collects_tpc_as_not_representable():
     assert len(bundle.results) == 1
     assert bundle.results[0].model_name == CBO_ENGINE
     assert TPC_ENGINE in bundle.errors
-    assert "firm-level" in bundle.errors[TPC_ENGINE].lower() or "corporate" in bundle.errors[
-        TPC_ENGINE
-    ].lower()
+    assert bundle.errors[TPC_ENGINE].startswith("Corporations pay this tax")
 
 
 @pytest.mark.parametrize(
@@ -186,6 +242,7 @@ def test_multi_model_tab_labels_corporate_as_cbo_only(monkeypatch):
             )
         )
         bundle.errors[TPC_ENGINE] = tpc_support(policy).reason
+        bundle.error_kinds[TPC_ENGINE] = "not_representable"
         return bundle
 
     monkeypatch.setattr(multi_model, "compare_policy_models", fake_compare)

@@ -1,13 +1,21 @@
 // Display helpers. Money is in billions of dollars, deficit convention.
 
-/** "+$4,581.9B", "-$302.2B", or "$1.4T" style when asked. Zero prints without a sign. */
+/** "+$4,581.9B", "-$302.2B", or "$1.4T" style when asked. An amount that prints as zero has no sign. */
 export function money(billions: number, opts: { trillions?: boolean } = {}): string {
   const sign = billions > 0 ? "+" : billions < 0 ? "-" : "";
   const abs = Math.abs(billions);
   if (opts.trillions && abs >= 1000) {
     return `${sign}$${(abs / 1000).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}T`;
   }
-  return `${sign}$${abs.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}B`;
+  const size = abs.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return `${size === "0.0" ? "" : sign}$${size}B`;
+}
+
+/** A number with its sign, "+0.12" or "-3", and none when it prints as zero. */
+export function signed(value: number, digits: number): string {
+  const size = Math.abs(value).toFixed(digits);
+  const sign = value > 0 ? "+" : value < 0 ? "-" : "";
+  return `${Number(size) === 0 ? "" : sign}${size}`;
 }
 
 /** "a $103.7B", "an $84.8B": the amount with the article it takes when read aloud. */
@@ -21,6 +29,43 @@ export function organization(source: string): string {
   return source.split(/[,(]/)[0].trim();
 }
 
+/** Names a sentence spells out, or that take "the". A name that is not here reads as written. */
+const SPOKEN_NAMES: Record<string, string> = {
+  CRFB: "the Committee for a Responsible Federal Budget",
+  "Committee for a Responsible Federal Budget": "the Committee for a Responsible Federal Budget",
+  "Congressional Research Service": "the Congressional Research Service",
+  "Penn Wharton Budget Model": "the Penn Wharton Budget Model",
+  "Tax Policy Center": "the Tax Policy Center",
+  "Yale Budget Lab": "the Yale Budget Lab",
+};
+
+/** Each organization behind a source, as a sentence names it: "CBO" and "JCT" for "CBO/JCT (pub. 60557), Option 63". */
+export function spokenNames(source: string): string[] {
+  return organization(source)
+    .split("/")
+    .map((name) => name.trim())
+    .filter(Boolean)
+    .map((name) => SPOKEN_NAMES[name] ?? name);
+}
+
+/**
+ * Who published a figure, for use inside a sentence: "CBO and JCT", "the Tax Policy
+ * Center". The document is left out; tags, table rows and links carry it.
+ */
+export function spokenSource(source: string): string {
+  return listOf(spokenNames(source));
+}
+
+/** "CBO's", "the Tax Policy Center's". A word that ends in s takes the apostrophe alone; initials do not. */
+export function possessive(name: string): string {
+  return name.endsWith("s") ? `${name}'` : `${name}'s`;
+}
+
+/** The same words with a capital first letter, to start a sentence. */
+export function capitalized(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 /** What a deficit-convention figure means, in words. */
 export function direction(billions: number): string {
   if (billions > 0) return "adds to the deficit";
@@ -28,8 +73,10 @@ export function direction(billions: number): string {
   return "leaves the deficit unchanged";
 }
 
+/** A percentage, with no minus sign on one that rounds to zero. */
 export function pct(value: number, digits = 1): string {
-  return `${value.toFixed(digits)}%`;
+  const text = value.toFixed(digits);
+  return `${Number(text) === 0 ? text.replace("-", "") : text}%`;
 }
 
 /**

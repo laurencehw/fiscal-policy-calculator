@@ -60,6 +60,7 @@ from typing import Any
 __all__ = [
     "NO_TIER1_CLASS",
     "POLICY_CLASS_LABELS",
+    "POLICY_CLASS_WORDS",
     "ROWS_BY_OLDER_METHOD",
     "UNCLASSIFIED_CLASS",
     "classify_policy",
@@ -79,6 +80,20 @@ POLICY_CLASS_LABELS: dict[str, str] = {
     "discretionary_spending": "discretionary spending",
     "payroll": "payroll",
     "tax_expenditure": "tax expenditure",
+}
+
+#: The same classes as a sentence names them: "the 11 option checks on income tax
+#: rate changes". ``CLASS_WORDS`` in ``web/lib/takeaway.ts`` holds the same words
+#: for the website, and ``tests/test_empirical_bands.py`` compares the two.
+POLICY_CLASS_WORDS: dict[str, str] = {
+    "agi_inclusive_surtax": "income surtaxes",
+    "ordinary_rate_change": "income tax rate changes",
+    "capital_gains": "capital gains changes",
+    "corporate": "corporate rate changes",
+    "enacted_law_spending": "spending laws",
+    "discretionary_spending": "discretionary spending changes",
+    "payroll": "payroll tax changes",
+    "tax_expenditure": "changes to deductions and exclusions",
 }
 
 #: Returned when a benchmark record's shape matches none of the rules below. It
@@ -163,43 +178,46 @@ _DISCRETIONARY_SPENDING_TYPES = frozenset(
 #: fails ``tests/test_empirical_bands.py``: the point is that adding a module
 #: cannot silently inherit somebody else's accuracy.
 #:
-#: **These sentences are rendered to users**, so each says what the battery does
-#: not measure and stops there. Five of these classes — ``AMTPolicy``,
-#: ``ForeignIncomePolicy``, ``IRSEnforcementPolicy``, ``InternationalTaxPolicy``
-#: and ``TCJAExtensionPolicy`` — are also the five whose ``policy_type`` would
-#: send a type-only rule to the wrong band; that is this module's docstring's
-#: business, not the caption's.
+#: **Readers see these sentences**, on the website, in the API and in Ask, so they
+#: use the site's name for the rows, "option checks" (``web/lib/tiers.ts``). Each
+#: one says what those checks leave out and stops there. Five of these classes,
+#: ``AMTPolicy``, ``ForeignIncomePolicy``, ``IRSEnforcementPolicy``,
+#: ``InternationalTaxPolicy`` and ``TCJAExtensionPolicy``, are also the five whose
+#: ``policy_type`` would send a type-only rule to the wrong band. That is this
+#: module's docstring's business and stays out of the caption.
 NO_TIER1_CLASS: dict[str, str] = {
-    "AMTPolicy": "no pre-registered row scores an AMT reform",
-    "ClimateEnergyPolicy": "no pre-registered row scores a carbon price or an energy credit",
-    "DrugPricingPolicy": "no pre-registered row scores a drug-pricing reform",
+    "AMTPolicy": "none of the option checks is on the alternative minimum tax",
+    "ClimateEnergyPolicy": "none of the option checks is on a carbon tax or an energy credit",
+    "DrugPricingPolicy": "none of the option checks is on drug prices",
     "EmployerHealthLimitPolicy": (
-        "the pre-registered rows on this exclusion are worked out with an older method"
+        "the option checks on this exclusion are worked out with an older method"
     ),
-    "EstateTaxPolicy": "no pre-registered row scores an estate-tax reform",
-    "ForeignIncomePolicy": (
-        "no pre-registered row scores a change in the tax on foreign income"
-    ),
-    "IRSEnforcementPolicy": "no pre-registered row scores an enforcement appropriation",
-    "InternationalTaxPolicy": (
-        "the one pre-registered corporate row is a statutory rate change, not a "
-        "GILTI, FDII or Pillar Two reform"
-    ),
-    "PremiumTaxCreditPolicy": "no pre-registered row scores a premium-tax-credit reform",
+    "EstateTaxPolicy": "none of the option checks is on the estate tax",
+    "ForeignIncomePolicy": "none of the option checks is on the tax on foreign income",
+    "IRSEnforcementPolicy": "none of the option checks is on money for the IRS",
+    "InternationalTaxPolicy": "none of the option checks is on the tax on foreign income",
+    "PremiumTaxCreditPolicy": "none of the option checks is on the ACA premium credits",
     "TCJAExtensionPolicy": (
-        "no pre-registered row scores a bundle of rates, brackets, the standard "
-        "deduction, the CTC, the AMT and QBI together"
+        "none of the option checks is on a bundle of rates, brackets, the standard "
+        "deduction, the child credit, the AMT and the pass-through deduction together"
     ),
-    "TariffPolicy": "no pre-registered row scores a tariff",
-    "TaxCreditPolicy": "no pre-registered row scores a refundable credit",
+    "TariffPolicy": "none of the option checks is on a tariff",
+    "TaxCreditPolicy": "none of the option checks is on a refundable credit",
     "TemporaryDeductionPolicy": (
-        "no pre-registered row scores a deduction for tips, overtime, seniors or "
+        "none of the option checks is on a deduction for tips, overtime, seniors or "
         "car-loan interest"
     ),
+    # One of the enacted-law checks is on Social Security benefits (the 2024 law
+    # that ended the WEP and GPO). Its yearly cost is CBO's own, so it says
+    # nothing about a benefit change the calculator works out itself.
     "SocialSecurityBenefitPolicy": (
-        "no pre-registered row scores a change in Social Security benefits"
+        "the one option check on Social Security benefits starts from CBO's own "
+        "yearly cost, so it does not test how this score is worked out"
     ),
-    "TransferPolicy": "no pre-registered row scores a transfer-payment change",
+    "TransferPolicy": (
+        "the one option check on transfer payments starts from CBO's own yearly "
+        "cost, so it does not test how this score is worked out"
+    ),
 }
 
 #: Classes above whose kind of reform the rows do score, by an older method,
@@ -269,12 +287,12 @@ def no_tier1_class_reason(policy: Any) -> str:
 
     if isinstance(policy, SpendingPolicy):
         return (
-            "the five pre-registered spending rows score discretionary "
-            "budget-authority paths; this policy is not one"
+            "the option checks on spending are on discretionary programs and enacted "
+            "laws, and this policy is neither"
         )
     if type(policy) is TaxPolicy:
         return (
-            "the pre-registered income-tax rows score rate changes on the "
-            "ordinary or AGI-inclusive base; this policy is neither"
+            "the option checks on the income tax are on rate changes and surtaxes, "
+            "and this policy is neither"
         )
-    return f"no pre-registered row scores a {name}"
+    return "none of the option checks is on this kind of policy"

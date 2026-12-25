@@ -61,6 +61,8 @@ const SURFACE_LABEL: Record<string, string> = {
   "/methods": "Methods",
   "/parameters": "Parameters",
   "/audit": "Audit",
+  "/budget": "Budget",
+  "/estimates": "Published estimates",
   "/about": "About",
   "/data": "Data and citation",
   "/changes": "What changed",

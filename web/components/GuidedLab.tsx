@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useFlash } from "@/components/ChartActions";
+import { yearsText } from "@/lib/comparisonYears";
 import { direction, money, pct } from "@/lib/format";
 import {
   checkOffsetShare,
@@ -298,7 +299,7 @@ export function GuidedLab({
                 </span>
                 {active.published.window ? (
                   <span className="q">
-                    Window: {active.published.window}
+                    Years: {yearsText(active.published.window)}
                     {normalizeWindow(active.published.window) !== normalizeWindow(active.budgetWindow)
                       ? ` (calculator figure covers ${active.budgetWindow})`
                       : ""}
@@ -310,12 +311,11 @@ export function GuidedLab({
             )}
           </div>
           <div className="stage">
-            <span className="q">Benchmark tier</span>
+            <span className="q">Kind of check</span>
             <span className="checktier">
               <span className="tierbadge" data-tier={active.tierKey} title={tier.description}>
                 {tier.badge}
               </span>
-              <span>{tier.singular}</span>
             </span>
             <span className="q">{tier.description}</span>
             {active.ownRowErrorLine ? <span className="q">{active.ownRowErrorLine}</span> : null}
@@ -491,9 +491,9 @@ export function GuidedLab({
           <h3>3. Check it against a published score</h3>
           <p>
             {active.published
-              ? `Published score: ${money(active.published.figure)} (${active.published.source}${active.published.window ? `, ${active.published.window}` : ""})`
+              ? `Published score: ${money(active.published.figure)}, ${active.published.source}${active.published.window ? `, ${yearsText(active.published.window)}` : ""}`
               : active.noPublishedNote}{" "}
-            · Tier: {tier.badge} · Close match is a test? Your answer:{" "}
+            · Kind of check: {tier.badge} · Close match is a test? Your answer:{" "}
             {progress.isTestAnswer === "yes" ? "Yes" : progress.isTestAnswer === "no" ? "No" : "Not answered"} · Key:{" "}
             {testAnswer.label}
           </p>

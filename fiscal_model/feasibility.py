@@ -325,7 +325,9 @@ def assess_model_pilot_comparison(
             f"{max_gap_limit_billions:,.0f}B pilot sanity bound."
         )
 
-    if not any(getattr(result, "distributional", None) is not None for result in results):
+    if assessment.comparable and not any(
+        getattr(result, "distributional", None) is not None for result in results
+    ):
         assessment.warnings.append(
             "No pilot model returned distributional output; the comparison is aggregate-only."
         )

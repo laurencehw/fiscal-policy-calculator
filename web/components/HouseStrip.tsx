@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { EstimatesTable, ReasonKey, SuggestEstimateNote } from "@/components/EstimatesTable";
+import { yearsText } from "@/lib/comparisonYears";
 import { money } from "@/lib/format";
 import {
   estimatesSummary,
@@ -70,7 +71,7 @@ export function HouseStrip({
               <span className="estname">
                 {recordLabel(row.record)}
                 <span className="estsub">
-                  {row.record.window.label}
+                  {yearsText(row.record.window.label)}
                   {tag ? `, ${tag}` : ""}
                 </span>
               </span>

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildCatalog, valuesArchetypes } from "./data";
-import { addToPackage, choose, contributions, covered, fromQuery, philosophyResult, philosophyTotal, replacedBy, towardTarget, total, undoReplacement, calculatorGap, sameBasis } from "./package";
+import { addToPackage, choose, contributions, covered, fromQuery, philosophyResult, philosophyTotal, publishedYearsNote, replacedBy, towardTarget, total, undoReplacement, calculatorGap, sameBasis } from "./package";
 
 const rows = buildCatalog();
 
@@ -99,6 +99,15 @@ test("a percentage gap is printed only on the same window and baseline", () => {
 
 test("a window written with or without FY is the same window", () => {
   assert.equal(sameBasis({ window: "FY2026-2035", baseline: "" }, { window: "2026-2035", baseline: "" }), true);
+});
+
+test("a list price names the years it covers once", () => {
+  const listed = { kind: "published" as const, window: "FY2025-2034" };
+  assert.equal(publishedYearsNote("Treasury", listed), ", for FY2025-2034");
+  assert.equal(publishedYearsNote("CBO, Options 2025-2034, Option 62 alternative 1", listed), "");
+  assert.equal(publishedYearsNote("Tax Foundation", { ...listed, window: "" }), "");
+  assert.equal(publishedYearsNote("This calculator", { kind: "model", window: "FY2026-2035" }), "");
+  assert.equal(publishedYearsNote("CBO", undefined), "");
 });
 
 test("a philosophy's line carries its list-price share and what it rules out", () => {

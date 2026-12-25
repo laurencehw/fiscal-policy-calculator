@@ -109,12 +109,12 @@
             "ceiling": 7677.071540984303,
             "returns_millions": 17.974084192188467,
             "avg_tax_change": 31.90317871907105,
-            "pct_of_income": 0.0,
+            "pct_of_income": null,
             "share_of_total": 0.004758605648947126,
             "pct_with_increase": null,
             "pct_with_decrease": null,
-            "baseline_etr": -0.0015499989186615708,
-            "new_etr": -0.00022257306916824448
+            "baseline_etr": null,
+            "new_etr": null
           },
           {
             "name": "2nd Decile",
@@ -255,12 +255,12 @@
             "ceiling": 10000.0,
             "returns_millions": 22.50175436763794,
             "avg_tax_change": 39.728584899474704,
-            "pct_of_income": 0.0,
+            "pct_of_income": null,
             "share_of_total": 0.007418540348033036,
             "pct_with_increase": null,
             "pct_with_decrease": null,
-            "baseline_etr": -0.0024006928726349537,
-            "new_etr": -0.0003447290022976835
+            "baseline_etr": null,
+            "new_etr": null
           },
           {
             "name": "$10K-$20K",
@@ -506,7 +506,7 @@
           -73.82204070652175,
           -87.85431060688407
         ],
-        "methodology": "Static + ETI behavioral response + optional FRB/US dynamic feedback",
+        "methodology": "The calculator's own method for this kind of policy, with a behavioral response where that method has one.",
         "confidence": null,
         "notes": []
       }
@@ -515,12 +515,10 @@
       {
         "model": "TPC-Microsim Pilot",
         "kind": "not_representable",
-        "reason": "OASDI wage-cap / donut-hole reforms are not in the microsim tax calculator (NIIT-only payroll edges may map in a later sprint)."
+        "reason": "This is a payroll tax, and the pilot works out only the income tax that households pay."
       }
     ],
     "blockers": [],
-    "warnings": [
-      "No pilot model returned distributional output; the comparison is aggregate-only."
-    ]
+    "warnings": []
   }
 }

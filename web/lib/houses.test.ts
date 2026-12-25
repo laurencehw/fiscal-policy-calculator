@@ -374,14 +374,14 @@ test("recordTag, statusNote, estimatesSummary, recordLabel, figureText and basis
   );
   assert.equal(
     recordTag({ estimate_id: "a__pwbm_2024", is_scorecard_target: false }, { tierKey: "reconstruction", calibratedIds: ids }),
-    "calibrated to",
+    "used to set the calculator",
   );
-  // Another edition from a calibrated organization is not itself calibrated to.
+  // Another edition from the same organization was not used.
   assert.equal(
     recordTag({ estimate_id: "a__tf_2026", is_scorecard_target: false }, { tierKey: "reconstruction", calibratedIds: ids }),
     "",
   );
-  // Both scorecard target and calibrated to: scorecard wording wins.
+  // A benchmark that was also used keeps the benchmark's wording.
   assert.equal(
     recordTag({ estimate_id: "a__tf_2024", is_scorecard_target: true }, { tierKey: "reconstruction", calibratedIds: ids }),
     "this calculator's benchmark",
@@ -431,14 +431,14 @@ test("recordTag, statusNote, estimatesSummary, recordLabel, figureText and basis
 });
 
 test("a page compared with a figure that waits for my check says so", () => {
-  const comparison = { source: "Tax Foundation", billions: 1104.6, window: "CY2027-2036" };
+  const comparison = { source: "Tax Foundation", billions: 1104.6, window: "calendar 2027-2036" };
   const inTable = { is_scorecard_target: true };
   const other = { is_scorecard_target: false };
   assert.equal(
     missingComparisonNote([other, other], comparison),
-    "This page is compared with +$1,104.6B for CY2027-2036 (Tax Foundation). That figure is not in this table because I have not yet checked it against its source.",
+    "This page is compared with Tax Foundation's +$1,104.6B for calendar 2027-2036. That figure is not in this table because I have not yet checked it against its source.",
   );
-  assert.match(missingComparisonNote([other], { ...comparison, window: null }), /compared with \+\$1,104\.6B \(Tax Foundation\)/);
+  assert.match(missingComparisonNote([other], { ...comparison, window: null }), /compared with Tax Foundation's \+\$1,104\.6B\. That/);
   assert.equal(missingComparisonNote([other, inTable], comparison), "");
   assert.equal(missingComparisonNote([other], null), "");
 

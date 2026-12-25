@@ -9,6 +9,7 @@ import {
   currentLawFigure,
   currentLawLine,
   isArchived,
+  listChipText,
   scoredAgainst,
 } from "./lawStatus";
 import { buildCatalog, preset, presets, presetsByArea } from "./data";
@@ -19,6 +20,7 @@ const proposed: LawStatus = { status: "proposed", label: "Proposed — not enact
 
 test("a superseded preset is never labeled with the current baseline", () => {
   const line = baselineEyebrow("FY2026-2035", "February 2026", superseded);
+  assert.match(line, /^Archived proposal · FY2026-2035/);
   assert.match(line, /pre-2025 law/);
   assert.match(line, /not the CBO February 2026 baseline/);
   assert.equal(baselineEyebrow("FY2026-2035", "February 2026", proposed), "FY2026-2035 · CBO February 2026 baseline");
@@ -32,21 +34,46 @@ test("an archived score that starts from an older law names that law", () => {
   assert.equal(scoredAgainst(superseded), "pre-2025 law");
   assert.equal(
     baselineEyebrow("FY2026-2035", "February 2026", older),
-    `FY2026-2035 · scored against ${law}, not the CBO February 2026 baseline`,
+    `Archived proposal · FY2026-2035 · scored against ${law}, not the CBO February 2026 baseline`,
   );
+  assert.equal(chipText(older), "Scored against an older law");
   assert.match(baselineGapNote(older)!, /^This score is measured against the law before the 2022 Inflation Reduction Act\./);
   // The July 2025 law did not touch that funding, so the note cannot name it.
   assert.doesNotMatch(baselineGapNote(older)!, /119-21|tariffs/);
   assert.match(baselineGapNote(superseded)!, /P\.L\. 119-21/);
 });
 
-test("lists chip every status but proposed", () => {
+test("lists chip every status but a live proposal's", () => {
   assert.equal(chipWorthy(superseded), true);
   assert.equal(chipWorthy(proposed), false);
   assert.equal(chipWorthy(null), false);
   assert.equal(chipText(superseded), "Superseded by P.L. 119-21");
   assert.equal(chipText({ ...superseded, status: "partially" }), "Scored against pre-2025 law");
   assert.equal(chipText({ ...superseded, status: "enacted", pre_2025_law: false }), "Already law");
+  const made: LawStatus = { ...proposed, status: "hypothetical", label: "Hypothetical" };
+  assert.equal(chipWorthy(made), true);
+  assert.equal(chipText(made), "Hypothetical");
+});
+
+test("a list marks an archived proposal nobody enacted by the law its score starts from", () => {
+  const archived: LawStatus = { ...proposed, pre_2025_law: true };
+  assert.equal(chipWorthy(archived), true);
+  assert.equal(listChipText(archived), "Scored against pre-2025 law");
+  // Its own page still says where the proposal stands.
+  assert.equal(chipText(archived), "Proposed, not enacted");
+  assert.equal(listChipText(superseded), chipText(superseded));
+  for (const info of presets()) {
+    if (isArchived(info.status)) assert.equal(chipWorthy(info.status), true, info.id);
+  }
+});
+
+test("every proposal says where it stands, and a note does not repeat its chip", () => {
+  for (const info of presets()) {
+    assert.ok(info.status?.note, info.id);
+    const chip = chipText(info.status!);
+    assert.notEqual(chip, info.status!.status, info.id);
+    if (chip === "Proposed, not enacted") assert.doesNotMatch(info.status!.note, /not enacted/i, info.id);
+  }
 });
 
 test("a partial status not tied to the 2025 law does not name it", () => {

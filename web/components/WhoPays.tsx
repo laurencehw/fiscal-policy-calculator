@@ -5,7 +5,7 @@ import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Toolt
 import { zeroAxis } from "@/lib/chartaxis";
 import { dollars, money, pct } from "@/lib/format";
 import type { Distribution, DistSource } from "@/lib/types";
-import { countsShown, methodText, noTableReason, readingText, totalCaption, unitWords } from "@/lib/whoPays";
+import { countsShown, methodText, noTableReason, readingText, shareOrNone, totalCaption, unitWords } from "@/lib/whoPays";
 
 const GROUPINGS = [
   ["quintile", "Quintiles"],
@@ -163,7 +163,7 @@ export function WhoPays({ dist }: { dist: Distribution }) {
                 <td>{r.name}</td>
                 <td>{r.returns_millions.toFixed(1)}M</td>
                 <td>{dollars(r.avg_tax_change)}</td>
-                {incomeShare ? <td>{pct(r.pct_of_income ?? 0, 2)}</td> : null}
+                {incomeShare ? <td>{shareOrNone(r.pct_of_income, 2)}</td> : null}
                 <td>{pct(r.share_of_total * 100)}</td>
                 {counted ? (
                   <>
@@ -173,8 +173,8 @@ export function WhoPays({ dist }: { dist: Distribution }) {
                 ) : null}
                 {taxRates ? (
                   <>
-                    <td>{pct((r.baseline_etr ?? 0) * 100)}</td>
-                    <td>{pct((r.new_etr ?? 0) * 100)}</td>
+                    <td>{shareOrNone(r.baseline_etr === null ? null : r.baseline_etr * 100)}</td>
+                    <td>{shareOrNone(r.new_etr === null ? null : r.new_etr * 100)}</td>
                   </>
                 ) : null}
               </tr>

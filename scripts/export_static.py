@@ -504,6 +504,7 @@ def cbo2027_blind_payload() -> dict[str, Any]:
         BLIND_CASES,
         DATA_DIR,
         RETIRED_FROM_BLIND,
+        STUDY_RECORD,
         load_archive,
     )
 
@@ -528,6 +529,7 @@ def cbo2027_blind_payload() -> dict[str, Any]:
             "corrected_percent_difference": fixed["percent_difference"] if fixed else None,
             "retired_from_blind": list(RETIRED_FROM_BLIND[row["case_id"]])
             if row["case_id"] in RETIRED_FROM_BLIND else None,
+            "study_record": STUDY_RECORD.get(row["case_id"]),
             "gap_note": notes["gap_notes"].get(row["case_id"]),
         })
     return {

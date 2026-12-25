@@ -61,6 +61,14 @@ def _rate_after(result: DistributionalResult, factor: float) -> float | None:
     return before + (_num(result.new_etr) - before) * factor
 
 
+def _has_income(result: DistributionalResult) -> bool:
+    """Whether the group's combined income is something a rate can divide by.
+
+    Business losses take the lowest group of the IRS tables below zero.
+    """
+    return _num(result.income_group.total_agi) >= 0
+
+
 def _grouping_view(
     policy: Any,
     analysis: DistributionalAnalysis,
@@ -92,12 +100,16 @@ def _grouping_view(
                 "ceiling": None if r.income_group.ceiling is None else _num(r.income_group.ceiling),
                 "returns_millions": _num(r.income_group.num_returns) / 1e6 * by.returns,
                 "avg_tax_change": _num(r.tax_change_avg) * by.dollars / by.returns,
-                "pct_of_income": _scaled(r.tax_change_pct_income, by.dollars / by.incomes),
+                "pct_of_income": (
+                    _scaled(r.tax_change_pct_income, by.dollars / by.incomes)
+                    if _has_income(r)
+                    else None
+                ),
                 "share_of_total": _num(r.share_of_total_change),
                 "pct_with_increase": _num(r.pct_with_increase) if counted else None,
                 "pct_with_decrease": _num(r.pct_with_decrease) if counted else None,
-                "baseline_etr": _scaled(r.baseline_etr, 1.0),
-                "new_etr": _rate_after(r, by.dollars / by.incomes),
+                "baseline_etr": _scaled(r.baseline_etr, 1.0) if _has_income(r) else None,
+                "new_etr": _rate_after(r, by.dollars / by.incomes) if _has_income(r) else None,
             }
             for r in analysis.results
         ],

@@ -96,6 +96,10 @@ section.chart:has(.plot[data-direct]) .legend { display: none; }
 .check { color: var(--good); }
 .check.no { color: var(--warn); }
 .note { font-size: 15px; color: var(--muted); margin: 0; max-width: 70ch; }
+/* A note under a table, a list of cards, a drawer's heading or another note keeps a little distance from it. */
+:is(.tablewrap, .tablescroll, .tiercards, table.sheet, summary, h2) + .note,
+.tiercards + .note + .note,
+#by-sign-size > div + .note { margin-top: 12px; }
 .readout { font-family: var(--data); font-size: 12px; color: var(--ink); min-height: 1.4em; font-variant-numeric: tabular-nums; }
 footer { font-size: 14px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 16px; display: grid; gap: 8px; }
 footer p { margin: 0; }
@@ -184,6 +188,7 @@ table.sheet th:first-child, table.sheet td:first-child { text-align: left; paddi
 table.sheet th { font-family: var(--label); font-size: 14px; letter-spacing: 0.05em; font-variant-caps: all-small-caps; color: var(--muted); font-weight: 600; }
 table.sheet th.grouphead { font-variant-caps: normal; letter-spacing: 0; font-size: 13px; color: var(--ink); border-bottom: 1px solid var(--rule); padding-bottom: 4px; }
 table.sheet .groupstart { border-left: 2px solid var(--rule); padding-left: 14px; }
+table.sheet :is(th, td):has(+ .groupstart) { padding-right: 14px; }
 .cite { display: grid; gap: 4px; margin: 0; max-width: 70ch; color: var(--muted); font-size: 15px; }
 div.cite { justify-items: start; }
 .cite .citetext, .cite .quotetext { margin: 0; overflow-wrap: anywhere; }
@@ -296,6 +301,7 @@ details > summary { cursor: pointer; margin-top: 16px; font-family: var(--label)
 .tailorform fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
 .tailorform legend, .tailorform .field span { font-family: var(--label); font-variant-caps: all-small-caps; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; padding: 0; margin-bottom: 4px; }
 .tailorform .field { display: grid; gap: 4px; }
+:where(.tailorform) label:has(> input[type="radio"]) { display: flex; align-items: baseline; gap: 6px; }
 .tailorform input[type="number"], .tailorform select { font: inherit; font-family: var(--data); padding: 6px 8px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); max-width: 16rem; }
 .tailorform button { justify-self: start; font: inherit; font-family: var(--label); padding: 8px 18px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; }
 .tailorform button:disabled { opacity: 0.6; cursor: default; }
@@ -312,7 +318,7 @@ details > summary { cursor: pointer; margin-top: 16px; font-family: var(--label)
 /* Methods: a table of words, and benchmark rows whose names wrap. */
 table.sheet.words th, table.sheet.words td { white-space: normal; text-align: left; vertical-align: top; }
 table.sheet.bench td:first-child { white-space: normal; min-width: 24ch; }
-table.sheet.bench .cite { font-size: 13px; font-family: var(--label); }
+table.sheet.bench .cite { display: block; margin-top: 4px; font-size: 13px; font-family: var(--label); }
 .stage p { margin: 0; }
 .methodcards { display: grid; gap: 0; border-top: 2px solid var(--ink); min-width: 0; }
 .methodcard { display: grid; gap: 10px; padding: 18px 0 20px; border-bottom: 1px solid var(--rule); min-width: 0; scroll-margin-top: 64px; }
@@ -553,8 +559,9 @@ table.sheet th.text, table.sheet td.text { text-align: left; }
 .tailorempty { border: 1px dashed var(--rule); padding: 28px 20px; min-height: 140px; display: grid; align-content: center; color: var(--muted); }
 .tailorempty p { margin: 0; max-width: 36rem; }
 .tailorform.buttons { margin-bottom: 0; align-items: center; }
-/* Build: the calculator's own score under a row, flagged where it is far from the published price. */
-.buildname small a { white-space: nowrap; }
+/* Build: the calculator's own score under a row, flagged where it is far from the published price.
+   That link stays on one line; a link to a source is long, and wraps on a phone. */
+.buildname small a[href^="/explore/"] { white-space: nowrap; }
 .buildname small .differs { color: var(--ink); font-weight: 600; }
 
 /* Home: headline figures under the title */
@@ -1268,6 +1275,7 @@ table.sheet.debt-holders-table th:first-child { white-space: normal; min-width: 
 .quoteexample .quotetext { color: var(--ink); }
 @media (max-width: 720px) {
   .cite .quotemore a { display: inline-flex; align-items: center; min-height: 44px; }
+}
 /* Glossary: definition list anchors and metadata lines, reusing .scorers and .jumpnav. */
 .glossary-group, .glossary-list > div { scroll-margin-top: 64px; }
 .glossary-tech { font-weight: 400; color: var(--muted); }

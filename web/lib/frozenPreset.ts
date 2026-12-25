@@ -19,7 +19,6 @@ export type FrozenCheck =
       recorded: true;
       tierKey: FigureTierKey;
       badge: string;
-      singular: string;
       line: string | null;
     }
   | { recorded: false };
@@ -173,12 +172,11 @@ export function frozenView(snapshot: Snapshot, presetId: string): FrozenView | n
   let check: FrozenCheck = { recorded: false };
   if (cred !== null) {
     const stage = checkStage(cred);
-    if (stage.badge !== null && stage.singular !== null) {
+    if (stage.badge !== null) {
       check = {
         recorded: true,
         tierKey: stage.tierKey,
         badge: stage.badge,
-        singular: stage.singular,
         line: stage.line,
       };
     }

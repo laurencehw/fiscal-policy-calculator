@@ -1,4 +1,4 @@
-// GET /api/v1/validation: the validation tiers and sealed checks, from the latest snapshot.
+// GET /api/v1/validation: the averages for each group of checks, from the latest snapshot.
 import { json, notFound } from "@/lib/apiResponse";
 import { snapshotFile, snapshotIndex } from "@/lib/data";
 import { API_BASE, latestEntry, provenance, validationSummary } from "@/lib/research";
@@ -13,7 +13,7 @@ export function GET() {
   const site = siteUrl();
   return json({
     ...provenance(data, site),
-    note: "Report the tiers separately. The pre-registered rows were registered before they were first scored, but later fixes studied where they missed, so that tier is closer to a development set than to a sealed test. Calibrated rows are set from existing figures for the policy, so their gaps are not a test. When present, the sealed checks are a separate tier and are never pooled with the others.",
+    note: "Report each group separately. out_of_sample holds the option checks. They were registered before they were first scored, but later fixes studied where they missed, so they are a practice set and not a blind test. reconstruction holds the real-policy checks. fitted rows are set from existing figures for the policy, so their gaps are not a test. sealed, when present, holds the blind tests, which are never pooled with the others.",
     links: { rows: `${site}${API_BASE}/validation/rows` },
     validation: validationSummary(data),
   });

@@ -10,6 +10,7 @@ import {
   byClassTable,
   gapPct,
   joinList,
+  ledgerDivision,
   missFor,
   notPublishedNote,
   publishedOnlyNote,
@@ -43,13 +44,14 @@ import {
   tierOf,
   type Tier,
 } from "@/lib/data";
-import { presetDisplayName } from "@/lib/format";
+import { presetDisplayName, spokenNames } from "@/lib/format";
 import { estimateIdentity } from "@/lib/identity";
 import { pageMeta } from "@/lib/meta";
 import { API_BASE } from "@/lib/research";
 import { publishedScore } from "@/lib/scoreparts";
 import { citation, longDate, versionRef } from "@/lib/share";
 import { siteUrl } from "@/lib/site";
+import { pluralClass } from "@/lib/takeaway";
 import { directionNote, sealedCellText, sliceCellText, sliceTables } from "@/lib/slices";
 import { FIGURE_TIERS, TIER_GLOSSARY, TUNING_STRESS_TEST } from "@/lib/tiers";
 
@@ -113,11 +115,16 @@ export default function AuditPage() {
         <span className="eyebrow">Audit</span>
         <h1>How close the calculator sits to published scores</h1>
         <p className="sentence">
-          I compare my estimates with scores that {sources.length ? joinList(sources) : "agencies and research groups"}{" "}
+          I compare my estimates with scores that{" "}
+          {sources.length ? joinList(sources.flatMap(spokenNames)) : "agencies and research groups"}{" "}
           published. I keep three kinds of check apart, because each answers a different question.
-          {unpublished
-            ? ` For ${unpublished} of the ${entries.length} rows I found no published score, and each of them says so.`
-            : ""}
+          {unpublished ? (
+            <>
+              {" "}
+              For {unpublished} of the <a href="#ledger">{entries.length} rows listed below</a> I found no published
+              score, and each of them says so.
+            </>
+          ) : null}
         </p>
         <p className="note">
           {m.scores_date ? `Figures dated ${longDate(m.scores_date)}, ` : ""}
@@ -405,7 +412,7 @@ export default function AuditPage() {
           The chart plots each option check beside its published score. A point on the dashed line is
           exact, and the further a point sits from the line, the larger the gap.
         </p>
-        <OutOfSampleScatter ev={ev} />
+        <OutOfSampleScatter ev={ev} names={Object.fromEntries(entries.map((e) => [e.policy_id, e.policy_name]))} />
       </section>
 
       {sealed ? (
@@ -423,8 +430,9 @@ export default function AuditPage() {
       <section id="ledger">
         <h2>Every benchmark</h2>
         <p className="note">
-          Each row shows its gap as a percentage of the figure it is compared with, and in dollars. A percentage runs
-          large where that figure is small, so read the two together.
+          {ledgerDivision(entries.map(tierOf), sealed?.rows.length ?? 0)} Each row shows its gap as a percentage of the
+          figure it is compared with, and in dollars. A percentage runs large where that figure is small, so read the
+          two together.
           {unpublished
             ? " A row marked as not a published score is compared with an older reference figure that I could find in no document."
             : ""}
@@ -470,20 +478,20 @@ export default function AuditPage() {
             than as an official score.
           </li>
           <li>
-            <b>Conventional ten-year scores only.</b> Every tier checks the conventional ten-year estimate. The view
-            with economic feedback is not checked against published dynamic scores.
+            <b>Conventional ten-year scores only.</b> Every check here is of the conventional ten-year estimate. The
+            view with economic feedback is not checked against published dynamic scores.
           </li>
           <li>
             <b>A small gap on one kind of policy does not carry over to another kind, to cuts, or to much larger
             changes.</b>{" "}
             {bestClass && worstClass
-              ? `Among the option checks the average gap runs from ${gapPct(bestClass.mean_abs_error)} (${bestClass.label}) to ${gapPct(worstClass.mean_abs_error)} (${worstClass.label})${oos.tax_cuts === 0 ? ", and none of those rows is a tax cut" : ""}. `
+              ? `Among the option checks the average gap runs from ${gapPct(bestClass.mean_abs_error)} (${pluralClass(bestClass.label)}) to ${gapPct(worstClass.mean_abs_error)} (${pluralClass(worstClass.label)})${oos.tax_cuts === 0 ? ", and none of those rows is a tax cut" : ""}. `
               : ""}
             {sealedGaps.length
               ? `On the ${sealedGaps.length} blind tests the gaps run from ${gapPct(Math.min(...sealedGaps))} to ${gapPct(Math.max(...sealedGaps))}. `
               : ""}
-            I draw no error band for a change larger than the rows of its kind tested, or for a rate cut where those
-            rows tested only increases.
+            I show no error range for a change larger than the ones checked, or for a rate cut where the checks of its
+            kind are all increases.
           </li>
           <li>
             <b>The who-pays check is narrow.</b> I compare my own split of a tax change with a few published tables (see{" "}

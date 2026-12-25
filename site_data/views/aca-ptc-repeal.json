@@ -116,7 +116,7 @@
           -99.07712552285705,
           -105.21464657294553
         ],
-        "methodology": "Static + ETI behavioral response + optional FRB/US dynamic feedback",
+        "methodology": "The calculator's own method for this kind of policy, with a behavioral response where that method has one.",
         "confidence": null,
         "notes": []
       }
@@ -125,12 +125,10 @@
       {
         "model": "TPC-Microsim Pilot",
         "kind": "not_representable",
-        "reason": "ACA premium tax credits need marketplace enrollment data the pilot microdata does not carry."
+        "reason": "These credits depend on who buys coverage in the health insurance marketplaces, which the household data does not record."
       }
     ],
     "blockers": [],
-    "warnings": [
-      "No pilot model returned distributional output; the comparison is aggregate-only."
-    ]
+    "warnings": []
   }
 }

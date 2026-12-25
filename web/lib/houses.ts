@@ -1,6 +1,7 @@
 // Pure display and layout helpers for the published-estimates ledger
 // (site_data/estimates.json). Nothing here rescales or converts a published figure.
-import { money } from "./format";
+import { yearsText } from "./comparisonYears";
+import { money, possessive, spokenSource } from "./format";
 import { publishedText } from "./publishedRange";
 import type { PublishedScore } from "./scoreparts";
 import type { DivergenceReasonCode, LawStatus, PublishedEstimate } from "./types";
@@ -130,7 +131,7 @@ export function reasonsFor(
       out.push({
         code: "window",
         label: REASONS.window.label,
-        summary: `Covers ${record.window.label}. This calculator covers ${calc.window}.`,
+        summary: `Covers ${yearsText(record.window.label)}. This calculator covers ${calc.window}.`,
         derived: true,
       });
     }
@@ -270,10 +271,10 @@ export function recordTag(
   if (record.is_scorecard_target) {
     return opts.tierKey === "fitted" ? "compared here, not a test" : "this calculator's benchmark";
   }
-  // The calibration is to particular published scores, so the tag goes on those
+  // Particular published scores were used, so the tag goes on those
   // records only, never on every figure from the same organization.
   if (opts.calibratedIds.includes(record.estimate_id)) {
-    return "calibrated to";
+    return "used to set the calculator";
   }
   return "";
 }
@@ -317,7 +318,8 @@ export function missingComparisonNote(
 ): string {
   if (!comparison || records.some((rec) => rec.is_scorecard_target)) return "";
   const span = comparison.window ? ` for ${comparison.window}` : "";
-  return `This page is compared with ${publishedText(comparison.billions, comparison.range)}${span} (${comparison.source}). That ${comparison.range ? "range" : "figure"} is not in this table because I have not yet checked it against its source.`;
+  const theirs = `${possessive(spokenSource(comparison.source))}${comparison.range ? " range of" : ""}`;
+  return `This page is compared with ${theirs} ${publishedText(comparison.billions, comparison.range)}${span}. That ${comparison.range ? "range" : "figure"} is not in this table because I have not yet checked it against its source.`;
 }
 
 export function statusNote(records: readonly Pick<PublishedEstimate, "provenance">[]): string {

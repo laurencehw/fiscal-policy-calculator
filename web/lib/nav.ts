@@ -10,7 +10,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     name: "Explore",
     items: [
-      { href: "/explore", label: "Explore", blurb: "Every preset proposal, with its ten-year score beside a published one where it exists." },
+      { href: "/explore", label: "Explore", blurb: "Every proposal, with its ten-year score beside a published one where it exists." },
       { href: "/budget", label: "Budget anatomy", blurb: "One fiscal year of federal revenues, borrowing, and outlays from CBO data." },
     ],
   },
@@ -45,10 +45,10 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/methods", label: "Methods", blurb: "How a policy is scored and the parameters behind it." },
       { href: "/parameters", label: "Parameters", blurb: "Every elasticity, multiplier and share the calculator runs on, with its source." },
       { href: "/glossary", label: "Glossary", blurb: "Plain definitions of the budget-scoring and public-finance terms used on this site." },
-      { href: "/audit", label: "Audit", blurb: "How far the scores sit from published ones, tier by tier, with every benchmark row." },
+      { href: "/audit", label: "Audit", blurb: "How far the scores sit from published ones, group by group, with every comparison listed." },
       { href: "/estimates", label: "Published estimates", blurb: "What agencies and think tanks published for the same proposals, as published, beside this calculator's own figure." },
       { href: "/data", label: "Data and API", blurb: "Frozen snapshots of every scored figure, a read-only JSON API, and how to cite the calculator." },
-      { href: "/changes", label: "What changed", blurb: "Recent preset score moves, new CBO bill estimates, and baseline updates from the nightly exports." },
+      { href: "/changes", label: "What changed", blurb: "Scores that moved recently, new CBO bill estimates, and baseline updates from the nightly exports." },
       { href: "/about", label: "About", blurb: "Who made this and how to read its numbers." },
     ],
   },

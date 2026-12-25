@@ -369,7 +369,7 @@ entries:
         deficit signs where negative reduces the deficit and positive adds to
         it.
       - >-
-        Uses the benchmark tier to judge whether a close match to a published
+        Uses the kind of check to judge whether a close match to a published
         score is a genuine test of the calculator or reflects either tuning to a
         target or the absence of a published score.
       - >-
@@ -394,8 +394,8 @@ entries:
         policies.
     debrief:
       - >-
-        Why does a proposal's benchmark tier determine whether agreement with a
-        published score counts as evidence about calculator accuracy?
+        Why does the kind of check a proposal had determine whether agreement
+        with a published score counts as evidence about calculator accuracy?
       - >-
         Why should a student keep the first-year static distribution table
         separate from the budget-window conventional and dynamic deficit figures

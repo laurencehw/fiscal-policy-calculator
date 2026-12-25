@@ -33,22 +33,24 @@ export function headlinePair(blind: Cbo2027Blind): { entered: string; corrected:
 export const BLIND_OPEN_QUESTIONS: { question: string; waitsOn: string }[] = [
   {
     question: "How strongly do the highest earners respond to a rate rise? The calculator's response at the top looks too small.",
-    waitsOn: "A sourced estimate of that response before the bracket-income base (lane BT5) can become the default.",
+    waitsOn:
+      "A published estimate of that response. Until then I will not switch to the version of the calculator that starts from CBO's income in each tax bracket.",
   },
   {
     question: "How much do health savings and similar accounts add to employer coverage above a limit, and what year is the level behind the option checks stated in?",
     waitsOn:
-      "A published base for those accounts (lane BT6). Since 23 December 2026 the proposal page starts from JCT's cost for each fiscal year, and the option checks still use the older, undated level.",
+      "A published total for those accounts. Since 23 December 2026 the proposal page starts from JCT's cost for each fiscal year, and the option checks still use the older, undated level.",
   },
   {
     question: "How much unrealized gain passes at death? The two inputs the calculator could use disagree.",
-    waitsOn: "The 2022 Survey of Consumer Finances extract and NBER working paper w22778, which this project cannot reach yet (lane BT1).",
+    waitsOn:
+      "The 2022 Survey of Consumer Finances extract and NBER working paper w22778, which I have not been able to get yet.",
   },
 ];
 
 export type BlindLog = {
-  /** Rows whose gap has been studied, grouped by the study, each with its date. */
-  studied: { why: string; date: string; labels: string[] }[];
+  /** Rows whose gap has been studied, grouped by the study, each with its date and the file that records it. */
+  studied: { why: string; date: string; labels: string[]; record: string | null }[];
   /** Rows nobody has studied for a fix yet; they still count as blind. */
   stillBlind: string[];
   open: typeof BLIND_OPEN_QUESTIONS;
@@ -56,7 +58,7 @@ export type BlindLog = {
 
 /** The log under the frozen result: what was studied (and so retired from blind), what still is blind, what is open. */
 export function blindLog(blind: Cbo2027Blind): BlindLog {
-  const groups = new Map<string, { why: string; date: string; labels: string[] }>();
+  const groups = new Map<string, BlindLog["studied"][number]>();
   const stillBlind: string[] = [];
   for (const row of blind.rows) {
     if (!row.retired_from_blind) {
@@ -65,7 +67,7 @@ export function blindLog(blind: Cbo2027Blind): BlindLog {
     }
     const [date, why] = row.retired_from_blind;
     const key = `${date}|${why}`;
-    const group = groups.get(key) ?? { why, date, labels: [] };
+    const group = groups.get(key) ?? { why, date, labels: [], record: row.study_record ?? null };
     group.labels.push(row.label);
     groups.set(key, group);
   }

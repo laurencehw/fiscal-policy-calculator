@@ -109,7 +109,6 @@ export function FrozenPreset({
                 >
                   {view.check.badge}
                 </span>
-                <span>{view.check.singular}</span>
               </span>
               {view.check.line ? <span className="q">{view.check.line}</span> : null}
             </>

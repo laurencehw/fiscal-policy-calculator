@@ -339,10 +339,10 @@ export function apiDirectory(index: SnapshotIndex, site: string) {
     endpoints: [
       { path: `${API_BASE}`, returns: "This list." },
       { path: `${API_BASE}/presets`, returns: "Every Explore preset with its ten-year figures, from the latest snapshot." },
-      { path: `${API_BASE}/presets/{id}`, returns: "One preset in full: components, year-by-year paths, published score and error band." },
+      { path: `${API_BASE}/presets/{id}`, returns: "One preset in full: components, year-by-year paths, published score and error range (error_band)." },
       { path: `${API_BASE}/build`, returns: "Build's list prices, from the latest snapshot." },
-      { path: `${API_BASE}/validation`, returns: "The validation tiers and sealed checks the Methods page quotes, from the latest snapshot." },
-      { path: `${API_BASE}/validation/rows`, returns: "Every benchmark row with its tier, plus the sealed check rows when present, from the latest snapshot." },
+      { path: `${API_BASE}/validation`, returns: "The averages on the Audit page for each group of checks, the blind tests (sealed) included, and by kind of policy, from the latest snapshot." },
+      { path: `${API_BASE}/validation/rows`, returns: "Every comparison with its group (tier), plus the blind tests (sealed_rows) when present, from the latest snapshot." },
       { path: `${API_BASE}/parameters`, returns: "The elasticities, multipliers, shares and rates the calculator runs on, from the latest snapshot." },
       { path: `${API_BASE}/errata`, returns: "Permanent record of verified corrections and errata, from the latest snapshot." },
       { path: `${API_BASE}/snapshots`, returns: "Every frozen snapshot, oldest first, with its sha256." },

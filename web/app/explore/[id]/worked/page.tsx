@@ -6,7 +6,7 @@ import { WhyDiffer } from "@/components/WhyDiffer";
 import { publishedWindow, termsOfRun } from "@/lib/comparisonYears";
 import { manifest, missExplanations, preset, presets, snapshotFile, snapshotIndex } from "@/lib/data";
 import { SOURCES, explainDisagreement, type Source } from "@/lib/disagreement";
-import { money, organization, pct, presetDisplayName, shortLabel } from "@/lib/format";
+import { money, pct, possessive, presetDisplayName, shortLabel, spokenSource } from "@/lib/format";
 import { pageMeta } from "@/lib/meta";
 import { publishedScore } from "@/lib/scoreparts";
 import { longDate, versionRef } from "@/lib/share";
@@ -59,7 +59,7 @@ function load(id: string) {
       value: snapshotFile(entry).data.presets.find((p) => p.id === id)?.conventional.ten_year_deficit_impact ?? null,
     })),
   );
-  return { c, d, w, name, pub, who: organization(pub.source), spec, history, limitations: c.credibility?.limitations ?? [] };
+  return { c, d, w, name, pub, who: spokenSource(pub.source), spec, history, limitations: c.credibility?.limitations ?? [] };
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -68,7 +68,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!data) return {};
   return pageMeta({
     title: `${data.name}: a worked comparison`,
-    description: `Why the calculator's ${money(data.w.pageValue)} and ${data.who}'s ${money(data.w.published)} differ, step by step.`,
+    description: `Why the calculator's ${money(data.w.pageValue)} and ${possessive(data.who)} ${money(data.w.published)} differ, step by step.`,
     path: `/explore/${id}/worked`,
   });
 }

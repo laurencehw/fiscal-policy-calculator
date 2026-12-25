@@ -9,9 +9,8 @@ export const MAX_COMPARE = 3;
 /**
  * The pair the home page opens on. Both proposals carry a published score of
  * their own with no constant fitted to it: the first is the one preset whose
- * own published score is a pre-registered check, and the second is an unfitted
- * reconstruction with a published Treasury score whose page explains the known
- * scope difference (Treasury's figure bundles a GILTI change with the rate).
+ * own published score is an option check, and the second is a real-policy check
+ * against Tax Foundation's July 2026 score of the same rate on today's law.
  */
 export const DEFAULT_PAIR = ["top-rate-39-6", "corporate-28pct"] as const;
 

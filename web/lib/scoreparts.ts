@@ -1,8 +1,9 @@
 // Text and numbers for the shared score-page pieces (ScoreParts.tsx), kept out
 // of the component so the sign conventions and the gap sentence can be tested.
 import { comparisonYears, publishedWindow, yearsSentence } from "./comparisonYears";
-import { money, pct } from "./format";
+import { money, organization, pct } from "./format";
 import { publishedHeading, publishedText, rangePlace, type PublishedRange } from "./publishedRange";
+import { monthYear } from "./share";
 import { pluralClass } from "./takeaway";
 import { CLASS_BAND_HREF, FIGURE_TIERS, benchHref, isFigureTierKey, tierSingular, type FigureTierKey } from "./tiers";
 import type { ClosestFigure, Credibility, PresetInfo, ScoreResult } from "./types";
@@ -28,8 +29,8 @@ export type YearRow = {
   behavioral: number;
   /**
    * Whatever the conventional deficit holds beyond the revenue columns, deficit
-   * convention: outlays for a spending policy, or a module that reports only its
-   * total. Zero for a tax policy.
+   * convention: spending beside the revenue it brings in (money for the IRS), or
+   * the whole effect where the calculator reports one figure. Zero for a tax policy.
    */
   other: number;
   conventional: number;
@@ -37,6 +38,9 @@ export type YearRow = {
   debtService: number | null;
   dynamic: number | null;
 };
+
+/** A yearly amount below this is rounding (a snapshot keeps four decimals) and would print as $0.0B. */
+const ROUNDING = 0.005;
 
 export function yearRows(c: Pick<ScoreResult, "year_by_year">, d: Pick<ScoreResult, "year_by_year">): YearRow[] {
   return c.year_by_year.map((row, i) => {
@@ -49,7 +53,7 @@ export function yearRows(c: Pick<ScoreResult, "year_by_year">, d: Pick<ScoreResu
       year: row.year,
       revenue: row.revenue_effect,
       behavioral,
-      other: Math.abs(other) < 1e-6 ? 0 : other,
+      other: Math.abs(other) < ROUNDING ? 0 : other,
       conventional: row.final_effect,
       macro: -(dyn?.dynamic_feedback ?? 0),
       debtService: dyn?.debt_service ?? null,
@@ -61,6 +65,15 @@ export function yearRows(c: Pick<ScoreResult, "year_by_year">, d: Pick<ScoreResu
 /** Whether any year has a conventional deficit beyond the revenue columns. */
 export function hasOther(rows: YearRow[]): boolean {
   return rows.some((row) => row.other !== 0);
+}
+
+/**
+ * Whether the revenue columns are empty although the deficit changes. The
+ * calculator scores Social Security benefits, drug prices, a carbon tax and the
+ * clean-energy credits this way, with one figure a year.
+ */
+export function singleFigure(rows: YearRow[]): boolean {
+  return hasOther(rows) && rows.every((row) => row.revenue === 0 && row.behavioral === 0);
 }
 
 /** Gap that a reader would compute from the two figures on the page. */
@@ -96,7 +109,12 @@ export function closestLabel(figures: readonly ClosestFigure[]): string {
  * attach it to "this estimate". Not every check runs on the published
  * estimate's years, so the sentence names both windows where they differ.
  */
-export function checkedSentence(cred: Credibility, point: number, window: string): string {
+export function checkedSentence(
+  cred: Credibility,
+  point: number,
+  window: string,
+  measured: string | null = null,
+): string {
   const published = cred.own_row_official_billions;
   if (published === null) {
     const reason = noScoreReason(cred);
@@ -126,7 +144,8 @@ export function checkedSentence(cred: Credibility, point: number, window: string
   }
   return (
     `Published score ${money(published)}${tier}. ${check} ` +
-    `The figure above is scored on ${window} against this site's baseline, so it sits ${pct(shown)} from the published number.`
+    `The figure above is scored on ${window} against ${measured ?? "this site's baseline"}, ` +
+    `so it sits ${pct(shown)} from the published number.`
   );
 }
 
@@ -156,32 +175,39 @@ export type BandLine =
   | null;
 
 /**
- * The error-range line in the Checked box: either the class error range when
- * shown, or the withheld reason with a link to that class's rows on /audit.
- * Returns null when no range is shown and no class was withheld (including
- * exports predating withheld_class).
+ * The error-range line in the Checked box: the range and the misses it comes
+ * from, or why there is none, with a link to the option checks by kind of
+ * policy. Returns null when no range is shown and no class was withheld
+ * (including exports predating withheld_class); the caption then says why.
  */
 export function bandLine(cred: Credibility): BandLine {
   if (cred.uncertainty_low !== null && cred.uncertainty_high !== null) {
-    const source = cred.class_label ? `, from ${cred.n_tier1_rows} option checks on ${pluralClass(cred.class_label)}` : "";
-    return {
-      kind: "range",
-      text: `Typical error for this kind of policy: ${money(cred.uncertainty_low)} to ${money(cred.uncertainty_high)}${source}. This is how far the calculator has missed on similar policies, not a statistical interval.`,
-    };
+    return { kind: "range", text: rangeText(cred, cred.uncertainty_low, cred.uncertainty_high) };
   }
   if (cred.withheld_class && cred.no_band_reason) {
-    const raw = cred.no_band_reason.trim().replace(/\.+$/, "");
-    const rows = cred.withheld_class_rows ?? 0;
-    const label = cred.withheld_class_label ?? cred.withheld_class;
-    const rowWord = rows === 1 ? "row" : "rows";
     return {
       kind: "withheld",
-      text: `No error range: ${raw}.`,
-      linkText: `See the ${rows} ${label} ${rowWord}`,
+      text: `No error range: ${cred.no_band_reason.trim().replace(/\.+$/, "")}.`,
+      linkText: "See the option checks by kind of policy",
       href: CLASS_BAND_HREF,
     };
   }
   return null;
+}
+
+/** The range, the average miss it applies, and the same for the worst check. */
+function rangeText(cred: Credibility, low: number, high: number): string {
+  const checks = `${cred.n_tier1_rows} option checks${cred.class_label ? ` on ${pluralClass(cred.class_label)}` : ""}`;
+  const mean = cred.mean_abs_pct_error;
+  const average =
+    mean === null
+      ? `It comes from how far the ${checks} missed their published scores.`
+      : `The ${checks} missed their published scores by ${pct(mean)} on average, and the range applies that miss to the figure above.`;
+  const worst =
+    cred.max_abs_pct_error === null || cred.outer_low === null || cred.outer_high === null
+      ? ""
+      : ` The worst check missed by ${pct(cred.max_abs_pct_error)}, which would mean ${money(cred.outer_low)} to ${money(cred.outer_high)}.`;
+  return `Error range: ${money(low)} to ${money(high)}. ${average}${worst} This is not a statistical interval.`;
 }
 
 export type PublishedScore = {
@@ -219,8 +245,20 @@ export function publishedScore(
     billions: info.cbo_score,
     range: info.cbo_range ?? null,
     window: pubWin || null,
-    date: info.cbo_date?.trim() || null,
+    date: monthYear(info.cbo_date) || null,
   };
+}
+
+/** Pages their publisher keeps updating, so a reader who follows the link may find a newer figure. */
+const UPDATED_PAGES: readonly string[] = [
+  "https://taxfoundation.org/research/all/federal/trump-tariffs-trade-war/",
+];
+
+/** The line beside a link to a source that changes; null for a document that stays as it was. */
+export function updatedPageNote(url: string, source: string, date: string | null): string | null {
+  if (!UPDATED_PAGES.includes(url)) return null;
+  const when = date ? ` from ${date}` : "";
+  return `${organization(source)} keeps updating that page, so it may now show a newer figure than this one${when}.`;
 }
 
 /** Content for the "Published score" stage on a preset page. */
@@ -332,7 +370,6 @@ export function ownRowEvidenceSentence(
 export type CheckStage = {
   tierKey: FigureTierKey;
   badge: string | null;
-  singular: string | null;
   line: string | null;
   benchHref: string | null;
 };
@@ -343,7 +380,6 @@ export function checkStage(cred: Credibility | null | undefined): CheckStage {
     return {
       tierKey: "none",
       badge: null,
-      singular: null,
       line: "No benchmark record.",
       benchHref: null,
     };
@@ -355,7 +391,6 @@ export function checkStage(cred: Credibility | null | undefined): CheckStage {
   return {
     tierKey,
     badge: info.badge,
-    singular: info.singular,
     line,
     benchHref: policyId ? benchHref(policyId) : null,
   };

@@ -214,8 +214,8 @@ export default function Methods() {
         <p>
           Read each group with its caveats. I set the rows tuned to match from existing figures, so they are not a
           test. I studied misses in the option checks to fix the model, so they are a practice set rather than
-          a blind test. <Link href="/audit">The full audit</Link> says what each tier does and does not show, and lists
-          every benchmark row.
+          a blind test. <Link href="/audit">The full audit</Link> says what each group does and does not show, and
+          lists every comparison.
         </p>
       </section>
 
@@ -293,7 +293,8 @@ export default function Methods() {
             few families that file no return.
           </li>
           <li>
-            <b>FRED.</b> Macroeconomic series from the St. Louis Fed.
+            <b>FRED.</b> Series from the St. Louis Fed on who holds the federal debt, used beside Treasury&apos;s own
+            data <Link href="/budget#holders">on Budget</Link>. No score uses them.
           </li>
         </ul>
       </section>

@@ -121,7 +121,7 @@ class TestTheBuildRows:
             assert CBO_SCORE_MAP[option.label]["official_score"] == entry["official_score"]
             if option.build_id == KEPT_FROM_2024:
                 assert entry["official_score"] == -66.7
-                assert entry["source"] == "CBO (pub. 60557), Option 43"
+                assert entry["source"] == "CBO, Options 2025-2034, Option 43"
                 continue
             row = published_options()[option.build_id]
             assert entry["official_score"] == row.total_billions

@@ -179,7 +179,7 @@
       "id": "lab",
       "full_credit": [
         "Traces a conventional budget score from static revenue holding behavior fixed minus the behavioral offset, keeping revenue signs distinct from deficit signs where negative reduces the deficit and positive adds to it.",
-        "Uses the benchmark tier to judge whether a close match to a published score is a genuine test of the calculator or reflects either tuning to a target or the absence of a published score.",
+        "Uses the kind of check to judge whether a close match to a published score is a genuine test of the calculator or reflects either tuning to a target or the absence of a published score.",
         "Distinguishes the first-year static distribution share, which omits behavioral response, from the budget-window conventional deficit total, and notes the scope and unchecked status of the dynamic score.",
         "Produces a takeaway and quote that follow the quote guardrails and name the score basis, budget window, baseline, and link."
       ],
@@ -189,7 +189,7 @@
         "Reading the first-year static distribution share as a share of the budget-window deficit effect, or treating the optional dynamic score as benchmark-checked or including supply-side channels for non-corporate policies."
       ],
       "debrief": [
-        "Why does a proposal's benchmark tier determine whether agreement with a published score counts as evidence about calculator accuracy?",
+        "Why does the kind of check a proposal had determine whether agreement with a published score counts as evidence about calculator accuracy?",
         "Why should a student keep the first-year static distribution table separate from the budget-window conventional and dynamic deficit figures when writing a takeaway?",
         "Which items in the quote guardrails prevent the most common misreadings when someone cites a score from this site?"
       ],

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parameters, preset } from "./data";
-import { indexParameters, stepOfParameter, WORKING_INTRO, workingSteps } from "./working";
+import { parameters, preset, presets } from "./data";
+import { indexParameters, stepOfParameter, workingIntro, workingSteps } from "./working";
 import type { Derivation } from "./types";
 
 const paramsById = indexParameters(parameters());
@@ -66,7 +66,7 @@ test("top-rate-39-6 shape yields four steps whose terms sum to their results wit
   assert.equal(staticStep.broken_down, false);
   assert.equal(
     staticStep.note,
-    "The direct change in revenue with behavior held fixed. The inputs behind this step are not broken out here yet; Methods describes them.",
+    "The direct change in revenue with behavior held fixed. The inputs behind this step are not broken out here yet. Methods covers most kinds of proposal.",
   );
   assert.match(staticStep.equation!, /\+\$354\.0B/);
   assert.equal(staticStep.resultDirection, "reduces the deficit");
@@ -142,7 +142,7 @@ test("a policy with no revenue side shows its deficit figure, never a zero stati
   );
   assert.equal(direct[0].title, "Conventional");
   assert.equal(direct[0].broken_down, false);
-  assert.match(direct[0].note, /reports the change in the deficit directly/);
+  assert.match(direct[0].note, /reports this proposal's effect on the deficit as one figure/);
   assert.doesNotMatch(JSON.stringify(direct), /Static revenue/);
 
   const dynStep = steps.find((s) => s.id === "dynamic")!;
@@ -192,7 +192,7 @@ test("module with its own non-zero behavioral offset marks step as not broken ou
   assert.equal(behaviorStep.broken_down, false);
   assert.equal(
     behaviorStep.note,
-    "This module prices its own behavioral response, which is not broken out here yet.",
+    "This kind of proposal has its own behavioral response, which is not broken out here yet.",
   );
   assert.deepEqual(behaviorStep.parameterIds, ["corp_profit_shifting_semi_elasticity"]);
   assert.equal(behaviorStep.resultDirection, "adds to the deficit");
@@ -218,6 +218,18 @@ test("failed identity checks drop only the failing step's arithmetic", () => {
   );
 });
 
+test("the sentence above the steps says which way each one counts", () => {
+  const four = workingIntro(workingSteps(TOP_RATE_DERIVATION, paramsById));
+  assert.match(four, /The first two count revenue, where a plus sign means more of it/);
+  assert.match(four, /The ones after them count the deficit, where a plus sign adds to it/);
+  for (const info of presets()) {
+    const steps = workingSteps(preset(info.id)?.derivation, paramsById);
+    const revenue = steps.filter((step) => step.id === "static" || step.id === "behavior").length;
+    assert.ok(revenue === 0 || revenue === 2, info.id);
+    assert.equal(/count revenue/.test(workingIntro(steps)), revenue === 2, info.id);
+  }
+});
+
 test("missing derivation returns no steps, including for committed presets without the key", () => {
   assert.deepEqual(workingSteps(undefined, paramsById), []);
   assert.deepEqual(workingSteps(null, paramsById), []);
@@ -238,9 +250,11 @@ test("missing derivation returns no steps, including for committed presets witho
 });
 
 test("working copy follows US spelling and uses no em-dashes", () => {
+  const steps = workingSteps(TOP_RATE_DERIVATION, paramsById);
   const allText = [
-    WORKING_INTRO,
-    ...workingSteps(TOP_RATE_DERIVATION, paramsById).flatMap((s) => [
+    workingIntro(steps),
+    workingIntro([]),
+    ...steps.flatMap((s) => [
       s.title,
       s.note,
       s.formula ?? "",

@@ -10,6 +10,7 @@ import {
   closestFigures,
   closestLabel,
   hasOther,
+  singleFigure,
   yearRows,
   type YearRow,
 } from "@/lib/scoreparts";
@@ -19,12 +20,15 @@ export function Checked({
   cred,
   point,
   window,
+  measured,
   published,
   id,
 }: {
   cred: Credibility | null;
   point: number;
   window: string;
+  /** The older law or tariffs the score is measured against, when it is not the CBO baseline. */
+  measured?: string | null;
   published?: EstimateIdentity | null;
   id?: string;
 }) {
@@ -37,7 +41,7 @@ export function Checked({
       <span className="tag">Checked against</span>
       {published ? <EstimateTag identity={published} /> : null}
       <p>
-        {checkedSentence(cred, point, window)}
+        {checkedSentence(cred, point, window, measured)}
         {extra ? ` ${extra}` : ""}
       </p>
       {closest.length ? (
@@ -58,8 +62,8 @@ export function Checked({
           {band.text} <Link href={band.href}>{band.linkText}</Link>.
         </p>
       ) : null}
-      {/* The withheld sentence above already carries the caption's reason. */}
-      {band?.kind === "withheld" ? null : <p className="note">{cred.caption}</p>}
+      {/* Either sentence above already says what the caption would. */}
+      {band === null && cred.caption ? <p>{cred.caption}</p> : null}
     </section>
   );
 }
@@ -67,38 +71,46 @@ export function Checked({
 /**
  * One row per fiscal year from prepared rows.
  * Every column after Revenue is in the deficit convention, so conventional + macro + debt service = dynamic.
+ * A proposal scored with one figure a year has no revenue columns, which would all read $0.0B.
  */
 export function YearRowsTable({ rows }: { rows: YearRow[] }) {
-  const other = hasOther(rows);
-  const deficitCols = other ? 5 : 4;
+  const single = singleFigure(rows);
+  const spending = !single && hasOther(rows);
+  const deficitCols = spending ? 5 : 4;
   return (
     <div className="tablewrap">
       <table className="sheet">
         <colgroup>
           <col />
         </colgroup>
-        <colgroup span={2} />
+        {single ? null : <colgroup span={2} />}
         <colgroup span={deficitCols} />
         <thead>
           <tr>
             <td />
-            <th scope="colgroup" colSpan={2} className="grouphead">
-              Revenue (+ is more revenue)
-            </th>
-            <th scope="colgroup" colSpan={deficitCols} className="grouphead groupstart">
+            {single ? null : (
+              <th scope="colgroup" colSpan={2} className="grouphead">
+                Revenue (+ is more revenue)
+              </th>
+            )}
+            <th scope="colgroup" colSpan={deficitCols} className={single ? "grouphead" : "grouphead groupstart"}>
               Deficit (+ adds to the deficit)
             </th>
           </tr>
           <tr>
             <th scope="col">Fiscal year</th>
-            <th scope="col">Revenue, static</th>
-            <th scope="col">Behavioral response</th>
-            {other ? (
+            {single ? null : (
+              <>
+                <th scope="col">Revenue, static</th>
+                <th scope="col">Behavioral response</th>
+              </>
+            )}
+            {spending ? (
               <th scope="col" className="groupstart">
-                Outlays and other
+                Spending
               </th>
             ) : null}
-            <th scope="col" className={other ? undefined : "groupstart"}>
+            <th scope="col" className={single || spending ? undefined : "groupstart"}>
               Deficit, conventional
             </th>
             <th scope="col">Macro feedback, deficit</th>
@@ -110,10 +122,14 @@ export function YearRowsTable({ rows }: { rows: YearRow[] }) {
           {rows.map((row) => (
             <tr key={row.year}>
               <td>{row.year}</td>
-              <td>{money(row.revenue)}</td>
-              <td>{money(row.behavioral)}</td>
-              {other ? <td className="groupstart">{money(row.other)}</td> : null}
-              <td className={other ? undefined : "groupstart"}>{money(row.conventional)}</td>
+              {single ? null : (
+                <>
+                  <td>{money(row.revenue)}</td>
+                  <td>{money(row.behavioral)}</td>
+                </>
+              )}
+              {spending ? <td className="groupstart">{money(row.other)}</td> : null}
+              <td className={single || spending ? undefined : "groupstart"}>{money(row.conventional)}</td>
               <td>{money(row.macro)}</td>
               <td>{row.debtService === null ? "" : money(row.debtService)}</td>
               <td>{row.dynamic === null ? "" : money(row.dynamic)}</td>
@@ -122,8 +138,10 @@ export function YearRowsTable({ rows }: { rows: YearRow[] }) {
         </tbody>
       </table>
       <p className="note">
-        The conventional deficit equals minus the two revenue columns{other ? ", plus outlays and other" : ""}. The
-        dynamic deficit adds macro feedback and debt service.
+        {single
+          ? "The calculator reports this effect on the deficit as one figure a year, so there are no revenue columns."
+          : `The conventional deficit equals minus the two revenue columns${spending ? ", plus spending" : ""}.`}{" "}
+        The dynamic deficit adds macro feedback and debt service.
       </p>
     </div>
   );

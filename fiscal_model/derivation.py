@@ -40,8 +40,13 @@ def _finite_int(value: Any) -> int | None:
 
 
 def _is_spending_or_transfer_policy(policy: Any) -> bool:
-    """Whether the scoring engine books this policy on the outlays side."""
+    """Whether this policy's one deficit figure is a change in federal spending.
+
+    The climate module also reports one figure, and the engine books its tax
+    credits on the outlays side. A tax credit is not spending, so those are left out.
+    """
     try:
+        from fiscal_model.climate import ClimateEnergyPolicy
         from fiscal_model.policies_core import (
             Policy,
             PolicyType,
@@ -50,6 +55,8 @@ def _is_spending_or_transfer_policy(policy: Any) -> bool:
             TransferPolicy,
         )
 
+        if isinstance(policy, ClimateEnergyPolicy):
+            return False
         if isinstance(policy, (SpendingPolicy, TransferPolicy)):
             return True
         if (
@@ -275,6 +282,8 @@ def _parameters_for_policy(
                 ids.append("spending_multiplier_y1")
             else:
                 ids.append("tax_multiplier_y1")
+                if _spends_and_collects(policy, years):
+                    ids.append("spending_multiplier_y1")
             ids.extend(
                 [
                     "multiplier_decay",

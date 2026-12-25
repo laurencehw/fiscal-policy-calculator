@@ -2,7 +2,7 @@
   "id": "medicare-surcharge-2pp",
   "conventional": {
     "policy_name": "High-Earner Medicare Surcharge 2pp",
-    "policy_description": "A 2pp Medicare surcharge on wage and investment income above \\$400K, scored on the AGI-inclusive base Treasury's FY2025 Green Book row uses. It extends the logic of the NIIT's 3.8% surtax to a broader base, and is similar in structure to the Biden 2025 Medicare surtax proposal.",
+    "policy_description": "A 2-point Medicare surcharge on wage and investment income above \\$400,000, with capital gains and qualified dividends included. President Biden's budget for fiscal 2025 proposed a smaller increase of the same kind, 1.2 points.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -505.63016955067974,
@@ -122,7 +122,7 @@
       "uncertainty_high": null,
       "outer_low": null,
       "outer_high": null,
-      "no_band_reason": "the 4 pre-registered AGI-inclusive surtax rows are 2 distinct reform designs, and I show a range only when a class has at least 3",
+      "no_band_reason": "the 4 option checks on income surtaxes cover 2 distinct designs, and I show a range only when there are at least 3",
       "own_row_policy_id": null,
       "own_row_tier": null,
       "own_row_tier_label": null,
@@ -134,11 +134,11 @@
       "own_row_scored_window": null,
       "holdout_status": "not_applicable_generic",
       "limitations": [
-        "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
+        "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How the calculator does on other policies with published scores is on the Audit page.",
         "Treasury's FY2025 Green Book scores a related proposal at 1.2 points, not 2, so its figure is not a score of this policy.",
         "The model applies the surtax to all taxable income above the threshold, capital gains and dividends included, using IRS Statistics of Income classes. It reads the threshold in 2023 dollars and lets it rise with incomes. A threshold fixed in dollars would reach more people each year, and the estimate would be larger."
       ],
-      "caption": "No error band: the 4 pre-registered AGI-inclusive surtax rows are 2 distinct reform designs, and I show a range only when a class has at least 3. The 44 pre-registered rows are the only tier that measures this model's accuracy, and this class has too few distinct designs to support a range.",
+      "caption": "No error range: the 4 option checks on income surtaxes cover 2 distinct designs, and I show a range only when there are at least 3. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "too_few_designs",
       "withheld_class": "agi_inclusive_surtax",
@@ -153,7 +153,7 @@
   },
   "dynamic": {
     "policy_name": "High-Earner Medicare Surcharge 2pp",
-    "policy_description": "A 2pp Medicare surcharge on wage and investment income above \\$400K, scored on the AGI-inclusive base Treasury's FY2025 Green Book row uses. It extends the logic of the NIIT's 3.8% surtax to a broader base, and is similar in structure to the Biden 2025 Medicare surtax proposal.",
+    "policy_description": "A 2-point Medicare surcharge on wage and investment income above \\$400,000, with capital gains and qualified dividends included. President Biden's budget for fiscal 2025 proposed a smaller increase of the same kind, 1.2 points.",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
     "ten_year_deficit_impact": -505.63016955067974,
@@ -273,7 +273,7 @@
       "uncertainty_high": null,
       "outer_low": null,
       "outer_high": null,
-      "no_band_reason": "the 4 pre-registered AGI-inclusive surtax rows are 2 distinct reform designs, and I show a range only when a class has at least 3",
+      "no_band_reason": "the 4 option checks on income surtaxes cover 2 distinct designs, and I show a range only when there are at least 3",
       "own_row_policy_id": null,
       "own_row_tier": null,
       "own_row_tier_label": null,
@@ -285,11 +285,11 @@
       "own_row_scored_window": null,
       "holdout_status": "not_applicable_generic",
       "limitations": [
-        "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How this kind of policy fares against published scores is on the Methods page.",
+        "No published score is on file for this exact policy, so the gap to a published figure cannot be measured. How the calculator does on other policies with published scores is on the Audit page.",
         "Treasury's FY2025 Green Book scores a related proposal at 1.2 points, not 2, so its figure is not a score of this policy.",
         "The model applies the surtax to all taxable income above the threshold, capital gains and dividends included, using IRS Statistics of Income classes. It reads the threshold in 2023 dollars and lets it rise with incomes. A threshold fixed in dollars would reach more people each year, and the estimate would be larger."
       ],
-      "caption": "No error band: the 4 pre-registered AGI-inclusive surtax rows are 2 distinct reform designs, and I show a range only when a class has at least 3. The 44 pre-registered rows are the only tier that measures this model's accuracy, and this class has too few distinct designs to support a range.",
+      "caption": "No error range: the 4 option checks on income surtaxes cover 2 distinct designs, and I show a range only when there are at least 3. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
       "no_band_reason_code": "too_few_designs",
       "withheld_class": "agi_inclusive_surtax",

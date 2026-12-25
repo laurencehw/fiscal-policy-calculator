@@ -171,7 +171,12 @@ export function checkClause(
   return "There is no published score on file to check it against.";
 }
 
-/** The pre-registered class label as a plural a reader would use. */
+/**
+ * The words a reader sees for each kind of policy among the option checks, by its
+ * exported label. The calculator's own sentences use the same words
+ * (POLICY_CLASS_WORDS in fiscal_model/validation/policy_classes.py), and
+ * tests/test_empirical_bands.py compares the two lists.
+ */
 const CLASS_WORDS: Record<string, string> = {
   "ordinary rate change": "income tax rate changes",
   "AGI-inclusive surtax": "income surtaxes",

@@ -248,8 +248,8 @@ def test_the_band_brackets_the_headline_for_a_class_with_a_tier1_row():
     low, high = scored.sensitivity
     assert low <= scored.headline <= high
     assert high - low >= MIN_BAND_WIDTH, "an accuracy band must have width"
-    # The band names the class and its count, never an elasticity sweep.
-    assert "pre-registered" in scored.sensitivity_note
+    # The band names the kind of policy and the count, never an elasticity sweep.
+    assert "option checks on" in scored.sensitivity_note
     assert "ETI" not in scored.sensitivity_note
 
 
@@ -294,13 +294,13 @@ def test_a_preset_either_draws_a_real_band_or_says_why_it_has_none(preset_name):
         }
     )
     if scored.sensitivity is None:
-        assert "No out-of-sample band" in scored.sensitivity_note
+        assert scored.sensitivity_note.startswith("No error range: ")
         return
     low, high = scored.sensitivity
     assert high - low >= MIN_BAND_WIDTH, (
         f"{preset_name} reports a degenerate band {low:+,.1f} to {high:+,.1f}"
     )
-    assert "pre-registered" in scored.sensitivity_note
+    assert "option check" in scored.sensitivity_note
     assert "ETI" not in scored.sensitivity_note, (
         "the band is an out-of-sample error distribution, not an elasticity sweep"
     )
@@ -332,7 +332,7 @@ def test_a_class_with_no_pre_registered_row_draws_no_band():
         is_spending=False,
     )
     assert band is None
-    assert "No out-of-sample band" in note
+    assert note.startswith("No error range: ")
     assert "bundle" in note
 
 
@@ -362,13 +362,41 @@ def test_the_band_no_longer_reads_the_engine_uncertainty_arrays():
         high_estimate = [190.0] * 10
 
     narrow, narrow_note = _sensitivity_band(
-        _Narrow(), policy, static_total=1000.0, behavioral_total=0.0, is_spending=False
+        _Narrow(), policy, static_total=-1000.0, behavioral_total=0.0, is_spending=False
     )
     wide, wide_note = _sensitivity_band(
-        _Wide(), policy, static_total=1000.0, behavioral_total=0.0, is_spending=False
+        _Wide(), policy, static_total=-1000.0, behavioral_total=0.0, is_spending=False
     )
     assert narrow == wide is not None
     assert narrow_note == wide_note
+
+
+def test_a_figure_that_adds_to_the_deficit_is_not_given_a_range_from_checks_that_reduce_it():
+    """The accuracy line and the credibility card under it apply one rule.
+
+    The card has always looked at the direction of the figure. The line did not,
+    so a spending increase drew a range from checks that are all spending cuts.
+    """
+    from fiscal_model.ui.tabs.results_summary import _sensitivity_band
+    from fiscal_model.validation.credibility import get_credibility_for_result
+
+    def spending(annual):
+        return SpendingPolicy(
+            name="probe",
+            description="probe",
+            policy_type=PolicyType.DISCRETIONARY_NONDEFENSE,
+            category="nondefense",
+            annual_spending_change_billions=annual,
+        )
+
+    for annual in (100.0, -100.0):
+        total = annual * 10
+        band, note = _sensitivity_band(
+            None, spending(annual), static_total=total, behavioral_total=0.0, is_spending=True
+        )
+        card = get_credibility_for_result(point_estimate=total, policy=spending(annual))
+        assert (band is None) == (card.uncertainty_low is None), annual
+        assert (band is None) == (annual > 0), note
 
 
 def test_a_near_zero_headline_reports_a_reason_not_a_degenerate_range():
@@ -390,7 +418,7 @@ def test_a_near_zero_headline_reports_a_reason_not_a_degenerate_range():
         _Result(), policy, static_total=0.0, behavioral_total=0.0, is_spending=False
     )
     assert band is None
-    assert "No out-of-sample band" in note
+    assert note.startswith("No error range: ")
 
 
 def test_spending_policy_is_flagged_and_scored_on_the_outlay_path():

@@ -108,12 +108,12 @@
             "ceiling": 7677.071540984303,
             "returns_millions": 17.43396146187229,
             "avg_tax_change": 0.0,
-            "pct_of_income": 0.0,
+            "pct_of_income": null,
             "share_of_total": 0.0,
             "pct_with_increase": null,
             "pct_with_decrease": null,
-            "baseline_etr": -0.0015499989186615708,
-            "new_etr": -0.0004729282198116765
+            "baseline_etr": null,
+            "new_etr": null
           },
           {
             "name": "2nd Decile",
@@ -254,12 +254,12 @@
             "ceiling": 10000.0,
             "returns_millions": 21.825574770613766,
             "avg_tax_change": 0.0,
-            "pct_of_income": 0.0,
+            "pct_of_income": null,
             "share_of_total": 0.0,
             "pct_with_increase": null,
             "pct_with_decrease": null,
-            "baseline_etr": -0.0024006928726349537,
-            "new_etr": -0.0007324878700884592
+            "baseline_etr": null,
+            "new_etr": null
           },
           {
             "name": "$10K-$20K",
@@ -505,7 +505,7 @@
           33.74358705588459,
           34.11640181817983
         ],
-        "methodology": "Static + ETI behavioral response + optional FRB/US dynamic feedback",
+        "methodology": "The calculator's own method for this kind of policy, with a behavioral response where that method has one.",
         "confidence": null,
         "notes": []
       }
@@ -514,12 +514,10 @@
       {
         "model": "TPC-Microsim Pilot",
         "kind": "not_representable",
-        "reason": "Keep the Senior Deduction After 2028 (TemporaryDeductionPolicy) does not map onto current microsim pilot reforms (income-tax rates, CTC, EITC, SALT, std deduction, AMT exemption)."
+        "reason": "This proposal changes nothing before 2029, and the pilot looks only at 2026."
       }
     ],
     "blockers": [],
-    "warnings": [
-      "No pilot model returned distributional output; the comparison is aggregate-only."
-    ]
+    "warnings": []
   }
 }

@@ -102,9 +102,9 @@ CURRENT_LAW_VIEW: dict[str, CurrentLawAnswer] = {
     "🏛️ TCJA Full Extension (CBO: $3.42T)": _already(
         "P.L. 119-21 made the individual TCJA provisions permanent (JCX-35-25 "
         "chapter 1, items 1-7), so they are in the baseline already. Current "
-        "law is more generous than this preset on two pieces: the child tax "
+        "law is more generous than this proposal on two pieces: the child tax "
         "credit is $2,200 and indexed, and the SALT cap is $40,000 through "
-        "2029 before returning to $10,000. The preset's tighter versions "
+        "2029 before returning to $10,000. The proposal's tighter versions "
         "would raise revenue against current law; that is not scored here."
     ),
     "🏛️ TCJA Rates Only": _already(
@@ -114,13 +114,13 @@ CURRENT_LAW_VIEW: dict[str, CurrentLawAnswer] = {
     "🏠 Estate Tax: Extend TCJA (CBO: $167B)": _already(
         "P.L. 119-21 set the estate and gift exemption at $15 million from "
         "2026, indexed (JCX-35-25 chapter 1, item 6). That is more generous "
-        "than the TCJA exemption this preset extends; going back to the "
-        "preset's level would raise revenue, which is not scored here."
+        "than the TCJA exemption this proposal extends; going back to that "
+        "level would raise revenue, which is not scored here."
     ),
     "👶 CTC Extension": _already(
         "P.L. 119-21 made the child tax credit permanent at $2,200, indexed "
         "(JCX-35-25 chapter 1, item 4). That is more generous than the $2,000 "
-        "this preset extends; cutting back to $2,000 would raise revenue, "
+        "this proposal extends; cutting back to $2,000 would raise revenue, "
         "which is not scored here."
     ),
     "⚖️ AMT: Extend TCJA Relief ($1.36T)": _already(
@@ -129,16 +129,16 @@ CURRENT_LAW_VIEW: dict[str, CurrentLawAnswer] = {
     ),
     "🌱 Repeal EV Credits (-$182B)": _already(
         "P.L. 119-21 ended the clean-vehicle credits (secs. 30D and 45W) for "
-        "vehicles acquired after 30 September 2025 (JCX-35-25 chapter 5, "
+        "vehicles acquired after September 30, 2025 (JCX-35-25 chapter 5, "
         "items A.2 and A.3). There is nothing left to repeal."
     ),
     "🏛️ TCJA Extension (No SALT Cap)": CurrentLawAnswer(
         "same_as",
         "TCJA is already permanent, so on current law this proposal is a "
-        "repeal of the SALT cap. That is the Repeal SALT Cap preset, which is "
-        "scored against the current-law cap path: $40,000 rising 1% a year "
-        "through 2029, then $10,000 (P.L. 119-21 sec. 70120). The figure is "
-        "that preset's score.",
+        "repeal of the SALT cap. Another page, Repeal SALT Cap, scores that "
+        "against the current-law cap path: $40,000 rising 1% a year through "
+        "2029, then $10,000 (P.L. 119-21 sec. 70120). The figure is that page's "
+        "score.",
         "This model, on CBO's February 2026 baseline",
         "/explore/salt-cap-repeal",
         same_as="salt-cap-repeal",
@@ -180,7 +180,7 @@ CURRENT_LAW_VIEW: dict[str, CurrentLawAnswer] = {
         "law: taxing foreign profits at the full rate and ending the FDII export "
         "deduction. The third part is a top-up tax on groups whose profits are "
         "taxed below 15% somewhere, called the undertaxed profits rule. It is "
-        "not scored, so the package has no total.",
+        "not scored against today's law, so the package has no total here.",
         GREEN_BOOK_FY2025,
         GREEN_BOOK_FY2025_URL,
     ),

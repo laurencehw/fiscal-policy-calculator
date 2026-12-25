@@ -1,7 +1,7 @@
 # Single-source glossary of public-finance and budget-scoring terms used on this site.
 # Every definition restates what the repository already says (see drawn_from).
 # No parameter values are typed here: parameter_ids point to site_data/parameters.json.
-# Benchmark tiers live in web/lib/tiers.ts and are rendered directly on /glossary.
+# The groups of checks live in web/lib/tiers.ts and are rendered directly on /glossary.
 
 groups:
   - Budget scoring
@@ -54,9 +54,9 @@ entries:
       The direct change in federal revenue from a policy, holding taxpayer
       behavior and the broader economy fixed.
     plain_explanation: >-
-      For an income tax rate change, this is the rate change times the income
-      above the threshold times the number of filers it reaches. Only income
-      above the threshold counts.
+      For an income tax rate change, this is the rate change times the average
+      income above the threshold times the number of filers it reaches. Only
+      income above the threshold counts.
     related:
       - /methods
       - /explore
@@ -148,9 +148,9 @@ entries:
       P.L. 119-21, whereas archived proposals are measured against the earlier
       law in force before P.L. 119-21.
     plain_explanation: >-
-      Proposals already enacted or ended by P.L. 119-21 sit in an archived group
-      on Explore and Build, and each page states what the policy scores on
-      current law so old estimates are not quoted as today's cost.
+      Proposals scored against the earlier law sit in an archived group on
+      Explore and Build. Each page says what the proposal scores on current law,
+      or that it is not scored there.
     related:
       - /explore
       - /build
@@ -404,7 +404,8 @@ entries:
       A who-pays table takes the score's own effect in one fiscal year, before any
       behavioral response, and splits it by income. The split comes from a
       published table where one fits the proposal. Otherwise I calculate it from a
-      file of tax returns adjusted to IRS totals, or from IRS income classes.
+      file of tax returns built from Census survey data and adjusted to match IRS
+      totals, or from IRS income classes.
     related:
       - /explore
       - /methods
@@ -490,8 +491,8 @@ entries:
     group: Checking the numbers
     short_def: >-
       An immutable record of the site's exported scores, year-by-year paths,
-      published comparisons, error bands, Build list prices and validation
-      tiers, written whenever any of them changes.
+      published comparisons, error ranges, Build list prices and accuracy
+      averages, written whenever any of them changes.
     plain_explanation: >-
       I never rewrite a snapshot. Each one is named by its scores date and
       content fingerprint, records the hash of the snapshot before it and the
@@ -523,16 +524,16 @@ entries:
       - web/lib/tiers.ts
 
   - id: error-band
-    term: Error band
+    term: Error range
     group: Checking the numbers
     short_def: >-
-      A range showing how far this calculator has missed published scores on
-      similar option checks, not a statistical interval.
+      A range around an estimate that shows how far this calculator has missed
+      published scores on similar policies. It is not a statistical interval.
     plain_explanation: >-
-      I show a class error range only when option checks cover enough distinct
-      reform designs of the same fiscal sign, and I withhold it for changes
-      larger than the rows tested or for rate cuts when only increases were
-      tested.
+      The range applies the average miss on the option checks of the same kind.
+      I show one only when those checks cover enough distinct designs that move
+      the deficit the same way. I leave it out for a change larger than the ones
+      checked, and for a rate cut where the checks are all increases.
     related:
       - /audit#by-class
       - /explore

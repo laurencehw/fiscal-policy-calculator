@@ -1,4 +1,4 @@
-// Axis ticks for bar charts, whose bars are lengths measured from zero.
+// Vertical axes that reach zero, with labels that print each tick exactly.
 
 /** Round tick marks for an axis that runs from zero (or below it) to the data's far end. */
 export function zeroAxis(values: number[], target = 4): { ticks: number[] } {
@@ -15,4 +15,23 @@ export function zeroAxis(values: number[], target = 4): { ticks: number[] } {
   return { ticks };
 }
 
-/** Annual deficit effect, one bar per fiscal year; colour says which way it moves the deficit. */
+/** The fewest decimals that print every tick exactly, so that even steps read as even. */
+export function tickDigits(ticks: number[]): number {
+  let digits = 0;
+  while (digits < 8 && ticks.some((t) => Math.abs(t * 10 ** digits - Math.round(t * 10 ** digits)) > 1e-6)) digits++;
+  return digits;
+}
+
+/** Range, ticks and labels for a chart's vertical axis, in percent unless `label` says otherwise. */
+export function verticalAxis(
+  values: number[],
+  label: (tick: number, digits: number) => string = (tick, digits) => `${tick.toFixed(digits)}%`,
+) {
+  const { ticks } = zeroAxis(values);
+  const digits = tickDigits(ticks);
+  return {
+    domain: [ticks[0], ticks[ticks.length - 1]] as [number, number],
+    ticks,
+    tickFormatter: (tick: number) => label(tick, digits),
+  };
+}

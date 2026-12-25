@@ -46,24 +46,27 @@ logger = logging.getLogger(__name__)
 def _generic_path_note(policy: Any) -> str:
     """The generic path's accuracy, as its own class's miss — never the pooled
     mean alone, because the tier is eight classes that differ by a factor of 9."""
-    from fiscal_model.validation.policy_classes import classify_policy_object
+    from fiscal_model.validation.policy_classes import (
+        POLICY_CLASS_WORDS,
+        classify_policy_object,
+    )
 
     oos = current_evidence.out_of_sample()
-    cls = current_evidence.policy_class(classify_policy_object(policy))
+    slug = classify_policy_object(policy)
+    cls = current_evidence.policy_class(slug)
     if cls and oos:
         return (
-            f"in the pre-registered tier, its policy class ({cls['label']}) misses published "
-            f"scores by {cls['mean_abs_error']}% on average over {cls['n']} "
-            f"pre-registered rows; the whole {oos['n']}-row tier by "
-            f"{oos['mean_abs_error']}%"
+            f"on {POLICY_CLASS_WORDS[slug]} it misses published scores by "
+            f"{cls['mean_abs_error']}% on average over {cls['n']} option checks; over "
+            f"all {oos['n']} option checks, by {oos['mean_abs_error']}%"
         )
     if oos:
         return (
-            "no pre-registered class covers this shape; the "
-            f"{oos['n']}-row tier as a whole misses by {oos['mean_abs_error']}% "
-            "on average"
+            "none of the option checks is on this kind of policy; over all "
+            f"{oos['n']} of them the calculator misses published scores by "
+            f"{oos['mean_abs_error']}% on average"
         )
-    return "its pre-registered tier error is reported by scripts/cold_holdout.py"
+    return "how far it misses published scores is on the site's Audit page"
 
 
 def _corporate_path_note() -> str:
@@ -83,31 +86,32 @@ def _corporate_path_note() -> str:
         )
     if cls:
         parts.append(
-            f"in the pre-registered tier its {cls['n']} +1pp rows miss by "
-            f"{cls['mean_abs_error']}% on average"
+            f"{cls['mean_abs_error']}% on average over {cls['n']} option checks, each a "
+            "rate 1 point higher"
         )
-    return "; ".join(parts) if parts else "see scripts/cold_holdout.py for its accuracy"
+    return "; ".join(parts) if parts else "how far it misses is on the site's Audit page"
 
 
 def _tier_contrast() -> str:
-    """The tiers the assistant must not collapse, with their live figures."""
+    """The groups of comparisons the assistant must not merge, with their live
+    figures and under the website's names (``web/lib/tiers.ts``)."""
     fitted = current_evidence.calibrated("fitted")
     worked_out = current_evidence.calibrated("reconstruction")
     oos = current_evidence.out_of_sample()
     if fitted and worked_out and oos:
         return (
-            "Three accuracy tiers to keep apart: calibrated rows, whose amount was "
-            "set from an existing figure for the policy, so their "
-            f"{fitted['mean_abs_error']}% mean over {fitted['n']} benchmarks is not a "
-            "test; rows worked out from data and compared with a published score "
-            f"({worked_out['mean_abs_error']}% mean over {worked_out['n']}); and "
-            f"uncalibrated pre-registered paths ({oos['mean_abs_error']}% mean over "
-            f"{oos['n']} cases, varying by policy class). State which one this run "
-            "used."
+            "Three groups of comparisons to keep apart. \"Tuned to match\": the amount "
+            "was set from an existing figure for the policy, so the "
+            f"{fitted['mean_abs_error']}% mean over {fitted['n']} of them is not a test. "
+            "\"Real-policy checks\": worked out from data and compared with a published "
+            f"score, {worked_out['mean_abs_error']}% mean over {worked_out['n']}. "
+            "\"Option checks\": standard CBO, JCT and Treasury options the calculator was "
+            f"never tuned to, {oos['mean_abs_error']}% mean over {oos['n']}, varying by "
+            "kind of policy. Say which group a comparison comes from."
         )
     return (
-        "Calibrated rows, rows worked out from data and pre-registered paths are "
-        "different accuracy tiers. State which one this run used."
+        "\"Tuned to match\", \"real-policy checks\" and \"option checks\" are different "
+        "groups of comparisons. Say which group a comparison comes from."
     )
 
 

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { gapPhrase, headlinePair, surtaxTable, blindLog } from "@/lib/cbo2027";
+import { referenceLink } from "@/lib/errata";
 import { money } from "@/lib/format";
+import { longDate } from "@/lib/share";
 import type { Cbo2027Blind } from "@/lib/types";
 
 /** The first-look card: the question, the two approved paragraphs, a link to the rows. */
@@ -47,7 +49,8 @@ export function Cbo2027Section({ blind }: { blind: Cbo2027Blind }) {
       <p>
         I locked the rules for this test before CBO published <em>Options for Reducing the Deficit: 2027 to 2036</em>,
         entered every row the calculator could express before scoring any of them, and froze the result on{" "}
-        {blind.scored_on}. The figures below are that frozen result. Later changes to the calculator do not alter them.
+        {longDate(blind.scored_on)}. The figures below are that frozen result. Later changes to the calculator do not
+        alter them.
       </p>
       <div className="tablescroll">
         <table className="sheet bench">
@@ -66,7 +69,7 @@ export function Cbo2027Section({ blind }: { blind: Cbo2027Blind }) {
             {(
               [
                 ["As entered (the blind result)", before],
-                ["After correcting our entry", after],
+                ["After correcting the entry", after],
               ] as const
             ).map(([name, s]) => (
               <tr key={name}>
@@ -125,7 +128,7 @@ export function Cbo2027Section({ blind }: { blind: Cbo2027Blind }) {
               <th scope="col">Published</th>
               <th scope="col">Calculator, as entered</th>
               <th scope="col">Gap</th>
-              <th scope="col">After correcting our entry</th>
+              <th scope="col">After correcting the entry</th>
             </tr>
           </thead>
           <tbody>
@@ -177,7 +180,7 @@ export function Cbo2027Section({ blind }: { blind: Cbo2027Blind }) {
       <p>
         Nothing here changes the frozen result: {blind.repeat_designs.mean_abs_error.toFixed(1)}% as entered stays the
         headline for the {blind.repeat_designs.scored} repeat designs, with{" "}
-        {blind.repeat_designs_corrected.mean_abs_error.toFixed(1)}% after correcting our entry beside it; the{" "}
+        {blind.repeat_designs_corrected.mean_abs_error.toFixed(1)}% after correcting the entry beside it; the{" "}
         {blind.rows.length} rows include one new design. A row stops counting as blind on the day its gap is studied for a
         fix, even when no code changes. Its reading stays published above.
       </p>
@@ -185,7 +188,14 @@ export function Cbo2027Section({ blind }: { blind: Cbo2027Blind }) {
       <ul>
         {log.studied.map((g) => (
           <li key={`${g.date}-${g.why}`}>
-            {g.date}: {g.labels.join("; ")}. {g.labels.length > 1 ? g.why.replace(/^Its gap was/, "Their gaps were") : g.why}
+            {longDate(g.date)}: {g.labels.join("; ")}.{" "}
+            {g.labels.length > 1 ? g.why.replace(/^Its gap was/, "Their gaps were") : g.why}
+            {g.record ? (
+              <>
+                {" "}
+                <a href={referenceLink(g.record)!.href}>Read the record</a>.
+              </>
+            ) : null}
           </li>
         ))}
       </ul>

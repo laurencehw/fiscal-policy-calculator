@@ -7,11 +7,10 @@ most importantly the July 2025 budget-reconciliation law (H.R. 1, the
 "One Big Beautiful Bill Act", P.L. 119-21), which extended the individual
 TCJA provisions the flagship presets score as open questions.
 
-The map below is hand-curated. Only presets whose status is known with
-confidence carry an entry; everything else renders no chip rather than a
-guessed one. Notes deliberately avoid provision-level figures that would
-need re-verification — they say what happened and where the preset's score
-stands relative to it, not the new law's parameters.
+The map below is hand-curated, and every proposal has an entry. A design made
+for this calculator says so (``hypothetical``), because a page with no line about
+its status reads as if somebody had proposed it. The chip already says "Proposed,
+not enacted", so a note does not repeat it.
 
 Statuses:
 - ``proposed``      — put forward (bill, Green Book, campaign, options
@@ -24,6 +23,9 @@ Statuses:
 - ``in_effect``     — a version of the policy is being applied now, by
                       executive action rather than by a law that enacted it.
 - ``struck_down``   — a court ended the policy.
+- ``hypothetical``  — made for this calculator: not a bill, a budget proposal
+                      or an option that an agency or a think tank analyzed.
+                      The note names the closest real proposal when I found one.
 
 The five tariff presets carry one more field, ``scored_against``. The site's
 other scores are changes from CBO's February 2026 baseline. A tariff score is a
@@ -69,6 +71,25 @@ report of 6 November 2019.
 The entry for the IRS funding bill was checked against the text of S. 4298 (Stop
 CHEATERS Act, 15 April 2026) and Senator Warren's one-page summary of it. A bill that
 has not passed lapses when the 119th Congress ends on 3 January 2027.
+
+On 25 December 2026 the last sixteen proposals got an entry, and the ones for the
+premium credits, the 39.6% rate, the SALT cap after 2029 and the Social Security
+options were read again. What they say was checked in:
+
+- the texts of S. 796 (corporate minimum tax, 27 February 2025), S. 1836 (SMART
+  Prices Act, May 2025), S. 4189 (INSULIN Act of 2026, with the Senate health
+  committee's section summary), H.R. 7577 (tips, February 2026), H.R. 7550 (the
+  deduction for seniors, February 2026), S. 4083 (Working Americans' Tax Cut Act,
+  March 2026) and S. 4246 (Ultra-Millionaire Tax Act, March 2026, with its one-page
+  summary);
+- CBO publication 61466 (4 August 2025), which prices keeping the July 2025 law's
+  temporary deductions;
+- KFF on state and federal limits on insulin cost sharing, CMS on the GLOBE model
+  (30 September 2026) and the Commonwealth Fund on H.R. 3 (April 2020);
+- the American Hospital Association on the House vote of 8 January 2026 on
+  H.R. 1834, and EY on the Senate vote of 26 July 2017;
+- Treasury on the budget for fiscal 2017 (9 February 2016), and CRS IN12686 on the
+  limit on itemized deductions from 2026.
 """
 
 from __future__ import annotations
@@ -89,6 +110,10 @@ TODAYS_LAW_STATUS_AS_OF = "2026-12-23"
 #: When the entry for the IRS funding bill was last checked.
 IRS_FUNDING_STATUS_AS_OF = "2026-12-24"
 
+#: When the list was completed: the date of the last sixteen entries and of the ones
+#: read again that day.
+COMPLETE_LIST_STATUS_AS_OF = "2026-12-25"
+
 #: What the five tariff scores are changes from, as a phrase that completes
 #: "measured against ...".
 TARIFF_LEVEL_SCORED_AGAINST = "the tariffs in place in 2024"
@@ -97,25 +122,39 @@ TARIFF_LEVEL_SCORED_AGAINST = "the tariffs in place in 2024"
 LAW_BEFORE_2022_ACT = "the law before the 2022 Inflation Reduction Act"
 
 _OBBBA_NOTE = (
-    "Individual TCJA provisions were extended by the July 2025 "
-    "reconciliation law (H.R. 1, P.L. 119-21). This preset scores the "
-    "extension against the law as it stood before that."
+    "The July 2025 law (H.R. 1, P.L. 119-21) extended what the 2017 tax law did for "
+    "individuals and estates. This score is the extension measured against the law as "
+    "it stood before that."
 )
 
-_GREEN_BOOK_NOTE = (
-    "FY2025 Treasury Green Book proposal (Biden administration); "
-    "not enacted."
+_GREEN_BOOK_NOTE = "Proposed in President Biden's budget for fiscal 2025."
+
+#: CBO's *Options* volumes and the actuaries' provisions, matched in
+#: ``social_security/options.py``.
+_SS_CBO_OPTION_NOTE = (
+    "CBO has analyzed this change in its options for reducing the deficit, and Social "
+    "Security's actuaries in theirs for the program's finances."
 )
 
-_SS_OPTION_NOTE = (
-    "Social Security solvency option from SSA/CBO options analyses; "
-    "not enacted."
+_SS_ACTUARIES_OPTION_NOTE = (
+    "Social Security's actuaries analyze this change among their options for the "
+    "program's finances."
 )
+
+#: What the July 2025 law did with the deductions for tips, overtime, car loans and
+#: people 65 and over.
+_TEMPORARY_DEDUCTION_NOTE = (
+    "The July 2025 law (P.L. 119-21) gives this deduction for 2025 through 2028, so "
+    "keeping it would take another law."
+)
+
+_MADE_FOR_THE_CALCULATOR = "This design was made for the calculator."
 
 
 @dataclass(frozen=True)
 class PolicyStatus:
     #: "proposed" | "enacted" | "superseded" | "partially" | "in_effect" | "struck_down"
+    #: | "hypothetical"
     status: str
     note: str
     #: True when the preset's score is measured against law as it stood before
@@ -140,6 +179,7 @@ class PolicyStatus:
             "partially": "Partly overtaken since proposed",
             "in_effect": "A version is already in effect",
             "struck_down": "Struck down by the Supreme Court",
+            "hypothetical": "Hypothetical",
         }.get(self.status, self.status)
 
     @property
@@ -151,6 +191,7 @@ class PolicyStatus:
             "partially": "🟡",
             "in_effect": "🟢",
             "struck_down": "🔴",
+            "hypothetical": "🟣",
         }.get(self.status, "⚪")
 
 
@@ -164,13 +205,18 @@ def _tariff(status: str, note: str) -> PolicyStatus:
     )
 
 
+def _complete_list(status: str, note: str) -> PolicyStatus:
+    """An entry written or read again on the day the list was completed."""
+    return PolicyStatus(status, note, as_of=COMPLETE_LIST_STATUS_AS_OF)
+
+
 POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
     # ── TCJA-extension family: overtaken by the July 2025 law ────────────
     "🏛️ TCJA Full Extension (CBO: $3.42T)": PolicyStatus("superseded", _OBBBA_NOTE, pre_2025_law=True),
     "🏛️ TCJA Extension (No SALT Cap)": PolicyStatus(
         "superseded",
-        _OBBBA_NOTE + " The July 2025 law also modified the SALT cap, so the "
-        "no-cap variant modeled here differs from what was enacted.",
+        f"{_OBBBA_NOTE} The law kept a cap on the deduction for state and local taxes "
+        "(SALT), which this version lets lapse.",
         pre_2025_law=True,
     ),
     "🏛️ TCJA Rates Only": PolicyStatus("superseded", _OBBBA_NOTE, pre_2025_law=True),
@@ -184,10 +230,10 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         "2030. The score ends the cap against that law.",
         as_of=TODAYS_LAW_STATUS_AS_OF,
     ),
-    "📋 Keep the $40K SALT Cap After 2029": PolicyStatus(
+    "📋 Keep the $40K SALT Cap After 2029": _complete_list(
         "proposed",
-        "Under P.L. 119-21 the raised cap reverts to \\$10,000 in 2030. "
-        "Keeping it is a proposal; not enacted.",
+        "The July 2025 law (P.L. 119-21) returns the cap to \\$10,000 in 2030, so "
+        "keeping the higher one would take another law.",
     ),
     # ── Biden-administration FY2025 Green Book proposals ─────────────────
     "🏢 Raise the Corporate Rate to 28% (-$1.41T)": PolicyStatus(
@@ -199,7 +245,7 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
     ),
     "👶 Restore the 2021 Child Tax Credit ($553B)": PolicyStatus(
         "proposed",
-        "Not enacted. The July 2025 law (P.L. 119-21) raised today's credit to "
+        "The July 2025 law (P.L. 119-21) raised today's credit to "
         "\\$2,200 a child, made it permanent and indexed it to prices, and the score "
         "is measured against that. The closest bill, the American Family Act (H.R. "
         "2763, April 2025), would pay more: \\$4,320 for a child under 6 and \\$3,600 "
@@ -216,7 +262,7 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
     ),
     "🏠 Lower the Estate Exemption to $3.5M (-$430B)": PolicyStatus(
         "proposed",
-        "Not enacted. The July 2025 law (P.L. 119-21) went the other way: the exemption "
+        "The July 2025 law (P.L. 119-21) went the other way: the exemption "
         "is \\$15M a person in 2026 and rises with prices, and the score is measured "
         "against that. The closest bill, S. 4196 (March 2026), has the same exemption and "
         "rate, a \\$1M gift-tax exemption, and would start with deaths and gifts after "
@@ -225,7 +271,7 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
     ),
     "🏠 Eliminate Estate Tax ($407B)": PolicyStatus(
         "proposed",
-        "Not enacted. The July 2025 law (P.L. 119-21) kept the estate tax and raised its "
+        "The July 2025 law (P.L. 119-21) kept the estate tax and raised its "
         "exemption to \\$15M a person from 2026, and the score is measured against that. "
         "The closest bill, the Death Tax Repeal Act (H.R. 1301, February 2025), would end "
         "the estate tax but keep a gift tax with a top rate of 35%.",
@@ -233,7 +279,7 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
     ),
     "⚖️ Repeal Individual AMT ($271B)": PolicyStatus(
         "proposed",
-        "Not enacted. The July 2025 law (P.L. 119-21) kept this tax and made its higher "
+        "The July 2025 law (P.L. 119-21) kept this tax and made its higher "
         "exemptions permanent, so few people pay it. The score is measured against that "
         "law.",
         as_of=TODAYS_LAW_STATUS_AS_OF,
@@ -254,7 +300,7 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
     ),
     "🌍 Tax Foreign Profits at the Full Rate (-$468B)": PolicyStatus(
         "proposed",
-        "Not enacted. The July 2025 law (P.L. 119-21) set this deduction at 40% from "
+        "The July 2025 law (P.L. 119-21) set this deduction at 40% from "
         "2026, where the earlier law would have cut it from 50% to 37.5%, and raised "
         "the share of foreign tax that can be credited from 80% to 90%. The score is "
         "measured against that. The closest bill, the No Tax Breaks for Outsourcing "
@@ -264,7 +310,7 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
     ),
     "🌍 End the FDII Export Deduction (-$167B)": PolicyStatus(
         "proposed",
-        "Not enacted. The July 2025 law (P.L. 119-21) set this deduction at 33.34% from "
+        "The July 2025 law (P.L. 119-21) set this deduction at 33.34% from "
         "2026, where the earlier law would have cut it to 21.875%, and the score is "
         "measured against that. The No Tax Breaks for Outsourcing Act (H.R. 995 and "
         "S. 409, February 2025) would end it.",
@@ -280,7 +326,7 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
     ),
     "🌍 Pillar Two Adoption": PolicyStatus(
         "proposed",
-        "Not enacted. The score is measured against the law before July 2025, and the "
+        "The score is measured against the law before July 2025, and the "
         "published estimates beside it are from June 2023. Since then the July 2025 "
         "law (P.L. 119-21) has rewritten the U.S. tax on foreign profits, and in "
         "January 2026 the countries in the agreement exempted American groups from "
@@ -288,10 +334,10 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         pre_2025_law=True,
         as_of=TODAYS_LAW_STATUS_AS_OF,
     ),
-    "Top Rate to 39.6% (Biden FY2025)": PolicyStatus(
+    "Top Rate to 39.6% (Biden FY2025)": _complete_list(
         "proposed",
         f"{_GREEN_BOOK_NOTE} The July 2025 law (P.L. 119-21) made the 37% top "
-        "rate permanent instead.",
+        "rate permanent instead, and the score is measured against that.",
     ),
     # ── Enacted, then mostly taken back ──────────────────────────────────
     "🔍 IRS Funding in the 2022 Law (-$101B)": PolicyStatus(
@@ -305,7 +351,7 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
     ),
     "🔍 Restore IRS Funding": PolicyStatus(
         "proposed",
-        "Not enacted. The Stop CHEATERS Act (S. 4298, April 2026) would give the IRS "
+        "The Stop CHEATERS Act (S. 4298, April 2026) would give the IRS "
         "these amounts, starting a year earlier. The House version is H.R. 9736.",
         as_of=IRS_FUNDING_STATUS_AS_OF,
     ),
@@ -337,17 +383,28 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         "score is measured against that.",
         as_of=TODAYS_LAW_STATUS_AS_OF,
     ),
-    "Warren Ultra-Millionaire Surtax": PolicyStatus(
-        "proposed", "Senate proposal; not enacted."
+    "3-Point Surtax on Income Above $2M": _complete_list(
+        "hypothetical",
+        f"{_MADE_FOR_THE_CALCULATOR} Until December 2026 this page carried Senator "
+        "Warren's name, but the senator's Ultra-Millionaire Tax Act (S. 4246, March "
+        "2026) is a yearly tax on net worth above \\$50 million.",
     ),
     # ── Social Security solvency options ─────────────────────────────────
-    "💰 SS Cap to 90% (CBO: -$728B)": PolicyStatus("proposed", _SS_OPTION_NOTE),
-    "💰 SS Donut Hole $250K (-$1.43T)": PolicyStatus("proposed", _SS_OPTION_NOTE),
-    "💰 Eliminate SS Cap (-$1.89T)": PolicyStatus("proposed", _SS_OPTION_NOTE),
-    "💰 Social Security COLA on the Chained CPI (-$204B)": PolicyStatus("proposed", _SS_OPTION_NOTE),
-    "💰 Cover New State and Local Workers (-$149B)": PolicyStatus("proposed", _SS_OPTION_NOTE),
-    "💰 Raise the Payroll Tax Rate to 13.4% by 2037": PolicyStatus("proposed", _SS_OPTION_NOTE),
-    "💰 Raise the Full Retirement Age to 68": PolicyStatus("proposed", _SS_OPTION_NOTE),
+    "💰 SS Cap to 90% (CBO: -$728B)": _complete_list("proposed", _SS_CBO_OPTION_NOTE),
+    "💰 SS Donut Hole $250K (-$1.43T)": _complete_list("proposed", _SS_CBO_OPTION_NOTE),
+    "💰 Eliminate SS Cap (-$1.89T)": _complete_list("proposed", _SS_CBO_OPTION_NOTE),
+    "💰 Social Security COLA on the Chained CPI (-$204B)": _complete_list(
+        "proposed", _SS_CBO_OPTION_NOTE
+    ),
+    "💰 Cover New State and Local Workers (-$149B)": _complete_list(
+        "proposed", _SS_CBO_OPTION_NOTE
+    ),
+    "💰 Raise the Payroll Tax Rate to 13.4% by 2037": _complete_list(
+        "proposed", _SS_ACTUARIES_OPTION_NOTE
+    ),
+    "💰 Raise the Full Retirement Age to 68": _complete_list(
+        "proposed", _SS_ACTUARIES_OPTION_NOTE
+    ),
     # ── Tariffs: changed by executive order and by the Supreme Court ─────
     "🏭 Trump Universal 10% Tariff (-$2.17T)": _tariff(
         "partially",
@@ -403,48 +460,140 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
     # ── IRA clean-energy credits: curtailed in part by the July 2025 law ─
     "🌱 Repeal IRA Clean Energy Credits (-$851B)": PolicyStatus(
         "partially",
-        "The July 2025 reconciliation law curtailed several IRA "
-        "clean-energy credits. This preset models full repeal as scored "
-        "before that law.",
+        "The July 2025 law (P.L. 119-21) ended or cut back most of the clean-energy "
+        "credits in the Inflation Reduction Act of 2022. This score is a full repeal, "
+        "measured against the law before July 2025.",
         pre_2025_law=True,
     ),
     "🌱 Repeal EV Credits (-$182B)": PolicyStatus(
         "superseded",
-        "The July 2025 reconciliation law (P.L. 119-21) ended the clean-vehicle "
-        "credits (secs. 30D and 45W) for vehicles acquired after 30 September "
-        "2025; JCT's estimate of that law (JCX-35-25) is the published figure "
-        "in this preset's label. This preset scores repeal against pre-2025 "
-        "law, where the credits continue.",
+        "The July 2025 law (P.L. 119-21) ended the credits for new and commercial "
+        "clean vehicles acquired after September 30, 2025. The figure in this proposal's "
+        "name is what the Joint Committee on Taxation estimated for that (JCX-35-25). "
+        "This score measures the repeal against the law before July 2025, under which "
+        "the credits continue.",
         pre_2025_law=True,
     ),
     "🌱 Extend IRA Credits Beyond 2032": PolicyStatus(
         "partially",
         "Not enacted. The July 2025 law (P.L. 119-21) went the other way and ended or "
-        "cut back most of these credits. This preset extends them as the 2022 law "
+        "cut back most of these credits. This score extends them as the 2022 law "
         "wrote them.",
         pre_2025_law=True,
         as_of=TODAYS_LAW_STATUS_AS_OF,
     ),
     # ── ACA premium credits ──────────────────────────────────────────────
-    "🏥 Restore ACA Enhanced PTCs ($350B)": PolicyStatus(
+    "🏥 Restore ACA Enhanced PTCs ($350B)": _complete_list(
         "proposed",
-        "The enhanced credits from the 2021 and 2022 laws lapsed at the end "
-        "of 2025. This preset scores restoring them from 2026; not enacted.",
+        "The enhanced credits of the 2021 and 2022 laws ended after 2025. In January "
+        "2026 the House passed a bill to bring them back for three years (H.R. 1834), "
+        "which has not become law. This page scores bringing them back for good, from "
+        "2026.",
     ),
-    "🏥 Repeal ACA Premium Credits": PolicyStatus(
-        "proposed", "Legislative proposal; not enacted."
+    "🏥 Repeal ACA Premium Credits": _complete_list(
+        "proposed",
+        "In July 2017 the Senate voted down, 45 to 55, a delayed repeal of the "
+        "Affordable Care Act, the law that created these credits.",
+    ),
+    # ── The July 2025 law's temporary deductions ─────────────────────────
+    "📋 Keep No Tax on Tips After 2028 ($52B)": _complete_list(
+        "proposed",
+        f"{_TEMPORARY_DEDUCTION_NOTE} The TIP Improvement Act (H.R. 7577, February "
+        "2026) would remove the end date and double the limit for couples.",
+    ),
+    "📋 Keep No Tax on Overtime After 2028 ($137B)": _complete_list(
+        "proposed",
+        f"{_TEMPORARY_DEDUCTION_NOTE} CBO estimated the cost of that in August 2025.",
+    ),
+    "📋 Keep the Senior Deduction After 2028 ($129B)": _complete_list(
+        "proposed",
+        f"{_TEMPORARY_DEDUCTION_NOTE} The Permanent Tax Relief for Seniors Act (H.R. "
+        "7550, February 2026) would do that.",
+    ),
+    "📋 Keep the Car-Loan Interest Deduction After 2028 ($66B)": _complete_list(
+        "proposed",
+        f"{_TEMPORARY_DEDUCTION_NOTE} CBO estimated the cost of that in August 2025.",
+    ),
+    # ── Taxes that later law has partly overtaken, or left alone ─────────
+    "⚖️ Repeal Corporate AMT (+$220B)": _complete_list(
+        "proposed",
+        "The Book Minimum Tax Repeal Act (S. 796, February 2025) would end this tax, "
+        "which the Inflation Reduction Act of 2022 created.",
+    ),
+    "📋 Cap Charitable Deduction": _complete_list(
+        "partially",
+        "President Obama's budgets, the last of them for fiscal 2017, proposed a 28% "
+        "limit on all itemized deductions. From 2026 the July 2025 law (P.L. 119-21) "
+        "limits what those deductions save people in the top bracket to 35 cents on the "
+        "dollar, and this score does not count that.",
+    ),
+    # ── Drug prices ──────────────────────────────────────────────────────
+    "💊 Expand Drug Negotiation": _complete_list(
+        "proposed",
+        "The SMART Prices Act (S. 1836, May 2025) would have Medicare negotiate 50 "
+        "drugs a year from 2028 and shorten the wait for newer drugs to three years. "
+        "This page drops the wait altogether.",
+    ),
+    "💊 Universal Insulin Cap ($11B)": _complete_list(
+        "partially",
+        "Medicare's part of this cap has been law since January 2023 (the Inflation "
+        "Reduction Act of 2022), and most of this score is that part. The part for "
+        "private insurance is in the INSULIN Act of 2026 (S. 4189), which the Senate "
+        "health committee approved in July 2026. It would start in 2028.",
+    ),
+    "💊 International Reference Pricing": _complete_list(
+        "partially",
+        "No limit like this is law. From January 2027 Medicare's GLOBE model ties "
+        "rebates on some drugs given in doctors' offices to prices abroad, for about a "
+        "quarter of the people in traditional Medicare. H.R. 3, which passed the House "
+        "in December 2019, set the same 120% limit for selected drugs only.",
+    ),
+    "💊 Comprehensive Drug Reform": _complete_list(
+        "hypothetical",
+        "This package was put together for the calculator. Medicare's part of the "
+        "insulin cap has been law since January 2023.",
+    ),
+    # ── Designs made for the calculator ──────────────────────────────────
+    "Progressive Millionaire Tax": _complete_list(
+        "hypothetical",
+        f"{_MADE_FOR_THE_CALCULATOR} A similar surtax is in the Working Americans' Tax "
+        "Cut Act (S. 4083, March 2026): 5% above \\$1M, 10% above \\$2M and 12% above "
+        "\\$5M, with higher limits for couples.",
+    ),
+    "2-Point Rate Cut on Income Above $50K": _complete_list(
+        "hypothetical", _MADE_FOR_THE_CALCULATOR
+    ),
+    "Across-the-Board Rate Cut (5pp)": _complete_list(
+        "hypothetical",
+        f"{_MADE_FOR_THE_CALCULATOR} It shows what a cut in every rate costs.",
+    ),
+    "Top Rate to 45%": _complete_list(
+        "hypothetical",
+        f"{_MADE_FOR_THE_CALCULATOR} The July 2025 law (P.L. 119-21) made the 37% top "
+        "rate permanent, and the score is measured against that.",
+    ),
+    "High-Earner Medicare Surcharge 2pp": _complete_list(
+        "hypothetical",
+        f"{_MADE_FOR_THE_CALCULATOR} President Biden's budget for fiscal 2025 proposed "
+        "a smaller increase of the same kind, 1.2 points above \\$400,000.",
+    ),
+    "🔍 Add $5B a Year for IRS Audits": _complete_list(
+        "hypothetical",
+        "This amount was chosen for the calculator. A bill to restore the IRS's money "
+        "is scored on the Restore IRS Funding page.",
     ),
 }
 
 
 def get_policy_status(preset_name: str | None) -> PolicyStatus | None:
-    """Status for a preset, or None when no confident curation exists."""
+    """Status for a preset, or None for a custom run, which has none."""
     if not preset_name:
         return None
     return POLICY_STATUS_MAP.get(preset_name)
 
 
 __all__ = [
+    "COMPLETE_LIST_STATUS_AS_OF",
     "IRS_FUNDING_STATUS_AS_OF",
     "LAW_BEFORE_2022_ACT",
     "POLICY_STATUS_MAP",

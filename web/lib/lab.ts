@@ -10,7 +10,7 @@ import { citation, longDate, withVersion } from "./share";
 import { FIGURE_TIERS, type FigureTierKey } from "./tiers";
 import type { DistGrouping, PresetFile, PresetInfo, ResultViews } from "./types";
 import { noTableReason, publishers } from "./whoPays";
-import { workingSteps } from "./working";
+import { DIRECT_NOTE, workingSteps } from "./working";
 
 export const LAB_PRESET_IDS = [
   "top-rate-39-6",
@@ -163,9 +163,7 @@ export function buildLabPreset(args: {
   } else {
     const steps = workingSteps(deriv, {});
     const direct = steps.find((step) => step.id === "conventional" && step.note);
-    unbrokenNote =
-      direct?.note ??
-      "This module reports the change in the deficit directly. It is not split into a static and a behavioral part here.";
+    unbrokenNote = direct?.note ?? DIRECT_NOTE;
   }
 
   // Dynamic figure and its components in deficit convention (conventional + feedback + debt service = total).
@@ -345,8 +343,7 @@ export function buildLabPresetFromSnapshot(
       offsetSharePct: (Math.abs(y0Offset) / Math.abs(y0Static)) * 100,
     };
   } else {
-    unbrokenNote =
-      "This module reports the change in the deficit directly. It is not split into a static and a behavioral part here.";
+    unbrokenNote = DIRECT_NOTE;
   }
 
   // Dynamic figure and its components in deficit convention (conventional + feedback + debt service = total).
@@ -453,7 +450,7 @@ export function isCloseMatchATest(tierKey: FigureTierKey): TierTestAnswer {
 /** The caveat beside the who-pays share, in the words of lib/whoPays.ts. */
 export function whoPaysCaveat({ engine, publishedBy }: Pick<LabWhoPays, "engine" | "publishedBy">): string {
   const split = {
-    microsim: "The split comes from a separate calculation on a file of tax returns.",
+    microsim: "The split comes from a separate calculation on a file of 2023 tax returns, built from Census survey data and adjusted to match IRS totals.",
     score: "The split is the score's own, added up family by family.",
     synthetic: "The split is approximate, so read it for the pattern.",
     published: `The split is from ${publishedBy}.`,

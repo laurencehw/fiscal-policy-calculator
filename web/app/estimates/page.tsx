@@ -13,6 +13,7 @@ import {
 } from "@/lib/estimatesIndex";
 import { money, presetDisplayName, shortLabel } from "@/lib/format";
 import { calculatorLawVintage, statusNote } from "@/lib/houses";
+import { scoredAgainst } from "@/lib/lawStatus";
 import { pageMeta } from "@/lib/meta";
 import { checkStage } from "@/lib/scoreparts";
 import { FIGURE_TIERS } from "@/lib/tiers";
@@ -66,13 +67,14 @@ export default function EstimatesPage() {
         <span className="eyebrow">Audit &amp; Data</span>
         <h1>What other organizations scored</h1>
         <p className="sentence">
-          Agencies and think tanks often score the same proposal and land far apart. This page lists every proposal
-          where I hold a published figure from another organization, beside this calculator&apos;s own estimate.
+          Agencies and think tanks often score the same proposal and land far apart. For {counts.proposals} proposals
+          I have collected several published figures, and this page sets them beside this calculator&apos;s own
+          estimate. The other proposal pages show the one published score I compare them with, where I found one.
         </p>
         <p className="sentence">
-          Every figure is shown as its organization published it, with the ten-year window it covers. Nothing is
-          rescaled, and I do not average or rank them, because they cover different windows and different law. Negative
-          reduces the deficit and positive adds to it.
+          Every figure is shown as its organization published it, with the years it covers. Nothing is rescaled, and I
+          do not average or rank them, because they cover different years and different law. Negative reduces the
+          deficit and positive adds to it.
         </p>
         <p className="note">
           {indexCountsSentence(counts)}
@@ -85,6 +87,7 @@ export default function EstimatesPage() {
       <div className="estlist" id={listId}>
         {entries.map((entry) => {
           const reasons = entryReasonCodes(entry);
+          const measured = scoredAgainst(presetInfoById.get(entry.presetId)?.status);
           return (
             <section
               key={entry.presetId}
@@ -102,7 +105,10 @@ export default function EstimatesPage() {
               <p className="estcalcline">
                 <span className="estcalclabel">This calculator</span>{" "}
                 <span className="estcalcval">{money(entry.modelBillions)}</span>{" "}
-                <span className="estcalcwin">{entry.budgetWindow}</span>
+                <span className="estcalcwin">
+                  {entry.budgetWindow}
+                  {measured ? `, scored against ${measured}` : ""}
+                </span>
                 {entry.tierKey !== "none" ? (
                   <>
                     {" "}

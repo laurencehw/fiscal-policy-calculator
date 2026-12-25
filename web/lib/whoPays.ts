@@ -1,16 +1,22 @@
 // The sentences around a "Who pays" table: what its total is, how the split was
 // made, and how to read the columns. The engine sends the figures and the notes
 // (fiscal_model/distribution_table.py). Nothing here is scored.
-import { money } from "./format";
+import { money, pct } from "./format";
 import type { DistGrouping, Distribution, DistSource } from "./types";
 
 export type GroupingKey = "quintile" | "decile" | "jct_dollar";
 
 const REASONS: Record<string, string> = {
-  not_a_tax_policy: "This is a spending or sector policy, so there is no tax table by income group.",
+  not_a_tax_policy:
+    "I cannot yet split this kind of proposal by income, so there is no table here. Social Security benefits, drug prices, carbon taxes and clean-energy credits are examples.",
   not_representable:
     "I cannot yet split this kind of proposal by income. Estate tax, tariffs, international taxes and enforcement are examples. A table of zeros would look as if nobody pays, so I do not show one.",
 };
+
+/** Whether there is a table by income group to show. */
+export function hasTable(dist: Pick<Distribution, "available" | "groupings">): boolean {
+  return dist.available && Object.values(dist.groupings).some(Boolean);
+}
 
 /** Why a page has no table. The engine's own notes, where it sends any, are the better answer. */
 export function noTableReason(dist?: Pick<Distribution, "reason" | "notes"> | null): string {
@@ -108,6 +114,11 @@ export function cutoffs(g: Pick<DistGrouping, "groups">): string {
   return cuts.length < 2 ? cuts.join("") : `${cuts.slice(0, -1).join(", ")} and ${cuts[cuts.length - 1]}`;
 }
 
+/** A percentage, or "n/a" for a group that has none because its combined income is below zero. */
+export function shareOrNone(value: number | null, digits = 1): string {
+  return value === null ? "n/a" : pct(value, digits);
+}
+
 /** How to read the columns: who is in a group, and what each figure divides by. */
 export function readingText(g: DistGrouping, key: GroupingKey): string {
   if (g.reading) return `${g.reading} A plus sign means the group pays more tax.`;
@@ -118,11 +129,13 @@ export function readingText(g: DistGrouping, key: GroupingKey): string {
       ? `Each group holds ${key === "decile" ? "a tenth" : "a fifth"} of ${many.toLowerCase()}, ranked by adjusted gross income, with cutoffs at ${cutoffs(g)} ${dollars}.`
       : `Groups are fixed ranges of adjusted gross income ${dollars}, so they hold different numbers of ${many.toLowerCase()}.`;
   const rates = g.groups.some((row) => row.baseline_etr !== null && row.new_etr !== null);
+  const below = rates && g.groups.some((row) => row.baseline_etr === null);
   return (
     `${groups} The average counts every ${one} in the group, including those whose tax does not change. ` +
     "A plus sign means the group pays more tax." +
     (rates
       ? " Tax rates are income tax as a share of adjusted gross income, with this change added in the last column."
-      : "")
+      : "") +
+    (below ? " Business losses take the lowest group's combined income below zero, so it has no rate." : "")
   );
 }

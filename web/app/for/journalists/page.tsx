@@ -4,7 +4,7 @@ import { ABOUT_WHAT_IT_IS_NOT } from "../../../lib/about";
 import { manifest } from "../../../lib/data";
 import { baselinePhrase } from "../../../lib/identity";
 import { journalistExamples, journalistTierRows, journalistWhereLinks } from "../../../lib/journalists";
-import { ARCHIVED_NOTE, chipText } from "../../../lib/lawStatus";
+import { ARCHIVED_NOTE, listChipText } from "../../../lib/lawStatus";
 import { pageMeta } from "../../../lib/meta";
 import { FIGURE_TIERS } from "../../../lib/tiers";
 
@@ -44,9 +44,9 @@ export default function ForJournalistsPage() {
         </div>
 
         <div className="checkstep">
-          <h3>2. The tier badge</h3>
+          <h3>2. The badge</h3>
           <p>
-            Each scored figure carries a badge showing how I checked it. Tiers are never pooled; see the{" "}
+            Each scored figure carries a badge showing how I checked it. I never average the groups together; see the{" "}
             <Link href="/audit">benchmark audit</Link>.
           </p>
           <div className="tablewrap">
@@ -86,9 +86,10 @@ export default function ForJournalistsPage() {
         <div className="checkstep">
           <h3>4. Published estimates</h3>
           <p>
-            Where outside organizations scored a proposal, the strip on its page shows each figure as published, with
-            its ten-year window. Nothing is rescaled, averaged or ranked.{" "}
-            <Link href="/estimates">Published estimates</Link> lists them all.
+            A proposal page shows the published score I compare it with, the years it covers and a link to the
+            document, or says that I found none. Where I have collected several published figures, a strip on the page
+            shows each of them. Nothing is rescaled, averaged or ranked.{" "}
+            <Link href="/estimates">Published estimates</Link> puts the strips in one list.
           </p>
         </div>
       </section>
@@ -98,7 +99,7 @@ export default function ForJournalistsPage() {
           <h2 id="how-to-quote">How to quote it</h2>
           <p>
             Each proposal page ends with a copyable sentence, a list of what not to say, and a dated link. Examples
-            from the current export:
+            from today&apos;s figures:
           </p>
           <div className="quoteexamples">
             {examples.map((example) => (
@@ -114,7 +115,7 @@ export default function ForJournalistsPage() {
                   </span>
                   {example.pre2025Law && example.status ? (
                     <span className="lawchip" data-status={example.status.status}>
-                      {chipText(example.status)}
+                      {listChipText(example.status)}
                     </span>
                   ) : null}
                 </h3>

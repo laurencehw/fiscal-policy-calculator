@@ -132,7 +132,7 @@ test("Explore's bars and Build's price note cover the whole range", () => {
 test("the comparison note, the tag and the home picker follow the range", () => {
   assert.equal(
     missingComparisonNote([{ is_scorecard_target: false }], { source: "Example House", billions: -100, range: RANGE, window: null }),
-    "This page is compared with -$100.0B to -$200.0B (Example House). That range is not in this table because I have not yet checked it against its source.",
+    "This page is compared with Example House's range of -$100.0B to -$200.0B. That range is not in this table because I have not yet checked it against its source.",
   );
   const base = { budget_window: "FY2026-2035", baseline_vintage: "February 2026", cbo_source: "Example House" };
   assert.match(estimateIdentity({ ...base, credibility: cred(-103.7) }, "model").limitation ?? "", /^Checked against Example House's published range for a real proposal/);

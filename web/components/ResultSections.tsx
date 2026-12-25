@@ -6,6 +6,7 @@ import { ScoringModels } from "@/components/ScoringModels";
 import { WhoPays } from "@/components/WhoPays";
 import { withoutTier, type EstimateIdentity } from "@/lib/identity";
 import type { Derivation, Views } from "@/lib/types";
+import { hasTable } from "@/lib/whoPays";
 
 export function ResultSections({
   views,
@@ -27,15 +28,19 @@ export function ResultSections({
       <section className="chart" id="who-pays">
         <div className="head">
           <h2>Who pays</h2>
-          <span className="tag">one year, by income group</span>
-          {conventional ? <EstimateTag identity={withoutTier(conventional)} /> : null}
+          {hasTable(views.distribution) ? (
+            <>
+              <span className="tag">one year, by income group</span>
+              {conventional ? <EstimateTag identity={withoutTier(conventional)} /> : null}
+            </>
+          ) : null}
         </div>
         <WhoPays dist={views.distribution} />
       </section>
       <section className="chart" id="economy">
         <div className="head">
           <h2>Economic effects</h2>
-          <span className="tag">difference from the CBO baseline</span>
+          <span className="tag">difference the proposal makes</span>
           {dynamic ? <EstimateTag identity={withoutTier(dynamic)} /> : null}
         </div>
         <EconomicEffects econ={views.economic} derivation={derivation} />

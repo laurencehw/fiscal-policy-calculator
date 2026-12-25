@@ -372,7 +372,7 @@
           608.0,
           633.3300220181654
         ],
-        "methodology": "Static + ETI behavioral response + optional FRB/US dynamic feedback",
+        "methodology": "The calculator's own method for this kind of policy, with a behavioral response where that method has one.",
         "confidence": null,
         "notes": []
       }
@@ -381,12 +381,10 @@
       {
         "model": "TPC-Microsim Pilot",
         "kind": "not_representable",
-        "reason": "Full TCJA packages are multi-provision; the pilot maps only simple rate / credit / SALT reforms, not the full composite."
+        "reason": "This extends many parts of the 2017 tax law at once, and the pilot covers only some of them."
       }
     ],
     "blockers": [],
-    "warnings": [
-      "No pilot model returned distributional output; the comparison is aggregate-only."
-    ]
+    "warnings": []
   }
 }

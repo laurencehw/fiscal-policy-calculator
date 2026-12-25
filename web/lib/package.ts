@@ -1,5 +1,6 @@
 // Build's package rules, as in the app's deficit_target tab: one policy per
 // exclusive group, and a policy that already contains another hides it.
+import { sameYears } from "./comparisonYears";
 import type { EstimateIdentity } from "./identity";
 import { listOf, money, shortLabel } from "./format";
 import { resolveCurrentLaw, type LawResolution } from "./lawStatus";
@@ -148,8 +149,18 @@ export function calculatorGap(published: number, calculator: number): { share: n
  */
 export function sameBasis(a: Pick<EstimateIdentity, "window" | "baseline"> | null, b: Pick<EstimateIdentity, "window" | "baseline"> | null): boolean {
   if (!a || !b || !a.window || !b.window) return false;
-  const norm = (w: string) => w.replace(/\s+/g, "").replace(/[–—]/g, "-").toUpperCase().replace(/^FY/, "");
-  return norm(a.window) === norm(b.window) && (!a.baseline || !b.baseline || a.baseline === b.baseline);
+  return sameYears(a.window, b.window) && (!a.baseline || !b.baseline || a.baseline === b.baseline);
+}
+
+/**
+ * ", for FY2025-2034" after a list price's source: the years the published score covers.
+ * "" when none are on record, or when the source's own name already gives them
+ * ("CBO, Options 2027-2036, Option 49").
+ */
+export function publishedYearsNote(source: string, listed: Pick<EstimateIdentity, "kind" | "window"> | null | undefined): string {
+  if (listed?.kind !== "published" || !listed.window) return "";
+  const span = /\d{4}-\d{4}/.exec(listed.window)?.[0];
+  return span && source.includes(span) ? "" : `, for ${listed.window}`;
 }
 
 /**

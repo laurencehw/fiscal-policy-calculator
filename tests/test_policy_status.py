@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from fiscal_model.app_data import PRESET_POLICIES
 from fiscal_model.policy_status import (
+    COMPLETE_LIST_STATUS_AS_OF,
     LAW_BEFORE_2022_ACT,
     POLICY_STATUS_MAP,
     STATUS_AS_OF,
@@ -22,13 +23,65 @@ def test_every_status_key_is_a_real_preset():
 
 
 def test_statuses_are_valid_and_carry_notes():
-    valid = {"proposed", "enacted", "superseded", "partially", "in_effect", "struck_down"}
+    valid = {
+        "proposed",
+        "enacted",
+        "superseded",
+        "partially",
+        "in_effect",
+        "struck_down",
+        "hypothetical",
+    }
     for name, status in POLICY_STATUS_MAP.items():
         assert status.status in valid, name
         assert status.note, name
         # An unknown status would fall back to its own code and a blank icon.
         assert status.label != status.status, name
         assert status.icon != "⚪" or status.status == "proposed", name
+
+
+def test_every_proposal_says_where_it_stands():
+    """Sixteen of the 61 had no entry until 25 December 2026, so their pages said
+    nothing about whether anybody had proposed them."""
+    missing = [name for name in PRESET_POLICIES if name not in POLICY_STATUS_MAP]
+    assert missing == ["Custom Policy"]
+
+
+def test_a_note_does_not_repeat_its_chip():
+    for name, status in POLICY_STATUS_MAP.items():
+        if status.status == "proposed":
+            assert "not enacted" not in status.note.lower(), name
+
+
+def test_a_design_made_for_the_calculator_says_so():
+    """Nobody proposed these, so none of them may read as a proposal."""
+    made = {name for name, status in POLICY_STATUS_MAP.items() if status.status == "hypothetical"}
+    assert {get_policy_status(name).label for name in made} == {"Hypothetical"}
+    for name in made:
+        status = POLICY_STATUS_MAP[name]
+        assert "for the calculator" in status.note, name
+        assert status.as_of == COMPLETE_LIST_STATUS_AS_OF > STATUS_AS_OF, name
+    # Senator Warren's bill is a tax on net worth, not a surtax on income.
+    surtax = PRESET_POLICIES["3-Point Surtax on Income Above $2M"]
+    assert surtax["rate_change"] == 3.0
+    assert "3-Point Surtax on Income Above $2M" in made
+    assert "net worth" in POLICY_STATUS_MAP["3-Point Surtax on Income Above $2M"].note
+
+
+def test_medicares_part_is_most_of_the_insulin_score():
+    """The note says so, and that part has been law since January 2023."""
+    from dataclasses import replace
+
+    from fiscal_model.pharma import create_insulin_cap_all
+
+    both = create_insulin_cap_all()
+    medicare_only = replace(both, extend_to_private=False)
+    whole = both._estimate_insulin_cap_deficit_effect()
+    medicare = medicare_only._estimate_insulin_cap_deficit_effect()
+    assert whole > 0
+    assert 0.5 < medicare / whole < 1
+    note = get_policy_status("💊 Universal Insulin Cap ($11B)").note
+    assert "most of this score is that part" in note
 
 
 def test_tcja_extension_is_superseded():
@@ -149,4 +202,4 @@ def test_the_supreme_court_ruling_is_on_the_pages_it_changed():
 def test_ev_credit_repeal_is_superseded():
     status = get_policy_status("🌱 Repeal EV Credits (-$182B)")
     assert status is not None and status.status == "superseded"
-    assert "30 September 2025" in status.note
+    assert "September 30, 2025" in status.note
