@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -219,7 +220,9 @@ def build_report() -> dict:
             # decimal, the figure ``entries`` above carries and the figure every
             # lane doc and CLAUDE.md quotes. Summing the unrounded errors instead
             # would put this block a tenth of a point away from the published
-            # record on every class, for no gain in accuracy.
+            # record on every class, for no gain in accuracy. Averages of rounded
+            # figures can fall on a rounding edge, so they are added with ``fsum``,
+            # which gives the same total on every Python version.
             errs = sorted(round(e.abs_percent_difference, 1) for e in rows)
             mid = len(errs) // 2
             median = errs[mid] if len(errs) % 2 else (errs[mid - 1] + errs[mid]) / 2
@@ -229,9 +232,9 @@ def build_report() -> dict:
             out[slug] = {
                 "label": POLICY_CLASS_LABELS.get(slug, slug),
                 "n": len(errs),
-                "mean_abs_error": round(sum(errs) / len(errs), 1),
+                "mean_abs_error": round(math.fsum(errs) / len(errs), 1),
                 "median_abs_error": round(median, 1),
-                "error_mass": round(sum(errs), 1),
+                "error_mass": round(math.fsum(errs), 1),
                 "within_15pct": sum(1 for e in errs if e <= 15.0),
                 "within_25pct": sum(1 for e in errs if e <= 25.0),
                 "policy_ids": sorted(e.policy_id for e in rows),
@@ -254,7 +257,7 @@ def build_report() -> dict:
                 round(entry.abs_percent_difference, 1)
             )
         per_design = {
-            design: sum(errs) / len(errs) for design, errs in buckets.items()
+            design: math.fsum(errs) / len(errs) for design, errs in buckets.items()
         }
         errs = sorted(per_design.values())
         if not errs:
@@ -264,7 +267,7 @@ def build_report() -> dict:
         median = errs[mid] if len(errs) % 2 else (errs[mid - 1] + errs[mid]) / 2
         return {
             "n": len(errs),
-            "mean_abs_error": round(sum(errs) / len(errs), 1),
+            "mean_abs_error": round(math.fsum(errs) / len(errs), 1),
             "median_abs_error": round(median, 1),
             "within_15pct": sum(1 for e in errs if e <= 15.0),
             "within_25pct": sum(1 for e in errs if e <= 25.0),

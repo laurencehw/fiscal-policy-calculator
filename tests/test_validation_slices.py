@@ -196,6 +196,29 @@ def test_slice_tier_synthetic() -> None:
         assert empty_cell["worst_policy_id"] is None
 
 
+def test_an_average_on_a_rounding_edge_is_the_same_on_every_python() -> None:
+    """These 18 gaps add to 575.1, so their average is 31.95.
+
+    Python 3.12 changed how ``sum`` adds floats. Up to 3.11 this average printed
+    as 31.9 and from 3.12 as 32.0, so the committed report matched the
+    calculation on two of the four versions the project supports.
+    """
+    gaps = (2.5, 3.7, 6.7, 8.7, 14.0, 16.5, 23.5, 25.3, 28.4)
+    gaps += (29.9, 30.1, 33.6, 39.0, 40.9, 41.6, 73.4, 76.5, 80.8)
+    rows = [
+        {
+            "policy_id": f"row_{number}",
+            "official_10yr_billions": -100.0,
+            "abs_percent_error": gap,
+            "official_source": "CBO",
+        }
+        for number, gap in enumerate(gaps)
+    ]
+    cell = slice_tier(rows)["by_size"][0]
+    assert cell["n"] == 18
+    assert cell["mean_abs_error"] == cell["design_weighted_mean_abs_error"] == 32.0
+
+
 def test_a_row_whose_figure_nobody_published_has_no_publisher() -> None:
     row = {
         "policy_id": "repeal_ptc",

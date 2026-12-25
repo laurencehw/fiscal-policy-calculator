@@ -51,6 +51,7 @@ materialisation this module also uses. Nothing here recomputes the scorecard.
 
 from __future__ import annotations
 
+import math
 import re
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass
@@ -297,7 +298,9 @@ def tier1_class_bands() -> dict[str, EmpiricalBand]:
         errs = [err for err, _, _ in rows]
         mid = len(errs) // 2
         median = errs[mid] if len(errs) % 2 else (errs[mid - 1] + errs[mid]) / 2
-        mean = _round1(sum(errs) / len(errs))
+        # Added as cold_holdout.py's class table adds them, so the two agree on
+        # every Python version when an average falls on a rounding edge.
+        mean = _round1(math.fsum(errs) / len(errs))
         worst = _round1(errs[-1])
         design_info = class_design_summary(
             [(policy_id, official) for _, policy_id, official in rows]

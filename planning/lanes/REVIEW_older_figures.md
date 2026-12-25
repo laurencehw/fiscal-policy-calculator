@@ -319,6 +319,10 @@ None of the five happened. I ran `main` and this branch side by side.
   the first time it was scored. Its method averages ten years, and the scorer asked for that
   average in each year it scored. Each year's result is kept now and the score takes about one
   second, with the same figure.
+* **One average depended on the Python version.** The gaps of the 18 rows under $200B add to 575.1,
+  so their average is 31.95. It printed as 31.9 up to Python 3.11 and as 32.0 from 3.12, which adds
+  floats differently, and GitHub's check on 3.10 failed on it. These averages of rounded gaps are
+  now added with `math.fsum`, which gives the same total everywhere. No printed figure changed.
 
 ### 8.5 For the next lanes
 
