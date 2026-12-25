@@ -675,6 +675,89 @@ def test_claude_mds_class_table_matches_the_report_and_the_workflow(report) -> N
         assert float(ceiling) == ceilings[slug], f"{label}: CLAUDE.md's ceiling is not the workflow's"
 
 
+def _methodology_rows(header: str) -> list[list[str]]:
+    """The cells of one table in the methodology, found by its header row."""
+    text = (PROJECT_ROOT / "docs/METHODOLOGY.md").read_text(encoding="utf-8")
+    assert text.count(header) == 1, header
+    lines = text.split(header, 1)[1].split("\n\n", 1)[0].strip().splitlines()[1:]
+    return [[cell.strip() for cell in line.strip().strip("|").split("|")] for line in lines]
+
+
+def test_methodologys_table_by_kind_of_policy_matches_the_report(report) -> None:
+    from fiscal_model.validation.policy_classes import POLICY_CLASS_WORDS
+
+    largest: dict[str, float] = {}
+    for row in report["out_of_sample_rows"]:
+        largest[row["class"]] = max(largest.get(row["class"], 0.0), row["error"])
+    expected = {
+        POLICY_CLASS_WORDS[slug].capitalize(): [
+            str(block["n"]),
+            f"{block['mean_abs_error']}%",
+            f"{largest[slug]}%",
+        ]
+        for slug, block in report["out_of_sample_classes"].items()
+    }
+    printed = {
+        name: figures
+        for name, *figures in _methodology_rows(
+            "| Kind of policy | Cases | Average gap | Largest gap |"
+        )
+    }
+    assert printed == expected
+
+
+def test_methodologys_notes_under_the_44_case_average_match_the_report(report) -> None:
+    text = _plain("docs/METHODOLOGY.md")
+    oos = report["out_of_sample"]
+    without = oos["without_corporate_credit_factor"]
+    assert oos["tax_cuts"] == 0 and f"None of the {oos['n']} is a tax cut." in text
+    assert (
+        f"The {oos['n']} cases are {oos['distinct_designs']} different designs, because CBO "
+        "prices the same option again in later volumes. Averaged by design the error is "
+        f"{oos['by_design']['mean_abs_error']}%."
+    ) in text
+    assert (
+        f"Without it the average is {without['mean_abs_error']}%, with {without['within_15pct']} "
+        f"of {without['n']} within 15% and {without['within_25pct']} of {without['n']} within 25%."
+    ) in text
+
+    worst = sorted(report["out_of_sample_rows"], key=lambda row: -row["error"])[:4]
+    assert [row["policy_id"] for row in worst] == [
+        "biden_high_income_tax",
+        "cbo_opt51_gains_at_death",
+        "cbo2021_opt15_hi_payroll_2pp",
+        "cbo2021_opt15_hi_payroll_1pp",
+    ]
+    assert (
+        "The largest gaps are Treasury's 39.6% top rate ({}%), CBO's option to tax gains at death "
+        "({}%) and CBO's 2020 options for a higher Medicare payroll tax ({}% and {}%)."
+    ).format(*(row["error"] for row in worst)) in text
+
+
+def test_the_history_of_the_44_case_average_ends_at_todays_figure(report) -> None:
+    """A change that moves the average adds a row to the table in METHODOLOGY."""
+    last = _methodology_rows("| 2026 | What changed | Cases | Average gap |")[-1]
+    oos = report["out_of_sample"]
+    assert last[-2:] == [str(oos["n"]), f"{oos['mean_abs_error']}%"], last
+
+
+def test_methodologys_count_of_the_years_the_cases_run_on(report) -> None:
+    from fiscal_model.validation.cbo_scores import KNOWN_SCORES
+    from tests.test_comparison_years import RUN_ON_OTHER_YEARS
+
+    cases = {row["policy_id"] for row in report["out_of_sample_rows"]}
+    moved = {case for case in cases if KNOWN_SCORES[case].scoring_window_first_year}
+    other = cases & RUN_ON_OTHER_YEARS
+    assert not moved & other
+    text = _plain("docs/METHODOLOGY.md")
+    assert f"which is also the window of {len(cases - moved - other)} of the sources." in text
+    assert f"and {len(moved)} cases use it to match their source." in text
+    assert (
+        "Three still run on years their source does not cover: "
+        + "{}, {} and {}.".format(*(f"`{case}`" for case in sorted(other)))
+    ) in text
+
+
 def test_the_documented_ci_gate_commands_are_the_workflows() -> None:
     """``CLAUDE.md``'s Commands block and ``docs/VALIDATION.md`` quote the gates
     CI actually runs; a lane that re-derives them changes all three together."""
