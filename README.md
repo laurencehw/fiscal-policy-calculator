@@ -390,7 +390,7 @@ Policy Definition → Static Scoring → Behavioral Offset (ETI) → Dynamic Fee
 | `parameter_registry.py` | The parameters on the website's Parameters page, each with its source or marked as an assumption |
 | `classroom/` | Assignment engine, feedback, PDF export |
 | `bill_tracker/` | congress.gov pipeline, LLM extraction, SQLite |
-| `assistant/` | Ask assistant — system prompt, tool schemas, BM25 search over the sections of `assistant/knowledge/*.md`, citation post-processor, cost meter, sqlite rate limiter, admin dashboard queries, share-link encoding |
+| `assistant/` | Ask assistant — system prompt, tool schemas, BM25 search over the sections of `assistant/knowledge/*.md` and the site's exported proposals, citation post-processor, cost meter, sqlite rate limiter, admin dashboard queries, share-link encoding |
 
 ### Data sources
 

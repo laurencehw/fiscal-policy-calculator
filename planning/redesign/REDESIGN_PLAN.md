@@ -56,7 +56,7 @@ Wireframe: *Ask — home (desktop)* and *Ask — mobile*.
 4. **No truncation**: raise/handle the completion budget so answers end cleanly; if the provider truncates, append a visible “answer was cut — continue?” affordance rather than stopping mid-table.
 5. **Enter-to-send** **[chip ②]**: verify by hand in a real browser that Enter submits `st.chat_input` (automation suggested it may not; if it reproduces, investigate the component wrapper/JS interference and fix).
 6. Context chip: “Using current scored policy: <policy name>” — show the actual policy name from the result object, or hide the chip when none.
-7. Guardrail already in prod, keep it: engine calls from Ask must go through the capability gate — uncalibrated paths answer with the nearest validated benchmark + labeled interpolation instead of a raw engine number.
+7. Guardrail already in prod, keep it: engine calls from Ask must go through the capability gate — uncalibrated paths answer with the nearest validated benchmark + labeled interpolation instead of a raw engine number. *(Changed 2026-12-25, `ERR-2026-024`: the calculator's own figure now leads, with the closest published scores on today's law beside it. A published score leads only when the calculator is more than a factor of two from all of them.)*
 
 ## 5. Phase 3 — the Build page
 
@@ -136,7 +136,7 @@ Automated where possible — Streamlit’s `st.testing.v1.AppTest` covers most; 
 
 1. Fresh session lands on **/ask**; nav shows Ask · Build · Tailor · Explore · More; no global sidebar on Ask/Build/Tracker/Methodology.
 2. Ask: question streams token-by-token; answer ends cleanly; a Sources row renders with ≥1 clickable link; no `[^N]` appears; Enter submits (verified by hand).
-3. Ask engine gate: “score a 25% corporate rate” style questions return benchmark-anchored numbers (sanity: within ~2x of interpolated official anchors, never 5x).
+3. Ask engine gate: “score a 25% corporate rate” style questions return benchmark-anchored numbers (sanity: within ~2x of interpolated official anchors, never 5x). *(Since 2026-12-25 the number is the calculator's, and the same factor of two is the check on it.)*
 4. Build: checking an exclusive-group option dims its siblings; totals update; waterfall labeled per-year; share URL round-trips.
 5. Tailor: defaults score successfully (no `phase_in_years` error); changing any input after a run shows the invalidation notice, not stale numbers.
 6. Consistency: for TCJA preset AND a generic custom run, dynamic on and off — headline, Key Metrics feedback, Economic Effects, and Copy Summary agree (the four-case regression test).

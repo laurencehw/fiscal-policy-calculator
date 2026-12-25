@@ -262,14 +262,11 @@ class TestTools:
         # A 4pp corporate increase should be revenue-positive => negative deficit.
         assert result["ten_year_deficit_impact_billions"] < 0
 
-    def test_score_hypothetical_corporate_uses_calibrated_module(
+    def test_score_hypothetical_corporate_uses_its_own_module(
         self, tools: AssistantTools
     ) -> None:
-        """Regression: corporate hypotheticals must route through the
-        corporate module. A plain TaxPolicy with CORPORATE_TAX type scored a
-        21%->25% change against the individual income base for all filers
-        (~-$4.1T — about 5x the calibrated corporate path and non-monotonic
-        vs the CBO-benchmarked -$1.35T at +7pp)."""
+        """A plain TaxPolicy with the CORPORATE_TAX type priced 21% to 25% on
+        individual incomes, at $4.1 trillion."""
         result = tools.dispatch(
             "score_hypothetical_policy",
             {
@@ -283,7 +280,7 @@ class TestTools:
         assert -1100 < impact < -500, impact
         assert "corporate" in result["scoring_path"]
 
-    def test_score_hypothetical_generic_path_labeled_uncalibrated(
+    def test_score_hypothetical_income_path_states_its_average_gap(
         self, tools: AssistantTools
     ) -> None:
         result = tools.dispatch(
@@ -296,7 +293,7 @@ class TestTools:
             },
         )
         assert "error" not in result, result
-        assert "uncalibrated" in result["scoring_path"]
+        assert "on income tax rate changes it misses published scores by" in result["scoring_path"]
 
     def test_score_hypothetical_unknown_type(self, tools: AssistantTools) -> None:
         result = tools.dispatch(

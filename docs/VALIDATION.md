@@ -1595,12 +1595,11 @@ so the vintage sensitivity this row was registered to expose is live rather than
 uninformative — and its window offset is stated rather than adjusted (the target is
 FY2022-2031 on a 2021 baseline and this repository carries no 2021 vintage, so it scores on the
 corporate runner's FY2025-2034 window; in `reported` mode the rate channel is a flat annual, so
-the offset changes which years the same number is stamped on and nothing else). **It is
-deliberately not in `KNOWN_SCORES`, and that is a finding**: `assistant/benchmarks.py`'s
-`candidate_anchors` turns every `KNOWN_SCORES` record with `policy_type="corporate_tax"` and
-a non-zero `rate_change` into an interpolation anchor for the shipped Ask assistant, so adding
-it would have put a 2021-vintage figure into the set a 2026 user's "what would +4pp raise?"
-interpolates across, and quietly lowered the answer.
+the offset changes which years the same number is stamped on and nothing else). **It is not
+in `KNOWN_SCORES`**, because Ask used to scale its answers from every corporate record there,
+so a 2021 figure would have quietly lowered what a 2026 reader was told. Since 2026-12-25 Ask
+reads its own list of scores on today's law (`fiscal_model/assistant/benchmarks.py`), and a
+record added for a check no longer moves an answer.
 
 **Third, the Trump row's 129.6% is a distance from a document where 22.3% was a distance from
 this model's own output, and about a third of it is scope.** *(It read 121.6% until PR #166 moved

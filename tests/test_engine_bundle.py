@@ -89,13 +89,29 @@ def test_the_api_scores_with_the_ui_stack_blocked():
     assert not imported & set(UI_ONLY)
 
 
-def test_the_build_step_copies_the_engine(tmp_path: Path):
+def _build(destination: Path) -> None:
     sys.path.insert(0, str(ENGINE))
     try:
         import build
     finally:
         sys.path.remove(str(ENGINE))
-    build.main(tmp_path)
+    build.main(destination)
+
+
+def test_ask_finds_the_sites_proposals_in_the_bundle(tmp_path: Path):
+    """Until 2026-12-25 the build left them out, so Ask on the website searched
+    its notes alone and could not give the calculator's own score of a proposal."""
+    from fiscal_model.assistant.knowledge_search import KnowledgeSearcher
+
+    _build(tmp_path)
+    searcher = KnowledgeSearcher(tmp_path / "fiscal_model" / "assistant" / "knowledge")
+    (found,) = searcher.search("Eliminate Estate Tax", k=1)
+    assert found["file"] == "estate-repeal.json"
+    assert "Calculator 10-year conventional estimate" in found["excerpt"]
+
+
+def test_the_build_step_copies_the_engine(tmp_path: Path):
+    _build(tmp_path)
     assert (tmp_path / "api.py").read_bytes() == (ROOT / "api.py").read_bytes()
     assert (tmp_path / "fiscal_model" / "scoring.py").exists()
     assert (tmp_path / "classroom" / "assignments" / "laffer_curve.yaml").exists()

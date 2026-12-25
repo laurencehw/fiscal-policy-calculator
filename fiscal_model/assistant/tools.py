@@ -167,6 +167,108 @@ _SPENDING_CATEGORY_BY_TYPE: dict[str, str] = {
 }
 
 
+#: The tool's ``policy_type`` values that change a tax rate.
+_RATE_CHANGE_TYPES = ("income_tax", "capital_gains_tax", "payroll_tax", "corporate_tax")
+
+#: The site's own proposals (stable ids) to offer where the tool has no score.
+_ESTATE_PROPOSALS = ("estate-exemption-3-5m", "estate-repeal", "estate-extend-tcja")
+_EARNINGS_LEVEL_PROPOSALS = (
+    "ss-donut-250k",
+    "ss-cap-eliminate",
+    "ss-cap-90pct",
+    "ss-payroll-rate-13-4",
+)
+
+
+def _ready_made(preset_ids: tuple[str, ...]) -> str:
+    """The proposals already on the site that come closest to a declined question."""
+    from ..preset_ids import display_name, label_for_preset_id
+
+    names = "; ".join(f"'{display_name(label_for_preset_id(i))}'" for i in preset_ids)
+    return f"The site has scored these proposals, and search_knowledge finds them: {names}."
+
+
+def _why_no_score(
+    policy_type: str,
+    *,
+    rate_change: float,
+    income_level: float,
+    spending_change_billions: float,
+) -> str | None:
+    """Why the tool has no score for these arguments, with what to do instead.
+
+    ``None`` when it can score them. Until 2026-12-25 every tax except the
+    corporate one was priced on individual incomes, whatever it falls on. Five
+    more points on the estate tax above $3.5 million came back as $522 billion
+    over ten years, where CBO expects the whole estate and gift tax to raise $388
+    billion.
+    """
+    if policy_type in _SPENDING_CATEGORY_BY_TYPE:
+        if spending_change_billions:
+            return None
+        return (
+            "Give spending_change_billions, the change in yearly spending in billions of "
+            "dollars. A cut is negative."
+        )
+    if policy_type == "estate_tax":
+        return (
+            "This tool cannot score a change to the estate tax. That tax falls on wealth at "
+            "death, and the tool prices yearly incomes, earnings and profits. "
+            f"{_ready_made(_ESTATE_PROPOSALS)}"
+        )
+    if policy_type not in _RATE_CHANGE_TYPES:
+        return (
+            f"This tool cannot score policy_type {policy_type!r}. It scores "
+            f"{', '.join((*_RATE_CHANGE_TYPES, *_SPENDING_CATEGORY_BY_TYPE))}."
+        )
+    if not rate_change:
+        return (
+            "Give rate_change as a decimal fraction: 0.02 is 2 points more, and -0.02 is "
+            "2 points less."
+        )
+    if abs(rate_change) >= 1.0:
+        return (
+            f"rate_change {rate_change:g} would be {rate_change * 100:g} points. Give it as a "
+            "decimal fraction: 0.02 is 2 points more."
+        )
+    if income_level < 0.0:
+        return "affected_income_threshold cannot be negative. 0 means everyone."
+    if policy_type == "corporate_tax":
+        from fiscal_model.corporate import CURRENT_CORPORATE_RATE
+
+        if income_level:
+            return (
+                "A corporate rate change is priced on the profits of every corporation, so it "
+                "has no income threshold. Call again without affected_income_threshold only if "
+                "the question is about every corporation."
+            )
+        if CURRENT_CORPORATE_RATE + rate_change < 0.0:
+            return (
+                f"The corporate rate is {CURRENT_CORPORATE_RATE:.0%}, so it cannot fall by "
+                f"{abs(rate_change) * 100:g} points."
+            )
+    if policy_type == "payroll_tax" and income_level:
+        return (
+            "This tool scores a payroll tax on all earnings, so it cannot start one at an "
+            "earnings level. Call again without affected_income_threshold only if the question "
+            f"is about all earnings. {_ready_made(_EARNINGS_LEVEL_PROPOSALS)}"
+        )
+    return None
+
+
+def _income_level_note(policy: Any) -> str:
+    """How the calculator reads an income level the user names."""
+    from fiscal_model.data.irs_soi import IRSSOIData
+
+    year = getattr(policy, "data_year", None) or max(IRSSOIData().get_data_years_available())
+    return (
+        f"The calculator reads the income level in {year} dollars and lets it rise with "
+        "incomes, so the change reaches about the same share of people every year. A level "
+        "fixed in dollars would reach more people each year and move the deficit further. Say "
+        "so when you quote the figure."
+    )
+
+
 def _dynamic_view_payload(policy: Any, result: Any, *, is_spending: bool) -> dict[str, Any]:
     """The app's dynamic view of a conventional run, for a tool payload.
 
@@ -198,9 +300,8 @@ def _dynamic_view_payload(policy: Any, result: Any, *, is_spending: bool) -> dic
             f"Dynamic view from {view.model_name}, the model and arithmetic "
             "the app's Dynamic view shows: dynamic_total_10yr_billions = "
             "raw_engine_estimate_billions - revenue_feedback_10yr_billions + "
-            "debt_service_10yr_billions, positive = adds to the deficit. It is "
-            "computed on this engine run, not on a benchmark-anchored "
-            "headline. Quote it as a labeled dynamic view beside the "
+            "debt_service_10yr_billions, positive = adds to the deficit. "
+            "Quote it as a labeled dynamic view beside the "
             "conventional figure, never as the headline. Demand-side GDP "
             "effects fade as the Fed responds. The one supply-side channel is "
             "the corporate capital stock, for a corporate statutory rate change "
@@ -300,18 +401,21 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
     {
         "name": "score_hypothetical_policy",
         "description": (
-            "Run the app's real scoring engine on a hypothetical tax or "
-            "spending policy. Returns the 10-year deficit impact, year-by-"
-            "year effects, and (optionally) the app's dynamic view. Use this for "
-            "requests like 'score a 25% corporate rate' or 'what if the top "
-            "marginal rate were 45%'. "
-            "IMPORTANT: the result passes through a capability gate. Quote "
-            "`headline_estimate_billions`, not the raw engine figure, and "
-            "follow `capability_note`. When `estimate_basis` is "
-            "`official_benchmark_interpolation` the answer must name the "
-            "`official_benchmark_anchors` and the interpolation used, and may "
-            "mention `uncalibrated_model_estimate_billions` only as an "
-            "explicitly labeled uncalibrated model estimate."
+            "Run the calculator on a tax or spending change the user describes. "
+            "Returns the 10-year deficit impact, year-by-year effects, and "
+            "(optionally) the app's dynamic view. Use this for requests like "
+            "'score a 25% corporate rate' or 'what if the top marginal rate "
+            "were 45%'. It scores points on ordinary income-tax rates or on all "
+            "income above a level, points on the tax on long-term gains and "
+            "dividends, a flat tax on all earnings, a corporate rate, and a "
+            "yearly amount of spending. It cannot score the estate tax, a "
+            "credit, a deduction, a tariff or a program's rules: use "
+            "search_knowledge to find this site's proposals on those. "
+            "IMPORTANT: lead with `headline_estimate_billions` and follow "
+            "`capability_note`. `closest_published_scores` holds the published "
+            "scores that come closest. Give them beside the headline, each with "
+            "its source, its years and what `how_it_compares` says, and never "
+            "present one as a score of the user's own change unless it says so."
         ),
         "input_schema": {
             "type": "object",
@@ -327,12 +431,19 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
                         "corporate_tax",
                         "payroll_tax",
                         "capital_gains_tax",
-                        "estate_tax",
                         "discretionary_nondefense",
                         "discretionary_defense",
                         "mandatory_spending",
                     ],
-                    "description": "Policy category.",
+                    "description": (
+                        "What changes. income_tax: ordinary rates, or a surtax "
+                        "on all income (see ordinary_income_base). "
+                        "capital_gains_tax: the rates on long-term gains and "
+                        "qualified dividends. payroll_tax: a flat tax on all "
+                        "earnings, with no maximum. corporate_tax: the "
+                        "corporate rate. The other three are yearly federal "
+                        "spending."
+                    ),
                 },
                 "rate_change": {
                     "type": "number",
@@ -346,9 +457,10 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
                 "affected_income_threshold": {
                     "type": "number",
                     "description": (
-                        "Income threshold in dollars (for income/cap-gains "
-                        "policies). 0 means the change applies to all "
-                        "filers. Default 0."
+                        "The income, in dollars, above which an income_tax or "
+                        "capital_gains_tax change applies. 0, the default, "
+                        "means everyone. Leave it out for corporate_tax and "
+                        "payroll_tax."
                     ),
                 },
                 "spending_change_billions": {
@@ -758,6 +870,17 @@ class AssistantTools:
         except ValueError:
             return {"error": f"unknown policy_type {policy_type!r}"}
 
+        rate_change = float(rate_change or 0.0)
+        income_level = float(affected_income_threshold or 0.0)
+        no_score = _why_no_score(
+            policy_type,
+            rate_change=rate_change,
+            income_level=income_level,
+            spending_change_billions=float(spending_change_billions or 0.0),
+        )
+        if no_score is not None:
+            return {"error": no_score}
+
         is_spending = policy_type in _SPENDING_CATEGORY_BY_TYPE
 
         # Open the hypothetical on the same year the scorer's window does.
@@ -776,6 +899,18 @@ class AssistantTools:
             return {"error": f"duration_years must be an integer, got {duration_years!r}"}
         sunset = duration_years < SCORING_WINDOW_YEARS
 
+        # Each tax is priced by the module for what it falls on. Until
+        # 2026-12-25 only the corporate rate was, and every other type was a
+        # plain ``TaxPolicy``: two more points on capital gains was priced on
+        # ordinary income, at $2,911 billion where CBO has $129 billion.
+        common: dict[str, Any] = {
+            "name": name,
+            "description": f"Assistant hypothetical: {name}",
+            "policy_type": pt,
+            "start_year": start_year,
+            "duration_years": duration_years,
+            "sunset": sunset,
+        }
         try:
             if is_spending:
                 # ``SpendingPolicy`` names the amount
@@ -785,35 +920,54 @@ class AssistantTools:
                 # rejects, so every spending hypothetical came back as "could
                 # not construct policy".
                 policy = self._spending_policy_cls(
-                    name=name,
-                    description=f"Assistant hypothetical: {name}",
-                    policy_type=pt,
+                    **common,
                     annual_spending_change_billions=spending_change_billions,
                     category=_SPENDING_CATEGORY_BY_TYPE[policy_type],
-                    start_year=start_year,
-                    duration_years=duration_years,
-                    sunset=sunset,
                 )
-                scoring_path = "spending path (standard multipliers)"
-                calibrated = False
+                scoring_path = (
+                    "spending path: the yearly amount given, growing "
+                    f"{policy.annual_growth_rate:.0%} a year and spent in the year it is "
+                    "provided"
+                )
             elif policy_type == "corporate_tax":
-                # A plain TaxPolicy with CORPORATE_TAX type is scored against
-                # the *individual* income-tax base for all filers — a 21%→25%
-                # corporate question came back ~5x the calibrated module's
-                # answer. Corporate must go through the corporate module.
                 from fiscal_model.corporate import CorporateTaxPolicy
 
-                policy = CorporateTaxPolicy(
-                    name=name,
-                    description=f"Assistant hypothetical: {name}",
-                    policy_type=pt,
-                    rate_change=rate_change,
-                    start_year=start_year,
-                    duration_years=duration_years,
-                    sunset=sunset,
-                )
+                policy = CorporateTaxPolicy(**common, rate_change=rate_change)
                 scoring_path = f"corporate-tax module ({_corporate_path_note()})"
-                calibrated = True
+            elif policy_type == "capital_gains_tax":
+                # Built as ``POST /score`` builds it: 0.0 leaves the rate and
+                # the gains above this income to the IRS data, and the response
+                # is the module's own.
+                from fiscal_model.policies import CapitalGainsPolicy
+
+                policy = CapitalGainsPolicy(
+                    **common,
+                    rate_change=rate_change,
+                    affected_income_threshold=income_level,
+                    baseline_capital_gains_rate=0.0,
+                    baseline_realizations_billions=0.0,
+                )
+                scoring_path = (
+                    "capital-gains module, on long-term gains and qualified dividends "
+                    f"({_generic_path_note(policy)})"
+                )
+            elif policy_type == "payroll_tax":
+                # The design of CBO's payroll option: one rate on all earnings,
+                # from January, paid by employees.
+                from fiscal_model.payroll import PayrollTaxPolicy, PayrollTaxType
+
+                policy = PayrollTaxPolicy(
+                    **common,
+                    payroll_tax_type=PayrollTaxType.NEW_EARNINGS_TAX,
+                    new_payroll_tax_rate=rate_change,
+                    employer_share=0.0,
+                    effective_month=1,
+                )
+                scoring_path = (
+                    "payroll module, as a flat tax on all earnings with no maximum, paid by "
+                    f"employees ({_generic_path_note(policy)}). A change to the Social "
+                    "Security rate would stop at the taxable maximum and move the deficit less"
+                )
             else:
                 # The base is an attribute of the policy, never this call
                 # site's opinion. Left unpassed it takes the same default
@@ -824,22 +978,12 @@ class AssistantTools:
                 # ``True``, and the same question answered here and there
                 # differed by 1.89x.
                 policy = self._tax_policy_cls(
-                    name=name,
-                    description=f"Assistant hypothetical: {name}",
-                    policy_type=pt,
+                    **common,
                     rate_change=rate_change,
-                    affected_income_threshold=affected_income_threshold,
-                    start_year=start_year,
-                    duration_years=duration_years,
-                    sunset=sunset,
+                    affected_income_threshold=income_level,
                     ordinary_income_base=bool(ordinary_income_base),
                 )
-                scoring_path = (
-                    "uncalibrated generic tax path — directional only "
-                    f"({_generic_path_note(policy)}); quote the nearest "
-                    "validated preset when one exists"
-                )
-                calibrated = False
+                scoring_path = f"income-tax path ({_generic_path_note(policy)})"
         except Exception as exc:
             return {"error": f"could not construct policy: {exc}"}
 
@@ -849,28 +993,32 @@ class AssistantTools:
             # ``EconomicModel``, a different model from the app's view.
             result = self._scorer.score_policy(policy, dynamic=False)
         except Exception as exc:
-            return {"error": f"scoring failed: {exc}"}
+            error = f"scoring failed: {exc}"
+            if policy_type == "capital_gains_tax" and rate_change < 0.0:
+                error += (
+                    " The lowest rate on gains is already 0%, so ask which income level the "
+                    "cut should start above."
+                )
+            return {"error": error}
 
         engine_estimate = float(getattr(result, "total_10_year_cost", 0.0))
 
         # ---- capability gate -------------------------------------------
-        # An uncalibrated engine run is not an answer. Anchor it to the
-        # nearest officially scored benchmark(s) and let the gate decide
-        # which number the assistant is allowed to lead with.
+        # The calculator's figure leads. The gate puts the closest published
+        # scores beside it, and takes the lead away from a figure that is far
+        # from all of them.
         gate = build_capability_gate(
             policy_type=policy_type,
-            rate_change=float(rate_change or 0.0),
-            income_threshold=float(affected_income_threshold or 0.0),
+            rate_change=rate_change,
+            income_threshold=income_level,
             engine_estimate_billions=engine_estimate,
-            calibrated=calibrated,
+            ordinary_income_base=bool(ordinary_income_base),
+            stays_in_force=not sunset,
         )
 
         payload: dict[str, Any] = {
             "name": name,
             "policy_type": policy_type,
-            # Kept as the headline for backwards compatibility: it is the
-            # number the gate says to quote, which for an uncalibrated path
-            # is the benchmark-anchored estimate rather than the engine run.
             "ten_year_deficit_impact_billions": gate["headline_estimate_billions"],
             "raw_engine_estimate_billions": engine_estimate,
             "static_deficit_total_billions": float(getattr(result, "total_static_cost", 0.0)),
@@ -907,6 +1055,8 @@ class AssistantTools:
                 "different policy and scores roughly two thirds of this at "
                 "$400,000."
             )
+        if income_level and not is_spending:
+            payload["income_level_note"] = _income_level_note(policy)
 
         if dynamic:
             payload.update(
@@ -1280,7 +1430,7 @@ def collect_source_records(
             _add(_INTERNAL_SOURCE_TITLES.get(tool_name))
     elif tool_name == "score_hypothetical_policy":
         for anchor in [
-            *(result.get("official_benchmark_anchors") or []),
+            *(result.get("closest_published_scores") or []),
             *(result.get("published_scores_not_comparable") or []),
         ]:
             if isinstance(anchor, dict):

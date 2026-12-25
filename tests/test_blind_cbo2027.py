@@ -36,7 +36,6 @@ def test_runnable_lines_are_exactly_the_entered_rows():
 def test_rows_are_never_pooled_with_the_scorecard():
     for case in BLIND_CASES:
         assert case.case_id not in KNOWN_SCORES
-        assert case.score.assistant_anchor_eligible is False
 
 
 def test_window_and_vintage_are_the_preregistered_ones():

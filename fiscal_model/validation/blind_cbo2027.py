@@ -123,7 +123,6 @@ def _case(
         effective_start_year=effective_start_year,
         scoring_window_first_year=WINDOW_FIRST_YEAR,
         scoring_vintage=VINTAGE,
-        assistant_anchor_eligible=False,
         notes=f"{VOLUME} (pub. 62259), option {option}, alternative "
               f"{alternative}: {notes}",
         **fields,  # type: ignore[arg-type]
