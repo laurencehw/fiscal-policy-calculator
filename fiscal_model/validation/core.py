@@ -508,8 +508,9 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
     "tcja_extension_full": [_REPEATS_PUBLISHED_TCJA_AMOUNTS],
     "tcja_no_salt_cap": [
         _REPEATS_PUBLISHED_TCJA_AMOUNTS,
-        "The cost of dropping the SALT cap is the calculator's own estimate, because CBO prints "
-        "one net figure for all the law's changes to itemized deductions.",
+        "The cost of dropping the SALT cap repeats the Penn Wharton Budget Model's 2024 "
+        "estimates, because CBO prints one net figure for all the law's changes to itemized "
+        "deductions.",
     ],
     "tcja_rates_only": [
         _REPEATS_PUBLISHED_TCJA_AMOUNTS,

@@ -20,6 +20,7 @@ Record: [`planning/lanes/REVIEW_older_figures.md`](../planning/lanes/REVIEW_olde
 - **List prices on Build:** repealing the SALT cap +$1,169.0B → **+$916.3B**. No starting package changes.
 - **An assumption without a source.** The two live SALT pages say that 5% of their score is an allowance for how people and states respond, and that I found no source for its size.
 - **The older app** had called most proposals with a comparison a "calibrated reference", and it credited JCT with a figure for the employer health cap that JCT did not publish. Both are corrected.
+- **Methods page:** the section on the ACA premium credits described a comparison of each household's premium with its income, which no score uses. It now says how the two scores are made: ending the credits starts from CBO's projection of their cost, and bringing back the enhanced credits repeats a yearly amount set by hand. The section on tax credits and the glossary's entry on the stress test are brought up to date too.
 - **Names:** "Repeal SALT Cap ($1.17T)" is now "Repeal SALT Cap ($916B)". Old links still work.
 - **API and site data:** in `site_data/validation/evidence.json`, `fitted_held_in_place` is gone, and `leave_one_out` gains `held_out_n` and `held_out_mean_abs_error`. In the scorecard, `calibrated_to_target` stays true for a row whose target has changed since its amount was set. The scorecard gains the row `salt_cap_repeal_current_law`.
 
