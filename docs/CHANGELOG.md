@@ -3,6 +3,24 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-25 — Wording corrections on every proposal page
+
+Errata `ERR-2026-022` and `ERR-2026-023`. No score, list price, comparison or average moved.
+
+- **Two wrong credits on Audit.** It credited the $220B for repealing the corporate minimum tax to CBO and the −$650B for a 60% tariff on China to Tax Foundation. The figures and the links were already the Joint Committee on Taxation's and the Committee for a Responsible Federal Budget's. A test now compares each row's credit with its source record.
+- **Two pages renamed.** "Warren Ultra-Millionaire Surtax" scored a 3-point surtax on income, and Senator Warren's bill is a yearly tax on net worth, so the page is now "3-Point Surtax on Income Above $2M". "Middle Class Tax Cut" takes 2 points off taxable income above $50,000, and by the page's own table 92.5% of the money goes to the highest-income fifth, so it is now "2-Point Rate Cut on Income Above $50K". Addresses do not change, and links with the old names still work.
+- **Where every proposal stands.** Sixteen of the 61 proposals had no legal status. Each now has one, checked against the bill, budget or agency document its note names. Eight are marked **hypothetical**, because they were designed for the calculator. The insulin page says that Medicare's part of the cap has been law since January 2023 and is most of the score.
+- **Descriptions.** The seven generic rate pages, the archived pages and the drug pages now say in plain words what the proposal does first. The archived page on the 2017 estate exemption described a method its score does not use, and now says that the score is a tenth of CBO's $167B in every year. An archived page says so in its first line.
+- **Error ranges.** The note on why a page has no range used names from this repository. It now uses the names the Audit page gives its groups of checks. Two Social Security pages said that no check covers a change in benefits. One does, the 2024 law that ended two reductions in benefits, but it starts from CBO's own yearly cost, so it does not test how those pages are worked out.
+- **Amounts "a year".** Fifteen live proposals change nothing in the first one to four years. Their pages now say that the yearly average covers all ten. Tailor gives the size of a short change over the years it applies. Eighteen pages say that one yearly amount is repeated ten times.
+- **Scores that are one figure a year.** Social Security benefits, drug prices, carbon taxes and clean-energy credits had two empty revenue columns in the year table, with the whole effect under "Outlays and other". The empty columns are gone. The archived clean-energy pages no longer call a tax credit a change in spending. The pages on money for the IRS list the spending multiplier beside the tax multiplier, because the score uses both.
+- **Who pays.** On ten pages, business losses take the lowest group's combined income below zero. Its tax rates now read "n/a".
+- **Published scores.** Each proposal page links the document that prints its published score. Build gives the years beside each published figure. Dates and years are written one way across the site.
+- **Audit** says how its 116 rows divide into groups. **The page of published estimates** no longer claims to list every proposal with a published figure. It lists six, and 43 proposal pages have one.
+- **Other scoring models.** Each reason a pilot model has no figure is now one plain sentence.
+- **Smaller corrections.** The glossary's formula for a static estimate multiplies by the *average* income above the threshold. The St. Louis Fed's data feed the table of who holds the debt, and no score uses them. "Show the working" says which steps count revenue and which count the deficit. The notes on CBO's December 2026 release say "I", as the rest of the site does.
+- **API and site data:** `status` has the new value `hypothetical`. In `site_data/presets/<id>.json`, `derivation.totals.outlays` is null on the three clean-energy credit pages. In `site_data/views/<id>.json`, a group whose combined income is below zero has no `pct_of_income`, `baseline_etr` or `new_etr`.
+
 ## 2026-12-25 — The labels behind Build's starting packages have sources and stay current
 
 Record: [`planning/lanes/REVIEW_values_labels.md`](../planning/lanes/REVIEW_values_labels.md). No score, list price, comparison or starting package's total moved.

@@ -2,6 +2,71 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-023",
+      "date_logged": "2026-12-25",
+      "severity": "provenance",
+      "affected_surfaces": [
+        "/audit",
+        "/data"
+      ],
+      "affected_presets": [
+        "amt-repeal-corporate",
+        "tariff-china-60pct"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The Audit page credited two published figures to the wrong organization. The $220B for repealing the corporate minimum tax is the Joint Committee on Taxation's, and the page named CBO. The -$650B for a 60% tariff on China is the Committee for a Responsible Federal Budget's, and the page named Tax Foundation. The downloadable list of comparisons had the same two names. The links beside both figures already opened the right documents. No figure or comparison changes.",
+      "reported_by": "self-audit",
+      "reference": "docs/CHANGELOG.md",
+      "support": {
+        "path": "docs/CHANGELOG.md",
+        "quote": "The figures and the links were already the Joint Committee on Taxation's"
+      }
+    },
+    {
+      "id": "ERR-2026-022",
+      "date_logged": "2026-12-25",
+      "severity": "editorial",
+      "affected_surfaces": [
+        "/explore",
+        "/compare",
+        "/tailor",
+        "/estimates"
+      ],
+      "affected_presets": [
+        "carbon-tax-25",
+        "carbon-tax-50",
+        "car-loan-interest-deduction-permanent",
+        "charitable-deduction-cap",
+        "estate-extend-tcja",
+        "ev-credit-repeal",
+        "insulin-cap-universal",
+        "ira-clean-energy-extend",
+        "ira-clean-energy-repeal",
+        "middle-class-rate-cut-2pp",
+        "niit-expand",
+        "overtime-deduction-permanent",
+        "senior-deduction-permanent",
+        "ss-cap-90pct",
+        "ss-cap-eliminate",
+        "ss-chained-cpi-cola",
+        "ss-donut-250k",
+        "ss-payroll-rate-13-4",
+        "ss-retirement-age-68",
+        "tips-deduction-permanent",
+        "ultra-millionaire-surtax-3pp"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Some sentences on the site were wrong, although the scores beside them were right. \"Warren Ultra-Millionaire Surtax\" was marked as a Senate proposal. Senator Warren's bill is a yearly tax on net worth, and the page scores a 3-point surtax on income. \"Middle Class Tax Cut\" is a 2-point cut on taxable income above $50,000, and by the page's own table 92.5% of the money goes to the highest-income fifth of tax returns. Both pages have new names. The page on a $35 monthly cap for insulin did not say that Medicare's part of the cap has been law since January 2023, or that most of its +$7.0B is that part. The page on extending the 2017 estate exemption described a method its score does not use. Two pages on Social Security benefits said that no check covers a change in benefits, and one does. The archived clean-energy pages called tax credits a change in spending, and the carbon tax pages listed the tax under \"Outlays and other\". Tailor gave a tenth of a one-year change as its size \"a year\". Ten tables of who pays gave a tax rate for a group whose combined income is below zero. The page of published estimates said that it lists every proposal with a published figure. It lists six, and 43 proposal pages have one. No score, published figure or comparison changes.",
+      "reported_by": "self-audit",
+      "reference": "docs/CHANGELOG.md",
+      "support": {
+        "path": "docs/CHANGELOG.md",
+        "quote": "by the page's own table 92.5% of the money goes to the highest-income fifth"
+      }
+    },
+    {
       "id": "ERR-2026-021",
       "date_logged": "2026-12-24",
       "severity": "substantive",
