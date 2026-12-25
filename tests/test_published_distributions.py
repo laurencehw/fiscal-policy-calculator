@@ -121,8 +121,11 @@ class TestDataFiles:
 
     def test_cbos_fifths_add_up_to_about_the_whole(self):
         for row in read_table("cbo_2019_tax_breaks.csv"):
-            fifths = [number(row[k]) for k in ("lowest", "second", "middle", "fourth", "highest")]
-            assert sum(fifths) == pytest.approx(100, abs=1)
+            printed = [row[k] for k in ("lowest", "second", "middle", "fourth", "highest")]
+            fifths = [number(share) for share in printed]
+            # CBO prints two figures, so each share can be off by half of its last one.
+            rounding = sum(0.05 if "." in share else 0.5 for share in printed)
+            assert sum(fifths) == pytest.approx(100, abs=rounding)
             highest = [number(row[k]) for k in ("p81_90", "p91_95", "p96_99", "top_1")]
             assert sum(highest) == pytest.approx(fifths[-1], abs=1)
 
@@ -359,6 +362,9 @@ class TestNoTypedShares:
         )
         assert INCIDENCE_FALLBACKS["gains_at_death"].share == pytest.approx(
             number(tax_breaks["gains_at_death"]["highest"]) / 100
+        )
+        assert INCIDENCE_FALLBACKS["subsidy_repeal"].share == pytest.approx(
+            number(tax_breaks["premium_tax_credit"]["highest"]) / 100
         )
         groups = published_split_for(_corporate(0.07), 2027).groupings[JCT_DOLLAR][::-1]
         units = [g.units for g in groups]
