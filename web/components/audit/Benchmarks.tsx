@@ -1,8 +1,9 @@
 import { TIER_NAME, TIER_NOTE, comparisonHeading, dollarGapText, missFor, notPublishedNote } from "@/lib/audit";
-import { comparisonYears } from "@/lib/comparisonYears";
+import { comparisonYears, yearsText } from "@/lib/comparisonYears";
 import type { Tier } from "@/lib/data";
 import { money } from "@/lib/format";
 import { publishedText, smallerFirst } from "@/lib/publishedRange";
+import { monthYear } from "@/lib/share";
 import type { MissExplanations, ScorecardEntry } from "@/lib/types";
 import { MissDisclosure } from "./MissDisclosure";
 import { workedHrefForRow } from "@/lib/workedComparison";
@@ -16,7 +17,7 @@ function Source({ row }: { row: ScorecardEntry }) {
   return (
     <span className="cite">
       {row.benchmark_url ? <a href={row.benchmark_url}>{row.official_source}</a> : row.official_source}
-      {row.benchmark_date ? `, ${row.benchmark_date}` : ""}
+      {row.benchmark_date ? `, ${monthYear(row.benchmark_date)}` : ""}
     </span>
   );
 }
@@ -26,7 +27,7 @@ function Years({ row }: { row: ScorecardEntry }) {
   const years = comparisonYears({ own_row_window: row.budget_window, own_row_scored_window: row.scored_window });
   return (
     <>
-      {row.budget_window ?? "Not stated"}
+      {row.budget_window ? yearsText(row.budget_window) : "Not stated"}
       {years.run && !years.same ? <span className="cite">Calculator: {years.run}</span> : null}
     </>
   );

@@ -47,7 +47,7 @@ test("SALT repeal: this page, the same years as Tax Foundation, and Tax Foundati
   // The step to the published years is a judgment, not an error.
   assert.deepEqual(d.steps[1].sources, ["values"]);
   assert.ok(Math.abs(d.steps[1].change! - 46.13) < 0.05, `${d.steps[1].change}`);
-  assert.equal(d.steps[1].label, "Calculator on the published estimate's terms: CY2027-2036");
+  assert.equal(d.steps[1].label, "Calculator on the published estimate's terms: calendar 2027-2036");
   assert.match(d.steps[1].why, /its years, the law it starts from/);
   assert.deepEqual(d.steps[2].sources, ["modeling", "data"]);
   assert.equal(

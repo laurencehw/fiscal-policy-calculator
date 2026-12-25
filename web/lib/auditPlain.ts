@@ -4,7 +4,7 @@
 // typed here: every number comes from evidence, sealed, miss notes or the
 // published estimates ledger, and no two groups are ever averaged together.
 import { gapPct, publishedOnlyNote } from "./audit";
-import { sameYears, termsOfRun } from "./comparisonYears";
+import { sameYears, termsOfRun, yearsText } from "./comparisonYears";
 import { money, possessive, spokenSource } from "./format";
 import { plottedRecords } from "./houses";
 import { publishedText } from "./publishedRange";
@@ -136,7 +136,7 @@ export function blindPublisherNote(sealed: SealedBattery | null): string | null 
   const windows = [...new Set(sealed.rows.map((r) => r.window).filter(Boolean))];
   if (sources.length !== 1) return null;
   const who = sources[0];
-  const window = windows.length === 1 ? ` (${windows[0]})` : "";
+  const window = windows.length === 1 ? ` (${yearsText(windows[0])})` : "";
   return `All ${sealed.rows.length} blind tests come from ${who}, an independent group with its own model, baseline and window${window}. CBO and JCT are Congress's official scorekeepers. A gap here can come from my calculator or from a difference between the two models, and each row's note says which.`;
 }
 
@@ -215,7 +215,14 @@ export function bothTrueSentence(ev: Evidence, sealed: SealedBattery | null): st
   return `${gapPct(ev.out_of_sample.mean_abs_error)} and ${gapPct(mean)} answer different questions. The first is how close the model gets on familiar official options it has learned from. The second is the average of ${sealed.rows.length} new cases from a different publisher, with its own model and window${cut}. A handful of cases cannot give an error rate, which is why the card shows each result.`;
 }
 
-export type SpreadRecord = { who: string; figure: number; window: string; offWindow: boolean };
+export type SpreadRecord = {
+  who: string;
+  figure: number;
+  window: string;
+  offWindow: boolean;
+  /** What the figure covers that the calculator's does not, as a predicate: "Counts $605B of interest ...". */
+  scope: string | null;
+};
 
 export type ExpertSpread = {
   presetId: string;
@@ -254,8 +261,9 @@ export function expertSpread(
     .map((rec) => ({
       who: rec.estimator_label,
       figure: rec.deficit_effect_billions as number,
-      window: rec.window.label,
+      window: yearsText(rec.window.label),
       offWindow: rowWindow !== null && !sameYears(rec.window.label, rowWindow),
+      scope: rec.divergence_reasons?.find((r) => r.code === "scope_bundling")?.summary ?? null,
     }));
   // One scorer's own scenarios are not a disagreement between scorers.
   if (new Set(records.map((r) => r.who)).size < 2) return null;
@@ -271,17 +279,26 @@ export function expertSpread(
   return { presetId, low, high, records: sorted, calculator, rowWindow, inside, leftOut, tierBadge };
 }
 
-/** "Outside scores range from -$1,800.0B to -$1,400.0B (CRFB to Yale), ..." */
+/** "Outside scores range from -$1,800.0B (CRFB) to -$1,400.0B (Yale). ..." */
 export function spreadSentence(spread: ExpertSpread): string {
-  const flag = (r: SpreadRecord) => (r.offWindow ? `, ${r.window} window` : "");
-  const base = `Outside scores range from ${money(spread.low.figure)} to ${money(spread.high.figure)} (${spread.low.who}${flag(spread.low)} to ${spread.high.who}${flag(spread.high)}).`;
-  const off = spread.records.filter((r) => r.offWindow && r !== spread.low && r !== spread.high).length;
-  const offNote = off ? ` ${off} other ${off === 1 ? "score uses" : "scores use"} a different window.` : "";
+  const { low, high } = spread;
+  // Two ends on the same span share one note. Otherwise an end names its years only when they are not my run's.
+  const together = low.offWindow && high.offWindow && sameYears(low.window, high.window);
+  const end = (r: SpreadRecord) =>
+    `${money(r.figure)} (${r.who}${r.offWindow && !together ? `, for ${r.window}` : ""})`;
+  const range = `Outside scores range from ${end(low)} to ${end(high)}${together ? `, both for ${low.window}` : ""}.`;
+  const scope = [low, high]
+    .filter((r) => r.scope)
+    .map((r) => ` ${possessive(spokenSource(r.who))} figure ${r.scope![0].toLowerCase()}${r.scope!.slice(1)}`)
+    .join("");
+  const base = `${range}${scope}`;
+  const off = spread.records.filter((r) => r.offWindow && r !== low && r !== high).length;
+  const offNote = off ? ` ${off} more ${off === 1 ? "score covers" : "scores cover"} different years.` : "";
   const missing = spread.leftOut;
   const leftOut = missing
     ? ` The range leaves out ${possessive(spokenSource(missing.source))} ${publishedText(missing.billions, missing.range)}${missing.window ? ` for ${missing.window}` : ""}, the figure this proposal is compared with, because I have not yet checked it against its source.`
     : "";
   if (spread.calculator === null || spread.inside === null) return `${base}${offNote}${leftOut}`;
   const where = spread.inside ? "inside" : "outside";
-  return `${base}${offNote} My estimate ${spread.rowWindow ? `on ${spread.rowWindow}` : "in its check"} is ${money(spread.calculator)}, ${where} that range.${leftOut}`;
+  return `${base}${offNote} My estimate ${spread.rowWindow ? `for ${spread.rowWindow}` : "in its check"} is ${money(spread.calculator)}, ${where} that range.${leftOut}`;
 }

@@ -72,7 +72,8 @@ export default function Build() {
         </p>
         <p className="note">
           If you tick a policy that conflicts with one already chosen, the new one replaces it. A positive figure adds
-          to the deficit and a negative one reduces it.
+          to the deficit and a negative one reduces it. Most published estimates cover other years than my scores do. I
+          show how far apart the two are only when the years match. Each proposal&apos;s page compares them in full.
         </p>
         <StaleLink scoresDate={versionRef(frame.scores_date, frame.scores_fingerprint)} />
       </header>

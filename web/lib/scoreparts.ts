@@ -3,6 +3,7 @@
 import { comparisonYears, publishedWindow, yearsSentence } from "./comparisonYears";
 import { money, pct } from "./format";
 import { publishedHeading, publishedText, rangePlace, type PublishedRange } from "./publishedRange";
+import { monthYear } from "./share";
 import { pluralClass } from "./takeaway";
 import { CLASS_BAND_HREF, FIGURE_TIERS, benchHref, isFigureTierKey, tierSingular, type FigureTierKey } from "./tiers";
 import type { ClosestFigure, Credibility, PresetInfo, ScoreResult } from "./types";
@@ -226,7 +227,7 @@ export function publishedScore(
     billions: info.cbo_score,
     range: info.cbo_range ?? null,
     window: pubWin || null,
-    date: info.cbo_date?.trim() || null,
+    date: monthYear(info.cbo_date) || null,
   };
 }
 

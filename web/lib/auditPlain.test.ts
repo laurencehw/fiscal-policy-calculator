@@ -132,12 +132,12 @@ test("the experts' spread flags scores on a different window and says where my e
   assert.equal(spread.inside, true);
   assert.equal(spread.tierBadge, FIGURE_TIERS.reconstruction.badge);
   const sentence = spreadSentence(spread);
-  assert.match(sentence, /House B, FY2026-2035 window/);
-  assert.match(sentence, /My estimate on FY2025-2034 is -\$1,500\.0B, inside that range/);
+  assert.match(sentence, /from -\$1,800\.0B \(House A\) to -\$1,400\.0B \(House B, for FY2026-2035\)\./);
+  assert.match(sentence, /My estimate for FY2025-2034 is -\$1,500\.0B, inside that range/);
   // The flag follows the years the calculator ran on, not the years of the figure it is compared with.
   const later = expertSpread("x", estimates, { ...cred, own_row_scored_window: "FY2026-2035" })!;
   assert.deepEqual([later.low.offWindow, later.high.offWindow], [true, false]);
-  assert.match(spreadSentence(later), /My estimate on FY2026-2035 is/);
+  assert.match(spreadSentence(later), /My estimate for FY2026-2035 is/);
   assert.match(spreadSentence(expertSpread("x", estimates, { ...cred, own_row_scored_window: null })!), /My estimate in its check is/);
   assert.equal(expertSpread("x", { estimates: [estimates.estimates[0]] } as PresetEstimates, cred), null);
 });
@@ -151,7 +151,17 @@ test("the experts' spread names the page's own comparison when the range leaves 
   // Tax Foundation's 2026 figure for the 15% rate waits for a check, so the ledger range stops at 2024.
   assert.match(
     spreadSentence(spreadOf("corporate-15pct")),
-    /outside that range\. The range leaves out Tax Foundation's \+\$1,104\.6B for CY2027-2036, the figure this proposal is compared with, because I have not yet checked it against its source\.$/,
+    /outside that range\. The range leaves out Tax Foundation's \+\$1,104\.6B for calendar 2027-2036, the figure this proposal is compared with, because I have not yet checked it against its source\.$/,
+  );
+  // Both of its outside scores cover the same earlier years, which are named once.
+  assert.match(
+    spreadSentence(spreadOf("corporate-15pct")),
+    /\(Penn Wharton Budget Model\) to \+\$673\.1B \(Tax Foundation\), both for FY2025-2034\. /,
+  );
+  // An end that counts more than the calculator does says what.
+  assert.match(
+    spreadSentence(spreadOf("tcja-full-extension")),
+    /\(CBO\)\. CBO's figure counts \$605B of interest and \$550B of business provisions, which the calculator leaves out\. My estimate/,
   );
   assert.doesNotMatch(spreadSentence(spreadOf("corporate-28pct")), /leaves out/);
   assert.doesNotMatch(spreadSentence(spreadOf("tariff-reciprocal")), /leaves out/);
@@ -167,7 +177,10 @@ test("the reciprocal tariff preset carries a live experts' spread", () => {
   assert.ok(spread.records.length >= 2);
   assert.ok(spread.low.figure <= spread.high.figure);
   // CRFB printed all three estimates; each is named by who made it.
-  assert.match(spreadSentence(spread), /\(Committee for a Responsible Federal Budget to Budget Lab at Yale\)/);
+  assert.match(
+    spreadSentence(spread),
+    /-\$1,800\.0B \(Committee for a Responsible Federal Budget\) to -\$1,400\.0B \(Budget Lab at Yale\)\./,
+  );
 });
 
 test("one scorer's scenarios are not a disagreement between scorers", () => {

@@ -175,8 +175,8 @@ test("sections the tier does not grade carry the producer and window but no tier
 
 test("the published tag carries the published figure's own window, not the page's", () => {
   const identity = estimateIdentity({ ...corp.conventional, cbo_source: "Tax Foundation" }, "published");
-  assert.equal(identity.window, "CY2027-2036");
-  assert.equal(identityLine(identity), "Tax Foundation · published · CY2027-2036");
+  assert.equal(identity.window, "calendar 2027-2036");
+  assert.equal(identityLine(identity), "Tax Foundation · published · calendar 2027-2036");
   const unstated = { ...corp.conventional.credibility!, own_row_window: "unstated" };
   assert.equal(publishedWindow(unstated), "");
   assert.equal(publishedWindow(null), "");

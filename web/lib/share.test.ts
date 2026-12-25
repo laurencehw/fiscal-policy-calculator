@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bibtexEscape, citation, citationKey, citationStem, linkVersion, longDate, staleNotice, withVersion } from "./share";
+import { bibtexEscape, citation, citationKey, citationStem, linkVersion, longDate, monthYear, staleNotice, withVersion } from "./share";
 import { estimateIdentity } from "./identity";
 
 test("every link carries v=, whatever it already holds", () => {
@@ -24,6 +24,13 @@ test("a link with an old v gets the recomputed notice; a current one does not", 
   assert.equal(linkVersion("<script>"), "");
   assert.equal(linkVersion(["2026-10-01", "x"]), "2026-10-01");
   assert.equal(longDate("2026-01-09"), "9 January 2026");
+});
+
+test("a source's month is written out, and any other date is left as the source gives it", () => {
+  assert.equal(monthYear("2026-07"), "July 2026");
+  assert.equal(monthYear(" 2024-12 "), "December 2024");
+  for (const date of ["March 2021", "2024", "2024-13"]) assert.equal(monthYear(date), date);
+  assert.equal(monthYear(null), "");
 });
 
 test("the citation says what the tag says, and links with v=", () => {

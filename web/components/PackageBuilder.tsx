@@ -9,7 +9,7 @@ import { cleanLabel, money, shortLabel } from "@/lib/format";
 import { chipWorthy } from "@/lib/lawStatus";
 import { LawChip } from "@/components/LawStatus";
 import type { EstimateIdentity } from "@/lib/identity";
-import { addToPackage, calculatorGap, covered, currentLawNotes, currentLawPackage, fromQuery, listPriceStatus, philosophyResult, philosophyTotal, sameBasis, undoReplacement, type Replacement } from "@/lib/package";
+import { addToPackage, calculatorGap, covered, currentLawNotes, currentLawPackage, fromQuery, listPriceStatus, philosophyResult, philosophyTotal, publishedYearsNote, sameBasis, undoReplacement, type Replacement } from "@/lib/package";
 import type { BuildRow, ValuesArchetype } from "@/lib/types";
 import { CiteBlock } from "@/components/CiteBlock";
 import { useFlash } from "@/components/ChartActions";
@@ -22,7 +22,7 @@ import { calculatorTotal, interactionNotes, tierSentence, type PackageJoint } fr
 import { publishedText, rangePlace, type PublishedRange } from "@/lib/publishedRange";
 import { copyText, renderPng, saveBlob } from "@/lib/pngdraw";
 import { packageSolvency, type SSData } from "@/lib/socialSecurity";
-import { citation, longDate, withVersion } from "@/lib/share";
+import { citation, longDate, monthYear, withVersion } from "@/lib/share";
 import type { ScaleCheckReference } from "@/lib/scaleCheck";
 
 export function PackageBuilder({
@@ -324,7 +324,8 @@ export function PackageBuilder({
                         ) : (
                           <>
                             {r.source_url && !(r.build_id in calculator) ? <a href={r.source_url}>{r.source}</a> : r.source}
-                            {r.source_date ? `, ${r.source_date}` : ""}
+                            {r.source_date ? `, ${monthYear(r.source_date)}` : ""}
+                            {publishedYearsNote(r.source, identities[r.build_id]?.listed)}
                             {r.cbo_range ? `, the smaller end of a range, ${publishedText(r.score, r.cbo_range)}` : ""}
                           </>
                         )}
@@ -526,13 +527,10 @@ function CalculatorNote({
   publishedIdentity?: EstimateIdentity | null;
 }) {
   const { share, differs: apart } = calculatorGap(published, calc);
-  // A percentage gap means something only when both figures cover the same years under the same law.
-  // When the published score is for another decade or baseline, say so instead of printing a gap.
-  // A published score with no recorded window is not known to match, so no gap either.
-  // Against a published range, a percentage from one end is no gap either: say where the figure sits.
-  const windowKnown = !publishedIdentity || Boolean(publishedIdentity.window);
-  const comparable = windowKnown && sameBasis(publishedIdentity, model);
-  const differs = apart && comparable && !range;
+  // A percentage means something only when both figures cover the same years under the same law,
+  // and never against one end of a published range. The row gives the published figure's years,
+  // and the page's introduction says when a percentage is shown.
+  const differs = apart && !range && sameBasis(publishedIdentity, model);
   return (
     <>
       {" · "}
@@ -546,16 +544,6 @@ function CalculatorNote({
         </>
       ) : null}
       {range ? <span>, {rangePlace(calc, range, "that range")}</span> : null}
-      {!range && !comparable && apart ? (
-        <span>
-          ;{" "}
-          {publishedIdentity?.window
-            ? `the published score covers ${publishedIdentity.window}`
-            : "the published score's window is not on record"}
-          , so no gap is shown (
-          <a href="/methods">Methods</a> compares like with like)
-        </span>
-      ) : null}
       {differs ? (
         <span className="differs">
           {Number.isFinite(share) && Math.sign(calc) === Math.sign(published)

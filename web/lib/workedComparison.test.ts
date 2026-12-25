@@ -91,7 +91,7 @@ test("the prediction's answer is the step that moves the most dollars, and the r
   assert.match(w.question, /or more than one of them\?$/);
   assert.ok(
     w.reveal.startsWith(
-      "Modeling and data. Asked Tax Foundation's own question (CY2027-2036), the same calculator gives +$786.5B, so the choice of years explains $46.2B of the $176.0B. " +
+      "Modeling and data. Asked Tax Foundation's own question (calendar 2027-2036), the same calculator gives +$786.5B, so the choice of years explains $46.2B of the $176.0B. " +
         "The other $129.8B is still there on matched terms, and 19.2% becomes 14.2%. The calculator's figure is likely too low, because",
     ),
     w.reveal,
@@ -102,7 +102,7 @@ test("the text to quote names producer, years, both figures and what is left", (
   const { w } = salt();
   const s = w.reporterSentence;
   assert.match(s, /^The Fiscal Policy Calculator estimates that repealing the cap on the state and local tax \(SALT\) deduction would add \$740\.3B to deficits over FY2026-2035 under current law\./);
-  assert.ok(s.includes("Tax Foundation's +$916.3B answers a different question (CY2027-2036); asked that question, the calculator gives +$786.5B, 14.2% apart."), s);
+  assert.ok(s.includes("Tax Foundation's +$916.3B answers a different question (calendar 2027-2036); asked that question, the calculator gives +$786.5B, 14.2% apart."), s);
   assert.ok(s.endsWith(WORKED["salt-cap-repeal"].remainder), s);
   // It goes into someone else's article, so it is in the third person.
   assert.doesNotMatch(s, /\b(I|my|we|our)\b|saves|would cut/);
@@ -146,7 +146,7 @@ test("the reporter export carries every figure, the steps, the text to quote and
     { date: "2026-12-07", ref: "2026-12-07-bc62d88445e8", value: 740.3 },
   ];
   const text = workedExport(w, d, { link: "https://x.test/explore/salt-cap-repeal/worked", snapshot: "2026-12-12-c788c515eace", history, site: "https://x.test", presetId: "salt-cap-repeal" });
-  for (const piece of ["+$740.3B", "+$786.5B", "19.2%", "14.2%", "- Calculator on Tax Foundation's terms (CY2027-2036): +$786.5B", `- ${pub.source}, CY2027-2036: +$916.3B`, w.reporterSentence, "https://x.test/explore/salt-cap-repeal?v=2026-12-07-bc62d88445e8", "not an official score"]) {
+  for (const piece of ["+$740.3B", "+$786.5B", "19.2%", "14.2%", "- Calculator on Tax Foundation's terms (calendar 2027-2036): +$786.5B", `- ${pub.source}, calendar 2027-2036: +$916.3B`, w.reporterSentence, "https://x.test/explore/salt-cap-repeal?v=2026-12-07-bc62d88445e8", "not an official score"]) {
     assert.ok(text.includes(piece), piece);
   }
 });

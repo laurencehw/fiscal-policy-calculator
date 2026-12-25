@@ -34,7 +34,7 @@ test("the gap sentence names which figure the scorecard error belongs to", () =>
   assert.ok(Math.abs(displayedGapPct(point, -1410) - 36.2) < 0.05);
   const text = checkedSentence(cred, point, corp.conventional.budget_window);
   assert.doesNotMatch(text, /this estimate is 32\.0% away/);
-  assert.match(text, /own window \(CY2027-2036\) and terms/);
+  assert.match(text, /own window \(calendar 2027-2036\) and terms/);
   assert.match(text, /32\.0% away/);
   assert.match(text, /36\.2% from the published number/);
 });
@@ -396,7 +396,7 @@ test("real exported presets produce the expected check and published stages", ()
   assert.equal(corpCheck.badge, "Real-policy check");
   const corpPub = publishedStage(corpInfo, corpFile.conventional.credibility, corpFile.conventional.budget_window);
   assert.ok(corpPub.kind === "published");
-  assert.match(corpPub.windowLine ?? "", /CY2027-2036/);
+  assert.match(corpPub.windowLine ?? "", /calendar 2027-2036/);
 
   const niitFile = preset("niit-expand");
   assert.ok(niitFile);

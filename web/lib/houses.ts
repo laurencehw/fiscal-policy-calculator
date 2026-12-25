@@ -1,5 +1,6 @@
 // Pure display and layout helpers for the published-estimates ledger
 // (site_data/estimates.json). Nothing here rescales or converts a published figure.
+import { yearsText } from "./comparisonYears";
 import { money, possessive, spokenSource } from "./format";
 import { publishedText } from "./publishedRange";
 import type { PublishedScore } from "./scoreparts";
@@ -130,7 +131,7 @@ export function reasonsFor(
       out.push({
         code: "window",
         label: REASONS.window.label,
-        summary: `Covers ${record.window.label}. This calculator covers ${calc.window}.`,
+        summary: `Covers ${yearsText(record.window.label)}. This calculator covers ${calc.window}.`,
         derived: true,
       });
     }

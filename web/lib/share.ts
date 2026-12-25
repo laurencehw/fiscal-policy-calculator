@@ -69,6 +69,13 @@ export function longDate(iso: string): string {
   return `${d} ${MONTH_NAMES[m - 1]} ${y}`;
 }
 
+/** A source's date as a reader sees it: "2026-07" → "July 2026". Any other form is printed as it is. */
+export function monthYear(date: string | null | undefined): string {
+  const text = (date ?? "").trim();
+  const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(text);
+  return match ? `${MONTH_NAMES[Number(match[2]) - 1]} ${match[1]}` : text;
+}
+
 /**
  * The sentence an old link gets, or null when the link is current or carries
  * no version. A link from before the current scores date was made on figures

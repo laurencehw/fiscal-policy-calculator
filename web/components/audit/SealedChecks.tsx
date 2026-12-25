@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { dollarGapText, missFor } from "@/lib/audit";
+import { yearsText } from "@/lib/comparisonYears";
 import { money } from "@/lib/format";
 import { FIGURE_TIERS } from "@/lib/tiers";
 import type { MissExplanations, SealedBattery } from "@/lib/types";
@@ -42,7 +43,8 @@ export function SealedChecks({
                 <td>
                   {r.name.replace(/^Tax Foundation /, "")}
                   <span className="cite">
-                    {r.source_url ? <a href={r.source_url}>{r.source}</a> : r.source}, {r.window}
+                    {r.source_url ? <a href={r.source_url}>{r.source}</a> : r.source}
+                    {r.window ? `, ${yearsText(r.window)}` : ""}
                   </span>
                   <MissDisclosure miss={missFor(misses, r.case_id)} />
                 </td>
