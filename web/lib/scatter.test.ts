@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { evidence } from "./data";
+import { evidence, scorecardEntries } from "./data";
 import { CLASS_STYLE, FRAME, bandPolygon, domain, points, scaler, ticks } from "./scatter";
 
 const rows = evidence().out_of_sample_rows;
@@ -15,6 +15,11 @@ test("one point per out-of-sample row, every class styled", () => {
     assert.ok(p.cy >= FRAME.top && p.cy <= FRAME.height - FRAME.bottom);
   }
   for (const c of Object.keys(evidence().out_of_sample_classes)) assert.ok(CLASS_STYLE[c], c);
+});
+
+test("every point has a name for its label", () => {
+  const names = new Map(scorecardEntries().map((e) => [e.policy_id, e.policy_name]));
+  for (const r of rows) assert.ok(names.get(r.policy_id), r.policy_id);
 });
 
 test("a point's error matches its distance from the 45-degree line", () => {

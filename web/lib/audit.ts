@@ -189,7 +189,7 @@ export function tierCards(ev: Evidence, sealed: SealedBattery | null): TierCard[
       within_15pct: null,
       within_25pct: null,
       reading:
-        `Published scores locked on ${longDate(s.lock_date)} before the model was run against them, never used to fix the model, and never pooled with the other tiers. ` +
+        `Published scores locked on ${longDate(s.lock_date)} before the model was run against them, never used to fix the model, and never averaged with the other groups. ` +
         `They are few (${s.scored} scored of ${s.entered} entered, including ${s.tax_cuts_entered} ${cutWord}), and any row read for a fix leaves the set.`,
       notes: [],
       lock_date: s.lock_date,
@@ -206,7 +206,7 @@ export function tierCards(ev: Evidence, sealed: SealedBattery | null): TierCard[
     const factor = oos.corporate_credit_factor !== undefined ? ` (${oos.corporate_credit_factor.toFixed(3)})` : "";
     const within25 = wf.within_25pct !== undefined ? ` (${wf.within_25pct} of ${wf.n} within 25%)` : "";
     oosNotes.push(
-      `The corporate rows are not fully independent: their credit factor${factor} is calibrated to Tax Foundation and Penn Wharton estimates of other corporate rate changes. Without the factor, this tier averages ${gapPct(wf.mean_abs_error)}${within25}.`,
+      `The corporate rows are not fully independent: their credit factor${factor} is calibrated to Tax Foundation and Penn Wharton estimates of other corporate rate changes. Without the factor, this group averages ${gapPct(wf.mean_abs_error)}${within25}.`,
     );
   }
   if (oos.distinct_designs !== undefined) {
@@ -232,7 +232,7 @@ export function tierCards(ev: Evidence, sealed: SealedBattery | null): TierCard[
     within_15pct: oos.within_15pct,
     within_25pct: oos.within_25pct ?? null,
     reading:
-      "Each row is built bottom-up, with no constant fitted to its target, and I registered it before it was first scored. Later, I studied where these rows missed to fix the model. That makes this tier closer to a development set than to a sealed test.",
+      "Each row is built bottom-up, with no constant fitted to its target, and I registered it before it was first scored. Later, I studied where these rows missed to fix the model. That makes this group closer to a practice set than to a blind test.",
     notes: oosNotes,
     ...(oos.distinct_designs !== undefined ? { distinct_designs: oos.distinct_designs } : {}),
     ...(oos.by_design !== undefined ? { by_design_mean_abs_error: oos.by_design.mean_abs_error } : {}),

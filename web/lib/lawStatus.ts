@@ -14,9 +14,12 @@ export function isArchived(status: LawStatus | null | undefined): boolean {
   return Boolean(status?.pre_2025_law);
 }
 
-/** Statuses worth a chip in a list. "Proposed" is the default reading, so lists leave it out. */
+/**
+ * Statuses worth a chip in a list. "Proposed" is the default reading, so lists leave it
+ * out, except on an archived proposal, whose score starts from an older law.
+ */
 export function chipWorthy(status: LawStatus | null | undefined): status is LawStatus {
-  return Boolean(status && status.status !== "proposed");
+  return Boolean(status && (status.status !== "proposed" || status.pre_2025_law));
 }
 
 /**
@@ -35,6 +38,16 @@ export function chipText(status: LawStatus): string {
   if (status.status === "struck_down") return "Struck down by the Supreme Court";
   if (status.status === "hypothetical") return "Hypothetical";
   return "Proposed, not enacted";
+}
+
+/**
+ * The chip in a list, where nothing else on the row says what the score starts from. On an
+ * archived proposal nobody enacted, that matters more than where the proposal stands; its
+ * own page says both.
+ */
+export function listChipText(status: LawStatus): string {
+  if (status.status === "proposed" && status.pre_2025_law) return `Scored${againstPhrase(status)}`;
+  return chipText(status);
 }
 
 type Basis = Pick<LawStatus, "pre_2025_law" | "scored_against">;

@@ -20,12 +20,15 @@ export function Checked({
   cred,
   point,
   window,
+  measured,
   published,
   id,
 }: {
   cred: Credibility | null;
   point: number;
   window: string;
+  /** The older law or tariffs the score is measured against, when it is not the CBO baseline. */
+  measured?: string | null;
   published?: EstimateIdentity | null;
   id?: string;
 }) {
@@ -38,7 +41,7 @@ export function Checked({
       <span className="tag">Checked against</span>
       {published ? <EstimateTag identity={published} /> : null}
       <p>
-        {checkedSentence(cred, point, window)}
+        {checkedSentence(cred, point, window, measured)}
         {extra ? ` ${extra}` : ""}
       </p>
       {closest.length ? (

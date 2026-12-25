@@ -94,7 +94,7 @@ function resolveTier(cred: Credibility | null | undefined, publisher?: string | 
   noScoreReason?: boolean;
 } {
   if (!cred) {
-    return { tier: "none", tierLabel: "", limitation: "The tier is named on each proposal." };
+    return { tier: "none", tierLabel: "", limitation: "Each proposal names the kind of check it had." };
   }
   const own = cred.own_row_tier?.trim();
   if (own) {
@@ -190,8 +190,8 @@ export function estimateIdentity(result: IdentityResult, kind: IdentityKind): Es
       window: "",
       baseline: baselinePhrase(result.baseline_vintage),
       tier: "none",
-      tierLabel: "tiers kept separate",
-      limitation: "Benchmark checks are reported in separate tiers. Tiers are never pooled into one accuracy figure.",
+      tierLabel: "groups kept separate",
+      limitation: "I report the checks in separate groups and never average the groups into one accuracy figure.",
     };
   }
   const { tier, tierLabel, limitation, benchId, classBand, withheldClass, noScoreReason } = resolveTier(

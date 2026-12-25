@@ -272,7 +272,14 @@ export async function PresetBody({ id }: { id: string }) {
       )}
       {descriptionRest ? <p className="sentence">{descriptionRest}</p> : null}
 
-      <Checked id="checked" cred={c.credibility} point={headline} window={c.budget_window} published={published} />
+      <Checked
+        id="checked"
+        cred={c.credibility}
+        point={headline}
+        window={c.budget_window}
+        measured={measured}
+        published={published}
+      />
 
       <nav aria-label="On this page" className="jumpnav">
         {jumps.map((link) => (

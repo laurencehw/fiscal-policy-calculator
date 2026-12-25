@@ -176,7 +176,7 @@ export function directionNote(ev: Evidence): string {
 
 /** Format one pre-registered or unfitted slice cell from the Python report's own figures. */
 export function sliceCellText(cell: EvidenceSliceCell): string {
-  if (cell.n === 0 || cell.mean_abs_error === null) return "n = 0";
+  if (cell.n === 0 || cell.mean_abs_error === null) return "None";
   if (cell.n === 1) return `1 row: ${gapPct(cell.mean_abs_error)}`;
 
   const rowWord = cell.n === 1 ? "row" : "rows";
@@ -191,7 +191,7 @@ export function sliceCellText(cell: EvidenceSliceCell): string {
 
 /** Format one sealed slice cell by listing each row's gap without averaging. */
 export function sealedCellText(cell: SealedSliceCell): string {
-  if (cell.n === 0 || cell.gaps.length === 0) return "n = 0";
+  if (cell.n === 0 || cell.gaps.length === 0) return "None";
   const rowWord = cell.n === 1 ? "row" : "rows";
   return `${cell.n} ${rowWord}: ${cell.gaps.map(gapPct).join(", ")}`;
 }

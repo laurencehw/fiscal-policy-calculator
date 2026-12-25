@@ -109,7 +109,12 @@ export function closestLabel(figures: readonly ClosestFigure[]): string {
  * attach it to "this estimate". Not every check runs on the published
  * estimate's years, so the sentence names both windows where they differ.
  */
-export function checkedSentence(cred: Credibility, point: number, window: string): string {
+export function checkedSentence(
+  cred: Credibility,
+  point: number,
+  window: string,
+  measured: string | null = null,
+): string {
   const published = cred.own_row_official_billions;
   if (published === null) {
     const reason = noScoreReason(cred);
@@ -139,7 +144,8 @@ export function checkedSentence(cred: Credibility, point: number, window: string
   }
   return (
     `Published score ${money(published)}${tier}. ${check} ` +
-    `The figure above is scored on ${window} against this site's baseline, so it sits ${pct(shown)} from the published number.`
+    `The figure above is scored on ${window} against ${measured ?? "this site's baseline"}, ` +
+    `so it sits ${pct(shown)} from the published number.`
   );
 }
 

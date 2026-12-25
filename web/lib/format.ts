@@ -73,8 +73,10 @@ export function direction(billions: number): string {
   return "leaves the deficit unchanged";
 }
 
+/** A percentage, with no minus sign on one that rounds to zero. */
 export function pct(value: number, digits = 1): string {
-  return `${value.toFixed(digits)}%`;
+  const text = value.toFixed(digits);
+  return `${Number(text) === 0 ? text.replace("-", "") : text}%`;
 }
 
 /**

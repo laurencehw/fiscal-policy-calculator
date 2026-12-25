@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { gapPhrase, headlinePair, surtaxTable, blindLog } from "@/lib/cbo2027";
+import { referenceLink } from "@/lib/errata";
 import { money } from "@/lib/format";
+import { longDate } from "@/lib/share";
 import type { Cbo2027Blind } from "@/lib/types";
 
 /** The first-look card: the question, the two approved paragraphs, a link to the rows. */
@@ -47,7 +49,8 @@ export function Cbo2027Section({ blind }: { blind: Cbo2027Blind }) {
       <p>
         I locked the rules for this test before CBO published <em>Options for Reducing the Deficit: 2027 to 2036</em>,
         entered every row the calculator could express before scoring any of them, and froze the result on{" "}
-        {blind.scored_on}. The figures below are that frozen result. Later changes to the calculator do not alter them.
+        {longDate(blind.scored_on)}. The figures below are that frozen result. Later changes to the calculator do not
+        alter them.
       </p>
       <div className="tablescroll">
         <table className="sheet bench">
@@ -185,7 +188,14 @@ export function Cbo2027Section({ blind }: { blind: Cbo2027Blind }) {
       <ul>
         {log.studied.map((g) => (
           <li key={`${g.date}-${g.why}`}>
-            {g.date}: {g.labels.join("; ")}. {g.labels.length > 1 ? g.why.replace(/^Its gap was/, "Their gaps were") : g.why}
+            {longDate(g.date)}: {g.labels.join("; ")}.{" "}
+            {g.labels.length > 1 ? g.why.replace(/^Its gap was/, "Their gaps were") : g.why}
+            {g.record ? (
+              <>
+                {" "}
+                <a href={referenceLink(g.record)!.href}>Read the record</a>.
+              </>
+            ) : null}
           </li>
         ))}
       </ul>

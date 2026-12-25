@@ -389,24 +389,25 @@ ENTERED_ON_TAXABLE_INCOME_IN_ERROR: frozenset[str] = frozenset({
 #: (``sealed.py`` rule 3). **One rule:** a row retires on the day its gap is
 #: studied to diagnose a miss or choose a fix, whether or not a code change
 #: follows. A retired row keeps its place, and its number, in the original
-#: dated result (:data:`ARCHIVE_JSON`); only later readings are not blind.
+#: dated result (:data:`ARCHIVE_JSON`); only later readings are not blind. The
+#: Audit page prints each reason, so it is a sentence for a reader; the file
+#: that records the study is in :data:`STUDY_RECORD`.
 RETIRED_FROM_BLIND: dict[str, tuple[str, str]] = {
     case_id: (
         "2026-12-11",
-        "Its gap was read to find the income-column entry error "
-        "(REVIEW_cbo_options_2027_blind.md, outturn).",
+        "Its gap was read to find the income column I had entered wrongly.",
     )
     for case_id in sorted(ENTERED_ON_TAXABLE_INCOME_IN_ERROR)
 }
 RETIRED_FROM_BLIND["cbo2027_opt47_gains_at_death"] = (
     "2026-12-11",
-    "Its gap was studied in lane BT1's reconciliation of the gains-at-death "
-    "inputs (BT1_gains_at_death_level.md, outturn). No code change followed.",
+    "Its gap was studied while I compared the two inputs for gains at death. "
+    "That study changed no code.",
 )
 RETIRED_FROM_BLIND["cbo2027_opt41_employer_health_income_only"] = (
     "2026-12-11",
-    "Its gap was studied in lane BT2's measurement of premium dollars above "
-    "the limits (BT2_employer_health_premium_path.md, outturn). No code change followed.",
+    "Its gap was studied while I measured how many premium dollars lie above "
+    "the limits. That study changed no code.",
 )
 for _case_id in (
     "cbo2027_opt37_all_rates_2pp",
@@ -416,17 +417,33 @@ for _case_id in (
 ):
     RETIRED_FROM_BLIND[_case_id] = (
         "2026-12-11",
-        "Its gap was studied in lane BT3's diagnosis against CBO's income by "
-        "bracket and taxable gains (BT3_top_of_distribution_base.md, outturn). "
-        "No code change followed.",
+        "Its gap was studied against CBO's figures for income by tax bracket and "
+        "for taxable gains. That study changed no code.",
     )
 del _case_id
 RETIRED_FROM_BLIND["cbo2027_opt51_corporate_rate_2pp"] = (
     "2026-12-23",
     "Its gap was read while corporate rate changes moved to CBO's February 2026 "
-    "receipts (REVIEW_corporate_receipts.md, outturn). That changed the receipts, "
-    "and the revenue per point of rate stayed as it was.",
+    "receipts. The factor for tax credits, set earlier from two other estimates, "
+    "did not change.",
 )
+
+#: The file that records the study behind each retirement, for the link on Audit.
+STUDY_RECORD: dict[str, str] = {
+    **dict.fromkeys(
+        sorted(ENTERED_ON_TAXABLE_INCOME_IN_ERROR),
+        "planning/lanes/REVIEW_cbo_options_2027_blind.md",
+    ),
+    "cbo2027_opt47_gains_at_death": "planning/lanes/BT1_gains_at_death_level.md",
+    "cbo2027_opt41_employer_health_income_only": (
+        "planning/lanes/BT2_employer_health_premium_path.md"
+    ),
+    "cbo2027_opt37_all_rates_2pp": "planning/lanes/BT3_top_of_distribution_base.md",
+    "cbo2027_opt37_top4_brackets_2pp": "planning/lanes/BT3_top_of_distribution_base.md",
+    "cbo2027_opt37_top2_brackets_2pp": "planning/lanes/BT3_top_of_distribution_base.md",
+    "cbo2027_opt45_ltcg_qdiv_2pp": "planning/lanes/BT3_top_of_distribution_base.md",
+    "cbo2027_opt51_corporate_rate_2pp": "planning/lanes/REVIEW_corporate_receipts.md",
+}
 
 
 def corrected_entry(case: SealedCase) -> SealedCase | None:
@@ -519,6 +536,7 @@ __all__ = [
     "ENTERED_ON_TAXABLE_INCOME_IN_ERROR",
     "REPEAT_DESIGNS",
     "RETIRED_FROM_BLIND",
+    "STUDY_RECORD",
     "VINTAGE",
     "WINDOW_FIRST_YEAR",
     "blind_cases",

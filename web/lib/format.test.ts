@@ -8,6 +8,7 @@ import {
   dollars,
   listOf,
   money,
+  pct,
   plainDescription,
   possessive,
   presetDisplayName,
@@ -35,6 +36,13 @@ test("a signed number loses its sign when it prints as zero", () => {
   assert.equal(signed(-0.002, 3), "-0.002");
   assert.equal(signed(12.4, 0), "+12");
   assert.equal(signed(0, 2), "0.00");
+});
+
+test("a percentage has no minus sign when it prints as zero", () => {
+  assert.equal(pct(-0.0004, 2), "0.00%");
+  assert.equal(pct(-0.32, 2), "-0.32%");
+  assert.equal(pct(8.4), "8.4%");
+  assert.equal(pct(0), "0.0%");
 });
 
 test("an amount takes the article it has when read aloud", () => {

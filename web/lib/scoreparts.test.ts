@@ -80,6 +80,11 @@ test("the gap sentence names both sets of years when the check ran on others tha
       "The model run on its other terms for FY2026-2035, +$1,155.6B, is 1.1% away from it. " +
       "The figure above is scored on FY2026-2035 against this site's baseline, so it sits 36.7% from the published number.",
   );
+  // An archived proposal or a tariff is not measured against the CBO baseline.
+  assert.match(
+    checkedSentence(cred, 740.3, "FY2026-2035", "pre-2025 law"),
+    / The figure above is scored on FY2026-2035 against pre-2025 law, so it sits 36\.7% from the published number\.$/,
+  );
   // An export from before the years were recorded claims nothing about them.
   assert.match(
     checkedSentence({ ...cred, own_row_scored_window: undefined }, 740.3, "FY2026-2035"),

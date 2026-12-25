@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { gapPct } from "@/lib/audit";
+import { pluralClass } from "@/lib/takeaway";
 import type { MethodModule } from "@/lib/types";
 
 const REPO_BLOB_BASE = "https://github.com/laurencehw/fiscal-policy-calculator/blob";
@@ -16,8 +17,8 @@ export function ModuleReference({ modules, sourceCommit }: Props) {
     <section id="module-reference">
       <h2>Module reference</h2>
       <p>
-        Each module below lists what it computes, the parameters it reads, its held-out score checks, its shortcuts,
-        and where its code lives.
+        Each module below lists what it computes, the parameters it reads, its option checks, its shortcuts, and where
+        its code lives.
       </p>
 
       <nav aria-label="Engine modules" className="jumpnav">
@@ -76,7 +77,7 @@ export function ModuleReference({ modules, sourceCommit }: Props) {
               <div className="methodval">
                 {mod.validation.map((item) => (
                   <p key={item.key} className="note">
-                    <b>Option check:</b> {item.label}, {item.n} {item.n === 1 ? "case" : "cases"},{" "}
+                    <b>Option checks:</b> {pluralClass(item.label)}, {item.n} {item.n === 1 ? "case" : "cases"},{" "}
                     {gapPct(item.mean_abs_error)} average gap.
                   </p>
                 ))}

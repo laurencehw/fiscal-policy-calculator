@@ -388,7 +388,7 @@ CBO_SCORE_MAP = {
         # `preset_ids.SCORE_ONLY_ALIAS_ID_BY_LABEL`, not in
         # `LEGACY_LABEL_ALIASES` -- see that dict for why.
         "official_score": -367.9,
-        "source": "Tax Foundation (Options 3.0, Option 25)",
+        "source": "Tax Foundation (Options 3.0, Option 25, calendar 2027-2036)",
         "source_date": "2026-07",
         "source_url": (
             "https://taxfoundation.org/tax-reform-guide/option/"
@@ -436,7 +436,7 @@ CBO_SCORE_MAP = {
         # which is scored on CBO's own baseline. On today's law the module puts
         # the same repeal at -\\$337.6B over FY2026-2035.
         "official_score": -207.2,
-        "source": "Tax Foundation (Options 3.0, Option 27)",
+        "source": "Tax Foundation (Options 3.0, Option 27, calendar 2027-2036)",
         "source_date": "2026-07",
         "source_url": (
             "https://taxfoundation.org/tax-reform-guide/option/"
@@ -1210,7 +1210,7 @@ PRESET_POLICIES = {
     "📋 Keep the $40K SALT Cap After 2029": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "The July 2025 law raised the cap on the state and local tax deduction to \\$40,000, rising 1% a year through 2029 and phased down above \\$500K of income. The cap then drops back to \\$10,000 in 2030. This keeps the higher cap and its phasedown going after 2029 at the same 1% a year. It costs nothing until 2030. No published score is on file.",
+        "description": "Keep the higher cap on the state and local tax deduction after 2029, when it is due to drop back to \\$10,000. The July 2025 law raised the cap to \\$40,000 for 2025, rising 1% a year through 2029 and phased down above \\$500K of income. This keeps the cap, its phasedown and the 1% yearly rise. It costs nothing until 2030. No published score is on file.",
         "is_tcja": False,
         "is_corporate": False,
         "is_expenditure": True,
@@ -1239,7 +1239,7 @@ PRESET_POLICIES = {
     "📋 Keep No Tax on Tips After 2028 ($52B)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "The July 2025 law lets workers deduct up to \\$25,000 of qualified tips a year for 2025 through 2028. This keeps the deduction after 2028. CBO and JCT put the cost at \\$52B over FY2025-2034 (pub. 61466). This calculator prices it from what filers claimed for 2025 (Treasury: more than 7.5 million returns, averaging more than \\$7,000).",
+        "description": "Keep the deduction for up to \\$25,000 of qualified tips a year after 2028, when it is due to end. The July 2025 law created it for 2025 through 2028. CBO and JCT put the cost at \\$52B over FY2025-2034 (pub. 61466). This calculator prices it from what filers claimed for 2025 (Treasury: more than 7.5 million returns, averaging more than \\$7,000).",
         "is_tcja": False,
         "is_corporate": False,
         "is_expenditure": True,
@@ -1249,7 +1249,7 @@ PRESET_POLICIES = {
     "📋 Keep No Tax on Overtime After 2028 ($137B)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "The July 2025 law lets workers deduct the premium part of overtime pay, up to \\$12,500 a year (\\$25,000 for couples), for 2025 through 2028. This keeps the deduction after 2028. CBO and JCT put the cost at \\$137B over FY2025-2034 (pub. 61466). This calculator prices it from what filers claimed for 2025 (Treasury: more than 29 million returns, averaging more than \\$3,100).",
+        "description": "Keep the deduction for the premium part of overtime pay, up to \\$12,500 a year (\\$25,000 for couples), after 2028, when it is due to end. The July 2025 law created it for 2025 through 2028. CBO and JCT put the cost at \\$137B over FY2025-2034 (pub. 61466). This calculator prices it from what filers claimed for 2025 (Treasury: more than 29 million returns, averaging more than \\$3,100).",
         "is_tcja": False,
         "is_corporate": False,
         "is_expenditure": True,
@@ -1259,7 +1259,7 @@ PRESET_POLICIES = {
     "📋 Keep the Senior Deduction After 2028 ($129B)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "The July 2025 law gives people 65 and over an extra \\$6,000 deduction for 2025 through 2028, phased out above \\$75,000 of income (\\$150,000 for couples). This keeps it after 2028. CBO and JCT put the cost at \\$129B over FY2025-2034 (pub. 61466). This calculator prices it from what filers claimed for 2025 (Treasury: more than 35 million returns, averaging more than \\$7,500).",
+        "description": "Keep the extra \\$6,000 deduction for people 65 and over after 2028, when it is due to end. The July 2025 law created it for 2025 through 2028, and it phases out above \\$75,000 of income (\\$150,000 for couples). CBO and JCT put the cost at \\$129B over FY2025-2034 (pub. 61466). This calculator prices it from what filers claimed for 2025 (Treasury: more than 35 million returns, averaging more than \\$7,500).",
         "is_tcja": False,
         "is_corporate": False,
         "is_expenditure": True,
@@ -1269,7 +1269,7 @@ PRESET_POLICIES = {
     "📋 Keep the Car-Loan Interest Deduction After 2028 ($66B)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "The July 2025 law lets buyers of new US-assembled cars deduct up to \\$10,000 of loan interest a year for 2025 through 2028, on loans made after 2024. This keeps the deduction after 2028. CBO and JCT put the cost at \\$66B over FY2025-2034 (pub. 61466). This calculator prices it from what filers claimed for 2025 (Treasury: more than 1.4 million returns, averaging more than \\$1,800).",
+        "description": "Keep the deduction for up to \\$10,000 a year of interest on loans for new US-assembled cars after 2028, when it is due to end. The July 2025 law created it for 2025 through 2028, for loans made after 2024. CBO and JCT put the cost at \\$66B over FY2025-2034 (pub. 61466). This calculator prices it from what filers claimed for 2025 (Treasury: more than 1.4 million returns, averaging more than \\$1,800).",
         "is_tcja": False,
         "is_corporate": False,
         "is_expenditure": True,

@@ -9,6 +9,7 @@ import { money, possessive, spokenSource } from "./format";
 import { plottedRecords } from "./houses";
 import { publishedText } from "./publishedRange";
 import type { PublishedScore } from "./scoreparts";
+import { longDate } from "./share";
 import { FIGURE_TIERS, TUNING_STRESS_TEST } from "./tiers";
 import type {
   Credibility,
@@ -201,7 +202,7 @@ export function historyItems(ev: Evidence, sealed: SealedBattery | null): { lead
   if (sealed && sealed.rows.length) {
     items.push({
       lead: "Blind tests.",
-      body: `On ${sealed.summary.lock_date} I locked ${sealed.rows.length} published scores and promised not to fix the model against them. Their gaps stay visible on purpose.`,
+      body: `On ${longDate(sealed.summary.lock_date)} I locked ${sealed.rows.length} published scores and promised not to fix the model against them. Their gaps stay visible on purpose.`,
     });
   }
   return items;

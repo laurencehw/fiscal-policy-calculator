@@ -374,14 +374,14 @@ test("recordTag, statusNote, estimatesSummary, recordLabel, figureText and basis
   );
   assert.equal(
     recordTag({ estimate_id: "a__pwbm_2024", is_scorecard_target: false }, { tierKey: "reconstruction", calibratedIds: ids }),
-    "calibrated to",
+    "used to set the calculator",
   );
-  // Another edition from a calibrated organization is not itself calibrated to.
+  // Another edition from the same organization was not used.
   assert.equal(
     recordTag({ estimate_id: "a__tf_2026", is_scorecard_target: false }, { tierKey: "reconstruction", calibratedIds: ids }),
     "",
   );
-  // Both scorecard target and calibrated to: scorecard wording wins.
+  // A benchmark that was also used keeps the benchmark's wording.
   assert.equal(
     recordTag({ estimate_id: "a__tf_2024", is_scorecard_target: true }, { tierKey: "reconstruction", calibratedIds: ids }),
     "this calculator's benchmark",

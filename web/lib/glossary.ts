@@ -2,7 +2,7 @@
 import { FIGURE_TIER_KEYS, FIGURE_TIERS, RETIRED_TIER } from "./tiers";
 import type { GlossaryEntry, GlossaryFile, Parameter, ParameterProvenance } from "./types";
 
-export const BENCHMARK_TIERS_GROUP = "Benchmark tiers";
+export const BENCHMARK_TIERS_GROUP = "Kinds of check";
 
 export type GlossaryParameterValue = {
   id: string;

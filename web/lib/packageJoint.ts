@@ -122,7 +122,7 @@ const TIER_WORDS: Record<string, [string, string, string, string]> = {
   ],
 };
 
-/** Which tiers the scored rows sit in, e.g. "Mixes tiers: 1 option check, 3 real-policy checks." */
+/** Which kinds of check the scored rows had, e.g. "Mixes kinds of check: 1 option check, 3 real-policy checks." */
 export function tierSentence(tiers: Record<string, number>): string {
   const keys = [...Object.keys(TIER_WORDS), ...Object.keys(tiers).filter((k) => !(k in TIER_WORDS))].filter((k) => tiers[k]);
   const words = (k: string, n: number) => (TIER_WORDS[k] ? TIER_WORDS[k][n === 1 ? 0 : 1] : k);
@@ -132,7 +132,7 @@ export function tierSentence(tiers: Record<string, number>): string {
     const lead = n === 1 ? "The one I score is" : n === 2 ? "Both are" : `All ${n} are`;
     return `${lead} ${TIER_WORDS[k] ? TIER_WORDS[k][n === 1 ? 3 : 2] : k}.`;
   }
-  return `Mixes tiers: ${keys.map((k) => `${tiers[k]} ${words(k, tiers[k])}`).join(", ")}.`;
+  return `Mixes kinds of check: ${keys.map((k) => `${tiers[k]} ${words(k, tiers[k])}`).join(", ")}.`;
 }
 
 const LIMIT = 4;

@@ -450,7 +450,7 @@ export function isCloseMatchATest(tierKey: FigureTierKey): TierTestAnswer {
 /** The caveat beside the who-pays share, in the words of lib/whoPays.ts. */
 export function whoPaysCaveat({ engine, publishedBy }: Pick<LabWhoPays, "engine" | "publishedBy">): string {
   const split = {
-    microsim: "The split comes from a separate calculation on a file of tax returns.",
+    microsim: "The split comes from a separate calculation on a file of 2023 tax returns, built from Census survey data and adjusted to match IRS totals.",
     score: "The split is the score's own, added up family by family.",
     synthetic: "The split is approximate, so read it for the pattern.",
     published: `The split is from ${publishedBy}.`,

@@ -138,11 +138,11 @@ test("nothing to show under two policies or when none is scored", () => {
   assert.deepEqual(interactionNotes(rows, ["top-rate-39-6"], joint), []);
 });
 
-test("the tier sentence names every tier it mixes", () => {
+test("the sentence names every kind of check it mixes", () => {
   assert.equal(tierSentence({ fitted: 2 }), "Both are set from existing figures.");
   assert.equal(
     tierSentence({ reconstruction: 3, out_of_sample: 1 }),
-    "Mixes tiers: 1 option check, 3 real-policy checks.",
+    "Mixes kinds of check: 1 option check, 3 real-policy checks.",
   );
   assert.equal(tierSentence({ out_of_sample: 1 }), "The one I score is an option check.");
   assert.equal(tierSentence({ reconstruction: 1 }), "The one I score is a real-policy check.");

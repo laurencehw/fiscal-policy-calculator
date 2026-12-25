@@ -412,7 +412,7 @@ export default function AuditPage() {
           The chart plots each option check beside its published score. A point on the dashed line is
           exact, and the further a point sits from the line, the larger the gap.
         </p>
-        <OutOfSampleScatter ev={ev} />
+        <OutOfSampleScatter ev={ev} names={Object.fromEntries(entries.map((e) => [e.policy_id, e.policy_name]))} />
       </section>
 
       {sealed ? (
@@ -478,8 +478,8 @@ export default function AuditPage() {
             than as an official score.
           </li>
           <li>
-            <b>Conventional ten-year scores only.</b> Every tier checks the conventional ten-year estimate. The view
-            with economic feedback is not checked against published dynamic scores.
+            <b>Conventional ten-year scores only.</b> Every check here is of the conventional ten-year estimate. The
+            view with economic feedback is not checked against published dynamic scores.
           </li>
           <li>
             <b>A small gap on one kind of policy does not carry over to another kind, to cuts, or to much larger

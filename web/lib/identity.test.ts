@@ -204,11 +204,11 @@ test("the published tag carries the published figure's own window, not the page'
   assert.equal(publishedWindow(null), "");
 });
 
-test("the audit identity names the baseline and keeps tiers separate", () => {
+test("the audit identity names the baseline and keeps the groups separate", () => {
   const identity = estimateIdentity({ baseline_vintage: "February 2026" }, "audit");
   assert.equal(identity.kind, "audit");
   assert.equal(identity.window, "");
-  assert.equal(identityLine(identity), "This calculator · benchmark audit · CBO Feb 2026 baseline · tiers kept separate");
+  assert.equal(identityLine(identity), "This calculator · benchmark audit · CBO Feb 2026 baseline · groups kept separate");
   assert.equal(shortProducer(identity), "audit");
   assert.equal(tierBadge(identity), null);
 });

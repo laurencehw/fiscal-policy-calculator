@@ -9,6 +9,7 @@ import {
   currentLawFigure,
   currentLawLine,
   isArchived,
+  listChipText,
   scoredAgainst,
 } from "./lawStatus";
 import { buildCatalog, preset, presets, presetsByArea } from "./data";
@@ -42,7 +43,7 @@ test("an archived score that starts from an older law names that law", () => {
   assert.match(baselineGapNote(superseded)!, /P\.L\. 119-21/);
 });
 
-test("lists chip every status but proposed", () => {
+test("lists chip every status but a live proposal's", () => {
   assert.equal(chipWorthy(superseded), true);
   assert.equal(chipWorthy(proposed), false);
   assert.equal(chipWorthy(null), false);
@@ -52,6 +53,18 @@ test("lists chip every status but proposed", () => {
   const made: LawStatus = { ...proposed, status: "hypothetical", label: "Hypothetical" };
   assert.equal(chipWorthy(made), true);
   assert.equal(chipText(made), "Hypothetical");
+});
+
+test("a list marks an archived proposal nobody enacted by the law its score starts from", () => {
+  const archived: LawStatus = { ...proposed, pre_2025_law: true };
+  assert.equal(chipWorthy(archived), true);
+  assert.equal(listChipText(archived), "Scored against pre-2025 law");
+  // Its own page still says where the proposal stands.
+  assert.equal(chipText(archived), "Proposed, not enacted");
+  assert.equal(listChipText(superseded), chipText(superseded));
+  for (const info of presets()) {
+    if (isArchived(info.status)) assert.equal(chipWorthy(info.status), true, info.id);
+  }
 });
 
 test("every proposal says where it stands, and a note does not repeat its chip", () => {

@@ -69,7 +69,7 @@ export function CompareView({ ids: raw }: { ids: string | string[] | undefined }
           <Link href={compareHref([...DEFAULT_PAIR])}>
             {nameOf(DEFAULT_PAIR[0])} beside {nameOf(DEFAULT_PAIR[1])}
           </Link>
-          . Each has its own published score, with no constant fitted to it.
+          . Each has a published score, and I did not tune the calculator to either one.
         </p>
       )}
     </div>

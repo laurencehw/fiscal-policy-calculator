@@ -1,10 +1,16 @@
+import { gapPct } from "@/lib/audit";
+import { capitalized, money } from "@/lib/format";
+import { pluralClass } from "@/lib/takeaway";
 import type { Evidence } from "@/lib/types";
 import { CLASS_STYLE, FRAME, bandPolygon, domain, points, scaler, ticks } from "@/lib/scatter";
 
 const tickLabel = (v: number) => (v >= 1000 ? `$${v / 1000}T` : `$${v}B`);
 
-/** Plan C3: each pre-registered row, model against published, on log scales. Server-rendered SVG. */
-export default function OutOfSampleScatter({ ev }: { ev: Evidence }) {
+/**
+ * Each option check, the calculator's score beside the published one, on log scales. Server-rendered SVG.
+ * `names` gives each row's name, which the report itself does not carry.
+ */
+export default function OutOfSampleScatter({ ev, names }: { ev: Evidence; names: Record<string, string> }) {
   const rows = ev.out_of_sample_rows;
   const dom = domain(rows);
   const s = scaler(dom);
@@ -12,10 +18,7 @@ export default function OutOfSampleScatter({ ev }: { ev: Evidence }) {
   const [lo, hi] = dom;
   const bottom = FRAME.height - FRAME.bottom;
   const right = FRAME.width - FRAME.right;
-  const label = (slug: string) => {
-    const l = ev.out_of_sample_classes[slug]?.label ?? slug;
-    return l[0].toUpperCase() + l.slice(1);
-  };
+  const label = (slug: string) => capitalized(pluralClass(ev.out_of_sample_classes[slug]?.label ?? slug));
   return (
     <figure className="oosscatter">
       <svg
@@ -24,9 +27,9 @@ export default function OutOfSampleScatter({ ev }: { ev: Evidence }) {
         aria-labelledby="oos-scatter-title oos-scatter-desc"
         style={{ width: "100%", height: "auto", maxWidth: FRAME.width }}
       >
-        <title id="oos-scatter-title">{`Model against published score for ${rows.length} option checks`}</title>
+        <title id="oos-scatter-title">{`The calculator's score beside the published score for ${rows.length} option checks`}</title>
         <desc id="oos-scatter-desc">
-          {`Both axes are ten-year magnitudes on log scales. Points on the diagonal match the published score exactly. ${ev.out_of_sample.within_15pct} of ${rows.length} sit inside the inner band (within 15%) and ${ev.out_of_sample.within_25pct} inside the outer band (within 25%).`}
+          {`Both axes show the size of a ten-year score on a log scale. On the diagonal the two scores are equal. ${ev.out_of_sample.within_15pct} of ${rows.length} sit inside the inner band (within 15%) and ${ev.out_of_sample.within_25pct} inside the outer band (within 25%).`}
         </desc>
         <polygon points={bandPolygon(dom, 0.25)} fill="var(--grid)" opacity={0.6} />
         <polygon points={bandPolygon(dom, 0.15)} fill="var(--grid)" />
@@ -51,7 +54,7 @@ export default function OutOfSampleScatter({ ev }: { ev: Evidence }) {
           fill="var(--muted)"
           fontFamily="var(--label)"
         >
-          Published score (ten-year, absolute)
+          Size of the published score, ten years
         </text>
         <text
           transform={`translate(14 ${(FRAME.top + bottom) / 2}) rotate(-90)`}
@@ -60,11 +63,11 @@ export default function OutOfSampleScatter({ ev }: { ev: Evidence }) {
           fill="var(--muted)"
           fontFamily="var(--label)"
         >
-          Model score
+          Size of the calculator&apos;s score, ten years
         </text>
         {pts.map((p) => {
           const st = CLASS_STYLE[p.class] ?? { color: "var(--muted)", shape: "circle" as const };
-          const tip = `${p.policy_id}: model ${p.model.toFixed(1)}, published ${p.published.toFixed(1)} ($B), ${p.error}% apart`;
+          const tip = `${names[p.policy_id] ?? p.policy_id}: calculator ${money(p.model)}, published ${money(p.published)}, ${gapPct(p.error)} apart`;
           return st.shape === "square" ? (
             <rect
               key={p.policy_id}
@@ -112,9 +115,8 @@ export default function OutOfSampleScatter({ ev }: { ev: Evidence }) {
             ))}
         </ul>
         <p className="source">
-          Dashed line: model equals published. Shaded bands: within 15% (darker) and within 25%. Every point is a
-          prediction registered before its published score was compared. Source: the calculator&apos;s validation
-          report.
+          On the dashed line the two scores are equal. The shaded bands show gaps within 15% (darker) and within 25%.
+          I registered each option before I first scored it. Source: the calculator&apos;s validation report.
         </p>
       </figcaption>
     </figure>
