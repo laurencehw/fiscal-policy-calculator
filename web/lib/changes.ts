@@ -132,15 +132,15 @@ export const CHANGE_REASONS: Record<string, { text: string; href: string }> = {
     href: `${REPO}/262`,
   },
   "2026-11-17:corporate-28pct": {
-    text: "Two changes the same day, shown here as one: the preset is now scored against current law, and the corporate module's credit factor was recalibrated",
+    text: "Two changes the same day, shown here as one: the proposal is now scored against current law, and the corporate module's credit factor was recalibrated",
     href: `${REPO}/260`,
   },
   "2026-11-17:corporate-15pct": {
-    text: "Two changes the same day, shown here as one: the preset is now scored against current law, and the corporate module's credit factor was recalibrated",
+    text: "Two changes the same day, shown here as one: the proposal is now scored against current law, and the corporate module's credit factor was recalibrated",
     href: `${REPO}/260`,
   },
   "2026-12-12:corporate-15pct": {
-    text: "The preset is now the rate cut alone: it had also extended 100% bonus depreciation, which P.L. 119-21 already made permanent",
+    text: "The proposal is now the rate cut alone: it had also extended 100% bonus depreciation, which P.L. 119-21 already made permanent",
     href: `${REPO}/376`,
   },
 };

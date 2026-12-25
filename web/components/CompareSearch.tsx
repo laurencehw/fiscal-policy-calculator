@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { areaTitle } from "@/lib/areas";
 import { MAX_COMPARE, compareHref, toggleId } from "@/lib/compare";
 
 export type CompareOption = { id: string; name: string; area: string };
@@ -43,7 +44,7 @@ export function CompareSearch({ options, ids }: { options: CompareOption[]; ids:
               <Link href={compareHref(toggleId(ids, option.id))} onClick={() => setQuery("")}>
                 Add {option.name}
               </Link>
-              <span className="tag">{option.area}</span>
+              <span className="tag">{areaTitle(option.area)}</span>
             </li>
           ))}
         </ul>

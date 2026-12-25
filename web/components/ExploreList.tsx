@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { EstimateTag } from "@/components/EstimateTag";
+import { ILLUSTRATIVE_CHIP_NOTE, areaNote, areaTitle } from "@/lib/areas";
 import { MAX_COMPARE, compareHref, toggleId } from "@/lib/compare";
 import {
   arrange,
@@ -19,7 +20,7 @@ import {
 } from "@/lib/explore";
 import { money } from "@/lib/format";
 import type { EstimateIdentity } from "@/lib/identity";
-import { ARCHIVED_AREA, ARCHIVED_NOTE, chipWorthy, currentLawLine } from "@/lib/lawStatus";
+import { chipWorthy, currentLawLine } from "@/lib/lawStatus";
 import { publishedText } from "@/lib/publishedRange";
 import { FIGURE_TIERS } from "@/lib/tiers";
 import { LawChip } from "@/components/LawStatus";
@@ -170,8 +171,8 @@ export function ExploreList({
         {groups.flatMap((group) => [
           group.area ? (
             <li key={group.area} className="exploresection">
-              <h2>{group.area}</h2>
-              {group.area === ARCHIVED_AREA ? <p className="note">{ARCHIVED_NOTE}</p> : null}
+              <h2>{areaTitle(group.area)}</h2>
+              {areaNote(group.area) ? <p className="note">{areaNote(group.area)}</p> : null}
             </li>
           ) : null,
           ...group.rows.map((row) => (
@@ -192,7 +193,7 @@ export function ExploreList({
                   {row.illustrative && sort !== "topic" ? (
                     <>
                       {" "}
-                      <span className="tierbadge illustrativechip" title="An illustrative, unfitted reconstruction: read its figure as a sketch, not a score.">
+                      <span className="tierbadge illustrativechip" title={ILLUSTRATIVE_CHIP_NOTE}>
                         Illustrative
                       </span>
                     </>

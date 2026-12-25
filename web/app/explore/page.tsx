@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ExploreList } from "@/components/ExploreList";
+import { ILLUSTRATIVE_AREA } from "@/lib/areas";
 import { manifest, preset, presetsByArea } from "@/lib/data";
 import { gapWords, type ExploreRow, type ExploreTier } from "@/lib/explore";
 import { presetDisplayName } from "@/lib/format";
@@ -10,7 +11,7 @@ import { rangePlace } from "@/lib/publishedRange";
 
 export const metadata: Metadata = pageMeta({
   title: "Explore",
-  description: "Every preset proposal, with its ten-year deficit effect.",
+  description: "Every proposal, with its ten-year deficit effect.",
   path: "/explore",
 });
 
@@ -48,7 +49,7 @@ export default function Explore() {
         tier,
         gapPct,
         gapWords: cred && gapPct !== null ? gapWords(cred, figure, m.budget_windows[0] ?? "") : undefined,
-        illustrative: group.area.startsWith("Illustrative"),
+        illustrative: group.area === ILLUSTRATIVE_AREA,
       };
     }),
   );

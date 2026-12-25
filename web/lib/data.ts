@@ -10,6 +10,7 @@ import type { BaselineFile } from "./baseline";
 import type { BudgetAnatomyFile } from "./anatomy";
 import type { ChangesFile } from "./changes";
 import { INDEX_NOTE, orderSnapshots, type Snapshot, type SnapshotIndex, type SnapshotIndexEntry } from "./research";
+import { ILLUSTRATIVE_AREA } from "./areas";
 import { ARCHIVED_AREA, isArchived } from "./lawStatus";
 import type { BuildRow, Cbo2027Blind, ErrataEntry, ErrataFile, EstimatesFile, Evidence, GlossaryFile, Manifest, MethodsModulesFile, MissExplanations, Parameter, ParametersFile, PresetEstimates, ScorecardEntry, SealedBattery, PresetFile, PresetInfo, ResultViews, ScoreResult, StatesData, TrackerIndex, TrackerRow, ValuesArchetype, YearlyEffect } from "./types";
 
@@ -246,7 +247,7 @@ export const AREA_WITHOUT_BUILD_ROW: Record<string, string> = {
   "ss-payroll-rate-13-4": "Payroll / Social Security",
   "ss-retirement-age-68": "Payroll / Social Security",
   "irs-enforcement-high-income": "IRS enforcement",
-  "drug-reform-comprehensive": "Illustrative - unfitted reconstructions",
+  "drug-reform-comprehensive": ILLUSTRATIVE_AREA,
   "carbon-tax-25": "Climate / energy",
   "ira-clean-energy-extend": "Climate / energy",
 };
@@ -281,7 +282,7 @@ export function presetsByArea(): { area: string; presets: PresetInfo[] }[] {
  * surface that names it (Explore, Home, Compare), whatever its benchmark tier.
  */
 export function isIllustrative(id: string): boolean {
-  return presetsByArea().some((group) => group.area.startsWith("Illustrative") && group.presets.some((p) => p.id === id));
+  return presetsByArea().some((group) => group.area === ILLUSTRATIVE_AREA && group.presets.some((p) => p.id === id));
 }
 
 export function valuesArchetypes(): ValuesArchetype[] {

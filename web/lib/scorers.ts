@@ -43,7 +43,7 @@ export const PEER_SCORERS: readonly PeerScorer[] = [
     url: "https://home.treasury.gov/policy-issues/tax-policy/office-of-tax-analysis",
     role: "The Office of Tax Analysis analyzes the effects of existing tax law and of alternative tax programs, and publishes Treasury's estimates of how the tax burden is distributed.",
     relation:
-      "Several presets are checked against Treasury's published estimates of the administration's revenue proposals.",
+      "Several scores are checked against Treasury's published estimates of the administration's revenue proposals.",
     goThere: "For the administration's own revenue estimates and Treasury's distribution tables.",
     source_urls: ["https://home.treasury.gov/policy-issues/tax-policy/office-of-tax-analysis"],
     verified_date: "2026-12-07",

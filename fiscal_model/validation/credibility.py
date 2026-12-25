@@ -152,7 +152,7 @@ POLICY_TYPE_TO_TIER1_CLASS: dict[str, str] = {
 #: sentence that sat here ("holdout labels follow the locked post-2026-05-02
 #: regression protocol...") was an audit note, meaningless to a reader, and it
 #: opened the Limitations block of every preset page. The protocol is stated in
-#: ``holdout.py`` and on the Methods page.
+#: ``holdout.py``.
 _ALL_RESULTS_LIMITATIONS: list[str] = []
 
 #: What a preset with no published row of its own says about its module, in
@@ -161,8 +161,8 @@ _ALL_RESULTS_LIMITATIONS: list[str] = []
 #: so "Comprehensive Drug Reform" printed caveats about the -$500B, -$15B and
 #: -$100B targets of three other presets.
 _NO_OWN_ROW_LIMITATION = (
-    "No published score is on file for this exact policy. The benchmark rows for "
-    "the module that scores it, with their own caveats, are on the Methods page."
+    "No published score is on file for this exact policy. How the calculator does "
+    "on other policies with published scores is on the Audit page."
 )
 
 

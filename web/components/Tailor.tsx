@@ -48,7 +48,7 @@ const RATE_PICKS = [-2, -1, 1, 2, 5];
 /**
  * One-tap realization elasticities for capital gains. 0.72 is the module's frozen
  * persistent response; lower values are where most published scorers sit for large
- * increases at the top (the sealed Tax Foundation row on the Methods page), higher
+ * increases at the top (the sealed Tax Foundation row on the Audit page), higher
  * values put the revenue peak below today's rate.
  */
 const CGE_PICKS: { value: number; label: string }[] = [
@@ -521,13 +521,13 @@ function Result({
       />
       {match ? null : (
         <p className="note">
-          The budget page draws preset proposals year by year. A custom run is not carried there, so that link opens the
-          budget without an overlay.
+          The budget page can draw a proposal from Explore year by year. A custom run is not carried there, so that link
+          opens the budget without an overlay.
         </p>
       )}
       {match ? (
         <p className="note">
-          This is the same policy as the <a href={`/explore/${match.id}`}>{match.name}</a> preset
+          This is the same policy as <a href={`/explore/${match.id}`}>{match.name}</a> on Explore
           {match.published ? ", so its published score applies" : ""}.
         </p>
       ) : null}

@@ -64,7 +64,7 @@ async function engineHeaders(request?: Request): Promise<Record<string, string>>
 /** POST ``payload`` to the engine at ``path`` and relay its answer in the site's terms. */
 export async function forward(path: string, payload: unknown, request?: Request): Promise<NextResponse> {
   const base = engineBase();
-  if (!base) return refuse(503, "Live scoring is not connected yet. Presets on Explore still work.");
+  if (!base) return refuse(503, "Live scoring is not connected yet. The proposals on Explore still work.");
   const headers = await engineHeaders(request);
 
   let response: Response;

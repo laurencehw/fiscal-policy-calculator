@@ -36,9 +36,9 @@ The calculator scores fiscal policy proposals through a three-stage pipeline:
 | IRS Enforcement | \$5B a year more for audits (-\$85B after its cost), the 2022 law's IRS money (archived) | 2 |
 | Trade / Tariffs | Universal 10%, China 60%, autos 25%, steel and aluminum 25%, reciprocal tariffs | 5 |
 | Climate / Energy | IRA clean-energy credit repeal, carbon tax (\$25 and \$50/ton), EV credit repeal, IRA credit extension | 5 |
-| *Illustrative — unfitted reconstructions* | Expanded drug negotiation, universal insulin cap, international reference pricing, comprehensive drug reform, restoring IRS funding | 5 |
+| *Illustrative figures* | Expanded drug negotiation, universal insulin cap, international reference pricing, comprehensive drug reform, restoring IRS funding | 5 |
 
-The last group is listed last on Explore and Build and says what it is: unfitted reconstructions, not validated scores. No constant is fitted to a published figure for any of them. Only two of the five have one: the insulin cap misses its by 39%, and the one for IRS funding is a rough range. Each preset's own distance from its published figure — or the absence of one — is printed beneath it on the page. Nothing was removed from any registry, so their share links and frozen assignment links still score. Plus fully custom policy design with adjustable parameters.
+The last group comes after the other live groups on Explore and Build, under a note that calls its figures rough sketches and asks readers not to quote them as estimates. No constant is fitted to a published figure for any of them. Only two of the five have one: the insulin cap misses its by 39%, and the one for IRS funding is a rough range. Each proposal's page compares its score with the published figure, or says that none was found. Nothing was removed from any registry, so their share links and frozen assignment links still score. Plus fully custom policy design with adjustable parameters.
 
 ### Navigation and URLs
 

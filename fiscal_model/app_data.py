@@ -893,10 +893,11 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Extend the 2017 tax law's individual and estate provisions beyond the 2025 sunset. "
-            "Includes the rate cuts, the doubled standard deduction, the \\$10K SALT cap, the "
-            "20 percent business income deduction and the larger child tax credit. Business "
-            "provisions and interest on the added debt are left out."
+            "Keep the 2017 tax law's individual and estate provisions after 2025, when they were "
+            "due to expire. They include the rate cuts, the doubled standard deduction, the "
+            "\\$10,000 cap on the deduction for state and local taxes, the 20% deduction for "
+            "business income and the larger child tax credit. Business provisions and interest on "
+            "the added debt are left out."
         ),
         "is_tcja": True,
         "tcja_type": "full",
@@ -905,8 +906,9 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Extend the 2017 tax law's individual and estate provisions, without the \\$10K cap "
-            "on the deduction for state and local taxes. Dropping the cap adds about \\$1.2T."
+            "Keep the 2017 tax law's individual and estate provisions after 2025, but without its "
+            "\\$10,000 cap on the deduction for state and local taxes. Dropping the cap adds about "
+            "\\$1.2T."
         ),
         "is_tcja": True,
         "tcja_type": "no_salt",
@@ -915,8 +917,9 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Extend only the individual rate cuts, and no other part of the 2017 tax law. "
-            "CRS R48286 Table 1, \"Reduced Individual Tax Rates\": \\$2,159B over FY2025-2034."
+            "Keep only the 2017 tax law's cuts in individual tax rates after 2025, and let its other "
+            "individual provisions expire. Published estimate: costs \\$2,159B over FY2025-2034 (CBO "
+            "and the Joint Committee on Taxation, as printed in CRS report R48286)."
         ),
         "is_tcja": True,
         "tcja_type": "rates_only",
@@ -982,7 +985,11 @@ PRESET_POLICIES = {
     "🏠 Estate Tax: Extend TCJA (CBO: $167B)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Keep ~\\$14M exemption (vs \\$6.4M if TCJA expires). Costs ~\\$167B over 10 years.",
+        "description": (
+            "Keep the 2017 tax law's higher estate tax exemption, about \\$14 million a person, after "
+            "2025, when it was due to fall by about half. Published estimate: costs \\$167B over "
+            "FY2025-2034 (CBO, as printed in CRS report R48286)."
+        ),
         "is_tcja": False,
         "is_corporate": False,
         "is_credit": False,
@@ -1104,7 +1111,12 @@ PRESET_POLICIES = {
     "⚖️ AMT: Extend TCJA Relief ($1.36T)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Extend TCJA's higher AMT exemptions (\\$88K single, \\$137K married filing jointly) past 2025. Published estimate: about \\$1.36T over ten years (CRS R48286 Table 1, transcribing CBO).",
+        "description": (
+            "Keep the 2017 tax law's higher exemptions from the alternative minimum tax after 2025, "
+            "when they were due to fall. In 2025 they were \\$88,100 for a single person and "
+            "\\$137,000 for a couple. Published estimate: costs about \\$1.36T over FY2025-2034 (CBO, "
+            "as printed in CRS report R48286)."
+        ),
         "is_tcja": False,
         "is_corporate": False,
         "is_amt": True,
@@ -1135,7 +1147,11 @@ PRESET_POLICIES = {
     "🏥 Restore ACA Enhanced PTCs ($350B)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Bring back the enhanced premium tax credits from ARPA and the IRA, which lapsed at the end of 2025. CBO and JCT put restoring them permanently at \\$350B over FY2026-2035 (pub. 61734, September 2025).",
+        "description": (
+            "Bring back the larger premium tax credits that were in force from 2021 through 2025 for "
+            "people who buy health insurance on the Affordable Care Act marketplaces. CBO and JCT put "
+            "restoring them for good at \\$350B over FY2026-2035 (pub. 61734, September 2025)."
+        ),
         "is_tcja": False,
         "is_corporate": False,
         "is_ptc": True,
@@ -1144,7 +1160,11 @@ PRESET_POLICIES = {
     "🏥 Repeal ACA Premium Credits": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Repeal all ACA premium tax credits. CBO's February 2026 baseline projects 13.4 million people with subsidized marketplace coverage in 2026.",
+        "description": (
+            "End the tax credits that lower the price of health insurance on the Affordable Care Act "
+            "marketplaces. CBO's February 2026 baseline projects 13.4 million people with subsidized "
+            "marketplace coverage in 2026."
+        ),
         "is_tcja": False,
         "is_corporate": False,
         "is_ptc": True,
@@ -1377,7 +1397,10 @@ PRESET_POLICIES = {
     "🌍 Pillar Two Adoption": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Adopt the OECD Pillar Two 15% global minimum tax.",
+        "description": (
+            "Adopt the 15% global minimum tax on large multinational companies that the OECD calls "
+            "Pillar Two."
+        ),
         "is_tcja": False,
         "is_international": True,
         "international_type": "pillar_two",
@@ -1385,7 +1408,14 @@ PRESET_POLICIES = {
     "🌍 Biden International Package (-$632B)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "The full Biden international package: per-country GILTI at 21%, FDII repeal and the UTPR. Published estimate: raises about \\$632B over ten years (Treasury, FY2025 Green Book subtotal).",
+        "description": (
+            "The foreign-income proposals in President Biden's budget for fiscal 2025, together: a "
+            "21% minimum tax on the profits of foreign subsidiaries, worked out country by country; "
+            "the end of the export deduction (FDII); and the undertaxed profits rule, which takes "
+            "deductions away from companies whose group pays less than 15% in some country. "
+            "Published estimate: raises about \\$632B over ten years (Treasury, FY2025 Green Book "
+            "subtotal)."
+        ),
         "is_tcja": False,
         "is_international": True,
         "international_type": "biden_full",
@@ -1427,7 +1457,10 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Let Medicare choose 50 drugs a year for price negotiation instead of 20, and drop the waiting period for newer drugs. No published score of this design is on file. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it."
+            "Let Medicare choose 50 drugs a year for price negotiation instead of 20, and drop the "
+            "waiting period for newer drugs. No published score of this design is on file, so nothing "
+            "here checks the calculator's figure. Illustrative: read it as a sketch, and don't quote "
+            "it as an estimate."
         ),
         "is_tcja": False,
         "is_pharma": True,
@@ -1438,7 +1471,10 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "A \\$35 a month insulin cap for Medicare and private insurance. A cost-sharing cap shifts costs onto plans, so CBO scores it as adding about \\$11B to the deficit over ten years. Illustrative: an unfitted reconstruction a long way from that published figure, shown for the shape of the policy rather than as an estimate of it."
+            "A \\$35 a month cap on what people with Medicare or private insurance pay for insulin. A "
+            "cap on what patients pay moves the cost to their plans, so CBO scores it as adding about "
+            "\\$11B to the deficit over ten years. Illustrative: the calculator's figure is a long way "
+            "from CBO's, so read it as a sketch, and don't quote it as an estimate."
         ),
         "is_tcja": False,
         "is_pharma": True,
@@ -1449,7 +1485,10 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Cap Medicare drug prices at 120% of the OECD average. No published budget score of this design is on file. Illustrative: an unfitted reconstruction, shown for the shape of the policy rather than as an estimate of it."
+            "Cap what Medicare pays for brand-name drugs at 120% of the average price in other OECD "
+            "countries. No published budget score of this design is on file, so nothing here checks "
+            "the calculator's figure. Illustrative: read it as a sketch, and don't quote it as an "
+            "estimate."
         ),
         "is_tcja": False,
         "is_pharma": True,
@@ -1460,7 +1499,11 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Expanded negotiation, a universal insulin cap and manufacturer discounts together. No official score of the three combined was found. The nearest published figures are much smaller components (CBO put the IRA's own negotiation at \\$98.5B over FY2022-2031). The figure shown is this calculator's own estimate. Illustrative: shown for the shape of the policy rather than as an estimate of it."
+            "Expanded negotiation, a universal insulin cap and manufacturer discounts together. No "
+            "official score of the three combined was found. The nearest published figures are for "
+            "single parts: CBO put the 2022 law's own negotiation at \\$98.5B over FY2022-2031. "
+            "Illustrative: read the calculator's figure as a sketch, and don't quote it as an "
+            "estimate."
         ),
         "is_tcja": False,
         "is_pharma": True,
@@ -1546,7 +1589,9 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Full repeal of the IRA clean energy tax credits. Published estimate: about \\$851B over FY2025-2034 (Tax Foundation, McBride, House Oversight testimony, May 2025)."
+            "End all of the clean-energy tax credits in the Inflation Reduction Act of 2022. "
+            "Published estimate: raises about \\$851B over FY2025-2034 (Tax Foundation, House "
+            "Oversight testimony, May 2025)."
         ),
         "is_tcja": False,
         "is_climate": True,
@@ -1575,7 +1620,7 @@ PRESET_POLICIES = {
     "🌱 Repeal EV Credits (-$182B)": {
         "rate_change": 0.0,
         "threshold": 0,
-        "description": "Repeal the \\$7,500 clean-vehicle credit (sec. 30D) and the commercial clean-vehicle credit (sec. 45W). Published estimate: JCT put ending these credits at about \\$182B over FY2025-2034 (JCX-35-25), in its score of P.L. 119-21.",
+        "description": "Repeal the \\$7,500 clean-vehicle credit (sec. 30D) and the commercial clean-vehicle credit (sec. 45W). Published estimate: JCT put ending these credits at about \\$182B over FY2025-2034 (JCX-35-25), in its score of the July 2025 law.",
         "is_tcja": False,
         "is_climate": True,
         "climate_type": "repeal_ev",
@@ -1584,7 +1629,9 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Extend the IRA clean energy credits five years beyond the 2032 sunset. No official score was found. The published figures cover the credits as enacted or their repeal, not a five-year extension. The figure shown is this calculator's own estimate."
+            "Keep the clean-energy tax credits in the Inflation Reduction Act of 2022 for five more "
+            "years after 2032. No official score was found: the published figures cover the credits "
+            "as enacted, or their repeal. The figure shown is this calculator's own estimate."
         ),
         "is_tcja": False,
         "is_climate": True,

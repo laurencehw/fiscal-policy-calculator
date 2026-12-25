@@ -35,8 +35,8 @@ _THRESHOLD = (
 )
 _NO_ROW = (
     "No published score is on file for this exact policy, so the gap to a "
-    "published figure cannot be measured. How this kind of policy fares against "
-    "published scores is on the Methods page."
+    "published figure cannot be measured. How the calculator does on other "
+    "policies with published scores is on the Audit page."
 )
 _IRS_OPEN_POINTS = (
     "CBO's report leaves three points of its method open, and I settled them with "
@@ -97,11 +97,6 @@ _PUBLISHED_TCJA_AMOUNTS = (
     "figures is not a test. For 2035, the year after their figures end, it "
     "keeps the growth rate of 2031 to 2034."
 )
-_ESTATE = (
-    "The estate base is a size distribution fitted to IRS estate-tax returns. "
-    "Beyond a single response, the calculator leaves out changes in giving, "
-    "lifetime gifts and estate planning."
-)
 _CLAIMS = (
     "The base is what filers claimed for 2025, as the Treasury Department "
     "counted returns through the April 2026 deadline. Treasury prints those "
@@ -123,9 +118,9 @@ _CORPORATE = (
     "form are left out."
 )
 _PHARMA = (
-    "The drug-pricing module is an unfitted reconstruction. One of its "
-    "designs, the insulin cap, has a published score, and the calculator misses "
-    "that one by more than a third. Read its figures as illustrative."
+    "None of the calculator's drug-pricing figures is set to match a published "
+    "score. One of the designs, the insulin cap, has a published score, and the "
+    "calculator misses it by more than a third. Read these figures as sketches."
 )
 
 PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
@@ -149,9 +144,9 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     "across-the-board-rate-cut-5pp": (
         _NO_ROW,
         "A rate cut tests the model in the direction CBO's Options volumes never "
-        "do. The sealed tax-cut checks on the Methods page show the model "
-        "understating Tax Foundation's estimate of a top-rate cut by about 58%, "
-        "so read cuts with more caution than rises.",
+        "do. The one tax cut among the blind tests on the Audit page is a cut in "
+        "the top rate to 35%, and there the calculator gives 58% less than Tax "
+        "Foundation. Read cuts with more caution than rises.",
         _ETI,
     ),
     "middle-class-rate-cut-2pp": (_NO_ROW, _THRESHOLD, _ETI),
@@ -179,9 +174,9 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     # --- TCJA / pre-2025 law ---------------------------------------------
     "tcja-full-extension": (
-        "This preset answers a question about pre-2025 law. Against current law "
-        "(CBO's February 2026 baseline, which includes P.L. 119-21) its effect "
-        "is zero.",
+        "This proposal belongs to the law before July 2025. Measured from today's "
+        "law, which CBO's February 2026 baseline already counts, its effect is "
+        "zero.",
         _PUBLISHED_TCJA_AMOUNTS,
         "Business provisions and interest on the added debt are left out. CBO's "
         "$4.6 trillion for the law counts both.",
@@ -265,8 +260,9 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "The published estimates depend on what other countries enact. JCT's "
         "scenarios range from a revenue gain to a revenue loss, and the "
         "calculator models one of them.",
-        "The pool of undertaxed profit and the substance carve-out are single "
-        "aggregate figures.",
+        "The calculator uses one total for all the profit taxed below 15%, and one "
+        "share for the part the rules leave out because a company has workers and "
+        "buildings in the country.",
     ),
     # --- AMT ---------------------------------------------------------------
     "amt-extend-tcja-relief": (
@@ -406,9 +402,10 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "page.",
     ),
     "estate-extend-tcja": (
-        _ESTATE,
-        "This preset answers a question about pre-2025 law. The calculator is "
-        "calibrated to CBO's figure, so agreement is by construction.",
+        "The calculator does not work this score out. It puts a tenth of CBO's "
+        "$167B in every year, so its match with CBO's figure is not a test.",
+        "This proposal belongs to the law before July 2025, under which the "
+        "exemption was due to fall by about half in 2026.",
     ),
     "estate-exemption-3-5m": (
         "The published figure is JCT's estimate of a 2021 bill that also raised the "

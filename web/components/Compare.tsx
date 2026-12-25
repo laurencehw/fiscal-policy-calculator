@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { CompareChart } from "@/components/CompareChart";
 import { EstimateTag } from "@/components/EstimateTag";
+import { ILLUSTRATIVE_CHIP_NOTE } from "@/lib/areas";
 import { compareHref, difference, sharedAxis, toggleId, type CompareItem } from "@/lib/compare";
 import { gdpShareLine } from "@/lib/baseline";
 import { direction, money } from "@/lib/format";
@@ -68,7 +69,7 @@ export function Compare({ cards, buildHref = null }: { cards: CompareCard[]; bui
                 <Link href={`/explore/${item.id}`}>{item.name}</Link>
               </h2>
               {illustrative ? (
-                <span className="tierbadge illustrativechip" title="An illustrative, unfitted reconstruction: read its figure as a sketch, not a score.">
+                <span className="tierbadge illustrativechip" title={ILLUSTRATIVE_CHIP_NOTE}>
                   Illustrative
                 </span>
               ) : null}

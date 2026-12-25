@@ -4,8 +4,9 @@
 import { useEffect, useRef, useState } from "react";
 import { PackageSummary } from "@/components/PackageSummary";
 import { EstimateTag } from "@/components/EstimateTag";
+import { areaNote, areaTitle } from "@/lib/areas";
 import { cleanLabel, money, shortLabel } from "@/lib/format";
-import { ARCHIVED_AREA, ARCHIVED_NOTE, chipWorthy } from "@/lib/lawStatus";
+import { chipWorthy } from "@/lib/lawStatus";
 import { LawChip } from "@/components/LawStatus";
 import type { EstimateIdentity } from "@/lib/identity";
 import { addToPackage, calculatorGap, covered, currentLawNotes, currentLawPackage, fromQuery, listPriceStatus, philosophyResult, philosophyTotal, sameBasis, undoReplacement, type Replacement } from "@/lib/package";
@@ -292,8 +293,8 @@ export function PackageBuilder({
         </a>
         {areas.map((area) => (
           <fieldset key={area}>
-            <legend>{area}</legend>
-            {area === ARCHIVED_AREA ? <p className="note">{ARCHIVED_NOTE}</p> : null}
+            <legend>{areaTitle(area)}</legend>
+            {areaNote(area) ? <p className="note">{areaNote(area)}</p> : null}
             {rows
               .filter((r) => r.area === area)
               .map((r) => {
