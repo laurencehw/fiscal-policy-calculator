@@ -17,8 +17,11 @@ set -u
 
 project="${1:-}"
 case "$project" in
-  # The engine bundle: engine/build.py copies api.py, fiscal_model/ and
-  # classroom/ in from the repository root (see engine/build.py).
+  # The engine bundle: engine/build.py copies api.py, fiscal_model/, classroom/
+  # and site_data/presets/ in from the repository root. The proposals are left
+  # out of this list on purpose: the engine's own code writes them, so a real
+  # change to one arrives with a change to that code, and the nightly export
+  # moves only last digits.
   engine) paths=(engine api.py fiscal_model classroom scripts/vercel_ignored_build.sh) ;;
   # The site: web/ plus ../site_data, which its pages read at build time
   # (web/lib/data.ts, web/next.config.ts).
