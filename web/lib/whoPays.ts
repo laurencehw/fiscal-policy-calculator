@@ -13,6 +13,11 @@ const REASONS: Record<string, string> = {
     "I cannot yet split this kind of proposal by income. Estate tax, tariffs, international taxes and enforcement are examples. A table of zeros would look as if nobody pays, so I do not show one.",
 };
 
+/** Whether there is a table by income group to show. */
+export function hasTable(dist: Pick<Distribution, "available" | "groupings">): boolean {
+  return dist.available && Object.values(dist.groupings).some(Boolean);
+}
+
 /** Why a page has no table. The engine's own notes, where it sends any, are the better answer. */
 export function noTableReason(dist?: Pick<Distribution, "reason" | "notes"> | null): string {
   if (dist?.notes?.length) return dist.notes.join(" ");

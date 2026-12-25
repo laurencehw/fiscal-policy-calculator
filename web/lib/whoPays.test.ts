@@ -5,6 +5,7 @@ import type { DistGrouping } from "./types";
 import {
   countsShown,
   cutoffs,
+  hasTable,
   methodText,
   noTableReason,
   publishers,
@@ -210,7 +211,7 @@ test("a page with no table says why", () => {
   // Two proposals have no published split, so their pages quote the whole tax break's and link to it.
   for (const id of ["cap-employer-health-exclusion", "step-up-basis-eliminate"]) {
     const dist = views(id)!.distribution;
-    assert.equal(dist.available, false, id);
+    assert.equal(hasTable(dist), false, id);
     assert.match(
       noTableReason(dist),
       /^I found no published split for .*so there is no table here\. For the (whole tax break|tax break it would end), the Congressional Budget Office found/,
@@ -218,4 +219,7 @@ test("a page with no table says why", () => {
     );
     assert.equal(dist.sources!.length, 1, id);
   }
+  // The heading's "one year, by income group" describes a table, so it goes when the table does.
+  assert.equal(hasTable(views("top-rate-39-6")!.distribution), true);
+  assert.equal(hasTable({ available: true, groupings: {} }), false);
 });

@@ -6,6 +6,7 @@ import { money } from "@/lib/format";
 
 type Row = { year: number; value: number };
 
+/** Annual deficit effect, one bar per fiscal year. The color says which way it moves the deficit. */
 export function YearChart({ rows, label, plotId }: { rows: Row[]; label: string; plotId?: string }) {
   const axis = zeroAxis(rows.map((r) => r.value));
   return (

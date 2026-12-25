@@ -20,9 +20,8 @@ test("the February 2026 baseline deficit is $23.1T and the chart gap is the head
   assert.equal(points.length, scored.conventional.year_by_year.length);
 });
 
-test("axis labels stay short enough for a phone", () => {
-  assert.equal(axisMoney(32095), "$32T");
-  assert.equal(axisMoney(1852), "$1.9T");
+test("axis labels stay short enough for a phone and print each tick exactly", () => {
+  assert.deepEqual([0, 750, 1500, 2250, 20000].map(axisMoney), ["$0", "$750B", "$1.5T", "$2.25T", "$20T"]);
   assert.equal(axisMoney(-400), "-$400B");
 });
 
