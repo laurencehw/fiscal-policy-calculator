@@ -56,6 +56,44 @@ from fiscal_model.ui.a11y import (
 from fiscal_model.ui.charts import apply_base_layout, horizontal_legend
 from fiscal_model.ui.formatting import format_money
 
+#: The notes under each model's results. ``tests/test_older_methods_page.py``
+#: compares every figure in them with the adapter's own defaults.
+FRBUS_LITE_NOTES = """
+**FRB/US-Lite**
+
+A short set of equations whose multipliers are set to resemble the Federal
+Reserve's FRB/US model. It has not been checked against any published dynamic
+score.
+
+| Parameter | Value | Source |
+|-----------|-------|--------|
+| Spending multiplier, first year | 1.4 | FRB/US calibration |
+| Tax multiplier, first year | -0.7 | FRB/US calibration |
+| Part of a multiplier left a year later | 0.75 | FRB/US calibration |
+| Part of the effect on output kept each year | 0.65 | FRB/US calibration |
+| Crowding out | 15% for each \\$1 trillion of added debt | An assumption, with no source |
+| Revenue from extra output | 25 cents per dollar | CBO |
+
+**What it leaves out:**
+- Interest rates do not feed back into output, apart from the crowding-out term.
+- No policy changes how much people work.
+- Only a change in the corporate rate changes how much firms invest.
+"""
+
+SIMPLE_MULTIPLIER_NOTES = """
+**Simple Multiplier**
+
+Round multipliers of this calculator's own, without crowding out:
+
+| Parameter | Value |
+|-----------|-------|
+| Spending multiplier, first year | 1.0 |
+| Tax multiplier, first year | -0.5 |
+| Part of a multiplier left a year later | 0.7 |
+| Part of the effect on output kept each year | 0.65 |
+| Revenue from extra output | 25 cents per dollar |
+"""
+
 __all__ = [
     "FRBUS_LITE_MODEL_LABEL",
     "SIMPLE_MULTIPLIER_MODEL_LABEL",
@@ -469,49 +507,9 @@ def render_dynamic_scoring_tab(
         st_module.markdown("---")
         with st_module.expander("📖 Methodology Notes"):
             if isinstance(adapter, frbus_adapter_lite_cls):
-                st_module.markdown(
-                    """
-                            **FRB/US-Lite Model**
-
-                            This model uses multipliers calibrated to the Federal Reserve's FRB/US model:
-
-                            | Parameter | Value | Source |
-                            |-----------|-------|--------|
-                            | Spending Multiplier | 1.4 (year 1) | FRB/US simulations |
-                            | Tax Multiplier | -0.7 (year 1) | FRB/US simulations |
-                            | Multiplier Decay | 0.75/year | Standard assumption |
-                            | Crowding Out | 15% of deficit | Interest rate response |
-                            | Marginal Tax Rate | 25% | For revenue feedback |
-
-                            **Key Assumptions:**
-                            - Monetary policy follows Taylor rule (not at zero lower bound)
-                            - Fiscal closure via surplus ratio targeting
-                            - No supply-side effects on potential GDP, except the
-                              corporate capital-stock channel for a corporate
-                              statutory rate change
-
-                            **References:**
-                            - Coenen et al. (2012). "Effects of Fiscal Stimulus in Structural Models"
-                            - CBO (2019). "The Effects of Automatic Stabilizers on the Federal Budget"
-                            """
-                )
+                st_module.markdown(FRBUS_LITE_NOTES)
             else:
-                st_module.markdown(
-                    """
-                            **Simple Multiplier Model**
-
-                            This model uses basic Keynesian fiscal multipliers:
-
-                            | Parameter | Value |
-                            |-----------|-------|
-                            | Spending Multiplier | 1.0 |
-                            | Tax Multiplier | -0.5 |
-                            | Multiplier Decay | 0.7/year |
-                            | Marginal Tax Rate | 25% |
-
-                            This is a simplified model. For more accurate results, use FRB/US-Lite.
-                            """
-                )
+                st_module.markdown(SIMPLE_MULTIPLIER_NOTES)
 
     except Exception as e:
         st_module.error(f"Error running dynamic scoring: {e}")

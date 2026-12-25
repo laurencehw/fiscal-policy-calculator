@@ -542,7 +542,8 @@ def render_tax_policy_inputs(
                     key=KEY_TAILOR_TAX_ETI,
                     help=(
                         "How much taxable income changes in response to tax rate changes. "
-                        "The consensus estimate is **0.25** "
+                        "The best long-run estimates run from 0.12 to 0.40, and the default "
+                        "of **0.25** is about the middle "
                         "([Saez, Slemrod & Giertz 2012](https://eml.berkeley.edu/~saez/saez-slemrod-giertzJEL12.pdf)). "
                         "Higher = more behavioral response = less revenue."
                     ),

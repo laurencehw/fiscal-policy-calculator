@@ -282,7 +282,8 @@ def _render_salt_section(
     col1, col2 = st_module.columns(2)
     with col1:
         st_module.markdown(
-            f"**Current law (TCJA):** \\$10,000 SALT cap\n\n"
+            "**With a \\$10,000 SALT cap** (the law from 2018 to 2024, and again "
+            "from 2030)\n\n"
             f"- {profile.pct_itemizers * 100:.1f}% of {state_name} filers itemize\n"
             f"- Average SALT deduction (itemizers): \\${profile.avg_salt_deduction_itemizers:,.0f}\n"
             f"- Effective combined state+local rate: {profile.effective_salt_rate * 100:.1f}%"
@@ -297,7 +298,7 @@ def _render_salt_section(
             db=db,
         )
         with col2:
-            st_module.markdown("**If SALT cap were lifted (pre-TCJA law):**")
+            st_module.markdown("**With no SALT cap** (the law before 2018)")
             st_module.markdown(
                 f"- Affected filers: \\~{result_lift.affected_filers:.1f}M\n"
                 f"- Avg deduction increase: \\${result_lift.avg_deduction_change:,.0f}\n"
@@ -306,6 +307,11 @@ def _render_salt_section(
             )
     except Exception:
         pass
+
+    st_module.caption(
+        "From 2025 to 2029 the cap is about \\$40,000, and it shrinks to \\$10,000 at "
+        "high incomes. This comparison does not cover those years."
+    )
 
     # Cross-state SALT comparison
     with st_module.expander("SALT impact across all 10 states", expanded=False):
@@ -326,8 +332,8 @@ def _render_salt_section(
                 hide_index=True,
             )
             st_module.caption(
-                "Revenue effect of lifting SALT cap entirely. "
-                "Positive = federal revenue gain; negative = revenue loss."
+                "The yearly effect on federal revenue of removing a \\$10,000 cap. "
+                "A minus means less revenue."
             )
         except Exception as exc:
             st_module.warning(f"Could not compute cross-state SALT comparison: {exc}")

@@ -23,6 +23,13 @@ from fiscal_model.ui.helpers import escape_markdown_dollars
 
 _CALIBRATION_SESSION_KEY = "_dist_tab_calibration_cache"
 
+#: Who pays for the 2025 tariffs. The figures are in the Ask assistant's note
+#: ``yale_budget_lab_tariffs.md``, which was checked against this page.
+_YALE_TARIFFS_APRIL_2025 = (
+    "https://budgetlab.yale.edu/research/where-we-stand-fiscal-economic-and-"
+    "distributional-effects-all-us-tariffs-enacted-2025-through-april"
+)
+
 
 def _render_calibration_warning(st_module: Any, policy: Any) -> None:
     """
@@ -447,17 +454,20 @@ def _render_tariff_consumer_impact(st_module: Any, policy: Any) -> None:
     """
     Render consumer impact section for tariff policies.
 
-    Shows consumer cost estimates, household impact, retaliation costs,
-    and distributional effects by income quintile.
+    Shows the cost to consumers, the average per household and the exports lost
+    to retaliation. There is no split by income: the chart that stood here
+    multiplied typed-in incomes by typed-in spending shares, so it drew the same
+    bars for every tariff.
     """
     st_module.markdown("---")
     st_module.subheader("🏷️ Consumer Price Impact")
 
     st_module.markdown(
         "<div class='info-box'>"
-        "💡 <strong>How tariffs affect consumers:</strong> Tariffs increase consumer prices. "
-        "The pass-through rate determines how much of the tariff cost falls on consumers vs. importers. "
-        "Tariffs are regressive — lower-income households spend a larger share of income on tariff-affected goods."
+        "💡 <strong>How tariffs affect consumers:</strong> Tariffs raise consumer prices, and they take "
+        "a larger share of income from poorer households. For all the tariffs in place on April 2, 2025, the "
+        f"<a href='{_YALE_TARIFFS_APRIL_2025}'>Yale Budget Lab</a> put the yearly cost at 4.0% of disposable "
+        "income for the second-lowest tenth of households and 1.6% for the top tenth."
         "</div>",
         unsafe_allow_html=True,
     )
@@ -489,68 +499,7 @@ def _render_tariff_consumer_impact(st_module: Any, policy: Any) -> None:
             help="Estimated export losses from trading partner retaliation",
         )
 
-    # Quintile distribution of consumer costs (regressive impact)
-    st_module.subheader("Consumer Cost by Income Quintile")
-    st_module.markdown(
-        "Tariffs are regressive: lower-income households spend a larger share of income on tariff-affected goods "
-        "(clothing, footwear, appliances, vehicles)."
-    )
-
-    # Define quintile characteristics
-    # Median incomes by quintile (approximate from IRS SOI)
-    median_incomes = {
-        "Lowest Quintile": 15_000,
-        "Second Quintile": 35_000,
-        "Middle Quintile": 55_000,
-        "Fourth Quintile": 85_000,
-        "Top Quintile": 200_000,
-    }
-
-    # Regressivity: share of income spent on tariff-affected goods
-    # (Conservative: tariffs mainly affect consumer goods, not services)
-    spending_shares = {
-        "Lowest Quintile": 0.035,      # 3.5% of income
-        "Second Quintile": 0.028,      # 2.8%
-        "Middle Quintile": 0.022,      # 2.2%
-        "Fourth Quintile": 0.017,      # 1.7%
-        "Top Quintile": 0.009,         # 0.9%
-    }
-
-    # Calculate household consumer costs by quintile
-    quintile_costs = {}
-    for quintile_name, median_income in median_incomes.items():
-        share = spending_shares[quintile_name]
-        cost = median_income * share
-        quintile_costs[quintile_name] = cost
-
-    # Create bar chart
-    fig_quintile = go.Figure()
-    quintile_names = list(quintile_costs.keys())
-    costs = list(quintile_costs.values())
-
-    fig_quintile.add_trace(
-        go.Bar(
-            x=quintile_names,
-            y=costs,
-            marker_color="#e74c3c",
-            text=[f"${c:,.0f}" for c in costs],
-            textposition="outside",
-            showlegend=False,
-        )
-    )
-
-    apply_base_layout(
-        fig_quintile,
-        xaxis_title="Income Group",
-        yaxis_title="Annual Consumer Cost ($)",
-        height=350,
-        meta={"description": "Bar chart showing tariff consumer costs by income quintile, demonstrating regressive impact on lower-income households"},
-    )
-
-    st_module.plotly_chart(fig_quintile, width="stretch")
-
-    # Pass-through rate caption
     st_module.caption(
-        f"Consumer cost estimates assume {pass_through_rate*100:.0f}% tariff pass-through to prices "
-        "(Amiti, Redding & Weinstein 2019)."
+        f"The cost assumes that {pass_through_rate * 100:.0f}% of a tariff reaches consumer prices. "
+        "That share is this app's own assumption, and the score does not depend on it."
     )

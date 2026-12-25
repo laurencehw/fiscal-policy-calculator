@@ -101,8 +101,9 @@ def render_input_guardrails(st_module: Any, tax_inputs: dict[str, Any]) -> None:
         )
     elif eti > 0.5:
         st_module.warning(
-            f"⚠️ ETI of {eti:.2f} is above the typical academic range (0.1–0.4). "
-            "CBO uses 0.25. Results may overstate behavioral responses."
+            f"⚠️ ETI of {eti:.2f} is above the best long-run estimates "
+            "(0.12–0.40). The default is 0.25. Results may overstate behavioral "
+            "responses."
         )
 
     # Check income threshold. Very high thresholds don't drive the effect to
@@ -175,7 +176,7 @@ def get_confidence_context(st_module: Any, policy: Any, result: Any) -> str:
     - A confidence headline keyed to the **tier** of the benchmark row behind
       the policy: fitted (calibrated, bookkeeping), unfitted reconstruction,
       pre-registered out-of-sample, or no row at all.
-    - The ETI used and its academic range
+    - The ETI used and the range of the best long-run estimates
     - Whether dynamic scoring was enabled
     - The baseline vintage
     - The badge's own one-line validation note, with the figures
@@ -199,7 +200,7 @@ def get_confidence_context(st_module: Any, policy: Any, result: Any) -> str:
         context = f"""
 **Confidence:** {confidence}
 
-- **Elasticity (ETI):** {eti:.2f} (academic range: 0.1–0.4, CBO consensus: 0.25)
+- **Elasticity (ETI):** {eti:.2f} (best long-run estimates: 0.12–0.40)
 - **Dynamic scoring:** {'Enabled' if dynamic_scoring else 'Static only'}
 - **Baseline:** CBO Feb 2026 economic assumptions
 """
