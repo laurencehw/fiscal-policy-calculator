@@ -144,9 +144,11 @@ class TestGenerateTextReport:
         text = report.generate_text_report()
         assert "NOTES" in text
 
-    def test_contains_uncertainty_range(self, report):
-        text = report.generate_text_report()
-        assert "Uncertainty" in text or "CI" in text
+    def test_low_and_high_are_not_called_a_confidence_interval(self, report):
+        text = " ".join(report.generate_text_report().split())
+        assert "Low to High Estimate:" in text
+        assert "the two estimates are not a confidence interval" in text
+        assert text.count("confidence interval") == 1
 
     def test_dynamic_report_contains_economic_effects(self, dynamic_report):
         text = dynamic_report.generate_text_report()

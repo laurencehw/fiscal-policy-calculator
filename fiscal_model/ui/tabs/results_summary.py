@@ -2939,7 +2939,7 @@ def render_charts_block(st_module: Any, scored: Any, result_data: dict[str, Any]
                 fill="toself",
                 fillcolor="rgba(44, 160, 44, 0.15)",
                 line=dict(color="rgba(255,255,255,0)"),
-                name="Uncertainty range",
+                name="Low to high estimate",
                 showlegend=True,
             )
         )
@@ -2966,8 +2966,8 @@ def render_charts_block(st_module: Any, scored: Any, result_data: dict[str, Any]
             ChartDescription(
                 title="Cumulative Deficit Impact",
                 summary=(
-                    "Line chart with a shaded uncertainty band showing the "
-                    "running total deficit impact across the budget window."
+                    "Line chart of the running total deficit impact across the "
+                    "budget window, shaded from the low to the high estimate."
                 ),
                 data_rows=format_currency_rows(
                     (str(int(year)), float(val))
@@ -2976,8 +2976,10 @@ def render_charts_block(st_module: Any, scored: Any, result_data: dict[str, Any]
             ),
         )
         st_module.caption(
-            "Shaded area shows uncertainty range. "
-            "Uncertainty grows over time, consistent with CBO methodology."
+            "The shaded area runs from the low to the high estimate. Each adds or "
+            "subtracts a set share of the year's effect, and the share grows with "
+            "time. The shares are this app's own assumption and do not measure "
+            "accuracy."
         )
 
 

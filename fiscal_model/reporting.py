@@ -70,7 +70,7 @@ class BudgetReport:
             lines.append(f"Economic Feedback:          {self.result.revenue_feedback_10yr:>12,.1f}")
         lines.append(f"10-Year Net Cost:           {self.result.total_10_year_cost:>12,.1f}")
         lines.append("")
-        lines.append(f"Uncertainty Range (90% CI): {np.sum(self.result.low_estimate):>10,.1f} to "
+        lines.append(f"Low to High Estimate:       {np.sum(self.result.low_estimate):>12,.1f} to "
                     f"{np.sum(self.result.high_estimate):,.1f}")
         lines.append("")
 
@@ -81,7 +81,7 @@ class BudgetReport:
         header = f"{'Year':>6} {'Revenue':>10} {'Spending':>10} {'Static':>10} "
         if self.result.is_dynamic:
             header += f"{'Feedback':>10} "
-        header += f"{'Final':>10} {'Range':>20}"
+        header += f"{'Final':>10} {'Low to High':>20}"
         lines.append(header)
         lines.append("-" * 70)
 
@@ -124,7 +124,9 @@ class BudgetReport:
         lines.append("-" * 40)
         lines.append("- Positive values indicate increases in deficit/costs")
         lines.append("- Revenue effects are shown as changes from baseline")
-        lines.append("- Uncertainty range represents 90% confidence interval")
+        lines.append("- The low and high estimates add and subtract a set share of each year's effect, and")
+        lines.append("  the share grows with time. The shares are the library's own assumption, so the")
+        lines.append("  two estimates are not a confidence interval")
         if self.result.is_dynamic:
             lines.append("- Economic feedback includes GDP effects on revenues")
         lines.append("")
@@ -148,7 +150,7 @@ class BudgetReport:
         ax1 = axes[0, 0]
         ax1.fill_between(self.years, self.result.low_estimate,
                         self.result.high_estimate, alpha=0.3, color='blue',
-                        label='90% CI')
+                        label='Low to high estimate')
         ax1.plot(self.years, self.result.final_deficit_effect,
                 'b-', linewidth=2, label='Central estimate')
         ax1.plot(self.years, self.result.static_deficit_effect,

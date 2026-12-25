@@ -1,8 +1,12 @@
 """
-Uncertainty Analysis Module
+Ranges and sensitivity analysis for library users
 
-Quantifies uncertainty in budget estimates following CBO methodology.
-Provides range estimates and sensitivity analysis.
+Every standard deviation, coefficient of variation and correlation here is this
+module's own assumption. None comes from CBO or another source, so the ranges
+show what those assumptions imply and say nothing about accuracy.
+
+No surface uses this module. The error range beside a score comes from how far
+the calculator has been from published scores (``validation/credibility.py``).
 """
 
 from dataclasses import dataclass
@@ -83,7 +87,7 @@ class UncertaintyAnalysis:
 
         Args:
             baseline: Baseline projection
-            percentile: Percentile for confidence interval (default 90%)
+            percentile: Share of a normal distribution the range covers (default 90%)
 
         Returns:
             Dictionary with low/high estimates for major categories
@@ -360,9 +364,9 @@ class UncertaintyAnalysis:
         if 'total_deficit' in uncertainty_dict:
             deficit = uncertainty_dict['total_deficit']
             lines.append("\n10-Year Deficit Range:")
-            lines.append(f"  Low (10th percentile):  ${np.sum(deficit['low']):,.0f}B")
-            lines.append(f"  Central estimate:       ${np.sum(deficit['central']):,.0f}B")
-            lines.append(f"  High (90th percentile): ${np.sum(deficit['high']):,.0f}B")
+            lines.append(f"  Low:              ${np.sum(deficit['low']):,.0f}B")
+            lines.append(f"  Central estimate: ${np.sum(deficit['central']):,.0f}B")
+            lines.append(f"  High:             ${np.sum(deficit['high']):,.0f}B")
 
         if 'simulations' in uncertainty_dict:
             sims = uncertainty_dict['simulations']
