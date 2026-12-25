@@ -2,6 +2,24 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-024",
+      "date_logged": "2026-12-25",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/ask"
+      ],
+      "affected_presets": [],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Ask gave wrong answers when a reader asked for the score of a tax change of their own. For most taxes it led with a published score, scaled to the reader's change, and many of those scores were written against older law. Six points off the corporate rate came back as +$141.0B over FY2026-2035. The site's own page on that cut gives +$874.4B, and Tax Foundation gives +$1,104.6B for 2027-2036. Capital gains, payroll and estate tax changes were priced on ordinary income. Five more points on the estate tax came back as -$7,278.5B, although CBO expects the whole estate and gift tax to raise $388B over those years. A change for three years could be answered with a ten-year figure. Ask now leads with the calculator's own score, worked out on what each tax falls on, and sets the closest published scores on today's law beside it. It says that it cannot score a change to the estate tax, and it names the proposals the site has scored. Its search had also missed the site's 61 proposals, because they were never copied to the server that runs Ask. No proposal's score changes.",
+      "reported_by": "self-audit",
+      "reference": "docs/CHANGELOG.md",
+      "support": {
+        "path": "docs/CHANGELOG.md",
+        "quote": "Capital gains, payroll and estate tax changes were priced on ordinary income."
+      }
+    },
+    {
       "id": "ERR-2026-023",
       "date_logged": "2026-12-25",
       "severity": "provenance",
