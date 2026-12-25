@@ -414,18 +414,25 @@ class TestValuesTags:
 
     def test_microsim_measured_policies_did_not_silently_degrade(self) -> None:
         """The distribution engine falls back to synthetic brackets on a
-        transient MemoryError, which changes the emitted tag. These twelve
-        were measured on the return-level microsim path; a regeneration that
-        quietly downgraded them would land here."""
-        measured = {
-            preset_id
-            for preset_id, sources in pid.TAG_SOURCES.items()
-            if sources["progressivity"] == "engine:microsim"
+        transient MemoryError, which changes the emitted tag. These are counted
+        return by return, family by family or in a published table; a
+        regeneration that quietly downgraded one would land here."""
+
+        def measured_by(engine: str) -> set[str]:
+            return {
+                preset_id
+                for preset_id, sources in pid.TAG_SOURCES.items()
+                if sources["progressivity"] == f"engine:{engine}"
+            }
+
+        assert measured_by("score") == {"ctc-expansion-2021", "eitc-childless-expansion"}
+        assert measured_by("published") == {
+            "tcja-full-extension",
+            "tcja-extension-no-salt-cap",
         }
-        assert measured == {
-            "ctc-expansion-2021",
+        assert measured_by("microsim") == {
+            "tcja-rates-only",
             "ctc-extension",
-            "eitc-childless-expansion",
             "salt-cap-repeal",
             "salt-cap-40k-permanent",
             "top-rate-39-6",
