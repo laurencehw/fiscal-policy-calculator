@@ -82,19 +82,16 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 #: Entries the owner has not approved. Only the owner moves a row out of this
 #: set, so a change here needs the owner's word, not a reviewer's.
 #: A new qualifying row arrives as a draft and must be added here until the owner
-#: approves it. ``eliminate_salt`` and ``extend_tcja_amt`` were approved on
-#: 2026-12-07 and rewritten on 2026-12-24, when both rows began to be worked out
-#: instead of typed in. The other two passed 15% the same day for the same reason
-#: (planning/lanes/REVIEW_older_figures.md).
-STILL_DRAFT: frozenset[str] = frozenset(
-    {"ctc_extension", "eliminate_salt", "extend_tcja_amt", "repeal_salt_cap"}
-)
+#: approves it. The set is empty since 2026-12-25.
+STILL_DRAFT: frozenset[str] = frozenset()
 
 #: Everything else was approved on 2026-12-07. The first six are lane BL1's four
 #: rows and lane BL2's two. The next two passed 15% when the income-class fix
-#: landed (planning/lanes/REVIEW_income_class_split.md). The other thirteen were
-#: quoted in pull requests 402, 404, 405, 406, 407, 410 and 412, and the owner's
-#: merge approved them.
+#: landed (planning/lanes/REVIEW_income_class_split.md). The other seventeen were
+#: quoted in pull requests 402, 404, 405, 406, 407, 410, 412 and 413, and the
+#: owner's merge approved them. ``eliminate_salt`` and ``extend_tcja_amt`` had
+#: other words, approved on 2026-12-07, until both rows began to be worked out
+#: instead of typed in.
 APPROVED_LATER = {
     "keep_car_loan_deduction": "2026-12-21",
     "keep_overtime_deduction": "2026-12-21",
@@ -108,14 +105,18 @@ APPROVED_LATER = {
     "biden_estate_reform": "2026-12-23",
     "corporate_15_current_law": "2026-12-23",
     "corporate_28_current_law": "2026-12-23",
+    "ctc_extension": "2026-12-25",
     "double_enforcement": "2026-12-24",
+    "eliminate_salt": "2026-12-25",
     "employer_health_limit_median": "2026-12-23",
     "export_deduction_repeal": "2026-12-23",
+    "extend_tcja_amt": "2026-12-25",
     "foreign_profits_full_rate": "2026-12-23",
     "gains_at_death_no_exemption": "2026-12-23",
     "pl119_21_amt_exemption": "2026-12-23",
     "pl119_21_estate_gift_exemption": "2026-12-23",
     "pl119_21_salt_cap_40k": "2026-12-23",
+    "repeal_salt_cap": "2026-12-25",
     "steel_tariff_25": "2026-12-24",
 }
 
@@ -644,6 +645,7 @@ def test_baseline_law_and_vintage_are_separate_kinds() -> None:
     # Five until 2026-12-24, when the notes on the steel tariff, on the 2025
     # budget's money for the IRS and on ending the SALT deduction were rewritten.
     assert codes.count("baseline_law") == 2
-    # Six until 2026-12-24, when the note on extending the 2017 law's AMT relief was
-    # rewritten.
-    assert codes.count("window_shift") == 5
+    # Five on 2026-12-24, when the note on extending the 2017 law's AMT relief was
+    # rewritten, and six again when the one on extending the 2017 child credit was
+    # approved the next day.
+    assert codes.count("window_shift") == 6

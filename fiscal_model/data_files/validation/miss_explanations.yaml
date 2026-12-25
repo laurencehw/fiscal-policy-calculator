@@ -47,7 +47,8 @@
 # so a cause the owner had approved for each of them is gone. ctc_extension and
 # repeal_salt_cap pass 15 percent for the first time, for the same reason, and arrive
 # as drafts. biden_full_international and biden_gilti_reform keep their words and
-# moved to the tuned group.
+# moved to the tuned group. The owner approved the four drafts on 2026-12-25 by
+# merging pull request 413, whose text quoted them.
 
 schema_version: 1
 entries:
@@ -334,8 +335,8 @@ entries:
 
   ctc_extension:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-25"
     needs: null
     causes:
       - code: window_shift
@@ -374,8 +375,8 @@ entries:
 
   eliminate_salt:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-25"
     # Approved on 2026-12-07 and replaced on 2026-12-24: "CBO scores eliminating the SALT deduction on a baseline where the $10,000 cap lapses after 2025, before P.L. 119-21 set a $40,000 cap through 2029 reverting to $10,000 in 2030, and this calculator has no baseline-vintage setting for tax expenditures." The row is priced on CBO's lapsed cap now.
     needs: null
     causes:
@@ -438,8 +439,8 @@ entries:
 
   extend_tcja_amt:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-25"
     # Approved on 2026-12-07 and replaced on 2026-12-24: "My figure for this provision is still tied to an earlier $450 billion target, which was a five-year cost in a ten-year column..." and "CRS and CBO also score the AMT extension inside a full TCJA package, where extended rate cuts push more filers into the AMT than a standalone extension would." The first is no longer so.
     needs: null
     causes:
@@ -709,8 +710,8 @@ entries:
 
   repeal_salt_cap:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-25"
     needs: null
     causes:
       - code: base_definition_gap
