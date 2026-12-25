@@ -2,6 +2,40 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-021",
+      "date_logged": "2026-12-24",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/",
+        "/explore",
+        "/compare",
+        "/build",
+        "/audit",
+        "/methods",
+        "/ask"
+      ],
+      "affected_presets": [
+        "aca-ptc-extend-enhanced",
+        "amt-extend-tcja-relief",
+        "carbon-tax-50",
+        "charitable-deduction-cap",
+        "ctc-extension",
+        "international-package",
+        "ira-clean-energy-repeal",
+        "salt-cap-repeal",
+        "tcja-extension-no-salt-cap"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The page on repealing the SALT cap said that the calculator was 1.1% from the Penn Wharton Budget Model's estimate. That check did not run the method behind the page's score. It ran a yearly amount that had been typed in to match another of Penn Wharton's figures for the same repeal. With the page's own method, the calculator is 31% under Penn Wharton. The worked comparison built on the page gave reporters a sentence saying that most of the gap was the choice of starting law and not a modeling error. The starting law explains only $66B of that $429B gap. The page is now compared with Tax Foundation's July 2026 estimate, which starts from today's law, and the calculator is 14.2% under it. The page's score, +$740.3B, was worked out and does not change. Build's list price for the repeal goes from +$1,169.0B, Penn Wharton's figure on the older law, to +$916.3B. Eleven other comparisons also used an amount that had been set to reach an existing figure for the policy, and the site called them never tuned to their answers. Five are now worked out, and six are counted with the tuned rows. The average gap on real proposals goes from 28.2% to 29.4%. Three archived pages change their score. Over FY2026-2035, extending the 2017 law's child credit goes from +$600.0B to +$799.6B, extending its AMT relief from +$450.9B to +$855.3B, and extending the law without its SALT cap from +$5,049.0B to +$5,119.3B.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_older_figures.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_older_figures.md",
+        "quote": "The starting law explains $66B of that $429B gap. The other $363B is mostly modeling."
+      }
+    },
+    {
       "id": "ERR-2026-020",
       "date_logged": "2026-12-24",
       "severity": "substantive",
