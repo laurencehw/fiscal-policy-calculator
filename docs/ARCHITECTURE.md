@@ -10,9 +10,9 @@ The shipped branch is still centered on a **single CBO-style scoring engine** wi
 
 Near-term reality:
 
-- One primary scoring engine powers the app and API today
-- The current comparison UI contrasts conventional and dynamic scoring paths, not independent CBO/TPC/PWBM engines
-- CPS ASEC-backed microsimulation remains a roadmap item rather than the current default
+- One scoring engine powers the public site, the API and the older Streamlit app
+- Three pilot models (a CBO-style one, a household microsimulation and a generational one) can be shown beside it. They are experiments and carry no accuracy claim
+- The "Who pays" tables run on a household file by default: the Census Bureau's March 2024 survey, matched to IRS totals for 2023. Proposals it cannot represent are split with IRS statistics by income group, or show a published table
 
 Target architecture:
 
@@ -41,9 +41,36 @@ The Fiscal Policy Calculator is intended to evolve into a **pluggable multi-mode
 
 ---
 
-## Current Architecture (August 2026)
+## Current Architecture (December 2026)
 
-### Presentation layer — pages, chrome, result object
+### The site, the engine and the older app
+
+```
+fiscal_model/ ──▶ scripts/export_static.py ──▶ site_data/ ──▶ web/  (public site, Next.js on Vercel)
+      ▲                 (also run nightly)                      │
+      │                                                         │ custom runs, Generations,
+      │                                                         │ classroom answers, Ask
+      ├───────────────────── api.py ◀── engine/ ◀───────────────┘
+      │                                (FastAPI on Vercel)
+      └───────────────────── app.py    (older Streamlit app, no longer updated)
+```
+
+The public site, https://fiscal.lwilsesamson.com, is the Next.js app in `web/`. Its proposal
+pages, Build, Compare, Audit and Budget read `site_data/`, a folder of JSON files that
+`scripts/export_static.py` writes with the same Python code. A nightly workflow
+(`.github/workflows/update-bills.yml`) runs the export again and commits what changed, and
+Vercel then rebuilds the site. The site also serves the files through a read-only API under
+`/api/v1`, described on its Data page.
+
+A custom run on Tailor, the Generations page, a classroom answer and Ask need the engine. The
+site's routes under `web/app/api/` check each request and pass it to `engine/`, which is this
+repository's `api.py` deployed as one Python function on Vercel (`engine/README.md`).
+
+`app.py` is the first version of the calculator. It still runs, with a banner that points to the
+new site, and it is no longer updated. The next section describes it, because its page bodies
+live beside the engine in `fiscal_model/ui/`.
+
+### The older Streamlit app: pages, chrome, result object
 
 The Streamlit app is a **multipage router**, not a tabbed monolith. `app.py`
 holds the single `st.set_page_config`, runs the legacy-URL shim, and builds
@@ -57,7 +84,8 @@ app_pages/                 # One thin module per page
 ├── build.py               # Values panel → policy checklist → scoreboard
 ├── tailor.py              # Parameterised custom policy → shared result panel
 ├── explore.py             # Catalog presets → shared result panel
-├── tracker.py  methodology.py  classroom.py  admin.py
+├── tracker.py  methodology.py  classroom.py  about.py
+├── social_security.py  admin.py
 components/                # Page-agnostic frame
 ├── chrome.py              # Brand line, data-status pill popover, ⚙ settings
 │                          #   popover, degraded-data banner, dark-mode CSS,
@@ -168,7 +196,13 @@ fiscal_model/
 │   ├── macro_adapter_simple.py
 │   ├── macro_adapter_frbus.py
 │   ├── macro_adapter_conversion.py
+│   ├── base.py  comparison.py        # Model interface and the three pilot models
+│   ├── olg/                          # Generational model
 │   └── state/
+│
+├── microsim/             # Household file, matched to IRS totals, and its tax calculator
+├── assistant/            # Ask (see below)
+├── social_security/      # Designs priced from the Chief Actuary's tables, and the trust funds
 │
 └── validation/           # Model validation
     ├── __init__.py
@@ -180,6 +214,9 @@ fiscal_model/
     ├── specialized.py    # Compatibility facade
     └── specialized_*.py  # Category-specific validation suites
 ```
+
+The policy-area modules (`corporate.py`, `credits.py`, `estate.py`, `payroll.py`, `trade.py` and
+others) sit directly in `fiscal_model/` and are left out of the tree above.
 
 Public imports remain stable through compatibility facades such as `policies.py`, `scoring.py`, `distribution.py`, `tax_expenditures.py`, `models/macro_adapter.py`, and `validation/compare.py`. The implementation has been split underneath those entry points to reduce change risk while keeping external callers unchanged.
 
@@ -367,6 +404,9 @@ fiscal_model/
 ```
 
 ### Model Interface
+
+`fiscal_model/models/base.py` and `comparison.py` hold a first version of this interface, which the
+three pilot models use.
 
 ```python
 # models/base.py
@@ -656,17 +696,13 @@ class ModelComparison:
 
 ### Current Data Flow
 
-```
-┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
-│   IRS SOI CSV   │────▶│  IRSSOIData     │────▶│   TaxPolicy     │
-│   (static)      │     │  (loader)       │     │ (auto-populate) │
-└─────────────────┘     └─────────────────┘     └─────────────────┘
-
-┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
-│    FRED API     │────▶│   FREDData      │────▶│  CBOBaseline    │
-│   (live)        │     │  (cached)       │     │                 │
-└─────────────────┘     └─────────────────┘     └─────────────────┘
-```
+| Source | Read by | Used for |
+|--------|---------|----------|
+| IRS Statistics of Income (CSV files, 2021 to 2023) | `IRSSOIData` | The income above a threshold, for rate changes and surtaxes |
+| CBO's own tables (pinned by commit and SHA-256) | `CBOBaseline`, `cbo_income_detail.py`, `cbo_revenue_detail.py`, `cbo_tax_parameters.py` | Deficits, debt and GDP, the growth of incomes and receipts, and tax brackets |
+| Census household file (March 2024 survey) | `load_tax_microdata()`, `load_default_population()` | "Who pays" tables, Build's overlaps, and the child credit and childless-worker credit pages |
+| Published inputs by policy area (`fiscal_model/data_files/`) | The policy modules | For example Social Security wages, the Joint Committee on Taxation's tax expenditures and Census trade data |
+| FRED | `FREDData` | Budget's table of who holds the debt, and Ask's `query_fred` tool. No score uses it |
 
 ### Target Data Flow
 
@@ -695,31 +731,22 @@ class ModelComparison:
              └──────────┘   └──────────┘   └──────────┘
 ```
 
-### Microdata Pipeline (Future)
+### The Household File
 
-```python
-# data/microdata/pipeline.py
+`scripts/fetch_cps_asec.py` downloads the Census Bureau's survey and checks its SHA-256, and
+`python -m fiscal_model.microsim.data_builder` turns it into tax units
+(`fiscal_model/microsim/tax_microdata_2024.csv`). From there:
 
-class MicrodataPipeline:
-    """Build synthetic tax return microdata"""
-    
-    def __init__(self):
-        self.cps = CPSData()
-        self.irs_targets = IRSSOIData()
-    
-    def build_synthetic_file(self, year: int) -> pd.DataFrame:
-        """
-        1. Load CPS ASEC as base
-        2. Impute tax variables (TAXSIM or rules)
-        3. Reweight to match IRS aggregates
-        4. Validate against published tables
-        """
-        base = self.cps.load_asec(year)
-        with_taxes = self._impute_taxes(base)
-        reweighted = self._reweight_to_irs(with_taxes, year)
-        self._validate(reweighted, year)
-        return reweighted
-```
+1. `load_tax_microdata()` in `fiscal_model/data/cps_asec.py` loads the file as built. It has 191.1
+   million tax units, more than the number that file a return.
+2. `load_default_population()` in `fiscal_model/microsim/population.py` adds the top of the income
+   distribution, which a survey misses, and adjusts the weights until returns and income match the
+   IRS totals for 2023 by income class and filing status.
+3. `MicroTaxCalculator` in `fiscal_model/microsim/engine.py` works out each unit's tax under two
+   laws. The difference is the change that a table shows.
+
+The pages on the 2021 child credit and on the credit for childless workers use the file from
+step 1, because a refundable credit also reaches families that file no return.
 
 ---
 
@@ -748,8 +775,9 @@ print(f"10-year cost: ${result.total_10_year_cost:.1f}B")
 
 Shipped in `api.py` (FastAPI; `uvicorn api:app`). The endpoints are `/health`, `/readiness`,
 `/summary`, `/benchmarks`, `/validation/scorecard`, `/presets`, `POST /score`,
-`POST /score/preset`, `POST /score/tariff`, `POST /ask` and `POST /ask/stream`; the schemas are
-served at `/docs`. `rate_change` is a decimal fraction (`0.026` is +2.6 percentage points), and
+`POST /score/views`, `POST /score/preset`, `POST /score/tariff`, `POST /olg`,
+`POST /classroom/check`, `POST /ask` and `POST /ask/stream`; the schemas are served at `/docs`.
+`rate_change` is a decimal fraction (`0.026` is +2.6 percentage points), and
 `ten_year_deficit_impact` uses the deficit sign convention (negative reduces the deficit):
 
 ```
@@ -759,10 +787,10 @@ POST /score
 200 OK (abridged)
 {
     "budget_window": "FY2026-2035",
-    "ten_year_deficit_impact": -302.2,
-    "static_revenue_effect": 345.4,
-    "behavioral_offset": 43.2,
-    "year_by_year": [{"year": 2026, "final_effect": -25.2, ...}, ...],
+    "ten_year_deficit_impact": -418.1,
+    "static_revenue_effect": 550.4,
+    "behavioral_offset": 132.3,
+    "year_by_year": [{"year": 2026, "final_effect": -34.8, ...}, ...],
     "credibility": {"class_label": "ordinary rate change", "n_tier1_rows": 11, ...}
 }
 ```
@@ -771,8 +799,8 @@ The `credibility` block is the observed out-of-sample error of the policy's own 
 confidence interval; see `ResultCredibilityModel` in `api.py`.
 
 With `"dynamic": true` the headline does not move. The response adds the app's dynamic view,
-computed by `fiscal_model/dynamic_view.py` with the app's default macro model (FRB/US-Lite).
-That is the same function the result page's Dynamic view, Copy Summary and CSV export use:
+computed by `fiscal_model/dynamic_view.py` with the default macro model (FRB/US-Lite). The site's
+dynamic figures, Ask and the older app come from the same function:
 
 ```
 POST /score
@@ -780,27 +808,27 @@ POST /score
 
 200 OK (abridged)
 {
-    "ten_year_deficit_impact": -302.2,
-    "revenue_feedback": -26.0,
-    "debt_service": -62.7,
-    "dynamic_adjusted_impact": -338.9,
+    "ten_year_deficit_impact": -418.1,
+    "revenue_feedback": -36.0,
+    "debt_service": -86.5,
+    "dynamic_adjusted_impact": -468.6,
     "dynamic_model": "FRB/US-Lite (Federal Reserve calibrated)",
-    "gdp_effect": -0.37,
-    "year_by_year": [{"year": 2026, "final_effect": -25.2, "dynamic_feedback": ...,
-                      "debt_service": ..., "dynamic_effect": ...}, ...]
+    "gdp_effect": -0.51,
+    "year_by_year": [{"year": 2026, "final_effect": -34.8, "dynamic_feedback": -6.1,
+                      "debt_service": -1.4, "dynamic_effect": -30.1}, ...]
 }
 ```
 
 `dynamic_adjusted_impact = ten_year_deficit_impact - revenue_feedback + debt_service`, and the
 per-year fields sum to the ten-year ones. Until 2026-09-29 these fields were the library
-`EconomicModel`'s, which put the same request at -$86.1B; the engine is now asked only for a
-conventional run.
+`EconomicModel`'s, which then put the same request at -$86.1B. The engine is now asked only for a
+conventional run. `tests/test_architecture_doc.py` compares the two examples with the API's answers.
 
 ---
 
 ## Ask Assistant Architecture
 
-The Ask assistant is a standalone subsystem layered on top of the scoring engine. It contributes a new top-level Streamlit tab, two FastAPI endpoints (`POST /ask` and `POST /ask/stream`), and a token-gated admin tab — none of which the scoring engine knows about. The reverse is also true: the scoring engine has no dependency on Anthropic or on the assistant module.
+The Ask assistant is a standalone subsystem layered on top of the scoring engine. It answers the site's Ask page through two FastAPI endpoints (`POST /ask` and `POST /ask/stream`), and in the older app it adds a page and a token-gated admin page. The scoring engine knows about none of these, and it has no dependency on Anthropic or on the assistant module.
 
 ### Component map
 
@@ -914,13 +942,15 @@ count, and any error. Before each new turn:
 - **Session cap exceeded?** → "clear conversation to start a new one".
 - **Cool-down?** → "please wait Ns".
 
-Both the Streamlit tab and the FastAPI endpoints share the same
-limiter and the same sqlite file, so a busy API caller cannot drain
-the UI budget. The admin tab (`💼 Admin`, gated by
+The Streamlit page and the FastAPI endpoints use the same limiter. Where
+they run on one machine they also share the sqlite file, and with it one
+daily cap. On Vercel each running copy of the engine keeps its own file
+under `/tmp`, so the cap holds per copy and is not a hard ceiling for the
+site (`engine/README.md`). The admin page (`💼 Admin`, gated by
 `ASSISTANT_ADMIN_TOKEN` matching `?admin=<token>`) reads the same
 table for KPIs, charts, and the recent-turn list.
 
-### Sharing
+### Sharing (older app)
 
 `fiscal_model/assistant/share.py` encodes a Q+A pair (with truncated
 provenance) as `gzip → base64url → query-param token`. Recipients land
@@ -964,25 +994,17 @@ show overall `ok` provided the scoring engine is healthy.
 
 ## Deployment
 
-### Current (Single-Repo Deployment)
+### Current (One Repository, Three Deployments)
 
-```
-┌──────────────────────────────────────────────────────────┐
-│                    Single repository                     │
-│  ┌────────────────────────┐  ┌────────────────────────┐  │
-│  │ Streamlit app.py       │  │ Streamlit classroom    │  │
-│  │ Main calculator        │  │ classroom_app.py       │  │
-│  └────────────────────────┘  └────────────────────────┘  │
-│  ┌────────────────────────┐  ┌────────────────────────┐  │
-│  │ FastAPI api.py         │  │ GitHub Actions         │  │
-│  │ REST scoring surface   │  │ smoke + 3.10-3.13 CI   │  │
-│  └────────────────────────┘  └────────────────────────┘  │
-│                 ┌────────────────────────┐               │
-│                 │ fiscal_model/ core     │               │
-│                 │ scoring, UI, data      │               │
-│                 └────────────────────────┘               │
-└──────────────────────────────────────────────────────────┘
-```
+| Part | Where it runs | What it does |
+|------|---------------|--------------|
+| `web/` | Vercel (Next.js) | The public site, built from `site_data/` |
+| `engine/` | Vercel (one Python function) | `api.py`: custom runs, Generations, classroom answers, Ask |
+| `app.py` | Streamlit Community Cloud | The older app, with a banner that points to the site |
+| `.github/workflows/` | GitHub Actions | Tests on Python 3.10 to 3.13, the site's tests, the accuracy limits and the nightly export |
+
+Each Vercel project builds only from `main`, and only when a file it uses has changed
+(`scripts/vercel_ignored_build.sh`). `classroom_app.py` runs the older classroom pages locally.
 
 ### Future (Multi-Service)
 
@@ -1011,20 +1033,22 @@ show overall `ok` provided the scoring engine is healthy.
 
 ### Current Performance
 
+Rough times on a machine with four cores, December 2026:
+
 | Operation | Time | Notes |
 |-----------|------|-------|
-| Simple tax score | <100ms | Single policy |
-| Dynamic score | ~500ms | With macro feedback |
-| Full validation suite | ~5s | All benchmark policies |
+| One score | about 0.2 seconds | The dynamic view adds almost nothing |
+| First request after the engine has been idle | 6 to 9 seconds | The data files are loaded once |
+| All comparisons with published figures | 6 to 25 seconds | The longer time is for a fresh process |
 
 ### Future Optimization
 
 1. **Caching**: Redis cache for common policy results
-2. **Precomputation**: Pre-score common parameter combinations
+2. **Precomputation**: Pre-score common parameter combinations (the site's proposals already are, in `site_data/`)
 3. **Parallel**: Multi-process for policy packages
 4. **JIT**: Numba for OLG solver inner loops
 
 ---
 
-*Last Updated: April 2026*
+*Last Updated: December 2026*
 
