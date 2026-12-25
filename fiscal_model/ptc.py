@@ -1,33 +1,26 @@
 """
-Premium Tax Credit (ACA) Module
+Premium tax credits on the Affordable Care Act's marketplaces.
 
-Models Affordable Care Act premium subsidies including:
-- Enhanced PTCs (ARPA 2021 / IRA 2022 extension through 2025)
-- Original ACA structure (post-2025 if not extended)
-- Income eligibility and premium cap calculations
-- Coverage effects
+The module scores two changes that have a page: bringing back the larger
+credits that ended after 2025, and ending the credits altogether.
 
-Key data sources:
-- CBO: Budget and Economic Outlook, Health Insurance projections
-- HHS: Marketplace enrollment data
-- KFF: Premium subsidy calculations
+The law. Before 2021 a household qualified with income between 100% and 400% of
+the federal poverty level. The 2021 relief act let households above 400%
+qualify and lowered what everyone pays, for 2021 and 2022. The Inflation
+Reduction Act of 2022 extended that through 2025 (CBO and JCT, publication
+61734, September 2025, p. 3).
 
-Current Law (Enhanced PTCs through 2025):
-- Income range: 100%+ FPL (no upper limit under enhanced)
-- Premium cap: 0-8.5% of income based on FPL
-- Enrollees: ~22M on marketplace (~19M receiving PTCs)
-- Average subsidy: ~$7,000/year per subsidized enrollee
+Where the amounts come from:
 
-After 2025 sunset (Original ACA):
-- Income range: 100-400% FPL
-- Premium cap: 2%-9.86% of income at 400% FPL
-- ~4 million projected to lose coverage
-- Premium increase: ~114% avg (~$1,016/year)
+- Bringing the larger credits back repeats a published total. Its $30.5 billion
+  for the first year was set to reach the $350 billion CBO and JCT put on it, so
+  its comparison row is tuned and says nothing about accuracy.
+- Ending the credits uses CBO and JCT's own yearly projection of what they cost
+  (publication 51298, Table 2), less the share that comes back as people move to
+  other coverage (publication 60437).
 
-CBO Estimates:
-- Permanent extension of enhanced PTCs: $350B over 2026-2035
-- IRA extension (2023-2025): ~$64B over 10 years
-- Original ACA baseline: ~$95B/year in credits
+Two more factories, for a higher income limit and a lower premium cap, add rough
+amounts typed in here. No page uses them.
 """
 
 import csv
@@ -50,131 +43,11 @@ class PTCScenario(Enum):
     REPEAL_PTC = "repeal_ptc"  # Eliminate PTCs entirely
 
 
-# =============================================================================
-# FEDERAL POVERTY LEVEL GUIDELINES (2025)
-# =============================================================================
-
-# 2025 Federal Poverty Level by family size (contiguous 48 states)
-FPL_2025 = {
-    1: 15_650,
-    2: 21_150,
-    3: 26_650,
-    4: 32_150,
-    5: 37_650,
-    6: 43_150,
-    7: 48_650,
-    8: 54_150,
-}
-
-# Add $5,500 per additional person above 8
-def get_fpl(family_size: int, year: int = 2025) -> float:
-    """Get Federal Poverty Level for family size."""
-    base_fpl = FPL_2025.get(min(family_size, 8), FPL_2025[8])
-    if family_size > 8:
-        base_fpl += (family_size - 8) * 5_500
-    # Adjust for year (FPL grows ~3%/year)
-    years_diff = year - 2025
-    return base_fpl * (1.03 ** years_diff)
-
-
-# =============================================================================
-# PREMIUM CAP SCHEDULES
-# =============================================================================
-
-# Enhanced PTC premium caps (ARPA/IRA through 2025)
-ENHANCED_PTC_CAPS = {
-    # FPL%: (min_cap%, max_cap%)
-    # Below 150% FPL: 0% of income
-    (0, 150): (0.0, 0.0),
-    # 150-200% FPL: 0-2% of income
-    (150, 200): (0.0, 0.02),
-    # 200-250% FPL: 2-4% of income
-    (200, 250): (0.02, 0.04),
-    # 250-300% FPL: 4-6% of income
-    (250, 300): (0.04, 0.06),
-    # 300-400% FPL: 6-8.5% of income
-    (300, 400): (0.06, 0.085),
-    # Above 400% FPL (enhanced): 8.5% of income
-    (400, 9999): (0.085, 0.085),
-}
-
-# Original ACA premium caps (pre-ARPA / post-2025 if not extended)
-ORIGINAL_ACA_CAPS = {
-    # FPL%: (min_cap%, max_cap%)
-    (100, 133): (0.0206, 0.0206),
-    (133, 150): (0.0306, 0.0406),
-    (150, 200): (0.0406, 0.0644),
-    (200, 250): (0.0644, 0.0806),
-    (250, 300): (0.0806, 0.0961),
-    (300, 400): (0.0961, 0.0986),
-    # Above 400% FPL: No subsidy under original ACA
-    (400, 9999): (1.0, 1.0),  # Full premium
-}
-
-
-# =============================================================================
-# BASELINE DATA
-# =============================================================================
-
-# Marketplace enrollment data.
-#
-# UNCITED, AND NO LONGER READ BY ANY SCORED OR RENDERED PATH. Lane
-# ``planning/lanes/HSD_h11_ptc_coverage.md`` moved `estimate_coverage_effect`
-# onto CBO's own tables: subsidized marketplace enrolment now comes from
-# publication 51298 Table 1 (13.4M in 2026, 11.06M on average over FY2026-2035,
-# not the 19.0M below, which is nearer the 20.9M of calendar 2025 — the last
-# year of the ARPA/IRA enhancement) and the extension's coverage effect from
-# publication 61734 Table 2 (3.48M on average, not the 4.0M below). The dict is
-# kept because the FPL distribution and the average-subsidy figures below are
-# read by `calculate_subsidy`'s callers and by tests, and rebuilding those is a
-# separate transcription. Nothing here is a source.
-MARKETPLACE_DATA = {
-    # Current enrollment (2025 estimates)
-    "total_enrollees_millions": 22.0,  # Total marketplace enrollees
-    "receiving_ptc_millions": 19.0,  # Enrollees receiving PTCs
-    "receiving_csr_millions": 12.0,  # Also receiving Cost-Sharing Reductions
-
-    # Average subsidy values
-    "avg_subsidy_enhanced": 7_000,  # Average annual subsidy under enhanced
-    "avg_subsidy_original": 5_500,  # Average under original ACA
-    "avg_benchmark_premium": 12_000,  # Average benchmark (second-lowest silver)
-
-    # Distribution by FPL
-    "below_150_fpl_pct": 0.35,  # 35% below 150% FPL
-    "150_200_fpl_pct": 0.20,
-    "200_300_fpl_pct": 0.25,
-    "300_400_fpl_pct": 0.12,
-    "above_400_fpl_pct": 0.08,  # Only eligible under enhanced
-
-    # Coverage loss if enhanced expires
-    "coverage_loss_millions": 4.0,  # CBO estimate
-    "uninsured_increase_millions": 14.0,  # By 2034 if no extension
-}
-
-# Baseline credit costs (billions per year)
-BASELINE_PTC_COSTS = {
-    "enhanced_annual": 95.0,  # Enhanced PTC annual cost
-    "original_aca_annual": 60.0,  # Original ACA annual cost
-    "csr_annual": 15.0,  # Cost-Sharing Reductions
-}
-
-# CBO official estimates
+# Billions a year, typed in without a source. Only a hand-built extension that
+# carries no amount of its own reads them, and no page does.
 CBO_PTC_ESTIMATES = {
-    # Cost of extending enhanced PTCs permanently
-    "extend_enhanced_10yr": 350.0,  # $350B over 2026-2035 (CBO 2024)
-    "extend_enhanced_annual": 30.5,  # Calibrated average annual
-
-    # IRA 3-year extension (2023-2025)
-    "ira_extension_10yr": 64.0,  # $64B over 10 years
-
-    # Baseline enhanced PTC spending
-    "baseline_enhanced_annual": 95.0,  # ~$95B/year under enhanced
-
-    # Baseline original ACA spending (if enhanced expires)
-    "baseline_original_annual": 60.0,  # ~$60B/year under original
-
-    # Full repeal savings (loses all PTC spending)
-    "repeal_ptc_10yr": -1100.0,  # Would save ~$1.1T but lose coverage
+    "baseline_enhanced_annual": 95.0,  # with the larger credits
+    "baseline_original_annual": 60.0,  # without them
 }
 
 
@@ -231,11 +104,12 @@ PTC_BASELINE_VINTAGE_LABELS = {
 #:
 #: 1. Not fitted. It moves ``repeal_ptc`` AWAY from its carried -$1,100B target
 #:    (18.5% -> 29.6%); a 10% offset would have left the row nearer.
-#: 2. Not a full-repeal estimate. No published one exists - PR #122 searched the
-#:    2018/2020/2022/2025 Options volumes, publication 61734 and the 2017
-#:    AHCA/BCRA estimates and recorded the search. This is a ratio transferred
-#:    from an extension of the *enhancement* to a repeal of the *whole* credit,
-#:    in the opposite direction, and the composition differs: $101B of the $104B
+#: 2. Not a full-repeal estimate. No score of ending the credits on their own
+#:    was found - PR #122 searched the 2018/2020/2022/2025 Options volumes,
+#:    publication 61734 and the 2017 AHCA/BCRA estimates and recorded the
+#:    search. This is a ratio transferred from an extension of the *enhancement*
+#:    to a repeal of the *whole* credit, in the opposite direction, and the
+#:    composition differs: $101B of the $104B
 #:    revenue offset is employment-based coverage, while a full repeal reaches a
 #:    population between 100% and 150% of the FPL that largely has no employer
 #:    offer. Recorded in the benchmark's ``known_limitations``, not modelled.
@@ -589,7 +463,7 @@ def published_extension_insured() -> float:
     That the two agree is worth having — it says the coverage side of the letter
     has not been revised out from under the composition priced off it.
 
-    This replaces ``MARKETPLACE_DATA["coverage_loss_millions"]``, an uncited
+    This replaced ``MARKETPLACE_DATA["coverage_loss_millions"]``, an uncited
     "4 million" rendered on a surface users see.
     """
     rows = [
@@ -848,96 +722,6 @@ class PremiumTaxCreditPolicy(TaxPolicy):
             self.policy_type = PolicyType.TAX_CREDIT
         super().__post_init__()
 
-    def get_premium_cap(
-        self,
-        fpl_percentage: float,
-        use_enhanced: bool = True,
-    ) -> float:
-        """
-        Get premium cap as percentage of income for given FPL level.
-
-        Args:
-            fpl_percentage: Household income as % of FPL (e.g., 250 = 250% FPL)
-            use_enhanced: Use enhanced (ARPA/IRA) caps vs original ACA
-
-        Returns:
-            Premium cap as decimal (e.g., 0.085 = 8.5%)
-        """
-        caps = ENHANCED_PTC_CAPS if use_enhanced else ORIGINAL_ACA_CAPS
-
-        for (low, high), (min_cap, max_cap) in caps.items():
-            if low <= fpl_percentage < high:
-                # Linear interpolation within bracket
-                if high == low:
-                    return min_cap
-                bracket_pct = (fpl_percentage - low) / (high - low)
-                return min_cap + bracket_pct * (max_cap - min_cap)
-
-        # Above all brackets
-        if use_enhanced:
-            return 0.085  # Enhanced caps at 8.5%
-        else:
-            return 1.0  # No subsidy under original ACA above 400%
-
-    def calculate_subsidy(
-        self,
-        income: float,
-        family_size: int = 1,
-        benchmark_premium: float = 12000.0,
-        year: int = 2026,
-        use_enhanced: bool = True,
-    ) -> dict:
-        """
-        Calculate PTC subsidy for a household.
-
-        Args:
-            income: Household income
-            family_size: Number of people in household
-            benchmark_premium: Second-lowest silver plan premium
-            year: Tax year
-            use_enhanced: Use enhanced credit structure
-
-        Returns:
-            Dict with subsidy amount, premium cap, and expected contribution
-        """
-        fpl = get_fpl(family_size, year)
-        fpl_pct = (income / fpl) * 100
-
-        # Check eligibility
-        if use_enhanced:
-            eligible = fpl_pct >= 100  # No upper limit under enhanced
-        else:
-            eligible = 100 <= fpl_pct <= 400  # Original ACA limits
-
-        if not eligible:
-            return {
-                "eligible": False,
-                "fpl_percentage": fpl_pct,
-                "premium_cap": 1.0,
-                "expected_contribution": benchmark_premium,
-                "subsidy": 0.0,
-            }
-
-        # Get premium cap
-        premium_cap = self.get_premium_cap(fpl_pct, use_enhanced)
-
-        # Apply policy modifications
-        if self.modify_premium_cap and self.new_premium_cap_max is not None:
-            premium_cap = min(premium_cap, self.new_premium_cap_max)
-        premium_cap += self.premium_cap_change
-
-        # Calculate expected contribution and subsidy
-        expected_contribution = income * premium_cap
-        subsidy = max(0, benchmark_premium - expected_contribution)
-
-        return {
-            "eligible": True,
-            "fpl_percentage": fpl_pct,
-            "premium_cap": premium_cap,
-            "expected_contribution": expected_contribution,
-            "subsidy": subsidy,
-        }
-
     def resolved_offset_share(self) -> float | None:
         """The share of the static effect the behavioural offset erodes, or ``None``.
 
@@ -967,9 +751,8 @@ class PremiumTaxCreditPolicy(TaxPolicy):
     def coverage_change(self) -> CoverageChange:
         """This policy's effect on coverage by source, in millions of person-years.
 
-        Read off CBO's own tables rather than off ``MARKETPLACE_DATA``'s
-        uncited constants, which is the half of section 6.2 item 31 lane W7
-        left open.
+        Read off CBO's own tables. Until lane H11 the figures were constants
+        with no source.
 
         * **A repeal** removes the scored vintage's own subsidized marketplace
           enrolment — publication 51298 Table 1, averaged over the policy's
@@ -1111,10 +894,9 @@ class PremiumTaxCreditPolicy(TaxPolicy):
         """
         Estimate behavioral response to PTC changes.
 
-        Behavioral responses include:
+        Behavioral responses:
         - Coverage changes (more/fewer insured)
         - Premium spiral effects (adverse selection)
-        - Labor supply effects (subsidy cliff)
 
         The returned offset carries the **same sign as** ``static_effect``, the
         convention
@@ -1175,15 +957,14 @@ def create_extend_enhanced_ptc(
     make_permanent: bool = False,
 ) -> PremiumTaxCreditPolicy:
     """
-    Create policy to extend enhanced PTCs beyond 2025.
+    Create policy to bring the larger premium tax credits back.
 
-    The enhanced PTCs from ARPA 2021 (extended by IRA 2022) expire end of 2025.
-    This policy extends them to prevent premium spikes and coverage loss.
-
-    CBO estimate: ~$350B over 2026-2035
+    They ended after 2025. CBO and JCT put a permanent extension at $350
+    billion over FY2026-2035 (publication 61734), and the amount below was set
+    to reach that total.
 
     Args:
-        start_year: First year of extension (2026 after current expiration)
+        start_year: First year of the larger credits
         duration_years: Years to extend
         make_permanent: Whether to make permanent vs temporary
 
@@ -1200,7 +981,8 @@ def create_extend_enhanced_ptc(
         extension_years=duration_years,
         coverage_elasticity=0.0,  # Behavioral in calibration
         adverse_selection_factor=0.0,
-        # Calibrated to CBO ~$350B over 10 years (with 4% healthcare growth)
+        # Set to reach CBO's $350B over ten years with 4% growth. The scoring
+        # engine grows it with CBO's path for the economy instead.
         annual_revenue_change_billions=-30.5,
         start_year=start_year,
         duration_years=duration_years,
@@ -1209,19 +991,16 @@ def create_extend_enhanced_ptc(
 
 def create_let_enhanced_expire() -> PremiumTaxCreditPolicy:
     """
-    Create policy representing enhanced PTCs expiring (current law baseline).
+    Create policy representing today's law, under which the larger credits ended.
 
-    Under current law, enhanced PTCs expire end of 2025, reverting to
-    original ACA structure:
-    - 100-400% FPL eligibility only
-    - Higher premium caps
-    - ~4 million lose coverage
-
-    This is the baseline for comparison - zero budget cost but coverage effects.
+    After 2025 a household qualifies with income between 100% and 400% of the
+    poverty level again, and pays more of its premium. The budget effect is
+    zero, because this is the law the scores start from. The coverage effect is
+    the mirror image of an extension's.
     """
     return PremiumTaxCreditPolicy(
         name="Let Enhanced PTCs Expire",
-        description="Current law: enhanced PTCs expire end of 2025",
+        description="Current law: the larger credits ended after 2025",
         policy_type=PolicyType.TAX_CREDIT,
         scenario=PTCScenario.ORIGINAL_ACA,
         extend_enhanced=False,
@@ -1256,10 +1035,11 @@ def create_repeal_ptc(
     *gross* figure being, to 0.09%, what the repository's carried −$1,100B
     target turns out to be a rounding of.
 
-    **There is no CBO or JCT score of a full repeal.** PR #122 searched for one
-    — the 2018/2020/2022/2025 Options volumes, publication 61734 (September
-    2025), the 2017 AHCA/BCRA estimates — lane H9 searched again, and both
-    recorded the search in ``validation/benchmark_sources.py``. So the channel
+    **No CBO or JCT score of ending the credits on their own was found.** PR
+    #122 searched the 2018/2020/2022/2025 Options volumes, publication 61734
+    (September 2025) and the 2017 AHCA/BCRA estimates, lane H9 searched again,
+    and both recorded the search in ``validation/benchmark_sources.py``. The
+    closest is one line of CBO's July 2017 estimate of the repeal bill. So the channel
     *rates* and the *destination split* are still CBO's own figures for an
     extension of the enhancement, transferred to a repeal of the whole credit;
     what changed is that the coverage change they are applied to is now this
@@ -1388,7 +1168,7 @@ PTC_VALIDATION_SCENARIOS = {
         "description": "Repeal premium tax credits",
         "policy_factory": "create_repeal_ptc",
         "expected_10yr": -1100.0,  # Savings (reduces deficit)
-        "source": "CBO estimate",
+        "source": "No published score; a figure this repository carried",
         "notes": "Eliminate all ACA subsidies - major coverage loss",
     },
 }
