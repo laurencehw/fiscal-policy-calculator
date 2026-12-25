@@ -84,7 +84,7 @@ export const TIER_NOTE: Record<Tier, string> = {
   out_of_sample:
     "These are built bottom-up from IRS filer counts, the CBO baseline and each module's revenue arithmetic. No constant is fitted to these targets, and I registered each one before it was first scored. The four corporate rows are an exception. Their credit factor is calibrated to Tax Foundation and Penn Wharton estimates of other corporate rate changes (see above).",
   fitted:
-    "I set the calculator's number from an existing score, so a small error here says little about accuracy. For some rows I chose a constant in the module that reproduces the score. For rows on extending the 2017 tax law I add up the amounts CBO and JCT published for each part, so the rows on the July 2025 law compare those amounts with the ones JCT published for the law that passed. For the investment tax on business owners I repeat CBO's estimate for each year. A row marked as not a published score tests only that the module reproduces its own calibration.",
+    "I set the calculator's number from an existing figure for the policy, so the gap here says nothing about accuracy. For some rows I chose an amount in the module to reach that figure. Some of those figures have since been replaced by better ones, so a row can show a wide gap. For rows on extending the 2017 tax law I add up published amounts for each part, nearly all of them from CBO and JCT, so the rows on the July 2025 law compare those amounts with the ones JCT published for the law that passed. For the investment tax on business owners I repeat CBO's estimate for each year.",
   reconstruction:
     "No constant is fitted to the figures these rows are compared with, so a miss here tells us something about the model.",
   retired:
@@ -116,25 +116,27 @@ export type TierCard = {
   corporate_credit_factor?: number;
   without_corporate_credit_factor_mean?: number;
   without_corporate_credit_factor_within_25pct?: number;
-  // Fitted / reconstruction "held in place" facts
+  // Withdrawn targets held in place among the reconstructions
   held_in_place_n?: number;
   held_in_place_mean_abs_error?: number;
   retired_targets_n?: number;
   // Leave-one-out facts
   not_cross_validatable?: number;
+  held_out_n?: number;
 };
 
 /**
- * Rows that left the real-policy checks because the calculator now uses published
- * amounts for them. The average is given with them put back, so a group that got
- * smaller is never read as a calculator that got better or worse.
+ * Rows that left the real-policy checks because the calculator uses published amounts for
+ * them or because their amount had been set from an existing figure. The average is given
+ * with them put back, so a group that got smaller is never read as a calculator that got
+ * better or worse.
  */
 export function putBackNote(ev: Evidence): string[] {
   const left = ev.calibrated.no_longer_tested_ids ?? [];
   const back = ev.calibrated.reconstruction_carried_put_back;
   if (!left.length || !back) return [];
   return [
-    `${left.length} rows on the 2017 tax law are no longer tests, because the calculator now adds up published amounts for that law. With them put back at the gaps they last had: ${gapPct(back.mean_abs_error)} over ${back.n}.`,
+    `${left.length} rows are no longer tests, because the calculator now adds up published amounts for them or because I had set their amount from an existing figure for the policy. With them put back at the gaps they last had: ${gapPct(back.mean_abs_error)} over ${back.n}.`,
   ];
 }
 
@@ -146,6 +148,23 @@ export function publishedOnlyNote(all: EvidenceSummary, published: EvidenceSumma
   if (!published || published.n >= all.n || published.n === 0) return null;
   const without = all.n - published.n;
   return `${without} of the ${all.n} ${without === 1 ? "has" : "have"} no published score, only an older reference figure. Over the other ${published.n}, the average gap is ${gapPct(published.mean_abs_error)}.`;
+}
+
+/**
+ * What the stress test covers: the rows that still have a tuned amount to take away, told apart
+ * from the ones the calculator works out from data already, and the rows it leaves out. An
+ * export that does not count the first group gets the last sentence alone.
+ */
+export function stressTestNotes(loo: Evidence["leave_one_out"]): string[] {
+  const { n, held_out_n: held, held_out_mean_abs_error: heldGap, not_cross_validatable: leftOut } = loo;
+  return [
+    ...(held !== undefined && heldGap !== undefined && held < n
+      ? [
+          `Only ${held} of the ${n} rows still have a tuned amount to take away, and their average gap is ${gapPct(heldGap)}. The other ${n - held} are worked out from data already and count at their ordinary gaps.`,
+        ]
+      : []),
+    `A further ${leftOut} ${leftOut === 1 ? "row is" : "rows are"} left out, because there is no tuned amount to take away or because the only data to work it out from is the target itself.`,
+  ];
 }
 
 /**
@@ -252,7 +271,6 @@ export function tierCards(ev: Evidence, sealed: SealedBattery | null): TierCard[
 
   const fit = ev.calibrated.fitted;
   const fitPublished = publishedOnlyNote(fit, ev.calibrated.fitted_published_targets);
-  const fitHeld = ev.calibrated.fitted_held_in_place;
   cards.push({
     id: "fitted",
     name: TIER_NAME.fitted,
@@ -262,13 +280,8 @@ export function tierCards(ev: Evidence, sealed: SealedBattery | null): TierCard[
     within_15pct: fit.within_15pct,
     within_25pct: fit.within_25pct ?? null,
     reading:
-      "I set each number from an existing score, either by choosing a constant in the module that reproduces it or by using the published amounts themselves. Small gaps here say little about independent accuracy.",
-    notes: [
-      ...(fitPublished ? [fitPublished] : []),
-      `Holding in place the rows whose target was later corrected: ${gapPct(fitHeld.mean_abs_error)} over ${fitHeld.n}.`,
-    ],
-    held_in_place_n: fitHeld.n,
-    held_in_place_mean_abs_error: fitHeld.mean_abs_error,
+      "I set each number from an existing figure for the policy, either by choosing an amount in the module to reach it or by using the published amounts themselves. The gaps here say nothing about accuracy.",
+    notes: fitPublished ? [fitPublished] : [],
   });
 
   const loo = ev.leave_one_out;
@@ -281,11 +294,10 @@ export function tierCards(ev: Evidence, sealed: SealedBattery | null): TierCard[
     within_15pct: loo.within_15pct,
     within_25pct: loo.within_25pct ?? null,
     reading:
-      "Removes each fitted constant in turn and asks whether the module can recover its target from its shared base data or remaining targets alone. It measures how much of a fitted score rests on the fitted constant.",
-    notes: [
-      `A further ${loo.not_cross_validatable} fitted ${loo.not_cross_validatable === 1 ? "case" : "cases"} cannot be tested this way.`,
-    ],
+      "Takes a tuned amount away and lets the module work it out from shared base data, using none of the targets. It shows how much of a tuned row's closeness comes from the tuning.",
+    notes: stressTestNotes(loo),
     not_cross_validatable: loo.not_cross_validatable,
+    ...(loo.held_out_n !== undefined ? { held_out_n: loo.held_out_n } : {}),
   });
 
   return cards;

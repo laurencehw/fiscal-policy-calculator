@@ -95,7 +95,7 @@ export function calculatorTotal(
 
 /** [one in a count, several in a count, "all are …", "the one is …"] for each scorecard tier. */
 const TIER_WORDS: Record<string, [string, string, string, string]> = {
-  fitted: ["tuned to its published figure", "tuned to their published figures", "tuned to their published figures", "tuned to its published figure"],
+  fitted: ["set from an existing figure", "set from existing figures", "set from existing figures", "set from an existing figure"],
   out_of_sample: [
     FIGURE_TIERS.out_of_sample.singular.toLowerCase(),
     FIGURE_TIERS.out_of_sample.name.toLowerCase(),

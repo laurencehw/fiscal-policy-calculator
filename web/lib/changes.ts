@@ -251,6 +251,18 @@ for (const [id, text] of Object.entries(IRS_REASONS)) {
   CHANGE_REASONS[`2026-12-24:${id}`] = { text, href: `${REPO}/412` };
 }
 
+const OLDER_FIGURE_REASONS: Record<string, string> = {
+  "ctc-extension":
+    "The old figure repeated a rounded total that I found in no document. The score now works out each family's credit with and without the extension",
+  "amt-extend-tcja-relief":
+    "The old figure repeated a rounded total that is close to a published cost for only five years. The score now starts from the Tax Policy Center's projection of how many people would have paid the AMT, and how much, once the relief ended",
+  "tcja-extension-no-salt-cap":
+    "The cost of dropping the cap on the state and local tax deduction had been set to match an older rounded figure. It now follows the yearly amounts Penn Wharton published in 2024",
+};
+for (const [id, text] of Object.entries(OLDER_FIGURE_REASONS)) {
+  CHANGE_REASONS[`2026-12-25:${id}`] = { text, href: `${REPO}/413` };
+}
+
 export function changeReason(item: ChangeItem): { text: string; href: string } | null {
   return CHANGE_REASONS[`${item.date}:${item.id}`] ?? null;
 }

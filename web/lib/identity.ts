@@ -164,7 +164,7 @@ function limitationForTier(tier: string, cred: Credibility, publisher?: string |
     const against = who ? `${who}'s ${what}` : `a ${what}`;
     return `Checked against ${against} for a real proposal, tariff or enacted law, not tuned to match. Part of a more varied set than the option checks, one that includes most of the tax cuts.`;
   }
-  if (tier === "fitted") return "Set from a published score, so a close match says nothing about accuracy.";
+  if (tier === "fitted") return "Set from an existing figure for the policy, so how close it comes says nothing about accuracy.";
   if (isFigureTierKey(tier) && tier !== "none") return FIGURE_TIERS[tier].description;
   return cred.limitations[0] ?? "";
 }

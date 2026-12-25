@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   MIN_DISTINCT_DESIGNS,
+  TIER_NOTE,
   auditHashTarget,
   benchSources,
   byClassTable,
@@ -16,6 +17,7 @@ import {
   publishedOnlyNote,
   putBackNote,
   rangeShownLabel,
+  stressTestNotes,
   tierCards,
 } from "./audit";
 import { evidence, scorecardEntries, sealedBattery } from "./data";
@@ -99,11 +101,38 @@ test("a smaller real-policy group is shown beside its average with the untested 
     calibrated: { ...ev.calibrated, no_longer_tested_ids: ["a", "b"], reconstruction_carried_put_back: summary },
   };
   const [note] = putBackNote(moved);
-  assert.match(note, /^2 rows on the 2017 tax law are no longer tests/);
+  assert.match(note, /^2 rows are no longer tests/);
   assert.match(note, /put back at the gaps they last had: 34\.8% over 47\.$/);
   const card = tierCards(moved, null).find((c) => c.id === "reconstruction");
   assert.ok(card);
   assert.ok(card.notes.includes(note), "the card carries the note");
+});
+
+test("the stress test says how many rows still have a tuned amount to take away", () => {
+  const loo = { n: 19, mean_abs_error: 31.5, median_abs_error: 22.9, within_15pct: 6, not_cross_validatable: 9 };
+  const leftOut =
+    "A further 9 rows are left out, because there is no tuned amount to take away or because the only data to work it out from is the target itself.";
+  // An export from before 25 December 2026 does not count them.
+  assert.deepEqual(stressTestNotes(loo), [leftOut]);
+  assert.deepEqual(stressTestNotes({ ...loo, held_out_n: 19, held_out_mean_abs_error: 31.5 }), [leftOut], "nothing to tell apart when every row holds one out");
+  assert.deepEqual(stressTestNotes({ ...loo, held_out_n: 5, held_out_mean_abs_error: 51.5 }), [
+    "Only 5 of the 19 rows still have a tuned amount to take away, and their average gap is 51.5%. The other 14 are worked out from data already and count at their ordinary gaps.",
+    leftOut,
+  ]);
+  const ev = evidence();
+  const card = tierCards(ev, null).find((c) => c.id === "leave-one-out")!;
+  assert.equal(card.held_out_n, ev.leave_one_out.held_out_n);
+  assert.deepEqual(card.notes, stressTestNotes(ev.leave_one_out));
+});
+
+test("a tuned row is never said to test the calculator, however wide its gap", () => {
+  const card = tierCards(evidence(), null).find((c) => c.id === "fitted")!;
+  assert.match(card.reading, /say nothing about accuracy/);
+  assert.equal(card.held_in_place_n, undefined);
+  // Some of these rows miss by a lot, because the figure they were set from has been replaced.
+  const wide = scorecardEntries().filter((e) => e.calibrated_to_target && e.abs_percent_difference > 15);
+  assert.ok(wide.length > 0);
+  assert.match(TIER_NOTE.fitted, /have since been replaced by better ones, so a row can show a wide gap/);
 });
 
 test("benchSources returns only houses from published rows and ignores model_estimate rows", () => {

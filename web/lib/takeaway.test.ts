@@ -99,7 +99,13 @@ test("who pays names the fewest top bands, in the table's own year", () => {
 });
 
 test("the check clause is honest about fitted, unpublished and class-only figures", () => {
-  assert.match(checkClause(cred({ own_row_tier: "fitted", own_row_official_billions: -800, own_row_abs_pct_error: 0 })), /agree by design/);
+  // A tuned amount can match a figure or, once that figure has been replaced, miss the new one by a lot.
+  for (const gap of [0, 44.1]) {
+    assert.equal(
+      checkClause(cred({ own_row_tier: "fitted", own_row_official_billions: -800, own_row_abs_pct_error: gap })),
+      "The calculator's amount here was set from an existing figure, so how close it comes to the published score of -$800.0B says nothing about accuracy.",
+    );
+  }
   assert.match(
     checkClause(cred({ own_row_tier: "out_of_sample", own_row_official_billions: -245.9, own_row_abs_pct_error: 24.8 })),
     /about 25% off the published score of -\$245\.9B\.$/,

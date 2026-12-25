@@ -115,7 +115,7 @@ export type HomeCandidateInput = Pick<
  * proposals with a published score of their own whose own benchmark row is a
  * pre-registered prediction or an unfitted reconstruction. Both cards on the
  * first screen therefore show a real published figure beside the calculator's,
- * and neither agrees with it by construction. Calibrated references ("fitted")
+ * and neither number was set from an existing one. Calibrated references ("fitted")
  * and proposals with no published score of their own are never offered.
  */
 export type HomeCandidate = {
@@ -131,7 +131,7 @@ export type HomeCandidate = {
  * pre-registered prediction or an unfitted reconstruction. Calibrated references
  * ("fitted") and proposals with no published score of their own are left out, so
  * both cards on the first screen show a real published figure beside the
- * calculator's and neither agrees with it by construction. A published range is
+ * calculator's and neither number was set from an existing one. A published range is
  * left out as well, because it is not a score of its own.
  */
 export function homeCandidateFor(
@@ -252,7 +252,7 @@ export function homeTierNote(pair: readonly [string, string]): string {
     );
   }
   if (named.length) parts.push(`${named.join(", and ")}; each card says what that means.`);
-  parts.push("Rows whose number I set from a published score are left out, because a close match there is not a test.");
+  parts.push("Rows whose number I set from an existing figure are left out, because they test nothing.");
   return parts.join(" ");
 }
 

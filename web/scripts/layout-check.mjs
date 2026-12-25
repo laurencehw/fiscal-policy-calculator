@@ -185,9 +185,12 @@ async function checkPage(browser, route, viewport) {
   if (route.startsWith("/build?")) {
     const summary = await page.evaluate(() => {
       const block = document.querySelector(".summarytotal");
+      // A package whose two totals point opposite ways opens with a warning in the same style,
+      // so read every note in the block and not only the first.
+      const notes = [...(block?.querySelectorAll(".exclusion") ?? [])].map((note) => note.textContent ?? "");
       return {
-        together: !!block?.querySelector(".big") && !!block?.querySelector(".exclusion"),
-        exclusion: block?.querySelector(".exclusion")?.textContent ?? "",
+        together: !!block?.querySelector(".big") && notes.length > 0,
+        exclusion: notes.join(" "),
       };
     });
     if (!summary.together) problems.push("the exclusion sentence is not in the same block as the package total");

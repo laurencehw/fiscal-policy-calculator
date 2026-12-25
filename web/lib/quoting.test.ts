@@ -10,7 +10,8 @@ import { citation, versionRef } from "./share";
 import { siteUrl } from "./site";
 
 const OFFICIAL_DONT = "Do not call this an official score. It does not come from CBO, JCT or the Treasury.";
-const CALIBRATED_DONT = "Do not cite a close match as a test of the calculator. I set its number from a published score.";
+const CALIBRATED_DONT =
+  "Do not cite how close the two figures are as a test of the calculator. I set its number from an existing figure for the policy.";
 const PRE_2025_DONT =
   "Do not quote this as the cost of enacting the proposal today. It is measured against the tax law in force before July 2025.";
 const WINDOW_DONT =
@@ -73,7 +74,7 @@ test("calibrated (fitted) tier with a published score", () => {
 
   assert.equal(
     guide.sentence,
-    'The Fiscal Policy Calculator estimates that the proposal "Expand NIIT" would reduce federal deficits by $300.3B over FY2026-2035, on the CBO Feb 2026 baseline. The calculator\'s figure here is set from published scores, so quote CBO\'s published score of -$342.2B over FY2027-2036 as the estimate. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
+    'The Fiscal Policy Calculator estimates that the proposal "Expand NIIT" would reduce federal deficits by $300.3B over FY2026-2035, on the CBO Feb 2026 baseline. The calculator\'s number here was set from an existing figure, so quote CBO\'s published score of -$342.2B over FY2027-2036 as the estimate. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
   );
   assert.deepEqual(guide.donts, [OFFICIAL_DONT, CALIBRATED_DONT, WINDOW_DONT, CONVENTIONAL_DONT]);
 });
@@ -111,7 +112,7 @@ test("pre-2025 law with a published score", () => {
 
   assert.equal(
     guide.sentence,
-    'Measured against the tax law in force before July 2025, the Fiscal Policy Calculator estimates that the proposal "TCJA Full Extension" would add $3,893.4B to federal deficits over FY2026-2035. The calculator\'s figure here is set from published scores, so quote CBO\'s published score of +$3,423.0B over FY2025-2034 as the estimate. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
+    'Measured against the tax law in force before July 2025, the Fiscal Policy Calculator estimates that the proposal "TCJA Full Extension" would add $3,893.4B to federal deficits over FY2026-2035. The calculator\'s number here was set from an existing figure, so quote CBO\'s published score of +$3,423.0B over FY2025-2034 as the estimate. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
   );
   assert.deepEqual(guide.donts, [OFFICIAL_DONT, CALIBRATED_DONT, PRE_2025_DONT, WINDOW_DONT, CONVENTIONAL_DONT]);
 });
@@ -176,7 +177,7 @@ test("possessive for a source ending in s takes an apostrophe only", () => {
   });
   assert.equal(
     fitted.sentence,
-    'The Fiscal Policy Calculator estimates that the proposal "Example Proposal" would reduce federal deficits by $3,200.0B over FY2026-2035, on the CBO Feb 2026 baseline. The calculator\'s figure here is set from published scores, so quote Example Actuaries\' published score of -$3,200.0B as the estimate. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
+    'The Fiscal Policy Calculator estimates that the proposal "Example Proposal" would reduce federal deficits by $3,200.0B over FY2026-2035, on the CBO Feb 2026 baseline. The calculator\'s number here was set from an existing figure, so quote Example Actuaries\' published score of -$3,200.0B as the estimate. Negative figures reduce the deficit and positive figures add to it. Source: https://fiscal.lwilsesamson.com/explore/example?v=2026-12-07',
   );
 
   const unfitted = quoteGuide({
@@ -238,7 +239,7 @@ test("every exported preset produces a well-formed quoting guide", () => {
     }
     if (chk.tierKey === "fitted" && pub !== null) {
       calibratedPublishedCount += 1;
-      assert.ok(guide.sentence.includes("set from published scores"), `${info.id}: tuned sentence does not say so`);
+      assert.ok(guide.sentence.includes("was set from an existing figure"), `${info.id}: tuned sentence does not say so`);
     }
     for (const text of [guide.sentence, ...guide.donts]) {
       assert.doesNotMatch(text, /confidence interval/i, `${info.id}: forbidden phrase`);

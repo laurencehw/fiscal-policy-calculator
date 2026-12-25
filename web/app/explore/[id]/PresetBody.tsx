@@ -195,7 +195,7 @@ export async function PresetBody({ id }: { id: string }) {
       {why && workedHref(id) ? (
         <p className="note workedlink">
           <Link href={workedHref(id)!}>Work through this comparison step by step</Link>, with a prediction to make
-          first, a sentence to quote and a brief for reporters.
+          first, text to quote and a brief for reporters.
         </p>
       ) : null}
 

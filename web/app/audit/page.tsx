@@ -14,6 +14,7 @@ import {
   notPublishedNote,
   publishedOnlyNote,
   putBackNote,
+  stressTestNotes,
   tierCards,
 } from "@/lib/audit";
 import {
@@ -204,7 +205,7 @@ export default function AuditPage() {
           </dl>
           {gapKindSentence(kindCounts) ? <p>{gapKindSentence(kindCounts)}</p> : null}
           <p className="note">
-            Which rows get a note is fixed by rule: every untuned row whose gap is 15% or more,
+            Which rows get a note is fixed by rule: every row whose gap is 15% or more,
             every blind test, and every withdrawn target.
             {kindCounts.withdrawn
               ? ` The ${kindCounts.withdrawn} withdrawn ${kindCounts.withdrawn === 1 ? "target is" : "targets are"} counted apart, since a bad benchmark is not a calculator gap.`
@@ -439,13 +440,12 @@ export default function AuditPage() {
       <section id="other-checks" className="reading">
         <h2>The tuned rows and the stress test</h2>
         <p>
-          For {cal.fitted.n} policies, I set the calculator&apos;s number from an existing score.{" "}
+          For {cal.fitted.n} policies, I set the calculator&apos;s number from an existing figure.{" "}
           {cal.carried_from_published
-            ? `For ${cal.fitted.n - cal.carried_from_published} of them I chose a constant in the module that reproduces the score. For the other ${cal.carried_from_published}, most of them on extending the 2017 tax law, I use the amounts CBO and JCT published.`
-            : "I chose a constant in each module that reproduces the score."}{" "}
-          Their average gap of {cal.fitted.mean_abs_error}% is therefore not a test. If I hold in place the rows whose
-          target was later corrected, the same group reads {cal.fitted_held_in_place.mean_abs_error}% over{" "}
-          {cal.fitted_held_in_place.n}.{tunedPublished ? ` ${tunedPublished}` : ""}
+            ? `For ${cal.fitted.n - cal.carried_from_published} of them I chose an amount in the module to reach the figure, and some of those figures have since been replaced by better ones. For the other ${cal.carried_from_published}, most of them on extending the 2017 tax law, I use published amounts, nearly all of them from CBO and JCT.`
+            : "I chose an amount in each module to reach the figure."}{" "}
+          Their average gap of {cal.fitted.mean_abs_error}% is therefore not a test.
+          {tunedPublished ? ` ${tunedPublished}` : ""}
         </p>
         <p>
           Another {cal.reconstruction.n} policies are compared with a figure that no constant is fitted to. Their
@@ -455,10 +455,9 @@ export default function AuditPage() {
           {cal.reconstruction_retired_held_in_place.n}.{putBack ? ` ${putBack}` : ""}
         </p>
         <p>
-          The {TUNING_STRESS_TEST.name.toLowerCase()} ({TUNING_STRESS_TEST.technical.toLowerCase()}) drops each fitted constant in turn and tests whether the module can recover its target without
-          it. I rebuild the constant from shared base data, using none of the targets. Where I have since replaced the
-          constant, as for Social Security, the row counts at its ordinary score. Across {loo.n} cases, the average gap
-          is {loo.mean_abs_error}%. Another {loo.not_cross_validatable} cannot be tested this way.
+          The {TUNING_STRESS_TEST.name.toLowerCase()} ({TUNING_STRESS_TEST.technical.toLowerCase()}) takes a tuned
+          amount away and lets the module work it out from shared base data, using none of the targets. Across{" "}
+          {loo.n} rows, the average gap is {loo.mean_abs_error}%. {stressTestNotes(loo).join(" ")}
         </p>
       </section>
 

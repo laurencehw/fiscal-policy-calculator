@@ -28,10 +28,12 @@ test("supported set: the measured overlap is applied and nothing is left out", (
   assert.ok(o.billions > 0, "so the deficit is higher");
   assert.equal(t.value, calculator["top-rate-39-6"] + calculator["salt-cap-repeal"] + o.billions);
   // The pre-registered figures: list-price sum +$923.1B, calculator total +$481.2B.
+  // The list price of the SALT repeal moved on 25 December 2026 from Penn Wharton's
+  // +$1,169.0B, on the 2017 law made permanent, to Tax Foundation's +$916.3B on today's.
   // The 39.6% preset's calculator score has moved twice since: +$546.7B after lane
   // SSG, +$390.6B after lane REVIEW_income_class_split. The overlap is a share of that
   // score, so it moves with it; the share itself did not.
-  assert.equal(Math.round(total(rows, s) * 10) / 10, 923.1);
+  assert.equal(Math.round(total(rows, s) * 10) / 10, 670.4);
   assert.equal(Math.round(t.value * 10) / 10, 390.6);
   const notes = interactionNotes(rows, s, joint);
   assert.equal(notes.length, 1);
@@ -44,7 +46,7 @@ test("the childless credit adds to a rate and a SALT change with no further over
   const t = calculatorTotal(rows, s, calculator, joint, tiers);
   assert.ok(t);
   assert.equal(t.overlaps.length, 1);
-  assert.equal(Math.round(total(rows, s) * 10) / 10, 1066.3);
+  assert.equal(Math.round(total(rows, s) * 10) / 10, 813.6);
   assert.equal(Math.round(t.value * 10) / 10, 536.5);
   // The law keeps the credit apart from the other two, so only their own overlap is named.
   const notes = interactionNotes(rows, s, joint);
@@ -137,7 +139,7 @@ test("nothing to show under two policies or when none is scored", () => {
 });
 
 test("the tier sentence names every tier it mixes", () => {
-  assert.equal(tierSentence({ fitted: 2 }), "Both are tuned to their published figures.");
+  assert.equal(tierSentence({ fitted: 2 }), "Both are set from existing figures.");
   assert.equal(
     tierSentence({ reconstruction: 3, out_of_sample: 1 }),
     "Mixes tiers: 1 option check, 3 real-policy checks.",

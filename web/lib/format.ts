@@ -16,6 +16,11 @@ export function withArticle(amount: string): string {
   return `${first.startsWith("8") || first === "11" || first === "18" ? "an" : "a"} ${amount}`;
 }
 
+/** "CBO" for "CBO, Options 2027-2036, Option 10" and "Tax Foundation" for "Tax Foundation (Options 3.0)". */
+export function organization(source: string): string {
+  return source.split(/[,(]/)[0].trim();
+}
+
 /** What a deficit-convention figure means, in words. */
 export function direction(billions: number): string {
   if (billions > 0) return "adds to the deficit";

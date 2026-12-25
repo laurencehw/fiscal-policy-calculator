@@ -30,6 +30,9 @@ test("tiny CBO estimates are counted, not listed, and known moves carry a reason
   assert.equal(isNegligibleEstimate({ ...tiny, new: 3.3 }), false);
   const donut = { date: "2026-11-19", category: "score", kind: "preset", id: "ss-donut-250k", title: "", old: -2700, new: -1794.7, href: "" } as const;
   assert.match(changeReason(donut)!.href, /pull\/262$/);
+  for (const id of ["ctc-extension", "amt-extend-tcja-relief", "tcja-extension-no-salt-cap"]) {
+    assert.match(changeReason(item("2026-12-25", id))!.href, /pull\/413$/, id);
+  }
 });
 
 test("two steps for one preset on one day are listed once, from the first figure to the last", () => {

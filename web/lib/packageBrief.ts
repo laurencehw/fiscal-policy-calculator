@@ -3,7 +3,7 @@
 // the direction in words, the baseline and years, who produced the figure, the
 // key caveat and a stable link. An aggregate is never labeled as one agency's
 // score: a list-price sum names every source and says nobody scored the package.
-import { listOf, money } from "./format";
+import { listOf, money, organization } from "./format";
 import type { PackageEstimate } from "./packageEstimate";
 import { publishedText } from "./publishedRange";
 
@@ -16,11 +16,6 @@ export function briefDirection(billions: number): string {
   if (billions > 0) return `would add ${amount(billions)} to federal deficits`;
   if (billions < 0) return `would reduce federal deficits by ${amount(billions)}`;
   return "would leave federal deficits unchanged";
-}
-
-/** "CBO" for "CBO, Options 2027-2036, Option 10": the link opens each figure's full source. */
-function organization(source: string): string {
-  return source.split(/[,(]/)[0].trim();
 }
 
 /** Who produced the figure, in words that never credit one agency with a sum. */

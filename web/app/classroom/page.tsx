@@ -56,9 +56,10 @@ export default function ClassroomPage() {
       <section className="workedcard" aria-labelledby="worked-head">
         <h2 id="worked-head">A worked comparison</h2>
         <p>
-          <Link href="/explore/salt-cap-repeal/worked">Repeal the SALT cap: why two careful estimates differ</Link>. Students
-          predict whether a 37% gap between the calculator and Penn Wharton comes from modeling, values or data, then
-          see it shrink to about 1% once both start from the same law.
+          <Link href="/explore/salt-cap-repeal/worked">Repeal the SALT cap: why two estimates differ</Link>. Students
+          predict whether the gap between the calculator and Tax Foundation comes from modeling, values or data, then
+          see how much of it is left once both cover the same years. A second question asks why Penn Wharton&apos;s own two
+          figures for the same repeal are so far apart.
         </p>
       </section>
       <SyllabusMap rows={syllabus} />

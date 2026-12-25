@@ -61,7 +61,10 @@ test("the tuned line and history name the stress test without technical words", 
   const ev = evidence();
   const line = tunedLine(ev);
   assert.match(line, /is not a test/);
-  assert.ok(line.includes(`${ev.leave_one_out.n} cases`));
+  // Only the rows that still have a tuned number to take away say what the tuning is worth.
+  const { held_out_n, held_out_mean_abs_error, ...older } = ev.leave_one_out;
+  assert.ok(line.includes(`It covers ${held_out_n} of these rows, which then miss their targets by ${held_out_mean_abs_error!.toFixed(1)}% on average.`), line);
+  assert.ok(tunedLine({ ...ev, leave_one_out: older }).includes(`It covers ${older.n} rows, which then miss their targets by ${older.mean_abs_error.toFixed(1)}% on average.`));
   assert.doesNotMatch(line, FIRST_LAYER_BANNED);
   for (const item of historyItems(ev, sealedBattery())) assert.doesNotMatch(item.body, FIRST_LAYER_BANNED, item.lead);
   const note = blindPublisherNote(sealedBattery());
@@ -71,9 +74,9 @@ test("the tuned line and history name the stress test without technical words", 
 test("the tuned line counts the rows that use published amounts, and says nothing when an export has no count", () => {
   const ev = evidence();
   const without = { ...ev, calibrated: { ...ev.calibrated, carried_from_published: undefined } };
-  assert.doesNotMatch(tunedLine(without), /CBO and JCT published/);
+  assert.doesNotMatch(tunedLine(without), /published amounts/);
   const withCount = { ...ev, calibrated: { ...ev.calibrated, carried_from_published: 10 } };
-  assert.match(tunedLine(withCount), /10 of them use amounts that CBO and JCT published, with no calculation of mine\./);
+  assert.match(tunedLine(withCount), /10 of them use published amounts, nearly all from CBO and JCT, with no calculation of mine\./);
   assert.match(tunedLine(withCount), /is not a test/);
 });
 
