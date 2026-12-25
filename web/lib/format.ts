@@ -1,13 +1,21 @@
 // Display helpers. Money is in billions of dollars, deficit convention.
 
-/** "+$4,581.9B", "-$302.2B", or "$1.4T" style when asked. Zero prints without a sign. */
+/** "+$4,581.9B", "-$302.2B", or "$1.4T" style when asked. An amount that prints as zero has no sign. */
 export function money(billions: number, opts: { trillions?: boolean } = {}): string {
   const sign = billions > 0 ? "+" : billions < 0 ? "-" : "";
   const abs = Math.abs(billions);
   if (opts.trillions && abs >= 1000) {
     return `${sign}$${(abs / 1000).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}T`;
   }
-  return `${sign}$${abs.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}B`;
+  const size = abs.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return `${size === "0.0" ? "" : sign}$${size}B`;
+}
+
+/** A number with its sign, "+0.12" or "-3", and none when it prints as zero. */
+export function signed(value: number, digits: number): string {
+  const size = Math.abs(value).toFixed(digits);
+  const sign = value > 0 ? "+" : value < 0 ? "-" : "";
+  return `${Number(size) === 0 ? "" : sign}${size}`;
 }
 
 /** "a $103.7B", "an $84.8B": the amount with the article it takes when read aloud. */

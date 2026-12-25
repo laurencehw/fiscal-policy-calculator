@@ -12,6 +12,7 @@ import {
   possessive,
   presetDisplayName,
   shortLabel,
+  signed,
   spokenNames,
   spokenSource,
   withArticle,
@@ -21,8 +22,19 @@ test("money carries a sign and one decimal", () => {
   assert.equal(money(4581.937589), "+$4,581.9B");
   assert.equal(money(-302.23), "-$302.2B");
   assert.equal(money(0), "$0.0B");
+  assert.equal(money(-0.015), "$0.0B");
+  assert.equal(money(0.04), "$0.0B");
+  assert.equal(money(-0.05), "-$0.1B");
   assert.equal(money(4581.9, { trillions: true }), "+$4.58T");
   assert.equal(money(-850, { trillions: true }), "-$850.0B");
+});
+
+test("a signed number loses its sign when it prints as zero", () => {
+  assert.equal(signed(0.0004, 3), "0.000");
+  assert.equal(signed(-0.002, 2), "0.00");
+  assert.equal(signed(-0.002, 3), "-0.002");
+  assert.equal(signed(12.4, 0), "+12");
+  assert.equal(signed(0, 2), "0.00");
 });
 
 test("an amount takes the article it has when read aloud", () => {

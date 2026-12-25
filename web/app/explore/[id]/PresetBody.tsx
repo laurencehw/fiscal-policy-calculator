@@ -35,6 +35,7 @@ import { StaleLink } from "@/components/StaleLink";
 import { READING_AIDS } from "@/lib/readingAids";
 import { siteUrl } from "@/lib/site";
 import { takeaway } from "@/lib/takeaway";
+import { quietYears, SAME_EVERY_YEAR_NOTE, sameEveryYear } from "@/lib/yearPath";
 import { parametersLine, scoreMathRows } from "@/lib/scoreMath";
 
 export async function PresetBody({ id }: { id: string }) {
@@ -222,6 +223,15 @@ export async function PresetBody({ id }: { id: string }) {
         </details>
       ) : null}
 
+      <ScaleCheck
+        tenYearBillions={headline}
+        reference={scaleCheckRef}
+        target={scaleTarget}
+        quiet={quietYears(c.year_by_year)}
+        presetId={id}
+        showLink={false}
+      />
+
       <div className="dynline">
         <span className="q">
           Optional scenario, with demand feedback and debt service (supply side for corporate rates only):{" "}
@@ -230,14 +240,6 @@ export async function PresetBody({ id }: { id: string }) {
         </span>
         <EstimateTag identity={dynamicIdentity} />
       </div>
-
-      <ScaleCheck
-        tenYearBillions={headline}
-        reference={scaleCheckRef}
-        target={scaleTarget}
-        presetId={id}
-        showLink={false}
-      />
 
       <nav className="actions" aria-label="Proposal">
         {buildRow ? <a href={`/build?add=${id}`}>Add to package</a> : null}
@@ -275,6 +277,7 @@ export async function PresetBody({ id }: { id: string }) {
           rows={c.year_by_year.map((row) => ({ year: row.year, value: row.final_effect }))}
           label={`Annual deficit effect of ${name}, ${c.budget_window}`}
         />
+        {sameEveryYear(c.year_by_year) ? <p className="note">{SAME_EVERY_YEAR_NOTE}</p> : null}
         <YearTable c={c} d={d} />
         <p className="foot" id="exports">
           <a href={`/explore/${id}/csv`} download>

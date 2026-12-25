@@ -2,10 +2,8 @@
 
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatMacroIdentity, formatSignedTerm, macroSteps } from "@/lib/arithmetic";
-import { money } from "@/lib/format";
+import { money, signed } from "@/lib/format";
 import type { Derivation, Economic } from "@/lib/types";
-
-const signed = (v: number, digits: number) => `${v > 0 ? "+" : v < 0 ? "-" : ""}${Math.abs(v).toFixed(digits)}`;
 
 /** The macro paths behind the dynamic score: GDP, jobs, interest rates, and the budget feedback they produce. */
 export function EconomicEffects({ econ, derivation }: { econ: Economic; derivation?: Derivation | null }) {

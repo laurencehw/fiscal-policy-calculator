@@ -103,6 +103,15 @@ test("computes average year, percentages, sentence, and bar geometry on a hand-m
     "About $400.0B a year in added deficits: 40.0% of net interest in FY2030 and 50.0% of the primary deficit.",
   );
 
+  // A proposal that starts late: the same average, and the sentence says what it averages.
+  const late = buildScaleCheck(-1000, ref, "several", "the deficit does not change before FY2033");
+  assert.ok(late);
+  assert.equal(late.averageYearBillions, -100);
+  assert.equal(
+    late.sentence,
+    "About $100.0B a year in deficit reduction, averaged over all ten years although the deficit does not change before FY2033: 10.0% of net interest in FY2030 and 12.5% of the primary deficit.",
+  );
+
   // Proposal larger than all benchmarks (+$20,000B over 10 years = +$2.00T/yr)
   const huge = buildScaleCheck(20000, ref, null);
   assert.ok(huge);

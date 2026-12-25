@@ -11,6 +11,8 @@ export type ScaleCheckProps = {
   reference: ScaleCheckReference | null | undefined;
   /** Optional single budget line item changed by this policy, or "several" / null for none. */
   target?: PresetTarget | null;
+  /** The years of the window in which nothing changes, in words (quietYears in lib/yearPath.ts). */
+  quiet?: string;
   /** Preset id on Explore pages, linking to /budget?preset=<id>. Omit on Tailor and Build. */
   presetId?: string | null;
   /** Compact density for Build's narrow sticky summary panel. */
@@ -25,6 +27,7 @@ export function ScaleCheck({
   tenYearBillions,
   reference,
   target = null,
+  quiet = "",
   presetId = null,
   compact = false,
   showLink = true,
@@ -34,7 +37,7 @@ export function ScaleCheck({
     return null;
   }
 
-  const model = buildScaleCheck(tenYearBillions, reference, target);
+  const model = buildScaleCheck(tenYearBillions, reference, target, quiet);
   if (!model) {
     return null;
   }
