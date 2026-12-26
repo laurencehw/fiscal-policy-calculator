@@ -71,7 +71,7 @@ score.
 | Tax multiplier, first year | -0.7 | FRB/US calibration |
 | Part of a multiplier left a year later | 0.75 | FRB/US calibration |
 | Part of the effect on output kept each year | 0.65 | FRB/US calibration |
-| Crowding out | 15% for each \\$1 trillion of added debt | An assumption, with no source |
+| Crowding out | 15% for each \\$1 trillion of debt added or saved | An assumption, with no source |
 | Revenue from extra output | 25 cents per dollar | CBO |
 
 **What it leaves out:**

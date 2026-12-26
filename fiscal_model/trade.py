@@ -317,9 +317,10 @@ class TariffPolicy(TaxPolicy):
     """
     Tariff / trade policy.
 
-    Scores net customs receipts — gross duty less the import-demand response,
-    avoidance, the income-and-payroll offset and the receipts lost to
-    retaliation — and reports consumer cost and household impact alongside.
+    Scores net customs receipts: gross duty after the import-demand response,
+    less avoidance and the income-and-payroll offset. The receipts lost to
+    slower output and to retaliation, the consumer cost and the household impact
+    are reported alongside.
     """
     policy_type: PolicyType = PolicyType.EXCISE_TAX
     tariff_rate_change: float = 0.0
@@ -547,7 +548,7 @@ class TariffPolicy(TaxPolicy):
         So the impulse is the tariff's own price *and* volume effect,
         ``border_pass_through · Δτ · base · V``, which is the gross duty
         grossed back up by ``(1 + Δτ)``. For the universal preset that is
-        $211.5B/yr against net receipts of $125.9B/yr, and that gap is the
+        $211.5B/yr against net receipts of $138.0B/yr, and that gap is the
         channel.
 
         Signed like the duty: a tariff cut returns a negative impulse.
@@ -574,6 +575,12 @@ class TariffPolicy(TaxPolicy):
         crowding-out term, the 0.65 monetary offset and the 0.25 marginal
         revenue rate — is the adapter's. This method supplies the one thing the
         adapter does not have, which is :meth:`macro_demand_impulse`.
+
+        The adapter reads that whole impulse as receipts, so its crowding-out
+        term counts more deficit reduction than the tariff brings in. That makes
+        the loss reported here about 1% to 8% too small across the five shipped
+        proposals. ``planning/lanes/REVIEW_dynamic_borrowing_term.md`` leaves it
+        for the tariff lane.
 
         **Not in the score.** Published tariff estimates put GDP feedback in a
         *dynamic* column and the targets in this repository's trade block are

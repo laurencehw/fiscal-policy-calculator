@@ -809,11 +809,11 @@ POST /score
 200 OK (abridged)
 {
     "ten_year_deficit_impact": -418.1,
-    "revenue_feedback": -36.0,
+    "revenue_feedback": -34.5,
     "debt_service": -86.5,
-    "dynamic_adjusted_impact": -468.6,
+    "dynamic_adjusted_impact": -470.0,
     "dynamic_model": "FRB/US-Lite (Federal Reserve calibrated)",
-    "gdp_effect": -0.51,
+    "gdp_effect": -0.49,
     "year_by_year": [{"year": 2026, "final_effect": -34.8, "dynamic_feedback": -6.1,
                       "debt_service": -1.4, "dynamic_effect": -30.1}, ...]
 }

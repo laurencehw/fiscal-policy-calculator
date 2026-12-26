@@ -72,7 +72,9 @@ Otherwise the official score of a bill is the conventional one.
 The score at the top of every proposal page is conventional. A separate, optional
 scenario adds economic effects: a change in demand that fades over the ten years,
 25 cents of federal revenue for each extra dollar of output, and interest on the
-added debt. It has not been checked against any published dynamic score.
+added debt. Added borrowing makes a gain in output smaller there, and less borrowing
+makes a loss smaller, by an assumed amount.
+It has not been checked against any published dynamic score.
 Only a change in the corporate tax rate also changes investment in that scenario,
 and no proposal changes how much people work.
 

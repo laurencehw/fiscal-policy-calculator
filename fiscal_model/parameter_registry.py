@@ -589,8 +589,10 @@ REGISTRY: tuple[ParameterSpec, ...] = (
         provenance="assumption",
         source="",
         notes=(
-            "No single study is behind this value. Each year's demand effect is reduced "
-            "by this share for every $1 trillion of cumulative deficit."
+            "No study is behind this value. Each $1 trillion that a proposal adds to "
+            "deficits lowers output by this share of the demand effect, and each "
+            "$1 trillion of deficit reduction raises output by as much. The most it can "
+            "take away or give back is the whole effect."
         ),
         source_file="fiscal_model/models/macro_adapter_frbus.py",
         source_symbol="FRBUSAdapterLite.__init__(crowding_out)",

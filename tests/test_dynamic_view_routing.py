@@ -20,6 +20,7 @@ from __future__ import annotations
 import contextlib
 import dataclasses
 import io
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -269,6 +270,30 @@ def test_no_preset_is_an_outlay_impulse_so_every_path_agrees_on_the_scenario():
 # ---------------------------------------------------------------------------
 # The shared runner
 # ---------------------------------------------------------------------------
+
+
+def test_methodology_compares_the_two_dynamic_engines_on_the_reference_policy():
+    """METHODOLOGY.md, "How far apart they are", prints both engines' answers."""
+    methods = Path(__file__).parent.parent / "docs/METHODOLOGY.md"
+    text = " ".join(
+        methods.read_text(encoding="utf-8").replace("\\$", "$").replace("**", "").split()
+    )
+    scorer = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR)
+
+    policy = _reference_policy()
+    view, _ = run_dynamic_view(policy, scorer.score_policy(policy))
+    assert f"The conventional score is -${-view.conventional:.1f}B." in text
+    assert (
+        f"The dynamic view gives -${-view.dynamic_total:.1f}B: lower output costs "
+        f"${-view.feedback:.1f}B of revenue, and the smaller debt saves "
+        f"${-view.debt_service:.1f}B of interest."
+    ) in text
+
+    library = scorer.score_policy(_reference_policy(), dynamic=True)
+    assert (
+        f"`EconomicModel` gives -${-library.total_10_year_cost:.1f}B, because its revenue "
+        f"loss is ${-library.revenue_feedback_10yr:.1f}B"
+    ) in text
 
 
 def test_run_dynamic_view_defaults_to_frbus_lite_and_degrades_to_none(monkeypatch):

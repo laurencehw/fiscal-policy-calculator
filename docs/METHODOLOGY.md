@@ -917,7 +917,7 @@ The repository ships **two** dynamic engines, and they give different answers fo
 - **`FRBUSAdapterLite` (reduced-form FRB/US) is what the website, the API and the Ask assistant report.** They all run `fiscal_model/dynamic_view.py` with the default model. The older Streamlit app runs the model its ⚙ setting names: this one by default, or a simple multiplier. It is a small set of formulas calibrated to the Federal Reserve's FRB/US model, with first-year effects of **1.4** per dollar of spending and **0.7** per dollar of tax change, and it nets interest on the added debt against revenue feedback. The headline stays the conventional score: dynamic total = conventional − revenue feedback + debt service, reported beside it.
 - **`EconomicModel` (state-dependent) is what the library's `score_policy(dynamic=True)` runs.** Only library callers read it: `ScoringResult.dynamic_effects`, `quick_score(dynamic=True)` and the `fiscal_model.reporting` tables. It starts from multipliers of **1.0** for spending and **0.5** for taxes, adds labor and capital effects, and raises the multipliers in recessions and at the zero lower bound (see [Spending Multipliers](#spending-multipliers)).
 
-**How far apart they are.** Take 2.6 points more on income above \$400,000, over the website's FY2026–2035 window. The conventional score is **-\$418.1B**. The dynamic view gives **-\$468.6B**: lower output costs \$36.0B of revenue, and the smaller debt saves \$86.5B of interest. `EconomicModel` gives **-\$312.4B**, because its revenue loss is \$105.6B and it counts no interest. Quote the view.
+**How far apart they are.** Take 2.6 points more on income above \$400,000, over the website's FY2026–2035 window. The conventional score is **-\$418.1B**. The dynamic view gives **-\$470.0B**: lower output costs \$34.5B of revenue, and the smaller debt saves \$86.5B of interest. `EconomicModel` gives **-\$312.4B**, because its revenue loss is \$105.6B and it counts no interest. Quote the view.
 
 `EconomicModel`'s labor effect is the rate change times 0.15 times the share of all adjusted gross income reported on returns above the threshold (IRS SOI Table 1.1, tax year 2023; 0.281 at \$400,000). That share overstates the share of wages at the top, so its revenue loss is an upper bound. The effect also reaches output whole, without labor's 0.65 share, which makes it about half as large again. The effect is computed as `-Δτ × ε` rather than `ε × Δln(1-τ)`. Corporate, capital gains and estate rates have no labor effect. Corporate and capital gains rates have a capital effect, which reaches output through the 0.35 capital share. Two corrections are behind this: the income share came in with [lane R9](../planning/lanes/R9_economic_model_supply_weighting.md) in October 2026, before which a rate change at the top was applied to every worker, and the capital effect has reached output only since November 2026. [`planning/ROUTE_TO_9.md`](../planning/ROUTE_TO_9.md) records what each engine returned at the time.
 
@@ -945,31 +945,40 @@ year, and years counted from 0:
 
 ```
 impulse[s] = 1.4 × o[s] − 0.7 × r[s]
-
-demand[t]  = Σ over s ≤ t of  impulse[s] × 0.75^(t−s)
-             × (1 − 0.15 × D[t] / 1000)
-             × 0.65^t
+effect[t]  = Σ over s ≤ t of  impulse[s] × 0.75^(t−s)
 
 D[t]       = Σ over s ≤ t of  (o[s] − r[s])      # added deficits so far
+share[t]   = 0.15 × D[t] / 1000                  # held between −1 and 1
+
+demand[t]  = (effect[t] − |effect[t]| × share[t]) × 0.65^t
 ```
 
-The 0.75 lets the effect of each year's dollars die out. The middle term is crowding out:
-every \$1 trillion of added deficits takes 15% off the effect. The 0.65 stands for the
-Federal Reserve leaning against the change and for output returning to its potential.
-The multipliers, the 0.75 and the 0.65 are calibrated to FRB/US. The 0.15 is an assumption
-with no source.
+The 0.75 lets the effect of each year's dollars die out. The 0.65 stands for the Federal
+Reserve leaning against the change and for output returning to its potential. Together they
+make demand effects temporary. One dollar of extra spending in the first year alone adds
+\$1.40, \$0.68, \$0.33 and \$0.16 to output in years one to four. One extra dollar in every
+year adds \$1.40, \$1.59, \$1.37, \$1.05 and \$0.76 in years one to five, and \$0.11 in year
+ten. A tax cut does half as much. The multipliers, the 0.75 and the 0.65 are calibrated to
+FRB/US.
 
-**For a proposal that lowers the deficit, the crowding-out term works the wrong way.** `D` is
-negative there, so each \$1 trillion of deficit reduction adds 15% to the loss of output, although
-less government borrowing leaves more room for private investment. On the largest tax increase on
-the site, ending the Social Security cap, it makes the revenue lost to lower output about 10%
-larger. Only the dynamic estimates are affected. The term will be corrected in a change of its
-own.
+**Borrowing** is the step with `share`, which economists call crowding out. Added deficits
+raise interest rates and push out private spending, so they lower output, and a smaller
+deficit raises it. Each \$1 trillion of deficits added or avoided so far is worth 15% of that
+year's demand effect. The step takes away or gives back at most the whole effect, which it
+reaches at \$6.7 trillion. Two examples, over FY2026–2035:
 
-Together they make demand effects temporary. One dollar of extra spending in the first year
-alone adds \$1.40, \$0.68, \$0.33 and \$0.16 to output in years one to four. One extra
-dollar in every year adds \$1.40, \$1.59, \$1.37, \$1.05 and \$0.76 in years one to five,
-and \$0.11 in year ten. A tax cut does half as much.
+- **Ending the Social Security cap**, the largest tax increase on the site: lower output would
+  cost \$160.9B of revenue over ten years without this step and costs \$144.4B with it.
+- **Extending the whole 2017 law**: higher output would bring in \$287.0B without the step and
+  brings in \$229.0B with it.
+
+The direction is CBO's, which expects private investment to rise by 33 cents for each dollar
+of deficit reduction
+([July 2023, page 9](https://www.cbo.gov/system/files/2023-07/59173-caps.pdf)). The 0.15 is an
+assumption with no source. A share of the demand effect is also a rough way to write it: where
+demand does not change, borrowing does nothing here. Until December 2026 the step multiplied
+the effect by `1 − share`, which made the loss from a tax increase larger the more it cut
+borrowing (`ERR-2026-028`).
 
 ### Output, Jobs and Interest Rates
 
@@ -2249,6 +2258,8 @@ retaliation**.
   $211.5B/yr against $138.0B/yr for the universal preset — because households
   pay `Δτ` on every dollar that still arrives while the Treasury collects
   `Δτ/(1+Δτ)`, and the goods that stop arriving cost surplus and raise no duty.
+  For the universal preset it takes **$178.1B** of revenue over ten years, 12.9% of
+  the conventional score. FF861's own drag is 20.7%.
   No macro constant lives in `trade.py`; the multiplier, decay, crowding-out and
   monetary-offset terms are all the adapter's.
 * **Retaliation — reported, not scored.** Unchanged in construction: an
@@ -2262,7 +2273,7 @@ tariff headline names them.
 
 **A denominator warning.** `net_to_gross_ratio` divides by gross duty *after* the
 import-demand response. Divided by the duty on the imports of 2024, before any
-response, the universal preset reads **0.646 conventional and 0.490 dynamic with
+response, the universal preset reads **0.646 conventional and 0.511 dynamic with
 retaliation**. Published net-to-gross shares use either denominator, so check
 which one before comparing. Until December 2026 Ask's tariff note quoted a
 "40-50% of gross" rule with no source for it; the note now gives CBO's, Tax
@@ -3647,7 +3658,7 @@ parameter with its source, from `fiscal_model/parameter_registry.py`. These are 
 | Tax multiplier, first year | −0.7 | Set to resemble FRB/US |
 | Share of each year's push carried into the next | 0.75 | Set to resemble FRB/US |
 | Share of the demand effect kept each year | 0.65 | Set to resemble FRB/US |
-| Crowding out | 15% less for each $1 trillion of added debt | An assumption, with no source |
+| Crowding out, per $1 trillion of deficits added or avoided | 15% of the demand effect | An assumption, with no source |
 | Federal revenue per dollar of added GDP | 0.25 | CBO |
 
 Only a corporate rate change also has a supply-side effect, through the capital stock

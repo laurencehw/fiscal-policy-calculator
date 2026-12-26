@@ -79,4 +79,6 @@ expansion.
 - One extra dollar of spending every year adds \$1.40, \$1.59 and \$1.37 in the
   first three years, and \$0.11 by the tenth.
 - Borrowing reduces these effects by 15% for each \$1 trillion of added deficits.
+  Less borrowing works the other way: each \$1 trillion of deficit reduction makes
+  a loss of output 15% smaller. The 15% is an assumption with no source.
 - Each extra dollar of output brings in 25 cents of federal revenue.
