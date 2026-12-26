@@ -105,3 +105,27 @@ it was last read.
 4. **A bill on the page can link to CBO's document or to CBO's page for it.** congress.gov links the
    page. The job's warning about a listed estimate that is not among the linked ones therefore also
    accepts an estimate of the same day.
+
+## 7. Outcome (December 26, 2026)
+
+The job, the export and the page work as section 2 says, with the four changes in section 6. The
+page lists 21 bills. Nineteen keep the last step they had, now with the day it was read, which for
+twelve of them is before December. The two new ones read "Not checked yet". The What changed page
+names both. No score, comparison, average or amount moved, and no snapshot was added.
+
+The number of the Congress and the day it ends are no longer typed anywhere on the page. A test
+asks the export for January 4, 2027: the listed bills that are not law read "Lapsed", each with how
+far it came.
+
+Checks: 7,142 Python tests pass and 6 skip, the type check is clean on the 31 files it covers, and
+the website's 595 tests and all 82 page views of the layout check pass. I read the tracker page at
+two widths and the older app's page.
+
+Still open:
+
+- **The first real run**, the night after the merge. Section 4 says what to look at. Nothing here
+  has talked to congress.gov yet.
+- The statuses on the proposal pages that name bills of the 119th Congress, by January 3, 2027.
+- The final text of H.R. 9237 is not checked, so four of the notes speak of its June 2026 text.
+- If congress.gov's API fails for days, the Government Publishing Office publishes the same records
+  as files and asks for no key (`govinfo.gov/bulkdata/BILLSTATUS`).
