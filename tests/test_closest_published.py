@@ -153,9 +153,12 @@ def test_the_negotiation_page_checks_the_method_on_the_law_cbo_scored():
         "20.6 cents per dollar",
     ):
         assert figure in text
-    # The page's own score beside the FY2024 budget's $160B.
-    assert 0.45 < -_page_score("drug-negotiation-expand") / 160 < 0.55
-    assert "$160B over FY2024-2033" in text and "about half of that" in text
+    # The page's design on the years of the FY2024 budget's $160B.
+    expansion = pharma.create_expand_drug_negotiation()
+    same_years = -sum(expansion.estimate_cost_effect_for_year(year) for year in range(2024, 2034))
+    assert round(same_years) == 46
+    assert "$160B over FY2024-2033" in text
+    assert "Over those years this design saves about $46B" in text
 
 
 def test_the_negotiation_page_says_where_its_spending_curve_breaks():

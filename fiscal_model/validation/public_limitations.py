@@ -577,8 +577,9 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "the price cuts it expects, so the match doesn't show that these savings are "
         "right.",
         "The President's FY2024 budget put an expansion of the negotiation at $160B "
-        "over FY2024-2033, without saying how many drugs it covered. This score is "
-        "about half of that.",
+        "over FY2024-2033, without saying how many drugs it covered. Over those years "
+        "this design saves about $46B. It starts in 2029, and a law passed in 2023 could "
+        "have started sooner.",
     ),
     "drug-reference-pricing": (
         _PHARMA,

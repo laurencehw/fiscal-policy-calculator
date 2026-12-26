@@ -2419,8 +2419,8 @@ Saving per calendar year = Medicare spending on the added drugs
 The score is −$76.5B over FY2026–2035: nothing before fiscal 2029, $3.9B in that year and
 $15.7B in 2035. No published score of this design was found. The closest figure, a saving
 of $160B over FY2024–2033 in the President's FY2024 budget, does not say how many drugs it
-covers. The $237B often quoted for negotiation is CBO's total for the law's whole
-drug-pricing title.
+covers. Over those years this design saves $46.2B, all of it from 2029 on. The $237B often
+quoted for negotiation is CBO's total for the law's whole drug-pricing title.
 
 **A check on the law's own program.** Priced the same way, with the first three rounds at
 the savings Medicare published, the 2022 law's program comes to −$94.9B over FY2022–2031.

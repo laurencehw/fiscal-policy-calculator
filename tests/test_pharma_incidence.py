@@ -810,6 +810,11 @@ def test_the_methodology_quotes_todays_scores():
         -added[2029], abs=0.05
     )
     assert quoted(rf"and {amount} in 2035") == pytest.approx(-added[2035], abs=0.05)
+    expansion = create_expand_drug_negotiation()
+    budget_years = sum(expansion.estimate_cost_effect_for_year(year) for year in range(2024, 2034))
+    assert quoted(rf"Over those years this design saves {amount}") == pytest.approx(
+        -budget_years, abs=0.05
+    )
     law = _scored(create_negotiation_2022_law(), 2022).total_10_year_cost
     assert quoted(rf"program comes to {amount} over FY2022–2031") == pytest.approx(law, abs=0.05)
 
