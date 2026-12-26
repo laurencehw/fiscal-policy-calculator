@@ -1,7 +1,7 @@
 // Server-only: the Compare cards for a list of ids, read from the nightly export.
 // The Compare page and the home page's live compare both build from this.
 import type { CompareCard } from "@/components/Compare";
-import { comparisonYears, publishedWindow, sameYears } from "./comparisonYears";
+import { comparisonYears, otherProjection, publishedWindow, sameYears } from "./comparisonYears";
 import { baseline, buildCatalog, isIllustrative, missExplanations, preset, presets } from "./data";
 import { benchHref } from "./tiers";
 import { gapKindsLabel } from "./auditPlain";
@@ -10,6 +10,7 @@ import { shareOfGdp } from "./baseline";
 import { fromQuery } from "./package";
 import { money, presetDisplayName, shortLabel } from "./format";
 import { estimateIdentity, onItsBaseline } from "./identity";
+import { scoredAgainst } from "./lawStatus";
 import { rangePlace } from "./publishedRange";
 import { monthYear } from "./share";
 import type { Credibility } from "./types";
@@ -34,7 +35,7 @@ export function compareCards(ids: string[]): CompareCard[] {
     return [
       {
         gdpShare: shareOfGdp(baseline().years, years),
-        gap: cardGap(c.credibility, c.budget_window),
+        gap: cardGap(c.credibility, c.budget_window, scoredAgainst(info?.status) ? null : c.baseline_vintage),
         item: {
           id,
           name: info ? presetDisplayName(info) : shortLabel(c.policy_name),
@@ -73,7 +74,11 @@ export function buildPackageHref(ids: readonly string[]): string | null {
  * own figure and gap come with it, because the card's two headline figures then
  * answer different questions.
  */
-export function cardGap(cred: Credibility | null | undefined, cardWindow: string): CardGap | null {
+export function cardGap(
+  cred: Credibility | null | undefined,
+  cardWindow: string,
+  cardBaseline: string | null = null,
+): CardGap | null {
   const id = cred?.own_row_policy_id;
   if (!id) return null;
   const miss = missExplanations()?.rows[id];
@@ -83,22 +88,25 @@ export function cardGap(cred: Credibility | null | undefined, cardWindow: string
     kinds: gapKindsLabel(miss.gap_kinds),
     miss,
     href: benchHref(id),
-    check: checkSentence(cred, cardWindow),
+    check: checkSentence(cred, cardWindow, cardBaseline),
   };
 }
 
 /** What the check behind a card found, or "" when it covers the card's own years on the card's own terms. */
-function checkSentence(cred: Credibility, cardWindow: string): string {
+function checkSentence(cred: Credibility, cardWindow: string, cardBaseline: string | null): string {
   if (cred.own_row_model_billions == null || cred.own_row_abs_pct_error == null) return "";
   const window = publishedWindow(cred);
   const years = comparisonYears(cred);
   const cardTerms = window === years.published && [years.published, years.run].every((w) => w === "" || sameYears(w, cardWindow));
-  if (cardTerms) return "";
+  const older = otherProjection(cred, cardBaseline);
+  if (cardTerms && !older) return "";
+  const projection = older ? ` and CBO's ${older} projection` : "";
   const off = cred.own_row_range_billions
     ? rangePlace(cred.own_row_model_billions, cred.own_row_range_billions)
     : `${cred.own_row_abs_pct_error.toFixed(1)}% from it`;
   const found = `the calculator scores ${money(cred.own_row_model_billions)}, ${off}.`;
-  if (years.same) return `On the published figure's own terms (${window}) ${found}`;
-  if (years.same === false) return `The published figure covers ${window}. In its check, run on ${years.run}, ${found}`;
+  if (cardTerms) return `In its check, run on CBO's ${older} projection, ${found}`;
+  if (years.same) return `On the published figure's own terms (${window})${projection} ${found}`;
+  if (years.same === false) return `The published figure covers ${window}. In its check, run on ${years.run}${projection}, ${found}`;
   return `In its check ${found}`;
 }

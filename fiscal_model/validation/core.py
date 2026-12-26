@@ -1123,6 +1123,8 @@ class ValidationResult:
     #: (``benchmark_sources.BenchmarkSource.window``), and the two do not always
     #: match, so a page can say so only if the run records its years.
     scored_years: tuple[int, int] | None = None
+    #: Key of the CBO projection that run starts from (:func:`run_edition`).
+    scored_edition: str | None = None
 
     @property
     def is_accurate(self) -> bool:
@@ -1242,6 +1244,16 @@ def run_years(result: ScoringResult) -> tuple[int, int]:
     return int(result.years[0]), int(result.years[-1])
 
 
+def run_edition(result: ScoringResult) -> str:
+    """Key of the CBO projection a run starts from.
+
+    The policy's own where it names one: a corporate row from an older *Options*
+    volume reads the receipts that volume was priced on. Otherwise the
+    baseline's.
+    """
+    return result.policy.own_edition() or result.baseline.baseline_vintage_key
+
+
 def build_validation_result(
     *,
     policy_id: str,
@@ -1257,9 +1269,13 @@ def build_validation_result(
     benchmark_date: str | None = None,
     benchmark_url: str | None = None,
     known_limitations: list[str] | None = None,
-    scored_years: tuple[int, int] | None = None,
+    run: ScoringResult | None = None,
 ) -> ValidationResult:
-    """Construct a ValidationResult from shared metrics."""
+    """Construct a ValidationResult from shared metrics.
+
+    ``run`` is the scored result behind ``model_10yr``. It says which ten years
+    and which CBO projection the comparison was made on.
+    """
     difference = model_10yr - official_10yr
     percent_diff = calculate_percent_difference(model_10yr, official_10yr)
     if direction_match is None:
@@ -1287,7 +1303,8 @@ def build_validation_result(
         benchmark_date=benchmark_date,
         benchmark_url=benchmark_url,
         known_limitations=merged_limitations,
-        scored_years=scored_years,
+        scored_years=None if run is None else run_years(run),
+        scored_edition=None if run is None else run_edition(run),
     )
 
 
@@ -1847,7 +1864,7 @@ def validate_policy(
         official_source=score.source.value,
         model_10yr=result.total_10_year_cost,
         model_first_year=result.final_deficit_effect[0],
-        scored_years=run_years(result),
+        run=result,
         model_parameters=_model_parameters_for(policy),
         notes=score.notes or "",
         benchmark_date=score.source_date,
@@ -1979,7 +1996,7 @@ def quick_validate(
         official_source="User-provided",
         model_10yr=result.total_10_year_cost,
         model_first_year=result.final_deficit_effect[0],
-        scored_years=run_years(result),
+        run=result,
         model_parameters={
             "rate_change": rate_change,
             "threshold": income_threshold,

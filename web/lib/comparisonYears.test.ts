@@ -1,11 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { comparisonYears, publishedWindow, sameYears, termsOfRun, yearsSentence, yearsText } from "./comparisonYears";
+import { comparisonYears, otherProjection, publishedWindow, sameYears, termsOfRun, yearsSentence, yearsText } from "./comparisonYears";
 import { preset, presets, scorecardEntries } from "./data";
 import { explainDisagreement, disagreementLead } from "./disagreement";
 import { gapWords } from "./explore";
-import { ownRowErrorLine, publishedScore } from "./scoreparts";
+import { scoredAgainst } from "./lawStatus";
+import { checkedSentence, ownRowErrorLine, publishedScore } from "./scoreparts";
 import { checkClause } from "./takeaway";
+import type { Credibility } from "./types";
 
 const PWBM = {
   own_row_window: "FY2025-2034, against an extended-TCJA baseline",
@@ -85,4 +87,64 @@ test("no proposal page claims the published figure's own years unless the check 
 
 test("every benchmark row records the calculator's years", () => {
   for (const row of scorecardEntries()) assert.match(row.scored_window ?? "", /^FY\d{4}-\d{4}$/, row.policy_id);
+});
+
+/** The same policy over the same ten years, on this page's projection and on the older one its check keeps. */
+const OLDER = {
+  own_row_tier: "reconstruction",
+  own_row_official_billions: -1410,
+  own_row_model_billions: -958.6,
+  own_row_abs_pct_error: 32,
+  own_row_window: "CY2027-2036",
+  own_row_scored_window: "FY2027-2036",
+  own_row_scored_baseline: "February 2026",
+} as Credibility;
+
+test("a check's projection is named only where the page is on another one", () => {
+  assert.equal(otherProjection(OLDER, "February 2027"), "February 2026");
+  assert.equal(otherProjection(OLDER, "February 2026"), "");
+  // A score measured against 2024's tariffs, and an export from before the projection was recorded.
+  assert.equal(otherProjection(OLDER, null), "");
+  assert.equal(otherProjection({ own_row_window: "CY2027-2036" }, "February 2027"), "");
+});
+
+test("over the same ten years, the sentences say that the two figures start from different projections", () => {
+  assert.equal(
+    checkedSentence(OLDER, -991.2, "FY2027-2036", null, "February 2027"),
+    "Published score -$1,410.0B (real-policy check). The model run on the published estimate's own window (calendar 2027-2036) and terms, -$958.6B, is 32.0% away from it. " +
+      "That run starts from CBO's February 2026 projection. " +
+      "The figure above is scored on FY2027-2036 against this site's baseline, CBO's February 2027 projection, so it sits 29.7% from the published number.",
+  );
+  // A tariff or an archived proposal does not start from CBO's projection, so neither is named.
+  assert.doesNotMatch(checkedSentence(OLDER, -991.2, "FY2027-2036", "pre-2025 law", "February 2027"), /projection/);
+  assert.equal(
+    checkClause(OLDER, true, { point: -991.2, window: "FY2027-2036", baseline: "February 2027" }),
+    "Run on CBO's February 2026 projection, the calculator is about 32% from the published -$1,410.0B; the figure below, on the February 2027 one, is 30% from it.",
+  );
+  const d = explainDisagreement({
+    pageValue: -991.2,
+    pageWindow: "FY2027-2036",
+    pageBaseline: "CBO February 2027 baseline",
+    pageProjection: "February 2027",
+    cred: OLDER,
+    producer: "Tax Foundation",
+    miss: null,
+  })!;
+  assert.equal(d.projection, "February 2026");
+  assert.match(d.steps[1].why, /provisions\. That run starts from CBO's February 2026 projection, and this page from the February 2027 one\. Choosing/);
+});
+
+test("each page names the check's projection exactly where it differs from the page's own", () => {
+  for (const info of presets()) {
+    const file = preset(info.id)!;
+    const c = file.conventional;
+    const cred = c.credibility;
+    if (!cred || cred.own_row_official_billions === null || cred.own_row_abs_pct_error === null || cred.own_row_range_billions) continue;
+    assert.match(cred.own_row_scored_baseline ?? "", /^[A-Z][a-z]+ \d{4}$/, info.id);
+    const measured = scoredAgainst(info.status);
+    const text = checkedSentence(cred, c.ten_year_deficit_impact, c.budget_window, measured, c.baseline_vintage);
+    const named = text.includes(`That run starts from CBO's ${cred.own_row_scored_baseline} projection.`);
+    const onItsOwn = / away \(/.test(text);
+    assert.equal(named, !measured && !onItsOwn && cred.own_row_scored_baseline !== c.baseline_vintage, info.id);
+  }
 });

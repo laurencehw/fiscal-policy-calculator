@@ -36,6 +36,7 @@ function load(id: string) {
     pageValue: c.ten_year_deficit_impact,
     pageWindow: c.budget_window,
     pageBaseline,
+    pageProjection: c.baseline_vintage,
     cred: c.credibility,
     producer: pub.source,
     miss: missExplanations()?.rows[spec.row] ?? null,

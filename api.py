@@ -481,6 +481,9 @@ class ResultCredibilityModel(BaseModel):
     #: The window ``own_row_model_billions`` was run on, which can differ from
     #: both.
     own_row_scored_window: str | None = None
+    #: The CBO projection ``own_row_model_billions`` starts from, such as
+    #: "February 2026". This response's own is ``baseline_vintage``.
+    own_row_scored_baseline: str | None = None
     holdout_status: str
     limitations: list[str] = Field(default_factory=list)
     caption: str
@@ -803,6 +806,8 @@ class ScorecardEntryModel(BaseModel):
     # The ten fiscal years the calculator was run on for this row, such as
     # "FY2025-2034". The published figure can cover other years.
     scored_window: str | None = None
+    # The CBO projection that run starts from, such as "February 2026".
+    scored_baseline: str | None = None
     # Where the *target* came from: line_item | line_item_differs | secondhand |
     # model_estimate | unclassified. Orthogonal to accuracy — see
     # fiscal_model/validation/provenance.py.

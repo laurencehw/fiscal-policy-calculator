@@ -1,7 +1,7 @@
 // The one plain-language sentence that opens an Explore page (site review quick
 // win 6). Every number in it is already on the page: the ten-year headline,
 // the "Who pays" table and the "Checked against" box. Nothing here is scored.
-import { comparisonYears, sameYears } from "./comparisonYears";
+import { comparisonYears, otherProjection, sameYears } from "./comparisonYears";
 import { money, withArticle } from "./format";
 import { scoredAgainst } from "./lawStatus";
 import { publishedText, rangePlace } from "./publishedRange";
@@ -121,7 +121,8 @@ export function leadClause(
 export function checkClause(
   cred: Credibility | null,
   isPublished = true,
-  page?: { point: number; window: string },
+  /** `baseline` is the CBO projection behind the page's figure, null when it is measured against something else. */
+  page?: { point: number; window: string; baseline?: string | null },
 ): string {
   if (!cred) return "There is no published score on file to check it against.";
   const err = cred.own_row_abs_pct_error;
@@ -146,9 +147,14 @@ export function checkClause(
       const years = comparisonYears(cred);
       const pageOff = Math.round((Math.abs(page.point - published) / Math.abs(published)) * 100);
       const elsewhere = [years.published, years.run].some((w) => w !== "" && !sameYears(w, page.window));
-      if (elsewhere && pageOff !== off) {
+      const older = otherProjection(cred, page.baseline);
+      if ((elsewhere || older) && pageOff !== off) {
         const own = off < 1 ? "within 1% of" : `about ${off}% from`;
         const below = pageOff < 1 ? "within 1% of it" : `${pageOff}% from it`;
+        // The same ten years, so what differs is the projection each figure starts from.
+        if (!elsewhere) {
+          return `Run on CBO's ${older} projection, the calculator is ${own} the published ${money(published)}; the figure below, on the ${page.baseline} one, is ${below}.`;
+        }
         const here = years.same === false && sameYears(years.run, page.window) ? "on this page's own terms" : `on ${page.window}`;
         const check =
           years.same === null
@@ -228,6 +234,11 @@ export function takeaway({
   // The ten-year figure first, in the words and precision the copyable sentence uses;
   // the incidence illustration second, on its own denominator; the check last.
   const who = whoClause(dist);
-  const parts = [leadClause(c, status?.scored_against), who, checkClause(c.credibility, isPublished, { point: c.ten_year_deficit_impact, window: c.budget_window })];
+  const page = {
+    point: c.ten_year_deficit_impact,
+    window: c.budget_window,
+    baseline: scoredAgainst(status) ? null : c.baseline_vintage,
+  };
+  const parts = [leadClause(c, status?.scored_against), who, checkClause(c.credibility, isPublished, page)];
   return parts.filter(Boolean).join(" ");
 }

@@ -1,14 +1,17 @@
 // Which ten years a published figure covers, and which ten the check behind it
 // ran the calculator on. Many published estimates are older than the ten years
 // the calculator scores, so a page says that the two were compared on the same
-// years only where the export shows that they were. No React or Node imports,
-// so node:test can exercise it directly.
+// years only where the export shows that they were. A check also keeps the CBO
+// projection it was made on when the site moves to a newer one. No React or
+// Node imports, so node:test can exercise it directly.
 
 type WithYears = {
   /** The years the published figure covers, sometimes with a note on its baseline after a comma. */
   own_row_window?: string | null;
   /** The years the check ran the calculator on; absent in exports before 23 Dec 2026. */
   own_row_scored_window?: string | null;
+  /** The CBO projection that run starts from, "February 2026"; absent in exports before 27 Dec 2026. */
+  own_row_scored_baseline?: string | null;
 };
 
 export type ComparisonYears = {
@@ -76,4 +79,15 @@ export function termsOfRun(cred: WithYears | null | undefined): string {
   const { published, run, same } = comparisonYears(cred);
   if (same) return publishedWindow(cred);
   return run ? `${run}${publishedWindow(cred).slice(published.length)}` : "";
+}
+
+/**
+ * The CBO projection the check ran on when it is another one than the page's
+ * ("February 2024"); "" when both are the same or either is not recorded. Pass
+ * null for a page whose score is not measured against CBO's baseline.
+ */
+export function otherProjection(cred: WithYears | null | undefined, pageBaseline: string | null | undefined): string {
+  const run = cred?.own_row_scored_baseline?.trim() ?? "";
+  const page = pageBaseline?.trim() ?? "";
+  return run && page && run !== page ? run : "";
 }

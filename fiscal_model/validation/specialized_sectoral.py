@@ -52,7 +52,6 @@ from .core import (
     _infer_benchmark_kind,
     build_validation_result,
     calculate_percent_difference,
-    run_years,
 )
 from .scenarios import (
     CLIMATE_VALIDATION_SCENARIOS_COMPARE,
@@ -164,7 +163,7 @@ def validate_sectoral_policy(
         official_source=scenario["official_source"],
         model_10yr=result.total_10_year_cost,
         model_first_year=result.final_deficit_effect[0],
-        scored_years=run_years(result),
+        run=result,
         model_parameters={
             "preset": scenario.get("preset"),
             "provenance": provenance_for(scenario_id),

@@ -352,6 +352,10 @@ class IRSEnforcementPolicy(TaxPolicy):
             raise ValueError(f"CBO's projection of IRS money stops in {last_year(self.edition)}")
         return self._revenue.get(year, 0.0)
 
+    def own_edition(self) -> str | None:
+        """The projection of the IRS's budget that the money is added to."""
+        return self.edition
+
     def scores_by_year(self) -> bool:
         return True
 

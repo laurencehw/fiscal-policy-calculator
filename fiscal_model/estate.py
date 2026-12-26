@@ -616,6 +616,15 @@ class EstateTaxPolicy(TaxPolicy):
 
     # -- receipts path --------------------------------------------------------
 
+    def own_edition(self) -> str | None:
+        """The receipts of the law it changes, where that law names an edition."""
+        from .estate_receipts import STARTING_LAWS
+
+        if self.mode != ESTATE_MODE_RECEIPTS:
+            return None
+        named = STARTING_LAWS[self.starting_law].receipts_vintages
+        return named[0] if named else None
+
     def scores_by_year(self) -> bool:
         return self.mode == ESTATE_MODE_RECEIPTS or super().scores_by_year()
 

@@ -18,7 +18,7 @@ from ..edition import COMPARISON_EDITION, on_edition
 from ..scoring import FiscalPolicyScorer
 from ..tcja import create_tcja_extension, create_tcja_repeal_salt_cap
 from .cbo_scores import KNOWN_SCORES
-from .core import ValidationResult, build_validation_result, run_years
+from .core import ValidationResult, build_validation_result
 from .scenarios import TCJA_VALIDATION_SCENARIOS
 
 
@@ -75,7 +75,7 @@ def validate_tcja_extension(
         official_source=official_source,
         model_10yr=result.total_10_year_cost,
         model_first_year=result.final_deficit_effect[0],
-        scored_years=run_years(result),
+        run=result,
         model_parameters={
             "extend_all": scenario.get("extend_all", True),
             "keep_salt_cap": scenario.get("keep_salt_cap", True),

@@ -1,6 +1,6 @@
 // Text and numbers for the shared score-page pieces (ScoreParts.tsx), kept out
 // of the component so the sign conventions and the gap sentence can be tested.
-import { comparisonYears, publishedWindow, yearsSentence } from "./comparisonYears";
+import { comparisonYears, otherProjection, publishedWindow, yearsSentence } from "./comparisonYears";
 import { money, organization, pct } from "./format";
 import { publishedHeading, publishedText, rangePlace, type PublishedRange } from "./publishedRange";
 import { monthYear } from "./share";
@@ -107,13 +107,17 @@ export function closestLabel(figures: readonly ClosestFigure[]): string {
  * scored on FY2027-2036, the page on FY2026-2035). When the two gaps disagree by
  * more than half a point, say which figure the error belongs to rather than
  * attach it to "this estimate". Not every check runs on the published
- * estimate's years, so the sentence names both windows where they differ.
+ * estimate's years, so the sentence names both windows where they differ, and
+ * both CBO projections where the check keeps an older one than the page
+ * (`baseline`, the page's own, is left out for a score measured against
+ * something else).
  */
 export function checkedSentence(
   cred: Credibility,
   point: number,
   window: string,
   measured: string | null = null,
+  baseline: string | null = null,
 ): string {
   const published = cred.own_row_official_billions;
   if (published === null) {
@@ -142,9 +146,12 @@ export function checkedSentence(
   } else if (years.same === false) {
     check = `It covers ${publishedWindow(cred)}. The model run on its other terms for ${years.run}${figure} is ${pct(err)} away from it.`;
   }
+  const older = measured ? "" : otherProjection(cred, baseline);
+  if (older) check += ` That run starts from CBO's ${older} projection.`;
+  const against = measured ?? `this site's baseline${older ? `, CBO's ${baseline} projection` : ""}`;
   return (
     `Published score ${money(published)}${tier}. ${check} ` +
-    `The figure above is scored on ${window} against ${measured ?? "this site's baseline"}, ` +
+    `The figure above is scored on ${window} against ${against}, ` +
     `so it sits ${pct(shown)} from the published number.`
   );
 }

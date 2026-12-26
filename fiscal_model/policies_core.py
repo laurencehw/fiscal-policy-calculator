@@ -263,6 +263,15 @@ class Policy:
             return False
         return not (self.sunset and year >= self.start_year + self.duration_years)
 
+    def own_edition(self) -> str | None:
+        """Key of the CBO projection this policy names for its own amounts.
+
+        ``None`` leaves it to the baseline the policy is scored on. A comparison
+        with a published estimate reports the one its run used
+        (``validation.core.run_edition``).
+        """
+        return None
+
     def scores_by_year(self) -> bool:
         """Whether this policy's static annual must be asked for **per year**.
 

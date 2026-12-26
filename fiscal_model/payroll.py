@@ -460,6 +460,10 @@ class PayrollTaxPolicy(TaxPolicy):
     # Calibrated annual revenue change
     annual_revenue_change_billions: float | None = None
 
+    def own_edition(self) -> str | None:
+        """The path of the taxable maximum that a change to it reads."""
+        return self.cap_schedule_vintage
+
     def __post_init__(self):
         """Set default policy type."""
         if self.policy_type == PolicyType.INCOME_TAX:

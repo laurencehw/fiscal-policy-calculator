@@ -994,6 +994,10 @@ class CorporateTaxPolicy(TaxPolicy):
     # `reported` mode.
     same_fiscal_year_share: float = ESTIMATED_PAYMENT_SAME_FY_SHARE
 
+    def own_edition(self) -> str | None:
+        """The receipts a rate change is priced on."""
+        return self.receipts_vintage
+
     def __post_init__(self):
         """Set policy type to corporate."""
         self.policy_type = PolicyType.CORPORATE_TAX

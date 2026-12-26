@@ -1134,6 +1134,10 @@ class TaxExpenditurePolicy(TaxPolicy):
             return before - cost(None)
         return before - cost(salt_cap_in_year(self.salt_reform_path, tax_year))
 
+    def own_edition(self) -> str | None:
+        """The incomes a SALT reform is worked out on. Other reforms name none."""
+        return self.salt_incomes if self.uses_salt_cap_path() else None
+
     def scores_by_year(self) -> bool:
         """A SALT reform answers for each tax year, since the cap and incomes both move."""
         if self.uses_salt_cap_path() and self._typed_in_amount() is None:

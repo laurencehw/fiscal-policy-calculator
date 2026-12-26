@@ -116,6 +116,7 @@ export async function PresetBody({ id }: { id: string }) {
           pageWindow: c.budget_window,
           pageBaseline: measured ? modelIdentity.baseline : `CBO ${c.baseline_vintage} baseline`,
           scoredAgainst: measured,
+          pageProjection: c.baseline_vintage,
           cred: c.credibility,
           producer: pubScore.source,
           miss: c.credibility?.own_row_policy_id ? missExplanations()?.rows[c.credibility.own_row_policy_id] : null,
@@ -278,6 +279,7 @@ export async function PresetBody({ id }: { id: string }) {
         point={headline}
         window={c.budget_window}
         measured={measured}
+        baseline={c.baseline_vintage}
         published={published}
       />
 
