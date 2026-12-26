@@ -10,6 +10,7 @@ Nothing here imports Streamlit or Plotly; the engine bundle can import it.
 
 from __future__ import annotations
 
+import math
 from dataclasses import asdict
 from typing import Any
 
@@ -341,12 +342,13 @@ def states_view(year: int = 2025) -> dict[str, Any]:
 
 
 def olg_view(capital_tax_rate: float, payroll_tax_rate: float, replacement_rate: float) -> dict[str, Any]:
-    """The app's Generational tab: a long-run OLG reform against the model's own baseline.
+    """What a reform does in the generational model, against the model's own starting point.
 
-    The three rates are the tab's sliders, as fractions. The OLG model is
-    separate from the scorer; its results are labelled wide-uncertainty.
+    The three rates are fractions. The model is separate from the scorer, and its results
+    carry a wide-uncertainty label. The payroll tax rate changes no result: the general tax
+    on wages, which balances the budget, falls by as much as the payroll tax rises.
     """
-    from fiscal_model.models.olg import OLGModel, OLGParameters
+    from fiscal_model.models.olg import NoLongRunError, OLGModel, OLGParameters
 
     params = OLGParameters()
     baseline_rates = {
@@ -370,14 +372,10 @@ def olg_view(capital_tax_rate: float, payroll_tax_rate: float, replacement_rate:
     }
     if not overrides:
         return {**common, "changed": False}
-    r = OLGModel(params).analyze_policy(
-        reform_overrides=overrides,
-        policy_name="OLG reform",
-        compute_gen_accounts=True,
-        compute_transition=True,
-        start_year=2026,
-    )
-    import math
+    try:
+        r = OLGModel(params).analyze_policy(overrides, policy_name="OLG reform", start_year=2026)
+    except NoLongRunError:
+        return {**common, "changed": True, "converged": False, "solver_status": "no_long_run"}
 
     def finite(values: Any) -> list[float | None]:
         # JSON has no NaN; an unsolved year is a gap in the chart, not a zero.
@@ -385,80 +383,68 @@ def olg_view(capital_tax_rate: float, payroll_tax_rate: float, replacement_rate:
 
     t, base = r.transition, r.baseline
     gdp_path = r.gdp_transition_pct_change()
-    # The transition should settle at the reform's steady state. When it does
-    # not, the path is the solver's and not the model's answer, so say so.
-    path_end = float(gdp_path[-1]) if len(gdp_path) else float("nan")
-    settles = math.isfinite(path_end) and abs(path_end - float(r.long_run_gdp_pct_change)) <= 1.0
-    ga = r.gen_accounts
-    accounts = None
-    if ga is not None:
-        frame = ga.to_dataframe()
-        newborn_pct = ga.to_pct_lifetime_earnings(ga.newborn_burden_change)
-        weighted_pct = ga.to_pct_lifetime_earnings(ga.weighted_burden_change())
-        shift_pct = (
-            float(newborn_pct - weighted_pct)
-            if newborn_pct is not None and weighted_pct is not None
-            else None
-        )
-        has_pct = "change_pct_earnings" in frame.columns
+    year_30, path_end = finite([r.year_30_gdp_effect(), gdp_path[-1]])
+    long_run_gdp = r.long_run_gdp_pct_change
+
+    # What a generation gains, loses or pays depends on the years in between, so a path that
+    # was not found leaves nothing to say about it.
+    welfare, accounts = None, None
+    if t.converged:
+        welfare = [
+            {"born": int(year), "pct": float(pct)}
+            for year, pct in zip(t.cohort_birth_years, t.cohort_welfare_pct, strict=True)
+        ]
+        ga = r.gen_accounts
+        newborn, everyone = ga.newborn_burden_change, ga.weighted_burden_change()
+        newborn_pct = ga.to_pct_lifetime_earnings(newborn)
+        everyone_pct = ga.to_pct_lifetime_earnings(everyone)
         accounts = {
-            "newborn_burden_change": float(ga.newborn_burden_change),
-            "weighted_burden_change": float(ga.weighted_burden_change()),
+            "newborn_burden_change": float(newborn),
+            "weighted_burden_change": float(everyone),
             "generational_imbalance": float(ga.generational_imbalance),
-            "newborn_burden_change_pct": newborn_pct,
-            "weighted_burden_change_pct": weighted_pct,
-            "shift_to_young_pct": shift_pct,
+            "newborn_burden_change_pct": float(newborn_pct),
+            "weighted_burden_change_pct": float(everyone_pct),
+            "shift_to_young_pct": float(newborn_pct - everyone_pct),
             "by_age": [
                 {
                     "age": int(row["age"]),
                     "baseline": float(row["baseline_burden"]),
                     "reform": float(row["reform_burden"]),
                     "change": float(row["burden_change"]),
-                    **(
-                        {
-                            "baseline_pct": float(row["baseline_pct_earnings"]),
-                            "reform_pct": float(row["reform_pct_earnings"]),
-                            "change_pct": float(row["change_pct_earnings"]),
-                        }
-                        if has_pct
-                        else {}
-                    ),
+                    "baseline_pct": float(row["baseline_pct_earnings"]),
+                    "reform_pct": float(row["reform_pct_earnings"]),
+                    "change_pct": float(row["change_pct_earnings"]),
                 }
-                for _, row in frame.iterrows()
+                for _, row in ga.to_dataframe().iterrows()
             ],
         }
     return {
         **common,
         "changed": True,
-        "converged": r.reform.status.value == "converged",
-        "solver_status": r.reform.status.value,
+        "converged": True,
+        "solver_status": "converged",
         "confidence_label": r.confidence_label,
         "long_run": {
-            "gdp_pct": float(r.long_run_gdp_pct_change),
+            "gdp_pct": float(long_run_gdp),
             "capital_pct": float(r.long_run_capital_pct_change),
             "wage_pct": float(r.long_run_wage_pct_change),
             "interest_rate_ppts": float(r.long_run_interest_rate_change),
-            "capital_output_baseline": float(r.baseline.capital_output_ratio),
+            "capital_output_baseline": float(base.capital_output_ratio),
             "capital_output_reform": float(r.reform.capital_output_ratio),
+            # The general tax on wages and the payroll tax together, as fractions.
+            "wage_tax_rate_baseline": float(base.wage_tax_total),
+            "wage_tax_rate_reform": float(r.reform.wage_tax_total),
         },
-        "year_30_gdp_pct": float(r.year_30_gdp_effect()),
+        "year_30_gdp_pct": year_30,
         "years": [int(y) for y in t.years],
         "gdp_path_pct": finite(gdp_path),
-        "path_settles": settles,
-        "path_end_gdp_pct": path_end if math.isfinite(path_end) else None,
-        "capital_path_pct": finite((t.K_path - base.K) / max(base.K, 1e-10) * 100.0),
+        "path_settles": t.converged and abs(float(gdp_path[-1]) - long_run_gdp) <= 1.0,
+        "path_end_gdp_pct": path_end,
+        "capital_path_pct": finite((t.K_path / base.K - 1.0) * 100.0),
         "interest_path_ppts": finite((t.r_path - base.r) * 100.0),
         "expectations": t.expectations,
-        "path_converged": bool(t.converged),
-        "welfare_by_birth_year": (
-            None
-            if t.cohort_birth_years is None or t.cohort_welfare_pct is None
-            else [
-                {"born": int(year), "pct": float(pct)}
-                for year, pct in zip(t.cohort_birth_years, t.cohort_welfare_pct, strict=True)
-                if math.isfinite(float(pct))
-            ]
-        ),
+        "path_converged": t.converged,
+        "welfare_by_birth_year": welfare,
         "accounts": accounts,
     }
 

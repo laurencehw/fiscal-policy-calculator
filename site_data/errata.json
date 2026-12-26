@@ -2,6 +2,24 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-027",
+      "date_logged": "2026-12-26",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/generations"
+      ],
+      "affected_presets": [],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The Generations page gave the wrong direction for two groups of people. For a change in the tax on capital income it was wrong for later generations. With a rate of 25% instead of 30%, it had people born from 2014 on gaining, and they lose. With 35%, it had people born from 2011 on losing, and they gain. For a change in Social Security benefits it was wrong for people born from 1978 to about 1991, who lose from a cut and gain from a rise. The accounts of the economy that the model started from did not add up. Nobody held the government's debt, so when interest rates fell, taxpayers gained and nobody lost. Households now hold it. The effects of the tax on capital are about half as large as before: a rate of 35% lowers GDP by 0.96% in the long run, where the page had 2.07%. What later generations gain from lower benefits is less than a third of what it was: with benefits at 35% of the average wage instead of 40%, people born in 2040 gain 0.99%, where the page had 3.26%. For a change in one rate, the direction for GDP, wages and the return on savings was right. The bars by age compared two long runs, and they now follow each generation from the year of the change. The control for the payroll tax is gone, because it never changed a result. No proposal's score uses this model.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_generational_model.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_generational_model.md",
+        "quote": "The page says later generations gain from a lower capital tax. They lose."
+      }
+    },
+    {
       "id": "ERR-2026-026",
       "date_logged": "2026-12-26",
       "severity": "substantive",

@@ -1,16 +1,14 @@
 """
-Generational Analysis tab — OLG model results with cohort burden charts.
+Generational Analysis tab: what a reform does to output and to each generation.
 
 Displays:
-  1. Long-run steady-state GDP/capital/wage effects
+  1. Long-run effects on GDP, capital, wages and the interest rate
   2. Transition path chart (GDP % change over 75 years)
-  3. Cohort burden chart (lifetime net tax change by age)
-  4. Generational accounting summary table
-  5. Model confidence disclaimer
+  3. Burden chart (taxes less benefits still ahead of each age)
+  4. Table of the same by age
+  5. A note on how uncertain all of it is
 
-All OLG outputs carry the "Model estimate — wide uncertainty band" label.
-
-Caching: uses st.cache_data for the expensive OLG computation.
+The model is ``fiscal_model.models.olg``. Results are kept in session state.
 """
 
 from __future__ import annotations
@@ -26,12 +24,11 @@ from fiscal_model.ui.charts import apply_base_layout, theme_figure
 # ---------------------------------------------------------------------------
 
 _OLG_DISCLAIMER = """
-⚠️ **Model estimate — wide uncertainty band.**
-OLG results depend on long-run structural parameters (discount rate, labour
-elasticity, demographic projections) that are uncertain.  These projections
-are best interpreted as directional — they identify *who* bears the long-run
-burden and *which* steady state is reached — rather than point estimates.
-Contrast with the static CBO-validated scores in the Results tab.
+⚠️ **Model estimate with wide uncertainty.**
+Results depend on assumptions about how patient people are, how readily they
+put off spending and how much capital the economy holds, and none of these is
+known well. Read them for who gains, who pays and roughly how much. The model
+is separate from the ten-year scores in the Results tab.
 """
 
 
@@ -54,7 +51,7 @@ def render_generational_analysis_tab(
     result_data : dict | None
         Session-state results from the main calculation.
     run_id : str | None
-        Cache key for st.cache_data.
+        Keeps the results of different runs apart in session state.
     """
     st_module.header("🌐 Generational Analysis (OLG Model)")
     st_module.markdown(_OLG_DISCLAIMER)
@@ -72,10 +69,12 @@ def render_generational_analysis_tab(
     st_module.subheader("Reform Parameters")
     st_module.caption(
         "The OLG model is separate from the main CBO-style scorer. "
-        "Specify the long-run parameter changes below."
+        "Specify the long-run parameter changes below. The payroll tax has no "
+        "control: a general tax on wages balances the budget here, so a higher "
+        "payroll tax lowers that other tax by as much and changes nothing else."
     )
 
-    col1, col2, col3 = st_module.columns(3)
+    col1, col2 = st_module.columns(2)
     with col1:
         tau_k = st_module.slider(
             "Capital tax rate (%)",
@@ -84,13 +83,6 @@ def render_generational_analysis_tab(
             help="Effective capital income tax rate (corporate + individual).",
         ) / 100.0
     with col2:
-        tau_ss = st_module.slider(
-            "SS payroll tax rate (%)",
-            min_value=0, max_value=20, value=12, step=1,
-            key="olg_tau_ss",
-            help="Combined SS payroll tax rate (employee + employer).",
-        ) / 100.0
-    with col3:
         ss_rep = st_module.slider(
             "SS replacement rate (%)",
             min_value=0, max_value=80, value=40, step=5,
@@ -100,12 +92,12 @@ def render_generational_analysis_tab(
 
     compute = st_module.button("Run OLG Analysis", type="primary", key="olg_run_button")
 
-    cache_key = f"olg:{run_id}:{tau_k:.3f}:{tau_ss:.3f}:{ss_rep:.3f}"
+    cache_key = f"olg:{run_id}:{tau_k:.3f}:{ss_rep:.3f}"
     olg_result = st_module.session_state.get(cache_key)
 
     if compute or (olg_result is None and st_module.session_state.get("olg_auto", False)):
-        with st_module.spinner("Running OLG model (this takes \\~5–15 seconds)..."):
-            olg_result = _run_olg(tau_k, tau_ss, ss_rep)
+        with st_module.spinner("Running OLG model..."):
+            olg_result = _run_olg(tau_k, ss_rep)
         st_module.session_state[cache_key] = olg_result
 
     if olg_result is None:
@@ -116,58 +108,16 @@ def render_generational_analysis_tab(
 
 
 # ---------------------------------------------------------------------------
-# OLG computation (cached via session state above; expose for st.cache_data)
+# OLG computation (kept in session state above)
 # ---------------------------------------------------------------------------
 
-def _run_olg(tau_k: float, tau_ss: float, ss_rep: float):
+def _run_olg(tau_k: float, ss_rep: float):
     """Run OLG model and return OLGPolicyResult."""
-    from fiscal_model.models.olg import OLGModel, OLGParameters
+    from fiscal_model.models.olg import OLGModel
 
-    params = OLGParameters()
-    baseline_tau_k = params.capital_tax_rate
-    baseline_tau_ss = params.ss_payroll_rate
-    baseline_ss_rep = params.ss_replacement_rate
-
-    overrides: dict = {}
-    if abs(tau_k - baseline_tau_k) > 0.001:
-        overrides["tau_k"] = tau_k
-    if abs(tau_ss - baseline_tau_ss) > 0.001:
-        overrides["tau_ss"] = tau_ss
-    if abs(ss_rep - baseline_ss_rep) > 0.001:
-        overrides["ss_replacement_rate"] = ss_rep
-
-    if not overrides:
-        # No change — return baseline comparison
-        model = OLGModel(params)
-        baseline = model.get_baseline()
-        from fiscal_model.models.olg.model import OLGPolicyResult
-        from fiscal_model.models.olg.solver import TransitionPath
-        T = params.transition_years
-        years = np.arange(2026, 2026 + T)
-        dummy_path = TransitionPath(
-            years=years,
-            K_path=np.full(T, baseline.K),
-            L_path=np.full(T, baseline.L),
-            Y_path=np.full(T, baseline.Y),
-            r_path=np.full(T, baseline.r),
-            w_path=np.full(T, baseline.w),
-            tau_l_path=np.full(T, baseline.tau_l),
-            debt_path=np.full(T, baseline.debt),
-        )
-        return OLGPolicyResult(
-            baseline=baseline,
-            reform=baseline,
-            transition=dummy_path,
-            gen_accounts=None,
-            policy_name="No change (baseline)",
-        )
-
-    model = OLGModel(params)
-    return model.analyze_policy(
-        reform_overrides=overrides,
-        policy_name=f"OLG Reform (τ_k={tau_k:.0%}, τ_ss={tau_ss:.0%}, rep={ss_rep:.0%})",
-        compute_gen_accounts=True,
-        compute_transition=True,
+    return OLGModel().analyze_policy(
+        {"tau_k": tau_k, "ss_replacement_rate": ss_rep},
+        policy_name=f"OLG Reform (τ_k={tau_k:.0%}, rep={ss_rep:.0%})",
         start_year=2026,
     )
 
@@ -239,12 +189,10 @@ def _render_results(st_module: Any, olg_result) -> None:
     trans = olg_result.transition
     gdp_pct = olg_result.gdp_transition_pct_change()
 
-    # Convergence warning: if reform solver didn't converge cleanly, values
-    # may diverge — clamp to plausible economic ranges and warn the user.
-    from fiscal_model.models.olg.solver import SolverStatus
-    if reform.status not in (SolverStatus.CONVERGED,):
+    # If the search for the path stopped early, its values may be off.
+    if not trans.converged:
         st_module.warning(
-            f"OLG solver did not fully converge (status: {reform.status.value}). "
+            "The model did not settle on a path between the two long runs. "
             "Transition path values may be imprecise; treat as directional only."
         )
 
@@ -310,8 +258,7 @@ def _render_results(st_module: Any, olg_result) -> None:
         st_module.plotly_chart(theme_figure(fig_r), width="stretch")
 
     # ── Generational accounts ─────────────────────────────────────────
-    if olg_result.gen_accounts is not None:
-        _render_gen_accounts(st_module, olg_result.gen_accounts)
+    _render_gen_accounts(st_module, olg_result.gen_accounts)
 
     # ── Summary text ──────────────────────────────────────────────────
     with st_module.expander("📋 Full OLG Summary", expanded=False):
@@ -325,8 +272,8 @@ def _render_gen_accounts(st_module: Any, gen_accounts) -> None:
     st_module.markdown("---")
     st_module.subheader("Generational Burden Analysis")
     st_module.caption(
-        "Lifetime net tax burden change by current age. "
-        "Positive = reform increases lifetime taxes on this cohort."
+        "Taxes less Social Security benefits still ahead of each age, in present value. "
+        "Positive change = the reform makes this cohort pay more."
     )
 
     # Metrics
@@ -335,7 +282,7 @@ def _render_gen_accounts(st_module: Any, gen_accounts) -> None:
         st_module.metric(
             "Newborn (age 21) burden change",
             f"{gen_accounts.newborn_burden_change:+.4f}",
-            help="Change in PV of lifetime net taxes for a cohort entering the labour market.",
+            help="Change in PV of lifetime net taxes for a cohort entering the labor market.",
         )
     with c2:
         st_module.metric(
@@ -398,7 +345,7 @@ def _render_gen_accounts(st_module: Any, gen_accounts) -> None:
     with st_module.expander("📊 Burden table by age group", expanded=False):
         display_df = df[["age", "baseline_burden", "reform_burden", "burden_change"]].copy()
         display_df.columns = ["Age", "Baseline burden", "Reform burden", "Change"]
-        display_df = display_df[display_df["age"].isin(range(21, 76, 5))]
+        display_df = display_df[display_df["Age"].isin(range(21, 76, 5))]
         st_module.dataframe(display_df.set_index("Age").round(4), width="stretch")
 
 
@@ -412,16 +359,16 @@ The Overlapping Generations (OLG) model tracks how fiscal reforms affect
 different age cohorts over their *entire lifetimes*.  Unlike the 10-year
 CBO window, the OLG model captures:
 
-- **Long-run crowding out**: higher deficits reduce capital formation,
-  lowering wages for future workers
-- **Who pays**: younger cohorts bear the capital-depletion cost of today's
-  deficit; older cohorts may benefit from benefit expansions
+- **Saving and capital**: a higher tax on capital income or a larger benefit
+  lowers saving, and with it the capital stock and wages
+- **Who pays**: a general tax on wages keeps the budget in balance, so what
+  one generation gains is often paid for by another
 - **Generational accounting** (Auerbach-Gokhale-Kotlikoff 1991): the present
-  value of lifetime net taxes for each cohort
+  value of the taxes, less benefits, still ahead of each cohort
 
 **Interpreting results**
 
-All OLG outputs show "Model estimate — wide uncertainty band."
-The *direction* of effects is more reliable than the *magnitude*.
-Use alongside the CBO-calibrated static scores in the Results tab.
+All OLG outputs are model estimates with wide uncertainty. The *direction*
+of effects is more reliable than the *magnitude*. The model is separate from
+the ten-year scores in the Results tab.
     """)

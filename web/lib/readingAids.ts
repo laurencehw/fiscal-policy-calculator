@@ -141,12 +141,12 @@ export const READING_AIDS: ReadingAidsMap = {
       " is separate from the ten-year scores on Explore and Tailor.",
     ],
     [
-      "These are long-run model estimates with a wide uncertainty band; read them for direction and approximate size, not as point estimates.",
+      "These are long-run model estimates with wide uncertainty. Read them for direction and rough size.",
     ],
     [
       "In ",
       { term: "lifetime-net-taxes", text: "lifetime net taxes and welfare" },
-      ", positive welfare means a generation gains, while positive lifetime net tax means that cohort pays more.",
+      ", positive welfare means a generation gains, while positive lifetime net tax means that generation pays more. The two can differ, because welfare also counts wages and the return on savings.",
     ],
   ],
 

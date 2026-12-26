@@ -56,8 +56,10 @@
 # approved are kept in a comment under each row, with what was wrong. The owner
 # approved the new words that day by merging pull request 417, whose text quoted
 # them.
-# 2026-12-26, lane REVIEW-drug-pages: a new row arrives as a draft,
-# insulin_private_2022. The note on universal_insulin_cap stays with that row.
+# 2026-12-26, lane REVIEW-drug-pages: a new row arrived as a draft,
+# insulin_private_2022. The note on universal_insulin_cap stays with that row. The
+# owner approved the draft that day by merging pull request 418, whose text quoted
+# it.
 
 schema_version: 1
 entries:
@@ -541,8 +543,8 @@ entries:
 
   insulin_private_2022:
     tier: reconstruction
-    status: draft
-    approved_at: null
+    status: approved
+    approved_at: "2026-12-26"
     needs: null
     causes:
       - code: base_definition_gap

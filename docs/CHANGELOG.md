@@ -3,6 +3,23 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-26 — The Generations page starts from an economy whose accounts add up
+
+Plan and outturn: [`planning/lanes/REVIEW_generational_model.md`](../planning/lanes/REVIEW_generational_model.md). Erratum `ERR-2026-027`. No proposal's score, comparison or average uses this model, and none moved.
+
+- **What was wrong.** The model started with a capital stock of 2.15 times GDP, a return of 11.3% and debt of 135% of GDP, where its own code asked for 3.0, 4% to 5% and 99%. About 9% of output had no use in its accounts. Nobody held the government's debt, so when interest rates fell, taxpayers gained and nobody lost.
+- **Who was told the wrong direction.** For a change in the tax on capital, later generations: people born from 2014 on for a rate of 25%, and from 2011 on for 35%. For a change in Social Security benefits, people born from 1978 to about 1991. For a change in one rate, the direction for GDP, capital and wages was right.
+- **What changed.** Households hold the capital stock and the debt, and they plan with the wage growth that the budget assumes. The discount factor is set so that the capital stock is three times GDP, which takes it from 0.96 to 1.0186. The tax on wages balances the budget in every year.
+- **What it shows now.** A tax on capital of 35% lowers GDP by 0.96% in the long run (it was 2.07%), and one of 25% raises it by 0.87% (it was 1.87%). People born in 2040 gain 0.42% from the first and lose 0.50% from the second. They had been shown losing 1.45% and gaining 0.99%. With Social Security benefits at 35% of the average wage instead of 40%, they gain 0.99%, where the page had 3.26%.
+- **The page.** A fifth long-run figure is the tax on wages that balances the budget. The page says when later generations go against the economy, and why. The bars by age had compared two long runs, and they now follow each generation from the year of the change. A note called every lower lifetime bill a gain. It now says that wages and returns count too.
+- **The control for the payroll tax is gone**, because it never changed a result: the general tax on wages moves by as much the other way. An old link that carries a payroll rate still opens and says so, and `POST /olg` still takes the rate.
+- **[METHODOLOGY](METHODOLOGY.md#overlapping-generations-model)** lists every input with its source or as an assumption, what each change does, and how far the results move with each assumption. It had said that the faulty start mattered for the size of the results and not for their direction. `tests/test_olg.py` recomputes the figures it gives for today's model.
+- **A classroom exercise** on yearly and lifetime taxes asked students to run the removal of the Social Security cap in this model, which has one kind of household in each generation and cannot do that. It now asks for a change in benefits, and for what the model would need.
+- **The older Streamlit app.** Its generational tab stopped with an error at the last table on every run.
+- **The library's Penn Wharton-style pilot**, which no page shows, multiplied the model's own units by GDP, so its revenue feedback was about 60 times too large.
+- **Removed:** the two older solvers, the path for households that expect nothing to change, and helpers that nothing used.
+- **The gap note on a private insulin cap**, quoted in pull request 418, is published on the Audit page.
+
 ## 2026-12-26 — The four drug pages are scored against today's law
 
 Record: [`planning/lanes/REVIEW_drug_pages_todays_law.md`](../planning/lanes/REVIEW_drug_pages_todays_law.md). Erratum `ERR-2026-026`. Figures are for FY2026–2035 unless a line says otherwise. No other proposal's score moved, and Build's starting packages did not change.

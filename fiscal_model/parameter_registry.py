@@ -641,8 +641,8 @@ REGISTRY: tuple[ParameterSpec, ...] = (
         provenance="agency",
         source="BLS",
         notes=(
-            "Read by the corporate capital channel in dynamic scoring; "
-            "OLGParameters also sets alpha to 0.35 from BEA national accounts."
+            "Read by the corporate capital channel in dynamic scoring. "
+            "The model behind the Generations page uses the same value."
         ),
         source_file="fiscal_model/constants.py",
         source_symbol="CAPITAL_SHARE",

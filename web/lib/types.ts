@@ -613,6 +613,7 @@ export type OlgResult = {
   baseline_rates: { capital_tax_rate: number; payroll_tax_rate: number; replacement_rate: number };
   rates: { capital_tax_rate: number; payroll_tax_rate: number; replacement_rate: number };
   changed: boolean;
+  /** False when the settings have no long run; nothing below is then sent. */
   converged?: boolean;
   solver_status?: string;
   confidence_label?: string;
@@ -623,6 +624,9 @@ export type OlgResult = {
     interest_rate_ppts: number;
     capital_output_baseline: number;
     capital_output_reform: number;
+    /** The general tax on wages and the payroll tax together, as fractions. */
+    wage_tax_rate_baseline?: number;
+    wage_tax_rate_reform?: number;
   };
   year_30_gdp_pct?: number;
   years?: number[];
@@ -631,7 +635,7 @@ export type OlgResult = {
   path_end_gdp_pct?: number | null;
   capital_path_pct?: (number | null)[];
   interest_path_ppts?: (number | null)[];
-  /** "perfect_foresight" (cohort-by-cohort, the default) or "myopic". */
+  /** How people see the years ahead: "perfect_foresight". */
   expectations?: string;
   path_converged?: boolean;
   /** Consumption-equivalent welfare change over the rest of each generation's life, by year of birth. */

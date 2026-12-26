@@ -321,8 +321,8 @@ class PWBMScoringModel(BaseScoringModel):
 
     name = "PWBM-OLG Pilot"
     methodology = (
-        "Static fiscal path from the core scorer plus OLG revenue-feedback and interest-cost "
-        "adjustments from the PWBM-style adapter."
+        "Static fiscal path from the core scorer plus the OLG revenue feedback of the "
+        "PWBM-style adapter, whose debt stays on its path and so adds no interest."
     )
 
     def __init__(

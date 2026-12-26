@@ -2593,53 +2593,175 @@ limit and again under the $10,000 limit of 2030.
 
 `OLGModel` (`fiscal_model/models/olg/`) is an Auerbach-Kotlikoff model of 55 age groups,
 from 21 to 75. People work until 65, save for retirement and leave no bequests. The model
-finds the long-run economy under a reform, the 75-year path to it, and what each generation
-pays. The site's Generations page, `POST /olg` and the older app use it. It is separate from
-the ten-year scores.
+finds the long-run economy under a change in taxes or benefits, the path to it over 75
+years, and what each generation gains or loses. The site's Generations page, `POST /olg` and
+the older app use it. It is separate from the ten-year scores.
+
+It was rebuilt in December 2026. Until then this section said that a faulty starting point
+mattered for the size of the results and not for their direction. That was wrong, and
+[Before December 2026](#before-december-2026) says for whom.
 
 ### Production
 
 ```
-Y = A × K^0.35 × L^0.65
+Y = K^0.35 × L^0.65
 w = 0.65 × Y / L            # wage
 r = 0.35 × Y / K − 5%       # real return, after depreciation
 ```
 
-The population grows 0.5% a year and productivity 1.5%. Hours of work are fixed by age, so a
-tax changes the economy only through how much people save.
+The population grows 0.5% a year and wages 1.5%, so the whole economy grows 2.0% a year when
+nothing changes. Hours of work are fixed by age. A tax therefore changes output only through
+how much people save.
 
 ### Households
 
-Each person plans spending over the rest of life with a discount factor of 0.96 and a risk
-aversion of 1.5, which makes it grow at a steady rate:
+People plan their spending over the years they have left, and they know the wages, returns
+and taxes that a change will bring. With a discount factor of 1.0186 and a risk aversion of
+1.5, spending grows at a steady rate:
 
 ```
-c(next year) / c(this year) = [0.96 × (1 + r × (1 − capital tax rate))]^(1/1.5)
+c(next year) / c(this year) = [1.0186 × (1 + r × (1 − capital tax rate))]^(1/1.5)
 ```
 
-Earnings rise and then fall with age, along a curve fitted to the Bureau of Labor Statistics'
-median earnings by age. Everyone sees the wages and returns that a reform will bring.
+That is 4.4% a year at the starting point. Earnings rise with age until 47 and then fall, and
+everyone's wage grows 1.5% a year.
+
+Households' savings are the capital stock and the government's debt together. Both earn `r`,
+and the tax on capital income falls on both.
+
+The discount factor is set so that the capital stock is three times GDP before any change.
+With 0.96, the value used until December 2026, it would be 1.7 times GDP. A value above 1
+means that people weigh later years more than earlier ones. People here know that they live
+to 75, leave nothing behind and see their wages grow, so they save as much as Americans do
+only if later years weigh heavily. Other models of this kind that aim at a capital stock also
+end up near 1: 1.001 in
+[Conesa, Kitao and Krueger](https://sagirikitao.github.io/mywebsite/ConesaKitaoKrueger_2009_AER.pdf),
+1.004 in [Nishiyama and Smetters](https://www.nber.org/papers/w11622.pdf) and up to 1.026 in
+[İmrohoroğlu, İmrohoroğlu and Joines](https://www.minneapolisfed.org/research/dp/dp136.pdf).
 
 ### Government
 
 ```
-purchases + Social Security benefits + r × debt = taxes on wages, payroll and capital income
-                                                  + new borrowing
+taxes on wages, payroll and capital income
+    = purchases + Social Security benefits + (r − 2.0%) × debt
 ```
 
-| Setting | Value |
-|---|---|
-| General tax on wages | 28%, raised to 31.3% so that debt grows no faster than the economy |
-| Tax on capital income, corporate and individual together | 30% |
-| Social Security payroll tax, both shares | 12.4% |
-| Social Security benefit | 40% of the average wage |
-| Other government purchases | 17.5% of GDP |
-| Debt at the start | 99% of GDP |
+The debt grows 2.0% a year whatever a reform does. The general tax on wages is set each year
+so that taxes cover the rest. A reform that raises money lowers it, and one that costs money
+raises it. No reform is paid for by borrowing.
 
-The general tax on wages closes the budget: a reform that raises money lowers it, and one
-that costs money raises it. **A change in the payroll tax rate alone therefore changes
-nothing in this model.** The general tax on wages moves by the same amount the other way, and
-both fall on the same wages.
+**A change in the payroll tax rate alone changes nothing in this model.** The general tax on
+wages moves by the same amount the other way, and both fall on the same wages. The site's
+page has no control for the payroll tax for that reason. `POST /olg` still accepts the rate.
+
+### What Goes In
+
+| Input | Value | Where it comes from |
+|---|--:|---|
+| Capital stock | 3.0 times GDP | BEA's fixed assets, private and government, housing included, were worth 3.0 times GDP in 2015 to 2019 and 3.1 times in 2024 ([assets](https://fred.stlouisfed.org/data/K1TTOTL1ES000), [GDP](https://fred.stlouisfed.org/data/GDPA)). The [Penn Wharton Budget Model](https://budgetmodel.wharton.upenn.edu/model-docs/OLGDocumentation.pdf) aims at 3.0 as well (p. 55) |
+| Discount factor | 1.0186 | set by the line above |
+| Capital's share of output | 0.35 | shared with the [supply channel of a corporate rate change](#output-jobs-and-interest-rates) |
+| Depreciation | 5% a year | shared with the same channel. BEA's is about 5.5% of the stock at the start of the year ([depreciation](https://fred.stlouisfed.org/data/M1TTOTL1ES000)) |
+| Government purchases | 17.5% of GDP | federal, state and local governments together bought 17.4% of GDP in 2025 ([federal](https://fred.stlouisfed.org/data/A823RE1A156NBEA), [state and local](https://fred.stlouisfed.org/data/A829RE1A156NBEA)) |
+| Government debt | 99% of GDP | CBO, February 2026: 99.5% at the end of fiscal 2025 |
+| Payroll tax, both shares | 12.4% | the law |
+| Social Security benefit | 40% of the average wage | a medium earner who retires at 67 gets about 40% of career earnings ([2026 Trustees Report, Table V.C7](https://www.ssa.gov/oact/TR/2026/V_C_prog.html)) |
+| Tax on capital income, corporate and individual together | 30% | **assumption.** CBO puts the marginal federal rate on new investment at 12% in 2026 and 14% in 2036 (publication 53724). [Trabandt and Uhlig](https://nber.org/system/files/working_papers/w15343/w15343.pdf) have an average of 36% for 1995 to 2007, all governments together |
+| Growth of wages | 1.5% a year | **assumption** |
+| Growth of the population | 0.5% a year | **assumption**, about twice the 0.24% that the Social Security actuaries expect from 2025 to 2055 ([Table V.A3](https://www.ssa.gov/oact/TR/2026/V_A_demo.html)). With wages it makes the economy grow 2.0% a year. [CBO](https://www.cbo.gov/publication/62105) has potential GDP growing 2.1% a year to 2030 and 1.8% after |
+| Risk aversion: how strongly people resist uneven spending | 1.5 | **assumption** |
+| Earnings by age | a curve that peaks at 47 | **assumption.** Against BLS's [median weekly earnings](https://www.bls.gov/news.release/wkyeng.t03.htm) it is about 20% high at ages 21 to 24, within 2% from 25 to 54 and 5% low from 55 to 64 |
+
+### Where It Starts
+
+These figures follow from the inputs and were not set to anything. Two of them come out close
+to published figures, and one does not:
+
+| | Model | For comparison |
+|---|--:|---|
+| Social Security benefits | 5.7% of GDP | CBO, February 2026: 5.2% in 2026 and 5.9% in 2036 |
+| Taxes on wages, payroll tax included | 30.5% | 28% on average from 1995 to 2007, in Trabandt and Uhlig |
+| Interest on the debt | 6.6% of GDP | CBO, February 2026: 3.3% in 2026 and 4.6% in 2036 |
+
+Interest comes out too high because the government pays the same return as capital earns,
+6.7% after inflation. CBO's figures include inflation, so the gap is wider than the table
+shows.
+
+Consumption is 61.5% of GDP, purchases 17.5% and investment 21.0%. They add up to output at
+the start and in every year of a path, and a test checks it.
+
+### What a Change Does
+
+Each row changes one rate. The first table has the economy, in percent, with the return in
+percentage points:
+
+| Change | GDP, year 10 | GDP, year 30 | GDP, long run | Capital, long run | Return, long run | Taxes on wages, long run |
+|---|--:|--:|--:|--:|--:|--:|
+| Tax on capital 25% | +0.48 | +0.81 | +0.87 | +2.51 | −0.19 | 32.4% |
+| Tax on capital 35% | −0.51 | −0.88 | −0.96 | −2.72 | +0.21 | 28.5% |
+| Benefit 35% of the average wage | +0.62 | +1.00 | +1.06 | +3.06 | −0.23 | 29.2% |
+| Benefit 45% of the average wage | −0.60 | −0.98 | −1.04 | −2.94 | +0.23 | 31.7% |
+
+The second has the gain or loss of people by year of birth. It is the percentage change in
+spending, the same in every year they have left, that would be worth as much to them as the
+reform:
+
+| Change | Born 1960 | Born 1980 | Born 2005 | Born 2040 | First year of birth with the other sign |
+|---|--:|--:|--:|--:|--:|
+| Tax on capital 25% | +1.22 | +0.65 | −0.71 | −0.50 | 1993 |
+| Tax on capital 35% | −1.22 | −0.68 | +0.63 | +0.42 | 1994 |
+| Benefit 35% of the average wage | −3.74 | −0.77 | +0.76 | +0.99 | 1992 |
+| Benefit 45% of the average wage | +3.72 | +0.72 | −0.80 | −1.04 | 1991 |
+
+**A lower tax on capital raises GDP and still leaves later generations worse off.** People
+save more, so the capital stock and wages rise and the return on capital falls. But the
+budget has to balance, and the tax on wages rises by 1.9 points. For someone who starts work
+long after the change, the higher wage alone is worth 0.8% of lifetime spending and the
+higher return after tax 1.2%, while the higher tax on wages costs 2.6%. All of it together is
+a loss of 0.5%. People of 34 and older in 2026 gain, because they have more savings and fewer
+years of work ahead.
+
+An early model of this kind points the same way.
+[Auerbach, Kotlikoff and Skinner](https://www.nber.org/papers/w0819.pdf) (1981) replaced an
+income tax with a tax on wages alone, which takes the tax off capital. Capital rises, people
+who had been adults for about 18 years or more gain, and every later generation loses, almost
+14% in the long run (pp. 26 and 27).
+
+### How Far the Results Depend on the Assumptions
+
+Each row changes one assumption and sets the discount factor again, so that the capital stock
+is three times GDP or what the row says. The figures are for the long run, in percent. "New
+worker" is the gain or loss of someone who starts work then. The first figure of each pair is
+for the lower rate:
+
+| Assumption | GDP, tax on capital 5 points lower / higher | New worker | GDP, benefit 35% / 45% | New worker |
+|---|--:|--:|--:|--:|
+| As built | +0.87 / −0.96 | −0.50 / +0.41 | +1.06 / −1.04 | +1.00 / −1.05 |
+| Capital stock 2.5 times GDP | +1.26 / −1.40 | −0.73 / +0.59 | +0.94 / −0.92 | +1.53 / −1.55 |
+| Capital stock 3.5 times GDP | +0.56 / −0.61 | −0.29 / +0.24 | +1.12 / −1.10 | +0.53 / −0.59 |
+| Risk aversion 1.0 | +1.23 / −1.35 | −0.41 / +0.31 | +0.75 / −0.74 | +0.94 / −0.97 |
+| Risk aversion 2.0 | +0.55 / −0.62 | −0.57 / +0.48 | +1.34 / −1.31 | +1.06 / −1.12 |
+| Risk aversion 3.0 | 0.00 / −0.04 | −0.71 / +0.61 | +1.80 / −1.77 | +1.14 / −1.25 |
+| Tax on capital 15% at the start | +0.71 / −0.78 | −0.84 / +0.76 | +0.96 / −0.95 | +1.29 / −1.33 |
+| Tax on capital 20% at the start | +0.76 / −0.84 | −0.72 / +0.64 | +0.99 / −0.97 | +1.19 / −1.23 |
+| Tax on capital 36% at the start | +0.94 / −1.04 | −0.36 / +0.26 | +1.11 / −1.09 | +0.91 / −0.95 |
+| Population grows 0.2% a year | +0.87 / −0.96 | −0.55 / +0.46 | +1.13 / −1.11 | +1.18 / −1.23 |
+| Population grows 1.0% a year | +0.87 / −0.96 | −0.40 / +0.32 | +0.96 / −0.94 | +0.74 / −0.78 |
+| Wages grow 1.0% a year | +0.88 / −0.97 | −0.58 / +0.49 | +1.04 / −1.02 | +1.17 / −1.21 |
+| Wages grow 2.0% a year | +0.86 / −0.95 | −0.41 / +0.32 | +1.08 / −1.05 | +0.82 / −0.87 |
+| The same earnings at every age | +0.91 / −1.00 | −0.46 / +0.37 | +1.05 / −1.02 | +1.00 / −1.04 |
+| People live to 85 | +0.94 / −1.04 | −0.74 / +0.63 | +1.89 / −1.81 | +2.19 / −2.35 |
+| No government debt | +1.00 / −1.09 | −0.37 / +0.29 | +0.91 / −0.89 | +0.87 / −0.90 |
+| Debt 50% of GDP | +0.95 / −1.04 | −0.43 / +0.34 | +0.98 / −0.95 | +0.93 / −0.97 |
+| Debt 150% of GDP | +0.77 / −0.86 | −0.59 / +0.49 | +1.17 / −1.15 | +1.09 / −1.15 |
+| Capital's share 0.30 | +0.62 / −0.67 | −0.22 / +0.18 | +0.99 / −0.96 | +0.53 / −0.59 |
+| Capital's share 0.40 | +1.12 / −1.26 | −0.93 / +0.76 | +1.15 / −1.13 | +1.45 / −1.48 |
+| Depreciation 5.5% a year | +0.79 / −0.87 | −0.43 / +0.35 | +1.07 / −1.05 | +0.86 / −0.91 |
+
+New workers lose from a lower tax on capital, gain from a higher one and gain from a lower
+benefit in every row. The size is less certain. What the tax on capital does to GDP depends
+most on risk aversion: at 3.0 it does next to nothing. What a benefit does depends most on
+how long people live.
 
 ### Generational Accounts
 
@@ -2648,40 +2770,62 @@ account = Σ_k (taxes paid k years from now − Social Security received k years
               / (1 + r)^k
 ```
 
-The sum runs over the rest of a person's life, at the return on capital before the reform. It
-follows Auerbach, Gokhale and Kotlikoff (1991).
+The sum runs over the rest of a person's life, along the path and from the savings that the
+generation has when the reform starts. `r` is the return before the reform on both sides of
+the comparison, so a change in the account comes from taxes and benefits alone. The page
+shows accounts as a percentage of what a new worker earns over a lifetime. Without a reform a
+new worker's account is 35.9% of that. The method follows Auerbach, Gokhale and Kotlikoff
+(1991).
 
-### The Starting Point Misses Its Own Targets
+An account leaves out what a reform does to wages and to the return on savings, so it can
+point the other way from the gain or loss above. After a cut in the benefit to 35%, people of
+35 to 45 pay less and still lose.
 
-The model is meant to start from an economy like today's, and it does not:
+### What It Leaves Out
 
-| | Target | Model |
-|---|--:|--:|
-| Capital stock / GDP | 3.0 | 2.15 |
-| Real return on capital | 4% to 5% | 11.3% |
-| Government debt / GDP | 99% | 135% |
-| Labor's share of income | 65% | 65% |
+- **Hours of work are fixed**, so a tax on wages has no effect on how much people work.
+- **Capital and government debt pay one return**, which is why interest is too high.
+- **No reform is paid for by borrowing.** The tax on wages always balances the budget.
+- **Everyone lives to 75**, nobody leaves a bequest, and each generation has one kind of
+  household. The model says nothing about rich and poor within a generation.
+- **All savings stay in the country**, and none come from abroad.
+- **No Medicare**, and no control for the retirement age.
 
-There are two causes. A discount factor of 0.96 makes people save too little for a capital
-stock of three times GDP. And debt is set once, from a first guess at GDP that turns out more
-than a third too high, and is never brought back into line. The library's own calibration routine
-does not solve the first problem either: it stops at the top of its range, a discount factor of
-0.99, where capital is 2.98 times GDP, the return is 6.7% and debt is 142% of GDP.
+The site's page offers the tax on capital income, from 5% to 60%, and the benefit, from 0% to
+80% of the average wage. Every setting has one long run and a path to it. The plan for the
+rebuilt model, with the figures it was expected to give, is in
+`planning/lanes/REVIEW_generational_model.md`.
 
-It matters for the size of the results and not for their direction. Raising the capital tax
-from 30% to 35% lowers long-run GDP by 2.07% as the model stands and by 1.25% with a discount
-factor of 0.99. Read its results for direction. The starting point will be corrected in a
-change of its own, because that moves every result on the Generations page.
+### Before December 2026
 
-### What It Covers
+The discount factor was 0.96 and was not set to any target. The model started with a capital
+stock of 2.15 times GDP, a return of 11.3% and debt of 135% of GDP, where its own code asked
+for 3.0, 4% to 5% and 99%. About 9% of output had no use in its accounts, and nobody held the
+government's debt. When interest rates fell, the government paid less interest and nobody
+received less, so taxpayers got a gain that cost no one anything.
 
-The site offers the capital tax rate, the payroll tax rate and the size of Social Security
-benefits. The model has no Medicare and no differences in earnings between people of the same
-age, and the site has no control for the retirement age.
+This gave the wrong direction for two groups:
+
+- **Later generations, for a change in the tax on capital.** These were people born from 2014 on
+  for a rate of 25% and from 2011 on for a rate of 35%. Over the rates the page offers, the
+  year ran from 2024 for the lowest to 1998 for the highest. The model had them gaining from
+  a cut and losing from a rise, and it is the other way round.
+- **People born from 1978 to about 1991, for a change of 5 points in Social Security
+  benefits.** The model had them gaining from a cut and losing from a rise, and it is the
+  other way round.
+
+Around the year where gains turn into losses, the two versions also differ by a few years of
+birth. The direction for GDP, capital and wages was right for every change of one rate that
+the page offers. The size was not: a tax on capital of 35% lowered long-run GDP by 2.07% in
+that version, and lowers it by 0.96% in this one. A cut in the benefit to 35% was worth 3.26% to
+people born in 2040, and is worth 0.99% now.
+
+### The Classroom's Simpler Model
 
 `SimpleOLGModel` (`simple.py`) is an older and simpler model that one classroom assignment
 uses. It starts from a GDP of $29 trillion and a capital stock of three times that, saves a
-fixed 20% of income, and lets government borrowing displace private capital.
+fixed 20% of income, and lets government borrowing displace private capital. The change of
+December 2026 did not touch it.
 
 **References**: Diamond (1965); Auerbach and Kotlikoff (1987), *Dynamic Fiscal Policy*;
 Auerbach, Gokhale and Kotlikoff (1991).

@@ -56,5 +56,13 @@ def test_olg_reform_returns_long_run_and_accounts():
     assert isinstance(body["path_settles"], bool)
 
 
+def test_olg_payroll_rate_is_accepted_and_changes_no_result():
+    """A general tax on wages balances the budget, so it falls by what the payroll tax rises."""
+    body = _client().post("/olg", json={"payroll_tax_rate": 0.15}).json()
+    assert body["changed"] is True
+    assert abs(body["long_run"]["gdp_pct"]) < 1e-6
+    assert abs(body["long_run"]["wage_tax_rate_reform"] - body["long_run"]["wage_tax_rate_baseline"]) < 1e-9
+
+
 def test_olg_rejects_out_of_range_rates():
     assert _client().post("/olg", json={"capital_tax_rate": 0.9}).status_code == 422
