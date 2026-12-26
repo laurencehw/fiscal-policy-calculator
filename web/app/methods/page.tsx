@@ -130,6 +130,8 @@ export default function Methods() {
               The &ldquo;with economic feedback&rdquo; view runs the change through multipliers calibrated to the
               Federal Reserve&apos;s FRB/US model. It then books the revenue from higher or lower output and nets out
               the interest on the extra or saved debt. For most policies, it models only a short-run demand effect.
+              Added borrowing makes a gain in output smaller, and less borrowing makes a loss smaller. The size of
+              that effect is my assumption.
             </p>
             <p>
               A corporate rate change also moves the capital stock. A higher rate raises the cost of capital, measured
@@ -145,8 +147,9 @@ export default function Methods() {
                 </>
               ) : null}{" "}
               Penn Wharton finds the opposite. In its model, the extra revenue pays down debt, which draws private
-              capital back in and raises output. This calculator nets out interest but has no channel from lower debt
-              to more capital, so it cannot reproduce that sign. There is no labor-supply channel for any policy.
+              capital back in and raises output. I don&apos;t model what lower debt does to private capital, so here
+              less borrowing only makes the loss of output a little smaller. There is no labor-supply channel for any
+              policy.
             </p>
           </div>
         </div>

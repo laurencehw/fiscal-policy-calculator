@@ -107,9 +107,11 @@ def test_only_a_corporate_rate_change_gets_a_supply_path(baseline):
 #: ``planning/lanes/REVIEW_corporate_receipts.md`` section 4.1 on CBO's February
 #: 2026 receipts. This lane's own section 3 figures were on February 2024's:
 #: (-968.8, -248.8, -923.7) and (941.7, 215.2, 924.4). The supply part does not
-#: read receipts and did not move.
+#: read receipts and did not move. The rise to 28% read (-899.6, -237.2, -845.9)
+#: until ``REVIEW_dynamic_borrowing_term.md``: less borrowing now makes the loss
+#: of output smaller. The cut to 15% raises the deficit and did not move there.
 PREDICTED = {
-    "Raise the Corporate Rate to 28%": (-899.6, -237.2, -845.9),
+    "Raise the Corporate Rate to 28%": (-899.6, -230.7, -852.5),
     # Rate-only since 2026-12-12 (bonus depreciation is already law under
     # P.L. 119-21).
     "Cut the Corporate Rate to 15%": (874.4, 205.7, 847.1),
@@ -183,10 +185,11 @@ def test_the_caption_computes_the_old_feedback_from_the_run():
     caption = supply_channel.supply_feedback_caption(macro)
     assert caption is not None
     # Supply part as this lane pre-registered it, then the demand part and the
-    # total on CBO's February 2026 receipts (-86.6 and -248.8 before).
+    # total with the borrowing term corrected (-75.1 and -237.2 before; -86.6
+    # and -248.8 on CBO's February 2024 receipts).
     assert "-$162.2B" in caption
-    assert "-$75.1B" in caption
-    assert "-$237.2B" in caption
+    assert "-$68.5B" in caption
+    assert "-$230.7B" in caption
 
 
 def test_no_caption_without_a_supply_channel():

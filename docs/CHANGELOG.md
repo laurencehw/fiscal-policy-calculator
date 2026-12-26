@@ -3,6 +3,18 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-26 — In the economic view, less borrowing makes a loss of output smaller
+
+Plan and outturn: [`planning/lanes/REVIEW_dynamic_borrowing_term.md`](../planning/lanes/REVIEW_dynamic_borrowing_term.md). Erratum `ERR-2026-028`. No conventional score, comparison or average moved. Figures are for FY2026–2035.
+
+- **What was wrong.** The view with economic feedback has borrowing take 15% off the effect on demand for each $1 trillion of added deficits. For a proposal that lowers the deficit, the same formula made the loss of output larger, when less borrowing should make it smaller. The fault was found in September and had been on the list of open items since.
+- **What it does now.** Added borrowing always lowers output and less borrowing always raises it. A proposal and its exact opposite give exactly opposite results. Borrowing can take away or give back at most the whole effect.
+- **What moves.** The 38 proposals that lower the deficit. Ending the Social Security earnings cap loses $144.4B of revenue to lower output (it was $177.4B), and its total with feedback goes from −$2,257.7B to −$2,290.6B. The largest change in a total is 1.6%, for the $50 carbon tax. Of the 23 that raise the deficit only the five-point cut in every bracket moves, by $0.3B.
+- **The 15% stays**, and it is still an assumption with no source. The direction is [CBO's](https://www.cbo.gov/system/files/2023-07/59173-caps.pdf), which expects private investment to rise by 33 cents for each dollar of deficit reduction.
+- **The tariff module's own loss from slower output**, which the older app shows beside a tariff's score, uses the same engine. For the 10% universal tariff it goes from $223.5B to $178.1B, 12.9% of the score. Tax Foundation's own figure is 20.7%, so this one moves away from it. So does the 28% corporate rate, which now loses 25.6% of its score to feedback (it was 26.4%) against Tax Foundation's 28.6%.
+- **Two wrong notes in the tariff module.** The universal tariff's comparison said that a tariff keeps 0.7125 of gross duty, and that has been 0.718 since September. A code comment still said that the score subtracts the cost of retaliation.
+- **Left for a later change:** an effect of borrowing on private capital with a published size, together with an effect of taxes on work, checked against published dynamic scores.
+
 ## 2026-12-26 — The Generations page starts from an economy whose accounts add up
 
 Plan and outturn: [`planning/lanes/REVIEW_generational_model.md`](../planning/lanes/REVIEW_generational_model.md). Erratum `ERR-2026-027`. No proposal's score, comparison or average uses this model, and none moved.

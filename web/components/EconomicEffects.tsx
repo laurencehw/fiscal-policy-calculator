@@ -84,7 +84,7 @@ export function EconomicEffects({ econ, derivation }: { econ: Economic; derivati
         </table>
       </div>
       <p className="note">
-        {econ.model}. Demand effects fade over five to seven years as monetary policy responds. The one supply-side channel is the corporate capital stock, for a corporate statutory rate change only. The
+        {econ.model}. Demand effects fade over five to seven years as monetary policy responds. Added borrowing makes a gain in output smaller, and less borrowing makes a loss smaller. The one supply-side channel is the corporate capital stock, for a corporate statutory rate change only. The
         dynamic score is the conventional score, plus the deficit effects of the GDP change and of interest on the debt:{" "}
         {money(econ.conventional_billions)} {formatSignedTerm(-econ.revenue_feedback_billions)}{" "}
         {formatSignedTerm(econ.debt_service_billions)} = {money(econ.dynamic_total_billions)}.

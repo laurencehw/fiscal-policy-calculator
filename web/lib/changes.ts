@@ -269,12 +269,33 @@ const DRUG_PRICE_REASONS: Record<string, string> = {
   "drug-negotiation-expand":
     "The old figure repeated one amount every year and gave the added drugs the first round's saving. The score now starts in 2029 and uses what Medicare's second and third rounds saved",
   "drug-reference-pricing":
-    "The old figure counted savings that Medicare's negotiated prices already bring in. The score now leaves them out",
+    "Two changes the same day, shown here as one: the score no longer counts savings that Medicare's negotiated prices already bring in, and with macroeconomic feedback less government borrowing now makes the loss of output smaller",
   "drug-reform-comprehensive":
     "The old figure counted Medicare's insulin cap and a 10% discount from drug makers, which are both law already. The score is now for wider negotiation and an insulin cap for private insurance",
 };
 for (const [id, text] of Object.entries(DRUG_PRICE_REASONS)) {
   CHANGE_REASONS[`2026-12-26:${id}`] = { text, href: `${REPO}/418` };
+}
+
+for (const id of [
+  "aca-ptc-repeal",
+  "carbon-tax-25",
+  "carbon-tax-50",
+  "corporate-28pct",
+  "ira-clean-energy-repeal",
+  "millionaire-surtax-5pp",
+  "ss-cap-90pct",
+  "ss-cap-eliminate",
+  "ss-donut-250k",
+  "tariff-auto-25pct",
+  "tariff-reciprocal",
+  "tariff-universal-10pct",
+  "top-rate-45",
+]) {
+  CHANGE_REASONS[`2026-12-26:${id}`] = {
+    text: "Less government borrowing used to make the loss of output larger here. It now makes the loss smaller, because smaller deficits leave more room for private investment",
+    href: `${REPO}/420`,
+  };
 }
 
 export function changeReason(item: ChangeItem): { text: string; href: string } | null {

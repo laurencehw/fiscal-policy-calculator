@@ -1734,14 +1734,12 @@ TRADE_VALIDATION_SCENARIOS_COMPARE = {
             "avoidance and the income-and-payroll offset, and nothing else. "
             "Retaliation used to be netted inside the score, which made the model a "
             "different column from its own target; it is now reported beside it with "
-            "the GDP-feedback channel. Conventional net/gross is 0.7125 against the "
+            "the GDP-feedback channel. Conventional net/gross is 0.718 against the "
             "0.738 FF861's own Table 2, Table 3 and p. 4 imply.",
-            "GDP feedback exists and is not in this figure. Routed through "
-            "FRBUSAdapterLite on the tariff's own price-and-volume impulse it is "
-            "$223.5B over ten years - 16.3% of the conventional score against FF861's "
-            "own 20.7% - and with retaliation the module's dynamic figure is 48.5% of "
-            "gross customs revenue *before* the demand response, inside the 40-50% "
-            "band the repository's knowledge snapshot quotes on that denominator.",
+            "GDP feedback exists and is not in this figure. Run through the engine "
+            "behind the site's dynamic view, on the tariff's own effect on prices and "
+            "volumes, it takes $178.1B of revenue over ten years, 12.9% of the "
+            "conventional score. The drag in FF861's own dynamic column is 20.7%.",
             "The retaliation channel is a reduced form: an export-value loss converted "
             "at the app's marginal revenue rate, with no multiplier and no supply-chain "
             "effect. It returns about $111B over ten years against FF861 p. 2's $278B.",

@@ -4199,8 +4199,11 @@ by 2–4×.
     36,262 above $12.92M against SOI's 7,194 is partly a unit gap, and making it a
     real check needs SOI's own gross-estate distribution spliced onto the DFA's
     household one — recorded as unbuilt in `W7_decedent_ladder.md` §8.8.
-62. **`FRBUSAdapterLite`'s crowding-out term inverts its sign for a
-    revenue-raiser.** *(New, from `planning/lanes/HSC_h8_tariff_feedback.md`
+62. ~~**`FRBUSAdapterLite`'s crowding-out term inverts its sign for a
+    revenue-raiser.**~~ — **CLOSED** on 2026-12-26
+    (`planning/lanes/REVIEW_dynamic_borrowing_term.md`): the term now lowers output
+    for added borrowing and raises it for less, whatever the sign of the demand
+    effect. What the item said: *(New, from `planning/lanes/HSC_h8_tariff_feedback.md`
     finding 1.)* `gdp_change[t] *= (1 - crowding_effect)` with a **negative**
     cumulative deficit gives a factor **above 1** applied to a negative GDP
     change, so **lower debt makes the drag larger**. About **12%** of H8's GDP

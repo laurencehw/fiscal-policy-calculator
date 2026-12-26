@@ -9,7 +9,8 @@ lane:
    $2,171.1B conventional, $1,721.0B dynamic and $1,443.0B dynamic-with-
    retaliation for the *same* policy. Subtracting retaliation inside the score
    made the model a different object from its own benchmark. What is left is a
-   constant ratio, ``0.95 × 0.75 = 0.7125`` of gross duty, in both directions.
+   constant ratio of gross duty in both directions: ``0.95 × 0.75 = 0.7125``
+   then, and ``CONVENTIONAL_RATIO`` below since lane R8.
 
 2. **The GDP-feedback channel exists and runs through the adapter**, not
    through a reduced form of this module's own, and it is *reported* rather
@@ -22,6 +23,7 @@ lane:
 from __future__ import annotations
 
 import csv
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -41,6 +43,7 @@ from fiscal_model.trade import (
     create_trump_universal_10,
     load_reciprocal_schedule,
 )
+from fiscal_model.validation.scenarios import TRADE_VALIDATION_SCENARIOS_COMPARE
 
 PRESETS = (
     create_trump_universal_10,
@@ -204,6 +207,31 @@ class TestGDPFeedbackChannel:
         ) / summary["conventional_revenue"]
         # FF861's own drag is 20.7% of its conventional column.
         assert 0.10 < drag_share < 0.30
+
+
+def test_the_documents_quote_todays_drag_for_the_universal_tariff():
+    """METHODOLOGY.md and the comparison row's note print these figures."""
+    policy = create_trump_universal_10()
+    summary = policy.get_trade_summary()  # annual figures
+    years = policy.duration_years
+    conventional = summary["conventional_revenue"] * years
+    with_retaliation = summary["dynamic_with_retaliation_revenue"] * years
+    loss = summary["gdp_feedback_revenue_loss_total"]
+    rate = policy.tariff_rate_change
+    duty_before_any_response = policy.import_base_billions * rate / (1 + rate) * years
+
+    methods = Path(__file__).parent.parent / "docs/METHODOLOGY.md"
+    methodology = " ".join(methods.read_text(encoding="utf-8").replace("**", "").split())
+    note = " ".join(TRADE_VALIDATION_SCENARIOS_COMPARE["trump_universal_10"]["limitations"])
+
+    for figure in (f"${loss:.1f}B", f"{loss / conventional:.1%} of the conventional score"):
+        assert figure in methodology, figure
+        assert figure in note, figure
+    assert (
+        f"{conventional / duty_before_any_response:.3f} conventional and "
+        f"{with_retaliation / duty_before_any_response:.3f} dynamic with retaliation"
+    ) in methodology
+    assert f"net/gross is {summary['net_to_gross_ratio']:.3f} against" in note
 
 
 class TestMacroScenarioHook:

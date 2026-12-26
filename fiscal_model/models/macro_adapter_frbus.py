@@ -331,7 +331,10 @@ class FRBUSAdapterLite(MacroModelAdapter):
     Calibration based on Fed analysis of FRB/US fiscal multipliers:
     - Spending multiplier: ~1.4 in year 1, decaying
     - Tax multiplier: ~-0.7 in year 1
-    - Crowding out effects from interest rate response
+
+    Government borrowing has a term of its own, whose size is an assumption and
+    does not come from FRB/US. Added deficits lower output and deficit reduction
+    raises it, by 15% of the demand effect for each $1 trillion, up to all of it.
     """
 
     @property
@@ -358,7 +361,9 @@ class FRBUSAdapterLite(MacroModelAdapter):
             spending_multiplier: First-year spending multiplier (FRB/US ~1.4)
             tax_multiplier: First-year tax multiplier (FRB/US ~-0.7)
             multiplier_decay: Annual decay of multiplier effects
-            crowding_out: Interest rate crowding out coefficient
+            crowding_out: Share of the demand effect that each $1 trillion of
+                added deficits takes away, and that each $1 trillion of
+                deficit reduction gives back. An assumption with no source.
             marginal_tax_rate: For revenue feedback calculation
             monetary_offset: Annual retention of the demand effect as the Fed
                 leans against the impulse and output returns to potential.
@@ -394,7 +399,7 @@ class FRBUSAdapterLite(MacroModelAdapter):
             + receipts_chg * self.tax_multiplier
         )
 
-        # GDP effect with decay and crowding out
+        # GDP effect with decay and the borrowing term
         gdp_change = np.zeros(n_years)
         for t in range(n_years):
             # Cumulative effect with decay
@@ -402,10 +407,17 @@ class FRBUSAdapterLite(MacroModelAdapter):
                 decay = self.multiplier_decay ** (t - s)
                 gdp_change[t] += fiscal_impulse[s] * decay
 
-            # Crowding out from higher interest rates
+            # Borrowing: deficits added so far lower output and deficits
+            # avoided raise it, by a share of the size of the demand effect.
+            # Multiplying by (1 - share) instead would make a tax increase's
+            # loss larger the more it cut borrowing. The share stops at the
+            # whole effect, so the term never turns a boost into a loss or a
+            # loss into a boost.
             cumulative_deficit = np.sum(outlays_chg[:t + 1] - receipts_chg[:t + 1])
-            crowding_effect = cumulative_deficit * self.crowding_out / 1000
-            gdp_change[t] *= (1 - crowding_effect)
+            borrowing_share = np.clip(
+                cumulative_deficit * self.crowding_out / 1000, -1.0, 1.0
+            )
+            gdp_change[t] -= abs(gdp_change[t]) * borrowing_share
 
             # Monetary offset / return to potential: demand effects fade as
             # the Fed responds and the output gap closes.

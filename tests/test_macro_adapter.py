@@ -578,7 +578,7 @@ def test_the_fading_series_methodology_prints():
         .replace("\\$", "$")
         .split()
     )
-    tiny = 1e-6  # so small that crowding out plays no part
+    tiny = 1e-6  # so small that borrowing plays no part
     once = [round(value, 2) for value in _demand_series([tiny] + [0.0] * 9)]
     always = [round(value, 2) for value in _demand_series([tiny] * 10)]
 
@@ -589,24 +589,102 @@ def test_the_fading_series_methodology_prints():
     assert f"and ${always[9]:.2f} in year ten" in text
 
 
-def test_methodology_says_what_crowding_out_does_to_a_deficit_reduction():
-    """The term enlarges the drag of a tax increase, and the text says so.
+#: The series of a run that a page, the API or Ask can show.
+RESULT_SERIES = (
+    "gdp_level_pct",
+    "gdp_growth_ppts",
+    "employment_change_millions",
+    "unemployment_rate_ppts",
+    "short_rate_ppts",
+    "long_rate_ppts",
+    "revenue_feedback_billions",
+    "interest_cost_billions",
+)
 
-    When the term is corrected this test fails, and the paragraph has to go.
-    """
+
+def _site_view(outlays, receipts, *, crowding_out: float = 0.15) -> MacroResult:
+    """The site's dynamic view of a change in outlays and receipts, $ billions by year."""
+    scenario = MacroScenario(
+        name="x",
+        description="x",
+        horizon_years=len(outlays),
+        outlays_change=np.array(outlays, dtype=float),
+        receipts_change=np.array(receipts, dtype=float),
+    )
+    return FRBUSAdapterLite(crowding_out=crowding_out).run(scenario)
+
+
+def _mixed_paths(count: int = 200):
+    """Ten years of outlays and receipts at random: small and very large, up and down."""
+    rng = np.random.default_rng(20261226)
+    for _ in range(count):
+        size = rng.choice([50.0, 300.0, 1_500.0])
+        yield rng.normal(0.0, size, 10), rng.normal(0.0, size, 10)
+
+
+def test_a_change_and_its_opposite_give_opposite_results():
+    """Until December 2026 ending the Social Security cap lost $177.4B of revenue
+    to lower output, and the same change the other way round gained $144.4B."""
+    for outlays, receipts in _mixed_paths():
+        change = _site_view(outlays, receipts)
+        opposite = _site_view(-outlays, -receipts)
+        for series in RESULT_SERIES:
+            np.testing.assert_allclose(getattr(opposite, series), -getattr(change, series), err_msg=series)
+
+
+def test_borrowing_always_lowers_output_and_less_borrowing_raises_it():
+    """Also for a change that both spends and collects, where output can go one
+    way and the deficit the other."""
+    for outlays, receipts in _mixed_paths():
+        added = np.cumsum(outlays - receipts)
+        with_term = _site_view(outlays, receipts).gdp_level_pct
+        without = _site_view(outlays, receipts, crowding_out=0.0).gdp_level_pct
+        assert (np.sign(with_term - without) == -np.sign(added)).all()
+
+
+def test_borrowing_takes_away_or_gives_back_at_most_the_whole_effect():
+    # A tax cut of $1 trillion a year passes $6.67 trillion in its seventh year.
+    cut = _site_view(np.zeros(10), np.full(10, -1_000.0)).gdp_level_pct
+    assert (cut[:6] > 0).all()
+    np.testing.assert_array_equal(cut[6:], np.zeros(4))
+    for outlays, receipts in _mixed_paths():
+        with_term = _site_view(outlays, receipts).gdp_level_pct
+        without = _site_view(outlays, receipts, crowding_out=0.0).gdp_level_pct
+        assert (with_term * without >= 0).all()
+
+
+def test_a_boost_is_cut_by_15_percent_for_each_trillion_added():
+    """The formula for changes that raise the deficit did not move in December 2026."""
+    nothing = np.zeros(10)
+    for outlays, receipts in ((np.full(10, 100.0), nothing), (nothing, np.full(10, -460.0))):
+        added = np.cumsum(outlays - receipts)
+        assert added[-1] < 1_000 / 0.15
+        without = _site_view(outlays, receipts, crowding_out=0.0).gdp_level_pct
+        np.testing.assert_allclose(
+            _site_view(outlays, receipts).gdp_level_pct, without * (1 - 0.15 * added / 1_000)
+        )
+
+
+def test_methodology_says_what_borrowing_is_worth_on_two_pages():
+    """The largest tax increase on the site and the extension of the 2017 law."""
     import json
 
     root = Path(__file__).parent.parent
-    page = json.loads((root / "site_data/presets/ss-cap-eliminate.json").read_text(encoding="utf-8"))
-    raised = np.array([-row["final_effect"] for row in page["conventional"]["year_by_year"]])
-    assert (raised > 0).all()
-
-    def feedback(crowding_out: float) -> float:
-        scenario = MacroScenario(
-            name="x", description="x", horizon_years=len(raised), receipts_change=raised
-        )
-        return float(FRBUSAdapterLite(crowding_out=crowding_out).run(scenario).revenue_feedback_billions.sum())
-
-    larger = 100 * (feedback(0.15) / feedback(0.0) - 1)
     text = " ".join((root / "docs/METHODOLOGY.md").read_text(encoding="utf-8").split())
-    assert f"makes the revenue lost to lower output about {larger:.0f}% larger" in text
+
+    def feedback(preset_id: str, crowding_out: float) -> float:
+        page = json.loads((root / f"site_data/presets/{preset_id}.json").read_text(encoding="utf-8"))
+        receipts = np.array([-row["final_effect"] for row in page["conventional"]["year_by_year"]])
+        run = _site_view(np.zeros(len(receipts)), receipts, crowding_out=crowding_out)
+        return float(run.revenue_feedback_billions.sum())
+
+    without, with_term = -feedback("ss-cap-eliminate", 0.0), -feedback("ss-cap-eliminate", 0.15)
+    assert (
+        f"lower output would cost \\${without:.1f}B of revenue over ten years without this step "
+        f"and costs \\${with_term:.1f}B with it"
+    ) in text
+    without, with_term = feedback("tcja-full-extension", 0.0), feedback("tcja-full-extension", 0.15)
+    assert (
+        f"higher output would bring in \\${without:.1f}B without the step and brings in "
+        f"\\${with_term:.1f}B with it"
+    ) in text

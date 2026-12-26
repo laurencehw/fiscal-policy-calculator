@@ -578,11 +578,12 @@ modules:
       I compute the optional view with economic feedback by passing a policy's
       annual outlays and receipts paths through FRB/US-Lite, a reduced-form
       adapter calibrated to Federal Reserve fiscal multipliers. The adapter
-      decays fiscal impulses over time, applies deficit crowding out and an
-      annual monetary offset, books revenue feedback on the resulting output
-      change, and adds interest cost on cumulative debt. For corporate statutory
-      rate changes only, a capital-stock supply channel adjusts potential output
-      toward a new Solow steady state using CBO's effective marginal tax rates.
+      decays fiscal impulses over time, lets added borrowing lower output and
+      less borrowing raise it, applies an annual monetary offset, books revenue
+      feedback on the resulting output change, and adds interest cost on
+      cumulative debt. For corporate statutory rate changes only, a capital-stock
+      supply channel adjusts potential output toward a new Solow steady state
+      using CBO's effective marginal tax rates.
     equations:
       - text: "fiscal_impulse = outlays_change * spending_multiplier + receipts_change * tax_multiplier"
         where: >-
@@ -590,11 +591,21 @@ modules:
           paths, and spending_multiplier and tax_multiplier are FRB/US-calibrated
           first-year demand multipliers.
         source_symbol: FRBUSAdapterLite
-      - text: "gdp_demand(t) = sum_{s<=t}(fiscal_impulse(s) * multiplier_decay^(t - s)) * (1 - cumulative_deficit * crowding_out / 1000) * monetary_offset^t"
+      - text: "effect(t) = sum_{s<=t}(fiscal_impulse(s) * multiplier_decay^(t - s))"
         where: >-
-          multiplier_decay retains each prior impulse across years, crowding_out
-          reduces demand as cumulative deficits grow, and monetary_offset fades
-          demand effects as the Federal Reserve leans against the output gap.
+          multiplier_decay retains each prior impulse across years.
+        source_symbol: FRBUSAdapterLite
+      - text: "borrowing_share(t) = clip(cumulative_deficit * crowding_out / 1000, -1, 1)"
+        where: >-
+          cumulative_deficit is the sum of the deficits a proposal has added so
+          far, in billions, and is negative when it lowers them. crowding_out is
+          the share that each trillion takes away or gives back.
+        source_symbol: borrowing_share
+      - text: "gdp_demand(t) = (effect(t) - |effect(t)| * borrowing_share(t)) * monetary_offset^t"
+        where: >-
+          Added borrowing always lowers output here and less borrowing always
+          raises it, and monetary_offset fades demand effects as the Federal
+          Reserve leans against the output gap.
         source_symbol: FRBUSAdapterLite
       - text: "revenue_feedback = (gdp_demand + supply_dollars) * marginal_tax_rate"
         where: >-
@@ -617,6 +628,10 @@ modules:
       - >-
         There is no labor-supply channel for any policy, and no channel from
         lower federal debt to higher private capital investment.
+      - >-
+        The size of the borrowing effect is my assumption, with no source. It is
+        a share of the demand effect, so borrowing does nothing here when demand
+        does not change.
     drawn_from:
       - web/app/methods/page.tsx
       - fiscal_model/models/macro_adapter_frbus.py

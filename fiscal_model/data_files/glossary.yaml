@@ -315,11 +315,13 @@ entries:
     term: Crowding out
     group: Macro feedback
     short_def: >-
-      The drag on each year's demand-side output effect as cumulative federal
-      deficits grow.
+      The private spending lost when the government borrows more. Less borrowing
+      brings some of it back.
     plain_explanation: >-
-      In this calculator, no single study sits behind the crowding-out rate, and
-      there is no supply-side channel from lower debt back to private capital.
+      In this calculator, a proposal that adds to deficits gets a smaller gain in
+      output for it, and one that lowers them gets a smaller loss. No study sits
+      behind the size of that effect, and there is no supply-side channel from
+      lower debt back to private capital.
     parameter_ids:
       - crowding_out
     related:
