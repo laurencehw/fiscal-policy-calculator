@@ -132,10 +132,10 @@ export default function ChangesPage() {
                       <Link href={workedHref(item.id)!}>Why it differs from the published estimate</Link>.
                     </>
                   ) : null}
-                  {changeReason(item) ? (
+                  {changeReason(item, recent) ? (
                     <>
                       {" "}
-                      Why: {changeReason(item)!.text} (<a href={changeReason(item)!.href}>the change</a>).
+                      Why: {changeReason(item, recent)!.text} (<a href={changeReason(item, recent)!.href}>the change</a>).
                     </>
                   ) : null}
                 </li>
