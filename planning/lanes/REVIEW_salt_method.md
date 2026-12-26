@@ -296,3 +296,97 @@ limitations.
 Two readings I had not registered: in fiscal 2026 to 2029 the method gives $238.9B, 24% above
 Treasury's $193.2B and 3% under the Joint Committee's $246.9B. Nothing in the method
 changes.
+
+## 9. Outturn
+
+*Written 2026-12-26, in this lane's last commit.*
+
+### 9.1 Against the predictions
+
+$B over ten years.
+
+| score | predicted | first run | against its published figure | was |
+|---|---|--:|---|---|
+| `salt-cap-repeal` (page) | +850 to +1,200 | **+1,175.4** | | |
+| `salt-cap-40k-permanent` (page) | +250 to +310 | **+286.6** | | |
+| `salt_cap_repeal_current_law` | +900 to +1,270 | **+1,278.7**, above | 39.5% over Tax Foundation | 14.2% under |
+| `pl119_21_salt_cap_40k` | −650 to −1,000 | **−957.3** | 1.2% over the Joint Committee | 31.8% under |
+| `repeal_salt_cap` | +850 to +1,200 | **+1,207.5**, above | 3.3% over Penn Wharton | 31.0% under |
+| `eliminate_salt` | −1,150 to −1,600 | **−1,731.4**, above | 6.8% over CBO | 33.5% under |
+| Real-policy average, 50 rows | 27.7% to 30.2% | **28.7%** | | 29.9% |
+
+* **Three of the six scores are above their range,** by $8.7B, $7.5B and $131B. Nothing moved after
+  the first run, so the figures above are the ones the pages show.
+* **The comparison beside the live page got worse.** It went from 14.2% under Tax Foundation to
+  39.5% over. The other three went from about a third under to within 7%.
+* **Leave-one-out** goes from 31.5% to 28.6% over 19 rows, through the two rows named in §5.
+* **What must not move did not.** In the export only these two proposals moved, with their "Who
+  pays" dollars, and only these four comparisons. The 44 option checks are what they were.
+
+### 9.2 Where the gaps come from
+
+A whole tax year is counted in the fiscal year of the same number. The published paths put about
+half of a year's change in the next one. That shows in the first two years and little after:
+
+| row | first two years: calculator, published | 2027–2034: calculator, published |
+|---|--:|--:|
+| the 2025 law's cap, Joint Committee | 32.8, 26.5 | 924.4, 919.7 |
+| a permanent $10,000 cap ended, Penn Wharton | 199.7, 151 | 1,007.8, 1,019 |
+| the deduction ended, CBO | 179.6, 98.0 | 1,551.7, 1,523.1 |
+
+With the published first two years in place of its own, the calculator would have +$1,158.8B for
+Penn Wharton's row and −$1,649.8B for CBO's. The Joint Committee's single years are 10% under to 18%
+over, so only the totals agree.
+
+**The gap to Tax Foundation is mostly unexplained.** Timing is no reason, because Tax Foundation
+[counts calendar years](https://taxfoundation.org/tax-reform-guide/how-to-use/). The two rules on
+gifts are worth 1% to 6%. What else I found, none of it registered:
+
+* The Joint Committee's own yearly amounts for the same cap add up to $920B over fiscal 2027 to
+  2034, eight years, where Tax Foundation has $916B for ten.
+* Tax Foundation puts what the enacted cap raises over 2025 to 2034 at $816.5B
+  ([FF865](https://taxfoundation.org/wp-content/uploads/2025/09/FF865.pdf), Table 1), 14% below the
+  Joint Committee's $946.2B.
+* It has −$207.2B for ending today's deduction over 2027 to 2036. The calculator gives −$343.9B. The
+  Joint Committee and the Treasury put the cost of the deduction at about $345B for fiscal 2027 to
+  2035, one year fewer.
+* It expects 23.9 million people to itemize in 2026. The calculator has 25.4 million and CBO 21.9
+  million, so the number of itemizers is not the reason.
+* An [article of May 2025](https://taxfoundation.org/blog/salt-deduction-cap-increase-proposal-analysis/)
+  has $981.2B for a $10,000 cap and $659.8B for a $40,000 one, without saying which law the rest of
+  the tax is on. The calculator gives $1,295.5B and $604.3B on the older law, and $1,145.2B and $727.0B
+  on today's. I use neither pair.
+
+So Tax Foundation is lower than the others on this deduction wherever I can compare them, and I
+have not found out why.
+
+### 9.3 The second reading §4.3 asks for
+
+With other deductions raised to CBO's amounts, ending the cap costs $1,217.9B on the page's years
+(3.6% more) and keeping the raised one $324.1B (13.1% more). The rows read +$1,331.7B, −$991.2B,
++$1,264.6B and −$1,891.8B, each further from its published figure. The simple rule stays, and both pages
+give the 4% and the 13%.
+
+### 9.4 What the plan does not say
+
+* **Two searches for one solution.** Each class has ten equations and one solution. A search that
+  starts from a narrow spread can stop at a wrong one, so it starts from a spread of 1.0 and fails
+  when any equation is off by more than one in a million.
+* **The gift rules matter more for the raised cap.** Keeping it after 2029 costs 6% to 14% less with
+  them, in the same rough test as §4.3's. Its page says so.
+* **Two rows now run on their documents' own years.** Rows that run on other years than their
+  published figure go from 21 to 19.
+* **The worked comparison had no words for this case.** On Tax Foundation's years the calculator is
+  further away, so the years explain none of the gap. The page now says that, and so does the reader
+  test's expected answer.
+* **Gap notes.** Three approved notes are taken out, because a note is kept only for a gap of 15% or
+  more. The one on the live page's row is written again as a draft.
+* **A line in `docs/VALIDATION.md`** still had the averages from before #418. It is corrected.
+* **The hashes in §8** are from before the branch moved onto a newer `main`: `ec57ed00` is now
+  `e457888f`, and `1b9984eb` is `bc21bf10`.
+
+### 9.5 Left for later
+
+* §6's five points.
+* Itemized deductions that grow faster than incomes after 2029, as CBO has them.
+* The gift rules, for this module and for the charitable limit.
