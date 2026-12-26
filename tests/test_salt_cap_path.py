@@ -26,6 +26,7 @@ import math
 import pytest
 
 from fiscal_model.baseline import APP_DEFAULT_START_YEAR
+from fiscal_model.salt_itemizers import RestOfLaw, deduction_in
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.tax_expenditure_distributions import (
     load_capped_deduction_distribution,
@@ -34,6 +35,8 @@ from fiscal_model.tax_expenditures import (
     JCT_TAX_EXPENDITURES,
     SaltCapBaseline,
     create_eliminate_salt_deduction,
+    create_enacted_salt_cap,
+    create_keep_raised_salt_cap,
     create_repeal_salt_cap,
     salt_cap_at,
     salt_cap_schedule,
@@ -44,11 +47,13 @@ from fiscal_model.tax_expenditures_core import (
     SALT_CAP_FLOOR,
     SALT_CAP_INDEXATION,
     SALT_PHASEDOWN_RATE,
+    salt_cap_in_year,
 )
 from fiscal_model.validation.scenarios import (
     SALT_SCORING_BASELINES,
     TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE,
 )
+from fiscal_model.validation.specialized_pl119_21 import build_provision_policy
 
 # ---------------------------------------------------------------------------
 # 1. The statute
@@ -279,21 +284,26 @@ def test_within_class_agi_dispersion_matters_at_the_phasedown_and_nowhere_else()
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize(
-    "benchmark_id",
-    sorted(set(SALT_SCORING_BASELINES) & set(TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE)),
-)
-def test_the_declared_baseline_is_the_one_the_scenario_scores(benchmark_id):
-    """The declaration and the kwarg cannot drift apart.
+def _scored_policy(benchmark_id: str):
+    """The policy a comparison scores, built the way its runner builds it."""
+    scenario = TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE.get(benchmark_id)
+    if scenario is None:
+        return build_provision_policy(benchmark_id)
+    # A row's years follow from the policy's first year and nothing else.
+    assert "window_first_year" not in scenario
+    return scenario["policy_factory"](**scenario["kwargs"])
 
-    ``SALT_SCORING_BASELINES`` went in one commit before the one that made it
-    the scoring input, which is the two-commit discipline `preregistered.py`
-    uses; this is the check that keeps them together afterwards.
-    """
-    declared = SaltCapBaseline(SALT_SCORING_BASELINES[benchmark_id]["baseline"])
-    scenario = TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE[benchmark_id]
-    assert scenario["kwargs"]["salt_baseline"] is declared
-    assert SALT_SCORING_BASELINES[benchmark_id]["document"].strip()
+
+@pytest.mark.parametrize("benchmark_id", sorted(SALT_SCORING_BASELINES))
+def test_each_comparison_scores_the_law_the_incomes_and_the_year_it_declares(benchmark_id):
+    """The declaration went in one commit before the one that scored with it."""
+    declared = SALT_SCORING_BASELINES[benchmark_id]
+    policy = _scored_policy(benchmark_id)
+    assert policy.salt_baseline is SaltCapBaseline(declared["baseline"])
+    assert policy.salt_incomes == declared["incomes"]
+    assert policy.salt_rest_of_law is RestOfLaw(declared["rest_of_law"])
+    assert policy.start_year == declared["first_year"]
+    assert declared["document"].strip()
 
 
 @pytest.mark.parametrize("baseline", list(SaltCapBaseline))
@@ -312,54 +322,82 @@ def test_the_app_default_is_current_law():
         assert factory().salt_baseline is SaltCapBaseline.CURRENT_LAW
 
 
+def _by_year(policy) -> dict[int, float]:
+    """The change in the deficit the engine books in each year."""
+    result = FiscalPolicyScorer(
+        start_year=APP_DEFAULT_START_YEAR, use_real_data=False
+    ).score_policy(policy, dynamic=False)
+    assert not any(result.behavioral_offset)
+    return {
+        int(year): float(effect)
+        for year, effect in zip(result.years, result.final_deficit_effect, strict=True)
+    }
+
+
+@pytest.mark.parametrize(
+    ("factory", "before", "after"),
+    [
+        (create_repeal_salt_cap, SaltCapBaseline.CURRENT_LAW, None),
+        (
+            create_keep_raised_salt_cap,
+            SaltCapBaseline.CURRENT_LAW,
+            SaltCapBaseline.RAISED_CAP_PERMANENT,
+        ),
+        (create_enacted_salt_cap, SaltCapBaseline.LAPSED_CAP, SaltCapBaseline.CURRENT_LAW),
+    ],
+)
+def test_each_year_books_its_own_two_costs(factory, before, after):
+    """No year is another year grown at a rate, and nothing is added for a response."""
+    for year, effect in _by_year(factory()).items():
+        old = deduction_in(year, salt_cap_in_year(before, year)).cost
+        new = deduction_in(year, None if after is None else salt_cap_in_year(after, year)).cost
+        assert effect == pytest.approx(new - old, abs=1e-9), year
+
+
+def test_ending_the_deduction_raises_all_that_it_costs():
+    for year, effect in _by_year(create_eliminate_salt_deduction()).items():
+        cost = deduction_in(year, salt_cap_in_year(SaltCapBaseline.CURRENT_LAW, year)).cost
+        assert effect == pytest.approx(-cost, abs=1e-9), year
+
+
 def test_repealing_the_cap_costs_less_only_while_the_raised_cap_lasts():
     """Current law differs from a permanent $10,000 cap in 2026-2029 and nowhere else.
 
     The raised cap already gives part of the relief in those four years. From 2030
     the cap is $10,000 again, so the two repeals are the same reform.
     """
-    scorer = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR)
-    current = scorer.score_policy(create_repeal_salt_cap(), dynamic=False)
-    permanent = scorer.score_policy(
-        create_repeal_salt_cap(salt_baseline=SaltCapBaseline.PERMANENT_10K),
-        dynamic=False,
-    )
-    for year, today, always in zip(
-        current.years, current.final_deficit_effect, permanent.final_deficit_effect, strict=True
-    ):
+    today = _by_year(create_repeal_salt_cap())
+    always = _by_year(create_repeal_salt_cap(salt_baseline=SaltCapBaseline.PERMANENT_10K))
+    for year in today:
         if year < 2030:
-            assert today < 0.85 * always, int(year)
+            assert today[year] < 0.85 * always[year], year
         else:
-            assert today == pytest.approx(always), int(year)
-    assert current.total_10_year_cost == pytest.approx(740.3, abs=0.1)
-    assert permanent.total_10_year_cost == pytest.approx(806.4, abs=0.1)
+            assert today[year] == pytest.approx(always[year]), year
+    assert sum(today.values()) == pytest.approx(1175.4, abs=0.1)
 
 
-def test_the_current_law_path_is_not_a_flat_annual():
-    """It steps at the 2030 reversion, which is what a constant cannot do."""
-    scorer = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR)
-    path = scorer.score_policy(create_repeal_salt_cap(), dynamic=False)
-    annual = path.final_deficit_effect
-    step = annual[4] / annual[3]
-    assert step > 1.3, "the reversion to $10,000 in 2030 should be visible"
-    growth = 1.0 + JCT_TAX_EXPENDITURES["salt"]["growth_rate"]
-    assert annual[3] / annual[2] == pytest.approx(growth, rel=0.02)
+def test_the_cost_of_ending_the_cap_jumps_when_the_raised_cap_ends():
+    """In 2030, and it follows CBO's incomes in the other years."""
+    annual = _by_year(create_repeal_salt_cap())
+    growth = {year: annual[year] / annual[year - 1] for year in annual if year > 2026}
+    assert growth.pop(2030) > 1.5
+    assert all(1.03 < rate < 1.07 for rate in growth.values()), growth
 
 
-def test_the_module_reproduces_jcts_own_score_of_section_70120_within_a_quarter():
-    """An anchor the lane does not fit to, and reports rather than closes.
+def test_the_enacted_cap_starts_in_2025_beside_the_joint_committees_score():
+    """JCX-35-25 line 20 loses $946B over 2025 to 2034, a year before the site's window.
 
-    JCT's JCX-35-25 line 20 scores sec. 70120 itself at +$946,209M over
-    FY2025-2034 -- the current-law cap path against a baseline in which the cap
-    lapses, which is this module's repeal quantity with the sign reversed. The
-    model returns about $720B, 24% low, and the gap has a named direction: SOI
-    tax year 2023 observes only the population that itemised under a $10,000
-    cap, so the filers a $40,000 cap pulls into itemising are absent from the
-    base at every income.
+    The method was fixed before this row was scored. That it lands this close is
+    one reading and not a promise: the same method is far above Tax Foundation's
+    score of ending the cap.
     """
-    policy = create_repeal_salt_cap(start_year=2025)
+    policy = _scored_policy("pl119_21_salt_cap_40k")
     scored = FiscalPolicyScorer(start_year=2025, use_real_data=False).score_policy(
         policy, dynamic=False
     )
-    error = abs(scored.total_10_year_cost - 946.209) / 946.209
-    assert 0.15 < error < 0.35, scored.total_10_year_cost
+    # In 2025 the $10,000 cap was still law, so the raised cap loses revenue. From
+    # 2026 there would have been no cap, so it raises some.
+    assert int(scored.years[0]) == 2025
+    assert scored.final_deficit_effect[0] > 0.0
+    assert all(effect < 0.0 for effect in scored.final_deficit_effect[1:])
+    assert scored.total_10_year_cost == pytest.approx(-957.3, abs=0.1)

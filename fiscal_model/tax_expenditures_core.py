@@ -76,15 +76,12 @@ so a caller who does not know about baselines gets the law. ``PERMANENT_10K``
 and ``LAPSED_CAP`` are the two published counterfactuals, each attached to the
 benchmark whose document uses it.
 
-Two constants become a path, and the *shape* is the point: a window average of
-``annual_cost`` and ``annual_cost_no_cap`` can say how much of a window a
-limitation covers but not that the limitation is $40,404 in 2026 and $10,000 in
-2030. The level under a cap comes from the two SOI Table 2.1 columns that
-publish the same deduction with and without the cap in force
-(``load_capped_deduction_distribution``), which identify the within-class
-dispersion a cap between the class minimum and maximum lives in -- and which
-return the published capped figure when evaluated at the cap they were measured
-under, so the extrapolation to $40,000 is anchored rather than invented.
+What the deduction costs under each cap comes from ``salt_itemizers``, one tax
+year at a time. It works out from 2023 tax returns who would itemize, so a higher
+cap also brings in people who take the standard deduction today. ``salt_incomes``
+names the CBO projection those returns grow with, and ``salt_rest_of_law`` the tax
+rates, standard deduction and AMT they face, because every published score was
+measured on its own.
 
 Which way the behavioural offset points
 ---------------------------------------
@@ -116,10 +113,10 @@ one at a time, and **two of the five have a document**. Those two are in
 :data:`OFFSET_MAGNITUDES`, keyed on the reform exactly as the directions are:
 mortgage repeal on Poterba & Sinai's own pair of published figures, and the
 charitable benefit-rate ceiling on an identity whose only input is a published
-price elasticity of giving. The other three -- employer health, retirement and
-SALT -- are still unsourced, stay in :data:`BEHAVIORAL_ELASTICITIES`, and carry
-the searches that failed in ``planning/lanes/HSD_h7_expenditure_magnitudes.md``
-section 1.
+price elasticity of giving. SALT's is zero, because CBO names a response and
+gives no size for it. The other two -- employer health and retirement -- are
+still unsourced, stay in :data:`BEHAVIORAL_ELASTICITIES`, and carry the searches
+that failed in ``planning/lanes/HSD_h7_expenditure_magnitudes.md`` section 1.
 """
 
 import math
@@ -129,7 +126,9 @@ from typing import Any, Literal
 
 import numpy as np
 
+from .cbo_tax_parameters import DEFAULT_BASELINE_VINTAGE
 from .policies import PolicyType, TaxPolicy
+from .salt_itemizers import RestOfLaw, deduction_in
 from .tax_expenditure_distributions import (
     CAP_INDEXATION_SERIES_NOTE,
     DeductionDistribution,
@@ -691,7 +690,7 @@ TAX_EXPENDITURE_DATA_KEYS = {
 #: all, and absence of a sourced magnitude is not evidence that the magnitude
 #: is zero. That is the same standard W7 applied to directions.
 #:
-#: **Three are still unsourced and are still live**, each with the search that
+#: **Two are still unsourced and are still live**, each with the search that
 #: failed recorded in ``planning/lanes/HSD_h7_expenditure_magnitudes.md``
 #: section 1:
 #:
@@ -704,8 +703,12 @@ TAX_EXPENDITURE_DATA_KEYS = {
 #:   quantifies exactly one leg ("The constraints on Roth conversions would
 #:   reduce revenues by $6 billion over that period") and says the net reverses
 #:   *outside* the window. Nothing scored reads this entry.
-#: * ``SALT`` 0.05 -- CBO 58635 names the channel and prices nothing; Yale
-#:   Budget Lab prices a different dose of a different expenditure.
+#:
+#: ``SALT`` is zero. It was 0.05 without a source until ``salt_itemizers`` worked
+#: out who itemizes. CBO 58635 says that people and states would respond and gives
+#: no size; the new itemizers Yale Budget Lab describes are now part of the static
+#: effect. The entry stays so that ``TaxExpenditurePolicy.behavioral_elasticity``
+#: is not read instead.
 #:
 #: Note that this table **wins over** ``TaxExpenditurePolicy.behavioral_elasticity``
 #: for any type listed in it, so the ``behavioral_elasticity=0.0`` every
@@ -719,7 +722,7 @@ BEHAVIORAL_ELASTICITIES = {
     TaxExpenditureType.MORTGAGE_INTEREST: 0.1,
     TaxExpenditureType.RETIREMENT_CONTRIBUTIONS: 0.3,
     TaxExpenditureType.EMPLOYER_HEALTH: 0.2,
-    TaxExpenditureType.SALT: 0.05,
+    TaxExpenditureType.SALT: 0.0,
 }
 
 
@@ -914,7 +917,7 @@ class OffsetMagnitudeRule:
 #: here, or with an entry whose ``cap_unit`` does not match the policy's, falls
 #: back to :data:`BEHAVIORAL_ELASTICITIES` and then to the policy's own
 #: ``behavioral_elasticity``. Two of the module's five magnitudes are in here;
-#: the other three are unsourced and say so.
+#: the other three have no source: two are carried and say so, and SALT's is zero.
 #:
 #: See ``planning/lanes/HSD_h7_expenditure_magnitudes.md`` section 1 for the
 #: full inventory, including the three searches that failed.
@@ -1021,6 +1024,12 @@ class TaxExpenditurePolicy(TaxPolicy):
     #: reform, e.g. ``RAISED_CAP_PERMANENT`` for keeping the $40K cap after
     #: 2029, as the difference between that path and ``salt_baseline``.
     salt_reform_path: SaltCapBaseline | None = None
+    #: CBO edition whose projected incomes and numbers of returns the two SALT
+    #: rules grow 2023's tax returns with.
+    salt_incomes: str = DEFAULT_BASELINE_VINTAGE
+    #: The rates, standard deduction and AMT those rules use. The cap is named by
+    #: ``salt_baseline`` and ``salt_reform_path``.
+    salt_rest_of_law: RestOfLaw = RestOfLaw.TODAY
     behavioral_elasticity: float = 0.2
     #: Which way the behavioural response moves this reform's revenue change.
     #: ``None`` -- the default -- resolves from :data:`OFFSET_DIRECTIONS` on the
@@ -1194,29 +1203,29 @@ class TaxExpenditurePolicy(TaxPolicy):
         the reform denies -- where "the share" comes from the distribution of
         the quantity the reform's parameter is denominated in.
 
-        ``year`` is the year being scored, and reaches the ``cap`` rule only.
-        It defaults to ``start_year``, which is where the answer is *stated*:
-        the cap dollars are start-year dollars and the index factor there is
-        exactly 1.0. The scoring engine passes each year of the window so the
-        excess share moves across it; a caller that wants the stated annual
-        omits it. Every other action is a level and does not depend on it.
+        ``year`` is the year being scored, and reaches the ``cap`` rule and the
+        two SALT rules. It defaults to ``start_year``, which is where the answer
+        is *stated*: the cap dollars are start-year dollars and the index factor
+        there is exactly 1.0. The scoring engine passes each year of the window
+        so the excess share moves across it; a caller that wants the stated
+        annual omits it. Every other action is a level and does not depend on it.
+        The SALT rules answer with that year's own amount, so nothing is grown
+        afterwards (:meth:`scores_by_year`).
 
         Raises :class:`ExpenditureDistributionMissing` for a cap on an
         expenditure whose base has no transcribed distribution.
         """
         del baseline_revenue, use_real_data
 
-        if (
-            self.mode == EXPENDITURE_MODE_REPORTED
-            and self.annual_revenue_change_billions is not None
-        ):
-            return self.annual_revenue_change_billions
+        typed_in = self._typed_in_amount()
+        if typed_in is not None:
+            return typed_in
+
+        if self.uses_salt_cap_path():
+            return self._salt_static_revenue_effect(year)
 
         data = self.get_expenditure_data()
         baseline_cost = data.get("annual_cost", 50.0)
-
-        if self.uses_salt_cap_path():
-            return self._salt_static_revenue_effect(data, year)
 
         if self.action == "eliminate":
             # Repealing the provision raises what the provision costs under
@@ -1252,54 +1261,71 @@ class TaxExpenditurePolicy(TaxPolicy):
 
         return 0.0
 
+    def _typed_in_amount(self) -> float | None:
+        """The yearly amount somebody typed in, when this mode repeats it."""
+        if self.mode == EXPENDITURE_MODE_REPORTED:
+            return self.annual_revenue_change_billions
+        return None
+
     def uses_salt_cap_path(self) -> bool:
-        """Whether this reform is priced against a statutory SALT cap path.
+        """Whether this reform is priced from the cost of the SALT deduction by year.
 
-        Repealing the SALT deduction and repealing its cap are both differences
-        between two cap paths, and until this lane the module expressed them as
-        differences between two *constants* -- ``annual_cost`` and
-        ``annual_cost_no_cap`` -- which can only describe a cap that is either
-        $10,000 or absent. P.L. 119-21 sec. 70120 made the live cap neither.
-
-        Scoped to the two actions that are cap differences. A SALT ``cap``
-        reform is a reform on top of the baseline rather than a statement about
-        it, and the module ships none.
+        Ending the deduction and changing its cap are both differences between two
+        costs of the same deduction, each under its own cap. A SALT ``cap`` reform
+        is a reform on top of the baseline rather than a statement about it, and
+        the module ships none.
         """
         return self.expenditure_type is TaxExpenditureType.SALT and self.action in (
             "eliminate",
             "expand",
         )
 
-    def _salt_static_revenue_effect(self, data: dict, year: int | None) -> float:
+    def _salt_static_revenue_effect(self, year: int | None) -> float:
+        """What a SALT reform raises in one tax year.
+
+        The cost of the deduction before the change less its cost after it, both
+        worked out by ``salt_itemizers`` from who would itemize. ``eliminate``
+        leaves no deduction. ``expand`` moves the cap to ``salt_reform_path``, or
+        ends it.
         """
-        The SALT reform's annual revenue effect, priced against its baseline.
+        tax_year = self.start_year if year is None else int(year)
 
-        ``eliminate`` raises what the deduction is actually worth under the cap
-        path in force; ``expand`` -- repealing the cap -- costs the difference
-        between the uncapped deduction and that same figure. Both are read in
-        the year being scored, because under current law the cap changes in six
-        of them.
+        def cost(cap: SaltCapYear | None) -> float:
+            return deduction_in(
+                tax_year, cap, self.salt_incomes, self.salt_rest_of_law
+            ).cost
 
-        The figure returned is denominated in the policy's own ``start_year``,
-        because ``scoring_engine`` multiplies whatever this returns by the
-        expenditure's growth rate compounded from ``start_year``. Dividing the
-        aged figure back out is what lets the *share* move across the window
-        while the engine keeps owning the *level*, which is the same division
-        of labour the ``cap`` rule has had since Wave 4.
-        """
-        year = self.start_year if year is None else int(year)
-        growth_rate = float(data.get("growth_rate", 0.03))
-        aging = (1.0 + growth_rate) ** (year - self.start_year)
-
-        capped = salt_expenditure_billions(self.salt_baseline, year, aging)
+        before = cost(salt_cap_in_year(self.salt_baseline, tax_year))
         if self.action == "eliminate":
-            effect = capped
-        elif self.salt_reform_path is None:
-            effect = -(salt_uncapped_expenditure_billions(aging) - capped)
-        else:
-            reformed = salt_expenditure_billions(self.salt_reform_path, year, aging)
-            effect = -(reformed - capped)
-        return effect / aging if aging else effect
+            return before
+        if self.salt_reform_path is None:
+            return before - cost(None)
+        return before - cost(salt_cap_in_year(self.salt_reform_path, tax_year))
+
+    def scores_by_year(self) -> bool:
+        """A SALT reform answers for each tax year, since the cap and incomes both move."""
+        if self.uses_salt_cap_path() and self._typed_in_amount() is None:
+            return True
+        return super().scores_by_year()
+
+    def estimate_static_revenue_effect_for_year(
+        self,
+        baseline_revenue: float,
+        *,
+        use_real_data: bool = True,
+        year: int | None = None,
+        threshold_deflator: float = 1.0,
+    ) -> float:
+        if self.uses_salt_cap_path():
+            return self.estimate_static_revenue_effect(
+                baseline_revenue, use_real_data, year=year
+            )
+        return super().estimate_static_revenue_effect_for_year(
+            baseline_revenue,
+            use_real_data=use_real_data,
+            year=year,
+            threshold_deflator=threshold_deflator,
+        )
 
     def offset_direction_rule(self) -> OffsetDirectionRule | None:
         """The sourced direction rule for this reform, or ``None`` if there is none.
@@ -1350,7 +1376,7 @@ class TaxExpenditurePolicy(TaxPolicy):
 
         1. a sourced :data:`OFFSET_MAGNITUDES` rule for this reform;
         2. :data:`BEHAVIORAL_ELASTICITIES` for this expenditure type -- the
-           unsourced fallback, three of whose five entries are still live;
+           fallback, where two entries are unsourced and SALT's is zero;
         3. the policy's own ``behavioral_elasticity``, which every calibrated
            factory sets to ``0.0``.
 
@@ -1409,12 +1435,15 @@ class TaxExpenditurePolicy(TaxPolicy):
 
         **The size is now read from a source on two of the five magnitudes**,
         through :data:`OFFSET_MAGNITUDES` and
-        :meth:`resolved_offset_magnitude`. The other three are still the
-        unsourced :data:`BEHAVIORAL_ELASTICITIES` values W7 left alone, and
-        that table's own comment records the search that failed for each. See
+        :meth:`resolved_offset_magnitude`. SALT's is zero. The other two are
+        still the unsourced :data:`BEHAVIORAL_ELASTICITIES` values W7 left
+        alone, and that table's own comment records the search that failed for
+        each. See
         ``planning/lanes/HSD_h7_expenditure_magnitudes.md`` section 1.
         """
         elasticity = self.resolved_offset_magnitude()
+        if elasticity == 0:
+            return 0.0
         magnitude = abs(static_effect) * elasticity
 
         if self.resolved_offset_direction() is OffsetDirection.MAGNIFY:
@@ -1442,15 +1471,22 @@ def estimate_expenditure_revenue(policy: TaxExpenditurePolicy) -> dict:
     finding 6.
     """
     annual_static = policy.estimate_static_revenue_effect(0)
-    behavioral = policy.estimate_behavioral_offset(annual_static)
-    growth_rate = policy.get_expenditure_data().get("growth_rate", 0.03)
-
-    years = np.arange(10)
-    annual_effects = annual_static * ((1 + growth_rate) ** years)
-    behavioral_effects = behavioral * ((1 + growth_rate) ** years)
+    if policy.scores_by_year():
+        annual_effects = np.array(
+            [
+                policy.estimate_static_revenue_effect_for_year(0, year=year)
+                for year in range(policy.start_year, policy.start_year + 10)
+            ]
+        )
+    else:
+        growth_rate = policy.get_expenditure_data().get("growth_rate", 0.03)
+        annual_effects = annual_static * ((1 + growth_rate) ** np.arange(10))
 
     ten_year_static = np.sum(annual_effects)
-    ten_year_behavioral = np.sum(behavioral_effects)
+    # The response is a fixed share of each year's effect.
+    ten_year_behavioral = sum(
+        policy.estimate_behavioral_offset(float(effect)) for effect in annual_effects
+    )
 
     return {
         "annual_static": annual_static,

@@ -1035,7 +1035,8 @@ def derive_expenditure_annual(case_id: str) -> float | None:
     LOO can only mean: drop the calibrated constant and let the module's own
     reform-action rules run against ``JCT_TAX_EXPENDITURES``, the module's table
     of yearly costs. The amounts were typed in and credited to JCT's 2024 list,
-    which most of them do not match (docs/VALIDATION.md, section 9).
+    which most of them do not match (docs/VALIDATION.md, section 9). The SALT
+    rules don't read that table: ``salt_itemizers`` works their cost out.
 
     Returns ``None`` for a row that never had a fitted annual
     (:data:`NEVER_FITTED_CASES`), when the expenditure type has **no base-table
@@ -1065,8 +1066,9 @@ def run_tax_expenditure_loo() -> LOOReport:
     Leave-one-out over the tax-expenditure benchmarks.
 
     Three still carry a fitted annual and are rebuilt from the yearly costs.
-    The mortgage row and the two older SALT rows are scored from it since theirs
-    went, so their held-out score is the scored one. The employer health limit
+    The mortgage row and the two older SALT rows have none since theirs went, so
+    their held-out score is the scored one. The mortgage score comes from the
+    yearly costs and the SALT scores from ``salt_itemizers``. The employer health limit
     and the tax on gains at death that CBO scored in December 2026 never had one,
     and are listed with that reason.
     """
@@ -1075,7 +1077,8 @@ def run_tax_expenditure_loo() -> LOOReport:
         mechanism=(
             "Bottom-up from JCT_TAX_EXPENDITURES, the module's yearly costs (typed in, "
             "credited to JCT's 2024 list), through its own eliminate/cap/expand action "
-            "rules. The annuals that are still typed in are independent constants, so "
+            "rules, and for the SALT rows from who would itemize on 2023 tax returns "
+            "(salt_itemizers). The annuals that are still typed in are independent constants, so "
             "nothing is 'held out' from a shared fit — the test is whether the yearly "
             "cost plus the reform rule reaches the score."
         ),
@@ -1107,9 +1110,9 @@ def run_tax_expenditure_loo() -> LOOReport:
                     runner=validate_expenditure_policy,
                     derivation=DERIVATION_BOTTOM_UP,
                     notes=(
-                        "Base table entry plus the module's action rule, on the law the "
-                        "published figure is measured against; no expenditure target "
-                        "enters the calculation."
+                        "Worked out by the module's own rule, on the law the published "
+                        "figure is measured against; no expenditure target enters the "
+                        "calculation."
                     ),
                 )
             )

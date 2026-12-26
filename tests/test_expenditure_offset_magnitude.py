@@ -2,13 +2,15 @@
 
 `tests/test_offset_sign_contract.py` holds the direction half of the same
 contract. This file holds the magnitude half: two of the module's five shares
-are read off a document now, three are not and say so, and a rule may not
-assert more than the document it names.
+are read off a document now, two are not and say so, SALT's is zero, and a rule
+may not assert more than the document it names.
 
 See ``planning/lanes/HSD_h7_expenditure_magnitudes.md``.
 """
 
 from __future__ import annotations
+
+import math
 
 import pytest
 
@@ -33,14 +35,14 @@ from fiscal_model.tax_expenditures_factory import (
     create_repeal_salt_cap,
 )
 
-#: The three magnitudes lane H7 searched for and did not find, with the value
-#: each is left at. A lane that sources one of these moves it into
+#: The two magnitudes lane H7 searched for and did not find that are still used,
+#: with the value each is left at. A lane that sources one of these moves it into
 #: ``OFFSET_MAGNITUDES`` and deletes its row here; a lane that *changes* one
-#: without sourcing it fails this file.
+#: without sourcing it fails this file. SALT's was the third, 0.05, until lane
+#: REVIEW-salt-method took it out.
 STILL_UNSOURCED = {
     TaxExpenditureType.EMPLOYER_HEALTH: 0.20,
     TaxExpenditureType.RETIREMENT_CONTRIBUTIONS: 0.30,
-    TaxExpenditureType.SALT: 0.05,
 }
 
 
@@ -160,17 +162,28 @@ def test_a_mortgage_cap_does_not_inherit_repeals_sourced_erosion():
 @pytest.mark.parametrize(
     ("expenditure_type", "value"), sorted(STILL_UNSOURCED.items(), key=lambda kv: kv[0].value)
 )
-def test_the_three_unsourced_magnitudes_are_left_exactly_where_they_were(
+def test_the_two_unsourced_magnitudes_are_left_exactly_where_they_were(
     expenditure_type, value
 ):
     """Left, with the search recorded — not moved toward a number nobody printed.
 
     Employer health's offer elasticities price the channel CBO calls the lesser
-    one; retirement's single quantified leg reverses outside the window; SALT's
-    channel is named and never sized. Each is a carry-over, and changing one of
-    these without a document fails here.
+    one; retirement's single quantified leg reverses outside the window. Each is a
+    carry-over, and changing one of these without a document fails here.
     """
     assert BEHAVIORAL_ELASTICITIES[expenditure_type] == pytest.approx(value)
+
+
+@pytest.mark.parametrize("static", [100.0, -100.0])
+@pytest.mark.parametrize("factory", [create_repeal_salt_cap, create_eliminate_salt_deduction])
+def test_a_salt_score_adds_no_response(factory, static):
+    """CBO names one and I found no size for it, so nothing is added or taken off.
+
+    Zero is plain zero: a minus zero would print as a negative response.
+    """
+    offset = factory().estimate_behavioral_offset(static)
+    assert offset == 0.0
+    assert math.copysign(1.0, offset) == 1.0
 
 
 @pytest.mark.parametrize(
@@ -251,13 +264,14 @@ def test_the_two_movers_are_the_only_reforms_whose_offset_changed():
     """The lane's own falsification condition, as an assertion.
 
     Every factory's offset on a $100B static is pinned. The two sourced ones
-    carry their published shares; the other six carry exactly what they carried
-    before H7 opened a file.
+    carry their published shares; the others carry exactly what they carried
+    before H7 opened a file, except the two SALT reforms, whose 5% went when lane
+    REVIEW-salt-method worked out who itemizes.
     """
     expected = {
         "create_cap_employer_health_exclusion": -20.0,
-        "create_repeal_salt_cap": -5.0,
-        "create_eliminate_salt_deduction": -5.0,
+        "create_repeal_salt_cap": 0.0,
+        "create_eliminate_salt_deduction": 0.0,
         "create_cap_retirement_contributions": 30.0,
         "create_eliminate_step_up_basis": 0.0,
         "create_cap_charitable_deduction": -22.077987,

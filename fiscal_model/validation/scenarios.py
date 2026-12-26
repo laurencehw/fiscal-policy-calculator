@@ -3,7 +3,7 @@ Scenario registries for specialized validation suites.
 """
 
 import functools
-from typing import TypedDict
+from typing import Any, TypedDict
 
 from ..amt import (
     AMT_MODE_CURRENT_LAW,
@@ -67,6 +67,7 @@ from ..pharma import (
 )
 from ..policies import create_gains_at_death_tax
 from ..ptc import create_extend_enhanced_ptc, create_repeal_ptc
+from ..salt_itemizers import RestOfLaw
 from ..social_security.options import (
     create_ss_chained_cpi_cola,
     create_ss_cover_state_local,
@@ -1135,8 +1136,8 @@ class SaltScoringBasis(TypedDict):
 #: entered inert — nothing reads it — and the commit after it makes it the
 #: scoring input, so "the baseline was declared before the model was allowed to
 #: score on it" stays checkable from the git history rather than asserted.
-#: ``tests/test_salt_cap_path.py`` asserts the declaration and the scenario
-#: kwarg agree, so the two cannot drift.
+#: ``salt_scoring_inputs`` hands the declaration to each row's factory, and
+#: ``tests/test_salt_cap_path.py`` asserts that the policy a row builds carries it.
 #:
 #: The values are ``SaltCapBaseline`` values
 #: (``fiscal_model.tax_expenditures_core``), spelled as the strings the enum
@@ -1214,6 +1215,18 @@ SALT_SCORING_BASELINES: dict[str, SaltScoringBasis] = {
 }
 
 
+
+def salt_scoring_inputs(policy_id: str) -> dict[str, Any]:
+    """A SALT comparison's declared law, incomes and first year, as its factory takes them."""
+    basis = SALT_SCORING_BASELINES[policy_id]
+    return {
+        "salt_baseline": SaltCapBaseline(basis["baseline"]),
+        "salt_incomes": basis["incomes"],
+        "salt_rest_of_law": RestOfLaw(basis["rest_of_law"]),
+        "start_year": basis["first_year"],
+    }
+
+
 TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
     "cap_employer_health": {
         "description": "Cap employer health exclusion at $50K",
@@ -1277,14 +1290,9 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         # -$1,169B over FY2025-2034 against an *extended-TCJA* baseline. The
         # superseded $1,100B was PWBM's FY2024-2033 figure rounded, and the
         # rounding hid the baseline the whole magnitude depends on.
-        # The baseline is a scoring input: `salt_baseline` is declared in
-        # SALT_SCORING_BASELINES above and `tests/test_salt_cap_path.py` asserts
-        # the two agree.
-        "kwargs": {
-            "salt_baseline": SaltCapBaseline(
-                SALT_SCORING_BASELINES["repeal_salt_cap"]["baseline"]
-            )
-        },
+        # The law, the incomes and the first year are declared in
+        # SALT_SCORING_BASELINES above.
+        "kwargs": salt_scoring_inputs("repeal_salt_cap"),
         "expected_10yr": 1169.0,
         "source": "Penn Wharton Budget Model, Table 3 (Feb 2024)",
         # Lane REVIEW-older-figures: worked out from tax returns by income class,
@@ -1322,13 +1330,8 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         # "Eliminate state and local tax deductions", $1,621.0B over
         # FY2025-2034 -- the same option this module's SALT `limitation`
         # block already cites for the cap's lapse date.
-        # As on the twin above, the baseline is declared: CBO's cap lapses after
-        # 2025.
-        "kwargs": {
-            "salt_baseline": SaltCapBaseline(
-                SALT_SCORING_BASELINES["eliminate_salt"]["baseline"]
-            )
-        },
+        # As on the twin above, they are declared: CBO's cap lapses after 2025.
+        "kwargs": salt_scoring_inputs("eliminate_salt"),
         "expected_10yr": -1621.0,
         "source": "CBO pub. 60557, Option 49 (report p. 59)",
         # Lane REVIEW-older-figures: worked out from tax returns by income class.
@@ -1454,13 +1457,7 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
     "salt_cap_repeal_current_law": {
         "description": "Repeal the SALT cap in force today",
         "policy_factory": create_repeal_salt_cap,
-        "kwargs": {
-            "salt_baseline": SaltCapBaseline(
-                SALT_SCORING_BASELINES["salt_cap_repeal_current_law"]["baseline"]
-            )
-        },
-        # The page's own repeal, which starts in 2026, on the published years.
-        "window_first_year": 2027,
+        "kwargs": salt_scoring_inputs("salt_cap_repeal_current_law"),
         "expected_10yr": 916.3,
         "source": "Tax Foundation, Options 3.0, Option 28",
         "benchmark_date": "2026-07",

@@ -165,6 +165,8 @@ def test_entries_are_scored_over_jcts_own_window():
     policy only contributes in years where ``Policy.is_active()``. Building the
     scorer at 2026 would silently trade JCT's zero-effect 2025 column for a
     tenth year of effect in 2035 and inflate every row in the block.
+
+    The SALT cap is the one provision here that applies from tax year 2025.
     """
     from fiscal_model.validation.specialized_pl119_21 import (
         _POLICY_EFFECTIVE_YEAR,
@@ -173,14 +175,18 @@ def test_entries_are_scored_over_jcts_own_window():
 
     assert _SCORER_START_YEAR == 2025
     assert _POLICY_EFFECTIVE_YEAR == 2026
+    first_years = {"pl119_21_salt_cap_40k": 2025}
     for result in validate_all_pl119_21(verbose=False):
         assert result.model_parameters["scoring_window"] == "FY2025-2034"
-        assert result.model_parameters["policy_effective_year"] == 2026
-    # FY2025 is outside every provision's active window, so the first year of
+        assert result.model_parameters["policy_effective_year"] == first_years.get(
+            result.policy_id, 2026
+        )
+    # FY2025 is outside every other provision's active window, so the first year of
     # the model path must be exactly zero - the column JCT prints as "---".
     for item in mapped_line_items():
         policy = build_provision_policy(item.provision_id)
-        assert not policy.is_active(2025), item.provision_id
+        starts_in_2025 = item.provision_id in first_years
+        assert policy.is_active(2025) is starts_in_2025, item.provision_id
         assert policy.is_active(2026), item.provision_id
 
 

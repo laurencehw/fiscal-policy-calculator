@@ -1,8 +1,9 @@
 """Bet 3: keeping P.L. 119-21's raised SALT cap after 2029.
 
-Pre-registered in ``planning/lanes/BET3_preset_refresh.md``. The reform is the
-difference between two cap paths on the same SOI distribution, so these tests
-pin the path, the zero years, the band, and that nothing else moved.
+Pre-registered in ``planning/lanes/BET3_preset_refresh.md``, and scored since
+December 2026 by the method in ``planning/lanes/REVIEW_salt_method.md``. The reform
+is the difference between what the deduction costs under two cap paths, so these
+tests pin the path, the zero years and the band.
 """
 
 from __future__ import annotations
@@ -67,8 +68,8 @@ def test_it_costs_nothing_until_2030_and_lands_in_its_pre_registered_band(scores
     for year in range(2030, 2036):
         assert effect[year] > 0.0
     total = sum(effect.values())
-    assert 105.0 <= total <= 125.0
-    assert total == pytest.approx(119.33, abs=0.01)
+    assert 250.0 <= total <= 310.0
+    assert total == pytest.approx(286.58, abs=0.01)
 
 
 def test_a_cap_is_still_a_cap(scores):
@@ -77,9 +78,10 @@ def test_a_cap_is_still_a_cap(scores):
     assert keep < float(repeal[4:].sum()) < float(repeal.sum())
 
 
-def test_cap_repeal_is_untouched(scores):
+def test_ending_the_cap_names_no_new_cap(scores):
     assert create_repeal_salt_cap().salt_reform_path is None
-    assert float(scores["📋 Repeal SALT Cap ($916B)"].final_deficit_effect.sum()) == pytest.approx(740.31, abs=0.01)
+    repeal = scores["📋 Repeal SALT Cap ($916B)"].final_deficit_effect
+    assert float(repeal.sum()) == pytest.approx(1175.44, abs=0.01)
 
 
 def test_the_preset_is_wired_and_carries_no_published_score():

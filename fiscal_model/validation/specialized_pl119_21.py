@@ -27,7 +27,7 @@ design. Otherwise it repeats what CBO and JCT published in May 2024 for a plain
 extension of the 2017 law, and stops being a test.
 
 * **Two rows are tests.** ``amt.py`` prices the enacted AMT exemption, and
-  ``tax_expenditures.py`` prices the enacted SALT cap against no cap. Neither
+  ``tax_expenditures.py`` prices the enacted SALT cap against the law before it. Neither
   has a constant fitted to its JCT row, so both set
   ``calibrated_to_target=False``.
 * **Six rows are not.** They set ``carried_from_published=True`` and report as
@@ -94,7 +94,9 @@ _SCORER_START_YEAR = 2025
 #: provisions are generally effective for tax years beginning after 31 December
 #: 2025, so the policy is built with ``start_year=2026`` and
 #: ``Policy.is_active()`` leaves FY2025 at zero inside the FY2025-2034 window -
-#: which is exactly what JCT prints for most of these rows.
+#: which is exactly what JCT prints for most of these rows. The SALT cap is the
+#: exception. It applies from tax year 2025, and its first year, its cap and its
+#: incomes come from ``scenarios.SALT_SCORING_BASELINES``.
 _POLICY_EFFECTIVE_YEAR = 2026
 
 PL119_21_BENCHMARK_KIND = "Sourced line item (JCX-35-25)"
@@ -323,8 +325,9 @@ def build_provision_policy(provision_id: str):
         policy = create_pl119_21_amt(start_year=_POLICY_EFFECTIVE_YEAR)
     elif provision_id == "pl119_21_salt_cap_40k":
         from ..tax_expenditures import create_enacted_salt_cap
+        from .scenarios import salt_scoring_inputs
 
-        policy = create_enacted_salt_cap(start_year=_POLICY_EFFECTIVE_YEAR)
+        policy = create_enacted_salt_cap(**salt_scoring_inputs(provision_id))
     elif provision_id in _CARRIED_SWITCH:
         from ..tcja import create_tcja_extension
 
@@ -357,7 +360,8 @@ def validate_pl119_21_provision(
         )
 
     policy = build_provision_policy(provision_id)
-    # Baseline window = JCT's window (FY2025-2034); policy effect starts 2026.
+    # Baseline window = JCT's window (FY2025-2034). The policy's effect starts in 2026,
+    # and in 2025 for the SALT cap.
     scorer = build_scorer_for_vintage(
         PL119_21_VINTAGE, start_year=_SCORER_START_YEAR, use_real_data=False
     )
@@ -385,7 +389,7 @@ def validate_pl119_21_provision(
             "module_path": item.module_path,
             "scoring_vintage": PL119_21_VINTAGE.value,
             "scoring_window": f"FY{_SCORER_START_YEAR}-{_SCORER_START_YEAR + 9}",
-            "policy_effective_year": _POLICY_EFFECTIVE_YEAR,
+            "policy_effective_year": policy.start_year,
         },
         notes=item.note,
         benchmark_date="2025-07",

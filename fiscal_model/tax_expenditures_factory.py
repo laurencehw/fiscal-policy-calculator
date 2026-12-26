@@ -1,9 +1,9 @@
 """
 Factory functions for tax expenditure reform policies.
 
-There are two kinds. The SALT and mortgage factories carry no typed-in amount:
-their scores are worked out from ``JCT_TAX_EXPENDITURES``, the base
-distributions and the module's reform rules, whichever ``mode`` is asked for.
+There are two kinds. The SALT and mortgage factories carry no typed-in amount,
+whichever ``mode`` is asked for. ``salt_itemizers`` works the SALT scores out from
+who would itemize, and the mortgage score comes from ``JCT_TAX_EXPENDITURES``.
 
 The others carry an ``annual_revenue_change_billions`` that was set by hand to
 reach an outside figure. They default to
@@ -12,7 +12,9 @@ reach an outside figure. They default to
 and runs the same rules, which is how ``validation/loo.py`` measures them.
 """
 
+from .cbo_tax_parameters import DEFAULT_BASELINE_VINTAGE
 from .policies import PolicyType
+from .salt_itemizers import RestOfLaw
 from .tax_expenditures_core import (
     EXPENDITURE_APP_MODE,
     CapUnit,
@@ -86,6 +88,8 @@ def create_repeal_salt_cap(
     duration_years: int = 10,
     mode: str = EXPENDITURE_APP_MODE,
     salt_baseline: SaltCapBaseline = SaltCapBaseline.CURRENT_LAW,
+    salt_incomes: str = DEFAULT_BASELINE_VINTAGE,
+    salt_rest_of_law: RestOfLaw = RestOfLaw.TODAY,
 ) -> TaxExpenditurePolicy:
     """
     Create policy to repeal the SALT deduction cap.
@@ -93,8 +97,10 @@ def create_repeal_salt_cap(
     Priced against ``salt_baseline``, which defaults to **current law**: under
     P.L. 119-21 sec. 70120 the cap is $40,400 in 2026 rising 1%/yr through
     2029 and $10,000 only from 2030, so repeal costs less than it does against
-    the permanent $10,000 cap in PWBM's Table 3. Both are worked out from the
-    same tax returns.
+    the permanent $10,000 cap in PWBM's Table 3. ``salt_itemizers`` works both
+    out, counting the people who would start to itemize. ``salt_incomes`` and
+    ``salt_rest_of_law`` name the projection and the rest of the tax law, so that
+    a comparison can use the ones its document used.
     """
     return TaxExpenditurePolicy(
         name="Repeal SALT Cap",
@@ -104,6 +110,8 @@ def create_repeal_salt_cap(
         action="expand",
         behavioral_elasticity=0.0,
         salt_baseline=salt_baseline,
+        salt_incomes=salt_incomes,
+        salt_rest_of_law=salt_rest_of_law,
         start_year=start_year,
         duration_years=duration_years,
         mode=mode,
@@ -115,6 +123,8 @@ def create_keep_raised_salt_cap(
     duration_years: int = 10,
     mode: str = EXPENDITURE_APP_MODE,
     salt_baseline: SaltCapBaseline = SaltCapBaseline.CURRENT_LAW,
+    salt_incomes: str = DEFAULT_BASELINE_VINTAGE,
+    salt_rest_of_law: RestOfLaw = RestOfLaw.TODAY,
 ) -> TaxExpenditurePolicy:
     """
     Create policy to keep P.L. 119-21's raised SALT cap after 2029.
@@ -123,8 +133,7 @@ def create_keep_raised_salt_cap(
     2029 limitation and threshold forward at the statute's own 101 percent a
     year, phasedown included (``SaltCapBaseline.RAISED_CAP_PERMANENT``), so it
     costs nothing through 2029 and the gap between the two cap paths after.
-    Priced on the SOI capped-deduction distribution. No published score is
-    attached (lane BET3).
+    ``salt_itemizers`` works it out. No published score is attached (lane BET3).
     """
     return TaxExpenditurePolicy(
         name="Keep the $40K SALT Cap After 2029",
@@ -137,6 +146,8 @@ def create_keep_raised_salt_cap(
         action="expand",
         behavioral_elasticity=0.0,
         salt_baseline=salt_baseline,
+        salt_incomes=salt_incomes,
+        salt_rest_of_law=salt_rest_of_law,
         salt_reform_path=SaltCapBaseline.RAISED_CAP_PERMANENT,
         start_year=start_year,
         duration_years=duration_years,
@@ -148,6 +159,9 @@ def create_enacted_salt_cap(
     start_year: int = 2026,
     duration_years: int = 10,
     mode: str = EXPENDITURE_APP_MODE,
+    salt_baseline: SaltCapBaseline = SaltCapBaseline.LAPSED_CAP,
+    salt_incomes: str = DEFAULT_BASELINE_VINTAGE,
+    salt_rest_of_law: RestOfLaw = RestOfLaw.TODAY,
 ) -> TaxExpenditurePolicy:
     """
     The SALT cap P.L. 119-21 enacted, measured against no cap at all.
@@ -155,9 +169,9 @@ def create_enacted_salt_cap(
     Before that law the $10,000 cap ran out after 2025, so JCT's line item for
     sec. 70120 is what the whole enacted cap raises: $40,000 rising 1 percent a
     year through 2029, its phasedown, and $10,000 from 2030. The policy goes
-    from ``LAPSED_CAP`` to ``CURRENT_LAW`` on the SOI capped-deduction
-    distribution. It scores the ``pl119_21_salt_cap_40k`` comparison and is not
-    a proposal on the site, because it is already law.
+    from ``LAPSED_CAP`` to ``CURRENT_LAW``, and ``salt_itemizers`` works out both
+    costs. It scores the ``pl119_21_salt_cap_40k`` comparison and is not a
+    proposal on the site, because it is already law.
     """
     return TaxExpenditurePolicy(
         name="P.L. 119-21 SALT Cap",
@@ -169,7 +183,9 @@ def create_enacted_salt_cap(
         expenditure_type=TaxExpenditureType.SALT,
         action="expand",
         behavioral_elasticity=0.0,
-        salt_baseline=SaltCapBaseline.LAPSED_CAP,
+        salt_baseline=salt_baseline,
+        salt_incomes=salt_incomes,
+        salt_rest_of_law=salt_rest_of_law,
         salt_reform_path=SaltCapBaseline.CURRENT_LAW,
         start_year=start_year,
         duration_years=duration_years,
@@ -182,6 +198,8 @@ def create_eliminate_salt_deduction(
     duration_years: int = 10,
     mode: str = EXPENDITURE_APP_MODE,
     salt_baseline: SaltCapBaseline = SaltCapBaseline.CURRENT_LAW,
+    salt_incomes: str = DEFAULT_BASELINE_VINTAGE,
+    salt_rest_of_law: RestOfLaw = RestOfLaw.TODAY,
 ) -> TaxExpenditurePolicy:
     """
     Create policy to eliminate the SALT deduction entirely.
@@ -190,8 +208,7 @@ def create_eliminate_salt_deduction(
     ``salt_baseline``, which defaults to **current law**. On CBO Option 49's
     own baseline the $10,000 cap lapsed after 2025 and a 2026 window prices the
     *unlimited* deduction; under P.L. 119-21 sec. 70120 it prices a deduction
-    capped at $40,400 rising 1%/yr to 2029 and $10,000 thereafter, which is
-    about a third as much.
+    capped at $40,400 rising 1%/yr to 2029 and $10,000 thereafter.
     """
     return TaxExpenditurePolicy(
         name="Eliminate SALT Deduction",
@@ -201,6 +218,8 @@ def create_eliminate_salt_deduction(
         action="eliminate",
         behavioral_elasticity=0.0,
         salt_baseline=salt_baseline,
+        salt_incomes=salt_incomes,
+        salt_rest_of_law=salt_rest_of_law,
         start_year=start_year,
         duration_years=duration_years,
         mode=mode,
