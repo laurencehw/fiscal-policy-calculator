@@ -183,3 +183,79 @@ page says today.
 * Output and its uses differ by more than one millionth of GDP in any year.
 * Any setting the page offers has no solution.
 * Anything in §6 moves.
+
+## 9. Outturn
+
+*Written 2026-12-26, in this lane's last commit.*
+
+### 9.1 Against the predictions
+
+| | predicted | result |
+|---|---|---|
+| where the model starts | §4 | every figure as printed there |
+| the five changes | §4's first table | the largest difference from the prototype is 0.005 points |
+| the sixteen variations | §4's last table | all 128 figures, to two decimals |
+| one long run for every setting | 35 pairs tried | all 951 changes the page offers, each with a path that settles |
+| GDP over the page's range | +12.1% to −16.8% | +12.09% to −16.83% |
+| lowest general tax on wages | −2.5% | −2.5% |
+| output and its uses | equal to one millionth of GDP | equal to three billionths, in every year of 243 paths |
+
+* **This is no evidence that the model is right.** The prototype was written from the same rules
+  (§4), so the table shows that the finished code follows them.
+* **What must not move did not.** In the export every score, every comparison and every average
+  is what it was. The capital share, the depreciation rate and the 3.0 are the same, and
+  `simple.py` was not touched.
+
+### 9.2 Where the plan is wrong or incomplete
+
+* **A second group was shown the wrong direction.** §1 names later generations and the tax on
+  capital. Running both versions for every change of one rate in steps of five points showed
+  another: a change in Social Security benefits had the wrong direction for people born from
+  1978 to about 1991, who are 35 to 48 now. For the tax on capital the wrong direction starts
+  with people born in 2014 for a rate of 25% and in 2011 for 35%. The correction notice names
+  both groups.
+* **The size was wrong for benefits too.** For people born in 2040, §4 compares the old and the
+  new figures for the tax on capital only. With benefits at 35% of the average wage, the old
+  version had them gaining 3.26%, and they gain 0.99%.
+* **The economy and later generations can go opposite ways.** They do in 189 of the 951
+  settings, and in all 55 that change only the tax on capital. The tax on wages is the reason
+  every time. The plan had the page show that tax. The page now also says in words when the two
+  go opposite ways, and why.
+* **A lower bill can come with a loss.** I had no figure to expect for the bars by age. With
+  benefits at 35% of the average wage, people of 35 to 45 pay less over the rest of their lives
+  and still lose. The old note and the glossary called every lower bill a gain, so both were
+  rewritten.
+* **§5 misreads an age.** Auerbach, Kotlikoff and Skinner count ages from the start of adult
+  life (footnote 16), so their "about 18" is about 38. In their experiment people of about 38
+  and over gain. Here, with a rate of 25%, people of 34 and over do. What §5 says about later
+  generations stands.
+* **Twelve more variations, run after the plan.** They change depreciation, the capital share,
+  government purchases, the curve of earnings and the ages of work and life. New workers lose
+  from a lower tax on capital in all 28, and gain from a higher one.
+
+### 9.3 What I built that the plan does not spell out
+
+* **The limits on the page** also say that no change is paid for by borrowing.
+* **The older Streamlit app.** Its tab for this model stopped with an error at its last table on
+  every run. It works now.
+* **The pilot in the style of the Penn Wharton model**, which no page shows. It multiplied the
+  model's own units by GDP, so its revenue feedback was about 60 times too large, and it gave the
+  return on capital as a federal funds rate. Both are corrected.
+* **Settings without a solution.** The library says so with an error of its own, for example when
+  government purchases are 60% of GDP. Nothing the page offers gets there.
+* **A classroom exercise** sent students to this model to score the removal of the Social
+  Security cap, which it cannot do. It now asks for a change in benefits, and for what the model
+  would need.
+* **The export changed in three places that §6 does not name:** the glossary's line on lifetime
+  net taxes, that exercise, and the gap note on a private insulin cap, which the merge of #418
+  approved.
+
+### 9.4 Left for later
+
+* **A payroll control that does something.** The money would have to go somewhere, to pay down
+  debt or to buy more. That is the owner's choice.
+* **A lower return on government debt than on capital.** It would bring the interest bill down to
+  CBO's, and it needs a second kind of saving.
+* **Three assumptions that have figures beside them:** the tax on capital income, the growth of
+  the population and the curve of earnings. Moving them to those figures changes sizes. §4 shows
+  by how much for the first two.
