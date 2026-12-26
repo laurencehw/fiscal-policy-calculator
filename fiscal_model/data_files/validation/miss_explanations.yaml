@@ -53,8 +53,11 @@
 # seven approved on 2026-12-07 were corrected: auto_tariff_25,
 # illustrative_1pp_all, international_reference_pricing, pwbm_39_no_stepup,
 # pwbm_39_with_stepup, repeal_ptc and trump_corporate_15. The words the owner
-# approved are kept in a comment under each row, with what was wrong. The pull
-# request quotes the new words, and the owner's merge of it approves them.
+# approved are kept in a comment under each row, with what was wrong. The owner
+# approved the new words that day by merging pull request 417, whose text quoted
+# them.
+# 2026-12-26, lane REVIEW-drug-pages: a new row arrives as a draft,
+# insulin_private_2022. The note on universal_insulin_cap stays with that row.
 
 schema_version: 1
 entries:
@@ -535,6 +538,24 @@ entries:
         drawn_from:
           - known_limitations
           - source_note
+
+  insulin_private_2022:
+    tier: reconstruction
+    status: draft
+    approved_at: null
+    needs: null
+    causes:
+      - code: base_definition_gap
+        summary: "The calculator has no figure for what people with private insurance would save under a cap. It takes the $734 million that Medicare patients would have saved in 2020, scales it by the number of insulin users in each group, and holds it flat, so more use of insulin and higher spending are left out."
+        share_note: null
+        drawn_from:
+          - known_limitations
+      - code: scope_mismatch
+        summary: "CBO's figure is for a bill that also certified insulins and barred rebates on them, which CBO said would raise premiums. This calculator scores the $35 cap alone."
+        share_note: null
+        drawn_from:
+          - known_limitations
+          - scope_differs
 
   international_reference_pricing:
     tier: retired

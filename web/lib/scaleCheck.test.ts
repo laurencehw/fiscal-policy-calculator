@@ -291,6 +291,15 @@ test("sentence grammar reads naturally with 3, 2, and 1 comparisons and handles 
     "About $0.0B a year in net deficit change: 0.0% of net interest in FY2030 and 0.0% of the primary deficit.",
   );
 
+  // A small score is small, which is different from nothing: $1.2B over ten years.
+  const small = buildScaleCheck(1.2, fullRef, null);
+  assert.ok(small);
+  assert.equal(small.tone, "adds");
+  assert.equal(
+    small.sentence,
+    "About $0.1B a year in added deficits: less than 0.1% of net interest in FY2030 and less than 0.1% of the primary deficit.",
+  );
+
   // Non-finite score returns null
   assert.equal(buildScaleCheck(Number.NaN, fullRef, null), null);
   assert.equal(buildScaleCheck(Number.POSITIVE_INFINITY, fullRef, null), null);

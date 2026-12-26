@@ -58,7 +58,7 @@ from fiscal_model.international import (
 from fiscal_model.pharma import (
     create_comprehensive_pharma_reform,
     create_expand_drug_negotiation,
-    create_insulin_cap_all,
+    create_private_insulin_cap,
     create_reference_pricing,
 )
 from fiscal_model.policies import create_gains_at_death_tax
@@ -339,7 +339,7 @@ def _create_pharma_policy(preset_data: dict):
     if pharma_type == "expand_negotiation":
         return create_expand_drug_negotiation()
     elif pharma_type == "insulin_cap":
-        return create_insulin_cap_all()
+        return create_private_insulin_cap()
     elif pharma_type == "reference_pricing":
         return create_reference_pricing()
     elif pharma_type == "comprehensive":

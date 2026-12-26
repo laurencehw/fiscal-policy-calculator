@@ -52,6 +52,18 @@ def test_every_entry_names_at_least_one_channel():
     assert all(channels for channels in INTERACTION_CHANNELS.values())
 
 
+def test_the_private_insulin_cap_works_through_employer_premiums(catalog):
+    """It loses tax when premiums rise, and it changes no price Medicare pays."""
+    with_premiums = classify_package(
+        ["insulin-cap-universal", "cap-employer-health-exclusion"], catalog
+    )
+    assert [f.shared_channels for f in with_premiums.findings] == [("employer_health",)]
+    with_prices = classify_package(
+        ["insulin-cap-universal", "drug-negotiation-expand"], catalog
+    )
+    assert not any(f.shared_channels for f in with_prices.findings)
+
+
 def test_microsim_measurable_ids_match_what_the_repository_can_express(catalog):
     """The static set is pinned to ``policy_to_microsim_reforms`` itself, plus
     the reforms this module builds only to measure overlaps."""

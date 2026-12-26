@@ -48,6 +48,7 @@ from fiscal_model.pharma import (
     PHARMA_BASELINE,
     DrugPricingPolicy,
     current_law_negotiated_molecules,
+    negotiation_saving_rate,
     part_d_federal_channels,
 )
 from fiscal_model.policies import INCOME_MEASURE_AGI, CapitalGainsPolicy, TaxPolicy
@@ -695,10 +696,8 @@ def tariff_net_caption(policy: Any, result: Any) -> str:
 def pharma_channels_caption(policy: Any, result: Any) -> str:
     """One line saying whose dollar a drug-pricing headline is, and how it was counted.
 
-    Lane W4-pharma moved three of the four shipped drug-pricing presets, two of
-    them by more than half, so the numbers ship with their explanation rather
-    than in silence (Decision 6). Three things changed and each gets a clause,
-    but only if the scored policy actually uses that channel:
+    Each mechanism behind the number gets a clause, but only if the scored
+    policy uses it (Decision 6):
 
     - **The federal share is three channels, re-weighted to the 2025 benefit.**
       Medicare pays Part D through a capitated direct subsidy, cost-based
@@ -709,12 +708,16 @@ def pharma_channels_caption(policy: Any, result: Any) -> str:
       :func:`~fiscal_model.pharma.part_d_federal_channels`, so the caption
       cannot drift from the identity that produced the number above it.
     - **Negotiation runs against current law's own cumulative schedule.** The
-      set reaches 160 molecules by 2034, not the 20 the module used to assume,
-      and the molecules an expansion adds are priced off CMS's three published
-      selection cycles as a rank-size ladder rather than as replicas of the
-      first ten.
-    - **A cost-sharing cap is a cost.** It moves liability onto plans, which
-      Medicare subsidises at the statutory rate, so it widens the deficit.
+      set reaches 160 molecules by 2034, and the molecules an expansion adds are
+      priced off CMS's three published selection cycles as a rank-size ladder
+      rather than as replicas of the first ten. Nothing changes before the first
+      year an expansion can reach.
+    - **An international price cap counts only what it adds** to the prices
+      negotiated under current law.
+    - **A cost-sharing cap is a cost.** In Medicare it moves liability onto
+      plans, which Medicare subsidises at the statutory rate. In private
+      insurance it raises premiums, which are not taxed. Either way it widens
+      the deficit.
 
     Returns ``""`` for anything that is not a drug-pricing policy.
     """
@@ -753,7 +756,10 @@ def pharma_channels_caption(policy: Any, result: Any) -> str:
             f"- {current_law_negotiated_molecules(end_year)} molecules by "
             f"{end_year}, not 20 - and the molecules an expansion adds are "
             "priced down CMS's three published selection cycles, so the "
-            "hundredth is worth a fraction of the tenth."
+            "hundredth is worth a fraction of the tenth. Nothing changes before "
+            f"{policy.first_expanded_year}, and each added molecule saves "
+            f"{negotiation_saving_rate():.1%} of its gross spending, as CMS's "
+            "second and third cycles did together."
         )
 
     if policy.reference_pricing:
@@ -765,15 +771,35 @@ def pharma_channels_caption(policy: Any, result: Any) -> str:
         clauses.append(
             f"Reference pricing reaches the {coverage:.0%} of US brand-originator "
             "sales RAND's index actually covers - it compares only presentations "
-            "sold in both markets - and no utilisation response is modelled."
+            "sold in both markets - and no utilisation response is modelled. What "
+            "the prices negotiated under current law save is taken off, year by "
+            "year."
         )
 
-    if policy.insulin_cap_monthly is not None or policy.oop_cap is not None:
+    caps_medicare = policy.oop_cap is not None or (
+        policy.insulin_cap_monthly is not None and policy.insulin_medicare_part
+    )
+    if caps_medicare:
         share = PHARMA_BASELINE["part_d_basic_benefit_federal_share"]
         clauses.append(
             "A cost-sharing cap saves nothing: it converts beneficiary liability "
             f"into plan liability, which Medicare subsidises at {share:.1%}, so "
             "it widens the deficit rather than narrowing it."
+        )
+    if policy.insulin_cap_monthly is not None and policy.extend_to_private:
+        lost = PHARMA_BASELINE["esi_premium_revenue_offset"]
+        lead = (
+            ""
+            if caps_medicare
+            else (
+                "A cost-sharing cap saves nothing: it moves what patients pay onto "
+                "their insurers. "
+            )
+        )
+        clauses.append(
+            f"{lead}In private insurance a cap raises premiums, and because employer "
+            f"premiums are not taxed, the government loses {lost * 100:.0f} cents of "
+            "income and payroll tax on each dollar moved."
         )
 
     clauses.append("GDP feedback is not in this number.")

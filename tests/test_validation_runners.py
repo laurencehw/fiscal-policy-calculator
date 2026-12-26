@@ -102,10 +102,18 @@ def test_runners_cover_the_expected_families():
     }
 
 
-#: Rows whose page moved to another design on today's law, so no page shows their
-#: figure and the scenario carries it. ``tests/test_target_revisions.py`` holds
-#: both figures to the revision ledger.
-ROWS_WITHOUT_A_PAGE = {"biden_gilti_reform", "fdii_repeal", "double_enforcement"}
+#: Rows whose figure no page shows, so the scenario carries it. For most of them
+#: the page moved to another design on today's law, and
+#: ``tests/test_target_revisions.py`` holds the figure to the revision ledger.
+#: ``medicare_negotiation_2022_law`` never had a page: it checks a method on a law
+#: CBO scored.
+ROWS_WITHOUT_A_PAGE = {
+    "biden_gilti_reform",
+    "fdii_repeal",
+    "double_enforcement",
+    "medicare_negotiation_2022_law",
+    "universal_insulin_cap",
+}
 
 
 @pytest.mark.parametrize("category", SECTORAL_CATEGORIES)
@@ -125,6 +133,21 @@ def test_every_scenario_points_at_a_preset_with_an_official_score(category):
         assert official_target_for(scenario) == float(
             CBO_SCORE_MAP[preset]["official_score"]
         )
+
+
+def test_a_row_without_a_page_carries_the_figure_its_document_prints():
+    """A row that was never revised has no ledger entry to hold its figure."""
+    from fiscal_model.validation.published_figures import figure_is_published
+
+    found = set()
+    for registry in SECTORAL_SCENARIO_REGISTRIES.values():
+        for scenario_id, scenario in registry.items():
+            if "expected_10yr" in scenario:
+                found.add(scenario_id)
+                assert figure_is_published(scenario_id, scenario["expected_10yr"]), (
+                    scenario_id
+                )
+    assert found == ROWS_WITHOUT_A_PAGE
 
 
 def test_a_scenario_names_a_page_or_a_figure_and_not_both():
@@ -274,7 +297,8 @@ def test_sectoral_scores_do_not_depend_on_the_scorer_start_year(sectoral_results
     through 2028, so a window that opens a year later holds one more year of
     the extension. The Social Security options read the actuaries' calendar
     paths, so a later window holds a later stretch of the phase-in. The IRS
-    rows read what the agency spends and collects in each year. The two
+    rows read what the agency spends and collects in each year. The drug rows
+    are scored for what they add to negotiated prices in each year. The two
     foreign-income rows name their own window, FY2027-2036, because they read
     what the two deductions cost in each year.
     """
@@ -282,7 +306,7 @@ def test_sectoral_scores_do_not_depend_on_the_scorer_start_year(sectoral_results
 
     alt = FiscalPolicyScorer(start_year=2026, use_real_data=False)
     for category, results in sectoral_results.items():
-        if category in {"Deductions", "Social Security", "Enforcement"}:
+        if category in {"Deductions", "Social Security", "Enforcement", "Pharma"}:
             continue
         registry = SECTORAL_SCENARIO_REGISTRIES[category]
         for result in results:

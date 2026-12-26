@@ -168,7 +168,7 @@ def test_a_reconstruction_badge_says_it_is_unfitted_and_prints_its_error():
     assert badge["tier"] == TIER_RECONSTRUCTION
     assert badge["rating_label"] == "Poor"
     assert "Unfitted reconstruction" in badge["caption"]
-    assert "701.0%" in badge["caption"]
+    assert "512.9%" in badge["caption"]
     assert not is_calibrated_reference("drug-reference-pricing")
 
 

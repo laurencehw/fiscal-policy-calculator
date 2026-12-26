@@ -2996,8 +2996,8 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
             "prescription drug price negotiation' at -$160B over FY2024-2033, on "
             "a line of its own and on the law since 2022. It does not say how "
             "many drugs, so it cannot be matched to 50 a year, and the module "
-            "gives about a sixth of it over the same years (-$25.8B). Whether it "
-            "brings the row back is the owner's decision."
+            "gave about a sixth of it over the same years that day (-$25.8B). "
+            "Whether it brings the row back is the owner's decision."
         ),
     ),
     CalibratedTarget(
@@ -3042,12 +3042,13 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
             "nothing but a RAND price index, which is a price statistic and "
             "not a budget score, and it is contradicted in both directions: a "
             "fifth of CBO's figure for a NARROWER policy and an eighth of the "
-            "module's own answer. WHAT WOULD BRING IT BACK: a ten-year federal "
-            "budget score of a Medicare-wide international reference price on "
-            "a post-IRA baseline. This row is the reconstruction tier's single "
-            "largest error at 701.0%, which is exactly why withdrawing it "
-            "needed the owner's signature; it keeps its scorecard row and its "
-            "model figure and is reported as retired, never deleted."
+            "module's own answer at the time. WHAT WOULD BRING IT BACK: a "
+            "ten-year federal budget score of a Medicare-wide international "
+            "reference price on a post-IRA baseline. When it was withdrawn this "
+            "row was the reconstruction tier's single largest error, at 701.0%, "
+            "which is exactly why withdrawing it needed the owner's signature; it "
+            "keeps its scorecard row and its model figure and is reported as "
+            "retired, never deleted."
         ),
     ),
 )

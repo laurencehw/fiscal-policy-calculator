@@ -934,7 +934,7 @@ def test_the_open_verdicts_state_todays_model_figures(scorecard_rows) -> None:
             assert float(gap.group(1)) == pytest.approx(row["abs_percent_difference"], abs=0.051)
             smaller = abs(row["model_10yr_billions"]) < abs(row["official_10yr_billions"])
             assert (gap.group(2) == "under") is smaller
-    assert len(checked) == 6, checked
+    assert len(checked) == 7, checked
 
 
 def test_the_range_rules_quote_todays_gaps(scorecard_rows) -> None:
@@ -960,7 +960,10 @@ def test_the_range_rules_quote_todays_gaps(scorecard_rows) -> None:
 def test_the_use_cases_describe_the_scorecard(scorecard_rows, report) -> None:
     text = _plain("docs/VALIDATION.md")
     assert "Every row on the scorecard has the published sign" in text
-    assert "Nearly every tested row is within a factor of two of the published figure" in text
+    close, total = map(
+        int,
+        re.search(r"(\d+) of the (\d+) tested rows are within a factor of two", text).groups(),
+    )
     rows = scorecard_rows.values()
     assert all(row["direction_match"] for row in rows)
     tested = [
@@ -974,7 +977,7 @@ def test_the_use_cases_describe_the_scorecard(scorecard_rows, report) -> None:
         for row in tested
         if not 0.5 <= row["model_10yr_billions"] / row["official_10yr_billions"] <= 2.0
     ]
-    assert len(far) <= 3, far
+    assert (close, total) == (len(tested) - len(far), len(tested)), far
 
 
 def test_the_tax_expenditure_table_prints_the_modules_amounts() -> None:

@@ -677,7 +677,7 @@ def test_retired_labels_are_not_also_live_labels():
 def test_the_renamed_presets_keep_their_frozen_slugs():
     expected = {
         "\U0001f50d Add $5B a Year for IRS Audits": "irs-enforcement-high-income",
-        "\U0001f48a Comprehensive Drug Reform": "drug-reform-comprehensive",
+        "\U0001f48a Drug Negotiation and Insulin Package": "drug-reform-comprehensive",
         "\U0001f331 Carbon Tax " + BACKSLASH + "$25/ton": "carbon-tax-25",
         "\U0001f331 Extend IRA Credits Beyond 2032": "ira-clean-energy-extend",
     }

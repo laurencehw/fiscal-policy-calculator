@@ -85,6 +85,16 @@ ERROR_WHEN_LAST_TESTED: dict[str, float] = {
     "biden_full_international": 44.051,
 }
 
+#: What each row missed by, in percent, on the day its target was withdrawn
+#: (11 September 2026, ``planning/lanes/LEDGER_decisions_3_4.md``). The reports
+#: put these back for the same reason. A withdrawn row is still scored, so its
+#: live gap moves whenever its module does, and only this one says how much of
+#: the tier's average left with it.
+ERROR_WHEN_WITHDRAWN: dict[str, float] = {
+    "expand_drug_negotiation": 93.301,
+    "international_reference_pricing": 701.047,
+}
+
 # Order matters — specialized runners first (they produce calibrated results
 # for the published presets), generic last (raw-parameter auto-population for
 # remaining KNOWN_SCORES targets, where larger drift is expected).
@@ -618,6 +628,7 @@ def reset_scorecard_cache() -> None:
 __all__ = [
     "DEFAULT_RUNNERS",
     "ERROR_WHEN_LAST_TESTED",
+    "ERROR_WHEN_WITHDRAWN",
     "GENERIC_CATEGORY",
     "ScorecardEntry",
     "ScorecardSummary",

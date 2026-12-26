@@ -3,7 +3,7 @@ source: https://www.cbo.gov/system/files/2026-05/62380-Federal-Health-Subsidies.
 title: Medicare and Medicaid, what they cost and why they grow
 org: CBO
 year: 2026
-keywords: [medicare, medicaid, healthcare, health care, health spending, mandatory spending, hi trust fund, hospital insurance, supplementary medical insurance, part a, part b, part c, part d, medicare advantage, premium, eligibility age, aging, demographics, cost growth, fmap, matching rate, medicaid expansion, per-capita cap, block grant, drug prices, drug price negotiation, medicare negotiation, insulin, long-term outlook]
+keywords: [medicare, medicaid, healthcare, health care, health spending, mandatory spending, hi trust fund, hospital insurance, supplementary medical insurance, part a, part b, part c, part d, medicare advantage, premium, eligibility age, aging, demographics, cost growth, fmap, matching rate, medicaid expansion, per-capita cap, block grant, drug prices, drug price negotiation, medicare negotiation, insulin, insulin cap, insulin act, long-term outlook]
 ---
 
 # Medicare and Medicaid, what they cost and why they grow
@@ -77,6 +77,37 @@ alone goes from \$708 billion to \$981 billion
   and the 15 after that about \$27 billion
   ([CMS, January 2026](https://www.cms.gov/newsroom/press-releases/cms-announces-selection-drugs-third-cycle-medicare-drug-price-negotiation-program-including-first)).
 
+## How much the negotiated prices cut
+
+- In 2022 CBO assumed that negotiation would lower the net price of a drug by about 50%.
+  It now expects between 25% and 50%, and uses 37.5%
+  ([CBO, July 2026](https://www.cbo.gov/system/files/2026-07/62549-Medicare-Part-D.pdf)).
+  The letter gives no new total for what the program saves.
+- The same letter says that the first round's prices came out 22% below the average net
+  prices of 2023, and the second round's 44% below those of 2024.
+- The second round's prices, which start in 2027, would have saved about \$8.5 billion in
+  2024, or 36%. That counts the discounts that drug makers already gave in the coverage
+  gap. Leaving them out, CMS puts the saving at \$12 billion, or 44%
+  ([CMS, November 2025](https://www.cms.gov/files/document/fact-sheet-negotiated-prices-ipay-2027.pdf)).
+- The third round's prices, which start in 2028, would have saved about \$5.5 billion in
+  2025, or 33%, and \$9.2 billion, or 45%, leaving out the makers' discounts
+  ([CMS, November 2026](https://www.cms.gov/files/document/fact-sheet-negotiated-prices-ipay-2028.pdf)).
+
+## Who already has a \$35 cap on insulin
+
+- Medicare: since 2023 a patient pays at most \$35 for a month's supply, under the 2022
+  law. Private insurance has no national cap. As of October 2026, 29 states and
+  Washington, D.C. cap it, but state laws don't reach the self-funded plans that cover
+  70% of workers with insurance from a job
+  ([KFF, November 2026](https://www.kff.org/private-insurance/issue-brief/exploring-insulin-cost-sharing-caps-for-patients-with-private-coverage/)).
+- A Senate bill, the INSULIN Act of 2026, would extend the cap to all private insurance.
+  KFF says that CBO has not published an estimate of it.
+- A cap costs the government money, because insurers pay what patients no longer do. For
+  Medicare and private insurance together CBO put a 2022 House bill at \$11.4 billion over
+  2022-2031 ([CBO, March 2022](https://www.cbo.gov/system/files/2022-03/hr6833.pdf)). The
+  private-insurance part of a 2022 Senate bill came to \$7.3 billion over 2022-2032
+  ([CBO, July 2022](https://www.cbo.gov/system/files/2022-07/INSULIN_Act.pdf)).
+
 ## Options to lower Medicare spending
 
 CBO's December 2026 estimates of savings over 2027-2036:
@@ -111,7 +142,9 @@ optional services and enrolling fewer people.
 ## What this site covers
 
 No page scores Medicare's eligibility age or premiums, Medicare Advantage, or Medicaid.
-For those, use CBO's options above. The site has four drug-price pages, for wider
-negotiation, prices tied to other countries, an insulin cap and the three together. They
-are marked illustrative because the calculator's figures for them are rough. The site's
-long-run model covers Social Security and does not cover Medicare.
+For those, use CBO's options above. The site has four drug-price pages: wider negotiation,
+prices tied to other countries, a \$35 insulin cap for private insurance, and wider
+negotiation together with that cap. Each is scored as a change from today's law, so it
+leaves out Medicare's own insulin cap and what the 2022 law's negotiation already saves.
+They are marked illustrative because the calculator's figures for them are rough. The
+site's long-run model covers Social Security and does not cover Medicare.

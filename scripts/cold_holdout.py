@@ -59,6 +59,7 @@ from fiscal_model.validation.policy_classes import (  # noqa: E402, F401
 from fiscal_model.validation.preregistered import live_cases  # noqa: E402
 from fiscal_model.validation.scorecard import (  # noqa: E402
     ERROR_WHEN_LAST_TESTED,
+    ERROR_WHEN_WITHDRAWN,
     GENERIC_CATEGORY,
     cached_default_scorecard,
 )
@@ -153,6 +154,19 @@ def build_report() -> dict:
         for e in specialized
         if not getattr(e, "calibrated_to_target", True)
         and not getattr(e, "target_retired", False)
+    ]
+
+    # The withdrawn rows at the error each had on the day it was withdrawn. Their
+    # live gap keeps moving with their module and is printed row by row.
+    at_withdrawal = [
+        SimpleNamespace(
+            policy_id=e.policy_id,
+            abs_percent_difference=ERROR_WHEN_WITHDRAWN.get(
+                e.policy_id, e.abs_percent_difference
+            ),
+            provenance=getattr(e, "provenance", "unclassified"),
+        )
+        for e in retired
     ]
 
     # Rows that left the reconstruction tier because their amount came from an
@@ -324,19 +338,20 @@ def build_report() -> dict:
             ],
         },
         # The two blocks that make a withdrawal visible. The first is what was
-        # withdrawn and what error each row carried; the second is the
+        # withdrawn: the summary has the error each row carried then, and the
+        # entries have what each one reads today. The second is the
         # reconstruction tier with those rows put back, so "the tier improved"
         # can never be a consequence of retiring rows without the arithmetic
         # being on the same page.
         "retired_targets": {
-            "summary": _agg(retired),
+            "summary": _agg(at_withdrawal),
             "entries": [
                 _entry_dict(e)
                 for e in sorted(retired, key=lambda x: x.abs_percent_difference)
             ],
         },
         "uncalibrated_reconstruction_retired_held_in_place": {
-            "summary": _agg(recon + retired),
+            "summary": _agg(recon + at_withdrawal),
         },
         # The same courtesy for rows that stopped counting as tests: their
         # module repeats a published amount, or their amount was set by hand to
@@ -554,7 +569,7 @@ def _print_human(report: dict) -> None:
         print("-" * 72)
         print(
             f"  {rt['n']} row(s), carrying mean abs error {rt['mean_abs_error']}%"
-            " on the day they were withdrawn."
+            " on the day they were withdrawn. Today:"
         )
         for e in retired["entries"]:
             print(

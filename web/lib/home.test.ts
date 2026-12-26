@@ -295,7 +295,7 @@ test("homeCandidateFor accepts live published pre-registered and reconstruction 
   );
 });
 
-test("Universal Insulin Cap stays labeled Illustrative on Home and on its compare card", async () => {
+test("the insulin cap stays labeled Illustrative on Home and on its compare card", async () => {
   const { compareCards } = await import("./compareData");
   const { isIllustrative } = await import("./data");
   assert.ok(isIllustrative("insulin-cap-universal"));

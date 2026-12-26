@@ -71,6 +71,9 @@ DESIGN_DIFFERS = {
         "rate_schedule",
         "starting_law",
     },
+    # The published score is of a 2022 bill whose cap would have started in 2023.
+    # The page follows the 2026 bill, which starts in 2028.
+    "insulin-cap-universal": {"insulin_cap_first_year"},
 }
 
 

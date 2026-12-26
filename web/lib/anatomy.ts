@@ -430,8 +430,8 @@ export const PRESET_NODE_MAP: Record<string, PresetTarget> = {
   // Prescription drugs
   "drug-negotiation-expand": "mand_medicare",
   "drug-reference-pricing": "mand_medicare",
-  "insulin-cap-universal": "several", // affects both Medicare outlays and private insurance tax exclusion revenues
-  "drug-reform-comprehensive": "several", // combines Medicare negotiation, private-market insulin cap, and manufacturer discounts
+  "insulin-cap-universal": "several", // higher premiums lower both income and payroll tax receipts
+  "drug-reform-comprehensive": "several", // Medicare outlays from the negotiation, and the tax lost to the insulin cap
 
   // Tariffs
   "tariff-universal-10pct": "rev_customs",

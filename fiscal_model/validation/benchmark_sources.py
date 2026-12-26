@@ -1662,6 +1662,80 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "Spending $6.6B, Lowers Revenues $4.8B' (31 March 2022).",
         ),
     ),
+    BenchmarkSource(
+        policy_id="medicare_negotiation_2022_law",
+        provenance=LINE_ITEM,
+        document=(
+            "CBO, 'Estimated Budgetary Effects of Public Law 117-169, to Provide for "
+            "Reconciliation Pursuant to Title II of S. Con. Res. 14'"
+        ),
+        publisher="Congressional Budget Office",
+        url="https://www.cbo.gov/system/files/2022-09/PL117-169_9-7-22.pdf",
+        date="2022-09",
+        table="Table 1, title I, Committee on Finance",
+        row=(
+            "Sec. 11001 Providing for Lower Prices for Certain High-Priced Single "
+            "Source Drugs, estimated outlays -98,521"
+        ),
+        page="p. 5",
+        window="FY2022-2031",
+        published_10yr_billions=-98.521,
+        note=(
+            "Read 2026-12-26. The outlays by year, in $M, are zero through 2025, then "
+            "-3,728, -8,317, -17,535, -21,009, -23,416 and -24,516, which sum to the "
+            "printed total. The table counts sections 11002 and 11003 in this line. "
+            "CBO expected prices about 50 percent lower when it made the estimate. In "
+            "July 2026 (publication 62549) it expected 25 to 50 percent, with a middle "
+            "value of 37.5 percent, and more spending on the drugs that will be "
+            "chosen. It printed no new total for the program."
+        ),
+        alternatives=(
+            "CBO's estimate of an earlier version of the bill, July 8, 2022: -$101.8B.",
+            "CBO's slides of February 2023 (publication 58850) put the program's saving "
+            "in 2031 at $25B, $14B of it in Part D and $9B in Part B.",
+        ),
+    ),
+    BenchmarkSource(
+        policy_id="insulin_private_2022",
+        provenance=LINE_ITEM_DIFFERS,
+        document=(
+            "CBO, 'Estimated Budgetary Effects of the Improving Needed Safeguards for "
+            "Users of Lifesaving Insulin Now Act', publication 58299"
+        ),
+        publisher="Congressional Budget Office",
+        url="https://www.cbo.gov/publication/58299",
+        date="2022-07",
+        table=(
+            "Titles I and II, Patient Protections With Respect to the Cost of Insulin"
+        ),
+        row=(
+            "Private health insurance: increases in direct spending, outlays 508; "
+            "decreases in revenues -6,779"
+        ),
+        page="p. 1",
+        window="FY2023-2032",
+        # Outlays +$0.508B and revenues -$6.779B both widen the deficit.
+        published_10yr_billions=7.287,
+        scope_differs=(
+            "The bill did more than cap what patients pay. From 2024 it tied the cap to "
+            "insulins whose prices HHS had certified and barred rebates on them, which "
+            "CBO said would raise net prices and premiums. The calculator scores the "
+            "cap alone."
+        ),
+        note=(
+            "Read 2026-12-26. Two printed lines of one table, which starts in FY2022 "
+            "with zeros. A footnote says they cover employment-based plans, marketplace "
+            "plans and the Federal Employees Health Benefits program. The cap would "
+            "have started with plan years from January 1, 2023."
+        ),
+        alternatives=(
+            "CBO on the House bill, H.R. 6833 (publication 57957): $4.793B of lost "
+            "revenue over FY2022-2031. The table puts all of the bill's outlays in one "
+            "line, so what private insurance costs in all cannot be read from it.",
+            "The Committee for a Responsible Federal Budget (July 27, 2022) credits CBO "
+            "with $5B for private plans in the House bill and $7B in the Senate bill.",
+        ),
+    ),
     # ------------------------------------------------------------------
     # Money for the IRS, after its cost
     # ------------------------------------------------------------------
@@ -3160,7 +3234,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "across all payers rather than a federal budget effect (its only "
             "federal-scoped figure is $36.6B of Medicaid savings). So -$100B "
             "is contradicted in both directions: a fifth of CBO's figure for "
-            "a NARROWER policy and an eighth of the module's own answer. "
+            "a NARROWER policy and an eighth of the module's own answer then. "
             "The owner withdrew it on 2026-09-11 "
             "(`target_revisions.international_reference_pricing.v1`)."
         ),

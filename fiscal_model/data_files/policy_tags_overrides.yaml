@@ -39,9 +39,10 @@ overrides:
       Same as amt-extend-tcja-relief: the engine is silent on individual AMT
       and no incidence family covers it.
 
-  # Drug pricing raises money by cutting outlays, so there is no household
-  # tax base to distribute. progressivity.py flags the family
-  # `outlay_side` with is_household_tax=False for exactly this reason.
+  # Drug pricing mostly raises money by cutting outlays, so there is no
+  # household tax base to distribute. progressivity.py flags the family
+  # `outlay_side` with is_household_tax=False for exactly this reason. The
+  # insulin cap costs tax instead, and no table covers that either.
   drug-negotiation-expand:
     progressivity: not_modeled
     generational: current
@@ -51,10 +52,16 @@ overrides:
       read as a distributional finding.
 
   insulin-cap-universal:
+    direction: cut_revenue
     progressivity: not_modeled
+    govt_size: neutral
+    base: individual
     generational: current
     note: >-
-      Outlay-side; no household tax base.
+      The page scores the cap in private insurance alone. The rule raises
+      premiums, and because employer premiums are not taxed, the cost is
+      lost income and payroll tax. It neither spends nor sets a tax, so its
+      size label is neutral. No household table covers it.
 
   drug-reference-pricing:
     progressivity: not_modeled
@@ -66,7 +73,8 @@ overrides:
     progressivity: not_modeled
     generational: current
     note: >-
-      Outlay-side; no household tax base.
+      Almost all of it is the negotiation's lower outlays; no household tax
+      base.
 
   # ── govt_size, where the revenue sign points the wrong way ────────────
   # The mechanical rule reads "raises revenue" as "grows government".

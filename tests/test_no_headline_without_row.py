@@ -347,7 +347,7 @@ def test_confidence_is_keyed_to_the_tier_not_to_score_map_membership():
     assert "Calibrated" in fitted
     assert "by construction" in fitted
     assert "Unfitted reconstruction" in reconstruction
-    assert "701.0%" in reconstruction
+    assert "512.9%" in reconstruction
     assert "Unfitted reconstruction" in revised_out
     assert "17.1%" in revised_out
     assert "Out-of-sample prediction" in out_of_sample

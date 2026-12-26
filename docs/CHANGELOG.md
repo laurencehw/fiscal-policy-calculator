@@ -3,6 +3,19 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-26 — The four drug pages are scored against today's law
+
+Record: [`planning/lanes/REVIEW_drug_pages_todays_law.md`](../planning/lanes/REVIEW_drug_pages_todays_law.md). Erratum `ERR-2026-026`. Figures are for FY2026–2035 unless a line says otherwise. No other proposal's score moved, and Build's starting packages did not change.
+
+- **Insulin cap, +$7.0B → +$1.2B.** The old score counted Medicare's $35 cap, which has been law since January 2023 and was $5.5B of it. The page now scores the cap for private insurance alone, from January 2028, as in the Senate's bill (S. 4189). Its cost is booked as lost tax, because premiums rise and employer premiums are not taxed. The page is now called "Insulin Cap for Private Insurance".
+- **Wider Medicare negotiation, −$41.8B → −$76.5B.** The old score showed the same amount in every year and gave the added drugs the first round's saving. The new one starts in 2029, the first year a wider limit could apply, and gives them what the second and third rounds saved, about twice as much per dollar of spending (Medicare's figures for [2027](https://www.cms.gov/files/document/fact-sheet-negotiated-prices-ipay-2027.pdf) and [2028](https://www.cms.gov/files/document/fact-sheet-negotiated-prices-ipay-2028.pdf)).
+- **International reference pricing, −$801.0B → −$577.3B.** The prices Medicare already negotiates bring in about $224B of the old score.
+- **Drug reform package, −$158.9B → −$75.3B.** It counted Medicare's insulin cap and a 10% discount from drug makers, worth about $124B, that has been law [since January 2025](https://www.cms.gov/newsroom/fact-sheets/final-cy-2025-part-d-redesign-program-instructions-fact-sheet). It now holds the two parts that would be new, wider negotiation and the private insulin cap, and is called "Drug Negotiation and Insulin Package". Links with the old names still work.
+- **Two comparisons with CBO.** The same method puts the 2022 law's own negotiation program at −$94.9B over FY2022–2031, 3.7% under [CBO's −$98.5B](https://www.cbo.gov/system/files/2022-09/PL117-169_9-7-22.pdf). That is no proof that the price cuts are right. CBO has since [lowered the cuts it expects](https://www.cbo.gov/publication/62549), and it gives no new total. A private insulin cap on the years of a 2022 Senate bill comes to +$1.5B, 80.1% under [CBO's +$7.3B](https://www.cbo.gov/publication/58299).
+- **Averages.** The Real-policy checks go from 29.4% over 48 to **29.9% over 50**. With the two withdrawn rows put back, they go from 44.1% over 50 to 44.0% over 52. The site says that this second average uses the gaps the two rows had on the day they were withdrawn. It had read their latest gaps, and it now does what the site says.
+- **Build.** The list price of the insulin cap goes from +$11.4B, which counted Medicare too, to CBO's +$7.3B for private insurance. The overlap note beside it moves from drug prices to the employer health exclusion.
+- **Ask's note on Medicare** now gives CBO's newer view of the price cuts and says who already has a $35 insulin cap. It had said that the package held all three drug proposals, and it never held reference pricing.
+
 ## 2026-12-26 — The notebook, the README and the notes on methods and gaps describe the calculator as it is
 
 Erratum `ERR-2026-025`. No score, list price, comparison or average moved. The notes were checked against the code and against the documents they cite, and most now have a test that recomputes their figures.

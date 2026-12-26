@@ -98,7 +98,7 @@ PRESET_ID_TO_SCORECARD_ID: dict[str, str] = {
     "irs-enforcement-ira": "ira_enforcement",
     "irs-enforcement-double": "irs_money_restored",
     "drug-negotiation-expand": "expand_drug_negotiation",
-    "insulin-cap-universal": "universal_insulin_cap",
+    "insulin-cap-universal": "insulin_private_2022",
     "drug-reference-pricing": "international_reference_pricing",
     "tariff-universal-10pct": "trump_universal_10",
     "tariff-china-60pct": "trump_china_60",
@@ -250,9 +250,21 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "drug-negotiation-expand": (
         "runner_shape",
-        "app -41.8 vs row -33.5 (24.8%): -37.6 on the validation window, so "
-        "+4.2 is the app's FY2026 window (PR #115) and 12.3% the runner's own "
-        "policy build.",
+        "app -76.5 vs row -60.8 (25.9%), measured 2026-12-26: the saving grows every "
+        "year from 2029, and the page's FY2026-2035 holds one more of those years than "
+        "the row's FY2025-2034. See planning/lanes/REVIEW_drug_pages_todays_law.md.",
+    ),
+    "drug-reference-pricing": (
+        "runner_shape",
+        "app -577.3 vs row -612.9 (5.8%), measured 2026-12-26: only the window differs. "
+        "What negotiated prices already save grows every year and is taken off, so the "
+        "later ten years save less. See planning/lanes/REVIEW_drug_pages_todays_law.md.",
+    ),
+    "insulin-cap-universal": (
+        "runner_shape",
+        "app +1.2 vs row +1.5 (20.5%), measured 2026-12-26: the page's cap starts in "
+        "January 2028, as in the Senate's 2026 bill, and the row's in January 2023, as "
+        "in the bill CBO scored. See planning/lanes/REVIEW_drug_pages_todays_law.md.",
     ),
     "top-rate-39-6": (
         "baseline",

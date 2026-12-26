@@ -1,11 +1,11 @@
 {
-  "total_entries": 116,
-  "within_5pct": 28,
-  "within_10pct": 46,
-  "within_15pct": 64,
-  "within_20pct": 71,
-  "direction_match": 116,
-  "poor": 45,
+  "total_entries": 118,
+  "within_5pct": 29,
+  "within_10pct": 47,
+  "within_15pct": 65,
+  "within_20pct": 72,
+  "direction_match": 118,
+  "poor": 46,
   "by_tier": {
     "out_of_sample": {
       "n": 44,
@@ -20,49 +20,49 @@
       "within_15pct": 19
     },
     "reconstruction": {
-      "n": 48,
-      "mean_abs_percent_difference": 29.368383731268253,
+      "n": 50,
+      "mean_abs_percent_difference": 29.869349982448185,
       "median_abs_percent_difference": 29.509868152240152,
-      "within_15pct": 12
+      "within_15pct": 13
     },
     "retired": {
       "n": 2,
-      "mean_abs_percent_difference": 397.17390935387994,
-      "median_abs_percent_difference": 397.17390935387994,
+      "mean_abs_percent_difference": 300.347403313098,
+      "median_abs_percent_difference": 300.347403313098,
       "within_15pct": 0
     }
   },
-  "calibrated_entries": 72,
+  "calibrated_entries": 74,
   "generic_entries": 44,
   "holdout_entries": 10,
   "validation_note": "Scorecard entries compare the calculator with a figure on file, published except where target_is_published is false. The post-lock holdout protocol revenue-scorecard-post-lock-2026-05-02 was locked on 2026-05-02; holdout labels are future regression checkpoints, not retroactive historical out-of-sample claims.",
   "ratings_breakdown": {
-    "Excellent": 28,
-    "Poor": 45,
+    "Excellent": 29,
+    "Poor": 46,
     "Acceptable": 25,
     "Good": 18
   },
   "provenance_breakdown": {
-    "line_item": 103,
-    "line_item_differs": 6,
+    "line_item": 104,
+    "line_item_differs": 7,
     "secondhand": 5,
     "model_estimate": 2,
     "unclassified": 0
   },
   "calibrated_provenance_breakdown": {
-    "line_item": 59,
-    "line_item_differs": 6,
+    "line_item": 60,
+    "line_item_differs": 7,
     "secondhand": 5,
     "model_estimate": 2,
     "unclassified": 0
   },
-  "calibrated_published_entries": 64,
+  "calibrated_published_entries": 66,
   "calibrated_model_estimate_entries": 2,
-  "published_entries": 108,
+  "published_entries": 110,
   "unpublished_entries": 8,
   "model_estimate_entries": 2,
-  "transcribed_entries": 66,
-  "line_item_differs_entries": 6,
+  "transcribed_entries": 68,
+  "line_item_differs_entries": 7,
   "revised_target_entries": 32,
   "retired_target_entries": 2,
   "by_category": {
@@ -140,7 +140,7 @@
     },
     "Expenditures": {
       "n": 9,
-      "mean_abs_percent_difference": 22.031421028421,
+      "mean_abs_percent_difference": 22.031421028420997,
       "within_15pct": 4,
       "ratings": {
         "Excellent": 2,
@@ -166,11 +166,12 @@
       }
     },
     "Pharma": {
-      "n": 3,
-      "mean_abs_percent_difference": 277.76832373479533,
-      "within_15pct": 0,
+      "n": 5,
+      "mean_abs_percent_difference": 144.68740782887107,
+      "within_15pct": 1,
       "ratings": {
-        "Poor": 3
+        "Excellent": 1,
+        "Poor": 4
       }
     },
     "Enforcement": {
@@ -1774,10 +1775,10 @@
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2026-12",
       "benchmark_url": "https://www.cbo.gov/budget-options/62988",
-      "model_10yr_billions": -655.9930568005307,
-      "difference_billions": 169.70694319946938,
-      "percent_difference": 20.55309957605297,
-      "abs_percent_difference": 20.55309957605297,
+      "model_10yr_billions": -655.9930568005308,
+      "difference_billions": 169.70694319946926,
+      "percent_difference": 20.553099576052954,
+      "abs_percent_difference": 20.553099576052954,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
@@ -2398,6 +2399,94 @@
     },
     {
       "category": "Pharma",
+      "policy_id": "medicare_negotiation_2022_law",
+      "policy_name": "Medicare drug negotiation in the 2022 law",
+      "official_10yr_billions": -98.5,
+      "official_source": "CBO, estimate of Public Law 117-169 (September 2022)",
+      "benchmark_kind": "Official budget score",
+      "benchmark_date": "2022-09",
+      "benchmark_url": "https://www.cbo.gov/system/files/2022-09/PL117-169_9-7-22.pdf",
+      "model_10yr_billions": -94.86183042536521,
+      "difference_billions": 3.6381695746347873,
+      "percent_difference": 3.693573172218058,
+      "abs_percent_difference": 3.693573172218058,
+      "rating": "Excellent",
+      "direction_match": true,
+      "known_limitations": [
+        "A small gap here says little about whether the savings are right. CBO made this estimate when it expected negotiation to lower prices by about 50%. In July 2026 it expected 25% to 50%, with 37.5% in the middle, and more spending on the drugs that will be chosen. It gave no new total.",
+        "The first three rounds are counted as Medicare published them. Every later drug saves what rounds two and three saved together, 20.6 cents per dollar of spending before rebates.",
+        "Medicare does not say whether the first round's $6.0B already leaves out the manufacturer discounts it no longer gets on a negotiated drug. If it does not, the program saves less than this.",
+        "Spending on later drugs comes from a curve fitted to the three rounds, in 2023 to 2025 dollars. Generic and biosimilar competitors, which take a drug out of the program, are not modeled."
+      ],
+      "notes": "The law's own negotiated prices, against no negotiation. This is not a blind test: the method and its result were worked out before the row was added.",
+      "scored_window": "FY2022-2031",
+      "provenance": "line_item",
+      "target_is_published": true,
+      "calibrated_to_target": false,
+      "declared_calibrated_to_target": false,
+      "carried_from_published": false,
+      "target_revision_id": null,
+      "superseded_10yr_billions": null,
+      "target_revision_reason": "",
+      "target_retired": false,
+      "target_retirement_reason": "",
+      "published_range_low_billions": null,
+      "published_range_high_billions": null,
+      "within_published_range": null,
+      "distance_to_published_range_billions": null,
+      "benchmark_table": "Table 1, title I, Committee on Finance — Sec. 11001 Providing for Lower Prices for Certain High-Priced Single Source Drugs, estimated outlays -98,521 (p. 5)",
+      "official_10yr_billions_line_item": null,
+      "sourcing_note": "Read 2026-12-26. The outlays by year, in $M, are zero through 2025, then -3,728, -8,317, -17,535, -21,009, -23,416 and -24,516, which sum to the printed total. The table counts sections 11002 and 11003 in this line. CBO expected prices about 50 percent lower when it made the estimate. In July 2026 (publication 62549) it expected 25 to 50 percent, with a middle value of 37.5 percent, and more spending on the drugs that will be chosen. It printed no new total for the program.",
+      "budget_window": "FY2022-2031",
+      "transcribed": true,
+      "evidence_type": "specialized_benchmark_comparison",
+      "holdout_status": "calibration_reference"
+    },
+    {
+      "category": "Pharma",
+      "policy_id": "insulin_private_2022",
+      "policy_name": "A $35 insulin cap for private insurance, as in the Senate's 2022 bill",
+      "official_10yr_billions": 7.3,
+      "official_source": "CBO, estimate of the Senate's INSULIN Act of 2022 (July 2022)",
+      "benchmark_kind": "Official budget score",
+      "benchmark_date": "2022-07",
+      "benchmark_url": "https://www.cbo.gov/publication/58299",
+      "model_10yr_billions": 1.45332,
+      "difference_billions": -5.84668,
+      "percent_difference": -80.09150684931508,
+      "abs_percent_difference": 80.09150684931508,
+      "rating": "Poor",
+      "direction_match": true,
+      "known_limitations": [
+        "The bill also certified insulins and barred rebates on them, which CBO said would raise premiums, and its cap was $35 or 25% of the price after rebates, whichever was lower. The calculator scores a $35 cap alone, so part of the gap is a difference in the policy.",
+        "The calculator has no figure for what a cap would save people with private insurance. It takes the $734M that Medicare patients would have saved in 2020 and scales it by the number of insulin users in each group. It then holds the amount flat, so more use of insulin and higher spending are left out."
+      ],
+      "notes": "CBO's lines for private insurance: $508M of spending and $6,779M of lost revenue, all of it in FY2023-2032.",
+      "scored_window": "FY2023-2032",
+      "provenance": "line_item_differs",
+      "target_is_published": true,
+      "calibrated_to_target": false,
+      "declared_calibrated_to_target": false,
+      "carried_from_published": false,
+      "target_revision_id": null,
+      "superseded_10yr_billions": null,
+      "target_revision_reason": "",
+      "target_retired": false,
+      "target_retirement_reason": "",
+      "published_range_low_billions": null,
+      "published_range_high_billions": null,
+      "within_published_range": null,
+      "distance_to_published_range_billions": null,
+      "benchmark_table": "Titles I and II, Patient Protections With Respect to the Cost of Insulin — Private health insurance: increases in direct spending, outlays 508; decreases in revenues -6,779 (p. 1)",
+      "official_10yr_billions_line_item": 7.287,
+      "sourcing_note": "Read 2026-12-26. Two printed lines of one table, which starts in FY2022 with zeros. A footnote says they cover employment-based plans, marketplace plans and the Federal Employees Health Benefits program. The cap would have started with plan years from January 1, 2023.",
+      "budget_window": "FY2023-2032",
+      "transcribed": true,
+      "evidence_type": "specialized_benchmark_comparison",
+      "holdout_status": "calibration_reference"
+    },
+    {
+      "category": "Pharma",
       "policy_id": "expand_drug_negotiation",
       "policy_name": "Expand Medicare drug negotiation to 50 drugs",
       "official_10yr_billions": -500.0,
@@ -2405,16 +2494,16 @@
       "benchmark_kind": "Reference figure",
       "benchmark_date": null,
       "benchmark_url": null,
-      "model_10yr_billions": -33.49735208902993,
-      "difference_billions": 466.50264791097004,
-      "percent_difference": 93.300529582194,
-      "abs_percent_difference": 93.300529582194,
+      "model_10yr_billions": -60.782911823222676,
+      "difference_billions": 439.21708817677734,
+      "percent_difference": 87.84341763535546,
+      "abs_percent_difference": 87.84341763535546,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
         "The -$500B target is not a CBO score of this policy: the record's own source string read 'CBO/Estimate' until December 2026. The published CBO figure for the negotiation program itself is about -$98.5B over FY2022-2031; the -$237B the module used to divide by a drug count is CBO's score of the IRA's ENTIRE drug-pricing title, negotiation plus inflation rebates plus the Part D redesign.",
-        "Rebuilt in lane W4-pharma, and the row moved sharply AWAY from its target: -$371.5B to -$33.5B, 25.7% to 93.3%. Three corrections compound, all in the same direction. (1) Current law is not '20 drugs': the IRA selects 10 for 2026, up to 15 more for 2027, up to 15 more for 2028 and up to 20 a year after that, so the negotiated set reaches 160 molecules by 2034 and an expansion is measured against that, not against 20. (2) Savings are not linear in drug count: CMS's three selection cycles (10 drugs at $56.2B of gross spending, the next 15 at $41B, the next 15 at $27B) are a measured rank-size curve, and the molecules an expansion adds sit in its tail. (3) The per-dollar saving is CMS's own observed $6B on $56.2B of gross spending for the first negotiated cycle, times the three-channel federal share, rather than a per-drug average derived from the wrong CBO total.",
-        "The check that matters is not the -$500B. Run over current law's own schedule the rebuilt identity gives $74.1B of federal saving over 2026-2031 against CBO's ~$98.5B for the same program — a quarter low — and $134.4B over the fuller 2026-2034 run. That is the right order of magnitude on a policy CBO actually scored, which -$500B is not.",
+        "The figure has been corrected twice, neither time to reach the target. It was -$371.5B until September 2026 and -$33.5B until December 2026. The first correction measured an expansion against the 2022 law's own schedule (10 drugs from 2026, 15 more from 2027, 15 more from 2028 and 20 more each year after that, 160 by 2034) and against Medicare's own spending on the drugs chosen so far. The second scored it year by year, with nothing before 2029, and gave each added drug what rounds two and three saved together: 20.6 cents per dollar of spending before rebates, where the first round saved 10.7.",
+        "The check that matters is not the -$500B. The same method scores the 2022 law's own program in a row of its own, beside CBO's estimate of that law.",
         "Not modeled: the exclusivity delay's effect on WHICH molecules are negotiated. Under a statutory cap on selections per year the 7/11-year eligibility bar changes the composition of the negotiated set, not its size, and no published figure prices that shift. The flag now governs only whether an expansion beyond the statutory annual cap is feasible at all."
       ],
       "notes": "50 negotiated drugs plus removal of the exclusivity delay.",
@@ -2428,7 +2517,7 @@
       "superseded_10yr_billions": null,
       "target_revision_reason": "",
       "target_retired": true,
-      "target_retirement_reason": "Searched on 2026-09-09 (lane HSB_h9_provenance) and no published score of EXPANDING the negotiation program exists. CBO's December 2024 Options volume contains no drug-negotiation option at all (searched in full for 'negotiat', 'drug price', 'prescription drug'). The nearest published quantities are neither this policy: CBO's score of the IRA's existing program, publication PL117-169 (7 September 2022) Table 1 p. 5, sec. 11001 'Providing for Lower Prices for Certain High-Priced Single Source Drugs', -$98,521M over FY2022-2031 -- which is the CURRENT program, not an expansion; and the FY2025 Budget's Table S-6 (report p. 143), -$200,000M over FY2025-2034 for 'Expand Medicare drug negotiation, extend inflation rebates and out-of-pocket cost caps to the commercial market, and other steps to build on the Inflation Reduction Act (IRA) drug provisions' -- a bundle in which the negotiation expansion is not separable from two commercial-market reforms `pharma.py` does not model. Worth recording precisely: the phrase 'at least 50 drugs' appears NOWHERE in the FY2025 Budget; it comes from the March 2024 State of the Union, and no scored document uses it. H.R. 4895 / H.R. 6166, which would raise the cohort from 20 to 50, have no CBO estimate. So -$500B is the repository's own extrapolation from $237B, a figure `W4_pharma_part_d.md` finding 2 established was never a negotiation score at all but CBO's total for the whole drug-pricing title. WHAT WOULD BRING IT BACK: a published ten-year score of an expansion of the negotiation program on a post-IRA baseline -- a CBO estimate of H.R. 4895 or H.R. 6166, or a drug-negotiation option in a future Options volume. A separable negotiation leg of the FY2025 Budget's bundle would also do it. Until then the benchmark keeps its scorecard row and its model figure and is reported as retired, never deleted. CORRECTED 2026-12-24: that search missed one. The President's FY2024 Budget (March 2023), Table S-6 p. 140, prints 'Expand Medicare prescription drug price negotiation' at -$160B over FY2024-2033, on a line of its own and on the law since 2022. It does not say how many drugs, so it cannot be matched to 50 a year, and the module gives about a sixth of it over the same years (-$25.8B). Whether it brings the row back is the owner's decision.",
+      "target_retirement_reason": "Searched on 2026-09-09 (lane HSB_h9_provenance) and no published score of EXPANDING the negotiation program exists. CBO's December 2024 Options volume contains no drug-negotiation option at all (searched in full for 'negotiat', 'drug price', 'prescription drug'). The nearest published quantities are neither this policy: CBO's score of the IRA's existing program, publication PL117-169 (7 September 2022) Table 1 p. 5, sec. 11001 'Providing for Lower Prices for Certain High-Priced Single Source Drugs', -$98,521M over FY2022-2031 -- which is the CURRENT program, not an expansion; and the FY2025 Budget's Table S-6 (report p. 143), -$200,000M over FY2025-2034 for 'Expand Medicare drug negotiation, extend inflation rebates and out-of-pocket cost caps to the commercial market, and other steps to build on the Inflation Reduction Act (IRA) drug provisions' -- a bundle in which the negotiation expansion is not separable from two commercial-market reforms `pharma.py` does not model. Worth recording precisely: the phrase 'at least 50 drugs' appears NOWHERE in the FY2025 Budget; it comes from the March 2024 State of the Union, and no scored document uses it. H.R. 4895 / H.R. 6166, which would raise the cohort from 20 to 50, have no CBO estimate. So -$500B is the repository's own extrapolation from $237B, a figure `W4_pharma_part_d.md` finding 2 established was never a negotiation score at all but CBO's total for the whole drug-pricing title. WHAT WOULD BRING IT BACK: a published ten-year score of an expansion of the negotiation program on a post-IRA baseline -- a CBO estimate of H.R. 4895 or H.R. 6166, or a drug-negotiation option in a future Options volume. A separable negotiation leg of the FY2025 Budget's bundle would also do it. Until then the benchmark keeps its scorecard row and its model figure and is reported as retired, never deleted. CORRECTED 2026-12-24: that search missed one. The President's FY2024 Budget (March 2023), Table S-6 p. 140, prints 'Expand Medicare prescription drug price negotiation' at -$160B over FY2024-2033, on a line of its own and on the law since 2022. It does not say how many drugs, so it cannot be matched to 50 a year, and the module gave about a sixth of it over the same years that day (-$25.8B). Whether it brings the row back is the owner's decision.",
       "published_range_low_billions": null,
       "published_range_high_billions": null,
       "within_published_range": null,
@@ -2444,9 +2533,9 @@
     {
       "category": "Pharma",
       "policy_id": "universal_insulin_cap",
-      "policy_name": "Universal $35/month insulin cap",
+      "policy_name": "A $35 insulin cap for Medicare and private insurance, as in the House's 2022 bill",
       "official_10yr_billions": 11.4,
-      "official_source": "Congressional Budget Office",
+      "official_source": "CBO, estimate of H.R. 6833 (March 2022)",
       "benchmark_kind": "Official budget score",
       "benchmark_date": "2022-03",
       "benchmark_url": "https://www.cbo.gov/publication/57957",
@@ -2461,7 +2550,7 @@
         "The calculator leaves out two things that would raise its figure: induced utilization, which is people using more insulin when it costs them less, and growth in insulin costs and enrollment. ASPE's $734M of Part D out-of-pocket relief is a single 2020 figure held flat.",
         "A cap on what patients pay moves cost to their plan rather than lowering the price of the drug. The federal share is Medicare's 74.5% subsidy of basic benefits for Part D plans, plus the tax lost when private premiums rise, at CBO's 32% income-and-payroll offset."
       ],
-      "notes": "$35/month cap extended from Medicare to private insurance.",
+      "notes": "$35/month cap extended from Medicare to private insurance. No page has scored this design since December 2026, because Medicare's part is law.",
       "scored_window": "FY2025-2034",
       "provenance": "line_item",
       "target_is_published": true,
@@ -2494,17 +2583,18 @@
       "benchmark_kind": "Reference figure",
       "benchmark_date": null,
       "benchmark_url": null,
-      "model_10yr_billions": -801.0472891255658,
-      "difference_billions": -701.0472891255658,
-      "percent_difference": -701.0472891255658,
-      "abs_percent_difference": 701.0472891255658,
+      "model_10yr_billions": -612.8513889908406,
+      "difference_billions": -512.8513889908406,
+      "percent_difference": -512.8513889908406,
+      "abs_percent_difference": 512.8513889908406,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
         "The -$100B target is a RAND-derived illustrative figure ('RAND/Estimate' in the record until December 2026), not a scored legislative proposal, and it is far below what any published score of a policy like this carries: CBO scored H.R. 3's cap at 120% of the average international market price — which reached a limited set of drugs, not the whole Medicare book — at about $456B over 2020-2029 (publication 55936). Most of this row's remaining error is the target, not the module.",
-        "Repaired in lane L7: the identity applies RAND's *net* brand price ratio (3.08x, RR-A788-3 p. 19) to a brand-only, rebate-netted Part D base plus ASP-priced Part B drugs, and books only the federal share of each. It used to apply the all-drug *gross list* ratio 2.56x to all $275B of Medicare drug spending, including the generics where US prices are already 33% below the OECD comparison.",
+        "The amount is RAND's net brand price ratio (3.08 times the comparison countries' prices, RR-A788-3 p. 19) applied to brand-only Part D spending net of rebates and to Part B drugs at average sales prices, and it books only the federal share of each. Until September 2026 it applied the all-drug ratio at list prices (2.56) to all $275B of Medicare drug spending, generics included, although generics are already 33% cheaper in the US than in the comparison countries.",
         "The implied cut in net brand prices, about 61%, is close to the roughly 55% average net-price reduction CBO estimated for H.R. 3's first negotiated group, so the residual is a base question rather than a price question.",
-        "Extended in lane W4-pharma, and the row moved AWAY from its target on balance: -$746.2B to -$801.0B, 646.2% to 701.0%. Four changes, and the decomposition matters because three of them run one way and the fourth is bigger than all three. Restricting the base to the 87.1% of US brand-originator sales RAND's index actually reaches (its own Tables A.4 p. 36, A.6 p. 38 and 2.2 p. 12 — the index is computed on presentations sold in both markets) takes it to -$649.8B. Rebuilding the Part D federal share from the three channels Medicare actually pays through, re-weighted to the IRA's 2025 benefit redesign (0.776 against the 2023 aggregate's 0.763), puts it at -$658.1B. Replacing an unsourced flat 5% availability haircut with CBO's own H.R. 3 figure — 8 to 15 fewer launches out of ~300 over a decade, so 3.83% — adds $9.7B. Against those, the gross Part D base moved from an unsourced $220B to the $281B CMS's own selected-drug statement implies ($56.2B being 'about 20 percent of total Part D gross spending in 2023'), worth $136.3B on its own — because the negotiation ladder built in the same lane contradicts $220B outright: current law's 160 cumulative selections carry $256.8B of gross spending by 2034.",
+        "The figure has been corrected twice since. In September 2026 it went from -$746.2B to -$801.0B, on four changes. Limiting the base to the 87.1% of US brand sales that RAND's index reaches (its Tables A.4 p. 36, A.6 p. 38 and 2.2 p. 12) took it to -$649.8B. A federal share built from the three ways Medicare pays for Part D, on the 2025 benefit (0.776 against 0.763), took it to -$658.1B. CBO's own allowance for drugs that never launch, 3.83% in place of an unsourced 5%, added $9.7B. And gross Part D spending of $281B in 2023, which CMS's own statement implies ($56.2B being 'about 20 percent of total Part D gross spending in 2023'), in place of an unsourced $220B, added $136.3B.",
+        "In December 2026 the savings that negotiated prices already bring were taken off, year by year, because they are law today. The base stays at its 2023 level.",
         "Still missing: no utilization response. A 61% cut in brand prices should raise the quantity dispensed. Lane W4 looked for CBO's assumption and found no published price elasticity of demand for prescription drugs; the one published CBO utilization parameter runs the other way and against a base this module does not have (a 1% rise in prescriptions cuts spending on other medical services by ~0.2%, publication 43741). No term was invented."
       ],
       "notes": "Cap Medicare drug prices at 120% of the OECD average.",
@@ -2518,7 +2608,7 @@
       "superseded_10yr_billions": null,
       "target_revision_reason": "",
       "target_retired": true,
-      "target_retirement_reason": "Searched on 2026-09-09 (lane HSB_h9_provenance). A published score of international reference pricing does exist and it prices a materially narrower instrument, on a baseline this repository cannot use. CBO's letter to Chairman Frank Pallone of 10 December 2019 (publication 55936) scores Title I of H.R. 3, the Elijah E. Cummings Lower Drug Costs Now Act -- prices for SELECTED drugs negotiated so they 'did not exceed 120 percent of the average in a reference group of six foreign countries' -- at 'about $456 billion over the 2020-2029 period' of direct-spending reduction (Table 1: -455,927 million) plus $45B of revenues. Three things stop it being this row's target. (1) SCOPE: H.R. 3 caps a selected cohort; the module prices a cap across Medicare drug spending, so the published figure is a floor on a narrower policy. (2) BASELINE: it is scored against a PRE-IRA world in which Medicare had no negotiation authority, and the IRA has since enacted a program CBO scores at -$98.5B, so a large part of H.R. 3's savings is now law -- adopting the figure would double-count it. (3) WINDOW: FY2020-2029, and this repository carries no 2019 vintage. The other published quantities are further away: CMS's Most Favored Nation interim final rule (85 FR 76180, 27 November 2020) estimates $85.5B of net Part B savings over a SEVEN-year model period and was rescinded effective 28 February 2022; and the Council of Economic Advisers' May 2026 MFN paper's '$529B in domestic savings in the next 10 years across all markets' is economy-wide across all payers, not a federal budget effect -- its only federal-scoped figure is $36.6B of Medicaid savings. So -$100B stands sourced to nothing but a RAND price index, which is a price statistic and not a budget score, and it is contradicted in both directions: a fifth of CBO's figure for a NARROWER policy and an eighth of the module's own answer. WHAT WOULD BRING IT BACK: a ten-year federal budget score of a Medicare-wide international reference price on a post-IRA baseline. This row is the reconstruction tier's single largest error at 701.0%, which is exactly why withdrawing it needed the owner's signature; it keeps its scorecard row and its model figure and is reported as retired, never deleted.",
+      "target_retirement_reason": "Searched on 2026-09-09 (lane HSB_h9_provenance). A published score of international reference pricing does exist and it prices a materially narrower instrument, on a baseline this repository cannot use. CBO's letter to Chairman Frank Pallone of 10 December 2019 (publication 55936) scores Title I of H.R. 3, the Elijah E. Cummings Lower Drug Costs Now Act -- prices for SELECTED drugs negotiated so they 'did not exceed 120 percent of the average in a reference group of six foreign countries' -- at 'about $456 billion over the 2020-2029 period' of direct-spending reduction (Table 1: -455,927 million) plus $45B of revenues. Three things stop it being this row's target. (1) SCOPE: H.R. 3 caps a selected cohort; the module prices a cap across Medicare drug spending, so the published figure is a floor on a narrower policy. (2) BASELINE: it is scored against a PRE-IRA world in which Medicare had no negotiation authority, and the IRA has since enacted a program CBO scores at -$98.5B, so a large part of H.R. 3's savings is now law -- adopting the figure would double-count it. (3) WINDOW: FY2020-2029, and this repository carries no 2019 vintage. The other published quantities are further away: CMS's Most Favored Nation interim final rule (85 FR 76180, 27 November 2020) estimates $85.5B of net Part B savings over a SEVEN-year model period and was rescinded effective 28 February 2022; and the Council of Economic Advisers' May 2026 MFN paper's '$529B in domestic savings in the next 10 years across all markets' is economy-wide across all payers, not a federal budget effect -- its only federal-scoped figure is $36.6B of Medicaid savings. So -$100B stands sourced to nothing but a RAND price index, which is a price statistic and not a budget score, and it is contradicted in both directions: a fifth of CBO's figure for a NARROWER policy and an eighth of the module's own answer at the time. WHAT WOULD BRING IT BACK: a ten-year federal budget score of a Medicare-wide international reference price on a post-IRA baseline. When it was withdrawn this row was the reconstruction tier's single largest error, at 701.0%, which is exactly why withdrawing it needed the owner's signature; it keeps its scorecard row and its model figure and is reported as retired, never deleted.",
       "published_range_low_billions": null,
       "published_range_high_billions": null,
       "within_published_range": null,
@@ -3363,10 +3453,10 @@
       "benchmark_kind": "Sourced line item (JCX-35-25)",
       "benchmark_date": "2025-07",
       "benchmark_url": "https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf",
-      "model_10yr_billions": -645.5717855209234,
-      "difference_billions": 300.63721447907653,
-      "percent_difference": 31.7728128224395,
-      "abs_percent_difference": 31.7728128224395,
+      "model_10yr_billions": -645.5717855209233,
+      "difference_billions": 300.63721447907665,
+      "percent_difference": 31.772812822439512,
+      "abs_percent_difference": 31.772812822439512,
       "rating": "Poor",
       "direction_match": true,
       "known_limitations": [
@@ -5524,7 +5614,7 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 20.55309957605297,
+        "abs_percent_difference": 20.553099576052954,
         "known_limitations": [
           "CBO counts contributions to health savings, flexible spending and health reimbursement accounts toward the limits. The calculator counts premiums only.",
           "Employers would shift some pay from health coverage into wages, and those wages would owe payroll tax. The calculator leaves that out.",
@@ -5758,6 +5848,24 @@
     {
       "surface": "revenue_scorecard",
       "severity": "warn",
+      "policy_id": "insulin_private_2022",
+      "category": "Pharma",
+      "rating": "Poor",
+      "message": "insulin_private_2022 has a Poor revenue scorecard rating.",
+      "details": {
+        "reason": "documented_or_generic_poor",
+        "direction_match": true,
+        "abs_percent_difference": 80.09150684931508,
+        "known_limitations": [
+          "The bill also certified insulins and barred rebates on them, which CBO said would raise premiums, and its cap was $35 or 25% of the price after rebates, whichever was lower. The calculator scores a $35 cap alone, so part of the gap is a difference in the policy.",
+          "The calculator has no figure for what a cap would save people with private insurance. It takes the $734M that Medicare patients would have saved in 2020 and scales it by the number of insulin users in each group. It then holds the amount flat, so more use of insulin and higher spending are left out."
+        ],
+        "holdout_status": "calibration_reference"
+      }
+    },
+    {
+      "surface": "revenue_scorecard",
+      "severity": "warn",
       "policy_id": "expand_drug_negotiation",
       "category": "Pharma",
       "rating": "Poor",
@@ -5765,11 +5873,11 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 93.300529582194,
+        "abs_percent_difference": 87.84341763535546,
         "known_limitations": [
           "The -$500B target is not a CBO score of this policy: the record's own source string read 'CBO/Estimate' until December 2026. The published CBO figure for the negotiation program itself is about -$98.5B over FY2022-2031; the -$237B the module used to divide by a drug count is CBO's score of the IRA's ENTIRE drug-pricing title, negotiation plus inflation rebates plus the Part D redesign.",
-          "Rebuilt in lane W4-pharma, and the row moved sharply AWAY from its target: -$371.5B to -$33.5B, 25.7% to 93.3%. Three corrections compound, all in the same direction. (1) Current law is not '20 drugs': the IRA selects 10 for 2026, up to 15 more for 2027, up to 15 more for 2028 and up to 20 a year after that, so the negotiated set reaches 160 molecules by 2034 and an expansion is measured against that, not against 20. (2) Savings are not linear in drug count: CMS's three selection cycles (10 drugs at $56.2B of gross spending, the next 15 at $41B, the next 15 at $27B) are a measured rank-size curve, and the molecules an expansion adds sit in its tail. (3) The per-dollar saving is CMS's own observed $6B on $56.2B of gross spending for the first negotiated cycle, times the three-channel federal share, rather than a per-drug average derived from the wrong CBO total.",
-          "The check that matters is not the -$500B. Run over current law's own schedule the rebuilt identity gives $74.1B of federal saving over 2026-2031 against CBO's ~$98.5B for the same program — a quarter low — and $134.4B over the fuller 2026-2034 run. That is the right order of magnitude on a policy CBO actually scored, which -$500B is not.",
+          "The figure has been corrected twice, neither time to reach the target. It was -$371.5B until September 2026 and -$33.5B until December 2026. The first correction measured an expansion against the 2022 law's own schedule (10 drugs from 2026, 15 more from 2027, 15 more from 2028 and 20 more each year after that, 160 by 2034) and against Medicare's own spending on the drugs chosen so far. The second scored it year by year, with nothing before 2029, and gave each added drug what rounds two and three saved together: 20.6 cents per dollar of spending before rebates, where the first round saved 10.7.",
+          "The check that matters is not the -$500B. The same method scores the 2022 law's own program in a row of its own, beside CBO's estimate of that law.",
           "Not modeled: the exclusivity delay's effect on WHICH molecules are negotiated. Under a statutory cap on selections per year the 7/11-year eligibility bar changes the composition of the negotiated set, not its size, and no published figure prices that shift. The flag now governs only whether an expansion beyond the statutory annual cap is feasible at all."
         ],
         "holdout_status": "calibration_reference"
@@ -5804,12 +5912,13 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 701.0472891255658,
+        "abs_percent_difference": 512.8513889908406,
         "known_limitations": [
           "The -$100B target is a RAND-derived illustrative figure ('RAND/Estimate' in the record until December 2026), not a scored legislative proposal, and it is far below what any published score of a policy like this carries: CBO scored H.R. 3's cap at 120% of the average international market price — which reached a limited set of drugs, not the whole Medicare book — at about $456B over 2020-2029 (publication 55936). Most of this row's remaining error is the target, not the module.",
-          "Repaired in lane L7: the identity applies RAND's *net* brand price ratio (3.08x, RR-A788-3 p. 19) to a brand-only, rebate-netted Part D base plus ASP-priced Part B drugs, and books only the federal share of each. It used to apply the all-drug *gross list* ratio 2.56x to all $275B of Medicare drug spending, including the generics where US prices are already 33% below the OECD comparison.",
+          "The amount is RAND's net brand price ratio (3.08 times the comparison countries' prices, RR-A788-3 p. 19) applied to brand-only Part D spending net of rebates and to Part B drugs at average sales prices, and it books only the federal share of each. Until September 2026 it applied the all-drug ratio at list prices (2.56) to all $275B of Medicare drug spending, generics included, although generics are already 33% cheaper in the US than in the comparison countries.",
           "The implied cut in net brand prices, about 61%, is close to the roughly 55% average net-price reduction CBO estimated for H.R. 3's first negotiated group, so the residual is a base question rather than a price question.",
-          "Extended in lane W4-pharma, and the row moved AWAY from its target on balance: -$746.2B to -$801.0B, 646.2% to 701.0%. Four changes, and the decomposition matters because three of them run one way and the fourth is bigger than all three. Restricting the base to the 87.1% of US brand-originator sales RAND's index actually reaches (its own Tables A.4 p. 36, A.6 p. 38 and 2.2 p. 12 — the index is computed on presentations sold in both markets) takes it to -$649.8B. Rebuilding the Part D federal share from the three channels Medicare actually pays through, re-weighted to the IRA's 2025 benefit redesign (0.776 against the 2023 aggregate's 0.763), puts it at -$658.1B. Replacing an unsourced flat 5% availability haircut with CBO's own H.R. 3 figure — 8 to 15 fewer launches out of ~300 over a decade, so 3.83% — adds $9.7B. Against those, the gross Part D base moved from an unsourced $220B to the $281B CMS's own selected-drug statement implies ($56.2B being 'about 20 percent of total Part D gross spending in 2023'), worth $136.3B on its own — because the negotiation ladder built in the same lane contradicts $220B outright: current law's 160 cumulative selections carry $256.8B of gross spending by 2034.",
+          "The figure has been corrected twice since. In September 2026 it went from -$746.2B to -$801.0B, on four changes. Limiting the base to the 87.1% of US brand sales that RAND's index reaches (its Tables A.4 p. 36, A.6 p. 38 and 2.2 p. 12) took it to -$649.8B. A federal share built from the three ways Medicare pays for Part D, on the 2025 benefit (0.776 against 0.763), took it to -$658.1B. CBO's own allowance for drugs that never launch, 3.83% in place of an unsourced 5%, added $9.7B. And gross Part D spending of $281B in 2023, which CMS's own statement implies ($56.2B being 'about 20 percent of total Part D gross spending in 2023'), in place of an unsourced $220B, added $136.3B.",
+          "In December 2026 the savings that negotiated prices already bring were taken off, year by year, because they are law today. The base stays at its 2023 level.",
           "Still missing: no utilization response. A 61% cut in brand prices should raise the quantity dispensed. Lane W4 looked for CBO's assumption and found no published price elasticity of demand for prescription drugs; the one published CBO utilization parameter runs the other way and against a base this module does not have (a 1% rise in prescriptions cuts spending on other medical services by ~0.2%, publication 43741). No term was invented."
         ],
         "holdout_status": "calibration_reference"
@@ -5989,7 +6098,7 @@
       "details": {
         "reason": "documented_or_generic_poor",
         "direction_match": true,
-        "abs_percent_difference": 31.7728128224395,
+        "abs_percent_difference": 31.772812822439512,
         "known_limitations": [
           "The calculator counts the state and local taxes of returns that itemized in 2023, when the cap was $10,000. More people itemize when the cap is higher or gone, and those returns are missing.",
           "It uses 2023 amounts for 2026 and grows them 3 percent a year from there.",

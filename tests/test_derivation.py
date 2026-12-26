@@ -373,9 +373,28 @@ def test_money_for_the_irs_lists_both_multipliers(preset_id):
     assert {"tax_multiplier_y1", "spending_multiplier_y1"} <= set(payload["parameters"])
 
 
+def test_the_drug_pages_state_tax_and_spending_apart():
+    """A cap on what private insurance charges for insulin loses tax and spends nothing."""
+    insulin = _payload_for("insulin-cap-universal")
+    assert insulin["totals"]["outlays"] is None
+    assert insulin["totals"]["static_revenue"] == pytest.approx(
+        -insulin["totals"]["conventional_deficit"]
+    )
+
+    package = _payload_for("drug-reform-comprehensive")
+    negotiation = _payload_for("drug-negotiation-expand")
+    assert package["totals"]["outlays"] == pytest.approx(negotiation["totals"]["outlays"])
+    assert package["totals"]["static_revenue"] == pytest.approx(
+        insulin["totals"]["static_revenue"]
+    )
+    for payload in (insulin, package):
+        assert payload["checks"]["conventional_identity"] is True
+        assert payload["checks"]["dynamic_identity"] is True
+
+
 def test_real_presets_derivation_identities_behavior_and_registry_ids():
     valid_ids = _valid_registry_ids()
-    preset_ids = ("top-rate-39-6", "corporate-28pct", "insulin-cap-universal")
+    preset_ids = ("top-rate-39-6", "corporate-28pct", "drug-negotiation-expand")
     results: dict[str, dict[str, Any]] = {}
 
     for preset_id in preset_ids:
@@ -404,7 +423,7 @@ def test_real_presets_derivation_identities_behavior_and_registry_ids():
     assert "corporate_base_per_receipt_dollar" in corporate["parameters"]
     assert "spending_multiplier_y1" not in corporate["parameters"]
 
-    spending = results["insulin-cap-universal"]
+    spending = results["drug-negotiation-expand"]
     assert spending["module"] == "other"
     assert spending["behavior"] is None
     assert spending["totals"]["outlays"] is not None

@@ -263,6 +263,20 @@ for (const [id, text] of Object.entries(OLDER_FIGURE_REASONS)) {
   CHANGE_REASONS[`2026-12-25:${id}`] = { text, href: `${REPO}/413` };
 }
 
+const DRUG_PRICE_REASONS: Record<string, string> = {
+  "insulin-cap-universal":
+    "The old figure counted Medicare's $35 cap, which has been law since January 2023. The score is now for private insurance alone, from January 2028, as in the Senate's bill",
+  "drug-negotiation-expand":
+    "The old figure repeated one amount every year and gave the added drugs the first round's saving. The score now starts in 2029 and uses what Medicare's second and third rounds saved",
+  "drug-reference-pricing":
+    "The old figure counted savings that Medicare's negotiated prices already bring in. The score now leaves them out",
+  "drug-reform-comprehensive":
+    "The old figure counted Medicare's insulin cap and a 10% discount from drug makers, which are both law already. The score is now for wider negotiation and an insulin cap for private insurance",
+};
+for (const [id, text] of Object.entries(DRUG_PRICE_REASONS)) {
+  CHANGE_REASONS[`2026-12-26:${id}`] = { text, href: `${REPO}/418` };
+}
+
 export function changeReason(item: ChangeItem): { text: string; href: string } | null {
   return CHANGE_REASONS[`${item.date}:${item.id}`] ?? null;
 }

@@ -2365,82 +2365,138 @@ The plan and its outturn are in `planning/lanes/REVIEW_irs_funding.md`.
 
 `DrugPricingPolicy` (`fiscal_model/pharma.py`) scores changes in what prescription drugs
 cost, mostly through Medicare. It counts only the part of a change that reaches the
-federal budget. Each design is one yearly amount that repeats over the window. The four
-drug pages are in the site's group of illustrative figures. Only one of the four designs,
-the insulin cap, has a published score, and the calculator misses it by 39%. Every input
-is transcribed with its document, page and URL in
-`fiscal_model/data_files/pharma/drug_pricing_incidence.csv`.
+federal budget, and only what a proposal adds to today's law. Each design has an amount
+for every fiscal year. Negotiated prices and the insulin cap start in January, so a fiscal
+year takes three quarters of its own calendar year and one quarter of the year before.
+
+| Page | What it scores | FY2026–2035 |
+|---|---|--:|
+| Expand Drug Negotiation | 50 drugs a year from 2029, where the law allows up to 20 | −$76.5B |
+| Insulin Cap for Private Insurance | $35 a month from January 2028 | +$1.2B |
+| International Reference Pricing | Medicare pays no more than 120% of the average price abroad | −$577.3B |
+| Drug Negotiation and Insulin Package | the first two together | −$75.3B |
+
+The four pages are in the site's group of illustrative figures, and no input is set to
+match a published score. Every input is transcribed with its document, page and URL in
+`fiscal_model/data_files/pharma/drug_pricing_incidence.csv`. The plan and the results of
+the December 2026 change to today's law are in
+`planning/lanes/REVIEW_drug_pages_todays_law.md`.
 
 ### Medicare Drug Negotiation
 
 The 2022 Inflation Reduction Act sets negotiated prices for 10 drugs in 2026, up to 15
-more in 2027, up to 15 more in 2028 and up to 20 more in each later year, about 160 by
-2034. The proposal negotiates 50 drugs a year from 2029 on and drops the law's wait of 7
-years after approval (11 for biologics). The saving comes from the drugs it adds:
+more in 2027, up to 15 more in 2028 and up to 20 more in each later year, about 180 by
+2035. The proposal negotiates 50 drugs a year from 2029 on and drops the law's wait of 7
+years after approval (11 for biologics). The saving comes from the drugs it adds, 210 of
+them by 2035:
 
 ```
-Saving per year = Medicare spending on the added drugs
-                  × $6.0B / $56.2B     # saved per dollar of spending, first round
-                  × 77.6%              # federal share of a cut in Part D drug costs
-                  × (1 − 0.2%)         # drugs that would no longer be developed (CBO)
+Saving per calendar year = Medicare spending on the added drugs
+                           × 20.6%         # saved per dollar of spending, rounds two and three
+                           × 77.6%         # federal share of a cut in Part D drug costs
+                           × (1 − 0.2%)    # drugs that would no longer be developed (CBO)
 ```
 
 - **Which drugs.** Medicare negotiates the drugs it spends the most on first, so each drug
   an expansion adds saves less. The calculator reads that decline from the spending that
   the Centers for Medicare & Medicaid Services published for its three rounds: $56.2B on
   10 drugs, $41B on 15 and $27B on 15. A curve through the three points matches each one
-  within 2%.
-- **What negotiation saves.** The $6.0B is the agency's estimate of what the first round's
-  prices would have saved in 2023 on those $56.2B of drugs.
+  within 2%. It has two faults that pull in opposite directions. It holds spending at its
+  2023 to 2025 level, which makes the saving too small. It also gives the smallest drugs
+  more spending than they have, which makes the saving too large: on the curve 390 drugs
+  would cost $370B a year, and Medicare spent
+  [$350B](https://www.kff.org/medicare/key-facts-about-medicare-drug-price-negotiation/) on
+  all its Part B and Part D drugs in 2024.
+- **What negotiation saves.** The second and third rounds together saved $14.0B on $68.1B
+  of spending, or 20.6 cents per dollar. That is after taking off the discounts that
+  manufacturers stop paying once a drug has a negotiated price. The first round saved 10.7
+  cents per dollar. Its ten drugs already carried larger rebates, so the later rounds are
+  the better guide to the drugs that come next.
 - **Whose money it is.** The 77.6% is built from Medicare's payments to drug plans, weighted
   for the benefit as redesigned in 2025 (MedPAC, March 2025). Enrollees keep the rest through
   lower premiums and cost sharing.
 
-The score is −$41.8B over FY2026–2035. Priced the same way, the law's own program saves
-about $74B through 2031, a quarter below CBO's $98.5B. The $237B often quoted for
-negotiation is CBO's total for the law's whole drug-pricing title. No published score of
-this design was found. The closest figure, a saving of $160B over FY2024–2033 in the
-President's FY2024 budget, does not say how many drugs it covers.
+The score is −$76.5B over FY2026–2035: nothing before fiscal 2029, $3.9B in that year and
+$15.7B in 2035. No published score of this design was found. The closest figure, a saving
+of $160B over FY2024–2033 in the President's FY2024 budget, does not say how many drugs it
+covers. Over those years this design saves $46.2B, all of it from 2029 on. The $237B often
+quoted for negotiation is CBO's total for the law's whole drug-pricing title.
+
+**A check on the law's own program.** Priced the same way, with the first three rounds at
+the savings Medicare published, the 2022 law's program comes to −$94.9B over FY2022–2031.
+CBO's estimate of September 2022 was
+[−$98.5B](https://www.cbo.gov/system/files/2022-09/PL117-169_9-7-22.pdf) (Table 1, section
+11001), so the calculator is 3.7% under. The result had been worked out by hand before the
+comparison was registered, and it does not show that the price cuts are right. CBO expected
+prices to fall by about half when it made that estimate. In
+[July 2026](https://www.cbo.gov/publication/62549) it expected cuts of 25% to 50%. It also
+raised its projection of spending on the drugs that are likely to be chosen, and it gave no
+new total.
+
+Two rules of the program are not modeled. A drug leaves it once a generic or a biosimilar
+competes with it, and the July 2025 law widened the exception for drugs that treat rare
+diseases. Medicare's list of drugs for 2029 is due by February 1, 2027, so a law passed
+after that would start later than the page has it.
 
 ### Part D Costs
 
-The comprehensive package adds a 10% discount that manufacturers would pay on brand-name
-drugs in Part D. It takes the program's $281B of drug spending, keeps the 80% that goes to
-brands less the 23% already returned as rebates, and counts the federal share: $281B × 57%
-× 10% × 77.6%, about $12.4B a year.
+The module can price two more changes. No proposal on the site uses either of them.
 
-The module can also price a lower yearly limit on what an enrollee pays. The Department of
-Health and Human Services estimates that the law's $2,000 limit saves enrollees $7.2B in
-2025. Without the law the same people would have paid $14.3B, which is what a limit of zero
-would move to the plans. The calculator draws a straight line between the two amounts and
-charges the budget 74.5% of the cost that moves, so a lower limit adds to the deficit. No
-proposal on the site uses it.
+The first is a discount that manufacturers pay on brand-name drugs in Part D. It takes the
+program's $281B of drug spending, keeps the 80% that goes to brands less the 23% already
+returned as rebates, and counts the federal share. A 10% discount is $281B × 57% × 10% ×
+77.6%, about $12.4B a year. The package page included one until December 26, 2026, although
+it is already law: since January 2025 manufacturers have paid 10% in the first phase of Part
+D and 20% above the out-of-pocket limit
+([CMS](https://www.cms.gov/newsroom/fact-sheets/final-cy-2025-part-d-redesign-program-instructions-fact-sheet)).
+
+The second is a lower yearly limit on what an enrollee pays. The Department of Health and
+Human Services estimates that the law's $2,000 limit saves enrollees $7.2B in 2025. Without
+the law the same people would have paid $14.3B, which is what a limit of zero would move to
+the plans. The calculator draws a straight line between the two amounts and charges the
+budget 74.5% of the cost that moves, so a lower limit adds to the deficit.
 
 ### Insulin Cap
 
-A $35/month insulin cap is a **cost-sharing** cap: it moves part of what a patient pays
-onto the plan, and the federal budget picks up only its share of that shift. The module
-scores that share, not the difference between the retail price and the cap:
+A limit of $35 a month on what a patient pays for insulin is a **cost-sharing** cap. The
+drug costs the same, and part of the patient's cost moves to the insurer. Medicare has had
+this cap since January 2023, under the Inflation Reduction Act, so the page scores one for
+private insurance alone. It starts in January 2028, the date in the INSULIN Act of 2026
+(S. 4189). Insurers pass the cost on in premiums, and employer premiums are not taxed, so
+the government collects less income and payroll tax:
 
 ```
-Federal effect per year = what Part D patients stop paying ($734M, 2020)
-                          × Medicare's share of the basic benefit (74.5%)
-                        + the same shift in private plans, scaled by insulin users (33% / 52%)
-                          × income and payroll tax lost on higher premiums (32%)
+Lost tax per calendar year = what Part D patients would have saved under the cap ($734M, 2020)
+                             × insulin users with private insurance / with Medicare (33% / 52%)
+                             × income and payroll tax lost on higher premiums (32%)
 ```
 
-The $734M and the shares of insulin users are from HHS ASPE, *Report on the Affordability
-of Insulin*; the 74.5% is from MedPAC, *Report to the Congress: Medicare Payment Policy*;
-the 32% is from CBO budget option 58627. The result is a **deficit increase** of about $7B
-over ten years. CBO's 2022 score of H.R. 6833, which put the same cap on Medicare and on
-private plans, is about **$11.4B**: $6.566B of outlays and $4.793B of lost revenue
-(publication 57957). Extra insulin use is not modeled, and neither is growth in insulin
-spending over the window: the $734M is a single 2020 figure held flat.
+That is about $0.15B a year, or **+$1.2B** over FY2026–2035, and it is booked as lower
+revenue. The $734M and the shares of insulin users are from HHS ASPE, *Report on the
+Affordability of Insulin*, and the 32% is from CBO budget option 58627. Extra insulin use is
+not modeled. Neither is growth in insulin spending, because the $734M is a single 2020
+figure held flat.
 
-**Most of this figure is already law.** About $5.5B of the $7B is Medicare's own $35 cap,
-which the Inflation Reduction Act put in place in January 2023, after CBO's score. Only the
-part for private insurance, about $1.5B, would be new. The page will be scored on today's
-law in a change of its own.
+Two CBO estimates from 2022 are set beside the method:
+
+- **Private insurance alone.** The Senate's INSULIN Act of 2022 had a similar cap from
+  January 2023. CBO put its private-insurance part at **+$7.3B** over FY2023–2032: $0.508B
+  of outlays and $6.779B of lost revenue
+  ([publication 58299](https://www.cbo.gov/publication/58299)). The calculator gives +$1.5B
+  on those years, 80% under. Part of the gap is the policy, because that bill also certified
+  insulins and barred rebates on them, which CBO said would raise premiums. The rest is the
+  calculator, which has no figure for what people with private insurance would save and
+  scales Medicare's.
+- **Medicare and private insurance together.** H.R. 6833 capped both, a few months before
+  the Inflation Reduction Act. CBO put it at **+$11.4B** over FY2022–2031: $6.566B of outlays
+  and $4.793B of lost revenue ([publication 57957](https://www.cbo.gov/publication/57957)).
+  The calculator gives +$7.0B over FY2025–2034, 39% under. Medicare's part there is the
+  $734M times Medicare's 74.5% share of the basic benefit (MedPAC, *Report to the Congress:
+  Medicare Payment Policy*).
+
+*Prior specification, corrected 2026-12-26:* the page scored the cap for Medicare and private
+insurance together, +$7.0B, although about $5.5B of that was already law, and booked all of
+it as spending.
 
 *Prior specification, corrected 2026-09-01:* the module booked the whole
 `($6,000 − $420) × 8.4M` retail differential as a federal outlay reduction, and
@@ -2448,10 +2504,10 @@ extending the cap to private insurance *raised* the modeled federal saving 2.5×
 
 ### International Reference Pricing
 
-Referencing Medicare drug prices to an international benchmark is scored on a
-**net-price, brand-only, federal-share** basis. US unbranded generics are
-*cheaper* than the OECD comparison (67% of comparison-country prices) and cannot
-contribute savings, so only brand molecules are referenced; and the price ratio
+The proposal limits what Medicare pays for a brand-name drug to 120% of the average price
+in other OECD countries. It is scored on a **net-price, brand-only, federal-share** basis. US
+unbranded generics are *cheaper* than the OECD comparison (67% of comparison-country prices)
+and cannot contribute savings, so only brand molecules are referenced; and the price ratio
 applied is RAND's **net** brand ratio of **3.08** — US brand-name originator
 prices at 422% of 33 OECD comparison countries before rebates, less a 37.2%
 gross-to-net adjustment (RAND RR-A788-3 / ASPE, *International Prescription Drug
@@ -2466,13 +2522,17 @@ and no brand/generic split.
 
 The cap reaches only the 87% of brand-name sales that have a foreign price to compare with
 (RAND's coverage tables), and 3.8% comes off for drugs that would never reach the market
-(CBO's letter on H.R. 3, October 2019). The score is −$801.0B over FY2026–2035. The closest
-published figure is CBO's $456B over 2020–2029 for H.R. 3 (publication 55936), which covered
-selected drugs only and came before the 2022 law.
+(CBO's letter on H.R. 3, October 2019). That comes to $801.0B over FY2026–2035, which was
+the page's score until December 26, 2026. The prices that Medicare negotiates under the 2022
+law already save about $224B of it, so the score is now −$577.3B. The closest published
+figure is CBO's $456B over 2020–2029 for H.R. 3 (publication 55936), which covered selected
+drugs only and came before the 2022 law.
 
 **What it leaves out.** People would use more of a drug whose price falls, and the module
-does not model that, because no usable published estimate of the response was found. It also
-does not take out the prices that Medicare already negotiates under the 2022 law.
+does not model that, because no usable published estimate of the response was found. Drug
+spending is held at its 2023 level, $281B in Part D before rebates. MedPAC puts 2025 at
+[$351B](https://www.medpac.gov/wp-content/uploads/2026/09/Tab-C-Part-D-Sept-2026.pdf), so
+the score is low on that account.
 
 ---
 
@@ -3062,11 +3122,13 @@ membership of both tiers and is the only place it should be read from.
 
 ### Tier 2b — Unfitted module reconstructions (target never fitted to)
 
-**48 policies, mean absolute error 29.4%, median 29.5%; 12 of 48 within 15%, 21 of
-48 within 25%** (2026-12-24; with the two withdrawn targets held in at the error they
-carried, 50 at 44.1%). Two of the 48 rows have a figure no document prints, and the other 46
-read 29.6%. It read 51 at 33.6% the day before, and three things made most of the
-difference:
+**50 policies, mean absolute error 29.9%, median 29.5%; 13 of 50 within 15%, 22 of
+50 within 25%** (2026-12-26; with the two withdrawn targets held in at the error they
+carried, 52 at 44.0%). Two of the 50 rows have a figure no document prints, and the other 48
+read 30.1%. It read 48 at 29.4% until that day, when the drug method was compared with two
+CBO estimates for the first time: 3.7% under for the 2022 law's negotiation program and
+80.1% under for an insulin cap in private insurance. On December 24 it had fallen from 51 at
+33.6%, and three things made most of the difference:
 
 - **One comparison figure.** The steel and aluminum tariff had been set beside $60B, which no
   document prints. Tax Foundation's $123.9B took that row from 258.1% to 73.4% with no change
@@ -3077,9 +3139,9 @@ difference:
   set from an existing figure for the policy. Six are worked out now and stayed, and most of
   their gaps grew. The other six went to Tier 2a. The average rose by 1.2 points.
 
-Seven rows for parts of the 2017 tax law had left the day before, because the calculator now
+Seven rows for parts of the 2017 tax law had left on December 23, because the calculator now
 carries published amounts for them. With all thirteen put back at the error they last had as
-tests, the tier reads 61 at 28.4%. The paragraphs below describe earlier states of the tier, when
+tests, the tier reads 63 at 28.8%. The paragraphs below describe earlier states of the tier, when
 it held 34 rows at 57.9%. **Wave 7's PR #131 moved this tier on accuracy and not on
 composition** — the same 34 rows sit in it either side, so 57.6% → 57.9% is
 like-for-like and the whole 0.33pp is `repeal_ptc` going **18.5% → 29.6%** when
@@ -3310,10 +3372,10 @@ is one model change and one provenance fix pulling against each other, and Wave
 |---|---|--:|--:|--:|
 | 1 — out-of-sample, pre-registered | prediction | 44 | **11.5%** | 9.1% |
 | 2a — calibrated, fitted | bookkeeping: published amounts, or amounts set from an existing figure | 22 | **8.2%** | 4.6% |
-| 2b — unfitted module reconstructions | scores worked out from data and published inputs | 48 | **29.4%** | 29.5% |
+| 2b — unfitted module reconstructions | scores worked out from data and published inputs | 50 | **29.9%** | 29.5% |
 | 2c — calibrated, leave-one-out | how much of the calibration is structure | 19 | **31.5%** | 22.9% |
 
-*The table is as of 2026-12-24. The rest of this section describes the tiers as they
+*The table is as of 2026-12-26. The rest of this section describes the tiers as they
 stood in September 2026.* Two of the four changed population in Wave 4 and again in PRs #119 and #122, so the
 constant-population readings belong next to them: **Tier 2a is 23 at 7.7%, 21/23
 within 15%** with the sweep's two reclassified rows held in place (28 at 8.0% with

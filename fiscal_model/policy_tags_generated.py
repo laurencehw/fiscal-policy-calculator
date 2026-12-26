@@ -358,10 +358,10 @@ POLICY_TAGS: dict[str, dict[str, str]] = {
         'generational': 'current',
     },
     'insulin-cap-universal': {
-        'direction': 'add_spending',
+        'direction': 'cut_revenue',
         'progressivity': 'not_modeled',
-        'govt_size': 'grow',
-        'base': 'transfer',
+        'govt_size': 'neutral',
+        'base': 'individual',
         'generational': 'current',
     },
     'drug-reference-pricing': {
@@ -788,10 +788,10 @@ TAG_SOURCES: dict[str, dict[str, str]] = {
         'generational': 'override',
     },
     'insulin-cap-universal': {
-        'direction': 'derived:deficit_sign',
+        'direction': 'override',
         'progressivity': 'override',
-        'govt_size': 'derived:direction',
-        'base': 'derived:policy_module',
+        'govt_size': 'override',
+        'base': 'override',
         'generational': 'override',
     },
     'drug-reference-pricing': {

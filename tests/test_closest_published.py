@@ -126,27 +126,85 @@ def _limitations(preset_id: str) -> str:
     return " ".join(PUBLIC_LIMITATIONS[preset_id])
 
 
+def _page_score(preset_id: str) -> float:
+    policy, use_real_data = _build_preset_policy(label_for_preset_id(preset_id))
+    scorer = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR, use_real_data=use_real_data)
+    return float(sum(scorer.score_policy(policy).final_deficit_effect))
+
+
+def _row_score(policy: pharma.DrugPricingPolicy) -> float:
+    scorer = FiscalPolicyScorer(start_year=policy.start_year, use_real_data=False)
+    return float(sum(scorer.score_policy(policy).final_deficit_effect))
+
+
 def test_the_negotiation_page_checks_the_method_on_the_law_cbo_scored():
+    law = pharma.create_negotiation_2022_law()
+    assert law.start_year == 2022
+    saving = -_row_score(law)
+    assert round(saving) == 95
+    assert abs(1 - saving / 98.5) < 0.05
+    assert pharma.current_law_negotiated_molecules(2035) == 180
+    assert round(100 * pharma.negotiation_saving_rate(), 1) == 20.6
+    text = _limitations("drug-negotiation-expand")
+    for figure in (
+        "$95B through 2031",
+        "close to CBO's $98.5B",
+        "By 2035 the law reaches about 180 drugs and the expansion 390",
+        "20.6 cents per dollar",
+    ):
+        assert figure in text
+    # The page's design on the years of the FY2024 budget's $160B.
+    expansion = pharma.create_expand_drug_negotiation()
+    same_years = -sum(expansion.estimate_cost_effect_for_year(year) for year in range(2024, 2034))
+    assert round(same_years) == 46
+    assert "$160B over FY2024-2033" in text
+    assert "Over those years this design saves about $46B" in text
+
+
+def test_the_negotiation_page_says_where_its_spending_curve_breaks():
+    """KFF puts what Medicare spent on all drugs in 2024 at $350B, Part B and Part D
+    together (https://www.kff.org/medicare/key-facts-about-medicare-drug-price-negotiation/)."""
+    policy = pharma.create_expand_drug_negotiation()
+    assert policy.first_expanded_year == 2029
+    negotiated = policy._policy_negotiated_molecules(2035, policy.first_expanded_year)
+    assert negotiated == 390
+    assert pharma.negotiated_gross_spending(negotiated) > 350
+    text = _limitations("drug-negotiation-expand")
+    assert "the 390 drugs negotiated by 2035" in text
+    assert "The expansion starts with the prices for 2029" in text
+
+
+def test_the_withdrawn_negotiation_row_says_what_a_later_drug_saves():
+    from fiscal_model.validation.scenarios import PHARMA_VALIDATION_SCENARIOS_COMPARE
+
     base = pharma.PHARMA_BASELINE
-    saved_per_dollar = (
+    first_round = (
         base["negotiation_cycle1_saving_billions"] / base["negotiation_cycle1_gross_billions"]
     )
-    through_2031 = sum(
-        pharma.negotiated_gross_spending(pharma.current_law_negotiated_molecules(year))
-        for year in range(2026, 2032)
-    )
-    saving = through_2031 * saved_per_dollar * pharma.part_d_federal_share()
-    assert round(saving) == 74
-    assert 0.23 < 1 - saving / 98.5 < 0.27
-    assert pharma.current_law_negotiated_molecules(2034) == 160
-    text = _limitations("drug-negotiation-expand")
-    for figure in ("$74B through 2031", "a quarter below CBO's $98.5B", "160 drugs by 2034"):
-        assert figure in text
-    # The page's own score beside the FY2024 budget's $160B.
-    policy, use_real_data = _build_preset_policy(label_for_preset_id("drug-negotiation-expand"))
-    scorer = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR, use_real_data=use_real_data)
-    assert 0.24 < -sum(scorer.score_policy(policy).final_deficit_effect) / 160 < 0.27
-    assert "$160B over FY2024-2033" in text and "about a quarter of that" in text
+    assert round(100 * first_round, 1) == 10.7
+    text = " ".join(PHARMA_VALIDATION_SCENARIOS_COMPARE["expand_drug_negotiation"]["limitations"])
+    assert "20.6 cents per dollar" in text and "the first round saved 10.7" in text
+
+
+def test_the_drug_pages_say_how_far_the_insulin_cap_is_from_cbos_figure():
+    """CBO's two lines for private insurance come to $7.287B over FY2023-2032."""
+    cap = pharma.create_private_insulin_cap(first_year=2023, start_year=2023)
+    assert 0.17 < _row_score(cap) / 7.287 < 0.23
+    for preset_id in (
+        "drug-negotiation-expand",
+        "drug-reference-pricing",
+        "insulin-cap-universal",
+        "drug-reform-comprehensive",
+    ):
+        assert "gives about a fifth of it" in _limitations(preset_id), preset_id
+    page = PRESET_POLICIES[label_for_preset_id("insulin-cap-universal")]["description"]
+    assert "about a fifth of that on the same years" in page
+
+
+def test_the_drug_package_is_the_sum_of_two_pages():
+    parts = _page_score("drug-negotiation-expand") + _page_score("insulin-cap-universal")
+    assert _page_score("drug-reform-comprehensive") == pytest.approx(parts)
+    assert "the sum of two other pages" in _limitations("drug-reform-comprehensive")
 
 
 @pytest.mark.parametrize(

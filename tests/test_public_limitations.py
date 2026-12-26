@@ -55,7 +55,7 @@ def test_the_audit_boilerplate_is_gone_from_every_result():
 
 def test_a_preset_without_a_row_does_not_inherit_its_neighbours_targets():
     cred = get_credibility_for_result(
-        point_estimate=-158.9, policy_name=resolve_preset("drug-reform-comprehensive")
+        point_estimate=-75.3, policy_name=resolve_preset("drug-reform-comprehensive")
     )
     assert cred is not None
     text = " ".join(cred.limitations)

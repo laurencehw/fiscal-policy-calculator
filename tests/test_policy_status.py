@@ -5,6 +5,7 @@ from __future__ import annotations
 from fiscal_model.app_data import PRESET_POLICIES
 from fiscal_model.policy_status import (
     COMPLETE_LIST_STATUS_AS_OF,
+    DRUG_STATUS_AS_OF,
     LAW_BEFORE_2022_ACT,
     POLICY_STATUS_MAP,
     STATUS_AS_OF,
@@ -60,7 +61,7 @@ def test_a_design_made_for_the_calculator_says_so():
     for name in made:
         status = POLICY_STATUS_MAP[name]
         assert "for the calculator" in status.note, name
-        assert status.as_of == COMPLETE_LIST_STATUS_AS_OF > STATUS_AS_OF, name
+        assert status.as_of >= COMPLETE_LIST_STATUS_AS_OF > STATUS_AS_OF, name
     # Senator Warren's bill is a tax on net worth, not a surtax on income.
     surtax = PRESET_POLICIES["3-Point Surtax on Income Above $2M"]
     assert surtax["rate_change"] == 3.0
@@ -68,20 +69,39 @@ def test_a_design_made_for_the_calculator_says_so():
     assert "net worth" in POLICY_STATUS_MAP["3-Point Surtax on Income Above $2M"].note
 
 
-def test_medicares_part_is_most_of_the_insulin_score():
-    """The note says so, and that part has been law since January 2023."""
-    from dataclasses import replace
+def test_the_insulin_page_leaves_medicares_cap_out():
+    """Medicare's own cap has been law since January 2023. Until 26 December 2026 the
+    page counted it, and most of its score was that part."""
+    from fiscal_model.preset_handler import create_policy_from_preset
 
-    from fiscal_model.pharma import create_insulin_cap_all
+    label = "💊 Insulin Cap for Private Insurance ($7B)"
+    policy = create_policy_from_preset(PRESET_POLICIES[label])
+    assert policy.extend_to_private and not policy.insulin_medicare_part
+    assert policy.insulin_cap_first_year == 2028
+    status = get_policy_status(label)
+    assert status.status == "proposed"
+    for words in ("S. 4189", "Medicare's own cap took effect in January 2023"):
+        assert words in status.note
+    assert "from January 2028" in PRESET_POLICIES[label]["description"]
 
-    both = create_insulin_cap_all()
-    medicare_only = replace(both, extend_to_private=False)
-    whole = both._estimate_insulin_cap_deficit_effect()
-    medicare = medicare_only._estimate_insulin_cap_deficit_effect()
-    assert whole > 0
-    assert 0.5 < medicare / whole < 1
-    note = get_policy_status("💊 Universal Insulin Cap ($11B)").note
-    assert "most of this score is that part" in note
+
+def test_the_drug_package_leaves_out_what_is_already_law():
+    from fiscal_model.preset_handler import create_policy_from_preset
+
+    label = "💊 Drug Negotiation and Insulin Package"
+    policy = create_policy_from_preset(PRESET_POLICIES[label])
+    assert not policy.insulin_medicare_part
+    assert not policy.manufacturer_discount_pct
+    note = get_policy_status(label).note
+    for words in ("Medicare's own insulin cap, since January 2023", "since January 2025"):
+        assert words in note
+
+
+def test_the_drug_price_entries_are_dated_together():
+    drugs = [name for name, preset in PRESET_POLICIES.items() if preset.get("is_pharma")]
+    assert len(drugs) == 4
+    for name in drugs:
+        assert POLICY_STATUS_MAP[name].as_of == DRUG_STATUS_AS_OF > STATUS_AS_OF, name
 
 
 def test_tcja_extension_is_superseded():

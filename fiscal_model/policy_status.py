@@ -90,6 +90,14 @@ options were read again. What they say was checked in:
   H.R. 1834, and EY on the Senate vote of 26 July 2017;
 - Treasury on the budget for fiscal 2017 (9 February 2016), and CRS IN12686 on the
   limit on itemized deductions from 2026.
+
+On 26 December 2026 the four drug-price entries were read again, because their pages
+moved onto today's law. They are worded to stay true after the bills they name lapse.
+Checked in: the texts of S. 1836 and of S. 4189 as reported; AJMC and Medical Daily on
+the health package Congress passed on 20 December 2026 (H.R. 11321), which left the
+insulin bill out; CMS on the negotiated prices for 2028, on the manufacturer discounts
+in Part D since January 2025 and on the GLOBE model; and KFF on insulin caps
+(20 November 2026).
 """
 
 from __future__ import annotations
@@ -113,6 +121,9 @@ IRS_FUNDING_STATUS_AS_OF = "2026-12-24"
 #: When the list was completed: the date of the last sixteen entries and of the ones
 #: read again that day.
 COMPLETE_LIST_STATUS_AS_OF = "2026-12-25"
+
+#: When the four drug-price entries were last checked.
+DRUG_STATUS_AS_OF = "2026-12-26"
 
 #: What the five tariff scores are changes from, as a phrase that completes
 #: "measured against ...".
@@ -208,6 +219,11 @@ def _tariff(status: str, note: str) -> PolicyStatus:
 def _complete_list(status: str, note: str) -> PolicyStatus:
     """An entry written or read again on the day the list was completed."""
     return PolicyStatus(status, note, as_of=COMPLETE_LIST_STATUS_AS_OF)
+
+
+def _drug_prices(status: str, note: str) -> PolicyStatus:
+    """A drug-price entry, dated on its own."""
+    return PolicyStatus(status, note, as_of=DRUG_STATUS_AS_OF)
 
 
 POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
@@ -528,30 +544,33 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         "dollar, and this score does not count that.",
     ),
     # ── Drug prices ──────────────────────────────────────────────────────
-    "💊 Expand Drug Negotiation": _complete_list(
+    "💊 Expand Drug Negotiation": _drug_prices(
         "proposed",
-        "The SMART Prices Act (S. 1836, May 2025) would have Medicare negotiate 50 "
-        "drugs a year from 2028 and shorten the wait for newer drugs to three years. "
-        "This page drops the wait altogether.",
+        "The SMART Prices Act (S. 1836), introduced in May 2025, has Medicare negotiate "
+        "50 drugs a year from 2028 and shortens the wait for newer drugs to three years. "
+        "This page starts with the prices for 2029, because those for 2028 are already "
+        "set, and it drops the wait altogether.",
     ),
-    "💊 Universal Insulin Cap ($11B)": _complete_list(
-        "partially",
-        "Medicare's part of this cap has been law since January 2023 (the Inflation "
-        "Reduction Act of 2022), and most of this score is that part. The part for "
-        "private insurance is in the INSULIN Act of 2026 (S. 4189), which the Senate "
-        "health committee approved in July 2026. It would start in 2028.",
+    "💊 Insulin Cap for Private Insurance ($7B)": _drug_prices(
+        "proposed",
+        "The INSULIN Act of 2026 (S. 4189) has a cap like this one, at \\$35 a month or "
+        "a quarter of the price after rebates, whichever is lower. The Senate health "
+        "committee approved it in July 2026, and the health package Congress passed that "
+        "December left it out. Medicare's own cap took effect in January 2023, under the "
+        "Inflation Reduction Act of 2022.",
     ),
-    "💊 International Reference Pricing": _complete_list(
+    "💊 International Reference Pricing": _drug_prices(
         "partially",
         "No limit like this is law. From January 2027 Medicare's GLOBE model ties "
         "rebates on some drugs given in doctors' offices to prices abroad, for about a "
         "quarter of the people in traditional Medicare. H.R. 3, which passed the House "
         "in December 2019, set the same 120% limit for selected drugs only.",
     ),
-    "💊 Comprehensive Drug Reform": _complete_list(
+    "💊 Drug Negotiation and Insulin Package": _drug_prices(
         "hypothetical",
-        "This package was put together for the calculator. Medicare's part of the "
-        "insulin cap has been law since January 2023.",
+        "This package was put together for the calculator. It leaves out two things that "
+        "are already law: Medicare's own insulin cap, since January 2023, and a 10% "
+        "discount from the makers of brand-name drugs in Part D, since January 2025.",
     ),
     # ── Designs made for the calculator ──────────────────────────────────
     "Progressive Millionaire Tax": _complete_list(

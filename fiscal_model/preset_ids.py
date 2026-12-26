@@ -112,9 +112,9 @@ PRESET_ID_BY_LABEL: dict[str, str] = {
     "🔍 Add $5B a Year for IRS Audits": "irs-enforcement-high-income",
     # Drug pricing
     "💊 Expand Drug Negotiation": "drug-negotiation-expand",
-    "💊 Universal Insulin Cap ($11B)": "insulin-cap-universal",
+    "💊 Insulin Cap for Private Insurance ($7B)": "insulin-cap-universal",
     "💊 International Reference Pricing": "drug-reference-pricing",
-    "💊 Comprehensive Drug Reform": "drug-reform-comprehensive",
+    "💊 Drug Negotiation and Insulin Package": "drug-reform-comprehensive",
     # Trade / tariffs
     "🏭 Trump Universal 10% Tariff (-$2.17T)": "tariff-universal-10pct",
     "🏭 Trump 60% China Tariff (-$650B)": "tariff-china-60pct",
@@ -229,7 +229,7 @@ SCORE_ONLY_ALIAS_ID_BY_LABEL: dict[str, str] = {
 #: :data:`SCORE_ONLY_ALIAS_ID_BY_LABEL`.
 LEGACY_LABEL_ALIASES: dict[str, str] = {
     "🔍 High-Income Enforcement (-$250B)": "🔍 Add $5B a Year for IRS Audits",
-    "💊 Comprehensive Drug Reform (-$600B)": "💊 Comprehensive Drug Reform",
+    "💊 Comprehensive Drug Reform (-$600B)": "💊 Drug Negotiation and Insulin Package",
     "🌱 Carbon Tax \\$25/ton (-$1.0T)": "🌱 Carbon Tax \\$25/ton",
     "🌱 Extend IRA Credits Beyond 2032 ($400B)": "🌱 Extend IRA Credits Beyond 2032",
     "⚖️ Repeal Corporate AMT (-$220B)": "⚖️ Repeal Corporate AMT (+$220B)",
@@ -317,6 +317,11 @@ LEGACY_LABEL_ALIASES: dict[str, str] = {
     # tax cut goes to the highest-income fifth. The new names say what is scored.
     "Warren Ultra-Millionaire Surtax": "3-Point Surtax on Income Above $2M",
     "Middle Class Tax Cut": "2-Point Rate Cut on Income Above $50K",
+    # 2026-12-26, lane REVIEW-drug-pages: Medicare's own insulin cap and the
+    # discounts drug makers pay in Part D are already law, so the two pages stopped
+    # counting them, and their names say what is left.
+    "💊 Universal Insulin Cap ($11B)": "💊 Insulin Cap for Private Insurance ($7B)",
+    "💊 Comprehensive Drug Reform": "💊 Drug Negotiation and Insulin Package",
 }
 
 #: Scorable presets first, then the Build-local score-only ids.
