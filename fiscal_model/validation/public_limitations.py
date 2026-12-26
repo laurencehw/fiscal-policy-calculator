@@ -602,7 +602,9 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "CBO's figure is for a 2022 bill that also barred rebates on the insulins it "
         "covered, which CBO said would raise premiums. Its cap was $35 or a quarter of "
         "the price after rebates, whichever was lower, and the calculator uses $35. "
-        "Part of the gap comes from these differences in the policy.",
+        "Part of the gap comes from these differences in the policy. For the "
+        "comparison the calculator starts the cap in January 2023, as that bill "
+        "would have.",
         "Insulin has become cheaper for many patients since then. Makers announced cuts "
         "in list prices in 2023, and by October 2026, 29 states and the District of "
         "Columbia capped what some private plans may charge. The score does not take "
