@@ -1,59 +1,60 @@
 import type { Metadata } from "next";
-import { trackerGroups, trackerIndex } from "@/lib/data";
-import { TrackerLists } from "@/components/TrackerLists";
-import type { TrackerRow } from "@/lib/types";
+import Link from "next/link";
+import { TrackerList } from "@/components/TrackerLists";
+import { trackerIndex } from "@/lib/data";
 import { pageMeta } from "@/lib/meta";
-import { longDate } from "@/lib/share";
 
 export const metadata: Metadata = pageMeta({
   title: "Bill tracker",
-  description: "Bills in Congress with a CBO ten-year cost estimate.",
+  description: "What the Congressional Budget Office says bills in Congress would do to the deficit, from its own documents.",
   path: "/tracker",
 });
 
-/** Only the fields the list shows, so the page does not ship every bill's sponsor and latest action. */
-function slim(row: TrackerRow): TrackerRow {
-  return {
-    id: row.id,
-    congress: row.congress,
-    chamber: row.chamber,
-    type: row.type,
-    number: row.number,
-    title: row.title,
-    sponsor: "",
-    introduced: null,
-    latest_action: null,
-    latest_action_date: null,
-    status: row.status,
-    url: row.url,
-    cbo_ten_year_billions: row.cbo_ten_year_billions,
-  };
-}
-
-function day(iso: string | null): string {
-  return iso ? longDate(iso.slice(0, 10)) : "";
-}
-
 export default function Tracker() {
-  const index = trackerIndex();
-  const { cbo } = trackerGroups(index);
+  const { rows } = trackerIndex();
   return (
     <>
       <header>
         <span className="eyebrow">Bill tracker</span>
-        <h1>Bills with a CBO cost estimate</h1>
+        <h1>What CBO says bills would do to the deficit</h1>
         <p className="sentence">
-          Of {index.bills.toLocaleString("en-US")} bills in the 119th Congress followed nightly,{" "}
-          {cbo.length.toLocaleString("en-US")} have a ten-year cost estimate from the Congressional Budget Office. A
-          positive figure adds to the deficit and a negative one reduces it. Updated {day(index.last_update)}.
+          These are {rows.length} cost estimates by the Congressional Budget Office (CBO) for bills of the 119th
+          Congress, largest first. I read each amount in CBO&apos;s own document. A positive figure adds to the deficit
+          and a negative one reduces it. The list is not complete, and{" "}
+          <a href="https://www.cbo.gov/cost-estimates">CBO&apos;s own list</a> has the rest.
         </p>
         <p className="note">
-          I do not publish automated readings of the bills CBO has not scored, because a bill summary rarely holds the
-          detail a score needs.
+          Until December 26, 2026, this page credited CBO with amounts for 147 bills, and most of them belonged to
+          other bills. Please don&apos;t use a figure you copied from it before then.{" "}
+          <Link href="/changes#corrections">What was wrong</Link>
         </p>
       </header>
 
-      <TrackerLists cbo={cbo.map(slim)} />
+      <TrackerList rows={rows} />
+
+      <section>
+        <h2>How to read the list</h2>
+        <p>
+          Each estimate covers the fiscal years shown and the version of the bill named beside it. Where CBO has
+          estimated a bill more than once, I list its newest estimate. A bill can change after CBO writes, so check that
+          the version is the one you mean.
+        </p>
+        <p>
+          Some bills only authorize spending, and Congress would still have to approve the money in a later
+          appropriation. CBO leaves that spending out of the effect on the deficit. Where it gives an amount, I print it
+          beside the effect.
+        </p>
+        <p>
+          The status is a bill&apos;s last step in my copy of congress.gov&apos;s records, and the copy can miss one. A
+          bill&apos;s number links to the current record. What a bill would do can also pass inside another bill, and a
+          note says so where I know of it. The 119th Congress ends on January 3, 2027, and a bill that is not law by
+          then lapses.
+        </p>
+        <p>
+          I do not publish automated readings of the bills CBO has not scored, because a bill summary rarely holds the
+          detail a score needs.
+        </p>
+      </section>
     </>
   );
 }
