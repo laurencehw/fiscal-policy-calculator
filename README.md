@@ -388,7 +388,7 @@ Policy Definition → Static Scoring → Behavioral Offset (ETI) → Dynamic Fee
 | `constants.py` | Shared constants, each marked as published or as the module's own |
 | `parameter_registry.py` | The parameters on the website's Parameters page, each with its source or marked as an assumption |
 | `classroom/` | Assignment engine, feedback, PDF export |
-| `bill_tracker/` | the checked list of CBO estimates, congress.gov pipeline, LLM extraction, SQLite |
+| `bill_tracker/` | The checked list of CBO estimates and each listed bill's record on congress.gov, plus the older app's bill database and its language-model prototype |
 | `assistant/` | Ask assistant — system prompt, tool schemas, BM25 search over the sections of `assistant/knowledge/*.md` and the site's exported proposals, citation post-processor, cost meter, sqlite rate limiter, admin dashboard queries, share-link encoding |
 
 ### Data sources
@@ -399,7 +399,7 @@ Policy Definition → Static Scoring → Behavioral Offset (ETI) → Dynamic Fee
 - **JCT and Treasury** — Estimates of what tax breaks cost, where a proposal starts from one
 - **FRED** — Holders of the federal debt for the site's Budget page, and look-ups by the Ask assistant (St. Louis Fed). No score uses it: GDP comes from CBO's tables
 - **CBO Baseline** — 10-year revenue, spending, and deficit projections, **transcribed from CBO's own tables** in the [`US-CBO/cbo-data`](https://github.com/US-CBO/cbo-data) repository, pinned by commit and verified by SHA-256 per file. The default February 2026 vintage is [publication 61882](https://www.cbo.gov/publication/61882), *The Budget and Economic Outlook: 2026 to 2036*, through CBO's 51118 data release; it reproduces that report's own headlines (FY2026 -\$1,852.7B, FY2027-2036 -\$24,406.0B, FY2036 -\$3,115.4B). The app quotes **-\$23,143.3B** because it sums the same table over its own **FY2026-2035** window — CBO's headline ten-year window is FY2027-2036, so the two are different decades of one table rather than a disagreement. `VINTAGE_SOURCING` grades every vintage **per line**: February 2024's economic path is transcribed but CBO publishes no `ten_year_budget` file for that edition, so its budget levels remain a reconstruction and **its debt/GDP ratio is a mixture that should not be quoted**.
-- **congress.gov API** — Active bill text and status (Bill Tracker)
+- **congress.gov API** — The last step of each bill on the Bill tracker's list, read every night
 - **Anthropic Claude API** — Powers the Ask assistant (Sonnet 4.6 for answers, Haiku for follow-up suggestions). Optional — the rest of the app works without it.
 
 ---
@@ -516,7 +516,7 @@ The range for taxable income is the one in Saez, Slemrod and Giertz (2012). The 
 | Social Security wage statistics | 2025 | Once a year |
 | CBO Baseline | February 2026 (publication 61882, transcribed from `US-CBO/cbo-data`) | When CBO publishes a new projection ([steps](docs/BASELINE_ROLLOVER.md)) |
 | FRED macro data | Live / cached / bundled seed | Daily when API key is set; bundled seed covers offline smoke/readiness paths and warns after 120 days |
-| congress.gov bills | Live | Every night (`.github/workflows/update-bills.yml`) |
+| congress.gov, for the bills on the tracker's list | The last night it answered; an older reading carries its date | Every night (`.github/workflows/update-bills.yml`) |
 
 ### Manuscript readiness
 
@@ -634,7 +634,7 @@ fiscal-policy-calculator/
 │   ├── validation/           # CBO score comparison framework
 │   └── constants.py          # Shared constants
 ├── classroom/                # Assignment engine, feedback, PDF export
-├── bill_tracker/             # congress.gov pipeline, LLM extraction
+├── bill_tracker/             # CBO's estimates of listed bills and where each bill stands
 ├── notebooks/                # A worked example of the library
 ├── scripts/                  # Data transcription, validation reports, the nightly export
 ├── tests/                    # Automated test suite

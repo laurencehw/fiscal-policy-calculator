@@ -1,8 +1,9 @@
 """
-Streamlit tab: Real-Time Bill Tracker.
+Streamlit tab: the older app's bill tracker.
 
-Displays active legislation with CBO scores, calculator estimates,
-and freshness indicators. Connects to SQLite bill database.
+Shows a copy of congress.gov's records in a SQLite database, with CBO's
+estimates and the calculator's. Nothing has written the copy since December
+2026: the nightly job reads only the bills on the website's list.
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ import logging
 import os
 import sqlite3
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -24,6 +25,8 @@ if TYPE_CHECKING:
 DEFAULT_DB_PATH = Path(__file__).parent.parent.parent.parent / "fiscal_model" / "data_files" / "bills.db"
 POPULATED_DB_PATH = Path(__file__).parent.parent.parent.parent / "fiscal_model" / "data_files" / "bills_populated.db"
 DEMO_DATA_PATH = Path(__file__).parent.parent.parent.parent / "fiscal_model" / "data_files" / "bill_tracker_demo.json"
+#: The website's list, whose bills the nightly job does read.
+WEBSITE_TRACKER = "https://fiscal.lwilsesamson.com/tracker"
 
 
 def render_bill_tracker_tab(st_module: Any, db_path: str | None = None) -> None:
@@ -94,101 +97,15 @@ def render_bill_tracker_tab(st_module: Any, db_path: str | None = None) -> None:
 # Sub-renderers
 # ------------------------------------------------------------------
 
-def _is_operator_view(st_module: Any) -> bool:
-    """Whether this request carries the ``?admin=<token>`` operator gate.
-
-    Reuses the assistant's admin check so the tracker's runbook is visible on
-    exactly the same terms as the admin dashboard.
-    """
-    try:
-        from fiscal_model.assistant.admin import is_admin_request
-    except Exception:  # pragma: no cover — defensive
-        return False
-
-    try:
-        query_params = st_module.query_params
-    except AttributeError:  # older Streamlit / test fakes
-        try:
-            query_params = st_module.experimental_get_query_params()
-        except Exception:
-            return False
-    except Exception:  # pragma: no cover — defensive
-        return False
-
-    try:
-        return bool(is_admin_request(query_params))
-    except Exception:  # pragma: no cover — defensive
-        return False
-
-
 def _render_no_db_state(st_module: Any) -> None:
-    """Shown when the database hasn't been populated yet.
-
-    User-facing copy states the *condition*, not the fix: "run
-    ``python scripts/update_bills.py``" is an instruction only the deployment
-    operator can act on, so it lives in the log line and the operator runbook
-    below (see :func:`_render_update_instructions`).
-    """
-    st_module.warning(
-        "Live legislation data is not available on this deployment — "
-        "data refresh pending."
-    )
-    logging.getLogger(__name__).info(
-        "Bill database not found; populate it with `python scripts/update_bills.py` "
-        "(see the operator runbook in the Tracker page)."
-    )
-    _render_update_instructions(st_module)
-
-
-def _render_update_instructions(st_module: Any) -> None:
-    """Operator runbook for the update pipeline — gated on ``?admin=<token>``.
-
-    This is developer documentation (API keys, shell commands, a cron line).
-    Showing it to a visitor who cannot run any of it is noise; showing it to
-    the operator is the whole point. Everyone else sees the "data refresh
-    pending" notice above.
-    """
-    if not _is_operator_view(st_module):
-        return
-
-    with st_module.expander("Operator runbook — populate the bill database"):
-        st_module.markdown(
-            """
-**1. Get a congress.gov API key** (free):
-   Register at [api.congress.gov/sign-up](https://api.congress.gov/sign-up/)
-
-**2. Set environment variables:**
-```bash
-export CONGRESS_API_KEY=your_key_here
-export ANTHROPIC_API_KEY=your_key_here  # for provision extraction
-```
-
-**3. Run the update pipeline:**
-```bash
-python scripts/update_bills.py --verbose
-```
-
-CBO's amounts are not fetched. They come from `bill_tracker/cbo_estimates_read.csv`,
-where each one was read in CBO's own document.
-
-This fetches \\~100–250 fiscal bills from the 119th Congress, runs LLM-based
-provision extraction (Claude Haiku, \\~$0.001/bill), and scores each bill
-using the calculator's existing pipeline.
-
-**For daily updates**, set a cron job:
-```
-0 6 * * * cd /path/to/app && python scripts/update_bills.py
-```
-            """
-        )
+    """Shown when no bill data can be read."""
+    st_module.warning(f"The bill data is not available here. The current list is at {WEBSITE_TRACKER}.")
 
 
 def _render_global_freshness_banner(st_module: Any, db: Any) -> bool:
-    """Render one dataset-level staleness banner; True when data is stale.
+    """Say once that this copy is no longer updated; True when it did.
 
-    When the whole database is old, every card used to repeat the same
-    (doubled-glyph) warning 100 times. One dated banner carries the message;
-    per-card warnings are suppressed while it is shown.
+    The cards then leave out their own warnings about the data's age.
     """
     try:
         last_update = db.get_last_update()
@@ -196,18 +113,9 @@ def _render_global_freshness_banner(st_module: Any, db: Any) -> bool:
         return False
     if not last_update:
         return False
-
-    # timezone.utc, not datetime.UTC: the latter is 3.11+ and this repo
-    # supports 3.10.
-    now = datetime.now(timezone.utc) if last_update.tzinfo else datetime.now()
-    age_days = max(0, (now - last_update).days)
-    if age_days <= 7:
-        return False
-
     st_module.warning(
-        f"⚠ Data as of {last_update.strftime('%b %d, %Y')} ({age_days} days "
-        "old) — data refresh pending. Bill statuses and scores may have "
-        "changed on congress.gov since this snapshot was taken."
+        f"This copy of congress.gov's records dates from {last_update.strftime('%b %d, %Y')} and is no "
+        f"longer updated. The current list is at {WEBSITE_TRACKER}."
     )
     return True
 
@@ -856,9 +764,9 @@ def _last_update_of(path: Path) -> datetime | None:
 def _choose_db_path(
     nightly: Path = DEFAULT_DB_PATH, snapshot: Path = POPULATED_DB_PATH
 ) -> Path:
-    """The nightly database, unless it is missing or the snapshot is strictly newer.
+    """The last nightly database, unless it is missing or the snapshot is strictly newer.
 
-    The nightly job (update-bills.yml) writes ``bills.db``. ``bills_populated.db`` is an
+    The nightly job wrote ``bills.db`` until December 2026. ``bills_populated.db`` is an
     April 2026 snapshot; reading it whenever it existed kept the live tracker on 1 April.
     """
     if not nightly.exists():
