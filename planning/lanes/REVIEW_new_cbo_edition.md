@@ -56,15 +56,15 @@ edition, scored everything again, exported the site and built it.
 about each edition (its name, publication date, document and first projected
 year) and two constants:
 
-- `LIVE`, the edition the site, the API, Ask and the older app run on;
-- `COMPARISONS`, the edition a comparison row runs on unless it names another.
+- `LIVE_EDITION`, the edition the site, the API, Ask and the older app run on;
+- `COMPARISON_EDITION`, the edition a comparison row runs on unless it names another.
 
-Every module asks `edition.current()` when it runs, in place of its own
+Every module asks `current_edition()` when it runs, in place of its own
 constant. The first year of the app's window comes from the live edition too.
 On the day, new data plus one changed line moves every page.
 
 **Rows stay where they are.** The functions that score comparison rows run
-inside `edition.using(COMPARISONS)`. A row that names its own edition keeps
+inside `on_edition(COMPARISON_EDITION)`. A row that names its own edition keeps
 doing so. The value is held for one call at a time, so a page scored at the same
 moment is not affected. Two cached functions depend on the edition without
 saying so (the family-by-family credits and the cost of the state and local tax
