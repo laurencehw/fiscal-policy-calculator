@@ -7,16 +7,12 @@ Lane ``planning/lanes/SALT_current_law_baseline.md``. What these pin:
    amended by P.L. 119-21 sec. 70120. A transcription error here moves a
    shipped preset, so every figure the statute states is asserted and the ones
    it computes are asserted against the 101 percent rule.
-2. **The anchor**, which is what makes an extrapolation to a $40,000 cap
-   checkable rather than invented: evaluated at the $10,000 cap the SOI
-   `salt_limited` column was measured under, the fitted within-class
-   distribution returns the published capped expenditure -- a number with no
-   common ancestor with it.
-3. **That each benchmark scores its own document's baseline**, and that the
+2. **That each benchmark scores its own document's baseline**, and that the
    declaration in ``scenarios.SALT_SCORING_BASELINES`` and the scenario kwarg
    cannot drift apart.
-4. **That no amount is typed in**: repealing the cap and ending the deduction
+3. **That no amount is typed in**: repealing the cap and ending the deduction
    are worked out from the tax returns on every baseline.
+4. **The yearly amounts the rows quote** beside the published ones.
 """
 
 from __future__ import annotations
@@ -26,29 +22,29 @@ import math
 import pytest
 
 from fiscal_model.baseline import APP_DEFAULT_START_YEAR
+from fiscal_model.salt_itemizers import RestOfLaw, deduction_in
 from fiscal_model.scoring import FiscalPolicyScorer
-from fiscal_model.tax_expenditure_distributions import (
-    load_capped_deduction_distribution,
-)
 from fiscal_model.tax_expenditures import (
-    JCT_TAX_EXPENDITURES,
     SaltCapBaseline,
     create_eliminate_salt_deduction,
+    create_enacted_salt_cap,
+    create_keep_raised_salt_cap,
     create_repeal_salt_cap,
     salt_cap_at,
     salt_cap_schedule,
-    salt_expenditure_billions,
-    salt_uncapped_expenditure_billions,
 )
 from fiscal_model.tax_expenditures_core import (
     SALT_CAP_FLOOR,
     SALT_CAP_INDEXATION,
     SALT_PHASEDOWN_RATE,
+    salt_cap_in_year,
 )
 from fiscal_model.validation.scenarios import (
     SALT_SCORING_BASELINES,
     TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE,
 )
+from fiscal_model.validation.scorecard import cached_default_scorecard
+from fiscal_model.validation.specialized_pl119_21 import build_provision_policy
 
 # ---------------------------------------------------------------------------
 # 1. The statute
@@ -138,159 +134,64 @@ def test_the_lapsed_baseline_is_uncapped_from_2026():
     """CBO Option 49: 'Beginning in 2026, deductions ... will not be limited.'"""
     assert salt_cap_at(SaltCapBaseline.LAPSED_CAP, 2025, 0.0) == SALT_CAP_FLOOR
     assert math.isinf(salt_cap_at(SaltCapBaseline.LAPSED_CAP, 2026, 0.0))
-    assert salt_expenditure_billions(
-        SaltCapBaseline.LAPSED_CAP, 2026
-    ) == pytest.approx(salt_uncapped_expenditure_billions())
+    assert salt_cap_in_year(SaltCapBaseline.LAPSED_CAP, 2026) is None
 
 
-def test_current_law_steps_down_at_the_2030_reversion():
-    """The cliff a window-average of two constants cannot express."""
-    raised = salt_expenditure_billions(SaltCapBaseline.CURRENT_LAW, 2029)
-    reverted = salt_expenditure_billions(SaltCapBaseline.CURRENT_LAW, 2030)
-    assert raised > reverted
-    # The reverted level is the $10,000 world, with one year of base growth.
-    assert reverted == pytest.approx(
-        salt_expenditure_billions(SaltCapBaseline.PERMANENT_10K, 2030)
-    )
+def _cost(baseline: SaltCapBaseline, year: int) -> float:
+    return deduction_in(year, salt_cap_in_year(baseline, year)).cost
+
+
+def test_the_deduction_costs_much_less_once_the_raised_cap_ends():
+    """In 2030, when the cap is $10,000 again."""
+    raised = _cost(SaltCapBaseline.CURRENT_LAW, 2029)
+    reverted = _cost(SaltCapBaseline.CURRENT_LAW, 2030)
+    assert reverted < 0.5 * raised
+    assert reverted == _cost(SaltCapBaseline.PERMANENT_10K, 2030)
 
 
 def test_current_law_sits_between_the_other_two_while_the_raised_cap_binds():
     for year in (2026, 2027, 2028, 2029):
-        capped = salt_expenditure_billions(SaltCapBaseline.PERMANENT_10K, year)
-        current = salt_expenditure_billions(SaltCapBaseline.CURRENT_LAW, year)
-        uncapped = salt_expenditure_billions(SaltCapBaseline.LAPSED_CAP, year)
+        capped = _cost(SaltCapBaseline.PERMANENT_10K, year)
+        current = _cost(SaltCapBaseline.CURRENT_LAW, year)
+        uncapped = _cost(SaltCapBaseline.LAPSED_CAP, year)
         assert capped < current < uncapped
 
 
-def test_a_nominal_cap_against_a_growing_base_bites_harder_each_year():
-    """The statute indexes the cap at 1%/yr; the base grows at the record's 3%.
-
-    So the *share* of the deduction the cap denies rises across a window with
-    no new constant -- the mechanism a flat annual grown at 3% cannot carry.
-    """
-    growth = 1.0 + JCT_TAX_EXPENDITURES["salt"]["growth_rate"]
-    shares = []
-    for offset, year in enumerate(range(2030, 2036)):
-        aging = growth**offset
-        capped = salt_expenditure_billions(SaltCapBaseline.CURRENT_LAW, year, aging)
-        uncapped = salt_uncapped_expenditure_billions(aging)
-        shares.append(1.0 - capped / uncapped)
+def test_a_flat_cap_against_growing_taxes_bites_harder_each_year():
+    """From 2030 the cap stays at $10,000 while state and local taxes grow."""
+    shares = [
+        1.0 - _cost(SaltCapBaseline.CURRENT_LAW, year) / _cost(SaltCapBaseline.LAPSED_CAP, year)
+        for year in range(2030, 2036)
+    ]
     assert shares == sorted(shares)
     assert shares[-1] > shares[0]
 
 
 # ---------------------------------------------------------------------------
-# 3. The anchor: the extrapolation is checkable
+# 3. Each benchmark scores its own document's baseline
 # ---------------------------------------------------------------------------
 
 
-def test_at_the_observed_cap_the_fit_returns_the_published_capped_column():
-    """Two numbers with no common ancestor, agreeing.
-
-    The within-class dispersion is identified by SOI's own ``salt_limited``
-    column, so evaluating it at $10,000 must return that column's value; the
-    record's ``annual_cost = 25.0`` was transcribed from JCT and reaches this
-    file by a different route entirely.
-    """
-    at_ten_thousand = salt_expenditure_billions(SaltCapBaseline.PERMANENT_10K, 2026)
-    assert at_ten_thousand == pytest.approx(
-        JCT_TAX_EXPENDITURES["salt"]["annual_cost"], rel=1e-3
-    )
-    assert salt_uncapped_expenditure_billions() == pytest.approx(
-        JCT_TAX_EXPENDITURES["salt"]["annual_cost_no_cap"]
-    )
-
-
-def test_every_agi_class_admits_a_dispersion():
-    """Every class's SALT dispersion is identified by the two published columns.
-
-    A class that fell back to a point mass would be scored as if every return
-    in it claimed the class average, which is the approximation this lane
-    exists to remove.
-    """
-    distribution = load_capped_deduction_distribution()
-    assert len(distribution.classes) == 22
-    for bracket in distribution.classes:
-        assert bracket.sigma is not None, bracket.agi_lower
-
-
-def test_the_agi_fit_holds_wherever_a_phasedown_can_reach():
-    """And falls back harmlessly where it cannot.
-
-    A bounded Pareto on a narrow class cannot produce an arbitrary mean: on
-    $5,000-$10,000 the highest mean it can reach is $6,931 and SOI publishes
-    $7,777, so the class is flatter than Pareto and falls back to its own mean.
-    Fifteen classes do, the $100,000-$200,000 one among them. That is not a
-    defect and is not hidden: the phase-out range of every published SALT
-    design lies above $250,000, so a class that falls back receives the same
-    cap either way. Every class the phasedown reaches carries the fit.
-    """
-    distribution = load_capped_deduction_distribution()
-    reachable = [c for c in distribution.classes if c.agi_lower >= 200_000]
-    assert len(reachable) == 7
-    for bracket in reachable:
-        assert bracket.agi_alpha is not None, bracket.agi_lower
-        assert len(bracket.agi_slices()) > 1
-    for bracket in distribution.classes:
-        if bracket.agi_alpha is None:
-            assert bracket.agi_upper is not None
-            assert bracket.agi_upper <= 200_000
-            assert bracket.agi_slices() == ((1.0, bracket.agi_mean),)
-
-
-def test_the_deductible_amount_is_monotone_in_the_cap():
-    distribution = load_capped_deduction_distribution()
-    levels = [
-        distribution.deductible_benefit_billions(lambda _magi, c=cap: c)
-        for cap in (5_000.0, 10_000.0, 20_000.0, 40_000.0, 100_000.0)
-    ]
-    assert levels == sorted(levels)
-    assert levels[-1] < distribution.uncapped_benefit_billions()
-
-
-def test_within_class_agi_dispersion_matters_at_the_phasedown_and_nowhere_else():
-    """The refinement is taken because it is a step at a published boundary.
-
-    SOI's $500,000-$1,000,000 class has a mean AGI of about $681,000, above the
-    2026 phase-out completion of $606,333 -- so read at the class mean the
-    whole class drops to $10,000 while the Pareto keeps part of it above.
-    """
-    distribution = load_capped_deduction_distribution()
-    schedule = salt_cap_schedule(2026)
-
-    def at_class_mean(bracket):
-        """The same SALT dispersion, cap read once at the class's own mean AGI."""
-        flat = schedule.cap_at(bracket.agi_mean)
-        return bracket.deductible_benefit_billions(lambda _magi: flat)
-
-    at_slices = distribution.deductible_benefit_billions(schedule.cap_at)
-    at_means = sum(at_class_mean(b) for b in distribution.classes)
-    assert at_slices > at_means
-    # And only through the classes the phase-out range runs into: below
-    # $500,000 the two agree exactly.
-    below = [c for c in distribution.classes if c.agi_lower < 500_000]
-    assert sum(
-        c.deductible_benefit_billions(schedule.cap_at) for c in below
-    ) == pytest.approx(sum(at_class_mean(c) for c in below))
-
-
-# ---------------------------------------------------------------------------
-# 4. Each benchmark scores its own document's baseline
-# ---------------------------------------------------------------------------
+def _scored_policy(benchmark_id: str):
+    """The policy a comparison scores, built the way its runner builds it."""
+    scenario = TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE.get(benchmark_id)
+    if scenario is None:
+        return build_provision_policy(benchmark_id)
+    # A row's years follow from the policy's first year and nothing else.
+    assert "window_first_year" not in scenario
+    return scenario["policy_factory"](**scenario["kwargs"])
 
 
 @pytest.mark.parametrize("benchmark_id", sorted(SALT_SCORING_BASELINES))
-def test_the_declared_baseline_is_the_one_the_scenario_scores(benchmark_id):
-    """The declaration and the kwarg cannot drift apart.
-
-    ``SALT_SCORING_BASELINES`` went in one commit before the one that made it
-    the scoring input, which is the two-commit discipline `preregistered.py`
-    uses; this is the check that keeps them together afterwards.
-    """
-    declared = SaltCapBaseline(SALT_SCORING_BASELINES[benchmark_id]["baseline"])
-    scenario = TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE[benchmark_id]
-    assert scenario["kwargs"]["salt_baseline"] is declared
-    assert SALT_SCORING_BASELINES[benchmark_id]["document"].strip()
+def test_each_comparison_scores_the_law_the_incomes_and_the_year_it_declares(benchmark_id):
+    """The declaration went in one commit before the one that scored with it."""
+    declared = SALT_SCORING_BASELINES[benchmark_id]
+    policy = _scored_policy(benchmark_id)
+    assert policy.salt_baseline is SaltCapBaseline(declared["baseline"])
+    assert policy.salt_incomes == declared["incomes"]
+    assert policy.salt_rest_of_law is RestOfLaw(declared["rest_of_law"])
+    assert policy.start_year == declared["first_year"]
+    assert declared["document"].strip()
 
 
 @pytest.mark.parametrize("baseline", list(SaltCapBaseline))
@@ -309,54 +210,138 @@ def test_the_app_default_is_current_law():
         assert factory().salt_baseline is SaltCapBaseline.CURRENT_LAW
 
 
+def _by_year(policy) -> dict[int, float]:
+    """The change in the deficit the engine books in each year."""
+    result = FiscalPolicyScorer(
+        start_year=APP_DEFAULT_START_YEAR, use_real_data=False
+    ).score_policy(policy, dynamic=False)
+    assert not any(result.behavioral_offset)
+    return {
+        int(year): float(effect)
+        for year, effect in zip(result.years, result.final_deficit_effect, strict=True)
+    }
+
+
+@pytest.mark.parametrize(
+    ("factory", "before", "after"),
+    [
+        (create_repeal_salt_cap, SaltCapBaseline.CURRENT_LAW, None),
+        (
+            create_keep_raised_salt_cap,
+            SaltCapBaseline.CURRENT_LAW,
+            SaltCapBaseline.RAISED_CAP_PERMANENT,
+        ),
+        (create_enacted_salt_cap, SaltCapBaseline.LAPSED_CAP, SaltCapBaseline.CURRENT_LAW),
+    ],
+)
+def test_each_year_books_its_own_two_costs(factory, before, after):
+    """No year is another year grown at a rate, and nothing is added for a response."""
+    for year, effect in _by_year(factory()).items():
+        old = deduction_in(year, salt_cap_in_year(before, year)).cost
+        new = deduction_in(year, None if after is None else salt_cap_in_year(after, year)).cost
+        assert effect == pytest.approx(new - old, abs=1e-9), year
+
+
+def test_ending_the_deduction_raises_all_that_it_costs():
+    for year, effect in _by_year(create_eliminate_salt_deduction()).items():
+        cost = deduction_in(year, salt_cap_in_year(SaltCapBaseline.CURRENT_LAW, year)).cost
+        assert effect == pytest.approx(-cost, abs=1e-9), year
+
+
 def test_repealing_the_cap_costs_less_only_while_the_raised_cap_lasts():
     """Current law differs from a permanent $10,000 cap in 2026-2029 and nowhere else.
 
     The raised cap already gives part of the relief in those four years. From 2030
     the cap is $10,000 again, so the two repeals are the same reform.
     """
-    scorer = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR)
-    current = scorer.score_policy(create_repeal_salt_cap(), dynamic=False)
-    permanent = scorer.score_policy(
-        create_repeal_salt_cap(salt_baseline=SaltCapBaseline.PERMANENT_10K),
-        dynamic=False,
-    )
-    for year, today, always in zip(
-        current.years, current.final_deficit_effect, permanent.final_deficit_effect, strict=True
-    ):
+    today = _by_year(create_repeal_salt_cap())
+    always = _by_year(create_repeal_salt_cap(salt_baseline=SaltCapBaseline.PERMANENT_10K))
+    for year in today:
         if year < 2030:
-            assert today < 0.85 * always, int(year)
+            assert today[year] < 0.85 * always[year], year
         else:
-            assert today == pytest.approx(always), int(year)
-    assert current.total_10_year_cost == pytest.approx(740.3, abs=0.1)
-    assert permanent.total_10_year_cost == pytest.approx(806.4, abs=0.1)
+            assert today[year] == pytest.approx(always[year]), year
+    assert sum(today.values()) == pytest.approx(1175.4, abs=0.1)
 
 
-def test_the_current_law_path_is_not_a_flat_annual():
-    """It steps at the 2030 reversion, which is what a constant cannot do."""
-    scorer = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR)
-    path = scorer.score_policy(create_repeal_salt_cap(), dynamic=False)
-    annual = path.final_deficit_effect
-    step = annual[4] / annual[3]
-    assert step > 1.3, "the reversion to $10,000 in 2030 should be visible"
-    growth = 1.0 + JCT_TAX_EXPENDITURES["salt"]["growth_rate"]
-    assert annual[3] / annual[2] == pytest.approx(growth, rel=0.02)
+def test_the_cost_of_ending_the_cap_jumps_when_the_raised_cap_ends():
+    """In 2030, and it follows CBO's incomes in the other years."""
+    annual = _by_year(create_repeal_salt_cap())
+    growth = {year: annual[year] / annual[year - 1] for year in annual if year > 2026}
+    assert growth.pop(2030) > 1.5
+    assert all(1.03 < rate < 1.07 for rate in growth.values()), growth
 
 
-def test_the_module_reproduces_jcts_own_score_of_section_70120_within_a_quarter():
-    """An anchor the lane does not fit to, and reports rather than closes.
+def test_the_enacted_cap_starts_in_2025_beside_the_joint_committees_score():
+    """JCX-35-25 line 20 raises $946B over 2025 to 2034, a year before the site's window.
 
-    JCT's JCX-35-25 line 20 scores sec. 70120 itself at +$946,209M over
-    FY2025-2034 -- the current-law cap path against a baseline in which the cap
-    lapses, which is this module's repeal quantity with the sign reversed. The
-    model returns about $720B, 24% low, and the gap has a named direction: SOI
-    tax year 2023 observes only the population that itemised under a $10,000
-    cap, so the filers a $40,000 cap pulls into itemising are absent from the
-    base at every income.
+    The method was fixed before this row was scored. That it lands this close is
+    one reading and not a promise: the same method is far above Tax Foundation's
+    score of ending the cap.
     """
-    policy = create_repeal_salt_cap(start_year=2025)
+    policy = _scored_policy("pl119_21_salt_cap_40k")
     scored = FiscalPolicyScorer(start_year=2025, use_real_data=False).score_policy(
         policy, dynamic=False
     )
-    error = abs(scored.total_10_year_cost - 946.209) / 946.209
-    assert 0.15 < error < 0.35, scored.total_10_year_cost
+    # In 2025 the $10,000 cap was still law, so the raised cap loses revenue. From
+    # 2026 there would have been no cap, so it raises some.
+    assert int(scored.years[0]) == 2025
+    assert scored.final_deficit_effect[0] > 0.0
+    assert all(effect < 0.0 for effect in scored.final_deficit_effect[1:])
+    assert scored.total_10_year_cost == pytest.approx(-957.3, abs=0.1)
+
+
+#: Published yearly amounts, 2025 to 2034, in billions of dollars. Penn Wharton,
+#: 'Lifting the SALT Cap', Table 3; CBO, pub. 60557, Option 49; JCX-35-25, line 20.
+PUBLISHED_BY_YEAR = {
+    "repeal_salt_cap": (49, 102, 107, 112, 118, 124, 130, 136, 143, 149),
+    "eliminate_salt": (-8.8, -89.2, -166.9, -168.4, -176.5, -184.7, -193.3, -202.1, -211.2, -220.0),
+    "pl119_21_salt_cap_40k": (
+        5.070, -31.617, -79.250, -80.000, -84.887, -106.768, -135.228, -137.484, -144.399, -151.647,
+    ),
+}
+
+
+def _beside_published(policy_id: str) -> tuple[list[float], tuple[float, ...], str]:
+    policy = _scored_policy(policy_id)
+    scored = FiscalPolicyScorer(start_year=2025, use_real_data=False).score_policy(
+        policy, dynamic=False
+    )
+    assert [int(year) for year in scored.years] == list(range(2025, 2035))
+    rows = {entry.policy_id: entry for entry in cached_default_scorecard().entries}
+    return (
+        [float(effect) for effect in scored.final_deficit_effect],
+        PUBLISHED_BY_YEAR[policy_id],
+        " ".join(rows[policy_id].known_limitations),
+    )
+
+
+def test_penn_whartons_row_quotes_its_first_year_and_the_nine_after():
+    ours, theirs, text = _beside_published("repeal_salt_cap")
+    assert f"Penn Wharton has ${theirs[0]}B and the calculator ${ours[0]:.0f}B" in text
+    assert "within 2% of each other in every year" in text
+    assert max(abs(a / b - 1) for a, b in zip(ours[1:], theirs[1:], strict=True)) < 0.02
+
+
+def test_cbos_row_quotes_its_first_two_years_and_the_eight_after():
+    ours, theirs, text = _beside_published("eliminate_salt")
+    assert f"CBO has ${-sum(theirs[:2]):.0f}B and the calculator ${-sum(ours[:2]):.0f}B" in text
+    assert f"total is {sum(ours[2:]) / sum(theirs[2:]) - 1:.0%} above CBO's" in text
+
+
+def test_the_joint_committees_row_quotes_2025_and_the_eight_years_from_2027():
+    ours, theirs, text = _beside_published("pl119_21_salt_cap_40k")
+    assert f"in fiscal 2025, ${ours[0]:.1f}B" in text
+    assert f"has ${theirs[0]:.1f}B in 2025" in text
+    assert "totals are within 1% of each other" in text
+    assert abs(sum(ours[2:]) / sum(theirs[2:]) - 1) < 0.01
+
+
+def test_todays_row_quotes_how_close_the_other_two_are():
+    rows = {entry.policy_id: entry for entry in cached_default_scorecard().entries}
+    text = " ".join(rows["salt_cap_repeal_current_law"].known_limitations)
+    assert "within 4% of two other published estimates" in text
+    for policy_id in ("pl119_21_salt_cap_40k", "repeal_salt_cap"):
+        assert abs(rows[policy_id].percent_difference) < 4.0
+    # Tax Foundation, 'One Big Beautiful Bill Act Tax Policies' (September 2025), Table 1.
+    assert f"{1 - 816.5 / 946.209:.0%} below the Joint Committee's" in text

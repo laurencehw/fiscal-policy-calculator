@@ -20,6 +20,7 @@ fiscal_model/international.py
 fiscal_model/foreign_income.py
 fiscal_model/enforcement.py
 fiscal_model/ptc.py
+fiscal_model/salt_itemizers.py
 fiscal_model/tax_expenditure_distributions.py
 fiscal_model/tax_expenditures.py
 fiscal_model/tax_expenditures_core.py

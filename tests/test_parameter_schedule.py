@@ -290,18 +290,20 @@ def test_the_per_year_entry_point_is_inherited_not_overridden_everywhere():
     assert "estimate_static_revenue_effect_for_year" in TaxPolicy.__dict__
     assert "estimate_static_revenue_effect_for_year" in CapitalGainsPolicy.__dict__
 
-    from fiscal_model.tax_expenditures_core import TaxExpenditurePolicy
+    # The tax expenditure module was the example here until 26 December 2026, when
+    # its SALT reforms began to score each year.
+    from fiscal_model.corporate import CorporateTaxPolicy
 
-    assert "estimate_static_revenue_effect_for_year" not in TaxExpenditurePolicy.__dict__
+    assert "estimate_static_revenue_effect_for_year" not in CorporateTaxPolicy.__dict__
     # Inherited, and reachable: a class that never scores by year still has the
     # method, which is why adding the concept needed no edit in its module.
-    assert hasattr(TaxExpenditurePolicy, "estimate_static_revenue_effect_for_year")
+    assert hasattr(CorporateTaxPolicy, "estimate_static_revenue_effect_for_year")
     # It inherits TaxPolicy's scores_by_year - not Policy's, since it is a
     # TaxPolicy - and that one reads threshold_indexation, which defaults to
     # "income". So it answers False without the module declaring anything.
-    assert "scores_by_year" not in TaxExpenditurePolicy.__dict__
-    assert TaxExpenditurePolicy.scores_by_year is TaxPolicy.scores_by_year
-    assert TaxExpenditurePolicy.threshold_indexation == THRESHOLD_INDEXATION_INCOME
+    assert "scores_by_year" not in CorporateTaxPolicy.__dict__
+    assert CorporateTaxPolicy.scores_by_year is TaxPolicy.scores_by_year
+    assert CorporateTaxPolicy.threshold_indexation == THRESHOLD_INDEXATION_INCOME
 
 
 def test_scores_by_year_has_two_implementers_in_this_module():

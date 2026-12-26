@@ -462,18 +462,20 @@ def implied_sigma(p50: float, p75: float) -> float:
 # ---------------------------------------------------------------------------
 #
 # Every other reform in this module asks "how much of the base sits above a
-# limit" once. SALT has to ask it of a **path** of limits -- P.L. 119-21
-# sec. 70120 sets a different cap in every year from 2025 to 2030 and phases it
-# down against the filer's own income -- and the class averages
+# limit" once. The States page asks it of a **path** of SALT limits -- P.L.
+# 119-21 sec. 70120 sets a different cap in every year from 2025 to 2030 and
+# phases it down against the filer's own income -- and the class averages
 # :meth:`DeductionDistribution.benefit_share_above_amount` compares against
 # cannot answer that, because they discard the within-class dispersion a cap
 # between the class minimum and the class maximum lives in.
 #
-# What makes an answer possible without a new assumption is that SOI Table 2.1
-# publishes the **same deduction twice**: ``salt`` is state and local taxes
-# before IRC 164(b)(6) and ``salt_limited`` is the amount deductible with it in
-# force. That is a second moment per AGI class, observed rather than assumed,
-# and two moments identify a two-parameter distribution.
+# What makes an answer possible without a new assumption is that SOI's state
+# tables publish the **same deduction twice**: state and local taxes before IRC
+# 164(b)(6), and the amount deductible with it in force. That is a second moment
+# per AGI class, observed rather than assumed, and two moments identify a
+# two-parameter distribution. It covers people who itemized. The nation's SALT
+# scores also need the people who would start to, so they come from
+# ``salt_itemizers`` instead.
 
 #: Number of equal-probability AGI slices each class is cut into when a cap
 #: phases down against income. The phase-out range of the published SALT design
@@ -485,8 +487,8 @@ AGI_SLICES_PER_CLASS = 40
 
 #: Where the open-ended top AGI class is truncated for its Pareto fit, as a
 #: multiple of its lower bound. Immaterial to every SALT design: the top class
-#: begins at $10,000,000, far above any published phase-out range, so every
-#: slice of it receives the same cap.
+#: begins at $1,000,000, above any published phase-out range, so every slice of it
+#: receives the same cap.
 OPEN_CLASS_UPPER_MULTIPLE = 400.0
 
 
@@ -682,51 +684,6 @@ class CappedDeductionDistribution:
         return sum(c.uncapped_benefit_billions(growth_factor) for c in self.classes)
 
 
-@lru_cache(maxsize=4)
-def load_capped_deduction_distribution(
-    column: str = "salt",
-    capped_column: str = "salt_limited",
-    observed_cap: float = 10_000.0,
-) -> CappedDeductionDistribution:
-    """
-    Build a :class:`CappedDeductionDistribution` from two SOI Table 2.1 columns.
-
-    ``column`` is the deduction before its statutory limit, ``capped_column``
-    the amount deductible with the limit in force, and ``observed_cap`` the
-    limit that capped column was measured under -- $10,000 for tax year 2023,
-    under IRC 164(b)(6) as enacted by P.L. 115-97 and before P.L. 119-21
-    sec. 70120 replaced it.
-
-    The anchor is what makes the extrapolation checkable rather than invented:
-    evaluated *at* ``observed_cap`` this distribution returns the published
-    capped column to machine precision, and ``tests/test_salt_cap_path.py``
-    pins that against ``JCT_TAX_EXPENDITURES["salt"]["annual_cost"]``, a
-    constant with no common ancestor.
-    """
-    classes = []
-    for row in _soi_rows():
-        claimants = float(row[f"{column}_returns"])
-        if claimants <= 0:
-            continue
-        upper = row["agi_upper"].strip()
-        agi_lower = float(row["agi_lower"])
-        classes.append(
-            CappedDeductionClass(
-                agi_lower=agi_lower,
-                agi_upper=float(upper) if upper else None,
-                agi_mean=float(row["agi_less_deficit"]) * 1e3 / float(row["returns"]),
-                claimants=claimants,
-                mean_deduction=float(row[f"{column}_amount"]) * 1e3 / claimants,
-                mean_deduction_capped=(
-                    float(row[f"{capped_column}_amount"]) * 1e3 / claimants
-                ),
-                observed_cap=observed_cap,
-                marginal_rate=statutory_marginal_rate(agi_lower),
-            )
-        )
-    return CappedDeductionDistribution(name=column, classes=tuple(classes))
-
-
 #: IRS SOI Historic Table 2, tax year 2022, by state and AGI class: SALT
 #: claimants, the amount before the limitation and the limited amount. See the
 #: provenance file beside it and ``planning/lanes/REVIEW_states_salt.md``.
@@ -756,13 +713,14 @@ def state_salt_codes() -> tuple[str, ...]:
 
 
 def load_state_capped_deduction_distribution(state: str) -> CappedDeductionDistribution:
-    """One state's SALT distribution, built as the national one is.
+    """One state's SALT distribution.
 
     Each AGI class carries the state's own claimants, its mean SALT before the
     limitation and its mean limited amount, so the within-class dispersion is
-    identified at the observed $10,000 cap exactly as
-    :func:`load_capped_deduction_distribution` identifies the nation's.
-    Amounts are tax-year-2022 dollars as SOI published them.
+    identified at the observed $10,000 cap: evaluated there, the distribution
+    returns the published limited amount. Amounts are tax-year-2022 dollars as
+    SOI published them. The nation's scores don't use it. ``salt_itemizers``
+    works those out from who would itemize.
     """
     code = state.upper()
     classes = []

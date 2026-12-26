@@ -31,9 +31,6 @@ from .tax_expenditures_core import (
     raised_cap_schedule,
     salt_cap_at,
     salt_cap_schedule,
-    salt_expenditure_billions,
-    salt_uncapped_expenditure_billions,
-    uncapped_salt_expenditure_billions,
 )
 from .tax_expenditures_factory import (
     create_cap_charitable_deduction,
@@ -83,7 +80,4 @@ __all__ = [
     "raised_cap_schedule",
     "salt_cap_at",
     "salt_cap_schedule",
-    "salt_expenditure_billions",
-    "salt_uncapped_expenditure_billions",
-    "uncapped_salt_expenditure_billions",
 ]

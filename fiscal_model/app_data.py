@@ -434,7 +434,7 @@ CBO_SCORE_MAP = {
         #
         # CBO's figure stays the target of the scorecard row `eliminate_salt`,
         # which is scored on CBO's own baseline. On today's law the module puts
-        # the same repeal at -\\$337.6B over FY2026-2035.
+        # the same repeal at -\\$377.2B over FY2026-2035.
         "official_score": -207.2,
         "source": "Tax Foundation (Options 3.0, Option 27, calendar 2027-2036)",
         "source_date": "2026-07",

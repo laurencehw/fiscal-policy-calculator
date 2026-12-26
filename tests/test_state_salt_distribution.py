@@ -12,6 +12,7 @@ from fiscal_model.tax_expenditure_distributions import (
     load_state_capped_deduction_distribution,
     state_salt_codes,
 )
+from fiscal_model.tax_expenditures import salt_cap_schedule
 
 
 def test_every_class_mean_lies_inside_the_bounds_it_is_read_with():
@@ -49,6 +50,49 @@ def test_each_state_distribution_is_its_own(state):
     dist = load_state_capped_deduction_distribution(state)
     assert dist.classes
     assert all(c.sigma is None or c.sigma > 0 for c in dist.classes)
+
+
+@pytest.mark.parametrize("state", ["CA", "NY", "TX", "FL"])
+def test_at_the_cap_it_was_measured_under_it_returns_the_published_amount(state):
+    """The spread inside a class comes from the published limited amount."""
+    dist = load_state_capped_deduction_distribution(state)
+    assert all(c.sigma is not None for c in dist.classes)
+    published = sum(
+        c.claimants * c.mean_deduction_capped / 1e9 * c.marginal_rate for c in dist.classes
+    )
+    at_ten_thousand = dist.deductible_benefit_billions(lambda _magi: 10_000.0)
+    assert at_ten_thousand == pytest.approx(published, rel=1e-3)
+
+
+def test_a_higher_cap_allows_more():
+    dist = load_state_capped_deduction_distribution("CA")
+    levels = [
+        dist.deductible_benefit_billions(lambda _magi, c=cap: c)
+        for cap in (5_000.0, 10_000.0, 20_000.0, 40_000.0, 100_000.0)
+    ]
+    assert levels == sorted(levels)
+    assert levels[-1] < dist.uncapped_benefit_billions()
+
+
+def test_incomes_inside_a_class_matter_where_the_cap_phases_down_and_nowhere_else():
+    """The $500,000 to $1 million class averages more than the income where 2026's
+    phase-down ends, so read at its average the whole class would have $10,000.
+    """
+    schedule = salt_cap_schedule(2026)
+    dist = load_state_capped_deduction_distribution("CA")
+
+    def at_the_average(bracket) -> float:
+        flat = schedule.cap_at(bracket.agi_mean)
+        return bracket.deductible_benefit_billions(lambda _magi: flat)
+
+    above = [c for c in dist.classes if c.agi_lower >= 500_000]
+    below = [c for c in dist.classes if c.agi_lower < 500_000]
+    assert sum(c.deductible_benefit_billions(schedule.cap_at) for c in above) > sum(
+        map(at_the_average, above)
+    )
+    assert sum(c.deductible_benefit_billions(schedule.cap_at) for c in below) == pytest.approx(
+        sum(map(at_the_average, below))
+    )
 
 
 def test_high_income_tax_states_gain_more_per_filer_than_no_income_tax_states():

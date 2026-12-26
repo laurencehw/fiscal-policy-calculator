@@ -291,6 +291,16 @@ for (const id of [
   };
 }
 
+const SALT_REASONS: Record<string, string> = {
+  "salt-cap-repeal":
+    "The old figure left out people who would start to itemize without the cap, and kept state and local taxes at their 2023 level at the start. The score now works out who would itemize in each year, with and without the cap",
+  "salt-cap-40k-permanent":
+    "The old figure left out people who would start to itemize under the higher cap, and kept state and local taxes at their 2023 level at the start. The score now works out who would itemize in each year under each cap",
+};
+for (const [id, text] of Object.entries(SALT_REASONS)) {
+  CHANGE_REASONS[`2026-12-26:${id}`] = { text, href: `${REPO}/421` };
+}
+
 export function changeReason(item: ChangeItem): { text: string; href: string } | null {
   return CHANGE_REASONS[`${item.date}:${item.id}`] ?? null;
 }

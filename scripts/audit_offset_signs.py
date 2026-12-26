@@ -81,6 +81,7 @@ from fiscal_model.tax_expenditures_core import (
     TaxExpenditurePolicy,
     TaxExpenditureType,
 )
+from fiscal_model.tax_expenditures_factory import create_cap_charitable_deduction
 from fiscal_model.tcja import create_tcja_extension
 from fiscal_model.trade import TariffPolicy
 
@@ -91,17 +92,13 @@ PROBE = 100.0
 #: case label rather than the class, because lane W7 settled item 8 by making
 #: the direction a property of the **reform**: ``TaxExpenditurePolicy`` now
 #: magnifies where a document says so and erodes everywhere else, so the class
-#: is no longer a blanket exception and two of its cases appear below carrying
-#: opposite tags.
+#: is no longer a blanket exception and its cases below carry different tags.
 CONVENTIONS: dict[str, str] = {
-    "TaxExpenditurePolicy [SALT]": (
-        "CBO, extended discussion of Option 49 (budget-options/58635), second "
-        "alternative - this same reform: reduced spending on other deductible "
-        "items 'would further decrease their itemized deductions and increase "
-        "their tax liability'. The expand direction is its mirror, priced by "
-        "Yale Budget Lab: raising the SALT limit brings in new itemizers who "
-        "then deduct mortgage interest too, so the loss exceeds the SALT "
-        "figure alone."
+    "TaxExpenditurePolicy [charitable limit]": (
+        "CBO, extended discussion of Option 49 (budget-options/58635), third "
+        "alternative, a 15 percent limit on the value of itemized deductions: "
+        "taxpayers would 'spend less than they currently do on deductible items', "
+        "which would raise tax revenue."
     ),
 }
 
@@ -452,7 +449,15 @@ def build_cases() -> list[Case]:
                 action="expand",
             ),
             static_kwargs={"year": 2026},
-            note="CBO 58635 alt 2: the response raises revenue",
+            note="returns 0.0: CBO 58635 names a response and gives no size for it",
+        ),
+        Case(
+            "TaxExpenditurePolicy [charitable limit]",
+            "tax_expenditures_core.py",
+            create_cap_charitable_deduction,
+            None,
+            static_kwargs={"year": 2026},
+            note="CBO 58635 alt 3: the response raises revenue; a limit can only raise it",
         ),
         Case(
             "TaxExpenditurePolicy [mortgage]",

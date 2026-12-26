@@ -38,22 +38,25 @@ const OTHER_YEARS = explainDisagreement({
   miss: null,
 })!;
 
-test("SALT repeal: this page, the same years as Tax Foundation, and Tax Foundation, with 14.2% bound to the matched pair", () => {
+test("SALT repeal: this page, the same years as Tax Foundation, and Tax Foundation, with 39.5% bound to the matched pair", () => {
   const d = forPreset("salt-cap-repeal")!;
   assert.ok(d);
-  assert.deepEqual(d.steps.map((s) => r1(s.value)), [740.3, 786.5, 916.3]);
-  assert.equal(d.matchedPct!.toFixed(1), "14.2");
-  assert.equal(d.visiblePct!.toFixed(1), "19.2");
+  assert.deepEqual(d.steps.map((s) => r1(s.value)), [1175.4, 1278.7, 916.3]);
+  assert.equal(d.matchedPct!.toFixed(1), "39.5");
+  assert.equal(d.visiblePct!.toFixed(1), "28.3");
   // The step to the published years is a judgment, not an error.
   assert.deepEqual(d.steps[1].sources, ["values"]);
-  assert.ok(Math.abs(d.steps[1].change! - 46.13) < 0.05, `${d.steps[1].change}`);
+  assert.ok(Math.abs(d.steps[1].change! - 103.24) < 0.05, `${d.steps[1].change}`);
   assert.equal(d.steps[1].label, "Calculator on the published estimate's terms: calendar 2027-2036");
   assert.match(d.steps[1].why, /its years, the law it starts from/);
-  assert.deepEqual(d.steps[2].sources, ["modeling", "data"]);
+  // The row's note on its gap is a draft until the owner approves it, and only an approved one is exported.
+  const note = missExplanations()?.rows["salt_cap_repeal_current_law"];
+  assert.deepEqual(d.steps[2].sources, note ? ["modeling"] : ["modeling", "data"]);
   assert.equal(
     d.steps[2].why,
-    "What is left once the question matches: 14.2%. Gaps this small have no separate note; " +
-      "they come from how each model is built and the data each reads.",
+    note
+      ? note.causes.map((c) => c.summary).join(" ")
+      : "What is left once the question matches: 39.5%. No approved note explains this gap yet; the benchmark row lists the known limits.",
   );
   // Arithmetic on full precision: the steps add up to the published figure.
   const end = d.steps[0].value + d.steps.slice(1).reduce((s, x) => s + (x.change ?? 0), 0);

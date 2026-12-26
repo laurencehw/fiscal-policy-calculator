@@ -27,7 +27,7 @@ design. Otherwise it repeats what CBO and JCT published in May 2024 for a plain
 extension of the 2017 law, and stops being a test.
 
 * **Two rows are tests.** ``amt.py`` prices the enacted AMT exemption, and
-  ``tax_expenditures.py`` prices the enacted SALT cap against no cap. Neither
+  ``tax_expenditures.py`` prices the enacted SALT cap against the law before it. Neither
   has a constant fitted to its JCT row, so both set
   ``calibrated_to_target=False``.
 * **Six rows are not.** They set ``carried_from_published=True`` and report as
@@ -94,7 +94,9 @@ _SCORER_START_YEAR = 2025
 #: provisions are generally effective for tax years beginning after 31 December
 #: 2025, so the policy is built with ``start_year=2026`` and
 #: ``Policy.is_active()`` leaves FY2025 at zero inside the FY2025-2034 window -
-#: which is exactly what JCT prints for most of these rows.
+#: which is exactly what JCT prints for most of these rows. The SALT cap is the
+#: exception. It applies from tax year 2025, and its first year, its cap and its
+#: incomes come from ``scenarios.SALT_SCORING_BASELINES``.
 _POLICY_EFFECTIVE_YEAR = 2026
 
 PL119_21_BENCHMARK_KIND = "Sourced line item (JCX-35-25)"
@@ -178,11 +180,13 @@ _LIMITATIONS: dict[str, list[str]] = {
         "regular tax puts more people in the AMT, and the relief then costs more.",
     ],
     "pl119_21_salt_cap_40k": [
-        "The calculator counts the state and local taxes of returns that itemized in 2023, "
-        "when the cap was $10,000. More people itemize when the cap is higher or gone, and "
-        "those returns are missing.",
-        "It uses 2023 amounts for 2026 and grows them 3 percent a year from there.",
-        "It adds 5 percent because people respond to the change, and no source gives that size.",
+        "The calculator works out who would itemize with and without the cap, from 2023 "
+        "tax returns by income class and filing status, on the law's other changes. It adds "
+        "no response by people or states, because CBO describes one and gives no size for it.",
+        "In 2025 the law lowered taxes, because a $10,000 cap was still in force before it. "
+        "The calculator counts that whole loss in fiscal 2025, $34.8B. The Joint Committee "
+        "has $5.1B in 2025 and most of the rest a year later. From 2027 to 2034 the two "
+        "totals are within 1% of each other.",
     ],
 }
 
@@ -323,8 +327,9 @@ def build_provision_policy(provision_id: str):
         policy = create_pl119_21_amt(start_year=_POLICY_EFFECTIVE_YEAR)
     elif provision_id == "pl119_21_salt_cap_40k":
         from ..tax_expenditures import create_enacted_salt_cap
+        from .scenarios import salt_scoring_inputs
 
-        policy = create_enacted_salt_cap(start_year=_POLICY_EFFECTIVE_YEAR)
+        policy = create_enacted_salt_cap(**salt_scoring_inputs(provision_id))
     elif provision_id in _CARRIED_SWITCH:
         from ..tcja import create_tcja_extension
 
@@ -357,7 +362,8 @@ def validate_pl119_21_provision(
         )
 
     policy = build_provision_policy(provision_id)
-    # Baseline window = JCT's window (FY2025-2034); policy effect starts 2026.
+    # Baseline window = JCT's window (FY2025-2034). The policy's effect starts in 2026,
+    # and in 2025 for the SALT cap.
     scorer = build_scorer_for_vintage(
         PL119_21_VINTAGE, start_year=_SCORER_START_YEAR, use_real_data=False
     )
@@ -385,7 +391,7 @@ def validate_pl119_21_provision(
             "module_path": item.module_path,
             "scoring_vintage": PL119_21_VINTAGE.value,
             "scoring_window": f"FY{_SCORER_START_YEAR}-{_SCORER_START_YEAR + 9}",
-            "policy_effective_year": _POLICY_EFFECTIVE_YEAR,
+            "policy_effective_year": policy.start_year,
         },
         notes=item.note,
         benchmark_date="2025-07",

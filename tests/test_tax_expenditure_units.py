@@ -19,6 +19,7 @@ import pytest
 
 from fiscal_model.microsim.engine import MicroTaxCalculator
 from fiscal_model.policies import PolicyType
+from fiscal_model.salt_itemizers import deduction_in
 from fiscal_model.tax_expenditure_distributions import (
     SOI_BASE_YEAR,
     STATUTORY_MFJ_BRACKETS_2025,
@@ -45,8 +46,8 @@ from fiscal_model.tax_expenditures import (
     create_eliminate_salt_deduction,
     create_eliminate_step_up_basis,
     create_repeal_salt_cap,
-    uncapped_salt_expenditure_billions,
 )
+from fiscal_model.tax_expenditures_core import salt_cap_in_year
 
 # ---------------------------------------------------------------------------
 # The transcription
@@ -111,29 +112,9 @@ def test_soi_times_the_statutory_schedule_reproduces_the_capped_salt_expenditure
     Pricing SOI's *limited* SALT deduction at the statutory schedule gives
     $25.0B/yr against the base table's own `annual_cost = 25.0` -- two
     numbers with no common ancestor agreeing to a tenth of a percent.
-
-    The same computation on the *unlimited* deduction gives about $89.6B. That
-    used to be 25% below the record's `annual_cost_no_cap = 120.0`, and the
-    gap was the finding L6 handed to the provenance lane: 120.0 was exactly the
-    $1,200B target over ten, unsourced, and load-bearing once the `eliminate`
-    rule started reading it. The provenance lane replaced the constant with
-    this computation, so the record now *is* the derived figure and the
-    assertion below is the stronger one -- they must agree exactly, not merely
-    differ in a known direction. Both levels stay pinned so a data refresh
-    cannot move either silently.
     """
     capped = load_deduction_distribution("salt_limited").implied_benefit_billions
-    uncapped = load_deduction_distribution("salt").implied_benefit_billions
-
     assert capped == pytest.approx(JCT_TAX_EXPENDITURES["salt"]["annual_cost"], rel=0.01)
-    assert uncapped == pytest.approx(89.6, rel=0.01)
-    assert uncapped == pytest.approx(
-        JCT_TAX_EXPENDITURES["salt"]["annual_cost_no_cap"]
-    )
-    assert uncapped == pytest.approx(uncapped_salt_expenditure_billions())
-    # The constant it replaced was the benchmark target restated. Pin the
-    # separation so nobody quietly puts a round number back.
-    assert JCT_TAX_EXPENDITURES["salt"]["annual_cost_no_cap"] != 120.0
 
 
 def test_premium_distribution_shape_comes_from_cbo_option_56():
@@ -244,64 +225,28 @@ def test_cap_without_a_base_distribution_raises_instead_of_guessing():
 # ---------------------------------------------------------------------------
 
 
-def test_eliminate_prices_the_level_in_force_over_the_window():
-    """
-    The `eliminate_salt` half of the lane, on the baseline it is asked about.
+def test_ending_the_salt_deduction_raises_what_it_costs_in_that_year():
+    """The cap in force in a year decides what ending the deduction raises.
 
-    Superseded in part by ``planning/lanes/SALT_current_law_baseline.md``: the
-    SALT reforms now read a statutory cap **path** rather than a window-average
-    of two constants, so the level in force is a question about a year and a
-    baseline rather than about how much of the window a limitation covers. On
-    CBO Option 49's own lapsed-cap baseline the answer is unchanged -- the
-    uncapped deduction -- which is why that benchmark did not move.
-    """
-    record = JCT_TAX_EXPENDITURES["salt"]
-
-    uncapped_window = create_eliminate_salt_deduction(
-        start_year=2026,
-        mode=EXPENDITURE_MODE_DERIVED,
-        salt_baseline=SaltCapBaseline.LAPSED_CAP,
-    )
-    assert uncapped_window.estimate_static_revenue_effect(0.0) == pytest.approx(
-        record["annual_cost_no_cap"]
-    )
-
-    capped_window = create_eliminate_salt_deduction(
-        start_year=2021,
-        duration_years=5,
-        mode=EXPENDITURE_MODE_DERIVED,
-        salt_baseline=SaltCapBaseline.LAPSED_CAP,
-    )
-    assert capped_window.estimate_static_revenue_effect(0.0) == pytest.approx(
-        record["annual_cost"], rel=2e-3
-    )
-
-
-def test_the_window_average_rule_still_answers_for_a_limitation_record():
-    """
-    The rule lane L6 built is kept and still tested, because it is general.
-
-    SALT no longer routes through it -- a cap path answers year by year, which
-    is what P.L. 119-21 sec. 70120 needs and a window average cannot express --
-    but ``benefit_level_billions`` is the rule for *any* expenditure carrying a
-    statutory limitation with an expiry, and deleting it because its only
-    current caller stopped using it would throw away the general case to tidy
-    up the specific one.
+    On the law CBO's Option 49 starts from, the $10,000 cap still holds in 2025
+    and is gone from 2026.
     """
     policy = create_eliminate_salt_deduction(
-        start_year=2022, duration_years=10, mode=EXPENDITURE_MODE_DERIVED
+        start_year=2025, salt_baseline=SaltCapBaseline.LAPSED_CAP
     )
-    record = JCT_TAX_EXPENDITURES["salt"]
-    expected = 0.4 * record["annual_cost"] + 0.6 * record["annual_cost_no_cap"]
-    assert policy.benefit_level_billions(record) == pytest.approx(expected)
-    assert policy.limitation_years_in_window(record) == 4
+    ten_thousand = salt_cap_in_year(SaltCapBaseline.PERMANENT_10K, 2025)
+    capped = policy.estimate_static_revenue_effect(0.0, year=2025)
+    uncapped = policy.estimate_static_revenue_effect(0.0, year=2026)
+    assert capped == deduction_in(2025, ten_thousand).cost
+    assert uncapped == deduction_in(2026, None).cost
+    assert uncapped > 1.5 * capped
 
 
 def test_eliminate_without_a_limitation_is_unchanged():
     """
-    Mortgage interest carries `annual_cost_no_limit` and no limitation block.
+    Mortgage interest carries `annual_cost_no_limit`, and nothing reads it.
 
-    That field names no statute and no expiry, so no rule reads it, and
+    That field names no statute and no expiry, and
     eliminating the deduction still prices `annual_cost`. Wiring it in would
     move this row by a factor of four on an unsourced constant.
     """
@@ -313,21 +258,13 @@ def test_eliminate_without_a_limitation_is_unchanged():
     assert "limitation" not in record
 
 
-def test_repealing_a_limitation_costs_the_limitations_own_value():
-    """
-    `expand` is driven by the limitation record, not by an expenditure-type
-    special case as it was before.
-    """
-    policy = create_repeal_salt_cap(
-        mode=EXPENDITURE_MODE_DERIVED, salt_baseline=SaltCapBaseline.PERMANENT_10K
-    )
-    record = JCT_TAX_EXPENDITURES["salt"]
-    # The capped leg is now the SOI column the record's own constant agrees
-    # with to 0.1% rather than the constant itself, so the tolerance is that
-    # documented agreement and not a slack one.
-    assert policy.estimate_static_revenue_effect(0.0) == pytest.approx(
-        -(record["annual_cost_no_cap"] - record["annual_cost"]), rel=1e-3
-    )
+def test_ending_the_salt_cap_costs_what_the_cap_holds_back_each_year():
+    policy = create_repeal_salt_cap(salt_baseline=SaltCapBaseline.CURRENT_LAW)
+    for year in (2026, 2030, 2035):
+        cap = salt_cap_in_year(SaltCapBaseline.CURRENT_LAW, year)
+        held_back = deduction_in(year, None).cost - deduction_in(year, cap).cost
+        assert held_back > 0.0
+        assert policy.estimate_static_revenue_effect(0.0, year=year) == -held_back
 
 
 def test_generic_expansion_is_unchanged_for_records_without_a_limitation():

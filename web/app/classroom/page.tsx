@@ -58,7 +58,7 @@ export default function ClassroomPage() {
         <p>
           <Link href="/explore/salt-cap-repeal/worked">Repeal the SALT cap: why two estimates differ</Link>. Students
           predict whether the gap between the calculator and Tax Foundation comes from modeling, values or data, then
-          see how much of it is left once both cover the same years. A second question asks why Penn Wharton&apos;s own two
+          see what happens to it once both cover the same years. A second question asks why Penn Wharton&apos;s own two
           figures for the same repeal are so far apart.
         </p>
       </section>

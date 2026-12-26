@@ -427,6 +427,8 @@ export type ScorecardEntry = {
   budget_window?: string | null;
   /** The window the calculator was run on for this row; absent in exports before 23 Dec 2026. */
   scored_window?: string | null;
+  /** What the record says about the published figure and the terms it was scored on. */
+  notes?: string | null;
 };
 
 /** site_data/validation/sealed.json: the sealed battery, never pooled with the 44 rows. */
