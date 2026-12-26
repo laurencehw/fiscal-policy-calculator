@@ -69,7 +69,7 @@ refresh is pending, which stops being true, so it will name the website's page i
   functions that only fed the old crawl go, because they carry the fault in point 1.
 - It does not touch the statuses on the proposal pages that name bills of the 119th Congress
   (`fiscal_model/policy_status.py`). They need the same change by January 3 and get their own pull
-  request.
+  request. (They came into this lane while building. See section 6, point 5.)
 
 ## 4. How it is checked
 
@@ -105,8 +105,28 @@ it was last read.
 4. **A bill on the page can link to CBO's document or to CBO's page for it.** congress.gov links the
    page. The job's warning about a listed estimate that is not among the linked ones therefore also
    accepts an estimate of the same day.
+5. **The statuses on the proposal pages are in this lane after all.** They go out of date on the same
+   day. Ten notes named a pending bill in words that stop being true ("The closest bill, the Death
+   Tax Repeal Act, would end the estate tax"). Each now says which Congress the bill belongs to and
+   its years, so it stays true after January 3. Two other sentences spoke of a bill "in Congress" and
+   "in the Senate" and now give the bill's year. A test holds every such note to it.
 
-## 7. Outcome (December 26, 2026)
+## 7. December's laws beside what the site calls today's law
+
+The scores start from CBO's February 2026 projection and the law of July 2025. I read what Congress
+finished in December for anything that changes a tax, a credit or a program the site scores, and
+found nothing that makes a page wrong.
+
+| Bill | On December 26, 2026 | What it changes that the site scores |
+|---|---|---|
+| H.R. 1520, funding to March 19, 2027 | Law, December 12 (P.L. 119-163) | Nothing. It leaves the rest of the 2022 law's IRS money alone and has [no tax provision](https://www.bdo.com/insights/tax/congress-punts-tax-priorities-funds-irs-through-march) |
+| H.R. 2347, permitting | Law, December 3 (P.L. 119-155) | Nothing. It has one small tax exclusion |
+| H.R. 11270, the farm bill | [Law, December 23](https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-11270-signed-into-law/) | Nothing. The site scores no farm or food program. I found no CBO estimate |
+| H.R. 11373, tax administration and retirement corrections | Passed. I found no signature | Nothing. [PwC](https://www.pwc.com/us/en/services/tax/library/congress-passes-limited-year-end-tax-bill.html) and [Thomson Reuters](https://tax.thomsonreuters.com/news/retirement-reforms-clear-congress-in-year-end-package/) name no change in a rate, a credit, the estate tax, the AMT or IRS funding |
+| H.R. 11321, health programs | Passed. I found no signature | One list price in Build. It adds [325 residency positions](https://www.hfma.org/payment-reimbursement-and-managed-care/health-care-extenders-improvement-act/), and CBO's option on graduate medical education was priced before that. It changes no premium credit, insulin cap or negotiated price |
+| H.R. 9237, veterans' benefits | Passed. I found no signature | Nothing. The tracker's notes on five bills mention it |
+
+## 8. Outcome (December 26, 2026)
 
 The job, the export and the page work as section 2 says, with the four changes in section 6. The
 page lists 21 bills. Nineteen keep the last step they had, now with the day it was read, which for
@@ -125,7 +145,6 @@ Still open:
 
 - **The first real run**, the night after the merge. Section 4 says what to look at. Nothing here
   has talked to congress.gov yet.
-- The statuses on the proposal pages that name bills of the 119th Congress, by January 3, 2027.
 - The final text of H.R. 9237 is not checked, so four of the notes speak of its June 2026 text.
 - If congress.gov's API fails for days, the Government Publishing Office publishes the same records
   as files and asks for no key (`govinfo.gov/bulkdata/BILLSTATUS`).

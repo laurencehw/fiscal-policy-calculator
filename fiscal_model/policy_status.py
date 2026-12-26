@@ -161,6 +161,10 @@ _TEMPORARY_DEDUCTION_NOTE = (
 
 _MADE_FOR_THE_CALCULATOR = "This design was made for the calculator."
 
+#: How a note names a bill that has not become law. A bill lapses when its Congress
+#: ends, so the years tell the reader whether it is still alive.
+_THE_119TH = "of the 119th Congress (2025–2026)"
+
 
 @dataclass(frozen=True)
 class PolicyStatus:
@@ -263,33 +267,33 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         "proposed",
         "The July 2025 law (P.L. 119-21) raised today's credit to "
         "\\$2,200 a child, made it permanent and indexed it to prices, and the score "
-        "is measured against that. The closest bill, the American Family Act (H.R. "
-        "2763, April 2025), would pay more: \\$4,320 for a child under 6 and \\$3,600 "
+        f"is measured against that. The closest bill {_THE_119TH}, the American Family "
+        "Act (H.R. 2763), would pay more: \\$4,320 for a child under 6 and \\$3,600 "
         "for an older one, rising with prices.",
         as_of=TODAYS_LAW_STATUS_AS_OF,
     ),
     "💼 Expand the Childless EITC ($143B)": PolicyStatus(
         "proposed",
         "The American Rescue Plan Act expanded the credit this way for 2021 only. The "
-        "score is measured against today's credit. A bill in Congress, the Tax Cut for "
-        "Workers Act (S. 1372 and H.R. 2764, April 2025), would bring back the 2021 "
-        "dollar amounts without the price increases since then.",
+        f"score is measured against today's credit. A bill {_THE_119TH}, the Tax Cut "
+        "for Workers Act (S. 1372 and H.R. 2764), would bring back the 2021 dollar "
+        "amounts without the price increases since then.",
         as_of=TODAYS_LAW_STATUS_AS_OF,
     ),
     "🏠 Lower the Estate Exemption to $3.5M (-$430B)": PolicyStatus(
         "proposed",
         "The July 2025 law (P.L. 119-21) went the other way: the exemption "
         "is \\$15M a person in 2026 and rises with prices, and the score is measured "
-        "against that. The closest bill, S. 4196 (March 2026), has the same exemption and "
-        "rate, a \\$1M gift-tax exemption, and would start with deaths and gifts after "
-        "2026.",
+        f"against that. The closest bill {_THE_119TH}, S. 4196, has the same exemption "
+        "and rate, a \\$1M gift-tax exemption, and would start with deaths and gifts "
+        "after 2026.",
         as_of=TODAYS_LAW_STATUS_AS_OF,
     ),
     "🏠 Eliminate Estate Tax ($407B)": PolicyStatus(
         "proposed",
         "The July 2025 law (P.L. 119-21) kept the estate tax and raised its "
         "exemption to \\$15M a person from 2026, and the score is measured against that. "
-        "The closest bill, the Death Tax Repeal Act (H.R. 1301, February 2025), would end "
+        f"The closest bill {_THE_119TH}, the Death Tax Repeal Act (H.R. 1301), would end "
         "the estate tax but keep a gift tax with a top rate of 35%.",
         as_of=TODAYS_LAW_STATUS_AS_OF,
     ),
@@ -319,8 +323,8 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         "The July 2025 law (P.L. 119-21) set this deduction at 40% from "
         "2026, where the earlier law would have cut it from 50% to 37.5%, and raised "
         "the share of foreign tax that can be credited from 80% to 90%. The score is "
-        "measured against that. The closest bill, the No Tax Breaks for Outsourcing "
-        "Act (H.R. 995 and S. 409, February 2025), would also end the deduction and "
+        f"measured against that. The closest bill {_THE_119TH}, the No Tax Breaks for "
+        "Outsourcing Act (H.R. 995 and S. 409), would also end the deduction and "
         "credit all foreign tax, but it works out the tax country by country.",
         as_of=TODAYS_LAW_STATUS_AS_OF,
     ),
@@ -328,8 +332,8 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
         "proposed",
         "The July 2025 law (P.L. 119-21) set this deduction at 33.34% from "
         "2026, where the earlier law would have cut it to 21.875%, and the score is "
-        "measured against that. The No Tax Breaks for Outsourcing Act (H.R. 995 and "
-        "S. 409, February 2025) would end it.",
+        f"measured against that. A bill {_THE_119TH}, the No Tax Breaks for Outsourcing "
+        "Act (H.R. 995 and S. 409), would end it.",
         as_of=TODAYS_LAW_STATUS_AS_OF,
     ),
     "🌍 Biden International Package (-$632B)": PolicyStatus(
@@ -367,8 +371,8 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
     ),
     "🔍 Restore IRS Funding": PolicyStatus(
         "proposed",
-        "The Stop CHEATERS Act (S. 4298, April 2026) would give the IRS "
-        "these amounts, starting a year earlier. The House version is H.R. 9736.",
+        f"A bill {_THE_119TH}, the Stop CHEATERS Act (S. 4298 and H.R. 9736), would "
+        "give the IRS these amounts, starting a year earlier.",
         as_of=IRS_FUNDING_STATUS_AS_OF,
     ),
     # ── Deficit options and analytic designs ─────────────────────────────
@@ -514,8 +518,8 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
     # ── The July 2025 law's temporary deductions ─────────────────────────
     "📋 Keep No Tax on Tips After 2028 ($52B)": _complete_list(
         "proposed",
-        f"{_TEMPORARY_DEDUCTION_NOTE} The TIP Improvement Act (H.R. 7577, February "
-        "2026) would remove the end date and double the limit for couples.",
+        f"{_TEMPORARY_DEDUCTION_NOTE} A bill {_THE_119TH}, the TIP Improvement Act "
+        "(H.R. 7577), would remove the end date and double the limit for couples.",
     ),
     "📋 Keep No Tax on Overtime After 2028 ($137B)": _complete_list(
         "proposed",
@@ -523,8 +527,8 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
     ),
     "📋 Keep the Senior Deduction After 2028 ($129B)": _complete_list(
         "proposed",
-        f"{_TEMPORARY_DEDUCTION_NOTE} The Permanent Tax Relief for Seniors Act (H.R. "
-        "7550, February 2026) would do that.",
+        f"{_TEMPORARY_DEDUCTION_NOTE} A bill {_THE_119TH}, the Permanent Tax Relief for "
+        "Seniors Act (H.R. 7550), would do that.",
     ),
     "📋 Keep the Car-Loan Interest Deduction After 2028 ($66B)": _complete_list(
         "proposed",
@@ -533,8 +537,8 @@ POLICY_STATUS_MAP: dict[str, PolicyStatus] = {
     # ── Taxes that later law has partly overtaken, or left alone ─────────
     "⚖️ Repeal Corporate AMT (+$220B)": _complete_list(
         "proposed",
-        "The Book Minimum Tax Repeal Act (S. 796, February 2025) would end this tax, "
-        "which the Inflation Reduction Act of 2022 created.",
+        f"A bill {_THE_119TH}, the Book Minimum Tax Repeal Act (S. 796), would end this "
+        "tax, which the Inflation Reduction Act of 2022 created.",
     ),
     "📋 Cap Charitable Deduction": _complete_list(
         "partially",

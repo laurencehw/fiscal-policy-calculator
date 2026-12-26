@@ -13,6 +13,8 @@ Plan and outturn: [`planning/lanes/REVIEW_bill_tracker_nightly.md`](../planning/
 - **A newer CBO estimate** that congress.gov links to a listed bill shows on the bill's row and in the job's log. The amount changes only when somebody has read CBO's document.
 - **Two more bills are listed**, 21 in all. S. 3385 adds $82.9 billion to deficits over 2026–2035 as introduced. H.R. 11321 adds nothing over 2027–2036 as the House passed it, because its revenue covers its spending. Both read "Not checked yet" until the first night.
 - **The bill database is no longer updated.** The older Streamlit app still opens its copy, gives the copy's date and points to the website's page.
+- **Ten proposal pages name a bill that lapses the same day.** Their notes now say which Congress the bill belongs to and its years, so they stay true after January 3.
+- **What Congress finished in December changes no page.** The plan lists the six bills and what each one does to the taxes and programs scored here.
 
 ## 2026-12-26 — The Bill tracker lists only amounts read in CBO's own documents
 
