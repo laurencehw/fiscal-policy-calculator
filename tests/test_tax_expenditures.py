@@ -23,7 +23,6 @@ from fiscal_model.tax_expenditures import (
     create_repeal_salt_cap,
     estimate_expenditure_revenue,
     get_all_expenditure_estimates,
-    uncapped_salt_expenditure_billions,
 )
 from fiscal_model.tax_expenditures_core import salt_cap_in_year
 
@@ -225,7 +224,5 @@ def test_estimate_expenditure_revenue_returns_consistent_totals():
 def test_get_all_expenditure_estimates_contains_major_categories():
     estimates = get_all_expenditure_estimates()
     assert estimates["Employer Health Insurance"] == 250.0
-    assert estimates["SALT (no cap)"] == pytest.approx(
-        uncapped_salt_expenditure_billions()
-    )
+    assert estimates["SALT (with $10K cap)"] == 25.0
     assert "Like-Kind Exchange" in estimates

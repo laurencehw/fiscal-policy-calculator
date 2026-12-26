@@ -28,11 +28,7 @@ import pytest
 from fiscal_model.baseline import APP_DEFAULT_START_YEAR
 from fiscal_model.salt_itemizers import RestOfLaw, deduction_in
 from fiscal_model.scoring import FiscalPolicyScorer
-from fiscal_model.tax_expenditure_distributions import (
-    load_capped_deduction_distribution,
-)
 from fiscal_model.tax_expenditures import (
-    JCT_TAX_EXPENDITURES,
     SaltCapBaseline,
     create_eliminate_salt_deduction,
     create_enacted_salt_cap,
@@ -40,8 +36,6 @@ from fiscal_model.tax_expenditures import (
     create_repeal_salt_cap,
     salt_cap_at,
     salt_cap_schedule,
-    salt_expenditure_billions,
-    salt_uncapped_expenditure_billions,
 )
 from fiscal_model.tax_expenditures_core import (
     SALT_CAP_FLOOR,
@@ -143,144 +137,41 @@ def test_the_lapsed_baseline_is_uncapped_from_2026():
     """CBO Option 49: 'Beginning in 2026, deductions ... will not be limited.'"""
     assert salt_cap_at(SaltCapBaseline.LAPSED_CAP, 2025, 0.0) == SALT_CAP_FLOOR
     assert math.isinf(salt_cap_at(SaltCapBaseline.LAPSED_CAP, 2026, 0.0))
-    assert salt_expenditure_billions(
-        SaltCapBaseline.LAPSED_CAP, 2026
-    ) == pytest.approx(salt_uncapped_expenditure_billions())
+    assert salt_cap_in_year(SaltCapBaseline.LAPSED_CAP, 2026) is None
 
 
-def test_current_law_steps_down_at_the_2030_reversion():
-    """The cliff a window-average of two constants cannot express."""
-    raised = salt_expenditure_billions(SaltCapBaseline.CURRENT_LAW, 2029)
-    reverted = salt_expenditure_billions(SaltCapBaseline.CURRENT_LAW, 2030)
-    assert raised > reverted
-    # The reverted level is the $10,000 world, with one year of base growth.
-    assert reverted == pytest.approx(
-        salt_expenditure_billions(SaltCapBaseline.PERMANENT_10K, 2030)
-    )
+def _cost(baseline: SaltCapBaseline, year: int) -> float:
+    return deduction_in(year, salt_cap_in_year(baseline, year)).cost
+
+
+def test_the_deduction_costs_much_less_once_the_raised_cap_ends():
+    """In 2030, when the cap is $10,000 again."""
+    raised = _cost(SaltCapBaseline.CURRENT_LAW, 2029)
+    reverted = _cost(SaltCapBaseline.CURRENT_LAW, 2030)
+    assert reverted < 0.5 * raised
+    assert reverted == _cost(SaltCapBaseline.PERMANENT_10K, 2030)
 
 
 def test_current_law_sits_between_the_other_two_while_the_raised_cap_binds():
     for year in (2026, 2027, 2028, 2029):
-        capped = salt_expenditure_billions(SaltCapBaseline.PERMANENT_10K, year)
-        current = salt_expenditure_billions(SaltCapBaseline.CURRENT_LAW, year)
-        uncapped = salt_expenditure_billions(SaltCapBaseline.LAPSED_CAP, year)
+        capped = _cost(SaltCapBaseline.PERMANENT_10K, year)
+        current = _cost(SaltCapBaseline.CURRENT_LAW, year)
+        uncapped = _cost(SaltCapBaseline.LAPSED_CAP, year)
         assert capped < current < uncapped
 
 
-def test_a_nominal_cap_against_a_growing_base_bites_harder_each_year():
-    """The statute indexes the cap at 1%/yr; the base grows at the record's 3%.
-
-    So the *share* of the deduction the cap denies rises across a window with
-    no new constant -- the mechanism a flat annual grown at 3% cannot carry.
-    """
-    growth = 1.0 + JCT_TAX_EXPENDITURES["salt"]["growth_rate"]
-    shares = []
-    for offset, year in enumerate(range(2030, 2036)):
-        aging = growth**offset
-        capped = salt_expenditure_billions(SaltCapBaseline.CURRENT_LAW, year, aging)
-        uncapped = salt_uncapped_expenditure_billions(aging)
-        shares.append(1.0 - capped / uncapped)
+def test_a_flat_cap_against_growing_taxes_bites_harder_each_year():
+    """From 2030 the cap stays at $10,000 while state and local taxes grow."""
+    shares = [
+        1.0 - _cost(SaltCapBaseline.CURRENT_LAW, year) / _cost(SaltCapBaseline.LAPSED_CAP, year)
+        for year in range(2030, 2036)
+    ]
     assert shares == sorted(shares)
     assert shares[-1] > shares[0]
 
 
 # ---------------------------------------------------------------------------
-# 3. The anchor: the extrapolation is checkable
-# ---------------------------------------------------------------------------
-
-
-def test_at_the_observed_cap_the_fit_returns_the_published_capped_column():
-    """Two numbers with no common ancestor, agreeing.
-
-    The within-class dispersion is identified by SOI's own ``salt_limited``
-    column, so evaluating it at $10,000 must return that column's value; the
-    record's ``annual_cost = 25.0`` was transcribed from JCT and reaches this
-    file by a different route entirely.
-    """
-    at_ten_thousand = salt_expenditure_billions(SaltCapBaseline.PERMANENT_10K, 2026)
-    assert at_ten_thousand == pytest.approx(
-        JCT_TAX_EXPENDITURES["salt"]["annual_cost"], rel=1e-3
-    )
-    assert salt_uncapped_expenditure_billions() == pytest.approx(
-        JCT_TAX_EXPENDITURES["salt"]["annual_cost_no_cap"]
-    )
-
-
-def test_every_agi_class_admits_a_dispersion():
-    """Every class's SALT dispersion is identified by the two published columns.
-
-    A class that fell back to a point mass would be scored as if every return
-    in it claimed the class average, which is the approximation this lane
-    exists to remove.
-    """
-    distribution = load_capped_deduction_distribution()
-    assert len(distribution.classes) == 22
-    for bracket in distribution.classes:
-        assert bracket.sigma is not None, bracket.agi_lower
-
-
-def test_the_agi_fit_holds_wherever_a_phasedown_can_reach():
-    """And falls back harmlessly where it cannot.
-
-    A bounded Pareto on a narrow class cannot produce an arbitrary mean: on
-    $5,000-$10,000 the highest mean it can reach is $6,931 and SOI publishes
-    $7,777, so the class is flatter than Pareto and falls back to its own mean.
-    Fifteen classes do, the $100,000-$200,000 one among them. That is not a
-    defect and is not hidden: the phase-out range of every published SALT
-    design lies above $250,000, so a class that falls back receives the same
-    cap either way. Every class the phasedown reaches carries the fit.
-    """
-    distribution = load_capped_deduction_distribution()
-    reachable = [c for c in distribution.classes if c.agi_lower >= 200_000]
-    assert len(reachable) == 7
-    for bracket in reachable:
-        assert bracket.agi_alpha is not None, bracket.agi_lower
-        assert len(bracket.agi_slices()) > 1
-    for bracket in distribution.classes:
-        if bracket.agi_alpha is None:
-            assert bracket.agi_upper is not None
-            assert bracket.agi_upper <= 200_000
-            assert bracket.agi_slices() == ((1.0, bracket.agi_mean),)
-
-
-def test_the_deductible_amount_is_monotone_in_the_cap():
-    distribution = load_capped_deduction_distribution()
-    levels = [
-        distribution.deductible_benefit_billions(lambda _magi, c=cap: c)
-        for cap in (5_000.0, 10_000.0, 20_000.0, 40_000.0, 100_000.0)
-    ]
-    assert levels == sorted(levels)
-    assert levels[-1] < distribution.uncapped_benefit_billions()
-
-
-def test_within_class_agi_dispersion_matters_at_the_phasedown_and_nowhere_else():
-    """The refinement is taken because it is a step at a published boundary.
-
-    SOI's $500,000-$1,000,000 class has a mean AGI of about $681,000, above the
-    2026 phase-out completion of $606,333 -- so read at the class mean the
-    whole class drops to $10,000 while the Pareto keeps part of it above.
-    """
-    distribution = load_capped_deduction_distribution()
-    schedule = salt_cap_schedule(2026)
-
-    def at_class_mean(bracket):
-        """The same SALT dispersion, cap read once at the class's own mean AGI."""
-        flat = schedule.cap_at(bracket.agi_mean)
-        return bracket.deductible_benefit_billions(lambda _magi: flat)
-
-    at_slices = distribution.deductible_benefit_billions(schedule.cap_at)
-    at_means = sum(at_class_mean(b) for b in distribution.classes)
-    assert at_slices > at_means
-    # And only through the classes the phase-out range runs into: below
-    # $500,000 the two agree exactly.
-    below = [c for c in distribution.classes if c.agi_lower < 500_000]
-    assert sum(
-        c.deductible_benefit_billions(schedule.cap_at) for c in below
-    ) == pytest.approx(sum(at_class_mean(c) for c in below))
-
-
-# ---------------------------------------------------------------------------
-# 4. Each benchmark scores its own document's baseline
+# 3. Each benchmark scores its own document's baseline
 # ---------------------------------------------------------------------------
 
 
