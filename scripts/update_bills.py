@@ -1,239 +1,117 @@
-"""
-Daily bill tracker update pipeline.
+"""Read every bill on the Bill tracker on congress.gov and store where it stands.
 
-The nightly workflow runs with ``--skip-scoring`` because automated readings
-are no longer published; the scoring code path remains in place behind that
-flag as an unused research prototype.
+    CONGRESS_API_KEY=... python scripts/update_bills.py
 
-Usage:
-    python scripts/update_bills.py --skip-scoring [--full-refresh] [--verbose] [--limit N]
+The workflow .github/workflows/update-bills.yml runs this every night at 06:00 UTC,
+before the site's export. For each bill in ``bill_tracker/cbo_estimates_read.csv`` it
+asks congress.gov's API for that one bill and writes ``bill_tracker/bill_status.json``.
+A bill congress.gov does not give keeps its last reading and that reading's date.
 
-Schedule:
-    Daily at 6 AM UTC via GitHub Actions (.github/workflows/update-bills.yml),
-    running with ``--skip-scoring``:
-    0 6 * * * cd /path/to/app && python scripts/update_bills.py --skip-scoring
+CBO's amounts are no part of this job. cbo.gov refuses it, so they come from the
+list, where each one was read in CBO's own document. The job does say when
+congress.gov links a CBO estimate that the list does not have yet.
 
-Environment variables:
-    CONGRESS_API_KEY   - congress.gov API key (required)
-    ANTHROPIC_API_KEY  - Anthropic API key for prototype provision extraction
-                         (not used when --skip-scoring is set, as in the nightly job)
-
-Pipeline:
-    1. Fetch new/updated bills from congress.gov (since last run)
-    2. (Skipped with --skip-scoring; no longer published) Extract provisions via Claude Haiku LLM
-    3. (Skipped with --skip-scoring; no longer published) Auto-score each bill using the calculator
-    4. Store everything to bills.db
-
-CBO's amounts are no part of this job. cbo.gov refuses it, so they come from
-``bill_tracker/cbo_estimates_read.csv``, each one read in CBO's own document.
+Exit codes: 0, 1 when a listed bill has no reading from the last three days, and 2
+when there is no key.
 """
 
 from __future__ import annotations
 
-import argparse
-import logging
 import os
 import sys
-import time
-from datetime import datetime, timedelta
+from collections.abc import Callable
+from datetime import date, timedelta
 from pathlib import Path
+from typing import Any
 
-# Add project root to path
-sys.path.insert(0, str(Path(__file__).parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-DEFAULT_DB_PATH = Path(__file__).parent.parent / "fiscal_model" / "data_files" / "bills.db"
+from bill_tracker.cbo_list import CboEstimate, load_estimates
+from bill_tracker.ingestor import fetch_bill
+from bill_tracker.status_file import (
+    BillRecord,
+    is_linked,
+    load_records,
+    newer_estimate,
+    record_from_api,
+    save_records,
+)
+from fiscal_model.time_utils import utc_now
+
+#: A reading older than this fails the job, so that somebody looks.
+MAX_AGE = timedelta(days=3)
 
 
-def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(
-        description="Update bill tracker database from congress.gov."
-    )
-    p.add_argument(
-        "--full-refresh",
-        action="store_true",
-        help="Re-fetch all bills from Jan 1, 2025 (ignores last-update timestamp)",
-    )
-    p.add_argument(
-        "--verbose", "-v",
-        action="store_true",
-        help="Print detailed progress",
-    )
-    p.add_argument(
-        "--limit",
-        type=int,
-        default=250,
-        help="Max bills to fetch per run (default: 250)",
-    )
-    p.add_argument(
-        "--db",
-        default=str(DEFAULT_DB_PATH),
-        help=f"Path to bills.db (default: {DEFAULT_DB_PATH})",
-    )
-    p.add_argument(
-        "--skip-scoring",
-        action="store_true",
-        help=(
-            "Skip auto-scoring (provision mapping + calculator). "
-            "The nightly job runs with this flag; automated readings are no longer published."
-        ),
-    )
-    p.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="Fetch and map but do not write to database",
-    )
-    return p
+def read_listed_bills(
+    estimates: dict[str, CboEstimate],
+    records: dict[str, BillRecord],
+    fetch: Callable[[str], dict[str, Any] | None],
+    today: date,
+) -> tuple[dict[str, BillRecord], list[str]]:
+    """Each listed bill's newest reading, and what somebody should look at."""
+    readings: dict[str, BillRecord] = {}
+    remarks: list[str] = []
+    for bill_id, estimate in estimates.items():
+        reply = fetch(bill_id)
+        try:
+            record = record_from_api(reply, today) if reply is not None else None
+        except (KeyError, TypeError, ValueError) as error:
+            remarks.append(f"{bill_id}: congress.gov's reply has changed ({error!r}).")
+            record = None
+        if record is None:
+            if bill_id in records:
+                readings[bill_id] = records[bill_id]
+            remarks.append(f"{bill_id}: not read today.")
+            continue
+        readings[bill_id] = record
+        newer = newer_estimate(estimate, record)
+        if newer:
+            remarks.append(
+                f"{bill_id}: CBO published a newer estimate on {newer.published} ({newer.url}). "
+                "Read it and update the list."
+            )
+        elif record.cbo_estimates and not is_linked(estimate, record):
+            remarks.append(
+                f"{bill_id}: congress.gov links CBO estimates to this bill, and the listed one "
+                f"({estimate.cbo_url}) is not among them. Check that it is for this bill."
+            )
+    return readings, remarks
+
+
+def unread(
+    estimates: dict[str, CboEstimate], readings: dict[str, BillRecord], today: date
+) -> list[str]:
+    """The listed bills without a reading from the last three days."""
+    return [
+        bill_id
+        for bill_id in estimates
+        if bill_id not in readings or today - readings[bill_id].read_on > MAX_AGE
+    ]
 
 
 def main() -> int:
-    args = build_parser().parse_args()
-
-    log_level = logging.DEBUG if args.verbose else logging.INFO
-    logging.basicConfig(
-        level=log_level,
-        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
-        datefmt="%Y-%m-%d %H:%M:%S",
+    api_key = os.environ.get("CONGRESS_API_KEY", "").strip()
+    if not api_key:
+        print("CONGRESS_API_KEY is not set. A key is free: https://api.congress.gov/sign-up/")
+        return 2
+    today = utc_now().date()
+    estimates = load_estimates()
+    readings, remarks = read_listed_bills(
+        estimates, load_records(), lambda bill_id: fetch_bill(bill_id, api_key), today
     )
-    logger = logging.getLogger("update_bills")
+    save_records(readings)
 
-    # Validate API keys
-    congress_key = os.environ.get("CONGRESS_API_KEY", "")
-    if not congress_key:
-        logger.warning(
-            "CONGRESS_API_KEY not set. API calls will be rate-limited. "
-            "Register for a free key at https://api.congress.gov/sign-up/"
-        )
-
-    anthropic_key = os.environ.get("ANTHROPIC_API_KEY", "")
-    if not anthropic_key and not args.skip_scoring:
-        logger.warning(
-            "ANTHROPIC_API_KEY not set. Provision extraction will be skipped. "
-            "Set this key to enable LLM-based provision mapping."
-        )
-
-    # Ensure DB directory exists
-    db_path = Path(args.db)
-    db_path.parent.mkdir(parents=True, exist_ok=True)
-
-    # Import pipeline components
-    from bill_tracker.auto_scorer import AutoScorer
-    from bill_tracker.database import BillDatabase
-    from bill_tracker.ingestor import BillIngestor, looks_fiscal
-    from bill_tracker.provision_mapper import ProvisionMapper
-
-    db = BillDatabase(str(db_path) if not args.dry_run else ":memory:")
-    ingestor = BillIngestor(api_key=congress_key)
-    mapper = ProvisionMapper() if (anthropic_key and not args.skip_scoring) else None
-    scorer = AutoScorer() if not args.skip_scoring else None
-
-    # Determine fetch window
-    if args.full_refresh:
-        since = datetime(2025, 1, 1)
-        logger.info("Full refresh: fetching bills since Jan 1, 2025")
-    else:
-        last_update = db.get_last_update()
-        since = last_update if last_update else datetime.utcnow() - timedelta(days=7)
-        logger.info("Incremental update since %s", since.strftime("%Y-%m-%d"))
-
-    # Step 1: Fetch bills
-    logger.info("Fetching bills from congress.gov (limit=%d)...", args.limit)
-    bills = ingestor.fetch_recent_bills(congress=119, since_date=since, limit=args.limit)
-    logger.info("Fetched %d bills", len(bills))
-
-    # Process each bill
-    updated = 0
-    scored = 0
-    skipped = 0
-
-    for bill in bills:
-        logger.debug("Processing %s: %s", bill.bill_id, bill.title[:60])
-
-        # Fetch CRS summary if missing (rate-limited to avoid congress.gov throttling)
-        if not bill.summary:
-            summary = ingestor.fetch_bill_summary(bill.bill_id)
-            if summary:
-                bill.summary = summary
-            time.sleep(ingestor._delay)
-
-        if not args.dry_run:
-            db.upsert_bill(bill)
-
-        # Provision mapping + scoring
-        if args.skip_scoring or mapper is None:
-            skipped += 1
-            updated += 1
-            continue
-
-        if db.has_manual_override(bill.bill_id):
-            logger.debug("  Using manual override for %s", bill.bill_id)
-
-        if not db.has_manual_override(bill.bill_id) and not looks_fiscal(bill.summary, bill.crs_subjects):
-            logger.debug("  Skipping extraction: nothing fiscal in the summary")
-            skipped += 1
-            updated += 1
-            continue
-
-        mapping = mapper.map_bill(bill.bill_id, bill.summary)
-        logger.debug(
-            "  Mapping: %d policies, confidence=%s, method=%s",
-            len(mapping.policies),
-            mapping.confidence,
-            mapping.extraction_method,
-        )
-
-        if mapping.confidence == "low" and not mapping.policies:
-            logger.debug("  Skipping auto-score (low confidence, no policies)")
-            skipped += 1
-            updated += 1
-            continue
-
-        if scorer:
-            auto_score = scorer.score(mapping)
-            if auto_score:
-                if not args.dry_run:
-                    db.upsert_auto_score(auto_score)
-                scored += 1
-                logger.debug(
-                    "  Auto-score: %.1fB (confidence=%s)",
-                    auto_score.ten_year_cost_billions,
-                    auto_score.confidence,
-                )
-
-        updated += 1
-
-    if not args.dry_run:
-        db.set_last_update(datetime.utcnow())
-
-    # Summary
-    total_in_db = db.count_bills() if not args.dry_run else updated
-    logger.info(
-        "Done. Updated=%d, Scored=%d, Skipped=%d. DB total=%d bills.",
-        updated,
-        scored,
-        skipped,
-        total_in_db,
-    )
-
-    if args.verbose:
-        _print_sample(db, n=5)
-
+    for bill_id, record in readings.items():
+        print(f"{bill_id}: {record.latest_action_date} {record.latest_action}")
+    for remark in remarks:
+        print(f"::warning::{remark}")
+    print(f"Read {sum(r.read_on == today for r in readings.values())} of {len(estimates)} listed bills.")
+    late = unread(estimates, readings, today)
+    if late:
+        print(f"::error::No reading in the last {MAX_AGE.days} days: {', '.join(late)}")
+        return 1
     return 0
 
 
-def _print_sample(db: Any, n: int = 5) -> None:
-    """Print a sample of recently updated bills."""
-    bills = db.get_all_bills(limit=n)
-    if not bills:
-        return
-    print(f"\nSample of {n} most recent bills:")
-    for b in bills:
-        estimate = db.get_cbo_score(b["bill_id"])
-        auto_score = db.get_auto_score(b["bill_id"])
-        cbo_str = f"CBO: ${estimate.deficit_millions / 1000:.1f}B" if estimate else "CBO: n/a"
-        calc_str = f"Calc: ${auto_score['ten_year_cost_billions']:.1f}B" if auto_score else "Calc: n/a"
-        print(f"  {b['bill_id']:25s}  {b['status']:15s}  {cbo_str:18s}  {calc_str}")
-
-
 if __name__ == "__main__":
-    from typing import Any
     sys.exit(main())
