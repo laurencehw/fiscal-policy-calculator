@@ -2093,7 +2093,7 @@ runs on the projection CBO used for it and comes much closer.
 | Use Case | Reliability | Notes |
 |----------|-------------|-------|
 | Direction | High | Every row on the scorecard has the published sign |
-| Rough size | High | Nearly every tested row is within a factor of two of the published figure |
+| Rough size | High | 90 of the 94 tested rows are within a factor of two of the published figure |
 | A single figure | Medium | Use the average for that kind of check, given above |
 | Who pays | Medium | Compared with four published tables: closest for tax rates, furthest off for the SALT cap |
 | Effects on the economy | Low | Not compared with any published dynamic estimate |

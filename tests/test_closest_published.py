@@ -143,13 +143,13 @@ def test_the_negotiation_page_checks_the_method_on_the_law_cbo_scored():
     saving = -_row_score(law)
     assert round(saving) == 95
     assert abs(1 - saving / 98.5) < 0.05
-    assert pharma.current_law_negotiated_molecules(2034) == 160
+    assert pharma.current_law_negotiated_molecules(2035) == 180
     assert round(100 * pharma.negotiation_saving_rate(), 1) == 20.6
     text = _limitations("drug-negotiation-expand")
     for figure in (
         "$95B through 2031",
         "close to CBO's $98.5B",
-        "160 drugs by 2034",
+        "By 2035 the law reaches about 180 drugs and the expansion 390",
         "20.6 cents per dollar",
     ):
         assert figure in text
@@ -168,7 +168,7 @@ def test_the_negotiation_page_says_where_its_spending_curve_breaks():
     assert pharma.negotiated_gross_spending(negotiated) > 350
     text = _limitations("drug-negotiation-expand")
     assert "the 390 drugs negotiated by 2035" in text
-    assert "It starts with the prices for 2029" in text
+    assert "The expansion starts with the prices for 2029" in text
 
 
 def test_the_withdrawn_negotiation_row_says_what_a_later_drug_saves():

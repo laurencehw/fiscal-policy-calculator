@@ -118,9 +118,10 @@ _CORPORATE = (
     "form are left out."
 )
 _PHARMA = (
-    "None of the calculator's drug-price figures is set to match a published "
-    "score. I found one only for the insulin cap, for a similar bill in 2022, and "
-    "the calculator gives about a fifth of it. Read these figures as sketches."
+    "None of the calculator's four drug-price scores is set to match a published "
+    "one. I found a published score only for the insulin cap, for a similar bill in "
+    "2022, and the calculator gives about a fifth of it. Read these figures as "
+    "sketches."
 )
 
 PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
@@ -555,11 +556,11 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     # --- Drug pricing -------------------------------------------------------
     "drug-negotiation-expand": (
         _PHARMA,
-        "The calculator measures the expansion against the law's own schedule, which "
-        "reaches about 160 drugs by 2034. It starts with the prices for 2029, because "
-        "the ones for 2028 are already set. Medicare's list of drugs for 2029 is due by "
-        "February 1, 2027, so an expansion passed after that would start later and save "
-        "less.",
+        "The calculator measures the expansion against the law's own schedule. By 2035 "
+        "the law reaches about 180 drugs and the expansion 390. The expansion starts "
+        "with the prices for 2029, because the ones for 2028 are already set. Medicare's "
+        "list of drugs for 2029 is due by February 1, 2027, so an expansion passed after "
+        "that would start later and save less.",
         "Each drug an expansion adds is taken to save 20.6 cents per dollar of spending "
         "before rebates, which is what Medicare's second and third rounds saved "
         "together. Medicare negotiates the drugs it spends the most on first, so each "
@@ -601,10 +602,10 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "covered, which CBO said would raise premiums. Its cap was $35 or a quarter of "
         "the price after rebates, whichever was lower, and the calculator uses $35. "
         "Part of the gap comes from these differences in the policy.",
-        "Insulin has become cheaper for many patients since then. Makers cut list prices "
-        "in 2023, and by October 2026, 29 states and the District of Columbia capped "
-        "what some private plans may charge. The score does not take that out, which "
-        "pushes it up.",
+        "Insulin has become cheaper for many patients since then. Makers announced cuts "
+        "in list prices in 2023, and by October 2026, 29 states and the District of "
+        "Columbia capped what some private plans may charge. The score does not take "
+        "that out, which pushes it up.",
     ),
     "drug-reform-comprehensive": (
         _NO_ROW,

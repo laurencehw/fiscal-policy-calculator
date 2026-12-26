@@ -1490,11 +1490,11 @@ PRESET_POLICIES = {
         "threshold": 0,
         "description": (
             "A \\$35 a month cap on what people with private insurance pay for insulin, from January "
-            "2028. Medicare has had one since 2023. A cap on what patients pay moves the cost to their "
-            "insurers, so premiums rise and the government collects less tax. CBO scored a similar cap "
-            "in 2022 at about \\$7B over ten years, and the calculator gets about a fifth of that on "
-            "the same years. Illustrative: read the calculator's figure as a sketch, and don't quote "
-            "it as an estimate."
+            "2028. Medicare has had its own \\$35 cap since 2023. A cap on what patients pay moves "
+            "the cost to their insurers, so premiums rise and the government collects less tax. CBO "
+            "scored a similar cap in 2022 at about \\$7B over ten years, and the calculator gets "
+            "about a fifth of that on the same years. Illustrative: read the calculator's figure as a "
+            "sketch, and don't quote it as an estimate."
         ),
         "is_tcja": False,
         "is_pharma": True,
