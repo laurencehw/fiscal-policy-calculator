@@ -47,8 +47,8 @@ export default function Tracker() {
         <p>
           The status is a bill&apos;s last step in my copy of congress.gov&apos;s records, and the copy can miss one. A
           bill&apos;s number links to the current record. What a bill would do can also pass inside another bill, and a
-          note says so where I know of it. The 119th Congress ends on January 3, 2027, and a bill that is not law by
-          then lapses.
+          note says so where I know of it. The 119th Congress ends on January 3, 2027, and a bill that has not passed
+          both chambers by then lapses.
         </p>
         <p>
           I do not publish automated readings of the bills CBO has not scored, because a bill summary rarely holds the
