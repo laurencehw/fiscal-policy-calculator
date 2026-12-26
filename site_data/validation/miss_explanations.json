@@ -833,6 +833,22 @@
         "data"
       ]
     },
+    "salt_cap_repeal_current_law": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-26",
+      "causes": [
+        {
+          "code": "interaction_omitted",
+          "label": "Interaction left out",
+          "gap_kind": "calculator_limit",
+          "summary": "This calculator leaves out two rules of the July 2025 law on gifts to charity. People who itemize may deduct only gifts above 0.5% of income, and other people may deduct up to $1,000, or $2,000 for a couple. With both, its cost would be 1% to 6% lower.",
+          "share_note": "That is a small part of the gap, and I found no reason for the rest. The calculator is within 4% of two other published estimates of this cap."
+        }
+      ],
+      "gap_kinds": [
+        "calculator_limit"
+      ]
+    },
     "ss_chained_cpi_cola": {
       "tier": "reconstruction",
       "approved_at": "2026-12-21",
