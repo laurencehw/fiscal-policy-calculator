@@ -214,8 +214,11 @@ exercises:
         - Which measure is more appropriate for evaluating SS reform
         - How CBO and JCT handle this distinction
 
-      Use the model's OLG module to compute lifetime net tax rates for
-      the payroll tax cap removal scenario.
+      The calculator's generational model (/generations) has one kind of
+      household in each generation, so it cannot score the removal of the cap.
+      Change Social Security benefits there instead, and describe who gains and
+      who loses by year of birth. Then say what the model would need before it
+      could compare the lifetime taxes of high and low earners.
     parameters:
       - name: rate_change
         label: "Placeholder parameter"
