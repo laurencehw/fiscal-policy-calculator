@@ -8,6 +8,7 @@ generation. The figures in ``PLANNED`` were written down in
 
 from __future__ import annotations
 
+import csv
 import itertools
 import re
 from dataclasses import FrozenInstanceError, replace
@@ -16,6 +17,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from fiscal_model.cbo_tax_parameters import parameter as cbo_parameter
+from fiscal_model.constants import CAPITAL_SHARE
 from fiscal_model.models import MacroScenario
 from fiscal_model.models.olg import (
     NoLongRunError,
@@ -35,6 +38,8 @@ from fiscal_model.models.olg.household import (
     plan_lives,
 )
 from fiscal_model.models.olg.parameters import default_earnings_profile
+
+REPO = Path(__file__).resolve().parents[1]
 
 
 @pytest.fixture(scope="module")
@@ -94,6 +99,11 @@ def test_the_earnings_curve_against_published_earnings():
     assert gap[(21, 24)] == pytest.approx(20, abs=1.0)
     assert all(abs(gap[band]) <= 2.05 for band in ((25, 34), (35, 44), (45, 54)))
     assert gap[(55, 64)] == pytest.approx(-5, abs=0.5)
+
+
+def test_the_capital_share_is_the_one_the_corporate_channel_uses():
+    """The Parameters page and METHODOLOGY both say so."""
+    assert OLGParameters().alpha == CAPITAL_SHARE
 
 
 def test_inputs_that_make_no_sense_are_refused():
@@ -628,7 +638,7 @@ def test_simple_olg_calibrated_gdp_interest_debt_and_tau_k():
 # What the website's page says in its own words
 # ---------------------------------------------------------------------------
 
-GENERATIONS_PAGE = Path(__file__).resolve().parents[1] / "web/app/generations/page.tsx"
+GENERATIONS_PAGE = REPO / "web/app/generations/page.tsx"
 
 
 def _page_text() -> str:
@@ -701,7 +711,7 @@ def test_a_generation_can_pay_less_tax_and_still_lose(model):
     welfare = dict(zip(path.cohort_birth_years.tolist(), path.cohort_welfare_pct, strict=True))
     assert result.gen_accounts.burden_change[40 - 21] < 0
     assert welfare[2026 - 40] < 0
-    component = (GENERATIONS_PAGE.parents[2] / "components/Generations.tsx").read_text("utf-8")
+    component = (REPO / "web/components/Generations.tsx").read_text(encoding="utf-8")
     assert "With a benefit of 35% instead of 40%" in component
     assert "people of 40 pay less and still lose" in re.sub(r"\s+", " ", component)
 
@@ -714,3 +724,267 @@ def test_the_capital_tax_hardly_moves_gdp_when_people_put_off_spending_half_as_r
     for rate in (0.25, 0.35):
         change = model.analyze_policy({"tau_k": rate})
         assert abs(change.long_run_gdp_pct_change) < 0.05
+
+
+# ---------------------------------------------------------------------------
+# What the methodology notes print
+# ---------------------------------------------------------------------------
+
+#: The changes in the notes' two tables, by what their first cell says.
+CHANGES = {
+    "Tax on capital 25%": {"tau_k": 0.25},
+    "Tax on capital 35%": {"tau_k": 0.35},
+    "Benefit 35% of the average wage": {"ss_replacement_rate": 0.35},
+    "Benefit 45% of the average wage": {"ss_replacement_rate": 0.45},
+}
+
+#: The rows of the notes' last table: inputs that differ, and capital as a multiple of GDP.
+ASSUMPTIONS = {
+    "As built": ({}, None),
+    "Capital stock 2.5 times GDP": ({}, 2.5),
+    "Capital stock 3.5 times GDP": ({}, 3.5),
+    "Risk aversion 1.0": ({"sigma": 1.0}, 3.0),
+    "Risk aversion 2.0": ({"sigma": 2.0}, 3.0),
+    "Risk aversion 3.0": ({"sigma": 3.0}, 3.0),
+    "Tax on capital 15% at the start": ({"capital_tax_rate": 0.15}, 3.0),
+    "Tax on capital 20% at the start": ({"capital_tax_rate": 0.20}, 3.0),
+    "Tax on capital 36% at the start": ({"capital_tax_rate": 0.36}, 3.0),
+    "Population grows 0.2% a year": ({"pop_growth": 0.002}, 3.0),
+    "Population grows 1.0% a year": ({"pop_growth": 0.010}, 3.0),
+    "Wages grow 1.0% a year": ({"wage_growth": 0.010}, 3.0),
+    "Wages grow 2.0% a year": ({"wage_growth": 0.020}, 3.0),
+    "The same earnings at every age": ({"earnings_profile": np.ones(44)}, 3.0),
+    "People live to 85": ({"n_cohorts": 65}, 3.0),
+    "No government debt": ({"initial_debt_gdp": 0.0}, 3.0),
+    "Debt 50% of GDP": ({"initial_debt_gdp": 0.5}, 3.0),
+    "Debt 150% of GDP": ({"initial_debt_gdp": 1.5}, 3.0),
+    "Capital's share 0.30": ({"alpha": 0.30}, 3.0),
+    "Capital's share 0.40": ({"alpha": 0.40}, 3.0),
+    "Depreciation 5.5% a year": ({"delta": 0.055}, 3.0),
+}
+
+
+@pytest.fixture(scope="module")
+def notes() -> str:
+    text = (REPO / "docs/METHODOLOGY.md").read_text(encoding="utf-8")
+    return text.split("\n## Overlapping Generations Model\n", 1)[1].split("\n## ", 1)[0]
+
+
+def _table(notes: str, header: str) -> dict[str, list[str]]:
+    """The cells of each row of a table after the first one, by what the first one says."""
+    assert notes.count(header) == 1, header
+    lines = notes[notes.index(header) :].splitlines()[2:]
+    rows = {}
+    for line in itertools.takewhile(lambda line: line.startswith("|"), lines):
+        first, *others = (cell.strip() for cell in line.strip("|").split("|"))
+        rows[first] = others
+    return rows
+
+
+def _cbo(variable: str, year: int) -> float:
+    """One figure from CBO's February 2026 baseline, in billions of dollars."""
+    kind = "economic" if variable == "nominal_gdp" else "budget"
+    path = REPO / f"fiscal_model/data_files/cbo_baseline/cbo_{kind}_baseline.csv"
+    with path.open(encoding="utf-8", newline="") as lines:
+        rows = csv.DictReader(line for line in lines if not line.startswith("#"))
+        for row in rows:
+            if (row["vintage"], row["variable"]) == ("cbo_feb_2026", variable) and int(
+                row["fiscal_year"]
+            ) == year:
+                return float(row["value"])
+    raise KeyError((variable, year))
+
+
+def _signed(value: float) -> str:
+    """A change as the notes print it: +0.87, −0.96, or 0.00 with no sign."""
+    text = f"{value:+.2f}".replace("-", "−")
+    return "0.00" if text[1:] == "0.00" else text
+
+
+def _gain_by_birth_year(result) -> dict[int, float]:
+    path = result.transition
+    return dict(zip(path.cohort_birth_years.tolist(), path.cohort_welfare_pct, strict=True))
+
+
+def test_the_notes_say_what_goes_into_the_model(model, notes):
+    p = model.params
+    values = {name: cells[0] for name, cells in _table(notes, "| Input | Value |").items()}
+    peak = 21 + int(np.argmax(p.earnings_profile))
+    assert values == {
+        "Capital stock": "3.0 times GDP",
+        "Discount factor": f"{p.beta}",
+        "Capital's share of output": f"{p.alpha}",
+        "Depreciation": f"{p.delta:.0%} a year",
+        "Government purchases": f"{p.gov_spending_gdp:.1%} of GDP",
+        "Government debt": f"{p.initial_debt_gdp:.0%} of GDP",
+        "Payroll tax, both shares": f"{p.ss_payroll_rate:.1%}",
+        "Social Security benefit": f"{p.ss_replacement_rate:.0%} of the average wage",
+        "Tax on capital income, corporate and individual together": f"{p.capital_tax_rate:.0%}",
+        "Growth of wages": f"{p.wage_growth:.1%} a year",
+        "Growth of the population": f"{p.pop_growth:.1%} a year",
+        "Risk aversion: how strongly people resist uneven spending": f"{p.sigma}",
+        "Earnings by age": f"a curve that peaks at {peak}",
+    }
+    text = " ".join(notes.split())
+    debt = _cbo("debt_held_by_public", 2025) / _cbo("nominal_gdp", 2025)
+    assert f"CBO, February 2026: {debt:.1%} at the end of fiscal 2025" in text
+    marginal = [cbo_parameter("cbo_feb_2026", "tp_emtr_capital_overall", y) for y in (2026, 2036)]
+    assert "new investment at {:.0f}% in 2026 and {:.0f}% in 2036".format(*marginal) in text
+
+
+def test_the_notes_describe_the_starting_point(model, notes):
+    p, start = model.params, model.get_baseline()
+    text = " ".join(notes.split())
+    spending = (p.beta * (1 + start.r * (1 - p.capital_tax_rate))) ** (1 / p.sigma) - 1
+    patient = OLGSolver(replace(p, beta=0.96)).solve_steady_state().capital_output_ratio
+    peak = 21 + int(np.argmax(p.earnings_profile))
+    for sentence in (
+        f"model of {p.n_cohorts} age groups, from 21 to {20 + p.n_cohorts}. "
+        f"People work until {21 + p.retirement_age_cohort}",
+        f"the path to it over {p.transition_years} years",
+        f"Y = K^{p.alpha} × L^{1 - p.alpha:.2f}",
+        f"r = {p.alpha} × Y / K − {p.delta:.0%}",
+        f"grows {p.pop_growth:.1%} a year and wages {p.wage_growth:.1%}, so the whole economy "
+        f"grows {p.growth_factor - 1:.1%} a year",
+        f"a discount factor of {p.beta} and a risk aversion of {p.sigma}, spending grows",
+        f"[{p.beta} × (1 + r × (1 − capital tax rate))]^(1/{p.sigma})",
+        f"That is {spending:.1%} a year at the starting point",
+        f"Earnings rise with age until {peak} and then fall",
+        f"With 0.96, the value used until December 2026, it would be {patient:.1f} times GDP",
+        f"(r − {p.growth_factor - 1:.1%}) × debt",
+        f"The debt grows {p.growth_factor - 1:.1%} a year whatever a reform does",
+        f"the same return as capital earns, {start.r:.1%} after inflation",
+        f"Consumption is {start.consumption / start.Y:.1%} of GDP, purchases "
+        f"{start.gov_spending / start.Y:.1%} and investment {start.investment / start.Y:.1%}",
+    ):
+        assert sentence in text, sentence
+
+    gdp = {year: _cbo("nominal_gdp", year) for year in (2026, 2036)}
+    benefits = [_cbo("social_security_gross", year) / gdp[year] for year in gdp]
+    interest = [_cbo("net_interest", year) / gdp[year] for year in gdp]
+    assert _table(notes, "| | Model | For comparison |") == {
+        "Social Security benefits": [
+            f"{start.ss_outlays / start.Y:.1%} of GDP",
+            "CBO, February 2026: {:.1%} in 2026 and {:.1%} in 2036".format(*benefits),
+        ],
+        "Taxes on wages, payroll tax included": [
+            f"{start.wage_tax_total:.1%}",
+            "28% on average from 1995 to 2007, in Trabandt and Uhlig",
+        ],
+        "Interest on the debt": [
+            f"{start.r * start.debt_gdp:.1%} of GDP",
+            "CBO, February 2026: {:.1%} in 2026 and {:.1%} in 2036".format(*interest),
+        ],
+    }
+
+
+def test_the_notes_say_what_each_change_does(model, notes):
+    economy = _table(notes, "| Change | GDP, year 10 |")
+    people = _table(notes, "| Change | Born 1960 |")
+    assert list(economy) == list(people) == list(CHANGES)
+    for name, reform in CHANGES.items():
+        result = model.analyze_policy(reform)
+        assert economy[name] == [
+            _signed(result.year_10_gdp_effect()),
+            _signed(result.year_30_gdp_effect()),
+            _signed(result.long_run_gdp_pct_change),
+            _signed(result.long_run_capital_pct_change),
+            _signed(result.long_run_interest_rate_change),
+            f"{result.reform.wage_tax_total:.1%}",
+        ]
+        gain = _gain_by_birth_year(result)
+        oldest = min(gain)
+        other_sign = [year for year in sorted(gain) if gain[year] * gain[oldest] < 0]
+        assert other_sign == list(range(other_sign[0], max(gain) + 1))
+        shown = [_signed(gain[year]) for year in (1960, 1980, 2005, 2040)]
+        assert people[name] == [*shown, str(other_sign[0])]
+
+
+def test_the_notes_explain_why_later_generations_lose_from_a_lower_tax_on_capital(model, notes):
+    p, start = model.params, model.get_baseline()
+    result = model.analyze_policy({"tau_k": 0.25})
+    settings = p.reformed_settings({"tau_k": 0.25})
+    before = economy_at(p, p.settings, np.array([start.K]), start.debt)
+    after = economy_at(p, settings, np.array([result.reform.K]), start.debt)
+
+    wage = _worth_to_a_new_worker(p, replace(before, wage=after.wage), before)
+    returns = replace(before, interest_rate=after.interest_rate, settings=settings)
+    saving = _worth_to_a_new_worker(p, returns, before)
+    tax = _worth_to_a_new_worker(p, replace(before, wage_tax=after.wage_tax), before)
+    together = _worth_to_a_new_worker(p, after, before)
+    rise = 100 * (result.reform.wage_tax_total - start.wage_tax_total)
+    gain = _gain_by_birth_year(result)
+    youngest = min(2026 - year for year in gain if gain[year] > 0)
+    text = " ".join(notes.split())
+    for sentence in (
+        f"the tax on wages rises by {rise:.1f} points",
+        f"the higher wage alone is worth {wage:.1f}% of lifetime spending and the higher return "
+        f"after tax {saving:.1f}%, while the higher tax on wages costs {-tax:.1f}%",
+        f"All of it together is a loss of {-together:.1f}%",
+        f"People of {youngest} and older in 2026 gain",
+    ):
+        assert sentence in text, sentence
+
+
+def test_the_notes_show_how_far_the_results_depend_on_the_assumptions(notes):
+    printed = _table(notes, "| Assumption | GDP, tax on capital 5 points lower / higher |")
+    assert list(printed) == list(ASSUMPTIONS)
+    furthest = {"tax on capital, GDP": (0.0, ""), "benefit, new worker": (0.0, "")}
+    built = None
+    for name, (inputs, target) in ASSUMPTIONS.items():
+        p = replace(OLGParameters(), **inputs)
+        if target is not None:
+            p = replace(p, beta=calibrate_beta(p, target))
+        solver = OLGSolver(p)
+        start = solver.solve_steady_state()
+        before = economy_at(p, p.settings, np.array([start.K]), start.debt)
+        gdp, worth = [], []
+        for reform in (
+            {"tau_k": p.capital_tax_rate - 0.05},
+            {"tau_k": p.capital_tax_rate + 0.05},
+            {"ss_replacement_rate": 0.35},
+            {"ss_replacement_rate": 0.45},
+        ):
+            settings = p.reformed_settings(reform)
+            end = solver.solve_steady_state(settings, start.debt)
+            after = economy_at(p, settings, np.array([end.K]), start.debt)
+            gdp.append((end.Y / start.Y - 1) * 100)
+            worth.append(_worth_to_a_new_worker(p, after, before))
+        assert printed[name] == [
+            f"{_signed(gdp[0])} / {_signed(gdp[1])}",
+            f"{_signed(worth[0])} / {_signed(worth[1])}",
+            f"{_signed(gdp[2])} / {_signed(gdp[3])}",
+            f"{_signed(worth[2])} / {_signed(worth[3])}",
+        ], name
+        # The sentence under the table: the direction for new workers is the same in each row.
+        assert worth[0] < 0 < worth[1], name
+        assert worth[3] < 0 < worth[2], name
+        built = built or (gdp[0], worth[2])
+        for what, value, usual in zip(furthest, (gdp[0], worth[2]), built, strict=True):
+            furthest[what] = max(furthest[what], (abs(value - usual), name))
+    assert furthest["tax on capital, GDP"][1] == "Risk aversion 3.0"
+    assert furthest["benefit, new worker"][1] == "People live to 85"
+
+
+def test_the_notes_say_that_an_account_can_point_the_other_way(model, notes):
+    """The accounts leave out what a reform does to wages and returns."""
+    text = " ".join(notes.split())
+    accounts = model.analyze_policy({}).gen_accounts
+    share = accounts.to_pct_lifetime_earnings(accounts.newborn_burden_baseline)
+    assert f"a new worker's account is {share:.1f}% of that" in text
+
+    result = model.analyze_policy({"ss_replacement_rate": 0.35})
+    gain = _gain_by_birth_year(result)
+    change = result.gen_accounts.burden_change
+    ages = [21 + i for i in range(len(change)) if change[i] < 0 and gain[2026 - 21 - i] < 0]
+    assert ages == list(range(ages[0], ages[-1] + 1))
+    assert f"to 35%, people of {ages[0]} to {ages[-1]} pay less and still lose" in text
+
+
+def test_the_notes_describe_the_classrooms_simpler_model(notes):
+    from fiscal_model.models.olg.simple import OLGParams
+
+    simple = OLGParams()
+    assert (simple.initial_gdp, simple.initial_capital_gdp_ratio) == (29_000.0, 3.0)
+    text = " ".join(notes.split())
+    assert "starts from a GDP of $29 trillion and a capital stock of three times that" in text
