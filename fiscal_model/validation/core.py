@@ -551,8 +551,9 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "The other is the CBO edition. This record names none, so its incomes "
         "grow on the February 2026 projection, while cbo_opt45_all_rates_1pp "
         "scores the same reform over the same ten years on the June 2024 one. "
-        "Most of the 2017 law ended after 2025 under that older projection, "
-        "which lowers taxable income from 2026 on and with it that row's score.",
+        "Incomes are lower in that older projection, and most of the 2017 law "
+        "ends after 2025 in it, which lowers taxable income from 2026 on. Both "
+        "make that row's score smaller.",
         "The same reform is in four Options volumes, each with a row of its own "
         "here: -$905.4B over FY2019-2028, -$884.0B over FY2021-2030, -$1,081.3B "
         "over FY2023-2032 and -$1,185.3B over FY2025-2034. They are not four "

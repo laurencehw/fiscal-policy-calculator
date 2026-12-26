@@ -3,15 +3,22 @@
   "entries": [
     {
       "id": "ERR-2026-025",
-      "date_logged": "2026-12-25",
-      "severity": "editorial",
+      "date_logged": "2026-12-26",
+      "severity": "methodological",
       "affected_surfaces": [
+        "/audit",
+        "/explore",
+        "/compare",
         "/methods"
       ],
-      "affected_presets": [],
+      "affected_presets": [
+        "aca-ptc-repeal",
+        "drug-reference-pricing",
+        "tariff-auto-25pct"
+      ],
       "snapshot_before": null,
       "snapshot_after": null,
-      "summary": "The methodology document that the Methods page links to still described methods the calculator had stopped using. Its sections on how incomes grow after 2023, the dynamic view, tax credits, premium credits, drug prices, the states and the generational model were out of date, and they now say what the calculator does. The notes stored with 23 comparisons in the data files had the same fault. Those on two Penn Wharton comparisons now also say that the calculator starts from a typed-in $100B of capital gains a year, several times less than IRS data show. No score, comparison or average changes.",
+      "summary": "Some of the text that explains the calculator's methods and gaps was wrong or out of date. The methodology document that the Methods page links to still described methods the calculator had stopped using, for example for how incomes grow after 2023, the dynamic view, tax credits and drug prices. Seven of the 55 notes that explain a gap on the Audit page were wrong. The note on a 15% corporate rate said that a point of cut and a point of rise are priced alike, and a point of cut costs about 13% more here. The two on Penn Wharton's capital gains estimates now say that the amount of gains is a typed-in $100B a year, several times less than IRS data show. The page on the 25% auto tariff gave one multiple for two published estimates and now gives both figures. The notes stored with 25 comparisons in the data files were corrected too. No score, comparison or average changes.",
       "reported_by": "self-audit",
       "reference": "docs/CHANGELOG.md",
       "support": {

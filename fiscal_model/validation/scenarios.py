@@ -385,6 +385,10 @@ CORPORATE_VALIDATION_SCENARIOS = {
             "The scope has matched since 12 December 2026. Until then the scenario "
             "also extended 100% bonus depreciation, which neither published figure "
             "includes (planning/lanes/REVIEW_corporate_15_bonus_depreciation.md).",
+            "The value of a point of rate is set on two estimates of a rise to 28% "
+            "over the same years: Tax Foundation's $935.8B and Penn Wharton's "
+            "$1,093.0B, or $133.7B and $156.1B a point. The two estimates of this cut "
+            "come to $112.2B and $99.2B a point.",
             "Published scores disagree on whether a cut and a rise are worth the "
             "same. In Tax Foundation's Options 2.0 a point of cut costs 29% more "
             "than a point of increase yields ($163.2B against $126.6B). In its "
@@ -1067,8 +1071,8 @@ PTC_VALIDATION_SCENARIOS_COMPARE = {
             "enrollee holds an $8,671 credit where the extension's marginal "
             "enrollee holds the $5,370 pub. 60437 Table 3 prints.",
             "WHAT IS STILL TRANSFERRED is the destination split and the "
-            "channel rates, because no CBO or JCT score of a full repeal "
-            "exists (searched by PR #122, again by lane H9, again here - pub. "
+            "channel rates, because no CBO or JCT score of ending the credits on "
+            "their own was found (searched by PR #122, again by lane H9, again here - pub. "
             "61734 publishes outlays, revenues and the net for the same "
             "extension on the app's own window and NO channel itemization, so "
             "the share cannot even be recomputed on FY2026-2035). Two things "
@@ -1801,7 +1805,7 @@ TRADE_VALIDATION_SCENARIOS_COMPARE = {
             "trucks and buses (at 10%, not 25%) and auto parts with passenger "
             "vehicles, and it reflects trade-deal carve-outs. Yale Budget Lab "
             "scores the tariff *as announced* at $600-650B over 2026-35, so "
-            "the two published figures differ by 1.7x and the residual should "
+            "the two published figures are far apart and the residual should "
             "be read against that spread rather than against a point.",
             "Lane R8 closed the two base defects the previous limitation "
             "described, and the row crossed its target: 47.2% UNDER -> 49.2% "
@@ -1824,7 +1828,7 @@ TRADE_VALIDATION_SCENARIOS_COMPARE = {
             "Census file over CBO's shipped article lists at CBO's shipped "
             "content shares - see data_files/trade/section232_hts_bases.csv, "
             "pinned to commit 59ea68fd.",
-            "The residual should still be read against the 1.7x spread "
+            "The residual should still be read against the spread "
             "between the two publishers, and the direction of the crossing is "
             "informative: at -$576.3B the model now sits within 4% of Yale "
             "Budget Lab's $600-650B for the tariff as announced, while "

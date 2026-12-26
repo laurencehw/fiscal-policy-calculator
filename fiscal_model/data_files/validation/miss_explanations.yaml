@@ -49,6 +49,12 @@
 # as drafts. biden_full_international and biden_gilti_reform keep their words and
 # moved to the tuned group. The owner approved the four drafts on 2026-12-25 by
 # merging pull request 413, whose text quoted them.
+# 2026-12-26 (ERR-2026-025): all 55 notes were read against the calculator, and
+# seven approved on 2026-12-07 were corrected: auto_tariff_25,
+# illustrative_1pp_all, international_reference_pricing, pwbm_39_no_stepup,
+# pwbm_39_with_stepup, repeal_ptc and trump_corporate_15. The words the owner
+# approved are kept in a comment under each row, with what was wrong. The pull
+# request quotes the new words, and the owner's merge of it approves them.
 
 schema_version: 1
 entries:
@@ -70,11 +76,13 @@ entries:
     status: approved
     approved_at: "2026-12-07"
     # Open note when the owner approved this as drafted: Confirm whether trade-deal carve-outs and bundled heavy trucks and buses are the sole cause to show, or whether to note the 2026-2035 window separately.
+    # Approved on 2026-12-07 and corrected on 2026-12-26: "The Budget Lab at Yale scores the tariff as announced at $600-650 billion over 2026-35, before trade-deal carve-outs, 1.7 times Tax Foundation's figure."
+    # $600-650 billion is 1.55 to 1.68 times $386.2 billion, so the note now gives both figures and no multiple.
     needs: null
     causes:
       - code: scope_mismatch
         summary: "Tax Foundation's published row reflects trade-deal carve-outs and bundles heavy trucks and buses at 10 percent with passenger vehicles and parts, while I score a flat 25 percent rate on CBO's Section 232 vehicle and parts lists net of the US content of USMCA-qualifying vehicles."
-        share_note: "The Budget Lab at Yale scores the tariff as announced at $600-650 billion over 2026-35, before trade-deal carve-outs, 1.7 times Tax Foundation's figure."
+        share_note: "The Budget Lab at Yale scores the tariff as announced, before trade-deal carve-outs, at $600-650 billion over 2026-35. Tax Foundation's figure is $386.2 billion."
         drawn_from:
           - known_limitations
           - notes
@@ -510,24 +518,34 @@ entries:
     tier: out_of_sample
     status: approved
     approved_at: "2026-12-07"
+    # Approved on 2026-12-07 and corrected on 2026-12-26: the note gave the window as the only cause, and its share note ended "$104.0 billion (9.6 percent) apart from two years of base growth alone."
+    # CBO's two editions differ in more than their years, and the $104.0 billion is under half of the gap. The rest is the CBO projection the incomes grow on: on the June 2024 one, over the same ten years, the calculator scores the same reform at -$1,182.1 billion (cbo_opt45_all_rates_1pp).
     needs: null
     causes:
       - code: window_shift
         summary: "CBO's option, estimated by JCT staff, covers FY2023-2032, while this calculator opens its ten-year window in FY2025, two years later on a larger income base."
-        share_note: "CBO's 2022 and 2024 editions price the identical reform at -$1,081.3 billion and -$1,185.3 billion, $104.0 billion (9.6 percent) apart from two years of base growth alone."
+        share_note: "CBO's 2022 and 2024 editions price the identical reform at -$1,081.3 billion and -$1,185.3 billion, $104.0 billion (9.6 percent) apart."
         drawn_from:
           - known_limitations
           - notes
+          - source_note
+      - code: baseline_vintage
+        summary: "CBO's option rests on its 2022 projection, in which most of the 2017 tax law ended after 2025 and taxable income was lower from 2026 on. This calculator grows incomes on CBO's February 2026 projection, in which most of that law continues."
+        share_note: "CBO's own yearly figures show the step down: $111.3 billion in 2025, then $102.1 billion in 2026."
+        drawn_from:
+          - known_limitations
           - source_note
 
   international_reference_pricing:
     tier: retired
     status: approved
     approved_at: "2026-12-07"
+    # Approved on 2026-12-07 and corrected on 2026-12-26: "...rather than a published budget score, and no post-IRA ten-year federal budget score exists for a Medicare-wide reference price."
+    # A search can show what it did not find, and cannot show that nobody has scored a policy.
     needs: null
     causes:
       - code: target_withdrawn
-        summary: "The -$100 billion figure was withdrawn because it was derived from a RAND price-comparison statistic rather than a published budget score, and no post-IRA ten-year federal budget score exists for a Medicare-wide reference price."
+        summary: "The -$100 billion figure was withdrawn because it was derived from a RAND price-comparison statistic rather than a published budget score. I found no ten-year federal score, made since the Inflation Reduction Act, of a reference price for all of Medicare."
         share_note: "CBO scored a narrower selected-drug cap in H.R. 3 at about $456 billion in direct-spending savings over 2020-2029 before the IRA was enacted."
         drawn_from:
           - retired_reason
@@ -642,8 +660,14 @@ entries:
     tier: reconstruction
     status: approved
     approved_at: "2026-12-07"
+    # Approved on 2026-12-07 with the second cause alone. The first was added on 2026-12-26: the note did not say that the amount of gains is typed in.
     needs: null
     causes:
+      - code: base_definition_gap
+        summary: "The gains above $1 million are typed in at $100 billion a year for all ten years. IRS data put gains and dividends taxed at the lower rates above $1 million at $839.6 billion in 2022 and $670.8 billion in 2023, so the size of this row's figure says little."
+        share_note: null
+        drawn_from:
+          - known_limitations
       - code: behavioral_response
         summary: "PWBM's score for raising the capital gains rate without step-up embeds threshold timing and business-form shifting that survive step-up repeal, while this calculator leaves both out and relies on a 1.44 lock-in price wedge."
         share_note: null
@@ -656,6 +680,8 @@ entries:
     status: approved
     approved_at: "2026-12-07"
     # Open note when the owner approved this as drafted: Confirm whether to keep both Different behavioral response and Tax base measured differently, or keep behavioral response alone.
+    # Approved on 2026-12-07 and corrected on 2026-12-26: "I hold the realizations flow at its observed SOI level across the window, so a rate change has no compounding growth effect beyond the accrued-gains stock ratio."
+    # The row does not read the IRS data. It uses a typed-in $100 billion a year.
     needs: null
     causes:
       - code: behavioral_response
@@ -665,7 +691,7 @@ entries:
           - known_limitations
           - notes
       - code: base_definition_gap
-        summary: "I hold the realizations flow at its observed SOI level across the window, so a rate change has no compounding growth effect beyond the accrued-gains stock ratio."
+        summary: "The gains above $1 million are typed in at $100 billion a year for all ten years. IRS data put gains and dividends taxed at the lower rates above $1 million at $839.6 billion in 2022 and $670.8 billion in 2023, so the size of this row's figure says little."
         share_note: null
         drawn_from:
           - known_limitations
@@ -693,6 +719,8 @@ entries:
     tier: reconstruction
     status: approved
     approved_at: "2026-12-07"
+    # Approved on 2026-12-07 and corrected on 2026-12-26: "No published CBO or JCT full-repeal score exists, so the target reflects a baseline projection with no coverage response, while I apply channel-by-channel coverage offsets transferred from CBO's extension letter."
+    # CBO's July 2017 estimate of a Senate repeal bill prints a line for the credits, and a search cannot show that no other score exists.
     needs: null
     causes:
       - code: baseline_vintage
@@ -702,7 +730,7 @@ entries:
           - known_limitations
           - source_note
       - code: behavioral_response
-        summary: "No published CBO or JCT full-repeal score exists, so the target reflects a baseline projection with no coverage response, while I apply channel-by-channel coverage offsets transferred from CBO's extension letter."
+        summary: "The target is CBO's projection of what the credits cost, so it counts nobody moving to other coverage. I found no CBO or JCT score of ending the credits on their own. This calculator takes off what that move would cost, at rates from CBO's letter on extending the credits."
         share_note: null
         drawn_from:
           - known_limitations
@@ -853,17 +881,18 @@ entries:
     status: approved
     approved_at: "2026-12-07"
     # Open note when the owner approved this as drafted: Confirm whether to place the rate-cut versus rate-increase asymmetry under Tax base measured differently or Different behavioral response.
+    # Approved on 2026-12-07 and corrected on 2026-12-26: "This calculator prices a corporate rate cut and a rate increase at the same per-point rate and applies a higher implied marginal base than published estimators." and "In Tax Foundation's Options 2.0, a point of rate cut costs 29 percent more than a point of increase yields ($163.2 billion versus $126.6 billion)."
+    # Both halves were out of date. The response takes less off a cut than off a rise, and since November 2026 the value of a point is set between Tax Foundation's and Penn Wharton's estimates of a 28 percent rate.
     needs: null
     causes:
       # 2026-12-12: the scope_mismatch cause (bonus depreciation) was removed
       # when the preset became rate-only; see
       # planning/lanes/REVIEW_corporate_15_bonus_depreciation.md.
       - code: base_definition_gap
-        summary: "This calculator prices a corporate rate cut and a rate increase at the same per-point rate and applies a higher implied marginal base than published estimators."
-        share_note: "In Tax Foundation's Options 2.0, a point of rate cut costs 29 percent more than a point of increase yields ($163.2 billion versus $126.6 billion)."
+        summary: "This calculator sets what a point of corporate rate is worth from two published estimates of a rise to 28 percent. It then has a point of cut cost about 13 percent more than a point of rise brings in, because companies respond less at a lower rate. In both published estimates of this cut, a point costs less."
+        share_note: "A point comes to $133.7 billion and $156.1 billion in the two estimates of a rise, and to $112.2 billion and $99.2 billion in the two estimates of this cut."
         drawn_from:
           - known_limitations
-          - target_note
 
   trump_universal_10:
     tier: reconstruction
