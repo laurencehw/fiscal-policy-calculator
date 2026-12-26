@@ -554,56 +554,6 @@
       "href": "/explore/top-rate-45"
     },
     {
-      "date": "2026-12-20",
-      "category": "data",
-      "kind": "cbo_estimate",
-      "id": "hr-976-119",
-      "title": "1071 Repeal to Protect Small Business Lending Act",
-      "old": null,
-      "new": 0.0,
-      "href": "https://www.congress.gov/bill/119th-congress/house-bill/976"
-    },
-    {
-      "date": "2026-12-18",
-      "category": "data",
-      "kind": "cbo_estimate",
-      "id": "hr-3096-119",
-      "title": "Renewable Energy Certificate Study Act of 2025",
-      "old": null,
-      "new": 0.0,
-      "href": "https://www.congress.gov/bill/119th-congress/house-bill/3096"
-    },
-    {
-      "date": "2026-12-16",
-      "category": "data",
-      "kind": "cbo_estimate",
-      "id": "hr-339-119",
-      "title": "Broadband Resiliency and Flexible Investment Act",
-      "old": null,
-      "new": 0.0,
-      "href": "https://www.congress.gov/bill/119th-congress/house-bill/339"
-    },
-    {
-      "date": "2026-12-16",
-      "category": "data",
-      "kind": "cbo_estimate",
-      "id": "hr-350-119",
-      "title": "Prosecutors Need to Prosecute Act",
-      "old": null,
-      "new": 0.0,
-      "href": "https://www.congress.gov/bill/119th-congress/house-bill/350"
-    },
-    {
-      "date": "2026-12-15",
-      "category": "data",
-      "kind": "cbo_estimate",
-      "id": "hr-2946-119",
-      "title": "Clean Energy Victory Bond Act of 2025",
-      "old": null,
-      "new": -0.0,
-      "href": "https://www.congress.gov/bill/119th-congress/house-bill/2946"
-    },
-    {
       "date": "2026-12-12",
       "category": "score",
       "kind": "preset",
@@ -614,56 +564,6 @@
       "old_dynamic": 1251.3,
       "new_dynamic": 924.4,
       "href": "/explore/corporate-15pct"
-    },
-    {
-      "date": "2026-12-10",
-      "category": "data",
-      "kind": "cbo_estimate",
-      "id": "hr-5336-119",
-      "title": "Equal Tax Act",
-      "old": null,
-      "new": 0.0,
-      "href": "https://www.congress.gov/bill/119th-congress/house-bill/5336"
-    },
-    {
-      "date": "2026-12-09",
-      "category": "data",
-      "kind": "cbo_estimate",
-      "id": "s-2683-119",
-      "title": "VSAFE Act of 2025",
-      "old": null,
-      "new": 0.0,
-      "href": "https://www.congress.gov/bill/119th-congress/senate-bill/2683"
-    },
-    {
-      "date": "2026-11-28",
-      "category": "data",
-      "kind": "cbo_estimate",
-      "id": "hr-1805-119",
-      "title": "ARCH Act",
-      "old": null,
-      "new": -0.0,
-      "href": "https://www.congress.gov/bill/119th-congress/house-bill/1805"
-    },
-    {
-      "date": "2026-11-26",
-      "category": "data",
-      "kind": "cbo_estimate",
-      "id": "hr-1740-119",
-      "title": "Default Proceed Sale Transparency Act",
-      "old": null,
-      "new": 0.0,
-      "href": "https://www.congress.gov/bill/119th-congress/house-bill/1740"
-    },
-    {
-      "date": "2026-11-26",
-      "category": "data",
-      "kind": "cbo_estimate",
-      "id": "hr-2409-119",
-      "title": "Guidance Clarity Act of 2025",
-      "old": null,
-      "new": 0.0,
-      "href": "https://www.congress.gov/bill/119th-congress/house-bill/2409"
     },
     {
       "date": "2026-11-25",
@@ -774,36 +674,6 @@
       "href": "/explore/ultra-millionaire-surtax-3pp"
     },
     {
-      "date": "2026-11-25",
-      "category": "data",
-      "kind": "cbo_estimate",
-      "id": "s-983-119",
-      "title": "Hearing Device Coverage Clarification Act",
-      "old": null,
-      "new": 0.0,
-      "href": "https://www.congress.gov/bill/119th-congress/senate-bill/983"
-    },
-    {
-      "date": "2026-11-21",
-      "category": "data",
-      "kind": "cbo_estimate",
-      "id": "hr-1590-119",
-      "title": "Rural Innovation and Small Business Support Act",
-      "old": null,
-      "new": -0.0,
-      "href": "https://www.congress.gov/bill/119th-congress/house-bill/1590"
-    },
-    {
-      "date": "2026-11-19",
-      "category": "data",
-      "kind": "cbo_estimate",
-      "id": "hr-2082-119",
-      "title": "WISH Act",
-      "old": null,
-      "new": 0.0,
-      "href": "https://www.congress.gov/bill/119th-congress/house-bill/2082"
-    },
-    {
       "date": "2026-11-19",
       "category": "score",
       "kind": "preset",
@@ -814,26 +684,6 @@
       "old_dynamic": -3000.7,
       "new_dynamic": -2001.4,
       "href": "/explore/ss-donut-250k"
-    },
-    {
-      "date": "2026-11-18",
-      "category": "data",
-      "kind": "cbo_estimate",
-      "id": "hr-2613-119",
-      "title": "Next Generation Pipelines Research and Development Act",
-      "old": null,
-      "new": 0.0,
-      "href": "https://www.congress.gov/bill/119th-congress/house-bill/2613"
-    },
-    {
-      "date": "2026-11-18",
-      "category": "data",
-      "kind": "cbo_estimate",
-      "id": "hr-5170-119",
-      "title": "CABLE Leadership Act",
-      "old": null,
-      "new": 0.2,
-      "href": "https://www.congress.gov/bill/119th-congress/house-bill/5170"
     },
     {
       "date": "2026-11-17",
@@ -882,56 +732,6 @@
       "old_dynamic": 1768.5,
       "new_dynamic": 1432.1,
       "href": "/explore/corporate-15pct"
-    },
-    {
-      "date": "2026-11-13",
-      "category": "data",
-      "kind": "cbo_estimate",
-      "id": "hr-866-119",
-      "title": "ROUTERS Act",
-      "old": null,
-      "new": 0.0,
-      "href": "https://www.congress.gov/bill/119th-congress/house-bill/866"
-    },
-    {
-      "date": "2026-11-13",
-      "category": "data",
-      "kind": "cbo_estimate",
-      "id": "s-38-119",
-      "title": "Preserving Safe Communities by Ending Swatting Act of 2025",
-      "old": null,
-      "new": 0.0,
-      "href": "https://www.congress.gov/bill/119th-congress/senate-bill/38"
-    },
-    {
-      "date": "2026-11-13",
-      "category": "data",
-      "kind": "cbo_estimate",
-      "id": "s-428-119",
-      "title": "SAFE Orbit Act",
-      "old": null,
-      "new": 0.0,
-      "href": "https://www.congress.gov/bill/119th-congress/senate-bill/428"
-    },
-    {
-      "date": "2026-11-11",
-      "category": "data",
-      "kind": "cbo_estimate",
-      "id": "hr-2869-119",
-      "title": "EBSA Investigations Transparency Act",
-      "old": null,
-      "new": 0.0,
-      "href": "https://www.congress.gov/bill/119th-congress/house-bill/2869"
-    },
-    {
-      "date": "2026-11-10",
-      "category": "data",
-      "kind": "cbo_estimate",
-      "id": "hr-1903-119",
-      "title": "Congressional Trade Authority Act of 2025",
-      "old": null,
-      "new": 0.0,
-      "href": "https://www.congress.gov/bill/119th-congress/house-bill/1903"
     },
     {
       "date": "2026-11-06",

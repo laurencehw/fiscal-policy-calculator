@@ -3,6 +3,18 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-26 — The Bill tracker lists only amounts read in CBO's own documents
+
+Plan and outturn: [`planning/lanes/REVIEW_bill_tracker_amounts.md`](../planning/lanes/REVIEW_bill_tracker_amounts.md). Erratum `ERR-2026-030`. No proposal's score, comparison or average uses these amounts, and none moved.
+
+- **What was wrong.** The page credited CBO with ten-year costs for 147 bills. cbo.gov refuses the nightly job, so every amount came from a file typed in by hand in April 2026. In 115 of the 147, the file's own entry carries another bill's name. I opened the CBO document behind each of the other 32, and 8 gave the amount shown. Fourteen were for spending that needs a later appropriation, nine documents were about something else, and one amount had the wrong sign.
+- **What the page lists now.** 19 bills, in `bill_tracker/cbo_estimates_read.csv`. Each row has the version of the bill CBO estimated, the date, the years, the effect on spending, revenue and the deficit, any spending that needs a later appropriation, and a link to CBO's document. The reader refuses a row whose total is not spending less revenue, whose link is not CBO's or whose years are not a ten-year estimate's. A test compares each name with the bill's own title.
+- **Notes on six bills.** Congress passed the Major Richard Star Act on December 16 inside a package of veterans' bills, whose June text also had versions of four other bills on the list. The farm bill became law on December 23 under another number, H.R. 11270.
+- **Statuses** come from the last step's text and the chamber a bill began in. A House bill that the Senate had received could still read "Introduced" or "In committee". The page prints the date of the step.
+- **The What changed page** no longer lists the "new CBO estimates" that came from the same file. It names a bill when one is added to the list.
+- **What is gone:** the hand-made file, the module that looked for amounts on cbo.gov and matched them to bills by similar titles, three scripts that served them, and `tracker/scored.json`, which no page read. The table of amounts in `bills.db` goes the next time the nightly job opens it. The older Streamlit app reads the same list.
+- **Left for the next change:** the nightly job reads at most 250 bills a night and then moves its marker, so about a third of this Congress's bills are missing, and it is written for the 119th Congress only.
+
 ## 2026-12-26 — The SALT scores work out who would itemize
 
 Plan and outturn: [`planning/lanes/REVIEW_salt_method.md`](../planning/lanes/REVIEW_salt_method.md). Erratum `ERR-2026-029`. Two pages and four comparisons move, and no other score does.

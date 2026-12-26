@@ -197,160 +197,84 @@ def test_the_committed_export_has_the_current_shape(exported: Path):
         )
 
 
-def test_the_tracker_export_matches_the_nightly_database(exported: Path):
+def _bills_db(path: Path, *bills: tuple[str, str, str, str]) -> Path:
+    """A bill database holding (type, number, latest action, date) and an amount nobody should read."""
     import sqlite3
+
+    conn = sqlite3.connect(path)
+    conn.executescript(
+        """
+        CREATE TABLE bills (bill_id TEXT PRIMARY KEY, congress INTEGER, bill_type TEXT, number TEXT,
+                            latest_action TEXT, latest_action_date TEXT);
+        CREATE TABLE cbo_estimates (bill_id TEXT, ten_year_cost_billions REAL);
+        CREATE TABLE auto_scores (bill_id TEXT, ten_year_cost_billions REAL);
+        CREATE TABLE pipeline_state (key TEXT PRIMARY KEY, value TEXT);
+        INSERT INTO pipeline_state VALUES ('last_update', '2026-12-06T06:00:00Z');
+        """
+    )
+    for kind, number, action, day in bills:
+        bill_id = f"{kind}-{number}-119"
+        conn.execute("INSERT INTO bills VALUES (?, 119, ?, ?, ?, ?)", (bill_id, kind, number, action, day))
+        conn.execute("INSERT INTO cbo_estimates VALUES (?, 99.0)", (bill_id,))
+        conn.execute("INSERT INTO auto_scores VALUES (?, 98.0)", (bill_id,))
+    conn.commit()
+    conn.close()
+    return path
+
+
+def test_the_tracker_export_is_the_checked_list(exported: Path):
+    import sqlite3
+
+    from bill_tracker.cbo_list import load_estimates
 
     index = _read(exported / "tracker" / "index.json")
-    scored = _read(exported / "tracker" / "scored.json")
     conn = sqlite3.connect(f"file:{export_static.BILLS_DB}?mode=ro", uri=True)
     try:
-        bills = conn.execute("SELECT COUNT(*) FROM bills").fetchone()[0]
-        with_cbo = conn.execute(
-            "SELECT COUNT(DISTINCT bill_id) FROM cbo_estimates WHERE bill_id IN "
-            "(SELECT bill_id FROM bills)"
-        ).fetchone()[0]
-        last = conn.execute(
-            "SELECT value FROM pipeline_state WHERE key = 'last_update'"
-        ).fetchone()
+        assert index["bills"] == conn.execute("SELECT COUNT(*) FROM bills").fetchone()[0]
     finally:
         conn.close()
-    assert index["bills"] == len(index["rows"]) == bills
-    assert index["with_cbo_estimate"] == with_cbo
-    assert index["last_update"] == (last[0] if last else None)
-    assert "with_auto_score" not in index
-    assert not any(k.startswith("auto") for k in index)
-    assert all(not any(k.startswith("auto") for k in r) for r in index["rows"])
-    has_estimate = {
-        r["id"]
-        for r in index["rows"]
-        if r["cbo_ten_year_billions"] is not None
-    }
-    assert set(scored) == has_estimate
-    assert all("auto" not in entry for entry in scored.values())
+    estimates = load_estimates()
+    assert index["listed"] == len(index["rows"]) == len(estimates)
+    assert {row["id"] for row in index["rows"]} == set(estimates)
+    for row in index["rows"]:
+        read = estimates[row["id"]]
+        shown = row["estimate"]
+        assert shown["deficit_millions"] == read.deficit_millions
+        assert (shown["first_year"], shown["last_year"]) == (read.first_year, read.last_year)
+        assert (shown["version"], shown["url"]) == (read.version, read.cbo_url)
+        assert row["name"] == read.name
+    sizes = [abs(row["estimate"]["deficit_millions"]) for row in index["rows"]]
+    assert sizes == sorted(sizes, reverse=True)
+    assert not (exported / "tracker" / "scored.json").exists()
 
 
-def test_tracker_payloads_ignores_auto_scores_table(tmp_path: Path):
-    import sqlite3
+def test_the_tracker_reads_no_amount_from_the_bill_database(tmp_path: Path):
+    from bill_tracker.cbo_list import load_estimates
 
-    db_path = tmp_path / "bills.db"
-    conn = sqlite3.connect(db_path)
-    try:
-        conn.executescript(
-            """
-            CREATE TABLE bills (
-                bill_id TEXT PRIMARY KEY,
-                congress INTEGER,
-                chamber TEXT,
-                number TEXT,
-                bill_type TEXT,
-                title TEXT,
-                sponsor TEXT,
-                introduced_date TEXT,
-                latest_action TEXT,
-                latest_action_date TEXT,
-                status TEXT,
-                crs_subjects TEXT,
-                summary TEXT,
-                url TEXT,
-                has_cbo_score INTEGER DEFAULT 0,
-                last_fetched TEXT
-            );
-            CREATE TABLE cbo_estimates (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                bill_id TEXT,
-                estimate_date TEXT,
-                ten_year_cost_billions REAL,
-                annual_costs TEXT,
-                budget_function TEXT,
-                dynamic_estimate REAL,
-                pdf_url TEXT,
-                cbo_url TEXT
-            );
-            CREATE TABLE auto_scores (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                bill_id TEXT,
-                scored_at TEXT,
-                ten_year_cost_billions REAL,
-                annual_effects TEXT,
-                static_cost REAL,
-                behavioral_offset REAL,
-                confidence TEXT,
-                policies_json TEXT
-            );
-            CREATE TABLE pipeline_state (
-                key TEXT PRIMARY KEY,
-                value TEXT
-            );
-            """
-        )
-        conn.executemany(
-            """
-            INSERT INTO bills (
-                bill_id, congress, chamber, number, bill_type, title, sponsor,
-                introduced_date, latest_action, latest_action_date, status,
-                crs_subjects, summary, url, has_cbo_score, last_fetched
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            [
-                (
-                    "hr-10-119", 119, "house", "10", "hr", "CBO Scored Act", "Rep. A",
-                    "2025-03-01", "Reported", "2025-04-01", "committee",
-                    '["Taxation"]', "A bill with a CBO estimate.", "", 1, "2026-12-06T06:00:00Z",
-                ),
-                (
-                    "hr-20-119", 119, "house", "20", "hr", "Auto Only Act", "Rep. B",
-                    "2025-02-01", "Introduced", "2025-02-01", "introduced",
-                    '["Taxation"]', "A bill with only an auto score.", "", 0, "2026-12-06T06:00:00Z",
-                ),
-                (
-                    "s-30-119", 119, "senate", "30", "s", "Unscored Act", "Sen. C",
-                    "2025-01-01", "Introduced", "2025-01-01", "introduced",
-                    "[]", "A bill with neither score.", "", 0, "2026-12-06T06:00:00Z",
-                ),
-            ],
-        )
-        conn.execute(
-            """
-            INSERT INTO cbo_estimates (
-                bill_id, estimate_date, ten_year_cost_billions, annual_costs,
-                budget_function, dynamic_estimate, pdf_url, cbo_url
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                "hr-10-119", "2025-05-01", 12.5, "[1.0, 1.5]",
-                "Revenue", None, "", "https://www.cbo.gov/publication/99999",
-            ),
-        )
-        conn.execute(
-            """
-            INSERT INTO auto_scores (
-                bill_id, scored_at, ten_year_cost_billions, annual_effects,
-                static_cost, behavioral_offset, confidence, policies_json
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                "hr-20-119", "2025-05-02", -50.0, "[-5.0]",
-                -55.0, 5.0, "high", '[{"policy_type": "income_tax"}]',
-            ),
-        )
-        conn.execute(
-            "INSERT INTO pipeline_state (key, value) VALUES ('last_update', '2026-12-06T06:00:00Z')"
-        )
-        conn.commit()
-    finally:
-        conn.close()
+    estimates = {k: v for k, v in load_estimates().items() if k in {"hr-1-119", "hr-7567-119"}}
+    db_path = _bills_db(
+        tmp_path / "bills.db",
+        ("hr", "1", "Became Public Law No: 119-21.", "2025-07-04T00:00:00Z"),
+        ("hr", "7567", "Received in the Senate.", "2026-05-19T00:00:00Z"),
+        ("s", "5", "Read twice and referred to the Committee on Finance.", "2026-05-19T00:00:00Z"),
+    )
+    index = export_static.tracker_payload(db_path, estimates)
+    assert (index["bills"], index["listed"]) == (3, 2)
+    law, farm = index["rows"]
+    assert (law["status"], law["law"], law["latest_action_date"]) == ("enacted", "119-21", "2025-07-04")
+    assert law["estimate"]["deficit_millions"] == 3_394_444
+    assert (farm["status"], farm["law"]) == ("passed_house", None)
+    assert farm["estimate"]["deficit_millions"] == 0
+    assert farm["estimate"]["later_appropriations_millions"] == 21_401
 
-    index, scored = export_static.tracker_payloads(db_path)
-    assert index["bills"] == 3
-    assert len(index["rows"]) == 3
-    assert index["with_cbo_estimate"] == 1
-    assert "with_auto_score" not in index
-    assert not any(k.startswith("auto") for k in index)
-    assert all(not any(k.startswith("auto") for k in row) for row in index["rows"])
-    assert set(scored) == {"hr-10-119"}
-    assert "auto" not in scored["hr-10-119"]
-    assert set(scored["hr-10-119"]) == {"summary", "subjects", "cbo"}
-    assert scored["hr-10-119"]["cbo"]["ten_year_billions"] == 12.5
+
+def test_a_listed_bill_the_database_lacks_stops_the_export(tmp_path: Path):
+    from bill_tracker.cbo_list import load_estimates
+
+    db_path = _bills_db(tmp_path / "bills.db", ("hr", "1", "Became Public Law No: 119-21.", "2025-07-04"))
+    estimates = {k: v for k, v in load_estimates().items() if k in {"hr-1-119", "s-2-119"}}
+    with pytest.raises(ValueError, match="s-2-119"):
+        export_static.tracker_payload(db_path, estimates)
 
 
 def test_the_evidence_export_is_the_generated_report(exported: Path):
@@ -504,36 +428,39 @@ def test_source_commit_reads_github_sha_and_git_dirty_status(monkeypatch: pytest
     assert export_static.source_commit() == (None, False)
 
 
-def _snapshot(presets: dict, cbo: dict | None = None, vintages: tuple = ("February 2026",)) -> dict:
+def _snapshot(
+    presets: dict, listed: dict | None = None, vintages: tuple = ("February 2026",)
+) -> dict:
     return {
         "presets": {
             k: {"name": k.upper(), "conventional": v[0], "dynamic": v[1]} for k, v in presets.items()
         },
-        "cbo": cbo or {},
+        "listed_bills": listed,
         "vintages": list(vintages),
     }
 
 
-def test_one_moved_preset_and_one_new_cbo_estimate_are_exactly_two_changes():
-    before = _snapshot(
-        {"a": (-100.0, -90.0), "b": (500.0, 520.0)},
-        {"hr-1-119": {"title": "Old", "ten_year": 3.0, "url": ""}},
-    )
+def test_one_moved_preset_and_one_bill_added_to_the_list_are_exactly_two_changes():
+    before = _snapshot({"a": (-100.0, -90.0), "b": (500.0, 520.0)}, {"hr-1-119": "Old"})
     after = _snapshot(
-        {"a": (-102.0, -90.0), "b": (500.0, 520.0)},
-        {
-            "hr-1-119": {"title": "Old", "ten_year": 3.0, "url": ""},
-            "s-2-119": {"title": "New bill", "ten_year": -40.0, "url": "https://congress.gov/x"},
-        },
+        {"a": (-102.0, -90.0), "b": (500.0, 520.0)}, {"hr-1-119": "Old", "s-2-119": "New bill"}
     )
     items = export_static.changes_between(before, after, "2026-11-06")
     assert len(items) == 2
-    moved, estimate = items
+    moved, added = items
     assert (moved["category"], moved["kind"], moved["id"]) == ("score", "preset", "a")
     assert (moved["old"], moved["new"]) == (-100.0, -102.0)
     assert moved["href"] == "/explore/a"
-    assert (estimate["category"], estimate["kind"], estimate["id"]) == ("data", "cbo_estimate", "s-2-119")
-    assert estimate["href"] == "https://congress.gov/x"
+    assert (added["category"], added["kind"], added["id"]) == ("data", "cbo_listed", "s-2-119")
+    assert (added["title"], added["href"]) == ("New bill", "/tracker")
+    # The first export of the list has no list before it, and announces nothing.
+    assert export_static.changes_between(_snapshot({}), _snapshot({}, {"s-2-119": "x"}), "2026-11-06") == []
+
+
+def test_changes_made_from_the_typed_in_amounts_are_withdrawn():
+    item = {"date": "2026-12-20", "kind": "cbo_estimate", "id": "hr-5170-119", "new": 0.2}
+    kept = {"date": "2026-12-20", "kind": "preset", "id": "a"}
+    assert export_static.merged_changes([item, kept], [], "2026-12-26") == [kept]
 
 
 def test_float_jitter_and_sub_threshold_moves_are_not_changes():

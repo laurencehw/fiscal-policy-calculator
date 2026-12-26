@@ -1,12 +1,12 @@
 // The /changes page: what moved between nightly exports, read from
 // site_data/changes.json. A score change and a data refresh are kept apart, so
-// a new CBO estimate in the tracker is never read as the calculator moving.
+// a bill added to the tracker is never read as the calculator moving.
 import { money } from "./format";
 
 export type ChangeItem = {
   date: string;
   category: "score" | "data";
-  kind: "preset" | "cbo_estimate" | "baseline";
+  kind: "preset" | "cbo_listed" | "baseline";
   id: string;
   title: string;
   old: number | string | null;
@@ -104,9 +104,7 @@ export function changeSentence(item: ChangeItem): string {
         : "";
     return `${conv}${dyn}.`;
   }
-  if (item.kind === "cbo_estimate") {
-    return `CBO published a ten-year estimate of ${figure(item.new)}. The bill tracker now shows it.`;
-  }
+  if (item.kind === "cbo_listed") return "I added CBO's estimate of this bill to the Bill tracker.";
   return `The baseline changed from ${figure(item.old)} to ${figure(item.new)}. Every score is now on the new baseline.`;
 }
 
@@ -114,11 +112,6 @@ export const CATEGORY_LABEL: Record<ChangeItem["category"], string> = {
   score: "Score change",
   data: "Data refresh",
 };
-
-/** A new CBO estimate under $0.1B either way: listed as a count, not one line each. */
-export function isNegligibleEstimate(item: ChangeItem): boolean {
-  return item.kind === "cbo_estimate" && typeof item.new === "number" && Math.abs(item.new) < 0.05;
-}
 
 const REPO = "https://github.com/laurencehw/fiscal-policy-calculator/pull";
 

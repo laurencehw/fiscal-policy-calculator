@@ -3,7 +3,6 @@ SQLite database interface for the Bill Tracker.
 
 Schema:
   bills             — bill metadata from congress.gov
-  cbo_estimates     — CBO cost estimates
   auto_scores       — calculator auto-scores
   mapping_overrides — manual provision overrides
 """
@@ -24,8 +23,8 @@ from fiscal_model.time_utils import format_utc_timestamp, parse_utc_timestamp, u
 if TYPE_CHECKING:
     from bill_tracker.auto_scorer import BillScore
 
-from .cbo_fetcher import CBOCostEstimate
-from .ingestor import BillMetadata
+from .cbo_list import CboEstimate, load_estimates
+from .ingestor import BillMetadata, bill_status
 
 logger = logging.getLogger(__name__)
 
@@ -45,21 +44,7 @@ CREATE TABLE IF NOT EXISTS bills (
     crs_subjects TEXT,
     summary TEXT,
     url TEXT,
-    has_cbo_score INTEGER DEFAULT 0,
     last_fetched TEXT
-);
-
-CREATE TABLE IF NOT EXISTS cbo_estimates (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    bill_id TEXT,
-    estimate_date TEXT,
-    ten_year_cost_billions REAL,
-    annual_costs TEXT,
-    budget_function TEXT,
-    dynamic_estimate REAL,
-    pdf_url TEXT,
-    cbo_url TEXT,
-    FOREIGN KEY (bill_id) REFERENCES bills(bill_id)
 );
 
 CREATE TABLE IF NOT EXISTS auto_scores (
@@ -132,7 +117,27 @@ class BillDatabase:
 
     def _init_schema(self) -> None:
         with self._connect() as conn:
+            self._retire_typed_in_amounts(conn)
             conn.executescript(SCHEMA_SQL)
+
+    @staticmethod
+    def _retire_typed_in_amounts(conn: sqlite3.Connection) -> None:
+        """Bring a database written before December 26, 2026 up to date, once.
+
+        It held CBO amounts typed in by hand, most of them beside the wrong bill, and
+        statuses that missed steps, such as a House bill the Senate had received.
+        """
+        if not conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'cbo_estimates'"
+        ).fetchone():
+            return
+        conn.execute("DROP TABLE cbo_estimates")
+        conn.execute("UPDATE bills SET has_cbo_score = 0")
+        bills = conn.execute("SELECT bill_id, bill_type, latest_action FROM bills").fetchall()
+        conn.executemany(
+            "UPDATE bills SET status = ? WHERE bill_id = ?",
+            [(bill_status(b["latest_action"] or "", b["bill_type"]), b["bill_id"]) for b in bills],
+        )
 
     # ------------------------------------------------------------------
     # Bills
@@ -146,8 +151,8 @@ class BillDatabase:
                 INSERT INTO bills (
                     bill_id, congress, chamber, number, bill_type, title, sponsor,
                     introduced_date, latest_action, latest_action_date, status,
-                    crs_subjects, summary, url, has_cbo_score, last_fetched
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    crs_subjects, summary, url, last_fetched
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(bill_id) DO UPDATE SET
                     title=excluded.title,
                     sponsor=excluded.sponsor,
@@ -156,7 +161,6 @@ class BillDatabase:
                     status=excluded.status,
                     crs_subjects=excluded.crs_subjects,
                     summary=excluded.summary,
-                    has_cbo_score=excluded.has_cbo_score,
                     last_fetched=excluded.last_fetched
                 """,
                 (
@@ -174,7 +178,6 @@ class BillDatabase:
                     json.dumps(bill.crs_subjects),
                     bill.summary,
                     bill.url,
-                    int(bill.has_cbo_score),
                     _dt_str(bill.last_fetched),
                 ),
             )
@@ -203,8 +206,10 @@ class BillDatabase:
             where_clauses.append("congress = ?")
             params.append(congress)
         if has_cbo_score is not None:
-            where_clauses.append("has_cbo_score = ?")
-            params.append(int(has_cbo_score))
+            listed = list(self.cbo_estimates)
+            marks = ", ".join("?" * len(listed))
+            where_clauses.append(f"bill_id {'IN' if has_cbo_score else 'NOT IN'} ({marks})")
+            params.extend(listed)
 
         where_sql = ("WHERE " + " AND ".join(where_clauses)) if where_clauses else ""
         params.append(limit)
@@ -221,10 +226,7 @@ class BillDatabase:
             return conn.execute("SELECT COUNT(*) FROM bills").fetchone()[0]
 
     def count_bills_with_cbo(self) -> int:
-        with self._connect() as conn:
-            return conn.execute(
-                "SELECT COUNT(*) FROM bills WHERE has_cbo_score = 1"
-            ).fetchone()[0]
+        return len(self.get_all_bills(has_cbo_score=True, limit=len(self.cbo_estimates)))
 
     def update_bill_summary(self, bill_id: str, summary: str) -> None:
         with self._connect() as conn:
@@ -237,39 +239,13 @@ class BillDatabase:
     # CBO Estimates
     # ------------------------------------------------------------------
 
-    def upsert_cbo_score(self, estimate: CBOCostEstimate) -> None:
-        with self._connect() as conn:
-            conn.execute(
-                """
-                INSERT INTO cbo_estimates (
-                    bill_id, estimate_date, ten_year_cost_billions, annual_costs,
-                    budget_function, dynamic_estimate, pdf_url, cbo_url
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    estimate.bill_id,
-                    _dt_str(estimate.estimate_date),
-                    estimate.ten_year_cost_billions,
-                    json.dumps(estimate.annual_costs),
-                    estimate.budget_function,
-                    estimate.dynamic_estimate,
-                    estimate.pdf_url,
-                    estimate.cbo_url,
-                ),
-            )
-            # Mark the bill as having a CBO score
-            conn.execute(
-                "UPDATE bills SET has_cbo_score = 1 WHERE bill_id = ?",
-                (estimate.bill_id,),
-            )
+    @property
+    def cbo_estimates(self) -> dict[str, CboEstimate]:
+        """The checked list (``cbo_list``). Amounts are never stored in the database."""
+        return load_estimates()
 
-    def get_cbo_score(self, bill_id: str) -> dict | None:
-        with self._connect() as conn:
-            row = conn.execute(
-                "SELECT * FROM cbo_estimates WHERE bill_id = ? ORDER BY estimate_date DESC LIMIT 1",
-                (bill_id,),
-            ).fetchone()
-            return dict(row) if row else None
+    def get_cbo_score(self, bill_id: str) -> CboEstimate | None:
+        return self.cbo_estimates.get(bill_id)
 
     def get_fiscal_impact_map(self) -> dict[str, float]:
         """Latest known 10-year cost per bill, in billions.
@@ -281,17 +257,14 @@ class BillDatabase:
         impacts: dict[str, float] = {}
         with self._connect() as conn:
             # Ascending order so the newest row per bill wins the overwrite.
-            for table, date_col in (
-                ("auto_scores", "scored_at"),
-                ("cbo_estimates", "estimate_date"),
-            ):
-                rows = conn.execute(
-                    f"SELECT bill_id, ten_year_cost_billions FROM {table} "
-                    f"WHERE ten_year_cost_billions IS NOT NULL "
-                    f"ORDER BY {date_col} ASC"
-                ).fetchall()
-                for row in rows:
-                    impacts[row["bill_id"]] = float(row["ten_year_cost_billions"])
+            rows = conn.execute(
+                "SELECT bill_id, ten_year_cost_billions FROM auto_scores "
+                "WHERE ten_year_cost_billions IS NOT NULL ORDER BY scored_at ASC"
+            ).fetchall()
+        for row in rows:
+            impacts[row["bill_id"]] = float(row["ten_year_cost_billions"])
+        for bill_id, estimate in self.cbo_estimates.items():
+            impacts[bill_id] = estimate.deficit_millions / 1000
         return impacts
 
     # ------------------------------------------------------------------

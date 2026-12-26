@@ -3,7 +3,6 @@ Tests for the Bill Tracker (Feature 4).
 
 Coverage:
 - BillIngestor: metadata parsing, bill_id construction, status normalization
-- CBOScoreFetcher: cost parsing, bill matching, HTML parsing
 - ProvisionMapper: LLM mock extraction, JSON parsing, regex validation, overrides
 - BillDatabase: CRUD operations, upsert semantics, pipeline state
 - FreshnessStatus: all freshness tiers, enacted status
@@ -13,6 +12,7 @@ Coverage:
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -56,7 +56,6 @@ def sample_bill_metadata():
         latest_action_date=datetime(2025, 1, 16),
         status="committee",
         crs_subjects=["Taxation"],
-        has_cbo_score=False,
         summary="This bill reduces individual income taxes for families earning less than $400,000.",
         url="https://www.congress.gov/bill/119th-congress/house-bill/1234",
         last_fetched=datetime(2026, 4, 1),
@@ -117,13 +116,13 @@ class TestBillIngestor:
         meta = ingestor._parse_bill_metadata(raw, congress=119)
         assert meta.status == "enacted"
 
-    def test_status_passed_chamber(self, sample_bill_raw):
+    def test_status_passed_house(self, sample_bill_raw):
         from bill_tracker.ingestor import BillIngestor
         raw = {**sample_bill_raw}
         raw["latestAction"] = {"text": "Passed House by voice vote", "actionDate": "2025-03-01"}
         ingestor = BillIngestor(api_key="test")
         meta = ingestor._parse_bill_metadata(raw, congress=119)
-        assert meta.status == "passed_chamber"
+        assert meta.status == "passed_house"
 
     def test_status_introduced(self, sample_bill_raw):
         from bill_tracker.ingestor import BillIngestor
@@ -181,92 +180,6 @@ class TestBillIngestor:
         assert _ordinal(3) == "3rd"
         assert _ordinal(11) == "11th"
         assert _ordinal(21) == "21st"
-
-
-# ==================================================================
-# CBOScoreFetcher tests
-# ==================================================================
-
-class TestCBOScoreFetcher:
-    def test_parse_cost_billions_number(self):
-        from bill_tracker.cbo_fetcher import _parse_cost_billions
-        assert _parse_cost_billions(33.5) == 33.5
-        assert _parse_cost_billions(-1350.0) == -1350.0
-
-    def test_parse_cost_billions_string(self):
-        from bill_tracker.cbo_fetcher import _parse_cost_billions
-        assert _parse_cost_billions("33.5") == 33.5
-        assert _parse_cost_billions("$1,234.5") == 1234.5
-
-    def test_bill_id_to_ref(self):
-        from bill_tracker.cbo_fetcher import _bill_id_to_ref
-        assert _bill_id_to_ref("hr-7024-118") == "H.R. 7024"
-        assert _bill_id_to_ref("s-1-119") == "S. 1"
-
-    def test_fetch_recent_estimates_mocked(self):
-        from bill_tracker.cbo_fetcher import CBOScoreFetcher
-        mock_data = [
-            {
-                "title": "Tax Relief for American Families and Workers Act H.R. 7024",
-                "publishedAt": "2024-02-01",
-                "cost": -33.5,
-                "url": "https://www.cbo.gov/publication/12345",
-            }
-        ]
-        fetcher = CBOScoreFetcher()
-        with patch.object(fetcher, "_get_json", return_value=mock_data):
-            estimates = fetcher.fetch_recent_estimates(limit=10)
-
-        assert len(estimates) == 1
-        assert estimates[0].ten_year_cost_billions == -33.5
-
-    def test_match_to_bill_by_bill_number(self):
-        from bill_tracker.cbo_fetcher import CBOCostEstimate, CBOScoreFetcher
-        estimate = CBOCostEstimate(
-            bill_id="",
-            title="Cost Estimate for H.R. 7024 — Tax Relief Act",
-            estimate_date=datetime(2024, 2, 1),
-            ten_year_cost_billions=-33.5,
-        )
-        fetcher = CBOScoreFetcher()
-        with patch.object(fetcher, "fetch_recent_estimates", return_value=[estimate]):
-            result = fetcher.match_to_bill("hr-7024-118", "Tax Relief Act")
-
-        assert result is not None
-        assert result.ten_year_cost_billions == -33.5
-        assert result.bill_id == "hr-7024-118"
-
-    def test_resolutions_never_carry_a_cost_estimate(self):
-        """A CBO publication naming H. Con. Res. 14 is about P.L. 119-21, not the resolution."""
-        from bill_tracker.cbo_fetcher import CBOCostEstimate, CBOScoreFetcher, carries_cost_estimate
-
-        assert not carries_cost_estimate("hconres-14-119")
-        assert not carries_cost_estimate("sres-5-119")
-        assert carries_cost_estimate("hr-1-119")
-        estimate = CBOCostEstimate(
-            bill_id="",
-            title="Public Law 119-21, to Provide for Reconciliation Pursuant to Title II of H. Con. Res. 14",
-            estimate_date=datetime(2025, 10, 28),
-            ten_year_cost_billions=84.95,
-        )
-        fetcher = CBOScoreFetcher()
-        assert fetcher.match_to_bill_from_estimates("hconres-14-119", estimate.title, [estimate]) is None
-
-    def test_fallback_file_has_no_resolution_rows(self):
-        from bill_tracker.cbo_fetcher import carries_cost_estimate, load_fallback_estimates
-
-        path = Path(__file__).resolve().parents[1] / "bill_tracker" / "cbo_manual_scores.json"
-        raw = json.loads(path.read_text())["scores"]
-        assert all(carries_cost_estimate(row["bill_id"]) for row in raw)
-        hr1 = [e for e in load_fallback_estimates(path) if e.bill_id == "hr-1-119"]
-        assert [e.ten_year_cost_billions for e in hr1] == [3400.0]
-
-    def test_match_to_bill_no_match(self):
-        from bill_tracker.cbo_fetcher import CBOScoreFetcher
-        fetcher = CBOScoreFetcher()
-        with patch.object(fetcher, "fetch_recent_estimates", return_value=[]):
-            result = fetcher.match_to_bill("hr-9999-119", "Some Obscure Bill")
-        assert result is None
 
 
 # ==================================================================
@@ -462,23 +375,18 @@ class TestBillDatabase:
         rows_enacted = tmp_db.get_all_bills(status="enacted")
         assert len(rows_enacted) == 0
 
-    def test_upsert_cbo_score(self, tmp_db, sample_bill_metadata):
-        from bill_tracker.cbo_fetcher import CBOCostEstimate
+    def test_cbo_amounts_come_from_the_checked_list(self, tmp_db, sample_bill_metadata):
+        listed = replace(sample_bill_metadata, bill_id="hr-1-119", number="1")
         tmp_db.upsert_bill(sample_bill_metadata)
-        estimate = CBOCostEstimate(
-            bill_id="hr-1234-119",
-            title="Tax Relief Act",
-            estimate_date=datetime(2025, 6, 1),
-            ten_year_cost_billions=-33.5,
-            cbo_url="https://www.cbo.gov/1234",
-        )
-        tmp_db.upsert_cbo_score(estimate)
-        score = tmp_db.get_cbo_score("hr-1234-119")
-        assert score is not None
-        assert score["ten_year_cost_billions"] == -33.5
-        # Bill should now be marked as having a CBO score
-        bill = tmp_db.get_bill("hr-1234-119")
-        assert bill["has_cbo_score"] == 1
+        tmp_db.upsert_bill(listed)
+        assert tmp_db.get_cbo_score("hr-1-119").deficit_millions == 3_394_444
+        assert tmp_db.get_cbo_score(sample_bill_metadata.bill_id) is None
+        assert tmp_db.count_bills_with_cbo() == 1
+        with_cbo = tmp_db.get_all_bills(has_cbo_score=True)
+        without = tmp_db.get_all_bills(has_cbo_score=False)
+        assert [b["bill_id"] for b in with_cbo] == ["hr-1-119"]
+        assert [b["bill_id"] for b in without] == [sample_bill_metadata.bill_id]
+        assert tmp_db.get_fiscal_impact_map()["hr-1-119"] == pytest.approx(3394.444)
 
     def test_upsert_auto_score(self, tmp_db, sample_bill_metadata):
         from bill_tracker.auto_scorer import BillScore

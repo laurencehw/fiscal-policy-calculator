@@ -297,15 +297,6 @@ export function trackerIndex(): TrackerIndex {
   return read<TrackerIndex>("tracker", "index.json");
 }
 
-/** The tracker's bills with a CBO cost estimate, largest first. */
-export function trackerGroups(index: TrackerIndex = trackerIndex()): { cbo: TrackerRow[] } {
-  const size = (v: number | null) => Math.abs(v ?? 0);
-  const cbo = index.rows
-    .filter((r) => r.cbo_ten_year_billions !== null)
-    .sort((a, b) => size(b.cbo_ten_year_billions) - size(a.cbo_ten_year_billions) || a.id.localeCompare(b.id));
-  return { cbo };
-}
-
 const CSV_COLUMNS: (keyof YearlyEffect)[] = [
   "year",
   "revenue_effect",

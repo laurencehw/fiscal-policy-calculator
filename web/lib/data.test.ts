@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { AREA_WITHOUT_BUILD_ROW, buildCatalog, catalogAreas, evidence, scorecardEntries, tierOf, manifest, preset, presets, presetsByArea, scoreSchema, trackerGroups, trackerIndex, statesData, views, yearCsv } from "./data";
+import { AREA_WITHOUT_BUILD_ROW, buildCatalog, catalogAreas, evidence, scorecardEntries, tierOf, manifest, preset, presets, presetsByArea, scoreSchema, trackerIndex, statesData, views, yearCsv } from "./data";
 
 test("every listed preset has its file, in both modes", () => {
   const list = presets();
@@ -59,19 +59,20 @@ test("the CSV has a row per year and sums to the headline", () => {
   assert.ok(Math.abs(total - file.conventional.ten_year_deficit_impact) < 0.01);
 });
 
-test("the tracker groups hold every bill with a CBO estimate, once", () => {
+test("each amount on the tracker is one bill's, links to CBO, and adds up", () => {
   const index = trackerIndex();
-  assert.equal(index.rows.length, index.bills);
   assert.equal(index.bills, manifest().tracker_bills);
-  const groups = trackerGroups(index);
-  assert.deepEqual(Object.keys(groups), ["cbo"]);
-  const { cbo } = groups;
-  assert.equal(cbo.length, index.with_cbo_estimate);
-  assert.ok(cbo.every((r) => r.cbo_ten_year_billions !== null));
-  const ids = cbo.map((r) => r.id);
-  assert.equal(new Set(ids).size, ids.length);
-  for (let i = 1; i < cbo.length; i++) {
-    assert.ok(Math.abs(cbo[i - 1].cbo_ten_year_billions!) >= Math.abs(cbo[i].cbo_ten_year_billions!));
+  assert.equal(index.rows.length, index.listed);
+  assert.equal(new Set(index.rows.map((row) => row.id)).size, index.listed);
+  let previous = Infinity;
+  for (const { id, estimate, note, note_url } of index.rows) {
+    assert.match(estimate.url, /^https:\/\/www\.cbo\.gov\//, id);
+    assert.ok([9, 10].includes(estimate.last_year - estimate.first_year), id);
+    const { direct_spending_millions: spending, revenues_millions: revenues, deficit_millions: deficit } = estimate;
+    if (spending !== null && revenues !== null) assert.ok(Math.abs(spending - revenues - deficit) <= 0.5, id);
+    assert.equal(note === null, note_url === null, id);
+    assert.ok(Math.abs(deficit) <= previous, id);
+    previous = Math.abs(deficit);
   }
 });
 

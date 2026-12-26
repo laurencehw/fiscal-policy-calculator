@@ -49,11 +49,10 @@ once a night, and written as JSON under ``site_data/``:
   and Methodology pages quote (``current_evidence.json``), copied as is.
 - ``validation/miss_explanations.json``: owner-approved explanations of
   benchmark misses (``fiscal_model.validation.miss_explanations.approved_explanations``).
-- ``tracker/index.json``: every bill the nightly job has ingested, one line each,
-  with its latest CBO cost estimate where it has one, so the site can list
-  bills with an official CBO cost estimate.
-- ``tracker/scored.json``: the detail for bills with a CBO cost estimate:
-  summary, CRS subjects, and the CBO estimate (including its annual path).
+- ``tracker/index.json``: the bills whose CBO cost estimate has been read in
+  CBO's own document (``bill_tracker/cbo_estimates_read.csv``), each with the
+  estimate and the bill's last step on congress.gov, plus a count of the bills
+  the nightly job follows.
 - ``values.json``: Build's five starting philosophies and the package the
   deterministic composer picks for each, with the "why" line for every pick.
   ``off_limits`` lists what the position rules out, and ``off_the_table`` names
@@ -72,8 +71,8 @@ once a night, and written as JSON under ``site_data/``:
   budget levels by fiscal year, built offline from pinned CBO source files
   (``scripts/build_budget_anatomy.py``).
 - ``changes.json``: what moved since the previous export, kept for a year:
-  preset scores that moved by more than 0.5% (old and new figures), new CBO
-  estimates in the tracker, and a baseline vintage change. Each item says
+  preset scores that moved by more than 0.5% (old and new figures), bills added
+  to the tracker's list, and a baseline vintage change. Each item says
   whether it is a score change or a data refresh. It is built only from
   exported files, so no visitor's scenario can ever appear in it.
 - ``snapshots/``: a frozen copy of the scored figures for each scores
@@ -112,13 +111,17 @@ import subprocess
 import sys
 from dataclasses import asdict
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from bill_tracker.cbo_list import CboEstimate
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-#: Bump when a field is removed or changes meaning; adding a field does not.
+#: Names the scored result's schema (``schema/``). Bump it when a field of that result is
+#: removed or changes meaning; adding a field does not, and neither do the other files.
 SCHEMA_VERSION = 1
 DEFAULT_OUT = ROOT / "site_data"
 BILLS_DB = ROOT / "fiscal_model" / "data_files" / "bills.db"
@@ -131,8 +134,8 @@ OWN_LIST_PRICE_SOURCE = "This calculator (no published score)"
 def _write(path: Path, payload: Any, *, compact: bool = False) -> None:
     """Indented JSON, or for large files one top-level entry per line.
 
-    The compact layout keeps the file small and still gives git a line per bill,
-    so a nightly diff shows which bills changed.
+    The compact layout keeps the file small and still gives git a line per entry,
+    so a diff shows which entries changed.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
     if not compact:
@@ -564,86 +567,80 @@ def miss_explanations_payload() -> dict[str, Any]:
     return approved_explanations()
 
 
-def _json_or(text: str | None, default: Any) -> Any:
-    try:
-        return json.loads(text) if text else default
-    except ValueError:
-        return default
-
-
-def tracker_payloads(db_path: Path = BILLS_DB) -> tuple[dict[str, Any], dict[str, Any]]:
-    """``(index, scored)`` for the tracker, read from the nightly database."""
+def tracker_payload(
+    db_path: Path = BILLS_DB, estimates: dict[str, CboEstimate] | None = None
+) -> dict[str, Any]:
+    """The Bill tracker: the checked CBO estimates, each beside its bill's last step."""
     import sqlite3
 
-    from bill_tracker.cbo_fetcher import carries_cost_estimate
-    from bill_tracker.ingestor import congress_gov_url
+    from bill_tracker.cbo_list import load_estimates
+    from bill_tracker.ingestor import bill_status, congress_gov_url
 
+    if estimates is None:
+        estimates = load_estimates()
     conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
     conn.row_factory = sqlite3.Row
     try:
-        # Newest row per bill wins, as in BillDatabase.get_fiscal_impact_map.
-        cbo = {
-            r["bill_id"]: dict(r)
-            for r in conn.execute("SELECT * FROM cbo_estimates ORDER BY estimate_date, id")
-        }
         state = conn.execute(
             "SELECT value FROM pipeline_state WHERE key = 'last_update'"
         ).fetchone()
-        bills = [
-            dict(r)
-            for r in conn.execute(
-                "SELECT * FROM bills ORDER BY introduced_date DESC, bill_id"
+        followed = conn.execute("SELECT COUNT(*) FROM bills").fetchone()[0]
+        bills = {
+            row["bill_id"]: row
+            for row in conn.execute(
+                "SELECT bill_id, congress, bill_type, number, latest_action, latest_action_date "
+                f"FROM bills WHERE bill_id IN ({', '.join('?' * len(estimates))})",
+                list(estimates),
             )
-        ]
+        }
     finally:
         conn.close()
+    missing = sorted(set(estimates) - set(bills))
+    if missing:
+        raise ValueError(f"listed bills that the bill database does not hold: {', '.join(missing)}")
 
     rows = []
-    scored = {}
-    for bill in bills:
-        bill_id = bill["bill_id"]
-        # A resolution never has a CBO cost estimate; a row matched to one is
-        # another bill's publication (H.Con.Res. 14 drew two about P.L. 119-21).
-        estimate = cbo.get(bill_id) if carries_cost_estimate(bill_id) else None
+    for bill_id, estimate in sorted(
+        estimates.items(), key=lambda item: (-abs(item[1].deficit_millions), item[0])
+    ):
+        bill = bills[bill_id]
+        action = bill["latest_action"] or ""
+        law = re.search(r"Became (?:Public|Private) Law No: (\d+-\d+)", action)
         rows.append(
             {
                 "id": bill_id,
-                "congress": bill["congress"],
-                "chamber": bill["chamber"],
                 "type": bill["bill_type"],
                 "number": bill["number"],
-                "title": bill["title"],
-                "sponsor": bill["sponsor"],
-                "introduced": bill["introduced_date"],
-                "latest_action": bill["latest_action"],
-                "latest_action_date": bill["latest_action_date"],
-                "status": bill["status"],
-                # Rebuilt from type and number: rows ingested before Nov 2026
-                # carry a chamber-bill path for every resolution.
-                "url": congress_gov_url(bill["congress"], bill["bill_type"], bill["number"]) or bill["url"],
-                "cbo_ten_year_billions": estimate["ten_year_cost_billions"] if estimate else None,
+                "name": estimate.name,
+                "status": bill_status(action, bill["bill_type"]),
+                "law": law.group(1) if law else None,
+                "latest_action": action,
+                "latest_action_date": (bill["latest_action_date"] or "")[:10] or None,
+                "url": congress_gov_url(bill["congress"], bill["bill_type"], bill["number"]),
+                "estimate": {
+                    "published": estimate.published.isoformat(),
+                    "version": estimate.version,
+                    "first_year": estimate.first_year,
+                    "last_year": estimate.last_year,
+                    "direct_spending_millions": estimate.direct_spending_millions,
+                    "revenues_millions": estimate.revenues_millions,
+                    "deficit_millions": estimate.deficit_millions,
+                    "later_appropriations_millions": estimate.later_appropriations_millions,
+                    "url": estimate.cbo_url,
+                    "document_url": estimate.document_url,
+                    "read_on": estimate.read_on.isoformat(),
+                },
+                "note": estimate.note or None,
+                "note_url": estimate.note_url or None,
             }
         )
-        if estimate:
-            scored[bill_id] = {
-                "summary": bill["summary"],
-                "subjects": _json_or(bill["crs_subjects"], []),
-                "cbo": {
-                    "date": estimate["estimate_date"],
-                    "ten_year_billions": estimate["ten_year_cost_billions"],
-                    "annual_billions": _json_or(estimate["annual_costs"], []),
-                    "dynamic_billions": estimate["dynamic_estimate"],
-                    "url": estimate["cbo_url"] or estimate["pdf_url"],
-                },
-            }
-    index = {
+    return {
         "last_update": state["value"] if state else None,
-        "bills": len(rows),
-        "with_cbo_estimate": sum(r["cbo_ten_year_billions"] is not None for r in rows),
-        "sign_convention": "Billions over ten years; positive increases the deficit.",
+        "bills": followed,
+        "listed": len(rows),
+        "sign_convention": "Millions of dollars over the years shown; a positive number raises the deficit.",
         "rows": rows,
     }
-    return index, scored
 
 
 def values_payload() -> dict[str, Any]:
@@ -852,17 +849,12 @@ def export_snapshot(out: Path) -> dict[str, Any] | None:
         }
         if conventional.get("baseline_vintage"):
             vintages.add(conventional["baseline_vintage"])
-    cbo: dict[str, Any] = {}
+    # None when the export has no checked list, as none had before December 26, 2026.
+    listed: dict[str, str] | None = None
     tracker = _read_json(out / "tracker" / "index.json")
-    if isinstance(tracker, dict):
-        for row in tracker.get("rows", []):
-            if row.get("cbo_ten_year_billions") is not None:
-                cbo[row["id"]] = {
-                    "title": row.get("title", ""),
-                    "ten_year": row["cbo_ten_year_billions"],
-                    "url": row.get("url") or "",
-                }
-    return {"presets": presets, "cbo": cbo, "vintages": sorted(vintages)}
+    if isinstance(tracker, dict) and "listed" in tracker:
+        listed = {row["id"]: row["name"] for row in tracker["rows"]}
+    return {"presets": presets, "listed_bills": listed, "vintages": sorted(vintages)}
 
 
 def _moved(old: Any, new: Any) -> bool:
@@ -915,21 +907,21 @@ def changes_between(
                     "href": f"/explore/{preset_id}",
                 }
             )
-    for bill_id, estimate in sorted(after["cbo"].items()):
-        if bill_id in before["cbo"]:
-            continue
-        items.append(
-            {
-                "date": today,
-                "category": "data",
-                "kind": "cbo_estimate",
-                "id": bill_id,
-                "title": estimate["title"],
-                "old": None,
-                "new": _rounded(estimate["ten_year"]),
-                "href": estimate.get("url") or "/tracker",
-            }
-        )
+    before_list, after_list = before["listed_bills"], after["listed_bills"]
+    if before_list is not None and after_list is not None:
+        for bill_id in sorted(set(after_list) - set(before_list)):
+            items.append(
+                {
+                    "date": today,
+                    "category": "data",
+                    "kind": "cbo_listed",
+                    "id": bill_id,
+                    "title": after_list[bill_id],
+                    "old": None,
+                    "new": None,
+                    "href": "/tracker",
+                }
+            )
     return items
 
 
@@ -938,7 +930,13 @@ def merged_changes(
 ) -> list[dict[str, Any]]:
     """New items first, then the kept ones, newest first, trimmed by age and count."""
     cutoff = (dt.date.fromisoformat(today) - dt.timedelta(days=CHANGES_KEEP_DAYS)).isoformat()
-    kept = [item for item in previous if str(item.get("date", "")) >= cutoff]
+    # "cbo_estimate" items announced amounts typed in by hand, most of them another
+    # bill's. They were withdrawn on 2026-12-26 (planning/lanes/REVIEW_bill_tracker_amounts.md).
+    kept = [
+        item
+        for item in previous
+        if str(item.get("date", "")) >= cutoff and item.get("kind") != "cbo_estimate"
+    ]
     items = sorted(new + kept, key=lambda item: str(item.get("date", "")), reverse=True)
     return items[:CHANGES_KEEP_MAX]
 
@@ -1051,10 +1049,8 @@ def export(
     _write(out / "validation" / "sealed.json", sealed_payload())
     _write(out / "validation" / "cbo2027_blind.json", cbo2027_blind_payload())
     _write(out / "validation" / "miss_explanations.json", miss_explanations_payload())
-    tracker_index, tracker_scored = tracker_payloads()
-    # 11,000 bills: indentation alone would double the size.
-    _write(out / "tracker" / "index.json", tracker_index, compact=True)
-    _write(out / "tracker" / "scored.json", tracker_scored, compact=True)
+    tracker_index = tracker_payload()
+    _write(out / "tracker" / "index.json", tracker_index)
     values = values_payload()
     _write(out / "values.json", values)
     from fiscal_model.result_views import states_view
