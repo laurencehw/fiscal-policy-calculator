@@ -1293,7 +1293,7 @@
   {
     "build_id": "drug-negotiation-expand",
     "label": "💊 Expand Drug Negotiation",
-    "score": -41.8,
+    "score": -76.5,
     "area": "Illustrative - unfitted reconstructions",
     "source": "This calculator (no published score)",
     "source_date": "",
@@ -1315,47 +1315,47 @@
     "status": {
       "status": "proposed",
       "label": "Proposed — not enacted",
-      "note": "The SMART Prices Act (S. 1836, May 2025) would have Medicare negotiate 50 drugs a year from 2028 and shorten the wait for newer drugs to three years. This page drops the wait altogether.",
+      "note": "The SMART Prices Act (S. 1836), introduced in May 2025, has Medicare negotiate 50 drugs a year from 2028 and shortens the wait for newer drugs to three years. This page starts with the prices for 2029, because those for 2028 are already set, and it drops the wait altogether.",
       "pre_2025_law": false,
       "scored_against": null,
-      "as_of": "2026-12-25",
+      "as_of": "2026-12-26",
       "current_law": null
     }
   },
   {
     "build_id": "insulin-cap-universal",
-    "label": "💊 Universal Insulin Cap ($11B)",
-    "score": 11.4,
+    "label": "💊 Insulin Cap for Private Insurance ($7B)",
+    "score": 7.3,
     "area": "Illustrative - unfitted reconstructions",
-    "source": "CBO (publication 57957, H.R. 6833)",
-    "source_date": "March 2022",
-    "source_url": "https://www.cbo.gov/publication/57957",
+    "source": "CBO (publication 58299, the Senate's INSULIN Act of 2022)",
+    "source_date": "July 2022",
+    "source_url": "https://www.cbo.gov/publication/58299",
     "exclusive_groups": [],
     "subsumes": [],
     "tags": {
-      "direction": "add_spending",
+      "direction": "cut_revenue",
       "progressivity": "not_modeled",
-      "govt_size": "grow",
-      "base": "transfer",
+      "govt_size": "neutral",
+      "base": "individual",
       "generational": "current"
     },
     "illustrative": true,
     "cbo_published": true,
     "cbo_range": null,
     "status": {
-      "status": "partially",
-      "label": "Partly overtaken since proposed",
-      "note": "Medicare's part of this cap has been law since January 2023 (the Inflation Reduction Act of 2022), and most of this score is that part. The part for private insurance is in the INSULIN Act of 2026 (S. 4189), which the Senate health committee approved in July 2026. It would start in 2028.",
+      "status": "proposed",
+      "label": "Proposed — not enacted",
+      "note": "The INSULIN Act of 2026 (S. 4189) has a cap like this one, at $35 a month or a quarter of the price after rebates, whichever is lower. The Senate health committee approved it in July 2026, and the health package Congress passed that December left it out. Medicare's own cap took effect in January 2023, under the Inflation Reduction Act of 2022.",
       "pre_2025_law": false,
       "scored_against": null,
-      "as_of": "2026-12-25",
+      "as_of": "2026-12-26",
       "current_law": null
     }
   },
   {
     "build_id": "drug-reference-pricing",
     "label": "💊 International Reference Pricing",
-    "score": -801.0,
+    "score": -577.3,
     "area": "Illustrative - unfitted reconstructions",
     "source": "This calculator (no published score)",
     "source_date": "",
@@ -1380,7 +1380,7 @@
       "note": "No limit like this is law. From January 2027 Medicare's GLOBE model ties rebates on some drugs given in doctors' offices to prices abroad, for about a quarter of the people in traditional Medicare. H.R. 3, which passed the House in December 2019, set the same 120% limit for selected drugs only.",
       "pre_2025_law": false,
       "scored_against": null,
-      "as_of": "2026-12-25",
+      "as_of": "2026-12-26",
       "current_law": null
     }
   },

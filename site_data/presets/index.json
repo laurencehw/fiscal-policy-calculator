@@ -1019,7 +1019,7 @@
       "id": "drug-negotiation-expand",
       "name": "💊 Expand Drug Negotiation",
       "display_name": "Expand Drug Negotiation",
-      "description": "Let Medicare choose 50 drugs a year for price negotiation instead of 20, and drop the waiting period for newer drugs. No published score of this design is on file, so nothing here checks the calculator's figure. Illustrative: read it as a sketch, and don't quote it as an estimate.",
+      "description": "Let Medicare choose 50 drugs a year for price negotiation instead of 20, starting with the prices for 2029, and drop the waiting period for newer drugs. No published score of this design is on file, so nothing here checks the calculator's figure. Illustrative: read it as a sketch, and don't quote it as an estimate.",
       "cbo_score": -500.0,
       "cbo_published": false,
       "cbo_range": null,
@@ -1028,30 +1028,30 @@
       "status": {
         "status": "proposed",
         "label": "Proposed — not enacted",
-        "note": "The SMART Prices Act (S. 1836, May 2025) would have Medicare negotiate 50 drugs a year from 2028 and shorten the wait for newer drugs to three years. This page drops the wait altogether.",
+        "note": "The SMART Prices Act (S. 1836), introduced in May 2025, has Medicare negotiate 50 drugs a year from 2028 and shortens the wait for newer drugs to three years. This page starts with the prices for 2029, because those for 2028 are already set, and it drops the wait altogether.",
         "pre_2025_law": false,
         "scored_against": null,
-        "as_of": "2026-12-25",
+        "as_of": "2026-12-26",
         "current_law": null
       }
     },
     {
       "id": "insulin-cap-universal",
-      "name": "💊 Universal Insulin Cap ($11B)",
-      "display_name": "Universal Insulin Cap",
-      "description": "A \\$35 a month cap on what people with Medicare or private insurance pay for insulin. A cap on what patients pay moves the cost to their plans, so CBO scores it as adding about \\$11B to the deficit over ten years. Illustrative: the calculator's figure is a long way from CBO's, so read it as a sketch, and don't quote it as an estimate.",
-      "cbo_score": 11.4,
+      "name": "💊 Insulin Cap for Private Insurance ($7B)",
+      "display_name": "Insulin Cap for Private Insurance",
+      "description": "A \\$35 a month cap on what people with private insurance pay for insulin, from January 2028. Medicare has had its own \\$35 cap since 2023. A cap on what patients pay moves the cost to their insurers, so premiums rise and the government collects less tax. CBO scored a similar cap in 2022 at about \\$7B over ten years, and the calculator gets about a fifth of that on the same years. Illustrative: read the calculator's figure as a sketch, and don't quote it as an estimate.",
+      "cbo_score": 7.3,
       "cbo_published": true,
       "cbo_range": null,
-      "cbo_source": "CBO (publication 57957, H.R. 6833)",
-      "cbo_date": "March 2022",
+      "cbo_source": "CBO (publication 58299, the Senate's INSULIN Act of 2022)",
+      "cbo_date": "July 2022",
       "status": {
-        "status": "partially",
-        "label": "Partly overtaken since proposed",
-        "note": "Medicare's part of this cap has been law since January 2023 (the Inflation Reduction Act of 2022), and most of this score is that part. The part for private insurance is in the INSULIN Act of 2026 (S. 4189), which the Senate health committee approved in July 2026. It would start in 2028.",
+        "status": "proposed",
+        "label": "Proposed — not enacted",
+        "note": "The INSULIN Act of 2026 (S. 4189) has a cap like this one, at $35 a month or a quarter of the price after rebates, whichever is lower. The Senate health committee approved it in July 2026, and the health package Congress passed that December left it out. Medicare's own cap took effect in January 2023, under the Inflation Reduction Act of 2022.",
         "pre_2025_law": false,
         "scored_against": null,
-        "as_of": "2026-12-25",
+        "as_of": "2026-12-26",
         "current_law": null
       }
     },
@@ -1059,7 +1059,7 @@
       "id": "drug-reference-pricing",
       "name": "💊 International Reference Pricing",
       "display_name": "International Reference Pricing",
-      "description": "Cap what Medicare pays for brand-name drugs at 120% of the average price in other OECD countries. No published budget score of this design is on file, so nothing here checks the calculator's figure. Illustrative: read it as a sketch, and don't quote it as an estimate.",
+      "description": "Cap what Medicare pays for brand-name drugs at 120% of the average price in other OECD countries. The score counts only what the cap would save beyond the negotiated prices that are already law. No published budget score of this design is on file, so nothing here checks the calculator's figure. Illustrative: read it as a sketch, and don't quote it as an estimate.",
       "cbo_score": -100.0,
       "cbo_published": false,
       "cbo_range": null,
@@ -1071,15 +1071,15 @@
         "note": "No limit like this is law. From January 2027 Medicare's GLOBE model ties rebates on some drugs given in doctors' offices to prices abroad, for about a quarter of the people in traditional Medicare. H.R. 3, which passed the House in December 2019, set the same 120% limit for selected drugs only.",
         "pre_2025_law": false,
         "scored_against": null,
-        "as_of": "2026-12-25",
+        "as_of": "2026-12-26",
         "current_law": null
       }
     },
     {
       "id": "drug-reform-comprehensive",
-      "name": "💊 Comprehensive Drug Reform",
-      "display_name": "Comprehensive Drug Reform",
-      "description": "Expanded negotiation, a universal insulin cap and manufacturer discounts together. No official score of the three combined was found. The nearest published figures are for single parts: CBO put the 2022 law's own negotiation at \\$98.5B over FY2022-2031. Illustrative: read the calculator's figure as a sketch, and don't quote it as an estimate.",
+      "name": "💊 Drug Negotiation and Insulin Package",
+      "display_name": "Drug Negotiation and Insulin Package",
+      "description": "Medicare negotiates 50 drugs a year from 2029, and private insurance gets a \\$35 a month insulin cap from 2028. Medicare's own insulin cap and the discounts drug makers pay in Part D are already law, so they add nothing here. No published score of the two together is on file. Illustrative: read the calculator's figure as a sketch, and don't quote it as an estimate.",
       "cbo_score": null,
       "cbo_published": false,
       "cbo_range": null,
@@ -1088,10 +1088,10 @@
       "status": {
         "status": "hypothetical",
         "label": "Hypothetical",
-        "note": "This package was put together for the calculator. Medicare's part of the insulin cap has been law since January 2023.",
+        "note": "This package was put together for the calculator. It leaves out two things that are already law: Medicare's own insulin cap, since January 2023, and a 10% discount from the makers of brand-name drugs in Part D, since January 2025.",
         "pre_2025_law": false,
         "scored_against": null,
-        "as_of": "2026-12-25",
+        "as_of": "2026-12-26",
         "current_law": null
       }
     },
