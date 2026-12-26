@@ -11,11 +11,14 @@ import copy
 import json
 import logging
 import os
+import sqlite3
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
+    from bill_tracker.cbo_list import CboEstimate
     from bill_tracker.freshness import FreshnessStatus
 
 DEFAULT_DB_PATH = Path(__file__).parent.parent.parent.parent / "fiscal_model" / "data_files" / "bills.db"
@@ -165,12 +168,8 @@ export ANTHROPIC_API_KEY=your_key_here  # for provision extraction
 python scripts/update_bills.py --verbose
 ```
 
-If CBO endpoints are blocked in your environment, use fallback scores:
-```bash
-python scripts/validate_cbo_fallback_scores.py --file bill_tracker/cbo_manual_scores.json
-python scripts/update_bills.py --skip-cbo-fetch --cbo-fallback-file bill_tracker/cbo_manual_scores.json
-python scripts/import_cbo_fallback_scores.py --file bill_tracker/cbo_manual_scores.json
-```
+CBO's amounts are not fetched. They come from `bill_tracker/cbo_estimates_read.csv`,
+where each one was read in CBO's own document.
 
 This fetches \\~100–250 fiscal bills from the 119th Congress, runs LLM-based
 provision extraction (Claude Haiku, \\~$0.001/bill), and scores each bill
@@ -251,9 +250,9 @@ def _render_filters(st_module: Any, db: Any) -> dict:
 
         col1, col2, col3 = st_module.columns(3)
         with col1:
-            status_options = [
-                "All", "introduced", "committee", "passed_chamber", "enacted",
-            ]
+            from bill_tracker.ingestor import BILL_STATUSES
+
+            status_options = ["All", *BILL_STATUSES]
             status_filter = st_module.selectbox(
                 "Status",
                 status_options,
@@ -470,11 +469,12 @@ def _render_bill_card(
 
         with col_cbo:
             if cbo_score:
-                cost = cbo_score.get("ten_year_cost_billions", 0)
-                cost_str = _format_cost(cost)
-                st_module.markdown(f"**CBO Score:** {cost_str} (10yr)")
+                cost_str = _format_cost(cbo_score.deficit_millions / 1000)
+                st_module.markdown(
+                    f"**CBO estimate:** {cost_str}, {cbo_score.first_year}–{cbo_score.last_year}"
+                )
             else:
-                st_module.caption("CBO Score: not published")
+                st_module.caption("CBO estimate: none on the checked list")
 
         with col_calc:
             if auto_score:
@@ -501,7 +501,7 @@ def _render_bill_card(
 def _render_bill_detail(
     st_module: Any,
     bill: dict,
-    cbo_score: dict | None,
+    cbo_score: CboEstimate | None,
     auto_score: dict | None,
     db: Any,
 ) -> None:
@@ -533,16 +533,18 @@ def _render_bill_detail(
     # Official score
     st_module.markdown("**Official Score**")
     if cbo_score:
-        cost = cbo_score.get("ten_year_cost_billions", 0)
-        date = (cbo_score.get("estimate_date") or "")[:10]
-        cbo_url = cbo_score.get("cbo_url", "")
         st_module.markdown(
-            f"CBO Estimate: **{_format_cost(cost)}** over 10 years (published {date})"
+            f"CBO's estimate of the effect on the deficit: "
+            f"**{_format_cost(cbo_score.deficit_millions / 1000)}** over "
+            f"{cbo_score.first_year}–{cbo_score.last_year} ({cbo_score.version}; "
+            f"published {cbo_score.published.isoformat()})"
         )
-        if cbo_url:
-            st_module.markdown(f"[View CBO estimate →]({cbo_url})")
+        st_module.markdown(f"[View CBO's estimate →]({cbo_score.cbo_url})")
     else:
-        st_module.caption("No CBO score published yet.")
+        st_module.caption(
+            "No CBO estimate of this bill is on the checked list. "
+            "[CBO's own list](https://www.cbo.gov/cost-estimates) may have one."
+        )
 
     # Calculator estimate
     st_module.markdown("**Calculator Estimate**")
@@ -570,7 +572,7 @@ def _render_bill_detail(
 
         # CBO vs calculator comparison
         if cbo_score:
-            cbo_cost = cbo_score.get("ten_year_cost_billions", 0)
+            cbo_cost = cbo_score.deficit_millions / 1000
             calc_cost = total
             if cbo_cost and calc_cost:
                 diff_pct = abs(calc_cost - cbo_cost) / max(abs(cbo_cost), 0.01) * 100
@@ -671,8 +673,13 @@ def _render_freshness_badge(st_module: Any, freshness: FreshnessStatus) -> None:
 def _status_label(status: str) -> str:
     return {
         "introduced": "Introduced",
-        "committee": "In Committee",
-        "passed_chamber": "Passed Chamber",
+        "committee": "In committee",
+        "reported": "Approved in committee",
+        "calendar": "On the Senate calendar",
+        "passed_house": "Passed House",
+        "passed_senate": "Passed Senate",
+        "passed_both": "Passed both chambers",
+        "president": "With the President",
         "enacted": "Enacted",
     }.get(status, status.title())
 
@@ -707,17 +714,16 @@ class _DemoBillDatabase:
     def __init__(self, payload: dict[str, Any]) -> None:
         self._generated_at = payload.get("generated_at")
         self._bills: list[dict[str, Any]] = payload.get("bills", [])
-        self._cbo_by_bill = {}
+        from bill_tracker.cbo_list import load_estimates
+
+        self._cbo_by_bill = load_estimates()
         self._auto_by_bill = {}
 
         for bill in self._bills:
             bill_id = bill.get("bill_id")
             if not bill_id:
                 continue
-            cbo_score = bill.get("cbo_score")
             auto_score = bill.get("auto_score")
-            if cbo_score:
-                self._cbo_by_bill[bill_id] = cbo_score
             if auto_score:
                 auto_copy = dict(auto_score)
                 policies = auto_copy.pop("policies", None)
@@ -746,14 +752,14 @@ class _DemoBillDatabase:
         for bill in self._bills:
             if status and bill.get("status") != status:
                 continue
-            if has_cbo_score is True and not bill.get("cbo_score"):
+            if has_cbo_score is True and bill.get("bill_id") not in self._cbo_by_bill:
                 continue
             filtered.append(bill)
             if len(filtered) >= limit:
                 break
         return filtered
 
-    def get_cbo_score(self, bill_id: str) -> dict[str, Any] | None:
+    def get_cbo_score(self, bill_id: str) -> CboEstimate | None:
         return self._cbo_by_bill.get(bill_id)
 
     def get_auto_score(self, bill_id: str) -> dict[str, Any] | None:
@@ -766,11 +772,12 @@ class _DemoBillDatabase:
         major-fiscal filter hid every bill.
         """
         impacts: dict[str, float] = {}
-        for source in (self._auto_by_bill, self._cbo_by_bill):
-            for bill_id, score in source.items():
-                cost = score.get("ten_year_cost_billions")
-                if cost is not None:
-                    impacts[bill_id] = float(cost)
+        for bill_id, score in self._auto_by_bill.items():
+            cost = score.get("ten_year_cost_billions")
+            if cost is not None:
+                impacts[bill_id] = float(cost)
+        for bill_id, estimate in self._cbo_by_bill.items():
+            impacts[bill_id] = estimate.deficit_millions / 1000
         return impacts
 
 
@@ -830,11 +837,18 @@ class _CachedBillReads:
 
 
 def _last_update_of(path: Path) -> datetime | None:
-    """The pipeline's last_update stamp in a bill database, or None if unreadable."""
-    try:
-        from bill_tracker.database import BillDatabase
+    """The pipeline's last_update stamp in a bill database, or None if unreadable.
 
-        return BillDatabase(str(path)).get_last_update()
+    Opened read-only, because ``BillDatabase`` brings an older file up to date.
+    """
+    try:
+        from bill_tracker.database import _parse_dt
+
+        with closing(sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)) as conn:
+            row = conn.execute(
+                "SELECT value FROM pipeline_state WHERE key = 'last_update'"
+            ).fetchone()
+        return _parse_dt(row[0]) if row else None
     except Exception:
         return None
 

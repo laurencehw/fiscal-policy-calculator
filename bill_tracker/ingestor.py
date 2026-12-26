@@ -77,28 +77,67 @@ def looks_fiscal(summary: str | None, subjects: list[str] | None = None) -> bool
     return bool(summary and _FISCAL_WORDS.search(summary))
 
 
-STATUS_MAP = {
-    "Introduced in House": "introduced",
-    "Introduced in Senate": "introduced",
-    "Referred to Committee": "committee",
-    "Committee Consideration and Mark-up Session Held": "committee",
-    "Passed House": "passed_chamber",
-    "Passed Senate": "passed_chamber",
-    "Became Public Law": "enacted",
-    "Signed by President": "enacted",
+#: Where a bill can stand, in the order a bill moves. ``bill_status`` returns one.
+BILL_STATUSES = (
+    "introduced",
+    "committee",
+    "reported",
+    "calendar",
+    "passed_house",
+    "passed_senate",
+    "passed_both",
+    "president",
+    "enacted",
+)
+
+#: congress.gov's words for a step that comes after the second chamber has acted.
+_SECOND_CHAMBER_ACTED = {
+    "house": ("passed senate", "message on senate action", "message on house action", "agree to the senate amendment"),
+    "senate": ("message on house action", "house message", "message from the house", "motion to reconsider laid on the table"),
 }
+#: And for a step that comes after the first chamber has passed the bill.
+_FIRST_CHAMBER_PASSED = {
+    "house": ("passed house", "passed/agreed to in house", "senat", "cloture", "motion to reconsider"),
+    "senate": (
+        "passed senate",
+        "passed/agreed to in senate",
+        "and passed",
+        "message on senate action",
+        "in the house",
+        "held at the desk",
+        "union calendar",
+        "house calendar",
+    ),
+}
+_COMMITTEE_WORDS = ("committee", "hearings held", "referred", "markup", "mark-up")
 
 
-def _normalize_status(latest_action: str) -> str:
-    """Map congress.gov action text to simplified status."""
-    action_lower = latest_action.lower()
-    if any(kw in action_lower for kw in ("signed by president", "became public law", "enacted")):
+def bill_status(latest_action: str, bill_type: str) -> str:
+    """Where a bill or joint resolution stands, from the text of its last step.
+
+    The chamber a bill began in matters: "Read twice and referred to the Committee
+    on Finance" is a Senate bill's first day, and a House bill that says "Received
+    in the Senate" before it has already passed the House.
+    """
+    text = latest_action.lower()
+    origin = "house" if bill_type.lower().startswith("h") else "senate"
+    if "became public law" in text or "became private law" in text or "signed by president" in text:
         return "enacted"
-    if any(kw in action_lower for kw in ("passed house", "passed senate", "passed chamber")):
-        return "passed_chamber"
-    if any(kw in action_lower for kw in ("reported", "markup", "ordered to be reported")):
-        return "committee"
-    if "referred" in action_lower:
+    if "presented to president" in text or "cleared for white house" in text:
+        return "president"
+    if any(words in text for words in _SECOND_CHAMBER_ACTED[origin]):
+        return "passed_both"
+    if any(words in text for words in _FIRST_CHAMBER_PASSED[origin]):
+        return f"passed_{origin}"
+    # A Senate bill read a second time went to the calendar without a committee's vote.
+    if any(words in text for words in ("read the second time", "motion to proceed", "cloture")):
+        return "calendar"
+    if any(
+        words in text
+        for words in ("ordered to be reported", "reported by", "calendar", "rules committee resolution")
+    ):
+        return "reported"
+    if any(words in text for words in _COMMITTEE_WORDS):
         return "committee"
     return "introduced"
 
@@ -117,9 +156,8 @@ class BillMetadata:
     introduced_date: datetime | None
     latest_action: str
     latest_action_date: datetime | None
-    status: str                          # "introduced" | "committee" | "passed_chamber" | "enacted"
+    status: str                          # one of BILL_STATUSES
     crs_subjects: list[str] = field(default_factory=list)
-    has_cbo_score: bool = False
     summary: str | None = None
     url: str = ""
     last_fetched: datetime = field(default_factory=utc_now)
@@ -339,9 +377,8 @@ class BillIngestor:
                 introduced_date=introduced_date,
                 latest_action=latest_action,
                 latest_action_date=latest_action_date,
-                status=_normalize_status(latest_action),
+                status=bill_status(latest_action, bill_type),
                 crs_subjects=[s for s in subjects if s],
-                has_cbo_score=False,
                 summary=None,
                 url=congress_url,
                 last_fetched=utc_now(),

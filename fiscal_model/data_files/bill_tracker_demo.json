@@ -11,11 +11,6 @@
       "status": "committee",
       "introduced_date": "2026-02-03",
       "url": "https://www.congress.gov/bill/119th-congress/house-bill/1001",
-      "cbo_score": {
-        "ten_year_cost_billions": 185.0,
-        "estimate_date": "2026-03-12",
-        "cbo_url": "https://www.cbo.gov"
-      },
       "auto_score": {
         "ten_year_cost_billions": 172.0,
         "static_cost": 160000000000.0,
@@ -41,7 +36,6 @@
       "status": "introduced",
       "introduced_date": "2026-01-18",
       "url": "https://www.congress.gov/bill/119th-congress/senate-bill/502",
-      "cbo_score": null,
       "auto_score": {
         "ten_year_cost_billions": -420.0,
         "static_cost": -380000000000.0,
@@ -69,14 +63,9 @@
       "title": "Clean Energy Investment Extension Act",
       "summary": "Extends selected clean energy production and investment credits and modifies EV credit eligibility.",
       "sponsor": "Rep. Lee",
-      "status": "passed_chamber",
+      "status": "passed_house",
       "introduced_date": "2025-11-09",
       "url": "https://www.congress.gov/bill/119th-congress/house-bill/2300",
-      "cbo_score": {
-        "ten_year_cost_billions": 95.0,
-        "estimate_date": "2026-02-21",
-        "cbo_url": "https://www.cbo.gov"
-      },
       "auto_score": {
         "ten_year_cost_billions": 102.0,
         "static_cost": 98000000000.0,

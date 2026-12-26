@@ -45,7 +45,7 @@ jobs:
       - name: Run bill tracker update
         env:
           CONGRESS_API_KEY: ${{ secrets.CONGRESS_API_KEY }}
-        run: python scripts/update_bills.py --verbose --skip-scoring --cbo-fallback-file bill_tracker/cbo_manual_scores.json
+        run: python scripts/update_bills.py --verbose --skip-scoring
 
       - name: Refresh the static export the new site reads
         env:
