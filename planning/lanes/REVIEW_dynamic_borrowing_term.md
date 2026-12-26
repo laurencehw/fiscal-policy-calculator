@@ -151,3 +151,59 @@ with effects on work and investment that this view doesn't have.
 * a limitation stored with the universal tariff's comparison. It quotes the module's drag as 16.3%
   and compares the total after retaliation with a band of 40% to 50%. It gets today's figures;
 * a correction notice (ERR-2026-028) and an entry in the changelog.
+
+## 8. Outturn
+
+*Written 2026-12-26, in this lane's last commit.*
+
+### 8.1 Against the predictions
+
+| | predicted | result |
+|---|---|---|
+| the 21 proposals in §5's table | scores, feedback and totals | every figure as printed |
+| the other 17 that lower the deficit | less than $1 billion each | $0.8 billion at most |
+| the five-point cut in every bracket | feedback $380.1B to $380.5B | $380.14B to $380.46B |
+| the tariff module's own drag | five figures and five shares | all ten as printed |
+
+* **This is no evidence that the view is right.** The figures in §5 came from the same rule, so the
+  table shows that the finished code follows it.
+* **What must not move did not** (§6). In the export the only figures that moved are output, jobs,
+  unemployment, the feedback and the total with feedback, on 39 of the 61 pages. Every
+  conventional figure, the interest on the debt, the 118 comparisons and the averages are what
+  they were.
+
+### 8.2 Where the plan is wrong or incomplete
+
+* **One figure in §4 is rounded wrongly.** The feedback of the full 2017-law extension is
+  $229.049B, so it prints as $229.0B. The plan has $229.1B, and the documents have the right one.
+* **The tariff module counts too much deficit reduction.** It hands the engine its whole price
+  effect as receipts, $211.5B a year for the universal tariff, while the tariff brings in $138.0B
+  a year. The borrowing term reads the larger figure and now gives back too much. With the net
+  receipts in that term the drag would be $186.0B for the universal tariff where the module has
+  $178.1B, and $257.6B for the reciprocal tariffs where it has $237.7B. The other three are at
+  most 2.3% apart. A comment in the module says so. No page of the website reads that figure,
+  because its view starts from the net deficit.
+* **Output can rise for a proposal that lowers the deficit.** §1 speaks only of losses. Two of the
+  three proposals on IRS money spend first and collect later, so the ten years together show a
+  gain. Only their later years move, when output is lower, and the gain grows by about $0.01B.
+
+### 8.3 What I built that the plan does not spell out
+
+* **Four tests of the rule.** Three of them use 200 random paths of spending and receipts, small
+  and very large, and fail on the engine as it was before this lane. The fourth covers the part
+  that did not move and passes on both.
+* **The Changes page** lists a proposal when its total with feedback moves by more than 0.5%. That
+  is 14 of the 39, and each has its reason. International Reference Pricing moved twice on the
+  same day (#418 and here), so its line gives both reasons.
+* **The parameter's printed value** named added deficits only. It now reads "15% per $1T of
+  deficits added or avoided".
+* **Three wrong texts in the tariff module.** The universal tariff's comparison note had the share
+  of gross duty that a tariff keeps at 0.7125, and it has been 0.718 since lane R8. The class
+  description had the cost of retaliation inside the score. A comment had the universal tariff's
+  net receipts at $125.9B a year.
+
+### 8.4 Left for later
+
+* The last two points of §4: a sourced effect of borrowing on private capital, together with an
+  effect of taxes on work, and the fixed numbers of lane B6.
+* The net receipts in the tariff module's borrowing term, for the lane on the tariffs in force.
