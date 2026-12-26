@@ -20,6 +20,7 @@ from fiscal_model.credits import (
     create_ctc_permanent_extension,
 )
 from fiscal_model.distribution_engine import tax_changes_by_record
+from fiscal_model.edition import COMPARISON_EDITION, on_edition
 from fiscal_model.published_distributions import change_by_count_from_top
 from fiscal_model.tax_expenditures import SaltCapBaseline, create_repeal_salt_cap
 from fiscal_model.tcja import create_tcja_extension
@@ -76,6 +77,7 @@ def shares_by_count(
     return tuple(float(part) for part in (split / split.sum())[::-1])
 
 
+@on_edition(COMPARISON_EDITION)
 def default_model_runner(benchmark: DistributionalBenchmark) -> tuple[float, ...]:
     """:func:`shares_by_count` for groups of the size the table prints."""
     return shares_by_count(benchmark, [row.units for row in benchmark.rows])

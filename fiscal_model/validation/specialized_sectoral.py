@@ -44,6 +44,7 @@ import logging
 from collections.abc import Callable
 
 from ..app_data import CBO_SCORE_MAP
+from ..edition import COMPARISON_EDITION, on_edition
 from ..scoring import FiscalPolicyScorer
 from .benchmark_sources import provenance_for
 from .core import (
@@ -120,6 +121,7 @@ def official_target_for(scenario: dict) -> float:
     return float(record["official_score"])
 
 
+@on_edition(COMPARISON_EDITION)
 def validate_sectoral_policy(
     category: str,
     scenario_id: str,

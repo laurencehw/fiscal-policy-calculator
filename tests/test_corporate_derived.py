@@ -55,7 +55,6 @@ from fiscal_model.corporate import (
     CORPORATE_MODE_DERIVED,
     CORPORATE_MODE_REPORTED,
     CORPORATE_RECEIPTS_BLOCK_SOURCING,
-    CORPORATE_RECEIPTS_VINTAGE,
     CORPORATE_VALIDATION_MODE,
     CURRENT_CORPORATE_RATE,
     ESTIMATED_PAYMENT_SAME_FY_SHARE,
@@ -80,6 +79,7 @@ from fiscal_model.corporate import (
     soi_row,
     statutory_base_billions,
 )
+from fiscal_model.edition import LIVE_EDITION
 from fiscal_model.policies import PolicyType
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.validation.cbo_scores import KNOWN_SCORES
@@ -160,7 +160,7 @@ def test_a_missing_tax_year_is_an_error_not_a_silent_fallback():
 
 
 def test_a_current_score_reads_the_receipts_its_page_names():
-    """One edition for the pages, the two modules that read receipts, and the default.
+    """One edition for the pages and for the receipts behind a score.
 
     Until 2026-12-23 every page named CBO's February 2026 baseline while the two
     corporate pages were worked out from February 2024's receipts, 7.0% higher
@@ -168,11 +168,9 @@ def test_a_current_score_reads_the_receipts_its_page_names():
     corporate line of the baseline the app scores against, year by year.
     """
     from fiscal_model.baseline import APP_DEFAULT_START_YEAR
-    from fiscal_model.foreign_income import RECEIPTS_VINTAGE
 
     baseline = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR).baseline
-    assert baseline.baseline_vintage_key == CORPORATE_RECEIPTS_VINTAGE == "cbo_feb_2026"
-    assert RECEIPTS_VINTAGE == CORPORATE_RECEIPTS_VINTAGE
+    assert baseline.baseline_vintage_key == LIVE_EDITION
 
     path = dict(cbo_receipts_by_fiscal_year())
     for year, receipts in zip(baseline.years, baseline.corporate_income_tax, strict=True):
@@ -234,9 +232,9 @@ def test_outside_the_window_the_terminal_growth_rate_continues(vintage):
 
 
 def test_an_unsourced_vintage_raises_rather_than_borrowing_another_s_numbers():
-    """Reporting February 2024's path as January 2025's would be a false claim."""
+    """Reporting February 2024's path as June 2024's would be a false claim."""
     with pytest.raises(KeyError, match="cbo_feb_2024"):
-        cbo_receipts_by_fiscal_year("cbo_jan_2025")
+        cbo_receipts_by_fiscal_year("cbo_jun_2024")
 
 
 def test_the_derived_base_grows_at_cbo_s_rate_not_the_module_s():
@@ -768,9 +766,13 @@ def test_every_block_a_score_may_read_is_graded_a_published_path():
     }
     assert len(publications) == 5
 
-    assert corporate_receipts_sourcing("cbo_jan_2025") == "ungraded"
+    # An edition in CBO's revenue table is graded without an entry of its own.
+    assert corporate_receipts_sourcing("cbo_jan_2025") == "published_path"
+    assert "January 2025" in corporate_receipts_document("cbo_jan_2025")
+
+    assert corporate_receipts_sourcing("cbo_jun_2024") == "ungraded"
     with pytest.raises(ValueError, match="not 'published_path'"):
-        projected_statutory_base(2030, "cbo_jan_2025")
+        projected_statutory_base(2030, "cbo_jun_2024")
 
 
 def test_the_two_pre_tcja_outlooks_are_deliberately_not_scorable():
@@ -877,8 +879,8 @@ def test_a_current_score_names_no_edition_and_gets_the_current_one():
         create_biden_corporate_proposal,
         create_tcja_corporate_repeal,
     ):
-        assert factory().receipts_vintage == CORPORATE_RECEIPTS_VINTAGE
-    assert create_corporate_rate_change(0.01).receipts_vintage == CORPORATE_RECEIPTS_VINTAGE
+        assert factory().receipts_vintage == LIVE_EDITION
+    assert create_corporate_rate_change(0.01).receipts_vintage == LIVE_EDITION
 
     policy = CorporateTaxPolicy(
         name="default",
@@ -887,7 +889,7 @@ def test_a_current_score_names_no_edition_and_gets_the_current_one():
         rate_change=0.01,
         mode=CORPORATE_MODE_DERIVED,
     )
-    assert policy.receipts_vintage == CORPORATE_RECEIPTS_VINTAGE
+    assert policy.receipts_vintage == LIVE_EDITION
     assert policy.same_fiscal_year_share == ESTIMATED_PAYMENT_SAME_FY_SHARE
 
 

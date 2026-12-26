@@ -59,6 +59,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ..baseline import BaselineVintage
+from ..edition import COMPARISON_EDITION, on_edition
 from .benchmark_sources import provenance_for
 from .core import (
     ValidationResult,
@@ -319,6 +320,7 @@ def is_carried(provision_id: str) -> bool:
     return provision_id in _CARRIED_SWITCH
 
 
+@on_edition(COMPARISON_EDITION)
 def build_provision_policy(provision_id: str):
     """Build the policy a mapped line item describes."""
     if provision_id == "pl119_21_amt_exemption":
@@ -344,6 +346,7 @@ def build_provision_policy(provision_id: str):
     return policy
 
 
+@on_edition(COMPARISON_EDITION)
 def validate_pl119_21_provision(
     provision_id: str, verbose: bool = True
 ) -> ValidationResult:

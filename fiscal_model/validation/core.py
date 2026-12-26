@@ -11,6 +11,7 @@ import numpy as np
 
 from ..baseline import BaselineVintage, CBOBaseline
 from ..constants import UNPUBLISHED_FIGURE_SOURCE
+from ..edition import COMPARISON_EDITION, on_edition
 from ..policies import (
     DEFAULT_THRESHOLD_INDEXATION,
     INCOME_MEASURE_AGI,
@@ -1319,6 +1320,7 @@ def _resolve_window_start(score: CBOScore) -> int:
     return int(score.scoring_window_first_year or DEFAULT_VALIDATION_START_YEAR)
 
 
+@on_edition(COMPARISON_EDITION)
 def build_scorer_for_vintage(
     vintage: BaselineVintage | None,
     *,
@@ -1328,9 +1330,9 @@ def build_scorer_for_vintage(
     """
     Build a scorer on a specific baseline vintage.
 
-    ``None`` keeps the historical behaviour (the model's current default
-    baseline), so records that do not name a vintage are unaffected. A record
-    that *does* name one - the CBO Options battery names ``cbo_feb_2024``,
+    ``None`` is the projection the comparisons were registered on
+    (:data:`fiscal_model.edition.COMPARISON_EDITION`), whatever edition the
+    site is on. A record that names one - the CBO Options battery names ``cbo_feb_2024``,
     the vintage its targets were published against - is scored against that
     baseline instead, which removes baseline drift from its error.
     """
@@ -1344,6 +1346,7 @@ def build_scorer_for_vintage(
     )
 
 
+@on_edition(COMPARISON_EDITION)
 def create_policy_from_score(
     score: CBOScore, *, ordinary_income_base: bool | None = None
 ) -> Policy | PolicyPackage | None:
@@ -1705,6 +1708,7 @@ def create_capital_gains_policy_from_score(
 create_capital_gains_example_from_score = create_capital_gains_policy_from_score
 
 
+@on_edition(COMPARISON_EDITION)
 def score_built_policy(
     scorer: FiscalPolicyScorer,
     built: Policy | PolicyPackage,
@@ -1786,6 +1790,7 @@ def _model_parameters_for(policy: Policy | PolicyPackage) -> dict:
     return params
 
 
+@on_edition(COMPARISON_EDITION)
 def validate_policy(
     score: CBOScore,
     scorer: FiscalPolicyScorer | None = None,
@@ -1850,6 +1855,7 @@ def validate_policy(
     )
 
 
+@on_edition(COMPARISON_EDITION)
 def validate_all(dynamic: bool = False, verbose: bool = True) -> list[ValidationResult]:
     """
     Run validation against all suitable policies in the database.

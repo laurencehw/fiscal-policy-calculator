@@ -3,6 +3,7 @@ Benefit-side validation runners for AMT and premium tax credits.
 """
 
 from ..amt import AMT_MODES, AMT_SCORECARD_MODE
+from ..edition import COMPARISON_EDITION, on_edition
 from ..scoring import FiscalPolicyScorer
 from .core import ValidationResult, build_validation_result, run_years
 from .scenarios import (
@@ -11,6 +12,7 @@ from .scenarios import (
 )
 
 
+@on_edition(COMPARISON_EDITION)
 def validate_amt_policy(
     scenario_id: str,
     verbose: bool = True,
@@ -136,6 +138,7 @@ def validate_all_amt(verbose: bool = True) -> list[ValidationResult]:
     return results
 
 
+@on_edition(COMPARISON_EDITION)
 def validate_ptc_policy(
     scenario_id: str,
     verbose: bool = True,

@@ -10,6 +10,7 @@ import numpy as np
 import pytest
 
 from fiscal_model.distribution import DistributionalEngine
+from fiscal_model.edition import on_edition
 from fiscal_model.policies import PolicyType, TaxPolicy
 
 TEST_OUTPUT_DIR = Path(__file__).parent.parent / "test_output"
@@ -26,6 +27,18 @@ def tmp_path():
         yield temp_dir
     finally:
         shutil.rmtree(temp_dir, ignore_errors=True)
+
+
+@pytest.fixture
+def february_2026():
+    """CBO's February 2026 projection, whatever edition the site is on.
+
+    For a test whose expected figure was worked out on that projection. A module
+    where every test is one asks for it once, with ``pytestmark``.
+    """
+    with on_edition("cbo_feb_2026"):
+        yield
+
 
 # =============================================================================
 # POLICY FIXTURES

@@ -3,6 +3,7 @@ Business-side validation runners for corporate and tax expenditure policies.
 """
 
 from ..corporate import CORPORATE_APP_MODE, CORPORATE_MODES
+from ..edition import COMPARISON_EDITION, on_edition
 from ..scoring import FiscalPolicyScorer
 from .cbo_scores import KNOWN_SCORES
 from .core import ValidationResult, build_validation_result, run_years
@@ -12,6 +13,7 @@ from .scenarios import (
 )
 
 
+@on_edition(COMPARISON_EDITION)
 def validate_corporate_policy(
     scenario_id: str = "biden_corporate_28",
     verbose: bool = True,
@@ -150,6 +152,7 @@ def validate_all_corporate(
     return results
 
 
+@on_edition(COMPARISON_EDITION)
 def validate_expenditure_policy(
     scenario_id: str,
     verbose: bool = True,

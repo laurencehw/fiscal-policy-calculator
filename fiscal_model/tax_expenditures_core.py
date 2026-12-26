@@ -125,7 +125,7 @@ from typing import Any, Literal
 
 import numpy as np
 
-from .cbo_tax_parameters import DEFAULT_BASELINE_VINTAGE
+from .edition import current_edition
 from .policies import PolicyType, TaxPolicy
 from .salt_itemizers import RestOfLaw, deduction_in
 from .tax_expenditure_distributions import (
@@ -927,7 +927,7 @@ class TaxExpenditurePolicy(TaxPolicy):
     salt_reform_path: SaltCapBaseline | None = None
     #: CBO edition whose projected incomes and numbers of returns the two SALT
     #: rules grow 2023's tax returns with.
-    salt_incomes: str = DEFAULT_BASELINE_VINTAGE
+    salt_incomes: str = field(default_factory=current_edition)
     #: The rates, standard deduction and AMT those rules use. The cap is named by
     #: ``salt_baseline`` and ``salt_reform_path``.
     salt_rest_of_law: RestOfLaw = RestOfLaw.TODAY

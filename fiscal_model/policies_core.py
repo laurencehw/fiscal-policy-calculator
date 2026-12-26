@@ -358,10 +358,10 @@ class TaxPolicy(Policy):
     # ``fiscal_model.validation.core.STATUTORY_BRACKET_SCHEDULE_RULE``.
     threshold_bracket_index: int | None = None
     # Which baseline vintage's schedule to read - ``"cbo_feb_2024"``,
-    # ``"cbo_jan_2025"``, ``"cbo_feb_2026"``. ``None`` takes
-    # ``cbo_tax_parameters.DEFAULT_BASELINE_VINTAGE``, which is the vintage
-    # ``CBOBaseline`` itself defaults to, so a policy built by Tailor, Ask,
-    # Build or the API reads the law of the baseline it is scored against.
+    # ``"cbo_jan_2025"``, ``"cbo_feb_2026"``. ``None`` takes the edition in use
+    # (:mod:`fiscal_model.edition`), which is the one ``CBOBaseline`` itself
+    # defaults to, so a policy built by Tailor, Ask, Build or the API reads the
+    # law of the baseline it is scored against.
     # A vintage is not an option: current law differs between them, and it is
     # the whole point. February 2024 and January 2025 are pre-OBBBA and revert
     # to the 10/15/25/28/33/35/39.6 schedule in CY2026; February 2026 is
@@ -826,8 +826,9 @@ class TaxPolicy(Policy):
             )
 
         from fiscal_model import cbo_tax_parameters
+        from fiscal_model.edition import current_edition
 
-        vintage = self.threshold_schedule_vintage or cbo_tax_parameters.DEFAULT_BASELINE_VINTAGE
+        vintage = self.threshold_schedule_vintage or current_edition()
         published = cbo_tax_parameters.years_available(vintage)
         if not published:
             raise cbo_tax_parameters.TaxParameterError(

@@ -47,6 +47,7 @@ from typing import Any
 
 from fiscal_model import cbo_tax_parameters as schedule
 from fiscal_model.baseline import APP_DEFAULT_START_YEAR
+from fiscal_model.edition import current_edition
 from fiscal_model.policies_core import DEFAULT_ORDINARY_INCOME_BASE
 from fiscal_model.validation.cbo_scores import KNOWN_SCORES
 
@@ -341,12 +342,12 @@ def _why_a_rate_level_does_not_compare(score: Any) -> str:
         "points, so what it raises depends on the law it was scored against."
     )
     then = schedule.ordinary_rate(
-        score.scoring_vintage or schedule.DEFAULT_BASELINE_VINTAGE,
+        score.scoring_vintage or current_edition(),
         schedule.BRACKET_COUNT,
         APP_DEFAULT_START_YEAR,
     )
     now = schedule.ordinary_rate(
-        schedule.DEFAULT_BASELINE_VINTAGE, schedule.BRACKET_COUNT, APP_DEFAULT_START_YEAR
+        current_edition(), schedule.BRACKET_COUNT, APP_DEFAULT_START_YEAR
     )
     if math.isclose(then, now):
         return reason

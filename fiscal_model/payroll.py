@@ -31,6 +31,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .edition import current_edition
 from .policies import PolicyType, TaxPolicy
 
 
@@ -288,12 +289,12 @@ def taxable_maximum(year: int, vintage: str | None = None) -> float:
     """The OASDI taxable maximum for calendar ``year`` on CBO's schedule.
 
     ``tp_ss_max_earnings`` from CBO publication 53724 on ``vintage`` (``None``
-    reads ``DEFAULT_BASELINE_VINTAGE``). Beyond the schedule's last year the
+    reads the edition in use). Beyond the schedule's last year the
     last published growth rate is continued; before its first year the first.
     """
     from . import cbo_tax_parameters as ctp
 
-    vintage = vintage or ctp.DEFAULT_BASELINE_VINTAGE
+    vintage = vintage or current_edition()
     years = ctp.years_available(vintage)
     if not years:
         raise ctp.TaxParameterError(f"no tax-parameter schedule for vintage {vintage!r}")
@@ -443,9 +444,8 @@ class PayrollTaxPolicy(TaxPolicy):
     effective_month: int = 1
     #: Which CBO vintage's taxable-maximum path a donut or a cap change reads
     #: (``"cbo_feb_2024"``, ``"cbo_jan_2025"``, ``"cbo_feb_2026"``). ``None``
-    #: takes ``cbo_tax_parameters.DEFAULT_BASELINE_VINTAGE``, as
-    #: ``threshold_schedule_vintage`` does, so a preset reads the cap path of
-    #: the baseline the app scores against.
+    #: takes the edition in use, as ``threshold_schedule_vintage`` does, so a
+    #: preset reads the cap path of the baseline the app scores against.
     cap_schedule_vintage: str | None = None
     #: OCACT provision whose income-rate path prices this policy (lane BL2,
     #: ``fiscal_model/social_security/options.py``), and how many years sooner

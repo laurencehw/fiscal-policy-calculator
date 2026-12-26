@@ -2,6 +2,7 @@
 Capital gains validation runners.
 """
 
+from ..edition import COMPARISON_EDITION, on_edition
 from ..scoring import FiscalPolicyScorer
 from .cbo_scores import KNOWN_SCORES
 from .core import (
@@ -13,6 +14,7 @@ from .core import (
 from .scenarios import CAPITAL_GAINS_VALIDATION_SCENARIOS
 
 
+@on_edition(COMPARISON_EDITION)
 def validate_capital_gains_policy(
     scenario_id: str,
     verbose: bool = True,

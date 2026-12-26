@@ -49,21 +49,23 @@ between estimators that this module cannot close.
 
 Which edition of CBO's receipts
 -------------------------------
-A current score reads the February 2026 projection, the baseline the app and the
-website name (``planning/lanes/REVIEW_corporate_receipts.md``). A row that tests
-the calculator against an older estimate names the edition that estimate used.
+A current score reads the edition in use (:mod:`fiscal_model.edition`), the one
+the app and the website name (``planning/lanes/REVIEW_corporate_receipts.md``). A
+row that tests the calculator against an older estimate names the edition that
+estimate used.
 The credit factor is worked out on February 2024's, because its two estimates
 were made against it.
 """
 
 import csv
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
+from .cbo_revenue_detail import provenance as cbo_revenue_provenance
 from .cbo_revenue_detail import series as cbo_revenue_series
-from .cbo_tax_parameters import DEFAULT_BASELINE_VINTAGE
+from .edition import current_edition, edition_label
 from .policies import PolicyType, TaxPolicy
 
 # =============================================================================
@@ -202,29 +204,12 @@ MTS_RECEIPTS_PATH = (
 #: than a target problem.
 CORPORATE_BASE_GROWTH = 0.04
 
-#: The CBO edition a **current** score reads: the baseline the app, the API and
-#: the website name. It was ``cbo_feb_2024`` until 2026-12-23, so the two
-#: corporate pages named February 2026 over scores worked out from February
-#: 2024's receipts (``planning/lanes/REVIEW_corporate_receipts.md``).
-#:
-#: It is a default. A row whose published figure was measured on an older
-#: edition names that edition in :attr:`CorporateTaxPolicy.receipts_vintage`:
-#: the four option checks through ``CBOScore.corporate_receipts_vintage``
-#: (``planning/lanes/CORP_outlook_vintages.md``), and the three real-policy
-#: checks from before the July 2025 tax law through their validation scenarios.
-CORPORATE_RECEIPTS_VINTAGE = DEFAULT_BASELINE_VINTAGE
-
 #: The edition the credit factor's two estimates were compared with.
 #: :func:`marginal_credit_factor` is worked out on it whatever
-#: :data:`CORPORATE_RECEIPTS_VINTAGE` says, so a new CBO baseline moves the
-#: receipts and leaves the factor alone.
+#: edition a score reads, so a new CBO baseline moves the receipts and leaves
+#: the factor alone.
 CALIBRATION_RECEIPTS_VINTAGE = "cbo_feb_2024"
 
-#: Editions read from CBO's revenue table (:mod:`fiscal_model.cbo_revenue_detail`)
-#: rather than :data:`CBO_RECEIPTS_PATH`, so no figure is transcribed twice.
-#: February 2024 is not one of them: under that name the revenue table holds
-#: CBO's June 2024 edition, the nearest one CBO publishes there.
-REVENUE_TABLE_VINTAGES = frozenset({"cbo_feb_2026"})
 REVENUE_TABLE_SERIES = "rev_corporate_income"
 
 #: How each receipts edition is obtained, on
@@ -403,23 +388,38 @@ def _load_cbo_receipts() -> tuple[dict[str, str], ...]:
         return tuple(csv.DictReader(body))
 
 
-@lru_cache(maxsize=8)
+def _in_revenue_table(vintage: str) -> bool:
+    """Whether CBO's revenue table holds this edition under its own name.
+
+    Those editions are read from :mod:`fiscal_model.cbo_revenue_detail`, so no
+    figure is transcribed twice. February 2024 is not one of them: under that
+    name the table holds CBO's June 2024 edition, the nearest one CBO publishes
+    there, and :data:`CBO_RECEIPTS_PATH` holds February's own path.
+    """
+    return cbo_revenue_provenance().get(vintage, {}).get("match") == "exact"
+
+
 def cbo_receipts_by_fiscal_year(
-    vintage: str = CORPORATE_RECEIPTS_VINTAGE,
+    vintage: str | None = None,
 ) -> tuple[tuple[int, float], ...]:
     """
     One edition's corporate receipts path, sorted by fiscal year.
 
-    An edition in :data:`REVENUE_TABLE_VINTAGES` opens with the last finished
-    fiscal year, which CBO records as an actual. The others hold their ten
-    projected years only.
+    ``None`` is the edition in use. An edition from CBO's revenue table opens
+    with the last finished fiscal year, which CBO records as an actual. The
+    others hold their ten projected years only.
 
     A vintage with no transcribed block raises rather than falling back to
     another one's numbers: a score reported as "on the January 2025 baseline"
     when it was computed on February 2024's would be a false provenance claim,
     and the caller decides what to do about it.
     """
-    if vintage in REVENUE_TABLE_VINTAGES:
+    return _receipts_path(vintage or current_edition())
+
+
+@lru_cache(maxsize=8)
+def _receipts_path(vintage: str) -> tuple[tuple[int, float], ...]:
+    if _in_revenue_table(vintage):
         rows = tuple(cbo_revenue_series(vintage, REVENUE_TABLE_SERIES).items())
     else:
         rows = tuple(
@@ -437,11 +437,15 @@ def cbo_receipts_by_fiscal_year(
 
 def corporate_receipts_sourcing(vintage: str) -> str:
     """The grade of one receipts block, or ``"ungraded"`` if it has none."""
+    if _in_revenue_table(vintage):
+        return "published_path"
     return CORPORATE_RECEIPTS_BLOCK_SOURCING.get(vintage, "ungraded")
 
 
 def corporate_receipts_document(vintage: str) -> str:
     """The CBO table one receipts block is transcribed from."""
+    if vintage not in CORPORATE_RECEIPTS_BLOCK_DOCUMENT and _in_revenue_table(vintage):
+        return f"CBO, Revenue Projections, by Category ({edition_label(vintage)})"
     try:
         return CORPORATE_RECEIPTS_BLOCK_DOCUMENT[vintage]
     except KeyError:
@@ -452,7 +456,7 @@ def corporate_receipts_document(vintage: str) -> str:
 
 
 def cbo_corporate_receipts(
-    fiscal_year: int, vintage: str = CORPORATE_RECEIPTS_VINTAGE
+    fiscal_year: int, vintage: str | None = None
 ) -> float:
     """
     CBO's corporate income tax receipts for a fiscal year, in billions.
@@ -655,7 +659,7 @@ def marginal_credit_factor() -> float:
 
 
 def projected_statutory_base(
-    fiscal_year: int, vintage: str = CORPORATE_RECEIPTS_VINTAGE
+    fiscal_year: int, vintage: str | None = None
 ) -> float:
     """
     The credit-realized statutory base a rate change reaches in a fiscal year.
@@ -668,7 +672,7 @@ def projected_statutory_base(
     exists to avoid.
 
     ``vintage`` names which CBO edition's receipts path to read. The default is
-    the current one, which every factory, preset and app surface uses. The four
+    the edition in use, which every factory, preset and app surface takes. The four
     Tier 1 corporate ``+1pp`` rows name the edition their own *Options* volume
     was priced against, so a target published on the April 2018 baseline is
     scored against April 2018's receipts rather than against today's.
@@ -690,6 +694,7 @@ def projected_statutory_base(
     reported as CBO's own path is the failure
     ``baseline.CORPORATE_RECEIPTS_SOURCING`` exists to prevent.
     """
+    vintage = vintage or current_edition()
     grade = corporate_receipts_sourcing(vintage)
     if grade != "published_path":
         raise ValueError(
@@ -975,9 +980,12 @@ class CorporateTaxPolicy(TaxPolicy):
 
     # Which CBO edition's corporate receipts path the derived rate channel
     # prices against. A SHAPE INPUT, not a parameter: a validation row names the
-    # edition its published figure was measured on, and every other caller keeps
-    # the current one. Inert in `reported` mode, which reads no receipts path.
-    receipts_vintage: str = CORPORATE_RECEIPTS_VINTAGE
+    # edition its published figure was measured on, and every other caller takes
+    # the edition in use: the four option checks name theirs through
+    # `CBOScore.corporate_receipts_vintage`, and the three real-policy checks from
+    # before the July 2025 tax law through their validation scenarios. Inert in
+    # `reported` mode, which reads no receipts path.
+    receipts_vintage: str = field(default_factory=current_edition)
 
     # Share of a year's corporate tax paid in the same year. A page counts fiscal
     # years, and three of the four instalments fall inside the fiscal year. A
@@ -1372,7 +1380,7 @@ def create_biden_corporate_rate_only(
     mode: str = CORPORATE_APP_MODE,
     *,
     start_year: int = 2025,
-    receipts_vintage: str = CORPORATE_RECEIPTS_VINTAGE,
+    receipts_vintage: str | None = None,
     same_fiscal_year_share: float = ESTIMATED_PAYMENT_SAME_FY_SHARE,
 ) -> CorporateTaxPolicy:
     """
@@ -1403,7 +1411,7 @@ def create_biden_corporate_rate_only(
         start_year=start_year,
         duration_years=10,
         mode=mode,
-        receipts_vintage=receipts_vintage,
+        receipts_vintage=receipts_vintage or current_edition(),
         same_fiscal_year_share=same_fiscal_year_share,
     )
 
@@ -1466,7 +1474,7 @@ def create_republican_corporate_cut(
     mode: str = CORPORATE_APP_MODE,
     *,
     start_year: int = 2025,
-    receipts_vintage: str = CORPORATE_RECEIPTS_VINTAGE,
+    receipts_vintage: str | None = None,
     same_fiscal_year_share: float = ESTIMATED_PAYMENT_SAME_FY_SHARE,
 ) -> CorporateTaxPolicy:
     """
@@ -1494,7 +1502,7 @@ def create_republican_corporate_cut(
         start_year=start_year,
         duration_years=10,
         mode=mode,
-        receipts_vintage=receipts_vintage,
+        receipts_vintage=receipts_vintage or current_edition(),
         same_fiscal_year_share=same_fiscal_year_share,
     )
 

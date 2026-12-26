@@ -14,12 +14,16 @@ import numpy as np
 
 from . import cbo_baseline_data as cbo_data
 from .constants import BASELINE_GROWTH, GDP_RATIOS
+from .edition import EDITIONS, current_edition, edition_label, live_first_year
 
 logger = logging.getLogger(__name__)
 
 
 class BaselineVintage(Enum):
-    """CBO baseline vintage/edition selector."""
+    """CBO baseline vintage/edition selector.
+
+    The same keys as :data:`fiscal_model.edition.EDITIONS`, which a test checks.
+    """
     CBO_FEB_2024 = "cbo_feb_2024"
     CBO_JAN_2025 = "cbo_jan_2025"
     CBO_FEB_2026 = "cbo_feb_2026"
@@ -28,8 +32,8 @@ class BaselineVintage(Enum):
 #: The fiscal year every **app** surface opens its ten-year window on.
 #:
 #: Ask, Build, Tailor, Explore, the classroom engine and the public API all
-#: score FY2026-FY2035, which is the window :data:`BaselineVintage`'s own app
-#: default (``CBO_FEB_2026``) projects. Before this constant existed the window
+#: score the ten fiscal years of the live CBO edition, FY2026-FY2035 on February
+#: 2026's (:mod:`fiscal_model.edition`). Before this constant existed the window
 #: was whatever the policy in hand happened to carry: a calibrated preset that
 #: named 2026 rendered "FY2026-FY2035" while a generic Tailor run took
 #: ``Policy.start_year``'s 2025 and rendered "FY2025-FY2034" on the next page
@@ -43,7 +47,7 @@ class BaselineVintage(Enum):
 #: moving a benchmark's window would be a target revision, which is a different
 #: lane with a different ledger. Everything the user sees routes through here;
 #: nothing under ``fiscal_model/validation/`` does.
-APP_DEFAULT_START_YEAR = 2026
+APP_DEFAULT_START_YEAR = live_first_year()
 
 
 # CBO February 2024 economic assumptions (legacy)
@@ -225,7 +229,8 @@ VINTAGE_SOURCING: dict[BaselineVintage, dict[str, str]] = {
 #: ``planning/MODELING_IMPROVEMENT.md`` section 6.2 item 30.
 #:
 #: No projection starts from these levels any more: all three vintages have CBO's
-#: own receipts for every year (:data:`CORPORATE_RECEIPTS_SOURCING`).
+#: own receipts for every year (:data:`CORPORATE_RECEIPTS_SOURCING`). A later
+#: vintage needs no entry (:func:`_corporate_base_level`).
 _VINTAGE_CORPORATE_BASE_LEVELS: dict[BaselineVintage, float] = {
     # Base year 2024. Superseded for projection purposes by the published
     # annual path below, which starts at FY2025; kept because
@@ -238,6 +243,17 @@ _VINTAGE_CORPORATE_BASE_LEVELS: dict[BaselineVintage, float] = {
     # table.
     BaselineVintage.CBO_FEB_2026: 420.0,
 }
+
+
+def _corporate_base_level(vintage: BaselineVintage) -> float:
+    """The level above, or CBO's receipts in the year before the vintage's window."""
+    level = _VINTAGE_CORPORATE_BASE_LEVELS.get(vintage)
+    if level is not None:
+        return level
+    from fiscal_model.corporate import cbo_corporate_receipts
+
+    return cbo_corporate_receipts(EDITIONS[vintage.value].first_year - 1, vintage.value)
+
 
 #: How each vintage's **corporate receipts line** is obtained, which is a
 #: narrower question than :data:`VINTAGE_SOURCING`'s and has a different answer.
@@ -287,18 +303,7 @@ CORPORATE_RECEIPTS_SOURCING: dict[BaselineVintage, str] = {
 
 #: Citation per vintage, so a report can name the document it scored against.
 VINTAGE_SOURCE_DOCUMENT: dict[BaselineVintage, str] = {
-    BaselineVintage.CBO_FEB_2024: (
-        "CBO, The Budget and Economic Outlook: 2024 to 2034 (February 2024), "
-        "publication 59710"
-    ),
-    BaselineVintage.CBO_JAN_2025: (
-        "CBO, The Budget and Economic Outlook: 2025 to 2035 (January 2025), "
-        "publication 61172; baseline tables B-1, B-4 and B-5 plus the economic "
-        "projections in the accompanying data files (publication 60870)"
-    ),
-    BaselineVintage.CBO_FEB_2026: (
-        "CBO, The Budget and Economic Outlook: 2026 to 2036 (February 2026)"
-    ),
+    vintage: EDITIONS[vintage.value].document for vintage in BaselineVintage
 }
 
 
@@ -327,15 +332,14 @@ def interpolated_jan_2025_assumptions() -> dict:
     }
 
 
-#: First window year each vintage's hand-entered assumption block above was
-#: written for, so a transcribed replacement is read on the same years.
-#: February 2024 and January 2025 open on FY2025; February 2026 on FY2026.
+#: First of the ten years each vintage's assumptions are read on, and the year
+#: the hand-entered blocks above start in.
 _ASSUMPTION_FIRST_YEAR: dict[BaselineVintage, int] = {
-    BaselineVintage.CBO_FEB_2024: 2025,
-    BaselineVintage.CBO_JAN_2025: 2025,
-    BaselineVintage.CBO_FEB_2026: 2026,
+    vintage: EDITIONS[vintage.value].first_year for vintage in BaselineVintage
 }
 
+#: What a score used before CBO's own tables were transcribed. A vintage added
+#: since then has no block here, because its table is on file.
 _HAND_ENTERED_ASSUMPTIONS: dict[BaselineVintage, dict] = {
     BaselineVintage.CBO_FEB_2024: _CBO_FEB_2024_ASSUMPTIONS,
     BaselineVintage.CBO_JAN_2025: _CBO_JAN_2025_ASSUMPTIONS,
@@ -365,16 +369,20 @@ def vintage_assumptions(
     CBO's *calendar* sheet and this file reads the fiscal one, because every
     budget quantity in this module is fiscal-year.
     """
-    if vintage not in _HAND_ENTERED_ASSUMPTIONS:
+    if vintage not in _ASSUMPTION_FIRST_YEAR:
         raise ValueError(f"Unknown vintage: {vintage}")
 
     start = first_year if first_year is not None else _ASSUMPTION_FIRST_YEAR[vintage]
+    fallback = _HAND_ENTERED_ASSUMPTIONS.get(vintage)
     try:
         transcribed = cbo_data.assumption_arrays(_vintage_key(vintage), start)
     except KeyError:
-        return _HAND_ENTERED_ASSUMPTIONS[vintage]
+        if fallback is None:
+            raise
+        return fallback
 
-    fallback = _HAND_ENTERED_ASSUMPTIONS[vintage]
+    if fallback is None:
+        return dict(transcribed)
     return {key: transcribed.get(key, fallback[key]) for key in fallback}
 
 
@@ -639,10 +647,10 @@ class CBOBaseline:
     Generator for CBO-style baseline projections.
 
     Supports multiple baseline vintages (CBO Feb 2024, Jan 2025, Feb 2026).
-    Defaults to CBO February 2026 baseline.
+    Defaults to the edition in use (:mod:`fiscal_model.edition`).
     """
 
-    def __init__(self, start_year: int = 2026, duration: int = 10,
+    def __init__(self, start_year: int = APP_DEFAULT_START_YEAR, duration: int = 10,
                  use_real_data: bool = True, vintage: BaselineVintage | None = None):
         self.start_year = start_year
         self.duration = duration
@@ -654,11 +662,7 @@ class CBOBaseline:
         self.gdp_source = "hardcoded"
         self.fred_data_status: dict[str, Any] = {}
 
-        # Set vintage (default to Feb 2026)
-        if vintage is None:
-            self.baseline_vintage = BaselineVintage.CBO_FEB_2026
-        else:
-            self.baseline_vintage = vintage
+        self.baseline_vintage = vintage or BaselineVintage(current_edition())
 
         # Load appropriate assumptions for this vintage
         assumptions_dict = vintage_assumptions(self.baseline_vintage)
@@ -687,12 +691,7 @@ class CBOBaseline:
     @property
     def baseline_vintage_date(self) -> str:
         """Return human-readable vintage date string."""
-        vintage_dates = {
-            BaselineVintage.CBO_FEB_2024: "February 2024",
-            BaselineVintage.CBO_JAN_2025: "January 2025",
-            BaselineVintage.CBO_FEB_2026: "February 2026",
-        }
-        return vintage_dates.get(self.baseline_vintage, "Unknown")
+        return edition_label(self.baseline_vintage.value)
 
     @property
     def baseline_vintage_sourcing(self) -> str:
@@ -825,7 +824,7 @@ class CBOBaseline:
         # overwritten a few lines down, because ``generate()`` never reads them:
         # where CBO publishes the annual path, that path IS the projection.
         # See ``planning/lanes/R1_baseline_transcription.md`` section 1.3.
-        self.base_corporate_tax = _VINTAGE_CORPORATE_BASE_LEVELS[self.baseline_vintage]
+        self.base_corporate_tax = _corporate_base_level(self.baseline_vintage)
 
         # Payroll tax: Historical average share of GDP
         self.base_payroll_tax = self.base_gdp * GDP_RATIOS["payroll_tax_to_gdp"]
@@ -908,15 +907,15 @@ class CBOBaseline:
             self.base_nondefense = 750
             self.base_debt = 28000
         else:
-            # Base year (2026) values in billions - CBO Feb 2026
+            # Base year (2026) values in billions - CBO Feb 2026. A later vintage
+            # gets them too, and its projection never reads them: CBO's own
+            # budget table for it is on file.
             self.base_gdp = 30300  # Nominal GDP estimate for 2026
             self.base_individual_income_tax = 2700  # Individual income tax
             # Corporate tax (slightly lower due to tariff effects). Graded
             # ``vintage_estimate`` in CORPORATE_RECEIPTS_SOURCING: this
             # module's own figure, not a transcribed CBO row.
-            self.base_corporate_tax = _VINTAGE_CORPORATE_BASE_LEVELS[
-                BaselineVintage.CBO_FEB_2026
-            ]
+            self.base_corporate_tax = _corporate_base_level(self.baseline_vintage)
             self.base_payroll_tax = 1850  # Payroll tax
             self.base_other_revenue = 430  # Estate, excise, customs, etc.
             self.base_social_security = 1600  # Higher due to demographics

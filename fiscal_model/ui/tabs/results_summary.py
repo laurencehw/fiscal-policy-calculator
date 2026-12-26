@@ -40,6 +40,7 @@ from fiscal_model.dynamic_view import (
     macro_setting_for_label,
     run_dynamic_view,
 )
+from fiscal_model.edition import LIVE_EDITION, edition_label
 from fiscal_model.enforcement import IRSEnforcementPolicy
 from fiscal_model.estate import EstateTaxPolicy
 from fiscal_model.international import InternationalTaxPolicy
@@ -88,7 +89,7 @@ SIGN_CONVENTION_CAPTION = (
     "The same convention is used in every chart, metric and export below."
 )
 
-DEFAULT_BASELINE_VINTAGE = "CBO Feb 2026"
+DEFAULT_BASELINE_VINTAGE = f"CBO {edition_label(LIVE_EDITION, short=True)}"
 
 
 # ---------------------------------------------------------------------------
@@ -1496,11 +1497,9 @@ def statutory_threshold_caption(policy: Any, result: Any) -> str:
         )
 
     from fiscal_model import cbo_tax_parameters
+    from fiscal_model.edition import current_edition
 
-    vintage = (
-        getattr(policy, "threshold_schedule_vintage", None)
-        or cbo_tax_parameters.DEFAULT_BASELINE_VINTAGE
-    )
+    vintage = getattr(policy, "threshold_schedule_vintage", None) or current_edition()
     record = cbo_tax_parameters.provenance().get(vintage, {})
     edition = record.get("edition", "?")
     match = record.get("match", "")
@@ -1761,7 +1760,7 @@ def cbo_baseline_transcription_caption(policy: Any, result: Any) -> str:
     if total == 0.0 or previous == 0.0:
         return ""
 
-    vintage_label = _VINTAGE_LABELS.get(vintage, "this")
+    vintage_label = edition_label(vintage.value)
     shift = (total - previous) / abs(previous) * 100.0
     return (
         f"Baseline corrected: the {vintage_label} budget baseline behind this "
@@ -1775,20 +1774,9 @@ def cbo_baseline_transcription_caption(policy: Any, result: Any) -> str:
     )
 
 
-#: Human-readable vintage names for the caption above.
-_VINTAGE_LABELS: dict[Any, str] = {}
-
-
 def _result_vintage(result: Any) -> Any:
     """The :class:`BaselineVintage` a result was scored on, or ``None``."""
     from fiscal_model.baseline import BaselineVintage
-
-    if not _VINTAGE_LABELS:
-        _VINTAGE_LABELS.update({
-            BaselineVintage.CBO_FEB_2024: "February 2024",
-            BaselineVintage.CBO_JAN_2025: "January 2025",
-            BaselineVintage.CBO_FEB_2026: "February 2026",
-        })
 
     baseline = getattr(result, "baseline", None)
     for holder in (baseline, result):

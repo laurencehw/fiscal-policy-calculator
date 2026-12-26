@@ -14,6 +14,7 @@ extension itself starts in fiscal 2026, so a window that opens in 2025 holds one
 year of nothing.
 """
 
+from ..edition import COMPARISON_EDITION, on_edition
 from ..scoring import FiscalPolicyScorer
 from ..tcja import create_tcja_extension, create_tcja_repeal_salt_cap
 from .cbo_scores import KNOWN_SCORES
@@ -39,6 +40,7 @@ def _build_policy(scenario: dict):
     )
 
 
+@on_edition(COMPARISON_EDITION)
 def validate_tcja_extension(
     scenario_id: str = "tcja_full_extension",
     verbose: bool = True,

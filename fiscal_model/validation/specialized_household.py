@@ -2,6 +2,7 @@
 Household-side validation runners for credits, estate, and payroll policies.
 """
 
+from ..edition import COMPARISON_EDITION, on_edition
 from ..estate import ESTATE_MODES, ESTATE_SCORECARD_MODE
 from ..scoring import FiscalPolicyScorer
 from .core import ValidationResult, _rate_accuracy, build_validation_result, run_years
@@ -12,6 +13,7 @@ from .scenarios import (
 )
 
 
+@on_edition(COMPARISON_EDITION)
 def validate_credit_policy(
     scenario_id: str,
     verbose: bool = True,
@@ -124,6 +126,7 @@ def validate_all_credits(verbose: bool = True) -> list[ValidationResult]:
     return results
 
 
+@on_edition(COMPARISON_EDITION)
 def validate_estate_policy(
     scenario_id: str,
     verbose: bool = True,
@@ -257,6 +260,7 @@ def validate_all_estate(verbose: bool = True) -> list[ValidationResult]:
     return results
 
 
+@on_edition(COMPARISON_EDITION)
 def validate_payroll_policy(
     scenario_id: str,
     verbose: bool = True,

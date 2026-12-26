@@ -43,6 +43,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Literal
 
+from fiscal_model.edition import LIVE_EDITION, edition_label
 from fiscal_model.policy_status import POLICY_STATUS_MAP
 
 CurrentLawKind = Literal["already_law", "same_as", "not_computed"]
@@ -139,7 +140,7 @@ CURRENT_LAW_VIEW: dict[str, CurrentLawAnswer] = {
         "against the current-law cap path: $40,000 rising 1% a year through "
         "2029, then $10,000 (P.L. 119-21 sec. 70120). The figure is that page's "
         "score.",
-        "This model, on CBO's February 2026 baseline",
+        f"This model, on CBO's {edition_label(LIVE_EDITION)} baseline",
         "/explore/salt-cap-repeal",
         same_as="salt-cap-repeal",
     ),

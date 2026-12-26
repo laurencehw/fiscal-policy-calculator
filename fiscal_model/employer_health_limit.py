@@ -46,6 +46,7 @@ from functools import cache
 from pathlib import Path
 
 from .cbo_tax_parameters import price_factor
+from .edition import current_edition
 from .policies import PolicyType, TaxPolicy
 from .tax_expenditure_distributions import (
     PremiumDistribution,
@@ -75,8 +76,6 @@ PERCENTILES_STATED_IN = 2030
 
 #: Growth of premiums each year, CBO publication 62539, p. 15.
 PREMIUM_GROWTH = 0.05
-
-PRICE_VINTAGE = "cbo_feb_2026"
 
 #: A fiscal year holds nine months of its own calendar year.
 SAME_CALENDAR_YEAR_SHARE = 0.75
@@ -110,7 +109,7 @@ def premium_curves(
     *,
     percentiles_of: int,
     stated_in: int,
-    price_vintage: str = PRICE_VINTAGE,
+    price_vintage: str | None = None,
 ) -> PremiumDistribution:
     """Each kind of plan's premiums, from two percentiles as an option states them.
 
@@ -118,7 +117,7 @@ def premium_curves(
     ``stated_in`` with chained CPI, so this carries them back.
     """
     weights = {tier.tier: tier.share_of_policies for tier in load_premium_distribution().tiers}
-    prices = price_factor(price_vintage, stated_in, percentiles_of)
+    prices = price_factor(price_vintage or current_edition(), stated_in, percentiles_of)
     tiers = []
     for kind, middle in median.items():
         sigma = implied_sigma(middle, p75[kind])
@@ -140,7 +139,7 @@ def share_above(
     *,
     limits_in: int,
     premiums: PremiumDistribution,
-    price_vintage: str = PRICE_VINTAGE,
+    price_vintage: str | None = None,
 ) -> float:
     """Share of all premium dollars above the limits in one calendar year.
 
@@ -151,7 +150,7 @@ def share_above(
         year,
         PREMIUM_GROWTH,
         caps_by_tier=dict(limits),
-        cap_index_factor=price_factor(price_vintage, limits_in, year),
+        cap_index_factor=price_factor(price_vintage or current_edition(), limits_in, year),
     )
 
 

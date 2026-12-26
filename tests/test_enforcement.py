@@ -13,7 +13,6 @@ from fiscal_model.dynamic_view import build_macro_scenario
 from fiscal_model.enforcement import (
     BENCHMARK_RETURN,
     CBO_FEB_2024,
-    CBO_FEB_2026,
     ENFORCEMENT,
     MODERNIZATION,
     SERVICES,
@@ -44,6 +43,11 @@ from fiscal_model.validation.irs_funding_cases import (
     passes,
 )
 from fiscal_model.validation.public_limitations import public_limitations_for
+
+#: The projection the plan's figures were worked out on.
+EDITION = "cbo_feb_2026"
+
+pytestmark = pytest.mark.usefixtures("february_2026")
 
 
 def _policy(**kwargs) -> IRSEnforcementPolicy:
@@ -102,7 +106,7 @@ class TestTheMethod:
         assert [_trained_share(steady, year) for year in steady] == [0.25, 0.75, 1.0, 1.0, 1.0]
 
     def test_a_second_dollar_brings_in_less_than_the_first(self):
-        years = range(2027, last_year(CBO_FEB_2026) + 1)
+        years = range(2027, last_year(EDITION) + 1)
         five, ten = (
             _policy(money={ENFORCEMENT: dict.fromkeys(years, amount)}, already_in_law={})
             for amount in (5.0, 10.0)
@@ -124,7 +128,7 @@ class TestTheMethod:
         assert _revenue(policy, years) == [0.0] * len(years)
 
     def test_taking_money_back_loses_what_giving_it_brings_in(self):
-        years = range(2026, last_year(CBO_FEB_2026) + 1)
+        years = range(2026, last_year(EDITION) + 1)
         path = dict.fromkeys(range(2026, 2031), 4.0)
         given = _policy(money={ENFORCEMENT: path}, already_in_law={})
         taken = _policy(
@@ -140,7 +144,7 @@ class TestTheMethod:
         Half of what earlier work would still bring in is lost once the money has run
         out, so a leftover of 1e-17 would keep the other half.
         """
-        years = range(2026, last_year(CBO_FEB_2026) + 1)
+        years = range(2026, last_year(EDITION) + 1)
         exact, uneven = (
             _policy(
                 money={ENFORCEMENT: {2029: -0.3, 2030: -0.3}},
@@ -151,7 +155,7 @@ class TestTheMethod:
         assert _revenue(uneven, years) == pytest.approx(_revenue(exact, years))
 
     def test_more_cannot_be_taken_back_than_there_is(self):
-        years = range(2027, last_year(CBO_FEB_2026) + 1)
+        years = range(2027, last_year(EDITION) + 1)
         law = {ENFORCEMENT: dict.fromkeys(range(2027, 2031), 2.0)}
         all_of_it, too_much = (
             _policy(
@@ -163,10 +167,10 @@ class TestTheMethod:
         assert _revenue(all_of_it, years) == _revenue(too_much, years)
 
     def test_the_two_editions_of_cbos_projection(self):
-        for edition in (CBO_FEB_2024, CBO_FEB_2026):
+        for edition in (CBO_FEB_2024, EDITION):
             assert 8.0 < appropriations(edition, (ENFORCEMENT, SUPPORT), 2024) < 11.0
         assert sum(lasting_money(CBO_FEB_2024)[ENFORCEMENT].values()) > sum(
-            lasting_money(CBO_FEB_2026)[ENFORCEMENT].values()
+            lasting_money(EDITION)[ENFORCEMENT].values()
         )
 
     def test_unknown_accounts_are_refused(self):
@@ -301,7 +305,7 @@ def _left_after_the_february_2026_law() -> list[dict[str, dict[int, float]]]:
     depends on what the IRS would have spent, so there are three cases: the last years
     first, the first years first, and the same share of every year.
     """
-    law = lasting_money(CBO_FEB_2026)
+    law = lasting_money(EDITION)
     years = [year for year in law[SUPPORT] if year >= 2026]
     cases = []
     for order in (sorted(years, reverse=True), sorted(years)):
@@ -378,4 +382,4 @@ class TestPageTexts:
             f"rises from ${five_billion.revenue_in(2031):.1f}B in FY2031 to "
             f"${five_billion.revenue_in(2032):.1f}B in FY2032"
         ) in text
-        assert max(year for path in lasting_money(CBO_FEB_2026).values() for year in path) == 2031
+        assert max(year for path in lasting_money(EDITION).values() for year in path) == 2031
