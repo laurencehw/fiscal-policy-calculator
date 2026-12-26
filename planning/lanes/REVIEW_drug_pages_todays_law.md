@@ -77,6 +77,13 @@ and one quarter of the year before. A design with no stated start keeps its flat
 The ids stay. The first and the last page get names that say what they now are, and the old
 names keep working in links.
 
+**Added December 26, before the code.** The private insulin cap costs the government tax:
+premiums rise, and employer premiums are not taxed. The engine books every drug design as
+spending, so the insulin page would say "More spending adds to deficits" about a score that
+is all lost tax. That part is now booked as revenue, on the insulin page and in the package.
+No score changes. In Build, the page's overlap label moves with it, from drug prices to
+employer health insurance.
+
 **What the texts will say.**
 
 * The spending curve is flat in 2023 to 2025 dollars, and it gives too much to the smallest
