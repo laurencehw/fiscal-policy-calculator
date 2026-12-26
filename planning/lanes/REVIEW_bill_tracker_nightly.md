@@ -1,0 +1,92 @@
+# The nightly job behind the Bill tracker (December 2026)
+
+Written before any code changed. The outcome is at the end.
+
+This lane builds on `REVIEW_bill_tracker_amounts.md`, which replaced the page's amounts with a
+checked list. It moves no score and no amount. It changes where a bill's status comes from.
+
+## 1. What is wrong
+
+1. **The job skips bills.** It asks congress.gov for the bills changed since its last run, reads
+   at most 250 of them, and then sets its marker to the present. Whatever it did not read, it does
+   not ask for again. The database holds 13,172 measures. The highest numbers in it show that at
+   least 21,022 have been introduced, so 37 percent are missing.
+2. **A failed night counts as a finished one.** On December 26, 2026, congress.gov did not answer.
+   The job stored nothing and still moved its marker.
+3. **The listed bills are not looked up.** The page takes each status from the copy, and a listed
+   bill is read again only when it happens to be among the 250. The copies behind the 19 rows were
+   read between June 3 and December 25, 2026. The page does not say so.
+4. **It stops at the new Congress.** The number 119 is typed into the job, into two functions and
+   onto the page. The 119th Congress ends on January 3, 2027. Its unfinished bills lapse on that
+   day, and the page would go on printing "In committee" and "Passed House" beside them.
+5. **It rewrites a 12-megabyte database every night**, 262 commits so far. The website reads one
+   line of it for each listed bill.
+
+## 2. What changes
+
+**The job reads the listed bills and nothing else.** For every bill in `cbo_estimates_read.csv` it
+asks congress.gov's API for that one bill, about 20 requests a night. It writes
+`bill_tracker/bill_status.json`: the bill's title there, its last step and the date of that step,
+the number of the law if it became one, the CBO estimates congress.gov links to it, and the day it
+was read. A request that fails leaves the bill's entry as it was, with its older date. There is no
+marker, so nothing can be skipped.
+
+**The export reads that file.** A status keeps its date, and the page says when I last read
+congress.gov and which rows are older. A bill added to the list today has no status until the next
+night, and its row says so. Until now the export stopped when a listed bill was not in the database.
+
+**A bill lapses with its Congress.** A Congress ends on January 3 of the odd year (20th Amendment).
+From the day after, a listed bill that is not law reads "Lapsed", with how far it had come. The
+exception is a bill that both chambers passed before the end: the President can still sign it, so it
+keeps its status for 30 days. (The Constitution gives the President ten days, Sundays excepted, from
+the day a bill arrives. CRS IN11569 describes bills signed after a Congress ended.) A bill the
+President vetoed gets a status of its own, because the rule for reading the last step did not know
+the word.
+
+**The page takes the Congress from the rows**, so bills of the 120th can join the list in January.
+
+**A newer CBO estimate shows by itself.** Where congress.gov links a CBO estimate that was published
+after I last read CBO's page for the bill, the row says so with the link, and the job's log says it
+too. The amount does not change until somebody opens the document. The job also warns when
+congress.gov links CBO estimates to a listed bill and the one on the list is not among them. That is
+the kind of mistake that filled the old page.
+
+**A failed night shows.** The export and the commit run whether or not congress.gov answers. When
+the newest reading is more than three days old, the job fails, so that GitHub writes to the owner.
+
+**The database stays where it is, and the job leaves it alone.** The older app still opens it, and
+its page already prints the date of the copy and a notice when the copy is old. That notice says a
+refresh is pending, which stops being true, so it will name the website's page instead.
+
+**Two bills join the list**, read in CBO's documents on December 26: S. 3385 (+$82,898 million over
+2026 to 2035, as introduced) and H.R. 11321 (+$155 million over 2027 to 2036, as passed by the House).
+
+## 3. What this lane does not do
+
+- It does not follow every bill. The page prints none of the others.
+- It does not remove the language-model prototype (`provision_mapper.py`, `auto_scorer.py`,
+  `plausibility.py`, `database.py`). Nothing has run it since the nightly job stopped scoring. The
+  functions that only fed the old crawl go, because they carry the fault in point 1.
+- It does not touch the statuses on the proposal pages that name bills of the 119th Congress
+  (`fiscal_model/policy_status.py`). They need the same change by January 3 and get their own pull
+  request.
+
+## 4. How it is checked
+
+congress.gov's API is not reachable from the place where this is built, and running the workflow
+would commit to `main`. The tests therefore use the replies printed in the API's own documentation,
+and none of them opens a connection. The first real run is the night after the merge. On that
+morning somebody has to look at four things: that the job finished, that every listed bill was read,
+what its log says about CBO estimates, and that the page shows the new date.
+
+The first status file is copied from the database for the 19 bills already listed, each with the day
+it was last read.
+
+## 5. What should come out
+
+- No score, comparison, average or amount moves.
+- 21 rows instead of 19. The two new ones show no status until the first night.
+- `site_data/tracker/index.json` loses `bills`, the count of bills in the database, and gains the
+  date of each reading.
+- On January 4, 2027, every listed bill that is not law reads "Lapsed", except one that both
+  chambers have passed. A test runs the export's rule for that day.
