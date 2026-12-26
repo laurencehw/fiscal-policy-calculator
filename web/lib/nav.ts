@@ -29,7 +29,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/social-security", label: "Social Security", blurb: "Pick reforms from SSA's actuaries and see how far they go toward 75-year solvency." },
       { href: "/states", label: "States", blurb: "Federal and state income tax together in the ten largest states." },
       { href: "/generations", label: "Generations", blurb: "Long-run effects of capital taxes and Social Security, and who carries them by age." },
-      { href: "/tracker", label: "Bill tracker", blurb: "Bills in Congress with a CBO ten-year cost estimate, updated nightly." },
+      { href: "/tracker", label: "Bill tracker", blurb: "What CBO says bills in Congress would do to the deficit, from its own documents." },
     ],
   },
   {
@@ -48,7 +48,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/audit", label: "Audit", blurb: "How far the scores sit from published ones, group by group, with every comparison listed." },
       { href: "/estimates", label: "Published estimates", blurb: "What agencies and think tanks published for the same proposals, as published, beside this calculator's own figure." },
       { href: "/data", label: "Data and API", blurb: "Frozen snapshots of every scored figure, a read-only JSON API, and how to cite the calculator." },
-      { href: "/changes", label: "What changed", blurb: "Scores that moved recently, new CBO bill estimates, and baseline updates from the nightly exports." },
+      { href: "/changes", label: "What changed", blurb: "Scores that moved recently, bills added to the tracker, and baseline updates from the nightly exports." },
       { href: "/about", label: "About", blurb: "Who made this and how to read its numbers." },
     ],
   },

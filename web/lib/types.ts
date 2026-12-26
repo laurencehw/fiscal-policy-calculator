@@ -229,26 +229,43 @@ export type Manifest = {
   source_commit?: string | null;
 };
 
+/** One CBO cost estimate, in millions of dollars over first_year to last_year. */
+export type TrackerEstimate = {
+  published: string;
+  version: string;
+  first_year: number;
+  last_year: number;
+  /** Null where CBO's document prints only the effect on the deficit. */
+  direct_spending_millions: number | null;
+  revenues_millions: number | null;
+  /** Positive raises the deficit. */
+  deficit_millions: number;
+  later_appropriations_millions: number | null;
+  url: string;
+  document_url: string;
+  read_on: string;
+};
+
 export type TrackerRow = {
   id: string;
-  congress: number;
-  chamber: string;
   type: string;
   number: string;
-  title: string;
-  sponsor: string;
-  introduced: string | null;
-  latest_action: string | null;
-  latest_action_date: string | null;
+  name: string;
   status: string;
+  law: string | null;
+  latest_action: string;
+  latest_action_date: string | null;
   url: string | null;
-  cbo_ten_year_billions: number | null;
+  estimate: TrackerEstimate;
+  /** What has happened to the bill since CBO wrote, and where that was read. */
+  note: string | null;
+  note_url: string | null;
 };
 
 export type TrackerIndex = {
   last_update: string | null;
   bills: number;
-  with_cbo_estimate: number;
+  listed: number;
   sign_convention: string;
   rows: TrackerRow[];
 };

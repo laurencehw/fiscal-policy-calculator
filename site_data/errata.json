@@ -2,6 +2,25 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-030",
+      "date_logged": "2026-12-26",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/tracker",
+        "/changes"
+      ],
+      "affected_presets": [],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The Bill tracker credited the Congressional Budget Office (CBO) with ten-year costs for 147 bills, and most of the amounts belonged to other bills. They came from a file typed in by hand in April 2026, because cbo.gov refuses the nightly job that was meant to fetch them. For 115 of the 147, the file's own entry carries another bill's name. I opened the CBO document behind each of the other 32. Eight gave the amount shown. Fourteen were for spending that needs a later appropriation, which CBO leaves out of its effect on the deficit. Nine documents were about something else, and one amount had the wrong sign. The page also said that the amounts were updated nightly, and many bills' statuses were behind. The page now lists 19 bills. I read each amount in CBO's own document, and each row links to it and names the version of the bill and the years. The items on the What changed page that announced new CBO estimates came from the same file, and they are gone. No proposal's score used these amounts.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_bill_tracker_amounts.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_bill_tracker_amounts.md",
+        "quote": "Most of the amounts in it belong to other bills."
+      }
+    },
+    {
       "id": "ERR-2026-028",
       "date_logged": "2026-12-26",
       "severity": "substantive",

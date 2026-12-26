@@ -7,7 +7,6 @@ flag as an unused research prototype.
 
 Usage:
     python scripts/update_bills.py --skip-scoring [--full-refresh] [--verbose] [--limit N]
-    python scripts/update_bills.py --skip-scoring --skip-cbo-fetch --cbo-fallback-file bill_tracker/cbo_manual_scores.json
 
 Schedule:
     Daily at 6 AM UTC via GitHub Actions (.github/workflows/update-bills.yml),
@@ -21,10 +20,12 @@ Environment variables:
 
 Pipeline:
     1. Fetch new/updated bills from congress.gov (since last run)
-    2. Fetch CBO cost estimates and match to bills (or load fallback JSON if blocked)
-    3. (Skipped with --skip-scoring; no longer published) Extract provisions via Claude Haiku LLM
-    4. (Skipped with --skip-scoring; no longer published) Auto-score each bill using the calculator
-    5. Store everything to bills.db
+    2. (Skipped with --skip-scoring; no longer published) Extract provisions via Claude Haiku LLM
+    3. (Skipped with --skip-scoring; no longer published) Auto-score each bill using the calculator
+    4. Store everything to bills.db
+
+CBO's amounts are no part of this job. cbo.gov refuses it, so they come from
+``bill_tracker/cbo_estimates_read.csv``, each one read in CBO's own document.
 """
 
 from __future__ import annotations
@@ -41,12 +42,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 DEFAULT_DB_PATH = Path(__file__).parent.parent / "fiscal_model" / "data_files" / "bills.db"
-DEFAULT_CBO_FALLBACK_PATH = Path(__file__).parent.parent / "bill_tracker" / "cbo_manual_scores.json"
 
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        description="Update bill tracker database from congress.gov and CBO."
+        description="Update bill tracker database from congress.gov."
     )
     p.add_argument(
         "--full-refresh",
@@ -81,19 +81,6 @@ def build_parser() -> argparse.ArgumentParser:
         "--dry-run",
         action="store_true",
         help="Fetch and map but do not write to database",
-    )
-    p.add_argument(
-        "--skip-cbo-fetch",
-        action="store_true",
-        help="Skip live CBO fetch and use fallback file only.",
-    )
-    p.add_argument(
-        "--cbo-fallback-file",
-        default=str(DEFAULT_CBO_FALLBACK_PATH),
-        help=(
-            "Path to JSON fallback CBO scores (used when live CBO is blocked). "
-            f"Default: {DEFAULT_CBO_FALLBACK_PATH}"
-        ),
     )
     return p
 
@@ -130,14 +117,12 @@ def main() -> int:
 
     # Import pipeline components
     from bill_tracker.auto_scorer import AutoScorer
-    from bill_tracker.cbo_fetcher import CBOScoreFetcher, load_fallback_estimates
     from bill_tracker.database import BillDatabase
     from bill_tracker.ingestor import BillIngestor, looks_fiscal
     from bill_tracker.provision_mapper import ProvisionMapper
 
     db = BillDatabase(str(db_path) if not args.dry_run else ":memory:")
     ingestor = BillIngestor(api_key=congress_key)
-    cbo = CBOScoreFetcher()
     mapper = ProvisionMapper() if (anthropic_key and not args.skip_scoring) else None
     scorer = AutoScorer() if not args.skip_scoring else None
 
@@ -154,26 +139,6 @@ def main() -> int:
     logger.info("Fetching bills from congress.gov (limit=%d)...", args.limit)
     bills = ingestor.fetch_recent_bills(congress=119, since_date=since, limit=args.limit)
     logger.info("Fetched %d bills", len(bills))
-
-    # Step 2: Fetch CBO estimates
-    cbo_estimates = []
-    if args.skip_cbo_fetch:
-        logger.info("Skipping live CBO fetch (--skip-cbo-fetch enabled).")
-    else:
-        logger.info("Fetching recent CBO cost estimates...")
-        cbo_estimates = cbo.fetch_recent_estimates(since_date=since, limit=200)
-        logger.info("Fetched %d CBO estimates", len(cbo_estimates))
-
-    fallback_estimates = load_fallback_estimates(args.cbo_fallback_file)
-    fallback_by_bill_id = {e.bill_id: e for e in fallback_estimates if e.bill_id}
-    if fallback_estimates:
-        logger.info(
-            "Loaded %d fallback CBO score entries from %s",
-            len(fallback_estimates),
-            args.cbo_fallback_file,
-        )
-    elif args.cbo_fallback_file:
-        logger.info("No fallback CBO scores found at %s", args.cbo_fallback_file)
 
     # Process each bill
     updated = 0
@@ -192,20 +157,6 @@ def main() -> int:
 
         if not args.dry_run:
             db.upsert_bill(bill)
-
-        # Match CBO estimate
-        cbo_estimate = cbo.match_to_bill_from_estimates(
-            bill_id=bill.bill_id,
-            bill_title=bill.title,
-            estimates=cbo_estimates,
-        )
-        if cbo_estimate is None:
-            cbo_estimate = fallback_by_bill_id.get(bill.bill_id)
-        if cbo_estimate:
-            if not args.dry_run:
-                db.upsert_cbo_score(cbo_estimate)
-            bill.has_cbo_score = True
-            logger.debug("  CBO match: %.1fB", cbo_estimate.ten_year_cost_billions)
 
         # Provision mapping + scoring
         if args.skip_scoring or mapper is None:
@@ -276,9 +227,9 @@ def _print_sample(db: Any, n: int = 5) -> None:
         return
     print(f"\nSample of {n} most recent bills:")
     for b in bills:
-        cbo_score = db.get_cbo_score(b["bill_id"])
+        estimate = db.get_cbo_score(b["bill_id"])
         auto_score = db.get_auto_score(b["bill_id"])
-        cbo_str = f"CBO: ${cbo_score['ten_year_cost_billions']:.1f}B" if cbo_score else "CBO: n/a"
+        cbo_str = f"CBO: ${estimate.deficit_millions / 1000:.1f}B" if estimate else "CBO: n/a"
         calc_str = f"Calc: ${auto_score['ten_year_cost_billions']:.1f}B" if auto_score else "Calc: n/a"
         print(f"  {b['bill_id']:25s}  {b['status']:15s}  {cbo_str:18s}  {calc_str}")
 

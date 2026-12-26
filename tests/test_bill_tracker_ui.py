@@ -343,7 +343,6 @@ class TestDemoDatabaseFiscalImpactMap:
                 {
                     "bill_id": "hr-1-119",
                     "title": "Big bill",
-                    "cbo_score": {"ten_year_cost_billions": 3500.0},
                     "auto_score": {"ten_year_cost_billions": 3000.0, "policies": []},
                 },
                 {
@@ -358,7 +357,7 @@ class TestDemoDatabaseFiscalImpactMap:
 
     def test_map_prefers_cbo_and_includes_auto_scores(self):
         impacts = self._demo_db().get_fiscal_impact_map()
-        assert impacts["hr-1-119"] == 3500.0  # CBO beats auto-score
+        assert impacts["hr-1-119"] == 3394.444  # CBO's own figure beats the automated reading
         assert impacts["hr-2-119"] == -12.5
         assert "hr-3-119" not in impacts
 

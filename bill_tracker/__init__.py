@@ -1,16 +1,16 @@
 """
 Real-Time Bill Tracker for the Fiscal Policy Calculator.
 
-Connects to congress.gov, CBO, and the calculator's scoring pipeline to
-provide live tracking of legislation with fiscal implications.
+Connects to congress.gov and the calculator's scoring pipeline. CBO's amounts
+come from a list read by hand in CBO's own documents (``cbo_list``).
 
 Pipeline:
   Congress.gov API → BillIngestor → ProvisionMapper (LLM) → AutoScorer → BillDatabase
-  CBO website       → CBOScoreFetcher ────────────────────────────────→ BillDatabase
+  cbo_estimates_read.csv → cbo_list.load_estimates → BillDatabase's queries and the site's export
 """
 
 from .auto_scorer import AutoScorer, BillScore
-from .cbo_fetcher import CBOCostEstimate, CBOScoreFetcher, load_fallback_estimates
+from .cbo_list import CboEstimate, load_estimates
 from .database import BillDatabase
 from .freshness import FreshnessStatus, check_freshness
 from .ingestor import BillIngestor, BillMetadata
@@ -22,11 +22,10 @@ __all__ = [
     "BillIngestor",
     "BillMetadata",
     "BillScore",
-    "CBOCostEstimate",
-    "CBOScoreFetcher",
+    "CboEstimate",
     "FreshnessStatus",
     "MappingResult",
     "ProvisionMapper",
     "check_freshness",
-    "load_fallback_estimates",
+    "load_estimates",
 ]

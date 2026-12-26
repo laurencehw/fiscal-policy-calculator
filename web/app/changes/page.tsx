@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { workedHref } from "@/lib/workedComparison";
 import Link from "next/link";
-import { CATEGORY_LABEL, CHANGES_DAYS, byDate, changeReason, collapseSameDay, changeSentence, isNegligibleEstimate, recentChanges } from "@/lib/changes";
+import { CATEGORY_LABEL, CHANGES_DAYS, byDate, changeReason, collapseSameDay, changeSentence, recentChanges } from "@/lib/changes";
 import { changes, errata, manifest, presets } from "@/lib/data";
 import { referenceLink, severityLabel, snapshotHref, sortErrata, surfaceLabel } from "@/lib/errata";
 import { presetDisplayName, shortLabel } from "@/lib/format";
@@ -10,7 +10,7 @@ import { pageMeta } from "@/lib/meta";
 
 export const metadata: Metadata = pageMeta({
   title: "What changed",
-  description: "Scores that moved and new CBO estimates, from the last thirty days of nightly exports.",
+  description: "Scores that moved in the last thirty days of nightly exports, and every correction to the site.",
   path: "/changes",
 });
 
@@ -22,8 +22,7 @@ export default function ChangesPage() {
   const corrections = sortErrata(errata());
   const today = new Date().toISOString().slice(0, 10);
   const recent = recentChanges(file.items, today);
-  const negligible = recent.filter(isNegligibleEstimate).length;
-  const groups = byDate(collapseSameDay(recent.filter((item) => !isNegligibleEstimate(item))));
+  const groups = byDate(collapseSameDay(recent));
   // A preset renamed since the change is listed under its current name, with the old one beside it.
   const currentName = new Map(presets().map((info) => [info.id, presetDisplayName(info)]));
   const scoresDate = manifest().scores_date;
@@ -34,13 +33,13 @@ export default function ChangesPage() {
         <span className="eyebrow">What changed</span>
         <h1>Scores and data that moved</h1>
         <p className="sentence">
-          Each night I score every proposal again and pull new bills. This page lists what moved in the last{" "}
+          Each night I score every proposal again. This page lists what moved in the last{" "}
           {CHANGES_DAYS} days, newest first. It includes any proposal whose score (conventional or with macroeconomic
-          feedback) moved by more than {threshold}, any new CBO estimate in the tracker, and any new baseline.
+          feedback) moved by more than {threshold}, any bill added to the Bill tracker, and any new baseline.
         </p>
         <p className="note">
-          A score change means the calculator&apos;s own figure moved. A data refresh means something it reads moved,
-          such as a CBO estimate or the baseline.
+          A score change means the calculator&apos;s own figure moved. A data refresh means a new baseline, or a bill
+          added to the tracker.
           {scoresDate ? ` The scores were last recomputed on ${longDate(scoresDate)}.` : ""}
         </p>
       </header>
@@ -106,12 +105,6 @@ export default function ChangesPage() {
         )}
       </section>
 
-      {negligible ? (
-        <p className="note">
-          Not listed: {negligible} new CBO estimate{negligible === 1 ? "" : "s"} of under $0.1B either way, which the
-          bill tracker shows.
-        </p>
-      ) : null}
       {groups.length ? (
         groups.map((group) => (
           <section className="changes" key={group.date} aria-labelledby={`day-${group.date}`}>

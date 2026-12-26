@@ -263,20 +263,23 @@ pre.codeblock code { font-size: 13px; white-space: pre; }
 .workingparams { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: var(--label); font-size: 13px; color: var(--muted); }
 .workingparams li { min-width: 0; overflow-wrap: anywhere; }
 
-/* Bill tracker. */
+/* Bill tracker: a figure, then a smaller line that says what it rests on. */
 .tablescroll { overflow-x: auto; margin-top: 12px; }
-table.bills td.billtitle { white-space: normal; min-width: 18ch; max-width: 60ch; }
-table.bills td.billtitle span { color: var(--muted); }
+table.sheet.bills :is(th, td) { white-space: normal; text-align: left; vertical-align: top; }
+table.sheet.bills td { padding-block: 9px; }
+table.bills td.billtitle { min-width: 18ch; max-width: 60ch; }
+table.bills td.billtitle > span { color: var(--muted); }
+table.bills td .note { display: block; font-size: 13px; margin-top: 2px; }
 /* On a phone each bill is a card: title first, then one labelled line per figure. */
 @media (max-width: 640px) {
   table.bills thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   table.bills, table.bills tbody, table.bills tr, table.bills td { display: block; width: 100%; box-sizing: border-box; }
   table.bills tr { border: 1px solid var(--rule); background: var(--surface); padding: 10px 12px; margin-bottom: 10px; }
-  table.bills td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 3px 0; text-align: right; white-space: normal; }
-  table.bills td::before { content: attr(data-label); color: var(--muted); font-family: var(--label); font-variant-caps: all-small-caps; letter-spacing: 0.05em; font-weight: 600; text-align: left; }
+  table.sheet.bills td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 3px 0; text-align: right; }
+  table.bills td::before { content: attr(data-label); flex: none; color: var(--muted); font-family: var(--label); font-variant-caps: all-small-caps; letter-spacing: 0.05em; font-weight: 600; text-align: left; }
   table.bills td:empty { display: none; }
-  table.bills td.billtitle { display: block; min-width: 0; max-width: none; text-align: left; padding-bottom: 6px; font-size: 15px; }
-  table.bills td.billtitle span { display: block; }
+  table.sheet.bills td.billtitle { display: block; min-width: 0; max-width: none; text-align: left; padding-bottom: 6px; font-size: 15px; }
+  table.bills td.billtitle > span { display: block; }
 }
 section + section { margin-top: 40px; }
 details > summary { cursor: pointer; margin-top: 16px; font-family: var(--label); color: var(--muted); }
