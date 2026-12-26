@@ -49,14 +49,11 @@ test("SALT repeal: this page, the same years as Tax Foundation, and Tax Foundati
   assert.ok(Math.abs(d.steps[1].change! - 103.24) < 0.05, `${d.steps[1].change}`);
   assert.equal(d.steps[1].label, "Calculator on the published estimate's terms: calendar 2027-2036");
   assert.match(d.steps[1].why, /its years, the law it starts from/);
-  // The row's note on its gap is a draft until the owner approves it, and only an approved one is exported.
-  const note = missExplanations()?.rows["salt_cap_repeal_current_law"];
-  assert.deepEqual(d.steps[2].sources, note ? ["modeling"] : ["modeling", "data"]);
+  // The last step's reason is the row's approved note.
+  assert.deepEqual(d.steps[2].sources, ["modeling"]);
   assert.equal(
     d.steps[2].why,
-    note
-      ? note.causes.map((c) => c.summary).join(" ")
-      : "What is left once the question matches: 39.5%. No approved note explains this gap yet; the benchmark row lists the known limits.",
+    missExplanations()!.rows["salt_cap_repeal_current_law"].causes.map((c) => c.summary).join(" "),
   );
   // Arithmetic on full precision: the steps add up to the published figure.
   const end = d.steps[0].value + d.steps.slice(1).reduce((s, x) => s + (x.change ?? 0), 0);

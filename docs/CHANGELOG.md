@@ -3,6 +3,17 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-26 — The tracker's nightly job reads the listed bills, and a bill lapses with its Congress
+
+Plan and outturn: [`planning/lanes/REVIEW_bill_tracker_nightly.md`](../planning/lanes/REVIEW_bill_tracker_nightly.md). No score, comparison, average or amount moves.
+
+- **What was wrong.** The job asked congress.gov for the bills changed since its last run, read at most 250 of them and then moved its marker to the present. It never asked again for the ones it had not read, and its database held 13,172 of at least 21,022 measures. On December 26 congress.gov did not answer, and the job moved the marker all the same. The number of the 119th Congress, which ends on January 3, 2027, was typed into the job and onto the page.
+- **What it does now.** Each night it asks congress.gov for each listed bill and writes `bill_tracker/bill_status.json`: the title, the last step with its date, the CBO estimates congress.gov links to the bill, and the day of the reading. A bill it could not read keeps its older entry, and the page gives that entry's date. The export and the commit run either way. The job fails once a listed bill has gone more than three days unread.
+- **A bill lapses when its Congress ends**, unless it is law by then or both chambers have passed it and the President still signs it. Its row then says how far it came. A veto has its own status.
+- **A newer CBO estimate** that congress.gov links to a listed bill shows on the bill's row and in the job's log. The amount changes only when somebody has read CBO's document.
+- **Two more bills are listed**, 21 in all. S. 3385 adds $82.9 billion to deficits over 2026–2035 as introduced. H.R. 11321 adds nothing over 2027–2036 as the House passed it, because its revenue covers its spending. Both read "Not checked yet" until the first night.
+- **The bill database is no longer updated.** The older Streamlit app still opens its copy, gives the copy's date and points to the website's page.
+
 ## 2026-12-26 — The Bill tracker lists only amounts read in CBO's own documents
 
 Plan and outturn: [`planning/lanes/REVIEW_bill_tracker_amounts.md`](../planning/lanes/REVIEW_bill_tracker_amounts.md). Erratum `ERR-2026-030`. No proposal's score, comparison or average uses these amounts, and none moved.
@@ -12,8 +23,8 @@ Plan and outturn: [`planning/lanes/REVIEW_bill_tracker_amounts.md`](../planning/
 - **Notes on six bills.** Congress passed the Major Richard Star Act on December 16 inside a package of veterans' bills, whose June text also had versions of four other bills on the list. The farm bill became law on December 23 under another number, H.R. 11270.
 - **Statuses** come from the last step's text and the chamber a bill began in. A House bill that the Senate had received could still read "Introduced" or "In committee". The page prints the date of the step.
 - **The What changed page** no longer lists the "new CBO estimates" that came from the same file. It names a bill when one is added to the list.
-- **What is gone:** the hand-made file, the module that looked for amounts on cbo.gov and matched them to bills by similar titles, three scripts that served them, and `tracker/scored.json`, which no page read. The table of amounts in `bills.db` goes the next time the nightly job opens it. The older Streamlit app reads the same list.
-- **Left for the next change:** the nightly job reads at most 250 bills a night and then moves its marker, so about a third of this Congress's bills are missing, and it is written for the 119th Congress only.
+- **What is gone:** the hand-made file, the module that looked for amounts on cbo.gov and matched them to bills by similar titles, three scripts that served them, and `tracker/scored.json`, which no page read. The table of amounts in `bills.db` goes the next time the database is opened. The older Streamlit app reads the same list.
+- **Left for the next change** (made the same day, above): the nightly job reads at most 250 bills a night and then moves its marker, so about a third of this Congress's bills are missing, and it is written for the 119th Congress only.
 
 ## 2026-12-26 — The SALT scores work out who would itemize
 

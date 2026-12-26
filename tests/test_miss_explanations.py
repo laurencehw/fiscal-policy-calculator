@@ -87,15 +87,14 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 #: set, so a change here needs the owner's word, not a reviewer's.
 #: A new qualifying row arrives as a draft and must be added here until the owner
 #: approves it.
-STILL_DRAFT: frozenset[str] = frozenset({"salt_cap_repeal_current_law"})
+STILL_DRAFT: frozenset[str] = frozenset()
 
 #: Everything else was approved on 2026-12-07. The first six are lane BL1's four
 #: rows and lane BL2's two. The next two passed 15% when the income-class fix
-#: landed (planning/lanes/REVIEW_income_class_split.md). The other eighteen were
-#: quoted in pull requests 402, 404, 405, 406, 407, 410, 412, 413 and 418, and the
-#: owner's merge approved them. ``eliminate_salt`` and ``extend_tcja_amt`` had
-#: other words, approved on 2026-12-07, until both rows began to be worked out
-#: instead of typed in.
+#: landed (planning/lanes/REVIEW_income_class_split.md). The other sixteen were
+#: quoted in pull requests 402, 404, 405, 406, 407, 410, 412, 413, 418 and 421, and
+#: the owner's merge approved them. ``extend_tcja_amt`` had other words, approved on
+#: 2026-12-07, until the row began to be worked out instead of typed in.
 APPROVED_LATER = {
     "keep_car_loan_deduction": "2026-12-21",
     "keep_overtime_deduction": "2026-12-21",
@@ -111,7 +110,6 @@ APPROVED_LATER = {
     "corporate_28_current_law": "2026-12-23",
     "ctc_extension": "2026-12-25",
     "double_enforcement": "2026-12-24",
-    "eliminate_salt": "2026-12-25",
     "employer_health_limit_median": "2026-12-23",
     "export_deduction_repeal": "2026-12-23",
     "extend_tcja_amt": "2026-12-25",
@@ -120,8 +118,7 @@ APPROVED_LATER = {
     "insulin_private_2022": "2026-12-26",
     "pl119_21_amt_exemption": "2026-12-23",
     "pl119_21_estate_gift_exemption": "2026-12-23",
-    "pl119_21_salt_cap_40k": "2026-12-23",
-    "repeal_salt_cap": "2026-12-25",
+    "salt_cap_repeal_current_law": "2026-12-26",
     "steel_tariff_25": "2026-12-24",
 }
 
