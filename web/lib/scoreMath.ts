@@ -1,8 +1,8 @@
 // "Show the math": the ten-year arithmetic beside the answer, every row in
 // deficit signs (negative reduces the deficit), read from the same derivation
 // block as "Show the working" (outside review, 12 Dec 2026, task 05). At 28%:
-// -$1,159.2B + $259.7B = -$899.6B, then +$237.2B of feedback and -$183.6B of
-// debt service give -$845.9B.
+// -$1,159.2B + $259.7B = -$899.6B, then +$230.7B of feedback and -$183.6B of
+// debt service give -$852.5B.
 import type { Derivation } from "./types";
 
 export type MathRow = {

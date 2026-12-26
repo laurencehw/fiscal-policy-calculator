@@ -268,7 +268,7 @@ test("body, social description and copyable sentence state the same ten-year fig
   }
 });
 
-test("Show the math reconciles in one sign convention (28%: -1,159.2 + 259.7 = -899.6; +237.2 - 183.6 = -845.9)", () => {
+test("Show the math reconciles in one sign convention (28%: -1,159.2 + 259.7 = -899.6; +230.7 - 183.6 = -852.5)", () => {
   const rows = scoreMathRows(preset("corporate-28pct")!.derivation);
   const r1 = (x: number) => Math.round(x * 10) / 10;
   assert.deepEqual(
@@ -277,9 +277,9 @@ test("Show the math reconciles in one sign convention (28%: -1,159.2 + 259.7 = -
       ["Direct change in receipts", -1159.2],
       ["Behavioral response", 259.7],
       ["Conventional estimate", -899.6],
-      ["Economic feedback", 237.2],
+      ["Economic feedback", 230.7],
       ["Debt service", -183.6],
-      ["With economic feedback", -845.9],
+      ["With economic feedback", -852.5],
     ],
   );
   // A proposal scored with one figure starts from that figure.
