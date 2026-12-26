@@ -1,8 +1,8 @@
 # The engine-only API, deployed as a Vercel Python function (tools plan FPC-4).
 #
 # Vercel project settings: Root Directory "engine", framework preset FastAPI.
-# The build step copies api.py and fiscal_model/ in from the repository root,
-# so the function carries the engine and nothing the Streamlit app needs.
+# The build step copies api.py and what it reads in from the repository root
+# (build.py), so the function carries nothing that only the Streamlit app needs.
 [project]
 name = "fiscal-engine"
 version = "1.0.0"

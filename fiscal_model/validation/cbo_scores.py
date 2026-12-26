@@ -272,29 +272,6 @@ class CBOScore:
     # says they are indexed after it by the chained CPI. Read only by the
     # rate-level shape. None holds the amounts as printed.
     income_threshold_year: int | None = None
-    # Whether this record may serve as an interpolation anchor for the Ask
-    # assistant's capability gate (``assistant/benchmarks.py``).
-    #
-    # **This field exists because PR #122 named the trap and lane R3 walked
-    # into it.** ``candidate_anchors`` turns every ``KNOWN_SCORES`` record with
-    # a matching ``policy_type`` and a non-zero ``rate_change`` into an anchor,
-    # so registering a validation benchmark is also, silently, an edit to a
-    # shipped user-facing answer. PR #122 kept ``biden_corporate_28_fy2022``
-    # out of ``KNOWN_SCORES`` altogether for exactly this reason - "adding it
-    # would have put a 2021-vintage figure into the set a 2026 user's 'what
-    # would +4pp raise?' interpolates across" - but a record that has to be
-    # *scored* cannot be kept out, so the exclusion has to be a field.
-    #
-    # It was not hypothetical: registering lane R3's three older corporate rows
-    # moved the assistant's own acceptance case, a 21% -> 25% corporate rate,
-    # from **-$741.35B to -$542.80B**, because CBO's 2018 and 2020 editions
-    # price a point of rate a third lower than its 2024 one. That is a
-    # user-facing number moving on a lane that opened no module.
-    #
-    # The rule: a benchmark published for a decade this deployment does not
-    # serve is a valid *validation target* and not a valid *anchor for a
-    # question asked today*. Default True, so no pre-existing record changes.
-    assistant_anchor_eligible: bool = True
 
 
 # =============================================================================
@@ -348,15 +325,21 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         policy_id="tcja_2017_corporate",
         name="TCJA 2017 Corporate Rate Cut",
         description="Corporate tax rate reduction from 35% to 21%.",
-        ten_year_cost=329.0,  # ~$329 billion net (includes base broadening offsets)
+        # JCX-67-17, "B. 21 Percent Corporate Tax Rate" (PDF p. 3). Until
+        # 2026-12-25 this held 329.0, the net of every business and international
+        # provision in the law (653.8 less 324.4, PDF pp. 6 and 8), and Ask
+        # scaled it into the cost of a cut in the rate.
+        ten_year_cost=1348.5,
         source=ScoreSource.JCT,
         source_date="2017-12",
+        source_url="https://www.jct.gov/publications/2017/jcx-67-17/",
         rate_change=-0.14,  # 35% → 21% = -14pp
         policy_type="corporate_tax",
         baseline_year=2017,
-        notes="Permanent provision. Gross cost ~$1.4T offset by base broadening.",
+        budget_window="FY2018-2027",
+        notes="Permanent provision. The rate line alone: with every other business and international provision the law nets $329.4B.",
         runnable=False,
-        not_runnable_reason="Target is net of base broadening on an FY2018-2027 baseline; the rate-only corporate path scores the gross cut.",
+        not_runnable_reason="A cut from a 35% rate on an FY2018-2027 baseline; this repository holds no 2017 baseline to score it on.",
     ),
 
     # -------------------------------------------------------------------------
@@ -1658,10 +1641,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2019,
         scoring_window_first_year=2019,
         scoring_vintage="cbo_feb_2024",
-        # Lane R3: a target published for a decade this deployment does not
-        # serve is not an anchor for a question asked today. See the field's
-        # own comment on CBOScore.
-        assistant_anchor_eligible=False,
         notes="CBO Options 2019-2028 (pub. 54667), revenue option 1, first "
               "alternative (report p. 204): 'Raise all tax rates on ordinary "
               "income by 1 percentage point', +$905.4B over FY2019-2028. "
@@ -1701,10 +1680,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2019,
         scoring_window_first_year=2019,
         scoring_vintage="cbo_feb_2024",
-        # Lane R3: a target published for a decade this deployment does not
-        # serve is not an anchor for a question asked today. See the field's
-        # own comment on CBOScore.
-        assistant_anchor_eligible=False,
         notes="CBO Options 2019-2028 (pub. 54667), revenue option 1, second "
               "alternative (report p. 204): 'Raise all tax rates on ordinary "
               "income in the top four brackets (24 percent and over from 2018 "
@@ -1734,10 +1709,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2019,
         scoring_window_first_year=2019,
         scoring_vintage="cbo_feb_2024",
-        # Lane R3: a target published for a decade this deployment does not
-        # serve is not an anchor for a question asked today. See the field's
-        # own comment on CBOScore.
-        assistant_anchor_eligible=False,
         notes="CBO Options 2019-2028 (pub. 54667), revenue option 1, third "
               "alternative (report p. 204): 'Raise all tax rates on ordinary "
               "income in the top two brackets (35 percent and over) by 1 "
@@ -1764,10 +1735,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2019,
         scoring_window_first_year=2019,
         scoring_vintage="cbo_feb_2024",
-        # Lane R3: a target published for a decade this deployment does not
-        # serve is not an anchor for a question asked today. See the field's
-        # own comment on CBOScore.
-        assistant_anchor_eligible=False,
         notes="CBO Options 2019-2028 (pub. 54667), revenue option 2, first "
               "alternative (report p. 207): 'Raise rates on long-term capital "
               "gains and dividends by 2 percentage points', +$69.6B over "
@@ -1794,10 +1761,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2019,
         scoring_window_first_year=2019,
         scoring_vintage="cbo_feb_2024",
-        # Lane R3: a target published for a decade this deployment does not
-        # serve is not an anchor for a question asked today. See the field's
-        # own comment on CBOScore.
-        assistant_anchor_eligible=False,
         notes="CBO Options 2019-2028 (pub. 54667), revenue option 18, first "
               "alternative (report p. 251): +$898.3B over FY2019-2028. Scored "
               "on the same shape as CBO 2024 Option 61 because CBO states the "
@@ -1826,10 +1789,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2019,
         scoring_window_first_year=2019,
         scoring_vintage="cbo_feb_2024",
-        # Lane R3: a target published for a decade this deployment does not
-        # serve is not an anchor for a question asked today. See the field's
-        # own comment on CBOScore.
-        assistant_anchor_eligible=False,
         notes="CBO Options 2019-2028 (pub. 54667), revenue option 18, second "
               "alternative (report p. 251): +$1,786.5B over FY2019-2028.",
     ),
@@ -1857,10 +1816,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         # priced on rather than against February 2024's walked back six years
         # (1.295x over the window; 2.218x in FY2019 alone).
         corporate_receipts_vintage="cbo_apr_2018",
-        # Lane R3: a target published for a decade this deployment does not
-        # serve is not an anchor for a question asked today. See the field's
-        # own comment on CBOScore.
-        assistant_anchor_eligible=False,
         notes="CBO Options 2019-2028 (pub. 54667), revenue option 24 (report "
               "p. 266): +$96.3B over FY2019-2028, 'Source: Staff of the Joint "
               "Committee on Taxation.' The second of four editions of one "
@@ -1886,10 +1841,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2021,
         scoring_window_first_year=2021,
         scoring_vintage="cbo_feb_2024",
-        # Lane R3: a target published for a decade this deployment does not
-        # serve is not an anchor for a question asked today. See the field's
-        # own comment on CBOScore.
-        assistant_anchor_eligible=False,
         notes="CBO Options 2021-2030 (pub. 56783), revenue option 1, first "
               "alternative (report p. 204): +$884.0B over FY2021-2030, 'Data "
               "source: Staff of the Joint Committee on Taxation.' CBO priced it "
@@ -1923,10 +1874,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2021,
         scoring_window_first_year=2021,
         scoring_vintage="cbo_feb_2024",
-        # Lane R3: a target published for a decade this deployment does not
-        # serve is not an anchor for a question asked today. See the field's
-        # own comment on CBOScore.
-        assistant_anchor_eligible=False,
         notes="CBO Options 2021-2030 (pub. 56783), revenue option 1, second "
               "alternative (report p. 204): +$203.3B over FY2021-2030. The "
               "amounts are CBO's own CY2021 bracket-4 floors from the "
@@ -1956,10 +1903,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2021,
         scoring_window_first_year=2021,
         scoring_vintage="cbo_feb_2024",
-        # Lane R3: a target published for a decade this deployment does not
-        # serve is not an anchor for a question asked today. See the field's
-        # own comment on CBOScore.
-        assistant_anchor_eligible=False,
         notes="CBO Options 2021-2030 (pub. 56783), revenue option 1, third "
               "alternative (report p. 204): +$113.8B over FY2021-2030. The "
               "smallest target in the battery, and the only row that prices "
@@ -1983,10 +1926,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2021,
         scoring_window_first_year=2021,
         scoring_vintage="cbo_feb_2024",
-        # Lane R3: a target published for a decade this deployment does not
-        # serve is not an anchor for a question asked today. See the field's
-        # own comment on CBOScore.
-        assistant_anchor_eligible=False,
         notes="CBO Options 2021-2030 (pub. 56783), revenue option 2 (report "
               "p. 207): +$75.2B over FY2021-2030. Unlike the 2018 edition, "
               "this one does not realign the preferential brackets, so the "
@@ -2009,10 +1948,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2021,
         scoring_window_first_year=2021,
         scoring_vintage="cbo_feb_2024",
-        # Lane R3: a target published for a decade this deployment does not
-        # serve is not an anchor for a question asked today. See the field's
-        # own comment on CBOScore.
-        assistant_anchor_eligible=False,
         notes="CBO Options 2021-2030 (pub. 56783), revenue option 15, first "
               "alternative (report p. 285): +$877.5B over FY2021-2030. Same "
               "base as CBO 2024 Option 61 and as the 2018 edition's option 18: "
@@ -2035,10 +1970,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2021,
         scoring_window_first_year=2021,
         scoring_vintage="cbo_feb_2024",
-        # Lane R3: a target published for a decade this deployment does not
-        # serve is not an anchor for a question asked today. See the field's
-        # own comment on CBOScore.
-        assistant_anchor_eligible=False,
         notes="CBO Options 2021-2030 (pub. 56783), revenue option 15, second "
               "alternative (report p. 285): +$1,736.3B over FY2021-2030.",
     ),
@@ -2068,10 +1999,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         # accurate score. It is still the right path, because it is the path
         # JCT's estimate was priced on.
         corporate_receipts_vintage="cbo_sep_2020",
-        # Lane R3: a target published for a decade this deployment does not
-        # serve is not an anchor for a question asked today. See the field's
-        # own comment on CBOScore.
-        assistant_anchor_eligible=False,
         notes="CBO Options 2021-2030 (pub. 56783), revenue option 19 (report "
               "p. 293): +$99.3B over FY2021-2030, 'Data source: Staff of the "
               "Joint Committee on Taxation.'",
@@ -2099,10 +2026,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2023,
         scoring_window_first_year=2023,
         scoring_vintage="cbo_feb_2024",
-        # Lane R3: a target published for a decade this deployment does not
-        # serve is not an anchor for a question asked today. See the field's
-        # own comment on CBOScore.
-        assistant_anchor_eligible=False,
         notes="CBO Options 2023-2032 Volume I (pub. 58164), option 13, second "
               "alternative (report p. 72): -$501.9B over FY2023-2032. The same "
               "reform cbo_opt45_top4_brackets_2pp scores on the 2024 volume's "
@@ -2142,10 +2065,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         scoring_window_first_year=2023,
         scoring_vintage="cbo_feb_2024",
         agi_inclusive_base=True,
-        # Lane R3: a target published for a decade this deployment does not
-        # serve is not an anchor for a question asked today. See the field's
-        # own comment on CBOScore.
-        assistant_anchor_eligible=False,
         notes="CBO Options 2023-2032 Volume I (pub. 58164), option 13, third "
               "alternative (report p. 72): -$1,329.1B over FY2023-2032. The "
               "largest revenue raiser in the individual-rate option of any of "
@@ -2182,10 +2101,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         scoring_window_first_year=2023,
         scoring_vintage="cbo_feb_2024",
         agi_inclusive_base=True,
-        # Lane R3: a target published for a decade this deployment does not
-        # serve is not an anchor for a question asked today. See the field's
-        # own comment on CBOScore.
-        assistant_anchor_eligible=False,
         notes="CBO Options 2023-2032 Volume I (pub. 58164), option 13, fourth "
               "alternative (report p. 72): -$773.8B over FY2023-2032. This is "
               "the one published surtax whose boundary is stated as a sum of "
@@ -2209,10 +2124,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2023,
         scoring_window_first_year=2023,
         scoring_vintage="cbo_feb_2024",
-        # Lane R3: a target published for a decade this deployment does not
-        # serve is not an anchor for a question asked today. See the field's
-        # own comment on CBOScore.
-        assistant_anchor_eligible=False,
         notes="CBO Options 2023-2032 Volume I (pub. 58164), option 15, first "
               "alternative (report p. 76): -$1,135.7B over FY2023-2032. The "
               "same reform as CBO 2024 Option 61 alternative 1 on the previous "
@@ -2234,10 +2145,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2023,
         scoring_window_first_year=2023,
         scoring_vintage="cbo_feb_2024",
-        # Lane R3: a target published for a decade this deployment does not
-        # serve is not an anchor for a question asked today. See the field's
-        # own comment on CBOScore.
-        assistant_anchor_eligible=False,
         notes="CBO Options 2023-2032 Volume I (pub. 58164), option 15, second "
               "alternative (report p. 76): -$2,252.7B over FY2023-2032.",
     ),
@@ -2261,10 +2168,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         expenditure_action="cap",
         expenditure_cap_amount=8_900.0,
         expenditure_caps_by_tier={"single": 8_900.0, "family": 21_600.0},
-        # Lane R3: a target published for a decade this deployment does not
-        # serve is not an anchor for a question asked today. See the field's
-        # own comment on CBOScore.
-        assistant_anchor_eligible=False,
         notes="CBO Options 2023-2032 Volume I (pub. 58164), option 6, third "
               "alternative (report p. 30), 'Decrease (-) in the Deficit' row: "
               "-$651.4B over FY2023-2032. The cap dollars are CBO's own stated "
@@ -2295,10 +2198,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         effective_start_year=2023,
         scoring_window_first_year=2023,
         scoring_vintage="cbo_feb_2024",
-        # Lane R3: a target published for a decade this deployment does not
-        # serve is not an anchor for a question asked today. See the field's
-        # own comment on CBOScore.
-        assistant_anchor_eligible=False,
         notes="CBO Options 2023-2032 Volume II (pub. 58163), revenue option 37 "
               "(report p. 89): -$102.1B over FY2023-2032. Applies to every "
               "rate bracket, so the threshold is zero. Its 2024 sibling "
@@ -2332,10 +2231,6 @@ KNOWN_SCORES: dict[str, CBOScore] = {
         # shipped path over-stated the receipts by 1.053x rather than the 1.295x
         # and 1.578x the two older rows carried.
         corporate_receipts_vintage="cbo_may_2022",
-        # Lane R3: a target published for a decade this deployment does not
-        # serve is not an anchor for a question asked today. See the field's
-        # own comment on CBOScore.
-        assistant_anchor_eligible=False,
         notes="CBO Options 2023-2032 Volume II (pub. 58163), revenue option 50 "
               "(report p. 115): -$129.3B over FY2023-2032, 'Data source: Staff "
               "of the Joint Committee on Taxation.' CORPORATE_PER_POINT_YIELD.md "

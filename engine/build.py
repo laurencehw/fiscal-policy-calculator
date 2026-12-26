@@ -1,9 +1,9 @@
 """Copy the engine into this folder before Vercel bundles it.
 
-Vercel builds the ``engine`` folder as its own project, so the API module and
-the ``fiscal_model`` and ``classroom`` packages are copied in from the
-repository root. The copies are ignored by git. Files the API never reads (the bill tracker's databases,
-caches) are left out.
+Vercel builds the ``engine`` folder as its own project, so the API module, the
+``fiscal_model`` and ``classroom`` packages and the exported proposals are copied
+in from the repository root. The copies are ignored by git. Files the API never
+reads (the bill tracker's databases, caches) are left out.
 """
 
 from __future__ import annotations
@@ -30,7 +30,12 @@ def main(dest: Path = HERE) -> None:
     if classroom.exists():
         shutil.rmtree(classroom)
     shutil.copytree(ROOT / "classroom", classroom, ignore=SKIP)
-    print(f"copied api.py, fiscal_model/ and classroom/ into {dest}")
+    # Ask's search reads the site's proposals beside its own notes.
+    proposals = dest / "site_data" / "presets"
+    if proposals.exists():
+        shutil.rmtree(proposals)
+    shutil.copytree(ROOT / "site_data" / "presets", proposals)
+    print(f"copied api.py, fiscal_model/, classroom/ and site_data/presets/ into {dest}")
 
 
 if __name__ == "__main__":

@@ -3,6 +3,19 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-25 — Ask scores a reader's own tax change on the right base and leads with the calculator's figure
+
+Erratum `ERR-2026-024`. No proposal's score, list price, comparison or average moved. What changes is the answer when a reader asks for the score of a tax change of their own. The calculator's figures below are for FY2026–2035.
+
+- **What was wrong.** For most taxes Ask led with a published score, scaled to the reader's change, and many of those scores were written against older law. Six points off the corporate rate came back as +$141.0B. The figure behind it was the net cost of every business and international provision of the 2017 law. The site's own page on that cut gives **+$874.4B**, and [Tax Foundation](https://taxfoundation.org/tax-reform-guide/option/lower-the-corporate-income-tax-rate-to-15/) gives +$1,104.6B for calendar 2027–2036.
+- **Three taxes on the wrong base.** Capital gains, payroll and estate tax changes were priced on ordinary income. Two more points on capital gains read −$2,911.4B in the calculator's own run, under a headline of −$70.0B from CBO's 2018 volume. Ask now says **−$97.8B**, beside [CBO's −$129.0B for FY2027–2036](https://www.cbo.gov/budget-options/62992). Five more points on the estate tax read −$7,278.5B, and CBO expects the whole estate and gift tax to raise $388B over the ten years.
+- **Short changes.** Two points on every bracket for three years came back as −$2,162.6B, which is a ten-year figure. It is now **−$709.7B**.
+- **The calculator's figure leads.** Ask now gives the same score as the proposal pages, Tailor and the API, and sets the closest published scores beside it, with their years and links. It puts a published score in proportion to the reader's number of points, up to two and a half times its own size. A published score leads only when the calculator is more than a factor of two from every one put in proportion. This reverses the rule in the redesign plan, which had the published score lead. Eleven option checks now cover changes to ordinary rates, with an average gap of 12.6%, and four cover surtaxes, at 6.5%.
+- **Only scores on today's law.** They are nine alternatives from [CBO's December 2026 volume](https://www.cbo.gov/publication/62259) and Tax Foundation's July 2026 scores of a 28% and a 15% corporate rate. They have a list of their own, so a record added for the accuracy checks no longer moves the figure a reader gets.
+- **What Ask declines, with the reason:** a change to the estate tax, a payroll tax that starts at an earnings level, and a cut that would take the 0% rate on gains below zero. For the first two it names the proposals the site has scored.
+- **Ask can find the site's proposals.** Its search reads the 61 proposals beside the notes, but their folder never reached the server that runs Ask on the website, so it found the notes alone. The build now copies the folder, and a test searches the copy.
+- **A record corrected.** The record of the 2017 law's corporate rate cut held $329B, the net figure above. It now holds the [Joint Committee on Taxation's line for the rate itself](https://www.jct.gov/publications/2017/jcx-67-17/), $1,348.5B. No check uses it. The field `CBOScore.assistant_anchor_eligible` is gone.
+
 ## 2026-12-25 — Wording corrections on every proposal page
 
 Errata `ERR-2026-022` and `ERR-2026-023`. No score, list price, comparison or average moved.

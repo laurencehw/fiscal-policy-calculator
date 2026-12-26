@@ -1,6 +1,6 @@
 """Vercel's entry point: the repository's FastAPI app, unchanged.
 
-On Vercel, ``build.py`` has copied ``api.py`` and ``fiscal_model/`` next to this
+On Vercel, ``build.py`` has copied ``api.py`` and what it reads next to this
 file. Run locally from the repository, the parent folder is used instead.
 """
 
