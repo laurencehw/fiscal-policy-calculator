@@ -10,7 +10,7 @@ Every figure is CBO's own ten-year amount, read from a transcribed table and nev
 retyped: ``data_files/spending_options/cbo_options_2027_2036.csv`` for the new
 volume, whose header states which options qualify, and
 ``data_files/validation/cbo_options_2025_2034_alternatives.csv`` for the old row.
-CBO measured the new ones against its February 2026 baseline, which is Build's own.
+CBO measured the new ones against its February 2026 baseline.
 These are **score-only** rows. Build quotes them as list prices, and the engine
 does not run them.
 

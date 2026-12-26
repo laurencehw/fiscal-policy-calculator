@@ -20,6 +20,32 @@ Rules for an entry, checked by ``tests/test_public_limitations.py``:
 
 from __future__ import annotations
 
+from fiscal_model.edition import LIVE_EDITION, edition_label, live_first_year
+
+_NUMBER_WORDS = dict(
+    enumerate(["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"], start=1)
+)
+
+
+def _on(edition: str, text: str, otherwise: str = "") -> str:
+    """``text`` while the site is on ``edition``, for a sentence true of no other."""
+    return text if edition == LIVE_EDITION else otherwise
+
+
+def _fewer_years_than_cbo(opening: str, starts: int, *, of: str) -> tuple[str, ...]:
+    """A sentence for a change that starts late, when this page's ten years hold less
+    of it than the ten in CBO's December 2026 options. Empty once they hold as much.
+    """
+    first, last = live_first_year(), live_first_year() + 9
+    ours, cbos = last - max(starts, first) + 1, 2036 - starts + 1
+    if ours == cbos:
+        return ()
+    return (
+        f"{opening}, so this page's ten years, fiscal {first} to {last}, hold "
+        f"{_NUMBER_WORDS[ours]} years of {of}. CBO's figure counts {_NUMBER_WORDS[cbos]}.",
+    )
+
+
 _ETI = (
     "People's response to the rate change is a single elasticity of taxable "
     "income (0.25), weighted by how far up the income distribution the change "
@@ -48,9 +74,13 @@ _IRS_OTHERS_A_LITTLE = (
     "higher."
 )
 _IRS_LATER_LAW = (
-    "The score starts from CBO's February 2026 projection of what the IRS will "
-    "spend, which counts laws passed by January 14, 2026. On February 3 Congress "
-    "took back another $11.7B of the 2022 law's money."
+    f"The score starts from CBO's {edition_label(LIVE_EDITION)} projection of what "
+    "the IRS will spend"
+) + _on(
+    "cbo_feb_2026",
+    ", which counts laws passed by January 14, 2026. On February 3 Congress "
+    "took back another $11.7B of the 2022 law's money.",
+    otherwise=".",
 )
 _SURTAX_THRESHOLD = (
     "It reads the threshold in 2023 dollars and lets it rise with incomes. A "
@@ -120,7 +150,8 @@ _SALT_TIMING = (
     "timing."
 )
 _CORPORATE = (
-    "The score starts from the corporate taxes CBO projected in February 2026. "
+    "The score starts from the corporate taxes CBO projected in "
+    f"{edition_label(LIVE_EDITION)}. "
     "The only response it counts is companies reporting more or less profit in "
     "the United States. Businesses that would change to or from the corporate "
     "form are left out."
@@ -175,8 +206,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     "niit-expand": (
         "The calculator has no data on these profits by size of income, so this "
         "page repeats CBO's yearly estimate and cannot check it.",
-        "The tax starts in January 2027, so this page's ten years, fiscal 2026 "
-        "to 2035, hold nine years of it. CBO's figure counts ten.",
+        *_fewer_years_than_cbo("The tax starts in January 2027", 2027, of="it"),
         "Published estimates differ. Tax Foundation has about $470 billion over "
         "2027 to 2036, for all the pass-through income that owners earn from "
         "businesses they work in.",
@@ -184,7 +214,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     # --- TCJA / pre-2025 law ---------------------------------------------
     "tcja-full-extension": (
         "This proposal belongs to the law before July 2025. Measured from today's "
-        "law, which CBO's February 2026 baseline already counts, its effect is "
+        f"law, which CBO's {edition_label(LIVE_EDITION)} baseline already counts, its effect is "
         "zero.",
         _PUBLISHED_TCJA_AMOUNTS,
         "Business provisions and interest on the added debt are left out. CBO's "
@@ -482,8 +512,7 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "makes it too small.",
         "It also leaves out the workers who would lose job-based coverage and get "
         "subsidized insurance instead, which works the other way.",
-        "The limits start in 2030, so this page's ten years, fiscal 2026 to 2035, "
-        "hold six years of them. CBO's figure counts seven.",
+        *_fewer_years_than_cbo("The limits start in 2030", 2030, of="them"),
     ),
     "charitable-deduction-cap": (
         "The yearly amount was set to match a $200B reference figure that I could "
@@ -544,8 +573,12 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "The $6.40 includes a modest amount that people pay because others are audited. "
         "The Budget Lab at Yale gives that effect much more weight, and has the bill "
         "raise about $998B over 2026-2035 after its cost.",
-        f"{_IRS_LATER_LAW} Counting that would put this score between about $103B and "
-        "$130B, depending on which years lose the money.",
+        _IRS_LATER_LAW
+        + _on(
+            "cbo_feb_2026",
+            " Counting that would put this score between about $103B and $130B, "
+            "depending on which years lose the money.",
+        ),
         "The money ends in FY2032, so the extra tax falls from $51.5B that year to $13.8B "
         "the next.",
     ),
@@ -563,8 +596,12 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "work would still bring in is then lost. The $5B a year keeps that work going, "
         "which is most of the reason why the extra tax rises from $14.4B in FY2031 to "
         "$21.4B in FY2032.",
-        f"{_IRS_LATER_LAW} Counting that would put this score between about $91B and "
-        "$101B, depending on which years lose the money.",
+        _IRS_LATER_LAW
+        + _on(
+            "cbo_feb_2026",
+            " Counting that would put this score between about $91B and $101B, "
+            "depending on which years lose the money.",
+        ),
         "Some studies put what people pay because others are audited much higher than CBO "
         "does.",
     ),
