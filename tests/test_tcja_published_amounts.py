@@ -229,7 +229,8 @@ def test_a_partial_extension_switches_whole_published_rows():
 
 #: The score, the published figure and whether the row still tests the calculator:
 #: ``planning/lanes/REVIEW_tcja_extension_scope.md`` section 4.3, and for the row
-#: without the SALT cap ``planning/lanes/REVIEW_older_figures.md`` section 3.4.
+#: without the SALT cap ``planning/lanes/REVIEW_older_figures.md`` section 3.4. The
+#: SALT cap's row has the first score in ``planning/lanes/REVIEW_salt_method.md``.
 PREDICTED_ROWS = {
     "tcja_full_extension": (3416.0, 3423.0, False),
     "tcja_no_salt_cap": (5119.3, 5100.0, False),
@@ -241,7 +242,7 @@ PREDICTED_ROWS = {
     "pl119_21_qbi_199a": (682.9, 736.5, False),
     "pl119_21_estate_gift_exemption": (165.0, 211.7, False),
     "pl119_21_amt_exemption": (695.0, 1362.8, True),
-    "pl119_21_salt_cap_40k": (-645.6, -946.2, True),
+    "pl119_21_salt_cap_40k": (-957.3, -946.2, True),
 }
 
 
