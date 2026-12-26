@@ -9,7 +9,9 @@ generation. The figures in ``PLANNED`` were written down in
 from __future__ import annotations
 
 import itertools
+import re
 from dataclasses import FrozenInstanceError, replace
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -19,6 +21,7 @@ from fiscal_model.models.olg import (
     NoLongRunError,
     OLGModel,
     OLGParameters,
+    OLGSolver,
     PWBMModel,
     calibrate_beta,
     factor_prices,
@@ -619,3 +622,95 @@ def test_simple_olg_calibrated_gdp_interest_debt_and_tau_k():
     assert tax_hike.capital_path[-1] == pytest.approx(base.capital_path[-1])
     # ...but the capital tax now reaches the generational accounts.
     assert np.nanmean(tax_hike.net_tax_rate) > np.nanmean(base.net_tax_rate)
+
+
+# ---------------------------------------------------------------------------
+# What the website's page says in its own words
+# ---------------------------------------------------------------------------
+
+GENERATIONS_PAGE = Path(__file__).resolve().parents[1] / "web/app/generations/page.tsx"
+
+
+def _page_text() -> str:
+    text = re.sub(r"\{\"\s*\"\}|<[^>]+>", " ", GENERATIONS_PAGE.read_text(encoding="utf-8"))
+    return re.sub(r"\s+", " ", text.replace("&apos;", "'"))
+
+
+def test_the_page_prints_the_models_own_figures(model):
+    start = model.get_baseline()
+    p = model.params
+    text = _page_text()
+    assert round(start.capital_output_ratio, 2) == 3.0
+    assert "capital is worth three times a year's GDP" in text
+    assert f"the government owes {start.debt_gdp:.0%} of GDP and buys {p.gov_spending_gdp:.1%} of it" in text
+    assert f"a retired person gets {p.ss_replacement_rate:.0%} of the average wage" in text
+    assert f"The {p.capital_tax_rate:.0%} tax on capital income" in text
+    assert f"growth of {p.growth_factor - 1:.0%} a year" in text
+    assert f"The debt grows {p.growth_factor - 1:.0%} a year whatever you choose" in text
+    assert f"government pays {start.r * start.debt / start.Y:.1%} of GDP in interest" in text
+    assert f"Auerbach-Kotlikoff model of {p.n_cohorts} generations (ages 21 to 75)" in text
+    assert f"the {p.transition_years} years on the way there" in text
+
+
+def _worth_to_a_new_worker(params: OLGParameters, economy: Economy, before: Economy) -> float:
+    """What a whole life in one economy is worth against another, in percent of spending."""
+    ages = params.n_cohorts
+    growth = (1.0 + params.wage_growth) ** np.arange(ages)
+
+    def spending(prices: Economy) -> np.ndarray:
+        everywhere = np.zeros((1, ages), dtype=int)
+        plans = plan_lives(params, prices, everywhere, np.zeros(1, dtype=int), np.zeros(1))
+        return plans.spending * growth
+
+    change = consumption_equivalent(spending(economy), spending(before), params.sigma, params.beta)
+    return float(change[0]) * 100.0
+
+
+def test_the_tax_on_wages_decides_when_later_generations_go_against_the_economy(model):
+    """
+    ``againstTheEconomy`` in web/lib/olg.ts gives one reason when GDP goes one way and people
+    born later the other: the tax on wages. It has to hold wherever the page can say it.
+    """
+    p = model.params
+    start = model.get_baseline()
+    before = economy_at(p, p.settings, np.array([start.K]), start.debt)
+    against = 0
+    for capital_tax, benefit in itertools.product(range(5, 61, 5), range(0, 81, 10)):
+        settings = p.reformed_settings(
+            {"tau_k": capital_tax / 100, "ss_replacement_rate": benefit / 100}
+        )
+        after = OLGSolver(p).solve_steady_state(settings, start.debt)
+        economy = economy_at(p, settings, np.array([after.K]), start.debt)
+        everything = _worth_to_a_new_worker(p, economy, before)
+        if (after.Y - start.Y) * everything >= 0:
+            continue
+        against += 1
+        only_the_tax = _worth_to_a_new_worker(p, replace(before, wage_tax=economy.wage_tax), before)
+        all_but_the_tax = _worth_to_a_new_worker(
+            p, replace(economy, wage_tax=before.wage_tax), before
+        )
+        assert only_the_tax * everything > 0, (capital_tax, benefit)
+        assert all_but_the_tax * everything < 0, (capital_tax, benefit)
+    assert against > 10
+
+
+def test_a_generation_can_pay_less_tax_and_still_lose(model):
+    """The note under the bars by age: people of 40, with a benefit of 35%."""
+    result = model.analyze_policy({"ss_replacement_rate": 0.35})
+    path = result.transition
+    welfare = dict(zip(path.cohort_birth_years.tolist(), path.cohort_welfare_pct, strict=True))
+    assert result.gen_accounts.burden_change[40 - 21] < 0
+    assert welfare[2026 - 40] < 0
+    component = (GENERATIONS_PAGE.parents[2] / "components/Generations.tsx").read_text("utf-8")
+    assert "With a benefit of 35% instead of 40%" in component
+    assert "people of 40 pay less and still lose" in re.sub(r"\s+", " ", component)
+
+
+def test_the_capital_tax_hardly_moves_gdp_when_people_put_off_spending_half_as_readily():
+    """How readily they do is one over sigma, and the discount factor is set again."""
+    params = OLGParameters()
+    less = replace(params, sigma=2 * params.sigma)
+    model = OLGModel(replace(less, beta=calibrate_beta(less)))
+    for rate in (0.25, 0.35):
+        change = model.analyze_policy({"tau_k": rate})
+        assert abs(change.long_run_gdp_pct_change) < 0.05

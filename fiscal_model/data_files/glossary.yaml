@@ -478,9 +478,10 @@ entries:
       alongside the steady consumption change that leaves each birth cohort
       equally well off.
     plain_explanation: >-
-      On Generations, wages and taxes adjust to keep the budget in balance, so a
-      gain for one generation is often paid for by another. Paying more lifetime
-      net tax is a loss, and paying less is a gain.
+      On Generations, the tax on wages adjusts to keep the budget in balance, so a
+      gain for one generation is often paid for by another. Lifetime net taxes
+      count taxes less Social Security benefits. Welfare also counts wages and
+      the return on savings, so a generation can pay less and still lose.
     related:
       - /generations
     drawn_from:

@@ -1,10 +1,10 @@
 "use client";
-// The overlapping-generations explorer: three long-run levers, run on the engine.
+// The overlapping-generations explorer: two long-run levers, run on the engine.
 import { useEffect, useRef, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { verticalAxis } from "@/lib/chartaxis";
 import { signed } from "@/lib/format";
-import { OLG_SLIDERS, olgFromQuery, olgToQuery, type OlgKey } from "@/lib/olg";
+import { OLG_SLIDERS, againstTheEconomy, olgFromQuery, olgToQuery, payrollFromQuery, wageTax, type OlgKey } from "@/lib/olg";
 import type { OlgResult } from "@/lib/types";
 
 const BASE = Object.fromEntries(OLG_SLIDERS.map((s) => [s.key, s.base])) as Record<OlgKey, number>;
@@ -20,6 +20,7 @@ type State = { status: "idle" | "running" } | { status: "done"; result: OlgResul
 export function Generations() {
   const [values, setValues] = useState<Record<OlgKey, number>>(BASE);
   const [state, setState] = useState<State>({ status: "idle" });
+  const [linkPayroll, setLinkPayroll] = useState<number | null>(null);
   const started = useRef(false);
   const latest = useRef(0);
 
@@ -52,6 +53,7 @@ export function Generations() {
     const params = new URLSearchParams(window.location.search);
     const fromLink = olgFromQuery(params);
     setValues(fromLink);
+    setLinkPayroll(payrollFromQuery(params));
     if (OLG_SLIDERS.some((s) => params.has(s.param))) void run(fromLink);
   }, []);
 
@@ -91,6 +93,13 @@ export function Generations() {
             Back to baseline
           </button>
         </div>
+        <p className="note">
+          {linkPayroll === null
+            ? "There is no slider for the payroll tax, because it changes no result here."
+            : `The link you opened also sets the payroll tax at ${linkPayroll}%. I left that out, because it changes no result here.`}{" "}
+          People in this model work fixed hours, and a general tax on wages balances the budget. When the payroll tax
+          goes up, the general tax comes down by as much.
+        </p>
       </form>
       <div aria-live="polite">
         {state.status === "running" ? <p className="note">Running on the engine. The first run after a quiet spell takes up to ten seconds.</p> : null}
@@ -103,20 +112,17 @@ export function Generations() {
 
 function Result({ r }: { r: OlgResult }) {
   const [path, setPath] = useState<(typeof PATHS)[number][0]>("gdp_path_pct");
-  if (!r.changed || !r.long_run || !r.years) return <p className="note">These are the baseline rates, so nothing changes.</p>;
-  if (!r.converged) {
-    // An unsolved steady state is not an answer (it can read as GDP falling 99%), so nothing is shown.
-    return (
-      <p className="note warn">
-        The model could not find a long-run equilibrium for these settings ({r.solver_status?.replace("_", " ")}), so I show no results.
-        This usually happens when the settings leave the government needing a negative tax on wages. Try a smaller change.
-      </p>
-    );
+  if (!r.changed) return <p className="note">These are the baseline rates, so nothing changes.</p>;
+  if (!r.converged || !r.long_run) {
+    // Every setting of the sliders has a long run; this is for the ones that a changed engine might not solve.
+    return <p className="note warn">The model has no long run for these settings, so there are no results to show. Try a smaller change.</p>;
   }
   const lr = r.long_run;
+  const tax = wageTax(lr);
+  const years = r.path_settles && r.years?.length ? r.years : null;
   const meta = PATHS.find((p) => p[0] === path) ?? PATHS[0];
   const series = r[path] ?? [];
-  const rows = r.years.map((year, i) => ({ year, value: series[i] ?? null }));
+  const rows = (years ?? []).map((year, i) => ({ year, value: series[i] ?? null }));
   return (
     <>
       <section className="chart">
@@ -124,7 +130,7 @@ function Result({ r }: { r: OlgResult }) {
           <h2>Long run</h2>
           <span className="tag">new steady state against the baseline</span>
         </div>
-        <div className="cycle four">
+        <div className={tax ? "cycle" : "cycle four"}>
           <div className="stage">
             <span className="q">GDP</span>
             <span className="v">{signed(lr.gdp_pct, 2)}%</span>
@@ -134,24 +140,34 @@ function Result({ r }: { r: OlgResult }) {
             <span className="v">{signed(lr.capital_pct, 2)}%</span>
           </div>
           <div className="stage">
-            <span className="q">Real wage</span>
+            <span className="q">Real wage, before tax</span>
             <span className="v">{signed(lr.wage_pct, 2)}%</span>
           </div>
           <div className="stage">
             <span className="q">Interest rate</span>
             <span className="v">{signed(lr.interest_rate_ppts, 2)} pt</span>
           </div>
+          {tax ? (
+            <div className="stage">
+              <span className="q">Tax on wages</span>
+              <span className="v">{signed(tax.to - tax.from, 2)} pt</span>
+              <span className="q">
+                {tax.from.toFixed(1)}% to {tax.to.toFixed(1)}%
+              </span>
+            </div>
+          ) : null}
         </div>
         <p className="note">
           Capital per unit of output moves from {lr.capital_output_baseline.toFixed(2)} to {lr.capital_output_reform.toFixed(2)}.
-          {r.path_settles ? ` Thirty years in, GDP is ${signed(r.year_30_gdp_pct ?? 0, 2)}% from baseline.` : null}
+          {years && typeof r.year_30_gdp_pct === "number" ? ` Thirty years in, GDP is ${signed(r.year_30_gdp_pct, 2)}% from baseline.` : null}
+          {tax ? " The tax on wages counts the payroll tax and the general tax that balances the budget." : null}
         </p>
       </section>
-      {r.path_settles ? (
+      {years ? (
       <section className="chart">
         <div className="head">
           <h2>Transition</h2>
-          <span className="tag">{r.years.length} years from {r.years[0]}</span>
+          <span className="tag">{years.length} years from {years[0]}</span>
         </div>
         <div className="seg" role="group" aria-label="Path shown">
           {PATHS.map(([k, label]) => (
@@ -160,7 +176,7 @@ function Result({ r }: { r: OlgResult }) {
             </button>
           ))}
         </div>
-        <div className="plot" role="img" aria-label={`${meta[1]}, change from baseline, ${r.years[0]} to ${r.years[r.years.length - 1]}`}>
+        <div className="plot" role="img" aria-label={`${meta[1]}, change from baseline, ${years[0]} to ${years[years.length - 1]}`}>
           <ResponsiveContainer width="100%" height={240}>
             <LineChart accessibilityLayer={false} data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
               <CartesianGrid stroke="var(--grid)" vertical={false} />
@@ -189,8 +205,8 @@ function Result({ r }: { r: OlgResult }) {
         </div>
         <p className="note">
           Every generation alive at the start re-plans the rest of its life from the savings it already has, and every later generation
-          plans its whole life. All of them see the future wages and interest rates the reform brings. Capital builds up as successive
-          generations save, so the economy takes decades to reach its new long run.
+          plans its whole life. All of them see the wages, taxes and interest rates that the reform brings. Capital builds up or runs
+          down as successive generations save more or less, so the economy takes decades to reach its new long run.
         </p>
       </section>
       ) : (
@@ -200,19 +216,18 @@ function Result({ r }: { r: OlgResult }) {
             <span className="tag">not shown</span>
           </div>
           <p className="note warn">
-            The model&rsquo;s year-by-year path does not settle at the long-run result (GDP ends {signed(r.path_end_gdp_pct ?? 0, 1)}% from
-            baseline against {signed(lr.gdp_pct, 1)}% in the long run). I do not show the transition path until I fix this. The long-run
-            figures above and the burden by age below compare the two steady states and do not depend on the path.
+            The model found the long run for these settings but no settled path of the years on the way there, so I show only the
+            long-run figures above.
           </p>
         </section>
       )}
-      {r.path_settles && r.welfare_by_birth_year?.length ? <Welfare rows={r.welfare_by_birth_year} start={r.years[0]} /> : null}
-      {r.accounts ? <Accounts a={r.accounts} /> : null}
+      {years && r.welfare_by_birth_year?.length ? <Welfare rows={r.welfare_by_birth_year} start={years[0]} why={againstTheEconomy(r)} /> : null}
+      {years && r.accounts ? <Accounts a={r.accounts} /> : null}
     </>
   );
 }
 
-function Welfare({ rows, start }: { rows: { born: number; pct: number }[]; start: number }) {
+function Welfare({ rows, start, why }: { rows: { born: number; pct: number }[]; start: number; why: string | null }) {
   const living = rows.filter((x) => x.born <= start - 21);
   const future = rows.filter((x) => x.born > start - 21);
   const worst = rows.reduce((a, b) => (b.pct < a.pct ? b : a));
@@ -241,6 +256,7 @@ function Welfare({ rows, start }: { rows: { born: number; pct: number }[]; start
           <span className="q">born {last.born}</span>
         </div>
       </div>
+      {why ? <p className="note">{why}</p> : null}
       <div className="plot" role="img" aria-label="Welfare change by year of birth">
         <ResponsiveContainer width="100%" height={220}>
           <BarChart accessibilityLayer={false} data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
@@ -273,9 +289,9 @@ function Welfare({ rows, start }: { rows: { born: number; pct: number }[]; start
       </div>
       <p className="note">
         Each bar is the percentage change in consumption, every year for the rest of that generation&rsquo;s life, that would leave it as
-        well off as the reform does. Positive means the generation gains. Bars left of the dashed line ({living.length} generations) were
-        already adults at the start. The {future.length} to the right are born later. Wages and taxes adjust to keep the budget in balance,
-        so a gain for one generation is often paid for by another.
+        well off as the reform does. Positive means the generation gains. The {living.length} generations up to the dashed line were
+        already 21 or older at the start, and the {future.length} to its right turn 21 later. The tax on wages adjusts to keep the budget
+        in balance, so a gain for one generation is often paid for by another.
       </p>
     </section>
   );
@@ -296,7 +312,7 @@ function Accounts({ a }: { a: NonNullable<OlgResult["accounts"]> }) {
   const weightedVal = usePct ? a.weighted_burden_change_pct! : a.weighted_burden_change;
   const shiftVal = usePct && a.shift_to_young_pct != null ? a.shift_to_young_pct : a.generational_imbalance;
   const fmt = (v: number) => (usePct ? `${signed(v, 2)}%` : signed(v, 3));
-  const fmtShift = (v: number) => (usePct ? `${signed(v, 2)} pp` : signed(v, 3));
+  const fmtShift = (v: number) => (usePct ? `${signed(v, 2)} pt` : signed(v, 3));
 
   return (
     <section className="chart">
@@ -350,10 +366,8 @@ function Accounts({ a }: { a: NonNullable<OlgResult["accounts"]> }) {
               isAnimationActive={false}
               shape={(props: { x?: number; y?: number; width?: number; height?: number; payload?: { value: number } }) => {
                 const { x = 0, y = 0, width = 0, height = 0, payload } = props;
-                // Same polarity as "Who gains and who loses" above: paying more
-                // lifetime net tax is a loss for that cohort (rust), paying less a
-                // gain. Before this, positive bars were drawn in the other colour,
-                // which contradicted the note under the chart.
+                // The colors of "Who gains and who loses" above: paying more over the
+                // rest of life in rust, paying less in teal.
                 const fill = (payload?.value ?? 0) > 0 ? "var(--adds)" : "var(--reduces)";
                 return <rect x={x} y={height < 0 ? y + height : y} width={width} height={Math.abs(height)} fill={fill} />;
               }}
@@ -388,8 +402,11 @@ function Accounts({ a }: { a: NonNullable<OlgResult["accounts"]> }) {
       </details>
       <p className="note">
         {usePct
-          ? "Present value of each cohort's remaining lifetime net taxes, as a percentage of a new worker's baseline full-career lifetime earnings. Positive bars (rust) mean that cohort pays more net tax over the rest of its life. Negative bars (teal) mean it pays less. Rust marks a loss and teal marks a gain, as in the welfare chart above."
-          : "The present value of each cohort's remaining lifetime net taxes, in the model's own units, for each age alive at the start. Positive bars (rust) mean that cohort pays more over the rest of its life. Negative bars (teal) mean it pays less."}
+          ? "Each bar is the present value of the taxes that people of that age still have to pay, less the Social Security benefits they will get, as a percentage of what a new worker earns over a lifetime at baseline."
+          : "Each bar is the present value of the taxes that people of that age still have to pay, less the Social Security benefits they will get, in the model's own units."}{" "}
+        Positive bars (rust) mean they pay more, and negative bars (teal) that they pay less. The welfare chart above also counts wages and
+        the return on savings, so the two can differ. With a benefit of 35% instead of 40%, for example, people of 40 pay less and still
+        lose.
       </p>
     </section>
   );
