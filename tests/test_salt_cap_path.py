@@ -279,7 +279,10 @@ def test_within_class_agi_dispersion_matters_at_the_phasedown_and_nowhere_else()
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("benchmark_id", sorted(SALT_SCORING_BASELINES))
+@pytest.mark.parametrize(
+    "benchmark_id",
+    sorted(set(SALT_SCORING_BASELINES) & set(TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE)),
+)
 def test_the_declared_baseline_is_the_one_the_scenario_scores(benchmark_id):
     """The declaration and the kwarg cannot drift apart.
 

@@ -3,6 +3,7 @@ Scenario registries for specialized validation suites.
 """
 
 import functools
+from typing import TypedDict
 
 from ..amt import (
     AMT_MODE_CURRENT_LAW,
@@ -1102,6 +1103,21 @@ PTC_VALIDATION_SCENARIOS_COMPARE = {
 }
 
 
+class SaltScoringBasis(TypedDict):
+    """What one SALT comparison is measured on, taken from the document it is set beside."""
+
+    #: The cap before the change: a ``SaltCapBaseline`` value.
+    baseline: str
+    #: CBO's edition of projected incomes and returns, by this repository's name for it.
+    incomes: str
+    #: The rest of the income tax: a ``salt_itemizers.RestOfLaw`` value.
+    rest_of_law: str
+    #: The first of the ten tax years.
+    first_year: int
+    #: The document, and the words in it that say so.
+    document: str
+
+
 #: Which **baseline SALT cap path** each SALT benchmark's own document was
 #: scored on — the shape input, declared here before anything reads it.
 #:
@@ -1127,9 +1143,19 @@ PTC_VALIDATION_SCENARIOS_COMPARE = {
 #: carries.
 #:
 #: See ``planning/lanes/SALT_current_law_baseline.md`` section 1.5.
-SALT_SCORING_BASELINES: dict[str, dict[str, str]] = {
+#:
+#: Three more inputs joined with the method that works out who itemizes: the
+#: incomes, the rest of the income tax and the first year. They were entered the
+#: same way, from section 3 of ``planning/lanes/REVIEW_salt_method.md``, one
+#: commit before any score was made with them.
+SALT_SCORING_BASELINES: dict[str, SaltScoringBasis] = {
     "repeal_salt_cap": {
         "baseline": "permanent_10k",
+        # The closest edition on file to a paper of February 2024 is June 2024's, which
+        # this repository calls ``cbo_feb_2024``.
+        "incomes": "cbo_feb_2024",
+        "rest_of_law": "act_of_2017_stays",
+        "first_year": 2025,
         "document": (
             "Penn Wharton Budget Model, 'Lifting the SALT Cap', Table 3, "
             "'Conventional budget estimates: Policy Options for the SALT Cap "
@@ -1143,6 +1169,11 @@ SALT_SCORING_BASELINES: dict[str, dict[str, str]] = {
     },
     "eliminate_salt": {
         "baseline": "lapsed_cap",
+        "incomes": "cbo_feb_2024",
+        "rest_of_law": "act_of_2017_ends",
+        # "All of the alternatives would take effect in January 2025": the option's page,
+        # https://www.cbo.gov/budget-options/60939.
+        "first_year": 2025,
         "document": (
             "CBO, Options for Reducing the Deficit: 2025 to 2034 (pub. 60557), "
             "Option 49, report p. 59: 'Beginning in 2026, deductions for state "
@@ -1154,12 +1185,30 @@ SALT_SCORING_BASELINES: dict[str, dict[str, str]] = {
     },
     "salt_cap_repeal_current_law": {
         "baseline": "current_law",
+        "incomes": "cbo_feb_2026",
+        "rest_of_law": "today",
+        "first_year": 2027,
         "document": (
             "Tax Foundation, Options for Reforming America's Tax Code 3.0 (July "
             "2026), Option 28. The option page describes the cap being repealed as "
             "today's: $40,400 in 2026, reduced to $10,000 above $505,000 of income, "
             "rising 1 percent a year through 2029 and $10,000 for everyone from "
             "2030."
+        ),
+    },
+    "pl119_21_salt_cap_40k": {
+        "baseline": "lapsed_cap",
+        "incomes": "cbo_jan_2025",
+        "rest_of_law": "today",
+        "first_year": 2025,
+        "document": (
+            "Joint Committee on Taxation, JCX-35-25 (July 1, 2025), line 20, "
+            "'Limitation on individual deductions for certain State and local "
+            "taxes', effective for tax years beginning after December 31, 2024, "
+            "against CBO's January 2025 baseline. Before the law, the $10,000 cap "
+            "ended after 2025. The table's lines add up to its total for the whole "
+            "law, so this one is measured with the law's other changes in place, "
+            "the larger standard deduction among them."
         ),
     },
 }
