@@ -1,25 +1,16 @@
 """
-Government Budget — taxes, transfers, debt accumulation, and fiscal closure.
+The government's budget, and the tax on wages that balances it.
 
-Government budget constraint (flow, per period):
+Each year the government buys goods, pays Social Security benefits and pays interest on its
+debt. It collects a tax on capital income, the payroll tax and a general tax on wages. The
+debt per worker, adjusted for the growth of wages, stays at the level it started from. New
+borrowing is then worth the growth of the economy times the debt, and taxes cover the rest:
 
-    G_t + SS_t + r_t · B_t = T_t + ΔB_t
+    revenue = purchases + benefits + debt · (1 + r − growth factor)
 
-where:
-    G   = government purchases (non-SS)
-    SS  = total Social Security outlays
-    r·B = interest on public debt (B = publicly held debt)
-    T   = total tax revenues
-    ΔB  = new debt issued (= primary deficit)
-
-Tax revenues:
-    T = τ_l · w · L + τ_ss · w · L + τ_k · r · K
-
-Fiscal closure rules
---------------------
-- 'labor_tax'  : solve for τ_l that keeps B/Y ≤ debt_target_gdp
-- 'spending'   : reduce G to close the budget gap
-- 'debt_accum' : let B grow without constraint
+The general tax on wages is the one that adjusts. Hours of work are fixed by age, so a
+higher payroll tax lowers the general tax by the same amount and changes nothing else. The
+general tax can go below zero, which gives part of the payroll tax back.
 """
 
 from __future__ import annotations
@@ -28,221 +19,78 @@ from dataclasses import dataclass
 
 import numpy as np
 
-# ---------------------------------------------------------------------------
-# Dataclass for government state
-# ---------------------------------------------------------------------------
-
-@dataclass
-class GovState:
-    """Single-period snapshot of government finances."""
-    gdp: float
-    capital_stock: float
-    labour: float
-    r: float
-    w: float
-    tau_l: float
-    tau_k: float
-    tau_ss: float
-    ss_benefit: float        # Annual benefit per retiree
-    n_retirees: float        # Number of retired cohort-equivalents (weighted)
-    gov_spending: float      # G (non-SS)
-    debt: float              # B (publicly held)
-
-    # Derived
-    @property
-    def ss_revenue(self) -> float:
-        """SS payroll tax receipts."""
-        return self.tau_ss * self.w * self.labour
-
-    @property
-    def ss_outlays(self) -> float:
-        """Total SS benefit payments."""
-        return self.ss_benefit * self.n_retirees
-
-    @property
-    def income_tax_revenue(self) -> float:
-        """Labour income tax revenue."""
-        return self.tau_l * self.w * self.labour
-
-    @property
-    def capital_tax_revenue(self) -> float:
-        """Capital income tax revenue."""
-        return self.tau_k * self.r * self.capital_stock
-
-    @property
-    def total_revenue(self) -> float:
-        return self.income_tax_revenue + self.capital_tax_revenue + self.ss_revenue
-
-    @property
-    def total_outlays(self) -> float:
-        return self.gov_spending + self.ss_outlays + self.r * self.debt
-
-    @property
-    def primary_surplus(self) -> float:
-        """Primary surplus (revenues minus non-interest outlays)."""
-        return self.total_revenue - self.gov_spending - self.ss_outlays
-
-    @property
-    def deficit(self) -> float:
-        """Total deficit (= ΔB = outlays - revenues)."""
-        return self.total_outlays - self.total_revenue
-
-    @property
-    def debt_gdp(self) -> float:
-        return self.debt / max(self.gdp, 1e-10)
+from .firm import factor_prices, output
+from .parameters import FiscalSettings, OLGParameters
 
 
-# ---------------------------------------------------------------------------
-# Government calculations
-# ---------------------------------------------------------------------------
-
-def compute_ss_benefit(
-    ss_replacement_rate: float,
-    w: float,
-) -> float:
+@dataclass(frozen=True)
+class Economy:
     """
-    Social Security benefit = replacement_rate × average wage.
+    Production, prices and the budget, for one capital stock or for each of several.
 
-    The replacement rate is applied to the economy-wide average wage.
-    Since the earnings profile is normalised to mean 1, average wage = w.
+    Amounts are for every person aged 21, with the growth of wages taken out.
     """
-    return ss_replacement_rate * w
+
+    settings: FiscalSettings
+    capital: np.ndarray
+    output: np.ndarray
+    interest_rate: np.ndarray
+    wage: np.ndarray
+    debt: np.ndarray
+    purchases: np.ndarray
+    #: What one retired person receives, and what all of them do.
+    benefit: np.ndarray
+    benefits_paid: np.ndarray
+    revenue: np.ndarray
+    #: The general tax on wages, payroll tax not included.
+    wage_tax: np.ndarray
+
+    @property
+    def gross_return(self) -> np.ndarray:
+        """One plus the return on savings after the tax on capital income."""
+        return 1.0 + self.interest_rate * (1.0 - self.settings.capital_tax)
+
+    @property
+    def wage_tax_total(self) -> np.ndarray:
+        """Both taxes on wages: the general one and the payroll tax."""
+        return self.wage_tax + self.settings.payroll_tax
 
 
-def compute_gov_spending(
-    gov_spending_gdp: float,
-    gdp: float,
-) -> float:
-    """Non-SS government purchases G = g̃ · Y."""
-    return gov_spending_gdp * gdp
-
-
-def compute_tax_revenues(
-    w: float,
-    L: float,
-    r: float,
-    K: float,
-    tau_l: float,
-    tau_k: float,
-    tau_ss: float,
-) -> float:
-    """Total tax revenues (labour + capital + payroll)."""
-    labour_tax = tau_l * w * L
-    capital_tax = tau_k * r * K
-    payroll_tax = tau_ss * w * L
-    return labour_tax + capital_tax + payroll_tax
-
-
-def compute_ss_outlays(
-    ss_benefit: float,
-    cohort_sizes: np.ndarray,
-    retirement_cohort: int,
-) -> float:
-    """Total SS outlays = benefit × Σ_{j≥R} n_j."""
-    n_retirees = float(cohort_sizes[retirement_cohort:].sum())
-    return ss_benefit * n_retirees
-
-
-def compute_debt_next_period(
-    debt: float,
-    r: float,
-    gov_spending: float,
-    ss_outlays: float,
-    tax_revenues: float,
-) -> float:
+def economy_at(params: OLGParameters, settings: FiscalSettings, capital, debt=None) -> Economy:
     """
-    Debt accumulation:
-        B_{t+1} = (1+r)·B_t + G_t + SS_t − T_t
-               = B_t + deficit_t
+    Prices, the budget and the tax on wages that balances it, for a capital stock.
+
+    ``capital`` can be a number or an array. ``debt`` is the debt that the budget holds on to.
+    ``None`` takes ``initial_debt_gdp`` times the output that the capital stock produces,
+    which is how the starting point is found.
     """
-    interest = r * debt
-    deficit = gov_spending + ss_outlays + interest - tax_revenues
-    return debt + deficit
+    capital = np.asarray(capital, dtype=float)
+    interest_rate, wage = factor_prices(capital, params.labor, params.alpha, params.delta, params.tfp)
+    produced = output(capital, params.labor, params.alpha, params.tfp)
+    if debt is None:
+        debt = params.initial_debt_gdp * produced
+    else:
+        debt = np.full_like(produced, float(debt))
 
+    purchases = params.gov_spending_gdp * produced
+    benefit = settings.replacement_rate * wage
+    benefits_paid = benefit * params.retirees
+    revenue = purchases + benefits_paid + debt * (1.0 + interest_rate - params.growth_factor)
 
-# ---------------------------------------------------------------------------
-# Fiscal closure: endogenous labor tax
-# ---------------------------------------------------------------------------
+    # Households hold the capital stock and the debt, and the tax falls on what both earn.
+    from_capital = settings.capital_tax * interest_rate * (capital + debt)
+    wage_tax = (revenue - from_capital) / (wage * params.labor) - settings.payroll_tax
 
-def solve_labor_tax_closure(
-    w: float,
-    L: float,
-    r: float,
-    K: float,
-    tau_k: float,
-    tau_ss: float,
-    gov_spending: float,
-    ss_outlays: float,
-    debt: float,
-    target_primary_surplus: float = 0.0,
-) -> float:
-    """
-    Solve for the labour tax rate τ_l that achieves a target primary surplus.
-
-    Primary surplus = τ_l·w·L + τ_k·r·K + τ_ss·w·L − G − SS = target
-
-    Solving for τ_l:
-        τ_l = (target + G + SS − τ_k·r·K − τ_ss·w·L) / (w·L)
-    """
-    exogenous_revenue = tau_k * r * K + tau_ss * w * L
-    required_total = gov_spending + ss_outlays + target_primary_surplus
-    required_labour_tax = required_total - exogenous_revenue
-    tau_l = required_labour_tax / max(w * L, 1e-10)
-    # Clamp to [0.0, 0.70] to keep economically sensible
-    return float(np.clip(tau_l, 0.0, 0.70))
-
-
-def compute_closure_tax_rate(
-    params,
-    gdp: float,
-    w: float,
-    L: float,
-    r: float,
-    K: float,
-    debt: float,
-    ss_outlays: float,
-    tau_k: float | None = None,
-    tau_ss: float | None = None,
-) -> float:
-    """
-    Compute the endogenous labour tax rate consistent with fiscal closure.
-
-    ``tau_k`` and ``tau_ss`` default to ``params``; a transition passes the
-    period's own (reformed) rates so the closure sees the revenue they raise.
-
-    Under 'labor_tax' closure, τ_l is set so that the primary surplus
-    stabilises debt/GDP at or below debt_target_gdp.
-
-    Required primary surplus to stabilise debt:
-        PS* = B · (r − g)   where g ≈ pop_growth + tfp_growth
-
-    Parameters
-    ----------
-    params : OLGParameters
-    """
-    if params.fiscal_closure == "debt_accum":
-        return params.labor_tax_rate
-
-    g = params.pop_growth + params.tfp_growth
-    # Debt-stabilising primary surplus: PS = B · (r − g)
-    target_ps = debt * max(r - g, 0.0)
-
-    G = compute_gov_spending(params.gov_spending_gdp, gdp)
-
-    if params.fiscal_closure == "labor_tax":
-        tau_l = solve_labor_tax_closure(
-            w=w,
-            L=L,
-            r=r,
-            K=K,
-            tau_k=params.capital_tax_rate if tau_k is None else tau_k,
-            tau_ss=params.ss_payroll_rate if tau_ss is None else tau_ss,
-            gov_spending=G,
-            ss_outlays=ss_outlays,
-            debt=debt,
-            target_primary_surplus=target_ps,
-        )
-        return tau_l
-
-    # 'spending': adjust G; return baseline tau_l
-    return params.labor_tax_rate
+    return Economy(
+        settings=settings,
+        capital=capital,
+        output=produced,
+        interest_rate=interest_rate,
+        wage=wage,
+        debt=debt,
+        purchases=purchases,
+        benefit=benefit,
+        benefits_paid=benefits_paid,
+        revenue=revenue,
+        wage_tax=wage_tax,
+    )

@@ -8,7 +8,7 @@ Available Models:
 - SimpleMultiplierAdapter: Reduced-form fiscal multiplier model
 - FRBUSAdapter: Federal Reserve's FRB/US model (requires pyfrbus)
 - FRBUSAdapterLite: FRB/US-calibrated model (no pyfrbus required)
-- OLG sub-package: 55-cohort Auerbach-Kotlikoff OLG model
+- OLG sub-package: model of 55 generations (Auerbach-Kotlikoff)
 
 Example usage:
     from fiscal_model.models import SimpleMultiplierAdapter, MacroScenario
@@ -24,7 +24,7 @@ Example usage:
     # OLG model:
     from fiscal_model.models.olg import OLGModel, OLGParameters
     model = OLGModel()
-    result = model.analyze_policy({"tau_k": 0.35}, policy_name="Corp 28%")
+    result = model.analyze_policy({"tau_k": 0.35}, policy_name="Capital tax at 35%")
     print(result.summary())
 """
 

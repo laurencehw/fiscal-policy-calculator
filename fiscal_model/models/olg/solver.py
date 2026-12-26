@@ -1,846 +1,335 @@
 """
-OLG Steady-State Solver — Gauss-Seidel (primary) + Broyden's (fallback).
+Finding the long run, and the path that leads there.
 
-The steady-state equilibrium is a fixed point in (K, L):
+**The long run.** For any capital stock the firm sets prices, the budget sets the tax on
+wages, and households decide how much they want to hold. A long run is a capital stock at
+which that equals the capital stock plus the government's debt. The search tries a wide
+range of capital stocks at once and then closes in on each place where households stop
+wanting to hold more than there is.
 
-    F(K, L) = [(K_supply − K) / K_scale,
-               (L_supply − L) / L_scale]  = 0
+**The path.** A reform starts in the first year without warning, and from then on everyone
+knows the prices and taxes to come. The search guesses a path for the capital stock, lets
+every generation plan against the prices it implies, and moves the guess halfway toward
+what they would hold, until the two agree.
 
-where K_supply and L_supply come from household optimisation given the
-factor prices implied by (K, L).
-
-With inelastic labour supply L is already determined by the demographic
-structure, so in practice the system reduces to a scalar equation in K.
-Nevertheless the solver is written for the 2D case to support future
-extensions with elastic labour.
-
-Gauss-Seidel (primary solver)
-------------------------------
-Simple dampened fixed-point iteration.  Robust for small-to-medium policy
-changes.  Oscillation is detected by monitoring sign-changes in the
-residual sequence; if the fraction of sign-changes in the last
-``oscillation_window`` iterations exceeds ``oscillation_threshold``, the
-solver returns a ``SolverStatus.OSCILLATING`` flag and the caller should
-switch to Broyden's.
-
-Broyden's quasi-Newton (fallback)
------------------------------------
-Good Broyden update (rank-1 update to the inverse Jacobian):
-
-    J^{−1}_{new} = J^{−1}_{old}
-                   + (Δx − J^{−1}·ΔF) · (Δx^T · J^{−1}) / (Δx^T · J^{−1} · ΔF)
-
-Broyden's is used:
-    1. As a direct call when the caller requests it.
-    2. Automatically when ``auto_solve`` detects GS oscillation.
-
-Transition path
----------------
-Two methods.  ``compute_transition_path_foresight`` (the default) solves the
-perfect-foresight path cohort by cohort: every generation alive at the
-reform re-plans the rest of its life from the assets it holds, every later
-generation plans its whole life, all of them see the whole future price
-path, and the capital path is iterated until the savings it implies
-reproduce it (time-path iteration).  ``compute_transition_path`` is the
-older myopic forward shooting, where households see only current prices; it
-reaches the new steady state within a few years and is kept for comparison.
-The steady states themselves are exact under both.
+Every dollar has to go somewhere. ``unexplained_output`` is output less spending,
+government purchases and investment, and the tests hold it below a millionth of GDP in
+the long run and in every year of a path.
 """
 
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
 from dataclasses import dataclass, field
-from enum import Enum
 
 import numpy as np
 
-from .firm import factor_prices, output
-from .government import (
-    compute_closure_tax_rate,
-    compute_gov_spending,
-    compute_ss_benefit,
-    compute_ss_outlays,
-)
-from .household import (
-    aggregate_household_results,
-    consumption_equivalent,
-    solve_remaining_life,
-)
+from .government import Economy, economy_at
+from .household import LifePlans, consumption_equivalent, plan_lives
+from .parameters import FIRST_AGE, FiscalSettings, OLGParameters
 
 logger = logging.getLogger(__name__)
 
+#: Capital per unit of work: the range searched for a long run, and the number of points.
+_SEARCH_RANGE = (0.01, 100.0)
+_SEARCH_POINTS = 120
 
-# ---------------------------------------------------------------------------
-# Result types
-# ---------------------------------------------------------------------------
+#: Years added after the reported ones, so that the economy has settled by the end.
+_YEARS_TO_SETTLE = 120
+#: Largest gap allowed between the guessed and the implied capital stock in a reported
+#: year, as a share of it.
+_TOLERANCE = 1e-9
+_MAX_ROUNDS = 500
 
-class SolverStatus(Enum):
-    CONVERGED = "converged"
-    OSCILLATING = "oscillating"
-    MAX_ITER = "max_iterations"
-    FAILED = "failed"
+
+class NoLongRunError(ValueError):
+    """No capital stock lets people live off what the settings leave them."""
 
 
 @dataclass
 class SteadyState:
     """
-    Complete description of an OLG steady state.
+    The economy in the long run, when nothing changes any more.
 
-    All quantities are in model units (normalised so the youngest cohort
-    has population 1; wages and capital are in $T for US calibration).
+    Amounts are in the model's own units, for every person aged 21 and with the growth of
+    wages taken out. Only ratios and changes mean something.
     """
-    # Factor market
-    K: float          # Aggregate capital
-    L: float          # Aggregate effective labour
-    Y: float          # Aggregate output
-    r: float          # Net interest rate
-    w: float          # Wage per efficiency unit
 
-    # Government
-    tau_l: float      # Labour income tax rate (may be endogenous)
-    tau_k: float      # Capital income tax rate
-    tau_ss: float     # SS payroll tax rate
-    ss_benefit: float # Per-retiree SS benefit
-    debt: float       # Publicly-held government debt
+    K: float
+    L: float
+    Y: float
+    r: float
+    w: float
+    #: The general tax on wages that balances the budget, payroll tax not included.
+    tau_l: float
+    tau_k: float
+    tau_ss: float
+    ss_benefit: float
+    debt: float
     gov_spending: float
-
-    # Fiscal aggregates
     total_revenue: float
     ss_outlays: float
-
-    # Household
-    consumption_path: np.ndarray   # c_j for j=0..N-1
-    assets_path: np.ndarray        # a_j for j=0..N
-
-    # Solver metadata
-    iterations: int = 0
-    status: SolverStatus = SolverStatus.CONVERGED
-    residual: float = 0.0
+    consumption: float
+    investment: float
+    #: One person's spending, savings at the start of the year, and taxes less benefits, by
+    #: age from 21.
+    consumption_path: np.ndarray
+    assets_path: np.ndarray
+    net_taxes_path: np.ndarray
 
     @property
     def capital_output_ratio(self) -> float:
-        return self.K / max(self.Y, 1e-10)
+        return self.K / self.Y
 
     @property
     def debt_gdp(self) -> float:
-        return self.debt / max(self.Y, 1e-10)
+        return self.debt / self.Y
 
     @property
     def labor_share(self) -> float:
-        return (self.w * self.L) / max(self.Y, 1e-10)
+        return self.w * self.L / self.Y
+
+    @property
+    def wage_tax_total(self) -> float:
+        """Both taxes on wages: the general one and the payroll tax."""
+        return self.tau_l + self.tau_ss
+
+    @property
+    def unexplained_output(self) -> float:
+        """Output that nobody spends, buys or invests, as a share of GDP."""
+        return (self.Y - self.consumption - self.gov_spending - self.investment) / self.Y
 
 
 @dataclass
 class TransitionPath:
-    """Time path of key variables from baseline to reform steady state."""
-    years: np.ndarray               # Calendar years
-    K_path: np.ndarray              # Capital stock
-    L_path: np.ndarray              # Effective labour
-    Y_path: np.ndarray              # Output
-    r_path: np.ndarray              # Interest rate
-    w_path: np.ndarray              # Wage
-    tau_l_path: np.ndarray          # Labour tax rate
-    debt_path: np.ndarray           # Government debt
-    consumption_paths: list[np.ndarray] = field(default_factory=list)  # Per-period cohort consumption
-    expectations: str = "myopic"    # "myopic" or "perfect_foresight"
-    iterations: int = 0             # Time-path iterations (perfect foresight only)
-    converged: bool = True          # Whether the capital path met its tolerance
-    # Welfare by generation (perfect foresight only): the uniform percentage
-    # change in a generation's baseline consumption over the rest of its life
-    # that is worth as much as the reform.  Keyed by year of birth.
-    cohort_birth_years: np.ndarray | None = None
-    cohort_welfare_pct: np.ndarray | None = None
-
-
-# ---------------------------------------------------------------------------
-# Gauss-Seidel solver
-# ---------------------------------------------------------------------------
-
-class GaussSeidelSolver:
     """
-    Dampened fixed-point iteration for OLG steady state.
+    The economy in each year after a reform, and what the reform does to each generation.
 
-    At each iteration:
-      1. Given K (and L, which is fixed with inelastic supply), compute prices.
-      2. Solve household problem to get K_new.
-      3. Check convergence; update with dampening.
-      4. Detect oscillation; signal if found.
+    Amounts are in the units of ``SteadyState``, so a path without a reform is flat.
     """
 
-    def __init__(self, params):
-        self.params = params
+    years: np.ndarray
+    K_path: np.ndarray
+    L_path: np.ndarray
+    Y_path: np.ndarray
+    r_path: np.ndarray
+    w_path: np.ndarray
+    tau_l_path: np.ndarray
+    debt_path: np.ndarray
+    consumption_path: np.ndarray
+    gov_spending_path: np.ndarray
+    investment_path: np.ndarray
 
-    def _one_step(
-        self,
-        K: float,
-        L: float,
-        debt: float,
-        override_tau_l: float | None = None,
-    ) -> tuple[float, float, float, float, float, float, float, np.ndarray, np.ndarray]:
-        """
-        Single GS step: prices → household → new K.
+    #: Every generation that lives in one of these years, oldest first: its year of birth,
+    #: and what the reform is worth to it, in percent of its spending in each year it has left.
+    cohort_birth_years: np.ndarray
+    cohort_welfare_pct: np.ndarray
 
-        Returns (K_new, L_new, r, w, tau_l, ss_benefit, gov_spending,
-                 consumption_path, assets_path).
-        """
-        p = self.params
-        r, w = factor_prices(K, L, p.alpha, p.delta, p.tfp)
-        Y = output(K, L, p.alpha, p.tfp)
-        ss_benefit = compute_ss_benefit(p.ss_replacement_rate, w)
-        ss_out = compute_ss_outlays(ss_benefit, p.cohort_sizes, p.retirement_age_cohort)
-        G = compute_gov_spending(p.gov_spending_gdp, Y)
+    #: The plan of every generation, and the year of the path in which the plan starts.
+    plans: LifePlans = field(repr=False)
+    plan_start: np.ndarray = field(repr=False)
 
-        if override_tau_l is not None:
-            tau_l = override_tau_l
-        elif p.fiscal_closure == "labor_tax":
-            tau_l = compute_closure_tax_rate(p, Y, w, L, r, K, debt, ss_out)
-        else:
-            tau_l = p.labor_tax_rate
+    iterations: int
+    converged: bool
+    #: People know the prices to come from the day the reform starts.
+    expectations: str = "perfect_foresight"
 
-        K_new, L_new, c_path, a_path = aggregate_household_results(
-            p, r, w, tau_l, p.capital_tax_rate, p.ss_payroll_rate, ss_benefit
-        )
-        return K_new, L_new, r, w, tau_l, ss_benefit, G, c_path, a_path
+    @property
+    def unexplained_output(self) -> np.ndarray:
+        """Output that nobody spends, buys or invests, as a share of GDP in each year."""
+        used = self.consumption_path + self.gov_spending_path + self.investment_path
+        return (self.Y_path - used) / self.Y_path
 
-    def solve(
-        self,
-        K_init: float,
-        L_init: float,
-        debt: float,
-        override_tau_l: float | None = None,
-    ) -> tuple[SteadyState, SolverStatus]:
-        """
-        Run Gauss-Seidel iteration to find steady-state K.
-
-        Parameters
-        ----------
-        K_init, L_init : float
-            Initial guesses.
-        debt : float
-            Government debt (treated as given for fiscal closure calculation).
-        override_tau_l : float | None
-            If provided, skip fiscal closure and use this fixed tax rate.
-
-        Returns
-        -------
-        (SteadyState, SolverStatus)
-        """
-        p = self.params
-        K, L = K_init, L_init
-        theta = p.dampening_gs
-        residuals: list[float] = []
-
-        for it in range(p.max_iter_gs):
-            K_new, L_new, r, w, tau_l, ss_benefit, G, c_path, a_path = \
-                self._one_step(K, L, debt, override_tau_l)
-
-            # Residual = relative change in K
-            resid_K = (K_new - K) / max(abs(K), 1e-10)
-            residuals.append(resid_K)
-
-            if abs(resid_K) < p.tol:
-                # Convergence
-                return self._build_steady_state(
-                    K_new, L_new, r, w, tau_l, ss_benefit, G, debt, c_path, a_path, it + 1
-                ), SolverStatus.CONVERGED
-
-            # Oscillation detection
-            if (it >= p.oscillation_window and
-                    _oscillation_fraction(residuals, p.oscillation_window)
-                    >= p.oscillation_threshold):
-                logger.info(
-                    "GS oscillation detected at iteration %d (resid=%.2e). "
-                    "Switching to Broyden's.", it, resid_K
-                )
-                return self._build_steady_state(
-                    K, L, r, w, tau_l, ss_benefit, G, debt, c_path, a_path, it + 1
-                ), SolverStatus.OSCILLATING
-
-            # Dampened update
-            K = (1.0 - theta) * K + theta * K_new
-            # L is fixed with inelastic labour; update anyway for future use
-            L = L_new
-
-        # Max iterations reached
-        r, w = factor_prices(K, L, p.alpha, p.delta, p.tfp)
-        Y = output(K, L, p.alpha, p.tfp)
-        ss_benefit = compute_ss_benefit(p.ss_replacement_rate, w)
-        G = compute_gov_spending(p.gov_spending_gdp, Y)
-        _, _, _, _, tau_l, ss_benefit, G, c_path, a_path = \
-            self._one_step(K, L, debt, override_tau_l)
-
-        return self._build_steady_state(
-            K, L, r, w, tau_l, ss_benefit, G, debt, c_path, a_path, p.max_iter_gs
-        ), SolverStatus.MAX_ITER
-
-    def _build_steady_state(
-        self, K, L, r, w, tau_l, ss_benefit, G, debt, c_path, a_path, iters
-    ) -> SteadyState:
-        p = self.params
-        Y = output(K, L, p.alpha, p.tfp)
-        ss_out = compute_ss_outlays(ss_benefit, p.cohort_sizes, p.retirement_age_cohort)
-        from .government import compute_tax_revenues
-        total_rev = compute_tax_revenues(w, L, r, K, tau_l, p.capital_tax_rate, p.ss_payroll_rate)
-        resid = abs((aggregate_household_results(
-            p, r, w, tau_l, p.capital_tax_rate, p.ss_payroll_rate, ss_benefit
-        )[0] - K) / max(abs(K), 1e-10))
-        return SteadyState(
-            K=K, L=L, Y=Y, r=r, w=w,
-            tau_l=tau_l, tau_k=p.capital_tax_rate, tau_ss=p.ss_payroll_rate,
-            ss_benefit=ss_benefit, debt=debt, gov_spending=G,
-            total_revenue=total_rev, ss_outlays=ss_out,
-            consumption_path=c_path, assets_path=a_path,
-            iterations=iters, residual=resid,
-        )
-
-
-# ---------------------------------------------------------------------------
-# Broyden's quasi-Newton solver
-# ---------------------------------------------------------------------------
-
-class BroydenSolver:
-    """
-    Good Broyden update for OLG steady-state.
-
-    Treats x = [K] as the unknown (scalar for inelastic labour).
-    For elastic labour generalisation, extend to x = [K, L].
-    """
-
-    def __init__(self, params):
-        self.params = params
-        self._gs = GaussSeidelSolver(params)
-
-    def _F(
-        self,
-        x: np.ndarray,
-        debt: float,
-        override_tau_l: float | None,
-    ) -> np.ndarray:
-        """Residual function F(x) = K_supply(x) - x[0]."""
-        K = float(x[0])
-        p = self.params
-        r, w = factor_prices(K, p._L_labour, p.alpha, p.delta, p.tfp)
-        ss_benefit = compute_ss_benefit(p.ss_replacement_rate, w)
-        Y = output(K, p._L_labour, p.alpha, p.tfp)
-        ss_out = compute_ss_outlays(ss_benefit, p.cohort_sizes, p.retirement_age_cohort)
-        compute_gov_spending(p.gov_spending_gdp, Y)
-
-        if override_tau_l is not None:
-            tau_l = override_tau_l
-        elif p.fiscal_closure == "labor_tax":
-            tau_l = compute_closure_tax_rate(
-                p, Y, w, p._L_labour, r, K, debt, ss_out
-            )
-        else:
-            tau_l = p.labor_tax_rate
-
-        K_new, _, _, _ = aggregate_household_results(
-            p, r, w, tau_l, p.capital_tax_rate, p.ss_payroll_rate, ss_benefit
-        )
-        return np.array([K_new - K])
-
-    def solve(
-        self,
-        K_init: float,
-        L_init: float,
-        debt: float,
-        override_tau_l: float | None = None,
-    ) -> tuple[SteadyState, SolverStatus]:
-        """
-        Run Broyden's method starting from (K_init, L_init).
-        """
-        p = self.params
-        # Store L as a side-channel (inelastic labour is fixed)
-        p._L_labour = L_init
-
-        x = np.array([K_init], dtype=float)
-        F_old = self._F(x, debt, override_tau_l)
-
-        # Initial Jacobian inverse from a finite difference. It used to start
-        # at +1, but F(K) = K_supply(K) − K has dF/dK near −1, so the first
-        # step went the wrong way, to K = 1e-6, and never recovered.
-        h = 1e-4 * max(abs(x[0]), 1e-3)
-        dF = float(self._F(x + h, debt, override_tau_l)[0] - F_old[0]) / h
-        J_inv = np.eye(1) / dF if abs(dF) > 1e-8 else -np.eye(1)
-
-        for it in range(p.max_iter_broyden):
-            dx = -J_inv @ F_old
-            # Keep each step within half of K: a full Newton step from a poor
-            # Jacobian can land on K ≤ 0, where prices are meaningless.
-            dx[0] = float(np.clip(dx[0], -0.5 * x[0], 0.5 * x[0]))
-            x_new = x + dx
-            x_new[0] = max(x_new[0], 1e-6)  # K must be positive
-
-            F_new = self._F(x_new, debt, override_tau_l)
-
-            # Convergence check
-            if np.max(np.abs(F_new)) < p.tol:
-                K_sol = float(x_new[0])
-                return self._build_ss(K_sol, L_init, debt, override_tau_l, it + 1,
-                                      SolverStatus.CONVERGED)
-
-            # Good Broyden update of J^{-1}
-            delta_x = x_new - x
-            delta_F = F_new - F_old
-            denom = float(delta_x @ J_inv @ delta_F)
-            if abs(denom) > 1e-15:
-                J_inv = J_inv + np.outer(
-                    delta_x - J_inv @ delta_F, delta_x @ J_inv
-                ) / denom
-
-            x = x_new
-            F_old = F_new
-
-        # Max iterations
-        K_sol = float(x[0])
-        return self._build_ss(K_sol, L_init, debt, override_tau_l,
-                              p.max_iter_broyden, SolverStatus.MAX_ITER)
-
-    def _build_ss(self, K, L, debt, override_tau_l, iters, status) -> tuple[SteadyState, SolverStatus]:
-        p = self.params
-        r, w = factor_prices(K, L, p.alpha, p.delta, p.tfp)
-        Y = output(K, L, p.alpha, p.tfp)
-        ss_benefit = compute_ss_benefit(p.ss_replacement_rate, w)
-        ss_out = compute_ss_outlays(ss_benefit, p.cohort_sizes, p.retirement_age_cohort)
-        G = compute_gov_spending(p.gov_spending_gdp, Y)
-        if override_tau_l is not None:
-            tau_l = override_tau_l
-        elif p.fiscal_closure == "labor_tax":
-            tau_l = compute_closure_tax_rate(p, Y, w, L, r, K, debt, ss_out)
-        else:
-            tau_l = p.labor_tax_rate
-        K_new, _, c_path, a_path = aggregate_household_results(
-            p, r, w, tau_l, p.capital_tax_rate, p.ss_payroll_rate, ss_benefit
-        )
-        from .government import compute_tax_revenues
-        total_rev = compute_tax_revenues(w, L, r, K, tau_l, p.capital_tax_rate, p.ss_payroll_rate)
-        resid = abs(K_new - K) / max(abs(K), 1e-10)
-        return SteadyState(
-            K=K, L=L, Y=Y, r=r, w=w,
-            tau_l=tau_l, tau_k=p.capital_tax_rate, tau_ss=p.ss_payroll_rate,
-            ss_benefit=ss_benefit, debt=debt, gov_spending=G,
-            total_revenue=total_rev, ss_outlays=ss_out,
-            consumption_path=c_path, assets_path=a_path,
-            iterations=iters, residual=resid,
-            status=status,
-        ), status
-
-
-# ---------------------------------------------------------------------------
-# Auto solver: GS → Broyden on oscillation
-# ---------------------------------------------------------------------------
 
 class OLGSolver:
-    """
-    Unified solver that runs Gauss-Seidel first and auto-switches to
-    Broyden's quasi-Newton if GS detects oscillation.
+    """Finds long runs and paths for one set of inputs."""
 
-    This handles both small/marginal policy changes (GS is sufficient)
-    and large shocks (SS repeal, full TCJA expiration) where GS may fail
-    to converge.
-    """
-
-    def __init__(self, params):
+    def __init__(self, params: OLGParameters):
         self.params = params
-        self._gs = GaussSeidelSolver(params)
-        self._broyden = BroydenSolver(params)
+
+    # ------------------------------------------------------------------
+    # The long run
+    # ------------------------------------------------------------------
+
+    def _live_forever_at(
+        self, settings: FiscalSettings, capital: np.ndarray, debt: float | None
+    ) -> tuple[Economy, LifePlans]:
+        """The economy at each capital stock, and the life a person would plan if it stayed there."""
+        economy = economy_at(self.params, settings, capital, debt)
+        one_each = np.arange(capital.size)
+        with np.errstate(all="ignore"):  # Capital stocks nobody could live at are sorted out below.
+            plans = plan_lives(
+                self.params,
+                economy,
+                met=np.repeat(one_each[:, None], self.params.n_cohorts, axis=1),
+                first_stage=np.zeros_like(one_each),
+                savings=np.zeros(capital.size),
+            )
+        return economy, plans
+
+    def unmet_savings(
+        self, settings: FiscalSettings, capital: np.ndarray, debt: float | None = None
+    ) -> np.ndarray:
+        """What people want to hold beyond the capital stock and the debt. NaN where no life works."""
+        economy, plans = self._live_forever_at(settings, capital, debt)
+        possible = (
+            (plans.resources > 0) & (economy.wage_tax_total < 1.0) & (economy.gross_return > 0)
+        )
+        wanted = plans.savings @ self.params.cohort_sizes
+        return np.where(possible, wanted - capital - economy.debt, np.nan)
+
+    def long_run_capital(
+        self, settings: FiscalSettings | None = None, debt: float | None = None
+    ) -> list[float]:
+        """
+        Every long run, the one with the least capital first.
+
+        A long run is a capital stock below which people want to hold more than there is, and
+        above which they want to hold less. ``debt`` is as in ``government.economy_at``.
+        """
+        settings = settings or self.params.settings
+        tried = self.params.labor * np.geomspace(*_SEARCH_RANGE, _SEARCH_POINTS)
+        unmet = self.unmet_savings(settings, tried, debt)
+
+        found = []
+        for i in np.flatnonzero((unmet[:-1] > 0) & (unmet[1:] <= 0)):
+            low, high = tried[i], tried[i + 1]
+            for _ in range(60):
+                middle = 0.5 * (low + high)
+                if self.unmet_savings(settings, np.array([middle]), debt)[0] > 0:
+                    low = middle
+                else:
+                    high = middle
+            found.append(float(0.5 * (low + high)))
+        return found
 
     def solve_steady_state(
-        self,
-        K_init: float | None = None,
-        debt: float | None = None,
-        override_tau_l: float | None = None,
-        force_broyden: bool = False,
+        self, settings: FiscalSettings | None = None, debt: float | None = None
     ) -> SteadyState:
         """
-        Solve for OLG steady state.
+        The long run under the given settings.
 
-        Parameters
-        ----------
-        K_init : float | None
-            Initial capital guess.  Defaults to 3× labour-weighted output.
-        debt : float | None
-            Government debt.  Defaults to params.initial_debt_gdp × Y.
-        override_tau_l : float | None
-            Fix labour tax rate (bypass fiscal closure).
-        force_broyden : bool
-            Skip GS and go straight to Broyden's (useful for large shocks).
+        Leave ``debt`` out for the starting point, where it is a share of the model's own GDP.
+        For a reform pass the debt of the starting point, which the budget holds on to. With
+        more than one long run this would be the one with the most capital.
 
-        Returns
-        -------
-        SteadyState (converged or best available).
+        Raises ``NoLongRunError`` when there is none.
         """
         p = self.params
+        settings = settings or p.settings
+        candidates = self.long_run_capital(settings, debt)
+        if not candidates:
+            raise NoLongRunError("I found no long run for these settings.")
 
-        # Compute labour (inelastic — fixed by demographics)
-        L = float(np.dot(p.cohort_sizes[:p.retirement_age_cohort], p.earnings_profile))
-
-        # Initial capital guess
-        if K_init is None:
-            # K/Y ≈ 3 target; Y ≈ A·K^α·L^(1−α), use approximate Y ~ 1
-            # Start with capital-labour ratio implied by modified golden rule
-            from .firm import modified_golden_rule_capital
-            K_init = modified_golden_rule_capital(
-                L, p.alpha, p.delta, p.beta, p.sigma, p.tfp
-            )
-        K_init = max(K_init, 1e-3)
-
-        # Initial debt
-        if debt is None:
-            # Use a rough output estimate to set initial debt
-            from .firm import output
-            Y_approx = output(K_init, L, p.alpha, p.tfp)
-            debt = p.initial_debt_gdp * Y_approx
-
-        if force_broyden:
-            ss, status = self._broyden.solve(K_init, L, debt, override_tau_l)
-            logger.info("Broyden (forced): status=%s, K=%.4f, iter=%d", status, ss.K, ss.iterations)
-            if status == SolverStatus.CONVERGED:
-                return ss
-            # Fall back to Gauss-Seidel rather than return an unsolved state.
-            ss_gs, status_gs = self._gs.solve(K_init, L, debt, override_tau_l)
-            logger.info("GS (after Broyden): status=%s, K=%.4f", status_gs, ss_gs.K)
-            return ss_gs if status_gs == SolverStatus.CONVERGED else ss
-
-        # Try Gauss-Seidel first
-        ss_gs, status_gs = self._gs.solve(K_init, L, debt, override_tau_l)
-        logger.info("GS: status=%s, K=%.4f, iter=%d, resid=%.2e",
-                    status_gs, ss_gs.K, ss_gs.iterations, ss_gs.residual)
-
-        if status_gs == SolverStatus.CONVERGED:
-            return ss_gs
-
-        # GS oscillated or hit max iterations → switch to Broyden's
-        logger.info("Switching to Broyden's (GS status=%s).", status_gs)
-        ss_br, status_br = self._broyden.solve(
-            ss_gs.K, ss_gs.L, debt, override_tau_l
+        economy, plans = self._live_forever_at(settings, np.array(candidates[-1:]), debt)
+        capital = candidates[-1]
+        return SteadyState(
+            K=capital,
+            L=p.labor,
+            Y=float(economy.output[0]),
+            r=float(economy.interest_rate[0]),
+            w=float(economy.wage[0]),
+            tau_l=float(economy.wage_tax[0]),
+            tau_k=settings.capital_tax,
+            tau_ss=settings.payroll_tax,
+            ss_benefit=float(economy.benefit[0]),
+            debt=float(economy.debt[0]),
+            gov_spending=float(economy.purchases[0]),
+            total_revenue=float(economy.revenue[0]),
+            ss_outlays=float(economy.benefits_paid[0]),
+            consumption=float(plans.spending[0] @ p.cohort_sizes),
+            investment=(p.growth_factor - 1.0 + p.delta) * capital,
+            consumption_path=plans.spending[0],
+            assets_path=plans.savings[0],
+            net_taxes_path=plans.net_taxes[0],
         )
-        logger.info("Broyden: status=%s, K=%.4f, iter=%d, resid=%.2e",
-                    status_br, ss_br.K, ss_br.iterations, ss_br.residual)
-        return ss_br
 
-    def compute_transition_path(
+    # ------------------------------------------------------------------
+    # The path
+    # ------------------------------------------------------------------
+
+    def solve_transition(
         self,
-        baseline_ss: SteadyState,
-        reform_policy_fn: Callable[[int], dict],
+        start: SteadyState,
+        end: SteadyState,
+        settings: FiscalSettings,
         start_year: int = 2026,
     ) -> TransitionPath:
         """
-        Compute the transition path from the baseline steady state after a
-        policy reform, using myopic expectations (households see current prices
-        and assume they persist).
+        The path from ``start`` to ``end`` when ``settings`` apply from the first year on.
 
-        Parameters
-        ----------
-        baseline_ss : SteadyState
-            Starting point of the transition.
-        reform_policy_fn : callable(t) → dict
-            Returns a dict with override fiscal parameters at transition period t.
-            Keys: 'tau_l', 'tau_k', 'tau_ss', 'ss_replacement_rate', etc.
-            Values of None mean "use baseline params".
-        start_year : int
-            Calendar year of the first transition period.
-
-        Returns
-        -------
-        TransitionPath
+        The capital stock of the first year and what everyone has saved are the ones from
+        before the reform. The debt stays at its starting level.
         """
         p = self.params
-        T = p.transition_years
-        years = np.arange(start_year, start_year + T)
+        ages, shown = p.n_cohorts, p.transition_years
+        horizon = shown + _YEARS_TO_SETTLE
 
-        K_path = np.empty(T)
-        L_path = np.empty(T)
-        Y_path = np.empty(T)
-        r_path = np.empty(T)
-        w_path = np.empty(T)
-        tau_l_path = np.empty(T)
-        debt_path = np.empty(T)
+        # Generations, oldest first: the ones alive at the start, then a new one each year.
+        plan_start = np.concatenate([np.zeros(ages, dtype=int), np.arange(1, horizon)])
+        first_stage = np.concatenate([np.arange(ages)[::-1], np.zeros(horizon - 1, dtype=int)])
+        savings = np.concatenate([start.assets_path[::-1], np.zeros(horizon - 1)])
 
-        K = baseline_ss.K
-        L = baseline_ss.L
-        debt = baseline_ss.debt
+        # The year in which each part of a plan falls. After the horizon nothing changes.
+        year = plan_start[:, None] + np.arange(ages)
+        met = np.minimum(year, horizon - 1)
+        stage = first_stage[:, None] + np.arange(ages)
+        counted = (stage < ages) & (year < horizon)
+        people = p.cohort_sizes[stage[counted]]
 
-        # Dampening factor for transition updates — same principle as the
-        # Gauss-Seidel steady-state solver.  Without dampening, myopic
-        # forward-shooting can produce wild K oscillations.
-        theta = p.dampening_gs
-        # Maximum relative step size per period (prevents explosive jumps)
-        _MAX_REL_STEP = 0.25
-
-        for t in range(T):
-            overrides = reform_policy_fn(t)
-            tau_l_ov = overrides.get("tau_l")
-            tau_k = overrides.get("tau_k", p.capital_tax_rate)
-            tau_ss = overrides.get("tau_ss", p.ss_payroll_rate)
-            ss_rep = overrides.get("ss_replacement_rate", p.ss_replacement_rate)
-
-            from .firm import factor_prices as fp
-            from .firm import output as out
-            r, w = fp(K, L, p.alpha, p.delta, p.tfp)
-            Y = out(K, L, p.alpha, p.tfp)
-            ss_benefit = w * ss_rep
-            ss_out = compute_ss_outlays(ss_benefit, p.cohort_sizes, p.retirement_age_cohort)
-            G = compute_gov_spending(p.gov_spending_gdp, Y)
-
-            if tau_l_ov is not None:
-                tau_l = tau_l_ov
-            elif p.fiscal_closure == "labor_tax":
-                tau_l = compute_closure_tax_rate(
-                    p, Y, w, L, r, K, debt, ss_out, tau_k=tau_k, tau_ss=tau_ss
-                )
-            else:
-                tau_l = p.labor_tax_rate
-
-            K_new, L_new, _c_path, _a_path = aggregate_household_results(
-                p, r, w, tau_l, tau_k, tau_ss, ss_benefit
+        def by_year(amounts: np.ndarray) -> np.ndarray:
+            """Add up what one person has or does over everyone alive in each year."""
+            return np.bincount(
+                year[counted], weights=amounts[counted] * people, minlength=horizon
             )
 
-            # Debt dynamics
-            from .government import compute_debt_next_period, compute_tax_revenues
-            total_rev = compute_tax_revenues(w, L, r, K, tau_l, tau_k, tau_ss)
-            # Aggregates are per effective worker (the steady state is
-            # stationary), so debt is detrended by growth. Without it the
-            # closure's B·(r − g) surplus lets debt grow at g every period,
-            # and even an unreformed path drifts away from its steady state.
-            debt_new = compute_debt_next_period(debt, r, G, ss_out, total_rev) / (
-                1.0 + p.pop_growth + p.tfp_growth
-            )
+        first_guess = min(40, shown)
+        capital = np.full(horizon, end.K)
+        capital[: first_guess + 1] = np.linspace(start.K, end.K, first_guess + 1)
 
-            K_path[t] = K
-            L_path[t] = L
-            Y_path[t] = Y
-            r_path[t] = r
-            w_path[t] = w
-            tau_l_path[t] = tau_l
-            debt_path[t] = debt
+        implied = capital
+        rounds, agreed = 0, False
+        while not agreed and rounds < _MAX_ROUNDS:
+            rounds += 1
+            capital = 0.5 * (capital + implied)
+            economy = economy_at(p, settings, capital, start.debt)
+            plans = plan_lives(p, economy, met, first_stage, savings)
+            implied = by_year(plans.savings) - start.debt
+            implied[0] = start.K
+            gap = np.max(np.abs(implied[:shown] / capital[:shown] - 1.0))
+            agreed = bool(gap < _TOLERANCE)
 
-            # Dampened update with step-size limiter to prevent oscillation.
-            # Guard against non-finite K values so NaN/Inf cannot propagate.
-            if not np.isfinite(K_new):
-                logger.warning(
-                    "Transition t=%d: non-finite K_new=%s; keeping prior K=%.6g",
-                    t, K_new, K,
-                )
-                K_new = K
-            # 1. Apply dampening: blend old and new K.
-            K_blended = (1.0 - theta) * K + theta * K_new
-            # 2. Clamp the relative step to ±_MAX_REL_STEP of current K.
-            K_floor = K * (1.0 - _MAX_REL_STEP)
-            K_ceil = K * (1.0 + _MAX_REL_STEP)
-            K_next = max(np.clip(K_blended, K_floor, K_ceil), 1e-6)
-            if not np.isfinite(K_next):
-                logger.error(
-                    "Transition t=%d: non-finite K_next after clamp; "
-                    "falling back to prior K=%.6g", t, K,
-                )
-                K_next = max(K, 1e-6)
-            elif abs(K_new - K) / max(abs(K), 1e-10) > 1.0:
-                logger.warning(
-                    "Transition t=%d: K_new=%.2f vs K=%.2f (>100%% step), "
-                    "clamped to %.2f", t, K_new, K, K_next,
-                )
-            K = K_next
-            L = L_new
-            debt = debt_new
-
-        return TransitionPath(
-            years=years,
-            K_path=K_path,
-            L_path=L_path,
-            Y_path=Y_path,
-            r_path=r_path,
-            w_path=w_path,
-            tau_l_path=tau_l_path,
-            debt_path=debt_path,
-        )
-
-
-    def compute_transition_path_foresight(
-        self,
-        baseline_ss: SteadyState,
-        reform_policy_fn: Callable[[int], dict],
-        start_year: int = 2026,
-        reform_ss: SteadyState | None = None,
-        tol: float = 1e-7,
-        max_iter: int = 500,
-        damping: float = 0.4,
-    ) -> TransitionPath:
-        """
-        Perfect-foresight transition, solved cohort by cohort.
-
-        The economy starts in ``baseline_ss`` with its capital stock and every
-        generation's assets already in place.  The reform is announced and
-        takes effect in period 0.  Given a guess of the capital path, factor
-        prices, the fiscal closure and debt follow period by period; each
-        generation alive in period 0 re-plans the rest of its life from the
-        assets it holds, and each later generation plans its whole life, all
-        against the whole future price path.  Their savings give a new capital
-        path, and the guess is updated (damped) until the two agree.
-
-        The window is ``transition_years`` long; prices are computed for a
-        further ``n_cohorts`` years so the last generations in the window can
-        plan, and held at their final values beyond that.
-
-        Welfare is reported for every generation alive in period 0 and every
-        generation that enters in the window, as a consumption equivalent of
-        the rest of its life.
-        """
-        from .government import compute_debt_next_period, compute_tax_revenues
-
-        p = self.params
-        T = p.transition_years
-        N = p.n_cohorts
-        R_ret = p.retirement_age_cohort
-        H = T + N
-        n = p.cohort_sizes
-        eps = p.earnings_profile
-        L = baseline_ss.L
-        growth = 1.0 + p.pop_growth + p.tfp_growth
-
-        policies = [reform_policy_fn(t) for t in range(H)]
-        tau_k = np.array([q.get("tau_k", p.capital_tax_rate) for q in policies], dtype=float)
-        tau_ss = np.array([q.get("tau_ss", p.ss_payroll_rate) for q in policies], dtype=float)
-        rep = np.array(
-            [q.get("ss_replacement_rate", p.ss_replacement_rate) for q in policies], dtype=float
-        )
-        tau_l_fixed = [q.get("tau_l") for q in policies]
-
-        # Initial guess: a straight line to the reform steady state over half
-        # the window, flat after.  Period-0 capital is predetermined.
-        K_end = reform_ss.K if reform_ss is not None else baseline_ss.K
-        ramp = min(T // 2, H - 1) or 1
-        K = np.full(H, K_end, dtype=float)
-        K[: ramp + 1] = np.linspace(baseline_ss.K, K_end, ramp + 1)
-        K[0] = baseline_ss.K
-
-        def prices(K_path: np.ndarray) -> dict[str, np.ndarray]:
-            r = np.empty(H)
-            w = np.empty(H)
-            Y = np.empty(H)
-            tau_l = np.empty(H)
-            debt = np.empty(H)
-            B = baseline_ss.debt
-            for t in range(H):
-                r[t], w[t] = factor_prices(K_path[t], L, p.alpha, p.delta, p.tfp)
-                Y[t] = output(K_path[t], L, p.alpha, p.tfp)
-                ss_out = compute_ss_outlays(rep[t] * w[t], n, R_ret)
-                G = compute_gov_spending(p.gov_spending_gdp, Y[t])
-                if tau_l_fixed[t] is not None:
-                    tau_l[t] = tau_l_fixed[t]
-                elif p.fiscal_closure == "labor_tax":
-                    tau_l[t] = compute_closure_tax_rate(
-                        p, Y[t], w[t], L, r[t], K_path[t], B, ss_out,
-                        tau_k=tau_k[t], tau_ss=tau_ss[t],
-                    )
-                else:
-                    tau_l[t] = p.labor_tax_rate
-                debt[t] = B
-                revenue = compute_tax_revenues(
-                    w[t], L, r[t], K_path[t], tau_l[t], tau_k[t], tau_ss[t]
-                )
-                B = compute_debt_next_period(B, r[t], G, ss_out, revenue) / growth
-            return {"r": r, "w": w, "Y": Y, "tau_l": tau_l, "debt": debt}
-
-        def plan(px: dict[str, np.ndarray], t0: int, j0: int, a0: float):
-            """Generation at stage j0 in period t0: its plan for stages j0..N-1."""
-            times = np.minimum(np.arange(t0, t0 + N - j0), H - 1)
-            stages = np.arange(j0, N)
-            gross = 1.0 + px["r"][times] * (1.0 - tau_k[times])
-            income = np.where(
-                stages < R_ret,
-                px["w"][times]
-                * (1.0 - px["tau_l"][times] - tau_ss[times])
-                * eps[np.minimum(stages, R_ret - 1)],
-                rep[times] * px["w"][times],
-            )
-            return solve_remaining_life(p.sigma, p.beta, gross, income, a0)
-
-        def generations():
-            # (period of first decision, stage then, assets then)
-            for j0 in range(N):
-                yield 0, j0, float(baseline_ss.assets_path[j0])
-            for t0 in range(1, H):
-                yield t0, 0, 0.0
-
-        iterations = 0
-        converged = False
-        for iterations in range(1, max_iter + 1):
-            px = prices(K)
-            savings = np.zeros(H)
-            for t0, j0, a0 in generations():
-                _c, a = plan(px, t0, j0, a0)
-                span = min(N - j0, H - t0)
-                savings[t0 : t0 + span] += n[j0 : j0 + span] * a[1 : span + 1]
-            K_new = np.empty(H)
-            K_new[0] = baseline_ss.K
-            K_new[1:] = savings[:-1]
-            # Converge on the reported window; the tail only lets the last
-            # generations in it plan.
-            gap = float(np.max(np.abs(K_new[:T] - K[:T]) / np.maximum(K[:T], 1e-10)))
-            if not np.all(np.isfinite(K_new)):
-                logger.warning("Foresight transition: non-finite capital at iteration %d", iterations)
-                break
-            if gap < tol:
-                K = K_new
-                converged = True
-                break
-            K = (1.0 - damping) * K + damping * K_new
-            K[0] = baseline_ss.K
-
-        px = prices(K)
+        converged = agreed and bool(np.all(plans.resources > 0))
         if not converged:
-            logger.warning(
-                "Foresight transition did not converge in %d iterations", iterations
+            logger.warning("No path to the new long run after %d rounds.", rounds)
+
+        # What each generation would have spent without the reform, at the same ages.
+        without = start.consumption_path[np.minimum(stage, ages - 1)]
+        wage_growth = (1.0 + p.wage_growth) ** np.arange(ages)
+        with np.errstate(all="ignore"):
+            welfare = consumption_equivalent(
+                plans.spending * wage_growth, without * wage_growth, p.sigma, p.beta, plans.alive
             )
 
-        # Welfare by generation, over the rest of each generation's life.
-        birth_years = []
-        welfare = []
-        base_c = baseline_ss.consumption_path
-        for t0, j0, a0 in generations():
-            if t0 >= T:
-                break
-            c, _a = plan(px, t0, j0, a0)
-            birth_years.append(start_year + t0 - j0 - 21)
-            welfare.append(
-                100.0 * consumption_equivalent(c, base_c[j0:], p.sigma, p.beta)
-            )
-        order = np.argsort(birth_years)
-
+        in_view = plan_start < shown
         return TransitionPath(
-            years=np.arange(start_year, start_year + T),
-            K_path=K[:T].copy(),
-            L_path=np.full(T, L),
-            Y_path=px["Y"][:T].copy(),
-            r_path=px["r"][:T].copy(),
-            w_path=px["w"][:T].copy(),
-            tau_l_path=px["tau_l"][:T].copy(),
-            debt_path=px["debt"][:T].copy(),
-            expectations="perfect_foresight",
-            iterations=iterations,
+            years=np.arange(start_year, start_year + shown),
+            K_path=capital[:shown],
+            L_path=np.full(shown, p.labor),
+            Y_path=economy.output[:shown],
+            r_path=economy.interest_rate[:shown],
+            w_path=economy.wage[:shown],
+            tau_l_path=economy.wage_tax[:shown],
+            debt_path=economy.debt[:shown],
+            consumption_path=by_year(plans.spending)[:shown],
+            gov_spending_path=economy.purchases[:shown],
+            investment_path=(
+                p.growth_factor * capital[1 : shown + 1] - (1.0 - p.delta) * capital[:shown]
+            ),
+            cohort_birth_years=(start_year - FIRST_AGE + plan_start - first_stage)[in_view],
+            cohort_welfare_pct=100.0 * welfare[in_view],
+            plans=plans,
+            plan_start=plan_start,
+            iterations=rounds,
             converged=converged,
-            cohort_birth_years=np.asarray(birth_years, dtype=int)[order],
-            cohort_welfare_pct=np.asarray(welfare, dtype=float)[order],
         )
-
-
-# ---------------------------------------------------------------------------
-# Helper
-# ---------------------------------------------------------------------------
-
-def _oscillation_fraction(residuals: list[float], window: int) -> float:
-    """
-    Fraction of sign-changes in the last ``window`` residuals.
-
-    A high fraction (near 0.5) indicates the iteration is oscillating
-    rather than converging monotonically.
-    """
-    recent = residuals[-window:]
-    if len(recent) < 2:
-        return 0.0
-    signs = np.sign(recent)
-    n_changes = int(np.sum(signs[1:] != signs[:-1]))
-    return n_changes / max(len(recent) - 1, 1)

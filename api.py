@@ -1694,11 +1694,21 @@ def score_views(
 
 
 class OLGRequest(BaseModel):
-    """A long-run reform for the overlapping-generations model, as fractions."""
+    """A long-run reform for the generational model, as fractions."""
 
     capital_tax_rate: float = Field(0.30, ge=0.05, le=0.60, description="Tax rate on capital income")
-    payroll_tax_rate: float = Field(0.124, ge=0.0, le=0.20, description="Social Security payroll tax rate")
-    replacement_rate: float = Field(0.40, ge=0.0, le=0.80, description="Social Security replacement rate")
+    payroll_tax_rate: float = Field(
+        0.124,
+        ge=0.0,
+        le=0.20,
+        description=(
+            "Social Security payroll tax rate. It changes no result: the general tax on wages, "
+            "which balances the budget, falls by as much as this one rises."
+        ),
+    )
+    replacement_rate: float = Field(
+        0.40, ge=0.0, le=0.80, description="Social Security benefit as a share of the average wage"
+    )
 
 
 @app.post("/olg")
@@ -1707,9 +1717,10 @@ def olg_reform(
     _api_key_label: str = Depends(require_api_key),
 ) -> dict[str, Any]:
     """
-    The app's Generational tab: a 30-period Auerbach-Kotlikoff model run
-    against its own baseline. Long-run results carry wide uncertainty; the
-    model is separate from the ten-year scorer.
+    What a reform does to output and to each generation, in a model of 55
+    generations (Auerbach-Kotlikoff) that starts from its own baseline. The
+    results carry wide uncertainty, and the model is separate from the
+    ten-year scorer.
     """
     from fiscal_model.result_views import olg_view
 

@@ -1,57 +1,41 @@
 """
-OLG Model Package — Auerbach-Kotlikoff 55-cohort overlapping generations.
+The generational model: 55 generations, ages 21 to 75, that work, save and retire.
 
 Quick start
 -----------
-    from fiscal_model.models.olg import OLGModel, OLGParameters
+    from fiscal_model.models.olg import OLGModel
 
-    model = OLGModel()
-    baseline = model.get_baseline()
-    result = model.analyze_policy(
-        reform_overrides={"tau_k": 0.35},  # +5 pp capital tax
-        policy_name="Biden Corporate 28%",
-    )
+    # The tax on capital income goes from 30% to 35%.
+    result = OLGModel().analyze_policy({"tau_k": 0.35}, policy_name="Capital tax at 35%")
     print(result.summary())
 
-Module layout
--------------
-parameters.py          — OLGParameters dataclass
-household.py           — CRRA household optimization (Euler equation)
-firm.py                — Cobb-Douglas firm, factor prices
-government.py          — Government budget, SS, fiscal closure
-solver.py              — Gauss-Seidel + Broyden quasi-Newton solvers
-model.py               — OLGModel orchestrator
-generational_accounting.py — AKG generational accounts
-calibration.py         — Beta calibration, BLS age-earnings, validation
+Modules
+-------
+parameters.py               the inputs, and where each comes from
+calibration.py              the discount factor, set so that capital is 3.0 times GDP
+firm.py                     what capital and work produce, and what each is paid
+government.py               the budget, and the tax on wages that balances it
+household.py                what each generation spends and saves
+solver.py                   the long run, and the path to it
+generational_accounting.py  taxes less benefits by age
+model.py                    all of it in one object
+pwbm_model.py               the model behind the interface of the macro models
+simple.py                   a separate two-parameter model for the classroom
 """
 
-from .calibration import (
-    build_age_earnings_profile,
-    calibrate_beta,
-    print_calibration_report,
-    validate_calibration,
-)
+from .calibration import calibrate_beta
 from .firm import factor_prices, output
-from .generational_accounting import GenerationalAccounting, GenerationalAccounts
-from .household import aggregate_household_results, solve_household
+from .generational_accounting import GenerationalAccounts, generational_accounts
 from .model import OLGModel, OLGPolicyResult
-from .parameters import OLGParameters
+from .parameters import FiscalSettings, OLGParameters
 from .pwbm_model import OLGMacroResult, PWBMModel
 from .simple import OLGParams, OLGResult, SimpleOLGModel
-from .solver import (
-    BroydenSolver,
-    GaussSeidelSolver,
-    OLGSolver,
-    SolverStatus,
-    SteadyState,
-    TransitionPath,
-)
+from .solver import NoLongRunError, OLGSolver, SteadyState, TransitionPath
 
 __all__ = [
-    "BroydenSolver",
-    "GaussSeidelSolver",
-    "GenerationalAccounting",
+    "FiscalSettings",
     "GenerationalAccounts",
+    "NoLongRunError",
     "OLGMacroResult",
     "OLGModel",
     "OLGParameters",
@@ -61,15 +45,10 @@ __all__ = [
     "OLGSolver",
     "PWBMModel",
     "SimpleOLGModel",
-    "SolverStatus",
     "SteadyState",
     "TransitionPath",
-    "aggregate_household_results",
-    "build_age_earnings_profile",
     "calibrate_beta",
     "factor_prices",
+    "generational_accounts",
     "output",
-    "print_calibration_report",
-    "solve_household",
-    "validate_calibration",
 ]

@@ -212,11 +212,7 @@ ALLOWED_TOKENS: dict[str, str] = {
 }
 
 # Exact string constants that must stay unchanged, each with a one-line reason.
-ALLOWED_STRINGS: dict[str, str] = {
-    "Labour share (wL/Y)": (
-        "Calibration dict key in fiscal_model/models/olg/calibration.py asserted by tests/test_olg.py."
-    ),
-}
+ALLOWED_STRINGS: dict[str, str] = {}
 
 _URL_RE = re.compile(r"https?://[^\s\"'<>)]+")
 _TOKEN_RE = re.compile(r"[A-Za-z][A-Za-z0-9_-]*")
