@@ -371,7 +371,11 @@ give the 4% and the 13%.
 
 * **Two searches for one solution.** Each class has ten equations and one solution. A search that
   starts from a narrow spread can stop at a wrong one, so it starts from a spread of 1.0 and fails
-  when any equation is off by more than one in a million.
+  when any equation is off by more than one in a million. (December 26: 1.0 was too narrow itself.
+  One of GitHub's machines found no fit for the $1 million class, and here a change in the last
+  digits of the start was enough to fail half the time. The search starts from 1.5 now. It finds the
+  same solution every time, also when each starting value moves at random by about 5%. The file and
+  the scores did not change.)
 * **The gift rules matter more for the raised cap.** Keeping it after 2029 costs 6% to 14% less with
   them, in the same rough test as §4.3's. Its page says so.
 * **Two rows now run on their documents' own years.** Rows that run on other years than their

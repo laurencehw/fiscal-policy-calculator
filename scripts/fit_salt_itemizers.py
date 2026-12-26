@@ -81,8 +81,9 @@ EXACT_FROM = 30_000.0
 #: Where the search for the spread of taxes starts. The taxes allowed fall as the
 #: spread widens, so one spread fits. But among high incomes with a narrow spread
 #: nearly every list is over the cap, and the taxes allowed hardly move. A search
-#: that starts there does not get out, so this one starts wide.
-FIRST_SPREAD = 1.0
+#: that gets there does not come out, so this one starts wide. From 1.0, the last
+#: digits of a machine's arithmetic decided whether the $1 million class got there.
+FIRST_SPREAD = 1.5
 
 #: Groups of equal size for income, and for state and local taxes.
 SLICES, CELLS = 8, 24

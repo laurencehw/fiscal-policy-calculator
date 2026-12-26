@@ -48,6 +48,7 @@ from fiscal_model.tax_expenditures_core import (
     salt_cap_in_year,
     salt_cap_schedule,
 )
+from scripts import fit_salt_itemizers
 from scripts.fit_salt_itemizers import (
     EXACT_FROM,
     SPREAD_USED_FROM,
@@ -191,6 +192,15 @@ def _within_9_percent(published: float, rel: float):
 
 def test_a_new_fit_gives_the_file(classes):
     assert differences(table(classes, fit_all(classes)), FIT_PATH) == []
+
+
+@pytest.mark.parametrize("first_spread", [1.25, 2.0, 3.0])
+def test_the_search_does_not_depend_on_where_it_starts(classes, fits_on_file, monkeypatch, first_spread):
+    """The $1 million class has a wrong place to stop, and the start has to be well away from it."""
+    monkeypatch.setattr(fit_salt_itemizers, "FIRST_SPREAD", first_spread)
+    million = next(i for i, c in enumerate(classes) if c.floor == fit_salt_itemizers.SPREAD_FROM)
+    fit = fit_salt_itemizers.fit_class(classes[million])
+    assert fit.taxes_spread == pytest.approx(fits_on_file[million].taxes_spread, abs=1e-6)
 
 
 def test_the_module_counts_2023_as_the_irs_did(classes):
