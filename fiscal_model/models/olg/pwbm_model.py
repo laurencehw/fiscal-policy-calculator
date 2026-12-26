@@ -164,7 +164,8 @@ class PWBMModel(MacroModelAdapter):
             revenue_feedback_billions=(
                 gdp_pct / 100.0 * self._baseline_gdp * _REVENUE_PER_DOLLAR_OF_GDP
             ),
-            # The model's budget always balances, so its debt never moves.
+            # The model's tax on wages keeps debt on its starting path, so no reform adds
+            # to what has to be paid interest on.
             interest_cost_billions=np.zeros(n),
             olg_result=olg_result,
             confidence_label=self.CONFIDENCE_LABEL,
