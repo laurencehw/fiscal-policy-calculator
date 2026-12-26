@@ -245,3 +245,31 @@ version's figures in §4.2, I look for the fault before I score anything.
 4. The law, incomes and years of each row, declared in one commit and scored in the next.
 5. The pages, the rows' texts, the gap notes as drafts, and a section on the Methods page.
 6. Erratum, changelog, docs, Ask, export, website, outturn.
+
+## 8. The two unread checks
+
+*December 26, 2026, with the module committed (`ec57ed00`) and before any proposal is scored
+with it.*
+
+**1. The Joint Committee's December 2024 list.** Read
+([PDF](https://www.jct.gov/getattachment/765709fb-9a4b-430a-8f9e-4d342ec97f7e/x-48-24.pdf), Table 1,
+report p. 31). It has one line for all nonbusiness state and local taxes, on CBO's February 2024
+revenue baseline and law through November 1, 2024. The method uses the incomes in CBO's June 2024
+update.
+
+| Fiscal year | 2026 | 2027 | 2028 | Three years |
+|---|--:|--:|--:|--:|
+| The Joint Committee | $144.7B | $197.1B | $208.5B | $550.3B |
+| The method | $125.1B | $165.6B | $172.3B | $463.0B |
+| Gap | 13.5% under | 16.0% under | 17.3% under | 15.9% under |
+
+I expected 5% to 30% under, so it is inside.
+
+**2. Treasury's list, a change of source.** I cannot read the edition named in §5. The text of its PDF
+reaches me only as far as row 44 of Table 1, before the state and local rows, and its workbook
+arrives as binary data. I use the edition before it instead, for fiscal 2027
+([workbook](https://home.treasury.gov/system/files/131/Tax-Expenditures-FY2027.xlsx)), which the
+repository already holds for the Budget page. It covers fiscal 2026 to 2035. I have not opened its
+state and local rows. The expectation stays as it was: the method above Treasury in fiscal 2031 to
+2035, by up to 40%. The method's figures for those years are $21.7B, $22.2B, $22.8B, $23.4B and
+$24.1B.
