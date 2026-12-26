@@ -934,7 +934,7 @@ def test_the_open_verdicts_state_todays_model_figures(scorecard_rows) -> None:
             assert float(gap.group(1)) == pytest.approx(row["abs_percent_difference"], abs=0.051)
             smaller = abs(row["model_10yr_billions"]) < abs(row["official_10yr_billions"])
             assert (gap.group(2) == "under") is smaller
-    assert len(checked) == 6, checked
+    assert len(checked) == 7, checked
 
 
 def test_the_range_rules_quote_todays_gaps(scorecard_rows) -> None:

@@ -31,11 +31,13 @@ from __future__ import annotations
 
 import csv
 import dataclasses
+import re
 from pathlib import Path
 
 import pytest
 
 from fiscal_model import pharma
+from fiscal_model.app_data import PRESET_POLICIES
 from fiscal_model.pharma import (
     IRA_SELECTION_SCHEDULE,
     PHARMA_BASELINE,
@@ -58,15 +60,12 @@ from fiscal_model.pharma import (
     reference_pricing_availability_response,
 )
 from fiscal_model.policies import PolicyType
+from fiscal_model.preset_handler import create_policy_from_preset
+from fiscal_model.preset_ids import display_name, label_for_preset_id
 from fiscal_model.scoring import FiscalPolicyScorer, ScoringResult
 
-TRANSCRIPTION = (
-    Path(__file__).resolve().parents[1]
-    / "fiscal_model"
-    / "data_files"
-    / "pharma"
-    / "drug_pricing_incidence.csv"
-)
+REPO = Path(__file__).resolve().parents[1]
+TRANSCRIPTION = REPO / "fiscal_model" / "data_files" / "pharma" / "drug_pricing_incidence.csv"
 
 
 def _insulin_cap(monthly: float | None, *, extend_to_private: bool) -> DrugPricingPolicy:
@@ -779,6 +778,48 @@ def test_the_unread_shadow_registries_are_gone():
     """
     assert not hasattr(pharma, "PHARMA_VALIDATION_SCENARIOS")
     assert not hasattr(pharma, "CBO_PHARMA_ESTIMATES")
+
+
+def test_the_methodology_quotes_todays_scores():
+    """docs/METHODOLOGY.md prints the four pages' scores and the figures they are made of."""
+    text = (REPO / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8")
+    section = " ".join(
+        text.split("## Drug Pricing and Pharmaceutical Policy", 1)[1].split("\n## ", 1)[0].split()
+    )
+
+    def quoted(pattern: str) -> float:
+        match = re.search(pattern, section)
+        assert match, f"the section no longer has this: {pattern}"
+        sign, figure = match.groups()
+        return float(figure) * (-1 if sign == "−" else 1)
+
+    amount = r"([+−]?)\$([\d.]+)B"
+    for preset_id in (
+        "drug-negotiation-expand",
+        "insulin-cap-universal",
+        "drug-reference-pricing",
+        "drug-reform-comprehensive",
+    ):
+        label = label_for_preset_id(preset_id)
+        score = _scored(create_policy_from_preset(PRESET_POLICIES[label])).total_10_year_cost
+        row = rf"\| {re.escape(display_name(label))} \| [^|]+ \| {amount} \|"
+        assert quoted(row) == pytest.approx(score, abs=0.05), preset_id
+
+    added = _yearly(create_expand_drug_negotiation())
+    assert quoted(rf"nothing before fiscal 2029, {amount} in that year") == pytest.approx(
+        -added[2029], abs=0.05
+    )
+    assert quoted(rf"and {amount} in 2035") == pytest.approx(-added[2035], abs=0.05)
+    law = _scored(create_negotiation_2022_law(), 2022).total_10_year_cost
+    assert quoted(rf"program comes to {amount} over FY2022–2031") == pytest.approx(law, abs=0.05)
+
+    cap = create_reference_pricing()
+    whole_cut = 10 * cap._estimate_reference_pricing_savings()
+    whole_cut *= 1 - reference_pricing_availability_response()
+    assert quoted(rf"That comes to {amount} over FY2026") == pytest.approx(whole_cut, abs=0.05)
+    assert quoted(rf"already save about {amount} of it") == pytest.approx(
+        whole_cut + _scored(cap).total_10_year_cost, abs=0.5
+    )
 
 
 # ---------------------------------------------------------------------------

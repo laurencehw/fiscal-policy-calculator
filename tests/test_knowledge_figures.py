@@ -408,6 +408,21 @@ def test_the_tariff_notes_describe_the_scores(scorer: FiscalPolicyScorer):
     assert passed_on == pytest.approx(100 * trade.TRADE_BASELINE["consumer_pass_through_rate"])
 
 
+def test_the_medicare_note_describes_the_drug_pages():
+    """It once called the package "the three together", which it never was."""
+    note = _note("medicare_medicaid_drivers.md")
+    assert "a $35 insulin cap for private insurance, and wider negotiation together with that cap" in note
+    cap, package = (
+        create_policy_from_preset(PRESET_POLICIES[label_for_preset_id(preset_id)])
+        for preset_id in ("insulin-cap-universal", "drug-reform-comprehensive")
+    )
+    for policy in (cap, package):
+        assert policy.insulin_cap_monthly == 35
+        assert policy.extend_to_private and not policy.insulin_medicare_part
+    assert package.expand_negotiation and not cap.expand_negotiation
+    assert not package.reference_pricing and not package.manufacturer_discount_pct
+
+
 def test_every_code_name_in_a_note_exists():
     """The old notes sent the assistant to a Medicare tool that was never built."""
     tools = {schema["name"] for schema in TOOL_SCHEMAS} | {web_search_tool_definition()["name"]}

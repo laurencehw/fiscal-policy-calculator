@@ -2,13 +2,13 @@
 
 > **Fiscal Policy Calculator — Comparison to Official CBO/JCT Estimates**
 >
-> Last Updated: December 25, 2026 (the range rows, sections 8 to 11 and the closing sections; the averages are those of December 24, after `planning/lanes/REVIEW_older_figures.md`)
+> Last Updated: December 26, 2026 (the averages, the provenance counts and the drug-price rows, after `planning/lanes/REVIEW_drug_pages_todays_law.md`)
 
 ---
 
 ## Executive Summary
 
-The model is benchmarked against **108 published estimates** — from CBO, JCT, Treasury and SSA, plus TPC, PWBM, the Tax Foundation and CRFB where no agency scored the policy — plus 8 rows whose comparison figure no document prints for the policy, two of them withdrawn, which are labelled and never counted (`published_entries` vs `total_entries` on the scorecard; 116 total). Crucially, those benchmarks fall into **two epistemically different tiers**, and reporting them together overstates predictive power. Both are reproducible live: `python scripts/cold_holdout.py`. Tier 1 is additionally **pre-registered** (`fiscal_model/validation/preregistered.py`) and **CI-gated**.
+The model is benchmarked against **110 published estimates** — from CBO, JCT, Treasury and SSA, plus TPC, PWBM, the Tax Foundation and CRFB where no agency scored the policy — plus 8 rows whose comparison figure no document prints for the policy, two of them withdrawn, which are labelled and never counted (`published_entries` vs `total_entries` on the scorecard; 118 total). Crucially, those benchmarks fall into **two epistemically different tiers**, and reporting them together overstates predictive power. Both are reproducible live: `python scripts/cold_holdout.py`. Tier 1 is additionally **pre-registered** (`fiscal_model/validation/preregistered.py`) and **CI-gated**.
 
 ### Tier 1 — Out-of-sample predictions (the genuine test)
 
@@ -277,12 +277,29 @@ The specialized modules score named policies, and their rows are of two kinds. I
 
 | Metric | Calibrated reference (fitted) | Module reconstruction (not fitted) | Retired target (withdrawn) |
 |--------|---:|---:|---:|
-| Benchmarks | **22** | **48** | **2** |
-| Mean absolute error | **8.2%** | **29.4%** | **397.2%** |
+| Benchmarks | **22** | **50** | **2** |
+| Mean absolute error | **8.2%** | **29.9%** | **397.2%** |
 | Median absolute error | 4.6% | 29.5% | 397.2% |
-| Within 15% of official | 19/22 | 12/48 | 0/2 |
-| Within 25% of official | 20/22 | 21/48 | 0/2 |
-| Mean over the rows whose figure a document prints | 9.1% over 18 | 29.6% over 46 | none |
+| Within 15% of official | 19/22 | 13/50 | 0/2 |
+| Within 25% of official | 20/22 | 22/50 | 0/2 |
+| Mean over the rows whose figure a document prints | 9.1% over 18 | 30.1% over 48 | none |
+
+**What moved on 2026-12-26.** The four drug pages moved onto today's law
+(`planning/lanes/REVIEW_drug_pages_todays_law.md`), and the drug method was compared with
+two CBO estimates for the first time:
+
+- **The 2022 law's own negotiation program** comes to -$94.9B over FY2022-2031, 3.7% under
+  CBO's **-$98.5B** ([September 2022](https://www.cbo.gov/system/files/2022-09/PL117-169_9-7-22.pdf),
+  Table 1, section 11001). The result had been worked out by hand before the comparison was
+  registered. It says little about the price cuts, because CBO has since lowered the cuts it
+  expects.
+- **A $35 insulin cap for private insurance** comes to +$1.5B over FY2023-2032, 80.1% under
+  CBO's **+$7.3B** for that part of the Senate's 2022 bill
+  ([publication 58299](https://www.cbo.gov/publication/58299)).
+
+That took the middle column from 48 at 29.4% to 50 at 29.9%, and no other row in it moved.
+The two withdrawn drug rows have new scores, -$60.8B and -$612.9B. The averages that put them
+back still use the errors they carried on the day they were withdrawn.
 
 **What moved on 2026-12-24.** Three lanes changed the table that day.
 
@@ -362,7 +379,7 @@ stop being a test. The left column's mean rose from 1.7% to 3.5% because those s
 sit 2% to 22% from JCT's later estimates. The middle column's mean did not change. With
 the seven rows put back at the errors they last had as tests, it read **47 at 34.8%**
 then, so their leaving did not make the tier look better. `run_validation_dashboard.py`
-prints that reading too. With the six of 2026-12-24 put back as well, it is **61 at 28.4%**.
+prints that reading too. With the six of 2026-12-24 put back as well, it is **63 at 28.8%**.
 
 *Today's law* (`planning/lanes/REVIEW_todays_law.md`). Four household proposals had been
 scored from the law before July 2025. The row for the 2021 estate bill moved from the left
@@ -401,11 +418,11 @@ fall is a change in who is counted too. The two old designs, a $50,000 cap on em
 coverage and gains at death above $1 million, keep their rows in the left column, and no
 page uses them.
 
-**The reconstruction column reads 29.4% only alongside 44.1%, and that is not a
+**The reconstruction column reads 29.9% only alongside 44.0%, and that is not a
 presentational nicety.** Owner decision ④ withdrew two targets (below); on the
-**50 rows the tier would otherwise hold**, at the errors those two carried on the
-day they were withdrawn, it reads **44.1%, median 30.0%, 12/50 within 15%**. The
-fall of almost 15 points is a *composition* move produced by a withdrawal, not an
+**52 rows the tier would otherwise hold**, at the errors those two carried on the
+day they were withdrawn, it reads **44.0%, median 30.0%, 13/52 within 15%**. The
+fall of about 14 points is a *composition* move produced by a withdrawal, not an
 improvement in any model. `cold_holdout.py` and `run_validation_dashboard.py`
 print both readings on adjacent lines
 (`uncalibrated_reconstruction_retired_held_in_place`), so quoting the smaller one
@@ -650,24 +667,25 @@ The 57.9% on the right is six populations, and they should not be read as one nu
 
 Phase E's first pass labelled every calibrated target by *inspecting the record*: a deep link meant `line_item`, a round hundred meant `secondhand`. That could tell a rounded headline from a citation. It could not tell whether the row being cited exists. The second pass went and looked, and the transcriptions live in [`fiscal_model/validation/benchmark_sources.py`](../fiscal_model/validation/benchmark_sources.py) — document, table, row, page, date, and the figure that was read, in this repository's sign convention.
 
-| Label | Before (46) | After (46) | Pre-Wave-4 (54) | Pre-H9 (55) | After H9 (55) | Live (72) | What it means |
+| Label | Before (46) | After (46) | Pre-Wave-4 (54) | Pre-H9 (55) | After H9 (55) | Live (74) | What it means |
 |---|--:|--:|--:|--:|--:|--:|---|
-| `line_item` | 4 | **9** | 19 | 30 | 36 | **59** | The row was found and it says what the target says (within 1.5%). |
-| `line_item_differs` | — | **15** | 13 | 7 | 8 | **6** | The row was found and it says something **else** — or names a **broader reform**. |
+| `line_item` | 4 | **9** | 19 | 30 | 36 | **60** | The row was found and it says what the target says (within 1.5%). |
+| `line_item_differs` | — | **15** | 13 | 7 | 8 | **7** | The row was found and it says something **else** — or names a **broader reform**. |
 | `secondhand` | 31 | **15** | 15 | 12 | 7 | **5** | Searched, not found — and the search is recorded. |
 | `model_estimate` | 7 | **7** | 7 | 6 | 4 | **2** | No official score exists. Illustrations, never counted. |
 | `unclassified` | 4 | **0** | 0 | 0 | 0 | **0** | Nothing is left in the "nobody has looked" bucket. |
 
-The live column is 2026-12-24, when the 25% steel tariff, the child credit extension and
-both rows on IRS money moved onto figures that documents print, and a third IRS row and the
-row for repealing the SALT cap on today's law arrived with one. The day before, the 2017-law extension without
-its SALT cap moved onto CRFB's $5.1 trillion and the $50 carbon tax onto Tax Foundation's
+The live column is 2026-12-26, when two rows on drug prices arrived, each with a figure
+that CBO prints. On 2026-12-24 the 25% steel tariff, the child credit extension and both
+rows on IRS money moved onto figures that documents print, and a third IRS row and the row
+for repealing the SALT cap on today's law arrived with one. The day before that, the
+2017-law extension without its SALT cap moved onto CRFB's $5.1 trillion and the $50 carbon tax onto Tax Foundation's
 2019 estimate, so neither is scored against the repository's own figure any more, and nine
 rows arrived with printed figures, six from Tax Foundation and three from CBO. The two
 `model_estimate` rows left are the withdrawn drug-pricing targets. Across both tiers the
-labels read 103 / 6 / 5 / 2 / 0.
+labels read 104 / 7 / 5 / 2 / 0.
 
-**108 of 116** targets are published. The count read 112 of 114 until 2026-12-24, because every
+**110 of 118** targets are published. The count read 112 of 114 until 2026-12-24, because every
 row counted unless its figure was the calculator's own. A row now counts only when its
 source record shows a document that prints the figure for the policy
 ([`published_figures.py`](../fiscal_model/validation/published_figures.py)). Eight do not:
@@ -710,7 +728,7 @@ went through the Tier-1 manifest in Wave 4 rather than the Tier-2 ledger.
 
 So **24 of the 46 calibrated targets the pass covered were read out of a primary document**, against 4 that merely cited one. Of those 24, 15 disagreed with the figure this repository carried. Phase D's eight P.L. 119-21 rows then arrived already transcribed — they *are* their JCT rows, extracted into `pl119_21_jct_line_items.csv` with page references — taking the calibrated tier to **32 `line_item`-family labels across 54 benchmarks, 28 of them actually read** (the remaining 4 cite a document nobody has re-opened and are enumerated in `tests/test_validation_runners.py::CITED_BUT_NOT_TRANSCRIBED`), and the honest calibrated published-target count to **47**. Across both tiers the scorecard then held 80 rows, **73 of them against a published figure**. **PR #122 took those to 81 and 75** (calibrated 55 and **49**), by registering `biden_corporate_28_fy2022` — published from the day it arrived — and by superseding `trump_corporate_15`'s `model_estimate` target with a published range, which moved that row into the published count and took `model_estimate` rows 7 → **6**. `NON_PUBLISHED_BENCHMARK_IDS` shrank 4 → 3, and it shrinks only by finding a document.
 
-Those disagreements have since been resolved by moving the *target* rather than the model, which is why the after-H9 column reads **36 / 8** where the transcription pass left **17 / 15**. Two moved in the AMT/insulin pass and one in Wave 3; **Wave 4 (PR #107) moved twelve more and examined four**, **PR #122 moved a sixteenth, examined a fifth, and added the first disagreement of a new kind**, and **H9 moved six more and examined nine** — taking the ledger to **22 revisions** and `EXAMINED_NOT_REVISED` to **14 entries**. **Six calibrated disagreements remain, and none of them is an open question** — every one carries a written verdict, and the Generic tier now has none at all:
+Those disagreements have since been resolved by moving the *target* rather than the model, which is why the after-H9 column reads **36 / 8** where the transcription pass left **17 / 15**. Two moved in the AMT/insulin pass and one in Wave 3; **Wave 4 (PR #107) moved twelve more and examined four**, **PR #122 moved a sixteenth, examined a fifth, and added the first disagreement of a new kind**, and **H9 moved six more and examined nine** — taking the ledger to **22 revisions** and `EXAMINED_NOT_REVISED` to **14 entries**. **Seven calibrated disagreements remain, and none of them is an open question** — every one carries a written verdict, and the Generic tier now has none at all:
 
 | Row | Carried | Published | Verdict |
 |---|--:|--:|---|
@@ -721,6 +739,7 @@ Those disagreements have since been resolved by moving the *target* rather than 
 | `double_enforcement` (left on 2026-12-24) | −$340.0B, then **−$236.7B** | −$320.0B, then **−$236.7B** | Wave 4 **examined-and-left**: Treasury's 2021 figure was 6% away but scored an **$80B** increase, where the preset added about $160B to the 2022 law's $80B. The row now scores the plan in the President's 2025 budget against that budget's own figure after its cost. Model −$165.5B, 30.1% under |
 | `trump_corporate_15` | +$673.1B | +$595.0B | PR #122 **range revision**, [+$595.0B, +$673.1B]; in-range anchor (Tax Foundation). Model +$928.6B sits **$255.5B outside** the nearer bound |
 | `biden_corporate_28` | −$1,347.0B | −$1,349.9B | PR #122 **scope verdict**, the first: the **figures agree to 0.2%** and the *reforms* do not, so the row carries `scope_differs` instead of a figure gap |
+| `insulin_private_2022` | +$7.3B | +$7.287B | New on 2026-12-26, a **scope verdict**: the figure is CBO's own, rounded. The Senate's 2022 bill also certified insulins and barred rebates on them, and the calculator scores the $35 cap alone. Model +$1.5B, 80.1% under |
 
 The four range rows keep the `line_item_differs` label deliberately, because the anchor is one point of a wider range, and hiding the spread would make that point look more settled than it is. `EXAMINED_NOT_REVISED` holds **five** verdicts today: `cap_charitable`, `cap_employer_health`, `eliminate_step_up`, `repeal_individual_amt` and `repeal_ptc`. `ctc_extension` and `steel_tariff_25` were in it until 2026-12-24. Both verdicts said that nobody had scored the policy, and both were wrong. `double_enforcement` left it the same day, when the row began scoring the plan in the President's 2025 budget. A benchmark may not be both revised and examined-and-left; `target_revision_problems()` fails if one ever is. Without that state a benchmark nobody has examined looks identical to one that was, and the question gets re-opened every pass.
 
@@ -741,6 +760,7 @@ One access caveat, stated because it shapes several rows: `cbo.gov` returns HTTP
 | Trump corporate 15% | $1,920B | **[+$595.0B, +$673.1B]** | +185.7% vs the anchor | PWBM, *The 2024 Trump Campaign Policy Proposals* (26 Aug 2024) Table 1, -$595B FY2025-2034; Tax Foundation, Watson & York (17 Jul 2024, upd. 23 Oct 2024) Table 2, -$673.1B 2025-2034; CRFB's 6 Sept 2024 post prints both side by side. **PR #122 superseded a `model_estimate` with the range those two bracket** — +$1,920.0B was never a target, the scenario's own note read "No official score; expected estimate derived from model", and the module reproduced it only because `estimate_behavioral_offset` returned `abs(static)`. The **anchor rule is about the documents, not the model**: Tax Foundation's is a standalone analysis of this one reform with its own revenue table, PWBM's a stacked row inside a whole-campaign package that carries interaction with the rest of it; anchoring on the bound nearer the model would have been selection and a midpoint the editorial invention ranges exist to prevent. The model is **$818.7B outside** the range, where `pillar_two_adoption` is inside and `reciprocal_tariffs` $3.2B out — so unlike those two, the range is not doing the work here. About a third of the residual is bonus depreciation, which neither published figure includes (rate leg alone +77.9%). The app's own score map had been carrying **673.0** all along, credited to CRFB; only its attribution moved, to "Tax Foundation / PWBM (via CRFB)", while `PRESET_POLICIES`' description had been telling users "Estimated cost: ~$1.9T over 10 years" — this model's output quoted back at them, contradicting the app's own score map — and now states the published range and the bonus-depreciation scope. |
 | Biden corporate 28% | -$1,347B | **-$1,349.9B** | **0.2% — a scope gap, not a figure gap** | Treasury FY2025 Green Book, report p. 239 (PDF p. 247), $1,349,941M. **The figures agree; the reforms do not.** From the FY2023 edition onward the row's own chapter moves the GILTI effective rate with the statutory rate, while `create_biden_corporate_rate_only` sets `gilti_rate_change=0.0`. `line_item` would have asserted an agreement the documents do not support and `test_line_item_differs_carries_the_published_figure` would have rejected the row (0.2% is inside `CONFIRMATION_TOLERANCE_PCT`), so `BenchmarkSource` gained **`scope_differs`**: one sentence naming the mechanism, with the invariant that a `line_item_differs` row must carry a figure gap wider than the tolerance **or** a filled `scope_differs`, never neither, so the label can never mean "something is wrong here, unspecified". `__post_init__` rejects `scope_differs` on any other provenance — a *confirmed* line item that also declares a scope difference is confirming something the module does not build — and the test asserts both branches are live so neither can rot. **The target did not move**: the GILTI leg's size is never printed and is not recoverable by differencing editions. |
 | Estate reform ($3.5M, 45%) | -$450B, then **-$429.6B since 2026-12-23** | **-$429.6B** | -4.7%, now a scope gap | **Moved on 2026-12-23**: the row scores the 2021 bill's $3.5M exemption and its four rates, for FY2022–2031, on the law of that time and CBO's receipts, and reads **-$331.0B**, 22.9% under. The site's page is scored on today's law instead. What follows is the record before that. JCT letter of 24 March 2021 on the "For the 99.5 Percent Act", letter p. 5, row *"Total, For the 99.5 Percent Act"*. **No Biden Green Book ever proposed a $3.5M exemption or a 45% rate** — the "Treasury estimate" attribution was wrong and is corrected. **Wave 3 examined it and deliberately left it**: JCT totals graduated 50/55/65% brackets, grantor-trust step-up denial, valuation-discount limits, 10-year minimum GRATs and GST changes, where `estate.py` constructs an exemption change to $3.5M and a *single* 45% rate — not even the whole rate section. Adopting -$429.6B as a point target would convert a bookkeeping 0.00% into a 4.75% that measures the eight sections the module does not model. Both modes, both figures: `reported` -$450.0B (+0.00% vs carried, -4.75% vs published), `derived` -$457.2B (-1.60% / -6.43%). What would change the verdict is a JCT or Treasury score of an exemption-and-rate change alone; none exists. |
+| Insulin cap for private insurance (the Senate's 2022 bill) | +$7.3B | **+$7.287B** | **0.2% — a scope gap, not a figure gap** | [CBO publication 58299](https://www.cbo.gov/publication/58299), July 14, 2022, the bill's two rows for private insurance: $508M of outlays and $6,779M of lost revenue over FY2022-2032, all of it in FY2023-2032. Added on 2026-12-26. The bill also tied the cap to certified insulins and barred rebates on them, which CBO said would raise premiums. The calculator scores the $35 cap alone. |
 
 **The nine that left this table**, with the model figure unchanged in every case and only the error column moving — **six of the nine got worse**, which is the shape a correct provenance pass has: if every revision improved its row, the suspicion would be that the documents were chosen to fit rather than read. Those same six are the six of Wave 4's thirteen revisions that worsened a row.
 
@@ -967,8 +987,8 @@ each new one re-opening the question.
 
 | Row | "Official" | Model | Δ | What the source string actually says |
 |---|--:|--:|--:|---|
-| Expand drug negotiation | -$500B | **-$34B** | **+93.3%** | The -$237B behind this figure was CBO's total for the 2022 law's whole drug-pricing title rather than a score of negotiation, and going from 20 drugs to 50 was this repository's own extrapolation. Since Wave 4 the module prices the expansion through a negotiation ladder that bites in only 6 of the 10 years, because an annual *selection cap* has nothing to raise until 2029. |
-| International reference pricing | -$100B | **-$801B** | **-701%** | A RAND price statistic, not a budget score. CBO scored H.R. 3's *narrower* cap — 120% of the average international market price on a limited set of drugs — at about $456B, so a model of capping **all** Medicare drug prices belongs above that figure, not below $200B. |
+| Expand drug negotiation | -$500B | **-$61B** | **+87.8%** | The -$237B behind this figure was CBO's total for the 2022 law's whole drug-pricing title rather than a score of negotiation, and going from 20 drugs to 50 was this repository's own extrapolation. Since Wave 4 the module prices the expansion through a negotiation ladder that bites in only 6 of the 10 years, because an annual *selection cap* has nothing to raise until 2029. |
+| International reference pricing | -$100B | **-$613B** | **-513%** | A RAND price statistic, not a budget score. CBO scored H.R. 3's *narrower* cap — 120% of the average international market price on a limited set of drugs — at about $456B, so a model of capping **all** Medicare drug prices belongs above that figure, not below $200B. Since 2026-12-26 the score leaves out what Medicare's negotiated prices already save. |
 
 The other two the expansion plan names (§5.2) were distributional: `TPC_CORPORATE_RATE_INCREASE` and `TPC_CAPITAL_GAINS_INCREASE` were reasoned from an incidence assumption plus a concentration statistic, not copied from a TPC table. The module that held them was deleted on 2026-12-23, because its remaining table did not match the Tax Policy Center's either.
 
@@ -992,10 +1012,15 @@ tested it on synthetic rows and applied it to nothing, because withdrawing a
 target is an owner's decision. **Owner decision ④ took it, for exactly two
 benchmarks:**
 
-| benchmark | withdrawn target | model | error it carried | what it was |
+| benchmark | withdrawn target | model that day | error it carried | what it was |
 |---|--:|--:|--:|---|
 | `expand_drug_negotiation` | -$500.0B | -$33.5B | **93.3%** | this repository's extrapolation from $237B — a figure `W4_pharma_part_d.md` established was never a negotiation score but CBO's total for the whole drug-pricing title. CBO's December 2024 *Options* volume contains no drug-negotiation option at all, and "at least 50 drugs" appears nowhere in the FY2025 Budget. |
 | `international_reference_pricing` | -$100.0B | -$801.0B | **701.0%** | a derivation from a RAND price index, which is a price statistic. CBO *did* score reference pricing — H.R. 3 Title I at -$455,927M (publication 55936) — but on a selected cohort and a **pre-IRA** baseline, so adopting it would double-count the IRA's own -$98.5B. |
+
+Both rows are scored year by year against today's law since 2026-12-26, and the calculator
+now gives -$60.8B and -$612.9B on FY2025-2034, 87.8% and 512.9% from the withdrawn figures.
+The averages that put them back keep the errors in the table above
+(`scorecard.ERROR_WHEN_WITHDRAWN`), so a change to the module cannot move them.
 
 **What "retired" means here, precisely.** The row is **not deleted and never
 will be**. It keeps its scorecard entry, its model figure and the withdrawn
@@ -1219,7 +1244,7 @@ true, not in the number changing.
 
 #### New in Phase E — sectoral module reconstructions
 
-Every target below is read live from `CBO_SCORE_MAP`; none is restated in the validation layer. Rows marked **tuned** use an amount that was set from an existing figure for the policy, in all four cases an older one than the figure beside them, so their error is not a test.
+A row that belongs to a page reads its target from the page's entry in `CBO_SCORE_MAP`, and the others state theirs in `scenarios.py`. Rows marked **tuned** use an amount that was set from an existing figure for the policy, in all four cases an older one than the figure beside them, so their error is not a test.
 
 | Family | Policy | Official | Model | Error | Rating | Provenance |
 |---|---|---:|---:|---:|---|---|
@@ -1234,9 +1259,11 @@ Every target below is read live from `CBO_SCORE_MAP`; none is restated in the va
 | Trade | 25% auto tariff | **-$386.2B** | **-$576B** | **49.2%** | Poor | line_item (**target revised** from -$100B, a per-year claim in a ten-year column). **PR #164 moved the base to CBO's own HS-10 vehicle and parts lists and the USMCA carve-out to US content only** ($41.0B, not the ~$186B a whole-value 48.42% removed), so the row crossed its target: 47.2% under → 49.2% **over** |
 | Trade | 25% steel/aluminium tariff | **-$123.9B** | **-$215B** | **73.4%** | Poor | line_item (**target revised** on 2026-12-24 from -$60B, which no document prints; Tax Foundation, 3 March 2025, read from a copy, and it may be a misprint). The calculator's base is CBO's own HS-10 Section 232 annex ($108.4B → **$219.4B** in PR #164), where Tax Foundation counted about $97B. A test asserts the score stays above $200B so it cannot drift toward the target |
 | Trade | Reciprocal tariffs (~20pp) | -$1,500B | -$1,655B | **10.3%** | Acceptable | line_item_differs; **target is the range [-$1,800B, -$1,400B]**, model **inside it, distance $0.0B** — so the 10.3% is a distance from one modeller's point rather than a measurement of accuracy |
-| Pharma | Expand drug negotiation | -$500B | **-$34B** | **93.3%** | Poor | model_estimate, **withdrawn**; **moved 25.7% → 93.3% in Wave 4, by design** (see below) |
-| Pharma | Universal insulin cap | **+$11.4B** | **+$7B** | 39.0% | Poor | line_item (CBO 57957; target revised from -$15B) |
-| Pharma | International reference pricing | -$100B | **-$801B** | **701.0%** | Poor | model_estimate, **withdrawn**; **moved 646.2% → 701.0% in Wave 4, by design** (see below) |
+| Pharma | Expand drug negotiation | -$500B | **-$61B** | **87.8%** | Poor | model_estimate, **withdrawn** at 93.3% (see below); scored year by year against today's law since 2026-12-26 |
+| Pharma | Insulin cap for Medicare and private insurance | **+$11.4B** | **+$7B** | 39.0% | Poor | line_item (CBO 57957; target revised from -$15B). No page uses it since 2026-12-26, because Medicare's part is already law |
+| Pharma | International reference pricing | -$100B | **-$613B** | **512.9%** | Poor | model_estimate, **withdrawn** at 701.0% (see below); leaves out the savings already in law since 2026-12-26 |
+| Pharma | The 2022 law's negotiation program | **-$98.5B** | -$95B | **3.7%** | Excellent | line_item, new on 2026-12-26 (CBO, September 2022, section 11001), on CBO's own years, FY2022-2031. Worked out by hand before it was registered, and no proof of the price cuts, which CBO has since lowered |
+| Pharma | Insulin cap for private insurance, the Senate's 2022 bill | **+$7.3B** | +$1.5B | **80.1%** | Poor | line_item_differs, new on 2026-12-26 (CBO 58299), on CBO's own years, FY2023-2032. The bill also certified insulins and barred rebates on them, and the calculator has no figure for what people with private insurance would save |
 | Enforcement | The 2022 law's IRS money | **-$100.8B** | -$108B | **6.7%** | Good | line_item (**target revised** on 2026-12-24 from -$180.4B, which is the extra tax before the $79.6B cost; CBO, September 2022). On CBO's own years, FY2022-2031, with CBO's own method |
 | Enforcement | The President's 2025 plan for the IRS | **-$236.7B** | -$165B | **30.1%** | Poor | line_item (**target revised** on 2026-12-24 from -$340B, which no document prints; FY2025 budget, Table S-6, over FY2025-2034). The Treasury expects more tax from a dollar for the IRS than CBO does |
 | Enforcement | A Senate bill to restore IRS money (S. 4298) | **-$100B** | -$104B | **3.7%** | Excellent | line_item, new on 2026-12-24; **target is the range [-$200B, -$100B]** of the Committee for a Responsible Federal Budget, May 2026, model **inside it**. The 3.7% is the distance from its low end, the amount the committee calls likely. From the middle of the range it would be 31% |
@@ -1268,6 +1295,11 @@ statute names the count outright (10, then up to 15, then up to 15), so the
 expansion bites in 6 of 10 years. Neither target moved in that lane, and the -$500B question it
 left open has since been answered: owner decision ④ **retired** it, and the
 reference-pricing target with it. The insulin row is unchanged to the cent.
+
+On 2026-12-26 both rows moved again, when the drug pages moved onto today's law. Negotiation
+went from 93.3% to 87.8%, because the drugs an expansion adds now save what Medicare's second
+and third rounds saved. Reference pricing went from 701.0% to 512.9%, because the savings
+that negotiated prices already bring in come off it.
 
 **A correction behind the numbers that moved no benchmark.** `CBOBaseline`'s
 corporate receipts line was set to 18% of the latest IRS SOI individual income
@@ -1793,13 +1825,13 @@ row had its own elasticities, chosen to reach its figure, and read 0% to 19%.
 
 ### 11. Sectoral modules — international, trade, pharma, enforcement, climate (Phase E)
 
-Twenty rows across six modules, wired into the scorecard by
+Twenty-two rows across six modules, wired into the scorecard by
 `fiscal_model/validation/specialized_sectoral.py`. The full row-by-row table
 lives in the [Tier 2 section](#tier-2--calibrated-reference-models-reconstructions-not-confirmations)
-above. Four of the twenty use an amount that was set from an existing figure for the
+above. Four of the twenty-two use an amount that was set from an existing figure for the
 policy, and report in the tuned column: the two foreign-income proposals of the 2025
 budget, repeal of the clean-energy credits and the $50 carbon tax. Two more, both on drug
-prices, have had their targets withdrawn. The other fourteen are tests.
+prices, have had their targets withdrawn. The other sixteen are tests.
 Per-family diagnosis is in
 [VALIDATION_NOTES.md](VALIDATION_NOTES.md) §7.
 
@@ -1807,7 +1839,7 @@ Per-family diagnosis is in
 |--------|---:|---:|---:|--------|
 | International | 6 | 2 | **34.3%** (30.8% over the four tests) | Biden package **44.1%** (the module's UTPR returns $15B against Treasury's own $136.3B row) |
 | Trade | 5 | **0** | **43.6%** | 25% steel and aluminum **73.4%** against Tax Foundation's -$123.9B. It read 258.1%, and the family 80.5%, against the -$60B that no document prints. The other four rows read 36.2% |
-| Pharma | 3 | 0 | **277.8%** | International reference pricing **701.0%** (RAND index on all brand spending; still no utilization or launch-delay response) |
+| Pharma | 5 | 0 | **40.9%** over the three tests | The private insulin cap in the Senate's 2022 bill, **80.1%** under CBO's +$7.3B. The two withdrawn rows read 87.8% and 512.9% against figures that no document prints |
 | Enforcement | 3 | **0** | 13.5% | The President's 2025 plan **30.1%** under the budget's own figure. It read 43.5% over 2 until 2026-12-24, when CBO's published method replaced six constants with no source |
 | Climate | 3 | 2 | 14.0% | Repeal EV credits **25.3%**, the one test, against JCT's published -$182.3B |
 

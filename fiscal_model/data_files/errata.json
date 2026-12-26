@@ -2,6 +2,34 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-026",
+      "date_logged": "2026-12-26",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/compare",
+        "/build",
+        "/budget",
+        "/audit",
+        "/ask"
+      ],
+      "affected_presets": [
+        "drug-negotiation-expand",
+        "drug-reference-pricing",
+        "drug-reform-comprehensive",
+        "insulin-cap-universal"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Three of the four drug-price pages counted things that are already law, and a score should be a change from today's law. The figures here are for FY2026-2035. The insulin page scored a $35 cap for Medicare and private insurance at +$7.0B. Medicare has had that cap since January 2023, and its part was $5.5B of the score. The page now scores the cap for private insurance alone, from January 2028 as in the Senate's bill (S. 4189), at +$1.2B, and it counts the cost as lost tax. The drug reform package counted the same $5.5B and a 10% discount from drug makers that has been law since January 2025. It goes from -$158.9B to -$75.3B. International reference pricing counted savings that Medicare's negotiated prices already bring in, and goes from -$801.0B to -$577.3B. The page on wider negotiation showed the same saving in every year, although a wider limit would first apply in 2029, and it priced the added drugs at the first round's saving, about half of what the second and third rounds saved. It goes from -$41.8B to -$76.5B. Two pages have new names: \"Insulin Cap for Private Insurance\" and \"Drug Negotiation and Insulin Package\". Build's list price for the insulin cap goes from +$11.4B to +$7.3B, CBO's figure for the private-insurance part of a 2022 Senate bill. On that bill's years the calculator gives a fifth of CBO's figure. All four pages stay in the illustrative group.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_drug_pages_todays_law.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_drug_pages_todays_law.md",
+        "quote": "$5.5B of it is Medicare's $35 cap, law since January 2023"
+      }
+    },
+    {
       "id": "ERR-2026-025",
       "date_logged": "2026-12-26",
       "severity": "methodological",

@@ -1521,6 +1521,11 @@ these rows as accuracy statements:
 
 ### 7.3 Drug pricing (3 cases, mean 277.8%, 0 fitted) — repaired in Wave 1 (L7), rebuilt in Wave 4 (PR #109)
 
+*This section is the record up to Wave 4. Since 2026-12-26 the drug pages are scored year by
+year against today's law, and the module is compared with two more CBO estimates. The method
+is in `docs/METHODOLOGY.md`, the current rows are in `docs/VALIDATION.md`, and the reasons
+are in `planning/lanes/REVIEW_drug_pages_todays_law.md`.*
+
 | Case | Official | Model (Phase E) | Err | Model (post-L7) | Err | **Model (post-Wave 4)** | **Err** |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Expand drug negotiation | -$500B | -$372B | 25.7% | -$372B | 25.7% | **-$33.5B** | **93.3%** |
