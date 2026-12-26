@@ -1073,7 +1073,10 @@ def create_expand_drug_negotiation() -> DrugPricingPolicy:
     )
 
 def create_negotiation_2022_law() -> DrugPricingPolicy:
-    """The 2022 law's own negotiation program, for the comparison with CBO."""
+    """The 2022 law's own negotiation program, for the comparison with CBO.
+
+    It opens in 2022, the first year of CBO's estimate.
+    """
     return DrugPricingPolicy(
         name="Medicare Negotiation in the 2022 Law",
         description=(
@@ -1083,15 +1086,19 @@ def create_negotiation_2022_law() -> DrugPricingPolicy:
         ),
         policy_type=PolicyType.MANDATORY_SPENDING,
         reform_type=DrugPricingReformType.MEDICARE_NEGOTIATION,
+        start_year=2022,
         negotiation_2022_law=True,
     )
 
-def create_private_insulin_cap(first_year: int = 2028) -> DrugPricingPolicy:
+def create_private_insulin_cap(
+    first_year: int = 2028, start_year: int = 2025
+) -> DrugPricingPolicy:
     """A $35 insulin cap for private insurance, from January ``first_year``.
 
     The INSULIN Act of 2026 (S. 4189) covers plan years from January 2028. Its
     cap is $35 a month or a quarter of the insulin's net price, whichever is
-    lower; the module has no net price per fill, so it uses $35.
+    lower; the module has no net price per fill, so it uses $35. ``start_year``
+    is the first year of the ten that are scored.
     """
     return DrugPricingPolicy(
         name="Insulin Cap for Private Insurance ($35)",
@@ -1102,6 +1109,7 @@ def create_private_insulin_cap(first_year: int = 2028) -> DrugPricingPolicy:
         ),
         policy_type=PolicyType.MANDATORY_SPENDING,
         reform_type=DrugPricingReformType.INSULIN_CAP,
+        start_year=start_year,
         insulin_cap_monthly=35.0,
         insulin_medicare_part=False,
         extend_to_private=True,

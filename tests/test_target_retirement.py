@@ -341,6 +341,48 @@ def test_a_retired_row_leaves_the_reconstruction_mean_and_is_printed_beside_it(
     assert report["retired_targets"]["entries"][0]["target_retired"] is True
 
 
+def test_the_withdrawn_rows_go_back_at_the_error_they_had_that_day():
+    """The module behind a withdrawn row can change later, and its live gap with it.
+
+    December 2026 took the drug module's two withdrawn rows from 93.3% and 701.0%
+    to other figures. What they took out of the average when they were withdrawn
+    is still 93.3% and 701.0%, so the reports put those two back and print today's
+    gap row by row.
+    """
+    from fiscal_model.validation.scorecard import ERROR_WHEN_WITHDRAWN
+    from scripts.cold_holdout import build_report
+
+    assert ERROR_WHEN_WITHDRAWN == {
+        "expand_drug_negotiation": 93.301,
+        "international_reference_pricing": 701.047,
+    }
+    assert set(ERROR_WHEN_WITHDRAWN) == {t.policy_id for t in retired_targets()}
+
+    report = build_report()
+    retired = report["retired_targets"]
+    assert retired["summary"]["n"] == len(ERROR_WHEN_WITHDRAWN)
+    assert retired["summary"]["mean_abs_error"] == pytest.approx(397.2)
+
+    tier = report["uncalibrated_reconstruction"]["summary"]
+    held = report["uncalibrated_reconstruction_retired_held_in_place"]["summary"]
+    assert held["n"] == tier["n"] + len(ERROR_WHEN_WITHDRAWN)
+    # The tier's mean is rounded to one decimal, so this holds to about 0.1.
+    expected = (
+        tier["mean_abs_error"] * tier["n"] + sum(ERROR_WHEN_WITHDRAWN.values())
+    ) / held["n"]
+    assert held["mean_abs_error"] == pytest.approx(expected, abs=0.11)
+
+    # The rows themselves print what they miss by now.
+    live = {
+        e.policy_id: round(e.abs_percent_difference, 1)
+        for e in cached_default_scorecard().entries
+        if e.target_retired
+    }
+    assert {
+        e["policy_id"]: e["abs_percent_error"] for e in retired["entries"]
+    } == live
+
+
 def test_the_human_report_prints_both_readings(monkeypatch, capsys):
     import scripts.cold_holdout as ch
 

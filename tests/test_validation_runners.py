@@ -102,10 +102,18 @@ def test_runners_cover_the_expected_families():
     }
 
 
-#: Rows whose page moved to another design on today's law, so no page shows their
-#: figure and the scenario carries it. ``tests/test_target_revisions.py`` holds
-#: both figures to the revision ledger.
-ROWS_WITHOUT_A_PAGE = {"biden_gilti_reform", "fdii_repeal", "double_enforcement"}
+#: Rows whose figure no page shows, so the scenario carries it. For most of them
+#: the page moved to another design on today's law, and
+#: ``tests/test_target_revisions.py`` holds the figure to the revision ledger.
+#: ``medicare_negotiation_2022_law`` never had a page: it checks a method on a law
+#: CBO scored.
+ROWS_WITHOUT_A_PAGE = {
+    "biden_gilti_reform",
+    "fdii_repeal",
+    "double_enforcement",
+    "medicare_negotiation_2022_law",
+    "insulin_private_2022",
+}
 
 
 @pytest.mark.parametrize("category", SECTORAL_CATEGORIES)
@@ -125,6 +133,21 @@ def test_every_scenario_points_at_a_preset_with_an_official_score(category):
         assert official_target_for(scenario) == float(
             CBO_SCORE_MAP[preset]["official_score"]
         )
+
+
+def test_a_row_without_a_page_carries_the_figure_its_document_prints():
+    """A row that was never revised has no ledger entry to hold its figure."""
+    from fiscal_model.validation.published_figures import figure_is_published
+
+    found = set()
+    for registry in SECTORAL_SCENARIO_REGISTRIES.values():
+        for scenario_id, scenario in registry.items():
+            if "expected_10yr" in scenario:
+                found.add(scenario_id)
+                assert figure_is_published(scenario_id, scenario["expected_10yr"]), (
+                    scenario_id
+                )
+    assert found == ROWS_WITHOUT_A_PAGE
 
 
 def test_a_scenario_names_a_page_or_a_figure_and_not_both():
