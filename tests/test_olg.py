@@ -981,6 +981,15 @@ def test_the_notes_say_that_an_account_can_point_the_other_way(model, notes):
     assert f"to 35%, people of {ages[0]} to {ages[-1]} pay less and still lose" in text
 
 
+def test_the_notes_give_todays_size_beside_the_old_one(model, notes):
+    """The old figures come from code that is gone. Today's have to be the model's own."""
+    text = " ".join(notes.split())
+    higher_tax = model.analyze_policy({"tau_k": 0.35})
+    lower_benefit = _gain_by_birth_year(model.analyze_policy({"ss_replacement_rate": 0.35}))
+    assert f"lowers it by {-higher_tax.long_run_gdp_pct_change:.2f}% in this one" in text
+    assert f"people born in 2040, and is worth {lower_benefit[2040]:.2f}% now" in text
+
+
 def test_the_notes_describe_the_classrooms_simpler_model(notes):
     from fiscal_model.models.olg.simple import OLGParams
 

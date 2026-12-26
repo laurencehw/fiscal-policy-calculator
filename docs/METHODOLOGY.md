@@ -2817,7 +2817,8 @@ This gave the wrong direction for two groups:
 Around the year where gains turn into losses, the two versions also differ by a few years of
 birth. The direction for GDP, capital and wages was right for every change of one rate that
 the page offers. The size was not: a tax on capital of 35% lowered long-run GDP by 2.07% in
-that version, and lowers it by 0.96% in this one.
+that version, and lowers it by 0.96% in this one. A cut in the benefit to 35% was worth 3.26% to
+people born in 2040, and is worth 0.99% now.
 
 ### The Classroom's Simpler Model
 
