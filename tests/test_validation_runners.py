@@ -112,7 +112,7 @@ ROWS_WITHOUT_A_PAGE = {
     "fdii_repeal",
     "double_enforcement",
     "medicare_negotiation_2022_law",
-    "insulin_private_2022",
+    "universal_insulin_cap",
 }
 
 

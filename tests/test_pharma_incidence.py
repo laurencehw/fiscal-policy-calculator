@@ -807,8 +807,7 @@ class _FakeStreamlit:
 def test_every_moved_preset_explains_its_number():
     """Decision 6: a shipped number that moves ships with its caption.
 
-    Three of the four drug-pricing presets moved in this lane, two of them by
-    more than half. Each has to say which mechanism moved it.
+    Each page has to say which mechanisms are behind its number.
     """
     from fiscal_model.ui.tabs.results_summary import pharma_channels_caption
 
@@ -816,15 +815,20 @@ def test_every_moved_preset_explains_its_number():
     assert "capitated direct subsidy" in negotiation
     assert "cumulative schedule" in negotiation
     assert "160 molecules by 2034" in negotiation
+    assert "Nothing changes before 2029" in negotiation
+    assert "saves 20.6% of its gross spending" in negotiation
 
     reference = pharma_channels_caption(create_reference_pricing(), None)
     assert "capitated direct subsidy" in reference
     assert "RAND's index actually covers" in reference
     assert "no utilisation response is modelled" in reference
+    assert "negotiated under current law save is taken off" in reference
 
     comprehensive = pharma_channels_caption(create_comprehensive_pharma_reform(), None)
     assert "cumulative schedule" in comprehensive
     assert "cost-sharing cap saves nothing" in comprehensive
+    assert "loses 32 cents" in comprehensive
+    assert "74.5%" not in comprehensive
 
 
 def test_the_caption_carries_the_channel_shares_the_module_computed():
@@ -839,19 +843,24 @@ def test_the_caption_carries_the_channel_shares_the_module_computed():
 
 
 def test_a_cost_sharing_cap_claims_no_drug_cost_channel():
-    """The insulin preset did not move, and its caption may not imply it did.
+    """The three channels apportion a reduction in *drug cost*, and a cap on what
+    patients pay reduces none.
 
-    The three channels apportion a reduction in *drug cost*. A cost-sharing cap
-    reduces none, which is why the module scores it at the statutory 74.5%
-    instead. The caption draws the same line.
+    In Medicare the module scores it at the statutory 74.5% instead, and in private
+    insurance as tax lost on higher premiums. The caption draws the same lines.
     """
     from fiscal_model.ui.tabs.results_summary import pharma_channels_caption
 
-    note = pharma_channels_caption(create_insulin_cap_all(), None)
-    assert "cost-sharing cap saves nothing" in note
-    assert "74.5%" in note
-    assert "direct subsidy" not in note
-    assert "reinsurance" not in note
+    both = pharma_channels_caption(create_insulin_cap_all(), None)
+    private = pharma_channels_caption(create_private_insulin_cap(), None)
+    for note in (both, private):
+        assert note.count("cost-sharing cap saves nothing") == 1
+        assert "loses 32 cents" in note
+        assert "direct subsidy" not in note
+        assert "reinsurance" not in note
+    assert "74.5%" in both
+    assert "Medicare" not in private
+    assert "74.5%" not in private
 
 
 def test_a_non_pharma_policy_renders_no_pharma_note():

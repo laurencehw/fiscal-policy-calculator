@@ -696,17 +696,17 @@ class DrugPricingPolicy(Policy):
             return cap
         return max(cap, int(self.negotiation_drug_count))
 
-    def _policy_negotiated_molecules(self, year: int, first_expanded_year: int) -> int:
-        """Cumulative negotiated molecules in ``year`` under the policy.
+    @property
+    def first_expanded_year(self) -> int:
+        """The first calendar year whose negotiated prices an expansion can change.
 
-        ``first_expanded_year`` is ``max(IRA_STEADY_STATE_YEAR, start_year + 2)``
-        and both terms are the statute's, not the module's. A policy cannot
-        change selections already in train: CMS published the IPAY 2026 list in
-        August 2023 and the IPAY 2027 list in January 2025, so a selection
-        precedes its applicability year by at least two years, which is the
-        ``+ 2``. And an expansion of the *annual cap* has nothing to raise until
-        the year that cap starts governing, which is 2029 — before then the
-        statute names the count outright (10, then up to 15, then up to 15).
+        Both terms are the statute's, not the module's. A policy cannot change
+        selections already in train: CMS published the IPAY 2026 list in August
+        2023 and the IPAY 2027 list in January 2025, so a selection precedes its
+        applicability year by at least two years, which is the ``+ 2``. And an
+        expansion of the *annual cap* has nothing to raise until the year that
+        cap starts governing, which is 2029 — before then the statute names the
+        count outright (10, then up to 15, then up to 15).
 
         For every policy in this repository the 2029 term binds first, because
         the pages score a law passed in 2026. The two-year lead starts to matter
@@ -714,6 +714,10 @@ class DrugPricingPolicy(Policy):
         2027, so an expansion passed after that would start later than this
         module has it.
         """
+        return max(IRA_STEADY_STATE_YEAR, self.start_year + 2)
+
+    def _policy_negotiated_molecules(self, year: int, first_expanded_year: int) -> int:
+        """Cumulative negotiated molecules in ``year`` under the policy."""
         law = current_law_negotiated_molecules(year)
         if year < first_expanded_year:
             return law
@@ -760,9 +764,8 @@ class DrugPricingPolicy(Policy):
         if not self.expand_negotiation:
             return 0.0
 
-        first_expanded_year = max(IRA_STEADY_STATE_YEAR, self.start_year + 2)
         added_gross = negotiated_gross_spending(
-            self._policy_negotiated_molecules(year, first_expanded_year)
+            self._policy_negotiated_molecules(year, self.first_expanded_year)
         ) - negotiated_gross_spending(current_law_negotiated_molecules(year))
         return added_gross * negotiation_saving_rate() * part_d_federal_share()
 

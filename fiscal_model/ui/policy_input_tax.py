@@ -209,7 +209,7 @@ def render_tax_policy_inputs(
                 f"{badge['icon']} {escape_markdown_dollars(badge['caption'])}"
             )
         elif is_illustrative(preset_data):
-            # One flagged preset — Comprehensive Drug Reform — has no scorecard
+            # One flagged preset, the drug package, has no scorecard
             # row of any tier, so there is no distance to print. Saying that
             # out loud is the point: a silent absence reads like agreement.
             from fiscal_model.ui.preset_validation import illustrative_note

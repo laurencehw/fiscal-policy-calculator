@@ -118,9 +118,9 @@ _CORPORATE = (
     "form are left out."
 )
 _PHARMA = (
-    "None of the calculator's drug-pricing figures is set to match a published "
-    "score. One of the designs, the insulin cap, has a published score, and the "
-    "calculator misses it by more than a third. Read these figures as sketches."
+    "None of the calculator's drug-price figures is set to match a published "
+    "score. I found one only for the insulin cap, for a similar bill in 2022, and "
+    "the calculator gives about a fifth of it. Read these figures as sketches."
 )
 
 PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
@@ -555,31 +555,62 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     # --- Drug pricing -------------------------------------------------------
     "drug-negotiation-expand": (
         _PHARMA,
-        "The calculator measures the expansion against the law's own schedule, "
-        "which reaches about 160 drugs by 2034. Medicare negotiates the drugs it "
-        "spends the most on first, so each drug an expansion adds saves less.",
-        "Priced the same way, the law's own negotiation program comes to about "
-        "$74B through 2031, a quarter below CBO's $98.5B.",
+        "The calculator measures the expansion against the law's own schedule, which "
+        "reaches about 160 drugs by 2034. It starts with the prices for 2029, because "
+        "the ones for 2028 are already set. Medicare's list of drugs for 2029 is due by "
+        "February 1, 2027, so an expansion passed after that would start later and save "
+        "less.",
+        "Each drug an expansion adds is taken to save 20.6 cents per dollar of spending "
+        "before rebates, which is what Medicare's second and third rounds saved "
+        "together. Medicare negotiates the drugs it spends the most on first, so each "
+        "drug added later saves less than the one before.",
+        "Spending on each drug is held at its 2023 to 2025 level, which pushes the score "
+        "down. On the curve behind the score, the 390 drugs negotiated by 2035 cost more "
+        "than Medicare spent on all drugs in 2024, so the smallest drugs are priced too "
+        "high, and that pushes the score up. I found no better published curve.",
+        "Generic and biosimilar competitors, which take a drug out of the program, are "
+        "not modeled. Neither is the wider exception for rare-disease drugs in the July "
+        "2025 law, which CBO says costs $8.8B over ten years.",
+        "Priced the same way, the law's own negotiation program comes to about $95B "
+        "through 2031, close to CBO's $98.5B from September 2022. CBO has since lowered "
+        "the price cuts it expects, so the match doesn't show that these savings are "
+        "right.",
         "The President's FY2024 budget put an expansion of the negotiation at $160B "
         "over FY2024-2033, without saying how many drugs it covered. This score is "
-        "about a quarter of that.",
+        "about half of that.",
     ),
     "drug-reference-pricing": (
         _PHARMA,
         "The cap is applied to every brand-name drug in Medicare that is also sold "
         "abroad. The bill CBO scored in 2019 covered selected drugs only.",
+        "What Medicare's negotiated prices save under today's law is taken off, year by "
+        "year. Spending stays at its 2023 level, and it has grown since, which pushes "
+        "the score down.",
         "Higher use of drugs whose prices fall is not modeled.",
     ),
     "insulin-cap-universal": (
         _PHARMA,
-        "A cap on what patients pay moves cost to insurers and, through "
-        "subsidies, to the government; CBO scores it as adding about $11B to the "
-        "deficit. Extra insulin use and growth in insulin spending over the "
-        "decade are not modeled.",
+        "A cap on what patients pay moves the cost to insurers. Premiums rise, and "
+        "because employer premiums are not taxed, the government collects less income "
+        "and payroll tax. That lost tax is the whole score.",
+        "The calculator has no figure for what people with private insurance would save. "
+        "It takes what Medicare patients would have saved in 2020, scales it by the "
+        "number of insulin users in each group, and holds it flat. Growth in insulin "
+        "spending and extra use of insulin are left out.",
+        "CBO's figure is for a 2022 bill that also barred rebates on the insulins it "
+        "covered, which CBO said would raise premiums. Its cap was $35 or a quarter of "
+        "the price after rebates, whichever was lower, and the calculator uses $35. "
+        "Part of the gap comes from these differences in the policy.",
+        "Insulin has become cheaper for many patients since then. Makers cut list prices "
+        "in 2023, and by October 2026, 29 states and the District of Columbia capped "
+        "what some private plans may charge. The score does not take that out, which "
+        "pushes it up.",
     ),
     "drug-reform-comprehensive": (
         _NO_ROW,
         _PHARMA,
+        "This is the sum of two other pages, the expansion of drug negotiation and the "
+        "insulin cap for private insurance. Their limits apply here too.",
     ),
     # --- Climate / energy ---------------------------------------------------
     "carbon-tax-50": (

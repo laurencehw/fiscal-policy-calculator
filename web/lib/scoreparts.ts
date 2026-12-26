@@ -69,8 +69,8 @@ export function hasOther(rows: YearRow[]): boolean {
 
 /**
  * Whether the revenue columns are empty although the deficit changes. The
- * calculator scores Social Security benefits, drug prices, a carbon tax and the
- * clean-energy credits this way, with one figure a year.
+ * calculator scores Social Security benefits, what Medicare spends on drugs, a
+ * carbon tax and the clean-energy credits this way, with one figure a year.
  */
 export function singleFigure(rows: YearRow[]): boolean {
   return hasOther(rows) && rows.every((row) => row.revenue === 0 && row.behavioral === 0);

@@ -2018,7 +2018,7 @@ PHARMA_VALIDATION_SCENARIOS_COMPARE = {
         "policy_factory": functools.partial(
             create_private_insulin_cap, first_year=2023, start_year=2023
         ),
-        "expected_10yr": 7.3,
+        "preset": "\U0001f48a Insulin Cap for Private Insurance ($7B)",
         "window_first_year": 2023,
         "official_source": "CBO, estimate of the Senate's INSULIN Act of 2022 (July 2022)",
         "benchmark_date": "2022-07",
@@ -2030,8 +2030,9 @@ PHARMA_VALIDATION_SCENARIOS_COMPARE = {
         ),
         "limitations": [
             "The bill also certified insulins and barred rebates on them, which CBO said "
-            "would raise premiums. The calculator scores the $35 cap alone, so part of "
-            "the gap is a difference in the policy.",
+            "would raise premiums, and its cap was $35 or 25% of the price after "
+            "rebates, whichever was lower. The calculator scores a $35 cap alone, so "
+            "part of the gap is a difference in the policy.",
             "The calculator has no figure for what a cap would save people with private "
             "insurance. It takes the $734M that Medicare patients would have saved in "
             "2020 and scales it by the number of insulin users in each group. It then "
@@ -2075,14 +2076,20 @@ PHARMA_VALIDATION_SCENARIOS_COMPARE = {
         ],
     },
     "universal_insulin_cap": {
-        "description": "Universal $35/month insulin cap",
-        "preset": "\U0001f48a Universal Insulin Cap ($11B)",
+        "description": (
+            "A $35 insulin cap for Medicare and private insurance, as in the House's "
+            "2022 bill"
+        ),
         "policy_factory": create_insulin_cap_all,
-        "official_source": "Congressional Budget Office",
-        "benchmark_date": "2022",
-        "benchmark_url": None,
+        "expected_10yr": 11.4,
+        "official_source": "CBO, estimate of H.R. 6833 (March 2022)",
+        "benchmark_date": "2022-03",
+        "benchmark_url": "https://www.cbo.gov/publication/57957",
         "calibrated_to_target": False,
-        "notes": "$35/month cap extended from Medicare to private insurance.",
+        "notes": (
+            "$35/month cap extended from Medicare to private insurance. No page has "
+            "scored this design since December 2026, because Medicare's part is law."
+        ),
         "limitations": [
             "CBO scores a $35 cap extended to private plans at +$6.566B of outlays "
             "and -$4.793B of revenues over FY2022-2031, about $11.4B added to the "

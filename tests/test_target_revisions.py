@@ -305,7 +305,6 @@ _REVISED_LABELS: dict[str, str] = {
     "reciprocal_tariffs": "\U0001f3ed Reciprocal Tariffs (-$1.5T)",
     "repeal_ev_credits": "\U0001f331 Repeal EV Credits (-$182B)",
     "trump_universal_10": "\U0001f3ed Trump Universal 10% Tariff (-$2.17T)",
-    "universal_insulin_cap": "\U0001f48a Universal Insulin Cap ($11B)",
     # H9 moved these six targets and renamed nothing; the 2026-09-11
     # label-figure lane took the five whose labels embedded a figure. See
     # `_LABELS_QUOTING_A_SUPERSEDED_FIGURE` below, now empty.
@@ -341,8 +340,8 @@ _REVISED_LABELS: dict[str, str] = {
 #: Revised rows no page shows any more, so no label carries their figure. Each
 #: page moved to a comparison on today's law with a row of its own (lanes
 #: REVIEW-foreign-income, REVIEW-corporate-receipts, REVIEW-typed-in-pages,
-#: REVIEW-irs-funding and REVIEW-older-figures), and the row keeps the figure for
-#: the law its document measured, in the scenario itself.
+#: REVIEW-irs-funding, REVIEW-older-figures and REVIEW-drug-pages), and the row
+#: keeps the figure for the law its document measured, in the scenario itself.
 _REVISED_WITHOUT_A_PAGE = frozenset(
     {
         "biden_eitc_childless",
@@ -351,6 +350,7 @@ _REVISED_WITHOUT_A_PAGE = frozenset(
         "fdii_repeal",
         "repeal_salt_cap",
         "trump_corporate_15",
+        "universal_insulin_cap",
     }
 )
 
@@ -399,7 +399,6 @@ _STABLE_IDS_FOR_REVISED: dict[str, str] = {
     "reciprocal_tariffs": "tariff-reciprocal",
     "repeal_ev_credits": "ev-credit-repeal",
     "trump_universal_10": "tariff-universal-10pct",
-    "universal_insulin_cap": "insulin-cap-universal",
     "eliminate_estate_tax": "estate-repeal",
     "eliminate_mortgage": "mortgage-deduction-eliminate",
     "repeal_ira_credits": "ira-clean-energy-repeal",
@@ -589,6 +588,7 @@ def test_the_app_labels_carry_the_revised_figures():
     for stale in (
         "⚖️ AMT: Extend TCJA Relief ($450B)",
         "\U0001f48a Universal Insulin Cap (-$15B)",
+        "\U0001f48a Universal Insulin Cap ($11B)",
         "\U0001f3ed 25% Auto Tariff (-$100B)",
         "\U0001f4bc EITC Childless Expansion (CBO: $178B)",
         "\U0001f30d Biden International Package (-$700B)",
@@ -652,6 +652,7 @@ def test_the_rows_without_a_page_still_carry_the_live_figure():
         CORPORATE_VALIDATION_SCENARIOS,
         ENFORCEMENT_VALIDATION_SCENARIOS_COMPARE,
         INTERNATIONAL_VALIDATION_SCENARIOS_COMPARE,
+        PHARMA_VALIDATION_SCENARIOS_COMPARE,
         TAX_CREDIT_VALIDATION_SCENARIOS,
         TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE,
     )
@@ -662,6 +663,7 @@ def test_the_rows_without_a_page_still_carry_the_live_figure():
         **CORPORATE_VALIDATION_SCENARIOS,
         **TAX_CREDIT_VALIDATION_SCENARIOS,
         **TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE,
+        **PHARMA_VALIDATION_SCENARIOS_COMPARE,
     }
     for policy_id in _REVISED_WITHOUT_A_PAGE:
         scenario = scenarios[policy_id]

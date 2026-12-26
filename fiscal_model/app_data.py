@@ -665,19 +665,22 @@ CBO_SCORE_MAP = {
             "for newer drugs"
         ),
     },
-    "💊 Universal Insulin Cap ($11B)": {
-        # Target revised 2026-09-02 (validation/target_revisions.py,
-        # universal_insulin_cap.v1 -> .v2). A \\$35 monthly cap is a
-        # cost-sharing cap: it shifts a patient's liability onto the plan and
-        # onto the federal subsidy for it, so it ADDS to the deficit. CBO
-        # pub. 57957 scores this policy at +\\$6.566B of outlays and
-        # -\\$4.793B of revenues over FY2022-2031. The label used to read
-        # -\\$15B, a saving no CBO document produces.
-        "official_score": 11.4,
-        "source": "CBO (publication 57957, H.R. 6833)",
-        "source_date": "March 2022",
-        "source_url": "https://www.cbo.gov/publication/57957",
-        "notes": "\\$35/month insulin cap for Medicare and private insurance",
+    "💊 Insulin Cap for Private Insurance ($7B)": {
+        # Medicare's own \\$35 cap has been law since January 2023, so since
+        # 2026-12-26 the page scores private insurance alone. CBO's July 2022
+        # estimate of the Senate's INSULIN Act prints that part on two lines:
+        # \\$508M of spending and \\$6,779M of lost revenue, all of it in
+        # FY2023-2032. CBO's older +\\$11.4B for H.R. 6833 counted both parts
+        # and stays on the scorecard as `universal_insulin_cap`.
+        "official_score": 7.3,
+        "source": "CBO (publication 58299, the Senate's INSULIN Act of 2022)",
+        "source_date": "July 2022",
+        "source_url": "https://www.cbo.gov/publication/58299",
+        "notes": (
+            "The private-insurance part of that bill: a \\$35 a month cap from "
+            "January 2023, scored over FY2023-2032. The bill also barred rebates on "
+            "the insulins it covered."
+        ),
     },
     "💊 International Reference Pricing": {
         "official_score": -100.0,
@@ -1472,24 +1475,26 @@ PRESET_POLICIES = {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Let Medicare choose 50 drugs a year for price negotiation instead of 20, and drop the "
-            "waiting period for newer drugs. No published score of this design is on file, so nothing "
-            "here checks the calculator's figure. Illustrative: read it as a sketch, and don't quote "
-            "it as an estimate."
+            "Let Medicare choose 50 drugs a year for price negotiation instead of 20, starting with "
+            "the prices for 2029, and drop the waiting period for newer drugs. No published score of "
+            "this design is on file, so nothing here checks the calculator's figure. Illustrative: "
+            "read it as a sketch, and don't quote it as an estimate."
         ),
         "is_tcja": False,
         "is_pharma": True,
         "pharma_type": "expand_negotiation",
         "headline_surface": HEADLINE_SURFACE_ILLUSTRATIVE,
     },
-    "💊 Universal Insulin Cap ($11B)": {
+    "💊 Insulin Cap for Private Insurance ($7B)": {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "A \\$35 a month cap on what people with Medicare or private insurance pay for insulin. A "
-            "cap on what patients pay moves the cost to their plans, so CBO scores it as adding about "
-            "\\$11B to the deficit over ten years. Illustrative: the calculator's figure is a long way "
-            "from CBO's, so read it as a sketch, and don't quote it as an estimate."
+            "A \\$35 a month cap on what people with private insurance pay for insulin, from January "
+            "2028. Medicare has had one since 2023. A cap on what patients pay moves the cost to their "
+            "insurers, so premiums rise and the government collects less tax. CBO scored a similar cap "
+            "in 2022 at about \\$7B over ten years, and the calculator gets about a fifth of that on "
+            "the same years. Illustrative: read the calculator's figure as a sketch, and don't quote "
+            "it as an estimate."
         ),
         "is_tcja": False,
         "is_pharma": True,
@@ -1501,24 +1506,25 @@ PRESET_POLICIES = {
         "threshold": 0,
         "description": (
             "Cap what Medicare pays for brand-name drugs at 120% of the average price in other OECD "
-            "countries. No published budget score of this design is on file, so nothing here checks "
-            "the calculator's figure. Illustrative: read it as a sketch, and don't quote it as an "
-            "estimate."
+            "countries. The score counts only what the cap would save beyond the negotiated prices "
+            "that are already law. No published budget score of this design is on file, so nothing "
+            "here checks the calculator's figure. Illustrative: read it as a sketch, and don't quote "
+            "it as an estimate."
         ),
         "is_tcja": False,
         "is_pharma": True,
         "pharma_type": "reference_pricing",
         "headline_surface": HEADLINE_SURFACE_ILLUSTRATIVE,
     },
-    "💊 Comprehensive Drug Reform": {
+    "💊 Drug Negotiation and Insulin Package": {
         "rate_change": 0.0,
         "threshold": 0,
         "description": (
-            "Expanded negotiation, a universal insulin cap and manufacturer discounts together. No "
-            "official score of the three combined was found. The nearest published figures are for "
-            "single parts: CBO put the 2022 law's own negotiation at \\$98.5B over FY2022-2031. "
-            "Illustrative: read the calculator's figure as a sketch, and don't quote it as an "
-            "estimate."
+            "Medicare negotiates 50 drugs a year from 2029, and private insurance gets a \\$35 a "
+            "month insulin cap from 2028. Medicare's own insulin cap and the discounts drug makers "
+            "pay in Part D are already law, so they add nothing here. No published score of the two "
+            "together is on file. Illustrative: read the calculator's figure as a sketch, and don't "
+            "quote it as an estimate."
         ),
         "is_tcja": False,
         "is_pharma": True,

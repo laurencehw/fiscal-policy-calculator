@@ -3234,7 +3234,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "across all payers rather than a federal budget effect (its only "
             "federal-scoped figure is $36.6B of Medicaid savings). So -$100B "
             "is contradicted in both directions: a fifth of CBO's figure for "
-            "a NARROWER policy and an eighth of the module's own answer. "
+            "a NARROWER policy and an eighth of the module's own answer then. "
             "The owner withdrew it on 2026-09-11 "
             "(`target_revisions.international_reference_pricing.v1`)."
         ),

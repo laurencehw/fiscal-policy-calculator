@@ -86,8 +86,9 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 #: Entries the owner has not approved. Only the owner moves a row out of this
 #: set, so a change here needs the owner's word, not a reviewer's.
 #: A new qualifying row arrives as a draft and must be added here until the owner
-#: approves it. The set is empty since 2026-12-25.
-STILL_DRAFT: frozenset[str] = frozenset()
+#: approves it. This one came with the drug pages' move onto today's law
+#: (planning/lanes/REVIEW_drug_pages_todays_law.md).
+STILL_DRAFT: frozenset[str] = frozenset({"insulin_private_2022"})
 
 #: Everything else was approved on 2026-12-07. The first six are lane BL1's four
 #: rows and lane BL2's two. The next two passed 15% when the income-class fix
