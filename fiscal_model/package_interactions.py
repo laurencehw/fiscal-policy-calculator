@@ -176,7 +176,9 @@ INTERACTION_CHANNELS: dict[str, frozenset[str]] = {
     "irs-enforcement-ira": frozenset({"enforcement"}),
     "irs-enforcement-double": frozenset({"enforcement"}),
     "drug-negotiation-expand": frozenset({"drug_pricing"}),
-    "insulin-cap-universal": frozenset({"drug_pricing"}),
+    # The cap for private insurance costs the government tax through employer
+    # premiums, which are not taxed. It changes no price Medicare pays.
+    "insulin-cap-universal": frozenset({"employer_health"}),
     "drug-reference-pricing": frozenset({"drug_pricing"}),
     # Tariffs
     "tariff-universal-10pct": frozenset({"tariff"}),

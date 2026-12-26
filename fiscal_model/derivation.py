@@ -94,6 +94,31 @@ def _spends_and_collects(policy: Any, rows: list[Any]) -> bool:
         return False
 
 
+def _outlays_by_year(policy: Any, rows: list[Any]) -> dict[int, float]:
+    """What the policy spends in each year, $ billions; empty when it spends nothing.
+
+    IRS funding and the drug designs state their spending apart from the tax they
+    raise or lose. For any other spending policy the whole deficit figure is
+    spending. A cap on what private insurance charges for insulin only loses tax,
+    so it is a health policy with nothing here.
+    """
+    outlays: dict[int, float] = {}
+    try:
+        if hasattr(policy, "outlay_effect_for_year"):
+            for row in rows:
+                year = int(row["year"])
+                outlays[year] = float(policy.outlay_effect_for_year(year))
+            return outlays if any(outlays.values()) else {}
+        if _is_spending_or_transfer_policy(policy):
+            for row in rows:
+                revenue_side = (row["revenue_effect"], row["behavioral_offset"])
+                if all(abs(float(part)) <= _ZERO_TOL for part in revenue_side):
+                    outlays[int(row["year"])] = float(row["final_effect"])
+    except Exception:
+        return {}
+    return outlays
+
+
 def _module_for_policy(policy: Any) -> str:
     """Map a policy object to its parameter-registry module id, or ``'other'``."""
     try:
@@ -364,8 +389,7 @@ def derivation_payload(
                     if yr is not None:
                         dyn_by_year[yr] = entry
 
-        is_spending = _is_spending_or_transfer_policy(policy)
-        spends_and_collects = _spends_and_collects(policy, raw_conv_years)
+        outlays_by_year = _outlays_by_year(policy, raw_conv_years)
         years: list[dict[str, Any]] = []
         malformed = False
         conv_ok = True
@@ -383,12 +407,7 @@ def derivation_payload(
                 malformed = True
                 continue
 
-            outlays: float | None = None
-            if is_spending and abs(static_rev) <= _ZERO_TOL and abs(behav) <= _ZERO_TOL:
-                outlays = conv_def
-            elif spends_and_collects:
-                outlays = float(policy.outlay_effect_for_year(year))
-
+            outlays = outlays_by_year.get(year)
             expected_conv = -(static_rev - behav) + (outlays if outlays is not None else 0.0)
             if abs(expected_conv - conv_def) > IDENTITY_TOLERANCE:
                 conv_ok = False

@@ -58,7 +58,7 @@ from fiscal_model.pharma import (
     reference_pricing_availability_response,
 )
 from fiscal_model.policies import PolicyType
-from fiscal_model.scoring import FiscalPolicyScorer
+from fiscal_model.scoring import FiscalPolicyScorer, ScoringResult
 
 TRANSCRIPTION = (
     Path(__file__).resolve().parents[1]
@@ -95,11 +95,16 @@ def _score_10yr(policy: DrugPricingPolicy) -> float:
     return scorer.score_policy(policy, dynamic=False).total_10_year_cost
 
 
-def _yearly(policy: DrugPricingPolicy, first_year: int = 2026) -> dict[int, float]:
-    """The score by fiscal year on a ten-year window, as a page shows it."""
+def _scored(policy: DrugPricingPolicy, first_year: int = 2026) -> ScoringResult:
+    """The policy on a ten-year window, as a page scores it."""
     policy.start_year = first_year
     scorer = FiscalPolicyScorer(start_year=first_year, use_real_data=False)
-    effect = scorer.score_policy(policy, dynamic=False).final_deficit_effect
+    return scorer.score_policy(policy, dynamic=False)
+
+
+def _yearly(policy: DrugPricingPolicy, first_year: int = 2026) -> dict[int, float]:
+    """The score by fiscal year on that window."""
+    effect = _scored(policy, first_year).final_deficit_effect
     return {first_year + i: float(value) for i, value in enumerate(effect)}
 
 
@@ -200,6 +205,24 @@ def test_the_private_cap_costs_nothing_before_it_starts():
     assert path[2028] == pytest.approx(0.75 * full_year)
     assert all(path[year] == pytest.approx(full_year) for year in range(2029, 2036))
     assert sum(path.values()) == pytest.approx(1.16, abs=0.01)
+
+
+def test_the_private_cap_is_lost_tax_and_no_spending():
+    """Premiums rise, and employer premiums are not taxed."""
+    result = _scored(create_private_insulin_cap())
+    assert result.static_revenue_effect.sum() == pytest.approx(-1.16, abs=0.01)
+    assert not result.static_spending_effect.any()
+    assert result.final_deficit_effect == pytest.approx(-result.static_revenue_effect)
+
+
+def test_a_cap_for_both_groups_is_spending_in_medicare_and_lost_tax_outside_it():
+    both = _scored(create_insulin_cap_all(), first_year=2025)
+    medicare = _scored(_insulin_cap(35.0, extend_to_private=False), first_year=2025)
+    assert both.static_spending_effect == pytest.approx(medicare.static_spending_effect)
+    assert not medicare.static_revenue_effect.any()
+    assert both.static_revenue_effect.sum() == pytest.approx(
+        medicare.total_10_year_cost - both.total_10_year_cost
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -570,6 +593,15 @@ def test_the_package_is_the_two_parts_that_are_not_law():
     for year, effect in package.items():
         assert effect == pytest.approx(negotiation[year] + insulin[year]), year
     assert create_comprehensive_pharma_reform().manufacturer_discount_pct == 0.0
+
+
+def test_the_package_saves_medicare_spending_and_loses_a_little_tax():
+    package = _scored(create_comprehensive_pharma_reform())
+    negotiation = _scored(create_expand_drug_negotiation())
+    insulin = _scored(create_private_insulin_cap())
+    assert not negotiation.static_revenue_effect.any()
+    assert package.static_spending_effect == pytest.approx(negotiation.static_spending_effect)
+    assert package.static_revenue_effect == pytest.approx(insulin.static_revenue_effect)
 
 
 def test_the_average_year_is_the_average_of_the_years_the_engine_books():

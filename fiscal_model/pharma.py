@@ -600,6 +600,26 @@ class DrugPricingPolicy(Policy):
             1.0 - now
         ) * self._calendar_year_effect(int(year) - 1)
 
+    def estimate_revenue_effect_for_year(self, year: int) -> float:
+        """The tax inside that effect, $ billions; minus is tax lost.
+
+        An insulin cap for private insurance raises premiums, and employer
+        premiums are not taxed, so what it costs the government is lost tax. The
+        engine books it apart from the spending, so that a page can say which of
+        the two a proposal changes.
+        """
+        now = first_fiscal_year_share(1)
+        return -(
+            now * self._private_insulin_tax_loss(int(year))
+            + (1.0 - now) * self._private_insulin_tax_loss(int(year) - 1)
+        )
+
+    def outlay_effect_for_year(self, year: int) -> float:
+        """The rest of it, which is Medicare spending, $ billions."""
+        return self.estimate_cost_effect_for_year(
+            year
+        ) + self.estimate_revenue_effect_for_year(year)
+
     def _calendar_year_effect(self, year: int) -> float:
         """Deficit effect in calendar ``year``, $ billions.
 
@@ -880,8 +900,9 @@ class DrugPricingPolicy(Policy):
         compensation at about 18% and the average marginal payroll rate at about
         14% (*Reduce Tax Subsidies for Employment-Based Health Insurance*,
         budget option 58627), so about 32 cents of each shifted dollar returns
-        as forgone revenue. That is a revenue loss, booked here on the module's
-        one available line; the deficit effect is identical either way.
+        as forgone revenue. The engine books that part as lost tax
+        (:meth:`estimate_revenue_effect_for_year`) and the Medicare part as
+        spending.
 
         Cross-check: CBO scores a $35 cap extended to private plans at +$6.566B
         of outlays and -$4.793B of revenues over FY2022-2031 — about **+$11.4B
@@ -897,6 +918,22 @@ class DrugPricingPolicy(Policy):
         barred rebates on the insulins it covered, which CBO said would raise
         premiums.
         """
+        federal_effect = self._private_insulin_tax_loss(year)
+        if self.insulin_medicare_part:
+            federal_effect += (
+                self._insulin_cost_shifted_from_medicare_patients(year)
+                * PHARMA_BASELINE["part_d_basic_benefit_federal_share"]
+            )
+        return federal_effect
+
+    def _insulin_cost_shifted_from_medicare_patients(self, year: int) -> float:
+        """What a cap takes off Medicare patients' own costs in a calendar year, $B.
+
+        ASPE's estimate for a $35 cap, scaled to the cap being scored. The cost
+        sharing above the cap rises linearly as the cap falls from the average
+        cost per fill toward zero, and a cap at or above that average binds on
+        nobody. Nothing shifts before the cap starts.
+        """
         if self.insulin_cap_monthly is None:
             return 0.0
         if self.insulin_cap_first_year is not None and year < self.insulin_cap_first_year:
@@ -905,34 +942,28 @@ class DrugPricingPolicy(Policy):
         base = PHARMA_BASELINE
         oop_per_fill = base["insulin_oop_per_fill_dollars"]
         reference_cap = base["insulin_cap_reference_monthly_dollars"]
-
-        # A cap at or above the average out-of-pocket cost per fill binds on
-        # nobody at the average and shifts nothing.
         if self.insulin_cap_monthly >= oop_per_fill:
             return 0.0
 
-        # Scale ASPE's $35-cap estimate to the cap actually being modelled. The
-        # amount shifted is the cost sharing sitting above the cap, so it rises
-        # linearly as the cap falls from the average cost per fill toward zero.
         scale = (oop_per_fill - self.insulin_cap_monthly) / (oop_per_fill - reference_cap)
-        medicare_oop_shift = (
-            base["insulin_cap_reference_part_d_oop_relief_billions"] * scale
+        return base["insulin_cap_reference_part_d_oop_relief_billions"] * scale
+
+    def _private_insulin_tax_loss(self, year: int) -> float:
+        """Income and payroll tax lost to a private-insurance cap in a calendar year, $B.
+
+        ASPE finds Medicare and privately insured patients paid the same average
+        $63 per insulin fill in 2019 (p. 12), so the amount shifted scales with
+        the share of insulin users in each group: 33% private against Medicare's
+        52% (p. 39).
+        """
+        if not self.extend_to_private:
+            return 0.0
+
+        base = PHARMA_BASELINE
+        private_shift = self._insulin_cost_shifted_from_medicare_patients(year) * (
+            base["insulin_private_user_share"] / base["insulin_medicare_user_share"]
         )
-        federal_effect = 0.0
-        if self.insulin_medicare_part:
-            federal_effect += medicare_oop_shift * base["part_d_basic_benefit_federal_share"]
-
-        if self.extend_to_private:
-            # ASPE finds Medicare and privately insured patients paid the same
-            # average $63 per insulin fill in 2019 (p. 12), so the privately
-            # insured shift scales with their share of insulin users — 33%
-            # against Medicare's 52% (p. 39).
-            private_shift = medicare_oop_shift * (
-                base["insulin_private_user_share"] / base["insulin_medicare_user_share"]
-            )
-            federal_effect += private_shift * base["esi_premium_revenue_offset"]
-
-        return federal_effect
+        return private_shift * base["esi_premium_revenue_offset"]
 
     # ------------------------------------------------------------------
     # International reference pricing

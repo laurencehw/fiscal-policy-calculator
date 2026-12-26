@@ -196,6 +196,7 @@ class FiscalPolicyScorer:
                 "implementing estimate_cost_effect()."
             )
 
+        revenue = np.zeros(n_years)
         spending = np.zeros(n_years)
         for idx, year in enumerate(self.baseline.years):
             if hasattr(policy, "is_active") and not policy.is_active(year):
@@ -206,11 +207,15 @@ class FiscalPolicyScorer:
                 phase = policy.get_phase_in_factor(year)
             if hasattr(policy, "estimate_cost_effect_for_year"):
                 # A drug policy, scored for what it adds to today's law each year.
+                # What it changes in taxes is revenue, and the rest is spending.
                 spending[idx] = policy.estimate_cost_effect_for_year(int(year)) * phase
+                if hasattr(policy, "estimate_revenue_effect_for_year"):
+                    revenue[idx] = policy.estimate_revenue_effect_for_year(int(year)) * phase
+                    spending[idx] += revenue[idx]
                 continue
             spending[idx] = policy.estimate_cost_effect(0.0) * phase
 
-        return np.zeros(n_years), spending, np.zeros(n_years)
+        return revenue, spending, np.zeros(n_years)
 
     def score_policy(
         self,
