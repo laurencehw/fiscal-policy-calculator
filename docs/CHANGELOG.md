@@ -3,6 +3,23 @@
 Material changes to the Fiscal Policy Calculator. Trivial fixes are captured
 in git history, not here.
 
+## 2026-12-26 — The SALT scores work out who would itemize
+
+Plan and outturn: [`planning/lanes/REVIEW_salt_method.md`](../planning/lanes/REVIEW_salt_method.md). Erratum `ERR-2026-029`. Two pages and four comparisons move, and no other score does.
+
+- **What was wrong.** The score started from what people who itemized in 2023 paid in state and local taxes. It left out everybody who would start to itemize under a higher cap, kept the taxes of 2023 as those of the first year scored, ignored the alternative minimum tax, and added 5% for a response whose size no source gives.
+- **What it does now.** From IRS tables for 2023, the calculator finds how much state and local taxes and other deductions vary among returns, by income and filing status. In each year, every return takes the larger of the standard deduction and its own list under that year's law, and its tax is worked out with the SALT deduction and without it. Incomes and returns move with CBO's projection. The module is `fiscal_model/salt_itemizers.py`.
+- **The two pages, FY2026–2035.** Ending the cap goes from +$740.3B to **+$1,175.4B**. Keeping the raised cap after 2029 goes from +$119.3B to **+$286.6B**.
+- **The comparison beside the live page gets worse.** For the years Tax Foundation counts, the calculator gives +$1,278.7B. It was 14.2% under [Tax Foundation's +$916.3B](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction-cap/) and is now **39.5% over** it. Two rules on gifts to charity explain a small part, and I found no reason for the rest. Published estimates of this cap are far apart: for what it raises over 2025–2034, [the Joint Committee on Taxation](https://www.jct.gov/publications/2025/jcx-35-25/) has $946B, [Tax Foundation](https://taxfoundation.org/wp-content/uploads/2025/09/FF865.pdf) $817B and the calculator $957B.
+- **Three related comparisons get better.** The cap in the July 2025 law was 31.8% under the Joint Committee and is 1.2% over. Ending a permanent $10,000 cap was 31.0% under Penn Wharton and is 3.3% over. Ending the deduction was 33.5% under CBO and is 6.8% over.
+- **The predictions.** The plan gave a range for each score before the first run. Both pages and the 2025 law's cap came out inside theirs, and the other three rows came out above. Nothing was changed after that run.
+- **Two checks opened after the method was fixed.** One came out inside the range written down for it, and one didn't: today's deduction costs 7.2% less over fiscal 2031–2035 than the Treasury says, where the plan expected more. CBO also expects far more people to itemize after 2029. Both pages say so.
+- **Averages.** The Real-policy checks go from 29.9% to **28.7% over 50** (median 26.8%, 15 within 15%), and the leave-one-out test from 31.5% to **28.6% over 19**. The option checks don't move.
+- **Each comparison runs on its own document's law and years.** Penn Wharton's and CBO's rows had run on FY2026–2035 and now run on FY2025–2034, as their figures do.
+- **The Methods page has a section on this deduction.** The worked comparison says that covering the same years makes the gap to Tax Foundation larger. The States page says that its table counts only people who itemized in 2022.
+- **Gap notes on the Audit page.** The notes on three of the rows are gone, because their gaps are now under 15%. The one on the live page's row is written again and waits for approval.
+- **Left as it was:** the States page's own method, and the "Who pays" split, which comes from a household file with too many itemizers.
+
 ## 2026-12-26 — In the economic view, less borrowing makes a loss of output smaller
 
 Plan and outturn: [`planning/lanes/REVIEW_dynamic_borrowing_term.md`](../planning/lanes/REVIEW_dynamic_borrowing_term.md). Erratum `ERR-2026-028`. No conventional score, comparison or average moved. Figures are for FY2026–2035.

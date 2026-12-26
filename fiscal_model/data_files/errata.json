@@ -2,6 +2,33 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-029",
+      "date_logged": "2026-12-26",
+      "severity": "substantive",
+      "affected_surfaces": [
+        "/explore",
+        "/compare",
+        "/build",
+        "/budget",
+        "/audit",
+        "/ask",
+        "/classroom"
+      ],
+      "affected_presets": [
+        "salt-cap-repeal",
+        "salt-cap-40k-permanent"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "The two pages on the cap on the state and local tax (SALT) deduction left out part of the cost. The score started from what people who itemized in 2023 paid. It left out everybody who would start to itemize under a higher cap, and it kept the taxes of 2023 as those of the first year scored. It also added 5% for a response whose size no source gives, and it ignored the alternative minimum tax. The calculator now works out who would itemize under each cap in each year, from 2023 tax returns moved with CBO's incomes, and what the deduction saves them. Over FY2026-2035, ending the cap goes from +$740.3B to +$1,175.4B, and keeping the raised cap after 2029 from +$119.3B to +$286.6B. The comparison beside the first page gets worse. For the years Tax Foundation counts, the calculator was 14.2% under Tax Foundation's +$916.3B and is now 39.5% over it, and I found no reason for most of that gap. Three comparisons on related changes get better. They were 31% to 34% under the Joint Committee on Taxation, Penn Wharton and CBO, and they are now 1% to 7% over.",
+      "reported_by": "self-audit",
+      "reference": "planning/lanes/REVIEW_salt_method.md",
+      "support": {
+        "path": "planning/lanes/REVIEW_salt_method.md",
+        "quote": "People who would start to itemize are missing."
+      }
+    },
+    {
       "id": "ERR-2026-028",
       "date_logged": "2026-12-26",
       "severity": "substantive",

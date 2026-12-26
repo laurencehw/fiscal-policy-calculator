@@ -17,8 +17,9 @@ export type WorkedSpec = {
   subject: string;
   /** Why a gap is left once both answer the same question, from the page's own limitations, for a reporter to quote. */
   remainder: string;
-  /** A second question for a class. */
+  /** A second question for a class, and the paper its figures come from. */
   forClass: string;
+  forClassSource: { label: string; href: string };
 };
 
 /** Proposals with a worked comparison. */
@@ -27,9 +28,13 @@ export const WORKED: Record<string, WorkedSpec> = {
     row: "salt_cap_repeal_current_law",
     subject: "repealing the cap on the state and local tax (SALT) deduction",
     remainder:
-      "The calculator's figure is likely too low, because it works from state and local taxes on 2023 tax returns without raising them to today's level, and it leaves out people who would start to itemize once the cap is gone.",
+      "Most of that difference is unexplained. The published estimates of this cap are far apart: for what it raises over 2025 to 2034, compared with letting it expire, the Joint Committee on Taxation has $946B, Tax Foundation $817B and the calculator $957B.",
     forClass:
       "A second question to discuss: in 2024 Penn Wharton put the cost of this same repeal at $1,169B and at $197B. Why are the two so far apart? The first starts from a $10,000 cap made permanent and the second from a cap that expires after 2025, so almost all of the difference is the starting law.",
+    forClassSource: {
+      label: "Penn Wharton Budget Model, Tables 1 and 3",
+      href: "https://budgetmodel.wharton.upenn.edu/issues/2024/2/8/lifting-the-salt-cap-budget-effect",
+    },
   },
 };
 
@@ -143,6 +148,10 @@ export function workedComparison(args: {
     if (biggest === middle) {
       reveal = `${named(answer)}. ${asked}, the same calculator gives ${money(middle.value)}: that step alone is ${abs(middle.change ?? 0)} of the ${abs(gapDollars)}. What is left is ${abs(last.change ?? 0)}, ${pct(d.matchedPct)} ${remains}. So ${pct(d.visiblePct)} becomes ${pct(d.matchedPct)} ${once}.`;
       reporterSentence = `${theirQuestion}, so most of the gap is the choice of ${changed}, not a modeling error.`;
+    } else if (Math.sign(middle.change ?? 0) !== Math.sign(gapDollars)) {
+      // On the published terms the calculator's figure is further away, so those terms explain nothing.
+      reveal = `${named(answer)}. ${asked}, the same calculator gives ${money(middle.value)}, which is further from ${theirs} figure. So the choice of ${changed} explains none of the ${abs(gapDollars)}. ${capitalized(remains)} the two are ${abs(last.change ?? 0)} apart, and ${pct(d.visiblePct)} becomes ${pct(d.matchedPct)}. ${spec.remainder}`;
+      reporterSentence = `${theirQuestion}. ${spec.remainder}`;
     } else {
       reveal = `${named(answer)}. ${asked}, the same calculator gives ${money(middle.value)}, so the choice of ${changed} explains ${abs(middle.change ?? 0)} of the ${abs(gapDollars)}. The other ${abs(last.change ?? 0)} is still there ${remains}, and ${pct(d.visiblePct)} becomes ${pct(d.matchedPct)}. ${spec.remainder}`;
       reporterSentence = `${theirQuestion}. ${spec.remainder}`;

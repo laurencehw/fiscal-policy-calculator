@@ -175,7 +175,8 @@ export default async function WorkedComparisonPage({ params }: { params: Promise
 
       <p className="note">
         For a class: <Link href="/classroom">Classroom</Link> lists this comparison with the problem sets. Ask students to
-        commit to a prediction in step 2 before anyone opens the answer. {spec.forClass}
+        commit to a prediction in step 2 before anyone opens the answer. {spec.forClass} Source:{" "}
+        <a href={spec.forClassSource.href}>{spec.forClassSource.label}</a>.
       </p>
     </article>
   );

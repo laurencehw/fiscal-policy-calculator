@@ -4,6 +4,8 @@ Outside review, 12 December 2026, task 08. This protocol tests whether new reade
 
 *Changed on 24 December 2026, before any session.* The second task asked about Penn Wharton's $1,169 billion. The page is now compared with Tax Foundation's July 2026 estimate, because the older comparison had used an amount set from an earlier Penn Wharton figure (`ERR-2026-021`). The threshold is the same.
 
+*Changed on 26 December 2026, before any session.* The calculator's figure for the SALT page went from $740 billion to $1,175 billion, because the score now counts people who would start to itemize (`ERR-2026-029`). It is above Tax Foundation's figure instead of below it, so the expected answer to the second task changed too. The threshold is the same.
+
 ## Who
 
 - Ten people new to the site: about three who report on policy, four who analyze it and three who teach it.
@@ -12,7 +14,7 @@ Outside review, 12 December 2026, task 08. This protocol tests whether new reade
 
 ## Materials
 
-Pin every session to one snapshot so all ten people see the same figures. Use one from after the change above, and record its id, which looks like `2026-12-12-c788c515eace`. Open each page with `?v=<id>` where the page supports it.
+Pin every session to one snapshot so all ten people see the same figures. Use one from after both changes above, and record its id, which looks like `2026-12-12-c788c515eace`. Open each page with `?v=<id>` where the page supports it.
 
 1. The SALT proposal page, `/explore/salt-cap-repeal`.
 2. The worked comparison, `/explore/salt-cap-repeal/worked`.
@@ -33,12 +35,12 @@ Give the tasks in this order, one at a time, without help. Start a stopwatch whe
 
 A **correct first reading** (task 1) meets all four of these:
 
-- the figure is +$740.3B on the pinned snapshot, or whatever that snapshot's figure is;
+- the figure is +$1,175.4B on the pinned snapshot, or whatever that snapshot's figure is;
 - the direction is right ("adds to the deficit" or "costs", never "saves");
 - the producer is the calculator (not Tax Foundation, CBO or JCT);
 - the years are FY2026-2035, or "ten years" together with the current-law baseline.
 
-Two of the four is a partial reading, which counts as incorrect. Code task 2 as **values** (a different starting law or different years), **modeling**, **data** or **wrong**. The expected answer is modeling or data: the calculator uses the state and local taxes of 2023 as they were, and it leaves out people who would start to itemize without the cap. An answer that names only the different years is values, and explains about a quarter of the gap. Code task 4 as **archived amount described as a new saving: yes or no**.
+Two of the four is a partial reading, which counts as incorrect. Code task 2 as **values** (a different starting law or different years), **modeling**, **data** or **wrong**. The expected answer is modeling or data: over the same years the two figures are further apart, and the page says most of the difference is unexplained. "It does not say" or "nobody knows yet" counts as this answer. An answer that names only the different years is values, and it is wrong, because the years make the gap larger. Code task 4 as **archived amount described as a new saving: yes or no**.
 
 ## Release threshold (fixed in advance)
 

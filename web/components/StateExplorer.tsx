@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { money, pct } from "@/lib/format";
@@ -114,7 +115,9 @@ export function StateExplorer({ data }: { data: StatesData }) {
           {data.salt_cap_reverted.toLocaleString("en-US")} for incomes above $
           {(data.salt_cap_phasedown_threshold ?? 0).toLocaleString("en-US")}. It returns to $
           {data.salt_cap_reverted.toLocaleString("en-US")} for everyone in {data.salt_cap_reversion_year}. The last column
-          prices removing it then, at the same incomes.
+          prices removing it then, at the same incomes. The table counts only people who itemized in 2022. The{" "}
+          <Link href="/explore/salt-cap-repeal">score for the whole country</Link> also counts people who would start to
+          itemize, so these figures are too low to set beside it.
         </p>
         <div className="tablewrap">
           <table className="sheet">
