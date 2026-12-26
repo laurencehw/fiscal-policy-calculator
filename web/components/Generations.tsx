@@ -402,8 +402,8 @@ function Accounts({ a }: { a: NonNullable<OlgResult["accounts"]> }) {
       </details>
       <p className="note">
         {usePct
-          ? "Each bar is the present value of the taxes that people of that age still have to pay, less the Social Security benefits they will get, as a percentage of what a new worker earns over a lifetime at baseline."
-          : "Each bar is the present value of the taxes that people of that age still have to pay, less the Social Security benefits they will get, in the model's own units."}{" "}
+          ? "Each bar is the change in what people of that age still have to pay: the present value of their taxes, less the Social Security benefits they will get, as a percentage of what a new worker earns over a lifetime at baseline."
+          : "Each bar is the change in what people of that age still have to pay: the present value of their taxes, less the Social Security benefits they will get, in the model's own units."}{" "}
         Positive bars (rust) mean they pay more, and negative bars (teal) that they pay less. The welfare chart above also counts wages and
         the return on savings, so the two can differ. With a benefit of 35% instead of 40%, for example, people of 40 pay less and still
         lose.
