@@ -218,6 +218,21 @@ def test_the_tax_expenditure_note_quotes_the_live_health_score(scorer: FiscalPol
     assert five_years == pytest.approx(sum(costs.values()), abs=0.5)
 
 
+def test_the_state_and_local_note_quotes_the_live_salt_score(scorer: FiscalPolicyScorer):
+    note = _note("state_local_fiscal.md")
+    window = f"{APP_DEFAULT_START_YEAR}-{APP_DEFAULT_START_YEAR + 9}"
+    page, on_their_years = _figures(
+        note,
+        rf"This calculator gives \$([\d,]+) billion for ending it over fiscal {window} "
+        r"\(`salt-cap-repeal`\), and \$([\d,]+) billion over the years Tax Foundation counts",
+    )
+    assert page == pytest.approx(_live_score("salt-cap-repeal", scorer), abs=0.5)
+    rows = {row.policy_id: row for row in cached_default_scorecard().entries}
+    row = rows["salt_cap_repeal_current_law"]
+    assert on_their_years == pytest.approx(row.model_10yr_billions, abs=0.5)
+    assert f"${row.official_10yr_billions:,.0f} billion over 2027-2036" in note
+
+
 def test_no_note_still_says_the_2017_provisions_are_due_to_expire():
     """They were made permanent in July 2025. Several notes missed it."""
     stale = re.compile(

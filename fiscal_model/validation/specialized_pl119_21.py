@@ -180,11 +180,13 @@ _LIMITATIONS: dict[str, list[str]] = {
         "regular tax puts more people in the AMT, and the relief then costs more.",
     ],
     "pl119_21_salt_cap_40k": [
-        "The calculator counts the state and local taxes of returns that itemized in 2023, "
-        "when the cap was $10,000. More people itemize when the cap is higher or gone, and "
-        "those returns are missing.",
-        "It uses 2023 amounts for 2026 and grows them 3 percent a year from there.",
-        "It adds 5 percent because people respond to the change, and no source gives that size.",
+        "The calculator works out who would itemize with and without the cap, from 2023 "
+        "tax returns by income class and filing status, on the law's other changes. It adds "
+        "no response by people or states, because CBO describes one and gives no size for it.",
+        "In 2025 the law lowered taxes, because a $10,000 cap was still in force before it. "
+        "The calculator counts that whole loss in fiscal 2025, $34.8B. The Joint Committee "
+        "has $5.1B in 2025 and most of the rest a year later. From 2027 to 2034 the two "
+        "totals are within 1% of each other.",
     ],
 }
 

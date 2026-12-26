@@ -360,7 +360,7 @@ OUT_OF_SCOPE_REASONS: dict[int, str] = {
 
     # ---- Revenues (Options 45-76) -----------------------------------------
     48: "Head-of-household filing status: a filing-status rule change; the generic path has no filing-status dimension.",
-    49: "Itemized deductions: routed to the calibrated TaxExpenditurePolicy module, which carries a per-benchmark annual constant.",
+    49: "Itemized deductions: the row eliminate_salt scores the option's second alternative, in the reconstruction tier.",
     50: "Charitable deduction limits: deduction base change; the tax-expenditure module is calibrated, not predictive here.",
     52: "Private activity bonds: municipal-bond issuance and yield modeling; no such module.",
     53: "NIIT base expansion to active S-corp and partnership income: the payroll module's NIIT constant ($25B/yr) is calibrated to JCT's estimate of this same reform - leakage, not prediction.",

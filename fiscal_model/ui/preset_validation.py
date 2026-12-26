@@ -318,11 +318,11 @@ HEADLINE_ROW_DIVERGENCE: dict[str, tuple[str, str]] = {
     ),
     "salt-cap-repeal": (
         "runner_shape",
-        "app +740.3 vs row +786.5 (5.9%), measured 2026-12-24: the same repeal on "
+        "app +1,175.4 vs row +1,278.7 (8.1%), measured 2026-12-26: the same repeal on "
         "the law in force, FY2026-2035 for the page and FY2027-2036 for the row, "
         "as in Tax Foundation's estimate. The cap is $40,400 in 2026 and $10,000 "
         "from 2030, so the later window has one more year of the larger cost. See "
-        "planning/lanes/REVIEW_older_figures.md.",
+        "planning/lanes/REVIEW_salt_method.md.",
     ),
     "ctc-expansion-2021": (
         "runner_shape",

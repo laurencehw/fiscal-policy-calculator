@@ -1214,6 +1214,13 @@ SALT_SCORING_BASELINES: dict[str, SaltScoringBasis] = {
     },
 }
 
+#: How every SALT comparison is worked out, in the words its row prints.
+SALT_METHOD_NOTE = (
+    "The calculator works out who would itemize, before and after the change, from "
+    "2023 tax returns by income class and filing status. It raises incomes, taxes "
+    "and deductions with CBO's projection. It adds no response by people or states, "
+    "because CBO describes one and gives no size for it."
+)
 
 
 def salt_scoring_inputs(policy_id: str) -> dict[str, Any]:
@@ -1307,19 +1314,15 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "repeal at $197B."
         ),
         "limitations": [
-            "Two things make the figure too small. The state and local taxes "
-            "people could deduct come from 2023 tax returns and are not raised "
-            "to the first year scored, and people who would start itemizing "
-            "once the cap is gone are left out.",
-            "One thing makes it larger: 5% is added because people respond to "
-            "the change. CBO and the Yale Budget Lab support the direction, and "
-            "no source gives the size.",
-            "P.L. 119-21 sec. 70120 replaced the $10,000 cap with $40,000 for "
-            "2025-2029 (indexed 1%/yr, phased down above $500,000 of MAGI, "
-            "never below $10,000) reverting permanently to $10,000 in 2030, "
-            "so 'repeal the $10,000 cap' describes no live reform for most of "
-            "the window. JCT's own row for that provision is +$946.2B over "
-            "FY2025-2034 and is already carried as `pl119_21_salt_cap_40k`.",
+            SALT_METHOD_NOTE,
+            "Penn Wharton counts about half of a year's change in the next "
+            "fiscal year, and the calculator counts all of it at once. For 2025 "
+            "Penn Wharton has $49B and the calculator $98B. From 2026 on the two "
+            "are within 2% of each other in every year.",
+            "Both figures end a $10,000 cap that would otherwise be permanent. "
+            "P.L. 119-21 has since set the cap at $40,000 for 2025, rising 1% a "
+            "year through 2029, and at $10,000 from 2030. Ending that cap is the "
+            "row `salt_cap_repeal_current_law`.",
         ],
     },
     "eliminate_salt": {
@@ -1328,9 +1331,8 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         # Wave 4 target revision (eliminate_salt.v2). CBO, Options for
         # Reducing the Deficit: 2025 to 2034 (pub. 60557), Option 49, row
         # "Eliminate state and local tax deductions", $1,621.0B over
-        # FY2025-2034 -- the same option this module's SALT `limitation`
-        # block already cites for the cap's lapse date.
-        # As on the twin above, they are declared: CBO's cap lapses after 2025.
+        # FY2025-2034. As on the twin above, the law, the incomes and the first
+        # year are declared: CBO's cap lapses after 2025.
         "kwargs": salt_scoring_inputs("eliminate_salt"),
         "expected_10yr": -1621.0,
         "source": "CBO pub. 60557, Option 49 (report p. 59)",
@@ -1345,11 +1347,16 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "the same law. P.L. 119-21 has since set the cap at $40,000 through "
             "2029 and $10,000 from 2030, so neither figure prices the change on "
             "today's law.",
-            "Two things make the figure too small. The state and local taxes "
-            "people deduct come from 2023 tax returns and are not raised to the "
-            "first year scored, and people who would itemize once the cap ended "
-            "are left out. One thing makes it larger: 5% is added because people "
-            "respond to the change, and no source gives that size.",
+            SALT_METHOD_NOTE,
+            "CBO counts part of each year's change in the next fiscal year, and "
+            "the calculator counts all of it at once. For 2025 and 2026 together "
+            "CBO has $98B and the calculator $180B. From 2027 on the calculator's "
+            "total is 2% above CBO's.",
+            "Under that older law the calculator's alternative minimum tax is a "
+            "fifth to two fifths below the published amounts, which makes the "
+            "deduction look worth more than it was. Deductions for work expenses, "
+            "which the older law allowed, are missing, and that works the other "
+            "way.",
         ],
     },
     "cap_charitable": {
@@ -1468,20 +1475,21 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         "calibrated_to_target": False,
         "notes": (
             "Against the law in force: a $40,400 cap in 2026 that rises 1% a year "
-            "through 2029, then $10,000. Worked out from tax returns by income "
-            "class; nothing fitted."
+            "through 2029, then $10,000. Worked out from who would itemize; no "
+            "input was set to reach a score."
         ),
         "limitations": [
-            "Two things make the figure too small. The state and local taxes "
-            "people could deduct come from 2023 tax returns and are not raised "
-            "to the first year scored, and people who would start itemizing "
-            "once the cap is gone are left out.",
-            "One thing makes it larger: 5% is added because people respond to "
-            "the change. CBO and the Yale Budget Lab support the direction, and "
-            "no source gives the size.",
-            "The Joint Committee on Taxation's July 2025 estimate of the $40,000 "
-            "cap, +$946.2B over FY2025-2034 against a law without a cap, tests "
-            "the same method. It is the row `pl119_21_salt_cap_40k`.",
+            SALT_METHOD_NOTE,
+            "Two rules of P.L. 119-21 on gifts to charity are left out. People "
+            "who itemize may deduct only gifts above 0.5% of income, and other "
+            "people may deduct up to $1,000, or $2,000 for a couple. With both, "
+            "the calculator's cost would be 1% to 6% lower.",
+            "The calculator is within 4% of two other published estimates of "
+            "this cap: the Joint Committee on Taxation's $946.2B for what the cap "
+            "of P.L. 119-21 raises over FY2025-2034 (row `pl119_21_salt_cap_40k`) "
+            "and Penn Wharton's $1,169B for ending a permanent $10,000 cap (row "
+            "`repeal_salt_cap`). Tax Foundation's September 2025 figure for the "
+            "first is $816.5B, 14% below the Joint Committee's.",
         ],
     },
 }

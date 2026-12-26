@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from scipy.optimize import nnls
+from scipy.optimize import newton, nnls
 from scipy.special import ndtri
 from scipy.stats import qmc
 
@@ -340,6 +340,45 @@ def test_itemizers_on_todays_law_beside_cbos():
     assert {year: cbo[year] for year in ours} == pytest.approx(
         {2026: 21.9, 2028: 26.0, 2030: 22.6, 2035: 28.0}, abs=0.06
     )
+
+
+def test_how_much_larger_the_pages_would_be_on_cbos_itemized_deductions():
+    """Both pages say it: about 4% for ending the cap and 13% for keeping the raised one.
+
+    CBO expects people to itemize more than this method does after 2029. Here everybody's
+    other deductions are scaled, year by year, until all deductions grow as CBO projects.
+    No score is made this way.
+    """
+    cbo = series(FEBRUARY_2026, "rev_iit_itemized_deductions")
+
+    def scaled(year: int, cap: SaltCapYear | None, scale: float) -> DeductionYear:
+        incomes, returns = growth_since_2023(FEBRUARY_2026, year)
+        law = law_in(year, FEBRUARY_2026, RestOfLaw.TODAY)
+        return price_deduction(
+            law, cap, income_growth=incomes, return_growth=returns, others_factor=scale
+        )
+
+    def deducted(result: DeductionYear) -> float:
+        return result.taxes_allowed + result.other_deductions
+
+    in_2023 = deducted(scaled(2023, FLAT_10K, 1.0))
+
+    def above_cbo(scale: float, year: int) -> float:
+        today = scaled(year, salt_cap_schedule(year), scale)
+        return deducted(today) / in_2023 - cbo[year] / cbo[2023]
+
+    page = {"ended": 0.0, "kept": 0.0}
+    on_cbos_deductions = dict(page)
+    for year in range(2026, 2036):
+        today = salt_cap_schedule(year)
+        scale = newton(above_cbo, 1.0, args=(year,), x1=1.1, tol=1e-3)
+        today_scaled = scaled(year, today, scale).cost
+        for name, cap in (("ended", None), ("kept", raised_cap_schedule(year))):
+            page[name] += deduction_in(year, cap).cost - deduction_in(year, today).cost
+            on_cbos_deductions[name] += scaled(year, cap, scale).cost - today_scaled
+
+    larger = {name: on_cbos_deductions[name] / page[name] - 1 for name in page}
+    assert larger == pytest.approx({"ended": 0.036, "kept": 0.131}, abs=0.001)
 
 
 @pytest.mark.parametrize(

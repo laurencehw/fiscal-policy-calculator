@@ -7,16 +7,12 @@ Lane ``planning/lanes/SALT_current_law_baseline.md``. What these pin:
    amended by P.L. 119-21 sec. 70120. A transcription error here moves a
    shipped preset, so every figure the statute states is asserted and the ones
    it computes are asserted against the 101 percent rule.
-2. **The anchor**, which is what makes an extrapolation to a $40,000 cap
-   checkable rather than invented: evaluated at the $10,000 cap the SOI
-   `salt_limited` column was measured under, the fitted within-class
-   distribution returns the published capped expenditure -- a number with no
-   common ancestor with it.
-3. **That each benchmark scores its own document's baseline**, and that the
+2. **That each benchmark scores its own document's baseline**, and that the
    declaration in ``scenarios.SALT_SCORING_BASELINES`` and the scenario kwarg
    cannot drift apart.
-4. **That no amount is typed in**: repealing the cap and ending the deduction
+3. **That no amount is typed in**: repealing the cap and ending the deduction
    are worked out from the tax returns on every baseline.
+4. **The yearly amounts the rows quote** beside the published ones.
 """
 
 from __future__ import annotations
@@ -47,6 +43,7 @@ from fiscal_model.validation.scenarios import (
     SALT_SCORING_BASELINES,
     TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE,
 )
+from fiscal_model.validation.scorecard import cached_default_scorecard
 from fiscal_model.validation.specialized_pl119_21 import build_provision_policy
 
 # ---------------------------------------------------------------------------
@@ -276,7 +273,7 @@ def test_the_cost_of_ending_the_cap_jumps_when_the_raised_cap_ends():
 
 
 def test_the_enacted_cap_starts_in_2025_beside_the_joint_committees_score():
-    """JCX-35-25 line 20 loses $946B over 2025 to 2034, a year before the site's window.
+    """JCX-35-25 line 20 raises $946B over 2025 to 2034, a year before the site's window.
 
     The method was fixed before this row was scored. That it lands this close is
     one reading and not a promise: the same method is far above Tax Foundation's
@@ -292,3 +289,59 @@ def test_the_enacted_cap_starts_in_2025_beside_the_joint_committees_score():
     assert scored.final_deficit_effect[0] > 0.0
     assert all(effect < 0.0 for effect in scored.final_deficit_effect[1:])
     assert scored.total_10_year_cost == pytest.approx(-957.3, abs=0.1)
+
+
+#: Published yearly amounts, 2025 to 2034, in billions of dollars. Penn Wharton,
+#: 'Lifting the SALT Cap', Table 3; CBO, pub. 60557, Option 49; JCX-35-25, line 20.
+PUBLISHED_BY_YEAR = {
+    "repeal_salt_cap": (49, 102, 107, 112, 118, 124, 130, 136, 143, 149),
+    "eliminate_salt": (-8.8, -89.2, -166.9, -168.4, -176.5, -184.7, -193.3, -202.1, -211.2, -220.0),
+    "pl119_21_salt_cap_40k": (
+        5.070, -31.617, -79.250, -80.000, -84.887, -106.768, -135.228, -137.484, -144.399, -151.647,
+    ),
+}
+
+
+def _beside_published(policy_id: str) -> tuple[list[float], tuple[float, ...], str]:
+    policy = _scored_policy(policy_id)
+    scored = FiscalPolicyScorer(start_year=2025, use_real_data=False).score_policy(
+        policy, dynamic=False
+    )
+    assert [int(year) for year in scored.years] == list(range(2025, 2035))
+    rows = {entry.policy_id: entry for entry in cached_default_scorecard().entries}
+    return (
+        [float(effect) for effect in scored.final_deficit_effect],
+        PUBLISHED_BY_YEAR[policy_id],
+        " ".join(rows[policy_id].known_limitations),
+    )
+
+
+def test_penn_whartons_row_quotes_its_first_year_and_the_nine_after():
+    ours, theirs, text = _beside_published("repeal_salt_cap")
+    assert f"Penn Wharton has ${theirs[0]}B and the calculator ${ours[0]:.0f}B" in text
+    assert "within 2% of each other in every year" in text
+    assert max(abs(a / b - 1) for a, b in zip(ours[1:], theirs[1:], strict=True)) < 0.02
+
+
+def test_cbos_row_quotes_its_first_two_years_and_the_eight_after():
+    ours, theirs, text = _beside_published("eliminate_salt")
+    assert f"CBO has ${-sum(theirs[:2]):.0f}B and the calculator ${-sum(ours[:2]):.0f}B" in text
+    assert f"total is {sum(ours[2:]) / sum(theirs[2:]) - 1:.0%} above CBO's" in text
+
+
+def test_the_joint_committees_row_quotes_2025_and_the_eight_years_from_2027():
+    ours, theirs, text = _beside_published("pl119_21_salt_cap_40k")
+    assert f"in fiscal 2025, ${ours[0]:.1f}B" in text
+    assert f"has ${theirs[0]:.1f}B in 2025" in text
+    assert "totals are within 1% of each other" in text
+    assert abs(sum(ours[2:]) / sum(theirs[2:]) - 1) < 0.01
+
+
+def test_todays_row_quotes_how_close_the_other_two_are():
+    rows = {entry.policy_id: entry for entry in cached_default_scorecard().entries}
+    text = " ".join(rows["salt_cap_repeal_current_law"].known_limitations)
+    assert "within 4% of two other published estimates" in text
+    for policy_id in ("pl119_21_salt_cap_40k", "repeal_salt_cap"):
+        assert abs(rows[policy_id].percent_difference) < 4.0
+    # Tax Foundation, 'One Big Beautiful Bill Act Tax Policies' (September 2025), Table 1.
+    assert f"{1 - 816.5 / 946.209:.0%} below the Joint Committee's" in text

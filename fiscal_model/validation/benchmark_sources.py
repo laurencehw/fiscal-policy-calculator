@@ -2406,9 +2406,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "$1,621.0B against the repository's old -$1,200B (35%), adopted "
             "through the ledger in Wave 4 (`eliminate_salt.v1` -> `.v2`). "
             "CBO's option is the clean match to the policy label — eliminate "
-            "the SALT deduction, nothing else — on the same ten-year window, "
-            "and it is the option the expenditure module's own SALT "
-            "`limitation` block already cites for the cap's lapse date. The "
+            "the SALT deduction, nothing else — on the same ten-year window. The "
             "record's 'JCT estimate' attribution had no clean counterpart: "
             "JCT's nearest figure, JCX-46-17 item I.D.1, is $1,253.4B over "
             "FY2018-2027 but repeals most itemized deductions while *keeping* "
@@ -2422,7 +2420,8 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "target over ten) with $89.55B computed from IRS SOI Table 2.1. The "
             "factory kept an amount set to the superseded target until "
             "2026-12-24, when planning/lanes/REVIEW_older_figures.md took it "
-            "out."
+            "out. Since 2026-12-26 the row is worked out from who would itemize "
+            "(planning/lanes/REVIEW_salt_method.md)."
         ),
         alternatives=(
             "JCT JCX-46-17 (2 November 2017) item I.D.1, a broader itemized-"
@@ -2680,10 +2679,8 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "identical reform at -$197B **against current law**, because the "
             "cap was scheduled to expire after 2025 — 5.7x apart, so a target "
             "carried without its baseline is ambiguous by an order of "
-            "magnitude. The extended-TCJA figure is the counterfactual the "
-            "expenditure module's derived path computes, since it prices "
-            "repeal as (unlimited SALT expenditure - limited SALT "
-            "expenditure) with the cap in force throughout. Note that the twin "
+            "magnitude. The row is run against the same law: the 2017 act kept "
+            "after 2025, with its $10,000 cap in every year. Note that the twin "
             "benchmark `eliminate_salt` is scored on the *opposite* baseline "
             "(CBO Option 49's lapsed-cap world); both now state which, rather "
             "than hiding it."
@@ -3485,9 +3482,10 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
         note=(
             "JCT prints +946,209M of revenue over FY2025-2034, which is "
             "$-946.209B of deficit effect in this repository's sign "
-            "convention. The whole enacted cap against no cap: $40,000 with a "
-            "phase-down above $500,000 of income, and $10,000 from 2030. "
-            "Scored by ``tax_expenditures.create_enacted_salt_cap``."
+            "convention. The whole enacted cap, $40,000 with a phase-down above "
+            "$500,000 of income and $10,000 from 2030, against the law before it: "
+            "$10,000 in 2025 and no cap after. Scored by "
+            "``tax_expenditures.create_enacted_salt_cap``."
         ),
     ),
 )
