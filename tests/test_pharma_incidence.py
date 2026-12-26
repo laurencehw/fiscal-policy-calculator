@@ -1,8 +1,9 @@
 """Pharma incidence — who actually bears a drug-pricing change.
 
-Lanes L7 (Wave 1) and W4-pharma of ``planning/MODELING_IMPROVEMENT.md``. These
-tests pin the properties the drug-pricing module used to get wrong, and the
-transcription its parameters come from:
+Lanes L7 (Wave 1) and W4-pharma of ``planning/MODELING_IMPROVEMENT.md``, and
+``planning/lanes/REVIEW_drug_pages_todays_law.md``. These tests pin the
+properties the drug-pricing module used to get wrong, and the transcription its
+parameters come from:
 
 1. A **cost-sharing cap** moves a dollar from a patient to a plan. It cannot be
    a federal saving, and extending it to private insurance cannot make the
@@ -17,15 +18,13 @@ transcription its parameters come from:
 4. **Negotiation savings are not linear in drug count.** CMS's three selection
    cycles are a measured concentration curve, and the marginal molecule is worth
    a fraction of the first.
+5. **What is already law is not a saving.** Every design is scored year by year
+   for what it adds to negotiated prices and to Medicare's own insulin cap.
 
-Nothing here asserts a validation benchmark. The three pharma reconstruction
-rows are scored by ``fiscal_model/validation/specialized_sectoral.py`` against
-targets no constant in this module is fitted to, two of which are provenance
-``model_estimate``. Asserting a percentage error here would turn a benchmark
-into an answer key. Where a *published CBO score of a different policy* is
-available as a cross-check — the negotiation program's own ten-year figure —
-it is asserted only as an order of magnitude, and it is not a target of
-anything this module scores.
+Nothing here asserts how far a design is from a published score. Those
+comparisons run in ``fiscal_model/validation/specialized_sectoral.py``, against
+figures no constant in this module is fitted to. The calculator's own amounts
+are pinned here, so that a change to one of them is a decision.
 """
 
 from __future__ import annotations
@@ -45,10 +44,14 @@ from fiscal_model.pharma import (
     create_comprehensive_pharma_reform,
     create_expand_drug_negotiation,
     create_insulin_cap_all,
+    create_negotiation_2022_law,
+    create_private_insulin_cap,
     create_reference_pricing,
     current_law_negotiated_molecules,
+    current_law_negotiation_saving,
     negotiated_gross_spending,
     negotiation_availability_response,
+    negotiation_saving_rate,
     negotiation_spending_ladder,
     part_d_federal_channels,
     part_d_federal_share,
@@ -90,6 +93,14 @@ def _oop_cap(cap: float | None) -> DrugPricingPolicy:
 def _score_10yr(policy: DrugPricingPolicy) -> float:
     scorer = FiscalPolicyScorer(start_year=2025, use_real_data=False)
     return scorer.score_policy(policy, dynamic=False).total_10_year_cost
+
+
+def _yearly(policy: DrugPricingPolicy, first_year: int = 2026) -> dict[int, float]:
+    """The score by fiscal year on a ten-year window, as a page shows it."""
+    policy.start_year = first_year
+    scorer = FiscalPolicyScorer(start_year=first_year, use_real_data=False)
+    effect = scorer.score_policy(policy, dynamic=False).final_deficit_effect
+    return {first_year + i: float(value) for i, value in enumerate(effect)}
 
 
 # ---------------------------------------------------------------------------
@@ -171,6 +182,24 @@ def test_the_insulin_channel_did_not_move_when_the_part_d_channels_were_built():
         part_d_federal_share()
     )
     assert _score_10yr(create_insulin_cap_all()) == pytest.approx(6.96, abs=0.05)
+
+
+def test_a_cap_for_private_insurance_leaves_medicares_part_out():
+    """Medicare's $35 cap has been law since January 2023."""
+    both = create_insulin_cap_all().estimate_cost_effect(0.0)
+    medicare = _insulin_cap(35.0, extend_to_private=False).estimate_cost_effect(0.0)
+    private = create_private_insulin_cap(first_year=2020).estimate_cost_effect(0.0)
+    assert private == pytest.approx(both - medicare)
+
+
+def test_the_private_cap_costs_nothing_before_it_starts():
+    """The bill covers plan years from January 2028, so FY2028 holds nine months."""
+    path = _yearly(create_private_insulin_cap())
+    full_year = path[2029]
+    assert path[2026] == path[2027] == 0.0
+    assert path[2028] == pytest.approx(0.75 * full_year)
+    assert all(path[year] == pytest.approx(full_year) for year in range(2029, 2036))
+    assert sum(path.values()) == pytest.approx(1.16, abs=0.01)
 
 
 # ---------------------------------------------------------------------------
@@ -333,25 +362,51 @@ def test_current_law_is_a_cumulative_schedule_not_twenty_drugs():
     assert current_law_negotiated_molecules(2029) == 60
 
 
-def test_current_law_scores_in_cbos_neighbourhood_for_the_negotiation_program():
-    """The cross-check that matters, on a policy CBO actually scored.
+def test_later_drugs_save_what_the_second_and_third_rounds_saved():
+    """$14.0B on $68.1B, about twice the first round's saving per dollar."""
+    base = PHARMA_BASELINE
+    assert negotiation_saving_rate() == pytest.approx(14.0 / 68.1)
+    first_round = (
+        base["negotiation_cycle1_saving_billions"]
+        / base["negotiation_cycle1_gross_billions"]
+    )
+    assert 1.8 < negotiation_saving_rate() / first_round < 2.1
 
-    CBO put the IRA's negotiation program at about $98.5B over FY2022-2031 (the
-    $237B often quoted is the whole drug-pricing title). Running this identity
-    over current law's own schedule has to land in that neighbourhood, or the
-    ladder and the saving rate are wrong. Asserted as a band; no constant here
-    is fitted to it.
-    """
-    rate = (
-        PHARMA_BASELINE["negotiation_cycle1_saving_billions"]
-        / PHARMA_BASELINE["negotiation_cycle1_gross_billions"]
-    )
+
+def test_the_first_three_rounds_count_as_cms_published_them():
     federal = part_d_federal_share()
-    through_2031 = sum(
-        negotiated_gross_spending(current_law_negotiated_molecules(year)) * rate * federal
-        for year in range(2026, 2032)
+    assert current_law_negotiation_saving(2025) == 0.0
+    assert current_law_negotiation_saving(2026) == pytest.approx(6.0 * federal)
+    assert current_law_negotiation_saving(2027) == pytest.approx(14.5 * federal)
+    assert current_law_negotiation_saving(2028) == pytest.approx(20.0 * federal)
+
+
+def test_later_rounds_come_off_the_spending_curve():
+    added = negotiated_gross_spending(60) - negotiated_gross_spending(40)
+    grew = current_law_negotiation_saving(2029) - current_law_negotiation_saving(2028)
+    assert grew == pytest.approx(added * negotiation_saving_rate() * part_d_federal_share())
+    savings = [current_law_negotiation_saving(year) for year in range(2026, 2036)]
+    assert savings == sorted(savings)
+
+
+def test_the_2022_laws_program_is_scored_against_no_negotiation():
+    """The one design that is already law, for the comparison with CBO's score."""
+    path = _yearly(create_negotiation_2022_law(), first_year=2022)
+    assert path[2025] == 0.0
+    assert path[2026] == pytest.approx(
+        -0.75 * current_law_negotiation_saving(2026) * (1 - negotiation_availability_response())
     )
-    assert 50.0 < through_2031 < 200.0
+    assert sum(path.values()) == pytest.approx(-94.9, abs=0.1)
+
+
+def test_an_expansion_saves_nothing_before_the_annual_cap_applies():
+    """The law names the drug count itself until 2029, so there is no cap to raise."""
+    path = _yearly(create_expand_drug_negotiation())
+    assert path[2026] == path[2027] == path[2028] == 0.0
+    later = [path[year] for year in range(2029, 2036)]
+    assert all(value < 0 for value in later)
+    assert later == sorted(later, reverse=True), "each year adds drugs, so it saves more"
+    assert sum(path.values()) == pytest.approx(-76.5, abs=0.1)
 
 
 def test_expanding_the_count_without_lifting_the_eligibility_bar_scores_nothing():
@@ -462,7 +517,8 @@ def test_reference_pricing_saves_less_than_the_whole_medicare_drug_base():
     assert 0 < saving < 0.6 * whole_base_saving
 
 
-def test_reference_pricing_matches_the_brand_net_coverage_federal_share_identity():
+def test_reference_pricing_is_the_price_cut_less_what_negotiation_saves_anyway():
+    """Brand net of rebates, times RAND's coverage, times the federal share, less the law."""
     base = PHARMA_BASELINE
     policy = create_reference_pricing()
     price_reduction = 1 - (
@@ -484,8 +540,48 @@ def test_reference_pricing_matches_the_brand_net_coverage_federal_share_identity
         * reachable
         * base["part_b_drug_federal_share"]
     ) * (1 - reference_pricing_availability_response())
+    assert expected == pytest.approx(80.10, abs=0.01)
 
-    assert -policy.estimate_cost_effect(0.0) == pytest.approx(expected)
+    path = _yearly(policy)
+    keep = 1 - negotiation_availability_response()
+    for year, effect in path.items():
+        already_law = keep * (
+            0.75 * current_law_negotiation_saving(year)
+            + 0.25 * current_law_negotiation_saving(year - 1)
+        )
+        assert effect == pytest.approx(-(expected - already_law)), year
+    assert sum(path.values()) == pytest.approx(-577.3, abs=0.1)
+
+
+def test_a_cap_and_an_expansion_together_count_each_negotiated_drug_once():
+    """The cap cuts further, so an expansion adds nothing on top of it."""
+    cap = _yearly(create_reference_pricing())
+    both = create_reference_pricing()
+    both.expand_negotiation = True
+    both.negotiation_drug_count = 50
+    both.remove_exclusivity_delay = True
+    assert _yearly(both) == pytest.approx(cap)
+
+
+def test_the_package_is_the_two_parts_that_are_not_law():
+    package = _yearly(create_comprehensive_pharma_reform())
+    negotiation = _yearly(create_expand_drug_negotiation())
+    insulin = _yearly(create_private_insulin_cap())
+    for year, effect in package.items():
+        assert effect == pytest.approx(negotiation[year] + insulin[year]), year
+    assert create_comprehensive_pharma_reform().manufacturer_discount_pct == 0.0
+
+
+def test_the_average_year_is_the_average_of_the_years_the_engine_books():
+    for make in (
+        create_expand_drug_negotiation,
+        create_reference_pricing,
+        create_comprehensive_pharma_reform,
+        create_private_insulin_cap,
+    ):
+        policy = make()
+        path = _yearly(policy)
+        assert policy.estimate_cost_effect() * 10 == pytest.approx(sum(path.values()))
 
 
 def test_the_coverage_restriction_is_rands_own_and_it_binds():
@@ -588,6 +684,9 @@ def test_every_baseline_constant_is_transcribed():
 
 def test_every_transcribed_row_declares_a_role_and_a_page():
     for row in _transcribed_rows():
+        assert None not in row and None not in row.values(), (
+            f"{row['key']}: a comma outside quotes shifts the columns"
+        )
         assert row["role"] in {"model_input", "external_check", "context"}, row["key"]
         assert row["page"].strip(), row["key"]
 

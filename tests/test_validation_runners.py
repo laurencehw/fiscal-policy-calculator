@@ -274,7 +274,8 @@ def test_sectoral_scores_do_not_depend_on_the_scorer_start_year(sectoral_results
     through 2028, so a window that opens a year later holds one more year of
     the extension. The Social Security options read the actuaries' calendar
     paths, so a later window holds a later stretch of the phase-in. The IRS
-    rows read what the agency spends and collects in each year. The two
+    rows read what the agency spends and collects in each year. The drug rows
+    are scored for what they add to negotiated prices in each year. The two
     foreign-income rows name their own window, FY2027-2036, because they read
     what the two deductions cost in each year.
     """
@@ -282,7 +283,7 @@ def test_sectoral_scores_do_not_depend_on_the_scorer_start_year(sectoral_results
 
     alt = FiscalPolicyScorer(start_year=2026, use_real_data=False)
     for category, results in sectoral_results.items():
-        if category in {"Deductions", "Social Security", "Enforcement"}:
+        if category in {"Deductions", "Social Security", "Enforcement", "Pharma"}:
             continue
         registry = SECTORAL_SCENARIO_REGISTRIES[category]
         for result in results:

@@ -35,14 +35,20 @@ first two imply:
    *low-income subsidy*. Until 2025 reinsurance covered 80 percent of
    catastrophic-phase cost and was 43 cents of every program dollar; the IRA cut
    it to 20 percent for brands and 40 percent for generics and pushed the
-   difference onto plan bids and so onto the direct subsidy. Every score in this
-   repository runs over 2025-2034, so the channels are weighted on the
-   redesigned benefit, not on the 2023 outturn. See
-   :func:`part_d_federal_channels`.
+   difference onto plan bids and so onto the direct subsidy. The proposals are
+   scored for years after 2025, so the channels are weighted on the redesigned
+   benefit, not on the 2023 outturn. See :func:`part_d_federal_channels`.
+
+The fourth rule came with ``planning/lanes/REVIEW_drug_pages_todays_law.md``:
+
+4. **What is already law is not a saving.** Medicare's own $35 insulin cap took
+   effect in January 2023, manufacturers have paid the redesigned Part D
+   discounts since January 2025, and the first negotiated prices apply from
+   January 2026. A proposal is scored for what it adds to those, year by year.
 
 Key estimates:
-- IRA drug negotiation: about $100B/10yr for the negotiation program itself
-  (CBO, quoted by HHS in CMS's 15 August 2024 release); the frequently quoted
+- IRA drug negotiation: $98.5B over FY2022-2031 for the negotiation program
+  itself (CBO, 7 September 2022, Table 1, section 11001); the frequently quoted
   $237B is CBO's score of the IRA's *entire* drug-pricing title
 - Expanded negotiation: adding molecules runs down a steep concentration curve
 - Part D $2,000 out-of-pocket cap: a *cost*, not a saving, on the same incidence
@@ -52,10 +58,14 @@ Key estimates:
 References (page-level transcriptions in
 ``data_files/pharma/drug_pricing_incidence.csv``):
 - CBO (2022), publication 57957: H.R. 6833, the Affordable Insulin Now Act
+- CBO (2022), publication 58299: the Senate's INSULIN Act of 2022, which prints
+  the private-insurance part of a cap on its own
 - CBO (2019), publication 55936: H.R. 3, Lower Drug Costs Now Act
 - CMS press releases, 15 August 2024 and 17 January 2025: the Medicare Drug
   Price Negotiation Program's selection schedule, selected-drug spending and
   first-cycle savings
+- CMS fact sheets on the negotiated prices for 2027 (November 2025) and 2028
+  (November 2026): what the second and third rounds saved
 - RAND RR-A788-3 / HHS ASPE (2024): international drug price comparisons
 - MedPAC (June 2023 ch. 2, March 2025 ch. 12): Part D rebates and financing
 - HHS ASPE (December 2022): Report on the Affordability of Insulin
@@ -69,6 +79,7 @@ from dataclasses import dataclass
 from enum import Enum
 from functools import lru_cache
 
+from .payroll import first_fiscal_year_share
 from .policies import Policy, PolicyType
 
 
@@ -175,6 +186,20 @@ PHARMA_BASELINE = {
     # about the gross-to-net ratio or the negotiated discount, because CMS
     # published their product.
     "negotiation_cycle1_saving_billions": 6.0,
+    # What the next two rounds saved. CMS prints each figure twice, without and
+    # with the discounts that manufacturers paid on the same drugs under Part D
+    # (the coverage gap discount program in 2024, the manufacturer discount
+    # program in 2025). A manufacturer stops paying them once its drug has a
+    # negotiated price, so they come off the saving, and these are the figures
+    # with them counted: "about $8.5 billion" on $42.5B of gross spending (fact
+    # sheet for 2027 prices, November 2025) and "about $5.5 billion" on $22.3B
+    # in Part D and $3.3B in Part B (fact sheet for 2028 prices, November 2026).
+    # CMS does not say which way the first round's $6 billion was measured.
+    "negotiation_cycle2_saving_billions": 8.5,
+    "negotiation_cycle2_priced_gross_billions": 42.5,
+    "negotiation_cycle3_saving_billions": 5.5,
+    "negotiation_cycle3_priced_part_d_gross_billions": 22.3,
+    "negotiation_cycle3_priced_part_b_billions": 3.3,
     # The IRA's steady-state cap: "up to 20 more Part B or Part D drugs for each
     # year after" 2028 (CMS, 15 August 2024).
     "ira_annual_selection_cap": 20,
@@ -432,6 +457,61 @@ def current_law_negotiated_molecules(year: int) -> int:
     return total
 
 
+def negotiation_saving_rate() -> float:
+    """What Medicare saves per dollar of gross spending on a later drug.
+
+    The second and third rounds together: $14.0B on $68.1B, or 20.6 cents, with
+    the manufacturers' lost discounts taken off. The first round saved 10.7
+    cents. Its ten drugs carried larger rebates before negotiation (45 percent
+    of gross spending against 34 for the second round's; MedPAC, March 2026, ch.
+    13), so there was less left to save, and the drugs still to come look more
+    like the two later rounds.
+    """
+    base = PHARMA_BASELINE
+    saving = (
+        base["negotiation_cycle2_saving_billions"]
+        + base["negotiation_cycle3_saving_billions"]
+    )
+    gross = (
+        base["negotiation_cycle2_priced_gross_billions"]
+        + base["negotiation_cycle3_priced_part_d_gross_billions"]
+        + base["negotiation_cycle3_priced_part_b_billions"]
+    )
+    return saving / gross
+
+
+def current_law_negotiation_saving(year: int) -> float:
+    """Federal saving from the 2022 law's negotiated prices in calendar ``year``, $B.
+
+    The first three rounds count as CMS published them. Drugs that get a price
+    from 2029 on are read off :func:`negotiation_spending_ladder` at
+    :func:`negotiation_saving_rate`.
+
+    Three things are left out. The curve is held at 2023 to 2025 spending, which
+    makes the saving too small. It gives the smallest drugs more spending than
+    they have, which makes it too large. And a drug leaves the program once a
+    generic or a biosimilar competes with it, as two of the third round's
+    fifteen already have, which also makes it too large.
+
+    The third round's figure includes Tradjenta, a second-round drug whose price
+    was negotiated again, so some of its saving is in both rounds. It had $1.1
+    billion of spending when it was first selected, so at the average saving
+    rate the overlap is about $0.2 billion a year.
+    """
+    base = PHARMA_BASELINE
+    rounds = {
+        2026: base["negotiation_cycle1_saving_billions"],
+        2027: base["negotiation_cycle2_saving_billions"],
+        2028: base["negotiation_cycle3_saving_billions"],
+    }
+    saving = sum(amount for first, amount in rounds.items() if year >= first)
+    later_drugs = negotiated_gross_spending(
+        current_law_negotiated_molecules(year)
+    ) - negotiated_gross_spending(current_law_negotiated_molecules(max(rounds)))
+    saving += max(later_drugs, 0.0) * negotiation_saving_rate()
+    return saving * part_d_federal_share()
+
+
 @dataclass
 class DrugPricingPolicy(Policy):
     """
@@ -456,10 +536,16 @@ class DrugPricingPolicy(Policy):
     priced off CMS's own selection cycles, whose third round covers Part B and
     Part D together, and the module has no published way to split that ladder by
     part. Restoring the field means finding that split, not re-declaring it.
+
+    A policy is scored year by year against today's law, through
+    :meth:`estimate_cost_effect_for_year`. ``negotiation_2022_law`` is the one
+    exception: it scores the 2022 law's own program against no negotiation at
+    all, for the comparison with CBO's estimate of that law.
     """
     reform_type: DrugPricingReformType = DrugPricingReformType.COMPREHENSIVE
 
     # Medicare negotiation
+    negotiation_2022_law: bool = False  # Score the 2022 law's own program
     expand_negotiation: bool = False  # Expand beyond IRA 2022
     negotiation_drug_count: int = 20  # Molecules selected per applicability year
     remove_exclusivity_delay: bool = False  # Lift the 7/11-year eligibility bar
@@ -470,7 +556,13 @@ class DrugPricingPolicy(Policy):
 
     # Insulin
     insulin_cap_monthly: float | None = None  # Monthly insulin price cap
+    # Medicare's $35 cap has been law since January 2023, so a proposal made
+    # today sets this to False.
+    insulin_medicare_part: bool = True
     extend_to_private: bool = False  # Extend insulin cap to private insurance
+    # The January in which the cap starts. ``None`` books the same amount in
+    # every year of the policy.
+    insulin_cap_first_year: int | None = None
 
     # International reference pricing
     reference_pricing: bool = False
@@ -486,11 +578,30 @@ class DrugPricingPolicy(Policy):
         super().__post_init__()
 
     def estimate_cost_effect(self, baseline_cost: float = 0.0) -> float:
-        """
-        Estimate the annual federal deficit effect of a drug pricing reform.
+        """The average year over the policy's own window, $ billions.
 
-        Returns a deficit effect: negative reduces the deficit (a saving),
-        positive widens it.
+        The scoring engine asks for each year instead, through
+        :meth:`estimate_cost_effect_for_year`.
+        """
+        years = range(self.start_year, self.start_year + self.duration_years)
+        return math.fsum(self.estimate_cost_effect_for_year(year) for year in years) / len(
+            years
+        )
+
+    def estimate_cost_effect_for_year(self, year: int) -> float:
+        """Deficit effect in fiscal ``year``, $ billions; minus is a saving.
+
+        Negotiated prices and the insulin cap start in January, so a fiscal year
+        holds nine months of its own calendar year and three of the year before.
+        A part of a design with no first year is the same in both.
+        """
+        now = first_fiscal_year_share(1)
+        return now * self._calendar_year_effect(int(year)) + (
+            1.0 - now
+        ) * self._calendar_year_effect(int(year) - 1)
+
+    def _calendar_year_effect(self, year: int) -> float:
+        """Deficit effect in calendar ``year``, $ billions.
 
         The availability response applies only to the channels that reduce what
         a manufacturer is paid — negotiation, mandatory manufacturer discounts
@@ -517,17 +628,23 @@ class DrugPricingPolicy(Policy):
             else self.innovation_offset_pct
         )
 
+        already_law = current_law_negotiation_saving(year)
+        added = self._expanded_negotiation_saving(year)
+        negotiation = added + (already_law if self.negotiation_2022_law else 0.0)
+
         price_reducing_savings = (
-            self._estimate_negotiation_savings()
-            + self._estimate_manufacturer_discount_savings()
+            negotiation + self._estimate_manufacturer_discount_savings()
         ) * (1 - negotiation_offset)
-        price_reducing_savings += self._estimate_reference_pricing_savings() * (
-            1 - reference_offset
+        # An international price cap cuts prices further than any negotiation so
+        # far, so it adds what it saves less what negotiated prices save anyway.
+        price_reducing_savings += max(
+            0.0,
+            self._estimate_reference_pricing_savings() * (1 - reference_offset)
+            - (already_law + added) * (1 - negotiation_offset),
         )
 
         cost_sharing_shift = (
-            self._estimate_insulin_cap_deficit_effect()
-            + self._estimate_oop_cap_deficit_effect()
+            self._insulin_cap_effect(year) + self._estimate_oop_cap_deficit_effect()
         )
         return -price_reducing_savings + cost_sharing_shift
 
@@ -572,8 +689,10 @@ class DrugPricingPolicy(Policy):
         statute names the count outright (10, then up to 15, then up to 15).
 
         For every policy in this repository the 2029 term binds first, because
-        the shipped presets start in 2025, so the two-year lead is currently
-        inert and is recorded rather than relied on.
+        the pages score a law passed in 2026. The two-year lead starts to matter
+        for one passed in 2028: CMS publishes its list for 2029 by February 1,
+        2027, so an expansion passed after that would start later than this
+        module has it.
         """
         law = current_law_negotiated_molecules(year)
         if year < first_expanded_year:
@@ -584,16 +703,16 @@ class DrugPricingPolicy(Policy):
         total += per_year * (year - first_expanded_year + 1)
         return max(law, total)
 
-    def _estimate_negotiation_savings(self) -> float:
-        """Federal saving from expanding Medicare drug price negotiation, $B/yr.
+    def _expanded_negotiation_saving(self, year: int) -> float:
+        """What negotiating more drugs than the law does saves in a calendar year, $B.
 
         Bottom-up, in four published steps.
 
         **The negotiated set is cumulative and current law is not "20 drugs".**
         The IRA sets prices for 10 molecules in 2026, up to 15 more in 2027, up
         to 15 more in 2028 and up to 20 more every year after that (CMS, 15
-        August 2024). By 2034 current law has negotiated 160 molecules. The
-        module used to compare a policy against a standing set of 20.
+        August 2024). By 2034 current law has negotiated 160 molecules, and an
+        expansion is scored for the molecules it adds to that.
 
         **Which molecules, and what they cost.** CMS selects in descending order
         of Medicare spending, and has published the spending of all three
@@ -602,56 +721,30 @@ class DrugPricingPolicy(Policy):
         what they are — the tail of the distribution — rather than as replicas
         of Eliquis.
 
-        **What negotiation saves per dollar of that spending.** CMS: the 2026
-        negotiated prices, applied to 2023, "would have saved an estimated $6
-        billion in net covered prescription drug costs, or approximately 22
-        percent, across the 10 selected drugs", and those drugs had $56.2B of
-        gross spending. $6B / $56.2B is the saving per gross dollar, and using
-        it directly avoids assuming both a gross-to-net ratio and a negotiated
-        discount when CMS has published their product. (The 22 percent is off
-        *net* covered drug costs; the implied gross-to-net on these molecules is
-        far steeper than the 23 percent Part D average, because the selection
-        rule picks the largest single-source brands and MedPAC reports rebates
-        above 40 percent in exactly those classes — diabetic therapies,
-        anticoagulants, asthma/COPD agents (June 2023, ch. 2, Table 2-1).)
+        **What negotiation saves per dollar of that spending.** The second and
+        third rounds together, 20.6 cents (:func:`negotiation_saving_rate`).
+        Using CMS's own saving per gross dollar avoids assuming both a
+        gross-to-net ratio and a negotiated discount when CMS has published
+        their product.
 
         **Whose dollar it was.** The reduction is shared out through the three
         channels of :func:`part_d_federal_channels`.
 
-        The result is a window average, because the negotiated set grows every
-        year and the scoring engine asks this module for one annual number.
-
-        Cross-check, on a policy CBO actually scored rather than on this
-        preset's benchmark: run against current law's own schedule this identity
-        gives about $74B of federal saving over 2026-2031 and about $134B over
-        2026-2034, against the roughly **$100 billion over ten years** CBO
-        estimated for the negotiation program (quoted by the Secretary of Health
-        and Human Services in CMS's 15 August 2024 release, alongside CBO's
-        $3.7B for the first year). The $237B often attached to "IRA drug
-        negotiation" — and used by the implementation this replaces — is CBO's
-        score of the IRA's *entire* drug-pricing title, so dividing it by the
-        negotiation program's drug count overstated the per-molecule saving by
-        roughly 2.4 times.
+        Cross-check, on a policy CBO actually scored: run on the 2022 law's own
+        schedule (:func:`create_negotiation_2022_law`), the same steps give about
+        $95B of federal saving over FY2022-2031 against CBO's $98.5B. CBO made
+        its estimate when it expected price cuts of about 50 percent; in July
+        2026 it expected 25 to 50 percent and gave no new total (publication
+        62549). So the match says little about the size of the cuts.
         """
         if not self.expand_negotiation:
             return 0.0
 
         first_expanded_year = max(IRA_STEADY_STATE_YEAR, self.start_year + 2)
-        saving_rate = (
-            PHARMA_BASELINE["negotiation_cycle1_saving_billions"]
-            / PHARMA_BASELINE["negotiation_cycle1_gross_billions"]
-        )
-        federal_share = part_d_federal_share()
-
-        window = range(self.start_year, self.start_year + self.duration_years)
-        total = 0.0
-        for year in window:
-            incremental_gross = negotiated_gross_spending(
-                self._policy_negotiated_molecules(year, first_expanded_year)
-            ) - negotiated_gross_spending(current_law_negotiated_molecules(year))
-            total += incremental_gross * saving_rate * federal_share
-
-        return total / self.duration_years
+        added_gross = negotiated_gross_spending(
+            self._policy_negotiated_molecules(year, first_expanded_year)
+        ) - negotiated_gross_spending(current_law_negotiated_molecules(year))
+        return added_gross * negotiation_saving_rate() * part_d_federal_share()
 
     # ------------------------------------------------------------------
     # Part D redesign
@@ -667,6 +760,10 @@ class DrugPricingPolicy(Policy):
         manufacturer discount is negotiated off what the manufacturer is
         actually paid, which is the brand base net of the rebates plans already
         collect, and Medicare keeps only its share of the reduction.
+
+        No page uses this any more. Since January 2025 manufacturers have paid
+        10 percent of a brand's price in the initial phase of Part D and 20
+        percent in the catastrophic phase, so a 10 percent discount is not new.
         """
         if self.manufacturer_discount_pct <= 0:
             return 0.0
@@ -741,8 +838,8 @@ class DrugPricingPolicy(Policy):
     # Insulin
     # ------------------------------------------------------------------
 
-    def _estimate_insulin_cap_deficit_effect(self) -> float:
-        """Federal deficit effect of an insulin cost-sharing cap, $B per year.
+    def _insulin_cap_effect(self, year: int) -> float:
+        """Federal deficit effect of an insulin cost-sharing cap in a calendar year, $B.
 
         Positive widens the deficit, which is the direction a cap runs. A
         $35/month cap is a *cost-sharing* cap, not a price cap: it changes
@@ -772,6 +869,10 @@ class DrugPricingPolicy(Policy):
         phase has carried no cost sharing since 2024, so adding either would
         double-count.
 
+        Medicare's own $35 cap has been law since January 2023, so only a design
+        scored on the law before that counts this channel
+        (``insulin_medicare_part``).
+
         **Private insurance.** Extending the cap to private plans shifts cost
         onto premiums rather than onto the Treasury directly. It reaches the
         federal budget through the exclusion of employer premiums from taxable
@@ -786,12 +887,19 @@ class DrugPricingPolicy(Policy):
         of outlays and -$4.793B of revenues over FY2022-2031 — about **+$11.4B
         of deficit** (publication 57957). This identity reproduces the sign and
         the order of magnitude. It does not reproduce the level, and two omitted
-        channels explain most of the gap: induced utilisation (cheaper insulin
+        channels explain part of the gap: induced utilization (cheaper insulin
         at the counter is used more, raising plan and federal cost), and growth
-        in insulin cost and enrolment across a ten-year window, since ASPE's
-        $734M is a single 2020 figure held flat here.
+        in insulin cost and enrollment across a ten-year window, since ASPE's
+        $734M is a single 2020 figure held flat here. For private insurance
+        alone the identity falls much further short: CBO's lines for that part
+        of the Senate's 2022 INSULIN Act come to +$7.3B over FY2023-2032
+        (publication 58299), and the identity gives about $1.5B. That bill also
+        barred rebates on the insulins it covered, which CBO said would raise
+        premiums.
         """
         if self.insulin_cap_monthly is None:
+            return 0.0
+        if self.insulin_cap_first_year is not None and year < self.insulin_cap_first_year:
             return 0.0
 
         base = PHARMA_BASELINE
@@ -810,7 +918,9 @@ class DrugPricingPolicy(Policy):
         medicare_oop_shift = (
             base["insulin_cap_reference_part_d_oop_relief_billions"] * scale
         )
-        federal_effect = medicare_oop_shift * base["part_d_basic_benefit_federal_share"]
+        federal_effect = 0.0
+        if self.insulin_medicare_part:
+            federal_effect += medicare_oop_shift * base["part_d_basic_benefit_federal_share"]
 
         if self.extend_to_private:
             # ASPE finds Medicare and privately insured patients paid the same
@@ -829,9 +939,11 @@ class DrugPricingPolicy(Policy):
     # ------------------------------------------------------------------
 
     def _estimate_reference_pricing_savings(self) -> float:
-        """Federal savings from international reference pricing, $B per year.
+        """What an international price cap saves before anything already in law, $B a year.
 
-        Four things have to line up for this identity to mean anything.
+        :meth:`_calendar_year_effect` takes off what the 2022 law's negotiated
+        prices save in the same year. Four things have to line up for this
+        identity to mean anything.
 
         **Brand molecules only.** RAND's headline ratio is an all-drug figure
         that hides two opposite findings: US brand-name originator prices were
@@ -960,8 +1072,48 @@ def create_expand_drug_negotiation() -> DrugPricingPolicy:
         remove_exclusivity_delay=True,
     )
 
+def create_negotiation_2022_law() -> DrugPricingPolicy:
+    """The 2022 law's own negotiation program, for the comparison with CBO."""
+    return DrugPricingPolicy(
+        name="Medicare Negotiation in the 2022 Law",
+        description=(
+            "The negotiated prices of the Inflation Reduction Act of 2022: 10 drugs "
+            "from 2026, 15 more from 2027, 15 more from 2028 and 20 more each year "
+            "after that."
+        ),
+        policy_type=PolicyType.MANDATORY_SPENDING,
+        reform_type=DrugPricingReformType.MEDICARE_NEGOTIATION,
+        negotiation_2022_law=True,
+    )
+
+def create_private_insulin_cap(first_year: int = 2028) -> DrugPricingPolicy:
+    """A $35 insulin cap for private insurance, from January ``first_year``.
+
+    The INSULIN Act of 2026 (S. 4189) covers plan years from January 2028. Its
+    cap is $35 a month or a quarter of the insulin's net price, whichever is
+    lower; the module has no net price per fill, so it uses $35.
+    """
+    return DrugPricingPolicy(
+        name="Insulin Cap for Private Insurance ($35)",
+        description=(
+            "\\$35 a month cap on what people with private insurance pay for insulin, "
+            f"from January {first_year}. Medicare's own cap has been law since "
+            "January 2023."
+        ),
+        policy_type=PolicyType.MANDATORY_SPENDING,
+        reform_type=DrugPricingReformType.INSULIN_CAP,
+        insulin_cap_monthly=35.0,
+        insulin_medicare_part=False,
+        extend_to_private=True,
+        insulin_cap_first_year=first_year,
+    )
+
 def create_insulin_cap_all() -> DrugPricingPolicy:
-    """$35 insulin cap for all Americans."""
+    """The $35 cap CBO scored in March 2022 (H.R. 6833), Medicare and private.
+
+    Kept for that comparison. Medicare's part has since become law, so no page
+    scores this design.
+    """
     return DrugPricingPolicy(
         name="Universal Insulin Cap ($35)",
         description=(
@@ -988,16 +1140,25 @@ def create_reference_pricing() -> DrugPricingPolicy:
     )
 
 def create_comprehensive_pharma_reform() -> DrugPricingPolicy:
-    """Comprehensive drug pricing reform package."""
+    """The parts of a drug package that are not law yet, scored together.
+
+    Expanded negotiation and the private-insurance insulin cap. The package used
+    to add Medicare's insulin cap, law since January 2023, and a 10 percent
+    manufacturer discount, law since January 2025.
+    """
     return DrugPricingPolicy(
-        name="Comprehensive Drug Pricing Reform",
-        description="Expanded negotiation + insulin cap + manufacturer discounts.",
+        name="Drug Negotiation and Insulin Package",
+        description=(
+            "Medicare negotiates 50 drugs a year from 2029, and private insurance "
+            "gets a \\$35 a month insulin cap from January 2028."
+        ),
         policy_type=PolicyType.MANDATORY_SPENDING,
         reform_type=DrugPricingReformType.COMPREHENSIVE,
         expand_negotiation=True,
         negotiation_drug_count=50,
         remove_exclusivity_delay=True,
         insulin_cap_monthly=35.0,
+        insulin_medicare_part=False,
         extend_to_private=True,
-        manufacturer_discount_pct=0.10,
+        insulin_cap_first_year=2028,
     )

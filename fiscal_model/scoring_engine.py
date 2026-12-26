@@ -204,6 +204,10 @@ class FiscalPolicyScorer:
             phase = 1.0
             if hasattr(policy, "get_phase_in_factor"):
                 phase = policy.get_phase_in_factor(year)
+            if hasattr(policy, "estimate_cost_effect_for_year"):
+                # A drug policy, scored for what it adds to today's law each year.
+                spending[idx] = policy.estimate_cost_effect_for_year(int(year)) * phase
+                continue
             spending[idx] = policy.estimate_cost_effect(0.0) * phase
 
         return np.zeros(n_years), spending, np.zeros(n_years)
