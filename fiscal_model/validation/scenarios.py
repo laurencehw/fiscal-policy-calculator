@@ -3,6 +3,7 @@ Scenario registries for specialized validation suites.
 """
 
 import functools
+from typing import Any, TypedDict
 
 from ..amt import (
     AMT_MODE_CURRENT_LAW,
@@ -66,6 +67,7 @@ from ..pharma import (
 )
 from ..policies import create_gains_at_death_tax
 from ..ptc import create_extend_enhanced_ptc, create_repeal_ptc
+from ..salt_itemizers import RestOfLaw
 from ..social_security.options import (
     create_ss_chained_cpi_cola,
     create_ss_cover_state_local,
@@ -1102,6 +1104,21 @@ PTC_VALIDATION_SCENARIOS_COMPARE = {
 }
 
 
+class SaltScoringBasis(TypedDict):
+    """What one SALT comparison is measured on, taken from the document it is set beside."""
+
+    #: The cap before the change: a ``SaltCapBaseline`` value.
+    baseline: str
+    #: CBO's edition of projected incomes and returns, by this repository's name for it.
+    incomes: str
+    #: The rest of the income tax: a ``salt_itemizers.RestOfLaw`` value.
+    rest_of_law: str
+    #: The first of the ten tax years.
+    first_year: int
+    #: The document, and the words in it that say so.
+    document: str
+
+
 #: Which **baseline SALT cap path** each SALT benchmark's own document was
 #: scored on — the shape input, declared here before anything reads it.
 #:
@@ -1119,17 +1136,27 @@ PTC_VALIDATION_SCENARIOS_COMPARE = {
 #: entered inert — nothing reads it — and the commit after it makes it the
 #: scoring input, so "the baseline was declared before the model was allowed to
 #: score on it" stays checkable from the git history rather than asserted.
-#: ``tests/test_salt_cap_path.py`` asserts the declaration and the scenario
-#: kwarg agree, so the two cannot drift.
+#: ``salt_scoring_inputs`` hands the declaration to each row's factory, and
+#: ``tests/test_salt_cap_path.py`` asserts that the policy a row builds carries it.
 #:
 #: The values are ``SaltCapBaseline`` values
 #: (``fiscal_model.tax_expenditures_core``), spelled as the strings the enum
 #: carries.
 #:
 #: See ``planning/lanes/SALT_current_law_baseline.md`` section 1.5.
-SALT_SCORING_BASELINES: dict[str, dict[str, str]] = {
+#:
+#: Three more inputs joined with the method that works out who itemizes: the
+#: incomes, the rest of the income tax and the first year. They were entered the
+#: same way, from section 3 of ``planning/lanes/REVIEW_salt_method.md``, one
+#: commit before any score was made with them.
+SALT_SCORING_BASELINES: dict[str, SaltScoringBasis] = {
     "repeal_salt_cap": {
         "baseline": "permanent_10k",
+        # The closest edition on file to a paper of February 2024 is June 2024's, which
+        # this repository calls ``cbo_feb_2024``.
+        "incomes": "cbo_feb_2024",
+        "rest_of_law": "act_of_2017_stays",
+        "first_year": 2025,
         "document": (
             "Penn Wharton Budget Model, 'Lifting the SALT Cap', Table 3, "
             "'Conventional budget estimates: Policy Options for the SALT Cap "
@@ -1143,6 +1170,11 @@ SALT_SCORING_BASELINES: dict[str, dict[str, str]] = {
     },
     "eliminate_salt": {
         "baseline": "lapsed_cap",
+        "incomes": "cbo_feb_2024",
+        "rest_of_law": "act_of_2017_ends",
+        # "All of the alternatives would take effect in January 2025": the option's page,
+        # https://www.cbo.gov/budget-options/60939.
+        "first_year": 2025,
         "document": (
             "CBO, Options for Reducing the Deficit: 2025 to 2034 (pub. 60557), "
             "Option 49, report p. 59: 'Beginning in 2026, deductions for state "
@@ -1154,6 +1186,9 @@ SALT_SCORING_BASELINES: dict[str, dict[str, str]] = {
     },
     "salt_cap_repeal_current_law": {
         "baseline": "current_law",
+        "incomes": "cbo_feb_2026",
+        "rest_of_law": "today",
+        "first_year": 2027,
         "document": (
             "Tax Foundation, Options for Reforming America's Tax Code 3.0 (July "
             "2026), Option 28. The option page describes the cap being repealed as "
@@ -1162,7 +1197,41 @@ SALT_SCORING_BASELINES: dict[str, dict[str, str]] = {
             "2030."
         ),
     },
+    "pl119_21_salt_cap_40k": {
+        "baseline": "lapsed_cap",
+        "incomes": "cbo_jan_2025",
+        "rest_of_law": "today",
+        "first_year": 2025,
+        "document": (
+            "Joint Committee on Taxation, JCX-35-25 (July 1, 2025), line 20, "
+            "'Limitation on individual deductions for certain State and local "
+            "taxes', effective for tax years beginning after December 31, 2024, "
+            "against CBO's January 2025 baseline. Before the law, the $10,000 cap "
+            "ended after 2025. The table's lines add up to its total for the whole "
+            "law, so this one is measured with the law's other changes in place, "
+            "the larger standard deduction among them."
+        ),
+    },
 }
+
+#: How every SALT comparison is worked out, in the words its row prints.
+SALT_METHOD_NOTE = (
+    "The calculator works out who would itemize, before and after the change, from "
+    "2023 tax returns by income class and filing status. It raises incomes, taxes "
+    "and deductions with CBO's projection. It adds no response by people or states, "
+    "because CBO describes one and gives no size for it."
+)
+
+
+def salt_scoring_inputs(policy_id: str) -> dict[str, Any]:
+    """A SALT comparison's declared law, incomes and first year, as its factory takes them."""
+    basis = SALT_SCORING_BASELINES[policy_id]
+    return {
+        "salt_baseline": SaltCapBaseline(basis["baseline"]),
+        "salt_incomes": basis["incomes"],
+        "salt_rest_of_law": RestOfLaw(basis["rest_of_law"]),
+        "start_year": basis["first_year"],
+    }
 
 
 TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
@@ -1228,14 +1297,9 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         # -$1,169B over FY2025-2034 against an *extended-TCJA* baseline. The
         # superseded $1,100B was PWBM's FY2024-2033 figure rounded, and the
         # rounding hid the baseline the whole magnitude depends on.
-        # The baseline is a scoring input: `salt_baseline` is declared in
-        # SALT_SCORING_BASELINES above and `tests/test_salt_cap_path.py` asserts
-        # the two agree.
-        "kwargs": {
-            "salt_baseline": SaltCapBaseline(
-                SALT_SCORING_BASELINES["repeal_salt_cap"]["baseline"]
-            )
-        },
+        # The law, the incomes and the first year are declared in
+        # SALT_SCORING_BASELINES above.
+        "kwargs": salt_scoring_inputs("repeal_salt_cap"),
         "expected_10yr": 1169.0,
         "source": "Penn Wharton Budget Model, Table 3 (Feb 2024)",
         # Lane REVIEW-older-figures: worked out from tax returns by income class,
@@ -1250,19 +1314,15 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "repeal at $197B."
         ),
         "limitations": [
-            "Two things make the figure too small. The state and local taxes "
-            "people could deduct come from 2023 tax returns and are not raised "
-            "to the first year scored, and people who would start itemizing "
-            "once the cap is gone are left out.",
-            "One thing makes it larger: 5% is added because people respond to "
-            "the change. CBO and the Yale Budget Lab support the direction, and "
-            "no source gives the size.",
-            "P.L. 119-21 sec. 70120 replaced the $10,000 cap with $40,000 for "
-            "2025-2029 (indexed 1%/yr, phased down above $500,000 of MAGI, "
-            "never below $10,000) reverting permanently to $10,000 in 2030, "
-            "so 'repeal the $10,000 cap' describes no live reform for most of "
-            "the window. JCT's own row for that provision is +$946.2B over "
-            "FY2025-2034 and is already carried as `pl119_21_salt_cap_40k`.",
+            SALT_METHOD_NOTE,
+            "Penn Wharton counts about half of a year's change in the next "
+            "fiscal year, and the calculator counts all of it at once. For 2025 "
+            "Penn Wharton has $49B and the calculator $98B. From 2026 on the two "
+            "are within 2% of each other in every year.",
+            "Both figures end a $10,000 cap that would otherwise be permanent. "
+            "P.L. 119-21 has since set the cap at $40,000 for 2025, rising 1% a "
+            "year through 2029, and at $10,000 from 2030. Ending that cap is the "
+            "row `salt_cap_repeal_current_law`.",
         ],
     },
     "eliminate_salt": {
@@ -1271,15 +1331,9 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         # Wave 4 target revision (eliminate_salt.v2). CBO, Options for
         # Reducing the Deficit: 2025 to 2034 (pub. 60557), Option 49, row
         # "Eliminate state and local tax deductions", $1,621.0B over
-        # FY2025-2034 -- the same option this module's SALT `limitation`
-        # block already cites for the cap's lapse date.
-        # As on the twin above, the baseline is declared: CBO's cap lapses after
-        # 2025.
-        "kwargs": {
-            "salt_baseline": SaltCapBaseline(
-                SALT_SCORING_BASELINES["eliminate_salt"]["baseline"]
-            )
-        },
+        # FY2025-2034. As on the twin above, the law, the incomes and the first
+        # year are declared: CBO's cap lapses after 2025.
+        "kwargs": salt_scoring_inputs("eliminate_salt"),
         "expected_10yr": -1621.0,
         "source": "CBO pub. 60557, Option 49 (report p. 59)",
         # Lane REVIEW-older-figures: worked out from tax returns by income class.
@@ -1293,11 +1347,16 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
             "the same law. P.L. 119-21 has since set the cap at $40,000 through "
             "2029 and $10,000 from 2030, so neither figure prices the change on "
             "today's law.",
-            "Two things make the figure too small. The state and local taxes "
-            "people deduct come from 2023 tax returns and are not raised to the "
-            "first year scored, and people who would itemize once the cap ended "
-            "are left out. One thing makes it larger: 5% is added because people "
-            "respond to the change, and no source gives that size.",
+            SALT_METHOD_NOTE,
+            "CBO counts part of each year's change in the next fiscal year, and "
+            "the calculator counts all of it at once. For 2025 and 2026 together "
+            "CBO has $98B and the calculator $180B. From 2027 on the calculator's "
+            "total is 2% above CBO's.",
+            "Under that older law the calculator's alternative minimum tax is a "
+            "fifth to two fifths below the published amounts, which makes the "
+            "deduction look worth more than it was. Deductions for work expenses, "
+            "which the older law allowed, are missing, and that works the other "
+            "way.",
         ],
     },
     "cap_charitable": {
@@ -1405,13 +1464,7 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
     "salt_cap_repeal_current_law": {
         "description": "Repeal the SALT cap in force today",
         "policy_factory": create_repeal_salt_cap,
-        "kwargs": {
-            "salt_baseline": SaltCapBaseline(
-                SALT_SCORING_BASELINES["salt_cap_repeal_current_law"]["baseline"]
-            )
-        },
-        # The page's own repeal, which starts in 2026, on the published years.
-        "window_first_year": 2027,
+        "kwargs": salt_scoring_inputs("salt_cap_repeal_current_law"),
         "expected_10yr": 916.3,
         "source": "Tax Foundation, Options 3.0, Option 28",
         "benchmark_date": "2026-07",
@@ -1422,20 +1475,21 @@ TAX_EXPENDITURE_VALIDATION_SCENARIOS_COMPARE = {
         "calibrated_to_target": False,
         "notes": (
             "Against the law in force: a $40,400 cap in 2026 that rises 1% a year "
-            "through 2029, then $10,000. Worked out from tax returns by income "
-            "class; nothing fitted."
+            "through 2029, then $10,000. Worked out from who would itemize; no "
+            "input was set to reach a score."
         ),
         "limitations": [
-            "Two things make the figure too small. The state and local taxes "
-            "people could deduct come from 2023 tax returns and are not raised "
-            "to the first year scored, and people who would start itemizing "
-            "once the cap is gone are left out.",
-            "One thing makes it larger: 5% is added because people respond to "
-            "the change. CBO and the Yale Budget Lab support the direction, and "
-            "no source gives the size.",
-            "The Joint Committee on Taxation's July 2025 estimate of the $40,000 "
-            "cap, +$946.2B over FY2025-2034 against a law without a cap, tests "
-            "the same method. It is the row `pl119_21_salt_cap_40k`.",
+            SALT_METHOD_NOTE,
+            "Two rules of P.L. 119-21 on gifts to charity are left out. People "
+            "who itemize may deduct only gifts above 0.5% of income, and other "
+            "people may deduct up to $1,000, or $2,000 for a couple. With both, "
+            "the calculator's cost would be 1% to 6% lower.",
+            "The calculator is within 4% of two other published estimates of "
+            "this cap: the Joint Committee on Taxation's $946.2B for what the cap "
+            "of P.L. 119-21 raises over FY2025-2034 (row `pl119_21_salt_cap_40k`) "
+            "and Penn Wharton's $1,169B for ending a permanent $10,000 cap (row "
+            "`repeal_salt_cap`). Tax Foundation's September 2025 figure for the "
+            "first is $816.5B, 14% below the Joint Committee's.",
         ],
     },
 }

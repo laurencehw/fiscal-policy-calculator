@@ -7,8 +7,8 @@ from __future__ import annotations
 import pytest
 
 from fiscal_model.policies import PolicyType
+from fiscal_model.salt_itemizers import deduction_in
 from fiscal_model.tax_expenditures import (
-    JCT_TAX_EXPENDITURES,
     CapUnit,
     SaltCapBaseline,
     TaxExpenditurePolicy,
@@ -23,8 +23,8 @@ from fiscal_model.tax_expenditures import (
     create_repeal_salt_cap,
     estimate_expenditure_revenue,
     get_all_expenditure_estimates,
-    uncapped_salt_expenditure_billions,
 )
+from fiscal_model.tax_expenditures_core import salt_cap_in_year
 
 
 @pytest.mark.parametrize(
@@ -100,43 +100,32 @@ def test_static_revenue_effect_branches(action, kwargs, expected):
     assert policy.estimate_static_revenue_effect(0) == expected
 
 
-def test_expand_branch_handles_salt_and_generic_expansion():
-    salt_policy = TaxExpenditurePolicy(
-        name="SALT Expansion",
-        description="Repeal SALT cap",
-        policy_type=PolicyType.TAX_DEDUCTION,
-        expenditure_type=TaxExpenditureType.SALT,
-        action="expand",
-        # The identity below is the one that holds against a **permanent
-        # $10,000 cap**, which is what "the limitation's own value" meant
-        # before P.L. 119-21 sec. 70120 made the live cap $40,400 through
-        # 2029. The dataclass default is current law, where the same repeal is
-        # worth about -$49.8B/yr rather than -$64.5B, so the baseline is
-        # stated here rather than assumed.
-        # See planning/lanes/SALT_current_law_baseline.md.
-        salt_baseline=SaltCapBaseline.PERMANENT_10K,
-    )
-    generic_policy = TaxExpenditurePolicy(
+def test_expanding_a_deduction_without_a_cap_is_a_share_of_its_cost():
+    policy = TaxExpenditurePolicy(
         name="Generic Expansion",
         description="Expand charitable benefit",
         policy_type=PolicyType.TAX_DEDUCTION,
         expenditure_type=TaxExpenditureType.CHARITABLE,
         action="expand",
     )
+    assert policy.estimate_static_revenue_effect(0) == pytest.approx(-14.0)
 
-    # Repealing a limitation is worth the limitation's own value: the
-    # difference between the uncapped and capped levels. The uncapped level is
-    # derived from SOI rather than carried, so this asserts the identity and
-    # not a literal -- the literal it replaced (-95.0) was -(120.0 - 25.0),
-    # built from a constant that was the eliminate_salt target restated.
-    salt_record = JCT_TAX_EXPENDITURES["salt"]
-    assert salt_policy.estimate_static_revenue_effect(0) == pytest.approx(
-        -(salt_record["annual_cost_no_cap"] - salt_record["annual_cost"]),
-        # The capped leg is now the SOI `salt_limited` column rather than the
-        # record's rounded 25.0, and the two agree to 0.1% by construction.
-        rel=1e-3,
+
+def test_ending_the_salt_cap_costs_the_difference_between_two_deductions():
+    """What the deduction costs with no cap, less what it costs under the cap."""
+    policy = TaxExpenditurePolicy(
+        name="SALT Expansion",
+        description="Repeal SALT cap",
+        policy_type=PolicyType.TAX_DEDUCTION,
+        expenditure_type=TaxExpenditureType.SALT,
+        action="expand",
+        start_year=2026,
+        salt_baseline=SaltCapBaseline.PERMANENT_10K,
     )
-    assert generic_policy.estimate_static_revenue_effect(0) == pytest.approx(-14.0)
+    capped = deduction_in(2026, salt_cap_in_year(SaltCapBaseline.PERMANENT_10K, 2026)).cost
+    uncapped = deduction_in(2026, None).cost
+    assert capped < uncapped
+    assert policy.estimate_static_revenue_effect(0) == capped - uncapped
 
 
 def test_behavioral_offset_signs_follow_the_reform_not_the_module():
@@ -185,6 +174,19 @@ def test_behavioral_offset_signs_follow_the_reform_not_the_module():
     assert eroding.estimate_behavioral_offset(-10.0) < 0
 
 
+def test_the_ten_year_estimate_adds_up_each_year_s_own_salt_amount():
+    """The deduction's cost jumps in 2030, so one year grown at a rate would miss it."""
+    policy = create_repeal_salt_cap(start_year=2026)
+    yearly = [
+        policy.estimate_static_revenue_effect(0, year=year) for year in range(2026, 2036)
+    ]
+    estimate = estimate_expenditure_revenue(policy)
+    assert estimate["ten_year_static"] == pytest.approx(sum(yearly))
+    assert estimate["behavioral_offset"] == 0.0
+    assert estimate["net_effect"] == estimate["ten_year_static"]
+    assert yearly[4] < 1.4 * yearly[3]
+
+
 def test_estimate_expenditure_revenue_returns_consistent_totals():
     """The helper is revenue-signed, so the offset comes off with a minus.
 
@@ -222,7 +224,5 @@ def test_estimate_expenditure_revenue_returns_consistent_totals():
 def test_get_all_expenditure_estimates_contains_major_categories():
     estimates = get_all_expenditure_estimates()
     assert estimates["Employer Health Insurance"] == 250.0
-    assert estimates["SALT (no cap)"] == pytest.approx(
-        uncapped_salt_expenditure_billions()
-    )
+    assert estimates["SALT (with $10K cap)"] == 25.0
     assert "Like-Kind Exchange" in estimates

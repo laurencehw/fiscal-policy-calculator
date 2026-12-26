@@ -378,6 +378,71 @@ modules:
       - fiscal_model/credits_microdata.py
       - web/app/methods/page.tsx
 
+  - id: salt_deduction
+    title: State and local tax (SALT) deduction
+    summary: >-
+      I score a new cap on this deduction by working out who would itemize. A
+      count of the people who itemize today is not enough, because a higher cap
+      also brings in people who take the standard deduction now. IRS tables show
+      how many people in each income class itemized and how much they deducted.
+      From them I work out how much state and local taxes, and all other
+      deductions, vary among people with similar incomes. In every year of the
+      score, each group of returns takes the larger of its two deductions under
+      that year's law and pays income tax on what is left. The score is the
+      change in what the deduction costs.
+    equations:
+      - text: "taxes_paid = income * exp(center + spread * z)"
+        where: >-
+          z is a draw from the standard normal distribution. center and spread
+          are set for each income class and filing status, so that the right
+          number of returns itemizes the right amounts in 2023. Other deductions
+          have a center and a spread of their own.
+        source_symbol: taxes_spread
+      - text: "itemizes = min(taxes_paid, cap) + other_deductions > standard_deduction"
+        where: >-
+          cap and standard_deduction are the year's amounts for the return's
+          filing status. The raised cap of the July 2025 law shrinks at high
+          incomes.
+        source_symbol: price_deduction
+      - text: "cost(cap) = sum(returns * (tax_without_deduction - tax_with_deduction))"
+        where: >-
+          Both taxes include the alternative minimum tax. A return that would
+          stop itemizing without the deduction falls back on the standard
+          deduction.
+        source_symbol: income_tax
+      - text: "revenue(year) = cost(cap_today, year) - cost(new_cap, year)"
+        where: >-
+          Incomes grow with CBO's projection of income per return, and the number
+          of returns with its projection of returns. Taxes paid and other
+          deductions keep their share of income.
+        source_symbol: growth_since_2023
+    source_file: fiscal_model/salt_itemizers.py
+    parameter_modules: []
+    validation_classes: []
+    worked_example: salt-cap-repeal
+    shortcuts:
+      - >-
+        Once the raised cap ends, CBO expects many more people to itemize than
+        this method gives.
+      - >-
+        The IRS tables leave out the state taxes that businesses pay for their
+        owners, which is a way around the cap. People with more tax than the cap
+        may not have listed all of it.
+      - >-
+        No response is counted. CBO says that states would change their taxes
+        and gives no size for it.
+      - >-
+        Two newer rules on gifts to charity are left out. One limits what people
+        who itemize can deduct, and the other gives everyone else a small
+        deduction.
+      - >-
+        A whole year's change in tax is counted in the fiscal year of the same
+        number, although people pay part of it later.
+    drawn_from:
+      - fiscal_model/salt_itemizers.py
+      - fiscal_model/tax_expenditures_core.py
+      - scripts/fit_salt_itemizers.py
+
   - id: tariffs
     title: Trade and tariffs
     summary: >-

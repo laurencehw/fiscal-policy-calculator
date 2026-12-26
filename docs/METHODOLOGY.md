@@ -543,9 +543,9 @@ a module-wide constant would have over-magnified CBO 60557 Option 49's 15%
 alternative by 94%, and the shipped 0.40 by 251%. **Three magnitudes remain
 unsourced with their searches recorded** — employer health 0.20, retirement 0.30,
 SALT 0.05 — and `BEHAVIORAL_ELASTICITIES` keeps all five values as the documented
-fallback. SALT's 0.05 has mattered more since 2026-12-24, when all four SALT rows began to
-run the method the page runs: it adds 5% to each score, $35B to the page's $740B. CBO
-and Yale support the direction and no source gives the size. Employer health was the one
+fallback. SALT's became zero on 2026-12-26. CBO and Yale support a direction and no source
+gives a size. Part of what Yale priced is now worked out as well: people who start to itemize
+can deduct their mortgage interest too. Employer health was the one
 that mattered when this was written, since it is the only one of
 the three sitting on an out-of-sample row (CBO Option 56, **12.8%**); the one
 published elasticity near it prices employer *offer* rates by firm size (−0.07 at
@@ -1766,70 +1766,93 @@ not apply to years beginning after 31 December 2029:
 cap(y, magi) = max(10_000, L(y) − 0.30 × max(0, magi − T(y)))
 ```
 
-It completes at MAGI of $600,000.00 (2025) rising to $625,715.87 (2029). Two
-mechanism notes follow from the statute with no new constant: cap dollars are
-nominal and indexed at **1%/yr** against SALT payments growing at the expenditure
-record's own **3%/yr**, so the cap's bite widens every year of the window; and the
-deductible amount above the cap is extrapolated by a **lognormal fitted per AGI
-class to two published IRS SOI Table 2.1 columns** (`salt` and `salt_limited`),
-with the phasedown read across a bounded-Pareto AGI distribution inside each
-class. The anchor check is that at `C = $10,000` the fit returns the published
-limited column by construction — **$25.020B** against the base table's own
-`annual_cost = 25.0`.
+It completes at MAGI of $600,000.00 (2025) rising to $625,715.87 (2029).
 
-**`CURRENT_LAW` is the app default; each benchmark scores the baseline its own
-document was measured on.** `repeal_salt_cap` scores `PERMANENT_10K` (PWBM's
-+$1,169.0B is priced against a permanent $10,000 cap) and `eliminate_salt` scores
-`LAPSED_CAP` (CBO publication 60557 Option 49's −$1,621.0B is measured where the
-cap lapses after 2025), declared in `scenarios.SALT_SCORING_BASELINES` in the
-commit *before* the one that first scores them. **Neither benchmark moved** then; the
-shipped preset did, **+$1,155.6B → +$740.3B**, because the old figure repealed a
-cap current law does not impose until 2030. Since 2026-12-24 the page has a row on its own
-law, `salt_cap_repeal_current_law`: [Tax Foundation](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction-cap/)
-puts repeal at +$916.3B over 2027–2036 and the calculator at +$786.5B, **14.2% under**. An independent check the repository
-already held: `pl119_21_salt_cap_40k` is JCX-35-25 line 20 at **+$946,209M**,
-which is sec. 70120 measured against a lapsed cap — the new mechanism returns
-**$723.1B, −23.6%** against it (the scorecard's row reads $645.6B, 31.8% under, over JCT's
-own years), and the largest named term in that gap is **new
-itemizers**, since JCT puts SALT claimants at **11.8M → 17.8M returns** under the
-$40,000 cap and SOI's TY2023 itemizer panel observes none of them.
+**A score works out who would itemize.** A taxpayer deducts the standard deduction or a list
+of itemized deductions, whichever is larger. A higher cap lets people who itemize deduct more,
+and it brings in people who take the standard deduction now. `fiscal_model/salt_itemizers.py`
+counts both groups:
+
+1. `scripts/fit_salt_itemizers.py` reads IRS SOI Tables 1.2 and 2.1 for 2023. For 15 income
+   classes from $15,000 up and four filing statuses, it finds how much state and local taxes
+   vary as a share of income, and how much all other deductions vary. Both spreads are
+   lognormal, and independent of each other. They are the ones for which the right number of
+   returns itemizes the right amounts: exactly from $30,000 to $1.5 million, within 8% below
+   that and within 2% above it.
+2. Incomes, taxes paid and other deductions grow with CBO's projection of income per return,
+   and the number of returns with its projection of returns.
+3. In each year every return takes the larger deduction under that year's law. Its income tax
+   is worked out with the deduction for state and local taxes and again without it. The tax
+   includes the AMT, the lower rates on gains and dividends, and the limit on itemized
+   deductions in the top bracket. Each year's amounts come from CBO's table of tax parameters.
+
+The difference between the two taxes, added up over returns, is what the deduction costs in
+that year. **A score is the difference between two such costs,** one for each cap. Today's
+deduction costs $58.2B in 2026, and $21.4B in 2030, when the cap is $10,000 again. With no cap
+it would cost $128.6B and $149.9B.
+
+**No input was set to reach a published score.** The method was checked against counts and
+costs that are not scores of a proposal:
+
+| Check | Calculator | Published |
+|---|---:|---:|
+| Returns that itemized in 2017, worked out from 2023 | 47.4 million | 47.1 million (IRS) |
+| Their state and local taxes | $617B | $624B (IRS) |
+| Returns that would itemize in 2026 if the 2017 law had ended | 58.4 million | 57.8 million (CBO, June 2024) |
+| Cost of today's deduction, fiscal 2026–2030 | $271B | $281B ([JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/)) |
+| Returns that itemize in 2030 on today's law | 14.8 million | 22.6 million (CBO, February 2026) |
+| Cost if the 2017 law had ended, fiscal 2026–2028 | $463B | $550B ([JCX-48-24](https://www.jct.gov/publications/2024/jcx-48-24/)) |
+| Cost of today's deduction, fiscal 2031–2035 | $114B | $123B ([Treasury](https://home.treasury.gov/system/files/131/Tax-Expenditures-FY2027.xlsx)) |
+
+The last two were opened after the method was fixed, each with a range written down first. The
+Joint Committee's figure was inside its range and the Treasury's was not: the calculator was
+expected above it and came out below. The checks and the full list of weak spots are in
+[`planning/lanes/REVIEW_salt_method.md`](../planning/lanes/REVIEW_salt_method.md).
+
+**Each score runs on its own document's law, incomes and years**
+(`scenarios.SALT_SCORING_BASELINES`):
+
+| Score | Years | Rest of the income tax | Calculator | Published |
+|---|---|---|---:|---:|
+| End the cap (a page) | FY2026–2035 | today's law | +$1,175.4B | |
+| Keep the raised cap after 2029 (a page) | FY2026–2035 | today's law | +$286.6B | none found |
+| End the cap (`salt_cap_repeal_current_law`) | 2027–2036 | today's law | +$1,278.7B | +$916.3B ([Tax Foundation](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction-cap/)) |
+| The cap in the July 2025 law, against none after 2025 (`pl119_21_salt_cap_40k`) | FY2025–2034 | today's law | −$957.3B | −$946.2B ([JCX-35-25](https://www.jct.gov/publications/2025/jcx-35-25/), line 20) |
+| End a permanent $10,000 cap (`repeal_salt_cap`) | FY2025–2034 | the 2017 law, kept | +$1,207.5B | +$1,169.0B ([Penn Wharton](https://budgetmodel.wharton.upenn.edu/issues/2024/2/8/lifting-the-salt-cap-budget-effect), Table 3) |
+| End the deduction, with no cap after 2025 (`eliminate_salt`) | FY2025–2034 | the 2017 law, ended | −$1,731.4B | −$1,621.0B ([CBO](https://www.cbo.gov/budget-options/60939), Option 49) |
+
+The score beside the live page is **39.5% over** Tax Foundation's, and most of that gap is
+unexplained. The other three are 1.2%, 3.3% and 6.8% over. Three of the four came out above the
+range written down for them before the first run, and nothing was changed after it.
+
+**What the scores leave out.**
+
+- *Responses.* States might raise taxes once people can deduct more of them, which would raise
+  the cost. CBO describes this and gives no size, so none is counted.
+- *Timing.* A whole tax year is counted in the fiscal year of the same number. CBO and Penn
+  Wharton book about half of a year's change in the next one. That makes the total for ending
+  the cap about 8% larger than on their timing, and the total for keeping the raised cap 10%.
+- *Itemizers after 2029.* CBO expects itemized deductions to grow faster than incomes once the
+  cap falls. On its amounts, ending the cap would cost about 4% more and keeping the raised one
+  about 13% more.
+- *Two rules on gifts to charity.* Since 2026 itemizers deduct only gifts above 0.5% of income,
+  and other people may deduct up to $1,000, or $2,000 for a couple. With both rules the cost of
+  ending the cap would be 1% to 6% lower.
+- *Taxes that businesses pay for their owners.* That is a way around the cap, and the 2023
+  tables don't show it. For lifting the cap it is right to leave them out, because they are
+  deducted already. It makes the score for ending the deduction too small.
+
+Until 2026-12-26 a score started from what 2023's itemizers paid, kept at 2023's level in the
+first year scored and growing 3% a year. Nobody started to itemize under a higher cap, the AMT
+was left out, and 5% was added for a response whose size no source gives. Ending the cap came
+to +$740.3B that way, and the comparison with Tax Foundation read 14.2% under.
 
 The household calculation behind the "Who pays" table takes the limit of the year it
 shows, for both of the laws it compares (`fiscal_model/distribution_laws.py`). Until
 December 2026 it always started from $10,000.
 
 The module scores four changes: ending the cap, keeping the $40,000 cap after 2029, the cap
-now in law against no cap, and ending the deduction. It has no other cap level. The
-minimum tax does not allow the deduction, so a larger deduction pushes some filers into it.
-The score leaves that out, which makes ending the cap look more costly than it would be. The
-household calculation behind the "Who pays" table includes it.
-
-**The uncapped SALT level is derived, not stored.**
-`uncapped_salt_expenditure_billions()` returns
-`load_deduction_distribution("salt").implied_benefit_billions` — IRS **SOI Table
-2.1 TY2023**'s total (unlimited) state-and-local-tax deduction, priced AGI class
-by AGI class at the IRC §1 married-joint schedule as adjusted for 2025
-(Rev. Proc. 2024-40) — which gives **$89.55B/yr**. It replaced a stored
-`annual_cost_no_cap = 120.0` that was **exactly the carried $1,200B benchmark
-divided by ten**: unsourced, and load-bearing once lane L6 made the `eliminate`
-rule read it. The check that the method is not made up is that the *identical*
-computation on SOI's **limited** column returns **$25.0B** against the base
-table's own `annual_cost = 25.0` — two numbers with no common ancestor agreeing
-to a tenth of a percent. Both are pinned in
-`tests/test_tax_expenditure_units.py`.
-
-**No SALT proposal carries a typed-in annual since 2026-12-24.** Repealing the cap had
-$96.0B a year in it and ending the deduction $104.7B. Each was set so that ten years at 3%
-growth reached a figure that has since been replaced, $1,100B and $1,200B. The rows had
-been scored with those amounts, so repeal read 1.1% from Penn Wharton's figure while the
-page's own method is **31.0%** under it. Ending the deduction went from 22.3% to **33.5%**
-under CBO.
-
-**Two things make every SALT score too small.** The method uses the state and local taxes
-on 2023 tax returns as the amounts of the first year scored, and it leaves out people who
-would start itemizing once the limit is higher. JCT puts today's deduction at $58.6B in
-2026 ([JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/)), where this method
-has about $39.9B. Both are left for a lane of their own.
+now in law against no cap, and ending the deduction. It has no other cap level.
 
 *The mortgage record's `annual_cost_no_limit` is read by no score, on purpose.* It is
 $100.3B a year, what Treasury expected the deduction to cost over FY2018–2027 on the law
@@ -2592,7 +2615,8 @@ limit and again under the $10,000 limit of 2030.
 - **Local income taxes** are not modeled. New York City, Philadelphia and Ohio's cities have
   them, and the module marks those three states.
 - **2022 deductions.** The deductions by state are not aged to later years, and people who
-  would start to itemize are not added.
+  would start to itemize are not added. The two SALT pages for the whole country do both, so the
+  figures by state are too low to set beside them.
 - **An older method in the old app.** The Streamlit app's State tab still uses
   `compute_salt_interaction`, which follows one average itemizer per state. The average itemizer
   deducts less than $40,000 in all ten states, so that method would find that today's limit
@@ -3247,8 +3271,8 @@ mean only by virtue of the bug. Composition, not accuracy.
 | **Investment tax on active owners' profits** | **−$342B** | **−$342B** | **0.0%** | carries CBO's yearly estimate |
 | **Carbon tax, $50 a ton** | **−$1,877B** | **−$1,715B** | **8.6%** | calibrated: one factor was set by hand to reach an older −$1,700B |
 | Cap employer health at $50,000 | −$450B | −$450B | 0.1% | calibrated (no page uses it) |
-| **Repeal the SALT cap, on today's law** | **$916B** | **$786B** | **14.2%** | reconstruction from state and local taxes on tax returns |
-| Repeal the SALT cap, on a permanent $10,000 cap | $1,169B | $806B | 31.0% | reconstruction (was $1,156B, 1.1%, on a typed-in amount) |
+| **Repeal the SALT cap, on today's law** | **$916B** | **$1,279B** | **39.5%** | reconstruction from who would itemize |
+| Repeal the SALT cap, on a permanent $10,000 cap | $1,169B | $1,207B | 3.3% | reconstruction from who would itemize (was $806B, 31.0%, on 2023's itemizers) |
 | 2017 child credit, extended | $693B | $800B | 15.4% | reconstruction, family by family (was $600B on a typed-in amount) |
 | Extend the 2017 law's AMT relief | $1,357B | $855B | 37.0% | reconstruction (was $451B, 66.8%, on a typed-in amount) |
 | Eliminate mortgage deduction | −$368B | −$245B | 33.4% | reconstruction (was −$257B, 30.2%, on a typed-in amount) |
@@ -3277,10 +3301,11 @@ membership of both tiers and is the only place it should be read from.
 
 ### Tier 2b — Unfitted module reconstructions (target never fitted to)
 
-**50 policies, mean absolute error 29.9%, median 29.5%; 13 of 50 within 15%, 22 of
+**50 policies, mean absolute error 28.7%, median 26.8%; 15 of 50 within 15%, 24 of
 50 within 25%** (2026-12-26; with the two withdrawn targets held in at the error they
-carried, 52 at 44.0%). Two of the 50 rows have a figure no document prints, and the other 48
-read 30.1%. It read 48 at 29.4% until that day, when the drug method was compared with two
+carried, 52 at 42.8%). Two of the 50 rows have a figure no document prints, and the other 48
+read 28.9%. It read 29.9% until the four SALT rows were worked out from who would itemize.
+It had read 48 at 29.4% until earlier that day, when the drug method was compared with two
 CBO estimates for the first time: 3.7% under for the 2022 law's negotiation program and
 80.1% under for an insulin cap in private insurance. On December 24 it had fallen from 51 at
 33.6%, and three things made most of the difference:
@@ -3296,7 +3321,7 @@ CBO estimates for the first time: 3.7% under for the 2022 law's negotiation prog
 
 Seven rows for parts of the 2017 tax law had left on December 23, because the calculator now
 carries published amounts for them. With all thirteen put back at the error they last had as
-tests, the tier reads 63 at 28.8%. The paragraphs below describe earlier states of the tier, when
+tests, the tier reads 63 at 27.9%. The paragraphs below describe earlier states of the tier, when
 it held 34 rows at 57.9%. **Wave 7's PR #131 moved this tier on accuracy and not on
 composition** — the same 34 rows sit in it either side, so 57.6% → 57.9% is
 like-for-like and the whole 0.33pp is `repeal_ptc` going **18.5% → 29.6%** when
@@ -3382,7 +3407,7 @@ populations and must never be read as one number:
   calibration factor is fitted to the aggregate and no factor is fitted to any
   component. *Since 2026-12-23 the module carries the published amounts instead, so
   six of the eight rows report in Tier 2a. The other two are still tested: AMT relief
-  reads 49.0% under JCT's row and the $40,000 SALT cap 31.8% under it.*
+  reads 49.0% under JCT's row and the $40,000 SALT cap 1.2% over it.*
 - **Three capital-gains scenarios** at **39.6% mean** — CBO +2pp −14.0%, PWBM
   39.6% with step-up −28.4%, PWBM 39.6% without step-up +76.5%. They arrived in
   Wave 2, when `fiscal_model/validation/scenarios.py`'s per-case behavioral tuples were
@@ -3421,8 +3446,8 @@ the three corporate/PTC arrivals was either, and every row carries a
 ### Tier 2c — Calibrated modules, held out (leave-one-out)
 
 `python scripts/run_loo.py` takes a row's typed-in amount away and asks the module's own
-method to rebuild the score. **19 derivable cases, mean absolute error 31.5%, median 22.9%,
-6 of 19 within 15%** (2026-12-24), plus **9 cases declared not cross-validatable**. In three
+method to rebuild the score. **19 derivable cases, mean absolute error 28.6%, median 17.1%,
+8 of 19 within 15%** (2026-12-26), plus **9 cases declared not cross-validatable**. In three
 of the nine the score restates a published figure. In the other six nothing was ever fitted,
 so there is nothing to hold out. All nine are reported and never folded into the aggregate.
 
@@ -3436,7 +3461,7 @@ same way in Tier 2b, so their errors here repeat the ones there.
 | Payroll | structural (nothing fitted) | 3 | 1 | 12.8% |
 | Estate | structural | 3 | 0 | 14.4% |
 | Credits | structural (CPS ASEC per-unit) | 3 | 2 | 11.4% |
-| Expenditures | bottom-up | 5 | 4 | 43.1% |
+| Expenditures | bottom-up | 5 | 4 | 32.2% |
 | CapitalGains | structural | 3 | 0 | 39.6% |
 | AMT | structural | 2 | 2 | 73.9% |
 
@@ -3527,8 +3552,8 @@ is one model change and one provenance fix pulling against each other, and Wave
 |---|---|--:|--:|--:|
 | 1 — out-of-sample, pre-registered | prediction | 44 | **11.5%** | 9.1% |
 | 2a — calibrated, fitted | bookkeeping: published amounts, or amounts set from an existing figure | 22 | **8.2%** | 4.6% |
-| 2b — unfitted module reconstructions | scores worked out from data and published inputs | 50 | **29.9%** | 29.5% |
-| 2c — calibrated, leave-one-out | how much of the calibration is structure | 19 | **31.5%** | 22.9% |
+| 2b — unfitted module reconstructions | scores worked out from data and published inputs | 50 | **28.7%** | 26.8% |
+| 2c — calibrated, leave-one-out | how much of the calibration is structure | 19 | **28.6%** | 17.1% |
 
 *The table is as of 2026-12-26. The rest of this section describes the tiers as they
 stood in September 2026.* Two of the four changed population in Wave 4 and again in PRs #119 and #122, so the

@@ -102,14 +102,22 @@ _CLAIMS = (
     "counted returns through the April 2026 deadline. Treasury prints those "
     "counts as minimums, so late-filed returns are missing."
 )
-_SALT_2023 = (
-    "The state and local taxes people could deduct come from 2023 tax returns "
-    "and are not raised to today's level, so the score is too low."
+_SALT_ITEMIZERS = (
+    "After 2029, when the cap falls back to $10,000, the calculator has far fewer "
+    "people itemizing than CBO expects: 14.8 million in 2030 against 22.6 million. "
+    "Its cost of today's deduction for fiscal 2031 to 2035 is $114B, and the "
+    "Treasury has $123B."
 )
 _SALT_RESPONSE = (
-    "The score includes 5% for responses to the change, such as states that "
-    "raise taxes once people can deduct more of them. CBO and the Yale Budget "
-    "Lab support the direction. I found no source for the size."
+    "States might raise taxes once people can deduct more of them, and that would "
+    "make the cost larger. CBO describes this response but gives no size for it, so "
+    "the score counts none."
+)
+_SALT_TIMING = (
+    "Two simplifications make the score too large. The calculator counts a whole "
+    "year's change in the fiscal year of the same number, and CBO counts about half "
+    "of it a year later. That makes this total about {larger}% larger than on CBO's "
+    "timing."
 )
 _CORPORATE = (
     "The score starts from the corporate taxes CBO projected in February 2026. "
@@ -439,24 +447,31 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     # --- Tax expenditures ---------------------------------------------------
     "salt-cap-repeal": (
-        _SALT_2023,
-        "People who would start to itemize once the cap is gone are left out, "
-        "which also makes the score too low.",
+        "The published estimates of this cap are far apart, and the calculator is "
+        "above them. Tax Foundation put the cost of ending today's cap at $916B over "
+        "2027 to 2036. For those years the calculator gives $1,279B, and I found no "
+        "explanation for most of the difference.",
+        "On two close relatives of this proposal the calculator is near a published "
+        "figure. For what today's cap raises over fiscal 2025 to 2034, compared with "
+        "letting the cap expire, it gives $957B and the Joint Committee on Taxation "
+        "$946B, though Tax Foundation has $817B. For ending a $10,000 cap that would "
+        "otherwise be permanent, it gives $1,207B and Penn Wharton $1,169B.",
+        _SALT_ITEMIZERS + " If other deductions rose as CBO expects, this score "
+        "would be about 4% larger.",
         _SALT_RESPONSE,
-        "The same method falls short of a second published figure by more. The "
-        "Joint Committee on Taxation estimated in July 2025 that today's cap "
-        "raises $946B over fiscal 2025 to 2034, compared with letting the cap "
-        "expire. The calculator gives $646B on the same terms.",
-        "Older estimates start from other laws. In 2024 Penn Wharton put the cost "
-        "of ending the cap at $1,169B if a $10,000 cap were permanent, and at "
-        "$197B if it expired after 2025.",
+        _SALT_TIMING.format(larger=8) + " Two rules on gifts to charity in the July "
+        "2025 law are also left out. With them the score would be 1% to 6% lower.",
     ),
     "salt-cap-40k-permanent": (
         _NO_ROW,
-        _SALT_2023,
-        "IRS data from the $10,000-cap years do not show who would start to "
-        "itemize under a $40,000 cap, which also makes the score too low.",
+        "The same method can be checked on what today's cap raises over fiscal 2025 "
+        "to 2034, compared with letting the cap expire. It gives $957B, the Joint "
+        "Committee on Taxation $946B and Tax Foundation $817B.",
+        _SALT_ITEMIZERS + " If other deductions rose as CBO expects, this score "
+        "would be about 13% larger.",
         _SALT_RESPONSE,
+        _SALT_TIMING.format(larger=10) + " Two rules on gifts to charity in the July "
+        "2025 law are also left out. With them the score would be 6% to 14% lower.",
     ),
     "cap-employer-health-exclusion": (
         "The score counts health insurance premiums. CBO also counts what goes "

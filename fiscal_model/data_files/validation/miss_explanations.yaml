@@ -60,6 +60,11 @@
 # insulin_private_2022. The note on universal_insulin_cap stays with that row. The
 # owner approved the draft that day by merging pull request 418, whose text quoted
 # it.
+# 2026-12-26, lane REVIEW-salt-method: the calculator now works out who itemizes.
+# Three approved notes came out because their gaps closed (repeal_salt_cap,
+# eliminate_salt and pl119_21_salt_cap_40k, all under 7 percent) and the reason they
+# gave no longer describes the calculator. salt_cap_repeal_current_law passes 15
+# percent for the first time and arrives as a draft.
 
 schema_version: 1
 entries:
@@ -386,19 +391,6 @@ entries:
           - target_reason
           - target_note
 
-  eliminate_salt:
-    tier: reconstruction
-    status: approved
-    approved_at: "2026-12-25"
-    # Approved on 2026-12-07 and replaced on 2026-12-24: "CBO scores eliminating the SALT deduction on a baseline where the $10,000 cap lapses after 2025, before P.L. 119-21 set a $40,000 cap through 2029 reverting to $10,000 in 2030, and this calculator has no baseline-vintage setting for tax expenditures." The row is priced on CBO's lapsed cap now.
-    needs: null
-    causes:
-      - code: base_definition_gap
-        summary: "This calculator takes state and local taxes from 2023 tax returns and does not raise them to the first year scored. In CBO's estimate the $10,000 cap also ends after 2025, which brings in people who did not itemize in 2023, and the calculator leaves them out. Both make its figure too small."
-        share_note: null
-        drawn_from:
-          - known_limitations
-
   employer_health_limit_median:
     tier: reconstruction
     status: approved
@@ -667,18 +659,6 @@ entries:
         drawn_from:
           - known_limitations
 
-  pl119_21_salt_cap_40k:
-    tier: reconstruction
-    status: approved
-    approved_at: "2026-12-23"
-    needs: null
-    causes:
-      - code: base_definition_gap
-        summary: "This calculator counts only returns that itemized in 2023, when the cap was $10,000. More people itemize when the cap is higher or gone, so the cap raises more in JCT's estimate than here."
-        share_note: null
-        drawn_from:
-          - known_limitations
-
   pwbm_39_no_stepup:
     tier: reconstruction
     status: approved
@@ -759,15 +739,15 @@ entries:
           - known_limitations
           - source_note
 
-  repeal_salt_cap:
+  salt_cap_repeal_current_law:
     tier: reconstruction
-    status: approved
-    approved_at: "2026-12-25"
+    status: draft
+    approved_at: null
     needs: null
     causes:
-      - code: base_definition_gap
-        summary: "This calculator takes state and local taxes from 2023 tax returns and does not raise them to the first year scored. It also leaves out people who would start itemizing once the cap is gone. Both make its figure too small."
-        share_note: null
+      - code: interaction_omitted
+        summary: "This calculator leaves out two rules of the July 2025 law on gifts to charity. People who itemize may deduct only gifts above 0.5% of income, and other people may deduct up to $1,000, or $2,000 for a couple. With both, its cost would be 1% to 6% lower."
+        share_note: "That is a small part of the gap, and I found no reason for the rest. The calculator is within 4% of two other published estimates of this cap."
         drawn_from:
           - known_limitations
 

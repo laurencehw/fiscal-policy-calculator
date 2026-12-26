@@ -32,9 +32,10 @@ test("supported set: the measured overlap is applied and nothing is left out", (
   // +$1,169.0B, on the 2017 law made permanent, to Tax Foundation's +$916.3B on today's.
   // The 39.6% preset's calculator score has moved twice since: +$546.7B after lane
   // SSG, +$390.6B after lane REVIEW_income_class_split. The overlap is a share of that
-  // score, so it moves with it; the share itself did not.
+  // score, so it moves with it; the share itself did not. The SALT score has counted
+  // people who would start to itemize since 26 December 2026, which makes it +$825.7B.
   assert.equal(Math.round(total(rows, s) * 10) / 10, 670.4);
-  assert.equal(Math.round(t.value * 10) / 10, 390.6);
+  assert.equal(Math.round(t.value * 10) / 10, 825.7);
   const notes = interactionNotes(rows, s, joint);
   assert.equal(notes.length, 1);
   assert.match(notes[0], /about 16% of the standalone effect of Top Rate/);
@@ -47,7 +48,7 @@ test("the childless credit adds to a rate and a SALT change with no further over
   assert.ok(t);
   assert.equal(t.overlaps.length, 1);
   assert.equal(Math.round(total(rows, s) * 10) / 10, 813.6);
-  assert.equal(Math.round(t.value * 10) / 10, 536.5);
+  assert.equal(Math.round(t.value * 10) / 10, 971.6);
   // The law keeps the credit apart from the other two, so only their own overlap is named.
   const notes = interactionNotes(rows, s, joint);
   assert.equal(notes.length, 1);

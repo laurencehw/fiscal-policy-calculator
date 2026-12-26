@@ -83,8 +83,8 @@ export type BudgetPairOverlap = { a: string; b: string; reference: string; share
 
 /**
  * The sentence Budget shows when its overlay adds standalone paths for a pair the
- * calculator measures as interacting (outside review, task 06): top rate plus
- * SALT repeal is +$508.9B standalone and +$546.7B with the measured +$37.8B.
+ * calculator measures as interacting (outside review, task 06), such as a higher
+ * top rate and SALT repeal.
  * The overlap is a ten-year total only, so it is named, never spread over years.
  * Empty when no pair among `ids` interacts.
  */

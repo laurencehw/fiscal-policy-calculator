@@ -19,8 +19,10 @@ the Social Security taxable maximum, both price indices and CBO's own effective
 marginal tax rates. Rate changes read the brackets and rates. The proposals scored
 against today's law read the child credit, the earned income credit for workers
 without children, standard deductions, the taxable maximum and chained CPI. The
-rest is reachable and deliberately unused, and wiring any of it is a lane of its
-own - see ``planning/lanes/R4_parameter_schedule.md`` §5.
+state and local tax deduction reads a year's whole income tax: brackets, rates,
+standard deductions, the AMT, and the older law's personal exemption and limit on
+itemized deductions. The rest is reachable and deliberately unused, and wiring any
+of it is a lane of its own - see ``planning/lanes/R4_parameter_schedule.md`` §5.
 
 **The rule about what this may be used for.** A rate schedule is *law*, so
 reading it introduces no fitted quantity and no leakage on the statutory side.

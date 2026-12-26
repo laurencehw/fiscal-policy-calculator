@@ -56,21 +56,18 @@ from scripts.audit_offset_signs import PROBE, build_cases  # noqa: E402
 #: ``fiscal_model/tax_expenditures_core.OFFSET_DIRECTIONS`` and in
 #: ``planning/lanes/W7_expenditure_offset_convention.md`` section 4.
 #:
-#: ``TaxExpenditurePolicy [SALT]`` -- CBO, extended discussion of Option 49
-#: (``cbo.gov/budget-options/58635``), second alternative, which is this exact
-#: reform: filers who keep itemising "would also choose to reduce their
-#: spending on other deductible items… That reduction would further decrease
-#: their itemized deductions and **increase their tax liability**." The
-#: ``expand`` direction is the mirror, priced by Yale Budget Lab's
-#: *Mortgage Interest Deduction: Options for Reform* -- raising the SALT limit
-#: brings in new itemisers who then deduct mortgage interest too, taking that
-#: expenditure from $323B to $497B, so the loss exceeds the SALT figure alone.
+#: ``TaxExpenditurePolicy [charitable limit]`` -- CBO, extended discussion of
+#: Option 49 (``cbo.gov/budget-options/58635``), third alternative, a limit on the
+#: value of itemized deductions: taxpayers would "spend less than they currently do
+#: on deductible items", which would raise tax revenue.
 #:
-#: The employer-health cap and the charitable benefit-rate ceiling are magnify
-#: on their own documents too (CBO 60557 Option 56; CBO 58635's third
-#: alternative), but the audit's SALT case is the only expenditure case built
-#: in a magnify configuration, so it is the only label here.
-CONVENTION_EXCEPTIONS: frozenset[str] = frozenset({"TaxExpenditurePolicy [SALT]"})
+#: The employer-health cap magnifies on its own document too (CBO 60557 Option
+#: 56), but the audit builds no case for it, so it has no label here. The SALT case
+#: held this place until lane REVIEW-salt-method. CBO's second alternative gives
+#: that response a direction too, but no size, and the scores no longer add one.
+CONVENTION_EXCEPTIONS: frozenset[str] = frozenset(
+    {"TaxExpenditurePolicy [charitable limit]"}
+)
 
 
 def _class_name(label: str) -> str:
@@ -180,7 +177,9 @@ def test_convention_exceptions_are_exactly_the_documented_set():
     between "this module is exempt" and "this reform has a document", and only
     the second is a claim anyone can check.
     """
-    assert CONVENTION_EXCEPTIONS == frozenset({"TaxExpenditurePolicy [SALT]"})
+    assert CONVENTION_EXCEPTIONS == frozenset(
+        {"TaxExpenditurePolicy [charitable limit]"}
+    )
 
 
 def test_no_whole_class_is_exempt_from_the_contract():
@@ -188,7 +187,7 @@ def test_no_whole_class_is_exempt_from_the_contract():
 
     ``TaxExpenditurePolicy`` was a blanket exception until W7 — every reform it
     could express magnified, and the contract test could say nothing about any
-    of them. It now has two cases with opposite tags, which is what makes the
+    of them. It now has three cases with different tags, which is what makes the
     exemption a statement about one reform instead of about a module.
     """
     labels = [case.label for case in build_cases()]

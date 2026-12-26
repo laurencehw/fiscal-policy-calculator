@@ -42,6 +42,13 @@ fewer people or services, or pay providers less.
   It shrinks for incomes above \$500,000. Ending it costs the federal government about
   \$916 billion over 2027-2036
   ([Tax Foundation, July 2026](https://taxfoundation.org/tax-reform-guide/option/eliminate-the-state-and-local-tax-deduction-cap/)).
+- Estimates of this cap are far apart. This calculator gives \$1,175 billion for ending it
+  over fiscal 2026-2035 (`salt-cap-repeal`), and \$1,279 billion over the years Tax
+  Foundation counts. For what the July 2025 cap raises over 2025-2034, compared with no cap
+  after 2025, the Joint Committee on Taxation has \$946 billion
+  ([JCT, July 2025](https://www.jct.gov/getattachment/eb21dc77-6439-4fc3-8f5d-fc23a8c377e0/x-35-25.pdf))
+  and Tax Foundation \$817 billion
+  ([Tax Foundation, September 2025](https://taxfoundation.org/wp-content/uploads/2025/09/FF865.pdf)).
 - In 36 states, owners of partnerships and similar businesses can get around the cap. The
   state taxes the business, which deducts the tax in full, and gives the owners a credit
   ([Tax Foundation, May 2025](https://taxfoundation.org/blog/199a-deduction-pass-through-business-big-beautiful-bill/)).

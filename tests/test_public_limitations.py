@@ -155,27 +155,66 @@ def test_a_page_quotes_its_own_score_on_the_published_years(preset_id, sentence)
     assert text in " ".join(PUBLIC_LIMITATIONS[preset_id])
 
 
-def test_the_pages_with_a_set_amount_name_that_amount():
-    """Each says where its amount came from, so the amount must be the module's."""
+def test_the_clean_energy_page_names_its_set_amount():
+    """The page says where its amount came from, so the amount must be the module's."""
     from fiscal_model.climate import CLIMATE_BASELINE
-    from fiscal_model.tax_expenditures import TaxExpenditureType, create_repeal_salt_cap
-    from fiscal_model.tax_expenditures_core import BEHAVIORAL_ELASTICITIES
 
     assert f"${CLIMATE_BASELINE['ira_total_10yr_billions']:.0f}B, evenly" in " ".join(
         PUBLIC_LIMITATIONS["ira-clean-energy-repeal"]
     )
-    assert create_repeal_salt_cap().expenditure_type is TaxExpenditureType.SALT
-    share = BEHAVIORAL_ELASTICITIES[TaxExpenditureType.SALT]
-    for preset_id in ("salt-cap-repeal", "salt-cap-40k-permanent"):
-        assert f"includes {share:.0%} for responses" in " ".join(PUBLIC_LIMITATIONS[preset_id])
 
 
-def test_the_salt_page_quotes_the_second_check_of_its_method():
-    """The Joint Committee's score of the $40,000 cap and the calculator's own."""
+def test_the_salt_pages_quote_the_checks_of_their_method():
+    """Every figure on the two pages that the calculator can move."""
+    from fiscal_model.cbo_income_detail import series
+    from fiscal_model.salt_itemizers import deduction_in
+    from fiscal_model.tax_expenditures_core import salt_cap_schedule
     from fiscal_model.validation.scorecard import cached_default_scorecard
 
     rows = {entry.policy_id: entry for entry in cached_default_scorecard().entries}
-    row = rows["pl119_21_salt_cap_40k"]
-    text = " ".join(PUBLIC_LIMITATIONS["salt-cap-repeal"])
-    assert f"raises ${-row.official_10yr_billions:,.0f}B over fiscal 2025 to 2034" in text
-    assert f"The calculator gives ${-row.model_10yr_billions:,.0f}B" in text
+    repeal = " ".join(PUBLIC_LIMITATIONS["salt-cap-repeal"])
+    keep = " ".join(PUBLIC_LIMITATIONS["salt-cap-40k-permanent"])
+
+    today = rows["salt_cap_repeal_current_law"]
+    assert f"cap at ${today.official_10yr_billions:,.0f}B over 2027 to 2036" in repeal
+    assert f"For those years the calculator gives ${today.model_10yr_billions:,.0f}B" in repeal
+
+    enacted = rows["pl119_21_salt_cap_40k"]
+    calculator, joint_committee = (
+        f"${-value:,.0f}B" for value in (enacted.model_10yr_billions, enacted.official_10yr_billions)
+    )
+    assert (
+        f"it gives {calculator} and the Joint Committee on Taxation {joint_committee}" in repeal
+    )
+    assert f"It gives {calculator}, the Joint Committee on Taxation {joint_committee}" in keep
+
+    older = rows["repeal_salt_cap"]
+    assert (
+        f"it gives ${older.model_10yr_billions:,.0f}B "
+        f"and Penn Wharton ${older.official_10yr_billions:,.0f}B" in repeal
+    )
+
+    itemizers = deduction_in(2030, salt_cap_schedule(2030)).itemizers
+    cbo = series("cbo_feb_2026", "rev_iit_returns_itemized")[2030]
+    # Treasury's timing, as in the test of its table: a quarter of a tax year reaches
+    # the next fiscal year.
+    cost = {year: deduction_in(year, salt_cap_schedule(year)).cost for year in range(2030, 2036)}
+    fiscal = sum(0.25 * cost[year - 1] + 0.75 * cost[year] for year in range(2031, 2036))
+    for text in (repeal, keep):
+        assert f"{itemizers:.1f} million in 2030 against {cbo:.1f} million" in text
+        assert f"for fiscal 2031 to 2035 is ${fiscal:.0f}B" in text
+
+
+@pytest.mark.parametrize("preset_id", ["salt-cap-repeal", "salt-cap-40k-permanent"])
+def test_the_salt_pages_say_how_much_their_timing_adds(preset_id):
+    """Half of the last year's change moves out of the ten years on CBO's timing."""
+    from api import _build_preset_policy
+
+    policy, use_real_data = _build_preset_policy(resolve_preset(preset_id))
+    result = FiscalPolicyScorer(start_year=2026, use_real_data=use_real_data).score_policy(policy)
+    total = sum(result.final_deficit_effect)
+    larger = total / (total - result.final_deficit_effect[-1] / 2) - 1
+    assert f"about {larger:.0%} larger than on CBO's timing" in " ".join(
+        PUBLIC_LIMITATIONS[preset_id]
+    )
+

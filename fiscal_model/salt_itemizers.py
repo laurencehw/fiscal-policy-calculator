@@ -1,0 +1,483 @@
+"""
+What the deduction for state and local taxes is worth.
+
+A taxpayer deducts either the standard deduction or a list of itemized
+deductions, whichever is larger. State and local taxes are on the list, up to a
+cap. Raise the cap and two things happen. People who itemize already deduct
+more, and people who take the standard deduction start to itemize. A table of
+today's itemizers shows only the first group, so this module works out who
+itemizes.
+
+How it works
+------------
+1. ``scripts/fit_salt_itemizers.py`` reads IRS tables for 2023. For 15 income
+   classes and 4 filing statuses it finds how much state and local taxes vary,
+   and how much other deductions vary, so that the right number of returns
+   itemizes the right amounts.
+2. Incomes grow with CBO's projection of income per return, and returns with its
+   count. Taxes and other deductions keep their share of income.
+3. Each year, every group of returns takes the larger deduction under that year's
+   law and pays income tax on what is left, the AMT included.
+
+The cost of the deduction is the tax without it less the tax with it. A return
+that would stop itemizing without it falls back on the standard deduction. The
+score of a new cap is the difference between two such costs.
+
+No response is added. CBO says that people would change their spending and that
+states would change their taxes, and gives no size for it
+(https://www.cbo.gov/publication/58635).
+
+Limits
+------
+* Taxes in the 2023 tables leave out what businesses pay for their owners, which
+  is a way around the cap.
+* Since 2026 itemizers deduct only gifts above 0.5% of income, and people who do
+  not itemize may deduct a small amount of gifts. Both rules are left out.
+* CBO expects many more itemizers after 2029 than this gives.
+
+``planning/lanes/REVIEW_salt_method.md`` has the checks against IRS counts and the
+Joint Committee's cost of the deduction.
+"""
+
+from __future__ import annotations
+
+import csv
+import math
+from dataclasses import dataclass, fields, replace
+from enum import Enum
+from functools import lru_cache
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+import numpy as np
+from scipy.special import ndtr, ndtri
+
+from .cbo_income_detail import series
+from .cbo_tax_parameters import (
+    BRACKET_COUNT,
+    DEFAULT_BASELINE_VINTAGE,
+    FILING_STATUS_SUFFIX,
+    bracket_floor,
+    ordinary_rate,
+    parameter,
+    price_factor,
+)
+from .data.class_density import class_index
+
+if TYPE_CHECKING:
+    from .tax_expenditures_core import SaltCapYear
+
+FIT_PATH = (
+    Path(__file__).resolve().parent
+    / "data_files" / "tax_expenditures" / "salt_itemizer_fit_2023.csv"
+)
+
+STATUSES = ("joint", "separate", "head_of_household", "single")
+
+#: The year of the IRS tables behind the fit.
+FIT_YEAR = 2023
+
+#: Groups of equal size that each income class is cut into.
+INCOME_SLICES = 24
+#: The class without a ceiling ends at this multiple of its floor.
+OPEN_CLASS_WIDTH = 4000.0
+
+#: Edges of the cells that state and local taxes are cut into, in standard
+#: deviations. They are finer at the top, where the cap binds.
+_TAX_EDGES = np.array(
+    [-np.inf, -2.0, -1.5, -1.0, -0.6, -0.2, 0.2, 0.6, 1.0, 1.4, 1.8, 2.2, 2.6, 3.0, np.inf]
+)
+
+#: Income taxed at 15% and at 20% starts here in 2023, by filing status.
+#: Rev. Proc. 2022-38, sec. 3.03.
+GAINS_BRACKETS_2023 = np.array(
+    [[89_250.0, 44_625.0, 59_750.0, 44_625.0], [553_850.0, 276_900.0, 523_050.0, 492_300.0]]
+)
+GAINS_RATES = (0.15, 0.20)
+#: 26 U.S.C. 55(b)(1).
+AMT_RATES = (0.26, 0.28)
+#: From 2026 itemized deductions lose this share of income in the top bracket.
+#: 26 U.S.C. 68, as amended by P.L. 119-21, sec. 70111.
+TOP_BRACKET_LIMIT = 2 / 37
+
+#: People on a return, for the older law's personal exemptions. Fitted to the
+#: dependents, joint returns and heads of household of 2017 in
+#: ``soi_2017_state_itemizers.csv``.
+PEOPLE_PER_RETURN = np.array([3.00, 1.00, 2.87, 1.00])
+#: The older law's exemptions phase out over this much income, half as much for
+#: separate returns. Its limit on itemized deductions takes 3% of income above a
+#: line, up to 80% of them.
+_EXEMPTION_PHASEOUT_WIDTH = 122_500.0
+_ITEMIZED_LIMIT_RATE = 0.03
+_ITEMIZED_LIMIT_MOST = 0.80
+
+
+class RestOfLaw(Enum):
+    """The income tax around the deduction: rates, standard deduction, AMT, limits."""
+
+    TODAY = "today"
+    #: The 2017 law's individual provisions end after 2025, as it was written.
+    ACT_OF_2017_ENDS = "act_of_2017_ends"
+    #: They stay after 2025 as they were, rising with prices.
+    ACT_OF_2017_STAYS = "act_of_2017_stays"
+
+
+@dataclass(frozen=True)
+class Returns:
+    """The returns of 2023.
+
+    The arrays share four axes: the income class and filing status, the income
+    slice, the cell of state and local taxes, and the point of other deductions.
+    """
+
+    #: Position in ``STATUSES``, along the first axis only.
+    status: np.ndarray
+    count: np.ndarray
+    income: np.ndarray
+    people: np.ndarray
+    #: What the average standard deduction claimed is above the basic amount.
+    age_amount: np.ndarray
+    #: Shares of income: gains and dividends at the lower rates, and the
+    #: deduction for business income.
+    gains_share: np.ndarray
+    business_share: np.ndarray
+    #: State and local taxes, and other itemized deductions, over income: the
+    #: center and the spread of the logarithm.
+    taxes_center: np.ndarray
+    taxes_spread: np.ndarray
+    others_center: np.ndarray
+    others_spread: np.ndarray
+
+    @property
+    def is_separate(self) -> np.ndarray:
+        return np.asarray(self.status == STATUSES.index("separate"))[:, None, None, None]
+
+
+@dataclass(frozen=True)
+class YearLaw:
+    """One year's income tax. The last axis of an array runs over ``STATUSES``."""
+
+    rates: tuple[float, ...]
+    brackets: np.ndarray
+    standard_deduction: np.ndarray
+    #: The extra amounts for age and blindness, over 2023's.
+    age_amount_growth: np.ndarray
+    gains_brackets: np.ndarray
+    amt_exemption: np.ndarray
+    amt_phaseout_floor: np.ndarray
+    amt_upper_floor: np.ndarray
+    amt_phaseout_rate: float
+    business_deduction: bool
+    top_bracket_limit: bool
+    #: The older law's exemption for each person, and where its two limits start.
+    exemption: float
+    exemption_phaseout_floor: np.ndarray
+    itemized_limit_floor: np.ndarray
+
+    def of(self, status: np.ndarray) -> YearLaw:
+        """The same law with its amounts on the axes of :class:`Returns`."""
+        by_group: dict[str, Any] = {
+            field.name: value[..., status, None, None, None]
+            for field in fields(self)
+            if isinstance(value := getattr(self, field.name), np.ndarray)
+        }
+        return replace(self, **by_group)
+
+
+@dataclass(frozen=True)
+class DeductionYear:
+    """The deduction in one tax year, in billions of dollars and millions of returns."""
+
+    cost: float
+    itemizers: float
+    #: State and local taxes of itemizers, before and after the cap.
+    taxes_paid: float
+    taxes_allowed: float
+    other_deductions: float
+    amt: float
+    amt_returns: float
+
+
+def income_slices(floor: float, ceiling: float, mean: float, count: int) -> np.ndarray:
+    """Average income of ``count`` equal groups of a class's returns, lowest first.
+
+    Incomes follow the density of ``class_density.py``, so the groups average to
+    the class's own mean.
+    """
+    if math.isinf(ceiling):
+        ceiling = OPEN_CLASS_WIDTH * floor
+    index = class_index(floor, ceiling, mean)
+    if index is None:
+        return np.full(count, mean)
+    width = math.log(ceiling / floor)
+    rank = np.linspace(0.0, 1.0, count + 1)
+    # The logarithm of income over the floor at the edge of each group.
+    edge = -np.log1p(rank * math.expm1(-index * width)) / index if index else rank * width
+    power = 1.0 - index
+    income_below = np.expm1(power * edge) / power if power else edge
+    return np.asarray(mean * count * np.diff(income_below) / income_below[-1])
+
+
+@lru_cache(maxsize=1)
+def returns_of_2023() -> Returns:
+    """The fitted returns, from the file that ``scripts/fit_salt_itemizers.py`` writes."""
+    with FIT_PATH.open(encoding="utf-8") as fh:
+        rows = list(csv.DictReader(line for line in fh if not line.startswith("#")))
+
+    def column(name: str) -> np.ndarray:
+        return np.array([float(row[name]) for row in rows])[:, None, None, None]
+
+    status = np.array([STATUSES.index(row["status"]) for row in rows])
+    slices = [
+        income_slices(
+            float(row["agi_lower"]),
+            float(row["agi_upper"] or math.inf),
+            float(row["mean_agi"]),
+            INCOME_SLICES,
+        )
+        for row in rows
+    ]
+    return Returns(
+        status=status,
+        count=column("returns"),
+        income=np.array(slices)[:, :, None, None],
+        people=PEOPLE_PER_RETURN[status][:, None, None, None],
+        age_amount=column("age_amount"),
+        gains_share=column("gains_share"),
+        business_share=column("business_share"),
+        taxes_center=column("taxes_center"),
+        taxes_spread=column("taxes_spread"),
+        others_center=column("others_center"),
+        others_spread=column("others_spread"),
+    )
+
+
+def growth_since_2023(edition: str, year: int) -> tuple[float, float]:
+    """``(income per return, returns)`` over 2023's, in one CBO projection."""
+    income = series(edition, "rev_iit_agi")
+    returns = series(edition, "rev_iit_returns_total")
+    if year not in income or year not in returns:
+        raise ValueError(f"CBO's income projection '{edition}' does not cover {year}")
+    more_returns = returns[year] / returns[FIT_YEAR]
+    return income[year] / income[FIT_YEAR] / more_returns, more_returns
+
+
+@lru_cache(maxsize=256)
+def law_in(year: int, edition: str, law: RestOfLaw) -> YearLaw:
+    """The income tax of one year, from CBO's table of tax parameters."""
+    after_2025 = year > 2025
+    older_law = after_2025 and law is RestOfLaw.ACT_OF_2017_ENDS
+    todays_law = after_2025 and law is RestOfLaw.TODAY
+    source_year, prices = year, 1.0
+    if after_2025 and law is RestOfLaw.ACT_OF_2017_STAYS:
+        source_year, prices = 2025, price_factor(edition, 2025, year)
+
+    def amounts(name: str) -> np.ndarray:
+        suffixes = (FILING_STATUS_SUFFIX[status] for status in STATUSES)
+        return prices * np.array(
+            [parameter(edition, f"tp_{name}_{suffix}", source_year) for suffix in suffixes]
+        )
+
+    def age_amount_growth(group: str) -> float:
+        name = f"tp_additional_deduction_{group}"
+        return (
+            prices * parameter(edition, name, source_year) / parameter(edition, name, FIT_YEAR)
+        )
+
+    brackets = prices * np.array(
+        [
+            [bracket_floor(edition, i, status, source_year) for status in STATUSES]
+            for i in range(1, BRACKET_COUNT + 1)
+        ]
+    )
+    married, unmarried = age_amount_growth("mfj_mfs"), age_amount_growth("single_hoh")
+    no_limit = np.full(len(STATUSES), np.inf)
+    return YearLaw(
+        rates=tuple(ordinary_rate(edition, i, source_year) for i in range(1, BRACKET_COUNT + 1)),
+        brackets=brackets,
+        standard_deduction=amounts("std_deduction"),
+        age_amount_growth=np.array([married, married, unmarried, unmarried]),
+        # The older law taxes gains at 15% from its 25% bracket and at 20% in its top one.
+        gains_brackets=(
+            brackets[[2, 6]]
+            if older_law
+            else GAINS_BRACKETS_2023 * price_factor(edition, FIT_YEAR, year)
+        ),
+        amt_exemption=amounts("amt_exemption"),
+        amt_phaseout_floor=amounts("amt_phaseout"),
+        amt_upper_floor=amounts("amt_bracket_2"),
+        # P.L. 119-21, sec. 70107.
+        amt_phaseout_rate=0.50 if todays_law else 0.25,
+        business_deduction=not older_law,
+        top_bracket_limit=todays_law,
+        exemption=parameter(edition, "tp_personal_exemption", source_year) if older_law else 0.0,
+        exemption_phaseout_floor=amounts("pep_threshold") if older_law else no_limit,
+        itemized_limit_floor=amounts("itemized_limit") if older_law else no_limit,
+    )
+
+
+def income_tax(
+    law: YearLaw,
+    who: Returns,
+    income: np.ndarray,
+    *,
+    taxes: np.ndarray | float,
+    others: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray]:
+    """``(income tax before credits, AMT in it)`` for returns that take the larger deduction.
+
+    ``law`` is laid out by :meth:`YearLaw.of`. ``taxes`` is what the cap leaves of
+    state and local taxes, and ``others`` the other itemized deductions.
+    """
+    business = who.business_share * income if law.business_deduction else 0.0
+    before_deductions = income - business
+    standard = law.standard_deduction + who.age_amount * law.age_amount_growth
+    itemized = others + taxes
+    if law.exemption:
+        width = _EXEMPTION_PHASEOUT_WIDTH * np.where(who.is_separate, 0.5, 1.0)
+        phased_out = np.clip((income - law.exemption_phaseout_floor) / width, 0.0, 1.0)
+        before_deductions = before_deductions - law.exemption * who.people * (1.0 - phased_out)
+        excess = np.maximum(income - law.itemized_limit_floor, 0.0)
+        itemized = itemized - np.minimum(
+            _ITEMIZED_LIMIT_RATE * excess, _ITEMIZED_LIMIT_MOST * itemized
+        )
+    if law.top_bracket_limit:
+        in_top_bracket = np.maximum(before_deductions - law.brackets[-1], 0.0)
+        itemized = itemized - TOP_BRACKET_LIMIT * np.minimum(itemized, in_top_bracket)
+
+    taxable = np.maximum(before_deductions - np.maximum(itemized, standard), 0.0)
+    gains = np.minimum(who.gains_share * income, taxable)
+    ordinary = taxable - gains
+    regular = _by_bracket(law, ordinary) + _on_gains(law, ordinary, gains)
+
+    # The AMT allows neither the standard deduction nor state and local taxes. Gains
+    # keep the brackets that they reach under the regular tax, 26 U.S.C. 55(b)(3).
+    amt_income = income - business - np.where(itemized > standard, others, 0.0)
+    exemption = np.maximum(
+        law.amt_exemption
+        - law.amt_phaseout_rate * np.maximum(amt_income - law.amt_phaseout_floor, 0.0),
+        0.0,
+    )
+    amt_base = np.maximum(amt_income - exemption, 0.0)
+    amt_gains = np.minimum(who.gains_share * income, amt_base)
+    tentative = np.minimum(
+        _by_amt_rate(law, amt_base),
+        _by_amt_rate(law, amt_base - amt_gains) + _on_gains(law, ordinary, amt_gains),
+    )
+    amt = np.maximum(tentative - regular, 0.0)
+    return regular + amt, amt
+
+
+def _by_bracket(law: YearLaw, base: np.ndarray) -> np.ndarray:
+    tax = law.rates[0] * base
+    for i in range(1, len(law.rates)):
+        step = law.rates[i] - law.rates[i - 1]
+        tax = tax + step * np.maximum(base - law.brackets[i], 0.0)
+    return tax
+
+
+def _on_gains(law: YearLaw, ordinary: np.ndarray, gains: np.ndarray) -> np.ndarray:
+    """Gains sit on top of ordinary income and pass through the gains brackets."""
+    top = ordinary + gains
+    middle, upper = law.gains_brackets
+    at_15 = np.maximum(np.minimum(top, upper) - np.maximum(ordinary, middle), 0.0)
+    at_20 = np.maximum(top - np.maximum(ordinary, upper), 0.0)
+    return np.asarray(GAINS_RATES[0] * at_15 + GAINS_RATES[1] * at_20)
+
+
+def _by_amt_rate(law: YearLaw, base: np.ndarray) -> np.ndarray:
+    low, high = AMT_RATES
+    return np.asarray(low * base + (high - low) * np.maximum(base - law.amt_upper_floor, 0.0))
+
+
+def price_deduction(
+    law: YearLaw,
+    cap: SaltCapYear | None,
+    *,
+    income_growth: float,
+    return_growth: float,
+    others_factor: float = 1.0,
+) -> DeductionYear:
+    """The deduction under one year's law and cap. ``None`` is no cap at all.
+
+    ``income_growth`` and ``return_growth`` are over 2023. ``others_factor`` scales
+    everybody's other itemized deductions, to test how much they matter.
+    """
+    who = returns_of_2023()
+    law = law.of(who.status)
+    cells = np.diff(ndtr(_TAX_EDGES))
+    income = who.income * income_growth
+    returns = who.count * return_growth / INCOME_SLICES * cells[:, None]
+
+    # Each cell pays the average of its part of the distribution.
+    spread = who.taxes_spread[..., 0]
+    relative = np.diff(ndtr(_TAX_EDGES - spread)) / cells
+    paid = income * np.exp(who.taxes_center + who.taxes_spread**2 / 2.0) * relative[..., None]
+    allowed = paid if cap is None else np.minimum(paid, cap.caps_at(income, who.is_separate))
+
+    log_others = np.log(income * others_factor) + who.others_center
+
+    def share_below(line: np.ndarray) -> np.ndarray:
+        """The share of returns whose other deductions are below a line."""
+        with np.errstate(divide="ignore"):
+            distance = np.log(np.maximum(line, 0.0)) - log_others
+        return np.asarray(ndtr(distance / who.others_spread))
+
+    # Below the first line a return takes the standard deduction. Between the two
+    # it itemizes because of its state and local taxes. Above the second it would
+    # itemize without them too.
+    standard = law.standard_deduction + who.age_amount * law.age_amount_growth
+    first = share_below(standard - allowed)
+    second = np.broadcast_to(share_below(standard), first.shape)
+
+    cost = amt = amt_returns = 0.0
+    for low, high, points in (
+        (np.zeros_like(first), first, 1),
+        (first, second, 4),
+        (second, np.ones_like(first), 8),
+    ):
+        position, weight = np.polynomial.legendre.leggauss(points)
+        rank = low + (high - low) * (position + 1.0) / 2.0
+        others = np.exp(log_others + who.others_spread * ndtri(np.clip(rank, 1e-15, 1 - 1e-15)))
+        group = returns * (high - low) * weight / 2.0
+        with_taxes, amt_owed = income_tax(law, who, income, taxes=allowed, others=others)
+        without_taxes, _ = income_tax(law, who, income, taxes=0.0, others=others)
+        cost += float((group * (without_taxes - with_taxes)).sum())
+        amt += float((group * amt_owed).sum())
+        amt_returns += float(group[amt_owed > 1.0].sum())
+
+    itemizing = returns * (1.0 - first)
+    others_of_itemizers = np.exp(log_others + who.others_spread**2 / 2.0) * ndtr(
+        who.others_spread - ndtri(first)
+    )
+    return DeductionYear(
+        cost=cost / 1e9,
+        itemizers=float(itemizing.sum()) / 1e6,
+        taxes_paid=float((itemizing * paid).sum()) / 1e9,
+        taxes_allowed=float((itemizing * allowed).sum()) / 1e9,
+        other_deductions=float((returns * others_of_itemizers).sum()) / 1e9,
+        amt=amt / 1e9,
+        amt_returns=amt_returns / 1e6,
+    )
+
+
+@lru_cache(maxsize=1024)
+def deduction_in(
+    year: int,
+    cap: SaltCapYear | None,
+    incomes: str = DEFAULT_BASELINE_VINTAGE,
+    law: RestOfLaw = RestOfLaw.TODAY,
+) -> DeductionYear:
+    """The deduction in one tax year, on the incomes of one CBO projection.
+
+    Today's law is only in CBO's newest table of parameters. The 2017 law's
+    amounts come from the projection's own edition.
+    """
+    edition = DEFAULT_BASELINE_VINTAGE if law is RestOfLaw.TODAY else incomes
+    income_growth, return_growth = growth_since_2023(incomes, year)
+    return price_deduction(
+        law_in(year, edition, law),
+        cap,
+        income_growth=income_growth,
+        return_growth=return_growth,
+    )
