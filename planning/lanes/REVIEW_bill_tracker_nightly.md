@@ -128,18 +128,20 @@ found nothing that makes a page wrong.
 
 ## 8. Outcome (December 26, 2026)
 
-The job, the export and the page work as section 2 says, with the four changes in section 6. The
+The job, the export and the page work as section 2 says, with the five changes in section 6. The
 page lists 21 bills. Nineteen keep the last step they had, now with the day it was read, which for
 twelve of them is before December. The two new ones read "Not checked yet". The What changed page
-names both. No score, comparison, average or amount moved, and no snapshot was added.
+names both. No score, comparison, average or amount moved. The export adds one snapshot, because a
+snapshot keeps the sentence that says how today's law treats the 2022 law's IRS money.
 
 The number of the Congress and the day it ends are no longer typed anywhere on the page. A test
 asks the export for January 4, 2027: the listed bills that are not law read "Lapsed", each with how
 far it came.
 
-Checks: 7,142 Python tests pass and 6 skip, the type check is clean on the 31 files it covers, and
-the website's 595 tests and all 82 page views of the layout check pass. I read the tracker page at
-two widths and the older app's page.
+Checks: all 7,142 Python tests passed on the job and the page, with 6 skipped, and the 829 that read
+the export or the changed statuses passed again afterwards. The type check is clean on the 31 files
+it covers, and the website's 595 tests and all 82 page views of the layout check pass. I read the
+tracker page at two widths and the older app's page.
 
 Still open:
 
