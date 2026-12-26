@@ -635,7 +635,7 @@ def _render_bill_calibration_band(
     policy_type = _dominant_provision_policy_type(auto_score)
     if policy_type is None:
         # Without a parsed provision there is nothing to route on, and falling
-        # back to the whole tier would attach a 26-row mean to a bill nobody
+        # back to the whole tier would attach a 44-row mean to a bill nobody
         # has classified. Skip silently.
         return
     band = band_for_bill_reading(policy_type)

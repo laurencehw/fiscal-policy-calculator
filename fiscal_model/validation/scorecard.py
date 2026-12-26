@@ -10,8 +10,8 @@ Streamlit Validation tab.
 Each entry also carries a ``provenance`` label (:mod:`.provenance`) recording
 what kind of source the *target* came from — a table row, a rounded summary,
 or a model estimate with no published score behind it at all. The headline
-calibrated count excludes the ``model_estimate`` entries, which are kept as
-labelled illustrations rather than deleted (plan §5.2).
+count takes in only the rows whose figure a document prints for the policy
+(:mod:`.published_figures`); the others are kept and labelled.
 """
 
 from __future__ import annotations
@@ -590,17 +590,10 @@ def scorecard_to_dict(summary: ScorecardSummary) -> dict:
 def cached_default_scorecard() -> ScorecardSummary:
     """Memoized default scorecard.
 
-    The full scorecard takes **~5.8s on an idle cold process**, because it
-    runs every specialized validator (TCJA, Corporate, Credits, Estate,
-    Payroll, AMT, PTC, CapitalGains, Expenditures) plus the generic fallback
-    over all 81 rows. This docstring said "~50ms" until 2026-09-06; that was
-    true when written and stopped being true at the Wave 2 L1 capital-gains
-    rebuild, whose ``get_brackets_above_threshold`` / ``realization_hazard`` /
-    ``lock_in_wedge`` path runs pandas ``iterrows`` some 93,000 times across
-    the scorecard (``planning/memos/COLD_START.md`` §1.1). Treat it as seconds
-    when deciding where to call it from. The result is static for the lifetime
-    of the process — the underlying CBO score database, validation runners,
-    and engine all live in code.
+    The full scorecard takes about 25 seconds in a fresh process, because it runs
+    every runner in :data:`DEFAULT_RUNNERS`, 116 rows today. Treat it as seconds
+    when deciding where to call it from. The result is static for the lifetime of
+    the process: the score database, the runners and the engine all live in code.
 
     Streamlit reruns every tab body on every interaction (clicks,
     sidebar widget changes), and the API endpoint is publicly reachable,

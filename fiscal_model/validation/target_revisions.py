@@ -739,8 +739,8 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
         first_scoring_run_commit="unknown (predates the validation manifest)",
         superseded_by="pillar_two_adoption.v2",
         reason=(
-            "-$80B is the midpoint of the '$50-120B' range "
-            "`international.py` documents in its own module header, not a "
+            "-$80B is a round figure from inside the '$50-120B' range "
+            "`international.py` gave in its own module header, not a "
             "figure JCT publishes. JCT scored this policy under five "
             "scenarios and printed five numbers; none of them is $80B, and "
             "the two that describe the design this benchmark names span "
@@ -795,7 +795,7 @@ CALIBRATED_TARGETS: tuple[CalibratedTarget, ...] = (
             "benchmark does not set. What follows for the scorecard: the "
             "model's -$61.2B is inside the range, distance to the nearest "
             "bound $0.0B, so the 23.5% this row reports against the carried "
-            "-$80B is a distance from an editorial midpoint and is not a "
+            "-$80B is a distance from a round editorial figure and is not a "
             "measurement of accuracy. The point figure is deliberately left "
             "where it is in the registries rather than moved to a bound: a "
             "range row's consistency check asks whether the carried figure "

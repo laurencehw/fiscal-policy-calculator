@@ -1,5 +1,9 @@
 """
 Methodology tab renderer — in-app documentation of how the calculator works.
+
+This app is frozen and the new site documents the current methods, so the page
+keeps to an outline: formulas in words, figures read from the code or from the
+generated reports, and links for the rest.
 """
 
 from __future__ import annotations
@@ -8,6 +12,9 @@ from typing import Any
 
 from fiscal_model.ui.helpers import TEXTBOOK_LINKS, escape_markdown_dollars
 from fiscal_model.validation import current_evidence
+
+#: The new site, which documents the methods in full.
+_SITE = "https://fiscal.lwilsesamson.com"
 
 #: The validation tables' rows: (policy id, label, source). The figures in each
 #: row come from the generated evidence report, never from this file — they
@@ -36,6 +43,24 @@ def _billions(value: float) -> str:
     """``-\\$1,185B`` — escaped, because two bare ``$`` in a string render as math."""
     sign = "-" if value < 0 else ""
     return f"{sign}\\${abs(value):,.0f}B"
+
+
+def _parameter_table() -> str:
+    """The parameters the new site's Methods page lists, from the same registry."""
+    from fiscal_model.parameter_registry import registry_payload
+
+    return "\n".join(
+        [
+            "| Parameter | Value | Source |",
+            "|---|---|---|",
+            *(
+                f"| {row['name']} | {row['display']} | "
+                f"{row['source'] or 'An assumption, with no source'} |"
+                for row in registry_payload()["parameters"]
+                if row["in_methods_table"]
+            ),
+        ]
+    )
 
 
 def _tcja_parts_table() -> str:
@@ -129,9 +154,11 @@ def render_methodology_tab(st_module: Any) -> None:
     """
     st_module.header("How This Calculator Works")
     st_module.markdown(
-        "This tool estimates the 10-year budgetary impact of U.S. fiscal policy "
-        "proposals using the same three-stage framework employed by the "
-        "Congressional Budget Office (CBO)."
+        "This calculator estimates what a tax or spending proposal would do to the "
+        "federal deficit over ten years. It works in up to three steps: the direct "
+        "effect, how people respond, and an optional view of the wider economy.\n\n"
+        "This page is an outline. The [Methods page]"
+        f"({_SITE}/methods) of the new site has the details for each kind of proposal."
     )
 
     # ── Live validation scorecard (formerly a top-level tab) ──────────────
@@ -143,41 +170,38 @@ def render_methodology_tab(st_module: Any) -> None:
         render_validation_scorecard_tab(st_module=st_module)
 
     # ── Scoring overview ─────────────────────────────────────────────────
-    st_module.subheader("Three-stage scoring")
+    st_module.subheader("Three steps")
 
     col1, col2, col3 = st_module.columns(3)
     with col1:
         st_module.markdown(
-            "**1. Static score**\n\n"
-            "Direct revenue effect of the rate or policy change, holding "
-            "taxpayer behavior constant.\n\n"
-            "*Formula:*  \n"
-            "`Revenue = Rate change x Marginal income x Taxpayers`\n\n"
-            "Only income *above* the threshold is affected — a filer earning "
-            "\\$500K with a \\$400K threshold has \\$100K of marginal income."
+            "**1. Direct effect**\n\n"
+            "What the change brings in or costs if nobody changes what they do. "
+            "For an income tax rate:\n\n"
+            "`Direct effect = Rate change x Income above the threshold`\n\n"
+            "Only income *above* the threshold counts. A filer with \\$500K of "
+            "income and a \\$400K threshold has \\$100K above it."
         )
     with col2:
         st_module.markdown(
-            "**2. Behavioral adjustment**\n\n"
-            "Taxpayers respond to rate changes — working less, shifting income, "
-            "or deferring capital gains. This *dampens* the static estimate.\n\n"
-            "*Formula:*  \n"
-            "`Offset = Static effect x ETI x 0.5`\n\n"
-            "The Elasticity of Taxable Income (ETI) is the key parameter. "
-            "Default: **0.25** ([Saez et al. 2012]"
-            "(https://eml.berkeley.edu/~saez/saez-slemrod-giertzJEL12.pdf))."
+            "**2. Response**\n\n"
+            "People report less income when its tax rate goes up and more when it "
+            "goes down, which takes back part of the direct effect. For an income "
+            "tax rate:\n\n"
+            "`Response = Direct effect x ETI x w`\n\n"
+            "The elasticity of taxable income (ETI) is **0.25** ([Saez et al. 2012]"
+            "(https://eml.berkeley.edu/~saez/saez-slemrod-giertzJEL12.pdf)). The "
+            "weight *w* depends on the tax rate and on how far incomes reach past "
+            "the threshold: about 0.35 for a change at every income, and 0.96 above "
+            "\\$400,000. Other kinds of proposal have rules of their own."
         )
     with col3:
         st_module.markdown(
-            "**3. Dynamic feedback** *(optional)*\n\n"
-            "Tax and spending changes affect GDP, which feeds back into "
-            "revenue. Uses FRB/US-calibrated multipliers from the Federal "
-            "Reserve.\n\n"
-            "*Channels:*  \n"
-            "- GDP growth/contraction  \n"
-            "- Employment (Okun's Law)  \n"
-            "- Crowding out (interest rates)  \n"
-            "- Revenue feedback (marginal rate 0.25)"
+            "**3. The wider economy** *(optional)*\n\n"
+            "A change in the deficit moves output, jobs and interest rates, and "
+            "those move revenue and interest costs. The dynamic view adds this up "
+            "beside the score and never replaces it.\n\n"
+            "Its multipliers are set to resemble the Federal Reserve's FRB/US model."
         )
 
     # ── Data sources ─────────────────────────────────────────────────────
@@ -195,28 +219,27 @@ def render_methodology_tab(st_module: Any) -> None:
             soi_years_label = "2021, 2022"
         st_module.markdown(
             "**IRS Statistics of Income**\n\n"
-            "Tables 1.1 and 3.3 provide taxpayer counts, income, and tax "
-            "liability by AGI bracket. Used to auto-populate affected "
-            "filers and average income.\n\n"
-            f"*Years available:* {soi_years_label}  \n"
+            "How many returns there are at each level of income, and the income, "
+            "deductions, capital gains and tax on them.\n\n"
+            f"*Years of the two main tables, 1.1 and 3.3:* {soi_years_label}  \n"
             "*Source:* [irs.gov/statistics](https://www.irs.gov/statistics/"
             "soi-tax-stats-individual-income-tax-statistics)"
         )
     with d2:
         st_module.markdown(
-            "**FRED Economic Data**\n\n"
-            "Nominal GDP and macroeconomic indicators from the St. Louis "
-            "Federal Reserve. Cached locally with 30-day refresh.\n\n"
-            "*Source:* [fred.stlouisfed.org](https://fred.stlouisfed.org)"
+            "**CBO baseline projections**\n\n"
+            "Ten years of revenue, spending, deficits and the economy under current "
+            "law. Most proposals are measured against them.\n\n"
+            "*Source:* [The Budget and Economic Outlook: 2026 to 2036]"
+            "(https://www.cbo.gov/publication/62105)"
         )
     with d3:
         st_module.markdown(
-            "**CBO Baseline Projections**\n\n"
-            "10-year revenue, spending, and deficit projections under "
-            "current law. Forms the baseline against which all policy "
-            "changes are measured.\n\n"
-            "*Source:* [CBO Budget and Economic Outlook, Feb 2026]"
-            "(https://www.cbo.gov/topics/budget)"
+            "**FRED**\n\n"
+            "GDP and other indicators from the Federal Reserve Bank of St. Louis. "
+            "They feed the Ask page and the data status panel. No score uses "
+            "them.\n\n"
+            "*Source:* [fred.stlouisfed.org](https://fred.stlouisfed.org)"
         )
 
     # ── Key parameters ───────────────────────────────────────────────────
@@ -224,156 +247,74 @@ def render_methodology_tab(st_module: Any) -> None:
     st_module.subheader("Key parameters and their sources")
 
     st_module.markdown(
-        "Every parameter in the model is drawn from peer-reviewed research "
-        "or official government estimates. All are adjustable."
+        "The table names each value's source and says so where there is none. The "
+        f"[Parameters page]({_SITE}/parameters) of the new site lists the rest, with "
+        "notes on each."
     )
-
-    st_module.markdown("""
-| Parameter | Default | Source | Used for |
-|-----------|---------|--------|----------|
-| Elasticity of Taxable Income (ETI) | 0.25 | Saez, Slemrod & Giertz (2012) | Income tax behavioral response |
-| Capital gains elasticity (short-run) | 0.8 | CBO (2012) | Years 1-3 realizations response |
-| Capital gains elasticity (long-run) | 0.4 | Dowd, McClelland, Muthitacharoen (2015) | Years 4+ realizations response |
-| Spending multiplier (Year 1) | 1.4 | FRB/US model | GDP effect of spending changes |
-| Tax multiplier (Year 1) | 0.7 | FRB/US model | GDP effect of tax changes |
-| Multiplier decay rate | 0.75/year | FRB/US calibration | How quickly fiscal effects fade |
-| Okun's Law coefficient | 0.5 | Ball, Leigh & Loungani (2017) | GDP-to-employment conversion |
-| Marginal revenue rate | 0.25 | CBO | Revenue feedback from GDP growth |
-| Crowding out rate | 15% | Estimated from literature | Interest rate offset of deficits |
-| Labor share of output | 0.65 | BLS | Long-run production function |
-| Corporate tax, who bears it | Published shares for 2031 | JCT, August 3, 2021 | Distributional analysis |
-| Step-up lock-in multiplier | 2.0 | Calibrated to PWBM | Capital gains deferral incentive |
-""")
+    st_module.markdown(escape_markdown_dollars(_parameter_table()))
 
     # ── Worked examples ──────────────────────────────────────────────────
     st_module.markdown("---")
-    st_module.subheader("Worked Examples")
+    st_module.subheader("Worked examples")
     st_module.markdown(
-        "The following examples trace the exact arithmetic behind three common "
-        "policy types — the same calculations the calculator performs under the "
-        "hood. Numbers come from IRS Statistics of Income, the CBO Feb 2026 "
-        "baseline, and the calibrated parameters above."
+        "The first example follows a rate increase through the steps above. The second "
+        "is a proposal whose costs are repeated from published estimates."
     )
 
-    # ── Example 1: Income tax rate change ────────────────────────────────
-    with st_module.expander(
-        "Example 1 — Income tax rate increase on high earners ($400K+ threshold, 2.6 pp)"
-    ):
+    # ── Example 1: income tax rate change ────────────────────────────────
+    with st_module.expander("Example 1 — 2.6 more points on income above \\$400,000"):
         st_module.markdown(
-            "This replicates the scoring of a Biden-style top-rate surtax — "
-            "a 2.6 percentage-point increase on taxable income above \\$400,000. "
-            "The official Treasury estimate for a comparable proposal is **\\$246B** "
-            "in 10-year deficit reduction."
+            "This is how the calculator raises the top income tax rate to 39.6%. The "
+            "amounts change whenever the data do, so this example gives only the "
+            f"steps. The new site shows them with [the current score]"
+            f"({_SITE}/explore/top-rate-39-6#math)."
         )
 
-        st_module.markdown("#### Step 1 — Static revenue estimate")
+        st_module.markdown("#### Step 1 — Direct effect")
         st_module.markdown(
-            "The static score holds taxpayer behavior fixed and asks: *how much "
-            "revenue does the mechanical rate change generate?*  \n"
-            "Only income **above** the threshold is taxed at the new rate:"
+            "Only the part of each filer's income above the threshold is taxed at the "
+            "higher rate:"
         )
         st_module.latex(
-            r"\Delta R_{\text{static}} = \Delta\tau \;\times\; (\bar{Y} - T) \;\times\; N"
+            r"\Delta R_{\text{direct}} = \Delta\tau \times (\bar{Y} - T) \times N"
         )
         st_module.markdown(
-            r"where $\Delta\tau$ is the rate change, $T$ is the income threshold, "
-            r"$\bar{Y}$ is the average taxable income among affected filers, "
-            r"and $N$ is the number of filers above the threshold."
-            "\n\n**From IRS SOI (Table 1.1):**"
-        )
-        st_module.markdown(r"""
-| Variable | Value | Source |
-|----------|-------|--------|
-| Rate change (Δτ) | 0.026 (2.6 pp) | Policy |
-| Threshold (*T*) | \$400,000 | Policy |
-| Avg. taxable income above threshold (*Ȳ*) | \~\$950,000 | IRS SOI |
-| Marginal income per filer (*Ȳ* − *T*) | \$550,000 | Derived |
-| Filers above threshold (*N*) | \~1.8 million | IRS SOI |
-""")
-        st_module.markdown("**Year 1 static revenue:**")
-        st_module.latex(
-            r"\Delta R_1 = 0.026 \times \$550{,}000 \times 1{,}800{,}000 "
-            r"= \$25.7\text{ B}"
-        )
-        st_module.markdown(
-            "Taxable income at this bracket grows roughly 3% per year alongside "
-            "the CBO income baseline. Summing over 10 years:"
-        )
-        st_module.latex(
-            r"\Delta R_{\text{10yr}}^{\text{static}} "
-            r"= \sum_{t=1}^{10} \$25.7\text{B} \times (1.03)^{t-1} "
-            r"\approx \$295\text{ B}"
+            r"Here $\Delta\tau$ is the rate change, $T$ is the threshold, $N$ is the "
+            r"number of filers above it, and $\bar{Y}$ is their average taxable income, "
+            r"without the capital gains and dividends that are taxed at lower rates. "
+            r"The counts and incomes come from the latest IRS tables. CBO's projection "
+            r"of taxable income then carries them forward to each year of the window."
         )
 
-        st_module.markdown("---")
-        st_module.markdown("#### Step 2 — Behavioral offset (ETI)")
+        st_module.markdown("#### Step 2 — Response")
         st_module.markdown(
-            "High-income filers reduce reported taxable income when marginal "
-            "rates rise — through reduced hours, income shifting to corporate "
-            "form, or increased deductions. The model quantifies this using the "
-            "**Elasticity of Taxable Income (ETI)**:"
+            "The elasticity of taxable income says how much less income people report "
+            "when they keep less of each extra dollar:"
         )
         st_module.latex(
-            r"\varepsilon_{TI} \;=\; \frac{\partial \ln TI}{\partial \ln(1-\tau)}"
+            r"\varepsilon = \frac{\partial \ln(\text{taxable income})}"
+            r"{\partial \ln(1 - \tau)}"
         )
         st_module.markdown(
-            r"which says: a 1% decrease in the net-of-tax rate $(1-\tau)$ "
-            r"causes taxable income to fall by $\varepsilon_{TI}$ percent. "
-            "The model's behavioral offset uses a simplified CBO/JCT convention:"
+            "For a small rate change, the revenue lost this way is a fixed share of the "
+            "direct effect ([Saez, Slemrod and Giertz 2012]"
+            "(https://eml.berkeley.edu/~saez/saez-slemrod-giertzJEL12.pdf), equation 3):"
         )
         st_module.latex(
-            r"\Delta R_{\text{behavioral}} "
-            r"= -\varepsilon_{TI} \times 0.5 \times \Delta R_{\text{static}}"
+            r"\Delta R_{\text{response}} = -\varepsilon \, w \, "
+            r"\Delta R_{\text{direct}}, \qquad "
+            r"w = \frac{\tau}{1 - \tau} \times \frac{\bar{Y}}{\bar{Y} - T}"
         )
         st_module.markdown(
-            "The factor of 0.5 reflects that the behavioral response phases in "
-            "gradually — taxpayers cannot immediately restructure income — so "
-            "only half the steady-state response materializes on average across "
-            "the 10-year window (a CBO/JCT convention for conventional scoring). "
-            "With ETI = 0.25:"
-        )
-        st_module.latex(
-            r"\Delta R_{\text{behavioral}} "
-            r"= -0.25 \times 0.5 \times \$295\text{B} "
-            r"= -\$36.9\text{B}"
-        )
-        st_module.markdown(
-            "> **Intuition check:** The behavioral offset is about 12.5% of the "
-            "static score. This is a *modest* offset — ETI estimates for "
-            "high-income filers range 0.15–0.50 across studies, and our default "
-            "of 0.25 is the Saez et al. (2012) central estimate."
+            "Above \\$400,000 the weight *w* is about 0.96. With an elasticity of 0.25, "
+            "the response takes back about a quarter of the direct effect."
         )
 
-        st_module.markdown("---")
-        st_module.markdown("#### Step 3 — Final 10-year score")
-        st_module.latex(
-            r"\Delta R_{\text{final}} "
-            r"= \Delta R_{\text{static}} + \Delta R_{\text{behavioral}} "
-            r"= \$295\text{B} - \$36.9\text{B} "
-            r"\approx \$258\text{B}"
-        )
+        st_module.markdown("#### Step 3 — The score")
         st_module.markdown(
-            "**Official Treasury estimate: \\$246B** — model is within \\~5%.  \n\n"
-            "Uncertainty range (CBO-style, 10-year): roughly **\\$200B to \\$320B**, "
-            "reflecting ETI uncertainty (0.15–0.40) and baseline forecast risk."
-        )
-
-        st_module.markdown("---")
-        st_module.markdown("#### What changes with dynamic scoring?")
-        st_module.markdown(
-            "A tax increase reduces after-tax income, dampening consumer "
-            "spending. Using the FRB/US tax multiplier (−0.7, year 1):"
-        )
-        st_module.latex(
-            r"\Delta\text{GDP}_1 \approx -0.7 \times \frac{\$25.7\text{B}}{\text{GDP}} "
-            r"\times \text{GDP} = -\$18\text{B}"
-        )
-        st_module.markdown(
-            "Revenue feedback (25% of GDP change) partially offsets this: "
-            "\\$0.25 \\times \\$18\\text{B} = \\$4.5\\text{B} per year flowing "
-            "back to the Treasury. The net dynamic effect on deficit reduction is "
-            "smaller than the conventional score — a higher-rate policy raises "
-            "less revenue than static scoring implies once growth effects are included."
+            "The score is the two added up over ten years. The first table under "
+            "*Validation against official scores* below compares the calculator with "
+            "Treasury's estimate of a 39.6% top rate, on the law Treasury used."
         )
 
     # ── Example 2: extending the 2017 tax law ─────────────────────────────
@@ -430,232 +371,75 @@ def render_methodology_tab(st_module: Any) -> None:
             "permanent \\$10,000 cap costs."
         )
 
-    # ── Example 3: Capital gains ──────────────────────────────────────────
-    with st_module.expander(
-        "Example 3 — Capital gains rate increase with step-up basis (time-varying elasticity)"
-    ):
-        st_module.markdown(
-            "Capital gains are taxed only when *realized* — investors can defer "
-            "indefinitely by holding assets. This makes capital gains uniquely "
-            "sensitive to rate changes in the short run (timing effects) while "
-            "the long-run response is more muted. Step-up basis at death amplifies "
-            "the lock-in even further."
-        )
-        st_module.markdown(
-            "**Example:** Raise the top long-term capital gains rate from 23.8% "
-            "to 28.0% on gains above \\$1M (a common Biden-era proposal)."
-        )
-
-        st_module.markdown("#### Step 1 — Baseline and static estimate")
-        st_module.markdown(
-            "From IRS SOI, total long-term capital gains realizations "
-            "by filers above the $1M AGI threshold:"
-        )
-        st_module.markdown(r"""
-| Variable | Value | Source |
-|----------|-------|--------|
-| Baseline realizations (*R*₀) | \~\$500 B/yr | IRS SOI, calibrated |
-| Baseline rate (τ₀) | 23.8% (20% + 3.8% NIIT) | Current law |
-| New rate (τ₁) | 28.0% | Policy |
-| Rate change (Δτ) | 4.2 pp = 0.042 | Derived |
-""")
-        st_module.markdown("Year 1 static (ignoring behavioral):")
-        st_module.latex(
-            r"\Delta R_{\text{static}} = \Delta\tau \times R_0 "
-            r"= 0.042 \times \$500\text{B} = \$21\text{B}"
-        )
-
-        st_module.markdown("---")
-        st_module.markdown("#### Step 2 — Time-varying elasticity")
-        st_module.markdown(
-            "Investors *time* realizations. When a rate increase is announced, "
-            "many sell immediately to lock in the old rate — boosting short-run "
-            "realizations but pulling them forward from future years. The model "
-            "captures this with a **time-varying elasticity** that transitions "
-            "from a high short-run value to a lower long-run value:"
-        )
-        st_module.latex(
-            r"\varepsilon(t) = \begin{cases} "
-            r"\varepsilon_{\text{SR}} = 0.8 & t \leq 3 \text{ (timing/anticipation)} \\ "
-            r"\varepsilon_{\text{LR}} = 0.4 & t > 3 \text{ (permanent response)} "
-            r"\end{cases}"
-        )
-        st_module.markdown(
-            "Realized gains in year *t* are modeled as:"
-        )
-        st_module.latex(
-            r"R_t = R_0 \times \left(\frac{1 - \tau_1}{1 - \tau_0}\right)^{\varepsilon(t) \;\times\; \lambda}"
-        )
-        st_module.markdown(
-            r"where $\lambda$ is the **step-up lock-in multiplier**. Under current "
-            r"law, unrealized gains are forgiven at death — so investors can avoid "
-            r"the tax entirely by holding until death. This makes the effective "
-            r"elasticity much larger: $\lambda = 2.0$ when step-up exists, "
-            r"$\lambda = 1.0$ when it is eliminated."
-        )
-
-        st_module.markdown("---")
-        st_module.markdown("#### Step 3 — Year-by-year calculation")
-        st_module.markdown(
-            "**With step-up basis (current law), Year 1** ($\\varepsilon(1) = 0.8$, $\\lambda = 2.0$):"
-        )
-        st_module.latex(
-            r"\varepsilon_{\text{eff}} = 0.8 \times 2.0 = 1.6"
-        )
-        st_module.latex(
-            r"\frac{1-\tau_1}{1-\tau_0} = \frac{0.720}{0.762} = 0.9449"
-        )
-        st_module.latex(
-            r"R_1 = \$500\text{B} \times (0.9449)^{1.6} "
-            r"= \$500\text{B} \times 0.913 = \$456.7\text{B}"
-        )
-        st_module.markdown("Net revenue raised in year 1:")
-        st_module.latex(
-            r"\Delta\text{Rev}_1 = \tau_1 R_1 - \tau_0 R_0 "
-            r"= 0.280 \times \$456.7\text{B} - 0.238 \times \$500\text{B} "
-            r"= \$127.9\text{B} - \$119.0\text{B} = \$8.9\text{B}"
-        )
-        st_module.markdown(
-            "The *static* estimate was \\$21B, but only \\$8.9B materializes — "
-            "the behavioral offset absorbs **57%** of the static score in year 1. "
-            "Investors are accelerating realizations *before* the rate takes effect "
-            "and deferring them *after*."
-        )
-
-        st_module.markdown(
-            "**Year 4+ (long-run)** ($\\varepsilon(4) = 0.4$, $\\lambda = 2.0$):"
-        )
-        st_module.latex(
-            r"\varepsilon_{\text{eff}} = 0.4 \times 2.0 = 0.8"
-        )
-        st_module.latex(
-            r"R_4 = \$500\text{B} \times (0.9449)^{0.8} "
-            r"= \$500\text{B} \times 0.956 = \$477.8\text{B}"
-        )
-        st_module.latex(
-            r"\Delta\text{Rev}_4 = 0.280 \times \$477.8\text{B} - 0.238 \times \$500\text{B} "
-            r"= \$133.8\text{B} - \$119.0\text{B} = \$14.8\text{B}"
-        )
-        st_module.markdown(
-            "The behavioral offset falls to **30%** once timing effects dissipate — "
-            "closer to the steady-state elasticity."
-        )
-
-        st_module.markdown("---")
-        st_module.markdown("#### Step 4 — Effect of eliminating step-up basis")
-        st_module.markdown(
-            "If step-up basis is eliminated simultaneously (Biden's proposal), "
-            "$\\lambda = 1.0$. Year 1 with $\\varepsilon(1) = 0.8$:"
-        )
-        st_module.latex(
-            r"R_1^{\text{no step-up}} = \$500\text{B} \times (0.9449)^{0.8} "
-            r"= \$500\text{B} \times 0.956 = \$477.8\text{B}"
-        )
-        st_module.latex(
-            r"\Delta\text{Rev}_1^{\text{no step-up}} = 0.280 \times \$477.8\text{B} - 0.238 \times \$500\text{B} "
-            r"= \$14.8\text{B}"
-        )
-        st_module.markdown(
-            "Eliminating step-up raises the year 1 revenue take from **\\$8.9B to "
-            "\\$14.8B** — a 66% increase — because investors can no longer avoid "
-            "the tax by holding until death, reducing the lock-in incentive."
-        )
-
-        st_module.markdown("---")
-        st_module.markdown("#### Summary: 10-year scores")
-        st_module.markdown(r"""
-| Scenario | 10-yr score | Behavioral offset (avg) |
-|----------|------------|------------------------|
-| Rate ↑ to 28%, step-up retained | \~\$110 B | \~48% of static |
-| Rate ↑ to 28%, step-up eliminated | \~\$180 B | \~14% of static |
-| Static (no behavioral response) | \~\$210 B | 0% |
-""")
-        st_module.markdown(
-            "> **Key takeaway for public economics:** The revenue effect of a "
-            "capital gains rate increase depends *critically* on whether step-up "
-            "basis is eliminated simultaneously. A rate hike alone may raise "
-            "surprisingly little revenue in the first few years due to lock-in. "
-            "This is why Biden's proposal combined both elements."
-        )
-
     # ── Capital gains detail ─────────────────────────────────────────────
     st_module.markdown("---")
     with st_module.expander("Capital gains methodology"):
         st_module.markdown(
-            "Capital gains have unique behavioral dynamics. Investors can "
-            "**time** when they realize gains, so the short-run response to "
-            "rate changes is much larger than the long-run response.\n\n"
-            "**Time-varying elasticity:**\n"
-            "- Years 1-3: e = 0.8 (timing/anticipation effects dominate)\n"
-            "- Years 4+: e = 0.4 (only permanent behavioral response remains)\n"
-            "- Transition: linear interpolation over 3 years\n\n"
-            "**Step-up basis at death:**\n"
-            "Under current law, unrealized gains are forgiven at death. This "
-            "creates a *much* stronger lock-in effect (multiplier = 2.0x on "
-            "base elasticity) because taxpayers can avoid tax entirely by "
-            "holding until death. When step-up is eliminated, the lock-in "
-            "multiplier drops to 1.0x. The PWBM no-step-up validation case "
-            "uses a 1.5x residual avoidance multiplier to capture remaining "
-            "threshold timing and business-form shifting.\n\n"
-            "**Sources:**\n"
-            "- CBO (2012): [How Capital Gains Tax Rates Affect Revenues]"
-            "(https://www.cbo.gov/publication/43334)\n"
-            "- Dowd et al. (2015): Long-run elasticity estimates\n"
-            "- Penn Wharton Budget Model: Step-up basis calibration"
+            "A capital gain is taxed only when the asset is sold, so people can wait, or "
+            "sell early, when the rate changes. The calculator lets the gains people "
+            "report fall as the rate rises:"
+        )
+        st_module.latex(
+            r"G_1 = G_0 \times e^{-b\,(\tau_1 - \tau_0)}, \qquad "
+            r"b = \frac{\text{elasticity}}{0.22}"
+        )
+        st_module.markdown(
+            "- The lasting elasticity is **0.72**, measured at a tax rate of 22%.\n"
+            "- In the first year only, another **1.20** applies to the gains whose "
+            "timing people can choose.\n"
+            "- Under current law the tax on a gain disappears when the owner dies, which "
+            "rewards waiting. When a proposal taxes gains at death, the calculator "
+            "divides the elasticity by about 1.44.\n\n"
+            "**Sources:** [Dowd, McClelland and Muthitacharoen (2015)]"
+            "(https://ideas.repec.org/a/ntj/journl/v68y2015i3p511-544.html) for the two "
+            "elasticities, and [Congressional Research Service report R48562]"
+            "(https://www.everycrsreport.com/reports/R48562.html) for the form of the "
+            f"equation. The new site has [the full method]({_SITE}/methods#ref-capital_gains)."
         )
 
     # ── Dynamic scoring detail ───────────────────────────────────────────
     with st_module.expander("Dynamic scoring methodology"):
         st_module.markdown(
-            "Dynamic scoring adds a labelled **dynamic view** beside the "
-            "conventional estimate; the headline never moves. The view uses an "
-            "**FRB/US-calibrated adapter** (FRB/US-Lite) — multipliers "
-            "calibrated to match the Federal Reserve's FRB/US macroeconomic "
-            "model (the same approach used by the Yale Budget Lab) — and it is "
-            "the same computation the API and the Ask assistant report.\n\n"
-            "**How it works:**\n"
-            "1. The conventional deficit path enters as a fiscal shock "
-            "(receipts for a tax change, outlays for a spending change)\n"
-            "2. GDP changes by `shock x multiplier` (1.4 for spending, -0.7 "
-            "for taxes in year 1), decaying 0.75 a year and fading as the Fed "
-            "responds\n"
-            "3. Crowding out: cumulative deficits dampen the GDP effect\n"
-            "4. Revenue feedback: 25% of the GDP change flows back as tax revenue\n"
-            "5. Debt service: interest on the changed debt is netted against "
-            "the feedback, so dynamic total = conventional - feedback + debt "
-            "service\n\n"
-            "It is demand-side only (no labor-supply or capital channel), so "
-            "read it as illustrative rather than as a CBO-comparable dynamic "
-            "estimate. The ⚙ settings also offer a simple Keynesian multiplier "
-            "(spending 1.0, tax -0.5, decay 0.7).\n\n"
-            "The library's state-dependent `EconomicModel` (normal-times "
-            "multipliers 1.0 / 0.5, raised in recessions and at the zero lower "
-            "bound) runs only under `score_policy(dynamic=True)` and no surface "
-            "reports it: its supply channel applies a rate change to all of GDP "
-            "and awaits a pre-registered correction.\n\n"
-            "**Sources:**\n"
-            "- Coenen et al. (2012): multipliers in structural models\n"
-            "- Yale Budget Lab: [Dynamic scoring using FRB/US]"
+            "The dynamic view stands beside the conventional score and never changes "
+            "it. It is a short set of equations whose multipliers are set to resemble "
+            "the Federal Reserve's FRB/US model. It has not been checked against any "
+            "published dynamic score, so read it as an illustration.\n\n"
+            "1. The change in the deficit enters as more or less demand.\n"
+            "2. In the first year output moves by **1.4** times a change in spending, or "
+            "by **0.7** times a change in taxes in the opposite direction. The effect "
+            "then fades.\n"
+            "3. Added debt crowds out part of the effect on output.\n"
+            "4. Each extra dollar of output brings in 25 cents of revenue.\n"
+            "5. Added debt also costs interest, so dynamic total = conventional score - "
+            "revenue feedback + interest.\n\n"
+            "A change in the corporate rate also changes how much firms invest. No "
+            "proposal changes how much people work in this view. The settings offer a "
+            "simple multiplier too (spending 1.0, taxes -0.5).\n\n"
+            "The Python library has an older engine, `EconomicModel`, which runs only "
+            "under `score_policy(dynamic=True)`. No page reports it.\n\n"
+            "**See also:** the Yale Budget Lab, which [runs FRB/US itself]"
             "(https://budgetlab.yale.edu/research/"
-            "dynamic-scoring-using-frbus-macroeconomic-model)"
+            "dynamic-scoring-using-frbus-macroeconomic-model)."
         )
 
     # ── Distributional analysis ──────────────────────────────────────────
     with st_module.expander("Distributional analysis methodology"):
         st_module.markdown(
-            "The distributional engine estimates how tax changes affect "
-            "different income groups, following TPC/JCT conventions.\n\n"
+            "The \"Who pays\" tables split a tax change across income groups.\n\n"
             "**Income groups:**\n"
-            "- Quintiles (5 equal-population groups)\n"
-            "- Deciles (10 groups)\n"
-            "- JCT dollar brackets (\\$10K increments)\n"
-            "- Top income breakout (top 1%, 0.1%)\n\n"
-            "**Metrics per group:**\n"
-            "- Average tax change (\\$)\n"
-            "- Tax change as % of income\n"
-            "- Share of total revenue change\n"
-            "- Winners/losers (%)\n"
-            "- Effective tax rate change (ppts)\n\n"
+            "- Five groups, cut at \\$35,000, \\$65,000, \\$105,000 and \\$170,000\n"
+            "- Ten groups, cut at fixed amounts in the same way\n"
+            "- The Joint Committee on Taxation's classes, from under \\$10,000 to "
+            "\\$1 million and over\n"
+            "- A closer look at the top, up to the highest 0.1%\n\n"
+            "Fixed cuts mean that these groups do not hold equal numbers of people. The "
+            "new site's fifths and tenths do.\n\n"
+            "**For each group:**\n"
+            "- Average tax change (\\$), and as a share of income\n"
+            "- Share of the whole change\n"
+            "- Share of returns that pay more or less, where returns are counted one by "
+            "one\n"
+            "- Change in the average tax rate (points)\n\n"
             "**Published tables:** extending the 2017 tax law uses the "
             "Treasury's table, and a corporate rate change uses the Joint "
             "Committee on Taxation's.\n\n"
@@ -666,24 +450,24 @@ def render_methodology_tab(st_module: Any) -> None:
     # ── Uncertainty ──────────────────────────────────────────────────────
     with st_module.expander("Uncertainty methodology"):
         st_module.markdown(
-            "All estimates include uncertainty ranges that widen over time, "
-            "consistent with CBO practice.\n\n"
-            "**Base uncertainty:** 10% in year 1, growing by 2pp per year\n\n"
-            "**Adjustments:**\n"
-            "- Tax policy: 1.2x (revenue more uncertain than spending)\n"
-            "- Dynamic scoring: 1.5x (macro models diverge significantly)\n\n"
-            "**Asymmetric ranges:** Costs tend to exceed estimates and savings "
-            "to fall short of them, so the side where the deficit comes in "
-            "higher uses a 1.1x factor vs 0.9x for the other side — for a "
-            "revenue raiser as well as a cost.\n\n"
-            "**Packages:** a package's range is the sum of its components' "
-            "ranges, so it does not depend on the order the policies are "
-            "listed in, and offsetting policies do not shrink it.\n\n"
-            "**Sources of uncertainty:**\n"
-            "1. Baseline projections (economy may differ from CBO forecast)\n"
-            "2. Behavioral response (ETI estimates range 0.15 to 0.50)\n"
-            "3. Dynamic effects (macro models give very different answers)\n"
-            "4. Data lag (IRS data is 2 years behind)"
+            "**Error range.** Beside some scores the app shows how far the calculator "
+            "has been from published scores of the same kind of policy: the average gap "
+            "and the largest one. Where too few comparable policies have been tested, "
+            "it shows no range and says why.\n\n"
+            "**Low and high estimates.** The cumulative chart and the CSV file carry a "
+            "low and a high figure. The distance from the score starts at 10% of the "
+            "year's effect and grows by 2 points a year. A tax change gets 1.2 times "
+            "that share, a spending change 0.8 times, and a dynamic run 1.5 times. The "
+            "side where the deficit is higher then gets 1.1 times the result, and the "
+            "other side 0.9 times. A package adds up its parts. These shares are this "
+            "calculator's own assumptions and do not measure accuracy.\n\n"
+            "**What makes a score uncertain:**\n"
+            "1. The economy may not follow CBO's projection.\n"
+            "2. People may respond more or less than assumed. The best long-run "
+            "estimates of the ETI run from about 0.12 to 0.40, and the calculator uses "
+            "0.25.\n"
+            "3. Models of the wider economy give very different answers.\n"
+            "4. IRS data come out about two years late."
         )
 
     # ── Validation ───────────────────────────────────────────────────────
@@ -752,16 +536,15 @@ listed below as a reconstruction.
         "1. **Scores use grouped IRS data**, not individual tax returns, so "
         "interactions between provisions (e.g., AMT + SALT + CTC phase-outs) "
         "are approximated. The \"Who pays\" tables do use a household file.\n"
-        "2. **Simplified corporate model** — Pass-through income (S-corps, "
-        "partnerships) not fully modeled.\n"
-        "3. **State interactions are partial** — state modeling currently "
-        "covers top states with representative-taxpayer assumptions.\n"
-        "4. **Trade module is separate** — tariff scoring is available, but "
-        "integration with all policy modules is still evolving.\n"
-        "5. **Reduced-form dynamic scoring** — Uses calibrated multipliers "
-        "rather than structural general-equilibrium equations.\n"
-        "6. **Data lag** — IRS SOI data lags \\~2 years; taxpayer "
-        "distributions may have shifted."
+        "2. **Corporate tax** — businesses that would change to or from the "
+        "corporate form are left out, and so are differences between companies.\n"
+        "3. **States** — ten states are covered, without local income taxes, state "
+        "credits or most state adjustments.\n"
+        "4. **Tariffs** — a score is the change from the tariffs of 2024.\n"
+        "5. **The wider economy** — a few multipliers stand in for a full model, and "
+        "the dynamic view has not been checked against a published dynamic score.\n"
+        "6. **Data lag** — IRS data come out about two years late, so the spread of "
+        "incomes may have changed since."
     )
 
     # ── Textbook reference ─────────────────────────────────────────────
@@ -787,34 +570,20 @@ listed below as a reconstruction.
     st_module.markdown("---")
     with st_module.expander("Full references"):
         st_module.markdown(
-            "**Academic literature:**\n\n"
             "1. Saez, E., Slemrod, J., & Giertz, S.H. (2012). \"The Elasticity "
-            "of Taxable Income with Respect to Marginal Tax Rates.\" "
-            "*Journal of Economic Literature*, 50(1), 3-50.\n"
-            "2. Auerbach, A.J., & Gorodnichenko, Y. (2012). \"Measuring the "
-            "Output Responses to Fiscal Policy.\" *American Economic Journal: "
-            "Economic Policy*, 4(2), 1-27.\n"
-            "3. Christiano, L., Eichenbaum, M., & Rebelo, S. (2011). \"When Is "
-            "the Government Spending Multiplier Large?\" *Journal of Political "
-            "Economy*, 119(1), 78-121.\n"
-            "4. Gruber, J., & Saez, E. (2002). \"The Elasticity of Taxable "
-            "Income.\" *Journal of Public Economics*, 84(1), 1-32.\n"
-            "5. Dowd, T., McClelland, R., & Muthitacharoen, A. (2015). \"New "
+            "of Taxable Income with Respect to Marginal Tax Rates: A Critical "
+            "Review.\" *Journal of Economic Literature*, 50(1), 3-50.\n"
+            "2. Dowd, T., McClelland, R., & Muthitacharoen, A. (2015). \"New "
             "Evidence on the Tax Elasticity of Capital Gains.\" *National Tax "
             "Journal*, 68(3), 511-544.\n"
-            "6. Ball, L., Leigh, D., & Loungani, P. (2017). \"Okun's Law: Fit "
-            "at 50?\" *Journal of Money, Credit and Banking*, 49(7).\n\n"
-            "**Official methodology documents:**\n\n"
-            "7. CBO (2014). \"How CBO Analyzes the Effects of Changes in "
-            "Federal Fiscal Policies on the Economy.\"\n"
-            "8. JCT (2017). \"Overview of Revenue Estimating Procedures and "
-            "Methodologies.\" [jct.gov](https://www.jct.gov/publications/2017/jcx-1-17/)\n"
-            "9. Yale Budget Lab. \"Methodology and Documentation.\" "
-            "[budgetlab.yale.edu](https://budgetlab.yale.edu/research)\n"
-            "10. CBO (2026). \"The Budget and Economic Outlook: 2026 to 2036.\"\n\n"
-            "**Data sources:**\n\n"
-            "11. IRS Statistics of Income: [irs.gov/statistics]"
-            "(https://www.irs.gov/statistics/soi-tax-stats-individual-income-tax-statistics)\n"
-            "12. Federal Reserve Economic Data: [fred.stlouisfed.org]"
-            "(https://fred.stlouisfed.org)"
+            "3. CBO (2014). [How CBO Analyzes the Effects of Changes in Federal "
+            "Fiscal Policies on the Economy](https://www.cbo.gov/publication/49494).\n"
+            "4. CBO (2026). [The Budget and Economic Outlook: 2026 to 2036]"
+            "(https://www.cbo.gov/publication/62105).\n"
+            "5. JCT (2017). [The Joint Committee on Taxation Revenue Estimating "
+            "Process](https://www.jct.gov/getattachment/"
+            "be0f945b-9749-45f7-b858-7b42f5674152/"
+            "Revenue-Estimating-Process-January-2017-4969.pdf).\n"
+            "6. IRS Statistics of Income: [irs.gov/statistics]"
+            "(https://www.irs.gov/statistics/soi-tax-stats-individual-income-tax-statistics)."
         )

@@ -2,6 +2,10 @@
 """
 Generate a manuscript-facing validation appendix in markdown.
 
+It covers every comparison on the scorecard, the one that
+``scripts/run_validation_dashboard.py`` prints, and gives each kind of check its
+own average. It takes about 25 seconds.
+
 Usage:
     python scripts/generate_validation_appendix.py
     python scripts/generate_validation_appendix.py --output docs/validation_appendix_generated.md
@@ -15,42 +19,17 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from fiscal_model.validation.compare import (  # noqa: E402
-    generate_validation_report,
-    validate_all,
-    validate_all_amt,
-    validate_all_capital_gains,
-    validate_all_corporate,
-    validate_all_credits,
-    validate_all_estate,
-    validate_all_expenditures,
-    validate_all_payroll,
-    validate_all_ptc,
-    validate_all_tcja,
-)
 from fiscal_model.validation.core import ValidationResult  # noqa: E402
+from fiscal_model.validation.reporting import generate_validation_report  # noqa: E402
+from fiscal_model.validation.scorecard import DEFAULT_RUNNERS  # noqa: E402
 
 
 def collect_validation_results() -> list[ValidationResult]:
-    """Collect the current cross-category validation results and de-duplicate them."""
-    suites = [
-        validate_all_tcja(verbose=False),
-        validate_all_corporate(verbose=False),
-        validate_all_credits(verbose=False),
-        validate_all_estate(verbose=False),
-        validate_all_payroll(verbose=False),
-        validate_all_amt(verbose=False),
-        validate_all_ptc(verbose=False),
-        validate_all_expenditures(verbose=False),
-        validate_all_capital_gains(verbose=False),
+    """Every comparison on the scorecard, in alphabetical order."""
+    results = [
+        result for runner in DEFAULT_RUNNERS.values() for result in runner(verbose=False)
     ]
-
-    deduped: dict[str, ValidationResult] = {}
-    for suite in suites:
-        for result in suite:
-            deduped[result.policy_id] = result
-
-    return sorted(deduped.values(), key=lambda result: result.policy_name.lower())
+    return sorted(results, key=lambda result: result.policy_name.lower())
 
 
 def main() -> int:
@@ -61,20 +40,9 @@ def main() -> int:
         type=Path,
         help="Optional path for the generated markdown appendix.",
     )
-    parser.add_argument(
-        "--include-core-database",
-        action="store_true",
-        help="Include the broader validate_all() score database in addition to the curated category suites.",
-    )
     args = parser.parse_args()
 
-    results = collect_validation_results()
-    if args.include_core_database:
-        results.extend(validate_all(dynamic=False, verbose=False))
-        deduped = {result.policy_id: result for result in results}
-        results = sorted(deduped.values(), key=lambda result: result.policy_name.lower())
-
-    report = generate_validation_report(results)
+    report = generate_validation_report(collect_validation_results())
 
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)

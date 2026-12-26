@@ -24,7 +24,7 @@ information about accuracy:
   ±14.7% band while its own scorecard row is **701.0%** from its target.
 
 What replaces them is the **error distribution of the policy's own class**, read
-off the **26 pre-registered out-of-sample rows and nothing else**, keyed by the
+off the **44 pre-registered option checks and nothing else**, keyed by the
 same routing the CI gate uses (``validation/policy_classes.py``, imported rather
 than forked). Fitted rows and reconstructions are excluded by construction:
 agreement in those tiers is bookkeeping or a target's provenance, and neither is
@@ -33,16 +33,16 @@ evidence about a number the user just produced.
 **Two half-widths and a measured coverage.** The inner half-width is the class's
 **mean** absolute percent error — the statistic ``HIGH_STAKES_ACCURACY.md`` §2's
 table, ``cold_holdout.py --max-class-mean-error``'s eight ceilings and CLAUDE.md
-all quote, and the only one estimable at n = 1–6. The outer half-width is the
+all quote, and one that two to eleven rows can support. The outer half-width is the
 class's **worst** row. The share of the class's own rows that falls inside the
-inner band is **computed, not assumed**: it is not ≥ 50% everywhere, and
-``ordinary rate change`` covers **1 of 4** because its mean is dragged by a
-24.5% row while its median is 16.4%. Both statistics are computed on each row's
+inner band is **computed, not assumed**: it is not ≥ 50% everywhere. The income
+surtaxes cover one row of four and the spending laws one of three, because in both
+classes the mean sits below the median. Both statistics are computed on each row's
 error *as reported* — rounded to one decimal, the figure ``cold_holdout.py``
 prints — so the app cannot sit a tenth of a point from the published record.
 
 **A policy whose class has no Tier 1 row gets no band and says why.** That is
-two thirds of the shipped catalog, and it is the measurement rather than a gap.
+most of the shipped catalog, and it is the measurement rather than a gap.
 Where such a policy has a scorecard row of any tier, that row's own error and
 tier print beside the absence — read from ``ui/preset_validation``, which
 already knows them and shares the one ``cached_default_scorecard``
@@ -175,7 +175,7 @@ _NO_OWN_ROW_LIMITATION = (
 class EmpiricalBand:
     """One policy class's observed out-of-sample error distribution.
 
-    Every field is a count or a percentage read off the 26 pre-registered Tier 1
+    Every field is a count or a percentage read off the 44 pre-registered Tier 1
     rows. Nothing here is fitted, chosen, or rounded to look tidy.
     """
 

@@ -675,6 +675,152 @@ def test_claude_mds_class_table_matches_the_report_and_the_workflow(report) -> N
         assert float(ceiling) == ceilings[slug], f"{label}: CLAUDE.md's ceiling is not the workflow's"
 
 
+def _methodology_rows(header: str) -> list[list[str]]:
+    """The cells of one table in the methodology, found by its header row."""
+    text = (PROJECT_ROOT / "docs/METHODOLOGY.md").read_text(encoding="utf-8")
+    assert text.count(header) == 1, header
+    lines = text.split(header, 1)[1].split("\n\n", 1)[0].strip().splitlines()[1:]
+    return [[cell.strip() for cell in line.strip().strip("|").split("|")] for line in lines]
+
+
+def test_methodologys_table_by_kind_of_policy_matches_the_report(report) -> None:
+    from fiscal_model.validation.policy_classes import POLICY_CLASS_WORDS
+
+    largest: dict[str, float] = {}
+    for row in report["out_of_sample_rows"]:
+        largest[row["class"]] = max(largest.get(row["class"], 0.0), row["error"])
+    expected = {
+        POLICY_CLASS_WORDS[slug].capitalize(): [
+            str(block["n"]),
+            f"{block['mean_abs_error']}%",
+            f"{largest[slug]}%",
+        ]
+        for slug, block in report["out_of_sample_classes"].items()
+    }
+    printed = {
+        name: figures
+        for name, *figures in _methodology_rows(
+            "| Kind of policy | Cases | Average gap | Largest gap |"
+        )
+    }
+    assert printed == expected
+
+
+def test_methodologys_notes_under_the_44_case_average_match_the_report(report) -> None:
+    text = _plain("docs/METHODOLOGY.md")
+    oos = report["out_of_sample"]
+    without = oos["without_corporate_credit_factor"]
+    assert oos["tax_cuts"] == 0 and f"None of the {oos['n']} is a tax cut." in text
+    assert (
+        f"The {oos['n']} cases are {oos['distinct_designs']} different designs, because CBO "
+        "prices the same option again in later volumes. Averaged by design the error is "
+        f"{oos['by_design']['mean_abs_error']}%."
+    ) in text
+    assert (
+        f"Without it the average is {without['mean_abs_error']}%, with {without['within_15pct']} "
+        f"of {without['n']} within 15% and {without['within_25pct']} of {without['n']} within 25%."
+    ) in text
+
+    worst = sorted(report["out_of_sample_rows"], key=lambda row: -row["error"])[:4]
+    assert [row["policy_id"] for row in worst] == [
+        "biden_high_income_tax",
+        "cbo_opt51_gains_at_death",
+        "cbo2021_opt15_hi_payroll_2pp",
+        "cbo2021_opt15_hi_payroll_1pp",
+    ]
+    assert (
+        "The largest gaps are Treasury's 39.6% top rate ({}%), CBO's option to tax gains at death "
+        "({}%) and CBO's 2020 options for a higher Medicare payroll tax ({}% and {}%)."
+    ).format(*(row["error"] for row in worst)) in text
+
+
+def test_the_history_of_the_44_case_average_ends_at_todays_figure(report) -> None:
+    """A change that moves the average adds a row to the table in METHODOLOGY."""
+    last = _methodology_rows("| 2026 | What changed | Cases | Average gap |")[-1]
+    oos = report["out_of_sample"]
+    assert last[-2:] == [str(oos["n"]), f"{oos['mean_abs_error']}%"], last
+
+
+def test_methodologys_count_of_the_years_the_cases_run_on(report) -> None:
+    from fiscal_model.validation.cbo_scores import KNOWN_SCORES
+    from tests.test_comparison_years import RUN_ON_OTHER_YEARS
+
+    cases = {row["policy_id"] for row in report["out_of_sample_rows"]}
+    moved = {case for case in cases if KNOWN_SCORES[case].scoring_window_first_year}
+    other = cases & RUN_ON_OTHER_YEARS
+    assert not moved & other
+    text = _plain("docs/METHODOLOGY.md")
+    assert f"which is also the window of {len(cases - moved - other)} of the sources." in text
+    assert f"and {len(moved)} cases use it to match their source." in text
+    assert (
+        "Three still run on years their source does not cover: "
+        + "{}, {} and {}.".format(*(f"`{case}`" for case in sorted(other)))
+    ) in text
+
+
+def test_methodologys_income_base_quotes_todays_growth() -> None:
+    """How far each CBO edition carries the 2023 income base, as an average of ten years."""
+    from fiscal_model.baseline import APP_DEFAULT_START_YEAR, BaselineVintage
+    from fiscal_model.scoring import FiscalPolicyScorer
+    from fiscal_model.scoring_engine import income_base_ratio, nominal_gdp_ratio
+    from fiscal_model.validation.core import build_scorer_for_vintage
+
+    def average(baseline, ratio, *measure) -> str:
+        years = [int(year) for year in baseline.years]
+        return f"{sum(ratio(baseline, 2023, year, *measure) for year in years) / len(years):.3f}"
+
+    app = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR).baseline
+    older = build_scorer_for_vintage(BaselineVintage.CBO_FEB_2024).baseline
+    text = _plain("docs/METHODOLOGY.md")
+    taxable = average(app, income_base_ratio)
+    assert (
+        f"the base averages {taxable} times its 2023 level on taxable income and "
+        f"{average(app, income_base_ratio, 'agi')} times on AGI."
+    ) in text
+    assert (
+        f"taxable income averages {average(older, income_base_ratio)} times its 2023 level over "
+        f"fiscal 2025 to 2034 and nominal GDP averages {average(older, nominal_gdp_ratio)}."
+    ) in text
+    assert (
+        f"nominal GDP averages {average(app, nominal_gdp_ratio)} over fiscal 2026 to 2035, below "
+        f"taxable income's {taxable}."
+    ) in text
+
+
+def test_methodologys_income_base_quotes_todays_averages_and_rows(report) -> None:
+    """The averages behind the AGI base, and the rows whose current gap the section gives."""
+    from fiscal_model.data.irs_soi import IRSSOIData
+
+    data = IRSSOIData()
+    above = [row for row in data.get_bracket_distribution(2023) if row.agi_floor >= 20_000]
+    returns = sum(row.num_returns for row in above)
+    taxable = sum(row.taxable_income for row in above) * 1e9 / returns
+    agi = sum(row.total_agi for row in above) * 1e9 / returns
+
+    base = {"total_agi": 0.0, "taxable_income": 0.0}
+    for status, rows in data.get_bracket_distribution_by_status(2023).items():
+        floor = 40_000 if status == "joint" else 20_000
+        for row in rows:
+            if row.agi_floor >= floor:
+                for column in base:
+                    base[column] += getattr(row, column) * 1e9 - floor * row.num_returns
+
+    text = _plain("docs/METHODOLOGY.md")
+    assert (
+        f"The {returns / 1e6:.1f} million returns above $20,000 in 2023 average ${taxable:,.0f} of "
+        f"taxable income and ${agi:,.0f} of AGI."
+    ) in text
+    ratio = base["total_agi"] / base["taxable_income"]
+    assert f"the AGI base is {ratio:.2f} times the taxable one." in text
+
+    gap = {row["policy_id"]: row["error"] for row in report["out_of_sample_rows"]}
+    assert (
+        f"have moved the two rows to {gap['cbo_opt46_agi_surtax_1pp_20k']}% and "
+        f"{gap['cbo_opt46_agi_surtax_2pp_100k']}% under."
+    ) in text
+    assert f"have moved the row to {gap['cbo_opt45_top4_brackets_2pp']}%." in text
+
+
 def test_the_documented_ci_gate_commands_are_the_workflows() -> None:
     """``CLAUDE.md``'s Commands block and ``docs/VALIDATION.md`` quote the gates
     CI actually runs; a lane that re-derives them changes all three together."""
@@ -745,3 +891,136 @@ def test_out_of_sample_carries_its_disclosures():
     assert reform_design("cbo2021_opt15_hi_payroll_2pp") == reform_design("cbo2019_opt18_hi_payroll_1pp")
     assert reform_design("cbo_opt61_new_payroll_tax_1pct") == reform_design("cbo2023_opt15_new_payroll_2pct")
     assert reform_design("biden_high_income_tax") == "biden_high_income_tax"
+
+
+# ---------------------------------------------------------------------------
+# docs/VALIDATION.md: figures about single rows
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def scorecard_rows() -> dict[str, dict]:
+    path = PROJECT_ROOT / "site_data" / "validation" / "scorecard.json"
+    entries = json.loads(path.read_text(encoding="utf-8"))["entries"]
+    return {entry["policy_id"]: entry for entry in entries}
+
+
+def _billions(text: str) -> float:
+    """``−$1,654.7B`` -> -1654.7"""
+    return float(re.sub(r"[$,B+]", "", text).replace("−", "-"))
+
+
+def test_the_open_verdicts_state_todays_model_figures(scorecard_rows) -> None:
+    """Each verdict quotes the calculator's figure. They had gone stale by December 2026."""
+    text = (PROJECT_ROOT / "docs" / "VALIDATION.md").read_text(encoding="utf-8")
+    table = text.split("| Row | Carried | Published | Verdict |", 1)[1].split("\n\n", 1)[0]
+    checked = []
+    for line in table.splitlines():
+        model = re.search(r"Model ([+−]\$[\d,.]+B)", line)
+        if model is None:
+            continue
+        row = scorecard_rows[re.match(r"\| `(\w+)`", line).group(1)]
+        checked.append(row["policy_id"])
+        assert _billions(model.group(1)) == pytest.approx(row["model_10yr_billions"], abs=0.051)
+        distance = re.search(r"\*\*inside\*\*, distance \$(0\.0)B|\*\*\$([\d.]+)B outside\*\*", line)
+        gap = re.search(r"([\d.]+)% (under|over)", line)
+        assert distance or gap, line
+        if distance:
+            assert row["within_published_range"] is (distance.group(1) is not None)
+            assert float(distance.group(1) or distance.group(2)) == pytest.approx(
+                row["distance_to_published_range_billions"], abs=0.051
+            )
+        else:
+            assert float(gap.group(1)) == pytest.approx(row["abs_percent_difference"], abs=0.051)
+            smaller = abs(row["model_10yr_billions"]) < abs(row["official_10yr_billions"])
+            assert (gap.group(2) == "under") is smaller
+    assert len(checked) == 6, checked
+
+
+def test_the_range_rules_quote_todays_gaps(scorecard_rows) -> None:
+    text = _plain("docs/VALIDATION.md")
+    inside = re.search(
+        r"`pillar_two_adoption` reports ([\d.]+)% and `reciprocal_tariffs` ([\d.]+)%, "
+        r"and both sit inside their bounds",
+        text,
+    )
+    outside = re.search(
+        r"`trump_corporate_15` sits \$([\d.]+)B outside its bounds and reports ([\d.]+)%", text
+    )
+    assert inside and outside
+    for policy_id, gap in zip(("pillar_two_adoption", "reciprocal_tariffs"), inside.groups(), strict=True):
+        assert scorecard_rows[policy_id]["within_published_range"] is True
+        assert float(gap) == pytest.approx(scorecard_rows[policy_id]["abs_percent_difference"], abs=0.051)
+    corporate = scorecard_rows["trump_corporate_15"]
+    assert [float(value) for value in outside.groups()] == pytest.approx(
+        [corporate["distance_to_published_range_billions"], corporate["abs_percent_difference"]], abs=0.051
+    )
+
+
+def test_the_use_cases_describe_the_scorecard(scorecard_rows, report) -> None:
+    text = _plain("docs/VALIDATION.md")
+    assert "Every row on the scorecard has the published sign" in text
+    assert "Nearly every tested row is within a factor of two of the published figure" in text
+    rows = scorecard_rows.values()
+    assert all(row["direction_match"] for row in rows)
+    tested = [
+        row
+        for row in rows
+        if row["category"] == "Generic" or not (row["calibrated_to_target"] or row["target_retired"])
+    ]
+    assert len(tested) == report["out_of_sample"]["n"] + report["calibrated"]["reconstruction"]["n"]
+    far = [
+        row["policy_id"]
+        for row in tested
+        if not 0.5 <= row["model_10yr_billions"] / row["official_10yr_billions"] <= 2.0
+    ]
+    assert len(far) <= 3, far
+
+
+def test_the_tax_expenditure_table_prints_the_modules_amounts() -> None:
+    from fiscal_model.tax_expenditures_core import JCT_TAX_EXPENDITURES
+
+    keys = {
+        "401(k) and other defined contribution plans": "retirement_401k",
+        "Employer health insurance": "employer_health",
+        "Lower rates on capital gains and dividends": "capital_gains_dividends",
+        "Defined benefit pensions": "retirement_db",
+        "Charitable contributions": "charitable",
+        "Gains untaxed at death": "step_up_basis",
+        "IRAs, traditional and Roth": "retirement_ira",
+        "Mortgage interest": "mortgage_interest",
+        "State and local taxes, with the $10,000 cap": "salt",
+        "Like-kind exchanges": "like_kind_exchange",
+    }
+    text = (PROJECT_ROOT / "docs" / "VALIDATION.md").read_text(encoding="utf-8")
+    table = text.split("| Expenditure | Module | JCT, fiscal 2024 |", 1)[1].split("\n\n", 1)[0]
+    printed = {
+        name: float(amount)
+        for name, amount in re.findall(r"^\| ([^|]+) \| \$([\d.]+)B \|", table, re.M)
+    }
+    assert printed == {name: JCT_TAX_EXPENDITURES[key]["annual_cost"] for name, key in keys.items()}
+    assert set(keys.values()) == set(JCT_TAX_EXPENDITURES)
+
+
+def test_the_premium_credit_paragraph_quotes_the_module() -> None:
+    from fiscal_model import ptc
+
+    text = _plain("docs/VALIDATION.md")
+    extension, share, this_year, last_year = re.search(
+        r"typed-in \$([\d.]+)B for fiscal 2026 .* less ([\d.]+)% for the employer plans and Medicaid "
+        r".* CBO projects ([\d.]+) million people with subsidized coverage in 2026, "
+        r"against ([\d.]+) million in 2025",
+        text,
+    ).groups()
+    assert float(extension) == -ptc.create_extend_enhanced_ptc().annual_revenue_change_billions
+    assert float(share) == round(ptc.repeal_offsetting_share(2026, 10, "cbo_feb_2026") * 100, 1)
+    assert float(this_year) == ptc.subsidized_enrollment(2026, "cbo_feb_2026")
+    assert float(last_year) == ptc.subsidized_enrollment(2025, "cbo_feb_2026")
+
+
+def test_the_custom_validation_sample_prints_what_the_document_says(capsys) -> None:
+    text = (PROJECT_ROOT / "docs" / "VALIDATION.md").read_text(encoding="utf-8")
+    sample = text.split("### Custom Policy Validation", 1)[1].split("```python\n", 1)[1].split("```", 1)[0]
+    code, printed = sample.split("print(result.get_summary())\n# ", 1)
+    exec(code + "print(result.get_summary())", {})
+    assert capsys.readouterr().out.strip() == printed.strip()

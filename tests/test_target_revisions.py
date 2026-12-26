@@ -182,12 +182,12 @@ def test_a_range_revision_publishes_its_bounds_and_keeps_the_gap_visible(
 ):
     """A range revision makes the opposite claim to a point revision.
 
-    It says the agency published no single figure, so the point the registries
-    carry is an editorial midpoint that stays where it is. The transcription
-    must therefore still read ``line_item_differs`` and still advertise the
-    published figure it found — hiding that would leave the carried midpoint
-    looking sourced — while the entry exposes the bounds and where the model
-    falls relative to them.
+    It says the published estimates do not settle on one figure, so the point the
+    registries carry is one estimate out of the range, or a round figure, and it
+    stays where it is. The transcription must therefore still read
+    ``line_item_differs`` and still advertise the published figure it found —
+    hiding that would make the carried point look more settled than it is — while
+    the entry exposes the bounds and where the model falls relative to them.
     """
     entry = next(e for e in scorecard.entries if e.policy_id == policy_id)
     live = live_target_for(policy_id)

@@ -2,7 +2,7 @@
 # Figures are as published, in billions of nominal dollars; positive adds to the deficit.
 # JCT prints two scenarios for this design, which differ in whether the rest of the
 # world enacts Pillar Two. Each is its own record. The calculator's benchmark figure
-# for this preset is an editorial midpoint between them and is not a published score,
+# for this preset is a round figure between them and is not a published score,
 # so neither record is marked as the scorecard target.
 
 preset_id: pillar-two-adoption

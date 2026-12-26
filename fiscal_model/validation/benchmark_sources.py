@@ -370,8 +370,8 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "the same factory, a scope that matches the module's shape, and a "
             "per-point yield 36% lower ($122.55B against $192.85B). The "
             "module cannot reproduce that difference and is not fitted to "
-            "this row, which is the point — see the scenario's own "
-            "`limitations` for the window offset it is scored across."
+            "this row, which is the point. The row's limitations give the "
+            "years it is scored on."
         ),
         alternatives=(
             "Tax Foundation, Evaluating Proposals to Increase the Corporate "
@@ -1059,7 +1059,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "class of quantity the paragraph above already refuses and the "
             "same one `repeal_individual_amt` refuses TPC's T25-0049 for. "
             "Adopting it would make the row worse (18.5% -> 21.5%), so this "
-            "is not a lane declining an improvement. No scored repeal exists "
+            "is not a lane declining an improvement. No scored repeal was found "
             "to move to: CBO/JCT publication 61734 (18 September 2025) scores "
             "permanently extending the expanded credit and repealing five "
             "sections of the 2025 reconciliation act, and carries no option "
@@ -1345,15 +1345,15 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "Under Scenario 2 — the rest of the world enacts and the US enacts "
             "too, which is the state of the world — JCT scores US adoption at "
             "**-$56.5B of receipts**, i.e. a revenue *loss*, the opposite sign "
-            "to this benchmark. The module's own note gives a $50-120B range, "
-            "and $102.6B is inside it. "
+            "to this benchmark. The module's own note gave a $50-120B range "
+            "until December 2026, and $102.6B is inside it. "
             "The conditioning is now recorded as a **range target** in "
             "``target_revisions.py`` (``pillar_two_adoption.v2``): Scenarios 2 "
             "and 4 are the two JCT publishes for this design — US enacts, no "
             "US UTPR — and they bracket the answer at -$102.6B and +$56.5B of "
             "deficit effect, a range containing zero. This row stays "
             "``line_item_differs`` rather than becoming a confirmation, which "
-            "is the point: the carried -$80B is an editorial midpoint, the "
+            "is the point: the carried -$80B is a round editorial figure, the "
             "gap to the nearest published scenario is real, and a range "
             "revision does not close it — it says no point closes it."
         ),
@@ -1450,16 +1450,15 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "is China-only.",
         ),
         searched=(
-            "No standalone published 10-year figure for a 60% China tariff was "
-            "located. Tax Foundation scores it only bundled ('Universal 20% "
-            "Tariff on All Imports Plus Additional 50% Tariff on Imports from "
-            "China', $3,823.9B conventional over 2025-2034), and its "
-            "standalone China blog gives '$200 billion' as an *annual* static "
-            "figure with no budget window. CRFB's 10-year estimate is a range "
-            "spanning zero: 'as much as $300 billion in net revenue over a "
-            "decade or lose as much as $50 billion'. -$500B exceeds CRFB's "
-            "upper bound by two-thirds and is only obtainable as a residual "
-            "from Tax Foundation's bundle."
+            "Before the table above was found, the search had turned up bundles, "
+            "annual figures and a range. Tax Foundation scores a 60% China tariff "
+            "only bundled ('Universal 20% Tariff on All Imports Plus Additional "
+            "50% Tariff on Imports from China', $3,823.9B conventional over "
+            "2025-2034), and its standalone China blog gives '$200 billion' as an "
+            "*annual* static figure with no budget window. Another CRFB estimate "
+            "is a range spanning zero: 'as much as $300 billion in net revenue "
+            "over a decade or lose as much as $50 billion'. The old -$500B target "
+            "was only a residual from Tax Foundation's bundle."
         ),
     ),
     BenchmarkSource(
@@ -1889,8 +1888,7 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "$189.8B, and the module does not score it. The record's 'CBO' "
             "attribution was wrong: this is a JCT estimate. For scale on how "
             "much this number has moved, JCX-18-22 scored the same credits at "
-            "$14.2B over FY2022-2031, and the repository's own knowledge base "
-            "still carries a $30-60B range."
+            "$14.2B over FY2022-2031."
         ),
         alternatives=(
             "Including sec. 25E (previously-owned clean vehicle credit): "
@@ -2806,13 +2804,15 @@ BENCHMARK_SOURCES: tuple[BenchmarkSource, ...] = (
             "**The row is not a duplicate of cbo_opt45_all_rates_1pp and it is "
             "not scored on its own decade either.** That row is the identical "
             "option in the 2025-2034 volume at -$1,185.3B, and CBO's two "
-            "editions differ by $104.0B (9.6%) for one unchanged reform - the "
-            "size of a decade of base growth, and the size of most of this "
-            "row's residual, because the runner opens its window in FY2025. "
-            "FY2022_TARGET_WINDOW_RULE would close it and would move a model "
-            "output, so R2 published the number and left the .v3 to the owner. "
-            "Read the pair as one measurement of the model's window "
-            "insensitivity rather than as two independent observations."
+            "editions differ by $104.0B (9.6%) for one unchanged reform. The "
+            "runner opens its window in FY2025, so part of this row's gap is "
+            "that difference. FY2022_TARGET_WINDOW_RULE would close that part "
+            "and would move a model output, so R2 published the number and left "
+            "the .v3 to the owner. Most of the rest is the CBO edition. This "
+            "record names none, so its incomes grow on the February 2026 "
+            "projection, in which most of the 2017 law continues. CBO's own path "
+            "for the option shows what the older law did: 111.3 in 2025 and "
+            "102.1 in 2026."
         ),
         alternatives=(
             "CBO Options 2025-2034 Option 45 alternative 1: $1,185.3B "

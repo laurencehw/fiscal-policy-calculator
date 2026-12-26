@@ -9,22 +9,18 @@ Covers:
 Tests ensure validation functions work correctly with various policy inputs.
 """
 
-import pandas as pd
+import re
+from pathlib import Path
 
+import pandas as pd
+import pytest
+
+from fiscal_model import constants
 from fiscal_model.amt import CORPORATE_AMT
 from fiscal_model.constants import (
     BASELINE_GROWTH,
-    BUDGET_WINDOW_YEARS,
-    CG_LONG_RUN_ELASTICITY,
-    CG_SHORT_RUN_ELASTICITY,
-    CG_TRANSITION_YEARS,
-    DEFAULT_CAPITAL_ELASTICITY,
-    DEFAULT_CORPORATE_ELASTICITY,
-    DEFAULT_ETI,
-    DEFAULT_LABOR_SUPPLY_ELASTICITY,
-    FALLBACK_BASELINE,
+    CAPITAL_SHARE,
     GDP_RATIOS,
-    GROWTH_RATES,
     JOBS_PER_GDP_PERCENT,
     LABOR_SHARE,
     MARGINAL_REVENUE_RATE,
@@ -50,33 +46,25 @@ from fiscal_model.validation.compare import (
 class TestConstants:
     """Tests for fiscal_model/constants.py constants."""
 
-    def test_budget_window_years_is_positive_int(self):
-        """Verify BUDGET_WINDOW_YEARS is a positive integer."""
-        assert isinstance(BUDGET_WINDOW_YEARS, int)
-        assert BUDGET_WINDOW_YEARS > 0
-        assert BUDGET_WINDOW_YEARS == 10  # Standard 10-year window
+    def test_every_constant_is_read_somewhere(self):
+        """A constant nothing reads looks like a parameter of a score, and is not one."""
+        package = Path(constants.__file__).parent
+        readers = "\n".join(
+            path.read_text(encoding="utf-8")
+            for path in package.rglob("*.py")
+            if path != Path(constants.__file__)
+        )
+        names = [name for name in vars(constants) if name.isupper()]
+        assert len(names) > 20
+        unread = [name for name in names if not re.search(rf"\b{name}\b", readers)]
+        assert unread == []
 
-    def test_elasticity_constants_are_positive(self):
-        """Verify elasticity constants are in valid ranges."""
-        assert 0 <= DEFAULT_ETI <= 1.0
-        assert 0 <= DEFAULT_LABOR_SUPPLY_ELASTICITY <= 1.0
-        assert 0 <= DEFAULT_CAPITAL_ELASTICITY <= 1.0
-        assert 0 <= DEFAULT_CORPORATE_ELASTICITY <= 1.0
-
-    def test_capital_gains_elasticity_constants(self):
-        """Verify capital gains elasticity constants."""
-        assert CG_SHORT_RUN_ELASTICITY > CG_LONG_RUN_ELASTICITY
-        assert 0 < CG_SHORT_RUN_ELASTICITY <= 1.0
-        assert 0 < CG_LONG_RUN_ELASTICITY <= 1.0
-        assert CG_TRANSITION_YEARS > 0
-
-    def test_growth_rates_dict(self):
-        """Verify GROWTH_RATES dict has valid structure."""
-        assert isinstance(GROWTH_RATES, dict)
-        assert "default" in GROWTH_RATES
-        for _key, value in GROWTH_RATES.items():
-            assert isinstance(value, (int, float))
-            assert 0 <= value <= 0.20  # Growth rates should be reasonable
+        ratios = [
+            f'{table}["{key}"]'
+            for table in ("BASELINE_GROWTH", "GDP_RATIOS")
+            for key in getattr(constants, table)
+        ]
+        assert [entry for entry in ratios if entry not in readers] == []
 
     def test_baseline_growth_dict(self):
         """Verify BASELINE_GROWTH dict has valid structure."""
@@ -93,27 +81,14 @@ class TestConstants:
         assert MARGINAL_REVENUE_RATE > 0
 
     def test_labor_capital_shares(self):
-        """Verify labor and capital shares sum to 1."""
-        assert LABOR_SHARE + DEFAULT_CAPITAL_ELASTICITY != 1.0  # These aren't the same
-        # But individually they should be reasonable
+        """Labor and capital share all of output between them."""
         assert 0 < LABOR_SHARE < 1
-        assert 0 < DEFAULT_CAPITAL_ELASTICITY < 1
+        assert LABOR_SHARE + CAPITAL_SHARE == pytest.approx(1.0)
 
     def test_jobs_per_gdp_percent(self):
         """Verify JOBS_PER_GDP_PERCENT is positive."""
         assert JOBS_PER_GDP_PERCENT > 0
         assert isinstance(JOBS_PER_GDP_PERCENT, int)
-
-    def test_fallback_baseline_dict(self):
-        """Verify FALLBACK_BASELINE has expected keys and positive values."""
-        assert isinstance(FALLBACK_BASELINE, dict)
-        expected_keys = [
-            "gdp", "individual_income_tax", "corporate_tax", "payroll_tax",
-            "other_revenue", "social_security", "medicare", "medicaid",
-        ]
-        for key in expected_keys:
-            assert key in FALLBACK_BASELINE
-            assert FALLBACK_BASELINE[key] > 0
 
     def test_gdp_ratios_dict(self):
         """Verify GDP_RATIOS has valid structure."""

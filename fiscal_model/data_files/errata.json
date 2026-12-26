@@ -2,6 +2,31 @@
   "schema": "fiscal-policy-calculator/errata/v1",
   "entries": [
     {
+      "id": "ERR-2026-025",
+      "date_logged": "2026-12-26",
+      "severity": "methodological",
+      "affected_surfaces": [
+        "/audit",
+        "/explore",
+        "/compare",
+        "/methods"
+      ],
+      "affected_presets": [
+        "aca-ptc-repeal",
+        "drug-reference-pricing",
+        "tariff-auto-25pct"
+      ],
+      "snapshot_before": null,
+      "snapshot_after": null,
+      "summary": "Some of the text that explains the calculator's methods and gaps was wrong or out of date. The methodology document that the Methods page links to still described methods the calculator had stopped using, for example for how incomes grow after 2023, the dynamic view, tax credits and drug prices. Seven of the 55 notes that explain a gap on the Audit page were wrong. The note on a 15% corporate rate said that a point of cut and a point of rise are priced alike, and a point of cut costs about 13% more here. The two on Penn Wharton's capital gains estimates now say that the amount of gains is a typed-in $100B a year, several times less than IRS data show. The page on the 25% auto tariff gave one multiple for two published estimates and now gives both figures. The notes stored with 25 comparisons in the data files were corrected too. No score, comparison or average changes.",
+      "reported_by": "self-audit",
+      "reference": "docs/CHANGELOG.md",
+      "support": {
+        "path": "docs/CHANGELOG.md",
+        "quote": "still described methods the calculator had stopped using"
+      }
+    },
+    {
       "id": "ERR-2026-024",
       "date_logged": "2026-12-25",
       "severity": "substantive",

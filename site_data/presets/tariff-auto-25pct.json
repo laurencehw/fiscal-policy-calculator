@@ -135,7 +135,7 @@
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The figure is a conventional score, measured against the tariffs in place in 2024. It starts from 2024's imports in every year, so growth in imports is left out. It nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes. It leaves out the effect on GDP, which the scenario with economic feedback shows. It also leaves out foreign retaliation.",
-        "The two published scores differ by 1.7 times: Tax Foundation's reflects later trade deals and includes heavy trucks and buses, while Yale Budget Lab's scores the tariff as announced. Read the gap against that spread."
+        "The two published scores are far apart. Yale Budget Lab puts the tariff as announced at $600 to $650 billion over 2026 to 2035. Tax Foundation's $386.2 billion reflects later trade deals and includes heavy trucks and buses. Read the gap against that spread."
       ],
       "caption": "No error range: none of the option checks is on a tariff. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,
@@ -285,7 +285,7 @@
       "holdout_status": "calibration_reference_only",
       "limitations": [
         "The figure is a conventional score, measured against the tariffs in place in 2024. It starts from 2024's imports in every year, so growth in imports is left out. It nets out tariff avoidance and the fall in income and payroll taxes that a tariff causes. It leaves out the effect on GDP, which the scenario with economic feedback shows. It also leaves out foreign retaliation.",
-        "The two published scores differ by 1.7 times: Tax Foundation's reflects later trade deals and includes heavy trucks and buses, while Yale Budget Lab's scores the tariff as announced. Read the gap against that spread."
+        "The two published scores are far apart. Yale Budget Lab puts the tariff as announced at $600 to $650 billion over 2026 to 2035. Tax Foundation's $386.2 billion reflects later trade deals and includes heavy trucks and buses. Read the gap against that spread."
       ],
       "caption": "No error range: none of the option checks is on a tariff. A range comes from how far the calculator has missed on 44 option checks, which are standard CBO, JCT and Treasury options with published scores that it was never tuned to.",
       "band_eligible": false,

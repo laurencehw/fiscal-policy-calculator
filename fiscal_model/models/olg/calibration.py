@@ -1,16 +1,21 @@
 """
-OLG Model Calibration — parameter fitting to US macroeconomic targets.
+OLG Model Calibration — US macroeconomic targets, and the tools to reach them.
 
-Calibration targets (US, 2025)
--------------------------------
+Targets (US, 2025)
+------------------
   Capital-output ratio K/Y ≈ 3.0       (BEA Fixed Asset Accounts 2024)
   Real interest rate    r   ≈ 4–5%      (CBO 10-year real rate projection)
-  Labour share          wL/Y ≈ 0.65     (BEA national accounts)
+  Labor share           wL/Y ≈ 0.65     (BEA national accounts)
   Capital share         α   = 0.35      (BEA, directly from national accounts)
   Depreciation          δ   = 0.05      (BEA, aggregate fixed assets)
 
 The model has one free calibration parameter once (α, δ, n, g) are fixed:
-the discount factor β.  We calibrate β so that the model-implied K/Y ≈ 3.0.
+the discount factor β. ``calibrate_beta`` looks for the β at which K/Y ≈ 3.0.
+**Nothing calls it by default, and it does not get there**: the site, the API and
+the older app run with β = 0.96, where K/Y is 2.15, and the search stops at the
+top of its range, β = 0.99, where K/Y is 2.98. ``validate_calibration`` reports
+the misses. See "The Starting Point Misses Its Own Targets" in
+``docs/METHODOLOGY.md``.
 
 Age-earnings profile calibration
 ----------------------------------

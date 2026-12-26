@@ -154,7 +154,7 @@ def classify_policy(policy_id: str) -> str:
 # Live policy objects -- the app's route
 # ---------------------------------------------------------------------------
 
-#: Policy class name -> Tier 1 class slug, for the classes one of the 26
+#: Policy class name -> Tier 1 class slug, for the classes one of the 44
 #: pre-registered rows actually scores. Keyed by ``__name__`` rather than by the
 #: imported class so this module stays off every module's import path; the
 #: coverage test resolves the names against the real classes.

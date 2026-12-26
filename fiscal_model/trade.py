@@ -40,7 +40,7 @@ used to do none of them:
 1. **The income-and-payroll offset.** CBO, JCT and Treasury's Office of Tax
    Analysis all score an indirect tax net of an offset, on the convention
    that a policy change does not alter total nominal income: duty paid is
-   income not paid to labour and capital, so the income and payroll tax bases
+   income not paid to labor and capital, so the income and payroll tax bases
    shrink. Before this the module returned gross customs revenue and called it
    a score. The offset is a **year path**, not the round 25% it is usually
    quoted at — JCT's own published percentages run 0.244 in 2025 to 0.241 in
@@ -52,8 +52,11 @@ used to do none of them:
    rose approximately one-for-one with the 2018-19 tariffs and foreign export
    prices did not fall, so the whole tariff reaches the price importers face:
    ``border_pass_through_rate`` is frozen at 1.00. That is a *different and
-   larger* number than the retail pass-through the household-cost display
-   needs (Cavallo et al. 2021), which stays at 0.60 under its own key.
+   larger* number than the share that reaches store prices, which only the
+   household-cost display needs. That share is 0.60 under its own key and is
+   this calculator's own assumption: Cavallo et al. (2021) find far less in
+   stores within a year, and CBO expects more in the long run
+   (``docs/METHODOLOGY.md``, "Consumer Price Pass-Through").
 3. **The tax-inclusive rate.** A conventional estimate holds nominal income
    fixed, so the same nominal spending buys a duty-inclusive bundle: the duty
    is ``base × τ/(1+τ)``, not ``base × τ`` (Tax Foundation FF861 p. 4 n. 10,
@@ -71,7 +74,7 @@ Every level in ``TRADE_BASELINE`` is a 2024 Census measurement, transcribed
 with its provenance to ``data_files/trade/tariff_scoring_inputs.csv`` and —
 for the Section 232 bases, which are measured at the **article** level rather
 than by HS chapter — ``data_files/trade/section232_hts_bases.csv``; the
-behavioural parameters are one frozen, cited value per mechanism, and the
+behavioral parameters are one frozen, cited value per mechanism, and the
 income-and-payroll offset is a published year path in
 ``data_files/trade/income_payroll_offset_path.csv``. No constant here is keyed
 to a benchmark. In particular the two coverage constants that
@@ -79,15 +82,15 @@ used to be fitted to their own targets are gone: ``universal_coverage_rate`` is
 now 1 minus the Canada-plus-Mexico share of goods imports (this module leaves
 the two countries out, as the April 2025 order did; CBO's and Tax Foundation's
 estimates of a 10% universal tariff do not), and ``china_effective_coverage`` is
-deleted in favour of the incremental-rate identity — a 60% tariff on China
+deleted in favor of the incremental-rate identity — a 60% tariff on China
 raises the rate by 60pp minus the 10.93% already collected, applied to the
 whole base.
 
 References:
 - Amiti, Redding & Weinstein (2019), *JEP* 33(4); Fajgelbaum, Goldberg, Kennedy
   & Khandelwal (2020), *QJE* 135(1) — near-complete border pass-through
-- Cavallo, Gopinath, Neiman & Tang (2021), *AER: Insights* 3(1) — partial
-  retail pass-through
+- Cavallo, Gopinath, Neiman & Tang (2021), *AER: Insights* 3(1) — near-complete
+  pass-through at the border, and little of it in store prices within a year
 - Ghodsi, Grübler & Stehrer (2016) — US binding weighted-average import-demand
   elasticity of −0.997
 - Boehm, Levchenko & Pandalai-Nayar (2023), *AER* 113(4); USITC pub. 5405 —
@@ -173,12 +176,12 @@ TRADE_BASELINE = {
     "steel_derivative_imports_billions": 122.6015,  # content-weighted
     "steel_derivative_existing_avg_tariff": 0.03872,
 
-    # --- Behavioural parameters: one frozen, cited value per mechanism -----
+    # --- Behavioral parameters: one frozen, cited value per mechanism ------
     # Border pass-through into duty-inclusive import prices. Amiti, Redding &
     # Weinstein (2019); Fajgelbaum et al. (2020): approximately complete.
     "border_pass_through_rate": 1.00,
-    # Retail pass-through, for the household-cost display only. Cavallo et al.
-    # (2021) find this is materially below the border figure.
+    # The share of a tariff that reaches store prices, for the household-cost
+    # display only. An assumption: no source gives 0.60.
     "consumer_pass_through_rate": 0.60,
     # Ghodsi, Grübler & Stehrer (2016) binding weighted-average for the US,
     # adopted by Tax Foundation FF861 p. 4.
@@ -476,7 +479,7 @@ class TariffPolicy(TaxPolicy):
 
         **Signed to match ``static_effect``**, the convention
         :meth:`fiscal_model.policies_core.TaxPolicy.estimate_behavioral_offset`
-        sets for every behavioural offset in the repository: the scorer adds
+        sets for every behavioral offset in the repository: the scorer adds
         this to ``-static_revenue``, so an offset carrying the static effect's
         sign erodes the magnitude in *both* directions. A tariff cut loses less
         revenue than its gross figure because the income and payroll bases grow
@@ -630,7 +633,7 @@ class TariffPolicy(TaxPolicy):
         Lost exports are lost income, and the federal government takes about
         :data:`~fiscal_model.constants.MARGINAL_REVENUE_RATE` of income at the
         margin. This under-states the drag — an export-value loss is not an
-        income loss, and no multiplier or supply-chain effect is modelled — and
+        income loss, and no multiplier or supply-chain effect is modeled — and
         the lane file records the size of the gap against Tax Foundation's own
         estimate of retaliation's revenue cost.
         """
@@ -652,7 +655,7 @@ class TariffPolicy(TaxPolicy):
 
         The GDP channel is a path over ``horizon_years`` rather than a flat
         annual, so it appears twice: ``gdp_feedback_revenue_loss`` is the
-        annualised figure, for arithmetic with the other annual rows, and
+        annualized figure, for arithmetic with the other annual rows, and
         ``gdp_feedback_revenue_loss_total`` is the window total the adapter
         actually returns.
         """
@@ -766,7 +769,7 @@ def create_auto_tariff_25() -> TariffPolicy:
 
 
 def create_steel_tariff_25(include_derivatives: bool = True) -> TariffPolicy:
-    """25% on the Section 232 steel, aluminium and derivative articles.
+    """25% on the Section 232 steel, aluminum and derivative articles.
 
     Both legs are now measured at the **article** level, off CBO's own HS-10
     Section 232 lists aggregated over CBO's own Census file, where they used to

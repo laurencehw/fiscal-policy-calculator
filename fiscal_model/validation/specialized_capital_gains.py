@@ -139,6 +139,6 @@ def validate_all_capital_gains(verbose: bool = True) -> list[ValidationResult]:
         print("The PWBM estimates show that with step-up basis (current law),")
         print("raising capital gains rates to 39.6% actually LOSES revenue ($33B).")
         print("Without step-up basis, the same rate increase RAISES $113B.")
-        print("This requires very different elasticity assumptions to replicate.")
+        print("The calculator uses one set of elasticities for every row.")
 
     return results

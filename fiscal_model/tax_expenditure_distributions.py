@@ -38,14 +38,13 @@ from the repository's own baseline, so a caller can ask what a limit stated in
 one year is worth in another.
 
 Both return **shares of the expenditure's own benefit**, never dollar levels.
-The level always comes from the published expenditure total in
-``JCT_TAX_EXPENDITURES``; this module only supplies shape. That split is
-deliberate: the shape is the thing the module was missing, and reconstructing
-the level from SOI as well would silently replace published expenditure
-figures with a bottom-up estimate that disagrees with them (see the module's
-own ``salt`` check in ``tests/test_tax_expenditure_units.py``, where SOI times
-the statutory schedule reproduces the *capped* SALT expenditure to 0.1% but
-puts the *uncapped* one 25% below the published record).
+The level always comes from the yearly amount in ``JCT_TAX_EXPENDITURES``; this
+module only supplies shape. That split is deliberate: the shape is the thing the
+module was missing, and reconstructing the level from SOI as well would silently
+replace those amounts with a bottom-up estimate that disagrees with some of them
+(see the module's own ``salt`` check in ``tests/test_tax_expenditure_units.py``,
+where SOI times the statutory schedule reproduces the *capped* SALT expenditure
+to 0.1% but puts the *uncapped* one 25% below the amount once on record).
 
 Marginal rates
 --------------
@@ -116,17 +115,16 @@ CAP_INDEXATION_VINTAGE = BaselineVintage.CBO_FEB_2024
 
 #: What the price leg of an indexed limit is, and what it is *not*.
 #:
-#: CBO indexes Option 56's limits with the chained CPI-U. The repository
-#: carries no chained-CPI-U series -- ``baseline.py``'s price variable is the
-#: PCE price index and ``data/fred_data.py`` fetches only GDP, unemployment and
-#: the 10-year yield -- so the baseline's own inflation path stands in for it.
-#: Over 2028-2034 CBO projects both near 2.0% (the CPI-U runs about 0.3pp above
-#: each), so the substitution is worth a few basis points a year on the limit.
-#: It is recorded here rather than buried because it is the one input in the
-#: indexation path that is not the series the source names.
+#: CBO indexes Option 56's limits with the chained CPI-U. The baseline object
+#: this reads carries one price variable, the PCE price index, and that stands in
+#: for it. CBO's own chained CPI-U is on file as well, in the parameter schedule
+#: (``cbo_tax_parameters.py``, variable ``tp_c_cpi_u``), and the two grow almost
+#: alike: by 16.7% and 16.9% from 2026 to 2034 in the June 2024 edition. So the
+#: substitution is worth very little. It is recorded here because it is the one
+#: input in the indexation path that is not the series the source names.
 CAP_INDEXATION_SERIES_NOTE = (
     "baseline price inflation (PCE), standing in for the chained CPI-U the "
-    "source names; the repository carries no chained-CPI-U series"
+    "source names; CBO's projections of the two grow almost alike"
 )
 
 

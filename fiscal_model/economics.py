@@ -1,8 +1,9 @@
 """
 Economic Feedback Module
 
-Calculates macroeconomic effects of fiscal policies for dynamic scoring,
-including GDP, employment, and interest rate impacts.
+The library's older dynamic model: what a policy does to output, jobs, interest
+rates and revenue. Only ``score_policy(dynamic=True)`` runs it. The website, the
+API and the Ask assistant report ``dynamic_view.py`` instead.
 """
 
 import logging
@@ -16,16 +17,13 @@ from .constants import (
     CAPITAL_ELASTICITY,
     CAPITAL_SHARE,
     CROWDING_OUT_BASE,
-    DEFAULT_ETI,
     INVESTMENT_ELASTICITY,
     JOBS_PER_GDP_PERCENT,
-    LABOR_SHARE,
     LABOR_SUPPLY_ELASTICITY,
     MARGINAL_REVENUE_RATE,
     SPENDING_MULTIPLIER_BASE,
     SPENDING_MULTIPLIER_DECAY,
     TAX_MULTIPLIER_BASE,
-    TFP_GROWTH,
     TRANSFER_MULTIPLIER_BASE,
 )
 from .policies import Policy, PolicyType, SpendingPolicy, TaxPolicy, TransferPolicy
@@ -75,19 +73,19 @@ class DynamicEffects:
         return np.mean(self.employment_change)
 
 
-#: IRS SOI tax year the labour-supply affected share is read from (the latest
-#: year ``IRSSOIData`` loads, and the base year the generic scorer reads).
+#: IRS SOI tax year the labor supply effect's income share is read from (the
+#: latest year ``IRSSOIData`` loads, and the base year the generic scorer reads).
 AFFECTED_SHARE_SOI_YEAR = 2023
 
-#: Policy types whose rate reaches no individual's marginal rate on labour
-#: income. A corporate, capital-gains or estate rate works through the return
-#: to capital, which this model's capital block prices (and does not pass to
-#: GDP); it has no labour-supply margin.
+#: Policy types whose rate is nobody's marginal rate on labor income, so they have
+#: no labor supply effect. A corporate or capital gains rate has a capital effect
+#: instead, which reaches output through the capital share. An estate tax rate has
+#: neither.
 _NO_LABOR_MARGIN = frozenset(
     {PolicyType.CORPORATE_TAX, PolicyType.CAPITAL_GAINS_TAX, PolicyType.ESTATE_TAX}
 )
 
-#: Policy types whose rate is a marginal rate on labour income, so the
+#: Policy types whose rate is a marginal rate on labor income, so the
 #: affected share is the income of the filers the threshold reaches.
 _LABOR_MARGIN = frozenset({PolicyType.INCOME_TAX, PolicyType.PAYROLL_TAX})
 
@@ -95,7 +93,7 @@ _LABOR_MARGIN = frozenset({PolicyType.INCOME_TAX, PolicyType.PAYROLL_TAX})
 def labor_supply_affected_share(policy: TaxPolicy) -> float:
     """Share of income whose marginal tax rate ``policy.rate_change`` moves.
 
-    R9 (``planning/lanes/R9_economic_model_supply_weighting.md``). The labour
+    R9 (``planning/lanes/R9_economic_model_supply_weighting.md``). The labor
     supply channel used to multiply *all* of nominal GDP by ``-rate_change x
     elasticity``, so +2.6 points above $400,000 moved everyone's hours. The
     weight is the AGI of returns above ``affected_income_threshold`` over all
@@ -103,7 +101,7 @@ def labor_supply_affected_share(policy: TaxPolicy) -> float:
     :meth:`IRSSOIData.get_filers_by_bracket`, the same reader the generic
     scorer uses, so no new constant enters. A zero threshold is 1.0.
 
-    Corporate, capital-gains and estate rates have no labour margin (0.0).
+    Corporate, capital-gains and estate rates have no labor margin (0.0).
     Any other type keeps the old economy-wide weight of 1.0.
     """
     policy_type = getattr(policy, "policy_type", None)
@@ -131,18 +129,19 @@ def _soi_agi_share_above(threshold: float) -> float:
 
 class EconomicConditions:
     """
-    Economic conditions that affect fiscal multipliers.
+    Economic conditions that change the model's multipliers.
 
-    Based on empirical research showing multipliers vary with:
-    - Output gap (slack in economy)
-    - Monetary policy stance (ZLB constraint)
-    - Exchange rate regime
-    - Debt levels
+    Three of the four are read: the output gap, whether interest rates are at the
+    zero lower bound, and federal debt as a share of GDP. ``unemployment_rate``
+    describes the case and changes nothing.
 
-    References:
-    - Auerbach & Gorodnichenko (2012): Multipliers larger in recessions
-    - Christiano, Eichenbaum & Rebelo (2011): ZLB increases multipliers
-    - Blanchard & Leigh (2013): IMF underestimated multipliers in 2010-11
+    The papers behind the direction of the first two adjustments:
+    - Auerbach & Gorodnichenko (2012): multipliers are larger in recessions
+    - Christiano, Eichenbaum & Rebelo (2011): and at the zero lower bound
+    - Blanchard & Leigh (2013): forecasts made early in the financial crisis
+      assumed multipliers that were too small
+
+    The size of every adjustment is this module's own.
     """
 
     def __init__(self,
@@ -182,23 +181,20 @@ class EconomicConditions:
 
 class EconomicModel:
     """
-    Economic model for dynamic scoring.
+    The library's older dynamic model, which no page, API route or Ask answer
+    reports. ``docs/METHODOLOGY.md`` ("Two dynamic engines, and which surface
+    reads which") compares it with the view they do report.
 
-    Incorporates key channels through which fiscal policy affects the economy:
-    1. Aggregate demand effects (short-run)
-    2. Labor supply effects
-    3. Saving and investment effects
-    4. Interest rate effects
+    A policy reaches output in four ways:
+    1. Demand, through a multiplier that fades
+    2. Labor supply, for income and payroll tax rates
+    3. The capital stock, for corporate and capital gains rates
+    4. Interest rates on added debt, which lower investment (spending only)
 
-    Based on CBO's approach to dynamic analysis.
-
-    KEY IMPROVEMENT: Multipliers now vary with economic conditions.
-
-    Multiplier estimates by condition (from empirical literature):
-    - Normal times: Spending ~1.0, Tax cuts ~0.5
-    - Recession: Spending ~1.5-2.0, Tax cuts ~0.8-1.0
-    - At ZLB: Spending ~2.0+, Tax cuts ~1.0+
-    - Overheating: Spending ~0.5, Tax cuts ~0.3 (crowding out dominates)
+    The multipliers depend on ``EconomicConditions``. ``get_multiplier_summary``
+    returns the ones in use, and METHODOLOGY's "Spending Multipliers" lists them
+    for the four named conditions. A ``SpendingPolicy`` uses its own
+    ``gdp_multiplier`` whatever the conditions.
     """
 
     def __init__(self, baseline: BaselineProjection,
@@ -207,25 +203,19 @@ class EconomicModel:
         self.years = baseline.years
         self.conditions = conditions or EconomicConditions.normal_times()
 
-        # Base parameters (adjusted by conditions below). All values are
-        # sourced from constants.py so the default dynamic path has a single,
-        # citable source of truth (see constants.py "Fiscal Multipliers").
+        # Parameters before the adjustment for conditions below. constants.py says
+        # what stands behind each one.
         self._base_params = {
-            # Base multipliers (adjusted for conditions) — CBO-conventional
+            # Multipliers in normal times
             'spending_multiplier_base': SPENDING_MULTIPLIER_BASE,
             'tax_multiplier_base': TAX_MULTIPLIER_BASE,
             'transfer_multiplier_base': TRANSFER_MULTIPLIER_BASE,
             'spending_multiplier_decay': SPENDING_MULTIPLIER_DECAY,
 
-            # Supply-side elasticities
+            # Supply side
             'labor_supply_elasticity': LABOR_SUPPLY_ELASTICITY,
             'capital_elasticity': CAPITAL_ELASTICITY,
-            'eti': DEFAULT_ETI,
-
-            # Production function
-            'labor_share': LABOR_SHARE,
             'capital_share': CAPITAL_SHARE,
-            'tfp_growth': TFP_GROWTH,
 
             # Interest rate effects
             'crowding_out_base': CROWDING_OUT_BASE,
@@ -240,40 +230,36 @@ class EconomicModel:
 
     def _adjust_for_conditions(self) -> dict:
         """
-        Adjust model parameters based on economic conditions.
+        Adjust the parameters for the economic conditions.
 
-        Key relationships from empirical literature:
-        1. Multipliers higher when output gap is negative (slack)
-        2. Multipliers higher at ZLB (no monetary offset)
-        3. Crowding out higher when debt is high
-        4. Labor supply effects larger when unemployment is high
+        1. Multipliers are larger when output is below potential, and smaller above it
+        2. Multipliers are larger at the zero lower bound, and crowding out smaller
+        3. Multipliers are smaller when debt is high, and crowding out larger
         """
         params = self._base_params.copy()
         cond = self.conditions
 
         # === MULTIPLIER ADJUSTMENTS ===
 
-        # Output gap effect: Larger multipliers in recessions
-        # Based on Auerbach & Gorodnichenko (2012)
-        # Multiplier ~1.5-2.0 in recessions vs ~0.5 in expansions
+        # Output gap: larger in recessions (direction: Auerbach & Gorodnichenko 2012)
         if cond.output_gap < -0.02:
-            # Deep recession: big multiplier boost
+            # Recession
             gap_adjustment = 1.5
         elif cond.output_gap < 0:
-            # Mild recession: moderate boost
-            gap_adjustment = 1.0 + abs(cond.output_gap) * 15  # scales up to 1.3
+            # Mild recession: rises to 1.3 as the gap nears 2%
+            gap_adjustment = 1.0 + abs(cond.output_gap) * 15
         elif cond.output_gap > 0.01:
-            # Overheating: reduced multipliers (crowding out)
+            # Overheating
             gap_adjustment = 0.7
         else:
             # Normal: baseline
             gap_adjustment = 1.0
 
-        # ZLB effect: No monetary offset when at zero lower bound
-        # Christiano et al. (2011): Multiplier can be 2-3x higher at ZLB
+        # Zero lower bound: the Federal Reserve does not offset the change
+        # (direction: Christiano, Eichenbaum & Rebelo 2011)
         zlb_adjustment = 1.5 if cond.at_zlb else 1.0
 
-        # High debt reduces multiplier (Ricardian concerns, interest rates)
+        # High debt lowers the multiplier (more private saving, higher interest rates)
         debt_adjustment = max(0.7, 1.0 - (cond.debt_to_gdp - 0.6) * 0.2)
 
         # Combined adjustment
@@ -422,9 +408,9 @@ class EconomicModel:
             weight_demand = max(0.2, 1 - 0.1 * i)  # Decay demand importance
             weight_supply = 1 - weight_demand
 
-            # Labour and capital, each to first order: dln Y = (1 - alpha) dln L
-            # is already folded into ``labor_effect``; dln Y = alpha dln K adds
-            # the capital term with the repository's capital share.
+            # Capital adds to output by its share, dln Y = alpha dln K. The labor
+            # effect is added whole, which is more than dln Y = (1 - alpha) dln L
+            # would give.
             supply_gdp = (
                 labor_effect[i] + self.params['capital_share'] * capital[i]
             ) * self.baseline.nominal_gdp[i]
@@ -434,7 +420,7 @@ class EconomicModel:
             gdp_pct[i] = gdp_level[i] / self.baseline.nominal_gdp[i] * 100
 
         # Employment effects
-        employment = gdp_pct / 100 * JOBS_PER_GDP_PERCENT  # Rough: 1% GDP = 1.5M jobs
+        employment = gdp_pct / 100 * JOBS_PER_GDP_PERCENT  # 1% of output = 1.5M jobs
         hours = labor_effect * 100  # Convert to percent
 
         investment = capital * self.baseline.nominal_gdp * 0.18  # Investment ~18% of GDP
@@ -584,34 +570,3 @@ class EconomicModel:
             'interest_rate_change': np.cumsum(budget_effect) / 100 * self.params['crowding_out'],
             'revenue_feedback': revenue_fb,
         }
-
-    def get_long_run_effects(self, policy: Policy,
-                            budget_effect: np.ndarray,
-                            years_out: int = 20) -> dict:
-        """
-        Estimate long-run (steady-state) effects beyond the budget window.
-
-        Useful for understanding full policy impacts.
-        """
-        # Calculate 10-year effects first
-        effects = self.calculate_effects(policy, budget_effect)
-
-        # Extrapolate to long run
-        # GDP effect converges to supply-side effect
-        if isinstance(policy, TaxPolicy):
-            # Long-run GDP effect from labor and capital changes
-            labor_effect = effects.labor_force_change[-1] / 100
-            capital_effect = effects.capital_stock_change[-1] / 100
-
-            long_run_gdp = (self.params['labor_share'] * labor_effect +
-                           self.params['capital_share'] * capital_effect)
-        else:
-            # Other policies: effect decays to zero
-            long_run_gdp = effects.gdp_percent_change[-1] * 0.5
-
-        return {
-            'long_run_gdp_percent': long_run_gdp,
-            'long_run_employment': long_run_gdp * 1.5,  # Okun's law
-            'steady_state_year': self.years[-1] + 10,
-        }
-

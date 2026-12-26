@@ -20,9 +20,11 @@ Known limits:
 
 - The first request after idle waits about 6 seconds while the engine warms up.
   After that, a preset scores in about 0.2 seconds.
-- Ask's daily cost cap is kept in SQLite under `/tmp`, and the request rate limit
-  in memory, so each running instance keeps its own count. Under load neither is
-  a hard ceiling until they move to shared storage (planned with FPC-12).
+- The request rate limit is kept in memory, so each running instance keeps its
+  own count. Ask's daily cost cap is counted per instance too, in SQLite under
+  `/tmp`, unless a shared Redis store is set (`UPSTASH_REDIS_REST_URL` and
+  `UPSTASH_REDIS_REST_TOKEN`, or Vercel's `KV_REST_API_URL` and
+  `KV_REST_API_TOKEN`). A count per instance is not a hard ceiling under load.
 
 Check locally from the repository root:
 

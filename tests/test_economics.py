@@ -6,6 +6,8 @@ condition-adjusted multipliers, calculate_effects for TaxPolicy and
 SpendingPolicy, DynamicEffects properties, and interest rate effects.
 """
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -220,6 +222,50 @@ class TestGetMultiplierSummary:
         assert 'output_gap' in cond
         assert 'at_zlb' in cond
         assert 'debt_to_gdp' in cond
+
+
+# =============================================================================
+# What docs/METHODOLOGY.md says about this model ("State-Dependent Multipliers")
+# =============================================================================
+
+METHODOLOGY = Path(__file__).resolve().parents[1] / "docs" / "METHODOLOGY.md"
+
+
+class TestMethodologyDescribesTheModel:
+    @pytest.mark.parametrize(
+        ("label", "conditions"),
+        [
+            ("Normal times", EconomicConditions.normal_times()),
+            ("Recession:", EconomicConditions.recession()),
+            ("Deep recession:", EconomicConditions.deep_recession()),
+            ("Overheating:", EconomicConditions.overheating()),
+        ],
+    )
+    def test_the_multiplier_table(self, baseline, label, conditions):
+        rows = METHODOLOGY.read_text(encoding="utf-8").splitlines()
+        row = next(line for line in rows if line.startswith(f"| {label}"))
+        printed = [float(cell) for cell in row.strip("| ").split("|")[1:]]
+        summary = EconomicModel(baseline, conditions).get_multiplier_summary()
+        computed = [
+            summary["spending_multiplier"],
+            summary["tax_multiplier"],
+            summary["transfer_multiplier"],
+        ]
+        assert printed == pytest.approx(computed, abs=0.0051)
+
+    def test_lasting_spending_lowers_output_from_the_sixth_year(self, model_normal):
+        text = " ".join(METHODOLOGY.read_text(encoding="utf-8").split())
+        assert "output falls below the baseline from the sixth year" in text
+        program = SpendingPolicy(
+            name="Lasting program",
+            description="the same amount every year",
+            policy_type=PolicyType.DISCRETIONARY_NONDEFENSE,
+            start_year=2025,
+            duration_years=10,
+            annual_spending_change_billions=100.0,
+        )
+        effects = model_normal.calculate_effects(program, np.full(10, 100.0))
+        assert (effects.gdp_level_change > 0).tolist() == [True] * 5 + [False] * 5
 
 
 # =============================================================================

@@ -7,10 +7,12 @@ state-level taxation.  TCJA (2017) capped this deduction at $10,000; P.L. 119-21
 sec. 70120 raised the cap to $40,000 for 2025-2029, phased down for incomes above
 $500,000, before it returns to $10,000 in 2030.
 
-``compute_salt_lift`` prices lifting the cap against that current-law path,
-filer by filer through IRS SOI Table 2.1's SALT distribution.
-``compute_salt_interaction`` is the older representative-itemizer method and
-takes both caps as arguments.
+``compute_salt_lift`` prices lifting the cap against that current-law path. It
+reads each state's own SALT claims in ten income classes, from IRS SOI Historic
+Table 2 for tax year 2022. The site's States page uses it.
+``compute_salt_interaction`` is the older method. It follows one average
+itemizer per state and takes both caps as arguments. The older Streamlit app
+uses it.
 
 Key calculations:
 - For itemizing filers: federal_taxable_income -= min(actual_salt, salt_cap)

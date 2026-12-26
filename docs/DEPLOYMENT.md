@@ -1,6 +1,6 @@
 # Deployment and Operations
 
-This project now treats runtime selection as an explicit deployment concern rather than an implicit default.
+The live site, https://fiscal.lwilsesamson.com, is the Next.js app in `web/` on Vercel, with the scoring engine behind it ([engine/README.md](../engine/README.md)). This guide covers the Python runtime, the checks that run on GitHub, and the older Streamlit app, which still runs but is no longer updated.
 
 ## Supported Python Versions
 
@@ -42,12 +42,7 @@ docker compose up --build
 # API http://localhost:8000/docs
 ```
 
-Regenerate the lockfile after changing `requirements.txt` (Python 3.12 recommended):
-
-```bash
-pip install pip-tools
-python scripts/compile_requirements_lock.py
-```
+After changing `requirements.txt`, regenerate the lockfile with `uv` on Python 3.12. [CONTRIBUTING.md](../CONTRIBUTING.md#reproducible-installs-via-requirements-locktxt) has the commands.
 
 ## CI and Smoke Checks
 
@@ -107,7 +102,7 @@ Keep all three aligned when adding runtime dependencies.
 Important current examples:
 
 - `openpyxl` is required for Excel export paths exercised by the test suite
-- `requirements-lock.txt` must be regenerated with `pip-compile` from Python `3.12` when `requirements.txt` changes
+- `requirements-lock.txt` must be regenerated on Python `3.12` when `requirements.txt` changes
 
 ## Runtime Logging
 
@@ -144,11 +139,15 @@ The tab promotes `st.secrets["ANTHROPIC_API_KEY"]` to `os.environ` on first rend
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `ASSISTANT_DAILY_COST_CAP_USD` | `5.00` | Hard daily cap across all visitors. Past this, new requests get a friendly "budget exhausted" message until UTC midnight. |
+| `ASSISTANT_DAILY_COST_CAP_USD` | `5.00` | Daily cap on spending across all visitors. Past this, new requests get a friendly "budget exhausted" message until UTC midnight. |
 | `ASSISTANT_SESSION_MESSAGE_CAP` | `20` | Per-session turn cap. |
+| `ASSISTANT_SESSION_DAILY_CAP` | `30` | Answers to one session per UTC day. |
 | `ASSISTANT_COOLDOWN_SECONDS` | `3` | Minimum spacing between turns from the same session. |
+| `ASSISTANT_TURN_RESERVATION_USD` | `0.10` | Booked against the daily cap before a turn starts, then replaced by what the turn cost. |
 | `ASSISTANT_DISABLED` | unset | Set to `1` to disable the assistant entirely (kill switch). |
 | `ASSISTANT_USAGE_DB` | (auto) | Sqlite path for the `assistant_events` ledger; falls back to `:memory:` on read-only filesystems. |
+
+The caps are counted in that sqlite file. A host that runs several copies of the server, such as Vercel, gives each copy its own file, so the daily cap holds per copy. To make one count for all of them, set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`, or the names Vercel sets, `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
 
 ### Admin dashboard
 
@@ -168,7 +167,7 @@ Costs roughly $0.04 and verifies the streaming tool loop, citation discipline, t
 
 1. Verify `.python-version` is still aligned with the intended deploy target.
 2. Confirm Streamlit Cloud advanced settings are set to Python `3.12`.
-3. If dependencies changed, regenerate `requirements-lock.txt` with `pip-compile` on Python `3.12`.
+3. If dependencies changed, regenerate `requirements-lock.txt` on Python `3.12` ([steps](../CONTRIBUTING.md#reproducible-installs-via-requirements-locktxt)).
 4. Run `python scripts/run_validation_dashboard.py` in the deployment runtime; confirm the runtime line is `[ok]`.
 5. Run `python scripts/check_readiness.py --strict` or check `/readiness`. Production should ship with `verdict == "ready"`; live FRED or a warm cache is preferred, with a fresh bundled FRED seed as the deterministic offline path.
 6. Check `/health` after deploy and confirm `components.runtime.status == "ok"`. The `components.assistant` block reports `status: "ok"` when `ANTHROPIC_API_KEY` is configured and the knowledge corpus is present; "degraded" is non-blocking.

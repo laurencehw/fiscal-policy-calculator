@@ -155,13 +155,13 @@ def render_settings_tab(
         with st_module.expander("Data & methodology"):
             _seed_widget_default(st_module, KEY_SETTING_USE_REAL_DATA, True)
             use_real_data = st_module.checkbox(
-                "Use real IRS/FRED data",
+                "Use IRS income data",
                 key=KEY_SETTING_USE_REAL_DATA,
                 help=(
-                    "When enabled, the model auto-populates taxpayer counts and "
-                    "income levels from IRS Statistics of Income tables, and GDP "
-                    "from the St. Louis Fed (FRED). When disabled, uses CBO-based "
-                    "hardcoded estimates."
+                    "When on, the app reads how many taxpayers a change reaches, "
+                    "and their incomes, from IRS Statistics of Income tables. When "
+                    "off, it uses a rough rule based on CBO's projection of income "
+                    "tax receipts."
                 ),
             )
 
@@ -226,9 +226,9 @@ def render_settings_tab(
 
             st_module.markdown("---")
             st_module.caption(
-                "**Methodology:** CBO-style static scoring with behavioral "
-                "adjustments (ETI = 0.25). Data from IRS SOI, FRED, and "
-                "CBO Baseline Projections. "
+                "**Methodology:** conventional scoring with behavioral "
+                "responses (an elasticity of 0.25 for income tax rates). Data "
+                "from IRS Statistics of Income and CBO's baseline projections. "
                 "[Full methodology →](https://github.com/laurencehw/fiscal-policy-calculator/blob/main/docs/METHODOLOGY.md)"
             )
 

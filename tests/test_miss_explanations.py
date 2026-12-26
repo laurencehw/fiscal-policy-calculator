@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import ast
 import copy
+import json
 from collections.abc import Callable
 from typing import Any
 
 import pytest
 
+from fiscal_model.data.capital_gains import CapitalGainsBaseline
 from fiscal_model.validation import miss_explanations as miss_mod
+from fiscal_model.validation.cbo_scores import KNOWN_SCORES
 from fiscal_model.validation.miss_explanations import (
     CAUSE_GAP_KIND,
     DATA_PATH,
@@ -32,6 +35,7 @@ from fiscal_model.validation.miss_explanations import (
     row_text,
     untraced_numbers,
 )
+from fiscal_model.validation.scenarios import CAPITAL_GAINS_VALIDATION_SCENARIOS
 
 
 def _valid_data() -> dict[str, Any]:
@@ -82,19 +86,16 @@ def test_committed_file_has_no_problems_and_no_untraced_numbers() -> None:
 #: Entries the owner has not approved. Only the owner moves a row out of this
 #: set, so a change here needs the owner's word, not a reviewer's.
 #: A new qualifying row arrives as a draft and must be added here until the owner
-#: approves it. ``eliminate_salt`` and ``extend_tcja_amt`` were approved on
-#: 2026-12-07 and rewritten on 2026-12-24, when both rows began to be worked out
-#: instead of typed in. The other two passed 15% the same day for the same reason
-#: (planning/lanes/REVIEW_older_figures.md).
-STILL_DRAFT: frozenset[str] = frozenset(
-    {"ctc_extension", "eliminate_salt", "extend_tcja_amt", "repeal_salt_cap"}
-)
+#: approves it. The set is empty since 2026-12-25.
+STILL_DRAFT: frozenset[str] = frozenset()
 
 #: Everything else was approved on 2026-12-07. The first six are lane BL1's four
 #: rows and lane BL2's two. The next two passed 15% when the income-class fix
-#: landed (planning/lanes/REVIEW_income_class_split.md). The other thirteen were
-#: quoted in pull requests 402, 404, 405, 406, 407, 410 and 412, and the owner's
-#: merge approved them.
+#: landed (planning/lanes/REVIEW_income_class_split.md). The other seventeen were
+#: quoted in pull requests 402, 404, 405, 406, 407, 410, 412 and 413, and the
+#: owner's merge approved them. ``eliminate_salt`` and ``extend_tcja_amt`` had
+#: other words, approved on 2026-12-07, until both rows began to be worked out
+#: instead of typed in.
 APPROVED_LATER = {
     "keep_car_loan_deduction": "2026-12-21",
     "keep_overtime_deduction": "2026-12-21",
@@ -108,14 +109,18 @@ APPROVED_LATER = {
     "biden_estate_reform": "2026-12-23",
     "corporate_15_current_law": "2026-12-23",
     "corporate_28_current_law": "2026-12-23",
+    "ctc_extension": "2026-12-25",
     "double_enforcement": "2026-12-24",
+    "eliminate_salt": "2026-12-25",
     "employer_health_limit_median": "2026-12-23",
     "export_deduction_repeal": "2026-12-23",
+    "extend_tcja_amt": "2026-12-25",
     "foreign_profits_full_rate": "2026-12-23",
     "gains_at_death_no_exemption": "2026-12-23",
     "pl119_21_amt_exemption": "2026-12-23",
     "pl119_21_estate_gift_exemption": "2026-12-23",
     "pl119_21_salt_cap_40k": "2026-12-23",
+    "repeal_salt_cap": "2026-12-25",
     "steel_tariff_25": "2026-12-24",
 }
 
@@ -602,28 +607,87 @@ def test_a_calculator_limit_is_always_listed_first() -> None:
             assert "calculator_limit" not in kinds[first_other:], row_id
 
 
+def _scorecard_row(policy_id: str) -> dict[str, Any]:
+    """One row of the exported scorecard, which is what the notes are read beside."""
+    entries = json.loads(
+        (REPO_ROOT / "site_data/validation/scorecard.json").read_text(encoding="utf-8")
+    )["entries"]
+    return next(row for row in entries if row["policy_id"] == policy_id)
+
+
+def _cause(row_id: str, code: str) -> dict[str, Any]:
+    """The first cause of a note that carries ``code``."""
+    entry = explanation_for(row_id)
+    assert entry is not None, row_id
+    return next(cause for cause in entry["causes"] if cause["code"] == code)
+
+
 def test_corporate_28_note_claim_that_the_model_falls_between_tax_foundation_and_pwbm_holds():
     """The biden_corporate_28 note says the rate-only score falls between TF and PWBM."""
-    import json
-    from pathlib import Path
-
-    scorecard = json.loads(
-        (Path(__file__).resolve().parents[1] / "site_data/validation/scorecard.json").read_text()
-    )
-
-    def walk(node):
-        if isinstance(node, dict):
-            if node.get("policy_id") == "biden_corporate_28":
-                yield node
-            for value in node.values():
-                yield from walk(value)
-        elif isinstance(node, list):
-            for value in node:
-                yield from walk(value)
-
-    row = next(walk(scorecard))
+    row = _scorecard_row("biden_corporate_28")
     assert row["budget_window"] == "FY2025-2034"
     assert -1093.0 <= row["model_10yr_billions"] <= -935.8
+
+
+def test_corporate_15_note_describes_a_point_of_cut_as_the_calculator_prices_it() -> None:
+    """The note says how much more a point of cut costs than a point of rise brings in.
+
+    Until 2026-12-26 it said that both were priced alike, which stopped being true
+    when the response began to follow the new rate.
+    """
+    cut = _scorecard_row("trump_corporate_15")
+    rise = _scorecard_row("biden_corporate_28")
+    assert cut["scored_window"] == rise["scored_window"]
+    ratio = (cut["model_10yr_billions"] / 6) / (-rise["model_10yr_billions"] / 7)
+
+    note = _cause("trump_corporate_15", "base_definition_gap")
+    assert f"about {100 * (ratio - 1):.0f} percent more" in note["summary"]
+
+    # Four published totals over FY2025-2034: two of the rise to 28 percent, which
+    # set what a point is worth here, and the two ends of this row's range.
+    published = [(935.8, 7), (1093.0, 7)] + [
+        (cut[end], 6) for end in ("published_range_high_billions", "published_range_low_billions")
+    ]
+    for total, points in published:
+        assert f"${total / points:.1f} billion" in note["share_note"], total
+
+
+def test_the_two_penn_wharton_gains_notes_say_the_amount_of_gains_is_typed_in() -> None:
+    """A typed-in $100 billion a year sits where IRS data have several times as much.
+
+    When the two rows read the IRS data instead, both notes have to change.
+    """
+    irs = CapitalGainsBaseline()
+    measured = {
+        year: sum(b.realizations_billions for b in irs.get_brackets_above_threshold(year, 1_000_000))
+        for year in (2022, 2023)
+    }
+    for row_id in ("pwbm_39_with_stepup", "pwbm_39_no_stepup"):
+        typed_in = CAPITAL_GAINS_VALIDATION_SCENARIOS[row_id]["baseline_realizations_billions"]
+        summary = _cause(row_id, "base_definition_gap")["summary"]
+        assert f"typed in at ${typed_in:.0f} billion a year" in summary, row_id
+        for year, billions in measured.items():
+            assert f"${billions:.1f} billion in {year}" in summary, row_id
+
+
+def test_the_one_point_note_names_the_projection_as_well_as_the_years() -> None:
+    """Two rows score one reform over the same ten years and differ by the projection.
+
+    The note gave the years as the only cause until 2026-12-26. CBO's own two
+    estimates put that part at $104.0 billion, less than half of the row's gap.
+    """
+    row = _scorecard_row("illustrative_1pp_all")
+    same_reform = _scorecard_row("cbo_opt45_all_rates_1pp")
+    assert row["scored_window"] == same_reform["scored_window"] == "FY2025-2034"
+    assert KNOWN_SCORES["illustrative_1pp_all"].scoring_vintage is None
+    assert KNOWN_SCORES["cbo_opt45_all_rates_1pp"].scoring_vintage == "cbo_feb_2024"
+
+    from_the_years = same_reform["official_10yr_billions"] - row["official_10yr_billions"]
+    from_the_projection = row["model_10yr_billions"] - same_reform["model_10yr_billions"]
+    assert f"${-from_the_years:.1f} billion" in _cause("illustrative_1pp_all", "window_shift")["share_note"]
+    assert from_the_projection < from_the_years < 0
+    assert -from_the_years < 0.5 * -row["difference_billions"]
+    _cause("illustrative_1pp_all", "baseline_vintage")
 
 
 def test_baseline_law_and_vintage_are_separate_kinds() -> None:
@@ -639,11 +703,13 @@ def test_baseline_law_and_vintage_are_separate_kinds() -> None:
         for cause in entry["causes"]
     ]
     # Ten until 2026-12-23, when the notes on amt_repeal_current_law and
-    # pl119_21_estate_gift_exemption were approved with five others.
-    assert codes.count("baseline_vintage") == 12
+    # pl119_21_estate_gift_exemption were approved with five others, and twelve
+    # until 2026-12-26, when the note on illustrative_1pp_all was corrected.
+    assert codes.count("baseline_vintage") == 13
     # Five until 2026-12-24, when the notes on the steel tariff, on the 2025
     # budget's money for the IRS and on ending the SALT deduction were rewritten.
     assert codes.count("baseline_law") == 2
-    # Six until 2026-12-24, when the note on extending the 2017 law's AMT relief was
-    # rewritten.
-    assert codes.count("window_shift") == 5
+    # Five on 2026-12-24, when the note on extending the 2017 law's AMT relief was
+    # rewritten, and six again when the one on extending the 2017 child credit was
+    # approved the next day.
+    assert codes.count("window_shift") == 6

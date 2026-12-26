@@ -122,7 +122,7 @@ SIGN_CONVENTION = (
 # ship in share URLs — they just are not in the registry because the registry
 # is keyed on presets the scoring engine can run.
 #
-# There used to be four. The other two were the steel/aluminium and reciprocal
+# There used to be four. The other two were the steel/aluminum and reciprocal
 # tariffs, which are *not* score-only at all: they have PRESET_POLICIES rows,
 # and only a label spelling mismatch between the two dictionaries made them
 # look score-only (and, more damagingly, left both presets showing no official

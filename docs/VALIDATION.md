@@ -2,7 +2,7 @@
 
 > **Fiscal Policy Calculator — Comparison to Official CBO/JCT Estimates**
 >
-> Last Updated: December 24, 2026 (the published count and both calibrated tiers, after `planning/lanes/REVIEW_older_figures.md`)
+> Last Updated: December 25, 2026 (the range rows, sections 8 to 11 and the closing sections; the averages are those of December 24, after `planning/lanes/REVIEW_older_figures.md`)
 
 ---
 
@@ -91,7 +91,7 @@ Live figures: `python scripts/cold_holdout.py`. Rows are the `Generic` category 
 
 #### The CBO Options battery (Phase B)
 
-Fifteen of the 26 cases come from CBO, *Options for Reducing the Deficit: 2025 to 2034* ([publication 60557](https://www.cbo.gov/publication/60557), December 2024; reposted with updates October 2025) — 76 independently scored single-provision options, the largest such published set that exists. They are extracted to `fiscal_model/data_files/validation/cbo_options_2025_2034.csv` (one row per option, from Table 1-1) and `..._alternatives.csv` (one row per reported line in each option's own table) by [`scripts/extract_cbo_options.py`](../scripts/extract_cbo_options.py), and classified in [`fiscal_model/validation/cbo_options.py`](../fiscal_model/validation/cbo_options.py).
+Fifteen of the 44 cases come from CBO, *Options for Reducing the Deficit: 2025 to 2034* ([publication 60557](https://www.cbo.gov/publication/60557), December 2024; reposted with updates October 2025) — 76 independently scored single-provision options, the largest such published set that exists. They are extracted to `fiscal_model/data_files/validation/cbo_options_2025_2034.csv` (one row per option, from Table 1-1) and `..._alternatives.csv` (one row per reported line in each option's own table) by [`scripts/extract_cbo_options.py`](../scripts/extract_cbo_options.py), and classified in [`fiscal_model/validation/cbo_options.py`](../fiscal_model/validation/cbo_options.py). Another 22 come from the volumes of 2018, 2020 and 2022, with 7, 7 and 8 rows (`planning/lanes/R3_tier1_battery.md`).
 
 **15 runnable alternatives across 12 options; 64 options out of scope, each with a one-line reason.** `tests/test_cbo_options.py` asserts the accounting closes, so no option is silently dropped. Reasons, tallied:
 
@@ -104,7 +104,7 @@ Fifteen of the 26 cases come from CBO, *Options for Reducing the Deficit: 2025 t
 
 Excluding Option 62 costs the battery its two largest payroll targets, and that is the point: scoring them would have measured bookkeeping, exactly what Tier 2's by-construction number already measures.
 
-**A leakage exclusion is not permanent, and Option 56 is the proof.** It was the third leakage case: the only path that could score a cap on the employer-health exclusion ran through `cap_employer_health`'s fitted annual. Lane L6 (PR #94) removed that dependency — a percentile cap is now the *published* expenditure level (`JCT_TAX_EXPENDITURES["employer_health"]`, $250B/yr) times a **share** read off a premium distribution — so nothing calibrated to a target sits in the path any more, and PR #100 promoted the option. Three things about the promotion are worth stating rather than assuming:
+**A leakage exclusion is not permanent, and Option 56 is the proof.** It was the third leakage case: the only path that could score a cap on the employer-health exclusion ran through `cap_employer_health`'s fitted annual. Lane L6 (PR #94) removed that dependency — a percentile cap is now the yearly cost of the exclusion (`JCT_TAX_EXPENDITURES["employer_health"]`, $250B a year) times a **share** read off a premium distribution — so nothing calibrated to a target sits in the path any more, and PR #100 promoted the option. The $250B was typed in without a source year and is applied in the option's first year, 2028, where JCT's December 2024 list has $256.3B ([JCX-48-24](https://www.jct.gov/publications/2024/jcx-48-24/), Table 1). Three things about the promotion are worth stating rather than assuming:
 
 - **One alternative, not three.** CBO's first two alternatives limit the income *and payroll* tax exclusion; the module carries the income-tax expenditure and has no payroll base, so scoring them would be a known base mismatch, not a prediction. 56.3 and 56.6 join `OUT_OF_SCOPE_ALTERNATIVES` per alternative. The third — *"Limit only the income tax exclusion … to the 50th percentile of premiums"* — is the one scored.
 - **The target is the deficit row, not the revenue row.** −$697B is CBO's bottom line ($709B of added revenue net of $12B of added mandatory outlays), read from report p. 66 (PDF p. 72). Note for whoever next touches the extractor: in `cbo_options_2025_2034_alternatives.csv` the *revenue sub-rows* of three-line options carry a mechanically negated `savings_*` figure, so 56.2/56.5/56.8 read as negative savings for a revenue increase. The `Decrease (−) in the deficit` rows are right, and this battery reads only those.
@@ -126,7 +126,7 @@ Worth stating plainly, because it is a negative result: **vintage matching moves
 
 #### Enacted-law replications (Phase D)
 
-Three of the 26 cases replicate laws that actually passed. They are components,
+Three of the 44 cases replicate laws that actually passed. They are components,
 not bills: the headline score of an enacted law is a *net* of provisions no
 single policy shape can construct, and scoring a total you cannot build is not a
 prediction. So each case takes the one component whose own annual level the CBO
@@ -213,11 +213,11 @@ recorded** rather than scored:
 |------|---------:|-------------------------------|
 | Inflation Reduction Act 2022 | -$90B | Every component the app can express routes through a module whose constant is calibrated to that same reform — the climate module's IRA-repeal annual is documented as fitted to the -$783B IRA-repeal target, and `repeal_corporate_amt`'s base constant is its own target divided by ten. Scoring it would be leakage, not prediction. |
 | Tax Relief for American Families and Workers Act 2024 (H.R. 7024) | +$0.4B | CBO's own table: +$117.5B of deficit in FY2024 netting to +$399M over 2024-2033, because a CTC expansion and R&D expensing are offset by barring new ERTC claims. A percentage error against a $0.4B net of $100B-scale components is uninformative whatever the model does. |
-| NDAA FY2025 (S. 4638) | +$0.178B | An authorization bill: CBO scores only $178M of mandatory retirement-benefit changes against $895B authorized. The scored quantity is three orders of magnitude below model resolution, and the $895B is not a budget effect at all. |
+| NDAA FY2025 (S. 4638) | +$13.2B | An authorization bill. CBO's October 2024 estimate counts $13.2B of direct spending over 2025-2034 ($0.2B of it in 2025), mainly from a loan program, military housing and a multiyear helicopter contract, and the calculator has no module for any of them. The $923.0B it authorizes is spent only if Congress appropriates it later. |
 
 #### The misses, grouped by cause
 
-> **Read this section with lane R2's withdrawals in hand.** Four of the rows the group masses below are computed over are no longer in the battery, because their targets are in no publication, and a fifth moved onto CBO publication 58164's own option. The causes are unchanged and the *arithmetic* is stale until the next wave recomputes it; the live figures are `python scripts/cold_holdout.py` (44 cases, mean 15.2%, median 12.3%, error mass 668.6 — it was 793.8 until PR #173 took 125.2 units off the corporate class alone) and the per-class block it prints. What R2 removed from this accounting is **109.1 units of mass that was never measuring the model** — it was measuring the distance to four numbers this repository had written down itself.
+> **Read this section with lane R2's withdrawals in hand.** Four of the rows the group masses below are computed over are no longer in the battery, because their targets are in no publication, and a fifth moved onto CBO publication 58164's own option. The causes are unchanged and the *arithmetic* is stale until the next wave recomputes it; the live figures are `python scripts/cold_holdout.py` and the per-class block it prints. What R2 removed from this accounting is **109.1 units of mass that was never measuring the model** — it was measuring the distance to four numbers this repository had written down itself.
 
 *This list describes the 26-row battery as it stood after Wave 7 (September 2026), with later notes added in place. For live figures use the tables above or `python scripts/cold_holdout.py`.*
 
@@ -228,7 +228,7 @@ Every miss is kept and carries a `known_limitations` note in the scorecard. Six 
 3. **Capital-gains behaviour at the top rate and at death (4 cases, 1.8-35.5%; mass 74.8, 19.9% of the tier).** **This was 405.6 units and 50.3% of the tier before Wave 4 and 80.9 after it; Wave 5 put 23.6 units back, on purpose, and Wave 7 took 22.5 out again — 21.3 of them the window and the rest, in the other direction, the decedent distribution.** Wave 2's L1 rebuilt the base, the elasticity unit and the gains-at-death stock; Wave 4's PR #108 built the carve-outs L1 left out — a realization-at-death proposal does not tax **spousal transfers, charitable bequests, the §121 residence exclusion, tangible personal property, or family-owned businesses that elect deferral**, and it applies the per-donor exclusion *after* all of those — plus a semi-log rate response at death. Wave 5's PR #116 then fixed the last stale input in the *rate* channel: the realizations base was IRS SOI tax year 2023, priced unchanged in every year of the window, and it is now grown with the accrued-gains stock it is a flow off (`R(t) = h·A(t)` at the module's own 5.8% net-worth CAGR, no new constant). That closed **34.3 of `cbo_opt47_ltcg_qdiv_2pp`'s 44.8 points, to 10.5%**, and moved the two Green Book rows from under to over, both pre-registered: `biden_capital_gains_39` 16.7% → **31.4%** and `treasury_capgains_39_plus_stepup_elim` 0.2% → **43.3%**. **Read the Treasury row's history in full: 217.5% before Wave 4, then 0.2%, now 43.3% — and the 0.2% was never accuracy.** Wave 4's own lane doc recorded it as two errors cancelling (the mechanism removes 87.2% of that row's death channel where the pre-registered hand path said 92.8%), and a stale base was the second of the two; Wave 5 removed it, so the row now reports its own residual instead of an offset. **Wave 7 measured the window offset properly and it is 28.7 of those 43.3 points, not the “about 17” this document used to state.** The old figure discounted the **rate channel only** — `359.02 × 0.844354 + 102.45 = 405.6`, which `scripts/window_offset_capgains.py` reproduces to the dollar — and missed two things: the death channel grows with the same 5.80% net-worth CAGR, and it does **not** grow proportionally. A uniform discount gives $86.5B where a re-score on FY2022–2031 gives **$65.8B**, because a fixed nominal per-donor exclusion is a step function whose bite moves faster than the stock it is subtracted from — the window offset and the ladder finding are the same defect seen twice. **The measurement is a re-score rather than a discount, and it needs no 2021 baseline**, because `CapitalGainsPolicy.estimate_static_revenue_effect` opens with `_ = baseline_revenue`: what this row needed was a **window**, not a **vintage**. PR #126 shipped it under the manifest's own supersede rule — `.v1` superseded, `.v2` registered on `scoring_window_first_year=2022` with the target unchanged at −$322.0B, entry commit before scoring commit, the `iija_2021_discretionary.v2` precedent exactly. The control is `biden_capital_gains_39`: same shape, same module, same frozen elasticities, an FY2025 target on the FY2025 window, and an offset of **exactly zero to the cent**. The row now reads **18.4%** on merged main — not the memo's 14.6%, because PR #132 landed in the same wave and raised this row's death channel from $102.45B to $109.24B. **And 18.4% is not accuracy either**: it is a net of Treasury booking $66.0B across FY2022–24 where the model books $6.1B (the model's enactment year is a $59.8B transitory revenue *loss* against Treasury's $7.7B gain) against $106.4B of over-prediction across FY2025–2031. What the window change removed is an accounting artefact; what is left is a shape disagreement, which is the point of making the change. **The same mechanism would take `iija_2021_discretionary` 18.2% → 0.3%** — $92.6B of its authority path outlays before the FY2025 window opens — and the memo publishes that number precisely so the decision not to take it is a visible choice: it is a second Tier 1 target decision, needs its own `.v3` row, and belongs to the owner. `cbo_opt51_gains_at_death` moved 19.3% → **20.3%** in Wave 7 (its earlier 8.4% was Wave 4's own registered regression, bought by taxing charitable bequests and small decedents' housing gains that no such regime reaches). Two findings from Wave 5 belong here. First, the **qualified-dividends hypothesis is refuted**: SOI Table 3.5's preferential columns exceed the whole year's realized gains in both vendored years (1.046 and 1.189), so they already contain qualified dividends, and adding a column would have double-counted $313-336B of base — the check ships as `soi_preferential_base_coverage.csv`. Second, inverting Option 47's published annuals for the semi-log coefficient gives 4.17 falling to 1.81 on a *flat* base — a path no scorekeeper's method produces, because it is the projection error being absorbed by the elasticity — against **3.17 / 3.01 / 3.12** on the projected base, either side of JCT's own published working coefficient of 3.1 (CRS R48562 p. 8) and the frozen Dowd–McClelland–Muthitacharoen 3.2727. **The five-class decedent ladder is gone, and replacing it proved that Wave 4 had named the wrong cause.** PR #132 fitted a piecewise-Pareto size distribution of net worth at death to the Distributional Financial Accounts' own percentile-group aggregates — every group's published aggregate reproduced to 1e-9, the level untouched at Poterba & Weisbenner's flow, only the shape changed — and read all three published carve-out ladders at each estate's own size instead of at five class means. **Seven of eighteen published rows had never been evaluated by any scored case**, including the whole \$1M–\$5M band of Poterba & Weisbenner's Table 8, which is where both Green Book per-donor exclusions sit; six are now alive. The three affected rows got worse inside their pre-registered bands (**20.3%**, **32.8%**, and 45.4% for the Treasury row before the window change). **But the \$1M → \$5M step went 82.26 → 85.02 — the wrong way, and the direction is not an accident**: `max(0, gain − E)` is convex in the gain, so a mean-preserving spread *raises* the taxable excess at every exclusion level. A sharper schedule makes an exclusion cost more, not less. Wave 4 read a cliff in the schedule and inferred the cliff was the cost; the cliff was real and the cost is elsewhere. **What moves it is the decedent headcount.** `estate_flow_rate` is Poterba & Weisbenner's **dollar** flow of estates over net worth (0.3195%/yr) used as a **headcount** rate, giving 408,532 decedents a year against roughly 3.09 million NCHS deaths — and holding gains at death fixed while varying only the count, a figure about **twice** the shipped one reproduces Treasury's own step to within two billion. `accrued_gains_parameters.csv` already carries an independently derived `mortality_weighted_net_worth_share` of **2.65%** (NCHS mortality against DFA net worth by age) that this channel does not read. The lane deliberately did not touch it: it is a level change to the whole channel and moves Option 51 in the wrong direction, so it is an owner decision about `estate_flow_rate`. **Two further findings belong with whoever takes it.** The headcount is short by **1.6× at the top** (4,378 implied decedents above \$12.92M of net worth against SOI's 7,194 estate-tax returns above the same threshold) where it is short by 7.6× overall, so a fix that scaled every group equally would overshoot the top while correcting the middle. And **\$33.4B was never the right comparator**: Treasury's two published rows sit on different windows on different baselines, and the model's own death channel is 0.714× as large on FY2022–2031 as on FY2025–2034 for the \$1M design, so any common-window restatement makes Treasury's own step larger. The fit also **refuses below the top decile and says so twice** — the index comes back below one, and the implied median net worth of \$389,500 is 2.02× the SCF's published \$192,700 — so the two groups there keep their old group means, and Poterba & Weisbenner's \$250,000–\$500,000 class is still never evaluated. All four rows are scored with ONE frozen elasticity set — the `CapitalGainsPolicy` dataclass defaults, persistent 0.72 / transitory 1.20 at a 22% reference rate, semi-logarithmic because CRS R48562 defines the elasticity on the tax rate — and `scenarios.py`'s per-case tuples no longer exist. **Wave C (PR #151) then took the decedent headcount the paragraph above hands off, and two of the three claims in that hand-off did not survive it.** The count is now `death_exit_rate()`'s own 2.647%/yr — **3,384,194** decedents against 408,532, the level untouched — and a fixed per-donor exclusion therefore bites 8.3× harder: `cbo_opt51_gains_at_death` **20.3% → 35.5%** (the registered regression this hand-off predicted), `biden_capital_gains_39` **32.8% → 27.0%**, the Treasury row **18.4% → 1.8%**, `cbo_opt47` unmoved to the cent, and the class **20.5% → 18.7%** on a mass of 74.8. What did **not** survive: *"about twice the shipped count reproduces Treasury's step"* — 8.3× the count takes the $1M → $5M step to **$9.40B** against Treasury's $33.4B, through the figure and out the other side; and *"start at the top, because the shortfall is 1.6× there and 7.6× overall"* — grading the rate by estate size runs the **wrong way**, since the wealthy are older and so die at a *higher* rate (size-graded at the top **2.8400%** against the uniform **2.6468%**), taking the implied count above $12.92M to 38,908 where the uniform swap takes it to 36,262, both further from SOI's 7,194. The SOI figure also needs a unit before it is a check: SOI counts *individual* decedents over a *gross-estate* threshold and the model counts *households* over net worth, so a model count above SOI's is the expected sign. **And the headcount was only half of the ratio.** `gains_at_death_share_of_net_worth` is the same Poterba & Weisbenner dollar flow, which against `death_exit_rate` implies **0.372% of the accrued-gains stock** where the stock's death exit is priced at **2.647%** — a factor of **7.1**, unmeasured, and pointing the other way, since `cbo_opt51` under-predicts. Read the Treasury row's **1.8%** in that light and not as accuracy.
 4. **Budget-authority-to-outlay lag and the level shape (8 cases, 0-12.2%; mass 45.5, 12.7%).** **This was 509 units and 38.7% of the tier before Wave 1, and it was the plan's rank-2 lane for that reason.** L2 built the spend-out model — `outlays_t = Σ_k s_k · BA_{t−k}`, with `s` fitted by NNLS on the 14 CBO donor options the battery does not score — and PR #88 gave IIJA the authorization schedule CBO's own estimate states. The five CBO Options spending rows now land at 0-11% (Option 43, the slowest spend-out in the battery, went 75% → 11%), the three enacted-law components at 0.3-12%. What is left is *not* spend-out: Option 39 under-predicts (8%) because Pell disburses in two years while the generic grants profile takes six, Option 43's residual is a first-year authority level inflated by IIJA advance funding, FRA's is the level shape, and SSFA's is a growth rate. **IIJA's window mismatch is closed**: Wave 7 measured it exactly and left the decision open, and owner decision ③ took it — `iija_2021_discretionary.v3` scores the bill on FY2022–2031, the decade its own estimate covers, at **+$414.3B against +$415.4B, 0.3%**, where `.v2` read 18.2% because $92.6B of its authority path outlays before the FY2025 window opens. The target never moved and `.v2` is kept; the mechanism is `CBOScore.scoring_window_first_year`, which PR #126 built for the FY2022 Green Book row. Read the 0.3% with its own note attached: two terms nearly cancel under it (a 4.3% over-statement of the total against $18.9B of FY2032+ tail the window still clips), so it is not evidence about the spend-out profile. Account-level rates would close the first of those, and CBO publishes them (publications 61913 and 62256) — from an environment that can reach cbo.gov.
 5. ~~**The AGI-inclusive surtax base: measured on taxable income where the source says AGI, and held at a tax year across a decade.**~~ **CLOSED by Waves A/B (PRs #144 and #146), both halves, and the two rows it named are now the tier's *best*-scoring pair at **7.4%** and **-2.9%**.** The three steps the W7 lane measured and declined to take were the filing-status split (built in PR #127, and it made both rows worse), a base grown on the scored vintage's own nominal-GDP path (PR #144) and SOI's **AGI column** in place of its taxable-income column (PR #146). All three are now built. **Two things about the arithmetic are worth keeping.** First, the W7 lane sized the AGI step with *pooled* marginal ratios — 1.3820 at $20,000 and 1.3094 at $100,000 — where inside the filing-status split the same quantities are **1.4052 and 1.2535**, one higher and one lower, because the joint floor is twice the single floor and joint returns are a different share of the two populations; composing the pooled ratios would have missed both rows in opposite directions. *A ratio measured on a pooled base is not the ratio that applies to a split one.* Second, the worry that the change would move five rows for one reason was right and was answered **per source**: `agi_inclusive_base` is set on six records and only three of them say AGI, two say **taxable income** in as many words, and `medicare_surcharge_2pp`'s statutory base — wages plus net investment income — is **neither SOI column**. What is left on the AGI-inclusive class is therefore **target provenance and one base definition**, not a missing mechanism: of its remaining 105.4 points of mass, **70.3 sit on those three held rows**, and the two rows with a published option and a transcribed base read 7.4% and 2.9%.
-6. **A tax-expenditure cap missing part of its base and carrying a behavioural offset sourced in direction but not in magnitude (1 case, 13.1%; mass 13.1, 3.4%).** Entered in Wave 3 at 24.0% with a *shape* residual; Wave 4's PR #105 gave the excess share CBO's own chained-CPI indexation and the row fell to **13.1%**. What is left is half a base omission — CBO caps premiums **and** FSA/HRA/HSA contributions and the repository's premium distribution has no account dimension — and about a fifth a behavioural offset whose sign convention is the reverse of `TaxPolicy`'s. Both are named in the row's `known_limitations` and neither is tuned. **PR #128 settled the second half, and it did not settle it module-wide, because the documents do not.** “One direction” was the defect rather than “which direction”: CBO's own Option 49 puts four alternatives over the same deductions in one table and gives them **three different behavioural directions**, and CBO's charitable option reverses its own verdict for a *floor* design, where a taxpayer can bunch gifts to clear the floor and a rate ceiling offers no such move. So `TaxExpenditurePolicy` now carries a per-**reform** `direction`, with `erode` the default and `magnify` only where a source says the response **raises** revenue: **magnify** for Option 56 (“revenues would also increase because fewer workers would enroll in employment-based coverage”, report pp. 66–67), the 28% charitable benefit-rate ceiling, SALT elimination (CBO 58635 alternative 2, this exact reform) and SALT-cap repeal (its mirror, priced by Yale Budget Lab at $323B → $497B as new itemisers claim mortgage interest); **erode** for the mortgage deduction (Poterba & Sinai's own $72.4B without behaviour against $61.9B with, “about 85 percent”), step-up elimination, the retirement-contribution cap and like-kind exchanges. **Four reforms magnify on a document and five erode**, and Option 56 keeps the direction it had. `CONVENTION_EXCEPTIONS` is now a set of *policies* rather than class names — the whole of `TaxExpenditurePolicy` had been exempt, so the sign contract said nothing about any reform it could express — and a new test fails if any class ever has all its cases exempted again. **The magnitude is still unsourced**, here and on all five entries in `BEHAVIORAL_ELASTICITIES`, and two of them now have a published number beside them to be compared against: Poterba & Sinai's **15%** against mortgage's 0.10, and charitable's 0.40, which has the size of a *price elasticity of giving* applied to a share of a revenue effect — a different quantity. Adopting either would be fitting to a paper the lane read for its direction, so neither was taken. **Item 8 is closed on direction and open on magnitude, and the two halves are recorded separately.**
+6. **A tax-expenditure cap missing part of its base and carrying a behavioural offset sourced in direction but not in magnitude (1 case, 13.1%; mass 13.1, 3.4%).** Entered in Wave 3 at 24.0% with a *shape* residual; Wave 4's PR #105 gave the excess share CBO's own chained-CPI indexation and the row fell to **13.1%**. What is left is half a base omission — CBO caps premiums **and** FSA/HRA/HSA contributions and the repository's premium distribution has no account dimension — and about a fifth a behavioural offset whose sign convention is the reverse of `TaxPolicy`'s. Both are named in the row's `known_limitations` and neither is tuned. **PR #128 settled the second half, and it did not settle it module-wide, because the documents do not.** “One direction” was the defect rather than “which direction”: CBO's own Option 49 puts four alternatives over the same deductions in one table and gives them **three different behavioural directions**, and CBO's charitable option reverses its own verdict for a *floor* design, where a taxpayer can bunch gifts to clear the floor and a rate ceiling offers no such move. So `TaxExpenditurePolicy` now carries a per-**reform** `direction`, with `erode` the default and `magnify` only where a source says the response **raises** revenue: **magnify** for Option 56 (“revenues would also increase because fewer workers would enroll in employment-based coverage”, report pp. 66–67), the 28% charitable benefit-rate ceiling, SALT elimination (CBO 58635 alternative 2, this exact reform) and SALT-cap repeal (its mirror, priced by Yale Budget Lab at $323B → $497B as new itemisers claim mortgage interest); **erode** for the mortgage deduction (Poterba & Sinai's own $72.4B without behaviour against $61.9B with, “about 85 percent”), step-up elimination, the retirement-contribution cap and like-kind exchanges. **Four reforms magnify on a document and four erode**, and Option 56 keeps the direction it had. `CONVENTION_EXCEPTIONS` is now a set of *policies* rather than class names — the whole of `TaxExpenditurePolicy` had been exempt, so the sign contract said nothing about any reform it could express — and a new test fails if any class ever has all its cases exempted again. **The magnitude is still unsourced**, here and on all five entries in `BEHAVIORAL_ELASTICITIES`, and two of them now have a published number beside them to be compared against: Poterba & Sinai's **15%** against mortgage's 0.10, and charitable's 0.40, which has the size of a *price elasticity of giving* applied to a share of a revenue effect — a different quantity. Adopting either would be fitting to a paper the lane read for its direction, so neither was taken. **Item 8 is closed on direction and open on magnitude, and the two halves are recorded separately.** *(PR #157 has since sourced two of the five magnitudes, for repeal of the mortgage deduction and for the 28% charitable limit. Employer health's is one of the three still without a source.)*
 
 *(A seventh cause, "a single ETI at a large rate change against a secondhand target", left the battery with `top_rate_45` in Phase E.)*
 
@@ -236,7 +236,7 @@ Every miss is kept and carries a `known_limitations` note in the scorecard. Six 
 
 **Honest reading, September 2026**: the model predicts ordinary and AGI-inclusive *rate* changes at conventional thresholds well (1.5-22.4%), discretionary funding changes well now that authority is spent out (CBO Options rows 0-11%, enacted-law components 10-18%), a **new broad payroll tax** well now that its base is earnings rather than a receipts total divided by the wrong rate (7.5-8.1%), a **preferential-rate change** well now that its realizations base is projected rather than frozen at a tax year (10.5%), and an employer-health cap well now that its excess share is indexed (13.1%). What it still predicts badly is **corporate margins (44.5%)**, the **FY2025 Green Book capital-gains row (32.8%)** and the **Medicare surcharge (31.8%)** — the AGI-inclusive surtax base, the largest cause on this list since Wave 7, was closed by Waves A/B and its two rows now read 7.4% and -2.9% — and each has a documented cause, all four now measured rather than named: an AGI-inclusive base scored on taxable income and frozen at a tax year, worth 20 and 36 points respectively on the two Option 46 rows; a marginal corporate base that is 80.8% of the vintage's own average base where three of the four published estimators read 55-64%, with credit carryforwards and CAMT the unbuilt channels; and, at death, a decedent **headcount** derived from a dollar flow rather than a mortality rate, where doubling the count reproduces Treasury's own exclusion step to within two billion. Phase A's 9-case 44.8% and Phase B's 23-case 43.4% were the same story on more than twice the evidence: widening the battery did not move the mean, it explained it. Phase D then added the one shape that moved it — IIJA's 356% — taking the 25-case mean to 52.6% while the median *fell* to 21.1%. Wave 1 built the mechanism that 356% was evidence for, and the mean fell to 34.4% with the median at 16.1% and within-15 rising 8 → 12. Wave 2 did the same for capital gains and it fell again, to 31.3% / 14.1% / 13 within 15 / 18 within 25. Wave 3 added a case rather than moving one: Option 56 entered at 24.0% and the tier read 31.0% / 15.1% / 13 / 19. Wave 4 did what Wave 2 had left half-done — the death channel's carve-outs and behaviour, Option 56's indexation, and one target moved onto its document — and the tier read 18.0% / 12.6% / 14 / 21. Wave 5 worked three margins and the tier read **15.9%** / **11.4%** / **16 within 15** / **22 within 25** — reached *through* two pre-registered regressions rather than around them, which is the part worth quoting: the payroll correction alone was worth more than the corporate and Green Book regressions cost. PR #121 then took back most of the corporate regression on a second reading of the same row, and the tier read **15.2%** / **11.4%** / **16** / **22** — the first movement in this tier produced by *one* row and nothing else. Waves A and B then took it to **14.7%** / **12.6%** / **15** / **23** — through a lane that *raised* the mean to 15.6% and reported it rather than tuning, and a follow-on that took it below where the first found it. Before them, Wave 7 made **six of its seven moved rows worse** and the tier still fell, to **15.0%** / **10.6%** / **17** / **22**: the filing-status split cost 18.1 points and bought a diagnosis worth 36 more, the decedent distribution cost 2.4 and disproved the hypothesis it was built to test, and scoring the FY2022 row on its own decade returned 24.9. **The mean is the least interesting thing that happened to this tier in Wave 7.** It is what it always claimed to be underneath: a tight rate-and-spending core and a behavioural tail — and every row in the tail is now an argument with a quantity somebody has measured, rather than with a mechanism nobody had built.
 
-**What the tight core shows.** Ordinary-bracket rate changes (JCT 1pp, Biden $400K, CBO Option 45) score on the ordinary-income base (excludes preferential LTCG/QDIV); AGI-inclusive surtaxes (TPC $1M+/$500K+, Warren, the Medicare surcharge, CBO Option 46) score on the full taxable-income base that includes the preferential portion. The classification comes from how each source describes its base, not from which choice fits better — the `cold_holdout.py --ordinary-base` diagnostic shows the correction *worsens* the AGI-inclusive cases (7→30%, 9→30%, 2→29%), which is the tell. For ordinary and AGI-inclusive rate changes in this range, **treat uncalibrated custom policies as directional, ±15-25%.**
+**What the tight core shows.** Changes to ordinary tax rates (the one-point options, Treasury's 39.6% proposal and CBO's top-bracket options) score on the ordinary-income base, which leaves out gains and dividends taxed at the lower rates. A surtax scores on the base its source names, and CBO's options on adjusted gross income read the IRS column for adjusted gross income. The classification comes from how each source describes its base, whichever choice fits better. `python scripts/cold_holdout.py --ordinary-base` prices each of the 15 income tax rows both ways, on the row's own CBO edition and years. Either treatment applied to all of them gives a larger average error than the classification does. Treat a custom rate change as a rough estimate that can be 15% to 25% off, and sometimes more.
 
 **The three cases Phase A flagged, resolved in Phase E by reading the documents.** Phase A's guess was that one of the targets was wrong. The answer was worse than that.
 
@@ -629,9 +629,8 @@ rather than the fix. Each module's calibrated factories zero the elasticity, so
 the fitted tier and the leave-one-out column are structurally blind to the sign;
 of the seven, exactly **one** — corporate `reported` — reached a scorecard row.
 Two shipped presets reached the others through the app. `tests/test_offset_sign_contract.py`
-is now the gate: **92 tests, 86 passing and 6 skipped** — parametrised cases at
-±$100B in both directions, three caption tests, two structural ones, and the one
-that matters,
+is now the gate: parametrized cases at ±$100B in both directions, caption tests,
+structural ones, and the one that matters,
 `test_every_offset_implementation_is_covered`, which greps the package for
 `def estimate_behavioral_offset` and fails if a class is missing from
 `build_cases`, because "a module nobody swept" is how all four previously-found
@@ -716,14 +715,14 @@ Those disagreements have since been resolved by moving the *target* rather than 
 | Row | Carried | Published | Verdict |
 |---|--:|--:|---|
 | `pillar_two_adoption` | −$80.0B | −$102.6B | Wave 3 **range revision**, [−$102.6B, +$56.5B]; in-range anchor. Model −$61.2B is **inside**, distance $0.0B |
-| `reciprocal_tariffs` | −$1,500.0B | −$1,800.0B | Wave 4 **range revision**, [−$1,800B, −$1,400B]; in-range anchor. Model −$1,396.8B sits **$3.2B outside** the nearer bound |
+| `reciprocal_tariffs` | −$1,500.0B | −$1,800.0B | Wave 4 **range revision**, [−$1,800B, −$1,400B]; in-range anchor. Model −$1,654.7B is **inside**, distance $0.0B |
 | `biden_estate_reform` | −$429.6B (−$450.0B until 2026-12-23) | −$429.6B | Wave 3 **examined-and-left**, then a **scope verdict**: the row now scores the bill's exemption and rates on the law and years JCT scored, and JCT's total also covers its trust, gift and valuation rules. Model −$331.0B, 22.9% under |
 | `eliminate_mortgage` | −$367.9B | −$495.0B | H9 **range revision**, [−$495.0B, −$367.9B]; in-range anchor (Tax Foundation). Model −$245.0B sits **$122.9B outside** the nearer bound |
 | `double_enforcement` (left on 2026-12-24) | −$340.0B, then **−$236.7B** | −$320.0B, then **−$236.7B** | Wave 4 **examined-and-left**: Treasury's 2021 figure was 6% away but scored an **$80B** increase, where the preset added about $160B to the 2022 law's $80B. The row now scores the plan in the President's 2025 budget against that budget's own figure after its cost. Model −$165.5B, 30.1% under |
-| `trump_corporate_15` | +$673.1B | +$595.0B | PR #122 **range revision**, [+$595.0B, +$673.1B]; in-range anchor (Tax Foundation). Model +$1,491.8B sits **$818.7B outside** — the range is not doing the work here, the document is |
+| `trump_corporate_15` | +$673.1B | +$595.0B | PR #122 **range revision**, [+$595.0B, +$673.1B]; in-range anchor (Tax Foundation). Model +$928.6B sits **$255.5B outside** the nearer bound |
 | `biden_corporate_28` | −$1,347.0B | −$1,349.9B | PR #122 **scope verdict**, the first: the **figures agree to 0.2%** and the *reforms* do not, so the row carries `scope_differs` instead of a figure gap |
 
-Both range rows keep the `line_item_differs` label deliberately, because the anchor is not the transcribed figure and hiding the gap would leave an editorial midpoint looking sourced. `EXAMINED_NOT_REVISED` holds **five** verdicts today: `cap_charitable`, `cap_employer_health`, `eliminate_step_up`, `repeal_individual_amt` and `repeal_ptc`. `ctc_extension` and `steel_tariff_25` were in it until 2026-12-24. Both verdicts said that nobody had scored the policy, and both were wrong. `double_enforcement` left it the same day, when the row began scoring the plan in the President's 2025 budget. A benchmark may not be both revised and examined-and-left; `target_revision_problems()` fails if one ever is. Without that state a benchmark nobody has examined looks identical to one that was, and the question gets re-opened every pass.
+The four range rows keep the `line_item_differs` label deliberately, because the anchor is one point of a wider range, and hiding the spread would make that point look more settled than it is. `EXAMINED_NOT_REVISED` holds **five** verdicts today: `cap_charitable`, `cap_employer_health`, `eliminate_step_up`, `repeal_individual_amt` and `repeal_ptc`. `ctc_extension` and `steel_tariff_25` were in it until 2026-12-24. Both verdicts said that nobody had scored the policy, and both were wrong. `double_enforcement` left it the same day, when the row began scoring the plan in the President's 2025 budget. A benchmark may not be both revised and examined-and-left; `target_revision_problems()` fails if one ever is. Without that state a benchmark nobody has examined looks identical to one that was, and the question gets re-opened every pass.
 
 One access caveat, stated because it shapes several rows: `cbo.gov` returns HTTP 403 to every non-browser client, and `web.archive.org` was unreachable. Where a CBO figure could not be fetched directly it was transcribed from a *published document that quotes the CBO table verbatim* — usually a CRS report, which names the CBO publication in its own source note — and the citation is to what was actually read, never to a PDF nobody opened.
 
@@ -779,7 +778,7 @@ ended on 2026-12-24, because a constant set to reach an older figure is still no
 |---|--:|--:|--:|--:|---|
 | Universal insulin cap | -$15B | **+$11.4B** | +$7.0B | **-39.0%** | CBO pub. **57957** (H.R. 6833), table p. 1 — "Secs. 2 and 3, Cost-Sharing for Certain Insulin Products": outlays 6,566, revenues -4,793, FY2022-2031. A $35 monthly cap is a *cost-sharing* cap: it moves liability onto the plan and onto the federal subsidy for it, so it adds to the deficit. -$15B is traceable to no CBO document. |
 | Extend TCJA AMT relief | $450B | **$1,357.1B** | $450.5B reported / $855.3B derived | **-66.8%** reported, **-37.0%** derived | CRS **R48286** Table 1, transcribing CBO 60114/60271 — "Increased Alternative Minimum Tax Exemption", FY2025-FY2034. The adjacent FY2025-FY2029 column prints $466.2B, so the carried $450B was 3.5% from the five-year cost and 66.8% from the ten-year one: a five-year figure in a ten-year column. Corroborated by JCT's **JCX-35-25** at $1,362.810B for P.L. 119-21's AMT provision (0.4% away, and already a benchmark here). |
-| Pillar Two adoption | -$80B (point) | **range [-$102.6B, +$56.5B]** | -$61.2B | **inside the range**, distance to the nearest bound **$0.0B** (23.5% against the carried midpoint) | JCT **JCX-22-23** Table 2, report p. 10 — **Scenario 4** (rest of the world does not enact; US enacts, no US UTPR) +$102.6B of receipts, **Scenario 2** (rest of the world enacts; US enacts, no US UTPR) -$56.5B. |
+| Pillar Two adoption | -$80B (point) | **range [-$102.6B, +$56.5B]** | -$61.2B | **inside the range**, distance to the nearest bound **$0.0B** (23.5% against the carried figure) | JCT **JCX-22-23** Table 2, report p. 10 — **Scenario 4** (rest of the world does not enact; US enacts, no US UTPR) +$102.6B of receipts, **Scenario 2** (rest of the world enacts; US enacts, no US UTPR) -$56.5B. |
 | Eliminate SALT deduction | -$1,200B | **-$1,621.0B** | -$1,260.3B | **-22.3%** | CBO pub. **60557**, Option 49 *"Eliminate or Limit Itemized Deductions"*, row *"Eliminate state and local tax deductions"*, report p. 59 (PDF p. 65). |
 | Repeal SALT cap | +$1,100B | **+$1,169.0B** | +$1,155.6B | **-1.2%** | PWBM, Novak, *"Lifting the SALT Cap"*, **Table 3** (against extended TCJA, FY25-34), row *"Repeal SALT Cap"*. The rounding hid the **baseline**: PWBM's Table 1 gives -$197B on current law, Table 2 -$1,116B on FY2024-2033 and Table 3 -$1,169B on this repository's own window — **5.7× apart on the baseline alone**. The baseline now travels with the target in both `benchmark_sources.py` and the scenario's notes. |
 | Biden GILTI reform | -$280B | **-$373.9B** | -$230.3B | **-38.4%** | FY2025 Green Book, *"Revise the global minimum tax regime, limit inversions, and make related reforms"*, report p. 239 (PDF p. 247). |
@@ -820,8 +819,9 @@ under), the childless credit +$176.8B (8.7% over), the child credit extension +$
 (15.4% over) and the AMT relief +$855.3B (37.0% under).*
 
 **A range revision asserts something a point revision does not, and Wave 3 added
-the machinery to say so — Wave 4 used it a second time.** -$80B is the midpoint of the "$50-120B" range
-`international.py` documents in its own header; JCT publishes no such figure.
+the machinery to say so — Wave 4 used it a second time.** -$80B is a round figure
+from inside the "$50-120B" range that `international.py` gave in its header until December
+2026 (the middle of that range is $85B); JCT publishes no such figure.
 Choosing one of its five scenarios instead would mean choosing the *rest of the
 world's* behaviour, which is not part of the US policy being scored — and the
 scenario whose conditioning matches the module's own QDMTT mechanism is also the
@@ -838,7 +838,7 @@ So `CalibratedTarget` gained `published_low_10yr_billions` /
 `distance_to_published_range_billions`. **Nothing moved in the registries or the
 app**, because -$80B is inside the published range. What changed is that the row
 now says the gap is *not closable by any point*, and that its 23.5% is a
-distance from an editorial midpoint rather than a measurement of accuracy.
+distance from a round figure nobody published rather than a measurement of accuracy.
 
 **The opposite verdict is now recordable too.** `EXAMINED_NOT_REVISED` in the
 same module states "somebody opened the document and decided against", with the
@@ -924,24 +924,25 @@ re-registration path, so adding one would mean editing the gate itself.
 
 #### The range-target rule
 
-Four rows now carry a **published range** rather than a point — `pillar_two_adoption`
-(Wave 3), `reciprocal_tariffs` (Wave 4), `trump_corporate_15` (PR #122) and
-`eliminate_mortgage` (H9) — and each was decided ad hoc before this rule was
-written down. `CalibratedTarget.distance_to_range()` already implements the
-arithmetic; the rule is what stops the fifth re-opening the question.
+Five rows carry a **published range** rather than a point: `pillar_two_adoption`
+(Wave 3), `reciprocal_tariffs` (Wave 4), `trump_corporate_15` (PR #122),
+`eliminate_mortgage` (H9) and `irs_money_restored` (December 2026). The first four were
+decided one by one before this rule was written down.
+`CalibratedTarget.distance_to_range()` implements the arithmetic; the rule is what stops
+each new one re-opening the question.
 
 1. **When a range.** Two or more standing estimators scored the *same* reform on
    the *same* window and disagree, or one body published several scenarios and no
    single figure. Then any point the repository carries is an **editorial
-   midpoint**, and a point target would assert something no document contains.
+   choice**, and a point target would assert something no document contains.
 2. **The error is the distance to the nearest bound**, in dollars, and it is
    `0.0` when the model's score is inside. Containment is the pass condition:
    read `within_published_range` and `distance_to_published_range_billions`.
 3. **The percentage against the anchor is not a measurement of accuracy.** It is
    a distance from one modeller's point. `pillar_two_adoption` reports 23.5%
-   while sitting **inside** its bounds; `reciprocal_tariffs` reports 6.9% while
-   sitting **$3.2B outside**. Neither percentage means what a percentage means on
-   a point row, and every surface that prints one must say so.
+   and `reciprocal_tariffs` 10.3%, and both sit **inside** their bounds. Neither
+   percentage means what a percentage means on a point row, and every surface that
+   prints one must say so.
 4. **The anchor is chosen on the documents, never on the model.** A standalone
    analysis of the one reform beats a stacked row inside a package that carries
    interaction with the rest of it; a publisher this repository already scores
@@ -954,9 +955,11 @@ arithmetic; the rule is what stops the fifth re-opening the question.
 5. **A range row stays `line_item_differs`**, and its `published_10yr_billions`
    carries the bound the anchor is *not*, so the spread sits on the row rather
    than only in the ledger. `test_a_range_revision_publishes_its_bounds_and_keeps_the_gap_visible`
-   enforces it.
-6. **A range is not a way to pass.** `trump_corporate_15` sits $818.7B outside its
-   bounds and reports 121.6%. The range did not soften that; the document did.
+   enforces it. The exception is a source that prints only a range, as for
+   `irs_money_restored`: that row is a `line_item`, carries the smaller end, and its page
+   shows both ends and no percentage.
+6. **A range is not a way to pass.** `trump_corporate_15` sits $255.5B outside its
+   bounds and reports 38.0%.
 
 #### Illustrations (no official score)
 
@@ -964,7 +967,7 @@ arithmetic; the rule is what stops the fifth re-opening the question.
 
 | Row | "Official" | Model | Δ | What the source string actually says |
 |---|--:|--:|--:|---|
-| Expand drug negotiation | -$500B | **-$34B** | **+93.3%** | CBO scored the IRA's 20 drugs (-$237B); 50 drugs is an extrapolation, and since Wave 4 the module prices the expansion through a negotiation ladder that bites in only 6 of the 10 years, because an annual *selection cap* has nothing to raise until 2029. |
+| Expand drug negotiation | -$500B | **-$34B** | **+93.3%** | The -$237B behind this figure was CBO's total for the 2022 law's whole drug-pricing title rather than a score of negotiation, and going from 20 drugs to 50 was this repository's own extrapolation. Since Wave 4 the module prices the expansion through a negotiation ladder that bites in only 6 of the 10 years, because an annual *selection cap* has nothing to raise until 2029. |
 | International reference pricing | -$100B | **-$801B** | **-701%** | A RAND price statistic, not a budget score. CBO scored H.R. 3's *narrower* cap — 120% of the average international market price on a limited set of drugs — at about $456B, so a model of capping **all** Medicare drug prices belongs above that figure, not below $200B. |
 
 The other two the expansion plan names (§5.2) were distributional: `TPC_CORPORATE_RATE_INCREASE` and `TPC_CAPITAL_GAINS_INCREASE` were reasoned from an incidence assumption plus a concentration statistic, not copied from a TPC table. The module that held them was deleted on 2026-12-23, because its remaining table did not match the Tax Policy Center's either.
@@ -1293,9 +1296,11 @@ series, and `other_revenues` is byte-identical across all three vintages for all
 ten years — the same defect with no growth-rule variation to hide it. Closing it
 needs each vintage's own published tables, and cbo.gov returns HTTP 403 to this
 environment (re-checked 2026-09-06, with no Wayback snapshot of either
-workbook).
+workbook). PR #159 closed it on 2026-09-11 for the January 2025 and February 2026
+editions, with the tables CBO publishes in its own GitHub repositories. The February 2024
+edition's budget lines are still reconstructed.
 
-**Scope note**: Distributional validation is currently benchmarked mainly against published TPC tables rather than a broader CBO distributional set. Payroll / estate scenarios remain higher-error checkpoints; the Biden CTC revenue residual from double-counting growth on window-average annuals is closed (see [VALIDATION_NOTES.md](VALIDATION_NOTES.md)).
+**Scope note**: The "Who pays" calculation is compared with four published tables, three from the Joint Committee on Taxation and one from the Tax Policy Center (see [Distributional Validation](#distributional-validation)).
 
 **Calibration / holdout note**: The live scorecard and API credibility blocks distinguish specialized calibrated benchmark paths, generic parameterized paths, and the locked post-change holdout protocol (`revenue-scorecard-post-lock-2026-05-02`). Holdout labels are future regression checkpoints, not retroactive historical out-of-sample claims.
 
@@ -1599,16 +1604,19 @@ record added for a check no longer moves an answer.
 **Third, the Trump row's 129.6% is a distance from a document where 22.3% was a distance from
 this model's own output, and about a third of it is scope.** *(It read 121.6% until PR #166 moved
 the app and the scorecard onto `derived`; the figures below are `reported`'s and are kept because
-the decomposition was measured on them.)*
+the decomposition was measured on them. The row has scored the rate cut alone since 2026-12-12
+and reads 38.0% today.)*
 `create_republican_corporate_cut` sets `extend_bonus_depreciation=True` and neither published
 figure includes bonus depreciation — PWBM prints the business provisions separately at
 -$623B — so the module's bonus-depreciation leg is **+$294.2B** of its +$1,491.8B and the
 **rate leg alone reads +$1,197.6B, or +77.9%** against the anchor. It is not adjusted away:
-summing two rows of PWBM's table would be constructing a target rather than reading one. Most
-of the rest is a direction asymmetry the memo found — Tax Foundation's *Options 2.0* is the
-only document pricing both directions in one edition and one model, 21%→28% at $126.6B per
-point against 21%→15% at $163.2B, so a point of cut costs 29% more than a point of increase
-yields, and `corporate.py` prices both at the same per-point rate.
+summing two rows of PWBM's table would be constructing a target rather than reading one. The
+memo put most of the rest down to direction: Tax Foundation's *Options 2.0* prices both in one
+edition and one model, 21%→28% at $126.6B per point against 21%→15% at $163.2B, so a point of cut
+cost 29% more than a point of increase yielded. Its *Options 3.0* of July 2026 reverses the order,
+at $184.1B a point for the cut and $201.4B for the increase. In this module a point is worth the
+same in both directions before companies respond. The response depends on the new rate, so after it
+a point of cut costs 13.4% more than a point of increase yields.
 
 **`cbo_opt64`'s estimator was corrected in the same pass**: it is a **JCT** estimate that CBO
 publishes (every corporate-rate option in every *Options* volume carries "Data source: Staff
@@ -1707,11 +1715,12 @@ Corporate AMT (CAMT): 15% book minimum tax on $1B+ corporations, ~$22B/year
 | Extend enhanced PTCs | $350B | $366B | 4.5% | Excellent | CBO (tuned to this figure) |
 | Repeal all PTCs | -$1,100B | **-$841B** | **23.6%** | Poor | No document prints this figure, and the site no longer shows a gap for it |
 
-**Key Parameters**:
-- Enhanced PTCs (ARPA/IRA): 100%+ FPL eligible, 0-8.5% premium cap
-- Original ACA: 100-400% FPL only
-- ~22M marketplace enrollees, ~19M receiving PTCs
-- Healthcare cost growth: 4%/year
+**What the two rows rest on.** The extension is a typed-in $30.5B for fiscal 2026 that grows
+with CBO's projection of GDP. It was chosen for CBO's figure, so that row tests nothing. The
+repeal is CBO's own yearly cost of the credits ([publication 51298](https://www.cbo.gov/system/files/2026-02/51298-2026-02-healthinsurance.pdf),
+February 2026) less 12.3% for the employer plans and Medicaid that some of those people would
+move to. CBO projects 13.4 million people with subsidized coverage in 2026, against 20.9
+million in 2025, the last year of the larger credits.
 
 ---
 
@@ -1729,17 +1738,28 @@ Corporate AMT (CAMT): 15% book minimum tax on $1B+ corporations, ~$22B/year
 | Cap employer health at $50,000 | -$450B | -$450B | 0.1% | Excellent | tuned to this figure; no page uses it |
 | Eliminate step-up basis above $1 million | -$500B | -$523B | 4.7% | Excellent | tuned near this figure, which no document prints; no page uses it |
 
-**Major Tax Expenditures (JCT 2024 annual estimates)**:
+**The module's yearly amounts** were typed in and credited to a 2024 JCT list without a table
+or a page. Checked in December 2026 against that list ([JCX-48-24](https://www.jct.gov/publications/2024/jcx-48-24/),
+Table 1, fiscal 2024), most do not match it:
 
-| Expenditure | Annual Cost |
-|-------------|-------------|
-| 401(k) and DC plans | ~$251B |
-| Capital gains/dividends | ~$225B |
-| Employer health insurance | ~$250B |
-| Defined benefit pensions | ~$122B |
-| Charitable contributions | ~$70B |
-| SALT (with $10K cap) | ~$25B |
-| Mortgage interest | ~$25B |
+| Expenditure | Module | JCT, fiscal 2024 |
+|-------------|-------:|-----------------:|
+| 401(k) and other defined contribution plans | $251B | $212.0B |
+| Employer health insurance | $250B | $218.1B |
+| Lower rates on capital gains and dividends | $225B | $236.8B |
+| Defined benefit pensions | $122B | $135.9B |
+| Charitable contributions | $70B | $66.9B |
+| Gains untaxed at death | $50B | $62.1B |
+| IRAs, traditional and Roth | $27B | $30.9B |
+| Mortgage interest | $25B | $24.8B |
+| State and local taxes, with the $10,000 cap | $25B | $21.7B |
+| Like-kind exchanges | $7B | $10.9B |
+
+Three compared rows read one of these amounts. The mortgage row uses the $25B. The two option
+checks on the employer health exclusion apply the $250B in the option's own first year, where
+JCT's list has $256.3B for 2028 and $237.7B for 2026. No other amount in the table moves a
+compared row. The site's employer health page starts from a newer list ([JCX-56-26](https://www.jct.gov/publications/2026/jcx-56-26/):
+$255.1B in 2026, rising to $327.3B in 2030).
 
 ---
 
@@ -1758,6 +1778,11 @@ The Penn Wharton analysis demonstrates a fundamental asymmetry:
 - **Without step-up**: Same rate *raises* $113B (can't avoid by holding)
 
 The calculator finds the same two directions, and a much smaller gain without step-up.
+
+Both Penn Wharton rows run on a typed-in $100 billion a year of gains above $1 million, entered
+in December 2025 without a source. IRS data show $839.6 billion of gains and dividends taxed at
+the lower rates above that income in 2022 and $670.8 billion in 2023. Moving the two rows onto
+IRS amounts is left for the change that runs every comparison on its published years.
 
 **One response for every case.** All three rows use the published estimates the module runs
 on everywhere: a persistent elasticity of 0.72 and a transitory one of 1.20 in the first year,
@@ -1781,30 +1806,10 @@ Per-family diagnosis is in
 | Family | n | Tuned | Mean abs error | Worst case |
 |--------|---:|---:|---:|--------|
 | International | 6 | 2 | **34.3%** (30.8% over the four tests) | Biden package **44.1%** (the module's UTPR returns $15B against Treasury's own $136.3B row) |
-| Trade | 5 | **0** | **43.6%** | 25% steel/aluminium **73.4%** against Tax Foundation's -$123.9B. It read 258.1%, and the family 80.5%, against the -$60B that no document prints. The other four rows read 36.2% |
-| Pharma | 3 | 0 | **277.8%** | International reference pricing **701.0%** (RAND index on all brand spending; still no utilisation or launch-delay response) |
+| Trade | 5 | **0** | **43.6%** | 25% steel and aluminum **73.4%** against Tax Foundation's -$123.9B. It read 258.1%, and the family 80.5%, against the -$60B that no document prints. The other four rows read 36.2% |
+| Pharma | 3 | 0 | **277.8%** | International reference pricing **701.0%** (RAND index on all brand spending; still no utilization or launch-delay response) |
 | Enforcement | 3 | **0** | 13.5% | The President's 2025 plan **30.1%** under the budget's own figure. It read 43.5% over 2 until 2026-12-24, when CBO's published method replaced six constants with no source |
 | Climate | 3 | 2 | 14.0% | Repeal EV credits **25.3%**, the one test, against JCT's published -$182.3B |
-
-**Quote the constant-population reading beside the unfitted subset's mean**: on
-the fourteen rows it held before Wave 4 it is **88.2%**, because the pharma
-rebuild moved two rows away from their targets.
-
-**Trade moved twice, for opposite reasons, and only the second is about the
-model.** In Wave 4 and Wave B its *targets* moved onto published documents. In
-Wave C (PR #150) the **score** moved: `estimate_behavioral_offset` stopped
-netting **retaliation**, which is in none of the five targets — all of them
-conventional estimates — and the family went **34.2% → 43.6%**, registered as
-worse in advance. Four of the five rows improve (`trump_universal_10`
-42.03% → **36.91%**, `trump_china_60` 57.17% → **49.06%**, `auto_tariff_25`
-52.81% → **47.20%**, `reciprocal_tariffs` 6.88% → **9.47%** while moving *inside*
-its published range, distance $3.2B → **$0.0B**), and `steel_tariff_25` carries
-the whole of the net at 11.89% → **75.28%** because its base now reaches the
-Section 232 derivative chapter (1.84×, declared an upper bound) while its target
-remains untraceable. **On the four rows that have a document the family improves
-39.72% → 35.66%.** Two `TRADE_BASELINE` shape assumptions were also retired:
-`reciprocal_coverage_rate = 0.50` is gone for EO 14257's own bilateral-deficit
-formula, which reproduces all sixteen published Annex I rates within 0.80pp.
 
 ---
 
@@ -1909,6 +1914,9 @@ behind it.
 | **Acceptable** | 10-20% | Model provides directional guidance |
 | **Poor** | >20% | Significant deviation - investigate methodology |
 
+For a row that is tuned to match, the rating says nothing about accuracy, because the amount
+was set from an existing figure.
+
 ---
 
 ## Known Systematic Biases
@@ -1943,21 +1951,25 @@ because of how they were made. The 2017-law extension (0.2%), repeal of the corp
 ### Official Estimates
 | Source | Used For | URL |
 |--------|----------|-----|
-| CBO | Budget projections, policy scores | [cbo.gov/cost-estimates](https://www.cbo.gov/cost-estimates) |
-| JCT | Tax revenue estimates | [jct.gov/publications](https://www.jct.gov/publications/) |
-| Treasury | Administration proposals | [treasury.gov](https://home.treasury.gov/) |
-| TPC | Distributional analysis | [taxpolicycenter.org](https://www.taxpolicycenter.org/) |
-| PWBM | Dynamic scoring, capital gains | [budgetmodel.wharton.upenn.edu](https://budgetmodel.wharton.upenn.edu/) |
-| SSA Trustees | Payroll tax projections | [ssa.gov/oact/tr](https://www.ssa.gov/oact/tr/) |
+| CBO | The baseline, options and cost estimates | [cbo.gov/cost-estimates](https://www.cbo.gov/cost-estimates) |
+| JCT | Revenue estimates, the yearly cost of tax breaks, three of the four "Who pays" tables | [jct.gov/publications](https://www.jct.gov/publications/) |
+| Treasury | The President's budget proposals | [treasury.gov](https://home.treasury.gov/) |
+| Tax Foundation | Corporate rates, tariffs, deductions, credits and the carbon tax | [taxfoundation.org](https://taxfoundation.org/) |
+| Tax Policy Center | The 2017 child credit, counts of taxable estates, one "Who pays" table | [taxpolicycenter.org](https://www.taxpolicycenter.org/) |
+| Penn Wharton Budget Model | Capital gains, the SALT cap, corporate rates | [budgetmodel.wharton.upenn.edu](https://budgetmodel.wharton.upenn.edu/) |
+| Committee for a Responsible Federal Budget | The 2017 law without its SALT cap, tariffs, money for the IRS | [crfb.org](https://www.crfb.org/) |
+| Social Security actuaries | Taxable payroll and four Social Security designs | [ssa.gov/oact/tr](https://www.ssa.gov/oact/tr/) |
 
 ### Model Data
 | Data | Source | Vintage |
 |------|--------|---------|
-| Taxpayer counts | IRS SOI Table 1.1 (Table 1.2 by filing status, 2023) | 2021-2023 |
-| Income distributions | IRS SOI Tables 1.1 and 3.3 | 2021-2023 |
-| Capital gains realizations | IRS SOI / CBO projections | 2022 |
-| Wage distributions | Census CPS | 2023 |
-| CBO baseline | CBO Budget Projections | February 2026 |
+| Returns and incomes by class | IRS SOI Tables 1.1 and 3.3 (Table 1.2 by filing status, 2023) | 2021-2023 |
+| Itemized deductions | IRS SOI Table 2.1 | 2023 |
+| Gains and dividends at the lower rates | IRS SOI Table 3.5 | 2022 and 2023 |
+| Households | Census CPS ASEC, March 2024, matched to IRS totals | 2023 |
+| Wages above the Social Security maximum | SSA wage statistics | 2025 |
+| Corporate profits | IRS SOI corporate Table 11 | 2022 |
+| Baseline, receipts and tax parameters | CBO | February 2026; older rows use the edition their source names |
 
 ---
 
@@ -2002,30 +2014,33 @@ capgains_results = validate_all_capital_gains(verbose=True)
 
 ### Manuscript Appendix Export
 
-Use the appendix generator when you want a markdown artifact with benchmark provenance, follow-up checkpoints, and explicit evidence boundaries:
+Use the appendix generator when you want a markdown artifact with benchmark provenance, follow-up checkpoints, and explicit evidence boundaries. It gives each kind of check its own average and marks the rows that are tuned:
 
 ```bash
 python scripts/generate_validation_appendix.py --output docs/validation_appendix_generated.md
 ```
 
-Add `--include-core-database` if you want the broader legacy `validate_all()` score database as well as the curated cross-category suites.
+It covers every row of the scorecard, the one that `python scripts/run_validation_dashboard.py` prints, and gives each kind of check its own average.
 
 ### Custom Policy Validation
 
 ```python
 from fiscal_model.validation.compare import quick_validate
 
-# Validate a custom policy against an expected value
+# One more percentage point on every ordinary bracket, against CBO's Option 45
 result = quick_validate(
-    rate_change=0.026,           # +2.6pp
-    income_threshold=400_000,    # $400K+
-    expected_10yr=-252.0,        # -$252B (Treasury estimate)
-    policy_name="Biden High-Income Tax"
+    rate_change=0.01,
+    income_threshold=0,
+    expected_10yr=-1185.3,
+    policy_name="One point on every bracket",
 )
 
 print(result.get_summary())
-# Biden High-Income Tax (Generic OOS): Official $-252B vs Model $-284B (~13%)
+# One point on every bracket: Official $-1,185B vs Model $-1,321B (-11.4%) [Acceptable] ✓
 ```
+
+`quick_validate` runs on CBO's newest projection. The scorecard's own row for this option
+runs on the projection CBO used for it and comes much closer.
 
 ---
 
@@ -2035,34 +2050,28 @@ print(result.get_summary())
 
 1. **Check baseline assumptions**: An estimate made before July 2025 assumes most of the 2017 tax law ends after 2025. A later one assumes it stays.
 
-2. **Review behavioral parameters**: ETI, capital gains elasticity, labor supply elasticity all affect estimates. Official scorers may use different values.
+2. **Review behavioral parameters**: The calculator uses an elasticity of taxable income of 0.25 and a capital gains elasticity of 0.72. An official estimate may use other values.
 
-3. **Consider data vintage**: IRS SOI data has 2-year lag. Economic conditions may have changed.
+3. **Consider data vintage**: IRS data arrive about two years late. For most policies the calculator raises them to the years scored with CBO's projections.
 
-4. **Note policy complexity**: Multi-provision policies (like TCJA) require calibration factors that may not transfer to custom variants.
+4. **Note policy complexity**: Some rows repeat published amounts, among them the extensions of the 2017 law and the investment tax. Those amounts do not carry over to a variant of the policy.
 
 ### Appropriate Use Cases
 
 | Use Case | Reliability | Notes |
 |----------|-------------|-------|
-| Directional analysis | High | Model correctly identifies revenue/cost direction |
-| Order of magnitude | High | Within factor of 2 for most policies |
-| Precise scoring | Medium | 5-15% error typical; use for planning, not official scoring |
-| Distributional | Medium | Validated mainly against TPC; broader CBO-style distributional benchmarking is still pending |
-| Dynamic effects | Lower | FRB/US-calibrated, but macro uncertainty high |
+| Direction | High | Every row on the scorecard has the published sign |
+| Rough size | High | Nearly every tested row is within a factor of two of the published figure |
+| A single figure | Medium | Use the average for that kind of check, given above |
+| Who pays | Medium | Compared with four published tables: closest for tax rates, furthest off for the SALT cap |
+| Effects on the economy | Low | Not compared with any published dynamic estimate |
 
 ---
 
 ## Comparison to Other Models
 
-| Feature | This Model | CBO | JCT | TPC | PWBM |
-|---------|------------|-----|-----|-----|------|
-| Static scoring | Yes | Yes | Yes | Yes | Yes |
-| Behavioral response | ETI-based | Detailed | Detailed | Detailed | Detailed |
-| Dynamic macro | FRB/US-lite | Full FRB/US | Partial | Limited | OLG |
-| Distributional | Quintiles/deciles | Limited | 10 groups | 5 quintiles | Limited |
-| Open source | Yes | No | No | Partial | Partial |
-| Real-time updates | Yes | Annual | Annual | Project | Project |
+How CBO, JCT, the Tax Policy Center, Penn Wharton and the Yale Budget Lab do each step, with a
+source for each statement, is in [METHODOLOGY.md](METHODOLOGY.md#comparison-to-official-methods).
 
 ---
 
@@ -2072,23 +2081,22 @@ Key methodological points from CBO scoring practice:
 
 ### Sunsets Matter
 - Temporary provisions (sunsets) significantly reduce 10-year scores
-- Example: Build Back Better scored at $367B vs $3T+ if permanent
+- Example: CBO put the Build Back Better Act as the House passed it at $0.2 trillion of added deficits over 2022–2031, and a version with its temporary provisions made permanent at $3.0 trillion ([December 2021](https://www.cbo.gov/publication/57673))
 - **Implication**: Always check if provisions are temporary
 
 ### Timing Shifts
 - Tax payment timing can alter 10-year scores
 - Revenue timing affects scores even if total unchanged
-- Example: Build It in America Act - increases deficits early, decreases later
+- Example: CBO's table for the House Ways and Means Committee's January 2024 tax bill (H.R. 7024) adds $117.5B to the 2024 deficit and $0.4B over 2024–2033 ([publication 59916](https://www.cbo.gov/publication/59916))
 
 ### Authorization vs Appropriation
-- Authorization bills set policy but don't spend money
-- CBO scores only mandatory spending changes
-- Example: NDAA authorizes $895B but CBO scores only $178M mandatory
+- An authorization bill sets policy and the amounts Congress may appropriate later
+- CBO's estimate counts direct spending and revenues, and shows spending that depends on later appropriations separately
+- Example: the Senate's fiscal 2025 defense authorization (S. 4638) authorized $923.0B of appropriations. CBO counted $0.2B of direct spending in 2025 and $13.2B over 2025–2034, mainly from a loan program ([October 2024](https://www.cbo.gov/publication/60830))
 
 ### Pay-Fors
-- New spending often offset by delayed/cancelled provisions
-- Watch for offsetting provisions that may not be permanent
-- Example: Medicare drug rebate delays used repeatedly as "pay-fors"
+- Some offsets come from delaying a provision already in law
+- Example: the rule that would have changed how drug rebates work in Medicare was delayed three times, and each delay counted as savings: $50.8B in the 2021 infrastructure law, $20.9B in the Bipartisan Safer Communities Act and $122.2B in the 2022 act ([KFF](https://www.kff.org/medicare/explaining-the-prescription-drug-provisions-in-the-inflation-reduction-act/))
 
 ### IRS Enforcement
 - CBO estimates the extra tax that IRS money brings in, but budget scorekeeping guidelines keep it out of the official total
@@ -2098,21 +2106,26 @@ Key methodological points from CBO scoring practice:
 
 ## Future Validation Work
 
-1. **2023 IRS SOI data**: Update taxpayer counts when available
-2. **Next CBO baseline refresh**: Incorporate new projections as they are published
-3. **Additional policies**: Expand validation database
-4. **Distributional validation**: More TPC benchmarks
-5. **Dynamic scoring**: Compare to CBO/JCT dynamic estimates
+1. **Comparisons on their published years**: some rows run on other years than their published
+   figure. `tests/test_comparison_years.py` lists them
+2. **SALT and mortgage interest**: raise the 2023 amounts to the first year scored, and count
+   people who would start itemizing
+3. **The household file**: it has far more itemizers than the IRS counts
+4. **Dynamic estimates**: compare them with published ones
+5. **IRS data for 2024**: update the tables when they are published
 
 ---
 
 ## References
 
-1. Congressional Budget Office. (2024). *The Budget and Economic Outlook: 2024 to 2034*.
-2. Joint Committee on Taxation. (2024). *Overview of the Federal Tax System*.
-3. Saez, E., Slemrod, J., & Giertz, S. H. (2012). The elasticity of taxable income with respect to marginal tax rates. *Journal of Economic Literature*, 50(1), 3-50.
-4. Penn Wharton Budget Model. (2021). *Revenue Effects of President Biden's Capital Gains Tax Increase*.
-5. Tax Policy Center. (2024). *Distributional Analysis of Major Tax Proposals*.
+1. Congressional Budget Office. (2026). [*The Budget and Economic Outlook: 2026 to 2036*](https://www.cbo.gov/publication/62105).
+2. Congressional Budget Office. (2024). [*Options for Reducing the Deficit: 2025 to 2034*](https://www.cbo.gov/publication/60557).
+3. Congressional Budget Office. (2026). [*Options for Reducing the Deficit: 2027 to 2036*](https://www.cbo.gov/publication/62259).
+4. Joint Committee on Taxation. (2024). [*Estimates of Federal Tax Expenditures for Fiscal Years 2024–2028*](https://www.jct.gov/publications/2024/jcx-48-24/), JCX-48-24.
+5. Saez, E., Slemrod, J., & Giertz, S. H. (2012). [The elasticity of taxable income with respect to marginal tax rates](https://eml.berkeley.edu/~saez/saez-slemrod-giertzJEL12.pdf). *Journal of Economic Literature*, 50(1), 3-50.
+6. Dowd, T., McClelland, R., & Muthitacharoen, A. (2015). [New evidence on the tax elasticity of capital gains](https://ideas.repec.org/a/ntj/journl/v68y2015i3p511-544.html). *National Tax Journal*, 68(3), 511-544.
+7. Penn Wharton Budget Model. (2021). [*Revenue Effects of President Biden's Capital Gains Tax Increase*](https://budgetmodel.wharton.upenn.edu/issues/2021/4/23/revenue-effects-of-president-bidens-capital-gains-tax-increase).
+8. Tax Foundation. (2026). [*Options for Reforming America's Tax Code 3.0*](https://taxfoundation.org/wp-content/uploads/2026/07/Options3_book_7-22.pdf).
 
 ---
 

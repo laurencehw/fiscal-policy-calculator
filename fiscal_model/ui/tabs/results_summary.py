@@ -2939,7 +2939,7 @@ def render_charts_block(st_module: Any, scored: Any, result_data: dict[str, Any]
                 fill="toself",
                 fillcolor="rgba(44, 160, 44, 0.15)",
                 line=dict(color="rgba(255,255,255,0)"),
-                name="Uncertainty range",
+                name="Low to high estimate",
                 showlegend=True,
             )
         )
@@ -2966,8 +2966,8 @@ def render_charts_block(st_module: Any, scored: Any, result_data: dict[str, Any]
             ChartDescription(
                 title="Cumulative Deficit Impact",
                 summary=(
-                    "Line chart with a shaded uncertainty band showing the "
-                    "running total deficit impact across the budget window."
+                    "Line chart of the running total deficit impact across the "
+                    "budget window, shaded from the low to the high estimate."
                 ),
                 data_rows=format_currency_rows(
                     (str(int(year)), float(val))
@@ -2976,9 +2976,23 @@ def render_charts_block(st_module: Any, scored: Any, result_data: dict[str, Any]
             ),
         )
         st_module.caption(
-            "Shaded area shows uncertainty range. "
-            "Uncertainty grows over time, consistent with CBO methodology."
+            "The shaded area runs from the low to the high estimate. Each adds or "
+            "subtracts a set share of the year's effect, and the share grows with "
+            "time. The shares are this app's own assumption and do not measure "
+            "accuracy."
         )
+
+
+def _responds_through_eti(policy: Any) -> bool:
+    """Whether the policy's response is the generic ``ETI x w`` rule.
+
+    Every tax policy inherits the elasticity field, and most kinds replace the
+    response with a rule of their own, so having the field says nothing.
+    """
+    return (
+        getattr(type(policy), "estimate_behavioral_offset", None)
+        is TaxPolicy.estimate_behavioral_offset
+    )
 
 
 def render_assumptions_block(st_module: Any, scored: Any, result_data: dict[str, Any]) -> None:
@@ -2989,17 +3003,20 @@ def render_assumptions_block(st_module: Any, scored: Any, result_data: dict[str,
         a1, a2, a3 = st_module.columns(3)
         with a1:
             st_module.markdown("**Behavioral**")
-            if hasattr(policy, "taxable_income_elasticity"):
+            if _responds_through_eti(policy):
                 st_module.markdown(f"- ETI: {policy.taxable_income_elasticity}")
-            if hasattr(policy, "short_run_elasticity") and hasattr(policy, "long_run_elasticity"):
+            elif isinstance(policy, CapitalGainsPolicy):
                 st_module.markdown(
-                    f"- CG elasticity: {policy.short_run_elasticity} "
-                    f"(short) / {policy.long_run_elasticity} (long)"
+                    f"- Capital gains elasticity: {policy.persistent_elasticity} lasting, "
+                    f"{policy.transitory_elasticity} more in the first year"
                 )
+            elif scored.behavioral:
+                st_module.markdown("- A response rule of its own")
+            else:
+                st_module.markdown("- No separate response")
         with a2:
             st_module.markdown("**Data**")
             st_module.markdown("- IRS Statistics of Income")
-            st_module.markdown("- FRED Economic Data")
             st_module.markdown(
                 f"- {scored.baseline_vintage} baseline, scored over {scored.window}"
             )
@@ -3175,7 +3192,7 @@ def build_text_summary(scored: Any, result_data: dict[str, Any], share_url: str 
         text += f"  {year}: {format_money(impact)}\n"
 
     text += "\nAssumptions:\n"
-    if hasattr(policy, "taxable_income_elasticity"):
+    if _responds_through_eti(policy):
         text += f"  Elasticity of Taxable Income (ETI): {policy.taxable_income_elasticity}\n"
     if hasattr(policy, "rate_change"):
         text += f"  Rate Change: {policy.rate_change * 100:+.2f}pp\n"
@@ -3206,7 +3223,6 @@ def build_text_summary(scored: Any, result_data: dict[str, Any], share_url: str 
         soi_year = 2022
     text += (
         f"\nData Sources:\n  - IRS Statistics of Income ({soi_year})\n"
-        "  - FRED Economic Data\n"
         f"  - {scored.baseline_vintage} baseline, scored over {scored.window}\n"
     )
     text += (
@@ -3366,9 +3382,8 @@ def render_sensitivity_block(st_module: Any, scored: Any, result_data: dict[str,
         )
         if not is_individual_tax:
             st_module.info(
-                "Sensitivity analysis is available for policies with rate "
-                "changes. Preset policies use pre-calibrated models where "
-                "ETI sensitivity is embedded in the calibration."
+                "This table covers changes in income tax rates. Other "
+                "policies have a response rule of their own, or none."
             )
             return
 

@@ -24,12 +24,17 @@ class OLGParameters:
     - Working ages 21–64 → cohort indices 0–43 (retirement_age_cohort = 44)
     - Retired ages 65–75 → cohort indices 44–54
 
-    Calibration targets (US, 2025)
-    ------------------------------
+    Targets for the starting point (US, 2025)
+    -----------------------------------------
     - Capital-output ratio  K/Y ≈ 3.0    (BEA Fixed Asset Accounts)
     - Labor share          1−α = 0.65    (BEA National Income Accounts)
     - Real interest rate       r ≈ 4–5%  (long-run CBO baseline)
     - Debt/GDP ratio             ≈ 99%   (CBO February 2026)
+
+    **The defaults below meet only the labor share.** They start the model at
+    K/Y = 2.15, a real return of 11.3% and debt of 135% of GDP. The section
+    "The Starting Point Misses Its Own Targets" in ``docs/METHODOLOGY.md`` says
+    why and what it does to the results.
     """
 
     # ------------------------------------------------------------------
@@ -58,8 +63,8 @@ class OLGParameters:
 
     beta: float = 0.960
     """
-    Annual household discount factor.
-    Calibrated jointly with sigma and alpha so that K/Y ≈ 3 in steady state.
+    Annual household discount factor. It was meant to give K/Y ≈ 3 with this
+    sigma and alpha, and gives 2.15.
     """
 
     # ------------------------------------------------------------------

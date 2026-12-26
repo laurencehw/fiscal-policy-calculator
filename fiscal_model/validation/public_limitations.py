@@ -649,10 +649,10 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     ),
     "tariff-auto-25pct": (
         _TARIFF_CONVENTIONAL,
-        "The two published scores differ by 1.7 times: Tax Foundation's reflects "
-        "later trade deals and includes heavy trucks and buses, while Yale "
-        "Budget Lab's scores the tariff as announced. Read the gap against that "
-        "spread.",
+        "The two published scores are far apart. Yale Budget Lab puts the tariff "
+        "as announced at $600 to $650 billion over 2026 to 2035. Tax Foundation's "
+        "$386.2 billion reflects later trade deals and includes heavy trucks and "
+        "buses. Read the gap against that spread.",
     ),
     "tariff-steel-aluminum-25pct": (
         _TARIFF_CONVENTIONAL,

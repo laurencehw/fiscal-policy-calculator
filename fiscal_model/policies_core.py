@@ -71,13 +71,12 @@ DEFAULT_INCOME_MEASURE = INCOME_MEASURE_TAXABLE_INCOME
 #: the code**.
 #:
 #: ``"income"``
-#:     The threshold rides the nominal-income index, which is what the engine
-#:     has done since ``HSB_h2_base_growth.md`` shipped the base projection.
-#:     Scaling the aggregate marginal income above a fixed nominal threshold by
-#:     an index ``g`` is arithmetically identical to indexing the threshold by
-#:     ``g`` too (that lane's section 1.4), so a user who types "\$400,000" into
-#:     Tailor is answered about a threshold reaching **\$617,000** by FY2035.
-#:     It is the default because it is today's arithmetic to the cent.
+#:     The threshold rises with the income base, which the engine grows on
+#:     CBO's own projection of it. Scaling the income above a fixed threshold by
+#:     a factor ``g`` is the same arithmetic as raising the threshold by ``g``
+#:     too (``planning/lanes/HSB_h2_base_growth.md`` section 1.4), so a user who
+#:     types "\$400,000" into Tailor is answered about a threshold that reaches
+#:     about \$679,000 by FY2035. This is the default.
 #: ``"statutory"``
 #:     The threshold is a boundary the **law** sets, read per year and per
 #:     filing status from CBO's own published schedule
@@ -422,9 +421,9 @@ class TaxPolicy(Policy):
     # The IRS SOI **tax year** the base was actually read from, set only where
     # it was read. It is the anchor a ten-year score projects the base off:
     # SOI reports a dated year and the window prices ten later ones, so the
-    # engine grows the annual by the ratio of the scored baseline's own nominal
-    # income index between this year and the year being scored
-    # (:meth:`fiscal_model.baseline.BaselineProjection.nominal_income_index`).
+    # engine grows the annual by the scored baseline's own projection of this
+    # base between this year and the year being scored
+    # (:meth:`fiscal_model.baseline.BaselineProjection.income_base_index`).
     # ``None`` for a caller-supplied base - an explicit
     # ``annual_revenue_change_billions``, or a hand-set
     # ``affected_taxpayers_millions`` / ``avg_taxable_income_in_bracket`` -
@@ -808,7 +807,8 @@ class TaxPolicy(Policy):
         nearest published year and logged**, rather than extrapolated: a
         schedule is law for the years the law is written for, and compounding a
         price index past the end of the table would be a projection wearing a
-        statute's clothes. No window this repository scores reaches a clamp.
+        statute's clothes. The rows from CBO's 2018 *Options* volume reach it:
+        their windows open in 2019 and the edition they read starts in 2021.
         """
         resolved = self.resolved_filing_status_thresholds()
         if self.threshold_indexation == THRESHOLD_INDEXATION_NOMINAL:
@@ -1322,9 +1322,9 @@ class CapitalGainsPolicy(TaxPolicy):
     five group means: :meth:`CapitalGainsBaseline.decedent_classes` integrates
     over a piecewise-Pareto size distribution of net worth at death, so a
     per-donor exclusion bites on a distribution instead of removing a whole
-    class at once.  The level is unchanged - it is still Poterba & Weisbenner's
-    flow - and so is the decedent headcount, which remains the coarsest thing
-    in the channel (``planning/lanes/W7_decedent_ladder.md`` §7).
+    class at once.  The level is still Poterba & Weisbenner's flow.  The number of
+    decedents has come from ``death_exit_rate()``, 2.647% of households a year,
+    since PR #151 (``planning/lanes/HSC_h5_decedent_headcount.md``).
     """
 
     baseline_capital_gains_rate: float = 0.20

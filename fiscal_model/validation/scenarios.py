@@ -133,16 +133,15 @@ CAPITAL_GAINS_VALIDATION_SCENARIOS = {
             "is PWBM's own result, reached here without a lock-in multiplier."
         ),
         "limitations": [
-            "Scored on the one frozen literature elasticity set (Dowd, McClelland "
-            "& Muthitacharoen 2015) rather than the 5.3x lock-in multiplier this "
-            "scenario carried until Wave 2's L1, which was chosen after seeing "
-            "this case's own target and which the leave-one-out donor matrix "
-            "identified as the module's answer key. The model now agrees with "
-            "PWBM on sign - a 43.4% rate loses revenue while step-up survives - "
-            "and under-states the size of the loss by about half.",
-            "The realizations flow is held at its observed SOI level across the "
-            "window, so a rate change that shifts realizations has no compounding "
-            "growth effect beyond the accrued-gains stock ratio.",
+            "Scored on the one elasticity set used for every row (Dowd, McClelland "
+            "& Muthitacharoen 2015). The calculator agrees with Penn Wharton that a "
+            "43.4% rate loses revenue while gains escape tax at death, and it shows "
+            "a smaller loss. Until September 2026 the row carried a 5.3x lock-in "
+            "multiplier that had been chosen after seeing this target.",
+            "The amount of gains above $1 million is typed in at $100B a year and "
+            "held there for all ten years. IRS data put gains and dividends taxed "
+            "at the lower rates above $1 million at $839.6B in 2022 and $670.8B in "
+            "2023, so the size of this row's figure says little.",
         ],
     },
     "pwbm_39_no_stepup": {
@@ -164,13 +163,17 @@ CAPITAL_GAINS_VALIDATION_SCENARIOS = {
             "separately and is switched off here."
         ),
         "limitations": [
-            "The with/without-step-up price wedge derived from the accrued-gains "
-            "stock is 1.44x, smaller than the 1.5x residual-avoidance multiplier "
-            "this scenario carried until Wave 2's L1 - which was chosen after "
-            "seeing this case's own target. The row is less accurate and no "
-            "longer fitted.",
+            "Taxing gains at death makes waiting less attractive, and the "
+            "calculator divides the elasticity by 1.44 for it. That factor is worked "
+            "out from how often gains are realized and how many holders die each "
+            "year. Until September 2026 the row carried a 1.5x multiplier that had "
+            "been chosen after seeing this target.",
             "PWBM's own estimate embeds threshold timing and business-form "
             "shifting that survive step-up elimination; neither is modeled.",
+            "The amount of gains above $1 million is typed in at $100B a year and "
+            "held there for all ten years. IRS data put gains and dividends taxed "
+            "at the lower rates above $1 million at $839.6B in 2022 and $670.8B in "
+            "2023, so the size of this row's figure says little.",
         ],
     },
 }
@@ -308,33 +311,17 @@ CORPORATE_VALIDATION_SCENARIOS = {
             "target whose scope matches what this factory builds."
         ),
         "limitations": [
-            "WINDOW OFFSET, stated rather than adjusted. The target covers "
-            "FY2022-2031 on a 2021 baseline and this repository carries no "
-            "2021 vintage, so the row is scored on the corporate runner's own "
-            "FY2025-2034 window - the same mismatch `iija_2021_discretionary` "
-            "records in the out-of-sample manifest. In `reported` mode the "
-            "offset costs nothing, because the module's rate channel is a "
-            "flat annual: shifting the window changes which years the same "
-            "number is stamped on and nothing else. That invariance is itself "
-            "the thing this benchmark exists to expose - the module's answer "
-            "to '21% to 28%' is -$1,397.2B whichever decade is asked about, "
-            "where Treasury's two editions differ by 36% per point. Nothing "
-            "here is a claim that the model was run on Treasury's window.",
-            "Not fitted to this target and never to be fitted to it. "
-            "`BASELINE_TAXABLE_PROFITS_BILLIONS` is fitted to "
-            "`biden_corporate_28`; a second constant fitted here would make "
-            "the pair uninformative. The residual is the finding: Treasury's "
-            "FY2022 row implies a marginal base of $1,225.5B per year against "
-            "the module's $1,996.0B, and the FY2025 row $1,928.5B - a 36% "
-            "move across two editions of one proposal that a fixed base "
-            "cannot represent. See "
+            "No constant in the corporate module is fitted to this figure. "
+            "Treasury's two rows for one proposal imply very different amounts of "
+            "taxed profit behind a point of rate: $1,225.5B a year in the FY2022 "
+            "volume and $1,928.5B in the FY2025 one. The calculator gives both rows "
+            "the same score, so it cannot match both. See "
             "`planning/memos/CORPORATE_PER_POINT_YIELD.md` sections 4 and 7.",
-            "Scope caveat in the other direction from `biden_corporate_28`'s: "
-            "this row is rate-only and so is the factory, but its baseline is "
-            "a 2021 profit level, before the 2021-22 profits boom that took "
-            "SOI's income subject to tax from $1,780.3B (TY2020) to $2,422.1B "
-            "(TY2021). Part of the residual is that revision, and the memo "
-            "does not separate it from the modeling error.",
+            "Treasury's estimate and the calculator's cover the same change, the "
+            "rate alone. Treasury started from profits as forecast in 2021, before "
+            "taxable corporate income in IRS data rose from $1,780.3B (tax year "
+            "2020) to $2,422.1B (tax year 2021). Part of the gap is that rise, and "
+            "the memo does not separate it from the calculator's own error.",
         ],
     },
     "trump_corporate_15": {
@@ -381,42 +368,34 @@ CORPORATE_VALIDATION_SCENARIOS = {
             "Trump 2024 proposal to lower the corporate rate to 15%, scored "
             "against the published range [+$595.0B, +$673.1B] (PWBM Table 1; "
             "Tax Foundation Table 2, the carried anchor), both FY2025-2034 "
-            "conventional. The scenario also extends bonus depreciation, "
-            "which neither published figure includes."
+            "conventional."
         ),
         "limitations": [
-            "Poor, and reclassified rather than retuned: the corporate module's "
-            "behavioral offset returned an absolute value, so this rate cut "
-            "booked 12.5% of its static effect as extra deficit rather than as "
-            "an offset, and the fitted annual was compensating for that. The "
-            "sign was corrected 2026-09-05 and the row moved 0.1% -> 22.3%; no "
-            "constant was moved to close it.",
-            "The target is no longer this model's own output. The 2026-09-05 "
-            "provenance pass superseded +$1,920B - provenance model_estimate, "
-            "'no official score' by the scenario's own admission - with the "
-            "PUBLISHED RANGE [+$595.0B, +$673.1B]: PWBM's 'Lower the corporate "
-            "income tax rate to 15%' (Table 1, 26 August 2024) and Tax "
-            "Foundation's Table 2 conventional estimate (17 July 2024), the "
-            "two conventional scores of the same reform on this repository's "
-            "own FY2025-2034 window, printed side by side in CRFB's "
-            "6 September 2024 post. The anchor is Tax Foundation's, because "
-            "theirs is a standalone analysis of this one reform where PWBM's "
-            "is a stacked row inside a whole-campaign package. No constant was "
-            "retuned to the new figure, so the row moved 22.3% -> 121.6% "
-            "against a published document instead of 22.3% against the "
-            "model's own answer.",
-            "SCOPE now matches: until 2026-12-12 this scenario also extended "
-            "100% bonus depreciation, which neither published figure "
-            "includes and which P.L. 119-21 had already made permanent. "
-            "Dropping it took the row 80.9% -> 38.0% (planning/lanes/"
-            "REVIEW_corporate_15_bonus_depreciation.md). That is a scope "
-            "correction, not an accuracy gain.",
-            "DIRECTION: Tax Foundation's Options 2.0 is "
-            "the only document pricing both directions in one edition and one "
-            "model, and a point of CUT costs 29% more than a point of "
-            "increase yields ($163.2B against $126.6B). `corporate.py` prices "
-            "both at the same per-point rate, which is why this row misses "
-            "further than `biden_corporate_28` does. See "
+            "A reconstruction: no constant was retuned to this figure. Until "
+            "September 2026 the module's response to a rate cut had the wrong sign "
+            "and a typed-in amount made up for it, so the row matched an older "
+            "target by construction.",
+            "The target is a published range. The September 2026 provenance pass "
+            "replaced +$1,920B, which was this model's own output, with [+$595.0B, "
+            "+$673.1B]: PWBM's 'Lower the corporate income tax rate to 15%' (Table "
+            "1, 26 August 2024) and Tax Foundation's Table 2 conventional estimate "
+            "(17 July 2024), both for 2025-2034. The figure carried is Tax "
+            "Foundation's, because it scores this one change alone, while PWBM's is "
+            "a row inside a campaign package.",
+            "The scope has matched since 12 December 2026. Until then the scenario "
+            "also extended 100% bonus depreciation, which neither published figure "
+            "includes (planning/lanes/REVIEW_corporate_15_bonus_depreciation.md).",
+            "The value of a point of rate is set on two estimates of a rise to 28% "
+            "over the same years: Tax Foundation's $935.8B and Penn Wharton's "
+            "$1,093.0B, or $133.7B and $156.1B a point. The two estimates of this cut "
+            "come to $112.2B and $99.2B a point.",
+            "Published scores disagree on whether a cut and a rise are worth the "
+            "same. In Tax Foundation's Options 2.0 a point of cut costs 29% more "
+            "than a point of increase yields ($163.2B against $126.6B). In its "
+            "Options 3.0 (July 2026) a point of cut costs less ($184.1B against "
+            "$201.4B). Here a point is worth the same in both directions before "
+            "companies respond, and the response rises with the new rate, so a "
+            "point of cut ends up costing about 13% more. See "
             "`planning/memos/CORPORATE_PER_POINT_YIELD.md` sections 4b and 5b.",
         ],
     },
@@ -456,7 +435,7 @@ CORPORATE_VALIDATION_SCENARIOS = {
         "calibrated_to_target": False,
         "notes": "The federal corporate rate falls from 21% to 15% in 2027, with no other change.",
         "limitations": [
-            "How much a point of corporate rate is worth is set from two 2024 estimates of a 28% rate, Tax Foundation's and the Penn Wharton Budget Model's, and a cut uses the same amount per point as a rise.",
+            "How much a point of corporate rate is worth is set from two 2024 estimates of a 28% rate, Tax Foundation's and the Penn Wharton Budget Model's. Before companies respond, a cut uses the same amount per point as a rise.",
             "Tax Foundation's own estimate of a 15% rate rose from $673.1B over 2025-2034 (July 2024) to $1,104.6B over 2027-2036 (July 2026). Its guide does not say why, and CBO's projected corporate receipts fell by 6.3% over 2027-2034, the years both estimates cover.",
             "The corporate minimum tax is left out. More companies would owe it at a 15% rate, which would take back part of the cut.",
         ],
@@ -1092,8 +1071,8 @@ PTC_VALIDATION_SCENARIOS_COMPARE = {
             "enrollee holds an $8,671 credit where the extension's marginal "
             "enrollee holds the $5,370 pub. 60437 Table 3 prints.",
             "WHAT IS STILL TRANSFERRED is the destination split and the "
-            "channel rates, because no CBO or JCT score of a full repeal "
-            "exists (searched by PR #122, again by lane H9, again here - pub. "
+            "channel rates, because no CBO or JCT score of ending the credits on "
+            "their own was found (searched by PR #122, again by lane H9, again here - pub. "
             "61734 publishes outlays, revenues and the net for the same "
             "extension on the app's own window and NO channel itemization, so "
             "the share cannot even be recomputed on FY2026-2035). Two things "
@@ -1653,17 +1632,13 @@ INTERNATIONAL_VALIDATION_SCENARIOS_COMPARE = {
             "substance carve-out. JCT's estimate additionally embeds foreign adoption "
             "timing, transitional safe harbors, and the US GILTI receipts that get "
             "reassigned abroad once other jurisdictions apply the UTPR.",
-            "The -$80B target is the midpoint of a range the module's own source note "
-            "gives as $50-120B, so the model's -$61B sits inside the published range "
-            "even though it rates Poor against the midpoint. JCT publishes no -$80B; "
-            "the scenario this factory models — a US QDMTT and a Pillar-Two-compliant "
-            "IIR with no US UTPR — is JCX-22-23 Table 2 Scenario 4 at +$102.6B over "
-            "FY2023-2033, against which the model is 40% low.",
-            "Every JCT scenario that raises revenue assumes the rest of the world "
-            "does not enact. Under Scenario 2, where it does and the US follows, JCT "
-            "scores US adoption at -$56.5B of receipts — a revenue loss, the opposite "
-            "sign to this benchmark. Re-benchmarking against the range or a named "
-            "scenario is provenance work, not a modeling change.",
+            "The published figure is a range. JCT prices this design, a U.S. minimum "
+            "top-up tax with no U.S. undertaxed profits rule, at $102.6B of new "
+            "revenue over FY2023-2033 if the rest of the world does not enact the "
+            "minimum tax, and at a $56.5B loss if it does (JCX-22-23, Table 2, "
+            "scenarios 4 and 2). The calculator's figure lies inside that range. The "
+            "-$80B behind the percentage is an older round figure and is in no JCT "
+            "table.",
         ],
     },
     "biden_full_international": {
@@ -1786,21 +1761,20 @@ TRADE_VALIDATION_SCENARIOS_COMPARE = {
             "2024; scored conventionally."
         ),
         "limitations": [
-            "Poor, and against a target that is itself untraceable: -$500B exceeds "
-            "CRFB's upper bound by two-thirds and is only obtainable as a residual from "
-            "a Tax Foundation bundle (see benchmark_sources.py). The model now returns "
-            "-$278B, inside CRFB's stated range rather than above it.",
+            "The target is the Committee for a Responsible Federal Budget's $650B "
+            "over FY2026-2035, the average of its estimates with and without trade "
+            "diverted through other countries ('Options to Raise Tariff Revenue', "
+            "17 December 2024). It says savings would be about 15 percent less over "
+            "FY2025-2034, the years this row covers.",
             "A 49pp rate change sits well past the 30pp threshold where the elasticity "
             "doubles, so most of the movement is the volume response: imports fall to "
             "32% of base. That is the least well-identified part of the chain.",
             "Trade diversion through third countries — the dominant response in the "
             "2018-2019 episode — is captured only through a single elasticity, and "
             "diverted goods pay no US duty at all in this model.",
-            "Lane H8 took retaliation out of the score, which is why the row improved "
-            "57.2% -> 49.1% with no constant moving: a conventional estimate does not "
-            "net foreign retaliation, and every target in this block is a conventional "
-            "estimate. The channel is still priced and now reports beside the score "
-            "with GDP feedback.",
+            "The score leaves out foreign retaliation, as a conventional estimate "
+            "does. What retaliation and lower output would cost is reported beside "
+            "the score.",
         ],
     },
     "auto_tariff_25": {
@@ -1831,7 +1805,7 @@ TRADE_VALIDATION_SCENARIOS_COMPARE = {
             "trucks and buses (at 10%, not 25%) and auto parts with passenger "
             "vehicles, and it reflects trade-deal carve-outs. Yale Budget Lab "
             "scores the tariff *as announced* at $600-650B over 2026-35, so "
-            "the two published figures differ by 1.7x and the residual should "
+            "the two published figures are far apart and the residual should "
             "be read against that spread rather than against a point.",
             "Lane R8 closed the two base defects the previous limitation "
             "described, and the row crossed its target: 47.2% UNDER -> 49.2% "
@@ -1854,7 +1828,7 @@ TRADE_VALIDATION_SCENARIOS_COMPARE = {
             "Census file over CBO's shipped article lists at CBO's shipped "
             "content shares - see data_files/trade/section232_hts_bases.csv, "
             "pinned to commit 59ea68fd.",
-            "The residual should still be read against the 1.7x spread "
+            "The residual should still be read against the spread "
             "between the two publishers, and the direction of the crossing is "
             "informative: at -$576.3B the model now sits within 4% of Yale "
             "Budget Lab's $600-650B for the tariff as announced, while "
@@ -2057,33 +2031,19 @@ PHARMA_VALIDATION_SCENARIOS_COMPARE = {
         "calibrated_to_target": False,
         "notes": "$35/month cap extended from Medicare to private insurance.",
         "limitations": [
-            "Read the sign before the percentage. The stored -$15B target points "
-            "the wrong way: CBO scores a $35 cap extended to private plans at "
-            "+$6.566B of outlays and -$4.793B of revenues over FY2022-2031, about "
-            "+$11.4B ADDED to the deficit (publication 57957). The module now also "
-            "scores it as a deficit increase, so the percent difference against "
-            "this target is large *because* model and benchmark disagree about "
-            "direction — it is not an accuracy statement in either direction.",
-            "Against CBO's own +$11.4B the module's +$7.0B is the right sign and "
-            "the right order of magnitude, about 39% below it. Two omitted "
-            "channels explain most of that gap: induced utilization, and growth in "
-            "insulin cost and enrollment across the window, since ASPE's $734M of "
+            "CBO scores a $35 cap extended to private plans at +$6.566B of outlays "
+            "and -$4.793B of revenues over FY2022-2031, about $11.4B added to the "
+            "deficit (publication 57957). That estimate came before the August 2022 "
+            "law, which capped what Medicare patients pay, so CBO's figure and the "
+            "calculator's both count a part that is law today.",
+            "The calculator leaves out two things that would raise its figure: "
+            "induced utilization, which is people using more insulin when it costs "
+            "them less, and growth in insulin costs and enrollment. ASPE's $734M of "
             "Part D out-of-pocket relief is a single 2020 figure held flat.",
-            "Unmoved by lane W4-pharma, deliberately. That lane rebuilt the "
-            "federal share of a Part D DRUG-COST reduction from three channels "
-            "(direct subsidy, reinsurance, low-income subsidy) re-weighted to the "
-            "2025 benefit redesign. A cost-sharing cap reduces no drug cost: it "
-            "converts beneficiary liability into plan liability, which is "
-            "subsidized at the statutory 74.5%. Routing it through the "
-            "drug-cost channels would double-count the low-income subsidy, which "
-            "is already inside ASPE's $734M, and credit a reinsurance channel "
-            "that has carried no beneficiary cost sharing since 2024.",
-            "Repaired in lane L7: _estimate_insulin_cap_deficit_effect now scores "
-            "the federal share of a cost-sharing shift (Part D plan liability at "
-            "Medicare's 74.5% basic-benefit subsidy share, plus the private "
-            "market's premium increase at CBO's 32% marginal income-and-payroll "
-            "offset) instead of crediting the whole retail-minus-cap differential "
-            "for every insulin user to the federal budget.",
+            "A cap on what patients pay moves cost to their plan rather than lowering "
+            "the price of the drug. The federal share is Medicare's 74.5% subsidy of "
+            "basic benefits for Part D plans, plus the tax lost when private premiums "
+            "rise, at CBO's 32% income-and-payroll offset.",
         ],
     },
     "international_reference_pricing": {
@@ -2411,15 +2371,10 @@ CLIMATE_VALIDATION_SCENARIOS_COMPARE = {
             "income and vehicle-price caps, the separate used (25E) and commercial "
             "(45W) credits, and the demand response to withdrawing the subsidy are "
             "not modeled.",
-            "The target moved in Wave 4 (repeal_ev_credits.v1 -> .v2) from a "
-            "rounded -$200B to JCT's own two rows summed: sec. 30D ($77,829M) "
-            "+ sec. 45W ($104,516M) = $182,345M over FY2025-2034, which is "
-            "exactly this module's stated scope. Phase E transcribed that sum "
-            "as $182.4B; it is $182.3B. Adding the used-vehicle credit "
-            "(sec. 25E, $7.4B) would give $189.8B. For scale on how far this "
-            "number has traveled, the repo's own knowledge base still gives a "
-            "$30-60B range on the 2022 baseline and JCX-18-22 scored the same "
-            "credits at $14.2B over FY2022-2031.",
+            "The target is the sum of two JCT rows, sec. 30D ($77,829M) and sec. 45W "
+            "($104,516M), or $182,345M over FY2025-2034. The credit for used vehicles "
+            "(sec. 25E, $7.4B) is in neither figure. When the credits were enacted, "
+            "JCT scored them at $14.2B over FY2022-2031 (JCX-18-22).",
         ],
     },
 }
