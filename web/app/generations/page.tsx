@@ -27,8 +27,8 @@ export default function GenerationsPage() {
         </p>
         <p className="note warn">
           These are model estimates with wide uncertainty. They rest on how patient people are, how readily they put off
-          spending and how much capital the economy holds, which we know only roughly. Read them for direction and rough
-          size. This model is separate from the ten-year scores on Explore and Tailor.
+          spending and how much capital the economy holds, all of which are known only roughly. Read them for direction
+          and rough size. This model is separate from the ten-year scores on Explore and Tailor.
         </p>
       </header>
       <HowToRead bullets={READING_AIDS.generations} />
