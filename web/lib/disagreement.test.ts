@@ -167,7 +167,7 @@ test("the last row does not repeat the years a note or the row above already gav
   assert.doesNotMatch(why("I start from CBO's cost for FY2026-2035, and the published one was for FY2025-2034."), /the calculator was run on/);
   assert.match(why("I start from a newer projection."), /^I start from a newer projection\. The published figure covers FY2025-2034, and the calculator was run on FY2026-2035\.$/);
   // Nothing else on this page's table says it.
-  assert.match(forPreset("insulin-cap-universal")!.steps.at(-1)!.why, /The published figure covers FY2022-2031, and the calculator was run on FY2025-2034\./);
+  assert.match(forPreset("amt-extend-tcja-relief")!.steps.at(-1)!.why, /The published figure covers FY2025-2034, and the calculator was run on FY2026-2035\.$/);
 });
 
 test("a check whose run lands on the page's figure is not called a different question", () => {

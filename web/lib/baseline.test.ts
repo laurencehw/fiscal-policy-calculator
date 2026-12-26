@@ -38,6 +38,11 @@ test("a ten-year figure as a share of GDP sums both sides over the same years", 
   assert.equal(gdpShareLine(0.0421, "FY2026-2035"), "0.04% of GDP over FY2026-2035");
   assert.equal(gdpShareLine(0.0604, "FY2026-2035"), "0.06% of GDP over FY2026-2035");
   assert.equal(gdpShareLine(0.0042, "FY2026-2035"), "0.004% of GDP over FY2026-2035");
+  assert.equal(gdpShareLine(0.0005, "FY2026-2035"), "0.001% of GDP over FY2026-2035");
+  // $1.2B over ten years, the insulin cap for private insurance, is not nothing.
+  assert.equal(gdpShareLine(0.0003, "FY2026-2035"), "less than 0.001% of GDP over FY2026-2035");
+  assert.equal(gdpShareLine(-0.0003, "FY2026-2035"), "less than 0.001% of GDP over FY2026-2035");
+  assert.equal(gdpShareLine(0, "FY2026-2035"), "0.000% of GDP over FY2026-2035");
   assert.equal(gdpShareLine(1.234, "FY2026-2035"), "1.2% of GDP over FY2026-2035");
 });
 

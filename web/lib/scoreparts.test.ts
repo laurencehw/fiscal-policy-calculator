@@ -130,14 +130,23 @@ test("the conventional deficit is minus revenue and the behavioral response (rev
   assert.ok(first.revenue > 0 && first.behavioral < 0);
 });
 
-test("the year table has revenue columns only where there is revenue, and spending beside it only for the IRS", () => {
+test("the year table has a revenue column only where there is revenue, and a spending column only where there is spending", () => {
   const rowsOf = (id: string) => {
     const file = JSON.parse(readFileSync(new URL(`../../site_data/presets/${id}.json`, import.meta.url), "utf8")) as PresetFile;
     return yearRows(file.conventional, file.dynamic);
   };
-  for (const id of ["carbon-tax-50", "ira-clean-energy-extend", "insulin-cap-universal", "ss-chained-cpi-cola"]) {
+  for (const id of ["carbon-tax-50", "ira-clean-energy-extend", "drug-negotiation-expand", "ss-chained-cpi-cola"]) {
     assert.equal(singleFigure(rowsOf(id)), true, id);
   }
+  // A cap on what private insurance charges for insulin only loses tax.
+  const insulin = rowsOf("insulin-cap-universal");
+  assert.equal(hasOther(insulin), false);
+  assert.equal(singleFigure(insulin), false);
+  // With wider negotiation beside it, Medicare also spends less.
+  const drugs = rowsOf("drug-reform-comprehensive");
+  assert.equal(hasOther(drugs), true);
+  assert.equal(singleFigure(drugs), false);
+  assert.ok(drugs.some((row) => row.other < 0 && row.revenue < 0));
   const irs = rowsOf("irs-enforcement-double");
   assert.equal(hasOther(irs), true);
   assert.equal(singleFigure(irs), false);

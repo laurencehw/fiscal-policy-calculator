@@ -57,7 +57,7 @@ export type ScaleCheckComparison = {
   benchmarkBillions: number;
   /** |averageYear| / benchmarkBillions * 100. */
   percent: number;
-  /** Formatted percentage string using web/lib/format.ts pct(). */
+  /** The same percentage as the sentence prints it: "10.0%", or "less than 0.1%". */
   percentText: string;
 };
 
@@ -187,6 +187,11 @@ export function extractScaleCheckReference(
   return scaleCheckReferenceFromRow(row, targets);
 }
 
+/** A share of a benchmark. One that is too small for a decimal reads "less than 0.1%". */
+function shareText(percent: number): string {
+  return percent > 0 && percent < 0.05 ? "less than 0.1%" : pct(percent, 1);
+}
+
 function formatComparisonList(clauses: string[]): string {
   if (clauses.length === 0) return "";
   if (clauses.length === 1) return clauses[0];
@@ -229,7 +234,7 @@ export function buildScaleCheck(
       phrase: NODE_SCALE_PHRASES.net_interest,
       benchmarkBillions: reference.netInterest,
       percent,
-      percentText: pct(percent, 1),
+      percentText: shareText(percent),
     });
   }
 
@@ -244,7 +249,7 @@ export function buildScaleCheck(
       phrase: "the primary deficit",
       benchmarkBillions: reference.primaryDeficit,
       percent,
-      percentText: pct(percent, 1),
+      percentText: shareText(percent),
     });
   }
 
@@ -262,7 +267,7 @@ export function buildScaleCheck(
         phrase: NODE_SCALE_PHRASES[target],
         benchmarkBillions: lineItemValue,
         percent,
-        percentText: pct(percent, 1),
+        percentText: shareText(percent),
       });
     }
   }
