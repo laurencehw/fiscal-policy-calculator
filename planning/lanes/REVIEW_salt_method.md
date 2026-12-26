@@ -273,3 +273,26 @@ repository already holds for the Budget page. It covers fiscal 2026 to 2035. I h
 state and local rows. The expectation stays as it was: the method above Treasury in fiscal 2031 to
 2035, by up to 40%. The method's figures for those years are $21.7B, $22.2B, $22.8B, $23.4B and
 $24.1B.
+
+**2, read, after the note above was committed (`1b9984eb`).** Table 1 has two rows: property tax on
+owner-occupied homes, and all other nonbusiness state and local taxes. Each is priced with the
+other one still in the law. The two share one cap, so together they fall well short of the whole
+deduction. I added them first ($69.6B for 2031 to 2035, with the method 64% above) and then
+found footnote 5, which prints the cost of both at once. That is what the method prices, so it is
+the figure to compare.
+
+| Fiscal year | 2031 | 2032 | 2033 | 2034 | 2035 | Five years |
+|---|--:|--:|--:|--:|--:|--:|
+| Treasury, both at once | $21.4B | $23.7B | $24.8B | $26.0B | $27.1B | $123.1B |
+| The method | $21.7B | $22.2B | $22.8B | $23.4B | $24.1B | $114.2B |
+| Gap | 1.3% over | 6.4% under | 8.1% under | 10.0% under | 11.2% under | 7.2% under |
+
+I expected the method above Treasury by up to 40%, so this misses, on the other side. Treasury's
+cost grows 6.1% a year over these years and the method's 2.7%. §4.2 has the same difference
+in CBO's count of people who itemize, which rises from 22.6 million to 28.0 million between 2030
+and 2035 where the method goes from 14.8 to 15.8 million. As §5 says, it goes into the page's
+limitations.
+
+Two readings I had not registered: in fiscal 2026 to 2029 the method gives $238.9B, 24% above
+Treasury's $193.2B and 3% under the Joint Committee's $246.9B. Nothing in the method
+changes.

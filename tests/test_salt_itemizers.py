@@ -2,16 +2,17 @@
 Who itemizes, and what the deduction for state and local taxes is worth.
 
 The module learns from tax year 2023. These tests hold it to what it was not told:
-who itemized in other years, what the Joint Committee says today's deduction costs,
-and what CBO projected for the law without the 2017 act. They are the checks of
-section 4.2 of ``planning/lanes/REVIEW_salt_method.md``. Where the method is known to
-be off, a test holds the size of the gap, so that the texts that name it stay true.
+who itemized in other years, what the Joint Committee and the Treasury say the deduction
+costs, and what CBO projected for the law without the 2017 act. They are the checks of
+sections 4.2 and 8 of ``planning/lanes/REVIEW_salt_method.md``. Where the method is known
+to be off, a test holds the size of the gap, so that the texts that name it stay true.
 """
 
 from __future__ import annotations
 
 import csv
 import math
+from collections.abc import Callable
 from dataclasses import asdict, replace
 from pathlib import Path
 
@@ -292,14 +293,43 @@ def test_itemizers_of_other_years(year, ours, irs):
 # ---------------------------------------------------------------------------
 
 
+def _by_fiscal_year(cost: Callable[[int], float], first: int, last: int) -> list[float]:
+    """A quarter of a tax year's income tax is paid after the fiscal year ends."""
+    return [0.25 * cost(year - 1) + 0.75 * cost(year) for year in range(first, last + 1)]
+
+
 def test_the_cost_of_todays_deduction_is_near_the_joint_committees():
     """JCX-56-26, Table 1, p. 33: nonbusiness state and local taxes, fiscal years 2026-2030."""
     joint_committee = [59.1, 60.6, 62.5, 64.7, 33.9]
-    by_tax_year = {year: _today(year).cost for year in range(2025, 2031)}
-    # A quarter of a tax year's income tax is paid after the fiscal year ends.
-    ours = [0.25 * by_tax_year[y - 1] + 0.75 * by_tax_year[y] for y in range(2026, 2031)]
+    ours = _by_fiscal_year(lambda year: _today(year).cost, 2026, 2030)
     assert sum(ours) == pytest.approx(271, abs=0.5)
     assert ours == pytest.approx(joint_committee, rel=0.07)
+
+
+def test_the_cost_after_2030_grows_more_slowly_than_treasurys():
+    """Tax Expenditures, fiscal year 2027, Table 1, footnote 5: both rows repealed at once.
+
+    https://home.treasury.gov/system/files/131/Tax-Expenditures-FY2027.xlsx
+    """
+    treasury = [21.39, 23.73, 24.84, 26.02, 27.13]
+    ours = _by_fiscal_year(lambda year: _today(year).cost, 2031, 2035)
+    assert sum(ours) == pytest.approx(114.2, abs=0.05)
+    assert sum(ours) / sum(treasury) - 1 == pytest.approx(-0.072, abs=0.0005)
+    assert ours[0] / treasury[0] - 1 == pytest.approx(0.013, abs=0.0005)
+    assert ours[-1] / treasury[-1] - 1 == pytest.approx(-0.112, abs=0.0005)
+
+
+def test_the_cost_if_the_2017_law_had_ended_is_under_the_joint_committees():
+    """JCX-48-24 (December 2024), Table 1, p. 31, fiscal years 2026-2028.
+
+    https://www.jct.gov/publications/2024/jcx-48-24/
+    """
+    joint_committee = [144.7, 197.1, 208.5]
+    ours = _by_fiscal_year(
+        lambda year: _if_the_2017_law_had_ended(year, JUNE_2024).cost, 2026, 2028
+    )
+    assert sum(ours) == pytest.approx(463.0, abs=0.05)
+    assert sum(ours) / sum(joint_committee) - 1 == pytest.approx(-0.159, abs=0.0005)
 
 
 def test_itemizers_on_todays_law_beside_cbos():
