@@ -51,7 +51,7 @@
           "label": "Different policy scope",
           "gap_kind": "scoring_rules",
           "summary": "Tax Foundation's published row reflects trade-deal carve-outs and bundles heavy trucks and buses at 10 percent with passenger vehicles and parts, while I score a flat 25 percent rate on CBO's Section 232 vehicle and parts lists net of the US content of USMCA-qualifying vehicles.",
-          "share_note": "The Budget Lab at Yale scores the tariff as announced at $600-650 billion over 2026-35, before trade-deal carve-outs, 1.7 times Tax Foundation's figure."
+          "share_note": "The Budget Lab at Yale scores the tariff as announced, before trade-deal carve-outs, at $600-650 billion over 2026-35. Tax Foundation's figure is $386.2 billion."
         }
       ],
       "gap_kinds": [
@@ -362,6 +362,22 @@
         "calculator_limit"
       ]
     },
+    "ctc_extension": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-25",
+      "causes": [
+        {
+          "code": "window_shift",
+          "label": "Different budget window",
+          "gap_kind": "scoring_rules",
+          "summary": "This row counts ten full years, FY2026-2035, at one average of $80.0B. The published figure covers FY2025-2034, with nothing in the first year and $38.8B in the second.",
+          "share_note": "The published figure's other eight years average $81.8B, so the two are close on what a full year costs."
+        }
+      ],
+      "gap_kinds": [
+        "scoring_rules"
+      ]
+    },
     "double_enforcement": {
       "tier": "reconstruction",
       "approved_at": "2026-12-24",
@@ -392,6 +408,22 @@
       ],
       "gap_kinds": [
         "scoring_rules"
+      ]
+    },
+    "eliminate_salt": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-25",
+      "causes": [
+        {
+          "code": "base_definition_gap",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
+          "summary": "This calculator takes state and local taxes from 2023 tax returns and does not raise them to the first year scored. In CBO's estimate the $10,000 cap also ends after 2025, which brings in people who did not itemize in 2023, and the calculator leaves them out. Both make its figure too small.",
+          "share_note": null
+        }
+      ],
+      "gap_kinds": [
+        "calculator_limit"
       ]
     },
     "employer_health_limit_median": {
@@ -455,6 +487,22 @@
       "gap_kinds": [
         "calculator_limit",
         "economics"
+      ]
+    },
+    "extend_tcja_amt": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-25",
+      "causes": [
+        {
+          "code": "interaction_omitted",
+          "label": "Interaction left out",
+          "gap_kind": "calculator_limit",
+          "summary": "CBO scores the higher exemptions inside a full extension of the 2017 law, where lower regular tax rates push more filers into the AMT. This calculator scores the exemptions on their own.",
+          "share_note": "On the Tax Policy Center's projection the AMT collects $948.9B over these ten years without the extension, so extending the relief alone cannot cost $1,357.1B."
+        }
+      ],
+      "gap_kinds": [
+        "calculator_limit"
       ]
     },
     "fdii_repeal": {
@@ -530,11 +578,19 @@
           "label": "Different budget window",
           "gap_kind": "scoring_rules",
           "summary": "CBO's option, estimated by JCT staff, covers FY2023-2032, while this calculator opens its ten-year window in FY2025, two years later on a larger income base.",
-          "share_note": "CBO's 2022 and 2024 editions price the identical reform at -$1,081.3 billion and -$1,185.3 billion, $104.0 billion (9.6 percent) apart from two years of base growth alone."
+          "share_note": "CBO's 2022 and 2024 editions price the identical reform at -$1,081.3 billion and -$1,185.3 billion, $104.0 billion (9.6 percent) apart."
+        },
+        {
+          "code": "baseline_vintage",
+          "label": "Older or newer baseline data",
+          "gap_kind": "data",
+          "summary": "CBO's option rests on its 2022 projection, in which most of the 2017 tax law ended after 2025 and taxable income was lower from 2026 on. This calculator grows incomes on CBO's February 2026 projection, in which most of that law continues.",
+          "share_note": "CBO's own yearly figures show the step down: $111.3 billion in 2025, then $102.1 billion in 2026."
         }
       ],
       "gap_kinds": [
-        "scoring_rules"
+        "scoring_rules",
+        "data"
       ]
     },
     "international_reference_pricing": {
@@ -545,7 +601,7 @@
           "code": "target_withdrawn",
           "label": "Published target withdrawn",
           "gap_kind": "withdrawn",
-          "summary": "The -$100 billion figure was withdrawn because it was derived from a RAND price-comparison statistic rather than a published budget score, and no post-IRA ten-year federal budget score exists for a Medicare-wide reference price.",
+          "summary": "The -$100 billion figure was withdrawn because it was derived from a RAND price-comparison statistic rather than a published budget score. I found no ten-year federal score, made since the Inflation Reduction Act, of a reference price for all of Medicare.",
           "share_note": "CBO scored a narrower selected-drug cap in H.R. 3 at about $456 billion in direct-spending savings over 2020-2029 before the IRA was enacted."
         }
       ],
@@ -694,6 +750,13 @@
       "approved_at": "2026-12-07",
       "causes": [
         {
+          "code": "base_definition_gap",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
+          "summary": "The gains above $1 million are typed in at $100 billion a year for all ten years. IRS data put gains and dividends taxed at the lower rates above $1 million at $839.6 billion in 2022 and $670.8 billion in 2023, so the size of this row's figure says little.",
+          "share_note": null
+        },
+        {
           "code": "behavioral_response",
           "label": "Different behavioral response",
           "gap_kind": "economics",
@@ -702,6 +765,7 @@
         }
       ],
       "gap_kinds": [
+        "calculator_limit",
         "economics"
       ]
     },
@@ -713,7 +777,7 @@
           "code": "base_definition_gap",
           "label": "Tax base simplified",
           "gap_kind": "calculator_limit",
-          "summary": "I hold the realizations flow at its observed SOI level across the window, so a rate change has no compounding growth effect beyond the accrued-gains stock ratio.",
+          "summary": "The gains above $1 million are typed in at $100 billion a year for all ten years. IRS data put gains and dividends taxed at the lower rates above $1 million at $839.6 billion in 2022 and $670.8 billion in 2023, so the size of this row's figure says little.",
           "share_note": null
         },
         {
@@ -768,13 +832,29 @@
           "code": "behavioral_response",
           "label": "Different behavioral response",
           "gap_kind": "economics",
-          "summary": "No published CBO or JCT full-repeal score exists, so the target reflects a baseline projection with no coverage response, while I apply channel-by-channel coverage offsets transferred from CBO's extension letter.",
+          "summary": "The target is CBO's projection of what the credits cost, so it counts nobody moving to other coverage. I found no CBO or JCT score of ending the credits on their own. This calculator takes off what that move would cost, at rates from CBO's letter on extending the credits.",
           "share_note": null
         }
       ],
       "gap_kinds": [
         "economics",
         "data"
+      ]
+    },
+    "repeal_salt_cap": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-25",
+      "causes": [
+        {
+          "code": "base_definition_gap",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
+          "summary": "This calculator takes state and local taxes from 2023 tax returns and does not raise them to the first year scored. It also leaves out people who would start itemizing once the cap is gone. Both make its figure too small.",
+          "share_note": null
+        }
+      ],
+      "gap_kinds": [
+        "calculator_limit"
       ]
     },
     "ss_chained_cpi_cola": {
@@ -945,8 +1025,8 @@
           "code": "base_definition_gap",
           "label": "Tax base simplified",
           "gap_kind": "calculator_limit",
-          "summary": "This calculator prices a corporate rate cut and a rate increase at the same per-point rate and applies a higher implied marginal base than published estimators.",
-          "share_note": "In Tax Foundation's Options 2.0, a point of rate cut costs 29 percent more than a point of increase yields ($163.2 billion versus $126.6 billion)."
+          "summary": "This calculator sets what a point of corporate rate is worth from two published estimates of a rise to 28 percent. It then has a point of cut cost about 13 percent more than a point of rise brings in, because companies respond less at a lower rate. In both published estimates of this cut, a point costs less.",
+          "share_note": "A point comes to $133.7 billion and $156.1 billion in the two estimates of a rise, and to $112.2 billion and $99.2 billion in the two estimates of this cut."
         }
       ],
       "gap_kinds": [
