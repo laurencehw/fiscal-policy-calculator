@@ -90,3 +90,18 @@ it was last read.
   date of each reading.
 - On January 4, 2027, every listed bill that is not law reads "Lapsed", except one that both
   chambers have passed. A test runs the export's rule for that day.
+
+## 6. Changes to this plan while building (December 26, 2026)
+
+1. **H.R. 11321 does not add $155 million to the deficit**, as §2 says. That is the spending. CBO
+   counts as much new revenue, so the effect on the deficit is zero, and the list says so.
+2. **The job fails when any listed bill has gone three days without a reading**, and not only when
+   the newest reading is that old. One bill that congress.gov stops giving would otherwise go
+   unnoticed behind the others.
+3. **The tests use the shape of a real reply.** The API's documentation prints its examples in XML
+   only. The names in the JSON reply come from replies that other public projects keep in their
+   tests, for `latestAction` and `cboCostEstimates`. I could not confirm how a law's number is given
+   there, so the number is read from the last step ("Became Public Law No: 119-21.") and not stored.
+4. **A bill on the page can link to CBO's document or to CBO's page for it.** congress.gov links the
+   page. The job's warning about a listed estimate that is not among the linked ones therefore also
+   accepts an estimate of the same day.
