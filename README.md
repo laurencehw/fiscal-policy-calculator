@@ -56,7 +56,7 @@ linked, bookmarked, or pasted into a document:
 | Topics | **Social Security** | `/social-security` | SSA actuaries' reform options toward 75-year solvency |
 | | **States** | `/states` | federal and state income tax together in the ten largest states |
 | | **Generations** | `/generations` | the overlapping-generations model, by age cohort |
-| | **Bill tracker** | `/tracker` | CBO's ten-year estimates for 19 bills of the 119th Congress, each read in CBO's own document |
+| | **Bill tracker** | `/tracker` | CBO's cost estimates for a checked list of bills, each read in CBO's own document |
 | Learn | **Ask** | `/ask` | citation-grounded questions answered from these scores |
 | | **Classroom** | `/classroom` | problem sets checked against the model |
 | | **Methods** | `/methods` | how a policy is scored, and how far scores sit from published ones |

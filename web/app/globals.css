@@ -276,7 +276,7 @@ table.bills td .note { display: block; font-size: 13px; margin-top: 2px; }
   table.bills, table.bills tbody, table.bills tr, table.bills td { display: block; width: 100%; box-sizing: border-box; }
   table.bills tr { border: 1px solid var(--rule); background: var(--surface); padding: 10px 12px; margin-bottom: 10px; }
   table.sheet.bills td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 3px 0; text-align: right; }
-  table.bills td::before { content: attr(data-label); color: var(--muted); font-family: var(--label); font-variant-caps: all-small-caps; letter-spacing: 0.05em; font-weight: 600; text-align: left; }
+  table.bills td::before { content: attr(data-label); flex: none; color: var(--muted); font-family: var(--label); font-variant-caps: all-small-caps; letter-spacing: 0.05em; font-weight: 600; text-align: left; }
   table.bills td:empty { display: none; }
   table.sheet.bills td.billtitle { display: block; min-width: 0; max-width: none; text-align: left; padding-bottom: 6px; font-size: 15px; }
   table.bills td.billtitle > span { display: block; }
