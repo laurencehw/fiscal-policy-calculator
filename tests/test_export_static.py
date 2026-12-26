@@ -8,6 +8,7 @@ a model change by a day; its *shape* (the preset ids, the schema) may not.
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 from pathlib import Path
 
@@ -197,45 +198,21 @@ def test_the_committed_export_has_the_current_shape(exported: Path):
         )
 
 
-def _bills_db(path: Path, *bills: tuple[str, str, str, str]) -> Path:
-    """A bill database holding (type, number, latest action, date) and an amount nobody should read."""
-    import sqlite3
+def _reading(last_step: str, day: dt.date, *linked):
+    from bill_tracker.status_file import BillRecord
 
-    conn = sqlite3.connect(path)
-    conn.executescript(
-        """
-        CREATE TABLE bills (bill_id TEXT PRIMARY KEY, congress INTEGER, bill_type TEXT, number TEXT,
-                            latest_action TEXT, latest_action_date TEXT);
-        CREATE TABLE cbo_estimates (bill_id TEXT, ten_year_cost_billions REAL);
-        CREATE TABLE auto_scores (bill_id TEXT, ten_year_cost_billions REAL);
-        CREATE TABLE pipeline_state (key TEXT PRIMARY KEY, value TEXT);
-        INSERT INTO pipeline_state VALUES ('last_update', '2026-12-06T06:00:00Z');
-        """
-    )
-    for kind, number, action, day in bills:
-        bill_id = f"{kind}-{number}-119"
-        conn.execute("INSERT INTO bills VALUES (?, 119, ?, ?, ?, ?)", (bill_id, kind, number, action, day))
-        conn.execute("INSERT INTO cbo_estimates VALUES (?, 99.0)", (bill_id,))
-        conn.execute("INSERT INTO auto_scores VALUES (?, 98.0)", (bill_id,))
-    conn.commit()
-    conn.close()
-    return path
+    return BillRecord("A bill", last_step, day, linked, dt.date(2026, 12, 26))
 
 
 def test_the_tracker_export_is_the_checked_list(exported: Path):
-    import sqlite3
-
     from bill_tracker.cbo_list import load_estimates
+    from bill_tracker.status_file import load_records
 
     index = _read(exported / "tracker" / "index.json")
-    conn = sqlite3.connect(f"file:{export_static.BILLS_DB}?mode=ro", uri=True)
-    try:
-        assert index["bills"] == conn.execute("SELECT COUNT(*) FROM bills").fetchone()[0]
-    finally:
-        conn.close()
-    estimates = load_estimates()
+    estimates, records = load_estimates(), load_records()
     assert index["listed"] == len(index["rows"]) == len(estimates)
     assert {row["id"] for row in index["rows"]} == set(estimates)
+    assert index["last_read"] == max(record.read_on for record in records.values()).isoformat()
     for row in index["rows"]:
         read = estimates[row["id"]]
         shown = row["estimate"]
@@ -243,38 +220,51 @@ def test_the_tracker_export_is_the_checked_list(exported: Path):
         assert (shown["first_year"], shown["last_year"]) == (read.first_year, read.last_year)
         assert (shown["version"], shown["url"]) == (read.version, read.cbo_url)
         assert row["name"] == read.name
+        record = records.get(row["id"])
+        assert row["latest_action"] == (record.latest_action if record else None)
+        assert row["read_on"] == (record.read_on.isoformat() if record else None)
     sizes = [abs(row["estimate"]["deficit_millions"]) for row in index["rows"]]
     assert sizes == sorted(sizes, reverse=True)
     assert not (exported / "tracker" / "scored.json").exists()
 
 
-def test_the_tracker_reads_no_amount_from_the_bill_database(tmp_path: Path):
+def test_a_tracker_row_joins_the_list_and_the_last_reading():
     from bill_tracker.cbo_list import load_estimates
+    from bill_tracker.status_file import LinkedEstimate
 
     estimates = {k: v for k, v in load_estimates().items() if k in {"hr-1-119", "hr-7567-119"}}
-    db_path = _bills_db(
-        tmp_path / "bills.db",
-        ("hr", "1", "Became Public Law No: 119-21.", "2025-07-04T00:00:00Z"),
-        ("hr", "7567", "Received in the Senate.", "2026-05-19T00:00:00Z"),
-        ("s", "5", "Read twice and referred to the Committee on Finance.", "2026-05-19T00:00:00Z"),
-    )
-    index = export_static.tracker_payload(db_path, estimates)
-    assert (index["bills"], index["listed"]) == (3, 2)
+    later = LinkedEstimate(dt.date(2027, 1, 2), "https://www.cbo.gov/publication/1")
+    records = {
+        "hr-1-119": _reading("Became Public Law No: 119-21.", dt.date(2025, 7, 4)),
+        "hr-7567-119": _reading("Received in the Senate.", dt.date(2026, 5, 19), later),
+    }
+    index = export_static.tracker_payload(estimates, records, dt.date(2027, 1, 3))
+    assert (index["listed"], index["last_read"]) == (2, "2026-12-26")
+    assert index["congresses"] == [{"number": 119, "ends": "2027-01-03", "over": False}]
     law, farm = index["rows"]
     assert (law["status"], law["law"], law["latest_action_date"]) == ("enacted", "119-21", "2025-07-04")
     assert law["estimate"]["deficit_millions"] == 3_394_444
-    assert (farm["status"], farm["law"]) == ("passed_house", None)
-    assert farm["estimate"]["deficit_millions"] == 0
+    assert law["newer_estimate"] is None
+    assert (farm["status"], farm["reached"], farm["law"]) == ("passed_house", None, None)
     assert farm["estimate"]["later_appropriations_millions"] == 21_401
+    assert farm["newer_estimate"] == {"published": "2027-01-02", "url": later.url}
+
+    the_day_after = export_static.tracker_payload(estimates, records, dt.date(2027, 1, 4))
+    assert the_day_after["congresses"][0]["over"] is True
+    law, farm = the_day_after["rows"]
+    assert law["status"] == "enacted"
+    assert (farm["status"], farm["reached"]) == ("lapsed", "passed_house")
 
 
-def test_a_listed_bill_the_database_lacks_stops_the_export(tmp_path: Path):
+def test_a_listed_bill_nobody_has_read_yet_shows_no_status():
     from bill_tracker.cbo_list import load_estimates
 
-    db_path = _bills_db(tmp_path / "bills.db", ("hr", "1", "Became Public Law No: 119-21.", "2025-07-04"))
-    estimates = {k: v for k, v in load_estimates().items() if k in {"hr-1-119", "s-2-119"}}
-    with pytest.raises(ValueError, match="s-2-119"):
-        export_static.tracker_payload(db_path, estimates)
+    estimates = {k: v for k, v in load_estimates().items() if k == "s-2-119"}
+    index = export_static.tracker_payload(estimates, {}, dt.date(2026, 12, 27))
+    assert index["last_read"] is None
+    row = index["rows"][0]
+    assert [row[key] for key in ("status", "reached", "law", "latest_action", "read_on")] == [None] * 5
+    assert row["url"] == "https://www.congress.gov/bill/119th-congress/senate-bill/2"
 
 
 def test_the_evidence_export_is_the_generated_report(exported: Path):

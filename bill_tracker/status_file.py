@@ -1,9 +1,9 @@
 """congress.gov's record of each listed bill, as the nightly job last read it.
 
 ``bill_status.json`` has an entry for every bill in ``cbo_estimates_read.csv`` that
-has been read: its title, its last step, the law it became, the CBO estimates that
-congress.gov links to it, and the day of the reading. ``scripts/update_bills.py``
-writes the file and the site's export reads it.
+has been read: its title, its last step, the CBO estimates that congress.gov links to
+it, and the day of the reading. ``scripts/update_bills.py`` writes the file and the
+site's export reads it.
 """
 
 from __future__ import annotations
@@ -44,10 +44,14 @@ class BillRecord:
     title: str
     latest_action: str
     latest_action_date: date
-    #: "119-21" once the bill is a law.
-    law: str | None
     cbo_estimates: tuple[LinkedEstimate, ...]
     read_on: date
+
+    @property
+    def law(self) -> str | None:
+        """The law's number once the bill is one ("Became Public Law No: 119-21.")."""
+        match = _LAW.search(self.latest_action)
+        return match.group(1) if match else None
 
 
 def record_from_api(bill: dict[str, Any], read_on: date) -> BillRecord:
@@ -60,24 +64,16 @@ def record_from_api(bill: dict[str, Any], read_on: date) -> BillRecord:
     text = action["text"].strip()
     if not text:
         raise ValueError("no last step")
-    laws = bill.get("laws") or []
     return BillRecord(
         title=bill["title"],
         latest_action=text,
         latest_action_date=date.fromisoformat(action["actionDate"][:10]),
-        law=laws[0]["number"] if laws else law_number(text),
         cbo_estimates=tuple(
             LinkedEstimate(published=date.fromisoformat(item["pubDate"][:10]), url=item["url"])
             for item in bill.get("cboCostEstimates") or []
         ),
         read_on=read_on,
     )
-
-
-def law_number(latest_action: str) -> str | None:
-    """The law's number where the last step names one ("Became Public Law No: 119-21.")."""
-    match = _LAW.search(latest_action)
-    return match.group(1) if match else None
 
 
 def load_records(path: Path = STATUS_PATH) -> dict[str, BillRecord]:
@@ -89,7 +85,6 @@ def load_records(path: Path = STATUS_PATH) -> dict[str, BillRecord]:
             title=entry["title"],
             latest_action=entry["latest_action"],
             latest_action_date=date.fromisoformat(entry["latest_action_date"]),
-            law=entry["law"],
             cbo_estimates=tuple(
                 LinkedEstimate(published=date.fromisoformat(item["published"]), url=item["url"])
                 for item in entry["cbo_estimates"]
@@ -114,7 +109,7 @@ def congress_ends(congress: int) -> date:
 def standing(bill_id: str, record: BillRecord, today: date) -> tuple[str, str | None]:
     """Where a bill stands on a day and, if it has lapsed, how far it had come."""
     bill_type, _, congress = bill_id.split("-")
-    status = "enacted" if record.law else bill_status(record.latest_action, bill_type)
+    status = bill_status(record.latest_action, bill_type)
     if status in ("enacted", "vetoed"):
         return status, None
     # The President can still sign a bill that both chambers passed before the end.
