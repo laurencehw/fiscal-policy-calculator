@@ -316,14 +316,7 @@ SALT_CAP_SOURCE = (
 
 @dataclass(frozen=True)
 class SaltCapYear:
-    """One taxable year of the statutory SALT limitation, by filing status.
-
-    Both columns are carried because the statute states both, even though the
-    base this module prices against -- IRS SOI Table 2.1's "All returns" panel
-    -- has no filing-status dimension and so can only be scored on the non-MFS
-    column. Transcribing a statute half-way and then discovering later which
-    half was needed is how the module's original unit errors got in.
-    """
+    """One taxable year of the statutory SALT limitation, by filing status."""
 
     year: int
     limitation_amount: float
@@ -363,13 +356,17 @@ class SaltCapYear:
         excess = max(0.0, magi - self.threshold_amount * fraction)
         return max(floor, limitation - SALT_PHASEDOWN_RATE * excess)
 
-    def caps_at(self, magi: np.ndarray) -> np.ndarray:
-        """:meth:`cap_at` for many filers at once, married-separate returns aside."""
+    def caps_at(
+        self, magi: np.ndarray, married_filing_separately: np.ndarray | bool = False
+    ) -> np.ndarray:
+        """:meth:`cap_at` for many filers at once."""
+        fraction = np.where(married_filing_separately, SALT_MFS_FRACTION, 1.0)
+        limitation = self.limitation_amount * fraction
         if self.threshold_amount is None:
-            return np.full(len(magi), self.limitation_amount)
-        excess = np.maximum(0.0, magi - self.threshold_amount)
+            return np.asarray(limitation * np.ones_like(magi))
+        excess = np.maximum(0.0, magi - self.threshold_amount * fraction)
         return np.asarray(
-            np.maximum(SALT_CAP_FLOOR, self.limitation_amount - SALT_PHASEDOWN_RATE * excess)
+            np.maximum(SALT_CAP_FLOOR * fraction, limitation - SALT_PHASEDOWN_RATE * excess)
         )
 
 
@@ -417,28 +414,31 @@ def raised_cap_schedule(year: int) -> SaltCapYear:
     )
 
 
+def salt_cap_in_year(baseline: SaltCapBaseline, year: int) -> SaltCapYear | None:
+    """The SALT limitation in ``year`` under ``baseline``.
+
+    ``None`` means no limitation, which is a real state of the world rather
+    than a missing value: it is what CBO's Option 49 baseline says about every
+    year after 2025.
+    """
+    if baseline is SaltCapBaseline.CURRENT_LAW:
+        return salt_cap_schedule(year)
+    if baseline is SaltCapBaseline.RAISED_CAP_PERMANENT:
+        return raised_cap_schedule(year)
+    if baseline is SaltCapBaseline.LAPSED_CAP and year > 2025:
+        return None
+    return SaltCapYear(year=year, limitation_amount=SALT_CAP_FLOOR, threshold_amount=None)
+
+
 def salt_cap_at(
     baseline: SaltCapBaseline,
     year: int,
     magi: float,
     married_filing_separately: bool = False,
 ) -> float:
-    """The SALT limitation a filer faces in ``year`` under ``baseline``.
-
-    ``math.inf`` means no limitation, which is a real state of the world rather
-    than a missing value: it is what CBO's Option 49 baseline says about every
-    year after 2025.
-    """
-    fraction = SALT_MFS_FRACTION if married_filing_separately else 1.0
-    if baseline is SaltCapBaseline.PERMANENT_10K:
-        return SALT_CAP_FLOOR * fraction
-    if baseline is SaltCapBaseline.LAPSED_CAP:
-        if year <= 2025:
-            return SALT_CAP_FLOOR * fraction
-        return math.inf
-    if baseline is SaltCapBaseline.RAISED_CAP_PERMANENT:
-        return raised_cap_schedule(year).cap_at(magi, married_filing_separately)
-    return salt_cap_schedule(year).cap_at(magi, married_filing_separately)
+    """The limitation one filer faces. ``math.inf`` means no limitation."""
+    cap = salt_cap_in_year(baseline, year)
+    return math.inf if cap is None else cap.cap_at(magi, married_filing_separately)
 
 
 def salt_expenditure_billions(
