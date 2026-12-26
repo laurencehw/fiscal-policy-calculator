@@ -227,7 +227,7 @@ def _fmt_multiplier_decay(value: float | None) -> str:
 
 
 def _fmt_crowding_out(value: float | None) -> str:
-    return f"{_require_number(value):.0%} per $1T of cumulative deficit"
+    return f"{_require_number(value):.0%} per $1T of deficits added or avoided"
 
 
 def _fmt_cents_per_dollar(value: float | None) -> str:

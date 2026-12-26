@@ -293,7 +293,7 @@ for (const id of [
   "top-rate-45",
 ]) {
   CHANGE_REASONS[`2026-12-26:${id}`] = {
-    text: "With macroeconomic feedback, less government borrowing used to make the loss of output larger. It now makes the loss smaller, because smaller deficits leave more room for private investment",
+    text: "Less government borrowing used to make the loss of output larger here. It now makes the loss smaller, because smaller deficits leave more room for private investment",
     href: `${REPO}/420`,
   };
 }
