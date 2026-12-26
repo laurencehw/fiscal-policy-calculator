@@ -593,6 +593,30 @@
         "data"
       ]
     },
+    "insulin_private_2022": {
+      "tier": "reconstruction",
+      "approved_at": "2026-12-26",
+      "causes": [
+        {
+          "code": "base_definition_gap",
+          "label": "Tax base simplified",
+          "gap_kind": "calculator_limit",
+          "summary": "The calculator has no figure for what people with private insurance would save under a cap. It takes the $734 million that Medicare patients would have saved in 2020, scales it by the number of insulin users in each group, and holds it flat, so more use of insulin and higher spending are left out.",
+          "share_note": null
+        },
+        {
+          "code": "scope_mismatch",
+          "label": "Different policy scope",
+          "gap_kind": "scoring_rules",
+          "summary": "CBO's figure is for a bill that also certified insulins and barred rebates on them, which CBO said would raise premiums. This calculator scores the $35 cap alone.",
+          "share_note": null
+        }
+      ],
+      "gap_kinds": [
+        "calculator_limit",
+        "scoring_rules"
+      ]
+    },
     "international_reference_pricing": {
       "tier": "retired",
       "approved_at": "2026-12-07",
