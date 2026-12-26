@@ -410,22 +410,6 @@
         "scoring_rules"
       ]
     },
-    "eliminate_salt": {
-      "tier": "reconstruction",
-      "approved_at": "2026-12-25",
-      "causes": [
-        {
-          "code": "base_definition_gap",
-          "label": "Tax base simplified",
-          "gap_kind": "calculator_limit",
-          "summary": "This calculator takes state and local taxes from 2023 tax returns and does not raise them to the first year scored. In CBO's estimate the $10,000 cap also ends after 2025, which brings in people who did not itemize in 2023, and the calculator leaves them out. Both make its figure too small.",
-          "share_note": null
-        }
-      ],
-      "gap_kinds": [
-        "calculator_limit"
-      ]
-    },
     "employer_health_limit_median": {
       "tier": "reconstruction",
       "approved_at": "2026-12-23",
@@ -753,22 +737,6 @@
         "data"
       ]
     },
-    "pl119_21_salt_cap_40k": {
-      "tier": "reconstruction",
-      "approved_at": "2026-12-23",
-      "causes": [
-        {
-          "code": "base_definition_gap",
-          "label": "Tax base simplified",
-          "gap_kind": "calculator_limit",
-          "summary": "This calculator counts only returns that itemized in 2023, when the cap was $10,000. More people itemize when the cap is higher or gone, so the cap raises more in JCT's estimate than here.",
-          "share_note": null
-        }
-      ],
-      "gap_kinds": [
-        "calculator_limit"
-      ]
-    },
     "pwbm_39_no_stepup": {
       "tier": "reconstruction",
       "approved_at": "2026-12-07",
@@ -863,22 +831,6 @@
       "gap_kinds": [
         "economics",
         "data"
-      ]
-    },
-    "repeal_salt_cap": {
-      "tier": "reconstruction",
-      "approved_at": "2026-12-25",
-      "causes": [
-        {
-          "code": "base_definition_gap",
-          "label": "Tax base simplified",
-          "gap_kind": "calculator_limit",
-          "summary": "This calculator takes state and local taxes from 2023 tax returns and does not raise them to the first year scored. It also leaves out people who would start itemizing once the cap is gone. Both make its figure too small.",
-          "share_note": null
-        }
-      ],
-      "gap_kinds": [
-        "calculator_limit"
       ]
     },
     "ss_chained_cpi_cola": {
