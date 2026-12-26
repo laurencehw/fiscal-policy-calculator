@@ -71,3 +71,40 @@ The list is not complete, and the page says so and links to CBO's own list.
 The nightly job itself: it reads at most 250 bills a night and then moves its marker,
 so about a third of this Congress's bills are missing, and "119" is typed in three
 places. That lane has to be done by January 3, 2027.
+
+## 5. Outcome (December 26, 2026)
+
+The page lists the 19 bills of section 2 and nothing else. Its data file goes from
+6.3 MB to 20 KB, and 20 items leave the Changes page. No proposal's score,
+comparison or average moves.
+
+What went differently from the plan:
+
+- **One amount in my own list was out of date.** I had copied CBO's March 2026
+  estimate of the Major Richard Star Act (H.R. 2102), $78.1 billion for the bill as
+  introduced. In October CBO estimated the changed text that the House took up, at
+  $12.75 billion over 2027–2036. I then looked for a newer estimate of each of the
+  other bills, in CBO's feed and on its site, and found none.
+- **Six bills carry a note the plan did not have.** Congress passed the Star Act's
+  change inside a package of veterans' bills (H.R. 9237), and that package's June text
+  held versions of four other listed bills. The farm bill that became law on December
+  23, 2026 is H.R. 11270, and I found no CBO estimate of it. Each note has its source,
+  and the list refuses a note without one.
+- **Three scripts went, where the plan has two.** `check_bill_tracker_consistency.py`
+  compared the page with the hand-made file.
+- **The older app wrote to its database while only reading the date of the last
+  update.** It now opens the file read-only for that.
+- **The status rule needed one more case.** The House Rules Committee's own
+  resolutions come out of a committee, so their first step reads "approved in
+  committee". I ran the rule over all 13,172 bills and read the groups by eye.
+
+Checks: 7,065 Python tests pass and 7 skip, the type check is clean on the 30 files it
+covers, and the website's 592 tests and all 82 page views of the layout check pass.
+
+Still open, all for the lane in section 4:
+
+- S. 3385 and H.R. 11321 are read and wait for the database.
+- `bills.db` still holds the old table of amounts. Nothing reads it, and the next
+  nightly run drops it.
+- The final text of H.R. 9237 is not checked, so four of the notes speak of its June
+  2026 text.
