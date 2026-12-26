@@ -172,3 +172,75 @@ has not, the law's program would save less than 95.
 4. The pages, their names and texts, the outside estimate (waiting for the owner's check) and
    a draft gap note.
 5. Erratum, changelog, docs, Ask, export, website, outturn.
+
+## 8. Outturn
+
+*Written 2026-12-26, in this lane's last commit.*
+
+### 8.1 Against the predictions
+
+| | predicted | result |
+|---|---|---|
+| `insulin-cap-universal` | +1.1 to +1.2 | +1.16 |
+| `drug-negotiation-expand` | −75 to −78 | −76.50 |
+| `drug-reference-pricing` | −575 to −579 | −577.28 |
+| `drug-reform-comprehensive` | −74 to −77 | −75.35 |
+| `medicare_negotiation_2022_law` | −94 to −96, 2% to 5% under | −94.86, 3.7% under |
+| `insulin_private_2022` | +1.4 to +1.5, 79% to 81% under | +1.45, 80.1% under |
+| the Real-policy average | about 29.9% over 50 | 29.9% over 50 |
+| with the withdrawn rows put back | about 44.0% over 52 | 44.0% over 52 |
+| the two withdrawn rows | about −61 and −612 | −60.8 and −612.9 |
+| every other page and row | does not move | does not move |
+
+* **This is no evidence for the method.** I had worked most of these out by hand before the
+  code (§4), so the table shows that the code does what the plan says.
+* **Side by side with `main`.** All 44 option checks score what they scored, the tuning stress
+  test prints the same output, and of the 61 proposals only these four moved, with and without
+  economic feedback. The five starting packages hold the same policies at the same totals.
+
+### 8.2 Where the plan is wrong or incomplete
+
+* **The prices for 2028 cover 13 drugs, and §2's table says 15.** Medicare first chose 15 new
+  drugs and put Tradjenta, which has a price from the second round, up for a new negotiation.
+  Botox has left the list under a court order. Xeljanz and Xolair have no price, because a
+  competing version is on the market. That leaves 12 new drugs and Tradjenta, and the $5.5B on
+  $25.6B is for those 13 ([CMS's fact
+  sheet](https://www.cms.gov/files/document/fact-sheet-negotiated-prices-ipay-2028.pdf)). The
+  calculator still counts 40 drugs by 2028, as the law allows. With the 37 there are, the
+  expansion would read −77.4, reference pricing −574.8 and the 2022 law's row −95.6.
+* **The 2024 budget's $160B needs the budget's own years.** The first text of the page said that
+  the new score is about half of it, which set FY2026–2035 beside FY2024–2033. Over the budget's
+  years the design saves $46.2B, 29% of its figure. The page and the methodology say that now.
+* **A score can be too small for the page's decimals.** The insulin cap printed as 0.000% of GDP
+  and 0.0% of net interest. Both now read "less than".
+* **The insulin page and its comparison start in different years.** The bill that CBO scored had
+  its cap from January 2023, so the comparison starts there and the page starts in 2028. A test
+  that compares every page with its row field by field found that the page did not say so. The
+  page says it now.
+* **The new insulin row is the fourth that is more than a factor of two off.** `VALIDATION.md`
+  said that nearly every tested row is within a factor of two, and a test allowed three
+  exceptions. The sentence now gives the count, 90 of 94, and the test recomputes it.
+
+### 8.3 What I built that the plan does not spell out
+
+* **The engine.** A design that gives an amount for each year can now also say how much of it is
+  tax. The older insulin row is split the same way, $1.5B of lost tax and $5.5B of spending, and
+  its total is what it was.
+* **Reference pricing together with an expansion.** A design with both takes off what the wider
+  negotiation saves too. No page uses that.
+* **Build.** The insulin cap's list price goes from CBO's +$11.4B, Medicare included, to its
+  +$7.3B for private insurance.
+* **What waits for the owner.** The +$7.3B is in the file of outside estimates as "waiting for a
+  check", and the gap note for the new insulin row is a draft. The negotiation row stays
+  withdrawn.
+
+### 8.4 Left for later
+
+* Everything in §6.
+* **Better evidence on the private cap.** CBO's figure is five times the calculator's. A place to
+  start is [KFF's data](https://www.kff.org/private-insurance/issue-brief/exploring-insulin-cost-sharing-caps-for-patients-with-private-coverage/)
+  on what people with employer coverage paid for insulin in 2023.
+* **The spending curve for the smallest drugs,** which puts 390 drugs above everything Medicare
+  spent on drugs in 2024.
+* **The CSV on a proposal page has no spending column,** although the page's table has one when a
+  proposal changes both taxes and spending. The package is such a page, and so are the IRS ones.
