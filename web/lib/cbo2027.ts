@@ -37,7 +37,7 @@ export const BLIND_OPEN_QUESTIONS: { question: string; waitsOn: string }[] = [
       "A published estimate of that response. Until then I will not switch to the version of the calculator that starts from CBO's income in each tax bracket.",
   },
   {
-    question: "How much do health savings and similar accounts add to employer coverage above a limit, and what year is the level behind the option checks stated in?",
+    question: "How much do health savings and similar accounts add to employer coverage above a limit? And which year does the level behind the option checks refer to?",
     waitsOn:
       "A published total for those accounts. Since 23 December 2026 the proposal page starts from JCT's cost for each fiscal year, and the option checks still use the older, undated level.",
   },

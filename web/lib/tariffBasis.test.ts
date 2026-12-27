@@ -264,7 +264,7 @@ test("Budget draws a live tariff, says where it starts, and leaves an archived o
   assert.deepEqual(drawn.notes, [`The score for two starts from ${IN_FORCE}.`]);
   const older = currentLawOverlays(["steel", "top"], { steel: overlay("steel", tariff), top: overlay("top", proposed) });
   assert.deepEqual(older.presets.map((p) => p.id), ["top"]);
-  assert.deepEqual(older.notes, ["steel is already in force, so it changes nothing against the current-law baseline and is not drawn."]);
+  assert.deepEqual(older.notes, ["steel is already in force, so it would change nothing and is not drawn."]);
   assert.deepEqual(currentLawOverlays(["top"], { top: overlay("top", proposed) }).notes, []);
 });
 

@@ -135,7 +135,7 @@ test("for/journalists page source has no typed dollar figures, no @, and obeys v
   assert.doesNotMatch(pageSource, /[\u2013\u2014]/, "page.tsx must not contain em-dash or en-dash");
   assert.doesNotMatch(pageSource, /\b(simply|just|crucially|NYU)\b/i, "page.tsx contains forbidden word");
   assert.ok(
-    pageSource.includes('Questions about a figure: use the <Link href="/contact">contact page</Link>.'),
+    pageSource.includes('If you have a question about a figure, please <Link href="/contact">write to me</Link>.'),
     "page.tsx must carry the exact contact line",
   );
 });

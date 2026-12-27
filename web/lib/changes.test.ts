@@ -14,7 +14,7 @@ test("the page lists the last 30 days, newest first", () => {
 });
 
 test("each kind gets its own sentence, and a score change is never called a refresh", () => {
-  assert.match(changeSentence(item("2026-11-05", "a", { old_dynamic: -90, new_dynamic: -95 })), /from -\$100\.0B to -\$102\.0B; with macroeconomic feedback, from -\$90\.0B to -\$95\.0B/);
+  assert.match(changeSentence(item("2026-11-05", "a", { old_dynamic: -90, new_dynamic: -95 })), /from -\$100\.0B to -\$102\.0B; with economic feedback, from -\$90\.0B to -\$95\.0B/);
   assert.match(changeSentence(item("2026-11-05", "s", { category: "data", kind: "cbo_listed", old: null, new: null })), /I added CBO's estimate of this bill/);
   assert.match(
     changeSentence(item("2026-11-05", "baseline", { category: "data", kind: "baseline", old: "January 2025", new: "February 2026" })),
@@ -45,7 +45,7 @@ test("two steps for one preset on one day are listed once, from the first figure
 
 test("a move only in the dynamic figure says the conventional score did not move", () => {
   const s = changeSentence(item("2026-11-25", "c", { old: -968.8, new: -968.8, old_dynamic: -1085.9, new_dynamic: -923.7 }));
-  assert.match(s, /did not move \(-\$968\.8B\); with macroeconomic feedback, it moved from -\$1,085\.9B to -\$923\.7B/);
+  assert.match(s, /did not move \(-\$968\.8B\); with economic feedback, it moved from -\$1,085\.9B to -\$923\.7B/);
 });
 
 test("every preset move in the last export window carries a reason", () => {

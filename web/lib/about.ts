@@ -10,16 +10,16 @@ export const ABOUT_LEDE =
   "The calculator estimates the effect of U.S. tax and spending proposals on the federal budget over ten years. For each policy it reports the cost and who bears it, and it says how much weight the number can carry.";
 
 export const ABOUT_WHAT_IT_IS =
-  "I built it while teaching public economics. Official scores from CBO, JCT and Treasury are the standard reference, but they arrive as finished numbers, and students rarely see how they were put together. This tool tries to show the working. Each figure names the data, method and nearest published score. It also says whether I tuned the model to that score or the model predicted it without seeing it.";
+  "I built it while teaching public economics. Official scores from CBO, JCT and Treasury are the standard reference, but they arrive as finished numbers, and students rarely see how they were put together. This tool tries to show the working. Each figure names its data, its method and the nearest published score, and says whether I tuned the model to that score or the model predicted it without seeing it.";
 
 export const ABOUT_WHAT_IT_IS_NOT: readonly { lead: string; body: string }[] = [
   {
     lead: "Not an official scorekeeper.",
-    body: "Official scores come from CBO, JCT and Treasury. I would treat every figure here as an estimate with a stated source rather than as an official score.",
+    body: "Official scores come from CBO, JCT and Treasury. Please treat every figure here as an estimate with a stated source.",
   },
   {
-    lead: "Not a substitute for full microsimulation on complex multi-provision legislation.",
-    body: "I score each policy on its own, mostly from aggregate tax and budget data. Build applies an overlap only where the household microsimulation has measured one. Where two policies overlap and the overlap has not been measured, Build says so.",
+    lead: "Not a substitute for a full microsimulation of a large bill.",
+    body: "I score each policy on its own, mostly from aggregate tax and budget data. When two policies in a package overlap, Build counts the overlap where I have measured it, and says so where I have not.",
   },
 ];
 

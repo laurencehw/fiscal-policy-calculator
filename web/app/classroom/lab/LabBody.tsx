@@ -53,7 +53,8 @@ export function LabBody({ notice }: { notice?: string | null }) {
       <GuidedLab presets={labPresets} scoresDate={scoresDate} baseline={baseline} />
       {pinUrl ? (
         <p className="note noprint">
-          <b>Pin this lab:</b> Adding <code>?v=</code> with a snapshot reference keeps the figures fixed.{" "}
+          <b>Pin this lab.</b> A link with <code>?v=</code> and the name of a snapshot keeps the figures as they are in
+          that snapshot.{" "}
           <CopyButton text={pinUrl} label="Copy pinned link" className="linkish" />
         </p>
       ) : null}

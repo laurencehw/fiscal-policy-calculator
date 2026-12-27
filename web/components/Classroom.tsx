@@ -359,7 +359,7 @@ function Exercise({
       </form>
 
       <div aria-live="polite" className="feedback">
-        {check.status === "checking" ? <p className="note">Checking on the engine. The first check after a quiet spell takes up to ten seconds.</p> : null}
+        {check.status === "checking" ? <p className="note">Checking your answer. The first check after a quiet spell can take up to ten seconds.</p> : null}
         {check.status === "error" ? <p className="note warn">{check.message}</p> : null}
         {saved?.feedback && check.status === "idle" ? <p className={saved.correct ? "check" : "check no"}>{saved.feedback.replace(/\*\*/g, "")}</p> : null}
       </div>
@@ -434,7 +434,7 @@ function Submission({
       })}
       {figuresLine ? <p className="note">{figuresLine}</p> : null}
       {baselineTag(assignment.baseline_mode).archived ? (
-        <p className="note">Question asked against archived pre-2025 law.</p>
+        <p className="note">These questions are about archived law, from before July 2025.</p>
       ) : null}
       <p className="note">Answers are checked against the Fiscal Policy Calculator at the settings shown.</p>
     </section>

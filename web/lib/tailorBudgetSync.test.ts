@@ -44,7 +44,7 @@ test("+7 to +5 reads as a $262.5B smaller deficit reduction", () => {
   const text = runDelta({ input: corp(7), tenYear: -968.8 }, { input: corp(5), tenYear: -706.3 }, money);
   assert.equal(
     text,
-    "This run leaves deficits $262.5B higher over ten years than your last run (Corporate rate +7 points, -$968.8B) (a smaller deficit reduction).",
+    "This run leaves deficits $262.5B higher over ten years than your last run (Corporate rate +7 points, -$968.8B), so it is a smaller deficit reduction.",
   );
 });
 
@@ -78,8 +78,8 @@ test("Budget names the measured SALT overlap its standalone paths leave out", ()
   const tenYear = Object.fromEntries(ids.map((id) => [id, preset(id)!.conventional.ten_year_deficit_impact]));
   const names = Object.fromEntries(ids.map((id) => [id, id]));
   const note = budgetOverlapNote(ids, pairs, tenYear, names, money);
-  assert.match(note, /measures a \+\$68\.3B ten-year overlap/);
-  assert.match(note, /combined conventional effect is \+\$825\.7B, not \+\$757\.3B/);
+  assert.match(note, /because of a \+\$68\.3B overlap between /);
+  assert.match(note, /come to \+\$825\.7B over ten years, not \+\$757\.3B/);
   assert.match(note, /not spread across the years/);
   // Build's calculator total agrees with the figure Budget names.
   assert.ok(Math.abs(est(ids).value - 825.7) < 0.06, String(est(ids).value));

@@ -102,7 +102,7 @@ export function StateExplorer({ data }: { data: StatesData }) {
           </table>
         </div>
         <p className="note">
-          Effective rate is income tax paid divided by AGI. {s.notes}
+          The effective rate is income tax paid divided by adjusted gross income (AGI). {sentence(s.notes)}
         </p>
       </section>
 
@@ -151,6 +151,11 @@ export function StateExplorer({ data }: { data: StatesData }) {
       </section>
     </>
   );
+}
+
+/** A state's note as a sentence: the data leaves off the last period. */
+function sentence(note: string): string {
+  return !note || note.endsWith(".") ? note : `${note}.`;
 }
 
 /** Filer counts: thousands below a million, so small states do not print 0.0M. */

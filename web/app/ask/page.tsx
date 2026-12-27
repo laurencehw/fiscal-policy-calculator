@@ -13,18 +13,18 @@ export default function AskPage() {
   return (
     <>
       <header>
-        <span className="eyebrow">Ask · answers by Claude, grounded in this calculator</span>
+        <span className="eyebrow">Ask · answers by Claude, using this calculator</span>
         <h1>Ask about the budget</h1>
         <p className="sentence">
           Ask about the deficit, a tax or spending proposal, or a score on this site. The assistant can run the
-          calculator, read CBO&apos;s baseline and curated sources, and search a short list of official sites. It cites
-          what it uses.
+          calculator, read CBO&apos;s baseline and a set of sources that I chose, and search a short list of official
+          sites. It cites what it uses.
         </p>
         <p className="note">
-          Answers come from an AI model and can be wrong. Follow the citations before relying on one. The
-          assistant&apos;s scores are the calculator&apos;s own estimates, not CBO&apos;s or JCT&apos;s. There is a
-          daily limit per visitor and a daily budget for the whole site. This site sends your questions to Anthropic to
-          answer and does not store them.
+          Answers come from an AI model and can be wrong, so follow the citations before relying on one. The
+          assistant&apos;s scores are the calculator&apos;s own estimates and not CBO&apos;s or JCT&apos;s. Each visitor
+          has a daily limit, and the whole site has a daily and a monthly budget. This site sends your questions to
+          Anthropic to answer and does not store them.
         </p>
       </header>
       <Suspense>
