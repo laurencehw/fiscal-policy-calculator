@@ -91,6 +91,9 @@ DEFAULT_INCOME_MEASURE = INCOME_MEASURE_TAXABLE_INCOME
 #:     The amount is the source's own in the policy's first year, and rises with
 #:     CBO's projection of the chained consumer price index after it. CBO's
 #:     surtax options say this in as many words.
+#: ``"cpi_u"``
+#:     As ``"prices"``, but with the consumer price index for all urban consumers
+#:     (CPI-U), for a bill that names that index.
 #: ``"nominal"``
 #:     The amount is fixed in the dollars of each year being scored - the
 #:     literal reading of a typed figure, and the closed form of the
@@ -103,11 +106,13 @@ DEFAULT_INCOME_MEASURE = INCOME_MEASURE_TAXABLE_INCOME
 THRESHOLD_INDEXATION_INCOME = "income"
 THRESHOLD_INDEXATION_STATUTORY = "statutory"
 THRESHOLD_INDEXATION_PRICES = "prices"
+THRESHOLD_INDEXATION_CPI_U = "cpi_u"
 THRESHOLD_INDEXATION_NOMINAL = "nominal"
 THRESHOLD_INDEXATIONS: tuple[str, ...] = (
     THRESHOLD_INDEXATION_INCOME,
     THRESHOLD_INDEXATION_STATUTORY,
     THRESHOLD_INDEXATION_PRICES,
+    THRESHOLD_INDEXATION_CPI_U,
     THRESHOLD_INDEXATION_NOMINAL,
 )
 DEFAULT_THRESHOLD_INDEXATION = THRESHOLD_INDEXATION_INCOME
@@ -825,7 +830,8 @@ class TaxPolicy(Policy):
         policy's own :attr:`threshold_bracket_index`, and adds the standard
         deduction and the personal exemptions for a surtax on AGI;
         ``"prices"`` lets the policy's own amounts rise with CBO's chained CPI
-        after its first year; ``"nominal"`` returns them as they are;
+        after its first year, and ``"cpi_u"`` with its CPI-U;
+        ``"nominal"`` returns them as they are;
         ``"income"`` never reaches here, because its threshold is not a
         per-year quantity.
 
@@ -890,13 +896,19 @@ class TaxPolicy(Policy):
 
     def _amounts_in_year(self, amounts: dict[str, float], year: int) -> dict[str, float]:
         """Dollar thresholds as they stand in ``year``: fixed, or raised with prices."""
-        if self.threshold_indexation != THRESHOLD_INDEXATION_PRICES:
-            return amounts
         from fiscal_model import cbo_tax_parameters
 
+        index = {
+            THRESHOLD_INDEXATION_PRICES: cbo_tax_parameters.CHAINED_CPI,
+            THRESHOLD_INDEXATION_CPI_U: cbo_tax_parameters.CPI_U,
+        }.get(self.threshold_indexation)
+        if index is None:
+            return amounts
         vintage, read_year = self._schedule_year(year)
         _, first_year = self._schedule_year(self.first_taxed_year())
-        factor = cbo_tax_parameters.price_factor(vintage, first_year, max(read_year, first_year))
+        factor = cbo_tax_parameters.price_factor(
+            vintage, first_year, max(read_year, first_year), index=index
+        )
         return {status: amount * factor for status, amount in amounts.items()}
 
     def _deflated_thresholds(

@@ -1,4 +1,6 @@
 
+from typing import NamedTuple
+
 import numpy as np
 import pandas as pd
 
@@ -17,6 +19,68 @@ _EITC_AGE_BANDS = (
     "dependents_age_18",
     "dependents_19_to_23_student",
 )
+
+
+class IncomeTaxLimit(NamedTuple):
+    """A limit on the income tax before credits, as in S. 4083.
+
+    The tax may not exceed ``rate`` times the income above an exemption, for incomes
+    below ``reach`` times the exemption.
+    """
+
+    rate: float
+    reach: float
+    joint: float
+    head_of_household: float
+    other: float
+
+
+class MonthlyChildCredit(NamedTuple):
+    """A child credit paid by the month, with the amounts of one year (H.R. 2763).
+
+    ``amount`` is for a child aged 6 to 17. ``under_6`` and ``birth`` are multiples of it,
+    for a child under 6 and for the month of birth. ``births`` is the number of births a
+    year for each child under 6. The first phase-out leaves ``kept`` a child, and ``rate``
+    is the share of the income above a threshold that a phase-out takes in a year.
+    """
+
+    amount: float
+    under_6: float
+    birth: float
+    births: float
+    kept: float
+    first_married: float
+    first_unmarried: float
+    second_married: float
+    second_unmarried: float
+    rate: float
+
+    def paid_in_the_year(self, df: pd.DataFrame) -> np.ndarray:
+        """What each family gets in twelve months, in dollars."""
+        under_6 = df["dependents_under_6"].to_numpy(dtype=float)
+        older = df[["dependents_6_to_16", _CTC_AGE_17_BAND]].to_numpy(dtype=float).sum(axis=1)
+        married = df["married"].to_numpy() == 1
+        income = df["agi"].to_numpy(dtype=float)
+        first = np.where(married, self.first_married, self.first_unmarried)
+        second = np.where(married, self.second_married, self.second_unmarried)
+        monthly_rate = self.rate / 12.0
+
+        def month(allowance: np.ndarray) -> np.ndarray:
+            down_to_the_kept_part = np.minimum(
+                monthly_rate * np.minimum(np.maximum(0.0, income - first), second - first),
+                allowance - self.kept * (under_6 + older),
+            )
+            down_to_nothing = monthly_rate * np.maximum(0.0, income - second)
+            return np.asarray(
+                np.maximum(0.0, allowance - down_to_the_kept_part - down_to_nothing)
+            )
+
+        allowance = self.amount * (older + self.under_6 * under_6)
+        without_a_birth = month(allowance)
+        with_a_birth = month(allowance + self.amount * (self.birth - self.under_6))
+        return np.asarray(
+            12.0 * without_a_birth + self.births * under_6 * (with_a_birth - without_a_birth)
+        )
 
 
 class MicroTaxCalculator:
@@ -69,25 +133,34 @@ class MicroTaxCalculator:
         "amt_exemption_single",
         "amt_exemption_married",
         "charitable_value_cap",
+        "income_tax_limit",
+        "monthly_child_credit",
     )
 
     #: The most a dollar of itemized gifts may be worth (None: no limit). Only
     #: the package-overlap reforms set it (lane BL3).
     charitable_value_cap: float | None = None
 
+    #: The most a family may owe before credits (None: no limit). Only a reform sets it.
+    income_tax_limit: IncomeTaxLimit | None = None
+
+    #: A credit by the month in place of the child credit (None: there is none). Only a
+    #: reform sets it.
+    monthly_child_credit: MonthlyChildCredit | None = None
+
     def __init__(self, year: int = 2025):
         self.year = year
 
         # 2025 Tax Brackets (Single and Married Filing Jointly) - inflation-adjusted
-        self.brackets_single = [0, 11925, 48475, 103350, 197300, 250525, 626350]
+        self.brackets_single: list[float] = [0, 11925, 48475, 103350, 197300, 250525, 626350]
         self.rates_single =    [0.10, 0.12,  0.22,   0.24,   0.32,   0.35,   0.37]
 
-        self.brackets_mfj = [0, 23850, 96950, 206700, 394600, 501050, 751600]
+        self.brackets_mfj: list[float] = [0, 23850, 96950, 206700, 394600, 501050, 751600]
         self.rates_mfj =    [0.10, 0.12,  0.22,   0.24,   0.32,   0.35,   0.37]
 
         # Standard Deduction (2025)
-        self.std_deduction_single = 15000
-        self.std_deduction_married = 30000
+        self.std_deduction_single: float = 15000
+        self.std_deduction_married: float = 30000
 
         # CTC Parameters (2025), from CTC_CURRENT_LAW
         self.ctc_amount = CTC_CURRENT_LAW["credit_per_child"]
@@ -267,6 +340,8 @@ class MicroTaxCalculator:
         tax = self._calculate_income_tax_vectorized(df)
         if self.charitable_value_cap is not None:
             tax = tax + self._charitable_limit_tax(df, rate_adder)
+        if self.income_tax_limit is not None:
+            tax = np.minimum(tax, self._most_owed(df, self.income_tax_limit))
         df.loc[:, 'income_tax_before_credits'] = tax
 
         # 5. Credits. The CTC has a non-refundable part (offsets positive tax)
@@ -454,6 +529,26 @@ class MicroTaxCalculator:
         gifts = np.where(itemizing, df['charitable_deductions'].values, 0.0)
         return np.asarray(gifts * np.maximum(0.0, rate - float(self.charitable_value_cap or 0.0)))
 
+    def _most_owed(self, df: pd.DataFrame, limit: IncomeTaxLimit) -> np.ndarray:
+        """What the limit leaves of the income tax at most; no bound above its reach.
+
+        Income is AGI plus the Social Security benefits that are not taxed. An unmarried
+        person with a dependent counts as a head of household here, although the file has
+        no such status and their tax today is worked out as a single person's.
+        """
+        from fiscal_model.tax_exemption import untaxed_benefits
+
+        agi = df['agi'].to_numpy(dtype=float)
+        married = df['married'].to_numpy() == 1
+        benefits = df['social_security'].to_numpy(dtype=float)
+        income = agi + untaxed_benefits(agi, benefits, couple=married)
+        parent = df['dependent_count'].to_numpy() > 0
+        exemption = np.where(
+            married, limit.joint, np.where(parent, limit.head_of_household, limit.other)
+        )
+        most = limit.rate * np.maximum(0.0, income - exemption)
+        return np.asarray(np.where(income < limit.reach * exemption, most, np.inf))
+
     def _ctc_reduction(
         self,
         agi: np.ndarray,
@@ -473,8 +568,10 @@ class MicroTaxCalculator:
         design has two, because it left the pre-existing $2,000 alone at those
         thresholds and phased only the increment down from $75k/$150k. The
         second tier is inert whenever ``ctc_protected_amount`` equals the
-        credit, which is the default.
+        credit, which is the default. A monthly credit replaces all of it.
         """
+        if self.monthly_child_credit is not None:
+            return self.monthly_child_credit.paid_in_the_year(df)
         agi = df['agi'].values
         married = df['married'].values
         under_6, older = self.ctc_qualifying_children(df)
@@ -753,6 +850,7 @@ class MicroTaxCalculator:
                   for a limit that shrinks with income)
                 - 'ordinary_schedule': a whole ordinary rate schedule,
                   ``{'single': floors, 'married': floors, 'rates': rates}``
+                - 'std_deductions': the standard deduction, (single, married)
                 - 'std_deduction_bonus': additional std deduction
                 - 'new_top_rate': override top marginal rate
                 - 'income_rate_change': rate change above income_rate_change_threshold
@@ -768,6 +866,8 @@ class MicroTaxCalculator:
                 - 'eitc_expansion': multiplier for EITC amounts (e.g., 1.5)
                 - 'amt_exemption_adjustment': adjustment to AMT exemption
                 - 'charitable_value_cap': most a dollar of gifts may save (0.28)
+                - 'income_tax_limit': an :class:`IncomeTaxLimit`
+                - 'monthly_child_credit': a :class:`MonthlyChildCredit`
 
         Returns:
             Calculated DataFrame with reform applied
@@ -851,6 +951,8 @@ class MicroTaxCalculator:
                 self.salt_cap = reforms['salt_cap']
 
             # Apply standard deduction bonus
+            if 'std_deductions' in reforms:
+                self.std_deduction_single, self.std_deduction_married = reforms['std_deductions']
             if 'std_deduction_bonus' in reforms:
                 bonus = reforms['std_deduction_bonus']
                 self.std_deduction_single += bonus
@@ -895,6 +997,12 @@ class MicroTaxCalculator:
 
             if 'charitable_value_cap' in reforms:
                 self.charitable_value_cap = float(reforms['charitable_value_cap'])
+
+            if 'income_tax_limit' in reforms:
+                self.income_tax_limit = reforms['income_tax_limit']
+
+            if 'monthly_child_credit' in reforms:
+                self.monthly_child_credit = reforms['monthly_child_credit']
 
             # Calculate with reforms
             result = self.calculate(

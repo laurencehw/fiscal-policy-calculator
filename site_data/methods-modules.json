@@ -408,7 +408,7 @@
       "validation_classes": [],
       "worked_example": "ctc-expansion-2021",
       "shortcuts": [
-        "Both restored credits count families at the Census Bureau's own weights. The copy of the survey adjusted to IRS totals, which the who-pays tables for rate changes and the SALT cap use, has too few of the families that file no return. The archived extension of the older child credit still uses that copy.",
+        "Both restored credits start from the Census Bureau's own weights. For the child credit I then change the weights of families with children, so that each age group has as many children as CBO projects for the year. The copy of the survey adjusted to IRS totals, which the who-pays tables for rate changes and the SALT cap use, has too few of the families that file no return. The archived extension of the older child credit still uses that copy.",
         "Everyone who qualifies is assumed to claim the credit, and nobody works more or less because of it.",
         "The survey file has no self-employment, farm, rental or pension income, so some working families look poorer than they are. It does not say who is a student, so students who live on their own count as workers."
       ],
@@ -417,6 +417,46 @@
         "fiscal_model/credits_current_law.py",
         "fiscal_model/credits_microdata.py",
         "web/app/methods/page.tsx"
+      ],
+      "parameters": [],
+      "validation": []
+    },
+    {
+      "id": "monthly_child_credit",
+      "title": "A child credit paid every month",
+      "summary": "The American Family Act would end today's child credit and pay a larger one every month, in full, whatever the parents earn. I work out both credits for each family in the Census CPS household survey and in every year. The cost is the difference. Families whose credit has shrunk with their income can get less than today, because the bill does not let them keep the old one.",
+      "equations": [
+        {
+          "text": "credit = max(0, allowance - min(rate * (income - first), allowance - kept * children) - rate * (income - second))",
+          "where": "Everything is for one month. allowance adds up the amounts for the children, with more for a child under six and for the month of birth. rate is a twelfth of the yearly phase-out rate. The credit starts to shrink at first and shrinks again at second, and neither step counts income below its line. The first one stops when kept is left for each child, or when income reaches second.",
+          "source_symbol": "paid_in_the_year"
+        },
+        {
+          "text": "amount(year) = amount + step * round(amount * price_rise / step)",
+          "where": "price_rise is how far CBO's index of consumer prices has gone up since the bill's base year, and step is the rounding in the bill. The line first moves by the same rule. second and kept never move.",
+          "source_symbol": "_raised"
+        },
+        {
+          "text": "cost(year) = sum(weight * (new_credits - todays_credits))",
+          "where": "weight is how many families a survey family stands for, once each age group has as many children as CBO projects for the year. Both sides include the smaller credit for other dependents, which the bill keeps.",
+          "source_symbol": "with_projected_children"
+        }
+      ],
+      "source_file": "fiscal_model/monthly_child_credit.py",
+      "parameter_modules": [],
+      "validation_classes": [],
+      "worked_example": "american-family-act-child-credit",
+      "shortcuts": [
+        "The survey has too little of today's credit, above all for families with low incomes, so replacing it looks more expensive than it is.",
+        "Everyone who qualifies is assumed to claim the credit, and nobody works more or less because of it.",
+        "The survey does not cover Puerto Rico, where families would qualify. It does not say who has a Social Security number either. Today's credit needs one and the new credit would not, and I treat everybody as having one.",
+        "A family could use its income from one of the two years before. I use the income of the year itself."
+      ],
+      "drawn_from": [
+        "fiscal_model/monthly_child_credit.py",
+        "fiscal_model/credits_current_law.py",
+        "fiscal_model/cbo_population.py",
+        "fiscal_model/microsim/engine.py"
       ],
       "parameters": [],
       "validation": []
@@ -462,6 +502,82 @@
         "fiscal_model/salt_itemizers.py",
         "fiscal_model/tax_expenditures_core.py",
         "scripts/fit_salt_itemizers.py"
+      ],
+      "parameters": [],
+      "validation": []
+    },
+    {
+      "id": "tax_limit",
+      "title": "A limit on what people owe",
+      "summary": "Some bills keep today's rates and deductions and put a limit on the tax. I work out today's income tax and the limited one for each group of returns that prices the state and local tax deduction, and the tax is the smaller of the two. Families often owe less than their child credit, and a lower tax gives them less than it seems, because only part of that credit can be paid as a refund. I leave out any response, because the Joint Committee on Taxation finds almost none at these incomes.",
+      "equations": [
+        {
+          "text": "most_owed = rate * max(0, income - exemption)",
+          "where": "rate and exemption come from the bill, and the exemption rises with prices. income is adjusted gross income plus the Social Security benefits that are not taxed. The limit applies while income is below a multiple of the exemption that the bill sets.",
+          "source_symbol": "limit.rate"
+        },
+        {
+          "text": "refund = min(credit - used, refundable * children, rate * (income - threshold))",
+          "where": "credit is the family's child credit and used is the part that lowers its tax. The other terms are the law's limits on the refund, with the family's income in place of its earnings.",
+          "source_symbol": "refundable"
+        },
+        {
+          "text": "cost = less_tax * (1 - other_credits) + larger_refund",
+          "where": "less_tax is the fall in the tax after the child credit, and other_credits is the share of that tax that other credits take, without the ones that are paid out when no tax is left. larger_refund is what the refund of the child credit grows by.",
+          "source_symbol": "freed"
+        }
+      ],
+      "source_file": "fiscal_model/tax_exemption.py",
+      "parameter_modules": [],
+      "validation_classes": [],
+      "worked_example": "working-americans-tax-cut",
+      "shortcuts": [
+        "The IRS tables do not say how many children a family has. I take that from a survey, which counts too few of them in families with one parent and a low income.",
+        "Today's tax counts what people deduct for tips, overtime, car loans and gifts. I spread those amounts by income within broad bands.",
+        "Returns with very low incomes are left out, because they owe almost nothing."
+      ],
+      "drawn_from": [
+        "fiscal_model/tax_exemption.py",
+        "fiscal_model/additional_deductions.py"
+      ],
+      "parameters": [],
+      "validation": []
+    },
+    {
+      "id": "standard_deduction",
+      "title": "A larger standard deduction",
+      "summary": "The standard deduction is what most people take off their income before the tax is worked out. I price a larger one on the groups of tax returns that price the state and local tax deduction. Each group takes the standard deduction or itemizes, whichever leaves the lower tax, under today's law and under the bill. People with little income have no tax left to lower. People who itemize gain less than others, because they give up their own deductions to take the larger one. A bill can raise tax rates in the same step. The higher rates come after the deduction, on the income that is left to tax.",
+      "equations": [
+        {
+          "text": "tax = min(tax_with_standard_deduction, tax_with_itemized_deductions)",
+          "where": "Both include the alternative minimum tax. That tax allows no standard deduction, so it takes part of a larger one back from the people who owe it. The deductions that sit beside the standard one, such as those for age, tips and overtime, come off as well.",
+          "source_symbol": "its_standard"
+        },
+        {
+          "text": "cost = (tax_today - child_credit - tax_with_bill) * kept + child_credit",
+          "where": "child_credit is what today's child credit takes off the tax. The bill replaces that credit, and the new one is counted in full as a part of its own. kept is the share of a lower tax that the budget loses, once the other credits have shrunk with the tax they are taken from.",
+          "source_symbol": "freed"
+        },
+        {
+          "text": "raised = (tax_with_higher_rates - tax_with_bill) * kept",
+          "where": "Both taxes have the larger deduction. People then respond to the higher rates as on the pages about tax rates.",
+          "source_symbol": "raised_by_rates"
+        }
+      ],
+      "source_file": "fiscal_model/standard_deduction.py",
+      "parameter_modules": [],
+      "validation_classes": [],
+      "worked_example": "keep-your-pay-act",
+      "shortcuts": [
+        "No response to the larger deduction is added, because the Joint Committee on Taxation finds almost none at the incomes it reaches.",
+        "I let credits such as those for education and child care shrink in line with the tax that is left. Many people who still owe tax would keep them in full, so the deduction may cost a little more than I say.",
+        "Returns with very low incomes are left out, because they owe almost nothing. So are estates and trusts, which pay the highest rates too."
+      ],
+      "drawn_from": [
+        "fiscal_model/standard_deduction.py",
+        "fiscal_model/keep_your_pay.py",
+        "fiscal_model/salt_itemizers.py",
+        "fiscal_model/additional_deductions.py"
       ],
       "parameters": [],
       "validation": []
