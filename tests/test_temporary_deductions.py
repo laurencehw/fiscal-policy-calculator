@@ -27,6 +27,9 @@ from fiscal_model.temporary_deductions import (
     marginal_value,
 )
 
+#: The figures below were worked out on CBO's February 2026 projection.
+pytestmark = pytest.mark.usefixtures("february_2026")
+
 ROOT = Path(__file__).resolve().parents[1]
 DEDUCTIONS = ("tips", "overtime", "senior", "car_loan")
 

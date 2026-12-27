@@ -36,6 +36,9 @@ from fiscal_model.ui.tabs.results_summary import (
 from fiscal_model.validation.specialized_household import validate_payroll_policy
 from fiscal_model.validation.target_revisions import superseded_targets_for
 
+#: The figures below were worked out on CBO's February 2026 projection.
+pytestmark = pytest.mark.usefixtures("february_2026")
+
 FACTORIES = {
     "ss_donut_250k": create_ss_donut_hole,
     "ss_cap_90_pct": create_ss_cap_90_percent,

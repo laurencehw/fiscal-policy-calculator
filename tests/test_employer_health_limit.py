@@ -30,6 +30,9 @@ from fiscal_model.employer_health_limit import (
 )
 from fiscal_model.scoring import FiscalPolicyScorer
 
+#: The figures below were worked out on CBO's February 2026 projection.
+pytestmark = pytest.mark.usefixtures("february_2026")
+
 
 def _score(policy: EmployerHealthLimitPolicy):
     scorer = FiscalPolicyScorer(start_year=policy.start_year, use_real_data=False)

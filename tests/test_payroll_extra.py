@@ -25,6 +25,7 @@ from fiscal_model.policies import PolicyType
 from fiscal_model.scoring import FiscalPolicyScorer
 
 
+@pytest.mark.usefixtures("february_2026")
 def test_get_effective_ss_cap_branches():
     eliminate_cap = PayrollTaxPolicy(
         name="Eliminate",

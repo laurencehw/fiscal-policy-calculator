@@ -11,7 +11,7 @@ from __future__ import annotations
 import pytest
 
 from fiscal_model.app_data import CBO_SCORE_MAP, PRESET_POLICIES
-from fiscal_model.baseline import APP_DEFAULT_START_YEAR
+from fiscal_model.edition import on_edition
 from fiscal_model.preset_handler import create_policy_from_preset
 from fiscal_model.preset_ids import PRESET_ID_BY_LABEL
 from fiscal_model.scoring import FiscalPolicyScorer
@@ -24,17 +24,21 @@ from fiscal_model.tax_expenditures import (
     salt_cap_schedule,
 )
 
+#: The figures below were worked out on CBO's February 2026 projection.
+pytestmark = pytest.mark.usefixtures("february_2026")
+
 LABEL = "📋 Keep the $40K SALT Cap After 2029"
 
 
 @pytest.fixture(scope="module")
 def scores():
-    scorer = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR)
-    out = {}
-    for label in (LABEL, "📋 Repeal SALT Cap ($916B)"):
-        policy = create_policy_from_preset(PRESET_POLICIES[label], start_year=APP_DEFAULT_START_YEAR)
-        out[label] = scorer.score_policy(policy)
-    return out
+    with on_edition("cbo_feb_2026"):
+        scorer = FiscalPolicyScorer(start_year=2026)
+        out = {}
+        for label in (LABEL, "📋 Repeal SALT Cap ($916B)"):
+            policy = create_policy_from_preset(PRESET_POLICIES[label], start_year=2026)
+            out[label] = scorer.score_policy(policy)
+        return out
 
 
 @pytest.mark.parametrize("year", range(2025, 2030))

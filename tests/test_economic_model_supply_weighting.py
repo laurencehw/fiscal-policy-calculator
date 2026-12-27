@@ -11,13 +11,17 @@ import numpy as np
 import pytest
 
 from fiscal_model import FiscalPolicyScorer, PolicyType, TaxPolicy
-from fiscal_model.baseline import APP_DEFAULT_START_YEAR
 from fiscal_model.data.irs_soi import IRSSOIData
 from fiscal_model.economics import (
     AFFECTED_SHARE_SOI_YEAR,
     EconomicModel,
     labor_supply_affected_share,
 )
+
+#: The figures below were worked out on CBO's February 2026 projection.
+pytestmark = pytest.mark.usefixtures("february_2026")
+#: First year of the ten they are for.
+FIRST_YEAR = 2026
 
 
 def _tax(rate: float, threshold: float, policy_type=PolicyType.INCOME_TAX) -> TaxPolicy:
@@ -27,7 +31,7 @@ def _tax(rate: float, threshold: float, policy_type=PolicyType.INCOME_TAX) -> Ta
         policy_type=policy_type,
         rate_change=rate,
         affected_income_threshold=threshold,
-        start_year=APP_DEFAULT_START_YEAR,
+        start_year=FIRST_YEAR,
     )
 
 
@@ -61,7 +65,7 @@ def test_other_types_keep_the_economy_wide_weight():
 
 
 def test_hours_scale_by_the_share():
-    scorer = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR)
+    scorer = FiscalPolicyScorer(start_year=FIRST_YEAR)
     model = EconomicModel(scorer.baseline)
     policy = _tax(0.026, 400_000)
     effects = model.calculate_effects(policy, np.zeros(len(scorer.baseline.years)))
@@ -85,7 +89,7 @@ def test_the_reference_policy_lands_on_its_preregistered_figures():
     $400,000 incomes above $400,000: static -$354.0B -> -$550.4B, w 1.385 ->
     0.962, final -$312.4B, feedback -$105.6B.
     """
-    scorer = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR)
+    scorer = FiscalPolicyScorer(start_year=FIRST_YEAR)
     result = scorer.score_policy(_tax(0.026, 400_000), dynamic=True)
     assert float(np.sum(result.final_deficit_effect)) == pytest.approx(-312.44, abs=0.1)
     assert float(np.sum(result.dynamic_effects.revenue_feedback)) == pytest.approx(-105.65, abs=0.1)
@@ -93,7 +97,7 @@ def test_the_reference_policy_lands_on_its_preregistered_figures():
 
 
 def test_a_zero_threshold_rate_change_is_unweighted():
-    scorer = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR)
+    scorer = FiscalPolicyScorer(start_year=FIRST_YEAR)
     model = EconomicModel(scorer.baseline)
     effects = model.calculate_effects(_tax(-0.05, 0), np.zeros(10))
     expected = 0.05 * model.params["labor_supply_elasticity"] * 100

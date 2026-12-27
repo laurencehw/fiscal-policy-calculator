@@ -26,6 +26,8 @@ from fiscal_model.edition import (
     live_first_year,
     on_edition,
 )
+from fiscal_model.models.base import build_scorer_for_start_year
+from fiscal_model.scoring import FiscalPolicyScorer
 from scripts.rehearse_new_edition import TABLES, exported_texts
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -136,6 +138,57 @@ def test_only_the_switch_names_the_live_edition():
     }
     strays = {name: lines for name, lines in found.items() if name not in NAMES_AN_EDITION}
     assert not strays, f"ask current_edition() instead of naming {LIVE_EDITION}: {strays}"
+
+
+def _reads_the_edition(function: ast.AST, neighbors: dict[str, ast.AST], seen: frozenset = frozenset()) -> bool:
+    """Whether a function asks for the edition itself, or through a function beside it.
+
+    A call that is handed an edition doesn't have to ask for one.
+    """
+    for call in (node for node in ast.walk(function) if isinstance(node, ast.Call)):
+        name = call.func.id if isinstance(call.func, ast.Name) else getattr(call.func, "attr", "")
+        if name in {"current_edition", "live_first_year"}:
+            return True
+        handed = " ".join(ast.unparse(node) for node in [*call.args, *call.keywords])
+        if name not in neighbors or name in seen or re.search("vintage|edition", handed, re.I):
+            continue
+        if _reads_the_edition(neighbors[name], neighbors, seen | {name}):
+            return True
+    return False
+
+
+def test_a_cached_answer_names_its_edition():
+    """Otherwise a run on another edition gets the answer of whichever ran first."""
+    strays = []
+    for path in [ROOT / "api.py", *sorted((ROOT / "fiscal_model").rglob("*.py"))]:
+        functions = [
+            node
+            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
+            if isinstance(node, ast.FunctionDef)
+        ]
+        neighbors = {function.name: function for function in functions}
+        strays += [
+            f"{path.relative_to(ROOT).as_posix()}: {function.name}"
+            for function in functions
+            if any("cache" in ast.unparse(decorator) for decorator in function.decorator_list)
+            and not re.search("vintage|edition", ast.unparse(function.args))
+            and _reads_the_edition(function, neighbors)
+        ]
+    assert not strays, f"take the edition as an argument: {strays}"
+
+
+def test_a_scorer_is_used_again_only_on_its_own_edition():
+    scorers: dict = {}
+
+    def scorer():
+        return build_scorer_for_start_year(
+            FiscalPolicyScorer, start_year=2026, use_real_data=False, cache=scorers
+        )
+
+    live = scorer()
+    with on_edition("cbo_jan_2025"):
+        assert scorer().baseline.baseline_vintage_key == "cbo_jan_2025"
+    assert scorer() is live
 
 
 # -- what stays ---------------------------------------------------------------

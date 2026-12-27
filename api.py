@@ -1094,15 +1094,21 @@ def _build_custom_policy(request: ScorePolicyRequest, policy_type: PolicyType) -
     )
 
 
-def _build_preset_policy(preset_name: str) -> tuple[Any, bool]:
+def _build_preset_policy(
+    preset_name: str, *, start_year: int = APP_DEFAULT_START_YEAR
+) -> tuple[Any, bool]:
     """
     Build a preset policy using the same routing path as the Streamlit UI.
+
+    Args:
+        preset_name: The preset's label.
+        start_year: First year of the window the policy is scored on.
 
     Returns:
         Tuple of (policy, use_real_data_for_scorer).
     """
     preset = PRESET_POLICIES[preset_name]
-    policy = create_policy_from_preset(preset)
+    policy = create_policy_from_preset(preset, start_year=start_year)
     if policy is not None:
         return policy, False
 
@@ -1114,7 +1120,7 @@ def _build_preset_policy(preset_name: str) -> tuple[Any, bool]:
         rate_change=raw_rate_change / 100.0 if abs(raw_rate_change) > 1 else raw_rate_change,
         affected_income_threshold=float(preset.get("threshold", 0.0)),
         taxable_income_elasticity=0.25,
-        start_year=APP_DEFAULT_START_YEAR,
+        start_year=start_year,
         duration_years=10,
         ordinary_income_base=ordinary_income_base_for_preset(preset),
         income_measure=income_measure_for_preset(preset),

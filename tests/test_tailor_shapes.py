@@ -1,12 +1,10 @@
 """Tailor's "Adjust in Tailor" shapes reproduce their presets through the live route.
 
 ``web/lib/adjust.ts`` lists the presets Tailor can score as a rate and a
-threshold, with each one's ten-year figure. The web test checks that figure
-against the preset file, which catches a preset that drifts but not a Tailor
-path that drifts. This test sends each shape through ``POST /score``, the
-engine route the site's ``/api/score`` forwards to, built the way
-``engineRequest`` in ``web/lib/tailor.ts`` builds it, and asserts the
-conventional ten-year figure matches the exported preset to the cent.
+threshold. This test sends each one through ``POST /score``, the engine route
+the site's ``/api/score`` forwards to, built the way ``engineRequest`` in
+``web/lib/tailor.ts`` builds it, and asserts the conventional ten-year figure
+matches the exported preset to the cent.
 """
 
 from __future__ import annotations
@@ -28,8 +26,7 @@ TAILOR_TS = ROOT / "web" / "lib" / "tailor.ts"
 _SHAPE = re.compile(
     r'"(?P<id>[a-z0-9-]+)":\s*\{\s*kind:\s*"(?P<kind>income|capital_gains|corporate)",\s*'
     r"rate:\s*(?P<rate>-?[\d.]+),\s*who:\s*(?P<who>[\d_]+),\s*"
-    r"duration:\s*(?P<duration>\d+),\s*dynamic:\s*(?:true|false),\s*"
-    r"tenYear:\s*(?P<ten>-?[\d.]+)\s*\}"
+    r"duration:\s*(?P<duration>\d+),\s*dynamic:\s*(?:true|false)\s*\}"
 )
 
 
@@ -90,4 +87,3 @@ def test_each_tailor_shape_scores_its_preset_to_the_cent(shape: dict, client: Te
     preset = json.loads((ROOT / "site_data" / "presets" / f"{shape['id']}.json").read_text(encoding="utf-8"))
     exported = preset["conventional"]["ten_year_deficit_impact"]
     assert round(live, 2) == round(exported, 2), (shape["id"], live, exported)
-    assert round(live, 2) == float(shape["ten"]), (shape["id"], live, shape["ten"])

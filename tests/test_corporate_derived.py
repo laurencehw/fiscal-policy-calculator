@@ -79,11 +79,14 @@ from fiscal_model.corporate import (
     soi_row,
     statutory_base_billions,
 )
-from fiscal_model.edition import LIVE_EDITION
+from fiscal_model.edition import current_edition, on_edition
 from fiscal_model.policies import PolicyType
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.validation.cbo_scores import KNOWN_SCORES
 from fiscal_model.validation.core import build_scorer_for_vintage, create_policy_from_score
+
+#: The figures below were worked out on CBO's February 2026 projection.
+pytestmark = pytest.mark.usefixtures("february_2026")
 
 #: The published scores Decision 1 was taken on, all from before the July 2025 tax
 #: law. The two rows behind the pages (lane REVIEW-corporate-receipts) came later
@@ -93,7 +96,8 @@ DECISION_ONE_ROWS = ("biden_corporate_28", "biden_corporate_28_fy2022", "trump_c
 
 @pytest.fixture(scope="module")
 def scorer() -> FiscalPolicyScorer:
-    return FiscalPolicyScorer(start_year=2025, use_real_data=False)
+    with on_edition("cbo_feb_2026"):
+        return FiscalPolicyScorer(start_year=2025, use_real_data=False)
 
 
 def _ten_year(scorer: FiscalPolicyScorer, policy: CorporateTaxPolicy) -> float:
@@ -167,10 +171,8 @@ def test_a_current_score_reads_the_receipts_its_page_names():
     over the ten years. This compares the path a corporate score reads with the
     corporate line of the baseline the app scores against, year by year.
     """
-    from fiscal_model.baseline import APP_DEFAULT_START_YEAR
-
-    baseline = FiscalPolicyScorer(start_year=APP_DEFAULT_START_YEAR).baseline
-    assert baseline.baseline_vintage_key == LIVE_EDITION
+    baseline = FiscalPolicyScorer(start_year=2026).baseline
+    assert baseline.baseline_vintage_key == current_edition()
 
     path = dict(cbo_receipts_by_fiscal_year())
     for year, receipts in zip(baseline.years, baseline.corporate_income_tax, strict=True):
@@ -879,8 +881,8 @@ def test_a_current_score_names_no_edition_and_gets_the_current_one():
         create_biden_corporate_proposal,
         create_tcja_corporate_repeal,
     ):
-        assert factory().receipts_vintage == LIVE_EDITION
-    assert create_corporate_rate_change(0.01).receipts_vintage == LIVE_EDITION
+        assert factory().receipts_vintage == current_edition()
+    assert create_corporate_rate_change(0.01).receipts_vintage == current_edition()
 
     policy = CorporateTaxPolicy(
         name="default",
@@ -889,7 +891,7 @@ def test_a_current_score_names_no_edition_and_gets_the_current_one():
         rate_change=0.01,
         mode=CORPORATE_MODE_DERIVED,
     )
-    assert policy.receipts_vintage == LIVE_EDITION
+    assert policy.receipts_vintage == current_edition()
     assert policy.same_fiscal_year_share == ESTIMATED_PAYMENT_SAME_FY_SHARE
 
 

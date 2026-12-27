@@ -61,6 +61,9 @@ from scripts.fit_salt_itemizers import (
     table,
 )
 
+#: The figures below were worked out on CBO's February 2026 projection.
+pytestmark = pytest.mark.usefixtures("february_2026")
+
 DATA = Path(__file__).resolve().parent.parent / "fiscal_model" / "data_files"
 STATES_2017 = DATA / "tax_expenditures" / "soi_2017_state_itemizers.csv"
 

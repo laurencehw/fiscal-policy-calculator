@@ -12,7 +12,7 @@ import pandas as pd
 import plotly.graph_objects as go
 
 from fiscal_model.dynamic_view import SIMPLE_MULTIPLIER_SETTING, run_dynamic_view
-from fiscal_model.models.base import build_scorer_for_start_year, policy_start_year
+from fiscal_model.models.base import ScorerCache, build_scorer_for_start_year, policy_start_year
 from fiscal_model.policies import (
     income_measure_for_preset,
     ordinary_income_base_for_preset,
@@ -196,7 +196,7 @@ def render_policy_comparison_tab(
             # A policy starting after the scorer window (e.g. TCJA extension at
             # 2026 vs a 2025-2034 window) would drop its final year and report a
             # nine-year sum as a "10-Year Effect", so align the window per policy.
-            scorer_cache: dict[int, Any] = {}
+            scorer_cache: ScorerCache = {}
 
             for preset_name in policies_to_compare:
                 preset = preset_policies[preset_name]

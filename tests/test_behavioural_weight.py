@@ -122,6 +122,7 @@ MOVED = {
 }
 
 
+@pytest.mark.usefixtures("february_2026")
 @pytest.mark.parametrize(("label", "before"), sorted(MOVED.items()))
 def test_a_moved_preset_carries_the_caption(label, before):
     from fiscal_model.app_data import PRESET_POLICIES
@@ -131,7 +132,7 @@ def test_a_moved_preset_carries_the_caption(label, before):
     matches = [name for name in PRESET_POLICIES if name.startswith(label.split(" (")[0])]
     assert matches, label
     name = matches[0]
-    policy, use_real = _build_preset_policy(name, PRESET_POLICIES[name])
+    policy, use_real = _build_preset_policy(name, PRESET_POLICIES[name], start_year=2026)
     result = _scorer_for(policy, use_real).score_policy(policy, dynamic=False)
     caption = behavioural_weight_caption(policy, result)
     assert "Saez, Slemrod and Giertz" in caption

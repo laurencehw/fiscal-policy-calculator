@@ -47,6 +47,9 @@ from fiscal_model.amt import (
 from fiscal_model.policies import PolicyType
 from fiscal_model.scoring import FiscalPolicyScorer
 
+#: The figures below were worked out on CBO's February 2026 projection.
+pytestmark = pytest.mark.usefixtures("february_2026")
+
 
 def _score(policy) -> object:
     return FiscalPolicyScorer(

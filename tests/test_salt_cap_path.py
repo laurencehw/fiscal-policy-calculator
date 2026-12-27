@@ -21,7 +21,6 @@ import math
 
 import pytest
 
-from fiscal_model.baseline import APP_DEFAULT_START_YEAR
 from fiscal_model.salt_itemizers import RestOfLaw, deduction_in
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.tax_expenditures import (
@@ -45,6 +44,9 @@ from fiscal_model.validation.scenarios import (
 )
 from fiscal_model.validation.scorecard import cached_default_scorecard
 from fiscal_model.validation.specialized_pl119_21 import build_provision_policy
+
+#: The figures below were worked out on CBO's February 2026 projection.
+pytestmark = pytest.mark.usefixtures("february_2026")
 
 # ---------------------------------------------------------------------------
 # 1. The statute
@@ -212,9 +214,8 @@ def test_the_app_default_is_current_law():
 
 def _by_year(policy) -> dict[int, float]:
     """The change in the deficit the engine books in each year."""
-    result = FiscalPolicyScorer(
-        start_year=APP_DEFAULT_START_YEAR, use_real_data=False
-    ).score_policy(policy, dynamic=False)
+    scorer = FiscalPolicyScorer(start_year=2026, use_real_data=False)
+    result = scorer.score_policy(policy, dynamic=False)
     assert not any(result.behavioral_offset)
     return {
         int(year): float(effect)

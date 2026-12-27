@@ -19,6 +19,9 @@ from fiscal_model.edition import current_edition
 from fiscal_model.policies import PolicyType
 from fiscal_model.scoring import FiscalPolicyScorer
 
+#: The figures below were worked out on CBO's February 2026 projection.
+pytestmark = pytest.mark.usefixtures("february_2026")
+
 
 def _repeal(start_year: int = 2026) -> AMTPolicy:
     return create_repeal_individual_amt(start_year=start_year, mode=AMT_MODE_CURRENT_LAW)

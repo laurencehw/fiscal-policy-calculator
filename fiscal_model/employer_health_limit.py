@@ -154,14 +154,19 @@ def share_above(
     )
 
 
-@cache
 def cbo_premium_curves() -> PremiumDistribution:
     """The premiums behind CBO's December 2026 limits."""
+    return _cbo_premium_curves(current_edition())
+
+
+@cache
+def _cbo_premium_curves(price_vintage: str) -> PremiumDistribution:
     return premium_curves(
         MEDIAN_PREMIUM,
         P75_PREMIUM,
         percentiles_of=PERCENTILES_OF,
         stated_in=PERCENTILES_STATED_IN,
+        price_vintage=price_vintage,
     )
 
 

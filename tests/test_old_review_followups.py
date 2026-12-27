@@ -50,7 +50,7 @@ def test_scorer_without_start_year_still_falls_back():
         WindowlessScorer, start_year=2026, use_real_data=False, cache=cache
     )
     assert isinstance(scorer, WindowlessScorer)
-    assert cache[2026] is scorer
+    assert list(cache.values()) == [scorer]
 
 
 # --- distribution tier captions on a cached rerun ----------------------------

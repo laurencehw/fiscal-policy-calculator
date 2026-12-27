@@ -54,6 +54,7 @@ def test_treasury_rows_add_up_to_its_printed_totals():
     assert sum(costs[EXPORT_INCOME][year] for year in WINDOW) == pytest.approx(372.310)
 
 
+@pytest.mark.usefixtures("february_2026")
 def test_costs_follow_cbos_corporate_receipts_after_jcts_last_year():
     receipts = series("cbo_feb_2026", "rev_corporate_income")
     for income in DEDUCTION_TODAY:
@@ -61,12 +62,14 @@ def test_costs_follow_cbos_corporate_receipts_after_jcts_last_year():
         assert ratio == pytest.approx(receipts[2036] / receipts[2030])
 
 
+@pytest.mark.usefixtures("february_2026")
 @pytest.mark.parametrize("year", [2025, 2037])
 def test_no_cost_is_made_up_outside_the_published_years(year):
     with pytest.raises(ValueError, match=str(year)):
         deduction_cost(FOREIGN_PROFITS, year)
 
 
+@pytest.mark.usefixtures("february_2026")
 def test_jct_and_treasury_agree_on_one_deduction_and_not_the_other():
     treasury = published_costs("treasury")
     ratios = {
@@ -141,6 +144,7 @@ def test_the_first_fiscal_year_collects_three_quarters():
 # -- the scores fixed in advance -----------------------------------------------
 
 
+@pytest.mark.usefixtures("february_2026")
 @pytest.mark.parametrize(
     ("policy", "total"),
     [
@@ -156,6 +160,7 @@ def test_ten_year_scores(policy, total):
     assert sum(_raises(policy)) == pytest.approx(total, abs=0.05)
 
 
+@pytest.mark.usefixtures("february_2026")
 def test_page_scores_by_year():
     assert _raises(create_foreign_profits_full_rate()) == pytest.approx(
         [21.2, 27.5, 28.0, 28.4, 28.8, 29.8, 30.8, 31.7, 32.5, 33.3], abs=0.051

@@ -29,6 +29,9 @@ from fiscal_model.preset_ids import resolve_preset
 from fiscal_model.validation.scenarios import PAYROLL_TAX_VALIDATION_SCENARIOS
 from fiscal_model.validation.specialized_household import validate_payroll_policy
 
+#: The figures below were worked out on CBO's February 2026 projection.
+pytestmark = pytest.mark.usefixtures("february_2026")
+
 
 def _policy(**changes) -> PayrollTaxPolicy:
     return PayrollTaxPolicy(
@@ -99,8 +102,8 @@ def test_each_row_is_scored_on_its_sources_own_decade(case, start_year, vintage)
     ],
 )
 def test_each_proposal_lands_on_its_registered_path(preset_id, total, path):
-    policy, use_real_data = api._build_preset_policy(resolve_preset(preset_id))
-    assert policy.start_year == api.APP_DEFAULT_START_YEAR == 2026
+    policy, use_real_data = api._build_preset_policy(resolve_preset(preset_id), start_year=2026)
+    assert policy.start_year == 2026
     result = api.FiscalPolicyScorer(
         start_year=policy.start_year, use_real_data=use_real_data
     ).score_policy(policy, dynamic=False)

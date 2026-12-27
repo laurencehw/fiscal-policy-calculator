@@ -26,6 +26,9 @@ from fiscal_model.policies import PolicyType
 from fiscal_model.scoring import FiscalPolicyScorer
 from fiscal_model.validation.public_limitations import PUBLIC_LIMITATIONS
 
+#: The figures below were worked out on CBO's February 2026 projection.
+pytestmark = pytest.mark.usefixtures("february_2026")
+
 
 def _score(policy: TaxCreditPolicy):
     return FiscalPolicyScorer(

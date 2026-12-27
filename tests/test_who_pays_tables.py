@@ -34,6 +34,9 @@ from fiscal_model.preset_ids import resolve_preset
 from fiscal_model.result_views import distribution_view
 from fiscal_model.tax_expenditures_core import raised_cap_schedule, salt_cap_schedule
 
+#: The figures below were worked out on CBO's February 2026 projection.
+pytestmark = pytest.mark.usefixtures("february_2026")
+
 #: Pages whose split comes from the household file, and that file's own total
 #: for one year, in billions. None of these moves with a new CBO baseline.
 HOUSEHOLD_PAGES = {
@@ -85,8 +88,8 @@ WHOLE_BREAK_PAGES = {"cap-employer-health-exclusion", "step-up-basis-eliminate"}
 @cache
 def _page(preset_id: str):
     """One proposal, its score and its tables, built as the export builds them."""
-    policy, use_real_data = api._build_preset_policy(resolve_preset(preset_id))
-    start = max(policy.start_year, api.APP_DEFAULT_START_YEAR)
+    policy, use_real_data = api._build_preset_policy(resolve_preset(preset_id), start_year=2026)
+    start = max(policy.start_year, 2026)
     scorer = api.FiscalPolicyScorer(start_year=start, use_real_data=use_real_data)
     result = scorer.score_policy(policy, dynamic=False)
     return policy, result, distribution_view(policy, result)

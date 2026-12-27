@@ -15,6 +15,7 @@ import numpy as np
 import pandas as pd
 
 from ..baseline import APP_DEFAULT_START_YEAR
+from ..edition import current_edition
 
 
 @dataclass
@@ -59,13 +60,16 @@ class BaseScoringModel(ABC):
 #: surface.
 DEFAULT_SCORER_START_YEAR = APP_DEFAULT_START_YEAR
 
+#: Scorers already built, by the CBO edition they read and their first year.
+ScorerCache = dict[tuple[str, int], Any]
+
 
 def build_scorer_for_start_year(
     scorer_cls: Any,
     *,
     start_year: int,
     use_real_data: bool,
-    cache: dict[int, Any],
+    cache: ScorerCache,
 ) -> Any:
     """Build (and cache) a scorer whose budget window starts at ``start_year``.
 
@@ -74,19 +78,22 @@ def build_scorer_for_start_year(
     report a nine-year total as a "10-year" cost. Aligning the window to the
     policy start year keeps this total consistent with the Results tab.
     Scorer classes that don't accept ``start_year`` fall back to their default
-    window.
+    window. A scorer reads its CBO edition once, when it is built, so a run inside
+    ``on_edition`` never gets one that was built on another edition.
     """
-    if start_year not in cache:
+    edition = current_edition()
+    key = (edition, start_year)
+    if key not in cache:
         # Ask the signature rather than catching TypeError: a TypeError raised
         # *inside* the scorer's __init__ is a bug, not a missing parameter, and
         # catching it would silently hand back the default-window scorer.
         if _accepts_start_year(scorer_cls):
-            cache[start_year] = scorer_cls(start_year=start_year, use_real_data=use_real_data)
+            cache[key] = scorer_cls(start_year=start_year, use_real_data=use_real_data)
         else:
-            cache[start_year] = cache.get(DEFAULT_SCORER_START_YEAR) or scorer_cls(
+            cache[key] = cache.get((edition, DEFAULT_SCORER_START_YEAR)) or scorer_cls(
                 use_real_data=use_real_data
             )
-    return cache[start_year]
+    return cache[key]
 
 
 def _accepts_start_year(scorer_cls: Any) -> bool:
@@ -118,7 +125,7 @@ class CBOStyleModel(BaseScoringModel):
     def __init__(self, fiscal_policy_scorer_cls: Any, use_real_data: bool = True):
         self._scorer_cls = fiscal_policy_scorer_cls
         self.use_real_data = use_real_data
-        self._scorers: dict[int, Any] = {}
+        self._scorers: ScorerCache = {}
 
     @property
     def scorer(self) -> Any:

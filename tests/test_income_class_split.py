@@ -17,8 +17,12 @@ import pytest
 from fiscal_model.behavioral_weight import ssg_weight
 from fiscal_model.data.class_density import class_index, shares_above
 from fiscal_model.data.irs_soi import FILING_STATUSES, IRSSOIData, TaxBracketData
+from fiscal_model.edition import on_edition
 from fiscal_model.policies import PolicyType, TaxPolicy
 from fiscal_model.scoring import FiscalPolicyScorer
+
+#: The figures below were worked out on CBO's February 2026 projection.
+pytestmark = pytest.mark.usefixtures("february_2026")
 
 YEAR = 2023
 
@@ -248,6 +252,11 @@ def test_a_higher_threshold_never_raises_more_after_the_response(irs):
 
 @pytest.fixture(scope="module")
 def sweep() -> dict[int, tuple[float, float]]:
+    with on_edition("cbo_feb_2026"):
+        return _sweep()
+
+
+def _sweep() -> dict[int, tuple[float, float]]:
     """``{threshold: (static, net)}`` in $B for 2.6 points, FY2026 to 2035."""
     logging.disable(logging.WARNING)
     try:

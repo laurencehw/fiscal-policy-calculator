@@ -386,6 +386,7 @@ SCORED_TOTALS = {
 }
 
 
+@pytest.mark.usefixtures("february_2026")
 @pytest.mark.parametrize(("label", "figures"), sorted(CAPTION_MOVES.items()))
 def test_the_caption_states_the_move_it_explains(label, figures):
     """Decision 6: a shipped number that moves ships its explanation.
@@ -399,7 +400,7 @@ def test_the_caption_states_the_move_it_explains(label, figures):
     from fiscal_model.ui.tabs.results_summary import agi_inclusive_base_caption
 
     before, after = figures
-    policy, use_real = _build_preset_policy(label, PRESET_POLICIES[label])
+    policy, use_real = _build_preset_policy(label, PRESET_POLICIES[label], start_year=2026)
     result = _scorer_for(policy, use_real).score_policy(policy, dynamic=False)
 
     assert float(result.total_10_year_cost) == pytest.approx(
@@ -413,6 +414,7 @@ def test_the_caption_states_the_move_it_explains(label, figures):
     assert format_money(before, escape=True) in caption
 
 
+@pytest.mark.usefixtures("february_2026")
 @pytest.mark.parametrize(("label", "figures"), sorted(CAPTION_MOVES.items()))
 def test_the_caption_quotes_the_conventional_score_in_a_dynamic_run(label, figures):
     """Dynamic scoring never moves the headline, so it must not move this either.
@@ -427,7 +429,7 @@ def test_the_caption_quotes_the_conventional_score_in_a_dynamic_run(label, figur
     from fiscal_model.ui.tabs.results_summary import agi_inclusive_base_caption
 
     before, after = figures
-    policy, use_real = _build_preset_policy(label, PRESET_POLICIES[label])
+    policy, use_real = _build_preset_policy(label, PRESET_POLICIES[label], start_year=2026)
     scorer = _scorer_for(policy, use_real)
 
     static_result = scorer.score_policy(policy, dynamic=False)

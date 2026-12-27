@@ -1,16 +1,14 @@
-// Presets Tailor can score as a rate and a threshold. Each figure is the
-// conventional ten-year result of that Tailor request, checked against the
-// preset file so a shape that no longer reproduces the export drops out.
+// Presets Tailor can score as a rate and a threshold. tests/test_tailor_shapes.py
+// sends each one through the scoring route and compares the answer with the
+// preset's own score, so a shape that stops reproducing its page fails there.
 import { toQuery, type TailorInput } from "./tailor";
 
-export type TailorShape = TailorInput & { tenYear: number };
-
-export const TAILOR_SHAPES: Record<string, TailorShape> = {
-  "top-rate-39-6": { kind: "income", rate: 2.6, who: 400_000, duration: 10, dynamic: false, tenYear: -418.09 },
-  "middle-class-rate-cut-2pp": { kind: "income", rate: -2, who: 50_000, duration: 10, dynamic: false, tenYear: 1401.62 },
-  "across-the-board-rate-cut-5pp": { kind: "income", rate: -5, who: 0, duration: 10, dynamic: false, tenYear: 6876.73 },
-  "top-rate-45": { kind: "income", rate: 8, who: 609_350, duration: 10, dynamic: false, tenYear: -979.69 },
-  "corporate-28pct": { kind: "corporate", rate: 7, who: 0, duration: 10, dynamic: false, tenYear: -899.55 },
+export const TAILOR_SHAPES: Record<string, TailorInput> = {
+  "top-rate-39-6": { kind: "income", rate: 2.6, who: 400_000, duration: 10, dynamic: false },
+  "middle-class-rate-cut-2pp": { kind: "income", rate: -2, who: 50_000, duration: 10, dynamic: false },
+  "across-the-board-rate-cut-5pp": { kind: "income", rate: -5, who: 0, duration: 10, dynamic: false },
+  "top-rate-45": { kind: "income", rate: 8, who: 609_350, duration: 10, dynamic: false },
+  "corporate-28pct": { kind: "corporate", rate: 7, who: 0, duration: 10, dynamic: false },
 };
 
 /** True when Tailor's rate form reproduces this preset's ten-year figure. */
@@ -20,9 +18,7 @@ export function adjustable(presetId: string): boolean {
 
 export function tailorHref(presetId: string): string | null {
   const shape = TAILOR_SHAPES[presetId];
-  if (!shape) return null;
-  const { tenYear: _tenYear, ...input } = shape;
-  return `/tailor?${toQuery(input)}`;
+  return shape ? `/tailor?${toQuery(shape)}` : null;
 }
 
 /**
