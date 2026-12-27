@@ -619,25 +619,40 @@ class TestTheTool:
 
     @pytest.mark.parametrize("ordinary", [True, False])
     def test_the_stated_gap_between_the_two_bases_is_the_models_own(self, tools, ordinary):
-        """The note says a surtax on all income scores roughly 1.6x an
-        ordinary-rate change at $400,000."""
-        answers = {
-            base: ask(
+        """At $400,000 a surtax on all income reaches roughly 1.6x the income that
+        an ordinary-rate change does. A few points raise about as much on either,
+        and ten points raise less on all income."""
+
+        def raised(rate: float, base: bool) -> dict:
+            return ask(
                 tools,
                 "income_tax",
+                rate_change=rate,
+                affected_income_threshold=400_000,
+                ordinary_income_base=base,
+            )
+
+        reached = {}
+        for base in (True, False):
+            policy = TaxPolicy(
+                name="2 points",
+                description="2 points above $400,000",
+                policy_type=PolicyType.INCOME_TAX,
                 rate_change=0.02,
                 affected_income_threshold=400_000,
                 ordinary_income_base=base,
             )
-            for base in (True, False)
-        }
-        ratio = (
-            answers[False]["raw_engine_estimate_billions"]
-            / answers[True]["raw_engine_estimate_billions"]
-        )
-        assert ratio == pytest.approx(1.6, abs=0.05)
+            scored = FiscalPolicyScorer(start_year=2026).score_policy(policy)
+            reached[base] = float(scored.static_revenue_effect.sum())
+        assert reached[False] / reached[True] == pytest.approx(1.6, abs=0.05)
+
+        figure = "raw_engine_estimate_billions"
+        answers = {base: raised(0.02, base) for base in (True, False)}
+        assert answers[False][figure] / answers[True][figure] == pytest.approx(1.0, abs=0.1)
+        assert raised(0.10, False)[figure] / raised(0.10, True)[figure] == pytest.approx(0.85, abs=0.06)
         note = answers[ordinary]["income_base_note"]
         assert ("roughly 1.6x" if ordinary else "roughly two thirds") in note
+        assert "about as much" in note
 
     def test_a_short_change_has_no_published_score_beside_it(self, tools):
         answer = ask(tools, "income_tax", rate_change=0.02, duration_years=3)

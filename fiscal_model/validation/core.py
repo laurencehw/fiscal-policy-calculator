@@ -881,17 +881,27 @@ _KNOWN_LIMITATIONS_BY_POLICY_ID: dict[str, list[str]] = {
         "surtax of 1 percentage point would be imposed on AGI above $20,000 for "
         "single filers and $40,000 for joint filers'. It comes from IRS SOI "
         "Tables 1.1 and 1.2, by filing status, and grows with CBO's June 2024 "
-        "projection of AGI.",
-        "After 2025 the option raises its thresholds with inflation. The model "
-        "reads them in 2023 dollars and raises them with incomes, which grow "
-        "faster, so it leaves out some of the income the option would tax.",
+        "projection of AGI. The thresholds rise with inflation after 2025, as the "
+        "option says.",
+        "Gains and dividends in the base respond as they do on the capital gains "
+        "pages, and other income responds with the elasticity of taxable income "
+        "(0.25). CBO does not print the response in its own figure.",
     ],
     "cbo_opt46_agi_surtax_2pp_100k": [
         "The base is adjusted gross income by filing status, as for the 1-point "
-        "alternative.",
-        "After 2025 the option raises its thresholds with inflation. The model "
-        "reads them in 2023 dollars and raises them with incomes, which grow "
-        "faster, so it leaves out some of the income the option would tax.",
+        "alternative, and the thresholds rise with inflation after 2025.",
+        "The model's response is larger than CBO's figure leaves room for. In 2034 "
+        "the model taxes $160.2B before any response and loses $24.0B on gains and "
+        "$32.1B on other income, and CBO's figure for that year is $133.9B.",
+    ],
+    "jct2021_bbba_high_income_surcharge": [
+        "The published figure includes estates and trusts, which pay from $200,000 "
+        "and $500,000. The model has only people.",
+        "The published figure also counts the tax on gains that people sell in 2021, "
+        "before the surcharge begins. The model leaves those sales out of 2022 and "
+        "does not count the tax paid on them in 2021.",
+        "The rest is mostly the response, which takes 76% of the amount in the "
+        "model. The Joint Committee does not print its own.",
     ],
     "cbo_opt47_ltcg_qdiv_2pp": [
         "The realizations base is projected across the window from its IRS SOI "

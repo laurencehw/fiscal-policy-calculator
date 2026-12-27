@@ -261,11 +261,11 @@ RATE_LEVEL_FIRST_SCORED_COMMIT = "34e6187f98de965aca37ccb62c933bd506075b08"
 #: written here and into ``KNOWN_SCORES`` with ``runnable=False``, and first
 #: scored in :data:`SURCHARGE_2021_FIRST_SCORED_COMMIT`, a *later* commit.
 #: Zeros mean "not stamped yet". ``planning/lanes/REVIEW_congress_surtax.md``.
-SURCHARGE_2021_ENTERED_COMMIT = "0000000000000000000000000000000000000000"
+SURCHARGE_2021_ENTERED_COMMIT = "e092a79b46945af0a7da01c7ead1c05ccb8be56d"
 SURCHARGE_2021_ENTERED_DATE = "2026-12-27"
 
 #: Commit in which that surcharge was first scored.
-SURCHARGE_2021_FIRST_SCORED_COMMIT = "0000000000000000000000000000000000000000"
+SURCHARGE_2021_FIRST_SCORED_COMMIT = "1f8e8c09512d29ed45dda7a3e3e0af3d9e9946cc"
 
 #: The rule that prices a source which sets a rate *level*, fixed before the
 #: model was allowed to read it. Written here rather than only in the record's

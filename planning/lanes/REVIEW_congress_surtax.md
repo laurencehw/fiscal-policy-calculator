@@ -320,3 +320,10 @@ found three documents that belong in the next plan, not in this one:
 
 So 0.25 looks too strong for most people and not for the top. That is a lane of its own, because it moves
 every page that changes a rate.
+
+**Why it is not added here.** I looked at where the ordinary-rate comparisons stand before deciding. Of the
+nine CBO options that raise ordinary rates, six are above the published figure today, by 5% to 25%, and
+the other three are within 1%. A weaker response alone would push all of them up. Another fault pushes
+them the same way: the calculator books a whole tax year in the fiscal year of the same number, and CBO's
+path above has about two thirds of it arriving in that year. The two faults have been hiding each other,
+as the two in section 2 did. They belong in one plan, which is the first lane on the roadmap.
