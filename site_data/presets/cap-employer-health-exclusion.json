@@ -5,10 +5,10 @@
     "policy_description": "From 2030, charge income tax on the part of job-based health coverage that costs more than \\$12,000 a year for one person or \\$29,100 for a family. CBO set those limits at the median premium for 2028, adjusted for prices to 2030, and they keep rising with prices. Payroll taxes do not change. The score is zero until 2030. Published estimate: raises \\$826B over 2027-2036 (CBO, December 2026, Option 41).",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
-    "ten_year_deficit_impact": -524.7571354312101,
-    "static_revenue_effect": 524.7571354312101,
+    "ten_year_deficit_impact": -524.7571354312099,
+    "static_revenue_effect": 524.7571354312099,
     "behavioral_offset": 0.0,
-    "final_static_effect": 524.7571354312101,
+    "final_static_effect": 524.7571354312099,
     "gdp_effect": null,
     "employment_effect": null,
     "revenue_feedback": 0.0,
@@ -63,19 +63,19 @@
       },
       {
         "year": 2031,
-        "revenue_effect": 74.26774694655272,
+        "revenue_effect": 74.26774694655269,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": -74.26774694655272,
+        "final_effect": -74.26774694655269,
         "debt_service": null,
         "dynamic_effect": null
       },
       {
         "year": 2032,
-        "revenue_effect": 83.6629700946644,
+        "revenue_effect": 83.66297009466439,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": -83.6629700946644,
+        "final_effect": -83.66297009466439,
         "debt_service": null,
         "dynamic_effect": null
       },
@@ -90,19 +90,19 @@
       },
       {
         "year": 2034,
-        "revenue_effect": 105.17737426830602,
+        "revenue_effect": 105.177374268306,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": -105.17737426830602,
+        "final_effect": -105.177374268306,
         "debt_service": null,
         "dynamic_effect": null
       },
       {
         "year": 2035,
-        "revenue_effect": 117.66474547702632,
+        "revenue_effect": 117.66474547702629,
         "behavioral_offset": 0.0,
         "dynamic_feedback": 0.0,
-        "final_effect": -117.66474547702632,
+        "final_effect": -117.66474547702629,
         "debt_service": null,
         "dynamic_effect": null
       }
@@ -126,10 +126,10 @@
       "own_row_policy_id": "employer_health_limit_median",
       "own_row_tier": "reconstruction",
       "own_row_tier_label": "Unfitted reconstruction",
-      "own_row_abs_pct_error": 20.553099576052954,
+      "own_row_abs_pct_error": 20.55309957605297,
       "own_row_official_billions": -825.7,
       "own_row_caption": "Unfitted reconstruction, 20.6% from -$826B (Congressional Budget Office) — no constant is fitted to this figure.",
-      "own_row_model_billions": -655.9930568005308,
+      "own_row_model_billions": -655.9930568005307,
       "own_row_window": "FY2027-2036",
       "own_row_scored_window": "FY2027-2036",
       "own_row_scored_baseline": "February 2026",
@@ -159,15 +159,15 @@
     "policy_description": "From 2030, charge income tax on the part of job-based health coverage that costs more than \\$12,000 a year for one person or \\$29,100 for a family. CBO set those limits at the median premium for 2028, adjusted for prices to 2030, and they keep rising with prices. Payroll taxes do not change. The score is zero until 2030. Published estimate: raises \\$826B over 2027-2036 (CBO, December 2026, Option 41).",
     "baseline_vintage": "February 2026",
     "budget_window": "FY2026-2035",
-    "ten_year_deficit_impact": -524.7571354312101,
-    "static_revenue_effect": 524.7571354312101,
+    "ten_year_deficit_impact": -524.7571354312099,
+    "static_revenue_effect": 524.7571354312099,
     "behavioral_offset": 0.0,
-    "final_static_effect": 524.7571354312101,
-    "gdp_effect": -0.14578079917516076,
-    "employment_effect": -9.329971147210289,
-    "revenue_feedback": -10.204655942261255,
+    "final_static_effect": 524.7571354312099,
+    "gdp_effect": -0.1457807991751607,
+    "employment_effect": -9.329971147210287,
+    "revenue_feedback": -10.20465594226125,
     "debt_service": -64.65270460788763,
-    "dynamic_adjusted_impact": -579.2051840968364,
+    "dynamic_adjusted_impact": -579.2051840968362,
     "dynamic_model": "FRB/US-Lite (Federal Reserve calibrated)",
     "year_by_year": [
       {
@@ -217,21 +217,21 @@
       },
       {
         "year": 2031,
-        "revenue_effect": 74.26774694655272,
+        "revenue_effect": 74.26774694655269,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": -2.228876994694282,
-        "final_effect": -74.26774694655272,
-        "debt_service": -4.975438013037436,
-        "dynamic_effect": -77.01430796489586
+        "dynamic_feedback": -2.2288769946942812,
+        "final_effect": -74.26774694655269,
+        "debt_service": -4.975438013037434,
+        "dynamic_effect": -77.01430796489585
       },
       {
         "year": 2032,
-        "revenue_effect": 83.6629700946644,
+        "revenue_effect": 83.66297009466439,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": -2.1424323644197716,
-        "final_effect": -83.6629700946644,
-        "debt_service": -8.321956816824011,
-        "dynamic_effect": -89.84249454706864
+        "dynamic_feedback": -2.142432364419771,
+        "final_effect": -83.66297009466439,
+        "debt_service": -8.32195681682401,
+        "dynamic_effect": -89.84249454706863
       },
       {
         "year": 2033,
@@ -244,21 +244,21 @@
       },
       {
         "year": 2034,
-        "revenue_effect": 105.17737426830602,
+        "revenue_effect": 105.177374268306,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": -1.4127522794582863,
-        "final_effect": -105.17737426830602,
+        "dynamic_feedback": -1.4127522794582859,
+        "final_effect": -105.177374268306,
         "debt_service": -16.28369559816735,
-        "dynamic_effect": -120.04831758701508
+        "dynamic_effect": -120.04831758701505
       },
       {
         "year": 2035,
-        "revenue_effect": 117.66474547702632,
+        "revenue_effect": 117.66474547702629,
         "behavioral_offset": 0.0,
-        "dynamic_feedback": -1.068686157980511,
-        "final_effect": -117.66474547702632,
-        "debt_service": -20.9902854172484,
-        "dynamic_effect": -137.58634473629422
+        "dynamic_feedback": -1.0686861579805105,
+        "final_effect": -117.66474547702629,
+        "debt_service": -20.990285417248398,
+        "dynamic_effect": -137.58634473629417
       }
     ],
     "dynamic_scoring_enabled": true,
@@ -280,10 +280,10 @@
       "own_row_policy_id": "employer_health_limit_median",
       "own_row_tier": "reconstruction",
       "own_row_tier_label": "Unfitted reconstruction",
-      "own_row_abs_pct_error": 20.553099576052954,
+      "own_row_abs_pct_error": 20.55309957605297,
       "own_row_official_billions": -825.7,
       "own_row_caption": "Unfitted reconstruction, 20.6% from -$826B (Congressional Budget Office) — no constant is fitted to this figure.",
-      "own_row_model_billions": -655.9930568005308,
+      "own_row_model_billions": -655.9930568005307,
       "own_row_window": "FY2027-2036",
       "own_row_scored_window": "FY2027-2036",
       "own_row_scored_baseline": "February 2026",
@@ -364,23 +364,23 @@
       },
       {
         "year": 2031,
-        "static_revenue": 74.26774694655272,
+        "static_revenue": 74.26774694655269,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": -74.26774694655272,
-        "revenue_feedback": -2.228876994694282,
-        "debt_service": -4.975438013037436,
-        "dynamic_deficit": -77.01430796489586
+        "conventional_deficit": -74.26774694655269,
+        "revenue_feedback": -2.2288769946942812,
+        "debt_service": -4.975438013037434,
+        "dynamic_deficit": -77.01430796489585
       },
       {
         "year": 2032,
-        "static_revenue": 83.6629700946644,
+        "static_revenue": 83.66297009466439,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": -83.6629700946644,
-        "revenue_feedback": -2.1424323644197716,
-        "debt_service": -8.321956816824011,
-        "dynamic_deficit": -89.84249454706864
+        "conventional_deficit": -83.66297009466439,
+        "revenue_feedback": -2.142432364419771,
+        "debt_service": -8.32195681682401,
+        "dynamic_deficit": -89.84249454706863
       },
       {
         "year": 2033,
@@ -394,33 +394,33 @@
       },
       {
         "year": 2034,
-        "static_revenue": 105.17737426830602,
+        "static_revenue": 105.177374268306,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": -105.17737426830602,
-        "revenue_feedback": -1.4127522794582863,
+        "conventional_deficit": -105.177374268306,
+        "revenue_feedback": -1.4127522794582859,
         "debt_service": -16.28369559816735,
-        "dynamic_deficit": -120.04831758701508
+        "dynamic_deficit": -120.04831758701505
       },
       {
         "year": 2035,
-        "static_revenue": 117.66474547702632,
+        "static_revenue": 117.66474547702629,
         "behavioral_offset": 0.0,
         "outlays": null,
-        "conventional_deficit": -117.66474547702632,
-        "revenue_feedback": -1.068686157980511,
-        "debt_service": -20.9902854172484,
-        "dynamic_deficit": -137.58634473629422
+        "conventional_deficit": -117.66474547702629,
+        "revenue_feedback": -1.0686861579805105,
+        "debt_service": -20.990285417248398,
+        "dynamic_deficit": -137.58634473629417
       }
     ],
     "totals": {
-      "static_revenue": 524.75713543121,
+      "static_revenue": 524.7571354312099,
       "behavioral_offset": 0.0,
       "outlays": null,
-      "conventional_deficit": -524.75713543121,
-      "revenue_feedback": -10.204655942261253,
+      "conventional_deficit": -524.7571354312099,
+      "revenue_feedback": -10.204655942261251,
       "debt_service": -64.65270460788763,
-      "dynamic_deficit": -579.2051840968364
+      "dynamic_deficit": -579.2051840968363
     },
     "checks": {
       "conventional_identity": true,

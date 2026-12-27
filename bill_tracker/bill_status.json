@@ -3,133 +3,295 @@
     "title": "Providing for congressional disapproval under chapter 8 of title 5, United States Code, of the rule submitted by the Internal Revenue Service relating to \"Gross Proceeds Reporting by Brokers That Regularly Provide Services Effectuating Digital Asset Sales\".",
     "latest_action": "Became Public Law No: 119-5.",
     "latest_action_date": "2025-04-10",
-    "cbo_estimates": [],
-    "read_on": "2026-12-21"
+    "cbo_estimates": [
+      {
+        "published": "2025-03-07",
+        "url": "https://www.cbo.gov/publication/61241"
+      }
+    ],
+    "read_on": "2026-12-27"
   },
   "hr-1-119": {
     "title": "An act to provide for reconciliation pursuant to title II of H. Con. Res. 14.",
     "latest_action": "Became Public Law No: 119-21.",
     "latest_action_date": "2025-07-04",
+    "cbo_estimates": [
+      {
+        "published": "2025-06-04",
+        "url": "https://www.cbo.gov/publication/61461"
+      },
+      {
+        "published": "2025-06-17",
+        "url": "https://www.cbo.gov/publication/61486"
+      },
+      {
+        "published": "2025-06-28",
+        "url": "https://www.cbo.gov/publication/61536"
+      },
+      {
+        "published": "2025-06-29",
+        "url": "https://www.cbo.gov/publication/61533"
+      },
+      {
+        "published": "2025-06-29",
+        "url": "https://www.cbo.gov/publication/61534"
+      },
+      {
+        "published": "2025-06-29",
+        "url": "https://www.cbo.gov/publication/61535"
+      },
+      {
+        "published": "2025-07-02",
+        "url": "https://www.cbo.gov/publication/61537"
+      },
+      {
+        "published": "2025-07-21",
+        "url": "https://www.cbo.gov/publication/61569"
+      },
+      {
+        "published": "2025-07-21",
+        "url": "https://www.cbo.gov/publication/61570"
+      }
+    ],
+    "read_on": "2026-12-27"
+  },
+  "hr-11321-119": {
+    "title": "Health Care Extenders and Improvement Act",
+    "latest_action": "Referred to the Committee on Energy and Commerce, and in addition to the Committees on Ways and Means, Education and Workforce, the Budget, and the Judiciary, for a period to be subsequently determined by the Speaker, in each case for consideration of such provisions as fall within the jurisdiction of the committee concerned.",
+    "latest_action_date": "2026-12-10",
     "cbo_estimates": [],
-    "read_on": "2026-11-10"
+    "read_on": "2026-12-27"
   },
   "hr-1834-119": {
     "title": "To advance policy priorities that will break the gridlock.",
     "latest_action": "Read the second time. Placed on Senate Legislative Calendar under General Orders. Calendar No. 319.",
     "latest_action_date": "2026-02-10",
-    "cbo_estimates": [],
-    "read_on": "2026-07-12"
+    "cbo_estimates": [
+      {
+        "published": "2026-01-08",
+        "url": "https://www.cbo.gov/publication/61999"
+      }
+    ],
+    "read_on": "2026-12-27"
   },
   "hr-1968-119": {
     "title": "Full-Year Continuing Appropriations and Extensions Act, 2025",
     "latest_action": "Became Public Law No: 119-4.",
     "latest_action_date": "2025-03-15",
-    "cbo_estimates": [],
-    "read_on": "2026-08-04"
+    "cbo_estimates": [
+      {
+        "published": "2025-03-11",
+        "url": "https://www.cbo.gov/publication/61248"
+      }
+    ],
+    "read_on": "2026-12-27"
   },
   "hr-2102-119": {
     "title": "Major Richard Star Act",
     "latest_action": "Received in the Senate and Read twice and referred to the Committee on Armed Services.",
     "latest_action_date": "2026-11-12",
-    "cbo_estimates": [],
-    "read_on": "2026-11-18"
+    "cbo_estimates": [
+      {
+        "published": "2026-03-23",
+        "url": "https://www.cbo.gov/publication/62237"
+      },
+      {
+        "published": "2026-10-27",
+        "url": "https://www.cbo.gov/publication/62877"
+      }
+    ],
+    "read_on": "2026-12-27"
   },
   "hr-2528-119": {
     "title": "Association Health Plans Act",
     "latest_action": "Placed on the Union Calendar, Calendar No. 357.",
     "latest_action_date": "2025-12-15",
-    "cbo_estimates": [],
-    "read_on": "2026-12-25"
+    "cbo_estimates": [
+      {
+        "published": "2026-05-28",
+        "url": "https://www.cbo.gov/publication/62490"
+      }
+    ],
+    "read_on": "2026-12-27"
   },
   "hr-2701-119": {
     "title": "Fallen Servicemembers Religious Heritage Restoration Act",
     "latest_action": "Read twice. Placed on Senate Legislative Calendar under General Orders. Calendar No. 292.",
     "latest_action_date": "2025-12-09",
-    "cbo_estimates": [],
-    "read_on": "2026-07-09"
+    "cbo_estimates": [
+      {
+        "published": "2025-08-08",
+        "url": "https://www.cbo.gov/publication/61640"
+      }
+    ],
+    "read_on": "2026-12-27"
   },
   "hr-3633-119": {
     "title": "Digital Asset Market Clarity Act",
     "latest_action": "Motion by Senator Tillis to reconsider the vote by which cloture on the motion to proceed to the measure was not invoked (Record Vote No. 234) entered in Senate.",
     "latest_action_date": "2026-09-15",
-    "cbo_estimates": [],
-    "read_on": "2026-09-18"
+    "cbo_estimates": [
+      {
+        "published": "2025-07-10",
+        "url": "https://www.cbo.gov/publication/61542"
+      }
+    ],
+    "read_on": "2026-12-27"
   },
   "hr-5343-119": {
     "title": "Ensuring Patient Access to Critical Breakthrough Products Act",
     "latest_action": "Ordered to be Reported in the Nature of a Substitute (Amended) by the Yeas and Nays: 37 - 3.",
     "latest_action_date": "2025-09-17",
-    "cbo_estimates": [],
-    "read_on": "2026-12-02"
+    "cbo_estimates": [
+      {
+        "published": "2025-11-19",
+        "url": "https://www.cbo.gov/publication/61903"
+      }
+    ],
+    "read_on": "2026-12-27"
   },
   "hr-5346-119": {
     "title": "Fair and Accountable IRS Reviews Act",
     "latest_action": "Received in the Senate and Read twice and referred to the Committee on Finance.",
     "latest_action_date": "2025-12-02",
-    "cbo_estimates": [],
-    "read_on": "2026-12-25"
+    "cbo_estimates": [
+      {
+        "published": "2025-11-19",
+        "url": "https://www.cbo.gov/publication/61905"
+      }
+    ],
+    "read_on": "2026-12-27"
   },
   "hr-6644-119": {
     "title": "21st Century ROAD to Housing Act",
     "latest_action": "Became Public Law No: 119-101.",
     "latest_action_date": "2026-07-11",
-    "cbo_estimates": [],
-    "read_on": "2026-12-20"
+    "cbo_estimates": [
+      {
+        "published": "2026-07-14",
+        "url": "https://www.cbo.gov/publication/62570"
+      }
+    ],
+    "read_on": "2026-12-27"
   },
   "hr-7567-119": {
     "title": "Farm, Food, and National Security Act of 2026",
     "latest_action": "Received in the Senate.",
     "latest_action_date": "2026-05-19",
-    "cbo_estimates": [],
-    "read_on": "2026-12-25"
+    "cbo_estimates": [
+      {
+        "published": "2026-02-20",
+        "url": "https://www.cbo.gov/publication/62160"
+      },
+      {
+        "published": "2026-04-24",
+        "url": "https://www.cbo.gov/publication/62376"
+      }
+    ],
+    "read_on": "2026-12-27"
   },
   "hr-8883-119": {
     "title": "Protecting Seniors and Stopping Fraudsters Act",
     "latest_action": "Ordered to be Reported in the Nature of a Substitute by the Yeas and Nays: 27 - 16.",
     "latest_action_date": "2026-05-21",
-    "cbo_estimates": [],
-    "read_on": "2026-12-15"
+    "cbo_estimates": [
+      {
+        "published": "2026-12-14",
+        "url": "https://www.cbo.gov/publication/63018"
+      }
+    ],
+    "read_on": "2026-12-27"
   },
   "s-1533-119": {
     "title": "A bill to amend title 38, United States Code, to make permanent and codify the pilot program for use of contract physicians for disability examinations, and for other purposes.",
     "latest_action": "Committee on Veterans' Affairs. Ordered to be reported with an amendment in the nature of a substitute favorably.",
     "latest_action_date": "2025-07-30",
-    "cbo_estimates": [],
-    "read_on": "2026-10-30"
+    "cbo_estimates": [
+      {
+        "published": "2025-10-07",
+        "url": "https://www.cbo.gov/publication/61802"
+      }
+    ],
+    "read_on": "2026-12-27"
   },
   "s-1582-119": {
     "title": "GENIUS Act",
     "latest_action": "Became Public Law No: 119-27.",
     "latest_action_date": "2025-07-18",
-    "cbo_estimates": [],
-    "read_on": "2026-07-30"
+    "cbo_estimates": [
+      {
+        "published": "2025-07-11",
+        "url": "https://www.cbo.gov/publication/61551"
+      }
+    ],
+    "read_on": "2026-12-27"
   },
   "s-1657-119": {
     "title": "Review Every Veteran’s Claim Act of 2025",
     "latest_action": "Committee on Veterans' Affairs. Ordered to be reported without amendment favorably.",
     "latest_action_date": "2026-03-18",
-    "cbo_estimates": [],
-    "read_on": "2026-07-09"
+    "cbo_estimates": [
+      {
+        "published": "2026-03-27",
+        "url": "https://www.cbo.gov/publication/62276"
+      }
+    ],
+    "read_on": "2026-12-27"
   },
   "s-2-119": {
     "title": "Secure America Act",
     "latest_action": "Became Public Law No: 119-98.",
     "latest_action_date": "2026-06-10",
-    "cbo_estimates": [],
-    "read_on": "2026-10-09"
+    "cbo_estimates": [
+      {
+        "published": "2026-05-20",
+        "url": "https://www.cbo.gov/publication/62454"
+      },
+      {
+        "published": "2026-06-03",
+        "url": "https://www.cbo.gov/publication/62502"
+      },
+      {
+        "published": "2026-06-10",
+        "url": "https://www.cbo.gov/publication/62520"
+      }
+    ],
+    "read_on": "2026-12-27"
   },
   "s-3119-119": {
     "title": "Fisher House Availability Act of 2025",
     "latest_action": "Committee on Veterans' Affairs. Ordered to be reported without amendment favorably.",
     "latest_action_date": "2026-03-18",
-    "cbo_estimates": [],
-    "read_on": "2026-06-03"
+    "cbo_estimates": [
+      {
+        "published": "2026-03-30",
+        "url": "https://www.cbo.gov/publication/62272"
+      }
+    ],
+    "read_on": "2026-12-27"
+  },
+  "s-3385-119": {
+    "title": "Lower Health Care Costs Act",
+    "latest_action": "Cloture on the motion to proceed to the measure not invoked in Senate by Yea-Nay Vote. 51 - 48. Record Vote Number: 644. (CR S8654-8655)",
+    "latest_action_date": "2025-12-11",
+    "cbo_estimates": [
+      {
+        "published": "2025-12-10",
+        "url": "https://www.cbo.gov/publication/61938"
+      }
+    ],
+    "read_on": "2026-12-27"
   },
   "s-564-119": {
     "title": "Zuni Indian Tribe Water Rights Settlement Act of 2025",
     "latest_action": "Placed on Senate Legislative Calendar under General Orders. Calendar No. 429.",
     "latest_action_date": "2026-06-04",
-    "cbo_estimates": [],
-    "read_on": "2026-06-19"
+    "cbo_estimates": [
+      {
+        "published": "2026-04-01",
+        "url": "https://www.cbo.gov/publication/62288"
+      }
+    ],
+    "read_on": "2026-12-27"
   }
 }
