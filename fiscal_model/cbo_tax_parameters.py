@@ -61,6 +61,8 @@ FILING_STATUS_SUFFIX: dict[str, str] = {
 #: Chained CPI, the index the statute raises dollar amounts by. The value for a
 #: year is the one that sets that year's amounts, so it needs no lag.
 CHAINED_CPI = "tp_c_cpi_u"
+#: The older index, all urban consumers, which some bills name. Also by tax year.
+CPI_U = "tp_cpi_u"
 
 
 class TaxParameterError(LookupError):
@@ -135,9 +137,11 @@ def parameter(vintage: str, variable: str, year: int) -> float:
         ) from exc
 
 
-def price_factor(vintage: str, from_year: int, to_year: int) -> float:
+def price_factor(
+    vintage: str, from_year: int, to_year: int, *, index: str = CHAINED_CPI
+) -> float:
     """What an indexed dollar amount set for one year is multiplied by in another."""
-    return parameter(vintage, CHAINED_CPI, to_year) / parameter(vintage, CHAINED_CPI, from_year)
+    return parameter(vintage, index, to_year) / parameter(vintage, index, from_year)
 
 
 def bracket_floor(vintage: str, index: int, filing_status: str, year: int) -> float:

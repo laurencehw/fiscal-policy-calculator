@@ -356,29 +356,19 @@ def _timed_build(*a, **k):
         inner["deps_build"] += time.perf_counter() - t
 deps_mod.build_app_dependencies = _timed_build
 
-# The page footer asks for the benchmark count on every page, which computes
-# the whole validation scorecard. It is memoized process-wide, so exactly one
-# visitor per container pays it — the first one, on the critical path of the
-# first script run. Timed here because it turned out to be the largest single
-# term in the local cold hit, larger than every import put together.
-import fiscal_model.validation as validation_pkg
+# A scored page works out the comparisons it shows: the option checks and the
+# policy's own category. Every caller goes through ``rows_in``, and the callers
+# outside its module look it up when they run, so one binding is enough.
 import fiscal_model.validation.scorecard as scorecard_mod
 scorecard_mod.reset_scorecard_cache()
-_real_scorecard = scorecard_mod.cached_default_scorecard
-def _timed_scorecard(*a, **k):
+_real_rows = scorecard_mod.rows_in
+def _timed_rows(*a, **k):
     t = time.perf_counter()
     try:
-        return _real_scorecard(*a, **k)
+        return _real_rows(*a, **k)
     finally:
         inner["scorecard"] += time.perf_counter() - t
-# BOTH bindings, and the second one is not optional. ui/helpers.py imports it
-# from the submodule but ui/preset_validation.py imports it from the *package*,
-# which re-exported it into a separate name at import time. Patching only the
-# submodule reported 0.000s on a scored first hit — where the evidence card
-# reaches the package binding first, computes the scorecard, and leaves the
-# footer a warm cache to read through the instrumented one.
-scorecard_mod.cached_default_scorecard = _timed_scorecard
-validation_pkg.cached_default_scorecard = _timed_scorecard
+scorecard_mod.rows_in = _timed_rows
 
 import streamlit as st
 _real_page_config = st.set_page_config

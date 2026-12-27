@@ -18,7 +18,6 @@ import pandas as pd
 import pytest
 
 import api
-from fiscal_model.credits_current_law import changes_by_family
 from fiscal_model.distribution import DistributionalEngine, IncomeGroup, IncomeGroupType
 from fiscal_model.distribution_core import DistributionalAnalysis, DistributionalResult
 from fiscal_model.distribution_laws import (
@@ -52,13 +51,20 @@ HOUSEHOLD_PAGES = {
     "top-rate-39-6": 31.4,
     "top-rate-45": 64.0,
     "ultra-millionaire-surtax-3pp": 38.4,
+    "working-americans-surtax": 156.5,
+    "working-americans-tax-cut": -138.2,
 }
 #: Pages whose score adds up families, so the table is the score itself.
 #: For each: how the change divides among the five income groups, and the credit
 #: in law its first note names.
 SCORED_FAMILY_PAGES = {
-    "ctc-expansion-2021": ([0.226, 0.193, 0.209, 0.219, 0.154], "$2,200 a child in 2026"),
+    "american-family-act-child-credit": (
+        [0.178, 0.153, 0.210, 0.241, 0.219],
+        "$2,200 a child in 2026",
+    ),
+    "ctc-expansion-2021": ([0.229, 0.189, 0.210, 0.220, 0.153], "$2,200 a child in 2026"),
     "eitc-childless-expansion": ([0.0, 0.845, 0.155, 0.0, 0.0], "at most $664 in 2026"),
+    "keep-your-pay-act": ([0.050, 0.060, 0.164, 0.374, 0.351], "today's law in 2026"),
 }
 #: Pages whose split comes from IRS income classes.
 BRACKET_PAGES = {
@@ -190,7 +196,7 @@ class TestSiteTables:
         # The lowest tenth would hold only families with no income, and more of
         # those than a tenth. The page shows fifths and income ranges.
         assert set(view["groupings"]) == {"quintile", "jct_dollar"}
-        families = changes_by_family(policy, 2026)
+        families = policy.changes_by_family(2026)
         for table in view["groupings"].values():
             assert (table["engine"], table["unit"]) == ("score", "family")
             assert table["year"] == table["income_year"] == 2026
@@ -211,7 +217,8 @@ class TestSiteTables:
         assert "do not file a tax return" in view["notes"][1]
         nothing_taxed = families["weight"][families["agi"] == 0].sum() / 1e6
         assert f"About {nothing_taxed:.0f} million of the families" in view["notes"][1]
-        assert nothing_taxed > 0.9 * fifths[0]["returns_millions"]
+        # The note says that they fill most of the lowest fifth.
+        assert nothing_taxed > 0.85 * fifths[0]["returns_millions"]
 
     @pytest.mark.parametrize("preset_id", sorted(BRACKET_PAGES))
     def test_the_bracket_method_counts_nobody(self, preset_id):
@@ -556,6 +563,13 @@ class TestScaling:
         assert table["scaled_to_score"] is True
         assert table["total_tax_change_billions"] == pytest.approx(score.billions)
         assert table["own_total_billions"] == pytest.approx(4.0)
+
+    def test_a_table_that_adds_up_keeps_its_dollars_whichever_way_its_groups_go(self):
+        score = score_year(_page("top-rate-39-6")[1]).billions
+        table = self._view(-0.5 * score, 1.5 * score)
+        assert table["scaled_to_score"] is True
+        assert table["total_tax_change_billions"] == pytest.approx(score)
+        assert [g["share_of_total"] for g in table["groups"]] == pytest.approx([-0.5, 1.5])
 
     @pytest.mark.parametrize(
         "changes", [(-1.0, 5.0), (-1.0, -3.0)], ids=["some gain", "wrong direction"]

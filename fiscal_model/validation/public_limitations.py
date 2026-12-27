@@ -153,6 +153,22 @@ _SURTAX_RESPONSE = (
     "surtax reaches. The model leaves out income that moves from the individual tax to "
     "the corporate one."
 )
+#: The two parts of S. 4083 are two pages, so each says what the bill comes to with both.
+#: ``tests/test_working_americans_act.py`` holds the calculator's figures in these texts
+#: to its scores.
+_WORKING_AMERICANS_TOTAL = (
+    "By my scores the two parts together add about $700B to the deficit over ten years, "
+    "and Tax Foundation has $86B. Penn Wharton has the bill lowering the deficit by "
+    "$264B, and the Budget Lab at Yale has it paying for itself."
+)
+_WORKING_AMERICANS_START = (
+    "The bill starts in January 2026, and so does the score. A new version in the next "
+    "Congress would start later."
+)
+_TAX_YEAR_AS_FISCAL_YEAR = (
+    "The score counts a whole year's tax in the fiscal year of the same number, "
+    "although part of the money arrives in the next one."
+)
 _TARIFF_RESPONSE = (
     "Buyers respond as in the tariff model CBO publishes. They switch to other "
     "countries, buy something else or import less, and the response takes ten "
@@ -286,8 +302,68 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
         "are then missing in 2027, and leaves out the tax on the ones made a year early.",
         "The bill also taxes estates and trusts, and it allows a deduction for interest on "
         "money borrowed to invest. The score leaves out both.",
-        "The score counts a whole year's tax in the fiscal year of the same number, "
-        "although part of the money arrives in the next one.",
+        _TAX_YEAR_AS_FISCAL_YEAR,
+    ),
+    "working-americans-tax-cut": (
+        "This is one part of the bill. The other is a surtax on incomes above $1 million, "
+        "with a page of its own. " + _WORKING_AMERICANS_TOTAL,
+        "The score counts nobody who would work more, or report other income, because of "
+        "the tax cut. The Joint Committee on Taxation puts that response close to zero at "
+        "these incomes.",
+        "The returns are the IRS's of 2023, with incomes that grow as CBO projects. How "
+        "many children a family has comes from a survey, which counts too few of them in "
+        "families with one parent and a low income. With half as many again there, the "
+        "tax cut would cost about $0.8B a year less.",
+        "Today's tax already has the 2025 law's deductions for older people, tips, overtime, "
+        "car loans and gifts. Treasury counts most of them in broad income bands. Within a "
+        "band I spread them by income, which is an assumption.",
+        "Credits such as those for education and child care are worth nothing to a family that "
+        "owes no tax. I let them shrink in line with the tax that is left. If nobody lost any of "
+        "them, the tax cut would cost 11.6% more.",
+        "The score counts a whole year's tax cut in the fiscal year of the same number, "
+        "although most of the money moves later. Penn Wharton has $13B in fiscal 2026 and "
+        "$125B in 2027, where I have $114B and $119B.",
+        _WORKING_AMERICANS_START,
+    ),
+    "keep-your-pay-act": (
+        "The Budget Lab at Yale has a cost of about $5.4 trillion and Penn Wharton one of "
+        "$5.0 trillion, both below mine.",
+        "Most of the distance to Penn Wharton is timing. A family gets most of a year's tax cut "
+        "in the spring after, and Penn Wharton counts it then: $71B in fiscal 2026 and $579B in "
+        "2027 for the three tax cuts. I count each year's tax cut in the fiscal year of the same "
+        "number, $605B and $623B. On its timing my three tax cuts would come to $6.46 trillion "
+        "over the ten years. Penn Wharton has $6.43 trillion.",
+        "People respond to the higher rates as on the pages about tax rates, which takes $339B "
+        "off what the rates would raise. Penn Wharton names no response and has more. I count no "
+        "response to the larger deduction. The Joint Committee on Taxation puts it close to zero "
+        "at the incomes it reaches.",
+        "Credits such as those for education and child care are worth nothing to a family that "
+        "owes no tax. I let them shrink in line with the tax that is left. If nobody lost any of "
+        "them, the larger deduction would cost 3.9% more.",
+        "The returns behind the deduction and the rates are the IRS's of 2023, with incomes that "
+        "grow as CBO projects. They leave out returns with less than $15,000 of income. Estates "
+        "and trusts, which also pay the two highest rates, are left out too.",
+        "The credits are worked out for each family in the Census Bureau's survey, which has too "
+        "little of today's child credit. That makes the child credit's cost about $85B too high "
+        "over the ten years.",
+        "The bill also helps Puerto Rico and the other territories pay for credits of their own, "
+        "and lets a family whose earnings fell use the year before's. Neither is in the score. "
+        "The survey does not cover Puerto Rico, whose families would get the child credit, and "
+        "it does not say who is a student.",
+    ),
+    "working-americans-surtax": (
+        "This is one part of the bill. The other is a tax cut for people with low and "
+        "middle incomes, with a page of its own. " + _WORKING_AMERICANS_TOTAL,
+        "Tax Foundation, Penn Wharton and the Budget Lab at Yale each have about twice as "
+        "much for the surtax. Nearly all of the gap is how strongly people respond. With "
+        "the response from the Budget Lab's public code in place of mine, the calculator "
+        "gives $1.49 trillion.",
+        _SURTAX_RESPONSE,
+        "By my score the surtax raises almost nothing in 2026, because many people would "
+        "put off selling. In 2027 it raises $79B.",
+        "The bill also taxes estates and trusts, which the score leaves out.",
+        _TAX_YEAR_AS_FISCAL_YEAR,
+        _WORKING_AMERICANS_START,
     ),
     "medicare-surcharge-2pp": (
         _NO_ROW,
@@ -473,15 +549,40 @@ PUBLIC_LIMITATIONS: dict[str, tuple[str, ...]] = {
     # --- Credits -----------------------------------------------------------
     "ctc-expansion-2021": (
         "I work the credit out for each family in the Census Bureau's survey, on "
-        "2023 incomes grown with CBO's projection of wages. The survey file has "
+        "2023 incomes grown with CBO's projection of wages, and with as many "
+        "children as CBO projects for each year. The survey file has "
         "wages but no self-employment, farm, rental or pension income, so some "
         "families look poorer than they are. Adding that income back would lower "
         "the cost by about 8%.",
         "The calculator assumes that nobody works more or less because of the "
         "credit, and that every family that qualifies claims it.",
         "Tax Foundation's estimate leaves out 17-year-olds, who got the 2021 credit, "
-        "and covers 2027 to 2036. On those terms the calculator gives $581 "
-        "billion, 5% above it.",
+        "and covers 2027 to 2036. On those terms the calculator gives $577 "
+        "billion, 4% above it.",
+    ),
+    "american-family-act-child-credit": (
+        "I work the credit out for each family in the Census Bureau's survey, on 2023 "
+        "incomes grown with CBO's projection of wages, and with as many children as CBO "
+        "projects for each year. The survey has too little of today's credit: $1,261B over "
+        "the ten years, where CBO projects $1,345B. With CBO's amount the cost would be "
+        "$85B lower, and 3% above the Tax Policy Center's.",
+        "One reason is that the survey has wages but no self-employment, farm, rental or "
+        "pension income, so some families look too poor to get all of today's credit.",
+        "Some families would get less than today. The bill leaves $2,000 a child to couples "
+        "and parents with high incomes, and today's credit is $2,200 and rises with prices. "
+        "In 2026 about 2.9 million families would get less, by $279 on average.",
+        "The table of who pays ranks families by the income that counts for tax. The Tax "
+        "Policy Center counts more kinds of income, allows for the size of the family, and "
+        "puts the same number of people in each fifth. With Social Security counted and the "
+        "same two rules, my figures give the lowest fifth 32% and the top fifth 4% of the "
+        "money. The center has 33% and 1%.",
+        "The score assumes that nobody works more or less because of the credit, and that "
+        "every family that qualifies claims it.",
+        "The survey does not cover Puerto Rico, where families would qualify. It also does "
+        "not say who has a Social Security number. Today's credit needs one for the child "
+        "and for a parent, and the new one would not. Both make my figure too low.",
+        "The bill starts in 2025, which is over. I count from 2026, with the amounts it sets "
+        "for each year. A new version in the next Congress would start later.",
     ),
     "ctc-extension": (
         "I work the credit out for each family in the Census Bureau's survey, "

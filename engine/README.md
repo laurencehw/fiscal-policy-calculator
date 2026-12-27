@@ -18,8 +18,9 @@ Vercel project settings:
 
 Known limits:
 
-- The first request after idle waits about 6 seconds while the engine warms up.
-  After that, a preset scores in about 0.2 seconds.
+- The first request after idle waits a few seconds, while the engine loads its data
+  and works out the comparisons that belong to the answer. After that, a preset
+  scores in about 0.2 seconds.
 - The request rate limit is kept in memory, so each running instance keeps its
   own count. Ask's daily cost cap is counted per instance too, in SQLite under
   `/tmp`, unless a shared Redis store is set (`UPSTASH_REDIS_REST_URL` and

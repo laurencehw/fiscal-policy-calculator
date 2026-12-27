@@ -151,11 +151,9 @@ def _tier_size() -> str:
     Read from the generated ``headline_counts.json`` rather than typed, because
     a battery grows: H2 and H10 both add rows, and a hard-coded "26 cases" goes
     silently wrong the day one lands. Read from *that* artifact rather than from
-    the scorecard, because this branch is the one a **custom** policy takes —
-    ``get_validation_badge`` returns ``None`` for it without materialising the
-    scorecard, and materialising it here to print a count would put the ~6.5s
-    ``_scorecard_index`` back on a path that costs nothing today
-    (``planning/memos/COLD_START.md``; MODELING_IMPROVEMENT §6.2 item 39).
+    the scorecard, because this branch is the one a **custom** policy takes, and
+    ``get_validation_badge`` returns ``None`` for it without working out a
+    comparison. A count is no reason to work out all of them.
 
     The tier's *errors* are deliberately not derived and not printed: they are
     eight populations spanning a tight core and a long tail, and any single
@@ -184,9 +182,8 @@ def get_confidence_context(st_module: Any, policy: Any, result: Any) -> str:
     - The badge's own one-line validation note, with the figures
 
     The three tiers are never collapsed into one "validated within X%" claim
-    (CLAUDE.md, "What may be said about accuracy"). The lookup shares
-    ``preset_validation._scorecard_index``'s single per-process cache with the
-    preset badge, so it adds no second scorecard computation.
+    (CLAUDE.md, "What may be said about accuracy"). The lookup shares the preset
+    badge's cache, so it works out no comparison a second time.
     """
     try:
         from fiscal_model.ui.preset_validation import TIER_NO_ROW, get_validation_badge
